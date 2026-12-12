@@ -95,7 +95,6 @@
     "file": "File",
     "memberSince": "Member since",
     "personal": {
-      "home": "Personal agent: it follows you into all your workspaces. Its computers and tools stay in this one.",
       "away": "Visiting: it has neither computer nor tools here, and your private conversation with it opens in its own workspace.",
       "theirs": "Someone else’s personal agent: you talk to it in rooms."
     },

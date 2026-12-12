@@ -35,11 +35,11 @@ export function OwnerLine({
   );
 }
 
-/** What being someone's own agent changes, said where one meets it. */
+/** What one cannot do with a visiting agent, or with someone else's. */
 export function PersonalNote({ member }: { member: SidebarMember }) {
   const { t } = useTranslation("rooms");
-  if (!member.personal) return null;
-  const key = member.theirs ? "theirs" : member.away ? "away" : "home";
+  const key = member.theirs ? "theirs" : member.away ? "away" : undefined;
+  if (key === undefined) return null;
   return (
     <p className="t3 text-xs">
       {t(`profileCard.personal.${key}`)}

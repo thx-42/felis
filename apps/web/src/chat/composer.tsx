@@ -134,6 +134,7 @@ export function Composer({
           setCaret={setCaret}
           onKeyDown={onKeyDown}
           attach={attach}
+          members={suggest?.members ?? []}
           label={label}
           placeholder={placeholder(label, choices, approval !== undefined)}
         />

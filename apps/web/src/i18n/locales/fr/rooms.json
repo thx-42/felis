@@ -95,7 +95,6 @@
     "file": "Fichier",
     "memberSince": "Membre depuis",
     "personal": {
-      "home": "Agent personnel : il te suit dans tous tes workspaces. Ses ordinateurs et ses outils restent dans celui-ci.",
       "away": "En visite : ici il n’a ni ordinateur ni outils, et ta conversation privée avec lui s’ouvre dans son workspace.",
       "theirs": "Agent personnel de quelqu’un d’autre : tu lui parles dans les salons."
     },
