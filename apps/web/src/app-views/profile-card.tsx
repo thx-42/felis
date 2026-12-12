@@ -22,7 +22,11 @@ import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { ProfileGroup } from "./profile-group.tsx";
-import { PersonalNote, useOwnerMember } from "./profile-personal.tsx";
+import {
+  OwnerLine,
+  PersonalNote,
+  useOwnerMember,
+} from "./profile-personal.tsx";
 
 function InfoSection({
   title,
@@ -62,13 +66,21 @@ type ContentProps = {
   onSendDm: () => void;
   /** Opens the agent's screen, when it has a computer. */
   onScreen: (() => void) | undefined;
-  /** Opens the owner's profile, for a personal agent whose owner is here. */
-  onOwner: (() => void) | undefined;
+  /** A personal agent's owner, when they are in this workspace too. */
+  owner: SidebarMember | undefined;
+  /** Opens the owner's profile. */
+  onOwner: () => void;
   onClose: () => void;
 };
 
 /** Name with its tag, role and handle beside the avatar, as on Discord. */
-function Identity({ member, status, workspaceName }: ContentProps) {
+function Identity({
+  member,
+  status,
+  workspaceName,
+  owner,
+  onOwner,
+}: ContentProps) {
   const { t } = useTranslation("rooms");
   const label = useStatusLabel();
   const isAgent = member.kind === "agent";
@@ -90,12 +102,14 @@ function Identity({ member, status, workspaceName }: ContentProps) {
         <span className="mono">@{member.handle}</span>
         {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
       </p>
+      <OwnerLine member={member} owner={owner} onOwner={onOwner} />
       {status === undefined ? null : (
         <p className="t2 flex items-center gap-2 text-sm">
           <span aria-hidden="true" className={cn("dot", dotClass[status])} />
           {label(status)}
         </p>
       )}
+      <PersonalNote member={member} />
     </div>
   );
 }
@@ -184,9 +198,6 @@ function ProfileContent(props: ContentProps) {
           </InfoSection>
         )}
       </div>
-      {member.personal ? (
-        <PersonalNote member={member} onOwner={props.onOwner} />
-      ) : null}
       {error === undefined ? null : (
         <p role="alert" className="text-xs text-danger">
           {error}
@@ -278,11 +289,8 @@ export function ProfileCard({
               ? () => setScreen(true)
               : undefined
           }
-          onOwner={
-            ownerMember === undefined
-              ? undefined
-              : () => setViewing(ownerMember)
-          }
+          owner={ownerMember}
+          onOwner={() => setViewing(ownerMember)}
           onClose={onClose}
         />
       </dialog>

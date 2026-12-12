@@ -2,7 +2,7 @@
   "identity": {
     "sendDm": "メッセージを送信",
     "opening": "開いています…",
-    "ownedBy": "@{{handle}} のエージェント"
+    "ownedBy": "<owner/> のエージェント"
   },
   "banner": {
     "choose": "バナーを変更",

@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { ProfileCard } from "../app-views/profile-card.tsx";
+import { MemberMention } from "../avatar/member-mention.tsx";
 import "../org/org-tree.css";
 import {
   CardMention,
@@ -86,7 +87,7 @@ export function linkMentions(
     .join("");
 }
 
-/** A handle as a button opening the profile of who it names. */
+/** A handle with its face, as a button opening the profile of who it names. */
 export function MentionButton({ handle }: { handle: string }) {
   const known = useContext(MentionsContext);
   const [open, setOpen] = useState(false);
@@ -94,16 +95,11 @@ export function MentionButton({ handle }: { handle: string }) {
   if (!known || !person) return <span>@{handle}</span>;
   return (
     <>
-      <button
-        type="button"
-        onClick={(event) => {
-          event.preventDefault();
-          setOpen(true);
-        }}
-        className="cursor-pointer font-mono text-accent"
-      >
-        @{handle}
-      </button>
+      <MemberMention
+        handle={handle}
+        member={person}
+        onClick={() => setOpen(true)}
+      />
       {open ? (
         <ProfileCard
           member={person}

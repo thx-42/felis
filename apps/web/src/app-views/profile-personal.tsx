@@ -1,37 +1,52 @@
 import type { SidebarMember } from "@felis/shared";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { MemberMention } from "../avatar/member-mention.tsx";
 import { useSidebar } from "./queries.ts";
 
-/** What being someone's own agent changes, said where one meets it. */
-export function PersonalNote({
+/** Whose agent it is, under its handle: their mention opens their profile. */
+export function OwnerLine({
   member,
+  owner,
   onOwner,
 }: {
   member: SidebarMember;
-  onOwner: (() => void) | undefined;
+  /** The owner as a member of this workspace, when they are in it. */
+  owner: SidebarMember | undefined;
+  onOwner: () => void;
 }) {
   const { t } = useTranslation("rooms");
-  const key = member.theirs ? "theirs" : member.away ? "away" : "home";
-  const owner = member.owner;
+  if (member.owner === undefined) return null;
   return (
-    <div className="flex flex-col gap-1.5">
-      <p className="t3 text-xs">{t(`profileCard.personal.${key}`)}</p>
-      {owner === undefined ? null : (
-        <p className="text-sm">
-          {t("profileCard.owner")}{" "}
-          {onOwner === undefined ? (
-            <span className="mono">@{owner.handle}</span>
-          ) : (
-            <button type="button" className="mono link" onClick={onOwner}>
-              @{owner.handle}
-            </button>
-          )}
-        </p>
-      )}
-      {member.theirs && member.answersOthers === false ? (
-        <p className="t3 text-xs">{t("profileCard.ownerOnly")}</p>
-      ) : null}
-    </div>
+    <p className="t2 text-sm">
+      <Trans
+        t={t}
+        i18nKey="profileCard.ownedBy"
+        components={{
+          owner: (
+            <MemberMention
+              handle={member.owner.handle}
+              member={owner}
+              onClick={owner === undefined ? undefined : onOwner}
+            />
+          ),
+        }}
+      />
+    </p>
+  );
+}
+
+/** What being someone's own agent changes, said where one meets it. */
+export function PersonalNote({ member }: { member: SidebarMember }) {
+  const { t } = useTranslation("rooms");
+  if (!member.personal) return null;
+  const key = member.theirs ? "theirs" : member.away ? "away" : "home";
+  return (
+    <p className="t3 text-xs">
+      {t(`profileCard.personal.${key}`)}
+      {member.theirs && member.answersOthers === false
+        ? ` ${t("profileCard.ownerOnly")}`
+        : null}
+    </p>
   );
 }
 
@@ -41,7 +56,7 @@ export function useOwnerMember(
   workspaceId: string | undefined,
 ) {
   const sidebar = useSidebar(workspaceId);
-  return sidebar.data?.members.find(
-    (entry) => entry.id === member.owner?.memberId,
-  );
+  const ownerId = member.owner?.memberId;
+  if (ownerId === undefined) return undefined;
+  return sidebar.data?.members.find((entry) => entry.id === ownerId);
 }

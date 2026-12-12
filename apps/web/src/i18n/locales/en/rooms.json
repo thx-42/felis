@@ -99,7 +99,7 @@
       "away": "Visiting: it has neither computer nor tools here, and your private conversation with it opens in its own workspace.",
       "theirs": "Someone else’s personal agent: you talk to it in rooms."
     },
-    "owner": "Owner:",
+    "ownedBy": "<owner/>’s agent",
     "ownerOnly": "Only answers its owner."
   },
   "navLabel": "Rooms and threads",

@@ -2,7 +2,7 @@
   "identity": {
     "sendDm": "发送消息",
     "opening": "正在打开…",
-    "ownedBy": "@{{handle}} 的智能体"
+    "ownedBy": "<owner/> 的智能体"
   },
   "banner": {
     "choose": "更换横幅",

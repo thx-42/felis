@@ -2,7 +2,7 @@
   "identity": {
     "sendDm": "Send a message",
     "opening": "Opening…",
-    "ownedBy": "@{{handle}}'s agent"
+    "ownedBy": "<owner/>’s agent"
   },
   "banner": {
     "choose": "Change banner",
