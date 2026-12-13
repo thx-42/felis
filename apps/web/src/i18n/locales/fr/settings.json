@@ -42,12 +42,6 @@
     "hint": "Ton chat s’affiche partout où tu apparais.",
     "photoHint": "Ta photo s’affiche à la place : retire-la dans « Profil » pour montrer ton chat."
   },
-  "nextSteps": {
-    "title": "Prochaines étapes",
-    "photo": "<link>Ajouter une photo de profil</link> pour être reconnu dans les conversations.",
-    "passkey": "<link>Ajouter une passkey</link> sur un autre appareil : si vous perdez un appareil ou votre mot de passe, vous pourrez toujours vous connecter.",
-    "install": "<bold>Installer sur l’écran d’accueil de l’iPhone :</bold> ouvrez Felis dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ». L’application s’ouvre alors en plein écran, comme une application native."
-  },
   "sections": {
     "profile": "Profil",
     "security": "Sécurité",

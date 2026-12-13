@@ -42,12 +42,6 @@
     "hint": "Tu gato se muestra en todos los lugares donde apareces.",
     "photoHint": "En su lugar se muestra tu foto: elimínala en «Perfil» para mostrar tu gato."
   },
-  "nextSteps": {
-    "title": "Próximos pasos",
-    "photo": "<link>Añade una foto de perfil</link> para que te reconozcan en las conversaciones.",
-    "passkey": "<link>Añade una passkey</link> en otro dispositivo: si pierdes un dispositivo o tu contraseña, podrás seguir iniciando sesión.",
-    "install": "<bold>Instala en la pantalla de inicio de tu iPhone:</bold> abre Felis en Safari, toca el botón Compartir y luego «Añadir a pantalla de inicio». Así, la app se abre a pantalla completa, como una app nativa."
-  },
   "sections": {
     "profile": "Perfil",
     "security": "Seguridad",

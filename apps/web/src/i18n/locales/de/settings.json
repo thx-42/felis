@@ -42,12 +42,6 @@
     "hint": "Deine Katze erscheint überall, wo du auftauchst.",
     "photoHint": "Stattdessen wird dein Foto angezeigt: Entferne es in „Profil“, um deine Katze anzuzeigen."
   },
-  "nextSteps": {
-    "title": "Nächste Schritte",
-    "photo": "<link>Füge ein Profilfoto hinzu</link>, damit man dich in Gesprächen erkennt.",
-    "passkey": "<link>Füge einen Passkey hinzu</link> auf einem anderen Gerät: Wenn du ein Gerät oder dein Passwort verlierst, kannst du dich trotzdem anmelden.",
-    "install": "<bold>Installiere auf dem Home-Bildschirm deines iPhones:</bold> Öffne Felis in Safari, tippe auf die Teilen-Taste und dann auf „Zum Home-Bildschirm“. Die App öffnet sich dann im Vollbild, wie eine native App."
-  },
   "sections": {
     "profile": "Profil",
     "security": "Sicherheit",

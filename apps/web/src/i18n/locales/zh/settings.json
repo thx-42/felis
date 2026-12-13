@@ -42,12 +42,6 @@
     "hint": "你的猫会显示在你出现的所有地方。",
     "photoHint": "当前显示的是你的照片：在“个人资料”中移除照片即可显示你的猫。"
   },
-  "nextSteps": {
-    "title": "后续步骤",
-    "photo": "<link>添加个人资料照片</link>，让对话中的人更容易认出你。",
-    "passkey": "<link>在另一台设备上添加 passkey</link>：即使设备丢失或忘记密码，你仍可登录。",
-    "install": "<bold>安装到 iPhone 主屏幕：</bold>在 Safari 中打开 Felis，点按“分享”按钮，然后选择“添加到主屏幕”。之后应用会像原生应用一样全屏打开。"
-  },
   "sections": {
     "profile": "个人资料",
     "security": "安全",
