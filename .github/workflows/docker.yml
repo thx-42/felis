@@ -1,14 +1,23 @@
 name: Docker images
 
-# Builds and publishes both images to GitHub Container Registry on every push
-# to main and on every version tag (v1.2.0 also gets the tags 1.2.0 and 1.2):
+# Builds and publishes both images to GitHub Container Registry:
 # ghcr.io/<owner>/felis (server and spawner) and
 # ghcr.io/<owner>/felis-computer (the agents' desktop).
+# A push to main publishes `edge`. A version is built when release.yml calls this
+# workflow, which moves `latest` only once the release is out (D-237).
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        description: The version the images carry, such as 1.4.0
+        required: true
+        type: string
+    secrets:
+      UPDATE_SIGNING_KEY:
+        required: false
 
 permissions:
   contents: read
@@ -31,6 +40,19 @@ jobs:
             context: docker/computer
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      # The images check their updates with it; none without the key (a fork).
+      - id: key
+        if: inputs.version
+        env:
+          FELIS_UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
+            pem="$(node apps/desktop/scripts/sign-update.ts --public)"
+            echo "public=$(echo "$pem" | sed '/-----/d' | tr -d '\n')" >> "$GITHUB_OUTPUT"
+          fi
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - uses: docker/login-action@v3
@@ -43,16 +65,30 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository_owner }}/${{ matrix.image }}
           tags: |
-            type=raw,value=latest
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=sha,format=short
-      - uses: docker/build-push-action@v6
+            type=raw,value=edge,enable=${{ !inputs.version }}
+            type=sha,format=short,enable=${{ !inputs.version }}
+            type=raw,value=${{ inputs.version }},enable=${{ !!inputs.version }}
+      - id: build
+        uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            FELIS_VERSION=${{ inputs.version || 'dev' }}
+            FELIS_UPDATE_PUBLIC_KEY=${{ steps.key.outputs.public }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,scope=${{ matrix.image }},mode=max
+      # What release.yml writes in the signed manifest.
+      - if: inputs.version
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: echo "$DIGEST" > "${{ matrix.image }}"
+      - if: inputs.version
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-digest-${{ matrix.image }}
+          path: ${{ matrix.image }}
+          if-no-files-found: error

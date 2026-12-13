@@ -45,10 +45,12 @@ RUN groupadd --system --gid 1001 felis \
  && mkdir -p /data /run/felis-spawner \
  && chown felis:felis /data /run/felis-spawner
 # Which release this is, and the key its updates are signed with (D-237). Both
-# are given by the release only: a local build neither knows nor replaces itself.
+# are given by the release only (the key as the one line inside its PEM): a local build neither knows nor replaces itself.
 ARG FELIS_VERSION=dev
 ARG FELIS_UPDATE_PUBLIC_KEY=
-RUN printf '%s' "$FELIS_UPDATE_PUBLIC_KEY" > /app/update-key.pem
+RUN if [ -n "$FELIS_UPDATE_PUBLIC_KEY" ]; then \
+  printf -- '-----BEGIN PUBLIC KEY-----\n%s\n-----END PUBLIC KEY-----\n' "$FELIS_UPDATE_PUBLIC_KEY" \
+    > /app/update-key.pem; fi
 ENV NODE_ENV=production \
     FELIS_VERSION=$FELIS_VERSION \
     FELIS_UPDATE_KEY_FILE=/app/update-key.pem \
