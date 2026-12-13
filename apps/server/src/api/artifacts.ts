@@ -2,6 +2,7 @@ import {
   type ArtifactSummary,
   artifactLimits,
   artifactVisibilitySchema,
+  newDesignSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
@@ -15,8 +16,10 @@ import {
   renameArtifact,
   setVisibility,
 } from "../artifacts/artifact-store.ts";
+import { createBlankDesign } from "../artifacts/blank-design.ts";
 import { restoreVersion } from "../artifacts/publish.ts";
 import { signFiles } from "../artifacts/token.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { filesRoot } from "./artifact-files.ts";
@@ -86,10 +89,24 @@ export function artifactRoutes(db: Database, key: Buffer) {
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);
-      const artifacts = listArtifacts(db, workspaceId).filter((found) =>
-        readsAsMember(reachOf(db, found, context.var.userId)),
-      );
+      const artifacts = listArtifacts(db, workspaceId)
+        .filter((found) =>
+          readsAsMember(reachOf(db, found, context.var.userId)),
+        )
+        .map((found) => ({ ...found, contentUrl: contentUrl(key, found) }));
       return context.json({ artifacts });
+    })
+    .post("/threads/:id/designs", jsonBody(newDesignSchema), (context) => {
+      const { userId } = context.var;
+      const threadId = context.req.param("id");
+      const { workspaceId } = threadWriter(db, userId, threadId);
+      const artifact = createBlankDesign(db, {
+        ...context.req.valid("json"),
+        workspaceId,
+        threadId,
+        userId,
+      });
+      return context.json({ artifact }, 201);
     })
     .get("/artifacts/:id", (context) => {
       const found = readable(db, context);

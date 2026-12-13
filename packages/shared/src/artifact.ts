@@ -185,3 +185,26 @@ export const artifactSummarySchema = z.object({
   updatedAt: z.number(),
 });
 export type ArtifactSummary = z.infer<typeof artifactSummarySchema>;
+
+/** An artifact in the workspace's list, with what its thumbnail loads. */
+export const artifactListSchema = z.object({
+  artifacts: z.array(artifactSummarySchema.extend({ contentUrl: z.string() })),
+});
+export type ListedArtifact = z.infer<
+  typeof artifactListSchema
+>["artifacts"][number];
+
+/** The boards a human may start an empty design on, in pixels (D-233). */
+export const boardFormats = {
+  desktop: { w: 1440, h: 900 },
+  phone: { w: 390, h: 844 },
+  page: { w: 794, h: 1123 },
+  square: { w: 1080, h: 1080 },
+} as const;
+export const boardFormatSchema = z.enum(["desktop", "phone", "page", "square"]);
+export type BoardFormat = z.infer<typeof boardFormatSchema>;
+
+export const newDesignSchema = z.strictObject({
+  title: z.string().trim().min(1).max(artifactLimits.titleLength),
+  format: boardFormatSchema,
+});

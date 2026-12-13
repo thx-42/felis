@@ -31,7 +31,7 @@ export const deleteMessage = (messageId: string) =>
 export function useEnterThread(workspaceId: string) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  return async (threadId: string) => {
+  return async (threadId: string, artifact?: string) => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ["dms"] }),
@@ -39,6 +39,7 @@ export function useEnterThread(workspaceId: string) {
     await navigate({
       to: "/w/$workspaceId/t/$threadId",
       params: { workspaceId, threadId },
+      search: artifact === undefined ? {} : { artifact },
     });
   };
 }

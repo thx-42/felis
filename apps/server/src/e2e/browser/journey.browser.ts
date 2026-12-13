@@ -61,6 +61,8 @@ function memorySteps(world: () => World): void {
     design.editsADesign(world()));
   test("artifacts: a page broken at run time handed back to fix", () =>
     artifacts.handsBackABrokenPage(world()));
+  test("artifacts: a blank design and an app, from their page", () =>
+    artifacts.createsFromThePage(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every

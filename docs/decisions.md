@@ -3285,3 +3285,22 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - **Trois erreurs d'affilée** : le goal se met en pause et le dit, au lieu de brûler ses tours.
 - **Profondeur** : trois niveaux (goal, sous-goal, sous-goal d'un chef intermédiaire).
 - **Code à plusieurs** : chacun dans sa session et sa branche de projet (tranche 16) ; le chef réunit.
+
+## D-233 — Créer un artefact depuis sa page (2026-12-13)
+
+La page « Artefacts » n'était qu'une liste : il fallait aller dans une conversation pour en créer un.
+
+- **Demander** : le genre (application, design), l'agent et ce qu'on veut. La demande ouvre une
+  conversation privée neuve avec cet agent et y part comme un message ordinaire, qui dit le genre en toutes lettres :
+  ni droit ni outil nouveau, et la suite se lit et se reprend comme d'habitude.
+- **Design vierge** : `POST /api/threads/:id/designs` crée un design d'un seul plan vide (ordinateur, téléphone, A4,
+  carré), avec ses jetons, sans appel de modèle. Il naît dans une conversation neuve avec l'agent choisi, pour pouvoir
+  lui demander la suite. Son auteur est vide (`authorMemberId` nul) : un humain l'a fait. Sa visibilité suit la
+  règle des autres (`bornVisible`, D-121, D-230).
+- **Aperçus réels** : la liste donne l'adresse signée de chaque artefact (D-120) et la page l'affiche en petit. Un
+  aperçu ne tourne que près de l'écran, sans fenêtre ni téléchargement, et son pont ne répond qu'aux lectures :
+  afficher la liste ne consomme aucun crédit et n'écrit aucune donnée.
+- **Ouvrir** : une vignette ouvre l'artefact dans l'application, à côté de sa conversation, si on y a accès ; sinon seul,
+  à `/a/<slug>`.
+- **Place** : la création occupe la page ; les artefacts récents tiennent sur une rangée en bas, et « Tout voir » ouvre
+  la bibliothèque entière, avec ses filtres et sa recherche (retour de Teo).

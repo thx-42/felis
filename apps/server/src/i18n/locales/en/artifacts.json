@@ -71,5 +71,12 @@
     "missing": "{{where}}: “{{address}}” is not a file of the artifact.",
     "empty": "index.html: the <body> is empty. Put at least the container your scripts fill in it.",
     "json": "{{where}}: invalid JSON, {{detail}}."
+  },
+  "blank": {
+    "board": "Board 1",
+    "background": "Background",
+    "ink": "Ink",
+    "accent": "Accent",
+    "font": "Font"
   }
 }

@@ -7,7 +7,6 @@ import type {
 } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
-import { isClosed, threadPlace } from "../chat/access.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { member, message, toolCall } from "../db/schema.ts";
@@ -16,7 +15,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { runText } from "../runs/journal.ts";
-import { agentReaches } from "./access.ts";
+import { agentReaches, bornVisible } from "./access.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
 import {
   createArtifact,
@@ -49,15 +48,11 @@ type Answer = { text: string; failed: boolean; display?: string };
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
-/**
- * What a private conversation's artifact is for: its human alone (D-121); a
- * closed room's, those who see the room (D-230).
- */
+/** Who sees a conversation's artifact, and the human it is made for. */
 function birthplace(
   db: Database,
   threadId: string,
 ): { visibility: ArtifactVisibility; ownerUserId: string | null } {
-  const room = threadPlace(db, threadId)?.channel;
   const human = db
     .select({ userId: member.userId })
     .from(message)
@@ -66,12 +61,7 @@ function birthplace(
     .orderBy(desc(message.id))
     .get()?.userId;
   return {
-    visibility:
-      room?.kind === "dm"
-        ? "private"
-        : room && isClosed(db, room)
-          ? "room"
-          : "workspace",
+    visibility: bornVisible(db, threadId),
     ownerUserId: human ?? null,
   };
 }

@@ -71,5 +71,12 @@
     "missing": "{{where}}: „{{address}}“ ist keine Datei des Artefakts.",
     "empty": "index.html: Das <body> ist leer. Setze zumindest den Container hinein, den deine Skripte füllen.",
     "json": "{{where}}: ungültiges JSON, {{detail}}."
+  },
+  "blank": {
+    "board": "Board 1",
+    "background": "Hintergrund",
+    "ink": "Schrift",
+    "accent": "Akzent",
+    "font": "Schriftart"
   }
 }

@@ -71,5 +71,12 @@
     "missing": "{{where}} : « {{address}} » n'est pas un fichier de l'artefact.",
     "empty": "index.html : le <body> est vide. Mets-y au moins le conteneur que tes scripts remplissent.",
     "json": "{{where}} : JSON invalide, {{detail}}."
+  },
+  "blank": {
+    "board": "Plan 1",
+    "background": "Fond",
+    "ink": "Encre",
+    "accent": "Accent",
+    "font": "Police"
   }
 }

@@ -1,122 +1,66 @@
-import type { ArtifactSummary, Sidebar } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
+import type { ListedArtifact } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
+import { Button } from "../ui/button.tsx";
+import { Input } from "../ui/input.tsx";
+import { ArtifactTile } from "./artifact-tile.tsx";
+import { CreateArtifact } from "./create-artifact.tsx";
 import { useArtifacts } from "./queries.ts";
 
 const filters = ["all", "apps", "designs"] as const;
 type Filter = (typeof filters)[number];
 
-const visibilityTone = {
-  private: "text-ink-3",
-  room: "text-ink-3",
-  workspace: "text-human",
-  public: "text-ok",
-} as const;
+type Found = { artifacts: ListedArtifact[]; workspaceId: string };
 
-function placeOf(sidebar: Sidebar | undefined, threadId: string | null) {
-  if (threadId === null) return undefined;
-  const room = sidebar?.rooms.find(
-    (entry) =>
-      entry.mainThreadId === threadId ||
-      entry.threads.some((thread) => thread.id === threadId),
-  );
-  return room ? `# ${room.name}` : undefined;
-}
-
-/** A drawing of a page, or of boards for a design: no live page in a list. */
-function Thumb({ kind }: { kind: ArtifactSummary["kind"] }) {
-  const sheet = "absolute rounded-sm border border-line-2 bg-raised";
-  return (
-    <div className="relative h-36 overflow-hidden border-b border-line bg-bg">
-      {kind === "design" ? (
-        <>
-          <b className={cn(sheet, "inset-y-4 right-1/2 left-3")} />
-          <b className={cn(sheet, "inset-y-7 right-3 left-[58%]")} />
-        </>
-      ) : (
-        <b className={cn(sheet, "inset-x-4 inset-y-3")} />
-      )}
-    </div>
-  );
-}
-
-function Tile({
-  artifact,
-  sidebar,
-}: {
-  artifact: ArtifactSummary;
-  sidebar: Sidebar | undefined;
-}) {
+/** The latest ones on one line, at the foot of the page. */
+function Recent({
+  artifacts,
+  workspaceId,
+  onAll,
+}: Found & { onAll: () => void }) {
   const { t } = useTranslation("artifacts");
-  const author = sidebar?.members.find(
-    (member) => member.id === artifact.authorMemberId,
-  );
-  const date = new Intl.DateTimeFormat(currentLocale(), {
-    dateStyle: "medium",
-  }).format(artifact.updatedAt);
+  const sidebar = useSidebar(workspaceId).data;
   return (
-    <article className="card relative grid overflow-hidden transition-colors hover:border-line-2 hover:bg-raised">
-      <Thumb kind={artifact.kind} />
-      <div className="grid gap-1.5 px-3.5 pt-3 pb-3.5 text-sm">
-        <Link
-          to="/a/$slug"
-          params={{ slug: artifact.slug }}
-          className="truncate font-medium text-ink no-underline after:absolute after:inset-0"
-        >
-          {artifact.title}
-        </Link>
-        <small className="t3 truncate text-xs">
-          {t("list.meta", {
-            author: author?.displayName ?? "—",
-            place: placeOf(sidebar, artifact.threadId) ?? t("list.private"),
-            version: artifact.version,
-            date,
-          })}
-        </small>
-        <span className="mt-1 flex items-center justify-between gap-2 text-xs">
-          <span className="flex items-center gap-2">
-            <span className="chip">{t(`kind.${artifact.kind}`)}</span>
-            <span className={visibilityTone[artifact.visibility]}>
-              ● {t(`visibility.${artifact.visibility}`)}
-            </span>
-          </span>
-          {artifact.threadId ? (
-            <Link
-              to="/w/$workspaceId/t/$threadId"
-              params={{
-                workspaceId: artifact.workspaceId,
-                threadId: artifact.threadId,
-              }}
-              search={{ artifact: artifact.id }}
-              className="t3 relative z-10"
-            >
-              {t("panel.conversation")}
-            </Link>
-          ) : null}
-        </span>
+    <>
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="label">{t("list.recent")}</h2>
+        <Button variant="ghost" size="sm" onClick={onAll}>
+          {t("list.seeAll")}
+        </Button>
       </div>
-    </article>
+      <div className="-mx-1 flex gap-3 overflow-x-auto p-1 [scrollbar-width:none]">
+        {artifacts.slice(0, 8).map((artifact) => (
+          <div key={artifact.id} className="w-52 flex-none">
+            <ArtifactTile artifact={artifact} sidebar={sidebar} small />
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 
-/** Every artifact one can manage in the workspace, newest first (D-121). */
-export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
+/** Every artifact one may read in the workspace, newest first (D-121). */
+function Library({
+  artifacts,
+  workspaceId,
+  onLess,
+}: Found & { onLess: () => void }) {
   const { t } = useTranslation("artifacts");
   const [filter, setFilter] = useState<Filter>("all");
-  const artifacts = useArtifacts(workspaceId).data?.artifacts;
+  const [search, setSearch] = useState("");
   const sidebar = useSidebar(workspaceId).data;
-  const shown = (artifacts ?? []).filter(
+  const wanted = search.trim().toLocaleLowerCase();
+  const shown = artifacts.filter(
     (artifact) =>
-      filter === "all" || (filter === "apps") === (artifact.kind === "app"),
+      (filter === "all" || (filter === "apps") === (artifact.kind === "app")) &&
+      artifact.title.toLocaleLowerCase().includes(wanted),
   );
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-bg px-7 py-5">
-      <h1 className="sr-only">{t("list.title")}</h1>
-      <div className="mb-5 flex items-center gap-3">
+    <>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <div className="seg">
           {filters.map((name) => (
             <button
@@ -130,15 +74,72 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
             </button>
           ))}
         </div>
+        <Input
+          type="search"
+          aria-label={t("list.search")}
+          placeholder={t("list.search")}
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+          className="ml-auto h-[34px] w-64 max-md:order-last max-md:w-full"
+        />
+        <Button variant="ghost" size="sm" onClick={onLess}>
+          {t("list.collapse")}
+        </Button>
       </div>
-      {artifacts !== undefined && shown.length === 0 ? (
-        <p className="t3 text-sm">{t("list.empty")}</p>
+      {shown.length === 0 ? (
+        <p className="t3 text-sm">{t("list.noMatch")}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] content-start items-start gap-5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
           {shown.map((artifact) => (
-            <Tile key={artifact.id} artifact={artifact} sidebar={sidebar} />
+            <ArtifactTile
+              key={artifact.id}
+              artifact={artifact}
+              sidebar={sidebar}
+            />
           ))}
         </div>
+      )}
+    </>
+  );
+}
+
+/** Make an app or a design, and find again those already made. */
+export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("artifacts");
+  const [all, setAll] = useState(false);
+  const list = useArtifacts(workspaceId);
+  const artifacts = list.data?.artifacts ?? [];
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-bg">
+      <h1 className="sr-only">{t("list.title")}</h1>
+      {all ? null : <CreateArtifact workspaceId={workspaceId} />}
+      {list.isError ? (
+        <p role="alert" className="px-7 py-4 text-sm text-danger">
+          {errorText(list.error)}
+        </p>
+      ) : null}
+      {artifacts.length === 0 ? null : (
+        <section
+          aria-label={t("list.title")}
+          className={cn(
+            "flex-none px-7 max-md:px-4",
+            all ? "py-5" : "border-t border-line pt-3 pb-4",
+          )}
+        >
+          {all ? (
+            <Library
+              artifacts={artifacts}
+              workspaceId={workspaceId}
+              onLess={() => setAll(false)}
+            />
+          ) : (
+            <Recent
+              artifacts={artifacts}
+              workspaceId={workspaceId}
+              onAll={() => setAll(true)}
+            />
+          )}
+        </section>
       )}
     </div>
   );

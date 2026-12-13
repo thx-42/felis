@@ -71,5 +71,12 @@
     "missing": "{{where}}: 「{{address}}」はアーティファクトのファイルではありません。",
     "empty": "index.html: <body> が空です。スクリプトが内容を書き込むコンテナを少なくとも 1 つ入れてください。",
     "json": "{{where}}: JSON が無効です({{detail}})。"
+  },
+  "blank": {
+    "board": "ボード 1",
+    "background": "背景",
+    "ink": "文字色",
+    "accent": "アクセント",
+    "font": "フォント"
   }
 }

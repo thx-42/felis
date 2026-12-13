@@ -2,6 +2,7 @@ import {
   type ArtifactVisibility,
   artifactFileSchema,
   artifactKindSchema,
+  artifactListSchema,
   artifactSummarySchema,
   artifactVisibilitySchema,
   z,
@@ -85,10 +86,7 @@ export function useArtifacts(workspaceId: string) {
   return useQuery({
     queryKey: ["artifacts", workspaceId],
     queryFn: () =>
-      api(
-        `/api/workspaces/${one(workspaceId)}/artifacts`,
-        z.object({ artifacts: z.array(artifactSummarySchema) }),
-      ),
+      api(`/api/workspaces/${one(workspaceId)}/artifacts`, artifactListSchema),
   });
 }
 

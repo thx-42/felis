@@ -48,14 +48,73 @@
     "workspace": "Miembros",
     "public": "Público"
   },
+  "create": {
+    "heading": "¿Qué quieres crear?",
+    "kindLabel": "Lo que quieres crear",
+    "kind": {
+      "app": "App",
+      "design": "Diseño"
+    },
+    "fieldLabel": "Describe lo que quieres crear",
+    "placeholder": {
+      "app": "Describe la app: para qué sirve, qué muestra, qué se hace en ella…",
+      "design": "Describe el diseño: la pantalla, el cartel o la presentación, el estilo, los textos…"
+    },
+    "agentLabel": "Creado por",
+    "send": "Crear",
+    "noAgent": "Hace falta un agente para crear un artefacto.",
+    "newAgent": "Crear un agente",
+    "ask": {
+      "app": "Crea una app:\n\n{{text}}",
+      "design": "Crea un diseño:\n\n{{text}}"
+    },
+    "blank": "En blanco · {{w}} × {{h}}",
+    "formats": {
+      "desktop": "Ordenador",
+      "phone": "Teléfono",
+      "page": "Página A4",
+      "square": "Cuadrado"
+    },
+    "untitled": {
+      "desktop": "Diseño para ordenador",
+      "phone": "Diseño para teléfono",
+      "page": "Página A4",
+      "square": "Diseño cuadrado"
+    },
+    "ideas": {
+      "tracker": {
+        "title": "Seguimiento",
+        "hint": "Gastos, hábitos",
+        "text": "Un seguimiento de mis gastos: añado un importe y una categoría, y veo el total del mes y el reparto."
+      },
+      "landing": {
+        "title": "Página de presentación",
+        "hint": "Proyecto, evento",
+        "text": "Una página de presentación para mi proyecto: un título potente, lo que aporta y una forma de contactarme."
+      },
+      "dashboard": {
+        "title": "Panel",
+        "hint": "Cifras convertidas en gráficos",
+        "text": "Un panel a partir de cifras que pego: los totales, su evolución en el tiempo y una clasificación."
+      },
+      "quiz": {
+        "title": "Cuestionario",
+        "hint": "Para repasar o divertirse",
+        "text": "Un cuestionario de diez preguntas sobre un tema que yo elija, con la puntuación y las respuestas correctas al final."
+      }
+    }
+  },
   "list": {
     "title": "Artefactos",
     "all": "Todos",
     "apps": "Apps",
     "designs": "Diseños",
-    "empty": "Aún no hay artefactos. Pídele a un agente una app o un diseño: aparecerá aquí.",
-    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
-    "private": "mensaje privado"
+    "private": "mensaje privado",
+    "search": "Buscar un artefacto",
+    "noMatch": "Ningún artefacto coincide.",
+    "seeAll": "Ver todo",
+    "collapse": "Ver menos",
+    "recent": "Recientes"
   },
   "public": {
     "signIn": "Este artefacto es para los miembros de su espacio de trabajo.",

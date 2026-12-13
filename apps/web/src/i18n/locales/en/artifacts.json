@@ -48,14 +48,73 @@
     "workspace": "Members",
     "public": "Public"
   },
+  "create": {
+    "heading": "What do you want to create?",
+    "kindLabel": "What you want to create",
+    "kind": {
+      "app": "App",
+      "design": "Design"
+    },
+    "fieldLabel": "Describe what you want to create",
+    "placeholder": {
+      "app": "Describe the app: what it is for, what it shows, what you do with it…",
+      "design": "Describe the design: the screen, poster or presentation, the style, the copy…"
+    },
+    "agentLabel": "Made by",
+    "send": "Create",
+    "noAgent": "An agent is needed to create an artifact.",
+    "newAgent": "Create an agent",
+    "ask": {
+      "app": "Create an app:\n\n{{text}}",
+      "design": "Create a design:\n\n{{text}}"
+    },
+    "blank": "Blank · {{w}} × {{h}}",
+    "formats": {
+      "desktop": "Desktop",
+      "phone": "Phone",
+      "page": "A4 page",
+      "square": "Square"
+    },
+    "untitled": {
+      "desktop": "Desktop design",
+      "phone": "Phone design",
+      "page": "A4 page",
+      "square": "Square design"
+    },
+    "ideas": {
+      "tracker": {
+        "title": "Tracker",
+        "hint": "Expenses, habits",
+        "text": "An expense tracker: I add an amount and a category, and see the month's total and how it breaks down."
+      },
+      "landing": {
+        "title": "Landing page",
+        "hint": "Project, event",
+        "text": "A landing page for my project: a strong headline, what it brings, and a way to contact me."
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "hint": "Figures turned into charts",
+        "text": "A dashboard from figures I paste: totals, how they change over time, and a ranking."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "hint": "To revise or for fun",
+        "text": "A ten-question quiz on a topic of my choice, with the score and the right answers at the end."
+      }
+    }
+  },
   "list": {
     "title": "Artifacts",
     "all": "All",
     "apps": "Apps",
     "designs": "Designs",
-    "empty": "No artifact yet. Ask an agent for an app or a design: it will show up here.",
-    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
-    "private": "private message"
+    "private": "private message",
+    "search": "Search artifacts",
+    "noMatch": "No artifact matches.",
+    "seeAll": "See all",
+    "collapse": "Show less",
+    "recent": "Recent"
   },
   "public": {
     "signIn": "This artifact is for the members of its workspace.",

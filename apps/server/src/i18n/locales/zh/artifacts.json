@@ -71,5 +71,12 @@
     "missing": "{{where}}：“{{address}}”不是该作品中的文件。",
     "empty": "index.html：<body> 是空的。至少把脚本要填充的容器放进去。",
     "json": "{{where}}：无效的 JSON，{{detail}}。"
+  },
+  "blank": {
+    "board": "画板 1",
+    "background": "背景",
+    "ink": "文字颜色",
+    "accent": "强调色",
+    "font": "字体"
   }
 }

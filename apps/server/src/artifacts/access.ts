@@ -1,6 +1,6 @@
-import type { ArtifactSummary } from "@felis/shared";
+import type { ArtifactSummary, ArtifactVisibility } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
-import { rightsOf, threadPlace } from "../chat/access.ts";
+import { isClosed, rightsOf, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel, member } from "../db/schema.ts";
 
@@ -78,4 +78,17 @@ export function agentReaches(
     return threadPlace(db, where.threadId)?.channel.id === found.roomId;
   }
   return found.visibility !== "private" || found.threadId === where.threadId;
+}
+
+/**
+ * Who sees an artifact as it is born: a private conversation's, its human
+ * alone (D-121); a closed room's, those who see the room (D-230).
+ */
+export function bornVisible(
+  db: Database,
+  threadId: string,
+): ArtifactVisibility {
+  const room = threadPlace(db, threadId)?.channel;
+  if (room?.kind === "dm") return "private";
+  return room && isClosed(db, room) ? "room" : "workspace";
 }
