@@ -99,6 +99,9 @@ jobs:
           pnpm --filter @felis/web exec vite build
           node scripts/stage-server.ts
           tar -czf release/felis-server-mac-${{ matrix.arch }}.tar.gz -C .stage-server .
+          # A server that does not start must not reach anyone.
+          node scripts/check-server.ts release/mac*/Felis.app \
+            release/felis-server-mac-${{ matrix.arch }}.tar.gz
           if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
             node scripts/sign-update.ts release/felis-mac-${{ matrix.arch }}.zip \
               release/felis-server-mac-${{ matrix.arch }}.tar.gz
