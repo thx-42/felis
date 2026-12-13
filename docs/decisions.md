@@ -3237,3 +3237,35 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   segmenté trop large défile.
 - **Un onglet porte le nom de la page ouverte** (`shell/tab-place.ts`), Artefacts, Code et Préférences compris.
 - **Coffre** : un seul bouton « + Ajouter », qui propose les types.
+
+## D-232 — Goals : travailler jusqu'au résultat, seul ou en équipe (2026-12-13, tranche 21, proposé)
+
+- **Demande** (Teo) : un agent se fixe un goal, en fixe à ses subordonnés, en propose à un autre agent pour son
+  équipe ; un goal d'équipe est pris en charge par le chef, qui délègue, et les agents commissionnés se parlent
+  pour s'accorder (endpoints, technologies).
+- **Un goal vit sur une carte** du tableau (D-132) : rien à ranger ailleurs, `#carte` et assignés marchent déjà. Un
+  sous-goal n'a pas de carte, il se lit dans la page du goal. Tables `goal` (parent, responsable, demandeur,
+  statut, tours), `goal_criterion`, `goal_agreement` et ses accords donnés.
+- **Un tour = un run ordinaire** de l'agent (`authorize()`, journal, 30 étapes), lancé par une entrée `goal` du
+  planificateur : un redémarrage du serveur ne perd rien. Trois agents au plus travaillent en même temps par goal.
+- **Tours** : un seul compteur par goal, sous-goals compris. Un agent ne peut pas l'augmenter. Épuisé : le goal
+  s'arrête et demande à l'humain. Les plafonds de dépense existants s'appliquent en plus.
+- **Discussion commune** : les messages entre participants vont dans un fil propre au goal, sans attendre la réponse
+  (contrairement à `message_agent`, D-082). Le destinataire est réveillé, ou le lit à son prochain tour. Pas
+  d'interblocage ; si tous attendent, le chef est réveillé et tranche. La limite de 10 échanges est remplacée par
+  le compteur de tours.
+- **« Convenu »** : un accord a un titre, un texte et une version. Il vaut quand chaque agent concerné l'a accepté ;
+  le modifier redemande leur accord. Les accords en vigueur sont remis à chaque participant à chaque tour : ils ne
+  dépendent pas de sa mémoire de la conversation. En désaccord, le chef décide.
+- **Vérification** : l'agent ne se déclare pas arrivé seul. Le chef vérifie un sous-goal ; le goal est jugé par un
+  appel de modèle séparé et sans outil, qui lit les critères et le journal des actions, pas seulement le résumé.
+  Limite : ce juge peut se tromper, l'humain peut toujours demander une reprise.
+- **Permissions** : `goal.set` (soi-même, un agent dont la chaîne mène à soi, un groupe qu'on dirige) et
+  `goal.propose` (les autres). Le réglage « lancer sans demander » est dans la zone de pouvoir, modifiable par un
+  humain seulement. Un sous-goal ne donne aucun droit de plus : chacun garde ses outils, ses approbations et ses
+  ordinateurs. Deux participants peuvent se parler pendant le goal même si l'organigramme ne le permet pas (D-131).
+- **Agents personnels et salons fermés** : le demandeur du goal suit tous ses tours, donc un agent personnel n'y
+  participe que pour son propriétaire (D-226). Un goal né dans un salon fermé n'est visible que de ceux qui voient
+  ce salon (D-230).
+- **Profondeur** : trois niveaux (goal, sous-goal, sous-goal d'un chef intermédiaire).
+- **Code à plusieurs** : chacun dans sa session et sa branche de projet (tranche 16) ; le chef réunit.
