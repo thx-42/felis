@@ -9,11 +9,9 @@ import {
 import { handleOfMember } from "../board/board-tool-people.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { AppError } from "../errors.ts";
-import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
-import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { TextKey } from "../i18n/i18n.ts";
 import { chainAbove, reachOf } from "../org/org-store.ts";
 import { authorize } from "../permissions/authorize.ts";
-import type { ExecuteDeps, Job } from "../runs/execute.ts";
 import { postText } from "../runs/pause.ts";
 import { planning } from "../runs/plan.ts";
 import { goalText } from "./goal-ask.ts";
@@ -31,7 +29,19 @@ import {
   setCriteria,
   treeOf,
 } from "./goal-rows.ts";
-import { insertGoal, launchGoal, refuseGoal } from "./goal-store.ts";
+import {
+  at,
+  type GoalAnswer,
+  type GoalWhere,
+  localeOf,
+  say,
+} from "./goal-say.ts";
+import {
+  closedRoomOf,
+  insertGoal,
+  launchGoal,
+  refuseGoal,
+} from "./goal-store.ts";
 import { teamTool } from "./goal-team-tools.ts";
 import {
   goalInputs,
@@ -40,30 +50,14 @@ import {
 } from "./goal-tool-input.ts";
 import { seesGoal } from "./goal-view.ts";
 
-export type GoalWhere = ExecuteDeps & Job;
-export type GoalAnswer = { text: string; failed: boolean };
-
 /** Open parts a goal may have at once: more, and nobody follows it. */
 const maxParts = 20;
-
-const say = (
-  where: GoalWhere,
-  key: TextKey,
-  params: TextParams = {},
-  failed = false,
-): GoalAnswer => ({
-  text: translate(workspaceLocale(where.db, where.workspaceId), key, params),
-  failed,
-});
-
-const at = (where: GoalWhere, memberId: string) =>
-  `@${handleOfMember(where.db, memberId)}`;
 
 const boardWhere = (where: GoalWhere) => ({
   db: where.db,
   workspaceId: where.workspaceId,
   agentMemberId: where.agentMemberId,
-  locale: workspaceLocale(where.db, where.workspaceId),
+  locale: localeOf(where),
 });
 
 /** What authorize() says of setting this goal to this agent (D-232). */
@@ -129,6 +123,7 @@ async function setGoal(where: GoalWhere, raw: unknown): Promise<GoalAnswer> {
     workspaceId,
     inCharge,
     by: agentMemberId,
+    launcher: agentMemberId,
     requesterUserId: requester,
     status: verdict === "allow" ? "active" : "approval",
     maxTurns: input.max_turns,
@@ -172,6 +167,10 @@ async function proposeGoal(where: GoalWhere, raw: unknown) {
   if (!mayAnswer(db, target, requester)) {
     return say(where, "goals:model.ownerOnly", { who }, true);
   }
+  // The two agents talk where the whole workspace may read them (D-230).
+  if (closedRoomOf(db, where.threadId) !== null) {
+    return say(where, "goals:model.closedRoom", {}, true);
+  }
   const row = insertGoal(db, {
     ...input,
     workspaceId,
@@ -188,9 +187,16 @@ async function proposeGoal(where: GoalWhere, raw: unknown) {
     text: input.message,
     card: goalCard(where, row),
   });
-  // Never delivered: the proposal would wait for an answer nobody can give.
-  if (answer.failed) refuseGoal(db, requireGoal(db, workspaceId, row.id));
-  return answer;
+  if (!answer.failed) return answer;
+  const now = requireGoal(db, workspaceId, row.id);
+  // Never answered: the proposal would wait for an answer nobody can give.
+  if (now.status === "proposed") refuseGoal(db, now);
+  if (now.status === "proposed" || now.status === "refused") return answer;
+  // Taken before the other agent's turn broke: the goal stands.
+  const told = { id: now.id, title: now.title, who };
+  return now.status === "approval"
+    ? say(where, "goals:model.needsHuman", told)
+    : say(where, "goals:model.launched", told);
 }
 
 /** The agent it was proposed to takes it, changed if needed, or refuses. */
@@ -218,6 +224,7 @@ async function answerGoal(where: GoalWhere, raw: unknown): Promise<GoalAnswer> {
   if (input.criteria) setCriteria(db, row.id, input.criteria);
   patchGoal(db, row.id, {
     status: "approval",
+    launcherMemberId: where.agentMemberId,
     ...(input.objective && { objective: input.objective }),
     ...(input.max_turns && { maxTurns: input.max_turns }),
   });

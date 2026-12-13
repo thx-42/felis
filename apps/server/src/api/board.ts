@@ -15,6 +15,7 @@ import {
   boardsOf,
   createBoard,
   deleteBoard,
+  requireDeletable,
   updateBoard,
 } from "../board/board-boards.ts";
 import {
@@ -34,7 +35,7 @@ import { scheduleCardWakes } from "../board/card-wakes.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { tellGoal } from "../goals/goal-human.ts";
-import { openGoalOnCard } from "../goals/goal-store.ts";
+import { openGoalOnCard, openGoalsIn } from "../goals/goal-store.ts";
 import { managesGoal } from "../goals/goal-view.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -54,7 +55,7 @@ const boardsBody = (db: Database, workspaceId: string) => ({
   boards: boardsOf(db, workspaceId),
 });
 
-function boardRoutesOf(db: Database) {
+function boardRoutesOf(db: Database, runs: RunService) {
   const seat = (context: BoardContext) => seatOf(db, context);
   return new Hono<SessionEnv>()
     .get(`${base}/boards`, (context) =>
@@ -79,9 +80,15 @@ function boardRoutesOf(db: Database) {
         return context.json(boardsBody(db, ws));
       },
     )
-    .delete(`${base}/boards/:boardId`, (context) => {
+    .delete(`${base}/boards/:boardId`, async (context) => {
       const ws = seat(context).workspaceId;
-      deleteBoard(db, ws, context.req.param("boardId"));
+      const boardId = context.req.param("boardId");
+      requireDeletable(db, ws, boardId);
+      // Its goals go with its cards: their agents stop first.
+      for (const goal of openGoalsIn(db, { boardId })) {
+        await runs.goals.stop(goal);
+      }
+      deleteBoard(db, ws, boardId);
       return context.json(boardsBody(db, ws));
     })
     .get(`${base}/boards/:boardId`, (context) => {
@@ -248,7 +255,7 @@ function cardTailRoutes(db: Database, runs: RunService) {
  */
 export function boardRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
-    .route("/", boardRoutesOf(db))
+    .route("/", boardRoutesOf(db, runs))
     .route("/", columnRoutes(db))
     .route("/", cardRoutes(db))
     .route("/", cardTailRoutes(db, runs));

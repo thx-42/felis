@@ -8,10 +8,16 @@ import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { moveGoalCard } from "./goal-card.ts";
+import { moveGoalCard, rewriteGoalCard } from "./goal-card.ts";
 import { inChargeOf } from "./goal-people.ts";
-import { type GoalRow, patchGoal, setCriteria } from "./goal-rows.ts";
-import { namedIn, sayToTeam } from "./goal-store.ts";
+import {
+  type GoalRow,
+  patchGoal,
+  requireGoal,
+  setCriteria,
+  treeOf,
+} from "./goal-rows.ts";
+import { mayWake, namedIn, openGoalOnCard, sayToTeam } from "./goal-store.ts";
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
 
@@ -38,33 +44,43 @@ export function changeGoal(
       ownerMemberId: inCharge?.memberId ?? row.ownerMemberId,
       groupId: inCharge ? inCharge.groupId : row.groupId,
     });
+    rewriteGoalCard(db, requireGoal(db, row.workspaceId, row.id));
   });
 }
 
 /**
- * « Do not ask me again »: from now on the agent launches its goals itself.
- * Only a human of the agent's own workspace, or its owner, changes its power.
+ * The agent « Do not ask me again » is about: the one whose power decided that
+ * this goal waits for a human. None for a visitor, whose power only holds at
+ * home, nor for someone else's personal agent.
  */
-export async function launchAlways(
-  db: Database,
-  row: GoalRow,
-  userId: string,
-): Promise<void> {
+export function trustable(db: Database, row: GoalRow, userId: string) {
+  if (row.launcherMemberId === null) return undefined;
   const found = db
     .select({
+      memberId: member.id,
       path: agent.filePath,
       owner: agent.ownerUserId,
       home: agent.workspaceId,
     })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, row.ownerMemberId))
+    .where(eq(member.id, row.launcherMemberId))
     .get();
-  if (!found) return;
-  const mine = found.owner
-    ? found.owner === userId
-    : found.home === row.workspaceId;
-  if (!mine) throw new AppError("FORBIDDEN", "goals:errors.notYours");
+  const atHome = found?.home === row.workspaceId;
+  return atHome && (found.owner === null || found.owner === userId)
+    ? found
+    : undefined;
+}
+
+/** From now on the agent launches the goals it sets by itself. */
+export async function launchAlways(
+  db: Database,
+  row: GoalRow,
+  userId: string,
+): Promise<void> {
+  if (row.status !== "approval") throw notNow();
+  const found = trustable(db, row, userId);
+  if (!found) throw new AppError("FORBIDDEN", "goals:errors.notTrustable");
   const file = await readAgentFile(found.path);
   await writeAgentFile(found.path, {
     ...file,
@@ -80,6 +96,9 @@ export function reopenGoal(
   note: string,
 ): void {
   if (row.status !== "done" && row.status !== "stopped") throw notNow();
+  if (row.cardId !== null && openGoalOnCard(db, row.cardId)) {
+    throw new AppError("INVALID_REQUEST", "goals:errors.hasGoal");
+  }
   const locale = workspaceLocale(db, row.workspaceId);
   patchGoal(db, row.id, {
     status: "active",
@@ -89,14 +108,16 @@ export function reopenGoal(
     due: true,
     news: translate(locale, "goals:model.newsReopened", {
       who: `@${handleOfMember(db, by)}`,
-      note,
     }),
   });
   sayToTeam(db, row.id, { by, text: note, to: [row.ownerMemberId] });
   moveGoalCard(db, row, "started");
 }
 
-/** A human's word in the discussion: to those it names, else the chief. */
+/**
+ * A human's word in the discussion: to those it names, and to the chief when it
+ * names nobody, or someone whose part is over and who would not read it.
+ */
 export function tellGoal(
   db: Database,
   row: GoalRow,
@@ -104,6 +125,9 @@ export function tellGoal(
   text: string,
 ): void {
   const named = namedIn(db, row.id, text);
-  const to = named.length > 0 ? named : [row.ownerMemberId];
+  const parts = treeOf(db, row.id).filter(mayWake);
+  const reached = (id: string) => parts.some((one) => one.ownerMemberId === id);
+  const heard = named.length > 0 && named.every(reached);
+  const to = heard ? named : [...named, row.ownerMemberId];
   sayToTeam(db, row.id, { by, text, to });
 }

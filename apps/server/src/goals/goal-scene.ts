@@ -10,7 +10,7 @@ import { eq, isNull } from "drizzle-orm";
 import { afterEach, expect } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { boardsOf } from "../board/board-boards.ts";
-import { agentGroup, goal, member } from "../db/schema.ts";
+import { agent, agentGroup, goal, member, user } from "../db/schema.ts";
 import { createGroup, setPlace } from "../org/org-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type Act, castModel } from "./testing.ts";
@@ -68,6 +68,25 @@ export async function start(
   cast.play(script);
   return { ws, agentId, ids, seats, cast };
 }
+
+/** The agent becomes another human's personal one, which answers others. */
+export function giveAway(handle: string): void {
+  const id = "someone";
+  const at = new Date();
+  const email = `${id}@test.invalid`;
+  server.db
+    .insert(user)
+    .values({ id, name: id, email, handle: id, createdAt: at, updatedAt: at })
+    .run();
+  server.db
+    .update(agent)
+    .set({ ownerUserId: id, answersOthers: true })
+    .where(eq(agent.handle, handle))
+    .run();
+}
+
+/** A word in a thread, as another tab of the human sends it. */
+export const respond = (threadId: string) => server.runs.respond(threadId);
 
 /** The group « Dev », its chief first. */
 export function lead(ws: string, ...members: string[]): string {

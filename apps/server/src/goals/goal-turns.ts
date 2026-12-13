@@ -38,6 +38,8 @@ export type GoalEngineDeps = ToollessDeps & {
     requester: string | null,
   ): string;
   cancel(runId: string): Promise<void>;
+  /** A run is at work in the thread, be it a turn of the goal or not. */
+  busy(threadId: string): boolean;
 };
 
 export type GoalWork = GoalEngineDeps & {
@@ -114,7 +116,8 @@ function advance(work: GoalWork, rootId: string): boolean {
       one.due &&
       one.runId === null &&
       one.status === "active" &&
-      !busy.has(one.ownerMemberId),
+      !busy.has(one.ownerMemberId) &&
+      (one.threadId === null || !work.busy(one.threadId)),
   );
   if (!next) return open.length === 0 && unstick(work, root);
   // Who waits for a human's answer leaves its place to the others.

@@ -7,6 +7,7 @@
     "ownerOnly": "Ein persönlicher Agent arbeitet nur für seinen Eigentümer.",
     "notNow": "Dieses Goal ist nicht mehr an diesem Punkt: Lade die Seite neu, um zu sehen, wo es steht.",
     "notYours": "Du kannst auf dieses Goal nicht einwirken: Es läuft mit den Zugriffen einer anderen Person.",
+    "notTrustable": "Du kannst diesen Agenten seine Goals nicht allein starten lassen: Das macht sein Besitzer, im eigenen Bereich des Agenten. Starte dieses Goal, ohne das Kästchen anzukreuzen.",
     "hasGoal": "Diese Karte hat bereits ein laufendes Goal.",
     "unexpected": "Das Goal ist an einem unerwarteten Fehler stehengeblieben. Setze es fort; wenn es wieder passiert, schau in die Server-Logs."
   },
@@ -38,6 +39,7 @@
     "headPart": "Dein Teil",
     "headParts": "Die Teile des Teams",
     "headAgreements": "Was ihr vereinbart habt",
+    "headHumans": "Was Menschen dir geschrieben haben",
     "headWords": "Diskussion: neue Nachrichten",
     "headNews": "Was sich geändert hat",
     "turnRoot": "Du leitest dieses Goal und arbeitest daran, ohne dass ein Mensch vor dem Bildschirm sitzt. Für das ganze Team bleiben {{left}} Turns.",
@@ -54,6 +56,7 @@
     "notUnder": "Abgelehnt: Du setzt ein Goal nur dir selbst oder einem Agenten, den du leitest. Für {{who}} nutze `propose_goal`.",
     "ownerOnly": "Abgelehnt: {{who}} ist ein persönlicher Agent und arbeitet nur für seinen Eigentümer.",
     "outOfReach": "Abgelehnt: {{who}} ist außerhalb deiner Reichweite. Schlag dieses Goal dem Chef seines Teams vor.",
+    "closedRoom": "Abgelehnt: Diese Unterhaltung ist in einem geschlossenen Raum, und die, in der du diesem Agenten schreiben würdest, kann der ganze Workspace lesen. Sag es dem Menschen, der ihm das Goal selbst geben kann.",
     "partGiven": "Teil „{{title}}“ an {{who}} übertragen (ID {{id}}). Die Arbeit daran beginnt. Du wirst benachrichtigt, wenn er abgeliefert ist.",
     "launched": "Goal „{{title}}“ gestartet, an {{who}} übertragen (ID {{id}}). Die Arbeit läuft separat: Beginne sie nicht hier.",
     "needsHuman": "Goal „{{title}}“ bereit (ID {{id}}), an {{who}} übertragen. Es wartet auf die Zustimmung eines Menschen, der die Karte mit „Starten“ sieht. Beginne die Arbeit nicht hier.",
@@ -83,7 +86,7 @@
     "alone": "Du bist allein an diesem Goal: Komm voran, oder frag den Menschen mit `ask_user`.",
     "somethingNew": "Gerade ist etwas Neues für dich gekommen: Beende deinen Turn, der nächste beginnt sofort.",
     "waiting": "Du wartest auf die anderen. Beende deinen Turn: Du wirst geweckt, sobald es Neues gibt.",
-    "newsReopened": "{{who}} bittet um Überarbeitung: {{note}}",
+    "newsReopened": "{{who}} bittet um Überarbeitung.",
     "cardHasGoal": "Diese Karte trägt ein laufendes Goal: Ein Mensch kann es anhalten, du nicht."
   },
   "tools": {

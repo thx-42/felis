@@ -3272,6 +3272,16 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   que tout le workspace lit. Le second n'est visible que de son propriétaire.
 - **Texte d'agent = donnée** : seul l'objectif lancé par un humain est donné tel quel. Ce que les agents s'écrivent
   (morceaux, messages, accords, comptes rendus) arrive entre balises, au travailleur comme au vérificateur.
+- **Parole humaine = demande** : ce qu'un humain écrit dans la discussion ou en demandant une reprise est donné hors
+  des balises, comme l'objectif qu'il a lancé.
+- **Compte utilisé** : les tours tournent pour la personne qui a lancé le goal (`speakerIn`), donc un fournisseur prêté
+  « pour moi seulement » n'y sert pas aux autres (D-213).
+- **« Ne plus me demander »** porte sur l'agent dont le pouvoir a été lu : celui qui a fixé le goal, ou qui a accepté la
+  proposition (`goal.launcher_member_id`), pas celui qui en est chargé. La case disparaît pour un agent en visite ou
+  l'agent personnel d'un autre, dont ce pouvoir ne se règle pas là.
+- **Salon fermé** : rien ne s'y propose à un autre agent, car leur conversation est lisible par tout le workspace.
+- **Suppression** : effacer une carte, un tableau ou un salon arrête d'abord ses goals. Leur fil caché garde sa marque
+  (`thread.for_goal`) : il ne devient jamais celui des tâches de fond.
 - **Trois erreurs d'affilée** : le goal se met en pause et le dit, au lieu de brûler ses tours.
 - **Profondeur** : trois niveaux (goal, sous-goal, sous-goal d'un chef intermédiaire).
 - **Code à plusieurs** : chacun dans sa session et sa branche de projet (tranche 16) ; le chef réunit.

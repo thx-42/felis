@@ -7,6 +7,16 @@ import type { Database } from "../db/database.ts";
 import { boardCard, boardColumn } from "../db/schema.ts";
 import { type GoalRow, patchGoal } from "./goal-rows.ts";
 
+const contentOf = (row: GoalRow) => ({
+  title: row.title,
+  description: row.objective,
+  assignees: [
+    row.groupId === null
+      ? { kind: "member" as const, memberId: row.ownerMemberId }
+      : { kind: "group" as const, groupId: row.groupId },
+  ],
+});
+
 /**
  * A goal lives on a card of the board (D-232). One born in a closed room has
  * none: the whole workspace reads the board (D-230). Nor has a personal
@@ -22,15 +32,16 @@ export function openCard(db: Database, row: GoalRow): void {
   if (!first) return;
   const card = createCard(db, row.workspaceId, row.ownerMemberId, {
     columnId: first.id,
-    title: row.title,
-    description: row.objective,
-    assignees: [
-      row.groupId === null
-        ? { kind: "member", memberId: row.ownerMemberId }
-        : { kind: "group", groupId: row.groupId },
-    ],
+    ...contentOf(row),
   });
   patchGoal(db, row.id, { cardId: card.id, madeCard: true });
+}
+
+/** The card a goal made says what the goal says, once a human changed it. */
+export function rewriteGoalCard(db: Database, row: GoalRow): void {
+  if (row.cardId === null || !row.madeCard) return;
+  const { workspaceId, ownerMemberId, cardId } = row;
+  updateCard(db, workspaceId, ownerMemberId, cardId, contentOf(row));
 }
 
 /**

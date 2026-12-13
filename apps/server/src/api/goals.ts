@@ -138,10 +138,12 @@ function agreementRoutes(deps: Deps) {
     })
     .post(`${one}/launch`, jsonBody(launchGoalSchema), async (context) => {
       const { row, viewer } = managed(deps, context);
-      launchGoal(db, row, viewer.userId);
+      // First what may be refused, so that an error means nothing started.
       if (context.req.valid("json").always) {
         await launchAlways(db, row, viewer.userId);
       }
+      const now = requireGoal(db, row.workspaceId, row.id);
+      launchGoal(db, now, viewer.userId);
       return context.json(answer(deps, row, viewer));
     })
     .post(`${one}/refuse`, (context) => {

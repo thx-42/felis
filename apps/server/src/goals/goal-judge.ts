@@ -9,6 +9,7 @@ import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import {
   criteriaOf,
   type GoalRow,
+  goalOf,
   markCriterion,
   patchGoal,
   treeOf,
@@ -75,6 +76,8 @@ export async function judgeGoal(
       signal: AbortSignal.timeout(180_000),
     }),
   );
+  // Stopped, reopened or deleted meanwhile: this verdict is about the past.
+  if (goalOf(db, row.id)?.status !== "checking") return false;
   const missing: string[] = [];
   criteria.forEach((one, index) => {
     const found = answer.criteria.find((entry) => entry.number === index + 1);

@@ -52,6 +52,11 @@ export const goal = sqliteTable(
       onDelete: "set null",
     }),
     createdByMemberId: text("created_by_member_id").notNull(),
+    /**
+     * The agent whose power to launch goals decided this one: the one who set
+     * it, or who took it when it was proposed. Null when a human made it.
+     */
+    launcherMemberId: text("launcher_member_id"),
     /** The human every turn works for; null when nobody asked. */
     requesterUserId: text("requester_user_id"),
     /** Who launched it; null when its agent may launch its own. */

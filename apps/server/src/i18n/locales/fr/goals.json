@@ -7,6 +7,7 @@
     "ownerOnly": "Un agent personnel ne travaille que pour son propriétaire.",
     "notNow": "Ce goal n’en est plus là : recharge la page pour voir où il en est.",
     "notYours": "Tu ne peux pas agir sur ce goal : il avance avec les accès d’une autre personne.",
+    "notTrustable": "Tu ne peux pas laisser cet agent lancer ses goals seul : c’est à son propriétaire de le faire, dans l’espace de l’agent. Lance ce goal sans cocher la case.",
     "hasGoal": "Cette carte a déjà un goal en cours.",
     "unexpected": "Le goal s’est arrêté sur une erreur inattendue. Reprends-le ; si ça recommence, regarde les journaux du serveur."
   },
@@ -38,6 +39,7 @@
     "headPart": "Ta part",
     "headParts": "Les parts de l’équipe",
     "headAgreements": "Ce dont vous avez convenu",
+    "headHumans": "Ce que les humains t’ont écrit",
     "headWords": "Discussion : nouveaux messages",
     "headNews": "Ce qui a changé",
     "turnRoot": "Tu diriges ce goal et tu y travailles sans humain devant l’écran. Il reste {{left}} tours pour toute l’équipe.",
@@ -54,6 +56,7 @@
     "notUnder": "Refusé : tu ne fixes un goal qu’à toi-même ou à un agent que tu diriges. Pour {{who}}, utilise `propose_goal`.",
     "ownerOnly": "Refusé : {{who}} est un agent personnel et ne travaille que pour son propriétaire.",
     "outOfReach": "Refusé : {{who}} est hors de ta portée. Propose ce goal au chef de son équipe.",
+    "closedRoom": "Refusé : cette conversation est dans un salon fermé, et celle où tu écrirais à cet agent peut être lue par tout le workspace. Dis-le à l’humain, qui peut lui donner le goal lui-même.",
     "partGiven": "Part « {{title}} » confiée à {{who}} (id {{id}}). Son travail commence. Tu seras prévenu quand elle sera rendue.",
     "launched": "Goal « {{title}} » lancé, confié à {{who}} (id {{id}}). Le travail se fait à part : ne le commence pas ici.",
     "needsHuman": "Goal « {{title}} » prêt (id {{id}}), confié à {{who}}. Il attend l’accord d’un humain, qui voit la carte avec « Lancer ». Ne commence pas le travail ici.",
@@ -83,7 +86,7 @@
     "alone": "Tu es seul sur ce goal : avance, ou demande à l’humain avec `ask_user`.",
     "somethingNew": "Du nouveau vient d’arriver pour toi : termine ton tour, le suivant commence tout de suite.",
     "waiting": "Tu attends les autres. Termine ton tour : tu seras réveillé dès qu’il y a du nouveau.",
-    "newsReopened": "{{who}} demande une reprise : {{note}}",
+    "newsReopened": "{{who}} demande une reprise.",
     "cardHasGoal": "Cette carte porte un goal en cours : un humain peut l’arrêter, pas toi."
   },
   "tools": {

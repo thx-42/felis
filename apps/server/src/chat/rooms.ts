@@ -10,6 +10,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, member, roomCategory, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { openGoalsIn } from "../goals/goal-store.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
@@ -251,6 +252,10 @@ export async function deleteRoom(
     )
     .all();
   for (const entry of open) await runs.cancel(entry.id);
+  // The goals born in a closed room go with it: their agents stop first.
+  for (const goal of openGoalsIn(db, { roomId: id })) {
+    await runs.goals.stop(goal);
+  }
   db.delete(channel).where(eq(channel.id, id)).run();
   return room.workspaceId;
 }

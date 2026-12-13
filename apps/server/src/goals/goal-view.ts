@@ -5,6 +5,7 @@ import { inChannel } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel, goal, run, thread } from "../db/schema.ts";
 import { agreementsOf } from "./agreements.ts";
+import { trustable } from "./goal-human.ts";
 import {
   criteriaOf,
   type GoalRow,
@@ -108,6 +109,10 @@ export function goalDetail(
     cardId: root.cardId,
     groupId: root.groupId,
     createdByMemberId: root.createdByMemberId,
+    trustMemberId:
+      root.status === "approval"
+        ? (trustable(db, root, viewer.userId)?.memberId ?? null)
+        : null,
     paused: root.paused,
     error: root.error,
     turnsUsed: root.turnsUsed,

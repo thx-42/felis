@@ -113,8 +113,7 @@ function Decision({
   const { t } = useTranslation("goals");
   const [always, setAlways] = useState(false);
   const [editing, setEditing] = useState(false);
-  const { memberId } = rootPart(goal);
-  const name = members.find((one) => one.id === memberId)?.displayName ?? "";
+  const trusted = members.find((one) => one.id === goal.trustMemberId);
   return (
     <footer className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-3">
       <Button
@@ -136,15 +135,17 @@ function Decision({
       >
         {t("refuse")}
       </Button>
-      <label className="t2 ml-auto flex items-center gap-2 text-[13px]">
-        <input
-          type="checkbox"
-          className="accent-accent"
-          checked={always}
-          onChange={() => setAlways(!always)}
-        />
-        {t("always", { name })}
-      </label>
+      {trusted ? (
+        <label className="t2 ml-auto flex items-center gap-2 text-[13px]">
+          <input
+            type="checkbox"
+            className="accent-accent"
+            checked={always}
+            onChange={() => setAlways(!always)}
+          />
+          {t("always", { name: trusted.displayName })}
+        </label>
+      ) : null}
       {editing ? (
         <EditGoalDialog
           workspaceId={workspaceId}
@@ -210,6 +211,22 @@ export function PauseButton({
   );
 }
 
+/**
+ * All of what a human launches, as it was written: once launched, the agents
+ * take it for their order. Plain text, so that no formatting hides a word.
+ */
+function Objective({ text }: { text: string }) {
+  const { t } = useTranslation("goals");
+  return (
+    <div>
+      <span className="label">{t("objective")}</span>
+      <p className="mt-1.5 whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
+        {text}
+      </p>
+    </div>
+  );
+}
+
 function Body({ workspaceId, goal }: Props) {
   const { t } = useTranslation("goals");
   const action = useGoalAction(workspaceId, goal.id);
@@ -227,10 +244,13 @@ function Body({ workspaceId, goal }: Props) {
           {root.title}
         </h3>
         {started ? null : (
-          <div>
-            <span className="label">{t("reachedWhen")}</span>
-            <Criteria list={root.criteria} />
-          </div>
+          <>
+            <Objective text={root.objective} />
+            <div>
+              <span className="label">{t("reachedWhen")}</span>
+              <Criteria list={root.criteria} />
+            </div>
+          </>
         )}
         {deciding ? (
           <Choices workspaceId={workspaceId} goal={goal} action={action} />

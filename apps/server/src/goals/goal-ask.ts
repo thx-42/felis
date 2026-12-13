@@ -2,7 +2,7 @@ import type { Locale } from "@felis/shared";
 import { and, asc, eq, gt } from "drizzle-orm";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import type { Database } from "../db/database.ts";
-import { goalMessage } from "../db/schema.ts";
+import { goalMessage, member } from "../db/schema.ts";
 import { tagWorkflowInput } from "../guard/entered.ts";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -58,11 +58,20 @@ export function agreementsText(
     .join("\n\n");
 }
 
-/** What the others wrote since the agent's last turn, then marked as read. */
-function newWords(db: Database, row: GoalRow): string {
+/**
+ * What was written since the agent's last turn, then marked as read: the words
+ * of humans, who steer the goal, apart from those of the other agents.
+ */
+function newWords(db: Database, row: GoalRow) {
   const rows = db
-    .select()
+    .select({
+      id: goalMessage.id,
+      by: goalMessage.authorMemberId,
+      body: goalMessage.bodyMd,
+      human: member.userId,
+    })
     .from(goalMessage)
+    .leftJoin(member, eq(member.id, goalMessage.authorMemberId))
     .where(
       and(
         eq(goalMessage.goalId, row.rootId),
@@ -73,16 +82,19 @@ function newWords(db: Database, row: GoalRow): string {
     .all();
   const last = rows.at(-1);
   if (last) patchGoal(db, row.id, { readMessageId: last.id });
-  return rows
-    .filter((one) => one.authorMemberId !== row.ownerMemberId)
-    .map((one) => `${at(db, one.authorMemberId)}: ${one.bodyMd}`)
-    .join("\n\n");
+  const said = (ofHumans: boolean) =>
+    rows
+      .filter((one) => one.by !== row.ownerMemberId)
+      .filter((one) => (one.human != null) === ofHumans)
+      .map((one) => `${at(db, one.by)}: ${one.body}`)
+      .join("\n\n");
+  return { humans: said(true), agents: said(false) };
 }
 
 /**
  * What a part's agent is told at each turn. Only an objective a human launched
- * reads as a request: all that agents wrote is tagged apart, so that neither
- * the agent nor the guard takes it for an order of a human (D-094).
+ * and what humans said since read as a request: all that agents wrote is tagged
+ * apart, so that neither the agent nor the guard takes it for an order (D-094).
  */
 export function turnAsk(db: Database, row: GoalRow): string {
   const locale = workspaceLocale(db, row.workspaceId);
@@ -94,6 +106,7 @@ export function turnAsk(db: Database, row: GoalRow): string {
     `**${one.title}**\n${one.objective}\n\n${criteriaText(db, one.id)}`;
   const approved = root.approvedBy !== null;
   const isRoot = row.id === root.id;
+  const words = newWords(db, row);
   const written = [
     ...(approved ? [] : titled("goals:model.headGoal", objective(root))),
     ...(isRoot ? [] : titled("goals:model.headPart", objective(row))),
@@ -102,7 +115,7 @@ export function turnAsk(db: Database, row: GoalRow): string {
       "goals:model.headAgreements",
       agreementsText(db, root.id, locale),
     ),
-    ...titled("goals:model.headWords", newWords(db, row)),
+    ...titled("goals:model.headWords", words.agents),
     ...titled("goals:model.headNews", row.news),
   ];
   return [
@@ -111,6 +124,7 @@ export function turnAsk(db: Database, row: GoalRow): string {
       left: root.maxTurns - root.turnsUsed,
     }),
     ...(approved ? titled("goals:model.headGoal", objective(root)) : []),
+    ...titled("goals:model.headHumans", words.humans),
     ...(written.length > 0 ? [tagWorkflowInput(written.join("\n\n"))] : []),
     t("goals:model.howTo"),
   ].join("\n\n");

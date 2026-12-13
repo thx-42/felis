@@ -58,8 +58,10 @@ export function castModel(verdicts: unknown[]) {
   const prompts = new Map<string, string[]>();
   const model = new MockLanguageModelV4({
     doGenerate: async () => {
-      const verdict = verdicts[Math.min(checked, verdicts.length - 1)];
+      const next = verdicts[Math.min(checked, verdicts.length - 1)];
       checked += 1;
+      // What happens while the goal is being checked.
+      const verdict = typeof next === "function" ? await next() : next;
       return {
         content: [{ type: "text", text: JSON.stringify(verdict) }],
         finishReason: { unified: "stop", raw: "stop" },

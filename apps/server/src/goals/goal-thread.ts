@@ -1,6 +1,6 @@
 import { and, asc, eq, isNotNull } from "drizzle-orm";
 import { mayAnswer, ownerOfMember } from "../agents/personal-guard.ts";
-import { openDm } from "../chat/dms.ts";
+import { openDmAt } from "../chat/dms.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { member, thread } from "../db/schema.ts";
@@ -58,7 +58,7 @@ export function goalThread(db: Database, row: GoalRow) {
     .where(eq(member.id, row.ownerMemberId))
     .get()?.id;
   if (!agentId) throw new AppError("NOT_FOUND", "goals:errors.noAgent");
-  const { channelId } = openDm(db, human.userId, agentId, row.workspaceId);
+  const { channelId } = openDmAt(db, human.userId, agentId, row.workspaceId);
   const id = newId();
   db.insert(thread)
     .values({
@@ -66,6 +66,7 @@ export function goalThread(db: Database, row: GoalRow) {
       channelId,
       title: row.title,
       hidden: true,
+      forGoal: true,
       createdByMemberId: human.id,
       createdAt: new Date(),
     })

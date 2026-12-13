@@ -7,6 +7,7 @@
     "ownerOnly": "A personal agent only works for its owner.",
     "notNow": "This goal has moved on: reload the page to see where it is now.",
     "notYours": "You cannot act on this goal: it runs with another person's access.",
+    "notTrustable": "You cannot let this agent launch its goals on its own: its owner does that, in the agent’s own space. Launch this goal without ticking the box.",
     "hasGoal": "This card already has a goal in progress.",
     "unexpected": "The goal stopped on an unexpected error. Resume it; if it happens again, check the server logs."
   },
@@ -38,6 +39,7 @@
     "headPart": "Your part",
     "headParts": "The team's parts",
     "headAgreements": "What you have agreed on",
+    "headHumans": "What humans wrote to you",
     "headWords": "Discussion: new messages",
     "headNews": "What has changed",
     "turnRoot": "You lead this goal and you work on it with no human at the screen. {{left}} turns are left for the whole team.",
@@ -54,6 +56,7 @@
     "notUnder": "Refused: you only set a goal for yourself or for an agent you lead. For {{who}}, use `propose_goal`.",
     "ownerOnly": "Refused: {{who}} is a personal agent and only works for its owner.",
     "outOfReach": "Refused: {{who}} is out of your reach. Propose this goal to the chief of their team.",
+    "closedRoom": "Refused: this conversation is in a closed room, and the whole workspace may read the one where you would write to that agent. Tell the human, who can give it the goal themselves.",
     "partGiven": "Part “{{title}}” handed to {{who}} (id {{id}}). Its work starts. You will be told when it is handed in.",
     "launched": "Goal “{{title}}” launched, handed to {{who}} (id {{id}}). The work happens separately: do not start it here.",
     "needsHuman": "Goal “{{title}}” ready (id {{id}}), handed to {{who}}. It waits for a human's approval; they see the card with “Launch”. Do not start the work here.",
@@ -83,7 +86,7 @@
     "alone": "You are alone on this goal: go ahead, or ask the human with `ask_user`.",
     "somethingNew": "Something new has just come in for you: end your turn, the next one starts right away.",
     "waiting": "You are waiting for the others. End your turn: you will be woken as soon as there is something new.",
-    "newsReopened": "{{who}} asks for a redo: {{note}}",
+    "newsReopened": "{{who}} asks for a redo.",
     "cardHasGoal": "This card carries a goal in progress: a human can stop it, not you."
   },
   "tools": {

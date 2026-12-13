@@ -1,15 +1,23 @@
 import { defaultGoalTurns, type GoalStatus } from "@felis/shared";
-import { and, desc, eq, notInArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import { isClosed as isClosedRoom } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { channel, goal, goalMessage, thread } from "../db/schema.ts";
+import {
+  boardCard,
+  boardColumn,
+  channel,
+  goal,
+  goalMessage,
+  thread,
+} from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { dropGoalCard, moveGoalCard, openCard } from "./goal-card.ts";
 import type { InCharge } from "./goal-people.ts";
 import {
   type GoalRow,
+  goalOfThread,
   isClosed,
   patchGoal,
   requireGoal,
@@ -26,6 +34,8 @@ export type NewGoal = {
   inCharge: InCharge;
   by: string;
   requesterUserId: string | null;
+  /** The agent whose power says whether a human has to launch it. */
+  launcher?: string | undefined;
   /** The human who launches it right away. */
   approvedBy?: string | undefined;
   status: GoalStatus;
@@ -37,9 +47,14 @@ export type NewGoal = {
   threadId?: string | undefined;
 };
 
-/** The closed room a conversation is in, if it is in one. */
-function closedRoomOf(db: Database, threadId: string | undefined) {
+/** The closed room a conversation is in, or the goal worked on there. */
+export function closedRoomOf(
+  db: Database,
+  threadId: string | undefined,
+): string | null {
   if (threadId === undefined) return null;
+  const working = goalOfThread(db, threadId);
+  if (working) return working.roomId;
   const row = db
     .select({ channel })
     .from(thread)
@@ -65,6 +80,7 @@ export function insertGoal(db: Database, input: NewGoal): GoalRow {
         ownerMemberId: input.inCharge.memberId,
         groupId: input.inCharge.groupId,
         createdByMemberId: input.by,
+        launcherMemberId: input.launcher ?? null,
         requesterUserId: input.requesterUserId,
         approvedBy: input.approvedBy ?? null,
         status: input.status,
@@ -110,6 +126,30 @@ export function openGoalOnCard(db: Database, cardId: string) {
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
 
+/** The goals still open on a board's cards, or born in a closed room. */
+export function openGoalsIn(
+  db: Database,
+  place: { boardId: string } | { roomId: string },
+): GoalRow[] {
+  const here =
+    "roomId" in place
+      ? eq(goal.roomId, place.roomId)
+      : inArray(
+          goal.cardId,
+          db
+            .select({ id: boardCard.id })
+            .from(boardCard)
+            .innerJoin(boardColumn, eq(boardColumn.id, boardCard.columnId))
+            .where(eq(boardColumn.boardId, place.boardId)),
+        );
+  return db
+    .select()
+    .from(goal)
+    .where(and(here, isNull(goal.parentId)))
+    .all()
+    .filter((row) => !isClosed(row));
+}
+
 /** A human launches it, and every turn then works for them. */
 export function launchGoal(db: Database, row: GoalRow, userId: string | null) {
   if (row.parentId !== null || row.status !== "approval") throw notNow();
@@ -140,7 +180,7 @@ export function closeGoal(
   }
   const now = new Date();
   for (const one of tree) {
-    if (!under.has(one.id) || (isClosed(one) && one.id !== row.id)) continue;
+    if (!under.has(one.id) || isClosed(one)) continue;
     patchGoal(db, one.id, {
       status: one.id === row.id ? status : "stopped",
       due: false,
@@ -171,6 +211,10 @@ export function namedIn(db: Database, rootId: string, text: string): string[] {
   );
 }
 
+/** Whether a word to its agent gives it a turn now. */
+export const mayWake = (part: GoalRow) =>
+  part.status === "active" || part.status === "waiting";
+
 /** Writes in the team's discussion, and wakes those it is for. */
 export function sayToTeam(
   db: Database,
@@ -187,8 +231,7 @@ export function sayToTeam(
     })
     .run();
   for (const part of treeOf(db, rootId)) {
-    const open = part.status === "active" || part.status === "waiting";
-    if (!open || part.ownerMemberId === input.by) continue;
+    if (!mayWake(part) || part.ownerMemberId === input.by) continue;
     if (input.to.includes(part.ownerMemberId)) wakeGoal(db, part.id);
   }
 }

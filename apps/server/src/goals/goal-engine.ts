@@ -32,7 +32,7 @@ async function judge(work: GoalWork, row: GoalRow): Promise<void> {
   } catch (error) {
     work.logger?.warn({ err: error, goalId: row.id }, "Goal not checked");
     const now = goalOf(db, row.id);
-    if (now && !isClosed(now)) {
+    if (now?.status === "checking") {
       hold(work, now, "error", reasonOf(work, row, error));
     }
   }
@@ -107,8 +107,11 @@ function resume(work: GoalWork, root: GoalRow, addTurns: number): void {
   pump(work);
 }
 
-async function stop(work: GoalWork, row: GoalRow): Promise<void> {
+async function stop(work: GoalWork, asked: GoalRow): Promise<void> {
   const { db } = work;
+  const row = goalOf(db, asked.id);
+  // Reached while the human was still deciding to stop it: it stays reached.
+  if (!row || isClosed(row)) return;
   const before = treeOf(db, row.rootId);
   closeGoal(db, row, "stopped");
   const closed = before.filter((one) => {

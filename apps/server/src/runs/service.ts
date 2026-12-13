@@ -54,6 +54,8 @@ async function cancelRun(
   }
   finishRun(deps.db, job, { status: "cancelled" });
   signals.notify(job.workspaceId);
+  // No turn of the queue ends here: the goal it was for is told (D-232).
+  deps.onJobEnded?.(job);
 }
 
 /** Stops whatever replies a thread still has open. */
@@ -187,7 +189,10 @@ function humanAnswers(execution: ExecuteDeps, queue: Queue) {
 }
 
 export function createRunService(given: RunServiceDeps) {
-  const deps = endingScreen(given);
+  const deps: RunServiceDeps = {
+    ...endingScreen(given),
+    onJobEnded: (job) => execution.goals?.ended(job),
+  };
   const signals = createSignals();
   const execution: ExecuteDeps = {
     ...deps,
@@ -197,15 +202,13 @@ export function createRunService(given: RunServiceDeps) {
   const naming = deps.namesSessions
     ? createNaming(deps, signals.notify)
     : undefined;
-  const queue = createRunQueue(
-    { ...deps, naming, onJobEnded: (job) => execution.goals?.ended(job) },
-    execution,
-  );
+  const queue = createRunQueue({ ...deps, naming }, execution);
   const engine = createGoalEngine({
     ...deps,
     notify: signals.notify,
     start: queue.start,
     cancel: (runId) => cancelRun(deps, queue, signals, runId),
+    busy: (threadId) => queue.runningIn(threadId) !== undefined,
   });
   execution.goals = engine;
   const peers: Peers = {

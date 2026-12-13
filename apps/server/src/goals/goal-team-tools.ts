@@ -1,6 +1,5 @@
 import { handleOfMember } from "../board/board-tool-people.ts";
-import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
-import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { translate } from "../i18n/i18n.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { planning } from "../runs/plan.ts";
 import {
@@ -20,23 +19,16 @@ import {
   treeOf,
   wakeGoal,
 } from "./goal-rows.ts";
+import {
+  at,
+  type GoalAnswer,
+  type GoalWhere,
+  localeOf,
+  say,
+} from "./goal-say.ts";
 import { closeGoal, namedIn, sayToTeam, teamOf } from "./goal-store.ts";
 import { rootOf } from "./goal-thread.ts";
 import { goalInputs } from "./goal-tool-input.ts";
-import type { GoalAnswer, GoalWhere } from "./goal-tools.ts";
-
-const localeOf = (where: GoalWhere) =>
-  workspaceLocale(where.db, where.workspaceId);
-
-const say = (
-  where: GoalWhere,
-  key: TextKey,
-  params: TextParams = {},
-  failed = false,
-): GoalAnswer => ({ text: translate(localeOf(where), key, params), failed });
-
-const at = (where: GoalWhere, memberId: string) =>
-  `@${handleOfMember(where.db, memberId)}`;
 
 /** Members of the team by handle; those who are not in it are said. */
 function namedTeam(where: GoalWhere, row: GoalRow, handles: readonly string[]) {
@@ -185,7 +177,7 @@ function finish(where: GoalWhere, row: GoalRow, raw: unknown): GoalAnswer {
   const status = row.parentId === null ? "checking" : "review";
   patchGoal(db, row.id, { status, report, due: false });
   const parent = row.parentId === null ? undefined : goalOf(db, row.parentId);
-  if (!parent) return say(where, "goals:model.toCheck");
+  if (!parent) return handedBack(where, row);
   const news = translate(locale, "goals:model.newsHandedBack", {
     who: at(where, row.ownerMemberId),
     title: row.title,
@@ -193,12 +185,22 @@ function finish(where: GoalWhere, row: GoalRow, raw: unknown): GoalAnswer {
     report,
   });
   wakeGoal(db, parent.id, news);
-  return say(where, "goals:model.handedBack", {
-    who: at(where, parent.ownerMemberId),
-  });
+  return handedBack(where, row);
+}
+
+/** What an agent is told once it handed its work back. */
+function handedBack(where: GoalWhere, row: GoalRow): GoalAnswer {
+  const parent = row.parentId && goalOf(where.db, row.parentId);
+  if (!parent) return say(where, "goals:model.toCheck");
+  const who = at(where, parent.ownerMemberId);
+  return say(where, "goals:model.handedBack", { who });
 }
 
 function wait(where: GoalWhere, row: GoalRow): GoalAnswer {
+  // Already handed back: waiting would take the work up again.
+  if (row.status === "checking" || row.status === "review") {
+    return handedBack(where, row);
+  }
   if (teamOf(where.db, row.rootId).length < 2) {
     return say(where, "goals:model.alone", {}, true);
   }

@@ -63,6 +63,11 @@ export const goalDetailSchema = z.object({
   cardId: z.string().nullable(),
   groupId: z.string().nullable(),
   createdByMemberId: z.string(),
+  /**
+   * The agent the viewer may let launch its goals without asking: the one that
+   * set this goal. Null when there is nobody to trust, or it is not theirs.
+   */
+  trustMemberId: z.string().nullable(),
   paused: goalPauseSchema.nullable(),
   error: z.string().nullable(),
   turnsUsed: z.int(),
@@ -113,7 +118,7 @@ export const goalDraftSchema = z.object({
 });
 
 export const launchGoalSchema = z.strictObject({
-  /** From now on this agent launches its goals without asking. */
+  /** From now on the agent that set it launches its goals without asking. */
   always: z.boolean().optional(),
 });
 

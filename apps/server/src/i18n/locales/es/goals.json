@@ -7,6 +7,7 @@
     "ownerOnly": "Un agente personal solo trabaja para su propietario.",
     "notNow": "Este objetivo ya ha avanzado: recarga la página para ver en qué punto está.",
     "notYours": "No puedes actuar sobre este objetivo: avanza con los accesos de otra persona.",
+    "notTrustable": "No puedes dejar que este agente lance sus objetivos por su cuenta: eso lo hace su propietario, en el espacio del agente. Lanza este objetivo sin marcar la casilla.",
     "hasGoal": "Esta tarjeta ya tiene un objetivo en curso.",
     "unexpected": "El objetivo se detuvo por un error inesperado. Reanúdalo; si vuelve a pasar, revisa el registro del servidor."
   },
@@ -38,6 +39,7 @@
     "headPart": "Tu parte",
     "headParts": "Las partes del equipo",
     "headAgreements": "Lo acordado",
+    "headHumans": "Lo que te han escrito los humanos",
     "headWords": "Conversación: mensajes nuevos",
     "headNews": "Lo que ha cambiado",
     "turnRoot": "Diriges este objetivo y trabajas en él sin ninguna persona delante de la pantalla. Quedan {{left}} turnos para todo el equipo.",
@@ -54,6 +56,7 @@
     "notUnder": "Rechazado: solo fijas un objetivo a ti mismo o a un agente que diriges. Para {{who}}, usa `propose_goal`.",
     "ownerOnly": "Rechazado: {{who}} es un agente personal y solo trabaja para su propietario.",
     "outOfReach": "Rechazado: {{who}} está fuera de tu alcance. Propón este objetivo al jefe de su equipo.",
+    "closedRoom": "Rechazado: esta conversación está en una sala cerrada, y todo el workspace puede leer aquella en la que escribirías a ese agente. Díselo al humano, que puede darle el objetivo directamente.",
     "partGiven": "Parte «{{title}}» confiada a {{who}} (id {{id}}). Su trabajo empieza. Te avisarán cuando se entregue.",
     "launched": "Objetivo «{{title}}» lanzado, confiado a {{who}} (id {{id}}). El trabajo se hace aparte: no lo empieces aquí.",
     "needsHuman": "Objetivo «{{title}}» listo (id {{id}}), confiado a {{who}}. Espera la aprobación de una persona, que ve la tarjeta con «Lanzar». No empieces el trabajo aquí.",
@@ -83,7 +86,7 @@
     "alone": "Estás solo en este objetivo: avanza, o pregunta a la persona con `ask_user`.",
     "somethingNew": "Acaba de llegarte algo nuevo: termina tu turno, el siguiente empieza enseguida.",
     "waiting": "Esperas a los demás. Termina tu turno: se te despertará en cuanto haya novedades.",
-    "newsReopened": "{{who}} pide rehacerlo: {{note}}",
+    "newsReopened": "{{who}} pide rehacerlo.",
     "cardHasGoal": "Esta tarjeta lleva un objetivo en curso: una persona puede detenerlo, tú no."
   },
   "tools": {
