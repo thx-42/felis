@@ -122,8 +122,14 @@ function closedEye(x: number, fill: string): Shape {
 
 function eyesOf(look: AgentAppearance, colors: CatColors) {
   const lid = look.tone === "black" ? logoAmber : colors.ink;
-  const iris =
-    irises[look.eyes] ?? (look.tone === "black" ? logoAmber : colors.ink);
+  // Dark eyes would vanish in the siamese mask: they turn blue there.
+  const fallback =
+    look.tone === "black"
+      ? logoAmber
+      : look.tone === "siamese"
+        ? irises.blue
+        : colors.ink;
+  const iris = irises[look.eyes] ?? fallback ?? colors.ink;
   const { mood } = look;
   if (mood === "happy" || mood === "laughing") {
     return { eyes: [smilingEye(4, lid), smilingEye(10, lid)], pupils: [] };
