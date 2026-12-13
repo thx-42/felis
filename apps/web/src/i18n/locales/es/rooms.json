@@ -602,7 +602,9 @@
   },
   "access": {
     "title": "Permisos de la sala «{{name}}»",
-    "help": "Sin reglas, todos ven la sala, escriben en ella y envían archivos; solo las personas la gestionan. Una regla sobre una persona o un agente gana a la de un rol.",
+    "help": "Sin reglas, todos ven la sala, escriben en ella y envían archivos; solo las personas la gestionan. Una regla sobre una persona o un agente gana a la de un rol. El propietario del espacio de trabajo siempre ve y gestiona todas las salas, incluso las privadas.",
+    "roles": "Roles",
+    "people": "Personas y agentes",
     "who": "Quién",
     "right": {
       "view": "Ver",

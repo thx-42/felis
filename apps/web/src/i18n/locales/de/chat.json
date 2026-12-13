@@ -140,6 +140,7 @@
     "guardDoubts": "Der Wächter hat Zweifel:"
   },
   "conversation": {
+    "readOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
     "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
     "composerLabel": "An {{title}} schreiben",
     "agentFallback": "Der Agent",

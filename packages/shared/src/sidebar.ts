@@ -127,6 +127,12 @@ export const sidebarRoomSchema = z.object({
   description: z.string(),
   /** Who is in a restricted room; null when everyone is. */
   memberIds: z.array(z.string()).nullable().optional(),
+  /** Who sees it, and who writes or answers in it; null when everyone (D-230). */
+  readerIds: z.array(z.string()).nullable(),
+  writerIds: z.array(z.string()).nullable(),
+  /** The reader may write in it, and manage it. */
+  mayWrite: z.boolean(),
+  mayManage: z.boolean(),
   /** The room's own conversation. */
   mainThreadId: z.string(),
   principalAgentMemberId: z.string().nullable(),

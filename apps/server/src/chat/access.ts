@@ -8,7 +8,7 @@ import {
   thread,
   type upload,
 } from "../db/schema.ts";
-import { grantedRights, type Rights } from "./room-grants.ts";
+import { grantedRights, listGrants, type Rights } from "./room-grants.ts";
 
 type Channel = typeof channel.$inferSelect;
 type Thread = typeof thread.$inferSelect;
@@ -62,19 +62,24 @@ export function inChannel(
 /**
  * What a member may do in a channel: the room's default (everyone, or the
  * listed members), changed by the grants set on the room (D-228). Only rooms
- * have grants; a private conversation or a project's keeps its own rules.
+ * have grants; a private conversation or a project's keeps its own rules. The
+ * workspace's owner sees and manages every room, whatever is set (D-230).
  */
 export function rightsOf(
   db: Database,
   room: Channel,
   memberId: string,
 ): Rights {
-  const base = defaultView(db, room, memberId);
   const own = room.kind === "room" && room.projectId === null;
+  const who = db.select().from(member).where(eq(member.id, memberId)).get();
+  if (own && who?.role === "owner" && who.workspaceId === room.workspaceId) {
+    return { view: true, write: true, upload: true, manage: true };
+  }
+  const base = defaultView(db, room, memberId);
   const granted = own ? grantedRights(db, room.id, memberId) : undefined;
   if (granted) return granted;
   // Agents change a room only when a grant says so (D-228).
-  const human = !isAgent(db, memberId);
+  const human = who?.agentId == null;
   return {
     view: base,
     write: base,
@@ -83,13 +88,24 @@ export function rightsOf(
   };
 }
 
-function isAgent(db: Database, memberId: string): boolean {
-  const row = db
-    .select({ agentId: member.agentId })
-    .from(member)
-    .where(eq(member.id, memberId))
-    .get();
-  return row?.agentId != null;
+/**
+ * Whether some of the workspace are kept out of the room: what is made or
+ * noted there must not reach them by another way (D-230).
+ */
+export function isClosed(db: Database, room: Channel): boolean {
+  if (room.kind !== "room" || room.projectId !== null) return false;
+  if (room.restricted) return true;
+  return listGrants(db, room.id).some((grant) => !grant.view);
+}
+
+/**
+ * Whether the member may remove what others wrote: whoever manages the room.
+ * A private conversation or a project's has no manager: those who write do.
+ */
+export function moderates(db: Database, room: Channel, memberId: string) {
+  const { write, manage } = rightsOf(db, room, memberId);
+  const own = room.kind === "room" && room.projectId === null;
+  return own ? manage : write;
 }
 
 /** Whether the member writes in the room: a human posting, an agent answering. */

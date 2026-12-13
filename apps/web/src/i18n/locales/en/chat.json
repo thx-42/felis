@@ -140,6 +140,7 @@
     "guardDoubts": "The guard has a doubt:"
   },
   "conversation": {
+    "readOnly": "You can read this room, not write in it.",
     "actionFailed": "The action failed. Check your connection and try again.",
     "composerLabel": "Write to {{title}}",
     "agentFallback": "The agent",

@@ -1,6 +1,6 @@
 import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -80,7 +80,7 @@ function assertStillThere(
   db: RunServiceDeps["db"],
   { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
 ): void {
-  if (allowedIn(db, threadId, [agentMemberId]).length === 0) {
+  if (writersIn(db, threadId, [agentMemberId]).length === 0) {
     throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
   }
 }

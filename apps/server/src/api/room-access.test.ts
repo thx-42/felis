@@ -5,10 +5,11 @@ import {
   sidebarSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { isNotNull } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { roomTool } from "../chat/room-tools.ts";
 import { newId } from "../db/id.ts";
-import { provider } from "../db/schema.ts";
+import { member, provider } from "../db/schema.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -61,6 +62,14 @@ function send(path: string, method: string, body?: unknown) {
   });
 }
 
+/** Rules never bind the workspace's owner (D-230): the tests act as a member. */
+const asMember = () =>
+  server.db
+    .update(member)
+    .set({ role: "member" })
+    .where(isNotNull(member.userId))
+    .run();
+
 async function setUp() {
   const state = sidebarSchema.parse(
     await (
@@ -105,6 +114,7 @@ test("a room is open to everyone until grants say otherwise", async () => {
 
 test("a person made read-only reads but cannot write nor send files", async () => {
   const { room, thread, me } = await setUp();
+  asMember();
   const set = await send(`/api/rooms/${room}/access`, "PUT", {
     grants: [grant(me, { write: false, upload: false })],
   });
@@ -124,6 +134,7 @@ test("a person made read-only reads but cannot write nor send files", async () =
 
 test("rights that would lock the author out are refused, nothing changes", async () => {
   const { room, me } = await setUp();
+  asMember();
   await send(`/api/rooms/${room}/access`, "PUT", {
     grants: [
       grant(me, { manage: true }),

@@ -3,7 +3,7 @@ import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { translate } from "../i18n/i18n.ts";
 import { budgets, injected, line } from "./memory-block.ts";
-import { broughtMemories, listMemories } from "./memory-store.ts";
+import { broughtMemories, listMemories, recalledIn } from "./memory-store.ts";
 
 /** From how many own notes an agent is asked to sort them. */
 const tidyFrom = 12;
@@ -33,6 +33,7 @@ export function memoryBlock(
       threadId: input.threadId,
       agentMemberId,
     });
+  const recalled = recalledIn(db, input.threadId);
   const scopes = [
     [null, "runs:memory.shared", budgets.shared, null],
     [agentMemberId, "runs:memory.own", budgets.own, null],
@@ -51,7 +52,10 @@ export function memoryBlock(
           ? broughtMemories(db, ownerMemberId)
           : []),
       ].filter(
-        (row) => row.aboutUserId === aboutUserId && !(stranger && row.travels),
+        (row) =>
+          row.aboutUserId === aboutUserId &&
+          !(stranger && row.travels) &&
+          recalled(row),
       );
       const { kept } = injected(rows, budget, now);
       const left = rows.length - kept.length;
@@ -70,8 +74,9 @@ export function memoryBlock(
   );
   // A long file of one's own is a cue to sort it, not to add to it.
   const crowded =
-    listMemories(db, { workspaceId, ownerMemberId: agentMemberId }).length >=
-    tidyFrom;
+    listMemories(db, { workspaceId, ownerMemberId: agentMemberId }).filter(
+      recalled,
+    ).length >= tidyFrom;
   return [
     translate(locale, "runs:memory.guide"),
     ...(crowded ? [translate(locale, "runs:memory.tidy")] : []),

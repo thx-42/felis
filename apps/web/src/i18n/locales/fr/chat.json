@@ -142,6 +142,7 @@
     "guardDoubts": "Le garde a un doute :"
   },
   "conversation": {
+    "readOnly": "Tu peux lire ce salon, pas y écrire.",
     "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
     "composerLabel": "Écrire à {{title}}",
     "agentFallback": "L’agent",

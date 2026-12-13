@@ -2,14 +2,14 @@ import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { reachOf } from "./access.ts";
+import { reachOf, readsAsMember } from "./access.ts";
 import { getArtifact, readFiles } from "./artifact-store.ts";
 
 /** Beyond this, an artifact's files are cut before the agent reads them. */
 const textMax = 100_000;
 
 /**
- * A human names only artifacts of the workspace they may manage: naming one
+ * A human names only artifacts of the workspace they may read: naming one
  * gives its content to the agents of the conversation.
  */
 export function checkArtifacts(
@@ -22,7 +22,7 @@ export function checkArtifacts(
     const named =
       found !== undefined &&
       found.workspaceId === author.workspaceId &&
-      reachOf(db, found, author.userId) === "manage";
+      readsAsMember(reachOf(db, found, author.userId));
     if (!named) {
       throw new AppError(
         "MENTION_INVALID",

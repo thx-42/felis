@@ -140,6 +140,7 @@
     "guardDoubts": "守卫有疑虑："
   },
   "conversation": {
+    "readOnly": "你可以阅读此房间，但不能在其中发言。",
     "actionFailed": "操作失败。请检查网络连接后重试。",
     "composerLabel": "写给 {{title}}",
     "agentFallback": "该智能体",

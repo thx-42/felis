@@ -35,6 +35,7 @@
   "share": {
     "title": "閲覧できるユーザー",
     "private": "自分のみ",
+    "room": "ルームを見られるユーザー",
     "workspace": "ワークスペースのメンバー",
     "public": "リンクを知っている全員",
     "copy": "コピー",
@@ -42,6 +43,7 @@
   },
   "visibility": {
     "private": "自分のみ",
+    "room": "ルーム",
     "workspace": "メンバー",
     "public": "公開"
   },

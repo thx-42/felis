@@ -35,6 +35,7 @@
   "share": {
     "title": "¿Quién puede abrirlo?",
     "private": "Solo yo",
+    "room": "Quienes ven la sala",
     "workspace": "Los miembros del espacio de trabajo",
     "public": "Cualquiera con el enlace",
     "copy": "Copiar",
@@ -42,6 +43,7 @@
   },
   "visibility": {
     "private": "Solo yo",
+    "room": "Sala",
     "workspace": "Miembros",
     "public": "Público"
   },

@@ -1,5 +1,5 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { cn } from "../lib/cn.ts";
 
 export type SelectOption = {
@@ -40,9 +40,16 @@ export function Select({
   className?: string;
 }) {
   const chosen = options.find((option) => option.id === value);
+  const trigger = useRef<HTMLButtonElement>(null);
+  // A modal dialog covers the rest of the page: its lists open inside it.
+  const [dialog, setDialog] = useState<HTMLElement | null>(null);
   return (
-    <Menu.Root modal={false}>
+    <Menu.Root
+      modal={false}
+      onOpenChange={() => setDialog(trigger.current?.closest("dialog") ?? null)}
+    >
       <Menu.Trigger
+        ref={trigger}
         disabled={disabled}
         aria-label={`${label} : ${chosen?.label ?? placeholder}`}
         className={cn(
@@ -58,7 +65,7 @@ export function Select({
           ▾
         </span>
       </Menu.Trigger>
-      <Menu.Portal>
+      <Menu.Portal container={dialog}>
         <Menu.Content
           align="start"
           sideOffset={6}

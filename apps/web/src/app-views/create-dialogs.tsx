@@ -92,7 +92,9 @@ export function NewCategoryDialog(props: Props) {
   const [name, setName] = useState("");
   const [picked, setPicked] = useState<readonly string[]>([]);
   const mutation = useSidebarMutation(props.workspaceId, props.onClose);
-  const loose = props.sidebar.rooms.filter((room) => room.categoryId === null);
+  const loose = props.sidebar.rooms.filter(
+    (room) => room.categoryId === null && room.mayManage,
+  );
   const create = () =>
     createCategory(props.workspaceId, { name, roomIds: [...picked] });
   return (

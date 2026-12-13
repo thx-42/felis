@@ -602,7 +602,9 @@
   },
   "access": {
     "title": "Rechte für „{{name}}“",
-    "help": "Ohne Regel sehen alle den Raum, schreiben darin und senden Dateien; nur Menschen verwalten ihn. Eine Regel für eine Person oder einen Agenten gewinnt gegen eine für eine Rolle.",
+    "help": "Ohne Regel sehen alle den Raum, schreiben darin und senden Dateien; nur Menschen verwalten ihn. Eine Regel für eine Person oder einen Agenten gewinnt gegen eine für eine Rolle. Der Eigentümer des Workspace sieht und verwaltet immer alle Räume, auch private.",
+    "roles": "Rollen",
+    "people": "Personen und Agenten",
     "who": "Wer",
     "right": {
       "view": "Sehen",

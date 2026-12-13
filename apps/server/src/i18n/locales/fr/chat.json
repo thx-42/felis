@@ -29,6 +29,7 @@
     "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retirez-le du message et renvoyez.",
     "nothingToSummarize": "Rien à résumer ici : écris d’abord quelques messages à un agent.",
     "roomReadOnly": "Tu peux lire ce salon, pas y écrire.",
+    "deleteManagersOnly": "Seuls ceux qui gèrent ce salon peuvent supprimer ce que d’autres y ont écrit.",
     "roomNoFiles": "Tu ne peux pas envoyer de fichiers dans ce salon.",
     "roomNoManage": "Tu ne peux pas modifier ce salon.",
     "grantSubjectNotFound": "Une personne, un agent, un groupe ou un rôle de la liste n’existe pas dans ce workspace.",

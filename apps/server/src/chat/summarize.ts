@@ -8,7 +8,7 @@ import { memberHandles } from "../runs/prompt.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { threadPlace } from "./access.ts";
 import { contextMessages } from "./lineage.ts";
-import { threadMember } from "./threads.ts";
+import { threadWriter } from "./threads.ts";
 
 /** What is read of a long conversation: its end matters most. */
 const readMax = 40_000;
@@ -23,7 +23,7 @@ export async function summarizeSession(
   threadId: string,
   signal: AbortSignal,
 ): Promise<SessionSummary> {
-  const { workspaceId } = threadMember(deps.db, userId, threadId);
+  const { workspaceId } = threadWriter(deps.db, userId, threadId);
   const place = threadPlace(deps.db, threadId);
   const agentMemberId = place?.channel.principalAgentMemberId;
   const handles = memberHandles(deps.db, workspaceId);

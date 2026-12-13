@@ -156,6 +156,8 @@
       "needsDays": "Una memoria temporal necesita expiresInDays.",
       "nothing": "Ninguna memoria contiene “{{query}}”.",
       "addedOwn": "Añadida a tu propia memoria [{{id}}]: {{text}}",
+      "addedRoom": "Guardada solo para esta sala, porque no todos la ven [{{id}}]: {{text}}",
+      "notFromHere": "Algunas personas no ven esta sala: no puedes reescribir aquí una memoria que se lee en otros lugares. Añade una nueva; se quedará en esta sala.",
       "noPerson": "Nadie te habla ahora: usa own o shared."
     },
     "library": {
@@ -421,13 +423,13 @@
     },
     "roomRef": "Nombre o id de la sala",
     "roomCategory": "Nombre o id de la categoría; null para ninguna",
-    "roomWho": "Quién: el @handle de una persona o un agente, group:<nombre del grupo>, o role:owner, role:member, role:agent",
+    "roomWho": "Quién: el @handle de una persona o un agente, group:<nombre del grupo>, o role:member, role:agent",
     "roomGrants": "Permisos por persona, agente, grupo o rol. Gana el más específico (persona o agente, luego grupo, luego rol). Quien no se nombra conserva los permisos por defecto de la sala. view = ver la sala, write = escribir en ella (o, para un agente, responder), upload = enviar archivos, manage = modificarla, moverla y fijar estos permisos",
     "roomList": "Lista las salas que ves, con tus permisos en cada una.",
     "roomCreate": "Crea una sala (conservas su gestión). `category`: nombre o id de una categoría. `principal`: handle del agente que responde cuando no se nombra a nadie; tú por defecto.",
     "roomUpdate": "Renombra una sala, cambia su descripción o el agente que responde en ella. Necesitas el permiso de gestionarla.",
     "roomMove": "Mueve una sala a una categoría (null: sin categoría), antes de la sala `before`, o al final. Necesitas el permiso de gestionarla.",
-    "roomAccessTool": "Sustituye los permisos de una sala (ver, escribir, enviar archivos, gestionar), por persona, agente, grupo o rol. Necesitas el permiso de gestionarla y no puedes quitarte a ti mismo la gestión."
+    "roomAccessTool": "Sustituye los permisos de una sala (ver, escribir, enviar archivos, gestionar), por persona, agente, grupo o rol. Necesitas el permiso de gestionarla y no puedes quitarte a ti mismo la gestión. El propietario del espacio de trabajo siempre ve y gestiona todas las salas."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui` o `show_html`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

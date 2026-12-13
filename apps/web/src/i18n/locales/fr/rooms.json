@@ -602,7 +602,9 @@
   },
   "access": {
     "title": "Droits du salon « {{name}} »",
-    "help": "Sans règle, tout le monde voit le salon, y écrit et y envoie des fichiers ; seuls les humains le gèrent. Une règle sur une personne ou un agent l’emporte sur celle d’un rôle.",
+    "help": "Sans règle, tout le monde voit le salon, y écrit et y envoie des fichiers ; seuls les humains le gèrent. Une règle sur une personne ou un agent l’emporte sur celle d’un rôle. Le propriétaire du workspace voit et gère toujours tous les salons, même privés.",
+    "roles": "Rôles",
+    "people": "Personnes et agents",
     "who": "Qui",
     "right": {
       "view": "Voir",

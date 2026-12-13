@@ -7,7 +7,7 @@ import type {
 import { eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import { postMessage } from "../chat/post-message.ts";
-import { threadMember } from "../chat/threads.ts";
+import { threadWriter } from "../chat/threads.ts";
 import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -34,7 +34,7 @@ function projectCardAt(
     .where(eq(message.id, input.messageId))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
-  const human = threadMember(deps.db, input.userId, row.threadId);
+  const human = threadWriter(deps.db, input.userId, row.threadId);
   const card = readCard(row.card);
   if (card?.kind !== "project" || human.workspaceId !== input.workspaceId) {
     throw new AppError("NOT_FOUND", "chat:errors.noProposal");

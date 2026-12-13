@@ -76,7 +76,12 @@ function categoryRoutes(db: Database, runs: RunService) {
         const workspaceId = context.req.param("ws");
         requireMember(db, context.var.userId, workspaceId);
         const input = context.req.valid("json");
-        const created = createRoomCategory(db, workspaceId, input);
+        const created = createRoomCategory(
+          db,
+          context.var.userId,
+          workspaceId,
+          input,
+        );
         runs.signals.notify(workspaceId);
         return context.json(created, 201);
       },

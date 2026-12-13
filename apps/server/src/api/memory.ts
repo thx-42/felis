@@ -1,6 +1,9 @@
 import { memoriesSchema, memorySchema, saveMemorySchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
+import { inChannel } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
+import { channel } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { budgets, injected, isExpired } from "../memory/memory-block.ts";
 import {
@@ -8,6 +11,7 @@ import {
   forgetMemory,
   listMemories,
   type MemoryRow,
+  memoryIn,
   updateMemory,
 } from "../memory/memory-store.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -27,6 +31,27 @@ function human(db: Database, context: MemoryContext) {
   return { workspaceId, memberId };
 }
 
+/** What was noted in a closed room is for those who see it (D-230). */
+function sees(db: Database, row: MemoryRow, memberId: string): boolean {
+  if (row.roomId === null) return true;
+  const room = db
+    .select()
+    .from(channel)
+    .where(eq(channel.id, row.roomId))
+    .get();
+  return room !== undefined && inChannel(db, room, memberId);
+}
+
+/** The same, once sure the human may touch the memory the address names. */
+function reached(db: Database, context: MemoryContext) {
+  const who = human(db, context);
+  const row = memoryIn(db, who.workspaceId, param(context, "id"));
+  if (!sees(db, row, who.memberId)) {
+    throw new AppError("MEMORY_NOT_FOUND", "api:errors.memoryNotFound");
+  }
+  return who;
+}
+
 function view(row: MemoryRow, kept: Set<string>, now: Date) {
   return memorySchema.parse({
     ...row,
@@ -40,10 +65,12 @@ function view(row: MemoryRow, kept: Set<string>, now: Date) {
 
 /** One scope's memories, and which of them are in the prompt right now. */
 function list(db: Database, context: MemoryContext) {
-  const { workspaceId } = human(db, context);
+  const { workspaceId, memberId } = human(db, context);
   const owner = context.req.query("owner") || null;
   const now = new Date();
-  const rows = listMemories(db, { workspaceId, ownerMemberId: owner });
+  const rows = listMemories(db, { workspaceId, ownerMemberId: owner }).filter(
+    (row) => sees(db, row, memberId),
+  );
   const budget = owner === null ? budgets.shared : budgets.own;
   const { kept, used } = injected(rows, budget, now);
   const ids = new Set(kept.map((row) => row.id));
@@ -76,7 +103,7 @@ export function memoryRoutes(db: Database) {
       "/workspaces/:ws/memories/:id",
       jsonBody(saveMemorySchema),
       (context) => {
-        const { workspaceId } = human(db, context);
+        const { workspaceId } = reached(db, context);
         const row = updateMemory(
           db,
           workspaceId,
@@ -87,7 +114,7 @@ export function memoryRoutes(db: Database) {
       },
     )
     .delete("/workspaces/:ws/memories/:id", (context) => {
-      const { workspaceId } = human(db, context);
+      const { workspaceId } = reached(db, context);
       forgetMemory(db, workspaceId, param(context, "id"));
       return context.body(null, 204);
     });

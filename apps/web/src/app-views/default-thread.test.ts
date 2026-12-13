@@ -1,6 +1,7 @@
 import type { Sidebar } from "@felis/shared";
 import { expect, test } from "vitest";
 import { firstThread } from "./default-thread.ts";
+import { quietRoom } from "./testing-room.ts";
 
 function sidebar(ids: string[]): Sidebar {
   return {
@@ -11,9 +12,7 @@ function sidebar(ids: string[]): Sidebar {
       mainThreadId: `main-${id}`,
       principalAgentMemberId: null,
       categoryId: null,
-      muted: false,
-      unread: 0,
-      working: [],
+      ...quietRoom,
       threads: [{ id: `sub-${id}`, title: "Un fil", unread: 0, working: [] }],
     })),
     categories: [],

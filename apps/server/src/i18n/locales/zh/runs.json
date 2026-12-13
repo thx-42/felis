@@ -156,6 +156,8 @@
       "needsDays": "临时记忆需要 expiresInDays。",
       "nothing": "没有记忆包含“{{query}}”。",
       "addedOwn": "已添加到你的记忆 [{{id}}]：{{text}}",
+      "addedRoom": "此房间并非人人可见，记忆仅保留在此房间 [{{id}}]：{{text}}",
+      "notFromHere": "部分人员看不到此房间：你不能在这里改写其他地方也会读取的记忆。请改为添加新记忆，它只会留在此房间。",
       "noPerson": "现在没有人与你交谈：请使用 own 或 shared。"
     },
     "library": {
@@ -421,13 +423,13 @@
     },
     "roomRef": "房间名称或 id",
     "roomCategory": "分类名称或 id；无分类用 null",
-    "roomWho": "对象：人或智能体的 @handle、group:<群组名>，或 role:owner、role:member、role:agent",
+    "roomWho": "对象：人或智能体的 @handle、group:<群组名>，或 role:member、role:agent",
     "roomGrants": "按人、智能体、群组或角色设置权限。最具体的优先（人或智能体，其次群组，再次角色）。未被提及者保留房间的默认权限。view = 查看房间，write = 在其中发言（智能体则为回复），upload = 发送文件，manage = 修改、移动并设置这些权限",
     "roomList": "列出你能看到的房间及你在其中的权限。",
     "roomCreate": "创建房间（你保留其管理权）。`category`：分类名称或 id。`principal`：未指名时负责回复的智能体 handle；默认是你。",
     "roomUpdate": "重命名房间，修改其描述或其中回复的智能体。需要有管理权。",
     "roomMove": "把房间移到某分类（null：无分类）中 `before` 房间之前，或放到最后。需要有管理权。",
-    "roomAccessTool": "替换房间的权限（查看、发言、发送文件、管理），按人、智能体、群组或角色。需要有管理权，且不能撤销自己的管理权。"
+    "roomAccessTool": "替换房间的权限（查看、发言、发送文件、管理），按人、智能体、群组或角色。需要有管理权，且不能撤销自己的管理权。工作区所有者始终可以查看和管理所有房间。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui` 或 `show_html`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",

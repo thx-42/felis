@@ -29,6 +29,7 @@
     "projectMentionInvalid": "Dieses Projekt existiert nicht mehr in diesem Workspace: Entferne es aus der Nachricht und sende erneut.",
     "nothingToSummarize": "Hier gibt es nichts zusammenzufassen: Schreibe zuerst einem Agenten.",
     "roomReadOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
+    "deleteManagersOnly": "Nur wer diesen Raum verwaltet, kann löschen, was andere darin geschrieben haben.",
     "roomNoFiles": "Du kannst in diesem Raum keine Dateien senden.",
     "roomNoManage": "Du kannst diesen Raum nicht ändern.",
     "grantSubjectNotFound": "Eine Person, ein Agent, eine Gruppe oder eine Rolle der Liste gibt es in diesem Workspace nicht.",

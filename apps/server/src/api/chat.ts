@@ -12,7 +12,7 @@ import { Hono } from "hono";
 import { mayAnswer, maySteer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { checkCards } from "../board/card-mention.ts";
-import { allowedIn, threadPlace, writesIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import { wearAnswer } from "../chat/answer-look.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
@@ -20,7 +20,7 @@ import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { checkProjects, threadProject } from "../chat/project-thread.ts";
 import { nameFromFirstWords } from "../chat/thread-titles.ts";
-import { markRead, threadMember } from "../chat/threads.ts";
+import { markRead, threadMember, threadWriter } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
@@ -49,7 +49,7 @@ function repliedAgent(
   if (!answered) {
     throw new AppError("NOT_FOUND", "api:errors.replyNotFound");
   }
-  return answered.agentId ? allowedIn(db, threadId, [answered.author]) : [];
+  return answered.agentId ? writersIn(db, threadId, [answered.author]) : [];
 }
 
 /** A human writes: the agents it names answer, or the principal (D-048). */
@@ -59,11 +59,7 @@ export function postHumanMessage(
   input: PostMessage & { userId: string; threadId: string },
 ): Message {
   const { userId, threadId, bodyMd, mentions, replyToId } = input;
-  const author = threadMember(db, userId, threadId);
-  const room = threadPlace(db, threadId)?.channel;
-  if (room && !writesIn(db, room, author.id)) {
-    throw new AppError("ROOM_FORBIDDEN", "chat:errors.roomReadOnly");
-  }
+  const author = threadWriter(db, userId, threadId);
   const named = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
@@ -73,7 +69,8 @@ export function postHumanMessage(
     checkCards(db, author, mentions.cards);
     checkProjects(db, author, mentions.projects ?? []);
   }
-  if (allowedIn(db, threadId, named).length !== named.length) {
+  // An agent that may only read the room could never answer (D-230).
+  if (writersIn(db, threadId, named).length !== named.length) {
     throw new AppError("MENTION_INVALID", "api:errors.mentionedAgentNotInRoom");
   }
   const agents = [
@@ -125,7 +122,7 @@ async function received(
   input: PostMessage & { userId: string; threadId: string },
 ): Promise<Message> {
   const { look, ...sent } = input;
-  threadMember(db, sent.userId, sent.threadId);
+  threadWriter(db, sent.userId, sent.threadId);
   await wearAnswer(db, sent.threadId, { bodyMd: sent.bodyMd, look });
   return postHumanMessage(db, runs, sent);
 }
@@ -156,7 +153,7 @@ export function chatRoutes(db: Database, runs: RunService) {
         throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
       }
       const { userId } = context.var;
-      const author = threadMember(db, userId, threadId);
+      const author = threadWriter(db, userId, threadId);
       if (!sendNow(db, { messageId, authorMemberId: author.id, userId })) {
         throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
       }

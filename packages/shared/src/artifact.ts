@@ -4,7 +4,13 @@ export const artifactKinds = ["app", "design"] as const;
 export const artifactKindSchema = z.enum(artifactKinds);
 export type ArtifactKind = z.infer<typeof artifactKindSchema>;
 
-export const artifactVisibilities = ["private", "workspace", "public"] as const;
+/** `room`: those who see the room it was made in (D-230). */
+export const artifactVisibilities = [
+  "private",
+  "room",
+  "workspace",
+  "public",
+] as const;
 export const artifactVisibilitySchema = z.enum(artifactVisibilities);
 export type ArtifactVisibility = z.infer<typeof artifactVisibilitySchema>;
 
@@ -173,6 +179,7 @@ export const artifactSummarySchema = z.object({
   version: z.number().int().positive(),
   authorMemberId: z.string().nullable(),
   threadId: z.string().nullable(),
+  roomId: z.string().nullable(),
   ownerUserId: z.string().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),

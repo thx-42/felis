@@ -156,6 +156,8 @@
       "needsDays": "Un souvenir temporaire a besoin de expiresInDays.",
       "nothing": "Aucun souvenir ne contient « {{query}} ».",
       "addedOwn": "Souvenir ajouté à ta mémoire [{{id}}] : {{text}}",
+      "addedRoom": "Souvenir gardé pour ce salon seulement, car tout le monde ne le voit pas [{{id}}] : {{text}}",
+      "notFromHere": "Ce salon est fermé à certains : tu ne peux pas y réécrire un souvenir lu ailleurs. Ajoute plutôt un nouveau souvenir, il restera dans ce salon.",
       "noPerson": "Personne ne te parle en ce moment : utilise own ou shared."
     },
     "library": {
@@ -421,13 +423,13 @@
     },
     "roomRef": "Nom ou id du salon",
     "roomCategory": "Nom ou id de la catégorie ; null pour aucune",
-    "roomWho": "Qui : @handle d’un humain ou d’un agent, group:<nom du groupe>, ou role:owner, role:member, role:agent",
+    "roomWho": "Qui : @handle d’un humain ou d’un agent, group:<nom du groupe>, ou role:member, role:agent",
     "roomGrants": "Droits par personne, agent, groupe ou rôle. Le plus précis l’emporte (personne ou agent, puis groupe, puis rôle). Qui n’est cité nulle part garde les droits par défaut du salon. view = voir le salon, write = y écrire (ou, pour un agent, y répondre), upload = envoyer des fichiers, manage = le modifier, le déplacer et régler ces droits",
     "roomList": "Liste les salons que tu vois, avec tes droits dans chacun.",
     "roomCreate": "Crée un salon (tu en gardes la gestion). `category` : nom ou id d’une catégorie. `principal` : handle de l’agent qui répond quand on ne nomme personne ; toi par défaut.",
     "roomUpdate": "Renomme un salon, change sa description ou l’agent qui y répond. Il faut avoir le droit de le gérer.",
     "roomMove": "Déplace un salon dans une catégorie (null : hors catégorie), avant le salon `before`, ou en dernier. Il faut avoir le droit de le gérer.",
-    "roomAccessTool": "Remplace les droits d’un salon (voir, écrire, envoyer des fichiers, gérer), par personne, agent, groupe ou rôle. Il faut avoir le droit de le gérer, et tu ne peux pas te retirer toi-même la gestion."
+    "roomAccessTool": "Remplace les droits d’un salon (voir, écrire, envoyer des fichiers, gérer), par personne, agent, groupe ou rôle. Il faut avoir le droit de le gérer, et tu ne peux pas te retirer toi-même la gestion. Le propriétaire du workspace voit et gère toujours tous les salons."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

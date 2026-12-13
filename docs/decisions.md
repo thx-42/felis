@@ -3193,3 +3193,32 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   tous workspaces confondus.
 - **Limites assumées** : ce que ses outils rapportent est lu par tout le salon ; un message d'un autre membre
   déjà présent dans le fil est lu par l'agent quand son propriétaire lui parle ensuite.
+
+## D-230 — Un salon fermé l'est par tous les chemins (2026-12-13)
+
+- **Constat** (relecture de D-228) : le point de contrôle était bon, mais plusieurs chemins ne le consultaient pas,
+  ou demandaient « voir » là où il fallait « écrire ».
+- **Le propriétaire du workspace voit et gère tous les salons** (choix de Teo), privés compris, quelles que soient
+  les règles (`rightsOf`). Un agent ou un gérant ne peut donc plus l'exclure, et un salon n'est jamais orphelin.
+  Ne sont pas concernés : les conversations privées et les fils temporaires, qui restent à leur auteur.
+- **Lecture seule = rien d'autre** (`threadWriter`) : dupliquer un message, ouvrir ou renommer un fil, arrêter ou
+  relancer un agent, approuver, répondre, cliquer une carte demandent le droit d'écrire. Ranger un salon dans une
+  nouvelle catégorie demande de le gérer.
+- **Effacer ce qu'un autre a écrit** (choix de Teo) : ceux qui gèrent le salon (`moderates`). Chacun efface ses
+  messages, et son fil tant qu'aucun autre humain n'y a écrit. Une conversation privée ou de projet n'a pas de
+  gérant : qui y écrit peut y effacer, comme avant.
+- **Agent en lecture seule** : ni mentionnable, ni publiant par un workflow, ni relançable (`writersIn` partout).
+  `list_workflows` ne nomme que les salons qu'il voit.
+- **Salon fermé** (`isClosed`) : privé, ou dont une règle retire « voir » à quelqu'un. Ce qui y naît y reste :
+  - artefact : visibilité `room` (« Ceux qui voient le salon »), tenue par `artifact.room_id`. Lecture seule dans
+    le salon = lecture seule sur l'artefact. Un agent ne l'atteint que depuis ce salon. Un humain peut l'élargir ;
+  - mémoire : `memory.room_id`, pour les souvenirs partagés et ceux de l'agent. Rappelés et cherchés seulement dans
+    ce salon, montrés dans la Bibliothèque à ceux qui le voient, supprimés avec lui. Un souvenir sur la personne qui
+    parle n'est pas concerné : il n'est lu que quand elle parle. Depuis un salon fermé, un agent ne réécrit pas un
+    souvenir lu ailleurs.
+- **Migration 0078** : les artefacts « membres du workspace » et les souvenirs déjà nés dans un salon fermé y
+  retournent. Un artefact volontairement partagé aux membres depuis un tel salon est à repartager.
+- **Interface** : `readerIds`, `writerIds`, `mayWrite`, `mayManage` sur chaque salon de la barre latérale. Pas de
+  champ de saisie en lecture seule, menus réduits à ce qui est permis, mentions limitées aux agents qui répondent.
+- **Limite assumée** : un agent présent dans un salon fermé et ailleurs peut toujours répéter ce qu'il a lu s'il
+  décide de le faire ; les droits portent sur l'accès, pas sur ce qu'il dit.

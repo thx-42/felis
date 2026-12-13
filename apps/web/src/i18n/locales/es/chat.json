@@ -140,6 +140,7 @@
     "guardDoubts": "El guardián tiene una duda:"
   },
   "conversation": {
+    "readOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
     "composerLabel": "Escribe a {{title}}",
     "agentFallback": "El agente",

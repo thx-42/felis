@@ -156,6 +156,8 @@
       "needsDays": "Für eine temporäre Erinnerung ist expiresInDays erforderlich.",
       "nothing": "Keine Erinnerung enthält „{{query}}“.",
       "addedOwn": "Zu deinen eigenen Erinnerungen hinzugefügt [{{id}}]: {{text}}",
+      "addedRoom": "Nur für diesen Raum gespeichert, da nicht alle ihn sehen [{{id}}]: {{text}}",
+      "notFromHere": "Nicht alle sehen diesen Raum: Du kannst hier keine Erinnerung umschreiben, die anderswo gelesen wird. Füge stattdessen eine neue hinzu; sie bleibt in diesem Raum.",
       "noPerson": "Gerade spricht niemand mit dir: nutze own oder shared."
     },
     "library": {
@@ -421,13 +423,13 @@
     },
     "roomRef": "Name oder ID des Raums",
     "roomCategory": "Name oder ID der Kategorie; null für keine",
-    "roomWho": "Wer: das @handle eines Menschen oder Agenten, group:<Gruppenname> oder role:owner, role:member, role:agent",
+    "roomWho": "Wer: das @handle eines Menschen oder Agenten, group:<Gruppenname> oder role:member, role:agent",
     "roomGrants": "Rechte pro Person, Agent, Gruppe oder Rolle. Das Genaueste gewinnt (Person oder Agent, dann Gruppe, dann Rolle). Wer nirgends genannt ist, behält die Standardrechte des Raums. view = den Raum sehen, write = darin schreiben (bei einem Agenten: antworten), upload = Dateien senden, manage = ihn ändern, verschieben und diese Rechte setzen",
     "roomList": "Listet die Räume auf, die du siehst, mit deinen Rechten darin.",
     "roomCreate": "Erstellt einen Raum (du behältst seine Verwaltung). `category`: Name oder ID einer Kategorie. `principal`: Handle des Agenten, der antwortet, wenn niemand genannt wird; standardmäßig du.",
     "roomUpdate": "Benennt einen Raum um, ändert seine Beschreibung oder den Agenten, der darin antwortet. Du brauchst das Recht, ihn zu verwalten.",
     "roomMove": "Verschiebt einen Raum in eine Kategorie (null: keine), vor den Raum `before` oder ans Ende. Du brauchst das Recht, ihn zu verwalten.",
-    "roomAccessTool": "Ersetzt die Rechte eines Raums (sehen, schreiben, Dateien senden, verwalten) pro Person, Agent, Gruppe oder Rolle. Du brauchst das Recht, ihn zu verwalten, und kannst dir die Verwaltung nicht selbst nehmen."
+    "roomAccessTool": "Ersetzt die Rechte eines Raums (sehen, schreiben, Dateien senden, verwalten) pro Person, Agent, Gruppe oder Rolle. Du brauchst das Recht, ihn zu verwalten, und kannst dir die Verwaltung nicht selbst nehmen. Der Eigentümer des Workspace sieht und verwaltet immer alle Räume."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui` oder `show_html`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

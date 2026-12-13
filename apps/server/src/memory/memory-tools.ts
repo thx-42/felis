@@ -18,11 +18,13 @@ import { line } from "./memory-block.ts";
 import {
   addMemory,
   broughtMemories,
+  closedRoomOf,
   findMemory,
   forgetMemory,
   keepHome,
   type MemoryRow,
   memoryIn,
+  recalledIn,
   searchMemories,
   updateMemory,
 } from "./memory-store.ts";
@@ -111,7 +113,11 @@ const allowed = (where: Where, action: "memory.read" | "memory.write") =>
 function reachable(where: Where, row: MemoryRow): boolean {
   const mine =
     row.ownerMemberId === null || row.ownerMemberId === where.agentMemberId;
-  return mine && (row.aboutUserId === null || row.aboutUserId === who(where));
+  return (
+    mine &&
+    recalledIn(where.db, where.threadId)(row) &&
+    (row.aboutUserId === null || row.aboutUserId === who(where))
+  );
 }
 
 /** The human the agent is talking to now, if any. */
@@ -154,6 +160,8 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
     text: input.text,
     expiresAt: input.expiresInDays ? inDays(input.expiresInDays) : null,
   };
+  const roomId =
+    about === null ? closedRoomOf(where.db, where.threadId) : undefined;
   const row = addMemory(
     where.db,
     {
@@ -162,10 +170,15 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
       sourceThreadId: where.threadId,
       sourceMessageId: source(where.db, where.threadId),
       ...(about !== null && { aboutUserId: about }),
+      ...(roomId && { roomId }),
     },
     data,
   );
-  const key = kept ? "runs:model.memory.addedOwn" : "runs:model.memory.added";
+  const key = roomId
+    ? "runs:model.memory.addedRoom"
+    : kept
+      ? "runs:model.memory.addedOwn"
+      : "runs:model.memory.added";
   return say(locale, key, { id: row.id, text: row.text });
 }
 
@@ -174,6 +187,11 @@ function changed(where: Where, locale: Locale, raw: unknown): Answer {
   const row = memoryIn(where.db, where.workspaceId, input.id);
   if (!reachable(where, row)) {
     return say(locale, "runs:model.memory.notYours", {}, true);
+  }
+  // Rewritten from a closed room, a memory read elsewhere would carry it out.
+  const room = closedRoomOf(where.db, where.threadId);
+  if (room && input.text !== undefined && row.roomId !== room) {
+    return say(locale, "runs:model.memory.notFromHere", {}, true);
   }
   const type = input.type ?? row.type;
   const expiresAt = input.expiresInDays

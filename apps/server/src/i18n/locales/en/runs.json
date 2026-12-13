@@ -156,6 +156,8 @@
       "needsDays": "A temporary memory needs expiresInDays.",
       "nothing": "No memory contains “{{query}}”.",
       "addedOwn": "Added to your own memory [{{id}}]: {{text}}",
+      "addedRoom": "Kept for this room only, since not everyone sees it [{{id}}]: {{text}}",
+      "notFromHere": "Some people cannot see this room: you cannot rewrite here a memory that is read elsewhere. Add a new memory instead; it will stay in this room.",
       "noPerson": "Nobody is speaking to you right now: use own or shared."
     },
     "library": {
@@ -421,13 +423,13 @@
     },
     "roomRef": "Room name or id",
     "roomCategory": "Category name or id; null for none",
-    "roomWho": "Who: the @handle of a human or an agent, group:<group name>, or role:owner, role:member, role:agent",
+    "roomWho": "Who: the @handle of a human or an agent, group:<group name>, or role:member, role:agent",
     "roomGrants": "Rights per person, agent, group or role. The most specific wins (person or agent, then group, then role). Whoever is named nowhere keeps the room's default rights. view = see the room, write = write in it (or, for an agent, answer in it), upload = send files, manage = change it, move it and set these rights",
     "roomList": "Lists the rooms you can see, with your rights in each.",
     "roomCreate": "Creates a room (you keep managing it). `category`: a category's name or id. `principal`: the handle of the agent that answers when nobody is named; you by default.",
     "roomUpdate": "Renames a room, changes its description or the agent that answers in it. You need the right to manage it.",
     "roomMove": "Moves a room into a category (null: no category), before the room `before`, or last. You need the right to manage it.",
-    "roomAccessTool": "Replaces a room's rights (view, write, send files, manage), per person, agent, group or role. You need the right to manage it, and you cannot remove your own right to manage."
+    "roomAccessTool": "Replaces a room's rights (view, write, send files, manage), per person, agent, group or role. You need the right to manage it, and you cannot remove your own right to manage. The workspace owner always sees and manages every room."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

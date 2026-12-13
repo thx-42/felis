@@ -2,6 +2,7 @@ import type { RoomGrant, Sidebar, SidebarRoom } from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Select } from "../ui/select.tsx";
 import { FormDialog } from "./form-dialog.tsx";
 import { roomAccess, setRoomAccess, useSidebarMutation } from "./room-api.ts";
 
@@ -48,7 +49,10 @@ export function RoomAccessDialog({
   const mutation = useSidebarMutation(workspaceId, onClose);
   const label = labelOf(members, t);
   const free: Subject[] = [
-    ...roles.map((id) => ({ kind: "role" as const, id })),
+    // The owner has every right whatever the rules say (D-230).
+    ...roles
+      .filter((id) => id !== "owner")
+      .map((id) => ({ kind: "role" as const, id })),
     ...members.map((entry) => ({ kind: "member" as const, id: entry.id })),
   ].filter((subject) => !grants.some((grant) => same(grant, subject)));
   const toggle = (subject: Subject, right: (typeof rights)[number]) =>
@@ -90,24 +94,7 @@ export function RoomAccessDialog({
           setGrants(grants.filter((other) => !same(other, grant)))
         }
       />
-      {free.length > 0 ? (
-        <select
-          aria-label={t("access.add")}
-          value=""
-          onChange={(event) => add(event.target.value)}
-          className="select"
-        >
-          <option value="">{t("access.add")}</option>
-          {free.map((subject) => (
-            <option
-              key={`${subject.kind}:${subject.id}`}
-              value={`${subject.kind}:${subject.id}`}
-            >
-              {label(subject)}
-            </option>
-          ))}
-        </select>
-      ) : null}
+      <AddRule free={free} label={label} onAdd={add} />
     </FormDialog>
   );
 }
@@ -162,5 +149,31 @@ function GrantRows({
         ))}
       </tbody>
     </table>
+  );
+}
+
+function AddRule({
+  free,
+  label,
+  onAdd,
+}: {
+  free: readonly Subject[];
+  label: (subject: Subject) => string;
+  onAdd: (id: string) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  if (free.length === 0) return null;
+  return (
+    <Select
+      label={t("access.add")}
+      placeholder={t("access.add")}
+      value=""
+      options={free.map((subject) => ({
+        id: `${subject.kind}:${subject.id}`,
+        label: label(subject),
+        group: t(subject.kind === "role" ? "access.roles" : "access.people"),
+      }))}
+      onChange={onAdd}
+    />
   );
 }

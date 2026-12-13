@@ -35,6 +35,7 @@
   "share": {
     "title": "谁可以打开？",
     "private": "仅我",
+    "room": "能看到此房间的人",
     "workspace": "工作区成员",
     "public": "拥有链接的任何人",
     "copy": "复制",
@@ -42,6 +43,7 @@
   },
   "visibility": {
     "private": "仅我",
+    "room": "房间",
     "workspace": "成员",
     "public": "公开"
   },

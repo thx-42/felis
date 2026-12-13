@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, message } from "../db/schema.ts";
 
@@ -67,7 +67,7 @@ export function agentsNamedBy(
   const ordered = handles.flatMap((handle) =>
     rows.filter((row) => row.handle.toLowerCase() === handle),
   );
-  return allowedIn(
+  return writersIn(
     db,
     job.threadId,
     ordered.map((row) => row.id),

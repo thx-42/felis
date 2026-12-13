@@ -5,11 +5,12 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { ArtifactPanel } from "../artifacts/artifact-panel.tsx";
 import { Conversation } from "../chat/conversation.tsx";
+import type { ThreadRights } from "../chat/message-actions.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
 import { useSessions } from "../sessions/queries.ts";
 import { SessionRecap } from "../sessions/session-actions.tsx";
-import { presentIn } from "./present.ts";
+import { nameableIn, presentIn, roomOf, roomRights } from "./present.ts";
 import { useSidebar, useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
 import { ThreadActions } from "./thread-actions.tsx";
@@ -60,6 +61,7 @@ function AgentConversation({
   subtitle: string;
   members: SidebarMember[];
   present: SidebarMember[];
+  rights: ThreadRights | undefined;
   temporary: boolean;
   lead?: ReactNode;
   actions?: ReactNode;
@@ -187,11 +189,7 @@ export function ThreadView({
   const dms = useDms();
   const agents = useAgents();
   const data = sidebar.data;
-  const room = data?.rooms.find(
-    (entry) =>
-      entry.mainThreadId === threadId ||
-      entry.threads.some((candidate) => candidate.id === threadId),
-  );
+  const room = roomOf(data, threadId);
   const thread = room?.threads.find((entry) => entry.id === threadId);
   const dm = dms.data?.dms.find((entry) =>
     entry.threads.some((candidate) => candidate.id === threadId),
@@ -230,7 +228,8 @@ export function ThreadView({
           full={full === true}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
-          present={present}
+          present={nameableIn(room, data?.members ?? [])}
+          rights={roomRights(room)}
           temporary={temporary}
           workspaceId={workspaceId}
           threadId={threadId}
@@ -246,7 +245,7 @@ export function ThreadView({
               threadId={threadId}
               channelId={channelId}
               members={room === undefined ? undefined : present}
-              temporary={temporary}
+              sessions={!temporary && room?.mayWrite !== false}
             />
           }
         />

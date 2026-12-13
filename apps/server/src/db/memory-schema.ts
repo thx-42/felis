@@ -1,6 +1,6 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { member, message, thread, user, workspace } from "./schema.ts";
+import { channel, member, message, thread, user, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -33,6 +33,10 @@ export const memory = sqliteTable(
       .references(() => member.id),
     sourceThreadId: text("source_thread_id").references(() => thread.id, {
       onDelete: "set null",
+    }),
+    /** Noted in a closed room: it never leaves it (D-230). */
+    roomId: text("room_id").references(() => channel.id, {
+      onDelete: "cascade",
     }),
     sourceMessageId: text("source_message_id").references(() => message.id, {
       onDelete: "set null",

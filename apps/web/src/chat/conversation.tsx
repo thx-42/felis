@@ -9,6 +9,7 @@ import { useProjects } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ComposerArea } from "./composer-area.tsx";
 import { MentionsProvider } from "./mentions.tsx";
+import { allRights, type ThreadRights } from "./message-actions.tsx";
 import {
   type CardActions,
   MessageList,
@@ -91,6 +92,28 @@ function ThreadBody({
   );
 }
 
+/** In place of the field, for someone who may only read the room (D-230). */
+function ReadOnlyNote() {
+  const { t } = useTranslation("chat");
+  return (
+    <p className="flex-none border-t border-line px-5 py-4 text-center text-sm text-ink-3">
+      {t("conversation.readOnly")}
+    </p>
+  );
+}
+
+function WritingArea({
+  write,
+  state,
+  ...props
+}: Omit<ComponentProps<typeof ComposerArea>, "state"> & {
+  write: boolean;
+  state: ThreadState | undefined;
+}) {
+  if (!write) return <ReadOnlyNote />;
+  return state === undefined ? null : <ComposerArea state={state} {...props} />;
+}
+
 export function Conversation(props: ComponentProps<typeof ConversationBody>) {
   const { workspaceId, members } = props;
   const groups = useOrg(workspaceId).data?.groups;
@@ -112,6 +135,7 @@ function ConversationBody({
   members,
   present = members,
   temporary = false,
+  rights = allRights,
   aside,
   lead,
   around,
@@ -132,6 +156,8 @@ function ConversationBody({
   members: SidebarMember[];
   /** Who is in this channel, offered by @; everyone by default. */
   present?: SidebarMember[];
+  /** What the reader may do here; everything outside rooms (D-230). */
+  rights?: ThreadRights | undefined;
   /** No file and no message menu: nothing of it may stay. */
   temporary?: boolean;
   /** Above the messages, such as what a session came to. */
@@ -195,6 +221,7 @@ function ConversationBody({
             threadId={threadId}
             members={members}
             menus={{ actions: skippable && !temporary, reply: skippable }}
+            rights={rights}
             onReply={replying.onReply}
           >
             <ThreadBody
@@ -213,21 +240,20 @@ function ConversationBody({
           {actionError}
         </p>
       )}
-      {state === undefined ? null : (
-        <ComposerArea
-          state={state}
-          members={members}
-          title={to}
-          thread={thread}
-          runAction={runAction}
-          onAttach={skippable && !temporary ? upload : undefined}
-          suggest={source}
-          tools={composerTools}
-          threadId={threadId}
-          replying={replying}
-          {...opening}
-        />
-      )}
+      <WritingArea
+        write={rights.write}
+        state={state}
+        members={members}
+        title={to}
+        thread={thread}
+        runAction={runAction}
+        onAttach={skippable && !temporary ? upload : undefined}
+        suggest={source}
+        tools={composerTools}
+        threadId={threadId}
+        replying={replying}
+        {...opening}
+      />
     </section>
   );
   if (around !== undefined) return around(column);

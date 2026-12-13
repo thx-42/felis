@@ -12,6 +12,7 @@ type Filter = (typeof filters)[number];
 
 const visibilityTone = {
   private: "text-ink-3",
+  room: "text-ink-3",
   workspace: "text-human",
   public: "text-ok",
 } as const;

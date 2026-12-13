@@ -2,7 +2,7 @@ import type { ApplyMcpCard, McpCard, Message } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import { postMessage } from "../chat/post-message.ts";
-import { threadMember } from "../chat/threads.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -28,7 +28,7 @@ export type CardDeps = {
 export function mcpCardAt(db: Database, userId: string, messageId: string) {
   const row = db.select().from(message).where(eq(message.id, messageId)).get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
-  const human = threadMember(db, userId, row.threadId);
+  const human = threadWriter(db, userId, row.threadId);
   const card = readCard(row.card);
   if (card?.kind !== "mcp") {
     throw new AppError("NOT_FOUND", "chat:errors.noProposal");

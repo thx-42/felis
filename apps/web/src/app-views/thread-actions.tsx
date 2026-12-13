@@ -12,14 +12,15 @@ export function ThreadActions({
   threadId,
   channelId,
   members,
-  temporary,
+  sessions,
 }: {
   workspaceId: string;
   threadId: string;
   channelId: string | undefined;
   /** Who is in the room; absent in a private chat. */
   members: SidebarMember[] | undefined;
-  temporary: boolean;
+  /** Opening a session or summing this one up: not where one only reads. */
+  sessions: boolean;
 }) {
   const { t } = useTranslation("chat");
   return (
@@ -48,9 +49,9 @@ export function ThreadActions({
           />
         </>
       )}
-      {temporary ? null : (
+      {sessions ? (
         <SessionActions workspaceId={workspaceId} threadId={threadId} />
-      )}
+      ) : null}
     </>
   );
 }

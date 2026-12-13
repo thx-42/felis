@@ -5,7 +5,7 @@ import {
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
-import { reachOf } from "../artifacts/access.ts";
+import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import {
   deleteArtifact,
   getArtifact,
@@ -59,6 +59,15 @@ function managed(db: Database, context: Context<SessionEnv>): ArtifactSummary {
   return found;
 }
 
+/** The artifact, for a member who may at least read it. */
+function readable(db: Database, context: Context<SessionEnv>): ArtifactSummary {
+  const found = getArtifact(db, context.req.param("id") ?? "");
+  if (!found || !readsAsMember(reachOf(db, found, context.var.userId))) {
+    throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
+  }
+  return found;
+}
+
 /** The version a query asks for, within the artifact's versions. */
 function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
   const asked = context.req.query("version");
@@ -77,13 +86,13 @@ export function artifactRoutes(db: Database, key: Buffer) {
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);
-      const artifacts = listArtifacts(db, workspaceId).filter(
-        (found) => reachOf(db, found, context.var.userId) === "manage",
+      const artifacts = listArtifacts(db, workspaceId).filter((found) =>
+        readsAsMember(reachOf(db, found, context.var.userId)),
       );
       return context.json({ artifacts });
     })
     .get("/artifacts/:id", (context) => {
-      const found = managed(db, context);
+      const found = readable(db, context);
       const version = versionOf(context, found);
       return context.json({
         artifact: found,
@@ -93,7 +102,7 @@ export function artifactRoutes(db: Database, key: Buffer) {
       });
     })
     .get("/artifacts/:id/files", (context) => {
-      const found = managed(db, context);
+      const found = readable(db, context);
       const files = readFiles(db, found.id, versionOf(context, found));
       return context.json({ files });
     })

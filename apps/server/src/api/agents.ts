@@ -19,6 +19,7 @@ import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { isRoom } from "../chat/room-kind.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
+import { roomPeople } from "../chat/room-people.ts";
 import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, run, thread, user } from "../db/schema.ts";
@@ -150,6 +151,7 @@ function roomRows(
         description: room.description,
         mainThreadId: main.id,
         memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
+        ...roomPeople(db, room, reader),
         principalAgentMemberId: room.principalAgentMemberId,
         categoryId: room.categoryId,
         threads: threads

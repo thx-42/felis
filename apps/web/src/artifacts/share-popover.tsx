@@ -5,6 +5,8 @@ import {
 } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { roomOf } from "../app-views/present.ts";
+import { useSidebar } from "../app-views/queries.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { useChangeArtifact } from "./queries.ts";
@@ -12,6 +14,16 @@ import { useChangeArtifact } from "./queries.ts";
 /** The address anyone with the link opens. */
 export function publicLink(slug: string): string {
   return `${window.location.origin}/a/${slug}`;
+}
+
+/** Only what was made in a room can be kept to those who see it (D-230). */
+function useChoices(artifact: ArtifactSummary): ArtifactVisibility[] {
+  const sidebar = useSidebar(artifact.workspaceId).data;
+  const room = roomOf(sidebar, artifact.threadId ?? undefined);
+  return artifactVisibilities.filter(
+    (choice) =>
+      choice !== "room" || room !== undefined || artifact.visibility === "room",
+  );
 }
 
 /** Who may open the artifact: only a human chooses (D-121). */
@@ -26,6 +38,7 @@ export function SharePopover({
   const change = useChangeArtifact(artifact.id);
   const [copied, setCopied] = useState(false);
   const link = publicLink(artifact.slug);
+  const choices = useChoices(artifact);
   // Shown at once; the server's answer, or its refusal, has the last word.
   const [current, setCurrent] = useState(artifact.visibility);
   useEffect(() => setCurrent(artifact.visibility), [artifact.visibility]);
@@ -49,7 +62,7 @@ export function SharePopover({
       className="pop absolute top-14 right-5 z-30 grid w-[min(92vw,340px)] gap-1 p-2 text-sm"
     >
       <b className="px-2.5 pt-1 pb-2 font-semibold">{t("share.title")}</b>
-      {artifactVisibilities.map((visibility) => (
+      {choices.map((visibility) => (
         <label
           key={visibility}
           className={cn(

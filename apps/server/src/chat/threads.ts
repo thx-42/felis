@@ -4,7 +4,7 @@ import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
 import { type member, message, readMarker, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { readsThread, threadPlace } from "./access.ts";
+import { readsThread, threadPlace, writesIn } from "./access.ts";
 import { readCard } from "./card.ts";
 import { inheritedMessages } from "./lineage.ts";
 import { readMentions } from "./mentions.ts";
@@ -23,6 +23,20 @@ export function threadMember(
   // Outsiders learn nothing: a thread they may not read does not exist.
   if (!readsThread(db, place, found.id)) {
     throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
+  }
+  return found;
+}
+
+/** The same, for what only someone who may write there does (D-230). */
+export function threadWriter(
+  db: Database,
+  userId: string,
+  threadId: string,
+): typeof member.$inferSelect {
+  const found = threadMember(db, userId, threadId);
+  const room = threadPlace(db, threadId)?.channel;
+  if (!room || !writesIn(db, room, found.id)) {
+    throw new AppError("ROOM_FORBIDDEN", "chat:errors.roomReadOnly");
   }
   return found;
 }

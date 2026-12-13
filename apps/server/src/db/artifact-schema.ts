@@ -41,6 +41,11 @@ export const artifact = sqliteTable(
     ownerUserId: text("owner_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
+    /**
+     * Set: only those who see this room reach it (D-230). No key: once the
+     * room is gone, the artifact stays with its owner.
+     */
+    roomId: text("room_id"),
     version: integer("version").notNull(),
     createdAt: at("created_at").notNull(),
     updatedAt: at("updated_at").notNull(),

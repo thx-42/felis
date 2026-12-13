@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { z } from "zod";
-import { reachOf } from "../artifacts/access.ts";
+import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import { askBodySchema, askForArtifact } from "../artifacts/artifact-ask.ts";
 import { runStorage, storageCallSchema } from "../artifacts/artifact-data.ts";
 import { getArtifactBySlug } from "../artifacts/artifact-store.ts";
@@ -111,7 +111,10 @@ export function publicArtifactRoutes(deps: PublicDeps) {
       const userId = await viewerOf(auth, context.req.raw.headers);
       const reach = found ? reachOf(db, found, userId) : "none";
       if (!found || reach === "none") {
-        if (found?.visibility === "workspace" && userId === undefined) {
+        if (
+          userId === undefined &&
+          (found?.visibility === "workspace" || found?.visibility === "room")
+        ) {
           throw new AppError(
             "UNAUTHENTICATED",
             "common:errors.unauthenticated",
@@ -130,16 +133,15 @@ export function publicArtifactRoutes(deps: PublicDeps) {
         },
         signedIn: userId !== undefined,
         // Only a member learns where it was made, to open it in felis.
-        place:
-          reach === "manage"
-            ? { workspaceId: found.workspaceId, threadId: found.threadId }
-            : null,
+        place: readsAsMember(reach)
+          ? { workspaceId: found.workspaceId, threadId: found.threadId }
+          : null,
         // A visitor without rights keeps access only while it stays public.
         contentUrl: contentUrl(
           key,
           found,
           found.version,
-          reach === "manage" ? "member" : "public",
+          readsAsMember(reach) ? "member" : "public",
         ),
       });
     });

@@ -9,7 +9,7 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { maySteer } from "../agents/personal-guard.ts";
 import { seatOf } from "../agents/seat.ts";
 import { readCard } from "../chat/card.ts";
-import { threadMember } from "../chat/threads.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -148,7 +148,7 @@ export async function decide(
   const row = callOf(db, input.toolCallId);
   if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
-  threadMember(db, input.userId, job.threadId);
+  threadWriter(db, input.userId, job.threadId);
   assertMaySteer(db, row.runId, input.userId);
   const { decision, reason } = input.decision;
   const allow = decision !== "deny";
@@ -210,7 +210,7 @@ export function answerHandover(
   resume: Resume,
 ): string {
   const context = threadContext(db, input.threadId);
-  threadMember(db, input.userId, input.threadId);
+  threadWriter(db, input.userId, input.threadId);
   const { last, card, waiting } = lastAsk(db, input.threadId);
   if (!last || card?.kind !== "handover" || card.dismissed || !waiting) {
     throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
@@ -233,7 +233,7 @@ export async function skipQuestion(
   resume: Resume,
 ): Promise<string> {
   const context = threadContext(db, input.threadId);
-  threadMember(db, input.userId, input.threadId);
+  threadWriter(db, input.userId, input.threadId);
   const { last, card, waiting } = lastAsk(db, input.threadId);
   // A question waits either on a card to tick, or on a run that asked.
   const asking =

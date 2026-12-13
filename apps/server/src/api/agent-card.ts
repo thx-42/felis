@@ -8,7 +8,7 @@ import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { createAgent } from "../agents/create-agent.ts";
 import { readCard } from "../chat/card.ts";
-import { threadMember } from "../chat/threads.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { agent, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -26,7 +26,7 @@ function waitingCard(
     .where(eq(message.id, input.messageId))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
-  const human = threadMember(db, input.userId, row.threadId);
+  const human = threadWriter(db, input.userId, row.threadId);
   const card = readCard(row.card);
   if (card?.kind !== "agent" || human.workspaceId !== input.workspaceId) {
     throw new AppError("NOT_FOUND", "chat:errors.noProposal");

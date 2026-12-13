@@ -71,15 +71,7 @@ export function roomEntries(
     { id: null, name: i18n.t("rooms:newRoom.noCategory") },
     ...sidebar.categories,
   ];
-  return [
-    {
-      label: i18n.t(room.muted ? "rooms:entries.unmute" : "rooms:entries.mute"),
-      onSelect: () => actions.change(() => setMuted(id, !room.muted)),
-    },
-    {
-      label: i18n.t("rooms:entries.temporaryThread"),
-      onSelect: () => actions.temporary(room.mainThreadId),
-    },
+  const managing: MenuEntry[] = [
     {
       label: i18n.t("rooms:entries.edit"),
       onSelect: () => actions.ask({ kind: "edit", roomId: id }),
@@ -101,6 +93,21 @@ export function roomEntries(
       { type: "room", id, name: room.name ?? i18n.t("rooms:unnamed") },
       actions,
     ),
+  ];
+  return [
+    {
+      label: i18n.t(room.muted ? "rooms:entries.unmute" : "rooms:entries.mute"),
+      onSelect: () => actions.change(() => setMuted(id, !room.muted)),
+    },
+    ...(room.mayWrite
+      ? [
+          {
+            label: i18n.t("rooms:entries.temporaryThread"),
+            onSelect: () => actions.temporary(room.mainThreadId),
+          },
+        ]
+      : []),
+    ...(room.mayManage ? managing : []),
   ];
 }
 

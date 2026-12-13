@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { streamSSE } from "hono/streaming";
 import { readsThread, threadPlace } from "../chat/access.ts";
-import { threadMember } from "../chat/threads.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -15,10 +15,11 @@ const heartbeatMs = 15_000;
 // The browser reconnects by itself, which checks the session again.
 const streamLifetimeMs = 5 * 60_000;
 
+/** Stopping or replaying an agent's turn is for those who write there. */
 function assertRunAccess(db: Database, userId: string, runId: string): void {
   const row = db.select().from(run).where(eq(run.id, runId)).get();
   if (!row) throw new AppError("NOT_FOUND", "api:errors.runNotFound");
-  threadMember(db, userId, row.threadId);
+  threadWriter(db, userId, row.threadId);
 }
 
 function startingPoint(context: Context, fallback: number): number {

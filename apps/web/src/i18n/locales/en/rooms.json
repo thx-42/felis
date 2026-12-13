@@ -602,7 +602,9 @@
   },
   "access": {
     "title": "Access to “{{name}}”",
-    "help": "With no rule, everyone sees the room, writes in it and sends files; only humans manage it. A rule on a person or an agent wins over one on a role.",
+    "help": "With no rule, everyone sees the room, writes in it and sends files; only humans manage it. A rule on a person or an agent wins over one on a role. The workspace owner always sees and manages every room, private ones included.",
+    "roles": "Roles",
+    "people": "People and agents",
     "who": "Who",
     "right": {
       "view": "View",

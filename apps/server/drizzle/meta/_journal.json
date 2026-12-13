@@ -547,6 +547,13 @@
       "when": 1797121301285,
       "tag": "0077_marvelous_klaw",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1797128544476,
+      "tag": "0078_pretty_shape",
+      "breakpoints": true
     }
   ]
 }
