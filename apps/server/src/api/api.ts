@@ -18,6 +18,7 @@ import type { CodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
+import type { Updates } from "../updates/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agendaRoutes } from "./agenda.ts";
 import { agentBannerRoutes } from "./agent-banner.ts";
@@ -66,6 +67,7 @@ import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
+import { updateRoutes } from "./updates.ts";
 import {
   vmAccountRoutes,
   vmMachineRoutes,
@@ -107,6 +109,8 @@ export type ApiDeps = {
   googleFetch?: typeof fetch | undefined;
   /** A project's pages, on their own origin (D-170). */
   preview?: Preview | undefined;
+  /** felis's own updates (D-237). */
+  updates?: Updates | undefined;
 };
 
 /** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
@@ -131,12 +135,12 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", boardRoutes(deps.db, deps.runs))
     .route("/", goalRoutes(deps));
 
-/** The pairing route exists only when a computer can pair (D-174). */
-function withPairing(
+/** Pairing and updates: only for a server that can do them (D-174, D-237). */
+function mountOptional(
   routes: Hono<SessionEnv>,
-  db: Database,
-  pairing: Pick<DevicePairing, "open"> | undefined,
+  { db, pairing, updates }: ApiDeps,
 ) {
+  if (updates) routes.route("/", updateRoutes(db, updates));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   return routes;
 }
@@ -204,5 +208,5 @@ export function apiRoutes(
     .route("/", statsRoutes(db))
     .route("/", limitRoutes(db));
   mountProviders(routes, deps, claude);
-  return withPairing(routes, db, deps.pairing);
+  return mountOptional(routes, deps);
 }

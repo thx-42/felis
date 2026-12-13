@@ -30,6 +30,8 @@ export type SchedulerDeps = {
     agentMemberId: string,
   ) => { heartbeat: AgentHeartbeat; timezone: string } | null;
   everyMs?: number;
+  /** Nothing starts while an update waits for the agents (D-237). */
+  held?: () => boolean;
 };
 
 type ScheduleRow = typeof schedule.$inferSelect;
@@ -229,7 +231,7 @@ export function createScheduler(deps: SchedulerDeps): {
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const tick = async (): Promise<void> => {
-    if (running) return;
+    if (running || deps.held?.()) return;
     running = true;
     try {
       await runTick(deps);

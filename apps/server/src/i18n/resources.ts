@@ -15,6 +15,7 @@ import fr_projects from "./locales/fr/projects.json" with { type: "json" };
 import fr_providers from "./locales/fr/providers.json" with { type: "json" };
 import fr_runs from "./locales/fr/runs.json" with { type: "json" };
 import fr_skills from "./locales/fr/skills.json" with { type: "json" };
+import fr_updates from "./locales/fr/updates.json" with { type: "json" };
 
 /**
  * The catalogs of any language other than French are read from their folder:
@@ -48,6 +49,7 @@ const fr = {
   providers: fr_providers,
   runs: fr_runs,
   skills: fr_skills,
+  updates: fr_updates,
 };
 
 /**

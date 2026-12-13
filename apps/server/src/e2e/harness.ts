@@ -100,6 +100,7 @@ export async function startServer(input: {
       FELIS_ORIGIN: origin,
       // No test reaches the public MCP registry.
       FELIS_MCP_REGISTRY_URL: "",
+      FELIS_RELEASES_URL: "",
       ...input.env,
     },
     stdio: ["ignore", "pipe", "pipe"],

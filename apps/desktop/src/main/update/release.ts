@@ -1,3 +1,4 @@
+import { isNewer } from "@felis/shared";
 import { z } from "zod";
 
 /** The repository the releases come from. */
@@ -18,24 +19,6 @@ export type Update = {
   archiveUrl: string;
   signatureUrl: string;
 };
-
-/** "v1.4.1" or "1.4.1" → [1, 4, 1]; anything else is not a version. */
-function partsOf(version: string): number[] | undefined {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
-  return match === null ? undefined : match.slice(1).map(Number);
-}
-
-export function isNewer(candidate: string, current: string): boolean {
-  const next = partsOf(candidate);
-  const now = partsOf(current);
-  if (next === undefined || now === undefined) return false;
-  for (let index = 0; index < 3; index += 1) {
-    const a = next[index] ?? 0;
-    const b = now[index] ?? 0;
-    if (a !== b) return a > b;
-  }
-  return false;
-}
 
 /** The latest release's archive for this Mac, when it is newer than this app. */
 export function updateIn(

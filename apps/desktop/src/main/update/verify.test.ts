@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { isNewer, updateIn } from "./release.ts";
+import { updateIn } from "./release.ts";
 import { sha256Of, signedByUs } from "./verify.ts";
 
 let dir: string;
@@ -61,6 +61,4 @@ test("a newer release gives this Mac's archive and its signature", () => {
   expect(
     updateIn({ ...release, assets: [] }, "1.0.0", "arm64"),
   ).toBeUndefined();
-  expect(isNewer("1.10.0", "1.9.9")).toBe(true);
-  expect(isNewer("0.0.0-dev", "0.0.0")).toBe(false);
 });

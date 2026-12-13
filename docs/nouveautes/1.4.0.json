@@ -1,0 +1,35 @@
+[
+  {
+    "icon": "goal",
+    "text": {
+      "fr": "Les agents travaillent jusqu’à ce qu’un goal soit atteint",
+      "en": "Agents work until a goal is reached",
+      "es": "Los agentes trabajan hasta alcanzar un objetivo",
+      "de": "Agenten arbeiten, bis ein Ziel erreicht ist",
+      "ja": "エージェントが目標を達成するまで働きます",
+      "zh": "智能体会一直工作，直到目标达成"
+    }
+  },
+  {
+    "icon": "code",
+    "text": {
+      "fr": "L’espace Code se découpe en volets",
+      "en": "The Code space splits into panes",
+      "es": "El espacio Código se divide en paneles",
+      "de": "Der Code-Bereich lässt sich in Fenster teilen",
+      "ja": "コード画面を分割できます",
+      "zh": "代码空间可以拆分成多个窗格"
+    }
+  },
+  {
+    "icon": "apps",
+    "text": {
+      "fr": "Des applications React, avec leurs données",
+      "en": "React apps with their own data",
+      "es": "Aplicaciones React con sus propios datos",
+      "de": "React-Apps mit eigenen Daten",
+      "ja": "データを持てる React アプリ",
+      "zh": "React 应用可拥有自己的数据"
+    }
+  }
+]

@@ -97,6 +97,11 @@ const registryUrlSchema = z
     return value.replace(/\/+$/, "");
   });
 
+const releasesUrlSchema = z
+  .union([z.literal(""), z.url({ protocol: /^https?$/ })])
+  .default("https://api.github.com/repos/thx-42/felis/releases/latest")
+  .transform((value) => (value === "" ? undefined : value));
+
 /** A host name under which each preview gets its own label (D-170). */
 const previewDomainSchema = z
   .string()
@@ -116,6 +121,9 @@ const envSchema = z
     FELIS_SETUP_TOKEN_FILE: z.string().min(1).optional(),
     FELIS_CODEX_COMMAND: codexCommandSchema,
     FELIS_MCP_REGISTRY_URL: registryUrlSchema,
+    /** Set in our images; a felis run from its sources has no version. */
+    FELIS_VERSION: z.string().min(1).default("dev"),
+    FELIS_RELEASES_URL: releasesUrlSchema,
     FELIS_PREVIEW_DOMAIN: previewDomainSchema,
     FELIS_PREVIEW_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
   })
@@ -136,6 +144,9 @@ const envSchema = z
     codexCommand: env.FELIS_CODEX_COMMAND,
     /** The official MCP registry; undefined disables the daily sync. */
     mcpRegistryUrl: env.FELIS_MCP_REGISTRY_URL,
+    version: env.FELIS_VERSION,
+    /** Where the latest release is read; undefined: never looked for (D-237). */
+    releasesUrl: env.FELIS_RELEASES_URL,
     /** Projects' previews; undefined: `localhost` for a local origin, else none. */
     previewDomain: env.FELIS_PREVIEW_DOMAIN,
     /** Previews' port when felis's own is another server's (dev: Vite). */
@@ -156,6 +167,7 @@ const help: Record<string, TextKey> = {
   FELIS_SPAWNER_TOKEN_FILE: "common:env.FELIS_SPAWNER_TOKEN_FILE",
   FELIS_SETUP_TOKEN_FILE: "common:env.FELIS_SETUP_TOKEN_FILE",
   FELIS_MCP_REGISTRY_URL: "common:env.FELIS_MCP_REGISTRY_URL",
+  FELIS_RELEASES_URL: "common:env.FELIS_RELEASES_URL",
   FELIS_PREVIEW_DOMAIN: "common:env.FELIS_PREVIEW_DOMAIN",
   FELIS_PREVIEW_PORT: "common:env.FELIS_PREVIEW_PORT",
 };

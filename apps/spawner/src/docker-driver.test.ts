@@ -1,6 +1,7 @@
 import Docker from "dockerode";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createDockerDriver } from "./docker-driver.ts";
+import { noInstance } from "./instance/instance-driver.ts";
 import { createLanGuard } from "./lan-guard.ts";
 import { containerName, mcpVolumeName, volumeName } from "./names.ts";
 
@@ -100,7 +101,7 @@ const testLanGuard = createLanGuard(
 
 describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
   const docker = new Docker();
-  const driver = createDockerDriver(docker, options, testLanGuard);
+  const driver = createDockerDriver(docker, options, testLanGuard, noInstance);
 
   beforeAll(buildImage.bind(null, docker), 180_000);
   afterAll(() => cleanUp(docker, driver));

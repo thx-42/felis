@@ -1,0 +1,14 @@
+{
+  "page": {
+    "title": "Felis is updating",
+    "backup": "Backing up your data",
+    "install": "Installing",
+    "hint": "This page comes back on its own."
+  },
+  "errors": {
+    "unmanaged": "Felis can't update itself here: update it the way you installed it.",
+    "notReady": "No update is ready.",
+    "running": "An update is already running.",
+    "unreachable": "GitHub didn't answer: try again in a moment."
+  }
+}

@@ -44,7 +44,14 @@ RUN groupadd --system --gid 1001 felis \
  && useradd --system --uid 1001 --gid felis --home-dir /data felis \
  && mkdir -p /data /run/felis-spawner \
  && chown felis:felis /data /run/felis-spawner
+# Which release this is, and the key its updates are signed with (D-237). Both
+# are given by the release only: a local build neither knows nor replaces itself.
+ARG FELIS_VERSION=dev
+ARG FELIS_UPDATE_PUBLIC_KEY=
+RUN printf '%s' "$FELIS_UPDATE_PUBLIC_KEY" > /app/update-key.pem
 ENV NODE_ENV=production \
+    FELIS_VERSION=$FELIS_VERSION \
+    FELIS_UPDATE_KEY_FILE=/app/update-key.pem \
     FELIS_LISTEN=0.0.0.0:8787 \
     FELIS_DATA_DIR=/data \
     FELIS_WEB_DIR=/app/apps/web/dist

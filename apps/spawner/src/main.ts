@@ -19,6 +19,7 @@ import {
   runningProjects,
 } from "./git-bridge.ts";
 import { appHostBridge } from "./host-bridge.ts";
+import { createInstanceDriver } from "./instance/instance-driver.ts";
 import { dockerLanGuard } from "./lan-guard.ts";
 import { pairDevice } from "./pair-command.ts";
 
@@ -118,6 +119,7 @@ async function dockerSetup(
       nanoCpus: Math.round(config.FELIS_COMPUTER_CPUS * 1e9),
     },
     lan,
+    createInstanceDriver(docker, config.FELIS_COMPUTER_IMAGE, { log }),
   );
   const git = createGitBridges({ open: dockerRelay(docker), log });
   // Projects left running by a previous spawner get their Git relay back.

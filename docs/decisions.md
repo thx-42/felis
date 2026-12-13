@@ -3371,8 +3371,8 @@ La page « Artefacts » n'était qu'une liste : il fallait aller dans une conver
 
 ## D-237 — Mettre à jour felis depuis felis (2026-12-13, tranche 23)
 
-Demande de Teo : mettre à jour directement depuis l'application, sur l'instance comme sur le Mac. Conçu, pas encore
-construit ; les écrans attendent sa validation.
+Demande de Teo : mettre à jour directement depuis l'application, sur l'instance comme sur le Mac. Écrans et
+parcours validés le même jour, mise à jour automatique activée par défaut.
 
 - **Constat** : l'instance Docker n'a aucune mise à jour intégrée. L'app Mac en a une (D-199), mais ne le dit que dans
   « À propos », ne retente jamais une version dont le téléchargement a échoué, et ne va chercher les 350 Mo du serveur
