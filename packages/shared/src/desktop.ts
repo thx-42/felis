@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { highlightSchema } from "./update.ts";
 import {
   type LocalDictationModel,
   type LocalVoiceModel,
@@ -114,12 +115,15 @@ export const updateStateSchema = z.object({
   arch: z.string(),
   /** Built by the release, with our key inside: it can update itself. */
   updatable: z.boolean(),
+  /** This Mac's own instance is open: both are updated together, from its pages. */
+  withInstance: z.boolean(),
   /** Install a ready update when the app quits. */
   auto: z.boolean(),
   next: z
     .object({
       version: z.string(),
-      notes: z.string(),
+      /** What it brings, as its signed manifest says. */
+      highlights: z.array(highlightSchema),
       state: z.enum(["downloading", "ready", "failed"]),
     })
     .nullable(),

@@ -56,7 +56,7 @@
     "machines": "Server und Maschinen",
     "mac": "Dieser Mac",
     "voice": "Sprache",
-    "about": "Über",
+    "updates": "Updates",
     "messages": "Nachrichten",
     "preferences": "Einstellungen"
   },
@@ -551,27 +551,6 @@
     "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet."
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} ist bereit",
-      "readyText": "Heruntergeladen und geprüft. Deine Arbeit macht dort weiter, wo sie aufgehört hat.",
-      "restart": "Neu starten",
-      "downloadingTitle": "Felis {{version}} wird heruntergeladen…",
-      "failedText": "Das Update {{version}} konnte nicht geprüft werden: Es wurde nicht installiert."
-    },
-    "notesTitle": "Neu in {{version}}",
-    "app": {
-      "name": "Felis für Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "Von Felis signiert",
-      "signedHint": "Jedes Update wird vor der Installation verifiziert",
-      "development": "Entwicklungsversion: keine automatischen Updates"
-    },
-    "auto": {
-      "title": "Updates selbst installieren",
-      "hint": "Beim nächsten Neustart der App"
-    },
     "install": {
       "title": "Auf einem anderen Mac installieren",
       "appleSilicon": "Download für Mac mit Apple Silicon",
@@ -581,8 +560,7 @@
     "links": {
       "releases": "Alle Versionen",
       "source": "Quellcode"
-    },
-    "actionFailed": "Das hat nicht geklappt. Versuch es gleich noch einmal."
+    }
   },
   "providerUsage": {
     "cap": "{{value}} Tokens / Monat",

@@ -56,7 +56,7 @@
     "machines": "Server and machines",
     "mac": "This Mac",
     "voice": "Voice",
-    "about": "About",
+    "updates": "Updates",
     "messages": "Messages",
     "preferences": "Preferences"
   },
@@ -551,27 +551,6 @@
     "privacySent": "What you dictate or have read aloud is sent to {{names}}."
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} is ready",
-      "readyText": "Downloaded and verified. Your work picks up where it left off.",
-      "restart": "Restart",
-      "downloadingTitle": "Downloading Felis {{version}}…",
-      "failedText": "The update {{version}} could not be verified: it was not installed."
-    },
-    "notesTitle": "What’s new in {{version}}",
-    "app": {
-      "name": "Felis for Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "Signed by Felis",
-      "signedHint": "Every update is verified before it is installed",
-      "development": "Development version: no automatic updates"
-    },
-    "auto": {
-      "title": "Install updates on its own",
-      "hint": "At the app’s next restart"
-    },
     "install": {
       "title": "Install on another Mac",
       "appleSilicon": "Download for Apple silicon Mac",
@@ -581,8 +560,7 @@
     "links": {
       "releases": "All versions",
       "source": "Source code"
-    },
-    "actionFailed": "That did not go through. Try again in a moment."
+    }
   },
   "providerUsage": {
     "cap": "{{value}} tokens / month",

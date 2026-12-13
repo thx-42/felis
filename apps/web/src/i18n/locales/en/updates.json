@@ -1,0 +1,49 @@
+{
+  "button": "Update",
+  "label": "Update {{version}}",
+  "title": "Felis {{version}}",
+  "now": "Update",
+  "later": "Later",
+  "whenDone": "When they’re done",
+  "whenDoneOne": "When it’s done",
+  "rightNow": "Now",
+  "after": "After {{names}}",
+  "cancel": "Stop waiting",
+  "working_one": "{{names}} is working",
+  "working_other": "{{names}} are working",
+  "others_one": "{{count}} other",
+  "others_other": "{{count}} others",
+  "cover": {
+    "title": "Felis is updating",
+    "backup": "Backing up your data",
+    "install": "Installing",
+    "restart": "Restarting",
+    "reopen": "Reopening the app"
+  },
+  "failed": {
+    "title": "The update didn’t work",
+    "text": "Felis is back on version {{version}}. Your conversations and files are intact.",
+    "noSpace": "There isn’t enough disk space to back up your data. Nothing changed: Felis is still on version {{version}}.",
+    "back": "Back to Felis",
+    "retry": "Try again"
+  },
+  "installed": "Felis {{version}} is installed",
+  "news": "What’s new",
+  "close": "Close",
+  "page": {
+    "title": "Updates",
+    "ready": "Felis {{version}} is ready",
+    "youHave": "You have version {{version}}",
+    "upToDate": "Felis is up to date",
+    "version": "Version {{version}}",
+    "fetching": "Downloading…",
+    "search": "Check",
+    "newsOf": "What’s new in {{version}}",
+    "auto": "Update by itself",
+    "autoHint": "At night, when no agent is working",
+    "autoHintApp": "When you quit the app",
+    "pinned": "The version is pinned by FELIS_TAG: remove it to receive updates.",
+    "unmanaged": "This instance doesn’t update itself: update it the way you installed it."
+  },
+  "error": "The update couldn’t start. Try again in a moment."
+}

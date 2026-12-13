@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
+import { UpdateProgress } from "../updates/update-progress.tsx";
 import { CommandPalette } from "./command-palette.tsx";
 import { DockerBanner } from "./docker-banner.tsx";
 import { commandHeld } from "./shortcut.ts";
@@ -37,6 +38,7 @@ export function DesktopFrame({
   return (
     <TabsProvider userId={userId}>
       <Framed>{children}</Framed>
+      {userId === undefined ? null : <UpdateProgress />}
     </TabsProvider>
   );
 }

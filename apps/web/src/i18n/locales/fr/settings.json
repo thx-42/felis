@@ -56,7 +56,7 @@
     "machines": "Serveur et machines",
     "mac": "Ce Mac",
     "voice": "Voix",
-    "about": "À propos",
+    "updates": "Mises à jour",
     "messages": "Messages",
     "preferences": "Préférences"
   },
@@ -553,27 +553,6 @@
     "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} est prête",
-      "readyText": "Téléchargée et vérifiée. Ton travail reprend où il était.",
-      "restart": "Redémarrer",
-      "downloadingTitle": "Téléchargement de Felis {{version}}…",
-      "failedText": "La mise à jour {{version}} n’a pas pu être vérifiée : elle n’a pas été installée."
-    },
-    "notesTitle": "Nouveautés de la {{version}}",
-    "app": {
-      "name": "Felis pour Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "Signée par Felis",
-      "signedHint": "Chaque mise à jour est vérifiée avant d’être installée",
-      "development": "Version de développement : pas de mise à jour automatique"
-    },
-    "auto": {
-      "title": "Installer les mises à jour seule",
-      "hint": "Au prochain redémarrage de l’app"
-    },
     "install": {
       "title": "Installer sur un autre Mac",
       "appleSilicon": "Télécharger pour Mac à puce Apple",
@@ -583,8 +562,7 @@
     "links": {
       "releases": "Toutes les versions",
       "source": "Code source"
-    },
-    "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant."
+    }
   },
   "providerUsage": {
     "cap": "{{value}} jetons / mois",

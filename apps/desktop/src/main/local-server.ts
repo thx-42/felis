@@ -2,10 +2,19 @@ import { createWriteStream } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { join } from "node:path";
+import {
+  type AppUpdateAsk,
+  type AppUpdateReply,
+  appUpdateAskSchema,
+} from "@felis/shared";
 import { app, type UtilityProcess, utilityProcess } from "electron";
 import { z } from "zod";
 import { probeInstance } from "./device-login.ts";
-import { installRuntime, serverEntry } from "./local-runtime.ts";
+import {
+  installRuntime,
+  removeOtherRuntimes,
+  serverEntry,
+} from "./local-runtime.ts";
 import { logger } from "./log.ts";
 import { spawnerUrl } from "./mac-link.ts";
 import { updateKey } from "./update/key.ts";
@@ -107,6 +116,10 @@ export class LocalServer {
   #delayMs = firstDelayMs;
   #origin: string | undefined;
   #wanted = false;
+  /** What the server asks about its next version: the app replaces both (D-237). */
+  onUpdateAsk:
+    | ((ask: AppUpdateAsk["ask"]) => Promise<AppUpdateReply["next"]>)
+    | undefined;
 
   constructor(dir: string) {
     this.#files = localFiles(dir);
@@ -126,7 +139,8 @@ export class LocalServer {
   async start(onBytes: Progress = () => undefined): Promise<string> {
     await mkdir(this.#files.data, { recursive: true });
     const origin = await this.origin();
-    if (!this.#wanted) {
+    const first = !this.#wanted;
+    if (first) {
       const root = await serverRoot(this.#files.runtimes, onBytes);
       this.#wanted = true;
       this.#delayMs = firstDelayMs;
@@ -135,6 +149,9 @@ export class LocalServer {
       this.#spawnComputers(origin, root);
     }
     await this.#ready(origin);
+    if (first && app.isPackaged) {
+      await removeOtherRuntimes(this.#files.runtimes, app.getVersion());
+    }
     return origin;
   }
 
@@ -146,6 +163,31 @@ export class LocalServer {
     this.#child = undefined;
     this.#computers?.kill();
     this.#computers = undefined;
+  }
+
+  /** Stops it, and resolves once nothing writes in its data any more. */
+  async stopped(): Promise<void> {
+    const children = [this.#child, this.#computers].filter(
+      (child) => child?.pid !== undefined,
+    );
+    const ends = children.map(
+      (child) => new Promise((done) => child?.once("exit", done)),
+    );
+    this.stop();
+    await Promise.all(ends);
+  }
+
+  async #answer(child: UtilityProcess, message: unknown): Promise<void> {
+    const asked = appUpdateAskSchema.safeParse(message);
+    if (!asked.success || this.onUpdateAsk === undefined) return;
+    const { id, ask } = asked.data;
+    let reply: AppUpdateReply = { id, ok: false };
+    try {
+      reply = { id, ok: true, next: await this.onUpdateAsk(ask) };
+    } catch (error) {
+      logger.warn({ err: error }, "the update asked for failed");
+    }
+    child.postMessage(reply);
   }
 
   async #ready(origin: string): Promise<void> {
@@ -177,11 +219,14 @@ export class LocalServer {
         FELIS_WEB_DIR: paths.web,
         FELIS_NODE_BUNDLE: paths.nodeBundle,
         FELIS_SETUP_TOKEN_FILE: this.#files.setupToken,
+        FELIS_VERSION: app.getVersion(),
+        FELIS_UPDATED_BY: this.onUpdateAsk ? "app" : "docker",
         // Machines and their pairing: this Mac links itself through them (D-202).
         FELIS_SPAWNER_TOKEN_FILE: join(this.#files.data, "spawner.token"),
       },
     });
     this.#child = child;
+    child.on("message", (message) => void this.#answer(child, message));
     // The server's own journal, kept beside its data; both pipes are read.
     const log = createWriteStream(this.#files.log, { flags: "a" });
     child.stdout?.pipe(log);

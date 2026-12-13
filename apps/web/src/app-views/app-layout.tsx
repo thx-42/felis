@@ -25,6 +25,7 @@ import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
+import { UpdateButton } from "../updates/update-button.tsx";
 import { presentIn } from "./present.ts";
 import { usePrefetchSidebars, useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
@@ -177,10 +178,9 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const roomUnread = useRoomUnread();
   const agents = useAgents();
   const search = useRouterState({ select: (state) => state.location.search });
-  const workspace = me.data?.workspaces.find(
-    (entry) => entry.id === workspaceId,
-  );
-  const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
+  const mine = me.data?.workspaces ?? [];
+  const workspace = mine.find((entry) => entry.id === workspaceId);
+  const workspaces = mine.map(railWorkspace);
   useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
@@ -199,11 +199,10 @@ function LayoutShell({ pathname }: { pathname: string }) {
           inMessages={messages && pathname !== "/agents"}
           inAgents={pathname === "/agents"}
           account={<UserPanel />}
+          update={inCode ? <UpdateButton narrow /> : undefined}
           unreadByWorkspace={withRooms(unreadByWorkspace(dms), roomUnread)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
-          {...(workspaceId === undefined
-            ? {}
-            : { activeWorkspaceId: workspaceId })}
+          activeWorkspaceId={workspaceId}
         />
       }
       {...(inCode
@@ -222,6 +221,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
               />
             ),
           })}
+      footer={<UpdateButton />}
       main={
         <div className="flex min-h-0 flex-1 flex-col">
           <Outlet />

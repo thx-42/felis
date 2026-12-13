@@ -6,7 +6,7 @@ export function AppShell({
   rail,
   sidebar,
   main,
-  account,
+  footer,
   members,
   membersLabel,
   tabBar,
@@ -14,8 +14,8 @@ export function AppShell({
   rail: ReactNode;
   /** Without it, the rail stays and the page takes the rest (the IDE). */
   sidebar?: ReactNode;
-  /** Oneself and the settings, pinned under the sidebar. */
-  account?: ReactNode;
+  /** Pinned under the sidebar: the version to install, when there is one. */
+  footer?: ReactNode;
   main: ReactNode;
   members?: ReactNode;
   /** What the right column holds, when it is not the member list. */
@@ -41,7 +41,7 @@ export function AppShell({
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               {sidebar}
             </div>
-            {account}
+            {footer}
           </div>
         )}
         <div

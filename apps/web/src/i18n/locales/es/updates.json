@@ -1,0 +1,49 @@
+{
+  "button": "Actualización",
+  "label": "Actualización {{version}}",
+  "title": "Felis {{version}}",
+  "now": "Actualizar",
+  "later": "Más tarde",
+  "whenDone": "Cuando terminen",
+  "whenDoneOne": "Cuando termine",
+  "rightNow": "Ahora",
+  "after": "Después de {{names}}",
+  "cancel": "Dejar de esperar",
+  "working_one": "{{names}} está trabajando",
+  "working_other": "{{names}} están trabajando",
+  "others_one": "{{count}} más",
+  "others_other": "{{count}} más",
+  "cover": {
+    "title": "Felis se está actualizando",
+    "backup": "Copia de tus datos",
+    "install": "Instalación",
+    "restart": "Reinicio",
+    "reopen": "Reapertura de la app"
+  },
+  "failed": {
+    "title": "La actualización no ha funcionado",
+    "text": "Felis ha vuelto a la versión {{version}}. Tus conversaciones y tus archivos están intactos.",
+    "noSpace": "No hay espacio suficiente en el disco para copiar tus datos. Nada ha cambiado: Felis sigue en la versión {{version}}.",
+    "back": "Volver a Felis",
+    "retry": "Reintentar"
+  },
+  "installed": "Felis {{version}} está instalado",
+  "news": "Novedades",
+  "close": "Cerrar",
+  "page": {
+    "title": "Actualizaciones",
+    "ready": "Felis {{version}} está listo",
+    "youHave": "Tienes la versión {{version}}",
+    "upToDate": "Felis está al día",
+    "version": "Versión {{version}}",
+    "fetching": "Descargando…",
+    "search": "Buscar",
+    "newsOf": "Novedades de la {{version}}",
+    "auto": "Actualizarse solo",
+    "autoHint": "Por la noche, cuando ningún agente trabaja",
+    "autoHintApp": "Cuando cierras la app",
+    "pinned": "Versión fijada por FELIS_TAG: quítala para recibir actualizaciones.",
+    "unmanaged": "Esta instancia no se actualiza sola: actualízala como la instalaste."
+  },
+  "error": "La actualización no ha podido empezar. Inténtalo de nuevo en un momento."
+}

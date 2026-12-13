@@ -100,7 +100,7 @@ export const updatePhaseSchema = z.enum([
 /** An agent at work, whom an update would cut. */
 export const workingAgentSchema = z.object({
   memberId: z.string(),
-  handle: z.string(),
+  name: z.string(),
   appearance: agentAppearanceSchema,
 });
 
@@ -134,3 +134,17 @@ export const autoUpdateSchema = z.strictObject({ auto: z.boolean() });
 export type InstanceUpdate = z.infer<typeof instanceUpdateSchema>;
 export type UpdatePhase = z.infer<typeof updatePhaseSchema>;
 export type WorkingAgent = z.infer<typeof workingAgentSchema>;
+
+/** What this Mac's own server asks the app around it, which replaces both (D-237). */
+export const appUpdateAskSchema = z.object({
+  id: z.int(),
+  ask: z.enum(["fetch", "install"]),
+});
+export const appUpdateReplySchema = z.object({
+  id: z.int(),
+  ok: z.boolean(),
+  /** The version ready to install, after a fetch; null when there is none. */
+  next: instanceUpdateSchema.shape.next.optional(),
+});
+export type AppUpdateAsk = z.infer<typeof appUpdateAskSchema>;
+export type AppUpdateReply = z.infer<typeof appUpdateReplySchema>;

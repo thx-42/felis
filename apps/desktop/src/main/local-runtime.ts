@@ -49,8 +49,8 @@ async function download(
 
 /**
  * felis's server for this version of the app, fetched the first time felis
- * runs on this Mac (D-202): checked against our key before it is unpacked, and
- * the only version kept.
+ * runs on this Mac (D-202): checked against our key before it is unpacked.
+ * An update fetches the next one ahead, beside the one at work.
  */
 export async function installRuntime(
   dir: string,
@@ -85,10 +85,17 @@ export async function installRuntime(
     await rm(archive, { force: true });
     await rm(unpacking, { recursive: true, force: true });
   }
+  return root;
+}
+
+/** Once this version works, the others are of no use. */
+export async function removeOtherRuntimes(
+  dir: string,
+  version: string,
+): Promise<void> {
   for (const entry of await readdir(dir)) {
     if (entry !== version) {
       await rm(join(dir, entry), { recursive: true, force: true });
     }
   }
-  return root;
 }

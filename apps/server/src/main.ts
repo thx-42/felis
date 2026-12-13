@@ -151,6 +151,7 @@ try {
     dataDir,
     version: env.version,
     releasesUrl: env.releasesUrl,
+    updatedBy: env.updatedBy,
     link: spawner?.links.of("local"),
     logger,
   });

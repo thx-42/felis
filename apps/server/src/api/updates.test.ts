@@ -93,7 +93,7 @@ test("an update waits for the agents at work, or is called off", async () => {
     current: "1.0.0",
     auto: true,
     next: { version: "1.1.0" },
-    working: [{ handle: "nox" }],
+    working: [{ name: "Nox" }],
     othersWorking: 0,
   });
 

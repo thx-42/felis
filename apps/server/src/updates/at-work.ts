@@ -23,7 +23,6 @@ export async function agentsAtWork(
   const rows = db
     .selectDistinct({
       memberId: member.id,
-      handle: agent.handle,
       filePath: agent.filePath,
       workspaceId: member.workspaceId,
     })
@@ -52,11 +51,10 @@ export async function agentsAtWork(
   const named = await Promise.all(
     rows
       .filter((row) => places.has(row.workspaceId))
-      .map(async ({ memberId, handle, filePath }) => ({
-        memberId,
-        handle,
-        appearance: (await readAgentFile(filePath)).header.appearance,
-      })),
+      .map(async ({ memberId, filePath }) => {
+        const { name, appearance } = (await readAgentFile(filePath)).header;
+        return { memberId, name, appearance };
+      }),
   );
   return { named, others: rows.length - named.length };
 }

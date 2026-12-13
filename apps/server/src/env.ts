@@ -124,6 +124,7 @@ const envSchema = z
     /** Set in our images; a felis run from its sources has no version. */
     FELIS_VERSION: z.string().min(1).default("dev"),
     FELIS_RELEASES_URL: releasesUrlSchema,
+    FELIS_UPDATED_BY: z.enum(["docker", "app"]).default("docker"),
     FELIS_PREVIEW_DOMAIN: previewDomainSchema,
     FELIS_PREVIEW_PORT: z.coerce.number().int().min(1).max(65_535).optional(),
   })
@@ -147,6 +148,8 @@ const envSchema = z
     version: env.FELIS_VERSION,
     /** Where the latest release is read; undefined: never looked for (D-237). */
     releasesUrl: env.FELIS_RELEASES_URL,
+    /** Who replaces felis: its spawner, or the Mac app that runs it. */
+    updatedBy: env.FELIS_UPDATED_BY,
     /** Projects' previews; undefined: `localhost` for a local origin, else none. */
     previewDomain: env.FELIS_PREVIEW_DOMAIN,
     /** Previews' port when felis's own is another server's (dev: Vite). */
@@ -167,6 +170,7 @@ const help: Record<string, TextKey> = {
   FELIS_SPAWNER_TOKEN_FILE: "common:env.FELIS_SPAWNER_TOKEN_FILE",
   FELIS_SETUP_TOKEN_FILE: "common:env.FELIS_SETUP_TOKEN_FILE",
   FELIS_MCP_REGISTRY_URL: "common:env.FELIS_MCP_REGISTRY_URL",
+  FELIS_UPDATED_BY: "common:env.FELIS_UPDATED_BY",
   FELIS_RELEASES_URL: "common:env.FELIS_RELEASES_URL",
   FELIS_PREVIEW_DOMAIN: "common:env.FELIS_PREVIEW_DOMAIN",
   FELIS_PREVIEW_PORT: "common:env.FELIS_PREVIEW_PORT",
