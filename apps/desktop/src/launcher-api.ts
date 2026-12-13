@@ -27,6 +27,8 @@ export type LauncherState = {
   mode: "first" | "next" | "signin";
   locale: string;
   host?: string;
+  /** `host` is this Mac's own instance: shown as « this Mac », not as localhost:PORT. */
+  hostIsLocal?: boolean;
   recent: {
     origin: string;
     host: string;

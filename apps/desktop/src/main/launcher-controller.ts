@@ -82,6 +82,11 @@ export class LauncherController {
       ready: this.#hooks.isReady(),
       recent,
       ...(this.#host === undefined ? {} : { host: this.#host }),
+      ...(this.#host !== undefined &&
+      local !== undefined &&
+      this.#host === displayHost(local)
+        ? { hostIsLocal: true }
+        : {}),
       ...(this.#failure === undefined ? {} : { failure: this.#failure }),
     };
   }

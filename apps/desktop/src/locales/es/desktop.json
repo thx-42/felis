@@ -4,6 +4,7 @@
     "secure": "Conexión segura",
     "syncing": "Sincronizando tus espacios",
     "reconnecting": "Reconectando con {{host}}",
+    "reconnectingLocal": "Reconectando con Felis en este Mac",
     "ready": "Listo",
     "startingLocal": "Iniciando Felis en este Mac",
     "account": "Preparando tu cuenta",

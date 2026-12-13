@@ -161,7 +161,14 @@ async function start(): Promise<void> {
   host = state.host ?? "";
   if (state.failure !== undefined) fail(state.failure);
   if (state.mode === "next") {
-    connect([i18next.t("launch.reconnecting", { host })], false);
+    connect(
+      [
+        state.hostIsLocal
+          ? i18next.t("launch.reconnectingLocal")
+          : i18next.t("launch.reconnecting", { host }),
+      ],
+      false,
+    );
     if (state.ready) void leave();
     return;
   }
