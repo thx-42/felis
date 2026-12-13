@@ -205,7 +205,7 @@ function namedThings(query: string, source: SuggestSource): Item[] {
 
 /**
  * The menu under the caret for / @ # $ : the keys move in it, Enter or Tab
- * writes the token and remembers what it names.
+ * writes the token and remembers what it names. Shift+Enter stays a new line.
  */
 export function useMentionMenu(input: {
   source: SuggestSource | undefined;
@@ -238,7 +238,9 @@ export function useMentionMenu(input: {
     if (move !== undefined) {
       setActive((current + move + items.length) % items.length);
     } else if (
-      (event.key === "Enter" && !event.nativeEvent.isComposing) ||
+      (event.key === "Enter" &&
+        !event.shiftKey &&
+        !event.nativeEvent.isComposing) ||
       event.key === "Tab"
     ) {
       choose(items[current]);
