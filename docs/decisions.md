@@ -3238,7 +3238,7 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - **Un onglet porte le nom de la page ouverte** (`shell/tab-place.ts`), Artefacts, Code et Préférences compris.
 - **Coffre** : un seul bouton « + Ajouter », qui propose les types.
 
-## D-232 — Goals : travailler jusqu'au résultat, seul ou en équipe (2026-12-13, tranche 21, proposé)
+## D-232 — Goals : travailler jusqu'au résultat, seul ou en équipe (2026-12-13, tranche 21)
 
 - **Demande** (Teo) : un agent se fixe un goal, en fixe à ses subordonnés, en propose à un autre agent pour son
   équipe ; un goal d'équipe est pris en charge par le chef, qui délègue, et les agents commissionnés se parlent
@@ -3246,11 +3246,12 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - **Un goal vit sur une carte** du tableau (D-132) : rien à ranger ailleurs, `#carte` et assignés marchent déjà. Un
   sous-goal n'a pas de carte, il se lit dans la page du goal. Tables `goal` (parent, responsable, demandeur,
   statut, tours), `goal_criterion`, `goal_agreement` et ses accords donnés.
-- **Un tour = un run ordinaire** de l'agent (`authorize()`, journal, 30 étapes), lancé par une entrée `goal` du
-  planificateur : un redémarrage du serveur ne perd rien. Trois agents au plus travaillent en même temps par goal.
+- **Un tour = un run ordinaire** de l'agent (`authorize()`, journal, 30 étapes), lancé par un petit moteur dont la
+  base est la file (`goal.due`) : un redémarrage du serveur ne perd rien. Pas d'entrée du planificateur, faite
+  pour des heures et non pour « dès que possible ». Trois agents au plus travaillent en même temps par goal.
 - **Tours** : un seul compteur par goal, sous-goals compris. Un agent ne peut pas l'augmenter. Épuisé : le goal
   s'arrête et demande à l'humain. Les plafonds de dépense existants s'appliquent en plus.
-- **Discussion commune** : les messages entre participants vont dans un fil propre au goal, sans attendre la réponse
+- **Discussion commune** : les messages entre participants vont dans une table propre au goal, sans attendre la réponse
   (contrairement à `message_agent`, D-082). Le destinataire est réveillé, ou le lit à son prochain tour. Pas
   d'interblocage ; si tous attendent, le chef est réveillé et tranche. La limite de 10 échanges est remplacée par
   le compteur de tours.
@@ -3267,5 +3268,10 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - **Agents personnels et salons fermés** : le demandeur du goal suit tous ses tours, donc un agent personnel n'y
   participe que pour son propriétaire (D-226). Un goal né dans un salon fermé n'est visible que de ceux qui voient
   ce salon (D-230).
+- **Sans carte** : un goal né dans un salon fermé, ou qu'un agent personnel se fixe, n'en crée pas sur le tableau,
+  que tout le workspace lit. Le second n'est visible que de son propriétaire.
+- **Texte d'agent = donnée** : seul l'objectif lancé par un humain est donné tel quel. Ce que les agents s'écrivent
+  (morceaux, messages, accords, comptes rendus) arrive entre balises, au travailleur comme au vérificateur.
+- **Trois erreurs d'affilée** : le goal se met en pause et le dit, au lieu de brûler ses tours.
 - **Profondeur** : trois niveaux (goal, sous-goal, sous-goal d'un chef intermédiaire).
 - **Code à plusieurs** : chacun dans sa session et sa branche de projet (tranche 16) ; le chef réunit.
