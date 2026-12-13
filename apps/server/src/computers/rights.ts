@@ -1,5 +1,5 @@
 import type { AgentHeader } from "@felis/shared";
-import { readSeatFile, seatOf } from "../agents/seat.ts";
+import { readWorkFile, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { Leases } from "./leases.ts";
@@ -25,7 +25,7 @@ async function computersOfAgent(
 ): Promise<string[]> {
   // A member without an agent file has nothing that narrows its choice.
   if (!seatOf(db, agentMemberId)) return [...all];
-  const { header } = await readSeatFile(db, agentMemberId);
+  const { header } = await readWorkFile(db, agentMemberId);
   return allowedComputers(header, all);
 }
 
@@ -36,19 +36,21 @@ export async function takeAllowed(
   input: {
     workspaceId: string;
     agentMemberId: string;
+    /** Who holds the computer for it, wherever it works. */
+    holder: string;
     all: readonly string[];
     /** Throws when the turn ended while the agent's file was read. */
     assertStillWanted(): void;
   },
 ): Promise<string> {
-  const { workspaceId, agentMemberId, all } = input;
+  const { workspaceId, agentMemberId, holder, all } = input;
   const allowed = await computersOfAgent(db, agentMemberId, all);
   input.assertStillWanted();
   if (allowed.length === 0) throw noneAllowed();
   // An agent allowed them all may also take one added while it waits.
   return leases.acquire(
     workspaceId,
-    agentMemberId,
+    holder,
     allowed.length === all.length ? undefined : allowed,
   );
 }

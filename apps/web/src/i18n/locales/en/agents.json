@@ -12,6 +12,9 @@
     "name": "Name",
     "title": "Title (its role)",
     "description": "Description (one line)",
+    "worksIn": "Where it can use its tools and computers",
+    "worksInHome": "Always: its tools are set up here, and your private conversation opens here",
+    "worksInHint": "Only when you are the one talking to it. Elsewhere, it chats without them. The logins in your vault do not follow it.",
     "answersOthers": "Also answers other people",
     "answersOthersHint": "Unchecked, nobody else can write to or mention it, even through another agent. It never touches your vault for anyone else."
   },

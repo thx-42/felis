@@ -4,7 +4,6 @@ import {
   check,
   index,
   integer,
-  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -86,6 +85,11 @@ export const agent = sqliteTable(
     answersOthers: integer("answers_others", { mode: "boolean" })
       .notNull()
       .default(true),
+    /**
+     * The workspaces, besides its home, where a personal agent's owner lets it
+     * use its tools and computers (D-229); none while null.
+     */
+    worksIn: text("works_in", { mode: "json" }).$type<string[]>(),
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
@@ -233,20 +237,6 @@ export const toolCall = sqliteTable(
   ],
 );
 
-export const readMarker = sqliteTable(
-  "read_marker",
-  {
-    memberId: text("member_id")
-      .notNull()
-      .references(() => member.id, { onDelete: "cascade" }),
-    threadId: text("thread_id")
-      .notNull()
-      .references(() => thread.id, { onDelete: "cascade" }),
-    lastReadMessageId: text("last_read_message_id").notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.memberId, t.threadId] })],
-);
-
 export const event = sqliteTable(
   "event",
   {
@@ -298,6 +288,7 @@ export * from "./proactive-schema.ts";
 export * from "./project-schema.ts";
 export { provider, providerSideUsage } from "./provider-schema.ts";
 export * from "./push-schema.ts";
+export { readMarker } from "./read-schema.ts";
 export * from "./room-schema.ts";
 export * from "./safe-schema.ts";
 export * from "./skill-schema.ts";

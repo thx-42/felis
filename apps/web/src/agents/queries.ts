@@ -62,6 +62,25 @@ export function useSetAnswersOthers(agentId: string) {
   });
 }
 
+/** Where, besides its home, a personal agent may use its tools (D-229). */
+export function useSetWorksIn(agentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: ["agent-works-in", agentId],
+    // One after the other: the last choice is the one that stays.
+    scope: { id: `agent-works-in-${agentId}` },
+    mutationFn: (workspaceIds: string[]) =>
+      apiVoid(`/api/agents/${encodeURIComponent(agentId)}/works-in`, {
+        method: "PUT",
+        body: { workspaceIds },
+      }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["agent", agentId] });
+      await queryClient.invalidateQueries({ queryKey: ["sidebar"] });
+    },
+  });
+}
+
 export function useAgentBanner(agentId: string) {
   const queryClient = useQueryClient();
   const invalidate = async () => {

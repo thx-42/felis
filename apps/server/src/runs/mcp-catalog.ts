@@ -8,6 +8,7 @@ import {
 } from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { homeOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { mcpServer } from "../db/mcp-schema.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
@@ -79,9 +80,10 @@ export function mcpCallVerdict(
 /** The tools worth showing the model: all but those turned off. */
 export function offeredTools(
   db: Database,
-  agent: { workspaceId: string; agentMemberId: string; header: AgentHeader },
+  agent: { agentMemberId: string; header: AgentHeader },
 ): McpRunTool[] {
-  return grantedTools(db, agent.workspaceId, agent.header).filter(
+  const home = homeOf(db, agent.agentMemberId);
+  return grantedTools(db, home, agent.header).filter(
     (found) => mcpCallVerdict(found, { ...agent, planning: false }) !== "deny",
   );
 }
@@ -104,7 +106,7 @@ const argsSchema = z.record(z.string(), z.unknown());
  */
 export function resolveMcpCall(
   db: Database,
-  agent: { workspaceId: string; header: AgentHeader },
+  agent: { agentMemberId: string; header: AgentHeader },
   call: { toolName: string; input: unknown },
 ): ResolvedCall | undefined {
   if (!isMcpToolName(call.toolName)) return undefined;
@@ -115,7 +117,8 @@ export function resolveMcpCall(
   const args = argsSchema.safeParse(
     wrapped ? (wrapped.data.arguments ?? {}) : (call.input ?? {}),
   );
-  const found = grantedTools(db, agent.workspaceId, agent.header).find(
+  const home = homeOf(db, agent.agentMemberId);
+  const found = grantedTools(db, home, agent.header).find(
     (candidate) => candidate.name === name,
   );
   return found && args.success ? { found, args: args.data } : undefined;

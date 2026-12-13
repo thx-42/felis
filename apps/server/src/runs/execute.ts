@@ -113,7 +113,9 @@ async function mcpOf(
   header: AgentHeader,
 ): Promise<RunMcp> {
   if (!deps.mcp) return { offered: [], unreachable: [] };
-  const agent = { ...job, header };
+  // Its servers are its home's, wherever it works (D-229).
+  const workspaceId = homeOf(deps.db, job.agentMemberId);
+  const agent = { ...job, workspaceId, header };
   const unreachable = await deps.mcp.refresh(agent);
   return { offered: offeredTools(deps.db, agent), unreachable };
 }

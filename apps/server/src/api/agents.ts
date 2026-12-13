@@ -1,7 +1,6 @@
 import {
   type AgentDetail,
   type AgentSummary,
-  answersOthersSchema,
   createAgentSchema,
   type Sidebar,
   type SidebarRoom,
@@ -15,6 +14,7 @@ import {
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { isRoom } from "../chat/room-kind.ts";
@@ -26,6 +26,7 @@ import { AppError } from "../errors.ts";
 import { toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
+import { personalAgentRoutes } from "./personal-agents.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
 import { jsonBody } from "./validate.ts";
@@ -207,6 +208,7 @@ export async function agentDetail(
         personal: {
           owner: { handle: personal.handle, name: personal.name },
           answersOthers: personal.answersOthers ?? true,
+          places: placesOf(db, row.id),
         },
       }),
   };
@@ -214,6 +216,7 @@ export async function agentDetail(
 
 export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
   return new Hono<SessionEnv>()
+    .route("/", personalAgentRoutes(db))
     .get("/agents", async (context) =>
       context.json({
         agents: await listAgents(db, context.var.userId),
@@ -233,22 +236,6 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
           context.req.valid("json"),
         ),
       ),
-    )
-    .put(
-      "/agents/:id/answers-others",
-      jsonBody(answersOthersSchema),
-      (context) => {
-        const row = loadAgentForUser(
-          db,
-          context.var.userId,
-          context.req.param("id"),
-        );
-        db.update(agent)
-          .set({ answersOthers: context.req.valid("json").answersOthers })
-          .where(eq(agent.id, row.id))
-          .run();
-        return context.body(null, 204);
-      },
     )
     .post(
       "/workspaces/:ws/agents",

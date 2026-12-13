@@ -95,9 +95,10 @@
     "file": "File",
     "memberSince": "Member since",
     "personal": {
-      "away": "Visiting: it has neither computer nor tools here, and your private conversation with it opens in its own workspace.",
+      "toolsOff": "Here, it chats without its tools or computers.",
       "theirs": "Someone else’s personal agent: you talk to it in rooms."
     },
+    "allowTools": "Allow them",
     "ownedBy": "<owner/>’s agent",
     "ownerOnly": "Only answers its owner."
   },

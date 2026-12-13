@@ -2,6 +2,7 @@
   "errors": {
     "actionNotFound": "Action introuvable.",
     "alreadyDecided": "Cette action a déjà été décidée.",
+    "ownerDecides": "Cet agent travaille pour son propriétaire : personne d’autre ne peut décider ni répondre à sa place.",
     "noQuestion": "Aucune question à passer dans ce fil.",
     "tooLong": "(Arrêté après {{maxSteps}} étapes : relance un tour pour continuer.)",
     "noComputer": "Aucun ordinateur n’est disponible.",

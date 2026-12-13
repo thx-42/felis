@@ -80,6 +80,7 @@ function Identity({
   workspaceName,
   owner,
   onOwner,
+  onClose,
 }: ContentProps) {
   const { t } = useTranslation("rooms");
   const label = useStatusLabel();
@@ -109,7 +110,7 @@ function Identity({
           {label(status)}
         </p>
       )}
-      <PersonalNote member={member} />
+      <PersonalNote member={member} onClose={onClose} />
     </div>
   );
 }
@@ -285,7 +286,7 @@ export function ProfileCard({
             if (agentId !== undefined) void sendDm(agentId);
           }}
           onScreen={
-            computer?.enabled === true && !member.away
+            computer?.enabled === true && !member.toolsOff
               ? () => setScreen(true)
               : undefined
           }

@@ -2,6 +2,7 @@
   "errors": {
     "actionNotFound": "Action not found.",
     "alreadyDecided": "This action has already been decided.",
+    "ownerDecides": "This agent is working for its owner: nobody else can decide or answer in their place.",
     "noQuestion": "There is no question to skip in this thread.",
     "tooLong": "(Stopped after {{maxSteps}} steps: start another turn to continue.)",
     "noComputer": "No computer is available.",

@@ -12,6 +12,9 @@
     "name": "Nom",
     "title": "Titre (son rôle)",
     "description": "Description (une ligne)",
+    "worksIn": "Où il peut utiliser ses outils et ses ordinateurs",
+    "worksInHome": "Toujours : c’est là que sont réglés ses outils et que s’ouvre votre conversation privée",
+    "worksInHint": "Seulement quand c’est toi qui lui parles. Ailleurs, il discute sans eux. Les identifiants de ton coffre-fort ne le suivent pas.",
     "answersOthers": "Répond aussi aux autres personnes",
     "answersOthersHint": "Décoché, personne d’autre ne peut lui écrire ni le mentionner, même par un autre agent. Il ne touche jamais à ton coffre pour quelqu’un d’autre."
   },

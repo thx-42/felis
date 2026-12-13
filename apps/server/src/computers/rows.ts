@@ -1,7 +1,7 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { computer, member } from "../db/schema.ts";
+import { agent, computer, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 export function computerIds(db: Database, workspaceId: string): string[] {
@@ -14,14 +14,53 @@ export function computerIds(db: Database, workspaceId: string): string[] {
     .map((row) => row.id);
 }
 
-export function workspaceOf(db: Database, agentMemberId: string): string {
-  const owner = db
-    .select({ workspaceId: member.workspaceId })
+/**
+ * Where an agent's computers are, and the member that holds one for it: its
+ * home's, wherever a personal agent works (D-229). It thus has one computer at
+ * a time, in all its workspaces together.
+ */
+export function computerSeat(
+  db: Database,
+  agentMemberId: string,
+): { workspaceId: string; holder: string } {
+  const here = db
+    .select({
+      workspaceId: member.workspaceId,
+      agentId: member.agentId,
+      home: agent.workspaceId,
+    })
+    .from(member)
+    .leftJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.id, agentMemberId))
+    .get();
+  if (!here) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  const { workspaceId, agentId, home } = here;
+  if (!agentId || !home || home === workspaceId) {
+    return { workspaceId, holder: agentMemberId };
+  }
+  const atHome = db
+    .select({ id: member.id })
+    .from(member)
+    .where(and(eq(member.agentId, agentId), eq(member.workspaceId, home)))
+    .get();
+  if (!atHome) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  return { workspaceId: home, holder: atHome.id };
+}
+
+/** The agent's members, one per workspace it is in. */
+export function seatsOf(db: Database, agentMemberId: string): string[] {
+  const self = db
+    .select({ agentId: member.agentId })
     .from(member)
     .where(eq(member.id, agentMemberId))
     .get();
-  if (!owner) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
-  return owner.workspaceId;
+  if (!self?.agentId) return [agentMemberId];
+  return db
+    .select({ id: member.id })
+    .from(member)
+    .where(eq(member.agentId, self.agentId))
+    .all()
+    .map((row) => row.id);
 }
 
 /** Adds a computer to the workspace. */

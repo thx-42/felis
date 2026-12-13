@@ -540,6 +540,13 @@
       "when": 1797098255784,
       "tag": "0076_goofy_wasp",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1797121301285,
+      "tag": "0077_marvelous_klaw",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,9 @@
     "name": "Name",
     "title": "Titel (seine Rolle)",
     "description": "Beschreibung (eine Zeile)",
+    "worksIn": "Wo er seine Tools und Computer nutzen darf",
+    "worksInHome": "Immer: Hier sind seine Tools eingerichtet, und hier öffnet sich eure private Unterhaltung",
+    "worksInHint": "Nur wenn du mit ihm sprichst. Anderswo unterhält er sich ohne sie. Die Zugangsdaten aus deinem Tresor folgen ihm nicht.",
     "answersOthers": "Antwortet auch anderen Personen",
     "answersOthersHint": "Ohne Haken kann ihm niemand sonst schreiben oder ihn erwähnen, auch nicht über einen anderen Agenten. Er greift nie für jemand anderen auf deinen Tresor zu."
   },

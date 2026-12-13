@@ -9,6 +9,7 @@ import {
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
 import { lineSchema } from "./text.ts";
+import { workspaceSchema } from "./workspace.ts";
 
 export const createAgentSchema = z.strictObject({
   /** The creator's own agent, in every workspace of theirs. */
@@ -72,6 +73,17 @@ export const agentDetailSchema = z.object({
     .object({
       owner: z.object({ handle: z.string(), name: z.string() }),
       answersOthers: z.boolean(),
+      /** Every workspace it is in, and where it may use its tools (D-229). */
+      places: z.array(
+        workspaceSchema
+          .pick({ id: true, name: true, icon: true, color: true, cat: true })
+          .extend({
+            avatarUrl: z.string().nullable(),
+            /** Where it lives: it always may there. */
+            home: z.boolean(),
+            allowed: z.boolean(),
+          }),
+      ),
     })
     .optional(),
 });
@@ -145,8 +157,10 @@ export const sidebarMemberSchema = z.object({
   nascent: z.boolean().optional(),
   /** An agent that is one human's own, wherever they are. */
   personal: z.literal(true).optional(),
-  /** A personal agent outside its home: no power of its own here. */
+  /** A personal agent outside its home. */
   away: z.literal(true).optional(),
+  /** Its owner does not let it use its tools and computers here (D-229). */
+  toolsOff: z.literal(true).optional(),
   /** Someone else's personal agent: met in rooms, nowhere else. */
   theirs: z.literal(true).optional(),
   /** Whose personal agent it is; the member id is theirs here, if they are in. */
@@ -166,6 +180,11 @@ export const sidebarMemberSchema = z.object({
 /** What a personal agent's owner decides: whether it answers other humans. */
 export const answersOthersSchema = z.strictObject({
   answersOthers: z.boolean(),
+});
+
+/** Where, besides its home, a personal agent may use its tools (D-229). */
+export const worksInSchema = z.strictObject({
+  workspaceIds: z.array(z.string().min(1)).max(200),
 });
 
 export const muteSchema = z.strictObject({ muted: z.boolean() });

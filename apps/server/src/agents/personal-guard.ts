@@ -2,7 +2,7 @@ import type { AgentFile } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, member, run } from "../db/schema.ts";
-import { isOwnPrivateThread, readSeatFile, visitorHeader } from "./seat.ts";
+import { isOwnPrivateThread, readWorkFile, visitorHeader } from "./seat.ts";
 
 /** The human a personal agent belongs to; null for a workspace agent. */
 export function ownerOfAgent(db: Database, agentId: string): string | null {
@@ -65,6 +65,26 @@ export function actsForOwner(db: Database, job: RunOf): boolean {
   return requester === owner;
 }
 
+/**
+ * Whether this human may direct a run: approve its actions, answer it, or
+ * write to it while it works. One that has its owner's powers is theirs alone.
+ */
+export function maySteer(
+  db: Database,
+  runId: string,
+  userId: string | null,
+): boolean {
+  const row = db
+    .select({ owner: agent.ownerUserId, requester: run.requesterUserId })
+    .from(run)
+    .innerJoin(member, eq(member.id, run.agentMemberId))
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(run.id, runId))
+    .get();
+  if (!row?.owner || row.requester !== row.owner) return true;
+  return userId === row.owner;
+}
+
 /** Whether a personal agent takes a request from this human (its owner always). */
 export function mayAnswer(
   db: Database,
@@ -86,7 +106,7 @@ export async function seatFileFor(
   db: Database,
   job: RunOf,
 ): Promise<AgentFile> {
-  const file = await readSeatFile(db, job.agentMemberId);
+  const file = await readWorkFile(db, job.agentMemberId);
   return actsForOwner(db, job)
     ? file
     : { ...file, header: visitorHeader(file.header) };

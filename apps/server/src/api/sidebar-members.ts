@@ -31,6 +31,7 @@ export async function memberRows(
       homeWorkspaceId: agent.workspaceId,
       ownerUserId: agent.ownerUserId,
       answersOthers: agent.answersOthers,
+      worksIn: agent.worksIn,
       joinedAt: member.joinedAt,
     })
     .from(member)
@@ -57,7 +58,12 @@ export async function memberRows(
       ...(row.ownerUserId && { answersOthers: row.answersOthers ?? true }),
       ...(ownerOf(row.ownerUserId) && { owner: ownerOf(row.ownerUserId) }),
       ...(row.ownerUserId &&
-        row.homeWorkspaceId !== workspaceId && { away: true as const }),
+        row.homeWorkspaceId !== workspaceId && {
+          away: true as const,
+          ...(!row.worksIn?.includes(workspaceId) && {
+            toolsOff: true as const,
+          }),
+        }),
       ...(row.ownerUserId &&
         row.ownerUserId !== readerUserId && { theirs: true as const }),
     })),

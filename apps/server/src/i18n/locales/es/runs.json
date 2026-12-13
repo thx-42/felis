@@ -2,6 +2,7 @@
   "errors": {
     "actionNotFound": "Acción no encontrada.",
     "alreadyDecided": "Esta acción ya se ha decidido.",
+    "ownerDecides": "Este agente trabaja para su propietario: nadie más puede decidir ni responder en su lugar.",
     "noQuestion": "No hay ninguna pregunta que omitir en este hilo.",
     "tooLong": "(Se detuvo tras {{maxSteps}} pasos: inicia otro turno para continuar.)",
     "noComputer": "No hay ninguna computadora disponible.",

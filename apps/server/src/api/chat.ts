@@ -9,7 +9,7 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { mayAnswer } from "../agents/personal-guard.ts";
+import { mayAnswer, maySteer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { checkCards } from "../board/card-mention.ts";
 import { allowedIn, threadPlace, writesIn } from "../chat/access.ts";
@@ -91,7 +91,11 @@ export function postHumanMessage(
   const runId = waitingRun(db, threadId)
     ? undefined
     : workingRun(db, runs.runningIn(threadId));
-  const delivery = input.delivery ?? "later";
+  // What reaches a run at work directs it: only who may, does.
+  const delivery =
+    runId && !maySteer(db, runId, userId)
+      ? "later"
+      : (input.delivery ?? "later");
   nameFromFirstWords(db, threadId, bodyMd);
   const posted = postMessage(db, {
     threadId,
@@ -151,8 +155,9 @@ export function chatRoutes(db: Database, runs: RunService) {
       if (threadId === undefined) {
         throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
       }
-      const author = threadMember(db, context.var.userId, threadId);
-      if (!sendNow(db, { messageId, authorMemberId: author.id })) {
+      const { userId } = context.var;
+      const author = threadMember(db, userId, threadId);
+      if (!sendNow(db, { messageId, authorMemberId: author.id, userId })) {
         throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
       }
       runs.signals.notify(author.workspaceId);

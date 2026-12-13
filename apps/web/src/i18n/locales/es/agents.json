@@ -12,6 +12,9 @@
     "name": "Nombre",
     "title": "Título (su rol)",
     "description": "Descripción (una línea)",
+    "worksIn": "Dónde puede usar sus herramientas y computadoras",
+    "worksInHome": "Siempre: aquí se configuran sus herramientas y se abre su conversación privada contigo",
+    "worksInHint": "Solo cuando eres tú quien le habla. En los demás, conversa sin ellas. Las credenciales de tu bóveda no lo acompañan.",
     "answersOthers": "Responde también a otras personas",
     "answersOthersHint": "Sin marcar, nadie más puede escribirle ni mencionarlo, ni siquiera a través de otro agente. Nunca toca tu caja fuerte para otra persona."
   },

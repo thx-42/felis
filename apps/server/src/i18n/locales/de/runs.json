@@ -2,6 +2,7 @@
   "errors": {
     "actionNotFound": "Aktion nicht gefunden.",
     "alreadyDecided": "Über diese Aktion wurde bereits entschieden.",
+    "ownerDecides": "Dieser Agent arbeitet für seinen Besitzer: Niemand sonst kann an dessen Stelle entscheiden oder antworten.",
     "noQuestion": "In diesem Thread gibt es keine Frage zum Überspringen.",
     "tooLong": "(Nach {{maxSteps}} Schritten gestoppt: Starte einen weiteren Durchlauf, um fortzufahren.)",
     "noComputer": "Kein Computer verfügbar.",

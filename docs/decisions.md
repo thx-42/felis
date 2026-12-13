@@ -3170,3 +3170,26 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   `role:agent`.
 - **Interface** : entrée « Droits » dans le menu d'un salon (`room-access-dialog.tsx`), personnes et rôles ;
   les groupes se règlent par les agents pour l'instant.
+
+## D-229 — Un agent personnel travaille où son propriétaire l'y autorise (2026-12-13)
+
+- **Constat** (Teo) : un agent personnel « n'a pas de workspace » ; il doit pouvoir travailler avec son
+  propriétaire partout où celui-ci l'autorise. D-112 lui retirait tout pouvoir hors de son domicile.
+- **Réglage** : `agent.works_in` (liste de workspaces, vide par défaut, y compris pour ceux rejoints ensuite),
+  `PUT /agents/:id/works-in`, propriétaire seul, aucun outil d'agent n'y mène. Dans le profil de l'agent, une liste
+  à cocher (`ui/multi-select.tsx`). Le domicile est toujours autorisé : ses outils y sont réglés et sa
+  conversation privée s'y trouve.
+- **Ce qui le suit** : ses ordinateurs, ses serveurs MCP, ses sous-agents et son niveau d'accès, ceux de son
+  **domicile**, jamais ceux du workspace où il parle (un serveur du même nom n'y est pas le sien). Ne le suivent
+  pas : sa place dans l'équipe, son rythme, et **aucun identifiant du coffre**, ni celui du domicile ni celui du
+  workspace.
+- **Pour qui** : seulement un run dont le demandeur est le propriétaire (`seatFileFor`, D-226). `readSeatFile`
+  rend toujours une fiche de visiteur hors du domicile : un nœud de workflow d'un autre membre n'atteint donc
+  pas ses ordinateurs.
+- **Un run qui a les pouvoirs du propriétaire n'est dirigé que par lui** (`maySteer`), au domicile aussi :
+  approuver ou refuser une action, répondre à une question, la passer, écrire pendant le travail. Le message d'un
+  autre attend et reçoit sa propre réponse ; une décision d'un autre est refusée (403 `AGENT_OWNER_ONLY`).
+- **Ordinateur** : il est tenu au nom du membre du domicile (`computerSeat`), donc un seul à la fois pour l'agent,
+  tous workspaces confondus.
+- **Limites assumées** : ce que ses outils rapportent est lu par tout le salon ; un message d'un autre membre
+  déjà présent dans le fil est lu par l'agent quand son propriétaire lui parle ensuite.

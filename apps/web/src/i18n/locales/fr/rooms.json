@@ -95,9 +95,10 @@
     "file": "Fichier",
     "memberSince": "Membre depuis",
     "personal": {
-      "away": "En visite : ici il n’a ni ordinateur ni outils, et ta conversation privée avec lui s’ouvre dans son workspace.",
+      "toolsOff": "Ici, il discute sans ses outils ni ses ordinateurs.",
       "theirs": "Agent personnel de quelqu’un d’autre : tu lui parles dans les salons."
     },
+    "allowTools": "Les autoriser",
     "ownedBy": "Agent de <owner/>",
     "ownerOnly": "Ne répond qu’à son propriétaire."
   },

@@ -2,6 +2,7 @@
   "errors": {
     "actionNotFound": "未找到该操作。",
     "alreadyDecided": "此操作已处理完毕。",
+    "ownerDecides": "该智能体正在为其所有者工作：其他人无法代为决定或回答。",
     "noQuestion": "此会话中没有可跳过的提问。",
     "tooLong": "（已完成 {{maxSteps}} 步后停止：发起新一轮以继续。）",
     "noComputer": "没有可用的电脑。",

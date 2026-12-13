@@ -12,7 +12,7 @@ export type SelectOption = {
   group?: string;
 };
 
-const rowClass =
+export const rowClass =
   "flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-sm px-2 py-1 text-sm outline-none data-[disabled]:opacity-50 data-[highlighted]:bg-hover data-[state=checked]:bg-hover";
 
 /**

@@ -1,5 +1,5 @@
 import type { ComputerState } from "@felis/shared";
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq, inArray, lt } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { computer, run } from "../db/schema.ts";
@@ -9,7 +9,7 @@ import type { ComputerAccess } from "./access.ts";
 import { createLeases, type Leases } from "./leases.ts";
 import type { SpawnerLink } from "./link.ts";
 import { takeAllowed } from "./rights.ts";
-import { addComputer, computerIds, workspaceOf } from "./rows.ts";
+import { addComputer, computerIds, computerSeat, seatsOf } from "./rows.ts";
 
 export type ComputerControl = "start" | "stop" | "reset";
 
@@ -78,7 +78,7 @@ function turnGuard(context: Context, agentMemberId: string): () => void {
 /** Its computer for an action: taken in turn, started if needed. */
 async function ready(context: Context, agentMemberId: string) {
   const { db, link, states, leases } = context;
-  const workspaceId = workspaceOf(db, agentMemberId);
+  const { workspaceId, holder } = computerSeat(db, agentMemberId);
   // The first agent to need one gets the workspace's first computer.
   if (computerIds(db, workspaceId).length === 0) {
     addComputer(db, workspaceId);
@@ -86,10 +86,11 @@ async function ready(context: Context, agentMemberId: string) {
   const computerId = await takeAllowed(db, leases, {
     workspaceId,
     agentMemberId,
+    holder,
     all: computerIds(db, workspaceId),
-    assertStillWanted: turnGuard(context, agentMemberId),
+    assertStillWanted: turnGuard(context, holder),
   });
-  context.lastAction.set(agentMemberId, Date.now());
+  context.lastAction.set(holder, Date.now());
   await context.paused.get(computerId)?.done;
   db.update(computer)
     .set({ lastUsedAt: new Date() })
@@ -109,21 +110,27 @@ async function acting<T>(
   action: (computerId: string) => Promise<T>,
 ): Promise<T> {
   const { inFlight } = context;
-  inFlight.set(agentMemberId, (inFlight.get(agentMemberId) ?? 0) + 1);
+  const { holder } = computerSeat(context.db, agentMemberId);
+  inFlight.set(holder, (inFlight.get(holder) ?? 0) + 1);
   try {
     return await action(await ready(context, agentMemberId));
   } finally {
-    inFlight.set(agentMemberId, (inFlight.get(agentMemberId) ?? 1) - 1);
-    context.lastAction.set(agentMemberId, Date.now());
+    inFlight.set(holder, (inFlight.get(holder) ?? 1) - 1);
+    context.lastAction.set(holder, Date.now());
   }
 }
 
-/** The agent has a run going: what it holds stays its own. */
+/** The agent has a run going, in any workspace: what it holds stays its own. */
 export function running(db: Database, agentMemberId: string): boolean {
   const found = db
     .select({ id: run.id })
     .from(run)
-    .where(and(eq(run.agentMemberId, agentMemberId), eq(run.status, "running")))
+    .where(
+      and(
+        inArray(run.agentMemberId, seatsOf(db, agentMemberId)),
+        eq(run.status, "running"),
+      ),
+    )
     .limit(1)
     .get();
   return found !== undefined;
@@ -257,9 +264,10 @@ export function createComputers(deps: Deps) {
     /** An agent's turn ended: its computer goes to the next in line. */
     turnEnded(agentMemberId: string): void {
       if (running(deps.db, agentMemberId)) return;
-      context.ended.set(agentMemberId, Symbol());
-      context.leases.leave(agentMemberId, waitEnded());
-      releaseIfIdle(context, agentMemberId);
+      const { holder } = computerSeat(deps.db, agentMemberId);
+      context.ended.set(holder, Symbol());
+      context.leases.leave(holder, waitEnded());
+      releaseIfIdle(context, holder);
     },
     /** What the spawner reports when it (re)connects. */
     onStates(list: { computerId: string; state: ComputerState }[]): void {

@@ -84,7 +84,7 @@ function AgentRow(props: Props & { agentId: string }) {
     },
   ];
   const card = all.filter((entry) => entry.label === t("memberRow.profile"));
-  const here = member.away
+  const here = member.toolsOff
     ? all.filter((entry) => entry.label !== t("memberRow.screen"))
     : all;
   const entries = member.theirs ? card : here;
