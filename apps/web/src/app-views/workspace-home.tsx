@@ -63,7 +63,10 @@ export function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
           sidebar={sidebar.data}
         />
         <span className="flex-1" />
-        <UpdateButton />
+        {/* Above the tab bar, whatever the length of the list. */}
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] bg-bg">
+          <UpdateButton />
+        </div>
       </div>
     </>
   );

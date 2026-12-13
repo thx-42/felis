@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
@@ -57,9 +58,18 @@ export function UpdateButton({ narrow = false }: { narrow?: boolean }) {
           </>
         )}
       </button>
-      {open ? (
-        <UpdateCard card={card} next={next} updates={updates} onClose={close} />
-      ) : null}
+      {open
+        ? // Over everything, the phone's tab bar included.
+          createPortal(
+            <UpdateCard
+              card={card}
+              next={next}
+              updates={updates}
+              onClose={close}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

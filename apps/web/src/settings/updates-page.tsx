@@ -1,7 +1,7 @@
 import type { InstanceUpdate, UpdateState } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { FelisCat } from "../avatar/felis-cat.tsx";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
@@ -41,7 +41,7 @@ function VersionCard({
       )}
     >
       <span className="grid size-16 flex-none place-items-center rounded-[18px] bg-raised">
-        <CatAvatar seed="felis" kind="human" size={44} still />
+        <FelisCat size={44} />
       </span>
       <div className="min-w-0 flex-[1_1_200px]">
         <h3 className="font-semibold text-xl tracking-tight">

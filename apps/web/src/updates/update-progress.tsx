@@ -2,7 +2,7 @@ import type { InstanceUpdate } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { FelisCat } from "../avatar/felis-cat.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import {
   useAppUpdate,
@@ -27,7 +27,7 @@ function Installed({
       className="pop fixed top-[70px] right-5 z-40 flex w-[min(380px,calc(100vw-40px))] items-center gap-3 rounded-lg p-3.5 text-sm max-md:top-3.5"
     >
       <span className="grid size-[38px] flex-none place-items-center rounded-md bg-raised">
-        <CatAvatar seed="felis" kind="human" size={28} still />
+        <FelisCat size={28} />
       </span>
       <span className="flex-1">{t("installed", { version })}</span>
       <Link

@@ -18,6 +18,7 @@ import * as safe from "./safe.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
 import * as tasks from "./tasks.steps.ts";
+import * as updates from "./updates.steps.ts";
 import { addsABlockByRightClick } from "./workflow-editing.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
@@ -185,5 +186,9 @@ describe("slice 1 in a real browser", () => {
   memorySteps(() => world);
   personalSteps(() => world);
   codeSteps(() => world);
+  test("slice 23. an update found, waited for, then installed", () =>
+    updates.updatesTheInstance(world));
+  test("slice 23. a failed update, tried again on a phone", () =>
+    updates.retriesAFailedUpdate(world));
   test("no console error, no key in the logs", () => checksTheLogs(world));
 });

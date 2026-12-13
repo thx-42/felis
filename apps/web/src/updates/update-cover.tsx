@@ -1,7 +1,7 @@
 import type { UpdateStep } from "@felis/shared";
 import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { FelisCat } from "../avatar/felis-cat.tsx";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
@@ -31,7 +31,7 @@ function Cover({
         className="relative grid h-full place-content-center justify-items-center gap-[26px] p-7 text-center"
       >
         <span className="grid size-[104px] place-items-center rounded-[28px] bg-raised">
-          <CatAvatar seed="felis" kind="human" size={72} />
+          <FelisCat size={72} />
         </span>
         {children}
       </div>
