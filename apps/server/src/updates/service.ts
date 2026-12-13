@@ -38,7 +38,7 @@ async function stateFor(
   const { ready, current } = work;
   return {
     current,
-    updatable: await updatableNow(work),
+    updatable: (await updatableNow(work)) ?? "yes",
     auto,
     next: ready
       ? { version: ready.version, highlights: ready.highlights }

@@ -176,6 +176,8 @@ async function install(deps: ReplaceDeps, plan: Plan): Promise<void> {
   const next = { ref: image.tag, id };
   const server = await recreate(docker, plan.server, next);
   const spawner = await recreate(docker, plan.spawner, next);
+  // Read by the first page that reaches the new version; a failure rewrites it.
+  await writeOutcome(places, plan, { ok: true, noSpace: false });
   await page.remove();
   await server.start();
   await spawner.start();
@@ -216,7 +218,6 @@ export async function replaceInstance(
     return;
   }
   await writeJournal(places, { plan, stage: "committed" });
-  await writeOutcome(places, plan, { ok: true, noSpace: false });
   await clean(deps, plan);
   log(`felis ${plan.version} is installed.`);
 }

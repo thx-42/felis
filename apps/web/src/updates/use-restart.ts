@@ -7,15 +7,14 @@ import { useRef } from "react";
  * old version, the page standing in for it, nobody, then the new one.
  */
 export function useInstallStep(active: boolean, onBack: () => void) {
+  /** felis gave its place to the page that stands in for it. */
   const left = useRef(false);
   const step = useQuery({
     queryKey: ["updates", "step"],
     queryFn: async (): Promise<UpdateStep> => {
       const response = await fetch("/api/health").catch(() => undefined);
-      if (response === undefined) {
-        left.current = true;
-        return "restart";
-      }
+      // Nobody answers for an instant before that page, and after it.
+      if (response === undefined) return left.current ? "restart" : "backup";
       if (response.ok) {
         // Before it stops and once it is back, felis itself says how it ended.
         onBack();

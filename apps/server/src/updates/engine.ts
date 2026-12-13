@@ -1,6 +1,7 @@
 import type { Updatable, UpdatePhase } from "@felis/shared";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
 import { anyoneAtWork } from "./at-work.ts";
 import type { updateFiles } from "./files.ts";
 import type { Hold } from "./hold.ts";
@@ -31,14 +32,27 @@ export type UpdateWork = UpdateDeps & {
   installingSince: Date | undefined;
 };
 
-export async function updatableNow(work: UpdateWork): Promise<Updatable> {
+/** Undefined while whoever replaces felis is not there yet, as after a restart. */
+export async function updatableNow(
+  work: UpdateWork,
+): Promise<Updatable | undefined> {
   try {
     work.updatable ??= await work.source.updatable();
   } catch (error) {
     work.logger?.warn({ err: error }, "The spawner cannot tell if it updates");
     work.updatable = "unmanaged";
   }
-  return work.updatable ?? "unmanaged";
+  return work.updatable;
+}
+
+/** The spawner joins a few seconds after felis: someone who asks waits for it. */
+async function updatableSoon(work: UpdateWork): Promise<Updatable | undefined> {
+  for (let attempt = 0; attempt < 10; attempt += 1) {
+    const updatable = await updatableNow(work);
+    if (updatable !== undefined) return updatable;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  return undefined;
 }
 
 export function backToIdle(work: UpdateWork): void {
@@ -55,7 +69,11 @@ export async function check(work: UpdateWork): Promise<void> {
   try {
     // It may have changed since: an unpinned tag, a spawner back.
     work.updatable = undefined;
-    if ((await updatableNow(work)) !== "yes") return;
+    const updatable = await updatableSoon(work);
+    if (updatable === undefined) {
+      throw new AppError("UPDATE_NOT_READY", "updates:errors.starting");
+    }
+    if (updatable !== "yes") return;
     work.ready = (await work.source.fetchLater(work.current)) ?? work.ready;
   } finally {
     stopFetching(work);

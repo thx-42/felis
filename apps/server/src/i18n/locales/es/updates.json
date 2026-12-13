@@ -9,6 +9,7 @@
     "unmanaged": "Felis no puede actualizarse solo aquí: actualízalo como lo instalaste.",
     "notReady": "No hay ninguna actualización lista.",
     "running": "Ya hay una actualización en curso.",
-    "unreachable": "GitHub no ha respondido: inténtalo de nuevo en un momento."
+    "unreachable": "GitHub no ha respondido: inténtalo de nuevo en un momento.",
+    "starting": "Felis aún se está iniciando: inténtalo de nuevo en un momento."
   }
 }

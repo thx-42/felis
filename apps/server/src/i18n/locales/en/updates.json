@@ -9,6 +9,7 @@
     "unmanaged": "Felis can't update itself here: update it the way you installed it.",
     "notReady": "No update is ready.",
     "running": "An update is already running.",
-    "unreachable": "GitHub didn't answer: try again in a moment."
+    "unreachable": "GitHub didn't answer: try again in a moment.",
+    "starting": "Felis is still starting: try again in a moment."
   }
 }
