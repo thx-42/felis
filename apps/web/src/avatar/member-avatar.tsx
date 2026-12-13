@@ -1,4 +1,4 @@
-import type { SidebarMember } from "@felis/shared";
+import type { AgentAppearance, SidebarMember } from "@felis/shared";
 import { CatAvatar } from "./cat-avatar.tsx";
 
 /** A member's photo when they have one, their cat otherwise. */
@@ -6,12 +6,14 @@ export function MemberAvatar({
   member,
   size,
   writing = false,
+  mood,
 }: {
   member:
     | Pick<SidebarMember, "handle" | "kind" | "appearance" | "avatarUrl">
     | undefined;
   size: number;
   writing?: boolean;
+  mood?: AgentAppearance["mood"] | undefined;
 }) {
   if (member?.avatarUrl) {
     return (
@@ -31,6 +33,7 @@ export function MemberAvatar({
       kind={member?.kind ?? "agent"}
       size={size}
       writing={writing}
+      mood={mood}
       {...(member?.appearance === undefined
         ? {}
         : { appearance: member.appearance })}

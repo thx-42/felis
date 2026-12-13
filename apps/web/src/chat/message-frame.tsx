@@ -2,6 +2,7 @@ import type { Run, SidebarMember } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { useRunMood } from "../avatar/run-mood.ts";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
@@ -96,6 +97,7 @@ export function MessageFrame({
   title?: string | undefined;
   children: ReactNode;
 }) {
+  const mood = useRunMood(run);
   if (continued && above === undefined) {
     return (
       <article
@@ -121,7 +123,7 @@ export function MessageFrame({
       title={title}
     >
       {above === undefined ? null : <div className="col-span-2">{above}</div>}
-      <MemberAvatar member={member} size={32} writing={writing} />
+      <MemberAvatar member={member} size={32} writing={writing} mood={mood} />
       <div className="min-w-0 [&>header+*]:mt-0.5">
         <Byline member={member} run={run} at={at} />
         {children}

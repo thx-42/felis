@@ -1,6 +1,7 @@
 import { isMcpToolName, type Run, type SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { useRunMood } from "../avatar/run-mood.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { PixLoader } from "../ui/pix-loader.tsx";
@@ -124,6 +125,28 @@ function WaitingLine({
   );
 }
 
+function RunCat({
+  run,
+  member,
+}: {
+  run: Run;
+  member: SidebarMember | undefined;
+}) {
+  const mood = useRunMood(run);
+  return (
+    <CatAvatar
+      seed={member?.handle ?? run.agentMemberId}
+      kind="agent"
+      size={16}
+      writing={run.doing === "writing"}
+      mood={mood}
+      {...(member?.appearance === undefined
+        ? {}
+        : { appearance: member.appearance })}
+    />
+  );
+}
+
 export function ActivityLine({
   runs,
   members,
@@ -167,21 +190,9 @@ export function ActivityLine({
   return (
     <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2.5 px-6 pb-1 text-[13px]">
       <span className="flex flex-none -space-x-1" aria-hidden="true">
-        {active.map((run) => {
-          const member = byId.get(run.agentMemberId);
-          return (
-            <CatAvatar
-              key={run.id}
-              seed={member?.handle ?? run.agentMemberId}
-              kind="agent"
-              size={16}
-              writing={run.doing === "writing"}
-              {...(member?.appearance === undefined
-                ? {}
-                : { appearance: member.appearance })}
-            />
-          );
-        })}
+        {active.map((run) => (
+          <RunCat key={run.id} run={run} member={byId.get(run.agentMemberId)} />
+        ))}
       </span>
       <span className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-3 pr-3.5">
         <PixLoader />
