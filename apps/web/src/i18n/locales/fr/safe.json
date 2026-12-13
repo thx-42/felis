@@ -15,20 +15,20 @@
     "password": "Mot de passe",
     "next": "Continuer",
     "codeTitle": "Code de l’application d’authentification",
-    "codeHint": "Étape 2 sur 2. Le code à 6 chiffres affiché par votre application.",
+    "codeHint": "Étape 2 sur 2. Le code à 6 chiffres affiché par ton application.",
     "backupTitle": "Code de secours",
-    "backupHint": "Étape 2 sur 2. Un de vos codes de secours ; chacun ne sert qu’une fois.",
+    "backupHint": "Étape 2 sur 2. Un de tes codes de secours ; chacun ne sert qu’une fois.",
     "open": "Ouvrir le coffre",
     "useBackup": "Utiliser un code de secours",
     "useCode": "Utiliser le code de l’application",
     "back": "Revenir à l’étape 1",
-    "invalidPassword": "Mot de passe incorrect. Réessayez."
+    "invalidPassword": "Mot de passe incorrect. Réessaie."
   },
   "enroll": {
-    "title": "Activez l’A2F pour ouvrir le coffre",
-    "why": "Une seule fois : scannez le QR code avec une application d’authentification, puis saisissez le code. Gardez vos codes de secours hors de Felis.",
+    "title": "Active l’A2F pour ouvrir le coffre",
+    "why": "Une seule fois : scanne le QR code avec une application d’authentification, puis saisis le code. Garde tes codes de secours hors de Felis.",
     "start": "Activer l’A2F",
-    "failed": "L’A2F n’a pas pu être activée : reconnectez-vous, puis réessayez."
+    "failed": "L’A2F n’a pas pu être activée : reconnecte-toi, puis réessaie."
   },
   "open": {
     "locksIn": "Ouvert · se verrouille dans {{clock}}",
@@ -47,9 +47,9 @@
     "agents_zero": "aucun agent",
     "agents_one": "{{count}} agent",
     "agents_other": "{{count}} agents",
-    "new": "+ {{kind}}",
+    "add": "Ajouter",
     "empty": "Aucun élément ici.",
-    "pick": "Choisissez un élément, ou créez-en un."
+    "pick": "Choisis un élément, ou crées-en un."
   },
   "fields": {
     "username": "Nom d’utilisateur",
@@ -74,7 +74,7 @@
     "hide": "Masquer",
     "copy": "Copier",
     "copied": "Copié",
-    "badTotp": "La clé A2F de cet élément est illisible : modifiez-la.",
+    "badTotp": "La clé A2F de cet élément est illisible : modifie-la.",
     "agents": "Agents qui peuvent s’en servir",
     "allAgents": "Tous les agents",
     "noAgent": "Aucun",
@@ -93,10 +93,10 @@
     "description": "À quoi il sert (lu par les agents et le garde)",
     "optional": "facultatif",
     "generate": "Générer un mot de passe",
-    "cardNote": "Un agent ne paie jamais sans que vous l’approuviez, chaque fois.",
+    "cardNote": "Un agent ne paie jamais sans que tu l’approuves, chaque fois.",
     "agents": "Agents qui peuvent s’en servir",
     "allAgents": "Tous les agents",
-    "agentsHint": "Un élément de votre coffre personnel ne sert qu’à un travail que vous avez demandé vous-même.",
+    "agentsHint": "Un élément de ton coffre personnel ne sert qu’à un travail que tu as demandé toi-même.",
     "save": "Enregistrer",
     "cancel": "Annuler"
   },

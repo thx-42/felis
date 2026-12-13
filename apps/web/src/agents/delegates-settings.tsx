@@ -6,6 +6,7 @@ import { providerBrand } from "../models/provider-brand.ts";
 import { useModels, useProviders } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Card } from "../ui/card.tsx";
+import { Select } from "../ui/select.tsx";
 import { useSetDelegates } from "./queries.ts";
 
 function Choice({
@@ -38,19 +39,16 @@ function Choice({
         {title}
       </label>
       {chosen === undefined ? null : (
-        <select
-          aria-label={t("delegates.model", { provider: title })}
+        <Select
+          label={t("delegates.model", { provider: title })}
           value={chosen.model}
+          options={[...new Set([chosen.model, ...list])].map((model) => ({
+            id: model,
+            label: prettyModel(model),
+          }))}
+          onChange={onChange}
           disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
-          className="input max-md:min-h-[var(--touch)]"
-        >
-          {[...new Set([chosen.model, ...list])].map((model) => (
-            <option key={model} value={model}>
-              {prettyModel(model)}
-            </option>
-          ))}
-        </select>
+        />
       )}
       {models.isError ? (
         <p role="alert" className="text-danger">

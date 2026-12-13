@@ -3222,3 +3222,18 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   champ de saisie en lecture seule, menus réduits à ce qui est permis, mentions limitées aux agents qui répondent.
 - **Limite assumée** : un agent présent dans un salon fermé et ailleurs peut toujours répéter ce qu'il a lu s'il
   décide de le faire ; les droits portent sur l'accès, pas sur ce qu'il dit.
+
+## D-231 — Une interface, une seule façon de faire (2026-12-13)
+
+- **Constat** (relevé sur 275 écrans, ordinateur et téléphone) : le même geste changeait d'aspect d'une page à l'autre.
+- **Bouton principal : toujours la couleur d'accent** (choix de Teo), bleue par défaut, celle du workspace dedans.
+  `btn-primary` et `btn-accent` ont le même style. Texte sombre dessus en thème sombre, partout, blanc en thème clair.
+- **Fermer = une croix** (`ui/close-icon.tsx`). Le mot « Fermer » ne reste qu'à côté d'un autre choix (aperçu d'un
+  workflow : « Fermer » / « Accepter »).
+- **Plus aucune liste native** : `ui/select.tsx` partout (suite de D-222).
+- **Tutoiement partout** en français, erreurs du serveur comprises. « Votre » ne reste que pour toi et l'agent ensemble.
+- **Téléphone** : un en-tête ne déborde jamais. Les actions d'une conversation passent dans « ··· », la version et les
+  onglets d'un artefact sur une seconde ligne, les propriétés d'un design dans une feuille qu'on ouvre. Un contrôle
+  segmenté trop large défile.
+- **Un onglet porte le nom de la page ouverte** (`shell/tab-place.ts`), Artefacts, Code et Préférences compris.
+- **Coffre** : un seul bouton « + Ajouter », qui propose les types.

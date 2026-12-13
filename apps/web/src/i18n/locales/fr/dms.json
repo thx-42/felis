@@ -11,7 +11,7 @@
   "page": {
     "title": "Messages privés",
     "loadError": "Les messages privés n’ont pas pu être chargés.",
-    "empty": "Aucun message privé pour l’instant. Ouvrez la fiche d’un agent pour lui écrire."
+    "empty": "Aucun message privé pour l’instant. Ouvre la fiche d’un agent pour lui écrire."
   },
   "openError": "Le message privé n’a pas pu être ouvert.",
   "agentFallback": "Agent",

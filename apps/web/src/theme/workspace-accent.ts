@@ -18,10 +18,8 @@ export function useWorkspaceAccent(color: string | undefined): void {
     for (const [name, value] of Object.entries(values)) {
       root.style.setProperty(name, value);
     }
-    root.dataset.wsAccent = "";
     return () => {
       for (const name of Object.keys(values)) root.style.removeProperty(name);
-      delete root.dataset.wsAccent;
     };
   }, [color]);
 }

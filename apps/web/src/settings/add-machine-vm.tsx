@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
+import { Select } from "../ui/select.tsx";
 import {
   InstallFailure,
   InstallMachineDialog,
@@ -47,49 +48,43 @@ function VmFields({
     <div className="flex flex-col gap-3.5">
       <div className="grid grid-cols-2 gap-3">
         <Labeled label={t("machines.wizard.workspace")}>
-          <select
+          <Select
+            label={t("machines.wizard.workspace")}
             value={form.workspaceId}
-            onChange={(event) =>
+            options={workspaces.map((workspace) => ({
+              id: workspace.id,
+              label: workspace.name,
+            }))}
+            onChange={(workspaceId) =>
               onChange({
                 ...withAccount(form, undefined),
-                workspaceId: event.target.value,
+                workspaceId,
                 keyRef: "",
               })
             }
-            className={fieldClass}
-          >
-            <option value="" />
-            {workspaces.map((workspace) => (
-              <option key={workspace.id} value={workspace.id}>
-                {workspace.name}
-              </option>
-            ))}
-          </select>
+          />
         </Labeled>
         <Labeled label={t("vm.account")}>
-          <select
+          <Select
+            label={t("vm.account")}
             value={form.accountId}
-            disabled={offered.length === 0}
-            onChange={(event) =>
+            options={offered.map((entry) => ({
+              id: entry.id,
+              label: t("vm.accountOption", {
+                name: entry.name,
+                kind: t(`vm.kinds.${entry.kind}`),
+              }),
+            }))}
+            onChange={(id) =>
               onChange(
                 withAccount(
                   form,
-                  offered.find((entry) => entry.id === event.target.value),
+                  offered.find((entry) => entry.id === id),
                 ),
               )
             }
-            className={fieldClass}
-          >
-            <option value="" />
-            {offered.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {t("vm.accountOption", {
-                  name: entry.name,
-                  kind: t(`vm.kinds.${entry.kind}`),
-                })}
-              </option>
-            ))}
-          </select>
+            disabled={offered.length === 0}
+          />
         </Labeled>
       </div>
       {accounts.isSuccess && offered.length === 0 ? (

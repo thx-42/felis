@@ -332,7 +332,8 @@
       "room": "Salas",
       "dm": "Mensajes privados"
     },
-    "current": "abierta"
+    "current": "abierta",
+    "more": "Acciones de la conversación"
   },
   "agentCard": {
     "title": "Nuevo agente: {{name}}",

@@ -11,5 +11,6 @@
   "errors": {
     "server": "Error del servidor. Inténtalo de nuevo en un momento."
   },
-  "language": "Idioma"
+  "language": "Idioma",
+  "choose": "Elegir…"
 }

@@ -117,7 +117,7 @@ function CodeFrame({
         folds={wide}
         onFoldInbox={() => toggle(inboxPanel)}
         tools={
-          project === undefined ? null : (
+          project === undefined || !wide ? null : (
             <ToolButtons tree={layout.tree} onTool={openTool} />
           )
         }

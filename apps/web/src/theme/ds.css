@@ -160,31 +160,10 @@
   .btn:active {
     transform: translateY(1px);
   }
-  /* Primary: a tactile "3D" key — light face, inner top highlight, solid bottom edge. */
-  .btn-primary {
-    border: 0;
-    color: #0b0b0d;
-    background: linear-gradient(180deg, #ffffff 0%, #dcdce2 100%);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.9) inset,
-      0 -1px 0 rgb(0 0 0 / 0.12) inset,
-      0 2px 0 #8f8f99,
-      0 6px 14px -4px rgb(0 0 0 / 0.6);
-  }
-  .btn-primary:hover {
-    background: linear-gradient(180deg, #ffffff 0%, #e6e6eb 100%);
-  }
-  .btn-primary:active {
-    transform: translateY(2px);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.9) inset,
-      0 0 0 #8f8f99,
-      0 2px 6px -2px rgb(0 0 0 / 0.6);
-  }
-  /* Accent: the same key in the accent colour, for the one main action of a flow.
-   * Inside a workspace, every main key takes its colour. */
+  /* The main action: a tactile "3D" key in the accent colour, everywhere the same
+   * (D-231). Inside a workspace, the accent is the workspace's colour. */
   .btn-accent,
-  :root[data-ws-accent] .btn-primary {
+  .btn-primary {
     border: 0;
     color: var(--accent-ink);
     background: linear-gradient(
@@ -198,7 +177,7 @@
       0 8px 20px -6px color-mix(in srgb, var(--accent-strong) 60%, transparent);
   }
   .btn-accent:hover,
-  :root[data-ws-accent] .btn-primary:hover {
+  .btn-primary:hover {
     background: linear-gradient(
       180deg,
       color-mix(in srgb, var(--accent), white 24%) 0%,
@@ -206,7 +185,7 @@
     );
   }
   .btn-accent:active,
-  :root[data-ws-accent] .btn-primary:active {
+  .btn-primary:active {
     transform: translateY(2px);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.35) inset,
@@ -298,8 +277,16 @@
     border-radius: var(--r-sm);
     background: var(--raised);
     border: 1px solid var(--line);
+    /* Where it lacks room (a phone), its choices scroll instead of spilling out. */
+    min-width: 0;
+    max-width: 100%;
+    min-height: 34px;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
   .seg > * {
+    flex: none;
+    white-space: nowrap;
     height: 28px;
     padding: 0 12px;
     border-radius: 6px;
@@ -449,6 +436,7 @@
     border: 1px solid var(--line-2);
     border-radius: 4px;
     padding: 3px 4px;
+    text-transform: uppercase;
   }
   /* Status dots: filled = on, ring = off (as in the provider list). */
   .dot {

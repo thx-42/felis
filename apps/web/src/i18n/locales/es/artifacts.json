@@ -19,6 +19,7 @@
     "close": "Cerrar",
     "version": "v{{version}}",
     "versionOf": "Versión {{version}} · {{date}}",
+    "versions": "Versión mostrada",
     "latest": "más reciente",
     "olderNote": "Versión {{version}}, solo lectura.",
     "restore": "Volver a esta versión",
@@ -154,7 +155,8 @@
     "png": {
       "failed": "No se pudo exportar el tablero {{board}} como PNG: recárgalo e inténtalo de nuevo."
     },
-    "drawing": "Dibujo"
+    "drawing": "Dibujo",
+    "panel": "Propiedades"
   },
   "begin": {
     "label": "Modo de creación de artefactos",

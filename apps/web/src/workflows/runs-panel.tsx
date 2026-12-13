@@ -7,7 +7,7 @@ import type { KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { cellOf, type RunCell, timeLabel } from "./run-cells.ts";
 
 export const RUNS_PANEL_ID = "workflow-runs";
@@ -219,9 +219,14 @@ export function RunsPanel({
     >
       <header className="flex items-center justify-between">
         <h2 className="h2 text-sm">{t("runs.title")}</h2>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          {t("runs.close")}
-        </Button>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("runs.close")}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
       </header>
       {runs.length === 0 ? (
         <p className="py-2 text-xs text-ink-3">{t("runs.empty")}</p>

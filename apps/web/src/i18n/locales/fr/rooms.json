@@ -271,7 +271,7 @@
     "messages": "‹ Messages"
   },
   "home": {
-    "empty": "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche.",
+    "empty": "Aucun fil pour l’instant. Crées-en un dans la colonne de gauche.",
     "opening": "Ouverture du premier fil…"
   },
   "talks": {
@@ -303,7 +303,7 @@
     "from": "De",
     "to": "À",
     "manages": "Peut gérer ses subordonnés",
-    "approvals": "Votre accord est demandé pour :",
+    "approvals": "Ton accord est demandé pour :",
     "approve": {
       "create": "Créer",
       "update": "Modifier",

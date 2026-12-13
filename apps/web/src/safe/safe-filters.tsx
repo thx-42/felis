@@ -72,17 +72,8 @@ export function Filters(props: {
         count={items.length}
         onClick={() => setFilter({ by: "all" })}
       />
-      <h2 className={heading}>{t("open.safes")}</h2>
-      {props.safes.map((safe) => (
-        <FilterButton
-          key={safe.id}
-          on={filter.by === "safe" && filter.id === safe.id}
-          label={safeName(safe)}
-          count={safe.itemCount}
-          onClick={() => setFilter({ by: "safe", id: safe.id })}
-        />
-      ))}
-      <div className="flex justify-end px-1">
+      <div className="flex items-end justify-between pr-1">
+        <h2 className={heading}>{t("open.safes")}</h2>
         <button
           type="button"
           aria-label={t("open.manage")}
@@ -93,6 +84,15 @@ export function Filters(props: {
           <GearIcon />
         </button>
       </div>
+      {props.safes.map((safe) => (
+        <FilterButton
+          key={safe.id}
+          on={filter.by === "safe" && filter.id === safe.id}
+          label={safeName(safe)}
+          count={safe.itemCount}
+          onClick={() => setFilter({ by: "safe", id: safe.id })}
+        />
+      ))}
       <h2 className={heading}>{t("open.kinds")}</h2>
       {safeItemKinds.map((kind) => (
         <FilterButton

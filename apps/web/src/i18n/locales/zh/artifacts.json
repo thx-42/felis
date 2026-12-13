@@ -19,6 +19,7 @@
     "close": "关闭",
     "version": "v{{version}}",
     "versionOf": "版本 {{version}} · {{date}}",
+    "versions": "显示的版本",
     "latest": "最新",
     "olderNote": "版本 {{version}}，只读。",
     "restore": "回到此版本",
@@ -154,7 +155,8 @@
     "png": {
       "failed": "看板 {{board}} 无法导出为 PNG：请重新加载后再试。"
     },
-    "drawing": "绘制"
+    "drawing": "绘制",
+    "panel": "属性"
   },
   "begin": {
     "label": "作品创建模式",

@@ -110,7 +110,7 @@ function useZoom() {
 function OrgBar({ onAdd, error }: { onAdd: () => void; error: Error | null }) {
   const { t } = useTranslation("rooms");
   return (
-    <header className="flex flex-wrap items-center gap-3 border-b border-line px-7 py-3 text-sm">
+    <header className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3 text-sm">
       <h1 className="sr-only">{t("org.title")}</h1>
       <Button onClick={onAdd}>{t("org.addGroup")}</Button>
       {error ? (

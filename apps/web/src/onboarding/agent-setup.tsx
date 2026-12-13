@@ -118,7 +118,7 @@ export function AgentSetup({
         {onCancel === undefined ? (
           <span />
         ) : (
-          <Button variant="ghost" size="sm" onClick={onCancel}>
+          <Button variant="ghost" size="lg" onClick={onCancel}>
             {t("agent.cancel")}
           </Button>
         )}

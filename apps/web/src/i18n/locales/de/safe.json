@@ -47,7 +47,7 @@
     "agents_zero": "keine Agenten",
     "agents_one": "{{count}} Agent",
     "agents_other": "{{count}} Agenten",
-    "new": "+ {{kind}}",
+    "add": "Hinzufügen",
     "empty": "Kein Eintrag vorhanden.",
     "pick": "Wähle einen Eintrag aus oder erstelle einen."
   },

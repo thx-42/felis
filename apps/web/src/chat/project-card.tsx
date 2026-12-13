@@ -25,6 +25,7 @@ import { ResourcesField } from "../projects/resources-field.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
+import { Select } from "../ui/select.tsx";
 
 type Props = { card: ProjectCard; workspaceId: string; messageId: string };
 
@@ -77,18 +78,16 @@ function MachineSelect({
 }) {
   const { t } = useTranslation("projects");
   return (
-    <select
-      aria-label={t("form.machine")}
+    <Select
+      label={t("form.machine")}
       value={value}
-      onChange={(event) => onChange(event.target.value)}
-      className={fieldClass}
-    >
-      {choices.map((machine) => (
-        <option key={machine.id} value={machine.id} disabled={!machine.online}>
-          {machine.kind === "local" ? t("machine.local") : machine.name}
-        </option>
-      ))}
-    </select>
+      options={choices.map((machine) => ({
+        id: machine.id,
+        label: machine.kind === "local" ? t("machine.local") : machine.name,
+        disabled: !machine.online,
+      }))}
+      onChange={onChange}
+    />
   );
 }
 

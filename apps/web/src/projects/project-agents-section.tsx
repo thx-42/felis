@@ -9,6 +9,7 @@ import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
+import { Select } from "../ui/select.tsx";
 import {
   useProjectAgentRights,
   useProjectLead,
@@ -80,29 +81,26 @@ function LeadRow({
   const groups = useOrg(workspaceId).data?.groups ?? [];
   return (
     <div className="flex flex-col gap-1 border-b border-line pb-3">
-      <label className="flex items-center gap-4 text-[13px]">
+      <div className="flex items-center gap-4 text-[13px]">
         <span className="w-[180px] flex-none">{t("settings.lead")}</span>
-        <select
-          className="h-8 min-w-0 flex-1 rounded-md border border-line bg-transparent px-2"
+        <Select
+          label={t("settings.lead")}
           value={leadValue(lead.data?.lead ?? null)}
+          options={[
+            { id: none, label: t("settings.leadNone") },
+            ...members
+              .filter((m) => m.kind === "agent")
+              .map((m) => ({ id: `agent:${m.id}`, label: m.displayName })),
+            ...groups.map((group) => ({
+              id: `group:${group.id}`,
+              label: group.name,
+            })),
+          ]}
+          onChange={(id) => set.mutate(parseLead(id))}
           disabled={readOnly || lead.isPending || set.isPending}
-          onChange={(event) => set.mutate(parseLead(event.target.value))}
-        >
-          <option value={none}>{t("settings.leadNone")}</option>
-          {members
-            .filter((m) => m.kind === "agent")
-            .map((m) => (
-              <option key={m.id} value={`agent:${m.id}`}>
-                {m.displayName}
-              </option>
-            ))}
-          {groups.map((group) => (
-            <option key={group.id} value={`group:${group.id}`}>
-              {group.name}
-            </option>
-          ))}
-        </select>
-      </label>
+          className="h-8 flex-1 text-[13px]"
+        />
+      </div>
       <p className="t3 text-xs">{t("settings.leadHelp")}</p>
       {set.error ? (
         <p role="alert" className="text-xs text-danger">

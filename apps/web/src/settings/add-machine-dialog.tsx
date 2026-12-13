@@ -6,6 +6,7 @@ import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { Button } from "../ui/button.tsx";
+import { Select } from "../ui/select.tsx";
 import { DeviceMachineDialog } from "./add-machine-device.tsx";
 import { InstallMachineDialog } from "./add-machine-install.tsx";
 import {
@@ -69,18 +70,15 @@ function FormStep({
       </div>
       {text("username", t("machines.wizard.username"), true)}
       <Labeled label={t("machines.wizard.workspace")}>
-        <select
+        <Select
+          label={t("machines.wizard.workspace")}
           value={form.workspaceId}
-          onChange={(event) => onChange("workspaceId", event.target.value)}
-          className={fieldClass}
-        >
-          <option value="" />
-          {workspaces.map((workspace) => (
-            <option key={workspace.id} value={workspace.id}>
-              {workspace.name}
-            </option>
-          ))}
-        </select>
+          options={workspaces.map((workspace) => ({
+            id: workspace.id,
+            label: workspace.name,
+          }))}
+          onChange={(id) => onChange("workspaceId", id)}
+        />
       </Labeled>
       <div className="field">
         <span className="label">{t("machines.wizard.keyRef")}</span>

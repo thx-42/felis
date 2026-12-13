@@ -1,5 +1,5 @@
 import { expect } from "vitest";
-import { answered, button, sees, shot } from "./actions.ts";
+import { answered, button, picks, sees, shot } from "./actions.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
 
@@ -33,7 +33,7 @@ export async function managesACard(world: World): Promise<void> {
   await panel.getByLabel("Commentaire").fill("Le vol part **vendredi**.");
   await panel.getByRole("button", { name: "Envoyer" }).click();
   await panel.getByText("vendredi").waitFor();
-  await panel.getByLabel("Colonne").selectOption({ label: "En cours" });
+  await picks(panel, "Colonne", /^En cours/);
   await panel
     .getByText(/a déplacé la carte de « À faire » à « En cours »/)
     .waitFor();

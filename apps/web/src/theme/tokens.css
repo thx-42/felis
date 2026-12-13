@@ -24,7 +24,7 @@
   /* One accent: a cool periwinkle blue, with a deep navy for glows. */
   --accent: light-dark(#4a63e6, #7b93ff);
   --accent-strong: light-dark(#3a52d4, #5b74f0);
-  --accent-ink: #ffffff;
+  --accent-ink: light-dark(#ffffff, #0b0b0d);
   /* Words on a workspace's colour. */
   --on-workspace: #0b0b0d;
   --accent-soft: light-dark(rgb(74 99 230 / 0.12), rgb(123 147 255 / 0.14));

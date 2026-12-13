@@ -1,5 +1,6 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { type ReactNode, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
 export type SelectOption = {
@@ -8,6 +9,7 @@ export type SelectOption = {
   /** Under the label, smaller. */
   hint?: string;
   icon?: ReactNode;
+  disabled?: boolean;
   /** A heading shown over the first option that carries it. */
   group?: string;
 };
@@ -22,7 +24,7 @@ export const rowClass =
  */
 export function Select({
   label,
-  placeholder,
+  placeholder: hint,
   value,
   options,
   onChange,
@@ -32,13 +34,15 @@ export function Select({
   /** What it picks, for the screen reader. */
   label: string;
   /** Shown while nothing is chosen. */
-  placeholder: string;
+  placeholder?: string;
   value: string;
   options: readonly SelectOption[];
   onChange: (id: string) => void;
   disabled?: boolean;
   className?: string;
 }) {
+  const { t } = useTranslation("common");
+  const placeholder = hint ?? t("choose");
   const chosen = options.find((option) => option.id === value);
   const trigger = useRef<HTMLButtonElement>(null);
   // A modal dialog covers the rest of the page: its lists open inside it.
@@ -80,7 +84,11 @@ export function Select({
                     {option.group}
                   </Menu.Label>
                 ) : null}
-                <Menu.RadioItem value={option.id} className={rowClass}>
+                <Menu.RadioItem
+                  value={option.id}
+                  disabled={option.disabled ?? false}
+                  className={rowClass}
+                >
                   {option.icon}
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate">{option.label}</span>

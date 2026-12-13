@@ -6,9 +6,9 @@ import type {
 } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ButtonMenu } from "../app-views/menu.tsx";
 import { useSidebar } from "../app-views/queries.ts";
 import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { ItemForm } from "./item-form.tsx";
 import { ItemView } from "./item-view.tsx";
@@ -84,18 +84,16 @@ function NewMenu({
 }) {
   const { t } = useTranslation("safe");
   return (
-    <div className="flex flex-wrap gap-1.5">
-      {(["login", "secret", "card"] as const).map((kind) => (
-        <Button
-          key={kind}
-          variant="primary"
-          size="sm"
-          onClick={() => onPick(kind)}
-        >
-          {t("open.new", { kind: t(`kinds.${kind}`) })}
-        </Button>
-      ))}
-    </div>
+    <ButtonMenu
+      label={t("open.add")}
+      className="btn btn-accent w-full flex-none max-md:min-h-[var(--touch)]"
+      entries={(["login", "secret", "card"] as const).map((kind) => ({
+        label: t(`kinds.${kind}`),
+        onSelect: () => onPick(kind),
+      }))}
+    >
+      + {t("open.add")}
+    </ButtonMenu>
   );
 }
 

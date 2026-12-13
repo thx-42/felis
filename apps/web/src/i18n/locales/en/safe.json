@@ -47,7 +47,7 @@
     "agents_zero": "no agent",
     "agents_one": "{{count}} agent",
     "agents_other": "{{count}} agents",
-    "new": "+ {{kind}}",
+    "add": "Add",
     "empty": "No item here.",
     "pick": "Pick an item, or create one."
   },

@@ -1,6 +1,7 @@
 import type { SafeView, SidebarMember } from "@felis/shared";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { SafesManager } from "./safes-manager.tsx";
 
 export function SafesDialog(props: {
@@ -33,19 +34,7 @@ export function SafesDialog(props: {
             aria-label={t("form.cancel")}
             onClick={onClose}
           >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
+            <CloseIcon />
           </button>
         </header>
         <div className="min-h-0 flex-1 overflow-auto p-5">

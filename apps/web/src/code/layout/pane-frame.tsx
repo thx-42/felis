@@ -1,6 +1,7 @@
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
+import { CloseIcon } from "../../ui/close-icon.tsx";
 import type { PaneKind } from "./pane-tree.ts";
 
 const rowClass =
@@ -108,7 +109,7 @@ export function PaneFrame({
           disabled={last}
           onClick={onClose}
         >
-          ×
+          <CloseIcon size={14} />
         </button>
       </header>
       <div className="min-h-0 flex-1">{children}</div>

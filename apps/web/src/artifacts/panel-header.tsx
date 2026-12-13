@@ -5,6 +5,8 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
+import { Select } from "../ui/select.tsx";
 import { downloadFiles } from "./artifact-dialogs.tsx";
 import type { ArtifactView } from "./queries.ts";
 
@@ -30,7 +32,6 @@ function Icon({ path, size = 17 }: { path: string; size?: number }) {
 
 const icons = {
   more: "M6 12a1 1 0 1 0 .01 0M12 12a1 1 0 1 0 .01 0M18 12a1 1 0 1 0 .01 0",
-  close: "M6 6l12 12M18 6L6 18",
   expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
 } as const;
 
@@ -47,24 +48,22 @@ function VersionSelect({
     timeStyle: "short",
   });
   return (
-    <select
-      aria-label={t("panel.versionOf", { version: view.version, date: "" })}
-      value={view.version}
-      onChange={(event) => {
-        const chosen = Number(event.target.value);
+    <Select
+      label={t("panel.versions")}
+      value={String(view.version)}
+      options={view.versions.map((entry) => ({
+        id: String(entry.number),
+        label: t("panel.versionOf", {
+          version: entry.number,
+          date: date.format(entry.createdAt),
+        }),
+      }))}
+      onChange={(id) => {
+        const chosen = Number(id);
         onChoose(chosen === view.artifact.version ? undefined : chosen);
       }}
-      className="btn btn-sm num px-2"
-    >
-      {view.versions.map((entry) => (
-        <option key={entry.number} value={entry.number}>
-          {t("panel.versionOf", {
-            version: entry.number,
-            date: date.format(entry.createdAt),
-          })}
-        </option>
-      ))}
-    </select>
+      className="num h-7 w-auto min-w-0 px-2 text-[13px] max-md:min-h-7"
+    />
   );
 }
 
@@ -114,19 +113,22 @@ export function Header(props: {
     downloadFiles(files);
   };
   return (
-    <header className="flex h-14 flex-none items-center gap-2.5 border-b border-line pr-3 pl-5">
-      <h2 className="min-w-0 truncate text-[15px] font-semibold">
+    <header className="flex min-h-14 flex-none items-center gap-2.5 border-b border-line pr-3 pl-5 max-md:flex-wrap max-md:gap-y-1 max-md:py-2 max-md:pl-4">
+      <h2 className="min-w-0 truncate text-[15px] font-semibold max-md:flex-1">
         {view.artifact.title}
       </h2>
-      <VersionSelect view={view} onChoose={props.onVersion} />
-      <Tabs tab={props.tab} onTab={props.onTab} />
-      <div className="flex-1" />
+      {/* On a phone, under the title and the buttons: those must stay in reach. */}
+      <div className="flex min-w-0 items-center gap-2.5 max-md:order-last max-md:w-full">
+        <VersionSelect view={view} onChoose={props.onVersion} />
+        <Tabs tab={props.tab} onTab={props.onTab} />
+      </div>
+      <div className="flex-1 max-md:hidden" />
       <Button size="sm" onClick={props.onShare}>
         {t("panel.share")}
       </Button>
       <button
         type="button"
-        className="icon-btn"
+        className="icon-btn max-md:hidden"
         aria-label={props.full ? t("window.leaveFull") : t("window.full")}
         title={props.full ? t("window.leaveFull") : t("window.full")}
         onClick={props.onFull}
@@ -162,7 +164,7 @@ export function Header(props: {
         title={t("panel.closeLabel")}
         onClick={props.onClose}
       >
-        <Icon path={icons.close} />
+        <CloseIcon />
       </button>
     </header>
   );

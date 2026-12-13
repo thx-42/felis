@@ -332,7 +332,8 @@
       "room": "Räume",
       "dm": "Private Nachrichten"
     },
-    "current": "offen"
+    "current": "offen",
+    "more": "Aktionen der Unterhaltung"
   },
   "agentCard": {
     "title": "Neuer Agent: {{name}}",

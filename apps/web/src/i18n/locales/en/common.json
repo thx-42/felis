@@ -11,5 +11,6 @@
   "errors": {
     "server": "Server error. Try again in a moment."
   },
-  "language": "Language"
+  "language": "Language",
+  "choose": "Choose…"
 }

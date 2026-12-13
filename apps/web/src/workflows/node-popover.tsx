@@ -3,6 +3,7 @@ import type { Node } from "@xyflow/react";
 import { type JSX, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { type FlowData, familyOf, type NodeFamily } from "./flow-model.ts";
 import { removeItems, updateNode } from "./graph-edit.ts";
 import { NodeForm } from "./node-forms.tsx";
@@ -83,9 +84,14 @@ function PopoverHeader({
         <Button variant="ghost" size="sm" onClick={onDelete}>
           {t("forms.delete")}
         </Button>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          {t("forms.close")}
-        </Button>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("forms.close")}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
       </span>
     </header>
   );

@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
+import { Select } from "../ui/select.tsx";
 import { errorText } from "./errors.ts";
 import { Field, GoogleCalendarFields } from "./google-calendar-fields.tsx";
 import {
@@ -33,20 +34,18 @@ const sources = [
 function KindSelect(props: { value: Kind; onChange: (kind: Kind) => void }) {
   const { t } = useTranslation("settings");
   return (
-    <label className="field">
+    <div className="field">
       <span className="label">{t("sensors.kind")}</span>
-      <select
-        className="input"
+      <Select
+        label={t("sensors.kind")}
         value={props.value}
-        onChange={(event) => props.onChange(kindOf(event.target.value))}
-      >
-        {kinds.map((entry) => (
-          <option key={entry} value={entry}>
-            {t(`sensors.kinds.${entry}`)}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={kinds.map((entry) => ({
+          id: entry,
+          label: t(`sensors.kinds.${entry}`),
+        }))}
+        onChange={(id) => props.onChange(kindOf(id))}
+      />
+    </div>
   );
 }
 

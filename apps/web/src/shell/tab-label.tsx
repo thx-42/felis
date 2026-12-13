@@ -6,6 +6,7 @@ import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
+import { menuSection } from "../settings/settings-sections.ts";
 import { usePlaces } from "../space/places.ts";
 import { Glyph } from "./glyphs.tsx";
 import { type TabPlace, tabPlace } from "./tab-place.ts";
@@ -129,7 +130,9 @@ export function useTabFace(href: string): TabFace {
     case "settings":
       return plain(
         <Glyph name="settings" />,
-        t(`settings:sections.${place.section}`),
+        t(
+          `settings:sections.${place.section === "chat" ? "chat" : menuSection(place.section)}`,
+        ),
         t("search.crumbs.settings"),
       );
     default:

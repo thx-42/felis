@@ -1,8 +1,8 @@
 import type { SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { ProfileBanner } from "../avatar/profile-banner.tsx";
-import { CardIcon } from "../chat/card-header.tsx";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 
 /** The banner, with the close button as far from the top as from the right. */
 export function ProfileTop({
@@ -27,7 +27,7 @@ export function ProfileTop({
         className="absolute right-3 top-3 bg-bg/60"
         onClick={onClose}
       >
-        <CardIcon name="close" size={16} />
+        <CloseIcon />
       </Button>
     </div>
   );

@@ -43,7 +43,7 @@ test("a private message and an approval notify the human, a hidden thread does n
     {
       userId: teo,
       notice: expect.objectContaining({
-        title: "@moka vous a écrit",
+        title: "@moka t’a écrit",
         body: "Le disque est plein.",
         url: `/w/${ws}/t/${dm.threadId}`,
       }),
@@ -79,7 +79,7 @@ test("a private message and an approval notify the human, a hidden thread does n
     },
     "waiting",
   );
-  expect(sent.at(-1)?.notice.title).toBe("@moka attend votre accord");
+  expect(sent.at(-1)?.notice.title).toBe("@moka attend ton accord");
 });
 
 /** A run waiting in a private thread, and what its notices send. */

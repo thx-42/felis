@@ -1,6 +1,7 @@
 import type { Project } from "@felis/shared";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { MenuSelect } from "../ui/menu-select.tsx";
 import { useBranches } from "./draft-queries.ts";
 import { PlusMenu } from "./plus-menu.tsx";
@@ -129,7 +130,7 @@ function FilePills({
             aria-label={t("code.plus.remove", { name: file.name })}
             onClick={() => onRemove(file)}
           >
-            ×
+            <CloseIcon size={12} />
           </button>
         </li>
       ))}

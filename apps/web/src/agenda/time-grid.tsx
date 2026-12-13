@@ -115,7 +115,7 @@ function DayHead({
           <button
             type="button"
             className={cn(
-              "eyebrow inline-flex items-center justify-center rounded-full px-2.5 py-1 hover:bg-hover",
+              "eyebrow inline-flex items-center justify-center rounded-full px-2.5 py-1 max-md:rounded-md max-md:px-1 hover:bg-hover",
               today && "bg-accent-strong text-white hover:bg-accent-strong",
             )}
             onClick={() => onPickDay(day)}
@@ -125,7 +125,7 @@ function DayHead({
         ) : (
           <span
             className={cn(
-              "eyebrow inline-flex items-center justify-center rounded-full px-2.5 py-1",
+              "eyebrow inline-flex items-center justify-center rounded-full px-2.5 py-1 max-md:rounded-md max-md:px-1",
               today && "bg-accent-strong text-white",
             )}
           >

@@ -59,7 +59,7 @@ export function PhoneCode({
               key={pane}
               type="button"
               aria-pressed={shown === pane}
-              className={cn("flex-1", shown === pane && "on")}
+              className={cn("flex-1 justify-center", shown === pane && "on")}
               onClick={() => setShown(pane)}
             >
               {t(`code.phone.${pane}`)}

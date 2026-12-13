@@ -19,6 +19,7 @@
     "close": "Schließen",
     "version": "v{{version}}",
     "versionOf": "Version {{version}} · {{date}}",
+    "versions": "Angezeigte Version",
     "latest": "neueste",
     "olderNote": "Version {{version}}, schreibgeschützt.",
     "restore": "Zu dieser Version zurückkehren",
@@ -154,7 +155,8 @@
     "png": {
       "failed": "Das Board {{board}} konnte nicht als PNG exportiert werden: Lade es neu und versuche es erneut."
     },
-    "drawing": "Zeichnung"
+    "drawing": "Zeichnung",
+    "panel": "Eigenschaften"
   },
   "begin": {
     "label": "Artefakt-Erstellungsmodus",

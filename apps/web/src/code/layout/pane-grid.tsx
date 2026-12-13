@@ -6,6 +6,7 @@ import {
   Separator,
   useDefaultLayout,
 } from "react-resizable-panels";
+import { CloseIcon } from "../../ui/close-icon.tsx";
 import { SetupBanner } from "../setup-banner.tsx";
 import type { CodeNav, Target } from "../target.ts";
 import { PaneContent } from "./pane-content.tsx";
@@ -124,7 +125,7 @@ export function PaneGrid(props: Omit<Context, "count">) {
             aria-label={t("code.layout.dismiss")}
             onClick={layout.dismiss}
           >
-            ×
+            <CloseIcon size={14} />
           </button>
         </div>
       )}

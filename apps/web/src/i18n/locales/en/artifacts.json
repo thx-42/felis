@@ -19,6 +19,7 @@
     "close": "Close",
     "version": "v{{version}}",
     "versionOf": "Version {{version}} · {{date}}",
+    "versions": "Version shown",
     "latest": "latest",
     "olderNote": "Version {{version}}, read-only.",
     "restore": "Go back to this version",
@@ -154,7 +155,8 @@
     "png": {
       "failed": "The board {{board}} could not be exported as PNG: reload it and try again."
     },
-    "drawing": "Drawing"
+    "drawing": "Drawing",
+    "panel": "Properties"
   },
   "begin": {
     "label": "Artifact creation mode",

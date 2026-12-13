@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
+import { Select } from "../ui/select.tsx";
 
 const mebibyte = 1024 ** 2;
 
@@ -148,19 +149,18 @@ export function EngineSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="flex items-center gap-3 pl-7 text-sm">
+    <div className="flex items-center gap-3 pl-7 text-sm">
       <span className="t3 w-16 flex-none">{label}</span>
-      <select
-        className="input flex-1"
+      <Select
+        label={label}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={options.map((option) => ({
+          id: option.value,
+          label: option.label,
+        }))}
+        onChange={onChange}
+        className="flex-1"
+      />
+    </div>
   );
 }

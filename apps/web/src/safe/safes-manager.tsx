@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { Select } from "../ui/select.tsx";
 import {
   useCreateSharedSafe,
   useDeleteSharedSafe,
@@ -15,6 +16,8 @@ import { useSafeName } from "./safe-labels.tsx";
 type Role = SafeMember["role"] | "none";
 
 /** Who sees a shared vault besides the workspace's owners. */
+const roles = ["none", "read", "edit"] as const;
+
 function Members(props: {
   workspaceId: string;
   safe: SafeView;
@@ -37,21 +40,19 @@ function Members(props: {
         return (
           <li key={human.id} className="row justify-between gap-2">
             {human.displayName}
-            <select
-              aria-label={t("safes.roleOf", { name: human.displayName })}
+            <Select
+              label={t("safes.roleOf", { name: human.displayName })}
               value={role}
-              disabled={props.safe.role !== "owner"}
-              onChange={(event) =>
-                setRole(human.id, event.target.value as Role)
+              options={roles.map((entry) => ({
+                id: entry,
+                label: t(`safes.roles.${entry}`),
+              }))}
+              onChange={(id) =>
+                setRole(human.id, roles.find((entry) => entry === id) ?? "none")
               }
-              className="input h-8 w-auto"
-            >
-              {(["none", "read", "edit"] as const).map((entry) => (
-                <option key={entry} value={entry}>
-                  {t(`safes.roles.${entry}`)}
-                </option>
-              ))}
-            </select>
+              disabled={props.safe.role !== "owner"}
+              className="h-8 w-auto"
+            />
           </li>
         );
       })}

@@ -332,7 +332,8 @@
       "room": "Rooms",
       "dm": "Private messages"
     },
-    "current": "open"
+    "current": "open",
+    "more": "Conversation actions"
   },
   "agentCard": {
     "title": "New agent: {{name}}",

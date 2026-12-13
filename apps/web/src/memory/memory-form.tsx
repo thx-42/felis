@@ -8,6 +8,7 @@ import {
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { Select } from "../ui/select.tsx";
 import { expiryDay, expiryIso } from "./expiry.ts";
 
 const confidences = ["sure", "likely", "guess"] as const;
@@ -76,45 +77,37 @@ export function MemoryForm({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <label className="label flex flex-col gap-1">
+        <div className="label flex flex-col gap-1">
           {t("memory.type")}
-          <select
-            className="input"
+          <Select
+            label={t("memory.type")}
             value={type}
-            onChange={(event) =>
-              setType(
-                memoryTypes.find((entry) => entry === event.target.value) ??
-                  "permanent",
-              )
+            options={memoryTypes.map((entry) => ({
+              id: entry,
+              label: t(`memory.types.${entry}`),
+            }))}
+            onChange={(id) =>
+              setType(memoryTypes.find((entry) => entry === id) ?? "permanent")
             }
-          >
-            {memoryTypes.map((entry) => (
-              <option key={entry} value={entry}>
-                {t(`memory.types.${entry}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+          />
+        </div>
         {type === "inferred" ? (
-          <label className="label flex flex-col gap-1">
+          <div className="label flex flex-col gap-1">
             {t("memory.confidence")}
-            <select
-              className="input"
+            <Select
+              label={t("memory.confidence")}
               value={confidence}
-              onChange={(event) =>
+              options={confidences.map((entry) => ({
+                id: entry,
+                label: t(`memory.confidences.${entry}`),
+              }))}
+              onChange={(id) =>
                 setConfidence(
-                  confidences.find((entry) => entry === event.target.value) ??
-                    "likely",
+                  confidences.find((entry) => entry === id) ?? "likely",
                 )
               }
-            >
-              {confidences.map((entry) => (
-                <option key={entry} value={entry}>
-                  {t(`memory.confidences.${entry}`)}
-                </option>
-              ))}
-            </select>
-          </label>
+            />
+          </div>
         ) : null}
         {type === "temporary" ? (
           <ExpiryField value={expires} onChange={setExpires} />

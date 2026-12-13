@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";
+import { Select } from "../../ui/select.tsx";
 import type { CustomFormState } from "./custom-form.ts";
 
 const labelClass = "field label";
-const selectClass = "input";
 
 type Change = (change: Partial<CustomFormState>) => void;
+
+const auths = ["none", "oauth", "header"] as const;
 
 function OAuthFields({
   form,
@@ -104,28 +106,20 @@ export function AuthFields({
   if (form.kind !== "remote") return null;
   return (
     <>
-      <label htmlFor="mcp-custom-auth" className={labelClass}>
+      <div className={labelClass}>
         {t("custom.auth.title")}
-        <select
-          id="mcp-custom-auth"
+        <Select
+          label={t("custom.auth.title")}
           value={form.auth}
-          onChange={(event) =>
-            change({
-              auth:
-                event.target.value === "oauth"
-                  ? "oauth"
-                  : event.target.value === "header"
-                    ? "header"
-                    : "none",
-            })
+          options={auths.map((auth) => ({
+            id: auth,
+            label: t(`custom.auth.${auth}`),
+          }))}
+          onChange={(id) =>
+            change({ auth: auths.find((auth) => auth === id) ?? "none" })
           }
-          className={selectClass}
-        >
-          <option value="none">{t("custom.auth.none")}</option>
-          <option value="oauth">{t("custom.auth.oauth")}</option>
-          <option value="header">{t("custom.auth.header")}</option>
-        </select>
-      </label>
+        />
+      </div>
       {form.auth === "oauth" ? (
         <OAuthFields form={form} change={change} />
       ) : null}

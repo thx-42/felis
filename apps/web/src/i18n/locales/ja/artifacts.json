@@ -19,6 +19,7 @@
     "close": "閉じる",
     "version": "v{{version}}",
     "versionOf": "バージョン {{version}} · {{date}}",
+    "versions": "表示中のバージョン",
     "latest": "最新",
     "olderNote": "バージョン {{version}}（読み取り専用）",
     "restore": "このバージョンに戻す",
@@ -154,7 +155,8 @@
     "png": {
       "failed": "ボード「{{board}}」をPNGとして書き出せませんでした。再読み込みして、もう一度お試しください。"
     },
-    "drawing": "描画"
+    "drawing": "描画",
+    "panel": "プロパティ"
   },
   "begin": {
     "label": "アーティファクト作成モード",

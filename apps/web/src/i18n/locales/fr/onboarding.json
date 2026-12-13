@@ -40,7 +40,7 @@
   },
   "agent": {
     "title": "Un nouvel agent",
-    "createFailed": "La création de l’agent a échoué. Réessayez dans un instant.",
+    "createFailed": "La création de l’agent a échoué. Réessaie dans un instant.",
     "creating": "Création…",
     "submit": "Faire sa connaissance",
     "kind": {
@@ -96,10 +96,10 @@
     "baseUrlLabel": "Adresse de base",
     "baseUrlPlaceholder": "https://api.exemple.fr/v1",
     "apiKeyLabel": "Clé API",
-    "testFailed": "Le test de la clé a échoué. Vérifiez-la puis réessayez.",
+    "testFailed": "Le test de la clé a échoué. Vérifie-la puis réessaie.",
     "testing": "Test en cours…",
     "submit": "Tester et enregistrer",
-    "missingWorkspace": "Workspace introuvable. Revenez à l’étape précédente.",
+    "missingWorkspace": "Workspace introuvable. Reviens à l’étape précédente.",
     "back": "Retour aux fournisseurs",
     "existing": "Tes fournisseurs",
     "loadFailed": "La liste des fournisseurs n’a pas pu être chargée.",
@@ -122,9 +122,9 @@
     }
   },
   "form": {
-    "invalidWorkspace": "Vérifiez le nom, l’icône, la langue et le fuseau horaire, puis réessayez.",
-    "invalidBaseUrl": "Indiquez une adresse de base valide (https…) puis réessayez.",
-    "invalidApiKey": "Collez une clé API valide, puis réessayez."
+    "invalidWorkspace": "Vérifie le nom, l’icône, la langue et le fuseau horaire, puis réessaie.",
+    "invalidBaseUrl": "Indique une adresse de base valide (https…) puis réessaie.",
+    "invalidApiKey": "Colle une clé API valide, puis réessaie."
   },
   "profile": {
     "title": "Toi",

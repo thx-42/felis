@@ -19,7 +19,7 @@
     "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",
     "skip": "Passer la question",
     "skipTitle": "Passer la question (Échap)",
-    "createFailed": "Le fil n’a pas pu être créé. Réessayez.",
+    "createFailed": "Le fil n’a pas pu être créé. Réessaie.",
     "tooManyFiles": "Pas plus de {{max}} fichiers joints."
   },
   "dictation": {
@@ -51,7 +51,7 @@
     "megabytes": "{{size}} Mo"
   },
   "draft": {
-    "sendFailed": "L’envoi a échoué. Vérifiez votre connexion puis réessayez.",
+    "sendFailed": "L’envoi a échoué. Vérifie ta connexion puis réessaie.",
     "tooLong": "Le message est trop long : {{max}} caractères au maximum."
   },
   "insights": {
@@ -143,7 +143,7 @@
   },
   "conversation": {
     "readOnly": "Tu peux lire ce salon, pas y écrire.",
-    "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
+    "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
     "composerLabel": "Écrire à {{title}}",
     "agentFallback": "L’agent",
     "loading": "Chargement des messages…",
@@ -160,7 +160,7 @@
     "agentBadge": "AGENT"
   },
   "messageList": {
-    "empty": "Aucun message pour l’instant. Écrivez le premier."
+    "empty": "Aucun message pour l’instant. Écris le premier."
   },
   "runNotice": {
     "cancelled": "Réponse arrêtée.",
@@ -237,21 +237,21 @@
       "available": "disponible",
       "taken": "déjà pris"
     },
-    "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
+    "saveFailed": "L’enregistrement a échoué. Réessaie dans un instant.",
     "apply": "Appliquer",
     "applying": "Application…",
     "openStudio": "Ouvrir le studio",
     "closeStudio": "Fermer le studio"
   },
   "uiCard": {
-    "sendFailed": "L’envoi a échoué. Réessayez dans un instant.",
+    "sendFailed": "L’envoi a échoué. Réessaie dans un instant.",
     "renderFailed": "Cette interface n’a pas pu s’afficher.",
     "sent": "✓ Réponse envoyée"
   },
   "htmlCard": {
     "tooLong": "La page a voulu envoyer plus de {{max}} caractères : refusé.",
     "sent": "Envoyé à l’agent.",
-    "sendFailed": "L’envoi a échoué. Réessayez dans un instant.",
+    "sendFailed": "L’envoi a échoué. Réessaie dans un instant.",
     "pageTitle": "Page de l’agent"
   },
   "handover": {
@@ -334,7 +334,8 @@
       "room": "Salons",
       "dm": "Messages privés"
     },
-    "current": "ouverte"
+    "current": "ouverte",
+    "more": "Actions de la conversation"
   },
   "agentCard": {
     "title": "Nouvel agent : {{name}}",

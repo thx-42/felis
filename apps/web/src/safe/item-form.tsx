@@ -8,6 +8,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { Select } from "../ui/select.tsx";
 import { AgentsPicker } from "./agents-picker.tsx";
 import { blank, KindFields, type NewKind, Text } from "./kind-fields.tsx";
 import { useSafeItem, useSaveItem } from "./queries.ts";
@@ -29,21 +30,18 @@ function SafeSelect(props: {
   const { t } = useTranslation("safe");
   const safeName = useSafeName();
   return (
-    <label htmlFor="safe-safe" className="label flex flex-col gap-1.5">
+    <div className="label flex flex-col gap-1.5">
       {t("form.safe")}
-      <select
-        id="safe-safe"
+      <Select
+        label={t("form.safe")}
         value={props.value}
-        onChange={(event) => props.onChange(event.target.value)}
-        className="input max-md:min-h-[var(--touch)]"
-      >
-        {props.safes.map((safe) => (
-          <option key={safe.id} value={safe.id}>
-            {safeName(safe)}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={props.safes.map((safe) => ({
+          id: safe.id,
+          label: safeName(safe),
+        }))}
+        onChange={props.onChange}
+      />
+    </div>
   );
 }
 

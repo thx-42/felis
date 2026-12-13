@@ -14,14 +14,13 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
 import { Input } from "../ui/input.tsx";
+import { Select } from "../ui/select.tsx";
 import { FacePicker } from "./face-picker.tsx";
 import { buildWorkspaceBody, detectedTimeZone, timeZones } from "./form.ts";
 
 const zones = timeZones();
 
 const fieldClass = "field label";
-
-const selectClass = "input";
 
 function WorkspaceOptions({
   locale,
@@ -37,36 +36,27 @@ function WorkspaceOptions({
   const { t } = useTranslation("onboarding");
   return (
     <>
-      <label htmlFor="workspace-locale" className={fieldClass}>
+      <div className={fieldClass}>
         {t("workspace.localeLabel")}
-        <select
-          id="workspace-locale"
+        <Select
+          label={t("workspace.localeLabel")}
           value={locale}
-          onChange={(event) => onLocale(event.target.value)}
-          className={selectClass}
-        >
-          {locales.map((option) => (
-            <option key={option} value={option}>
-              {localeFlags[option]} {localeNames[option]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label htmlFor="workspace-timezone" className={fieldClass}>
+          options={locales.map((option) => ({
+            id: option,
+            label: `${localeFlags[option]} ${localeNames[option]}`,
+          }))}
+          onChange={onLocale}
+        />
+      </div>
+      <div className={fieldClass}>
         {t("workspace.timezoneLabel")}
-        <select
-          id="workspace-timezone"
+        <Select
+          label={t("workspace.timezoneLabel")}
           value={timezone}
-          onChange={(event) => onTimezone(event.target.value)}
-          className={selectClass}
-        >
-          {zones.map((zone) => (
-            <option key={zone} value={zone}>
-              {zone}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={zones.map((zone) => ({ id: zone, label: zone }))}
+          onChange={onTimezone}
+        />
+      </div>
     </>
   );
 }

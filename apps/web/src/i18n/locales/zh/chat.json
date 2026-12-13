@@ -332,7 +332,8 @@
       "room": "频道",
       "dm": "私信"
     },
-    "current": "当前"
+    "current": "当前",
+    "more": "对话操作"
   },
   "agentCard": {
     "title": "新智能体：{{name}}",

@@ -24,7 +24,17 @@ function useUi() {
   const [tool, setTool] = useState<Tool>("select");
   const [pin, setPin] = useState<Pin | undefined>(undefined);
   const [focused, setFocused] = useState<string | undefined>(undefined);
-  return { tool, setTool, pin, setPin, focused, setFocused };
+  const [panel, setPanel] = useState(false);
+  return {
+    tool,
+    setTool,
+    pin,
+    setPin,
+    focused,
+    setFocused,
+    panel,
+    togglePanel: () => setPanel((open) => !open),
+  };
 }
 
 /** What a hand change does: it is saved, and it is a step to undo. */
@@ -48,7 +58,8 @@ function CanvasBody({
   editVersion: number | undefined;
 }) {
   const editable = member && editVersion !== undefined;
-  const { tool, setTool, pin, setPin, focused, setFocused } = useUi();
+  const { panel, pin, togglePanel, ...ui } = useUi();
+  const { tool, setTool, setPin, focused, setFocused } = ui;
   const comments = useComments(view.artifact.id, member).data?.comments ?? [];
   const { history, saving } = useSaving(view.artifact.id, editVersion);
   const editor = useDesignEditor(saving.mutate);
@@ -62,15 +73,11 @@ function CanvasBody({
     onTool: setTool,
     onVersion: history.edited,
   });
+  const { insert: onInsert, draw: onDraw } = tools;
+  const hands = { ...editorHandlers(editor), onInsert, onDraw };
+  const shown = { tool, editable, onPin: setPin, ...hands };
   const nodes = [
-    ...boardNodes(canvas, view.contentUrl, comments, {
-      tool,
-      editable,
-      onPin: setPin,
-      ...editorHandlers(editor),
-      onInsert: tools.insert,
-      onDraw: tools.draw,
-    }),
+    ...boardNodes(canvas, view.contentUrl, comments, shown),
     ...notes.nodes,
   ];
   const titleOf = titleOfBoard(canvas);
@@ -86,8 +93,10 @@ function CanvasBody({
         history={history}
         onFocus={setFocused}
         onTool={setTool}
+        panel={panel}
+        onPanel={togglePanel}
       />
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
         <Stage
           view={view}
           signedIn={signedIn}
@@ -104,6 +113,7 @@ function CanvasBody({
           {...ask}
         />
         <DesignPanel
+          open={panel}
           view={view}
           canvas={canvas}
           comments={comments}

@@ -6,6 +6,7 @@ import type {
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { readDelivery } from "./send-prefs.ts";
 
 export type SendOptions = {
@@ -41,7 +42,7 @@ function ReplyBar({ name, onCancel }: { name: string; onCancel: () => void }) {
         title={t("reply.cancelTitle")}
         onClick={onCancel}
       >
-        ×
+        <CloseIcon size={14} />
       </Button>
     </div>
   );

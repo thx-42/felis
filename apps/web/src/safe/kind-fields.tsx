@@ -2,6 +2,7 @@ import { secretGenres, type TypedFields } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { Select } from "../ui/select.tsx";
 
 export type NewKind = TypedFields["kind"];
 export const blank: Record<NewKind, TypedFields> = {
@@ -96,26 +97,23 @@ function SecretFields({
   const { t } = useTranslation("safe");
   return (
     <>
-      <label htmlFor="safe-genre" className="label flex flex-col gap-1.5">
+      <div className="label flex flex-col gap-1.5">
         {t("fields.genre")}
-        <select
-          id="safe-genre"
+        <Select
+          label={t("fields.genre")}
           value={fields.genre}
-          onChange={(event) =>
+          options={secretGenres.map((genre) => ({
+            id: genre,
+            label: t(`genres.${genre}`),
+          }))}
+          onChange={(id) =>
             set({
               ...fields,
-              genre: event.target.value as typeof fields.genre,
+              genre: secretGenres.find((genre) => genre === id) ?? fields.genre,
             })
           }
-          className="input max-md:min-h-[var(--touch)]"
-        >
-          {secretGenres.map((genre) => (
-            <option key={genre} value={genre}>
-              {t(`genres.${genre}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+        />
+      </div>
       <label htmlFor="safe-value" className="label flex flex-col gap-1.5">
         {t("fields.value")}
         <textarea

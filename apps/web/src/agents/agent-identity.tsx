@@ -43,7 +43,7 @@ export function AgentIdentity({
   const { t } = useTranslation("agents");
   const { header } = detail.file;
   return (
-    <header className="relative flex items-end gap-5 px-4 lg:px-0">
+    <header className="relative flex items-end gap-5 px-4 max-md:flex-wrap max-md:gap-y-3 lg:px-0">
       <span className="av av-cat av-xl size-28 flex-none rounded-[30px] shadow-[0_0_0_5px_var(--bg)]">
         <CatAvatar
           seed={header.handle}
@@ -61,7 +61,11 @@ export function AgentIdentity({
         </div>
         {header.title ? <p className="t2 mt-0.5">{header.title}</p> : null}
       </div>
-      <Button disabled={sending} onClick={onSendDm} className="mb-2">
+      <Button
+        disabled={sending}
+        onClick={onSendDm}
+        className="mb-2 max-md:w-full"
+      >
         {t(sending ? "identity.opening" : "identity.sendDm")}
       </Button>
     </header>

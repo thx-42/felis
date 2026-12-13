@@ -12,7 +12,8 @@ import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { QuotaBar } from "../settings/quota-bar.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
-import { CardHeader, CardIcon } from "./card-header.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
+import { CardHeader } from "./card-header.tsx";
 
 export type Insight = "usage" | "stats";
 
@@ -179,7 +180,7 @@ export function InsightsPanel({
           className="icon-btn"
           onClick={onClose}
         >
-          <CardIcon name="close" size={16} />
+          <CloseIcon />
         </button>
       </header>
       {insight === "stats" ? (

@@ -5,6 +5,9 @@ import {
 } from "../settings/settings-sections.ts";
 import { type SearchSpace, searchSpaces, spacePath } from "./search-entries.ts";
 
+/** The spaces a tab can name: the searched ones, artifacts and the code. */
+type TabSpace = SearchSpace | "artifacts" | "code";
+
 /** What a tab shows, read from its address. */
 export type TabPlace =
   | { type: "thread"; workspaceId: string; threadId: string }
@@ -12,7 +15,7 @@ export type TabPlace =
   | {
       type: "space";
       workspaceId: string;
-      space: SearchSpace;
+      space: TabSpace;
       view: "memory" | "skills" | undefined;
     }
   | { type: "agent"; agentId: string; tab: AgentTab | undefined }
@@ -29,7 +32,10 @@ export function tabPlace(href: string): TabPlace {
     if (third === "t" && fourth !== undefined) {
       return { type: "thread", workspaceId: second, threadId: fourth };
     }
-    const space = searchSpaces.find((entry) => spacePath[entry] === third);
+    const space: TabSpace | undefined =
+      third === "artifacts" || third === "code"
+        ? third
+        : searchSpaces.find((entry) => spacePath[entry] === third);
     if (space === undefined) {
       return { type: "workspace", workspaceId: second };
     }

@@ -1,6 +1,7 @@
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { Glyph } from "./glyphs.tsx";
 import { shortcutLabel } from "./shortcut.ts";
 import { SideSwitch } from "./side-switch.tsx";
@@ -84,7 +85,7 @@ function TabItem({
             active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
           )}
         >
-          ×
+          <CloseIcon size={14} />
         </button>
       ) : null}
     </div>

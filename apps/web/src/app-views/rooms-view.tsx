@@ -2,13 +2,12 @@ import type { Sidebar, Workspace } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { Select } from "../ui/select.tsx";
 import { SpaceLinks } from "../workflows/space-links.tsx";
 import { AddWorkspace } from "./add-workspace.tsx";
 import { CreateMenu } from "./create-menu.tsx";
 import { MembersList } from "./members-list.tsx";
 import { RoomGroups } from "./room-groups.tsx";
-
-const selectClass = "input min-h-[var(--touch)] text-md font-semibold";
 
 export function RoomsView({
   workspaces,
@@ -30,29 +29,21 @@ export function RoomsView({
         className="ws-tint flex items-end gap-2 border-b border-line px-4 py-4"
         style={color === undefined ? {} : ({ "--ws": color } as CSSProperties)}
       >
-        <label
-          htmlFor="workspace-picker"
-          className="eyebrow flex min-w-0 flex-1 flex-col gap-1"
-        >
+        <div className="eyebrow flex min-w-0 flex-1 flex-col gap-1">
           {t("workspacePicker.label")}
-          <select
-            id="workspace-picker"
+          <Select
+            label={t("workspacePicker.label")}
             value={workspaceId}
-            onChange={(event) =>
-              navigate({
-                to: "/w/$workspaceId",
-                params: { workspaceId: event.target.value },
-              })
+            options={workspaces.map((workspace) => ({
+              id: workspace.id,
+              label: workspace.name,
+            }))}
+            onChange={(id) =>
+              navigate({ to: "/w/$workspaceId", params: { workspaceId: id } })
             }
-            className={selectClass}
-          >
-            {workspaces.map((workspace) => (
-              <option key={workspace.id} value={workspace.id}>
-                {workspace.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            className="text-md font-semibold"
+          />
+        </div>
         <CreateMenu workspaceId={workspaceId} />
         <AddWorkspace className="icon-btn !size-[var(--touch)] flex-none text-accent" />
       </div>
