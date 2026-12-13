@@ -3368,3 +3368,33 @@ La page « Artefacts » n'était qu'une liste : il fallait aller dans une conver
   à `/a/<slug>`.
 - **Place** : la création occupe la page ; les artefacts récents tiennent sur une rangée en bas, et « Tout voir » ouvre
   la bibliothèque entière, avec ses filtres et sa recherche (retour de Teo).
+
+## D-237 — Mettre à jour felis depuis felis (2026-12-13, tranche 23)
+
+Demande de Teo : mettre à jour directement depuis l'application, sur l'instance comme sur le Mac. Conçu, pas encore
+construit ; les écrans attendent sa validation.
+
+- **Constat** : l'instance Docker n'a aucune mise à jour intégrée. L'app Mac en a une (D-199), mais ne le dit que dans
+  « À propos », ne retente jamais une version dont le téléchargement a échoué, et ne va chercher les 350 Mo du serveur
+  local (D-202) qu'après avoir redémarré.
+- **Une version = une release.** `latest` suivra les étiquettes `v*` et non plus chaque fusion dans `main`, qui
+  publiera `edge`. L'image portera son numéro de version. Le serveur lit la dernière release toutes les 6 heures.
+- **Confiance** : la release publie les empreintes des deux images dans un fichier signé par la clé de mise à jour
+  (ed25519, la même que pour le Mac). Une image dont l'empreinte n'y est pas n'est pas installée.
+- **Qui remplace les conteneurs** : le `spawner`, seul à parler à Docker. Il télécharge les images, puis lance un
+  conteneur éphémère, né de la nouvelle image, qui arrête `felis`, copie les données, recrée `felis` puis le
+  `spawner` avec les mêmes réglages, et disparaît. Le `spawner` ne peut pas se remplacer lui-même. Écarté : Watchtower
+  (accès complet à Docker pour un outil tiers, ni sauvegarde ni retour en arrière).
+- **`docker compose up` reste valable** : l'image vérifiée reçoit localement l'étiquette du fichier compose, et les
+  conteneurs gardent les marques de compose. Sinon, un `up` ultérieur remettrait l'ancienne version sur une base déjà
+  migrée. Si `FELIS_TAG` fige une version, felis le dit et ne propose pas le bouton.
+- **Retour en arrière** : les migrations ne se défont pas. La base et les fichiers sont donc copiés, serveur arrêté ;
+  si la nouvelle version ne répond pas sainement, l'ancienne image et la copie reviennent. Une seule copie est gardée.
+  Sans la place nécessaire sur le disque, la mise à jour ne démarre pas.
+- **Droits** : seul l'administrateur de l'instance voit le bouton et peut lancer. Aucun outil d'agent n'y mène.
+- **Agents au travail** : attendre bloque les nouveaux réveils planifiés, pas les messages, puis installe quand plus
+  aucun run n'est en cours.
+- **Mac** : l'app et le serveur local se téléchargent ensemble avant de proposer le bouton ; même copie des données et
+  même retour en arrière. Un échec est retenté. Reliée à une instance distante, l'app met à jour les deux.
+- **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
+  contient se fait une dernière fois à la main.
