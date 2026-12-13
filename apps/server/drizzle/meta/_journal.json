@@ -575,6 +575,13 @@
       "when": 1797180120923,
       "tag": "0081_goals_off_board",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1797189912730,
+      "tag": "0082_artifact_build",
+      "breakpoints": true
     }
   ]
 }

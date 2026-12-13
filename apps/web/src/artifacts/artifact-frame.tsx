@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   answerCall,
+  type BridgeCall,
   bridgeCallSchema,
   failureOf,
   type PageProblem,
@@ -9,8 +10,11 @@ import {
 } from "./bridge-host.ts";
 
 /** What an artifact's page may do in its frame, as its policy says (D-120). */
-const sandbox =
+const sandboxed =
   "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox";
+
+const readsOnly = (call: BridgeCall) =>
+  ["storage.get", "storage.list", "api"].includes(call.method);
 
 function viewerTheme(): "light" | "dark" {
   const chosen = document.documentElement.dataset.theme;
@@ -31,6 +35,7 @@ export function ArtifactFrame({
   signedIn,
   className = "",
   onProblem,
+  still = false,
 }: {
   src: string;
   slug: string;
@@ -39,6 +44,8 @@ export function ArtifactFrame({
   className?: string;
   /** Told each error the page meets, for a human to hand to the agent. */
   onProblem?: (problem: PageProblem) => void;
+  /** A thumbnail: it shows its data, and neither asks, writes nor opens. */
+  still?: boolean;
 }) {
   const { t } = useTranslation("artifacts");
   const frame = useRef<HTMLIFrameElement>(null);
@@ -52,10 +59,10 @@ export function ArtifactFrame({
         return;
       }
       const call = bridgeCallSchema.safeParse(event.data);
-      if (!call.success) return;
+      if (!call.success || (still && !readsOnly(call.data))) return;
       const reply = (answer: { value?: unknown; error?: string }) =>
         page.postMessage({ felis: "reply", id: call.data.id, ...answer }, "*");
-      answerCall(slug, signedIn, call.data).then(
+      answerCall(slug, signedIn, call.data, still).then(
         (value) => reply({ value }),
         (error: unknown) =>
           reply({ error: failureOf(error) || t("bridge.failed") }),
@@ -63,13 +70,14 @@ export function ArtifactFrame({
     };
     window.addEventListener("message", listen);
     return () => window.removeEventListener("message", listen);
-  }, [slug, signedIn, t, onProblem]);
+  }, [slug, signedIn, t, onProblem, still]);
   return (
     <iframe
       ref={frame}
       src={src}
       title={title}
-      sandbox={sandbox}
+      sandbox={still ? "allow-scripts" : sandboxed}
+      {...(still && { tabIndex: -1 })}
       onLoad={() =>
         frame.current?.contentWindow?.postMessage(
           { felis: "theme", theme: viewerTheme() },

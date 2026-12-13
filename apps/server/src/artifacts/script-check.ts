@@ -14,7 +14,7 @@ export const cdnHosts = [
 export const fontHosts = ["fonts.googleapis.com", "fonts.gstatic.com"];
 
 /** Browser storage throws in an artifact's opaque origin. */
-const storageNames = /\b(localStorage|sessionStorage|indexedDB)\b/;
+export const storageNames = /\b(localStorage|sessionStorage|indexedDB)\b/;
 
 type Script = {
   /** The file, and `<script> n` for an inline one. */

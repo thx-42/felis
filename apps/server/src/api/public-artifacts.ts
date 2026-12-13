@@ -9,6 +9,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
+import { callArtifact, callBodySchema } from "./artifact-calls.ts";
 import { contentUrl } from "./artifacts.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -31,6 +32,7 @@ type PublicDeps = {
   auth: Auth;
   key: Buffer;
   origin: string;
+  dataDir: string;
   /** Whose models answer `felis.ask`. */
   models: ToollessDeps;
 };
@@ -49,7 +51,7 @@ async function reached(deps: PublicDeps, slug: string, headers: Headers) {
   return { found, userId, reach };
 }
 
-/** A page's calls through its bridge: storage (D-122) and AI (D-124). */
+/** A page's calls through its bridge: storage (D-122), server (D-235), AI (D-124). */
 function bridgeRoutes(deps: PublicDeps) {
   return new Hono()
     .post("/storage", jsonBody(storageBodySchema), async (context) => {
@@ -70,6 +72,15 @@ function bridgeRoutes(deps: PublicDeps) {
       const owner = scope === "me" ? (userId ?? "") : "shared";
       const value = runStorage(deps.db, { artifactId: found.id, owner }, call);
       return context.json({ value });
+    })
+    .post("/call", jsonBody(callBodySchema), async (context) => {
+      const { found, userId } = await reached(
+        deps,
+        context.req.param("slug") ?? "",
+        context.req.raw.headers,
+      );
+      const call = context.req.valid("json");
+      return context.json(await callArtifact(deps, found, userId, call));
     })
     .post("/ask", jsonBody(askBodySchema), async (context) => {
       const { found, userId, reach } = await reached(

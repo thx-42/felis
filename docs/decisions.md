@@ -3313,3 +3313,58 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
   règles de visibilité que la page d'un goal. La pastille lit la même liste.
 - **Migration 0081** : supprime les cartes créées par un goal et jamais commentées, cache celles des goals ni
   refusés ni arrêtés.
+
+## D-234 — Applications compilées : React, TypeScript, npm (2026-12-13, tranche 22)
+
+Retour de Teo : une application doit pouvoir dépasser HTML, CSS et JavaScript sans outil.
+
+- **Deux formes** : « index.html » pour une page simple, comme avant ; « src/main.tsx » pour le reste. Felis écrit alors
+  la page. Les consignes données par `begin_artifact` disent quand choisir l'une ou l'autre.
+- **Compilation par felis**, avec `esbuild` (MIT) appelé par son API, et `tailwindcss` 4 (MIT) par `compile()`. Aucun
+  code de l'application ni d'un paquet ne s'exécute pendant la compilation, et le compilateur ne résout rien sur le
+  disque : chaque import passe par notre résolution.
+- **Paquets npm** : déclarés dans « package.json » à une version exacte, téléchargés par le serveur depuis `esm.sh`
+  seulement, puis intégrés au script. L'application publiée ne dépend donc d'aucun CDN. React 19 est fourni, en un seul
+  exemplaire. Écarté : `npm install` par application (disque, scripts d'installation).
+- **Au moment de publier** : ce qui ne compile pas est refusé avec le fichier et la ligne, et l'agent corrige (D-125).
+- **Gardé** : seul le résultat de la version courante (`artifact_build`) ; une ancienne version est recompilée quand on
+  l'ouvre. Les sources restent la référence (D-119).
+- **Coût** : publier une application React demande l'accès à `esm.sh` ; l'ouvrir, non. `esbuild` reste dans l'image.
+
+## D-235 — Le serveur d'une application (2026-12-13, tranche 22)
+
+- **Forme** : les fonctions exportées par « server.ts », appelées depuis la page par `felis.api.nom(entrée)`. Elles
+  reçoivent `{ db, user, id }`. Pas de routes ni de serveur HTTP à écrire.
+- **Données** : une base SQLite par application (`data/artifact-data/<id>.db`, 50 Mo au plus), créée par
+  « migrations/*.sql ». Elle survit aux versions et disparaît avec l'artefact. Une migration appliquée ne change plus.
+- **Isolement, en deux couches** : le code tourne dans QuickJS compilé en WebAssembly (`quickjs-emscripten`, MIT), sans
+  réseau, fichiers ni API de Node ; et QuickJS dans un processus à part, sans variables d'environnement, lancé avec
+  `--permission` (ni réseau ni sous-processus). Un thread ne suffisait pas : une requête SQL sans fin y survit à son
+  arrêt et garde la base verrouillée. Le processus, lui, est tué.
+- **SQL** : `setAuthorizer` refuse ATTACH, VACUUM INTO, PRAGMA, les transactions et la table des migrations. Chaque appel
+  est une transaction, annulée si la fonction lève une erreur.
+- **Limites** : 1 s de code, 5 s en tout, 64 Mo de mémoire, 256 ko en entrée, 1 Mo en sortie, 300 appels par minute et
+  par application pour les visiteurs sans compte. Les appels passent un par un, toutes applications confondues.
+- **Qui peut appeler** : qui peut ouvrir l'application, visiteurs d'un lien public compris (`user` vaut alors `null`).
+  C'est à « server.ts » de vérifier ; les consignes le disent à l'agent.
+- **Vignettes** : leurs appels sont exécutés puis annulés, pour qu'ouvrir la liste n'écrive rien.
+- **Pas fait** : appels réseau sortants, secrets du coffre, tâches planifiées.
+
+## D-236 — Créer un artefact depuis sa page (2026-12-13)
+
+La page « Artefacts » n'était qu'une liste : il fallait aller dans une conversation pour en créer un.
+
+- **Demander** : le genre (application, design), l'agent et ce qu'on veut. La demande ouvre une
+  conversation privée neuve avec cet agent et y part comme un message ordinaire, qui dit le genre en toutes lettres :
+  ni droit ni outil nouveau, et la suite se lit et se reprend comme d'habitude.
+- **Design vierge** : `POST /api/threads/:id/designs` crée un design d'un seul plan vide (ordinateur, téléphone, A4,
+  carré), avec ses jetons, sans appel de modèle. Il naît dans une conversation neuve avec l'agent choisi, pour pouvoir
+  lui demander la suite. Son auteur est vide (`authorMemberId` nul) : un humain l'a fait. Sa visibilité suit la
+  règle des autres (`bornVisible`, D-121, D-230).
+- **Aperçus réels** : la liste donne l'adresse signée de chaque artefact (D-120) et la page l'affiche en petit. Un
+  aperçu ne tourne que près de l'écran, sans fenêtre ni téléchargement, et son pont ne répond qu'aux lectures :
+  afficher la liste ne consomme aucun crédit et n'écrit aucune donnée.
+- **Ouvrir** : une vignette ouvre l'artefact dans l'application, à côté de sa conversation, si on y a accès ; sinon seul,
+  à `/a/<slug>`.
+- **Place** : la création occupe la page ; les artefacts récents tiennent sur une rangée en bas, et « Tout voir » ouvre
+  la bibliothèque entière, avec ses filtres et sa recherche (retour de Teo).

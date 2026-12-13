@@ -48,14 +48,73 @@
     "workspace": "Membres",
     "public": "Public"
   },
+  "create": {
+    "heading": "Que veux-tu créer ?",
+    "kindLabel": "Ce que tu veux créer",
+    "kind": {
+      "app": "Application",
+      "design": "Design"
+    },
+    "fieldLabel": "Décris ce que tu veux créer",
+    "placeholder": {
+      "app": "Décris l'application : à quoi elle sert, ce qu'on y voit, ce qu'on y fait…",
+      "design": "Décris le design : l'écran, l'affiche ou la présentation, le style, les textes…"
+    },
+    "agentLabel": "Créé par",
+    "send": "Créer",
+    "noAgent": "Il faut un agent pour créer un artefact.",
+    "newAgent": "Créer un agent",
+    "ask": {
+      "app": "Crée une application :\n\n{{text}}",
+      "design": "Crée un design :\n\n{{text}}"
+    },
+    "blank": "Vierge · {{w}} × {{h}}",
+    "formats": {
+      "desktop": "Ordinateur",
+      "phone": "Téléphone",
+      "page": "Page A4",
+      "square": "Carré"
+    },
+    "untitled": {
+      "desktop": "Design ordinateur",
+      "phone": "Design téléphone",
+      "page": "Page A4",
+      "square": "Design carré"
+    },
+    "ideas": {
+      "tracker": {
+        "title": "Suivi",
+        "hint": "Dépenses, habitudes",
+        "text": "Un suivi de mes dépenses : j'ajoute un montant et une catégorie, je vois le total du mois et la répartition."
+      },
+      "landing": {
+        "title": "Page de présentation",
+        "hint": "Projet, événement",
+        "text": "Une page de présentation pour mon projet : un titre fort, ce que ça apporte, et un moyen de me contacter."
+      },
+      "dashboard": {
+        "title": "Tableau de bord",
+        "hint": "Des chiffres en graphiques",
+        "text": "Un tableau de bord à partir de chiffres que je colle : les totaux, l'évolution dans le temps et un classement."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "hint": "Pour réviser ou s'amuser",
+        "text": "Un quiz de dix questions sur un sujet de mon choix, avec le score et les bonnes réponses à la fin."
+      }
+    }
+  },
   "list": {
     "title": "Artefacts",
     "all": "Tous",
     "apps": "Applications",
     "designs": "Designs",
-    "empty": "Aucun artefact pour l'instant. Demande à un agent une application ou un design : il apparaîtra ici.",
-    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
-    "private": "message privé"
+    "private": "message privé",
+    "search": "Rechercher un artefact",
+    "noMatch": "Aucun artefact ne correspond.",
+    "seeAll": "Tout voir",
+    "collapse": "Réduire",
+    "recent": "Récents"
   },
   "public": {
     "signIn": "Cet artefact est réservé aux membres de son workspace.",

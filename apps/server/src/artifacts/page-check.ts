@@ -3,6 +3,7 @@ import type { ArtifactFile, Locale } from "@felis/shared";
 import { Parser } from "htmlparser2";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
+import { appEntry } from "./app/app-source.ts";
 import {
   cdnHosts,
   checkScript,
@@ -194,7 +195,10 @@ export function checkPages(files: ArtifactFile[]): void {
     for (const path of found.modules) modules.add(path);
     mapped.push(...found.mapped);
   }
+  const compiled = byPath.has(appEntry);
   for (const file of files) {
+    // Compiled, they are checked by the compiler (D-234).
+    if (compiled && file.path.startsWith("src/")) continue;
     if (/\.(m?js)$/.test(file.path)) {
       const module =
         file.path.endsWith(".mjs") ||

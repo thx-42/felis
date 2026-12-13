@@ -48,14 +48,73 @@
     "workspace": "Mitglieder",
     "public": "Öffentlich"
   },
+  "create": {
+    "heading": "Was möchtest du erstellen?",
+    "kindLabel": "Was du erstellen möchtest",
+    "kind": {
+      "app": "App",
+      "design": "Design"
+    },
+    "fieldLabel": "Beschreibe, was du erstellen möchtest",
+    "placeholder": {
+      "app": "Beschreibe die App: wofür sie da ist, was sie zeigt, was man damit macht…",
+      "design": "Beschreibe das Design: Bildschirm, Plakat oder Präsentation, Stil, Texte…"
+    },
+    "agentLabel": "Erstellt von",
+    "send": "Erstellen",
+    "noAgent": "Um ein Artefakt zu erstellen, braucht es einen Agenten.",
+    "newAgent": "Agenten erstellen",
+    "ask": {
+      "app": "Erstelle eine App:\n\n{{text}}",
+      "design": "Erstelle ein Design:\n\n{{text}}"
+    },
+    "blank": "Leer · {{w}} × {{h}}",
+    "formats": {
+      "desktop": "Computer",
+      "phone": "Telefon",
+      "page": "A4-Seite",
+      "square": "Quadrat"
+    },
+    "untitled": {
+      "desktop": "Computer-Design",
+      "phone": "Telefon-Design",
+      "page": "A4-Seite",
+      "square": "Quadratisches Design"
+    },
+    "ideas": {
+      "tracker": {
+        "title": "Tracker",
+        "hint": "Ausgaben, Routinen",
+        "text": "Ein Tracker für meine Ausgaben: Ich trage Betrag und Kategorie ein und sehe die Monatssumme und die Verteilung."
+      },
+      "landing": {
+        "title": "Landingpage",
+        "hint": "Projekt, Event",
+        "text": "Eine Landingpage für mein Projekt: eine starke Überschrift, der Nutzen und eine Kontaktmöglichkeit."
+      },
+      "dashboard": {
+        "title": "Dashboard",
+        "hint": "Zahlen als Diagramme",
+        "text": "Ein Dashboard aus Zahlen, die ich einfüge: Summen, Entwicklung über die Zeit und eine Rangliste."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "hint": "Zum Lernen oder zum Spaß",
+        "text": "Ein Quiz mit zehn Fragen zu einem Thema meiner Wahl, mit Punktzahl und richtigen Antworten am Ende."
+      }
+    }
+  },
   "list": {
     "title": "Artefakte",
     "all": "Alle",
     "apps": "Apps",
     "designs": "Designs",
-    "empty": "Noch kein Artefakt. Bitte einen Agenten um eine App oder ein Design: es erscheint dann hier.",
-    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
-    "private": "private Nachricht"
+    "private": "private Nachricht",
+    "search": "Artefakt suchen",
+    "noMatch": "Kein passendes Artefakt.",
+    "seeAll": "Alle ansehen",
+    "collapse": "Weniger anzeigen",
+    "recent": "Zuletzt"
   },
   "public": {
     "signIn": "Dieses Artefakt ist für die Mitglieder seines Workspace.",

@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { defaultLocale } from "@felis/shared";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
+import { sweepAppData } from "./artifacts/app/backend.ts";
 import { announceSetup } from "./auth/announce-setup.ts";
 import { createAuth } from "./auth/auth.ts";
 import { createSetup } from "./auth/setup.ts";
@@ -85,6 +86,7 @@ try {
   const setup = createSetup(db);
   const auth = createAuth({ db, origin, secret });
   const vapid = await loadVapid(dataDir, origin);
+  await sweepAppData(db, dataDir);
   const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
   // Set right after the spawner starts, before any spawner can connect.
   let gitAccess: GitAccess | undefined;

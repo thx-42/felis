@@ -77,6 +77,7 @@ export function createApp({
         auth,
         key: api.artifactKey,
         origin: api.origin,
+        dataDir: api.dataDir,
         models: api,
       }),
     );
