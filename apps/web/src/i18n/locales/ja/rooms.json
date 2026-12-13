@@ -302,6 +302,7 @@
     "every": "間隔（分）",
     "from": "開始",
     "to": "終了",
+    "launchGoals": "確認なしでゴールを開始",
     "manages": "配下を管理できます",
     "approvals": "承認を求められています：",
     "approve": {

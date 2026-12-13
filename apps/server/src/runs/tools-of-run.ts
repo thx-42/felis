@@ -1,0 +1,27 @@
+import type { AgentHeader } from "@felis/shared";
+import { goalOfThread } from "../goals/goal-rows.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
+import type { McpRunTool } from "./mcp-catalog.ts";
+import { projectsOfRun } from "./project-actions.ts";
+import type { ToolsOf } from "./tools.ts";
+import { toolsOffIn } from "./tools-off.ts";
+
+/** What decides the tools a run is offered, whatever its engine. */
+export function toolsOfRun(
+  deps: ExecuteDeps,
+  job: Job,
+  agent: { header: AgentHeader; mcp?: McpRunTool[] | undefined },
+): ToolsOf {
+  const { db } = deps;
+  return {
+    ...agent,
+    computersOnline: deps.computers !== undefined,
+    locale: workspaceLocale(db, job.workspaceId),
+    toolsOff: toolsOffIn(db, job.threadId),
+    projects: projectsOfRun(deps, job).length > 0,
+    spawner: deps.projects !== undefined,
+    mac: deps.mac?.available(),
+    goal: goalOfThread(db, job.threadId) !== undefined,
+  };
+}

@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CardSessions } from "../code/card-sessions.tsx";
+import { CardGoal } from "../goals/card-goal.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
@@ -157,6 +158,7 @@ function PanelContent({
           onChange={(description) => update({ description })}
           onEditingChange={onDescriptionEdit}
         />
+        <CardGoal workspaceId={workspaceId} card={card} />
         <CardSessions workspaceId={workspaceId} card={card} />
         <CardActivity
           activity={card.activity}

@@ -14,6 +14,8 @@ import {
 import { boardTool, boardToolNames } from "../board/board-tools.ts";
 import { scheduleCardWakes } from "../board/card-wakes.ts";
 import { roomTool, roomToolNames } from "../chat/room-tools.ts";
+import { goalTeamToolNames, goalToolNames } from "../goals/goal-tool-input.ts";
+import { goalTool, isGoalTool } from "../goals/goal-tools.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
@@ -65,6 +67,8 @@ export function isLookup(name: string): boolean {
     ...boardToolNames,
     ...roomToolNames,
     ...artifactToolNames,
+    ...goalToolNames,
+    ...goalTeamToolNames,
     findToolsName,
   ].includes(name);
 }
@@ -140,6 +144,9 @@ async function answer(
       });
     }
     return { text: done.text, failed: done.failed };
+  }
+  if (isGoalTool(call.toolName)) {
+    return goalTool(where, call.toolName, call.input);
   }
   if (roomToolNames.includes(call.toolName)) {
     return roomTool(where, call.toolName, call.input);

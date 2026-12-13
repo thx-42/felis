@@ -7,6 +7,7 @@ import {
   handleSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
+import { goalCardSchema } from "./goal.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
 import {
   customResourcesSchema,
@@ -254,6 +255,7 @@ export const cardSchema = z.discriminatedUnion("kind", [
   uiCardSchema,
   htmlCardSchema,
   handoverCardSchema,
+  goalCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({

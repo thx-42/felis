@@ -17,6 +17,11 @@ import { artifactToolSpecs } from "../artifacts/artifact-specs.ts";
 import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
 import { roomToolNames, roomToolSpecs } from "../chat/room-tools.ts";
+import {
+  goalTeamToolNames,
+  goalToolNames,
+  goalToolSpecs,
+} from "../goals/goal-tool-input.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import {
   libraryToolNames,
@@ -178,6 +183,7 @@ export type ToolsOf = {
   /** Projects can run here (a spawner): the agent may propose one. */
   spawner?: boolean | undefined;
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
+  goal?: boolean | undefined; // the run is a turn of a goal (D-232)
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -190,6 +196,7 @@ export function toolsFor({
   projects,
   spawner,
   mac,
+  goal,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -209,6 +216,7 @@ export function toolsFor({
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
     ...artifactToolSpecs(locale),
+    ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
   };
 }
@@ -240,6 +248,8 @@ export function runsInLoop(name: string): boolean {
     ...boardToolNames,
     ...roomToolNames,
     ...artifactToolNames,
+    ...goalToolNames,
+    ...goalTeamToolNames,
     findToolsName,
     delegateToolName,
     ...projectToolNames,

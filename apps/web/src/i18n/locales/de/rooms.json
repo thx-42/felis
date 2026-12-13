@@ -302,6 +302,7 @@
     "every": "Alle (Minuten)",
     "from": "Von",
     "to": "Bis",
+    "launchGoals": "Startet seine Goals, ohne zu fragen",
     "manages": "Darf seine Untergebenen führen",
     "approvals": "Deine Zustimmung wird erbeten:",
     "approve": {

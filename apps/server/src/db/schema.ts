@@ -143,6 +143,8 @@ export const thread = sqliteTable("thread", {
   workflowRunId: text("workflow_run_id"),
   /** An agent's own hidden thread, where its heartbeat runs (D-087). */
   hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+  /** A goal's hidden thread: it stays one once the goal is gone (D-232). */
+  forGoal: integer("for_goal", { mode: "boolean" }).notNull().default(false),
   /** A workflow's agent node unticked « with its tools »: it only answers. */
   toolsOff: integer("tools_off", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
@@ -257,6 +259,7 @@ export const event = sqliteTable(
         "run.failed",
         "message.created",
         "message.deleted",
+        "goal.changed",
         "thread.created",
       ],
     }).notNull(),
@@ -268,7 +271,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'goal.changed', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],
@@ -278,6 +281,7 @@ export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
+export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";

@@ -220,7 +220,11 @@ export function useMentionMenu(input: {
   const skills = useSkillList(source?.workspaceId ?? "", trigger?.char === "$");
   const items =
     trigger && source && closedAt !== text
-      ? itemsFor(trigger, source, skills.data ?? []).slice(0, limit)
+      ? itemsFor(trigger, source, skills.data ?? []).slice(
+          0,
+          // The commands are few and the menu scrolls: none stays hidden.
+          trigger.char === "/" ? commands.length : limit,
+        )
       : [];
   const open = items.length > 0;
   const current = Math.min(active, items.length - 1);

@@ -13,6 +13,7 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "../runs/execute.ts";
+import { goalSender } from "./goal-notice.ts";
 import type { PushNotice } from "./pusher.ts";
 
 type Pusher = { notifyUser(userId: string, notice: PushNotice): Promise<void> };
@@ -153,6 +154,7 @@ function lastText(
  */
 export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
   const { db, pusher } = deps;
+  const { goal, goalAsks } = goalSender(db, pusher);
   function send(
     userId: string | undefined,
     threadId: string,
@@ -205,11 +207,13 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
   return {
     spoke,
     guardBlocked,
+    goal,
     onTurn(job: Job, status: "done" | "waiting"): void {
       if (status === "done") {
         spoke(job.threadId, job.agentMemberId);
         return;
       }
+      if (goalAsks(job)) return;
       const place = placeOf(db, job.threadId);
       if (!place || place.hidden || place.workflowRunId) return;
       const locale = workspaceLocale(db, job.workspaceId);

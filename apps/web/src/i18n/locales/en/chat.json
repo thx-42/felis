@@ -264,6 +264,7 @@
     "new": "A new session; its name may follow",
     "temp": "A temporary thread, deleted when you leave it",
     "plan": "A plan first: the agent only acts once started",
+    "goal": "A goal: the agent works until it is reached",
     "usage": "The agent’s quotas and tokens (seen by you only)",
     "stats": "This thread’s figures (seen by you only)",
     "clear": "Start over in a new session",

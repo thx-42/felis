@@ -27,6 +27,7 @@ import { loginRoute } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
+import { GoalPage } from "./goals/goal-page.tsx";
 import { api } from "./lib/api.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
@@ -172,6 +173,18 @@ const workflowsRoute = createRoute({
   component: WorkflowsRoute,
 });
 
+function GoalRoute() {
+  const { workspaceId, goalId } = useParams({ strict: false });
+  if (workspaceId === undefined || goalId === undefined) return null;
+  return <GoalPage key={goalId} workspaceId={workspaceId} goalId={goalId} />;
+}
+
+const goalRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/goals/$goalId",
+  component: GoalRoute,
+});
+
 const agentTalksRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/agent-talks",
@@ -231,6 +244,7 @@ const routeTree = rootRoute.addChildren([
     orgRoute,
     agendaRoute,
     boardRoute,
+    goalRoute,
     libraryRoute,
     artifactsRoute(appRoute),
     ...projectsRoute(appRoute),

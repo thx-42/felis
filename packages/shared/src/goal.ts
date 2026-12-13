@@ -1,0 +1,141 @@
+import { z } from "zod";
+import { cardAssigneeSchema, cardTitleSchema } from "./board.ts";
+import { goalPauseSchema, goalStatusSchema } from "./goal-state.ts";
+
+/**
+ * A goal (D-232): an objective, criteria that say when it is reached, someone
+ * in charge, and a number of turns it may take.
+ */
+
+export const goalObjectiveSchema = z.string().trim().min(1).max(4000);
+export const goalCriterionTextSchema = z.string().trim().min(1).max(300);
+export const goalCriteriaSchema = z
+  .array(goalCriterionTextSchema)
+  .min(1)
+  .max(8);
+export const goalTurnsSchema = z.int().min(1).max(500);
+export const defaultGoalTurns = 40;
+
+export const goalCriterionSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  met: z.boolean(),
+  /** What the check found, when it was not met. */
+  note: z.string().nullable(),
+});
+
+/** One agent's share: the goal itself, or a part its chief handed out. */
+export const goalPartSchema = z.object({
+  id: z.string(),
+  parentId: z.string().nullable(),
+  title: z.string(),
+  objective: z.string(),
+  criteria: z.array(goalCriterionSchema),
+  memberId: z.string(),
+  status: goalStatusSchema,
+  working: z.boolean(),
+  /** The conversation where it waits for a human, and whether it is the viewer. */
+  asks: z.object({ threadId: z.string(), mine: z.boolean() }).nullable(),
+  report: z.string().nullable(),
+});
+
+export const goalMessageSchema = z.object({
+  id: z.string(),
+  memberId: z.string(),
+  body: z.string(),
+  at: z.iso.datetime(),
+});
+
+/** What the agents of a goal settled together. */
+export const goalAgreementSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  body: z.string(),
+  byMemberId: z.string(),
+  /** The chief settled it: nobody else has to accept. */
+  decided: z.boolean(),
+  parties: z.array(z.object({ memberId: z.string(), accepted: z.boolean() })),
+});
+
+export const goalDetailSchema = z.object({
+  id: z.string(),
+  workspaceId: z.string(),
+  cardId: z.string().nullable(),
+  groupId: z.string().nullable(),
+  createdByMemberId: z.string(),
+  /**
+   * The agent the viewer may let launch its goals without asking: the one that
+   * set this goal. Null when there is nobody to trust, or it is not theirs.
+   */
+  trustMemberId: z.string().nullable(),
+  paused: goalPauseSchema.nullable(),
+  error: z.string().nullable(),
+  turnsUsed: z.int(),
+  maxTurns: z.int(),
+  /** The goal itself first, then its parts in the order they were given. */
+  parts: z.array(goalPartSchema).min(1),
+  messages: z.array(goalMessageSchema),
+  agreements: z.array(goalAgreementSchema),
+  /** The viewer may launch, change, pause and stop it. */
+  mayManage: z.boolean(),
+});
+
+/** A card under a message: the goal as it was proposed, read live by its id. */
+export const goalCardSchema = z.object({
+  kind: z.literal("goal"),
+  goalId: z.string().min(1).max(64),
+  title: z.string(),
+  objective: z.string(),
+  criteria: z.array(z.string()),
+});
+
+const goalFields = {
+  title: cardTitleSchema,
+  objective: goalObjectiveSchema,
+  criteria: goalCriteriaSchema,
+  maxTurns: goalTurnsSchema,
+  /** An agent, or a group whose chief takes it on. */
+  assignee: cardAssigneeSchema,
+};
+
+/** A human makes a goal of a card, and launches it. */
+export const createGoalSchema = z.strictObject({
+  cardId: z.string().min(1),
+  ...goalFields,
+});
+
+export const updateGoalSchema = z.strictObject(goalFields).partial();
+
+export const draftGoalSchema = z.strictObject({
+  text: z.string().trim().min(1).max(8000),
+  agentMemberId: z.string().min(1),
+});
+
+export const goalDraftSchema = z.object({
+  title: cardTitleSchema,
+  objective: goalObjectiveSchema,
+  criteria: goalCriteriaSchema,
+});
+
+export const launchGoalSchema = z.strictObject({
+  /** From now on the agent that set it launches its goals without asking. */
+  always: z.boolean().optional(),
+});
+
+export const resumeGoalSchema = z.strictObject({
+  addTurns: goalTurnsSchema.optional(),
+});
+
+export const goalWordSchema = z.strictObject({
+  body: z.string().trim().min(1).max(8000),
+});
+
+export type GoalCriterion = z.infer<typeof goalCriterionSchema>;
+export type GoalPart = z.infer<typeof goalPartSchema>;
+export type GoalMessage = z.infer<typeof goalMessageSchema>;
+export type GoalAgreement = z.infer<typeof goalAgreementSchema>;
+export type GoalDetail = z.infer<typeof goalDetailSchema>;
+export type GoalCard = z.infer<typeof goalCardSchema>;
+export type CreateGoal = z.infer<typeof createGoalSchema>;
+export type UpdateGoal = z.infer<typeof updateGoalSchema>;
+export type GoalDraft = z.infer<typeof goalDraftSchema>;

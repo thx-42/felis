@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { goalSummarySchema } from "./goal-state.ts";
 
 /** A workspace's task board, as Trello's: columns of cards (D-132). */
 
@@ -49,6 +50,8 @@ export const boardCardSchema = z.object({
   comments: z.number().int(),
   /** The sessions opened from it, newest first; none for most cards. */
   sessions: z.array(cardSessionSchema),
+  /** What its agents are after, when someone made it a goal (D-232). */
+  goal: goalSummarySchema.nullable(),
   archived: z.boolean(),
   createdByMemberId: z.string(),
   updatedAt: z.iso.datetime(),

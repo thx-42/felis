@@ -53,6 +53,7 @@ export function visitorHeader(header: AgentHeader): AgentHeader {
     reportsTo: _reportsTo,
     directLine: _directLine,
     manageReports: _manageReports,
+    launchGoals: _launchGoals,
     ...rest
   } = header;
   return rest;

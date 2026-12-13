@@ -3,6 +3,7 @@ import { contextMessages } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
 import { member, provider, user, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { goalOf, goalOfThread } from "../goals/goal-rows.ts";
 
 export type ProviderRow = typeof provider.$inferSelect;
 
@@ -38,6 +39,11 @@ export function ownerOf(db: Database, source: ProviderRow) {
  * typing them, so they do not count. Nobody when agents work on their own.
  */
 export function speakerIn(db: Database, threadId: string): string | undefined {
+  // A goal works for whoever launched it, though nobody speaks there (D-232).
+  const working = goalOfThread(db, threadId);
+  if (working) {
+    return goalOf(db, working.rootId)?.requesterUserId ?? undefined;
+  }
   const spoken = contextMessages(db, threadId).filter((entry) => !entry.hidden);
   if (spoken.length === 0) return undefined;
   const humans = new Map(

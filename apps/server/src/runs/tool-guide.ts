@@ -62,6 +62,14 @@ export function cardAsText(card: Card, locale: Locale): string {
       : asked;
   }
   if (card.kind === "ui") return uiAsText(card, locale);
+  if (card.kind === "goal") {
+    return translate(locale, "goals:model.card", {
+      id: card.goalId,
+      title: card.title,
+      objective: card.objective,
+      criteria: card.criteria.map((one) => `- ${one}`).join("\n"),
+    });
+  }
   if (card.kind === "workflow") {
     return translate(locale, "runs:guide.card.workflow", {
       id: card.proposalId,

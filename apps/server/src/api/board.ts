@@ -15,6 +15,7 @@ import {
   boardsOf,
   createBoard,
   deleteBoard,
+  requireDeletable,
   updateBoard,
 } from "../board/board-boards.ts";
 import {
@@ -33,6 +34,10 @@ import { cardIndex, readBoard, readCard } from "../board/board-read.ts";
 import { scheduleCardWakes } from "../board/card-wakes.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { tellGoal } from "../goals/goal-human.ts";
+import { openGoalOnCard, openGoalsIn } from "../goals/goal-store.ts";
+import { managesGoal } from "../goals/goal-view.ts";
+import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -50,7 +55,7 @@ const boardsBody = (db: Database, workspaceId: string) => ({
   boards: boardsOf(db, workspaceId),
 });
 
-function boardRoutesOf(db: Database) {
+function boardRoutesOf(db: Database, runs: RunService) {
   const seat = (context: BoardContext) => seatOf(db, context);
   return new Hono<SessionEnv>()
     .get(`${base}/boards`, (context) =>
@@ -75,9 +80,15 @@ function boardRoutesOf(db: Database) {
         return context.json(boardsBody(db, ws));
       },
     )
-    .delete(`${base}/boards/:boardId`, (context) => {
+    .delete(`${base}/boards/:boardId`, async (context) => {
       const ws = seat(context).workspaceId;
-      deleteBoard(db, ws, context.req.param("boardId"));
+      const boardId = context.req.param("boardId");
+      requireDeletable(db, ws, boardId);
+      // Its goals go with its cards: their agents stop first.
+      for (const goal of openGoalsIn(db, { boardId })) {
+        await runs.goals.stop(goal);
+      }
+      deleteBoard(db, ws, boardId);
       return context.json(boardsBody(db, ws));
     })
     .get(`${base}/boards/:boardId`, (context) => {
@@ -199,7 +210,7 @@ function cardRoutes(db: Database) {
     );
 }
 
-function cardTailRoutes(db: Database) {
+function cardTailRoutes(db: Database, runs: RunService) {
   const seat = (context: BoardContext) => seatOf(db, context);
   return new Hono<SessionEnv>()
     .post(
@@ -215,14 +226,23 @@ function cardTailRoutes(db: Database) {
           context.req.valid("json").body,
         );
         const card = readCard(db, me.workspaceId, context.req.param("cardId"));
-        // A human's word reaches the agents on the card.
-        wake(db, me, card.id, card.assignees, "comment");
+        // A human's word reaches the agents on the card, or on its goal.
+        const { userId } = context.var;
+        const goal = openGoalOnCard(db, card.id);
+        if (!goal) wake(db, me, card.id, card.assignees, "comment");
+        else if (managesGoal(db, goal, { memberId: me.id, userId })) {
+          tellGoal(db, goal, me.id, context.req.valid("json").body);
+          runs.goals.changed(goal);
+          runs.goals.pump();
+        }
         return context.json(card, 201);
       },
     )
-    .delete(`${base}/board/cards/:cardId`, (context) => {
+    .delete(`${base}/board/cards/:cardId`, async (context) => {
       const ws = seat(context).workspaceId;
       const card = readCard(db, ws, context.req.param("cardId"));
+      const goal = openGoalOnCard(db, card.id);
+      if (goal) await runs.goals.stop(goal);
       deleteCard(db, ws, card.id);
       return context.json(readBoard(db, ws, card.boardId, false));
     });
@@ -233,10 +253,10 @@ function cardTailRoutes(db: Database) {
  * D-133). Writes on a board answer with the list or the whole board; writes on
  * a card with the card.
  */
-export function boardRoutes(db: Database) {
+export function boardRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
-    .route("/", boardRoutesOf(db))
+    .route("/", boardRoutesOf(db, runs))
     .route("/", columnRoutes(db))
     .route("/", cardRoutes(db))
-    .route("/", cardTailRoutes(db));
+    .route("/", cardTailRoutes(db, runs));
 }

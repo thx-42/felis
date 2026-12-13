@@ -186,6 +186,11 @@ async function handleRequest(
     );
     const [script] = at < 0 ? [] : control.scripts.splice(at, 1);
     if (!script) throw new Error(`Aucun scénario prévu pour ${path}.`);
+    // A question asked apart, such as whether a goal is reached, in one piece.
+    if (!body.includes('"stream":true')) {
+      answerWithoutStream(response, script.chunks.join(""));
+      return;
+    }
     await streamScript(response, script, control, call.body);
     return;
   }

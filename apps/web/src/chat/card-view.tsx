@@ -1,5 +1,6 @@
 import type { Card } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
 import { HtmlCardView } from "./html-card.tsx";
@@ -68,6 +69,10 @@ export function CardView({
         proposerAgentId={context.agentId}
       />
     );
+  }
+  if (card.kind === "goal") {
+    if (context.workspaceId === undefined) return null;
+    return <GoalCardView card={card} workspaceId={context.workspaceId} />;
   }
   if (card.kind === "workflow") {
     if (context.workspaceId === undefined) return null;

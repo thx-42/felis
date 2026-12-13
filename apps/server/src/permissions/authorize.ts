@@ -1,52 +1,8 @@
 import type { AgentHeader, SessionMode, ToolPermission } from "@felis/shared";
+import type { AgentAction } from "./actions.ts";
+import { goalVerdict } from "./goal-verdict.ts";
 
-export type AgentAction =
-  | "choices.ask"
-  | "profile.propose"
-  | "mcp.propose"
-  | "project.propose"
-  | "ui.show"
-  | "user.ask"
-  | "skill.read"
-  | "skill.write"
-  | "self.edit"
-  | "computer.read"
-  | "computer.write"
-  | "computer.exec"
-  /** The Mac's screen; the person consents at the Mac, per session (D-198). */
-  | "computer.host"
-  | "mcp.call"
-  | "task.delegate"
-  | "workflow.read"
-  | "workflow.draft"
-  | "workflow.propose"
-  | "message.post"
-  | "workflow.move"
-  | "wakeup.schedule"
-  | "event.read"
-  | "event.create"
-  | "event.delete"
-  | "memory.read"
-  | "memory.write"
-  | "library.read"
-  | "library.write"
-  | "board.read"
-  | "room.read"
-  | "room.write"
-  | "board.write"
-  | "board.assign"
-  | "artifact.read"
-  | "artifact.write"
-  | "agent.create"
-  | "agent.propose"
-  | "agent.update"
-  | "agent.retire"
-  | "agent.message"
-  | "secret.list"
-  | "project.read"
-  | "project.write"
-  | "project.exec"
-  | "project.push";
+export type { AgentAction } from "./actions.ts";
 
 export type Verdict = "allow" | "deny" | "ask";
 
@@ -59,7 +15,12 @@ export type PermissionRequest = {
   powers?:
     | Pick<
         AgentHeader,
-        "computer" | "access" | "mcp" | "delegates" | "manageReports"
+        | "computer"
+        | "access"
+        | "mcp"
+        | "delegates"
+        | "manageReports"
+        | "launchGoals"
       >
     | undefined;
   /** The server's tool an `mcp.call` is about. */
@@ -90,6 +51,11 @@ export type PermissionRequest = {
    * instead of the agent's own access (D-176). Only a human sets it.
    */
   mode?: SessionMode | undefined;
+  /**
+   * For `goal.*`: the goal it is a part of was already launched, or the target
+   * leads a group, so anyone may suggest it a goal.
+   */
+  goal?: { launched?: boolean; leads?: boolean } | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -247,6 +213,7 @@ function managerVerdict(request: PermissionRequest): Verdict {
  */
 export function authorize(request: PermissionRequest): Verdict {
   if (Object.hasOwn(managing, request.action)) return managerVerdict(request);
+  if (request.action.startsWith("goal.")) return goalVerdict(request);
   // Exchanges follow the org chart: its chief, its reports, its group (D-131).
   if (request.action === "agent.message") {
     const { reach, targetMemberId, actorMemberId } = request;

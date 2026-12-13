@@ -179,6 +179,7 @@ function runToEnd(
 function ended(deps: RunServiceDeps, job: Job): void {
   deps.naming?.after(job.threadId);
   deps.onRunEnded?.(job.agentMemberId);
+  deps.onJobEnded?.(job);
 }
 
 /** Takes the agent next in line in the thread, in order (D-048). */
@@ -189,6 +190,18 @@ function takeFirst(queues: Map<string, string[]>, threadId: string) {
   return agent;
 }
 
+/** A new turn reads all that was written: its agent leaves the line. */
+function newJob(
+  db: RunServiceDeps["db"],
+  queues: Map<string, string[]>,
+  [threadId, agent, requester]: [string, string, string | null | undefined],
+): Job {
+  const rest = (queues.get(threadId) ?? []).filter((one) => one !== agent);
+  if (rest.length > 0) queues.set(threadId, rest);
+  else queues.delete(threadId);
+  return createJob(db, threadId, agent, requester);
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
@@ -196,11 +209,11 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const held = createHeldAnswers();
 
   const start = (thread: string, agent: string, requester?: string | null) =>
-    launch(createJob(deps.db, thread, agent, requester), undefined);
+    launch(newJob(deps.db, followUps, [thread, agent, requester]), undefined);
 
-  /** Starts the next agent waiting its turn in the thread. */
+  /** Starts the next agent in line, unless a goal's turn took the thread. */
   function next(threadId: string): void {
-    if (held.release(threadId, resume)) return;
+    if (active.has(threadId) || held.release(threadId, resume)) return;
     const agent = takeFirst(followUps, threadId);
     if (agent !== undefined) start(threadId, agent);
   }
@@ -244,7 +257,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   /** The named agents answer one after the other, else the principal (D-048). */
   function respond(threadId: string, named: string[] = []): void {
     enqueue(threadId, named);
-    if (!active.has(threadId)) next(threadId);
+    next(threadId);
   }
 
   return {

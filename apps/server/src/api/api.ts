@@ -38,6 +38,7 @@ import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
@@ -124,6 +125,12 @@ function mountProviders(
     .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
 }
 
+/** The board, and the goals its cards may carry (D-132, D-232). */
+const taskRoutes = (deps: ApiDeps) =>
+  new Hono<SessionEnv>()
+    .route("/", boardRoutes(deps.db, deps.runs))
+    .route("/", goalRoutes(deps));
+
 /** The pairing route exists only when a computer can pair (D-174). */
 function withPairing(
   routes: Hono<SessionEnv>,
@@ -178,7 +185,7 @@ export function apiRoutes(
     .route("/", agentTalkRoutes(db))
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
-    .route("/", boardRoutes(db))
+    .route("/", taskRoutes(deps))
     .route("/", agendaRoutes(db))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))

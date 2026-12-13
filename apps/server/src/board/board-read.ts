@@ -8,6 +8,7 @@ import {
   type CardSession,
   cardActivitySchema,
   checklistCount,
+  type GoalSummary,
 } from "@felis/shared";
 import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
@@ -21,6 +22,7 @@ import {
   member,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { goalsOfCards } from "../goals/goal-view.ts";
 import { boardsOf, requireBoard } from "./board-boards.ts";
 import { columnsOf, ensureColumns, requireColumn } from "./board-columns.ts";
 import { sessionsOfCards } from "./card-sessions.ts";
@@ -98,6 +100,7 @@ function toCard(
   assignees: CardAssignee[],
   comments: number,
   sessions: CardSession[],
+  goal: GoalSummary | undefined,
 ): BoardCard {
   return {
     id: row.id,
@@ -109,6 +112,7 @@ function toCard(
     checklist: checklistCount(row.descriptionMd),
     comments,
     sessions,
+    goal: goal ?? null,
     archived: row.archivedAt !== null,
     createdByMemberId: row.createdByMemberId,
     updatedAt: new Date(row.updatedAt).toISOString(),
@@ -120,7 +124,8 @@ function extrasOf(db: Database, cardIds: string[]) {
   const assignees = new Map<string, CardAssignee[]>();
   const comments = new Map<string, number>();
   if (cardIds.length === 0) {
-    return { assignees, comments, sessions: new Map<string, CardSession[]>() };
+    const sessions = new Map<string, CardSession[]>();
+    return { assignees, comments, sessions, goals: goalsOfCards(db, []) };
   }
   const assigneeRows = db
     .select()
@@ -146,7 +151,8 @@ function extrasOf(db: Database, cardIds: string[]) {
   for (const row of commentRows) {
     comments.set(row.cardId, (comments.get(row.cardId) ?? 0) + 1);
   }
-  return { assignees, comments, sessions: sessionsOfCards(db, cardIds) };
+  const sessions = sessionsOfCards(db, cardIds);
+  return { assignees, comments, sessions, goals: goalsOfCards(db, cardIds) };
 }
 
 const compareKeys = (left: string, right: string): number =>
@@ -206,6 +212,7 @@ export function readBoard(
         extras.assignees.get(row.id) ?? [],
         extras.comments.get(row.id) ?? 0,
         extras.sessions.get(row.id) ?? [],
+        extras.goals.get(row.id),
       ),
     ),
   };
@@ -233,6 +240,7 @@ export function readCard(
       extras.assignees.get(cardId) ?? [],
       extras.comments.get(cardId) ?? 0,
       extras.sessions.get(cardId) ?? [],
+      extras.goals.get(cardId),
     ),
     activity,
   };

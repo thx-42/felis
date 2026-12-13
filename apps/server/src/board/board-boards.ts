@@ -118,16 +118,26 @@ export function updateBoard(
     .run();
 }
 
-/** The last board stays; its columns and cards go with it (cascade). */
+/** A board of the workspace that may go: the last one stays. */
+export function requireDeletable(
+  db: Database,
+  workspaceId: string,
+  boardId: string,
+) {
+  const target = requireBoard(db, workspaceId, boardId);
+  if (boardRows(db, workspaceId).length <= 1) {
+    throw new AppError("INVALID_REQUEST", "api:errors.boardLastBoard");
+  }
+  return target;
+}
+
+/** Its columns and cards go with it (cascade). */
 export function deleteBoard(
   db: Database,
   workspaceId: string,
   boardId: string,
 ): void {
-  const target = requireBoard(db, workspaceId, boardId);
-  if (boardRows(db, workspaceId).length <= 1) {
-    throw new AppError("INVALID_REQUEST", "api:errors.boardLastBoard");
-  }
+  const target = requireDeletable(db, workspaceId, boardId);
   db.delete(board).where(eq(board.id, target.id)).run();
 }
 

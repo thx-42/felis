@@ -42,6 +42,7 @@ function firstThread(db: Database, channelId: string): string {
   return row.id;
 }
 
+/** For someone who may open the agent: their private conversation with it. */
 export function openDm(
   db: Database,
   userId: string,
@@ -50,16 +51,25 @@ export function openDm(
   at?: string,
 ): DmResponse {
   const found = loadAgentForUser(db, userId, agentId);
-  const agentRow = { ...found, workspaceId: at ?? found.workspaceId };
-  const userMember = membership(db, agentRow.workspaceId, { userId });
-  const agentMember = membership(db, agentRow.workspaceId, { agentId });
+  return openDmAt(db, userId, agentId, at ?? found.workspaceId);
+}
+
+/** The same, once the caller checked that the agent works for this human. */
+export function openDmAt(
+  db: Database,
+  userId: string,
+  agentId: string,
+  workspaceId: string,
+): DmResponse {
+  const userMember = membership(db, workspaceId, { userId });
+  const agentMember = membership(db, workspaceId, { agentId });
 
   const existing = db
     .select({ id: channel.id })
     .from(channel)
     .where(
       and(
-        eq(channel.workspaceId, agentRow.workspaceId),
+        eq(channel.workspaceId, workspaceId),
         eq(channel.kind, "dm"),
         eq(channel.principalAgentMemberId, agentMember.id),
         eq(channel.dmMemberId, userMember.id),
@@ -75,12 +85,12 @@ export function openDm(
 
   const channelId = newId();
   const threadId = newId();
-  const locale = workspaceLocale(db, agentRow.workspaceId);
+  const locale = workspaceLocale(db, workspaceId);
   db.transaction((tx) => {
     tx.insert(channel)
       .values({
         id: channelId,
-        workspaceId: agentRow.workspaceId,
+        workspaceId,
         kind: "dm",
         principalAgentMemberId: agentMember.id,
         dmMemberId: userMember.id,
