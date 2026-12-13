@@ -77,6 +77,8 @@ jobs:
           echo "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/felis.p12"
           security import "$RUNNER_TEMP/felis.p12" -k "$keychain" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
+          # One path per word, on purpose.
+          # shellcheck disable=SC2046
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/felis.p12"
           # The certificate in the secret was made before the rename: its name is still "chagent".
@@ -90,7 +92,9 @@ jobs:
         run: |
           export FELIS_VERSION="${VERSION#v}"
           if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
-            export FELIS_UPDATE_PUBLIC_KEY="$(node scripts/sign-update.ts --public)"
+            # Apart from export, which would hide a failure and ship an app without its key.
+            FELIS_UPDATE_PUBLIC_KEY="$(node scripts/sign-update.ts --public)"
+            export FELIS_UPDATE_PUBLIC_KEY
           fi
           node scripts/build.ts
           node scripts/stage.ts
