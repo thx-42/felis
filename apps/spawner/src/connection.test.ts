@@ -9,6 +9,7 @@ const stops: (() => void)[] = [];
 
 afterEach(() => {
   for (const stop of stops.splice(0)) stop();
+  vi.useRealTimers();
 });
 
 async function listen(port: number): Promise<WebSocketServer> {
@@ -27,6 +28,7 @@ async function freePort(): Promise<number> {
 }
 
 function startSpawner(port: number, patienceMs?: number) {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
   const lines: { message: string; detail: unknown }[] = [];
   const stopping = new AbortController();
   stops.push(() => stopping.abort());
@@ -48,12 +50,20 @@ function startSpawner(port: number, patienceMs?: number) {
 const until = (check: () => void) =>
   vi.waitFor(check, { timeout: 8000, interval: 50 });
 
+// Only advance the backoff. Wait for the real socket to close before
+// checking the log or starting the next attempt.
+async function retryWhileOffline() {
+  vi.advanceTimersToNextTimer();
+  await until(() => expect(vi.getTimerCount()).toBe(1));
+}
+
 test("waits quietly for a server that is still starting", async () => {
   const port = await freePort();
   const lines = startSpawner(port);
   await until(() => expect(lines).toHaveLength(1));
-  await new Promise((resolve) => setTimeout(resolve, 1200));
+  await retryWhileOffline();
   await listen(port);
+  vi.advanceTimersToNextTimer();
   await until(() =>
     expect(lines.at(-1)?.message).toBe("Connected to the server."),
   );
@@ -66,8 +76,10 @@ test("waits quietly for a server that is still starting", async () => {
 
 test("warns once, with the cause, when the server stays away", async () => {
   const lines = startSpawner(await freePort(), 500);
-  await until(() => expect(lines).toHaveLength(2));
-  await new Promise((resolve) => setTimeout(resolve, 4500));
+  await until(() => expect(lines).toHaveLength(1));
+  await retryWhileOffline();
+  expect(lines).toHaveLength(2);
+  await retryWhileOffline();
   expect(lines).toHaveLength(2);
   expect(lines[1]?.detail).toMatchObject({ code: "ECONNREFUSED" });
 }, 15_000);

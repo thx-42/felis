@@ -3,7 +3,9 @@ name: CI
 on:
   pull_request:
   push:
-    branches-ignore: [main]
+    # Feature branches run on the PR merge result. Keep checking dev after merges.
+    branches: [dev]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,12 +15,17 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [static, 1/2, 2/2]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       # The agents' search tool and its tests run ripgrep.
-      - run: sudo apt-get install -y --no-install-recommends ripgrep
+      - if: matrix.suite != 'static'
+        run: sudo apt-get install -y --no-install-recommends ripgrep
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
@@ -28,4 +35,15 @@ jobs:
       # hook (lefthook) is skipped.
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm rebuild esbuild
-      - run: pnpm check
+      - if: matrix.suite == 'static'
+        run: pnpm run check:static
+      - if: matrix.suite != 'static'
+        run: pnpm test --shard=${{ matrix.suite }}
+
+  # Preserve the required check name and propagate every matrix failure.
+  check:
+    if: always()
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.verify.result }}" = success

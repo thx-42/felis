@@ -42,22 +42,15 @@ test("keeps the colour given at creation", async () => {
   expect(me.workspaces).toEqual([{ id, ...input, color: "#34d399" }]);
 });
 
-test("rejects a colour outside the palette", async () => {
-  const response = await server.browser.post("/api/workspaces", {
-    ...input,
-    color: "#000000",
-  });
-  expect(response.status).toBe(400);
-  expect(server.db.select().from(workspace).all()).toHaveLength(0);
-});
-
-test("rejects an unknown time zone", async () => {
-  const response = await server.browser.post("/api/workspaces", {
-    ...input,
-    timezone: "Mars/Olympus",
-  });
-  expect(response.status).toBe(400);
-  expect(server.db.select().from(workspace).all()).toHaveLength(0);
+test("rejects an invalid colour or time zone without creating a workspace", async () => {
+  for (const invalid of [{ color: "#000000" }, { timezone: "Mars/Olympus" }]) {
+    const response = await server.browser.post("/api/workspaces", {
+      ...input,
+      ...invalid,
+    });
+    expect(response.status, JSON.stringify(invalid)).toBe(400);
+    expect(server.db.select().from(workspace).all()).toHaveLength(0);
+  }
 });
 
 test("refuses anonymous requests", async () => {
