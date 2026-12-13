@@ -17,6 +17,7 @@ import {
   reopenGoal,
   tellGoal,
 } from "../goals/goal-human.ts";
+import { goalList } from "../goals/goal-list.ts";
 import { inChargeOf, requireAgent } from "../goals/goal-people.ts";
 import { type GoalRow, requireGoal } from "../goals/goal-rows.ts";
 import {
@@ -84,10 +85,14 @@ function answer(deps: Deps, row: GoalRow, viewer: Viewer) {
   );
 }
 
-/** A card becomes a goal, launched by the human who asks. */
+/** A human makes a goal, from a card or from nothing, and launches it. */
 function creationRoutes(deps: Deps) {
   const { db } = deps;
   return new Hono<SessionEnv>()
+    .get(base, (context) => {
+      const { workspaceId, viewer } = viewerOf(deps, context);
+      return context.json({ goals: goalList(db, workspaceId, viewer) });
+    })
     .post(`${base}/draft`, jsonBody(draftGoalSchema), async (context) => {
       const { workspaceId, viewer } = viewerOf(deps, context);
       const { agentMemberId, text } = context.req.valid("json");
@@ -102,8 +107,8 @@ function creationRoutes(deps: Deps) {
     .post(base, jsonBody(createGoalSchema), (context) => {
       const { workspaceId, viewer } = viewerOf(deps, context);
       const { cardId, assignee, ...input } = context.req.valid("json");
-      findCard(db, workspaceId, cardId);
-      if (openGoalOnCard(db, cardId)) {
+      if (cardId !== undefined) findCard(db, workspaceId, cardId);
+      if (cardId !== undefined && openGoalOnCard(db, cardId)) {
         throw new AppError("INVALID_REQUEST", "goals:errors.hasGoal");
       }
       const inCharge = inChargeOf(db, workspaceId, assignee);

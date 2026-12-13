@@ -173,7 +173,7 @@ test("nobody trusts another's agent, and the refusal launches nothing", async ()
   expect((await read(ws)).parts[0]?.status).toBe("approval");
 });
 
-test("its board deleted, a goal's agents stop", async () => {
+test("its board deleted, a goal goes on without its card", async () => {
   const { ws, seats } = await start({ Moka: [asks] });
   const base = `/api/workspaces/${ws}`;
   await browser().post(`${base}/boards`, { name: "Autre" });
@@ -203,5 +203,7 @@ test("its board deleted, a goal's agents stop", async () => {
     method: "DELETE",
   });
   expect(gone.status).toBe(200);
-  expect(runs().at(-1)?.status).toBe("cancelled");
+  expect(runs().at(-1)?.status).toBe("waiting");
+  const kept = await read(ws);
+  expect([kept.parts[0]?.status, kept.cardId]).toEqual(["active", null]);
 });

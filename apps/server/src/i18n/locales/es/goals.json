@@ -1,6 +1,6 @@
 {
   "errors": {
-    "notFound": "Este objetivo ya no existe: abre el que quieras desde el tablero.",
+    "notFound": "Este objetivo ya no existe: abre el que quieras desde la página Objetivos.",
     "noAgent": "Este agente ya no está disponible: confía el objetivo a otro.",
     "noChief": "Este grupo no tiene jefe: elige uno en el organigrama, o confía el objetivo a un agente.",
     "noHuman": "La persona para la que avanza este objetivo ya no está en el espacio de trabajo: detenlo y lanza otro.",

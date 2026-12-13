@@ -15,7 +15,6 @@ import { authorize } from "../permissions/authorize.ts";
 import { postText } from "../runs/pause.ts";
 import { planning } from "../runs/plan.ts";
 import { goalText } from "./goal-ask.ts";
-import { openCard } from "./goal-card.ts";
 import { type InCharge, inChargeNamed, leadsGroup } from "./goal-people.ts";
 import {
   criteriaOf,
@@ -228,7 +227,6 @@ async function answerGoal(where: GoalWhere, raw: unknown): Promise<GoalAnswer> {
     ...(input.objective && { objective: input.objective }),
     ...(input.max_turns && { maxTurns: input.max_turns }),
   });
-  openCard(db, requireGoal(db, workspaceId, row.id));
   if (verdict === "allow") {
     launchGoal(db, requireGoal(db, workspaceId, row.id), null);
     return say(where, "goals:model.launched", told);

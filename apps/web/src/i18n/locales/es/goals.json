@@ -18,13 +18,13 @@
   "resume": "Reanudar",
   "moreTurns": "Añadir {{count}} turnos",
   "more": "Más acciones",
-  "back": "Volver al tablero",
+  "back": "Volver a los objetivos",
   "stop": "Detener el objetivo",
   "stopTitle": "¿Detener este objetivo?",
   "stopText": "Los agentes se detienen donde están. Lo que ya han hecho se queda, y puedes pedir que se reanude más tarde.",
   "make": "Convertirlo en un objetivo",
   "makeAgain": "Convertirlo en un objetivo nuevo",
-  "makeHint": "Un agente trabaja en él hasta el final, sin que tengas que relanzarlo.",
+  "makeHint": "La tarjeta sale de las tareas y pasa a los objetivos. Un agente trabaja en él hasta el final, sin que tengas que relanzarlo.",
   "team": "Equipo",
   "talk": "Conversación",
   "deals": "Acordado",
@@ -83,6 +83,31 @@
     "removeCriterion": "Quitar el criterio {{number}}",
     "choose": "Elegir un agente o un grupo",
     "suggest": "Proponer los criterios",
-    "suggesting": "El agente está pensando…"
+    "suggesting": "El agente está pensando…",
+    "wanted": "¿Qué quieres conseguir?"
+  },
+  "new": "Nuevo objetivo",
+  "see": "Ver",
+  "moved": "Pasó a los objetivos",
+  "pauseGoal": "Pausar «{{title}}»",
+  "resumeGoal": "Reanudar «{{title}}»",
+  "waiting_one": "{{count}} objetivo te necesita",
+  "waiting_other": "{{count}} objetivos te necesitan",
+  "criteria_one": "{{met}}/{{count}} criterio",
+  "criteria_other": "{{met}}/{{count}} criterios",
+  "upTo_one": "{{count}} turno como máximo",
+  "upTo_other": "{{count}} turnos como máximo",
+  "views": {
+    "goals": "Objetivos",
+    "todo": "Por hacer"
+  },
+  "sections": {
+    "needs": "Te necesitan",
+    "going": "En curso",
+    "ended": "Terminados"
+  },
+  "empty": {
+    "title": "Dales un objetivo, no una tarea",
+    "text": "Un agente, o todo un equipo, trabaja hasta conseguirlo. Solo se te interrumpe si una decisión te corresponde."
   }
 }

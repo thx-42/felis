@@ -3,6 +3,7 @@ import {
   type GoalDetail,
   goalDetailSchema,
   goalDraftSchema,
+  goalListSchema,
   type UpdateGoal,
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,6 +16,18 @@ const goalKey = (workspaceId: string, goalId: string) => [
   workspaceId,
   goalId,
 ];
+
+/** Under « goal », so that whatever tells a goal changed refreshes it too. */
+const listKey = (workspaceId: string) => ["goal", "list", workspaceId];
+
+/** Every goal of the workspace, for its page and the count beside its name. */
+export function useGoals(workspaceId: string, every = 3_000) {
+  return useQuery({
+    queryKey: listKey(workspaceId),
+    queryFn: () => api(root(workspaceId), goalListSchema),
+    refetchInterval: every,
+  });
+}
 
 const over = ["done", "refused", "stopped"];
 
@@ -47,6 +60,13 @@ export function useGoalTitle(
     select: (goal) => goal.parts[0]?.title,
   }).data;
 }
+
+/** A goal launched or stopped takes its card, or gives it back. */
+const touched = (workspaceId: string) => [
+  listKey(workspaceId),
+  ["board", workspaceId],
+  ["board-card", workspaceId],
+];
 
 export type GoalAction =
   | { kind: "change"; body: UpdateGoal }
@@ -89,8 +109,8 @@ export function useGoalAction(workspaceId: string, goalId: string) {
     onSuccess: (goal) => {
       queryClient.setQueryData(goalKey(workspaceId, goalId), goal);
       return Promise.all(
-        ["board", "board-card"].map((name) =>
-          queryClient.invalidateQueries({ queryKey: [name, workspaceId] }),
+        touched(workspaceId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
         ),
       );
     },
@@ -112,8 +132,8 @@ export function useCreateGoal(workspaceId: string) {
       api(root(workspaceId), goalDetailSchema, { body }),
     onSuccess: () =>
       Promise.all(
-        ["board", "board-card"].map((name) =>
-          queryClient.invalidateQueries({ queryKey: [name, workspaceId] }),
+        touched(workspaceId).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
         ),
       ),
   });

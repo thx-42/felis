@@ -5,6 +5,7 @@ import {
   dmResponseSchema,
   type GoalDetail,
   goalDetailSchema,
+  goalListSchema,
 } from "@felis/shared";
 import { eq, isNull } from "drizzle-orm";
 import { afterEach, expect } from "vitest";
@@ -125,13 +126,18 @@ export async function read(ws: string): Promise<GoalDetail> {
   return goalDetailSchema.parse(await (await server.browser.get(url)).json());
 }
 
-export async function cardColumn(ws: string) {
+/** The titles on the board, or among its archived cards. */
+export async function onBoard(ws: string, archived = false) {
   const [board] = boardsOf(server.db, ws);
-  const url = `/api/workspaces/${ws}/boards/${board?.id}`;
+  const url = `/api/workspaces/${ws}/boards/${board?.id}${archived ? "?archived=1" : ""}`;
   const body = boardSchema.parse(await (await server.browser.get(url)).json());
-  const card = body.cards.find((one) => one.goal !== null);
-  const at = body.columns.findIndex((one) => one.id === card?.columnId);
-  return { at, last: body.columns.length - 1, card };
+  return body.cards.map((card) => card.title);
+}
+
+/** What the Goals page reads. */
+export async function list(ws: string) {
+  const answer = await server.browser.get(`/api/workspaces/${ws}/goals`);
+  return goalListSchema.parse(await answer.json()).goals;
 }
 
 export const set = (more = {}) => ({

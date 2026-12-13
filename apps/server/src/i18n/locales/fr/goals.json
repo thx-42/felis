@@ -1,6 +1,6 @@
 {
   "errors": {
-    "notFound": "Ce goal n’existe pas ou plus : ouvre celui que tu veux depuis le tableau.",
+    "notFound": "Ce goal n’existe pas ou plus : ouvre celui que tu veux depuis la page Goals.",
     "noAgent": "Cet agent n’est plus disponible : confie le goal à un autre.",
     "noChief": "Ce groupe n’a pas de chef : choisis-en un dans l’organigramme, ou confie le goal à un agent.",
     "noHuman": "La personne pour qui ce goal avance n’est plus dans le workspace : arrête-le et relance-en un.",

@@ -1,7 +1,10 @@
 // What a goal's agents are told, for whom they work, and where (D-232).
-import { eq, isNotNull } from "drizzle-orm";
+import { isNotNull } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { boardCard, goal, member } from "../db/schema.ts";
+import { boardsOf } from "../board/board-boards.ts";
+import { createCard } from "../board/board-cards.ts";
+import { columnsOf, ensureColumns } from "../board/board-columns.ts";
+import { goal, member } from "../db/schema.ts";
 import { splitWorkflowInput } from "../guard/entered.ts";
 import { readsOutside } from "../guard/outside.ts";
 import { hiddenThread } from "../proactive/hidden-thread.ts";
@@ -36,7 +39,7 @@ async function scene() {
     if (!row) throw new Error("no goal");
     return row;
   };
-  return { agentId, seats, human, userId: human.userId, make, now };
+  return { ws, agentId, seats, human, userId: human.userId, make, now };
 }
 
 test("a human's words are theirs, an agent's are only information", async () => {
@@ -65,24 +68,29 @@ test("a word to an agent whose part is over reaches the chief", async () => {
   expect(now(root.id)).toMatchObject({ status: "active", due: true });
 });
 
-test("changed before its launch, its card says the same", async () => {
+test("changed before its launch, it goes to whoever is chosen", async () => {
   const { seats, userId, make, now } = await scene();
-  const { id, cardId } = make();
+  const { id } = make();
   const assignee = { kind: "member" as const, memberId: seats.milo };
   changeGoal(db(), now(id), { title: "Autre titre", assignee }, userId);
-  const card = db()
-    .select()
-    .from(boardCard)
-    .where(eq(boardCard.id, cardId ?? ""))
-    .get();
-  expect(card?.title).toBe("Autre titre");
+  expect(now(id)).toMatchObject({
+    title: "Autre titre",
+    ownerMemberId: seats.milo,
+  });
 });
 
 test("a card carries one open goal, even reopened", async () => {
-  const { human, make, now } = await scene();
-  const { id, cardId } = make();
+  const { ws, human, make, now } = await scene();
+  const board = boardsOf(db(), ws)[0]?.id ?? "";
+  ensureColumns(db(), ws, board);
+  const columnId = columnsOf(db(), board)[0]?.id ?? "";
+  const { id: cardId } = createCard(db(), ws, human.id, {
+    columnId,
+    title: "App",
+  });
+  const { id } = make({ cardId });
   patchGoal(db(), id, { status: "done" });
-  make({ cardId: cardId ?? "" });
+  make({ cardId });
   expect(() => reopenGoal(db(), now(id), human.id, "Encore")).toThrow(
     expect.objectContaining({ code: "INVALID_REQUEST" }),
   );

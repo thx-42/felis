@@ -8,6 +8,7 @@ export async function managesACard(world: World): Promise<void> {
   const { page, fake } = world;
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Tâches", exact: true }).click();
+  await page.getByRole("link", { name: "To-do", exact: true }).click();
   await sees(page, "À faire");
   await button(page, "+ Ajouter une carte").first().click();
   const title = page.getByLabel("Titre de la carte");
@@ -61,6 +62,7 @@ export async function hidesASpace(world: World): Promise<void> {
 export async function addsABoard(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Tâches", exact: true }).click();
+  await page.getByRole("link", { name: "To-do", exact: true }).click();
   await page.getByRole("button", { name: /Tableau affiché : Général/ }).click();
   await page.getByRole("menuitem", { name: "+ Nouveau tableau" }).click();
   const dialog = page.getByRole("dialog", { name: "Nouveau tableau" });

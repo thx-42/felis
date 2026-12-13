@@ -85,7 +85,6 @@ export function GoalHeader({
       <Link
         to="/w/$workspaceId/tasks"
         params={{ workspaceId }}
-        search={goal.cardId === null ? {} : { card: goal.cardId }}
         aria-label={t("back")}
         className="icon-btn flex-none"
       >

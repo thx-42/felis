@@ -104,7 +104,7 @@ function Choices({ workspaceId, goal, action }: Props & { action: Action }) {
 }
 
 /** Launch it, change it or refuse it; and never be asked again. */
-function Decision({
+export function Decision({
   workspaceId,
   goal,
   action,

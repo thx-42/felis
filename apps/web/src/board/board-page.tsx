@@ -4,7 +4,7 @@ import {
   SortableContext,
 } from "@dnd-kit/sortable";
 import type { Board, OrgGroup, SidebarMember } from "@felis/shared";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { useOrg } from "../org/org-queries.ts";
@@ -18,9 +18,9 @@ import { useBoardSearch } from "./board-search.ts";
 import { BoardSwitcher } from "./board-switcher.tsx";
 import { CardPanel } from "./card-panel.tsx";
 import { ColumnDeleteDialog, ColumnEditDialog } from "./column-dialogs.tsx";
+import { MovedToGoals } from "./moved-to-goals.tsx";
+import { TasksBar } from "./tasks-bar.tsx";
 import { useBoardDnd } from "./use-board-dnd.ts";
-
-export { boardSearchSchema } from "./board-search.ts";
 
 function ActiveBoard({
   board,
@@ -161,6 +161,38 @@ function ArchivedBoard({
   );
 }
 
+/** The card open over the board, and where it went once made a goal. */
+function OpenCard({
+  workspaceId,
+  cardId,
+  onClose,
+}: {
+  workspaceId: string;
+  cardId: string | undefined;
+  onClose: () => void;
+}) {
+  const [moved, setMoved] = useState(false);
+  const hide = useCallback(() => setMoved(false), []);
+  return (
+    <>
+      {cardId === undefined ? null : (
+        <CardPanel
+          // A draft belongs to its card: another card starts clean.
+          key={cardId}
+          workspaceId={workspaceId}
+          cardId={cardId}
+          onGoal={() => {
+            onClose();
+            setMoved(true);
+          }}
+          onClose={onClose}
+        />
+      )}
+      {moved ? <MovedToGoals workspaceId={workspaceId} onClose={hide} /> : null}
+    </>
+  );
+}
+
 /** The task board: columns of cards, draggable like Trello's (D-132). */
 export function BoardPage({ workspaceId }: { workspaceId: string }) {
   const { openCard, setOpenCard, ...choice } = useBoardSearch(workspaceId);
@@ -173,12 +205,18 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
   const dnd = useBoardDnd(workspaceId, query.data);
   const board = query.data;
   if (!board || !choice.current) {
-    return <BoardLoading error={choice.error ?? query.error} />;
+    return (
+      <div className="flex min-h-0 flex-1 flex-col">
+        <TasksBar workspaceId={workspaceId} view="todo" />
+        <BoardLoading error={choice.error ?? query.error} />
+      </div>
+    );
   }
   const error = query.error ?? dnd.cardChange.error ?? dnd.columnChange.error;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <BoardBar
+        workspaceId={workspaceId}
         switcher={
           <BoardSwitcher
             workspaceId={workspaceId}
@@ -207,15 +245,11 @@ export function BoardPage({ workspaceId }: { workspaceId: string }) {
             onDelete={setDeleting}
           />
         )}
-        {openCard === undefined ? null : (
-          <CardPanel
-            // A draft belongs to its card: another card starts clean.
-            key={openCard}
-            workspaceId={workspaceId}
-            cardId={openCard}
-            onClose={() => setOpenCard(undefined)}
-          />
-        )}
+        <OpenCard
+          workspaceId={workspaceId}
+          cardId={openCard}
+          onClose={() => setOpenCard(undefined)}
+        />
       </div>
       <ColumnDialogs
         workspaceId={workspaceId}

@@ -1,6 +1,6 @@
 {
   "errors": {
-    "notFound": "This goal no longer exists: open the one you want from the board.",
+    "notFound": "This goal no longer exists: open the one you want from the Goals page.",
     "noAgent": "This agent is no longer available: hand the goal to another one.",
     "noChief": "This group has no chief: pick one in the org chart, or hand the goal to an agent.",
     "noHuman": "The person this goal is moving for is no longer in the workspace: stop it and start a new one.",

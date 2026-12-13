@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { GoalsWaiting } from "../goals/goals-waiting.tsx";
 import { sideHeadingClass, sideLinkClass } from "../ui/woven.ts";
 import { useHiddenSpaces } from "./hidden-spaces.ts";
 import { SpaceIcon, type SpaceKey } from "./space-icon.tsx";
@@ -61,6 +62,9 @@ export function SpaceLinks({
             >
               <SpaceIcon space={space.key} />
               {t(`spaces.${space.key}`)}
+              {space.key === "tasks" ? (
+                <GoalsWaiting workspaceId={workspaceId} className="ml-auto" />
+              ) : null}
             </Link>
           ))}
       </nav>

@@ -8,15 +8,9 @@ import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { moveGoalCard, rewriteGoalCard } from "./goal-card.ts";
+import { placeGoalCard } from "./goal-card.ts";
 import { inChargeOf } from "./goal-people.ts";
-import {
-  type GoalRow,
-  patchGoal,
-  requireGoal,
-  setCriteria,
-  treeOf,
-} from "./goal-rows.ts";
+import { type GoalRow, patchGoal, setCriteria, treeOf } from "./goal-rows.ts";
 import { mayWake, namedIn, openGoalOnCard, sayToTeam } from "./goal-store.ts";
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
@@ -44,7 +38,6 @@ export function changeGoal(
       ownerMemberId: inCharge?.memberId ?? row.ownerMemberId,
       groupId: inCharge ? inCharge.groupId : row.groupId,
     });
-    rewriteGoalCard(db, requireGoal(db, row.workspaceId, row.id));
   });
 }
 
@@ -111,7 +104,7 @@ export function reopenGoal(
     }),
   });
   sayToTeam(db, row.id, { by, text: note, to: [row.ownerMemberId] });
-  moveGoalCard(db, row, "started");
+  placeGoalCard(db, row);
 }
 
 /**
