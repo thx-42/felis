@@ -31,7 +31,7 @@
   "search": {
     "open": "Rechercher",
     "label": "Rechercher un salon, un agent ou une fonctionnalité",
-    "placeholder": "Chercher un salon, un agent, une fonctionnalité…",
+    "placeholder": "Rechercher partout : sessions, projets, tâches, agenda…",
     "empty": "Rien ne correspond à « {{query}} ».",
     "escape": "Échap",
     "choose": "choisir",
@@ -42,7 +42,13 @@
       "open": "Onglets ouverts",
       "rooms": "Salons",
       "agents": "Agents",
-      "features": "Fonctionnalités"
+      "features": "Fonctionnalités",
+      "sessions": "Sessions",
+      "projects": "Projets",
+      "tasks": "Tâches",
+      "agenda": "Agenda",
+      "artifacts": "Artefacts",
+      "notes": "Notes"
     },
     "crumbs": {
       "dms": "Messages privés",
@@ -59,7 +65,8 @@
       "workflows": "automatisations",
       "agentTalks": "conversations entre agents",
       "org": "hiérarchie équipe"
-    }
+    },
+    "inMessages": "Chercher « {{query}} » dans les messages"
   },
   "status": {
     "change": "Changer mon statut",
@@ -76,5 +83,11 @@
       "dnd": "Ne pas déranger (coupe les notifications)",
       "invisible": "Invisible"
     }
-  }
+  },
+  "side": {
+    "label": "Panneau",
+    "sessions": "Sessions",
+    "agents": "Agents"
+  },
+  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé."
 }

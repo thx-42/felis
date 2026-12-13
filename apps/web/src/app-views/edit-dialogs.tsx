@@ -2,6 +2,7 @@ import type { Sidebar, SidebarRoom } from "@felis/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useDms } from "../dms/queries.ts";
 import { AgentSelect } from "../picker/agent-select.tsx";
 import {
   type Access,
@@ -116,15 +117,24 @@ export function DeleteDialog(props: Props & { sidebar: Sidebar }) {
         (room.mainThreadId === threadId ||
           room.threads.some((thread) => thread.id === threadId)),
   );
+  // A private chat's own thread comes first among its threads.
+  const dms = useDms().data?.dms;
+  const readingDm = dms?.find(
+    (entry) =>
+      target.type === "thread" &&
+      threadId === target.id &&
+      entry.threads.some((thread) => thread.id === target.id),
+  );
   const mutation = useSidebarMutation(workspaceId, () => {
     onClose();
-    if (reading === undefined) return;
-    if (target.type !== "thread") {
+    const main = reading?.mainThreadId ?? readingDm?.threads[0]?.id;
+    if (main === undefined) return;
+    if (target.type !== "thread" && reading !== undefined) {
       return navigate({ to: "/w/$workspaceId", params: { workspaceId } });
     }
     return navigate({
       to: "/w/$workspaceId/t/$threadId",
-      params: { workspaceId, threadId: reading.mainThreadId },
+      params: { workspaceId, threadId: main },
     });
   });
   return (

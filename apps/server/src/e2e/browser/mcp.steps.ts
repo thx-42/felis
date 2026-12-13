@@ -7,6 +7,7 @@ import {
   button,
   closeSettings,
   openAgentPage,
+  picks,
   sees,
   shot,
   write,
@@ -51,7 +52,7 @@ export async function addsAHeaderServer(world: World): Promise<void> {
   await page.getByRole("tab", { name: "Personnalisé" }).click();
   await page.locator("#mcp-custom-title").fill("Echo");
   await page.locator("#mcp-custom-url").fill(server.url);
-  await page.locator("#mcp-custom-auth").selectOption("header");
+  await picks(page, "Authentification", /^En-tête/);
   await page.locator("#mcp-custom-header-name").fill("Authorization");
   await page.locator("#mcp-custom-header-value").fill(`Bearer ${token}`);
   await button(page, "Tester la connexion").click();
@@ -71,7 +72,7 @@ export async function connectsWithOauth(world: World): Promise<void> {
   await page.getByRole("tab", { name: "Personnalisé" }).click();
   await page.locator("#mcp-custom-title").fill("Carnet");
   await page.locator("#mcp-custom-url").fill(server.url);
-  await page.locator("#mcp-custom-auth").selectOption("oauth");
+  await picks(page, "Authentification", /OAuth/);
   // Adding goes straight to the service's sign-in, and back.
   await button(page, "Ajouter").click();
   await sees(page, /est connecté\./);
@@ -111,7 +112,7 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   const give = echo.getByRole("checkbox", { name: /^Donner Echo à Minou/ });
   await expect.poll(() => give.isChecked()).toBe(true);
   await echo.getByRole("button", { name: "1 outil" }).click();
-  await echo.getByRole("combobox", { name: "Permission de echo" }).waitFor();
+  await echo.getByRole("button", { name: /^Permission de echo/ }).waitFor();
   await shot(page, "t4-05-access");
   await closeSettings(page);
 

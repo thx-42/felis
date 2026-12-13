@@ -9,19 +9,23 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { mayAnswer, maySteer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { checkCards } from "../board/card-mention.ts";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
+import { wearAnswer } from "../chat/answer-look.ts";
 import { listDms, openDm } from "../chat/dms.ts";
 import { isHandleAvailable } from "../chat/handles.ts";
 import { mentionedAgents } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { checkProjects, threadProject } from "../chat/project-thread.ts";
-import { markRead, threadMember } from "../chat/threads.ts";
+import { nameFromFirstWords } from "../chat/thread-titles.ts";
+import { markRead, threadMember, threadWriter } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { waitingRun } from "../runs/decisions.ts";
 import { sendNow, workingRun } from "../runs/held.ts";
 import { jobOf } from "../runs/job.ts";
 import type { RunService } from "../runs/service.ts";
@@ -45,7 +49,7 @@ function repliedAgent(
   if (!answered) {
     throw new AppError("NOT_FOUND", "api:errors.replyNotFound");
   }
-  return answered.agentId ? allowedIn(db, threadId, [answered.author]) : [];
+  return answered.agentId ? writersIn(db, threadId, [answered.author]) : [];
 }
 
 /** A human writes: the agents it names answer, or the principal (D-048). */
@@ -55,7 +59,7 @@ export function postHumanMessage(
   input: PostMessage & { userId: string; threadId: string },
 ): Message {
   const { userId, threadId, bodyMd, mentions, replyToId } = input;
-  const author = threadMember(db, userId, threadId);
+  const author = threadWriter(db, userId, threadId);
   const named = mentions
     ? mentionedAgents(db, author.workspaceId, mentions)
     : [];
@@ -65,7 +69,8 @@ export function postHumanMessage(
     checkCards(db, author, mentions.cards);
     checkProjects(db, author, mentions.projects ?? []);
   }
-  if (allowedIn(db, threadId, named).length !== named.length) {
+  // An agent that may only read the room could never answer (D-230).
+  if (writersIn(db, threadId, named).length !== named.length) {
     throw new AppError("MENTION_INVALID", "api:errors.mentionedAgentNotInRoom");
   }
   const agents = [
@@ -73,8 +78,22 @@ export function postHumanMessage(
   ];
   // While an agent works, the message waits for it: at its next step, or once
   // its task is done. Only the other agents it names queue up.
-  const runId = workingRun(db, runs.runningIn(threadId));
-  const delivery = input.delivery ?? "later";
+  for (const id of agents) {
+    if (!mayAnswer(db, id, userId)) {
+      throw new AppError("AGENT_OWNER_ONLY", "api:errors.agentOwnerOnly");
+    }
+  }
+  // A question left open comes first: the message answers it, even while
+  // another agent of the room works.
+  const runId = waitingRun(db, threadId)
+    ? undefined
+    : workingRun(db, runs.runningIn(threadId));
+  // What reaches a run at work directs it: only who may, does.
+  const delivery =
+    runId && !maySteer(db, runId, userId)
+      ? "later"
+      : (input.delivery ?? "later");
+  nameFromFirstWords(db, threadId, bodyMd);
   const posted = postMessage(db, {
     threadId,
     authorMemberId: author.id,
@@ -96,6 +115,18 @@ export function postHumanMessage(
   return posted;
 }
 
+/** A message from the app: a newborn first wears the cat it was answered with. */
+async function received(
+  db: Database,
+  runs: RunService,
+  input: PostMessage & { userId: string; threadId: string },
+): Promise<Message> {
+  const { look, ...sent } = input;
+  threadWriter(db, sent.userId, sent.threadId);
+  await wearAnswer(db, sent.threadId, { bodyMd: sent.bodyMd, look });
+  return postHumanMessage(db, runs, sent);
+}
+
 export function chatRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
     .get("/threads/:id/messages", (context) =>
@@ -103,13 +134,13 @@ export function chatRoutes(db: Database, runs: RunService) {
         threadState(db, context.var.userId, context.req.param("id")),
       ),
     )
-    .post("/threads/:id/messages", jsonBody(postMessageSchema), (context) => {
-      const posted = postHumanMessage(db, runs, {
-        userId: context.var.userId,
-        threadId: context.req.param("id"),
-        ...context.req.valid("json"),
+    .post("/threads/:id/messages", jsonBody(postMessageSchema), async (c) => {
+      const posted = await received(db, runs, {
+        userId: c.var.userId,
+        threadId: c.req.param("id"),
+        ...c.req.valid("json"),
       });
-      return context.json(posted, 201);
+      return c.json(posted, 201);
     })
     .post("/messages/:id/now", (context) => {
       const messageId = context.req.param("id");
@@ -121,8 +152,9 @@ export function chatRoutes(db: Database, runs: RunService) {
       if (threadId === undefined) {
         throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
       }
-      const author = threadMember(db, context.var.userId, threadId);
-      if (!sendNow(db, { messageId, authorMemberId: author.id })) {
+      const { userId } = context.var;
+      const author = threadWriter(db, userId, threadId);
+      if (!sendNow(db, { messageId, authorMemberId: author.id, userId })) {
         throw new AppError("NOT_FOUND", "api:errors.messageNotWaiting");
       }
       runs.signals.notify(author.workspaceId);

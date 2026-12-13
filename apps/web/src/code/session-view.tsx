@@ -8,8 +8,8 @@ import { useProjectAgentRights } from "../projects/agent-queries.ts";
 import { presentInProject } from "../projects/ide/project-present.ts";
 import { SessionActions } from "./session-actions.tsx";
 import { SessionMode } from "./session-mode.tsx";
+import { SessionResponder } from "./session-responder.tsx";
 import { useNextSession } from "./sessions-queries.ts";
-import { WhoAnswers } from "./who-answers.tsx";
 
 /**
  * A session's conversation, the ordinary chat of its thread (D-172): « Ouvrir
@@ -32,6 +32,9 @@ export function SessionView({
   const { t } = useTranslation("projects");
   const members = useSidebar(workspaceId).data?.members;
   const rights = useProjectAgentRights(workspaceId, session.projectId).data;
+  const agentName =
+    members?.find((member) => member.id === session.agentMemberId)
+      ?.displayName ?? "";
   return (
     <section className="flex h-full min-h-0 flex-col bg-bg">
       <header className="flex min-h-11 flex-none flex-wrap items-center gap-x-2.5 gap-y-1.5 border-b border-line px-4 py-1.5">
@@ -51,7 +54,6 @@ export function SessionView({
             #{card.title}
           </Link>
         )}
-        <WhoAnswers workspaceId={workspaceId} session={session} />
         <SessionMode workspaceId={workspaceId} session={session} />
         <span className="flex-1" />
         <SessionActions workspaceId={workspaceId} session={session} />
@@ -67,6 +69,14 @@ export function SessionView({
         {members === undefined ? null : (
           <Conversation
             headless
+            composerTools={
+              <SessionResponder
+                key={session.id}
+                workspaceId={workspaceId}
+                session={session}
+                agentName={agentName}
+              />
+            }
             onNewSession={async () => onNext(await next.mutateAsync(session))}
             workspaceId={workspaceId}
             threadId={session.threadId}

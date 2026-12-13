@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : goals et to-do</title>
+<meta name="claude:search" content="Maquette interactive de la page Tâches de felis, partagée en deux vues : les goals confiés aux agents (ceux qui ont besoin de toi, en cours, terminés) et les to-do en tableau à colonnes. On peut répondre, lancer, mettre en pause, créer un goal ou transformer une carte en goal. Interface sombre, ordinateur et téléphone. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+html,body{height:100%}
+body{overflow:hidden;display:flex;flex-direction:column}
+p{margin:0}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-accent{color:#0b0b0d}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock .seg{flex:none}
+.shell{flex:1;min-height:0;display:flex}
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line);position:relative;overflow:hidden}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--raised);font-weight:600;position:relative}
+.side{width:236px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.side>*:not(.fade){position:relative}
+.side .overline{padding:12px 10px 4px}
+.nav-item{border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.nav-item .av{width:22px;height:22px;border-radius:7px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{min-height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid var(--line)}
+.sp{flex:1}
+.row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.avs{display:inline-flex;gap:3px;flex:none}.avs .av{width:26px;height:26px;border-radius:8px}
+.s{font-size:13px}
+/* fil */
+.msgs{flex:1;min-height:0;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.msg>.av{width:34px;height:34px;margin-top:2px}
+.msg>div{flex:1}
+.to{color:#b7c4ff;background:var(--accent-soft);border-radius:5px;padding:0 4px}
+.comp{flex:none;margin:0 auto 18px;width:calc(100% - 40px);max-width:760px;display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:8px 8px 8px 14px}
+.comp input{flex:1;border:0;background:none;outline:none;height:34px;font-size:15px}
+.send{width:34px;height:34px;border-radius:10px;border:0;display:grid;place-items:center;background:var(--accent);color:#0b0b0d;cursor:pointer}
+/* carte d’un goal */
+.gc{margin-top:10px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);overflow:hidden;position:relative}
+.gc>*:not(.fade){position:relative}
+.gc header{display:flex;align-items:center;gap:8px;padding:12px 16px;color:var(--ink-2);font-weight:500;font-size:13px}
+.gc .in{padding:2px 16px 16px;display:flex;flex-direction:column;gap:14px}
+.gc h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.gc footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}
+.crit{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.crit li{display:flex;gap:9px;align-items:flex-start}
+.ck{width:17px;height:17px;margin-top:2px;border-radius:99px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:10px;flex:none}
+.ck.on{background:var(--ok);border-color:var(--ok);color:#0b0b0d}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.opt{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 11px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--raised);cursor:pointer;font-size:13px;font-weight:500;color:var(--ink-2)}
+.opt[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.opt .av{width:20px;height:20px;border-radius:6px}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink-2);font-size:13px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--accent)}
+/* page d’un goal */
+.goal{flex:1;min-height:0;display:flex;flex-direction:column;container-type:inline-size;background:var(--bg)}
+.band{flex:none;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 190px;gap:28px;padding:18px 20px;border-bottom:1px solid var(--line);position:relative;overflow:hidden}
+.band>*:not(.fade){position:relative}
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,1.7fr) minmax(260px,1.05fr)}
+.c{display:flex;flex-direction:column;min-height:0;overflow:auto}
+.c+.c{border-left:1px solid var(--line)}
+.c>h2{margin:0;padding:14px 16px 8px;font-size:13px;font-weight:600;color:var(--ink-2);position:sticky;top:0;background:var(--bg);z-index:2}
+.c .msgs{padding:8px 18px 16px}.c .comp{margin-bottom:14px;width:calc(100% - 32px)}
+.tabs{display:none}
+.sub{margin:0 12px 8px;padding:12px;border-radius:var(--r);border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;gap:8px}
+.sub.kid{margin-left:34px;position:relative}
+.sub.kid::before{content:"";position:absolute;left:-15px;top:-9px;height:33px;width:14px;border-left:1.5px solid var(--line-2);border-bottom:1.5px solid var(--line-2);border-radius:0 0 0 8px}
+.sub.kid:not(:last-child)::after{content:"";position:absolute;left:-15px;top:0;bottom:-9px;border-left:1.5px solid var(--line-2)}
+.sub .av{width:28px;height:28px;border-radius:8px}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2)}
+.file{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#b7c4ff}
+.agr{margin:0 14px 10px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.agr.wait{border-style:dashed;border-color:var(--line-2)}
+.agr b{font-weight:600}
+.agr pre{margin:0;font:12.5px/1.65 var(--mono);color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{margin:4px 16px;color:var(--ink-3)}
+.ask{margin:0 16px 10px;border:1px solid rgb(251 191 36/.4);border-radius:var(--r-lg);background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.done{margin:0 16px 10px;border:1px solid rgb(74 222 128/.35);border-radius:var(--r-lg);background:var(--surface);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+@container (max-width:860px){
+ .band{grid-template-columns:1fr;gap:12px;padding:14px 16px}
+ .goal:not([data-tab=plan]) .band>:is(.aim,.when){display:none}
+ .turns{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px}.turns .num{font-size:18px!important;margin:0!important}
+ .tabs{display:flex;padding:10px 14px;flex:none}.tabs .seg{width:100%}.tabs .seg>*{flex:1;justify-content:center;height:36px}
+ .cols{grid-template-columns:1fr}.c{display:none}.c+.c{border:0}.c>h2{display:none}
+ .goal[data-tab=plan] .c1,.goal[data-tab=talk] .c2,.goal[data-tab=deal] .c3{display:flex}
+}
+/* tableau */
+.board{flex:1;min-height:0;display:flex;gap:16px;padding:20px;overflow:auto;position:relative}
+.bcol{width:268px;flex:none;display:flex;flex-direction:column;gap:8px}
+.bcol h2{margin:0 6px 4px;font-size:14px;font-weight:600}
+.bt{display:flex;flex-direction:column;gap:10px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);cursor:pointer;font-weight:500}
+.bt:hover,.bt.on{background:var(--hover);border-color:var(--line-2)}
+.panel{position:absolute;inset:0 0 0 auto;width:min(600px,100%);background:var(--panel);border-left:1px solid var(--line-2);box-shadow:var(--shadow-pop);padding:20px 24px;overflow:auto;display:flex;flex-direction:column;gap:20px}
+/* téléphone */
+.stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px;background:#08080a}
+.phone{width:min(390px,100%);height:min(800px,100%);min-height:560px;border:1px solid var(--line-2);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+.phone .top{min-height:52px;padding:6px 12px}
+/* échanges */
+.talks{flex:1;min-height:0;display:flex}
+.talks nav{width:280px;flex:none;border-right:1px solid var(--line);padding:12px 8px;overflow:auto}
+.talks .row{border:0;background:none;width:100%;text-align:left}
+@media(max-width:1100px){.side{display:none}}
+@media(max-width:720px){.rail,.talks nav{display:none}.two{grid-template-columns:1fr}.top{padding:8px 14px;flex-wrap:wrap}.msgs{padding:16px 14px}}
+/* page Tâches : deux vues */
+.top .seg .num{font-size:12px;color:var(--ink-3)}.top .seg .on .num{color:var(--ink-2)}
+.need{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--warn);color:#0b0b0d;font-size:12px;font-weight:600;display:inline-grid;place-items:center;margin-left:auto}
+.seg .need{margin:0}
+.view{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;container-type:inline-size;background:var(--bg)}
+.gl{flex:1;min-height:0;overflow:auto;padding:22px 28px 32px;display:flex;flex-direction:column;gap:28px;position:relative}
+.gl>*:not(.fade){position:relative}
+.gl h2{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:baseline;gap:8px}
+.gl h2 .num{font-weight:500;color:var(--ink-3)}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.asks .gc{margin:0;display:flex;flex-direction:column}.asks .gc .in{flex:1}.asks h3{font-size:16px}
+.asks .q{font-size:15px}
+.lines{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.ln{display:grid;grid-template-columns:92px minmax(0,1fr) 150px 190px 34px;align-items:center;gap:18px;padding:13px 12px 13px 16px;position:relative}
+.ln+.ln{border-top:1px solid var(--line)}
+.ln:hover{background:var(--hover)}
+.ln .t{border:0;background:none;padding:0;text-align:left;font:inherit;font-weight:500;color:var(--ink);cursor:pointer;display:block;width:100%}
+.ln .t::after{content:"";position:absolute;inset:0}
+.ln .icon-btn{position:relative;z-index:1}
+.ln .now{display:flex;align-items:center;gap:8px;margin-top:3px;font-size:13px;color:var(--ink-2)}
+.tk{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-2)}.tk .num{margin-left:6px;white-space:nowrap}.tk i{width:14px;height:6px;border-radius:99px;background:#2d2d33}.tk i.on{background:var(--ok)}
+.tb{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}.tb .bar{flex:1}
+.lines.old .ln{grid-template-columns:92px minmax(0,1fr) auto;padding-block:10px}.lines.old .t{color:var(--ink-2);font-weight:400}
+.void{flex:1;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;padding:32px;position:relative;overflow:hidden}
+.void>*:not(.fade){position:relative}.void p{max-width:44ch;color:var(--ink-2)}
+.void .avs .av{width:52px;height:52px;border-radius:14px}
+.addc{border:0;background:none;color:var(--ink-3);text-align:left;padding:8px 14px;cursor:pointer;border-radius:var(--r-sm)}.addc:hover{background:var(--hover);color:var(--ink)}
+.bt .av{width:22px;height:22px;border-radius:7px}
+.toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 16px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--raised);box-shadow:var(--shadow-pop);z-index:9;max-width:calc(100% - 32px)}
+dialog{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-pop);padding:0;width:min(820px,calc(100% - 32px))}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+dialog form{display:flex;flex-direction:column;gap:18px;padding:22px 24px}
+dialog .two{gap:24px}dialog .l,dialog .r{display:flex;flex-direction:column;gap:16px}
+dialog textarea{width:100%;min-height:104px;resize:vertical;padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--raised);color:var(--ink);font:inherit;font-size:16px}
+dialog .input{font-size:16px}dialog .cs{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+@container (max-width:760px){
+ .gl{padding:16px 14px 24px;gap:22px}
+ .ln{grid-template-columns:minmax(0,1fr) 34px;gap:8px 10px;padding:12px 10px 12px 14px}
+ .ln>.mid{grid-column:1;grid-row:1}.ln>.icon-btn{grid-column:2;grid-row:1}.ln>.avs{grid-column:1;grid-row:2}.ln>.tk{display:none}
+ .ln>.tb{grid-column:1/-1;grid-row:3}
+ .lines.old .ln{grid-template-columns:minmax(0,1fr) auto}.lines.old .ln>.avs{display:none}
+}
+.phone .top{flex-wrap:nowrap}.phone .asks{grid-template-columns:1fr}
+.phone .board{padding:14px;scroll-snap-type:x mandatory}.phone .bcol{width:84%;scroll-snap-align:center}
+@media(prefers-reduced-motion:reduce){.pix>i{animation:none;opacity:.6}}
+</style>
+</head>
+<body>
+<div class="mock">
+  <span>Écran</span><div class="seg" id="screens" role="group" aria-label="Écran"></div>
+  <span>Moment</span><div class="seg" id="moments" role="group" aria-label="Moment"></div>
+</div>
+<div class="shell" id="app"></div>
+<dialog id="dlg" aria-label="Goal"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={flag:'M6 21V4M6 5h11l-2.5 4L17 13H6',up:'M12 19V5M6 11l6-6 6 6',pause:'M9 6v12M15 6v12',more:'M5 12h.01M12 12h.01M19 12h.01',back:'M15 6l-6 6 6 6',file:'M6 3h9l4 4v14H6zM9 12h7M9 16h5',x:'M6 6l12 12M18 6L6 18',play:'M8 5l11 7-11 7z',plus:'M12 5v14M5 12h14',board:'M4 5h4v14H4zM10 5h4v9h-4zM16 5h4v11h-4z',team:'M12 4v5M6 20v-5h12v5M12 9v6',open:'M9 6l6 6-6 6',down:'M6 9l6 6 6-6',todo:'M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2',chat:'M4 5h16v11H10l-4 4v-4H4z'};
+const W={Nox:'#a78bfa',Milo:'#f2a65a',Sora:'#2dd4bf',Ada:'#7dd3fc'};
+const cat=n=>`<span class="av av-cat" title="${n}"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="${W[n]}" d="M1 1h1v1h1v1h1v1h1v1H1Z M9 2h2v5H7V4h1V3h1Z M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/><path fill="#0b0b0d" d="M3 6h1v2H3Zm5 0h1v2H8Z"/></svg></span>`;
+const av=n=>n==='Léo'?'<span class="av av-human" title="Léo">L</span>':cat(n);
+const avs=(...n)=>`<span class="avs">${n.map(av).join('')}</span>`;
+const msg=(n,h)=>`<div class="msg">${av(n)}<div><b style="font-weight:600">${n}</b>${h}</div></div>`;
+const to=n=>`<span class="to">@${n}</span>`;
+const pix=`<span class="pix" aria-hidden="true">${'<i></i>'.repeat(16)}</span>`;
+const bar=(a,b)=>`<div class="bar accent"><i style="width:${a/b*100}%"></i></div>`;
+const crit=(on)=>`<ul class="crit">${['On peut créer un compte et se connecter','Une dépense ajoutée apparaît dans le total du mois','L’app démarre et ses tests passent'].map((t,i)=>`<li><span class="ck ${i<on?'on':''}">${i<on?'✓':''}</span><span>${t}</span></li>`).join('')}</ul>`;
+const TITLE='Créer une app de suivi de dépenses';
+
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const SCREENS={goals:'Goals',todo:'To-do',goal:'Page d’un goal',phone:'Téléphone'};
+const MOM={goals:{full:'Rempli',none:'Vide'},todo:{board:'Tableau',card:'Carte ouverte'},goal:{split:'Réparti',deal:'Ils s’accordent',ask:'Besoin de toi',done:'Atteint'},phone:{goals:'Goals',todo:'To-do'}};
+const S={screen:'goals',m:{goals:'full',todo:'board',goal:'ask',phone:'goals'},tab:'talk',said:[],card:'Comparer les offres d’électricité',toast:null};
+const G=[
+ {t:TITLE,who:['Nox','Milo','Sora'],s:'asks',from:'Sora',q:'Chacun voit les dépenses de l’autre ?',a:['Oui, tout est partagé','Non, chacun les siennes'],n:14,max:40,c:[0,3],page:1},
+ {t:'Trouver une assurance habitation moins chère',who:['Ada'],s:'approval',crit:['Trois devis à garanties égales','Un tableau qui les compare'],n:0,max:40,c:[0,2]},
+ {t:'Ramener le démarrage du site sous 2 secondes',who:['Nox'],s:'working',now:'Nox mesure le chargement des images',n:6,max:10,c:[1,2]},
+ {t:'Trier les photos des vacances',who:['Ada'],s:'working',now:'Ada retire les doublons',n:22,max:40,c:[2,4]},
+ {t:'Traduire le site en anglais',who:['Milo','Sora'],s:'paused',now:'En pause',n:9,max:40,c:[1,3]},
+ {t:'Retrouver les factures de 2026',who:['Ada'],s:'done',end:'Atteint hier'},
+ {t:'Exporter les dépenses en CSV',who:['Nox','Sora'],s:'done',end:'Atteint vendredi'},
+ {t:'Changer d’hébergeur',who:['Sora'],s:'stopped',end:'Arrêté le 8 décembre'}];
+const B=[['À faire',[['Comparer les offres d’électricité','Ada'],['Appeler le plombier','Léo'],['Acheter un cadeau pour Camille','Léo']]],['En cours',[['Déclarer le dégât des eaux','Ada'],['Ranger le garage','Léo']]],['Fait',[['Payer la facture d’eau','Ada'],['Renouveler le passeport','Léo']]]];
+const inState=(...s)=>G.map((g,i)=>[g,i]).filter(([g])=>s.includes(g.s));
+const needs=()=>inState('asks','approval').length;
+const cards=()=>B.reduce((n,c)=>n+c[1].length,0);
+const ticks=c=>`<span class="tk" title="${c[0]} critère${c[0]>1?'s':''} rempli${c[0]>1?'s':''} sur ${c[1]}">${Array.from({length:c[1]},(_,i)=>`<i class="${i<c[0]?'on':''}"></i>`).join('')}<span class="num">${c[0]}/${c[1]} critères</span></span>`;
+const turns=g=>`<span class="tb">${bar(g.n,g.max)}<span class="num">${g.n}/${g.max} tours</span></span>`;
+
+const comp=p=>`<form class="comp"><input aria-label="${p}" placeholder="${p}"><button class="send" aria-label="Envoyer">${ic(I.up)}</button></form>`;
+
+/* ----- page du goal ----- */
+const PH={split:{n:3,c:0,s:['busy','Nox répartit'],k:[['busy','Commence'],['busy','Commence']]},deal:{n:9,c:0,s:['busy','Au travail'],k:[['busy','Discute avec Sora'],['busy','Discute avec Milo']]},ask:{n:14,c:0,s:['warn','Besoin de toi'],k:[['busy','Au travail'],['warn','Attend ta réponse']]},done:{n:31,c:3,s:['','Atteint'],k:[['','Vérifié par Nox'],['','Vérifié par Nox']]}};
+const AG=[['Technologies','React et Vite devant, Hono et SQLite derrière, TypeScript partout.'],['Endpoints','POST /sessions\nGET  /expenses?month=2026-12\nPOST /expenses\nDELETE /expenses/:id'],['Montants','En centimes, entiers. L’écran fait la mise en forme.']];
+function agr(i,wait){const[t,b]=AG[i];return `<article class="agr ${wait?'wait':''}"><div class="row2"><b>${t}</b><span class="sp"></span>${wait?`<span class="st"><span class="dot warn"></span>Attend ${wait}</span>`:`<span class="st">${avs('Milo','Sora')}Convenu</span>`}</div><pre>${b}</pre></article>`}
+function goalBody(m){
+ const p=PH[m],kid=(n,t,f,[d,s])=>`<div class="sub kid"><div class="row2">${cat(n)}<b>${n}</b><span class="sp"></span></div><p>${t}</p><span class="st"><span class="dot ${d}"></span>${s}</span>${m==='split'||m==='deal'?'':`<a class="file" href="#goal">${ic(I.file)}${f}</a>`}</div>`;
+ const T=[msg('Nox',`<p>${to('Milo')} tu écris le cahier des charges de l’interface. ${to('Sora')} celui du serveur. Mettez-vous d’accord sur les endpoints et les technologies avant de coder.</p>`)];
+ if(m!=='split')T.push(msg('Sora',`<p>${to('Milo')} je propose quatre endpoints. Pour la liste, je renvoie toutes les dépenses d’un coup ?</p>`),msg('Milo',`<p>Non, plutôt mois par mois : l’écran n’en montre qu’un. Et les montants en centimes, pour éviter les arrondis.</p>`),msg('Sora',`<p>D’accord pour les deux. J’ai ajouté ${'<code class="mono">?month=</code>'} aux endpoints, à toi de valider.</p>`));
+ if(m==='ask'||m==='done')T.push(msg('Milo','<p>Validé. Je commence les écrans.</p>'),msg('Sora',`<p>${to('Nox')} il reste un choix qui n’est pas le nôtre : est-ce que chacun voit les dépenses de l’autre ?</p>`));
+ if(m==='done')T.push(msg('Léo','<p>Oui, tout est partagé.</p>'),msg('Nox','<p>J’ai relancé l’app et ses tests, puis ajouté une dépense avec deux comptes : le total du mois suit. Les trois critères sont remplis.</p>'));
+ S.said.forEach(t=>{const d=document.createElement('i');d.textContent=t;T.push(msg('Léo',`<p>${d.innerHTML}</p>`))});
+ const deals=m==='split'?'<p class="empty">Rien pour l’instant. Ce que Milo et Sora décident ensemble s’inscrit ici.</p>':m==='deal'?agr(0)+agr(2)+agr(1,'Milo'):[0,1,2].map(i=>agr(i)).join('');
+ const extra=m==='ask'?`<div class="ask"><div class="row2"><span class="dot warn"></span><b>Chacun voit les dépenses de l’autre ?</b></div><div class="opts"><button class="btn btn-sm" data-m="done">Oui, tout est partagé</button><button class="btn btn-sm" data-m="done">Non, chacun les siennes</button></div><span class="t3 s">Milo continue pendant ce temps.</span></div>`:m==='done'?`<div class="done"><div class="row2"><span class="ck on" style="margin:0">✓</span><b>Goal atteint en 31 tours</b></div><div class="row2"><button class="btn btn-accent btn-sm">Ouvrir l’app</button><button class="btn btn-sm">Demander une reprise</button></div></div>`:'';
+ return `<section class="goal" data-tab="${S.tab}"><div class="band"><div class="fade fade-down o-15" style="--fade:${m==='done'?'#4ade80':'#7b93ff'}"></div><div class="aim"><span class="label">Objectif</span><p style="font-size:16px;margin-top:4px">Une app où Léo et Camille notent leurs dépenses et voient le total du mois, avec un compte chacun.</p></div><div class="when"><span class="label">Atteint quand</span>${crit(p.c)}</div><div class="turns"><span class="label">Tours</span><p class="num" style="font-size:26px;margin:2px 0 8px">${p.n}<span class="t3" style="font-size:15px"> / 40</span></p>${bar(p.n,40)}</div></div>
+ <div class="tabs"><div class="seg" role="group" aria-label="Vue">${[['plan','Équipe'],['talk','Discussion'],['deal','Convenu']].map(([k,t])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${t}</button>`).join('')}</div></div>
+ <div class="cols"><div class="c c1"><h2>Équipe Dev</h2><div class="sub"><div class="row2">${cat('Nox')}<b>Nox</b><span class="t3 s">dirige</span></div><p>Répartit, tranche et vérifie.</p></div>${kid('Milo','Cahier des charges de l’interface, puis les écrans','Interface.md',p.k[0])}${kid('Sora','Cahier des charges du serveur, puis l’API','Serveur.md',p.k[1])}</div>
+ <div class="c c2"><h2>Discussion</h2><div class="msgs">${T.join('')}</div>${extra}<form class="comp" data-say><input aria-label="Écrire à l’équipe" placeholder="Écrire à l’équipe"><button class="send" aria-label="Envoyer">${ic(I.up)}</button></form></div>
+ <div class="c c3"><h2>Convenu</h2>${deals}</div></div></section>`;
+}
+function goalTop(m,ph){const[d,s]=PH[m].s;return `<header class="top"><button class="icon-btn" data-go="goals" aria-label="Retour aux goals">${ic(I.back)}</button><b class="h2" style="${ph?'font-size:15px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis':''}">${TITLE}</b>${ph?`<span class="dot ${d}" title="${s}"></span>`:`<span class="chip"><span class="dot ${d}"></span>${s}</span><span class="sp"></span>${m==='done'?'':`<button class="btn btn-sm">${ic(I.pause)}Pause</button>`}`}<button class="icon-btn" aria-label="Plus d’actions">${ic(I.more)}</button></header>`}
+/* ----- barre commune ----- */
+function head(v,ph){
+ const n=needs(),none=S.m.goals==='none'&&!ph;
+ const seg=`<div class="seg" role="group" aria-label="Vue"><button data-v="goals" aria-pressed="${v==='goals'}" class="${v==='goals'?'on':''}">Goals${n&&!none?`<span class="need" title="${n} ont besoin de toi">${n}</span>`:''}</button><button data-v="todo" aria-pressed="${v==='todo'}" class="${v==='todo'?'on':''}">To-do</button></div>`;
+ const right=v==='goals'?`<button class="btn btn-accent btn-sm" data-new aria-label="Nouveau goal">${ic(I.plus)}${ph?'':'Nouveau goal'}</button>`:ph?`<button class="icon-btn" aria-label="Plus d’actions">${ic(I.more)}</button>`:`<button class="btn btn-sm">Archivées</button>`;
+ return `<header class="top">${ph?'':'<b class="h2">Tâches</b>'}${seg}${v==='todo'&&!ph?`<button class="btn btn-sm btn-ghost">Maison${ic(I.down)}</button><span class="t3 s num">${cards()} cartes</span>`:''}<span class="sp"></span>${right}</header>`;
+}
+
+/* ----- goals ----- */
+function askCard([g,i]){
+ const q=g.s==='asks';
+ return `<article class="gc"><div class="fade fade-down o-10" style="--fade:var(--warn)"></div><header>${avs(...g.who)}<span class="sp"></span><span class="st"><span class="dot warn"></span>${q?'Attend ta réponse':'Attend ton accord'}</span></header><div class="in"><h3>${esc(g.t)}</h3>${q?`<p class="q t2">${g.from} demande : <span style="color:var(--ink)">${g.q}</span></p>`:`<div><span class="label">Atteint quand</span><ul class="crit">${g.crit.map(c=>`<li><span class="ck"></span><span>${esc(c)}</span></li>`).join('')}</ul></div>`}</div><footer>${q?g.a.map(a=>`<button class="btn btn-sm" data-ans="${i}">${a}</button>`).join('')+`<span class="sp"></span><button class="btn btn-sm btn-ghost" data-open="${i}">Ouvrir</button>`:`<button class="btn btn-accent btn-sm" data-launch="${i}">Lancer</button><button class="btn btn-sm" data-edit="${i}">Modifier</button><button class="btn btn-sm btn-ghost" data-refuse="${i}">Refuser</button><span class="sp"></span><span class="t3 s num">${g.max} tours au plus</span>`}</footer></article>`;
+}
+const line=([g,i])=>`<div class="ln">${avs(...g.who)}<div class="mid"><button class="t" data-open="${i}">${esc(g.t)}</button><span class="now">${g.s==='paused'?'<span class="dot off"></span>':pix}${esc(g.now)}</span></div>${ticks(g.c)}${turns(g)}<button class="icon-btn" data-pause="${i}" aria-label="${g.s==='paused'?'Reprendre':'Mettre en pause'}">${ic(g.s==='paused'?I.play:I.pause)}</button></div>`;
+const old=([g,i])=>`<div class="ln">${avs(...g.who)}<button class="t" data-open="${i}">${esc(g.t)}</button><span class="st t3"><span class="dot ${g.s==='done'?'':'off'}"></span>${g.end}</span></div>`;
+const sec=(t,l,h)=>l.length?`<section><h2>${t}<span class="num">${l.length}</span></h2>${h}</section>`:'';
+function goalsView(ph){
+ if(S.m.goals==='none'&&!ph)return head('goals')+`<div class="view"><div class="void"><div class="fade fade-down long o-15" style="--fade:#7b93ff"></div>${avs('Nox','Milo','Sora','Ada')}<b class="h1" style="font-size:22px">Donne-leur un but, pas une tâche</b><p>Un agent, ou toute une équipe, y travaille jusqu’à ce que ce soit réussi. Tu n’es dérangé que si un choix t’appartient.</p><button class="btn btn-accent" data-new>${ic(I.plus)}Nouveau goal</button></div></div>`;
+ const a=inState('asks','approval'),w=inState('working','paused'),d=inState('done','stopped');
+ return head('goals',ph)+`<div class="view"><div class="gl">${sec('Besoin de toi',a,`<div class="asks">${a.map(askCard).join('')}</div>`)}${sec('En cours',w,`<div class="lines">${w.map(line).join('')}</div>`)}${sec('Terminés',d,`<div class="lines old">${d.map(old).join('')}</div>`)}</div></div>`;
+}
+
+/* ----- to-do ----- */
+function todoView(ph){
+ const open=!ph&&S.m.todo==='card'&&S.card;
+ const who=(B.flatMap(c=>c[1]).find(c=>c[0]===S.card)||[])[1]||'Ada';
+ const panel=open?`<aside class="panel"><div class="row2"><b class="h1" style="font-size:20px;flex:1">${esc(S.card)}</b><button class="icon-btn" data-m="board" aria-label="Fermer la carte">${ic(I.x)}</button></div><div><span class="label">Assignés</span><div class="row2" style="margin-top:8px">${av(who)}${who}</div></div><div><span class="label">Description</span><p class="t2" style="margin-top:8px">Rien pour l’instant.</p></div><div><button class="btn" data-make>${ic(I.flag)}En faire un goal</button><p class="t3 s" style="margin-top:8px">La carte quitte les to-do et passe dans les goals. Un agent y travaille jusqu’au bout.</p></div></aside>`:'';
+ return head('todo',ph)+`<div class="board">${B.map(([n,l])=>`<section class="bcol"><h2>${n} <span class="t3 num" style="font-weight:500">${l.length}</span></h2>${l.map(([t,w])=>`<button class="bt ${open&&t===S.card?'on':''}" data-card="${esc(t)}"><span>${esc(t)}</span><span class="row2">${av(w)}</span></button>`).join('')}<button class="addc">+ Ajouter une carte</button></section>`).join('')}${panel}</div>`;
+}
+
+const frame=h=>`<nav class="rail" aria-label="Workspaces"><div class="fade fade-down o-25" style="--fade:#7b93ff"></div><div class="tile">M</div><div class="tile" style="background:none;border:1px dashed var(--line-2)">${ic(I.plus)}</div></nav><aside class="side"><div class="fade fade-down o-25" style="--fade:#7b93ff"></div><b class="h2" style="padding:4px 10px 10px">Maison</b><button class="nav-item on" data-go="goals">${ic(I.todo)}Tâches${needs()&&S.m.goals!=='none'?`<span class="need">${needs()}</span>`:''}</button><button class="nav-item">${ic(I.team)}Équipe</button><span class="overline">Agents</span>${['Nox','Milo','Sora','Ada'].map(n=>`<button class="nav-item">${cat(n)}${n}</button>`).join('')}</aside><main>${h}</main>`;
+const goal=()=>frame(goalTop(S.m.goal)+goalBody(S.m.goal));
+const phone=()=>`<div class="stage"><div class="phone">${S.m.phone==='goals'?goalsView(1):todoView(1)}</div></div>`;
+
+/* ----- nouveau goal ----- */
+const WHO=[['Équipe Dev',['Nox','Milo','Sora']],['Nox',['Nox']],['Ada',['Ada']]];
+let F=null;
+function form(){
+ $('#dlg').innerHTML=`<form method="dialog"><div class="row2"><b class="h1" style="font-size:20px;flex:1">${F.edit===undefined?'Nouveau goal':'Modifier le goal'}</b><button class="icon-btn" type="button" data-close aria-label="Fermer">${ic(I.x)}</button></div><div class="two"><div class="l"><div><label class="label" for="obj">Qu’est-ce que tu veux obtenir ?</label><textarea id="obj" style="margin-top:6px">${esc(F.t)}</textarea></div><div><span class="label">Confié à</span><div class="opts">${WHO.map(([n,w],i)=>`<button type="button" class="opt" data-who="${i}" aria-pressed="${F.who===i}">${avs(...w)}${n}</button>`).join('')}</div></div></div><div class="r"><div><span class="label">Atteint quand</span><div class="cs">${F.crit.map((c,i)=>`<input class="input" id="c${i}" aria-label="Critère ${i+1}" value="${esc(c)}">`).join('')}</div><div class="row2" style="margin-top:8px"><button type="button" class="btn btn-sm btn-ghost" data-addc>${ic(I.plus)}Ajouter un critère</button></div></div><div><span class="label">Tours au plus</span><div class="opts">${[10,40,100].map(n=>`<button type="button" class="opt num" data-max="${n}" aria-pressed="${F.max===n}">${n}</button>`).join('')}</div></div></div></div><div class="row2"><span class="sp"></span><button type="button" class="btn btn-ghost" data-close>Annuler</button><button type="button" class="btn btn-accent" data-save>Lancer</button></div></form>`;
+}
+const keep=()=>{F.t=$('#obj').value;F.crit=F.crit.map((_,i)=>$('#c'+i).value)};
+function openForm(f){F={t:'',who:0,crit:['',''],max:40,...f};form();$('#dlg').showModal();$('#obj').focus()}
+let timer;
+function toast(t,go){S.toast=[t,go];clearTimeout(timer);timer=setTimeout(()=>{S.toast=null;tell()},6000);tell()}
+const tell=()=>{$('#toast').innerHTML=S.toast?`<div class="toast"><span>${esc(S.toast[0])}</span>${S.toast[1]?'<button class="btn btn-sm" data-go="goals">Voir</button>':''}</div>`:''};
+
+function render(){
+ $('#screens').innerHTML=Object.entries(SCREENS).map(([k,t])=>`<button data-go="${k}" class="${S.screen===k?'on':''}">${t}</button>`).join('');
+ $('#moments').innerHTML=Object.entries(MOM[S.screen]).map(([k,t])=>`<button data-m="${k}" class="${S.m[S.screen]===k?'on':''}">${t}</button>`).join('');
+ $('#app').innerHTML={goals:()=>frame(goalsView()),todo:()=>frame(todoView()),goal,phone}[S.screen]();
+ document.querySelectorAll('.goal .msgs').forEach(m=>m.scrollTop=m.scrollHeight);
+}
+const show=s=>{S.screen=s;history.replaceState(null,'','#'+s)};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button,a');if(!b)return;const d=b.dataset,g=k=>G[+d[k]];
+ if(F&&b.closest('dialog')){
+  if('close' in d)return $('#dlg').close();
+  keep();
+  if(d.who)F.who=+d.who;else if(d.max)F.max=+d.max;else if('addc' in d)F.crit.push('');
+  else if('save' in d){
+   const t=F.t.trim();if(!t)return $('#obj').focus();
+   const c=F.crit.map(x=>x.trim()).filter(Boolean);if(!c.length)return $('#c0').focus();
+   const who=WHO[F.who][1],n={t,who,s:'working',now:who.length>1?`${who[0]} répartit le travail`:`${who[0]} commence`,n:0,max:F.max,c:[0,c.length]};
+   if(F.edit===undefined)G.unshift(n);else G[F.edit]=n;
+   if(F.card)B.forEach(x=>{x[1]=x[1].filter(y=>y[0]!==F.card)});
+   const moved=F.card;$('#dlg').close();
+   if(moved){S.m.todo='board';render();return toast('Passé dans les goals',1)}
+   S.m.goals='full';if(S.screen!=='phone')show('goals');return render();
+  }else return;
+  return form();
+ }
+ if(d.go){if(d.go==='goals'){S.m.goals='full';S.toast=null;tell()}show(d.go)}
+ else if(d.v){if(S.screen==='phone')S.m.phone=d.v;else show(d.v)}
+ else if(d.m){if(b.closest('.ask'))Object.assign(G.find(x=>x.page)||{},{s:'done',end:'Atteint à l’instant'});S.m[S.screen]=d.m;S.said=[]}
+ else if(d.card){if(S.screen==='phone')return toast('Sur téléphone, la carte s’ouvre en plein écran');S.card=d.card;S.m.todo='card'}
+ else if('new' in d)return openForm({});
+ else if('make' in d)return openForm({t:S.card,card:S.card,who:2});
+ else if(d.edit)return openForm({t:g('edit').t,crit:[...g('edit').crit],max:40,who:2,edit:+d.edit});
+ else if(d.ans)Object.assign(g('ans'),{s:'working',now:'Milo et Sora reprennent'});
+ else if(d.launch)Object.assign(g('launch'),{s:'working',now:'Ada commence'});
+ else if(d.refuse)Object.assign(g('refuse'),{s:'stopped',end:'Refusé à l’instant'});
+ else if(d.pause){const x=g('pause');if(x.s==='paused')Object.assign(x,{s:'working',now:x.was||`${x.who[0]} reprend`});else Object.assign(x,{was:x.now,s:'paused',now:'En pause'})}
+ else if(d.open){if(!g('open').page)return toast('Dans cette maquette, seul le goal « Créer une app… » s’ouvre');S.m.goal={asks:'ask',done:'done'}[g('open').s]||'deal';show('goal')}
+ else if(d.tab)S.tab=d.tab;
+ else return;
+ e.preventDefault();render();
+});
+document.addEventListener('submit',e=>{e.preventDefault();const i=e.target.querySelector('input');if('say' in e.target.dataset&&i.value.trim()){S.said.push(i.value.trim());render()}});
+$('#dlg').addEventListener('close',()=>{F=null});
+const route=()=>{const h=location.hash.slice(1);if(SCREENS[h])S.screen=h;render()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

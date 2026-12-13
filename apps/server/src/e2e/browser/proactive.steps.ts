@@ -3,6 +3,7 @@ import {
   answered,
   button,
   openAgentsSpace,
+  picks,
   sees,
   shot,
   write,
@@ -70,8 +71,8 @@ async function createPixel(world: World): Promise<void> {
     await page.request.get(
       `${world.server.origin}/api/workspaces/${ws}/providers`,
     )
-  ).json()) as { name: string; apiKeyRef: string | null }[];
-  const demo = listed.find((entry) => entry.apiKeyRef !== null);
+  ).json()) as { name: string; preset: string }[];
+  const demo = listed.find((entry) => entry.preset === "openai-compatible");
   const created = await page.request.post(
     `${world.server.origin}/api/workspaces/${ws}/agents`,
     {
@@ -195,7 +196,7 @@ async function writesAnEvent(world: World): Promise<void> {
   const dialog = page.getByRole("dialog", { name: "Nouvel événement" });
   await dialog.getByLabel("Titre").fill("Revue des voyages");
   await dialog.getByLabel("Description").fill("Fais le point sur la Corée.");
-  await dialog.getByLabel("Récurrence").selectOption("weekly");
+  await picks(dialog, "Récurrence", /^Toutes les semaines/);
   await dialog.getByRole("button", { name: /^Agent concerné/ }).click();
   await page.getByRole("menuitemradio", { name: /^Pixel/ }).click();
   await shot(page, "56-event-form");
@@ -215,14 +216,13 @@ export async function addsASensor(world: World): Promise<void> {
   const { page } = world;
   await page.goto(`${world.server.origin}/settings?section=sensors`);
   // The workspace's sensors come first, one's own space after them.
-  const kind = page.getByRole("combobox", { name: /^Type/ }).first();
-  // The list of kinds arrives after the form: choose once it holds the webhook.
-  await kind.locator('option[value="webhook"]').waitFor({ state: "attached" });
+  const kind = page.getByRole("button", { name: /^Type/ }).first();
   await page
     .getByLabel("Nom", { exact: true })
     .first()
     .fill("Formulaire du site");
-  await kind.selectOption("webhook");
+  await kind.click();
+  await page.getByRole("menuitemradio", { name: /webhook/i }).click();
   await button(page, "Ajouter").first().click();
   await sees(page, "À copier maintenant : le secret ne sera plus affiché.");
   await sees(page, "Formulaire du site");

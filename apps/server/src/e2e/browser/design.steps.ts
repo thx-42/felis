@@ -52,9 +52,8 @@ async function at(sheet: Locator, x: number, y: number, double = false) {
 
 async function version(panel: Locator, number: number) {
   await panel
-    .getByRole("combobox")
-    .locator(`option[value="${number}"]`)
-    .waitFor({ state: "attached" });
+    .getByRole("button", { name: `Version affichée : Version ${number} ·` })
+    .waitFor();
 }
 
 async function makesTheDesign(page: Page, world: World) {

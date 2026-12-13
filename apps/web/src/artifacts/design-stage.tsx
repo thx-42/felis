@@ -179,7 +179,7 @@ export function Stage({
   ask: ReactNode;
 }) {
   return (
-    <div className="relative min-w-0 flex-1 bg-bg">
+    <div className="@container relative min-w-0 flex-1 bg-bg">
       <Flow
         nodes={nodes}
         tool={tool ?? "select"}

@@ -52,6 +52,7 @@ function describe(element) {
   return {
     selector: finder(element),
     html: element.outerHTML.slice(0, MAX_HTML),
+    // biome-ignore lint/performance/useDomNodeTextContent: innerText is the visible text, textContent would include hidden text
     text: (element.innerText || "").trim().slice(0, MAX_TEXT),
     rect: {
       x: Math.round(rect.x),

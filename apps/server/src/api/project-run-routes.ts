@@ -1,7 +1,9 @@
 import {
   projectPortsSchema,
   projectProblemsSchema,
+  projectRecentFilesSchema,
   projectRunCommandSchema,
+  projectSetupSchema,
   projectTasksSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
@@ -12,7 +14,9 @@ import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import { projectPorts } from "../projects/project-ports.ts";
 import { projectProblems } from "../projects/project-problems.ts";
+import { recentFiles } from "../projects/project-recent.ts";
 import { detectProjectCommand } from "../projects/project-run.ts";
+import { readSetup } from "../projects/project-setup.ts";
 import { projectTasks } from "../projects/project-tasks.ts";
 import { projectLink, requireRunning } from "./project-files-routes.ts";
 import type { SessionEnv } from "./session.ts";
@@ -86,5 +90,23 @@ export function projectRunRoutes(
         projectId,
       );
       return context.json(projectPortsSchema.parse({ ports }));
+    })
+    .get(`${base}/projects/:projectId/recent-files`, async (context) => {
+      const projectId = projectIdOf(context);
+      requireRunning(db, projectId);
+      const files = await recentFiles(
+        projectLink(db, links, projectId),
+        projectId,
+      );
+      return context.json(projectRecentFilesSchema.parse({ files }));
+    })
+    .get(`${base}/projects/:projectId/setup`, async (context) => {
+      const projectId = projectIdOf(context);
+      requireRunning(db, projectId);
+      const setup = await readSetup(
+        projectLink(db, links, projectId),
+        projectId,
+      );
+      return context.json(projectSetupSchema.parse(setup));
     });
 }

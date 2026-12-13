@@ -1,4 +1,4 @@
-import type { Workspace } from "@felis/shared";
+import type { Sidebar, Workspace } from "@felis/shared";
 import { Outlet, useParams, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -8,13 +8,15 @@ import {
 } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
 import { NewAgentProvider } from "../birth/new-agent.tsx";
-import { DmProfile } from "../dms/dm-profile.tsx";
 import { DmSidebar } from "../dms/dm-sidebar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { usePresenceBeat } from "../presence/queries.ts";
+import { AgentsColumn } from "../sessions/agents-column.tsx";
+import { useRememberSession } from "../sessions/last-seen.ts";
+import { useSideView } from "../sessions/side-view.ts";
 import { rememberPage } from "../settings/return-to.ts";
 import { AppShell } from "../shell/app-shell.tsx";
 import { DesktopFrame } from "../shell/desktop-frame.tsx";
@@ -22,7 +24,9 @@ import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
-import { useRoomUnread, useSidebar } from "./queries.ts";
+import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
+import { presentIn } from "./present.ts";
+import { usePrefetchSidebars, useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
 
 function param(value: unknown): string | undefined {
@@ -30,8 +34,8 @@ function param(value: unknown): string | undefined {
 }
 
 function railWorkspace(entry: Workspace) {
-  const { id, name, icon, color } = entry;
-  return { id, name, icon, color };
+  const { id, name, icon, color, cat, avatarUrl } = entry;
+  return { id, name, icon, color, cat, avatarUrl };
 }
 
 /** Rooms, an agent's settings, or the settings, by the page. */
@@ -127,17 +131,45 @@ function useWhere(pathname: string) {
   };
 }
 
-/** The column at the right: the agent one writes to, in the private messages. */
-function rightColumn(where: ReturnType<typeof useWhere>) {
-  // A room's members open from the pile of photos in its header (MemberStack).
-  return where.dm === undefined ? undefined : (
-    <DmProfile agentId={where.dm.agentId} />
+/** The column at the right, when asked for: who one talks with. */
+function rightColumn(
+  where: ReturnType<typeof useWhere>,
+  sidebar: Sidebar | undefined,
+) {
+  const { dm, threadId, workspaceId } = where;
+  if (threadId === undefined) return undefined;
+  const room = sidebar?.rooms.find(
+    (entry) =>
+      entry.mainThreadId === threadId ||
+      entry.threads.some((candidate) => candidate.id === threadId),
   );
+  const home = dm?.workspaceId ?? workspaceId;
+  if ((dm === undefined && room === undefined) || home === undefined) {
+    return undefined;
+  }
+  return (
+    <AgentsColumn
+      workspaceId={home}
+      agentId={dm?.agentId}
+      members={presentIn(room, sidebar?.members ?? [])}
+    />
+  );
+}
+
+/** What is kept ahead and behind: every sidebar loaded, each room's last session. */
+function useWorkspaceMemory(
+  sidebar: Sidebar | undefined,
+  threadId: string | undefined,
+  workspaces: readonly { id: string }[],
+): void {
+  useRememberSession(sidebar, threadId);
+  usePrefetchSidebars(workspaces.map((entry) => entry.id));
 }
 
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
-  const { t } = useTranslation("dms");
+  const { agents: agentsShown } = useSideView();
+  const { t } = useTranslation("shell");
   const where = useWhere(pathname);
   const { dms, workspaceId, messages } = where;
   const me = useMe();
@@ -149,12 +181,16 @@ function LayoutShell({ pathname }: { pathname: string }) {
     (entry) => entry.id === workspaceId,
   );
   const workspaces = (me.data?.workspaces ?? []).map(railWorkspace);
+  useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
+  useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
-  // The code space takes the sidebar's place; the rail stays.
-  const isIde = /^\/w\/[^/]+\/code$/.test(pathname);
+  // The code space brings its own column of projects (D-218).
+  const inCode = /^\/w\/[^/]+\/code$/.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
-    "artifact" in search && search.artifact ? undefined : rightColumn(where);
+    !agentsShown || ("artifact" in search && search.artifact)
+      ? undefined
+      : rightColumn(where, sidebar.data);
   return (
     <AppShell
       rail={
@@ -170,20 +206,22 @@ function LayoutShell({ pathname }: { pathname: string }) {
             : { activeWorkspaceId: workspaceId })}
         />
       }
-      sidebar={
-        isIde ? undefined : (
-          <LayoutSidebar
-            pathname={pathname}
-            search={search}
-            messages={messages}
-            threadId={where.threadId}
-            workspaceId={workspaceId}
-            workspaceName={workspace?.name ?? ""}
-            workspaceColor={workspace?.color}
-            sidebar={sidebar.data}
-          />
-        )
-      }
+      {...(inCode
+        ? {}
+        : {
+            sidebar: (
+              <LayoutSidebar
+                pathname={pathname}
+                search={search}
+                messages={messages}
+                threadId={where.threadId}
+                workspaceId={workspaceId}
+                workspaceName={workspace?.name ?? ""}
+                workspaceColor={workspace?.color}
+                sidebar={sidebar.data}
+              />
+            ),
+          })}
       main={
         <div className="flex min-h-0 flex-1 flex-col">
           <Outlet />
@@ -193,7 +231,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
         ? {}
         : {
             members: right,
-            ...(where.dm && { membersLabel: t("space.profile") }),
+            membersLabel: t("side.agents"),
           })}
       tabBar={
         isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />

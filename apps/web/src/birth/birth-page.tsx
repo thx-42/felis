@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useAgents } from "../agents/queries.ts";
 import { markArrival } from "../onboarding/arrival.ts";
+import { useSpace } from "../space/queries.ts";
 import { BirthRoom } from "./birth-room.tsx";
 
 /** The birth on a page of its own: the first agent, and small screens. */
@@ -10,7 +11,14 @@ export function BirthPage() {
   const threadId = params.threadId ?? "";
   const agents = useAgents().data?.agents ?? [];
   const navigate = useNavigate();
-  const home = { to: "/w/$workspaceId", params: { workspaceId } } as const;
+  // One's own space has no home page: stay in the talk with the new agent.
+  const own = useSpace()?.id === workspaceId;
+  const home = own
+    ? ({
+        to: "/w/$workspaceId/t/$threadId",
+        params: { workspaceId, threadId },
+      } as const)
+    : ({ to: "/w/$workspaceId", params: { workspaceId } } as const);
 
   function arrive() {
     if (agents.length <= 1) markArrival(localStorage);

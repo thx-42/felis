@@ -1,7 +1,7 @@
 import type { ProjectSession, SessionDiffScope } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
+import { FormDialog } from "../app-views/form-dialog.tsx";
 import { useInbox } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
 import {

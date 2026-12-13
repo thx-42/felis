@@ -30,7 +30,14 @@ export function hiddenThread(
   const found = db
     .select({ id: thread.id })
     .from(thread)
-    .where(and(eq(thread.channelId, channelId), eq(thread.hidden, true)))
+    .where(
+      and(
+        eq(thread.channelId, channelId),
+        eq(thread.hidden, true),
+        // A goal's turns have their own, left alone once it is gone (D-232).
+        eq(thread.forGoal, false),
+      ),
+    )
     .get();
   if (found) return { id: found.id, mainId };
   const id = newId();

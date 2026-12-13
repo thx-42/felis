@@ -1,11 +1,10 @@
 import type { CreateProvider, CreateWorkspace } from "@felis/shared";
 import { describe, expect, it } from "vitest";
+import { initials } from "../ui/workspace-face.tsx";
 import {
   buildProviderBody,
   buildWorkspaceBody,
-  defaultIcon,
   detectedTimeZone,
-  iconInput,
   timeZones,
 } from "./form.ts";
 
@@ -75,21 +74,12 @@ describe("buildProviderBody", () => {
   });
 });
 
-describe("icon and time zone helpers", () => {
-  it("derives the icon from the workspace name", () => {
-    expect(defaultIcon("maison")).toBe("M");
-    expect(defaultIcon("  ")).toBe("·");
+describe("face and time zone helpers", () => {
+  it("takes at most two initials from the workspace name", () => {
+    expect(initials("maison")).toBe("M");
+    expect(initials("Atelier du soir")).toBe("AD");
+    expect(initials("  ")).toBe("·");
     expect(timeZones()).toContain("UTC");
     expect(timeZones()).toContain(detectedTimeZone());
-  });
-});
-
-describe("iconInput", () => {
-  it("keeps only the latest character, whole emoji included", () => {
-    expect(iconInput("Maison")).toBe("n");
-    expect(iconInput("A🏠")).toBe("🏠");
-    expect(iconInput("👨‍👩‍👧")).toBe("👨‍👩‍👧");
-    expect(iconInput("🇫🇷")).toBe("🇫🇷");
-    expect(iconInput("  ")).toBe("");
   });
 });

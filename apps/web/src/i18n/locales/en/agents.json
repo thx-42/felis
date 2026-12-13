@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "Send a message",
-    "opening": "Opening…"
+    "opening": "Opening…",
+    "ownedBy": "<owner/>’s agent"
   },
   "banner": {
     "choose": "Change banner",
@@ -10,7 +11,12 @@
   "profile": {
     "name": "Name",
     "title": "Title (its role)",
-    "description": "Description (one line)"
+    "description": "Description (one line)",
+    "worksIn": "Where it can use its tools and computers",
+    "worksInHome": "Always: its tools are set up here, and your private conversation opens here",
+    "worksInHint": "Only when you are the one talking to it. Elsewhere, it chats without them. The logins in your vault do not follow it.",
+    "answersOthers": "Also answers other people",
+    "answersOthersHint": "Unchecked, nobody else can write to or mention it, even through another agent. It never touches your vault for anyone else."
   },
   "instructions": {
     "label": "Its .md file: role, personality, instructions"
@@ -35,7 +41,6 @@
   "list": {
     "title": "Agents",
     "new": "New agent",
-    "newIn": "New agent in {{workspace}}",
     "search": "Search for an agent",
     "dm": "Private message",
     "dmError": "The private message could not be opened.",
@@ -54,7 +59,8 @@
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "online_one": "{{count}} agent online",
-    "online_other": "{{count}} agents online"
+    "online_other": "{{count}} agents online",
+    "newWhere": "Where to create the agent?"
   },
   "profilePanel": {
     "label": "Agent profile",
@@ -110,5 +116,10 @@
   "activity": {
     "title": "Right now",
     "quiet": "All quiet"
+  },
+  "scope": {
+    "all": "All",
+    "personal": "Personal",
+    "label": "Filter by space"
   }
 }

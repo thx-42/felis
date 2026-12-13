@@ -176,7 +176,15 @@ export async function worksOnAPhone(world: World): Promise<void> {
     await tabs.waitFor();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await shot(page, "11-phone-rooms");
-    await tapThread(page, "Prépare la Corée");
+    await tapThread(page, "général");
+    await page
+      .getByRole("button", { name: "Actions de la conversation" })
+      .tap();
+    await page.getByRole("menuitem", { name: "Sessions" }).tap();
+    await page.getByRole("option", { name: /Prépare la Corée/ }).tap();
+    // Both sessions have the same field: the chosen one must be there first.
+    await answered(page, "Cap sur Séoul.");
+    await shot(page, "11-bis-phone-session");
     world.fake.queue({ chunks: ["Bien reçu sur le téléphone."] });
     await write(page, "Depuis le téléphone.");
     await answered(page, "Bien reçu sur le téléphone.");

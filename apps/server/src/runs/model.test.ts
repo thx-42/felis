@@ -1,6 +1,6 @@
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
-import { streamText } from "ai";
+import { generateText, streamText } from "ai";
 import { expect, test } from "vitest";
 import { apiKeyModel } from "./model.ts";
 
@@ -49,6 +49,34 @@ test("calls a compatible API as felis and streams its answer", async () => {
     expect(headers.authorization).toBe("Bearer sk-test");
     expect(headers["x-opencode-session"]).toBe("thread-a");
     expect(headers["user-agent"]).toMatch(/^felis\b/);
+  } finally {
+    server.close();
+  }
+});
+
+test("sends OpenCode Go's SubQ whole histories to the Responses API", async () => {
+  let url = "";
+  let body = "";
+  const server = createServer((request, response) => {
+    url = request.url ?? "";
+    request.on("data", (part) => {
+      body += part;
+    });
+    request.on("end", () => response.writeHead(400).end());
+  });
+  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const { port } = server.address() as AddressInfo;
+    const model = apiKeyModel({
+      preset: "opencode-go",
+      providerName: "OpenCode Go",
+      baseUrl: `http://127.0.0.1:${port}/v1`,
+      apiKey: "sk-test",
+      modelId: "subq-savant-1.4-free",
+    });
+    await expect(generateText({ model, prompt: "Salut" })).rejects.toThrow();
+    expect(url).toBe("/v1/responses");
+    expect(JSON.parse(body)).toMatchObject({ store: false });
   } finally {
     server.close();
   }

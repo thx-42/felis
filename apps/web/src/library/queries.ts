@@ -8,7 +8,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 
-const notesSchema = z.object({ notes: z.array(noteSummarySchema) });
+export const notesSchema = z.object({ notes: z.array(noteSummarySchema) });
 const hitsSchema = z.object({ hits: z.array(librarySearchHitSchema) });
 
 const base = (workspaceId: string) =>

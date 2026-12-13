@@ -17,6 +17,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
 import { checkFiles } from "./publish.ts";
+import { stored } from "./stored-visibility.ts";
 
 export type NewArtifact = {
   workspaceId: string;
@@ -46,10 +47,11 @@ export function toSummary(row: ArtifactRow): ArtifactSummary {
     slug: row.slug,
     kind: row.kind,
     title: row.title,
-    visibility: row.visibility,
+    visibility: row.roomId === null ? row.visibility : "room",
     version: row.version,
     authorMemberId: row.authorMemberId,
     threadId: row.threadId,
+    roomId: row.roomId,
     ownerUserId: row.ownerUserId,
     createdAt: row.createdAt.getTime(),
     updatedAt: row.updatedAt.getTime(),
@@ -130,7 +132,7 @@ export function createArtifact(
         slug: freshSlug(tx),
         kind: input.kind,
         title: input.title,
-        visibility: input.visibility,
+        ...stored(tx, input.visibility, input.threadId),
         authorMemberId: input.authorMemberId,
         threadId: input.threadId,
         ownerUserId: input.ownerUserId,
@@ -246,7 +248,10 @@ export function setVisibility(
 ): ArtifactSummary {
   const row = db
     .update(artifact)
-    .set({ visibility, updatedAt: now })
+    .set({
+      ...stored(db, visibility, requireArtifact(db, id).threadId),
+      updatedAt: now,
+    })
     .where(eq(artifact.id, id))
     .returning()
     .get();

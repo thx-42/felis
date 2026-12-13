@@ -5,6 +5,7 @@ import {
   button,
   conversation,
   openWorkspace,
+  picks,
   sees,
   shot,
   write,
@@ -111,6 +112,7 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   await openWorkspace(page);
   await page.getByRole("link", { name: "Artefacts", exact: true }).click();
   await sees(page, title);
+  await button(page, "Tout voir").click();
   await sees(page, "● Public");
   await shot(page, "t10-artifacts-page");
 }
@@ -157,4 +159,42 @@ export async function handsBackABrokenPage(world: World): Promise<void> {
   await answered(page, "Je corrige drawGlobe.");
   await sees(page, brokenProbe);
   await shot(page, "t10-fix-request");
+}
+
+/** The page of artifacts: a design started by hand, then an app asked for. */
+export async function createsFromThePage(world: World): Promise<void> {
+  const { page, fake } = world;
+  const toPage = async () => {
+    await openWorkspace(page);
+    await page.getByRole("link", { name: "Artefacts", exact: true }).click();
+    await sees(page, "Que veux-tu créer ?");
+  };
+  // The step before leaves its window open over the app.
+  await button(artifactWindow(page, "Visas"), "Fermer").click();
+  await toPage();
+  await shot(page, "artifacts-create-app");
+  await button(page, "Design").click();
+  await shot(page, "artifacts-create-design");
+  await page.getByRole("button", { name: /^Téléphone Vierge/ }).click();
+  const editor = artifactWindow(page, "Design téléphone");
+  await editor.waitFor();
+  // The editor changes it like any other design: a text makes version 2.
+  await editor.getByRole("button", { name: "Texte", exact: true }).click();
+  await editor.getByRole("button", { name: "Plan 1", exact: true }).click();
+  await editor
+    .getByRole("button", { name: /^Version affichée : Version 2 · / })
+    .waitFor();
+  await shot(page, "artifacts-blank-design");
+  await page.keyboard.press("Escape");
+  await editor.waitFor({ state: "detached" });
+
+  await toPage();
+  fake.queue({ chunks: ["Je prépare ta page."] });
+  await picks(page, "Créé par", /Pixel/);
+  await page.getByRole("button", { name: /^Quiz / }).click();
+  await page
+    .getByRole("textbox", { name: "Décris ce que tu veux créer" })
+    .press("Enter");
+  await answered(page, "Je prépare ta page.");
+  await conversation(page).getByText("Crée une application :").waitFor();
 }

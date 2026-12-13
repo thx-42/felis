@@ -1,13 +1,12 @@
 import type { CreateRoomCategory, RoomCategory } from "@felis/shared";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, roomCategory } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { isRoom } from "./room-kind.ts";
 import { reordered } from "./room-order.ts";
-import { appendToGroup, nextPosition } from "./rooms.ts";
+import { appendToGroup, managedRoom, nextPosition } from "./rooms.ts";
 
 type Row = typeof roomCategory.$inferSelect;
 
@@ -38,6 +37,7 @@ export function listRoomCategories(
 /** Creates a category, last, and moves the given rooms into it. */
 export function createRoomCategory(
   db: Database,
+  userId: string,
   workspaceId: string,
   input: CreateRoomCategory,
 ): RoomCategory {
@@ -55,21 +55,11 @@ export function createRoomCategory(
       })
       .run();
     if (input.roomIds.length === 0) return;
-    const rooms = db
-      .select({ id: channel.id })
-      .from(channel)
-      .where(
-        and(
-          eq(channel.workspaceId, workspaceId),
-          isRoom(),
-          inArray(channel.id, input.roomIds),
-        ),
-      )
-      .all();
-    if (rooms.length !== new Set(input.roomIds).size) {
-      throw new AppError("NOT_FOUND", "chat:errors.roomNotInWorkspace");
-    }
-    for (const room of rooms) {
+    for (const roomId of new Set(input.roomIds)) {
+      const room = managedRoom(db, userId, roomId);
+      if (room.workspaceId !== workspaceId) {
+        throw new AppError("NOT_FOUND", "chat:errors.roomNotInWorkspace");
+      }
       const place = nextPosition(db, workspaceId, id);
       db.update(channel)
         .set({ categoryId: id, position: place })

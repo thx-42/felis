@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : mode Code, volets et saisie</title>
+<meta name="claude:search" content="Maquette du mode Code de felis, dans le style de l’application : nouvelle session, session avec revue des changements, conversation du projet. La zone de saisie choisit l’agent, le moteur (Claude Code, Codex, OpenCode Go…), le modèle, l’effort et le mode ; Aperçu, VS Code et Terminal s’ouvrent à droite et allument le projet au besoin. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+body{overflow:hidden}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mock{height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#050506;color:var(--ink-3);font-size:12px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock .seg>*{height:26px;padding:0 10px;font-size:12.5px}
+.app{height:calc(100vh - 44px);display:flex;flex-direction:column;min-height:620px}
+.tabbar{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 8px;background:#08080a;border-bottom:1px solid var(--line)}
+.tab{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:8px;background:var(--raised);width:220px;font-size:13px}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;width:290px;height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink-3);font-size:13px}
+.shell{flex:1;display:flex;min-height:0}
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line)}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);flex:none;background:var(--raised)}
+.tile.dash{background:none;border:1px dashed var(--line-2)}.tile.on{background:var(--hover);color:var(--ink)}.tile .ic{width:18px;height:18px}
+.side{width:274px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:0 8px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.top{height:44px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px;border-bottom:1px solid var(--line)}
+.split{flex:1;display:flex;min-height:0}
+.chat{flex:1;min-width:0;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+.panel{width:46%;min-width:380px;flex:none;border-left:1px solid var(--line);background:var(--panel);display:none;flex-direction:column;min-height:0}
+.panel.on{display:flex}
+.launch{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line-2);background:var(--raised);color:var(--ink);font-weight:500;font-size:13px}
+.launch:hover,.launch[aria-pressed=true]{background:var(--hover)}.launch[aria-pressed=true]{border-color:#4a4a52}
+.ptabs{height:40px;flex:none;display:flex;align-items:flex-end;gap:2px;padding:0 8px;border-bottom:1px solid var(--line)}
+.ptab{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:8px 8px 0 0;border:0;background:none;color:var(--ink-2);font-size:13px;font-weight:500}
+.ptab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.ptab i{font-style:normal;color:var(--ink-3);padding:0 3px;border-radius:4px}.ptab i:hover{background:var(--hover);color:var(--ink)}
+.pbody{flex:1;min-height:0;position:relative;background:var(--bg);overflow:auto}
+.sproj{display:flex;align-items:center;gap:8px;height:34px;padding:0 6px 0 10px;border-radius:8px;font-weight:600}
+.sproj.on,.sitem.on{background:var(--hover)}
+.sitem{display:flex;align-items:center;gap:9px;height:32px;padding:0 10px 0 26px;border-radius:8px;color:var(--ink-2);font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sitem:hover{background:var(--hover)}.sitem.on{color:var(--ink)}
+.newp{margin-top:10px;border:1px dashed var(--line-2);border-radius:12px;padding:14px;text-align:center;color:var(--ink-2)}.newp b{display:block;color:var(--ink)}
+.hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;position:relative;overflow:hidden}
+.msgs{flex:1;min-height:0;overflow:auto;padding:18px 24px;display:flex;flex-direction:column;gap:16px}
+.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}.msg .av{width:34px;height:34px;margin-top:2px}
+.msg.me{background:var(--surface);border-radius:12px;padding:12px 14px}
+.act{display:flex;align-items:center;gap:8px;color:var(--ink-3);font-size:13px;height:26px}.act b{color:var(--ink-2);font-weight:500}
+.filecard{margin-top:8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.filecard div{display:flex;align-items:center;gap:10px;padding:8px 12px;font:12.5px var(--mono);color:var(--ink-2)}
+.filecard div+div{border-top:1px solid var(--line)}.p{color:var(--ok)}.m{color:var(--danger)}
+/* saisie, dans l'esprit de 21st.dev ai-prompt-input */
+.compwrap{padding:0 24px 20px}
+.comp{container-type:inline-size;max-width:760px;margin:0 auto;position:relative;border:1px solid var(--line-2);border-radius:20px;background:var(--surface);padding:10px 10px 8px;box-shadow:0 10px 30px -18px #000}
+.comp:focus-within{border-color:#4a4a52}
+.atts{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 8px}
+.att{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 6px 0 9px;border-radius:8px;background:var(--raised);border:1px solid var(--line);font:12.5px var(--mono);color:var(--ink-2)}
+.att i{font-style:normal;padding:0 4px;border-radius:4px;color:var(--ink-3)}.att i:hover{background:var(--hover);color:var(--ink)}
+.comp textarea{display:block;width:100%;min-height:52px;border:0;background:none;resize:none;outline:none;font-size:15px;line-height:1.5;padding:6px 8px 10px;color:var(--ink)}
+.tools{display:flex;align-items:center;gap:4px}
+.gap{flex:1}
+.cc{position:relative}
+.ib{width:32px;height:32px;border-radius:10px;border:0;background:none;color:var(--ink-3);display:grid;place-items:center}
+.ib:hover,.ib[aria-expanded=true]{background:var(--hover);color:var(--ink)}
+.kind{display:inline-flex;padding:2px;border-radius:10px;background:var(--raised);border:1px solid var(--line);margin:0 4px}
+.kind button{height:26px;padding:0 11px;border:0;border-radius:8px;background:none;color:var(--ink-3);font-size:13px;font-weight:500}
+.eng{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 11px var(--font);color:#0b0b0d;flex:none}
+.kind button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.pick{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 9px;border-radius:10px;border:0;background:none;color:var(--ink-2);font-size:13px;font-weight:500;white-space:nowrap}
+.pick:hover,.pick[aria-expanded=true]{background:var(--hover);color:var(--ink)}
+.pick .car{width:9px;height:9px;opacity:.6;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.pick .av{width:20px;height:20px;border-radius:6px}
+.lv{display:inline-flex;align-items:flex-end;gap:2px;height:13px}.lv i{width:3px;border-radius:1px;background:currentColor;opacity:.25}.lv i.on{opacity:1}
+.send{width:34px;height:34px;border-radius:11px;border:0;display:grid;place-items:center;background:var(--ink);color:#0b0b0d;margin-left:2px}
+.send:disabled{background:var(--hover);color:var(--ink-3)}
+@container (max-width:560px){.lab{display:none}}
+/* menus, comme celui des agents : .pop, rangees arrondies, coche */
+.menu{position:absolute;bottom:calc(100% + 8px);left:0;z-index:30;min-width:240px;max-height:340px;overflow:auto;padding:4px}
+.menu.w{width:340px}.menu.r{left:auto;right:0}.menu.d{bottom:auto;top:calc(100% + 6px)}
+.mh{margin:8px 10px 4px;font:500 11px var(--font);color:var(--ink-3);letter-spacing:.06em;text-transform:uppercase}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:4px 8px;border:0;border-radius:6px;background:none;text-align:left;color:var(--ink)}
+.mi:hover{background:var(--hover)}.mi[aria-checked=true]{background:var(--hover)}
+.mi .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi small{display:block;color:var(--ink-3);font-size:12px}
+.mi .ok{color:var(--accent);visibility:hidden}.mi[aria-checked=true] .ok{visibility:visible}
+.mi .ic{color:var(--ink-3)}.mi .when{color:var(--ink-3);font-size:12px;flex:none}
+.mi .av{width:28px;height:28px;border-radius:8px}
+.find{display:flex;align-items:center;gap:8px;height:34px;margin:2px 2px 4px;padding:0 10px;border-radius:6px;background:var(--raised);color:var(--ink-3);font-size:13px}
+.find input{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--ink)}
+.hr{height:1px;background:var(--line);margin:4px 0}
+.hint{max-width:760px;margin:8px auto 0;color:var(--ink-3);font-size:12.5px;padding:0 6px}
+/* panneaux */
+.url{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--panel)}
+.url .input{height:32px;flex:1}.url .cc{flex:none}
+.site{height:calc(100% - 49px);background:#fff;display:grid;place-items:center;text-align:center;color:#213547}
+.site h3{margin:10px 0 0;font-size:34px;color:#42b883}
+.ide{display:grid;grid-template-columns:190px 1fr;height:100%;background:#1e1e1e;color:#ccc;font:13px/1.55 var(--mono)}
+.ide .tree{background:#181818;padding:10px 12px;border-right:1px solid #2b2b2b;overflow:auto}
+.ide .tree div{padding:2px 0;white-space:nowrap}.ide .tree .sel{background:#37373d;margin:0 -12px;padding:2px 12px}
+.ide .ed{overflow:auto;padding:8px 0}.ide .ed div{display:flex;white-space:pre}.ide .ed span.n{width:44px;text-align:right;padding-right:14px;color:#6e7681;flex:none}
+.k{color:#569cd6}.s{color:#ce9178}.ty{color:#4ec9b0}
+.term{padding:14px 16px;font:12.5px/1.7 var(--mono);color:var(--ink-2);white-space:pre-wrap}.term b{color:var(--ok);font-weight:400}
+.state{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+.state p{margin:0;color:var(--ink-2);max-width:360px}
+.steps{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:11px;text-align:left;color:var(--ink-3)}
+.steps li{display:flex;gap:10px;align-items:center}.steps li.d,.steps li.n{color:var(--ink)}
+.ck{width:18px;height:18px;border-radius:99px;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:10px;flex:none}
+.d .ck{background:var(--ok);border-color:var(--ok);color:#0b0b0d}.n .ck{border-color:var(--ink-2);border-top-color:transparent;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* volets */
+.split{flex:1;display:flex;min-height:0;position:relative}
+.node{display:flex;position:relative}
+.node:has(>.pane){min-width:340px;min-height:220px}
+.split{overflow:auto}
+.toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:40;background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:8px 14px;font-size:13px;color:var(--ink-2);box-shadow:var(--shadow-pop);pointer-events:none}
+.node.dr{flex-direction:row}.node.dc{flex-direction:column}
+.pane{flex:1 1 0;min-width:340px;min-height:220px;display:flex;flex-direction:column;background:var(--bg);position:relative;overflow:hidden}
+.pane.focus .ph{box-shadow:inset 0 -1px 0 var(--line-2)}
+.ph{height:40px;flex:none;display:flex;align-items:center;gap:4px;padding:0 6px 0 4px;border-bottom:1px solid var(--line);background:var(--panel);position:relative}
+.ph .kindb{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 9px;border:0;border-radius:8px;background:none;color:var(--ink);font-weight:500;font-size:13px}
+.ph .kindb:hover,.ph .kindb[aria-expanded=true]{background:var(--hover)}
+.ph .ttl{color:var(--ink-3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ph .gap{flex:1}
+.pbody{flex:1;min-height:0;position:relative;overflow:auto}
+.rz{flex:none;position:relative;background:var(--line);z-index:5}
+.rz.v{width:1px;cursor:col-resize}.rz.h{height:1px;cursor:row-resize}
+.rz::after{content:"";position:absolute;background:transparent;border-radius:3px;transition:background .12s}
+.rz.v::after{inset:0 -3px}.rz.h::after{inset:-3px 0}
+.rz:hover::after,.rz.on::after{background:var(--accent);opacity:.5}
+.pbody>.fade{z-index:0}
+.rel{position:relative;z-index:1}
+.dropt{position:absolute;inset:0;pointer-events:none}
+.vm{height:100%;background:linear-gradient(180deg,#1b2338,#10131c);position:relative;display:flex;flex-direction:column}
+.vm .win{margin:28px 32px 0;flex:1;border-radius:10px 10px 0 0;background:#fff;border:1px solid #000;display:flex;flex-direction:column;overflow:hidden}
+.vm .wb{height:30px;background:#e8e8ec;display:flex;align-items:center;gap:6px;padding:0 10px}.vm .wb i{width:10px;height:10px;border-radius:99px;background:#c8c8ce}
+.vm .dock{height:44px;background:#0d0f16cc;display:flex;justify-content:center;align-items:center;gap:10px}.vm .dock b{width:28px;height:28px;border-radius:8px;background:#2a3358}
+.cv{position:relative;display:flex;flex-direction:column;flex:1;min-height:0}
+</style>
+</head>
+<body>
+<div class="mock">
+  <span>Maquette, données d’exemple.</span>
+  <span>Disposition <span class="seg" id="presets"><button data-l="one" class="on">Une conversation</button><button data-l="web">+ Navigateur</button><button data-l="dev">+ VS Code et terminal</button></span></span>
+  <span>Projet <span class="seg" id="states"><button data-p="on" class="on">allumé</button><button data-p="first">premier démarrage</button><button data-p="off">éteint</button></span></span>
+  <span>Glisse les traits entre volets pour les redimensionner.</span>
+</div>
+<div class="app">
+  <div class="tabbar"><div class="tab"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg>Maison</div><svg class="ic" viewBox="0 0 24 24" style="color:var(--ink-3)"><path d="M12 5v14M5 12h14"/></svg><div class="search"><svg class="ic" viewBox="0 0 24 24" style="width:15px;height:15px"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>Rechercher<span class="kbd" style="margin-left:auto">⌘K</span></div></div>
+  <div class="shell">
+    <nav class="rail" style="position:relative;overflow:hidden">
+      <div class="fade fade-down o-25" style="--fade:#7b93ff;height:160px"></div>
+      <div class="tile" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></div><hr class="divider" style="width:24px;position:relative">
+      <div class="tile on" style="font-weight:600;position:relative">B</div><div class="tile dash" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></div>
+      <span style="flex:1"></span><div class="tile" style="position:relative"><svg class="ic" viewBox="0 0 24 24"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4"/></svg></div><div class="tile" style="background:none;position:relative"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div>
+    </nav>
+    <aside class="side" style="position:relative">
+      <div class="fade fade-down o-25" style="--fade:#7b93ff;height:160px"></div>
+      <div style="height:44px;display:flex;align-items:center;padding:0 10px;color:var(--ink-3);font-size:12px;margin:0 -8px 4px;border-bottom:1px solid var(--line);position:relative">Projets</div>
+      <div class="sproj on" style="position:relative"><span class="dot" id="sdot"></span>homepage<span style="flex:1"></span><button class="icon-btn" style="width:26px;height:26px" aria-label="Nouvelle conversation dans homepage" data-conv="new"><svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <div id="convs" style="position:relative"></div>
+      <div class="newp" style="position:relative"><b>+ Nouveau projet</b><span style="font-size:12.5px">Dépôt Git ou dossier vide</span></div>
+    </aside>
+    <main class="col">
+      <div class="top">
+        <button class="icon-btn" aria-label="Replier"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14"/></svg></button>
+        <button class="btn btn-sm">← Maison</button><button class="btn btn-sm">Tous les projets</button>
+        <span style="flex:1"></span>
+        <button class="launch" data-tool="browser" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"/></svg>Navigateur</button>
+        <button class="launch" data-tool="code" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M9 8l-5 4 5 4M15 8l5 4-5 4"/></svg>VS Code</button>
+        <button class="launch" data-tool="term" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 10l3 2-3 2M13 15h4"/></svg>Terminal</button>
+        <button class="launch" data-tool="vm" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>VM</button>
+      </div>
+      <div class="split" id="split"></div>
+    </main>
+  </div>
+</div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const P={fork:'<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="8" r="2.5"/><path d="M6 8.5v7M18 10.5c0 4-12 2-12 5"/>',plus:'M12 5v14M5 12h14',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 11a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',file:'M6 3h9l4 4v14H6z',mic:'M12 4a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v3',up:'M12 19V5M6 11l6-6 6 6',find:'M11 5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM20 20l-4-4',chat:'M4 5h16v11H9l-5 4z',eye:'M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',code:'M9 8l-5 4 5 4M15 8l5 4-5 4',term:'M4 5h16v14H4zM8 10l3 2-3 2M13 15h4',vm:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',diff:'M12 4v10M7 9h10M7 19h10',right:'M4 5h16v14H4zM13 5v14',down:'M4 5h16v14H4zM4 12h16',x:'M6 6l12 12M18 6L6 18'};
+const ic=(d,sz=16)=>`<svg class="ic" viewBox="0 0 24 24" style="width:${sz}px;height:${sz}px">${d.startsWith('<')?d:`<path d="${d}"/>`}</svg>`;
+const cat=(c,s=20)=>`<svg viewBox="0 0 12 12" width="${s}" height="${s}" shape-rendering="crispEdges"><path fill="${c}" d="M1 1h1v1h1v1h1v1h1v1H1Z M9 2h2v5H7V4h1V3h1Z M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/><path fill="#0b0b0d" d="M3 6h1v2H3Zm5 0h1v2H8Z"/></svg>`;
+const car='<svg class="car" viewBox="0 0 12 12"><path d="M2 4.5l4 4 4-4"/></svg>';
+const HARN={claude:{n:'Claude Code',c:'#e8a87c',l:'Cc',m:[['Opus 5.5','Le plus capable'],['Sonnet 5.5','Rapide et solide'],['Haiku 5.5','Le plus léger']],e:1},codex:{n:'Codex',c:'#9ee6c3',l:'Cx',m:[['gpt-6.2-sol','Recommandé'],['gpt-6.2-mini','Léger']],e:1},opencode:{n:'OpenCode',c:'#b7c4ff',l:'Oc',m:[['deepseek-v4.1-flash','Rapide'],['kimi-k3','Long contexte'],['glm-5','Polyvalent']],e:1}};
+const AG=[['Pixel','Développeur front','#2dd4bf'],['Kumo','Relecture et tests','#b7c4ff'],['Nova','Documentation','#fbbf24']];
+const MODELS=[['Opus 5.5','Le plus capable'],['Sonnet 5.5','Rapide et solide'],['Haiku 5.5','Le plus léger']];
+const THINK=['Bas','Moyen','Haut','Très haut'];
+const BRANCHES=[['main','il y a 2 h'],['feature/menu-nav','il y a 1 j'],['fix/titre-accueil','il y a 3 j']];
+const RECENT=[['src/components/Nav.vue','il y a 2 min'],['src/App.vue','il y a 2 min'],['package.json','il y a 1 h'],['vite.config.ts','hier']];
+const HOLD=['Ajoute un menu de navigation…','Corrige le titre de la page d’accueil…','Écris les tests de Nav.vue…'];
+const KINDS={chat:['Conversation',P.chat],browser:['Navigateur',P.eye],code:['VS Code',P.code],term:['Terminal',P.term],vm:['VM',P.vm],diff:['Changements',P.diff]};
+const CONVS=[{id:'main',t:'Discussion du projet',d:'idle'},{id:'nav',t:'Ajoute un menu de navigation',d:'warn',b:'session/ajoute-un-menu-de-navigation-01a2'},{id:'titre',t:'Corrige le titre de l’accueil',d:'busy',b:'session/corrige-le-titre-02b3'}];
+let uid=0;const nid=()=>'n'+(++uid);
+const leaf=(kind,conv)=>({id:nid(),k:'pane',kind,conv:conv||'new'});
+const S={proj:'on',menu:null,focus:null,tree:null,c:{}};
+const C=id=>S.c[id]||(S.c[id]={kind:'agent',agent:0,model:0,think:2,branch:'new',atts:[],text:'',hold:0});
+const lv=n=>`<span class="lv">${[0,1,2,3].map(i=>`<i class="${i<=n?'on':''}" style="height:${5+i*2.5}px"></i>`).join('')}</span>`;
+const mi=(act,val,checked,inner,pid)=>`<button class="mi" role="menuitemradio" aria-checked="${checked}" data-act="${act}" data-v="${val}" data-p="${pid||''}">${inner}<span class="ok">✓</span></button>`;
+const menu=(key,cls,html)=>S.menu===key?`<div class="menu pop ${cls||''}" role="menu">${html}</div>`:'';
+const trig=(key,cls,inner,label)=>`<button class="${cls}" data-menu="${key}" aria-haspopup="menu" aria-expanded="${S.menu===key}" aria-label="${label||''}">${inner}</button>`;
+
+/* arbre de volets */
+function find(n,id,par){if(n.id===id)return[n,par];if(n.k==='split')for(const c of n.kids){const r=find(c,id,n);if(r)return r}return null}
+function panes(n,out=[]){if(n.k==='pane')out.push(n);else n.kids.forEach(c=>panes(c,out));return out}
+function splitPane(id,dir,kind){const[r,par]=find(S.tree,id);const np=leaf(kind,kind==='chat'?'new':null);const sp={id:nid(),k:'split',dir,kids:[r,np],sizes:[1,1]};
+ if(!par)S.tree=sp;else{const i=par.kids.indexOf(r);par.kids[i]=sp;}S.focus=np.id;return np}
+function closePane(id){const[r,par]=find(S.tree,id);if(!par)return;const i=par.kids.indexOf(r);par.kids.splice(i,1);par.sizes.splice(i,1);
+ if(par.kids.length===1){const[,gp]=find(S.tree,par.id);if(!gp)S.tree=par.kids[0];else gp.kids[gp.kids.indexOf(par)]=par.kids[0]}
+ if(S.focus===id)S.focus=panes(S.tree)[0].id}
+const MINW=340,MINH=220;
+function sizeOf(id){const e=document.querySelector(`[data-pane="${id}"]`);return e?[e.offsetWidth,e.offsetHeight]:[9999,9999]}
+/** The direction a pane can be cut in while both halves keep their minimum size, or null. */
+function room(id){const[w,h]=sizeOf(id);const r=w>=2*MINW,c=h>=2*MINH;if(r&&c)return w>=h*1.3?'row':'col';return r?'row':c?'col':null}
+let toastT=null;
+function toast(t){let e=$('.toast');if(!e){e=document.createElement('div');e.className='toast';$('#split').appendChild(e)}e.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),3200)}
+function toggleTool(kind){const ps=panes(S.tree);const ex=ps.find(p=>p.kind===kind);
+ if(ex){if(ps.length>1)closePane(ex.id);else toast('C’est le dernier volet : il reste ouvert.');return}
+ const roomy=ps.map(p=>[p,room(p.id),sizeOf(p.id)]).filter(x=>x[1]).sort((x,y)=>y[2][0]*y[2][1]-x[2][0]*x[2][1])[0];
+ if(roomy){splitPane(roomy[0].id,roomy[1],kind);return}
+ const victim=[...ps].reverse().find(p=>p.kind!=='chat'&&p.id!==S.focus)||ps[ps.length-1];
+ const was=KINDS[victim.kind][0];victim.kind=kind;S.focus=victim.id;toast(`Plus de place : le volet « ${was} » est devenu « ${KINDS[kind][0]} ».`)}
+function preset(l){S.menu=null;if(l==='one')S.tree=leaf('chat','nav');
+ if(l==='web'){const a=leaf('chat','nav'),b=leaf('browser');S.tree={id:nid(),k:'split',dir:'row',kids:[a,b],sizes:[1,1]}}
+ if(l==='dev'){const a=leaf('chat','nav'),b=leaf('code'),c=leaf('term');S.tree={id:nid(),k:'split',dir:'row',kids:[a,{id:nid(),k:'split',dir:'col',kids:[b,c],sizes:[2,1]}],sizes:[1,1.3]}}
+ S.focus=panes(S.tree)[0].id;$$('#presets button').forEach(x=>x.classList.toggle('on',x.dataset.l===l))}
+
+/* saisie */
+function composer(pid,conv){
+ const nw=conv==='new',c=C(pid),a=AG[c.agent],K=k=>pid+':'+k;
+ const atts=c.atts.length?`<div class="atts">${c.atts.map((f,i)=>`<span class="att">${ic(P.file,13)}${f}<i data-act="rm" data-v="${i}" data-p="${pid}" role="button" aria-label="Retirer">×</i></span>`).join('')}</div>`:'';
+ const plus=`<div class="cc">${trig(K('plus'),'ib',ic(P.plus,18),'Ajouter')}${menu(K('plus'),'w',`<div class="find">${ic(P.find,14)}<input placeholder="Chercher un fichier du projet" aria-label="Chercher un fichier"></div>
+  <button class="mi" data-act="up" data-p="${pid}" data-v="image-collee.png"><span class="t">Image ou fichier…<small>Depuis cet ordinateur</small></span></button>
+  <button class="mi" data-act="up" data-p="${pid}" data-v="capture-apercu.png"><span class="t">Capture du navigateur<small>Ce que montre la page en ce moment</small></span></button>
+  <div class="hr"></div><div class="mh">Modifiés récemment</div>${RECENT.map(f=>`<button class="mi" data-act="up" data-p="${pid}" data-v="${f[0]}">${ic(P.file,15)}<span class="t mono" style="font-size:12.5px">${f[0]}</span><span class="when">${f[1]}</span></button>`).join('')}`)}</div>`;
+ const cur=c.kind==='agent'?null:HARN[c.kind];
+ const badge=(h,z=20)=>`<span class="eng" style="background:${h.c};width:${z}px;height:${z}px;font-size:${z/2.2}px">${h.l}</span>`;
+ const kind=`<div class="cc">${trig(K('kind'),'pick',c.kind==='agent'?`<span class="av av-cat">${cat(a[2],16)}</span>Agent${car}`:`${badge(cur)}${cur.n}${car}`,'Qui répond')}${menu(K('kind'),'',`<div class="mh">Un agent</div>`+mi('kind','agent',c.kind==='agent',`<span class="av av-cat">${cat('#2dd4bf',22)}</span><span class="t">Agent<small>Avec son rôle et sa mémoire</small></span>`,pid)+`<div class="mh">Un harnais de code</div>`+Object.entries(HARN).map(([k,h])=>mi('kind',k,c.kind===k,`${badge(h,28)}<span class="t">${h.n}<small>${k==='claude'?'Abonnement Claude':k==='codex'?'Abonnement ChatGPT':'Clé API'}</small></span>`,pid)).join(''))}</div>`;
+ const who=c.kind==='agent'
+  ?`<div class="cc">${trig(K('agent'),'pick',`${a[0]}${car}`,'Agent')}${menu(K('agent'),'',AG.map((g,i)=>mi('agent',i,i===c.agent,`<span class="av av-cat">${cat(g[2],22)}</span><span class="t">${g[0]}<small>${g[1]}</small></span>`,pid)).join(''))}</div>`
+  :`<div class="cc">${trig(K('model'),'pick',`${cur.m[Math.min(c.model,cur.m.length-1)][0]}${car}`,'Modèle')}${menu(K('model'),'',cur.m.map((m,i)=>mi('model',i,i===c.model,`<span class="t">${m[0]}<small>${m[1]}</small></span>`,pid)).join(''))}</div>
+   ${cur.e?`<div class="cc">${trig(K('think'),'pick',`${lv(c.think)}<span class="lab">${THINK[c.think]}</span>${car}`,'Niveau de réflexion')}${menu(K('think'),'',`<div class="mh">Réflexion</div>`+THINK.map((t,i)=>mi('think',i,i===c.think,`${lv(i)}<span class="t">${t}</span>`,pid)).join(''))}</div>`:''}`;
+ const bsel=c.branch==='new'?'Nouvelle branche':c.branch;
+ const branch=nw?`<div class="cc">${trig(K('branch'),'pick',`${ic(P.fork,15)}<span class="lab">${bsel}</span>${car}`,'Branche')}${menu(K('branch'),'r',`<div class="find">${ic(P.find,14)}<input placeholder="Chercher une branche" aria-label="Chercher une branche"></div>
+  ${mi('branch','new',c.branch==='new',`${ic(P.fork,16)}<span class="t">Nouvelle branche<small>Créée depuis main, nommée toute seule</small></span>`,pid)}<div class="hr"></div><div class="mh">Branches existantes</div>${BRANCHES.map(b=>mi('branch',b[0],c.branch===b[0],`${ic(P.fork,16)}<span class="t">${b[0]}</span><span class="when">${b[1]}</span>`,pid)).join('')}`)}</div>`:'';
+ return `<div class="compwrap" style="position:relative"><div class="comp">${atts}
+  <textarea data-ta="${pid}" rows="2" placeholder="${nw?HOLD[c.hold%HOLD.length]:'Écris à '+(c.kind==='agent'?a[0]:HARN[c.kind].n)+'…'}" aria-label="Message">${c.text}</textarea>
+  <div class="tools">${plus}${kind}${who}<span class="gap"></span>${branch}<button class="ib" aria-label="Dicter">${ic(P.mic,18)}</button><button class="send" aria-label="Envoyer">${ic(P.up,16)}</button></div>
+ </div></div>`;
+}
+const msg=(who,html,me)=>`<div class="msg ${me?'me':''}"><span class="av ${me?'av-human':'av-cat'}">${me?'T':cat('#2dd4bf',26)}</span><div style="flex:1;min-width:0"><div style="margin-bottom:2px"><b>${who}</b>${me?'':' <span class="tag-agent">AGENT</span>'} <span class="t3" style="font-size:12px">19:19</span></div>${html}</div></div>`;
+function chatBody(p){
+ const cv=CONVS.find(x=>x.id===p.conv);let top='';
+ if(p.conv==='new')top=`<div class="hero"><div class="fade fade-down o-40" style="--fade:#6b7396"></div><div class="rel"><h1 class="h1" style="font-size:26px">Que faut-il faire dans homepage ?</h1><p class="t2" style="margin:6px 0 0">Décris la tâche, la conversation se nomme toute seule.</p></div></div>`;
+ else if(p.conv==='main')top=`<div class="msgs">${msg('Théo','<p style="margin:2px 0 0">Où en est le site <span class="mono" style="color:var(--accent)">@pixel</span> ?</p>',1)}${msg('Pixel','<p style="margin:2px 0 0">Le menu est fait, il reste le pied de page.</p>')}</div>`;
+ else top=`<div style="padding:10px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:160px"><b style="font-size:14.5px">${cv.t}</b><div class="mono t3" style="font-size:12px;margin-top:3px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap">${ic(P.fork,13)}${cv.b}</div></div><button class="btn btn-sm">Valider</button><button class="btn btn-sm">Pousser</button><button class="btn btn-accent btn-sm">Fusionner</button></div>
+ <div class="msgs">${msg('Théo','<p style="margin:2px 0 0">Ajoute un menu de navigation en haut de la page.</p>',1)}${msg('Pixel',`<p style="margin:2px 0 8px">Je crée un composant et je l’ajoute dans la page.</p><div class="act">${ic(P.file,14)}<b>Lit</b> src/App.vue</div><div class="act">${ic(P.plus,14)}<b>Écrit</b> src/components/Nav.vue</div><div class="filecard"><div><span class="p">+18</span>src/components/Nav.vue</div><div><span class="p">+2</span><span class="m">−1</span>src/App.vue</div></div><p style="margin:10px 0 0" class="t2">Le menu est en place : regarde le navigateur.</p>`)}</div>`;
+ return `<div class="cv">${top}<div class="fade fade-up o-25" style="--fade:#6b7396;height:110px;pointer-events:none"></div>${composer(p.id,p.conv)}</div>`;
+}
+const tree=`<div>▾ homepage</div><div>&nbsp;&nbsp;▸ node_modules</div><div>&nbsp;&nbsp;▾ src</div><div>&nbsp;&nbsp;&nbsp;&nbsp;▾ components</div><div class="sel">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Nav.vue</div><div>&nbsp;&nbsp;&nbsp;&nbsp;App.vue</div><div>&nbsp;&nbsp;&nbsp;&nbsp;main.ts</div><div>&nbsp;&nbsp;index.html</div><div>&nbsp;&nbsp;package.json</div><div>&nbsp;&nbsp;vite.config.ts</div>`;
+const bodies={
+ browser:p=>`<div class="url"><button class="icon-btn">‹</button><button class="icon-btn">›</button><button class="icon-btn">↻</button><input class="input mono" value="/" aria-label="Adresse"><div class="cc">${trig(p.id+':port','btn btn-sm',`Port ${p.port||'5173'}${car}`,'Port')}${menu(p.id+':port','r d',['5173','3000'].map(x=>mi('port',x,(p.port||'5173')===x,`<span class="t mono">${x}</span>`,p.id)).join(''))}</div></div><div class="site"><div><svg width="56" height="56" viewBox="0 0 24 24"><path fill="#42b883" d="M2 3h4l6 10 6-10h4L12 22z"/></svg><h3>Hello Vue + TypeScript</h3><p style="margin:6px 0 0;color:#667">homepage · port ${p.port||'5173'}</p></div></div>`,
+ code:()=>`<div class="ide"><div class="tree">${tree}</div><div class="ed"><div><span class="n">1</span><span class="ty">&lt;script setup lang="ts"&gt;</span></div><div><span class="n">2</span><span><span class="k">import</span> { RouterLink } <span class="k">from</span> <span class="s">'vue-router'</span></span></div><div><span class="n">3</span><span class="ty">&lt;/script&gt;</span></div><div><span class="n">4</span></div><div><span class="n">5</span><span class="ty">&lt;template&gt;</span></div><div><span class="n">6</span>  &lt;nav class="nav"&gt;&lt;RouterLink to="/"&gt;Accueil&lt;/RouterLink&gt;&lt;/nav&gt;</div><div><span class="n">7</span><span class="ty">&lt;/template&gt;</span></div></div></div>`,
+ term:()=>`<div class="term"><b>homepage</b> $ npm run dev
+
+  VITE v7.0.0  ready in 312 ms
+  ➜  Local:   http://localhost:5173/
+
+<b>homepage</b> $ <span style="background:var(--ink);color:var(--bg)"> </span></div>`,
+ vm:()=>`<div class="vm"><div class="win"><div class="wb"><i></i><i></i><i></i><span style="margin-left:10px;font-size:12px;color:#556">Chromium · localhost:5173</span></div><div style="flex:1;display:grid;place-items:center;color:#42b883;font:600 28px Geist">Hello Vue + TypeScript</div></div><div class="dock"><b></b><b></b><b></b></div></div>`,
+ diff:()=>`<div style="padding:14px 16px"><div class="seg" style="margin-bottom:12px"><span>Dernier tour</span><span class="on">Non validé</span><span>Commits</span><span>Branche</span></div><div class="filecard"><div><span class="p">+18</span>src/components/Nav.vue</div><div><span class="p">+2</span><span class="m">−1</span>src/App.vue</div></div></div>`
+};
+let step=0,timer=null;
+function stateView(kind){
+ const what={browser:'le navigateur',code:'VS Code',term:'le terminal',vm:'la VM',diff:'les changements'}[kind];
+ const wrap=h=>`<div class="state" style="position:relative"><div class="fade fade-radial o-25" style="--fade:#6b7396;left:50%;top:50%;margin:-240px 0 0 -240px"></div><div class="rel" style="display:flex;flex-direction:column;align-items:center;gap:14px">${h}</div></div>`;
+ if(S.proj==='first'){const L=['Dépôt récupéré depuis GitHub','Modèle Vue + TypeScript mis en place (8 fichiers)','Paquets installés (npm install)',`Ouverture de ${what}`];
+  return wrap(`<b style="font-size:17px">Premier démarrage de homepage</b><ul class="steps">${L.map((x,i)=>`<li class="${i<step?'d':i===step?'n':''}"><span class="ck">${i<step?'✓':''}</span>${x}</li>`).join('')}</ul><p class="t3" style="font-size:12.5px;margin:0">Ça n’arrive qu’une fois.</p>`)}
+ if(S.proj==='off')return wrap(`<b style="font-size:17px">homepage est éteint</b><p>Pour ouvrir ${what}, il faut allumer le projet (environ 20 secondes).</p><button class="btn btn-accent btn-lg" data-act="wake">${ic('M12 3v8M6.3 7a8 8 0 1 0 11.4 0')} Allumer et ouvrir</button>`);
+ return null;
+}
+function paneHtml(p){
+ const [name,icon]=KINDS[p.kind];const only=panes(S.tree).length===1;
+ const kmenu=menu(p.id+':kind','',Object.entries(KINDS).map(([k,v])=>mi('setkind',k,k===p.kind,`${ic(v[1],16)}<span class="t">${v[0]}</span>`,p.id)).join(''));
+ const title=p.kind==='chat'?(p.conv==='new'?'Nouvelle conversation':CONVS.find(x=>x.id===p.conv).t):'';
+ const head=`<div class="ph"><div class="cc" style="min-width:0">${trig(p.id+':kind','kindb',`${ic(icon,16)}${name}${car}`,'Type du volet')}${kmenu.replace('bottom:calc','top')}</div><span class="ttl">${title}</span><span class="gap"></span>
+  <button class="icon-btn" style="width:28px;height:28px" data-act="split" data-v="row" data-p="${p.id}" aria-label="Couper en deux, côte à côte" title="Couper à droite">${ic(P.right,15)}</button>
+  <button class="icon-btn" style="width:28px;height:28px" data-act="split" data-v="col" data-p="${p.id}" aria-label="Couper en deux, l’un sous l’autre" title="Couper en dessous">${ic(P.down,15)}</button>
+  ${only?'':`<button class="icon-btn" style="width:28px;height:28px" data-act="close" data-p="${p.id}" aria-label="Fermer le volet">${ic(P.x,14)}</button>`}</div>`;
+ const content=p.kind==='chat'?chatBody(p):(stateView(p.kind)||bodies[p.kind](p));
+ return `<section class="pane ${S.focus===p.id?'focus':''}" data-pane="${p.id}">${head}<div class="pbody" style="${p.kind==='chat'?'overflow:hidden;display:flex;flex-direction:column':''}">${content}</div></section>`;
+}
+function nodeHtml(n,flex){
+ if(n.k==='pane')return `<div class="node" style="flex:${flex} 1 0">${paneHtml(n)}</div>`;
+ const kids=n.kids.map((c,i)=>(i?`<div class="rz ${n.dir==='row'?'v':'h'}" data-rz="${n.id}" data-i="${i}"></div>`:'')+nodeHtml(c,n.sizes[i])).join('');
+ return `<div class="node ${n.dir==='row'?'dr':'dc'}" style="flex:${flex} 1 0" data-node="${n.id}">${kids}</div>`;
+}
+function renderConvs(){
+ const cur=(panes(S.tree).find(p=>p.id===S.focus)||{}).conv;
+ $('#convs').innerHTML=CONVS.map(c=>`<a class="sitem ${c.id===cur?'on':''}" data-conv="${c.id}">${c.d==='idle'?'':`<span class="dot ${c.d}" style="width:7px;height:7px"></span>`}${c.t}</a>`).join('');
+}
+function render(){
+ $('#split').innerHTML=nodeHtml(S.tree,1);
+ $$('.launch').forEach(b=>b.setAttribute('aria-pressed',panes(S.tree).some(p=>p.kind===b.dataset.tool)));
+ $$('[data-ta]').forEach(t=>t.oninput=()=>{C(t.dataset.ta).text=t.value});
+ renderConvs();
+ $$('.msgs').forEach(m=>{m.scrollTop=m.scrollHeight});
+}
+/* actions */
+document.addEventListener('click',e=>{
+ const w=e.target.closest('[data-act=wake]');if(w){setProj('first');return}
+ const m=e.target.closest('[data-menu]');if(m){S.menu=S.menu===m.dataset.menu?null:m.dataset.menu;render();return}
+ const cv=e.target.closest('[data-conv]');if(cv){const ps=panes(S.tree);const t=ps.find(p=>p.id===S.focus&&p.kind==='chat')||ps.find(p=>p.kind==='chat');if(t){t.conv=cv.dataset.conv;S.focus=t.id}S.menu=null;render();return}
+ const a=e.target.closest('[data-act]');
+ if(a){const v=a.dataset.v,pid=a.dataset.p,c=pid?C(pid):null;
+  switch(a.dataset.act){case'kind':c.kind=v;c.model=0;break;case'agent':c.agent=+v;break;case'model':c.model=+v;break;case'think':c.think=+v;break;case'branch':c.branch=v;break;
+   case'port':find(S.tree,pid)[0].port=v;break;case'up':if(!c.atts.includes(v))c.atts.push(v);break;case'rm':c.atts.splice(+v,1);break;
+   case'setkind':{const n=find(S.tree,pid)[0];n.kind=v;if(v==='chat'&&n.conv==null)n.conv='new';break}
+   case'split':{const[w,h]=sizeOf(pid);const ok=v==='row'?w>=2*MINW:h>=2*MINH;if(ok)splitPane(pid,v,'term');else toast('Ce volet est trop petit pour être coupé : agrandis-le d’abord.');break}case'close':closePane(pid);break}
+  if(!['rm','up'].includes(a.dataset.act)||true)S.menu=null;render();return}
+ const pn=e.target.closest('[data-pane]');if(pn&&S.focus!==pn.dataset.pane&&!e.target.closest('.menu')){S.focus=pn.dataset.pane;S.menu=S.menu;renderConvs();$$('.pane').forEach(x=>x.classList.toggle('focus',x.dataset.pane===S.focus))}
+ if(e.target.closest('.menu'))return;
+ if(S.menu){S.menu=null;render()}
+});
+$$('.launch').forEach(b=>b.onclick=e=>{e.stopPropagation();toggleTool(b.dataset.tool);S.menu=null;render()});
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(b){preset(b.dataset.l);render()}};
+$('#states').onclick=e=>{const b=e.target.closest('button');if(b)setProj(b.dataset.p)};
+function setProj(p){clearInterval(timer);S.proj=p;step=0;$$('#states button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));$('#sdot').className='dot '+({on:'',first:'warn',off:'off'}[p]);
+ if(p==='first')timer=setInterval(()=>{step++;if(step>=4){clearInterval(timer);setProj('on');return}render()},900);render()}
+/* redimensionner */
+document.addEventListener('pointerdown',e=>{const z=e.target.closest('[data-rz]');if(!z)return;e.preventDefault();
+ const[n]=find(S.tree,z.dataset.rz),i=+z.dataset.i,el=z.parentElement,kids=[...el.children].filter(c=>!c.classList.contains('rz'));
+ const a=kids[i-1],b=kids[i],row=n.dir==='row',size=row?a.offsetWidth+b.offsetWidth:a.offsetHeight+b.offsetHeight,start=row?e.clientX:e.clientY,sa=row?a.offsetWidth:a.offsetHeight,tot=n.sizes[i-1]+n.sizes[i];
+ z.classList.add('on');
+ const mv=ev=>{const d=(row?ev.clientX:ev.clientY)-start;const mn=(row?MINW:MINH)/size;const f=Math.min(1-mn,Math.max(mn,(sa+d)/size));n.sizes[i-1]=tot*f;n.sizes[i]=tot*(1-f);a.style.flex=n.sizes[i-1]+' 1 0';b.style.flex=n.sizes[i]+' 1 0'};
+ const up=()=>{z.classList.remove('on');removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+setInterval(()=>{if(!S.menu&&!document.activeElement?.matches('textarea')){let ch=false;panes(S.tree).forEach(p=>{const c=C(p.id);if(p.conv==='new'&&!c.text){c.hold++;const t=$(`[data-ta="${p.id}"]`);if(t)t.placeholder=HOLD[c.hold%HOLD.length]}})}},3200);
+preset('one');render();
+</script>
+</body>
+</html>

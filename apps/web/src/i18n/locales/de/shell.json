@@ -31,7 +31,7 @@
   "search": {
     "open": "Suchen",
     "label": "Suche nach einem Raum, einem Agenten oder einer Funktion",
-    "placeholder": "Suche nach einem Raum, einem Agenten, einer Funktion…",
+    "placeholder": "Alles durchsuchen: Sitzungen, Projekte, Aufgaben, Kalender…",
     "empty": "Nichts passt zu „{{query}}“.",
     "escape": "Esc",
     "choose": "auswählen",
@@ -42,7 +42,13 @@
       "open": "Offene Tabs",
       "rooms": "Räume",
       "agents": "Agenten",
-      "features": "Funktionen"
+      "features": "Funktionen",
+      "sessions": "Sitzungen",
+      "projects": "Projekte",
+      "tasks": "Aufgaben",
+      "agenda": "Kalender",
+      "artifacts": "Artefakte",
+      "notes": "Notizen"
     },
     "crumbs": {
       "dms": "Direktnachrichten",
@@ -59,7 +65,8 @@
       "workflows": "Automatisierungen",
       "agentTalks": "Unterhaltungen zwischen Agenten",
       "org": "Hierarchie Team"
-    }
+    },
+    "inMessages": "„{{query}}“ in Nachrichten suchen"
   },
   "status": {
     "change": "Status ändern",
@@ -76,5 +83,11 @@
       "dnd": "Bitte nicht stören (schaltet Benachrichtigungen stumm)",
       "invisible": "Unsichtbar"
     }
-  }
+  },
+  "side": {
+    "label": "Seitenleiste",
+    "sessions": "Sitzungen",
+    "agents": "Agenten"
+  },
+  "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist."
 }

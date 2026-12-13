@@ -91,8 +91,14 @@ function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
   );
 }
 
-/** The right panel: properties, settings and code, as tabs. */
-export function DesignPanel(props: PanelProps) {
+/**
+ * The right panel: properties, settings and code, as tabs. On a phone it
+ * covers the bottom half of the canvas, once opened from the header.
+ */
+export function DesignPanel({
+  open,
+  ...props
+}: PanelProps & { open: boolean }) {
   const { t } = useTranslation("artifacts");
   const [tab, setTab] = useState<PanelTab>("properties");
   useRemoveKey(props.editor, props.editable ? props.ops : undefined);
@@ -101,7 +107,13 @@ export function DesignPanel(props: PanelProps) {
     if (pickedId !== undefined) setTab("properties");
   }, [pickedId]);
   return (
-    <div className="flex w-64 flex-none flex-col overflow-hidden border-l border-line bg-panel lg:w-[300px]">
+    <div
+      className={cn(
+        "flex w-64 flex-none flex-col overflow-hidden border-l border-line bg-panel lg:w-[300px]",
+        "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-1/2 max-md:w-full max-md:border-t max-md:border-l-0",
+        !open && "max-md:hidden",
+      )}
+    >
       <div className="flex-none p-2 px-3">
         <div className="seg flex w-full">
           {tabs.map((name) => (

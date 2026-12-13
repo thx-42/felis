@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "Envoyer un message",
-    "opening": "Ouverture…"
+    "opening": "Ouverture…",
+    "ownedBy": "Agent de <owner/>"
   },
   "banner": {
     "choose": "Changer la bannière",
@@ -10,7 +11,12 @@
   "profile": {
     "name": "Nom",
     "title": "Titre (son rôle)",
-    "description": "Description (une ligne)"
+    "description": "Description (une ligne)",
+    "worksIn": "Où il peut utiliser ses outils et ses ordinateurs",
+    "worksInHome": "Toujours : c’est là que sont réglés ses outils et que s’ouvre votre conversation privée",
+    "worksInHint": "Seulement quand c’est toi qui lui parles. Ailleurs, il discute sans eux. Les identifiants de ton coffre-fort ne le suivent pas.",
+    "answersOthers": "Répond aussi aux autres personnes",
+    "answersOthersHint": "Décoché, personne d’autre ne peut lui écrire ni le mentionner, même par un autre agent. Il ne touche jamais à ton coffre pour quelqu’un d’autre."
   },
   "instructions": {
     "label": "Son fichier .md : rôle, personnalité, consignes"
@@ -28,14 +34,13 @@
     }
   },
   "edit": {
-    "saveFailed": "L’enregistrement a échoué. Réessayez dans un instant.",
-    "invalid": "Vérifiez le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
+    "saveFailed": "L’enregistrement a échoué. Réessaie dans un instant.",
+    "invalid": "Vérifie le nom, le titre, la description (120 caractères, une ligne), le fournisseur et le modèle.",
     "notFound": "Cet agent est introuvable."
   },
   "list": {
     "title": "Agents",
     "new": "Nouvel agent",
-    "newIn": "Nouvel agent dans {{workspace}}",
     "search": "Rechercher un agent",
     "dm": "Message privé",
     "dmError": "Le message privé n’a pas pu être ouvert.",
@@ -54,7 +59,8 @@
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
     "online_one": "{{count}} agent en ligne",
-    "online_other": "{{count}} agents en ligne"
+    "online_other": "{{count}} agents en ligne",
+    "newWhere": "Où créer l’agent ?"
   },
   "profilePanel": {
     "label": "Profil de l’agent",
@@ -110,5 +116,10 @@
   "activity": {
     "title": "En ce moment",
     "quiet": "Tout est calme"
+  },
+  "scope": {
+    "all": "Tous",
+    "personal": "Personnels",
+    "label": "Filtrer par espace"
   }
 }

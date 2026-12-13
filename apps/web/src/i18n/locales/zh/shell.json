@@ -31,7 +31,7 @@
   "search": {
     "open": "搜索",
     "label": "搜索房间、智能体或功能",
-    "placeholder": "搜索房间、智能体、功能…",
+    "placeholder": "搜索全部：会话、项目、任务、日程…",
     "empty": "没有与“{{query}}”匹配的结果。",
     "escape": "Esc",
     "choose": "选择",
@@ -42,7 +42,13 @@
       "open": "已打开的标签页",
       "rooms": "房间",
       "agents": "智能体",
-      "features": "功能"
+      "features": "功能",
+      "sessions": "会话",
+      "projects": "项目",
+      "tasks": "任务",
+      "agenda": "日程",
+      "artifacts": "作品",
+      "notes": "笔记"
     },
     "crumbs": {
       "dms": "私信",
@@ -59,7 +65,8 @@
       "workflows": "自动化",
       "agentTalks": "智能体之间的对话",
       "org": "层级 团队"
-    }
+    },
+    "inMessages": "在消息中搜索“{{query}}”"
   },
   "status": {
     "change": "更改我的状态",
@@ -76,5 +83,11 @@
       "dnd": "请勿打扰（静音通知）",
       "invisible": "隐身"
     }
-  }
+  },
+  "side": {
+    "label": "侧栏",
+    "sessions": "会话",
+    "agents": "智能体"
+  },
+  "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。"
 }

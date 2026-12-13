@@ -45,6 +45,8 @@ export function worktreeScript(input: {
   branch: string;
   path: string;
   base: string;
+  /** The branch exists already: the worktree takes it instead of making it. */
+  existing?: boolean;
 }): string {
   return [
     "set -e",
@@ -52,7 +54,9 @@ export function worktreeScript(input: {
     "mkdir -p .git/info",
     'touch "$exclude"',
     'grep -qxF ".felis/" "$exclude" || echo ".felis/" >> "$exclude"',
-    `git worktree add -b ${shellQuote(input.branch)} ${shellQuote(inRepository(input.path))} ${shellQuote(input.base)}`,
+    input.existing
+      ? `git worktree add ${shellQuote(inRepository(input.path))} ${shellQuote(input.branch)}`
+      : `git worktree add -b ${shellQuote(input.branch)} ${shellQuote(inRepository(input.path))} ${shellQuote(input.base)}`,
   ].join("\n");
 }
 

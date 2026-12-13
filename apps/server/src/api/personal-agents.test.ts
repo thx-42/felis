@@ -1,5 +1,6 @@
 // A personal agent follows its human everywhere, without carrying knowledge across.
 import {
+  agentDetailSchema,
   createAgentResponseSchema,
   dmResponseSchema,
   sidebarSchema,
@@ -212,7 +213,7 @@ test("answers in another workspace with the provider of its home", async () => {
     categoryId: null,
     principalAgentMemberId: pixel?.id,
   });
-  const room = (await sidebarOf(other)).rooms[0];
+  const room = (await sidebarOf(other)).rooms.find((r) => r.name === "salle");
   expect(created.status).toBe(201);
   await server.browser.post(`/api/threads/${room?.mainThreadId}/messages`, {
     bodyMd: "@pixel bonjour",
@@ -222,4 +223,21 @@ test("answers in another workspace with the provider of its home", async () => {
     `/api/threads/${room?.mainThreadId}/messages`,
   );
   expect(await state.text()).toContain("Bonjour le bureau.");
+});
+
+test("its settings name the owner and carry the answers-others choice", async () => {
+  const { id } = await setUp();
+  const read = async () =>
+    agentDetailSchema.parse(
+      await (await server.browser.get(`/api/agents/${id}`)).json(),
+    );
+  expect((await read()).personal).toMatchObject({ answersOthers: true });
+  expect((await read()).personal?.owner.handle).toBeTruthy();
+  const put = await server.browser.get(`/api/agents/${id}/answers-others`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ answersOthers: false }),
+  });
+  expect(put.status).toBe(204);
+  expect((await read()).personal?.answersOthers).toBe(false);
 });

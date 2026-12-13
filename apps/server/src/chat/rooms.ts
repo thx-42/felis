@@ -10,29 +10,56 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { channel, member, roomCategory, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { openGoalsIn } from "../goals/goal-store.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
-import { inChannel } from "./access.ts";
+import { inChannel, rightsOf } from "./access.ts";
 import { isRoom } from "./room-kind.ts";
 import { roomMemberIds, setRoomMembers } from "./room-members.ts";
 import { reordered } from "./room-order.ts";
 
 type Row = typeof channel.$inferSelect;
 
+/** Who acts: a person by their user id, or a member (an agent) by its id. */
+export type Who = string | { memberId: string };
+
+export function actorOf(db: Database, who: Who, workspaceId: string) {
+  if (typeof who === "string") return requireMember(db, who, workspaceId);
+  const found = db
+    .select()
+    .from(member)
+    .where(
+      and(eq(member.id, who.memberId), eq(member.workspaceId, workspaceId)),
+    )
+    .get();
+  if (!found) throw new AppError("NOT_FOUND", "api:errors.workspaceNotFound");
+  return found;
+}
+
 /** The room, if the user belongs to its workspace. DMs are not rooms. */
-function roomFor(db: Database, userId: string, id: string): Row {
+export function roomFor(db: Database, who: Who, id: string): Row {
   const row = db
     .select()
     .from(channel)
     .where(and(eq(channel.id, id), isRoom()))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.roomNotFound");
-  const reader = requireMember(db, userId, row.workspaceId);
+  const reader = actorOf(db, who, row.workspaceId);
   if (!inChannel(db, row, reader.id)) {
     throw new AppError("NOT_FOUND", "chat:errors.roomNotFound");
   }
   return row;
+}
+
+/** The room, if the actor may change it (D-228). */
+export function managedRoom(db: Database, who: Who, id: string): Row {
+  const room = roomFor(db, who, id);
+  const actor = actorOf(db, who, room.workspaceId);
+  if (!rightsOf(db, room, actor.id).manage) {
+    throw new AppError("ROOM_FORBIDDEN", "chat:errors.roomNoManage");
+  }
+  return room;
 }
 
 /** The ids of the rooms of one category (or of none), in order. */
@@ -112,11 +139,11 @@ function assertAgent(db: Database, workspaceId: string, id: string): void {
 /** A new room, last of its group, with a first thread to write in. */
 export function createRoom(
   db: Database,
-  userId: string,
+  userId: Who,
   workspaceId: string,
   input: CreateRoom,
 ): CreatedRoom {
-  const author = requireMember(db, userId, workspaceId);
+  const author = actorOf(db, userId, workspaceId);
   assertCategory(db, workspaceId, input.categoryId);
   assertAgent(db, workspaceId, input.principalAgentMemberId);
   const locale = workspaceLocale(db, workspaceId);
@@ -159,11 +186,11 @@ export function createRoom(
 
 export function editRoom(
   db: Database,
-  userId: string,
+  userId: Who,
   id: string,
   { name, description, memberIds, principalAgentMemberId }: EditRoom,
 ): string {
-  const room = roomFor(db, userId, id);
+  const room = managedRoom(db, userId, id);
   const { workspaceId } = room;
   const principalId = principalAgentMemberId ?? room.principalAgentMemberId;
   if (principalAgentMemberId !== undefined) {
@@ -183,7 +210,7 @@ export function editRoom(
     const wanted = memberIds === undefined ? current : memberIds;
     setRoomMembers(db, room, {
       memberIds: wanted,
-      authorId: requireMember(db, userId, workspaceId).id,
+      authorId: actorOf(db, userId, workspaceId).id,
       principalId,
     });
   });
@@ -192,11 +219,11 @@ export function editRoom(
 
 export function moveRoom(
   db: Database,
-  userId: string,
+  userId: Who,
   id: string,
   { categoryId, beforeId }: MoveRoom,
 ): string {
-  const { workspaceId } = roomFor(db, userId, id);
+  const { workspaceId } = managedRoom(db, userId, id);
   assertCategory(db, workspaceId, categoryId);
   db.transaction(() => {
     const ids = groupIds(db, workspaceId, categoryId);
@@ -209,10 +236,10 @@ export function moveRoom(
 export async function deleteRoom(
   db: Database,
   runs: RunService,
-  userId: string,
+  userId: Who,
   id: string,
 ): Promise<string> {
-  const room = roomFor(db, userId, id);
+  const room = managedRoom(db, userId, id);
   const open = db
     .select({ id: run.id })
     .from(run)
@@ -225,6 +252,10 @@ export async function deleteRoom(
     )
     .all();
   for (const entry of open) await runs.cancel(entry.id);
+  // The goals born in a closed room go with it: their agents stop first.
+  for (const goal of openGoalsIn(db, id)) {
+    await runs.goals.stop(goal);
+  }
   db.delete(channel).where(eq(channel.id, id)).run();
   return room.workspaceId;
 }

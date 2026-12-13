@@ -1,4 +1,10 @@
-import { integer, real, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  type AnySQLiteColumn,
+  integer,
+  real,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { workspace } from "./schema.ts";
 
@@ -12,6 +18,15 @@ export const provider = sqliteTable("provider", {
   baseUrl: text("base_url").notNull(),
   // Null for a ChatGPT subscription, whose login lives in its own folder (D-041).
   apiKeyRef: text("api_key_ref"),
+  /** The account of someone's own space this one borrows (D-213). */
+  lentFromId: text("lent_from_id").references(
+    (): AnySQLiteColumn => provider.id,
+    { onDelete: "cascade" },
+  ),
+  /** A lent account serves its owner alone. */
+  ownerOnly: integer("owner_only", { mode: "boolean" })
+    .notNull()
+    .default(false),
   /** Tokens a calendar month may use; null means no cap (D-138). */
   monthlyTokenCap: integer("monthly_token_cap"),
   /** Dollars per million tokens, for an estimate only; null when unknown. */

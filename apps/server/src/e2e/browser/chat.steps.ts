@@ -90,9 +90,11 @@ async function leavesNothingBehind(world: World): Promise<void> {
   );
 }
 
-/** A command typed next must land in the room, not in the thread being left. */
-async function backToRoom(page: Page): Promise<void> {
+/** The room opens on its latest session: its first one is in the list. */
+async function firstSession(page: Page): Promise<void> {
   await room(page).click();
+  await page.getByRole("button", { name: "Sessions", exact: true }).click();
+  await page.getByRole("option", { name: /^Montre-moi du gras/ }).click();
   await page.getByRole("heading", { name: "# général" }).waitFor();
 }
 
@@ -113,26 +115,18 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   expect(sent).toContain("Prépare la Corée.");
   expect(sent).not.toContain("Prépare le Japon.");
 
-  await room(page).click();
+  await firstSession(page);
   await answered(page, "Cap sur Kyoto.");
-  // The « ⋯ » opens the same menu as the right click.
-  await conversation(page)
-    .getByRole("button", { name: "Actions du message" })
-    .last()
-    .click();
-  await page.getByRole("menuitem", { name: "Créer un fil" }).click();
-  await page
-    .getByRole("complementary", { name: "Message d’origine" })
-    .waitFor();
-  await shot(page, "05-ter-thread");
+  await shot(page, "05-ter-sessions");
 
-  await backToRoom(page);
+  await firstSession(page);
   await write(page, "/new Courses de <samedi>");
   await page.getByRole("heading", { name: "Courses de <samedi>" }).waitFor();
 
-  await backToRoom(page);
+  await firstSession(page);
   await leavesNothingBehind(world);
 
+  await firstSession(page);
   await onMessage(page, "Prépare le Japon.", "Supprimer");
   await button(page, "Supprimer").click();
   await gone(conversation(page).getByText("Prépare le Japon."));
@@ -145,8 +139,8 @@ export async function opensPrivateThreads(world: World): Promise<void> {
   await shot(page, "06-agents");
   await button(page, "Message privé").click();
   await page.waitForURL(/\/t\//);
-  // Private messages: no room, no member list, the agent's profile beside.
-  await page.getByRole("complementary", { name: "Profil" }).waitFor();
+  // Private messages: no room, no member list, the agent's sessions beside.
+  await page.getByRole("button", { name: "Sessions", exact: true }).waitFor();
   await gone(page.getByRole("link", { name: "Équipe", exact: true }));
   fake.queue({ chunks: ["En privé, je t’écoute."] });
   await write(page, "Tu es là ?");

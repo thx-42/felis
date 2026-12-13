@@ -1,5 +1,5 @@
 import type { Upload } from "@felis/shared";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { DictateButton } from "../voice/dictate-button.tsx";
@@ -11,15 +11,18 @@ export function ComposerActions({
   onAttach,
   dictation,
   ready,
+  tools,
 }: {
   attach: (files: File[]) => void;
   onAttach: ((file: File) => Promise<Upload>) | undefined;
   dictation: ReturnType<typeof useDictation>;
   ready: boolean;
+  tools: ReactNode;
 }) {
   return (
     <div className="flex items-center gap-1.5">
       {onAttach ? <AttachButton onPick={attach} /> : null}
+      {tools}
       <span className="flex-1" />
       {dictation.available ? (
         <DictateButton

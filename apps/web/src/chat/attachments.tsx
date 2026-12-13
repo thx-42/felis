@@ -1,6 +1,7 @@
 import type { Upload } from "@felis/shared";
 import { createContext, useContext } from "react";
 import { useTranslation } from "react-i18next";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { fileSize } from "./uploads.ts";
 
 /** The workspace's files by id, to name what a message carries. */
@@ -55,7 +56,7 @@ export function Attachments({
               className="text-ink-3 hover:text-danger"
               onClick={() => onRemove(file.id)}
             >
-              ×
+              <CloseIcon size={14} />
             </button>
           ) : null}
         </li>

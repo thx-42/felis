@@ -1,12 +1,12 @@
 {
   "errors": {
-    "offline": "Le spawner n’est pas connecté : vérifiez que le service « spawner » tourne (docker compose ps).",
+    "offline": "Le spawner n’est pas connecté : vérifie que le service « spawner » tourne (docker compose ps).",
     "spawner": "L’ordinateur n’a pas pu faire l’action : {{detail}}",
     "badReply": "Réponse invalide du spawner.",
     "timeout": "Le spawner n’a pas répondu à temps.",
     "noComputer": "Ce workspace n’a pas encore d’ordinateur.",
-    "processTimeout": "Le processus n’a pas démarré dans l’ordinateur de l’agent. Vérifiez que son ordinateur tourne, puis réessayez.",
-    "inUse": "Un agent utilise cet ordinateur : attendez qu’il ait fini, puis réessayez.",
+    "processTimeout": "Le processus n’a pas démarré dans l’ordinateur de l’agent. Vérifie que son ordinateur tourne, puis réessaie.",
+    "inUse": "Un agent utilise cet ordinateur : attends qu’il ait fini, puis réessaie.",
     "waitEnded": "L’agent a fini son tour avant qu’un ordinateur se libère.",
     "notFound": "Ordinateur introuvable : il a peut-être été supprimé.",
     "noneAllowed": "Aucun ordinateur n’est permis à cet agent : choisis-en un dans Paramètres › Ordinateurs ou sur sa fiche."

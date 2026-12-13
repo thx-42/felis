@@ -1,4 +1,4 @@
-import { handleSchema, type Locale } from "@felis/shared";
+import { type Card, handleSchema, type Locale } from "@felis/shared";
 import { and, desc, eq, or } from "drizzle-orm";
 import { z } from "zod";
 import { postMessage } from "../chat/post-message.ts";
@@ -12,6 +12,7 @@ import { authorize } from "../permissions/authorize.ts";
 import { memberByHandle } from "../proactive/nodes/member-lookup.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import type { Peers } from "../runs/peers.ts";
+import { mayAnswer, requesterOf } from "./personal-guard.ts";
 
 /** Messages between agents in a row, without a human, before it stops. */
 export const maxExchanges = 10;
@@ -32,6 +33,8 @@ type Where = {
   db: Database;
   workspaceId: string;
   agentMemberId: string;
+  /** The run that sends it: its requester stays behind the message. */
+  runId: string;
   peers?: Peers | undefined;
 };
 type Answer = { text: string; failed: boolean };
@@ -114,34 +117,26 @@ const fail = (locale: Locale, key: TextKey, params = {}): Answer => ({
 });
 
 /**
- * Writes to another agent in the conversation the two share, runs it there,
- * and answers with its reply (D-082).
+ * Hands a message over in the conversation two agents share, runs the target
+ * there, and answers with its reply. The caller checked that it may.
  */
-export async function messageAgentTool(
+export async function talkTo(
   where: Where,
-  input: unknown,
+  input: { target: string; handle: string; text: string; card?: Card },
 ): Promise<Answer> {
   const { db, workspaceId, agentMemberId } = where;
+  const { target, handle: to } = input;
   const locale = workspaceLocale(db, workspaceId);
-  const { to, text } = messageAgentInputFor(locale).parse(input);
   if (!where.peers) return fail(locale, "runs:model.refusedByRule");
-  const target = memberByHandle(db, workspaceId, to, "agent");
-  if (target.id === agentMemberId) {
-    return fail(locale, "runs:model.peers.self");
-  }
-  const verdict = authorize({
-    actorMemberId: agentMemberId,
-    targetMemberId: target.id,
-    action: "agent.message",
-    reach: reachOf(db, agentMemberId),
-  });
-  if (verdict !== "allow") {
-    return fail(locale, "runs:model.peers.outOfReach", { handle: to });
+  // Whoever asked the sender is who asks the target: an agent is no way round.
+  const requester = requesterOf(db, where.runId);
+  if (!mayAnswer(db, target, requester)) {
+    return fail(locale, "runs:model.peers.ownerOnly", { handle: to });
   }
   const threadId = pairThread(db, {
     workspaceId,
     from: agentMemberId,
-    to: target.id,
+    to: target,
   });
   if (where.peers.busy(threadId)) {
     return fail(locale, "runs:model.peers.busy", { handle: to });
@@ -149,8 +144,16 @@ export async function messageAgentTool(
   if (exchangesInRow(db, threadId) >= maxExchanges) {
     return fail(locale, "runs:model.peers.tooMany", { max: maxExchanges });
   }
-  postMessage(db, { threadId, authorMemberId: agentMemberId, bodyMd: text });
-  const done = runOutcome(db, await where.peers.work(threadId, target.id));
+  postMessage(db, {
+    threadId,
+    authorMemberId: agentMemberId,
+    bodyMd: input.text,
+    ...(input.card && { card: input.card }),
+  });
+  const done = runOutcome(
+    db,
+    await where.peers.work(threadId, target, requester),
+  );
   if (done.status === "waiting") {
     return {
       text: translate(locale, "runs:model.peers.waiting", { handle: to }),
@@ -170,4 +173,28 @@ export async function messageAgentTool(
     }),
     failed: false,
   };
+}
+
+/** Writes to another agent it may reach, and reads its reply (D-082). */
+export async function messageAgentTool(
+  where: Where,
+  input: unknown,
+): Promise<Answer> {
+  const { db, workspaceId, agentMemberId } = where;
+  const locale = workspaceLocale(db, workspaceId);
+  const { to, text } = messageAgentInputFor(locale).parse(input);
+  const target = memberByHandle(db, workspaceId, to, "agent");
+  if (target.id === agentMemberId) {
+    return fail(locale, "runs:model.peers.self");
+  }
+  const verdict = authorize({
+    actorMemberId: agentMemberId,
+    targetMemberId: target.id,
+    action: "agent.message",
+    reach: reachOf(db, agentMemberId),
+  });
+  if (verdict !== "allow") {
+    return fail(locale, "runs:model.peers.outOfReach", { handle: to });
+  }
+  return talkTo(where, { target: target.id, handle: to, text });
 }

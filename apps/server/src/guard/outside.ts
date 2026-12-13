@@ -16,6 +16,12 @@ export function readsOutside(name: string): boolean {
     isMacTool(name) ||
     isMcpToolName(name) ||
     name === delegateToolName ||
-    ["message_agent", "read_note", "search_library"].includes(name)
+    [
+      "message_agent",
+      "propose_goal",
+      "read_goal",
+      "read_note",
+      "search_library",
+    ].includes(name)
   );
 }

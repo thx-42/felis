@@ -19,11 +19,6 @@ export const temporaryThread = (threadId: string) =>
     method: "POST",
   });
 
-export const openThread = (messageId: string) =>
-  api(`/api/messages/${encoded(messageId)}/thread`, threadSchema, {
-    method: "POST",
-  });
-
 export const forkMessage = (messageId: string, bodyMd?: string) =>
   api(`/api/messages/${encoded(messageId)}/fork`, threadSchema, {
     body: forkMessageSchema.parse(bodyMd === undefined ? {} : { bodyMd }),
@@ -36,7 +31,7 @@ export const deleteMessage = (messageId: string) =>
 export function useEnterThread(workspaceId: string) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  return async (threadId: string) => {
+  return async (threadId: string, artifact?: string) => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
       queryClient.invalidateQueries({ queryKey: ["dms"] }),
@@ -44,6 +39,7 @@ export function useEnterThread(workspaceId: string) {
     await navigate({
       to: "/w/$workspaceId/t/$threadId",
       params: { workspaceId, threadId },
+      search: artifact === undefined ? {} : { artifact },
     });
   };
 }

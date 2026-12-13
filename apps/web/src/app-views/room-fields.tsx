@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "./form-dialog.tsx";
+import { Select } from "../ui/select.tsx";
 
 export function SelectField({
   label,
@@ -13,20 +13,18 @@ export function SelectField({
   options: readonly { value: string; label: string }[];
 }) {
   return (
-    <label className="field label">
+    <div className="field label">
       {label}
-      <select
+      <Select
+        label={label}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className={fieldClass}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={options.map((option) => ({
+          id: option.value,
+          label: option.label,
+        }))}
+        onChange={onChange}
+      />
+    </div>
   );
 }
 

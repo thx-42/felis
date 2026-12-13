@@ -1,11 +1,21 @@
 import type { Workspace } from "@felis/shared";
 import { asc, eq, getTableColumns } from "drizzle-orm";
 import { seatPersonalAgents } from "./agents/seat.ts";
+import { createGeneralRoom } from "./chat/general-room.ts";
 import type { Database } from "./db/database.ts";
 import { newId } from "./db/id.ts";
 import { member, workspace } from "./db/schema.ts";
 import { translate } from "./i18n/i18n.ts";
 import { workspaceLocale } from "./i18n/workspace-locale.ts";
+import { toAvatarUrl } from "./profile/avatar.ts";
+
+/** A workspace as the app sees it, from its stored columns. */
+function toWorkspace({
+  image,
+  ...row
+}: Omit<Workspace, "avatarUrl"> & { image: string | null }): Workspace {
+  return { ...row, avatarUrl: toAvatarUrl(image) };
+}
 
 const {
   createdAt: _,
@@ -22,7 +32,9 @@ export function sharedWorkspaces(db: Database, userId: string): Workspace[] {
     .where(eq(member.userId, userId))
     .orderBy(asc(workspace.id))
     .all()
-    .flatMap(({ ownerUserId, ...row }) => (ownerUserId ? [] : [row]));
+    .flatMap(({ ownerUserId, ...row }) =>
+      ownerUserId ? [] : [toWorkspace(row)],
+    );
 }
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
@@ -34,12 +46,14 @@ export function insertWorkspace(
   userId: string,
   ownerUserId?: string,
 ): void {
+  const { avatarUrl: _, ...values } = created;
   tx.insert(workspace)
-    .values({ ...created, ownerUserId, createdAt: new Date() })
+    .values({ ...values, ownerUserId, createdAt: new Date() })
     .run();
+  const memberId = newId();
   tx.insert(member)
     .values({
-      id: newId(),
+      id: memberId,
       workspaceId: created.id,
       userId,
       role: "owner",
@@ -47,6 +61,15 @@ export function insertWorkspace(
     })
     .run();
   seatPersonalAgents(tx, userId, created.id);
+  // One's own space has no room: it is no place to gather.
+  if (!ownerUserId) {
+    const { id: workspaceId } = created;
+    createGeneralRoom(tx, {
+      workspaceId,
+      locale: workspaceLocale(tx, workspaceId),
+      memberId,
+    });
+  }
 }
 
 export function isSpaceOf(
@@ -73,7 +96,7 @@ export function ensureSpace(db: Database, userId: string): Workspace {
       .from(workspace)
       .where(eq(workspace.ownerUserId, userId))
       .get();
-    if (found) return found;
+    if (found) return toWorkspace(found);
     const first = sharedWorkspaces(db, userId)[0];
     const locale = workspaceLocale(db, first?.id ?? "");
     const created: Workspace = {
@@ -81,8 +104,10 @@ export function ensureSpace(db: Database, userId: string): Workspace {
       name: translate(locale, "agents:space.name"),
       icon: "★",
       color: "#7b93ff",
+      cat: null,
       locale,
       timezone: first?.timezone ?? "UTC",
+      avatarUrl: null,
     };
     insertWorkspace(tx, created, userId, userId);
     return created;

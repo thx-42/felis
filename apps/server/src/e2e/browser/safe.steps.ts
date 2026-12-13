@@ -21,7 +21,7 @@ export async function opensTheVault(world: World): Promise<string> {
   await sees(page, "Coffre-fort verrouillé");
   await page.locator("#safe-password").fill(PASSWORD);
   await button(page, "Continuer").click();
-  await sees(page, "Activez l’A2F pour ouvrir le coffre");
+  await sees(page, "Active l’A2F pour ouvrir le coffre");
   await shot(page, "70-vault-locked");
   await button(page, "Activer l’A2F").click();
   const key = await shownKey(page);
@@ -33,7 +33,7 @@ export async function opensTheVault(world: World): Promise<string> {
   await sees(page, "Code de l’application d’authentification");
   await field(
     page,
-    "Étape 2 sur 2. Le code à 6 chiffres affiché par votre application.",
+    "Étape 2 sur 2. Le code à 6 chiffres affiché par ton application.",
   ).fill(totpNow(key).code);
   await button(page, "Ouvrir le coffre").click();
   await sees(page, /se verrouille dans/);
@@ -44,7 +44,8 @@ export async function opensTheVault(world: World): Promise<string> {
 export async function keepsALogin(world: World): Promise<void> {
   const { page } = world;
   await opensTheVault(world);
-  await button(page, "+ Identifiant").click();
+  await button(page, "Ajouter").click();
+  await page.getByRole("menuitem", { name: "Identifiant" }).click();
   await field(page, "Nom").fill("tdac");
   await field(page, "À quoi il sert (lu par les agents et le garde)").fill(
     "Carte d’arrivée",

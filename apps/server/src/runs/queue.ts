@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
+import { mayAnswer } from "../agents/personal-guard.ts";
 import { tryOn } from "../agents/try-on.ts";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import { turnSignal } from "../computers/turn-signal.ts";
 import { agent, agentGroup, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -8,12 +9,14 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { sessionOfThread } from "../projects/project-sessions.ts";
 import { keepSessionTurn } from "../projects/session-checkpoint.ts";
+import { speakerIn } from "../providers/account.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import { agentsNamedBy } from "./agent-mentions.ts";
 import { runAgent } from "./engines.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { finishRun, type Outcome } from "./finish.ts";
 import { releaseHeld } from "./held.ts";
+import { createHeldAnswers } from "./held-answers.ts";
 import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
 import { resumeRun } from "./pause.ts";
 
@@ -134,7 +137,10 @@ function answering(
 ): string[] {
   const wanted =
     named.length > 0 || !principalByDefault ? named : principal(db, threadId);
-  return allowedIn(db, threadId, wanted).filter((id) => !retired(db, id));
+  const speaker = speakerIn(db, threadId) ?? null;
+  return writersIn(db, threadId, wanted).filter(
+    (id) => !retired(db, id) && mayAnswer(db, id, speaker),
+  );
 }
 
 /** Agents already waiting keep their place; others go after them. */
@@ -169,21 +175,46 @@ function runToEnd(
   });
 }
 
+/** What follows a run: its session is named, its computer may go. */
+function ended(deps: RunServiceDeps, job: Job): void {
+  deps.naming?.after(job.threadId);
+  deps.onRunEnded?.(job.agentMemberId);
+  deps.onJobEnded?.(job);
+}
+
+/** Takes the agent next in line in the thread, in order (D-048). */
+function takeFirst(queues: Map<string, string[]>, threadId: string) {
+  const [agent, ...rest] = queues.get(threadId) ?? [];
+  if (rest.length > 0) queues.set(threadId, rest);
+  else queues.delete(threadId);
+  return agent;
+}
+
+/** A new turn reads all that was written: its agent leaves the line. */
+function newJob(
+  db: RunServiceDeps["db"],
+  queues: Map<string, string[]>,
+  [threadId, agent, requester]: [string, string, string | null | undefined],
+): Job {
+  const rest = (queues.get(threadId) ?? []).filter((one) => one !== agent);
+  if (rest.length > 0) queues.set(threadId, rest);
+  else queues.delete(threadId);
+  return createJob(db, threadId, agent, requester);
+}
+
 /** One run at a time per thread; messages sent meanwhile get the next one. */
 export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   const active = new Map<string, Active>();
-  /** Agents to answer next in each thread, in order (D-048). */
   const followUps = new Map<string, string[]>();
+  const held = createHeldAnswers();
 
-  function start(threadId: string, agentMemberId: string): string {
-    return launch(createJob(deps.db, threadId, agentMemberId), undefined);
-  }
+  const start = (thread: string, agent: string, requester?: string | null) =>
+    launch(newJob(deps.db, followUps, [thread, agent, requester]), undefined);
 
-  /** Starts the next agent waiting its turn in the thread. */
+  /** Starts the next agent in line, unless a goal's turn took the thread. */
   function next(threadId: string): void {
-    const [agent, ...rest] = followUps.get(threadId) ?? [];
-    if (rest.length > 0) followUps.set(threadId, rest);
-    else followUps.delete(threadId);
+    if (active.has(threadId) || held.release(threadId, resume)) return;
+    const agent = takeFirst(followUps, threadId);
     if (agent !== undefined) start(threadId, agent);
   }
 
@@ -194,7 +225,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
       .then((named) => enqueue(threadId, named, false))
       .finally(() => {
         active.delete(threadId);
-        deps.onRunEnded?.(job.agentMemberId);
+        ended(deps, job);
         next(threadId);
       });
     active.set(threadId, { job, controller, done });
@@ -211,7 +242,9 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
       execution.wakeups.wake(runId, answer);
       return;
     }
-    if (active.has(job.threadId)) return;
+    if (active.has(job.threadId)) {
+      return void held.hold(job.threadId, runId, answer);
+    }
     resumeRun(deps.db, runId);
     launch(job, answer);
   }
@@ -224,7 +257,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   /** The named agents answer one after the other, else the principal (D-048). */
   function respond(threadId: string, named: string[] = []): void {
     enqueue(threadId, named);
-    if (!active.has(threadId)) next(threadId);
+    next(threadId);
   }
 
   return {

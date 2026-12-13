@@ -1,8 +1,9 @@
 import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { createGoalEngine } from "../goals/goal-engine.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import {
@@ -15,6 +16,7 @@ import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
 import { releaseHeld } from "./held.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
+import { createNaming } from "./naming.ts";
 import type { Peers } from "./peers.ts";
 import { createRunQueue } from "./queue.ts";
 import { createSignals } from "./signals.ts";
@@ -52,6 +54,8 @@ async function cancelRun(
   }
   finishRun(deps.db, job, { status: "cancelled" });
   signals.notify(job.workspaceId);
+  // No turn of the queue ends here: the goal it was for is told (D-232).
+  deps.onJobEnded?.(job);
 }
 
 /** Stops whatever replies a thread still has open. */
@@ -79,7 +83,7 @@ function assertStillThere(
   db: RunServiceDeps["db"],
   { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
 ): void {
-  if (allowedIn(db, threadId, [agentMemberId]).length === 0) {
+  if (writersIn(db, threadId, [agentMemberId]).length === 0) {
     throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
   }
 }
@@ -153,27 +157,10 @@ function endingScreen(deps: RunServiceDeps): RunServiceDeps {
   };
 }
 
-export function createRunService(given: RunServiceDeps) {
-  const deps = endingScreen(given);
-  const signals = createSignals();
-  const execution: ExecuteDeps = {
-    ...deps,
-    wakeups: createWakeups(),
-    notify: signals.notify,
-  };
-  const queue = createRunQueue(deps, execution);
-  const peers: Peers = {
-    async work(threadId, agentMemberId) {
-      const runId = queue.start(threadId, agentMemberId);
-      await queue.stopped(threadId);
-      return runId;
-    },
-    busy: (threadId) => queue.runningIn(threadId) !== undefined,
-  };
-  execution.peers = peers;
-
+/** What a human says to the agents, by a message or a button. */
+function humanAnswers(execution: ExecuteDeps, queue: Queue) {
+  const { db, notify } = execution;
   return {
-    signals,
     /** A human message in a thread: answers a waiting run, or starts one. */
     respond(
       threadId: string,
@@ -183,24 +170,70 @@ export function createRunService(given: RunServiceDeps) {
     ): void {
       const answered =
         posted !== undefined &&
-        answerWaiting(deps.db, { threadId, ...posted }, queue.resume);
+        answerWaiting(db, { threadId, ...posted }, queue.resume);
       if (!answered) queue.respond(threadId, agents);
     },
     /** A message the working agent reads now: only the others it names wait. */
     steer(threadId: string, agents: string[]): void {
       if (agents.length > 0) queue.respond(threadId, agents);
     },
-    /** The run at work in the thread, if any. */
-    runningIn: queue.runningIn,
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),
     async skip(input: { threadId: string; userId: string }): Promise<void> {
-      signals.notify(await skipQuestion(deps.db, input, queue.resume));
+      notify(await skipQuestion(db, input, queue.resume));
     },
     handover(input: Parameters<typeof answerHandover>[1]): void {
-      signals.notify(answerHandover(deps.db, input, queue.resume));
+      notify(answerHandover(db, input, queue.resume));
     },
-    idle: queue.idle,
+  };
+}
+
+export function createRunService(given: RunServiceDeps) {
+  const deps: RunServiceDeps = {
+    ...endingScreen(given),
+    onJobEnded: (job) => execution.goals?.ended(job),
+  };
+  const signals = createSignals();
+  const execution: ExecuteDeps = {
+    ...deps,
+    wakeups: createWakeups(),
+    notify: signals.notify,
+  };
+  const naming = deps.namesSessions
+    ? createNaming(deps, signals.notify)
+    : undefined;
+  const queue = createRunQueue({ ...deps, naming }, execution);
+  const engine = createGoalEngine({
+    ...deps,
+    notify: signals.notify,
+    start: queue.start,
+    cancel: (runId) => cancelRun(deps, queue, signals, runId),
+    busy: (threadId) => queue.runningIn(threadId) !== undefined,
+  });
+  execution.goals = engine;
+  const peers: Peers = {
+    async work(threadId, agentMemberId, requester) {
+      const runId = queue.start(threadId, agentMemberId, requester);
+      await queue.stopped(threadId);
+      return runId;
+    },
+    busy: (threadId) => queue.runningIn(threadId) !== undefined,
+  };
+  execution.peers = peers;
+
+  return {
+    signals,
+    ...humanAnswers(execution, queue),
+    /** The run at work in the thread, if any. */
+    runningIn: queue.runningIn,
+    async idle(): Promise<void> {
+      // A goal checked may start new turns (D-232).
+      do await queue.idle();
+      while (await engine.idle());
+      await naming?.idle();
+    },
+    /** Goals: what makes them go on, pause and stop (D-232). */
+    goals: engine,
     /** A workflow's agent node: the run, once it stopped (D-081). */
     work: peers.work,
     stopThread: (threadId: string) =>
@@ -214,7 +247,10 @@ export function createRunService(given: RunServiceDeps) {
       }
       return queue.start(previous.threadId, previous.agentMemberId);
     },
-    recover: () => recover(deps, queue),
+    recover(): void {
+      recover(deps, queue);
+      engine.recover();
+    },
   };
 }
 

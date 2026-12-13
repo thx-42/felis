@@ -42,7 +42,9 @@
     "checkpointUnknown": "Checkpoint {{n}} does not exist: pick one from the session's list of turns.",
     "diffScope": "Unknown diff scope: choose “turn”, “uncommitted”, “commits” or “branch”, and a whole turn number from 1.",
     "sessionUncommitted": "The session holds uncommitted work: merging would destroy it. Commit it first with “Commit”, then merge.",
-    "sessionWorking": "The agent is still working in this session. Wait for its turn to end, or stop it, then merge."
+    "sessionWorking": "The agent is still working in this session. Wait for its turn to end, or stop it, then merge.",
+    "sessionBranchUnknown": "The branch {{branch}} does not exist: pick one from the list.",
+    "sessionBranchCurrent": "The branch {{branch}} is the project’s own: open the conversation on the current branch."
   },
   "preview": {
     "expired": "This preview has expired. Open it again from the project’s browser in Felis.",

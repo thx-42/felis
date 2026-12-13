@@ -9,7 +9,7 @@ import { z } from "zod";
 
 const authorized = "Bearer secret-1";
 
-function createTestServer(): McpServer {
+function createTestServer(writable: boolean): McpServer {
   const server = new McpServer({
     name: "felis-http-test",
     version: "0.0.0",
@@ -22,6 +22,16 @@ function createTestServer(): McpServer {
       annotations: { readOnlyHint: true },
     },
     ({ text }) => ({ content: [{ type: "text", text }] }),
+  );
+  if (!writable) return server;
+  server.registerTool(
+    "save",
+    {
+      description: "Stores the text it was given.",
+      inputSchema: { text: z.string() },
+      annotations: { readOnlyHint: false },
+    },
+    ({ text }) => ({ content: [{ type: "text", text: `saved ${text}` }] }),
   );
   return server;
 }
@@ -40,24 +50,26 @@ async function readBody(request: IncomingMessage): Promise<unknown> {
 async function handle(
   request: IncomingMessage,
   response: ServerResponse,
+  writable: boolean,
 ): Promise<void> {
   if (request.headers.authorization !== authorized) {
     response.writeHead(401).end();
     return;
   }
-  await serveMcp(request, response);
+  await serveMcp(request, response, writable);
 }
 
 /** The MCP side of a test server, once the request is let in. */
 export async function serveMcp(
   request: IncomingMessage,
   response: ServerResponse,
+  writable = false,
 ): Promise<void> {
   if (request.method !== "POST") {
     response.writeHead(405).end();
     return;
   }
-  const server = createTestServer();
+  const server = createTestServer(writable);
   // No session id: each request is handled on its own.
   const transport = new StreamableHTTPServerTransport();
   response.on("close", () => {
@@ -73,12 +85,13 @@ export async function serveMcp(
 }
 
 /** A stateless Streamable HTTP MCP server that demands a bearer token. */
-export async function startMcpHttpServer(): Promise<{
+/** `writable` adds a tool that changes something (not read-only). */
+export async function startMcpHttpServer(writable = false): Promise<{
   url: string;
   close(): Promise<void>;
 }> {
   const server = createServer((request, response) => {
-    void handle(request, response);
+    void handle(request, response, writable);
   });
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const address = server.address();

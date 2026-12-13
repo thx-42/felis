@@ -9,9 +9,9 @@ import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
+import { latestSession } from "../sessions/latest.ts";
 import { MySpace } from "../space/my-space.tsx";
 import { type DmEntry, dmEntries } from "./dm-list.ts";
-import { DmThreadLinks } from "./dm-threads.tsx";
 import { useDms } from "./queries.ts";
 import { UnreadBadge } from "./unread-badge.tsx";
 import { useDmSender } from "./use-dm-sender.ts";
@@ -62,6 +62,7 @@ function Row({
   const queryClient = useQueryClient();
   const { error, sendDm } = useDmSender(agent.workspaceId, () => undefined);
   const main = dm?.threads[0];
+  const target = main && dm ? latestSession(dm.threads, main.id) : undefined;
   const active = dm?.threads.some((thread) => thread.id === threadId) ?? false;
   const face = <Face agent={agent} status={status} />;
   return (
@@ -88,7 +89,10 @@ function Row({
         >
           <Link
             to="/w/$workspaceId/t/$threadId"
-            params={{ workspaceId: dm.workspaceId, threadId: main.id }}
+            params={{
+              workspaceId: dm.workspaceId,
+              threadId: target ?? main.id,
+            }}
             aria-current={active ? "page" : undefined}
             className={cn(rowClass, active && "on", dm.muted && "opacity-60")}
           >
@@ -101,7 +105,6 @@ function Row({
           </Link>
         </RightClickMenu>
       )}
-      {dm === undefined ? null : <DmThreadLinks dm={dm} />}
       {error === undefined ? null : (
         <p role="alert" className="px-2 text-xs text-danger">
           {error}

@@ -7,6 +7,7 @@ import { z } from "zod";
 import { probeInstance } from "./device-login.ts";
 import { installRuntime, serverEntry } from "./local-runtime.ts";
 import { logger } from "./log.ts";
+import { spawnerUrl } from "./mac-link.ts";
 import { updateKey } from "./update/key.ts";
 
 /** Where each release keeps its files, the server for this Mac among them. */
@@ -16,6 +17,8 @@ const settingsSchema = z.object({ port: z.number().int().min(1024) });
 const firstDelayMs = 2_000;
 const longestDelayMs = 60_000;
 const readyWithinMs = 90_000;
+/** What the agents' computers run, as the compose file names it. */
+const computerImage = "ghcr.io/thx-42/felis-computer:latest";
 
 /** Where the instance of this Mac keeps everything (D-201). */
 export function localFiles(dir: string) {
@@ -96,6 +99,10 @@ async function portOf(settings: string): Promise<number> {
 export class LocalServer {
   readonly #files: ReturnType<typeof localFiles>;
   #child: UtilityProcess | undefined;
+  /** The spawner of this instance's own machine: the agents' computers, in Docker. */
+  #computers: UtilityProcess | undefined;
+  #computersTimer: NodeJS.Timeout | undefined;
+  #computersDelayMs = firstDelayMs;
   #timer: NodeJS.Timeout | undefined;
   #delayMs = firstDelayMs;
   #origin: string | undefined;
@@ -124,6 +131,8 @@ export class LocalServer {
       this.#wanted = true;
       this.#delayMs = firstDelayMs;
       this.#spawn(origin, root);
+      this.#computersDelayMs = firstDelayMs;
+      this.#spawnComputers(origin, root);
     }
     await this.#ready(origin);
     return origin;
@@ -132,8 +141,11 @@ export class LocalServer {
   stop(): void {
     this.#wanted = false;
     clearTimeout(this.#timer);
+    clearTimeout(this.#computersTimer);
     this.#child?.kill();
     this.#child = undefined;
+    this.#computers?.kill();
+    this.#computers = undefined;
   }
 
   async #ready(origin: string): Promise<void> {
@@ -181,6 +193,48 @@ export class LocalServer {
       logger.warn({ code }, "the local felis server stopped");
       this.#timer = setTimeout(() => this.#spawn(origin, root), this.#delayMs);
       this.#delayMs = Math.min(this.#delayMs * 2, longestDelayMs);
+    });
+  }
+
+  /**
+   * The local machine's own spawner, in Docker mode: without it the agents of
+   * this Mac's instance get no computer ("spawner not connected"). It uses the
+   * token the server wrote for that machine, and restarts after a crash.
+   */
+  #spawnComputers(origin: string, root: string): void {
+    if (!this.#wanted) return;
+    const child = utilityProcess.fork(serverPaths(root).nodeBundle, [], {
+      serviceName: "felis-computers",
+      stdio: "pipe",
+      env: {
+        ...process.env,
+        FELIS_SPAWNER_URL: spawnerUrl(origin),
+        FELIS_SPAWNER_TOKEN_FILE: join(this.#files.data, "spawner.token"),
+        FELIS_NO_HOST: "1",
+        FELIS_COMPUTER_IMAGE: computerImage,
+        // The image's own network: the compose one does not exist on a Mac.
+        FELIS_COMPUTER_NETWORK: "bridge",
+      },
+    });
+    this.#computers = child;
+    // Both pipes are read: a full pipe would stall it.
+    for (const pipe of [child.stdout, child.stderr]) {
+      pipe?.on("data", (chunk: Buffer) =>
+        logger.info({ node: chunk.toString().trim() }, "felis-computers"),
+      );
+    }
+    child.on("exit", (code) => {
+      if (this.#computers !== child) return;
+      this.#computers = undefined;
+      logger.warn({ code }, "the spawner of the computers stopped");
+      this.#computersTimer = setTimeout(
+        () => this.#spawnComputers(origin, root),
+        this.#computersDelayMs,
+      );
+      this.#computersDelayMs = Math.min(
+        this.#computersDelayMs * 2,
+        longestDelayMs,
+      );
     });
   }
 }

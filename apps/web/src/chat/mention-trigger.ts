@@ -42,7 +42,34 @@ export function applyToken(
 }
 
 /** Commands handled by felis, not sent to the model as such (D-050). */
-export const commands = ["new", "temp", "plan", "usage", "stats"] as const;
+export const commands = [
+  "new",
+  "clear",
+  "sessions",
+  "summary",
+  "rename",
+  "temp",
+  "plan",
+  "goal",
+  "usage",
+  "stats",
+] as const;
+
+export type SessionCommand = {
+  name: "sessions" | "summary" | "rename";
+  arg: string;
+};
+
+/** What moves between sessions without leaving the keyboard. */
+export function sessionCommand(text: string): SessionCommand | undefined {
+  const found = /^\/(sessions?|summary|rename)(?:\s+([\s\S]*))?$/.exec(
+    text.trim(),
+  );
+  if (!found) return undefined;
+  const name = found[1] === "session" ? "sessions" : found[1];
+  const arg = oneLine(found[2] ?? "");
+  return { name: name as SessionCommand["name"], arg };
+}
 
 /** A command typed alone that felis answers itself. */
 export function localCommand(text: string): "usage" | "stats" | undefined {
@@ -56,6 +83,8 @@ export function localCommand(text: string): "usage" | "stats" | undefined {
 export function newThreadCommand(
   text: string,
 ): { title: string | undefined } | undefined {
+  // `/clear` starts afresh: a new session, without a name.
+  if (text.trim() === "/clear") return { title: undefined };
   const found = /^\/new(?:\s+([\s\S]*))?$/.exec(text.trim());
   if (!found) return undefined;
   const title = oneLine(found[1] ?? "");

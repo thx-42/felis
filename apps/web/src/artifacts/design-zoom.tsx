@@ -2,13 +2,13 @@ import { useReactFlow, useViewport } from "@xyflow/react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "./design-icons.tsx";
 
-/** The zoom of the canvas, bottom right. */
+/** The zoom of the canvas, bottom right; above the tools where both do not fit. */
 export function DesignZoom() {
   const { t } = useTranslation("artifacts");
   const flow = useReactFlow();
   const { zoom } = useViewport();
   return (
-    <div className="pop pointer-events-auto absolute right-4 bottom-6 z-10 flex h-8 items-center gap-0.5 rounded-sm px-1 text-[12.5px] font-medium">
+    <div className="pop pointer-events-auto absolute right-4 bottom-20 z-10 @min-[820px]:bottom-6 flex h-8 items-center gap-0.5 rounded-sm px-1 text-[12.5px] font-medium">
       <button
         type="button"
         className="icon-btn size-6"

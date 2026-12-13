@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "Enviar un mensaje",
-    "opening": "Abriendo…"
+    "opening": "Abriendo…",
+    "ownedBy": "Agente de <owner/>"
   },
   "banner": {
     "choose": "Cambiar banner",
@@ -10,7 +11,12 @@
   "profile": {
     "name": "Nombre",
     "title": "Título (su rol)",
-    "description": "Descripción (una línea)"
+    "description": "Descripción (una línea)",
+    "worksIn": "Dónde puede usar sus herramientas y computadoras",
+    "worksInHome": "Siempre: aquí se configuran sus herramientas y se abre su conversación privada contigo",
+    "worksInHint": "Solo cuando eres tú quien le habla. En los demás, conversa sin ellas. Las credenciales de tu bóveda no lo acompañan.",
+    "answersOthers": "Responde también a otras personas",
+    "answersOthersHint": "Sin marcar, nadie más puede escribirle ni mencionarlo, ni siquiera a través de otro agente. Nunca toca tu caja fuerte para otra persona."
   },
   "instructions": {
     "label": "Su archivo .md: rol, personalidad, instrucciones"
@@ -35,7 +41,6 @@
   "list": {
     "title": "Agentes",
     "new": "Nuevo agente",
-    "newIn": "Nuevo agente en {{workspace}}",
     "search": "Buscar un agente",
     "dm": "Mensaje privado",
     "dmError": "No se pudo abrir el mensaje privado.",
@@ -54,7 +59,8 @@
     "count_one": "{{count}} agente",
     "count_other": "{{count}} agentes",
     "online_one": "{{count}} agente en línea",
-    "online_other": "{{count}} agentes en línea"
+    "online_other": "{{count}} agentes en línea",
+    "newWhere": "¿Dónde crear el agente?"
   },
   "profilePanel": {
     "label": "Perfil del agente",
@@ -110,5 +116,10 @@
   "activity": {
     "title": "Ahora mismo",
     "quiet": "Todo tranquilo"
+  },
+  "scope": {
+    "all": "Todos",
+    "personal": "Personales",
+    "label": "Filtrar por espacio"
   }
 }

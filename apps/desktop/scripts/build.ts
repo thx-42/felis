@@ -1,5 +1,6 @@
 // Bundles the app for Electron: the main process, the preloads and the pages' scripts.
 // Usage: node scripts/build.ts   (then `electron .` from apps/desktop)
+import { copyFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type BuildOptions, build } from "esbuild";
@@ -101,3 +102,11 @@ await Promise.all([
     outfile: out("strip-page.js"),
   }),
 ]);
+
+// The web app's dither masks, for the launcher's side panel.
+for (const name of ["fade-corner-480.png", "fade-radial-480.png"]) {
+  await copyFile(
+    join(root, "..", "web", "src", "theme", "dither", name),
+    out(name),
+  );
+}

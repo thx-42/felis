@@ -39,6 +39,7 @@
       "notInstalled": "復元するアカウントがありません。Felis を再起動し、ログのインストールリンクを使用してください。",
       "link": "復元リンク（1 回限り、30 分間有効）:\n{{link}}\n"
     },
+    "instanceRunning": "このマシンでは felis のインスタンスがすでに起動しているようです：{{address}} は使用中です。別のインスタンスを起動する前に停止してください（別のターミナルの `pnpm dev`、または `docker compose down`）。",
     "invalidEnv": "設定が無効です。{{details}}",
     "envVariable": "{{name}} を設定してください: {{help}}。",
     "keyFileUnreadable": "キーファイル「{{path}}」を読み取れません。バックアップから復元してください。",

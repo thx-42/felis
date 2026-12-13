@@ -11,6 +11,7 @@ export const bridgeCallSchema = z.object({
     "storage.delete",
     "storage.list",
     "ask",
+    "api",
   ]),
   args: z.object({
     scope: z.enum(["me", "shared"]).default("me"),
@@ -64,12 +65,26 @@ export function localStorageCall(
   return found === null ? null : (JSON.parse(found) as unknown);
 }
 
+/** The app's own server said no, in words meant for its page. */
+class ServerRefusal extends Error {}
+
 /** Runs a page's call: on the server, or here for a visitor's own data. */
 export async function answerCall(
   slug: string,
   signedIn: boolean,
   call: BridgeCall,
+  /** From a thumbnail: what it changes is not kept. */
+  dry = false,
 ): Promise<unknown> {
+  if (call.method === "api") {
+    const answer = await api(
+      `/api/public/artifacts/${encodeURIComponent(slug)}/call`,
+      z.object({ value: z.unknown(), error: z.string().optional() }),
+      { body: { name: call.args.key, input: call.args.value ?? null, dry } },
+    );
+    if (answer.error !== undefined) throw new ServerRefusal(answer.error);
+    return answer.value;
+  }
   if (call.method === "ask") {
     const { text } = await api(
       `/api/public/artifacts/${encodeURIComponent(slug)}/ask`,
@@ -91,5 +106,7 @@ export async function answerCall(
 
 /** What the page's promise is rejected with. */
 export function failureOf(error: unknown): string {
-  return error instanceof ApiError ? error.message : String(error);
+  return error instanceof ApiError || error instanceof ServerRefusal
+    ? error.message
+    : String(error);
 }

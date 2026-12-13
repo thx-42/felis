@@ -7,7 +7,8 @@ import { createTestDatabase } from "../db/testing.ts";
 import { boardsOf, createBoard, deleteBoard } from "./board-boards.ts";
 import { addComment, createCard, updateCard } from "./board-cards.ts";
 import { deleteColumn } from "./board-columns.ts";
-import { cardIndex, readBoard, readCard } from "./board-read.ts";
+import { readBoard, readCard } from "./board-read.ts";
+import { cardIndex } from "./card-index.ts";
 
 let db: Database;
 let cleanup: () => Promise<void>;
@@ -246,11 +247,9 @@ test("the card index names the board and the column, board then column order", (
   const project = createBoard(db, ws, { name: "Projet B" });
   const [projectTodo] = readBoard(db, ws, project, false).columns;
   if (!projectTodo) throw new Error("missing default columns");
-  createCard(db, ws, seat, { columnId: projectTodo.id, title: "B" });
-  const hidden = createCard(db, ws, seat, {
-    columnId: projectTodo.id,
-    title: "Cachée",
-  });
+  const columnId = projectTodo.id;
+  createCard(db, ws, seat, { columnId, title: "B" });
+  const hidden = createCard(db, ws, seat, { columnId, title: "Cachée" });
   updateCard(db, ws, seat, hidden.id, { archived: true });
 
   expect(cardIndex(db, ws).cards).toEqual([

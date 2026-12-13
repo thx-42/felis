@@ -1,19 +1,42 @@
 {
   "layout": {
-    "step": "Step {{step}} of 3"
+    "step": "Step {{step}} of 4"
   },
   "workspace": {
-    "title": "Your workspace",
+    "title": "A workspace?",
     "localeLabel": "Language",
     "timezoneLabel": "Time zone",
-    "iconLabel": "Icon (one letter or an emoji)",
     "nameLabel": "Workspace name",
     "createFailed": "Creation failed.",
     "creating": "Creating…",
-    "continue": "Continue",
-    "colorLabel": "Colour",
     "detected": "Detected: {{locale}}, {{timezone}}",
-    "change": "Change"
+    "change": "Change",
+    "intro": "A workspace is a place of its own: its rooms, agents, tasks and library. One for home, one for work, one per project…",
+    "create": "Create the workspace",
+    "later": "Skip for now",
+    "photo": "Workspace photo",
+    "benefits": {
+      "team": {
+        "title": "Work together",
+        "text": "The people and agents of a workspace share its rooms."
+      },
+      "agents": {
+        "title": "Agents serving everyone",
+        "text": "What they know and how they are set up stay in this workspace."
+      },
+      "separate": {
+        "title": "Nothing gets mixed up",
+        "text": "Each workspace keeps its own providers, secrets and files."
+      }
+    },
+    "examples": {
+      "home": "Home",
+      "work": "Work",
+      "project": "Project"
+    },
+    "start": "Create a workspace",
+    "back": "Back",
+    "formTitle": "Your workspace"
   },
   "agent": {
     "title": "A new agent",
@@ -76,20 +99,34 @@
     "testFailed": "The key test failed. Check it and try again.",
     "testing": "Testing…",
     "submit": "Test and save",
-    "created": {
-      "saved": "✓ {{name}} is saved.",
-      "savedWithModels_one": "✓ {{name}} is saved · {{count}} model.",
-      "savedWithModels_other": "✓ {{name}} is saved · {{count}} models.",
-      "keyStored": "Key stored in the vault under"
-    },
     "missingWorkspace": "Workspace not found. Go back to the previous step.",
-    "existing": "Already configured",
+    "back": "Back to providers",
+    "existing": "Your providers",
     "loadFailed": "The provider list could not be loaded.",
-    "continue": "Continue"
+    "continue": "Continue",
+    "search": "Search a provider",
+    "noMatch": "No provider by that name.",
+    "subscriptions": "Subscriptions",
+    "apiKeys": "API keys",
+    "subscription": {
+      "chatgpt": "ChatGPT (Codex)",
+      "claude": "Claude Pro or Max"
+    },
+    "state": {
+      "connected": "Connected",
+      "waiting": "Waiting for the code below",
+      "disconnected": "Disconnected",
+      "models_one": "{{count}} model",
+      "models_other": "{{count}} models"
+    }
   },
   "form": {
     "invalidWorkspace": "Check the name, the icon, the language and the time zone, then try again.",
     "invalidBaseUrl": "Enter a valid base URL (https…), then try again.",
     "invalidApiKey": "Paste a valid API key, then try again."
+  },
+  "profile": {
+    "title": "About you",
+    "failed": "Saving failed. Try again."
   }
 }

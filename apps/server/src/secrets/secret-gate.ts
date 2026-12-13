@@ -1,4 +1,5 @@
 import { isMcpToolName } from "@felis/shared";
+import { actsForOwner } from "../agents/personal-guard.ts";
 import { guardSecret } from "../guard/guard.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -30,6 +31,12 @@ export async function gateSecrets(
     return { verdict: call.verdict };
   }
   const locale = workspaceLocale(deps.db, job.workspaceId);
+  if (!actsForOwner(deps.db, job)) {
+    return {
+      verdict: "deny",
+      refusal: translate(locale, "runs:model.guard.notOwner"),
+    };
+  }
   const deny = (refusal: string, guard?: string): Gated => ({
     verdict: "deny",
     refusal,

@@ -42,7 +42,9 @@
     "checkpointUnknown": "Le point de retour {{n}} n’existe pas : choisis-en un dans la liste des tours de la session.",
     "diffScope": "La portée du diff est inconnue : choisis « turn », « uncommitted », « commits » ou « branch », et un numéro de tour entier à partir de 1.",
     "sessionUncommitted": "La session contient du travail non validé : la fusion le détruirait. Valide-le d'abord avec « Valider », puis fusionne.",
-    "sessionWorking": "L'agent travaille encore dans cette session. Attends la fin de son tour, ou arrête-le, puis fusionne."
+    "sessionWorking": "L'agent travaille encore dans cette session. Attends la fin de son tour, ou arrête-le, puis fusionne.",
+    "sessionBranchUnknown": "La branche {{branch}} n’existe pas : choisis-en une de la liste.",
+    "sessionBranchCurrent": "La branche {{branch}} est celle du projet : ouvre la conversation sur la branche courante."
   },
   "preview": {
     "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans Felis.",

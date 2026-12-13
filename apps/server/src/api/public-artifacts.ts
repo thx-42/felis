@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { csrf } from "hono/csrf";
 import { z } from "zod";
-import { reachOf } from "../artifacts/access.ts";
+import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import { askBodySchema, askForArtifact } from "../artifacts/artifact-ask.ts";
 import { runStorage, storageCallSchema } from "../artifacts/artifact-data.ts";
 import { getArtifactBySlug } from "../artifacts/artifact-store.ts";
@@ -9,6 +9,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
+import { callArtifact, callBodySchema } from "./artifact-calls.ts";
 import { contentUrl } from "./artifacts.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -31,6 +32,7 @@ type PublicDeps = {
   auth: Auth;
   key: Buffer;
   origin: string;
+  dataDir: string;
   /** Whose models answer `felis.ask`. */
   models: ToollessDeps;
 };
@@ -49,7 +51,7 @@ async function reached(deps: PublicDeps, slug: string, headers: Headers) {
   return { found, userId, reach };
 }
 
-/** A page's calls through its bridge: storage (D-122) and AI (D-124). */
+/** A page's calls through its bridge: storage (D-122), server (D-235), AI (D-124). */
 function bridgeRoutes(deps: PublicDeps) {
   return new Hono()
     .post("/storage", jsonBody(storageBodySchema), async (context) => {
@@ -71,6 +73,15 @@ function bridgeRoutes(deps: PublicDeps) {
       const value = runStorage(deps.db, { artifactId: found.id, owner }, call);
       return context.json({ value });
     })
+    .post("/call", jsonBody(callBodySchema), async (context) => {
+      const { found, userId } = await reached(
+        deps,
+        context.req.param("slug") ?? "",
+        context.req.raw.headers,
+      );
+      const call = context.req.valid("json");
+      return context.json(await callArtifact(deps, found, userId, call));
+    })
     .post("/ask", jsonBody(askBodySchema), async (context) => {
       const { found, userId, reach } = await reached(
         deps,
@@ -85,7 +96,13 @@ function bridgeRoutes(deps: PublicDeps) {
       }
       const { prompt } = context.req.valid("json");
       const signal = context.req.raw.signal;
-      const text = await askForArtifact(deps.models, found, prompt, signal);
+      const text = await askForArtifact(
+        deps.models,
+        found,
+        prompt,
+        signal,
+        userId,
+      );
       return context.json({ text });
     });
 }
@@ -105,7 +122,10 @@ export function publicArtifactRoutes(deps: PublicDeps) {
       const userId = await viewerOf(auth, context.req.raw.headers);
       const reach = found ? reachOf(db, found, userId) : "none";
       if (!found || reach === "none") {
-        if (found?.visibility === "workspace" && userId === undefined) {
+        if (
+          userId === undefined &&
+          (found?.visibility === "workspace" || found?.visibility === "room")
+        ) {
           throw new AppError(
             "UNAUTHENTICATED",
             "common:errors.unauthenticated",
@@ -124,16 +144,15 @@ export function publicArtifactRoutes(deps: PublicDeps) {
         },
         signedIn: userId !== undefined,
         // Only a member learns where it was made, to open it in felis.
-        place:
-          reach === "manage"
-            ? { workspaceId: found.workspaceId, threadId: found.threadId }
-            : null,
+        place: readsAsMember(reach)
+          ? { workspaceId: found.workspaceId, threadId: found.threadId }
+          : null,
         // A visitor without rights keeps access only while it stays public.
         contentUrl: contentUrl(
           key,
           found,
           found.version,
-          reach === "manage" ? "member" : "public",
+          readsAsMember(reach) ? "member" : "public",
         ),
       });
     });

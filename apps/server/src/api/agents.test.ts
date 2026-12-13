@@ -7,11 +7,12 @@ import {
   sidebarSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { parseAgentFile } from "../agents/agent-file.ts";
 import { agentFilePath } from "../agents/agent-store.ts";
 import { newId } from "../db/id.ts";
-import { provider } from "../db/schema.ts";
+import { channel, provider } from "../db/schema.ts";
 import { createSignedInApp } from "./testing.ts";
 
 const appearance = agentAppearanceSchema.parse({ hue: 24, pattern: "stripes" });
@@ -112,6 +113,16 @@ test("creates the first agent with its file, #général and a welcome thread", a
   expect(sidebar.members).toContainEqual(
     expect.objectContaining({ kind: "human", handle: "teo" }),
   );
+});
+
+test("gives a workspace that has no room one, led by its first agent", async () => {
+  // A workspace made before rooms were made with it.
+  server.db.delete(channel).where(eq(channel.workspaceId, workspaceId)).run();
+  const created = createAgentResponseSchema.parse(
+    await (await createAgent(minou)).json(),
+  );
+  expect(created.channelId).toBeTruthy();
+  expect(created.threadId).toBeTruthy();
 });
 
 test("adds a second agent without creating another room", async () => {

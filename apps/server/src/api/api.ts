@@ -38,6 +38,7 @@ import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
@@ -60,6 +61,7 @@ import { runRoutes } from "./runs.ts";
 import { safeRoutes } from "./safe.ts";
 import { sensorRoutes } from "./sensors.ts";
 import { requireUser, type SessionEnv } from "./session.ts";
+import { sessionRoutes } from "./sessions.ts";
 import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
@@ -123,6 +125,12 @@ function mountProviders(
     .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
 }
 
+/** The board, and the goals its cards may carry (D-132, D-232). */
+const taskRoutes = (deps: ApiDeps) =>
+  new Hono<SessionEnv>()
+    .route("/", boardRoutes(deps.db, deps.runs))
+    .route("/", goalRoutes(deps));
+
 /** The pairing route exists only when a computer can pair (D-174). */
 function withPairing(
   routes: Hono<SessionEnv>,
@@ -142,7 +150,7 @@ export function apiRoutes(
   const routes = new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
-    .route("/", workspaceRoutes(db))
+    .route("/", workspaceRoutes(db, dataDir))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
     .route("/", presenceRoutes(db, createPresence(db), deps.computers))
@@ -166,6 +174,7 @@ export function apiRoutes(
     .route("/", chatRoutes(db, runs))
     .route("/", threadProjectRoutes(db))
     .route("/", branchRoutes(db, runs))
+    .route("/", sessionRoutes(deps, runs))
     .route("/", roomRoutes(db, runs))
     .route(
       "/",
@@ -176,12 +185,12 @@ export function apiRoutes(
     .route("/", agentTalkRoutes(db))
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
-    .route("/", boardRoutes(db))
+    .route("/", taskRoutes(deps))
     .route("/", agendaRoutes(db))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))
-    .route("/", artifactRoutes(db, deps.artifactKey))
+    .route("/", artifactRoutes(db, deps.artifactKey, dataDir))
     .route("/", artifactCommentRoutes(db, runs))
     .route("/", artifactProblemRoutes(db, runs))
     .route("/", artifactEditRoutes(db))

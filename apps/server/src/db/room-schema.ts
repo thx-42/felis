@@ -77,6 +77,29 @@ export const channelMember = sqliteTable(
   (t) => [primaryKey({ columns: [t.channelId, t.memberId] })],
 );
 
+/**
+ * What a member, an agent group or a workspace role may do in a room, over the
+ * room's own default (D-228). The most specific row that matches wins.
+ */
+export const roomGrant = sqliteTable(
+  "room_grant",
+  {
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channel.id, { onDelete: "cascade" }),
+    subjectKind: text("subject_kind", {
+      enum: ["member", "group", "role"],
+    }).notNull(),
+    /** A member id, an agent group id, or "owner" | "member" | "agent". */
+    subjectId: text("subject_id").notNull(),
+    canView: integer("can_view", { mode: "boolean" }).notNull(),
+    canWrite: integer("can_write", { mode: "boolean" }).notNull(),
+    canUpload: integer("can_upload", { mode: "boolean" }).notNull(),
+    canManage: integer("can_manage", { mode: "boolean" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.channelId, t.subjectKind, t.subjectId] })],
+);
+
 /** A conversation a member silenced: no badge, no notification (D-130). */
 export const channelMute = sqliteTable(
   "channel_mute",

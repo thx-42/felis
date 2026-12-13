@@ -1,5 +1,6 @@
 import { type ProjectSession, sessionModeSchema } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { MenuSelect } from "../ui/menu-select.tsx";
 import { useSetMode } from "./sessions-queries.ts";
 
 /** What the session may do without asking, one of four (D-176). */
@@ -13,21 +14,18 @@ export function SessionMode({
   const { t } = useTranslation("projects");
   const set = useSetMode(workspaceId, session);
   return (
-    <select
-      aria-label={t("code.mode.label")}
-      title={t(`code.mode.hints.${session.mode}`)}
-      className="chip h-6 text-[12px]"
+    <MenuSelect
+      label={t("code.mode.label")}
+      heading={t("code.mode.label")}
+      side="bottom"
       value={session.mode}
       disabled={session.state !== "active" || set.isPending}
-      onChange={(event) =>
-        set.mutate(sessionModeSchema.parse(event.target.value))
-      }
-    >
-      {sessionModeSchema.options.map((mode) => (
-        <option key={mode} value={mode}>
-          {t(`code.mode.${mode}`)}
-        </option>
-      ))}
-    </select>
+      onChange={(mode) => set.mutate(sessionModeSchema.parse(mode))}
+      options={sessionModeSchema.options.map((mode) => ({
+        id: mode,
+        label: t(`code.mode.${mode}`),
+        hint: t(`code.mode.hints.${mode}`),
+      }))}
+    />
   );
 }

@@ -3,8 +3,9 @@ import {
   delegateToolName,
   isMcpToolName,
 } from "@felis/shared";
-import { readSeatFile } from "../agents/seat.ts";
+import { seatFileFor } from "../agents/personal-guard.ts";
 import { AppError } from "../errors.ts";
+import { gateDanger } from "../guard/danger-gate.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isMacTool, runMacTool } from "../mac/mac-tools.ts";
@@ -25,7 +26,7 @@ import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
 import { planning } from "./plan.ts";
 import { performProjectCall, planProjectCall } from "./project-actions.ts";
-import { isProjectTool } from "./project-inputs.ts";
+import { isProjectTool, projectToolActions } from "./project-inputs.ts";
 import {
   awaitConfirmation,
   completeCall,
@@ -50,6 +51,8 @@ type Planned = {
   input: unknown;
   summary: string;
   verdict: Verdict;
+  /** An action that can do harm if an outside text asked for it (D-227). */
+  risky: boolean;
 };
 
 const summaryLimit = 200;
@@ -74,17 +77,30 @@ function plan(
       delegate: parsed.data.provider,
       planning: isPlanning,
     });
-    return { toolName, input, summary: parsed.data.task, verdict };
+    return {
+      toolName,
+      input,
+      summary: parsed.data.task,
+      verdict,
+      risky: true,
+    };
   }
   if (isComputerTool(toolName)) {
+    const action = computerToolActions[toolName];
     const verdict = authorize({
       actorMemberId: job.agentMemberId,
       targetMemberId: job.agentMemberId,
-      action: computerToolActions[toolName],
+      action,
       powers: deps.computers ? header : undefined,
       planning: isPlanning,
     });
-    return { toolName, input, summary: summarize(toolName, input), verdict };
+    return {
+      toolName,
+      input,
+      summary: summarize(toolName, input),
+      verdict,
+      risky: action !== "computer.read",
+    };
   }
   if (isMacTool(toolName)) {
     const verdict = authorize({
@@ -94,7 +110,7 @@ function plan(
       powers: deps.mac ? header : undefined,
       planning: isPlanning,
     });
-    return { toolName, input, summary: toolName, verdict };
+    return { toolName, input, summary: toolName, verdict, risky: true };
   }
   if (isProjectTool(toolName)) {
     const planned = planProjectCall(deps, job, {
@@ -102,8 +118,26 @@ function plan(
       call: { toolName, input },
       planning: isPlanning,
     });
-    return planned && { toolName, input, ...planned };
+    return (
+      planned && {
+        toolName,
+        input,
+        ...planned,
+        risky: projectToolActions[toolName] !== "project.read",
+      }
+    );
   }
+  return planMcp(deps, job, header, call);
+}
+
+/** A call to a server's tool: read-only ones are not dangerous. */
+function planMcp(
+  deps: ExecuteDeps,
+  job: Job,
+  header: AgentHeader,
+  call: ToolRequest,
+): Planned | undefined {
+  const isPlanning = planning(deps.db, job.threadId);
   const resolved = resolveMcpCall(deps.db, { ...job, header }, call);
   if (!resolved) return undefined;
   const { found, args } = resolved;
@@ -118,6 +152,7 @@ function plan(
     input: args,
     summary: text.slice(0, summaryLimit),
     verdict,
+    risky: !found.tool.readOnly,
   };
 }
 
@@ -139,7 +174,12 @@ export async function actOnCall(
   const planned = plan(deps, job, header, call);
   if (!planned) return undefined;
   // A call that names a login first passes the guard (D-096).
-  const guarded = await gateSecrets(deps, job, planned);
+  const secured = await gateSecrets(deps, job, planned);
+  // Then, for a dangerous action, the same guard reads what reached the run.
+  const guarded =
+    secured.verdict === "allow" && secured.guard === undefined
+      ? await gateDanger(deps, job, planned)
+      : secured;
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
@@ -169,7 +209,7 @@ async function perform(
     return runDelegation(deps, job, { id: callRowId, input, signal });
   }
   if (isMcpToolName(toolName)) {
-    const { header } = await readSeatFile(deps.db, job.agentMemberId);
+    const { header } = await seatFileFor(deps.db, job);
     const { images, ...outcome } = await runMcpTool(deps, job, {
       header,
       call,
@@ -179,7 +219,7 @@ async function perform(
     return outcome;
   }
   if (isMacTool(toolName) && deps.mac) {
-    const { header } = await readSeatFile(deps.db, job.agentMemberId);
+    const { header } = await seatFileFor(deps.db, job);
     const { images, ...outcome } = await runMacTool(
       { db: deps.db, mac: deps.mac },
       { ...job, toolName, input, agentName: header.name },

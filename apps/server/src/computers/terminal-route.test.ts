@@ -160,3 +160,11 @@ test("refuses a page of another origin, and closes once the person signs out", a
   await server.browser.post("/api/auth/sign-out", {});
   expect(await closed).toBe(1008);
 }, 10_000);
+
+// A browser sends no Origin on a same-origin GET: the guard is the socket's own.
+test("leaves the rest of the API open to a request without an Origin", async () => {
+  const response = await server.app.request(`${testOrigin}/api/me`, {
+    headers: { cookie: server.browser.cookie() },
+  });
+  expect(response.status).toBe(200);
+});

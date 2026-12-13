@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust：Cargo",
       "c": "C / C++：CMake、clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript：Vite",
+      "react-ts": "React + TypeScript：Vite",
+      "node": "Node.js：简单服务器"
     }
   },
   "power": {
@@ -292,20 +295,14 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "会话",
-    "noProject": "还没有项目。请在项目页面创建一个。",
-    "newIn": "在 {{name}} 中新建会话",
-    "newTitle": "新建会话 · {{name}}",
-    "start": "开始",
-    "titleLabel": "标题",
-    "defaultTitle": "新建会话",
+    "inbox": "对话",
+    "newIn": "在 {{name}} 中新建对话",
     "agentLabel": "谁来工作",
     "noEditor": "没有智能体可以编辑此项目：请在项目设置中授予该权限。",
-    "ownBranch": "在自己的分支中",
     "ownBranchHint": "在合并之前，它的改动与其他会话保持隔离。",
-    "pick": "在左侧选择一个会话，或用 + 打开一个。",
+    "pick": "请在左侧选择一个对话。",
     "openAsChat": "以对话方式打开",
-    "stopped": "项目已关闭：请在项目页面将其开启，以查看它的页面和终端。",
+    "stopped": "项目已关闭。",
     "state": {
       "merged": "已合并",
       "closed": "已关闭",
@@ -317,9 +314,8 @@
       "terminal": "终端",
       "editor": "VS Code"
     },
-    "foldInbox": "折叠或展开会话列表（Ctrl+B）",
-    "foldSide": "折叠或展开右栏（Ctrl+Alt+B）",
-    "manage": "管理项目",
+    "foldInbox": "折叠或展开对话列表（Ctrl+B）",
+    "manage": "全部项目",
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
       "over": "会话已结束：其文件夹已不存在。",
@@ -341,8 +337,6 @@
     "who": {
       "title": "谁来回答",
       "agent": "智能体",
-      "model": "直接使用模型",
-      "apply": "应用",
       "effort": "强度",
       "effortNone": "默认",
       "effortLevels": {
@@ -351,8 +345,7 @@
         "high": "高",
         "xhigh": "最大"
       },
-      "hint": "直接使用模型时不带智能体的人格设定，但权限相同。",
-      "as": "回答者：{{name}}"
+      "modelLabel": "模型"
     },
     "mode": {
       "label": "模式",
@@ -387,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code 正在启动…",
+      "installing": "正在这台 Mac 上安装 VS Code… {{percent}}%",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -397,10 +391,138 @@
     },
     "actions": "项目操作",
     "phone": {
-      "sessions": "会话",
+      "sessions": "对话",
       "chat": "对话",
       "review": "审查"
     },
-    "projectChat": "项目对话"
+    "projectChat": "项目对话",
+    "back": "返回",
+    "fold": "折叠或展开 {{name}}",
+    "newSession": "新对话",
+    "noSession": "还没有对话。",
+    "draft": {
+      "heading": "要做什么？",
+      "hint": "描述任务：对话会自动打开并命名。",
+      "label": "要发送的消息",
+      "send": "发送",
+      "example1": "在页面顶部添加导航菜单",
+      "example2": "修正首页标题",
+      "example3": "为表单编写测试",
+      "example4": "说明一下这个项目是如何组织的"
+    },
+    "layout": {
+      "tools": "窗格",
+      "kindOf": "窗格内容：{{kind}}",
+      "splitRow": "向右拆分",
+      "splitCol": "向下拆分",
+      "close": "关闭窗格",
+      "tooSmall": "此窗格太小，无法拆分：请先放大。",
+      "replaced": "空间不足：“{{from}}”窗格已变为“{{to}}”。",
+      "noVm": "此工作区没有电脑。",
+      "noReview": "更改会显示在代码对话中。",
+      "kind": {
+        "chat": "对话",
+        "browser": "浏览器",
+        "code": "VS Code",
+        "term": "终端",
+        "vm": "虚拟机",
+        "diff": "更改"
+      },
+      "dismiss": "关闭提示"
+    },
+    "branch": {
+      "label": "分支",
+      "new": "新分支",
+      "current": "当前分支",
+      "currentHint": "直接在项目现有内容上工作。"
+    },
+    "setup": {
+      "starting": "正在启动项目…",
+      "preparing": "正在获取仓库并设置模板…",
+      "dependencies": "正在安装依赖包…",
+      "failed": "设置失败。",
+      "failedHint": "请打开终端重新安装（例如 npm install）。",
+      "logs": "查看日志"
+    },
+    "plus": {
+      "label": "添加",
+      "upload": "图片或文件…",
+      "recent": "最近修改",
+      "remove": "移除 {{name}}"
+    }
+  },
+  "newHint": "Git 仓库或空文件夹",
+  "search": "搜索项目",
+  "sessionCount_other": "{{count}} 个会话",
+  "waitingCount_other": "{{count}} 个在等你",
+  "stats": {
+    "seconds": "{{seconds}} 秒",
+    "minutes": "{{minutes}} 分钟",
+    "hours": "{{hours}} 小时 {{minutes}} 分"
+  },
+  "overview": {
+    "newSession": "新会话",
+    "chat": "对话"
+  },
+  "env": {
+    "title": "机器",
+    "cpu": "处理器",
+    "memory": "内存",
+    "disk": "磁盘",
+    "range": {
+      "1h": "1 小时",
+      "24h": "24 小时",
+      "7d": "7 天"
+    },
+    "from": {
+      "1h": "1 小时前",
+      "24h": "24 小时前",
+      "7d": "7 天前"
+    },
+    "now": "现在",
+    "stoppedAt": "{{time}} 关闭",
+    "none": "还没有测量数据：请打开项目。",
+    "ofCpus_other": "共 {{count}} 个 CPU",
+    "ofGb": "共 {{gb}} GB",
+    "diskSay": "已用 {{used}} GB，共 {{total}} GB",
+    "diskFree": "空闲 {{free}} GB"
+  },
+  "activity": {
+    "title": "活动",
+    "daily": "逐日统计，近 6 个月",
+    "metric": {
+      "messages": "消息",
+      "lines": "代码行数",
+      "who": "谁工作过",
+      "turns": "智能体轮次",
+      "tokens": "Token"
+    },
+    "total": {
+      "messages": "条消息",
+      "lines": "−{{removed}} 行",
+      "who": "个智能体在此仓库",
+      "turns": "个智能体轮次",
+      "tokens": "Token"
+    },
+    "messages_other": "{{count}} 条消息",
+    "turns_other": "{{count}} 轮",
+    "tokens": "{{value}} Token",
+    "record": "最忙的一天：{{date}}，{{value}}",
+    "whoNote": "每个方块的颜色是当天工作最多的人。",
+    "linesOff": "请打开项目以统计行数。",
+    "nothing": "无",
+    "scaleFrom": "无，然后从 {{value}} 起",
+    "scaleTo": "至每天 {{value}}",
+    "tokensSmall": "Token，14 天",
+    "fortnight": {
+      "turns": "智能体轮次，14 天",
+      "tokens": "Token，14 天",
+      "lines": "代码行数，14 天"
+    },
+    "added": "新增",
+    "removed": "删除",
+    "crew": "谁在工作",
+    "sessions": "会话",
+    "sessionsOpen": "进行中"
   }
 }

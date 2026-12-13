@@ -1,6 +1,7 @@
 import { and, eq, lt, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { event, thread } from "../db/schema.ts";
+import type { createLogger } from "../logger.ts";
 import type { RunService } from "../runs/service.ts";
 
 /** Without news from its reader for this long, the thread was left. */
@@ -45,4 +46,18 @@ export async function sweepTemporary(
     .all();
   for (const { id } of stale) await eraseThread(db, runs, id);
   return stale.length;
+}
+
+/** Every minute, erases the temporary threads their reader has left. */
+export function watchAbandoned(
+  db: Database,
+  runs: RunService,
+  logger: ReturnType<typeof createLogger>,
+): void {
+  setInterval(() => {
+    const before = new Date(Date.now() - abandonedMs);
+    sweepTemporary(db, runs, before).catch((error: unknown) => {
+      logger.error({ err: error }, "Temporary threads not deleted");
+    });
+  }, 60_000).unref();
 }

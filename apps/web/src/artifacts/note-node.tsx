@@ -1,6 +1,7 @@
 import type { Node, NodeProps } from "@xyflow/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { CloseIcon } from "../ui/close-icon.tsx";
 
 export type NoteData = {
   text: string;
@@ -36,7 +37,7 @@ export function NoteView({ id, data }: NodeProps<NoteNode>) {
           onClick={() => data.onRemove(id)}
           className="icon-btn absolute top-1 right-1 hidden size-6 text-xs group-hover:flex"
         >
-          ×
+          <CloseIcon size={12} />
         </button>
       ) : null}
     </div>

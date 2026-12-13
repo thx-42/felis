@@ -22,6 +22,7 @@ export function CatAvatar({
   size = 24,
   writing = false,
   still = false,
+  mood,
 }: {
   seed: string;
   kind: CatKind;
@@ -30,8 +31,11 @@ export function CatAvatar({
   writing?: boolean;
   /** No blinking: for the many small previews of a picker. */
   still?: boolean;
+  /** What the cat is doing right now, over the mood it chose. */
+  mood?: AgentAppearance["mood"] | undefined;
 }) {
-  const drawing = drawCat(appearance ?? defaultAppearance(seed, kind));
+  const own = appearance ?? defaultAppearance(seed, kind);
+  const drawing = drawCat(mood === undefined ? own : { ...own, mood });
   const periods = catPeriods(seed);
   const style = {
     "--blink-period": `${periods.blink}ms`,

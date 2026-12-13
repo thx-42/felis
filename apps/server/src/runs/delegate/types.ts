@@ -9,7 +9,10 @@ export type SubAgent = {
   job: Job;
   signal: AbortSignal;
   locale: Locale;
+  /** The account the sub-agent thinks with. */
   source: typeof provider.$inferSelect;
+  /** The workspace's own row of it: the one whose cap its usage counts in. */
+  named: typeof provider.$inferSelect;
   delegate: AgentDelegate;
   instructions: string;
   task: string;

@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+/** One conversation of a room or of a private chat, to find it again. */
+export const sessionSchema = z.object({
+  threadId: z.string(),
+  channelId: z.string(),
+  kind: z.enum(["room", "dm"]),
+  /** The room's name; empty for a private chat, whose agent says it. */
+  place: z.string(),
+  agentId: z.string().nullable(),
+  title: z.string(),
+  /** The conversation of the room or private chat itself, not one opened later. */
+  isMain: z.boolean(),
+  /** What it came to, once someone asked for it. */
+  summary: z.string().nullable(),
+  /** A line of it: the matching one when searched, else the latest. */
+  excerpt: z.string(),
+  lastAt: z.iso.datetime(),
+});
+
+export const sessionsSchema = z.object({ sessions: z.array(sessionSchema) });
+
+export const sessionSummarySchema = z.object({
+  title: z.string(),
+  summary: z.string(),
+});
+
+export type Session = z.infer<typeof sessionSchema>;
+export type SessionSummary = z.infer<typeof sessionSummarySchema>;

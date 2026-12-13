@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "質問",
+    "skipped": "スキップしました",
+    "skip": "スキップ",
+    "makeMine": "自分で作る",
+    "studioTitle": "猫をデザイン",
+    "use": "この猫にする",
+    "myCat": "あなたの猫は自分でデザインしました。"
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "またはご自身の言葉で回答…",
@@ -73,7 +82,6 @@
     "editHint": "編集版は新しいスレッドに入ります。このメッセージは残ります。",
     "cancel": "キャンセル",
     "sendInThread": "スレッドで送信",
-    "createThread": "スレッドを作成",
     "edit": "編集",
     "fork": "フォーク",
     "delete": "削除",
@@ -128,9 +136,11 @@
     "always": "フルアクセスに切り替える",
     "deny": "拒否",
     "alwaysTool": "このツールを常に許可",
-    "serverAsks": "サービスからも次の確認を求められています:"
+    "serverAsks": "サービスからも次の確認を求められています:",
+    "guardDoubts": "ガードが疑っています："
   },
   "conversation": {
+    "readOnly": "このルームは読めますが、書き込めません。",
     "actionFailed": "アクションに失敗しました。接続を確認して、もう一度お試しください。",
     "composerLabel": "{{title}}に書き込む",
     "agentFallback": "エージェント",
@@ -251,11 +261,16 @@
     "failed": "できません"
   },
   "commands": {
-    "new": "ここに新しいスレッド。名前は後から付けられます",
+    "new": "新しいセッション。名前を続けて書ける",
     "temp": "一時的なスレッド。離れると削除されます",
     "plan": "まず計画を。エージェントは開始後にのみ行動します",
+    "goal": "ゴールを設定。達成するまでエージェントが作業します",
     "usage": "エージェントのクォータとトークン（あなただけに表示）",
-    "stats": "このスレッドの数値（あなただけに表示）"
+    "stats": "このスレッドの数値（あなただけに表示）",
+    "clear": "新しいセッションでやり直す",
+    "sessions": "セッションを検索",
+    "summary": "このセッションを要約",
+    "rename": "このセッションの名前を変更：名前を続ける"
   },
   "workflowCard": {
     "label": "提案されたワークフロー",
@@ -297,5 +312,44 @@
     "read": "読み上げ",
     "stop": "読み上げを停止",
     "failed": "この内容を読み上げできませんでした。設定 › 音声で選択した音声を確認してください。"
+  },
+  "sessions": {
+    "title": "セッション",
+    "nameNeeded": "名前を指定してください：/rename に続けて新しい名前を入力します。",
+    "new": "新しいセッション",
+    "search": "セッションを検索",
+    "summarize": "要約",
+    "summarizing": "要約中…",
+    "recap": "要約",
+    "none": "セッションはありません。",
+    "all": "ライブラリですべて表示",
+    "age": {
+      "today": "今日",
+      "week": "今週",
+      "older": "それ以前"
+    },
+    "kinds": {
+      "all": "すべて",
+      "room": "ルーム",
+      "dm": "プライベートメッセージ"
+    },
+    "current": "表示中",
+    "more": "会話の操作"
+  },
+  "agentCard": {
+    "title": "新しいエージェント：{{name}}",
+    "name": "名前",
+    "handle": "ハンドル",
+    "handleTaken": "このハンドルはすでに使われています。",
+    "description": "説明",
+    "instructions": "システムプロンプト",
+    "computer": "専用の computer",
+    "access": "アクセス",
+    "accessAsk": "実行前に確認",
+    "accessFull": "自由にアクセス",
+    "create": "エージェントを作成",
+    "creating": "作成中…",
+    "created": "エージェント @{{handle}} を作成しました。",
+    "reroll": "別の猫に変える"
   }
 }

@@ -2,7 +2,11 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import type { ApiKeyPreset } from "@felis/shared";
-import type { LanguageModel } from "ai";
+import {
+  defaultSettingsMiddleware,
+  type LanguageModel,
+  wrapLanguageModel,
+} from "ai";
 import { AppError } from "../errors.ts";
 
 /**
@@ -32,6 +36,12 @@ export const asFelis: typeof fetch = (url, init) => {
 };
 
 /**
+ * OpenCode Go models whose `/chat/completions` translation rejects every tool
+ * result (checked on 2026-12-11): they are called through `/responses`.
+ */
+const responsesOnOpenCodeGo = new Set(["subq-savant-1.4-free"]);
+
+/**
  * OpenAI and Anthropic speak their own API (Responses, Messages); every other
  * preset is OpenAI-compatible.
  */
@@ -48,6 +58,15 @@ export const apiKeyModel: ModelFactory = (input) => {
   };
   if (preset === "openai") {
     return createOpenAI(common)(modelId);
+  }
+  if (preset === "opencode-go" && responsesOnOpenCodeGo.has(modelId)) {
+    return wrapLanguageModel({
+      model: createOpenAI(common).responses(modelId),
+      // OpenCode keeps no response: the history is sent whole, not by reference.
+      middleware: defaultSettingsMiddleware({
+        settings: { providerOptions: { openai: { store: false } } },
+      }),
+    });
   }
   if (preset === "anthropic") {
     return createAnthropic(common)(modelId);

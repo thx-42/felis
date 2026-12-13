@@ -1,3 +1,4 @@
+import type { AgentAppearance } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,7 @@ import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
+import { WorkspaceFace } from "../ui/workspace-face.tsx";
 
 export type RailWorkspace = {
   id: string;
@@ -12,6 +14,8 @@ export type RailWorkspace = {
   icon?: string;
   /** The workspace's hue, faded behind its letter (D-146). */
   color?: string;
+  cat?: AgentAppearance | null;
+  avatarUrl?: string | null;
 };
 
 /** A line icon of the rail, 24×24 at 1.7 (D-147). */
@@ -82,35 +86,43 @@ function WorkspaceTile({
 }) {
   const color = workspace.color ?? "var(--accent)";
   return (
-    <Link
-      to="/w/$workspaceId"
-      params={{ workspaceId: workspace.id }}
-      aria-label={workspace.name}
-      title={workspace.name}
-      aria-current={active ? "page" : undefined}
-      style={{ "--ws": color } as CSSProperties}
-      className={cn(
-        tileClass,
-        "overflow-hidden bg-raised hover:bg-hover",
-        active && "shadow-[inset_0_0_0_1.5px_var(--ws)]",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="fade fade-down o-40 h-[42px] [--fade:var(--ws)]"
-      />
-      <span
+    <span className="group relative flex">
+      <Link
+        to="/w/$workspaceId"
+        params={{ workspaceId: workspace.id }}
+        aria-label={workspace.name}
+        aria-current={active ? "page" : undefined}
+        style={{ "--ws": color } as CSSProperties}
         className={cn(
-          "relative text-[15px] font-semibold",
-          active ? "text-ink" : "text-ink-2",
+          tileClass,
+          "overflow-hidden bg-raised hover:bg-hover",
+          active && "shadow-[inset_0_0_0_1.5px_var(--ws)]",
         )}
       >
-        {workspace.icon ?? workspace.name.slice(0, 1).toUpperCase()}
+        <span
+          aria-hidden="true"
+          className="fade fade-down o-40 h-[42px] [--fade:var(--ws)]"
+        />
+        {/* Fills the tile: a photo, a cat or an emoji covers it. */}
+        <span
+          className={cn(
+            "absolute inset-0 grid place-items-center text-[15px] font-semibold",
+            active ? "text-ink" : "text-ink-2",
+          )}
+        >
+          <WorkspaceFace workspace={workspace} />
+        </span>
+        <span className="absolute -right-0.5 -top-0.5">
+          <UnreadBadge count={unread} />
+        </span>
+      </Link>
+      <span
+        aria-hidden="true"
+        className="pop pointer-events-none invisible absolute left-full top-1/2 z-30 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-semibold text-ink group-hover:visible group-has-[:focus-visible]:visible"
+      >
+        {workspace.name}
       </span>
-      <span className="absolute -right-0.5 -top-0.5">
-        <UnreadBadge count={unread} />
-      </span>
-    </Link>
+    </span>
   );
 }
 

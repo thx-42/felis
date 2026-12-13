@@ -2,10 +2,12 @@ import {
   type ArtifactSummary,
   artifactLimits,
   artifactVisibilitySchema,
+  newDesignSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
-import { reachOf } from "../artifacts/access.ts";
+import { reachOf, readsAsMember } from "../artifacts/access.ts";
+import { dropAppData } from "../artifacts/app/backend.ts";
 import {
   deleteArtifact,
   getArtifact,
@@ -15,8 +17,10 @@ import {
   renameArtifact,
   setVisibility,
 } from "../artifacts/artifact-store.ts";
+import { createBlankDesign } from "../artifacts/blank-design.ts";
 import { restoreVersion } from "../artifacts/publish.ts";
 import { signFiles } from "../artifacts/token.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { filesRoot } from "./artifact-files.ts";
@@ -59,6 +63,15 @@ function managed(db: Database, context: Context<SessionEnv>): ArtifactSummary {
   return found;
 }
 
+/** The artifact, for a member who may at least read it. */
+function readable(db: Database, context: Context<SessionEnv>): ArtifactSummary {
+  const found = getArtifact(db, context.req.param("id") ?? "");
+  if (!found || !readsAsMember(reachOf(db, found, context.var.userId))) {
+    throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
+  }
+  return found;
+}
+
 /** The version a query asks for, within the artifact's versions. */
 function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
   const asked = context.req.query("version");
@@ -72,18 +85,32 @@ function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
 }
 
 /** Members' side: the list, a version to show, its code, sharing (D-121). */
-export function artifactRoutes(db: Database, key: Buffer) {
+export function artifactRoutes(db: Database, key: Buffer, dataDir: string) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
       requireMember(db, context.var.userId, workspaceId);
-      const artifacts = listArtifacts(db, workspaceId).filter(
-        (found) => reachOf(db, found, context.var.userId) === "manage",
-      );
+      const artifacts = listArtifacts(db, workspaceId)
+        .filter((found) =>
+          readsAsMember(reachOf(db, found, context.var.userId)),
+        )
+        .map((found) => ({ ...found, contentUrl: contentUrl(key, found) }));
       return context.json({ artifacts });
     })
+    .post("/threads/:id/designs", jsonBody(newDesignSchema), (context) => {
+      const { userId } = context.var;
+      const threadId = context.req.param("id");
+      const { workspaceId } = threadWriter(db, userId, threadId);
+      const artifact = createBlankDesign(db, {
+        ...context.req.valid("json"),
+        workspaceId,
+        threadId,
+        userId,
+      });
+      return context.json({ artifact }, 201);
+    })
     .get("/artifacts/:id", (context) => {
-      const found = managed(db, context);
+      const found = readable(db, context);
       const version = versionOf(context, found);
       return context.json({
         artifact: found,
@@ -93,7 +120,7 @@ export function artifactRoutes(db: Database, key: Buffer) {
       });
     })
     .get("/artifacts/:id/files", (context) => {
-      const found = managed(db, context);
+      const found = readable(db, context);
       const files = readFiles(db, found.id, versionOf(context, found));
       return context.json({ files });
     })
@@ -115,8 +142,10 @@ export function artifactRoutes(db: Database, key: Buffer) {
       const artifact = restoreVersion(db, found.id, version, null);
       return context.json({ artifact });
     })
-    .delete("/artifacts/:id", (context) => {
-      deleteArtifact(db, managed(db, context).id);
+    .delete("/artifacts/:id", async (context) => {
+      const { id } = managed(db, context);
+      deleteArtifact(db, id);
+      await dropAppData(dataDir, id);
       return context.body(null, 204);
     });
 }

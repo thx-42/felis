@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Frage",
+    "skipped": "Übersprungen",
+    "skip": "Überspringen",
+    "makeMine": "Eigene Katze gestalten",
+    "studioTitle": "Die Katze gestalten",
+    "use": "Diese Katze verwenden",
+    "myCat": "Ich habe deine Katze selbst gestaltet."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Oder antworte in eigenen Worten…",
@@ -73,7 +82,6 @@
     "editHint": "Die bearbeitete Version kommt in einen neuen Thread; diese Nachricht bleibt erhalten.",
     "cancel": "Abbrechen",
     "sendInThread": "In einem Thread senden",
-    "createThread": "Thread erstellen",
     "edit": "Bearbeiten",
     "fork": "Fork",
     "delete": "Löschen",
@@ -128,9 +136,11 @@
     "always": "Zu vollem Zugriff wechseln",
     "deny": "Ablehnen",
     "alwaysTool": "Dieses Tool immer erlauben",
-    "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:"
+    "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:",
+    "guardDoubts": "Der Wächter hat Zweifel:"
   },
   "conversation": {
+    "readOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
     "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
     "composerLabel": "An {{title}} schreiben",
     "agentFallback": "Der Agent",
@@ -251,11 +261,16 @@
     "failed": "Das kann ich nicht"
   },
   "commands": {
-    "new": "Ein neuer Thread hier; der Name kann folgen",
+    "new": "Eine neue Sitzung; ihr Name kann folgen",
     "temp": "Ein temporärer Thread, gelöscht, wenn du ihn verlässt",
     "plan": "Erst ein Plan: Der Agent handelt erst, wenn er gestartet ist",
+    "goal": "Ein Goal: Der Agent arbeitet, bis es erreicht ist",
     "usage": "Die Kontingente und Tokens des Agenten (nur für dich sichtbar)",
-    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)"
+    "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)",
+    "clear": "In einer neuen Sitzung neu beginnen",
+    "sessions": "Sitzungen durchsuchen",
+    "summary": "Diese Sitzung zusammenfassen",
+    "rename": "Diese Sitzung umbenennen: der Name folgt"
   },
   "workflowCard": {
     "label": "Vorgeschlagener Workflow",
@@ -297,5 +312,44 @@
     "read": "Vorlesen",
     "stop": "Vorlesen beenden",
     "failed": "Vorlesen nicht möglich. Prüfe die Stimmauswahl unter Einstellungen › Stimme."
+  },
+  "sessions": {
+    "title": "Sitzungen",
+    "nameNeeded": "Gib einen Namen an: /rename gefolgt vom neuen Namen.",
+    "new": "Neue Sitzung",
+    "search": "Sitzungen durchsuchen",
+    "summarize": "Zusammenfassen",
+    "summarizing": "Wird zusammengefasst…",
+    "recap": "Zusammenfassung",
+    "none": "Keine Sitzung.",
+    "all": "Alle in der Bibliothek ansehen",
+    "age": {
+      "today": "Heute",
+      "week": "Diese Woche",
+      "older": "Früher"
+    },
+    "kinds": {
+      "all": "Alle",
+      "room": "Räume",
+      "dm": "Private Nachrichten"
+    },
+    "current": "offen",
+    "more": "Aktionen der Unterhaltung"
+  },
+  "agentCard": {
+    "title": "Neuer Agent: {{name}}",
+    "name": "Name",
+    "handle": "Handle",
+    "handleTaken": "Dieses Handle ist schon vergeben.",
+    "description": "Beschreibung",
+    "instructions": "System-Prompt",
+    "computer": "Eigener Computer",
+    "access": "Zugriff",
+    "accessAsk": "Fragt vor dem Handeln",
+    "accessFull": "Freier Zugriff",
+    "create": "Agent erstellen",
+    "creating": "Wird erstellt…",
+    "created": "Agent @{{handle}} erstellt.",
+    "reroll": "Andere Katze würfeln"
   }
 }

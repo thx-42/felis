@@ -1,6 +1,7 @@
 import type { AgentSummary, Dm, Sidebar } from "@felis/shared";
 import { agentAppearanceSchema } from "@felis/shared";
 import { describe, expect, it } from "vitest";
+import { quietRoom } from "../app-views/testing-room.ts";
 import { settingsSections } from "../settings/settings-sections.ts";
 import {
   type SearchEntry,
@@ -9,7 +10,6 @@ import {
 } from "./search-entries.ts";
 import { fold, highlightRanges, matchScore } from "./search-match.ts";
 
-const quiet = { muted: false, unread: 0, working: [] as string[] };
 const appearance = agentAppearanceSchema.parse({ hue: 40, pattern: "solid" });
 
 const agents: AgentSummary[] = [
@@ -50,7 +50,7 @@ const sidebar: Sidebar = {
       mainThreadId: "main-voyages",
       principalAgentMemberId: "m1",
       categoryId: null,
-      ...quiet,
+      ...quietRoom,
       threads: [],
     },
     {
@@ -61,7 +61,7 @@ const sidebar: Sidebar = {
       mainThreadId: "main-salon-2",
       principalAgentMemberId: null,
       categoryId: null,
-      ...quiet,
+      ...quietRoom,
       threads: [],
     },
     {
@@ -72,7 +72,8 @@ const sidebar: Sidebar = {
       mainThreadId: "main-secret",
       principalAgentMemberId: "m1",
       categoryId: null,
-      ...quiet,
+      ...quietRoom,
+      readerIds: ["m1"],
       threads: [],
     },
   ],

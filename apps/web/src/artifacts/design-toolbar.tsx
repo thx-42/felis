@@ -50,7 +50,7 @@ export function DesignToolbar({
   const { t } = useTranslation("artifacts");
   usePencilDown(tool, onTool);
   return (
-    <div className="pop pointer-events-auto absolute bottom-6 left-1/2 z-10 flex h-12 -translate-x-1/2 items-center gap-0.5 rounded-xl bg-raised p-1.5">
+    <div className="pop pointer-events-auto absolute bottom-6 left-1/2 z-10 flex h-12 max-w-[calc(100%-1rem)] -translate-x-1/2 overflow-x-auto [scrollbar-width:none] [&>*]:flex-none items-center gap-0.5 rounded-xl bg-raised p-1.5">
       {entries.map(({ icon, key, tool: own }) => (
         <button
           key={key}

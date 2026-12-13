@@ -256,6 +256,8 @@ export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
     ...(row.status === "pending" && {
       confirmation: confirmationOf(row)?.message,
     }),
+    ...(row.status === "pending" &&
+      row.guardReason !== null && { guard: row.guardReason }),
     exitCode: row.exitCode,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt?.toISOString() ?? null,

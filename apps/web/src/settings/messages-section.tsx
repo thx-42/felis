@@ -14,7 +14,7 @@ export function MessagesSection() {
   return (
     <Section title={t("messages.title")}>
       <div className="card flex min-h-14 flex-wrap items-center gap-3 p-1.5 pl-4">
-        <h3 className="min-w-0 flex-1 font-medium">
+        <h3 className="min-w-0 flex-1 basis-60 font-medium">
           {t("messages.deliveryLabel")}
         </h3>
         <div className="seg">

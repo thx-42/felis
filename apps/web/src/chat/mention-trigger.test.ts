@@ -5,6 +5,7 @@ import {
   findTrigger,
   localCommand,
   newThreadCommand,
+  sessionCommand,
 } from "./mention-trigger.ts";
 import { mentionsOf } from "./use-draft.ts";
 
@@ -69,4 +70,14 @@ test("reads /new and the name that follows", () => {
   });
   expect(newThreadCommand("/newsletter")).toBeUndefined();
   expect(newThreadCommand("voir /new")).toBeUndefined();
+});
+
+test("reads the commands that move between sessions", () => {
+  expect(newThreadCommand("/clear")).toEqual({ title: undefined });
+  expect(sessionCommand("/session kyoto")).toEqual({
+    name: "sessions",
+    arg: "kyoto",
+  });
+  expect(sessionCommand("/summary")).toEqual({ name: "summary", arg: "" });
+  expect(sessionCommand("/rename")).toEqual({ name: "rename", arg: "" });
 });

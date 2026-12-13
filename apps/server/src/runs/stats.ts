@@ -38,7 +38,7 @@ export function totals(rows: Pick<RunRow, "usageJson">[]): TokenTotals {
   return sum;
 }
 
-function workMs(rows: RunRow[]): number {
+export function workMs(rows: RunRow[]): number {
   return rows.reduce(
     (sum, row) =>
       row.endedAt ? sum + row.endedAt.getTime() - row.startedAt.getTime() : sum,

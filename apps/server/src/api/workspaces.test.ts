@@ -27,7 +27,9 @@ test("creates a workspace and lists it for its owner", async () => {
 
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   expect(me.user).toMatchObject({ handle: "teo", displayName: "Teo" });
-  expect(me.workspaces).toEqual([{ id, ...input, color: "#7b93ff" }]);
+  expect(me.workspaces).toEqual([
+    { id, ...input, color: "#7b93ff", cat: null, avatarUrl: null },
+  ]);
 });
 
 test("keeps the colour given at creation", async () => {
@@ -39,25 +41,20 @@ test("keeps the colour given at creation", async () => {
   const { id } = workspaceSchema.parse(await created.json());
 
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
-  expect(me.workspaces).toEqual([{ id, ...input, color: "#34d399" }]);
+  expect(me.workspaces).toEqual([
+    { id, ...input, color: "#34d399", cat: null, avatarUrl: null },
+  ]);
 });
 
-test("rejects a colour outside the palette", async () => {
-  const response = await server.browser.post("/api/workspaces", {
-    ...input,
-    color: "#000000",
-  });
-  expect(response.status).toBe(400);
-  expect(server.db.select().from(workspace).all()).toHaveLength(0);
-});
-
-test("rejects an unknown time zone", async () => {
-  const response = await server.browser.post("/api/workspaces", {
-    ...input,
-    timezone: "Mars/Olympus",
-  });
-  expect(response.status).toBe(400);
-  expect(server.db.select().from(workspace).all()).toHaveLength(0);
+test("rejects an invalid colour or time zone without creating a workspace", async () => {
+  for (const invalid of [{ color: "#000000" }, { timezone: "Mars/Olympus" }]) {
+    const response = await server.browser.post("/api/workspaces", {
+      ...input,
+      ...invalid,
+    });
+    expect(response.status, JSON.stringify(invalid)).toBe(400);
+    expect(server.db.select().from(workspace).all()).toHaveLength(0);
+  }
 });
 
 test("refuses anonymous requests", async () => {
@@ -82,4 +79,57 @@ test("accepts a single character as icon, nothing longer", async () => {
     expect(response.status).toBe(400);
   }
   expect(server.db.select().from(workspace).all()).toHaveLength(1);
+});
+
+test("takes a photo for a workspace and gives it back", async () => {
+  const created = await server.browser.post("/api/workspaces", input);
+  const { id } = workspaceSchema.parse(await created.json());
+  const png = Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+    "base64",
+  );
+  const sent = await server.browser.get(`/api/workspaces/${id}/avatar`, {
+    method: "PUT",
+    headers: { "content-type": "image/png" },
+    body: png,
+  });
+  expect(sent.status).toBe(200);
+
+  const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
+  const url = me.workspaces[0]?.avatarUrl ?? "";
+  const served = await server.browser.get(url);
+  expect(Buffer.from(await served.arrayBuffer())).toEqual(png);
+});
+
+test("takes a look for a workspace in place of its photo", async () => {
+  const created = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Maison",
+        icon: "",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  );
+  const response = await server.browser.get(
+    `/api/workspaces/${created.id}/look`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ icon: "🏠", color: "#34d399", cat: null }),
+    },
+  );
+  expect(meSchema.parse(await response.json()).workspaces).toMatchObject([
+    { icon: "🏠", color: "#34d399", cat: null, avatarUrl: null },
+  ]);
+});
+
+test("starts with a room to talk in", async () => {
+  const created = await server.browser.post("/api/workspaces", input);
+  const { id } = workspaceSchema.parse(await created.json());
+  const sidebar = await server.browser.get(`/api/workspaces/${id}/sidebar`);
+  expect(await sidebar.json()).toMatchObject({
+    rooms: [{ name: "général" }],
+  });
 });

@@ -1,7 +1,7 @@
 import type { WorkflowNode } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { homeMemberOf, seatOf } from "../../agents/seat.ts";
-import { allowedIn } from "../../chat/access.ts";
+import { writersIn } from "../../chat/access.ts";
 import { openDm } from "../../chat/dms.ts";
 import { postMessage } from "../../chat/post-message.ts";
 import { isRoom } from "../../chat/room-kind.ts";
@@ -104,7 +104,7 @@ export async function runMessageNode(
     memberId: agent.id,
     agentId: agent.agentId,
   });
-  if (verdict !== "allow" || allowedIn(db, threadId, [authorId]).length === 0) {
+  if (verdict !== "allow" || writersIn(db, threadId, [authorId]).length === 0) {
     throw new AppError("FORBIDDEN", "runs:errors.nodeNotInRoom", {
       params: { agent: config.agent },
     });

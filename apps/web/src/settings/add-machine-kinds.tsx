@@ -86,7 +86,7 @@ export function BoatMachineDialog({
         if (workspaceId === undefined) return;
         onClose();
         void navigate({
-          to: "/w/$workspaceId/projects",
+          to: "/w/$workspaceId/code",
           params: { workspaceId },
         });
       }}

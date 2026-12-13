@@ -6,6 +6,7 @@ import {
   button,
   closeSettings,
   openAgentPage,
+  picks,
   saveChanges,
   sees,
   shot,
@@ -20,7 +21,7 @@ export async function connectsChatgpt(world: World): Promise<void> {
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Paramètres" }).click();
   await page.getByRole("link", { name: "Fournisseurs", exact: true }).click();
-  await button(page, "+ Ajouter").click();
+  await button(page, "+ Ajouter").first().click();
   await page.getByRole("button", { name: /Codex/ }).click();
   await button(page, "Se connecter").click();
   await sees(page, "K7QF-2M9D");
@@ -46,8 +47,8 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     .getByRole("link", { name: /^Modèle/ })
     .first()
     .click();
-  await page.locator("#agent-provider").selectOption("chatgpt");
-  await page.locator("#agent-model").selectOption("gpt-6.2-sol");
+  await picks(page, "Fournisseur", /codex/i);
+  await picks(page, "Modèle", /gpt-6\.2.sol/i);
   await shot(page, "t3-03-model");
   await saveChanges(page);
   await button(page, "Envoyer un message").click();
@@ -55,9 +56,11 @@ export async function answersOnChatgpt(world: World): Promise<void> {
   await write(page, "Bonjour Codex");
   await answered(page, "Codex répond.");
   // Its profile beside the conversation: the provider by the model.
+  await button(page, "Agents").click();
   await page
-    .getByRole("complementary", { name: "Profil" })
+    .getByRole("complementary", { name: "Agents" })
     .getByText("via")
     .waitFor();
   await shot(page, "t3-04-agent-profile");
+  await button(page, "Agents").click();
 }

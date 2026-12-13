@@ -34,6 +34,8 @@
       "fileWriteFailed": "无法写入智能体文件 \"{{filePath}}\"。请检查文件夹的写入权限和可用磁盘空间。"
     },
     "changeAgentGone": "该智能体已不存在：此变更无法应用。",
+    "ownerOnly": "此智能体是个人的：只有其所有者可以接受或撤销此变更。",
+    "cardApplied": "已经从此卡片创建了该智能体。",
     "changeNotFound": "此变更不存在或已处理。请重新加载组织架构图。"
   },
   "defaults": {

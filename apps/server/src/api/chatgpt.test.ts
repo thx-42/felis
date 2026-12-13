@@ -6,6 +6,7 @@ import {
   workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
+import { hideOwner } from "./chatgpt.ts";
 import { createSignedInApp } from "./testing.ts";
 
 type Server = Awaited<ReturnType<typeof createSignedInApp>>;
@@ -84,3 +85,31 @@ test("connects ChatGPT by device code, then shows account, quotas and models", a
   expect(out.status).toBe(204);
   expect(await status(providerId)).toEqual({ state: "disconnected" });
 }, 30_000);
+
+test("a lent account tells its owner's address, plan and login code to no one else", () => {
+  const quotas = {
+    primary: { usedPercent: 62, windowMinutes: 300, resetsAt: null },
+    secondary: null,
+  };
+  const connected = {
+    state: "connected",
+    email: "teo@example.test",
+    plan: "plus",
+    quotas,
+  } as const;
+  expect(hideOwner(connected, true)).toEqual({
+    state: "connected",
+    email: null,
+    plan: null,
+    quotas: null,
+  });
+  expect(hideOwner(connected, false)).toMatchObject({ email: null, quotas });
+  const pending = {
+    state: "pending",
+    login: {
+      verificationUrl: "https://auth.openai.com/codex/device",
+      userCode: "K7QF-2M9D",
+    },
+  } as const;
+  expect(hideOwner(pending, false)).toEqual({ state: "disconnected" });
+});

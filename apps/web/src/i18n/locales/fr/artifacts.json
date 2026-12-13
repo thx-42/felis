@@ -19,6 +19,7 @@
     "close": "Fermer",
     "version": "v{{version}}",
     "versionOf": "Version {{version}} · {{date}}",
+    "versions": "Version affichée",
     "latest": "dernière",
     "olderNote": "Version {{version}}, en lecture.",
     "restore": "Revenir à cette version",
@@ -35,6 +36,7 @@
   "share": {
     "title": "Qui peut l'ouvrir ?",
     "private": "Moi seul",
+    "room": "Ceux qui voient le salon",
     "workspace": "Les membres du workspace",
     "public": "Tout le monde, avec le lien",
     "copy": "Copier",
@@ -42,25 +44,85 @@
   },
   "visibility": {
     "private": "Moi seul",
+    "room": "Salon",
     "workspace": "Membres",
     "public": "Public"
+  },
+  "create": {
+    "heading": "Que veux-tu créer ?",
+    "kindLabel": "Ce que tu veux créer",
+    "kind": {
+      "app": "Application",
+      "design": "Design"
+    },
+    "fieldLabel": "Décris ce que tu veux créer",
+    "placeholder": {
+      "app": "Décris l'application : à quoi elle sert, ce qu'on y voit, ce qu'on y fait…",
+      "design": "Décris le design : l'écran, l'affiche ou la présentation, le style, les textes…"
+    },
+    "agentLabel": "Créé par",
+    "send": "Créer",
+    "noAgent": "Il faut un agent pour créer un artefact.",
+    "newAgent": "Créer un agent",
+    "ask": {
+      "app": "Crée une application :\n\n{{text}}",
+      "design": "Crée un design :\n\n{{text}}"
+    },
+    "blank": "Vierge · {{w}} × {{h}}",
+    "formats": {
+      "desktop": "Ordinateur",
+      "phone": "Téléphone",
+      "page": "Page A4",
+      "square": "Carré"
+    },
+    "untitled": {
+      "desktop": "Design ordinateur",
+      "phone": "Design téléphone",
+      "page": "Page A4",
+      "square": "Design carré"
+    },
+    "ideas": {
+      "tracker": {
+        "title": "Suivi",
+        "hint": "Dépenses, habitudes",
+        "text": "Un suivi de mes dépenses : j'ajoute un montant et une catégorie, je vois le total du mois et la répartition."
+      },
+      "landing": {
+        "title": "Page de présentation",
+        "hint": "Projet, événement",
+        "text": "Une page de présentation pour mon projet : un titre fort, ce que ça apporte, et un moyen de me contacter."
+      },
+      "dashboard": {
+        "title": "Tableau de bord",
+        "hint": "Des chiffres en graphiques",
+        "text": "Un tableau de bord à partir de chiffres que je colle : les totaux, l'évolution dans le temps et un classement."
+      },
+      "quiz": {
+        "title": "Quiz",
+        "hint": "Pour réviser ou s'amuser",
+        "text": "Un quiz de dix questions sur un sujet de mon choix, avec le score et les bonnes réponses à la fin."
+      }
+    }
   },
   "list": {
     "title": "Artefacts",
     "all": "Tous",
     "apps": "Applications",
     "designs": "Designs",
-    "empty": "Aucun artefact pour l'instant. Demandez à un agent une application ou un design : il apparaîtra ici.",
-    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
-    "private": "message privé"
+    "private": "message privé",
+    "search": "Rechercher un artefact",
+    "noMatch": "Aucun artefact ne correspond.",
+    "seeAll": "Tout voir",
+    "collapse": "Réduire",
+    "recent": "Récents"
   },
   "public": {
     "signIn": "Cet artefact est réservé aux membres de son workspace.",
     "signInAction": "Se connecter",
-    "notFound": "Cet artefact est introuvable, ou il n'est pas partagé avec vous."
+    "notFound": "Cet artefact est introuvable, ou il n'est pas partagé avec toi."
   },
   "bridge": {
-    "signIn": "Connectez-vous à Felis pour enregistrer ces données.",
+    "signIn": "Connecte-toi à Felis pour enregistrer ces données.",
     "failed": "L'enregistrement a échoué."
   },
   "design": {
@@ -70,7 +132,7 @@
     "zoomOut": "Dézoomer",
     "fit": "Ajuster",
     "back": "Retour au canevas",
-    "broken": "Le canevas de ce design est illisible : demandez à l'agent de corriger « canvas.json ».",
+    "broken": "Le canevas de ce design est illisible : demande à l'agent de corriger « canvas.json ».",
     "on": "Sur « {{board}} »",
     "sentTo": "Envoyé à l'agent dans la conversation d'origine.",
     "cancel": "Annuler",
@@ -78,7 +140,7 @@
     "prototype": "Prototype ▶",
     "boards": "Plans",
     "comments": "Commentaires",
-    "noComments": "Aucun commentaire. Cliquez sur un élément, sur « Commenter le plan », ou choisissez « Commenter » pour un point.",
+    "noComments": "Aucun commentaire. Clique sur un élément, sur « Commenter le plan », ou choisis « Commenter » pour un point.",
     "settled": "réglé par une version suivante",
     "open": "en cours · fait sur la v{{version}}",
     "note": "Note",
@@ -150,9 +212,10 @@
       "dark": "Version sombre"
     },
     "png": {
-      "failed": "Le plan {{board}} n'a pas pu être exporté en PNG : rechargez-le puis réessayez."
+      "failed": "Le plan {{board}} n'a pas pu être exporté en PNG : recharge-le puis réessaie."
     },
-    "drawing": "Tracé"
+    "drawing": "Tracé",
+    "panel": "Propriétés"
   },
   "begin": {
     "label": "Mode création d'artefact",

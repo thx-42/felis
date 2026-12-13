@@ -16,7 +16,8 @@
     "notVoiceProvider": "このプロバイダーは音声に対応していません。OpenAI または ElevenLabs のプロバイダーを選択してください。",
     "voiceOnly": "このプロバイダーは音声専用です。会話を行うことはできません。",
     "audioTooLarge": "録音が 6 MB を超えています。もっと短いクリップを録音して、もう一度お試しください。",
-    "loginRefused": "接続が拒否されました"
+    "loginRefused": "接続が拒否されました",
+    "private": "{{owner}} はこの {{provider}} アカウントを自分専用にしています。「マイスペース」の「プロバイダー」で自分のアカウントを接続してください。"
   },
   "prompts": {
     "replyOk": "ok とのみ返信してください"

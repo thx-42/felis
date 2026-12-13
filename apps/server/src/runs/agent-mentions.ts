@@ -1,10 +1,10 @@
 import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, message } from "../db/schema.ts";
 
 /** Agents may wake each other this many times before a human speaks again. */
-export const agentChainLimit = 6;
+export const agentChainLimit = 4;
 
 const handlePattern = /(?<![\w@])@([a-z0-9][a-z0-9_-]{0,63})/gi;
 
@@ -67,7 +67,7 @@ export function agentsNamedBy(
   const ordered = handles.flatMap((handle) =>
     rows.filter((row) => row.handle.toLowerCase() === handle),
   );
-  return allowedIn(
+  return writersIn(
     db,
     job.threadId,
     ordered.map((row) => row.id),

@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import { ProfileCard } from "../app-views/profile-card.tsx";
+import { MemberMention } from "../avatar/member-mention.tsx";
 import "../org/org-tree.css";
 import {
   CardMention,
@@ -42,6 +43,42 @@ const groupScheme = "#group-";
 
 const escaped = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+/** A handle as it is written in a text, after what may come before it. */
+const handlePattern = /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g;
+
+/** Code, where nothing is a mention. */
+const codePattern = /(```[\s\S]*?```|`[^`\n]*`)/;
+
+/** The text cut around the handles it names: as they are typed, in order. */
+export function splitMentions(
+  text: string,
+  members: readonly SidebarMember[],
+): { start: number; text: string; member?: SidebarMember }[] {
+  const parts: { start: number; text: string; member?: SidebarMember }[] = [];
+  let from = 0;
+  const cut = (to: number, member?: SidebarMember) => {
+    if (to > from) {
+      const part = { start: from, text: text.slice(from, to) };
+      parts.push(member ? { ...part, member } : part);
+    }
+    from = to;
+  };
+  let offset = 0;
+  for (const [index, piece] of text.split(codePattern).entries()) {
+    for (const found of index % 2 === 1 ? [] : piece.matchAll(handlePattern)) {
+      const [all, lead = "", handle] = found;
+      const member = members.find((one) => one.handle === handle);
+      if (!member) continue;
+      const at = offset + found.index;
+      cut(at + lead.length);
+      cut(at + all.length, member);
+    }
+    offset += piece.length;
+  }
+  cut(text.length);
+  return parts;
+}
+
 /** `@Recherche` becomes a link to its group, longest names first. */
 function linkGroups(part: string, groups: readonly OrgGroup[]) {
   const named = [...groups].sort((a, b) => b.name.length - a.name.length);
@@ -66,16 +103,14 @@ export function linkMentions(
 ) {
   const handles = new Set(members.map((member) => member.handle));
   return text
-    .split(/(```[\s\S]*?```|`[^`\n]*`)/)
+    .split(codePattern)
     .map((part, index) =>
       index % 2 === 1
         ? part
         : linkHashes(
             linkGroups(
-              part.replace(
-                /(^|[^\w@/])@([a-z][a-z0-9_]{1,31})\b/g,
-                (all, lead, h) =>
-                  handles.has(h) ? `${lead}[@${h}](${scheme}${h})` : all,
+              part.replace(handlePattern, (all, lead, h) =>
+                handles.has(h) ? `${lead}[@${h}](${scheme}${h})` : all,
               ),
               groups,
             ),
@@ -86,7 +121,7 @@ export function linkMentions(
     .join("");
 }
 
-/** A handle as a button opening the profile of who it names. */
+/** A handle with its face, as a button opening the profile of who it names. */
 export function MentionButton({ handle }: { handle: string }) {
   const known = useContext(MentionsContext);
   const [open, setOpen] = useState(false);
@@ -94,16 +129,11 @@ export function MentionButton({ handle }: { handle: string }) {
   if (!known || !person) return <span>@{handle}</span>;
   return (
     <>
-      <button
-        type="button"
-        onClick={(event) => {
-          event.preventDefault();
-          setOpen(true);
-        }}
-        className="cursor-pointer font-mono text-accent"
-      >
-        @{handle}
-      </button>
+      <MemberMention
+        handle={handle}
+        member={person}
+        onClick={() => setOpen(true)}
+      />
       {open ? (
         <ProfileCard
           member={person}

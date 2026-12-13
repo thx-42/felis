@@ -13,20 +13,27 @@
     "messageNotFound": "Message introuvable.",
     "channelNotFound": "Conversation introuvable.",
     "threadNotFound": "Fil introuvable.",
-    "messageNotInThread": "Message introuvable dans ce fil. Rafraîchissez la conversation.",
+    "messageNotInThread": "Message introuvable dans ce fil. Rafraîchis la conversation.",
     "categoryNotFound": "Catégorie introuvable.",
-    "roomNotInWorkspace": "Un des salons choisis n'existe pas dans cet espace de travail. Actualisez la page et réessayez.",
+    "roomNotInWorkspace": "Un des salons choisis n'existe pas dans cet espace de travail. Actualise la page et réessaie.",
     "noPage": "Ce message n’a pas de page.",
     "temporaryThreadFork": "Un fil temporaire ne se prolonge pas : il disparaît quand tu le quittes.",
-    "ownMessagesOnly": "Seuls vos propres messages se modifient ou se forkent.",
+    "ownMessagesOnly": "Seuls tes propres messages se modifient ou se forkent.",
     "dmThreadNotFound": "La conversation de ce message privé est introuvable.",
-    "dmAgentInvalid": "Un message privé n'a pas d'agent valide. Vérifiez la base de données.",
+    "dmAgentInvalid": "Un message privé n'a pas d'agent valide. Vérifie la base de données.",
     "roomNotFound": "Salon introuvable.",
     "agentNotFound": "Agent introuvable.",
     "noProposal": "Cette proposition n’existe plus.",
-    "groupMentionInvalid": "Ce groupe n’existe plus dans ce workspace : retirez la mention et choisissez-en un dans la liste.",
-    "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retirez-la du message et renvoyez.",
-    "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retirez-le du message et renvoyez."
+    "groupMentionInvalid": "Ce groupe n’existe plus dans ce workspace : retire la mention et choisis-en un dans la liste.",
+    "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retire-la du message et renvoie.",
+    "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retire-le du message et renvoie.",
+    "nothingToSummarize": "Rien à résumer ici : écris d’abord quelques messages à un agent.",
+    "roomReadOnly": "Tu peux lire ce salon, pas y écrire.",
+    "deleteManagersOnly": "Seuls ceux qui gèrent ce salon peuvent supprimer ce que d’autres y ont écrit.",
+    "roomNoFiles": "Tu ne peux pas envoyer de fichiers dans ce salon.",
+    "roomNoManage": "Tu ne peux pas modifier ce salon.",
+    "grantSubjectNotFound": "Une personne, un agent, un groupe ou un rôle de la liste n’existe pas dans ce workspace.",
+    "grantsLockOut": "Ces droits t’enlèveraient la possibilité de gérer ce salon : garde-la pour toi ou pour un groupe dont tu fais partie."
   },
   "cards": {
     "actionLine": "- {{key}} : {{value}}",
@@ -53,9 +60,13 @@
   },
   "threads": {
     "untitled": "Fil",
-    "newThreadTitle": "Nouveau fil {{number}}",
+    "newThreadTitle": "Session {{number}}",
     "temporaryTitle": "Fil temporaire",
     "dmTitle": "Conversation",
     "roomTitle": "Discussion"
+  },
+  "sessions": {
+    "summarize": "Résume cette conversation pour quelqu’un qui la reprendra plus tard : un titre court (6 mots au plus) et un résumé de 3 phrases au plus (ce qui a été décidé, ce qui reste à faire). Écris en français.",
+    "nameIt": "Donne à cette conversation un titre de 6 mots au plus, en français, sans guillemets ni point final, qui permette de la retrouver. Réponds {\"sessionTitle\": \"…\"}."
   }
 }

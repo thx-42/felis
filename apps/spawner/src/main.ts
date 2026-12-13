@@ -8,6 +8,7 @@ import { z } from "zod";
 import { connect, type Log } from "./connection.ts";
 import { loadDeviceConfig } from "./device-config.ts";
 import { createDockerDriver, type DockerDriver } from "./docker-driver.ts";
+import { dockerOptions } from "./docker-socket.ts";
 import { createFolderDriver } from "./folder-driver.ts";
 import { noGitBridges } from "./folder-git.ts";
 import { folderRoots } from "./folder-roots.ts";
@@ -29,6 +30,8 @@ const envSchema = z.object({
   FELIS_FOLDER_BASE: z.string().min(1).optional(),
   /** Which project lives in which folder; written by the Mac app (D-196). */
   FELIS_FOLDERS_FILE: z.string().min(1).optional(),
+  /** The Mac app runs a second node for Docker only: it does not share the screen. */
+  FELIS_NO_HOST: z.string().optional(),
   FELIS_COMPUTER_IMAGE: z.string().default("felis-computer"),
   FELIS_COMPUTER_NETWORK: z.string().default("felis-computers"),
   FELIS_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
@@ -150,7 +153,7 @@ async function run(): Promise<void> {
   }
   const config = env.data;
   const link = await linkOf(config);
-  const docker = new Docker();
+  const docker = new Docker(dockerOptions(process.env, homedir()));
   const base = config.FELIS_FOLDER_BASE ?? join(homedir(), "felis");
   // A chosen-folders file means the Mac app drives this node: always folder mode.
   const folderMode =
@@ -181,7 +184,7 @@ async function run(): Promise<void> {
     driver,
     git,
     log,
-    host: appHostBridge(),
+    host: config.FELIS_NO_HOST === undefined ? appHostBridge() : undefined,
     signal: stopping.signal,
   });
 }

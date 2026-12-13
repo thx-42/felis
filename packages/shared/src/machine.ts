@@ -35,6 +35,9 @@ export const machineSchema = z.object({
   updatedAt: z.string(),
 });
 
+/** Whether this server's own machine answers: without it, no Docker, so no computers. */
+export const dockerStatusSchema = z.object({ available: z.boolean() });
+
 export const machinesSchema = z.object({
   machines: z.array(machineSchema),
 });

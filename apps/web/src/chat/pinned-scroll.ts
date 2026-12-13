@@ -5,7 +5,7 @@ const pinnedThreshold = 48;
 /**
  * Follows new content unless the reader has scrolled up. Content that grows by
  * itself (a picture, a generated page) is followed too: only a move upwards
- * lets go of the bottom.
+ * lets go of the bottom. So is the room left by a message being written.
  */
 export function usePinnedScroll() {
   const scrollRef = useRef<HTMLElement>(null);
@@ -26,6 +26,9 @@ export function usePinnedScroll() {
       if (content === null) return;
       observer.current = new ResizeObserver(follow);
       observer.current.observe(content);
+      // The scrolling box itself, which shrinks as the input grows.
+      if (content.parentElement)
+        observer.current.observe(content.parentElement);
     },
     [follow],
   );

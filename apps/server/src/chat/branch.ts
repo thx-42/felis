@@ -1,11 +1,12 @@
-import { type Locale, oneLine, type Thread } from "@felis/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import type { Thread } from "@felis/shared";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
   channel,
   cliSession,
   event,
+  member,
   message,
   run,
   thread,
@@ -14,13 +15,12 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
-import { allowedIn, threadPlace } from "./access.ts";
+import { moderates, threadPlace, writersIn } from "./access.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
 import { postMessage } from "./post-message.ts";
 import { eraseThread } from "./temporary.ts";
-import { threadMember } from "./threads.ts";
-
-const titleMax = 60;
+import { nextTitle, titleOf } from "./thread-titles.ts";
+import { threadMember, threadWriter } from "./threads.ts";
 
 /** The message and where it sits, if the user belongs to its workspace. */
 function messageFor(db: Database, userId: string, messageId: string) {
@@ -37,13 +37,6 @@ function assertKept(db: Database, threadId: string): void {
   }
 }
 
-function titleOf(body: string, locale: Locale): string {
-  // No final punctuation: the title is read inside other sentences.
-  const line = oneLine(body).replace(/[.…:;,]+$/, "");
-  if (line === "") return translate(locale, "chat:threads.untitled");
-  return line.length > titleMax ? `${line.slice(0, titleMax - 1)}…` : line;
-}
-
 type Origin = { parentMessageId: string; forked: boolean };
 
 /** A new thread in the channel of an existing conversation. */
@@ -55,6 +48,7 @@ function insertThread(
     title: string;
     origin?: Origin;
     temporary?: boolean;
+    titled?: boolean;
   },
 ): Thread {
   const place = db
@@ -72,6 +66,7 @@ function insertThread(
         id,
         channelId: place.channelId,
         title: input.title,
+        ...(input.titled && { titled: true }),
         ...(input.origin && {
           parentThreadId: sourceThreadId,
           ...input.origin,
@@ -93,36 +88,6 @@ function insertThread(
   return { id, title: input.title, createdAt: createdAt.toISOString() };
 }
 
-/** The number in a title made from this template, or 0. */
-function numberOf(title: string, prefix: string, suffix: string): number {
-  if (!title.startsWith(prefix) || !title.endsWith(suffix)) return 0;
-  const middle = title.slice(prefix.length, title.length - suffix.length);
-  return /^\d{1,9}$/.test(middle) ? Number(middle) : 0;
-}
-
-/** "New thread N", after the highest number of the channel. */
-function nextTitle(db: Database, threadId: string): string {
-  const place = threadPlace(db, threadId);
-  const locale = workspaceLocale(db, place?.channel.workspaceId ?? "");
-  const marker = "\u0000";
-  const template = translate(locale, "chat:threads.newThreadTitle", {
-    number: marker,
-  });
-  const [prefix = "", suffix = ""] = template.split(marker);
-  const titles = db
-    .select({ title: thread.title })
-    .from(thread)
-    .where(eq(thread.channelId, place?.channel.id ?? ""))
-    .all();
-  const highest = titles.reduce(
-    (max, row) => Math.max(max, numberOf(row.title, prefix, suffix)),
-    0,
-  );
-  return translate(locale, "chat:threads.newThreadTitle", {
-    number: highest + 1,
-  });
-}
-
 /** `/new`: an empty thread beside the conversation being read. */
 export function newThread(
   db: Database,
@@ -130,25 +95,11 @@ export function newThread(
   threadId: string,
   title: string | undefined,
 ): Thread {
-  const member = threadMember(db, userId, threadId);
+  const member = threadWriter(db, userId, threadId);
   return insertThread(db, threadId, {
     memberId: member.id,
     title: title ?? nextTitle(db, threadId),
-  });
-}
-
-/** An empty thread under a message; nothing runs until someone writes. */
-export function openThread(
-  db: Database,
-  userId: string,
-  messageId: string,
-): Thread {
-  const { row, member } = messageFor(db, userId, messageId);
-  assertKept(db, row.threadId);
-  return insertThread(db, row.threadId, {
-    memberId: member.id,
-    title: titleOf(row.bodyMd, workspaceLocale(db, member.workspaceId)),
-    origin: { parentMessageId: row.id, forked: false },
+    ...(title !== undefined && { titled: true }),
   });
 }
 
@@ -162,13 +113,14 @@ export function forkMessage(
   input: { userId: string; messageId: string; bodyMd: string | undefined },
 ): Thread {
   const { row, member } = messageFor(db, input.userId, input.messageId);
+  threadWriter(db, input.userId, row.threadId);
   assertKept(db, row.threadId);
   if (row.authorMemberId !== member.id) {
     throw new AppError("FORBIDDEN", "chat:errors.ownMessagesOnly");
   }
   const bodyMd = input.bodyMd ?? row.bodyMd;
   const mentions = readMentions(row.mentions);
-  const agents = allowedIn(
+  const agents = writersIn(
     db,
     row.threadId,
     mentionedAgents(db, member.workspaceId, mentions),
@@ -199,7 +151,7 @@ export function temporaryThread(
   userId: string,
   threadId: string,
 ): Thread {
-  const member = threadMember(db, userId, threadId);
+  const member = threadWriter(db, userId, threadId);
   return insertThread(db, threadId, {
     memberId: member.id,
     title: translate(
@@ -221,6 +173,14 @@ export function keepAlive(
     .set({ seenAt: new Date() })
     .where(eq(thread.id, threadId))
     .run();
+}
+
+/** Throws unless the member may remove what others wrote in this thread. */
+function assertModerates(db: Database, threadId: string, memberId: string) {
+  const room = threadPlace(db, threadId)?.channel;
+  if (!room || !moderates(db, room, memberId)) {
+    throw new AppError("ROOM_FORBIDDEN", "chat:errors.deleteManagersOnly");
+  }
 }
 
 /** Stops the replies still open among these runs. */
@@ -248,6 +208,9 @@ export async function deleteMessage(
   messageId: string,
 ): Promise<void> {
   const { row, member } = messageFor(db, userId, messageId);
+  if (row.authorMemberId !== member.id) {
+    assertModerates(db, row.threadId, member.id);
+  }
   // A reply still open on this message would wait for it forever.
   if (row.runId) await stopRuns(db, runs, eq(run.id, row.runId));
   db.transaction((tx) => {
@@ -272,7 +235,7 @@ function subThread(db: Database, userId: string, threadId: string) {
   if (!row || row.isMain) {
     throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   }
-  return { row, workspaceId: member.workspaceId };
+  return { row, member, workspaceId: member.workspaceId };
 }
 
 export function renameThread(
@@ -281,11 +244,22 @@ export function renameThread(
   input: { userId: string; threadId: string; title: string },
 ): void {
   const { workspaceId } = subThread(db, input.userId, input.threadId);
+  threadWriter(db, input.userId, input.threadId);
   db.update(thread)
-    .set({ title: input.title })
+    .set({ title: input.title, titled: true })
     .where(eq(thread.id, input.threadId))
     .run();
   runs.signals.notify(workspaceId);
+}
+
+function humansIn(db: Database, threadId: string): string[] {
+  return db
+    .selectDistinct({ id: message.authorMemberId })
+    .from(message)
+    .innerJoin(member, eq(member.id, message.authorMemberId))
+    .where(and(eq(message.threadId, threadId), isNotNull(member.userId)))
+    .all()
+    .map((row) => row.id);
 }
 
 export async function deleteThread(
@@ -294,7 +268,12 @@ export async function deleteThread(
   userId: string,
   threadId: string,
 ): Promise<void> {
-  const { workspaceId } = subThread(db, userId, threadId);
+  const { row, member, workspaceId } = subThread(db, userId, threadId);
+  // One's own thread goes freely until someone else has written in it.
+  const alone =
+    row.createdByMemberId === member.id &&
+    humansIn(db, threadId).every((id) => id === member.id);
+  if (!alone) assertModerates(db, threadId, member.id);
   await eraseThread(db, runs, threadId);
   runs.signals.notify(workspaceId);
 }

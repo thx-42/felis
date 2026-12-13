@@ -20,19 +20,24 @@ export function useWorkspaceFiles(workspaceId: string) {
 }
 
 /** Sends one file in a thread; the server checks its size and type. */
+export function sendFile(threadId: string, file: File): Promise<Upload> {
+  return apiBinary(
+    `/api/threads/${encodeURIComponent(threadId)}/files`,
+    uploadSchema,
+    {
+      method: "POST",
+      body: file,
+      contentType: file.type || "application/octet-stream",
+      headers: { "x-file-name": encodeURIComponent(file.name) },
+    },
+  );
+}
+
+/** Sends one file in a thread and refreshes the workspace's list of files. */
 export function useUploadFile(workspaceId: string, threadId: string) {
   const queryClient = useQueryClient();
   return async (file: File): Promise<Upload> => {
-    const sent = await apiBinary(
-      `/api/threads/${encodeURIComponent(threadId)}/files`,
-      uploadSchema,
-      {
-        method: "POST",
-        body: file,
-        contentType: file.type || "application/octet-stream",
-        headers: { "x-file-name": encodeURIComponent(file.name) },
-      },
-    );
+    const sent = await sendFile(threadId, file);
     await queryClient.invalidateQueries({ queryKey: filesKey(workspaceId) });
     return sent;
   };

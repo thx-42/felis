@@ -1,20 +1,21 @@
-import type { ChoicesCard, Message, Upload } from "@felis/shared";
-import {
-  type KeyboardEvent,
-  type ReactNode,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from "react";
+import type {
+  ChoicesCard,
+  Message,
+  SidebarMember,
+  Upload,
+} from "@felis/shared";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
-import { ApiError } from "../lib/api.ts";
 import { useDictation } from "../voice/use-dictation.ts";
 import { ComposerAbove } from "./composer-above.tsx";
 import { ComposerActions, DictationError } from "./composer-actions.tsx";
+import { ComposerField } from "./composer-field.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
-import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
-import { localCommand, newThreadCommand } from "./mention-trigger.ts";
+import { useInput } from "./composer-input.ts";
+import type { SuggestSource } from "./mention-menu.tsx";
+import type { SessionCommand } from "./mention-trigger.ts";
+import { QuestionPanel } from "./question-panel.tsx";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
 import { useDraft } from "./use-draft.ts";
 
@@ -29,24 +30,12 @@ function placeholder(
     : i18n.t("chat:composer.placeholder", { label });
 }
 
-export function Composer({
-  label,
-  choices,
-  approval,
-  onSend,
-  reply,
-  onReply = () => undefined,
-  onAttach,
-  onSkip,
-  suggest,
-  onCommand,
-  onNewThread,
-  onTemporary,
-  draftKey,
-}: {
+type ComposerProps = {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
   choices?: ChoicesCard | undefined;
+  /** Who asks it, as it looks now. */
+  asker?: SidebarMember | undefined;
   /** A request waiting for a decision; a message then explains a refusal. */
   approval?: ReactNode;
   onSend: SendWith;
@@ -65,26 +54,42 @@ export function Composer({
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
   /** `/temp`; absent where no thread can be opened. */
   onTemporary?: (() => Promise<void>) | undefined;
+  /** `/sessions`, `/summary`, `/rename`; absent outside conversations. */
+  onSession?: ((command: SessionCommand) => Promise<void>) | undefined;
   /** The thread whose unsent text is kept when one leaves it. */
   draftKey?: string | undefined;
-}) {
-  const { t } = useTranslation("chat");
+  /** Beside the attach button: what a surface adds to the input (a code session's model). */
+  tools?: ReactNode;
+};
+
+export function Composer({
+  label,
+  choices,
+  asker,
+  approval,
+  onSend,
+  reply,
+  onReply = () => undefined,
+  onAttach,
+  onSkip,
+  suggest,
+  onCommand,
+  onNewThread,
+  onTemporary,
+  onSession,
+  draftKey,
+  tools,
+}: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
-  const { field, setCaret, mention, submit } = useInput(draft, suggest, {
-    onCommand,
-    onNewThread,
-    onTemporary,
-  });
-  const dictation = useDictation((spoken) => {
-    void draft.submitDictation(spoken);
-  });
-  useComposerInbox(draft.setText, field, draft.addChip);
-  const attach = (files: File[]) => {
-    if (onAttach && files.length > 0) {
-      void draft.files.attach(files, onAttach, draft.setError);
-    }
-  };
+  const handled = { onCommand, onNewThread, onTemporary, onSession };
+  const { field, setCaret, mention, submit } = useInput(
+    draft,
+    suggest,
+    handled,
+  );
+  const dictation = useVoiceAndInbox(draft, field);
+  const attach = attacher(draft, onAttach);
   const onKeyDown = keyHandler({
     menu: mention.onKeyDown,
     submit,
@@ -108,42 +113,89 @@ export function Composer({
       <ComposerAbove
         draft={draft}
         approval={approval}
-        choices={choices}
-        skip={onSkip}
+        skip={choices ? undefined : onSkip}
         panel={flow.panel}
       />
       <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
         {mention.menu}
-        <textarea
-          rows={1}
-          value={draft.text}
-          ref={field}
-          onChange={(event) => {
-            draft.setText(event.target.value);
-            setCaret(event.target.selectionStart);
-          }}
-          onSelect={(event) => setCaret(event.currentTarget.selectionStart)}
+        {choices === undefined || approval ? null : (
+          <QuestionPanel
+            card={choices}
+            asker={asker}
+            picked={draft.picked}
+            onPick={draft.setTicked}
+            onSkip={onSkip}
+            send={flow.send}
+          />
+        )}
+        <ComposerField
+          field={field}
+          draft={draft}
+          setCaret={setCaret}
           onKeyDown={onKeyDown}
-          onPaste={(event) => attach([...event.clipboardData.files])}
-          aria-label={label}
+          attach={attach}
+          members={suggest?.members ?? []}
+          label={label}
           placeholder={placeholder(label, choices, approval !== undefined)}
-          className="block max-h-60 min-h-[26px] w-full resize-none bg-transparent px-1.5 pb-2 text-[14.5px] leading-normal text-ink outline-none placeholder:text-ink-3"
         />
         <ComposerActions
           attach={attach}
           onAttach={onAttach}
           dictation={dictation}
           ready={draft.ready}
+          tools={tools}
         />
       </div>
-      <DictationError message={dictation.error} />
-      {draft.files.uploading > 0 ? (
+      <ComposerStatus
+        error={dictation.error}
+        uploading={draft.files.uploading > 0}
+      />
+    </form>
+  );
+}
+
+/** What reaches the field besides typing: the voice and the other panels. */
+function useVoiceAndInbox(
+  draft: ReturnType<typeof useDraft>,
+  field: RefObject<HTMLTextAreaElement | null>,
+) {
+  useComposerInbox(draft.setText, field, draft.addChip);
+  return useDictation((spoken) => {
+    void draft.submitDictation(spoken);
+  });
+}
+
+/** Under the box: what went wrong, what is still on its way. */
+function ComposerStatus({
+  error,
+  uploading,
+}: {
+  error: string | undefined;
+  uploading: boolean;
+}) {
+  const { t } = useTranslation("chat");
+  return (
+    <>
+      <DictationError message={error} />
+      {uploading ? (
         <output className="text-xs text-ink-3">
           {t("composer.uploading")}
         </output>
       ) : null}
-    </form>
+    </>
   );
+}
+
+/** Dropped, pasted or picked files, where files are offered. */
+function attacher(
+  draft: ReturnType<typeof useDraft>,
+  onAttach: ((file: File) => Promise<Upload>) | undefined,
+) {
+  return (files: File[]) => {
+    if (onAttach && files.length > 0) {
+      void draft.files.attach(files, onAttach, draft.setError);
+    }
+  };
 }
 
 /** Enter sends, Escape gives up the reply; the / @ # $ menu comes first. */
@@ -168,74 +220,4 @@ function keyHandler(input: {
       input.submit();
     }
   };
-}
-
-/** The text field's caret, its / @ # $ menu and what Enter does. */
-function useInput(
-  draft: ReturnType<typeof useDraft>,
-  suggest: SuggestSource | undefined,
-  {
-    onCommand,
-    onNewThread,
-    onTemporary,
-  }: Pick<
-    Parameters<typeof Composer>[0],
-    "onCommand" | "onNewThread" | "onTemporary"
-  >,
-) {
-  const field = useRef<HTMLTextAreaElement>(null);
-  const [caret, setCaret] = useState(0);
-  const pendingCaret = useRef<number | null>(null);
-  const mention = useMentionMenu({
-    source: suggest,
-    text: draft.text,
-    caret,
-    onApply(next, pick) {
-      draft.setText(next.text);
-      if (pick) draft.addPick(pick);
-      setCaret(next.caret);
-      pendingCaret.current = next.caret;
-    },
-  });
-  // Placed right after the new text renders, before any further key: a later
-  // frame would pull back the caret past what was typed meanwhile.
-  useLayoutEffect(() => {
-    const at = pendingCaret.current;
-    if (at === null) return;
-    pendingCaret.current = null;
-    field.current?.setSelectionRange(at, at);
-  });
-  /** The typed command stays until the thread exists. */
-  async function open(create: () => Promise<void>): Promise<void> {
-    draft.setError(undefined);
-    try {
-      await create();
-      draft.setText("");
-    } catch (failure) {
-      draft.setError(
-        failure instanceof ApiError
-          ? failure.message
-          : i18n.t("chat:composer.createFailed"),
-      );
-    }
-  }
-  function submit(): void {
-    const created = newThreadCommand(draft.text);
-    if (created && onNewThread) {
-      void open(() => onNewThread(created.title));
-      return;
-    }
-    if (draft.text.trim() === "/temp" && onTemporary) {
-      void open(onTemporary);
-      return;
-    }
-    const command = localCommand(draft.text);
-    if (command && onCommand) {
-      onCommand(command);
-      draft.setText("");
-      return;
-    }
-    void draft.submit();
-  }
-  return { field, setCaret, mention, submit };
 }

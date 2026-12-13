@@ -15,7 +15,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { readCard } from "./card.ts";
 import { postMessage } from "./post-message.ts";
-import { threadMember } from "./threads.ts";
+import { threadWriter } from "./threads.ts";
 
 const bodyMax = 20_000;
 
@@ -91,7 +91,7 @@ export function sendUiAction(
     .where(eq(message.id, input.messageId))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.messageNotFound");
-  const author = threadMember(db, input.userId, row.threadId);
+  const author = threadWriter(db, input.userId, row.threadId);
   const card = readCard(row.card);
   if (!card) throw new AppError("NOT_FOUND", "chat:errors.noInterface");
   const reply = answered(

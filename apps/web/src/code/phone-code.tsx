@@ -1,4 +1,3 @@
-import type { Project, ProjectSession } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -6,38 +5,51 @@ import {
   createComposerInbox,
 } from "../chat/composer-inbox.ts";
 import { cn } from "../lib/cn.ts";
-import type { Target } from "./code-space.tsx";
-import { ProjectChat } from "./project-chat.tsx";
+import { CodeMain } from "./code-main.tsx";
 import { SessionInbox } from "./session-inbox.tsx";
 import { SessionPanels } from "./session-panels.tsx";
-import { SessionView } from "./session-view.tsx";
+import type { CodeNav, Target } from "./target.ts";
 
 type Pane = "sessions" | "chat" | "review";
 const panes: readonly Pane[] = ["sessions", "chat", "review"];
 
 /**
- * The code space on a phone: one pane at a time, sessions, conversation, then
- * the review and the page. No editor and no terminal there (D-185).
+ * The code space on a phone: one pane at a time, projects and sessions, what
+ * is open, then the review and the page. No editor and no terminal (D-185).
  */
 export function PhoneCode({
   workspaceId,
   target,
-  onOpen,
-  onProject,
-  onNew,
+  nav,
 }: {
   workspaceId: string;
   target: Target | undefined;
-  onOpen: (session: ProjectSession) => void;
-  onProject: (project: Project) => void;
-  onNew: (project: Project) => void;
+  nav: CodeNav;
 }) {
-  const session = target?.session;
   const { t } = useTranslation("projects");
   const [shown, setShown] = useState<Pane>(
-    session === undefined ? "sessions" : "chat",
+    target === undefined ? "sessions" : "chat",
   );
   const [inbox] = useState(createComposerInbox);
+  // Whatever is picked is then shown.
+  const picked: CodeNav = {
+    onOpen: (next) => {
+      nav.onOpen(next);
+      setShown("chat");
+    },
+    onProject: (next) => {
+      nav.onProject(next);
+      setShown("chat");
+    },
+    onChat: (next) => {
+      nav.onChat(next);
+      setShown("chat");
+    },
+    onNew: (next, cardId) => {
+      nav.onNew(next, cardId);
+      setShown("chat");
+    },
+  };
   return (
     <ComposerInboxContext.Provider value={inbox}>
       <div className="flex min-h-0 flex-1 flex-col">
@@ -47,52 +59,32 @@ export function PhoneCode({
               key={pane}
               type="button"
               aria-pressed={shown === pane}
-              className={cn("flex-1", shown === pane && "on")}
+              className={cn("flex-1 justify-center", shown === pane && "on")}
               onClick={() => setShown(pane)}
             >
               {t(`code.phone.${pane}`)}
             </button>
           ))}
         </div>
-        <div className="min-h-0 flex-1">
+        <div className="flex min-h-0 flex-1 flex-col">
           {shown === "sessions" ? (
             <SessionInbox
               workspaceId={workspaceId}
-              activeId={session?.id}
-              activeProjectId={
-                session === undefined ? target?.project.id : undefined
-              }
-              onOpen={(next) => {
-                onOpen(next);
-                setShown("chat");
-              }}
-              onProject={(next) => {
-                onProject(next);
-                setShown("chat");
-              }}
-              onNew={onNew}
+              target={target}
+              {...picked}
             />
-          ) : target === undefined ? (
-            <p className="t3 p-6 text-sm">{t("code.pick")}</p>
           ) : shown === "chat" ? (
-            session === undefined ? (
-              <ProjectChat workspaceId={workspaceId} project={target.project} />
-            ) : (
-              <SessionView
-                workspaceId={workspaceId}
-                session={session}
-                onNext={(next) => {
-                  onOpen(next);
-                  setShown("chat");
-                }}
-              />
-            )
+            <CodeMain workspaceId={workspaceId} target={target} nav={picked} />
+          ) : target === undefined ||
+            target.view === "overview" ||
+            target.view === "new" ? (
+            <p className="t3 p-6 text-sm">{t("code.pick")}</p>
           ) : (
             <SessionPanels
-              key={session?.id ?? target.project.id}
+              key={target.session?.id ?? target.project.id}
               workspaceId={workspaceId}
               projectId={target.project.id}
-              session={session}
+              session={target.session}
               running={target.project.state === "running"}
               phone
               onElement={(text, label) => inbox.attach({ label, text })}

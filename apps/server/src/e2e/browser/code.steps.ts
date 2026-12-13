@@ -52,9 +52,8 @@ async function createsTheProject(world: World): Promise<void> {
   await page.goto(world.server.origin);
   // Maison, where Pixel lives: the last steps left the page in another workspace.
   await openWorkspace(page);
-  // The projects page is reached from the code space (D-185).
+  // The code space opens on the list of the projects (D-218).
   await page.getByRole("link", { name: "Code", exact: true }).click();
-  await page.getByRole("link", { name: "Gérer les projets" }).click();
   await button(page, "Nouveau projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");
@@ -117,12 +116,15 @@ async function setsTheProject(world: World): Promise<void> {
   );
 }
 
-/** « Ouvrir » leads to the code space, on the project's own conversation. */
+/** A project opens on its figures, and its conversation is one click away. */
 async function opensTheCodeSpace(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
-  await sees(page, "Conversation du projet");
+  await sees(page, "Jour par jour, sur 6 mois");
+  await shot(page, "80b-code-overview");
+  await button(page, "Conversation du projet").first().click();
+  await page.waitForURL(/view=chat/);
   await shot(page, "81-code-space");
 }
 
@@ -148,28 +150,51 @@ async function talksInTheProject(world: World): Promise<void> {
 /** A session in its own branch: Pixel answers in it without being mentioned. */
 async function startsASession(world: World): Promise<void> {
   const { page, fake } = world;
-  await button(page, "Nouvelle session dans kumo-web").click();
-  const dialog = page.getByRole("dialog", {
-    name: "Nouvelle session · kumo-web",
-  });
-  await dialog.getByRole("textbox", { name: "Titre" }).fill("Choix du créneau");
-  await button(dialog, "Démarrer").click();
-  await dialog.waitFor({ state: "detached" });
+  await button(page, "Nouvelle conversation dans kumo-web").click();
+  await page.waitForURL(/view=new/);
+  const draft = page.getByRole("textbox", { name: "Message à envoyer" });
+  // Who answers and where it works are chosen in menus under the field.
+  await button(page, "Branche : Nouvelle branche").waitFor();
+  await page.getByRole("button", { name: /^Qui répond/ }).waitFor();
+  fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
+  await shot(page, "86a-code-new-session");
+  // The « + » offers a file from the computer, and the project's recent ones.
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await page.getByRole("menuitem", { name: "Image ou fichier…" }).waitFor();
+  await page.keyboard.press("Escape");
+  await draft.fill("Commence par la page de réservation.");
+  await draft.press("Enter");
   await page.waitForURL(/session=/);
   await page
-    .getByRole("button", { name: /Choix du créneau/ })
+    .getByRole("button", { name: /Commence par la page/ })
     .first()
     .waitFor();
-  const composer = page.getByRole("textbox", { name: /^Écrire à / });
-  fake.queue({ chunks: ["Session ouverte, je m'y mets."], for: "Commence" });
-  await composer.fill("Commence par la page de réservation.");
-  await composer.press("Enter");
   await sees(page, "Session ouverte, je m'y mets.");
+  // The first call holding it is the turn; naming the session comes after.
   const sent =
-    fake.calls.findLast((call) => call.body?.includes("Commence par"))?.body ??
-    "";
+    fake.calls.find((call) => call.body?.includes("Commence par"))?.body ?? "";
   expect(sent).toContain(".felis/sessions/");
   await shot(page, "86-code-session");
+}
+
+/** The panes are the human's: a tool opens beside the conversation, and goes away. */
+async function cutsThePanes(world: World): Promise<void> {
+  const { page } = world;
+  const tools = page.getByRole("toolbar", { name: "Volets" });
+  await tools.getByRole("button", { name: "Terminal" }).click();
+  await tools.getByRole("button", { name: "Navigateur" }).click();
+  const panes = page.locator("[data-pane]");
+  await expect.poll(() => panes.count()).toBe(3);
+  await shot(page, "88-code-panes");
+  // Each one keeps at least its minimum size, however many are open.
+  for (const box of await panes.all()) {
+    const size = await box.boundingBox();
+    expect(size?.width).toBeGreaterThanOrEqual(340);
+    expect(size?.height).toBeGreaterThanOrEqual(220);
+  }
+  await tools.getByRole("button", { name: "Navigateur" }).click();
+  await tools.getByRole("button", { name: "Terminal" }).click();
+  await expect.poll(() => panes.count()).toBe(1);
 }
 
 /** The conversation's own address (a notification, a copied link) opens the code space. */
@@ -187,6 +212,18 @@ async function opensTheThreadByItsAddress(world: World): Promise<void> {
     new RegExp(`/w/${workspaceId}/code\\?project=${projectId}`),
   );
   await sees(page, "Le premier jet est validé.");
+}
+
+/** After a few exchanges, the project's page has days to show. */
+async function showsTheProjectsDays(world: World): Promise<void> {
+  const { page } = world;
+  const { workspaceId, projectId } = idsOf(page);
+  await page.goto(
+    `${world.server.origin}/w/${workspaceId}/code?project=${projectId}`,
+  );
+  await sees(page, "Jour par jour, sur 6 mois");
+  await page.getByRole("button", { name: "Tours d’agent" }).click();
+  await shot(page, "87-code-overview-days");
 }
 
 /** Tranche 14: the code mode, on a test spawner whose project is a temporary folder. */
@@ -207,6 +244,9 @@ export function codeSteps(world: () => World): void {
   });
   test("slice 17. a session in its own branch, and the conversation's address", async () => {
     await startsASession(world());
+    await cutsThePanes(world());
     await opensTheThreadByItsAddress(world());
   });
+  test("slice 17. the project's page shows its days", () =>
+    showsTheProjectsDays(world()));
 }

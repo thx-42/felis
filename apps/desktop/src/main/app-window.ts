@@ -1,6 +1,9 @@
 import { join } from "node:path";
 import { BaseWindow, session, WebContentsView } from "electron";
+import { z } from "zod";
 import { guardNavigation, prepareSession } from "./instance-session.ts";
+
+const pointSchema = z.object({ x: z.number(), y: z.number() });
 
 /** Height of the strip above the instance, with the window buttons. */
 const stripHeight = 30;
@@ -93,6 +96,15 @@ export class AppWindow {
     this.window.contentView.removeChildView(this.launcher);
     this.launcher.webContents.close();
     this.launcher = undefined;
+  }
+
+  /** Where the title bar's cat sits, for the launch animation to land on it. */
+  async catCentre(): Promise<{ x: number; y: number }> {
+    const centre: unknown = await this.strip.webContents.executeJavaScript(
+      `(() => { const box = document.getElementById("cat").getBoundingClientRect();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`,
+    );
+    return pointSchema.parse(centre);
   }
 
   show(): void {

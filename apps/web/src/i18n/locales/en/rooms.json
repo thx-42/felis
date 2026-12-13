@@ -95,10 +95,12 @@
     "file": "File",
     "memberSince": "Member since",
     "personal": {
-      "home": "Personal agent: it follows you into all your workspaces. Its computers and tools stay in this one.",
-      "away": "Visiting: it has neither computer nor tools here, and your private conversation with it opens in its own workspace.",
+      "toolsOff": "Here, it chats without its tools or computers.",
       "theirs": "Someone else’s personal agent: you talk to it in rooms."
-    }
+    },
+    "allowTools": "Allow them",
+    "ownedBy": "<owner/>’s agent",
+    "ownerOnly": "Only answers its owner."
   },
   "navLabel": "Rooms and threads",
   "spaces": {
@@ -117,7 +119,8 @@
     "pins": "Show or hide spaces",
     "pinsHint": "Pinned in the sidebar:",
     "pinned": "pinned",
-    "hidden": "hidden"
+    "hidden": "hidden",
+    "code": "Code"
   },
   "board": {
     "title": "Tasks",
@@ -234,7 +237,8 @@
     "temporaryThread": "Temporary thread",
     "edit": "Edit",
     "moveTo": "Move to",
-    "newRoomHere": "New room here"
+    "newRoomHere": "New room here",
+    "access": "Access"
   },
   "working": "is writing or thinking…",
   "muted": "Muted",
@@ -256,8 +260,8 @@
   },
   "heading": {
     "dm": "Direct message",
-    "threadOf": "Thread in {{name}}",
-    "threadWith": "Thread with {{name}}"
+    "threadOf": "Session in {{name}}",
+    "threadWith": "Session with {{name}}"
   },
   "thread": {
     "notFound": "This thread cannot be found. It may have been deleted.",
@@ -287,6 +291,9 @@
     "agent": "Agent",
     "chief": "Chief",
     "urgent": "direct line @{{handle}}",
+    "personalNote": "This agent is personal: only its owner can accept.",
+    "changeFrom": "Before",
+    "changeTo": "After",
     "proposedBy": "(proposed by {{name}})",
     "accept": "Accept",
     "decline": "Decline",
@@ -295,6 +302,7 @@
     "every": "Every (minutes)",
     "from": "From",
     "to": "To",
+    "launchGoals": "Starts its goals without asking",
     "manages": "May manage its reports",
     "approvals": "Your approval is asked for:",
     "approve": {
@@ -517,7 +525,8 @@
     "tabs": {
       "notes": "Notes",
       "memory": "Memory",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sessions"
     },
     "skills": {
       "listLabel": "Skills list",
@@ -579,9 +588,37 @@
       }
     }
   },
-  "mode": {
-    "label": "Mode",
-    "chat": "Chat",
-    "code": "Code"
+  "face": {
+    "title": "Workspace icon",
+    "submit": "Save",
+    "use": "Use this",
+    "hint": "Click to choose an image, a cat or an emoji.",
+    "initials": "Initials",
+    "image": "Image",
+    "cat": "Cat",
+    "emoji": "Emoji",
+    "pickImage": "Click to choose an image on your computer.",
+    "otherEmoji": "Another emoji",
+    "background": "Background colour"
+  },
+  "access": {
+    "title": "Access to “{{name}}”",
+    "help": "With no rule, everyone sees the room, writes in it and sends files; only humans manage it. A rule on a person or an agent wins over one on a role. The workspace owner always sees and manages every room, private ones included.",
+    "roles": "Roles",
+    "people": "People and agents",
+    "who": "Who",
+    "right": {
+      "view": "View",
+      "write": "Write",
+      "upload": "Files",
+      "manage": "Manage"
+    },
+    "role": {
+      "owner": "Owners",
+      "member": "Members",
+      "agent": "Agents"
+    },
+    "add": "Add a rule…",
+    "remove": "Remove"
   }
 }

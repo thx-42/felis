@@ -51,5 +51,8 @@ export function quietBridge(): FelisDesktop {
     setAutoUpdate: never,
     onUpdate: () => () => undefined,
     onDictate: () => () => undefined,
+    needsPassword: async () => false,
+    setPassword: never,
+    rememberPassword: async () => undefined,
   };
 }

@@ -9,7 +9,6 @@ const paths = {
   hand: "M4 5h16v11H4zM9 20h6M12 16v4",
   agent:
     "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.5M17.5 14.5a5.5 5.5 0 0 1 3 4.5",
-  close: "M6 6l12 12M18 6L6 18",
 } as const;
 
 export type CardIconName = keyof typeof paths;

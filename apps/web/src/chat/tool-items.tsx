@@ -15,6 +15,8 @@ export type ThreadItem = {
   key: string;
   /** The turn it belongs to; a human's message has none. */
   runId: string | null;
+  /** Who it is from, as a member id. */
+  author: string | undefined;
   /** A line of one tool call. */
   line?: boolean;
   /**
@@ -37,6 +39,7 @@ function toolItem(
     at: call.startedAt,
     key: `tool-${call.id}`,
     runId: call.runId,
+    author: run?.agentMemberId,
     line: true,
     render: (continued, afterLine) => (
       <MessageFrame

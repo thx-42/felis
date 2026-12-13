@@ -9,6 +9,7 @@ import {
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
 import { lineSchema } from "./text.ts";
+import { workspaceSchema } from "./workspace.ts";
 
 export const createAgentSchema = z.strictObject({
   /** The creator's own agent, in every workspace of theirs. */
@@ -40,6 +41,8 @@ export const updateAgentSchema = z.strictObject({
 export const agentSummarySchema = z.object({
   /** One human's own agent, present in each of their workspaces. */
   personal: z.boolean().optional(),
+  /** For a personal agent: whether it answers humans other than its owner. */
+  answersOthers: z.boolean().optional(),
   /** Still working out who it is: its creation can be given up. */
   nascent: z.boolean().optional(),
   id: z.string(),
@@ -65,6 +68,24 @@ export const agentDetailSchema = z.object({
   id: z.string(),
   workspaceId: z.string(),
   file: agentFileSchema,
+  /** A personal agent: its owner (the reader, who alone may open it) and what they allow. */
+  personal: z
+    .object({
+      owner: z.object({ handle: z.string(), name: z.string() }),
+      answersOthers: z.boolean(),
+      /** Every workspace it is in, and where it may use its tools (D-229). */
+      places: z.array(
+        workspaceSchema
+          .pick({ id: true, name: true, icon: true, color: true, cat: true })
+          .extend({
+            avatarUrl: z.string().nullable(),
+            /** Where it lives: it always may there. */
+            home: z.boolean(),
+            allowed: z.boolean(),
+          }),
+      ),
+    })
+    .optional(),
 });
 
 /** The wide image above an agent's profile card. */
@@ -106,6 +127,12 @@ export const sidebarRoomSchema = z.object({
   description: z.string(),
   /** Who is in a restricted room; null when everyone is. */
   memberIds: z.array(z.string()).nullable().optional(),
+  /** Who sees it, and who writes or answers in it; null when everyone (D-230). */
+  readerIds: z.array(z.string()).nullable(),
+  writerIds: z.array(z.string()).nullable(),
+  /** The reader may write in it, and manage it. */
+  mayWrite: z.boolean(),
+  mayManage: z.boolean(),
   /** The room's own conversation. */
   mainThreadId: z.string(),
   principalAgentMemberId: z.string().nullable(),
@@ -136,12 +163,34 @@ export const sidebarMemberSchema = z.object({
   nascent: z.boolean().optional(),
   /** An agent that is one human's own, wherever they are. */
   personal: z.literal(true).optional(),
-  /** A personal agent outside its home: no power of its own here. */
+  /** A personal agent outside its home. */
   away: z.literal(true).optional(),
+  /** Its owner does not let it use its tools and computers here (D-229). */
+  toolsOff: z.literal(true).optional(),
   /** Someone else's personal agent: met in rooms, nowhere else. */
   theirs: z.literal(true).optional(),
+  /** Whose personal agent it is; the member id is theirs here, if they are in. */
+  owner: z
+    .object({
+      handle: z.string(),
+      name: z.string(),
+      memberId: z.string().optional(),
+    })
+    .optional(),
+  /** A personal agent also answers humans other than its owner. */
+  answersOthers: z.boolean().optional(),
   /** ISO date the member joined the workspace, when known. */
   memberSince: z.string().optional(),
+});
+
+/** What a personal agent's owner decides: whether it answers other humans. */
+export const answersOthersSchema = z.strictObject({
+  answersOthers: z.boolean(),
+});
+
+/** Where, besides its home, a personal agent may use its tools (D-229). */
+export const worksInSchema = z.strictObject({
+  workspaceIds: z.array(z.string().min(1)).max(200),
 });
 
 export const muteSchema = z.strictObject({ muted: z.boolean() });

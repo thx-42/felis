@@ -17,7 +17,7 @@ import { bannerLimit } from "./banner-limit.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-const avatarLimit = bodyLimit({
+export const avatarLimit = bodyLimit({
   maxSize: avatarMaxBytes,
   onError: (context) =>
     context.json(

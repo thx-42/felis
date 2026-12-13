@@ -130,6 +130,25 @@ test("what does not fit the budget stays searchable; others' memory is out of re
   expect(prompts[1]).toContain("Teo est allergique aux arachides.");
 });
 
+test("an agent with a long own memory is asked to sort it", async () => {
+  const { ws, mokaId } = await talkingWithMoka();
+  const own = { workspaceId: ws, authorMemberId: mokaId };
+  const ask = () =>
+    memoryBlock(server.db, { workspaceId: ws, agentMemberId: mokaId }, "fr");
+  expect(ask()).not.toContain("trier");
+  for (let index = 0; index < 12; index += 1) {
+    addMemory(server.db, own, {
+      ownerMemberId: mokaId,
+      type: "mentioned",
+      confidence: null,
+      pinned: false,
+      text: `Note ${index}`,
+      expiresAt: null,
+    });
+  }
+  expect(ask()).toContain("trier");
+});
+
 test("one agent never touches another's memory", async () => {
   const { ws, humanId, say } = await talkingWithMoka();
   const pixel = createAgentResponseSchema.parse(

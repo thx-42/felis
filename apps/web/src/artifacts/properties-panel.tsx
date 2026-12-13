@@ -2,6 +2,7 @@ import type { DesignToken } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { type Picked, tellBoard } from "./design-bridge.ts";
 import { Icon } from "./design-icons.tsx";
 import { commonValue } from "./design-selection.ts";
@@ -157,7 +158,7 @@ function PickedHead({ editor }: { editor: DesignEditor }) {
         onClick={() => editor.setPicked(undefined)}
         className="icon-btn ml-auto size-6 text-sm"
       >
-        ×
+        <CloseIcon size={14} />
       </button>
     </div>
   );

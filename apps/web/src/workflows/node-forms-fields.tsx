@@ -1,6 +1,7 @@
 import type { WorkflowNode, WorkflowNodeType } from "@felis/shared";
 import type { FocusEventHandler, JSX } from "react";
 import { useRef } from "react";
+import { Select } from "../ui/select.tsx";
 
 export type ConfigOf<T extends WorkflowNodeType> = Extract<
   WorkflowNode,
@@ -127,20 +128,18 @@ export function SelectField({
   onChange: (value: string) => void;
 }): JSX.Element {
   return (
-    <label className={labelClass}>
+    <div className={labelClass}>
       {label}
-      <select
-        className={inputClass}
+      <Select
+        label={label}
         value={value}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={options.map((option) => ({
+          id: option.value,
+          label: option.label,
+        }))}
+        onChange={onChange}
+      />
+    </div>
   );
 }
 

@@ -74,9 +74,12 @@ export function AgentSetup({
   workspaceId,
   onBorn,
   onCancel,
+  personalOnly = false,
 }: {
   workspaceId: string;
   onBorn: (threadId: string) => unknown;
+  /** In one's own space, where an agent can only be one's own. */
+  personalOnly?: boolean;
   /** Absent for the very first agent, which there is no doing without. */
   onCancel?: (() => void) | undefined;
 }) {
@@ -84,7 +87,7 @@ export function AgentSetup({
   const [choice, setChoice] = useState({
     provider: "",
     model: "",
-    personal: false,
+    personal: personalOnly,
   });
   const birth = useBirth(workspaceId, onBorn);
   const body = birthSchema.safeParse(choice);
@@ -92,10 +95,12 @@ export function AgentSetup({
   return (
     <div className="flex flex-col gap-5">
       <Steps />
-      <KindChoice
-        personal={choice.personal}
-        onChange={(personal) => setChoice((now) => ({ ...now, personal }))}
-      />
+      {personalOnly ? null : (
+        <KindChoice
+          personal={choice.personal}
+          onChange={(personal) => setChoice((now) => ({ ...now, personal }))}
+        />
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         <ModelPicker
           workspaceId={workspaceId}
@@ -113,7 +118,7 @@ export function AgentSetup({
         {onCancel === undefined ? (
           <span />
         ) : (
-          <Button variant="ghost" size="sm" onClick={onCancel}>
+          <Button variant="ghost" size="lg" onClick={onCancel}>
             {t("agent.cancel")}
           </Button>
         )}

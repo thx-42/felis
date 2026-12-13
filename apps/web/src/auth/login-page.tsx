@@ -6,7 +6,6 @@ import { setupStatus } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
 import type { SecondFactorMethod } from "./password-actions.ts";
 import { PasswordSignIn, SecondFactorStep } from "./password-sign-in.tsx";
-import { safeRedirect } from "./safe-redirect.ts";
 
 export function LoginPage({ redirect }: { redirect: string | undefined }) {
   const { t } = useTranslation("auth");

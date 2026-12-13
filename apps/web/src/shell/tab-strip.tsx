@@ -1,8 +1,10 @@
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { Glyph } from "./glyphs.tsx";
 import { shortcutLabel } from "./shortcut.ts";
+import { SideSwitch } from "./side-switch.tsx";
 import { useTabFace } from "./tab-label.tsx";
 import { type Tab, tabNameLength } from "./tabs-model.ts";
 import { useTabs } from "./use-tabs.tsx";
@@ -83,7 +85,7 @@ function TabItem({
             active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
           )}
         >
-          ×
+          <CloseIcon size={14} />
         </button>
       ) : null}
     </div>
@@ -135,7 +137,9 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
     );
   };
   return (
-    <div className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 md:flex">
+    <div // The empty part of the strip moves the Mac app's window; what is on it stays clickable.
+      className="hidden h-11 flex-none items-center gap-1.5 border-b border-line bg-panel px-2 [-webkit-app-region:drag] md:flex [&_button]:[-webkit-app-region:no-drag] [&_input]:[-webkit-app-region:no-drag]"
+    >
       <div
         role="tablist"
         aria-label={t("tabStrip.label")}
@@ -169,6 +173,7 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
         {t("search.open")}
         <kbd className="ml-auto">{shortcutLabel("K")}</kbd>
       </button>
+      <SideSwitch />
     </div>
   );
 }

@@ -61,6 +61,8 @@ export const toolCallSchema = z.object({
   exitCode: z.number().int().nullable(),
   /** What the server of a pending call asks the human to confirm. */
   confirmation: z.string().optional(),
+  /** Why the guard doubted this call, so the human decides knowing it (D-227). */
+  guard: z.string().optional(),
   startedAt: z.iso.datetime(),
   endedAt: z.iso.datetime().nullable(),
 });

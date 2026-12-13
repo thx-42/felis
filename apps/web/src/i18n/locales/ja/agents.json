@@ -1,7 +1,8 @@
 {
   "identity": {
     "sendDm": "メッセージを送信",
-    "opening": "開いています…"
+    "opening": "開いています…",
+    "ownedBy": "<owner/> のエージェント"
   },
   "banner": {
     "choose": "バナーを変更",
@@ -10,7 +11,12 @@
   "profile": {
     "name": "名前",
     "title": "タイトル（役割）",
-    "description": "説明（1行）"
+    "description": "説明（1行）",
+    "worksIn": "ツールとコンピューターを使える場所",
+    "worksInHome": "常に許可：ツールの設定とあなたとのプライベートな会話はここにあります",
+    "worksInHint": "あなたが話しかけたときだけ使えます。それ以外の場所では、ツールなしで会話します。保管庫のログイン情報は持ち運ばれません。",
+    "answersOthers": "他の人にも返信する",
+    "answersOthersHint": "オフにすると、他のエージェント経由でも、ほかの誰もメッセージやメンションを送れません。他の人のためにあなたの金庫に触れることはありません。"
   },
   "instructions": {
     "label": ".md ファイル：役割、性格、指示"
@@ -35,7 +41,6 @@
   "list": {
     "title": "エージェント",
     "new": "新しいエージェント",
-    "newIn": "{{workspace}} で新しいエージェント",
     "search": "エージェントを検索",
     "dm": "プライベートメッセージ",
     "dmError": "プライベートメッセージを開けませんでした。",
@@ -54,7 +59,8 @@
     "count_one": "{{count}} エージェント",
     "count_other": "{{count}} エージェント",
     "online_one": "{{count}} エージェントがオンライン",
-    "online_other": "{{count}} エージェントがオンライン"
+    "online_other": "{{count}} エージェントがオンライン",
+    "newWhere": "どこにエージェントを作りますか？"
   },
   "profilePanel": {
     "label": "エージェントプロフィール",
@@ -110,5 +116,10 @@
   "activity": {
     "title": "現在の状況",
     "quiet": "静かです"
+  },
+  "scope": {
+    "all": "すべて",
+    "personal": "個人用",
+    "label": "スペースで絞り込む"
   }
 }

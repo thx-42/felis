@@ -7,7 +7,7 @@
     "waiting": "Attend qu’un ordinateur se libère",
     "idle": "N’utilise pas d’ordinateur en ce moment"
   },
-  "actionFailed": "L’action a échoué. Vérifiez votre connexion puis réessayez.",
+  "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
   "state": {
     "absent": "Pas encore allumé : il démarre à la première action de l’agent",
     "stopped": "Éteint · ses fichiers sont conservés",

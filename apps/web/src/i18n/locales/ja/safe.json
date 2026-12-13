@@ -47,7 +47,7 @@
     "agents_zero": "エージェントなし",
     "agents_one": "{{count}} エージェント",
     "agents_other": "{{count}} エージェント",
-    "new": "+ {{kind}}",
+    "add": "追加",
     "empty": "ここにアイテムはありません。",
     "pick": "アイテムを選択するか、新規作成してください。"
   },

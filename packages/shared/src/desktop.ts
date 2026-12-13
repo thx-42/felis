@@ -181,4 +181,10 @@ export type FelisDesktop = {
   onUpdate(listener: (state: UpdateState) => void): () => void;
   /** ⌥Space, anywhere on the Mac: start dictating, or send what was said. */
   onDictate(listener: () => void): () => void;
+  /** True on this Mac's own instance while its password is still the app's. */
+  needsPassword(): Promise<boolean>;
+  /** Replaces the app's password with the person's, on this Mac's instance. */
+  setPassword(password: string): Promise<void>;
+  /** The password changed in the settings: the app signs in with it now. */
+  rememberPassword(password: string): Promise<void>;
 };

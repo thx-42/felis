@@ -39,6 +39,7 @@
       "notInstalled": "没有可恢复的账户。请重启 Felis，并使用日志中的安装链接。",
       "link": "恢复链接（单次使用，30 分钟）：\n{{link}}\n"
     },
+    "instanceRunning": "本机似乎已经运行着一个 felis 实例：{{address}} 已被占用。请先停止它（另一个终端中的 `pnpm dev`，或 `docker compose down`），再启动新的实例。",
     "invalidEnv": "配置无效。{{details}}",
     "envVariable": "请将 {{name}} {{help}}。",
     "keyFileUnreadable": "无法读取密钥文件 \"{{path}}\"。请从备份中恢复它。",

@@ -69,7 +69,8 @@
     "limitsOwnersOnly": "Only the workspace's owners can change its limits.",
     "pairingInvalid": "This pairing code is unknown or expired. Ask for a new one in Settings › Machines.",
     "pairingLocked": "Too many tries. Wait a minute, then try again.",
-    "originRefused": "Connection refused: it must come from felis's own page. Check that the address you opened is the instance's (FELIS_ORIGIN)."
+    "originRefused": "Connection refused: it must come from Felis's own page. Check that the address you opened is the instance's (FELIS_ORIGIN).",
+    "agentOwnerOnly": "This agent is personal and only answers its owner for now."
   },
   "board": {
     "defaultName": "General",

@@ -9,6 +9,7 @@ import {
   catPatterns,
   catTones,
   defaultLocale,
+  effortSchema,
   handleSchema,
   htmlMaxLength,
   type Locale,
@@ -38,9 +39,19 @@ function buildLookInput(locale: Locale) {
 export function buildAskInput(locale: Locale) {
   return z.object({
     question: z.string().min(1).max(500),
-    options: z.array(z.string().min(1).max(80)).min(1).max(12),
+    options: z.array(z.string().min(1).max(80)).min(1).max(20),
+    details: z
+      .array(z.string().max(200))
+      .max(20)
+      .optional()
+      .describe(translate(locale, "runs:tools.details")),
     multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
     appearance: buildLookInput(locale).optional(),
+    looks: z
+      .array(buildLookInput(locale))
+      .max(12)
+      .optional()
+      .describe(translate(locale, "runs:tools.looks")),
   });
 }
 
@@ -64,14 +75,44 @@ export function buildProposeInput(locale: Locale) {
   });
 }
 
+export function buildProposeAgentInput(locale: Locale) {
+  const say = (key: "instructions" | "access" | "computer" | "model") =>
+    translate(locale, `runs:tools.proposeAgent.${key}`);
+  return z.object({
+    handle: handleSchema.describe(
+      translate(locale, "runs:tools.proposeHandle"),
+    ),
+    name: z.string().min(1).max(64),
+    title: agentTitleSchema
+      .optional()
+      .describe(translate(locale, "runs:tools.proposeTitle")),
+    description: agentTaglineSchema.describe(
+      translate(locale, "runs:tools.profileDescription"),
+    ),
+    instructions: z.string().max(20000).describe(say("instructions")),
+    appearance: buildLookInput(locale).optional(),
+    provider: z.string().min(1).optional().describe(say("model")),
+    model: z.string().min(1).optional(),
+    effort: effortSchema.optional(),
+    computer: z.boolean().describe(say("computer")),
+    access: z.enum(["ask", "full"]).describe(say("access")),
+    reason: z.string().max(280).optional(),
+  });
+}
+
 export function buildAskUserInput(locale: Locale) {
   return z.object({
     question: z.string().min(1).max(500),
     options: z
       .array(z.string().min(1).max(80))
-      .max(12)
+      .max(20)
       .optional()
       .describe(translate(locale, "runs:tools.askOptions")),
+    details: z
+      .array(z.string().max(200))
+      .max(20)
+      .optional()
+      .describe(translate(locale, "runs:tools.details")),
     multiple: z.boolean().optional(),
   });
 }

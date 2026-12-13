@@ -11,6 +11,7 @@ import { type TextKey, translate } from "../i18n/i18n.ts";
 const tools: TextKey[] = [
   "runs:guide.cards",
   "runs:guide.proposeProfile",
+  "runs:guide.proposeAgent",
   "runs:guide.proposeMcp",
   "runs:guide.showUi.intro",
   "runs:guide.showUi.components",
@@ -49,15 +50,26 @@ export function openingLine(file: AgentFile, locale: Locale): string {
 /** What a past card said, as the model should remember it. */
 export function cardAsText(card: Card, locale: Locale): string {
   if (card.kind === "choices") {
-    const asked = translate(locale, "runs:guide.card.choices", {
-      question: card.question,
-      options: card.options.join(", "),
-    });
+    const asked =
+      card.options.length === 0
+        ? card.question
+        : translate(locale, "runs:guide.card.choices", {
+            question: card.question,
+            options: card.options.join(", "),
+          });
     return card.dismissed
       ? translate(locale, "runs:guide.card.dismissed", { asked })
       : asked;
   }
   if (card.kind === "ui") return uiAsText(card, locale);
+  if (card.kind === "goal") {
+    return translate(locale, "goals:model.card", {
+      id: card.goalId,
+      title: card.title,
+      objective: card.objective,
+      criteria: card.criteria.map((one) => `- ${one}`).join("\n"),
+    });
+  }
   if (card.kind === "workflow") {
     return translate(locale, "runs:guide.card.workflow", {
       id: card.proposalId,
@@ -84,6 +96,18 @@ export function cardAsText(card: Card, locale: Locale): string {
       state: translate(
         locale,
         card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+      ),
+    });
+  }
+  if (card.kind === "agent") {
+    return translate(locale, "runs:guide.card.agent", {
+      name: card.name,
+      handle: card.handle,
+      state: translate(
+        locale,
+        card.createdHandle
+          ? "runs:guide.card.applied"
+          : "runs:guide.card.pending",
       ),
     });
   }

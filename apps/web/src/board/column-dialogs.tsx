@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, NameField } from "../app-views/form-dialog.tsx";
 import { errorText } from "../settings/errors.ts";
+import { Select } from "../ui/select.tsx";
 import { useChangeColumn } from "./board-queries.ts";
 
 /** A column's name and the description agents read before filing a card. */
@@ -119,21 +120,18 @@ export function ColumnDeleteDialog({
         )}
       </p>
       {needsTarget ? (
-        <label className="field">
+        <div className="field">
           <span className="label">{t("board.deleteColumn.moveTo")}</span>
-          <select
-            aria-label={t("board.deleteColumn.moveTo")}
+          <Select
+            label={t("board.deleteColumn.moveTo")}
             value={target}
-            onChange={(event) => setTarget(event.target.value)}
-            className="input"
-          >
-            {others.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.name}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={others.map((entry) => ({
+              id: entry.id,
+              label: entry.name,
+            }))}
+            onChange={setTarget}
+          />
+        </div>
       ) : null}
     </FormDialog>
   );

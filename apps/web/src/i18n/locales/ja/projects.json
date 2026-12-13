@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust：Cargo",
       "c": "C / C++：CMake、clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript：Vite",
+      "react-ts": "React + TypeScript：Vite",
+      "node": "Node.js：シンプルなサーバー"
     }
   },
   "power": {
@@ -292,20 +295,14 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "セッション",
-    "noProject": "プロジェクトがまだありません。プロジェクトページから作成してください。",
-    "newIn": "{{name}} で新規セッション",
-    "newTitle": "新規セッション · {{name}}",
-    "start": "開始",
-    "titleLabel": "タイトル",
-    "defaultTitle": "新規セッション",
+    "inbox": "会話",
+    "newIn": "{{name}} で新しい会話",
     "agentLabel": "作業するエージェント",
     "noEditor": "このプロジェクトを編集できるエージェントがありません。プロジェクト設定で権限を付与してください。",
-    "ownBranch": "専用ブランチで",
     "ownBranchHint": "マージするまで、変更は他のセッションと分けて保持されます。",
-    "pick": "左側からセッションを選ぶか、+ で開いてください。",
+    "pick": "左の会話を選んでください。",
     "openAsChat": "会話として開く",
-    "stopped": "プロジェクトは停止しています。プロジェクトページからオンにすると、ページとターミナルを表示できます。",
+    "stopped": "プロジェクトは停止しています。",
     "state": {
       "merged": "マージ済み",
       "closed": "クローズ済み",
@@ -317,9 +314,8 @@
       "terminal": "ターミナル",
       "editor": "VS Code"
     },
-    "foldInbox": "セッションを折りたたむ／開く (Ctrl+B)",
-    "foldSide": "右カラムを折りたたむ／開く (Ctrl+Alt+B)",
-    "manage": "プロジェクトを管理",
+    "foldInbox": "会話を折りたたむ／開く (Ctrl+B)",
+    "manage": "すべてのプロジェクト",
     "diff": {
       "binary": "バイナリファイル：表示できる行はありません。",
       "over": "セッションは終了しました。フォルダーは削除されています。",
@@ -341,8 +337,6 @@
     "who": {
       "title": "応答する相手",
       "agent": "エージェント",
-      "model": "モデルのみ",
-      "apply": "適用",
       "effort": "推論レベル",
       "effortNone": "デフォルト",
       "effortLevels": {
@@ -351,8 +345,7 @@
         "high": "高",
         "xhigh": "最大"
       },
-      "hint": "モデルのみの場合、エージェントのペルソナなしで、同じ権限で動作します。",
-      "as": "応答：{{name}}"
+      "modelLabel": "モデル"
     },
     "mode": {
       "label": "モード",
@@ -387,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code を起動しています…",
+      "installing": "この Mac に VS Code をインストールしています… {{percent}}%",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -397,10 +391,138 @@
     },
     "actions": "プロジェクトの操作",
     "phone": {
-      "sessions": "セッション",
+      "sessions": "会話",
       "chat": "チャット",
       "review": "レビュー"
     },
-    "projectChat": "プロジェクトの会話"
+    "projectChat": "プロジェクトの会話",
+    "back": "戻る",
+    "fold": "{{name}} を開閉",
+    "newSession": "新しい会話",
+    "noSession": "会話はまだありません。",
+    "draft": {
+      "heading": "何をしましょうか？",
+      "hint": "作業を説明すると、会話が開いて自動で名前が付きます。",
+      "label": "送信するメッセージ",
+      "send": "送信",
+      "example1": "ページ上部にナビゲーションメニューを追加して",
+      "example2": "トップページのタイトルを直して",
+      "example3": "フォームのテストを書いて",
+      "example4": "このプロジェクトの構成を説明して"
+    },
+    "layout": {
+      "tools": "ペイン",
+      "kindOf": "ペインの内容: {{kind}}",
+      "splitRow": "右に分割",
+      "splitCol": "下に分割",
+      "close": "ペインを閉じる",
+      "tooSmall": "このペインは小さすぎて分割できません。先に広げてください。",
+      "replaced": "空きがありません。「{{from}}」ペインが「{{to}}」になりました。",
+      "noVm": "このワークスペースにはコンピューターがありません。",
+      "noReview": "変更はコード会話に表示されます。",
+      "kind": {
+        "chat": "会話",
+        "browser": "ブラウザー",
+        "code": "VS Code",
+        "term": "ターミナル",
+        "vm": "VM",
+        "diff": "変更"
+      },
+      "dismiss": "メッセージを閉じる"
+    },
+    "branch": {
+      "label": "ブランチ",
+      "new": "新しいブランチ",
+      "current": "現在のブランチ",
+      "currentHint": "プロジェクトの今の状態にそのまま作業します。"
+    },
+    "setup": {
+      "starting": "プロジェクトを起動しています…",
+      "preparing": "リポジトリを取得し、テンプレートを設定しています…",
+      "dependencies": "パッケージをインストールしています…",
+      "failed": "セットアップに失敗しました。",
+      "failedHint": "ターミナルを開いてインストールをやり直してください（例：npm install）。",
+      "logs": "ログを表示"
+    },
+    "plus": {
+      "label": "追加",
+      "upload": "画像またはファイル…",
+      "recent": "最近変更したファイル",
+      "remove": "{{name}} を外す"
+    }
+  },
+  "newHint": "Git リポジトリまたは空のフォルダー",
+  "search": "プロジェクトを検索",
+  "sessionCount_other": "セッション {{count}} 件",
+  "waitingCount_other": "{{count}} 件があなた待ち",
+  "stats": {
+    "seconds": "{{seconds}} 秒",
+    "minutes": "{{minutes}} 分",
+    "hours": "{{hours}} 時間 {{minutes}} 分"
+  },
+  "overview": {
+    "newSession": "新しいセッション",
+    "chat": "会話"
+  },
+  "env": {
+    "title": "マシン",
+    "cpu": "プロセッサ",
+    "memory": "メモリ",
+    "disk": "ディスク",
+    "range": {
+      "1h": "1時間",
+      "24h": "24時間",
+      "7d": "7日"
+    },
+    "from": {
+      "1h": "1時間前",
+      "24h": "24時間前",
+      "7d": "7日前"
+    },
+    "now": "現在",
+    "stoppedAt": "{{time}} に停止",
+    "none": "まだ計測がありません。プロジェクトをオンにしてください。",
+    "ofCpus_other": "{{count}} CPU 中",
+    "ofGb": "{{gb}} GB 中",
+    "diskSay": "{{total}} GB のうち {{used}} GB 使用",
+    "diskFree": "空き {{free}} GB"
+  },
+  "activity": {
+    "title": "アクティビティ",
+    "daily": "日ごと、6か月間",
+    "metric": {
+      "messages": "メッセージ",
+      "lines": "コード行数",
+      "who": "作業した人",
+      "turns": "エージェントのターン",
+      "tokens": "トークン"
+    },
+    "total": {
+      "messages": "メッセージ",
+      "lines": "−{{removed}} 行",
+      "who": "このリポジトリのエージェント",
+      "turns": "エージェントのターン",
+      "tokens": "トークン"
+    },
+    "messages_other": "{{count}} 件のメッセージ",
+    "turns_other": "{{count}} ターン",
+    "tokens": "{{value}} トークン",
+    "record": "最も多い日：{{date}} に {{value}}",
+    "whoNote": "各マス目は、その日に最も作業した人の色になります。",
+    "linesOff": "行数を数えるにはプロジェクトをオンにしてください。",
+    "nothing": "なし",
+    "scaleFrom": "なし、その後 {{value}} から",
+    "scaleTo": "1日あたり {{value}} まで",
+    "tokensSmall": "トークン、14日間",
+    "fortnight": {
+      "turns": "エージェントのターン、14日間",
+      "tokens": "トークン、14日間",
+      "lines": "コード行数、14日間"
+    },
+    "added": "追加",
+    "removed": "削除",
+    "crew": "作業中の人",
+    "sessions": "セッション",
+    "sessionsOpen": "進行中"
   }
 }

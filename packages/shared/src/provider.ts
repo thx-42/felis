@@ -56,6 +56,26 @@ export const providerSchema = z.strictObject({
   baseUrl: z.string(),
   /** Vault reference; null for ChatGPT, whose login lives in its own folder. */
   apiKeyRef: z.string().nullable(),
+  /** Set when it borrows an account of someone's own space. */
+  lent: z
+    .strictObject({
+      sourceId: z.string(),
+      ownerName: z.string(),
+      /** The reader is the account's owner. */
+      mine: z.boolean(),
+      ownerOnly: z.boolean(),
+    })
+    .optional(),
+});
+
+export const lendProviderSchema = z.strictObject({
+  /** An account of the caller's own space. */
+  providerId: z.string().min(1),
+  ownerOnly: z.boolean(),
+});
+
+export const updateLentProviderSchema = z.strictObject({
+  ownerOnly: z.boolean(),
 });
 
 export const providerModelsSchema = z.object({ models: z.array(z.string()) });

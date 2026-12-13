@@ -1,6 +1,13 @@
 import { z } from "zod";
-import { handleSchema } from "./agent.ts";
+import {
+  agentTaglineSchema,
+  agentTitleSchema,
+  effortSchema,
+  fixedEffortSchema,
+  handleSchema,
+} from "./agent.ts";
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
+import { goalCardSchema } from "./goal.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
 import {
   customResourcesSchema,
@@ -13,10 +20,15 @@ import {
 export const choicesCardSchema = z.object({
   kind: z.literal("choices"),
   question: z.string().min(1).max(500),
-  options: z.array(z.string().min(1).max(80)).min(1).max(12),
+  /** None: an open question, answered in one's own words. */
+  options: z.array(z.string().min(1).max(80)).max(20),
+  /** One short line per option, shown under it; absent: a bare answer. */
+  details: z.array(z.string().max(200)).max(20).optional(),
   multiple: z.boolean(),
   /** What the agent's cat would look like so far. */
   appearance: appearanceChangeSchema.optional(),
+  /** One cat per option, drawn beside it. */
+  looks: z.array(appearanceChangeSchema).max(12).optional(),
   /** The human passed it without answering; the agent is told so. */
   dismissed: z.boolean().optional(),
 });
@@ -31,6 +43,47 @@ export const profileCardSchema = z.object({
   instructions: z.string().max(20000),
   appearance: agentAppearanceSchema,
   applied: z.boolean(),
+});
+
+/**
+ * An agent an agent proposes to create: nothing exists until a human has
+ * changed what they want on the card and accepted it. Provider and model left
+ * out are the proposer's own.
+ */
+export const agentCardSchema = z.object({
+  kind: z.literal("agent"),
+  handle: handleSchema,
+  name: z.string().min(1).max(64),
+  title: agentTitleSchema.optional(),
+  description: agentTaglineSchema,
+  /** The system prompt of the new agent. */
+  instructions: z.string().max(20000),
+  appearance: agentAppearanceSchema,
+  provider: z.string().min(1).optional(),
+  model: z.string().min(1).optional(),
+  effort: effortSchema.optional(),
+  /** Its own computer, and whether each command asks a human first. */
+  computer: z.boolean(),
+  access: z.enum(["ask", "full"]),
+  reason: z.string().max(280).optional(),
+  /** Set once a human accepted it: the agent that now exists. */
+  createdHandle: handleSchema.optional(),
+});
+
+/** What a human sends when accepting the card, as they left it. */
+export const applyAgentCardSchema = z.strictObject({
+  handle: handleSchema,
+  name: z.string().trim().min(1).max(64),
+  title: agentTitleSchema.optional(),
+  description: agentTaglineSchema,
+  instructions: z.string().max(20000),
+  appearance: agentAppearanceSchema,
+  provider: z.string().min(1),
+  model: z.string().min(1),
+  effort: effortSchema.optional(),
+  effortMax: fixedEffortSchema.optional(),
+  computer: z.boolean(),
+  access: z.enum(["ask", "full"]),
 });
 
 /** The components of the A2UI 1.0 basic catalog (D-047). */
@@ -198,9 +251,11 @@ export const cardSchema = z.discriminatedUnion("kind", [
   projectCardSchema,
   choicesCardSchema,
   profileCardSchema,
+  agentCardSchema,
   uiCardSchema,
   htmlCardSchema,
   handoverCardSchema,
+  goalCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({
@@ -225,6 +280,8 @@ export const applyProfileSchema = z.strictObject({
 
 export type ChoicesCard = z.infer<typeof choicesCardSchema>;
 export type ProfileCard = z.infer<typeof profileCardSchema>;
+export type AgentCard = z.infer<typeof agentCardSchema>;
+export type ApplyAgentCard = z.infer<typeof applyAgentCardSchema>;
 export type UiCard = z.infer<typeof uiCardSchema>;
 export type UiAction = z.infer<typeof uiActionSchema>;
 export type HtmlCard = z.infer<typeof htmlCardSchema>;

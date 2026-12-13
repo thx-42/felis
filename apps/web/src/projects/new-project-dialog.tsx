@@ -5,6 +5,7 @@ import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
 import { cn } from "../lib/cn.ts";
 import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { useVmAccounts } from "../settings/vm-queries.ts";
+import { MenuSelect } from "../ui/menu-select.tsx";
 import { Choice, Section } from "./form-parts.tsx";
 import {
   boatAccountOf,
@@ -46,22 +47,21 @@ function SourceFields({
         onChange={(source) => set({ source })}
       />
       {draft.source === "empty" ? (
-        <label className="flex flex-col gap-1.5 text-sm">
+        <div className="flex flex-col gap-1.5 text-sm">
           <span className="label">{t("form.starter.label")}</span>
-          <select
-            className={fieldClass}
+          <MenuSelect
+            inline
+            side="bottom"
+            label={t("form.starter.label")}
+            className={cn(fieldClass, "w-full justify-between")}
             value={draft.starter}
-            onChange={(event) =>
-              set({ starter: starterOf(event.target.value) })
-            }
-          >
-            {starters.map((starter) => (
-              <option key={starter} value={starter}>
-                {t(`form.starter.${starter}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+            onChange={(starter) => set({ starter: starterOf(starter) })}
+            options={starters.map((starter) => ({
+              id: starter,
+              label: t(`form.starter.${starter}`),
+            }))}
+          />
+        </div>
       ) : null}
       {draft.source === "clone" ? (
         <>

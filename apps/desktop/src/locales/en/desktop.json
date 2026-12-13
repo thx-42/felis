@@ -4,6 +4,7 @@
     "secure": "Secure connection",
     "syncing": "Syncing your spaces",
     "reconnecting": "Reconnecting to {{host}}",
+    "reconnectingLocal": "Reconnecting to Felis on this Mac",
     "ready": "Ready",
     "startingLocal": "Starting Felis on this Mac",
     "account": "Getting your account ready",
@@ -70,6 +71,8 @@
     "local": "Felis could not start on this Mac. Try again in a moment."
   },
   "titlebar": {
+    "local": "Local",
+    "cloud": "Cloud",
     "online": "Connected",
     "offline": "Offline"
   },

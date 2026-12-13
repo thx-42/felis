@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { hostInputSchema, hostSessionId } from "./host-screen.ts";
 import { localeSchema } from "./locale.ts";
+import { editorStartResult } from "./project-editor.ts";
 
 /** Where a computer stands, as Docker sees it. */
 export const computerStateSchema = z.enum([
@@ -230,7 +231,7 @@ export const spawnerResultSchemas = {
   "project.inspect": stateResult.extend({
     memoryBytes: z.number().int().nonnegative().optional(),
   }),
-  "project.editor.start": z.object({}),
+  "project.editor.start": editorStartResult,
   "project.exec": execResult,
   "exec.cancel": z.object({}),
   "project.file.read": fileReadResult,

@@ -12,6 +12,7 @@ import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { accountFor } from "../providers/account.ts";
 import { apiKeyRefOf } from "../providers/presets.ts";
 import type { createVault } from "../vault/vault.ts";
 import { speakWith, transcribeWith } from "../voice/voice-calls.ts";
@@ -48,6 +49,7 @@ function voiceProviderRow(
   db: Database,
   workspaceId: string,
   providerId: string,
+  userId: string,
 ): { row: ProviderRow; preset: VoicePreset } {
   const row = db
     .select()
@@ -60,7 +62,8 @@ function voiceProviderRow(
   if (!isVoicePreset(row.preset)) {
     throw new AppError("INVALID_REQUEST", "providers:errors.notVoiceProvider");
   }
-  return { row, preset: row.preset };
+  // What one dictates or hears is paid by an account that serves them.
+  return { row: accountFor(db, row, userId), preset: row.preset };
 }
 
 async function voiceProvider(
@@ -68,6 +71,8 @@ async function voiceProvider(
   logger: Logger | undefined,
   row: ProviderRow,
   preset: VoicePreset,
+  /** Whose key lists the voices: the row's, or the account lent to it. */
+  account: ProviderRow,
 ): Promise<VoiceProvider> {
   const catalog = voiceCatalog(preset);
   const voices =
@@ -75,7 +80,7 @@ async function voiceProvider(
       ? await listElevenLabsVoices(
           {
             baseUrl: row.baseUrl,
-            apiKey: vault.resolve(row.workspaceId, apiKeyRefOf(row)),
+            apiKey: vault.resolve(account.workspaceId, apiKeyRefOf(account)),
           },
           logger,
         )
@@ -112,7 +117,10 @@ async function listVoiceProviders(
   const providers: VoiceProvider[] = [];
   for (const row of rows) {
     if (!isVoicePreset(row.preset)) continue;
-    providers.push(await voiceProvider(vault, logger, row, row.preset));
+    const account = accountFor(db, row, context.var.userId);
+    providers.push(
+      await voiceProvider(vault, logger, row, row.preset, account),
+    );
   }
   return context.json(providers);
 }
@@ -146,6 +154,7 @@ async function transcribeRoute(
     db,
     workspaceId,
     query.data.providerId,
+    context.var.userId,
   );
   const audio = await readAudio(context);
   const apiKey = vault.resolve(row.workspaceId, apiKeyRefOf(row));
@@ -164,7 +173,12 @@ async function speakRoute(
 ) {
   const workspaceId = requiredParam(context, "ws");
   requireMember(db, context.var.userId, workspaceId);
-  const { row, preset } = voiceProviderRow(db, workspaceId, request.providerId);
+  const { row, preset } = voiceProviderRow(
+    db,
+    workspaceId,
+    request.providerId,
+    context.var.userId,
+  );
   const apiKey = vault.resolve(row.workspaceId, apiKeyRefOf(row));
   const audio = await speakWith(
     { preset, baseUrl: row.baseUrl, apiKey },

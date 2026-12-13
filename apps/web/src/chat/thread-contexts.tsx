@@ -1,7 +1,10 @@
 import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
 import { type ReactNode, useMemo } from "react";
 import { FilesContext } from "./attachments.tsx";
-import { MessageActionsContext } from "./message-actions.tsx";
+import {
+  MessageActionsContext,
+  type ThreadRights,
+} from "./message-actions.tsx";
 import { ReplyContext } from "./reply.tsx";
 
 /** What the messages may reach: files, their menu, the reply being written. */
@@ -12,6 +15,7 @@ export function ThreadContexts({
   threadId,
   members,
   menus,
+  rights,
   onReply,
   children,
 }: {
@@ -22,6 +26,7 @@ export function ThreadContexts({
   members: readonly SidebarMember[];
   /** Whether messages have a menu: nothing may stay of a temporary thread. */
   menus: { actions: boolean; reply: boolean };
+  rights: ThreadRights;
   onReply: ReplyContextValue["onReply"];
   children: ReactNode;
 }) {
@@ -31,10 +36,10 @@ export function ThreadContexts({
   );
   const actions =
     menus.actions && state !== undefined
-      ? { workspaceId, threadId, selfMemberId: state.selfMemberId }
+      ? { workspaceId, threadId, selfMemberId: state.selfMemberId, rights }
       : undefined;
   const reply =
-    menus.reply && state !== undefined
+    menus.reply && rights.write && state !== undefined
       ? { onReply, messages: state.messages, members }
       : undefined;
   return (

@@ -1,9 +1,13 @@
 // A chief creates, changes and retires its reports; a human decides and undoes (D-085).
-import { agentChangesSchema, dmResponseSchema } from "@felis/shared";
+import {
+  agentChangesSchema,
+  cardSchema,
+  dmResponseSchema,
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
-import { agent, member } from "../db/schema.ts";
+import { agent, member, message, user } from "../db/schema.ts";
 import { bossOf } from "../org/org-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
@@ -112,4 +116,83 @@ test("a report created by its chief waits for a human, then can be changed and u
   // Undoing the creation retires the report: it answers no more.
   await answer(pending?.id ?? "", "undo");
   expect((await fileOf("trad")).row?.retiredAt).toBeInstanceOf(Date);
+});
+
+test("a chief never changes a personal agent without its owner's yes, whatever its settings", async () => {
+  const { say, changes, answer } = await chiefMoka([
+    ...asks("create_agent", {
+      handle: "perso",
+      name: "Perso",
+      description: "À moi.",
+      body: "Tu es à moi.",
+    }),
+    ...asks("update_agent", { handle: "perso", body: "Tu es à nous." }),
+  ]);
+  await say("Crée un agent.");
+  await answer((await changes())[0]?.id ?? "", "accept");
+  const owner = server.db.select({ id: user.id }).from(user).get()?.id ?? "";
+  server.db
+    .update(agent)
+    .set({ ownerUserId: owner })
+    .where(eq(agent.handle, "perso"))
+    .run();
+
+  await say("Change son rôle.");
+  const [pending] = await changes();
+  expect(pending).toMatchObject({
+    kind: "update",
+    status: "pending",
+    personal: true,
+    before: { body: "Tu es à moi." },
+    after: { body: "Tu es à nous." },
+  });
+  expect((await fileOf("perso")).file?.body.trim()).toBe("Tu es à moi.");
+
+  expect((await answer(pending?.id ?? "", "accept")).status).toBe(204);
+  expect((await fileOf("perso")).file?.body.trim()).toBe("Tu es à nous.");
+});
+
+test("an agent proposes a new agent on a card; the human edits it, then it exists once", async () => {
+  const { ws, say } = await chiefMoka(
+    asks("propose_agent", {
+      handle: "veille",
+      name: "Veille",
+      description: "Surveille l’actualité.",
+      instructions: "Tu surveilles l’actualité.",
+      computer: true,
+      access: "full",
+    }),
+  );
+  await say("Propose-moi un agent de veille.");
+  const thread = server.db.select().from(message).all();
+  const proposal = thread.find(
+    (row) => cardSchema.safeParse(row.card).data?.kind === "agent",
+  );
+  expect(proposal?.card).toMatchObject({ kind: "agent", handle: "veille" });
+  expect((await fileOf("veille")).row).toBeUndefined();
+
+  const apply = () =>
+    server.browser.post(`/api/workspaces/${ws}/agent-cards/${proposal?.id}`, {
+      handle: "veille",
+      name: "Veilleur",
+      description: "Surveille l’actualité.",
+      instructions: "Tu surveilles l’actualité, sans bavarder.",
+      appearance: { hue: 120, pattern: "solid" },
+      provider: "deepseek",
+      model: "deepseek-chat",
+      computer: true,
+      access: "ask",
+    });
+  const first = await apply();
+  expect(first.status).toBe(201);
+  const created = await fileOf("veille");
+  expect(created.file?.header).toMatchObject({
+    name: "Veilleur",
+    computer: true,
+    access: "ask",
+  });
+  expect(created.file?.body.trim()).toBe(
+    "Tu surveilles l’actualité, sans bavarder.",
+  );
+  expect((await apply()).status).toBe(409);
 });

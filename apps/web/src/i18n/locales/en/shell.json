@@ -31,7 +31,7 @@
   "search": {
     "open": "Search",
     "label": "Search for a room, an agent or a feature",
-    "placeholder": "Search for a room, an agent, a feature…",
+    "placeholder": "Search everything: sessions, projects, tasks, agenda…",
     "empty": "Nothing matches “{{query}}”.",
     "escape": "Esc",
     "choose": "choose",
@@ -42,7 +42,13 @@
       "open": "Open tabs",
       "rooms": "Rooms",
       "agents": "Agents",
-      "features": "Features"
+      "features": "Features",
+      "sessions": "Sessions",
+      "projects": "Projects",
+      "tasks": "Tasks",
+      "agenda": "Agenda",
+      "artifacts": "Artifacts",
+      "notes": "Notes"
     },
     "crumbs": {
       "dms": "Direct messages",
@@ -59,7 +65,8 @@
       "workflows": "automations",
       "agentTalks": "conversations between agents",
       "org": "hierarchy team"
-    }
+    },
+    "inMessages": "Search “{{query}}” in messages"
   },
   "status": {
     "change": "Change my status",
@@ -76,5 +83,11 @@
       "dnd": "Do not disturb (silences notifications)",
       "invisible": "Invisible"
     }
-  }
+  },
+  "side": {
+    "label": "Side panel",
+    "sessions": "Sessions",
+    "agents": "Agents"
+  },
+  "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started."
 }

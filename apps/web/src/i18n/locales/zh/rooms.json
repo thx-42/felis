@@ -95,10 +95,12 @@
     "file": "文件",
     "memberSince": "加入时间",
     "personal": {
-      "home": "个人智能体：它会跟随你进入所有工作区。其电脑和工具仅保留在此工作区。",
-      "away": "来访中：它在此既没有电脑也没有工具，你与它的私密对话会在它自己的工作区打开。",
+      "toolsOff": "在这里，它聊天时不使用工具和电脑。",
       "theirs": "他人的个人智能体：你在房间中与它交谈。"
-    }
+    },
+    "allowTools": "允许使用",
+    "ownedBy": "<owner/> 的智能体",
+    "ownerOnly": "只回复其所有者。"
   },
   "navLabel": "房间与话题",
   "spaces": {
@@ -117,7 +119,8 @@
     "pins": "显示或隐藏空间",
     "pinsHint": "已固定在侧边栏：",
     "pinned": "已固定",
-    "hidden": "已隐藏"
+    "hidden": "已隐藏",
+    "code": "代码"
   },
   "board": {
     "title": "任务",
@@ -234,7 +237,8 @@
     "temporaryThread": "临时线程",
     "edit": "编辑",
     "moveTo": "移动到",
-    "newRoomHere": "在此新建房间"
+    "newRoomHere": "在此新建房间",
+    "access": "权限"
   },
   "working": "正在输入或思考…",
   "muted": "已静音",
@@ -256,8 +260,8 @@
   },
   "heading": {
     "dm": "私信",
-    "threadOf": "{{name}} 中的线程",
-    "threadWith": "与 {{name}} 的线程"
+    "threadOf": "{{name}} 的会话",
+    "threadWith": "与 {{name}} 的会话"
   },
   "thread": {
     "notFound": "找不到此线程。它可能已被删除。",
@@ -287,6 +291,9 @@
     "agent": "智能体",
     "chief": "负责人",
     "urgent": "紧急直线 @{{handle}}",
+    "personalNote": "此智能体是个人的：只有其所有者可以接受。",
+    "changeFrom": "之前",
+    "changeTo": "之后",
     "proposedBy": "（由 {{name}} 提议）",
     "accept": "接受",
     "decline": "拒绝",
@@ -295,6 +302,7 @@
     "every": "每隔（分钟）",
     "from": "从",
     "to": "至",
+    "launchGoals": "无需询问即可启动目标",
     "manages": "可管理其下属",
     "approvals": "需要你批准：",
     "approve": {
@@ -517,7 +525,8 @@
     "tabs": {
       "notes": "笔记",
       "memory": "记忆",
-      "skills": "技能"
+      "skills": "技能",
+      "sessions": "会话"
     },
     "skills": {
       "listLabel": "技能列表",
@@ -579,9 +588,37 @@
       }
     }
   },
-  "mode": {
-    "label": "模式",
-    "chat": "对话",
-    "code": "代码"
+  "face": {
+    "title": "工作区图标",
+    "submit": "保存",
+    "use": "使用",
+    "hint": "点击选择图片、猫或表情。",
+    "initials": "首字母",
+    "image": "图片",
+    "cat": "猫",
+    "emoji": "表情",
+    "pickImage": "点击从电脑中选择图片。",
+    "otherEmoji": "其他表情",
+    "background": "背景颜色"
+  },
+  "access": {
+    "title": "“{{name}}”的权限",
+    "help": "没有规则时，所有人都能查看房间、在其中发言并发送文件；只有人类可以管理。针对个人或智能体的规则优先于针对角色的规则。工作区所有者始终可以查看和管理所有房间，包括私密房间。",
+    "roles": "角色",
+    "people": "人员与智能体",
+    "who": "对象",
+    "right": {
+      "view": "查看",
+      "write": "发言",
+      "upload": "文件",
+      "manage": "管理"
+    },
+    "role": {
+      "owner": "所有者",
+      "member": "成员",
+      "agent": "智能体"
+    },
+    "add": "添加规则…",
+    "remove": "移除"
   }
 }

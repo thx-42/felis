@@ -1,19 +1,42 @@
 {
   "layout": {
-    "step": "Paso {{step}} de 3"
+    "step": "Paso {{step}} de 4"
   },
   "workspace": {
-    "title": "Tu espacio de trabajo",
+    "title": "¿Un workspace?",
     "localeLabel": "Idioma",
     "timezoneLabel": "Zona horaria",
-    "iconLabel": "Icono (una letra o un emoji)",
     "nameLabel": "Nombre del espacio de trabajo",
     "createFailed": "No se pudo crear.",
     "creating": "Creando…",
-    "continue": "Continuar",
-    "colorLabel": "Color",
     "detected": "Detectado: {{locale}}, {{timezone}}",
-    "change": "Cambiar"
+    "change": "Cambiar",
+    "intro": "Un workspace es un lugar aparte: sus salas, sus agentes, sus tareas y su biblioteca. Uno para casa, otro para el trabajo, uno por proyecto…",
+    "create": "Crear el workspace",
+    "later": "Saltar por ahora",
+    "photo": "Foto del workspace",
+    "benefits": {
+      "team": {
+        "title": "Trabajar en equipo",
+        "text": "Las personas y los agentes de un workspace comparten sus salas."
+      },
+      "agents": {
+        "title": "Agentes al servicio de todos",
+        "text": "Lo que saben y sus ajustes se quedan en este workspace."
+      },
+      "separate": {
+        "title": "Nada se mezcla",
+        "text": "Cada workspace tiene sus proveedores, secretos y archivos."
+      }
+    },
+    "examples": {
+      "home": "Casa",
+      "work": "Trabajo",
+      "project": "Proyecto"
+    },
+    "start": "Crear un workspace",
+    "back": "Volver",
+    "formTitle": "Tu workspace"
   },
   "agent": {
     "title": "Un agente nuevo",
@@ -76,20 +99,34 @@
     "testFailed": "La prueba de la clave ha fallado. Revísala e inténtalo de nuevo.",
     "testing": "Probando…",
     "submit": "Probar y guardar",
-    "created": {
-      "saved": "✓ {{name}} está guardado.",
-      "savedWithModels_one": "✓ {{name}} está guardado · {{count}} modelo.",
-      "savedWithModels_other": "✓ {{name}} está guardado · {{count}} modelos.",
-      "keyStored": "Clave guardada en la bóveda bajo"
-    },
     "missingWorkspace": "No se encontró el espacio de trabajo. Vuelve al paso anterior.",
-    "existing": "Ya configurado",
+    "back": "Volver a los proveedores",
+    "existing": "Tus proveedores",
     "loadFailed": "No se pudo cargar la lista de proveedores.",
-    "continue": "Continuar"
+    "continue": "Continuar",
+    "search": "Buscar un proveedor",
+    "noMatch": "Ningún proveedor con ese nombre.",
+    "subscriptions": "Suscripciones",
+    "apiKeys": "Claves API",
+    "subscription": {
+      "chatgpt": "ChatGPT (Codex)",
+      "claude": "Claude Pro o Max"
+    },
+    "state": {
+      "connected": "Conectado",
+      "waiting": "Esperando el código de abajo",
+      "disconnected": "Desconectado",
+      "models_one": "{{count}} modelo",
+      "models_other": "{{count}} modelos"
+    }
   },
   "form": {
     "invalidWorkspace": "Comprueba el nombre, el icono, el idioma y la zona horaria, e inténtalo de nuevo.",
     "invalidBaseUrl": "Introduce una URL base válida (https…), e inténtalo de nuevo.",
     "invalidApiKey": "Pega una clave de API válida, e inténtalo de nuevo."
+  },
+  "profile": {
+    "title": "Tú",
+    "failed": "No se ha podido guardar. Inténtalo de nuevo."
   }
 }

@@ -1,7 +1,9 @@
 # felis for Mac (D-199): built from .stage/ (scripts/stage.ts), never from the workspace.
 appId: dev.felis.desktop
-productName: felis
-copyright: felis
+# The name shown. The app keeps "felis" as its own name (scripts/stage.ts), so its
+# data folder and keychain entry do not move.
+productName: Felis
+copyright: Felis
 directories:
   app: .stage
   output: release
@@ -26,10 +28,10 @@ mac:
   gatekeeperAssess: false
   notarize: false
   extendInfo:
-    NSMicrophoneUsageDescription: felis écoute ta voix pour la dictée, sur ce Mac seulement.
-    NSAppleEventsUsageDescription: felis ramène devant l'app que tu as confiée à un agent.
-    NSScreenCaptureUsageDescription: felis montre ton écran à un agent quand tu l'autorises.
+    NSMicrophoneUsageDescription: Felis écoute ta voix pour la dictée, sur ce Mac seulement.
+    NSAppleEventsUsageDescription: Felis ramène devant l'app que tu as confiée à un agent.
+    NSScreenCaptureUsageDescription: Felis montre ton écran à un agent quand tu l'autorises.
   # The update archive keeps a fixed name: the app finds it in each release.
   artifactName: felis-mac-${arch}.${ext}
 dmg:
-  title: felis
+  title: Felis

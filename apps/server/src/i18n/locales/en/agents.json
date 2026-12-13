@@ -34,6 +34,8 @@
       "fileWriteFailed": "Cannot write the agent file \"{{filePath}}\". Check the folder's write permissions and the available disk space."
     },
     "changeAgentGone": "This agent no longer exists: the change cannot apply.",
+    "ownerOnly": "This agent is personal: only the person it belongs to can accept or undo this change.",
+    "cardApplied": "This agent was already created from this card.",
     "changeNotFound": "This change does not exist or was already handled. Reload the org chart."
   },
   "defaults": {

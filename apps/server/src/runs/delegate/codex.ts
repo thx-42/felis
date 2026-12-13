@@ -57,7 +57,7 @@ export async function runCodexSubAgent(sub: SubAgent): Promise<string> {
       { threadId: started.thread.id, text: sub.task, effort: undefined },
       turnFailure(pool, source.id, timeZone, locale),
     );
-    recordProviderUsage(deps.db, source.id, usage);
+    recordProviderUsage(deps.db, sub.named.id, usage);
     return said.trim();
   } finally {
     link.release();

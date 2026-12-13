@@ -19,6 +19,7 @@ const api: LauncherApi = {
   cancel: () => ipcRenderer.invoke(channels.cancel),
   openInstallGuide: () => ipcRenderer.invoke(channels.openInstallGuide),
   left: () => ipcRenderer.invoke(channels.left),
+  dock: () => ipcRenderer.invoke(channels.dock),
   onCode: (listener) => on<DeviceCodeShown>(channels.code, listener),
   onFailed: (listener) => on<Failure>(channels.failed, listener),
   onConnecting: (listener) => on<string>(channels.connecting, listener),

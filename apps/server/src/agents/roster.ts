@@ -131,7 +131,11 @@ export async function rosterNote(
   if (lines.length === 0 && place.length === 0) return "";
   return [
     ...(lines.length > 0
-      ? [translate(locale, "runs:prompt.roster.intro"), ...lines]
+      ? [
+          translate(locale, "runs:prompt.roster.intro"),
+          ...lines,
+          translate(locale, "runs:prompt.roster.manners"),
+        ]
       : []),
     ...place,
   ].join("\n");

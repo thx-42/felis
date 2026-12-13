@@ -42,6 +42,8 @@ type Hooks = {
   ): Promise<{ origin: string; token: string }>;
   /** The cat reached the app: remove the launcher. */
   left(): void;
+  /** Where the launch animation ends. */
+  dock(): Promise<{ x: number; y: number }>;
 };
 
 /** Answers the launcher page: probe an address, sign in with a code, then hand over. */
@@ -80,6 +82,11 @@ export class LauncherController {
       ready: this.#hooks.isReady(),
       recent,
       ...(this.#host === undefined ? {} : { host: this.#host }),
+      ...(this.#host !== undefined &&
+      local !== undefined &&
+      this.#host === displayHost(local)
+        ? { hostIsLocal: true }
+        : {}),
       ...(this.#failure === undefined ? {} : { failure: this.#failure }),
     };
   }
@@ -172,6 +179,7 @@ export class LauncherController {
     handle(channels.openInstallGuide, () =>
       shell.openExternal(installGuideUrl),
     );
+    handle(channels.dock, () => this.#hooks.dock());
     handle(channels.left, () => this.#hooks.left());
   }
 }

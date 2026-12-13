@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust: Cargo",
       "c": "C / C++: CMake, clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript: Vite",
+      "react-ts": "React + TypeScript: Vite",
+      "node": "Node.js: einfacher Server"
     }
   },
   "power": {
@@ -292,20 +295,14 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "Sitzungen",
-    "noProject": "Noch kein Projekt. Erstelle eines auf der Seite Projekte.",
-    "newIn": "Neue Sitzung in {{name}}",
-    "newTitle": "Neue Sitzung · {{name}}",
-    "start": "Starten",
-    "titleLabel": "Titel",
-    "defaultTitle": "Neue Sitzung",
+    "inbox": "Unterhaltungen",
+    "newIn": "Neue Unterhaltung in {{name}}",
     "agentLabel": "Wer arbeitet",
     "noEditor": "Kein Agent darf dieses Projekt bearbeiten: Erteile ihm dieses Recht in den Projekteinstellungen.",
-    "ownBranch": "In einem eigenen Branch",
     "ownBranchHint": "Seine Änderungen bleiben von denen anderer Sitzungen getrennt, bis du sie zusammenführst.",
-    "pick": "Wähle links eine Sitzung oder öffne eine mit +.",
+    "pick": "Wähle links eine Unterhaltung.",
     "openAsChat": "Als Unterhaltung öffnen",
-    "stopped": "Das Projekt ist aus: Schalte es auf der Seite Projekte ein, um seine Seite und sein Terminal zu sehen.",
+    "stopped": "Das Projekt ist aus.",
     "state": {
       "merged": "zusammengeführt",
       "closed": "geschlossen",
@@ -317,9 +314,8 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Sitzungen ein- oder ausklappen (Strg+B)",
-    "foldSide": "Rechte Spalte ein- oder ausklappen (Strg+Alt+B)",
-    "manage": "Projekte verwalten",
+    "foldInbox": "Unterhaltungen ein- oder ausklappen (Strg+B)",
+    "manage": "Alle Projekte",
     "diff": {
       "binary": "Binärdatei: keine Zeilen anzuzeigen.",
       "over": "Die Sitzung ist beendet: Ihr Ordner ist weg.",
@@ -341,8 +337,6 @@
     "who": {
       "title": "Wer antwortet",
       "agent": "Der Agent",
-      "model": "Ein reines Modell",
-      "apply": "Übernehmen",
       "effort": "Aufwand",
       "effortNone": "Standard",
       "effortLevels": {
@@ -351,8 +345,7 @@
         "high": "Hoch",
         "xhigh": "Max"
       },
-      "hint": "Ein reines Modell arbeitet ohne die Persona des Agenten, mit denselben Rechten.",
-      "as": "Antwortet: {{name}}"
+      "modelLabel": "Modell"
     },
     "mode": {
       "label": "Modus",
@@ -387,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code startet…",
+      "installing": "VS Code wird auf diesem Mac installiert… {{percent}} %",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -397,10 +391,143 @@
     },
     "actions": "Projektaktionen",
     "phone": {
-      "sessions": "Sitzungen",
+      "sessions": "Unterhaltungen",
       "chat": "Chat",
       "review": "Prüfen"
     },
-    "projectChat": "Projektunterhaltung"
+    "projectChat": "Projektunterhaltung",
+    "back": "Zurück",
+    "fold": "{{name}} ein- oder ausklappen",
+    "newSession": "Neue Unterhaltung",
+    "noSession": "Noch keine Unterhaltung.",
+    "draft": {
+      "heading": "Was ist zu tun?",
+      "hint": "Beschreibe die Aufgabe: Die Unterhaltung öffnet und benennt sich selbst.",
+      "label": "Zu sendende Nachricht",
+      "send": "Senden",
+      "example1": "Füge oben auf der Seite ein Navigationsmenü hinzu",
+      "example2": "Korrigiere den Titel der Startseite",
+      "example3": "Schreibe Tests für das Formular",
+      "example4": "Erkläre mir, wie das Projekt aufgebaut ist"
+    },
+    "layout": {
+      "tools": "Bereiche",
+      "kindOf": "Inhalt des Bereichs: {{kind}}",
+      "splitRow": "Nach rechts teilen",
+      "splitCol": "Nach unten teilen",
+      "close": "Bereich schließen",
+      "tooSmall": "Dieser Bereich ist zu klein zum Teilen: Vergrößere ihn zuerst.",
+      "replaced": "Kein Platz mehr: Der Bereich „{{from}}“ ist jetzt „{{to}}“.",
+      "noVm": "Kein Computer in diesem Arbeitsbereich.",
+      "noReview": "Änderungen erscheinen in einer Code-Unterhaltung.",
+      "kind": {
+        "chat": "Unterhaltung",
+        "browser": "Browser",
+        "code": "VS Code",
+        "term": "Terminal",
+        "vm": "VM",
+        "diff": "Änderungen"
+      },
+      "dismiss": "Hinweis schließen"
+    },
+    "branch": {
+      "label": "Branch",
+      "new": "Neuer Branch",
+      "current": "Aktueller Branch",
+      "currentHint": "Direkt auf dem, was das Projekt schon hat."
+    },
+    "setup": {
+      "starting": "Projekt wird gestartet …",
+      "preparing": "Repository wird geholt und die Vorlage eingerichtet …",
+      "dependencies": "Pakete werden installiert …",
+      "failed": "Die Einrichtung ist fehlgeschlagen.",
+      "failedHint": "Öffne das Terminal, um die Installation erneut zu starten (z. B. npm install).",
+      "logs": "Logs anzeigen"
+    },
+    "plus": {
+      "label": "Hinzufügen",
+      "upload": "Bild oder Datei …",
+      "recent": "Zuletzt geändert",
+      "remove": "{{name}} entfernen"
+    }
+  },
+  "newHint": "Git-Repository oder leerer Ordner",
+  "search": "Projekte suchen",
+  "sessionCount_one": "{{count}} Sitzung",
+  "sessionCount_other": "{{count}} Sitzungen",
+  "waitingCount_one": "{{count}} wartet auf dich",
+  "waitingCount_other": "{{count}} warten auf dich",
+  "stats": {
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} Min.",
+    "hours": "{{hours}} Std. {{minutes}}"
+  },
+  "overview": {
+    "newSession": "Neue Sitzung",
+    "chat": "Unterhaltung"
+  },
+  "env": {
+    "title": "Maschine",
+    "cpu": "Prozessor",
+    "memory": "Speicher",
+    "disk": "Festplatte",
+    "range": {
+      "1h": "1 Std.",
+      "24h": "24 Std.",
+      "7d": "7 T."
+    },
+    "from": {
+      "1h": "vor 1 Std.",
+      "24h": "vor 24 Std.",
+      "7d": "vor 7 Tagen"
+    },
+    "now": "jetzt",
+    "stoppedAt": "aus um {{time}}",
+    "none": "Noch nichts gemessen: schalte das Projekt ein.",
+    "ofCpus_one": "von {{count}} CPU",
+    "ofCpus_other": "von {{count}} CPUs",
+    "ofGb": "von {{gb}} GB",
+    "diskSay": "{{used}} GB belegt von {{total}} GB",
+    "diskFree": "{{free}} GB frei"
+  },
+  "activity": {
+    "title": "Aktivität",
+    "daily": "Tag für Tag, über 6 Monate",
+    "metric": {
+      "messages": "Nachrichten",
+      "lines": "Codezeilen",
+      "who": "Wer gearbeitet hat",
+      "turns": "Agentenrunden",
+      "tokens": "Tokens"
+    },
+    "total": {
+      "messages": "Nachrichten",
+      "lines": "−{{removed}} Zeilen",
+      "who": "Agenten in diesem Repository",
+      "turns": "Agentenrunden",
+      "tokens": "Tokens"
+    },
+    "messages_one": "{{count}} Nachricht",
+    "messages_other": "{{count}} Nachrichten",
+    "turns_one": "{{count}} Runde",
+    "turns_other": "{{count}} Runden",
+    "tokens": "{{value}} Tokens",
+    "record": "Stärkster Tag: {{value}} am {{date}}",
+    "whoNote": "Jedes Quadrat hat die Farbe dessen, der an dem Tag am meisten gearbeitet hat.",
+    "linesOff": "Schalte das Projekt ein, um Zeilen zu zählen.",
+    "nothing": "nichts",
+    "scaleFrom": "Keine, dann ab {{value}}",
+    "scaleTo": "bis {{value}} pro Tag",
+    "tokensSmall": "Tokens, 14 Tage",
+    "fortnight": {
+      "turns": "Agentenrunden, 14 Tage",
+      "tokens": "Tokens, 14 Tage",
+      "lines": "Codezeilen, 14 Tage"
+    },
+    "added": "Hinzugefügt",
+    "removed": "Entfernt",
+    "crew": "Wer arbeitet",
+    "sessions": "Sitzungen",
+    "sessionsOpen": "Offen"
   }
 }

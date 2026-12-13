@@ -40,6 +40,8 @@ export function DesignHeader({
   history,
   onFocus,
   onTool,
+  panel,
+  onPanel,
 }: {
   title: string;
   canvas: Canvas;
@@ -49,11 +51,14 @@ export function DesignHeader({
   history: DesignHistory;
   onFocus: (file: string | undefined) => void;
   onTool: (tool: Tool) => void;
+  /** On a phone, the panel only shows when asked for. */
+  panel: boolean;
+  onPanel: () => void;
 }) {
   const { t } = useTranslation("artifacts");
   const first = canvas.boards[0]?.file;
   return (
-    <div className="flex h-11 flex-none items-center gap-2 border-b border-line bg-panel px-3">
+    <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
       <Name title={title} canvas={canvas} />
       <span className="seg ml-1">
         <button
@@ -75,6 +80,14 @@ export function DesignHeader({
         </button>
       </span>
       <div className="flex-1" />
+      <button
+        type="button"
+        className={cn("btn btn-sm md:hidden", panel && "bg-hover")}
+        aria-pressed={panel}
+        onClick={onPanel}
+      >
+        {t("design.panel")}
+      </button>
       {history.error ? (
         <small role="alert" className="text-xs text-danger">
           {history.error}

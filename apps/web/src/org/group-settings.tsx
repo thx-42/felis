@@ -1,9 +1,11 @@
 import { groupColors, type OrgGroup } from "@felis/shared";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
+import { Select } from "../ui/select.tsx";
 import type { Frame } from "./org-group.tsx";
 import { useChangeOrg } from "./org-queries.ts";
 
@@ -80,26 +82,24 @@ function ChiefField(props: Frame & { change: Change }) {
   );
   if (members.length === 0) return null;
   return (
-    <label className={cn("grid gap-1.5", caption)}>
+    <div className={cn("grid gap-1.5", caption)}>
       {t("org.group.chief")}
-      <select
-        className={input}
+      <Select
+        label={t("org.group.chief")}
         value={group.chiefMemberId ?? ""}
-        onChange={(event) =>
+        options={members.map((member) => ({
+          id: member.id,
+          label: member.displayName,
+        }))}
+        onChange={(chiefMemberId) =>
           props.change.mutate({
             kind: "update",
             groupId: group.id,
-            body: { chiefMemberId: event.target.value },
+            body: { chiefMemberId },
           })
         }
-      >
-        {members.map((member) => (
-          <option key={member.id} value={member.id}>
-            {member.displayName}
-          </option>
-        ))}
-      </select>
-    </label>
+      />
+    </div>
   );
 }
 
@@ -108,8 +108,16 @@ export function GroupSettings(props: Frame & { close: () => void }) {
   const { t } = useTranslation("rooms");
   const { group } = props;
   const change = useChangeOrg(props.workspaceId);
+  const panel = useRef<HTMLDivElement>(null);
+  // Beside a frame at the edge, it would open out of sight: the chart moves.
+  useEffect(() => {
+    panel.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, []);
   return (
-    <div className="pop absolute top-0 left-[calc(100%+1rem)] z-20 grid w-80 cursor-default gap-3 px-[18px] py-4 text-sm">
+    <div
+      ref={panel}
+      className="pop scroll-m-4 absolute top-0 left-[calc(100%+1rem)] z-20 grid w-80 cursor-default gap-3 px-[18px] py-4 text-sm"
+    >
       <div className="flex items-center justify-between border-b border-line pb-2.5">
         <strong className="font-semibold">{t("org.group.title")}</strong>
         <button
@@ -118,19 +126,7 @@ export function GroupSettings(props: Frame & { close: () => void }) {
           aria-label={t("org.close")}
           onClick={props.close}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <CloseIcon />
         </button>
       </div>
       <NameField key={group.name} group={group} change={change} />

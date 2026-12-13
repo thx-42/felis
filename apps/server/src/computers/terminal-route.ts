@@ -124,7 +124,6 @@ export function mountTerminal(
   const terminals = new Hono<
     SessionEnv & { Variables: { projectId: string; machineId: string } }
   >();
-  terminals.use("*", requireOwnOrigin(deps.origin), requireUser(deps.auth));
   const handler = upgrade((context) =>
     terminalSession(
       deps,
@@ -139,6 +138,9 @@ export function mountTerminal(
   );
   terminals.get(
     "/workspaces/:workspaceId/projects/:projectId/terminal",
+    // Per route: a `use` here would guard every /api route mounted after.
+    requireOwnOrigin(deps.origin),
+    requireUser(deps.auth),
     async (context, next) => {
       const workspaceId = context.req.param("workspaceId") ?? "";
       const projectId = context.req.param("projectId") ?? "";

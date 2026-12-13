@@ -9,7 +9,8 @@
     "saving": "Enregistrement…"
   },
   "errors": {
-    "server": "Erreur du serveur. Réessayez dans un instant."
+    "server": "Erreur du serveur. Réessaie dans un instant."
   },
-  "language": "Langue"
+  "language": "Langue",
+  "choose": "Choisir…"
 }

@@ -10,7 +10,6 @@ import {
   forkMessage,
   keepAlive,
   newThread,
-  openThread,
   renameThread,
   temporaryThread,
 } from "../chat/branch.ts";
@@ -20,15 +19,9 @@ import type { RunService } from "../runs/service.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
-/** A message's menu (thread, fork, delete) and a thread's own (D-056). */
+/** A message's menu (fork, delete) and a thread's own (D-056). */
 export function branchRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
-    .post("/messages/:id/thread", (context) => {
-      const { userId } = context.var;
-      const opened = openThread(db, userId, context.req.param("id"));
-      runs.signals.notify(threadContext(db, opened.id).workspace.id);
-      return context.json(opened, 201);
-    })
     .post("/threads/:id/new", jsonBody(newThreadSchema), (context) => {
       const { userId } = context.var;
       const { title } = context.req.valid("json");

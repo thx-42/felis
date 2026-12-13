@@ -63,12 +63,19 @@ export function projectPreviewRoutes(
         requirePreview(deps.preview);
         const projectId = ids.projectIdOf(context);
         requireRunning(db, projectId);
-        await projectLink(db, deps.links, projectId).request({
+        const started = await projectLink(db, deps.links, projectId).request({
           type: "project.editor.start",
           projectId,
           locale: requestLocale(context),
         });
-        return context.json(open(context, EDITOR_PORT));
+        if (started.installing) {
+          return context.json({ installing: started.installing });
+        }
+        // In folder mode the editor listens on a port of its own, one per project.
+        return context.json({
+          ...open(context, started.port ?? EDITOR_PORT),
+          ...(started.root !== undefined && { root: started.root }),
+        });
       },
     );
 }

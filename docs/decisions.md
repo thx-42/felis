@@ -27,6 +27,19 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** : Biome 2 (lint + format), `tsc` strict, Vitest 5 limité à 2 workers, script de
   taille des fichiers. Tout dans `pnpm check`.
 - **Raison** : un seul outil rapide et sobre en mémoire ; OpenBot et agentes.chat font le même choix.
+- **Révision du 13 décembre 2026** — Sur chaque PR prête à relire et chaque envoi vers `dev`, GitHub Actions
+  lance en parallèle `pnpm run check:static` et cinq lots Vitest complémentaires. Le contrôle
+  `check` exige les six succès. Les brouillons ont un contrôle distinct avec les vérifications statiques
+  et les tests liés aux changements selon Vitest. Le passage en revue relance la suite entière,
+  y compris les dépendances indirectes que Vitest ne peut pas détecter. Le cache des dépendances
+  installées est lié à Node 26, au système, à l’architecture et aux fichiers de dépendances. Avant la PR, on peut lancer le workflow manuellement.
+  En local, `pnpm check` garde les mêmes vérifications avec deux processus de test au maximum.
+- Vitest réutilise les modules entre fichiers du même projet pour amortir les imports.
+  Les suites de connexion restent isolées pour séparer les compteurs de tentatives par adresse.
+  Chaque base SQLite part d’une copie du schéma vide migré. Les tests doivent refermer leurs
+  ressources et restaurer toute modification globale, notamment les horloges. Pour rechercher
+  une dépendance à l’ordre des fichiers, lancer `pnpm test --sequence.shuffle.files --sequence.seed=143`
+  puis comparer avec `pnpm test --isolate`.
 
 ## D-005 · Front : React, TanStack, shadcn/ui restylé, streamdown (2026-12-03)
 - **Décision** : React 19, Vite 8, TanStack Router et Query, Tailwind 4, composants shadcn/ui
@@ -417,8 +430,8 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   la × sur la zone de saisie ou par Échap. La carte garde la trace « passée » : l'agent la lit
   dans l'historique ; si un tour attendait la réponse, il reprend aussitôt avec « L'humain a
   passé ta question sans répondre ».
-- **Exception** : les questions de la naissance d'un agent ne se passent pas (refus côté
-  serveur, `QUESTION_REQUIRED`, et pas de × dans l'écran de naissance).
+- **Exception retirée** : les questions de la naissance d'un agent se passent aussi (le refus
+  `QUESTION_REQUIRED` n'existe plus).
 - En route : fermer les paramètres renvoie à la dernière page visitée hors d'eux, plutôt qu'à
   l'historique du navigateur, qu'une sortie refusée pouvait laisser pointer sur les paramètres.
 
@@ -1055,7 +1068,7 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   où seuls des humains ont parlé n'est pas vérifié : aucun appel de plus.
 - **Comment** : le modèle de l'agent, **sans aucun outil** (même chemin que la quarantaine,
   `runs/toolless.ts`, trois moteurs), lit la demande de l'humain, l'action voulue et les textes
-  extérieurs entre balises à nonce, et rend `clear` ou `doubt` avec une raison (zod). Il
+  extérieurs entre balises à nonce, et rend `allow` ou `doubt` avec une raison (zod). Il
   s'ajoute à `authorize()` sans le remplacer : un refus d'`authorize()` reste un refus.
 - **Doute** : l'action devient une **demande d'accord** (« Le garde a un doute », avec la
   raison) ; « Toujours » n'y est pas proposé et ne vaut qu'« Autoriser ». Quand personne ne
@@ -2906,3 +2919,452 @@ plus simple.
 - **Limites connues** : une machine appairée avec un ancien `felis-node` ignore `exec.cancel` ;
   les commandes lancées via le pont des moteurs en ligne de commande (Claude Code, Codex) ne
   portent sans doute pas le signal (non vérifié).
+
+## D-209 — Première configuration : soi, les fournisseurs, puis un workspace facultatif
+
+L'ordre devient : compte, fournisseurs, workspace (expliqué, « Plus tard » possible), premier
+agent. Le workspace peut porter une photo (`workspace.avatar_path`), choisie à sa création puis
+changée depuis l'en-tête de sa barre latérale. L'écran des fournisseurs accepte aussi les
+abonnements ChatGPT et Claude.
+
+Un fournisseur appartient à un workspace. Avant qu'il en existe un, il est rangé dans l'espace
+personnel (D-118), puis **déplacé** dans le workspace créé à l'étape suivante
+(`takeSpaceProviders`) : une connexion d'abonnement, dont le jeton tourne, ne peut pas vivre en
+deux exemplaires. Rien ne bouge dès qu'un agent habite l'espace personnel. Sans workspace, le
+premier agent y naît, forcément personnel, et l'on arrive dans sa conversation.
+
+## D-210 — L'application Mac commence aussi par soi
+
+Sur « ce Mac », le compte est créé par l'application (D-201) : l'étape 1 y est un écran de profil
+(`/welcome/me` : photo, nom, pseudo, mot de passe). Le mot de passe généré est remplacé par celui
+choisi, que l’application garde scellé par le trousseau (et suit quand il change dans les réglages). Le pseudo pouvant changer, l'application
+le relit dans la base de son instance avant de se connecter.
+
+Le nom affiché de l'application devient « Felis » (`productName` d'electron-builder). Son nom
+interne (`scripts/stage.ts`) reste `felis` : le dossier de données et l'entrée du trousseau ne
+bougent pas.
+
+## D-211 : la question d'un agent est une carte, même ouverte
+
+Toute question (`ask_choices` comme `ask_user`) devient une carte `choices`, avec ou sans réponses
+proposées : elle s'affiche dans un encadré dans le fil et en titre du champ de réponse, avec
+« Passer ». Les questions de la naissance se passent désormais aussi. `looks` donne un chat par
+réponse ; le chat choisi, ou composé par l'humain (`look` sur le message), est porté dès la
+réponse par l'agent qui naît. Le texte d'un modèle par abonnement est vidé dans le journal avant
+chaque appel d'outil, sinon la phrase en cours était coupée.
+
+## D-212 : le visage d'un workspace
+
+Par ordre de priorité : une photo, un chat habillé (colonne `cat`), un emoji (`icon`), sinon les
+initiales (deux au plus). `icon` peut être vide ; une lettre choisie avant ne vaut plus rien et
+laisse les initiales, sans migration de données. `PUT /workspaces/:ws/look` remplace la photo.
+Pas de bibliothèque d'emojis : une grille courte et un champ pour tous les autres (clavier emoji
+de macOS), les bibliothèques chargeant leurs données depuis un CDN que la politique de contenu
+refuse.
+
+## D-213 : prêter un compte personnel à un workspace
+
+Une ligne `provider` du workspace pointe le compte de l'espace personnel (`lent_from_id`) sans
+rien copier : un abonnement dont la connexion tourne ne peut pas vivre deux fois. `owner_only`,
+coché par défaut, réserve le compte à son propriétaire ; un autre humain pense alors avec son
+propre compte du même fournisseur (même adresse), sinon le run dit quoi faire. L'humain pris en
+compte est le dernier à avoir parlé dans ce que l'agent lit ; sans humain (tâche planifiée, agents
+entre eux), c'est le propriétaire. Les plafonds restent ceux du workspace. Le premier lancement
+prête ses comptes au workspace créé au lieu de les y déplacer (remplace ce point de D-209).
+
+## D-214 : la couleur du workspace, son salon de départ, ses tuiles
+
+Dans un workspace, sa couleur remplace l'accent (variables posées sur la racine, pour que les
+dialogues la portent) ; les boutons principaux la prennent, les boutons gris restent. Un
+workspace naît avec le salon « général », sans agent ; le premier agent né dans le workspace en
+prend la tête et s'y présente. La barre de gauche montre le visage du workspace, son nom au
+survol.
+
+## D-215 : des sessions à la place des fils
+
+Une session est un fil, à plat : plus de « créer un fil » sous un message, seul « forker » garde le
+lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
+à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
+titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
+« Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
+colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
+celui de ses premiers mots.
+
+## D-216 : sessions nommées, commandes et recherche reliée
+
+Après le premier échange d'une session, l'agent qui a répondu lui donne un titre (appel court sans
+outil, sur le compte de qui a demandé), une seule fois ; un titre choisi par quelqu'un reste.
+Commandes : `/new`, `/clear` (nouvelle session sans nom), `/sessions [mots]`, `/summary`,
+`/rename`. En haut à droite, à côté de la recherche, « Sessions | Agents » choisit la colonne de la
+conversation. ⌘K cherche aussi dans les sessions, projets, cartes, événements, artefacts et notes
+(listes lues à l'ouverture), puis propose la recherche dans les messages. « Conversation | Code »
+revient en haut de la colonne, au même endroit dans les deux modes ; le mode Code y met ses projets.
+
+## D-217 : les sessions dans une fenêtre, Code parmi les espaces
+
+La colonne de droite ne liste plus les sessions : `/sessions` et le bouton en haut à droite les
+ouvrent dans une fenêtre comme ⌘K (recherche, nouvelle session, renommer, supprimer). La colonne
+ne montre que les agents, sur demande. « Code » est une entrée des espaces comme Bibliothèque : le
+sélecteur Conversation | Code disparaît, la page garde la colonne du workspace et porte elle-même
+sa liste de projets (remplace ces points de D-215 et D-216).
+
+## D-218 : la page Projets entre dans le mode Code
+
+Le mode Code ne renvoie plus vers une autre page. `/code` montre tous les projets, un projet choisi
+montre sa vue d’ensemble (statistiques, allumage, réglages, sessions), puis viennent sa conversation
+(`view=chat`) ou une session, avec la colonne de droite. `/projects` redirige vers `/code`. La
+colonne du workspace est masquée dans ce mode ; un bouton « ← workspace » y ramène (remplace les
+points de D-185 et D-217 sur la page Projets). Les statistiques viennent d’une route
+`GET …/projects/:id/stats`, calculée en base (conversation du projet et sessions), lisible projet
+éteint.
+
+## D-219 : une seule instance par adresse d’écoute
+
+Avant d’ouvrir la base et de lancer les planificateurs, le serveur vérifie que son adresse
+d’écoute est libre ; sinon il affiche qu’une instance semble déjà lancée et s’arrête. `pnpm dev`
+fait la même vérification avant de démarrer Vite.
+
+## D-220 : SubQ Savant passe par l’API Responses d’OpenCode Go
+
+La route `/chat/completions` d’OpenCode Go refuse tout résultat d’outil pour
+`subq-savant-1.4-free` (vérifié le 11/12/2026). Ce seul modèle est appelé par `/responses`, sans
+stockage côté fournisseur. On n’élargit la liste que sur un défaut vérifié.
+
+## D-219 : une session s’ouvre sur son chat, sans fenêtre ni nom à donner
+
+« Nouvelle session » (et « Lancer » sur une tâche) ouvre une page de chat vide (`view=new`), avec le
+choix de l’agent et la case « dans sa propre branche ». La session est créée au premier message,
+titrée avec sa première ligne (c’est aussi le nom de la branche), puis renommée par l’agent après le
+premier échange, comme une conversation (D-216). Une session ouverte depuis une tâche garde le titre
+de la tâche. La conversation d’un projet garde le nom du projet.
+
+## D-221 — La page projet : mesures de la machine et activité jour par jour
+
+- **Mesures de la machine** : le serveur lit toutes les minutes, par `project.exec`, le cgroup v2 du conteneur (`cpu.stat`, `memory.current`) et `df -Pk /workspace`, et garde les relevés 7 jours (table `project_sample`). Pas de nouveau protocole du `spawner`. Un projet en dossier (sans conteneur) n'a ni processeur ni mémoire : les cartes disent qu'il n'y a rien de mesuré. Le disque n'est montré qu'en utilisé / limite.
+- **Activité** : `/activity` rend, par jour (UTC), les messages, tours, tokens, temps de travail, qui a le plus travaillé, et les lignes ajoutées et retirées (`git log --all --numstat`, lisible seulement quand le projet tourne : `linesKnown: false` sinon). Lire cela n'appelle pas `requireRunning` : il touche `lastActiveAt` et empêcherait l'arrêt au repos.
+- **Graphes** : trames de Bayer 4×4 en SVG (aucune bibliothèque de graphes), palette validée sur fond sombre. Les nuances du calendrier s'étalent du jour le plus bas au plus haut.
+- **Supprimé** : `/stats` et `ProjectFigures`, remplacés par ces sections.
+
+## D-222 — Espace de code : volets libres, conversation unique, saisie à harnais
+
+Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur le fond.
+
+- **Une conversation, pas deux notions** : une « session » est une conversation de code ; celle du projet
+  n'est que la première de la liste. L'interface n'emploie plus que « conversation ».
+- **Volets** : l'espace est un arbre de volets (`react-resizable-panels`, déjà dépendance) dont chaque
+  feuille est Conversation, Navigateur, VS Code, Terminal, VM ou Changements. On coupe un volet à
+  droite ou en dessous, on le ferme, on glisse les traits ; minimum 340 × 220 px (sinon le volet
+  d'outil le moins récent est remplacé, avec un message) ; le dernier volet ne se ferme pas. La
+  disposition est gardée par projet dans le navigateur.
+- **Qui répond** : un menu « Agent | Claude Code | Codex | OpenCode » (les harnais réellement connectés),
+  puis modèle et niveau de réflexion du harnais choisi, jamais de réglage de modèle pour un agent.
+  Pas d’extension serveur : `sessionResponderSchema` (D-175) nomme déjà un fournisseur, et son preset choisit le harnais (`claude` → Claude Code, `chatgpt` → Codex, sinon notre boucle, dont OpenCode Go). Logos réels (`models/brand-logo.tsx`, lobehub ; `chatgpt` prend le logo Codex).
+- **Saisie** : « + » (image, fichier, capture du navigateur, fichiers modifiés récemment), branche
+  (icône de fork, « nouvelle » ou existante) à la création seulement, menus Radix maison, jamais de
+  `select` natif.
+- **Premier démarrage** : le dépôt est cloné et le modèle (Vue + TypeScript, React + TypeScript…)
+  écrit et installé, avec des étapes visibles et une vraie erreur à l'écran en cas d'échec.
+- **Ordre** : 1. volets et fusion conversation/session ; 2. saisie et harnais ; 3. premier démarrage et
+  modèles. Chaque étape passe `pnpm check` et le parcours navigateur.
+
+## D-223 — Premier démarrage : modèle, paquets et état visible
+
+- Nouveaux modèles `vue-ts`, `react-ts` (Vite 7) et `node` ; Vite écoute hors de localhost pour que le
+  navigateur du projet l'ouvre.
+- Un seul script de fond (`setup.sh`, après `mise install`) installe les paquets (`npm install`) quand il y a
+  un `package.json` sans `node_modules`, et écrit son état dans `~/.local/share/felis/setup.status`
+  (`preparing`, `dependencies`, `done`, `failed` + la fin du journal). L'état vit dans la machine du projet,
+  pas dans le serveur : il survit à un redémarrage.
+- `GET .../projects/:id/setup` le relit ; la page affiche un bandeau d'avancement, ou l'erreur et quoi faire.
+  Un échec d'écriture du modèle n'est plus seulement journalisé : il est affiché.
+- Jours Git comptés en UTC (`TZ=UTC`) comme les tours et les messages (D-221), sinon un jour glissait.
+
+## D-224 — Saisie d'une nouvelle conversation : fichiers, fichiers récents, branche existante
+
+- Les fichiers joints sont envoyés dans le fil juste après sa création, puis cités par le premier message
+  (`mentions.files`) : le fil n'existe qu'au premier message (D-219).
+- `GET .../recent-files` : fichiers modifiés maintenant puis ceux des 30 derniers commits (existants, 8 au
+  plus). Choisi dans le « + », un fichier est nommé dans le texte (`chemin`) : l'agent le lit lui-même.
+- `createProjectSession.branch` : une branche locale existante, prise dans son propre worktree ; refusée si
+  elle n'existe pas ou si c'est celle que le projet a déjà dehors (Git n'en tient qu'un exemplaire).
+- Un lancement de mise en place refusé est maintenant inscrit comme échec (D-223), pour que le bandeau ne
+  reste pas sur « préparation ».
+- Mise en place (D-223), après revue : l'état s'écrit par projet (`setup-<id>.status`, script et journal
+  de même), car les machines en mode dossier partagent un `$HOME` ; une écriture d'état qui échoue est
+  journalisée sans faire échouer le démarrage ; un échec du modèle de départ n'est plus écrasé par le
+  script ; `npm install` ne part que sans verrou d'un autre gestionnaire (pnpm, yarn, bun).
+- Titres : la migration 0072 marque tous les fils existants comme titrés (seuls les nouveaux sont nommés par
+  le modèle) ; `/new <titre>` marque le fil comme titré. La création d'un fil depuis un message disparaît
+  du menu avec sa route (seule la bifurcation garde le lien).
+
+## D-225 — Questions à réponse unique, agents personnels protégés, création d'agent proposée, mémoire courte
+
+- **Questions** (`ask_choices`, `ask_user`) : `details` optionnel, une phrase par option dans le même ordre ; avec
+  lui, le champ de saisie affiche une liste verticale (titre, description) au lieu de pastilles. Jusqu'à 20
+  options. La carte « Question » perd son liseré orange. L'indicateur d'activité prend toute la largeur du champ.
+- **Réponse prise pour un message en file** : un autre run actif dans le fil faisait traiter la réponse comme un
+  message « pendant un run ». Une question restée ouverte passe d'abord (`api/chat.ts`) ; si le fil est occupé,
+  la reprise du run en attente est gardée (`held-answers.ts`) et part dès que le fil se libère.
+- **Agent personnel** : un agent de workspace (chef) ne le modifie ni ne le retire jamais sans l'accord de son
+  propriétaire, quels que soient ses réglages `approve` (`personal-guard.ts`) ; seul le propriétaire accepte ou
+  annule (403 sinon) ; la demande montre l'avant et l'après. Dans l'autre sens (agent personnel vers workspace),
+  rien ne change.
+- **`propose_agent`** : une carte `agent` (nom, handle, rôle, prompt système, apparence, modèle, effort, computer,
+  accès) entièrement modifiable ; rien n'existe avant le clic. `POST /workspaces/:ws/agent-cards/:messageId` crée
+  l'agent (`createAgent`), puis écrit la zone de pouvoir choisie par l'humain (computer, accès). Action
+  `agent.propose` : inoffensive, comme `profile.propose`.
+- **Mémoire** : un souvenir d'agent tient en 160 caractères (500 pour un humain), une phrase sans nom ni @handle de
+  la personne ; la consigne dit de ne retenir que ce qui change une réponse future.
+- **Échanges entre agents** : un « @handle » réveille l'agent et lui coûte un tour. Le prompt (`roster.manners`) dit de ne
+  mentionner que pour confier une demande précise, jamais pour remercier, confirmer ou citer, et de ne pas
+  répondre à un simple accusé. La chaîne de réveils entre agents passe de 6 à 4 après un message humain
+  (`agentChainLimit`). Constaté dans le salon général d'une instance où les agents se renvoyaient des mentions.
+
+## D-226 — Un agent personnel sert son propriétaire ; mémoire par personne
+
+- **Demandeur d'un run** (`run.requester_user_id`) : l'humain pour qui l'agent travaille. Par défaut celui qui a parlé
+  en dernier dans le fil (`speakerIn`). Un message d'agent à agent (`message_agent`) **porte le demandeur de
+  l'expéditeur** : passer par un autre agent ne change pas pour qui l'on travaille. Aucun humain derrière : `null`.
+- **Un agent personnel ne travaille « pour son propriétaire » que si le demandeur est son propriétaire** (ou, sans
+  demandeur, dans sa propre conversation privée). Sinon le run est celui d'un étranger : fichier réduit à celui d'un
+  visiteur (ni ordinateur, ni MCP, ni délégations : `seatFileFor`), ni coffre ni `list_secrets`
+  (`actsForOwner` dans `gateSecrets`), aucun souvenir venu de sa conversation privée.
+- **Réglage du propriétaire** `agent.answers_others` (défaut : oui, comme avant). Fermé, un autre humain ne peut
+  ni lui écrire ni le mentionner (403 `AGENT_OWNER_ONLY`), et un agent ne peut ni le réveiller (`answering`) ni
+  lui écrire (`message_agent`) pour le compte de cet humain. `PUT /agents/:id/answers-others`, propriétaire seul.
+- **Profil** : le propriétaire s'affiche en `@handle` cliquable (ouvre son profil) ; la case « répond aussi aux
+  autres » est sur la carte de profil, pour le propriétaire.
+- **Mémoire par personne** : `memory.about_user_id` ; portée `person` de `remember`. Un tel souvenir n'est lu, cherché
+  ou modifié que lorsque cette personne parle ; il ne voyage jamais. Section « ce que tu sais de la personne » du
+  prompt (600 jetons).
+- Limite assumée : un run sans demandeur (workflow, réveil planifié) d'un agent personnel hors de sa conversation
+  privée est traité comme celui d'un étranger.
+
+## D-227 · Le garde lit aussi les actions dangereuses (2026-12-12)
+
+- **Constat** (Teo) : le garde (D-096) ne vérifie que les identifiants ; il faut qu'il soit plus présent et
+  contrôle des actions dangereuses. Une injection de prompt passe justement par un texte extérieur qui pousse
+  l'agent à agir.
+- **Quelles actions** (`risky` dans `runs/actions.ts`) : tout ce qui change quelque chose. Commande, écriture
+  ou modification sur le computer ; outils de projet autres que la lecture (écriture, commande, push) ; outil
+  de serveur MCP qui n'est pas en lecture seule ; délégation ; écran du Mac. Les lectures ne passent jamais.
+- **Quand** : seulement si `authorize()` dit « oui » (un refus reste un refus, une demande à l'humain reste
+  une demande) **et** si un texte extérieur est entré dans le run (page, sortie d'outil, message d'un autre
+  agent, entrée de workflow : `enteredRun`) ou si aucun humain n'a lancé le travail. Un run où seuls des humains
+  ont parlé n'est pas lu : aucun appel de plus. Les identifiants gardent leur contrôle propre (D-096), d'abord.
+- **Un avis extérieur** (correction de Teo : le garde ne refuse pas systématiquement) : il ne reçoit **ni la
+  conversation ni les textes lus**, seulement qui a lancé le travail, la demande de l'humain et l'action
+  (`guard/danger.ts`). Il ne peut donc pas être détourné par une injection. Le modèle de l'agent, sans outil,
+  rend `allow` ou `block` et une phrase ; il ne refuse pas par principe, une action ordinaire qui sert la
+  demande passe.
+- **Refus** : l'action n'est pas faite, l'agent reçoit la raison et peut faire autrement (`guard.danger.refused`),
+  l'humain est prévenu. Aucune demande d'accord : le garde tranche. Seul un garde qui n'arrive pas à répondre
+  passe la main à l'humain quand il y en a un (demande d'accord avec la raison, sans « Toujours »), sinon refus.
+- **Coût** : un appel au modèle de plus par action dangereuse, dans un run qui a lu le dehors seulement.
+- **Limite** : les outils qui ne passent pas par `actOnCall` (mémoire, bibliothèque, message à un agent, outils
+  du chef) ne sont pas lus par le garde ; ils ont leurs propres règles (`authorize()`, D-226).
+
+## D-228 : droits des salons, par personne, agent, groupe ou rôle
+
+- **Table `room_grant`** (`channel_id`, `subject_kind` member|group|role, `subject_id`, quatre droits : voir,
+  écrire, envoyer des fichiers, gérer). Un salon sans règle garde le comportement d'avant : liste de membres si
+  privé, sinon tout le monde voit, écrit et envoie des fichiers.
+- **Résolution** (`chat/room-grants.ts`) : la règle la plus précise l'emporte (personne ou agent, puis groupe,
+  puis rôle) ; dans un même niveau les droits s'additionnent. Qui n'est nommé nulle part garde le défaut du
+  salon. Écrire, envoyer et gérer supposent de voir.
+- **Défaut** : les humains gèrent un salon, **pas les agents**, qui n'y touchent que si une règle le dit. Un
+  agent qui crée un salon en garde la gestion.
+- **Application** : `inChannel` (lecture) passe par `rightsOf` ; écrire (`postHumanMessage`, réponse des agents
+  dans la file), fichiers (`saveUpload`) et gestion (`managedRoom` : modifier, déplacer, supprimer, régler les
+  droits). Refus : `ROOM_FORBIDDEN` (403). On ne peut pas se retirer à soi-même la gestion (`grantsLockOut`).
+- **Outils des agents** (`chat/room-tools.ts`) : `list_rooms`, `create_room`, `update_room`, `move_room`,
+  `set_room_access`, via `authorize()` (`room.read`, `room.write`, refusé en plan) puis les mêmes fonctions que
+  l'API, avec les droits de l'agent. Les personnes se nomment `@handle`, les groupes `group:nom`, les rôles
+  `role:agent`.
+- **Interface** : entrée « Droits » dans le menu d'un salon (`room-access-dialog.tsx`), personnes et rôles ;
+  les groupes se règlent par les agents pour l'instant.
+
+## D-229 — Un agent personnel travaille où son propriétaire l'y autorise (2026-12-13)
+
+- **Constat** (Teo) : un agent personnel « n'a pas de workspace » ; il doit pouvoir travailler avec son
+  propriétaire partout où celui-ci l'autorise. D-112 lui retirait tout pouvoir hors de son domicile.
+- **Réglage** : `agent.works_in` (liste de workspaces, vide par défaut, y compris pour ceux rejoints ensuite),
+  `PUT /agents/:id/works-in`, propriétaire seul, aucun outil d'agent n'y mène. Dans le profil de l'agent, une liste
+  à cocher (`ui/multi-select.tsx`). Le domicile est toujours autorisé : ses outils y sont réglés et sa
+  conversation privée s'y trouve.
+- **Ce qui le suit** : ses ordinateurs, ses serveurs MCP, ses sous-agents et son niveau d'accès, ceux de son
+  **domicile**, jamais ceux du workspace où il parle (un serveur du même nom n'y est pas le sien). Ne le suivent
+  pas : sa place dans l'équipe, son rythme, et **aucun identifiant du coffre**, ni celui du domicile ni celui du
+  workspace.
+- **Pour qui** : seulement un run dont le demandeur est le propriétaire (`seatFileFor`, D-226). `readSeatFile`
+  rend toujours une fiche de visiteur hors du domicile : un nœud de workflow d'un autre membre n'atteint donc
+  pas ses ordinateurs.
+- **Un run qui a les pouvoirs du propriétaire n'est dirigé que par lui** (`maySteer`), au domicile aussi :
+  approuver ou refuser une action, répondre à une question, la passer, écrire pendant le travail. Le message d'un
+  autre attend et reçoit sa propre réponse ; une décision d'un autre est refusée (403 `AGENT_OWNER_ONLY`).
+- **Ordinateur** : il est tenu au nom du membre du domicile (`computerSeat`), donc un seul à la fois pour l'agent,
+  tous workspaces confondus.
+- **Limites assumées** : ce que ses outils rapportent est lu par tout le salon ; un message d'un autre membre
+  déjà présent dans le fil est lu par l'agent quand son propriétaire lui parle ensuite.
+
+## D-230 — Un salon fermé l'est par tous les chemins (2026-12-13)
+
+- **Constat** (relecture de D-228) : le point de contrôle était bon, mais plusieurs chemins ne le consultaient pas,
+  ou demandaient « voir » là où il fallait « écrire ».
+- **Le propriétaire du workspace voit et gère tous les salons** (choix de Teo), privés compris, quelles que soient
+  les règles (`rightsOf`). Un agent ou un gérant ne peut donc plus l'exclure, et un salon n'est jamais orphelin.
+  Ne sont pas concernés : les conversations privées et les fils temporaires, qui restent à leur auteur.
+- **Lecture seule = rien d'autre** (`threadWriter`) : dupliquer un message, ouvrir ou renommer un fil, arrêter ou
+  relancer un agent, approuver, répondre, cliquer une carte demandent le droit d'écrire. Ranger un salon dans une
+  nouvelle catégorie demande de le gérer.
+- **Effacer ce qu'un autre a écrit** (choix de Teo) : ceux qui gèrent le salon (`moderates`). Chacun efface ses
+  messages, et son fil tant qu'aucun autre humain n'y a écrit. Une conversation privée ou de projet n'a pas de
+  gérant : qui y écrit peut y effacer, comme avant.
+- **Agent en lecture seule** : ni mentionnable, ni publiant par un workflow, ni relançable (`writersIn` partout).
+  `list_workflows` ne nomme que les salons qu'il voit.
+- **Salon fermé** (`isClosed`) : privé, ou dont une règle retire « voir » à quelqu'un. Ce qui y naît y reste :
+  - artefact : visibilité `room` (« Ceux qui voient le salon »), tenue par `artifact.room_id`. Lecture seule dans
+    le salon = lecture seule sur l'artefact. Un agent ne l'atteint que depuis ce salon. Un humain peut l'élargir ;
+  - mémoire : `memory.room_id`, pour les souvenirs partagés et ceux de l'agent. Rappelés et cherchés seulement dans
+    ce salon, montrés dans la Bibliothèque à ceux qui le voient, supprimés avec lui. Un souvenir sur la personne qui
+    parle n'est pas concerné : il n'est lu que quand elle parle. Depuis un salon fermé, un agent ne réécrit pas un
+    souvenir lu ailleurs.
+- **Migration 0078** : les artefacts « membres du workspace » et les souvenirs déjà nés dans un salon fermé y
+  retournent. Un artefact volontairement partagé aux membres depuis un tel salon est à repartager.
+- **Interface** : `readerIds`, `writerIds`, `mayWrite`, `mayManage` sur chaque salon de la barre latérale. Pas de
+  champ de saisie en lecture seule, menus réduits à ce qui est permis, mentions limitées aux agents qui répondent.
+- **Limite assumée** : un agent présent dans un salon fermé et ailleurs peut toujours répéter ce qu'il a lu s'il
+  décide de le faire ; les droits portent sur l'accès, pas sur ce qu'il dit.
+
+## D-231 — Une interface, une seule façon de faire (2026-12-13)
+
+- **Constat** (relevé sur 275 écrans, ordinateur et téléphone) : le même geste changeait d'aspect d'une page à l'autre.
+- **Bouton principal : toujours la couleur d'accent** (choix de Teo), bleue par défaut, celle du workspace dedans.
+  `btn-primary` et `btn-accent` ont le même style. Texte sombre dessus en thème sombre, partout, blanc en thème clair.
+- **Fermer = une croix** (`ui/close-icon.tsx`). Le mot « Fermer » ne reste qu'à côté d'un autre choix (aperçu d'un
+  workflow : « Fermer » / « Accepter »).
+- **Plus aucune liste native** : `ui/select.tsx` partout (suite de D-222).
+- **Tutoiement partout** en français, erreurs du serveur comprises. « Votre » ne reste que pour toi et l'agent ensemble.
+- **Téléphone** : un en-tête ne déborde jamais. Les actions d'une conversation passent dans « ··· », la version et les
+  onglets d'un artefact sur une seconde ligne, les propriétés d'un design dans une feuille qu'on ouvre. Un contrôle
+  segmenté trop large défile.
+- **Un onglet porte le nom de la page ouverte** (`shell/tab-place.ts`), Artefacts, Code et Préférences compris.
+- **Coffre** : un seul bouton « + Ajouter », qui propose les types.
+
+## D-232 — Goals : travailler jusqu'au résultat, seul ou en équipe (2026-12-13, tranche 21)
+
+- **Demande** (Teo) : un agent se fixe un goal, en fixe à ses subordonnés, en propose à un autre agent pour son
+  équipe ; un goal d'équipe est pris en charge par le chef, qui délègue, et les agents commissionnés se parlent
+  pour s'accorder (endpoints, technologies).
+- **Un goal vit sur une carte** du tableau (D-132) : rien à ranger ailleurs, `#carte` et assignés marchent déjà. Un
+  sous-goal n'a pas de carte, il se lit dans la page du goal. Tables `goal` (parent, responsable, demandeur,
+  statut, tours), `goal_criterion`, `goal_agreement` et ses accords donnés.
+- **Un tour = un run ordinaire** de l'agent (`authorize()`, journal, 30 étapes), lancé par un petit moteur dont la
+  base est la file (`goal.due`) : un redémarrage du serveur ne perd rien. Pas d'entrée du planificateur, faite
+  pour des heures et non pour « dès que possible ». Trois agents au plus travaillent en même temps par goal.
+- **Tours** : un seul compteur par goal, sous-goals compris. Un agent ne peut pas l'augmenter. Épuisé : le goal
+  s'arrête et demande à l'humain. Les plafonds de dépense existants s'appliquent en plus.
+- **Discussion commune** : les messages entre participants vont dans une table propre au goal, sans attendre la réponse
+  (contrairement à `message_agent`, D-082). Le destinataire est réveillé, ou le lit à son prochain tour. Pas
+  d'interblocage ; si tous attendent, le chef est réveillé et tranche. La limite de 10 échanges est remplacée par
+  le compteur de tours.
+- **« Convenu »** : un accord a un titre, un texte et une version. Il vaut quand chaque agent concerné l'a accepté ;
+  le modifier redemande leur accord. Les accords en vigueur sont remis à chaque participant à chaque tour : ils ne
+  dépendent pas de sa mémoire de la conversation. En désaccord, le chef décide.
+- **Vérification** : l'agent ne se déclare pas arrivé seul. Le chef vérifie un sous-goal ; le goal est jugé par un
+  appel de modèle séparé et sans outil, qui lit les critères et le journal des actions, pas seulement le résumé.
+  Limite : ce juge peut se tromper, l'humain peut toujours demander une reprise.
+- **Permissions** : `goal.set` (soi-même, un agent dont la chaîne mène à soi, un groupe qu'on dirige) et
+  `goal.propose` (les autres). Le réglage « lancer sans demander » est dans la zone de pouvoir, modifiable par un
+  humain seulement. Un sous-goal ne donne aucun droit de plus : chacun garde ses outils, ses approbations et ses
+  ordinateurs. Deux participants peuvent se parler pendant le goal même si l'organigramme ne le permet pas (D-131).
+- **Agents personnels et salons fermés** : le demandeur du goal suit tous ses tours, donc un agent personnel n'y
+  participe que pour son propriétaire (D-226). Un goal né dans un salon fermé n'est visible que de ceux qui voient
+  ce salon (D-230).
+- **Sans carte** : un goal né dans un salon fermé, ou qu'un agent personnel se fixe, n'en crée pas sur le tableau,
+  que tout le workspace lit. Le second n'est visible que de son propriétaire.
+- **Texte d'agent = donnée** : seul l'objectif lancé par un humain est donné tel quel. Ce que les agents s'écrivent
+  (morceaux, messages, accords, comptes rendus) arrive entre balises, au travailleur comme au vérificateur.
+- **Parole humaine = demande** : ce qu'un humain écrit dans la discussion ou en demandant une reprise est donné hors
+  des balises, comme l'objectif qu'il a lancé.
+- **Compte utilisé** : les tours tournent pour la personne qui a lancé le goal (`speakerIn`), donc un fournisseur prêté
+  « pour moi seulement » n'y sert pas aux autres (D-213).
+- **« Ne plus me demander »** porte sur l'agent dont le pouvoir a été lu : celui qui a fixé le goal, ou qui a accepté la
+  proposition (`goal.launcher_member_id`), pas celui qui en est chargé. La case disparaît pour un agent en visite ou
+  l'agent personnel d'un autre, dont ce pouvoir ne se règle pas là.
+- **Salon fermé** : rien ne s'y propose à un autre agent, car leur conversation est lisible par tout le workspace.
+- **Suppression** : effacer une carte, un tableau ou un salon arrête d'abord ses goals. Leur fil caché garde sa marque
+  (`thread.for_goal`) : il ne devient jamais celui des tâches de fond.
+- **Trois erreurs d'affilée** : le goal se met en pause et le dit, au lieu de brûler ses tours.
+- **Profondeur** : trois niveaux (goal, sous-goal, sous-goal d'un chef intermédiaire).
+- **Code à plusieurs** : chacun dans sa session et sa branche de projet (tranche 16) ; le chef réunit.
+
+## D-233 — Les goals ont leur page, hors du tableau (2026-12-13, tranche 21)
+
+- **Demande** (Teo) : la page Tâches se coupe en deux vues, les goals et les to-do. Validé avec la maquette : une
+  carte devenue goal quitte les to-do, la page s'ouvre sur les goals, une pastille jaune compte ceux qui attendent.
+- **Amende D-232** : un goal ne crée plus de carte, sa colonne n'est plus déplacée par le moteur. `goal.card_id` ne
+  reste que pour un goal né d'une carte, et `made_card` disparaît.
+- **La carte est cachée, pas supprimée** : `archived_at` posé sans ligne d'activité, et absente de « Archivées ».
+  Description, commentaires et `#carte` restent. Goal refusé ou arrêté : elle revient sur le tableau. Repris : elle
+  repart. Atteint : elle reste avec son goal.
+- **Supprimer une carte ou un tableau** détache ses goals au lieu de les arrêter : ils vivent ailleurs désormais.
+- **Liste** : `GET /workspaces/:id/goals`, les goals ouverts puis les 30 derniers finis, filtrés par les mêmes
+  règles de visibilité que la page d'un goal. La pastille lit la même liste.
+- **Migration 0081** : supprime les cartes créées par un goal et jamais commentées, cache celles des goals ni
+  refusés ni arrêtés.
+
+## D-234 — Applications compilées : React, TypeScript, npm (2026-12-13, tranche 22)
+
+Retour de Teo : une application doit pouvoir dépasser HTML, CSS et JavaScript sans outil.
+
+- **Deux formes** : « index.html » pour une page simple, comme avant ; « src/main.tsx » pour le reste. Felis écrit alors
+  la page. Les consignes données par `begin_artifact` disent quand choisir l'une ou l'autre.
+- **Compilation par felis**, avec `esbuild` (MIT) appelé par son API, et `tailwindcss` 4 (MIT) par `compile()`. Aucun
+  code de l'application ni d'un paquet ne s'exécute pendant la compilation, et le compilateur ne résout rien sur le
+  disque : chaque import passe par notre résolution.
+- **Paquets npm** : déclarés dans « package.json » à une version exacte, téléchargés par le serveur depuis `esm.sh`
+  seulement, puis intégrés au script. L'application publiée ne dépend donc d'aucun CDN. React 19 est fourni, en un seul
+  exemplaire. Écarté : `npm install` par application (disque, scripts d'installation).
+- **Au moment de publier** : ce qui ne compile pas est refusé avec le fichier et la ligne, et l'agent corrige (D-125).
+- **Gardé** : seul le résultat de la version courante (`artifact_build`) ; une ancienne version est recompilée quand on
+  l'ouvre. Les sources restent la référence (D-119).
+- **Coût** : publier une application React demande l'accès à `esm.sh` ; l'ouvrir, non. `esbuild` reste dans l'image.
+
+## D-235 — Le serveur d'une application (2026-12-13, tranche 22)
+
+- **Forme** : les fonctions exportées par « server.ts », appelées depuis la page par `felis.api.nom(entrée)`. Elles
+  reçoivent `{ db, user, id }`. Pas de routes ni de serveur HTTP à écrire.
+- **Données** : une base SQLite par application (`data/artifact-data/<id>.db`, 50 Mo au plus), créée par
+  « migrations/*.sql ». Elle survit aux versions et disparaît avec l'artefact. Une migration appliquée ne change plus.
+- **Isolement, en deux couches** : le code tourne dans QuickJS compilé en WebAssembly (`quickjs-emscripten`, MIT), sans
+  réseau, fichiers ni API de Node ; et QuickJS dans un processus à part, sans variables d'environnement, lancé avec
+  `--permission` (ni réseau ni sous-processus). Un thread ne suffisait pas : une requête SQL sans fin y survit à son
+  arrêt et garde la base verrouillée. Le processus, lui, est tué.
+- **SQL** : `setAuthorizer` refuse ATTACH, VACUUM INTO, PRAGMA, les transactions et la table des migrations. Chaque appel
+  est une transaction, annulée si la fonction lève une erreur.
+- **Limites** : 1 s de code, 5 s en tout, 64 Mo de mémoire, 256 ko en entrée, 1 Mo en sortie, 300 appels par minute et
+  par application pour les visiteurs sans compte. Les appels passent un par un, toutes applications confondues.
+- **Qui peut appeler** : qui peut ouvrir l'application, visiteurs d'un lien public compris (`user` vaut alors `null`).
+  C'est à « server.ts » de vérifier ; les consignes le disent à l'agent.
+- **Vignettes** : leurs appels sont exécutés puis annulés, pour qu'ouvrir la liste n'écrive rien.
+- **Pas fait** : appels réseau sortants, secrets du coffre, tâches planifiées.
+
+## D-236 — Créer un artefact depuis sa page (2026-12-13)
+
+La page « Artefacts » n'était qu'une liste : il fallait aller dans une conversation pour en créer un.
+
+- **Demander** : le genre (application, design), l'agent et ce qu'on veut. La demande ouvre une
+  conversation privée neuve avec cet agent et y part comme un message ordinaire, qui dit le genre en toutes lettres :
+  ni droit ni outil nouveau, et la suite se lit et se reprend comme d'habitude.
+- **Design vierge** : `POST /api/threads/:id/designs` crée un design d'un seul plan vide (ordinateur, téléphone, A4,
+  carré), avec ses jetons, sans appel de modèle. Il naît dans une conversation neuve avec l'agent choisi, pour pouvoir
+  lui demander la suite. Son auteur est vide (`authorMemberId` nul) : un humain l'a fait. Sa visibilité suit la
+  règle des autres (`bornVisible`, D-121, D-230).
+- **Aperçus réels** : la liste donne l'adresse signée de chaque artefact (D-120) et la page l'affiche en petit. Un
+  aperçu ne tourne que près de l'écran, sans fenêtre ni téléchargement, et son pont ne répond qu'aux lectures :
+  afficher la liste ne consomme aucun crédit et n'écrit aucune donnée.
+- **Ouvrir** : une vignette ouvre l'artefact dans l'application, à côté de sa conversation, si on y a accès ; sinon seul,
+  à `/a/<slug>`.
+- **Place** : la création occupe la page ; les artefacts récents tiennent sur une rangée en bas, et « Tout voir » ouvre
+  la bibliothèque entière, avec ses filtres et sa recherche (retour de Teo).

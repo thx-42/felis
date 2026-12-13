@@ -52,7 +52,11 @@ export function journalHooks(deps: ExecuteDeps, turn: CliTurn): CodexHooks {
     writer,
     // Separate messages of one turn read as paragraphs.
     nextMessage: () => writer.push("\n\n"),
-    run: (call) => runCliTool(deps, turn, call),
+    run: (call) => {
+      // The words before a call are whole in the journal before it acts.
+      writer.flush();
+      return runCliTool(deps, turn, call);
+    },
   };
 }
 

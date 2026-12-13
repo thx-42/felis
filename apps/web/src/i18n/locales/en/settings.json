@@ -42,12 +42,6 @@
     "hint": "Your cat shows everywhere you appear.",
     "photoHint": "Your photo shows instead: remove it in “Profile” to show your cat."
   },
-  "nextSteps": {
-    "title": "Next steps",
-    "photo": "<link>Add a profile photo</link> so you are recognised in conversations.",
-    "passkey": "<link>Add a passkey</link> on another device: if you lose a device or your password, you can still sign in.",
-    "install": "<bold>Install on your iPhone’s Home Screen:</bold> open Felis in Safari, tap the Share button, then “Add to Home Screen”. The app then opens full screen, like a native app."
-  },
   "sections": {
     "profile": "Profile",
     "security": "Security",
@@ -658,5 +652,16 @@
       "total": "Total",
       "empty": "No machine hours this month."
     }
+  },
+  "loans": {
+    "title": "Personal accounts",
+    "mineAlone": "Your account, for you alone: others use theirs.",
+    "mineShared": "Your account, shared with this workspace.",
+    "theirsAlone": "{{name}}'s account, reserved: you use yours.",
+    "theirsShared": "{{name}}'s account, shared with this workspace.",
+    "offered": "Connected in My space, not used here yet.",
+    "onlyMe": "Only me",
+    "use": "Use here",
+    "withdraw": "Remove"
   }
 }

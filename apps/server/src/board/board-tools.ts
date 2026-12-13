@@ -8,6 +8,7 @@ import type {
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { openGoalOnCard } from "../goals/goal-store.ts";
 import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -244,6 +245,9 @@ function commentOne(where: Ready, raw: unknown): Written {
 function deleteOne(where: Ready, raw: unknown): Written {
   const { id } = deleteCardInput(where.locale).parse(raw);
   const card = detailOf(where, id);
+  if (openGoalOnCard(where.db, id)) {
+    return fail(where.locale, "goals:model.cardHasGoal");
+  }
   deleteCard(where.db, where.workspaceId, id);
   return {
     text: translate(where.locale, "runs:model.board.deleted", {

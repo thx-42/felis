@@ -6,9 +6,10 @@ import {
 } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
-import { readSeatFile, seatOf } from "../agents/seat.ts";
+import { maySteer } from "../agents/personal-guard.ts";
+import { seatOf } from "../agents/seat.ts";
 import { readCard } from "../chat/card.ts";
-import { threadMember } from "../chat/threads.ts";
+import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -31,7 +32,7 @@ const handoverAnswers = {
   failed: "runs:model.handoverFailed",
 } as const;
 
-function waitingRun(db: Database, threadId: string) {
+export function waitingRun(db: Database, threadId: string) {
   return db
     .select({ id: run.id })
     .from(run)
@@ -46,7 +47,7 @@ const pendingOf = (db: Database, runId: string) =>
 /**
  * A human wrote in a thread where a run waits: the message answers its
  * question, or explains why its pending calls are refused. Returns false when
- * no run waits there.
+ * no run waits there for this human.
  */
 export function answerWaiting(
   db: Database,
@@ -59,7 +60,7 @@ export function answerWaiting(
   resume: Resume,
 ): boolean {
   const waiting = waitingRun(db, input.threadId);
-  if (!waiting) return false;
+  if (!waiting || !maySteer(db, waiting.id, input.userId)) return false;
   // The run already sees this message as its answer, not as history.
   db.update(message)
     .set({ runId: waiting.id })
@@ -80,7 +81,7 @@ export function answerWaiting(
 
 /** Gives the agent full access: a human click on its power zone. */
 async function grantFullAccess(db: Database, agentMemberId: string) {
-  if (seatOf(db, agentMemberId)?.away) return;
+  if (seatOf(db, agentMemberId)?.works === false) return;
   const path = agentFileOf(db, agentMemberId);
   const file = await readAgentFile(path);
   const { access: _dropped, ...header } = file.header;
@@ -93,7 +94,7 @@ async function grantTool(
   job: { agentMemberId: string; workspaceId: string },
   row: { toolName: string; inputJson: unknown },
 ) {
-  if (seatOf(db, job.agentMemberId)?.away) return;
+  if (seatOf(db, job.agentMemberId)?.works === false) return;
   const path = agentFileOf(db, job.agentMemberId);
   const file = await readAgentFile(path);
   const resolved = resolveMcpCall(
@@ -130,6 +131,13 @@ async function grantAlways(
   return pending;
 }
 
+/** Throws unless this human may direct the run (D-229). */
+function assertMaySteer(db: Database, runId: string, userId: string): void {
+  if (!maySteer(db, runId, userId)) {
+    throw new AppError("AGENT_OWNER_ONLY", "runs:errors.ownerDecides");
+  }
+}
+
 /** A human allows or denies a pending call; the run resumes once none waits. */
 export async function decide(
   deps: ExecuteDeps,
@@ -140,7 +148,8 @@ export async function decide(
   const row = callOf(db, input.toolCallId);
   if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
-  threadMember(db, input.userId, job.threadId);
+  threadWriter(db, input.userId, job.threadId);
+  assertMaySteer(db, row.runId, input.userId);
   const { decision, reason } = input.decision;
   const allow = decision !== "deny";
   if (row.status !== "pending") {
@@ -201,11 +210,12 @@ export function answerHandover(
   resume: Resume,
 ): string {
   const context = threadContext(db, input.threadId);
-  threadMember(db, input.userId, input.threadId);
+  threadWriter(db, input.userId, input.threadId);
   const { last, card, waiting } = lastAsk(db, input.threadId);
   if (!last || card?.kind !== "handover" || card.dismissed || !waiting) {
     throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
   }
+  assertMaySteer(db, waiting.id, input.userId);
   closeCard(db, last.id, card);
   const locale = workspaceLocale(db, context.workspace.id);
   resume(waiting.id, translate(locale, handoverAnswers[input.outcome]));
@@ -214,8 +224,8 @@ export function answerHandover(
 
 /**
  * A human passes the question that ends the thread: the card says so, and a
- * run waiting on it goes on with that news. The questions of an agent's birth
- * cannot be passed: they finish its configuration.
+ * run waiting on it goes on with that news. Every question can be passed,
+ * those of an agent's birth included.
  */
 export async function skipQuestion(
   db: Database,
@@ -223,7 +233,7 @@ export async function skipQuestion(
   resume: Resume,
 ): Promise<string> {
   const context = threadContext(db, input.threadId);
-  threadMember(db, input.userId, input.threadId);
+  threadWriter(db, input.userId, input.threadId);
   const { last, card, waiting } = lastAsk(db, input.threadId);
   // A question waits either on a card to tick, or on a run that asked.
   const asking =
@@ -233,10 +243,7 @@ export async function skipQuestion(
   if (!last || (!open && !asking)) {
     throw new AppError("NO_QUESTION", "runs:errors.noQuestion");
   }
-  const author = await readSeatFile(db, last.authorMemberId);
-  if (author.header.nascent) {
-    throw new AppError("QUESTION_REQUIRED", "runs:errors.questionRequired");
-  }
+  if (asking) assertMaySteer(db, waiting.id, input.userId);
   if (open) closeCard(db, last.id, card);
   if (asking) {
     const locale = workspaceLocale(db, context.workspace.id);

@@ -477,6 +477,111 @@
       "when": 1796773327292,
       "tag": "0067_melodic_jimmy_woo",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "6",
+      "when": 1796922890740,
+      "tag": "0068_jazzy_mantis",
+      "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "6",
+      "when": 1796939929342,
+      "tag": "0069_keen_victor_mancha",
+      "breakpoints": true
+    },
+    {
+      "idx": 70,
+      "version": "6",
+      "when": 1796941264922,
+      "tag": "0070_overconfident_red_hulk",
+      "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "6",
+      "when": 1796944475362,
+      "tag": "0071_slippery_carlie_cooper",
+      "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "6",
+      "when": 1796946123959,
+      "tag": "0072_jittery_william_stryker",
+      "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "6",
+      "when": 1797010864842,
+      "tag": "0073_lazy_sheva_callister",
+      "breakpoints": true
+    },
+    {
+      "idx": 74,
+      "version": "6",
+      "when": 1797089962408,
+      "tag": "0074_loose_wilson_fisk",
+      "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "6",
+      "when": 1797090233277,
+      "tag": "0075_yielding_argent",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "6",
+      "when": 1797098255784,
+      "tag": "0076_goofy_wasp",
+      "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "6",
+      "when": 1797121301285,
+      "tag": "0077_marvelous_klaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "6",
+      "when": 1797128544476,
+      "tag": "0078_pretty_shape",
+      "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1797169119675,
+      "tag": "0079_material_vision",
+      "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "6",
+      "when": 1797173593950,
+      "tag": "0080_goal_launcher",
+      "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "6",
+      "when": 1797180120923,
+      "tag": "0081_goals_off_board",
+      "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "6",
+      "when": 1797189912730,
+      "tag": "0082_artifact_build",
+      "breakpoints": true
     }
   ]
 }

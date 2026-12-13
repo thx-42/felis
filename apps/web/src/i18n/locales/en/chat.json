@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Question",
+    "skipped": "Skipped",
+    "skip": "Skip",
+    "makeMine": "Make my own",
+    "studioTitle": "Dress the cat",
+    "use": "Use this cat",
+    "myCat": "I dressed your cat myself."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Or answer in your own words…",
@@ -73,7 +82,6 @@
     "editHint": "The edited version goes into a new thread; this message stays.",
     "cancel": "Cancel",
     "sendInThread": "Send in a thread",
-    "createThread": "Create a thread",
     "edit": "Edit",
     "fork": "Fork",
     "delete": "Delete",
@@ -128,9 +136,11 @@
     "always": "Switch to full access",
     "deny": "Deny",
     "alwaysTool": "Always allow this tool",
-    "serverAsks": "The service also asks you to confirm:"
+    "serverAsks": "The service also asks you to confirm:",
+    "guardDoubts": "The guard has a doubt:"
   },
   "conversation": {
+    "readOnly": "You can read this room, not write in it.",
     "actionFailed": "The action failed. Check your connection and try again.",
     "composerLabel": "Write to {{title}}",
     "agentFallback": "The agent",
@@ -251,11 +261,16 @@
     "failed": "I cannot do it"
   },
   "commands": {
-    "new": "A new thread here; its name can follow",
+    "new": "A new session; its name may follow",
     "temp": "A temporary thread, deleted when you leave it",
     "plan": "A plan first: the agent only acts once started",
+    "goal": "A goal: the agent works until it is reached",
     "usage": "The agent’s quotas and tokens (seen by you only)",
-    "stats": "This thread’s figures (seen by you only)"
+    "stats": "This thread’s figures (seen by you only)",
+    "clear": "Start over in a new session",
+    "sessions": "Search the sessions",
+    "summary": "Summarize this session",
+    "rename": "Rename this session: the name follows"
   },
   "workflowCard": {
     "label": "Proposed workflow",
@@ -297,5 +312,44 @@
     "read": "Read aloud",
     "stop": "Stop reading",
     "failed": "Could not read this aloud. Check the voice chosen in Settings › Voice."
+  },
+  "sessions": {
+    "title": "Sessions",
+    "nameNeeded": "Give a name: /rename followed by the new name.",
+    "new": "New session",
+    "search": "Search sessions",
+    "summarize": "Summarize",
+    "summarizing": "Summarizing…",
+    "recap": "Summary",
+    "none": "No session.",
+    "all": "See all in the Library",
+    "age": {
+      "today": "Today",
+      "week": "This week",
+      "older": "Earlier"
+    },
+    "kinds": {
+      "all": "All",
+      "room": "Rooms",
+      "dm": "Private messages"
+    },
+    "current": "open",
+    "more": "Conversation actions"
+  },
+  "agentCard": {
+    "title": "New agent: {{name}}",
+    "name": "Name",
+    "handle": "Handle",
+    "handleTaken": "This handle is already taken.",
+    "description": "Description",
+    "instructions": "System prompt",
+    "computer": "Its own computer",
+    "access": "Access",
+    "accessAsk": "Asks before acting",
+    "accessFull": "Free access",
+    "create": "Create the agent",
+    "creating": "Creating…",
+    "created": "Agent @{{handle}} created.",
+    "reroll": "Roll another cat"
   }
 }

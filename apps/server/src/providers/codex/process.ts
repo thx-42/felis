@@ -5,6 +5,7 @@ import type { Readable } from "node:stream";
 import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../../errors.ts";
+import { nodeEnv } from "../node-env.ts";
 import { writeModelCatalog } from "./catalog.ts";
 import { writeCodexConfig } from "./config.ts";
 import {
@@ -54,6 +55,7 @@ export async function startAppServer(options: {
     LANG: "C.UTF-8",
     HOME: options.codexHome,
     CODEX_HOME: options.codexHome,
+    ...nodeEnv(),
   };
   if (!options.command) {
     const catalog = await writeModelCatalog({

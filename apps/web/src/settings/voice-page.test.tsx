@@ -44,8 +44,10 @@ const me: Me = {
       name: "Maison",
       icon: "🏠",
       color: "#7b93ff",
+      cat: null,
       locale: "fr",
       timezone: "Europe/Paris",
+      avatarUrl: null,
     },
   ],
 };
@@ -238,12 +240,20 @@ test("an ElevenLabs voice is remembered for reading", async () => {
       ?.querySelector<HTMLInputElement>("input")
       ?.click();
   });
-  const voice = modelRow(listen, "ElevenLabs")?.querySelectorAll("select")[1];
+  const voice = modelRow(listen, "ElevenLabs")?.querySelectorAll(
+    "button[aria-haspopup=menu]",
+  )[1];
+  // The list opens on a key as well as on a press.
   await act(async () => {
-    if (voice instanceof HTMLSelectElement) {
-      voice.value = "bob";
-      voice.dispatchEvent(new Event("change", { bubbles: true }));
-    }
+    voice?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+    );
+  });
+  const options = [...document.querySelectorAll("[role=menuitemradio]")];
+  await act(async () => {
+    options
+      .find((option) => option.textContent?.includes("Bob"))
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
   });
   expect(loadVoiceSettings().reading).toEqual({
     kind: "api",

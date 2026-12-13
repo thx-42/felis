@@ -1,6 +1,5 @@
 import { rm } from "node:fs/promises";
-import { and, eq, inArray, notExists, sql } from "drizzle-orm";
-import { isRoom } from "../chat/room-kind.ts";
+import { and, eq, inArray } from "drizzle-orm";
 import { eraseThread } from "../chat/temporary.ts";
 import type { Database } from "../db/database.ts";
 import {
@@ -9,7 +8,6 @@ import {
   handle,
   member,
   memory,
-  message,
   thread,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -17,25 +15,19 @@ import type { RunService } from "../runs/service.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { loadAgentForUser } from "./create-agent.ts";
 
-/** Its private conversations, and the rooms opened for it where nothing was said. */
+/** Its private conversations. A room it led stays, leaderless: it is the workspace's. */
 function channelsOf(db: Database, memberIds: string[]): string[] {
-  const said = db
-    .select({ one: sql`1` })
-    .from(message)
-    .innerJoin(thread, eq(thread.id, message.threadId))
-    .where(eq(thread.channelId, channel.id));
-  const led = inArray(channel.principalAgentMemberId, memberIds);
-  const dms = db
+  return db
     .select({ id: channel.id })
     .from(channel)
-    .where(and(led, eq(channel.kind, "dm")))
-    .all();
-  const empty = db
-    .select({ id: channel.id })
-    .from(channel)
-    .where(and(led, isRoom(), notExists(said)))
-    .all();
-  return [...dms, ...empty].map((row) => row.id);
+    .where(
+      and(
+        inArray(channel.principalAgentMemberId, memberIds),
+        eq(channel.kind, "dm"),
+      ),
+    )
+    .all()
+    .map((row) => row.id);
 }
 
 /** Erases an agent and everything that only existed because of it. */

@@ -47,7 +47,7 @@
     "agents_zero": "无智能体",
     "agents_one": "{{count}} 个智能体",
     "agents_other": "{{count}} 个智能体",
-    "new": "+ {{kind}}",
+    "add": "添加",
     "empty": "这里没有条目。",
     "pick": "选择或新建一个条目。"
   },

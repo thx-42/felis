@@ -4,6 +4,7 @@
     "secure": "安全な接続",
     "syncing": "スペースを同期しています",
     "reconnecting": "{{host}} に再接続しています",
+    "reconnectingLocal": "この Mac の Felis に再接続しています",
     "ready": "準備完了",
     "startingLocal": "この Mac で Felis を起動しています",
     "account": "アカウントを準備しています",
@@ -70,6 +71,8 @@
     "local": "この Mac で Felis を起動できませんでした。しばらくしてからもう一度お試しください。"
   },
   "titlebar": {
+    "local": "ローカル",
+    "cloud": "クラウド",
     "online": "接続済み",
     "offline": "オフライン"
   },

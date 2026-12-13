@@ -1,24 +1,15 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  agentEditsSchema,
-  createAgentResponseSchema,
-  type ProjectAgentRight,
-  projectSessionSchema,
-  threadStateSchema,
-} from "@felis/shared";
-import { eq, isNotNull } from "drizzle-orm";
+import { agentEditsSchema, type ProjectAgentRight } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
-import { newId } from "../db/id.ts";
-import { agent, member, provider } from "../db/schema.ts";
-import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
+import type { ScriptedStep } from "../runs/testing.ts";
 import {
   type AgentSetup,
   call,
   startWithAgent,
 } from "./project-agent-testing.ts";
-import { gitServer, initRepository, sh } from "./project-git-testing.ts";
+import { initRepository, sh } from "./project-git-testing.ts";
 
 let setup: AgentSetup;
 const extra: string[] = [];

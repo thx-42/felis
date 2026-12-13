@@ -9,13 +9,14 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { channel, member, message, thread, toolCall } from "../db/schema.ts";
+import { member, message, toolCall } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { runText } from "../runs/journal.ts";
-import { agentReaches } from "./access.ts";
+import { agentReaches, bornVisible } from "./access.ts";
+import { checkedBuild, saveBuild } from "./app/app-builds.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
 import {
   createArtifact,
@@ -25,7 +26,7 @@ import {
   readFiles,
 } from "./artifact-store.ts";
 import { checkPages } from "./page-check.ts";
-import { publishVersion } from "./publish.ts";
+import { changedFiles, publishVersion } from "./publish.ts";
 
 export const artifactToolNames = [
   "begin_artifact",
@@ -41,6 +42,7 @@ type Where = {
   agentMemberId: string;
   threadId: string;
   runId: string;
+  dataDir?: string | undefined;
 };
 type Ready = Where & { locale: Locale };
 /** `display`: what the conversation shows instead of the text. */
@@ -48,17 +50,11 @@ type Answer = { text: string; failed: boolean; display?: string };
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
-/** What a private conversation's artifact is for: its human alone (D-121). */
+/** Who sees a conversation's artifact, and the human it is made for. */
 function birthplace(
   db: Database,
   threadId: string,
 ): { visibility: ArtifactVisibility; ownerUserId: string | null } {
-  const kind = db
-    .select({ kind: channel.kind })
-    .from(thread)
-    .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(eq(thread.id, threadId))
-    .get()?.kind;
   const human = db
     .select({ userId: member.userId })
     .from(message)
@@ -67,7 +63,7 @@ function birthplace(
     .orderBy(desc(message.id))
     .get()?.userId;
   return {
-    visibility: kind === "dm" ? "private" : "workspace",
+    visibility: bornVisible(db, threadId),
     ownerUserId: human ?? null,
   };
 }
@@ -80,7 +76,7 @@ function line(found: ArtifactSummary): string {
 function reached(where: Ready, name: string): ArtifactSummary {
   const found =
     getArtifactBySlug(where.db, name) ?? getArtifact(where.db, name);
-  if (!found || !agentReaches(found, where)) {
+  if (!found || !agentReaches(where.db, found, where)) {
     throw new AppError("NOT_FOUND", "artifacts:errors.notFound");
   }
   return found;
@@ -128,12 +124,17 @@ function begin(where: Ready, raw: unknown): Answer {
     kind: input.kind,
     plan: input.plan,
   };
-  const guide = translate(where.locale, "artifacts:model.guide");
-  return {
-    text:
+  const guides = [
+    translate(where.locale, "artifacts:model.guide"),
+    translate(
+      where.locale,
       input.kind === "design"
-        ? `${guide}\n\n${translate(where.locale, "artifacts:model.designGuide")}`
-        : guide,
+        ? "artifacts:model.designGuide"
+        : "artifacts:model.appGuide",
+    ),
+  ];
+  return {
+    text: guides.join("\n\n"),
     failed: false,
     display: JSON.stringify(shown),
   };
@@ -155,13 +156,17 @@ function begun(where: Ready): boolean {
   return call !== undefined;
 }
 
-function create(where: Ready, raw: unknown): Answer {
+async function create(where: Ready, raw: unknown): Promise<Answer> {
   if (!begun(where)) {
     throw new AppError("ARTIFACT_BEGIN_FIRST", "artifacts:errors.beginFirst");
   }
   const input =
     artifactSpecs[where.locale].create_artifact.inputSchema.parse(raw);
   checkPages(input.files);
+  const build =
+    input.kind === "app"
+      ? await checkedBuild(input.files, { dataDir: where.dataDir })
+      : undefined;
   const found = createArtifact(where.db, {
     workspaceId: where.workspaceId,
     kind: input.kind,
@@ -171,14 +176,15 @@ function create(where: Ready, raw: unknown): Answer {
     files: input.files,
     ...birthplace(where.db, where.threadId),
   });
+  if (build) saveBuild(where.db, found.id, found.version, build);
   return published(where, found);
 }
 
-function edit(where: Ready, raw: unknown): Answer {
+async function edit(where: Ready, raw: unknown): Promise<Answer> {
   const input =
     artifactSpecs[where.locale].edit_artifact.inputSchema.parse(raw);
   const found = reached(where, input.artifact);
-  const next = publishVersion(where.db, found.id, {
+  const change = {
     baseVersion: input.base_version,
     authorMemberId: where.agentMemberId,
     files: input.files,
@@ -190,7 +196,17 @@ function edit(where: Ready, raw: unknown): Answer {
     })),
     title: input.title,
     check: checkPages,
-  });
+  };
+  // Stale, it is refused as such below, before any talk of what it breaks.
+  const build =
+    found.kind === "app" && input.base_version === found.version
+      ? await checkedBuild(changedFiles(where.db, found.id, change), {
+          dataDir: where.dataDir,
+          artifactId: found.id,
+        })
+      : undefined;
+  const next = publishVersion(where.db, found.id, change);
+  if (build) saveBuild(where.db, next.id, next.version, build);
   return published(where, next);
 }
 
@@ -210,7 +226,7 @@ function read(where: Ready, raw: unknown): Answer {
 
 function list(where: Ready): Answer {
   const found = listArtifacts(where.db, where.workspaceId).filter((each) =>
-    agentReaches(each, where),
+    agentReaches(where.db, each, where),
   );
   return ok(
     found.length > 0
@@ -219,7 +235,10 @@ function list(where: Ready): Answer {
   );
 }
 
-const handlers: Record<string, (where: Ready, raw: unknown) => Answer> = {
+const handlers: Record<
+  string,
+  (where: Ready, raw: unknown) => Answer | Promise<Answer>
+> = {
   begin_artifact: begin,
   create_artifact: create,
   edit_artifact: edit,
@@ -230,11 +249,11 @@ const handlers: Record<string, (where: Ready, raw: unknown) => Answer> = {
 const writing = ["create_artifact", "edit_artifact"];
 
 /** The artifact tools; each call shows in the conversation (D-121, D-125). */
-export function artifactTool(
+export async function artifactTool(
   where: Where,
   name: string,
   input: unknown,
-): Answer {
+): Promise<Answer> {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const handler = handlers[name];
   const verdict = authorize({
@@ -249,7 +268,7 @@ export function artifactTool(
     };
   }
   try {
-    return handler({ ...where, locale }, input);
+    return await handler({ ...where, locale }, input);
   } catch (error) {
     // A malformed call or a refused change goes back to the model to fix.
     if (error instanceof z.ZodError) {

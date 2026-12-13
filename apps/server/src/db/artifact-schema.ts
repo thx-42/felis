@@ -41,6 +41,11 @@ export const artifact = sqliteTable(
     ownerUserId: text("owner_user_id").references(() => user.id, {
       onDelete: "set null",
     }),
+    /**
+     * Set: only those who see this room reach it (D-230). No key: once the
+     * room is gone, the artifact stays with its owner.
+     */
+    roomId: text("room_id"),
     version: integer("version").notNull(),
     createdAt: at("created_at").notNull(),
     updatedAt: at("updated_at").notNull(),
@@ -94,6 +99,18 @@ export const artifactBlob = sqliteTable("artifact_blob", {
   hash: text("hash").primaryKey(),
   content: text("content").notNull(),
   size: integer("size").notNull(),
+});
+
+/** The current version of a compiled app, ready to serve (D-234). */
+export const artifactBuild = sqliteTable("artifact_build", {
+  artifactId: text("artifact_id")
+    .primaryKey()
+    .references(() => artifact.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  script: text("script"),
+  style: text("style"),
+  /** Its server, only ever run by felis (D-235). */
+  server: text("server"),
 });
 
 /** What an app keeps with `felis.storage` (D-122). */

@@ -1,6 +1,7 @@
 import type { Sidebar } from "@felis/shared";
 import { expect, test } from "vitest";
 import { firstThread } from "./default-thread.ts";
+import { quietRoom } from "./testing-room.ts";
 
 function sidebar(ids: string[]): Sidebar {
   return {
@@ -11,9 +12,7 @@ function sidebar(ids: string[]): Sidebar {
       mainThreadId: `main-${id}`,
       principalAgentMemberId: null,
       categoryId: null,
-      muted: false,
-      unread: 0,
-      working: [],
+      ...quietRoom,
       threads: [{ id: `sub-${id}`, title: "Un fil", unread: 0, working: [] }],
     })),
     categories: [],
@@ -31,4 +30,11 @@ test("lands in the first room, never in one of its threads", () => {
 test("returns undefined without a room", () => {
   expect(firstThread(sidebar([]))).toBeUndefined();
   expect(firstThread(undefined)).toBeUndefined();
+});
+
+test("lands back in the session one left in the first room", () => {
+  const kept = (value: string) =>
+    ({ getItem: () => value }) as unknown as Storage;
+  expect(firstThread(sidebar(["r1"]), kept("sub-r1"))?.threadId).toBe("sub-r1");
+  expect(firstThread(sidebar(["r1"]), kept("gone"))?.threadId).toBe("main-r1");
 });

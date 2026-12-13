@@ -10,7 +10,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ApiError, api } from "../lib/api.ts";
-import { Markdown } from "./message-list.tsx";
+import { Markdown } from "./markdown.tsx";
 import "@material-symbols/font-400/outlined.css";
 import { CardHeader } from "./card-header.tsx";
 import "./ui-card.css";

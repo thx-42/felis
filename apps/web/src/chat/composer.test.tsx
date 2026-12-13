@@ -84,3 +84,46 @@ test("a refused message comes back into the field with its reply", async () => {
   expect(field.value).toBe("Oups");
   expect(replies).toEqual([undefined, answered]);
 });
+
+test("Shift+Enter is a new line even while the menu is open; Enter picks", () => {
+  const root = document.createElement("div");
+  document.body.append(root);
+  act(() => {
+    createRoot(root).render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Composer
+          label="Fil"
+          onSend={async () => {}}
+          suggest={{
+            workspaceId: "w1",
+            members: [
+              { id: "a1", kind: "agent", handle: "mimi", displayName: "Mimi" },
+            ],
+            files: [],
+            artifacts: [],
+          }}
+        />
+      </QueryClientProvider>,
+    );
+  });
+  const field = root.querySelector("textarea") as HTMLTextAreaElement;
+  type(field, "@mi");
+  expect(root.querySelector("[role=listbox]")).not.toBeNull();
+  const enter = (shiftKey: boolean) => {
+    const event = new KeyboardEvent("keydown", {
+      key: "Enter",
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      field.dispatchEvent(event);
+    });
+    return event;
+  };
+  // Left to the browser, which writes the line break.
+  expect(enter(true).defaultPrevented).toBe(false);
+  expect(field.value).toBe("@mi");
+  expect(enter(false).defaultPrevented).toBe(true);
+  expect(field.value).toBe("@mimi ");
+});

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import "../org/org-tree.css";
 import { Face } from "../picker/face.tsx";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 
 const tag = "chip";
 
@@ -27,7 +28,7 @@ function RemoveButton({
       onClick={onRemove}
       className="icon-btn size-6 flex-none"
     >
-      ×
+      <CloseIcon size={14} />
     </button>
   );
 }

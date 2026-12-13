@@ -6,8 +6,9 @@ import {
   settingsSections,
 } from "../settings/settings-sections.ts";
 import { ownSpaces } from "../space/own-spaces.ts";
+import type { ContentKind } from "./content-entries.ts";
 
-export type SearchKind = "rooms" | "agents" | "features";
+export type SearchKind = "rooms" | "agents" | "features" | ContentKind;
 export type SearchIcon =
   | "workspace"
   | "room"
@@ -15,7 +16,11 @@ export type SearchIcon =
   | "settings"
   | "messages"
   | "agents"
-  | "library";
+  | "library"
+  | "projects"
+  | "tasks"
+  | "agenda"
+  | "artifacts";
 export type SearchEntry = {
   id: string;
   kind: SearchKind;

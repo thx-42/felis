@@ -16,7 +16,8 @@
     "notVoiceProvider": "此提供商不支持语音。请选择 OpenAI 或 ElevenLabs 提供商。",
     "voiceOnly": "此提供商仅支持语音：无法进行对话。",
     "audioTooLarge": "录音超过 6 MB。请录制更短的片段后重试。",
-    "loginRefused": "连接被拒绝"
+    "loginRefused": "连接被拒绝",
+    "private": "{{owner}} 将这个 {{provider}} 账户仅留给自己使用。请在“我的空间 → 提供商”中连接你自己的账户。"
   },
   "prompts": {
     "replyOk": "仅回复：ok"

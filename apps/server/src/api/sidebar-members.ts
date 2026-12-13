@@ -30,6 +30,8 @@ export async function memberRows(
       agentBanner: agent.banner,
       homeWorkspaceId: agent.workspaceId,
       ownerUserId: agent.ownerUserId,
+      answersOthers: agent.answersOthers,
+      worksIn: agent.worksIn,
       joinedAt: member.joinedAt,
     })
     .from(member)
@@ -39,12 +41,29 @@ export async function memberRows(
     .orderBy(asc(member.id))
     .all();
   const readerUserId = rows.find((row) => row.id === reader)?.userId;
+  const ownerOf = (userId: string | null) => {
+    const found = rows.find((row) => row.userId === userId && userId !== null);
+    return found?.userHandle && found.userDisplayName
+      ? {
+          handle: found.userHandle,
+          name: found.userDisplayName,
+          memberId: found.id,
+        }
+      : undefined;
+  };
   return Promise.all(
     rows.map(async (row) => ({
       ...(await toSidebarMember(row)),
       ...(row.ownerUserId && { personal: true as const }),
+      ...(row.ownerUserId && { answersOthers: row.answersOthers ?? true }),
+      ...(ownerOf(row.ownerUserId) && { owner: ownerOf(row.ownerUserId) }),
       ...(row.ownerUserId &&
-        row.homeWorkspaceId !== workspaceId && { away: true as const }),
+        row.homeWorkspaceId !== workspaceId && {
+          away: true as const,
+          ...(!row.worksIn?.includes(workspaceId) && {
+            toolsOff: true as const,
+          }),
+        }),
       ...(row.ownerUserId &&
         row.ownerUserId !== readerUserId && { theirs: true as const }),
     })),

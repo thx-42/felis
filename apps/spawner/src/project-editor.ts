@@ -44,7 +44,11 @@ exit 1
 export async function startEditor(
   docker: Docker,
   input: { projectId: string; locale: Locale },
-): Promise<Record<string, never>> {
+): Promise<{
+  port?: number;
+  root?: string;
+  installing?: { done: number; total: number };
+}> {
   const outcome = await execInProject(docker, {
     projectId: input.projectId,
     command: startScript(input.locale),

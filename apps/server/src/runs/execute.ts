@@ -11,11 +11,12 @@ import { and, eq } from "drizzle-orm";
 import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
-import { agent, member, provider, run } from "../db/schema.ts";
+import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { GoalEngine } from "../goals/goal-engine.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
 import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
+import { accountFor, speakerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { requireTurnAllowed } from "../providers/token-cap.ts";
@@ -24,11 +25,11 @@ import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
-import type { Peers } from "./peers.ts";
-import { type ProjectAgents, projectsOfRun } from "./project-actions.ts";
+import type { Peers, RunNotices } from "./peers.ts";
+import type { ProjectAgents } from "./project-actions.ts";
 import { runFileOf } from "./responder.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
-import { toolsOffIn } from "./tools-off.ts";
+import { toolsOfRun } from "./tools-of-run.ts";
 import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
@@ -58,8 +59,9 @@ export type ExecuteDeps = {
   notify(workspaceId: string): void;
   /** How an agent's message reaches another agent (D-082). */
   peers?: Peers | undefined;
-  /** Tells a human the guard blocked a login (D-096). */
-  notices?: { guardBlocked(job: Job, reason: string): void } | undefined;
+  notices?: RunNotices | undefined;
+  /** Lets goals take the turns a tool made due (D-232). */
+  goals?: GoalEngine | undefined;
   /** How long a silent provider may hold a step; tests shorten it. */
   modelTimeout?: ModelTimeout | undefined;
 };
@@ -71,7 +73,7 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
   const { db } = deps;
   const file = await runFileOf(db, job);
   const { provider: providerName, model: modelId } = file.header;
-  const source = db
+  const named = db
     .select()
     .from(provider)
     .where(
@@ -81,14 +83,15 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
       ),
     )
     .get();
-  if (!source) {
+  if (!named) {
     throw new AppError("UNKNOWN_PROVIDER", "runs:errors.providerGone", {
       params: { name: providerName },
     });
   }
-  requireTurnAllowed(db, job.runId, source);
+  const source = accountFor(db, named, speakerIn(db, job.threadId));
+  requireTurnAllowed(db, job.runId, named);
   db.update(run)
-    .set({ providerId: source.id, model: modelId })
+    .set({ providerId: named.id, model: modelId })
     .where(eq(run.id, job.runId))
     .run();
   const { runId, threadId, agentMemberId, workspaceId } = job;
@@ -111,7 +114,9 @@ async function mcpOf(
   header: AgentHeader,
 ): Promise<RunMcp> {
   if (!deps.mcp) return { offered: [], unreachable: [] };
-  const agent = { ...job, header };
+  // Its servers are its home's, wherever it works (D-229).
+  const workspaceId = homeOf(deps.db, job.agentMemberId);
+  const agent = { ...job, workspaceId, header };
   const unreachable = await deps.mcp.refresh(agent);
   return { offered: offeredTools(deps.db, agent), unreachable };
 }
@@ -256,16 +261,12 @@ export async function streamStep(
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
   try {
-    const tools = toolsFor({
-      header: prepared.file.header,
-      computersOnline: deps.computers !== undefined,
-      locale: workspaceLocale(deps.db, job.workspaceId),
-      mcp: prepared.mcp.offered,
-      toolsOff: toolsOffIn(deps.db, job.threadId),
-      projects: projectsOfRun(deps, job).length > 0,
-      spawner: deps.projects !== undefined,
-      mac: deps.mac?.available(),
-    });
+    const tools = toolsFor(
+      toolsOfRun(deps, job, {
+        header: prepared.file.header,
+        mcp: prepared.mcp.offered,
+      }),
+    );
     const reasoning = effortFor(prepared.file.header, prompt.messages);
     const result = callModel(
       deps.modelTimeout ?? modelTimeout,

@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust : Cargo",
       "c": "C / C++ : CMake, clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript : Vite",
+      "react-ts": "React + TypeScript : Vite",
+      "node": "Node.js : serveur simple"
     }
   },
   "power": {
@@ -294,20 +297,14 @@
     "gbShort": "Go"
   },
   "code": {
-    "inbox": "Sessions",
-    "noProject": "Aucun projet. Crée-en un depuis la page Projets.",
-    "newIn": "Nouvelle session dans {{name}}",
-    "newTitle": "Nouvelle session · {{name}}",
-    "start": "Démarrer",
-    "titleLabel": "Titre",
-    "defaultTitle": "Nouvelle session",
+    "inbox": "Conversations",
+    "newIn": "Nouvelle conversation dans {{name}}",
     "agentLabel": "Qui travaille",
     "noEditor": "Aucun agent n’a le droit de modifier ce projet : donne-lui ce droit dans les réglages du projet.",
-    "ownBranch": "Dans sa propre branche",
     "ownBranchHint": "Ses changements ne touchent pas ceux des autres sessions ; tu les fusionnes quand ils te vont.",
-    "pick": "Choisis une session à gauche, ou ouvres-en une avec +.",
+    "pick": "Choisis une conversation à gauche.",
     "openAsChat": "Ouvrir comme conversation",
-    "stopped": "Le projet est éteint : allume-le depuis la page Projets pour voir sa page et son terminal.",
+    "stopped": "Le projet est éteint.",
     "state": {
       "merged": "fusionnée",
       "closed": "close",
@@ -319,9 +316,8 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Replier ou ouvrir les sessions (Ctrl+B)",
-    "foldSide": "Replier ou ouvrir la colonne de droite (Ctrl+Alt+B)",
-    "manage": "Gérer les projets",
+    "foldInbox": "Replier ou ouvrir les conversations (Ctrl+B)",
+    "manage": "Tous les projets",
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
       "over": "La session est finie : son dossier n’existe plus.",
@@ -343,8 +339,6 @@
     "who": {
       "title": "Qui répond",
       "agent": "L’agent",
-      "model": "Un modèle seul",
-      "apply": "Appliquer",
       "effort": "Effort",
       "effortNone": "Par défaut",
       "effortLevels": {
@@ -353,8 +347,7 @@
         "high": "Haut",
         "xhigh": "Max"
       },
-      "hint": "Un modèle seul travaille sans la personnalité de l’agent, avec les mêmes droits.",
-      "as": "Répond : {{name}}"
+      "modelLabel": "Modèle"
     },
     "mode": {
       "label": "Mode",
@@ -389,6 +382,7 @@
     },
     "editor": {
       "starting": "VS Code démarre…",
+      "installing": "Installation de VS Code sur ce Mac… {{percent}} %",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -399,10 +393,143 @@
     },
     "actions": "Actions du projet",
     "phone": {
-      "sessions": "Sessions",
+      "sessions": "Conversations",
       "chat": "Conversation",
       "review": "Revue"
     },
-    "projectChat": "Conversation du projet"
+    "projectChat": "Conversation du projet",
+    "back": "Retour",
+    "fold": "Replier ou ouvrir {{name}}",
+    "newSession": "Nouvelle conversation",
+    "noSession": "Aucune conversation pour l’instant.",
+    "draft": {
+      "heading": "Que faut-il faire ?",
+      "hint": "Décris la tâche : la conversation s’ouvre et se nomme toute seule.",
+      "label": "Message à envoyer",
+      "send": "Envoyer",
+      "example1": "Ajoute un menu de navigation en haut de la page",
+      "example2": "Corrige le titre de l’accueil",
+      "example3": "Écris des tests pour le formulaire",
+      "example4": "Explique-moi comment le projet est organisé"
+    },
+    "layout": {
+      "tools": "Volets",
+      "kindOf": "Contenu du volet : {{kind}}",
+      "splitRow": "Couper à droite",
+      "splitCol": "Couper en dessous",
+      "close": "Fermer le volet",
+      "tooSmall": "Ce volet est trop petit pour être coupé : agrandis-le d’abord.",
+      "replaced": "Plus de place : le volet « {{from}} » est devenu « {{to}} ».",
+      "noVm": "Aucun ordinateur dans cet espace de travail.",
+      "noReview": "Les changements s’affichent dans une conversation de code.",
+      "kind": {
+        "chat": "Conversation",
+        "browser": "Navigateur",
+        "code": "VS Code",
+        "term": "Terminal",
+        "vm": "VM",
+        "diff": "Changements"
+      },
+      "dismiss": "Fermer le message"
+    },
+    "branch": {
+      "label": "Branche",
+      "new": "Nouvelle branche",
+      "current": "Branche courante",
+      "currentHint": "Directement sur ce que le projet a déjà."
+    },
+    "setup": {
+      "starting": "Démarrage du projet…",
+      "preparing": "Récupération du dépôt et mise en place du modèle…",
+      "dependencies": "Installation des paquets…",
+      "failed": "La mise en place a échoué.",
+      "failedHint": "Ouvre le terminal pour relancer l’installation (par exemple npm install).",
+      "logs": "Voir les logs"
+    },
+    "plus": {
+      "label": "Ajouter",
+      "upload": "Image ou fichier…",
+      "recent": "Modifiés récemment",
+      "remove": "Retirer {{name}}"
+    }
+  },
+  "newHint": "Dépôt Git ou dossier vide",
+  "search": "Chercher un projet",
+  "sessionCount_one": "{{count}} session",
+  "sessionCount_other": "{{count}} sessions",
+  "waitingCount_one": "{{count}} t’attend",
+  "waitingCount_other": "{{count}} t’attendent",
+  "stats": {
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}}"
+  },
+  "overview": {
+    "newSession": "Nouvelle session",
+    "chat": "Conversation"
+  },
+  "env": {
+    "title": "Machine",
+    "cpu": "Processeur",
+    "memory": "Mémoire",
+    "disk": "Disque",
+    "range": {
+      "1h": "1 h",
+      "24h": "24 h",
+      "7d": "7 j"
+    },
+    "from": {
+      "1h": "il y a 1 h",
+      "24h": "il y a 24 h",
+      "7d": "il y a 7 jours"
+    },
+    "now": "maintenant",
+    "stoppedAt": "éteint à {{time}}",
+    "none": "Rien de mesuré pour l’instant : allume le projet.",
+    "ofCpus_one": "de {{count}} CPU",
+    "ofCpus_other": "de {{count}} CPU",
+    "ofGb": "sur {{gb}} Go",
+    "diskSay": "{{used}} Go utilisés sur {{total}} Go",
+    "diskFree": "{{free}} Go libres"
+  },
+  "activity": {
+    "title": "Activité",
+    "daily": "Jour par jour, sur 6 mois",
+    "metric": {
+      "messages": "Messages",
+      "lines": "Lignes de code",
+      "who": "Qui a travaillé",
+      "turns": "Tours d’agent",
+      "tokens": "Tokens"
+    },
+    "total": {
+      "messages": "messages",
+      "lines": "−{{removed}} lignes",
+      "who": "agents sur ce dépôt",
+      "turns": "tours d’agent",
+      "tokens": "tokens"
+    },
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages",
+    "turns_one": "{{count}} tour",
+    "turns_other": "{{count}} tours",
+    "tokens": "{{value}} tokens",
+    "record": "Plus grosse journée : {{value}} le {{date}}",
+    "whoNote": "Chaque carré prend la couleur de celui qui a le plus travaillé ce jour-là.",
+    "linesOff": "Allume le projet pour compter les lignes.",
+    "nothing": "rien",
+    "scaleFrom": "Rien, puis de {{value}}",
+    "scaleTo": "à {{value}} par jour",
+    "tokensSmall": "tokens, 14 jours",
+    "fortnight": {
+      "turns": "Tours d’agent, 14 jours",
+      "tokens": "Tokens, 14 jours",
+      "lines": "Lignes de code, 14 jours"
+    },
+    "added": "Ajoutées",
+    "removed": "Retirées",
+    "crew": "Qui travaille",
+    "sessions": "Sessions",
+    "sessionsOpen": "En cours"
   }
 }

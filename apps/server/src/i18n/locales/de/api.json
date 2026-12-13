@@ -69,7 +69,8 @@
     "limitsOwnersOnly": "Nur die Eigentümer des Workspace können seine Limits ändern.",
     "pairingInvalid": "Dieser Kopplungscode ist unbekannt oder abgelaufen. Fordere in den Einstellungen › Geräte einen neuen an.",
     "pairingLocked": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
-    "originRefused": "Verbindung abgelehnt: Sie muss von der eigenen Seite von felis kommen. Prüfe, ob die geöffnete Adresse die der Instanz ist (FELIS_ORIGIN)."
+    "originRefused": "Verbindung abgelehnt: Sie muss von der eigenen Seite von Felis kommen. Prüfe, ob die geöffnete Adresse die der Instanz ist (FELIS_ORIGIN).",
+    "agentOwnerOnly": "Dieser Agent ist persönlich und antwortet vorerst nur seinem Besitzer."
   },
   "board": {
     "defaultName": "Allgemein",

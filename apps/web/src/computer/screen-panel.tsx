@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import {
   computerScreenUrl,
   screenUrl,
@@ -9,7 +10,6 @@ import {
   useControlComputer,
   useWorkspaceComputers,
 } from "./queries.ts";
-
 import { Screen } from "./screen.tsx";
 
 type Common = { onClose: () => void };
@@ -111,7 +111,7 @@ function ScreenPanelView({
           aria-label={t("panel.close")}
           onClick={onClose}
         >
-          <Icon size={17} d="M6 6l12 12M18 6L6 18" />
+          <CloseIcon />
         </button>
       </header>
       <div

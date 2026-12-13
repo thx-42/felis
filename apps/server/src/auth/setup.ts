@@ -15,7 +15,6 @@ import {
 import { hasPasskey } from "./second-factor.ts";
 import {
   assertTokenUsable,
-  consumeToken,
   hashToken,
   type TokenPurpose,
 } from "./setup-token.ts";

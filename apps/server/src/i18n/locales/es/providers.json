@@ -16,7 +16,8 @@
     "notVoiceProvider": "Este proveedor no admite voz. Elige un proveedor de OpenAI o ElevenLabs.",
     "voiceOnly": "Este proveedor solo admite voz: no puede mantener una conversación.",
     "audioTooLarge": "La grabación supera los 6 MB. Graba un clip más corto e inténtalo de nuevo.",
-    "loginRefused": "Conexión rechazada"
+    "loginRefused": "Conexión rechazada",
+    "private": "{{owner}} reserva esta cuenta de {{provider}} para sí. Conecta la tuya en Mi espacio, Proveedores."
   },
   "prompts": {
     "replyOk": "Responde solo: ok"

@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { type Brand, BrandLogo } from "../models/brand-logo.tsx";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { errorText } from "./errors.ts";
 import { ClaudeSetup } from "./subscription-connection.tsx";
 import { useConnectChatgpt } from "./subscription-queries.ts";
@@ -68,9 +69,14 @@ export function AddProvider({
     <section className="card card-pad flex flex-col gap-4">
       <header className="flex items-center justify-between">
         <h3 className="h2">{t("addProvider.title")}</h3>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          {t("addProvider.close")}
-        </Button>
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("addProvider.close")}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
       </header>
       <div className="grid gap-2 sm:grid-cols-3">
         {open.map((entry) => (

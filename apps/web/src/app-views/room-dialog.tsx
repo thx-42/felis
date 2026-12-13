@@ -1,10 +1,12 @@
 import { NewCategoryDialog, NewRoomDialog } from "./create-dialogs.tsx";
 import { DeleteDialog, EditRoomDialog, RenameDialog } from "./edit-dialogs.tsx";
 import { useSidebar } from "./queries.ts";
+import { RoomAccessDialog } from "./room-access-dialog.tsx";
 import type { Target } from "./room-api.ts";
 
 export type RoomDialogRequest =
   | { kind: "edit"; roomId: string }
+  | { kind: "access"; roomId: string }
   | { kind: "room"; categoryId: string | null }
   | { kind: "category" }
   | { kind: "rename"; target: Target }
@@ -28,6 +30,12 @@ export function RoomDialog({
       const room = sidebar.rooms.find((entry) => entry.id === request.roomId);
       return room ? (
         <EditRoomDialog {...common} room={room} members={sidebar.members} />
+      ) : null;
+    }
+    case "access": {
+      const room = sidebar.rooms.find((entry) => entry.id === request.roomId);
+      return room ? (
+        <RoomAccessDialog {...common} room={room} members={sidebar.members} />
       ) : null;
     }
     case "room":

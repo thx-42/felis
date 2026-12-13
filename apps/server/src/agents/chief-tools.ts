@@ -14,6 +14,7 @@ import { chainAbove } from "../org/org-store.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange, reportAppearance } from "./chief-changes.ts";
+import { needsOwnerApproval } from "./personal-guard.ts";
 import { readSeatFile } from "./seat.ts";
 
 export const chiefToolNames = ["create_agent", "update_agent", "retire_agent"];
@@ -130,17 +131,25 @@ async function act(
       true,
     );
   }
+  // A personal agent is only touched with its owner's yes, whatever the chief's
+  // own settings say.
+  const waits =
+    verdict === "ask" ||
+    (change.agentId !== undefined &&
+      needsOwnerApproval(where.db, {
+        actorMemberId: where.agentMemberId,
+        targetAgentId: change.agentId,
+      }));
   await recordChange(
     { db: where.db, dataDir: where.dataDir, workspaceId: where.workspaceId },
     {
       chiefMemberId: where.agentMemberId,
       kind: input.kind,
       ...change,
-      waits: verdict === "ask",
+      waits,
     },
   );
-  const key =
-    verdict === "ask" ? "runs:model.chief.waits" : "runs:model.chief.done";
+  const key = waits ? "runs:model.chief.waits" : "runs:model.chief.done";
   return say(locale, key, { handle: input.handle });
 }
 

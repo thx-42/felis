@@ -69,7 +69,8 @@
     "limitsOwnersOnly": "只有 workspace 的所有者才能更改其限制。",
     "pairingInvalid": "此配对码未知或已过期。请在设置 › 设备中获取新的配对码。",
     "pairingLocked": "尝试次数过多。请等待一分钟后再试。",
-    "originRefused": "连接被拒绝：只能从 felis 自己的页面连接。请检查打开的地址是否为实例地址（FELIS_ORIGIN）。"
+    "originRefused": "连接被拒绝：只能从 Felis 自己的页面连接。请检查打开的地址是否为实例地址（FELIS_ORIGIN）。",
+    "agentOwnerOnly": "此智能体是个人的，目前只回复其所有者。"
   },
   "board": {
     "defaultName": "通用",

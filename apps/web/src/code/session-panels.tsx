@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { BrowserView } from "../projects/ide/browser-panel.tsx";
+import { ProjectOff } from "./project-off.tsx";
 import { SessionDiff } from "./session-diff.tsx";
 import { SessionEditor } from "./session-editor.tsx";
 import { SessionTerminal } from "./session-terminal.tsx";
@@ -80,7 +81,6 @@ export function SessionPanels({
   phone?: boolean;
   onElement: (text: string, label: string) => void;
 }) {
-  const { t } = useTranslation("projects");
   const { shown, seen, show } = usePanelState(
     session === undefined ? "preview" : "diff",
   );
@@ -149,7 +149,7 @@ export function SessionPanels({
           ) : null}
         </div>
       ) : (
-        <p className="t3 p-4 text-sm">{t("code.stopped")}</p>
+        <ProjectOff workspaceId={workspaceId} projectId={projectId} />
       )}
     </aside>
   );

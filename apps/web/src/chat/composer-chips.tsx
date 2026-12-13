@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import type { InboxChip } from "./composer-inbox.ts";
 
 /** The labelled notes beside the message: a pointed element, a comment on a line. */
@@ -27,7 +28,7 @@ export function ComposerChips({
             aria-label={t("chips.remove", { label: chip.label })}
             onClick={() => onRemove(index)}
           >
-            ×
+            <CloseIcon size={12} />
           </button>
         </li>
       ))}

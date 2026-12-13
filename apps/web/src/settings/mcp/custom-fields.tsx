@@ -1,11 +1,11 @@
 import { mcpServerNameSchema, type RegistryDraft } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";
+import { Select } from "../../ui/select.tsx";
 import { AuthFields } from "./custom-auth.tsx";
 import type { CustomFormState } from "./custom-form.ts";
 
 const labelClass = "field label";
-const selectClass = "input";
 const textClass = "textarea mono text-sm";
 
 export type Change = (change: Partial<CustomFormState>) => void;
@@ -45,22 +45,20 @@ export function NameTypeFields({
           </span>
         )}
       </label>
-      <label htmlFor="mcp-custom-type" className={labelClass}>
+      <div className={labelClass}>
         {t("custom.type")}
-        <select
-          id="mcp-custom-type"
+        <Select
+          label={t("custom.type")}
           value={form.kind}
-          onChange={(event) =>
-            change({
-              kind: event.target.value === "local" ? "local" : "remote",
-            })
+          options={(["remote", "local"] as const).map((kind) => ({
+            id: kind,
+            label: t(`custom.${kind}`),
+          }))}
+          onChange={(id) =>
+            change({ kind: id === "local" ? "local" : "remote" })
           }
-          className={selectClass}
-        >
-          <option value="remote">{t("custom.remote")}</option>
-          <option value="local">{t("custom.local")}</option>
-        </select>
-      </label>
+        />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { type Locale, workflowDraftSchema } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { inChannel } from "../chat/access.ts";
 import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -93,11 +94,14 @@ export function listWorkflowsTool(where: Where): Answer {
       .from(sensor)
       .where(eq(sensor.workspaceId, workspaceId))
       .all(),
+    // Only those it may see: a hidden room's name is not its business.
     rooms: db
-      .select({ id: channel.id, name: channel.name })
+      .select()
       .from(channel)
       .where(and(eq(channel.workspaceId, workspaceId), isRoom()))
-      .all(),
+      .all()
+      .filter((room) => inChannel(db, room, where.agentMemberId))
+      .map(({ id, name }) => ({ id, name })),
   });
 }
 

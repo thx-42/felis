@@ -1,6 +1,6 @@
 import type { SidebarMember } from "@felis/shared";
 import { expect, test } from "vitest";
-import { linkMentions } from "./mentions.tsx";
+import { linkMentions, splitMentions } from "./mentions.tsx";
 
 const members = [{ handle: "moka" }] as SidebarMember[];
 
@@ -36,4 +36,14 @@ test("a group's name becomes a link to it, even with a space, never inside a han
   ).toBe(
     "[@Recherche](#group-g1) et [@Nouveau groupe](#group-g2), pas @Recherches ni [@moka](#mention-moka)",
   );
+});
+
+test("a text is cut around the handles it names, without losing a character", () => {
+  const text = "Salut @moka, `@moka` et @inconnu\n@moka";
+  const parts = splitMentions(text, members);
+  expect(parts.map((part) => part.text).join("")).toBe(text);
+  expect(parts.filter((part) => part.member)).toEqual([
+    { start: 6, text: "@moka", member: members[0] },
+    { start: 33, text: "@moka", member: members[0] },
+  ]);
 });

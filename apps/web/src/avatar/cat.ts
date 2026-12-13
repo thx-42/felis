@@ -43,6 +43,42 @@ const logoMarks: Box[] = [
   [10, 4, 1, 1],
 ];
 const muzzle: Box[] = [[5, 8, 6, 4]];
+// The right ear is part of the head shape, so the siamese points repaint it.
+const rightEar: Box[] = [
+  [13, 0, 1, 1],
+  [12, 1, 2, 1],
+  [11, 2, 3, 1],
+  [11, 3, 3, 1],
+];
+// Where the head starts on each row from the cheeks down to the chin.
+const headEdges: Record<number, number> = { 8: 1, 10: 4, 11: 5 };
+
+/** A round patch centred on the nose, in half-pixel rows kept inside the head. */
+function roundPatch(radiusX: number, radiusY: number): Box[] {
+  const centerY = 8.5;
+  const rows = Array.from({ length: 18 }, (_, row) => 3 + row / 2);
+  return rows.flatMap((y): Box[] => {
+    const reach = 1 - ((y + 0.25 - centerY) / radiusY) ** 2;
+    if (reach <= 0) return [];
+    const half = Math.round(radiusX * Math.sqrt(reach) * 2) / 2;
+    const left = Math.max(8 - half, headEdges[Math.floor(y)] ?? 2);
+    return left < 8 ? [[left, y, 16 - 2 * left, 0.5]] : [];
+  });
+}
+
+const siameseMask = roundPatch(4.75, 4);
+// Lighter and wider steps around the mask and under the ears: dark fades into pale.
+const fadeSteps: Box[][] = [
+  [
+    ...roundPatch(6, 5.25),
+    ...mirrored([
+      [2, 4, 2.5, 0.5],
+      [2, 4.5, 1.5, 0.5],
+    ]),
+  ],
+  [...roundPatch(5.6, 4.85), ...mirrored([[2, 4, 1.5, 0.5]])],
+  roundPatch(5.2, 4.45),
+];
 const markings: Record<AgentAppearance["pattern"], Box[]> = {
   solid: [],
   stripes: [
@@ -74,16 +110,28 @@ const tones: Record<AgentAppearance["tone"], [number, number]> = {
   grey: [0.68, 0.015],
   black: [0.17, 0.005],
   cream: [0.92, 0.045],
+  siamese: [0.9, 0.03],
 };
 
 const creamHue = 85;
+// Siamese points: ears and mask are dark brown on a pale warm body.
+const siamesePoint = "#4a372d";
 
 function coatColors(look: AgentAppearance) {
-  const hue = look.tone === "cream" ? creamHue : look.hue;
+  const warm = look.tone === "cream" || look.tone === "siamese";
+  const hue = warm ? creamHue : look.hue;
   const [light, chroma] = tones[look.tone];
   const black = look.tone === "black";
+  const siamese = look.tone === "siamese";
   return {
     coat: black ? "#12110f" : `oklch(${light} ${chroma} ${hue})`,
+    point: siamese ? siamesePoint : undefined,
+    fades: siamese
+      ? [14, 34, 62].map(
+          (share) =>
+            `color-mix(in oklab, ${siamesePoint} ${share}%, oklch(${light} ${chroma} ${hue}))`,
+        )
+      : [],
     // On the black coat the muzzle only extends the face, same colour.
     muzzle: black
       ? "#12110f"
@@ -92,12 +140,21 @@ function coatColors(look: AgentAppearance) {
       ? "#2e2b26"
       : `oklch(${light - 0.18} ${Math.max(chroma, 0.04)} ${hue})`,
     // The mouth of a black cat must stay visible on its coat.
-    mouth: black ? "#8a8378" : `oklch(.24 .04 ${hue})`,
+    mouth: black || siamese ? "#cbbfae" : `oklch(.24 .04 ${hue})`,
     ink: black ? "#0e0c0b" : `oklch(.24 .04 ${hue})`,
     pink: black ? "#c4501a" : "oklch(.74 .12 15)",
     // A black cat has dark orange inner ears, like the logo.
-    inner: black ? "#c4501a" : "oklch(.74 .12 15)",
+    inner: siamese ? siamesePoint : black ? "#c4501a" : "oklch(.74 .12 15)",
   };
+}
+
+function siamesePoints(colors: CatColors): Shape[] {
+  const { point, fades } = colors;
+  if (point === undefined) return [];
+  return [
+    ...fadeSteps.map((boxes, step) => box(fades[step] ?? point, boxes)),
+    box(point, [...rightEar, ...siameseMask]),
+  ];
 }
 
 export type CatColors = ReturnType<typeof coatColors>;
@@ -116,14 +173,23 @@ export function drawCat(look: AgentAppearance): CatDrawing {
   const colors = coatColors(look);
   const face = drawFace(look, colors);
   const black = look.tone === "black";
-  const pattern = black ? logoMarks : markings[look.pattern];
+  const pattern = black
+    ? logoMarks
+    : look.tone === "siamese"
+      ? []
+      : markings[look.pattern];
   return {
-    ear: [box(colors.coat, leftEar), box(colors.inner, leftInner)],
+    ear: [
+      box(colors.point ?? colors.coat, leftEar),
+      box(colors.inner, leftInner),
+    ],
     head: [
       box(colors.coat, head),
       ...(pattern.length > 0 ? [box(colors.mark, pattern)] : []),
+      ...siamesePoints(colors),
       box(colors.inner, innerEars),
-      box(colors.muzzle, muzzle),
+      // The round siamese mask already covers the muzzle.
+      ...(colors.point ? [] : [box(colors.muzzle, muzzle)]),
     ],
     eyes: face.eyes,
     pupils: face.pupils,

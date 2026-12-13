@@ -4,7 +4,13 @@ export const artifactKinds = ["app", "design"] as const;
 export const artifactKindSchema = z.enum(artifactKinds);
 export type ArtifactKind = z.infer<typeof artifactKindSchema>;
 
-export const artifactVisibilities = ["private", "workspace", "public"] as const;
+/** `room`: those who see the room it was made in (D-230). */
+export const artifactVisibilities = [
+  "private",
+  "room",
+  "workspace",
+  "public",
+] as const;
 export const artifactVisibilitySchema = z.enum(artifactVisibilities);
 export type ArtifactVisibility = z.infer<typeof artifactVisibilitySchema>;
 
@@ -26,6 +32,11 @@ export const artifactTypes: Record<string, string> = {
   md: "text/markdown; charset=utf-8",
   csv: "text/csv; charset=utf-8",
   txt: "text/plain; charset=utf-8",
+  // Sources, compiled before they are served (D-234, D-235).
+  ts: "text/plain; charset=utf-8",
+  tsx: "text/plain; charset=utf-8",
+  jsx: "text/plain; charset=utf-8",
+  sql: "text/plain; charset=utf-8",
 };
 
 const segment = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;
@@ -173,8 +184,32 @@ export const artifactSummarySchema = z.object({
   version: z.number().int().positive(),
   authorMemberId: z.string().nullable(),
   threadId: z.string().nullable(),
+  roomId: z.string().nullable(),
   ownerUserId: z.string().nullable(),
   createdAt: z.number(),
   updatedAt: z.number(),
 });
 export type ArtifactSummary = z.infer<typeof artifactSummarySchema>;
+
+/** An artifact in the workspace's list, with what its thumbnail loads. */
+export const artifactListSchema = z.object({
+  artifacts: z.array(artifactSummarySchema.extend({ contentUrl: z.string() })),
+});
+export type ListedArtifact = z.infer<
+  typeof artifactListSchema
+>["artifacts"][number];
+
+/** The boards a human may start an empty design on, in pixels (D-236). */
+export const boardFormats = {
+  desktop: { w: 1440, h: 900 },
+  phone: { w: 390, h: 844 },
+  page: { w: 794, h: 1123 },
+  square: { w: 1080, h: 1080 },
+} as const;
+export const boardFormatSchema = z.enum(["desktop", "phone", "page", "square"]);
+export type BoardFormat = z.infer<typeof boardFormatSchema>;
+
+export const newDesignSchema = z.strictObject({
+  title: z.string().trim().min(1).max(artifactLimits.titleLength),
+  format: boardFormatSchema,
+});

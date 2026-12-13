@@ -1,13 +1,14 @@
 import { expect } from "vitest";
-import { answered, button, sees, shot } from "./actions.ts";
+import { answered, button, picks, sees, shot } from "./actions.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
 
 /** Tranche 12: a card given to the « Recherche » group, ticked, commented, moved. */
 export async function managesACard(world: World): Promise<void> {
-  const { page } = world;
+  const { page, fake } = world;
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Tâches", exact: true }).click();
+  await page.getByRole("link", { name: "To-do", exact: true }).click();
   await sees(page, "À faire");
   await button(page, "+ Ajouter une carte").first().click();
   const title = page.getByLabel("Titre de la carte");
@@ -16,7 +17,9 @@ export async function managesACard(world: World): Promise<void> {
   await title.press("Escape");
   await button(page, "Ouvrir la carte « Préparer le TDAC »").click();
   const panel = page.getByRole("dialog", { name: "Détail de la carte" });
-  // The group's chief shares it out.
+  // The group's chief shares it out: woken a while later, beside the other
+  // steps, it must not take one of their answers.
+  fake.queue({ chunks: ["Je m’en charge."], for: "a assigné la carte" });
   await panel.getByRole("button", { name: "+ Assigner" }).click();
   await page.getByRole("menuitemcheckbox", { name: /Recherche/ }).click();
   await page.keyboard.press("Escape");
@@ -31,7 +34,7 @@ export async function managesACard(world: World): Promise<void> {
   await panel.getByLabel("Commentaire").fill("Le vol part **vendredi**.");
   await panel.getByRole("button", { name: "Envoyer" }).click();
   await panel.getByText("vendredi").waitFor();
-  await panel.getByLabel("Colonne").selectOption({ label: "En cours" });
+  await picks(panel, "Colonne", /^En cours/);
   await panel
     .getByText(/a déplacé la carte de « À faire » à « En cours »/)
     .waitFor();
@@ -59,6 +62,7 @@ export async function hidesASpace(world: World): Promise<void> {
 export async function addsABoard(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Tâches", exact: true }).click();
+  await page.getByRole("link", { name: "To-do", exact: true }).click();
   await page.getByRole("button", { name: /Tableau affiché : Général/ }).click();
   await page.getByRole("menuitem", { name: "+ Nouveau tableau" }).click();
   const dialog = page.getByRole("dialog", { name: "Nouveau tableau" });

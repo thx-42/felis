@@ -42,12 +42,6 @@
     "hint": "Deine Katze erscheint überall, wo du auftauchst.",
     "photoHint": "Stattdessen wird dein Foto angezeigt: Entferne es in „Profil“, um deine Katze anzuzeigen."
   },
-  "nextSteps": {
-    "title": "Nächste Schritte",
-    "photo": "<link>Füge ein Profilfoto hinzu</link>, damit man dich in Gesprächen erkennt.",
-    "passkey": "<link>Füge einen Passkey hinzu</link> auf einem anderen Gerät: Wenn du ein Gerät oder dein Passwort verlierst, kannst du dich trotzdem anmelden.",
-    "install": "<bold>Installiere auf dem Home-Bildschirm deines iPhones:</bold> Öffne Felis in Safari, tippe auf die Teilen-Taste und dann auf „Zum Home-Bildschirm“. Die App öffnet sich dann im Vollbild, wie eine native App."
-  },
   "sections": {
     "profile": "Profil",
     "security": "Sicherheit",
@@ -658,5 +652,16 @@
       "total": "Gesamt",
       "empty": "Keine Maschinenstunden in diesem Monat."
     }
+  },
+  "loans": {
+    "title": "Persönliche Konten",
+    "mineAlone": "Dein Konto, nur für dich: andere nutzen ihr eigenes.",
+    "mineShared": "Dein Konto, mit diesem Workspace geteilt.",
+    "theirsAlone": "Konto von {{name}}, reserviert: du nutzt deines.",
+    "theirsShared": "Konto von {{name}}, mit diesem Workspace geteilt.",
+    "offered": "In Mein Bereich verbunden, hier noch nicht genutzt.",
+    "onlyMe": "Nur ich",
+    "use": "Hier nutzen",
+    "withdraw": "Entfernen"
   }
 }

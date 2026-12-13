@@ -1,6 +1,13 @@
 import { z } from "zod";
 
-export const catTones = ["bright", "pastel", "grey", "black", "cream"] as const;
+export const catTones = [
+  "bright",
+  "pastel",
+  "grey",
+  "black",
+  "cream",
+  "siamese",
+] as const;
 export const catPatterns = ["solid", "stripes", "spots", "patch"] as const;
 export const catEyes = [
   "dark",

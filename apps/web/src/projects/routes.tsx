@@ -4,12 +4,19 @@ import {
   Navigate,
   useParams,
 } from "@tanstack/react-router";
-import { ProjectsPage } from "./projects-page.tsx";
 
+/** The old Projects page: the code space holds it now (D-218). */
 function ProjectsRoute() {
   const { workspaceId } = useParams({ strict: false });
   if (workspaceId === undefined) return null;
-  return <ProjectsPage workspaceId={workspaceId} />;
+  return (
+    <Navigate
+      to="/w/$workspaceId/code"
+      params={{ workspaceId }}
+      search={{}}
+      replace
+    />
+  );
 }
 
 /**
@@ -29,7 +36,7 @@ function IdeRoute() {
   );
 }
 
-/** The workspace's projects, and the IDE of one of them, inside the app. */
+/** Old addresses of the projects and of a project's IDE. */
 export function projectsRoute<Parent extends AnyRoute>(parent: Parent) {
   const list = createRoute({
     getParentRoute: () => parent,

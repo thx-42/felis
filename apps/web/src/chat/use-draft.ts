@@ -8,8 +8,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { replyBody } from "./choice-picker.tsx";
 import type { InboxChip } from "./composer-inbox.ts";
+import { replyBody } from "./reply-body.ts";
 
 /** Something named in the draft from the menu: kept while its token is. */
 export type Pick = {

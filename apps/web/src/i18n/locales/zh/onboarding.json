@@ -1,19 +1,42 @@
 {
   "layout": {
-    "step": "第 {{step}} 步，共 3 步"
+    "step": "第 {{step}} 步，共 4 步"
   },
   "workspace": {
-    "title": "你的工作区",
+    "title": "要创建工作区吗？",
     "localeLabel": "语言",
     "timezoneLabel": "时区",
-    "iconLabel": "图标（一个字母或一个 emoji）",
     "nameLabel": "工作区名称",
     "createFailed": "创建失败。",
     "creating": "创建中…",
-    "continue": "继续",
-    "colorLabel": "颜色",
     "detected": "已检测到：{{locale}}，{{timezone}}",
-    "change": "更改"
+    "change": "更改",
+    "intro": "工作区是一个独立的空间，有自己的房间、智能体、任务和资料库。家庭一个，工作一个，每个项目一个……",
+    "create": "创建工作区",
+    "later": "暂时跳过",
+    "photo": "工作区照片",
+    "benefits": {
+      "team": {
+        "title": "多人协作",
+        "text": "工作区里的成员和智能体共享房间。"
+      },
+      "agents": {
+        "title": "为所有人服务的智能体",
+        "text": "它们的知识和设置都保留在该工作区内。"
+      },
+      "separate": {
+        "title": "互不混淆",
+        "text": "每个工作区都有自己的服务商、机密和文件。"
+      }
+    },
+    "examples": {
+      "home": "家庭",
+      "work": "工作",
+      "project": "项目"
+    },
+    "start": "创建工作区",
+    "back": "返回",
+    "formTitle": "你的工作区"
   },
   "agent": {
     "title": "一个新智能体",
@@ -76,20 +99,34 @@
     "testFailed": "密钥测试失败，请检查后重试。",
     "testing": "测试中…",
     "submit": "测试并保存",
-    "created": {
-      "saved": "✓ {{name}} 已保存。",
-      "savedWithModels_one": "✓ {{name}} 已保存 · {{count}} 个模型。",
-      "savedWithModels_other": "✓ {{name}} 已保存 · {{count}} 个模型。",
-      "keyStored": "密钥已存储在保险库中："
-    },
     "missingWorkspace": "未找到工作区，请返回上一步。",
-    "existing": "已配置",
+    "back": "返回提供商列表",
+    "existing": "你的服务商",
     "loadFailed": "无法加载提供商列表。",
-    "continue": "继续"
+    "continue": "继续",
+    "search": "搜索服务商",
+    "noMatch": "没有找到该服务商。",
+    "subscriptions": "订阅",
+    "apiKeys": "API 密钥",
+    "subscription": {
+      "chatgpt": "ChatGPT（Codex）",
+      "claude": "Claude Pro 或 Max"
+    },
+    "state": {
+      "connected": "已连接",
+      "waiting": "等待下方的验证码",
+      "disconnected": "未连接",
+      "models_one": "{{count}} 个模型",
+      "models_other": "{{count}} 个模型"
+    }
   },
   "form": {
     "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",
     "invalidBaseUrl": "请输入有效的 Base URL（https…），然后重试。",
     "invalidApiKey": "请粘贴有效的 API 密钥，然后重试。"
+  },
+  "profile": {
+    "title": "关于你",
+    "failed": "保存失败，请重试。"
   }
 }

@@ -4,13 +4,14 @@ import {
   connectClaudeSchema,
   providerSchema,
 } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
+import { freeProviderName } from "../providers/lend.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -39,7 +40,11 @@ async function connectClaude(
     .select({ id: provider.id })
     .from(provider)
     .where(
-      and(eq(provider.workspaceId, workspaceId), eq(provider.name, "claude")),
+      and(
+        eq(provider.workspaceId, workspaceId),
+        eq(provider.preset, "claude"),
+        isNull(provider.lentFromId),
+      ),
     )
     .get();
   if (duplicate) {
@@ -56,13 +61,14 @@ async function connectClaude(
   }
   const secretName = `provider_${id.replaceAll("-", "")}`;
   const apiKeyRef = vault.set(workspaceId, secretName, input.token);
+  const name = freeProviderName(db, workspaceId, "claude");
   try {
     db.insert(provider)
       .values({
         id,
         workspaceId,
         preset: "claude",
-        name: "claude",
+        name,
         baseUrl: "",
         apiKeyRef,
       })
@@ -75,7 +81,7 @@ async function connectClaude(
   const created = providerSchema.parse({
     id,
     preset: "claude",
-    name: "claude",
+    name,
     baseUrl: "",
     apiKeyRef,
   });

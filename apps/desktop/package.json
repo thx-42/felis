@@ -7,7 +7,7 @@
   "main": "dist/main.cjs",
   "scripts": {
     "build": "node scripts/build.ts",
-    "start": "node scripts/build.ts && electron .",
+    "start": "pnpm --filter @felis/web run build && node scripts/build.ts && electron .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
     "package": "node scripts/build.ts && node scripts/stage.ts && electron-builder --mac --publish never"
   },

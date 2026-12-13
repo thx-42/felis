@@ -1,7 +1,7 @@
 import type { VmAccount } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { fieldClass } from "../app-views/form-dialog.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
+import { Select } from "../ui/select.tsx";
 import { errorText } from "./errors.ts";
 import {
   hasRegions,
@@ -66,41 +66,25 @@ export function VmSizeFields({
     <div className="flex flex-col gap-3">
       <div className={regional ? "grid grid-cols-[160px_1fr] gap-3" : ""}>
         {regional ? (
-          <label className="field">
+          <div className="field">
             <span className="label">{t("vm.region")}</span>
-            <select
+            <Select
+              label={t("vm.region")}
               value={value.region}
-              onChange={(event) =>
-                onChange({ region: event.target.value, size: "" })
-              }
-              className={fieldClass}
-            >
-              <option value="" />
-              {regions.map((region) => (
-                <option key={region} value={region}>
-                  {region}
-                </option>
-              ))}
-            </select>
-          </label>
+              options={regions.map((region) => ({ id: region, label: region }))}
+              onChange={(region) => onChange({ region, size: "" })}
+            />
+          </div>
         ) : null}
-        <label className="field">
+        <div className="field">
           <span className="label">{t("vm.size")}</span>
-          <select
+          <Select
+            label={t("vm.size")}
             value={value.size}
-            onChange={(event) =>
-              onChange({ ...value, size: event.target.value })
-            }
-            className={fieldClass}
-          >
-            <option value="" />
-            {rows.map((row) => (
-              <option key={row.id} value={row.id}>
-                {label(row)}
-              </option>
-            ))}
-          </select>
-        </label>
+            options={rows.map((row) => ({ id: row.id, label: label(row) }))}
+            onChange={(size) => onChange({ ...value, size })}
+          />
+        </div>
       </div>
       <p className="t3 text-xs">
         {t(`vm.priceNote.${priceNoteOf(account.kind)}`)}

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { agentAppearanceSchema } from "./appearance.ts";
 import { cardSchema } from "./card.ts";
 import { lineSchema } from "./text.ts";
 
@@ -55,6 +56,8 @@ export const postMessageSchema = z.strictObject({
   mentions: mentionsSchema.optional(),
   /** The message it answers, in the same thread. */
   replyToId: z.string().min(1).optional(),
+  /** The cat the human dressed to answer a question about the agent's look. */
+  look: agentAppearanceSchema.optional(),
   /** Only matters while an agent works; "later" by default. */
   delivery: deliverySchema.optional(),
 });

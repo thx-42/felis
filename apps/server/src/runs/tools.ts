@@ -2,7 +2,6 @@ import {
   type AgentAppearance,
   type AgentHeader,
   type Card,
-  cardSchema,
   computerToolNames,
   defaultLocale,
   delegateToolName,
@@ -14,10 +13,15 @@ import type { Schema } from "ai";
 import type { z } from "zod";
 import { chiefSpecs, chiefToolNames } from "../agents/chief-tools.ts";
 import { messageAgentInputFor } from "../agents/message-agent.ts";
-import { changedLook } from "../agents/try-on.ts";
 import { artifactToolSpecs } from "../artifacts/artifact-specs.ts";
 import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
+import { roomToolNames, roomToolSpecs } from "../chat/room-tools.ts";
+import {
+  goalTeamToolNames,
+  goalToolNames,
+  goalToolSpecs,
+} from "../goals/goal-tool-input.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import {
   libraryToolNames,
@@ -42,10 +46,12 @@ import {
 } from "../projects/project-proposal.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
+import { plainCard } from "./card-build.ts";
 import {
   askUserInput,
   buildAskInput,
   buildAskUserInput,
+  buildProposeAgentInput,
   buildProposeInput,
   buildShowHtmlInput,
 } from "./card-inputs.ts";
@@ -66,14 +72,10 @@ export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
 export { askUserInput };
 
-const askInput = buildAskInput(defaultLocale);
-const proposeInput = buildProposeInput(defaultLocale);
-const showHtmlInput = buildShowHtmlInput(defaultLocale);
-const proposeWorkflowInput = proposeWorkflowInputFor(defaultLocale);
-
 const names = [
   "ask_choices",
   "propose_profile",
+  "propose_agent",
   "propose_mcp_server",
   "show_ui",
   "show_html",
@@ -92,6 +94,10 @@ function buildTools(locale: Locale) {
     propose_profile: {
       description: translate(locale, "runs:tools.proposeProfile"),
       inputSchema: buildProposeInput(locale),
+    },
+    propose_agent: {
+      description: translate(locale, "runs:tools.proposeAgent.tool"),
+      inputSchema: buildProposeAgentInput(locale),
     },
     propose_mcp_server: {
       description: translate(locale, "runs:tools.proposeMcp"),
@@ -177,6 +183,7 @@ export type ToolsOf = {
   /** Projects can run here (a spawner): the agent may propose one. */
   spawner?: boolean | undefined;
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
+  goal?: boolean | undefined; // the run is a turn of a goal (D-232)
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -189,6 +196,7 @@ export function toolsFor({
   projects,
   spawner,
   mac,
+  goal,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -206,7 +214,9 @@ export function toolsFor({
     ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
+    ...roomToolSpecs(locale),
     ...artifactToolSpecs(locale),
+    ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
   };
 }
@@ -236,7 +246,10 @@ export function runsInLoop(name: string): boolean {
     secretToolName,
     ...libraryToolNames,
     ...boardToolNames,
+    ...roomToolNames,
     ...artifactToolNames,
+    ...goalToolNames,
+    ...goalTeamToolNames,
     findToolsName,
     delegateToolName,
     ...projectToolNames,
@@ -247,6 +260,7 @@ export function runsInLoop(name: string): boolean {
 const actions: Record<ToolName, AgentAction> = {
   ask_choices: "choices.ask",
   propose_profile: "profile.propose",
+  propose_agent: "agent.propose",
   propose_mcp_server: "mcp.propose",
   show_ui: "ui.show",
   show_html: "ui.show",
@@ -278,26 +292,5 @@ export function cardFromCall(
     (name === "propose_mcp_server" && proposedMcp(call.input, defaultLocale)) ||
     (name === "propose_project" && proposedProject(call.input, defaultLocale));
   if (proposed) return "card" in proposed ? proposed.card : undefined;
-  if (name === "propose_workflow") {
-    const input = proposeWorkflowInput.safeParse(call.input);
-    return input.success ? { kind: "workflow", ...input.data } : undefined;
-  }
-  if (name === "show_html") {
-    const input = showHtmlInput.safeParse(call.input);
-    return input.success ? { kind: "html", ...input.data } : undefined;
-  }
-  if (name === "ask_choices") {
-    const input = askInput.safeParse(call.input);
-    return input.success
-      ? cardSchema.parse({ kind: "choices", ...input.data })
-      : undefined;
-  }
-  const input = proposeInput.safeParse(call.input);
-  if (!input.success) return undefined;
-  return cardSchema.parse({
-    kind: "profile",
-    ...input.data,
-    appearance: changedLook(agent.appearance, input.data.appearance),
-    applied: false,
-  });
+  return plainCard(name, call.input, agent.appearance);
 }

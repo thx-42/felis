@@ -1,14 +1,14 @@
-import { bayer, catCells, catColors, roundRect } from "./pixel-art.ts";
+import { catSprite } from "./cat-sprite.ts";
+import { bayer, dockUnit, roundRect } from "./pixel-art.ts";
+import { paintWord, wordBox, wordPoints } from "./pixel-word.ts";
 
 const clamp = (v: number) => (v < 0 ? 0 : Math.min(v, 1));
 const ease = (v: number) => 1 - (1 - clamp(v)) ** 3;
 
-type WordPoint = { x: number; y: number; letter: number; t: number };
-
 /**
  * The launch animation of the mockup (docs/maquettes/v1.1/Mac-lancement), driven
  * by real events: the intro plays once, the status follows the connection,
- * and the cat leaves for the app's rail when the instance is ready.
+ * and the cat goes up to the title bar when the instance is ready.
  */
 export class LaunchAnimation {
   readonly #canvas: HTMLCanvasElement;
@@ -17,18 +17,20 @@ export class LaunchAnimation {
   #start = performance.now();
   #statusAt: number | undefined;
   #readyAt: number | undefined;
+  #dock = { x: 0, y: 0 };
   #lines: string[] = [];
   #readyLabel = "";
-  #word: WordPoint[] = [];
-  #wordImage: HTMLCanvasElement | undefined;
+  readonly #sprite = catSprite();
+  #word = wordPoints();
   #frame = 0;
   #onLeft: (() => void) | undefined;
 
   constructor(canvas: HTMLCanvasElement, first: boolean) {
     this.#canvas = canvas;
     this.#first = first;
-    this.#buildWord();
-    void document.fonts.ready.then(() => this.#buildWord());
+    void document.fonts.ready.then(() => {
+      this.#word = wordPoints();
+    });
     const loop = (now: number) => {
       this.#draw(now);
       this.#frame = requestAnimationFrame(loop);
@@ -59,44 +61,14 @@ export class LaunchAnimation {
   }
 
   /** The instance is loaded: "Ready", then the cat leaves for the app. */
-  ready(onLeft: () => void): void {
+  ready(dock: { x: number; y: number }, onLeft: () => void): void {
+    this.#dock = dock;
     this.#readyAt = this.#time(performance.now());
     this.#onLeft = onLeft;
   }
 
   stop(): void {
     cancelAnimationFrame(this.#frame);
-  }
-
-  #buildWord(): void {
-    const off = document.createElement("canvas");
-    off.width = 420;
-    off.height = 90;
-    const g = off.getContext("2d");
-    if (!g) return;
-    g.fillStyle = "#ededef";
-    g.font = "600 64px Geist, Inter, system-ui, sans-serif";
-    g.textBaseline = "middle";
-    const text = "felis";
-    const x0 = (420 - g.measureText(text).width) / 2;
-    g.fillText(text, x0, 46);
-    const edges = [...Array(text.length + 1).keys()].map(
-      (i) => x0 + g.measureText(text.slice(0, i)).width,
-    );
-    const data = g.getImageData(0, 0, 420, 90).data;
-    const points: WordPoint[] = [];
-    for (let y = 0; y < 90; y += 3) {
-      for (let x = 0; x < 420; x += 3) {
-        if ((data[(y * 420 + x) * 4 + 3] ?? 0) <= 110) continue;
-        let letter = 0;
-        while (letter < text.length - 1 && x > (edges[letter + 1] ?? 0))
-          letter++;
-        const t = bayer[((y / 3) % 4) * 4 + ((x / 3) % 4)] ?? 0;
-        points.push({ x, y, letter, t });
-      }
-    }
-    this.#word = points;
-    this.#wordImage = off;
   }
 
   /** How far the cat has gone towards the app (0 to 1). */
@@ -151,13 +123,15 @@ export class LaunchAnimation {
     }
     this.#cat(g, cx, cy, t, leave);
     const gone = clamp(1 - leave * 2.5);
-    this.#wordmark(
+    g.globalAlpha = gone;
+    paintWord(
       g,
-      cx,
-      cy + 140,
+      this.#word,
+      cx - wordBox.width / 2,
+      cy + 140 - wordBox.height / 2,
       (i) => ease((t - 2 - i * 0.09) / 0.45),
-      gone,
     );
+    g.globalAlpha = 1;
     this.#status(g, cx, cy + 212, gone);
   }
 
@@ -204,64 +178,35 @@ export class LaunchAnimation {
     leave: number,
   ): void {
     const U = 14;
-    const scale = 1 - leave * 0.84;
-    const ox = cx + (34 - cx) * leave;
-    const oy = cy + (74 - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
+    // It lands exactly on the title bar's cat, which stays.
+    const scale = 1 - leave * (1 - dockUnit / U);
+    const ox = cx + (this.#dock.x - cx) * leave;
+    const oy =
+      cy + (this.#dock.y - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
     const blink = [2.2, 5.9, 9.6].some((b) => t > b && t < b + 0.14);
     const ear = t > 2.9 && t < 3.08;
     const glint = (t - 1.75) / 0.55;
-    for (const cell of catCells) {
+    for (const cell of this.#sprite.cells) {
       const dx = (cell.x + 0.5 - 8) * U;
       const dy = (cell.y + 0.5 - 6) * U;
-      let color = catColors[cell.c];
-      if (blink && cell.y === 6 && (cell.c === "d" || cell.c === "w"))
-        color = catColors.b;
-      if (blink && cell.y === 7 && cell.c === "d") color = catColors.d;
       const band = glint - (cell.x + cell.y) / 26;
-      const bright =
-        band > 0 && band < 0.07 && (cell.c === "b" || cell.c === "l");
       const shown = clamp((t - 0.7 - (Math.hypot(dx, dy) / 150) * 0.6) / 0.5);
-      const lift = ear && cell.x <= 4 && cell.y <= 2 ? -U : 0;
+      const lifted = ear && cell.x <= 4 && cell.y <= 2;
+      const size = U * scale;
       const x = ox + (dx - U / 2) * scale;
-      const y = oy + (dy - U / 2 + lift) * scale;
-      const s = U * scale;
-      g.fillStyle = bright ? "#dfe5ff" : color;
-      if (shown >= 1) {
-        g.fillRect(x, y, s + 0.5, s + 0.5);
-        continue;
-      }
-      const q = s / 3;
-      for (let i = 0; i < 3; i++) {
-        for (let j = 0; j < 3; j++) {
-          if (shown > (bayer[(j % 4) * 4 + ((i + cell.x) % 4)] ?? 1)) {
-            g.fillRect(x + i * q, y + j * q, q, q);
-          }
-        }
+      const y = oy + (dy - U / 2) * scale;
+      const draw = (top: number) =>
+        this.#sprite.cell(g, cell, { x, y: top, size }, shown, blink);
+      draw(lifted ? y - size : y);
+      // The ear's lowest row also stays: the twitch must not open a gap.
+      if (lifted && cell.y === 2) draw(y);
+      if (band > 0 && band < 0.07 && shown >= 1) {
+        g.globalAlpha = 0.3;
+        g.fillStyle = "#dfe5ff";
+        g.fillRect(x, y, size + 0.5, size + 0.5);
+        g.globalAlpha = 1;
       }
     }
-  }
-
-  #wordmark(
-    g: CanvasRenderingContext2D,
-    cx: number,
-    y: number,
-    progress: (letter: number) => number,
-    alpha: number,
-  ): void {
-    if (!this.#wordImage || alpha <= 0) return;
-    const x0 = cx - 210;
-    const y0 = y - 45;
-    g.globalAlpha = alpha;
-    if (progress(6) >= 1) {
-      g.drawImage(this.#wordImage, x0, y0);
-    } else {
-      g.fillStyle = "#ededef";
-      for (const p of this.#word) {
-        const q = progress(p.letter);
-        if (q > p.t) g.fillRect(x0 + p.x, y0 + p.y - (1 - q) * 8, 3, 3);
-      }
-    }
-    g.globalAlpha = 1;
   }
 
   #status(

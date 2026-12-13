@@ -95,10 +95,12 @@
     "file": "Datei",
     "memberSince": "Mitglied seit",
     "personal": {
-      "home": "Persönlicher Agent: Er folgt dir in alle deine Workspaces. Seine Computer und Tools bleiben in diesem hier.",
-      "away": "Zu Besuch: Hier hat er weder Computer noch Tools; deine private Unterhaltung mit ihm öffnet sich in seinem eigenen Workspace.",
+      "toolsOff": "Hier unterhält er sich ohne seine Tools und Computer.",
       "theirs": "Persönlicher Agent von jemand anderem: Du sprichst in Räumen mit ihm."
-    }
+    },
+    "allowTools": "Erlauben",
+    "ownedBy": "Agent von <owner/>",
+    "ownerOnly": "Antwortet nur seinem Besitzer."
   },
   "navLabel": "Räume und Threads",
   "spaces": {
@@ -117,7 +119,8 @@
     "pins": "Bereiche ein- oder ausblenden",
     "pinsHint": "In der Seitenleiste angeheftet:",
     "pinned": "angeheftet",
-    "hidden": "ausgeblendet"
+    "hidden": "ausgeblendet",
+    "code": "Code"
   },
   "board": {
     "title": "Aufgaben",
@@ -234,7 +237,8 @@
     "temporaryThread": "Temporärer Thread",
     "edit": "Bearbeiten",
     "moveTo": "Verschieben nach",
-    "newRoomHere": "Neuer Raum hier"
+    "newRoomHere": "Neuer Raum hier",
+    "access": "Rechte"
   },
   "working": "schreibt oder denkt nach…",
   "muted": "Stummgeschaltet",
@@ -256,8 +260,8 @@
   },
   "heading": {
     "dm": "Direktnachricht",
-    "threadOf": "Thread in {{name}}",
-    "threadWith": "Thread mit {{name}}"
+    "threadOf": "Sitzung in {{name}}",
+    "threadWith": "Sitzung mit {{name}}"
   },
   "thread": {
     "notFound": "Dieser Thread wurde nicht gefunden. Möglicherweise wurde er gelöscht.",
@@ -287,6 +291,9 @@
     "agent": "Agent",
     "chief": "Chef",
     "urgent": "Direktleitung @{{handle}}",
+    "personalNote": "Dieser Agent ist persönlich: nur sein Besitzer kann annehmen.",
+    "changeFrom": "Vorher",
+    "changeTo": "Nachher",
     "proposedBy": "(vorgeschlagen von {{name}})",
     "accept": "Annehmen",
     "decline": "Ablehnen",
@@ -295,6 +302,7 @@
     "every": "Alle (Minuten)",
     "from": "Von",
     "to": "Bis",
+    "launchGoals": "Startet seine Goals, ohne zu fragen",
     "manages": "Darf seine Untergebenen führen",
     "approvals": "Deine Zustimmung wird erbeten:",
     "approve": {
@@ -517,7 +525,8 @@
     "tabs": {
       "notes": "Notizen",
       "memory": "Gedächtnis",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sitzungen"
     },
     "skills": {
       "listLabel": "Skill-Liste",
@@ -579,9 +588,37 @@
       }
     }
   },
-  "mode": {
-    "label": "Modus",
-    "chat": "Chat",
-    "code": "Code"
+  "face": {
+    "title": "Workspace-Symbol",
+    "submit": "Speichern",
+    "use": "Verwenden",
+    "hint": "Klicke, um ein Bild, eine Katze oder ein Emoji zu wählen.",
+    "initials": "Initialen",
+    "image": "Bild",
+    "cat": "Katze",
+    "emoji": "Emoji",
+    "pickImage": "Klicke, um ein Bild von deinem Computer zu wählen.",
+    "otherEmoji": "Ein anderes Emoji",
+    "background": "Hintergrundfarbe"
+  },
+  "access": {
+    "title": "Rechte für „{{name}}“",
+    "help": "Ohne Regel sehen alle den Raum, schreiben darin und senden Dateien; nur Menschen verwalten ihn. Eine Regel für eine Person oder einen Agenten gewinnt gegen eine für eine Rolle. Der Eigentümer des Workspace sieht und verwaltet immer alle Räume, auch private.",
+    "roles": "Rollen",
+    "people": "Personen und Agenten",
+    "who": "Wer",
+    "right": {
+      "view": "Sehen",
+      "write": "Schreiben",
+      "upload": "Dateien",
+      "manage": "Verwalten"
+    },
+    "role": {
+      "owner": "Eigentümer",
+      "member": "Mitglieder",
+      "agent": "Agenten"
+    },
+    "add": "Regel hinzufügen …",
+    "remove": "Entfernen"
   }
 }

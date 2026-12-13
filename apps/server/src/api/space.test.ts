@@ -1,4 +1,6 @@
 // A human's own space: a workspace nobody else sees, where their agents follow.
+
+import { createServer, type Server } from "node:http";
 import {
   createAgentResponseSchema,
   meSchema,
@@ -6,7 +8,14 @@ import {
   workspaceSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  expect,
+  test,
+} from "vitest";
 import { message } from "../db/schema.ts";
 import { runMessageNode } from "../proactive/nodes/message-node.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -15,6 +24,23 @@ import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 let home: string;
+let models: Server;
+let baseUrl: string;
+
+beforeAll(async () => {
+  models = createServer((_, response) =>
+    response
+      .writeHead(200, { "content-type": "application/json" })
+      .end(JSON.stringify({ data: [{ id: "demo" }] })),
+  );
+  await new Promise<void>((resolve) => models.listen(0, "127.0.0.1", resolve));
+  const address = models.address();
+  if (!address || typeof address === "string") throw new Error("No port.");
+  baseUrl = `http://127.0.0.1:${address.port}/v1`;
+});
+afterAll(() => {
+  models.close();
+});
 
 beforeEach(async () => {
   server = await createSignedInApp({
@@ -104,4 +130,20 @@ test("lets a workflow of one's own write to oneself, at the agent's home", async
     `/api/threads/${sent.output.thread_id}/messages`,
   );
   expect(read.status).toBe(200);
+});
+
+test("sees an agent born there, for whoever skipped creating a workspace", async () => {
+  const space = await openSpace();
+  const added = await server.browser.post(
+    `/api/workspaces/${space.id}/providers`,
+    { preset: "openai-compatible", name: "local", baseUrl, apiKey: "sk-x" },
+  );
+  expect(added.status).toBe(201);
+  const born = await server.browser.post(
+    `/api/workspaces/${space.id}/agents/birth`,
+    { personal: true, provider: "local", model: "demo" },
+  );
+  expect(born.status).toBe(201);
+  await server.runs.idle();
+  expect(await agentsIn(space.id)).toHaveLength(1);
 });

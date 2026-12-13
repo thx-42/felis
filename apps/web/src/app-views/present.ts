@@ -1,4 +1,5 @@
 import type { Sidebar, SidebarMember, SidebarRoom } from "@felis/shared";
+import type { ThreadRights } from "../chat/message-actions.tsx";
 
 /** The room a conversation belongs to, if it is a room's. */
 export function roomOf(
@@ -12,11 +13,29 @@ export function roomOf(
   );
 }
 
-/** Who is in a room; everyone outside rooms and in open ones. */
+/** Who sees a room; everyone outside rooms and in open ones. */
 export function presentIn(
   room: SidebarRoom | undefined,
   members: readonly SidebarMember[],
 ): SidebarMember[] {
-  const ids = room?.memberIds;
+  const ids = room?.readerIds;
   return ids ? members.filter((m) => ids.includes(m.id)) : [...members];
+}
+
+/** Whom to name there: an agent that may only read would never answer. */
+export function nameableIn(
+  room: SidebarRoom | undefined,
+  members: readonly SidebarMember[],
+): SidebarMember[] {
+  const ids = room?.writerIds;
+  return presentIn(room, members).filter(
+    (m) => m.kind === "human" || !ids || ids.includes(m.id),
+  );
+}
+
+/** What the reader may do in the room's conversations. */
+export function roomRights(
+  room: SidebarRoom | undefined,
+): ThreadRights | undefined {
+  return room && { write: room.mayWrite, moderate: room.mayManage };
 }

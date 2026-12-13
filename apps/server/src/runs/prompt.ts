@@ -22,7 +22,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import type { JoinedImage } from "./images.ts";
-import { isPlanRequest, planNote } from "./plan.ts";
+import { requestNote } from "./request-note.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
 export function threadContext(db: Database, threadId: string) {
@@ -146,8 +146,8 @@ export function transcript(
   return rows
     .filter((row) => row.runId !== runId && row.duringRunId !== runId)
     .map((row) => {
+      const card = readCard(row.card);
       if (row.authorMemberId === agentMemberId) {
-        const card = readCard(row.card);
         const content = [
           row.bodyMd,
           ...(card ? [cardAsText(card, locale)] : []),
@@ -156,11 +156,13 @@ export function transcript(
           .join("\n\n");
         return { id: row.id, role: "assistant", content };
       }
-      const note = isPlanRequest(row.bodyMd) ? planNote(locale) : undefined;
+      const note = requestNote(row.bodyMd, locale);
       const said = translate(locale, "runs:prompt.message", {
         author: authorOf(row.authorMemberId),
         body: row.bodyMd,
       });
+      // A goal another agent suggests: it is on the card, not in the words.
+      const goal = card?.kind === "goal" && cardAsText(card, locale);
       const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
       const reply =
         answered &&
@@ -171,7 +173,7 @@ export function transcript(
       return {
         id: row.id,
         role: "user",
-        content: [reply, said, input.extras?.get(row.id), note]
+        content: [reply, said, goal, input.extras?.get(row.id), note]
           .filter(Boolean)
           .join("\n\n"),
         images: input.images?.get(row.id),

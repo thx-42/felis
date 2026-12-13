@@ -26,7 +26,14 @@
     "noProposal": "Esta propuesta ya no existe.",
     "groupMentionInvalid": "Este grupo ya no existe en este espacio de trabajo: elimina la mención y elige uno de la lista.",
     "cardMentionInvalid": "Esta tarjeta ya no existe en este espacio de trabajo: quítala del mensaje y vuelve a enviarlo.",
-    "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo."
+    "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo.",
+    "nothingToSummarize": "Nada que resumir aquí: escribe primero unos mensajes a un agente.",
+    "roomReadOnly": "Puedes leer esta sala, pero no escribir en ella.",
+    "deleteManagersOnly": "Solo quienes gestionan esta sala pueden eliminar lo que otros han escrito en ella.",
+    "roomNoFiles": "No puedes enviar archivos en esta sala.",
+    "roomNoManage": "No puedes modificar esta sala.",
+    "grantSubjectNotFound": "Una persona, agente, grupo o rol de la lista no existe en este workspace.",
+    "grantsLockOut": "Estos permisos te quitarían la posibilidad de gestionar esta sala: consérvala para ti o para un grupo al que perteneces."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
@@ -52,9 +59,13 @@
   },
   "threads": {
     "untitled": "Hilo",
-    "newThreadTitle": "Nuevo hilo {{number}}",
+    "newThreadTitle": "Sesión {{number}}",
     "temporaryTitle": "Hilo temporal",
     "dmTitle": "Conversación",
     "roomTitle": "Discusión"
+  },
+  "sessions": {
+    "summarize": "Resume esta conversación para quien la retome más tarde: un título corto (6 palabras como mucho) y un resumen de 3 frases como mucho (lo decidido y lo pendiente). Escribe en español.",
+    "nameIt": "Da a esta conversación un título de 6 palabras como mucho, en español, sin comillas ni punto final, para poder encontrarla. Responde {\"sessionTitle\": \"…\"}."
   }
 }

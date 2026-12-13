@@ -5,7 +5,7 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { allowedIn } from "../chat/access.ts";
+import { writersIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, thread, workflow } from "../db/schema.ts";
 import { enteredRun } from "../guard/entered.ts";
@@ -119,5 +119,5 @@ function inRoom(db: Database, roomId: string, memberId: string): boolean {
     .from(thread)
     .where(and(eq(thread.channelId, roomId), eq(thread.isMain, true)))
     .get();
-  return main ? allowedIn(db, main.id, [memberId]).length > 0 : false;
+  return main ? writersIn(db, main.id, [memberId]).length > 0 : false;
 }

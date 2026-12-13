@@ -8,7 +8,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { upload } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { readsFile, threadPlace } from "./access.ts";
+import { readsFile, rightsOf, threadPlace } from "./access.ts";
 import { threadMember } from "./threads.ts";
 
 type Row = typeof upload.$inferSelect;
@@ -78,6 +78,10 @@ export async function saveUpload(
   },
 ): Promise<Upload> {
   const sender = threadMember(db, input.userId, input.threadId);
+  const room = threadPlace(db, input.threadId)?.channel;
+  if (room && !rightsOf(db, room, sender.id).upload) {
+    throw new AppError("ROOM_FORBIDDEN", "chat:errors.roomNoFiles");
+  }
   // A file outlives its thread: a temporary one takes none.
   if (threadPlace(db, input.threadId)?.thread.temporary) {
     throw new AppError("MENTION_INVALID", "chat:errors.temporaryThreadFile");

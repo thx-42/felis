@@ -87,6 +87,13 @@ const bridge: FelisDesktop = {
     return () =>
       ipcRenderer.removeListener(bridgeChannels.updateChanged, relay);
   },
+  needsPassword: () => call(z.boolean(), bridgeChannels.needsPassword),
+  setPassword: async (password) => {
+    await call(z.null(), bridgeChannels.setPassword, password);
+  },
+  rememberPassword: async (password) => {
+    await call(z.null(), bridgeChannels.rememberPassword, password);
+  },
   onDictate: (listener) => {
     const relay = () => listener();
     ipcRenderer.on(bridgeChannels.dictate, relay);

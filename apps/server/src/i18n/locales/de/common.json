@@ -39,6 +39,7 @@
       "notInstalled": "Kein Konto zum Wiederherstellen. Starte Felis neu und verwende den Installationslink aus dem Log.",
       "link": "Wiederherstellungslink (einmalig verwendbar, 30 Minuten):\n{{link}}\n"
     },
+    "instanceRunning": "Auf diesem Rechner läuft offenbar bereits eine felis-Instanz: {{address}} ist schon belegt. Beende sie (`pnpm dev` in einem anderen Terminal oder `docker compose down`), bevor du eine weitere startest.",
     "invalidEnv": "Ungültige Konfiguration. {{details}}",
     "envVariable": "Setze {{name}} {{help}}.",
     "keyFileUnreadable": "Die Schlüsseldatei „{{path}}“ kann nicht gelesen werden. Stelle sie aus einem Backup wieder her.",

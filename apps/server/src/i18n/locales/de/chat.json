@@ -26,7 +26,14 @@
     "noProposal": "Dieser Vorschlag existiert nicht mehr.",
     "groupMentionInvalid": "Diese Gruppe existiert nicht mehr in diesem Workspace: Entferne die Erwähnung und wähle eine aus der Liste.",
     "cardMentionInvalid": "Diese Karte existiert nicht mehr in diesem Workspace: Entferne sie aus der Nachricht und sende erneut.",
-    "projectMentionInvalid": "Dieses Projekt existiert nicht mehr in diesem Workspace: Entferne es aus der Nachricht und sende erneut."
+    "projectMentionInvalid": "Dieses Projekt existiert nicht mehr in diesem Workspace: Entferne es aus der Nachricht und sende erneut.",
+    "nothingToSummarize": "Hier gibt es nichts zusammenzufassen: Schreibe zuerst einem Agenten.",
+    "roomReadOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
+    "deleteManagersOnly": "Nur wer diesen Raum verwaltet, kann löschen, was andere darin geschrieben haben.",
+    "roomNoFiles": "Du kannst in diesem Raum keine Dateien senden.",
+    "roomNoManage": "Du kannst diesen Raum nicht ändern.",
+    "grantSubjectNotFound": "Eine Person, ein Agent, eine Gruppe oder eine Rolle der Liste gibt es in diesem Workspace nicht.",
+    "grantsLockOut": "Diese Rechte würden dir die Verwaltung dieses Raums nehmen: behalte sie für dich oder für eine Gruppe, der du angehörst."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
@@ -52,9 +59,13 @@
   },
   "threads": {
     "untitled": "Thread",
-    "newThreadTitle": "Neuer Thread {{number}}",
+    "newThreadTitle": "Sitzung {{number}}",
     "temporaryTitle": "Temporärer Thread",
     "dmTitle": "Unterhaltung",
     "roomTitle": "Diskussion"
+  },
+  "sessions": {
+    "summarize": "Fasse dieses Gespräch für jemanden zusammen, der später darauf zurückkommt: ein kurzer Titel (höchstens 6 Wörter) und eine Zusammenfassung von höchstens 3 Sätzen (was entschieden wurde, was offen ist). Schreibe auf Deutsch.",
+    "nameIt": "Gib diesem Gespräch einen Titel von höchstens 6 Wörtern, auf Deutsch, ohne Anführungszeichen und Schlusspunkt, um es wiederzufinden. Antworte {\"sessionTitle\": \"…\"}."
   }
 }

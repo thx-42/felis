@@ -67,7 +67,6 @@ export function mountScreen(
   const screens = new Hono<
     SessionEnv & { Variables: { computerId: string } }
   >();
-  screens.use("*", requireOwnOrigin(deps.origin), requireUser(deps.auth));
   const handler = upgrade((context) => {
     const computerId = context.var.computerId;
     let sessionId = "";
@@ -106,6 +105,9 @@ export function mountScreen(
   for (const path of ["/agents/:id/screen", "/computers/:id/screen"]) {
     screens.get(
       path,
+      // Per route: a `use` here would guard every /api route mounted after.
+      requireOwnOrigin(deps.origin),
+      requireUser(deps.auth),
       async (context, next) => {
         const id = context.req.param("id") ?? "";
         const computerId = await target(deps, context.var.userId, path, id);

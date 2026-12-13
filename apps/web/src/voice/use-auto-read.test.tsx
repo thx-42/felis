@@ -3,7 +3,7 @@ import type { FelisDesktop, Message } from "@felis/shared";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { MessageActionsContext } from "../chat/message-actions.tsx";
+import { allRights, MessageActionsContext } from "../chat/message-actions.tsx";
 import { useAutoRead } from "./use-auto-read.ts";
 import { saveVoiceSettings } from "./voice-settings.ts";
 
@@ -62,7 +62,12 @@ function show(messages: Message[]) {
   act(() =>
     root.render(
       <MessageActionsContext.Provider
-        value={{ workspaceId: "w", threadId: "t", selfMemberId: "me" }}
+        value={{
+          workspaceId: "w",
+          threadId: "t",
+          selfMemberId: "me",
+          rights: allRights,
+        }}
       >
         <Probe messages={messages} />
       </MessageActionsContext.Provider>,

@@ -1,6 +1,7 @@
 import type {
   BoardColumn,
   CardDetail,
+  GoalStatus,
   OrgGroup,
   SidebarMember,
   UpdateCard,
@@ -9,8 +10,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { CardSessions } from "../code/card-sessions.tsx";
+import { CardGoal } from "../goals/card-goal.tsx";
 import { useOrg } from "../org/org-queries.ts";
 import { errorText } from "../settings/errors.ts";
+import { CloseIcon } from "../ui/close-icon.tsx";
+import { Select } from "../ui/select.tsx";
 import {
   useBoard,
   useCard,
@@ -21,22 +25,6 @@ import { CardActivity } from "./card-activity.tsx";
 import { CardAssignees } from "./card-assignees.tsx";
 import { CardDescription, type DescriptionEdit } from "./card-description.tsx";
 import { CardPanelFooter } from "./card-panel-footer.tsx";
-
-const closeIcon = (
-  <svg
-    width="16"
-    height="16"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.7"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M6 6l12 12M18 6L6 18" />
-  </svg>
-);
 
 function PanelHeader({
   card,
@@ -83,7 +71,7 @@ function PanelHeader({
         onClick={onClose}
         className="icon-btn flex-none"
       >
-        {closeIcon}
+        <CloseIcon />
       </button>
     </header>
   );
@@ -100,23 +88,25 @@ function ColumnField({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <label className="flex items-center gap-2 text-[13px]">
+    <div className="flex items-center gap-2 text-[13px]">
       <span className="eyebrow w-[76px]">{t("board.card.column")}</span>
-      <select
+      <Select
+        label={t("board.card.column")}
         value={columnId}
-        aria-label={t("board.card.column")}
-        onChange={(event) => onChange(event.target.value)}
-        className="input h-8 min-w-0 flex-1 text-[13px]"
-      >
-        {columns.map((column) => (
-          <option key={column.id} value={column.id}>
-            {column.name}
-          </option>
-        ))}
-      </select>
-    </label>
+        options={columns.map((column) => ({
+          id: column.id,
+          label: column.name,
+        }))}
+        onChange={onChange}
+        className="h-8 flex-1 text-[13px]"
+      />
+    </div>
   );
 }
+
+/** Refused or stopped, a goal gives its card back to the board. */
+const isFree = (status: GoalStatus) =>
+  status === "refused" || status === "stopped";
 
 function PanelContent({
   workspaceId,
@@ -129,6 +119,7 @@ function PanelContent({
   remove,
   error,
   onClose,
+  onGoal,
   onDescriptionEdit,
 }: {
   workspaceId: string;
@@ -142,6 +133,7 @@ function PanelContent({
   remove: ReturnType<typeof useDeleteCard>;
   error: Error | null;
   onClose: () => void;
+  onGoal: () => void;
   onDescriptionEdit: (state: DescriptionEdit | null) => void;
 }) {
   const update = (body: UpdateCard) =>
@@ -173,6 +165,7 @@ function PanelContent({
           onChange={(description) => update({ description })}
           onEditingChange={onDescriptionEdit}
         />
+        <CardGoal workspaceId={workspaceId} card={card} onLaunched={onGoal} />
         <CardSessions workspaceId={workspaceId} card={card} />
         <CardActivity
           activity={card.activity}
@@ -197,7 +190,11 @@ function PanelContent({
             { onSuccess: onSent },
           )
         }
-        onArchive={() => update({ archived: !card.archived })}
+        onArchive={
+          card.goal === null || isFree(card.goal.status)
+            ? () => update({ archived: !card.archived })
+            : undefined
+        }
         onDelete={() => remove.mutate(card.id, { onSuccess: onClose })}
       />
     </>
@@ -226,10 +223,13 @@ function useKeptDescription(onClose: () => void) {
 export function CardPanel({
   workspaceId,
   cardId,
+  onGoal,
   onClose,
 }: {
   workspaceId: string;
   cardId: string;
+  /** It became a goal: it is no longer on the board. */
+  onGoal: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
@@ -280,6 +280,7 @@ export function CardPanel({
             remove={remove}
             error={error}
             onClose={onClose}
+            onGoal={onGoal}
             onDescriptionEdit={kept.report}
           />
         ) : (
@@ -293,7 +294,7 @@ export function CardPanel({
               onClick={onClose}
               className="icon-btn"
             >
-              {closeIcon}
+              <CloseIcon />
             </button>
           </header>
         )}

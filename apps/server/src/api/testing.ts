@@ -2,17 +2,21 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { betterAuth } from "better-auth";
+import { testUtils } from "better-auth/plugins";
 import type { Hono } from "hono";
 import pino from "pino";
 import { createApp } from "../app.ts";
 import { type Auth, createAuth } from "../auth/auth.ts";
+import { createRegistrant } from "../auth/registration.ts";
 import { createSetup } from "../auth/setup.ts";
 import { issueToken } from "../auth/setup-token.ts";
-import { installWithPassword } from "../auth/testing/account.ts";
+import { testPassword } from "../auth/testing/account.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
 import {
@@ -41,17 +45,45 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
   return createMcpAccess({ ...deps, logger, origin: testOrigin });
 }
 
-/** The first account, installed with a password and signed in. */
-async function signIn(app: ReturnType<typeof createApp>, token: string) {
-  // Each server gets its own address: Better Auth counts tries per address,
-  // in memory shared by every server of a test file.
-  const ip = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250)).join(".")}`;
-  const browser = createBrowser(app, testOrigin, { "x-forwarded-for": ip });
-  const installed = await installWithPassword(browser, token);
-  if (!installed.ok) {
-    throw new Error(`Installation failed: ${installed.status}`);
+// The API fixtures all use the same test password. Only its hash is shared.
+// The auth suites exercise the complete installation and password sign-in.
+let fixtureHash: Promise<string> | undefined;
+
+// Better Auth counts two-factor attempts by client address across servers.
+let nextClient = 0;
+
+async function signedInBrowsers(
+  app: ReturnType<typeof createApp>,
+  db: Database,
+  { setup, auth }: ReturnType<typeof testAuth>,
+) {
+  // Keep the session helpers off the auth instance exposed through Hono.
+  const { test, password } = await betterAuth({
+    ...auth.options,
+    plugins: [testUtils()],
+  }).$context;
+  async function login(userId: string) {
+    const cookies = await test.getCookies({ userId });
+    const client = nextClient++;
+    const ip = `10.0.${Math.floor(client / 250)}.${1 + (client % 250)}`;
+    return createBrowser(app, testOrigin, { "x-forwarded-for": ip }, cookies);
   }
-  return browser;
+
+  const context = setup.start({
+    token: issueToken(db, "setup"),
+    handle: "teo",
+    displayName: "Teo",
+  });
+  fixtureHash ??= password.hash(testPassword);
+  const owner = setup.registerPassword(context, await fixtureHash);
+  return {
+    browser: await login(owner.userId),
+    async signInSecondAccount() {
+      const userId = newId();
+      createRegistrant(db, { userId, handle: "lea", displayName: "Léa" });
+      return login(userId);
+    },
+  };
 }
 
 /** The runs and the workflows of a test server, on the same model. */
@@ -244,11 +276,11 @@ export async function createSignedInApp({
       preview,
     },
   });
-  const browser = await signIn(app, issueToken(db, "setup"));
+  const browsers = await signedInBrowsers(app, db, { setup, auth });
   return {
     app,
     db,
-    browser,
+    ...browsers,
     dataDir,
     vault,
     runs,

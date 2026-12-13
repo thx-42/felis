@@ -31,24 +31,6 @@ export function sessionIn(
   return found;
 }
 
-/** Who answers a session from now on (D-175); an ended session answers no more. */
-function changeResponder(
-  db: Database,
-  ids: { projectIdOf: Resolve },
-  context: Context<SessionEnv, string, { out: { json: SessionResponder } }>,
-): ProjectSession {
-  const projectId = ids.projectIdOf(context);
-  const id = context.req.param("sessionId") ?? "";
-  const session = sessionIn(db, projectId, id);
-  if (session.state !== "active") {
-    throw new AppError("SESSION_ENDED", "projects:errors.sessionEnded");
-  }
-  const responder = context.req.valid("json");
-  requireResponder(db, session.agentMemberId, responder);
-  setResponder(db, id, responder);
-  return sessionIn(db, projectId, id);
-}
-
 /** Who answers a session and what it may do unasked (D-175, D-176): free to change, until it ends. */
 export function sessionResponderRoutes(
   db: Database,

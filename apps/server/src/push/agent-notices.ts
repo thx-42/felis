@@ -1,4 +1,5 @@
 import { and, desc, eq } from "drizzle-orm";
+import { writersIn } from "../chat/access.ts";
 import { isMuted } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import {
@@ -12,6 +13,7 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "../runs/execute.ts";
+import { goalSender } from "./goal-notice.ts";
 import type { PushNotice } from "./pusher.ts";
 
 type Pusher = { notifyUser(userId: string, notice: PushNotice): Promise<void> };
@@ -92,17 +94,26 @@ function silenced(
   return me !== undefined && isMuted(db, channelId, me.id);
 }
 
-/** The human who last wrote in the thread: the one an approval concerns. */
+/**
+ * The human who last wrote in the thread, the one an approval concerns, among
+ * those who may still write there.
+ */
 function lastHuman(db: Database, threadId: string): string | undefined {
   const rows = db
-    .select({ userId: member.userId })
+    .select({ userId: member.userId, memberId: member.id })
     .from(message)
     .innerJoin(member, eq(member.id, message.authorMemberId))
     .where(eq(message.threadId, threadId))
     .orderBy(desc(message.createdAt), desc(message.id))
     .limit(50)
     .all();
-  return rows.find((row) => row.userId !== null)?.userId ?? undefined;
+  const humans = rows.filter((row) => row.userId !== null);
+  const writers = writersIn(db, threadId, [
+    ...new Set(humans.map((row) => row.memberId)),
+  ]);
+  return (
+    humans.find((row) => writers.includes(row.memberId))?.userId ?? undefined
+  );
 }
 
 function handleOf(db: Database, memberId: string): string {
@@ -143,6 +154,7 @@ function lastText(
  */
 export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
   const { db, pusher } = deps;
+  const { goal, goalAsks } = goalSender(db, pusher);
   function send(
     userId: string | undefined,
     threadId: string,
@@ -195,11 +207,13 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
   return {
     spoke,
     guardBlocked,
+    goal,
     onTurn(job: Job, status: "done" | "waiting"): void {
       if (status === "done") {
         spoke(job.threadId, job.agentMemberId);
         return;
       }
+      if (goalAsks(job)) return;
       const place = placeOf(db, job.threadId);
       if (!place || place.hidden || place.workflowRunId) return;
       const locale = workspaceLocale(db, job.workspaceId);

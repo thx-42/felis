@@ -1,12 +1,34 @@
 import type { SaveMemory } from "@felis/shared";
 import { and, desc, eq, isNull, like, or } from "drizzle-orm";
 import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
+import { isClosed, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { member, memory } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 export type MemoryRow = typeof memory.$inferSelect;
+
+/**
+ * The closed room of a conversation, if it is in one: what is noted there is
+ * recalled there only (D-230).
+ */
+export function closedRoomOf(
+  db: Database,
+  threadId: string | undefined,
+): string | undefined {
+  const room = threadId ? threadPlace(db, threadId)?.channel : undefined;
+  return room && isClosed(db, room) ? room.id : undefined;
+}
+
+/** Whether a memory may be recalled in this conversation. */
+export function recalledIn(
+  db: Database,
+  threadId: string | undefined,
+): (row: MemoryRow) => boolean {
+  const here = threadId ? threadPlace(db, threadId)?.channel.id : undefined;
+  return (row) => row.roomId === null || row.roomId === here;
+}
 
 /** One scope: an agent's own memory, or the shared one (null). */
 export type Scope = { workspaceId: string; ownerMemberId: string | null };
@@ -121,6 +143,10 @@ export function addMemory(
     authorMemberId: string;
     sourceThreadId?: string | undefined;
     sourceMessageId?: string | undefined;
+    /** The person it is about: it then never leaves the conversations with them. */
+    aboutUserId?: string | undefined;
+    /** The closed room it must not leave (D-230). */
+    roomId?: string | undefined;
   },
   data: SaveMemory,
   now = new Date(),
@@ -129,9 +155,13 @@ export function addMemory(
     id: newId(),
     workspaceId: input.workspaceId,
     ...checked(db, input.workspaceId, data),
-    travels: mayTravel(db, data.ownerMemberId, input.sourceThreadId),
+    aboutUserId: input.aboutUserId ?? null,
+    travels:
+      input.aboutUserId === undefined &&
+      mayTravel(db, data.ownerMemberId, input.sourceThreadId),
     authorMemberId: input.authorMemberId,
     sourceThreadId: input.sourceThreadId ?? null,
+    roomId: input.roomId ?? null,
     sourceMessageId: input.sourceMessageId ?? null,
     createdAt: now,
     updatedAt: now,
@@ -168,7 +198,15 @@ export function forgetMemory(
 /** Words of the query, all of them, in the shared memory and one agent's. */
 export function searchMemories(
   db: Database,
-  input: { workspaceId: string; agentMemberId: string; query: string },
+  input: {
+    workspaceId: string;
+    agentMemberId: string;
+    query: string;
+    /** Who speaks: what the agent knows of others stays out of reach. */
+    requester?: string | null | undefined;
+    /** Where it is searched: a closed room keeps its memories. */
+    threadId?: string | undefined;
+  },
 ): MemoryRow[] {
   const words = input.query
     .split(/\s+/)
@@ -176,6 +214,9 @@ export function searchMemories(
     .filter(Boolean)
     .slice(0, 8);
   if (words.length === 0) return [];
+  const here = input.threadId
+    ? threadPlace(db, input.threadId)?.channel.id
+    : undefined;
   return db
     .select()
     .from(memory)
@@ -185,6 +226,11 @@ export function searchMemories(
         or(
           isNull(memory.ownerMemberId),
           eq(memory.ownerMemberId, input.agentMemberId),
+        ),
+        or(isNull(memory.roomId), eq(memory.roomId, here ?? "")),
+        or(
+          isNull(memory.aboutUserId),
+          eq(memory.aboutUserId, input.requester ?? ""),
         ),
         ...words.map((word) => like(memory.text, `%${word}%`)),
       ),

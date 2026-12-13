@@ -1,9 +1,15 @@
+import { threadTitleSchema } from "@felis/shared";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import {
   newThread,
   temporaryThread,
   useEnterThread,
 } from "../app-views/branch-api.ts";
+import { ApiError, apiVoid } from "../lib/api.ts";
+import { useSummarize } from "../sessions/queries.ts";
+import { openFinder } from "../sessions/side-view.ts";
+import type { SessionCommand } from "./mention-trigger.ts";
 
 export function TemporaryNote() {
   const { t } = useTranslation("chat");
@@ -17,7 +23,36 @@ export function TemporaryNote() {
   );
 }
 
-export const noOpening = { onNewThread: undefined, onTemporary: undefined };
+export const noOpening = {
+  onNewThread: undefined,
+  onTemporary: undefined,
+  onSession: undefined,
+};
+
+/** `/sessions`, `/summary` and `/rename`, from this conversation. */
+function useSessionCommands(workspaceId: string, threadId: string) {
+  const { t } = useTranslation("chat");
+  const summarize = useSummarize(workspaceId, threadId);
+  const queryClient = useQueryClient();
+  return async ({ name, arg }: SessionCommand) => {
+    if (name === "summary") {
+      await summarize.mutateAsync();
+      return;
+    }
+    if (name === "rename") {
+      if (arg === "") {
+        throw new ApiError("nameNeeded", t("sessions.nameNeeded"), 400);
+      }
+      await apiVoid(`/api/threads/${encodeURIComponent(threadId)}`, {
+        method: "PATCH",
+        body: threadTitleSchema.parse({ title: arg }),
+      });
+      await queryClient.invalidateQueries();
+      return;
+    }
+    openFinder(arg);
+  };
+}
 
 /** What `/new` and `/temp` do from this conversation. */
 export function useOpening(workspaceId: string, threadId: string) {
@@ -26,6 +61,7 @@ export function useOpening(workspaceId: string, threadId: string) {
     onNewThread: async (name: string | undefined) =>
       enter((await newThread(threadId, name)).id),
     onTemporary: async () => enter((await temporaryThread(threadId)).id),
+    onSession: useSessionCommands(workspaceId, threadId),
   };
 }
 
@@ -43,7 +79,7 @@ export function useOpeningFor(
 ) {
   const opening = useOpening(workspaceId, threadId);
   if (override.onNewSession !== undefined) {
-    return { onNewThread: override.onNewSession, onTemporary: undefined };
+    return { ...noOpening, onNewThread: override.onNewSession };
   }
   return override.skippable ? opening : noOpening;
 }

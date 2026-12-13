@@ -43,7 +43,7 @@ export async function runClaudeSubAgent(sub: SubAgent): Promise<string> {
       threadContext(deps.db, job.threadId).workspace.timezone,
       locale,
     );
-    recordProviderUsage(deps.db, source.id, usage);
+    recordProviderUsage(deps.db, sub.named.id, usage);
     return said.trim();
   } finally {
     signal.removeEventListener("abort", stop);

@@ -8,6 +8,7 @@ import { DelegatesSettings } from "./delegates-settings.tsx";
 import { EffortPicker } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
 import { ModelPicker } from "./model-picker.tsx";
+import { PersonalSettings } from "./personal-settings.tsx";
 
 type FieldsProps = {
   detail: AgentDetail;
@@ -15,7 +16,7 @@ type FieldsProps = {
   update: (patch: Partial<AgentForm>) => void;
 };
 
-function ProfilePanel({ form, update }: FieldsProps) {
+function ProfilePanel({ detail, form, update }: FieldsProps) {
   const { t } = useTranslation("agents");
   return (
     <>
@@ -42,6 +43,7 @@ function ProfilePanel({ form, update }: FieldsProps) {
         onChange={(description) => update({ description })}
         maxLength={120}
       />
+      <PersonalSettings detail={detail} />
     </>
   );
 }

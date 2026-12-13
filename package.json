@@ -16,12 +16,13 @@
     "vitest": "^5.1.2"
   },
   "scripts": {
-    "dev": "pnpm --filter @felis/server --filter @felis/web --parallel run dev",
+    "dev": "node apps/server/src/instance/preflight.ts && pnpm --filter @felis/server --filter @felis/web --parallel run dev",
     "test": "vitest run",
     "test:browser": "vitest run --config vitest.browser.config.ts",
     "test:live": "vitest run --config vitest.live.config.ts",
     "admin:recovery-link": "pnpm --filter @felis/server --silent run admin:recovery-link",
-    "check": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck && vitest run",
+    "check:static": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck",
+    "check": "pnpm run check:static && vitest run",
     "clean": "node scripts/clean.ts",
     "disk": "node scripts/disk.ts",
     "prepare": "lefthook install"

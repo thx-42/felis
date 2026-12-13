@@ -3,7 +3,7 @@ import { translate } from "../i18n/i18n.ts";
 import type { MemoryRow } from "./memory-store.ts";
 
 /** Budgets of what enters the prompt, in estimated tokens (D-092). */
-export const budgets = { shared: 2000, own: 1000 };
+export const budgets = { shared: 2000, own: 1000, person: 600 };
 
 const charsPerToken = 4;
 

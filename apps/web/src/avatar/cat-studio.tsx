@@ -1,11 +1,14 @@
-import { type AgentAppearance, catPalette } from "@felis/shared";
+import {
+  type AgentAppearance,
+  catPalette,
+  randomAppearance,
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import type { CatKind } from "./cat.ts";
 import { CatAvatar } from "./cat-avatar.tsx";
 import { type Trait, traitValues } from "./cat-labels.ts";
-import { randomAppearance } from "./random-appearance.ts";
 
 type Change = (appearance: AgentAppearance) => void;
 type Look = { seed: string; kind: CatKind; appearance: AgentAppearance };

@@ -95,10 +95,12 @@
     "file": "Fichier",
     "memberSince": "Membre depuis",
     "personal": {
-      "home": "Agent personnel : il te suit dans tous tes workspaces. Ses ordinateurs et ses outils restent dans celui-ci.",
-      "away": "En visite : ici il n’a ni ordinateur ni outils, et ta conversation privée avec lui s’ouvre dans son workspace.",
+      "toolsOff": "Ici, il discute sans ses outils ni ses ordinateurs.",
       "theirs": "Agent personnel de quelqu’un d’autre : tu lui parles dans les salons."
-    }
+    },
+    "allowTools": "Les autoriser",
+    "ownedBy": "Agent de <owner/>",
+    "ownerOnly": "Ne répond qu’à son propriétaire."
   },
   "navLabel": "Salons et fils",
   "spaces": {
@@ -117,7 +119,8 @@
     "pins": "Afficher ou masquer des espaces",
     "pinsHint": "Épinglés dans la barre :",
     "pinned": "épinglé",
-    "hidden": "masqué"
+    "hidden": "masqué",
+    "code": "Code"
   },
   "board": {
     "title": "Tâches",
@@ -234,7 +237,8 @@
     "temporaryThread": "Fil temporaire",
     "edit": "Modifier",
     "moveTo": "Déplacer vers",
-    "newRoomHere": "Nouveau salon ici"
+    "newRoomHere": "Nouveau salon ici",
+    "access": "Droits"
   },
   "working": "écrit ou réfléchit…",
   "muted": "Sourdine",
@@ -256,8 +260,8 @@
   },
   "heading": {
     "dm": "Message privé",
-    "threadOf": "Fil de {{name}}",
-    "threadWith": "Fil avec {{name}}"
+    "threadOf": "Session de {{name}}",
+    "threadWith": "Session avec {{name}}"
   },
   "thread": {
     "notFound": "Ce fil est introuvable. Il a peut-être été supprimé.",
@@ -267,7 +271,7 @@
     "messages": "‹ Messages"
   },
   "home": {
-    "empty": "Aucun fil pour l’instant. Créez-en un dans la colonne de gauche.",
+    "empty": "Aucun fil pour l’instant. Crées-en un dans la colonne de gauche.",
     "opening": "Ouverture du premier fil…"
   },
   "talks": {
@@ -287,6 +291,9 @@
     "agent": "Agent",
     "chief": "Chef",
     "urgent": "ligne directe @{{handle}}",
+    "personalNote": "Cet agent est personnel : seul son propriétaire peut accepter.",
+    "changeFrom": "Avant",
+    "changeTo": "Après",
     "proposedBy": "(proposé par {{name}})",
     "accept": "Accepter",
     "decline": "Refuser",
@@ -295,8 +302,9 @@
     "every": "Toutes les (minutes)",
     "from": "De",
     "to": "À",
+    "launchGoals": "Lance ses goals sans demander",
     "manages": "Peut gérer ses subordonnés",
-    "approvals": "Votre accord est demandé pour :",
+    "approvals": "Ton accord est demandé pour :",
     "approve": {
       "create": "Créer",
       "update": "Modifier",
@@ -517,7 +525,8 @@
     "tabs": {
       "notes": "Notes",
       "memory": "Mémoire",
-      "skills": "Skills"
+      "skills": "Skills",
+      "sessions": "Sessions"
     },
     "skills": {
       "listLabel": "Liste des skills",
@@ -579,9 +588,37 @@
       }
     }
   },
-  "mode": {
-    "label": "Mode",
-    "chat": "Conversation",
-    "code": "Code"
+  "face": {
+    "title": "Icône du workspace",
+    "submit": "Enregistrer",
+    "use": "Choisir",
+    "hint": "Clique pour choisir une image, un chat ou un emoji.",
+    "initials": "Initiales",
+    "image": "Image",
+    "cat": "Chat",
+    "emoji": "Emoji",
+    "pickImage": "Clique pour choisir une image sur ton ordinateur.",
+    "otherEmoji": "Un autre emoji",
+    "background": "Couleur de fond"
+  },
+  "access": {
+    "title": "Droits du salon « {{name}} »",
+    "help": "Sans règle, tout le monde voit le salon, y écrit et y envoie des fichiers ; seuls les humains le gèrent. Une règle sur une personne ou un agent l’emporte sur celle d’un rôle. Le propriétaire du workspace voit et gère toujours tous les salons, même privés.",
+    "roles": "Rôles",
+    "people": "Personnes et agents",
+    "who": "Qui",
+    "right": {
+      "view": "Voir",
+      "write": "Écrire",
+      "upload": "Fichiers",
+      "manage": "Gérer"
+    },
+    "role": {
+      "owner": "Propriétaires",
+      "member": "Membres",
+      "agent": "Agents"
+    },
+    "add": "Ajouter une règle…",
+    "remove": "Retirer"
   }
 }

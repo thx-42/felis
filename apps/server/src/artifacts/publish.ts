@@ -11,6 +11,7 @@ import { z } from "zod";
 import { artifact, artifactVersion } from "../db/artifact-schema.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { appEntry } from "./app/app-source.ts";
 import { readFiles, toSummary, writeFiles } from "./artifact-store.ts";
 
 export type ArtifactEdit = { path: string; oldText: string; newText: string };
@@ -156,7 +157,7 @@ export function checkFiles(kind: ArtifactKind, files: ArtifactFile[]): void {
     files.map((file) => [file.path, file.content]),
   );
   if (kind === "app") {
-    if (!byPath.has("index.html")) {
+    if (!byPath.has("index.html") && !byPath.has(appEntry)) {
       throw new AppError(
         "ARTIFACT_MISSING_INDEX",
         "artifacts:errors.missingIndex",
@@ -165,6 +166,17 @@ export function checkFiles(kind: ArtifactKind, files: ArtifactFile[]): void {
     return;
   }
   checkCanvas(byPath);
+}
+
+/** The files a change would publish, to look at before it is. */
+export function changedFiles(
+  db: Database,
+  artifactId: string,
+  change: ArtifactChange,
+): ArtifactFile[] {
+  return mapToFiles(
+    buildFiles(readFiles(db, artifactId, change.baseVersion), change),
+  );
 }
 
 export function publishVersion(

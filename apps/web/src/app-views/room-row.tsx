@@ -1,11 +1,13 @@
 import type { Sidebar, SidebarRoom } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
+import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
+import { lastSeen } from "../sessions/last-seen.ts";
+import { latestSession } from "../sessions/latest.ts";
 import { ButtonMenu, RightClickMenu } from "./menu.tsx";
 import { moveRoom } from "./room-api.ts";
 import { draggableAs, dropTarget } from "./room-drag.ts";
-import { type Actions, editing, roomEntries } from "./room-entries.ts";
+import { type Actions, roomEntries } from "./room-entries.ts";
 import { WorkingIcon } from "./working-icon.tsx";
 
 export const linkClass =
@@ -23,13 +25,28 @@ function RoomName({
   members: Sidebar["members"];
 }) {
   const { t } = useTranslation("rooms");
+  const { threadId: open } = useParams({ strict: false });
+  const here =
+    open === room.mainThreadId || room.threads.some(({ id }) => id === open);
+  const unread = room.threads.reduce(
+    (n, entry) => n + entry.unread,
+    room.unread,
+  );
   return (
     <Link
       to="/w/$workspaceId/t/$threadId"
-      params={{ workspaceId, threadId: room.mainThreadId }}
+      params={{
+        workspaceId,
+        threadId: latestSession(
+          [{ id: room.mainThreadId, unread: room.unread }, ...room.threads],
+          room.mainThreadId,
+          lastSeen(room.id),
+        ),
+      }}
       draggable={false}
-      className={`${linkClass} flex-1 ${room.unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}
+      className={`${linkClass} flex-1 ${here ? "bg-hover !text-ink" : ""} ${unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}
       activeProps={{ className: "bg-hover !text-ink" }}
+      {...(here && { "aria-current": "page" as const, "data-here": "" })}
     >
       <span
         aria-hidden="true"
@@ -50,48 +67,12 @@ function RoomName({
       ) : null}
       <span className="flex-1" />
       <WorkingIcon ids={room.working} members={members} />
-      {room.muted ? null : <UnreadBadge count={room.unread} />}
+      {room.muted ? null : <UnreadBadge count={unread} />}
     </Link>
   );
 }
 
-/** A thread under its room; a right click renames or deletes it. */
-function ThreadRow({
-  workspaceId,
-  thread,
-  muted,
-  members,
-  actions,
-}: {
-  workspaceId: string;
-  thread: SidebarRoom["threads"][number];
-  muted: boolean;
-  members: Sidebar["members"];
-  actions: Actions;
-}) {
-  const { id, title } = thread;
-  return (
-    <li>
-      <RightClickMenu
-        entries={editing({ type: "thread", id, name: title }, actions)}
-      >
-        <Link
-          to="/w/$workspaceId/t/$threadId"
-          params={{ workspaceId, threadId: id }}
-          draggable={false}
-          className={`${linkClass} pl-[37px] text-[13px] font-normal md:min-h-7`}
-          activeProps={{ className: "bg-hover !text-ink" }}
-        >
-          <span className="flex-1 truncate">{title}</span>
-          <WorkingIcon ids={thread.working} members={members} />
-          {muted ? null : <UnreadBadge count={thread.unread} />}
-        </Link>
-      </RightClickMenu>
-    </li>
-  );
-}
-
-/** A room and its threads, with its menu. */
+/** A room, with its menu; its sessions are listed beside the conversation. */
 export function RoomRow({
   workspaceId,
   sidebar,
@@ -135,20 +116,6 @@ export function RoomRow({
           </ButtonMenu>
         </div>
       </RightClickMenu>
-      <ul className="flex flex-col gap-0.5 pl-4">
-        {room.threads
-          .filter((thread) => !thread.temporary)
-          .map((thread) => (
-            <ThreadRow
-              key={thread.id}
-              workspaceId={workspaceId}
-              thread={thread}
-              muted={room.muted}
-              members={sidebar.members}
-              actions={actions}
-            />
-          ))}
-      </ul>
     </li>
   );
 }

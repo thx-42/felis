@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { AgentSelect } from "../picker/agent-select.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { useAnswerChange, useSaveHierarchy } from "./queries.ts";
 
 const field = "input";
@@ -142,6 +143,19 @@ function Rhythm({
         />
         {t("org.manages")}
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="accent-accent"
+          role="switch"
+          aria-checked={draft.launchGoals}
+          checked={draft.launchGoals}
+          onChange={() =>
+            setDraft({ ...draft, launchGoals: !draft.launchGoals })
+          }
+        />
+        {t("org.launchGoals")}
+      </label>
       {approve ? (
         <fieldset className="flex flex-col gap-1 pl-4 text-sm">
           <legend className="label">{t("org.approvals")}</legend>
@@ -196,19 +210,7 @@ export function AgentPanel({
           aria-label={t("org.close")}
           onClick={onClose}
         >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <CloseIcon />
         </button>
       </div>
       <form className="flex flex-col gap-3" onSubmit={submit}>

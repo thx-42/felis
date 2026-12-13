@@ -72,7 +72,10 @@
       "python": "Python",
       "rust": "Rust: Cargo",
       "c": "C / C++: CMake, clang",
-      "go": "Go"
+      "go": "Go",
+      "vue-ts": "Vue + TypeScript: Vite",
+      "react-ts": "React + TypeScript: Vite",
+      "node": "Node.js: simple server"
     }
   },
   "power": {
@@ -292,20 +295,14 @@
     "gbShort": "GB"
   },
   "code": {
-    "inbox": "Sessions",
-    "noProject": "No project yet. Create one from the Projects page.",
-    "newIn": "New session in {{name}}",
-    "newTitle": "New session · {{name}}",
-    "start": "Start",
-    "titleLabel": "Title",
-    "defaultTitle": "New session",
+    "inbox": "Conversations",
+    "newIn": "New conversation in {{name}}",
     "agentLabel": "Who works",
     "noEditor": "No agent may edit this project: give it that right in the project settings.",
-    "ownBranch": "In its own branch",
     "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
-    "pick": "Pick a session on the left, or open one with +.",
+    "pick": "Pick a conversation on the left.",
     "openAsChat": "Open as a conversation",
-    "stopped": "The project is off: turn it on from the Projects page to see its page and terminal.",
+    "stopped": "The project is off.",
     "state": {
       "merged": "merged",
       "closed": "closed",
@@ -317,9 +314,8 @@
       "terminal": "Terminal",
       "editor": "VS Code"
     },
-    "foldInbox": "Fold or open the sessions (Ctrl+B)",
-    "foldSide": "Fold or open the right column (Ctrl+Alt+B)",
-    "manage": "Manage projects",
+    "foldInbox": "Fold or open the conversations (Ctrl+B)",
+    "manage": "All projects",
     "diff": {
       "binary": "Binary file: no lines to show.",
       "over": "The session is over: its folder is gone.",
@@ -341,8 +337,6 @@
     "who": {
       "title": "Who answers",
       "agent": "The agent",
-      "model": "A bare model",
-      "apply": "Apply",
       "effort": "Effort",
       "effortNone": "Default",
       "effortLevels": {
@@ -351,8 +345,7 @@
         "high": "High",
         "xhigh": "Max"
       },
-      "hint": "A bare model works without the agent's persona, with the same rights.",
-      "as": "Answers: {{name}}"
+      "modelLabel": "Model"
     },
     "mode": {
       "label": "Mode",
@@ -387,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code is starting…",
+      "installing": "Installing VS Code on this Mac… {{percent}}%",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -397,10 +391,143 @@
     },
     "actions": "Project actions",
     "phone": {
-      "sessions": "Sessions",
+      "sessions": "Conversations",
       "chat": "Chat",
       "review": "Review"
     },
-    "projectChat": "Project conversation"
+    "projectChat": "Project conversation",
+    "back": "Back",
+    "fold": "Fold or unfold {{name}}",
+    "newSession": "New conversation",
+    "noSession": "No conversation yet.",
+    "draft": {
+      "heading": "What needs doing?",
+      "hint": "Describe the task: the conversation opens and names itself.",
+      "label": "Message to send",
+      "send": "Send",
+      "example1": "Add a navigation menu at the top of the page",
+      "example2": "Fix the home page title",
+      "example3": "Write tests for the form",
+      "example4": "Explain how the project is organized"
+    },
+    "layout": {
+      "tools": "Panes",
+      "kindOf": "Pane content: {{kind}}",
+      "splitRow": "Split to the right",
+      "splitCol": "Split below",
+      "close": "Close pane",
+      "tooSmall": "This pane is too small to split: make it larger first.",
+      "replaced": "No more room: the “{{from}}” pane became “{{to}}”.",
+      "noVm": "No computer in this workspace.",
+      "noReview": "Changes show in a code conversation.",
+      "kind": {
+        "chat": "Conversation",
+        "browser": "Browser",
+        "code": "VS Code",
+        "term": "Terminal",
+        "vm": "VM",
+        "diff": "Changes"
+      },
+      "dismiss": "Dismiss"
+    },
+    "branch": {
+      "label": "Branch",
+      "new": "New branch",
+      "current": "Current branch",
+      "currentHint": "Straight on what the project already has."
+    },
+    "setup": {
+      "starting": "Starting the project…",
+      "preparing": "Fetching the repository and setting up the template…",
+      "dependencies": "Installing packages…",
+      "failed": "The setup failed.",
+      "failedHint": "Open the terminal to run the install again (for example npm install).",
+      "logs": "Show logs"
+    },
+    "plus": {
+      "label": "Add",
+      "upload": "Image or file…",
+      "recent": "Recently modified",
+      "remove": "Remove {{name}}"
+    }
+  },
+  "newHint": "A Git repository or an empty folder",
+  "search": "Search projects",
+  "sessionCount_one": "{{count}} session",
+  "sessionCount_other": "{{count}} sessions",
+  "waitingCount_one": "{{count}} waiting for you",
+  "waitingCount_other": "{{count}} waiting for you",
+  "stats": {
+    "seconds": "{{seconds}} s",
+    "minutes": "{{minutes}} min",
+    "hours": "{{hours}} h {{minutes}}"
+  },
+  "overview": {
+    "newSession": "New session",
+    "chat": "Conversation"
+  },
+  "env": {
+    "title": "Machine",
+    "cpu": "Processor",
+    "memory": "Memory",
+    "disk": "Disk",
+    "range": {
+      "1h": "1 h",
+      "24h": "24 h",
+      "7d": "7 d"
+    },
+    "from": {
+      "1h": "1 h ago",
+      "24h": "24 h ago",
+      "7d": "7 days ago"
+    },
+    "now": "now",
+    "stoppedAt": "off at {{time}}",
+    "none": "Nothing measured yet: turn the project on.",
+    "ofCpus_one": "of {{count}} CPU",
+    "ofCpus_other": "of {{count}} CPUs",
+    "ofGb": "of {{gb}} GB",
+    "diskSay": "{{used}} GB used of {{total}} GB",
+    "diskFree": "{{free}} GB free"
+  },
+  "activity": {
+    "title": "Activity",
+    "daily": "Day by day, over 6 months",
+    "metric": {
+      "messages": "Messages",
+      "lines": "Lines of code",
+      "who": "Who worked",
+      "turns": "Agent turns",
+      "tokens": "Tokens"
+    },
+    "total": {
+      "messages": "messages",
+      "lines": "−{{removed}} lines",
+      "who": "agents on this repository",
+      "turns": "agent turns",
+      "tokens": "tokens"
+    },
+    "messages_one": "{{count}} message",
+    "messages_other": "{{count}} messages",
+    "turns_one": "{{count}} turn",
+    "turns_other": "{{count}} turns",
+    "tokens": "{{value}} tokens",
+    "record": "Busiest day: {{value}} on {{date}}",
+    "whoNote": "Each square takes the colour of whoever worked most that day.",
+    "linesOff": "Turn the project on to count lines.",
+    "nothing": "nothing",
+    "scaleFrom": "None, then from {{value}}",
+    "scaleTo": "to {{value}} a day",
+    "tokensSmall": "tokens, 14 days",
+    "fortnight": {
+      "turns": "Agent turns, 14 days",
+      "tokens": "Tokens, 14 days",
+      "lines": "Lines of code, 14 days"
+    },
+    "added": "Added",
+    "removed": "Removed",
+    "crew": "Who works",
+    "sessions": "Sessions",
+    "sessionsOpen": "Open"
   }
 }

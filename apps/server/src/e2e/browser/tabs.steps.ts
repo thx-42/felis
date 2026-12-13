@@ -19,7 +19,7 @@ const tabs = (page: Page) =>
 async function search(page: Page, text: string): Promise<void> {
   await page.keyboard.press("ControlOrMeta+k");
   const input = page.getByPlaceholder(
-    "Chercher un salon, un agent, une fonctionnalité…",
+    "Rechercher partout : sessions, projets, tâches, agenda…",
   );
   await input.fill(text);
 }

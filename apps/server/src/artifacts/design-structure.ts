@@ -209,10 +209,15 @@ export function applyStructures(html: string, ops: StructureOp[]): string {
   return render(document);
 }
 
+/** The text a page shows: boards are kept as written, `&amp;` included. */
+function shown(source: string): string {
+  return DomUtils.textContent(parseDocument(source)).trim();
+}
+
 function layerName(element: Element): string {
-  const named = element.attribs["data-name"]?.trim();
+  const named = shown(element.attribs["data-name"] ?? "");
   if (named) return named;
-  const text = DomUtils.textContent(element).replace(/\s+/g, " ").trim();
+  const text = shown(DomUtils.textContent(element).replace(/\s+/g, " "));
   return text ? text.slice(0, 40) : element.name;
 }
 

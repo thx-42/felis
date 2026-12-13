@@ -8,6 +8,7 @@ import { AppError } from "../errors.ts";
 import { boatMachineOf } from "../machines/vm/boat-machine.ts";
 import { cloneIfNeeded } from "./project-clone.ts";
 import { touchProject } from "./project-life.ts";
+import { noteSetup } from "./project-setup.ts";
 import { toProject } from "./project-store.ts";
 import { installToolchain } from "./project-toolchain.ts";
 import { requireWorkspaceRoom } from "./workspace-limits.ts";
@@ -127,6 +128,7 @@ export async function startProject(
     setState(db, row.id, result.state === "running" ? "running" : "error");
     if (result.state === "running") {
       touchProject(db, row.id);
+      await noteSetup(link, row.id, "preparing", "", starter?.logger);
       await cloneIfNeeded(link, toProject(row), starter?.logger);
       await installToolchain(link, row.id, starter?.logger);
     }

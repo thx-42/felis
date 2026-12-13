@@ -1,10 +1,12 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
+import { usesAnAppWithAServer } from "./app-server.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
 import * as design from "./design.steps.ts";
+import { makesACardAGoal, reachesAGoal } from "./goals.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
@@ -60,6 +62,10 @@ function memorySteps(world: () => World): void {
     design.editsADesign(world()));
   test("artifacts: a page broken at run time handed back to fix", () =>
     artifacts.handsBackABrokenPage(world()));
+  test("artifacts: a blank design and an app, from their page", () =>
+    artifacts.createsFromThePage(world()));
+  test("artifacts: a compiled app and its own server", () =>
+    usesAnAppWithAServer(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every
@@ -95,6 +101,10 @@ function proactiveSteps(world: () => World): void {
     tasks.hidesASpace(world()));
   test("slice 12. a card named with # in a conversation", () =>
     tasks.mentionsACard(world()));
+  test("slice 21. a goal launched, answered, checked and reached", () =>
+    reachesAGoal(world()));
+  test("slice 21. a card made a goal leaves the to-do", () =>
+    makesACardAGoal(world()));
   test("slice 5, 3. a webhook sensor and the notifications", () =>
     proactive.addsASensor(world()));
 }

@@ -1,6 +1,7 @@
 import { t } from "../i18n.ts";
 import { channels } from "../launcher-api.ts";
 import type { AppWindow } from "./app-window.ts";
+import { instanceLabel } from "./instance-label.ts";
 import { useInstance } from "./instance-session.ts";
 import type { InstanceStore } from "./instances.ts";
 import { logger } from "./log.ts";
@@ -13,12 +14,19 @@ export class InstanceShell {
   #origin: string | undefined;
   #token: string | undefined;
   #online = false;
+  #shown = { name: "", place: "" };
+  readonly #isLocal: (origin: string) => Promise<boolean>;
   /** The instance page has finished loading since it was opened. */
   loaded = false;
   /** The instance refused the token: the launcher asks to sign in again. */
   onSignedOut: (host: string) => void = () => {};
 
-  constructor(view: AppWindow, store: InstanceStore) {
+  constructor(
+    view: AppWindow,
+    store: InstanceStore,
+    isLocal: (origin: string) => Promise<boolean>,
+  ) {
+    this.#isLocal = isLocal;
     this.#view = view;
     this.#store = store;
     view.strip.webContents.on("did-finish-load", () =>
@@ -64,6 +72,7 @@ export class InstanceShell {
     this.#origin = origin;
     this.#token = token;
     this.loaded = false;
+    this.#shown = await instanceLabel(origin, await this.#isLocal(origin));
     useInstance({ origin, token });
     this.onInstance(origin);
     this.#status(false);
@@ -114,7 +123,8 @@ export class InstanceShell {
   #status(online: boolean): void {
     this.#online = online;
     const label = t(online ? "titlebar.online" : "titlebar.offline");
-    const status: StripStatus = { host: this.host ?? "", online, label };
+    const shown = this.#token ? this.#shown : { name: "", place: "" };
+    const status: StripStatus = { ...shown, online, label };
     this.#view.strip.webContents.send(stripChannel, status);
   }
 }

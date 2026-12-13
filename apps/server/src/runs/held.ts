@@ -1,5 +1,6 @@
 import type { Delivery, Locale } from "@felis/shared";
 import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
+import { maySteer } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -82,8 +83,15 @@ export function releaseHeld(db: Database, runId: string): boolean {
 /** A waiting message its author sends now: the run reads it at its next step. */
 export function sendNow(
   db: Database,
-  input: { messageId: string; authorMemberId: string },
+  input: { messageId: string; authorMemberId: string; userId: string },
 ): boolean {
+  const during = db
+    .select({ runId: message.duringRunId })
+    .from(message)
+    .where(eq(message.id, input.messageId))
+    .get()?.runId;
+  // Someone else's message keeps waiting for its own answer (D-229).
+  if (during && !maySteer(db, during, input.userId)) return false;
   const changed = db
     .update(message)
     .set({ delivery: "now" })

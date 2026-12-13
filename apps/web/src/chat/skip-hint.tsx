@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 
 /** A question waits: × or Escape passes it, and the agent is told. */
 export function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
@@ -23,7 +24,7 @@ export function SkipHint({ onSkip }: { onSkip: () => Promise<void> }) {
         title={t("composer.skipTitle")}
         onClick={() => void onSkip()}
       >
-        ×
+        <CloseIcon size={14} />
       </Button>
     </div>
   );

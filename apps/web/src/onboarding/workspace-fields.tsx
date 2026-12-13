@@ -3,29 +3,24 @@ import {
   localeFlags,
   localeNames,
   locales,
-  WORKSPACE_COLORS,
   type Workspace,
   workspaceSchema,
 } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type CSSProperties, useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { lookOf, startingChoice } from "../app-views/face-choice.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
+import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
 import { Input } from "../ui/input.tsx";
-import {
-  buildWorkspaceBody,
-  defaultIcon,
-  detectedTimeZone,
-  iconInput,
-  timeZones,
-} from "./form.ts";
+import { Select } from "../ui/select.tsx";
+import { FacePicker } from "./face-picker.tsx";
+import { buildWorkspaceBody, detectedTimeZone, timeZones } from "./form.ts";
 
 const zones = timeZones();
 
 const fieldClass = "field label";
-
-const selectClass = "input";
 
 function WorkspaceOptions({
   locale,
@@ -41,88 +36,68 @@ function WorkspaceOptions({
   const { t } = useTranslation("onboarding");
   return (
     <>
-      <label htmlFor="workspace-locale" className={fieldClass}>
+      <div className={fieldClass}>
         {t("workspace.localeLabel")}
-        <select
-          id="workspace-locale"
+        <Select
+          label={t("workspace.localeLabel")}
           value={locale}
-          onChange={(event) => onLocale(event.target.value)}
-          className={selectClass}
-        >
-          {locales.map((option) => (
-            <option key={option} value={option}>
-              {localeFlags[option]} {localeNames[option]}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label htmlFor="workspace-timezone" className={fieldClass}>
+          options={locales.map((option) => ({
+            id: option,
+            label: `${localeFlags[option]} ${localeNames[option]}`,
+          }))}
+          onChange={onLocale}
+        />
+      </div>
+      <div className={fieldClass}>
         {t("workspace.timezoneLabel")}
-        <select
-          id="workspace-timezone"
+        <Select
+          label={t("workspace.timezoneLabel")}
           value={timezone}
-          onChange={(event) => onTimezone(event.target.value)}
-          className={selectClass}
-        >
-          {zones.map((zone) => (
-            <option key={zone} value={zone}>
-              {zone}
-            </option>
-          ))}
-        </select>
-      </label>
+          options={zones.map((zone) => ({ id: zone, label: zone }))}
+          onChange={onTimezone}
+        />
+      </div>
     </>
   );
 }
 
-/** The eight colours a workspace may take, faded behind its name. */
-function ColorChoice({
-  value,
-  onChange,
-}: {
-  value: string;
-  onChange: (color: string) => void;
-}) {
-  const { t } = useTranslation("onboarding");
-  return (
-    <fieldset className="field border-0 p-0">
-      <legend className="label mb-1.5">{t("workspace.colorLabel")}</legend>
-      <div className="flex flex-wrap gap-2">
-        {WORKSPACE_COLORS.map((color) => (
-          <button
-            key={color}
-            type="button"
-            aria-label={color}
-            aria-pressed={color === value}
-            onClick={() => onChange(color)}
-            style={{ background: color }}
-            className="size-7 rounded-full aria-pressed:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--ink)]"
-          />
-        ))}
-      </div>
-    </fieldset>
-  );
-}
-
 /** What is typed for a new workspace, and its creation. */
-export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
+export function useWorkspaceForm(
+  onCreated: (workspace: Workspace) => unknown,
+  options: { takeSpaceProviders?: boolean } = {},
+) {
   const [name, setName] = useState("");
-  const [icon, setIcon] = useState("");
   const [locale, setLocale] = useState<string>(currentLocale);
   const [timezone, setTimezone] = useState(detectedTimeZone);
-  const [color, setColor] = useState<string>(WORKSPACE_COLORS[0]);
+  const [face, setFace] = useState(() => startingChoice());
   const queryClient = useQueryClient();
-  const preview = icon.trim() || defaultIcon(name);
+  // A photo that fails to upload is retried on the workspace already created.
+  const created = useRef<Workspace>(undefined);
   const mutation = useMutation({
     mutationFn: async () => {
-      const body: CreateWorkspace = buildWorkspaceBody({
-        name,
-        icon: preview,
-        locale,
-        timezone,
-        color,
-      });
-      return api("/api/workspaces", workspaceSchema, { body });
+      if (created.current === undefined) {
+        const { icon, cat, color } = lookOf(face);
+        const body: CreateWorkspace = {
+          ...buildWorkspaceBody({
+            name,
+            icon,
+            ...(cat && { cat }),
+            locale,
+            timezone,
+            color,
+          }),
+          ...options,
+        };
+        created.current = await api("/api/workspaces", workspaceSchema, {
+          body,
+        });
+      }
+      const workspace = created.current;
+      if (face.kind === "image" && face.photo !== undefined) {
+        const { file, area } = face.photo;
+        await uploadWorkspacePhoto(workspace.id, file, area);
+      }
+      return workspace;
     },
     onSuccess: async (workspace) => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
@@ -132,15 +107,12 @@ export function useWorkspaceForm(onCreated: (workspace: Workspace) => unknown) {
   return {
     name,
     setName,
-    icon,
-    setIcon,
     locale,
     setLocale,
     timezone,
     setTimezone,
-    color,
-    setColor,
-    preview,
+    face,
+    setFace,
     mutation,
   };
 }
@@ -151,31 +123,11 @@ export function WorkspaceFields({
   form: ReturnType<typeof useWorkspaceForm>;
 }) {
   const { t } = useTranslation("onboarding");
-  const { name, icon, preview } = form;
+  const { name } = form;
   const [options, setOptions] = useState(false);
   return (
     <>
-      <div className="flex items-end gap-3">
-        <span
-          aria-hidden="true"
-          style={{ "--ws": form.color } as CSSProperties}
-          className="relative grid size-14 shrink-0 place-items-center overflow-hidden rounded-md bg-raised text-2xl font-semibold text-ink shadow-[inset_0_0_0_1.5px_var(--ws)]"
-        >
-          <span className="fade fade-down o-40 h-14 [--fade:var(--ws)]" />
-          <span className="relative">{preview}</span>
-        </span>
-        <label htmlFor="workspace-icon" className={`${fieldClass} flex-1`}>
-          {t("workspace.iconLabel")}
-          <Input
-            id="workspace-icon"
-            value={icon}
-            onChange={(event) => form.setIcon(iconInput(event.target.value))}
-            autoComplete="off"
-            placeholder={defaultIcon(name)}
-            className="font-normal"
-          />
-        </label>
-      </div>
+      <FacePicker name={name} face={form.face} onChange={form.setFace} />
       <label htmlFor="workspace-name" className={fieldClass}>
         {t("workspace.nameLabel")}
         <Input
@@ -188,7 +140,6 @@ export function WorkspaceFields({
           className="font-normal"
         />
       </label>
-      <ColorChoice value={form.color} onChange={form.setColor} />
       {options ? (
         <WorkspaceOptions
           locale={form.locale}

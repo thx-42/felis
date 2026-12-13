@@ -1,5 +1,6 @@
 import { totpNow } from "@felis/shared";
 import { eq } from "drizzle-orm";
+import { seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { safe, safeItem, safeUse } from "../db/schema.ts";
@@ -32,9 +33,11 @@ export const agentFields = {
 
 /**
  * The items an agent may use in this run (D-097): those given to it, from a
- * shared vault, or from the personal vault of the human who asked.
+ * shared vault, or from the personal vault of the human who asked. A personal
+ * agent away from home uses none: its tools follow it, no login does (D-229).
  */
 export function agentItems(db: Database, job: Job): ItemRow[] {
+  if (seatOf(db, job.agentMemberId)?.away) return [];
   const { requester } = enteredRun(db, job);
   const rows = db
     .select({ item: safeItem, kind: safe.kind, owner: safe.ownerUserId })

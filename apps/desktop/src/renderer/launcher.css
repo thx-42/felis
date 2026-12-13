@@ -68,21 +68,38 @@ body {
   justify-content: center;
   gap: 18px;
   padding: 48px;
-  background: radial-gradient(
-    110% 80% at 30% 20%,
-    #1c2a63 0%,
-    #101633 50%,
-    #0a0b12 100%
-  );
+  position: relative;
+  overflow: hidden;
+  background: #0a0b12;
 }
-#side-cat {
-  filter: drop-shadow(0 12px 30px rgb(91 116 240 / 0.45));
+/* The web app's ordered dither, in place of a smooth gradient (D-147). */
+.side::before,
+.side::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: #5b74f0;
+  mask-repeat: no-repeat;
 }
-.wordmark {
-  font-size: 34px;
-  font-weight: 650;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
+.side::before {
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 480px;
+  opacity: 0.35;
+  mask-image: url("../../dist/fade-corner-480.png");
+}
+.side::after {
+  width: 480px;
+  height: 480px;
+  right: -240px;
+  bottom: -240px;
+  opacity: 0.22;
+  mask-image: url("../../dist/fade-radial-480.png");
+}
+.side > * {
+  position: relative;
+  z-index: 1;
 }
 .form {
   flex: 1;

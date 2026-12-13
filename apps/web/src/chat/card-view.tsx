@@ -1,10 +1,13 @@
 import type { Card } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
+import { AgentCardView } from "./agent-card.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
+import { QuestionBlock } from "./question-block.tsx";
 import { UiCardView } from "./ui-card.tsx";
 
 export type CardContext = {
@@ -25,10 +28,8 @@ export function CardView({
   context: CardContext;
 }) {
   const { t } = useTranslation("chat");
-  // The answers sit on the input: the message only keeps the question.
-  if (card.kind === "choices") {
-    return <p className="mt-1 text-md">{card.question}</p>;
-  }
+  // The answers sit on the input: the message only shows the question.
+  if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text; the hand-over sits on the input.
   if (card.kind === "handover") return null;
   if (card.kind === "ui") {
@@ -57,6 +58,21 @@ export function CardView({
         messageId={context.messageId}
       />
     );
+  }
+  if (card.kind === "agent") {
+    if (context.workspaceId === undefined) return null;
+    return (
+      <AgentCardView
+        card={card}
+        workspaceId={context.workspaceId}
+        messageId={context.messageId}
+        proposerAgentId={context.agentId}
+      />
+    );
+  }
+  if (card.kind === "goal") {
+    if (context.workspaceId === undefined) return null;
+    return <GoalCardView card={card} workspaceId={context.workspaceId} />;
   }
   if (card.kind === "workflow") {
     if (context.workspaceId === undefined) return null;

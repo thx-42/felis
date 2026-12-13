@@ -42,7 +42,9 @@
     "checkpointUnknown": "检查点 {{n}} 不存在：请从该会话的轮次列表中选择一个。",
     "diffScope": "未知的 diff 范围：请选择“turn”“uncommitted”“commits”或“branch”，并指定从 1 开始的完整轮次编号。",
     "sessionUncommitted": "会话中有未提交的工作，合并会将其销毁。请先提交，再合并。",
-    "sessionWorking": "智能体仍在此会话中工作。请等待其回合结束或将其停止，然后合并。"
+    "sessionWorking": "智能体仍在此会话中工作。请等待其回合结束或将其停止，然后合并。",
+    "sessionBranchUnknown": "分支 {{branch}} 不存在：请从列表中选择。",
+    "sessionBranchCurrent": "分支 {{branch}} 是项目当前的分支：请在当前分支上打开对话。"
   },
   "preview": {
     "expired": "此预览已过期。请在 Felis 中从项目的浏览器重新打开。",

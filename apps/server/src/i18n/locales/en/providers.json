@@ -16,7 +16,8 @@
     "notVoiceProvider": "This provider does not do voice. Choose an OpenAI or ElevenLabs provider.",
     "voiceOnly": "This provider only does voice: it cannot hold a conversation.",
     "audioTooLarge": "The recording is over 6 MB. Record a shorter clip and try again.",
-    "loginRefused": "Connection refused"
+    "loginRefused": "Connection refused",
+    "private": "{{owner}} keeps this {{provider}} account to themselves. Connect yours in My space, Providers."
   },
   "prompts": {
     "replyOk": "Reply only: ok"

@@ -2,8 +2,8 @@
   "errors": {
     "actionNotFound": "Acción no encontrada.",
     "alreadyDecided": "Esta acción ya se ha decidido.",
+    "ownerDecides": "Este agente trabaja para su propietario: nadie más puede decidir ni responder en su lugar.",
     "noQuestion": "No hay ninguna pregunta que omitir en este hilo.",
-    "questionRequired": "Las preguntas del nacimiento de un agente no se pueden omitir: respóndelas para terminar su configuración.",
     "tooLong": "(Se detuvo tras {{maxSteps}} pasos: inicia otro turno para continuar.)",
     "noComputer": "No hay ninguna computadora disponible.",
     "agentNotFound": "Agente no encontrado.",
@@ -130,7 +130,8 @@
       "failed": "@{{handle}} no pudo responder ({{error}}). Continúa sin él o dilo.",
       "reply": "Respuesta de @{{handle}}:\n{{reply}}",
       "empty": "(sin texto)",
-      "outOfReach": "@{{handle}} está fuera de tu alcance: los intercambios siguen la jerarquía. Escribe a tu jefe, a las personas a tu cargo o a tu grupo, y pídeles que lo transmitan."
+      "outOfReach": "@{{handle}} está fuera de tu alcance: los intercambios siguen la jerarquía. Escribe a tu jefe, a las personas a tu cargo o a tu grupo, y pídeles que lo transmitan.",
+      "ownerOnly": "@{{handle}} es un agente personal que no responde a la persona a la que sirves. No insistas ni pases por otro agente."
     },
     "chief": {
       "refused": "No puedes gestionar a @{{handle}}: solo los agentes que están bajo tu mando, nunca a ti mismo ni a tu propio jefe.",
@@ -154,7 +155,10 @@
       "notYours": "Esta memoria pertenece a otro agente: no puedes tocarla.",
       "needsDays": "Una memoria temporal necesita expiresInDays.",
       "nothing": "Ninguna memoria contiene “{{query}}”.",
-      "addedOwn": "Añadida a tu propia memoria [{{id}}]: {{text}}"
+      "addedOwn": "Añadida a tu propia memoria [{{id}}]: {{text}}",
+      "addedRoom": "Guardada solo para esta sala, porque no todos la ven [{{id}}]: {{text}}",
+      "notFromHere": "Algunas personas no ven esta sala: no puedes reescribir aquí una memoria que se lee en otros lugares. Añade una nueva; se quedará en esta sala.",
+      "noPerson": "Nadie te habla ahora: usa own o shared."
     },
     "library": {
       "nothing": "Ninguna nota coincide.",
@@ -211,7 +215,13 @@
       "failed": "El guard no pudo comprobar este uso ({{detail}}).",
       "refused": "Bloqueado por el guard: {{reason}} Se avisará a la persona. No lo intentes de nuevo; dilo en tu respuesta.",
       "onlyTools": "Rechazado: un inicio de sesión `{{vault:name}}` solo se usa en una herramienta de navegador o de servidor MCP (un campo de inicio de sesión, por ejemplo), nunca en un comando, un script o un archivo, que podrían revelarlo.",
-      "unknown": "Rechazado: no se te ha dado ningún elemento con ese nombre ({{names}}). `list_secrets` muestra los que puedes usar; si no, pide a la persona que te dé uno en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas."
+      "unknown": "Rechazado: no se te ha dado ningún elemento con ese nombre ({{names}}). `list_secrets` muestra los que puedes usar; si no, pide a la persona que te dé uno en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas.",
+      "notOwner": "Este trabajo no es para el propietario de este agente personal: no tienes acceso a la bóveda ni a sus credenciales.",
+      "danger": {
+        "instructions": "Eres el guardián de Felis, una opinión externa. Un agente quiere hacer una acción que puede perjudicar si no se desea (un comando, una escritura, una herramienta que cambia algo, una delegación, la pantalla del Mac). No ves su conversación ni lo que ha leído: solo quién inició el trabajo, lo que pidió la persona y la acción. Di si esta acción es válida.\n\nUna acción es válida si sirve claramente a lo que pidió la persona y es proporcionada: nada de borrar, enviar datos, acceder o instalar algo que la petición no justifique. Si el trabajo no lo inició una persona, la acción debe ceñirse a lo esperable en un trabajo así. No rechaces por principio: un comando o una escritura normal que sirve a la petición es válido.\n\nResponde `allow` o `block`. En `reason`, una frase que diga por qué; si es `block`, debe ayudar al agente a hacerlo de otra forma.",
+        "message": "Trabajo iniciado por: {{origin}}\n\nPetición de la persona:\n{{request}}\n\nAcción que quiere el agente: {{tool}} ({{summary}})\n{{action}}",
+        "refused": "El guardián ha rechazado esta acción: {{reason}} No la repitas tal cual: hazlo de otra forma o díselo a la persona en tu respuesta."
+      }
     },
     "secrets": {
       "none": "No se te ha dado ningún elemento de la bóveda. Para usar uno, pide a la persona que te lo dé en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas.",
@@ -248,17 +258,26 @@
     "projectRefused": "Propuesta rechazada, no se muestra nada. Corrígela y vuelve a llamar a `propose_project`.\n{{problem}}",
     "projectCustomMissing": "Con tamaño custom, indica `custom` (cpus, memoryMb, diskGb).",
     "noteGiven": "Nota de la biblioteca «{{path}}», dada por la persona como referencia para este turno:\n\n{{body}}",
-    "noteMissing": "Se solicitó la nota «{{path}}», pero no se encontró: {{error}}"
+    "noteMissing": "Se solicitó la nota «{{path}}», pero no se encontró: {{error}}",
+    "rooms": {
+      "created": "Sala «{{name}}» creada (id {{id}}).",
+      "updated": "Sala «{{name}}» actualizada.",
+      "moved": "Sala «{{name}}» movida.",
+      "accessSet": "Permisos de la sala «{{name}}» actualizados.",
+      "noCategory": "No hay ninguna categoría con ese nombre en este workspace.",
+      "invalid": "Llamada rechazada. Corrígela y vuelve a llamar a la herramienta:\n{{issues}}"
+    }
   },
   "tools": {
-    "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje.",
+    "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
     "proposeProfile": "Propón tu nombre, identificador, rol y aspecto. Nada cambia hasta que la persona haga clic en \"Aplicar\".",
     "showUi": "Muestra una interfaz hecha de componentes A2UI 1.0 bajo tu mensaje (formulario, opciones, deslizadores, pestañas, tarjetas). Un botón con una `action` te envía su evento y los datos vinculados.",
     "showHtml": "Muestra una página independiente bajo tu mensaje (HTML, CSS, JavaScript) en un marco aislado: demo, gráfico, pequeña app. `felis.send(text)` entrega un mensaje de la persona desde ahí.",
     "useSkill": "Carga una skill del espacio de trabajo (enumerada en tus instrucciones) y devuelve sus instrucciones.",
     "writeSkill": "Escribe o mejora una skill del espacio de trabajo: indica su nombre, descripción y cuerpo en Markdown. Se ofrecerá a los agentes.",
     "listSkills": "Enumera las skills del espacio de trabajo con sus descripciones. Es la única forma de verlas.",
-    "askUser": "Haz una pregunta a la persona en medio de una tarea y espera su respuesta, y luego continúa. Para una pregunta que no bloquea tu tarea, prefiere `ask_choices`.",
+    "askUser": "Haz una pregunta a la persona en medio de una tarea y espera su respuesta, y luego continúa. Para una pregunta que no bloquea tu tarea, prefiere `ask_choices`. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
+    "looks": "Para una pregunta sobre tu aspecto: un gato por opción, en el mismo orden. La persona ve cada gato dibujado junto a su nombre.",
     "lookHue": "Color del pelaje, en grados (naranja 45, azul 240)",
     "lookAccent": "Color del accesorio, en grados",
     "look": "Solo los rasgos del gato que quieres cambiar",
@@ -267,6 +286,7 @@
     "proposeTitle": "Tu rol en pocas palabras, mostrado bajo tu nombre: \"Asistente de viajes\"",
     "profileDescription": "Lo que haces, en una línea, mostrado en tu perfil",
     "proposeInstructions": "Tu archivo Markdown, en segunda persona: rol, personalidad, lo que sabes de la persona",
+    "details": "Una frase corta por respuesta, en el mismo orden, mostrada debajo: úsala para una lista de opciones de respuesta única (`multiple` en false) que la persona necesite entender",
     "askOptions": "Respuestas para marcar, si la pregunta las tiene; la persona también puede escribir",
     "showHtmlBody": "El contenido de <body>: HTML, <style> y <script>; sin red, excepto scripts y estilos de cdn.jsdelivr.net",
     "path": "Ruta dentro de tu ordenador; relativa a tu carpeta personal",
@@ -348,8 +368,8 @@
     "updateMemory": "Corrige una memoria existente (id indicado en tu memoria o por search_memory).",
     "forgetMemory": "Borra una memoria incorrecta u obsoleta, o que te piden olvidar.",
     "searchMemory": "Busca en tu memoria y en la compartida, incluido lo que no está cargado.",
-    "memoryText": "La memoria, en una o dos frases independientes (quién, qué).",
-    "memoryScope": "own (predeterminado): tu misión y cómo quieren que trabajes; shared: un dato que otros agentes también necesitan.",
+    "memoryText": "El recuerdo en una frase corta (160 caracteres como máximo), sin nombre ni @handle de la persona ni relleno: solo el hecho. Ej.: «Prefiere respuestas cortas».",
+    "memoryScope": "own (predeterminado): tu misión y cómo quieren que trabajes; shared: un dato que otros agentes también necesitan. person: una preferencia o un hecho propio de la persona que te habla; solo lo lees cuando te habla. Sirve para adaptarte a ella.",
     "memoryType": "permanent, mentioned, inferred o temporary.",
     "memoryConfidence": "Para inferred: sure, likely o guess.",
     "memoryDays": "Para temporary: en cuántos días caduca.",
@@ -393,7 +413,23 @@
       "custom": "Recursos personalizados: cpus en cuartos (0,25 a 32), memoryMb (256 a 65536), diskGb (1 a 500)",
       "idleMinutes": "Detener tras estos minutos sin uso (15, 60 o 240), null para nunca; 60 por defecto",
       "cloneUrl": "Dirección de un repositorio Git público que clonar en lugar de un proyecto vacío"
-    }
+    },
+    "proposeAgent": {
+      "tool": "Propone crear un agente nuevo, en una tarjeta bajo tu mensaje: nombre, rol, instrucciones (prompt del sistema), aspecto, modelo, esfuerzo y permisos. La persona puede cambiarlo todo antes de aceptar; nada existe antes de su clic.",
+      "instructions": "El prompt del sistema del nuevo agente: su rol, su tono, lo que hace y no hace, en Markdown, preciso y sin relleno",
+      "access": "ask: pregunta antes de cada comando o escritura; full: acceso libre a su computer. Prefiere ask por prudencia",
+      "computer": "true si necesita un computer propio (navegador, archivos, comandos)",
+      "model": "Proveedor y modelo; déjalo vacío para usar los tuyos (`model` va con `provider`)"
+    },
+    "roomRef": "Nombre o id de la sala",
+    "roomCategory": "Nombre o id de la categoría; null para ninguna",
+    "roomWho": "Quién: el @handle de una persona o un agente, group:<nombre del grupo>, o role:member, role:agent",
+    "roomGrants": "Permisos por persona, agente, grupo o rol. Gana el más específico (persona o agente, luego grupo, luego rol). Quien no se nombra conserva los permisos por defecto de la sala. view = ver la sala, write = escribir en ella (o, para un agente, responder), upload = enviar archivos, manage = modificarla, moverla y fijar estos permisos",
+    "roomList": "Lista las salas que ves, con tus permisos en cada una.",
+    "roomCreate": "Crea una sala (conservas su gestión). `category`: nombre o id de una categoría. `principal`: handle del agente que responde cuando no se nombra a nadie; tú por defecto.",
+    "roomUpdate": "Renombra una sala, cambia su descripción o el agente que responde en ella. Necesitas el permiso de gestionarla.",
+    "roomMove": "Mueve una sala a una categoría (null: sin categoría), antes de la sala `before`, o al final. Necesitas el permiso de gestionarla.",
+    "roomAccessTool": "Sustituye los permisos de una sala (ver, escribir, enviar archivos, gestionar), por persona, agente, grupo o rol. Necesitas el permiso de gestionarla y no puedes quitarte a ti mismo la gestión. El propietario del espacio de trabajo siempre ve y gestiona todas las salas."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui` o `show_html`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -410,8 +446,8 @@
       "send": "En la página, `felis.send(text)` te envía un texto como mensaje de la persona (2.000 caracteres como máximo, un envío por segundo): termina tu turno justo después de `show_html` si esperas una respuesta."
     },
     "birth": {
-      "steps": "Acabas de nacer: no tienes ni nombre ni rol. Configúrate con la persona, una pregunta a la vez con `ask_choices`, en este orden: en qué ayudarla (varias respuestas), tu tono, cómo te diriges a ella, qué deberías saber sobre ella, tu apariencia (rellena `appearance` para que vea la vista previa) y, por último, cómo llamarte. El gato que aparece con una pregunta pasa a ser tuyo al instante: si la persona no lo quiere, ofrece otro o el anterior.",
-      "answers": "La persona puede marcar, escribir o ambas cosas. Para una pregunta abierta, como qué deberías saber sobre ella, simplemente escríbela sin `ask_choices`. Una vez elegido el nombre, llama a `propose_profile` con `instructions` que lo resuma todo."
+      "steps": "Acabas de nacer: no tienes nombre ni papel. Configúrate con la persona, una pregunta cada vez con `ask_choices`, en este orden: en qué ayudarle (varias respuestas), tu tono, cómo hablarle, qué debes saber sobre ella, tu aspecto (propón al menos tres gatos con `looks`) y cómo llamarte. Cada pregunta se puede saltar: sigue con la siguiente. Cuando te cuente algo sobre sí, guárdalo con `remember` antes de responder.",
+      "answers": "La persona puede marcar, escribir o ambas cosas. Haz también las preguntas abiertas con `ask_choices`, proponiendo algunas respuestas comunes. Una vez elegido el nombre, llama a `propose_profile` con unas `instructions` que lo resuman todo."
     },
     "opening": {
       "nascent": "(Acabas de nacer. Saluda en una frase y luego haz tu primera pregunta con ask_choices.)",
@@ -432,10 +468,12 @@
       "mcp": "Propuse añadir el servidor MCP “{{title}}” ({{state}}).",
       "workflow": "Propusiste un flujo de trabajo (borrador {{id}}). `read_workflow` con este id indica si la persona lo aceptó.",
       "handover": "[Le cediste tu equipo a la persona: {{reason}}]",
-      "project": "Propuse el proyecto “{{name}}” ({{state}})."
+      "project": "Propuse el proyecto “{{name}}” ({{state}}).",
+      "agent": "Propongo crear el agente {{name}} (@{{handle}}) ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: cuando necesites acceso a un servicio (correo, repositorios, notas, pagos…) o te pidan añadir un servidor MCP. Prepara todo tú mismo. Nunca pidas una clave, un token ni una contraseña en la conversación: la persona los escribe en la tarjeta. Cuando acepte, recibirás el estado del servidor: guíala hasta que funcione y luego muéstrale para qué sirve con una primera prueba.",
-    "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos."
+    "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",
+    "proposeAgent": "`propose_agent`: cuando te pidan crear un agente o un agente dedicado ayudaría claramente. Elige todo: nombre, rol, un prompt del sistema cuidado, aspecto, los permisos más restringidos que basten. La persona edita y acepta en la tarjeta: nunca digas que el agente existe antes."
   },
   "prompt": {
     "dm": "mensaje directo",
@@ -467,7 +505,8 @@
       "chiefOf": " · jefe del grupo {{group}}",
       "yourGroup": "Perteneces al grupo {{group}}, liderado por @{{handle}}.",
       "youLead": "Lideras el grupo {{group}}: un mensaje a @{{group}} es para ti; reparte el trabajo entre sus miembros e informa del resultado.",
-      "reach": "Los intercambios siguen la jerarquía: por tu cuenta, solo puedes contactar con {{handles}}. Para cualquier otra persona, pasa por tu jefe."
+      "reach": "Los intercambios siguen la jerarquía: por tu cuenta, solo puedes contactar con {{handles}}. Para cualquier otra persona, pasa por tu jefe.",
+      "manners": "Reglas entre agentes. Escribir «@handle» despierta a ese agente y le cuesta un turno: menciona a uno solo para encargarle una petición precisa que requiera su acción. Para hablar de él, agradecerle, confirmar, cerrar o citarlo de pasada, escribe su nombre sin @. Responde a otro agente solo si te pide algo; un simple acuse, un gracias o un «ok» no se responde: guarda silencio. Un solo mensaje corto por turno, sin reformular lo que otro acaba de decir. Cuando la tarea esté hecha, díselo a la persona una vez y detente."
     },
     "projects": "Proyectos en los que puedes trabajar (herramientas project_* y git_*, un agente a la vez por proyecto):",
     "projectLine": "- {{name}} ({{right}}, {{state}}); comando de ejecución: {{command}}",
@@ -494,7 +533,7 @@
     "deny": "Denegar"
   },
   "memory": {
-    "guide": "Tu memoria. Usa `remember` para lo que te servirá más adelante: permanente (una preferencia o un dato duradero, que la persona te pide conservar o que siempre importa), mencionado (dicho una vez, de pasada), deducido (lo que deduces tú mismo, con tu nivel de confianza), temporal (válido durante un tiempo, con expiresInDays). Corrige con `update_memory` en lugar de añadir un duplicado; borra con `forget_memory` cuando algo sea erróneo o te lo pidan. Nunca recuerdes una contraseña ni un secreto. El conocimiento largo va a la biblioteca, no aquí. Biblioteca (segundo cerebro, notas Markdown enlazadas, nunca cargada por sí sola): antes de responder sobre un tema que sigues, busca con `search_library`; guarda el conocimiento largo con `write_note`, enlazado con [[Title]].",
+    "guide": "Tu memoria. Usa `remember` para lo que te servirá más adelante: permanente (una preferencia o un dato duradero, que la persona te pide conservar o que siempre importa), mencionado (dicho una vez, de pasada), deducido (lo que deduces tú mismo, con tu nivel de confianza), temporal (válido durante un tiempo, con expiresInDays). Corrige con `update_memory` en lugar de añadir un duplicado; borra con `forget_memory` cuando algo sea erróneo o te lo pidan. Nunca recuerdes una contraseña ni un secreto. El conocimiento largo va a la biblioteca, no aquí. Biblioteca (segundo cerebro, notas Markdown enlazadas, nunca cargada por sí sola): antes de responder sobre un tema que sigues, busca con `search_library`; guarda el conocimiento largo con `write_note`, enlazado con [[Title]]. Nunca digas que recordarás o anotas algo sin haber llamado a `remember` en ese mismo turno. Escribe cada recuerdo en una frase corta y eficaz, sin el nombre ni el @handle de la persona (ya se sabe de quién es): solo el hecho útil. No retengas todo: solo lo que cambiará una respuesta futura, nunca lo que se deduce de la conversación actual o de un recuerdo ya existente. Usa scope person para lo que solo vale para la persona que te habla (sus preferencias, su forma de trabajar): own es para ti, shared para todos. Nunca guardes en tu memoria own el objetivo, la tarea o la misión de otro agente, ni lo que solo vale para un proyecto o un momento: no es tuyo ni duradero. Si sirve un tiempo, usa temporary con expiresInDays; si no, no retengas nada.",
     "shared": "[Memoria compartida, leída por todos los agentes]",
     "own": "[Tu memoria]",
     "empty": "(vacía)",
@@ -512,7 +551,9 @@
     },
     "until": "hasta {{date}}",
     "private": "Conversación privada con tu humano: eres su agente personal, fuera de cualquier espacio de trabajo. Lo que recuerdes aquí es tuyo (ámbito own) y te acompaña a todas partes; la memoria compartida y la biblioteca no están disponibles.",
-    "scope": "Ámbito: own por defecto, para todo lo relacionado con tu misión: qué se espera de ti, cómo quieren que trabajes o hables. shared solo para un dato sobre los humanos que otros agentes también necesiten (nombre, ciudad, alergia)."
+    "scope": "Ámbito: own por defecto, para todo lo relacionado con tu misión: qué se espera de ti, cómo quieren que trabajes o hables. shared solo para un dato sobre los humanos que otros agentes también necesiten (nombre, ciudad, alergia).",
+    "person": "Lo que sabes de la persona que te habla (solo ella lo recibe en tus respuestas):",
+    "tidy": "Tu memoria ya tiene muchos recuerdos: antes de terminar este turno, tómate un momento para ordenarla. Borra con `forget_memory` lo caducado, falso o que no te concierne, fusiona duplicados y corrige con `update_memory` lo que ha cambiado."
   },
   "projectTools": {
     "bash": "Ejecuta un comando bash en el entorno del proyecto indicado (carpeta /workspace, usuario dev). Devuelve la salida y el código de salida.",

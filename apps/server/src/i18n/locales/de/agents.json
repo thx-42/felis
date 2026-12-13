@@ -34,6 +34,8 @@
       "fileWriteFailed": "Die Agent-Datei \"{{filePath}}\" kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den verfügbaren Speicherplatz."
     },
     "changeAgentGone": "Dieser Agent existiert nicht mehr: Die Änderung kann nicht angewendet werden.",
+    "ownerOnly": "Dieser Agent ist persönlich: nur die Person, der er gehört, kann diese Änderung annehmen oder rückgängig machen.",
+    "cardApplied": "Dieser Agent wurde bereits aus dieser Karte erstellt.",
     "changeNotFound": "Diese Änderung existiert nicht oder wurde bereits bearbeitet. Lade das Organigramm neu."
   },
   "defaults": {

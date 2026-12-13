@@ -42,7 +42,9 @@
     "checkpointUnknown": "El checkpoint {{n}} no existe: elige uno de la lista de turnos de la sesión.",
     "diffScope": "Ámbito de diff desconocido: elige “turn”, “uncommitted”, “commits” o “branch”, y un número de turno entero a partir de 1.",
     "sessionUncommitted": "La sesión tiene trabajo sin confirmar: la fusión lo destruiría. Confírmalo primero y después fusiona.",
-    "sessionWorking": "El agente sigue trabajando en esta sesión. Espera a que termine su turno, o detenlo, y después fusiona."
+    "sessionWorking": "El agente sigue trabajando en esta sesión. Espera a que termine su turno, o detenlo, y después fusiona.",
+    "sessionBranchUnknown": "La rama {{branch}} no existe: elige una de la lista.",
+    "sessionBranchCurrent": "La rama {{branch}} es la del proyecto: abre la conversación en la rama actual."
   },
   "preview": {
     "expired": "Esta vista previa ha caducado. Ábrela de nuevo desde el navegador del proyecto en Felis.",

@@ -16,7 +16,8 @@
     "notVoiceProvider": "Dieser Anbieter unterstützt keine Stimme. Wähle einen OpenAI- oder ElevenLabs-Anbieter.",
     "voiceOnly": "Dieser Anbieter unterstützt nur Stimme: Er kann kein Gespräch führen.",
     "audioTooLarge": "Die Aufnahme ist über 6 MB groß. Nimm einen kürzeren Ausschnitt auf und versuche es erneut.",
-    "loginRefused": "Verbindung abgelehnt"
+    "loginRefused": "Verbindung abgelehnt",
+    "private": "{{owner}} behält dieses {{provider}}-Konto für sich. Verbinde deines unter Mein Bereich, Anbieter."
   },
   "prompts": {
     "replyOk": "Antworte nur: ok"

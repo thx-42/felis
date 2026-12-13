@@ -7,7 +7,8 @@ import { homeOf, readSeatFile } from "../agents/seat.ts";
 import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
-import { apiKeyRefOf } from "../providers/presets.ts";
+import { accountFor } from "../providers/account.ts";
+import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
@@ -26,6 +27,8 @@ export type ToollessAsk = {
   workspaceId: string;
   /** Whose provider and model answer. */
   agentMemberId: string;
+  /** Who asked, when someone did: it decides whose account pays. */
+  userId?: string | undefined;
   instructions: string;
   message: string;
   schema: z.ZodType;
@@ -39,6 +42,8 @@ const structuredOutputTool = "StructuredOutput";
 type Asker = ToollessAsk & {
   deps: ToollessDeps;
   source: typeof provider.$inferSelect;
+  /** The workspace's own row of it: its cap counts the usage. */
+  named: typeof provider.$inferSelect;
   model: string;
   timeZone: string;
 };
@@ -69,7 +74,9 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
   return {
     ...ask,
     deps,
-    source,
+    // When nobody asked, a lent account is its owner's call.
+    named: source,
+    source: accountFor(deps.db, source, ask.userId),
     model: header.model,
     timeZone: place.timezone,
   };
@@ -85,13 +92,15 @@ async function withApiKey(asker: Asker): Promise<unknown> {
       apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
       modelId: asker.model,
       preset,
+      // No thread here: the agent is the stable session OpenCode Go asks for.
+      headers: conversationHeaders(preset, asker.agentMemberId),
     }),
     instructions: asker.instructions,
     messages: [{ role: "user", content: asker.message }],
     output: Output.object({ schema: asker.schema }),
     abortSignal: asker.signal,
   });
-  recordProviderUsage(deps.db, source.id, result.totalUsage);
+  recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
   return result.output;
 }
 
@@ -147,7 +156,7 @@ async function withClaude(asker: Asker): Promise<unknown> {
       asker.timeZone,
       locale,
     );
-    recordProviderUsage(deps.db, source.id, usage);
+    recordProviderUsage(deps.db, asker.named.id, usage);
     return output;
   } finally {
     asker.signal.removeEventListener("abort", stop);
@@ -198,7 +207,7 @@ async function withCodex(asker: Asker): Promise<unknown> {
       },
       turnFailure(pool, source.id, asker.timeZone, asker.locale),
     );
-    recordProviderUsage(deps.db, source.id, usage);
+    recordProviderUsage(deps.db, asker.named.id, usage);
     return JSON.parse(said);
   } finally {
     link.release();

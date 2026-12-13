@@ -17,6 +17,7 @@ import {
   searchEntries,
   searchSpaces,
 } from "./search-entries.ts";
+import { useContentEntries } from "./use-content-entries.ts";
 
 function useSearchLabels(): SearchLabels {
   const { t } = useTranslation(["shell", "rooms", "settings", "agents"]);
@@ -66,7 +67,11 @@ export function useSearchEntries(enabled: boolean): SearchEntry[] {
   workspaces.forEach((workspace, index) => {
     byWorkspace[workspace.id] = sidebars[index];
   });
-  return searchEntries(
+  const content = useContentEntries(
+    own ? [...workspaces, own] : workspaces,
+    enabled,
+  );
+  const places = searchEntries(
     {
       workspaces,
       own,
@@ -76,4 +81,5 @@ export function useSearchEntries(enabled: boolean): SearchEntry[] {
     },
     labels,
   );
+  return [...places, ...content];
 }

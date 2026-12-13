@@ -12,6 +12,7 @@ import { sweepTemporary } from "../chat/temporary.ts";
 import {
   channelMember,
   event,
+  member,
   message,
   provider,
   thread,
@@ -108,6 +109,13 @@ test("without access, a room and its conversation do not exist", async () => {
   server.db
     .delete(channelMember)
     .where(eq(channelMember.memberId, room.me))
+    .run();
+  // The workspace's owner would still see it (D-230).
+  expect((await sidebar()).rooms.map((r) => r.id)).toContain(room.id);
+  server.db
+    .update(member)
+    .set({ role: "member" })
+    .where(eq(member.id, room.me))
     .run();
   expect((await sidebar()).rooms.map((r) => r.id)).not.toContain(room.id);
   for (const path of ["messages", "stats"]) {

@@ -23,6 +23,9 @@ export const bridgeChannels = {
   restartToUpdate: "desktop:restart-to-update",
   setAutoUpdate: "desktop:set-auto-update",
   updateChanged: "desktop:update-changed",
+  needsPassword: "desktop:needs-password",
+  setPassword: "desktop:set-password",
+  rememberPassword: "desktop:remember-password",
 } as const;
 
 /** What a bridge call answers: errors cross as codes, never as stacks. */

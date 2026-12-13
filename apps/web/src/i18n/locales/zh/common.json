@@ -11,5 +11,6 @@
   "errors": {
     "server": "服务器错误。请稍后重试。"
   },
-  "language": "语言"
+  "language": "语言",
+  "choose": "选择…"
 }

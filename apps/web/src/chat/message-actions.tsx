@@ -11,7 +11,6 @@ import { useTranslation } from "react-i18next";
 import {
   deleteMessage,
   forkMessage,
-  openThread,
   useEnterThread,
 } from "../app-views/branch-api.ts";
 import { FormDialog } from "../app-views/form-dialog.tsx";
@@ -24,9 +23,19 @@ import { Button } from "../ui/button.tsx";
 import { SpeakButton } from "../voice/speak-button.tsx";
 import { ReplyContext } from "./reply.tsx";
 
+/** In this conversation: writing, and removing what others wrote. */
+export type ThreadRights = { write: boolean; moderate: boolean };
+export const allRights: ThreadRights = { write: true, moderate: true };
+
 /** Where the messages are read; without it they have no menu. */
 export const MessageActionsContext = createContext<
-  { workspaceId: string; threadId: string; selfMemberId: string } | undefined
+  | {
+      workspaceId: string;
+      threadId: string;
+      selfMemberId: string;
+      rights: ThreadRights;
+    }
+  | undefined
 >(undefined);
 
 type Place = NonNullable<React.ContextType<typeof MessageActionsContext>>;
@@ -126,10 +135,6 @@ function Menu({
   const [deleting, setDeleting] = useState(false);
   const { branch, removal } = useActions(place);
   const own = message.authorMemberId === place.selfMemberId;
-  const thread: MenuEntry = {
-    label: t("messageActions.createThread"),
-    onSelect: () => branch.mutate(() => openThread(message.id)),
-  };
   const mine: MenuEntry[] = [
     { label: t("messageActions.edit"), onSelect: () => setEditing(true) },
     {
@@ -147,13 +152,16 @@ function Menu({
           },
         ]
       : []),
-    ...(own ? mine : []),
-    thread,
-    {
-      label: t("messageActions.delete"),
-      danger: true,
-      onSelect: () => setDeleting(true),
-    },
+    ...(own && place.rights.write ? mine : []),
+    ...(own || place.rights.moderate
+      ? [
+          {
+            label: t("messageActions.delete"),
+            danger: true,
+            onSelect: () => setDeleting(true),
+          },
+        ]
+      : []),
   ];
   const editor = editing ? (
     <Editor
@@ -174,13 +182,15 @@ function Menu({
             {own ? null : (
               <SpeakButton markdown={message.bodyMd} className={dotsClass} />
             )}
-            <ButtonMenu
-              label={t("messageActions.menuLabel")}
-              entries={entries}
-              className={dotsClass}
-            >
-              ⋯
-            </ButtonMenu>
+            {entries.length === 0 ? null : (
+              <ButtonMenu
+                label={t("messageActions.menuLabel")}
+                entries={entries}
+                className={dotsClass}
+              >
+                ⋯
+              </ButtonMenu>
+            )}
           </div>
         </div>
       </RightClickMenu>

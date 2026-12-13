@@ -134,6 +134,23 @@ async function streamScript(
   if (!response.destroyed) response.end();
 }
 
+function answerWithoutStream(response: ServerResponse, content: string): void {
+  response.writeHead(200, { "content-type": "application/json" });
+  response.end(
+    JSON.stringify({
+      id: "titled",
+      object: "chat.completion",
+      choices: [
+        {
+          index: 0,
+          message: { role: "assistant", content },
+          finish_reason: "stop",
+        },
+      ],
+    }),
+  );
+}
+
 async function handleRequest(
   request: IncomingMessage,
   response: ServerResponse,
@@ -157,11 +174,23 @@ async function handleRequest(
   if (request.method === "POST" && path.endsWith("/chat/completions")) {
     call.body = await readBody(request);
     const body = call.body;
+    // A session's name is read apart: it takes no scripted answer.
+    if (body.includes("sessionTitle")) {
+      // Nor does it count as one of the turns the journey reads back.
+      control.calls.splice(control.calls.indexOf(call), 1);
+      answerWithoutStream(response, '{"sessionTitle":""}');
+      return;
+    }
     const at = control.scripts.findIndex(
       (entry) => entry.for === undefined || body.includes(entry.for),
     );
     const [script] = at < 0 ? [] : control.scripts.splice(at, 1);
     if (!script) throw new Error(`Aucun scénario prévu pour ${path}.`);
+    // A question asked apart, such as whether a goal is reached, in one piece.
+    if (!body.includes('"stream":true')) {
+      answerWithoutStream(response, script.chunks.join(""));
+      return;
+    }
     await streamScript(response, script, control, call.body);
     return;
   }

@@ -19,7 +19,7 @@ function modelOf({ deps, job, source, delegate }: SubAgent) {
   return deps.modelFactory({
     providerName: source.name,
     baseUrl: source.baseUrl,
-    apiKey: deps.vault.resolve(job.workspaceId, apiKeyRefOf(source)),
+    apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
     modelId: delegate.model,
     preset,
     headers: conversationHeaders(preset, job.threadId),
@@ -46,7 +46,7 @@ async function step(sub: SubAgent, messages: ModelMessage[]) {
   }
   sub.signal.throwIfAborted();
   // Each step counts in the provider's cap, even if a later one fails.
-  recordProviderUsage(sub.deps.db, sub.source.id, await result.totalUsage);
+  recordProviderUsage(sub.deps.db, sub.named.id, await result.totalUsage);
   return { text, calls, messages: (await result.response).messages };
 }
 

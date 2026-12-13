@@ -1,0 +1,1 @@
+ALTER TABLE `agent` ADD `works_in` text;

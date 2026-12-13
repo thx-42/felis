@@ -39,6 +39,7 @@
       "notInstalled": "No hay ninguna cuenta que recuperar. Reinicia Felis y usa el enlace de instalación del registro.",
       "link": "Enlace de recuperación (de un solo uso, 30 minutos):\n{{link}}\n"
     },
+    "instanceRunning": "Parece que ya hay una instancia de felis en marcha en este equipo: {{address}} ya está en uso. Detenla (`pnpm dev` en otra terminal o `docker compose down`) antes de iniciar otra.",
     "invalidEnv": "Configuración no válida. {{details}}",
     "envVariable": "Establece {{name}} {{help}}.",
     "keyFileUnreadable": "No se puede leer el archivo de clave \"{{path}}\". Restáuralo desde una copia de seguridad.",

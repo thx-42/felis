@@ -14,17 +14,20 @@ import {
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { isRoom } from "../chat/room-kind.ts";
 import { roomMemberIds } from "../chat/room-members.ts";
+import { roomPeople } from "../chat/room-people.ts";
 import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
-import { agent, channel, member, run, thread } from "../db/schema.ts";
+import { agent, channel, member, run, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { toAvatarUrl } from "../profile/avatar.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
+import { personalAgentRoutes } from "./personal-agents.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
 import { jsonBody } from "./validate.ts";
@@ -74,6 +77,7 @@ async function listAgents(
       workspaceId: agent.workspaceId,
       filePath: agent.filePath,
       ownerUserId: agent.ownerUserId,
+      answersOthers: agent.answersOthers,
       banner: agent.banner,
     })
     .from(agent)
@@ -105,7 +109,10 @@ async function listAgents(
         provider: file.header.provider,
         model: file.header.model,
         busy: members.get(row.id)?.busy ?? false,
-        ...(row.ownerUserId && { personal: true }),
+        ...(row.ownerUserId && {
+          personal: true,
+          answersOthers: row.answersOthers,
+        }),
         ...sinceOf(members.get(row.id)?.at ?? null),
       };
     }),
@@ -144,6 +151,7 @@ function roomRows(
         description: room.description,
         mainThreadId: main.id,
         memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
+        ...roomPeople(db, room, reader),
         principalAgentMemberId: room.principalAgentMemberId,
         categoryId: room.categoryId,
         threads: threads
@@ -182,15 +190,35 @@ export async function agentDetail(
   agentId: string,
 ): Promise<AgentDetail> {
   const row = loadAgentForUser(db, userId, agentId);
+  const personal = db
+    .select({
+      owner: agent.ownerUserId,
+      answersOthers: agent.answersOthers,
+      handle: user.handle,
+      name: user.name,
+    })
+    .from(agent)
+    .innerJoin(user, eq(user.id, agent.ownerUserId))
+    .where(eq(agent.id, row.id))
+    .get();
   return {
     id: row.id,
     workspaceId: row.workspaceId,
     file: await readAgentFile(row.filePath),
+    ...(personal?.handle &&
+      personal.name && {
+        personal: {
+          owner: { handle: personal.handle, name: personal.name },
+          answersOthers: personal.answersOthers ?? true,
+          places: placesOf(db, row.id),
+        },
+      }),
   };
 }
 
 export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
   return new Hono<SessionEnv>()
+    .route("/", personalAgentRoutes(db))
     .get("/agents", async (context) =>
       context.json({
         agents: await listAgents(db, context.var.userId),

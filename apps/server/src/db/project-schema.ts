@@ -3,6 +3,7 @@ import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -75,6 +76,21 @@ export const projectAgentRight = sqliteTable(
     right: text("right", { enum: ["read", "edit"] }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.projectId, t.agentId] })],
+);
+
+/** A reading of a running project's CPU, memory and disk, every minute, kept a week. */
+export const projectSample = sqliteTable(
+  "project_sample",
+  {
+    projectId: text("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    at: date("at").notNull(),
+    cpuPercent: real("cpu_percent"),
+    memoryBytes: integer("memory_bytes"),
+    diskUsedBytes: integer("disk_used_bytes"),
+  },
+  (t) => [primaryKey({ columns: [t.projectId, t.at] })],
 );
 
 /** A session of a project: a thread working in a branch of its own (D-172). */

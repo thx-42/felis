@@ -2,6 +2,7 @@ import { eventRepeatSchema, type SidebarMember } from "@felis/shared";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentSelect } from "../picker/agent-select.tsx";
+import { Select } from "../ui/select.tsx";
 import { type EventDraft, withStart } from "./event-draft.ts";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
@@ -50,22 +51,17 @@ function Who({ draft, agents, onChange }: Props) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <Field label={t("agenda.event.repeat")}>
-        <select
-          className="input"
+        <Select
+          label={t("agenda.event.repeat")}
           value={draft.repeat}
-          onChange={(event) =>
-            onChange({
-              ...draft,
-              repeat: eventRepeatSchema.parse(event.target.value),
-            })
+          options={eventRepeatSchema.options.map((repeat) => ({
+            id: repeat,
+            label: t(`agenda.event.repeats.${repeat}`),
+          }))}
+          onChange={(repeat) =>
+            onChange({ ...draft, repeat: eventRepeatSchema.parse(repeat) })
           }
-        >
-          {eventRepeatSchema.options.map((repeat) => (
-            <option key={repeat} value={repeat}>
-              {t(`agenda.event.repeats.${repeat}`)}
-            </option>
-          ))}
-        </select>
+        />
       </Field>
       <AgentSelect
         label={t("agenda.event.agent")}

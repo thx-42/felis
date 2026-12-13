@@ -2,6 +2,9 @@ import {
   type CreateProject,
   type Machine,
   machinesSchema,
+  type ProjectSampleRange,
+  projectActivitySchema,
+  projectSamplesSchema,
   projectSchema,
   projectsSchema,
   type UpdateProject,
@@ -18,6 +21,36 @@ export function useProjects(workspaceId: string) {
     queryKey: ["projects", workspaceId],
     queryFn: () => api(base(workspaceId), projectsSchema),
     enabled: workspaceId !== "",
+  });
+}
+
+/** The environment's readings of a range; a running project adds one a minute. */
+export function useProjectSamples(
+  workspaceId: string,
+  projectId: string,
+  range: ProjectSampleRange,
+) {
+  return useQuery({
+    queryKey: ["projects", workspaceId, projectId, "samples", range],
+    queryFn: () =>
+      api(
+        `${base(workspaceId)}/${encodeURIComponent(projectId)}/samples?range=${range}`,
+        projectSamplesSchema,
+      ),
+    refetchInterval: 60_000,
+  });
+}
+
+/** Day by day, six months: messages, turns, tokens, work and lines of code. */
+export function useProjectActivity(workspaceId: string, projectId: string) {
+  return useQuery({
+    queryKey: ["projects", workspaceId, projectId, "activity"],
+    queryFn: () =>
+      api(
+        `${base(workspaceId)}/${encodeURIComponent(projectId)}/activity`,
+        projectActivitySchema,
+      ),
+    refetchInterval: 120_000,
   });
 }
 

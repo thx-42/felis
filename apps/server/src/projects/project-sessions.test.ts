@@ -140,6 +140,19 @@ test("the worktree script ignores .felis and quotes every value", () => {
   expect(script).toContain(`'main'`);
 });
 
+test("a session on an existing branch takes it instead of making one", () => {
+  const script = worktreeScript({
+    branch: "feature/menu",
+    path: "/workspace/.felis/sessions/s2",
+    base: "main",
+    existing: true,
+  });
+  expect(script).toContain(
+    "git worktree add '.felis/sessions/s2' 'feature/menu'",
+  );
+  expect(script).not.toContain("-b");
+});
+
 test("sessions of a project come newest first, with their thread's title", () => {
   addThread("t-old", "Ancienne", older);
   addThread("t-new", "Nouvelle", newer);

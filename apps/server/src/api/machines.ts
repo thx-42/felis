@@ -1,4 +1,5 @@
 import {
+  dockerStatusSchema,
   installResultSchema,
   type Machine,
   machinesSchema,
@@ -16,6 +17,7 @@ import {
   installOnMachine,
   type MachineInstallDeps,
 } from "../machines/install-on-machine.ts";
+import { localMachineId } from "../machines/local-machine.ts";
 import { sshPrivateKey } from "../machines/ssh-key.ts";
 import {
   probeSsh,
@@ -124,6 +126,20 @@ function saveSshMachine(
   return toMachine(row);
 }
 
+/** Open to everyone signed in: it only tells whether computers can run. */
+function dockerRoute(db: Database) {
+  return new Hono<SessionEnv>().get("/instance/docker", (context) => {
+    const local = db
+      .select({ state: machine.state })
+      .from(machine)
+      .where(eq(machine.id, localMachineId))
+      .get();
+    return context.json(
+      dockerStatusSchema.parse({ available: local?.state !== "offline" }),
+    );
+  });
+}
+
 /** Instance administration: every machine of this felis (D-136). */
 export function machineRoutes(
   db: Database,
@@ -132,6 +148,7 @@ export function machineRoutes(
   install?: MachineInstallDeps,
 ) {
   return new Hono<SessionEnv>()
+    .route("/", dockerRoute(db))
     .get("/instance/machines", (context) => {
       requireAdmin(db, context.var.userId);
       const rows = db

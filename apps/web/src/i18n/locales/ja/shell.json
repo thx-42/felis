@@ -31,7 +31,7 @@
   "search": {
     "open": "検索",
     "label": "ルーム、エージェント、機能を検索",
-    "placeholder": "ルーム、エージェント、機能を検索…",
+    "placeholder": "すべてを検索：セッション、プロジェクト、タスク、予定…",
     "empty": "「{{query}}」に一致するものはありません。",
     "escape": "Esc",
     "choose": "選択",
@@ -42,7 +42,13 @@
       "open": "開いているタブ",
       "rooms": "ルーム",
       "agents": "エージェント",
-      "features": "機能"
+      "features": "機能",
+      "sessions": "セッション",
+      "projects": "プロジェクト",
+      "tasks": "タスク",
+      "agenda": "予定",
+      "artifacts": "アーティファクト",
+      "notes": "ノート"
     },
     "crumbs": {
       "dms": "ダイレクトメッセージ",
@@ -59,7 +65,8 @@
       "workflows": "自動化",
       "agentTalks": "エージェント同士の会話",
       "org": "階層 チーム"
-    }
+    },
+    "inMessages": "メッセージ内で「{{query}}」を検索"
   },
   "status": {
     "change": "ステータスを変更",
@@ -76,5 +83,11 @@
       "dnd": "取り込み中（通知をオフにします）",
       "invisible": "オフライン表示"
     }
-  }
+  },
+  "side": {
+    "label": "サイドパネル",
+    "sessions": "セッション",
+    "agents": "エージェント"
+  },
+  "dockerMissing": "このマシンでは Docker が見つからないか停止しています。起動するまで、エージェントのコンピューターと一部のプロジェクトは動きません。"
 }

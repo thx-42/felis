@@ -1,4 +1,5 @@
 import type { AgentHeader, Locale } from "@felis/shared";
+import { homeOf } from "../agents/seat.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { McpUnreachable } from "../mcp/agent-access.ts";
@@ -47,7 +48,8 @@ export async function runMcpTool(
     locale: Locale;
   },
 ): Promise<McpOutcome> {
-  const agent = { ...job, header: input.header };
+  const workspaceId = homeOf(deps.db, job.agentMemberId);
+  const agent = { ...job, workspaceId, header: input.header };
   const resolved = resolveMcpCall(deps.db, agent, input.call);
   // The grant may have been taken back while a human was deciding.
   const refused =

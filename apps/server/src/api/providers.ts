@@ -3,7 +3,6 @@ import {
   apiKeyPresetSchema,
   type CreateProvider,
   createProviderSchema,
-  type Provider,
   providerModelsSchema,
   providerSchema,
   providerTestSchema,
@@ -14,36 +13,28 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { accountFor, type ProviderRow } from "../providers/account.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { listCodexModels } from "../providers/codex/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { withCodex } from "../providers/codex/with-codex.ts";
+import { freeProviderName } from "../providers/lend.ts";
 import { checkApiKey, listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import { parseVaultRef } from "../vault/refs.ts";
 import type { createVault } from "../vault/vault.ts";
+import { lentRoutes, publicProvider } from "./provider-loans.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type Vault = ReturnType<typeof createVault>;
-type ProviderRow = typeof provider.$inferSelect;
 type ProviderContext = Context<SessionEnv>;
 
 function requiredParam(context: ProviderContext, name: string): string {
   const value = context.req.param(name);
   if (!value) throw new AppError("NOT_FOUND", "api:errors.notFound");
   return value;
-}
-
-function publicProvider(row: ProviderRow): Provider {
-  return providerSchema.parse({
-    id: row.id,
-    preset: row.preset,
-    name: row.name,
-    baseUrl: row.baseUrl,
-    apiKeyRef: row.apiKeyRef,
-  });
 }
 
 function findProvider(db: Database, id: string): ProviderRow {
@@ -93,27 +84,8 @@ function listProviders(db: Database, context: ProviderContext) {
     .where(eq(provider.workspaceId, workspaceId))
     .orderBy(asc(provider.name))
     .all();
-  return context.json(rows.map(publicProvider));
-}
-
-/** A name no provider in this workspace has: "preset", then "preset-2"… */
-function freeProviderName(
-  db: Database,
-  workspaceId: string,
-  base: string,
-): string {
-  const taken = new Set(
-    db
-      .select({ name: provider.name })
-      .from(provider)
-      .where(eq(provider.workspaceId, workspaceId))
-      .all()
-      .map((row) => row.name),
-  );
-  if (!taken.has(base)) return base;
-  let suffix = 2;
-  while (taken.has(`${base}-${suffix}`)) suffix += 1;
-  return `${base}-${suffix}`;
+  const { userId } = context.var;
+  return context.json(rows.map((row) => publicProvider(db, userId, row)));
 }
 
 async function createProvider(
@@ -210,7 +182,8 @@ async function testProvider(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const models = await providerModels(vault, dataDir, claude, codex, row);
+  const account = accountFor(db, row, context.var.userId);
+  const models = await providerModels(vault, dataDir, claude, codex, account);
   return context.json(providerTestSchema.parse({ ok: true, models }));
 }
 
@@ -227,7 +200,8 @@ async function listProviderModels(
     context.var.userId,
     requiredParam(context, "id"),
   );
-  const models = await providerModels(vault, dataDir, claude, codex, row);
+  const account = accountFor(db, row, context.var.userId);
+  const models = await providerModels(vault, dataDir, claude, codex, account);
   return context.json(providerModelsSchema.parse({ models }));
 }
 
@@ -246,6 +220,7 @@ export function providerRoutes(
       (context) =>
         createProvider(db, vault, context, context.req.valid("json")),
     )
+    .route("/", lentRoutes(db))
     .delete("/workspaces/:ws/providers/:id", (context) =>
       deleteProvider(db, vault, dataDir, context),
     )

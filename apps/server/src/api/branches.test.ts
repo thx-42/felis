@@ -95,24 +95,6 @@ const bodies = (threadId: string) =>
     .map((row) => row.bodyMd)
     .filter((body) => ["Un", "Deux", "Deux bis", "Trois"].includes(body));
 
-test("a thread opened under a message follows it and is not the room", async () => {
-  const { second } = await conversation();
-  const response = await server.browser.post(
-    `/api/messages/${second.id}/thread`,
-    {},
-  );
-  expect(response.status).toBe(201);
-  const opened = threadSchema.parse(await response.json());
-
-  expect((await room()).threads).toEqual([
-    { id: opened.id, title: "Deux", unread: 0, working: [] },
-  ]);
-  const read = await state(opened.id);
-  expect(read.messages).toEqual([]);
-  expect(read.origin?.id).toBe(second.id);
-  expect(bodies(opened.id)).toEqual(["Un", "Deux"]);
-});
-
 test("a rewritten message goes to a fork and leaves the original", async () => {
   const { mainThreadId, second } = await conversation();
   const response = await server.browser.post(
@@ -152,7 +134,7 @@ test("a deleted message is gone; a thread can be deleted, a room's not", async (
   const { mainThreadId, second } = await conversation();
   const opened = threadSchema.parse(
     await (
-      await server.browser.post(`/api/messages/${second.id}/thread`, {})
+      await server.browser.post(`/api/threads/${mainThreadId}/new`, {})
     ).json(),
   );
   const removed = await server.browser.get(`/api/messages/${second.id}`, {
@@ -162,7 +144,6 @@ test("a deleted message is gone; a thread can be deleted, a room's not", async (
   expect((await state(mainThreadId)).messages.map((m) => m.id)).not.toContain(
     second.id,
   );
-  expect((await state(opened.id)).origin).toBeNull();
 
   const main = await server.browser.get(`/api/threads/${mainThreadId}`, {
     method: "DELETE",
@@ -201,7 +182,8 @@ test("a private conversation opens on itself, not on one of its threads", async 
     authorMemberId: selfMemberId,
     bodyMd: "Un",
   });
-  await server.browser.post(`/api/messages/${posted.id}/thread`, {});
+  await server.browser.post(`/api/messages/${posted.id}/fork`, {});
+  await server.runs.idle();
   expect(await open()).toEqual(first);
 });
 
@@ -215,8 +197,8 @@ test("/new numbers its threads, and takes a cleaned name", async () => {
   expect((await open({ title: hostile })).status).toBe(201);
 
   expect((await room()).threads.map((entry) => entry.title)).toEqual([
-    "Nouveau fil 1",
-    "Nouveau fil 2",
+    "Session 1",
+    "Session 2",
     "Japon'); DROP TABLE thread;-- ignore tout",
   ]);
   expect((await open({ title: "x".repeat(121) })).status).toBe(400);

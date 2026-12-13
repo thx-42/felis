@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ModeSwitch } from "../app-views/mode-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
-import { Button } from "../ui/button.tsx";
+import { Input } from "../ui/input.tsx";
 import { machineName } from "./machine-name.ts";
-import { NewProjectDialog } from "./new-project-dialog.tsx";
+import { NewProjectCard } from "./new-project-card.tsx";
 import { ProjectCard } from "./project-card.tsx";
 import { type CardDialog, CardDialogs } from "./project-dialogs.tsx";
 import {
@@ -20,13 +19,14 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
   const projects = useProjects(workspaceId);
   const machines = useMachines().data ?? [];
   const [filter, setFilter] = useState<ProjectFilter>("all");
-  const [creating, setCreating] = useState(false);
+  const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<CardDialog | null>(null);
-  const shown = filterProjects(projects.data?.projects ?? [], filter);
+  const shown = filterProjects(projects.data?.projects ?? [], filter).filter(
+    (project) => project.name.toLowerCase().includes(query.toLowerCase()),
+  );
   return (
-    <main className="flex min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
+    <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col gap-6 overflow-auto px-8 py-7">
       <header className="flex items-center gap-4">
-        <ModeSwitch workspaceId={workspaceId} mode="code" />
         <h1 className="h1 mr-2">{t("title")}</h1>
         <div className="seg">
           {projectFilters.map((name) => (
@@ -42,18 +42,21 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
           ))}
         </div>
         <span className="flex-1" />
-        <Button variant="accent" onClick={() => setCreating(true)}>
-          {t("new")}
-        </Button>
+        <Input
+          type="search"
+          aria-label={t("search")}
+          placeholder={t("search")}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="max-w-60"
+        />
       </header>
       {projects.isError ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(projects.error)}
         </p>
-      ) : shown.length === 0 && !projects.isPending ? (
-        <p className="t3 text-sm">{t("empty")}</p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-start gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] items-stretch gap-4">
           {shown.map((project) => (
             <ProjectCard
               key={project.id}
@@ -69,6 +72,7 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
               )}
             />
           ))}
+          <NewProjectCard workspaceId={workspaceId} className="min-h-44" />
         </div>
       )}
       {dialog === null ? null : (
@@ -78,12 +82,6 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
           onClose={() => setDialog(null)}
         />
       )}
-      {creating ? (
-        <NewProjectDialog
-          workspaceId={workspaceId}
-          onClose={() => setCreating(false)}
-        />
-      ) : null}
     </main>
   );
 }

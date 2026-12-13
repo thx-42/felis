@@ -9,7 +9,9 @@ import {
   type MoveRoom,
   moveRoomCategorySchema,
   moveRoomSchema,
+  type RoomAccess,
   renameSchema,
+  roomAccessSchema,
   roomCategorySchema,
   threadTitleSchema,
 } from "@felis/shared";
@@ -50,6 +52,15 @@ export const editRoom = (id: string, edit: EditRoom) =>
     body: editRoomSchema.parse(edit),
   });
 
+export const roomAccess = (id: string) =>
+  api(`${path({ type: "room", id })}/access`, roomAccessSchema);
+
+export const setRoomAccess = (id: string, access: RoomAccess) =>
+  apiVoid(`${path({ type: "room", id })}/access`, {
+    method: "PUT",
+    body: roomAccessSchema.parse(access),
+  });
+
 export const remove = (target: Target) => apiVoid(path(target));
 
 export const moveRoom = (id: string, move: MoveRoom) =>
@@ -88,9 +99,12 @@ export function useSidebarMutation<T>(
   return useMutation({
     mutationFn: (change: () => Promise<T>) => change(),
     onSuccess: async (result) => {
-      await queryClient.invalidateQueries({
-        queryKey: ["sidebar", workspaceId],
-      });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
+        // The sessions' window and the private chats list the same threads.
+        queryClient.invalidateQueries({ queryKey: ["sessions", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: ["dms"] }),
+      ]);
       await onDone?.(result);
     },
   });

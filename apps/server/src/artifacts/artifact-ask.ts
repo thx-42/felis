@@ -21,6 +21,7 @@ export async function askForArtifact(
   found: ArtifactSummary,
   prompt: string,
   signal: AbortSignal,
+  userId: string | undefined,
 ): Promise<string> {
   if (found.authorMemberId === null) {
     throw new AppError("NOT_FOUND", "artifacts:errors.agentGone");
@@ -29,6 +30,7 @@ export async function askForArtifact(
   const raw = await askWithoutTools(deps, {
     workspaceId: found.workspaceId,
     agentMemberId: found.authorMemberId,
+    userId,
     instructions: translate(locale, "artifacts:model.askInstructions", {
       title: found.title,
     }),

@@ -1,5 +1,6 @@
 import type { Locale } from "@felis/shared";
 import { z } from "zod";
+import { actsForOwner } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -37,7 +38,10 @@ export function listSecretsTool(where: Where): {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
   };
-  if (authorize({ ...self, action: "secret.list" }) !== "allow") {
+  if (
+    authorize({ ...self, action: "secret.list" }) !== "allow" ||
+    !actsForOwner(where.db, where)
+  ) {
     return {
       text: translate(locale, "runs:model.refusedByRule"),
       failed: true,

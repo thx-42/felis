@@ -11,7 +11,7 @@
   "notifications": {
     "title": "Notifications",
     "messages": "Messages privés et demandes d’approbation",
-    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoutez d’abord Felis à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvrez-le depuis là.",
+    "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoute d’abord Felis à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-le depuis là.",
     "blocked": "Les notifications sont bloquées pour Felis dans les réglages du navigateur.",
     "refused": "Les notifications n’ont pas été autorisées."
   },
@@ -41,12 +41,6 @@
     "title": "Mon chat",
     "hint": "Ton chat s’affiche partout où tu apparais.",
     "photoHint": "Ta photo s’affiche à la place : retire-la dans « Profil » pour montrer ton chat."
-  },
-  "nextSteps": {
-    "title": "Prochaines étapes",
-    "photo": "<link>Ajouter une photo de profil</link> pour être reconnu dans les conversations.",
-    "passkey": "<link>Ajouter une passkey</link> sur un autre appareil : si vous perdez un appareil ou votre mot de passe, vous pourrez toujours vous connecter.",
-    "install": "<bold>Installer sur l’écran d’accueil de l’iPhone :</bold> ouvrez Felis dans Safari, touchez le bouton Partager, puis « Sur l’écran d’accueil ». L’application s’ouvre alors en plein écran, comme une application native."
   },
   "sections": {
     "profile": "Profil",
@@ -100,12 +94,12 @@
       "remove": "Supprimer",
       "creating": "Création…",
       "add": "Ajouter une passkey",
-      "hint": "Facultative : une passkey confirme votre connexion après le mot de passe."
+      "hint": "Facultative : une passkey confirme ta connexion après le mot de passe."
     },
     "sessions": {
       "title": "Sessions ouvertes",
       "loadFailed": "Les sessions n’ont pas pu être chargées.",
-      "revokeFailed": "La session n’a pas pu être fermée. Réessayez.",
+      "revokeFailed": "La session n’a pas pu être fermée. Réessaie.",
       "current": "cette session",
       "close": "Fermer"
     }
@@ -124,14 +118,14 @@
     "disable": "Désactiver la double authentification",
     "enable": "Configurer la double authentification",
     "enroll": {
-      "stepScan": "1. Scannez ce code avec votre application d’authentification (Aegis, 2FAS, Google Authenticator, 1Password…).",
+      "stepScan": "1. Scanne ce code avec ton application d’authentification (Aegis, 2FAS, Google Authenticator, 1Password…).",
       "qrAlt": "QR code de la double authentification",
-      "secretHint": "Sans appareil photo, saisissez la clé : <code>{{secret}}</code>",
-      "stepBackup": "2. Gardez ces codes de secours en lieu sûr : chacun ouvre une connexion une fois si vous perdez votre téléphone.",
+      "secretHint": "Sans appareil photo, saisis la clé : <code>{{secret}}</code>",
+      "stepBackup": "2. Garde ces codes de secours en lieu sûr : chacun ouvre une connexion une fois si tu perds ton téléphone.",
       "stepCode": "3. Code affiché par l’application",
       "verifying": "Vérification…",
       "submit": "Activer",
-      "codeRejected": "Code refusé. Réessayez."
+      "codeRejected": "Code refusé. Réessaie."
     },
     "gate": {
       "password": "Mot de passe",
@@ -144,7 +138,7 @@
     "unknown": "Appareil inconnu"
   },
   "error": {
-    "generic": "Une erreur est survenue. Réessayez dans un instant."
+    "generic": "Une erreur est survenue. Réessaie dans un instant."
   },
   "addProvider": {
     "title": "Ajouter un fournisseur",
@@ -281,7 +275,7 @@
     "remove": "Supprimer",
     "checked": "Relevé le {{at}}",
     "never": "Pas encore relevé",
-    "failed": "Dernier relevé en échec ({{code}}). Vérifiez l’adresse et le mot de passe, puis « Tester ».",
+    "failed": "Dernier relevé en échec ({{code}}). Vérifie l’adresse et le mot de passe, puis « Tester ».",
     "messages_one": "Connexion réussie : {{count}} message dans la boîte.",
     "messages_other": "Connexion réussie : {{count}} messages dans la boîte.",
     "calendars": "Connexion réussie : {{names}}.",
@@ -290,7 +284,7 @@
   },
   "messages": {
     "title": "Messages",
-    "deliveryLabel": "Quand un agent travaille, il lit vos nouveaux messages",
+    "deliveryLabel": "Quand un agent travaille, il lit tes nouveaux messages",
     "now": "À sa prochaine étape",
     "later": "À la fin de sa tâche"
   },
@@ -660,5 +654,16 @@
       "total": "Total",
       "empty": "Aucune heure de machine ce mois-ci."
     }
+  },
+  "loans": {
+    "title": "Comptes personnels",
+    "mineAlone": "Ton compte, pour toi seul : les autres utilisent le leur.",
+    "mineShared": "Ton compte, partagé avec ce workspace.",
+    "theirsAlone": "Compte de {{name}}, réservé : tu utilises le tien.",
+    "theirsShared": "Compte de {{name}}, partagé avec ce workspace.",
+    "offered": "Connecté dans Mon espace, pas encore utilisé ici.",
+    "onlyMe": "Moi seul",
+    "use": "Utiliser ici",
+    "withdraw": "Retirer"
   }
 }

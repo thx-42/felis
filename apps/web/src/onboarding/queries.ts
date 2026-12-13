@@ -16,8 +16,9 @@ export function useMe() {
   });
 }
 
-export function useProviders(workspaceId: string) {
+export function useProviders(workspaceId: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["providers", workspaceId],
     queryFn: () =>
       api(

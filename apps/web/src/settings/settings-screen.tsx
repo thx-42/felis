@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
+import { CloseIcon } from "../ui/close-icon.tsx";
 import { AboutPage } from "./about-page.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
@@ -92,7 +93,7 @@ function SettingsNav({ current }: { current: SettingsSection }) {
 
 /** The mockup's settings: their own full screen, closed with "Close" or Escape. */
 export function SettingsScreen() {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "shell"]);
   const { section = "profile" } = useSearch({ from: "/app/settings" });
   const router = useRouter();
   // History is not trusted: a refused leave can leave it pointing here.
@@ -117,22 +118,12 @@ export function SettingsScreen() {
           onClick={close}
           aria-label={t("screen.closeLabel")}
           title={t("screen.closeTitle")}
-          className="icon-btn absolute right-6 top-5 z-10 w-auto gap-2 px-2 max-md:min-h-[var(--touch)] max-md:min-w-[var(--touch)]"
+          className="icon-btn absolute right-5 top-5 z-10 w-auto gap-2 px-2 max-md:right-3 max-md:top-2 max-md:min-h-[var(--touch)] max-md:min-w-[var(--touch)]"
         >
-          <svg
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-            className="size-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.7}
-            strokeLinecap="round"
-          >
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-          <span className="kbd">Esc</span>
+          <CloseIcon />
+          <span className="kbd max-md:hidden">{t("shell:search.escape")}</span>
         </button>
-        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-6 pb-10 pt-14">
+        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4">
           {section === "providers" ? (
             <ProvidersPage />
           ) : section === "computers" ? (

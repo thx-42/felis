@@ -31,7 +31,7 @@
   "search": {
     "open": "Buscar",
     "label": "Busca una sala, un agente o una función",
-    "placeholder": "Busca una sala, un agente, una función…",
+    "placeholder": "Buscar en todo: sesiones, proyectos, tareas, agenda…",
     "empty": "Nada coincide con “{{query}}”.",
     "escape": "Esc",
     "choose": "elegir",
@@ -42,7 +42,13 @@
       "open": "Pestañas abiertas",
       "rooms": "Salas",
       "agents": "Agentes",
-      "features": "Funciones"
+      "features": "Funciones",
+      "sessions": "Sesiones",
+      "projects": "Proyectos",
+      "tasks": "Tareas",
+      "agenda": "Agenda",
+      "artifacts": "Artefactos",
+      "notes": "Notas"
     },
     "crumbs": {
       "dms": "Mensajes directos",
@@ -59,7 +65,8 @@
       "workflows": "automatizaciones",
       "agentTalks": "conversaciones entre agentes",
       "org": "jerarquía equipo"
-    }
+    },
+    "inMessages": "Buscar «{{query}}» en los mensajes"
   },
   "status": {
     "change": "Cambiar mi estado",
@@ -76,5 +83,11 @@
       "dnd": "No molestar (silencia las notificaciones)",
       "invisible": "Invisible"
     }
-  }
+  },
+  "side": {
+    "label": "Panel",
+    "sessions": "Sesiones",
+    "agents": "Agentes"
+  },
+  "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie."
 }

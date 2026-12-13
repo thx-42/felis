@@ -27,14 +27,14 @@ async function opensRightClickMenus(page: Page): Promise<void> {
   await page.getByRole("menuitem", { name: "Nouveau salon" }).waitFor();
   await shot(page, "20-bis-empty-menu");
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "Membres", exact: true }).click();
+  await button(page, "Agents").click();
   await page
     .getByRole("button", { name: /Minou.*AGENT/ })
     .click({ button: "right" });
   await page.getByRole("menuitem", { name: "Message privé" }).waitFor();
   await shot(page, "20-ter-agent-menu");
   await page.keyboard.press("Escape");
-  await page.keyboard.press("Escape");
+  await button(page, "Agents").click();
 }
 
 /** Rooms and categories: create, rename, move, drag, delete. */

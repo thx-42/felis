@@ -266,3 +266,21 @@ test("after a restart, the decision opens a new turn with what was done", async 
   // The first service still holds the lost turn: a real restart killed it.
   await server.runs.cancel(waiting.runs.at(-1)?.id ?? "");
 });
+
+test("the words before a question reach it whole", async () => {
+  const { threadId, play } = await setUp();
+  await play([
+    { say: "Y a-t-il " },
+    { say: "quelque chose ?" },
+    { tool: "ask_user", arguments: { question: "À savoir ?" } },
+    { say: "Noté." },
+  ]);
+  await post(threadId, "Bonjour.");
+  const asked = await until(
+    () => state(threadId),
+    (value) => value.messages.at(-1)?.card?.kind === "choices",
+  );
+  expect(asked.messages.at(-1)?.bodyMd).toContain("quelque chose ?");
+  await post(threadId, "Rien.");
+  await server.runs.idle();
+});

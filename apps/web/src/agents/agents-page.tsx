@@ -3,41 +3,26 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNewAgent } from "../birth/new-agent.tsx";
 import { useDms, useOpenDm } from "../dms/queries.ts";
 import { ApiError } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
-import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { sideHeadingClass } from "../ui/woven.ts";
 import { ActivityPanel } from "./activity-panel.tsx";
 import { AgentCard, type CardProps } from "./agent-card.tsx";
 import { AgentProfilePanel } from "./agent-profile-panel.tsx";
 import { type Availability, filterAgents } from "./filter.ts";
+import { NewAgentButton } from "./new-agent-button.tsx";
 import { useAgents } from "./queries.ts";
+import { inScope, type Scope, workspaceFor } from "./scope.ts";
+import { ScopeTabs } from "./scope-tabs.tsx";
 
 const availabilityOptions = [
   { value: "all", label: "list.filters.all" },
   { value: "available", label: "list.filters.available" },
   { value: "busy", label: "list.filters.busy" },
 ] as const;
-
-function NewAgentLinks({
-  workspaces,
-}: {
-  workspaces: { id: string; name: string }[];
-}) {
-  const { t } = useTranslation("agents");
-  const newAgent = useNewAgent();
-  return workspaces.map((workspace) => (
-    <Button key={workspace.id} onClick={() => newAgent(workspace.id)}>
-      {workspaces.length > 1
-        ? t("list.newIn", { workspace: workspace.name })
-        : t("list.new")}
-    </Button>
-  ));
-}
 
 function AvailabilityFilters({
   value,
@@ -131,60 +116,136 @@ function AgentResults({ pending, failed, total, visible, card }: Results) {
   );
 }
 
-/** The top of the home: how many are here, and how to add one. */
-function Banner({ online }: { online: number }) {
+function Toolbar({
+  query,
+  onQuery,
+  availability,
+  onAvailability,
+}: {
+  query: string;
+  onQuery: (query: string) => void;
+  availability: Availability;
+  onAvailability: (value: Availability) => void;
+}) {
   const { t } = useTranslation("agents");
-  const workspaces = useMe().data?.workspaces ?? [];
   return (
-    <header className="flex flex-none flex-wrap items-center gap-3 px-6 pt-7">
+    <div className="flex flex-wrap items-center gap-3">
+      <Input
+        type="search"
+        value={query}
+        placeholder={t("list.search")}
+        aria-label={t("list.search")}
+        onChange={(event) => onQuery(event.target.value)}
+        className="min-w-48 flex-1 md:max-w-60"
+      />
+      <AvailabilityFilters value={availability} onChange={onAvailability} />
+    </div>
+  );
+}
+
+/** The top of the home: how many are online, and the one way to add an agent. */
+function Banner({
+  online,
+  scope,
+  workspaces,
+}: {
+  online: number;
+  scope: Scope;
+  workspaces: { id: string; name: string }[];
+}) {
+  const { t } = useTranslation("agents");
+  return (
+    <header className="flex flex-none items-center gap-3 px-6 pt-7">
       <h1 className="h1">{t("list.title")}</h1>
       <p className="t3 mr-auto text-[13px]">
         {t("list.online", { count: online })}
       </p>
-      <div className="flex flex-wrap gap-2">
-        <NewAgentLinks workspaces={workspaces} />
-      </div>
+      <NewAgentButton
+        workspaces={workspaces}
+        target={workspaceFor(scope, workspaces)}
+      />
     </header>
+  );
+}
+
+type SideProps = {
+  selected: AgentSummary | undefined;
+  all: AgentSummary[];
+  dms: ReturnType<typeof useDms>["data"] extends infer D
+    ? D extends { dms: infer L }
+      ? L
+      : never
+    : never;
+  statuses: ReturnType<typeof useAgentStatuses>;
+  nameOf: (workspaceId: string) => string;
+  pending: boolean;
+  onSendDm: (agent: AgentSummary) => void;
+  onClose: () => void;
+};
+
+/** At the right: the chosen agent's profile, else what is going on among them. */
+function SidePanel(props: SideProps) {
+  const { selected, all, dms, statuses, nameOf, pending, onSendDm } = props;
+  return (
+    <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-4 lg:flex">
+      {selected === undefined ? (
+        <ActivityPanel
+          agents={all}
+          dms={dms}
+          statuses={statuses}
+          onSendDm={onSendDm}
+        />
+      ) : (
+        <AgentProfilePanel
+          agent={selected}
+          workspaceName={nameOf(selected.workspaceId)}
+          pending={pending}
+          onSendDm={onSendDm}
+          onClose={props.onClose}
+        />
+      )}
+    </aside>
   );
 }
 
 /** The home behind the logo: every agent, and what is going on among them. */
 export function AgentsPage() {
-  const { t } = useTranslation("agents");
   const agents = useAgents();
   const dms = useDms().data?.dms ?? [];
   const statuses = useAgentStatuses();
   const workspaces = useMe().data?.workspaces ?? [];
   const [query, setQuery] = useState("");
   const [availability, setAvailability] = useState<Availability>("all");
+  const [scope, setScope] = useState<Scope>("all");
   const [selectedId, setSelectedId] = useState<string>();
   const { error, pending, sendDm } = useSendAgentDm();
   const nameOf = (id: string) =>
-    workspaces.find((workspace) => workspace.id === id)?.name ?? "";
+    workspaces.find((w) => w.id === id)?.name ?? "";
   const all = agents.data?.agents ?? [];
+  const inScopeAll = all.filter((agent) => inScope(agent, scope));
   const selected = all.find((agent) => agent.id === selectedId);
   const send = (agent: AgentSummary) => void sendDm(agent);
   return (
     <section className="flex min-h-0 flex-1 flex-col">
       <Banner
         online={all.filter((a) => statuses?.[a.id] !== "offline").length}
+        scope={scope}
+        workspaces={workspaces}
+      />
+      <ScopeTabs
+        scope={scope}
+        onChange={setScope}
+        workspaces={workspaces}
+        agents={all}
       />
       <div className="min-h-0 flex-1 overflow-auto lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:overflow-hidden">
         <div className="flex min-w-0 flex-col gap-4 p-4 lg:overflow-auto lg:p-6">
-          <div className="flex flex-wrap items-center gap-3">
-            <Input
-              type="search"
-              value={query}
-              placeholder={t("list.search")}
-              aria-label={t("list.search")}
-              onChange={(event) => setQuery(event.target.value)}
-              className="min-w-48 flex-1 md:max-w-60"
-            />
-            <AvailabilityFilters
-              value={availability}
-              onChange={setAvailability}
-            />
-          </div>
+          <Toolbar
+            query={query}
+            onQuery={setQuery}
+            availability={availability}
+            onAvailability={setAvailability}
+          />
           {error === undefined ? null : (
             <p role="alert" className="text-sm text-danger">
               {error}
@@ -193,8 +254,8 @@ export function AgentsPage() {
           <AgentResults
             pending={agents.isPending}
             failed={agents.isError}
-            total={all.length}
-            visible={filterAgents(all, query, availability)}
+            total={inScopeAll.length}
+            visible={filterAgents(inScopeAll, query, availability)}
             card={(agent) => ({
               status: statuses?.[agent.id],
               workspaceName: nameOf(agent.workspaceId),
@@ -205,24 +266,16 @@ export function AgentsPage() {
             })}
           />
         </div>
-        <aside className="hidden min-h-0 flex-col gap-4 overflow-auto border-l border-line bg-panel p-4 lg:flex">
-          {selected === undefined ? (
-            <ActivityPanel
-              agents={all}
-              dms={dms}
-              statuses={statuses}
-              onSendDm={send}
-            />
-          ) : (
-            <AgentProfilePanel
-              agent={selected}
-              workspaceName={nameOf(selected.workspaceId)}
-              pending={pending}
-              onSendDm={send}
-              onClose={() => setSelectedId(undefined)}
-            />
-          )}
-        </aside>
+        <SidePanel
+          selected={selected}
+          all={all}
+          dms={dms}
+          statuses={statuses}
+          nameOf={nameOf}
+          pending={pending}
+          onSendDm={send}
+          onClose={() => setSelectedId(undefined)}
+        />
       </div>
     </section>
   );

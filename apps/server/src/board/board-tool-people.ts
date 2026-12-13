@@ -27,7 +27,7 @@ type EventActivity = Exclude<CardActivity, { kind: "comment" }>;
 
 const bare = (name: string): string => name.trim().replace(/^@/, "");
 
-function memberOf(where: BoardWhere, raw: string) {
+export function memberOf(where: BoardWhere, raw: string) {
   const name = bare(raw);
   for (const kind of ["agent", "human"] as const) {
     try {
@@ -42,7 +42,7 @@ function memberOf(where: BoardWhere, raw: string) {
   });
 }
 
-function groupOf(where: BoardWhere, raw: string) {
+export function groupOf(where: BoardWhere, raw: string) {
   const name = raw.trim();
   const groups = where.db
     .select({

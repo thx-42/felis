@@ -156,7 +156,7 @@ test("a passed card stays in history as passed", async () => {
   expect(again.status).toBe(409);
 });
 
-test("the questions of an agent's birth cannot be passed", async () => {
+test("the questions of an agent's birth can be passed", async () => {
   const card = {
     name: "ask_choices",
     input: { question: "Ton nom ?", options: ["Moka"], multiple: false },
@@ -168,10 +168,37 @@ test("the questions of an agent's birth cannot be passed", async () => {
   expect((await state(threadId)).messages.at(-1)?.card).toMatchObject({
     kind: "choices",
   });
-  const refused = await server.browser.post(
+  const passed = await server.browser.post(
     `/api/threads/${threadId}/skip-question`,
     {},
   );
-  expect(refused.status).toBe(409);
-  expect(await refused.json()).toMatchObject({ code: "QUESTION_REQUIRED" });
+  expect(passed.status).toBe(200);
+});
+
+test("a newborn wears the cat it was answered with", async () => {
+  const card = {
+    name: "ask_choices",
+    input: {
+      question: "Quel chat ?",
+      options: ["Bleu", "Roux"],
+      multiple: false,
+      looks: [{ hue: 240 }, { hue: 45 }],
+    },
+  };
+  const { threadId } = await setUp([{ tool: card }], undefined, true, {
+    nascent: true,
+  });
+  await say(threadId, "Bonjour.");
+  await say(threadId, "Roux");
+  const asked = (await state(threadId)).messages.find(
+    (message) => message.card?.kind === "choices",
+  );
+  expect(asked?.card).toMatchObject({ appearance: { hue: 45 } });
+  const row = server.db
+    .select()
+    .from(agent)
+    .where(eq(agent.handle, "moka"))
+    .get();
+  const file = await readAgentFile(row?.filePath ?? "");
+  expect(file.header.appearance.hue).toBe(45);
 });

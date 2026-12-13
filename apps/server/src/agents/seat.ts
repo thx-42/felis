@@ -18,13 +18,21 @@ export function seatOf(db: Database, memberId: string) {
       workspaceId: member.workspaceId,
       homeWorkspaceId: agent.workspaceId,
       ownerUserId: agent.ownerUserId,
+      worksIn: agent.worksIn,
     })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(eq(member.id, memberId))
     .get();
   if (!row) return undefined;
-  return { ...row, away: row.workspaceId !== row.homeWorkspaceId };
+  const { worksIn, ...seat } = row;
+  const away = row.workspaceId !== row.homeWorkspaceId;
+  return {
+    ...seat,
+    away,
+    /** Its owner lets it use its tools and computers here (D-229). */
+    works: !away || (worksIn?.includes(row.workspaceId) ?? false),
+  };
 }
 
 function existingSeat(db: Database, memberId: string) {
@@ -45,12 +53,40 @@ export function visitorHeader(header: AgentHeader): AgentHeader {
     reportsTo: _reportsTo,
     directLine: _directLine,
     manageReports: _manageReports,
+    launchGoals: _launchGoals,
     ...rest
   } = header;
   return rest;
 }
 
-/** The agent's file as it applies where the member is. */
+/** Its tools and computers follow it; its place among the agents does not. */
+function workingHeader(header: AgentHeader): AgentHeader {
+  const { computer, computers, access, mcp, delegates } = header;
+  return {
+    ...visitorHeader(header),
+    ...(computer !== undefined && { computer }),
+    ...(computers !== undefined && { computers }),
+    ...(access !== undefined && { access }),
+    ...(mcp !== undefined && { mcp }),
+    ...(delegates !== undefined && { delegates }),
+  };
+}
+
+/**
+ * The agent's file as its owner lets it work where the member is. Only for
+ * what a run acting for the owner does: `seatFileFor` decides that.
+ */
+export async function readWorkFile(
+  db: Database,
+  memberId: string,
+): Promise<AgentFile> {
+  const seat = existingSeat(db, memberId);
+  if (!seat.away || !seat.works) return readSeatFile(db, memberId);
+  const file = await readAgentFile(seat.filePath);
+  return { ...file, header: workingHeader(file.header) };
+}
+
+/** The agent's file as it applies where the member is: a visitor's, away. */
 export async function readSeatFile(
   db: Database,
   memberId: string,
@@ -60,7 +96,7 @@ export async function readSeatFile(
   return seat.away ? { ...file, header: visitorHeader(file.header) } : file;
 }
 
-/** Where the agent's providers and their keys are: at home. */
+/** Where the agent's providers, servers and computers are: at home. */
 export function homeOf(db: Database, memberId: string): string {
   return existingSeat(db, memberId).homeWorkspaceId;
 }

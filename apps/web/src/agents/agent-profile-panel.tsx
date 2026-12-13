@@ -6,6 +6,7 @@ import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { formatMemberSince } from "../lib/member-since.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
+import { CloseIcon } from "../ui/close-icon.tsx";
 
 const linkClass = "btn no-underline";
 const fieldClass = "flex flex-col gap-0.5";
@@ -114,9 +115,14 @@ export function AgentProfilePanel({
       className="flex flex-col gap-4"
     >
       <ProfileBanner url={agent.bannerUrl ?? null} hue={agent.appearance.hue} />
-      <Button variant="ghost" size="sm" className="self-end" onClick={onClose}>
-        {t("profilePanel.close")}
-      </Button>
+      <button
+        type="button"
+        className="icon-btn self-end"
+        aria-label={t("profilePanel.close")}
+        onClick={onClose}
+      >
+        <CloseIcon />
+      </button>
       <ProfileDetails agent={agent} workspaceName={workspaceName} />
       <PanelActions agent={agent} pending={pending} onSendDm={onSendDm} />
     </section>

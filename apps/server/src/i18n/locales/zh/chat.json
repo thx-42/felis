@@ -26,7 +26,14 @@
     "noProposal": "此提议已不存在。",
     "groupMentionInvalid": "此群组已不在此工作区中：请移除该提及，并从列表中选择一个。",
     "cardMentionInvalid": "此卡片已不在此工作区中：请将其从消息中移除后重新发送。",
-    "projectMentionInvalid": "此项目已不在此工作区中：请将其从消息中移除后重新发送。"
+    "projectMentionInvalid": "此项目已不在此工作区中：请将其从消息中移除后重新发送。",
+    "nothingToSummarize": "这里没有可总结的内容：请先给智能体发几条消息。",
+    "roomReadOnly": "你可以阅读此房间，但不能在其中发言。",
+    "deleteManagersOnly": "只有管理此房间的人才能删除他人在其中所写的内容。",
+    "roomNoFiles": "你不能在此房间发送文件。",
+    "roomNoManage": "你不能修改此房间。",
+    "grantSubjectNotFound": "列表中的某个人、智能体、群组或角色在此工作区中不存在。",
+    "grantsLockOut": "这些权限会让你无法管理此房间：请为你自己或你所在的群组保留管理权。"
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",
@@ -52,9 +59,13 @@
   },
   "threads": {
     "untitled": "线程",
-    "newThreadTitle": "新线程 {{number}}",
+    "newThreadTitle": "会话 {{number}}",
     "temporaryTitle": "临时线程",
     "dmTitle": "会话",
     "roomTitle": "讨论"
+  },
+  "sessions": {
+    "summarize": "为稍后回来的人总结这段对话：一个简短标题（最多 6 个词）和最多 3 句话的摘要（已决定什么、还剩什么）。用中文书写。",
+    "nameIt": "给这段对话起一个不超过 6 个词的中文标题，不带引号和句号，便于以后找到。回答 {\"sessionTitle\": \"…\"}。"
   }
 }

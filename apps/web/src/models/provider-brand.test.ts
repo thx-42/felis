@@ -9,7 +9,7 @@ test.each([
   ["anthropic", "anthropic", "Anthropic", false],
   ["openrouter", "openrouter", "OpenRouter", false],
   ["inception", "inception", "Inception", false],
-  ["chatgpt", "openai", "Codex", true],
+  ["chatgpt", "codex", "Codex", true],
   ["claude", "claude", "Claude", true],
 ] as const)("%s → %s", (preset, brand, label, subscription) => {
   expect(providerBrand(preset)).toEqual({ brand, label, subscription });

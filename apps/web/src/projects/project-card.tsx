@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ButtonMenu } from "../app-views/menu.tsx";
+import { useProjectSessions } from "../code/sessions-queries.ts";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -30,7 +31,7 @@ export function SizeLine({ project }: { project: Project }) {
 }
 
 /** The power button of a card: on, off, or the state in progress. */
-function PowerControl({
+export function PowerControl({
   project,
   workspaceId,
   onError,
@@ -58,6 +59,7 @@ function PowerControl({
   return (
     <Button
       size="sm"
+      variant="secondary"
       disabled={busy}
       onClick={() => {
         onError(null);
@@ -69,8 +71,8 @@ function PowerControl({
   );
 }
 
-/** The « ⋯ » menu of a card; its entries depend on the project's state. */
-function CardMenu({
+/** The « ⋯ » menu of a project; its entries depend on the project's state. */
+export function CardMenu({
   project,
   workspaceId,
   onError,
@@ -140,13 +142,23 @@ export function ProjectCard({
 }) {
   const { t } = useTranslation("projects");
   const [error, setError] = useState<Error | null>(null);
+  const sessions = useProjectSessions(workspaceId, project.id).data ?? [];
+  const waiting = sessions.filter(
+    (session) => session.activity === "waiting",
+  ).length;
   return (
-    <article className="card flex flex-col gap-3 p-4">
+    <article className="card flex flex-col gap-3 overflow-hidden p-4">
+      {/* A wash of the workspace's colour tops each card. */}
+      <span
+        aria-hidden="true"
+        className="-mx-4 -mt-4 h-10 bg-gradient-to-r from-accent-soft to-transparent"
+      />
       <div className="flex items-center gap-2">
         <h2 className="flex-1 truncate text-[15px] font-semibold">
           <Link
-            to="/w/$workspaceId/projects/$projectId"
-            params={{ workspaceId, projectId: project.id }}
+            to="/w/$workspaceId/code"
+            params={{ workspaceId }}
+            search={{ project: project.id }}
           >
             {project.name}
           </Link>
@@ -166,13 +178,23 @@ export function ProjectCard({
         <span className="text-ink-2">{machineName}</span>
         <span className="chip">{t(`source.${project.source.kind}`)}</span>
       </div>
-      <div className="flex min-h-7 items-center gap-3">
+      <p className="t2 text-[13px]">
+        {t("sessionCount", { count: sessions.length })}
+        {waiting > 0 ? ` · ${t("waitingCount", { count: waiting })}` : ""}
+      </p>
+      <div className="t3 text-xs">
         <SizeLine project={project} />
+      </div>
+      <div className="flex min-h-7 items-center gap-2">
         <span className="flex-1" />
+        <Button variant="ghost" size="sm" onClick={onSettings}>
+          {t("menu.settings")}
+        </Button>
         <Link
-          to="/w/$workspaceId/projects/$projectId"
-          params={{ workspaceId, projectId: project.id }}
-          className="btn btn-ghost btn-sm"
+          to="/w/$workspaceId/code"
+          params={{ workspaceId }}
+          search={{ project: project.id }}
+          className="btn btn-accent btn-sm"
         >
           {t("open")}
         </Link>

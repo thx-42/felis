@@ -1,4 +1,4 @@
-import { projectPreviewSchema } from "@felis/shared";
+import { projectEditorSchema, projectPreviewSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
 import { api } from "../../lib/api.ts";
 
@@ -25,7 +25,7 @@ export function useProjectEditor(workspaceId: string, projectId: string) {
     mutationFn: () =>
       api(
         `/api/workspaces/${encodeURIComponent(workspaceId)}/projects/${encodeURIComponent(projectId)}/editor`,
-        projectPreviewSchema,
+        projectEditorSchema,
         { method: "POST", body: {} },
       ),
   });

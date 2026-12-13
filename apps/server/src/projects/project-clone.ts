@@ -2,6 +2,7 @@ import type { Project } from "@felis/shared";
 import type { Logger } from "pino";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";
+import { noteSetup } from "./project-setup.ts";
 import { starterScript } from "./project-starter.ts";
 
 type Link = Pick<SpawnerLink, "request">;
@@ -63,7 +64,7 @@ async function initIfNeeded(
   }
 }
 
-/** A blank project that chose a language gets its starter once; a failure is logged, never thrown. */
+/** A blank project that chose a language gets its starter once; a failure is logged and shown on the page, never thrown. */
 async function starterIfNeeded(
   link: Link,
   project: Project,
@@ -71,6 +72,7 @@ async function starterIfNeeded(
 ): Promise<void> {
   const { source } = project;
   if (source.kind !== "empty" || source.starter === undefined) return;
+  let detail: string;
   try {
     const done = await link.request({
       type: "project.exec",
@@ -79,13 +81,16 @@ async function starterIfNeeded(
       timeoutMs: CHECK_TIMEOUT_MS,
     });
     if (done.exitCode === 0) return;
+    detail = done.stderr.slice(-DETAIL_LENGTH);
     logger?.warn(
-      { projectId: project.id, detail: done.stderr.slice(-DETAIL_LENGTH) },
+      { projectId: project.id, detail },
       "The starter could not be written",
     );
   } catch (error) {
+    detail = error instanceof Error ? error.message : String(error);
     logger?.warn({ err: error, projectId: project.id }, "The starter failed");
   }
+  await noteSetup(link, project.id, "failed", detail, logger);
 }
 
 /** The repository in /workspace, once: a public clone at the first start (D-139: private access comes with the Git helper). */

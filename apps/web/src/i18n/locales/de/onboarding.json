@@ -1,19 +1,42 @@
 {
   "layout": {
-    "step": "Schritt {{step}} von 3"
+    "step": "Schritt {{step}} von 4"
   },
   "workspace": {
-    "title": "Dein Workspace",
+    "title": "Ein Workspace?",
     "localeLabel": "Sprache",
     "timezoneLabel": "Zeitzone",
-    "iconLabel": "Icon (ein Buchstabe oder ein Emoji)",
     "nameLabel": "Workspace-Name",
     "createFailed": "Erstellen fehlgeschlagen.",
     "creating": "Wird erstellt…",
-    "continue": "Weiter",
-    "colorLabel": "Farbe",
     "detected": "Erkannt: {{locale}}, {{timezone}}",
-    "change": "Ändern"
+    "change": "Ändern",
+    "intro": "Ein Workspace ist ein eigener Ort mit eigenen Räumen, Agenten, Aufgaben und Bibliothek. Einer für zu Hause, einer für die Arbeit, einer pro Projekt…",
+    "create": "Workspace erstellen",
+    "later": "Vorerst überspringen",
+    "photo": "Foto des Workspace",
+    "benefits": {
+      "team": {
+        "title": "Gemeinsam arbeiten",
+        "text": "Die Personen und Agenten eines Workspace teilen sich seine Räume."
+      },
+      "agents": {
+        "title": "Agenten für alle",
+        "text": "Ihr Wissen und ihre Einstellungen bleiben in diesem Workspace."
+      },
+      "separate": {
+        "title": "Nichts vermischt sich",
+        "text": "Jeder Workspace hat eigene Anbieter, Geheimnisse und Dateien."
+      }
+    },
+    "examples": {
+      "home": "Zuhause",
+      "work": "Arbeit",
+      "project": "Projekt"
+    },
+    "start": "Workspace erstellen",
+    "back": "Zurück",
+    "formTitle": "Dein Workspace"
   },
   "agent": {
     "title": "Ein neuer Agent",
@@ -76,20 +99,34 @@
     "testFailed": "Der Schlüssel-Test ist fehlgeschlagen. Prüf ihn und versuch es erneut.",
     "testing": "Wird getestet…",
     "submit": "Testen und speichern",
-    "created": {
-      "saved": "✓ {{name}} ist gespeichert.",
-      "savedWithModels_one": "✓ {{name}} ist gespeichert · {{count}} Modell.",
-      "savedWithModels_other": "✓ {{name}} ist gespeichert · {{count}} Modelle.",
-      "keyStored": "Schlüssel im Tresor gespeichert unter"
-    },
     "missingWorkspace": "Workspace nicht gefunden. Geh zum vorherigen Schritt zurück.",
-    "existing": "Bereits konfiguriert",
+    "back": "Zurück zu den Anbietern",
+    "existing": "Deine Anbieter",
     "loadFailed": "Die Anbieterliste konnte nicht geladen werden.",
-    "continue": "Weiter"
+    "continue": "Weiter",
+    "search": "Anbieter suchen",
+    "noMatch": "Kein Anbieter mit diesem Namen.",
+    "subscriptions": "Abonnements",
+    "apiKeys": "API-Schlüssel",
+    "subscription": {
+      "chatgpt": "ChatGPT (Codex)",
+      "claude": "Claude Pro oder Max"
+    },
+    "state": {
+      "connected": "Verbunden",
+      "waiting": "Wartet auf den Code unten",
+      "disconnected": "Getrennt",
+      "models_one": "{{count}} Modell",
+      "models_other": "{{count}} Modelle"
+    }
   },
   "form": {
     "invalidWorkspace": "Prüf den Namen, das Icon, die Sprache und die Zeitzone und versuch es dann erneut.",
     "invalidBaseUrl": "Gib eine gültige Basis-URL ein (https…), und versuch es dann erneut.",
     "invalidApiKey": "Füg einen gültigen API-Schlüssel ein und versuch es dann erneut."
+  },
+  "profile": {
+    "title": "Über dich",
+    "failed": "Speichern fehlgeschlagen. Versuche es erneut."
   }
 }

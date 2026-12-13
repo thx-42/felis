@@ -1,12 +1,21 @@
 import { artifactPathSchema, artifactTypes } from "@felis/shared";
 import { Hono } from "hono";
+import { buildOf } from "../artifacts/app/app-builds.ts";
+import {
+  appEntry,
+  builtScript,
+  builtStyle,
+  compiledPage,
+  isServerFile,
+} from "../artifacts/app/app-source.ts";
 import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
 import { markElements } from "../artifacts/design-dom.ts";
 import { withEditor } from "../artifacts/editor-script.ts";
 import { filesPolicy, withBridge } from "../artifacts/page.ts";
 import { publicCanvas } from "../artifacts/public-canvas.ts";
-import { verifyFiles } from "../artifacts/token.ts";
+import { type FileGrant, verifyFiles } from "../artifacts/token.ts";
 import type { Database } from "../db/database.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 
 export const filesRoot = "/artifact-files";
 
@@ -25,11 +34,41 @@ export function filesPrefix(origin: string, token: string): string {
 }
 
 /**
+ * A file of a version, as a browser may have it: a compiled app's page,
+ * script and style; never its sources nor its server (D-234, D-235).
+ */
+async function served(
+  db: Database,
+  grant: FileGrant,
+  path: string,
+): Promise<string | undefined> {
+  const { artifactId, version } = grant;
+  const found = getArtifact(db, artifactId);
+  if (!found || found.kind === "design") {
+    return readFile(db, artifactId, version, path);
+  }
+  if (isServerFile(path)) return undefined;
+  if (readFile(db, artifactId, version, appEntry) === undefined) {
+    return readFile(db, artifactId, version, path);
+  }
+  if (path === "index.html") {
+    return compiledPage(found.title, workspaceLocale(db, found.workspaceId));
+  }
+  if (path === builtScript || path === builtStyle) {
+    const build = await buildOf(db, artifactId, version);
+    return (path === builtScript ? build?.script : build?.style) ?? undefined;
+  }
+  return path.startsWith("src/")
+    ? undefined
+    : readFile(db, artifactId, version, path);
+}
+
+/**
  * An artifact's files, for whoever holds a token (D-120). No session: the
  * frame is an opaque origin, and the token was handed out after the check.
  */
 export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
-  return new Hono().get(`${filesRoot}/:token/*`, (context) => {
+  return new Hono().get(`${filesRoot}/:token/*`, async (context) => {
     const token = context.req.param("token");
     const grant = verifyFiles(key, token);
     const rest = context.req.path.slice(filesRoot.length + token.length + 2);
@@ -41,10 +80,7 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
       grant?.public === true &&
       getArtifact(db, grant.artifactId)?.visibility !== "public";
     const content =
-      !revoked &&
-      grant &&
-      path.success &&
-      readFile(db, grant.artifactId, grant.version, path.data);
+      !revoked && grant && path.success && (await served(db, grant, path.data));
     if (!path.success || content === undefined || content === false) {
       return context.text("", 404);
     }

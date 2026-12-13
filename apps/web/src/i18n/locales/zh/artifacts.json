@@ -19,6 +19,7 @@
     "close": "关闭",
     "version": "v{{version}}",
     "versionOf": "版本 {{version}} · {{date}}",
+    "versions": "显示的版本",
     "latest": "最新",
     "olderNote": "版本 {{version}}，只读。",
     "restore": "回到此版本",
@@ -35,6 +36,7 @@
   "share": {
     "title": "谁可以打开？",
     "private": "仅我",
+    "room": "能看到此房间的人",
     "workspace": "工作区成员",
     "public": "拥有链接的任何人",
     "copy": "复制",
@@ -42,17 +44,77 @@
   },
   "visibility": {
     "private": "仅我",
+    "room": "房间",
     "workspace": "成员",
     "public": "公开"
+  },
+  "create": {
+    "heading": "你想创建什么？",
+    "kindLabel": "你想创建的内容",
+    "kind": {
+      "app": "应用",
+      "design": "设计"
+    },
+    "fieldLabel": "描述你想创建的内容",
+    "placeholder": {
+      "app": "描述应用：用途、显示的内容、可以做什么…",
+      "design": "描述设计：屏幕、海报或演示文稿，风格，文案…"
+    },
+    "agentLabel": "创建者",
+    "send": "创建",
+    "noAgent": "创建产物需要一个 agent。",
+    "newAgent": "创建 agent",
+    "ask": {
+      "app": "创建一个应用：\n\n{{text}}",
+      "design": "创建一个设计：\n\n{{text}}"
+    },
+    "blank": "空白 · {{w}} × {{h}}",
+    "formats": {
+      "desktop": "电脑",
+      "phone": "手机",
+      "page": "A4 页面",
+      "square": "正方形"
+    },
+    "untitled": {
+      "desktop": "电脑设计",
+      "phone": "手机设计",
+      "page": "A4 页面",
+      "square": "正方形设计"
+    },
+    "ideas": {
+      "tracker": {
+        "title": "记录",
+        "hint": "支出、习惯",
+        "text": "支出记录：我添加金额和类别，查看本月总额和占比。"
+      },
+      "landing": {
+        "title": "介绍页",
+        "hint": "项目、活动",
+        "text": "我的项目介绍页：有力的标题、它带来的价值，以及联系我的方式。"
+      },
+      "dashboard": {
+        "title": "仪表盘",
+        "hint": "把数字变成图表",
+        "text": "根据我粘贴的数字生成仪表盘：总计、随时间的变化和排名。"
+      },
+      "quiz": {
+        "title": "测验",
+        "hint": "复习或娱乐",
+        "text": "一个由我选择主题的十题测验，最后显示得分和正确答案。"
+      }
+    }
   },
   "list": {
     "title": "产物",
     "all": "全部",
     "apps": "应用",
     "designs": "设计",
-    "empty": "还没有产物。让 agent 做一个应用或设计，它就会显示在这里。",
-    "meta": "{{author}} · {{place}} · v{{version}} · {{date}}",
-    "private": "私信"
+    "private": "私信",
+    "search": "搜索产物",
+    "noMatch": "没有匹配的产物。",
+    "seeAll": "查看全部",
+    "collapse": "收起",
+    "recent": "最近"
   },
   "public": {
     "signIn": "此产物仅对其工作区成员开放。",
@@ -152,7 +214,8 @@
     "png": {
       "failed": "看板 {{board}} 无法导出为 PNG：请重新加载后再试。"
     },
-    "drawing": "绘制"
+    "drawing": "绘制",
+    "panel": "属性"
   },
   "begin": {
     "label": "作品创建模式",

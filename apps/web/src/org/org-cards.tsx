@@ -1,3 +1,4 @@
+import type { AgentChangeView } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
@@ -135,6 +136,29 @@ export function MemberCard(props: CardProps) {
   );
 }
 
+/** What the agent says now, and what it would say once the change is accepted. */
+function ChangeDetail({ change }: { change: AgentChangeView }) {
+  const { t } = useTranslation("rooms");
+  if (change.before === null || change.after === null) return null;
+  const rows = [
+    ["org.changeFrom", change.before],
+    ["org.changeTo", change.after],
+  ] as const;
+  return (
+    <div className="flex max-h-48 flex-col gap-1.5 overflow-y-auto text-xs">
+      {rows.map(([label, text]) => (
+        <p key={label} className="whitespace-pre-wrap">
+          <span className="eyebrow block">{t(label)}</span>
+          <strong>{text.name}</strong>
+          {text.description ? ` · ${text.description}` : ""}
+          {"\n"}
+          {text.body}
+        </p>
+      ))}
+    </div>
+  );
+}
+
 export function ProposedCard({
   workspaceId,
   card,
@@ -160,6 +184,10 @@ export function ProposedCard({
           {t("org.proposedBy", { name: card.chief })}
         </small>
       </span>
+      {card.change.personal ? (
+        <p className="t3 text-xs">{t("org.personalNote")}</p>
+      ) : null}
+      <ChangeDetail change={card.change} />
       <span className="flex gap-2">
         <Button
           variant="accent"

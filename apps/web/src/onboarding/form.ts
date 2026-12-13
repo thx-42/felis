@@ -1,9 +1,9 @@
 import {
+  type AgentAppearance,
   type CreateProvider,
   type CreateWorkspace,
   createProviderSchema,
   createWorkspaceSchema,
-  graphemes,
   type ProviderPreset,
 } from "@felis/shared";
 import { i18n } from "../i18n/i18n.ts";
@@ -19,21 +19,11 @@ export function detectedTimeZone(): string {
   return timeZones().includes(zone) ? zone : "UTC";
 }
 
-/** A letter or emoji standing for the workspace in the rail. */
-export function defaultIcon(name: string): string {
-  const first = Array.from(name.trim())[0];
-  return first === undefined ? "·" : first.toUpperCase();
-}
-
-/** Keeps one character in the icon field: the latest one typed. */
-export function iconInput(value: string): string {
-  return graphemes(value.trim()).at(-1) ?? "";
-}
-
 /** Validates the workspace form with the shared schema before sending it. */
 export function buildWorkspaceBody(input: {
   name: string;
   icon: string;
+  cat?: AgentAppearance;
   locale: string;
   timezone: string;
   color?: string;
@@ -41,6 +31,7 @@ export function buildWorkspaceBody(input: {
   const parsed = createWorkspaceSchema.safeParse({
     name: input.name,
     icon: input.icon,
+    ...(input.cat && { cat: input.cat }),
     locale: input.locale,
     timezone: input.timezone,
     ...(input.color === undefined ? {} : { color: input.color }),

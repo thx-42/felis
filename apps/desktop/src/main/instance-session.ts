@@ -14,7 +14,11 @@ export function useInstance(next: Current): void {
 export function isInstanceUrl(url: string): boolean {
   if (current === undefined) return false;
   try {
-    return new URL(url).origin === current.origin;
+    const parsed = new URL(url);
+    // A WebSocket (the terminal, the screen) is the same instance over ws(s).
+    if (parsed.protocol === "ws:") parsed.protocol = "http:";
+    if (parsed.protocol === "wss:") parsed.protocol = "https:";
+    return parsed.origin === current.origin;
   } catch {
     return false;
   }

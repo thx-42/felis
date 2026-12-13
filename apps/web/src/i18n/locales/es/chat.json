@@ -1,4 +1,13 @@
 {
+  "question": {
+    "label": "Pregunta",
+    "skipped": "Saltada sin respuesta",
+    "skip": "Saltar",
+    "makeMine": "Crear el mío",
+    "studioTitle": "Compón su gato",
+    "use": "Usar este gato",
+    "myCat": "He compuesto tu gato yo mismo."
+  },
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "O responde con tus propias palabras…",
@@ -73,7 +82,6 @@
     "editHint": "La versión editada va a un hilo nuevo; este mensaje se queda.",
     "cancel": "Cancelar",
     "sendInThread": "Enviar en un hilo",
-    "createThread": "Crear un hilo",
     "edit": "Editar",
     "fork": "Bifurcar",
     "delete": "Eliminar",
@@ -128,9 +136,11 @@
     "always": "Cambiar a acceso total",
     "deny": "Denegar",
     "alwaysTool": "Permitir siempre esta herramienta",
-    "serverAsks": "El servicio también te pide que confirmes:"
+    "serverAsks": "El servicio también te pide que confirmes:",
+    "guardDoubts": "El guardián tiene una duda:"
   },
   "conversation": {
+    "readOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
     "composerLabel": "Escribe a {{title}}",
     "agentFallback": "El agente",
@@ -251,11 +261,16 @@
     "failed": "No puedo hacerlo"
   },
   "commands": {
-    "new": "Un hilo nuevo aquí; su nombre puede venir después",
+    "new": "Una sesión nueva; su nombre puede seguir",
     "temp": "Un hilo temporal, se borra al salir",
     "plan": "Primero un plan: el agente solo actúa cuando se inicia",
+    "goal": "Un objetivo: el agente trabaja hasta alcanzarlo",
     "usage": "Las cuotas y tokens del agente (solo los ves tú)",
-    "stats": "Las cifras de este hilo (solo las ves tú)"
+    "stats": "Las cifras de este hilo (solo las ves tú)",
+    "clear": "Empezar de cero en una sesión nueva",
+    "sessions": "Buscar entre las sesiones",
+    "summary": "Resumir esta sesión",
+    "rename": "Renombrar esta sesión: el nombre sigue"
   },
   "workflowCard": {
     "label": "Flujo de trabajo propuesto",
@@ -297,5 +312,44 @@
     "read": "Leer en voz alta",
     "stop": "Detener la lectura",
     "failed": "No se pudo leer en voz alta. Revisa la voz elegida en Ajustes › Voz."
+  },
+  "sessions": {
+    "title": "Sesiones",
+    "nameNeeded": "Indica un nombre: /rename seguido del nuevo nombre.",
+    "new": "Nueva sesión",
+    "search": "Buscar en las sesiones",
+    "summarize": "Resumir",
+    "summarizing": "Resumiendo…",
+    "recap": "Resumen",
+    "none": "Ninguna sesión.",
+    "all": "Ver todas en la Biblioteca",
+    "age": {
+      "today": "Hoy",
+      "week": "Esta semana",
+      "older": "Antes"
+    },
+    "kinds": {
+      "all": "Todas",
+      "room": "Salas",
+      "dm": "Mensajes privados"
+    },
+    "current": "abierta",
+    "more": "Acciones de la conversación"
+  },
+  "agentCard": {
+    "title": "Nuevo agente: {{name}}",
+    "name": "Nombre",
+    "handle": "Handle",
+    "handleTaken": "Este handle ya está en uso.",
+    "description": "Descripción",
+    "instructions": "Prompt del sistema",
+    "computer": "Su propio computer",
+    "access": "Acceso",
+    "accessAsk": "Pregunta antes de actuar",
+    "accessFull": "Acceso libre",
+    "create": "Crear el agente",
+    "creating": "Creando…",
+    "created": "Agente @{{handle}} creado.",
+    "reroll": "Sortear otro gato"
   }
 }

@@ -5,10 +5,10 @@ import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { Card } from "../ui/card.tsx";
 
-const steps = [1, 2, 3] as const;
+const steps = [1, 2, 3, 4] as const;
 
-/** Three small segments and "n/3": where the first run stands. */
-function Steps({ step }: { step: number }) {
+/** Four small segments and "n/4": where the first run stands. */
+export function Steps({ step }: { step: number }) {
   const { t } = useTranslation("onboarding");
   return (
     <div
@@ -28,7 +28,7 @@ function Steps({ step }: { step: number }) {
         ))}
       </div>
       <span className="num t2 text-xs" aria-hidden="true">
-        {step}/3
+        {step}/{steps.length}
       </span>
     </div>
   );
@@ -44,8 +44,8 @@ export function OnboardingLayout({
   /** Absent once past the first run. */
   step: number | undefined;
   title: string;
-  /** A content that lays itself out in a wider card. */
-  wide?: boolean;
+  /** A content that lays itself out in a wider card, or a wider one still. */
+  wide?: boolean | "xl";
   children: ReactNode;
 }) {
   return (
@@ -55,7 +55,11 @@ export function OnboardingLayout({
       <div
         className={cn(
           "relative flex w-full flex-col gap-5 py-4",
-          wide ? "max-w-[540px]" : "max-w-[420px]",
+          wide === "xl"
+            ? "max-w-[760px]"
+            : wide
+              ? "max-w-[540px]"
+              : "max-w-[420px]",
         )}
       >
         <AuthBrand />

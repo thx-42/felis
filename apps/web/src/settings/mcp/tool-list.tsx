@@ -1,5 +1,6 @@
 import { type McpServerStatus, toolPermissionSchema } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { Select } from "../../ui/select.tsx";
 import {
   type AccessAgent,
   permissionOf,
@@ -50,19 +51,17 @@ export function ToolList({
                 {tool.description}
               </span>
             </span>
-            <select
+            <Select
+              label={t("access.permissionOf", { tool: tool.name })}
               value={permissionOf(agent, server.name, tool)}
+              options={toolPermissionSchema.options.map((option) => ({
+                id: option,
+                label: t(`access.permissions.${option}`),
+              }))}
+              onChange={(id) => set(tool.name, id)}
               disabled={save.isPending}
-              aria-label={t("access.permissionOf", { tool: tool.name })}
-              onChange={(event) => set(tool.name, event.target.value)}
-              className="input h-9 w-auto flex-none"
-            >
-              {toolPermissionSchema.options.map((option) => (
-                <option key={option} value={option}>
-                  {t(`access.permissions.${option}`)}
-                </option>
-              ))}
-            </select>
+              className="h-9 w-auto flex-none"
+            />
           </li>
         ))}
       </ul>

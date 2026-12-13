@@ -20,6 +20,22 @@ body {
   border-bottom: 1px solid #1d1d21;
   box-sizing: border-box;
 }
+#cat {
+  padding: 2px 3px;
+  border-radius: 5px;
+  /* A black cat needs something lighter behind it to be seen. */
+  background: rgb(237 237 239 / 0.16);
+}
+#place {
+  padding: 1px 7px;
+  border: 1px solid #2b2b31;
+  border-radius: 999px;
+  color: #a5a5ad;
+  font-size: 11px;
+}
+#place:empty {
+  display: none;
+}
 #host {
   font-weight: 600;
 }

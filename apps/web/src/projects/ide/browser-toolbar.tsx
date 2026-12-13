@@ -1,6 +1,7 @@
 import type { FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
+import { MenuSelect } from "../../ui/menu-select.tsx";
 import { Icon, paths } from "./icons.tsx";
 
 function HistoryRow(props: {
@@ -68,20 +69,19 @@ function OptionsRow(props: {
   const { t } = useTranslation("projects");
   return (
     <div className="flex items-center gap-1.5">
-      <label className="flex items-center gap-1.5 text-xs text-ink-3">
+      <div className="flex items-center gap-1.5 text-xs text-ink-3">
         {t("ide.browser.port")}
-        <select
-          className="input mono h-[26px] w-auto px-1.5 text-xs"
-          value={props.port}
-          onChange={(event) => props.onPort(Number(event.target.value))}
-        >
-          {props.ports.map((port) => (
-            <option key={port} value={port}>
-              {port}
-            </option>
-          ))}
-        </select>
-      </label>
+        <MenuSelect
+          label={t("ide.browser.port")}
+          side="bottom"
+          value={String(props.port)}
+          onChange={(port) => props.onPort(Number(port))}
+          options={props.ports.map((port) => ({
+            id: String(port),
+            label: String(port),
+          }))}
+        />
+      </div>
       <span className="flex-1" />
       <div className="seg p-0.5">
         {[false, true].map((mobile) => (

@@ -44,6 +44,14 @@ export function Approval({
       </p>
       <ToolTitle view={toolView(call)} />
       <ToolArguments call={call} />
+      {call.guard === undefined ? null : (
+        <div className="grid gap-1 text-sm">
+          <p className="font-semibold">{t("approval.guardDoubts")}</p>
+          <p className="t3 max-h-32 overflow-auto whitespace-pre-wrap">
+            {call.guard}
+          </p>
+        </div>
+      )}
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>
@@ -68,18 +76,21 @@ export function Approval({
           {t("approval.deny")}
         </Button>
         <span className="flex-1" />
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={busy}
-          onClick={() => void decide("always")}
-        >
-          {t(
-            isMcpToolName(call.toolName)
-              ? "approval.alwaysTool"
-              : "approval.always",
-          )}
-        </Button>
+        {/* A doubt of the guard is judged each time: "always" is not offered. */}
+        {call.guard === undefined ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={busy}
+            onClick={() => void decide("always")}
+          >
+            {t(
+              isMcpToolName(call.toolName)
+                ? "approval.alwaysTool"
+                : "approval.always",
+            )}
+          </Button>
+        ) : null}
       </div>
     </section>
   );

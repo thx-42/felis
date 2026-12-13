@@ -1,6 +1,6 @@
 import type { AgentFile } from "@felis/shared";
 import { eq } from "drizzle-orm";
-import { readSeatFile } from "../agents/seat.ts";
+import { seatFileFor } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -8,7 +8,12 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { sessionOfThread } from "../projects/project-sessions.ts";
 
-type Run = { agentMemberId: string; threadId: string; workspaceId: string };
+type Run = {
+  runId: string;
+  agentMemberId: string;
+  threadId: string;
+  workspaceId: string;
+};
 
 /**
  * The file a run answers with. Usually the agent's own; in a session whose
@@ -17,7 +22,7 @@ type Run = { agentMemberId: string; threadId: string; workspaceId: string };
  * The agent stays the identity: its rights and its place are the run's.
  */
 export async function runFileOf(db: Database, job: Run): Promise<AgentFile> {
-  const file = await readSeatFile(db, job.agentMemberId);
+  const file = await seatFileFor(db, job);
   const session = sessionOfThread(db, job.threadId);
   const { responder } = session ?? {};
   if (session?.state !== "active" || responder?.kind !== "model") return file;

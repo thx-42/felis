@@ -1,79 +1,18 @@
 import type { Message, Run, SidebarMember, ToolCall } from "@felis/shared";
-import { type ComponentProps, Fragment, useState } from "react";
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { Streamdown } from "streamdown";
 import { useAutoRead } from "../voice/use-auto-read.ts";
+import { proseWithout } from "./asked.ts";
 import { MessageFiles } from "./attachments.tsx";
 import { type CardContext, CardView } from "./card-view.tsx";
-import { markdownRehypePlugins } from "./markdown-plugins.ts";
-import {
-  linkMentions,
-  MarkdownLink,
-  useCards,
-  useGroups,
-  useMembers,
-  useProjects,
-} from "./mentions.tsx";
+import { Markdown } from "./markdown.tsx";
 import { MessageActions } from "./message-actions.tsx";
 import { Byline, MessageFrame, runTitle } from "./message-frame.tsx";
 import { PendingNote } from "./pending-note.tsx";
 import { messageAnchor, ReplyQuote } from "./reply.tsx";
+import { type Retry, RunMessage } from "./run-message.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
-
-/** A picture, or its description as a link when it cannot be loaded. */
-function MarkdownImage({ src, alt }: ComponentProps<"img">) {
-  const { t } = useTranslation("chat");
-  const [broken, setBroken] = useState(false);
-  if (typeof src !== "string") return null;
-  if (broken) {
-    return (
-      <a href={src} target="_blank" rel="noreferrer" className="text-accent">
-        {t("markdown.imageBroken", {
-          alt: alt || t("markdown.imageFallback"),
-        })}
-      </a>
-    );
-  }
-  return (
-    <img
-      src={src}
-      alt={alt ?? ""}
-      onError={() => setBroken(true)}
-      className="max-h-96 max-w-full rounded-md border border-line"
-    />
-  );
-}
-
-const markdownComponents = { img: MarkdownImage, a: MarkdownLink };
-
-export function Markdown({
-  text,
-  streaming = false,
-}: {
-  text: string;
-  streaming?: boolean;
-}) {
-  const members = useMembers();
-  const groups = useGroups();
-  const cards = useCards();
-  const projects = useProjects();
-  return (
-    <div className="streamdown min-w-0 break-words text-[14.5px] leading-[1.6]">
-      <Streamdown
-        rehypePlugins={markdownRehypePlugins}
-        mode={streaming ? "streaming" : "static"}
-        skipHtml
-        components={markdownComponents}
-        {...(streaming ? { caret: "block" as const } : {})}
-      >
-        {linkMentions(text, members, groups, cards, projects)}
-      </Streamdown>
-    </div>
-  );
-}
-
-type Retry = (runId: string) => Promise<void>;
 
 export type CardActions = Pick<CardContext, "onApplied" | "workspaceId">;
 
@@ -82,39 +21,12 @@ const noCards: CardActions = {
   workspaceId: undefined,
 };
 
-function RunMessage({
-  run,
-  member,
-  retryable,
-  onRetry,
-  continued,
-}: {
-  run: Run;
-  member: SidebarMember | undefined;
-  retryable: boolean;
-  onRetry: Retry;
-  continued: boolean;
-}) {
-  const streaming = run.status === "running";
-  return (
-    <MessageFrame
-      member={member}
-      run={run}
-      at={run.startedAt}
-      continued={continued}
-      writing={streaming}
-    >
-      {run.text.length === 0 ? null : (
-        <Markdown text={run.text} streaming={streaming} />
-      )}
-      <RunNotice
-        run={run}
-        retryable={retryable}
-        onRetry={onRetry}
-        agentId={member?.agentId}
-      />
-    </MessageFrame>
-  );
+function Body({ message }: { message: Message }) {
+  const text =
+    message.card?.kind === "choices"
+      ? proseWithout(message.bodyMd, message.card.question)
+      : message.bodyMd;
+  return text ? <Markdown text={text} /> : null;
 }
 
 function MessageRow({
@@ -150,8 +62,7 @@ function MessageRow({
             )
           }
         >
-          {editor ??
-            (message.bodyMd ? <Markdown text={message.bodyMd} /> : null)}
+          {editor ?? <Body message={message} />}
           {message.pending === undefined ? null : (
             <PendingNote
               messageId={message.id}
@@ -233,6 +144,7 @@ function threadItems(
       at: message.pending === undefined ? message.createdAt : "99999",
       key: `message-${message.id}`,
       runId: message.runId,
+      author: message.authorMemberId,
       render: (continued: boolean) => (
         <MessageRow
           message={message}
@@ -254,6 +166,7 @@ function threadItems(
           : run.startedAt,
       key: `run-${run.id}`,
       runId: run.id,
+      author: run.agentMemberId,
       render: (continued: boolean) => (
         <RunMessage
           run={run}
@@ -269,7 +182,11 @@ function threadItems(
 
 /** One item, told what of its turn sits just above it. */
 function stacked(item: ThreadItem, above: ThreadItem | undefined) {
-  const continued = item.runId !== null && above?.runId === item.runId;
+  // A human's answer is filed under the turn it resumes: it keeps its name.
+  const continued =
+    item.runId !== null &&
+    above?.runId === item.runId &&
+    above.author === item.author;
   return (
     <Fragment key={item.key}>
       {item.render(continued, continued && above?.line === true)}

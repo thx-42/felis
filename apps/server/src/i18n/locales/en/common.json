@@ -39,6 +39,7 @@
       "notInstalled": "No account to recover. Restart Felis and use the install link from the log.",
       "link": "Recovery link (single use, 30 minutes):\n{{link}}\n"
     },
+    "instanceRunning": "A felis instance already seems to be running on this machine: {{address}} is already in use. Stop it (`pnpm dev` in another terminal, or `docker compose down`) before starting another one.",
     "invalidEnv": "Invalid configuration. {{details}}",
     "envVariable": "Set {{name}} {{help}}.",
     "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup.",

@@ -1,7 +1,10 @@
+import { useRouterState } from "@tanstack/react-router";
 import { Command } from "cmdk";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { useMe } from "../onboarding/queries.ts";
+import { contentKinds } from "./content-entries.ts";
 import { Glyph } from "./glyphs.tsx";
 import { PaletteItem } from "./palette-item.tsx";
 import type { SearchEntry, SearchKind } from "./search-entries.ts";
@@ -10,7 +13,15 @@ import { commandHeld, shortcutLabel } from "./shortcut.ts";
 import { useSearchEntries } from "./use-search-entries.ts";
 import { useTabs } from "./use-tabs.tsx";
 
-const kinds: readonly SearchKind[] = ["rooms", "agents", "features"];
+const kinds: readonly SearchKind[] = [
+  "rooms",
+  "agents",
+  ...contentKinds,
+  "features",
+];
+
+/** Always offered: what the lists do not hold is looked for in what was said. */
+const inMessages = "in-messages";
 
 const groupClass =
   "[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2.5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3";
@@ -44,6 +55,36 @@ function PaletteHelp() {
   );
 }
 
+/** The last result: the same words, in the sessions of the first workspace. */
+function SearchMessages({
+  query,
+  onChoose,
+}: {
+  query: string;
+  onChoose: (href: string) => void;
+}) {
+  const { t } = useTranslation("shell");
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const first = useMe().data?.workspaces[0]?.id;
+  const workspaceId = /^\/w\/([^/]+)/.exec(path)?.[1] ?? first;
+  if (workspaceId === undefined) return null;
+  return (
+    <Command.Item
+      value={inMessages}
+      forceMount
+      onSelect={() =>
+        onChoose(
+          `/w/${workspaceId}/library?tab=sessions&q=${encodeURIComponent(query)}`,
+        )
+      }
+      className="row cursor-pointer text-sm text-ink-2 data-[selected=true]:bg-hover"
+    >
+      <Glyph name="search" className="size-5" />
+      {t("search.inMessages", { query })}
+    </Command.Item>
+  );
+}
+
 /** The search itself; mounted while the palette is open, so it starts empty. */
 function PaletteSearch({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("shell");
@@ -54,10 +95,11 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
   const agents = useAgents().data?.agents ?? [];
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
   const openHrefs = tabs.state.tabs.map((tab) => tab.href);
-  const choose = (entry: SearchEntry) => {
-    tabs.open(entry.href, commandKey.current);
+  const go = (href: string) => {
+    tabs.open(href, commandKey.current);
     onClose();
   };
+  const choose = (entry: SearchEntry) => go(entry.href);
   const item = (entry: SearchEntry) => (
     <PaletteItem
       key={entry.id}
@@ -80,6 +122,7 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
       label={t("search.label")}
       loop
       filter={(value, search) => {
+        if (value === inMessages) return 0.01;
         const entry = byId.get(value);
         return entry === undefined
           ? 0
@@ -115,6 +158,7 @@ function PaletteSearch({ onClose }: { onClose: () => void }) {
             {found.map(item)}
           </Command.Group>
         ))}
+        {query === "" ? null : <SearchMessages query={query} onChoose={go} />}
       </Command.List>
       <PaletteHelp />
     </Command>

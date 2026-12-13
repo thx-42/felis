@@ -3,9 +3,11 @@ import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { useMe, useProviders } from "../onboarding/queries.ts";
+import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
+import { LentAccounts } from "./lent-accounts.tsx";
 import { useProviderUsage } from "./limits-queries.ts";
 import { ProviderRow } from "./provider-row.tsx";
 import { providerGrid } from "./provider-row-parts.tsx";
@@ -26,7 +28,8 @@ function WorkspaceProviders({
   const providers = useProviders(workspaceId);
   const usage = useProviderUsage(workspaceId).data;
   const [adding, setAdding] = useState(false);
-  const list = providers.data ?? [];
+  // Accounts lent by people show apart, under the workspace's own.
+  const list = (providers.data ?? []).filter((entry) => !entry.lent);
   return (
     <Section
       title={
@@ -52,7 +55,7 @@ function WorkspaceProviders({
           {errorText(providers.error)}
         </p>
       ) : null}
-      {providers.isSuccess && list.length === 0 ? (
+      {providers.isSuccess && providers.data.length === 0 ? (
         <p className="t3 text-sm">{t("providersPage.empty")}</p>
       ) : null}
       {list.length === 0 ? null : (
@@ -78,6 +81,7 @@ function WorkspaceProviders({
           ))}
         </div>
       )}
+      <LentAccounts workspaceId={workspaceId} />
     </Section>
   );
 }
@@ -85,7 +89,13 @@ function WorkspaceProviders({
 /** The mockup's "Providers" page: a table of the providers, per workspace. */
 export function ProvidersPage() {
   const me = useMe();
-  const workspaces = me.data?.workspaces ?? [];
+  const shared = me.data?.workspaces ?? [];
+  const space = useSpace();
+  const own = useProviders(space?.id ?? "", space !== undefined).data ?? [];
+  const workspaces =
+    space && me.isSuccess && (shared.length === 0 || own.length > 0)
+      ? [...shared, space]
+      : shared;
   return (
     <div className="flex flex-col gap-7">
       {me.isError ? (

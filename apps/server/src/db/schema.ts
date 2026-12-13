@@ -1,9 +1,9 @@
+import type { AgentAppearance } from "@felis/shared";
 import { sql } from "drizzle-orm";
 import {
   check,
   index,
   integer,
-  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -47,6 +47,10 @@ export const workspace = sqliteTable("workspace", {
   name: text("name").notNull(),
   icon: text("icon").notNull(),
   color: text("color").notNull().default("#7b93ff"),
+  /** The cat standing for the workspace, when one was dressed. */
+  cat: text("cat", { mode: "json" }).$type<AgentAppearance>(),
+  /** Bare file name of the workspace's photo, under `avatars/`. */
+  image: text("avatar_path"),
   locale: text("locale").notNull(),
   timezone: text("timezone").notNull(),
   /** Set on a human's own space: theirs alone, listed with no workspace (D-118). */
@@ -78,6 +82,14 @@ export const agent = sqliteTable(
     retiredAt: integer("retired_at", { mode: "timestamp_ms" }),
     /** Wide image above the profile card, as on Discord. */
     banner: text("banner_path"),
+    answersOthers: integer("answers_others", { mode: "boolean" })
+      .notNull()
+      .default(true),
+    /**
+     * The workspaces, besides its home, where a personal agent's owner lets it
+     * use its tools and computers (D-229); none while null.
+     */
+    worksIn: text("works_in", { mode: "json" }).$type<string[]>(),
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
@@ -111,6 +123,10 @@ export const thread = sqliteTable("thread", {
     .notNull()
     .references(() => channel.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  /** What the conversation came to, once asked for (D-215). */
+  summary: text("summary"),
+  /** Its title was chosen, by a person or from what was said (D-216). */
+  titled: integer("titled", { mode: "boolean" }).notNull().default(false),
   /** The channel's own conversation; every other row is a thread of it. */
   isMain: integer("is_main", { mode: "boolean" }).notNull().default(false),
   /** Where a thread comes from: a message of another conversation (D-056). */
@@ -127,6 +143,8 @@ export const thread = sqliteTable("thread", {
   workflowRunId: text("workflow_run_id"),
   /** An agent's own hidden thread, where its heartbeat runs (D-087). */
   hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+  /** A goal's hidden thread: it stays one once the goal is gone (D-232). */
+  forGoal: integer("for_goal", { mode: "boolean" }).notNull().default(false),
   /** A workflow's agent node unticked « with its tools »: it only answers. */
   toolsOff: integer("tools_off", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),
@@ -154,6 +172,8 @@ export const run = sqliteTable(
       .$type<unknown[]>()
       .notNull()
       .default([]),
+    /** The human this run works for; none when no human asked (D-226). */
+    requesterUserId: text("requester_user_id"),
     /** How much of the run's text already went into messages. */
     postedChars: integer("posted_chars").notNull().default(0),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
@@ -219,20 +239,6 @@ export const toolCall = sqliteTable(
   ],
 );
 
-export const readMarker = sqliteTable(
-  "read_marker",
-  {
-    memberId: text("member_id")
-      .notNull()
-      .references(() => member.id, { onDelete: "cascade" }),
-    threadId: text("thread_id")
-      .notNull()
-      .references(() => thread.id, { onDelete: "cascade" }),
-    lastReadMessageId: text("last_read_message_id").notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.memberId, t.threadId] })],
-);
-
 export const event = sqliteTable(
   "event",
   {
@@ -253,6 +259,7 @@ export const event = sqliteTable(
         "run.failed",
         "message.created",
         "message.deleted",
+        "goal.changed",
         "thread.created",
       ],
     }).notNull(),
@@ -264,7 +271,7 @@ export const event = sqliteTable(
   (t) => [
     check(
       "event_type_valid",
-      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'thread.created')`,
+      sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'goal.changed', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
   ],
@@ -274,6 +281,7 @@ export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
+export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";
 export { mcpRegistry, mcpServer } from "./mcp-schema.ts";
@@ -284,6 +292,7 @@ export * from "./proactive-schema.ts";
 export * from "./project-schema.ts";
 export { provider, providerSideUsage } from "./provider-schema.ts";
 export * from "./push-schema.ts";
+export { readMarker } from "./read-schema.ts";
 export * from "./room-schema.ts";
 export * from "./safe-schema.ts";
 export * from "./skill-schema.ts";

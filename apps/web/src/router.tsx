@@ -1,4 +1,4 @@
-import { meSchema } from "@felis/shared";
+import { agentsSchema, meSchema } from "@felis/shared";
 import {
   createRootRoute,
   createRoute,
@@ -25,15 +25,14 @@ import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
 import { loginRoute } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
-import { BirthPage } from "./birth/birth-page.tsx";
-import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
+import { boardSearchSchema } from "./board/board-search.ts";
+import { TasksPage } from "./board/tasks-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
+import { GoalPage } from "./goals/goal-page.tsx";
 import { api } from "./lib/api.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
-import { AgentPage } from "./onboarding/agent-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
-import { ProvidersPage } from "./onboarding/providers-page.tsx";
-import { WorkspacePage } from "./onboarding/workspace-page.tsx";
+import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { TeamFrame, TeamOrgPage } from "./org/team-tabs.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
 import { SafePage } from "./safe/safe-page.tsx";
@@ -76,13 +75,14 @@ function AgentTalksRoute() {
 
 function LibraryRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { tab, note, skill } = libraryRoute.useSearch();
+  const { tab, note, skill, q } = libraryRoute.useSearch();
   return workspaceId === undefined ? null : (
     <LibraryPage
       workspaceId={workspaceId}
       tab={tab ?? "notes"}
       note={note}
       skill={skill}
+      q={q}
     />
   );
 }
@@ -142,7 +142,11 @@ const indexRoute = createRoute({
   beforeLoad: async () => {
     const me = await api("/api/me", meSchema);
     const first = me.workspaces[0];
-    if (first === undefined) throw redirect({ to: "/welcome" });
+    if (first === undefined) {
+      // Without a workspace: the first run, unless it ended without one.
+      const { agents } = await api("/api/agents", agentsSchema);
+      throw redirect({ to: agents.length > 0 ? "/messages" : "/welcome/me" });
+    }
     throw redirect({
       to: "/w/$workspaceId",
       params: { workspaceId: first.id },
@@ -170,6 +174,18 @@ const workflowsRoute = createRoute({
   component: WorkflowsRoute,
 });
 
+function GoalRoute() {
+  const { workspaceId, goalId } = useParams({ strict: false });
+  if (workspaceId === undefined || goalId === undefined) return null;
+  return <GoalPage key={goalId} workspaceId={workspaceId} goalId={goalId} />;
+}
+
+const goalRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/w/$workspaceId/goals/$goalId",
+  component: GoalRoute,
+});
+
 const agentTalksRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/w/$workspaceId/agent-talks",
@@ -186,7 +202,7 @@ const libraryRoute = createRoute({
 
 const boardRoute = workspacePage(
   "/w/$workspaceId/tasks",
-  BoardPage,
+  TasksPage,
   boardSearchSchema,
 );
 const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);
@@ -205,41 +221,6 @@ const settingsRoute = createRoute({
   path: "/settings",
   validateSearch: (search) => meSearchSchema.parse(search),
   component: SettingsScreen,
-});
-
-/** First-run screens: session required, but no app shell around them. */
-const onboardingRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  id: "onboarding",
-  beforeLoad: async () => {
-    const session = await authClient.getSession();
-    if (!session.data) throw redirect({ to: "/login" });
-  },
-  component: () => <Outlet />,
-});
-
-const workspaceOnboardingRoute = createRoute({
-  getParentRoute: () => onboardingRoute,
-  path: "/welcome",
-  component: WorkspacePage,
-});
-
-const providersRoute = createRoute({
-  getParentRoute: () => onboardingRoute,
-  path: "/welcome/$workspaceId/providers",
-  component: ProvidersPage,
-});
-
-const agentRoute = createRoute({
-  getParentRoute: () => onboardingRoute,
-  path: "/welcome/$workspaceId/agent",
-  component: AgentPage,
-});
-
-const birthRoute = createRoute({
-  getParentRoute: () => onboardingRoute,
-  path: "/welcome/$workspaceId/birth/$threadId",
-  component: BirthPage,
 });
 
 const installationRoute = createRoute({
@@ -264,6 +245,7 @@ const routeTree = rootRoute.addChildren([
     orgRoute,
     agendaRoute,
     boardRoute,
+    goalRoute,
     libraryRoute,
     artifactsRoute(appRoute),
     ...projectsRoute(appRoute),
@@ -275,12 +257,7 @@ const routeTree = rootRoute.addChildren([
     settingsRoute,
     deviceRoute(appRoute),
   ]),
-  onboardingRoute.addChildren([
-    workspaceOnboardingRoute,
-    providersRoute,
-    agentRoute,
-    birthRoute,
-  ]),
+  onboardingRoutes(rootRoute),
   publicArtifactRoute(rootRoute),
   installationRoute,
   recoveryRoute,

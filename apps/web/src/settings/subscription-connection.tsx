@@ -90,14 +90,24 @@ function AnthropicWarning() {
   );
 }
 
-function ClaudeForm({ workspaceId }: { workspaceId: string }) {
+type ClaudeProps = {
+  workspaceId: string;
+  onConnected?: (providerId: string) => void;
+};
+
+function ClaudeForm({ workspaceId, onConnected }: ClaudeProps) {
   const { t } = useTranslation("settings");
   const [token, setToken] = useState("");
   const connect = useConnectClaude(workspaceId);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    connect.mutate(token, { onSuccess: () => setToken("") });
+    connect.mutate(token, {
+      onSuccess: (provider) => {
+        setToken("");
+        onConnected?.(provider.id);
+      },
+    });
   }
 
   return (
@@ -137,7 +147,7 @@ function ClaudeForm({ workspaceId }: { workspaceId: string }) {
 }
 
 /** How to connect Claude: the warning, the command, the token (D-040). */
-export function ClaudeSetup({ workspaceId }: { workspaceId: string }) {
+export function ClaudeSetup(props: ClaudeProps) {
   const { t } = useTranslation("settings");
   return (
     <div className="flex flex-col gap-3">
@@ -147,7 +157,7 @@ export function ClaudeSetup({ workspaceId }: { workspaceId: string }) {
         claude setup-token
       </pre>
       <p className="text-sm">{t("claudeSetup.stepToken")}</p>
-      <ClaudeForm workspaceId={workspaceId} />
+      <ClaudeForm {...props} />
     </div>
   );
 }

@@ -1,16 +1,15 @@
 import { handleSchema } from "@felis/shared";
-import { type FormEvent, type ReactNode, useState } from "react";
+import { type FormEvent, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { AvatarCropDialog } from "../settings/avatar-crop-dialog.tsx";
+import { Steps } from "../onboarding/onboarding-layout.tsx";
 import type { CropRect } from "../settings/crop.ts";
 import { uploadAvatar } from "../settings/upload-avatar.ts";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
-import { AccountPhoto } from "./account-photo.tsx";
 import { createAccount } from "./actions.ts";
 import { AuthLayout } from "./auth-layout.tsx";
+import { IdentityFields } from "./identity-fields.tsx";
 import { InvalidLink } from "./invalid-link.tsx";
 import { finishWithPassword } from "./password-actions.ts";
 import { checkNewPassword, NewPasswordFields } from "./password-fields.tsx";
@@ -55,54 +54,6 @@ function Welcome({ onStart }: { onStart: () => void }) {
   );
 }
 
-function AccountFields({
-  displayName,
-  handle,
-  photo,
-  onDisplayName,
-  onHandle,
-}: {
-  displayName: string;
-  handle: string;
-  /** The photo button, beside the display name. */
-  photo: ReactNode;
-  onDisplayName: (value: string) => void;
-  onHandle: (value: string) => void;
-}) {
-  const { t } = useTranslation("auth");
-  return (
-    <>
-      <div className="flex items-start gap-3.5">
-        {photo}
-        <label htmlFor="install-display-name" className="field label flex-1">
-          {t("fields.displayName")}
-          <Input
-            id="install-display-name"
-            value={displayName}
-            onChange={(event) => onDisplayName(event.target.value)}
-            autoComplete="nickname"
-            maxLength={64}
-          />
-        </label>
-      </div>
-      <label htmlFor="install-handle" className="field label">
-        {t("fields.handle")}
-        <Input
-          id="install-handle"
-          value={handle}
-          onChange={(event) =>
-            onHandle(event.target.value.replace(/^@/, "").toLowerCase())
-          }
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={32}
-          className="mono"
-        />
-      </label>
-    </>
-  );
-}
-
 /** The account exists: only the photo failed, and it can be added later. */
 function PhotoFailed({ error }: { error: string }) {
   const { t } = useTranslation("auth");
@@ -120,67 +71,6 @@ function PhotoFailed({ error }: { error: string }) {
         {t("install.continueWithoutPhoto")}
       </Button>
     </>
-  );
-}
-
-function PhotoField({
-  displayName,
-  handle,
-  photo,
-  onPhoto,
-}: {
-  displayName: string;
-  handle: string;
-  photo: { file: File; area: CropRect } | undefined;
-  onPhoto: (photo: { file: File; area: CropRect } | undefined) => void;
-}) {
-  const [pending, setPending] = useState<File>();
-  return (
-    <>
-      <AccountPhoto
-        displayName={displayName}
-        handle={handle}
-        file={photo?.file}
-        onFile={setPending}
-      />
-      {pending === undefined ? null : (
-        <AvatarCropDialog
-          file={pending}
-          onConfirm={(area) => {
-            onPhoto({ file: pending, area });
-            setPending(undefined);
-          }}
-          onCancel={() => setPending(undefined)}
-        />
-      )}
-    </>
-  );
-}
-
-function IdentityFields({
-  photo,
-  onPhoto,
-  ...fields
-}: {
-  displayName: string;
-  handle: string;
-  photo: { file: File; area: CropRect } | undefined;
-  onDisplayName: (value: string) => void;
-  onHandle: (value: string) => void;
-  onPhoto: (photo: { file: File; area: CropRect } | undefined) => void;
-}) {
-  return (
-    <AccountFields
-      {...fields}
-      photo={
-        <PhotoField
-          displayName={fields.displayName}
-          handle={fields.handle}
-          photo={photo}
-          onPhoto={onPhoto}
-        />
-      }
-    />
   );
 }
 
@@ -293,7 +183,10 @@ export function InstallPage({ token }: { token: string | null }) {
       {step === "welcome" ? (
         <Welcome onStart={() => setStep("account")} />
       ) : (
-        <AccountStep token={token} />
+        <>
+          <Steps step={1} />
+          <AccountStep token={token} />
+        </>
       )}
     </AuthLayout>
   );

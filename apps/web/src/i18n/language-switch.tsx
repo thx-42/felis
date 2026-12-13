@@ -8,6 +8,7 @@ import {
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { Select } from "../ui/select.tsx";
 import { currentLocale, setLocale } from "./i18n.ts";
 
 /**
@@ -25,17 +26,15 @@ export function LanguageSwitch({ className }: { className?: string }) {
   }
 
   return (
-    <select
-      aria-label={t("language")}
+    <Select
+      label={t("language")}
       value={locale}
-      onChange={(event) => choose(event.target.value)}
-      className={cn("input w-auto cursor-pointer py-1 pr-8 text-sm", className)}
-    >
-      {locales.map((option) => (
-        <option key={option} value={option} lang={option}>
-          {localeFlags[option]} {localeNames[option]}
-        </option>
-      ))}
-    </select>
+      options={locales.map((option) => ({
+        id: option,
+        label: `${localeFlags[option]} ${localeNames[option]}`,
+      }))}
+      onChange={choose}
+      className={cn("w-auto text-sm", className)}
+    />
   );
 }
