@@ -3,10 +3,9 @@ import { configDefaults, defineConfig } from "vitest/config";
 const exclude = [...configDefaults.exclude, "**/.worktrees/**"];
 
 // Better Auth counts attempts per IP in process memory. These suites
-// exercise login from the same address, including secondary accounts.
+// exercise login from the same address.
 const accountTests = [
   "apps/server/src/auth/**/*.test.{ts,tsx}",
-  "apps/server/src/api/{machine*,projects}.test.ts",
   "apps/server/src/computers/terminal-route.test.ts",
   "apps/server/src/safe/**/*.test.ts",
 ];
