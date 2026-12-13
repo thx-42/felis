@@ -10,6 +10,25 @@ import type { TerminalSender } from "./use-terminals.ts";
 const encoder = new TextEncoder();
 
 /**
+ * xterm measures a cell once, with the font it finds: before the web font is
+ * in, rows can collapse onto the first line. Measures again once it is loaded.
+ */
+function remeasureOnFont(term: Terminal, fitter: FitAddon): () => void {
+  let disposed = false;
+  void document.fonts
+    .load(`${terminalOptions.fontSize}px "Geist Mono Variable"`)
+    .then(() => {
+      if (disposed) return;
+      term.options.fontFamily = "monospace";
+      term.options.fontFamily = terminalOptions.fontFamily ?? "monospace";
+      fitter.fit();
+    });
+  return () => {
+    disposed = true;
+  };
+}
+
+/**
  * One xterm joined to a shell of the project by a WebSocket: keys go out as bytes,
  * output comes back as bytes, a new size goes out as a `resize` message.
  * `onConnected` gets a sender while the socket is open (« Lancer » types with it).
@@ -42,6 +61,7 @@ export function TerminalView({
     const fitter = new FitAddon();
     term.loadAddon(fitter);
     term.open(node);
+    const stopRemeasure = remeasureOnFont(term, fitter);
     const size = fitter.proposeDimensions() ?? { cols: 80, rows: 24 };
     const socket = new WebSocket(terminalUrl(workspaceId, projectId, size));
     socket.binaryType = "arraybuffer";
@@ -65,6 +85,7 @@ export function TerminalView({
     });
     observer.observe(node);
     return () => {
+      stopRemeasure();
       observer.disconnect();
       typed.dispose();
       resized.dispose();
