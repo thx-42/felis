@@ -15,8 +15,11 @@ export function createBrowser(
   origin: string,
   /** Sent with every request, such as the address a proxy forwards. */
   fixed: Record<string, string> = {},
+  initialCookies: readonly { name: string; value: string }[] = [],
 ) {
-  const cookies = new Map<string, string>();
+  const cookies = new Map(
+    initialCookies.map(({ name, value }) => [name, value]),
+  );
 
   function store(setCookies: string[]): void {
     for (const setCookie of setCookies) {

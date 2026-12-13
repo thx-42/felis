@@ -4,15 +4,12 @@ import {
   projectsSchema,
   workspaceSchema,
 } from "@felis/shared";
-import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { accountEmail } from "../auth/registration.ts";
-import { createBrowser } from "../auth/testing/passkey-client.ts";
-import { account, project, user } from "../db/schema.ts";
+import { project } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
-import { createSignedInApp, testOrigin } from "./testing.ts";
+import { createSignedInApp } from "./testing.ts";
 
 const input = {
   name: "kumo-web",
@@ -59,42 +56,6 @@ async function setUp() {
           }),
     });
   return { workspaceId, send };
-}
-
-/** A second account, signed in by password: a later user, so not the admin. */
-async function signInSecondAccount() {
-  const userId = "lea";
-  const createdAt = new Date(Date.now() + 60_000);
-  server.db
-    .insert(user)
-    .values({
-      id: userId,
-      name: "Léa",
-      email: accountEmail(userId),
-      handle: "lea",
-      createdAt,
-      updatedAt: createdAt,
-    })
-    .run();
-  server.db
-    .insert(account)
-    .values({
-      id: "lea-credential",
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: await hashPassword("a second account password"),
-      createdAt,
-      updatedAt: createdAt,
-    })
-    .run();
-  const browser = createBrowser(server.app, testOrigin);
-  const response = await browser.post("/api/sign-in/password", {
-    handle: "lea",
-    password: "a second account password",
-  });
-  expect(response.status).toBe(200);
-  return browser;
 }
 
 test("creates a medium empty project, stopped, idle after an hour", async () => {
@@ -237,7 +198,7 @@ test("does not change an archived project", async () => {
 
 test("a human of another workspace sees nothing", async () => {
   const { workspaceId } = await setUp();
-  const other = await signInSecondAccount();
+  const other = await server.signInSecondAccount();
 
   const response = await other.get(`/api/workspaces/${workspaceId}/projects`);
   expect(response.status).toBe(404);

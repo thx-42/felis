@@ -4,12 +4,9 @@ import {
   machinesSchema,
   workspaceSchema,
 } from "@felis/shared";
-import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { accountEmail } from "../auth/registration.ts";
-import { createBrowser } from "../auth/testing/passkey-client.ts";
-import { account, machine, user } from "../db/schema.ts";
+import { machine } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { instanceAdminId } from "../machines/admin.ts";
 import { ensureLocalMachine } from "../machines/local-machine.ts";
@@ -18,9 +15,8 @@ import {
   type TestSshServer,
 } from "../machines/ssh-testing.ts";
 import { personWithItem } from "../safe/testing-items.ts";
-import { createSignedInApp, testOrigin } from "./testing.ts";
+import { createSignedInApp } from "./testing.ts";
 
-const secondPassword = "a second account password";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 
 /** The SSH key, as the administrator keeps it in the workspace's vault. */
@@ -47,44 +43,6 @@ beforeEach(async () => {
 afterEach(async () => {
   await server.cleanup();
 });
-
-/** A second account, signed in by password: a later user, so not the admin. */
-async function signInSecondAccount(
-  app: Awaited<ReturnType<typeof createSignedInApp>>,
-) {
-  const userId = "lea";
-  const createdAt = new Date(Date.now() + 60_000);
-  app.db
-    .insert(user)
-    .values({
-      id: userId,
-      name: "Léa",
-      email: accountEmail(userId),
-      handle: "lea",
-      createdAt,
-      updatedAt: createdAt,
-    })
-    .run();
-  app.db
-    .insert(account)
-    .values({
-      id: "lea-credential",
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: await hashPassword(secondPassword),
-      createdAt,
-      updatedAt: createdAt,
-    })
-    .run();
-  const browser = createBrowser(app.app, testOrigin);
-  const response = await browser.post("/api/sign-in/password", {
-    handle: "lea",
-    password: secondPassword,
-  });
-  expect(response.status).toBe(200);
-  return browser;
-}
 
 test("the first account lists the machines, starting with Ce serveur", async () => {
   const response = await server.browser.get("/api/instance/machines");
@@ -117,7 +75,7 @@ test("anyone signed in learns whether Docker answers on this server", async () =
 });
 
 test("another account is refused", async () => {
-  const other = await signInSecondAccount(server);
+  const other = await server.signInSecondAccount();
 
   const response = await other.get("/api/instance/machines");
 

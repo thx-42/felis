@@ -82,7 +82,7 @@ async function addProvider(workspaceId: string, key = apiKey) {
   return { response, body: await response.json() };
 }
 
-test("stores the key in the vault and never exposes it", async () => {
+test("keeps the key private, lists models and deletes the provider and its secret", async () => {
   const workspaceId = await createWorkspace();
   const { response, body } = await addProvider(workspaceId);
   expect(response.status).toBe(201);
@@ -104,21 +104,6 @@ test("stores the key in the vault and never exposes it", async () => {
     `/api/workspaces/${workspaceId}/providers`,
   );
   expect(await listed.json()).toEqual([created]);
-});
-
-test("rejects a refused key without storing anything", async () => {
-  const workspaceId = await createWorkspace();
-  const { response, body } = await addProvider(workspaceId, "sk-refusée");
-  expect(response.status).toBe(422);
-  expect(JSON.stringify(body)).not.toContain("sk-refusée");
-  expect(server.db.select().from(provider).all()).toHaveLength(0);
-  expect(server.db.select().from(vaultSecret).all()).toHaveLength(0);
-});
-
-test("lists models, then deletes the provider and its secret", async () => {
-  const workspaceId = await createWorkspace();
-  const { body } = await addProvider(workspaceId);
-  const created = providerSchema.parse(body);
 
   const tested = await server.browser.post(
     `/api/providers/${created.id}/test`,
@@ -144,6 +129,15 @@ test("lists models, then deletes the provider and its secret", async () => {
   expect(() =>
     server.vault.resolve(workspaceId, String(created.apiKeyRef)),
   ).toThrow(expect.objectContaining({ code: "SECRET_NOT_FOUND" }));
+});
+
+test("rejects a refused key without storing anything", async () => {
+  const workspaceId = await createWorkspace();
+  const { response, body } = await addProvider(workspaceId, "sk-refusée");
+  expect(response.status).toBe(422);
+  expect(JSON.stringify(body)).not.toContain("sk-refusée");
+  expect(server.db.select().from(provider).all()).toHaveLength(0);
+  expect(server.db.select().from(vaultSecret).all()).toHaveLength(0);
 });
 
 test("names a provider after its preset when the name is left out", async () => {

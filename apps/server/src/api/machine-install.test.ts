@@ -2,13 +2,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { installResultSchema } from "@felis/shared";
-import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { accountEmail } from "../auth/registration.ts";
-import { createBrowser } from "../auth/testing/passkey-client.ts";
-import { account, machine, user, workspace } from "../db/schema.ts";
+import { machine, workspace } from "../db/schema.ts";
 import { instanceAdminId } from "../machines/admin.ts";
 import {
   createMachineLinks,
@@ -20,9 +17,8 @@ import {
 } from "../machines/ssh-testing.ts";
 import { personWithItem } from "../safe/testing-items.ts";
 import type { MachineInstallDeps } from "./machines.ts";
-import { createSignedInApp, testOrigin } from "./testing.ts";
+import { createSignedInApp } from "./testing.ts";
 
-const secondPassword = "a second account password";
 const logger = pino({ level: "silent" });
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 let ssh: TestSshServer;
@@ -97,42 +93,6 @@ afterEach(async () => {
   await rm(bundleDir, { recursive: true, force: true });
 });
 
-/** A second account, signed in by password: a later user, so not the admin. */
-async function signInSecondAccount() {
-  const userId = "lea";
-  const createdAt = new Date(Date.now() + 60_000);
-  server.db
-    .insert(user)
-    .values({
-      id: userId,
-      name: "Léa",
-      email: accountEmail(userId),
-      handle: "lea",
-      createdAt,
-      updatedAt: createdAt,
-    })
-    .run();
-  server.db
-    .insert(account)
-    .values({
-      id: "lea-credential",
-      accountId: userId,
-      providerId: "credential",
-      userId,
-      password: await hashPassword(secondPassword),
-      createdAt,
-      updatedAt: createdAt,
-    })
-    .run();
-  const browser = createBrowser(server.app, testOrigin);
-  const response = await browser.post("/api/sign-in/password", {
-    handle: "lea",
-    password: secondPassword,
-  });
-  expect(response.status).toBe(200);
-  return browser;
-}
-
 test("the admin installs felis-node and its token is recognised", async () => {
   const response = await server.browser.post(
     "/api/instance/machines/build/install",
@@ -197,7 +157,7 @@ test("an unknown SSH machine is not found", async () => {
 });
 
 test("another account cannot install", async () => {
-  const other = await signInSecondAccount();
+  const other = await server.signInSecondAccount();
 
   const response = await other.post("/api/instance/machines/build/install", {});
 

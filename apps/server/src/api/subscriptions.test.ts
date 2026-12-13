@@ -48,7 +48,7 @@ function subscriptionPath(app: App, providerId: string): string {
   return join(app.dataDir, "subscriptions", providerId);
 }
 
-test("connects, lists models, then removes everything", async () => {
+test("connects once, rejects a duplicate, lists models and removes everything", async () => {
   const app = await createSignedInApp({
     claude: claudeWithVerify(async () => {}),
   });
@@ -71,6 +71,12 @@ test("connects, lists models, then removes everything", async () => {
   expect(rows).toHaveLength(1);
   expect(JSON.stringify(rows)).not.toContain(token);
   expect(app.vault.resolve(workspaceId, String(created.apiKeyRef))).toBe(token);
+
+  const second = await connect(app, workspaceId);
+  expect(second.response.status).toBe(409);
+  expect(second.body).toMatchObject({ code: "PROVIDER_EXISTS" });
+  expect(app.db.select().from(provider).all()).toHaveLength(1);
+  expect(app.db.select().from(vaultSecret).all()).toHaveLength(1);
 
   const fetched = await app.browser.get(`/api/providers/${created.id}/models`);
   const { models } = providerModelsSchema.parse(await fetched.json());
@@ -122,19 +128,4 @@ test("rejects a malformed token before calling Claude", async () => {
   expect(response.status).toBe(400);
   expect(calls).toBe(0);
   expect(app.db.select().from(provider).all()).toHaveLength(0);
-});
-
-test("refuses a second Claude subscription in the same workspace", async () => {
-  const app = await createSignedInApp({
-    claude: claudeWithVerify(async () => {}),
-  });
-  server = app;
-  const workspaceId = await createWorkspace(app);
-  const first = await connect(app, workspaceId);
-  expect(first.response.status).toBe(201);
-  const second = await connect(app, workspaceId);
-  expect(second.response.status).toBe(409);
-  expect(second.body).toMatchObject({ code: "PROVIDER_EXISTS" });
-  expect(app.db.select().from(provider).all()).toHaveLength(1);
-  expect(app.db.select().from(vaultSecret).all()).toHaveLength(1);
 });
