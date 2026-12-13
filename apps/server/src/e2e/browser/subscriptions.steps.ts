@@ -6,6 +6,7 @@ import {
   button,
   closeSettings,
   openAgentPage,
+  picks,
   saveChanges,
   sees,
   shot,
@@ -46,8 +47,8 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     .getByRole("link", { name: /^Modèle/ })
     .first()
     .click();
-  await page.locator("#agent-provider").selectOption("chatgpt");
-  await page.locator("#agent-model").selectOption("gpt-6.2-sol");
+  await picks(page, "Fournisseur", /codex/i);
+  await picks(page, "Modèle", /gpt-6\.2.sol/i);
   await shot(page, "t3-03-model");
   await saveChanges(page);
   await button(page, "Envoyer un message").click();

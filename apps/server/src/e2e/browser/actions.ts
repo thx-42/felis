@@ -4,6 +4,23 @@ export function button(page: Page | Locator, name: string): Locator {
   return page.getByRole("button", { name, exact: true });
 }
 
+/**
+ * Picks in felis's own list, which opens over the page: the first option when
+ * none is named.
+ */
+export async function picks(
+  scope: Page | Locator,
+  field: string,
+  option?: RegExp,
+): Promise<void> {
+  await scope.getByRole("button", { name: new RegExp(`^${field} : `) }).click();
+  const page = "page" in scope ? scope.page() : scope;
+  const options = page.getByRole("menuitemradio");
+  await (option ? options.filter({ hasText: option }) : options)
+    .first()
+    .click();
+}
+
 /** Resolves once the text is on screen; the timeout is the failure. */
 export async function sees(page: Page, text: string | RegExp): Promise<void> {
   await page.getByText(text).first().waitFor();

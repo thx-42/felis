@@ -5,7 +5,7 @@ import type { World } from "./world.ts";
 
 /** Tranche 12: a card given to the « Recherche » group, ticked, commented, moved. */
 export async function managesACard(world: World): Promise<void> {
-  const { page } = world;
+  const { page, fake } = world;
   await page.goto(world.server.origin);
   await page.getByRole("link", { name: "Tâches", exact: true }).click();
   await sees(page, "À faire");
@@ -16,7 +16,9 @@ export async function managesACard(world: World): Promise<void> {
   await title.press("Escape");
   await button(page, "Ouvrir la carte « Préparer le TDAC »").click();
   const panel = page.getByRole("dialog", { name: "Détail de la carte" });
-  // The group's chief shares it out.
+  // The group's chief shares it out: woken a while later, beside the other
+  // steps, it must not take one of their answers.
+  fake.queue({ chunks: ["Je m’en charge."], for: "a assigné la carte" });
   await panel.getByRole("button", { name: "+ Assigner" }).click();
   await page.getByRole("menuitemcheckbox", { name: /Recherche/ }).click();
   await page.keyboard.press("Escape");

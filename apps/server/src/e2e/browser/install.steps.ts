@@ -1,5 +1,13 @@
 import { expect } from "vitest";
-import { answered, button, photo, sees, shot, write } from "./actions.ts";
+import {
+  answered,
+  button,
+  photo,
+  picks,
+  sees,
+  shot,
+  write,
+} from "./actions.ts";
 import { API_KEY, INSECURE_HOST, PASSWORD, type World } from "./world.ts";
 
 export async function warnsWithoutHttps(world: World): Promise<void> {
@@ -87,8 +95,8 @@ const identity = {
 
 export async function createFirstAgent(world: World): Promise<void> {
   const { page, fake } = world;
-  await page.locator("#agent-provider").selectOption({ index: 1 });
-  await page.locator("#agent-model").selectOption("demo");
+  await picks(page, "Fournisseur");
+  await picks(page, "Modèle", /demo/i);
   fake.queue({
     chunks: ["Salut !"],
     tool: { name: "ask_choices", input: question },

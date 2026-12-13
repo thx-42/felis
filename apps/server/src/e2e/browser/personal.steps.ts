@@ -1,3 +1,4 @@
+import type { Page } from "playwright";
 import { expect, test } from "vitest";
 import {
   answered,
@@ -5,12 +6,47 @@ import {
   gone,
   openAgentsSpace,
   openWorkspace,
+  picks,
   sees,
   shot,
 } from "./actions.ts";
 import type { World } from "./world.ts";
 
 const hello = "Je te suivrai partout.";
+
+/** From its card to its settings: its tools may follow it to « Bureau ». */
+async function allowsItHere(page: Page): Promise<void> {
+  const workspace = page.url();
+  const card = () => page.getByRole("dialog", { name: /Nouvel agent/ });
+  await card().getByRole("link", { name: "Les autoriser" }).click();
+  const field = page.getByRole("button", { name: /^Où il peut utiliser/ });
+  await field.click();
+  const saved = page.waitForResponse((answer) =>
+    answer.url().endsWith("/works-in"),
+  );
+  await page.getByRole("menuitemcheckbox", { name: "Bureau" }).click();
+  expect((await saved).status()).toBe(204);
+  await shot(page, "t9-personal-works-in");
+  await page.keyboard.press("Escape");
+  await page.goto(workspace);
+  await opensItsCard(page);
+  await gone(card().getByText(/^Ici, il discute sans ses outils/));
+}
+
+/** Its row in the member list, beside the conversation. */
+async function opensItsCard(page: Page): Promise<void> {
+  const row = page.getByRole("button", { name: /Nouvel agent.+agent/i });
+  // The members show beside the conversation, chosen at the top right; the
+  // choice is remembered, and a second click would hide them.
+  const shown = await row
+    .first()
+    .waitFor({ timeout: 3000 })
+    .then(() => true)
+    .catch(() => false);
+  if (!shown)
+    await page.getByRole("button", { name: "Agents", exact: true }).click();
+  await row.first().click();
+}
 
 /** A personal agent born here visits another workspace. */
 async function takesAPersonalAgentAlong(world: World): Promise<void> {
@@ -22,8 +58,8 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   const home = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`${origin}/welcome/${home}/agent`);
   await page.getByRole("radio", { name: /^Personnel/ }).check();
-  await page.locator("#agent-provider").selectOption({ index: 1 });
-  await page.locator("#agent-model").selectOption("demo");
+  await picks(page, "Fournisseur");
+  await picks(page, "Modèle", /demo/i);
   await shot(page, "t9-personal-choice");
   fake.queue({ chunks: [hello] });
   await button(page, "Faire sa connaissance").click();
@@ -38,17 +74,12 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await page.waitForURL(/\/welcome\/[^/]+\/providers/);
   const other = new URL(page.url()).pathname.split("/")[2] ?? "";
   await page.goto(`${origin}/w/${other}`);
-  // The members show beside the conversation, chosen at the top right.
-  await page.getByRole("button", { name: "Agents", exact: true }).click();
-  // Its row in the member list: avatar, name, status and tag.
-  await page
-    .getByRole("button", { name: /Nouvel agent.+agent/i })
-    .first()
-    .click();
+  await opensItsCard(page);
   const card = page.getByRole("dialog", { name: /Nouvel agent/ });
   await card.getByText("Personnel", { exact: true }).waitFor();
-  await card.getByText(/^En visite/).waitFor();
+  await card.getByText(/^Ici, il discute sans ses outils/).waitFor();
   await shot(page, "t9-personal-visiting");
+  await allowsItHere(page);
   await card.getByRole("button", { name: "Envoyer un message" }).click();
   await page.waitForURL(new RegExp(`/w/${home}/t/`));
   await answered(page, hello);
@@ -64,8 +95,8 @@ async function givesUpACreation(world: World): Promise<void> {
   await button(page, "Créer").click();
   await page.getByRole("menuitem", { name: "Nouvel agent" }).click();
   const popup = page.getByRole("dialog", { name: "Un nouvel agent" });
-  await popup.locator("#agent-provider").selectOption({ index: 1 });
-  await popup.locator("#agent-model").selectOption("demo");
+  await picks(popup, "Fournisseur");
+  await picks(popup, "Modèle", /demo/i);
   await shot(page, "t9-new-agent");
   fake.queue({ chunks: ["Miaou, qui suis-je ?"] });
   await popup.getByRole("button", { name: "Faire sa connaissance" }).click();
