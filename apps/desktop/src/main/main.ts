@@ -39,6 +39,8 @@ function installMacFeatures(
   const thisMac = new ThisMacController(page, () => shell.signed, screen);
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
+  /** Whether the instance shown is this Mac's own. */
+  let localShown = false;
   installUpdates({
     page,
     signed: () => shell.signed,
@@ -48,7 +50,6 @@ function installMacFeatures(
   });
   installLocalPassword(page, () => shell.signed, local, cipher);
   voice.install(() => view.show());
-  let localShown = false;
   shell.onInstance = (origin) => {
     localShown = false;
     if (origin === undefined) thisMac.close();

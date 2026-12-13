@@ -3396,5 +3396,8 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   aucun run n'est en cours.
 - **Mac** : l'app et le serveur local se téléchargent ensemble avant de proposer le bouton ; même copie des données et
   même retour en arrière. Un échec est retenté. Reliée à une instance distante, l'app met à jour les deux.
+- **Qui remplace l'app Mac** : un script lancé par l'app qui quitte, hors d'elle : une app ne peut pas défaire son
+  propre remplacement si la nouvelle ne démarre pas. Le serveur local demande à l'app, par le port d'Electron, de
+  chercher et d'installer : l'attente des agents et les écrans sont les mêmes que sous Docker.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
