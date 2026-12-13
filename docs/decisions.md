@@ -27,9 +27,12 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 - **Décision** : Biome 2 (lint + format), `tsc` strict, Vitest 5 limité à 2 workers, script de
   taille des fichiers. Tout dans `pnpm check`.
 - **Raison** : un seul outil rapide et sobre en mémoire ; OpenBot et agentes.chat font le même choix.
-- **Révision du 13 décembre 2026** — Sur chaque PR et chaque envoi vers `dev`, GitHub Actions
-  lance en parallèle `pnpm run check:static` et deux lots Vitest complémentaires. Le contrôle
-  `check` exige les trois succès. Avant la PR, on peut lancer le workflow manuellement.
+- **Révision du 13 décembre 2026** — Sur chaque PR prête à relire et chaque envoi vers `dev`, GitHub Actions
+  lance en parallèle `pnpm run check:static` et cinq lots Vitest complémentaires. Le contrôle
+  `check` exige les six succès. Les brouillons ont un contrôle distinct avec les vérifications statiques
+  et les tests liés aux changements selon Vitest. Le passage en revue relance la suite entière,
+  y compris les dépendances indirectes que Vitest ne peut pas détecter. Le cache des dépendances
+  installées est lié à Node 26, au système, à l’architecture et aux fichiers de dépendances. Avant la PR, on peut lancer le workflow manuellement.
   En local, `pnpm check` garde les mêmes vérifications avec deux processus de test au maximum.
 - Vitest réutilise les modules entre fichiers du même projet pour amortir les imports.
   Les suites de connexion restent isolées pour séparer les compteurs de tentatives par adresse.

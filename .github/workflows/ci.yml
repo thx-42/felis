@@ -2,8 +2,8 @@ name: CI
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
-    # Feature branches run on the PR merge result. Keep checking dev after merges.
     branches: [dev]
   workflow_dispatch:
 
@@ -19,29 +19,51 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [static, 1/2, 2/2]
+        suite: ${{ fromJSON(github.event.pull_request.draft && '["static","changed"]' || '["static","1/5","2/5","3/5","4/5","5/5"]') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The agents' search tool and its tests run ripgrep.
+        with:
+          # The PR merge commit's first parent is the base for Vitest.
+          fetch-depth: 2
       - if: matrix.suite != 'static'
-        run: sudo apt-get install -y --no-install-recommends ripgrep
+        run: command -v rg || sudo apt-get install -y --no-install-recommends ripgrep
+      - uses: actions/cache/restore@v4
+        id: modules
+        with:
+          path: &modules |
+            node_modules
+            apps/*/node_modules
+            packages/*/node_modules
+            docker/computer/lsp/node_modules
+          key: modules-v1-${{ runner.os }}-${{ runner.arch }}-node26-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '**/package.json', '.npmrc', 'patches/**') }}
       - uses: pnpm/action-setup@v4
+        if: steps.modules.outputs.cache-hit != 'true' || matrix.suite == 'static'
       - uses: actions/setup-node@v4
         with:
           node-version: 26
-          cache: pnpm
-      # Same gate as locally: format, lint, types, tests. The git-only prepare
-      # hook (lefthook) is skipped.
-      - run: pnpm install --frozen-lockfile --ignore-scripts
-      - run: pnpm rebuild esbuild
+          cache: ${{ steps.modules.outputs.cache-hit != 'true' && 'pnpm' || '' }}
+      - if: steps.modules.outputs.cache-hit != 'true'
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          pnpm rebuild esbuild
+      # Only one job uploads the pristine installation, before running tests.
+      - uses: actions/cache/save@v4
+        if: steps.modules.outputs.cache-hit != 'true' && matrix.suite == 'static'
+        with:
+          path: *modules
+          key: ${{ steps.modules.outputs.cache-primary-key }}
       - if: matrix.suite == 'static'
         run: pnpm run check:static
-      - if: matrix.suite != 'static'
-        run: pnpm test --shard=${{ matrix.suite }}
+      - if: matrix.suite == 'changed'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: node_modules/.bin/vitest run --changed="$BASE" --passWithNoTests
+      - if: contains(matrix.suite, '/')
+        run: node_modules/.bin/vitest run --shard=${{ matrix.suite }}
 
-  # Preserve the required check name and propagate every matrix failure.
   check:
+    name: ${{ github.event.pull_request.draft && 'draft preview' || 'check' }}
     if: always()
     needs: verify
     runs-on: ubuntu-latest
