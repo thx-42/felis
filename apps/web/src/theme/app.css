@@ -47,7 +47,7 @@
   --color-foreground: var(--ink);
   --color-border: var(--line);
   --color-sidebar: var(--surface);
-  --color-muted-foreground: var(--muted);
+  --color-muted-foreground: var(--ink-2);
   --color-primary: var(--accent);
   --color-primary-foreground: var(--accent-ink);
 
@@ -96,9 +96,10 @@ body {
   background-clip: padding-box;
 }
 
-/* Inside markdown, `muted` is a surface (code blocks, hovers), not the text colour. */
+/* Inside markdown, `muted` is a surface (code blocks, hovers), not the text colour.
+   The theme is inline: `bg-muted` reads the source token, not `--color-muted`. */
 .streamdown {
-  --color-muted: var(--sunken);
+  --muted: var(--raised);
 }
 
 /* The unsaved-changes bar shakes when someone tries to leave (as on Discord). */
