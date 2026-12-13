@@ -10,7 +10,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDmSender } from "../dms/use-dm-sender.ts";
@@ -27,6 +26,7 @@ import {
   PersonalNote,
   useOwnerMember,
 } from "./profile-personal.tsx";
+import { ProfileTop } from "./profile-top.tsx";
 
 function InfoSection({
   title,
@@ -154,19 +154,10 @@ function Actions({
 
 function ProfileContent(props: ContentProps) {
   const { t, i18n } = useTranslation("rooms");
-  const { member, agent, error, onClose } = props;
+  const { member, agent, error } = props;
   const isAgent = member.kind === "agent";
   return (
-    <div className="relative flex flex-col gap-4 px-5 pb-5">
-      <Button
-        variant="ghost"
-        size="icon"
-        aria-label={t("profileCard.close")}
-        className="absolute -top-[4.5rem] right-2 bg-bg/60"
-        onClick={onClose}
-      >
-        ×
-      </Button>
+    <div className="flex flex-col gap-4 px-5 pb-5">
       <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
         <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-panel">
           <WithStatus status={props.status}>
@@ -263,11 +254,7 @@ export function ProfileCard({
             onClose={() => setScreen(false)}
           />
         ) : null}
-        <ProfileBanner
-          url={member.bannerUrl ?? null}
-          hue={member.appearance?.hue}
-          className="rounded-t-xl max-md:rounded-none"
-        />
+        <ProfileTop member={member} onClose={onClose} />
         <ProfileContent
           member={member}
           status={status}
