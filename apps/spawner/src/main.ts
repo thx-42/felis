@@ -8,6 +8,7 @@ import { z } from "zod";
 import { connect, type Log } from "./connection.ts";
 import { loadDeviceConfig } from "./device-config.ts";
 import { createDockerDriver, type DockerDriver } from "./docker-driver.ts";
+import { dockerOptions } from "./docker-socket.ts";
 import { createFolderDriver } from "./folder-driver.ts";
 import { noGitBridges } from "./folder-git.ts";
 import { folderRoots } from "./folder-roots.ts";
@@ -152,7 +153,7 @@ async function run(): Promise<void> {
   }
   const config = env.data;
   const link = await linkOf(config);
-  const docker = new Docker();
+  const docker = new Docker(dockerOptions(process.env, homedir()));
   const base = config.FELIS_FOLDER_BASE ?? join(homedir(), "felis");
   // A chosen-folders file means the Mac app drives this node: always folder mode.
   const folderMode =
