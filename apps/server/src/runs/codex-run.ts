@@ -20,9 +20,8 @@ import {
   startRun,
 } from "./execute.ts";
 import type { LoopEnd } from "./loop.ts";
-import { projectsOfRun } from "./project-actions.ts";
 import { threadContext } from "./prompt.ts";
-import { toolsOffIn } from "./tools-off.ts";
+import { toolsOfRun } from "./tools-of-run.ts";
 
 export const threadOpened = z.object({ thread: z.object({ id: z.string() }) });
 
@@ -58,16 +57,9 @@ async function openThread(
   },
 ): Promise<Opened> {
   const { file, providerId, answer, mcp } = input;
-  const tools = cliToolSpecs({
-    header: file.header,
-    computersOnline: deps.computers !== undefined,
-    locale: workspaceLocale(deps.db, job.workspaceId),
-    mcp: mcp.offered,
-    toolsOff: toolsOffIn(deps.db, job.threadId),
-    projects: projectsOfRun(deps, job).length > 0,
-    spawner: deps.projects !== undefined,
-    mac: deps.mac?.available(),
-  });
+  const tools = cliToolSpecs(
+    toolsOfRun(deps, job, { header: file.header, mcp: mcp.offered }),
+  );
   const toolsKey = codexToolsKey(tools);
   const base = await cliBase(deps, job, { file, answer, mcp });
   const settings = {

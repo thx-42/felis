@@ -5,6 +5,7 @@ import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
 import * as design from "./design.steps.ts";
+import { reachesAGoal } from "./goals.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
@@ -95,6 +96,8 @@ function proactiveSteps(world: () => World): void {
     tasks.hidesASpace(world()));
   test("slice 12. a card named with # in a conversation", () =>
     tasks.mentionsACard(world()));
+  test("slice 21. a goal launched, answered, checked and reached", () =>
+    reachesAGoal(world()));
   test("slice 5, 3. a webhook sensor and the notifications", () =>
     proactive.addsASensor(world()));
 }

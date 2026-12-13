@@ -179,6 +179,7 @@ function runToEnd(
 function ended(deps: RunServiceDeps, job: Job): void {
   deps.naming?.after(job.threadId);
   deps.onRunEnded?.(job.agentMemberId);
+  deps.onJobEnded?.(job);
 }
 
 /** Takes the agent next in line in the thread, in order (D-048). */

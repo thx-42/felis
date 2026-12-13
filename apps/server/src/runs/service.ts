@@ -3,6 +3,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { createGoalEngine } from "../goals/goal-engine.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import {
@@ -154,6 +155,37 @@ function endingScreen(deps: RunServiceDeps): RunServiceDeps {
   };
 }
 
+/** What a human says to the agents, by a message or a button. */
+function humanAnswers(execution: ExecuteDeps, queue: Queue) {
+  const { db, notify } = execution;
+  return {
+    /** A human message in a thread: answers a waiting run, or starts one. */
+    respond(
+      threadId: string,
+      posted?: { messageId: string; bodyMd: string; userId: string },
+      /** Agents the message names: they answer instead (D-048). */
+      agents: string[] = [],
+    ): void {
+      const answered =
+        posted !== undefined &&
+        answerWaiting(db, { threadId, ...posted }, queue.resume);
+      if (!answered) queue.respond(threadId, agents);
+    },
+    /** A message the working agent reads now: only the others it names wait. */
+    steer(threadId: string, agents: string[]): void {
+      if (agents.length > 0) queue.respond(threadId, agents);
+    },
+    decide: (input: Parameters<typeof decide>[1]) =>
+      decide(execution, input, queue.resume),
+    async skip(input: { threadId: string; userId: string }): Promise<void> {
+      notify(await skipQuestion(db, input, queue.resume));
+    },
+    handover(input: Parameters<typeof answerHandover>[1]): void {
+      notify(answerHandover(db, input, queue.resume));
+    },
+  };
+}
+
 export function createRunService(given: RunServiceDeps) {
   const deps = endingScreen(given);
   const signals = createSignals();
@@ -165,7 +197,17 @@ export function createRunService(given: RunServiceDeps) {
   const naming = deps.namesSessions
     ? createNaming(deps, signals.notify)
     : undefined;
-  const queue = createRunQueue({ ...deps, naming }, execution);
+  const queue = createRunQueue(
+    { ...deps, naming, onJobEnded: (job) => execution.goals?.ended(job) },
+    execution,
+  );
+  const engine = createGoalEngine({
+    ...deps,
+    notify: signals.notify,
+    start: queue.start,
+    cancel: (runId) => cancelRun(deps, queue, signals, runId),
+  });
+  execution.goals = engine;
   const peers: Peers = {
     async work(threadId, agentMemberId, requester) {
       const runId = queue.start(threadId, agentMemberId, requester);
@@ -178,36 +220,17 @@ export function createRunService(given: RunServiceDeps) {
 
   return {
     signals,
-    /** A human message in a thread: answers a waiting run, or starts one. */
-    respond(
-      threadId: string,
-      posted?: { messageId: string; bodyMd: string; userId: string },
-      /** Agents the message names: they answer instead (D-048). */
-      agents: string[] = [],
-    ): void {
-      const answered =
-        posted !== undefined &&
-        answerWaiting(deps.db, { threadId, ...posted }, queue.resume);
-      if (!answered) queue.respond(threadId, agents);
-    },
-    /** A message the working agent reads now: only the others it names wait. */
-    steer(threadId: string, agents: string[]): void {
-      if (agents.length > 0) queue.respond(threadId, agents);
-    },
+    ...humanAnswers(execution, queue),
     /** The run at work in the thread, if any. */
     runningIn: queue.runningIn,
-    decide: (input: Parameters<typeof decide>[1]) =>
-      decide(execution, input, queue.resume),
-    async skip(input: { threadId: string; userId: string }): Promise<void> {
-      signals.notify(await skipQuestion(deps.db, input, queue.resume));
-    },
-    handover(input: Parameters<typeof answerHandover>[1]): void {
-      signals.notify(answerHandover(deps.db, input, queue.resume));
-    },
     async idle(): Promise<void> {
-      await queue.idle();
+      // A goal checked may start new turns (D-232).
+      do await queue.idle();
+      while (await engine.idle());
       await naming?.idle();
     },
+    /** Goals: what makes them go on, pause and stop (D-232). */
+    goals: engine,
     /** A workflow's agent node: the run, once it stopped (D-081). */
     work: peers.work,
     stopThread: (threadId: string) =>
@@ -221,7 +244,10 @@ export function createRunService(given: RunServiceDeps) {
       }
       return queue.start(previous.threadId, previous.agentMemberId);
     },
-    recover: () => recover(deps, queue),
+    recover(): void {
+      recover(deps, queue);
+      engine.recover();
+    },
   };
 }
 

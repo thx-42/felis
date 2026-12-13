@@ -83,6 +83,7 @@ export const workspaceEventSchema = z.discriminatedUnion("type", [
     "message.deleted",
     z.object({ messageId: z.string(), threadId: z.string() }),
   ),
+  eventOf("goal.changed", z.object({ goalId: z.string() })),
   eventOf(
     "thread.created",
     z.object({ threadId: z.string(), channelId: z.string() }),

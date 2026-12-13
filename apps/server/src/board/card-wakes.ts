@@ -9,6 +9,7 @@ import {
   schedule,
   workspace,
 } from "../db/schema.ts";
+import { openGoalOnCard } from "../goals/goal-store.ts";
 
 export type CardWakeReason = "assigned" | "group" | "comment";
 
@@ -98,6 +99,8 @@ export function scheduleCardWakes(
     reason: "assigned" | "comment";
   },
 ): void {
+  // Its agents are at work on the card's goal: turns wake them (D-232).
+  if (openGoalOnCard(db, input.cardId)) return;
   const targets = targetsOf(
     db,
     input.workspaceId,

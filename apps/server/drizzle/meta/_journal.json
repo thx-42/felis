@@ -554,6 +554,13 @@
       "when": 1797128544476,
       "tag": "0078_pretty_shape",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "6",
+      "when": 1797169119675,
+      "tag": "0079_material_vision",
+      "breakpoints": true
     }
   ]
 }

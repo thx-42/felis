@@ -33,11 +33,12 @@ const refuse = (name: string) =>
   });
 
 function view(file: AgentFile): AgentHierarchy {
-  const { directLine, heartbeat, manageReports } = file.header;
+  const { directLine, heartbeat, manageReports, launchGoals } = file.header;
   return {
     directLine: directLine ?? null,
     heartbeat: heartbeat ?? null,
     manageReports: manageReports ?? null,
+    launchGoals: launchGoals ?? false,
   };
 }
 
@@ -48,6 +49,7 @@ function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
     directLine: _d,
     heartbeat: _h,
     manageReports: _m,
+    launchGoals: _l,
     ...rest
   } = file.header;
   return {
@@ -57,6 +59,7 @@ function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
       ...(input.directLine && { directLine: input.directLine }),
       ...(input.heartbeat && { heartbeat: input.heartbeat }),
       ...(input.manageReports && { manageReports: input.manageReports }),
+      ...(input.launchGoals && { launchGoals: true as const }),
     },
   };
 }

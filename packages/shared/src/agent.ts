@@ -89,6 +89,8 @@ export const agentHeaderSchema = z.strictObject({
   directLine: handleSchema.optional(),
   /** Power zone: it may manage the agents whose chain leads to it. */
   manageReports: manageReportsSchema.optional(),
+  /** Power zone: it launches its goals without asking a human (D-232). */
+  launchGoals: z.literal(true).optional(),
 });
 
 export const agentFileSchema = z.object({

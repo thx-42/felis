@@ -1,9 +1,9 @@
 import type { Locale } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, notExists } from "drizzle-orm";
 import { openDm } from "../chat/dms.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { thread } from "../db/schema.ts";
+import { goal, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 
 /**
@@ -30,7 +30,14 @@ export function hiddenThread(
   const found = db
     .select({ id: thread.id })
     .from(thread)
-    .where(and(eq(thread.channelId, channelId), eq(thread.hidden, true)))
+    .where(
+      and(
+        eq(thread.channelId, channelId),
+        eq(thread.hidden, true),
+        // A goal's turns have their own (D-232).
+        notExists(db.select().from(goal).where(eq(goal.threadId, thread.id))),
+      ),
+    )
     .get();
   if (found) return { id: found.id, mainId };
   const id = newId();

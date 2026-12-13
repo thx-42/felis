@@ -1,0 +1,123 @@
+// Shared by the goal tests: a workspace of three agents, and what a human does.
+import {
+  boardSchema,
+  createAgentResponseSchema,
+  dmResponseSchema,
+  type GoalDetail,
+  goalDetailSchema,
+} from "@felis/shared";
+import { eq, isNull } from "drizzle-orm";
+import { afterEach, expect } from "vitest";
+import { createSignedInApp } from "../api/testing.ts";
+import { boardsOf } from "../board/board-boards.ts";
+import { agentGroup, goal, member } from "../db/schema.ts";
+import { createGroup, setPlace } from "../org/org-store.ts";
+import { workspaceWithMoka } from "../proactive/testing.ts";
+import { type Act, castModel } from "./testing.ts";
+
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+afterEach(() => server.cleanup());
+export const db = () => server.db;
+export const browser = () => server.browser;
+export const restart = () => server.runs.recover();
+export const idle = () => server.runs.idle();
+
+export const aim = {
+  title: "Faire une app",
+  objective: "Une app de dépenses.",
+  criteria: ["Elle démarre", "Elle compte"],
+};
+export const met = (...values: boolean[]) => ({
+  criteria: values.map((value, index) => ({
+    number: index + 1,
+    met: value,
+    reason: value ? "vu" : "pas de total",
+  })),
+});
+
+/** A workspace where Moka may lead Milo and Sora, each with its own script. */
+export async function start(
+  script: Record<string, Act[]>,
+  verdicts: unknown[] = [met(true, true)],
+) {
+  const cast = castModel(verdicts);
+  server = await createSignedInApp({ modelFactory: () => cast.model });
+  const { ws, agentId } = await workspaceWithMoka(server);
+  const ids: Record<string, string> = {};
+  for (const name of ["Milo", "Sora"]) {
+    const made = await server.browser.post(`/api/workspaces/${ws}/agents`, {
+      handle: name.toLowerCase(),
+      name,
+      description: "",
+      appearance: { hue: 30, pattern: "solid" },
+      provider: "deepseek",
+      model: "deepseek-chat",
+      body: `Tu es ${name}.`,
+    });
+    ids[name] = createAgentResponseSchema.parse(await made.json()).id;
+  }
+  await server.runs.idle();
+  const seat = (id: string) =>
+    server.db.select().from(member).where(eq(member.agentId, id)).get()?.id ??
+    "";
+  const seats = {
+    moka: seat(agentId),
+    milo: seat(ids.Milo ?? ""),
+    sora: seat(ids.Sora ?? ""),
+  };
+  cast.play(script);
+  return { ws, agentId, ids, seats, cast };
+}
+
+/** The group « Dev », its chief first. */
+export function lead(ws: string, ...members: string[]): string {
+  createGroup(server.db, ws, { name: "Dev", color: "blue" });
+  const groupId = server.db.select().from(agentGroup).get()?.id ?? "";
+  for (const id of members) {
+    setPlace(server.db, ws, id, { reportsTo: null, groupId });
+  }
+  return groupId;
+}
+
+export async function ask(agentId: string, text: string) {
+  const dm = dmResponseSchema.parse(
+    await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  await server.browser.post(`/api/threads/${dm.threadId}/messages`, {
+    bodyMd: text,
+  });
+  await server.runs.idle();
+  return dm.threadId;
+}
+
+export const rootId = () =>
+  server.db.select().from(goal).where(isNull(goal.parentId)).get()?.id ?? "";
+
+export async function act(ws: string, path: string, body: unknown = {}) {
+  const url = `/api/workspaces/${ws}/goals/${rootId()}${path}`;
+  const response = await server.browser.post(url, body);
+  expect(response.status, await response.clone().text()).toBeLessThan(300);
+  await server.runs.idle();
+  return read(ws);
+}
+
+export async function read(ws: string): Promise<GoalDetail> {
+  const url = `/api/workspaces/${ws}/goals/${rootId()}`;
+  return goalDetailSchema.parse(await (await server.browser.get(url)).json());
+}
+
+export async function cardColumn(ws: string) {
+  const [board] = boardsOf(server.db, ws);
+  const url = `/api/workspaces/${ws}/boards/${board?.id}`;
+  const body = boardSchema.parse(await (await server.browser.get(url)).json());
+  const card = body.cards.find((one) => one.goal !== null);
+  const at = body.columns.findIndex((one) => one.id === card?.columnId);
+  return { at, last: body.columns.length - 1, card };
+}
+
+export const set = (more = {}) => ({
+  tool: { name: "set_goal", input: { ...aim, ...more } },
+});
+export const finish = {
+  tool: { name: "finish_goal", input: { report: "Fait." } },
+};
