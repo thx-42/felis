@@ -6,6 +6,7 @@ import { createFolderProjects } from "./folder-projects.ts";
 import type { FolderRoots } from "./folder-roots.ts";
 import { openFolderTerminal, resizeFolderTerminal } from "./folder-terminal.ts";
 import { openFolderTunnel } from "./folder-tunnel.ts";
+import { noInstance } from "./instance/instance-driver.ts";
 import { usageFrom } from "./machine.ts";
 
 type DiskSpace = { bytes: number; freeBytes: number };
@@ -45,6 +46,7 @@ export function createFolderDriver(
 ): DockerDriver {
   const projects = createFolderProjects(base, roots);
   return {
+    instance: noInstance,
     projects,
     list: async () => [],
     describe: async () => {

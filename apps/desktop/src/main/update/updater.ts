@@ -1,40 +1,70 @@
 import { execFile } from "node:child_process";
-import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
+import { createWriteStream, existsSync } from "node:fs";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import type { UpdateState } from "@felis/shared";
 import { app } from "electron";
 import { z } from "zod";
+import { installRuntime } from "../local-runtime.ts";
+import type { LocalServer } from "../local-server.ts";
 import { logger } from "../log.ts";
 import { updateKey } from "./key.ts";
-import { releasesUrl, type Update, updateIn } from "./release.ts";
+import { latestUpdate, type Update } from "./release.ts";
+import { replaceApp } from "./replacement.ts";
 import { signedByUs } from "./verify.ts";
 
 const run = promisify(execFile);
 const firstCheckMs = 30_000;
 const everyMs = 6 * 60 * 60_000;
-const settingsSchema = z.object({ auto: z.boolean() });
+const settingsSchema = z.object({ auto: z.boolean().default(true) });
 
 async function download(url: string, path: string): Promise<void> {
   const response = await fetch(url, {
     headers: { "user-agent": "felis-desktop" },
   });
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url}`);
-  await writeFile(path, Buffer.from(await response.arrayBuffer()));
+  if (!response.ok || response.body === null) {
+    throw new Error(`HTTP ${response.status} for ${url}`);
+  }
+  await pipeline(Readable.fromWeb(response.body), createWriteStream(path));
 }
+
+/** Whether updates install by themselves, as a settings file says: yes by default. */
+async function autoIn(file: string): Promise<boolean> {
+  if (!existsSync(file)) return true;
+  return settingsSchema.parse(JSON.parse(await readFile(file, "utf8"))).auto;
+}
+
+type Next = Update & { state: "downloading" | "ready" | "failed" };
+type Deps = {
+  /** This Mac's own instance, replaced with the app (D-237). */
+  local: LocalServer;
+  /** Whether it is the one shown. */
+  withInstance(): boolean;
+  /** Whether the window is open: it opens again as it was. */
+  isVisible(): boolean;
+  onChange(state: UpdateState): void;
+};
 
 /** Updates from our GitHub releases, checked before anything is installed (D-199). */
 export class Updater {
   readonly #dir: string;
   readonly #key = updateKey();
-  readonly #onChange: (state: UpdateState) => void;
+  readonly #deps: Deps;
   #auto = true;
-  #next: (Update & { state: "downloading" | "ready" | "failed" }) | undefined;
+  #next: Next | undefined;
   #staged: string | undefined;
+  #checking: Promise<void> | undefined;
 
-  constructor(dir: string, onChange: (state: UpdateState) => void) {
+  constructor(dir: string, deps: Deps) {
     this.#dir = dir;
-    this.#onChange = onChange;
+    this.#deps = deps;
+  }
+
+  get dir(): string {
+    return this.#dir;
   }
 
   state(): UpdateState {
@@ -43,32 +73,23 @@ export class Updater {
       current: app.getVersion(),
       arch: process.arch,
       updatable: this.#key !== undefined && app.isPackaged,
+      withInstance: this.#deps.withInstance(),
       auto: this.#auto,
       next:
         next === undefined
           ? null
-          : { version: next.version, notes: next.notes, state: next.state },
+          : {
+              version: next.version,
+              highlights: next.highlights,
+              state: next.state,
+            },
     };
   }
 
   async start(): Promise<void> {
-    const saved = await readFile(
-      join(this.#dir, "settings.json"),
-      "utf8",
-    ).catch((error: unknown) => {
-      // No settings yet: updates install by themselves.
-      if (
-        error instanceof Error &&
-        "code" in error &&
-        error.code === "ENOENT"
-      ) {
-        return undefined;
-      }
-      throw error;
-    });
-    if (saved !== undefined)
-      this.#auto = settingsSchema.parse(JSON.parse(saved)).auto;
+    this.#auto = await autoIn(join(this.#dir, "settings.json"));
     if (!this.state().updatable) return;
+    await this.#removeOldDownloads();
     const check = () =>
       void this.check().catch((error: unknown) =>
         logger.warn({ err: error }, "update check failed"),
@@ -84,29 +105,42 @@ export class Updater {
     return this.#changed();
   }
 
-  async check(): Promise<void> {
-    const key = this.#key;
-    if (key === undefined || this.#next?.state === "downloading") return;
-    const response = await fetch(releasesUrl, {
-      headers: { "user-agent": "felis-desktop" },
+  /** On this Mac's own instance, its administrator chose in its settings. */
+  async installsAlone(): Promise<boolean> {
+    if (this.#next?.state !== "ready") return false;
+    return this.#deps.withInstance()
+      ? autoIn(join(this.#deps.local.files.data, "updates.json"))
+      : this.#auto;
+  }
+
+  /** Looks for a version and downloads it; asked twice, it does it once. */
+  check(): Promise<void> {
+    this.#checking ??= this.#check().finally(() => {
+      this.#checking = undefined;
     });
-    if (!response.ok) throw new Error(`GitHub answered ${response.status}`);
-    const update = updateIn(
-      await response.json(),
-      app.getVersion(),
-      process.arch,
-    );
-    if (update === undefined || this.#next?.version === update.version) return;
+    return this.#checking;
+  }
+
+  async #check(): Promise<void> {
+    const key = this.#key;
+    if (key === undefined) return;
+    const update = await latestUpdate(app.getVersion(), process.arch, key);
+    const known = this.#next;
+    if (update === undefined) return;
+    if (known?.version === update.version && known.state === "ready") return;
     this.#next = { ...update, state: "downloading" };
     this.#changed();
     try {
       this.#staged = await this.#fetchAndCheck(update, key);
+      await this.#fetchServer(update, key);
       this.#next.state = "ready";
     } catch (error) {
-      logger.warn({ err: error, version: update.version }, "update refused");
+      // Tried again at the next check.
       this.#next.state = "failed";
+      throw error;
+    } finally {
+      this.#changed();
     }
-    this.#changed();
   }
 
   /** Downloads, checks the signature, unpacks aside: nothing is replaced yet. */
@@ -115,8 +149,8 @@ export class Updater {
     await rm(folder, { recursive: true, force: true });
     await mkdir(folder, { recursive: true });
     const archive = join(folder, "felis.zip");
-    await download(update.archiveUrl, archive);
-    await download(update.signatureUrl, `${archive}.sig`);
+    await download(update.appUrl, archive);
+    await download(`${update.appUrl}.sig`, `${archive}.sig`);
     const signature = await readFile(`${archive}.sig`, "utf8");
     if (!(await signedByUs(archive, signature, key))) {
       throw new Error("the archive is not signed by felis's key");
@@ -126,33 +160,51 @@ export class Updater {
     return join(folder, "app", "felis.app");
   }
 
-  /** Swaps the app bundle for the checked one; it runs at the next start. */
+  /** The server of this Mac's instance, so that the restart waits for nothing. */
+  async #fetchServer(update: Update, key: string): Promise<void> {
+    const { settings, runtimes } = this.#deps.local.files;
+    if (!existsSync(settings)) return;
+    const source = {
+      archiveUrl: update.serverUrl,
+      signatureUrl: `${update.serverUrl}.sig`,
+      publicKey: key,
+    };
+    await installRuntime(runtimes, update.version, source, () => undefined);
+  }
+
+  /** Puts the checked version in place as the app quits, then opens it or not. */
   async install(relaunch: boolean): Promise<void> {
-    const staged = this.#staged;
-    if (staged === undefined || this.#next?.state !== "ready") return;
+    const next = this.#staged;
+    const version = this.#next?.version;
+    if (next === undefined || version === undefined) return;
+    if (this.#next?.state !== "ready") return;
     const bundle = resolve(app.getPath("exe"), "..", "..", "..");
     if (!bundle.endsWith(".app")) return;
-    const old = `${bundle}.old`;
-    await rm(old, { recursive: true, force: true });
-    await rename(bundle, old);
-    try {
-      await rename(staged, bundle);
-    } catch (error) {
-      // Never leave the Mac without felis: the old version goes back.
-      await rename(old, bundle);
-      throw error;
-    }
-    await rm(old, { recursive: true, force: true });
+    // Its data is copied once nothing writes there any more.
+    await this.#deps.local.stopped();
+    await replaceApp(this.#dir, {
+      version,
+      from: app.getVersion(),
+      app: bundle,
+      next,
+      data: this.#deps.local.files.data,
+      reopen: !relaunch ? "no" : this.#deps.isVisible() ? "yes" : "hidden",
+    });
     this.#staged = undefined;
-    if (relaunch) {
-      app.relaunch();
-      app.exit(0);
+  }
+
+  async #removeOldDownloads(): Promise<void> {
+    if (!existsSync(this.#dir)) return;
+    for (const entry of await readdir(this.#dir)) {
+      if (/^\d+\.\d+\.\d+$/.test(entry)) {
+        await rm(join(this.#dir, entry), { recursive: true, force: true });
+      }
     }
   }
 
   #changed(): UpdateState {
     const state = this.state();
-    this.#onChange(state);
+    this.#deps.onChange(state);
     return state;
   }
 }

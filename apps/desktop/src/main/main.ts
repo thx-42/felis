@@ -15,7 +15,7 @@ import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
 import { ThisMacController } from "./this-mac.ts";
 import { installTray } from "./tray.ts";
-import { installUpdates } from "./update/update-controller.ts";
+import { installUpdates, watchFirstStart } from "./update/update-controller.ts";
 import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
@@ -39,14 +39,26 @@ function installMacFeatures(
   const thisMac = new ThisMacController(page, () => shell.signed, screen);
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
-  installUpdates(page, () => shell.signed);
+  /** Whether the instance shown is this Mac's own. */
+  let localShown = false;
+  installUpdates({
+    page,
+    signed: () => shell.signed,
+    local,
+    isLocal: () => localShown,
+    isVisible: () => view.window.isVisible(),
+  });
   installLocalPassword(page, () => shell.signed, local, cipher);
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
+    localShown = false;
     if (origin === undefined) thisMac.close();
     else
       void isLocal(origin)
-        .then((local) => thisMac.open(origin, local))
+        .then((local) => {
+          localShown = local;
+          return thisMac.open(origin, local);
+        })
         .catch((error: unknown) =>
           logger.error({ err: error }, "Ce Mac could not start"),
         );
@@ -65,6 +77,8 @@ type Resume = {
   shell: InstanceShell;
   local: LocalServer;
   localOrigin: () => Promise<string | undefined>;
+  /** After an update: says this version works, so the old one may go. */
+  works: (() => Promise<void>) | undefined;
 };
 
 /** Back to the last instance, if any; this Mac's own one is started first. */
@@ -75,6 +89,7 @@ async function resume({
   shell,
   local,
   localOrigin,
+  works,
 }: Resume): Promise<void> {
   const current = await store.current();
   if (current === undefined) {
@@ -85,15 +100,22 @@ async function resume({
   }
   view.showLauncher();
   // Opened at login: felis stays in the menu bar until the person opens it.
-  const atLogin = app.getLoginItemSettings().wasOpenedAtLogin;
+  const atLogin =
+    app.getLoginItemSettings().wasOpenedAtLogin ||
+    process.argv.includes("--hidden");
   if (current === undefined || !atLogin) view.show();
-  if (current === undefined) return;
+  if (current === undefined) {
+    await works?.();
+    return;
+  }
   // This Mac's own instance runs only while the app does: start it first.
   if (current.origin === (await localOrigin())) await local.start();
+  await works?.();
   await shell.open(current.origin, current.token);
 }
 
 async function start(): Promise<void> {
+  const works = await watchFirstStart();
   await setUpI18n(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
   const cipher = {
     encrypt: (plain: string) => safeStorage.encryptString(plain),
@@ -155,7 +177,7 @@ async function start(): Promise<void> {
   app.on("activate", () => view.show());
   app.on("second-instance", () => view.show());
 
-  await resume({ store, launcher, view, shell, local, localOrigin });
+  await resume({ store, launcher, view, shell, local, localOrigin, works });
 }
 
 app.on("before-quit", () => {

@@ -54,10 +54,10 @@ docker compose up -d
 | --- | --- | --- |
 | `FELIS_ORIGIN` | Öffentliche URL ohne Pfad (Passkey-Kennung) | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`, `cloudflare` oder `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest` oder ein Commit (`sha-abc1234`), um eine Version festzulegen | `latest` |
+| `FELIS_TAG` | `latest` oder eine Version (`1.4.0`), um sie festzulegen | `latest` |
 | `FELIS_OWNER` | GitHub-Konto, das die Images veröffentlicht | `thx-42` |
 
-Aktualisieren: `docker compose pull && docker compose up -d`.
+Aktualisieren: in der App, sobald unten in der Seitenleiste **Update** erscheint, oder nachts von selbst (Einstellungen › Updates). Von Hand: `docker compose pull && docker compose up -d`. Ein festgelegter `FELIS_TAG` schaltet Updates ab.
 
 #### Selbst bauen
 

@@ -25,18 +25,19 @@ import {
 } from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import type { Preview } from "../preview/preview.ts";
-import { createWorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import { createProjectAgents } from "../projects/project-agents.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
 import { loadVapid } from "../push/vapid.ts";
 import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
-import { createRunService } from "../runs/service.ts";
+import type { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
+import type { UpdateSource } from "../updates/source.ts";
 import { createVault } from "../vault/vault.ts";
 import type { MachineInstallDeps } from "./machines.ts";
+import { testServices } from "./testing-services.ts";
 
 export const testOrigin = "https://felis.example.test";
 
@@ -84,20 +85,6 @@ async function signedInBrowsers(
       return login(userId);
     },
   };
-}
-
-/** The runs and the workflows of a test server, on the same model. */
-function services(deps: Parameters<typeof createRunService>[0]) {
-  const runs = createRunService({
-    ...deps,
-    onRunEnded: (agentMemberId) => deps.projects?.turnEnded(agentMemberId),
-  });
-  const workflows = createWorkflowService({
-    ...deps,
-    runs,
-    logger: pino({ level: "silent" }),
-  });
-  return { runs, workflows };
 }
 
 function testCodex(dataDir: string, command: string[] | undefined) {
@@ -187,6 +174,8 @@ type AppOptions = {
   pairDevice?: boolean;
   /** Projects' previews (D-170). */
   preview?: Preview;
+  /** Where new versions of felis come from (D-237). */
+  updateSource?: UpdateSource;
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
@@ -215,6 +204,7 @@ export async function createSignedInApp({
   links,
   pairDevice,
   preview,
+  updateSource,
   machineInstall,
   claude,
   codexCommand,
@@ -235,18 +225,21 @@ export async function createSignedInApp({
   const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
-  const { runs, workflows } = services({
-    db,
-    vault,
-    mcp,
-    registry,
-    modelFactory,
-    modelTimeout,
-    computers,
-    projects: projectAgents,
-    codex,
-    dataDir,
-  });
+  const services = testServices(
+    {
+      db,
+      vault,
+      mcp,
+      registry,
+      modelFactory,
+      modelTimeout,
+      computers,
+      projects: projectAgents,
+      codex,
+      dataDir,
+    },
+    updateSource,
+  );
   const app = createApp({
     auth,
     ...(logger && { logger }),
@@ -259,8 +252,7 @@ export async function createSignedInApp({
       origin: testOrigin,
       dataDir,
       vault,
-      runs,
-      workflows,
+      ...services,
       mcp,
       links,
       gitAccess: git,
@@ -283,9 +275,8 @@ export async function createSignedInApp({
     ...browsers,
     dataDir,
     vault,
-    runs,
-    workflows,
+    ...services,
     projectAgents,
-    cleanup: () => cleanupServer(database, dataDir, runs, mcp, codex),
+    cleanup: () => cleanupServer(database, dataDir, services.runs, mcp, codex),
   };
 }

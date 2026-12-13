@@ -1,8 +1,8 @@
 name: Release
 
 # On a version tag (v1.2.0), packs felis-node for macOS and Linux, builds the
-# Mac app, and attaches everything to a GitHub release. The Docker images of the same tag are built
-# by docker.yml. Runners are free for a public repository.
+# Mac app and the Docker images, and attaches everything to a GitHub release, with the signed
+# manifest instances update themselves from (D-237). Runners are free for a public repository.
 on:
   push:
     tags: ["v*"]
@@ -77,6 +77,8 @@ jobs:
           echo "$MAC_CERT_P12" | base64 --decode > "$RUNNER_TEMP/felis.p12"
           security import "$RUNNER_TEMP/felis.p12" -k "$keychain" -P "$MAC_CERT_PASSWORD" -T /usr/bin/codesign
           security set-key-partition-list -S apple-tool:,apple: -s -k "$password" "$keychain"
+          # One path per word, on purpose.
+          # shellcheck disable=SC2046
           security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
           rm "$RUNNER_TEMP/felis.p12"
           # The certificate in the secret was made before the rename: its name is still "chagent".
@@ -90,7 +92,9 @@ jobs:
         run: |
           export FELIS_VERSION="${VERSION#v}"
           if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
-            export FELIS_UPDATE_PUBLIC_KEY="$(node scripts/sign-update.ts --public)"
+            # Apart from export, which would hide a failure and ship an app without its key.
+            FELIS_UPDATE_PUBLIC_KEY="$(node scripts/sign-update.ts --public)"
+            export FELIS_UPDATE_PUBLIC_KEY
           fi
           node scripts/build.ts
           node scripts/stage.ts
@@ -99,6 +103,9 @@ jobs:
           pnpm --filter @felis/web exec vite build
           node scripts/stage-server.ts
           tar -czf release/felis-server-mac-${{ matrix.arch }}.tar.gz -C .stage-server .
+          # A server that does not start must not reach anyone.
+          node scripts/check-server.ts release/mac*/Felis.app \
+            release/felis-server-mac-${{ matrix.arch }}.tar.gz
           if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
             node scripts/sign-update.ts release/felis-mac-${{ matrix.arch }}.zip \
               release/felis-server-mac-${{ matrix.arch }}.tar.gz
@@ -113,24 +120,76 @@ jobs:
             apps/desktop/release/felis-server-mac-*.tar.gz*
           if-no-files-found: error
 
+  version:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      # Before anything is built: a version without its highlights is not published.
+      - id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          test -f "docs/nouveautes/$version.json"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  images:
+    needs: version
+    uses: ./.github/workflows/docker.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      version: ${{ needs.version.outputs.version }}
+    secrets:
+      UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+
   publish:
     if: github.ref_type == 'tag'
-    needs: [pack, mac-app]
+    needs: [pack, mac-app, version, images]
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      packages: write
     steps:
       # The whole history, for the patch notes (scripts/release-notes.ts).
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - uses: actions/download-artifact@v4
         with:
+          pattern: felis-*
           path: dist/release
           merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: image-digest-*
+          path: dist/digests
+          merge-multiple: true
+      # Without the key (a fork), the release comes without updates.
+      - name: Sign the update manifest
+        env:
+          FELIS_UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
+            node scripts/update-manifest.ts "$VERSION" "$(cat dist/digests/felis)" \
+              "$(cat dist/digests/felis-computer)" dist/release/felis-update.json
+            node apps/desktop/scripts/sign-update.ts dist/release/felis-update.json
+          fi
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
@@ -139,3 +198,14 @@ jobs:
           node scripts/release-notes.ts "$previous" "$TAG" > notes.md
           gh release create "$TAG" dist/release/* \
             --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md
+      # Last: `docker compose pull` and the updates offered always agree.
+      - name: Move latest to this version
+        env:
+          OWNER: ${{ github.repository_owner }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          for image in felis felis-computer; do
+            name="ghcr.io/${OWNER,,}/$image"
+            docker buildx imagetools create --tag "$name:latest" --tag "$name:${VERSION%.*}" \
+              "$name@$(cat "dist/digests/$image")"
+          done

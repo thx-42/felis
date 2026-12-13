@@ -6,6 +6,7 @@ import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
+import { LineIcon } from "../ui/line-icon.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 
 export type RailWorkspace = {
@@ -17,24 +18,6 @@ export type RailWorkspace = {
   cat?: AgentAppearance | null;
   avatarUrl?: string | null;
 };
-
-/** A line icon of the rail, 24×24 at 1.7 (D-147). */
-function LineIcon({ d }: { d: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-      className="size-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.7}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d={d} />
-    </svg>
-  );
-}
 
 const messagesIcon =
   "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z";
@@ -133,16 +116,19 @@ export function Rail({
   inAgents = false,
   unreadByWorkspace = {},
   unreadAgents = [],
+  update,
   account,
 }: {
   workspaces: readonly RailWorkspace[];
-  activeWorkspaceId?: string;
+  activeWorkspaceId?: string | undefined;
   /** In the private messages, which are in no workspace. */
   inMessages?: boolean;
   /** On the list of one's agents. */
   inAgents?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
+  /** The version to install, where no sidebar shows it. */
+  update?: ReactNode;
   /** Oneself, at the bottom: photo and status. */
   account?: ReactNode;
 }) {
@@ -175,6 +161,7 @@ export function Rail({
         )}
       />
       <span className="flex-1" />
+      {update}
       <IconLink to="/agents" label={t("rail.agents")} current={inAgents}>
         <LineIcon d={agentsIcon} />
       </IconLink>

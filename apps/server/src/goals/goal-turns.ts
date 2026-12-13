@@ -40,6 +40,8 @@ export type GoalEngineDeps = ToollessDeps & {
   cancel(runId: string): Promise<void>;
   /** A run is at work in the thread, be it a turn of the goal or not. */
   busy(threadId: string): boolean;
+  /** No turn starts while an update waits for the agents (D-237). */
+  held?: (() => boolean) | undefined;
 };
 
 export type GoalWork = GoalEngineDeps & {
@@ -135,6 +137,7 @@ function advance(work: GoalWork, rootId: string): boolean {
 
 /** Starts every turn that may start. */
 export function pump(work: GoalWork): void {
+  if (work.held?.()) return;
   const roots = work.db
     .selectDistinct({ id: goal.rootId })
     .from(goal)

@@ -56,7 +56,7 @@
     "machines": "服务器与机器",
     "mac": "这台 Mac",
     "voice": "语音",
-    "about": "关于",
+    "updates": "更新",
     "messages": "消息",
     "preferences": "偏好设置"
   },
@@ -551,27 +551,6 @@
     "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} 已就绪",
-      "readyText": "已下载并验证。你的工作将从上次中断处继续。",
-      "restart": "重启",
-      "downloadingTitle": "正在下载 Felis {{version}}…",
-      "failedText": "无法验证更新 {{version}}：未安装。"
-    },
-    "notesTitle": "{{version}} 的新功能",
-    "app": {
-      "name": "Felis for Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "由 Felis 签名",
-      "signedHint": "每次更新在安装前都会经过验证",
-      "development": "开发版：不会自动更新"
-    },
-    "auto": {
-      "title": "自动安装更新",
-      "hint": "在应用下次重启时"
-    },
     "install": {
       "title": "安装到另一台 Mac",
       "appleSilicon": "下载适用于 Apple 芯片 Mac 的版本",
@@ -581,8 +560,7 @@
     "links": {
       "releases": "所有版本",
       "source": "源代码"
-    },
-    "actionFailed": "操作未成功，请稍后重试。"
+    }
   },
   "providerUsage": {
     "cap": "{{value}} tokens / 月",

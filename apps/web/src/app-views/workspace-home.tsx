@@ -2,6 +2,7 @@ import { useNavigate, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
+import { UpdateButton } from "../updates/update-button.tsx";
 import { firstThread } from "./default-thread.ts";
 import { MemberStack } from "./member-stack.tsx";
 import { useSidebar } from "./queries.ts";
@@ -61,6 +62,11 @@ export function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
           workspaceId={workspaceId}
           sidebar={sidebar.data}
         />
+        <span className="flex-1" />
+        {/* Above the tab bar, whatever the length of the list. */}
+        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] bg-bg">
+          <UpdateButton />
+        </div>
       </div>
     </>
   );

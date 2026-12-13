@@ -20,6 +20,8 @@ export type RunServiceDeps = Omit<ExecuteDeps, "notify" | "wakeups"> & {
   onJobEnded?: ((job: Job) => void) | undefined;
   /** Whether sessions are named by a model after their first exchange (D-216). */
   namesSessions?: boolean | undefined;
+  /** Goals take no turn while an update waits for the agents (D-237). */
+  held?: (() => boolean) | undefined;
   /** Set by the run service when they are. */
   naming?: { after(threadId: string): void } | undefined;
 };

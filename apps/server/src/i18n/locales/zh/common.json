@@ -59,6 +59,8 @@
     "FELIS_MCP_REGISTRY_URL": "指向 MCP registry URL（默认为 https://registry.modelcontextprotocol.io），或设为空字符串以禁用同步",
     "unknown": "设为有效值",
     "FELIS_PREVIEW_DOMAIN": "设为一个所有子域都指向 Felis 的小写域名（例如 preview.example.com），或将其移除",
+    "FELIS_UPDATED_BY": "设为 `docker` 或 `app`，或将其移除",
+    "FELIS_RELEASES_URL": "设为最新版本的地址，或留空以不检查更新",
     "FELIS_PREVIEW_PORT": "设为一个 1 至 65535 之间的端口号，或将其移除",
     "FELIS_SETUP_TOKEN_FILE": "设为写入 setup token 的路径，或将其移除"
   }

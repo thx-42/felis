@@ -59,6 +59,8 @@
     "FELIS_MCP_REGISTRY_URL": "a la URL del registro MCP (https://registry.modelcontextprotocol.io de forma predeterminada), o una cadena vacía para desactivar la sincronización",
     "unknown": "a un valor válido",
     "FELIS_PREVIEW_DOMAIN": "con un nombre de dominio en minúsculas (p. ej., preview.example.com) cuyos subdominios lleven todos a Felis, o elimínalo",
+    "FELIS_UPDATED_BY": "con `docker` o `app`, o elimínalo",
+    "FELIS_RELEASES_URL": "con la dirección de la última versión, o déjalo vacío para no buscarla",
     "FELIS_PREVIEW_PORT": "con un número de puerto entre 1 y 65535, o elimínalo",
     "FELIS_SETUP_TOKEN_FILE": "con la ruta donde se escribe el token de configuración, o elimínalo"
   }

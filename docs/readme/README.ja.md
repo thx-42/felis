@@ -54,10 +54,10 @@ docker compose up -d
 | --- | --- | --- |
 | `FELIS_ORIGIN` | 公開 URL（パスなし。パスキーの識別子） | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`、`cloudflare`、または `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest`、またはバージョンを固定するコミット（`sha-abc1234`） | `latest` |
+| `FELIS_TAG` | `latest`、または固定するバージョン（`1.4.0`） | `latest` |
 | `FELIS_OWNER` | イメージを公開する GitHub アカウント | `thx-42` |
 
-更新: `docker compose pull && docker compose up -d`。
+更新: サイドバーの下に**アップデート**が表示されたらアプリから、または夜間に自動で行われます（設定 › アップデート）。手動の場合: `docker compose pull && docker compose up -d`。`FELIS_TAG` を固定するとアップデートは無効になります。
 
 #### 自分でビルドする
 

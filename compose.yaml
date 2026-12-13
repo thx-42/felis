@@ -4,7 +4,8 @@
 #
 # Variables (shell or a .env file next to this one):
 #   FELIS_OWNER   GitHub account that publishes the images (default: thx-42)
-#   FELIS_TAG     image tag: latest, or a commit as sha-abc1234 (default: latest)
+#   FELIS_TAG     image tag: latest, or a version as 1.4.0 to pin it: felis then no
+#                 longer updates itself (default: latest)
 #   FELIS_ORIGIN  public URL, no path (default: http://localhost:8787)
 #   FELIS_TRUST_PROXY  none | cloudflare | x-forwarded-for:<n> (see docs/exposer.md)
 name: felis

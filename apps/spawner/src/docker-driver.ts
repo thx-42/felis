@@ -21,6 +21,7 @@ import {
   stateFromStatus,
   statusCodeOf,
 } from "./docker-runtime.ts";
+import type { InstanceDriver } from "./instance/instance-driver.ts";
 import type { LanGuard } from "./lan-guard.ts";
 import { describeMachine, machineUsage } from "./machine.ts";
 import {
@@ -210,9 +211,12 @@ export function createDockerDriver(
   docker: Docker,
   options: DriverOptions,
   lan: LanGuard,
+  instance: InstanceDriver,
 ) {
   const context: Context = { docker, options };
   return {
+    /** felis's own containers (D-237). */
+    instance,
     projects: createProjectDriver(docker, lan),
     list: () => listComputers(context.docker),
     describe: () => describeMachine(context.docker, lan),

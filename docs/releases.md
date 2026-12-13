@@ -30,9 +30,14 @@ l'utilisateur. Une entrée porte sa portée en gras (`**web** : …`).
    relire le résultat. Un titre de PR mal formulé se corrige en éditant les notes de la release
    après coup, pas en réécrivant l'historique.
 2. Choisir le numéro selon les règles ci-dessus ; **Teo valide la version**.
-3. `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
-4. `release.yml` construit les archives et l'app Mac, puis crée la release GitHub avec les
-   notes générées ; `docker.yml` publie les images du même tag.
-5. Vérifier la release sur GitHub (notes, fichiers joints), puis le dire à Teo.
+3. Écrire **`docs/nouveautes/X.Y.Z.json`** : deux ou trois nouveautés, en une phrase chacune, dans
+   les six langues. C'est ce que l'application montre avant de se mettre à jour ; sans ce
+   fichier, la publication s'arrête.
+4. `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z`.
+5. `release.yml` construit les archives, l'app Mac et les images, signe `felis-update.json`
+   (D-237), crée la release GitHub avec les notes générées, puis déplace `latest` sur ces images.
+   Dès cet instant, les instances la proposent, et l'installent la nuit. Un push sur `main` ne
+   publie que `edge` : aucune instance ne le reçoit.
+6. Vérifier la release sur GitHub (notes, fichiers joints), puis le dire à Teo.
 
 Pas de `CHANGELOG.md` à la main : la liste des releases GitHub fait foi.

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { hostInputSchema, hostSessionId } from "./host-screen.ts";
 import { localeSchema } from "./locale.ts";
-import { editorStartResult } from "./project-editor.ts";
+import { signedManifestSchema } from "./update.ts";
 
 /** Where a computer stands, as Docker sees it. */
 export const computerStateSchema = z.enum([
@@ -37,6 +37,15 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   requestOf("machine.describe", {}),
   /** What this machine uses now, sampled every 15 s. */
   requestOf("machine.usage", {}),
+  /** Whether felis's own containers can be replaced by a later version (D-237). */
+  requestOf("instance.describe", {}),
+  /** Downloads a version's images; the spawner checks our signature itself. */
+  requestOf("instance.prepare", {
+    release: signedManifestSchema,
+    timeoutMs: z.number().int().positive(),
+  }),
+  /** Replaces felis and this spawner by that version: both stop soon after. */
+  requestOf("instance.replace", { release: signedManifestSchema }),
   /** Creates the computer if needed and starts it. */
   requestOf("computer.start", { computerId }),
   requestOf("computer.stop", { computerId }),
@@ -180,85 +189,6 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
-const stateResult = z.object({ state: computerStateSchema });
-
-const execResult = z.object({
-  exitCode: z.number().int(),
-  stdout: z.string(),
-  stderr: z.string(),
-  /** Output past the limit was dropped. */
-  truncated: z.boolean(),
-  timedOut: z.boolean(),
-  durationMs: z.number().int().nonnegative(),
-});
-
-const fileReadResult = z.object({
-  content: z.string(),
-  truncated: z.boolean(),
-});
-const fileWriteResult = z.object({ bytes: z.number().int().nonnegative() });
-
-/** The result each request type answers with. */
-export const spawnerResultSchemas = {
-  "machine.describe": z.object({
-    os: z.string(),
-    arch: z.string(),
-    cpus: z.number().int().positive(),
-    memoryBytes: z.number().int().nonnegative(),
-    diskBytes: z.number().int().nonnegative(),
-    dockerVersion: z.string(),
-    /** The `runsc` runtime is declared by Docker. */
-    gvisor: z.boolean(),
-    /** The rules cutting projects from the local network hold on this machine (D-156). */
-    lanIsolated: z.boolean().default(false),
-    /** container = Docker; folder = a folder of the computer itself (D-174). */
-    isolation: z.enum(["container", "folder"]).default("container"),
-  }),
-  "machine.usage": z.object({
-    cpuPercent: z.number().min(0).max(100),
-    memoryUsedBytes: z.number().int().nonnegative(),
-    diskUsedBytes: z.number().int().nonnegative(),
-  }),
-  "computer.start": stateResult,
-  "computer.stop": stateResult,
-  "computer.remove": stateResult,
-  "computer.inspect": stateResult.extend({
-    memoryBytes: z.number().int().nonnegative().optional(),
-  }),
-  "project.start": stateResult,
-  "project.stop": stateResult,
-  "project.remove": stateResult,
-  "project.inspect": stateResult.extend({
-    memoryBytes: z.number().int().nonnegative().optional(),
-  }),
-  "project.editor.start": editorStartResult,
-  "project.exec": execResult,
-  "exec.cancel": z.object({}),
-  "project.file.read": fileReadResult,
-  "project.file.write": fileWriteResult,
-  "project.terminal.open": z.object({}),
-  "project.terminal.resize": z.object({}),
-  "project.git.answer": z.object({}),
-  exec: execResult,
-  "file.read": fileReadResult,
-  "file.write": fileWriteResult,
-  "screen.open": z.object({}),
-  "project.port.open": z.object({}),
-  "process.open": z.object({}),
-  "host.session.open": z.object({
-    granted: z.boolean(),
-    /** The app the person allowed, or null for the whole screen. */
-    app: z.string().nullable(),
-  }),
-  "host.session.close": z.object({}),
-  "host.screenshot": z.object({
-    png: z.string(),
-    width: z.number().int().positive(),
-    height: z.number().int().positive(),
-  }),
-  "host.input": z.object({}),
-} satisfies Record<SpawnerRequest["type"], z.ZodType>;
-
 export const spawnerErrorCodeSchema = z.enum([
   "BAD_REQUEST",
   "NOT_FOUND",
@@ -312,6 +242,3 @@ export type GitCredentialAsk = Extract<
   { type: "git.credential.ask" }
 >;
 export type SpawnerErrorCode = z.infer<typeof spawnerErrorCodeSchema>;
-export type SpawnerResult<T extends SpawnerRequest["type"]> = z.infer<
-  (typeof spawnerResultSchemas)[T]
->;

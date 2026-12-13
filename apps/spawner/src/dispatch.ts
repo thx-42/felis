@@ -86,6 +86,12 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
       return driver.describe();
     case "machine.usage":
       return driver.usage();
+    case "instance.describe":
+      return driver.instance.describe();
+    case "instance.prepare":
+      return driver.instance.prepare(request.release);
+    case "instance.replace":
+      return driver.instance.replace(request.release);
     case "computer.start":
       return driver.start(request.computerId);
     case "computer.stop":

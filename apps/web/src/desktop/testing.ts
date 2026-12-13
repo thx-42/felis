@@ -41,6 +41,7 @@ export function quietBridge(): FelisDesktop {
     speak: never,
     onVoice: () => () => undefined,
     update: async () => ({
+      withInstance: false,
       current: "1.4.0",
       arch: "arm64",
       updatable: true,

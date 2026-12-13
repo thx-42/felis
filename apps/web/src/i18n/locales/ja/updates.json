@@ -1,0 +1,47 @@
+{
+  "button": "アップデート",
+  "label": "アップデート {{version}}",
+  "title": "Felis {{version}}",
+  "now": "アップデート",
+  "later": "あとで",
+  "whenDone": "作業が終わったら",
+  "whenDoneOne": "作業が終わったら",
+  "rightNow": "今すぐ",
+  "after": "{{names}}の作業後",
+  "cancel": "待つのをやめる",
+  "working_other": "{{names}}が作業中です",
+  "others_other": "ほか{{count}}人",
+  "cover": {
+    "title": "Felisをアップデートしています",
+    "backup": "データのバックアップ",
+    "install": "インストール",
+    "restart": "再起動",
+    "reopen": "アプリの再起動"
+  },
+  "failed": {
+    "title": "アップデートできませんでした",
+    "text": "Felisはバージョン{{version}}に戻りました。会話とファイルはそのまま残っています。",
+    "noSpace": "データをバックアップするためのディスク容量が足りません。変更はなく、Felisはバージョン{{version}}のままです。",
+    "back": "Felisに戻る",
+    "retry": "再試行"
+  },
+  "installed": "Felis {{version}}をインストールしました",
+  "news": "新機能",
+  "close": "閉じる",
+  "page": {
+    "title": "アップデート",
+    "ready": "Felis {{version}}の準備ができました",
+    "youHave": "現在のバージョンは{{version}}です",
+    "upToDate": "Felisは最新です",
+    "version": "バージョン{{version}}",
+    "fetching": "ダウンロード中…",
+    "search": "確認",
+    "newsOf": "{{version}}の新機能",
+    "auto": "自動でアップデート",
+    "autoHint": "夜間、エージェントが作業していないとき",
+    "autoHintApp": "アプリを終了するとき",
+    "pinned": "FELIS_TAGでバージョンが固定されています。アップデートを受け取るには削除してください。",
+    "unmanaged": "このインスタンスは自動でアップデートされません。インストールしたときと同じ方法でアップデートしてください。"
+  },
+  "error": "アップデートを開始できませんでした。しばらくしてからもう一度お試しください。"
+}

@@ -124,14 +124,14 @@ docker compose up -d
 
 Open <http://localhost:8787>: the setup screen creates your account with a password. Add a passkey as a second factor later, in Settings › Security.
 
-| Variable            | Purpose                                                | Default                 |
-| ------------------- | ------------------------------------------------------ | ----------------------- |
-| `FELIS_ORIGIN`      | Public URL, no path (passkey identifier)               | `http://localhost:8787` |
-| `FELIS_TRUST_PROXY` | `none`, `cloudflare` or `x-forwarded-for:<n>`          | `none`                  |
-| `FELIS_TAG`         | `latest`, or a commit (`sha-abc1234`) to pin a version | `latest`                |
-| `FELIS_OWNER`       | GitHub account that publishes the images               | `thx-42`                |
+| Variable            | Purpose                                       | Default                 |
+| ------------------- | --------------------------------------------- | ----------------------- |
+| `FELIS_ORIGIN`      | Public URL, no path (passkey identifier)      | `http://localhost:8787` |
+| `FELIS_TRUST_PROXY` | `none`, `cloudflare` or `x-forwarded-for:<n>` | `none`                  |
+| `FELIS_TAG`         | `latest`, or a version (`1.4.0`) to pin it    | `latest`                |
+| `FELIS_OWNER`       | GitHub account that publishes the images      | `thx-42`                |
 
-Update: `docker compose pull && docker compose up -d`.
+Update: from the app, when **Update** shows at the bottom of the sidebar, or by itself at night (Settings › Updates). By hand: `docker compose pull && docker compose up -d`. A pinned `FELIS_TAG` turns updates off.
 
 #### Build it yourself
 

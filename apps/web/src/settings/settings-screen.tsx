@@ -5,7 +5,6 @@ import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
-import { AboutPage } from "./about-page.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { ComputersPage } from "./computers-page.tsx";
@@ -22,10 +21,19 @@ import {
   settingsSections,
 } from "./settings-sections.ts";
 import { ThisMacPage } from "./this-mac-page.tsx";
+import { UpdatesPage } from "./updates-page.tsx";
 import { VoicePage } from "./voice-page.tsx";
 
-/** The sections that need the Mac app itself; Voice works in a browser too. */
-const desktopOnly = new Set<SettingsSection>(["mac", "about"]);
+/** Whether a page of the menu concerns this person, in this window. */
+function isShown(
+  entry: (typeof settingsSections)[number],
+  { isAdmin, inDesktop }: { isAdmin: boolean; inDesktop: boolean },
+): boolean {
+  if (entry.group === "instance") return isAdmin;
+  if (entry.id === "mac") return inDesktop;
+  // The instance's version for its administrator, the app's for anyone.
+  return entry.id !== "updates" || isAdmin || inDesktop;
+}
 
 function SettingsNav({ current }: { current: SettingsSection }) {
   const { t } = useTranslation("settings");
@@ -35,10 +43,8 @@ function SettingsNav({ current }: { current: SettingsSection }) {
   const isAdmin = useMachineList().data !== null;
   // The Mac app sets the bridge; the rest of the app group shows in a browser too.
   const inDesktop = desktopBridge() !== undefined;
-  const sections = settingsSections.filter(
-    (entry) =>
-      (entry.group !== "instance" || isAdmin) &&
-      (inDesktop || !desktopOnly.has(entry.id)),
+  const sections = settingsSections.filter((entry) =>
+    isShown(entry, { isAdmin, inDesktop }),
   );
   const groups = [...new Set(sections.map((entry) => entry.group))];
   return (
@@ -140,8 +146,8 @@ export function SettingsScreen() {
             <ThisMacPage />
           ) : section === "voice" ? (
             <VoicePage />
-          ) : section === "about" ? (
-            <AboutPage />
+          ) : section === "updates" ? (
+            <UpdatesPage />
           ) : section === "chat" ? (
             <CatPage />
           ) : (

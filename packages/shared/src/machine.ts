@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { spawnerResultSchemas } from "./computer.ts";
+import { spawnerResultSchemas } from "./spawner-result.ts";
 
 /** What a machine has, as the spawner describes it. */
 export const machineDescriptionSchema =
