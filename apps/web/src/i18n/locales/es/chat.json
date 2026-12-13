@@ -264,6 +264,7 @@
     "new": "Una sesión nueva; su nombre puede seguir",
     "temp": "Un hilo temporal, se borra al salir",
     "plan": "Primero un plan: el agente solo actúa cuando se inicia",
+    "goal": "Un objetivo: el agente trabaja hasta alcanzarlo",
     "usage": "Las cuotas y tokens del agente (solo los ves tú)",
     "stats": "Las cifras de este hilo (solo las ves tú)",
     "clear": "Empezar de cero en una sesión nueva",

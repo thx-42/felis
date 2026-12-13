@@ -302,6 +302,7 @@
     "every": "每隔（分钟）",
     "from": "从",
     "to": "至",
+    "launchGoals": "无需询问即可启动目标",
     "manages": "可管理其下属",
     "approvals": "需要你批准：",
     "approve": {

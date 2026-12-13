@@ -6,6 +6,8 @@ import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
+import { FlagIcon } from "../goals/goal-bits.tsx";
+import { useGoalTitle } from "../goals/goal-queries.ts";
 import { menuSection } from "../settings/settings-sections.ts";
 import { usePlaces } from "../space/places.ts";
 import { Glyph } from "./glyphs.tsx";
@@ -71,6 +73,31 @@ function useThreadFace(
   };
 }
 
+function useGoalFace(
+  place: Extract<TabPlace, { type: "goal" }> | undefined,
+): TabFace | undefined {
+  const { t } = useTranslation("goals");
+  const title = useGoalTitle(place);
+  const places = usePlaces();
+  if (place === undefined) return undefined;
+  const workspace = places.find((entry) => entry.id === place.workspaceId);
+  return {
+    graphic: <FlagIcon />,
+    context: workspace?.name ?? "",
+    name: title ?? t("goal"),
+    unread: false,
+  };
+}
+
+function plain(graphic: ReactNode, name: string, context?: string): TabFace {
+  return {
+    graphic,
+    name,
+    unread: false,
+    ...(context === undefined ? {} : { context }),
+  };
+}
+
 /** The icon, context and name of the tab showing href. */
 export function useTabFace(href: string): TabFace {
   const { t } = useTranslation(["shell", "settings", "agents", "rooms"]);
@@ -83,29 +110,26 @@ export function useTabFace(href: string): TabFace {
     dms,
     agents,
   );
-  const plain = (graphic: ReactNode, name: string, context?: string) => ({
-    graphic,
-    name,
-    unread: false,
-    ...(context === undefined ? {} : { context }),
-  });
+  const goalFace = useGoalFace(place.type === "goal" ? place : undefined);
+  const workspace =
+    "workspaceId" in place
+      ? places.find((entry) => entry.id === place.workspaceId)
+      : undefined;
   switch (place.type) {
     case "thread":
-      return threadFace ?? plain(null, "");
-    case "workspace": {
-      const ws = places.find((w) => w.id === place.workspaceId);
-      return plain(<Glyph name="workspace" />, ws?.name ?? "");
-    }
+    case "goal":
+      return threadFace ?? goalFace ?? plain(null, "");
+    case "workspace":
+      return plain(<Glyph name="workspace" />, workspace?.name ?? "");
     case "space": {
-      const ws = places.find((w) => w.id === place.workspaceId);
       const space = t(`rooms:spaces.${place.space}`);
       const glyph = <Glyph name="workspace" />;
       return place.view === undefined
-        ? plain(glyph, space, ws?.name ?? "")
+        ? plain(glyph, space, workspace?.name ?? "")
         : plain(
             glyph,
             t(`rooms:library.tabs.${place.view}`),
-            `${ws?.name ?? ""} › ${space}`,
+            `${workspace?.name ?? ""} › ${space}`,
           );
     }
     case "agent": {

@@ -143,6 +143,19 @@ function Rhythm({
         />
         {t("org.manages")}
       </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          className="accent-accent"
+          role="switch"
+          aria-checked={draft.launchGoals}
+          checked={draft.launchGoals}
+          onChange={() =>
+            setDraft({ ...draft, launchGoals: !draft.launchGoals })
+          }
+        />
+        {t("org.launchGoals")}
+      </label>
       {approve ? (
         <fieldset className="flex flex-col gap-1 pl-4 text-sm">
           <legend className="label">{t("org.approvals")}</legend>

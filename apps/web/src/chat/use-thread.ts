@@ -47,6 +47,9 @@ function useWorkspaceEvents(
       if (event.data.type === "computer.updated") {
         void queryClient.invalidateQueries({ queryKey: ["computer"] });
       }
+      if (event.data.type === "goal.changed") {
+        void queryClient.invalidateQueries({ queryKey: ["goal"] });
+      }
       if (event.data.type === "message.created") {
         void queryClient.invalidateQueries({ queryKey: ["agent-talks"] });
       }

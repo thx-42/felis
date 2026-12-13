@@ -50,6 +50,7 @@ export const commands = [
   "rename",
   "temp",
   "plan",
+  "goal",
   "usage",
   "stats",
 ] as const;

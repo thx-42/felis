@@ -302,6 +302,7 @@
     "every": "Every (minutes)",
     "from": "From",
     "to": "To",
+    "launchGoals": "Starts its goals without asking",
     "manages": "May manage its reports",
     "approvals": "Your approval is asked for:",
     "approve": {

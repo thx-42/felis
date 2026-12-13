@@ -13,6 +13,7 @@ function card(id: string, columnId: string): BoardCard {
     checklist: { done: 0, total: 0 },
     comments: 0,
     sessions: [],
+    goal: null,
     archived: false,
     createdByMemberId: "member-1",
     updatedAt: "2026-12-07T00:00:00.000Z",

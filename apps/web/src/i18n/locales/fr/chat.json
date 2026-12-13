@@ -266,6 +266,7 @@
     "new": "Une nouvelle session ; son nom peut suivre",
     "temp": "Un fil temporaire, effacé quand tu le quittes",
     "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
+    "goal": "Un goal : l’agent y travaille jusqu’à ce qu’il soit atteint",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)",
     "clear": "Repartir de zéro dans une nouvelle session",
