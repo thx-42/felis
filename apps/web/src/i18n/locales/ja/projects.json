@@ -380,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code を起動しています…",
+      "installing": "この Mac に VS Code をインストールしています… {{percent}}%",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -440,7 +441,8 @@
       "preparing": "リポジトリを取得し、テンプレートを設定しています…",
       "dependencies": "パッケージをインストールしています…",
       "failed": "セットアップに失敗しました。",
-      "failedHint": "ターミナルを開いてインストールをやり直してください（例：npm install）。"
+      "failedHint": "ターミナルを開いてインストールをやり直してください（例：npm install）。",
+      "logs": "ログを表示"
     },
     "plus": {
       "label": "追加",

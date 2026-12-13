@@ -15,6 +15,13 @@ function fileOf(projectId: string): string {
   return `"$HOME/.local/share/felis/setup-${setupKey(projectId)}.status"`;
 }
 
+function logOf(projectId: string): string {
+  return `"$HOME/.local/share/felis/toolchain-${setupKey(projectId)}.log"`;
+}
+
+const LOG_MARK = "\n--felis-log--\n";
+const LOG_BYTES = 4000;
+
 /** Writes where the setup stands, for the page to read (D-223). */
 export async function recordSetup(
   link: Link,
@@ -56,13 +63,15 @@ export async function readSetup(
   const read = await link.request({
     type: "project.exec",
     projectId,
-    command: `cat ${fileOf(projectId)} 2>/dev/null; true`,
+    command: `cat ${fileOf(projectId)} 2>/dev/null; printf '${LOG_MARK}'; tail -c ${LOG_BYTES} ${logOf(projectId)} 2>/dev/null; true`,
     timeoutMs: TIMEOUT_MS,
   });
-  const [first = "", ...rest] = read.stdout.trim().split("\n");
+  const [status = "", ...logParts] = read.stdout.split(LOG_MARK);
+  const [first = "", ...rest] = status.trim().split("\n");
   const parsed = projectSetupSchema.safeParse({
     state: first === "" ? "none" : first.trim(),
     detail: rest.join("\n"),
+    log: logParts.join(LOG_MARK).trim(),
   });
-  return parsed.success ? parsed.data : { state: "none", detail: "" };
+  return parsed.success ? parsed.data : { state: "none", detail: "", log: "" };
 }

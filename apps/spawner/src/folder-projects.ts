@@ -10,6 +10,7 @@ import {
 import { dirname } from "node:path";
 import type { SpawnerResult } from "@felis/shared";
 import { DriverError } from "./docker-runtime.ts";
+import { createFolderEditors } from "./folder-editor.ts";
 import { type ExecInput, killGroup, runCommand } from "./folder-exec.ts";
 import { hostPath } from "./folder-paths.ts";
 import type { FolderRoots } from "./folder-roots.ts";
@@ -206,13 +207,6 @@ async function writeProjectFile(
   return { bytes: Buffer.byteLength(input.content, "utf8") };
 }
 
-async function refuseEditor(): Promise<never> {
-  throw new DriverError(
-    "BAD_REQUEST",
-    "The editor is not available in folder mode yet: open the project folder in your own editor.",
-  );
-}
-
 /** A project as a folder of this computer, with the same shape as the Docker one. */
 export function createFolderProjects(base: string, roots: FolderRoots) {
   const context: FolderContext = {
@@ -221,13 +215,20 @@ export function createFolderProjects(base: string, roots: FolderRoots) {
     envs: new Map(),
     running: new Map(),
   };
+  const editors = createFolderEditors(base);
   return {
     start: (request: ProjectStart) => startProject(context, request),
     stop: (projectId: string) => stopProject(context, projectId),
     inspect: (projectId: string) => inspectProject(context, projectId),
     remove: (projectId: string, keepFiles: boolean) =>
       removeProject(context, projectId, keepFiles),
-    startEditor: refuseEditor,
+    startEditor: async (input: { projectId: string }) => {
+      const { folder } = await launchOf(context, input.projectId);
+      const children =
+        context.running.get(input.projectId) ?? new Set<ChildProcess>();
+      context.running.set(input.projectId, children);
+      return editors.start({ projectId: input.projectId, folder, children });
+    },
     launch: (projectId: string) => launchOf(context, projectId),
     exec: (input: ExecInput) => execInFolder(context, input),
     readFile: (input: ReadInput) => readProjectFile(context, input),

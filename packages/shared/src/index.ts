@@ -29,6 +29,7 @@ export * from "./presence.ts";
 export * from "./project.ts";
 export * from "./project-activity.ts";
 export * from "./project-agents.ts";
+export * from "./project-editor.ts";
 export * from "./project-sessions.ts";
 export * from "./provider.ts";
 export * from "./push.ts";

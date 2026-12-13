@@ -382,6 +382,7 @@
     },
     "editor": {
       "starting": "VS Code démarre…",
+      "installing": "Installation de VS Code sur ce Mac… {{percent}} %",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -442,7 +443,8 @@
       "preparing": "Récupération du dépôt et mise en place du modèle…",
       "dependencies": "Installation des paquets…",
       "failed": "La mise en place a échoué.",
-      "failedHint": "Ouvre le terminal pour relancer l’installation (par exemple npm install)."
+      "failedHint": "Ouvre le terminal pour relancer l’installation (par exemple npm install).",
+      "logs": "Voir les logs"
     },
     "plus": {
       "label": "Ajouter",

@@ -380,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code is starting…",
+      "installing": "Installing VS Code on this Mac… {{percent}}%",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -440,7 +441,8 @@
       "preparing": "Fetching the repository and setting up the template…",
       "dependencies": "Installing packages…",
       "failed": "The setup failed.",
-      "failedHint": "Open the terminal to run the install again (for example npm install)."
+      "failedHint": "Open the terminal to run the install again (for example npm install).",
+      "logs": "Show logs"
     },
     "plus": {
       "label": "Add",

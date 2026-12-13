@@ -50,6 +50,8 @@ export const projectSetupSchema = z.object({
   state: z.enum(["none", "preparing", "dependencies", "done", "failed"]),
   /** What went wrong, from the tool's own output; empty otherwise. */
   detail: z.string().max(2000),
+  /** The end of what the setup printed so far, for the page to show. */
+  log: z.string().max(4000),
 });
 
 /** Where the repository comes from: a blank project or a clone. */

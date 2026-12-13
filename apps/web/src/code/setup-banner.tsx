@@ -35,6 +35,14 @@ export function SetupBanner({
           ) : null}
         </>
       ) : null}
+      {setup?.log ? (
+        <details className="t3 text-xs" open={failed}>
+          <summary className="cursor-pointer">{t("code.setup.logs")}</summary>
+          <pre className="mono mt-1 max-h-48 overflow-auto whitespace-pre-wrap text-ink-3">
+            {setup.log}
+          </pre>
+        </details>
+      ) : null}
     </div>
   );
 }

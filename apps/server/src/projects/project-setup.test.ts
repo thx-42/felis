@@ -31,7 +31,11 @@ afterEach(async () => {
 });
 
 test("a project never set up reads as none", async () => {
-  expect(await readSetup(link, "p1")).toEqual({ state: "none", detail: "" });
+  expect(await readSetup(link, "p1")).toEqual({
+    state: "none",
+    detail: "",
+    log: "",
+  });
 });
 
 test("preparing, then a failure with what the tool said", async () => {
@@ -39,11 +43,26 @@ test("preparing, then a failure with what the tool said", async () => {
   expect(await readSetup(link, "p1")).toEqual({
     state: "preparing",
     detail: "",
+    log: "",
   });
   await recordSetup(link, "p1", "failed", "npm ERR! \"quoted\" and 'single'");
   expect(await readSetup(link, "p1")).toEqual({
     state: "failed",
     detail: "npm ERR! \"quoted\" and 'single'",
+    log: "",
+  });
+});
+
+test("the end of the setup log comes with the state", async () => {
+  await recordSetup(link, "p1", "preparing");
+  await link.request({
+    command:
+      'printf "added 12 packages\\nrun done\\n" > "$HOME/.local/share/felis/toolchain-p1.log"',
+  });
+  expect(await readSetup(link, "p1")).toEqual({
+    state: "preparing",
+    detail: "",
+    log: "added 12 packages\nrun done",
   });
 });
 
@@ -52,5 +71,9 @@ test("a file with an unknown state reads as none", async () => {
     command:
       'mkdir -p "$HOME/.local/share/felis" && echo nonsense > "$HOME/.local/share/felis/setup-p1.status"',
   });
-  expect(await readSetup(link, "p1")).toEqual({ state: "none", detail: "" });
+  expect(await readSetup(link, "p1")).toEqual({
+    state: "none",
+    detail: "",
+    log: "",
+  });
 });

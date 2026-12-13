@@ -380,6 +380,7 @@
     },
     "editor": {
       "starting": "VS Code startet…",
+      "installing": "VS Code wird auf diesem Mac installiert… {{percent}} %",
       "frameTitle": "VS Code"
     },
     "card": {
@@ -440,7 +441,8 @@
       "preparing": "Repository wird geholt und die Vorlage eingerichtet …",
       "dependencies": "Pakete werden installiert …",
       "failed": "Die Einrichtung ist fehlgeschlagen.",
-      "failedHint": "Öffne das Terminal, um die Installation erneut zu starten (z. B. npm install)."
+      "failedHint": "Öffne das Terminal, um die Installation erneut zu starten (z. B. npm install).",
+      "logs": "Logs anzeigen"
     },
     "plus": {
       "label": "Hinzufügen",
