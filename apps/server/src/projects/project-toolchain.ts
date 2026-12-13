@@ -50,7 +50,9 @@ function scriptOf(key: string): string {
 dir="$HOME/.local/share/felis"
 mkdir -p "$dir"
 printf %s ${shellQuote(bodyOf(key))} > "$dir/setup-${key}.sh"
-setsid bash "$dir/setup-${key}.sh" </dev/null >"$dir/toolchain-${key}.log" 2>&1 &
+# setsid is missing on macOS (device machines): nohup detaches there.
+if command -v setsid >/dev/null 2>&1; then detach=setsid; else detach=nohup; fi
+$detach bash "$dir/setup-${key}.sh" </dev/null >"$dir/toolchain-${key}.log" 2>&1 &
 `;
 }
 
