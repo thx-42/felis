@@ -73,8 +73,10 @@ export function FormDialog({
           {title}
         </h2>
         {children}
-        <div className="flex items-center justify-end gap-2 pt-1">
-          <span className="mr-auto">{extra}</span>
+        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <span className={cn("mr-auto", extra && "max-sm:w-full")}>
+            {extra}
+          </span>
           <Button variant="ghost" onClick={onClose}>
             {cancelLabel ?? t("form.cancel")}
           </Button>

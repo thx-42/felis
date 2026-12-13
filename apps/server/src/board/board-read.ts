@@ -4,7 +4,6 @@ import {
   type CardActivity,
   type CardAssignee,
   type CardDetail,
-  type CardIndex,
   type CardSession,
   cardActivitySchema,
   checklistCount,
@@ -14,16 +13,15 @@ import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   agentGroup,
-  board,
   boardCard,
-  boardColumn,
   cardActivity,
   cardAssignee,
   member,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { cardsHeld } from "../goals/goal-card.ts";
 import { goalsOfCards } from "../goals/goal-view.ts";
-import { boardsOf, requireBoard } from "./board-boards.ts";
+import { requireBoard } from "./board-boards.ts";
 import { columnsOf, ensureColumns, requireColumn } from "./board-columns.ts";
 import { sessionsOfCards } from "./card-sessions.ts";
 
@@ -101,6 +99,7 @@ function toCard(
   comments: number,
   sessions: CardSession[],
   goal: GoalSummary | undefined,
+  held: boolean,
 ): BoardCard {
   return {
     id: row.id,
@@ -113,7 +112,8 @@ function toCard(
     comments,
     sessions,
     goal: goal ?? null,
-    archived: row.archivedAt !== null,
+    // A card that is a goal is off the board, not put away by someone.
+    archived: row.archivedAt !== null && !held,
     createdByMemberId: row.createdByMemberId,
     updatedAt: new Date(row.updatedAt).toISOString(),
   };
@@ -168,7 +168,7 @@ export function readBoard(
   ensureColumns(db, workspaceId, boardId);
   const columns = columnsOf(db, boardId);
   const columnIds = columns.map((column) => column.id);
-  const rows =
+  const stored =
     columnIds.length === 0
       ? []
       : db
@@ -184,6 +184,11 @@ export function readBoard(
             ),
           )
           .all();
+  const held = cardsHeld(
+    db,
+    stored.map((row) => row.id),
+  );
+  const rows = stored.filter((row) => !held.has(row.id));
   const columnOrder = new Map(
     columns.map((column, index) => [column.id, index]),
   );
@@ -213,6 +218,7 @@ export function readBoard(
         extras.comments.get(row.id) ?? 0,
         extras.sessions.get(row.id) ?? [],
         extras.goals.get(row.id),
+        false,
       ),
     ),
   };
@@ -241,37 +247,9 @@ export function readCard(
       extras.comments.get(cardId) ?? 0,
       extras.sessions.get(cardId) ?? [],
       extras.goals.get(cardId),
+      cardsHeld(db, [cardId]).has(cardId),
     ),
     activity,
-  };
-}
-
-/** Every card not archived, with its board and column, board then column then card order. */
-export function cardIndex(db: Database, workspaceId: string): CardIndex {
-  boardsOf(db, workspaceId);
-  const rows = db
-    .select({ card: boardCard, column: boardColumn, board })
-    .from(boardCard)
-    .innerJoin(boardColumn, eq(boardCard.columnId, boardColumn.id))
-    .innerJoin(board, eq(boardColumn.boardId, board.id))
-    .where(
-      and(eq(boardCard.workspaceId, workspaceId), isNull(boardCard.archivedAt)),
-    )
-    .orderBy(
-      asc(board.position),
-      asc(boardColumn.position),
-      asc(boardCard.position),
-      asc(boardCard.id),
-    )
-    .all();
-  return {
-    cards: rows.map((entry) => ({
-      id: entry.card.id,
-      title: entry.card.title,
-      boardId: entry.board.id,
-      boardName: entry.board.name,
-      columnName: entry.column.name,
-    })),
   };
 }
 

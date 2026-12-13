@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { cardAssigneeSchema, cardTitleSchema } from "./board.ts";
-import { goalPauseSchema, goalStatusSchema } from "./goal-state.ts";
+import {
+  goalPauseSchema,
+  goalStatusSchema,
+  goalSummarySchema,
+} from "./goal-state.ts";
 
 /**
  * A goal (D-232): an objective, criteria that say when it is reached, someone
@@ -80,6 +84,24 @@ export const goalDetailSchema = z.object({
   mayManage: z.boolean(),
 });
 
+/** A goal on the Goals page (D-233). */
+export const goalListItemSchema = goalSummarySchema.extend({
+  title: z.string(),
+  criteria: z.object({ met: z.int(), total: z.int() }),
+  /** It waits for the viewer: an answer, an accord, or more turns. */
+  needsYou: z.boolean(),
+  /** The conversations where the viewer is asked something. */
+  asking: z.array(z.object({ threadId: z.string(), memberId: z.string() })),
+  /** Who works now, and with which tool; null when thinking. */
+  doing: z.array(
+    z.object({ memberId: z.string(), doing: z.string().nullable() }),
+  ),
+  mayManage: z.boolean(),
+  endedAt: z.iso.datetime().nullable(),
+});
+
+export const goalListSchema = z.object({ goals: z.array(goalListItemSchema) });
+
 /** A card under a message: the goal as it was proposed, read live by its id. */
 export const goalCardSchema = z.object({
   kind: z.literal("goal"),
@@ -98,9 +120,9 @@ const goalFields = {
   assignee: cardAssigneeSchema,
 };
 
-/** A human makes a goal of a card, and launches it. */
+/** A human makes a goal, of a card or of nothing, and launches it. */
 export const createGoalSchema = z.strictObject({
-  cardId: z.string().min(1),
+  cardId: z.string().min(1).optional(),
   ...goalFields,
 });
 
@@ -135,6 +157,7 @@ export type GoalPart = z.infer<typeof goalPartSchema>;
 export type GoalMessage = z.infer<typeof goalMessageSchema>;
 export type GoalAgreement = z.infer<typeof goalAgreementSchema>;
 export type GoalDetail = z.infer<typeof goalDetailSchema>;
+export type GoalListItem = z.infer<typeof goalListItemSchema>;
 export type GoalCard = z.infer<typeof goalCardSchema>;
 export type CreateGoal = z.infer<typeof createGoalSchema>;
 export type UpdateGoal = z.infer<typeof updateGoalSchema>;

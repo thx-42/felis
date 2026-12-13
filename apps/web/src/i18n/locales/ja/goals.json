@@ -18,13 +18,13 @@
   "resume": "再開",
   "moreTurns": "{{count}} ターン追加",
   "more": "その他の操作",
-  "back": "ボードに戻る",
+  "back": "ゴールに戻る",
   "stop": "ゴールを停止",
   "stopTitle": "このゴールを停止しますか？",
   "stopText": "エージェントは今いる所で止まります。すでにやったことは残り、あとから再開を頼めます。",
   "make": "ゴールにする",
   "makeAgain": "新しいゴールにする",
-  "makeHint": "エージェントが最後まで取り組み、あなたが何度も声をかけ直す必要はありません。",
+  "makeHint": "カードは To-do から外れ、ゴールに移ります。エージェントが最後まで取り組み、あなたが何度も声をかけ直す必要はありません。",
   "team": "チーム",
   "talk": "ディスカッション",
   "deals": "合意",
@@ -83,6 +83,31 @@
     "removeCriterion": "基準 {{number}} を削除",
     "choose": "エージェントかグループを選ぶ",
     "suggest": "基準を提案",
-    "suggesting": "エージェントが考えています…"
+    "suggesting": "エージェントが考えています…",
+    "wanted": "何を実現したいですか？"
+  },
+  "new": "新しいゴール",
+  "see": "見る",
+  "moved": "ゴールに移動しました",
+  "pauseGoal": "「{{title}}」を一時停止",
+  "resumeGoal": "「{{title}}」を再開",
+  "waiting_one": "{{count}} 件のゴールがあなたを待っています",
+  "waiting_other": "{{count}} 件のゴールがあなたを待っています",
+  "criteria_one": "{{met}}/{{count}} 条件",
+  "criteria_other": "{{met}}/{{count}} 条件",
+  "upTo_one": "最大 {{count}} ターン",
+  "upTo_other": "最大 {{count}} ターン",
+  "views": {
+    "goals": "ゴール",
+    "todo": "To-do"
+  },
+  "sections": {
+    "needs": "あなたの対応待ち",
+    "going": "進行中",
+    "ended": "終了"
+  },
+  "empty": {
+    "title": "作業ではなく、ゴールを渡そう",
+    "text": "エージェント、またはチーム全体が、達成するまで取り組みます。あなたの判断が必要なときだけ声をかけます。"
   }
 }

@@ -9,7 +9,6 @@ import type {
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { GoalStateLabel, TurnsBar } from "../goals/goal-bits.tsx";
 import { cn } from "../lib/cn.ts";
 import "../org/org-tree.css";
 import { Button } from "../ui/button.tsx";
@@ -99,15 +98,6 @@ function CardBody({
           </span>
         </span>
       ) : null}
-      {card.goal === null ? null : (
-        <span className="flex w-full items-center gap-2">
-          <GoalStateLabel goal={card.goal} className="text-xs" />
-          <TurnsBar used={card.goal.turnsUsed} max={card.goal.maxTurns} />
-          <span className="t3 num text-xs">
-            {card.goal.turnsUsed}/{card.goal.maxTurns}
-          </span>
-        </span>
-      )}
       <span className="flex min-h-[22px] w-full items-center justify-between gap-2">
         <span className="inline-flex min-w-0 items-center">
           {card.assignees.map((assignee) => (

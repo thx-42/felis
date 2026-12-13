@@ -3285,3 +3285,18 @@ Demandé par Teo, maquette `docs/maquettes/code-saisie-outils.html` validée sur
 - **Trois erreurs d'affilée** : le goal se met en pause et le dit, au lieu de brûler ses tours.
 - **Profondeur** : trois niveaux (goal, sous-goal, sous-goal d'un chef intermédiaire).
 - **Code à plusieurs** : chacun dans sa session et sa branche de projet (tranche 16) ; le chef réunit.
+
+## D-233 — Les goals ont leur page, hors du tableau (2026-12-13, tranche 21)
+
+- **Demande** (Teo) : la page Tâches se coupe en deux vues, les goals et les to-do. Validé avec la maquette : une
+  carte devenue goal quitte les to-do, la page s'ouvre sur les goals, une pastille jaune compte ceux qui attendent.
+- **Amende D-232** : un goal ne crée plus de carte, sa colonne n'est plus déplacée par le moteur. `goal.card_id` ne
+  reste que pour un goal né d'une carte, et `made_card` disparaît.
+- **La carte est cachée, pas supprimée** : `archived_at` posé sans ligne d'activité, et absente de « Archivées ».
+  Description, commentaires et `#carte` restent. Goal refusé ou arrêté : elle revient sur le tableau. Repris : elle
+  repart. Atteint : elle reste avec son goal.
+- **Supprimer une carte ou un tableau** détache ses goals au lieu de les arrêter : ils vivent ailleurs désormais.
+- **Liste** : `GET /workspaces/:id/goals`, les goals ouverts puis les 30 derniers finis, filtrés par les mêmes
+  règles de visibilité que la page d'un goal. La pastille lit la même liste.
+- **Migration 0081** : supprime les cartes créées par un goal et jamais commentées, cache celles des goals ni
+  refusés ni arrêtés.

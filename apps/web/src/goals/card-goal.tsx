@@ -71,9 +71,12 @@ function Current({
 export function CardGoal({
   workspaceId,
   card,
+  onLaunched,
 }: {
   workspaceId: string;
   card: CardDetail;
+  /** The card left the board for the Goals page. */
+  onLaunched: () => void;
 }) {
   const { t } = useTranslation("goals");
   const [making, setMaking] = useState(false);
@@ -94,6 +97,7 @@ export function CardGoal({
         <NewGoalDialog
           workspaceId={workspaceId}
           card={card}
+          onLaunched={onLaunched}
           onClose={() => setMaking(false)}
         />
       ) : null}

@@ -1,19 +1,12 @@
 import { defaultGoalTurns, type GoalStatus } from "@felis/shared";
-import { and, desc, eq, inArray, isNull, notInArray } from "drizzle-orm";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import { isClosed as isClosedRoom } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import {
-  boardCard,
-  boardColumn,
-  channel,
-  goal,
-  goalMessage,
-  thread,
-} from "../db/schema.ts";
+import { channel, goal, goalMessage, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { dropGoalCard, moveGoalCard, openCard } from "./goal-card.ts";
+import { placeGoalCard } from "./goal-card.ts";
 import type { InCharge } from "./goal-people.ts";
 import {
   type GoalRow,
@@ -91,23 +84,9 @@ export function insertGoal(db: Database, input: NewGoal): GoalRow {
       .run();
     setCriteria(db, id, input.criteria);
     const row = requireGoal(db, input.workspaceId, id);
-    if (input.parent === undefined && input.status !== "proposed") {
-      openCard(db, row);
-      const placed = requireGoal(db, input.workspaceId, id);
-      if (input.status === "active") moveGoalCard(db, placed, "started");
-    }
+    placeGoalCard(db, row);
   });
   return requireGoal(db, input.workspaceId, id);
-}
-
-/** The goal a card carries, still open or the last one it had. */
-export function goalOnCard(db: Database, cardId: string): GoalRow | undefined {
-  return db
-    .select()
-    .from(goal)
-    .where(eq(goal.cardId, cardId))
-    .orderBy(desc(goal.id))
-    .get();
 }
 
 /** The card's agents are at work on its goal: nothing else wakes them. */
@@ -126,26 +105,12 @@ export function openGoalOnCard(db: Database, cardId: string) {
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
 
-/** The goals still open on a board's cards, or born in a closed room. */
-export function openGoalsIn(
-  db: Database,
-  place: { boardId: string } | { roomId: string },
-): GoalRow[] {
-  const here =
-    "roomId" in place
-      ? eq(goal.roomId, place.roomId)
-      : inArray(
-          goal.cardId,
-          db
-            .select({ id: boardCard.id })
-            .from(boardCard)
-            .innerJoin(boardColumn, eq(boardColumn.id, boardCard.columnId))
-            .where(eq(boardColumn.boardId, place.boardId)),
-        );
+/** The goals still open that were born in a closed room. */
+export function openGoalsIn(db: Database, roomId: string): GoalRow[] {
   return db
     .select()
     .from(goal)
-    .where(and(here, isNull(goal.parentId)))
+    .where(and(eq(goal.roomId, roomId), isNull(goal.parentId)))
     .all()
     .filter((row) => !isClosed(row));
 }
@@ -158,13 +123,12 @@ export function launchGoal(db: Database, row: GoalRow, userId: string | null) {
     due: true,
     ...(userId !== null && { requesterUserId: userId, approvedBy: userId }),
   });
-  moveGoalCard(db, row, "started");
 }
 
 export function refuseGoal(db: Database, row: GoalRow): void {
   if (!["approval", "proposed"].includes(row.status)) throw notNow();
   patchGoal(db, row.id, { status: "refused", endedAt: new Date() });
-  dropGoalCard(db, row);
+  placeGoalCard(db, row);
 }
 
 /** Ends a goal or a part, with every part still open under it. */
@@ -188,7 +152,7 @@ export function closeGoal(
       endedAt: now,
     });
   }
-  if (row.parentId === null && status === "done") moveGoalCard(db, row, "done");
+  placeGoalCard(db, row);
 }
 
 /** The agents on the goal, the one in charge first. */

@@ -18,13 +18,13 @@
   "resume": "恢复",
   "moreTurns": "增加 {{count}} 回合",
   "more": "更多操作",
-  "back": "返回看板",
+  "back": "返回目标",
   "stop": "停止目标",
   "stopTitle": "停止此目标？",
   "stopText": "智能体会停在当前的位置。已经做完的都会保留，你之后还可以要求恢复。",
   "make": "设为目标",
   "makeAgain": "再设一个新目标",
-  "makeHint": "智能体会一直做到最后，你不需要再催它。",
+  "makeHint": "卡片会离开待办，移到目标中。智能体会一直做到最后，你不需要再催它。",
   "team": "团队",
   "talk": "讨论",
   "deals": "约定",
@@ -83,6 +83,31 @@
     "removeCriterion": "删除标准 {{number}}",
     "choose": "选择智能体或群组",
     "suggest": "提议标准",
-    "suggesting": "智能体正在思考…"
+    "suggesting": "智能体正在思考…",
+    "wanted": "你想达成什么？"
+  },
+  "new": "新建目标",
+  "see": "查看",
+  "moved": "已移到目标",
+  "pauseGoal": "暂停“{{title}}”",
+  "resumeGoal": "继续“{{title}}”",
+  "waiting_one": "{{count}} 个目标需要你",
+  "waiting_other": "{{count}} 个目标需要你",
+  "criteria_one": "{{met}}/{{count}} 项标准",
+  "criteria_other": "{{met}}/{{count}} 项标准",
+  "upTo_one": "最多 {{count}} 回合",
+  "upTo_other": "最多 {{count}} 回合",
+  "views": {
+    "goals": "目标",
+    "todo": "待办"
+  },
+  "sections": {
+    "needs": "需要你",
+    "going": "进行中",
+    "ended": "已结束"
+  },
+  "empty": {
+    "title": "给他们目标，而不是任务",
+    "text": "一个智能体或整个团队会一直做到成功为止。只有需要你做决定时才会打扰你。"
   }
 }

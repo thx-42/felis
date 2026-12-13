@@ -253,7 +253,7 @@ export async function deleteRoom(
     .all();
   for (const entry of open) await runs.cancel(entry.id);
   // The goals born in a closed room go with it: their agents stop first.
-  for (const goal of openGoalsIn(db, { roomId: id })) {
+  for (const goal of openGoalsIn(db, id)) {
     await runs.goals.stop(goal);
   }
   db.delete(channel).where(eq(channel.id, id)).run();

@@ -1,6 +1,7 @@
 import type {
   BoardColumn,
   CardDetail,
+  GoalStatus,
   OrgGroup,
   SidebarMember,
   UpdateCard,
@@ -103,6 +104,10 @@ function ColumnField({
   );
 }
 
+/** Refused or stopped, a goal gives its card back to the board. */
+const isFree = (status: GoalStatus) =>
+  status === "refused" || status === "stopped";
+
 function PanelContent({
   workspaceId,
   card,
@@ -114,6 +119,7 @@ function PanelContent({
   remove,
   error,
   onClose,
+  onGoal,
   onDescriptionEdit,
 }: {
   workspaceId: string;
@@ -127,6 +133,7 @@ function PanelContent({
   remove: ReturnType<typeof useDeleteCard>;
   error: Error | null;
   onClose: () => void;
+  onGoal: () => void;
   onDescriptionEdit: (state: DescriptionEdit | null) => void;
 }) {
   const update = (body: UpdateCard) =>
@@ -158,7 +165,7 @@ function PanelContent({
           onChange={(description) => update({ description })}
           onEditingChange={onDescriptionEdit}
         />
-        <CardGoal workspaceId={workspaceId} card={card} />
+        <CardGoal workspaceId={workspaceId} card={card} onLaunched={onGoal} />
         <CardSessions workspaceId={workspaceId} card={card} />
         <CardActivity
           activity={card.activity}
@@ -183,7 +190,11 @@ function PanelContent({
             { onSuccess: onSent },
           )
         }
-        onArchive={() => update({ archived: !card.archived })}
+        onArchive={
+          card.goal === null || isFree(card.goal.status)
+            ? () => update({ archived: !card.archived })
+            : undefined
+        }
         onDelete={() => remove.mutate(card.id, { onSuccess: onClose })}
       />
     </>
@@ -212,10 +223,13 @@ function useKeptDescription(onClose: () => void) {
 export function CardPanel({
   workspaceId,
   cardId,
+  onGoal,
   onClose,
 }: {
   workspaceId: string;
   cardId: string;
+  /** It became a goal: it is no longer on the board. */
+  onGoal: () => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation("rooms");
@@ -266,6 +280,7 @@ export function CardPanel({
             remove={remove}
             error={error}
             onClose={onClose}
+            onGoal={onGoal}
             onDescriptionEdit={kept.report}
           />
         ) : (

@@ -30,12 +30,14 @@ import {
   requireColumn,
   updateColumn,
 } from "../board/board-columns.ts";
-import { cardIndex, readBoard, readCard } from "../board/board-read.ts";
+import { readBoard, readCard } from "../board/board-read.ts";
+import { cardIndex } from "../board/card-index.ts";
 import { scheduleCardWakes } from "../board/card-wakes.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { freeGoals } from "../goals/goal-card.ts";
 import { tellGoal } from "../goals/goal-human.ts";
-import { openGoalOnCard, openGoalsIn } from "../goals/goal-store.ts";
+import { openGoalOnCard } from "../goals/goal-store.ts";
 import { managesGoal } from "../goals/goal-view.ts";
 import type { RunService } from "../runs/service.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -55,7 +57,7 @@ const boardsBody = (db: Database, workspaceId: string) => ({
   boards: boardsOf(db, workspaceId),
 });
 
-function boardRoutesOf(db: Database, runs: RunService) {
+function boardRoutesOf(db: Database) {
   const seat = (context: BoardContext) => seatOf(db, context);
   return new Hono<SessionEnv>()
     .get(`${base}/boards`, (context) =>
@@ -80,14 +82,11 @@ function boardRoutesOf(db: Database, runs: RunService) {
         return context.json(boardsBody(db, ws));
       },
     )
-    .delete(`${base}/boards/:boardId`, async (context) => {
+    .delete(`${base}/boards/:boardId`, (context) => {
       const ws = seat(context).workspaceId;
       const boardId = context.req.param("boardId");
       requireDeletable(db, ws, boardId);
-      // Its goals go with its cards: their agents stop first.
-      for (const goal of openGoalsIn(db, { boardId })) {
-        await runs.goals.stop(goal);
-      }
+      freeGoals(db, { boardId });
       deleteBoard(db, ws, boardId);
       return context.json(boardsBody(db, ws));
     })
@@ -238,11 +237,10 @@ function cardTailRoutes(db: Database, runs: RunService) {
         return context.json(card, 201);
       },
     )
-    .delete(`${base}/board/cards/:cardId`, async (context) => {
+    .delete(`${base}/board/cards/:cardId`, (context) => {
       const ws = seat(context).workspaceId;
       const card = readCard(db, ws, context.req.param("cardId"));
-      const goal = openGoalOnCard(db, card.id);
-      if (goal) await runs.goals.stop(goal);
+      freeGoals(db, { cardId: card.id });
       deleteCard(db, ws, card.id);
       return context.json(readBoard(db, ws, card.boardId, false));
     });
@@ -255,7 +253,7 @@ function cardTailRoutes(db: Database, runs: RunService) {
  */
 export function boardRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
-    .route("/", boardRoutesOf(db, runs))
+    .route("/", boardRoutesOf(db))
     .route("/", columnRoutes(db))
     .route("/", cardRoutes(db))
     .route("/", cardTailRoutes(db, runs));

@@ -6,11 +6,12 @@ import { goal, message } from "../db/schema.ts";
 import {
   act,
   ask,
-  cardColumn,
   db,
   finish,
   idle,
+  list,
   met,
+  onBoard,
   read,
   restart,
   rootId,
@@ -44,7 +45,9 @@ test("a goal waits for the human, then goes on until it is checked", async () =>
     .all()
     .filter((row) => row.card !== null);
   expect(shown).toHaveLength(1);
-  expect((await cardColumn(ws)).at).toBe(0);
+  expect(await list(ws)).toMatchObject([
+    { status: "approval", needsYou: true, criteria: { met: 0, total: 2 } },
+  ]);
 
   const after = await act(ws, "/launch");
   expect(after.parts[0]?.status).toBe("done");
@@ -52,9 +55,12 @@ test("a goal waits for the human, then goes on until it is checked", async () =>
   expect(after.parts[0]?.criteria.every((one) => one.met)).toBe(true);
   // Sent back once, with what was missing.
   expect(cast.seen("Moka").at(-1)).toContain("pas de total");
-  const { at, last, card } = await cardColumn(ws);
-  expect(at).toBe(last);
-  expect(card?.goal?.status).toBe("done");
+  const [listed] = await list(ws);
+  expect(listed).toMatchObject({ status: "done", needsYou: false });
+  expect(listed?.criteria).toEqual({ met: 2, total: 2 });
+  expect(listed?.endedAt).not.toBeNull();
+  // It has its own page: the to-do stay the humans'.
+  expect(await onBoard(ws)).toEqual([]);
   // The work stays out of the conversation.
   const bodies = db()
     .select({ body: message.bodyMd })
@@ -78,13 +84,14 @@ test("out of turns it stops, and goes on when the human adds some", async () => 
   await ask(agentId, "/goal une app");
   const held = await act(ws, "/launch");
   expect([held.paused, held.turnsUsed]).toEqual(["turns", 2]);
+  expect((await list(ws))[0]?.needsYou).toBe(true);
   const done = await act(ws, "/resume", { addTurns: 3 });
   expect([done.paused, done.parts[0]?.status]).toEqual([null, "done"]);
   expect([done.turnsUsed, done.maxTurns]).toEqual([3, 5]);
 });
 
 test("its question waits for the human, who may also stop it", async () => {
-  const { ws, agentId } = await start({
+  const { ws, agentId, seats } = await start({
     Moka: [
       set(),
       { text: "À toi." },
@@ -95,7 +102,12 @@ test("its question waits for the human, who may also stop it", async () => {
   await ask(agentId, "/goal une app");
   const asking = await act(ws, "/launch");
   expect(asking.parts[0]?.asks?.mine).toBe(true);
-  expect((await cardColumn(ws)).card?.goal?.asks).toBe(true);
+  const threadId = asking.parts[0]?.asks?.threadId;
+  const [listed] = await list(ws);
+  expect([listed?.needsYou, listed?.asking]).toEqual([
+    true,
+    [{ threadId, memberId: seats.moka }],
+  ]);
   const stopped = await act(ws, "/stop");
   expect(stopped.parts[0]?.status).toBe("stopped");
   expect(stopped.parts[0]?.asks).toBeNull();

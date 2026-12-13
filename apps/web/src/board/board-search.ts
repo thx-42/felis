@@ -2,11 +2,23 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 import { z } from "zod";
 import { useBoards } from "./board-queries.ts";
 
+const views = ["goals", "todo"] as const;
+export type TasksView = (typeof views)[number];
+
 export const boardSearchSchema = z.object({
+  /** Goals first; a board or a card in the address opens the to-do. */
+  view: z.enum(views).optional().catch(undefined),
   board: z.string().optional().catch(undefined),
   /** The card open over the board: a # mention in the chat leads here. */
   card: z.string().optional().catch(undefined),
 });
+
+export function useTasksView(): TasksView {
+  const { view, board, card } = boardSearchSchema.parse(
+    useSearch({ strict: false }),
+  );
+  return view ?? (board || card ? "todo" : "goals");
+}
 
 /** The board chosen and the card open, from the address; the first board by default. */
 export function useBoardSearch(workspaceId: string) {
@@ -19,7 +31,7 @@ export function useBoardSearch(workspaceId: string) {
     void navigate({
       to: "/w/$workspaceId/tasks",
       params: { workspaceId },
-      search: (previous) => ({ ...previous, ...next }),
+      search: (previous) => ({ ...previous, view: "todo", ...next }),
     });
   return {
     boards: list,

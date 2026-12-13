@@ -31,13 +31,10 @@ export const goal = sqliteTable(
     }),
     /** The goal it is a part of; itself when it is one. */
     rootId: text("root_id").notNull(),
+    /** The card it was made from, off the board meanwhile (D-233). */
     cardId: text("card_id").references(() => boardCard.id, {
       onDelete: "cascade",
     }),
-    /** The goal made its card: refused, it takes it away. */
-    madeCard: integer("made_card", { mode: "boolean" })
-      .notNull()
-      .default(false),
     /** Born in a closed room: only those who see it see the goal (D-230). */
     roomId: text("room_id").references(() => channel.id, {
       onDelete: "cascade",

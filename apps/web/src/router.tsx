@@ -25,7 +25,8 @@ import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
 import { loginRoute } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
-import { BoardPage, boardSearchSchema } from "./board/board-page.tsx";
+import { boardSearchSchema } from "./board/board-search.ts";
+import { TasksPage } from "./board/tasks-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
 import { GoalPage } from "./goals/goal-page.tsx";
 import { api } from "./lib/api.ts";
@@ -201,7 +202,7 @@ const libraryRoute = createRoute({
 
 const boardRoute = workspacePage(
   "/w/$workspaceId/tasks",
-  BoardPage,
+  TasksPage,
   boardSearchSchema,
 );
 const safeRoute = workspacePage("/w/$workspaceId/safe", SafePage);

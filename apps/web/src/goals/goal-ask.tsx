@@ -90,10 +90,13 @@ export function GoalAsk({
   workspaceId,
   threadId,
   member,
+  bare = false,
 }: {
   workspaceId: string;
   threadId: string;
   member: SidebarMember | undefined;
+  /** Inside a card of its own, on the Goals page. */
+  bare?: boolean;
 }) {
   const { t } = useTranslation("goals");
   const thread = useThread(workspaceId, threadId);
@@ -114,10 +117,14 @@ export function GoalAsk({
   return (
     <section
       aria-label={t("ask.label", { name })}
-      className="card mx-4 mb-3 flex max-h-[50%] flex-none flex-col gap-3 overflow-y-auto border-warn/30 p-4 text-sm"
+      className={cn(
+        "flex flex-none flex-col gap-3 text-sm",
+        !bare &&
+          "card mx-4 mb-3 max-h-[50%] overflow-y-auto border-warn/30 p-4",
+      )}
     >
       <p className="t2 flex items-center gap-2 text-[13px]">
-        <span className="dot warn" aria-hidden="true" />
+        {bare ? null : <span className="dot warn" aria-hidden="true" />}
         {t("ask.label", { name })}
       </p>
       {pending ? (

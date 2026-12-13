@@ -1,6 +1,6 @@
 {
   "errors": {
-    "notFound": "Dieses Goal gibt es nicht mehr: Öffne das gewünschte vom Board aus.",
+    "notFound": "Dieses Goal gibt es nicht mehr: Öffne das gewünschte auf der Seite Goals.",
     "noAgent": "Dieser Agent ist nicht mehr verfügbar: Übergib das Goal einem anderen.",
     "noChief": "Diese Gruppe hat keinen Chef: Wähle im Organigramm einen, oder übergib das Goal einem Agenten.",
     "noHuman": "Die Person, für die dieses Goal läuft, ist nicht mehr im Workspace: Halte es an und starte ein neues.",

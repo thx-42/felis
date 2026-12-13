@@ -56,16 +56,24 @@ function PanelActions({
 }: {
   archived: boolean;
   busy: boolean;
-  onArchive: () => void;
+  /** None while the card is a goal: it is already off the board. */
+  onArchive: (() => void) | undefined;
   onDelete: () => void;
 }) {
   const { t } = useTranslation("rooms");
   const [confirming, setConfirming] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button variant="secondary" size="sm" disabled={busy} onClick={onArchive}>
-        {t(archived ? "board.restore" : "board.card.archive")}
-      </Button>
+      {onArchive ? (
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={busy}
+          onClick={onArchive}
+        >
+          {t(archived ? "board.restore" : "board.card.archive")}
+        </Button>
+      ) : null}
       <Button
         variant={confirming ? "danger" : "ghost"}
         size="sm"
@@ -93,7 +101,7 @@ export function CardPanelFooter({
   archived: boolean;
   pending: boolean;
   onSend: (body: string, onSent: () => void) => void;
-  onArchive: () => void;
+  onArchive: (() => void) | undefined;
   onDelete: () => void;
 }) {
   return (

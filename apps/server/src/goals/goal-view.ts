@@ -20,7 +20,8 @@ export type Viewer = { memberId: string; userId: string };
 
 /**
  * Who sees a goal: those who see the closed room it was born in (D-230). A
- * personal agent's own goal, on no card, is its human's alone.
+ * personal agent's own goal, on no card, is for its human and for whoever
+ * asked for it.
  */
 export function seesGoal(
   db: Database,
@@ -39,7 +40,7 @@ export function seesGoal(
   }
   if (root.cardId !== null) return true;
   const owner = ownerOfMember(db, root.ownerMemberId);
-  return owner === null || owner === userId;
+  return owner === null || [owner, root.requesterUserId].includes(userId ?? "");
 }
 
 /**
@@ -61,7 +62,7 @@ export function managesGoal(
 }
 
 /** The conversation where a part's turn waits for a human. */
-function askingOf(db: Database, row: GoalRow) {
+export function askingOf(db: Database, row: GoalRow) {
   if (row.runId === null || row.threadId === null) return undefined;
   return db
     .select({ threadId: run.threadId, humanId: thread.createdByMemberId })
@@ -129,7 +130,21 @@ export function goalDetail(
   };
 }
 
-/** The last goal of each card, as the board shows it. */
+/** Where a goal stands, in a few facts. */
+export function goalSummary(db: Database, row: GoalRow): GoalSummary {
+  const asks = treeOf(db, row.id).some((one) => askingOf(db, one));
+  return {
+    id: row.id,
+    status: row.status,
+    paused: row.paused,
+    asks: asks && !isClosed(row),
+    turnsUsed: row.turnsUsed,
+    maxTurns: row.maxTurns,
+    memberIds: teamOf(db, row.id),
+  };
+}
+
+/** The last goal of each card. */
 export function goalsOfCards(
   db: Database,
   cardIds: string[],
@@ -144,16 +159,7 @@ export function goalsOfCards(
     .all();
   for (const row of rows) {
     if (row.cardId === null) continue;
-    const asks = treeOf(db, row.id).some((one) => askingOf(db, one));
-    found.set(row.cardId, {
-      id: row.id,
-      status: row.status,
-      paused: row.paused,
-      asks: asks && !isClosed(row),
-      turnsUsed: row.turnsUsed,
-      maxTurns: row.maxTurns,
-      memberIds: teamOf(db, row.id),
-    });
+    found.set(row.cardId, goalSummary(db, row));
   }
   return found;
 }

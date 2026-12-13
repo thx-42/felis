@@ -18,13 +18,13 @@
   "resume": "Fortsetzen",
   "moreTurns": "{{count}} Turns hinzufügen",
   "more": "Mehr Aktionen",
-  "back": "Zurück zum Board",
+  "back": "Zurück zu den Goals",
   "stop": "Goal anhalten",
   "stopTitle": "Dieses Goal anhalten?",
   "stopText": "Die Agenten halten an, wo sie gerade sind. Was sie schon getan haben, bleibt, und du kannst später eine Überarbeitung anfordern.",
   "make": "Zum Goal machen",
   "makeAgain": "Ein neues Goal daraus machen",
-  "makeHint": "Ein Agent arbeitet daran bis zum Ende, ohne dass du ihn erneut anstoßen musst.",
+  "makeHint": "Die Karte verlässt die To-dos und wandert zu den Goals. Ein Agent arbeitet daran bis zum Ende, ohne dass du ihn erneut anstoßen musst.",
   "team": "Team",
   "talk": "Diskussion",
   "deals": "Vereinbart",
@@ -83,6 +83,31 @@
     "removeCriterion": "Kriterium {{number}} entfernen",
     "choose": "Agent oder Gruppe wählen",
     "suggest": "Kriterien vorschlagen",
-    "suggesting": "Der Agent denkt nach…"
+    "suggesting": "Der Agent denkt nach…",
+    "wanted": "Was möchtest du erreichen?"
+  },
+  "new": "Neues Goal",
+  "see": "Ansehen",
+  "moved": "Zu den Goals verschoben",
+  "pauseGoal": "„{{title}}“ pausieren",
+  "resumeGoal": "„{{title}}“ fortsetzen",
+  "waiting_one": "{{count}} Goal braucht dich",
+  "waiting_other": "{{count}} Goals brauchen dich",
+  "criteria_one": "{{met}}/{{count}} Kriterium",
+  "criteria_other": "{{met}}/{{count}} Kriterien",
+  "upTo_one": "Höchstens {{count}} Turn",
+  "upTo_other": "Höchstens {{count}} Turns",
+  "views": {
+    "goals": "Goals",
+    "todo": "To-dos"
+  },
+  "sections": {
+    "needs": "Braucht dich",
+    "going": "Läuft",
+    "ended": "Beendet"
+  },
+  "empty": {
+    "title": "Gib ihnen ein Ziel, keine Aufgabe",
+    "text": "Ein Agent oder ein ganzes Team arbeitet daran, bis es gelungen ist. Du wirst nur gestört, wenn eine Entscheidung bei dir liegt."
   }
 }
