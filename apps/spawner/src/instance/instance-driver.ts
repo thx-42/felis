@@ -3,7 +3,7 @@ import type { SignedManifest, SpawnerResult } from "@felis/shared";
 import type Docker from "dockerode";
 import type { Log } from "../connection.ts";
 import { DriverError, failed } from "../docker-runtime.ts";
-import { openManifest, releaseKey } from "./manifest.ts";
+import { laterManifest, type openManifest, releaseKey } from "./manifest.ts";
 import {
   dockerSocket,
   type OwnContainers,
@@ -14,6 +14,8 @@ import {
 } from "./own-containers.ts";
 import type { Plan } from "./plan.ts";
 import { removeUnusedImages } from "./unused-images.ts";
+
+const runningVersion = () => process.env.FELIS_VERSION ?? "";
 
 const refused = () =>
   new DriverError(
@@ -41,7 +43,7 @@ function planOf(
   return {
     id: randomUUID(),
     version: manifest.version,
-    from: process.env.FELIS_VERSION ?? "",
+    from: runningVersion(),
     server: own.server.Id,
     spawner: own.spawner.Id,
     images: {
@@ -107,10 +109,8 @@ export function createInstanceDriver(
     ) {
       throw refused();
     }
-    return {
-      containers,
-      plan: planOf(containers, computerImage, openManifest(release, key)),
-    };
+    const manifest = laterManifest(release, key, runningVersion());
+    return { containers, plan: planOf(containers, computerImage, manifest) };
   }
 
   return {

@@ -1,6 +1,7 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import {
+  isNewer,
   type SignedManifest,
   type UpdateManifest,
   updateManifestSchema,
@@ -36,4 +37,20 @@ export function openManifest(
     );
   }
   return updateManifestSchema.parse(JSON.parse(manifest));
+}
+
+/** An older release is signed too: its known flaws must not come back. */
+export function laterManifest(
+  release: SignedManifest,
+  publicKeyPem: string,
+  current: string,
+): UpdateManifest {
+  const manifest = openManifest(release, publicKeyPem);
+  if (!isNewer(manifest.version, current)) {
+    throw new DriverError(
+      "REFUSED",
+      `Version ${manifest.version} is not later than ${current}: nothing was installed.`,
+    );
+  }
+  return manifest;
 }
