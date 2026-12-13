@@ -25,11 +25,12 @@ COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
 COPY packages/shared/package.json packages/shared/
 COPY apps/spawner/package.json apps/spawner/
+# esbuild stays, at the version that compiles the agents' apps (D-234).
 # Optional peers of Better Auth (build tools, React), the SQLite sources and
 # Codex's voice host are never loaded by the server.
 RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@felis/server..." --filter "@felis/spawner..." \
  && cd node_modules/.pnpm \
- && rm -rf esbuild@* @esbuild* drizzle-kit@* @types+* react@* react-dom@* \
+ && rm -rf esbuild@0.1* esbuild@0.25* @esbuild*@0.1* @esbuild*@0.25* @esbuild-kit* drizzle-kit@* @types+* react@* react-dom@* \
       better-sqlite3@*/node_modules/better-sqlite3/deps \
  && rm -rf @openai+codex@*-linux-*/node_modules/@openai/codex/vendor/*/codex-resources/voice
 

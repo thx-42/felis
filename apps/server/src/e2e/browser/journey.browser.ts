@@ -1,6 +1,7 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
+import { usesAnAppWithAServer } from "./app-server.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
@@ -63,6 +64,8 @@ function memorySteps(world: () => World): void {
     artifacts.handsBackABrokenPage(world()));
   test("artifacts: a blank design and an app, from their page", () =>
     artifacts.createsFromThePage(world()));
+  test("artifacts: a compiled app and its own server", () =>
+    usesAnAppWithAServer(world()));
 }
 
 /** A failed step leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every

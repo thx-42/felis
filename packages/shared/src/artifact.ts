@@ -32,6 +32,11 @@ export const artifactTypes: Record<string, string> = {
   md: "text/markdown; charset=utf-8",
   csv: "text/csv; charset=utf-8",
   txt: "text/plain; charset=utf-8",
+  // Sources, compiled before they are served (D-234, D-235).
+  ts: "text/plain; charset=utf-8",
+  tsx: "text/plain; charset=utf-8",
+  jsx: "text/plain; charset=utf-8",
+  sql: "text/plain; charset=utf-8",
 };
 
 const segment = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,99}$/;

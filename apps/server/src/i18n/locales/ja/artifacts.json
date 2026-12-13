@@ -10,7 +10,7 @@
     "tooManyFiles": "アーティファクトには最大{{max}}個のファイルを保存できます。今回は{{count}}個になります。",
     "tooLarge": "アーティファクトのサイズは最大{{max}}バイトです。今回は{{size}}バイトになります。ファイルを軽くするか、一部を削除してください。",
     "empty": "アーティファクトには少なくとも1つのファイルが必要です。",
-    "missingIndex": "アプリは“index.html”から起動します。そのファイルを追加してください。",
+    "missingIndex": "アプリは「src/main.tsx」（React、コンパイルされる）か「index.html」から始まります。どちらかを追加してください。",
     "invalidCanvas": "“canvas.json”が無効です：{{detail}}。{ \"boards\": [{ \"file\", \"title\", \"x\", \"y\", \"w\", \"h\" }] } の形式である必要があります。",
     "missingBoard": "“canvas.json”で指定されたボード“{{file}}”が存在しません。そのファイルを追加するか、キャンバスから削除してください。",
     "valueTooLarge": "アプリが保存する値は最大{{max}}バイトです。一度に保存する量を減らしてください。",
@@ -30,7 +30,9 @@
     "badDrawing": "描画が不完全です。もう一度描いてください。",
     "noToken": "そのようなトークンはありません：{{name}}。",
     "badValue": "この値は使用できません。",
-    "noTweak": "そのような設定はありません：{{name}}。"
+    "noTweak": "そのような設定はありません：{{name}}。",
+    "busy": "このアプリへの呼び出しが多すぎます。1分後にもう一度お試しください。",
+    "noServer": "このアプリにはサーバーがありません。「server.ts」ファイルが必要です。"
   },
   "model": {
     "create": "アーティファクトを作成します。会話とは別に存在する Web アプリ（“app”）またはデザイン（“design”）で、バージョンを持ち、人間がチャットの横で開いたり、リンクで共有したりできます。アプリ、ツール、ページ、サイト、モックアップ、デザインを求められた場合にのみ作成してください。必ず次の順序で行ってください：begin_artifact（会話ごとに1回）、次に、示されたルールに従って create_artifact。呼び出しが拒否された場合は、修正して、人間を待たずに同じターン内ですぐに再度呼び出してください。公開前に、各ページはブラウザと同様に読み込まれます。構文エラー、禁止されたリソース、不足しているリソースがあると、修正すべき項目のリストとともに拒否されます。アーティファクトを共有することはできません。人間が“Share”で共有することを伝えてください。",
@@ -39,7 +41,7 @@
     "list": "アクセスできるワークスペースの成果物を一覧表示します: id、タイトル、種類、バージョン、公開範囲。",
     "title": "タイトルです。人間が名付けるように短く指定します（例: \"Rent receipts\"）。",
     "kind": "アプリやページには \"app\"、キャンバス上に並べたボードには \"design\" を指定します。",
-    "files": "ファイル: パス（例: \"index.html\"、\"js/app.js\"）とテキスト内容です。アプリは \"index.html\" から始まります。デザインには \"canvas.json\" と、ボードごとに 1 つの HTML があります。",
+    "files": "ファイル：パスとテキスト内容。アプリは「src/main.tsx」（React と TypeScript、Felis がコンパイル）、簡単なページなら「index.html」から始まります。「server.ts」と「migrations/*.sql」でサーバーとデータベースを持てます。デザインには「canvas.json」とボードごとの HTML があります。",
     "which": "成果物の id です（作成時に付与されたスラッグ、または list_artifacts で取得できます）。",
     "baseVersion": "変更するバージョンです（読み取った値）。",
     "edits": "置換です。順番に適用されます: ファイルパス、置換する正確なテキスト、新しいテキスト。",
@@ -52,7 +54,8 @@
     "plan": "人間向けのプランです。数行で、画面と機能、データ、ライブラリ（バージョン付き）を書きます。",
     "announce": "人間向けの 1〜2 文です。何をどのように作るかを書きます。このターンでまだ何も書いていない場合にのみ表示されます。",
     "guide": "アーティファクト作成モードです。良いページを作るためのルール:\n1. 最初から完全に動作させる: 告知した機能はすべて実装し、「to do」を残さず、コードも省略しない。長くなる場合は短縮するのではなく、複数のファイル（index.html、style.css、app.js、data.js）に分割し、各ファイルを最後まで書き切る。\n2. 完全なHTML文書にする: <!doctype html>、<meta charset>、<meta name=\"viewport\">、<title>、<body>内の表示コンテンツ。ファイルは相対パスでリンクする。\n3. ネットワーク: 利用できるのはcdn.jsdelivr.net、cdnjs.cloudflare.com、unpkg.com（スクリプト、スタイル、JSONデータ、画像、テクスチャ）とGoogle Fontsのみ。それ以外はすべてブロックされる。Unsplashなど他サイトの写真も同様。データはページ内に埋め込み、イラストはHTML内でSVGまたはCSS（グラデーション、図形）で描く。ライブラリは正確なバージョンで指定する（例: three@0.170.0）。\n4. モジュール: 完全なURLを指定した<script type=\"module\">、または先頭にインポートマップを置く（例: {\"imports\": {\"three\": \"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js\", \"three/addons/\": \"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/\"}}）。\n5. 3Dと地図: 地球儀にはglobe.gl（https://cdn.jsdelivr.net/npm/globe.gl@2.41.0/dist/globe.gl.min.js、グローバルGlobe）がよく合う。国の形状: https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json と topojson-client@3.1.0。地球のテクスチャ: https://unpkg.com/three-globe@2.41.0/example/img/earth-blue-marble.jpg。コンテナにはサイズを指定し、リサイズを処理し、ローディング状態を用意する。\n6. 保存するデータ: felis.storage（get、set、delete、list。.sharedは全員共通）。localStorage、sessionStorage、indexedDBは絶対に使わない。AI: await felis.ask(question)はテキストを返す（サインイン済みメンバーのみ。拒否された場合も処理する）。\n7. フォームはJavaScriptで処理する（preventDefault）。ダウンロードはBlobに対する<a download>で、印刷はwindow.print()で行う。\n8. 洗練された見た目: 明確な階層、一定の余白、1つのフォント（Google Fonts）、ライトとダークの両方で読みやすく（<html>のdata-theme=\"light\"|\"dark\"）、360 pxでも使え、空状態とローディング状態、リアルなサンプルデータを用意する。\n9. デザイン: ボードごとに1つの独立したHTMLファイル（Webページ、390×844のスマホ画面、ポスター）と“canvas.json”: {\"boards\": [{\"file\": \"home.html\", \"title\": \"Home · desktop\", \"x\": 0, \"y\": 0, \"w\": 1440, \"h\": 900}]}。ボード間は80 px空ける。ボード間のリンクは<a href=\"other.html\">。人間はボードを手で編集し、スタイルにコメントする。静的なHTML（JavaScriptで要素を生成しない）とし、繰り返し登場する要素の種類（メインボタン、カード、セクションタイトル…）には、すべてのボードで同じCSSクラスとdata-style=\"Readable name\"を付ける。スタイルへのコメントはそのクラスのCSSルールで解決するため、すべてに反映される。\n10. 公開後は完璧だと主張しない。何をしたかを伝え、人間からエラー報告があれば内容を読み、edit_artifactで修正する。",
-    "designGuide": "あなたはデザインを制作しています。Figma のようなエディタがそれを人に見せ、人はすべてを手作業で調整したり、改めてあなたに依頼したりできます。テンプレートではなく、優れたスタジオが承認するようなものを目指してください。\n1. 題材に合った明確な方向性: タイポグラフィ(多くの場合 2 つの書体、見出し用と本文用を Google Fonts から)、絞り込んだパレット(背景、インク、アクセント、2〜3 の濃淡)、構図(グリッド、リズム、ゆとりのある余白または密度)を選びます。公開前にその方針を一文で人に伝えてください。ありきたりなものは避けます。既定の紫のグラデーション、同じカードの並び、役割のない装飾アイコンは使いません。\n2. 完成したボード: 題材にふさわしいリアルで信頼できる文言と数値、必要な箇所には状態(空、ホバー、エラー)を入れ、「Lorem ipsum」や「Title here」は決して使いません。イラストは SVG または CSS のシェイプで。\n3. 依頼が自由な場合(「ロゴを作って」「ランディングページを作って」)、明確に異なる 2〜3 のバリエーションをキャンバス上に並べ、それぞれに名前を付けて提案します。\n4. トークン: 色、フォント、角丸、余白は「tokens.css」に :root の CSS 変数として記述し、それぞれの前に人が見て分かる名前を付けたコメントを置きます。例: /* @token color \"Accent\" */ --accent: #5e7d4a; (種類: color、font、radius、space)。すべてのボードはこのシートを読み込み、これらの変数だけを使用します。人が色を 1 か所変えれば、すべてのボードが追従します。\n5. 微調整: 「canvas.json」に「tweaks」を追加し、人が試したくなるいくつかの設定を、それぞれ tokens.css の変数に紐づけます: {\"name\": \"accent\", \"label\": \"Accent\", \"type\": \"color\", \"var\": \"--accent\"}, {\"name\": \"radius\", \"label\": \"Radius\", \"type\": \"range\", \"var\": \"--radius\", \"min\": 0, \"max\": 24, \"unit\": \"px\"}, {\"name\": \"density\", \"label\": \"Density\", \"type\": \"enum\", \"var\": \"--space\", \"options\": [{\"label\": \"Tight\", \"value\": \"12px\"}, {\"label\": \"Airy\", \"value\": \"32px\"}]}。微調整は 3〜6 個、結果を本当に変えるものを選びます。\n6. 重要な要素には data-name(「Heading」「Primary button」「Price card」)で名前を付けます。それが人がレイヤーで目にする名前です。"
+    "designGuide": "あなたはデザインを制作しています。Figma のようなエディタがそれを人に見せ、人はすべてを手作業で調整したり、改めてあなたに依頼したりできます。テンプレートではなく、優れたスタジオが承認するようなものを目指してください。\n1. 題材に合った明確な方向性: タイポグラフィ(多くの場合 2 つの書体、見出し用と本文用を Google Fonts から)、絞り込んだパレット(背景、インク、アクセント、2〜3 の濃淡)、構図(グリッド、リズム、ゆとりのある余白または密度)を選びます。公開前にその方針を一文で人に伝えてください。ありきたりなものは避けます。既定の紫のグラデーション、同じカードの並び、役割のない装飾アイコンは使いません。\n2. 完成したボード: 題材にふさわしいリアルで信頼できる文言と数値、必要な箇所には状態(空、ホバー、エラー)を入れ、「Lorem ipsum」や「Title here」は決して使いません。イラストは SVG または CSS のシェイプで。\n3. 依頼が自由な場合(「ロゴを作って」「ランディングページを作って」)、明確に異なる 2〜3 のバリエーションをキャンバス上に並べ、それぞれに名前を付けて提案します。\n4. トークン: 色、フォント、角丸、余白は「tokens.css」に :root の CSS 変数として記述し、それぞれの前に人が見て分かる名前を付けたコメントを置きます。例: /* @token color \"Accent\" */ --accent: #5e7d4a; (種類: color、font、radius、space)。すべてのボードはこのシートを読み込み、これらの変数だけを使用します。人が色を 1 か所変えれば、すべてのボードが追従します。\n5. 微調整: 「canvas.json」に「tweaks」を追加し、人が試したくなるいくつかの設定を、それぞれ tokens.css の変数に紐づけます: {\"name\": \"accent\", \"label\": \"Accent\", \"type\": \"color\", \"var\": \"--accent\"}, {\"name\": \"radius\", \"label\": \"Radius\", \"type\": \"range\", \"var\": \"--radius\", \"min\": 0, \"max\": 24, \"unit\": \"px\"}, {\"name\": \"density\", \"label\": \"Density\", \"type\": \"enum\", \"var\": \"--space\", \"options\": [{\"label\": \"Tight\", \"value\": \"12px\"}, {\"label\": \"Airy\", \"value\": \"32px\"}]}。微調整は 3〜6 個、結果を本当に変えるものを選びます。\n6. 重要な要素には data-name(「Heading」「Primary button」「Price card」)で名前を付けます。それが人がレイヤーで目にする名前です。",
+    "appGuide": "まずアプリの形を選びます。\n- 状態も共有データもない簡単なページ（紹介、動くポスター）：上の規則に従って「index.html」。\n- それ以外すべて（ツール、記録、ダッシュボード、ゲーム、複数の画面）：React と TypeScript のコンパイルされるアプリ。上の規則 2 と 4 は当てはまりません。\nA. 入口：「src/main.tsx」。「index.html」は置きません（<div id=\"root\"> のあるページは Felis が書きます）。例：import { createRoot } from \"react-dom/client\"; import { App } from \"./app\"; import \"./style.css\"; createRoot(document.getElementById(\"root\")!).render(<App />); src/ の中でコンポーネントに分けます。「@/」は src/ を指します。\nB. スタイル：Tailwind 4。「src/style.css」の先頭に @import \"tailwindcss\"; を書き、トークンは @theme に入れます。設定ファイルもプラグインも使えません。\nC. npm パッケージ：React 19 は最初からあります。ほかは「package.json」に正確なバージョンで書きます：{\"dependencies\": {\"recharts\": \"3.4.1\", \"lucide-react\": \"0.553.0\", \"motion\": \"12.23.24\"}}。アプリに組み込まれるので、CDN も importmap も不要です。役に立つものだけを使います。\nD. サーバー：データを複数の人で共有する、検索する、集計する、検証するときは「server.ts」。エクスポートした関数は、ページから await felis.api.名前(入力) で呼びます。入力は一つ、答えは JSON です。関数は ({ db, user, id }, 入力) を受け取ります。db はアプリの SQLite データベース（db.all、db.get、db.run、値は「?」）、user は { id, name }、アカウントのない訪問者なら null、id() は一意の識別子を返します。例：export function addTask({ db, user, id }, { title }) { if (!user) throw new Error(\"ログインしてください\"); db.run(\"INSERT INTO task (id, title, author) VALUES (?, ?, ?)\", id(), title, user.name); return db.all(\"SELECT * FROM task ORDER BY title\"); }\nE. テーブル：「migrations/0001_tables.sql」、次に 0002…。公開したマイグレーションは変更せず、次のものを追加します。データはバージョンが変わっても残ります。BEGIN、COMMIT、PRAGMA は使いません。呼び出しはそれぞれ一つのトランザクションで、関数がエラーを投げると取り消されます。\nF. サーバーにはネットワーク、ファイル、秘密情報、Node の API がなく、一回の呼び出しは 1 秒までです。入力と権限は必ず server.ts で確認します。リンクを持つ人は誰でも関数を呼べます。投げたエラーのメッセージはそのままページに届くので、表示してください。\nG. 一人の小さな設定には、これまでどおり felis.storage が向いています。TypeScript のファイルでは declare const felis: any; と宣言します。"
   },
   "chat": {
     "comment": "「{{board}}」({{title}}、アーティファクト {{slug}}、v{{version}}、{{x}} × {{y}})にコメントします: {{text}}",
@@ -70,7 +73,11 @@
     "rootPath": "{{where}}: 「{{address}}」は「/」で始まっているため何も見つかりません。相対パス(「app.js」)を使用してください。",
     "missing": "{{where}}: 「{{address}}」はアーティファクトのファイルではありません。",
     "empty": "index.html: <body> が空です。スクリプトが内容を書き込むコンテナを少なくとも 1 つ入れてください。",
-    "json": "{{where}}: JSON が無効です({{detail}})。"
+    "json": "{{where}}: JSON が無効です({{detail}})。",
+    "build": "{{where}}：コンパイルできません。{{detail}}",
+    "dependency": "package.json：{{detail}} は使えません。「dependencies」には npm パッケージを正確なバージョン（「^3」ではなく「3.4.1」）で指定してください。",
+    "twoPages": "「index.html」と「src/main.tsx」が両方あります。「index.html」を削除してください。React を囲むページは Felis が書きます。",
+    "server": "server.ts が起動しません：{{detail}}"
   },
   "blank": {
     "board": "ボード 1",

@@ -7,6 +7,7 @@ import {
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { reachOf, readsAsMember } from "../artifacts/access.ts";
+import { dropAppData } from "../artifacts/app/backend.ts";
 import {
   deleteArtifact,
   getArtifact,
@@ -84,7 +85,7 @@ function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
 }
 
 /** Members' side: the list, a version to show, its code, sharing (D-121). */
-export function artifactRoutes(db: Database, key: Buffer) {
+export function artifactRoutes(db: Database, key: Buffer, dataDir: string) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/artifacts", (context) => {
       const workspaceId = context.req.param("ws");
@@ -141,8 +142,10 @@ export function artifactRoutes(db: Database, key: Buffer) {
       const artifact = restoreVersion(db, found.id, version, null);
       return context.json({ artifact });
     })
-    .delete("/artifacts/:id", (context) => {
-      deleteArtifact(db, managed(db, context).id);
+    .delete("/artifacts/:id", async (context) => {
+      const { id } = managed(db, context);
+      deleteArtifact(db, id);
+      await dropAppData(dataDir, id);
       return context.body(null, 204);
     });
 }

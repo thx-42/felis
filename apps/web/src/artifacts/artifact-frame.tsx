@@ -14,7 +14,7 @@ const sandboxed =
   "allow-scripts allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox";
 
 const readsOnly = (call: BridgeCall) =>
-  call.method === "storage.get" || call.method === "storage.list";
+  ["storage.get", "storage.list", "api"].includes(call.method);
 
 function viewerTheme(): "light" | "dark" {
   const chosen = document.documentElement.dataset.theme;
@@ -62,7 +62,7 @@ export function ArtifactFrame({
       if (!call.success || (still && !readsOnly(call.data))) return;
       const reply = (answer: { value?: unknown; error?: string }) =>
         page.postMessage({ felis: "reply", id: call.data.id, ...answer }, "*");
-      answerCall(slug, signedIn, call.data).then(
+      answerCall(slug, signedIn, call.data, still).then(
         (value) => reply({ value }),
         (error: unknown) =>
           reply({ error: failureOf(error) || t("bridge.failed") }),

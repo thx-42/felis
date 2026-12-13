@@ -90,6 +90,12 @@ const bridge = `(() => {
   window.felis = Object.freeze({
     storage: Object.freeze({ ...scope("me"), shared: scope("shared") }),
     ask: (prompt) => call("ask", { prompt: String(prompt) }),
+    // felis.api.addTask(input): a function of the app's own server (D-235).
+    api: new Proxy({}, {
+      get: (_, name) => typeof name === "string" && name !== "then"
+        ? (input) => call("api", { key: name, value: input === undefined ? null : JSON.parse(JSON.stringify(input)) })
+        : undefined,
+    }),
   });
 })();`;
 

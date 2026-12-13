@@ -101,6 +101,18 @@ export const artifactBlob = sqliteTable("artifact_blob", {
   size: integer("size").notNull(),
 });
 
+/** The current version of a compiled app, ready to serve (D-234). */
+export const artifactBuild = sqliteTable("artifact_build", {
+  artifactId: text("artifact_id")
+    .primaryKey()
+    .references(() => artifact.id, { onDelete: "cascade" }),
+  version: integer("version").notNull(),
+  script: text("script"),
+  style: text("style"),
+  /** Its server, only ever run by felis (D-235). */
+  server: text("server"),
+});
+
 /** What an app keeps with `felis.storage` (D-122). */
 export const artifactDatum = sqliteTable(
   "artifact_datum",
