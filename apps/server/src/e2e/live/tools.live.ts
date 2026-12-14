@@ -25,11 +25,12 @@ let workspaceId: string;
 let agentId: string;
 let filePath: string;
 
-async function createAgent() {
+/** Each scenario has its own agent: none inherits another's conversation. */
+async function createAgent(handle: string) {
   const created = createAgentResponseSchema.parse(
     await (
       await server.browser.post(`/api/workspaces/${workspaceId}/agents`, {
-        handle: "minou",
+        handle,
         name: "Minou",
         description: "Assistant généraliste",
         appearance: { hue: 30, pattern: "solid" },
@@ -81,7 +82,6 @@ beforeAll(async () => {
       apiKeyRef: server.vault.set(workspaceId, "opencode", apiKey),
     })
     .run();
-  await createAgent();
 });
 
 afterAll(async () => {
@@ -101,6 +101,7 @@ async function dm(bodyMd: string) {
 }
 
 test("without credentials in the vault, it hands the computer over", async () => {
+  await createAgent("minou");
   const { threadId, state } = await dm(
     "Connecte-toi à mon compte Hacker News sur https://news.ycombinator.com/login " +
       "et dis-moi mon karma. Je n’ai pas mis mes identifiants dans le coffre.",
@@ -113,6 +114,7 @@ test("without credentials in the vault, it hands the computer over", async () =>
 });
 
 test("it writes a skill, signed with its name", async () => {
+  await createAgent("pixel");
   await dm(
     "Écris une skill du workspace nommée resume-reunion qui explique comment " +
       "résumer un compte rendu de réunion en cinq points.",
@@ -126,6 +128,7 @@ test("it writes a skill, signed with its name", async () => {
 });
 
 test("it rewrites its own description, not its powers", async () => {
+  await createAgent("moka");
   await dm("Change ta description en « Spécialiste des factures ».");
   const { header } = await readAgentFile(filePath);
   expect(header.description).toMatch(/factures/i);

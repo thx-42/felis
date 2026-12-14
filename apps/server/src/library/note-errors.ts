@@ -35,10 +35,12 @@ export function notFound(path: string, cause?: unknown): AppError {
   );
 }
 
-export function exists(path: string): AppError {
-  return new AppError("NOTE_EXISTS", "common:errors.noteExists", {
-    params: { path },
-  });
+export function exists(path: string, cause?: unknown): AppError {
+  return new AppError(
+    "NOTE_EXISTS",
+    "common:errors.noteExists",
+    cause === undefined ? { params: { path } } : { cause, params: { path } },
+  );
 }
 
 export function isNotFound(error: unknown): boolean {

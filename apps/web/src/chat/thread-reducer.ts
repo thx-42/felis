@@ -135,3 +135,19 @@ export function catchUp(
     snapshot,
   );
 }
+
+/**
+ * What `catchUp` will need: this thread's events, while a load is in flight.
+ * Kept otherwise, the whole workspace's stream would pile up in the tab.
+ */
+export function awaited(
+  event: WorkspaceEvent,
+  threadId: string,
+  loading: boolean,
+): boolean {
+  return (
+    loading &&
+    "threadId" in event.payload &&
+    event.payload.threadId === threadId
+  );
+}

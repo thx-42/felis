@@ -3590,3 +3590,20 @@ D-126 et D-241, qui était celle où il est né.
 - **Page ouverte** : l’outil reçoit un `title` facultatif (le titre que montre le navigateur). La carte affiche ce
   titre, sinon le seul nom du site ; jamais l’adresse complète. Le titre vient de l’agent : le serveur ne lit pas le
   navigateur de l’ordinateur.
+
+## D-247 — Corrections de l’audit du 14 décembre 2026 (2026-12-15)
+
+Les vingt constats de l’audit sont corrigés. Les choix qui changent un comportement :
+
+- **Serveur d’une application** (D-235) : les cinq secondes comptent depuis l’arrivée de l’appel. Au-delà de
+  trois secondes d’attente, ou de seize appels en file pour une application (soixante-quatre en tout), l’appel
+  est refusé (`ARTIFACT_BUSY`) sans avoir rien écrit. La file passe d’une application à l’autre, pour qu’aucune
+  ne la garde.
+- **Workflows programmés** : le planificateur n’attend plus leur fin. Deux passages d’un même workflow peuvent
+  donc se chevaucher, comme pour un lancement à la main ou un capteur ; aucun n’est sauté.
+- **Reprise après redémarrage** : une exécution garde l’empreinte des nœuds et des liens de son départ
+  (`workflow_run.graph_hash`). Si le workflow a changé depuis, elle est interrompue avec la raison. Les
+  exécutions d’avant cette colonne reprennent comme avant.
+- **Bibliothèque** : les changements d’un même workspace passent un par un dans le serveur. Une création ne
+  remplace jamais un fichier (lien physique, ou écriture exclusive sur un volume qui n’en a pas), et un ajout
+  recommence si la note a été modifiée hors de felis entre-temps.

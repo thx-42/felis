@@ -10,7 +10,7 @@ import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { readNote } from "../library/library-store.ts";
+import { readNoteBody } from "../library/note-file.ts";
 import { recordUse } from "../skills/skill-history.ts";
 import { readSkill } from "../skills/skill-store.ts";
 import { isModelImage } from "./images.ts";
@@ -113,11 +113,11 @@ async function notesText(where: Where & { dataDir: string }, paths: string[]) {
   const locale = workspaceLocale(where.db, where.workspaceId);
   for (const path of paths) {
     try {
-      const note = await readNote(where.dataDir, where.workspaceId, path);
+      const body = await readNoteBody(where.dataDir, where.workspaceId, path);
       parts.push(
         translate(locale, "runs:model.noteGiven", {
           path,
-          body: note.body.slice(0, noteMax),
+          body: body.slice(0, noteMax),
         }),
       );
     } catch (error) {

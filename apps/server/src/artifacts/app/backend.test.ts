@@ -94,3 +94,67 @@ test("code or a query that never ends is cut, and the next call works", async ()
   expect((await call("sql", endless)).error).toContain("in time");
   expect(await call("titles")).toEqual({ value: "[]" });
 }, 20_000);
+
+test("a query after its transaction was rolled back writes nothing", async () => {
+  const unique = {
+    name: "migrations/0001.sql",
+    sql: "CREATE TABLE line (n INTEGER UNIQUE);",
+  };
+  const server = `
+export const first = ({ db }) => { db.run("INSERT INTO line VALUES (1)"); };
+export const sneak = ({ db }) => {
+  try { db.run("INSERT OR ROLLBACK INTO line VALUES (1)"); } catch {}
+  try { db.run("INSERT INTO line VALUES (2)"); } catch {}
+  return "done";
+};
+export const lines = ({ db }) => db.all("SELECT n FROM line").map((l) => l.n);
+`;
+  const run = (name: string, dry = false) =>
+    runBackend({
+      file: join(folder, "lines.db"),
+      server,
+      migrations: [unique],
+      call: { name, input: "null", user: null },
+      dry,
+    });
+  await run("first");
+  expect((await run("sneak", true)).error).toContain("rolled back");
+  expect((await run("sneak")).error).toContain("rolled back");
+  expect(await run("lines")).toEqual({ value: "[1]" });
+});
+
+test("the answer is limited in bytes, not in characters", async () => {
+  const server = `export const say = ({}, { text, times }) => text.repeat(times);`;
+  const say = (text: string, times: number) =>
+    runBackend({
+      file: join(folder, "say.db"),
+      server,
+      migrations: [],
+      call: { name: "say", input: JSON.stringify({ text, times }), user: null },
+      dry: false,
+    });
+  // Two bytes of JSON quotes around the text.
+  expect((await say("a", 999_998)).error).toBeUndefined();
+  expect((await say("a", 999_999)).error).toContain("too large");
+  expect((await say("€", 400_000)).error).toContain("too large");
+});
+
+test("a call that waited too long never runs, and another app goes first", async () => {
+  const slow = Promise.allSettled(
+    Array.from({ length: 5 }, () => call("spin")),
+  );
+  const late = expect(call("add", { title: "Tard" })).rejects.toMatchObject({
+    code: "ARTIFACT_BUSY",
+  });
+  const other = runBackend({
+    file: join(folder, "other.db"),
+    server: code,
+    migrations: [tables],
+    call: { name: "titles", input: "null", user: null },
+    dry: false,
+  });
+  expect(await other).toEqual({ value: "[]" });
+  await late;
+  await slow;
+  expect(await call("titles")).toEqual({ value: "[]" });
+}, 20_000);

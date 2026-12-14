@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
-import type { FelisDesktop, Message } from "@felis/shared";
+import type { Message } from "@felis/shared";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { allRights, MessageActionsContext } from "../chat/message-actions.tsx";
+import { quietBridge } from "../desktop/testing.ts";
 import { useAutoRead } from "./use-auto-read.ts";
 import { saveVoiceSettings } from "./voice-settings.ts";
 
@@ -16,7 +17,7 @@ beforeEach(() => {
   spoken = [];
   // The Mac's voices are not in the test DOM: only what is asked of them is checked.
   Object.assign(window, {
-    felisDesktop: {} as FelisDesktop,
+    felisDesktop: quietBridge(),
     speechSynthesis: {
       cancel: () => undefined,
       getVoices: () => [],

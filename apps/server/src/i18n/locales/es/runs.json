@@ -48,6 +48,7 @@
     "proposalNotFound": "Esta propuesta ya no existe o ya se decidió: recarga la página.",
     "workflowIssues": "Este flujo de trabajo no se puede activar: {{issues}} Corrígelo o guárdalo inactivo.",
     "workflowCut": "Ejecución interrumpida por un reinicio del servidor durante “{{node}}”: este nodo actúa fuera, así que no se vuelve a ejecutar para evitar repetir su efecto. Vuelve a lanzar el flujo de trabajo si es necesario.",
+    "workflowChanged": "Ejecución interrumpida por un reinicio del servidor, y el workflow se modificó desde entonces: no se reanuda. Vuelve a lanzarlo si hace falta.",
     "modelSilent": "El proveedor del modelo no envió nada durante varios minutos: la tarea se detuvo. Inténtalo de nuevo o elige otro modelo si suele ir lento.",
     "nodeVisitorDm": "Un agente personal no escribe en privado desde un espacio de trabajo distinto del suyo: elige una sala.",
     "projectUnknown": "No tienes acceso a ningún proyecto llamado {{name}}: elige un nombre de tu lista de proyectos.",

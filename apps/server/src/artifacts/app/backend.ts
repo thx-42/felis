@@ -3,6 +3,7 @@ import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { artifact } from "../../db/artifact-schema.ts";
 import type { Database } from "../../db/database.ts";
+import { AppError } from "../../errors.ts";
 import {
   type BackendAnswer,
   type BackendTask,
@@ -11,19 +12,30 @@ import {
 } from "./backend-protocol.ts";
 
 type Outcome = Omit<BackendAnswer, "id">;
-type Waiting = { task: BackendTask; done: (outcome: Outcome) => void };
+type Waiting = {
+  task: BackendTask;
+  deadline: number;
+  done: (outcome: Outcome) => void;
+  refuse: () => void;
+  expiry?: NodeJS.Timeout;
+};
 
 let child: ChildProcess | undefined;
 let lastId = 0;
-/** One at a time: the first is running, the others wait their turn. */
-const queue: Waiting[] = [];
+/** One call at a time; the others wait their turn. */
+let running: Waiting | undefined;
+let waiting: Waiting[] = [];
 let timer: NodeJS.Timeout | undefined;
 /** An idle process gives its memory back. */
 const idleMs = 60_000;
 
+const busy = () => new AppError("ARTIFACT_BUSY", "artifacts:errors.busy");
+
 function finish(outcome: Outcome): void {
   clearTimeout(timer);
-  queue.shift()?.done(outcome);
+  const done = running?.done;
+  running = undefined;
+  done?.(outcome);
   next();
 }
 
@@ -60,41 +72,81 @@ function started(): ChildProcess {
   fresh.channel?.unref();
   fresh.on("message", (message: unknown) => {
     const { id, ...outcome } = backendAnswerSchema.parse(message);
-    if (id === queue[0]?.task.id) finish(outcome);
+    if (id === running?.task.id) finish(outcome);
   });
   fresh.on("error", (error) => stop(error.message));
   fresh.on("exit", (code) => {
     child = undefined;
-    if (queue.length > 0) finish({ error: `server.ts stopped (${code})` });
+    if (running) finish({ error: `server.ts stopped (${code})` });
   });
   child = fresh;
   return fresh;
 }
 
+/** The app served last: another one goes first. */
+let lastFile: string | null | undefined;
+
+/** The oldest call of another app than the last served, so none holds all. */
+function takeNext(): Waiting | undefined {
+  const other = waiting.findIndex((entry) => entry.task.file !== lastFile);
+  return waiting.splice(Math.max(other, 0), 1)[0];
+}
+
 function next(): void {
-  const first = queue[0];
+  const first = takeNext();
   if (!first) {
     timer = setTimeout(drop, idleMs);
     timer.unref();
     return;
   }
+  clearTimeout(first.expiry);
+  const left = first.deadline - Date.now();
+  if (left < backendLimits.killMs - backendLimits.waitMs) {
+    first.refuse();
+    next();
+    return;
+  }
+  running = first;
+  lastFile = first.task.file;
   // A query that never ends blocks the whole process: it goes with it.
-  timer = setTimeout(
-    () => stop("server.ts did not answer in time"),
-    backendLimits.killMs,
-  );
+  timer = setTimeout(() => stop("server.ts did not answer in time"), left);
   started().send(first.task);
+}
+
+/** A call that waited too long leaves the queue, never to run. */
+function expire(entry: Waiting): void {
+  waiting = waiting.filter((other) => other !== entry);
+  entry.refuse();
+}
+
+function full(file: string | null): boolean {
+  const same = waiting.filter((entry) => entry.task.file === file).length;
+  return (
+    waiting.length >= backendLimits.queuedCalls ||
+    same >= backendLimits.queuedCallsPerApp
+  );
 }
 
 /**
  * Runs an app's server for one call (D-235), in a process of its own and in a
- * sandbox without network, files nor felis: only its own database.
+ * sandbox without network, files nor felis: only its own database. Rejects
+ * with `ARTIFACT_BUSY` when it cannot run it in time: nothing was written.
  */
 export function runBackend(task: Omit<BackendTask, "id">): Promise<Outcome> {
-  return new Promise((done) => {
+  return new Promise((done, reject) => {
+    if (full(task.file)) return reject(busy());
     lastId += 1;
-    queue.push({ task: { ...task, id: lastId }, done });
-    if (queue.length > 1) return;
+    const entry: Waiting = {
+      task: { ...task, id: lastId },
+      deadline: Date.now() + backendLimits.killMs,
+      done,
+      refuse: () => reject(busy()),
+    };
+    waiting.push(entry);
+    if (running) {
+      entry.expiry = setTimeout(expire, backendLimits.waitMs, entry);
+      return;
+    }
     clearTimeout(timer);
     next();
   });

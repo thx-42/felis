@@ -48,6 +48,7 @@
     "proposalNotFound": "Dieser Vorschlag existiert nicht mehr oder wurde bereits entschieden: Lade die Seite neu.",
     "workflowIssues": "Dieser Workflow kann nicht aktiviert werden: {{issues}} Behebe das Problem oder speichere ihn als inaktiv.",
     "workflowCut": "Lauf durch einen Server-Neustart während „{{node}}“ abgebrochen: Dieser Knoten wirkt nach außen, daher wird er nicht erneut ausgeführt, um seine Wirkung nicht zu wiederholen. Starte den Workflow bei Bedarf erneut.",
+    "workflowChanged": "Lauf durch einen Server-Neustart abgebrochen, und der Workflow wurde seitdem geändert: Er wird nicht fortgesetzt. Starte ihn bei Bedarf erneut.",
     "modelSilent": "Der Anbieter des Modells hat mehrere Minuten lang nichts gesendet: Die Aufgabe wurde gestoppt. Versuch es erneut oder wähle ein anderes Modell, wenn es oft langsam ist.",
     "nodeVisitorDm": "Ein persönlicher Agent schreibt nicht privat aus einem anderen Workspace als seinem eigenen: Wähle einen Raum.",
     "projectUnknown": "Du hast keinen Zugriff auf ein Projekt namens {{name}}: Wähle einen Namen aus deiner Projektliste.",

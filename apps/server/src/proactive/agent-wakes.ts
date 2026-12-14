@@ -7,7 +7,8 @@ import { parseAgentFile } from "../agents/agent-file.ts";
 import { cardWake } from "../board/card-wake.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { agent, handle, member, workspace } from "../db/schema.ts";
+import { agent, handle, member } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { bossOf, reachOf } from "../org/org-store.ts";
@@ -53,16 +54,6 @@ function agentOf(db: Database, memberId: string): AgentRow | undefined {
     .get();
 }
 
-function timezoneOf(db: Database, workspaceId: string): string {
-  return (
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, workspaceId))
-      .get()?.timezone ?? "UTC"
-  );
-}
-
 /** The rhythm in the agent's file, read again at each visit (D-087). */
 export function heartbeatReader(db: Database, logger: WakeDeps["logger"]) {
   return (workspaceId: string, agentMemberId: string) => {
@@ -73,7 +64,7 @@ export function heartbeatReader(db: Database, logger: WakeDeps["logger"]) {
       if (!header.heartbeat) return null;
       return {
         heartbeat: header.heartbeat,
-        timezone: timezoneOf(db, workspaceId),
+        timezone: workspaceTimezone(db, workspaceId),
       };
     } catch (err) {
       logger.error(

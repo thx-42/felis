@@ -176,12 +176,15 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
     },
     remove: (workspaceId: string, id: string) =>
       deleteWorkflow(db, workspaceId, id),
-    /** Called by the scheduler when a timed trigger is due. */
+    /**
+     * Called by the scheduler when a timed trigger is due. Returns once the
+     * run is recorded: one that waits must not hold the other schedules.
+     */
     async onDue(due: DueSchedule): Promise<void> {
       if (due.kind !== "workflow") return;
       const row = workflowIn(db, due.workspaceId, due.refId);
       if (!row.active) return;
-      await launch({
+      startInBackground(deps, launch, {
         workspaceId: due.workspaceId,
         workflowId: due.refId,
         nodeId: due.nodeId ?? undefined,

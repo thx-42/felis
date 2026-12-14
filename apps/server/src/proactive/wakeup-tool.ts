@@ -2,7 +2,8 @@ import type { Locale } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
-import { member, message, workspace } from "../db/schema.ts";
+import { member, message } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
@@ -57,12 +58,7 @@ export function wakeupTool(where: Where, input: unknown) {
   const { inMinutes, note } = wakeupInputFor(locale).parse(input);
   const now = new Date();
   const at = new Date(now.getTime() + inMinutes * 60_000);
-  const timezone =
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, workspaceId))
-      .get()?.timezone ?? "UTC";
+  const timezone = workspaceTimezone(db, workspaceId);
   addWakeup(db, {
     workspaceId,
     agentMemberId,

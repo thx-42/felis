@@ -22,6 +22,8 @@ export function folderComputers(root: string): ComputerAccess & {
       await mkdir(home(agentId), { recursive: true });
       const child = spawn("bash", ["-c", command], {
         cwd: inside(agentId, cwd ?? "."),
+        // Nothing of the test's environment, such as a real provider's key.
+        env: { PATH: process.env.PATH, HOME: home(agentId) },
       });
       let stdout = "";
       let stderr = "";

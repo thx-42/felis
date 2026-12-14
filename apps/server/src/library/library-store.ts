@@ -1,6 +1,8 @@
 import { lstat, stat } from "node:fs/promises";
 import type { LibraryGraph, Note, NoteLink, NoteSummary } from "@felis/shared";
 import { z } from "zod";
+import { AppError } from "../errors.ts";
+import { changingLibrary } from "./library-lock.ts";
 import {
   deleteNoteFile,
   exists,
@@ -86,11 +88,15 @@ export async function readNote(
   };
 }
 
-export async function writeNote(
+type Writing = { path: string; body: string; by: string; create?: boolean };
+
+/** Writes a note; the caller holds the library. Null if it changed meanwhile. */
+async function write(
   dataDir: string,
   workspaceId: string,
-  input: { path: string; body: string; by: string; create?: boolean },
-): Promise<NoteSummary> {
+  input: Writing,
+  unchangedSince?: number,
+): Promise<NoteSummary | null> {
   const root = libraryRoot(dataDir, workspaceId);
   const filePath = noteFilePath(root, input.path);
   if (!bodySchema.safeParse(input.body).success) {
@@ -99,19 +105,17 @@ export async function writeNote(
   if (!authorSchema.safeParse(input.by).success) {
     throw invalid("noteInvalidAuthor", { path: input.path });
   }
-  // The disk decides what "the same name" is: it ignores case on macOS.
-  if (input.create && (await stat(filePath).catch(() => undefined))) {
-    throw exists(input.path);
-  }
   const header = {
-    ...(await readExistingHeader(root, input.path)),
+    ...(input.create ? {} : await readExistingHeader(root, input.path)),
     modified_by: input.by,
   };
-  await writeNoteContent(
+  const written = await writeNoteContent(
     root,
     input.path,
     serializeNoteContent(header, input.body),
+    input.create ? "new" : unchangedSince,
   );
+  if (!written) return null;
   let info: Awaited<ReturnType<typeof stat>>;
   try {
     info = await stat(filePath);
@@ -121,11 +125,62 @@ export async function writeNote(
   return summaryOf(input.path, info.mtimeMs, header);
 }
 
+export function writeNote(
+  dataDir: string,
+  workspaceId: string,
+  input: Writing,
+): Promise<NoteSummary> {
+  return changingLibrary(dataDir, workspaceId, async () => {
+    const saved = await write(dataDir, workspaceId, input);
+    if (!saved) throw invalid("noteWriteFailed", { path: input.path });
+    return saved;
+  });
+}
+
+async function contentOrNone(
+  dataDir: string,
+  workspaceId: string,
+  path: string,
+): Promise<NoteContent | undefined> {
+  try {
+    return await readNoteContent(dataDir, workspaceId, path);
+  } catch (error) {
+    if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return;
+    throw error;
+  }
+}
+
+/** Adds a paragraph to a note, or creates it: no other change gets between. */
+export function appendNote(
+  dataDir: string,
+  workspaceId: string,
+  input: { path: string; content: string; by: string },
+): Promise<NoteSummary> {
+  const { path, content, by } = input;
+  return changingLibrary(dataDir, workspaceId, async () => {
+    // Again if it was edited outside felis (Obsidian, a sync) meanwhile.
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const before = await contentOrNone(dataDir, workspaceId, path);
+      const old = before?.body.trimEnd();
+      const body = old ? `${old}\n\n${content}` : content;
+      const saved = await write(
+        dataDir,
+        workspaceId,
+        { path, body, by, create: !before },
+        before?.mtimeMs,
+      );
+      if (saved) return saved;
+    }
+    throw invalid("noteWriteFailed", { path });
+  });
+}
+
 function replacedInner(
   inner: string,
   from: string,
   to: string,
   oldPaths: string[],
+  newPaths: string[],
 ): string {
   const aliasIndex = inner.indexOf("|");
   const main = aliasIndex === -1 ? inner : inner.slice(0, aliasIndex);
@@ -134,7 +189,10 @@ function replacedInner(
   const target = sectionIndex === -1 ? main : main.slice(0, sectionIndex);
   const section = sectionIndex === -1 ? "" : main.slice(sectionIndex);
   if (resolveLink(target, oldPaths) !== from) return inner;
-  return `${target.includes("/") ? to : titleOf(to)}${section}${alias}`;
+  // The short title only if it still names this note, not a namesake.
+  const short =
+    !target.includes("/") && resolveLink(titleOf(to), newPaths) === to;
+  return `${short ? titleOf(to) : to}${section}${alias}`;
 }
 
 async function rewriteIncomingLinks(
@@ -145,11 +203,12 @@ async function rewriteIncomingLinks(
   oldPaths: string[],
 ): Promise<void> {
   const root = libraryRoot(dataDir, workspaceId);
+  const newPaths = [...oldPaths.filter((path) => path !== from), to];
   for (const path of oldPaths) {
     if (path === from) continue;
     const content = await readNoteContent(dataDir, workspaceId, path);
     const body = mapWikilinks(content.body, (inner) =>
-      replacedInner(inner, from, to, oldPaths),
+      replacedInner(inner, from, to, oldPaths, newPaths),
     );
     if (body === content.body) continue;
     await writeNoteContent(
@@ -160,7 +219,18 @@ async function rewriteIncomingLinks(
   }
 }
 
-export async function renameNote(
+export function renameNote(
+  dataDir: string,
+  workspaceId: string,
+  from: string,
+  to: string,
+): Promise<void> {
+  return changingLibrary(dataDir, workspaceId, () =>
+    rename(dataDir, workspaceId, from, to),
+  );
+}
+
+async function rename(
   dataDir: string,
   workspaceId: string,
   from: string,
@@ -183,17 +253,20 @@ export async function renameNote(
     root,
     to,
     serializeNoteContent(source.header, source.body),
+    "new",
   );
   await deleteNoteFile(root, from);
   await rewriteIncomingLinks(dataDir, workspaceId, from, to, oldPaths);
 }
 
-export async function deleteNote(
+export function deleteNote(
   dataDir: string,
   workspaceId: string,
   path: string,
 ): Promise<void> {
-  await deleteNoteFile(libraryRoot(dataDir, workspaceId), path);
+  return changingLibrary(dataDir, workspaceId, () =>
+    deleteNoteFile(libraryRoot(dataDir, workspaceId), path),
+  );
 }
 
 export async function noteGraph(

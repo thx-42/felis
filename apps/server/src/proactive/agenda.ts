@@ -9,9 +9,9 @@ import {
   workflow,
   workflowRun,
 } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { writtenEvents } from "./agenda-events.ts";
 import { foldSeries } from "./agenda-series.ts";
-import { timezoneOfEvents } from "./planned-events.ts";
 import { nextCronTime, nextHeartbeatTime } from "./schedule-times.ts";
 
 type Range = { from: Date; to: Date };
@@ -205,5 +205,5 @@ export function agendaItems(
     ...written(db, workspaceId, range),
     ...ran(db, workspaceId, range),
   ].sort((a, b) => a.start.localeCompare(b.start));
-  return foldSeries(all, timezoneOfEvents(db, workspaceId));
+  return foldSeries(all, workspaceTimezone(db, workspaceId));
 }

@@ -14,7 +14,7 @@ import { useEffect, useRef } from "react";
 import { api } from "../lib/api.ts";
 import type { SendOptions } from "./send-flow.tsx";
 import { threadQuery } from "./thread-query.ts";
-import { applyEvent, catchUp } from "./thread-reducer.ts";
+import { applyEvent, awaited, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
 
@@ -41,7 +41,10 @@ function useWorkspaceEvents(
     source.onmessage = (message) => {
       const event = workspaceEventSchema.safeParse(JSON.parse(message.data));
       if (!event.success) return;
-      receivedRef.current.push(event.data);
+      const loading = queryClient.isFetching({ queryKey: key, exact: true });
+      if (awaited(event.data, threadId, loading > 0)) {
+        receivedRef.current.push(event.data);
+      }
       if (event.data.type === "computer.updated") {
         void queryClient.invalidateQueries({ queryKey: ["computer"] });
       }

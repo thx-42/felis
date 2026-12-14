@@ -1,5 +1,6 @@
 import type { Database } from "../db/database.ts";
-import { cronOf, eventsOf, timezoneOfEvents } from "./planned-events.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
+import { cronOf, eventsOf } from "./planned-events.ts";
 import { nextCronTime } from "./schedule-times.ts";
 
 type Range = { from: Date; to: Date };
@@ -9,7 +10,7 @@ const perEvent = 60;
 
 /** The starts of the events written here that fall in the range. */
 export function writtenEvents(db: Database, workspaceId: string, range: Range) {
-  const timezone = timezoneOfEvents(db, workspaceId);
+  const timezone = workspaceTimezone(db, workspaceId);
   return eventsOf(db, workspaceId).flatMap((row) => {
     const length = row.endsAt.getTime() - row.startsAt.getTime();
     const cron = cronOf(row.repeat, row.startsAt, timezone);

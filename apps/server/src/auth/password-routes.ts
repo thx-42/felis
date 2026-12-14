@@ -76,7 +76,12 @@ export function passwordRoutes(options: {
         const { handle, password, rememberMe } = c.req.valid("json");
         const userId = setup.userIdOf(handle);
         const email = userId ? accountEmail(userId) : nobody;
-        const body = { email, password, ...(rememberMe ? { rememberMe } : {}) };
+        const body = {
+          email,
+          password,
+          // `false` asks for a session that ends with the browser.
+          ...(rememberMe === undefined ? {} : { rememberMe }),
+        };
         const response = await toAuth(c, signInRequest(c, body));
         return withPasskeyMethod(
           response,

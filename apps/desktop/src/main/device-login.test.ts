@@ -85,3 +85,30 @@ test("cancelling stops the wait at once", async () => {
   await expect(token).rejects.toBeInstanceOf(LoginError);
   await expect(token).rejects.toMatchObject({ reason: "cancelled" });
 });
+
+test("a silent server does not hold the wait past the code's life", async () => {
+  // Accepts the poll and never answers, until it is aborted.
+  vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+    return new Promise((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+    });
+  });
+  const code = {
+    device_code: "device",
+    user_code: "K7QDX4MR",
+    verification_uri_complete: `${testOrigin}/device`,
+    expires_in: 0.3,
+    interval: 0.05,
+  };
+  const began = Date.now();
+  await expect(
+    waitForApproval(testOrigin, code, new AbortController().signal),
+  ).rejects.toMatchObject({ reason: "expired" });
+  expect(Date.now() - began).toBeLessThan(2_000);
+
+  const cancelled = new AbortController();
+  setTimeout(() => cancelled.abort(), 100);
+  await expect(
+    waitForApproval(testOrigin, { ...code, expires_in: 60 }, cancelled.signal),
+  ).rejects.toMatchObject({ reason: "cancelled" });
+});

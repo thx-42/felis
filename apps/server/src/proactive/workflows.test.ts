@@ -2,7 +2,7 @@
 import { workflowGraphSchema } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import pino from "pino";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -12,6 +12,7 @@ import {
   thread,
   workflow,
   workflowProposal,
+  workflowRun,
 } from "../db/schema.ts";
 import { sequenceModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
@@ -122,6 +123,14 @@ test("an accepted proposal is scheduled, then runs by hand and on time", async (
     payload: null,
     scheduledAt: new Date("2026-12-06T07:00:00Z"),
   });
+  await vi.waitFor(() => {
+    const open = server.db
+      .select()
+      .from(workflowRun)
+      .where(eq(workflowRun.status, "running"))
+      .all();
+    expect(open).toEqual([]);
+  });
   // What Teo sees: the agent's messages outside its hidden work threads.
   const sent = server.db
     .select({ body: message.bodyMd })
@@ -136,4 +145,33 @@ test("an accepted proposal is scheduled, then runs by hand and on time", async (
   expect(sent).not.toContain("NOTHING");
   const row = server.db.select().from(workflow).get();
   expect(row?.updatedByMemberId).toBe(humanId);
+});
+
+test("a scheduled run that waits gives the scheduler back at once", async () => {
+  const { ws, humanId, proposalId, service } = await proposed({ text: "" });
+  const slow = workflowGraphSchema.parse({
+    nodes: [
+      { id: "morning", type: "schedule", config: { cron: "0 8 * * *" } },
+      { id: "pause", type: "wait", config: { minutes: 60 } },
+    ],
+    edges: [{ from: "morning", to: "pause" }],
+  });
+  server.db.update(workflowProposal).set({ graph: slow }).run();
+  const accepted = service.accept({
+    workspaceId: ws,
+    proposalId,
+    memberId: humanId,
+  });
+  await service.onDue({
+    id: "due",
+    workspaceId: ws,
+    kind: "workflow",
+    refId: accepted.id,
+    nodeId: "morning",
+    payload: null,
+    scheduledAt: new Date("2026-12-06T07:00:00Z"),
+  });
+  // Recorded before the scheduler moves on, still waiting.
+  const [run] = server.db.select().from(workflowRun).all();
+  expect(run?.status).toBe("running");
 });
