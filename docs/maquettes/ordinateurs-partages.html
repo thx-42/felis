@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : ordinateurs partagés</title>
+<meta name="claude:search" content="Maquette interactive des ordinateurs partagés de felis : plusieurs agents sur le même ordinateur avec chacun son écran, ordinateurs et agents endormis montrés par un chat qui dort, bouton Réveiller, et statistiques d’usage par agent (temps, mémoire, calcul). Réglages, écran, fiche d’un agent et téléphone, interface sombre. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+html,body{height:100%}
+body{overflow:hidden;display:flex;flex-direction:column}
+p,h1,h2,h3{margin:0}
+button{font:inherit}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock .seg{flex:none}
+#app{flex:1;min-height:0;display:flex}
+.side{width:228px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:18px 10px;display:flex;flex-direction:column;gap:2px}
+.side .overline{padding:14px 10px 4px}
+.nav-item{border:0;background:none;width:100%;text-align:left;flex:none}
+main{flex:1;min-height:0;overflow:auto;padding:30px 32px 48px}
+.page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sp{flex:1}
+/* ordinateurs, côte à côte */
+.pcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pc{overflow:hidden;display:flex;flex-direction:column}
+.scr{position:relative;height:168px;overflow:hidden;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#101119,#1c2556);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:12px}
+.win{border-radius:7px;background:#131318;border:1px solid #2e2e38;overflow:hidden;position:relative;display:flex;flex-direction:column;gap:6px;padding:26px 9px 9px}
+.win:before{content:"";position:absolute;inset:0 0 auto;height:17px;background:#0c0c10}
+.win i{display:block;height:6px;border-radius:3px;background:#34343f}.win i.b{height:30px;background:#26262f}.win i.a{background:var(--accent-strong)}
+.win .av{position:absolute;right:7px;bottom:7px;width:24px;height:24px;border-radius:8px}
+.win.z{background:#0c0c0f;border-color:#1d1d23;display:grid;place-items:center;padding:0}.win.z:before{display:none}
+.night{position:relative;display:grid;place-content:center;justify-items:center;gap:8px;background:#08080a;overflow:hidden}
+.scr.night{display:grid;grid-auto-flow:row;grid-auto-columns:auto}
+/* le chat qui dort */
+.zz{position:relative;display:inline-flex}
+.zz .av{width:56px;height:56px;border-radius:17px}
+.zz.s .av{width:34px;height:34px;border-radius:11px;position:static}
+.zz.l .av{width:104px;height:104px;border-radius:28px}
+.asleep svg{filter:saturate(.45) brightness(.62)}
+.zs{position:absolute;left:88%;bottom:74%;color:#9fb0ff;font:500 14px/1 var(--mono)}
+.l .zs{font-size:22px}.s .zs{font-size:11px}
+.zs b{position:absolute;font-weight:500;opacity:0;animation:z 3.6s linear infinite}.zs b:nth-child(2){animation-delay:1.2s}.zs b:nth-child(3){animation-delay:2.4s}
+@keyframes z{0%{opacity:0;transform:translate(0,0) scale(.7)}25%{opacity:1}100%{opacity:0;transform:translate(1.1em,-2em) scale(1.2)}}
+@media(prefers-reduced-motion:reduce){.zs b{animation:none;opacity:.9}.zs b:nth-child(2){transform:translate(.6em,-.8em)}.zs b:nth-child(3){transform:translate(1.1em,-1.7em)}}
+.pc .in{padding:16px 18px 18px;display:flex;flex-direction:column;gap:14px;flex:1}
+.ttl{display:flex;align-items:center;gap:10px}.ttl h3{font-size:16px;font-weight:600}
+.st{display:inline-flex;align-items:center;gap:8px;font-weight:500}
+.moon{color:#9fb0ff}
+.who{display:flex;flex-direction:column;gap:2px;margin:0 -10px}
+.who .row{width:calc(100%);border:0;background:none;text-align:left;cursor:pointer;min-height:42px}
+.who .row:hover{background:var(--hover)}
+.who .av{width:28px;height:28px;border-radius:9px}
+.act{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+/* usage : graphique à gauche, classement à droite */
+.use{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.gl{border-radius:var(--r-lg) 0 0 var(--r-lg);border-width:0 1px 0 0;box-shadow:none;padding:20px;display:flex;flex-direction:column;gap:6px}
+.big{font-size:40px;line-height:1.05}
+.cols{flex:1;min-height:170px;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;margin-top:14px}
+.col{height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;text-align:center;font-size:12px;color:var(--ink-2)}
+.col>span{margin-top:6px;white-space:nowrap}
+.col>i{display:block;border-radius:3px;transition:opacity .15s}
+.rank{padding:12px;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.rk{display:grid;grid-template-columns:18px 34px minmax(0,1fr) auto;gap:12px;align-items:center;border:0;background:none;text-align:left;padding:10px;border-radius:12px;cursor:pointer;color:var(--ink)}
+.rk:hover,.rk.on{background:var(--hover)}
+.rk .av{width:34px;height:34px;border-radius:11px}
+.rk .bar{margin-top:7px}
+/* écran */
+.view{flex:1;min-height:0;display:flex;flex-direction:column}
+.top{flex:none;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs{display:flex;gap:6px;overflow-x:auto}
+.tab{display:flex;align-items:center;gap:9px;height:40px;padding:0 13px 0 7px;border-radius:11px;border:1px solid transparent;background:none;color:var(--ink-2);cursor:pointer;white-space:nowrap;flex:none}
+.tab:hover{background:var(--hover)}.tab.on{background:var(--hover);border-color:var(--line-2);color:var(--ink)}
+.tab .av{width:26px;height:26px;border-radius:8px}
+.stagev{flex:1;min-height:0;margin:16px;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:grid}
+.desk{background:linear-gradient(180deg,#0b0b0d 30%,#26326f);padding:5% 12% 8%;display:grid}
+.desk .win{padding:54px 30px 24px;gap:14px;border-radius:12px}.desk .win:before{height:34px}
+.desk .win i{height:12px;border-radius:5px}.desk .win i.b{height:clamp(70px,16vh,140px)}
+.night h2{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:16px}
+.night .btn{margin-top:14px}
+.stagev .night{padding:24px;text-align:center}
+/* fiche */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+.duo .scr{height:210px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 20px}
+.facts .num{font-size:26px;display:block;margin-top:2px}
+.ok{display:flex;align-items:center;gap:14px}.ok .av{width:56px;height:56px;border-radius:17px}
+/* téléphone */
+.hold{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px;background:#08080a}
+.phone{width:min(390px,100%);height:min(800px,100%);min-height:560px;border:1px solid var(--line-2);border-radius:34px;overflow:auto;background:var(--bg);padding:22px 14px 30px}
+.phone .pcs,.phone .use,.phone .duo{grid-template-columns:minmax(0,1fr)}
+.phone .gl{border-radius:var(--r-lg) var(--r-lg) 0 0;border-width:0 0 1px}
+.phone .btn{height:44px}.phone .act .btn{flex:1 1 40%;min-width:max-content}
+@media(max-width:900px){.side{display:none}main{padding:20px 14px 40px}.pcs,.use,.duo{grid-template-columns:minmax(0,1fr)}.gl{border-radius:var(--r-lg) var(--r-lg) 0 0;border-width:0 0 1px}.desk{padding:24px}}
+</style>
+</head>
+<body>
+<div class="mock">
+  <span>Écran</span><div class="seg" id="screens" role="group" aria-label="Écran"></div>
+  <span>Moment</span><div class="seg" id="moments" role="group" aria-label="Moment"></div>
+  <span>Données d’exemple</span>
+</div>
+<div id="app"></div>
+<script>
+{
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={moon:'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z',pc:'M3 4h18v12H3zM8 20h8M12 16v4',plus:'M12 5v14M5 12h14',hand:'M8 12V6.5a1.5 1.5 0 0 1 3 0V11M11 10V5a1.5 1.5 0 0 1 3 0v5.5M14 10.5V7a1.5 1.5 0 0 1 3 0v6.5a6 6 0 0 1-6 6h-.5a5 5 0 0 1-4-2L4 14a1.6 1.6 0 0 1 2.5-2L8 13.5',x:'M6 6l12 12M18 6L6 18'};
+const C={Milo:'#f2a65a',Nox:'#a78bfa',Ada:'#7dd3fc',Sora:'#2dd4bf',Felis:'#7b93ff'};
+const cat=(n,z)=>`<span class="av av-cat ${z?'asleep':''}"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path fill="${C[n]}" d="M1 1h1v1h1v1h1v1h1v1H1Z M9 2h2v5H7V4h1V3h1Z M2 4h8v1h1v2h1v2h-1v1h-1v1H2v-1H1V9H0V7h1V5h1Z"/><path fill="#0b0b0d" d="${z?'M2 7h3v1H2Zm5 0h3v1H7Z':'M3 6h1v2H3Zm5 0h1v2H8Z'}"/></svg></span>`;
+const zcat=(n,size='')=>`<span class="zz ${size}">${cat(n,1)}<span class="zs" aria-hidden="true"><b>z</b><b>z</b><b>z</b></span></span>`;
+const pix=`<span class="pix" aria-hidden="true">${'<i></i>'.repeat(16)}</span>`;
+/* minutes d'usage : 7 jours, puis 4 semaines ; mémoire moyenne en Mo ; calcul en minutes */
+const U={
+ Milo:{d:[140,95,180,120,210,75,40],w:[610,720,790,860],mem:[410,395],cpu:[190,640],web:.65},
+ Nox:{d:[60,110,45,90,150,60,30],w:[300,640,480,545],mem:[350,360],cpu:[140,505],web:.35},
+ Ada:{d:[40,0,70,55,65,50,0],w:[350,310,240,280],mem:[290,300],cpu:[35,150],web:.9},
+ Sora:{d:[0,30,0,0,40,0,0],w:[0,120,90,70],mem:[120,125],cpu:[8,30],web:.2}};
+const L=[['mar.','mer.','jeu.','ven.','sam.','dim.','auj.'],['17 nov.','24 nov.','1er déc.','8 déc.']];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const h=m=>m<60?`${m} min`:`${Math.floor(m/60)} h${m%60?' '+String(m%60).padStart(2,'0'):''}`;
+const SCREENS={list:'Réglages',view:'Écran',agent:'Fiche d’un agent',phone:'Téléphone'};
+const MOM={work:'Au travail',sleep:'Tout dort',full:'Complet'};
+const M={
+ work:{pc:['on','off'],Milo:['busy','Navigateur'],Nox:['busy','Terminal'],Ada:['z','Dort depuis 38 min'],Sora:['z','Dort depuis 2 h']},
+ sleep:{pc:['off','off'],Milo:['z','Dort depuis 12 min'],Nox:['z','Dort depuis 25 min'],Ada:['z','Dort depuis 1 h'],Sora:['z','Dort depuis 3 h']},
+ full:{pc:['on','off'],Milo:['busy','Navigateur'],Nox:['busy','Navigateur'],Ada:['busy','Navigateur'],Sora:['wait','Attend une place']}};
+const PC=[{n:'Bureau',who:['Milo','Nox','Ada']},{n:'Atelier',who:['Sora']}];
+const S={screen:'list',m:'work',st:structuredClone(M.work),by:'time',per:0,pick:null,tab:'Milo'};
+const stText=(s)=>s[0]==='busy'?`<span class="st t2">${pix}${s[1]}</span>`:s[0]==='wake'?`<span class="st t2">${pix}Se réveille</span>`:s[0]==='wait'?`<span class="st" style="color:var(--warn)"><i class="dot warn"></i>${s[1]}</span>`:s[0]==='idle'?`<span class="st t2"><i class="dot"></i>Réveillé</span>`:`<span class="st moon">${ic(I.moon)}${s[1]}</span>`;
+const win=n=>{const z=S.st[n][0]==='z';return z?`<div class="win z">${zcat(n,'s')}</div>`:S.st[n][1]==='Terminal'?`<div class="win"><i class="a" style="width:40%"></i><i style="width:85%"></i><i style="width:60%"></i><i class="a" style="width:30%"></i><i style="width:72%"></i>${cat(n)}</div>`:`<div class="win"><i class="b"></i><i style="width:80%"></i><i style="width:60%"></i><i class="a" style="width:34%"></i>${cat(n)}</div>`};
+const pc=(p,i)=>{const s=S.st.pc[i],off=s==='off';
+ return `<section class="card pc"><div class="scr ${off?'night':''}">${off?`<div class="fade fade-down o-15"></div>${zcat('Felis')}`:p.who.map(win).join('')}</div><div class="in">
+ <div class="ttl"><h3>${p.n}</h3><span class="sp"></span>${s==='on'?`<span class="st"><i class="dot"></i>Allumé</span>`:s==='wake'?`<span class="st t2">${pix}Se réveille</span>`:`<span class="st moon">${ic(I.moon)}Dort</span>`}</div>
+ <div class="who">${p.who.map(n=>`<button class="row" data-open="${n}">${cat(n,S.st[n][0]==='z')}<span style="font-weight:500">${n}</span><span class="sp"></span>${stText(S.st[n]).replace('Dort d','D')}</button>`).join('')}</div>
+ <div class="act">${off?`<button class="btn btn-sm" data-wakepc="${i}">Réveiller</button>`:`<button class="btn btn-sm" data-open="${p.who[0]}">Voir l’écran</button><button class="btn btn-sm" data-sleeppc="${i}">Endormir</button>`}<button class="btn btn-sm btn-ghost">Renommer</button><button class="btn btn-sm btn-ghost">Agents autorisés</button></div></div></section>`};
+const val=(n)=>S.by==='time'?sum(S.per?U[n].w:U[n].d):S.by==='mem'?U[n].mem[S.per]:U[n].cpu[S.per];
+const fmt=v=>S.by==='mem'?`${v} Mo`:h(v);
+const bars=(names,pick)=>{const k=S.per?'w':'d',lab=L[S.per],tot=lab.map((_,i)=>sum(names.map(n=>U[n][k][i]))),max=Math.max(...tot);
+ return `<div class="cols" role="img" aria-label="${lab.map((l,i)=>`${l} ${h(tot[i])}`).join(', ')}">${lab.map((l,i)=>`<div class="col">${names.map(n=>U[n][k][i]?`<i title="${n} · ${h(U[n][k][i])}" style="height:${U[n][k][i]/max*82}%;background:${C[n]};opacity:${pick&&pick!==n?.18:1}"></i>`:'').join('')}<span>${l}</span></div>`).join('')}</div>`};
+const seg=(o,cur,k)=>Object.entries(o).map(([v,t])=>`<button data-${k}="${v}" class="${String(v)===String(cur)?'on':''}" aria-pressed="${String(v)===String(cur)}">${t}</button>`).join('');
+const usage=()=>{const N=Object.keys(U).sort((a,b)=>val(b)-val(a)),max=val(N[0]),p=S.pick,time=n=>sum(S.per?U[n].w:U[n].d);
+ return `<div class="head"><h2 class="h2">Qui s’en sert le plus</h2><span class="sp"></span><div class="seg" role="group" aria-label="Mesure">${seg({time:'Temps',mem:'Mémoire',cpu:'Calcul'},S.by,'by')}</div><div class="seg" role="group" aria-label="Période">${seg({0:'7 jours',1:'4 semaines'},S.per,'per')}</div></div>
+ <section class="card use"><div class="glow gl"><span class="t2">${p||'Tous les agents'}</span><span class="num big">${h(p?time(p):sum(N.map(time)))}</span><span class="t2">d’ordinateur</span>${bars(N,p)}</div>
+ <div class="rank">${N.map((n,i)=>`<button class="rk ${p===n?'on':''}" data-pick="${n}" aria-pressed="${p===n}"><span class="num t3">${i+1}</span>${cat(n)}<span><span style="font-weight:500">${n}</span><span class="bar" style="display:block"><i style="width:${val(n)/max*100}%;background:${C[n]}"></i></span></span><span class="num">${fmt(val(n))}</span></button>`).join('')}</div></section>`};
+const list=()=>`<div class="page"><div class="head"><h1 class="h1">Ordinateurs</h1><span class="sp"></span><button class="btn btn-primary btn-sm">${ic(I.plus)}Ajouter</button></div><div class="pcs">${PC.map(pc).join('')}</div>${usage()}</div>`;
+const side=()=>`<aside class="side"><b style="padding:4px 10px;font-weight:600">Réglages</b><span class="overline">Mon compte</span>${['Profil','Sécurité','Préférences'].map(t=>`<button class="nav-item">${t}</button>`).join('')}<span class="overline">Maison</span>${['Fournisseurs','Ordinateurs','Outils (MCP)','Capteurs'].map(t=>`<button class="nav-item ${t==='Ordinateurs'?'on':''}">${t}</button>`).join('')}</aside>`;
+const view=()=>{const n=S.tab,s=S.st[n],z=s[0]==='z',i=PC.findIndex(p=>p.who.includes(n));
+ const body=z?`<div class="night"><div class="fade fade-down long o-15"></div>${zcat(n,'l')}<h2>${n} dort</h2><p class="t2">${s[1].replace('Dort d','D')}. Ses fichiers et ses connexions sont gardés.</p><button class="btn btn-primary btn-lg" data-wake="${n}">Réveiller</button></div>`:s[0]==='wake'?`<div class="night">${cat(n).replace('av av-cat','av av-cat av-xl')}<h2>${n} se réveille</h2>${pix}</div>`:s[0]==='wait'?`<div class="night">${cat(n).replace('av av-cat','av av-cat av-xl')}<h2>${n} attend une place</h2><p class="t2">Milo, Nox et Ada ont déjà leur navigateur ouvert.</p></div>`:`<div class="desk">${win(n).replace(cat(n),'')}</div>`;
+ return `<div class="view"><header class="top"><button class="icon-btn" data-go="list" aria-label="Fermer l’écran">${ic(I.x)}</button><b style="font-weight:600">${PC[i].n}</b><div class="tabs">${PC[i].who.map(a=>`<button class="tab ${a===n?'on':''}" data-tab="${a}" aria-pressed="${a===n}">${cat(a,S.st[a][0]==='z')}${a}${S.st[a][0]==='z'?`<span class="moon" style="display:flex">${ic(I.moon)}</span>`:'<i class="dot"></i>'}</button>`).join('')}</div><span class="sp"></span>${z||s[0]==='wait'||s[0]==='wake'?'':`<button class="btn" data-sleep="${n}">Endormir</button><button class="btn btn-primary">${ic(I.hand)}Prendre la main</button>`}</header><div class="stagev">${body}</div></div>`};
+const agent=()=>{const n=S.tab,s=S.st[n],z=s[0]==='z',t=sum(S.per?U[n].w:U[n].d),by=S.by;S.by='time';const r=Object.keys(U).sort((a,b)=>val(b)-val(a)).indexOf(n)+1;S.by=by;const web=Math.round(t*U[n].web/5)*5;
+ return `<main><div class="page"><div class="head"><div class="ok">${z?zcat(n):cat(n)}<div><h1 class="h1">${n}</h1>${stText(s)}</div></div><span class="sp"></span><div class="seg" role="group" aria-label="Agent">${seg({Milo:'Milo',Nox:'Nox',Ada:'Ada',Sora:'Sora'},n,'tab')}</div></div>
+ <div class="head"><h2 class="h2">Son ordinateur</h2><span class="sp"></span><div class="seg" role="group" aria-label="Période">${seg({0:'7 jours',1:'4 semaines'},S.per,'per')}</div></div>
+ <div class="duo"><section class="card pc"><div class="scr ${z?'night':''}">${z?`<div class="fade fade-down o-15"></div>${zcat(n)}`:win(n)}</div><div class="in"><div class="ttl"><h3>${PC.find(p=>p.who.includes(n)).n}</h3><span class="sp"></span>${stText(s)}</div><div class="act">${z?`<button class="btn btn-sm" data-wake="${n}">Réveiller</button>`:`<button class="btn btn-sm" data-go="view">Voir l’écran</button><button class="btn btn-sm" data-sleep="${n}">Endormir</button>`}</div></div></section>
+ <section class="card" style="overflow:hidden;display:flex;flex-direction:column"><div class="glow gl" style="flex:1;border-radius:0;border-width:0 0 1px"><span class="num big">${h(t)}</span><span class="t2">${r===1?'L’agent qui s’en sert le plus':`${r}e sur ${Object.keys(U).length} agents`}</span>${bars([n])}</div><div class="facts"><span class="t2">Navigateur<span class="num" style="color:var(--ink)">${h(web)}</span></span><span class="t2">Terminal<span class="num" style="color:var(--ink)">${h(t-web)}</span></span><span class="t2">Mémoire<span class="num" style="color:var(--ink)">${U[n].mem[S.per]} Mo</span></span></div></section></div></div></main>`};
+function render(){
+ document.querySelector('#screens').innerHTML=seg(SCREENS,S.screen,'go');
+ document.querySelector('#moments').innerHTML=seg(MOM,S.m,'m');
+ const box=document.querySelector('main,.phone'),y=box?box.scrollTop:0,same=box&&box.dataset.s===S.screen;
+ document.querySelector('#app').innerHTML={list:()=>`${side()}<main>${list()}</main>`,view,agent,phone:()=>`<div class="hold"><div class="phone">${list()}</div></div>`}[S.screen]();
+ const nb=document.querySelector('main,.phone');if(nb){nb.dataset.s=S.screen;if(same)nb.scrollTop=y}
+}
+const idx=n=>PC.findIndex(p=>p.who.includes(n));
+const JOB={Milo:'Navigateur',Nox:'Terminal',Ada:'Navigateur',Sora:'Terminal'};
+function wake(names,i){names.forEach(n=>S.st[n]=['wake','']);S.st.pc[i]='wake';render();const st=S.st;setTimeout(()=>{if(S.st!==st)return;names.forEach(n=>S.st[n]=['idle',JOB[n]]);S.st.pc[i]='on';render()},1400)}
+function sleep(names,i){names.forEach(n=>S.st[n]=['z','Dort depuis 1 min']);if(PC[i].who.every(n=>S.st[n][0]==='z'))S.st.pc[i]='off';render()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.wake)return wake([d.wake],idx(d.wake));
+ if(d.wakepc)return wake([PC[d.wakepc].who[0]],+d.wakepc);
+ if(d.sleep)return sleep([d.sleep],idx(d.sleep));
+ if(d.sleeppc)return sleep(PC[d.sleeppc].who,+d.sleeppc);
+ if(d.go){S.screen=d.go;history.replaceState(null,'','#'+d.go)}
+ else if(d.m){S.m=d.m;S.st=structuredClone(M[d.m])}
+ else if(d.open){S.tab=d.open;S.screen='view';history.replaceState(null,'','#view')}
+ else if(d.tab)S.tab=d.tab;
+ else if(d.by)S.by=d.by;
+ else if(d.per)S.per=+d.per;
+ else if(d.pick)S.pick=S.pick===d.pick?null:d.pick;
+ else return;
+ render();
+});
+const route=()=>{const k=location.hash.slice(1);if(SCREENS[k])S.screen=k;render()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

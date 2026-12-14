@@ -3414,3 +3414,24 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
 - **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
   lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
+
+## D-241 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
+
+Demande de Teo : que plusieurs agents se servent du même ordinateur sans se gêner, pour consommer moins ; voir
+quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées par agent acceptées par Teo.
+
+- **Mesures** (Mac de Teo, 3 agents, la même page ouverte, une mesure par cas) : 3 ordinateurs 1 027 Mo ; 1 ordinateur
+  avec 3 utilisateurs et 3 Chromium 961 Mo ; 1 Chromium avec 3 sessions 785 Mo. Un ordinateur vide prend 60 Mo :
+  c'est le navigateur qui coûte (300 Mo, et souvent 20 % d'un cœur au repos).
+- **Choix** : deux utilisateurs Unix par agent dans l'ordinateur, l'un pour ses fichiers et son terminal, l'autre pour
+  son navigateur et ses serveurs MCP (la séparation de D-068 reste vraie). Chacun a son écran (Xvfb avec
+  `Xauthority`) et son VNC sur un socket Unix à lui, joint par `docker exec` (D-239) : un agent ne voit pas l'écran
+  d'un autre. Un dossier commun reste partagé. Remplace le « partage assumé » et le bail exclusif de D-098.
+- **L'économie vient du sommeil** : pages inactives gelées, navigateur fermé plus tôt, bureau lancé au besoin, nombre
+  de navigateurs ouverts à la fois limité par la mémoire. Un agent dort seul ; l'ordinateur dort quand tous dorment.
+- **Frontière** : un ordinateur ne sert qu'un workspace. Des utilisateurs Unix isolent moins bien que des conteneurs
+  (même noyau, même réseau local).
+- **Écarté** : un seul Chromium pour tous (24 % de mémoire en moins, mais une panne les touche tous et leurs
+  connexions sont moins bien séparées) ; un seul bureau partagé, comme OpenBot. Son code, sous licence non
+  commerciale, n'est pas repris.
+- **Usage** : temps, mémoire et calcul relevés par utilisateur Unix pendant l'éveil, additionnés par agent et par jour.
