@@ -72,9 +72,7 @@ export const projectThreadSchema = z.object({ threadId: z.string() });
 export const threadProjectSchema = z.object({
   projectId: z.string().nullable(),
   forArtifact: z.boolean(),
-  artifact: z
-    .object({ id: z.string(), birthThreadId: z.string().nullable() })
-    .nullable(),
+  artifact: z.object({ id: z.string(), birthThreadId: z.string() }).nullable(),
 });
 
 export type ProjectThread = z.infer<typeof projectThreadSchema>;

@@ -11,7 +11,7 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { mayAnswer, maySteer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
-import { artifactOfThread } from "../artifacts/chat-thread.ts";
+import { artifactOver } from "../artifacts/chat-thread.ts";
 import { isMakingThread } from "../artifacts/making.ts";
 import { checkCards } from "../board/card-mention.ts";
 import { writersIn } from "../chat/access.ts";
@@ -206,12 +206,8 @@ export function threadProjectRoutes(db: Database) {
     threadMember(db, context.var.userId, threadId);
     const projectId = threadProject(db, threadId)?.id ?? null;
     const forArtifact = isMakingThread(db, threadId);
-    const own = artifactOfThread(db, threadId);
     // Born elsewhere, its conversation is read over that place (D-245).
-    const artifact =
-      own && own.threadId !== threadId
-        ? { id: own.id, birthThreadId: own.threadId }
-        : null;
+    const artifact = artifactOver(db, threadId);
     const found = { projectId, forArtifact, artifact };
     return context.json(threadProjectSchema.parse(found));
   });

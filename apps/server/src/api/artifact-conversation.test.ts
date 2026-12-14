@@ -9,6 +9,7 @@ import {
   messagesSchema,
   sidebarSchema,
   threadProjectSchema,
+  threadSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -175,4 +176,25 @@ test("in a room, it is read by the room, and answered by the artifact's maker", 
   expect(found?.threads).toEqual([]);
   // Its answer there lights nothing up in the room.
   expect(await unread()).toEqual(before);
+});
+
+test("its birthplace deleted, its conversation is read over the chat's main one", async () => {
+  const { agentId, read, makeIn, conversation } = await setup();
+  const { browser } = server;
+  const dm = dmResponseSchema.parse(
+    await (await browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  const side = threadSchema.parse(
+    await (await browser.post(`/api/threads/${dm.threadId}/new`, {})).json(),
+  );
+  const made = await makeIn(side.id);
+  const own = await conversation(made.id);
+  if (own === null) throw new Error("No conversation");
+  const place = async () =>
+    threadProjectSchema.parse(await read(`/api/threads/${own}/project`))
+      .artifact;
+  expect(await place()).toEqual({ id: made.id, birthThreadId: side.id });
+
+  await browser.get(`/api/threads/${side.id}`, { method: "DELETE" });
+  expect(await place()).toEqual({ id: made.id, birthThreadId: dm.threadId });
 });
