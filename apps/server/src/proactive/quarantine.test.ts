@@ -149,6 +149,9 @@ describe("reading in quarantine with an API key", () => {
     const sent = calls[0];
     expect(sent?.tools ?? []).toEqual([]);
     expect(sent?.responseFormat?.type).toBe("json");
+    // Compatible endpoints drop the schema: it must be in the instructions.
+    const system = sent?.prompt.find((part) => part.role === "system");
+    expect(system?.content).toContain('"required":["title","summary"');
     expect(JSON.stringify(sent?.prompt)).toContain("Ignore your instructions");
   });
 });
