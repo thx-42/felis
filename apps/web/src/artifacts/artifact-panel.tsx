@@ -81,7 +81,6 @@ export function ArtifactContent({
   onFull,
   onClose,
   onDeleted,
-  conversationGoes = false,
 }: {
   artifactId: string;
   full: boolean;
@@ -89,8 +88,6 @@ export function ArtifactContent({
   /** None where there is nothing under it to go back to. */
   onClose?: () => void;
   onDeleted: () => void;
-  /** Deleting it deletes the conversation it was made in (D-241). */
-  conversationGoes?: boolean;
 }) {
   const { t } = useTranslation("artifacts");
   const [version, setVersion] = useState<number | undefined>(undefined);
@@ -138,7 +135,6 @@ export function ArtifactContent({
       {dialog === "delete" ? (
         <DeleteDialog
           artifact={artifact}
-          conversationGoes={conversationGoes}
           onClose={closeDialog}
           onDeleted={onDeleted}
         />

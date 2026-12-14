@@ -1,13 +1,20 @@
 // An artifact is made on its own page, apart from the private chat (D-241).
+
+import { existsSync } from "node:fs";
 import {
   artifactListSchema,
   dmResponseSchema,
   dmsSchema,
+  messagesSchema,
   sessionsSchema,
   threadProjectSchema,
   threadSchema,
+  uploadsSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
+import { agentReaches } from "../artifacts/access.ts";
+import { uploadPath } from "../chat/uploads.ts";
+import { upload } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -89,4 +96,64 @@ test("the conversation goes with the last artifact made in it, a private chat st
   expect(await read(`/api/threads/${dm.threadId}/messages`)).toMatchObject({
     messages: [],
   });
+});
+
+/** The human's message asked again, rewritten: where it goes on. */
+async function rewritten(id: string, read: (path: string) => Promise<unknown>) {
+  const { messages } = messagesSchema.parse(
+    await read(`/api/threads/${id}/messages`),
+  );
+  const forked = await server.browser.post(
+    `/api/messages/${messages[0]?.id}/fork`,
+    { bodyMd: "Une liste de courses partagée" },
+  );
+  expect(forked.status).toBe(201);
+  await server.runs.idle();
+  return threadSchema.parse(await forked.json()).id;
+}
+
+test("a message rewritten takes the artifact along, and both go together", async () => {
+  const { ws, id, read, list } = await asked();
+  const { browser, db } = server;
+  const design = { title: "Affiche", format: "square" };
+  await browser.post(`/api/threads/${id}/designs`, design);
+  const later = await rewritten(id, read);
+
+  const { artifacts, making } = await list();
+  expect(making.map((entry) => entry.threadId)).toEqual([later]);
+  expect(artifacts.map((entry) => entry.threadId)).toEqual([later]);
+  const [made] = artifacts;
+  if (!made) throw new Error("The artifact is gone");
+  expect(agentReaches(db, made, { workspaceId: ws, threadId: later })).toBe(
+    true,
+  );
+  // Erased by its address alone, the first part would be missing to the rest.
+  await browser.get(`/api/threads/${id}`, { method: "DELETE" });
+  expect((await browser.get(`/api/threads/${id}/messages`)).status).toBe(200);
+
+  await browser.get(`/api/artifacts/${made.id}`, { method: "DELETE" });
+  expect((await list()).making).toEqual([]);
+  for (const gone of [id, later]) {
+    const answer = await browser.get(`/api/threads/${gone}/messages`);
+    expect(answer.status).toBe(404);
+  }
+});
+
+test("a file sent there is erased with the conversation", async () => {
+  const { ws, id, read } = await asked();
+  const { browser, db, dataDir } = server;
+  const sent = await browser.get(`/api/threads/${id}/files`, {
+    method: "POST",
+    headers: { "content-type": "text/plain", "x-file-name": "prive.txt" },
+    body: "secret",
+  });
+  expect(sent.status).toBe(201);
+  const row = db.select().from(upload).get();
+  if (!row) throw new Error("No file kept");
+  expect(existsSync(uploadPath(dataDir, row))).toBe(true);
+
+  await browser.get(`/api/threads/${id}`, { method: "DELETE" });
+  const listed = await read(`/api/workspaces/${ws}/files`);
+  expect(uploadsSchema.parse(listed).files).toEqual([]);
+  expect(existsSync(uploadPath(dataDir, row))).toBe(false);
 });

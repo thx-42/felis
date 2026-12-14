@@ -1,5 +1,6 @@
 import type { Thread } from "@felis/shared";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { artifact } from "../db/artifact-schema.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -16,6 +17,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
 import { moderates, threadPlace, writersIn } from "./access.ts";
+import { eraseMaking } from "./erase-making.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
 import { postMessage } from "./post-message.ts";
 import { eraseThread } from "./temporary.ts";
@@ -85,6 +87,13 @@ export function insertThread(
         createdAt,
       })
       .run();
+    // What was made there is shown, and changed, from where it goes on.
+    if (input.origin && place.forArtifact) {
+      tx.update(artifact)
+        .set({ threadId: id })
+        .where(eq(artifact.threadId, sourceThreadId))
+        .run();
+    }
     tx.insert(event)
       .values({
         workspaceId: place.workspaceId,
@@ -283,6 +292,6 @@ export async function deleteThread(
     row.createdByMemberId === member.id &&
     humansIn(db, threadId).every((id) => id === member.id);
   if (!alone) assertModerates(db, threadId, member.id);
-  await eraseThread(db, runs, threadId);
+  await (row.forArtifact ? eraseMaking : eraseThread)(db, runs, threadId);
   runs.signals.notify(workspaceId);
 }

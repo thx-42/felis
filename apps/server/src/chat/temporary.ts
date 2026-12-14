@@ -1,19 +1,39 @@
+import { rm } from "node:fs/promises";
 import { and, eq, lt, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { event, thread } from "../db/schema.ts";
+import { channel, event, thread, upload } from "../db/schema.ts";
 import type { createLogger } from "../logger.ts";
 import type { RunService } from "../runs/service.ts";
+import { uploadPath } from "./uploads.ts";
 
 /** Without news from its reader for this long, the thread was left. */
 export const abandonedMs = 5 * 60_000;
 
-/** Removes a thread, its replies and what the event journal kept of it. */
+/**
+ * The files of a private conversation: without it, nothing would say any more
+ * that they are for its human alone. A room's outlive their thread.
+ */
+function privateFiles(db: Database, threadId: string) {
+  return db
+    .select({ id: upload.id, workspaceId: upload.workspaceId })
+    .from(upload)
+    .innerJoin(thread, eq(thread.id, upload.threadId))
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .where(and(eq(thread.id, threadId), eq(channel.kind, "dm")))
+    .all();
+}
+
+/**
+ * Removes a thread, its replies, what the event journal kept of it and, when
+ * it is private, the files sent in it.
+ */
 export async function eraseThread(
   db: Database,
   runs: RunService,
   threadId: string,
 ): Promise<void> {
   await runs.stopThread(threadId);
+  const files = privateFiles(db, threadId);
   db.transaction((tx) => {
     // Events hold the streamed text and are not tied to the thread by a key.
     tx.delete(event)
@@ -21,8 +41,16 @@ export async function eraseThread(
         sql`json_extract(${event.payloadJson}, '$.threadId') = ${threadId}`,
       )
       .run();
+    for (const { id } of files) {
+      tx.delete(upload).where(eq(upload.id, id)).run();
+    }
     tx.delete(thread).where(eq(thread.id, threadId)).run();
   });
+  const { dataDir } = runs;
+  if (dataDir === undefined) return;
+  for (const file of files) {
+    await rm(uploadPath(dataDir, file), { force: true });
+  }
 }
 
 /**

@@ -3430,5 +3430,9 @@ Remplace le « Demander » et le « Design vierge » de D-236.
   l'abandonner, ce qui supprime sa conversation.
 - **Supprimer** le dernier artefact d'une de ces conversations la supprime aussi, et le dit : plus aucune page ne la
   montrerait. Si un autre membre le supprime, elle reste à son auteur.
+- **Modifier un de ses messages** ouvre une suite : l'artefact la suit, et l'ancienne conversation ne s'affiche plus.
+  Elle n'est effacée qu'avec la suite, qui lit encore son début.
+- **Fichiers joints** : ceux d'une conversation privée sont effacés avec elle. Sans leur fil, ils devenaient lisibles
+  par tout le workspace.
 - Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
   avant cette version restent dans les messages privés.

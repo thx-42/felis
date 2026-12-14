@@ -1,8 +1,9 @@
 import type { MakingThread, Thread } from "@felis/shared";
-import { and, desc, eq, exists, or } from "drizzle-orm";
+import { and, desc, eq, exists, notExists, or } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import { insertThread } from "../chat/branch.ts";
 import { openDm } from "../chat/dms.ts";
-import { eraseThread } from "../chat/temporary.ts";
+import { eraseMaking } from "../chat/erase-making.ts";
 import { threadWriter } from "../chat/threads.ts";
 import { artifact } from "../db/artifact-schema.ts";
 import type { Database } from "../db/database.ts";
@@ -29,14 +30,23 @@ export function newMakingThread(
   });
 }
 
-/** Those of one human that were put to use, latest first. */
+/**
+ * Those of one human that were put to use, latest first. One that goes on in
+ * another, with what was made there, is not something to come back to.
+ */
 export function listMakingThreads(
   db: Database,
   userId: string,
   workspaceId: string,
 ): MakingThread[] {
+  const later = alias(thread, "later");
   const used = or(
-    exists(db.select().from(message).where(eq(message.threadId, thread.id))),
+    and(
+      exists(db.select().from(message).where(eq(message.threadId, thread.id))),
+      notExists(
+        db.select().from(later).where(eq(later.parentThreadId, thread.id)),
+      ),
+    ),
     exists(db.select().from(artifact).where(eq(artifact.threadId, thread.id))),
   );
   return db
@@ -92,5 +102,5 @@ export async function dropMakingThread(
     .from(artifact)
     .where(eq(artifact.threadId, threadId))
     .get();
-  if (mine && !another) await eraseThread(db, runs, threadId);
+  if (mine && !another) await eraseMaking(db, runs, threadId);
 }

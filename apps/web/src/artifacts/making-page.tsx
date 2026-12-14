@@ -186,14 +186,11 @@ function Making({
   workspaceId,
   making,
   artifact,
-  alone,
   members,
 }: {
   workspaceId: string;
   making: MakingThread;
   artifact: ArtifactSummary | undefined;
-  /** The only one its conversation made. */
-  alone: boolean;
   members: SidebarMember[];
 }) {
   const navigate = useNavigate();
@@ -205,6 +202,14 @@ function Making({
   const title = artifact?.title ?? making.title;
   const leave = () =>
     navigate({ to: "/w/$workspaceId/artifacts", params: { workspaceId } });
+  // Made elsewhere, and only opened here from a card.
+  const own = artifact?.threadId === making.threadId;
+  const backToOwn = () =>
+    navigate({
+      to: "/w/$workspaceId/artifacts/$threadId",
+      params: { workspaceId, threadId: making.threadId },
+      search: {},
+    });
   return (
     <>
       <Conversation
@@ -236,8 +241,7 @@ function Making({
                 artifactId={artifact.id}
                 full={full}
                 onFull={() => setFull((before) => !before)}
-                onDeleted={() => void leave()}
-                conversationGoes={alone}
+                onDeleted={() => void (own ? leave() : backToOwn())}
               />
             )}
           </SideBySide>
@@ -265,15 +269,14 @@ export function MakingPage({
 }: {
   workspaceId: string;
   threadId: string;
-  /** Which one, when the conversation made several; the latest by default. */
+  /** Which one, made here or opened from a card; the latest made here by default. */
   shown: string | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const list = useArtifacts(workspaceId, { fresh: true });
   const members = useSidebar(workspaceId).data?.members;
   const making = list.data?.making.find((entry) => entry.threadId === threadId);
-  const made =
-    list.data?.artifacts.filter((entry) => entry.threadId === threadId) ?? [];
+  const artifacts = list.data?.artifacts ?? [];
   // Deleted, here or in another tab: back to what is left.
   if (list.isSuccess && !list.isFetching && making === undefined) {
     return (
@@ -298,8 +301,10 @@ export function MakingPage({
     <Making
       workspaceId={workspaceId}
       making={making}
-      artifact={made.find((entry) => entry.id === shown) ?? made[0]}
-      alone={made.length === 1}
+      artifact={
+        artifacts.find((entry) => entry.id === shown) ??
+        artifacts.find((entry) => entry.threadId === threadId)
+      }
       members={members}
     />
   );
