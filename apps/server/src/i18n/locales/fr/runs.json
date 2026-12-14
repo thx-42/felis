@@ -48,6 +48,7 @@
     "proposalNotFound": "Cette proposition n’existe plus ou a déjà été décidée : recharge la page.",
     "workflowIssues": "Ce workflow ne peut pas être activé : {{issues}} Corrige-le ou enregistre-le inactif.",
     "workflowCut": "Exécution coupée par un redémarrage du serveur pendant « {{node}} » : ce nœud agit au dehors, il n’est pas relancé pour ne pas répéter son effet. Relance le workflow si besoin.",
+    "workflowChanged": "Exécution coupée par un redémarrage du serveur, et le workflow a été modifié depuis : elle n’est pas reprise. Relance-le si besoin.",
     "modelSilent": "Le fournisseur du modèle n’a plus rien envoyé pendant plusieurs minutes : la tâche est arrêtée. Réessaie, ou choisis un autre modèle s’il est souvent lent.",
     "nodeVisitorDm": "Un agent personnel n’écrit pas en privé depuis un autre workspace que le sien : choisis un salon.",
     "projectUnknown": "Tu n’as pas accès à un projet nommé {{name}} : prends un nom dans la liste de tes projets.",

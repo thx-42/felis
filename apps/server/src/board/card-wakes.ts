@@ -2,13 +2,8 @@ import type { CardAssignee } from "@felis/shared";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import {
-  agent,
-  agentGroup,
-  member,
-  schedule,
-  workspace,
-} from "../db/schema.ts";
+import { agent, agentGroup, member, schedule } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { openGoalOnCard } from "../goals/goal-store.ts";
 
 export type CardWakeReason = "assigned" | "group" | "comment";
@@ -108,12 +103,7 @@ export function scheduleCardWakes(
     input.reason,
   ).filter((one) => one.memberId !== input.by);
   if (targets.length === 0) return;
-  const timezone =
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, input.workspaceId))
-      .get()?.timezone ?? "UTC";
+  const timezone = workspaceTimezone(db, input.workspaceId);
   const now = new Date();
   for (const target of targets) {
     if (pending(db, target.memberId, input.cardId)) continue;

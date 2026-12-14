@@ -31,6 +31,9 @@ export class InstanceStore {
   readonly #path: string;
   readonly #cipher: Cipher;
 
+  /** Changes run one after the other: each reads what the last one wrote. */
+  #changes: Promise<unknown> = Promise.resolve();
+
   constructor(path: string, cipher: Cipher) {
     this.#path = path;
     this.#cipher = cipher;
@@ -54,6 +57,15 @@ export class InstanceStore {
     const temporary = `${this.#path}.tmp`;
     await writeFile(temporary, JSON.stringify(file, null, 2), { mode: 0o600 });
     await rename(temporary, this.#path);
+  }
+
+  #change(edit: (file: InstancesFile) => InstancesFile): Promise<void> {
+    const done = this.#changes.then(async () =>
+      this.#write(edit(await this.#read())),
+    );
+    // The caller has the failure; the next change still runs.
+    this.#changes = done.catch(() => undefined);
+    return done;
   }
 
   /** Most recently used first. */
@@ -80,24 +92,26 @@ export class InstanceStore {
   }
 
   /** Remembers a signed-in instance and makes it the current one. */
-  async signIn(origin: string, token: string, now = Date.now()): Promise<void> {
-    const file = await this.#read();
-    const sealedToken = this.#cipher.encrypt(token).toString("base64");
-    const others = file.instances.filter((item) => item.origin !== origin);
-    await this.#write({
-      current: origin,
-      instances: [...others, { origin, lastUsedAt: now, sealedToken }],
+  signIn(origin: string, token: string, now = Date.now()): Promise<void> {
+    return this.#change((file) => {
+      const sealedToken = this.#cipher.encrypt(token).toString("base64");
+      const others = file.instances.filter((item) => item.origin !== origin);
+      return {
+        current: origin,
+        instances: [...others, { origin, lastUsedAt: now, sealedToken }],
+      };
     });
   }
 
   /** Forgets the token (signed out or refused by the server); keeps the address. */
-  async signOut(origin: string): Promise<void> {
-    const file = await this.#read();
-    const instances = file.instances.map((item) => {
-      if (item.origin !== origin) return item;
-      const { sealedToken: _forgotten, ...kept } = item;
-      return kept;
+  signOut(origin: string): Promise<void> {
+    return this.#change((file) => {
+      const instances = file.instances.map((item) => {
+        if (item.origin !== origin) return item;
+        const { sealedToken: _forgotten, ...kept } = item;
+        return kept;
+      });
+      return { ...file, instances };
     });
-    await this.#write({ ...file, instances });
   }
 }

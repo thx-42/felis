@@ -1,7 +1,8 @@
 import type { ComputerUsage, SeatUsage } from "@felis/shared";
 import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { computerUsage, member, workspace } from "../db/schema.ts";
+import { computerUsage, member } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { type AgentSeat, seatsIn } from "./agent-seats.ts";
 import { type Context, computerRow, NO_USAGE } from "./context.ts";
 import { recheck } from "./states.ts";
@@ -15,15 +16,6 @@ const MIB = 1024 * 1024;
 function dayIn(timezone: string, at: number): string {
   // The Canadian English form is the ISO one.
   return new Intl.DateTimeFormat("en-CA", { timeZone: timezone }).format(at);
-}
-
-function timezoneOf(db: Database, workspaceId: string): string {
-  const found = db
-    .select({ timezone: workspace.timezone })
-    .from(workspace)
-    .where(eq(workspace.id, workspaceId))
-    .get();
-  return found?.timezone ?? "UTC";
 }
 
 type Added = Omit<typeof computerUsage.$inferInsert, "memberId" | "day">;
@@ -89,7 +81,7 @@ async function sample(
     type: "computer.usage",
     computerId,
   });
-  const day = dayIn(timezoneOf(context.db, row.workspaceId), at.now);
+  const day = dayIn(workspaceTimezone(context.db, row.workspaceId), at.now);
   for (const seat of seatsIn(context.db, computerId)) {
     const usage = seats.find((entry) => entry.seat === seat.number);
     record(context, seat, usage, { day, elapsed: at.elapsed });
@@ -132,7 +124,7 @@ export function usageOf(
   agentIds: readonly string[],
   now = Date.now(),
 ): ComputerUsage {
-  const timezone = timezoneOf(db, workspaceId);
+  const timezone = workspaceTimezone(db, workspaceId);
   // Counted back from today's date: a clock change never skips a day.
   const today = Date.parse(dayIn(timezone, now));
   const days = Array.from({ length: KEPT_DAYS }, (_, index) =>

@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { Mentions } from "@felis/shared";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test } from "vitest";
@@ -22,6 +23,16 @@ const box: {
 
 function Probe() {
   box.draft = useDraft(undefined, (body) => box.onSend(body));
+  return null;
+}
+
+/** The same hook, with a thread its draft belongs to. */
+function Kept({ onSend }: { onSend: (mentions: Mentions) => void }) {
+  box.draft = useDraft(
+    undefined,
+    async (_body, mentions) => onSend(mentions),
+    "thread-kept",
+  );
   return null;
 }
 
@@ -71,4 +82,26 @@ test("what was dictated joins the written text before leaving", async () => {
   await act(async () => draft().submitDictation("le train de 7 h 52"));
   expect(sent).toEqual(["Et aussi le train de 7 h 52"]);
   expect(draft().text).toBe("");
+});
+
+test("a draft left and found again still knows whom it named", async () => {
+  const sent: Mentions[] = [];
+  const open = () => {
+    const element = document.createElement("div");
+    document.body.append(element);
+    const root = createRoot(element);
+    act(() => root.render(<Kept onSend={(m) => void sent.push(m)} />));
+    return root;
+  };
+  const first = open();
+  act(() => {
+    box.draft?.addPick({ kind: "member", id: "m1", token: "@max" });
+    box.draft?.addPick({ kind: "note", id: "Plan.md", token: "#Plan" });
+    box.draft?.setText("@max relis #Plan");
+  });
+  act(() => first.unmount());
+  const again = open();
+  await act(async () => box.draft?.submit());
+  expect(sent).toMatchObject([{ members: ["m1"], notes: ["Plan.md"] }]);
+  act(() => again.unmount());
 });

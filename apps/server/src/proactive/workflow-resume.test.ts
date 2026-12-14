@@ -13,6 +13,7 @@ import {
 } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { runWaitNode } from "./nodes/wait-node.ts";
+import { graphHash } from "./workflow-hash.ts";
 import { resumeWorkflow } from "./workflow-resume.ts";
 import type { NodeHandlers } from "./workflow-run.ts";
 
@@ -167,4 +168,34 @@ test("a node that acts outside is not run twice: the run stops and says why", as
     .get();
   expect(row?.status).toBe("interrupted");
   expect(row?.error).toContain("redémarrage");
+});
+
+test("a run whose workflow was edited since does not resume", async () => {
+  const { db, workspaceId, runId } = await cutRun("pause", now);
+  db.update(workflowRun)
+    .set({ graphHash: graphHash(graph) })
+    .where(eq(workflowRun.id, runId))
+    .run();
+  const edited = structuredClone(graph);
+  const post = edited.nodes.find((node) => node.type === "message");
+  if (post?.type === "message") post.config.text = "Ailleurs";
+  const posted: string[] = [];
+  await resumeWorkflow(
+    { db, handlers: handlers(db, posted), now: () => now },
+    {
+      workflowRunId: runId,
+      workspaceId,
+      triggerNodeId: "start",
+      graph: edited,
+      signal: new AbortController().signal,
+    },
+  );
+  expect(posted).toEqual([]);
+  const row = db
+    .select()
+    .from(workflowRun)
+    .where(eq(workflowRun.id, runId))
+    .get();
+  expect(row?.status).toBe("interrupted");
+  expect(row?.error).toContain("modifié");
 });

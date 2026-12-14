@@ -97,6 +97,11 @@ test("a wait node holds until stopped, and knows the next HH:MM", async () => {
   const at = new Date("2026-12-05T07:30:00Z"); // 08:30 in Paris
   expect(untilNext("09:00", "Europe/Paris", at)).toBe(30 * 60_000);
   expect(untilNext("08:00", "Europe/Paris", at)).toBe(23.5 * 3_600_000);
+  // Summer time starts, then ends, during the night: nine stays nine.
+  const hours = (from: string) =>
+    untilNext("09:00", "Europe/Paris", new Date(from)) / 3_600_000;
+  expect(hours("2026-03-28T22:00:00Z")).toBe(9);
+  expect(hours("2026-10-24T21:00:00Z")).toBe(11);
   server = await createSignedInApp();
   const { ws } = await workspaceWithMoka(server);
   const stop = new AbortController();

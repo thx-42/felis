@@ -48,6 +48,7 @@
     "proposalNotFound": "This proposal no longer exists or was already decided: reload the page.",
     "workflowIssues": "This workflow cannot be turned on: {{issues}} Fix it or save it inactive.",
     "workflowCut": "Run cut by a server restart during “{{node}}”: this node acts outside, so it is not run again, to avoid repeating its effect. Launch the workflow again if needed.",
+    "workflowChanged": "Run cut by a server restart, and the workflow was edited since: it does not resume. Launch it again if needed.",
     "modelSilent": "The model's provider sent nothing for several minutes: the task was stopped. Try again, or pick another model if it is often slow.",
     "nodeVisitorDm": "A personal agent does not write privately from another workspace than its own: choose a room.",
     "projectUnknown": "You have no access to a project named {{name}}: pick a name from your list of projects.",

@@ -14,6 +14,7 @@ import {
   type NodeValues,
   reachableInOrder,
 } from "./workflow-graph.ts";
+import { graphHash } from "./workflow-hash.ts";
 
 /** What a node did: its fields for the next ones, or why its branch stops. */
 export type NodeOutcome =
@@ -164,7 +165,7 @@ async function step(
 
 function begin(
   deps: WorkflowRunDeps,
-  input: { workflowId: string; trigger: FiredTrigger },
+  input: { workflowId: string; graph: WorkflowGraph; trigger: FiredTrigger },
   now: () => Date,
 ): string {
   const id = newId();
@@ -174,6 +175,7 @@ function begin(
     .values({
       id,
       workflowId: input.workflowId,
+      graphHash: graphHash(input.graph),
       triggerNodeId: trigger.nodeId,
       launchedByMemberId: trigger.launchedByMemberId ?? null,
       status: "running",

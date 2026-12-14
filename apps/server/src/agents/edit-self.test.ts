@@ -23,7 +23,11 @@ test("Moka renames itself and rewrites its instructions; a human undoes it", asy
     {
       tool: {
         name: "edit_self",
-        input: { name: "Moka Chef", body: "Tu es Moka, chef cuisinier." },
+        input: {
+          name: "Moka Chef",
+          description: "Cuisinier de la maison",
+          body: "Tu es Moka, chef cuisinier.",
+        },
       },
     },
     { text: "C'est fait." },
@@ -37,6 +41,7 @@ test("Moka renames itself and rewrites its instructions; a human undoes it", asy
   await server.runs.idle();
   const after = await readAgentFile(filePath);
   expect(after.header.name).toBe("Moka Chef");
+  expect(after.header.description).toBe("Cuisinier de la maison");
   expect(after.body).toBe("Tu es Moka, chef cuisinier.");
   expect(after.header.handle).toBe(before.header.handle);
   expect(after.header.computer).toBe(before.header.computer);

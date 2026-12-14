@@ -2,20 +2,11 @@ import type { SaveWorkflow, WorkflowGraph } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { workflow, workflowProposal, workspace } from "../db/schema.ts";
+import { workflow, workflowProposal } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { AppError } from "../errors.ts";
 import { nextCronTime } from "./schedule-times.ts";
 import { removeSchedules, setCronSchedule } from "./scheduler.ts";
-
-function timezoneOf(db: Database, workspaceId: string): string {
-  return (
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, workspaceId))
-      .get()?.timezone ?? "UTC"
-  );
-}
 
 export function workflowIn(db: Database, workspaceId: string, id: string) {
   const row = db
@@ -40,7 +31,7 @@ function syncSchedules(
 ): void {
   removeSchedules(db, { kind: "workflow", refId: row.id });
   if (!row.active) return;
-  const timezone = timezoneOf(db, row.workspaceId);
+  const timezone = workspaceTimezone(db, row.workspaceId);
   for (const node of row.graph.nodes) {
     if (node.type !== "schedule") continue;
     setCronSchedule(db, {
@@ -65,7 +56,7 @@ export function saveWorkflow(
   const id = input.id ?? newId();
   const fields = { ...data, updatedByMemberId: input.memberId, updatedAt: now };
   // Checked before writing: a refused workflow must not be half saved.
-  const timezone = timezoneOf(db, input.workspaceId);
+  const timezone = workspaceTimezone(db, input.workspaceId);
   for (const node of data.graph.nodes) {
     if (node.type === "schedule") nextCronTime(node.config.cron, timezone, now);
   }

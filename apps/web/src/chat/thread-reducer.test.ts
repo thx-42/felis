@@ -1,6 +1,6 @@
 import type { ThreadState, WorkspaceEvent } from "@felis/shared";
 import { expect, test } from "vitest";
-import { applyEvent, catchUp } from "./thread-reducer.ts";
+import { applyEvent, awaited, catchUp } from "./thread-reducer.ts";
 
 const base: ThreadState = {
   messages: [],
@@ -163,4 +163,15 @@ test("pauses a run, then starts it again when it resumes", () => {
   const resumed = apply({ ...started, seq: 7 }, waiting.state).state;
   expect(resumed.runs).toHaveLength(1);
   expect(resumed.runs[0]?.status).toBe("running");
+});
+
+test("keeps for a reload only this thread's events, while one is loading", () => {
+  const own = { ...started, seq: 5 };
+  const other = {
+    ...own,
+    payload: { ...own.payload, threadId: "t2" },
+  };
+  expect(awaited(own, threadId, true)).toBe(true);
+  expect(awaited(own, threadId, false)).toBe(false);
+  expect(awaited(other, threadId, true)).toBe(false);
 });

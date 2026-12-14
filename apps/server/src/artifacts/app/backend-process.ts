@@ -47,10 +47,15 @@ main().then(
 const quiet = `const log = () => {};
 globalThis.console = { log, info: log, warn: log, error: log, debug: log };`;
 
+const rolledBack = "the call's transaction was rolled back: nothing is kept";
+
 /** What felis lends the app's code: its database, and random ids. */
 function lend(vm: QuickJSContext, database: DatabaseSync, task: string) {
   const query = vm.newFunction("query", (text) => {
     try {
+      // Rolled back under the app's feet (`OR ROLLBACK`): what followed
+      // would be written outside the call, even from a thumbnail.
+      if (!database.isTransaction) throw new Error(rolledBack);
       const value = runQuery(database, vm.getString(text));
       return vm.newString(JSON.stringify({ value }));
     } catch (error) {
@@ -116,10 +121,12 @@ async function runCode(
     if (typeof text !== "string") {
       return { error: "server.ts did not answer in time" };
     }
-    if (text.length > backendLimits.outputBytes) {
+    const answer = JSON.parse(text) as Omit<BackendAnswer, "id">;
+    const sent = answer.value ?? answer.error ?? "";
+    if (Buffer.byteLength(sent) > backendLimits.outputBytes) {
       return { error: "the answer is too large" };
     }
-    return JSON.parse(text) as Omit<BackendAnswer, "id">;
+    return answer;
   } finally {
     vm.dispose();
     runtime.dispose();
@@ -134,6 +141,7 @@ async function perform(task: BackendTask): Promise<Omit<BackendAnswer, "id">> {
     migrate(database, task.migrations);
     const answer = await runCode(database, task);
     database.setAuthorizer(null);
+    if (!database.isTransaction) return { error: answer.error ?? rolledBack };
     const kept = !task.dry && answer.error === undefined;
     database.exec(kept ? "COMMIT" : "ROLLBACK");
     return answer;

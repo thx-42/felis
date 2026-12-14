@@ -9,7 +9,7 @@ import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { searchNotes } from "./library-index.ts";
-import { listNotes, readNote, writeNote } from "./library-store.ts";
+import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
 import { trashNote } from "./trash.ts";
 
 export const libraryToolNames = [
@@ -118,30 +118,20 @@ async function read(where: Ready, raw: unknown): Promise<Answer> {
   );
 }
 
-async function previous(where: Ready, path: string): Promise<string> {
-  try {
-    return (await readNote(where.dataDir, where.workspaceId, path)).body;
-  } catch (error) {
-    if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return "";
-    throw error;
-  }
-}
-
 async function write(where: Ready, raw: unknown): Promise<Answer> {
-  const input = librarySpecs[where.locale].write_note.inputSchema.parse(raw);
-  const before =
-    input.mode === "append" ? await previous(where, input.path) : "";
-  const body = before
-    ? `${before.trimEnd()}\n\n${input.content}`
-    : input.content;
-  await writeNote(where.dataDir, where.workspaceId, {
-    path: input.path,
-    body,
-    by: handleOf(where.db, where.agentMemberId),
-  });
-  return ok(
-    translate(where.locale, "runs:model.library.written", { path: input.path }),
-  );
+  const { path, content, mode } =
+    librarySpecs[where.locale].write_note.inputSchema.parse(raw);
+  const by = handleOf(where.db, where.agentMemberId);
+  if (mode === "append") {
+    await appendNote(where.dataDir, where.workspaceId, { path, content, by });
+  } else {
+    await writeNote(where.dataDir, where.workspaceId, {
+      path,
+      body: content,
+      by,
+    });
+  }
+  return ok(translate(where.locale, "runs:model.library.written", { path }));
 }
 
 async function remove(where: Ready, raw: unknown): Promise<Answer> {

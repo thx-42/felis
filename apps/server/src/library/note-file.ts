@@ -1,31 +1,25 @@
-import { randomUUID } from "node:crypto";
 import type { Dirent } from "node:fs";
 import {
   lstat,
-  mkdir,
   readdir,
   readFile,
   realpath,
-  rename,
   rm,
   rmdir,
   stat,
-  writeFile,
 } from "node:fs/promises";
-import {
-  basename,
-  dirname,
-  isAbsolute,
-  join,
-  relative,
-  resolve,
-  sep,
-} from "node:path";
+import { dirname, join } from "node:path";
 import { notePathSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { invalid, isNotFound, notFound } from "./note-errors.ts";
 import { type ParsedNote, parseNoteContent } from "./note-header.ts";
+import {
+  assertNoEscapingSymlinks,
+  errorCode,
+  isOutside,
+  noteFilePath,
+} from "./note-publish.ts";
 
 const workspaceIdSchema = z.uuid();
 
@@ -35,11 +29,12 @@ export type NoteContent = ParsedNote & { mtimeMs: number };
 
 export { exists, invalid, isNotFound, notFound } from "./note-errors.ts";
 export { serializeNoteContent } from "./note-header.ts";
-
-export function isOutside(root: string, candidate: string): boolean {
-  const path = relative(root, candidate);
-  return path === "" || path.startsWith("..") || isAbsolute(path);
-}
+export {
+  type Expected,
+  isOutside,
+  noteFilePath,
+  writeNoteContent,
+} from "./note-publish.ts";
 
 export function titleOf(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
@@ -50,13 +45,6 @@ export function libraryRoot(dataDir: string, workspaceId: string): string {
     throw invalid("noteInvalidWorkspace", { path: workspaceId });
   }
   return join(dataDir, "workspaces", workspaceId, "library");
-}
-
-export function noteFilePath(root: string, path: string): string {
-  if (!notePathSchema.safeParse(path).success) {
-    throw invalid("noteInvalidPath", { path });
-  }
-  return `${join(root, ...path.split("/"))}.md`;
 }
 
 async function readDirectory(directory: string): Promise<Dirent[]> {
@@ -159,66 +147,6 @@ export async function readNoteBody(
   return (await readNoteContent(dataDir, workspaceId, path)).body;
 }
 
-async function assertNoEscapingSymlinks(
-  root: string,
-  filePath: string,
-): Promise<void> {
-  const rootReal = await realpath(root);
-  const path = relative(resolve(root), resolve(filePath));
-  if (path.startsWith("..") || isAbsolute(path)) {
-    throw invalid("noteOutsideLibrary", { path: filePath });
-  }
-  let current = root;
-  for (const segment of path.split(sep)) {
-    current = join(current, segment);
-    let real: string;
-    try {
-      real = await realpath(current);
-    } catch (cause) {
-      if (isNotFound(cause)) return;
-      throw invalid("noteWriteFailed", { path: filePath }, cause);
-    }
-    if (isOutside(rootReal, real)) {
-      throw invalid("noteOutsideLibrary", { path: filePath });
-    }
-  }
-}
-
-async function discardTempFile(
-  filePath: string,
-  writeError: unknown,
-): Promise<unknown> {
-  try {
-    await rm(filePath, { force: true });
-    return writeError;
-  } catch (cleanupError) {
-    return new AggregateError([writeError, cleanupError]);
-  }
-}
-
-export async function writeNoteContent(
-  root: string,
-  path: string,
-  content: string,
-): Promise<void> {
-  await mkdir(root, { recursive: true });
-  const filePath = noteFilePath(root, path);
-  await assertNoEscapingSymlinks(root, filePath);
-  const directory = dirname(filePath);
-  const tempPath = join(
-    directory,
-    `.${basename(filePath)}.${process.pid}.${randomUUID()}.tmp`,
-  );
-  try {
-    await mkdir(directory, { recursive: true });
-    await writeFile(tempPath, content, "utf8");
-    await rename(tempPath, filePath);
-  } catch (error) {
-    const cause = await discardTempFile(tempPath, error);
-    throw invalid("noteWriteFailed", { path }, cause);
-  }
-}
-
 export async function readExistingHeader(
   root: string,
   path: string,
@@ -236,12 +164,6 @@ export async function readExistingHeader(
     if (cause instanceof AppError) throw cause;
     throw invalid("noteUnreadable", { path }, cause);
   }
-}
-
-function errorCode(error: unknown): string | undefined {
-  return error instanceof Error && "code" in error
-    ? String(error.code)
-    : undefined;
 }
 
 async function pruneEmptyParents(

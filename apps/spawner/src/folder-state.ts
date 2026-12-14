@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import { DriverError } from "./docker-runtime.ts";
@@ -59,7 +59,15 @@ async function writeStates(base: string, states: ProjectStates): Promise<void> {
   try {
     await mkdir(base, { recursive: true });
     const text = `${JSON.stringify(states, null, 2)}\n`;
-    await writeFile(statePath(base), text, "utf8");
+    // Renamed into place: a reader never sees half a file.
+    const temporary = `${statePath(base)}.tmp`;
+    try {
+      await writeFile(temporary, text, "utf8");
+      await rename(temporary, statePath(base));
+    } catch (error) {
+      await rm(temporary, { force: true });
+      throw error;
+    }
   } catch (error) {
     throw stateFailure(base, messageOf(error));
   }

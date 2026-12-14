@@ -52,7 +52,11 @@ async function call(url: string, init: RequestInit): Promise<Response> {
       signal: init.signal ?? AbortSignal.timeout(10_000),
     });
   } catch (error) {
-    if (init.signal?.aborted) throw new LoginError("cancelled", error);
+    const { signal } = init;
+    // A time limit that ran out is a silent server, not a person cancelling.
+    if (signal?.aborted && signal.reason?.name !== "TimeoutError") {
+      throw new LoginError("cancelled", error);
+    }
     throw new LoginError("unreachable", error);
   }
 }
@@ -104,6 +108,35 @@ function wait(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
+const requestMs = 10_000;
+
+/** One poll, never longer than what is left of the code's life. */
+async function askToken(
+  origin: string,
+  code: DeviceCode,
+  signal: AbortSignal,
+  left: number,
+): Promise<Response> {
+  const limit = AbortSignal.timeout(Math.ceil(Math.min(requestMs, left)));
+  try {
+    return await call(`${origin}/api/auth/device/token`, {
+      method: "POST",
+      headers: json,
+      signal: AbortSignal.any([signal, limit]),
+      body: JSON.stringify({
+        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
+        device_code: code.device_code,
+        client_id: desktopClientId,
+      }),
+    });
+  } catch (error) {
+    if (limit.aborted && !signal.aborted && left <= requestMs) {
+      throw new LoginError("expired", error);
+    }
+    throw error;
+  }
+}
+
 /**
  * Polls until the person approves (the session token), denies or lets the
  * code expire. Follows RFC 8628: waits `interval`, five seconds more on `slow_down`.
@@ -116,17 +149,10 @@ export async function waitForApproval(
   let interval = code.interval * 1000;
   const deadline = Date.now() + code.expires_in * 1000;
   while (Date.now() < deadline) {
-    await wait(interval, signal);
-    const response = await call(`${origin}/api/auth/device/token`, {
-      method: "POST",
-      headers: json,
-      signal,
-      body: JSON.stringify({
-        grant_type: "urn:ietf:params:oauth:grant-type:device_code",
-        device_code: code.device_code,
-        client_id: desktopClientId,
-      }),
-    });
+    await wait(Math.min(interval, deadline - Date.now()), signal);
+    const left = deadline - Date.now();
+    if (left <= 0) break;
+    const response = await askToken(origin, code, signal, left);
     const body: unknown = await response.json().catch(() => undefined);
     const token = tokenSchema.safeParse(body);
     if (response.ok && token.success) return token.data.access_token;

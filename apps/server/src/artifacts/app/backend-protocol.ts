@@ -36,6 +36,11 @@ export const backendLimits = {
   memoryBytes: 64_000_000,
   /** Of the app's code; a query that never ends is cut by `killMs`. */
   codeMs: 1_000,
+  /** From its arrival, waiting included: no call lasts longer. */
   killMs: 5_000,
+  /** Waiting longer than this leaves too little time: the call is refused. */
+  waitMs: 3_000,
+  queuedCalls: 64,
+  queuedCallsPerApp: 16,
   databaseBytes: 50_000_000,
 } as const;

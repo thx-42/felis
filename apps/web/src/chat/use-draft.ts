@@ -34,13 +34,37 @@ function errorMessage(failure: unknown): string {
   return i18n.t("chat:draft.sendFailed");
 }
 
+/**
+ * What a token may not run into. Latin, Greek and Cyrillic only: Japanese or
+ * Chinese follow a name without a space.
+ */
+const wordGoesOn = String.raw`(?![\p{Script=Latin}\p{Script=Greek}\p{Script=Cyrillic}\p{N}_])`;
+
+/** The tokens written whole: `@max` is not in `@maxime`. */
+function tokensIn(text: string, picks: Pick[]): Set<string> {
+  const longest = [...new Set(picks.map((pick) => pick.token))].sort(
+    (a, b) => b.length - a.length,
+  );
+  const found = new Set<string>();
+  let left = text;
+  for (const token of longest) {
+    const literal = token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // Taken out once found: `#Plan` is not in `#Plan B`.
+    const rest = left.replace(new RegExp(literal + wordGoesOn, "gu"), "\0");
+    if (rest !== left) found.add(token);
+    left = rest;
+  }
+  return found;
+}
+
 /** The mentions still written in the text, plus the attached files. */
 export function mentionsOf(
   text: string,
   picks: Pick[],
   attached: Upload[],
 ): Mentions {
-  const kept = picks.filter((pick) => text.includes(pick.token));
+  const tokens = tokensIn(text, picks);
+  const kept = picks.filter((pick) => tokens.has(pick.token));
   const ids = (kind: Pick["kind"]) =>
     kept.filter((pick) => pick.kind === kind).map((pick) => pick.id);
   const groups = [...new Set(ids("group"))];
@@ -59,7 +83,10 @@ export function mentionsOf(
 }
 
 /** What was being written in each thread, kept while the app stays open. */
-const kept = new Map<string, { text: string; attached: Upload[] }>();
+const kept = new Map<
+  string,
+  { text: string; attached: Upload[]; picks: Pick[] }
+>();
 
 function useAttachments(initial: Upload[] = []) {
   const [attached, setAttachedState] = useState<Upload[]>(initial);
@@ -156,12 +183,13 @@ function useKeep(
   key: string | undefined,
   text: string,
   attached: Upload[],
+  picks: Pick[],
 ): void {
   useEffect(() => {
     if (key === undefined) return;
     if (text === "" && attached.length === 0) kept.delete(key);
-    else kept.set(key, { text, attached });
-  }, [key, text, attached]);
+    else kept.set(key, { text, attached, picks });
+  }, [key, text, attached, picks]);
 }
 
 export function useDraft(
@@ -174,13 +202,13 @@ export function useDraft(
   const [text, setText] = useState(saved?.text ?? "");
   // Ticks only count for the question they were made on.
   const [ticked, setTicked] = useState<string[]>([]);
-  const [picks, setPicks] = useState<Pick[]>([]);
+  const [picks, setPicks] = useState<Pick[]>(saved?.picks ?? []);
   const files = useAttachments(saved?.attached);
   const [chips, setChips] = useState<InboxChip[]>([]);
   const { sending, error, setError, run } = useDraftSender(onSend);
   const picked = ticked.filter((item) => choices?.options.includes(item));
   const bodyMd = bodyOf(picked, text, files.attached, chips);
-  useKeep(key, text, files.attached);
+  useKeep(key, text, files.attached, picks);
 
   function fill(draft: { text: string; ticked: string[]; picks: Pick[] }) {
     setText(draft.text);
