@@ -255,7 +255,7 @@
   "handover": {
     "label": "Übernahme des Computers",
     "title": "{{name}} übergibt an dich",
-    "url": "Seite öffnen: {{url}}",
+    "page": "Geöffnete Seite: {{page}}",
     "take": "Übernehmen",
     "done": "Erledigt",
     "failed": "Das kann ich nicht"

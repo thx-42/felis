@@ -1,8 +1,9 @@
-import type { Card } from "@felis/shared";
+import type { Card, HandoverOutcome } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
+import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
@@ -15,10 +16,30 @@ export type CardContext = {
   /** Absent where a card cannot be answered. */
   workspaceId: string | undefined;
   authorMemberId: string;
+  authorName: string;
+  /** Only on the hand-over still waiting for its answer. */
+  onHandover: ((outcome: HandoverOutcome) => Promise<void>) | undefined;
   currentHandle: string;
   messageId: string;
   onApplied: () => void;
 };
+
+function Handover({
+  card,
+  agentId,
+  authorName,
+  onHandover,
+}: CardContext & { card: Extract<Card, { kind: "handover" }> }) {
+  if (onHandover === undefined) return null;
+  return (
+    <HandoverPanel
+      card={card}
+      agentId={agentId}
+      agentName={authorName}
+      onAnswer={onHandover}
+    />
+  );
+}
 
 export function CardView({
   card,
@@ -30,8 +51,8 @@ export function CardView({
   const { t } = useTranslation("chat");
   // The answers sit on the input: the message only shows the question.
   if (card.kind === "choices") return <QuestionBlock card={card} />;
-  // The reason is the message's own text; the hand-over sits on the input.
-  if (card.kind === "handover") return null;
+  // The reason is the message's own text: the card is the screen and answers.
+  if (card.kind === "handover") return <Handover card={card} {...context} />;
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
   }

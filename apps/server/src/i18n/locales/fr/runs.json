@@ -390,6 +390,7 @@
     "requestHandover": "Passe la main à l’humain sur ton ordinateur quand tu ne peux pas continuer seul : te connecter à un compte dont les identifiants ne sont pas dans le coffre, un captcha, une double authentification, un paiement. Ouvre d’abord la page voulue dans le navigateur. Ton travail attend qu’il ait fini, puis tu continues avec sa réponse.",
     "handoverReason": "Ce que l’humain doit faire, en une ou deux phrases.",
     "handoverUrl": "L’adresse de la page ouverte pour lui, si tu en as une.",
+    "handoverTitle": "Le titre de cette page, tel que le navigateur l’affiche : l’humain le voit à la place de l’adresse.",
     "editSelfLook": "Les traits de ton chat à changer : il apparaît aussitôt ainsi partout.",
     "listBoard": "Liste les tableaux du workspace. Avec `board` (nom ou id), montre chaque colonne de ce tableau avec sa description et ses cartes (id, titre, assignés, checklist, nombre de commentaires). La description d’une colonne dit quand y mettre une carte : lis-la avant de choisir. Sans `board`, s’il n’y a qu’un tableau, le montre ; sinon liste les tableaux (nom, id, nombre de cartes) et demande de rappeler avec `board`. `archived` liste les cartes archivées au lieu des autres.",
     "readCard": "Lit une carte en entier : son tableau, sa colonne, sa description et sa checklist, ses assignés, et son activité (commentaires et autres événements, avec leurs auteurs).",

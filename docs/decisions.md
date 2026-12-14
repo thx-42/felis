@@ -3580,3 +3580,13 @@ D-126 et D-241, qui était celle où il est né.
 - **Commentaires et « Corrige »** partent dans ce fil.
 - **Supprimer l'artefact** supprime sa conversation. La conversation privée d'un autre membre lui reste.
 - **`/new`** n'ouvre pas de second fil : il ferme l'artefact.
+
+## D-246 — La prise en main de l’ordinateur se fait dans le fil (2026-12-14)
+
+- **Où** : la carte de `request_handover` s’affiche sous le message de l’agent, dans la conversation, et non plus
+  au-dessus du champ de saisie. Elle montre l’écran de l’agent en direct (lecture seule) ; un clic dessus ou
+  « Prendre la main » ouvre le grand écran et donne le contrôle. Une fois répondue, la carte disparaît et seul le
+  message reste. Dans le panneau d’un objectif, hors du fil, la carte garde la raison.
+- **Page ouverte** : l’outil reçoit un `title` facultatif (le titre que montre le navigateur). La carte affiche ce
+  titre, sinon le seul nom du site ; jamais l’adresse complète. Le titre vient de l’agent : le serveur ne lit pas le
+  navigateur de l’ordinateur.

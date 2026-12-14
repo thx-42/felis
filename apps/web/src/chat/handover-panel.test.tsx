@@ -37,6 +37,7 @@ const card = {
   kind: "handover" as const,
   reason: "Connecte-toi au site de la banque.",
   url: "https://banque.example/entrer",
+  title: "Banque Exemple – Connexion",
 };
 
 async function click(root: HTMLElement, label: string): Promise<void> {
@@ -49,7 +50,7 @@ async function click(root: HTMLElement, label: string): Promise<void> {
   });
 }
 
-test("shows who hands over, why, and the page left open", async () => {
+test("shows who hands over and the page left open, by its title", async () => {
   const root = await show(
     <HandoverPanel
       card={card}
@@ -59,8 +60,12 @@ test("shows who hands over, why, and the page left open", async () => {
     />,
   );
   expect(root.textContent).toContain("Moka te passe la main");
-  expect(root.textContent).toContain("Connecte-toi au site de la banque.");
-  expect(root.textContent).toContain("https://banque.example/entrer");
+  // The reason is the message's own text, above the card.
+  expect(root.textContent).not.toContain("Connecte-toi au site de la banque.");
+  expect(root.textContent).toContain(
+    "Page ouverte : Banque Exemple – Connexion",
+  );
+  expect(root.textContent).not.toContain("https://");
   expect(root.textContent).toContain("Prendre la main");
   // The page lives in the agent's computer: it is text, not a link.
   expect(root.querySelector("a")).toBeNull();
@@ -70,7 +75,7 @@ test("says it is done, which answers the waiting agent", async () => {
   const answers: string[] = [];
   const root = await show(
     <HandoverPanel
-      card={card}
+      card={{ kind: "handover", reason: card.reason, url: card.url }}
       agentId={undefined}
       agentName="Moka"
       onAnswer={async (text) => {
@@ -78,6 +83,8 @@ test("says it is done, which answers the waiting agent", async () => {
       }}
     />,
   );
+  // Without a title, the site stands for the page.
+  expect(root.textContent).toContain("Page ouverte : banque.example");
   await click(root, "C’est fait");
   expect(answers).toEqual(["done"]);
   // No computer to take: only the two answers remain.
