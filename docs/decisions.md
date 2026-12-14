@@ -3410,3 +3410,7 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   (D-157) et les aperçus (D-170). Le même chemin sert au serveur et au Mac. Il est en Node, déjà présent dans
   l'image : les ordinateurs existants n'ont pas à être recréés.
 - **Écarté** : publier le port VNC sur le Mac. Il est sans mot de passe, donc ouvert à tout programme du Mac.
+- **Extinction** : un ordinateur dont un écran est ouvert ne s'éteint plus tout seul. Les 15 minutes d'inactivité
+  comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
+- **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
+  lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
