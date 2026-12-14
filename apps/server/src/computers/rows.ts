@@ -1,7 +1,7 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { agent, computer, member } from "../db/schema.ts";
+import { agent, computer, member, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 export function computerIds(db: Database, workspaceId: string): string[] {
@@ -63,24 +63,55 @@ export function seatsOf(db: Database, agentMemberId: string): string[] {
     .map((row) => row.id);
 }
 
-/** Adds a computer to the workspace. */
+/** Adds a computer to the workspace; it stays asleep until an agent comes. */
 export function addComputer(
   db: Database,
   workspaceId: string,
-  name: string | null = null,
+  settings: Partial<
+    Pick<
+      typeof computer.$inferInsert,
+      "name" | "memoryMb" | "sleepAfterMinutes"
+    >
+  > = {},
 ): string {
   const id = newId();
   const now = new Date();
   db.insert(computer)
-    .values({ id, workspaceId, name, lastUsedAt: now, createdAt: now })
+    .values({
+      ...settings,
+      id,
+      workspaceId,
+      asleepAt: now,
+      seatsPending: false,
+      createdAt: now,
+    })
     .run();
   return id;
 }
 
-/** Used just now: the delay before it stops starts over. */
-export function touchComputer(db: Database, computerId: string): void {
-  db.update(computer)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(computer.id, computerId))
-    .run();
+function hasRun(
+  db: Database,
+  agentMemberId: string,
+  status: "running" | "waiting",
+): boolean {
+  const found = db
+    .select({ id: run.id })
+    .from(run)
+    .where(
+      and(
+        inArray(run.agentMemberId, seatsOf(db, agentMemberId)),
+        eq(run.status, status),
+      ),
+    )
+    .limit(1)
+    .get();
+  return found !== undefined;
 }
+
+/** The agent has a run going, in any workspace: what it holds stays its own. */
+export const running = (db: Database, agentMemberId: string) =>
+  hasRun(db, agentMemberId, "running");
+
+/** It asked a human something, such as to sign in on its screen. */
+export const awaitsHuman = (db: Database, agentMemberId: string) =>
+  hasRun(db, agentMemberId, "waiting");

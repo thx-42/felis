@@ -290,7 +290,7 @@
     "askOptions": "Respuestas para marcar, si la pregunta las tiene; la persona también puede escribir",
     "showHtmlBody": "El contenido de <body>: HTML, <style> y <script>; sin red, excepto scripts y estilos de cdn.jsdelivr.net",
     "path": "Ruta dentro de tu ordenador; relativa a tu carpeta personal",
-    "bash": "Ejecuta un comando bash en tu ordenador (Debian, internet abierto). Devuelve la salida y el código de salida.",
+    "bash": "Ejecuta un comando bash en tu ordenador (Debian, internet abierto). Devuelve la salida y el código de salida. Tu carpeta personal es solo tuya; `~/shared` es común a todos los agentes de este ordenador.",
     "readFile": "Lee un archivo de texto de tu ordenador (1 MB como máximo).",
     "writeFile": "Escribe un archivo de texto en tu ordenador, creando sus carpetas; reemplaza el archivo si ya existe.",
     "exitCode": "código de salida {{code}}",

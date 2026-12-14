@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
+set -eu
 # Chromium as the agent's browser. A container has no user namespaces for the
 # sandbox; --test-type only hides the banner that warns about --no-sandbox.
+felis-desktop
 exec chromium --no-sandbox --test-type --disable-dev-shm-usage \
   --no-first-run --no-default-browser-check \
   --user-data-dir="$HOME/.config/chromium" "$@"

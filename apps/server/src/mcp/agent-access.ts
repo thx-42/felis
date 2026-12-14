@@ -13,7 +13,8 @@ import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
 import type { McpAnswer } from "./confirmation.ts";
 import { createMcpOAuth } from "./oauth.ts";
-import { createMcpPool, type McpPoolDeps, type McpTarget } from "./pool.ts";
+import { createMcpPool } from "./pool.ts";
+import type { McpPoolDeps, McpSeat, McpTarget } from "./pool-types.ts";
 import type { McpCallResult } from "./results.ts";
 import { listServers } from "./store.ts";
 
@@ -28,7 +29,7 @@ export type McpAccessDeps = {
   /** Absent without a spawner: local servers are then unavailable. */
   computers?:
     | {
-        computerOf(agentMemberId: string): Promise<string>;
+        seatOf(agentMemberId: string): Promise<McpSeat>;
         openProcess: McpPoolDeps["openProcess"];
       }
     | undefined;
@@ -63,7 +64,7 @@ function targetOf(
   return {
     workspaceId,
     server,
-    computer: { id: () => computers.computerOf(agentMemberId) },
+    computer: { seat: () => computers.seatOf(agentMemberId) },
   };
 }
 
@@ -137,8 +138,8 @@ async function checkLocal(
   await context.pool.drop(workspaceId, server.name);
   return check(context, server, () => {
     if (!computers) throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
-    const id = () => computers.computerOf(memberId);
-    return { workspaceId, server, computer: { id } };
+    const seat = () => computers.seatOf(memberId);
+    return { workspaceId, server, computer: { seat } };
   });
 }
 

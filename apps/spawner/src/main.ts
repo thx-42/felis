@@ -35,8 +35,7 @@ const envSchema = z.object({
   FELIS_NO_HOST: z.string().optional(),
   FELIS_COMPUTER_IMAGE: z.string().default("felis-computer"),
   FELIS_COMPUTER_NETWORK: z.string().default("felis-computers"),
-  FELIS_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
-  FELIS_COMPUTER_CPUS: z.coerce.number().min(0.25).default(1),
+  FELIS_COMPUTER_CPUS: z.coerce.number().min(0.25).default(2),
 });
 type Config = z.infer<typeof envSchema>;
 
@@ -115,7 +114,6 @@ async function dockerSetup(
     {
       image: config.FELIS_COMPUTER_IMAGE,
       network: config.FELIS_COMPUTER_NETWORK,
-      memoryBytes: config.FELIS_COMPUTER_MEMORY_MB * 1024 * 1024,
       nanoCpus: Math.round(config.FELIS_COMPUTER_CPUS * 1e9),
     },
     lan,

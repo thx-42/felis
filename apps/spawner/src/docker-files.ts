@@ -3,13 +3,10 @@ import type Docker from "dockerode";
 import type { Container } from "dockerode";
 import {
   DriverError,
-  ensureContainerExists,
-  HOME,
   MAX_OUTPUT_BYTES,
   runCommand,
   stderrText,
 } from "./docker-runtime.ts";
-import { containerName } from "./names.ts";
 import { trackCommand } from "./running-commands.ts";
 
 /** Where a file operation runs: the container, its user and the folder paths start at. */
@@ -18,6 +15,8 @@ export type FilesContext = {
   container: Container;
   user: string;
   cwd: string;
+  /** Set for a computer's seat: its home, display and temporary files. */
+  env?: string[];
 };
 
 const MARK = "FELIS_EXEC";
@@ -61,7 +60,10 @@ export async function execIn(
     user: context.user,
     cwd: input.cwd ?? context.cwd,
     stdoutLimit: MAX_OUTPUT_BYTES,
-    ...(input.id !== undefined && { env: [`${MARK}=${input.id}`] }),
+    env: [
+      ...(context.env ?? []),
+      ...(input.id === undefined ? [] : [`${MARK}=${input.id}`]),
+    ],
   }).finally(() => forget?.());
   return {
     exitCode: outcome.exitCode,
@@ -125,42 +127,4 @@ export async function writeFileIn(
     );
   }
   return { bytes: Buffer.byteLength(input.content, "utf8") };
-}
-
-export async function execInComputer(
-  docker: Docker,
-  input: {
-    computerId: string;
-    command: string;
-    cwd?: string | undefined;
-    timeoutMs: number;
-  },
-): Promise<SpawnerResult<"exec">> {
-  const container = await ensureContainerExists(
-    docker.getContainer(containerName(input.computerId)),
-    input.computerId,
-  );
-  return execIn({ docker, container, user: "agent", cwd: HOME }, input);
-}
-
-export async function readComputerFile(
-  docker: Docker,
-  input: { computerId: string; path: string; maxBytes: number },
-): Promise<SpawnerResult<"file.read">> {
-  const container = await ensureContainerExists(
-    docker.getContainer(containerName(input.computerId)),
-    input.computerId,
-  );
-  return readFileIn({ docker, container, user: "agent", cwd: HOME }, input);
-}
-
-export async function writeComputerFile(
-  docker: Docker,
-  input: { computerId: string; path: string; content: string },
-): Promise<SpawnerResult<"file.write">> {
-  const container = await ensureContainerExists(
-    docker.getContainer(containerName(input.computerId)),
-    input.computerId,
-  );
-  return writeFileIn({ docker, container, user: "agent", cwd: HOME }, input);
 }

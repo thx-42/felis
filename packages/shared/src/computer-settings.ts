@@ -1,6 +1,33 @@
 import { z } from "zod";
 import { computerStateSchema } from "./computer.ts";
 
+/** What a computer may take of its machine's memory, in MiB. */
+export const computerMemories = [1024, 2048, 4096, 8192] as const;
+/** Minutes without use before an agent falls asleep; null is never. */
+export const computerNaps = [5, 15, 60, null] as const;
+
+/** Left to the computer itself, and what one agent's browser takes (D-241). */
+const RESERVED_MB = 256;
+const BROWSER_MB = 330;
+
+/** How many agents may work in a computer at once. */
+export function computerPlaces(memoryMb: number): number {
+  return Math.max(1, Math.floor((memoryMb - RESERVED_MB) / BROWSER_MB));
+}
+
+/** One agent in one computer. */
+export const computerAgentSchema = z.object({
+  agentId: z.string(),
+  /** `waiting`: every place is taken, it is in line for one. */
+  state: z.enum(["asleep", "awake", "working", "waiting"]),
+  /** What it has open, while it is not asleep. */
+  activity: z.enum(["browser", "terminal"]).nullable(),
+  /** Null when awake, or when it never came. */
+  asleepSince: z.number().nullable(),
+  /** A human holds its screen: its actions wait. */
+  takenOver: z.boolean(),
+});
+
 /** An agent's right to the computers, as its page shows it. */
 export const computerStatusSchema = z.object({
   /** False when no spawner is configured on this instance. */
@@ -18,13 +45,8 @@ export const computerStatusSchema = z.object({
       allowed: z.boolean(),
     }),
   ),
-  state: computerStateSchema,
-  /** A human holds that computer: the agent's actions wait. */
-  takenOver: z.boolean(),
-  /** The agent uses it right now. */
-  using: z.boolean(),
-  /** The agent waits in line for a computer. */
-  waiting: z.boolean(),
+  /** How it is in `computerId`; null without one. */
+  seat: computerAgentSchema.nullable(),
 });
 
 /** Power zone: only a human changes it, from the agent's page. */
@@ -36,8 +58,9 @@ export const computerSettingsSchema = z.strictObject({
 /** Power zone: whether one agent may use one computer. */
 export const computerRightSchema = z.strictObject({ allowed: z.boolean() });
 
+/** On one agent's place in a computer. */
 export const computerControlSchema = z.strictObject({
-  action: z.enum(["start", "stop", "reset", "take", "give"]),
+  action: z.enum(["wake", "sleep", "take", "give"]),
 });
 
 /** One computer of the workspace, shared by its agents. */
@@ -47,27 +70,52 @@ export const workspaceComputerSchema = z.object({
   name: z.string().nullable(),
   number: z.number().int().positive(),
   state: computerStateSchema,
-  /** The agent (its agent id) using it now. */
-  holderAgentId: z.string().nullable(),
-  takenOver: z.boolean(),
-  lastUsedAt: z.number(),
-  /** The agents (agent ids) a human allowed to use it. */
-  agentIds: z.array(z.string()),
+  asleepSince: z.number().nullable(),
+  memoryMb: z.number().int().positive(),
+  sleepAfterMinutes: z.number().int().positive().nullable(),
+  /** The agents a human allowed to use it. */
+  agents: z.array(computerAgentSchema),
 });
 
 export const computerListSchema = z.object({
   available: z.boolean(),
   computers: z.array(workspaceComputerSchema),
-  /** Agents (agent ids) waiting for a computer, first in line first. */
-  waiting: z.array(z.string()),
 });
 
-export const computerNameSchema = z.strictObject({
+/** Power zone: a computer as a human sets it, when added or later. */
+export const computerConfigSchema = z.strictObject({
   name: z.string().trim().min(1).max(60).nullable(),
+  memoryMb: z.literal(computerMemories),
+  sleepAfterMinutes: z.literal(computerNaps),
+  agentIds: z.array(z.string()).max(500),
 });
 
+/** What one agent did in the workspace's computers on one day. */
+export const computerUsageDaySchema = z.object({
+  agentId: z.string(),
+  /** In the workspace's time zone, such as 2026-12-14. */
+  day: z.string(),
+  /** Time it spent working there, and the part with its browser open. */
+  activeMs: z.number().int().nonnegative(),
+  browserMs: z.number().int().nonnegative(),
+  /** Processor time. */
+  cpuMs: z.number().int().nonnegative(),
+  /** Time it had something running, and the memory that took on average. */
+  awakeMs: z.number().int().nonnegative(),
+  memoryBytes: z.number().int().nonnegative(),
+});
+
+export const computerUsageSchema = z.object({
+  /** The last 28 days, oldest first; the last one is today. */
+  days: z.array(z.string()),
+  entries: z.array(computerUsageDaySchema),
+});
+
+export type ComputerAgent = z.infer<typeof computerAgentSchema>;
 export type WorkspaceComputer = z.infer<typeof workspaceComputerSchema>;
 export type ComputerList = z.infer<typeof computerListSchema>;
 export type ComputerStatus = z.infer<typeof computerStatusSchema>;
 export type ComputerSettings = z.infer<typeof computerSettingsSchema>;
 export type ComputerControlInput = z.infer<typeof computerControlSchema>;
+export type ComputerConfig = z.infer<typeof computerConfigSchema>;
+export type ComputerUsage = z.infer<typeof computerUsageSchema>;

@@ -25,11 +25,17 @@ export function containerName(id: string): string {
   return prefix + id;
 }
 
+/** What its agents share; the home of its only user before the seats. */
 export function volumeName(id: string): string {
   return containerName(id);
 }
 
-/** The `mcp` user's home, kept apart from the agent's files. */
+/** The seats of its agents: their homes and their MCP servers' (D-241). */
+export function seatsVolumeName(id: string): string {
+  return `${containerName(id)}-seats`;
+}
+
+/** The MCP home of before the seats: read only to hand its sessions down. */
 export function mcpVolumeName(id: string): string {
   return `${containerName(id)}-mcp`;
 }

@@ -14,6 +14,7 @@ export * from "./board.ts";
 export * from "./card.ts";
 export * from "./chat.ts";
 export * from "./computer.ts";
+export * from "./computer-seat.ts";
 export * from "./computer-settings.ts";
 export * from "./git-path.ts";
 export * from "./goal.ts";

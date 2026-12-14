@@ -9,6 +9,7 @@ import { openScreen } from "./screen.ts";
 const enabled = process.env.FELIS_TEST_DOCKER === "1";
 const image = process.env.FELIS_COMPUTER_IMAGE ?? "felis-computer";
 const id = `screen-${process.pid}`;
+const seat = { number: 1, name: "milo", inherits: false };
 const docker = new Docker();
 
 /** The server's end of one screen, and the bytes it got from the computer. */
@@ -24,6 +25,7 @@ async function joinScreen(wss: WebSocketServer, computerId: string) {
     spawnerUrl: `ws://127.0.0.1:${(wss.address() as AddressInfo).port}`,
     token: "test-token",
     computerId,
+    seat,
     sessionId: "s1",
   });
   return { socket: await joined, bytes: () => Buffer.concat(received) };

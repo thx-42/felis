@@ -187,21 +187,6 @@ export const run = sqliteTable(
   ],
 );
 
-/**
- * A computer of the workspace; its state lives in Docker, seen through the
- * spawner. Agents take turns on it (tranche 8).
- */
-export const computer = sqliteTable("computer", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspace.id, { onDelete: "cascade" }),
-  /** Given by a human; null shows « Computer <n> ». */
-  name: text("name"),
-  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).notNull(),
-  createdAt: createdAt(),
-});
-
 export const toolCall = sqliteTable(
   "tool_call",
   {
@@ -281,6 +266,7 @@ export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
+export * from "./computer-schema.ts";
 export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";

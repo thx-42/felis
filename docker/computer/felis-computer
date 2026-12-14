@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# The computer's first process, run as root: prepares the folder its agents
+# share, then waits. Seats and desktops are started by the spawner (D-241).
+set -eu
+
+mkdir -p /seats /run/felis
+chmod 755 /seats /run/felis
+
+# Whoever writes in /shared, every agent of this computer can read and change
+# it. Done once: later files inherit it.
+if [ ! -e /seats/.shared-ready ]; then
+  chown agent:agent /shared
+  chmod 2770 /shared
+  setfacl -R -m g:agent:rwX /shared
+  find /shared -type d -exec setfacl -d -m g:agent:rwX {} +
+  touch /seats/.shared-ready
+fi
+
+exec sleep infinity

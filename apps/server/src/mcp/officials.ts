@@ -41,10 +41,12 @@ function remote(
   return { kind: "remote", url, headers: {}, ...rest };
 }
 
+export const browserCommand = "felis-browser-mcp";
+
 /** The one local entry: the browser server shipped in the computer image. */
 const browserConfig: McpServerConfig = {
   kind: "local",
-  command: "felis-browser-mcp",
+  command: browserCommand,
   args: [],
   env: {},
 };

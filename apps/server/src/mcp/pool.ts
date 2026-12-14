@@ -1,40 +1,14 @@
-import type { McpServer, McpTool } from "@felis/shared";
-import type { Client, OAuthClientProvider } from "@modelcontextprotocol/client";
-import type { Logger } from "pino";
+import type { McpTool } from "@felis/shared";
+import type { Client } from "@modelcontextprotocol/client";
 import type { McpAnswer } from "./confirmation.ts";
 import { openConnection } from "./connect.ts";
-import type { ProcessTransport } from "./process-transport.ts";
+import type { McpPoolDeps, McpSeat, McpTarget } from "./pool-types.ts";
 import {
   callDefinition,
   fetchTools,
   type McpCallResult,
   toCallResult,
 } from "./results.ts";
-
-export type McpTarget =
-  | { workspaceId: string; server: McpServer; computer?: undefined }
-  | {
-      workspaceId: string;
-      server: McpServer;
-      computer: { id: () => Promise<string> };
-    };
-
-export type McpPoolDeps = {
-  resolve: (workspaceId: string, ref: string) => string;
-  /** The OAuth tokens of a remote server, when it has some. */
-  authProvider?: (
-    workspaceId: string,
-    server: McpServer,
-  ) => OAuthClientProvider | undefined;
-  openProcess: (input: {
-    computerId: string;
-    command: string[];
-    env: Record<string, string>;
-  }) => ProcessTransport;
-  idleMs?: number;
-  callTimeoutMs?: number;
-  logger: Pick<Logger, "warn">;
-};
 
 type Connection = {
   key: string;
@@ -44,6 +18,7 @@ type Connection = {
   tools: McpTool[] | undefined;
   busy: number;
   closed: boolean;
+  inUse: (() => boolean) | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
 };
 
@@ -55,27 +30,29 @@ type Context = {
   opening: Map<string, Promise<Connection>>;
 };
 
-const DEFAULT_IDLE_MS = 300_000;
+/** A browser left open costs about 300 MiB: it closes soon after its use (D-241). */
+const DEFAULT_IDLE_MS = 120_000;
 const DEFAULT_CALL_TIMEOUT_MS = 120_000;
 
 function connectionKey(
   workspaceId: string,
   serverName: string,
-  computerId: string | undefined,
+  place: McpSeat | undefined,
 ): string {
-  return JSON.stringify([workspaceId, serverName, computerId ?? null]);
+  const where = place ? [place.computerId, place.seat.number] : null;
+  return JSON.stringify([workspaceId, serverName, where]);
 }
 
 function keyPrefix(workspaceId: string, serverName: string): string {
   return `${JSON.stringify([workspaceId, serverName]).slice(0, -1)},`;
 }
 
-async function computerIdOf(target: McpTarget): Promise<string | undefined> {
+async function placeOf(target: McpTarget): Promise<McpSeat | undefined> {
   if (target.server.config.kind !== "local") return undefined;
   if (!target.computer) {
     throw new Error("A local MCP target needs a computer.");
   }
-  return target.computer.id();
+  return target.computer.seat();
 }
 
 function clearIdle(connection: Connection): void {
@@ -116,7 +93,9 @@ function scheduleIdle(context: Context, connection: Connection): void {
   if (connection.closed || connection.busy > 0) return;
   connection.timer = setTimeout(() => {
     connection.timer = undefined;
-    if (connection.busy === 0) void closeConnection(context, connection);
+    if (connection.busy > 0) return;
+    if (connection.inUse?.()) scheduleIdle(context, connection);
+    else void closeConnection(context, connection);
   }, context.idleMs);
   connection.timer.unref();
 }
@@ -135,21 +114,22 @@ function watch(context: Context, connection: Connection): void {
 async function startConnection(
   context: Context,
   target: McpTarget,
-  computerId: string | undefined,
+  place: McpSeat | undefined,
 ): Promise<Connection> {
   const opened = await openConnection({
     target,
     deps: context.deps,
-    computerId,
+    place,
   });
   const connection: Connection = {
-    key: connectionKey(target.workspaceId, target.server.name, computerId),
+    key: connectionKey(target.workspaceId, target.server.name, place),
     workspaceId: target.workspaceId,
     serverName: target.server.name,
     client: opened.client,
     tools: undefined,
     busy: 0,
     closed: false,
+    inUse: place?.inUse,
     timer: undefined,
   };
   watch(context, connection);
@@ -161,13 +141,13 @@ async function getConnection(
   context: Context,
   target: McpTarget,
 ): Promise<Connection> {
-  const computerId = await computerIdOf(target);
-  const key = connectionKey(target.workspaceId, target.server.name, computerId);
+  const place = await placeOf(target);
+  const key = connectionKey(target.workspaceId, target.server.name, place);
   const existing = context.connections.get(key);
   if (existing) return existing;
   const pending = context.opening.get(key);
   if (pending) return pending;
-  const promise = startConnection(context, target, computerId);
+  const promise = startConnection(context, target, place);
   context.opening.set(key, promise);
   try {
     const connection = await promise;
@@ -274,7 +254,7 @@ async function closeAll(context: Context): Promise<void> {
   ]);
 }
 
-/** Connections kept open between calls, one per workspace and server. */
+/** Connections kept open between calls, one per workspace, server and seat. */
 export function createMcpPool(deps: McpPoolDeps) {
   const context: Context = {
     deps,

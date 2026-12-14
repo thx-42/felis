@@ -1,17 +1,20 @@
 import {
+  type ComputerConfig,
   type ComputerList,
-  computerControlSchema,
-  computerNameSchema,
+  computerConfigSchema,
 } from "@felis/shared";
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import { agentInComputer } from "../computers/agent-view.ts";
 import { addComputer } from "../computers/rows.ts";
 import type { Computers } from "../computers/service.ts";
-import { agentRights } from "../computers/set-rights.ts";
+import { agentRights, setComputerRight } from "../computers/set-rights.ts";
+import { usageOf } from "../computers/usage.ts";
 import type { Database } from "../db/database.ts";
-import { computer, member } from "../db/schema.ts";
+import { agent, computer } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { controlComputer, requireComputers } from "./computer.ts";
+import type { createVault } from "../vault/vault.ts";
+import { requireComputers } from "./computer.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -31,62 +34,54 @@ export function workspaceComputers(db: Database, workspaceId: string) {
     .all();
 }
 
-/** member id → agent id, for the agents named. */
-function agentIds(db: Database, memberIds: string[]): Map<string, string> {
-  if (memberIds.length === 0) return new Map();
-  const rows = db
-    .select({ id: member.id, agentId: member.agentId })
-    .from(member)
-    .where(inArray(member.id, memberIds))
-    .all();
-  return new Map(
-    rows.flatMap((row) => (row.agentId ? [[row.id, row.agentId]] : [])),
+/** The workspace's agents a human may know of: a personal one is its owner's. */
+function knownAgents(db: Database, userId: string, workspaceId: string) {
+  return new Set(
+    db
+      .select({ id: agent.id, owner: agent.ownerUserId })
+      .from(agent)
+      .where(eq(agent.workspaceId, workspaceId))
+      .all()
+      .filter((row) => row.owner === null || row.owner === userId)
+      .map((row) => row.id),
   );
 }
 
 export async function listComputers(
   db: Database,
   computers: Computers | undefined,
-  workspaceId: string,
+  input: { userId: string; workspaceId: string },
 ): Promise<ComputerList> {
-  if (!computers) return { available: false, computers: [], waiting: [] };
+  if (!computers) return { available: false, computers: [] };
+  const { userId, workspaceId } = input;
   const rows = workspaceComputers(db, workspaceId);
-  const rights = await agentRights(
-    db,
-    workspaceId,
-    rows.map((row) => row.id),
-  );
-  const { leases } = computers;
-  const holders = rows.map((row) => leases.holderOf(workspaceId, row.id));
-  const line = leases.lineOf(workspaceId);
-  const names = agentIds(db, [
-    ...holders.filter((id) => id !== undefined),
-    ...line,
-  ]);
+  const known = knownAgents(db, userId, workspaceId);
+  const rights = (
+    await agentRights(
+      db,
+      workspaceId,
+      rows.map((row) => row.id),
+    )
+  ).filter((right) => known.has(right.agentId));
   return {
     available: true,
-    computers: rows.map((row, index) => {
-      const holder = holders[index];
-      return {
-        id: row.id,
-        name: row.name,
-        number: index + 1,
-        state: computers.stateOf(row.id),
-        holderAgentId:
-          holder === undefined ? null : (names.get(holder) ?? null),
-        takenOver: computers.takenOver(row.id),
-        lastUsedAt: row.lastUsedAt.getTime(),
-        agentIds: rights.flatMap((right) =>
-          right.allowed.includes(row.id) ? [right.agentId] : [],
-        ),
-      };
-    }),
-    waiting: line.flatMap((id) => names.get(id) ?? []),
+    computers: rows.map((row, index) => ({
+      id: row.id,
+      name: row.name,
+      number: index + 1,
+      state: computers.stateOf(row.id),
+      asleepSince: row.asleepAt?.getTime() ?? null,
+      memoryMb: row.memoryMb,
+      sleepAfterMinutes: row.sleepAfterMinutes,
+      agents: rights
+        .filter((right) => right.allowed.includes(row.id))
+        .map((right) => agentInComputer(db, computers, row.id, right)),
+    })),
   };
 }
 
 /** The computer, if it belongs to a workspace the user is in. */
-function computerFor(db: Database, userId: string, computerId: string) {
+export function computerFor(db: Database, userId: string, computerId: string) {
   const row = db
     .select()
     .from(computer)
@@ -97,61 +92,122 @@ function computerFor(db: Database, userId: string, computerId: string) {
   return row;
 }
 
-/** The workspace's computers, shared by its agents in turn. */
+type Deps = {
+  db: Database;
+  vault: ReturnType<typeof createVault>;
+  computers: Computers | undefined;
+};
+
+/** Gives the computer to the agents ticked, takes it back from the others. */
+async function allowOnly(
+  deps: Deps,
+  input: { userId: string; workspaceId: string; computerId: string },
+  agentIds: readonly string[],
+): Promise<void> {
+  const { userId, workspaceId, computerId } = input;
+  const all = workspaceComputerIds(deps.db, workspaceId);
+  const known = knownAgents(deps.db, userId, workspaceId);
+  for (const right of await agentRights(deps.db, workspaceId, all)) {
+    const { agentId } = right;
+    const allowed = agentIds.includes(agentId);
+    // Someone else's personal agent was not on the list: it stays as it is.
+    if (!known.has(agentId)) continue;
+    if (allowed === right.allowed.includes(computerId)) continue;
+    await setComputerRight(deps, {
+      workspaceId,
+      computerId,
+      agentId,
+      allowed,
+      all,
+    });
+  }
+}
+
+async function configure(
+  deps: Deps & { computers: Computers },
+  input: { userId: string; workspaceId: string; computerId: string },
+  { name, memoryMb, sleepAfterMinutes, agentIds }: ComputerConfig,
+): Promise<void> {
+  // First: the spawner may refuse a size, and then nothing has changed.
+  await deps.computers.resize(input.computerId, memoryMb);
+  deps.db
+    .update(computer)
+    .set({ name, sleepAfterMinutes })
+    .where(eq(computer.id, input.computerId))
+    .run();
+  await allowOnly(deps, input, agentIds);
+}
+
+/** The workspace's computers, where its agents work side by side. */
 export function workspaceComputerRoutes(
   db: Database,
+  vault: ReturnType<typeof createVault>,
   computers: Computers | undefined,
 ) {
+  const deps = { db, vault, computers };
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/computers", async (context) => {
+      const { userId } = context.var;
       const workspaceId = context.req.param("ws");
-      requireMember(db, context.var.userId, workspaceId);
-      return context.json(await listComputers(db, computers, workspaceId));
+      requireMember(db, userId, workspaceId);
+      return context.json(
+        await listComputers(db, computers, { userId, workspaceId }),
+      );
+    })
+    .get("/workspaces/:ws/computer-usage", (context) => {
+      const { userId } = context.var;
+      const workspaceId = context.req.param("ws");
+      requireMember(db, userId, workspaceId);
+      const known = knownAgents(db, userId, workspaceId);
+      return context.json(usageOf(db, workspaceId, [...known]));
     })
     .post(
       "/workspaces/:ws/computers",
-      jsonBody(computerNameSchema),
+      jsonBody(computerConfigSchema),
       async (context) => {
+        const { userId } = context.var;
         const workspaceId = context.req.param("ws");
-        requireMember(db, context.var.userId, workspaceId);
+        requireMember(db, userId, workspaceId);
         const service = requireComputers(computers);
-        addComputer(db, workspaceId, context.req.valid("json").name);
+        const { agentIds, ...settings } = context.req.valid("json");
+        const computerId = addComputer(db, workspaceId, settings);
+        await allowOnly(deps, { userId, workspaceId, computerId }, agentIds);
         service.added(workspaceId);
         return context.json(
-          await listComputers(db, computers, workspaceId),
+          await listComputers(db, computers, { userId, workspaceId }),
           201,
         );
       },
     )
-    .patch("/computers/:id", jsonBody(computerNameSchema), async (context) => {
-      const row = computerFor(db, context.var.userId, context.req.param("id"));
-      db.update(computer)
-        .set({ name: context.req.valid("json").name })
-        .where(eq(computer.id, row.id))
-        .run();
-      return context.json(await listComputers(db, computers, row.workspaceId));
+    .put("/computers/:id", jsonBody(computerConfigSchema), async (context) => {
+      const { userId } = context.var;
+      const row = computerFor(db, userId, context.req.param("id"));
+      const { workspaceId } = row;
+      await configure(
+        { ...deps, computers: requireComputers(computers) },
+        { userId, workspaceId, computerId: row.id },
+        context.req.valid("json"),
+      );
+      return context.json(
+        await listComputers(db, computers, { userId, workspaceId }),
+      );
     })
     .delete("/computers/:id", async (context) => {
-      const row = computerFor(db, context.var.userId, context.req.param("id"));
-      await requireComputers(computers).remove(row.workspaceId, row.id);
-      return context.json(await listComputers(db, computers, row.workspaceId));
+      const { userId } = context.var;
+      const row = computerFor(db, userId, context.req.param("id"));
+      const { workspaceId } = row;
+      await requireComputers(computers).remove(workspaceId, row.id);
+      return context.json(
+        await listComputers(db, computers, { userId, workspaceId }),
+      );
     })
-    .post(
-      "/computers/:id/control",
-      jsonBody(computerControlSchema),
-      async (context) => {
-        const row = computerFor(
-          db,
-          context.var.userId,
-          context.req.param("id"),
-        );
-        const { action } = context.req.valid("json");
-        await controlComputer(requireComputers(computers), row.id, action);
-        return context.json(
-          await listComputers(db, computers, row.workspaceId),
-        );
-      },
-    );
+    .post("/computers/:id/sleep", async (context) => {
+      const { userId } = context.var;
+      const row = computerFor(db, userId, context.req.param("id"));
+      const { workspaceId } = row;
+      await requireComputers(computers).sleep(row.id);
+      return context.json(
+        await listComputers(db, computers, { userId, workspaceId }),
+      );
+    });
 }
-
-export { computerFor };

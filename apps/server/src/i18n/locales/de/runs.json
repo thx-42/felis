@@ -290,7 +290,7 @@
     "askOptions": "Antworten zum Ankreuzen, falls die Frage welche bietet; die Person kann auch selbst tippen",
     "showHtmlBody": "Der Inhalt von <body>: HTML, <style> und <script>; kein Netzwerkzugriff, außer Skripten und Styles von cdn.jsdelivr.net",
     "path": "Pfad auf deinem Computer; relativ zu deinem Home-Ordner",
-    "bash": "Führe einen Bash-Befehl auf deinem Computer aus (Debian, offener Internetzugang). Liefert die Ausgabe und den Exit-Code.",
+    "bash": "Führe einen Bash-Befehl auf deinem Computer aus (Debian, offener Internetzugang). Liefert die Ausgabe und den Exit-Code. Dein persönlicher Ordner gehört nur dir; `~/shared` teilen sich alle Agenten dieses Computers.",
     "readFile": "Lies eine Textdatei von deinem Computer (höchstens 1 MB).",
     "writeFile": "Schreibe eine Textdatei auf deinem Computer und lege dabei die nötigen Ordner an; eine vorhandene Datei wird ersetzt.",
     "exitCode": "Exit-Code {{code}}",

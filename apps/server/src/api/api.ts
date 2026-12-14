@@ -202,7 +202,7 @@ export function apiRoutes(
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.vault, deps.computers))
-    .route("/", workspaceComputerRoutes(db, deps.computers))
+    .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))

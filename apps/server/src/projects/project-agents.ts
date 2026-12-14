@@ -3,7 +3,7 @@ import { isGitMetadataPath, type Project } from "@felis/shared";
 import type { ComputerAccess } from "../computers/access.ts";
 import { createLeases, type Leases } from "../computers/leases.ts";
 import type { SpawnerLink } from "../computers/link.ts";
-import { running } from "../computers/service.ts";
+import { running } from "../computers/rows.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";

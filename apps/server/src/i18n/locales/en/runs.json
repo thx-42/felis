@@ -290,7 +290,7 @@
     "askOptions": "Answers to check, if the question has some; the human can also type",
     "showHtmlBody": "The content of <body>: HTML, <style> and <script>; no network, except scripts and styles from cdn.jsdelivr.net",
     "path": "Path inside your computer; relative to your home folder",
-    "bash": "Run a bash command on your computer (Debian, open internet). Returns the output and the exit code.",
+    "bash": "Run a bash command on your computer (Debian, open internet). Returns the output and the exit code. Your home folder is yours alone; `~/shared` is common to every agent of this computer.",
     "readFile": "Read a text file from your computer (at most 1 MB).",
     "writeFile": "Write a text file on your computer, creating its folders; replaces the file if it exists.",
     "exitCode": "exit code {{code}}",

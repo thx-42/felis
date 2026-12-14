@@ -1,30 +1,28 @@
-import type { Database } from "../db/database.ts";
-import { touchComputer } from "./rows.ts";
-
 /**
- * The screens humans have open: a computer being watched stays on, and is
- * given back to the agents (`onLastClosed`) when its last screen closes.
+ * The screens humans have open: an agent being watched stays awake, and gets
+ * its screen back (`onLastClosed`) when the last one closes.
  */
-export function createViewers(
-  db: Database,
-  onLastClosed: (computerId: string) => void,
-) {
+export function createViewers(deps: {
+  onOpen(seatId: string): void;
+  onClose(seatId: string): void;
+  onLastClosed(seatId: string): void;
+}) {
   const open = new Map<string, number>();
   return {
-    has: (computerId: string) => open.has(computerId),
+    has: (seatId: string) => open.has(seatId),
     /** Counts one screen, until the function returned is called. */
-    watch(computerId: string): () => void {
-      open.set(computerId, (open.get(computerId) ?? 0) + 1);
-      touchComputer(db, computerId);
+    watch(seatId: string): () => void {
+      open.set(seatId, (open.get(seatId) ?? 0) + 1);
+      deps.onOpen(seatId);
       return () => {
-        touchComputer(db, computerId);
-        const left = (open.get(computerId) ?? 1) - 1;
+        deps.onClose(seatId);
+        const left = (open.get(seatId) ?? 1) - 1;
         if (left > 0) {
-          open.set(computerId, left);
+          open.set(seatId, left);
           return;
         }
-        open.delete(computerId);
-        onLastClosed(computerId);
+        open.delete(seatId);
+        deps.onLastClosed(seatId);
       };
     },
   };

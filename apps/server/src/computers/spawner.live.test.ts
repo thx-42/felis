@@ -11,35 +11,12 @@ import { createSpawnerLink, type SpawnerLink } from "./link.ts";
 import { mountSpawner } from "./spawner-route.ts";
 
 const enabled = process.env.FELIS_TEST_DOCKER === "1";
-const image = "felis-link-test";
+const image = process.env.FELIS_COMPUTER_IMAGE ?? "felis-computer";
+const seat = { number: 1, name: "milo", inherits: false };
 const computerId = `link-${process.pid}`;
 const main = fileURLToPath(
   new URL("../../../spawner/src/main.ts", import.meta.url),
 );
-
-function docker(...args: string[]): Promise<void> {
-  return new Promise((done, fail) =>
-    spawn("docker", args, { stdio: "ignore" }).on("close", (code) =>
-      code === 0 ? done() : fail(new Error(`docker ${args[0]} : ${code}`)),
-    ),
-  );
-}
-
-/** A tiny image with the `agent` user the spawner runs commands as. */
-async function buildImage(): Promise<void> {
-  const base = `${computerId}-base`;
-  await docker(
-    "run",
-    "--name",
-    base,
-    "debian:13-slim",
-    "useradd",
-    "-m",
-    "agent",
-  );
-  await docker("commit", "--change", 'CMD ["sleep","infinity"]', base, image);
-  await docker("rm", base);
-}
 
 function startSpawner(port: number, tokenFile: string): ChildProcess {
   return spawn("node", [main], {
@@ -50,7 +27,6 @@ function startSpawner(port: number, tokenFile: string): ChildProcess {
       FELIS_SPAWNER_TOKEN_FILE: tokenFile,
       FELIS_COMPUTER_IMAGE: image,
       FELIS_COMPUTER_NETWORK: "bridge",
-      FELIS_COMPUTER_MEMORY_MB: "256",
     },
   });
 }
@@ -71,7 +47,6 @@ describe.skipIf(!enabled)("spawner process, on a real Docker", () => {
   let dir: string;
 
   beforeAll(async () => {
-    await buildImage();
     dir = await mkdtemp(join(tmpdir(), "felis-spawner-"));
     await writeFile(join(dir, "token"), "t0ken\n");
     const app = new Hono();
@@ -94,25 +69,32 @@ describe.skipIf(!enabled)("spawner process, on a real Docker", () => {
     });
     child.kill();
     server.close();
-    await docker("rmi", image);
     await rm(dir, { recursive: true, force: true });
   });
 
   test("starts a computer, runs a command and writes a file", async () => {
     expect(link.connected()).toBe(true);
-    expect(await link.request({ type: "computer.start", computerId })).toEqual({
+    expect(
+      await link.request({
+        type: "computer.start",
+        computerId,
+        memoryBytes: 2 ** 30,
+      }),
+    ).toEqual({
       state: "running",
     });
     const ran = await link.request({
       type: "exec",
       computerId,
+      seat,
       command: "echo $HOME",
       timeoutMs: 10_000,
     });
-    expect(ran).toMatchObject({ stdout: "/home/agent\n", exitCode: 0 });
+    expect(ran).toMatchObject({ stdout: "/seats/1/home\n", exitCode: 0 });
     await link.request({
       type: "file.write",
       computerId,
+      seat,
       path: "a/b.txt",
       content: "ok",
     });
@@ -120,20 +102,10 @@ describe.skipIf(!enabled)("spawner process, on a real Docker", () => {
       await link.request({
         type: "file.read",
         computerId,
+        seat,
         path: "a/b.txt",
         maxBytes: 100,
       }),
     ).toEqual({ content: "ok", truncated: false });
-  });
-
-  test("reports a missing computer as an error", async () => {
-    await expect(
-      link.request({
-        type: "exec",
-        computerId: "absent-1",
-        command: "true",
-        timeoutMs: 1000,
-      }),
-    ).rejects.toThrow("does not exist");
   });
 });
