@@ -6,13 +6,17 @@ import {
   dmsSchema,
   messagesSchema,
   sidebarSchema,
+  workflowGraphSchema,
 } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { MockLanguageModelV4 } from "ai/test";
+import { and, eq, notInArray } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { agent, member, run, schedule } from "../db/schema.ts";
+import { listSessions } from "../chat/sessions.ts";
+import { agent, member, run, schedule, user } from "../db/schema.ts";
 import { createGroup, readOrg, setPlace } from "../org/org-store.ts";
 import { memberByHandle } from "../proactive/nodes/member-lookup.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
+import { workspaceIssues } from "../proactive/workflow-checks.ts";
 import { scriptedModel, stallingModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -100,6 +104,116 @@ test("what it was doing stops, and it answers no more", async () => {
     await json(`/api/threads/${threadId}/messages`),
   );
   expect(messages.map((one) => one.bodyMd)).toContain("Tu es là ?");
+});
+
+/** Both agents named in the room's conversation, and the runs that follow. */
+async function nameBoth(first: string, second: string) {
+  const { rooms } = sidebarSchema.parse(
+    await json(`/api/workspaces/${ws}/sidebar`),
+  );
+  const threadId = rooms[0]?.mainThreadId ?? "";
+  const before = server.db.select({ id: run.id }).from(run).all();
+  const posted = await server.browser.post(
+    `/api/threads/${threadId}/messages`,
+    { bodyMd: "Comparez.", mentions: { members: [first, second] } },
+  );
+  expect(posted.status, await posted.text()).toBe(201);
+  return () =>
+    server.db
+      .select({ agent: run.agentMemberId, status: run.status })
+      .from(run)
+      .where(
+        and(
+          eq(run.threadId, threadId),
+          notInArray(
+            run.id,
+            before.map((one) => one.id),
+          ),
+        ),
+      )
+      .orderBy(run.id)
+      .all();
+}
+
+test("deleted while it waits for its turn, it never takes it", async () => {
+  const felix = await addAgent("felix");
+  const gate = Promise.withResolvers<void>();
+  const answer = scriptedModel(["Voilà."]);
+  model = () =>
+    new MockLanguageModelV4({
+      doStream: async (options) => {
+        await gate.promise;
+        return answer.doStream(options);
+      },
+    });
+  const runs = await nameBoth(felix, seatOf(agentId));
+  await remove(agentId);
+  gate.resolve();
+  await server.runs.idle();
+  expect(runs()).toEqual([{ agent: felix, status: "done" }]);
+});
+
+test("deleted while it answers, the next in line answers all the same", async () => {
+  const [moka, felix] = [seatOf(agentId), await addAgent("felix")];
+  model = () => stallingModel("Je commence");
+  const runs = await nameBoth(moka, felix);
+  model = () => scriptedModel(["Voilà."]);
+  await remove(agentId);
+  await server.runs.idle();
+  expect(runs()).toEqual([
+    { agent: moka, status: "cancelled" },
+    { agent: felix, status: "done" },
+  ]);
+});
+
+test("its private conversation leaves the sessions, its workflow is refused", async () => {
+  const threadId = await openDm();
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Coucou",
+  });
+  await server.runs.idle();
+  const userId = server.db.select().from(user).get()?.id ?? "";
+  const listed = () =>
+    listSessions(server.db, userId, ws).some(
+      (one) => one.threadId === threadId,
+    );
+  const graph = workflowGraphSchema.parse({
+    nodes: [
+      { id: "hourly", type: "schedule", config: { cron: "0 * * * *" } },
+      {
+        id: "act",
+        type: "agent",
+        config: { agent: "moka", instructions: "Résume.", input: "Rien." },
+      },
+    ],
+    edges: [{ from: "hourly", to: "act" }],
+  });
+  const issues = () => workspaceIssues(server.db, ws, graph, "fr");
+  expect([listed(), issues().length]).toEqual([true, 0]);
+  await remove(agentId);
+  expect([listed(), issues().length]).toEqual([false, 1]);
+});
+
+test("a personal agent taken back sits in the workspaces made meanwhile", async () => {
+  const userId = server.db.select().from(user).get()?.id ?? "";
+  server.db
+    .update(agent)
+    .set({ ownerUserId: userId })
+    .where(eq(agent.id, agentId))
+    .run();
+  await remove(agentId);
+  const made = await server.browser.post("/api/workspaces", {
+    name: "Bureau",
+    icon: "",
+    locale: "fr",
+    timezone: "Europe/Paris",
+  });
+  expect(made.status).toBeLessThan(300);
+  const seats = () =>
+    server.db.select().from(member).where(eq(member.agentId, agentId)).all();
+  expect(seats()).toHaveLength(1);
+  expect((await undo()).status).toBe(204);
+  expect(seats()).toHaveLength(2);
 });
 
 test("its group and its reports pass to someone else", async () => {

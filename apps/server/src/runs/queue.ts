@@ -1,9 +1,10 @@
 import { eq } from "drizzle-orm";
 import { mayAnswer } from "../agents/personal-guard.ts";
+import { retired } from "../agents/retired.ts";
 import { tryOn } from "../agents/try-on.ts";
 import { writersIn } from "../chat/access.ts";
 import { turnSignal } from "../computers/turn-signal.ts";
-import { agent, agentGroup, channel, member, thread } from "../db/schema.ts";
+import { agentGroup, channel, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -19,6 +20,9 @@ import { releaseHeld } from "./held.ts";
 import { createHeldAnswers } from "./held-answers.ts";
 import { createJob, jobOf, type RunServiceDeps } from "./job.ts";
 import { resumeRun } from "./pause.ts";
+
+/** « kept »: those waiting behind a stopped run answer all the same. */
+export type Line = "kept";
 
 type Active = { job: Job; controller: AbortController; done: Promise<void> };
 
@@ -116,17 +120,6 @@ function principal(db: RunServiceDeps["db"], threadId: string): string[] {
   return lead ? [lead] : [];
 }
 
-/** A retired agent keeps its messages and answers no more (D-085). */
-export function retired(db: RunServiceDeps["db"], memberId: string): boolean {
-  const row = db
-    .select({ at: agent.retiredAt })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, memberId))
-    .get();
-  return row?.at != null;
-}
-
 /** Those named, else the principal, among those in the channel. */
 function answering(
   db: RunServiceDeps["db"],
@@ -182,9 +175,17 @@ function ended(deps: RunServiceDeps, job: Job): void {
   deps.onJobEnded?.(job);
 }
 
-/** Takes the agent next in line in the thread, in order (D-048). */
-function takeFirst(queues: Map<string, string[]>, threadId: string) {
-  const [agent, ...rest] = queues.get(threadId) ?? [];
+/**
+ * Takes the agent next in line in the thread, in order (D-048), past those
+ * deleted while they waited (D-240).
+ */
+function takeFirst(
+  db: RunServiceDeps["db"],
+  queues: Map<string, string[]>,
+  threadId: string,
+) {
+  const line = queues.get(threadId) ?? [];
+  const [agent, ...rest] = line.filter((one) => !retired(db, one));
   if (rest.length > 0) queues.set(threadId, rest);
   else queues.delete(threadId);
   return agent;
@@ -214,7 +215,7 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
   /** Starts the next agent in line, unless a goal's turn took the thread. */
   function next(threadId: string): void {
     if (active.has(threadId) || held.release(threadId, resume)) return;
-    const agent = takeFirst(followUps, threadId);
+    const agent = takeFirst(deps.db, followUps, threadId);
     if (agent !== undefined) start(threadId, agent);
   }
 
@@ -267,9 +268,9 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     runningIn: (threadId: string) => active.get(threadId)?.job.runId,
     /** Resolves once the thread's current run stopped. */
     stopped: async (threadId: string) => active.get(threadId)?.done,
-    async cancel(threadId: string, runId: string): Promise<void> {
+    async cancel(threadId: string, runId: string, line?: Line): Promise<void> {
       if (active.get(threadId)?.job.runId !== runId) return;
-      followUps.delete(threadId);
+      if (line !== "kept") followUps.delete(threadId);
       await stop(active.get(threadId));
     },
     idle: () => allStopped(active),

@@ -53,5 +53,5 @@ export async function removeAgent(
     },
   );
   // Retired first: nothing starts again behind the runs being stopped.
-  for (const id of openRuns(db, row.id)) await runs.cancel(id);
+  for (const id of openRuns(db, row.id)) await runs.dismiss(id);
 }

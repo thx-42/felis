@@ -31,6 +31,7 @@
     "cardApplied": "Ce projet a déjà été créé depuis cette carte. Ouvre-le depuis la liste des projets.",
     "previewUnavailable": "L’aperçu n’est pas disponible : Felis n’est pas servi depuis cette machine et aucun domaine d’aperçu n’est réglé. Déclare FELIS_PREVIEW_DOMAIN (voir docs/exposer.md).",
     "sessionEnded": "Cette session est déjà terminée : ouvre-en une nouvelle.",
+    "sessionAgentGone": "Cet agent a été supprimé. Ouvre une nouvelle session et choisis un autre agent.",
     "sessionAgentNoRight": "Cet agent ne peut pas modifier le projet. Donne-lui le droit de modifier dans les réglages du projet, puis recommence.",
     "sessionNoBranch": "Cette session travaille sur la branche courante : il n’y a rien à fusionner.",
     "sessionNotOnBase": "Le dépôt n’est plus sur la branche {{base}}. Reviens sur {{base}} (barre Git ou terminal), puis fusionne.",

@@ -31,6 +31,7 @@
     "cardApplied": "此项目已从此卡片创建。请从项目列表中打开。",
     "previewUnavailable": "预览不可用：Felis 并非由此机器提供，且未设置预览域名。请设置 FELIS_PREVIEW_DOMAIN（见 docs/exposer.md）。",
     "sessionEnded": "此会话已结束：请新建一个会话。",
+    "sessionAgentGone": "此智能体已被删除。请新建会话并选择其他智能体。",
     "sessionAgentNoRight": "此智能体无权编辑项目。请在项目设置中授予其编辑权限，然后重试。",
     "sessionNoBranch": "此会话在当前分支上工作：没有可合并的内容。",
     "sessionNotOnBase": "仓库已不在 {{base}} 上。请切换回 {{base}}（Git 栏或终端），然后合并。",

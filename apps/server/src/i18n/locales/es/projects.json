@@ -31,6 +31,7 @@
     "cardApplied": "Este proyecto ya se creó a partir de esta tarjeta. Ábrelo desde la lista de proyectos.",
     "previewUnavailable": "La vista previa no está disponible: Felis no se sirve desde esta máquina y no hay ningún dominio de vista previa configurado. Configura FELIS_PREVIEW_DOMAIN (consulta docs/exposer.md).",
     "sessionEnded": "Esta sesión ya ha terminado: inicia una nueva.",
+    "sessionAgentGone": "Este agente fue eliminado. Abre una nueva sesión y elige otro agente.",
     "sessionAgentNoRight": "Este agente no puede editar el proyecto. Dale el derecho de edición en los ajustes del proyecto y vuelve a intentarlo.",
     "sessionNoBranch": "Esta sesión trabaja en la rama actual: no hay nada que fusionar.",
     "sessionNotOnBase": "El repositorio ya no está en {{base}}. Vuelve a {{base}} (barra de Git o terminal) y luego fusiona.",

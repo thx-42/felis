@@ -14,6 +14,7 @@ import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { createAgent } from "./create-agent.ts";
+import { insertSeat, workspacesOf } from "./seat.ts";
 
 type Change = typeof agentChange.$inferSelect;
 type Where = { db: Database; dataDir: string; workspaceId: string };
@@ -81,6 +82,17 @@ async function createFrom(
   return created.id;
 }
 
+/** A personal agent back among those its human joined meanwhile (D-112). */
+function seatEverywhere(db: Database, row: typeof agent.$inferSelect): void {
+  const { ownerUserId, id } = row;
+  if (ownerUserId === null) return;
+  db.transaction((tx) => {
+    for (const workspaceId of workspacesOf(tx, ownerUserId)) {
+      if (!seatAt(db, id, workspaceId)) insertSeat(tx, workspaceId, id);
+    }
+  });
+}
+
 /** Out of the lists, the org chart and the schedule, or back in them. */
 async function setRetired(
   where: Where,
@@ -93,6 +105,7 @@ async function setRetired(
     .where(eq(agent.id, row.id))
     .run();
   if (retired) leaveOrg(db, row.id);
+  else seatEverywhere(db, row);
   const seat = seatAt(db, row.id, row.workspaceId);
   if (!seat) return;
   const target = { workspaceId: row.workspaceId, memberId: seat.id };
