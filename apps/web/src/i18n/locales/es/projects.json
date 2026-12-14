@@ -418,7 +418,7 @@
       "close": "Cerrar el panel",
       "tooSmall": "Este panel es demasiado pequeño para dividirlo: agrándalo primero.",
       "replaced": "Ya no hay sitio: el panel «{{from}}» ahora es «{{to}}».",
-      "noVm": "No hay ningún ordenador en este espacio de trabajo.",
+      "noVm": "Ningún agente usa un ordenador en este momento.",
       "noReview": "Los cambios se ven en una conversación de código.",
       "kind": {
         "chat": "Conversación",

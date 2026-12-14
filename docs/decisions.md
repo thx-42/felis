@@ -3401,3 +3401,138 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   chercher et d'installer : l'attente des agents et les écrans sont les mêmes que sous Docker.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
+
+## D-238 — Passer d'un workspace à un autre sans clignotement (2026-12-14)
+
+Demande de Teo : une transition entre workspaces, et plus d'éléments qui bougent ou se rechargent en cliquant sur
+une icône, même plusieurs fois.
+
+- **Constat** : l'icône menait à une page de passage (« Ouverture du premier fil… ») qui redirigeait vers le fil. Tout
+  se démontait à chaque clic, et des clics rapprochés pouvaient y rester bloqués.
+- **L'icône ouvre directement la conversation.** Le fil se charge dès le survol ; la page quittée reste affichée
+  jusqu'à ce que la suivante soit prête, 400 ms au plus. Recliquer sur la conversation ouverte ne fait rien.
+- **Fondu sur place** de 240 ms, par les View Transitions du navigateur et le routeur : aucune dépendance. Il vaut pour
+  tout changement de workspace (icône, onglet, recherche) et entre un workspace et les messages privés, pas à
+  l'intérieur d'un workspace ni d'un message privé à l'autre. Rien si le système demande moins d'animations, ni dans
+  un navigateur qui ne sait pas typer ses transitions.
+
+## D-239 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
+
+- **Constat** : dans l'app Mac, l'écran restait sur « connexion ». Le `spawner` y tourne hors de Docker (D-201) et
+  joignait le port VNC par le nom du conteneur, qui n'existe que sur le réseau des ordinateurs.
+- **Choix** : un relais lancé dans l'ordinateur par `docker exec` joint `127.0.0.1:5900`, comme l'écran des projets
+  (D-157) et les aperçus (D-170). Le même chemin sert au serveur et au Mac. Il est en Node, déjà présent dans
+  l'image : les ordinateurs existants n'ont pas à être recréés.
+- **Écarté** : publier le port VNC sur le Mac. Il est sans mot de passe, donc ouvert à tout programme du Mac.
+- **Extinction** : un ordinateur dont un écran est ouvert ne s'éteint plus tout seul. Les 15 minutes d'inactivité
+  comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
+- **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
+  lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
+
+## D-240 — Supprimer un agent (2026-12-14)
+
+Demande de Teo. D-085 savait retirer un agent, mais seul un agent chef pouvait le faire, et l'interface continuait de
+le proposer partout.
+
+- **Supprimer = retirer** (`agent.retired_at`), pour les mêmes raisons : ses messages restent lisibles, avec son nom et
+  sa tête. `DELETE /api/agents/:id`, ouvert à qui peut modifier l'agent ; un agent personnel, à son propriétaire seul.
+- **Son travail s'arrête** : il est d'abord retiré, puis ses runs en cours ou en attente sont annulés, dans tous ses
+  workspaces ; ceux qui attendaient leur tour derrière lui répondent quand même. Un nœud de workflow qui le nomme
+  échoue, et un workflow qui le nomme ne s'active plus.
+- **Goals** : un goal où il avait une part se met en pause ; la page du goal propose de confier cette part à un autre,
+  qui reprend dans un fil à lui avec toute la discussion du goal.
+- **Organigramme** : il en sort. Son groupe passe au membre suivant, ceux qui lui rendaient compte remontent à son chef.
+  Vaut aussi pour un retrait fait par un chef.
+- **Listes** : l'API garde les agents supprimés parmi les membres, marqués `retired` (le chat a besoin de leur nom) ; les
+  listes où l'on choisit passent par `stillHere()`. Ses conversations privées quittent la liste.
+- **Annuler** : la suppression s'écrit dans `agent_change`, avec l'humain comme auteur, et s'annule depuis
+  l'historique de la page Équipe. L'agent revient avec ses conversations et son heartbeat, mais sans sa place.
+- **Salons qu'il animait** : ils n'ont plus de répondant par défaut ; la confirmation les nomme, sans choisir à la
+  place de l'humain.
+- **Limite** : son handle reste pris, car il nomme encore ses messages et son fichier.
+
+## D-241 — Un artefact se crée sur sa page, pas dans les messages privés (2026-12-14)
+
+Demande de Teo : créer depuis « Artefacts » envoyait un message privé à l'agent et emmenait dans la conversation.
+Remplace le « Demander » et le « Design vierge » de D-236.
+
+- **Une page par création** : `/w/<workspace>/artifacts/<conversation>`. La conversation à gauche, l'artefact à droite dès sa
+  première version, et avant elle où en est l'agent (il prépare, il attend une réponse). Sur téléphone, l'un ou l'autre.
+  La colonne du workspace s'efface, comme dans l'espace Code : un design a besoin de la largeur.
+- **Le fil reste un fil privé avec l'agent** (mêmes droits, mêmes outils, visibilité « privé » à la naissance), marqué
+  `thread.for_artifact` : absent des messages privés, de leurs non-lus et des sessions. Son ancienne adresse
+  (`/t/<fil>`, celle des notifications) mène à la page.
+- **Une demande sans artefact encore** est une vignette « En cours » ou « À continuer » sur la page « Artefacts ». On peut
+  l'abandonner, ce qui supprime sa conversation.
+- **Supprimer** le dernier artefact d'une de ces conversations la supprime aussi, et le dit : plus aucune page ne la
+  montrerait. Si un autre membre le supprime, elle reste à son auteur.
+- **Modifier un de ses messages** ouvre une suite : l'artefact la suit, et l'ancienne conversation ne s'affiche plus.
+  Elle n'est effacée qu'avec la suite, qui lit encore son début.
+- **Fichiers joints** : ceux d'une conversation privée sont effacés avec elle. Sans leur fil, ils devenaient lisibles
+  par tout le workspace.
+- Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
+  avant cette version restent dans les messages privés.
+
+## D-242 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
+
+Demande de Teo : que plusieurs agents se servent du même ordinateur sans se gêner, pour consommer moins ; voir
+quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées par agent acceptées par Teo.
+
+- **Mesures** (Mac de Teo, 3 agents, la même page ouverte, une mesure par cas) : 3 ordinateurs 1 027 Mo ; 1 ordinateur
+  avec 3 utilisateurs et 3 Chromium 961 Mo ; 1 Chromium avec 3 sessions 785 Mo. Un ordinateur vide prend 60 Mo :
+  c'est le navigateur qui coûte (300 Mo, et souvent 20 % d'un cœur au repos).
+- **Choix** : deux utilisateurs Unix par agent dans l'ordinateur, l'un pour ses fichiers et son terminal, l'autre pour
+  son navigateur et ses serveurs MCP (la séparation de D-068 reste vraie). Chacun a son écran (Xvfb avec
+  `Xauthority`) et son VNC sur un socket Unix à lui, joint par `docker exec` (D-239) : un agent ne voit pas l'écran
+  d'un autre. Un dossier commun reste partagé. Remplace le « partage assumé » et le bail exclusif de D-098.
+- **L'économie vient du sommeil** : navigateur fermé après 2 minutes sans usage (5 avant), bureau lancé au besoin,
+  nombre d'agents éveillés limité par la mémoire. Un agent dort seul ; l'ordinateur dort quand tous dorment. Geler les
+  pages inactives, prévu d'abord, est abandonné : fermer plus tôt gagne plus, sans page figée à l'écran.
+- **Jamais fermé sous les yeux** : un navigateur reste ouvert tant que l'agent travaille, qu'un humain regarde, ou
+  que l'agent attend une réponse (une heure au plus) : la page où il demande de se connecter doit encore être là.
+- **Places** : `(mémoire − 256 Mo) / 330 Mo` par ordinateur, soit 5 pour les 2 Go par défaut. Sans place, l'agent
+  inutilisé depuis le plus longtemps s'endort ; si tous travaillent, le suivant attend.
+- **Numéro de place jamais réattribué** : un nouvel agent ne retrouve pas les fichiers d'un agent supprimé.
+- **Reprise** : l'ancien volume des fichiers devient le dossier commun ; les connexions partagées sont copiées chez
+  chaque agent qui avait le droit, une seule fois. « Réinitialiser » disparaît : on supprime l'ordinateur.
+- **Frontière** : un ordinateur ne sert qu'un workspace. Des utilisateurs Unix isolent moins bien que des conteneurs
+  (même noyau, même réseau local).
+- **Écarté** : un seul Chromium pour tous (24 % de mémoire en moins, mais une panne les touche tous et leurs
+  connexions sont moins bien séparées) ; un seul bureau partagé, comme OpenBot. Son code, sous licence non
+  commerciale, n'est pas repris.
+- **Usage** : temps, mémoire et calcul relevés par utilisateur Unix pendant l'éveil, additionnés par agent et par jour.
+  Le temps affiché est celui du travail, pas de l'éveil. Relevé toutes les 15 s, pour 0,35 % d'un cœur.
+- **« Ton ordinateur », c'est d'abord le navigateur** (retour de Teo après essai) : un agent à qui on disait d'utiliser
+  son ordinateur lançait `curl`, sans rien montrer. Les consignes disent maintenant ce qu'est l'ordinateur et quand
+  prendre le navigateur ; sans navigateur, l'agent le signale. Un agent créé depuis une carte de conversation recevait
+  un ordinateur sans navigateur : corrigé.
+- **Après relecture (2026-12-14)** : ce qu'un agent copie, déplace ou clone vers le dossier commun y est modifiable par
+  les autres (ACL par défaut posée sur son dossier, qui reste fermé ; `~/.ssh` à part). Git accepte les dépôts du
+  dossier commun, quel qu'en soit l'auteur. Les anciens chemins mènent toujours aux fichiers : `/home/agent` pointe
+  vers le dossier commun, et un agent qui hérite trouve des liens dans son dossier.
+- **Arrêté sans felis** : le `spawner` n'annonce les états qu'à sa connexion. Un relevé d'usage qui échoue fait donc
+  relire l'état ; un ordinateur trouvé arrêté est endormi, et redémarre au besoin suivant.
+- **Droit relu au réveil** : un agent à qui on retire l'ordinateur pendant qu'un humain tient son écran n'y agit plus.
+- **Processeurs** : la limite (2 par défaut) est ramenée à ce que la machine possède ; Docker refuse davantage.
+- **Passage essayé sur une copie de l'instance de Teo (2026-12-14)** : fichiers identiques avant et après, une place par
+  agent autorisé. Deux défauts corrigés : une place déjà créée reçoit aussi le droit de partage ; les migrations 0084 et
+  0085 gardent dans le journal leur date d'origine, et 0083 une date plus tardive, sinon une base qui avait essayé la
+  tranche avant sa fusion ne s'ouvrait plus. Drizzle n'applique que ce qui est plus récent que sa dernière migration.
+
+## D-243 — Licence : AGPL-3.0, avec une exception pour le Claude Agent SDK (2026-12-14)
+
+Demande de Teo : une licence open source maintenant, et garder la possibilité d'une licence professionnelle payante
+plus tard, pour financer le projet.
+
+- **Décision** : `AGPL-3.0-only`. Tout le monde peut utiliser Felis, y compris en entreprise, le lire et le modifier.
+  Qui propose une version modifiée à d'autres, même à travers le réseau, doit en publier le code.
+- **Pourquoi elle** : c'est la licence open source qui laisse une raison d'acheter une licence commerciale (ne pas
+  publier ses modifications). Sous MIT ou Apache-2.0, n'importe qui pourrait vendre Felis en service sans rien rendre.
+  Écartées : BSL et « Sustainable Use », qui ne sont pas open source, alors que le site l'annonce.
+- **« only » et non « or later »** : les conditions ne changent pas sans nous.
+- **Exception** (`LICENSE-EXCEPTION.md`, article 7) : le Claude Agent SDK n'est pas libre (D-040). Sans elle,
+  redistribuer Felis avec lui serait ambigu. `LICENSE` reste le texte officiel, pour être reconnu par les outils.
+- **Garder la possibilité de vendre** : Teo est aujourd'hui le seul auteur, donc libre de proposer une seconde licence.
+  Avant d'accepter une contribution extérieure, il faut un accord de contribution (CLA) qui le permette encore. Les
+  dépendances AGPL et GPL restent exclues (règle 1) : elles interdiraient cette seconde licence.
+- **Limite** : une version publiée sous AGPL le reste ; un changement ne vaut que pour les suivantes.

@@ -177,8 +177,8 @@ export async function createsFromThePage(world: World): Promise<void> {
   await button(page, "Design").click();
   await shot(page, "artifacts-create-design");
   await page.getByRole("button", { name: /^Téléphone Vierge/ }).click();
-  const editor = artifactWindow(page, "Design téléphone");
-  await editor.waitFor();
+  await page.waitForURL(/\/artifacts\/[^/]+$/);
+  const editor = page;
   // The editor changes it like any other design: a text makes version 2.
   await editor.getByRole("button", { name: "Texte", exact: true }).click();
   await editor.getByRole("button", { name: "Plan 1", exact: true }).click();
@@ -186,16 +186,55 @@ export async function createsFromThePage(world: World): Promise<void> {
     .getByRole("button", { name: /^Version affichée : Version 2 · / })
     .waitFor();
   await shot(page, "artifacts-blank-design");
-  await page.keyboard.press("Escape");
-  await editor.waitFor({ state: "detached" });
 
   await toPage();
-  fake.queue({ chunks: ["Je prépare ta page."] });
+  fake.queue({ chunks: ["Combien de questions ?"] });
   await picks(page, "Créé par", /Pixel/);
   await page.getByRole("button", { name: /^Quiz / }).click();
   await page
     .getByRole("textbox", { name: "Décris ce que tu veux créer" })
     .press("Enter");
-  await answered(page, "Je prépare ta page.");
+  // Its own page, where the agent may ask before there is anything to show.
+  await page.waitForURL(/\/artifacts\/[^/]+$/);
+  await answered(page, "Combien de questions ?");
   await conversation(page).getByText("Crée une application :").waitFor();
+  await sees(page, "Rien à afficher pour l'instant");
+  await shot(page, "artifacts-making");
+  await comesBackToIt(world);
+}
+
+/** Left unfinished, it waits among the artifacts, then shows on its page. */
+async function comesBackToIt({ page, fake }: World): Promise<void> {
+  await page.getByRole("link", { name: "Retour aux artefacts" }).click();
+  await sees(page, "À continuer");
+  await shot(page, "artifacts-to-continue");
+  await page.getByRole("link", { name: /^Un quiz de dix questions/ }).click();
+  const quiz = `<!doctype html><title>Quiz</title><body><h1>Dix questions</h1></body>`;
+  fake.queue(
+    {
+      chunks: [],
+      tool: {
+        name: "begin_artifact",
+        input: { title: "Quiz", kind: "app", plan: "Dix questions." },
+      },
+    },
+    {
+      chunks: [],
+      tool: {
+        name: "create_artifact",
+        input: {
+          title: "Quiz",
+          files: [{ path: "index.html", content: quiz }],
+        },
+      },
+    },
+    { chunks: ["Le quiz est prêt."] },
+  );
+  await write(page, "Dix questions.");
+  await answered(page, "Le quiz est prêt.");
+  await page
+    .frameLocator('iframe[title="Quiz"]')
+    .getByText("Dix questions")
+    .waitFor();
+  await shot(page, "artifacts-made");
 }

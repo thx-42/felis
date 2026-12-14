@@ -12,7 +12,7 @@ import type { Logger } from "pino";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
 import { substituteVaultRefs } from "../vault/substitute.ts";
-import type { McpPoolDeps, McpTarget } from "./pool.ts";
+import type { McpPoolDeps, McpSeat, McpTarget } from "./pool-types.ts";
 import type { ProcessTransport } from "./process-transport.ts";
 
 /** A local server such as an `npx -y` one may take a while to start. */
@@ -29,15 +29,15 @@ export type OpenedConnection = {
 export async function openConnection(input: {
   target: McpTarget;
   deps: McpPoolDeps;
-  computerId: string | undefined;
+  place: McpSeat | undefined;
 }): Promise<OpenedConnection> {
-  const { target, deps, computerId } = input;
+  const { target, deps, place } = input;
   const config = target.server.config;
   if (config.kind === "remote") return openRemote(target, deps, config);
-  if (computerId === undefined) {
-    throw new Error("A local MCP server needs the id of its computer.");
+  if (place === undefined) {
+    throw new Error("A local MCP server needs a seat in a computer.");
   }
-  return openLocal(target, deps, config, computerId);
+  return openLocal(target, deps, config, place);
 }
 
 function readVersion(): string {
@@ -234,12 +234,13 @@ async function openLocal(
   target: McpTarget,
   deps: McpPoolDeps,
   config: McpLocalConfig,
-  computerId: string,
+  place: McpSeat,
 ): Promise<OpenedConnection> {
   const secrets = new Set<string>();
   const env = resolvedValues(target.workspaceId, config.env, deps, secrets);
   const transport = deps.openProcess({
-    computerId,
+    computerId: place.computerId,
+    seat: place.seat,
     command: [config.command, ...config.args],
     env,
   });

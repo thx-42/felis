@@ -42,6 +42,7 @@
   "reopen": "Überarbeitung anfordern",
   "reopenNote": "Was fehlt oder sich ändern muss",
   "relaunch": "Neu starten",
+  "goneAgent": "{{name}} ist nicht mehr da. Wähle, wer die Arbeit übernimmt.",
   "heldTurns": "Die Turns sind aufgebraucht, bevor das Goal erreicht ist. Füge welche hinzu, um weiterzumachen, oder halte es an.",
   "heldError": "Das Goal ist nach mehreren Fehlern pausiert: {{error}}",
   "state": {

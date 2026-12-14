@@ -5,6 +5,7 @@ import { AgentTools } from "../settings/mcp/agent-tools.tsx";
 import { Field } from "./agent-identity.tsx";
 import type { AgentTab } from "./agent-tabs.tsx";
 import { DelegatesSettings } from "./delegates-settings.tsx";
+import { DeleteAgent } from "./delete-agent.tsx";
 import { EffortPicker } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
 import { ModelPicker } from "./model-picker.tsx";
@@ -44,6 +45,7 @@ function ProfilePanel({ detail, form, update }: FieldsProps) {
         maxLength={120}
       />
       <PersonalSettings detail={detail} />
+      <DeleteAgent detail={detail} />
     </>
   );
 }

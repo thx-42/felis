@@ -4,7 +4,6 @@ import { dispatch, type Openers } from "./dispatch.ts";
 import type { DockerDriver } from "./docker-driver.ts";
 import type { GitBridges } from "./git-bridge.ts";
 import type { HostBridge } from "./host-bridge.ts";
-import { openScreen } from "./screen.ts";
 
 export type Log = (message: string, detail?: unknown) => void;
 
@@ -76,11 +75,12 @@ type Link = {
 function onMessage(socket: WebSocket, link: Link) {
   const { driver, log } = link;
   const openers: Openers = {
-    screen: ({ computerId, sessionId }) =>
-      openScreen({
+    screen: ({ computerId, seat, sessionId }) =>
+      driver.openScreen({
         spawnerUrl: link.url,
         token: link.token,
         computerId,
+        seat,
         sessionId,
       }),
     process: (request) =>
@@ -88,6 +88,8 @@ function onMessage(socket: WebSocket, link: Link) {
         spawnerUrl: link.url,
         token: link.token,
         computerId: request.computerId,
+        seat: request.seat,
+        desktop: request.desktop,
         sessionId: request.sessionId,
         command: request.command,
         env: request.env,

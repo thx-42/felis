@@ -2,6 +2,7 @@ import type { PlannedEvent } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -75,7 +76,7 @@ export function EventDialog({
       <fieldset disabled={!mine} className="flex flex-col gap-3">
         <EventFields
           draft={draft}
-          agents={members.filter(
+          agents={stillHere(members).filter(
             (member) => member.kind === "agent" && !member.theirs,
           )}
           onChange={setDraft}

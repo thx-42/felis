@@ -82,11 +82,23 @@ export function useArtifactFiles(id: string, version: number, enabled = true) {
   });
 }
 
-export function useArtifacts(workspaceId: string) {
+export function useArtifacts(
+  workspaceId: string | undefined,
+  /** Read again on arrival, however recent the last answer is. */
+  { fresh = false } = {},
+) {
   return useQuery({
     queryKey: ["artifacts", workspaceId],
+    enabled: workspaceId !== undefined,
+    refetchOnMount: fresh ? "always" : true,
     queryFn: () =>
-      api(`/api/workspaces/${one(workspaceId)}/artifacts`, artifactListSchema),
+      api(
+        `/api/workspaces/${one(workspaceId ?? "")}/artifacts`,
+        artifactListSchema,
+      ),
+    // One being made turns into an artifact without this page being told.
+    refetchInterval: (query) =>
+      query.state.data?.making.some((entry) => entry.working) ? 5_000 : false,
   });
 }
 

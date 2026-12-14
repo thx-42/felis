@@ -85,6 +85,7 @@ test("sends a request and returns the spawner's checked result", async () => {
   const result = await link.request({
     type: "exec",
     computerId: "c1",
+    seat: { number: 1, name: "milo", inherits: false },
     command: "echo hi",
     timeoutMs: 1000,
   });
@@ -127,11 +128,11 @@ test("fails pending requests when the spawner goes away", async () => {
   const { link, url } = await listen();
   await connect(url, "s3cret", () => null);
   await connected(link);
-  const pending = link.request({ type: "computer.start", computerId: "c1" });
+  const pending = link.request({ type: "computer.inspect", computerId: "c1" });
   spawner?.close();
   await expect(pending).rejects.toThrow("spawner n’est pas connecté");
   await expect(
-    link.request({ type: "computer.start", computerId: "c1" }),
+    link.request({ type: "computer.inspect", computerId: "c1" }),
   ).rejects.toThrow("spawner n’est pas connecté");
 });
 

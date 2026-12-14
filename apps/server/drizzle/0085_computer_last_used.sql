@@ -1,0 +1,1 @@
+ALTER TABLE `computer` DROP COLUMN `last_used_at`;

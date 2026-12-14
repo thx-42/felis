@@ -161,6 +161,8 @@ export const sidebarMemberSchema = z.object({
   title: z.string().optional(),
   description: z.string().optional(),
   nascent: z.boolean().optional(),
+  /** A deleted agent: its messages still need its name and face (D-240). */
+  retired: z.literal(true).optional(),
   /** An agent that is one human's own, wherever they are. */
   personal: z.literal(true).optional(),
   /** A personal agent outside its home. */

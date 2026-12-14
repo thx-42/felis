@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Select } from "../ui/select.tsx";
 import { FormDialog } from "./form-dialog.tsx";
+import { stillHere } from "./present.ts";
 import { roomAccess, setRoomAccess, useSidebarMutation } from "./room-api.ts";
 
 const roles = ["owner", "member", "agent"] as const;
@@ -53,7 +54,10 @@ export function RoomAccessDialog({
     ...roles
       .filter((id) => id !== "owner")
       .map((id) => ({ kind: "role" as const, id })),
-    ...members.map((entry) => ({ kind: "member" as const, id: entry.id })),
+    ...stillHere(members).map((entry) => ({
+      kind: "member" as const,
+      id: entry.id,
+    })),
   ].filter((subject) => !grants.some((grant) => same(grant, subject)));
   const toggle = (subject: Subject, right: (typeof rights)[number]) =>
     setGrants(

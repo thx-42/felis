@@ -7,6 +7,7 @@ import { announceSetup } from "./auth/announce-setup.ts";
 import { createAuth } from "./auth/auth.ts";
 import { createSetup } from "./auth/setup.ts";
 import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
+import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
@@ -137,7 +138,7 @@ try {
     logger,
     origin,
     computers: spawner && {
-      computerOf: spawner.computers.computerOf,
+      seatOf: spawner.computers.mcpSeat,
       openProcess: computerProcess(
         spawner.processes,
         spawner.links.of("local"),
@@ -198,6 +199,7 @@ try {
     onPosted: notices.spoke,
   });
   await moveReportsToSeats(db, logger);
+  await seatCurrentAgents(db, logger);
   syncHeartbeats(db, logger, new Date());
   createScheduler({
     db,

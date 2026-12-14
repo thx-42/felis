@@ -10,7 +10,8 @@
   "badge": {
     "agent": "智能体",
     "human": "人类",
-    "personal": "个人"
+    "personal": "个人",
+    "retired": "已删除"
   },
   "createMenu": {
     "label": "创建",
@@ -271,8 +272,7 @@
     "messages": "‹ 消息"
   },
   "home": {
-    "empty": "还没有线程。在左栏创建一个。",
-    "opening": "正在打开第一个线程…"
+    "empty": "还没有线程。在左栏创建一个。"
   },
   "talks": {
     "title": "智能体之间",

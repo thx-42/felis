@@ -270,5 +270,32 @@
     "point": "un punto",
     "onStyle": "estilo «{{group}}»",
     "onElement": "un elemento"
+  },
+  "making": {
+    "back": "Volver a los artefactos",
+    "label": "Artefacto en curso",
+    "tabs": {
+      "conversation": "Conversación",
+      "preview": "Artefacto"
+    },
+    "running": {
+      "title": "{{name}} está preparando tu artefacto…",
+      "hint": "Aparecerá aquí en cuanto haya una primera versión."
+    },
+    "waiting": {
+      "title": "{{name}} espera tu respuesta",
+      "hint": "Responde en la conversación para continuar."
+    },
+    "stopped": {
+      "title": "Nada que mostrar por ahora",
+      "hint": "Dile a {{name}} lo que quieres en la conversación."
+    },
+    "tile": {
+      "working": "En curso…",
+      "stopped": "Por continuar"
+    },
+    "giveUp": "Abandonar",
+    "giveUpConfirm": "La solicitud y su conversación se eliminarán.",
+    "deleteToo": "Su conversación también se eliminará."
   }
 }

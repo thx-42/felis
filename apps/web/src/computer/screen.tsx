@@ -57,6 +57,7 @@ function ScreenView({
         if (closed) return;
         const client = new Client(node, url);
         client.scaleViewport = true;
+        client.background = "transparent";
         client.viewOnly = !controlRef.current;
         client.addEventListener("connect", () => setLink("live"));
         client.addEventListener("disconnect", () => setLink("closed"));

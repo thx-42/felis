@@ -1,10 +1,10 @@
 import {
-  artifactSummarySchema,
+  artifactListSchema,
   cardIndexSchema,
   plannedEventsSchema,
   projectsSchema,
   sessionsSchema,
-  z,
+  type z,
 } from "@felis/shared";
 import { useQueries } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -16,10 +16,6 @@ import {
   contentKinds,
 } from "./content-entries.ts";
 import type { SearchEntry } from "./search-entries.ts";
-
-const artifactsSchema = z.object({
-  artifacts: z.array(artifactSummarySchema),
-});
 
 /** One workspace's lists, under the keys its own pages use. */
 function queriesOf(id: string, enabled: boolean) {
@@ -39,7 +35,7 @@ function queriesOf(id: string, enabled: boolean) {
     read(["agenda", id, "events"], () =>
       api(`${base}/planned-events`, plannedEventsSchema),
     ),
-    read(["artifacts", id], () => api(`${base}/artifacts`, artifactsSchema)),
+    read(["artifacts", id], () => api(`${base}/artifacts`, artifactListSchema)),
     read(["library", id, "notes"], () =>
       api(`${base}/library/notes`, notesSchema),
     ),
@@ -53,7 +49,7 @@ function contentOf(data: unknown[]): Partial<Content> {
     z.infer<typeof projectsSchema> | undefined,
     z.infer<typeof cardIndexSchema> | undefined,
     z.infer<typeof plannedEventsSchema> | undefined,
-    z.infer<typeof artifactsSchema> | undefined,
+    z.infer<typeof artifactListSchema> | undefined,
     z.infer<typeof notesSchema> | undefined,
   ];
   return {

@@ -26,6 +26,7 @@ import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
 import { UpdateButton } from "../updates/update-button.tsx";
+import { useOpenWorkspace } from "./open-workspace.ts";
 import { presentIn } from "./present.ts";
 import { usePrefetchSidebars, useRoomUnread, useSidebar } from "./queries.ts";
 import { WorkspaceSidebar } from "./workspace-sidebar.tsx";
@@ -71,15 +72,19 @@ function LayoutSidebar(props: {
 }
 
 export function AppLayout() {
-  const pathname = useRouterState({
+  const address = useRouterState({
     select: (state) => state.location.pathname,
+  });
+  // The page on screen: the address is ahead of it while the next one loads.
+  const pathname = useRouterState({
+    select: (state) => state.matches.at(-1)?.pathname ?? address,
   });
   const me = useMe();
   usePresenceBeat();
   const href = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
-    if (pathname !== "/settings") rememberPage(href);
-  }, [pathname, href]);
+    if (address !== "/settings") rememberPage(href);
+  }, [address, href]);
   return (
     <NewAgentProvider>
       <DesktopFrame userId={me.data?.user.id}>
@@ -95,11 +100,11 @@ export function AppLayout() {
 }
 
 /** Private and room unread added up, per workspace. */
-function withRooms(
-  dms: Readonly<Record<string, number>>,
-  rooms: Readonly<Record<string, number>>,
+function useUnread(
+  dms: Parameters<typeof unreadByWorkspace>[0],
 ): Record<string, number> {
-  const total: Record<string, number> = { ...dms };
+  const rooms = useRoomUnread();
+  const total: Record<string, number> = { ...unreadByWorkspace(dms) };
   for (const [id, count] of Object.entries(rooms)) {
     total[id] = (total[id] ?? 0) + count;
   }
@@ -167,6 +172,16 @@ function useWorkspaceMemory(
   usePrefetchSidebars(workspaces.map((entry) => entry.id));
 }
 
+/**
+ * In place of the sidebar, the code space brings its column of projects
+ * (D-218) and an artifact's page its conversation (D-241).
+ */
+const bringsItsColumn = /^\/w\/[^/]+\/(code|artifacts\/[^/]+)$/;
+
+/** The search parameters of the page on screen, not of the one loading. */
+const usePageSearch = () =>
+  useRouterState({ select: (state) => state.matches.at(-1)?.search ?? {} });
+
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
   const { agents: agentsShown } = useSideView();
@@ -175,17 +190,15 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const { dms, workspaceId, messages } = where;
   const me = useMe();
   const sidebar = useSidebar(where.urlWorkspace);
-  const roomUnread = useRoomUnread();
   const agents = useAgents();
-  const search = useRouterState({ select: (state) => state.location.search });
+  const search = usePageSearch();
   const mine = me.data?.workspaces ?? [];
   const workspace = mine.find((entry) => entry.id === workspaceId);
   const workspaces = mine.map(railWorkspace);
   useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
-  // The code space brings its own column of projects (D-218).
-  const inCode = /^\/w\/[^/]+\/code$/.test(pathname);
+  const ownColumn = bringsItsColumn.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
     !agentsShown || ("artifact" in search && search.artifact)
@@ -196,16 +209,17 @@ function LayoutShell({ pathname }: { pathname: string }) {
       rail={
         <Rail
           workspaces={workspaces}
+          opener={useOpenWorkspace()}
           inMessages={messages && pathname !== "/agents"}
           inAgents={pathname === "/agents"}
           account={<UserPanel />}
-          update={inCode ? <UpdateButton narrow /> : undefined}
-          unreadByWorkspace={withRooms(unreadByWorkspace(dms), roomUnread)}
+          update={ownColumn ? <UpdateButton narrow /> : undefined}
+          unreadByWorkspace={useUnread(dms)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           activeWorkspaceId={workspaceId}
         />
       }
-      {...(inCode
+      {...(ownColumn
         ? {}
         : {
             sidebar: (

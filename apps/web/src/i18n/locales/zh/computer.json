@@ -1,18 +1,24 @@
 {
   "title": "电脑",
   "unavailable": "此实例未配置启动器。",
-  "showScreen": "查看其屏幕",
-  "statusLine": {
-    "using": "当前正在使用电脑",
-    "waiting": "正在等待电脑空闲",
-    "idle": "当前未使用电脑"
-  },
   "actionFailed": "操作失败。请检查网络连接后重试。",
   "state": {
-    "absent": "尚未启动：智能体首次操作时才会启动",
-    "stopped": "已关闭 · 文件已保留",
-    "running": "已开启",
-    "error": "失败：请重置"
+    "on": "已开启",
+    "asleep": "休眠中",
+    "asleepSince": "已休眠 {{time}}",
+    "awake": "已唤醒",
+    "browser": "浏览器",
+    "terminal": "终端",
+    "waiting": "等待空位",
+    "waking": "正在唤醒",
+    "held": "由你控制",
+    "error": "出错"
+  },
+  "actions": {
+    "wake": "唤醒",
+    "sleep": "休眠",
+    "see": "查看屏幕",
+    "configure": "配置"
   },
   "access": {
     "title": "权限",
@@ -26,29 +32,23 @@
       "hint": "询问：每条命令和每次写入都需你批准。读取操作无需询问。"
     }
   },
-  "power": {
-    "start": "启动",
-    "stop": "关机",
-    "reset": "重置…",
-    "resetConfirm": "重置电脑？其文件将被删除。"
-  },
   "panel": {
-    "title": "{{computer}} · 使用者：{{name}}",
-    "computerTitle": "{{name}} 的屏幕",
     "screenLabel": "电脑屏幕",
-    "held": "你已接管 · {{name}} 已暂停",
-    "heldHint": "你的输入不会发送给模型。你登录的账号会保持登录状态：智能体将可以使用它们。",
-    "state": {
-      "absent": "尚未启动",
-      "stopped": "已关闭",
-      "running": "运行中",
-      "error": "失败"
-    },
+    "tabs": "此电脑的智能体",
+    "held": "由你控制 · {{name}} 已暂停。",
+    "heldHint": "你的输入不会发送给模型。你登录的账号会保持登录状态，智能体之后可以使用。",
     "fullscreen": "全屏",
     "take": "接管控制",
     "give": "交还控制",
     "close": "关闭屏幕",
-    "idleTitle": "{{computer}} · {{name}} 当前不在使用"
+    "asleep": "{{name}} 正在休眠",
+    "since": "已休眠 {{time}}。",
+    "kept": "其文件和登录状态均已保留。",
+    "neverCame": "该智能体还没有使用过这台电脑。",
+    "waking": "正在唤醒 {{name}}",
+    "waiting": "{{name}} 正在等待空位",
+    "waitingHint_other": "{{names}} 已在此工作。",
+    "none": "该智能体没有电脑。"
   },
   "screen": {
     "connecting": "正在连接屏幕…",
@@ -59,37 +59,52 @@
   "computers": {
     "title": "电脑",
     "titleNamed": "电脑 · {{name}}",
-    "add": "添加电脑",
+    "add": "添加",
     "empty": "暂无电脑。",
     "number": "电脑 {{number}}",
-    "free": "空闲",
-    "usedBy": "使用者：{{name}}",
-    "takenOver": "已由人工接管",
-    "waiting": "等待中：{{names}}",
-    "states": {
-      "running": "已开启",
-      "stopped": "已关闭",
-      "absent": "不存在",
-      "error": "失败"
-    },
-    "screen": "屏幕",
-    "start": "启动",
-    "stop": "停止",
-    "rename": "重命名",
-    "remove": "删除",
-    "removeConfirm": "删除“{{name}}”？其文件将被删除。",
-    "save": "保存",
-    "cancel": "取消",
-    "namePlaceholder": "电脑名称",
-    "allowed": "允许的智能体",
-    "allowedLegend": "允许使用 {{name}} 的智能体",
     "nobody": "没有智能体可以使用它。"
+  },
+  "dialog": {
+    "new": "新电脑",
+    "name": "名称",
+    "memory": "内存",
+    "places_other": "约可同时运行 {{count}} 个浏览器",
+    "nap": "休眠前等待",
+    "never": "从不",
+    "agents": "智能体",
+    "noAgents": "此工作区还没有智能体。",
+    "close": "关闭",
+    "cancel": "取消",
+    "save": "保存",
+    "create": "添加",
+    "remove": "删除",
+    "removeTitle": "删除 {{name}}？",
+    "removeHint": "其文件和智能体的登录状态将被清除，且无法恢复。",
+    "keep": "保留"
+  },
+  "usage": {
+    "title": "谁用得最多",
+    "metric": "指标",
+    "time": "时间",
+    "memory": "内存",
+    "cpu": "计算",
+    "period": "时段",
+    "week": "7 天",
+    "month": "4 周",
+    "everyone": "所有智能体",
+    "unit": "电脑使用时间",
+    "today": "今天",
+    "empty": "一旦有智能体使用电脑，这里就会显示数据。",
+    "first": "使用电脑最多的智能体",
+    "rank_other": "在 {{count}} 个智能体中排第 {{rank}}",
+    "unused": "此时段没有使用电脑"
   },
   "agent": {
     "legend": "{{name}} 可使用的电脑",
     "hint": "勾选的电脑会向智能体开放其终端、浏览器和屏幕。若未勾选任何电脑，则智能体无法使用这些功能。",
     "none": "{{name}} 没有电脑：没有终端、没有浏览器、没有屏幕。",
     "some": "{{name}} 可使用：{{list}}。",
-    "first": "创建一台电脑并分配给它"
+    "first": "创建一台电脑并分配给它",
+    "own": "它的电脑"
   }
 }

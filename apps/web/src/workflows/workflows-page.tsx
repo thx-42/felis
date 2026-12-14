@@ -7,6 +7,7 @@ import type {
 import { z } from "@felis/shared";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
@@ -286,7 +287,7 @@ export function WorkflowsPage({
   if (selectedId === undefined) return <NoWorkflow workspaceId={workspaceId} />;
 
   const summary = summaries.find((entry) => entry.id === selectedId);
-  const agents = (sidebar.data?.members ?? [])
+  const agents = stillHere(sidebar.data?.members ?? [])
     .filter((member) => member.kind === "agent")
     .map((member) => member.handle);
   const currentHuman = me.data?.user.handle ?? "";

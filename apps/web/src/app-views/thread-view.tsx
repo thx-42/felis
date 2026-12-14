@@ -109,13 +109,7 @@ function AgentConversation({
       {...(open === undefined
         ? {}
         : {
-            aside: () => (
-              <ScreenPanel
-                agentId={open.id}
-                agentName={open.name}
-                onClose={close}
-              />
-            ),
+            aside: () => <ScreenPanel agentId={open.id} onClose={close} />,
           })}
     />
   );
@@ -123,7 +117,8 @@ function AgentConversation({
 
 /**
  * A thread outside the sidebar: a project's conversation opens in the code
- * space (D-160, D-185); any other is not found.
+ * space (D-160, D-185), an artifact's on its page (D-241); any other is not
+ * found.
  */
 function ThreadElsewhere({
   workspaceId,
@@ -134,6 +129,7 @@ function ThreadElsewhere({
 }) {
   const { t } = useTranslation("rooms");
   const owner = useThreadProject(threadId);
+  const { artifact } = useSearch({ strict: false });
   const projectId = owner.data?.projectId;
   if (projectId) {
     return (
@@ -141,6 +137,16 @@ function ThreadElsewhere({
         to="/w/$workspaceId/code"
         params={{ workspaceId }}
         search={{ project: projectId, view: "chat" }}
+        replace
+      />
+    );
+  }
+  if (owner.data?.forArtifact) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/artifacts/$threadId"
+        params={{ workspaceId, threadId }}
+        search={artifact === undefined ? {} : { artifact }}
         replace
       />
     );

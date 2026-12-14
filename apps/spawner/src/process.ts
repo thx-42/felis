@@ -1,26 +1,24 @@
 import { type Duplex, Writable } from "node:stream";
 import type Docker from "dockerode";
-import type { ContainerInspectInfo } from "dockerode";
 import WebSocket from "ws";
+import { failed } from "./docker-runtime.ts";
 import {
-  DriverError,
-  failed,
-  notFound,
-  statusCodeOf,
-} from "./docker-runtime.ts";
-import { containerName } from "./names.ts";
+  type SeatTarget,
+  seatContainer,
+  seatPlaces,
+  startDesktop,
+} from "./seats.ts";
 import { serverSocket } from "./server-socket.ts";
 
-const MCP_USER = "mcp";
-const MCP_HOME = "/home/mcp";
 const MAX_TEXT_CHARS = 4000;
 const DESTROY_AFTER_MS = 5000;
 
-export type ProcessOpenInput = {
+export type ProcessOpenInput = SeatTarget & {
   spawnerUrl: string;
   token: string;
-  computerId: string;
   sessionId: string;
+  /** It shows something: the seat's desktop is started first. */
+  desktop: boolean;
   command: string[];
   env: Record<string, string>;
 };
@@ -135,46 +133,27 @@ export function relayTty(stream: Duplex, socket: WebSocket): void {
   });
 }
 
-async function assertRunning(
-  docker: Docker,
-  computerId: string,
-): Promise<void> {
-  const container = docker.getContainer(containerName(computerId));
-  let info: ContainerInspectInfo;
-  try {
-    info = await container.inspect();
-  } catch (error) {
-    if (statusCodeOf(error) === 404) throw notFound(computerId);
-    throw failed("l'inspection du conteneur", error);
-  }
-  if (!info.State.Running) {
-    throw new DriverError(
-      "NOT_FOUND",
-      `Computer "${computerId}" is not running: start it before opening a process.`,
-    );
-  }
-}
-
 /**
- * Starts a command in the computer as the `mcp` user, then joins its input and
+ * Starts a command in the computer as the seat's MCP user, then joins its input and
  * output to the socket the server waits for on `sessionId`.
  */
 export async function openProcess(
   docker: Docker,
   input: ProcessOpenInput,
 ): Promise<void> {
-  await assertRunning(docker, input.computerId);
-  const container = docker.getContainer(containerName(input.computerId));
+  const container = await seatContainer(docker, input);
+  if (input.desktop) await startDesktop(docker, container, input.seat);
+  const places = seatPlaces(input.seat);
   const environment = [
-    `HOME=${MCP_HOME}`,
+    ...places.mcpEnv,
     ...Object.entries(input.env).map(([key, value]) => `${key}=${value}`),
   ];
   let stream: Duplex;
   try {
     const exec = await container.exec({
       Cmd: input.command,
-      User: MCP_USER,
-      WorkingDir: MCP_HOME,
+      User: places.mcpUser,
+      WorkingDir: places.mcpHome,
       Env: environment,
       AttachStdin: true,
       AttachStdout: true,

@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# An agent's seat in this computer, run as root by the spawner (D-242).
+#
+#   felis-seat add <number> <name> [inherit]
+#   felis-seat sleep <number>
+#
+# A seat is two users: one for the agent's files, terminal and desktop, one for
+# its MCP servers and browser, whose secrets and sessions the agent cannot read.
+# `inherit` copies the sessions of the browser this computer used to share, and
+# links the files of the home it used to share.
+set -eu
+
+action=$1
+seat=$2
+case $seat in '' | *[!0-9]*) echo "Invalid seat: $seat" >&2 && exit 2 ;; esac
+uid=$((20000 + 2 * seat))
+mcp_uid=$((uid + 1))
+root=/seats/$seat
+home_acl=u::rwX,g::---,g:agent:rwX,o::---
+# The home itself stays closed (0700), but what is copied or moved from it to
+# /shared keeps the right the others need there. ssh refuses its files when a
+# group may write them: they stay out. Run as the agent, whose links could
+# otherwise lead root elsewhere.
+let_share='
+  cd "$1"
+  mkdir -p .ssh
+  chmod 700 .ssh
+  # A folder it closed to itself must not keep the seat from opening.
+  find . -path ./.ssh -prune -o -user "$(id -u)" -type f -exec setfacl -m "$2" {} + || true
+  find . -path ./.ssh -prune -o -user "$(id -u)" -type d \
+    -exec setfacl -m "$2" -m "d:${2//,/,d:}" {} + || true
+  setfacl -b -d -m u::rwX,g::---,o::--- .ssh
+'
+
+add() {
+  name=$1
+  case $name in '' | [!a-z]* | *[!a-z0-9-]*) name=agent-$seat ;; esac
+  # A name the system already uses, or another seat's.
+  taken=$(getent passwd "$name" | cut -d: -f3 || true)
+  if [ -n "$taken" ] && [ "$taken" != "$uid" ]; then name=agent-$seat; fi
+
+  current=$(getent passwd "$uid" | cut -d: -f1 || true)
+  if [ -z "$current" ]; then
+    groupadd --gid "$uid" "seat-$seat"
+    useradd --uid "$uid" --gid "$uid" --groups agent --no-create-home \
+      --home-dir "$root/home" --shell /bin/bash "$name"
+    useradd --uid "$mcp_uid" --user-group --groups "seat-$seat" --no-create-home \
+      --home-dir "$root/mcp" --shell /usr/sbin/nologin "mcp-$seat"
+  elif [ "$current" != "$name" ]; then
+    usermod --login "$name" "$current"
+  fi
+
+  if [ ! -e "$root/.ready" ]; then
+    rm -rf "$root"
+    mkdir -p "$root/home" "$root/mcp"
+    cp -a /etc/skel/. "$root/home/"
+    ln -s /shared "$root/home/shared"
+    if [ "${2:-}" = inherit ]; then
+      tar -C /legacy-mcp --exclude=./.npm --exclude=./.cache \
+        --exclude='./browser/Singleton*' -cf - . | tar -C "$root/mcp" -xf -
+      # The files of the home this computer used to share are still found
+      # where workflows and scripts look for them.
+      for entry in /shared/*; do
+        link=$root/home/$(basename "$entry")
+        if [ -e "$entry" ] && [ ! -e "$link" ]; then ln -s "$entry" "$link"; fi
+      done
+    fi
+    chown -R "$uid:$uid" "$root/home"
+    chown -R "$mcp_uid:$mcp_uid" "$root/mcp"
+    touch "$root/.ready"
+  fi
+  # Also for the seats made before this rule, with what they already hold.
+  if [ ! -e "$root/.shares" ]; then
+    setpriv --reuid="$uid" --regid="$uid" --clear-groups \
+      bash -euc "$let_share" bash "$root/home" "$home_acl"
+    touch "$root/.shares"
+  fi
+  # Again each time: copying a folder brings its mode along.
+  chmod 755 "$root"
+  chmod 700 "$root/home" "$root/mcp"
+
+  # Outside the volume: the desktop's sockets and temporary files.
+  install -d -o "$uid" -g "$uid" -m 750 "/run/felis/$seat"
+  install -d -o "$uid" -g "$uid" -m 700 "/run/felis/$seat/tmp"
+  install -d -o "$mcp_uid" -g "$mcp_uid" -m 700 "/run/felis/$seat/mcp-tmp"
+}
+
+case $action in
+  add) add "$3" "${4:-}" ;;
+  sleep) pkill -KILL -u "$uid,$mcp_uid" || true ;;
+  *) echo "Unknown action: $action" >&2 && exit 2 ;;
+esac

@@ -1,5 +1,6 @@
 import { oneLine, type Session } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
+import { retired } from "../agents/retired.ts";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
 import { channel, member, message, thread } from "../db/schema.ts";
@@ -24,13 +25,15 @@ function candidates(db: Database, workspaceId: string, channelId?: string) {
       .select({ thread, channel })
       .from(thread)
       .innerJoin(channel, eq(channel.id, thread.channelId))
-      // Code sessions, workflows and passing notes are not found here.
+      // Code sessions, workflows, artifacts being made and passing notes are
+      // not found here.
       .where(
         and(
           eq(channel.workspaceId, workspaceId),
           isNull(channel.projectId),
           isNull(thread.workflowRunId),
           eq(thread.hidden, false),
+          eq(thread.forArtifact, false),
           eq(thread.temporary, false),
           ...(channelId ? [eq(channel.id, channelId)] : []),
         ),
@@ -104,6 +107,13 @@ function described(
   };
 }
 
+/** A private conversation leaves with its deleted agent, and comes back with it. */
+function withItsAgent(db: Database, { channel }: Place): boolean {
+  const { kind, principalAgentMemberId } = channel;
+  if (kind !== "dm" || principalAgentMemberId === null) return true;
+  return !retired(db, principalAgentMemberId);
+}
+
 /** The conversations the user may read, latest first. */
 export function listSessions(
   db: Database,
@@ -114,7 +124,9 @@ export function listSessions(
   const reader = requireMember(db, userId, workspaceId).id;
   const query = filter.query?.trim().toLowerCase() ?? "";
   return candidates(db, workspaceId, filter.channelId)
-    .filter((place) => readsThread(db, place, reader))
+    .filter(
+      (place) => readsThread(db, place, reader) && withItsAgent(db, place),
+    )
     .map((place) => described(db, place, query))
     .filter((session) => session !== undefined)
     .sort((a, b) => b.lastAt.localeCompare(a.lastAt))

@@ -1,11 +1,12 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 
 /**
  * Inside a workspace, its colour is the accent: buttons, links and focus rings.
  * Set on the root so dialogs, drawn outside the page, wear it too.
  */
 export function useWorkspaceAccent(color: string | undefined): void {
-  useEffect(() => {
+  // Before the page is painted: never a frame in the colour one just left.
+  useLayoutEffect(() => {
     if (color === undefined) return;
     const root = document.documentElement;
     const values = {

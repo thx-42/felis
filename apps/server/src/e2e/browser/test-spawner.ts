@@ -18,12 +18,23 @@ export type TestSpawner = {
 
 type Link = ReturnType<typeof folderLink>;
 
+/** The agents' computers: only whether they run, nothing is started. */
+function computerAnswer({ type }: SpawnerRequest): object | undefined {
+  if (type === "computer.start") return { state: "running" };
+  if (type === "computer.stop") return { state: "stopped" };
+  if (type === "computer.remove") return { state: "absent" };
+  if (type === "computer.usage") return { seats: [] };
+  if (type === "computer.sleep") return {};
+  return undefined;
+}
+
 async function answer(
   link: Link,
   request: SpawnerRequest,
 ): Promise<SpawnerMessage> {
   try {
-    return { id: request.id, ok: true, result: await link.request(request) };
+    const result = computerAnswer(request) ?? (await link.request(request));
+    return { id: request.id, ok: true, result };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return { id: request.id, ok: false, error: { code: "NOT_FOUND", message } };

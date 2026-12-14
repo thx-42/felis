@@ -129,7 +129,13 @@ export function SettingsScreen() {
           <CloseIcon />
           <span className="kbd max-md:hidden">{t("shell:search.escape")}</span>
         </button>
-        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4">
+        <div
+          className={cn(
+            "mx-auto flex w-full flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4",
+            // Computers and their usage stand side by side.
+            section === "computers" ? "max-w-[1120px]" : "max-w-[760px]",
+          )}
+        >
           {section === "providers" ? (
             <ProvidersPage />
           ) : section === "computers" ? (

@@ -98,3 +98,9 @@ pnpm test:browser # Chromium での通しシナリオ
 ```
 
 リポジトリのルールは [AGENTS.md](../../AGENTS.md) にあります。
+
+## ライセンス
+
+Felis は [GNU AGPL バージョン 3](../../LICENSE) のフリーソフトウェアです。仕事での利用、閲覧、改変は自由です。
+改変版をネットワーク経由も含めて他の人に提供する場合は、そのソースコードを同じライセンスで公開してください。
+独自のライセンスを持つ Claude Agent SDK には[追加の許可](../../LICENSE-EXCEPTION.md)を設けています。

@@ -12,7 +12,8 @@ import { createSpawnerLink } from "../computers/link.ts";
 import { createProcessRelay } from "../computers/process-relay.ts";
 import { mountSpawner } from "../computers/spawner-route.ts";
 import { computerProcess } from "./computer-process.ts";
-import { createMcpPool, type McpTarget } from "./pool.ts";
+import { createMcpPool } from "./pool.ts";
+import type { McpTarget } from "./pool-types.ts";
 
 /** The computer image to try: `docker build -t <name> docker/computer`. */
 const image = process.env.FELIS_TEST_COMPUTER_IMAGE;
@@ -21,10 +22,12 @@ const spawner = fileURLToPath(
   new URL("../../../spawner/src/main.ts", import.meta.url),
 );
 
+const seat = { number: 1, name: "milo", inherits: false };
+
 /** The official browser server, with a secret to see who can read it. */
 const target: McpTarget = {
   workspaceId: "w1",
-  computer: { id: async () => computerId },
+  computer: { seat: async () => ({ computerId, seat, inUse: () => true }) },
   server: {
     id: "s1",
     name: "browser",
@@ -65,7 +68,6 @@ async function startPlant(
       FELIS_SPAWNER_TOKEN_FILE: join(dir, "token"),
       FELIS_COMPUTER_IMAGE: image,
       FELIS_COMPUTER_NETWORK: "bridge",
-      FELIS_COMPUTER_MEMORY_MB: "2048",
     },
   });
   for (let tries = 0; tries < 100 && !link.connected(); tries += 1) {
@@ -90,6 +92,7 @@ describe.skipIf(!image)("Playwright MCP in a real computer", () => {
     const ran = await link.request({
       type: "exec",
       computerId,
+      seat,
       command,
       timeoutMs: 20_000,
     });
@@ -99,7 +102,11 @@ describe.skipIf(!image)("Playwright MCP in a real computer", () => {
   beforeAll(async () => {
     dir = await mkdtemp(join(tmpdir(), "felis-browser-live-"));
     ({ server, child } = await startPlant(dir, link, relay));
-    await link.request({ type: "computer.start", computerId });
+    await link.request({
+      type: "computer.start",
+      computerId,
+      memoryBytes: 2 ** 31,
+    });
   }, 120_000);
 
   afterAll(async () => {
@@ -130,6 +137,6 @@ describe.skipIf(!image)("Playwright MCP in a real computer", () => {
       "cat /proc/[0-9]*/environ 2>/dev/null | tr '\\0' '\\n' | grep -c 'probe-secret''-value'",
     );
     expect(environ).toContain('"stdout":"0\\n"');
-    expect(await run("ls /home/mcp/browser")).toContain("Permission denied");
+    expect(await run("ls /seats/1/mcp/browser")).toContain("Permission denied");
   }, 60_000);
 });
