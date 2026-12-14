@@ -76,3 +76,11 @@ export function addComputer(
     .run();
   return id;
 }
+
+/** Used just now: the delay before it stops starts over. */
+export function touchComputer(db: Database, computerId: string): void {
+  db.update(computer)
+    .set({ lastUsedAt: new Date() })
+    .where(eq(computer.id, computerId))
+    .run();
+}

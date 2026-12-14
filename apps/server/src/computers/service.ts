@@ -9,7 +9,14 @@ import type { ComputerAccess } from "./access.ts";
 import { createLeases, type Leases } from "./leases.ts";
 import type { SpawnerLink } from "./link.ts";
 import { takeAllowed } from "./rights.ts";
-import { addComputer, computerIds, computerSeat, seatsOf } from "./rows.ts";
+import {
+  addComputer,
+  computerIds,
+  computerSeat,
+  seatsOf,
+  touchComputer,
+} from "./rows.ts";
+import { createViewers, type Viewers } from "./viewers.ts";
 
 export type ComputerControl = "start" | "stop" | "reset";
 
@@ -30,6 +37,8 @@ type Context = Deps & {
   states: Map<string, ComputerState>;
   /** Computers a human holds: the actions on them wait. */
   paused: Map<string, Pause>;
+  /** The screens humans have open. */
+  viewers: Viewers;
   leases: Leases;
   /** agent → its last ended turn. */
   ended: Map<string, symbol>;
@@ -92,10 +101,7 @@ async function ready(context: Context, agentMemberId: string) {
   });
   context.lastAction.set(holder, Date.now());
   await context.paused.get(computerId)?.done;
-  db.update(computer)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(computer.id, computerId))
-    .run();
+  touchComputer(db, computerId);
   if (states.get(computerId) !== "running") {
     const started = await link.request({ type: "computer.start", computerId });
     setState(context, computerId, started.state);
@@ -178,6 +184,7 @@ async function sweep(context: Context, now: number): Promise<void> {
     .filter(
       (row) =>
         context.states.get(row.id) === "running" &&
+        !context.viewers.has(row.id) &&
         context.leases.holderOf(row.workspaceId, row.id) === undefined,
     );
   for (const row of idle) {
@@ -227,6 +234,9 @@ export function createComputers(deps: Deps) {
     ...deps,
     states: new Map(),
     paused: new Map(),
+    viewers: createViewers(deps.db, (computerId) =>
+      takeOver(context, computerId, false),
+    ),
     ended: new Map(),
     inFlight: new Map(),
     lastAction: new Map(),
@@ -274,6 +284,8 @@ export function createComputers(deps: Deps) {
       for (const entry of list)
         setState(context, entry.computerId, entry.state);
     },
+    /** A human watches a computer's screen, until the returned call. */
+    watch: (computerId: string) => context.viewers.watch(computerId),
     /** A human takes a computer over, or gives it back. */
     takeOver: (computerId: string, active: boolean) =>
       takeOver(context, computerId, active),

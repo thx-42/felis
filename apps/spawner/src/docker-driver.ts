@@ -37,6 +37,7 @@ import { removeIfOutdated } from "./outdated.ts";
 import { openPortTunnel } from "./port-tunnel.ts";
 import { openProcess } from "./process.ts";
 import { createProjectDriver } from "./project-driver.ts";
+import { openScreen } from "./screen.ts";
 import { openTerminal, resizeTerminal } from "./terminal.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
@@ -235,6 +236,8 @@ export function createDockerDriver(
       writeComputerFile(context.docker, input),
     openProcess: (input: Parameters<typeof openProcess>[1]) =>
       openProcess(context.docker, input),
+    openScreen: (input: Parameters<typeof openScreen>[1]) =>
+      openScreen(context.docker, input),
     openTerminal: (input: Parameters<typeof openTerminal>[1]) =>
       openTerminal(context.docker, input),
     openPortTunnel: (input: Parameters<typeof openPortTunnel>[1]) =>

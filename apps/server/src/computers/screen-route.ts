@@ -63,19 +63,19 @@ export function mountScreen(
   upgrade: UpgradeWebSocket,
   deps: Deps,
 ): void {
-  const open = new Map<string, number>();
   const screens = new Hono<
     SessionEnv & { Variables: { computerId: string } }
   >();
   const handler = upgrade((context) => {
     const computerId = context.var.computerId;
     let sessionId = "";
-    let unwatch = () => {};
+    let endSession = () => {};
+    let endWatch = () => {};
     const headers = context.req.raw.headers;
     return {
       async onOpen(_event, socket) {
-        unwatch = closeWithSession(deps.auth, headers, socket);
-        open.set(computerId, (open.get(computerId) ?? 0) + 1);
+        endSession = closeWithSession(deps.auth, headers, socket);
+        endWatch = deps.computers.watch(computerId);
         sessionId = deps.relay.open(screenEnd(socket));
         try {
           await deps.computers.control(computerId, "start");
@@ -94,11 +94,9 @@ export function mountScreen(
         if (bytes) deps.relay.fromBrowser(sessionId, bytes);
       },
       onClose() {
-        unwatch();
+        endSession();
         deps.relay.end(sessionId);
-        const left = (open.get(computerId) ?? 1) - 1;
-        open.set(computerId, left);
-        if (left === 0) deps.computers.takeOver(computerId, false);
+        endWatch();
       },
     };
   });
