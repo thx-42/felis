@@ -3,14 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
-import { Button } from "../ui/button.tsx";
+import { AgentComputerCard } from "./agent-computer-card.tsx";
 import { ComputerRights } from "./agent-computers.tsx";
-import {
-  useComputer,
-  useComputerControl,
-  useComputerSettings,
-} from "./queries.ts";
-import { ScreenPanel } from "./screen-panel.tsx";
+import { useComputer, useComputerSettings } from "./queries.ts";
 
 function failureText(failure: unknown): string {
   return failure instanceof ApiError
@@ -53,40 +48,6 @@ function AccessChoice({
   );
 }
 
-function PowerButtons({
-  status,
-  busy,
-  onControl,
-}: {
-  status: ComputerStatus;
-  busy: boolean;
-  onControl: (action: "start" | "stop" | "reset") => void;
-}) {
-  const { t } = useTranslation("computer");
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Button
-        variant="secondary"
-        disabled={busy}
-        onClick={() => onControl(status.state === "running" ? "stop" : "start")}
-      >
-        {t(status.state === "running" ? "power.stop" : "power.start")}
-      </Button>
-      <Button
-        variant="danger"
-        disabled={busy}
-        onClick={() => {
-          if (window.confirm(t("power.resetConfirm"))) {
-            onControl("reset");
-          }
-        }}
-      >
-        {t("power.reset")}
-      </Button>
-    </div>
-  );
-}
-
 function Heading({ available }: { available: boolean }) {
   const { t } = useTranslation("computer");
   return (
@@ -109,9 +70,7 @@ export function ComputerSettings({
 }) {
   const status = useComputer(agentId).data;
   const { t } = useTranslation("computer");
-  const [screen, setScreen] = useState(false);
   const settings = useComputerSettings(agentId);
-  const control = useComputerControl(agentId);
   const [error, setError] = useState<string>();
   if (status === undefined) return null;
 
@@ -119,59 +78,38 @@ export function ComputerSettings({
     setError(undefined);
     run().catch((failure: unknown) => setError(failureText(failure)));
   }
-  const busy = settings.isPending || control.isPending;
+  const busy = settings.isPending;
   const set = (enabled: boolean, access = status.access) =>
     act(() => settings.mutateAsync({ enabled, access }));
-  const stateLine = status.using
-    ? t("statusLine.using")
-    : status.waiting
-      ? t("statusLine.waiting")
-      : t("statusLine.idle");
 
   return (
-    <section aria-label={t("title")} className="card card-pad grid gap-4">
-      <Heading available={status.available} />
-      {status.available ? (
-        <ComputerRights
-          agentId={agentId}
-          agentName={agentName}
-          status={status}
-          busy={busy}
-          onFirst={() => set(true)}
-        />
-      ) : null}
-      {status.enabled ? <p className="t3 text-xs">{stateLine}</p> : null}
-      {status.available && status.enabled ? (
-        <>
-          <PowerButtons
+    <div className="flex flex-col gap-6">
+      {status.computerId === null ? null : (
+        <AgentComputerCard agentId={agentId} />
+      )}
+      <section aria-label={t("title")} className="card card-pad grid gap-4">
+        <Heading available={status.available} />
+        {status.available ? (
+          <ComputerRights
+            agentId={agentId}
+            agentName={agentName}
             status={status}
             busy={busy}
-            onControl={(action) => act(() => control.mutateAsync({ action }))}
+            onFirst={() => set(true)}
           />
-          {status.computerId !== null ? (
-            screen ? (
-              <ScreenPanel
-                agentId={agentId}
-                agentName={agentName}
-                onClose={() => setScreen(false)}
-              />
-            ) : (
-              <Button variant="secondary" onClick={() => setScreen(true)}>
-                {t("showScreen")}
-              </Button>
-            )
-          ) : null}
+        ) : null}
+        {status.available && status.enabled ? (
           <AccessChoice
             status={status}
             onChange={(access) => set(true, access)}
           />
-        </>
-      ) : null}
-      {error === undefined ? null : (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
-      )}
-    </section>
+        ) : null}
+        {error === undefined ? null : (
+          <p role="alert" className="text-xs text-danger">
+            {error}
+          </p>
+        )}
+      </section>
+    </div>
   );
 }

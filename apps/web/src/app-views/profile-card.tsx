@@ -248,11 +248,7 @@ export function ProfileCard({
         className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
       >
         {screen && agentId !== undefined ? (
-          <ScreenPanel
-            agentId={agentId}
-            agentName={member.displayName}
-            onClose={() => setScreen(false)}
-          />
+          <ScreenPanel agentId={agentId} onClose={() => setScreen(false)} />
         ) : null}
         <ProfileTop member={member} onClose={onClose} />
         <ProfileContent

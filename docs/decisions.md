@@ -3427,11 +3427,20 @@ quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées p
   son navigateur et ses serveurs MCP (la séparation de D-068 reste vraie). Chacun a son écran (Xvfb avec
   `Xauthority`) et son VNC sur un socket Unix à lui, joint par `docker exec` (D-239) : un agent ne voit pas l'écran
   d'un autre. Un dossier commun reste partagé. Remplace le « partage assumé » et le bail exclusif de D-098.
-- **L'économie vient du sommeil** : pages inactives gelées, navigateur fermé plus tôt, bureau lancé au besoin, nombre
-  de navigateurs ouverts à la fois limité par la mémoire. Un agent dort seul ; l'ordinateur dort quand tous dorment.
+- **L'économie vient du sommeil** : navigateur fermé après 2 minutes sans usage (5 avant), bureau lancé au besoin,
+  nombre d'agents éveillés limité par la mémoire. Un agent dort seul ; l'ordinateur dort quand tous dorment. Geler les
+  pages inactives, prévu d'abord, est abandonné : fermer plus tôt gagne plus, sans page figée à l'écran.
+- **Jamais fermé sous les yeux** : un navigateur reste ouvert tant que l'agent travaille, qu'un humain regarde, ou
+  que l'agent attend une réponse (une heure au plus) : la page où il demande de se connecter doit encore être là.
+- **Places** : `(mémoire − 256 Mo) / 330 Mo` par ordinateur, soit 5 pour les 2 Go par défaut. Sans place, l'agent
+  inutilisé depuis le plus longtemps s'endort ; si tous travaillent, le suivant attend.
+- **Numéro de place jamais réattribué** : un nouvel agent ne retrouve pas les fichiers d'un agent supprimé.
+- **Reprise** : l'ancien volume des fichiers devient le dossier commun ; les connexions partagées sont copiées chez
+  chaque agent qui avait le droit, une seule fois. « Réinitialiser » disparaît : on supprime l'ordinateur.
 - **Frontière** : un ordinateur ne sert qu'un workspace. Des utilisateurs Unix isolent moins bien que des conteneurs
   (même noyau, même réseau local).
 - **Écarté** : un seul Chromium pour tous (24 % de mémoire en moins, mais une panne les touche tous et leurs
   connexions sont moins bien séparées) ; un seul bureau partagé, comme OpenBot. Son code, sous licence non
   commerciale, n'est pas repris.
 - **Usage** : temps, mémoire et calcul relevés par utilisateur Unix pendant l'éveil, additionnés par agent et par jour.
+  Le temps affiché est celui du travail, pas de l'éveil. Relevé toutes les 15 s, pour 0,35 % d'un cœur.

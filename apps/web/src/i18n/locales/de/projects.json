@@ -418,7 +418,7 @@
       "close": "Bereich schließen",
       "tooSmall": "Dieser Bereich ist zu klein zum Teilen: Vergrößere ihn zuerst.",
       "replaced": "Kein Platz mehr: Der Bereich „{{from}}“ ist jetzt „{{to}}“.",
-      "noVm": "Kein Computer in diesem Arbeitsbereich.",
+      "noVm": "Gerade nutzt kein Agent einen Computer.",
       "noReview": "Änderungen erscheinen in einer Code-Unterhaltung.",
       "kind": {
         "chat": "Unterhaltung",

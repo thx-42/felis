@@ -420,7 +420,7 @@
       "close": "Fermer le volet",
       "tooSmall": "Ce volet est trop petit pour être coupé : agrandis-le d’abord.",
       "replaced": "Plus de place : le volet « {{from}} » est devenu « {{to}} ».",
-      "noVm": "Aucun ordinateur dans cet espace de travail.",
+      "noVm": "Aucun agent ne se sert d’un ordinateur en ce moment.",
       "noReview": "Les changements s’affichent dans une conversation de code.",
       "kind": {
         "chat": "Conversation",

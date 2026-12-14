@@ -1,10 +1,7 @@
 import type { Project, ProjectSession } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useInbox } from "../../chat/composer-inbox.ts";
-import {
-  computerScreenUrl,
-  useWorkspaceComputers,
-} from "../../computer/queries.ts";
+import { screenUrl, useWorkspaceComputers } from "../../computer/queries.ts";
 import { Screen } from "../../computer/screen.tsx";
 import { BrowserView } from "../../projects/ide/browser-panel.tsx";
 import { CodeMain } from "../code-main.tsx";
@@ -15,19 +12,20 @@ import { SessionTerminal } from "../session-terminal.tsx";
 import type { CodeNav, Target } from "../target.ts";
 import type { PaneKind } from "./pane-tree.ts";
 
-/** The first computer of the workspace, watched; its agents drive it. */
+/** The screen of an agent awake in the workspace, the one at work first. */
 function VmPane({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("projects");
-  const computer = useWorkspaceComputers(workspaceId).data?.computers[0];
-  if (computer === undefined) {
+  const awake = (useWorkspaceComputers(workspaceId).data?.computers ?? [])
+    .flatMap((computer) =>
+      computer.agents.map((agent) => ({ ...agent, computerId: computer.id })),
+    )
+    .filter((agent) => agent.activity !== null);
+  const shown = awake.find((agent) => agent.state === "working") ?? awake[0];
+  if (shown === undefined) {
     return <p className="t3 p-4 text-sm">{t("code.layout.noVm")}</p>;
   }
   return (
-    <Screen
-      url={computerScreenUrl(computer.id)}
-      control={false}
-      className="h-full w-full"
-    />
+    <Screen url={screenUrl(shown)} control={false} className="h-full w-full" />
   );
 }
 
