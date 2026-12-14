@@ -13,13 +13,19 @@ export function roomOf(
   );
 }
 
+/** Without the deleted agents, whose name only their past messages need. */
+export function stillHere<T extends SidebarMember>(members: readonly T[]): T[] {
+  return members.filter((member) => !member.retired);
+}
+
 /** Who sees a room; everyone outside rooms and in open ones. */
 export function presentIn(
   room: SidebarRoom | undefined,
   members: readonly SidebarMember[],
 ): SidebarMember[] {
   const ids = room?.readerIds;
-  return ids ? members.filter((m) => ids.includes(m.id)) : [...members];
+  const here = stillHere(members);
+  return ids ? here.filter((m) => ids.includes(m.id)) : here;
 }
 
 /** Whom to name there: an agent that may only read would never answer. */

@@ -1,6 +1,7 @@
 import type { GoalListItem, SidebarMember } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { TasksBar } from "../board/tasks-bar.tsx";
 import { MentionsProvider } from "../chat/mentions.tsx";
@@ -87,7 +88,9 @@ function Nothing({
   onNew: () => void;
 }) {
   const { t } = useTranslation("goals");
-  const agents = members.filter((one) => one.kind === "agent" && !one.nascent);
+  const agents = stillHere(members).filter(
+    (one) => one.kind === "agent" && !one.nascent,
+  );
   return (
     <div className="relative grid min-h-0 flex-1 place-content-center justify-items-center gap-3.5 overflow-hidden p-8 text-center">
       <span className="fade fade-down long o-15 [--fade:var(--accent)]" />

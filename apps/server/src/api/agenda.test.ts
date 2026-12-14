@@ -1,8 +1,9 @@
 // The agenda gathers what is planned and what ran, in time order.
 import { agendaSchema, workflowGraphSchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { calendarEntry } from "../db/schema.ts";
+import { calendarEntry, member } from "../db/schema.ts";
 import { addWakeup } from "../proactive/scheduler.ts";
 import { saveSensor } from "../proactive/sensor-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -63,6 +64,10 @@ function seedCalendar(ws: string, now: Date) {
     .run();
 }
 
+const seatOf = (agentId: string) =>
+  server.db.select().from(member).where(eq(member.agentId, agentId)).get()
+    ?.id ?? "";
+
 test("routines, a heartbeat, a reminder and a run, between two instants", async () => {
   server = await createSignedInApp();
   const { ws, humanId, agentId } = await workspaceWithMoka(server);
@@ -82,7 +87,7 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
   const now = new Date();
   addWakeup(server.db, {
     workspaceId: ws,
-    agentMemberId: humanId,
+    agentMemberId: seatOf(agentId),
     at: new Date(now.getTime() + 30 * 60_000),
     timezone: "Europe/Paris",
     payload: { threadId: "t", note: "boire de l'eau", by: humanId },

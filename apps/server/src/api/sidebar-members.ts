@@ -32,6 +32,7 @@ export async function memberRows(
       ownerUserId: agent.ownerUserId,
       answersOthers: agent.answersOthers,
       worksIn: agent.worksIn,
+      retiredAt: agent.retiredAt,
       joinedAt: member.joinedAt,
     })
     .from(member)
@@ -54,6 +55,7 @@ export async function memberRows(
   return Promise.all(
     rows.map(async (row) => ({
       ...(await toSidebarMember(row)),
+      ...(row.retiredAt && { retired: true as const }),
       ...(row.ownerUserId && { personal: true as const }),
       ...(row.ownerUserId && { answersOthers: row.answersOthers ?? true }),
       ...(ownerOf(row.ownerUserId) && { owner: ownerOf(row.ownerUserId) }),

@@ -1,7 +1,7 @@
 import { projectSessionSchema, z } from "@felis/shared";
 import { eq, isNotNull } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { member, run } from "../db/schema.ts";
+import { agent, member, run } from "../db/schema.ts";
 import { type AgentSetup, startWithAgent } from "./project-agent-testing.ts";
 
 let started: AgentSetup | undefined;
@@ -47,6 +47,11 @@ test("/new opens a session with the same defaults", async () => {
   expect(next.agentMemberId).toBe(first.agentMemberId);
   expect(next.branch).not.toBeNull();
   expect(next.branch).not.toBe(first.branch);
+
+  // Nobody would answer in the session of a deleted agent (D-240).
+  db.update(agent).set({ retiredAt: new Date() }).run();
+  const refused = await browser.post(`${base}/sessions/${first.id}/next`, {});
+  expect(refused.status).toBe(404);
 });
 
 test("a session says whether its agent works or waits for a human's answer", async () => {

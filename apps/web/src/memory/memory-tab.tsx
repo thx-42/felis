@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { cn } from "../lib/cn.ts";
@@ -29,7 +30,7 @@ function ScopeButton(props: {
 export function MemoryTab({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
   const members = useSidebar(workspaceId).data?.members ?? [];
-  const agents = members.filter((member) => member.kind === "agent");
+  const agents = stillHere(members).filter((member) => member.kind === "agent");
   const [owner, setOwner] = useState<string | null>(null);
   const current = agents.find((member) => member.id === owner);
   return (

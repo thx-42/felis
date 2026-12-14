@@ -1,6 +1,7 @@
 import type { SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { AgentChecks } from "../picker/agent-checks.tsx";
+import { stillHere } from "./present.ts";
 
 /** Who is in a room: everyone, or the ticked members. */
 export type Access = { restricted: boolean; ids: readonly string[] };
@@ -10,7 +11,7 @@ export function agentsWithin(
   members: readonly SidebarMember[],
   access: Access,
 ): SidebarMember[] {
-  return members.filter(
+  return stillHere(members).filter(
     (member) =>
       member.kind === "agent" &&
       (!access.restricted || access.ids.includes(member.id)),
@@ -61,7 +62,7 @@ export function AccessFields({
         <AgentChecks
           legend={t("accessFields.who")}
           hideLegend
-          options={members.map((member) => ({
+          options={stillHere(members).map((member) => ({
             ...member,
             hint: t(`accessFields.kind.${member.kind}`),
             // Humans stay in: see memberIdsOf.

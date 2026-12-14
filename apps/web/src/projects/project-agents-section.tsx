@@ -5,6 +5,7 @@ import {
   type SidebarMember,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useOrg } from "../org/org-queries.ts";
@@ -88,7 +89,7 @@ function LeadRow({
           value={leadValue(lead.data?.lead ?? null)}
           options={[
             { id: none, label: t("settings.leadNone") },
-            ...members
+            ...stillHere(members)
               .filter((m) => m.kind === "agent")
               .map((m) => ({ id: `agent:${m.id}`, label: m.displayName })),
             ...groups.map((group) => ({

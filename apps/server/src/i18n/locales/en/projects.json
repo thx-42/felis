@@ -31,6 +31,7 @@
     "cardApplied": "This project was already created from this card. Open it from the project list.",
     "previewUnavailable": "The preview is not available: Felis is not served from this machine and no preview domain is set. Set FELIS_PREVIEW_DOMAIN (see docs/exposer.md).",
     "sessionEnded": "This session has already ended: start a new one.",
+    "sessionAgentGone": "This agent was deleted. Open a new session and choose another agent.",
     "sessionAgentNoRight": "This agent may not edit the project. Give it the edit right in the project’s settings, then try again.",
     "sessionNoBranch": "This session works on the current branch: there is nothing to merge.",
     "sessionNotOnBase": "The repository is no longer on {{base}}. Switch back to {{base}} (Git bar or terminal), then merge.",

@@ -121,5 +121,16 @@
     "all": "All",
     "personal": "Personal",
     "label": "Filter by space"
+  },
+  "delete": {
+    "open": "Delete agent",
+    "hint": "It will stop answering and leave the lists.",
+    "title": "Delete {{name}}?",
+    "submit": "Delete",
+    "stops": "What it is doing stops, and it will no longer answer anywhere.",
+    "kept": "Its messages in rooms stay readable. Your private conversations with it leave the list.",
+    "rooms_one": "It leads {{rooms}}: choose another agent in the room’s settings, or nobody will answer there.",
+    "rooms_other": "It leads {{rooms}}: choose another agent in each room’s settings, or nobody will answer there.",
+    "undo": "You can go back: “Team” page, “Change history”, “Undo”."
   }
 }

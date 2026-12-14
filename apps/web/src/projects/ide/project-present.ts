@@ -1,4 +1,5 @@
 import type { ProjectAgentRights, SidebarMember } from "@felis/shared";
+import { stillHere } from "../../app-views/present.ts";
 
 /**
  * Who is in a project's conversation (D-141): every human, and the agents
@@ -13,7 +14,7 @@ export function presentInProject(
       .filter((entry) => entry.right !== "none")
       .map((entry) => entry.agentId),
   );
-  return members.filter(
+  return stillHere(members).filter(
     (member) =>
       member.kind === "human" ||
       (member.agentId !== undefined && given.has(member.agentId)),

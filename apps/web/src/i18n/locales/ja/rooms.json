@@ -10,7 +10,8 @@
   "badge": {
     "agent": "エージェント",
     "human": "人間",
-    "personal": "パーソナル"
+    "personal": "パーソナル",
+    "retired": "削除済み"
   },
   "createMenu": {
     "label": "作成",

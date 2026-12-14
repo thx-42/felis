@@ -1,6 +1,7 @@
 import type { CardAssignee, OrgGroup, SidebarMember } from "@felis/shared";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import "../org/org-tree.css";
 import { Face } from "../picker/face.tsx";
 import { Button } from "../ui/button.tsx";
@@ -151,7 +152,7 @@ function AssignMenu({
         : [...assignees, assignee],
     );
   };
-  const ordered = [...members].sort((left, right) =>
+  const ordered = stillHere(members).sort((left, right) =>
     left.kind === right.kind ? 0 : left.kind === "agent" ? -1 : 1,
   );
   return (

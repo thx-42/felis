@@ -49,6 +49,14 @@ function privatePlaces(queryClient: QueryClient): PrivatePlaces {
 const typed = "selector(:active-view-transition-type(workspace))";
 
 /**
+ * A fade cut short, such as by a second click, is no error: the page is there
+ * all the same. A page that fails to show still rejects, through the router.
+ */
+function allowCutShort(): void {
+  document.activeViewTransition?.ready.catch(() => undefined);
+}
+
+/**
  * One workspace fades into the other (app.css), whatever led there: the rail, a
  * tab, the search. A browser that cannot tell transitions apart gets none, or
  * every click would fade.
@@ -58,13 +66,14 @@ export function placeTransition(
 ): NonNullable<RouterOptions<never, never>["defaultViewTransition"]> {
   if (!globalThis.CSS?.supports?.(typed)) return false;
   return {
-    types: ({ fromLocation, toLocation }) =>
-      changesPlace(
-        fromLocation?.href,
-        toLocation.href,
-        privatePlaces(queryClient),
-      )
-        ? ["workspace"]
-        : false,
+    types: ({ fromLocation, toLocation }) => {
+      const mine = privatePlaces(queryClient);
+      if (!changesPlace(fromLocation?.href, toLocation.href, mine)) {
+        return false;
+      }
+      // The router starts the fade as soon as this returns.
+      queueMicrotask(allowCutShort);
+      return ["workspace"];
+    },
   };
 }

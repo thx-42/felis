@@ -121,5 +121,17 @@
     "all": "Tous",
     "personal": "Personnels",
     "label": "Filtrer par espace"
+  },
+  "delete": {
+    "open": "Supprimer l’agent",
+    "hint": "Il ne répondra plus et quittera les listes.",
+    "title": "Supprimer {{name}} ?",
+    "submit": "Supprimer",
+    "stops": "Ce qu’il est en train de faire s’arrête, et il ne répondra plus nulle part.",
+    "kept": "Ses messages dans les salons restent lisibles. Tes conversations privées avec lui disparaissent de la liste.",
+    "rooms_one": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages du salon, sinon personne n’y répondra.",
+    "rooms_many": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
+    "rooms_other": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
+    "undo": "Tu peux revenir en arrière : page Équipe, « Historique des changements », « Annuler »."
   }
 }
