@@ -134,3 +134,23 @@ kbd {
   font: 500 11px / 1.6 var(--font-code);
   white-space: nowrap;
 }
+
+/* From a workspace to another (place-transition.ts): the page fades into the next
+   in place, and the ring slides along the rail to the tile just opened. */
+::view-transition {
+  /* The page stays clickable while it fades. */
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

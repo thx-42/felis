@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { button, sees, shot } from "./actions.ts";
 import * as install from "./install.steps.ts";
+import { switchesWithoutFlicker } from "./switching.steps.ts";
 import { createWorld, type World } from "./world.ts";
 
 /** The first run without a workspace: the agent lives in one's own space. */
@@ -39,4 +40,6 @@ describe("first run, workspace skipped", () => {
     await page.waitForURL(/\/messages/);
     await sees(page, "Minou");
   });
+  test("from a workspace to another, without a flicker", () =>
+    switchesWithoutFlicker(world));
 });
