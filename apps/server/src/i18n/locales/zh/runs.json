@@ -499,6 +499,7 @@
     "answer": "用户对你问题的回答：{{answer}}",
     "unknownAuthor": "未知",
     "message": "@{{author}}：{{body}}",
+    "aboutArtifact": "这是作品“{{title}}”（{{slug}}）的专属对话：这里提出的要求都与它有关。修改之前，请先用 read_artifact 读取它的文件。",
     "replyTo": "（回复 @{{author}}：“{{excerpt}}”）",
     "steer": "（你在工作期间收到的消息：请从现在起将其考虑在内。）",
     "mcpUnreachable": "MCP 服务器暂时无法连接，其工具不可用：{{servers}}。如果你的任务需要它们，请告知用户。",

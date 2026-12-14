@@ -16,6 +16,7 @@ import {
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
+import { claimed } from "./chat-thread.ts";
 import { checkFiles } from "./publish.ts";
 import { stored } from "./stored-visibility.ts";
 
@@ -51,6 +52,7 @@ export function toSummary(row: ArtifactRow): ArtifactSummary {
     version: row.version,
     authorMemberId: row.authorMemberId,
     threadId: row.threadId,
+    chatThreadId: row.chatThreadId,
     roomId: row.roomId,
     ownerUserId: row.ownerUserId,
     createdAt: row.createdAt.getTime(),
@@ -135,6 +137,7 @@ export function createArtifact(
         ...stored(tx, input.visibility, input.threadId),
         authorMemberId: input.authorMemberId,
         threadId: input.threadId,
+        chatThreadId: claimed(tx, input.threadId),
         ownerUserId: input.ownerUserId,
         version: 1,
         createdAt: now,

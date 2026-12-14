@@ -157,7 +157,8 @@ function roomRows(
         principalAgentMemberId: roomAnswerer(db, room),
         categoryId: room.categoryId,
         threads: threads
-          .filter((entry) => !entry.isMain)
+          // An artifact's conversation is read on the artifact (D-245).
+          .filter((entry) => !entry.isMain && !entry.forArtifact)
           .map(({ id, title, temporary }) => ({
             id,
             title,

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";
 import { getArtifact, listVersions } from "../artifacts/artifact-store.ts";
 import { commentText } from "../artifacts/comment-text.ts";
+import { artifactConversation } from "../artifacts/conversation.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { artifactComment } from "../db/schema.ts";
@@ -42,14 +43,10 @@ function tellAuthor(
   db: Database,
   runs: RunService,
   found: ArtifactSummary,
-  post: { userId: string; bodyMd: string },
+  post: { userId: string; bodyMd: string; threadId: string },
 ) {
-  if (found.threadId === null) {
-    throw new AppError("NOT_FOUND", "artifacts:errors.noConversation");
-  }
   postHumanMessage(db, runs, {
     ...post,
-    threadId: found.threadId,
     ...(found.authorMemberId && {
       mentions: {
         members: [found.authorMemberId],
@@ -62,6 +59,19 @@ function tellAuthor(
   });
 }
 
+/** The artifact's own conversation, where what is said about it goes. */
+function conversationOf(
+  db: Database,
+  found: ArtifactSummary,
+  userId: string,
+): string {
+  const threadId = artifactConversation(db, found, userId);
+  if (threadId === null) {
+    throw new AppError("NOT_FOUND", "artifacts:errors.noConversation");
+  }
+  return threadId;
+}
+
 function managed(db: Database, id: string, userId: string) {
   const found = getArtifact(db, id);
   if (!found || reachOf(db, found, userId) !== "manage") {
@@ -71,8 +81,8 @@ function managed(db: Database, id: string, userId: string) {
 }
 
 /**
- * Pins on a design's boards (D-123): each is kept, and said in the
- * conversation the design was born in, which wakes its agent.
+ * Pins on a design's boards (D-123): each is kept, and said in the design's
+ * own conversation (D-245), which wakes its agent.
  */
 export function artifactCommentRoutes(db: Database, runs: RunService) {
   return new Hono<SessionEnv>()
@@ -103,9 +113,7 @@ export function artifactCommentRoutes(db: Database, runs: RunService) {
       const userId = context.var.userId;
       const found = managed(db, context.req.param("id"), userId);
       const input = context.req.valid("json");
-      if (found.threadId === null) {
-        throw new AppError("NOT_FOUND", "artifacts:errors.noConversation");
-      }
+      const threadId = conversationOf(db, found, userId);
       const id = newId();
       const locale = workspaceLocale(db, found.workspaceId);
       const { bodyMd, group } = commentText(db, found, locale, input);
@@ -125,7 +133,7 @@ export function artifactCommentRoutes(db: Database, runs: RunService) {
           createdAt: new Date(),
         })
         .run();
-      tellAuthor(db, runs, found, { userId, bodyMd });
+      tellAuthor(db, runs, found, { userId, bodyMd, threadId });
       return context.json({ id }, 201);
     });
 }
@@ -149,7 +157,8 @@ export function artifactProblemRoutes(db: Database, runs: RunService) {
           problems: problems.map((line) => `- ${line}`).join("\n"),
         },
       );
-      tellAuthor(db, runs, found, { userId, bodyMd });
+      const threadId = conversationOf(db, found, userId);
+      tellAuthor(db, runs, found, { userId, bodyMd, threadId });
       return context.body(null, 204);
     },
   );

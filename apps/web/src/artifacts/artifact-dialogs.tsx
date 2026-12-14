@@ -7,6 +7,7 @@ import {
   useChangeArtifact,
   useDeleteArtifact,
 } from "./queries.ts";
+import { useArtifactConversation } from "./use-artifact-conversation.ts";
 
 export function RenameDialog({
   artifact,
@@ -54,11 +55,14 @@ export function DeleteDialog({
   const { t } = useTranslation("artifacts");
   const remove = useDeleteArtifact(artifact.id);
   const list = useArtifacts(artifact.workspaceId, { fresh: true });
-  const { threadId } = artifact;
-  // The last one made in its conversation takes it along (D-241).
+  // Null for someone else's private one, which stays theirs.
+  const own = useArtifactConversation(artifact.id).data?.threadId;
+  // Its own conversation goes with it, unless another was born there (D-245).
   const conversationGoes =
-    list.data?.making.some((entry) => entry.threadId === threadId) &&
-    list.data.artifacts.filter((one) => one.threadId === threadId).length === 1;
+    own != null &&
+    !list.data?.artifacts.some(
+      (one) => one.id !== artifact.id && one.threadId === own,
+    );
   return (
     <FormDialog
       title={t("panel.delete")}

@@ -87,7 +87,10 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   await frameOf(page).getByText("Quittances : 0").waitFor();
   await pressInFrame(frameOf(page).getByRole("button", { name: "Ajouter" }));
   await frameOf(page).getByText("Quittances : 1").waitFor();
+  // Beside it, its own conversation, empty: the request stays where it was.
+  await panel.getByRole("textbox").waitFor();
   await shot(page, "t10-app-panel");
+  expect(await panel.getByText("Voilà l'application.").count()).toBe(0);
   await button(panel, "Partager").click();
   const shared = page.waitForResponse(
     (response) => response.request().method() === "PATCH" && response.ok(),

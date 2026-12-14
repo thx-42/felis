@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { mayAnswer } from "../agents/personal-guard.ts";
 import { retired } from "../agents/retired.ts";
 import { tryOn } from "../agents/try-on.ts";
+import { artifactOfThread } from "../artifacts/chat-thread.ts";
 import { writersIn } from "../chat/access.ts";
 import { turnSignal } from "../computers/turn-signal.ts";
 import { agentGroup, channel, thread } from "../db/schema.ts";
@@ -104,6 +105,9 @@ function principal(db: RunServiceDeps["db"], threadId: string): string[] {
   // A session of a project is its agent's to answer (D-172).
   const session = sessionOfThread(db, threadId);
   if (session?.state === "active") return [session.agentMemberId];
+  // An artifact's conversation is answered by who made it, if it can (D-245).
+  const author = artifactOfThread(db, threadId)?.authorMemberId;
+  if (author && writersIn(db, threadId, [author]).length > 0) return [author];
   const row = db
     .select({
       agent: channel.principalAgentMemberId,

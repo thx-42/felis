@@ -499,6 +499,7 @@
     "answer": "La respuesta de la persona a tu pregunta: {{answer}}",
     "unknownAuthor": "desconocido",
     "message": "@{{author}}: {{body}}",
+    "aboutArtifact": "Esta es la conversación del artefacto «{{title}}» ({{slug}}): lo que se pide aquí se refiere a él. Lee sus archivos con read_artifact antes de modificarlo.",
     "replyTo": "(en respuesta a @{{author}}: “{{excerpt}}”)",
     "steer": "(Mensajes recibidos mientras trabajabas: tenlos en cuenta de aquí en adelante.)",
     "mcpUnreachable": "Servidores MCP inaccesibles por ahora, faltan sus herramientas: {{servers}}. Avísale a la persona si tu tarea los necesita.",

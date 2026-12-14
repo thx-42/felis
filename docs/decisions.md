@@ -3562,3 +3562,21 @@ paramètres d'un salon et d'un workspace réunis chacun sur une page à onglets 
   les pouvoirs qu'il avait.
 - **Pas fait** : « Supprimer le workspace », présent sur la maquette. Le serveur ne sait pas encore le faire, et
   effacer des données demande son propre travail (sauvegarde, projets, ordinateurs).
+
+## D-245 — Chaque artefact a sa propre conversation (2026-12-14)
+
+Demande de Teo : la conversation à côté d'un artefact est la sienne, à part de toutes les autres. Elle ne prend pas la
+place de celle qu'on a avec l'agent, dans le workspace ou ailleurs. Remplace « sa conversation » au sens de D-121,
+D-126 et D-241, qui était celle où il est né.
+
+- **Un fil par artefact** (`artifact.chat_thread_id`), ouvert au premier besoin, donc aussi pour les artefacts déjà là.
+  Ceux créés depuis la page « Artefacts » gardent leur fil. `artifact.thread_id` reste le lieu de naissance.
+- **Mêmes lecteurs que le lieu de naissance** : le fil est ouvert dans le même salon ou le même message privé, marqué
+  `for_artifact`, donc absent des listes, des non-lus et de la recherche des conversations. Aucune règle de droits
+  nouvelle. Qui ne lit pas ce lieu voit l'artefact sans conversation.
+- **Qui répond** : dans un salon, l'agent auteur, s'il peut y écrire ; en privé, l'agent de la conversation.
+- **Ce qu'il sait** : le titre et l'adresse de l'artefact sont dans ses consignes ; il ne lit pas la conversation
+  d'origine.
+- **Commentaires et « Corrige »** partent dans ce fil.
+- **Supprimer l'artefact** supprime sa conversation. La conversation privée d'un autre membre lui reste.
+- **`/new`** n'ouvre pas de second fil : il ferme l'artefact.

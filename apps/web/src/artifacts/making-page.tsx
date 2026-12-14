@@ -5,7 +5,7 @@ import type {
   ThreadState,
 } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link, Navigate, useNavigate } from "@tanstack/react-router";
+import { Navigate, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
@@ -15,32 +15,10 @@ import { apiVoid } from "../lib/api.ts";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { ArtifactConversation } from "./artifact-conversation.tsx";
 import { ArtifactContent } from "./artifact-panel.tsx";
+import { SideBySide } from "./making-layout.tsx";
 import { useArtifacts } from "./queries.ts";
-
-function Back({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation("artifacts");
-  return (
-    <Link
-      to="/w/$workspaceId/artifacts"
-      params={{ workspaceId }}
-      aria-label={t("making.back")}
-      title={t("making.back")}
-      className="icon-btn flex-none"
-    >
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-        <path
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.7}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M15 6l-6 6 6 6"
-        />
-      </svg>
-    </Link>
-  );
-}
 
 function GiveUpDialog({
   threadId,
@@ -116,70 +94,42 @@ function NotYet({
   );
 }
 
-/** The conversation beside the artifact; on a phone, one at a time. */
-function SideBySide({
+/** The page's conversation, unless another artifact brings its own (D-245). */
+function Column({
+  other,
   workspaceId,
-  title,
-  agent,
-  full,
-  made,
-  conversation,
+  onNewSession,
   children,
 }: {
+  other: ArtifactSummary | undefined;
   workspaceId: string;
-  title: string;
-  agent: string;
-  full: boolean;
-  made: boolean;
-  conversation: ReactNode;
+  onNewSession: () => Promise<void>;
   children: ReactNode;
 }) {
-  const { t } = useTranslation("artifacts");
-  const [chosen, setChosen] = useState<"conversation" | "preview">();
-  // Once made, it is what one came for.
-  const tab = chosen ?? (made ? "preview" : "conversation");
+  if (other === undefined) return children;
   return (
-    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-      <div className="flex flex-none items-center gap-2 border-b border-line px-3 py-2 lg:hidden">
-        <Back workspaceId={workspaceId} />
-        <div className="seg">
-          {(["conversation", "preview"] as const).map((name) => (
-            <button
-              key={name}
-              type="button"
-              aria-pressed={tab === name}
-              onClick={() => setChosen(name)}
-              className={cn(tab === name && "on")}
-            >
-              {t(`making.tabs.${name}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-      <div
-        className={cn(
-          "flex min-h-0 flex-col lg:w-[380px] lg:flex-none lg:border-r lg:border-line",
-          tab === "conversation" ? "max-lg:flex-1" : "max-lg:hidden",
-          full && "lg:hidden",
-        )}
-      >
-        <header className="flex h-14 flex-none items-center gap-2 border-b border-line px-3 max-lg:hidden">
-          <Back workspaceId={workspaceId} />
-          <h1 className="min-w-0 truncate text-sm font-semibold">{title}</h1>
-          <p className="t3 ml-auto flex-none text-[13px]">{agent}</p>
-        </header>
-        {conversation}
-      </div>
-      <div
-        className={cn(
-          "flex min-h-0 min-w-0 flex-1",
-          tab === "preview" ? "" : "max-lg:hidden",
-        )}
-      >
-        {children}
-      </div>
-    </div>
+    <ArtifactConversation
+      key={other.id}
+      artifactId={other.id}
+      workspaceId={workspaceId}
+      onNewSession={onNewSession}
+    />
   );
+}
+
+/** Where one goes from a making page: the list, or the page's own artifact. */
+function useWayOut(workspaceId: string, threadId: string) {
+  const navigate = useNavigate();
+  return {
+    leave: () =>
+      navigate({ to: "/w/$workspaceId/artifacts", params: { workspaceId } }),
+    backToOwn: () =>
+      navigate({
+        to: "/w/$workspaceId/artifacts/$threadId",
+        params: { workspaceId, threadId },
+        search: {},
+      }),
+  };
 }
 
 function Making({
@@ -193,23 +143,16 @@ function Making({
   artifact: ArtifactSummary | undefined;
   members: SidebarMember[];
 }) {
-  const navigate = useNavigate();
+  const { leave, backToOwn } = useWayOut(workspaceId, making.threadId);
   const [full, setFull] = useState(false);
   const [givingUp, setGivingUp] = useState(false);
   const agent =
     members.find((member) => member.id === making.agentMemberId)?.displayName ??
     "";
   const title = artifact?.title ?? making.title;
-  const leave = () =>
-    navigate({ to: "/w/$workspaceId/artifacts", params: { workspaceId } });
-  // Made elsewhere, and only opened here from a card.
-  const own = artifact?.threadId === making.threadId;
-  const backToOwn = () =>
-    navigate({
-      to: "/w/$workspaceId/artifacts/$threadId",
-      params: { workspaceId, threadId: making.threadId },
-      search: {},
-    });
+  // Another one, opened from a card: it brings its own conversation (D-245).
+  const other =
+    artifact !== undefined && artifact.chatThreadId !== making.threadId;
   return (
     <>
       <Conversation
@@ -227,7 +170,15 @@ function Making({
             agent={agent}
             full={full && artifact !== undefined}
             made={artifact !== undefined}
-            conversation={column}
+            conversation={
+              <Column
+                other={other ? artifact : undefined}
+                workspaceId={workspaceId}
+                onNewSession={leave}
+              >
+                {column}
+              </Column>
+            }
           >
             {artifact === undefined ? (
               <NotYet
@@ -241,7 +192,7 @@ function Making({
                 artifactId={artifact.id}
                 full={full}
                 onFull={() => setFull((before) => !before)}
-                onDeleted={() => void (own ? leave() : backToOwn())}
+                onDeleted={() => void (other ? backToOwn() : leave())}
               />
             )}
           </SideBySide>
@@ -303,6 +254,7 @@ export function MakingPage({
       making={making}
       artifact={
         artifacts.find((entry) => entry.id === shown) ??
+        artifacts.find((entry) => entry.chatThreadId === threadId) ??
         artifacts.find((entry) => entry.threadId === threadId)
       }
       members={members}
