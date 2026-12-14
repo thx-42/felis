@@ -1,21 +1,49 @@
+import type { QueryClient } from "@tanstack/react-query";
 import type { RouterOptions } from "@tanstack/react-router";
+import { dmsQuery } from "../dms/queries.ts";
+import { spaceQuery } from "../space/queries.ts";
 import { tabPlace } from "./tab-place.ts";
 
+/** What sits beside the private messages though its address is a workspace's. */
+export type PrivatePlaces = {
+  threadIds: ReadonlySet<string>;
+  /** One's own space. */
+  spaceId: string | undefined;
+};
+
 /** A workspace, or the private messages beside them; nothing for the rest. */
-function sideOf(href: string): string | undefined {
+function sideOf(href: string, mine: PrivatePlaces): string | undefined {
   const place = tabPlace(href);
-  if ("workspaceId" in place) return place.workspaceId;
+  if ("workspaceId" in place) {
+    const { workspaceId } = place;
+    const isPrivate =
+      workspaceId === mine.spaceId ||
+      (place.type === "thread" && mine.threadIds.has(place.threadId));
+    return isPrivate ? "messages" : workspaceId;
+  }
   return place.type === "messages" || place.type === "agents"
     ? "messages"
     : undefined;
 }
 
 /** Whether going from one address to the other leaves a workspace for another. */
-export function changesPlace(from: string | undefined, to: string): boolean {
+export function changesPlace(
+  from: string | undefined,
+  to: string,
+  mine: PrivatePlaces,
+): boolean {
   if (from === undefined) return false;
-  const left = sideOf(from);
-  const entered = sideOf(to);
+  const left = sideOf(from, mine);
+  const entered = sideOf(to, mine);
   return left !== undefined && entered !== undefined && left !== entered;
+}
+
+function privatePlaces(queryClient: QueryClient): PrivatePlaces {
+  const dms = queryClient.getQueryData(dmsQuery.queryKey)?.dms ?? [];
+  return {
+    threadIds: new Set(dms.flatMap((dm) => dm.threads.map(({ id }) => id))),
+    spaceId: queryClient.getQueryData(spaceQuery.queryKey)?.id,
+  };
 }
 
 const typed = "selector(:active-view-transition-type(workspace))";
@@ -25,13 +53,18 @@ const typed = "selector(:active-view-transition-type(workspace))";
  * tab, the search. A browser that cannot tell transitions apart gets none, or
  * every click would fade.
  */
-export const placeTransition: NonNullable<
-  RouterOptions<never, never>["defaultViewTransition"]
-> = globalThis.CSS?.supports?.(typed)
-  ? {
-      types: ({ fromLocation, toLocation }) =>
-        changesPlace(fromLocation?.href, toLocation.href)
-          ? ["workspace"]
-          : false,
-    }
-  : false;
+export function placeTransition(
+  queryClient: QueryClient,
+): NonNullable<RouterOptions<never, never>["defaultViewTransition"]> {
+  if (!globalThis.CSS?.supports?.(typed)) return false;
+  return {
+    types: ({ fromLocation, toLocation }) =>
+      changesPlace(
+        fromLocation?.href,
+        toLocation.href,
+        privatePlaces(queryClient),
+      )
+        ? ["workspace"]
+        : false,
+  };
+}

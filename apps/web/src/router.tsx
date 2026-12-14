@@ -30,6 +30,7 @@ import { TasksPage } from "./board/tasks-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
 import { GoalPage } from "./goals/goal-page.tsx";
 import { api } from "./lib/api.ts";
+import { queryClient } from "./lib/query-client.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
@@ -267,7 +268,7 @@ const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
-  defaultViewTransition: placeTransition,
+  defaultViewTransition: placeTransition(queryClient),
 });
 
 declare module "@tanstack/react-router" {

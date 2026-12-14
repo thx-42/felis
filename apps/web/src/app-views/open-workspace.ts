@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "@tanstack/react-router";
+import { type RouterHistory, useRouter } from "@tanstack/react-router";
 import { useCallback, useMemo, useRef } from "react";
 import { threadQuery } from "../chat/thread-query.ts";
 import { firstThread } from "./default-thread.ts";
@@ -10,6 +10,18 @@ const patience = 400;
 
 const within = (work: Promise<unknown>) =>
   Promise.race([work, new Promise((resolve) => setTimeout(resolve, patience))]);
+
+/** Whether someone goes elsewhere meanwhile; a redirect, which replaces, is not. */
+function watchLeaving(history: RouterHistory) {
+  let left = false;
+  const stop = history.subscribe(({ action }) => {
+    if (action.type !== "REPLACE") left = true;
+  });
+  return () => {
+    stop();
+    return left;
+  };
+}
 
 /**
  * Opens a workspace straight at its conversation. The page one leaves stays
@@ -45,12 +57,10 @@ export function useOpenWorkspace() {
     async (workspaceId: string): Promise<void> => {
       latest.current += 1;
       const click = latest.current;
-      const from = router.latestLocation.href;
+      const hasLeft = watchLeaving(router.history);
       await within(prepare(workspaceId));
       // Another click came meanwhile, here or elsewhere: it wins.
-      if (click !== latest.current || router.latestLocation.href !== from) {
-        return;
-      }
+      if (hasLeft() || click !== latest.current) return;
       const threadId = firstThread(
         queryClient.getQueryData(sidebarQuery(workspaceId).queryKey),
       )?.threadId;
