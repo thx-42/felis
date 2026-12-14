@@ -15,7 +15,7 @@ const foundLimit = 10;
 export type McpSpec = { description: string; inputSchema: Schema<unknown> };
 
 /** The browser of the agent's own computer: what its screen shows. */
-function isBrowser({ server }: McpRunTool): boolean {
+export function isBrowser({ server }: McpRunTool): boolean {
   return (
     server.config.kind === "local" && server.config.command === browserCommand
   );

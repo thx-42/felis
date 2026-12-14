@@ -198,7 +198,7 @@ export function apiRoutes(
     .route("/", artifactCommentRoutes(db, runs))
     .route("/", artifactProblemRoutes(db, runs))
     .route("/", artifactEditRoutes(db))
-    .route("/", agentChangeRoutes(db, dataDir))
+    .route("/", agentChangeRoutes(db, vault, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.vault, deps.computers))

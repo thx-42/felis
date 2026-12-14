@@ -5,6 +5,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { interruptedNote } from "./cli-prompt.ts";
+import { computerNote } from "./computer-note.ts";
 import type { ExecuteDeps, Job, RunMcp } from "./execute.ts";
 import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
@@ -25,6 +26,11 @@ export async function cliBase(
     ...rest,
     instructionNote: [
       unreachableNote(mcp.unreachable, locale),
+      computerNote(
+        input.file.header,
+        { online: deps.computers !== undefined, offered: mcp.offered },
+        locale,
+      ),
       await rosterNote(deps.db, job, locale),
       projectsNote(projectsOfRun(deps, job), locale),
       await projectThreadNote(deps, job, locale),

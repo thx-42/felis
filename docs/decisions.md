@@ -3444,3 +3444,7 @@ quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées p
   commerciale, n'est pas repris.
 - **Usage** : temps, mémoire et calcul relevés par utilisateur Unix pendant l'éveil, additionnés par agent et par jour.
   Le temps affiché est celui du travail, pas de l'éveil. Relevé toutes les 15 s, pour 0,35 % d'un cœur.
+- **« Ton ordinateur », c'est d'abord le navigateur** (retour de Teo après essai) : un agent à qui on disait d'utiliser
+  son ordinateur lançait `curl`, sans rien montrer. Les consignes disent maintenant ce qu'est l'ordinateur et quand
+  prendre le navigateur ; sans navigateur, l'agent le signale. Un agent créé depuis une carte de conversation recevait
+  un ordinateur sans navigateur : corrigé.
