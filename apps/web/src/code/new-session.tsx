@@ -7,6 +7,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { useCardIndex } from "../board/board-queries.ts";
 import { sendFile } from "../chat/uploads.ts";
@@ -32,7 +33,7 @@ function useEditors(workspaceId: string, projectId: string) {
   const members = useSidebar(workspaceId).data?.members ?? [];
   const rights = useProjectAgentRights(workspaceId, projectId).data;
   const lead = useProjectLead(workspaceId, projectId).data?.lead;
-  const editors = members.filter(
+  const editors = stillHere(members).filter(
     (member) =>
       member.kind === "agent" &&
       rights?.agents.some(

@@ -3401,3 +3401,22 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   chercher et d'installer : l'attente des agents et les écrans sont les mêmes que sous Docker.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
+
+## D-240 — Supprimer un agent (2026-12-14)
+
+Demande de Teo. D-085 savait retirer un agent, mais seul un agent chef pouvait le faire, et l'interface continuait de
+le proposer partout.
+
+- **Supprimer = retirer** (`agent.retired_at`), pour les mêmes raisons : ses messages restent lisibles, avec son nom et
+  sa tête. `DELETE /api/agents/:id`, ouvert à qui peut modifier l'agent ; un agent personnel, à son propriétaire seul.
+- **Son travail s'arrête** : il est d'abord retiré, puis ses runs en cours ou en attente sont annulés, dans tous ses
+  workspaces. Un goal qu'il mène se met en pause et dit de le confier à un autre ; un nœud de workflow qui le nomme échoue.
+- **Organigramme** : il en sort. Son groupe passe au membre suivant, ceux qui lui rendaient compte remontent à son chef.
+  Vaut aussi pour un retrait fait par un chef.
+- **Listes** : l'API garde les agents supprimés parmi les membres, marqués `retired` (le chat a besoin de leur nom) ; les
+  listes où l'on choisit passent par `stillHere()`. Ses conversations privées quittent la liste.
+- **Annuler** : la suppression s'écrit dans `agent_change`, avec l'humain comme auteur, et s'annule depuis
+  l'historique de la page Équipe. L'agent revient avec ses conversations et son heartbeat, mais sans sa place.
+- **Salons qu'il animait** : ils n'ont plus de répondant par défaut ; la confirmation les nomme, sans choisir à la
+  place de l'humain.
+- **Limite** : son handle reste pris, car il nomme encore ses messages et son fichier.

@@ -66,6 +66,7 @@ export function loadAgentForUser(
     .where(
       and(
         eq(agent.id, agentId),
+        isNull(agent.retiredAt),
         // A personal agent is its human's alone.
         or(isNull(agent.ownerUserId), eq(agent.ownerUserId, userId)),
       ),

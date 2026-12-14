@@ -18,7 +18,7 @@ import { releaseHeld } from "./held.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createNaming } from "./naming.ts";
 import type { Peers } from "./peers.ts";
-import { createRunQueue } from "./queue.ts";
+import { createRunQueue, retired } from "./queue.ts";
 import { createSignals } from "./signals.ts";
 import {
   decideCall,
@@ -83,7 +83,8 @@ function assertStillThere(
   db: RunServiceDeps["db"],
   { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
 ): void {
-  if (writersIn(db, threadId, [agentMemberId]).length === 0) {
+  const gone = writersIn(db, threadId, [agentMemberId]).length === 0;
+  if (gone || retired(db, agentMemberId)) {
     throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
   }
 }

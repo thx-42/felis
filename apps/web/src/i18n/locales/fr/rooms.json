@@ -10,7 +10,8 @@
   "badge": {
     "agent": "AGENT",
     "human": "HUMAIN",
-    "personal": "Personnel"
+    "personal": "Personnel",
+    "retired": "Supprimé"
   },
   "createMenu": {
     "label": "Créer",

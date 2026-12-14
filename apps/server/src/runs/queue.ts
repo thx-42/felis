@@ -117,7 +117,7 @@ function principal(db: RunServiceDeps["db"], threadId: string): string[] {
 }
 
 /** A retired agent keeps its messages and answers no more (D-085). */
-function retired(db: RunServiceDeps["db"], memberId: string): boolean {
+export function retired(db: RunServiceDeps["db"], memberId: string): boolean {
   const row = db
     .select({ at: agent.retiredAt })
     .from(member)

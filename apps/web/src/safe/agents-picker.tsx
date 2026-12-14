@@ -1,5 +1,6 @@
 import type { SidebarMember } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { AgentChecks } from "../picker/agent-checks.tsx";
 
 type Access = { allAgents: boolean; agentIds: string[] };
@@ -12,7 +13,9 @@ export function AgentsPicker(props: {
 }) {
   const { t } = useTranslation("safe");
   const { value, onChange } = props;
-  const agents = props.members.filter((member) => member.kind === "agent");
+  const agents = stillHere(props.members).filter(
+    (member) => member.kind === "agent",
+  );
   function toggle(id: string, on: boolean) {
     const others = value.agentIds.filter((agentId) => agentId !== id);
     onChange({ ...value, agentIds: on ? [...others, id] : others });

@@ -8,7 +8,9 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { agent, agentChange, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { leaveOrg } from "../org/leave-org.ts";
 import { setPlace } from "../org/org-store.ts";
+import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { createAgent } from "./create-agent.ts";
@@ -32,6 +34,17 @@ function agentRow(db: Database, agentId: string | null) {
     : undefined;
   if (!row) throw new AppError("NOT_FOUND", "agents:errors.changeAgentGone");
   return row;
+}
+
+/** The agent's member in a workspace. */
+function seatAt(db: Database, agentId: string, workspaceId: string) {
+  return db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(eq(member.agentId, agentId), eq(member.workspaceId, workspaceId)),
+    )
+    .get();
 }
 
 async function createFrom(
@@ -58,16 +71,7 @@ async function createFrom(
   const row = agentRow(where.db, created.id);
   await writeAgentFile(row.filePath, parseAgentFile(md));
   // The report answers to its chief, in the chief's workspace (D-131).
-  const seat = where.db
-    .select({ id: member.id })
-    .from(member)
-    .where(
-      and(
-        eq(member.agentId, created.id),
-        eq(member.workspaceId, where.workspaceId),
-      ),
-    )
-    .get();
+  const seat = seatAt(where.db, created.id, where.workspaceId);
   if (seat) {
     setPlace(where.db, where.workspaceId, seat.id, {
       reportsTo: chiefMemberId,
@@ -77,11 +81,23 @@ async function createFrom(
   return created.id;
 }
 
-function setRetired(db: Database, agentId: string, retired: boolean) {
+/** Out of the lists, the org chart and the schedule, or back in them. */
+async function setRetired(
+  where: Where,
+  row: typeof agent.$inferSelect,
+  retired: boolean,
+) {
+  const { db } = where;
   db.update(agent)
     .set({ retiredAt: retired ? new Date() : null })
-    .where(eq(agent.id, agentId))
+    .where(eq(agent.id, row.id))
     .run();
+  if (retired) leaveOrg(db, row.id);
+  const seat = seatAt(db, row.id, row.workspaceId);
+  if (!seat) return;
+  const target = { workspaceId: row.workspaceId, memberId: seat.id };
+  const { header } = await readAgentFile(row.filePath);
+  followHeartbeat(db, target, retired ? null : header.heartbeat);
 }
 
 /** Makes the change real; returns the agent it is about. */
@@ -90,7 +106,7 @@ async function apply(where: Where, change: Change): Promise<string> {
     return createFrom(where, change.after ?? "", change.chiefMemberId);
   }
   const row = agentRow(where.db, change.agentId);
-  if (change.kind === "retire") setRetired(where.db, row.id, true);
+  if (change.kind === "retire") await setRetired(where, row, true);
   else await writeAgentFile(row.filePath, parseAgentFile(change.after ?? ""));
   return row.id;
 }
@@ -185,8 +201,8 @@ export async function undoChange(
 ): Promise<void> {
   const change = changeIn(where, input.changeId, "applied");
   const row = agentRow(where.db, change.agentId);
-  if (change.kind === "create") setRetired(where.db, row.id, true);
-  if (change.kind === "retire") setRetired(where.db, row.id, false);
+  if (change.kind === "create") await setRetired(where, row, true);
+  if (change.kind === "retire") await setRetired(where, row, false);
   if (change.kind === "update") {
     await writeAgentFile(row.filePath, parseAgentFile(change.before ?? ""));
   }

@@ -7,6 +7,7 @@ import type {
 } from "@felis/shared";
 import { type KeyboardEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { i18n } from "../i18n/i18n.ts";
 import { useSkillList } from "../library/skill-queries.ts";
@@ -75,7 +76,7 @@ function groupItems(query: string, source: SuggestSource): Item[] {
 }
 
 function memberItems(query: string, source: SuggestSource): Item[] {
-  return source.members
+  return stillHere(source.members)
     .filter((m) => matches(query, m.handle, m.displayName))
     .map((m) => {
       const token = `@${m.handle}`;

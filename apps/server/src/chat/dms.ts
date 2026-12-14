@@ -165,7 +165,14 @@ export function listDms(db: Database, userId: string): Dm[] {
         eq(agent.workspaceId, channel.workspaceId),
       ),
     )
-    .where(and(eq(channel.kind, "dm"), eq(member.userId, userId)))
+    .where(
+      and(
+        eq(channel.kind, "dm"),
+        eq(member.userId, userId),
+        // Back with the agent, if its deletion is undone (D-240).
+        isNull(agent.retiredAt),
+      ),
+    )
     .orderBy(asc(channel.id))
     .all();
 

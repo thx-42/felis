@@ -5,6 +5,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { UpdateButton } from "../updates/update-button.tsx";
 import { firstThread } from "./default-thread.ts";
 import { MemberStack } from "./member-stack.tsx";
+import { stillHere } from "./present.ts";
 import { useSidebar } from "./queries.ts";
 import { RoomsView } from "./rooms-view.tsx";
 
@@ -34,7 +35,7 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
       {sidebar.data === undefined ? null : (
         <div className="absolute right-5 top-2.5">
           <MemberStack
-            members={sidebar.data.members}
+            members={stillHere(sidebar.data.members)}
             workspaceId={workspaceId}
           />
         </div>

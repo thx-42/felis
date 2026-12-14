@@ -80,6 +80,9 @@ export function useAnswerChange(workspaceId: string) {
         queryKey: ["sidebar", workspaceId],
       });
       await queryClient.invalidateQueries({ queryKey: ["agent-hierarchy"] });
+      // An agent may be gone, or back with its private conversations.
+      await queryClient.invalidateQueries({ queryKey: ["agents"] });
+      await queryClient.invalidateQueries({ queryKey: ["dms"] });
     },
   });
 }

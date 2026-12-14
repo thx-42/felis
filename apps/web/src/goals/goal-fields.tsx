@@ -6,6 +6,7 @@ import {
 } from "@felis/shared";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { PlusIcon } from "../ui/plus-icon.tsx";
@@ -53,7 +54,7 @@ export function inChargeOptions(
           ]
         : [];
     }),
-    ...members
+    ...stillHere(members)
       .filter((one) => one.kind === "agent" && !one.nascent)
       .map((one) => ({
         id: `member:${one.id}`,
