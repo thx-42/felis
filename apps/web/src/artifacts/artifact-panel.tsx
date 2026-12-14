@@ -1,7 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
+import { ArtifactConversation } from "./artifact-conversation.tsx";
 import { DeleteDialog, RenameDialog } from "./artifact-dialogs.tsx";
 import { ArtifactPreview } from "./artifact-preview.tsx";
 import { ArtifactWindow } from "./artifact-window.tsx";
@@ -143,16 +144,16 @@ export function ArtifactContent({
   );
 }
 
-/** An artifact in a window over the app, its conversation beside it (D-121, D-126). */
+/** An artifact in a window over the app, its own conversation beside it (D-126, D-245). */
 export function ArtifactPanel({
   artifactId,
-  conversation,
+  workspaceId,
   full,
   onFull,
   onClose,
 }: {
   artifactId: string;
-  conversation: ReactNode;
+  workspaceId: string;
   full: boolean;
   onFull: () => void;
   onClose: () => void;
@@ -162,7 +163,13 @@ export function ArtifactPanel({
     <ArtifactWindow
       title={title}
       full={full}
-      conversation={conversation}
+      conversation={
+        <ArtifactConversation
+          artifactId={artifactId}
+          workspaceId={workspaceId}
+          onNewSession={async () => onClose()}
+        />
+      }
       onClose={onClose}
     >
       <ArtifactContent

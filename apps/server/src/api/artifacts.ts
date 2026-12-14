@@ -19,8 +19,9 @@ import {
   setVisibility,
 } from "../artifacts/artifact-store.ts";
 import { createBlankDesign } from "../artifacts/blank-design.ts";
+import { artifactConversation } from "../artifacts/conversation.ts";
 import {
-  dropMakingThread,
+  dropArtifactConversation,
   listMakingThreads,
   newMakingThread,
 } from "../artifacts/making.ts";
@@ -148,6 +149,12 @@ export function artifactRoutes(
         contentUrl: contentUrl(key, found, version),
       });
     })
+    .post("/artifacts/:id/conversation", (context) => {
+      const found = readable(db, context);
+      const { userId } = context.var;
+      const threadId = artifactConversation(db, found, userId);
+      return context.json({ threadId });
+    })
     .get("/artifacts/:id/files", (context) => {
       const found = readable(db, context);
       const files = readFiles(db, found.id, versionOf(context, found));
@@ -172,11 +179,12 @@ export function artifactRoutes(
       return context.json({ artifact });
     })
     .delete("/artifacts/:id", async (context) => {
-      const { id, threadId, workspaceId } = managed(db, context);
+      const { id, chatThreadId, workspaceId } = managed(db, context);
       deleteArtifact(db, id);
       await dropAppData(dataDir, id);
       const { userId } = context.var;
-      await dropMakingThread(db, runs, { userId, workspaceId, threadId });
+      const gone = { userId, workspaceId, threadId: chatThreadId };
+      await dropArtifactConversation(db, runs, gone);
       return context.body(null, 204);
     });
 }

@@ -32,7 +32,14 @@ function roomUnread(db: Database, userId: string): RoomUnread {
       const threads = db
         .select({ id: thread.id })
         .from(thread)
-        .where(and(eq(thread.channelId, room.id), eq(thread.temporary, false)))
+        .where(
+          and(
+            eq(thread.channelId, room.id),
+            eq(thread.temporary, false),
+            // An artifact's conversation is read on the artifact (D-245).
+            eq(thread.forArtifact, false),
+          ),
+        )
         .all();
       for (const entry of threads) {
         workspaces[me.workspaceId] =

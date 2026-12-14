@@ -64,6 +64,7 @@ test("what is asked for waits on the artifacts page, not among the messages", as
   expect(threadProjectSchema.parse(place)).toEqual({
     projectId: null,
     forArtifact: true,
+    artifact: null,
   });
 });
 
@@ -120,6 +121,8 @@ test("a message rewritten takes the artifact along, and both go together", async
   const later = await rewritten(id, read);
 
   const { artifacts, making } = await list();
+  // The conversation opened for it is its own.
+  expect(artifacts.map((entry) => entry.chatThreadId)).toEqual([later]);
   expect(making.map((entry) => entry.threadId)).toEqual([later]);
   expect(artifacts.map((entry) => entry.threadId)).toEqual([later]);
   const [made] = artifacts;

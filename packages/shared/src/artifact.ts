@@ -185,6 +185,8 @@ export const artifactSummarySchema = z.object({
   version: z.number().int().positive(),
   authorMemberId: z.string().nullable(),
   threadId: z.string().nullable(),
+  /** Its own conversation, once opened (D-245); `threadId` is where it was born. */
+  chatThreadId: z.string().nullable(),
   roomId: z.string().nullable(),
   ownerUserId: z.string().nullable(),
   createdAt: z.number(),
@@ -223,6 +225,11 @@ export const boardFormats = {
 } as const;
 export const boardFormatSchema = z.enum(["desktop", "phone", "page", "square"]);
 export type BoardFormat = z.infer<typeof boardFormatSchema>;
+
+/** Null when the reader has no way into it. */
+export const artifactConversationSchema = z.object({
+  threadId: z.string().nullable(),
+});
 
 export const newMakingThreadSchema = z.strictObject({
   title: lineSchema(1, artifactLimits.titleLength),

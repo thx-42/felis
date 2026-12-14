@@ -499,6 +499,7 @@
     "answer": "Réponse de l’humain à ta question : {{answer}}",
     "unknownAuthor": "inconnu",
     "message": "@{{author}} : {{body}}",
+    "aboutArtifact": "Cette conversation est celle de l’artefact « {{title}} » ({{slug}}) : ce qui est demandé ici le concerne. Lis ses fichiers avec read_artifact avant de le modifier.",
     "replyTo": "(en réponse à @{{author}} : « {{excerpt}} »)",
     "steer": "(Messages reçus pendant que tu travaillais : tiens-en compte pour la suite.)",
     "mcpUnreachable": "Serveurs MCP injoignables pour l’instant, sans leurs outils : {{servers}}. Dis-le à l’humain si ta tâche en a besoin.",

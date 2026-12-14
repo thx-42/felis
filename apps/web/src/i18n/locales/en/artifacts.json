@@ -134,7 +134,7 @@
     "back": "Back to the canvas",
     "broken": "This design's canvas cannot be read: ask the agent to fix “canvas.json”.",
     "on": "On “{{board}}”",
-    "sentTo": "Sent to the agent in the conversation it was born in.",
+    "sentTo": "Sent to the agent in the artifact’s conversation.",
     "cancel": "Cancel",
     "send": "Send",
     "prototype": "Prototype ▶",
@@ -233,6 +233,7 @@
     "policy": "Blocked by the page's security: {{detail}}"
   },
   "window": {
+    "noConversation": "This artifact’s conversation isn’t open to you.",
     "close": "Close the artifact",
     "full": "Open full page",
     "leaveFull": "Shrink"

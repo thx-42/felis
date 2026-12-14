@@ -498,6 +498,7 @@
     "answer": "あなたの質問に対する人間の回答：{{answer}}",
     "unknownAuthor": "不明",
     "message": "@{{author}}：{{body}}",
+    "aboutArtifact": "これはアーティファクト「{{title}}」（{{slug}}）専用の会話です。ここで頼まれることはこのアーティファクトについてです。変更する前に read_artifact でファイルを読んでください。",
     "replyTo": "（@{{author}} への返信：「{{excerpt}}」）",
     "steer": "（あなたが作業中に受け取ったメッセージです。以下ではこれらを考慮してください。）",
     "mcpUnreachable": "現在MCPサーバーに接続できず、それらのツールがありません：{{servers}}。タスクにそれらが必要な場合は、人間に伝えてください。",

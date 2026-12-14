@@ -134,7 +134,7 @@
     "back": "Zurück zur Canvas",
     "broken": "Die Canvas dieses Designs kann nicht gelesen werden: bitte den Agenten, „canvas.json“ zu reparieren.",
     "on": "Auf „{{board}}“",
-    "sentTo": "An den Agenten in der Unterhaltung gesendet, in der es entstanden ist.",
+    "sentTo": "An den Agenten in der Unterhaltung des Artefakts gesendet.",
     "cancel": "Abbrechen",
     "send": "Senden",
     "prototype": "Prototyp ▶",
@@ -233,6 +233,7 @@
     "policy": "Von der Sicherheitsrichtlinie der Seite blockiert: {{detail}}"
   },
   "window": {
+    "noConversation": "Die Unterhaltung dieses Artefakts steht dir nicht offen.",
     "close": "Artefakt schließen",
     "full": "Ganze Seite öffnen",
     "leaveFull": "Verkleinern"

@@ -134,7 +134,7 @@
     "back": "Volver al lienzo",
     "broken": "No se puede leer el lienzo de este diseño: pídele al agente que arregle «canvas.json».",
     "on": "En «{{board}}»",
-    "sentTo": "Enviado al agente en la conversación en la que nació.",
+    "sentTo": "Enviado al agente en la conversación del artefacto.",
     "cancel": "Cancelar",
     "send": "Enviar",
     "prototype": "Prototipo ▶",
@@ -233,6 +233,7 @@
     "policy": "Bloqueado por la seguridad de la página: {{detail}}"
   },
   "window": {
+    "noConversation": "La conversación de este artefacto no está abierta para ti.",
     "close": "Cerrar el artefacto",
     "full": "Abrir a página completa",
     "leaveFull": "Reducir"

@@ -22,11 +22,14 @@ type Found = {
 /** Asked for, without an artifact yet. */
 const startedIn = ({ artifacts, making }: Omit<Found, "workspaceId">) =>
   making.filter(
-    (entry) => !artifacts.some((made) => made.threadId === entry.threadId),
+    (entry) =>
+      !artifacts.some((made) =>
+        [made.threadId, made.chatThreadId].includes(entry.threadId),
+      ),
   );
 
 const madeIn = (making: readonly MakingThread[], artifact: ListedArtifact) =>
-  making.some((entry) => entry.threadId === artifact.threadId);
+  making.some((entry) => entry.threadId === artifact.chatThreadId);
 
 /** The latest ones on one line, at the foot of the page. */
 function Recent({
