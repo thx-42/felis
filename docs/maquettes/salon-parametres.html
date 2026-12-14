@@ -97,7 +97,7 @@ button.li:disabled{cursor:default}button.li:disabled>*:not(.txt){opacity:.4}butt
 .tg i svg{width:14px;height:14px;stroke-width:2.6}
 .tg[aria-checked=true] i{background:var(--accent);border-color:var(--accent);color:#0b0b0d}
 .tg:hover i{border-color:var(--accent)}
-.tg:disabled{cursor:default}.tg:disabled i{background:var(--line-2);border-color:var(--line-2);color:var(--ink-2)}
+.tg:disabled{cursor:default}.tg:disabled i{border-color:var(--line-2)}.tg:disabled[aria-checked=true] i{background:var(--line-2);border-color:var(--line-2);color:var(--ink-2)}
 .mr.out .tg{opacity:.35}
 
 /* menu d’ajout */
@@ -114,6 +114,9 @@ button.li:disabled{cursor:default}button.li:disabled>*:not(.txt){opacity:.4}butt
 .body{flex:1;display:flex;position:relative;min-height:0}
 
 /* rôles */
+.frz{border:0;margin:0;padding:0}.frz:disabled{opacity:.5}.frz:disabled *{cursor:default!important}
+.held{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--raised)}.held .txt{flex:1;display:flex;flex-direction:column}.held b{font-weight:600}.held .txt span{font-size:13px;color:var(--ink-2)}
+.lockb[aria-pressed=true]{background:var(--accent-soft);color:#b7c4ff}
 .lk{width:14px;flex:none;color:var(--ink-3);display:grid;place-items:center}.lk .ic{stroke-width:2.6;width:14px}.rl .row[draggable]{cursor:grab}.rl .row.over{box-shadow:0 -2px 0 var(--accent)}.rl .row.under{box-shadow:0 2px 0 var(--accent)}.icon-btn:disabled{opacity:.3;cursor:default}.switch::after{transition:none}
 .rl{width:300px;flex:none;border-right:1px solid var(--line);padding:14px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .rl .row{border:0;background:none;width:100%;text-align:left;cursor:pointer;min-height:48px}.rl .row:hover,.rl .row.on{background:var(--hover)}
@@ -160,17 +163,17 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={tag:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',gen:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',cat:'M5 20V5l4 4h6l4-4v15zM9.5 14h.01M14.5 14h.01',door:'M6 21V4h12v17M3 21h18M14.5 12.5h.01',key:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',bin:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',ok:'M5 12.5l4.5 4.5L19 7.5',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',team:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',human:'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',world:'M4 6h16v10H11l-4 4v-4H4z'};
+const I={unlock:'M6 11h12v9H6zM9 11V7.5a3 3 0 0 1 5.8-1',tag:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',gen:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',cat:'M5 20V5l4 4h6l4-4v15zM9.5 14h.01M14.5 14h.01',door:'M6 21V4h12v17M3 21h18M14.5 12.5h.01',key:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',bin:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',ok:'M5 12.5l4.5 4.5L19 7.5',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',team:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',human:'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',world:'M4 6h16v10H11l-4 4v-4H4z'};
 const C={blue:['#7b93ff','Bleu'],pink:['#f472b6','Rose'],green:['#34d399','Vert'],gold:['#fbbf24','Or'],violet:['#a78bfa','Violet'],red:['#f87171','Rouge'],teal:['#22d3ee','Turquoise'],grey:['#85858e','Gris']};
 // Qui est là
 const P={leo:{n:'Léo',k:'h',c:'#2f5d50',owner:1},camille:{n:'Camille',k:'h',c:'#7a3e58'},hugo:{n:'Hugo',k:'h',c:'#3d4f86'},
  nox:{n:'Nox',k:'a',c:'#a78bfa',d:'Code et relit'},milo:{n:'Milo',k:'a',c:'#f2a65a',d:'Dessine les écrans'},sora:{n:'Sora',k:'a',c:'#2dd4bf',d:'S’occupe du serveur'},ada:{n:'Ada',k:'a',c:'#7dd3fc',d:'Gère la maison'}};
 // Du plus haut au plus bas. Humains et agents mêlés, plusieurs rôles par membre.
 let roles=[
- {id:'resp',n:'Responsables',c:'gold',m:['camille','nox'],p:{agents:1,roles:1,rooms:1}},
- {id:'dev',n:'Dev',c:'violet',m:['nox','milo','sora'],p:{agents:1,roles:0,rooms:0},team:1,chief:'nox'},
+ {id:'resp',n:'Responsables',c:'gold',m:['camille'],p:{agents:1,roles:1,rooms:1}},
+ {id:'dev',n:'Dev',c:'violet',m:['nox','milo','sora'],p:{agents:0,roles:0,rooms:0},team:1,chief:'nox',boss:{create:1,update:2,del:1}},
  {id:'design',n:'Design',c:'pink',m:['camille','milo'],p:{agents:0,roles:0,rooms:0}},
- {id:'maison',n:'Maison',c:'teal',m:['leo','ada'],p:{agents:0,roles:0,rooms:0},team:1,chief:'ada'},
+ {id:'maison',n:'Maison',c:'teal',m:['leo','ada'],p:{agents:0,roles:0,rooms:0},team:1,chief:'ada',boss:{create:1,update:1,del:1}},
  {id:'invites',n:'Invités',c:'grey',m:['hugo'],p:{agents:0,roles:0,rooms:0}}];
 const CATS=['Sans catégorie','Projets','Quotidien'];
 let R={name:'dépenses',desc:'L’app de suivi des dépenses : écrans, serveur, idées.',cat:'Projets',lead:'dev',priv:true,enter:['dev','design','hugo'],
@@ -190,6 +193,11 @@ const answerer=l=>role(l)?role(l).chief:l;
 // Hiérarchie : le rang d’un membre est celui de son rôle le plus haut
 const rank=id=>{if(P[id].owner)return-1;const i=roles.findIndex(r=>r.m.includes(id));return i<0?roles.length:i};
 const rolesOf=id=>roles.filter(r=>r.m.includes(id));
+const teamOf=id=>P[id].k==='a'?roles.find(r=>r.team&&r.m.includes(id)):null;
+// Le chef, sur son équipe seulement ; sinon un rôle hors équipe qui gère les agents, sur plus bas que lui
+const shut=b=>{const t=teamOf(b);return t&&t.lock?t:null};
+const leads=(a,b)=>{const t=teamOf(b);return a!==b&&t&&!t.lock&&t.chief===a&&rank(b)>=rank(a)?t:null};
+const manages=(a,b)=>a!==b&&!shut(b)&&(P[a].owner||rolesOf(a).some(x=>!x.team&&x.p.agents)&&rank(b)>rank(a));
 
 const av=id=>{const p=P[id];return p.k==='h'?`<span class="av av-human" style="background:${p.c}">${p.n[0]}</span>`:`<span class="av av-cat"><svg viewBox="-1 -2 18 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${p.c}" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#fff" opacity=".35" d="M5 8h6v3h-6z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/><path fill="#fff" d="M4 5h1v1h-1zM10 5h1v1h-1z"/><path fill="#e58a96" d="M7 8h2v1h-2z"/></svg></span>`};
 const badge=r=>`<span class="role" style="--g:${C[r.c][0]}">${ic(r.team?I.team:I.tag)}</span>`;
@@ -255,31 +263,45 @@ const saveBar=()=>{if(!dirty())return'';const bad=!R.name.trim()?'Le salon a bes
 /* ---------- salon et rôles dans l’app ---------- */
 const rail=`<div class="rail"><span class="tile" style="background:#1b2140;color:#b7c4ff">M</span><span class="tile">A</span></div>`;
 const side=on=>`<aside class="side"><div class="fade fade-down o-15"></div><b style="padding:2px 10px 10px;font-size:16px;font-weight:600">Maison</b><button class="nav-item ${on==='team'?'on':''}" data-a="screen" data-v="roles">${ic(I.team)}Équipe</button><div class="overline">${esc(saved.cat)}</div><div class="rm ${on==='room'?'on':''}"><button class="nav-item" data-a="screen" data-v="room" style="background:none">${ic(saved.priv?I.lock:I.world)}${esc(saved.name)}</button><button class="icon-btn" data-a="screen" data-v="set" aria-label="Paramètres du salon ${esc(saved.name)}" title="Paramètres du salon">${ic(I.gear)}</button></div></aside>`;
-const room=()=>{const w=answerer(saved.lead);return`<div class="frame">${rail}${side('room')}<main><div class="top">${ic(saved.priv?I.lock:I.world)}<b style="font-weight:600">${esc(saved.name)}</b><span class="t3 s" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(saved.desc)}</span><span class="sp"></span><button class="btn btn-sm" data-a="screen" data-v="set">${ic(I.gear)}Paramètres</button></div><div class="msgs"><div class="msg">${av('leo')}<div><b>Léo</b><p>On peut exporter les dépenses du mois ?</p></div></div><div class="msg">${av(w)}<div><b>${P[w].n}</b><p>Oui. J’ajoute un bouton d’export en CSV et je te montre.</p></div></div><div class="msg">${av('leo')}<div><b>Léo</b><p><span style="color:#b7c4ff">@Milo</span> passe Nox sur un modèle plus rapide.</p></div></div><div class="msg">${av('milo')}<div><b>Milo</b><p>${rank('milo')<rank('nox')&&rolesOf('milo').some(x=>x.p.agents)?'C’est fait, Nox utilise le modèle rapide.':rank('milo')>=rank('nox')?`Je ne peux pas modifier Nox : son rôle ${esc((roles[rank('nox')]||{n:''}).n)} ${rank('milo')===rank('nox')?'est au même rang que le mien':'est plus haut que le mien'}. Tu peux le faire depuis sa fiche.`:'Je ne peux pas modifier Nox : aucun de mes rôles ne permet de modifier les agents.'}</p></div></div></div><div class="comp">Écrire dans ${esc(saved.name)}</div></main></div>`};
+const scene=()=>{
+ const say=(i,h)=>`<div class="msg">${av(i)}<div><b>${P[i].n}</b>${h}</div></div>`,done=i=>say(i,'<p>C’est fait, Sora utilise le modèle rapide.</p>');
+ const act=i=>{if(manages(i,'sora'))return done(i);const t=leads(i,'sora'),v=t?t.boss.update:0;
+  return v===2||(v===1&&S.ok)?done(i):v===1?say(i,`<p>Je propose de passer Sora sur le modèle rapide.</p><div style="margin-top:8px"><button class="btn btn-accent btn-sm" data-a="agree">Accepter</button></div>`):''};
+ const k=shut('sora');if(k)return say('milo',`<p>L’équipe ${esc(k.n)} est verrouillée : personne ne peut modifier Sora tant que tu ne l’as pas déverrouillée.</p>`);
+ const me=act('milo');if(me)return me;
+ const t=teamOf('sora'),c=t&&t.chief!=='sora'?t.chief:null,him=c?act(c):'';
+ return say('milo',`<p>Je ne peux pas modifier Sora. ${him?`<span style="color:#b7c4ff">@${P[c].n}</span> dirige l’équipe ${esc(t.n)}, je lui transmets.`:'Tu peux le faire depuis sa fiche.'}</p>`)+him};
+const room=()=>{const w=answerer(saved.lead);return`<div class="frame">${rail}${side('room')}<main><div class="top">${ic(saved.priv?I.lock:I.world)}<b style="font-weight:600">${esc(saved.name)}</b><span class="t3 s" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(saved.desc)}</span><span class="sp"></span><button class="btn btn-sm" data-a="screen" data-v="set">${ic(I.gear)}Paramètres</button></div><div class="msgs"><div class="msg">${av('leo')}<div><b>Léo</b><p>On peut exporter les dépenses du mois ?</p></div></div><div class="msg">${av(w)}<div><b>${P[w].n}</b><p>Oui. J’ajoute un bouton d’export en CSV et je te montre.</p></div></div><div class="msg">${av('leo')}<div><b>Léo</b><p><span style="color:#b7c4ff">@Milo</span> passe Sora sur un modèle plus rapide.</p></div></div>${scene()}</div><div class="comp">Écrire dans ${esc(saved.name)}</div></main></div>`};
 
-const RIGHTS=[['agents','Modifier les agents','Ceux dont le rôle est plus bas'],['roles','Gérer les rôles','Ceux placés plus bas, sans donner un droit qu’il n’a pas'],['rooms','Gérer tous les salons','Les créer, changer leurs paramètres']];
+const RIGHTS=[['agents','Gérer les agents','Créer, modifier et supprimer ceux qui sont plus bas'],['roles','Gérer les rôles','Ceux placés plus bas, sans donner un droit qu’il n’a pas'],['rooms','Gérer tous les salons','Les créer, changer leurs paramètres']];
 const sw=(on,a,v,l)=>`<button class="switch ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}" data-a="${a}" data-v="${v}" style="cursor:pointer"></button>`;
+const BOSS=[['create','Créer un agent dans l’équipe'],['update','Modifier ses agents'],['del','Supprimer ses agents']];
 const form=(r,make)=>{
  const at=roles.indexOf(r),bots=r.m.filter(i=>P[i].k==='a');
- const who=Object.keys(P).map(i=>{const on=r.m.includes(i),o=rolesOf(i).filter(x=>x!==r).map(x=>esc(x.n));
-  return`<div class="li">${av(i)}<span class="txt"><b>${P[i].n}</b>${o.length?`<span>${on?'Aussi ':''}${o.join(', ')}</span>`:''}</span><button class="tg" role="switch" aria-checked="${on}" aria-label="${P[i].n}" data-a="rmember" data-v="${i}"><i>${ic(I.ok)}</i></button></div>`}).join('');
- const reach=Object.keys(P).filter(i=>P[i].k==='a').map(i=>{const ok=rank(i)>at,top=roles[rank(i)];return`<li class="${ok?'':'no'}">${av(i)}${P[i].n}<span class="s">${ok?'Oui':rank(i)===at?'Même rang':`Plus haut : ${esc(top.n)}`}</span></li>`}).join('');
+ const who=Object.keys(P).map(i=>{const on=r.m.includes(i),t=teamOf(i),mv=r.team&&!on&&t?t:null,o=rolesOf(i).filter(x=>x!==r&&x!==mv).map(x=>esc(x.n));
+  const held=shut(i),d=[held&&held!==r?`Équipe ${esc(held.n)} verrouillée`:'',mv&&!held?`Quittera l’équipe ${esc(mv.n)}`:'',o.length?(on?'Aussi ':'')+o.join(', '):''].filter(Boolean).join(' · ');
+  return`<div class="li">${av(i)}<span class="txt"><b>${P[i].n}</b>${d?`<span>${d}</span>`:''}</span>${r.team&&r.chief===i?'<span class="chip accent">Chef</span>':''}<button class="tg" role="switch" aria-checked="${on}" aria-label="${P[i].n}" data-a="rmember" data-v="${i}" ${held?'disabled':''}><i>${ic(I.ok)}</i></button></div>`}).join('');
+ const ag=Object.keys(P).filter(i=>P[i].k==='a'),clash=!r.team&&ag.find(i=>r.m.includes(i)&&teamOf(i));
+ const reach=ag.filter(i=>!r.team||i!==r.chief).map(i=>{const top=roles[rank(i)],held=shut(i),ok=!held&&(r.team?!!leads(r.chief,i):rank(i)>at);
+  return`<li class="${ok?'':'no'}">${av(i)}${P[i].n}<span class="s">${ok?'Oui':held?`Équipe ${esc(held.n)} verrouillée`:r.team&&!r.m.includes(i)?'Pas dans l’équipe':rank(i)===at?'Même rang':`Plus haut : ${esc(top.n)}`}</span></li>`}).join('');
+ const rights=RIGHTS.filter(([k])=>!(r.team&&k==='agents'));
  return`<div class="two"><div class="col">
  <label class="field"><span class="label">Nom</span><input class="input" id="r-name" data-r="n" maxlength="40" value="${esc(r.n)}"></label>
  <div class="field"><span class="label">Couleur</span><div class="sw" role="radiogroup" aria-label="Couleur">${Object.entries(C).map(([k,[h,t]])=>`<button role="radio" aria-checked="${r.c===k}" aria-label="${t}" title="${t}" data-a="rcolor" data-v="${k}" style="--g:${h}"><i></i></button>`).join('')}</div></div>
- ${make?'':`<section><div class="sec" style="min-height:0"><h2>Droits dans le workspace</h2></div><div class="list">${RIGHTS.map(([k,t,d])=>`<div class="li"><span class="txt"><b>${t}</b><span>${d}</span></span>${sw(r.p[k],'rright',k,t)}</div>`).join('')}</div></section>
- <section><div class="sec" style="min-height:0"><h2>Équipe</h2></div><div class="list"><div class="li"><span class="txt"><b>Afficher comme équipe</b><span>Un cadre dans l’organigramme</span></span>${sw(r.team,'rteam','',"Afficher comme équipe")}</div>${r.team?`<label class="li"><span class="txt"><b>Dirigée par</b></span><select class="input" id="r-chief" data-chief style="width:160px">${bots.length?bots.map(i=>`<option value="${i}" ${r.chief===i?'selected':''}>${P[i].n}</option>`).join(''):'<option value="">Aucun agent</option>'}</select></label>`:''}</div></section>`}</div>
+ ${make?'':`<section><div class="sec" style="min-height:0"><h2>Droits dans le workspace</h2></div><div class="list">${rights.map(([k,t,d])=>`<div class="li"><span class="txt"><b>${t}</b><span>${d}</span></span>${sw(r.p[k],'rright',k,t)}</div>`).join('')}</div></section>
+ <section><div class="sec" style="min-height:0"><h2>Équipe</h2></div><div class="list"><div class="li"><span class="txt"><b>Ce rôle est une équipe</b><span>${clash?`${P[clash].n} est déjà dans l’équipe ${esc(teamOf(clash).n)}`:'Un chef, et un cadre dans l’organigramme'}</span></span>${clash?'':sw(r.team,'rteam','','Ce rôle est une équipe')}</div>${r.team?`<label class="li"><span class="txt"><b>Chef</b></span><select class="input" id="r-chief" data-chief style="width:170px">${bots.length?bots.map(i=>`<option value="${i}" ${r.chief===i?'selected':''}>${P[i].n}</option>`).join(''):'<option value="">Aucun agent</option>'}</select></label>`:''}</div></section>
+ ${r.team&&r.chief?`<section><div class="sec" style="min-height:0"><h2>Ce que ${P[r.chief].n} peut faire</h2></div><div class="list">${BOSS.map(([k,t])=>`<label class="li"><span class="txt"><b>${t}</b></span><select class="input" id="r-${k}" data-boss="${k}" style="width:170px">${[[2,'Seul'],[1,'Avec mon accord'],[0,'Non']].map(([v,l])=>`<option value="${v}" ${r.boss[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}</div><p class="t3 s" style="margin-top:8px">Les autres membres ne peuvent ni créer, ni modifier, ni supprimer un agent.</p></section>`:''}`}</div>
  <div class="col"><section><div class="sec" style="min-height:0"><h2>Membres</h2></div><div class="list">${who}</div></section>
- ${make||!r.p.agents?'':`<section class="sees"><div class="fade fade-down o-10"></div><h2 style="font-size:14px;font-weight:600">Agents que ce rôle peut modifier</h2><ul>${reach}</ul></section>`}</div></div>`};
+ ${make||r.lock||!(r.team?r.chief:r.p.agents)?'':`<section class="sees"><div class="fade fade-down o-10"></div><h2 style="font-size:14px;font-weight:600">${r.team?`Agents que ${P[r.chief].n} peut modifier comme chef`:'Agents que ce rôle peut modifier'}</h2><ul>${reach}</ul></section>`}</div></div>`};
 const rolesPage=()=>{
  const r=role(S.role)||roles[0],at=roles.indexOf(r);
  const fixed=(i,t,d)=>`<div class="row" style="background:none"><span class="lk"></span>${i}<span class="txt"><b>${t}</b><span>${d}</span></span></div>`;
  return`<div class="frame">${rail}${side('team')}<main><div class="top"><div class="seg"><button>Organigramme</button><button class="on" aria-current="page">Rôles</button><button>Échanges</button></div><span class="sp"></span><button class="btn btn-accent btn-sm" data-a="newrole">${ic(I.plus)}Nouveau rôle</button></div>
- <div class="body ${S.ropen?'open':''}"><div class="rl"><p class="t3 s" style="padding:6px 10px 10px">Glisse un rôle pour changer son rang. On ne modifie que ceux qui sont plus bas que soi.</p>
+ <div class="body ${S.ropen?'open':''}"><div class="rl"><p class="t3 s" style="padding:6px 10px 10px">Glisse un rôle pour changer son rang. Personne ne modifie plus haut que soi.</p>
  ${fixed(av('leo'),'Propriétaire','Léo, au-dessus de tous')}
- ${roles.map(x=>`<button class="row ${r===x?'on':''}" draggable="true" data-drag="${x.id}" data-a="role" data-v="${x.id}"><span class="lk">${ic(I.grip)}</span>${badge(x)}<span class="txt"><b>${esc(x.n||'Sans nom')}</b><span>${sub(x)}</span></span></button>`).join('')}
+ ${roles.map(x=>`<button class="row ${r===x?'on':''}" draggable="${!x.lock}" data-drag="${x.id}" data-a="role" data-v="${x.id}"><span class="lk">${ic(I.grip)}</span>${badge(x)}<span class="txt"><b>${esc(x.n||'Sans nom')}</b><span>${sub(x)}</span></span>${x.lock?`<span class="t2" title="Équipe verrouillée">${ic(I.lock)}</span>`:''}</button>`).join('')}
  ${fixed(`<span class="role" style="--g:#a6a6ae">${ic(I.world)}</span>`,'Tout le monde','Ceux sans rôle')}</div>
- <div class="pane">${r?`<div class="in" style="padding-top:28px"><div class="hd" style="padding:0"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button>${badge(r)}<h1 class="h1" id="r-title">${esc(r.n||'Sans nom')}</h1><span class="sp"></span><button class="icon-btn" data-a="rup" data-v="-1" aria-label="Monter d’un rang" title="Monter d’un rang" ${at===0?'disabled':''}>${ic(I.up)}</button><button class="icon-btn" data-a="rup" data-v="1" aria-label="Descendre d’un rang" title="Descendre d’un rang" ${at===roles.length-1?'disabled':''}>${ic(I.down)}</button><button class="btn btn-danger btn-sm" data-a="rdel">Supprimer</button></div>${form(r)}</div>`:''}</div></div></main></div>`};
+ <div class="pane">${r?`<div class="in" style="padding-top:28px"><div class="hd" style="padding:0"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button>${badge(r)}<h1 class="h1" id="r-title">${esc(r.n||'Sans nom')}</h1><span class="sp"></span>${r.team?`<button class="icon-btn lockb" data-a="rlock" aria-pressed="${!!r.lock}" aria-label="${r.lock?'Déverrouiller':'Verrouiller'} l’équipe" title="${r.lock?'Déverrouiller':'Verrouiller'} l’équipe">${ic(r.lock?I.lock:I.unlock)}</button>`:''}<button class="icon-btn" data-a="rup" data-v="-1" aria-label="Monter d’un rang" title="Monter d’un rang" ${at===0||r.lock?'disabled':''}>${ic(I.up)}</button><button class="icon-btn" data-a="rup" data-v="1" aria-label="Descendre d’un rang" title="Descendre d’un rang" ${at===roles.length-1||r.lock?'disabled':''}>${ic(I.down)}</button><button class="btn btn-danger btn-sm" data-a="rdel" ${r.lock?'disabled':''}>Supprimer</button></div>${r.lock?`<div class="held">${ic(I.lock)}<span class="txt"><b>Équipe verrouillée</b><span>Personne ne peut ajouter, modifier ou retirer un agent, même ${r.chief?P[r.chief].n:'le chef'}. L’équipe continue de travailler.</span></span><button class="btn btn-sm" data-a="rlock">Déverrouiller</button></div>`:''}<fieldset class="frz" ${r.lock?'disabled':''}>${form(r)}</fieldset></div>`:''}</div></div></main></div>`};
 
 /* ---------- rendu ---------- */
 const SC={set:'Paramètres du salon',roles:'Rôles',room:'Le salon',phone:'Téléphone'};
@@ -293,7 +315,7 @@ const draw=()=>{
  if(key){const n=(draft?$('#dlg'):document).querySelector(key);if(n)n.focus({preventScroll:true})}};
 const dlgDraw=()=>{$('#dlg').className='';$('#dlg').setAttribute('aria-label','Nouveau rôle');$('#dlg').innerHTML=`<div class="wrap"><h2 class="h2">Nouveau rôle</h2>${form(draft,1)}<div class="end"><button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-accent" id="r-make" data-a="rmake" ${draft.n.trim()?'':'disabled'}>Créer le rôle</button></div></div>`};
 const chiefOf=r=>{const b=r.m.filter(i=>P[i].k==='a');if(!b.includes(r.chief))r.chief=b[0]||null};
-const toggle=(r,i)=>{r.m=r.m.includes(i)?r.m.filter(x=>x!==i):[...r.m,i];chiefOf(r)};
+const toggle=(r,i)=>{const t=teamOf(i);if(r.team&&t&&t!==r){t.m=t.m.filter(x=>x!==i);chiefOf(t)}r.m=r.m.includes(i)?r.m.filter(x=>x!==i):[...r.m,i];chiefOf(r)};
 const cur=()=>draft||role(S.role)||roles[0];
 const put=id=>{if(S.back==='enter'){if(!R.enter.includes(id))R.enter.push(id)}else if(S.back==='perms'&&!R.perms[id])R.perms[id]=P[id]?clone(rights(id)):clone(R.perms.ALL)};
 const drop=id=>{roles=roles.filter(r=>r.id!==id);[R,saved].forEach(x=>{x.enter=x.enter.filter(i=>i!==id);delete x.perms[id];if(x.lead===id)x.lead='nox'})};
@@ -312,7 +334,8 @@ const A={
  newrole(){S.back=S.menu;S.menu=null;draft={id:'r'+Date.now(),n:'',c:'green',m:[],p:{agents:0,roles:0,rooms:0},chief:null};dlgDraw();$('#dlg').showModal();$('#r-name').focus()},
  dclose(){draft=null;$('#dlg').close()},
  rcolor(v){cur().c=v},rmember(v){toggle(cur(),v)},
- rright(v){const r=cur();r.p[v]=r.p[v]?0:1},rteam(){const r=cur();r.team=r.team?0:1;chiefOf(r);if(!r.team&&R.lead===r.id)R.lead=saved.lead='nox'},
+ rright(v){const r=cur();r.p[v]=r.p[v]?0:1},rteam(){const r=cur();r.team=r.team?0:1;if(r.team){r.p.agents=0;r.boss=r.boss||{create:1,update:1,del:1}}chiefOf(r);if(!r.team&&R.lead===r.id)R.lead=saved.lead='nox'},
+ agree(){S.ok=1},rlock(){const r=cur();r.lock=r.lock?0:1},
  rup(v){const r=cur(),i=roles.indexOf(r);roles.splice(i,1);roles.splice(i+ +v,0,r)},
  rmake(){draft.n=draft.n.trim();roles.push(draft);const id=draft.id;draft=null;$('#dlg').close();if(S.back)put(id);else{S.role=id;S.ropen=true}S.back=null},
  role(v){S.role=v;S.ropen=true},
@@ -328,7 +351,7 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.f){R[t.dataset.f]=t.value;const bar=$('.save'),h=saveBar();if(bar)bar.remove();if(h)$('.close').insertAdjacentHTML('afterend',h);$('.who b').textContent='# '+(R.name||'sans nom')}
  if(t.dataset.r){const r=draft||role(S.role);r.n=t.value;if(draft)$('#r-make').disabled=!t.value.trim();else{$('#r-title').textContent=t.value||'Sans nom';$('.rl .on b').textContent=t.value||'Sans nom'}}});
-document.addEventListener('change',e=>{if('chief'in e.target.dataset){cur().chief=e.target.value;draw()}});
+document.addEventListener('change',e=>{if('chief'in e.target.dataset){cur().chief=e.target.value;draw()}if(e.target.dataset.boss){cur().boss[e.target.dataset.boss]=+e.target.value;S.ok=0}});
 // Glisser un rôle : au-dessus ou en dessous de celui survolé
 let drag=null;
 const spot=e=>{const t=e.target.closest&&e.target.closest('[data-drag]');if(!drag||!t)return null;const b=t.getBoundingClientRect();return{t,after:e.clientY>b.top+b.height/2}};
