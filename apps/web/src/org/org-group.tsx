@@ -2,6 +2,9 @@ import type { OrgGroup } from "@felis/shared";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { icons } from "../manage/icons.ts";
+import { useRoleBook } from "../manage/queries.ts";
+import { LineIcon } from "../ui/line-icon.tsx";
 import { GroupSettings } from "./group-settings.tsx";
 import { MemberCard } from "./org-cards.tsx";
 import { type Dragged, dragProps, useDropTarget } from "./org-drag.ts";
@@ -26,8 +29,12 @@ export type Frame = {
 
 /** A group: a frame in its colour, its name on top, the chief, then its members. */
 export function GroupFrame(props: Frame) {
-  const { t } = useTranslation("rooms");
+  const { t } = useTranslation(["rooms", "manage"]);
   const { group, chief, crew } = props;
+  const book = useRoleBook(props.workspaceId).data;
+  const locked = book?.roles.some(
+    (role) => role.id === group.id && role.locked,
+  );
   const change = useChangeOrg(props.workspaceId);
   const { over, targetProps } = useDropTarget(["agent", "group"], props.onDrop);
   const card = (entry: MemberCardData, isChief: boolean) => (
@@ -80,6 +87,15 @@ export function GroupFrame(props: Frame) {
           <small className="t3 num text-xs">
             {crew.length + (chief ? 1 : 0)}
           </small>
+          {locked ? (
+            <span
+              role="img"
+              title={t("manage:lock.title")}
+              aria-label={t("manage:lock.title")}
+            >
+              <LineIcon d={icons.lock} className="size-3.5" />
+            </span>
+          ) : null}
         </span>
         {chief ? card(chief, true) : null}
         {crew.length > 0 ? (

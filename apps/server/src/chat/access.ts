@@ -10,7 +10,7 @@ import {
   type upload,
 } from "../db/schema.ts";
 import { managesRooms, roleIdsOf } from "../roles/role-book.ts";
-import { grantedRights, type Rights } from "./room-grants.ts";
+import { grantsOf, type Rights } from "./room-grants.ts";
 
 type Channel = typeof channel.$inferSelect;
 type Thread = typeof thread.$inferSelect;
@@ -81,7 +81,7 @@ export function rightsOf(
   const view = defaultView(db, room, memberId);
   if (!own) return { view, write: view, upload: view, manage: false };
   if (!view) return { view, write: false, upload: false, manage: false };
-  return { view, ...grantedRights(db, room.id, memberId) };
+  return { view, ...grantsOf(db, room.id, memberId) };
 }
 
 /**

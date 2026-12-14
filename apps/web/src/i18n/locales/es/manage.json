@@ -1,0 +1,201 @@
+{
+  "back": "Volver",
+  "name": "Nombre",
+  "color": "Color",
+  "delete": "Eliminar",
+  "removeNamed": "Quitar a {{name}}",
+  "leaves": "Dejará el equipo {{team}}",
+  "workspaceTitle": "Ajustes del espacio de trabajo",
+  "roomTitle": "Ajustes de la sala",
+  "noRight": "Ninguno de tus roles permite cambiar este espacio de trabajo.",
+  "sections": {
+    "general": "General",
+    "members": "Miembros",
+    "roles": "Roles",
+    "providers": "Proveedores",
+    "computers": "Ordenadores",
+    "mcp": "Herramientas (MCP)",
+    "sensors": "Sensores",
+    "resources": "Recursos"
+  },
+  "general": {
+    "face": "Foto y color",
+    "locale": "Idioma de los agentes",
+    "timezone": "Zona horaria",
+    "nameless": "El espacio de trabajo necesita un nombre.",
+    "noPhoto": "Elige una foto u otro icono."
+  },
+  "members": {
+    "search": "Buscar un nombre o un rol",
+    "filter": "Filtrar",
+    "kind": {
+      "all": "Todos",
+      "human": "Humanos",
+      "agent": "Agentes"
+    },
+    "none": "Nadie coincide.",
+    "leads": "{{role}}, jefe",
+    "rolesOf": "Roles de {{name}}",
+    "actions": "Acciones para {{name}}",
+    "also": "También {{roles}}"
+  },
+  "roles": {
+    "new": "Nuevo",
+    "help": "Arrastra un rol para cambiar su rango. Nadie modifica a quien está por encima.",
+    "owner": "Propietario",
+    "ownerHint": "{{name}}, por encima de todos",
+    "everyone": "Todo el mundo",
+    "everyoneHint": "Quienes no tienen rol",
+    "none": "Sin rol",
+    "count_one": "{{count}} miembro",
+    "count_other": "{{count}} miembros",
+    "led": "dirige {{name}}",
+    "up": "Subir un rango",
+    "down": "Bajar un rango",
+    "empty": "Aún no hay roles. Un rol da derechos a humanos y agentes, o los convierte en un equipo."
+  },
+  "rights": {
+    "title": "Derechos en el espacio de trabajo",
+    "notHeld": "No tienes este derecho",
+    "workspace": {
+      "name": "Gestionar el espacio de trabajo",
+      "hint": "Su nombre, su foto, sus proveedores"
+    },
+    "agents": {
+      "name": "Gestionar los agentes",
+      "hint": "Crear, modificar y eliminar a los de rango inferior"
+    },
+    "roles": {
+      "name": "Gestionar los roles",
+      "hint": "Los de rango inferior, sin dar un derecho que no tiene"
+    },
+    "rooms": {
+      "name": "Gestionar todas las salas",
+      "hint": "Verlas y cambiar sus ajustes, incluso las privadas"
+    }
+  },
+  "team": {
+    "title": "Equipo",
+    "is": "Este rol es un equipo",
+    "hint": "Un jefe y un marco en el organigrama",
+    "busy": "{{name}} ya está en el equipo {{team}}"
+  },
+  "chief": {
+    "label": "Jefe",
+    "none": "Ningún agente",
+    "may": "Lo que puede hacer {{name}}",
+    "create": "Crear un agente en el equipo",
+    "update": "Modificar sus agentes",
+    "delete": "Eliminar sus agentes",
+    "power": {
+      "alone": "Solo",
+      "ask": "Con mi permiso",
+      "no": "No"
+    },
+    "others": "Los demás miembros no pueden crear, modificar ni eliminar ningún agente."
+  },
+  "reach": {
+    "title": "Agentes que este rol puede modificar",
+    "chiefTitle": "Agentes que {{name}} puede modificar como jefe",
+    "yes": "Sí",
+    "outside": "No está en el equipo",
+    "same": "Mismo rango",
+    "above": "Más alto: {{role}}"
+  },
+  "refusal": {
+    "teamLocked": "Equipo {{team}} bloqueado",
+    "roleLocked": "Equipo bloqueado",
+    "noRight": "No gestionas los roles",
+    "self": "No para ti",
+    "roleNotBelow": "No está por debajo de ti",
+    "memberNotBelow": "{{name}} no está por debajo de ti",
+    "rightNotHeld": "Da un derecho que no tienes",
+    "teamNotBelow": "Equipo {{team}}, no está por debajo de ti"
+  },
+  "lock": {
+    "title": "Equipo bloqueado",
+    "close": "Bloquear el equipo",
+    "open": "Desbloquear el equipo",
+    "textChief": "Nadie puede añadir, modificar ni quitar un agente, ni siquiera {{name}}. El equipo sigue trabajando.",
+    "text": "Nadie puede añadir, modificar ni quitar un agente. El equipo sigue trabajando."
+  },
+  "held": {
+    "title": "No puedes cambiar este rol",
+    "rank": "No está por debajo del tuyo.",
+    "right": "Ninguno de tus roles gestiona los roles."
+  },
+  "newRole": {
+    "title": "Nuevo rol",
+    "submit": "Crear el rol"
+  },
+  "deleteRole": {
+    "title": "¿Eliminar el rol «{{name}}»?",
+    "warning": "Sus miembros siguen en el espacio de trabajo. Los accesos y permisos que daba este rol desaparecen."
+  },
+  "add": {
+    "label": "Añadir…",
+    "human": "Humanos",
+    "agent": "Agentes",
+    "other": "Otro"
+  },
+  "room": {
+    "general": "General",
+    "principal": "Agente principal",
+    "access": "Acceso",
+    "permissions": "Permisos",
+    "delete": "Eliminar la sala",
+    "description": "Descripción",
+    "nameless": "La sala necesita un nombre.",
+    "answererMute": "El agente principal ya no puede escribir aquí: elige otro o devuélvele el acceso."
+  },
+  "principal": {
+    "help": "Responde cuando un mensaje no menciona a nadie.",
+    "agents": "Un agente",
+    "teams": "Un equipo",
+    "noTeam": "Aún no hay equipos: un rol se convierte en uno en los ajustes del espacio de trabajo.",
+    "noChief": "Este equipo no tiene jefe",
+    "mute": "No puede escribir aquí",
+    "outside": "No tiene acceso a la sala",
+    "chiefAnswers": "{{name}} responde y reparte el trabajo"
+  },
+  "access": {
+    "open": {
+      "name": "Abierta",
+      "hint": "La ve todo el espacio de trabajo"
+    },
+    "closed": {
+      "name": "Privada",
+      "hint": "Solo quienes tú elijas"
+    },
+    "who": "Quién puede entrar",
+    "everyoneHint": "Humanos y agentes del espacio de trabajo, presentes y futuros",
+    "ownerHint": "Propietario, ve todas las salas",
+    "unseen": "No la ve",
+    "manager": "Gestiona todas las salas",
+    "seen_one": "{{count}} de {{total}} ve esta sala",
+    "seen_other": "{{count}} de {{total}} ven esta sala"
+  },
+  "permissions": {
+    "help": "Gestionar es cambiar estos ajustes y borrar los mensajes de los demás.",
+    "who": "Quién",
+    "write": "Escribir",
+    "upload": "Archivos",
+    "manage": "Gestionar",
+    "default": "Por defecto",
+    "owner": "Propietario, siempre puede todo",
+    "roles": "Roles, sus derechos se suman",
+    "exceptions": "Excepciones, sustituyen los derechos de los roles",
+    "everyone": {
+      "name": "Todo el mundo",
+      "hint": "Quienes no tienen un rol ajustado aquí"
+    },
+    "member": {
+      "name": "Todos los humanos",
+      "hint": "Ajuste anterior a los roles"
+    },
+    "agent": {
+      "name": "Todos los agentes",
+      "hint": "Ajuste anterior a los roles"
+    }
+  }
+}

@@ -58,7 +58,6 @@
   },
   "computers": {
     "title": "电脑",
-    "titleNamed": "电脑 · {{name}}",
     "add": "添加",
     "empty": "暂无电脑。",
     "number": "电脑 {{number}}",

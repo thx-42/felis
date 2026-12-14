@@ -5,6 +5,10 @@ import { type AgentTab, agentTabs } from "../agents/agent-tabs.tsx";
 import { useAgents } from "../agents/queries.ts";
 import { sidebarQuery } from "../app-views/queries.ts";
 import { useDms } from "../dms/queries.ts";
+import {
+  type WorkspaceSection,
+  workspaceSections,
+} from "../manage/workspace-sections.ts";
 import { useMe } from "../onboarding/queries.ts";
 import {
   type SettingsSection,
@@ -20,7 +24,13 @@ import {
 import { useContentEntries } from "./use-content-entries.ts";
 
 function useSearchLabels(): SearchLabels {
-  const { t } = useTranslation(["shell", "rooms", "settings", "agents"]);
+  const { t } = useTranslation([
+    "shell",
+    "rooms",
+    "settings",
+    "agents",
+    "manage",
+  ]);
   const settings = Object.fromEntries(
     settingsSections.map(({ id }) => [id, t(`settings:sections.${id}`)]),
   ) as Record<SettingsSection, string>;
@@ -45,6 +55,9 @@ function useSearchLabels(): SearchLabels {
     memory: t("rooms:library.tabs.memory"),
     skills: t("rooms:library.tabs.skills"),
     settingsSections: settings,
+    workspaceSections: Object.fromEntries(
+      workspaceSections.map(({ id }) => [id, t(`manage:sections.${id}`)]),
+    ) as Record<WorkspaceSection, string>,
     agentTabs: tabs,
   };
 }

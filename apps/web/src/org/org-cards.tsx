@@ -20,12 +20,7 @@ function CardBody({
 }) {
   const { t } = useTranslation("rooms");
   const { member, hierarchy } = card;
-  const kind =
-    member.kind === "human"
-      ? t("org.human")
-      : hierarchy?.manageReports
-        ? t("org.chief")
-        : t("org.agent");
+  const kind = member.kind === "human" ? t("org.human") : t("org.agent");
   return (
     <>
       <MemberAvatar member={member} size={36} />

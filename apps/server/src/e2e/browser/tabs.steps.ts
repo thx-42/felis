@@ -34,7 +34,9 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
 
   // ⌘↵: the MCP settings in a second tab.
   await search(page, "parametres mcp");
-  const mcp = page.getByRole("option", { name: "Paramètres › Outils (MCP)" });
+  const mcp = page.getByRole("option", {
+    name: "Maison › Paramètres › Outils (MCP)",
+  });
   await mcp.waitFor();
   await shot(page, "30-search-settings");
   await page.keyboard.press("ControlOrMeta+Enter");
@@ -75,7 +77,7 @@ export async function opensTabsAndSearches(world: World): Promise<void> {
     await page.getByRole("button", { name: "Fermer l’onglet" }).count(),
   ).toBe(0);
   // The settings screen listens to Escape once it is drawn again.
-  await page.getByRole("heading", { name: "Paramètres", level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Outils (MCP)", level: 1 }).waitFor();
   await page.keyboard.press("Escape");
-  await at(page, (url) => url.pathname !== "/settings");
+  await at(page, (url) => !url.pathname.endsWith("/settings"));
 }

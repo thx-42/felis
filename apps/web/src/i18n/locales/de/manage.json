@@ -1,0 +1,201 @@
+{
+  "back": "Zurück",
+  "name": "Name",
+  "color": "Farbe",
+  "delete": "Löschen",
+  "removeNamed": "{{name}} entfernen",
+  "leaves": "Verlässt dann das Team {{team}}",
+  "workspaceTitle": "Workspace-Einstellungen",
+  "roomTitle": "Raum-Einstellungen",
+  "noRight": "Keine deiner Rollen erlaubt es, diesen Workspace zu ändern.",
+  "sections": {
+    "general": "Allgemein",
+    "members": "Mitglieder",
+    "roles": "Rollen",
+    "providers": "Anbieter",
+    "computers": "Computer",
+    "mcp": "Tools (MCP)",
+    "sensors": "Sensoren",
+    "resources": "Ressourcen"
+  },
+  "general": {
+    "face": "Foto und Farbe",
+    "locale": "Sprache der Agenten",
+    "timezone": "Zeitzone",
+    "nameless": "Der Workspace braucht einen Namen.",
+    "noPhoto": "Wähle ein Foto oder ein anderes Symbol."
+  },
+  "members": {
+    "search": "Name oder Rolle suchen",
+    "filter": "Filtern",
+    "kind": {
+      "all": "Alle",
+      "human": "Menschen",
+      "agent": "Agenten"
+    },
+    "none": "Niemand passt dazu.",
+    "leads": "{{role}}, Chef",
+    "rolesOf": "Rollen von {{name}}",
+    "actions": "Aktionen für {{name}}",
+    "also": "Auch {{roles}}"
+  },
+  "roles": {
+    "new": "Neu",
+    "help": "Ziehe eine Rolle, um ihren Rang zu ändern. Niemand ändert jemanden über sich.",
+    "owner": "Inhaber",
+    "ownerHint": "{{name}}, über allen",
+    "everyone": "Alle",
+    "everyoneHint": "Wer keine Rolle hat",
+    "none": "Ohne Rolle",
+    "count_one": "{{count}} Mitglied",
+    "count_other": "{{count}} Mitglieder",
+    "led": "{{name}} leitet",
+    "up": "Einen Rang höher",
+    "down": "Einen Rang tiefer",
+    "empty": "Noch keine Rolle. Eine Rolle gibt Menschen und Agenten Rechte oder macht sie zu einem Team."
+  },
+  "rights": {
+    "title": "Rechte im Workspace",
+    "notHeld": "Du hast dieses Recht nicht",
+    "workspace": {
+      "name": "Workspace verwalten",
+      "hint": "Name, Foto und Anbieter"
+    },
+    "agents": {
+      "name": "Agenten verwalten",
+      "hint": "Tiefer stehende erstellen, ändern und löschen"
+    },
+    "roles": {
+      "name": "Rollen verwalten",
+      "hint": "Tiefer stehende, ohne ein Recht zu geben, das einem fehlt"
+    },
+    "rooms": {
+      "name": "Alle Räume verwalten",
+      "hint": "Sie sehen und einstellen, auch private"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "is": "Diese Rolle ist ein Team",
+    "hint": "Ein Chef und ein Rahmen im Organigramm",
+    "busy": "{{name}} ist schon im Team {{team}}"
+  },
+  "chief": {
+    "label": "Chef",
+    "none": "Kein Agent",
+    "may": "Was {{name}} tun darf",
+    "create": "Einen Agenten im Team erstellen",
+    "update": "Seine Agenten ändern",
+    "delete": "Seine Agenten löschen",
+    "power": {
+      "alone": "Allein",
+      "ask": "Mit meiner Zustimmung",
+      "no": "Nein"
+    },
+    "others": "Die anderen Mitglieder können keinen Agenten erstellen, ändern oder löschen."
+  },
+  "reach": {
+    "title": "Agenten, die diese Rolle ändern darf",
+    "chiefTitle": "Agenten, die {{name}} als Chef ändern darf",
+    "yes": "Ja",
+    "outside": "Nicht im Team",
+    "same": "Gleicher Rang",
+    "above": "Höher: {{role}}"
+  },
+  "refusal": {
+    "teamLocked": "Team {{team}} gesperrt",
+    "roleLocked": "Team gesperrt",
+    "noRight": "Du verwaltest keine Rollen",
+    "self": "Nicht für dich selbst",
+    "roleNotBelow": "Nicht unter dir",
+    "memberNotBelow": "{{name}} steht nicht unter dir",
+    "rightNotHeld": "Gibt ein Recht, das du nicht hast",
+    "teamNotBelow": "Team {{team}}, nicht unter dir"
+  },
+  "lock": {
+    "title": "Team gesperrt",
+    "close": "Team sperren",
+    "open": "Team entsperren",
+    "textChief": "Niemand kann einen Agenten hinzufügen, ändern oder entfernen, auch {{name}} nicht. Das Team arbeitet weiter.",
+    "text": "Niemand kann einen Agenten hinzufügen, ändern oder entfernen. Das Team arbeitet weiter."
+  },
+  "held": {
+    "title": "Du kannst diese Rolle nicht ändern",
+    "rank": "Sie steht nicht unter deiner.",
+    "right": "Keine deiner Rollen verwaltet Rollen."
+  },
+  "newRole": {
+    "title": "Neue Rolle",
+    "submit": "Rolle erstellen"
+  },
+  "deleteRole": {
+    "title": "Rolle „{{name}}“ löschen?",
+    "warning": "Ihre Mitglieder bleiben im Workspace. Zugänge und Berechtigungen dieser Rolle verschwinden."
+  },
+  "add": {
+    "label": "Hinzufügen…",
+    "human": "Menschen",
+    "agent": "Agenten",
+    "other": "Anderes"
+  },
+  "room": {
+    "general": "Allgemein",
+    "principal": "Hauptagent",
+    "access": "Zugang",
+    "permissions": "Berechtigungen",
+    "delete": "Raum löschen",
+    "description": "Beschreibung",
+    "nameless": "Der Raum braucht einen Namen.",
+    "answererMute": "Der Hauptagent kann hier nicht mehr schreiben: Wähle einen anderen oder gib ihm wieder Zugang."
+  },
+  "principal": {
+    "help": "Er antwortet, wenn eine Nachricht niemanden erwähnt.",
+    "agents": "Ein Agent",
+    "teams": "Ein Team",
+    "noTeam": "Noch kein Team: In den Workspace-Einstellungen wird eine Rolle dazu.",
+    "noChief": "Dieses Team hat keinen Chef",
+    "mute": "Kann hier nicht schreiben",
+    "outside": "Hat keinen Zugang zum Raum",
+    "chiefAnswers": "{{name}} antwortet und verteilt die Arbeit"
+  },
+  "access": {
+    "open": {
+      "name": "Offen",
+      "hint": "Der ganze Workspace sieht ihn"
+    },
+    "closed": {
+      "name": "Privat",
+      "hint": "Nur wen du auswählst"
+    },
+    "who": "Wer hinein darf",
+    "everyoneHint": "Menschen und Agenten des Workspace, jetzt und später",
+    "ownerHint": "Inhaber, sieht alle Räume",
+    "unseen": "Sieht ihn nicht",
+    "manager": "Verwaltet alle Räume",
+    "seen_one": "{{count}} von {{total}} sieht diesen Raum",
+    "seen_other": "{{count}} von {{total}} sehen diesen Raum"
+  },
+  "permissions": {
+    "help": "Verwalten heißt, diese Einstellungen zu ändern und Nachrichten anderer zu löschen.",
+    "who": "Wer",
+    "write": "Schreiben",
+    "upload": "Dateien",
+    "manage": "Verwalten",
+    "default": "Standard",
+    "owner": "Inhaber, darf immer alles",
+    "roles": "Rollen, ihre Rechte addieren sich",
+    "exceptions": "Ausnahmen, sie ersetzen die Rechte der Rollen",
+    "everyone": {
+      "name": "Alle",
+      "hint": "Wer hier keine eingestellte Rolle hat"
+    },
+    "member": {
+      "name": "Alle Menschen",
+      "hint": "Einstellung aus der Zeit vor den Rollen"
+    },
+    "agent": {
+      "name": "Alle Agenten",
+      "hint": "Einstellung aus der Zeit vor den Rollen"
+    }
+  }
+}

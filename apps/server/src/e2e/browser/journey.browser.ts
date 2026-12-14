@@ -14,6 +14,7 @@ import * as mcp from "./mcp.steps.ts";
 import * as memory from "./memory.steps.ts";
 import { personalSteps } from "./personal.steps.ts";
 import * as proactive from "./proactive.steps.ts";
+import { givesRoles, makesATeamOfARole } from "./roles.steps.ts";
 import * as rooms from "./rooms.steps.ts";
 import * as safe from "./safe.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
@@ -132,6 +133,17 @@ function checksTheLogs(world: World): void {
   }
 }
 
+/** Rooms, the settings of a workspace and of a room, and the tabs. */
+function settingsSteps(world: () => World): void {
+  test("rooms and categories: create, rename, move, delete", () =>
+    rooms.managesRooms(world()));
+  test("slice 25. a role made a team, then locked", () =>
+    makesATeamOfARole(world()));
+  test("slice 25. roles given from a page and a right click", () =>
+    givesRoles(world()));
+  test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world()));
+}
+
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
@@ -182,9 +194,7 @@ describe("slice 1 in a real browser", () => {
   test("slice 3, 3-4. an agent answers through Codex", () =>
     subscriptions.answersOnChatgpt(world));
 
-  test("rooms and categories: create, rename, move, delete", () =>
-    rooms.managesRooms(world));
-  test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
+  settingsSteps(() => world);
   proactiveSteps(() => world);
   memorySteps(() => world);
   personalSteps(() => world);

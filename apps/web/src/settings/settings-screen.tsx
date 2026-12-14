@@ -1,22 +1,21 @@
 import { Link, useRouter, useSearch } from "@tanstack/react-router";
-import { type CSSProperties, useEffect } from "react";
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { cn } from "../lib/cn.ts";
-import { useMe } from "../onboarding/queries.ts";
+import { useMe, useProviders } from "../onboarding/queries.ts";
+import { useSpace } from "../space/queries.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
-import { ComputersPage } from "./computers-page.tsx";
 import { MachinesPage } from "./machines-page.tsx";
 import { useMachineList } from "./machines-queries.ts";
-import { McpPage } from "./mcp/mcp-page.tsx";
 import { ProvidersPage } from "./providers-page.tsx";
-import { ResourcesPage } from "./resources-page.tsx";
 import { pageBeforeSettings } from "./return-to.ts";
 import { SensorsPage } from "./sensors-page.tsx";
 import {
   menuSection,
+  meSearchSchema,
   type SettingsSection,
   settingsSections,
 } from "./settings-sections.ts";
@@ -27,24 +26,51 @@ import { VoicePage } from "./voice-page.tsx";
 /** Whether a page of the menu concerns this person, in this window. */
 function isShown(
   entry: (typeof settingsSections)[number],
-  { isAdmin, inDesktop }: { isAdmin: boolean; inDesktop: boolean },
+  {
+    isAdmin,
+    inDesktop,
+    ownProviders,
+  }: { isAdmin: boolean; inDesktop: boolean; ownProviders: boolean },
 ): boolean {
+  if (entry.id === "providers") return ownProviders;
   if (entry.group === "instance") return isAdmin;
   if (entry.id === "mac") return inDesktop;
   // The instance's version for its administrator, the app's for anyone.
   return entry.id !== "updates" || isAdmin || inDesktop;
 }
 
+/** Accounts kept in one's own space, or no workspace yet to put one in. */
+function useOwnProviders(): boolean {
+  const space = useSpace();
+  const me = useMe();
+  const own = useProviders(space?.id ?? "", space !== undefined).data ?? [];
+  return own.length > 0 || (me.isSuccess && me.data.workspaces.length === 0);
+}
+
+/** What one's own space uses, apart from any workspace. */
+function OwnSpacePage({ section }: { section: "providers" | "sensors" }) {
+  const { t } = useTranslation("settings");
+  const space = useSpace();
+  if (space === undefined) return null;
+  const Page = section === "providers" ? ProvidersPage : SensorsPage;
+  return (
+    <div className="flex flex-col gap-6">
+      <h2 className="h1">{t(`sections.${section}`)}</h2>
+      <Page workspaceId={space.id} />
+    </div>
+  );
+}
+
 function SettingsNav({ current }: { current: SettingsSection }) {
   const { t } = useTranslation("settings");
-  const workspace = useMe().data?.workspaces[0];
   const page = menuSection(current);
   // The instance group is for administrators: hidden when the server refuses.
   const isAdmin = useMachineList().data !== null;
   // The Mac app sets the bridge; the rest of the app group shows in a browser too.
   const inDesktop = desktopBridge() !== undefined;
+  const ownProviders = useOwnProviders() || page === "providers";
   const sections = settingsSections.filter((entry) =>
-    isShown(entry, { isAdmin, inDesktop }),
+    isShown(entry, { isAdmin, inDesktop, ownProviders }),
   );
   const groups = [...new Set(sections.map((entry) => entry.group))];
   return (
@@ -55,23 +81,7 @@ function SettingsNav({ current }: { current: SettingsSection }) {
       {groups.map((group) => (
         <div key={group} className="flex gap-0.5 md:flex-col">
           <h2 className="eyebrow hidden min-w-0 items-center gap-2 px-2.5 pb-2 md:flex">
-            {group === "workspace" && workspace ? (
-              <>
-                <i
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-[3px] bg-[var(--ws)]"
-                  style={{ "--ws": workspace.color } as CSSProperties}
-                />
-                <span
-                  className="truncate"
-                  title={t("groups.workspaceNamed", { name: workspace.name })}
-                >
-                  {t("groups.workspaceNamed", { name: workspace.name })}
-                </span>
-              </>
-            ) : (
-              t(`groups.${group}`)
-            )}
+            {t(`groups.${group}`)}
           </h2>
           {sections
             .filter((entry) => entry.group === group)
@@ -100,7 +110,9 @@ function SettingsNav({ current }: { current: SettingsSection }) {
 /** The mockup's settings: their own full screen, closed with "Close" or Escape. */
 export function SettingsScreen() {
   const { t } = useTranslation(["settings", "shell"]);
-  const { section = "profile" } = useSearch({ from: "/app/settings" });
+  // A workspace's page is redirected before this screen is drawn.
+  const search = useSearch({ from: "/app/settings" });
+  const { section = "profile" } = meSearchSchema.parse(search);
   const router = useRouter();
   // History is not trusted: a refused leave can leave it pointing here.
   const close = () => router.history.push(pageBeforeSettings());
@@ -129,23 +141,9 @@ export function SettingsScreen() {
           <CloseIcon />
           <span className="kbd max-md:hidden">{t("shell:search.escape")}</span>
         </button>
-        <div
-          className={cn(
-            "mx-auto flex w-full flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4",
-            // Computers and their usage stand side by side.
-            section === "computers" ? "max-w-[1120px]" : "max-w-[760px]",
-          )}
-        >
-          {section === "providers" ? (
-            <ProvidersPage />
-          ) : section === "computers" ? (
-            <ComputersPage />
-          ) : section === "mcp" ? (
-            <McpPage />
-          ) : section === "sensors" ? (
-            <SensorsPage />
-          ) : section === "resources" ? (
-            <ResourcesPage />
+        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4">
+          {section === "providers" || section === "sensors" ? (
+            <OwnSpacePage section={section} />
           ) : section === "machines" ? (
             <MachinesPage />
           ) : section === "mac" ? (

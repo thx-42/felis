@@ -7,6 +7,8 @@ import type { RoomDialogRequest } from "./room-dialog.tsx";
 export type Actions = {
   ask: (request: RoomDialogRequest) => void;
   change: (change: () => Promise<void>) => void;
+  /** Opens a room's settings. */
+  settings: (roomId: string) => void;
   /** Opens a temporary thread beside this conversation. */
   temporary: (threadId: string) => void;
 };
@@ -73,12 +75,8 @@ export function roomEntries(
   ];
   const managing: MenuEntry[] = [
     {
-      label: i18n.t("rooms:entries.edit"),
-      onSelect: () => actions.ask({ kind: "edit", roomId: id }),
-    },
-    {
-      label: i18n.t("rooms:entries.access"),
-      onSelect: () => actions.ask({ kind: "access", roomId: id }),
+      label: i18n.t("manage:roomTitle"),
+      onSelect: () => actions.settings(id),
     },
     {
       label: i18n.t("rooms:entries.moveTo"),

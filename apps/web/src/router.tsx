@@ -8,6 +8,7 @@ import {
   useParams,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { z } from "zod";
 import { AgendaPage } from "./agenda/agenda-page.tsx";
 import {
   AgentTalksPage,
@@ -36,6 +37,11 @@ import { GoalPage } from "./goals/goal-page.tsx";
 import { api } from "./lib/api.ts";
 import { queryClient } from "./lib/query-client.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
+import {
+  manageRoutes,
+  movedSearchSchema,
+  toWorkspaceSettings,
+} from "./manage/routes.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { TeamFrame, TeamOrgPage } from "./org/team-tabs.tsx";
@@ -225,7 +231,10 @@ const agentDetailRoute = createRoute({
 const settingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/settings",
-  validateSearch: (search) => meSearchSchema.parse(search),
+  validateSearch: (search) =>
+    z.union([movedSearchSchema, meSearchSchema]).parse(search),
+  beforeLoad: ({ search, location }) =>
+    toWorkspaceSettings(search, location.searchStr),
   component: SettingsScreen,
 });
 
@@ -262,6 +271,7 @@ const routeTree = rootRoute.addChildren([
     agentsListRoute(appRoute),
     agentDetailRoute,
     settingsRoute,
+    ...manageRoutes(appRoute),
     deviceRoute(appRoute),
   ]),
   onboardingRoutes(rootRoute),

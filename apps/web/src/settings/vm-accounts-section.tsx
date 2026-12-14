@@ -62,15 +62,7 @@ function AccountRow({
 }
 
 /** The workspace's accounts at VM providers, for its owners (« Machines » of the board). */
-export function VmAccountsSection({
-  workspaceId,
-  name,
-  titled,
-}: {
-  workspaceId: string;
-  name: string;
-  titled: boolean;
-}) {
+export function VmAccountsSection({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("settings");
   const accounts = useVmAccounts(workspaceId);
   const remove = useDeleteVmAccount(workspaceId);
@@ -79,7 +71,7 @@ export function VmAccountsSection({
   const list = accounts.data ?? [];
   return (
     <Section
-      title={titled ? t("vm.titleNamed", { name }) : t("vm.title")}
+      title={t("vm.title")}
       action={
         <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
           {t("vm.add")}

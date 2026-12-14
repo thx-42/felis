@@ -38,6 +38,7 @@ export * from "./random-appearance.ts";
 export * from "./role.ts";
 export * from "./role-rules.ts";
 export * from "./room.ts";
+export * from "./room-rules.ts";
 export * from "./run.ts";
 export * from "./safe.ts";
 export * from "./sensor.ts";

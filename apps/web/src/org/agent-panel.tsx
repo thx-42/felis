@@ -89,7 +89,7 @@ function HeartbeatFields({
   );
 }
 
-/** Heartbeat and the chief's approvals, the power-zone switches of the form. */
+/** Heartbeat and goals: the power-zone switches of the form. */
 function Rhythm({
   draft,
   setDraft,
@@ -99,13 +99,6 @@ function Rhythm({
 }) {
   const { t } = useTranslation("rooms");
   const beat = draft.heartbeat;
-  const approve = draft.manageReports?.approve;
-  const toggle = (key: "create" | "update" | "delete") =>
-    approve &&
-    setDraft({
-      ...draft,
-      manageReports: { approve: { ...approve, [key]: !approve[key] } },
-    });
   return (
     <>
       <label className="flex items-center gap-2 text-sm">
@@ -130,24 +123,6 @@ function Rhythm({
           type="checkbox"
           className="accent-accent"
           role="switch"
-          aria-checked={approve !== undefined}
-          checked={approve !== undefined}
-          onChange={() =>
-            setDraft({
-              ...draft,
-              manageReports: approve
-                ? null
-                : { approve: { create: true, update: true, delete: true } },
-            })
-          }
-        />
-        {t("org.manages")}
-      </label>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="accent-accent"
-          role="switch"
           aria-checked={draft.launchGoals}
           checked={draft.launchGoals}
           onChange={() =>
@@ -156,22 +131,6 @@ function Rhythm({
         />
         {t("org.launchGoals")}
       </label>
-      {approve ? (
-        <fieldset className="flex flex-col gap-1 pl-4 text-sm">
-          <legend className="label">{t("org.approvals")}</legend>
-          {(["create", "update", "delete"] as const).map((key) => (
-            <label key={key} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="accent-accent"
-                checked={approve[key]}
-                onChange={() => toggle(key)}
-              />
-              {t(`org.approve.${key}`)}
-            </label>
-          ))}
-        </fieldset>
-      ) : null}
     </>
   );
 }

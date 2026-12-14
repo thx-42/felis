@@ -1,0 +1,49 @@
+import { hasRight, type RoleBook, z } from "@felis/shared";
+
+/** The pages of a workspace's settings, and the right each one asks for. */
+export const workspaceSections = [
+  { id: "general", right: "workspace" },
+  { id: "members", right: "roles" },
+  { id: "roles", right: "roles" },
+  { id: "providers", right: "workspace" },
+  { id: "computers", right: "workspace" },
+  { id: "mcp", right: "workspace" },
+  { id: "sensors", right: "workspace" },
+  { id: "resources", right: "workspace" },
+] as const;
+
+export type WorkspaceSection = (typeof workspaceSections)[number]["id"];
+
+export const workspaceSectionSchema = z.enum(
+  workspaceSections.map((entry) => entry.id),
+);
+
+/** The first page about what the workspace uses, under a line. */
+export const firstTool: WorkspaceSection = "providers";
+
+export const workspaceSettingsSearchSchema = z.object({
+  section: workspaceSectionSchema.optional().catch(undefined),
+  /** The role open on the roles' page. */
+  role: z.string().max(64).optional().catch(undefined),
+  /** How an MCP authorization ended, and for which server. */
+  result: z
+    .enum(["connected", "failed", "expired"])
+    .optional()
+    .catch(undefined),
+  server: z.string().max(64).optional().catch(undefined),
+  /** How connecting Google Calendar ended. */
+  google: z
+    .enum(["connected", "refused", "expired"])
+    .optional()
+    .catch(undefined),
+});
+
+/** The pages this member may open, in their order. */
+export function sectionsFor(book: RoleBook, self: string): WorkspaceSection[] {
+  return workspaceSections
+    .filter((entry) => hasRight(book, self, entry.right))
+    .map((entry) => entry.id);
+}
+
+export const workspaceSettingsPath = (workspaceId: string) =>
+  `/w/${encodeURIComponent(workspaceId)}/settings`;

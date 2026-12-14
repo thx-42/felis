@@ -1,4 +1,5 @@
 import type { AgentSummary, Dm } from "@felis/shared";
+import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
@@ -118,9 +119,35 @@ function plain(graphic: ReactNode, name: string, context?: string): TabFace {
   };
 }
 
+const tabTexts = ["shell", "settings", "agents", "rooms", "manage"] as const;
+
+type SettingsPlace = Extract<
+  TabPlace,
+  { type: "settings" | "workspaceSettings" | "roomSettings" }
+>;
+
+/** A page of settings, then whose they are. */
+function settingsName(
+  t: TFunction<typeof tabTexts>,
+  place: SettingsPlace,
+  workspace = "",
+): [name: string, context: string] {
+  if (place.type === "roomSettings") return [t("manage:roomTitle"), workspace];
+  if (place.type === "workspaceSettings") {
+    const { section } = place;
+    const name = section
+      ? t(`manage:sections.${section}`)
+      : t("manage:workspaceTitle");
+    return [name, workspace];
+  }
+  const section =
+    place.section === "chat" ? "chat" : menuSection(place.section);
+  return [t(`settings:sections.${section}`), t("search.crumbs.settings")];
+}
+
 /** The icon, context and name of the tab showing href. */
 export function useTabFace(href: string): TabFace {
-  const { t } = useTranslation(["shell", "settings", "agents", "rooms"]);
+  const { t } = useTranslation(tabTexts);
   const place = tabPlace(href);
   const places = usePlaces();
   const dms = useDms().data?.dms ?? [];
@@ -169,18 +196,17 @@ export function useTabFace(href: string): TabFace {
         agent?.name ?? "",
       );
     }
+    case "workspaceSettings":
+    case "roomSettings":
+    case "settings":
+      return plain(
+        <Glyph name="settings" />,
+        ...settingsName(t, place, workspace?.name),
+      );
     case "agents":
       return plain(<Glyph name="agents" />, t("search.crumbs.agents"));
     case "messages":
       return plain(<Glyph name="messages" />, t("search.crumbs.messages"));
-    case "settings":
-      return plain(
-        <Glyph name="settings" />,
-        t(
-          `settings:sections.${place.section === "chat" ? "chat" : menuSection(place.section)}`,
-        ),
-        t("search.crumbs.settings"),
-      );
     default:
       return plain(<Glyph name="workspace" />, "felis");
   }

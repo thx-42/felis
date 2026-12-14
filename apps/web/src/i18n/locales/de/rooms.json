@@ -45,14 +45,6 @@
     "submit": "Umbenennen",
     "name": "Neuer Name"
   },
-  "editRoom": {
-    "title": "Raum bearbeiten",
-    "submit": "Speichern",
-    "name": "Raumname",
-    "description": "Beschreibung",
-    "descriptionPlaceholder": "Beschreibung (optional)",
-    "agent": "Agent, der im Raum antwortet"
-  },
   "delete": {
     "title": {
       "room": "Raum „{{name}}“ löschen?",
@@ -76,7 +68,6 @@
     "title": "Mitglieder",
     "humans": "Menschen",
     "agents": "Agenten",
-    "ungrouped": "Ohne Gruppe",
     "chief": "Gruppenleitung",
     "empty": "Noch keine Mitglieder."
   },
@@ -236,10 +227,8 @@
     "rename": "Umbenennen",
     "remove": "Löschen",
     "temporaryThread": "Temporärer Thread",
-    "edit": "Bearbeiten",
     "moveTo": "Verschieben nach",
-    "newRoomHere": "Neuer Raum hier",
-    "access": "Rechte"
+    "newRoomHere": "Neuer Raum hier"
   },
   "working": "schreibt oder denkt nach…",
   "muted": "Stummgeschaltet",
@@ -303,13 +292,6 @@
     "from": "Von",
     "to": "Bis",
     "launchGoals": "Startet seine Goals, ohne zu fragen",
-    "manages": "Darf seine Untergebenen führen",
-    "approvals": "Deine Zustimmung wird erbeten:",
-    "approve": {
-      "create": "Erstellen",
-      "update": "Ändern",
-      "delete": "Stilllegen"
-    },
     "save": "Speichern",
     "saved": "Gespeichert",
     "history": "Änderungsverlauf",
@@ -340,7 +322,8 @@
       "chief": "Chef",
       "empty": "Zieh Agenten hierher. Der erste wird Chef.",
       "delete": "Gruppe löschen",
-      "makeChief": "♛ Chef"
+      "makeChief": "♛ Chef",
+      "all": "Alle Einstellungen"
     },
     "colors": {
       "blue": "Blau",
@@ -590,7 +573,6 @@
   },
   "face": {
     "title": "Workspace-Symbol",
-    "submit": "Speichern",
     "use": "Verwenden",
     "hint": "Klicke, um ein Bild, eine Katze oder ein Emoji zu wählen.",
     "initials": "Initialen",
@@ -600,25 +582,5 @@
     "pickImage": "Klicke, um ein Bild von deinem Computer zu wählen.",
     "otherEmoji": "Ein anderes Emoji",
     "background": "Hintergrundfarbe"
-  },
-  "access": {
-    "title": "Rechte für „{{name}}“",
-    "help": "Ohne Regel sehen alle den Raum, schreiben darin und senden Dateien; nur Menschen verwalten ihn. Eine Regel für eine Person oder einen Agenten gewinnt gegen eine für eine Rolle. Der Eigentümer des Workspace sieht und verwaltet immer alle Räume, auch private.",
-    "roles": "Rollen",
-    "people": "Personen und Agenten",
-    "who": "Wer",
-    "right": {
-      "view": "Sehen",
-      "write": "Schreiben",
-      "upload": "Dateien",
-      "manage": "Verwalten"
-    },
-    "role": {
-      "owner": "Eigentümer",
-      "member": "Mitglieder",
-      "agent": "Agenten"
-    },
-    "add": "Regel hinzufügen …",
-    "remove": "Entfernen"
   }
 }

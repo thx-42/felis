@@ -1,5 +1,9 @@
 import { type AgentTab, agentTabSchema } from "../agents/agent-tabs.tsx";
 import {
+  type WorkspaceSection,
+  workspaceSectionSchema,
+} from "../manage/workspace-sections.ts";
+import {
   type SettingsSection,
   settingsSectionSchema,
 } from "../settings/settings-sections.ts";
@@ -24,6 +28,12 @@ export type TabPlace =
   | { type: "agents" }
   | { type: "messages" }
   | { type: "settings"; section: SettingsSection }
+  | {
+      type: "workspaceSettings";
+      workspaceId: string;
+      section: WorkspaceSection | undefined;
+    }
+  | { type: "roomSettings"; workspaceId: string; roomId: string }
   | { type: "other" };
 
 export function tabPlace(href: string): TabPlace {
@@ -39,6 +49,15 @@ export function tabPlace(href: string): TabPlace {
     }
     if (third === "artifacts" && fourth !== undefined) {
       return { type: "making", workspaceId: second, threadId: fourth };
+    }
+    if (third === "settings") {
+      const section = workspaceSectionSchema.safeParse(
+        url.searchParams.get("section"),
+      ).data;
+      return { type: "workspaceSettings", workspaceId: second, section };
+    }
+    if (third === "rooms" && fourth !== undefined) {
+      return { type: "roomSettings", workspaceId: second, roomId: fourth };
     }
     const space: TabSpace | undefined =
       third === "artifacts" || third === "code"
@@ -81,6 +100,8 @@ export function newTabHref(href: string): string {
     case "goal":
     case "making":
     case "space":
+    case "workspaceSettings":
+    case "roomSettings":
       return `/w/${encodeURIComponent(place.workspaceId)}`;
     case "agent":
     case "agents":

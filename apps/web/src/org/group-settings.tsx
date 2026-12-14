@@ -1,4 +1,5 @@
 import { groupColors, type OrgGroup } from "@felis/shared";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
@@ -138,6 +139,14 @@ export function GroupSettings(props: Frame & { close: () => void }) {
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          to="/w/$workspaceId/settings"
+          params={{ workspaceId: props.workspaceId }}
+          search={{ section: "roles", role: group.id }}
+          className="text-sm text-accent"
+        >
+          {t("org.group.all")}
+        </Link>
         <Button
           variant="danger"
           size="sm"

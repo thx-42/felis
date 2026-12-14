@@ -59,7 +59,6 @@
   },
   "computers": {
     "title": "Computers",
-    "titleNamed": "Computers · {{name}}",
     "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",

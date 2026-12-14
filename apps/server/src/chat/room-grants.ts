@@ -1,4 +1,9 @@
-import type { RoomGrant } from "@felis/shared";
+import {
+  grantedRights,
+  type RoomGrant,
+  type RoomRights,
+  usualRights,
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, roomGrant } from "../db/schema.ts";
@@ -7,51 +12,25 @@ import { roleIdsOf } from "../roles/role-book.ts";
 export type RoomRight = "view" | "write" | "upload" | "manage";
 export type Rights = Record<RoomRight, boolean>;
 export type GrantInput = RoomGrant;
-type Granted = Omit<Rights, "view">;
 
-/** What nobody set: everyone who sees the room writes and sends files. */
-export const usual: Granted = { write: true, upload: true, manage: false };
-
-/**
- * What a member who sees the room does there (D-244): their own row wins;
- * else their roles' rows, added up; else the row of all humans or all agents;
- * else everyone's.
- */
-export function grantedRights(
+/** What a member who sees the room does there, by its grants (D-244). */
+export function grantsOf(
   db: Database,
   channelId: string,
   memberId: string,
-): Granted {
-  const rows = db
-    .select()
-    .from(roomGrant)
-    .where(eq(roomGrant.channelId, channelId))
-    .all();
-  if (rows.length === 0) return usual;
+): RoomRights {
+  const grants = listGrants(db, channelId);
+  if (grants.length === 0) return usualRights;
   const role = db
     .select({ role: member.role })
     .from(member)
     .where(eq(member.id, memberId))
     .get()?.role;
-  const kindOf = role === "agent" ? "agent" : "member";
-  const roleIds = roleIdsOf(db, memberId);
-  const tiers = [
-    (row: (typeof rows)[number]) =>
-      row.subjectKind === "member" && row.subjectId === memberId,
-    (row: (typeof rows)[number]) =>
-      row.subjectKind === "group" && roleIds.includes(row.subjectId),
-    (row: (typeof rows)[number]) =>
-      row.subjectKind === "role" && row.subjectId === kindOf,
-    (row: (typeof rows)[number]) =>
-      row.subjectKind === "role" && row.subjectId === "everyone",
-  ];
-  const found = tiers.map((tier) => rows.filter(tier)).find((all) => all[0]);
-  if (!found) return usual;
-  return {
-    write: found.some((row) => row.canWrite),
-    upload: found.some((row) => row.canUpload),
-    manage: found.some((row) => row.canManage),
-  };
+  return grantedRights(grants, {
+    id: memberId,
+    agent: role === "agent",
+    roleIds: roleIdsOf(db, memberId),
+  });
 }
 
 /** Replaces every grant of a room. */

@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useWorkspaceComputers } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
-import { useMe } from "../onboarding/queries.ts";
+import { SettingsPane } from "../manage/frame.tsx";
 import { Button } from "../ui/button.tsx";
 import { PlusIcon } from "../ui/plus-icon.tsx";
 import { ComputerCard } from "./computer-card.tsx";
@@ -48,14 +48,13 @@ export function ComputersList({
   );
 }
 
-function WorkspaceComputers({
+/** The workspace's computers, and who uses them most. */
+export function ComputersPage({
   workspaceId,
-  name,
-  titled,
+  onBack,
 }: {
   workspaceId: string;
-  name: string;
-  titled: boolean;
+  onBack: () => void;
 }) {
   const { t } = useTranslation(["computer", "common"]);
   const list = useWorkspaceComputers(workspaceId);
@@ -65,20 +64,18 @@ function WorkspaceComputers({
   const data = list.data;
   const close = () => setOpen(undefined);
   return (
-    <div className="flex flex-col gap-[22px]">
-      <div className="flex min-h-9 flex-wrap items-center gap-3">
-        <h2 className="h1 mr-auto">
-          {titled
-            ? t("computer:computers.titleNamed", { name })
-            : t("computer:computers.title")}
-        </h2>
-        {data?.available ? (
+    <SettingsPane
+      title={t("computer:computers.title")}
+      onBack={onBack}
+      actions={
+        data?.available ? (
           <Button size="sm" onClick={() => setOpen({ kind: "add" })}>
             <PlusIcon />
             {t("computer:computers.add")}
           </Button>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {list.error ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(list.error)}
@@ -120,29 +117,6 @@ function WorkspaceComputers({
           onClose={close}
         />
       ) : null}
-    </div>
-  );
-}
-
-/** ⚙ › Computers: the workspace's computers, and who uses them most. */
-export function ComputersPage() {
-  const me = useMe();
-  const workspaces = me.data?.workspaces ?? [];
-  return (
-    <div className="flex flex-col gap-12">
-      {me.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(me.error)}
-        </p>
-      ) : null}
-      {workspaces.map((workspace) => (
-        <WorkspaceComputers
-          key={workspace.id}
-          workspaceId={workspace.id}
-          name={workspace.name}
-          titled={workspaces.length > 1}
-        />
-      ))}
-    </div>
+    </SettingsPane>
   );
 }

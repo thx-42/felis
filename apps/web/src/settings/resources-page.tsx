@@ -2,7 +2,6 @@ import type { Machine, Project, VmUsage } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
-import { useMe } from "../onboarding/queries.ts";
 import { SizeLine } from "../projects/project-card.tsx";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "./errors.ts";
@@ -192,13 +191,11 @@ function ProjectsTable({ projects }: { projects: readonly Project[] }) {
 }
 
 /** « Projects and resources »: what the workspace's projects take, then each project. */
-export function ResourcesPage() {
+export function ResourcesPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("settings");
-  const workspace = useMe().data?.workspaces[0];
-  const projects = useProjects(workspace?.id ?? "");
-  const limits = useWorkspaceLimits(workspace?.id ?? "");
-  const vm = useVmUsage(workspace?.id ?? "").data;
-  if (workspace === undefined) return null;
+  const projects = useProjects(workspaceId);
+  const limits = useWorkspaceLimits(workspaceId);
+  const vm = useVmUsage(workspaceId).data;
   if (projects.isError) {
     return (
       <p role="alert" className="text-sm text-danger">
@@ -210,10 +207,9 @@ export function ResourcesPage() {
   const { on, all } = limitedTotals(workspaceResources(list), limits.data);
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="h1">{t("sections.resources")}</h2>
       <Tiles on={on} all={all} vm={vm} />
       {limits.data === undefined ? null : (
-        <ResourceLimits workspaceId={workspace.id} view={limits.data} />
+        <ResourceLimits workspaceId={workspaceId} view={limits.data} />
       )}
       <Section title={t("resources.projects")}>
         {list.length === 0 && !projects.isPending ? (

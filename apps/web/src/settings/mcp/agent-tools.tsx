@@ -100,7 +100,8 @@ export function AgentTools({
       <p className="text-sm text-ink-3">
         {t("agent.help")}{" "}
         <Link
-          to="/settings"
+          to="/w/$workspaceId/settings"
+          params={{ workspaceId }}
           search={{ section: "mcp" }}
           className="text-accent underline"
         >

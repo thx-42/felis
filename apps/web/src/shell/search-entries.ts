@@ -1,12 +1,11 @@
 import type { AgentSummary, Dm, Sidebar, SidebarRoom } from "@felis/shared";
 import { type AgentTab, agentTabs } from "../agents/agent-tabs.tsx";
 import { presentIn } from "../app-views/present.ts";
-import {
-  type SettingsSection,
-  settingsSections,
-} from "../settings/settings-sections.ts";
+import type { WorkspaceSection } from "../manage/workspace-sections.ts";
+import type { SettingsSection } from "../settings/settings-sections.ts";
 import { ownSpaces } from "../space/own-spaces.ts";
 import type { ContentKind } from "./content-entries.ts";
+import { featureEntries, workspaceSettingsEntries } from "./search-settings.ts";
 
 export type SearchKind = "rooms" | "agents" | "features" | ContentKind;
 export type SearchIcon =
@@ -61,6 +60,7 @@ export type SearchLabels = {
   memory: string;
   skills: string;
   settingsSections: Record<SettingsSection, string>;
+  workspaceSections: Record<WorkspaceSection, string>;
   agentTabs: Record<AgentTab, string>;
 };
 
@@ -244,38 +244,6 @@ function spaceEntries(
   });
 }
 
-function featureEntries(labels: SearchLabels): SearchEntry[] {
-  const entries: SearchEntry[] = [
-    {
-      id: "page:messages",
-      kind: "features",
-      crumbs: [labels.messages],
-      href: "/messages",
-      keywords: [],
-      icon: "messages",
-    },
-    {
-      id: "page:agents",
-      kind: "features",
-      crumbs: [labels.agents],
-      href: "/agents",
-      keywords: [],
-      icon: "agents",
-    },
-  ];
-  for (const section of settingsSections) {
-    entries.push({
-      id: `settings:${section.id}`,
-      kind: "features",
-      crumbs: [labels.settings, labels.settingsSections[section.id]],
-      href: `/settings?section=${section.id}`,
-      keywords: [],
-      icon: "settings",
-    });
-  }
-  return entries;
-}
-
 export function searchEntries(
   sources: SearchSources,
   labels: SearchLabels,
@@ -287,6 +255,7 @@ export function searchEntries(
     ...dmEntries(sources, labels),
     ...agentEntries(sources, labels),
     ...spaceEntries(sources, labels),
+    ...workspaceSettingsEntries(sources, labels),
     ...featureEntries(labels),
   ];
 }

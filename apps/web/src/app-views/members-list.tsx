@@ -1,12 +1,12 @@
-import type {
-  GroupColor,
-  MemberStatus,
-  Org,
-  SidebarMember,
+import {
+  type GroupColor,
+  type RoleBook,
+  rankOf,
+  type SidebarMember,
 } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useOrg } from "../org/org-queries.ts";
+import { useRoleBook } from "../manage/queries.ts";
 import { useStatuses } from "../presence/queries.ts";
 import { MemberRow } from "./member-row.tsx";
 import { stillHere } from "./present.ts";
@@ -18,64 +18,50 @@ export type Section = {
   title: string;
   members: readonly SidebarMember[];
   color?: GroupColor;
-  chiefId?: string | null;
 };
 
+type Titles = { owner: string; humans: string; agents: string; none: string };
+
 /**
- * Humans, the agents with no group, then one section per group, its chief
- * first, as Discord lists its roles (D-131).
+ * As Discord lists its roles (D-244): the owner, then everyone under their
+ * highest role, a team's chief first, then those without any. Before there are
+ * roles: the humans, then the agents.
  */
 export function memberSections(
   members: readonly SidebarMember[],
-  org: Org | undefined,
-  titles: { humans: string; agents: string },
+  book: RoleBook | undefined,
+  titles: Titles,
 ): Section[] {
-  const groupOf = new Map(
-    (org?.places ?? []).map((place) => [place.memberId, place.groupId]),
-  );
-  const agents = stillHere(members).filter((m) => m.kind === "agent");
-  const groups = (org?.groups ?? []).map((group) => ({
-    key: group.id,
-    title: group.name,
-    color: group.color,
-    chiefId: group.chiefMemberId,
-    members: agents
-      .filter((m) => groupOf.get(m.id) === group.id)
-      .sort(
-        (a, b) =>
-          Number(b.id === group.chiefMemberId) -
-          Number(a.id === group.chiefMemberId),
-      ),
-  }));
+  const here = stillHere(members);
+  if (!book?.roles.length) {
+    const ofKind = (kind: SidebarMember["kind"]) =>
+      here.filter((member) => member.kind === kind);
+    return [
+      { key: "humans", title: titles.humans, members: ofKind("human") },
+      { key: "agents", title: titles.agents, members: ofKind("agent") },
+    ];
+  }
+  const ranked = (rank: number) =>
+    here.filter((member) => rankOf(book, member.id) === rank);
   return [
-    {
-      key: "humans",
-      title: titles.humans,
-      members: members.filter((m) => m.kind === "human"),
-    },
-    {
-      key: "agents",
-      title: titles.agents,
-      members: agents.filter((m) => !groupOf.get(m.id)),
-    },
-    ...groups,
+    { key: "owner", title: titles.owner, members: ranked(-1) },
+    ...book.roles.map((role, rank) => ({
+      key: role.id,
+      title: role.name,
+      color: role.color,
+      members: ranked(rank).sort(
+        (a, b) =>
+          Number(b.id === role.chiefMemberId) -
+          Number(a.id === role.chiefMemberId),
+      ),
+    })),
+    { key: "none", title: titles.none, members: ranked(book.roles.length) },
   ];
 }
 
-function MemberSection({
-  section,
-  statuses,
-  workspaceId,
-  onSelect,
-}: {
-  section: Section;
-  statuses: Record<string, MemberStatus> | undefined;
-  workspaceId: string | undefined;
-  onSelect: (member: SidebarMember) => void;
-}) {
-  if (section.members.length === 0) return null;
+function SectionTitle({ section }: { section: Section }) {
   return (
-    <section className="mt-3 first:mt-0">
+    <li className="mt-3 mb-1 first:mt-0">
       <h3 className="eyebrow flex items-center gap-1.5 px-2.5">
         {section.color ? (
           <span
@@ -85,19 +71,7 @@ function MemberSection({
         ) : null}
         {section.title} — {section.members.length}
       </h3>
-      <ul className="mt-1">
-        {section.members.map((member) => (
-          <MemberRow
-            key={member.id}
-            member={member}
-            status={statuses?.[member.id]}
-            workspaceId={workspaceId}
-            onSelect={onSelect}
-            chief={section.chiefId === member.id}
-          />
-        ))}
-      </ul>
-    </section>
+    </li>
   );
 }
 
@@ -109,33 +83,44 @@ export function MembersList({
   workspaceId?: string;
 }) {
   const [selected, setSelected] = useState<SidebarMember>();
-  const { t } = useTranslation("rooms");
+  const { t } = useTranslation(["rooms", "manage"]);
   const statuses = useStatuses(workspaceId);
-  const org = useOrg(workspaceId).data;
-  const sections = memberSections(members, org, {
-    humans: t("membersList.humans"),
-    // « Agents » until there are groups, then those outside them.
-    agents: org?.groups.length
-      ? t("membersList.ungrouped")
-      : t("membersList.agents"),
+  const book = useRoleBook(workspaceId).data;
+  const chiefs = new Set(
+    book?.roles.flatMap(({ chiefMemberId }) => chiefMemberId ?? []),
+  );
+  const sections = memberSections(members, book, {
+    owner: t("manage:roles.owner"),
+    humans: t("rooms:membersList.humans"),
+    agents: t("rooms:membersList.agents"),
+    none: t("manage:roles.none"),
   });
   return (
     <div className="p-2">
-      <h2 className="sr-only">{t("membersList.title")}</h2>
+      <h2 className="sr-only">{t("rooms:membersList.title")}</h2>
       {members.length === 0 ? (
         <p className="px-2.5 py-2 text-sm text-ink-3">
-          {t("membersList.empty")}
+          {t("rooms:membersList.empty")}
         </p>
       ) : (
-        sections.map((section) => (
-          <MemberSection
-            key={section.key}
-            section={section}
-            statuses={statuses}
-            workspaceId={workspaceId}
-            onSelect={setSelected}
-          />
-        ))
+        // One list, so that a row changing section keeps its menu open.
+        <ul>
+          {sections
+            .filter((section) => section.members.length > 0)
+            .flatMap((section) => [
+              <SectionTitle key={`section-${section.key}`} section={section} />,
+              ...section.members.map((member) => (
+                <MemberRow
+                  key={member.id}
+                  member={member}
+                  status={statuses?.[member.id]}
+                  workspaceId={workspaceId}
+                  onSelect={setSelected}
+                  chief={chiefs.has(member.id)}
+                />
+              )),
+            ])}
+        </ul>
       )}
       {selected === undefined ? null : (
         <ProfileCard

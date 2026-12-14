@@ -49,10 +49,7 @@
     "notifications": "Notifications",
     "chat": "My cat",
     "providers": "Providers",
-    "computers": "Computers",
-    "mcp": "Tools (MCP)",
     "sensors": "Sensors",
-    "resources": "Projects and resources",
     "machines": "Server and machines",
     "mac": "This Mac",
     "voice": "Voice",
@@ -62,10 +59,9 @@
   },
   "groups": {
     "account": "My account",
-    "workspace": "Workspace",
     "instance": "Instance",
     "app": "This app",
-    "workspaceNamed": "{{name}} workspace"
+    "own": "My space"
   },
   "screen": {
     "navLabel": "Settings",
@@ -186,12 +182,11 @@
     "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
-    "title": "Providers",
-    "titleNamed": "Providers · {{name}}",
     "add": "+ Add",
     "empty": "No provider yet: use “+ Add” to start.",
     "cap": "Cap",
-    "usage": "This month"
+    "usage": "This month",
+    "models": "Models"
   },
   "quotaBar": {
     "session": "5-hour session",
@@ -226,8 +221,6 @@
     "noChatgptToLogout": "No ChatGPT subscription to sign out of."
   },
   "sensors": {
-    "title": "Sensors",
-    "titleIn": "Sensors of {{name}}",
     "empty": "No sensor yet.",
     "new": "Add a sensor",
     "kind": "Type",
@@ -279,7 +272,8 @@
     "messages_other": "Connected: {{count}} messages in the mailbox.",
     "calendars": "Connected: {{names}}.",
     "hookUrl": "Address: {{url}}",
-    "hookOnce": "Copy it now: the secret will not be shown again."
+    "hookOnce": "Copy it now: the secret will not be shown again.",
+    "connected": "Connected sensors"
   },
   "messages": {
     "title": "Messages",
@@ -403,7 +397,7 @@
     "boat": {
       "newProject": "Create a project",
       "perProject": "With boat.dev, each project has its own VM: created with the project, started with it and billed only while it runs.",
-      "howTo": "Add a boat.dev account in Settings › Providers, then choose it as the machine when creating a project.",
+      "howTo": "Add a boat.dev account in Workspace settings › Providers, then choose it as the machine when creating a project.",
       "group": "boat.dev project VMs",
       "groupNote": "Each belongs to a single project, which starts and stops it.",
       "count_one": "{{count}} VM",
@@ -577,7 +571,6 @@
   },
   "vm": {
     "title": "Machines",
-    "titleNamed": "Machines · {{name}}",
     "add": "Add an account",
     "empty": "No provider account: add Hetzner Cloud, DigitalOcean or boat.dev to rent machines.",
     "delete": "Delete",
@@ -605,7 +598,7 @@
     },
     "account": "Account",
     "accountOption": "{{name}} ({{kind}})",
-    "noServerAccount": "No Hetzner Cloud or DigitalOcean account in this workspace: add one in Settings › Providers.",
+    "noServerAccount": "No Hetzner Cloud or DigitalOcean account in this workspace: add one in Workspace settings › Providers.",
     "sshKey": "SSH key from the vault",
     "create": "Create the machine",
     "creating": "Creating the server…",

@@ -58,7 +58,6 @@
   },
   "computers": {
     "title": "コンピューター",
-    "titleNamed": "コンピューター · {{name}}",
     "add": "追加",
     "empty": "コンピューターはまだありません。",
     "number": "コンピューター {{number}}",
