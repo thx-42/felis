@@ -67,6 +67,7 @@
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",
     "callFailed": "Error: {{reason}}",
+    "jsonAnswer": "Responde solo con un objeto JSON que cumpla este esquema, sin ningún texto alrededor: {{schema}}",
     "toolNotAllowed": "Herramienta no permitida.",
     "planNote": "(Modo plan: la persona quiere tu plan antes de que actúes. Puedes leer, pero tus acciones que cambian algo se rechazan. Presenta tu plan como pasos numerados y luego pregúntale con `ask_choices`: \"Ejecutar el plan\" o \"Cambiarlo\".)",
     "secondCard": "Solo una tarjeta por mensaje: esta no se muestra, ya se muestra otra.",
