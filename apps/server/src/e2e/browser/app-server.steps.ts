@@ -1,4 +1,11 @@
-import { answered, button, openWorkspace, shot, write } from "./actions.ts";
+import {
+  answered,
+  button,
+  openWorkspace,
+  pressInFrame,
+  shot,
+  write,
+} from "./actions.ts";
 import { artifactWindow } from "./artifacts.steps.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
@@ -56,7 +63,7 @@ export async function usesAnAppWithAServer(world: World): Promise<void> {
   const panel = artifactWindow(page, title);
   const app = page.frameLocator(`iframe[title="${title}"]`);
   await app.getByText("Articles : 0").waitFor();
-  await app.getByRole("button", { name: "Ajouter" }).click();
+  await pressInFrame(app.getByRole("button", { name: "Ajouter" }));
   await app.getByText("Articles : 1 par un membre").waitFor();
   await shot(page, "artifact-app-server");
   await button(panel, "Fermer").click();

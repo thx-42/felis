@@ -44,6 +44,24 @@ export async function answered(page: Page, text: string): Promise<void> {
   await conversation(page).getByText(text).first().waitFor();
 }
 
+/**
+ * Clicks inside a sandboxed page. Chromium runs it in a process of its own and
+ * hands it the mouse a moment after showing it: until then a click lands on the
+ * iframe around it, and is lost. Only a hover the page has seen proves it is ready.
+ */
+export async function pressInFrame(target: Locator): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    // The mouse has to move for the page to hear about it.
+    await target.hover({ position: { x: 4 + (attempt % 2), y: 4 } });
+    if (await target.evaluate((element) => element.matches(":hover"))) {
+      await target.click();
+      return;
+    }
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  throw new Error("The isolated page never received the mouse.");
+}
+
 /** Saves a screenshot for a human look, only when FELIS_SHOTS names a folder. */
 export async function shot(page: Page, name: string): Promise<void> {
   const folder = process.env.FELIS_SHOTS;

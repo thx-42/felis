@@ -27,6 +27,8 @@ export type FakeProvider = {
   baseUrl: string;
   calls: ProviderCall[];
   queue(...scripts: Script[]): void;
+  /** Drops the answers nobody asked for: a failed step must not shift the next ones. */
+  forget(): void;
   waitBlocked(timeoutMs?: number): Promise<void>;
   release(): void;
   close(): Promise<void>;
@@ -231,6 +233,9 @@ export async function createFakeProvider(): Promise<FakeProvider> {
     baseUrl: `http://127.0.0.1:${port}/v1`,
     calls: control.calls,
     queue: (...entries) => control.scripts.push(...entries),
+    forget: () => {
+      control.scripts.length = 0;
+    },
     waitBlocked: (timeoutMs = 5_000) =>
       Promise.race([
         control.blocked.promise,
