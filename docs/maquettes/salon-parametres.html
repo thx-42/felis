@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : paramètres d’un salon</title>
+<meta name="claude:search" content="Maquette interactive des paramètres d’un salon de felis, en pleine page avec des onglets verticaux : général, agent principal, accès, permissions par rôle. On peut aussi créer et modifier des rôles, pour des humains ou pour une équipe d’agents. Interface sombre, ordinateur et téléphone. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+html,body{height:100%}
+body{overflow:hidden;display:flex;flex-direction:column}
+p,h1,h2,h3{margin:0}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-accent{color:#0b0b0d}
+.btn:disabled{opacity:.45;cursor:default}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.s{font-size:13px}.sp{flex:1}
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock>*{flex:none}
+#app{flex:1;min-height:0;display:flex}
+.frame{flex:1;min-height:0;display:flex;position:relative;container-type:inline-size;overflow:hidden;background:var(--bg)}
+.stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px;background:#08080a}
+.phone{width:min(390px,100%);height:min(800px,100%);min-height:560px;border:1px solid var(--line-2);border-radius:34px;overflow:hidden;display:flex}
+
+/* l’app autour */
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line)}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--raised);font-weight:600}
+.side{width:248px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.side>*:not(.fade){position:relative}.side .overline{padding:14px 10px 4px}
+button.nav-item{border:0;background:none;width:100%;text-align:left;cursor:pointer}
+button.nav-item.on,button.nav-item:hover{background:var(--hover)}
+.rm{display:flex;align-items:center;border-radius:var(--r-sm)}.rm .nav-item{flex:1}.rm .icon-btn{width:30px;height:30px}
+.rm.on,.rm:hover{background:var(--hover)}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{min-height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;padding:24px 20px;display:flex;flex-direction:column;gap:20px}
+.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.comp{margin:0 auto 18px;width:calc(100% - 40px);max-width:760px;height:50px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);display:flex;align-items:center;padding:0 16px;color:var(--ink-3)}
+
+/* paramètres : onglets verticaux + contenu */
+.tabs{width:264px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:24px 14px 16px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.tabs>*:not(.fade){position:relative}
+.tabs .who{padding:0 10px 16px;display:flex;flex-direction:column;gap:2px}
+.tabs .who b{font-size:17px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.tabs .nav-item{height:36px}
+.tabs .nav-item .v{margin-left:auto;display:flex;align-items:center;color:var(--ink-3);font-weight:400;font-size:13px;white-space:nowrap}
+.tabs .nav-item.del{color:var(--danger);margin-top:auto}
+.pane{flex:1;overflow:auto;position:relative}
+.in{max-width:1020px;margin:0 auto;padding:44px 40px 120px;display:flex;flex-direction:column;gap:26px}
+.close{position:absolute;top:16px;right:18px;width:auto;padding:0 8px;gap:8px;z-index:5;background:var(--bg)}
+.back{display:none}
+.hd{display:flex;align-items:center;gap:12px;padding-right:90px}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+.col{display:flex;flex-direction:column;gap:20px}
+.input,.textarea,select.input{font-size:15px}
+select.input{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(-45deg,transparent 50%,var(--ink-2) 50%);background-size:5px 5px;background-position:calc(100% - 18px) 17px,calc(100% - 13px) 17px;background-repeat:no-repeat}
+.hash{position:relative}.hash span{position:absolute;left:12px;top:8px;color:var(--ink-3)}.hash .input{padding-left:28px}
+
+/* listes à choix */
+.list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px;border:0;background:none;text-align:left;color:var(--ink)}
+.li+.li{border-top:1px solid var(--line)}
+button.li,label.li{cursor:pointer}button.li:hover:not(:disabled),label.li:hover{background:var(--hover)}
+button.li:disabled{cursor:default}button.li:disabled>*:not(.txt){opacity:.4}button.li:disabled b{color:var(--ink-3)}
+.li .txt{flex:1;display:flex;flex-direction:column}.li b{font-weight:500}
+.li .txt span{font-size:13px;color:var(--ink-3)}
+.li[aria-checked=true]{background:var(--accent-soft)}
+.rad{width:18px;height:18px;border-radius:99px;border:1.5px solid var(--line-2);flex:none}
+[aria-checked=true] .rad{border:5px solid var(--accent)}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big button{display:flex;gap:12px;align-items:center;text-align:left;padding:16px;border-radius:var(--r-lg);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer}
+.big button:hover{background:var(--hover)}.big button[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}
+.big .txt{flex:1;display:flex;flex-direction:column}.big b{font-weight:600}.big .txt span{font-size:13px;color:var(--ink-2)}
+.sec{display:flex;align-items:center;gap:10px;min-height:34px;margin-bottom:8px}.sec h2{font-size:14px;font-weight:600}
+.av{font-size:13px}.av-cat svg{width:80%;height:80%}
+.role{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;flex:none;color:var(--g);background:color-mix(in oklab,var(--g) 16%,transparent)}
+.cdot{width:10px;height:10px;border-radius:99px;background:var(--g);flex:none}
+.sees{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:16px}
+.sees>*:not(.fade){position:relative}
+.sees ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.sees li{display:flex;align-items:center;gap:10px}.sees li .s{margin-left:auto;color:var(--ink-3);text-align:right}
+.sees .no{opacity:.45}
+
+/* permissions : un tableau */
+.mx{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,112px) 44px;align-items:center;min-height:56px;padding:6px 6px 6px 14px;border-top:1px solid var(--line)}
+.mr:hover:not(.mh):not(.mg){background:var(--hover)}
+.mh{border:0;min-height:44px;color:var(--ink-2);font-size:13px;font-weight:500}.mh>*{text-align:center}.mh>*:first-child{text-align:left}
+.mg{min-height:34px;background:var(--panel);font-size:13px;color:var(--ink-3);display:block;padding-top:8px}
+.mr .id{display:flex;align-items:center;gap:12px}.mr .id .txt{display:flex;flex-direction:column}.mr b{font-weight:500}.mr .id .txt span{font-size:13px;color:var(--ink-3)}
+.cell{display:flex;align-items:center;justify-content:center;gap:8px}.cell .l{display:none}
+.tg{width:44px;height:36px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;border-radius:8px}
+.tg i{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent}
+.tg i svg{width:14px;height:14px;stroke-width:2.6}
+.tg[aria-checked=true] i{background:var(--accent);border-color:var(--accent);color:#0b0b0d}
+.tg:hover i{border-color:var(--accent)}
+.tg:disabled{cursor:default}.tg:disabled i{background:var(--line-2);border-color:var(--line-2);color:var(--ink-2)}
+.mr.out .tg{opacity:.35}
+
+/* menu d’ajout */
+.add{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);width:290px;max-height:340px;overflow:auto;padding:6px;z-index:20}
+.menu .overline{padding:8px 8px 4px}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:4px 8px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.menu button:hover{background:var(--hover)}.menu .role,.menu .av{width:26px;height:26px;border-radius:8px}.menu .av-human{border-radius:99px}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px 0}
+
+/* barre d’enregistrement */
+.save{position:absolute;left:264px;right:0;bottom:18px;margin:auto;width:min(640px,calc(100% - 296px));display:flex;align-items:center;gap:10px;padding:10px 12px 12px 18px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--raised);box-shadow:var(--shadow-pop);z-index:10}
+.save.nudge{animation:nudge .35s}@keyframes nudge{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.body{flex:1;display:flex;position:relative;min-height:0}
+
+/* rôles */
+.rl{width:300px;flex:none;border-right:1px solid var(--line);padding:14px 10px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.rl .row{border:0;background:none;width:100%;text-align:left;cursor:pointer;min-height:48px}.rl .row:hover,.rl .row.on{background:var(--hover)}
+.rl .row .txt{flex:1;display:flex;flex-direction:column}.rl .row b{font-weight:500}.rl .row .txt span{font-size:13px;color:var(--ink-3)}
+.rl .overline{padding:14px 10px 4px}
+.sw{display:flex;gap:4px;flex-wrap:wrap}
+.sw button{width:36px;height:36px;border-radius:99px;border:2px solid transparent;background:none;padding:5px;cursor:pointer}.sw i{display:block;width:100%;height:100%;border-radius:99px;background:var(--g)}
+.sw button[aria-checked=true]{border-color:var(--ink)}
+.chief{border:1px solid var(--line-2);background:none;border-radius:99px;height:28px;padding:0 10px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.chief:hover{color:var(--ink);border-color:var(--ink-3)}.chief[aria-pressed=true]{background:var(--accent-soft);border-color:transparent;color:#b7c4ff}
+dialog{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-pop);padding:24px;width:min(820px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto}
+dialog.sm{width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+dialog .col>.end,.end{display:flex;justify-content:flex-end;gap:8px}
+#dlg>.wrap{display:flex;flex-direction:column;gap:20px}
+.only{display:none}
+
+@container (max-width:980px){.rail,.side{display:none}.two{grid-template-columns:1fr;gap:24px}.in{padding:40px 28px 120px}}
+@container (max-width:700px){
+ .tabs{width:100%;border:0;padding:20px 12px}.tabs .nav-item{height:50px;font-size:15px}.tabs .nav-item.on:not(:hover){background:none;color:var(--ink-2)}
+ .pane{display:none}.open .tabs{display:none}.open .pane{display:block}
+ .close{top:12px;right:10px}.close .kbd{display:none}.open .close{display:none}
+ .back{display:inline-flex;margin-left:-8px}.hd{padding:0}
+ .in{padding:14px 16px 110px;gap:20px}
+ .big{grid-template-columns:1fr}
+ .mh{display:none}.mg{border-top:1px solid var(--line)}.mx .mg:nth-child(2){border:0}
+ .mr:not(.mg){grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 10px 8px 14px;gap:6px 4px;position:relative}
+ .mr .id{grid-column:1/-1;padding-right:40px}.mr .rm1{position:absolute;right:8px;top:10px}.mr>.none{display:none}
+ .cell{justify-content:flex-start;gap:0}.cell .l{display:inline;font-size:13px;color:var(--ink-2)}.cell .tg{margin-left:-10px}
+ .save{left:0;width:calc(100% - 32px);padding-left:14px}.top{flex-wrap:wrap;padding:10px 16px}.save .long{display:none}.save .only{display:inline}
+ .rl{width:100%;border:0}.open .rl{display:none}
+ .sec{flex-wrap:wrap}
+ .li{min-height:58px}
+}
+@media(max-width:860px){dialog .two{grid-template-columns:1fr;gap:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mock"><span>Écran</span><div class="seg" id="screens" role="group" aria-label="Écran"></div><span>Maquette cliquable, données d’exemple</span></div>
+<div id="app"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const clone=x=>JSON.parse(JSON.stringify(x));
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={gen:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',cat:'M5 20V5l4 4h6l4-4v15zM9.5 14h.01M14.5 14h.01',door:'M6 21V4h12v17M3 21h18M14.5 12.5h.01',key:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',bin:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',ok:'M5 12.5l4.5 4.5L19 7.5',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',team:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',human:'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',world:'M4 6h16v10H11l-4 4v-4H4z'};
+const C={blue:['#7b93ff','Bleu'],pink:['#f472b6','Rose'],green:['#34d399','Vert'],gold:['#fbbf24','Or'],violet:['#a78bfa','Violet'],red:['#f87171','Rouge'],teal:['#22d3ee','Turquoise'],grey:['#85858e','Gris']};
+// Qui est là
+const P={leo:{n:'Léo',k:'h',c:'#2f5d50',owner:1},camille:{n:'Camille',k:'h',c:'#7a3e58'},hugo:{n:'Hugo',k:'h',c:'#3d4f86'},
+ nox:{n:'Nox',k:'a',c:'#a78bfa',d:'Code et relit'},milo:{n:'Milo',k:'a',c:'#f2a65a',d:'Dessine les écrans'},sora:{n:'Sora',k:'a',c:'#2dd4bf',d:'S’occupe du serveur'},ada:{n:'Ada',k:'a',c:'#7dd3fc',d:'Gère la maison'}};
+let roles=[
+ {id:'famille',n:'Famille',k:'h',c:'gold',m:['leo','camille']},
+ {id:'invites',n:'Invités',k:'h',c:'grey',m:['hugo']},
+ {id:'dev',n:'Dev',k:'a',c:'violet',m:['nox','milo','sora'],chief:'nox'},
+ {id:'maison',n:'Maison',k:'a',c:'teal',m:['ada'],chief:'ada'}];
+const CATS=['Sans catégorie','Projets','Quotidien'];
+let R={name:'dépenses',desc:'L’app de suivi des dépenses : écrans, serveur, idées.',cat:'Projets',lead:'dev',priv:true,enter:['famille','dev','hugo'],
+ perms:{H:[1,1,1],A:[1,1,0],dev:[1,1,1],hugo:[0,0,0]}};
+let saved=clone(R);
+const S={screen:'set',tab:'general',open:false,menu:null,role:'dev',ropen:false};
+const role=id=>roles.find(r=>r.id===id);
+const dirty=()=>JSON.stringify(R)!==JSON.stringify(saved);
+
+// Ce que chacun peut faire : la personne, puis ses rôles, puis le réglage de tous
+const sees=id=>P[id].owner||!R.priv||R.enter.includes(id)||roles.some(r=>r.m.includes(id)&&R.enter.includes(r.id));
+const rights=id=>{const p=P[id];if(p.owner)return[1,1,1];if(R.perms[id])return R.perms[id];
+ const rs=roles.filter(r=>r.m.includes(id)&&R.perms[r.id]).map(r=>R.perms[r.id]);
+ return rs.length?[0,1,2].map(i=>rs.some(r=>r[i])?1:0):R.perms[p.k==='h'?'H':'A']};
+const speaks=id=>sees(id)&&rights(id)[0];
+const answerer=l=>role(l)?role(l).chief:l;
+
+const av=id=>{const p=P[id];return p.k==='h'?`<span class="av av-human" style="background:${p.c}">${p.n[0]}</span>`:`<span class="av av-cat"><svg viewBox="-1 -2 18 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${p.c}" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#fff" opacity=".35" d="M5 8h6v3h-6z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/><path fill="#fff" d="M4 5h1v1h-1zM10 5h1v1h-1z"/><path fill="#e58a96" d="M7 8h2v1h-2z"/></svg></span>`};
+const badge=r=>`<span class="role" style="--g:${C[r.c][0]}">${ic(r.k==='h'?I.human:I.team)}</span>`;
+const count=(n,w)=>`${n} ${w}${n>1?'s':''}`;
+const sub=r=>r.k==='h'?count(r.m.length,'humain'):`${count(r.m.length,'agent')}${r.chief?', '+P[r.chief].n+' dirige':''}`;
+const face=id=>role(id)?{i:badge(role(id)),n:role(id).n,d:sub(role(id))}:{i:av(id),n:P[id].n,d:P[id].k==='h'?'Humain':'Agent'};
+
+/* ---------- menu « Ajouter » ---------- */
+const menu=(key,used)=>{
+ if(S.menu!==key)return'';
+ const free=id=>!used.includes(id),it=id=>{const f=face(id);return`<button data-a="pick" data-v="${id}">${f.i}<span>${esc(f.n)}</span></button>`};
+ const sec=(t,l)=>l.length?`<div class="overline">${t}</div>${l.map(it).join('')}`:'';
+ const ppl=k=>Object.keys(P).filter(i=>P[i].k===k&&!P[i].owner&&free(i));
+ return`<div class="pop menu">${sec('Rôles',roles.map(r=>r.id).filter(free))}${sec('Humains',ppl('h'))}${sec('Agents',ppl('a'))}<hr><button data-a="newrole">${ic(I.plus)}Nouveau rôle</button></div>`};
+const adder=(key,used)=>`<div class="add"><button class="btn btn-sm" data-a="menu" data-v="${key}" aria-expanded="${S.menu===key}">${ic(I.plus)}Ajouter</button>${menu(key,used)}</div>`;
+
+/* ---------- onglets ---------- */
+const head=t=>`<div class="hd"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button><h1 class="h1">${t}</h1></div>`;
+const T={
+ general:()=>`${head('Général')}<div class="two"><div class="col">
+  <label class="field"><span class="label">Nom</span><span class="hash"><span>#</span><input class="input" id="f-name" data-f="name" maxlength="64" value="${esc(R.name)}"></span></label>
+  <label class="field"><span class="label">Catégorie</span><select class="input" id="f-cat" data-f="cat">${CATS.map(c=>`<option ${c===R.cat?'selected':''}>${c}</option>`).join('')}</select></label></div>
+  <div class="col"><label class="field"><span class="label">Description</span><textarea class="textarea" style="min-height:122px" id="f-desc" data-f="desc" maxlength="300">${esc(R.desc)}</textarea></label></div></div>`,
+ lead:()=>{
+  const row=id=>{const f=face(id),who=answerer(id),can=who&&speaks(who);
+   const d=!can?(who&&sees(who)?'Ne peut pas écrire ici':'N’a pas accès au salon'):role(id)?`${P[who].n} répond et répartit le travail`:P[id].d;
+   return`<button class="li" role="radio" aria-checked="${R.lead===id}" data-a="lead" data-v="${id}" ${can?'':'disabled'}>${f.i}<span class="txt"><b>${esc(f.n)}</b><span>${d}</span></span><span class="rad"></span></button>`};
+  return`${head('Agent principal')}<p class="t2" style="margin-top:-16px">Il répond quand un message ne mentionne personne.</p>
+  <div class="two" role="radiogroup" aria-label="Agent principal" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))"><section><div class="sec"><h2>Un agent</h2></div><div class="list">${Object.keys(P).filter(i=>P[i].k==='a').map(row).join('')}</div></section>
+  <section><div class="sec"><h2>Une équipe</h2></div><div class="list">${roles.filter(r=>r.k==='a').map(r=>row(r.id)).join('')}</div></section></div>`},
+ access:()=>{
+  const why=id=>P[id].owner?'Propriétaire':!R.priv?'':R.enter.includes(id)?'':roles.filter(r=>r.m.includes(id)&&R.enter.includes(r.id)).map(r=>esc(r.n)).join(', ');
+  const ids=Object.keys(P),ins=ids.filter(sees),outs=ids.filter(i=>!sees(i));
+  const opt=(v,i,t,d)=>`<button role="radio" aria-checked="${R.priv===v}" data-a="priv" data-v="${v?1:0}">${ic(i)}<span class="txt"><b>${t}</b><span>${d}</span></span><span class="rad"></span></button>`;
+  return`${head('Accès')}<div class="big" role="radiogroup" aria-label="Qui voit le salon">${opt(false,I.world,'Ouvert','Tout le workspace le voit')}${opt(true,I.lock,'Privé','Seulement ceux que tu choisis')}</div>
+  <div class="two"><section>${R.priv?`<div class="sec"><h2>Qui peut entrer</h2><span class="sp"></span>${adder('enter',R.enter)}</div><div class="list"><div class="li">${av('leo')}<span class="txt"><b>Léo</b><span>Propriétaire, voit tous les salons</span></span></div>${R.enter.map(id=>{const f=face(id);return`<div class="li">${f.i}<span class="txt"><b>${esc(f.n)}</b><span>${f.d}</span></span><button class="icon-btn" data-a="out" data-v="${id}" aria-label="Retirer ${esc(f.n)}">${ic(I.x)}</button></div>`}).join('')}</div>`:`<div class="sec"><h2>Qui peut entrer</h2></div><div class="list"><div class="li"><span class="role" style="--g:#a6a6ae">${ic(I.world)}</span><span class="txt"><b>Tout le monde</b><span>Humains et agents du workspace, présents et à venir</span></span></div></div>`}</section>
+  <section class="sees"><div class="fade fade-down o-10"></div><h2 style="font-size:14px;font-weight:600">${ins.length} sur ${ids.length} voient ce salon</h2><ul>${[...ins,...outs].map(i=>`<li class="${sees(i)?'':'no'}">${av(i)}${P[i].n}<span class="s">${sees(i)?why(i):'Ne le voit pas'}</span></li>`).join('')}</ul></section></div>`},
+ perms:()=>{
+  const COL=['Écrire','Fichiers','Gérer'];
+  const row=(id,f,o={})=>{const v=o.lock?[1,1,1]:R.perms[id];
+   return`<div class="mr ${o.out?'out':''}"><div class="id">${f.i}<span class="txt"><b>${esc(f.n)}</b><span>${o.out?'N’a pas accès au salon':f.d}</span></span></div>${COL.map((c,i)=>`<div class="cell"><button class="tg" role="switch" aria-checked="${!!v[i]}" aria-label="${c} : ${esc(f.n)}" ${o.lock?'disabled':`data-a="right" data-v="${id}" data-i="${i}"`}><i>${ic(I.ok)}</i></button><span class="l">${c}</span></div>`).join('')}${o.x?`<button class="icon-btn rm1" data-a="unperm" data-v="${id}" aria-label="Retirer ${esc(f.n)}">${ic(I.x)}</button>`:'<span class="none"></span>'}</div>`};
+  const extra=Object.keys(R.perms).filter(i=>i!=='H'&&i!=='A'),rs=extra.filter(role),ps=extra.filter(i=>P[i]);
+  const grey=i=>`<span class="role" style="--g:#a6a6ae">${ic(i)}</span>`;
+  const inside=id=>role(id)?!R.priv||R.enter.includes(id)||role(id).m.some(sees):sees(id);
+  return`${head('Permissions')}<div><div class="sec"><p class="t2">Gérer, c’est changer ces paramètres et effacer les messages des autres.</p><span class="sp"></span>${adder('perms',extra)}</div>
+  <div class="mx"><div class="mr mh"><span>Qui</span>${COL.map(c=>`<span>${c}</span>`).join('')}<span></span></div>
+  <div class="mr mg">Par défaut</div>${row('leo',{i:av('leo'),n:'Léo',d:'Propriétaire, peut toujours tout'},{lock:1})}${row('H',{i:grey(I.human),n:'Humains',d:'Ceux sans rôle réglé ici'})}${row('A',{i:grey(I.cat),n:'Agents',d:'Ceux sans rôle réglé ici'})}
+  ${rs.length?`<div class="mr mg">Rôles</div>${rs.map(i=>row(i,face(i),{x:1,out:!inside(i)})).join('')}`:''}
+  ${ps.length?`<div class="mr mg">Exceptions, elles remplacent les droits du rôle</div>${ps.map(i=>row(i,face(i),{x:1,out:!inside(i)})).join('')}`:''}</div></div>`}};
+
+const settings=()=>{
+ const f=face(R.lead),nav=[['general',I.gen,'Général',''],['lead',I.cat,'Agent principal',esc(f.n)],['access',I.door,'Accès',R.priv?'Privé':'Ouvert'],['perms',I.key,'Permissions','']];
+ return`<div class="frame ${S.open?'open':''}"><nav class="tabs" aria-label="Paramètres du salon"><div class="fade fade-down o-15"></div><div class="who"><span class="overline">Paramètres du salon</span><b># ${esc(R.name||'sans nom')}</b></div>
+ ${nav.map(([k,i,t,v])=>`<button class="nav-item ${S.tab===k?'on':''}" data-a="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}>${ic(i)}${t}<span class="v">${v}</span></button>`).join('')}
+ <button class="nav-item del" data-a="del">${ic(I.bin)}Supprimer le salon</button></nav>
+ <div class="pane"><div class="in">${T[S.tab]()}</div></div>
+ <button class="icon-btn close" data-a="close" aria-label="Fermer (Échap)">${ic(I.x)}<span class="kbd">Échap</span></button>
+ ${saveBar()}</div>`};
+const leadLost=()=>{const w=answerer(R.lead);return!w||!speaks(w)};
+const saveBar=()=>{if(!dirty())return'';const bad=!R.name.trim()?'Le salon a besoin d’un nom':leadLost()?'L’agent principal ne peut plus écrire ici':'';
+ return`<div class="save" role="status">${bad?`<span class="dot warn"></span><span>${bad}</span>`:'<span class="long">Modifications non enregistrées</span><span class="only">Non enregistré</span>'}<span class="sp"></span><button class="btn btn-ghost btn-sm" data-a="undo">Annuler</button>${bad&&R.name.trim()?'<button class="btn btn-sm" data-a="tab" data-v="lead">Choisir</button>':`<button class="btn btn-accent btn-sm" data-a="save" ${bad?'disabled':''}>Enregistrer</button>`}</div>`};
+
+/* ---------- salon et rôles dans l’app ---------- */
+const rail=`<div class="rail"><span class="tile" style="background:#1b2140;color:#b7c4ff">M</span><span class="tile">A</span></div>`;
+const side=on=>`<aside class="side"><div class="fade fade-down o-15"></div><b style="padding:2px 10px 10px;font-size:16px;font-weight:600">Maison</b><button class="nav-item ${on==='team'?'on':''}" data-a="screen" data-v="roles">${ic(I.team)}Équipe</button><div class="overline">${esc(saved.cat)}</div><div class="rm ${on==='room'?'on':''}"><button class="nav-item" data-a="screen" data-v="room" style="background:none">${ic(saved.priv?I.lock:I.world)}${esc(saved.name)}</button><button class="icon-btn" data-a="screen" data-v="set" aria-label="Paramètres du salon ${esc(saved.name)}" title="Paramètres du salon">${ic(I.gear)}</button></div></aside>`;
+const room=()=>{const w=answerer(saved.lead);return`<div class="frame">${rail}${side('room')}<main><div class="top">${ic(saved.priv?I.lock:I.world)}<b style="font-weight:600">${esc(saved.name)}</b><span class="t3 s" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(saved.desc)}</span><span class="sp"></span><button class="btn btn-sm" data-a="screen" data-v="set">${ic(I.gear)}Paramètres</button></div><div class="msgs"><div class="msg">${av('leo')}<div><b>Léo</b><p>On peut exporter les dépenses du mois ?</p></div></div><div class="msg">${av(w)}<div><b>${P[w].n}</b><p>Oui. J’ajoute un bouton d’export en CSV et je te montre.</p></div></div></div><div class="comp">Écrire dans ${esc(saved.name)}</div></main></div>`};
+
+const form=(r,make)=>{
+ const ppl=Object.keys(P).filter(i=>P[i].k===r.k);
+ return`<div class="two"><div class="col">${make?`<div class="field"><span class="label">Pour</span><div class="seg" role="group" aria-label="Pour" style="align-self:flex-start">${[['h','Des humains'],['a','Des agents']].map(([k,t])=>`<button class="${r.k===k?'on':''}" aria-pressed="${r.k===k}" data-a="rkind" data-v="${k}">${ic(k==='h'?I.human:I.team)}${t}</button>`).join('')}</div>${r.k==='a'?'<span class="t3 s">Ce rôle forme une équipe dans l’organigramme.</span>':''}</div>`:''}
+ <label class="field"><span class="label">Nom</span><input class="input" id="r-name" data-r="n" maxlength="40" value="${esc(r.n)}" placeholder="${r.k==='h'?'Famille':'Dev'}"></label>
+ <div class="field"><span class="label">Couleur</span><div class="sw" role="radiogroup" aria-label="Couleur">${Object.entries(C).map(([k,[h,t]])=>`<button role="radio" aria-checked="${r.c===k}" aria-label="${t}" title="${t}" data-a="rcolor" data-v="${k}" style="--g:${h}"><i></i></button>`).join('')}</div></div></div>
+ <section><div class="sec" style="min-height:0"><h2>${r.k==='h'?'Humains':'Agents'}</h2></div><div class="list">${ppl.map(i=>{const on=r.m.includes(i),other=r.k==='a'&&!on&&roles.find(x=>x.k==='a'&&x.id!==r.id&&x.m.includes(i));
+  return`<div class="li">${av(i)}<span class="txt"><b>${P[i].n}</b>${other?`<span>Quittera ${esc(other.n)}</span>`:''}</span>${r.k==='a'&&on?`<button class="chief" aria-pressed="${r.chief===i}" data-a="rchief" data-v="${i}">${r.chief===i?'Dirige':'Faire diriger'}</button>`:''}<button class="tg" role="switch" aria-checked="${on}" aria-label="${P[i].n}" data-a="rmember" data-v="${i}"><i>${ic(I.ok)}</i></button></div>`}).join('')}</div></section></div>`};
+const rolesPage=()=>{
+ const r=role(S.role)||roles[0],grp=(k,t)=>`<div class="overline">${t}</div>${roles.filter(x=>x.k===k).map(x=>`<button class="row ${r&&r.id===x.id?'on':''}" data-a="role" data-v="${x.id}">${badge(x)}<span class="txt"><b>${esc(x.n||'Sans nom')}</b><span>${sub(x)}</span></span></button>`).join('')}`;
+ return`<div class="frame">${rail}${side('team')}<main><div class="top"><div class="seg"><button>Organigramme</button><button class="on" aria-current="page">Rôles</button><button>Échanges</button></div><span class="sp"></span><button class="btn btn-accent btn-sm" data-a="newrole">${ic(I.plus)}Nouveau rôle</button></div>
+ <div class="body ${S.ropen?'open':''}"><div class="rl">${grp('h','Humains')}${grp('a','Équipes d’agents')}</div><div class="pane">${r?`<div class="in" style="padding-top:28px"><div class="hd" style="padding:0"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button>${badge(r)}<h1 class="h1" id="r-title">${esc(r.n||'Sans nom')}</h1><span class="sp"></span><button class="btn btn-danger btn-sm" data-a="rdel">Supprimer</button></div>${form(r)}</div>`:''}</div></div></main></div>`};
+
+/* ---------- rendu ---------- */
+const SC={set:'Paramètres du salon',roles:'Rôles',room:'Le salon',phone:'Téléphone'};
+let draft=null;
+const draw=()=>{
+ const old=$('.pane'),y=old?old.scrollTop:0,f=document.activeElement,key=f&&f.dataset&&f.dataset.a?`[data-a="${f.dataset.a}"][data-v="${f.dataset.v||''}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:null;
+ $('#screens').innerHTML=Object.entries(SC).map(([k,t])=>`<button class="${S.screen===k?'on':''}" aria-pressed="${S.screen===k}" data-a="screen" data-v="${k}">${t}</button>`).join('');
+ $('#app').innerHTML=S.screen==='phone'?`<div class="stage"><div class="phone">${settings()}</div></div>`:S.screen==='roles'?rolesPage():S.screen==='room'?room():settings();
+ if(draft)dlgDraw();
+ if($('.pane'))$('.pane').scrollTop=y;
+ if(key){const n=(draft?$('#dlg'):document).querySelector(key);if(n)n.focus({preventScroll:true})}};
+const dlgDraw=()=>{$('#dlg').className='';$('#dlg').setAttribute('aria-label','Nouveau rôle');$('#dlg').innerHTML=`<div class="wrap"><h2 class="h2">Nouveau rôle</h2>${form(draft,1)}<div class="end"><button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-accent" id="r-make" data-a="rmake" ${draft.n.trim()?'':'disabled'}>Créer le rôle</button></div></div>`};
+const toggle=(r,i)=>{if(r.m.includes(i)){r.m=r.m.filter(x=>x!==i);if(r.chief===i)r.chief=r.m[0]||null}else{r.m.push(i);if(r.k==='a'&&!r.chief)r.chief=i}};
+const leave=r=>{if(r.k==='a')roles.forEach(x=>{if(x!==r&&x.k==='a')x.m.filter(i=>r.m.includes(i)).forEach(i=>toggle(x,i))})};
+const put=id=>{if(S.back==='enter'){if(!R.enter.includes(id))R.enter.push(id)}else if(S.back==='perms'&&!R.perms[id])R.perms[id]=P[id]?clone(rights(id)):clone(R.perms[role(id).k==='h'?'H':'A'])};
+const drop=id=>{roles=roles.filter(r=>r.id!==id);[R,saved].forEach(x=>{x.enter=x.enter.filter(i=>i!==id);delete x.perms[id];if(x.lead===id)x.lead='nox'})};
+const nudge=()=>{const b=$('.save');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}};
+const A={
+ screen(v){if(dirty()&&v!=='phone'&&v!=='set'){nudge();return 0}S.screen=v;S.open=false;S.ropen=false;S.menu=null},
+ tab(v){S.tab=v;S.open=true;S.menu=null;const p=$('.pane');if(p)p.scrollTop=0},
+ back(){S.open=false;S.ropen=false},
+ close(){if(dirty()){nudge();return 0}S.screen='room';S.open=false},
+ undo(){R=clone(saved)},save(){saved=clone(R)},
+ lead(v){R.lead=v},priv(v){R.priv=v==='1'},
+ menu(v){S.menu=S.menu===v?null:v},
+ pick(v){S.back=S.menu;put(v);S.menu=null},
+ out(v){R.enter=R.enter.filter(i=>i!==v)},
+ right(v,i){R.perms[v][i]=R.perms[v][i]?0:1},unperm(v){delete R.perms[v]},
+ newrole(){S.back=S.menu;S.menu=null;draft={id:'r'+Date.now(),n:'',k:'h',c:'green',m:[],chief:null};dlgDraw();$('#dlg').showModal();$('#r-name').focus()},
+ dclose(){draft=null;$('#dlg').close()},
+ rkind(v){if(draft.k!==v){draft.k=v;draft.m=[];draft.chief=null}},
+ rcolor(v){(draft||role(S.role)).c=v},
+ rmember(v){const r=draft||role(S.role);toggle(r,v);if(!draft)leave(r)},
+ rchief(v){(draft||role(S.role)).chief=v},
+ rmake(){draft.n=draft.n.trim();roles.push(draft);leave(draft);const id=draft.id;draft=null;$('#dlg').close();if(S.back)put(id);else{S.role=id;S.ropen=true}S.back=null},
+ role(v){S.role=v;S.ropen=true},
+ rdel(){const r=role(S.role);ask(`Supprimer le rôle « ${esc(r.n)} » ?`,'Ses membres restent dans le workspace. Les accès et les permissions donnés par ce rôle disparaissent.','rdel2');return 0},
+ rdel2(){drop(S.role);S.role=roles[0]?roles[0].id:null;S.ropen=false;$('#dlg').close()},
+ del(){ask(`Supprimer le salon « ${esc(saved.name)} » ?`,'Ses fils et tous leurs messages sont supprimés définitivement. Les réponses en cours sont arrêtées.','dclose');return 0}};
+const ask=(t,d,a)=>{$('#dlg').className='sm';$('#dlg').setAttribute('aria-label',t);$('#dlg').innerHTML=`<div class="wrap"><h2 class="h2">${t}</h2><p class="t2">${d}</p><div class="end"><button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-danger" data-a="${a}">Supprimer</button></div></div>`;$('#dlg').showModal()};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');
+ if(b){if(A[b.dataset.a](b.dataset.v,b.dataset.i)!==0)draw()}
+ else if(S.menu&&!e.target.closest('.menu')){S.menu=null;draw()}});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.f){R[t.dataset.f]=t.value;const bar=$('.save'),h=saveBar();if(bar)bar.remove();if(h)$('.close').insertAdjacentHTML('afterend',h);$('.who b').textContent='# '+(R.name||'sans nom')}
+ if(t.dataset.r){const r=draft||role(S.role);r.n=t.value;if(draft)$('#r-make').disabled=!t.value.trim();else{$('#r-title').textContent=t.value||'Sans nom';$('.rl .on b').textContent=t.value||'Sans nom'}}});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#dlg').open)return;if(S.menu){S.menu=null;draw()}else if(S.screen==='set'&&A.close()!==0)draw()});
+$('#dlg').addEventListener('close',()=>{draft=null});
+const route=()=>{const[a,t]=location.hash.slice(1).split('-');if(SC[a]){S.screen=a;if(T[t]){S.tab=t;S.open=true}}draw()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>
