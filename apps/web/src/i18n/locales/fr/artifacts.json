@@ -134,7 +134,7 @@
     "back": "Retour au canevas",
     "broken": "Le canevas de ce design est illisible : demande à l'agent de corriger « canvas.json ».",
     "on": "Sur « {{board}} »",
-    "sentTo": "Envoyé à l'agent dans la conversation d'origine.",
+    "sentTo": "Envoyé à l'agent dans la conversation de l'artefact.",
     "cancel": "Annuler",
     "send": "Envoyer",
     "prototype": "Prototype ▶",
@@ -233,6 +233,7 @@
     "policy": "Bloqué par la sécurité de la page : {{detail}}"
   },
   "window": {
+    "noConversation": "La conversation de cet artefact ne t'est pas ouverte.",
     "close": "Fermer l'artefact",
     "full": "Ouvrir en pleine page",
     "leaveFull": "Réduire"

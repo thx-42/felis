@@ -134,7 +134,7 @@
     "back": "返回画布",
     "broken": "无法读取此设计的画布：请让 agent 修复“canvas.json”。",
     "on": "在“{{board}}”上",
-    "sentTo": "已发送给产生它的对话中的 agent。",
+    "sentTo": "已在作品的对话中发送给智能体。",
     "cancel": "取消",
     "send": "发送",
     "prototype": "原型 ▶",
@@ -233,6 +233,7 @@
     "policy": "被页面的安全策略阻止：{{detail}}"
   },
   "window": {
+    "noConversation": "你无法查看这个作品的对话。",
     "close": "关闭作品",
     "full": "打开完整页面",
     "leaveFull": "缩小"

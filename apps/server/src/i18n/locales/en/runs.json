@@ -67,6 +67,7 @@
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
     "callFailed": "Failed: {{reason}}",
+    "jsonAnswer": "Answer only with a JSON object that matches this schema, with no text around it: {{schema}}",
     "toolNotAllowed": "Tool not allowed.",
     "planNote": "(Plan mode: the human wants your plan before you act. You may read, but your actions that change something are refused. Present your plan as numbered steps, then ask them with `ask_choices`: \"Run the plan\" or \"Change it\".)",
     "secondCard": "Only one card per message: this one is not shown, another one already is.",
@@ -499,6 +500,7 @@
     "answer": "The human’s answer to your question: {{answer}}",
     "unknownAuthor": "unknown",
     "message": "@{{author}}: {{body}}",
+    "aboutArtifact": "This is the conversation of the artifact “{{title}}” ({{slug}}): what is asked here is about it. Read its files with read_artifact before changing it.",
     "replyTo": "(replying to @{{author}}: “{{excerpt}}”)",
     "steer": "(Messages received while you were working: take them into account from here on.)",
     "mcpUnreachable": "MCP servers unreachable for now, their tools are missing: {{servers}}. Tell the human if your task needs them.",

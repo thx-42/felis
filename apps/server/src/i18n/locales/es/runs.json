@@ -67,6 +67,7 @@
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",
     "callFailed": "Error: {{reason}}",
+    "jsonAnswer": "Responde solo con un objeto JSON que cumpla este esquema, sin ningún texto alrededor: {{schema}}",
     "toolNotAllowed": "Herramienta no permitida.",
     "planNote": "(Modo plan: la persona quiere tu plan antes de que actúes. Puedes leer, pero tus acciones que cambian algo se rechazan. Presenta tu plan como pasos numerados y luego pregúntale con `ask_choices`: \"Ejecutar el plan\" o \"Cambiarlo\".)",
     "secondCard": "Solo una tarjeta por mensaje: esta no se muestra, ya se muestra otra.",
@@ -499,6 +500,7 @@
     "answer": "La respuesta de la persona a tu pregunta: {{answer}}",
     "unknownAuthor": "desconocido",
     "message": "@{{author}}: {{body}}",
+    "aboutArtifact": "Esta es la conversación del artefacto «{{title}}» ({{slug}}): lo que se pide aquí se refiere a él. Lee sus archivos con read_artifact antes de modificarlo.",
     "replyTo": "(en respuesta a @{{author}}: “{{excerpt}}”)",
     "steer": "(Mensajes recibidos mientras trabajabas: tenlos en cuenta de aquí en adelante.)",
     "mcpUnreachable": "Servidores MCP inaccesibles por ahora, faltan sus herramientas: {{servers}}. Avísale a la persona si tu tarea los necesita.",

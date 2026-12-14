@@ -67,6 +67,7 @@
   "model": {
     "skippedAnswer": "人类成员跳过了你的问题，未作回答。请在没有其回答的情况下继续，或换一种方式处理。",
     "callFailed": "失败：{{reason}}",
+    "jsonAnswer": "只回答一个符合此架构的 JSON 对象，前后不要添加任何文字：{{schema}}",
     "toolNotAllowed": "不允许使用该工具。",
     "planNote": "（计划模式：人类成员希望你先给出计划再行动。你可以读取，但会改变内容的操作会被拒绝。请以编号步骤呈现你的计划，然后用 `ask_choices` 询问他们：“运行计划”或“修改计划”。）",
     "secondCard": "每条消息只能有一张卡片：这张不显示，因为已有另一张。",
@@ -499,6 +500,7 @@
     "answer": "用户对你问题的回答：{{answer}}",
     "unknownAuthor": "未知",
     "message": "@{{author}}：{{body}}",
+    "aboutArtifact": "这是作品“{{title}}”（{{slug}}）的专属对话：这里提出的要求都与它有关。修改之前，请先用 read_artifact 读取它的文件。",
     "replyTo": "（回复 @{{author}}：“{{excerpt}}”）",
     "steer": "（你在工作期间收到的消息：请从现在起将其考虑在内。）",
     "mcpUnreachable": "MCP 服务器暂时无法连接，其工具不可用：{{servers}}。如果你的任务需要它们，请告知用户。",

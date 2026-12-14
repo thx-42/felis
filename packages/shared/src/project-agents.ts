@@ -66,11 +66,13 @@ export const projectThreadSchema = z.object({ threadId: z.string() });
 
 /**
  * The project whose conversation a thread is, or null for any other thread;
- * `forArtifact`: an artifact is made there, on its own page (D-241).
+ * `forArtifact`: an artifact is made there, on its own page (D-241);
+ * `artifact`: it is the conversation of one born elsewhere (D-245).
  */
 export const threadProjectSchema = z.object({
   projectId: z.string().nullable(),
   forArtifact: z.boolean(),
+  artifact: z.object({ id: z.string(), birthThreadId: z.string() }).nullable(),
 });
 
 export type ProjectThread = z.infer<typeof projectThreadSchema>;

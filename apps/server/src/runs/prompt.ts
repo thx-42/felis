@@ -6,6 +6,7 @@ import {
 } from "@felis/shared";
 import type { ModelMessage } from "ai";
 import { eq } from "drizzle-orm";
+import { artifactOfThread } from "../artifacts/chat-thread.ts";
 import { allowedIn } from "../chat/access.ts";
 import { readCard } from "../chat/card.ts";
 import { contextMessages } from "../chat/lineage.ts";
@@ -34,7 +35,9 @@ export function threadContext(db: Database, threadId: string) {
     .where(eq(thread.id, threadId))
     .get();
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
-  return row;
+  /** The artifact whose own conversation this is (D-245). */
+  const about = artifactOfThread(db, threadId);
+  return { ...row, about };
 }
 
 export function memberHandles(db: Database, workspaceId: string) {
@@ -98,6 +101,11 @@ export function instructions(
         : translate(locale, "runs:prompt.thread", { title: topic.title }),
       members,
     }),
+    context.about &&
+      translate(locale, "runs:prompt.aboutArtifact", {
+        title: context.about.title,
+        slug: context.about.slug,
+      }),
     translate(locale, "runs:prompt.handles"),
     translate(locale, "runs:prompt.narration"),
     toolGuide(file, locale),

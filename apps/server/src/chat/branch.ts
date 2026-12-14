@@ -89,10 +89,12 @@ export function insertThread(
       .run();
     // What was made there is shown, and changed, from where it goes on.
     if (input.origin && place.forArtifact) {
-      tx.update(artifact)
-        .set({ threadId: id })
-        .where(eq(artifact.threadId, sourceThreadId))
-        .run();
+      for (const key of ["threadId", "chatThreadId"] as const) {
+        tx.update(artifact)
+          .set({ [key]: id })
+          .where(eq(artifact[key], sourceThreadId))
+          .run();
+      }
     }
     tx.insert(event)
       .values({
