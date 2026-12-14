@@ -1,6 +1,12 @@
 import type { Locator } from "playwright";
 import { expect } from "vitest";
-import { answered, conversation, shot, write } from "./actions.ts";
+import {
+  answered,
+  conversation,
+  pressInFrame,
+  shot,
+  write,
+} from "./actions.ts";
 import type { World } from "./world.ts";
 
 const form = {
@@ -108,7 +114,7 @@ export async function showsAFreePage(world: World): Promise<void> {
   // The frame takes the page's height, and the pinned thread scrolls: wait.
   await settled(page.locator('iframe[title="Dés"]'));
   fake.queue({ chunks: ["Bien joué."] });
-  await frame.getByRole("button", { name: "Lancer" }).click();
+  await pressInFrame(frame.getByRole("button", { name: "Lancer" }));
   await answered(page, "Bien joué.");
   expect(fake.calls.at(-1)?.body).toContain("J’ai fait 6");
   // The refused request shows in the console: the final check expects it.

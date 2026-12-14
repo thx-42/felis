@@ -69,7 +69,8 @@ function memorySteps(world: () => World): void {
     usesAnAppWithAServer(world()));
 }
 
-/** A failed step leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every
+/** A failed step takes its unread answers with it, so the next ones still get theirs,
+ *  and leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every
  *  step does, to compare the screens with their boards (D-148). */
 function keepFailedScreens(world: () => World): void {
   let step = 0;
@@ -77,6 +78,7 @@ function keepFailedScreens(world: () => World): void {
     const folder = process.env.FELIS_SHOTS;
     step += 1;
     const failed = context.task.result?.state === "fail";
+    if (failed) world().fake.forget();
     if (!folder || (!failed && !process.env.FELIS_SHOTS_EVERY)) return;
     const name = context.task.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60);
     const prefix = failed ? "failed" : String(step).padStart(2, "0");

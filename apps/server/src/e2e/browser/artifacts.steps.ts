@@ -6,6 +6,7 @@ import {
   conversation,
   openWorkspace,
   picks,
+  pressInFrame,
   sees,
   shot,
   write,
@@ -41,7 +42,7 @@ async function visitsAlone(world: World, link: string): Promise<void> {
   const visitor = await watch(stranger, world.problems);
   await visitor.goto(`${world.server.origin}${link}`);
   await frameOf(visitor).getByText("Quittances : 0").waitFor();
-  await frameOf(visitor).getByRole("button", { name: "Ajouter" }).click();
+  await pressInFrame(frameOf(visitor).getByRole("button", { name: "Ajouter" }));
   await frameOf(visitor).getByText("Quittances : 1").waitFor();
   await visitor.reload();
   await frameOf(visitor).getByText("Quittances : 1").waitFor();
@@ -84,7 +85,7 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   await panel.waitFor();
   // A member's data is kept on the server, through the bridge.
   await frameOf(page).getByText("Quittances : 0").waitFor();
-  await frameOf(page).getByRole("button", { name: "Ajouter" }).click();
+  await pressInFrame(frameOf(page).getByRole("button", { name: "Ajouter" }));
   await frameOf(page).getByText("Quittances : 1").waitFor();
   await shot(page, "t10-app-panel");
   await button(panel, "Partager").click();
