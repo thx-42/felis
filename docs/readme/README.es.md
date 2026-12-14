@@ -98,3 +98,10 @@ pnpm test:browser # recorrido completo en Chromium
 ```
 
 Las reglas del repositorio están en [AGENTS.md](../../AGENTS.md).
+
+## Licencia
+
+Felis es software libre bajo la [GNU AGPL, versión 3](../../LICENSE): úsalo, también en el trabajo,
+léelo, modifícalo. Si ofreces una versión modificada a otras personas, incluso a través de la red,
+compartes su código fuente con la misma licencia. Un [permiso adicional](../../LICENSE-EXCEPTION.md)
+cubre el Claude Agent SDK, que conserva su propia licencia.

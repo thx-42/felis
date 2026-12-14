@@ -3518,3 +3518,21 @@ quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées p
   agent autorisé. Deux défauts corrigés : une place déjà créée reçoit aussi le droit de partage ; les migrations 0084 et
   0085 gardent dans le journal leur date d'origine, et 0083 une date plus tardive, sinon une base qui avait essayé la
   tranche avant sa fusion ne s'ouvrait plus. Drizzle n'applique que ce qui est plus récent que sa dernière migration.
+
+## D-243 — Licence : AGPL-3.0, avec une exception pour le Claude Agent SDK (2026-12-14)
+
+Demande de Teo : une licence open source maintenant, et garder la possibilité d'une licence professionnelle payante
+plus tard, pour financer le projet.
+
+- **Décision** : `AGPL-3.0-only`. Tout le monde peut utiliser Felis, y compris en entreprise, le lire et le modifier.
+  Qui propose une version modifiée à d'autres, même à travers le réseau, doit en publier le code.
+- **Pourquoi elle** : c'est la licence open source qui laisse une raison d'acheter une licence commerciale (ne pas
+  publier ses modifications). Sous MIT ou Apache-2.0, n'importe qui pourrait vendre Felis en service sans rien rendre.
+  Écartées : BSL et « Sustainable Use », qui ne sont pas open source, alors que le site l'annonce.
+- **« only » et non « or later »** : les conditions ne changent pas sans nous.
+- **Exception** (`LICENSE-EXCEPTION.md`, article 7) : le Claude Agent SDK n'est pas libre (D-040). Sans elle,
+  redistribuer Felis avec lui serait ambigu. `LICENSE` reste le texte officiel, pour être reconnu par les outils.
+- **Garder la possibilité de vendre** : Teo est aujourd'hui le seul auteur, donc libre de proposer une seconde licence.
+  Avant d'accepter une contribution extérieure, il faut un accord de contribution (CLA) qui le permette encore. Les
+  dépendances AGPL et GPL restent exclues (règle 1) : elles interdiraient cette seconde licence.
+- **Limite** : une version publiée sous AGPL le reste ; un changement ne vaut que pour les suivantes.
