@@ -15,7 +15,7 @@ export function useWaitingForComputer(
   const waiting = new Set<string>();
   queries.forEach((query, index) => {
     const agentId = agentIds[index];
-    if (agentId !== undefined && query.data?.waiting === true) {
+    if (agentId !== undefined && query.data?.seat?.state === "waiting") {
       waiting.add(agentId);
     }
   });

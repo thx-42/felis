@@ -2,7 +2,7 @@ import type { HandoverOutcome } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useComputerControl } from "../computer/queries.ts";
+import { useAgentControl } from "../computer/queries.ts";
 import { Button } from "../ui/button.tsx";
 import type { HandoverCard } from "./open-cards.ts";
 
@@ -23,7 +23,7 @@ export function HandoverPanel({
 }) {
   const { t } = useTranslation("chat");
   const navigate = useNavigate();
-  const control = useComputerControl(agentId ?? "");
+  const control = useAgentControl(agentId);
   const [busy, setBusy] = useState(false);
 
   async function answer(outcome: HandoverOutcome): Promise<void> {

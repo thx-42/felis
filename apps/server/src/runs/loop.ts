@@ -7,6 +7,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
+import { computerNote } from "./computer-note.ts";
 import {
   type ExecuteDeps,
   type Job,
@@ -166,6 +167,11 @@ async function runContext(deps: ExecuteDeps, job: Job) {
   );
   const note = [
     unreachableNote(prepared.mcp.unreachable, locale),
+    computerNote(
+      prepared.file.header,
+      { online: deps.computers !== undefined, offered: prepared.mcp.offered },
+      locale,
+    ),
     roster,
     projectsNote(projectsOfRun(deps, job), locale),
     await projectThreadNote(deps, job, locale),

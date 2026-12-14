@@ -1,9 +1,10 @@
 /**
  * Who uses which computer of a workspace, and who waits for one.
  *
- * An agent holds at most one computer, among those it may use. When they are
- * all taken, it waits in the workspace's line; a computer that frees up goes
- * to the first in line who may use it. An agent gets back the computer it used last when that one
+ * An agent holds a place in at most one computer, among those it may use; a
+ * computer has one place or several (D-242). When they are all taken, it waits
+ * in the workspace's line; a place that frees up goes to the first in line who
+ * may use it. An agent gets back the computer it used last when that one
  * is free, so its files are where it left them.
  */
 
@@ -16,14 +17,18 @@ type Waiter = {
 };
 
 type Workspace = {
-  /** computerId → agent holding it. */
-  holders: Map<string, string>;
+  /** computerId → agents holding a place in it. */
+  holders: Map<string, Set<string>>;
   line: Waiter[];
 };
 
 export type LeasesDeps = {
   /** The workspace's computers, oldest first. */
   computersOf(workspaceId: string): string[];
+  /** How many agents it takes at once; one when absent. */
+  placesOf?(computerId: string): number;
+  /** The computer an agent used last, before this process started. */
+  lastUsed?(agentMemberId: string): string | undefined;
   /** Someone took, freed or started waiting for a computer. */
   onChange(workspaceId: string): void;
 };
@@ -48,18 +53,28 @@ function workspaceOf(state: State, workspaceId: string): Workspace {
   return found;
 }
 
+function holdersOf(entry: Workspace, computerId: string): string[] {
+  return [...(entry.holders.get(computerId) ?? [])];
+}
+
+/** A computer with a place left: the one it knows, else one already in use. */
 function free(
   state: State,
   workspaceId: string,
   allowed: readonly string[] | undefined,
   preferred: string | undefined,
 ): string | undefined {
-  const { holders } = workspaceOf(state, workspaceId);
+  const entry = workspaceOf(state, workspaceId);
+  const taken = (id: string) => holdersOf(entry, id).length;
   const all = state.deps
     .computersOf(workspaceId)
-    .filter((id) => !holders.has(id) && (allowed?.includes(id) ?? true));
+    .filter(
+      (id) =>
+        taken(id) < (state.deps.placesOf?.(id) ?? 1) &&
+        (allowed?.includes(id) ?? true),
+    );
   if (preferred !== undefined && all.includes(preferred)) return preferred;
-  return all[0];
+  return all.find((id) => taken(id) > 0) ?? all[0];
 }
 
 function give(
@@ -68,7 +83,8 @@ function give(
   computerId: string,
   agent: string,
 ): void {
-  workspaceOf(state, workspaceId).holders.set(computerId, agent);
+  const { holders } = workspaceOf(state, workspaceId);
+  holders.set(computerId, (holders.get(computerId) ?? new Set()).add(agent));
   state.held.set(agent, { workspaceId, computerId });
   state.last.set(agent, computerId);
 }
@@ -81,7 +97,8 @@ function serve(state: State, workspaceId: string): void {
       state,
       workspaceId,
       waiter.allowed,
-      state.last.get(waiter.agentMemberId),
+      state.last.get(waiter.agentMemberId) ??
+        state.deps.lastUsed?.(waiter.agentMemberId),
     );
     if (computerId === undefined) continue;
     line.splice(line.indexOf(waiter), 1);
@@ -128,7 +145,9 @@ function release(state: State, agentMemberId: string): void {
   const current = state.held.get(agentMemberId);
   if (!current) return;
   state.held.delete(agentMemberId);
-  workspaceOf(state, current.workspaceId).holders.delete(current.computerId);
+  workspaceOf(state, current.workspaceId)
+    .holders.get(current.computerId)
+    ?.delete(agentMemberId);
   serve(state, current.workspaceId);
   state.deps.onChange(current.workspaceId);
 }
@@ -157,14 +176,14 @@ function restrict(
   }
 }
 
-/** Computers were added or removed: forget the gone ones, serve the line. */
+/** Computers were added, removed or given more room: forget the gone ones, serve the line. */
 function refresh(state: State, workspaceId: string): void {
   const { holders } = workspaceOf(state, workspaceId);
   const known = new Set(state.deps.computersOf(workspaceId));
-  for (const [computerId, agent] of holders) {
+  for (const [computerId, agents] of holders) {
     if (known.has(computerId)) continue;
     holders.delete(computerId);
-    state.held.delete(agent);
+    for (const agent of agents) state.held.delete(agent);
   }
   serve(state, workspaceId);
   state.deps.onChange(workspaceId);
@@ -197,7 +216,9 @@ export function createLeases(deps: LeasesDeps) {
     refresh: (workspaceId: string) => refresh(state, workspaceId),
     waiting: (agentMemberId: string) => state.pending.has(agentMemberId),
     holderOf: (workspaceId: string, computerId: string) =>
-      workspaceOf(state, workspaceId).holders.get(computerId),
+      holdersOf(workspaceOf(state, workspaceId), computerId)[0],
+    holdersOf: (workspaceId: string, computerId: string) =>
+      holdersOf(workspaceOf(state, workspaceId), computerId),
     heldBy: (agentMemberId: string) =>
       state.held.get(agentMemberId)?.computerId,
     lastOf: (agentMemberId: string) => state.last.get(agentMemberId),

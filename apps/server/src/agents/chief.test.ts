@@ -190,6 +190,8 @@ test("an agent proposes a new agent on a card; the human edits it, then it exist
     name: "Veilleur",
     computer: true,
     access: "ask",
+    // Its computer comes with a browser.
+    mcp: [{ server: "browser" }],
   });
   expect(created.file?.body.trim()).toBe(
     "Tu surveilles l’actualité, sans bavarder.",

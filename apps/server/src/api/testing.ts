@@ -14,6 +14,7 @@ import { issueToken } from "../auth/setup-token.ts";
 import { testPassword } from "../auth/testing/account.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
 import type { ComputerAccess } from "../computers/access.ts";
+import type { Computers } from "../computers/service.ts";
 import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -168,6 +169,8 @@ type AppOptions = {
   modelFactory?: ModelFactory;
   modelTimeout?: ModelTimeout;
   computers?: ComputerAccess;
+  /** The workspace's computers, for the routes about them. */
+  computerService?: (db: Database) => Computers;
   /** Stands in for every machine's spawner, for a project's power. */
   links?: Pick<MachineLinks, "of">;
   /** A computer pairs itself by code: the API's route and the spawner's (D-174). */
@@ -196,11 +199,20 @@ type AppOptions = {
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };
 
+function testVault(db: Database) {
+  const registry = createSecretRegistry();
+  return {
+    registry,
+    vault: createVault({ db, key: randomBytes(32), registry }),
+  };
+}
+
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
   modelTimeout,
   computers,
+  computerService,
   links,
   pairDevice,
   preview,
@@ -220,8 +232,7 @@ export async function createSignedInApp({
   const { setup, auth } = testAuth(db);
   const devicePairing = pairDevice ? testPairing(db) : undefined;
   const mountAll = pairingMount(mount, devicePairing, auth, db);
-  const registry = createSecretRegistry();
-  const vault = createVault({ db, key: randomBytes(32), registry });
+  const { registry, vault } = testVault(db);
   const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
@@ -252,6 +263,7 @@ export async function createSignedInApp({
       origin: testOrigin,
       dataDir,
       vault,
+      computers: computerService?.(db),
       ...services,
       mcp,
       links,

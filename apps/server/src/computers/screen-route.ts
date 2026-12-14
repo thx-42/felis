@@ -1,12 +1,12 @@
 import { Hono } from "hono";
 import type { UpgradeWebSocket, WSContext } from "hono/ws";
 import type { Logger } from "pino";
-import { agentAllowed, agentComputer, agentOf } from "../api/computer.ts";
+import { agentInComputerFor } from "../api/computer-rights.ts";
 import { requireUser, type SessionEnv } from "../api/session.ts";
-import { computerFor } from "../api/workspace-computers.ts";
 import type { Auth } from "../auth/auth.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { type AgentSeat, findSeat, seatRef } from "./agent-seats.ts";
 import type { SpawnerLink } from "./link.ts";
 import type { ScreenRelay } from "./screen-relay.ts";
 import type { Computers } from "./service.ts";
@@ -38,36 +38,20 @@ type Deps = {
   logger: Logger;
 };
 
-/** Where a screen goes: a computer named, or the one an agent uses. */
-async function target(deps: Deps, userId: string, path: string, id: string) {
-  if (path.includes("/computers/")) return computerFor(deps.db, userId, id).id;
-  const agent = agentOf(deps.db, userId, id);
-  const computerId = agentComputer(
-    deps.computers,
-    agent,
-    await agentAllowed(deps.db, agent),
-  );
-  if (computerId === null) {
-    throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
-  }
-  return computerId;
-}
-
 /**
  * The browser's screen: noVNC connects here with its session; the spawner is
- * asked to join from the computer's side. Closing the last screen of a
- * computer gives it back to the agents.
+ * asked to join from the computer's side. Looking does not wake an agent that
+ * sleeps; closing its last screen gives it back its hands.
  */
 export function mountScreen(
   app: Hono,
   upgrade: UpgradeWebSocket,
   deps: Deps,
 ): void {
-  const screens = new Hono<
-    SessionEnv & { Variables: { computerId: string } }
-  >();
+  const screens = new Hono<SessionEnv & { Variables: { seat: AgentSeat } }>();
   const handler = upgrade((context) => {
-    const computerId = context.var.computerId;
+    const { seat } = context.var;
+    const { computerId } = seat;
     let sessionId = "";
     let endSession = () => {};
     let endWatch = () => {};
@@ -75,13 +59,13 @@ export function mountScreen(
     return {
       async onOpen(_event, socket) {
         endSession = closeWithSession(deps.auth, headers, socket);
-        endWatch = deps.computers.watch(computerId);
+        endWatch = deps.computers.watch(seat.id);
         sessionId = deps.relay.open(screenEnd(socket));
         try {
-          await deps.computers.control(computerId, "start");
           await deps.link.request({
             type: "screen.open",
             computerId,
+            seat: seatRef(seat),
             sessionId,
           });
         } catch (error) {
@@ -100,20 +84,26 @@ export function mountScreen(
       },
     };
   });
-  for (const path of ["/agents/:id/screen", "/computers/:id/screen"]) {
-    screens.get(
-      path,
-      // Per route: a `use` here would guard every /api route mounted after.
-      requireOwnOrigin(deps.origin),
-      requireUser(deps.auth),
-      async (context, next) => {
-        const id = context.req.param("id") ?? "";
-        const computerId = await target(deps, context.var.userId, path, id);
-        context.set("computerId", computerId);
-        await next();
-      },
-      handler,
-    );
-  }
+  screens.get(
+    "/computers/:id/agents/:agentId/screen",
+    // Per route: a `use` here would guard every /api route mounted after.
+    requireOwnOrigin(deps.origin),
+    requireUser(deps.auth),
+    async (context, next) => {
+      const { computerId, memberId } = await agentInComputerFor(
+        deps.db,
+        context.var.userId,
+        context.req.param("id"),
+        context.req.param("agentId"),
+      );
+      const seat = findSeat(deps.db, computerId, memberId);
+      if (!seat || seat.asleepAt !== null) {
+        throw new AppError("COMPUTER_ASLEEP", "computers:errors.asleep");
+      }
+      context.set("seat", seat);
+      await next();
+    },
+    handler,
+  );
   app.route("/api", screens);
 }

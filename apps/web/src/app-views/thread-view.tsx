@@ -109,13 +109,7 @@ function AgentConversation({
       {...(open === undefined
         ? {}
         : {
-            aside: () => (
-              <ScreenPanel
-                agentId={open.id}
-                agentName={open.name}
-                onClose={close}
-              />
-            ),
+            aside: () => <ScreenPanel agentId={open.id} onClose={close} />,
           })}
     />
   );

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { computerSeatSchema } from "./computer-seat.ts";
 import { hostInputSchema, hostSessionId } from "./host-screen.ts";
 import { localeSchema } from "./locale.ts";
 import { signedManifestSchema } from "./update.ts";
@@ -46,12 +47,22 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   }),
   /** Replaces felis and this spawner by that version: both stop soon after. */
   requestOf("instance.replace", { release: signedManifestSchema }),
-  /** Creates the computer if needed and starts it. */
-  requestOf("computer.start", { computerId }),
+  /** Creates the computer if needed and starts it, with this much memory at most. */
+  requestOf("computer.start", {
+    computerId,
+    memoryBytes: z.number().int().min(268_435_456),
+  }),
   requestOf("computer.stop", { computerId }),
   /** Deletes the container; its files too unless `keepFiles`. */
   requestOf("computer.remove", { computerId, keepFiles: z.boolean() }),
   requestOf("computer.inspect", { computerId }),
+  /** Ends everything that runs at these seats; their files stay. */
+  requestOf("computer.sleep", {
+    computerId,
+    seats: z.array(z.number().int().positive()).min(1).max(100),
+  }),
+  /** What each seat of a running computer takes now. */
+  requestOf("computer.usage", { computerId }),
   /** Creates the project's environment if needed and starts it. */
   requestOf("project.start", {
     projectId,
@@ -128,23 +139,27 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   }),
   requestOf("exec", {
     computerId,
+    seat: computerSeatSchema,
     command: z.string().min(1).max(20_000),
     cwd: computerPath.optional(),
     timeoutMs: z.number().int().min(1000).max(600_000),
   }),
   requestOf("file.read", {
     computerId,
+    seat: computerSeatSchema,
     path: computerPath,
     maxBytes: z.number().int().min(1).max(1_000_000),
   }),
   requestOf("file.write", {
     computerId,
+    seat: computerSeatSchema,
     path: computerPath,
     content: z.string().max(1_000_000),
   }),
   /** The spawner opens a socket to the server's screen relay for this session. */
   requestOf("screen.open", {
     computerId,
+    seat: computerSeatSchema,
     sessionId: z.string().min(1),
   }),
   /**
@@ -156,10 +171,6 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     port: z.number().int().min(1).max(65_535),
     sessionId: z.string().min(1),
   }),
-  /**
-   * Starts a process as the `mcp` user; the spawner opens a socket to the server
-   * for its standard input and output.
-   */
   /**
    * The Mac app's screen (D-198): the person at the Mac grants it per session,
    * for one app or the whole screen. Only a felis-node run by the app has it.
@@ -176,8 +187,15 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
   requestOf("host.session.close", { sessionId: hostSessionId }),
   requestOf("host.screenshot", { sessionId: hostSessionId }),
   requestOf("host.input", { sessionId: hostSessionId, input: hostInputSchema }),
+  /**
+   * Starts a process as the seat's MCP user; the spawner opens a socket to the
+   * server for its standard input and output.
+   */
   requestOf("process.open", {
     computerId,
+    seat: computerSeatSchema,
+    /** It shows something: the seat's desktop is started first. */
+    desktop: z.boolean(),
     sessionId: z.string().min(1),
     command: z.array(z.string().min(1).max(2000)).min(1).max(64),
     env: z

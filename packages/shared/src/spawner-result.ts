@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { computerStateSchema, type SpawnerRequest } from "./computer.ts";
+import { seatUsageSchema } from "./computer-seat.ts";
 import { editorStartResult } from "./project-editor.ts";
 import { updatableSchema } from "./update.ts";
 
@@ -51,6 +52,8 @@ export const spawnerResultSchemas = {
   "computer.inspect": stateResult.extend({
     memoryBytes: z.number().int().nonnegative().optional(),
   }),
+  "computer.sleep": z.object({}),
+  "computer.usage": z.object({ seats: z.array(seatUsageSchema) }),
   "project.start": stateResult,
   "project.stop": stateResult,
   "project.remove": stateResult,

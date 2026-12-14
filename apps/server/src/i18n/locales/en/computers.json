@@ -9,6 +9,8 @@
     "inUse": "An agent is using this computer: wait until it is done, then try again.",
     "waitEnded": "The agent's turn ended before a computer became free.",
     "notFound": "Computer not found: it may have been deleted.",
-    "noneAllowed": "No computer is allowed to this agent: pick one in Settings › Computers or on its page."
+    "noneAllowed": "No computer is allowed to this agent: pick one in Settings › Computers or on its page.",
+    "full": "Every place in this computer is taken: wait until an agent is done, or give it more memory in Settings › Computers.",
+    "asleep": "This agent is asleep: wake it to see its screen."
   }
 }

@@ -32,6 +32,17 @@ type UsageSample = {
   diskFreeBytes: number;
 };
 
+/** A processor limit this machine can hold: Docker refuses one above its own. */
+export async function cpuLimit(
+  docker: Pick<Docker, "info">,
+  nanoCpus: number,
+): Promise<number> {
+  const { NCPU } = dockerInfoSchema
+    .pick({ NCPU: true })
+    .parse(await docker.info());
+  return Math.min(nanoCpus, NCPU * 1e9);
+}
+
 /** What the machine is, from Docker's own view and the disk Docker writes to. */
 export function describeFrom(
   info: DockerInfo,

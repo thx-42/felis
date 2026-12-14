@@ -2,6 +2,7 @@ import { foundToolCaller, type Locale } from "@felis/shared";
 import { jsonSchema, type Schema } from "ai";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
+import { browserCommand } from "../mcp/officials.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 
 /** Above this, the agent searches its tools instead of receiving them all. */
@@ -13,11 +14,8 @@ const foundLimit = 10;
 
 export type McpSpec = { description: string; inputSchema: Schema<unknown> };
 
-/** The command of the browser server shipped in the computer image. */
-const browserCommand = "felis-browser-mcp";
-
 /** The browser of the agent's own computer: what its screen shows. */
-function isBrowser({ server }: McpRunTool): boolean {
+export function isBrowser({ server }: McpRunTool): boolean {
   return (
     server.config.kind === "local" && server.config.command === browserCommand
   );

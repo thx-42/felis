@@ -1,0 +1,63 @@
+/* A sleeping cat: eyes closed, colours dimmed, its z's going up. */
+.napping {
+  position: relative;
+  display: inline-flex;
+}
+
+.napping .cat {
+  filter: saturate(0.45) brightness(0.62);
+}
+
+.napping-z {
+  position: absolute;
+  bottom: 72%;
+  left: 80%;
+  color: var(--accent);
+  font: 500 1em / 1 var(--mono);
+}
+
+.napping-z > b {
+  position: absolute;
+  font-weight: 500;
+  opacity: 0;
+  animation: napping 3.6s linear infinite;
+}
+
+.napping-z > b:nth-child(2) {
+  animation-delay: 1.2s;
+}
+
+.napping-z > b:nth-child(3) {
+  animation-delay: 2.4s;
+}
+
+@keyframes napping {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+
+  25% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(0.7em, -2em) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .napping-z > b {
+    animation: none;
+    opacity: 0.9;
+  }
+
+  .napping-z > b:nth-child(2) {
+    transform: translate(0.6em, -0.8em);
+  }
+
+  .napping-z > b:nth-child(3) {
+    transform: translate(1.1em, -1.7em);
+  }
+}

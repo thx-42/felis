@@ -75,11 +75,12 @@ type Link = {
 function onMessage(socket: WebSocket, link: Link) {
   const { driver, log } = link;
   const openers: Openers = {
-    screen: ({ computerId, sessionId }) =>
+    screen: ({ computerId, seat, sessionId }) =>
       driver.openScreen({
         spawnerUrl: link.url,
         token: link.token,
         computerId,
+        seat,
         sessionId,
       }),
     process: (request) =>
@@ -87,6 +88,8 @@ function onMessage(socket: WebSocket, link: Link) {
         spawnerUrl: link.url,
         token: link.token,
         computerId: request.computerId,
+        seat: request.seat,
+        desktop: request.desktop,
         sessionId: request.sessionId,
         command: request.command,
         env: request.env,

@@ -43,8 +43,10 @@ describe("folder driver", () => {
 
   test("refuses a desktop computer", async () => {
     const driver = folderDriver();
-    await expect(driver.start("desk-1")).rejects.toBeInstanceOf(DriverError);
-    await expect(driver.start("desk-1")).rejects.toMatchObject({
+    await expect(driver.start("desk-1", 2 ** 30)).rejects.toBeInstanceOf(
+      DriverError,
+    );
+    await expect(driver.start("desk-1", 2 ** 30)).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
   });

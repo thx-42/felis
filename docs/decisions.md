@@ -3472,3 +3472,45 @@ Remplace le « Demander » et le « Design vierge » de D-236.
   par tout le workspace.
 - Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
   avant cette version restent dans les messages privés.
+
+## D-242 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
+
+Demande de Teo : que plusieurs agents se servent du même ordinateur sans se gêner, pour consommer moins ; voir
+quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées par agent acceptées par Teo.
+
+- **Mesures** (Mac de Teo, 3 agents, la même page ouverte, une mesure par cas) : 3 ordinateurs 1 027 Mo ; 1 ordinateur
+  avec 3 utilisateurs et 3 Chromium 961 Mo ; 1 Chromium avec 3 sessions 785 Mo. Un ordinateur vide prend 60 Mo :
+  c'est le navigateur qui coûte (300 Mo, et souvent 20 % d'un cœur au repos).
+- **Choix** : deux utilisateurs Unix par agent dans l'ordinateur, l'un pour ses fichiers et son terminal, l'autre pour
+  son navigateur et ses serveurs MCP (la séparation de D-068 reste vraie). Chacun a son écran (Xvfb avec
+  `Xauthority`) et son VNC sur un socket Unix à lui, joint par `docker exec` (D-239) : un agent ne voit pas l'écran
+  d'un autre. Un dossier commun reste partagé. Remplace le « partage assumé » et le bail exclusif de D-098.
+- **L'économie vient du sommeil** : navigateur fermé après 2 minutes sans usage (5 avant), bureau lancé au besoin,
+  nombre d'agents éveillés limité par la mémoire. Un agent dort seul ; l'ordinateur dort quand tous dorment. Geler les
+  pages inactives, prévu d'abord, est abandonné : fermer plus tôt gagne plus, sans page figée à l'écran.
+- **Jamais fermé sous les yeux** : un navigateur reste ouvert tant que l'agent travaille, qu'un humain regarde, ou
+  que l'agent attend une réponse (une heure au plus) : la page où il demande de se connecter doit encore être là.
+- **Places** : `(mémoire − 256 Mo) / 330 Mo` par ordinateur, soit 5 pour les 2 Go par défaut. Sans place, l'agent
+  inutilisé depuis le plus longtemps s'endort ; si tous travaillent, le suivant attend.
+- **Numéro de place jamais réattribué** : un nouvel agent ne retrouve pas les fichiers d'un agent supprimé.
+- **Reprise** : l'ancien volume des fichiers devient le dossier commun ; les connexions partagées sont copiées chez
+  chaque agent qui avait le droit, une seule fois. « Réinitialiser » disparaît : on supprime l'ordinateur.
+- **Frontière** : un ordinateur ne sert qu'un workspace. Des utilisateurs Unix isolent moins bien que des conteneurs
+  (même noyau, même réseau local).
+- **Écarté** : un seul Chromium pour tous (24 % de mémoire en moins, mais une panne les touche tous et leurs
+  connexions sont moins bien séparées) ; un seul bureau partagé, comme OpenBot. Son code, sous licence non
+  commerciale, n'est pas repris.
+- **Usage** : temps, mémoire et calcul relevés par utilisateur Unix pendant l'éveil, additionnés par agent et par jour.
+  Le temps affiché est celui du travail, pas de l'éveil. Relevé toutes les 15 s, pour 0,35 % d'un cœur.
+- **« Ton ordinateur », c'est d'abord le navigateur** (retour de Teo après essai) : un agent à qui on disait d'utiliser
+  son ordinateur lançait `curl`, sans rien montrer. Les consignes disent maintenant ce qu'est l'ordinateur et quand
+  prendre le navigateur ; sans navigateur, l'agent le signale. Un agent créé depuis une carte de conversation recevait
+  un ordinateur sans navigateur : corrigé.
+- **Après relecture (2026-12-14)** : ce qu'un agent copie, déplace ou clone vers le dossier commun y est modifiable par
+  les autres (ACL par défaut posée sur son dossier, qui reste fermé ; `~/.ssh` à part). Git accepte les dépôts du
+  dossier commun, quel qu'en soit l'auteur. Les anciens chemins mènent toujours aux fichiers : `/home/agent` pointe
+  vers le dossier commun, et un agent qui hérite trouve des liens dans son dossier.
+- **Arrêté sans felis** : le `spawner` n'annonce les états qu'à sa connexion. Un relevé d'usage qui échoue fait donc
+  relire l'état ; un ordinateur trouvé arrêté est endormi, et redémarre au besoin suivant.
+- **Droit relu au réveil** : un agent à qui on retire l'ordinateur pendant qu'un humain tient son écran n'y agit plus.
+- **Processeurs** : la limite (2 par défaut) est ramenée à ce que la machine possède ; Docker refuse davantage.

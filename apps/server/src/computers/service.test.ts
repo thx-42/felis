@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { computer, member, workspace } from "../db/schema.ts";
+import { member, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import type { SpawnerLink } from "./link.ts";
 import { addComputer } from "./rows.ts";
@@ -11,16 +11,11 @@ let db: Database;
 let cleanup: () => Promise<void>;
 const workspaceId = newId();
 const started: string[] = [];
-const stopped: string[] = [];
 
 /** A spawner that runs every command at once, on the computer named. */
 const link = {
   request: async (request: { type: string; computerId: string }) => {
     if (request.type === "computer.start") started.push(request.computerId);
-    if (request.type === "computer.stop") {
-      stopped.push(request.computerId);
-      return { state: "stopped" };
-    }
     if (request.type === "exec") {
       return { exitCode: 0, stdout: request.computerId };
     }
@@ -58,10 +53,12 @@ beforeEach(async () => {
     })
     .run();
   started.length = 0;
-  stopped.length = 0;
 });
 
 afterEach(() => cleanup());
+
+/** A computer where a single agent works at a time. */
+const addSmall = () => addComputer(db, workspaceId, { memoryMb: 512 });
 
 test("the first agent to need a computer creates the workspace's first", async () => {
   const computers = service();
@@ -73,6 +70,7 @@ test("the first agent to need a computer creates the workspace's first", async (
 
 test("a second agent waits until the first is done, then takes the computer", async () => {
   const computers = service();
+  addSmall();
   const [pixel, lea] = [agentMember(), agentMember()];
   const first = await exec(computers, pixel);
   let second: string | undefined;
@@ -90,8 +88,8 @@ test("a second agent waits until the first is done, then takes the computer", as
 
 test("with two computers, two agents work at once; a third takes the first freed", async () => {
   const computers = service();
-  addComputer(db, workspaceId);
-  addComputer(db, workspaceId);
+  addSmall();
+  addSmall();
   const [a, b, c] = [agentMember(), agentMember(), agentMember()];
   const ofA = await exec(computers, a);
   const ofB = await exec(computers, b);
@@ -103,8 +101,8 @@ test("with two computers, two agents work at once; a third takes the first freed
 
 test("an agent gets back the computer it used last when it is free", async () => {
   const computers = service();
-  addComputer(db, workspaceId);
-  addComputer(db, workspaceId);
+  addSmall();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   await exec(computers, a);
   const ofB = await exec(computers, b);
@@ -115,6 +113,7 @@ test("an agent gets back the computer it used last when it is free", async () =>
 
 test("an agent whose turn ends while it waits leaves the line", async () => {
   const computers = service();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   await exec(computers, a);
   const wait = exec(computers, b);
@@ -125,10 +124,11 @@ test("an agent whose turn ends while it waits leaves the line", async () => {
 
 test("adding a computer serves the line at once", async () => {
   const computers = service();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   const ofA = await exec(computers, a);
   const wait = exec(computers, b);
-  addComputer(db, workspaceId);
+  addSmall();
   computers.added(workspaceId);
   const ofB = await wait;
   expect(ofB).not.toBe(ofA);
@@ -145,47 +145,11 @@ test("a computer in use cannot be deleted", async () => {
 
 test("the sweep frees a computer once its agent stopped acting", async () => {
   const computers = service();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   await exec(computers, a);
   const wait = exec(computers, b);
   await computers.sweep(Date.now() + 1);
   await wait;
   expect(computers.leases.heldBy(b)).toBeDefined();
-});
-
-test("an idle computer stays on while a human watches its screen", async () => {
-  const computers = service();
-  const computerId = addComputer(db, workspaceId);
-  await computers.control(computerId, "start");
-  const later = () => Date.now() + 16 * 60_000;
-  const closeFirst = computers.watch(computerId);
-  const closeSecond = computers.watch(computerId);
-  computers.takeOver(computerId, true);
-
-  closeFirst();
-  await computers.sweep(later());
-  expect(stopped).toEqual([]);
-  expect(computers.takenOver(computerId)).toBe(true);
-
-  closeSecond();
-  expect(computers.takenOver(computerId)).toBe(false);
-  // The delay starts when the last screen closes.
-  await computers.sweep();
-  expect(stopped).toEqual([]);
-  await computers.sweep(later());
-  expect(stopped).toEqual([computerId]);
-});
-
-test("opening the screen of a long unused computer does not stop it", async () => {
-  const computers = service();
-  const computerId = addComputer(db, workspaceId);
-  db.update(computer)
-    .set({ lastUsedAt: new Date(0) })
-    .run();
-  const close = computers.watch(computerId);
-  await computers.control(computerId, "start");
-  await computers.sweep();
-  close();
-  await computers.sweep();
-  expect(stopped).toEqual([]);
 });

@@ -131,7 +131,11 @@ export async function createMcpRunHarness() {
   const server = await createSignedInApp({
     modelFactory: () => holder.script.model,
     mcpComputers: {
-      computerOf: async () => "computer-1",
+      seatOf: async () => ({
+        computerId: "computer-1",
+        seat: { number: 1, name: "moka", inherits: false },
+        inUse: () => false,
+      }),
       openProcess: ({ command }) => {
         started.push(command);
         return startLocalProcess(command).transport;
