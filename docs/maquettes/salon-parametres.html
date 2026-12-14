@@ -116,7 +116,7 @@ button.li:disabled{cursor:default}button.li:disabled>*:not(.txt){opacity:.4}butt
 /* workspace, membres et clic droit */
 .mem{width:250px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:8px;overflow:auto}.mem .overline{padding:14px 10px 4px}
 .pl{cursor:default}.pl .dots{opacity:0;width:28px;height:28px}.pl:hover .dots,.pl .dots:focus-visible{opacity:1}.only2{display:none}
-.menu.ctx{position:fixed;left:0;top:0;right:auto;width:258px;max-height:min(520px,calc(100% - 16px));z-index:40}
+.menu.ctx{position:fixed;left:0;top:0;right:auto;width:232px;max-height:calc(100% - 16px);z-index:40}.menu.sub{width:250px;max-height:min(332px,calc(100% - 16px))}.menu .bk{display:none;color:var(--ink-2);font-size:13px}.over1 .bk{display:flex}.menu button.on{background:var(--hover)}
 .hdm{display:flex;align-items:center;gap:10px;padding:6px 8px 8px}.hdm b{font-weight:600}
 .menu .txt{flex:1;display:flex;flex-direction:column}.menu small{font-size:12px;color:var(--ink-3)}.menu button:disabled{cursor:default;color:var(--ink-2);background:none}
 .bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent}.bx .ic{width:13px;stroke-width:2.6}[aria-checked=true]>.bx{background:var(--accent);border-color:var(--accent);color:#0b0b0d}
@@ -294,8 +294,8 @@ const people=()=>{const l=Object.keys(P).filter(sees),g=[...roles.map(x=>[x.n,l.
 // Le menu du clic droit
 const ctx=()=>{if(!S.ctx)return'';const i=S.ctx.id,p=P[i],me=S.me,l=roles.filter(x=>x.m.includes(i)||!refuse(me,i,x));
  const it=(d,t)=>`<button data-a="noctx">${ic(d)}${t}</button>`,ag=p.k==='a',mod=ag&&!shut(i)&&(manages(me,i)||leads(me,i));
- return`<div class="pop menu ctx" role="menu" aria-label="${p.n}"><div class="hdm">${av(i)}<b>${p.n}</b></div>${it(I.human,'Voir le profil')}${i===me?'':it(I.world,'Message privé')}${mod?it(I.gear,'Paramètres de l’agent'):''}
- ${l.length?`<hr><div class="overline">Rôles</div>${l.map(x=>{const on=x.m.includes(i),no=refuse(me,i,x),mv=!on&&x.team&&teamOf(i);return`<button role="menuitemcheckbox" aria-checked="${on}" data-a="give" data-v="${x.id}" ${no?'disabled':''}><span class="cdot" style="--g:${C[x.c][0]}"></span><span class="txt">${esc(x.n)}${no?`<small>${esc(no)}</small>`:mv?`<small>Quittera l’équipe ${esc(mv.n)}</small>`:''}</span>${no?ic(I.lock):`<i class="bx">${ic(I.ok)}</i>`}</button>`}).join('')}`:''}</div>`};
+ const main=S.ctx.only?'':`<div class="pop menu ctx" role="menu" aria-label="${p.n}"><div class="hdm">${av(i)}<b>${p.n}</b></div>${it(I.human,'Voir le profil')}${i===me?'':it(I.world,'Message privé')}${mod?it(I.gear,'Paramètres de l’agent'):''}${l.length?`<hr><button role="menuitem" aria-haspopup="menu" aria-expanded="${!!S.ctx.sub}" class="${S.ctx.sub?'on':''}" data-a="sub" data-v="">${ic(I.tag)}<span class="txt">Rôles</span>${ic(I.next)}</button>`:''}</div>`;
+ return main+(S.ctx.sub&&l.length?`<div class="pop menu ctx sub" role="menu" aria-label="Rôles de ${p.n}"><button class="bk" data-a="unsub">${ic(I.back)}Rôles</button>${l.map(x=>{const on=x.m.includes(i),no=refuse(me,i,x),mv=!on&&x.team&&teamOf(i);return`<button role="menuitemcheckbox" aria-checked="${on}" data-a="give" data-v="${x.id}" ${no?'disabled':''}><span class="cdot" style="--g:${C[x.c][0]}"></span><span class="txt">${esc(x.n)}${no?`<small>${esc(no)}</small>`:mv?`<small>Quittera l’équipe ${esc(mv.n)}</small>`:''}</span>${no?ic(I.lock):`<i class="bx">${ic(I.ok)}</i>`}</button>`}).join('')}</div>`:'')};
 const scene=()=>{
  const say=(i,h)=>`<div class="msg">${av(i)}<div><b>${P[i].n}</b>${h}</div></div>`,done=i=>say(i,'<p>C’est fait, Sora utilise le modèle rapide.</p>');
  const act=i=>{if(manages(i,'sora'))return done(i);const t=leads(i,'sora'),v=t?t.boss.update:0;
@@ -319,7 +319,7 @@ const form=(r,make)=>{
   return`<li class="${ok?'':'no'}">${av(i)}${P[i].n}<span class="s">${ok?'Oui':held?`Équipe ${esc(held.n)} verrouillée`:r.team&&!r.m.includes(i)?'Pas dans l’équipe':rank(i)===at?'Même rang':`Plus haut : ${esc(top.n)}`}</span></li>`}).join('');
  const rights=RIGHTS.filter(([k])=>!(r.team&&k==='agents'));
  return`<div class="two"><div class="col">
- <label class="field"><span class="label">Nom</span><input class="input" id="r-name" data-r="n" maxlength="40" value="${esc(r.n)}"></label>
+ <label class="field"><span class="label">Nom</span><input class="input" id="${make?'n':'r'}-name" data-r="n" maxlength="40" value="${esc(r.n)}"></label>
  <div class="field"><span class="label">Couleur</span><div class="sw" role="radiogroup" aria-label="Couleur">${Object.entries(C).map(([k,[h,t]])=>`<button role="radio" aria-checked="${r.c===k}" aria-label="${t}" title="${t}" data-a="rcolor" data-v="${k}" style="--g:${h}"><i></i></button>`).join('')}</div></div>
  ${make?'':`<section><div class="sec" style="min-height:0"><h2>Droits dans le workspace</h2></div><div class="list">${rights.map(([k,t,d])=>`<div class="li"><span class="txt"><b>${t}</b><span>${d}</span></span>${has(S.me,k)?sw(r.p[k],'rright',k,t):`<span class="t3" title="Tu n’as pas ce droit">${ic(I.lock)}</span>`}</div>`).join('')}</div></section>
  <section><div class="sec" style="min-height:0"><h2>Équipe</h2></div><div class="list"><div class="li"><span class="txt"><b>Ce rôle est une équipe</b><span>${clash?`${P[clash].n} est déjà dans l’équipe ${esc(teamOf(clash).n)}`:'Un chef, et un cadre dans l’organigramme'}</span></span>${clash?'':sw(r.team,'rteam','','Ce rôle est une équipe')}</div>${r.team?`<label class="li"><span class="txt"><b>Chef</b></span><select class="input" id="r-chief" data-chief style="width:170px">${bots.length?bots.map(i=>`<option value="${i}" ${r.chief===i?'selected':''}>${P[i].n}</option>`).join(''):'<option value="">Aucun agent</option>'}</select></label>`:''}</div></section>
@@ -345,7 +345,7 @@ const WT={
   <div class="col">${[['lang','Langue des agents',['Français','English','Deutsch','Español','日本語','中文']],['tz','Fuseau horaire',['Europe/Paris','Europe/London','America/New_York','Asia/Tokyo']]].map(([k,t,o])=>`<label class="field"><span class="label">${t}</span><select class="input" id="w-${k}" data-w="${k}">${o.map(v=>`<option ${W[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div></div>`,
  members:()=>{const q=S.q.trim().toLowerCase(),l=Object.keys(P).filter(i=>(S.kind==='all'||P[i].k===S.kind)&&(!q||P[i].n.toLowerCase().includes(q)||rolesOf(i).some(x=>x.n.toLowerCase().includes(q)))).sort((a,b)=>rank(a)-rank(b));
   return`${head('Membres')}<div class="sec" style="margin:0;flex-wrap:wrap"><input class="input" id="w-q" data-q style="width:min(320px,100%)" placeholder="Chercher un nom ou un rôle" aria-label="Chercher un nom ou un rôle" value="${esc(S.q)}"><div class="seg" role="group" aria-label="Filtrer">${[['all','Tous'],['h','Humains'],['a','Agents']].map(([k,t])=>`<button class="${S.kind===k?'on':''}" aria-pressed="${S.kind===k}" data-a="kind" data-v="${k}">${t}</button>`).join('')}</div></div>
-  <div class="list">${l.map(i=>{const give=roles.some(x=>!refuse(S.me,i,x));return`<div class="li mb" data-m="${i}">${av(i)}<span class="txt nm"><b>${P[i].n}</b><span>${P[i].owner?'Propriétaire':P[i].k==='h'?'Humain':'Agent'}</span></span><span class="chips">${rolesOf(i).map(x=>`<span class="chip"><span class="cdot" style="--g:${C[x.c][0]}"></span>${esc(x.n)}${x.team&&x.chief===i?', chef':''}</span>`).join('')}${give?`<button class="chip plus" data-a="ctx" data-v="${i}" aria-label="Rôles de ${P[i].n}">${ic(I.plus)}</button>`:''}</span><button class="icon-btn" data-a="ctx" data-v="${i}" aria-label="Actions pour ${P[i].n}">${ic(I.more)}</button></div>`}).join('')||'<p class="li t3">Personne ne correspond.</p>'}</div>`},
+  <div class="list">${l.map(i=>{const give=roles.some(x=>!refuse(S.me,i,x));return`<div class="li mb" data-m="${i}">${av(i)}<span class="txt nm"><b>${P[i].n}</b><span>${P[i].owner?'Propriétaire':P[i].k==='h'?'Humain':'Agent'}</span></span><span class="chips">${rolesOf(i).map(x=>`<span class="chip"><span class="cdot" style="--g:${C[x.c][0]}"></span>${esc(x.n)}${x.team&&x.chief===i?', chef':''}</span>`).join('')}${give?`<button class="chip plus" data-a="ctx" data-i="1" data-v="${i}" aria-label="Rôles de ${P[i].n}">${ic(I.plus)}</button>`:''}</span><button class="icon-btn" data-a="ctx" data-v="${i}" aria-label="Actions pour ${P[i].n}">${ic(I.more)}</button></div>`}).join('')||'<p class="li t3">Personne ne correspond.</p>'}</div>`},
  other:()=>`${head(tabsWs().find(x=>x&&x[0]===S.wtab)[2])}<p class="t2">Cette page existe déjà dans les paramètres de felis. Elle vient ici telle quelle.</p>`};
 const wsPage=()=>{const n=tabsWs();if(!n.some(x=>x&&x[0]===S.wtab))S.wtab=n.find(x=>x)[0];
  while(n[n.length-1]===0)n.pop();
@@ -360,13 +360,18 @@ const SC={ws:'Workspace',set:'Salon',room:'Clic droit'},VIEW={leo:'Léo, propri�
 const allowed=k=>k==='room'||(k==='ws'?canWs(S.me):canRoom(S.me));
 let draft=null;
 const draw=()=>{
- const old=$('.pane'),y=old?old.scrollTop:0,f=document.activeElement,key=f&&f.dataset&&f.dataset.a?`[data-a="${f.dataset.a}"][data-v="${f.dataset.v||''}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:null;
+ const sy=$('.ctx.sub')?$('.ctx.sub').scrollTop:0,old=$('.pane'),y=old?old.scrollTop:0,f=document.activeElement,key=f&&f.dataset&&f.dataset.a?`[data-a="${f.dataset.a}"][data-v="${f.dataset.v||''}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:null;
  if(!allowed(S.screen))S.screen='room';
  const seg=(o,cur,a,dis)=>Object.entries(o).map(([k,t])=>`<button class="${cur===k?'on':''}" aria-pressed="${cur===k}" data-a="${a}" data-v="${k}" ${dis&&dis(k)?'disabled title="Pas le droit"':''}>${t}</button>`).join('');
  $('#screens').innerHTML=seg(SC,S.screen,'screen',k=>!allowed(k));$('#sizes').innerHTML=seg({pc:'Ordinateur',tel:'Téléphone'},S.phone?'tel':'pc','size');$('#views').innerHTML=seg(VIEW,S.me,'view');
  const page=S.screen==='ws'?wsPage():S.screen==='set'?settings():room();
  $('#app').innerHTML=(S.phone?`<div class="stage"><div class="phone">${page}</div></div>`:page)+ctx();
- const cx=$('.ctx');if(cx){const b=cx.getBoundingClientRect();cx.style.left=Math.max(8,Math.min(S.ctx.x,innerWidth-b.width-8))+'px';cx.style.top=Math.max(8,Math.min(S.ctx.y,innerHeight-b.height-8))+'px'}
+ const fit=(m,x,y)=>{const b=m.getBoundingClientRect();m.style.left=Math.max(8,Math.min(x,innerWidth-b.width-8))+'px';m.style.top=Math.max(8,Math.min(y,innerHeight-b.height-8))+'px'};
+ const cx=$('.ctx:not(.sub)'),sb=$('.ctx.sub');if(cx)fit(cx,S.ctx.x,S.ctx.y);
+ if(sb&&!cx)fit(sb,S.ctx.x,S.ctx.y);
+ if(sb&&cx){const m=cx.getBoundingClientRect(),w=sb.offsetWidth,t=$('[data-a=sub]').getBoundingClientRect().top-7;
+  if(!S.phone&&m.right+w+12<=innerWidth)fit(sb,m.right+4,t);else if(!S.phone&&m.left-w-12>=0)fit(sb,m.left-w-4,t);else{sb.classList.add('over1');cx.style.visibility='hidden';fit(sb,m.left,m.top)}}
+ if(sb)sb.scrollTop=sy;
  if(draft)dlgDraw();
  if($('.pane'))$('.pane').scrollTop=y;
  if(key){const n=(draft?$('#dlg'):document).querySelector(key);if(n)n.focus({preventScroll:true})}};
@@ -380,7 +385,7 @@ const nudge=()=>{const b=$('.save');if(b){b.classList.remove('nudge');void b.off
 const A={
  screen(v){if(v!==S.screen&&dirty()){nudge();return 0}S.screen=v;S.open=false;S.ropen=false;S.menu=S.ctx=null;S.mem=false},
  size(v){S.phone=v==='tel';S.ctx=null},view(v){if(dirty()){nudge();return 0}S.me=v;S.ctx=S.menu=null},
- ctx(v,_,b){const q=b.getBoundingClientRect();S.ctx=S.ctx&&S.ctx.id===v?null:{id:v,x:q.left,y:q.bottom+4}},noctx(){S.ctx=null},mem(){S.mem=!S.mem},kind(v){S.kind=v},
+ ctx(v,o,b){const q=b.getBoundingClientRect();S.ctx=S.ctx&&S.ctx.id===v&&!!S.ctx.only===!!o?null:{id:v,x:q.left,y:q.bottom+4,only:!!o,sub:!!o}},sub(){S.ctx.sub=true},unsub(){S.ctx.sub=false},noctx(){S.ctx=null},mem(){S.mem=!S.mem},kind(v){S.kind=v},
  give(v){if(!refuse(S.me,S.ctx.id,role(v)))toggle(role(v),S.ctx.id)},
  wtab(v){S.wtab=v;S.open=true;S.ropen=false;S.ctx=null;const p=$('.pane');if(p)p.scrollTop=0},
  wcolor(v){W.c=v},wcat(){W.cat=true;W.img=null},wnone(){W.cat=false;W.img=null},
@@ -394,7 +399,7 @@ const A={
  pick(v){S.back=S.menu;put(v);S.menu=null},
  out(v){R.enter=R.enter.filter(i=>i!==v)},
  right(v,i){R.perms[v][i]=R.perms[v][i]?0:1},unperm(v){delete R.perms[v]},
- newrole(){S.back=S.menu;S.menu=null;draft={id:'r'+Date.now(),n:'',c:'green',m:[],p:{agents:0,roles:0,rooms:0},chief:null};dlgDraw();$('#dlg').showModal();$('#r-name').focus()},
+ newrole(){S.back=S.menu;S.menu=null;draft={id:'r'+Date.now(),n:'',c:'green',m:[],p:{agents:0,roles:0,rooms:0},chief:null};dlgDraw();$('#dlg').showModal();$('#n-name').focus()},
  dclose(){draft=null;$('#dlg').close()},
  rcolor(v){cur().c=v},rmember(v){toggle(cur(),v)},
  rright(v){const r=cur();r.p[v]=r.p[v]?0:1},rteam(){const r=cur();r.team=r.team?0:1;if(r.team){r.p.agents=0;r.boss=r.boss||{create:1,update:1,del:1}}chiefOf(r);if(!r.team&&R.lead===r.id)R.lead=saved.lead='nox'},
@@ -408,8 +413,10 @@ const A={
 const ask=(t,d,a)=>{$('#dlg').className='sm';$('#dlg').setAttribute('aria-label',t);$('#dlg').innerHTML=`<div class="wrap"><h2 class="h2">${t}</h2><p class="t2">${d}</p><div class="end"><button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-danger" data-a="${a}">Supprimer</button></div></div>`;$('#dlg').showModal()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');
- if(b){if(S.ctx&&!['ctx','give'].includes(b.dataset.a))S.ctx=null;if(A[b.dataset.a](b.dataset.v,b.dataset.i,b)!==0)draw()}
+ if(b){if(S.ctx&&!['ctx','give','sub','unsub'].includes(b.dataset.a))S.ctx=null;if(A[b.dataset.a](b.dataset.v,b.dataset.i,b)!==0)draw()}
 else if((S.menu||S.ctx)&&!e.target.closest('.menu')){S.menu=S.ctx=null;draw()}});
+// Survol : « Rôles » ouvre le second menu, une autre ligne le referme
+document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse'||!S.ctx||S.ctx.only||S.phone||innerWidth<700)return;const b=e.target.closest('.ctx:not(.sub) button');if(!b)return;const on=b.dataset.a==='sub';if(on!==!!S.ctx.sub){S.ctx.sub=on;draw()}});
 document.addEventListener('contextmenu',e=>{const m=e.target.closest('[data-m]');if(!m)return;e.preventDefault();S.ctx={id:m.dataset.m,x:e.clientX,y:e.clientY};draw()});
 document.addEventListener('input',e=>{
  const t=e.target;
@@ -426,7 +433,7 @@ document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.clo
 document.addEventListener('dragover',e=>{const p=spot(e);clear();if(p){e.preventDefault();p.t.classList.add(p.after?'under':'over')}});
 document.addEventListener('drop',e=>{const p=spot(e);if(!p)return;e.preventDefault();const r=role(drag),to=p.t.dataset.drag;if(to!==drag&&(P[S.me].owner||idx(role(to))>rank(S.me))){roles=roles.filter(x=>x!==r);roles.splice(roles.findIndex(x=>x.id===to)+(p.after?1:0),0,r)}S.role=drag;drag=null;draw()});
 document.addEventListener('dragend',()=>{drag=null;clear()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#dlg').open)return;if(S.menu||S.ctx){S.menu=S.ctx=null;draw()}else if(S.screen!=='room'&&A.close()!==0)draw()});
+document.addEventListener('keydown',e=>{const k=S.ctx&&!S.ctx.only&&document.activeElement;if(k&&e.key==='ArrowRight'&&k.matches('[data-a=sub]')){S.ctx.sub=true;draw();$('.ctx.sub button:not(.bk)').focus();return}if(k&&e.key==='ArrowLeft'&&k.closest('.ctx.sub')){S.ctx.sub=false;draw();$('[data-a=sub]').focus();return}if(e.key!=='Escape'||$('#dlg').open)return;if(S.menu||S.ctx){S.menu=S.ctx=null;draw()}else if(S.screen!=='room'&&A.close()!==0)draw()});
 $('#dlg').addEventListener('close',()=>{draft=null});
 const route=()=>{const[a,t]=location.hash.slice(1).split('-');if(SC[a]){S.screen=a;if(a==='set'&&T[t]){S.tab=t;S.open=true}if(a==='ws'&&(WT[t]||t==='roles')){S.wtab=t;S.open=true}}draw()};
 addEventListener('hashchange',route);route();
