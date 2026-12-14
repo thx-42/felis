@@ -3402,7 +3402,7 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
 
-## D-238 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
+## D-239 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
 
 - **Constat** : dans l'app Mac, l'écran restait sur « connexion ». Le `spawner` y tourne hors de Docker (D-201) et
   joignait le port VNC par le nom du conteneur, qui n'existe que sur le réseau des ordinateurs.
