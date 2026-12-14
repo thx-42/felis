@@ -77,7 +77,7 @@ export function ToolLine({
         ) : null}
         <ToolArguments call={call} />
         {steps.length === 0 ? null : (
-          <div className="flex flex-col gap-1 border-l border-line pl-3">
+          <div className="flex flex-col gap-1 pl-3">
             {steps.map((step) => (
               <ToolLine key={step.id} call={step} />
             ))}

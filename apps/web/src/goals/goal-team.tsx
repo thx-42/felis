@@ -37,7 +37,7 @@ function Part({
   const state = partState(part);
   return (
     <li
-      className="flex flex-col gap-1.5 border-l border-line-2 py-1 pl-3.5"
+      className="flex flex-col gap-1.5 py-1 pl-3.5"
       style={{ marginLeft: `${(depth - 1) * 16 + 10}px` }}
     >
       <span className="flex items-center gap-2 text-sm font-semibold">

@@ -109,7 +109,7 @@ export function ThreadOrigin({
   return (
     <aside
       aria-label={t("threadOrigin.label")}
-      className="mx-auto mt-4 w-full max-w-[760px] border-l-2 border-line-2 pl-3"
+      className="mx-auto mt-4 w-full max-w-[760px] rounded-md border border-line bg-panel px-3.5 py-2.5"
     >
       <Byline
         member={members.find((entry) => entry.id === message.authorMemberId)}
