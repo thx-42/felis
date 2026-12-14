@@ -82,6 +82,7 @@ export function createFolderDriver(
     readFile: needDocker,
     writeFile: needDocker,
     openProcess: needDocker,
+    openScreen: needDocker,
     openTerminal: async (input) =>
       openFolderTerminal(await projects.launch(input.projectId), input),
     resizeTerminal: resizeFolderTerminal,

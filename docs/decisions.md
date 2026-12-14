@@ -3402,6 +3402,19 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
 
+## D-239 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
+
+- **Constat** : dans l'app Mac, l'écran restait sur « connexion ». Le `spawner` y tourne hors de Docker (D-201) et
+  joignait le port VNC par le nom du conteneur, qui n'existe que sur le réseau des ordinateurs.
+- **Choix** : un relais lancé dans l'ordinateur par `docker exec` joint `127.0.0.1:5900`, comme l'écran des projets
+  (D-157) et les aperçus (D-170). Le même chemin sert au serveur et au Mac. Il est en Node, déjà présent dans
+  l'image : les ordinateurs existants n'ont pas à être recréés.
+- **Écarté** : publier le port VNC sur le Mac. Il est sans mot de passe, donc ouvert à tout programme du Mac.
+- **Extinction** : un ordinateur dont un écran est ouvert ne s'éteint plus tout seul. Les 15 minutes d'inactivité
+  comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
+- **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
+  lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
+
 ## D-240 — Supprimer un agent (2026-12-14)
 
 Demande de Teo. D-085 savait retirer un agent, mais seul un agent chef pouvait le faire, et l'interface continuait de
@@ -3410,7 +3423,10 @@ le proposer partout.
 - **Supprimer = retirer** (`agent.retired_at`), pour les mêmes raisons : ses messages restent lisibles, avec son nom et
   sa tête. `DELETE /api/agents/:id`, ouvert à qui peut modifier l'agent ; un agent personnel, à son propriétaire seul.
 - **Son travail s'arrête** : il est d'abord retiré, puis ses runs en cours ou en attente sont annulés, dans tous ses
-  workspaces. Un goal qu'il mène se met en pause et dit de le confier à un autre ; un nœud de workflow qui le nomme échoue.
+  workspaces ; ceux qui attendaient leur tour derrière lui répondent quand même. Un nœud de workflow qui le nomme
+  échoue, et un workflow qui le nomme ne s'active plus.
+- **Goals** : un goal où il avait une part se met en pause ; la page du goal propose de confier cette part à un autre,
+  qui reprend dans un fil à lui avec toute la discussion du goal.
 - **Organigramme** : il en sort. Son groupe passe au membre suivant, ceux qui lui rendaient compte remontent à son chef.
   Vaut aussi pour un retrait fait par un chef.
 - **Listes** : l'API garde les agents supprimés parmi les membres, marqués `retired` (le chat a besoin de leur nom) ; les

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { member, workspace } from "../db/schema.ts";
+import { computer, member, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import type { SpawnerLink } from "./link.ts";
 import { addComputer } from "./rows.ts";
@@ -11,11 +11,16 @@ let db: Database;
 let cleanup: () => Promise<void>;
 const workspaceId = newId();
 const started: string[] = [];
+const stopped: string[] = [];
 
 /** A spawner that runs every command at once, on the computer named. */
 const link = {
   request: async (request: { type: string; computerId: string }) => {
     if (request.type === "computer.start") started.push(request.computerId);
+    if (request.type === "computer.stop") {
+      stopped.push(request.computerId);
+      return { state: "stopped" };
+    }
     if (request.type === "exec") {
       return { exitCode: 0, stdout: request.computerId };
     }
@@ -53,6 +58,7 @@ beforeEach(async () => {
     })
     .run();
   started.length = 0;
+  stopped.length = 0;
 });
 
 afterEach(() => cleanup());
@@ -145,4 +151,41 @@ test("the sweep frees a computer once its agent stopped acting", async () => {
   await computers.sweep(Date.now() + 1);
   await wait;
   expect(computers.leases.heldBy(b)).toBeDefined();
+});
+
+test("an idle computer stays on while a human watches its screen", async () => {
+  const computers = service();
+  const computerId = addComputer(db, workspaceId);
+  await computers.control(computerId, "start");
+  const later = () => Date.now() + 16 * 60_000;
+  const closeFirst = computers.watch(computerId);
+  const closeSecond = computers.watch(computerId);
+  computers.takeOver(computerId, true);
+
+  closeFirst();
+  await computers.sweep(later());
+  expect(stopped).toEqual([]);
+  expect(computers.takenOver(computerId)).toBe(true);
+
+  closeSecond();
+  expect(computers.takenOver(computerId)).toBe(false);
+  // The delay starts when the last screen closes.
+  await computers.sweep();
+  expect(stopped).toEqual([]);
+  await computers.sweep(later());
+  expect(stopped).toEqual([computerId]);
+});
+
+test("opening the screen of a long unused computer does not stop it", async () => {
+  const computers = service();
+  const computerId = addComputer(db, workspaceId);
+  db.update(computer)
+    .set({ lastUsedAt: new Date(0) })
+    .run();
+  const close = computers.watch(computerId);
+  await computers.control(computerId, "start");
+  await computers.sweep();
+  close();
+  await computers.sweep();
+  expect(stopped).toEqual([]);
 });
