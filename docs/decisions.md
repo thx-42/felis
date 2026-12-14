@@ -3412,5 +3412,19 @@ une icône, même plusieurs fois.
 - **L'icône ouvre directement la conversation.** Le fil se charge dès le survol ; la page quittée reste affichée
   jusqu'à ce que la suivante soit prête, 400 ms au plus. Recliquer sur la conversation ouverte ne fait rien.
 - **Fondu sur place** de 240 ms, par les View Transitions du navigateur et le routeur : aucune dépendance. Il vaut pour
-  tout changement de workspace (icône, onglet, recherche) et pour les messages privés, pas à l'intérieur d'un
-  workspace. Rien si le système demande moins d'animations, ni dans un navigateur qui ne sait pas typer ses transitions.
+  tout changement de workspace (icône, onglet, recherche) et entre un workspace et les messages privés, pas à
+  l'intérieur d'un workspace ni d'un message privé à l'autre. Rien si le système demande moins d'animations, ni dans
+  un navigateur qui ne sait pas typer ses transitions.
+
+## D-239 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
+
+- **Constat** : dans l'app Mac, l'écran restait sur « connexion ». Le `spawner` y tourne hors de Docker (D-201) et
+  joignait le port VNC par le nom du conteneur, qui n'existe que sur le réseau des ordinateurs.
+- **Choix** : un relais lancé dans l'ordinateur par `docker exec` joint `127.0.0.1:5900`, comme l'écran des projets
+  (D-157) et les aperçus (D-170). Le même chemin sert au serveur et au Mac. Il est en Node, déjà présent dans
+  l'image : les ordinateurs existants n'ont pas à être recréés.
+- **Écarté** : publier le port VNC sur le Mac. Il est sans mot de passe, donc ouvert à tout programme du Mac.
+- **Extinction** : un ordinateur dont un écran est ouvert ne s'éteint plus tout seul. Les 15 minutes d'inactivité
+  comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
+- **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
+  lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).

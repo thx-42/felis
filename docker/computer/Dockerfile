@@ -2,6 +2,17 @@
 
 # Build context is this directory:
 #   docker build -t felis-computer docker/computer
+# The desktop's text goes through Pango, which ignores .woff2 fonts: without a
+# conversion it silently falls back to a proportional font, even in terminals.
+FROM debian:13-slim AS fonts
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y woff2 \
+ && rm -rf /var/lib/apt/lists/*
+COPY theme/home/geist.woff2 theme/home/geist-mono.woff2 /fonts/
+RUN cd /fonts \
+ && woff2_decompress geist.woff2 \
+ && woff2_decompress geist-mono.woff2
+
 FROM debian:13-slim
 
 # Desktop packages for the agent computer. The apt lists are removed in the
@@ -82,10 +93,9 @@ COPY theme/themerc /usr/share/themes/felis/openbox-3/themerc
 COPY theme/tint2rc /etc/xdg/tint2/tint2rc
 COPY theme/lxterminal.conf /usr/share/lxterminal/lxterminal.conf
 COPY theme/chromium-policy.json /etc/chromium/policies/managed/felis.json
+COPY --from=fonts /fonts/*.ttf /usr/share/fonts/felis/
 COPY openbox-menu.xml /etc/xdg/openbox/menu.xml
-RUN mkdir -p /usr/share/fonts/felis \
- && cp /usr/share/felis/home/*.woff2 /usr/share/fonts/felis/ \
- && fc-cache -f \
+RUN fc-cache -f \
  && sed -i \
       -e 's|<name>Clearlooks</name>|<name>felis</name>|' \
       -e 's|<titleLayout>NLIMC</titleLayout>|<titleLayout>LIMC</titleLayout>|' \
