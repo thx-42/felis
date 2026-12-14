@@ -178,3 +178,10 @@ pnpm test:browser # full walkthrough in Chromium
 
 Repository rules (reuse before writing, file sizes, tests on real behavior, conventional
 commits in French) are in [AGENTS.md](AGENTS.md).
+
+## License
+
+Felis is free software under the [GNU AGPL, version 3](LICENSE): use it, at work too, read it, change it.
+If you offer a modified version to others, even over a network, you share its source code under the
+same license. One [additional permission](LICENSE-EXCEPTION.md) covers the Claude Agent SDK, which
+keeps its own license.
