@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Maquette : paramètres d’un salon</title>
-<meta name="claude:search" content="Maquette interactive des paramètres d’un salon de felis, en pleine page avec des onglets verticaux : général, agent principal, accès, permissions par rôle. On peut aussi créer des rôles communs aux humains et aux agents, les cumuler et les ordonner : un rôle plus bas ne modifie pas un rôle plus haut. Interface sombre, ordinateur et téléphone. Données d’exemple.">
+<title>Maquette : paramètres et rôles</title>
+<meta name="claude:search" content="Maquette interactive de felis : paramètres d’un workspace (photo, nom, membres, rôles) et d’un salon (agent principal, accès, permissions), en pleine page avec des onglets verticaux. Rôles communs aux humains et aux agents, cumulables et ordonnés, qu’on donne ou retire par clic droit sur un membre selon ses droits. Interface sombre, ordinateur et téléphone. Données d’exemple.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="v1.1/ds/felis-ds.css">
@@ -113,6 +113,16 @@ button.li:disabled{cursor:default}button.li:disabled>*:not(.txt){opacity:.4}butt
 .save.nudge{animation:nudge .35s}@keyframes nudge{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 .body{flex:1;display:flex;position:relative;min-height:0}
 
+/* workspace, membres et clic droit */
+.mem{width:250px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:8px;overflow:auto}.mem .overline{padding:14px 10px 4px}
+.pl{cursor:default}.pl .dots{opacity:0;width:28px;height:28px}.pl:hover .dots,.pl .dots:focus-visible{opacity:1}.only2{display:none}
+.menu.ctx{position:fixed;left:0;top:0;right:auto;width:258px;max-height:min(520px,calc(100% - 16px));z-index:40}
+.hdm{display:flex;align-items:center;gap:10px;padding:6px 8px 8px}.hdm b{font-weight:600}
+.menu .txt{flex:1;display:flex;flex-direction:column}.menu small{font-size:12px;color:var(--ink-3)}.menu button:disabled{cursor:default;color:var(--ink-2);background:none}
+.bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;color:transparent}.bx .ic{width:13px;stroke-width:2.6}[aria-checked=true]>.bx{background:var(--accent);border-color:var(--accent);color:#0b0b0d}
+.pic{display:flex;align-items:center;gap:18px}.vh{position:absolute;width:1px;height:1px;opacity:0}.vh:focus-visible+*{outline:2px solid var(--accent)}
+.mb .nm{flex:none;width:130px}.chips{flex:1;display:flex;gap:6px;flex-wrap:wrap}.chip .cdot{width:8px;height:8px}.chip.plus{cursor:pointer;padding:0 6px}.chip.plus:hover{background:var(--hover);color:var(--ink)}.chip.plus .ic{width:13px}
+.mock .seg button:disabled{opacity:.35;cursor:default}
 /* rôles */
 .frz{border:0;margin:0;padding:0}.frz:disabled{opacity:.5}.frz:disabled *{cursor:default!important}
 .held{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--raised)}.held .txt{flex:1;display:flex;flex-direction:column}.held b{font-weight:600}.held .txt span{font-size:13px;color:var(--ink-2)}
@@ -132,10 +142,11 @@ dialog .col>.end,.end{display:flex;justify-content:flex-end;gap:8px}
 #dlg>.wrap{display:flex;flex-direction:column;gap:20px}
 .only{display:none}
 
-@container (max-width:980px){.rail,.side{display:none}.two{grid-template-columns:1fr;gap:24px}.in{padding:40px 28px 120px}}
+@container (max-width:980px){.rail,.side,.mem{display:none}.only2{display:inline-flex}.mem-on .mem{display:block;position:absolute;inset:57px 0 0 auto;z-index:6}.pl .dots{opacity:1}.rl{width:230px}.two{grid-template-columns:1fr;gap:24px}.in{padding:40px 28px 120px}}
 @container (max-width:700px){
  .tabs{width:100%;border:0;padding:20px 12px}.tabs .nav-item{height:50px;font-size:15px}.tabs .nav-item.on:not(:hover){background:none;color:var(--ink-2)}
- .pane{display:none}.open .tabs{display:none}.open .pane{display:block}
+ .pane,.frame:not(.open)>.body{display:none}.open .tabs{display:none}.frame.open>.pane,.body.open>.pane{display:block}
+ .mb{flex-wrap:wrap}.mb .nm{flex:1;width:auto}.mb .chips{order:3;flex:1 0 100%;padding-left:44px}
  .close{top:12px;right:10px}.close .kbd{display:none}.open .close{display:none}
  .back{display:inline-flex;margin-left:-8px}.hd{padding:0}
  .in{padding:14px 16px 110px;gap:20px}
@@ -144,8 +155,8 @@ dialog .col>.end,.end{display:flex;justify-content:flex-end;gap:8px}
  .mr:not(.mg){grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 10px 8px 14px;gap:6px 4px;position:relative}
  .mr .id{grid-column:1/-1;padding-right:40px}.mr .rm1{position:absolute;right:8px;top:10px}.mr>.none{display:none}
  .cell{justify-content:flex-start;gap:0}.cell .l{display:inline;font-size:13px;color:var(--ink-2)}.cell .tg{margin-left:-10px}
- .save{left:0;width:calc(100% - 32px);padding-left:14px}.top{flex-wrap:wrap;padding:10px 16px}.save .long{display:none}.save .only{display:inline}
- .rl{width:100%;border:0}.open .rl{display:none}
+ .save{left:0;width:calc(100% - 32px);padding-left:14px}.top{padding:10px 16px}.ds{display:none}.save .long{display:none}.save .only{display:inline}
+ .rl{width:100%;border:0}.body.open .rl{display:none}
  .sec{flex-wrap:wrap}
  .li{min-height:58px}
 }
@@ -154,7 +165,7 @@ dialog .col>.end,.end{display:flex;justify-content:flex-end;gap:8px}
 </style>
 </head>
 <body>
-<div class="mock"><span>Écran</span><div class="seg" id="screens" role="group" aria-label="Écran"></div><span>Maquette cliquable, données d’exemple</span></div>
+<div class="mock"><div class="seg" id="screens" role="group" aria-label="Écran"></div><div class="seg" id="sizes" role="group" aria-label="Format"></div><span>Vu par</span><div class="seg" id="views" role="group" aria-label="Vu par"></div></div>
 <div id="app"></div>
 <dialog id="dlg"></dialog>
 <script>
@@ -163,14 +174,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const clone=x=>JSON.parse(JSON.stringify(x));
 const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const I={unlock:'M6 11h12v9H6zM9 11V7.5a3 3 0 0 1 5.8-1',tag:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',gen:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',cat:'M5 20V5l4 4h6l4-4v15zM9.5 14h.01M14.5 14h.01',door:'M6 21V4h12v17M3 21h18M14.5 12.5h.01',key:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',bin:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',ok:'M5 12.5l4.5 4.5L19 7.5',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',team:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',human:'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',world:'M4 6h16v10H11l-4 4v-4H4z'};
+const I={more:'M5 12h.01M12 12h.01M19 12h.01',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',screen:'M3 4h18v12H3zM8 20h8M12 16v4',tool:'M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z',wave:'M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M12 12h.01',bars:'M5 20v-6M12 20V5M19 20v-9',unlock:'M6 11h12v9H6zM9 11V7.5a3 3 0 0 1 5.8-1',tag:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',up:'M12 19V5M6 11l6-6 6 6',down:'M12 5v14M6 13l6 6 6-6',grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',gen:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',cat:'M5 20V5l4 4h6l4-4v15zM9.5 14h.01M14.5 14h.01',door:'M6 21V4h12v17M3 21h18M14.5 12.5h.01',key:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4',bin:'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',next:'M9 6l6 6-6 6',plus:'M12 5v14M5 12h14',ok:'M5 12.5l4.5 4.5L19 7.5',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',team:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',human:'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',world:'M4 6h16v10H11l-4 4v-4H4z'};
 const C={blue:['#7b93ff','Bleu'],pink:['#f472b6','Rose'],green:['#34d399','Vert'],gold:['#fbbf24','Or'],violet:['#a78bfa','Violet'],red:['#f87171','Rouge'],teal:['#22d3ee','Turquoise'],grey:['#85858e','Gris']};
 // Qui est là
 const P={leo:{n:'Léo',k:'h',c:'#2f5d50',owner:1},camille:{n:'Camille',k:'h',c:'#7a3e58'},hugo:{n:'Hugo',k:'h',c:'#3d4f86'},
  nox:{n:'Nox',k:'a',c:'#a78bfa',d:'Code et relit'},milo:{n:'Milo',k:'a',c:'#f2a65a',d:'Dessine les écrans'},sora:{n:'Sora',k:'a',c:'#2dd4bf',d:'S’occupe du serveur'},ada:{n:'Ada',k:'a',c:'#7dd3fc',d:'Gère la maison'}};
 // Du plus haut au plus bas. Humains et agents mêlés, plusieurs rôles par membre.
 let roles=[
- {id:'resp',n:'Responsables',c:'gold',m:['camille'],p:{agents:1,roles:1,rooms:1}},
+ {id:'resp',n:'Responsables',c:'gold',m:['camille'],p:{agents:1,roles:1,rooms:1,ws:0}},
  {id:'dev',n:'Dev',c:'violet',m:['nox','milo','sora'],p:{agents:0,roles:0,rooms:0},team:1,chief:'nox',boss:{create:1,update:2,del:1}},
  {id:'design',n:'Design',c:'pink',m:['camille','milo'],p:{agents:0,roles:0,rooms:0}},
  {id:'maison',n:'Maison',c:'teal',m:['leo','ada'],p:{agents:0,roles:0,rooms:0},team:1,chief:'ada',boss:{create:1,update:1,del:1}},
@@ -179,9 +190,10 @@ const CATS=['Sans catégorie','Projets','Quotidien'];
 let R={name:'dépenses',desc:'L’app de suivi des dépenses : écrans, serveur, idées.',cat:'Projets',lead:'dev',priv:true,enter:['dev','design','hugo'],
  perms:{ALL:[1,1,0],resp:[1,1,1],dev:[1,1,0],hugo:[0,0,0]}};
 let saved=clone(R);
-const S={screen:'set',tab:'general',open:false,menu:null,role:'dev',ropen:false};
+let W={name:'Maison',c:'blue',img:null,cat:false,lang:'Français',tz:'Europe/Paris'},savedW=clone(W);
+const S={me:'leo',phone:false,wtab:'general',q:'',kind:'all',ctx:null,mem:false,screen:'ws',tab:'general',open:false,menu:null,role:'dev',ropen:false};
 const role=id=>roles.find(r=>r.id===id);
-const dirty=()=>JSON.stringify(R)!==JSON.stringify(saved);
+const dirty=()=>S.screen==='ws'?JSON.stringify(W)!==JSON.stringify(savedW):S.screen==='set'&&JSON.stringify(R)!==JSON.stringify(saved);
 
 // Ce que chacun peut faire : la personne, puis ses rôles, puis le réglage de tous
 const sees=id=>P[id].owner||!R.priv||R.enter.includes(id)||roles.some(r=>r.m.includes(id)&&R.enter.includes(r.id));
@@ -194,6 +206,15 @@ const answerer=l=>role(l)?role(l).chief:l;
 const rank=id=>{if(P[id].owner)return-1;const i=roles.findIndex(r=>r.m.includes(id));return i<0?roles.length:i};
 const rolesOf=id=>roles.filter(r=>r.m.includes(id));
 const teamOf=id=>P[id].k==='a'?roles.find(r=>r.team&&r.m.includes(id)):null;
+// Ce que le membre a peut donner : un rôle plus bas que lui, à quelqu’un de plus bas que lui, sans droit qu’il n’a pas
+const has=(a,k)=>!!P[a].owner||rolesOf(a).some(x=>x.p[k]);
+const idx=x=>{const i=roles.indexOf(x);return i<0?roles.length:i};
+const edits=(a,x)=>!!P[a].owner||has(a,'roles')&&rank(a)<idx(x);
+const refuse=(a,t,x)=>{const h=shut(t),old=teamOf(t);
+ if(h)return`Équipe ${h.n} verrouillée`;if(x.lock)return'Équipe verrouillée';if(P[a].owner)return'';
+ if(!has(a,'roles'))return'Tu ne gères pas les rôles';if(a===t)return'Pas pour toi-même';if(rank(a)>=idx(x))return'Pas plus bas que toi';
+ if(rank(t)<=rank(a))return`${P[t].n} n’est pas plus bas que toi`;if(Object.keys(x.p).some(k=>x.p[k]&&!has(a,k)))return'Donne un droit que tu n’as pas';
+ return x.team&&old&&old!==x&&!edits(a,old)?`Équipe ${old.n}, pas plus basse que toi`:''};
 // Le chef, sur son équipe seulement ; sinon un rôle hors équipe qui gère les agents, sur plus bas que lui
 const shut=b=>{const t=teamOf(b);return t&&t.lock?t:null};
 const leads=(a,b)=>{const t=teamOf(b);return a!==b&&t&&!t.lock&&t.chief===a&&rank(b)>=rank(a)?t:null};
@@ -238,15 +259,16 @@ const T={
  perms:()=>{
   const COL=['Écrire','Fichiers','Gérer'];
   const row=(id,f,o={})=>{const v=o.lock?[1,1,1]:R.perms[id];
-   return`<div class="mr ${o.out?'out':''}"><div class="id">${f.i}<span class="txt"><b>${esc(f.n)}</b><span>${o.out?'N’a pas accès au salon':f.d}</span></span></div>${COL.map((c,i)=>`<div class="cell"><button class="tg" role="switch" aria-checked="${!!v[i]}" aria-label="${c} : ${esc(f.n)}" ${o.lock?'disabled':`data-a="right" data-v="${id}" data-i="${i}"`}><i>${ic(I.ok)}</i></button><span class="l">${c}</span></div>`).join('')}${o.x?`<button class="icon-btn rm1" data-a="unperm" data-v="${id}" aria-label="Retirer ${esc(f.n)}">${ic(I.x)}</button>`:'<span class="none"></span>'}</div>`};
+   return`<div class="mr ${o.out?'out':''}"><div class="id">${f.i}<span class="txt"><b>${esc(f.n)}</b><span>${o.out?'N’a pas accès au salon':f.d}</span></span></div>${COL.map((c,i)=>`<div class="cell"><button class="tg" role="switch" aria-checked="${!!v[i]}" aria-label="${c} : ${esc(f.n)}" ${o.lock||o.no?'disabled':`data-a="right" data-v="${id}" data-i="${i}"`}><i>${ic(I.ok)}</i></button><span class="l">${c}</span></div>`).join('')}${o.x?`<button class="icon-btn rm1" data-a="unperm" data-v="${id}" aria-label="Retirer ${esc(f.n)}">${ic(I.x)}</button>`:'<span class="none"></span>'}</div>`};
   const extra=Object.keys(R.perms).filter(i=>i!=='ALL'),rs=roles.map(x=>x.id).filter(i=>R.perms[i]),ps=extra.filter(i=>P[i]);
   const grey=i=>`<span class="role" style="--g:#a6a6ae">${ic(i)}</span>`;
+  const no=id=>!P[S.me].owner&&(role(id)?idx(role(id)):rank(id))<=rank(S.me);
   const inside=id=>role(id)?!R.priv||R.enter.includes(id)||role(id).m.some(sees):sees(id);
   return`${head('Permissions')}<div><div class="sec"><p class="t2">Gérer, c’est changer ces paramètres et effacer les messages des autres.</p><span class="sp"></span>${adder('perms',extra)}</div>
   <div class="mx"><div class="mr mh"><span>Qui</span>${COL.map(c=>`<span>${c}</span>`).join('')}<span></span></div>
   <div class="mr mg">Par défaut</div>${row('leo',{i:av('leo'),n:'Léo',d:'Propriétaire, peut toujours tout'},{lock:1})}${row('ALL',{i:grey(I.world),n:'Tout le monde',d:'Ceux sans rôle réglé ici'})}
-  ${rs.length?`<div class="mr mg">Rôles, les droits se cumulent</div>${rs.map(i=>row(i,face(i),{x:1,out:!inside(i)})).join('')}`:''}
-  ${ps.length?`<div class="mr mg">Exceptions, elles remplacent les droits des rôles</div>${ps.map(i=>row(i,face(i),{x:1,out:!inside(i)})).join('')}`:''}</div></div>`}};
+  ${rs.length?`<div class="mr mg">Rôles, les droits se cumulent</div>${rs.map(i=>row(i,face(i),{x:!no(i),no:no(i),out:!inside(i)})).join('')}`:''}
+  ${ps.length?`<div class="mr mg">Exceptions, elles remplacent les droits des rôles</div>${ps.map(i=>row(i,face(i),{x:!no(i),no:no(i),out:!inside(i)})).join('')}`:''}</div></div>`}};
 
 const settings=()=>{
  const f=face(R.lead),nav=[['general',I.gen,'Général',''],['lead',I.cat,'Agent principal',esc(f.n)],['access',I.door,'Accès',R.priv?'Privé':'Ouvert'],['perms',I.key,'Permissions','']];
@@ -257,12 +279,23 @@ const settings=()=>{
  <button class="icon-btn close" data-a="close" aria-label="Fermer (Échap)">${ic(I.x)}<span class="kbd">Échap</span></button>
  ${saveBar()}</div>`};
 const leadLost=()=>{const w=answerer(R.lead);return!w||!speaks(w)};
-const saveBar=()=>{if(!dirty())return'';const bad=!R.name.trim()?'Le salon a besoin d’un nom':leadLost()?'L’agent principal ne peut plus écrire ici':'';
- return`<div class="save" role="status">${bad?`<span class="dot warn"></span><span>${bad}</span>`:'<span class="long">Modifications non enregistrées</span><span class="only">Non enregistré</span>'}<span class="sp"></span><button class="btn btn-ghost btn-sm" data-a="undo">Annuler</button>${bad&&R.name.trim()?'<button class="btn btn-sm" data-a="tab" data-v="lead">Choisir</button>':`<button class="btn btn-accent btn-sm" data-a="save" ${bad?'disabled':''}>Enregistrer</button>`}</div>`};
+const saveBar=()=>{if(!dirty())return'';const w=S.screen==='ws',named=(w?W:R).name.trim(),bad=w?(named?'':'Le workspace a besoin d’un nom'):!R.name.trim()?'Le salon a besoin d’un nom':leadLost()?'L’agent principal ne peut plus écrire ici':'';
+ return`<div class="save" role="status">${bad?`<span class="dot warn"></span><span>${bad}</span>`:'<span class="long">Modifications non enregistrées</span><span class="only">Non enregistré</span>'}<span class="sp"></span><button class="btn btn-ghost btn-sm" data-a="undo">Annuler</button>${bad&&named?'<button class="btn btn-sm" data-a="tab" data-v="lead">Choisir</button>':`<button class="btn btn-accent btn-sm" data-a="save" ${bad?'disabled':''}>Enregistrer</button>`}</div>`};
 
 /* ---------- salon et rôles dans l’app ---------- */
-const rail=`<div class="rail"><span class="tile" style="background:#1b2140;color:#b7c4ff">M</span><span class="tile">A</span></div>`;
-const side=on=>`<aside class="side"><div class="fade fade-down o-15"></div><b style="padding:2px 10px 10px;font-size:16px;font-weight:600">Maison</b><button class="nav-item ${on==='team'?'on':''}" data-a="screen" data-v="roles">${ic(I.team)}Équipe</button><div class="overline">${esc(saved.cat)}</div><div class="rm ${on==='room'?'on':''}"><button class="nav-item" data-a="screen" data-v="room" style="background:none">${ic(saved.priv?I.lock:I.world)}${esc(saved.name)}</button><button class="icon-btn" data-a="screen" data-v="set" aria-label="Paramètres du salon ${esc(saved.name)}" title="Paramètres du salon">${ic(I.gear)}</button></div></aside>`;
+const tile=(w,z,q='')=>`<span class="tile" ${q} style="width:${z}px;height:${z}px;font-size:${z*.4}px;border-radius:${Math.round(z*.28)}px;overflow:hidden;color:${C[w.c][0]};background:${w.img?`center/cover url(${w.img})`:`color-mix(in oklab,${C[w.c][0]} 20%,#161618)`}">${w.img?'':w.cat?`<svg viewBox="-1 -2 18 16" width="72%" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/></svg>`:esc((w.name.trim()[0]||'?').toUpperCase())}</span>`;
+const canWs=a=>['ws','roles'].some(k=>has(a,k)),canRoom=a=>!!P[a].owner||has(a,'rooms')||sees(a)&&!!rights(a)[2];
+const rail=()=>`<div class="rail">${tile(savedW,42)}<span class="tile">A</span></div>`;
+const side=()=>`<aside class="side"><div class="fade fade-down o-15" style="--fade:${C[savedW.c][0]}"></div><div class="rm" style="margin-bottom:8px"><b style="padding:6px 10px;font-size:16px;font-weight:600;flex:1">${esc(savedW.name)}</b>${canWs(S.me)?`<button class="icon-btn" data-a="screen" data-v="ws" aria-label="Paramètres du workspace" title="Paramètres du workspace">${ic(I.gear)}</button>`:''}</div><span class="nav-item">${ic(I.team)}Équipe</span><div class="overline">${esc(saved.cat)}</div><div class="rm on"><span class="nav-item">${ic(saved.priv?I.lock:I.world)}${esc(saved.name)}</span>${canRoom(S.me)?`<button class="icon-btn" data-a="screen" data-v="set" aria-label="Paramètres du salon ${esc(saved.name)}" title="Paramètres du salon">${ic(I.gear)}</button>`:''}</div></aside>`;
+// Membres du salon, rangés par leur rôle le plus haut ; clic droit sur chacun
+const line=i=>`<div class="row pl" data-m="${i}">${av(i)}<span style="flex:1;color:${rolesOf(i)[0]?C[rolesOf(i)[0].c][0]:'inherit'}">${P[i].n}</span>${P[i].k==='a'?'<span class="tag-agent">AGENT</span>':''}<button class="icon-btn dots" data-a="ctx" data-v="${i}" aria-label="Actions pour ${P[i].n}">${ic(I.more)}</button></div>`;
+const people=()=>{const l=Object.keys(P).filter(sees),g=[...roles.map(x=>[x.n,l.filter(i=>!P[i].owner&&rolesOf(i)[0]===x)]),['Sans rôle',l.filter(i=>!P[i].owner&&!rolesOf(i).length)]];
+ return`<aside class="mem">${[['Propriétaire',['leo']],...g].filter(x=>x[1].length).map(([t,m])=>`<div class="overline">${esc(t)}</div>${m.map(line).join('')}`).join('')}</aside>`};
+// Le menu du clic droit
+const ctx=()=>{if(!S.ctx)return'';const i=S.ctx.id,p=P[i],me=S.me,l=roles.filter(x=>x.m.includes(i)||!refuse(me,i,x));
+ const it=(d,t)=>`<button data-a="noctx">${ic(d)}${t}</button>`,ag=p.k==='a',mod=ag&&!shut(i)&&(manages(me,i)||leads(me,i));
+ return`<div class="pop menu ctx" role="menu" aria-label="${p.n}"><div class="hdm">${av(i)}<b>${p.n}</b></div>${it(I.human,'Voir le profil')}${i===me?'':it(I.world,'Message privé')}${mod?it(I.gear,'Paramètres de l’agent'):''}
+ ${l.length?`<hr><div class="overline">Rôles</div>${l.map(x=>{const on=x.m.includes(i),no=refuse(me,i,x),mv=!on&&x.team&&teamOf(i);return`<button role="menuitemcheckbox" aria-checked="${on}" data-a="give" data-v="${x.id}" ${no?'disabled':''}><span class="cdot" style="--g:${C[x.c][0]}"></span><span class="txt">${esc(x.n)}${no?`<small>${esc(no)}</small>`:mv?`<small>Quittera l’équipe ${esc(mv.n)}</small>`:''}</span>${no?ic(I.lock):`<i class="bx">${ic(I.ok)}</i>`}</button>`}).join('')}`:''}</div>`};
 const scene=()=>{
  const say=(i,h)=>`<div class="msg">${av(i)}<div><b>${P[i].n}</b>${h}</div></div>`,done=i=>say(i,'<p>C’est fait, Sora utilise le modèle rapide.</p>');
  const act=i=>{if(manages(i,'sora'))return done(i);const t=leads(i,'sora'),v=t?t.boss.update:0;
@@ -271,15 +304,15 @@ const scene=()=>{
  const me=act('milo');if(me)return me;
  const t=teamOf('sora'),c=t&&t.chief!=='sora'?t.chief:null,him=c?act(c):'';
  return say('milo',`<p>Je ne peux pas modifier Sora. ${him?`<span style="color:#b7c4ff">@${P[c].n}</span> dirige l’équipe ${esc(t.n)}, je lui transmets.`:'Tu peux le faire depuis sa fiche.'}</p>`)+him};
-const room=()=>{const w=answerer(saved.lead);return`<div class="frame">${rail}${side('room')}<main><div class="top">${ic(saved.priv?I.lock:I.world)}<b style="font-weight:600">${esc(saved.name)}</b><span class="t3 s" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(saved.desc)}</span><span class="sp"></span><button class="btn btn-sm" data-a="screen" data-v="set">${ic(I.gear)}Paramètres</button></div><div class="msgs"><div class="msg">${av('leo')}<div><b>Léo</b><p>On peut exporter les dépenses du mois ?</p></div></div><div class="msg">${av(w)}<div><b>${P[w].n}</b><p>Oui. J’ajoute un bouton d’export en CSV et je te montre.</p></div></div><div class="msg">${av('leo')}<div><b>Léo</b><p><span style="color:#b7c4ff">@Milo</span> passe Sora sur un modèle plus rapide.</p></div></div>${scene()}</div><div class="comp">Écrire dans ${esc(saved.name)}</div></main></div>`};
+const room=()=>{const w=answerer(saved.lead);return`<div class="frame ${S.mem?'mem-on':''}">${rail()}${side()}<main><div class="top">${ic(saved.priv?I.lock:I.world)}<b style="font-weight:600">${esc(saved.name)}</b><span class="t3 s ds" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(saved.desc)}</span><span class="sp"></span><button class="btn btn-sm only2" data-a="mem" aria-pressed="${S.mem}">${ic(I.human)}Membres</button></div><div class="msgs"><div class="msg">${av('leo')}<div><b>Léo</b><p>On peut exporter les dépenses du mois ?</p></div></div><div class="msg">${av(w)}<div><b>${P[w].n}</b><p>Oui. J’ajoute un bouton d’export en CSV et je te montre.</p></div></div><div class="msg">${av('leo')}<div><b>Léo</b><p><span style="color:#b7c4ff">@Milo</span> passe Sora sur un modèle plus rapide.</p></div></div>${scene()}</div><div class="comp">Écrire dans ${esc(saved.name)}</div></main>${people()}</div>`};
 
-const RIGHTS=[['agents','Gérer les agents','Créer, modifier et supprimer ceux qui sont plus bas'],['roles','Gérer les rôles','Ceux placés plus bas, sans donner un droit qu’il n’a pas'],['rooms','Gérer tous les salons','Les créer, changer leurs paramètres']];
+const RIGHTS=[['ws','Gérer le workspace','Son nom, sa photo, ses fournisseurs'],['agents','Gérer les agents','Créer, modifier et supprimer ceux qui sont plus bas'],['roles','Gérer les rôles','Ceux placés plus bas, sans donner un droit qu’il n’a pas'],['rooms','Gérer tous les salons','Les créer, changer leurs paramètres']];
 const sw=(on,a,v,l)=>`<button class="switch ${on?'on':''}" role="switch" aria-checked="${!!on}" aria-label="${l}" data-a="${a}" data-v="${v}" style="cursor:pointer"></button>`;
 const BOSS=[['create','Créer un agent dans l’équipe'],['update','Modifier ses agents'],['del','Supprimer ses agents']];
 const form=(r,make)=>{
  const at=roles.indexOf(r),bots=r.m.filter(i=>P[i].k==='a');
  const who=Object.keys(P).map(i=>{const on=r.m.includes(i),t=teamOf(i),mv=r.team&&!on&&t?t:null,o=rolesOf(i).filter(x=>x!==r&&x!==mv).map(x=>esc(x.n));
-  const held=shut(i),d=[held&&held!==r?`Équipe ${esc(held.n)} verrouillée`:'',mv&&!held?`Quittera l’équipe ${esc(mv.n)}`:'',o.length?(on?'Aussi ':'')+o.join(', '):''].filter(Boolean).join(' · ');
+  const held=refuse(S.me,i,r),d=[held&&!r.lock&&edits(S.me,r)?esc(held):'',mv&&!held?`Quittera l’équipe ${esc(mv.n)}`:'',o.length?(on?'Aussi ':'')+o.join(', '):''].filter(Boolean).join(' · ');
   return`<div class="li">${av(i)}<span class="txt"><b>${P[i].n}</b>${d?`<span>${d}</span>`:''}</span>${r.team&&r.chief===i?'<span class="chip accent">Chef</span>':''}<button class="tg" role="switch" aria-checked="${on}" aria-label="${P[i].n}" data-a="rmember" data-v="${i}" ${held?'disabled':''}><i>${ic(I.ok)}</i></button></div>`}).join('');
  const ag=Object.keys(P).filter(i=>P[i].k==='a'),clash=!r.team&&ag.find(i=>r.m.includes(i)&&teamOf(i));
  const reach=ag.filter(i=>!r.team||i!==r.chief).map(i=>{const top=roles[rank(i)],held=shut(i),ok=!held&&(r.team?!!leads(r.chief,i):rank(i)>at);
@@ -288,28 +321,52 @@ const form=(r,make)=>{
  return`<div class="two"><div class="col">
  <label class="field"><span class="label">Nom</span><input class="input" id="r-name" data-r="n" maxlength="40" value="${esc(r.n)}"></label>
  <div class="field"><span class="label">Couleur</span><div class="sw" role="radiogroup" aria-label="Couleur">${Object.entries(C).map(([k,[h,t]])=>`<button role="radio" aria-checked="${r.c===k}" aria-label="${t}" title="${t}" data-a="rcolor" data-v="${k}" style="--g:${h}"><i></i></button>`).join('')}</div></div>
- ${make?'':`<section><div class="sec" style="min-height:0"><h2>Droits dans le workspace</h2></div><div class="list">${rights.map(([k,t,d])=>`<div class="li"><span class="txt"><b>${t}</b><span>${d}</span></span>${sw(r.p[k],'rright',k,t)}</div>`).join('')}</div></section>
+ ${make?'':`<section><div class="sec" style="min-height:0"><h2>Droits dans le workspace</h2></div><div class="list">${rights.map(([k,t,d])=>`<div class="li"><span class="txt"><b>${t}</b><span>${d}</span></span>${has(S.me,k)?sw(r.p[k],'rright',k,t):`<span class="t3" title="Tu n’as pas ce droit">${ic(I.lock)}</span>`}</div>`).join('')}</div></section>
  <section><div class="sec" style="min-height:0"><h2>Équipe</h2></div><div class="list"><div class="li"><span class="txt"><b>Ce rôle est une équipe</b><span>${clash?`${P[clash].n} est déjà dans l’équipe ${esc(teamOf(clash).n)}`:'Un chef, et un cadre dans l’organigramme'}</span></span>${clash?'':sw(r.team,'rteam','','Ce rôle est une équipe')}</div>${r.team?`<label class="li"><span class="txt"><b>Chef</b></span><select class="input" id="r-chief" data-chief style="width:170px">${bots.length?bots.map(i=>`<option value="${i}" ${r.chief===i?'selected':''}>${P[i].n}</option>`).join(''):'<option value="">Aucun agent</option>'}</select></label>`:''}</div></section>
  ${r.team&&r.chief?`<section><div class="sec" style="min-height:0"><h2>Ce que ${P[r.chief].n} peut faire</h2></div><div class="list">${BOSS.map(([k,t])=>`<label class="li"><span class="txt"><b>${t}</b></span><select class="input" id="r-${k}" data-boss="${k}" style="width:170px">${[[2,'Seul'],[1,'Avec mon accord'],[0,'Non']].map(([v,l])=>`<option value="${v}" ${r.boss[k]===v?'selected':''}>${l}</option>`).join('')}</select></label>`).join('')}</div><p class="t3 s" style="margin-top:8px">Les autres membres ne peuvent ni créer, ni modifier, ni supprimer un agent.</p></section>`:''}`}</div>
  <div class="col"><section><div class="sec" style="min-height:0"><h2>Membres</h2></div><div class="list">${who}</div></section>
  ${make||r.lock||!(r.team?r.chief:r.p.agents)?'':`<section class="sees"><div class="fade fade-down o-10"></div><h2 style="font-size:14px;font-weight:600">${r.team?`Agents que ${P[r.chief].n} peut modifier comme chef`:'Agents que ce rôle peut modifier'}</h2><ul>${reach}</ul></section>`}</div></div>`};
 const rolesPage=()=>{
- const r=role(S.role)||roles[0],at=roles.indexOf(r);
+ const me=S.me,r=role(S.role)||roles[0],at=roles.indexOf(r),ok=r&&edits(me,r),own=P[me].owner;
  const fixed=(i,t,d)=>`<div class="row" style="background:none"><span class="lk"></span>${i}<span class="txt"><b>${t}</b><span>${d}</span></span></div>`;
- return`<div class="frame">${rail}${side('team')}<main><div class="top"><div class="seg"><button>Organigramme</button><button class="on" aria-current="page">Rôles</button><button>Échanges</button></div><span class="sp"></span><button class="btn btn-accent btn-sm" data-a="newrole">${ic(I.plus)}Nouveau rôle</button></div>
- <div class="body ${S.ropen?'open':''}"><div class="rl"><p class="t3 s" style="padding:6px 10px 10px">Glisse un rôle pour changer son rang. Personne ne modifie plus haut que soi.</p>
+ return`<div class="body ${S.ropen?'open':''}"><div class="rl"><div class="sec" style="padding:0 6px 0 10px;margin:0"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button><h1 class="h1" style="font-size:20px">Rôles</h1><span class="sp"></span>${has(me,'roles')?`<button class="btn btn-sm" data-a="newrole">${ic(I.plus)}Nouveau</button>`:''}</div><p class="t3 s" style="padding:4px 10px 10px">Glisse un rôle pour changer son rang. Personne ne modifie plus haut que soi.</p>
  ${fixed(av('leo'),'Propriétaire','Léo, au-dessus de tous')}
- ${roles.map(x=>`<button class="row ${r===x?'on':''}" draggable="${!x.lock}" data-drag="${x.id}" data-a="role" data-v="${x.id}"><span class="lk">${ic(I.grip)}</span>${badge(x)}<span class="txt"><b>${esc(x.n||'Sans nom')}</b><span>${sub(x)}</span></span>${x.lock?`<span class="t2" title="Équipe verrouillée">${ic(I.lock)}</span>`:''}</button>`).join('')}
+ ${roles.map(x=>{const e=edits(me,x)&&!x.lock;return`<button class="row ${r===x?'on':''}" draggable="${e}" data-drag="${x.id}" data-a="role" data-v="${x.id}"><span class="lk">${e?ic(I.grip):''}</span>${badge(x)}<span class="txt"><b>${esc(x.n||'Sans nom')}</b><span>${sub(x)}</span></span>${x.lock?`<span class="t2" title="Équipe verrouillée">${ic(I.lock)}</span>`:''}</button>`}).join('')}
  ${fixed(`<span class="role" style="--g:#a6a6ae">${ic(I.world)}</span>`,'Tout le monde','Ceux sans rôle')}</div>
- <div class="pane">${r?`<div class="in" style="padding-top:28px"><div class="hd" style="padding:0"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button>${badge(r)}<h1 class="h1" id="r-title">${esc(r.n||'Sans nom')}</h1><span class="sp"></span>${r.team?`<button class="icon-btn lockb" data-a="rlock" aria-pressed="${!!r.lock}" aria-label="${r.lock?'Déverrouiller':'Verrouiller'} l’équipe" title="${r.lock?'Déverrouiller':'Verrouiller'} l’équipe">${ic(r.lock?I.lock:I.unlock)}</button>`:''}<button class="icon-btn" data-a="rup" data-v="-1" aria-label="Monter d’un rang" title="Monter d’un rang" ${at===0||r.lock?'disabled':''}>${ic(I.up)}</button><button class="icon-btn" data-a="rup" data-v="1" aria-label="Descendre d’un rang" title="Descendre d’un rang" ${at===roles.length-1||r.lock?'disabled':''}>${ic(I.down)}</button><button class="btn btn-danger btn-sm" data-a="rdel" ${r.lock?'disabled':''}>Supprimer</button></div>${r.lock?`<div class="held">${ic(I.lock)}<span class="txt"><b>Équipe verrouillée</b><span>Personne ne peut ajouter, modifier ou retirer un agent, même ${r.chief?P[r.chief].n:'le chef'}. L’équipe continue de travailler.</span></span><button class="btn btn-sm" data-a="rlock">Déverrouiller</button></div>`:''}<fieldset class="frz" ${r.lock?'disabled':''}>${form(r)}</fieldset></div>`:''}</div></div></main></div>`};
+ <div class="pane">${r?`<div class="in"><div class="hd"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button>${badge(r)}<h1 class="h1" id="r-title">${esc(r.n||'Sans nom')}</h1><span class="sp"></span>${ok?`${r.team&&own?`<button class="icon-btn lockb" data-a="rlock" aria-pressed="${!!r.lock}" aria-label="${r.lock?'Déverrouiller':'Verrouiller'} l’équipe" title="${r.lock?'Déverrouiller':'Verrouiller'} l’équipe">${ic(r.lock?I.lock:I.unlock)}</button>`:''}<button class="icon-btn" data-a="rup" data-v="-1" aria-label="Monter d’un rang" title="Monter d’un rang" ${at-1<=rank(me)||r.lock?'disabled':''}>${ic(I.up)}</button><button class="icon-btn" data-a="rup" data-v="1" aria-label="Descendre d’un rang" title="Descendre d’un rang" ${at===roles.length-1||r.lock?'disabled':''}>${ic(I.down)}</button><button class="btn btn-danger btn-sm" data-a="rdel" ${r.lock?'disabled':''}>Supprimer</button>`:''}</div>
+ ${r.lock?`<div class="held">${ic(I.lock)}<span class="txt"><b>Équipe verrouillée</b><span>Personne ne peut ajouter, modifier ou retirer un agent, même ${r.chief?P[r.chief].n:'le chef'}. L’équipe continue de travailler.</span></span>${own?'<button class="btn btn-sm" data-a="rlock">Déverrouiller</button>':''}</div>`:ok?'':`<div class="held">${ic(I.lock)}<span class="txt"><b>Tu ne peux pas changer ce rôle</b><span>${has(me,'roles')?'Il n’est pas plus bas que le tien.':'Aucun de tes rôles ne gère les rôles.'}</span></span></div>`}
+ <fieldset class="frz" ${r.lock||!ok?'disabled':''}>${form(r)}</fieldset></div>`:''}</div></div>`};
+const tabsWs=()=>[['general',I.gen,'Général','ws'],['members',I.human,'Membres','roles'],['roles',I.tag,'Rôles','roles'],0,['providers',I.spark,'Fournisseurs','ws'],['computers',I.screen,'Ordinateurs','ws'],['mcp',I.tool,'Outils (MCP)','ws'],['sensors',I.wave,'Capteurs','ws'],['limits',I.bars,'Ressources','ws']].filter(x=>!x||has(S.me,x[3]));
+const WT={
+ general:()=>`${head('Général')}<div class="two"><div class="col">
+  <div class="pic">${tile(W,96,'id="w-tile"')}<div class="col" style="gap:8px"><span class="label">Photo</span><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn btn-sm" for="w-img">Choisir une photo</label><input type="file" id="w-img" accept="image/*" class="vh"><button class="btn btn-sm" data-a="wcat">Un chat</button>${W.img||W.cat?'<button class="btn btn-ghost btn-sm" data-a="wnone">Retirer</button>':''}</div></div></div>
+  <label class="field"><span class="label">Nom</span><input class="input" id="w-name" data-w="name" maxlength="40" value="${esc(W.name)}"></label>
+  <div class="field"><span class="label">Couleur</span><div class="sw" role="radiogroup" aria-label="Couleur">${Object.entries(C).map(([k,[h,t]])=>`<button role="radio" aria-checked="${W.c===k}" aria-label="${t}" title="${t}" data-a="wcolor" data-v="${k}" style="--g:${h}"><i></i></button>`).join('')}</div></div></div>
+  <div class="col">${[['lang','Langue des agents',['Français','English','Deutsch','Español','日本語','中文']],['tz','Fuseau horaire',['Europe/Paris','Europe/London','America/New_York','Asia/Tokyo']]].map(([k,t,o])=>`<label class="field"><span class="label">${t}</span><select class="input" id="w-${k}" data-w="${k}">${o.map(v=>`<option ${W[k]===v?'selected':''}>${v}</option>`).join('')}</select></label>`).join('')}</div></div>`,
+ members:()=>{const q=S.q.trim().toLowerCase(),l=Object.keys(P).filter(i=>(S.kind==='all'||P[i].k===S.kind)&&(!q||P[i].n.toLowerCase().includes(q)||rolesOf(i).some(x=>x.n.toLowerCase().includes(q)))).sort((a,b)=>rank(a)-rank(b));
+  return`${head('Membres')}<div class="sec" style="margin:0;flex-wrap:wrap"><input class="input" id="w-q" data-q style="width:min(320px,100%)" placeholder="Chercher un nom ou un rôle" aria-label="Chercher un nom ou un rôle" value="${esc(S.q)}"><div class="seg" role="group" aria-label="Filtrer">${[['all','Tous'],['h','Humains'],['a','Agents']].map(([k,t])=>`<button class="${S.kind===k?'on':''}" aria-pressed="${S.kind===k}" data-a="kind" data-v="${k}">${t}</button>`).join('')}</div></div>
+  <div class="list">${l.map(i=>{const give=roles.some(x=>!refuse(S.me,i,x));return`<div class="li mb" data-m="${i}">${av(i)}<span class="txt nm"><b>${P[i].n}</b><span>${P[i].owner?'Propriétaire':P[i].k==='h'?'Humain':'Agent'}</span></span><span class="chips">${rolesOf(i).map(x=>`<span class="chip"><span class="cdot" style="--g:${C[x.c][0]}"></span>${esc(x.n)}${x.team&&x.chief===i?', chef':''}</span>`).join('')}${give?`<button class="chip plus" data-a="ctx" data-v="${i}" aria-label="Rôles de ${P[i].n}">${ic(I.plus)}</button>`:''}</span><button class="icon-btn" data-a="ctx" data-v="${i}" aria-label="Actions pour ${P[i].n}">${ic(I.more)}</button></div>`}).join('')||'<p class="li t3">Personne ne correspond.</p>'}</div>`},
+ other:()=>`${head(tabsWs().find(x=>x&&x[0]===S.wtab)[2])}<p class="t2">Cette page existe déjà dans les paramètres de felis. Elle vient ici telle quelle.</p>`};
+const wsPage=()=>{const n=tabsWs();if(!n.some(x=>x&&x[0]===S.wtab))S.wtab=n.find(x=>x)[0];
+ while(n[n.length-1]===0)n.pop();
+ return`<div class="frame ${S.open?'open':''}"><nav class="tabs" aria-label="Paramètres du workspace"><div class="fade fade-down o-15" style="--fade:${C[W.c][0]}"></div><div class="who" style="flex-direction:row;align-items:center;gap:12px">${tile(W,40)}<span style="display:flex;flex-direction:column"><span class="overline">Paramètres du workspace</span><b id="w-title">${esc(W.name||'Sans nom')}</b></span></div>
+ ${n.map(x=>x?`<button class="nav-item ${S.wtab===x[0]?'on':''}" data-a="wtab" data-v="${x[0]}" ${S.wtab===x[0]?'aria-current="page"':''}>${ic(x[1])}${x[2]}</button>`:'<hr class="divider" style="margin:10px;flex:none">').join('')}
+ ${P[S.me].owner?`<button class="nav-item del" data-a="wdel">${ic(I.bin)}Supprimer le workspace</button>`:''}</nav>
+ ${S.wtab==='roles'?rolesPage():`<div class="pane"><div class="in">${(WT[S.wtab]||WT.other)()}</div></div>`}
+ <button class="icon-btn close" data-a="close" aria-label="Fermer (Échap)">${ic(I.x)}<span class="kbd">Échap</span></button>${saveBar()}</div>`};
 
 /* ---------- rendu ---------- */
-const SC={set:'Paramètres du salon',roles:'Rôles',room:'Le salon',phone:'Téléphone'};
+const SC={ws:'Workspace',set:'Salon',room:'Clic droit'},VIEW={leo:'Léo, propriétaire',camille:'Camille',hugo:'Hugo',nox:'Nox, agent'};
+const allowed=k=>k==='room'||(k==='ws'?canWs(S.me):canRoom(S.me));
 let draft=null;
 const draw=()=>{
  const old=$('.pane'),y=old?old.scrollTop:0,f=document.activeElement,key=f&&f.dataset&&f.dataset.a?`[data-a="${f.dataset.a}"][data-v="${f.dataset.v||''}"]${f.dataset.i?`[data-i="${f.dataset.i}"]`:''}`:null;
- $('#screens').innerHTML=Object.entries(SC).map(([k,t])=>`<button class="${S.screen===k?'on':''}" aria-pressed="${S.screen===k}" data-a="screen" data-v="${k}">${t}</button>`).join('');
- $('#app').innerHTML=S.screen==='phone'?`<div class="stage"><div class="phone">${settings()}</div></div>`:S.screen==='roles'?rolesPage():S.screen==='room'?room():settings();
+ if(!allowed(S.screen))S.screen='room';
+ const seg=(o,cur,a,dis)=>Object.entries(o).map(([k,t])=>`<button class="${cur===k?'on':''}" aria-pressed="${cur===k}" data-a="${a}" data-v="${k}" ${dis&&dis(k)?'disabled title="Pas le droit"':''}>${t}</button>`).join('');
+ $('#screens').innerHTML=seg(SC,S.screen,'screen',k=>!allowed(k));$('#sizes').innerHTML=seg({pc:'Ordinateur',tel:'Téléphone'},S.phone?'tel':'pc','size');$('#views').innerHTML=seg(VIEW,S.me,'view');
+ const page=S.screen==='ws'?wsPage():S.screen==='set'?settings():room();
+ $('#app').innerHTML=(S.phone?`<div class="stage"><div class="phone">${page}</div></div>`:page)+ctx();
+ const cx=$('.ctx');if(cx){const b=cx.getBoundingClientRect();cx.style.left=Math.max(8,Math.min(S.ctx.x,innerWidth-b.width-8))+'px';cx.style.top=Math.max(8,Math.min(S.ctx.y,innerHeight-b.height-8))+'px'}
  if(draft)dlgDraw();
  if($('.pane'))$('.pane').scrollTop=y;
  if(key){const n=(draft?$('#dlg'):document).querySelector(key);if(n)n.focus({preventScroll:true})}};
@@ -321,11 +378,17 @@ const put=id=>{if(S.back==='enter'){if(!R.enter.includes(id))R.enter.push(id)}el
 const drop=id=>{roles=roles.filter(r=>r.id!==id);[R,saved].forEach(x=>{x.enter=x.enter.filter(i=>i!==id);delete x.perms[id];if(x.lead===id)x.lead='nox'})};
 const nudge=()=>{const b=$('.save');if(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')}};
 const A={
- screen(v){if(dirty()&&v!=='phone'&&v!=='set'){nudge();return 0}S.screen=v;S.open=false;S.ropen=false;S.menu=null},
+ screen(v){if(v!==S.screen&&dirty()){nudge();return 0}S.screen=v;S.open=false;S.ropen=false;S.menu=S.ctx=null;S.mem=false},
+ size(v){S.phone=v==='tel';S.ctx=null},view(v){if(dirty()){nudge();return 0}S.me=v;S.ctx=S.menu=null},
+ ctx(v,_,b){const q=b.getBoundingClientRect();S.ctx=S.ctx&&S.ctx.id===v?null:{id:v,x:q.left,y:q.bottom+4}},noctx(){S.ctx=null},mem(){S.mem=!S.mem},kind(v){S.kind=v},
+ give(v){if(!refuse(S.me,S.ctx.id,role(v)))toggle(role(v),S.ctx.id)},
+ wtab(v){S.wtab=v;S.open=true;S.ropen=false;S.ctx=null;const p=$('.pane');if(p)p.scrollTop=0},
+ wcolor(v){W.c=v},wcat(){W.cat=true;W.img=null},wnone(){W.cat=false;W.img=null},
+ wdel(){ask(`Supprimer le workspace « ${esc(savedW.name)} » ?`,'Ses salons, ses agents, ses tâches et sa bibliothèque sont supprimés définitivement.','dclose');return 0},
  tab(v){S.tab=v;S.open=true;S.menu=null;const p=$('.pane');if(p)p.scrollTop=0},
- back(){S.open=false;S.ropen=false},
+ back(){if(S.ropen)S.ropen=false;else S.open=false},
  close(){if(dirty()){nudge();return 0}S.screen='room';S.open=false},
- undo(){R=clone(saved)},save(){saved=clone(R)},
+ undo(){if(S.screen==='ws')W=clone(savedW);else R=clone(saved)},save(){if(S.screen==='ws')savedW=clone(W);else saved=clone(R)},
  lead(v){R.lead=v},priv(v){R.priv=v==='1'},
  menu(v){S.menu=S.menu===v?null:v},
  pick(v){S.back=S.menu;put(v);S.menu=null},
@@ -345,24 +408,27 @@ const A={
 const ask=(t,d,a)=>{$('#dlg').className='sm';$('#dlg').setAttribute('aria-label',t);$('#dlg').innerHTML=`<div class="wrap"><h2 class="h2">${t}</h2><p class="t2">${d}</p><div class="end"><button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-danger" data-a="${a}">Supprimer</button></div></div>`;$('#dlg').showModal()};
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');
- if(b){if(A[b.dataset.a](b.dataset.v,b.dataset.i)!==0)draw()}
- else if(S.menu&&!e.target.closest('.menu')){S.menu=null;draw()}});
+ if(b){if(S.ctx&&!['ctx','give'].includes(b.dataset.a))S.ctx=null;if(A[b.dataset.a](b.dataset.v,b.dataset.i,b)!==0)draw()}
+else if((S.menu||S.ctx)&&!e.target.closest('.menu')){S.menu=S.ctx=null;draw()}});
+document.addEventListener('contextmenu',e=>{const m=e.target.closest('[data-m]');if(!m)return;e.preventDefault();S.ctx={id:m.dataset.m,x:e.clientX,y:e.clientY};draw()});
 document.addEventListener('input',e=>{
  const t=e.target;
  if(t.dataset.f){R[t.dataset.f]=t.value;const bar=$('.save'),h=saveBar();if(bar)bar.remove();if(h)$('.close').insertAdjacentHTML('afterend',h);$('.who b').textContent='# '+(R.name||'sans nom')}
+ if(t.dataset.w){W[t.dataset.w]=t.value;const bar=$('.save'),h=saveBar();if(bar)bar.remove();if(h)$('.close').insertAdjacentHTML('afterend',h);$('#w-title').textContent=W.name||'Sans nom';if(!W.img&&!W.cat)$('#w-tile').textContent=(W.name.trim()[0]||'?').toUpperCase()}
+ if('q'in t.dataset){S.q=t.value;const c=t.selectionStart;draw();const n=$('#w-q');n.focus();n.setSelectionRange(c,c)}
  if(t.dataset.r){const r=draft||role(S.role);r.n=t.value;if(draft)$('#r-make').disabled=!t.value.trim();else{$('#r-title').textContent=t.value||'Sans nom';$('.rl .on b').textContent=t.value||'Sans nom'}}});
-document.addEventListener('change',e=>{if('chief'in e.target.dataset){cur().chief=e.target.value;draw()}if(e.target.dataset.boss){cur().boss[e.target.dataset.boss]=+e.target.value;S.ok=0}});
+document.addEventListener('change',e=>{if(e.target.id==='w-img'&&e.target.files[0]){W.img=URL.createObjectURL(e.target.files[0]);W.cat=false;draw();return}if('chief'in e.target.dataset){cur().chief=e.target.value;draw()}if(e.target.dataset.boss){cur().boss[e.target.dataset.boss]=+e.target.value;S.ok=0}});
 // Glisser un rôle : au-dessus ou en dessous de celui survolé
 let drag=null;
 const spot=e=>{const t=e.target.closest&&e.target.closest('[data-drag]');if(!drag||!t)return null;const b=t.getBoundingClientRect();return{t,after:e.clientY>b.top+b.height/2}};
 const clear=()=>document.querySelectorAll('.over,.under').forEach(x=>x.classList.remove('over','under'));
 document.addEventListener('dragstart',e=>{const t=e.target.closest&&e.target.closest('[data-drag]');if(t){drag=t.dataset.drag;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',drag)}});
 document.addEventListener('dragover',e=>{const p=spot(e);clear();if(p){e.preventDefault();p.t.classList.add(p.after?'under':'over')}});
-document.addEventListener('drop',e=>{const p=spot(e);if(!p)return;e.preventDefault();const r=role(drag),to=p.t.dataset.drag;if(to!==drag){roles=roles.filter(x=>x!==r);roles.splice(roles.findIndex(x=>x.id===to)+(p.after?1:0),0,r)}S.role=drag;drag=null;draw()});
+document.addEventListener('drop',e=>{const p=spot(e);if(!p)return;e.preventDefault();const r=role(drag),to=p.t.dataset.drag;if(to!==drag&&(P[S.me].owner||idx(role(to))>rank(S.me))){roles=roles.filter(x=>x!==r);roles.splice(roles.findIndex(x=>x.id===to)+(p.after?1:0),0,r)}S.role=drag;drag=null;draw()});
 document.addEventListener('dragend',()=>{drag=null;clear()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#dlg').open)return;if(S.menu){S.menu=null;draw()}else if(S.screen==='set'&&A.close()!==0)draw()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||$('#dlg').open)return;if(S.menu||S.ctx){S.menu=S.ctx=null;draw()}else if(S.screen!=='room'&&A.close()!==0)draw()});
 $('#dlg').addEventListener('close',()=>{draft=null});
-const route=()=>{const[a,t]=location.hash.slice(1).split('-');if(SC[a]){S.screen=a;if(T[t]){S.tab=t;S.open=true}}draw()};
+const route=()=>{const[a,t]=location.hash.slice(1).split('-');if(SC[a]){S.screen=a;if(a==='set'&&T[t]){S.tab=t;S.open=true}if(a==='ws'&&(WT[t]||t==='roles')){S.wtab=t;S.open=true}}draw()};
 addEventListener('hashchange',route);route();
 }
 </script>
