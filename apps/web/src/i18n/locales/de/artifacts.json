@@ -270,5 +270,32 @@
     "point": "ein Punkt",
     "onStyle": "Stil „{{group}}“",
     "onElement": "ein Element"
+  },
+  "making": {
+    "back": "Zurück zu den Artefakten",
+    "label": "Artefakt in Arbeit",
+    "tabs": {
+      "conversation": "Unterhaltung",
+      "preview": "Artefakt"
+    },
+    "running": {
+      "title": "{{name}} erstellt dein Artefakt…",
+      "hint": "Es erscheint hier, sobald es eine erste Version gibt."
+    },
+    "waiting": {
+      "title": "{{name}} wartet auf deine Antwort",
+      "hint": "Antworte in der Unterhaltung, um fortzufahren."
+    },
+    "stopped": {
+      "title": "Noch nichts anzuzeigen",
+      "hint": "Sag {{name}} in der Unterhaltung, was du möchtest."
+    },
+    "tile": {
+      "working": "In Arbeit…",
+      "stopped": "Fortsetzen"
+    },
+    "giveUp": "Verwerfen",
+    "giveUpConfirm": "Die Anfrage und ihre Unterhaltung werden gelöscht.",
+    "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht."
   }
 }

@@ -3450,3 +3450,25 @@ le proposer partout.
 - **Salons qu'il animait** : ils n'ont plus de répondant par défaut ; la confirmation les nomme, sans choisir à la
   place de l'humain.
 - **Limite** : son handle reste pris, car il nomme encore ses messages et son fichier.
+
+## D-241 — Un artefact se crée sur sa page, pas dans les messages privés (2026-12-14)
+
+Demande de Teo : créer depuis « Artefacts » envoyait un message privé à l'agent et emmenait dans la conversation.
+Remplace le « Demander » et le « Design vierge » de D-236.
+
+- **Une page par création** : `/w/<workspace>/artifacts/<conversation>`. La conversation à gauche, l'artefact à droite dès sa
+  première version, et avant elle où en est l'agent (il prépare, il attend une réponse). Sur téléphone, l'un ou l'autre.
+  La colonne du workspace s'efface, comme dans l'espace Code : un design a besoin de la largeur.
+- **Le fil reste un fil privé avec l'agent** (mêmes droits, mêmes outils, visibilité « privé » à la naissance), marqué
+  `thread.for_artifact` : absent des messages privés, de leurs non-lus et des sessions. Son ancienne adresse
+  (`/t/<fil>`, celle des notifications) mène à la page.
+- **Une demande sans artefact encore** est une vignette « En cours » ou « À continuer » sur la page « Artefacts ». On peut
+  l'abandonner, ce qui supprime sa conversation.
+- **Supprimer** le dernier artefact d'une de ces conversations la supprime aussi, et le dit : plus aucune page ne la
+  montrerait. Si un autre membre le supprime, elle reste à son auteur.
+- **Modifier un de ses messages** ouvre une suite : l'artefact la suit, et l'ancienne conversation ne s'affiche plus.
+  Elle n'est effacée qu'avec la suite, qui lit encore son début.
+- **Fichiers joints** : ceux d'une conversation privée sont effacés avec elle. Sans leur fil, ils devenaient lisibles
+  par tout le workspace.
+- Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
+  avant cette version restent dans les messages privés.

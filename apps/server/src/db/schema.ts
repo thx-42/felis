@@ -145,6 +145,10 @@ export const thread = sqliteTable("thread", {
   hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
   /** A goal's hidden thread: it stays one once the goal is gone (D-232). */
   forGoal: integer("for_goal", { mode: "boolean" }).notNull().default(false),
+  /** Where an artifact is made from its own page: not a private chat (D-241). */
+  forArtifact: integer("for_artifact", { mode: "boolean" })
+    .notNull()
+    .default(false),
   /** A workflow's agent node unticked « with its tools »: it only answers. */
   toolsOff: integer("tools_off", { mode: "boolean" }).notNull().default(false),
   createdAt: createdAt(),

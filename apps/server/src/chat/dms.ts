@@ -124,12 +124,14 @@ function threadSummaries(
         temporary: thread.temporary,
       })
       .from(thread)
-      // A workflow's agent works in hidden threads, opened from its runs.
+      // A workflow's agent works in hidden threads, opened from its runs; an
+      // artifact is made on its own page (D-241).
       .where(
         and(
           eq(thread.channelId, channelId),
           isNull(thread.workflowRunId),
           eq(thread.hidden, false),
+          eq(thread.forArtifact, false),
         ),
       )
       .orderBy(asc(thread.createdAt), asc(thread.id))

@@ -172,6 +172,12 @@ function useWorkspaceMemory(
   usePrefetchSidebars(workspaces.map((entry) => entry.id));
 }
 
+/**
+ * In place of the sidebar, the code space brings its column of projects
+ * (D-218) and an artifact's page its conversation (D-241).
+ */
+const bringsItsColumn = /^\/w\/[^/]+\/(code|artifacts\/[^/]+)$/;
+
 /** The search parameters of the page on screen, not of the one loading. */
 const usePageSearch = () =>
   useRouterState({ select: (state) => state.matches.at(-1)?.search ?? {} });
@@ -192,8 +198,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
   useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
   useWorkspaceAccent(workspace?.color);
   const isThread = /\/t\//.test(pathname);
-  // The code space brings its own column of projects (D-218).
-  const inCode = /^\/w\/[^/]+\/code$/.test(pathname);
+  const ownColumn = bringsItsColumn.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
     !agentsShown || ("artifact" in search && search.artifact)
@@ -208,13 +213,13 @@ function LayoutShell({ pathname }: { pathname: string }) {
           inMessages={messages && pathname !== "/agents"}
           inAgents={pathname === "/agents"}
           account={<UserPanel />}
-          update={inCode ? <UpdateButton narrow /> : undefined}
+          update={ownColumn ? <UpdateButton narrow /> : undefined}
           unreadByWorkspace={useUnread(dms)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           activeWorkspaceId={workspaceId}
         />
       }
-      {...(inCode
+      {...(ownColumn
         ? {}
         : {
             sidebar: (

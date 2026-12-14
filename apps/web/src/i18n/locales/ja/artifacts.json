@@ -270,5 +270,32 @@
     "point": "1点",
     "onStyle": "スタイル「{{group}}」",
     "onElement": "1つの要素"
+  },
+  "making": {
+    "back": "成果物に戻る",
+    "label": "作成中の成果物",
+    "tabs": {
+      "conversation": "会話",
+      "preview": "成果物"
+    },
+    "running": {
+      "title": "{{name}}が成果物を作成しています…",
+      "hint": "最初のバージョンができるとここに表示されます。"
+    },
+    "waiting": {
+      "title": "{{name}}が返答を待っています",
+      "hint": "続けるには会話で返答してください。"
+    },
+    "stopped": {
+      "title": "まだ表示するものがありません",
+      "hint": "会話で{{name}}に作りたいものを伝えてください。"
+    },
+    "tile": {
+      "working": "作成中…",
+      "stopped": "続きから"
+    },
+    "giveUp": "中止する",
+    "giveUpConfirm": "依頼とその会話は削除されます。",
+    "deleteToo": "その会話も削除されます。"
   }
 }

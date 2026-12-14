@@ -226,6 +226,7 @@ export function createRunService(given: RunServiceDeps) {
 
   return {
     signals,
+    dataDir: deps.dataDir,
     ...humanAnswers(execution, queue),
     /** The run at work in the thread, if any. */
     runningIn: queue.runningIn,

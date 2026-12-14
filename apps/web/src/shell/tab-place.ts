@@ -13,6 +13,7 @@ export type TabPlace =
   | { type: "thread"; workspaceId: string; threadId: string }
   | { type: "workspace"; workspaceId: string }
   | { type: "goal"; workspaceId: string; goalId: string }
+  | { type: "making"; workspaceId: string; threadId: string }
   | {
       type: "space";
       workspaceId: string;
@@ -35,6 +36,9 @@ export function tabPlace(href: string): TabPlace {
     }
     if (third === "goals" && fourth !== undefined) {
       return { type: "goal", workspaceId: second, goalId: fourth };
+    }
+    if (third === "artifacts" && fourth !== undefined) {
+      return { type: "making", workspaceId: second, threadId: fourth };
     }
     const space: TabSpace | undefined =
       third === "artifacts" || third === "code"
@@ -75,6 +79,7 @@ export function newTabHref(href: string): string {
     case "thread":
     case "workspace":
     case "goal":
+    case "making":
     case "space":
       return `/w/${encodeURIComponent(place.workspaceId)}`;
     case "agent":

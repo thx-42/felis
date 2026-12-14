@@ -101,7 +101,7 @@ export function Header(props: {
   onDialog: (dialog: Dialog) => void;
   full: boolean;
   onFull: () => void;
-  onClose: () => void;
+  onClose: (() => void) | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const { view } = props;
@@ -157,15 +157,17 @@ export function Header(props: {
       >
         <Icon path={icons.more} size={18} />
       </ButtonMenu>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t("panel.closeLabel")}
-        title={t("panel.closeLabel")}
-        onClick={props.onClose}
-      >
-        <CloseIcon />
-      </button>
+      {props.onClose === undefined ? null : (
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={t("panel.closeLabel")}
+          title={t("panel.closeLabel")}
+          onClick={props.onClose}
+        >
+          <CloseIcon />
+        </button>
+      )}
     </header>
   );
 }
