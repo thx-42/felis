@@ -271,8 +271,7 @@
     "messages": "‹ Nachrichten"
   },
   "home": {
-    "empty": "Noch kein Thread. Erstelle einen in der linken Spalte.",
-    "opening": "Erster Thread wird geöffnet…"
+    "empty": "Noch kein Thread. Erstelle einen in der linken Spalte."
   },
   "talks": {
     "title": "Zwischen Agenten",

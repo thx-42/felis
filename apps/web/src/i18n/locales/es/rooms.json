@@ -271,8 +271,7 @@
     "messages": "‹ Mensajes"
   },
   "home": {
-    "empty": "Aún no hay ningún hilo. Crea uno en la columna de la izquierda.",
-    "opening": "Abriendo el primer hilo…"
+    "empty": "Aún no hay ningún hilo. Crea uno en la columna de la izquierda."
   },
   "talks": {
     "title": "Entre agentes",
