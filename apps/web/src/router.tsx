@@ -18,7 +18,11 @@ import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
-import { artifactsRoute, publicArtifactRoute } from "./artifacts/routes.tsx";
+import {
+  artifactsRoute,
+  makingRoute,
+  publicArtifactRoute,
+} from "./artifacts/routes.tsx";
 import { authClient } from "./auth/client.ts";
 import { deviceRoute } from "./auth/device-page.tsx";
 import { tokenFromHash } from "./auth/hash-token.ts";
@@ -30,6 +34,7 @@ import { TasksPage } from "./board/tasks-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
 import { GoalPage } from "./goals/goal-page.tsx";
 import { api } from "./lib/api.ts";
+import { queryClient } from "./lib/query-client.ts";
 import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
@@ -39,6 +44,7 @@ import { SafePage } from "./safe/safe-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
+import { placeTransition } from "./shell/place-transition.ts";
 import {
   WorkflowsPage,
   workflowsSearchSchema,
@@ -248,6 +254,7 @@ const routeTree = rootRoute.addChildren([
     goalRoute,
     libraryRoute,
     artifactsRoute(appRoute),
+    makingRoute(appRoute),
     ...projectsRoute(appRoute),
     codeRoute(appRoute),
     safeRoute,
@@ -264,7 +271,10 @@ const routeTree = rootRoute.addChildren([
   loginRoute(rootRoute),
 ]);
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({
+  routeTree,
+  defaultViewTransition: placeTransition(queryClient),
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

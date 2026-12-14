@@ -1,4 +1,4 @@
-import type { ListedArtifact, Sidebar } from "@felis/shared";
+import type { ListedArtifact, MakingThread, Sidebar } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
@@ -34,14 +34,34 @@ function usePlace(sidebar: Sidebar | undefined, threadId: string | null) {
   return dm ? { threadId, name: t("list.private") } : undefined;
 }
 
-/** Opens in the app beside its conversation, or alone without one to go to. */
+/**
+ * Opens on the page it was made on (D-241), in the app beside its
+ * conversation, or alone without one to go to.
+ */
 function TitleLink({
   artifact,
   threadId,
+  making,
 }: {
   artifact: ListedArtifact;
   threadId: string | undefined;
+  making: boolean;
 }) {
+  if (making && artifact.threadId !== null) {
+    return (
+      <Link
+        to="/w/$workspaceId/artifacts/$threadId"
+        params={{
+          workspaceId: artifact.workspaceId,
+          threadId: artifact.threadId,
+        }}
+        search={{ artifact: artifact.id }}
+        className={titleClass}
+      >
+        {artifact.title}
+      </Link>
+    );
+  }
   return threadId === undefined ? (
     <Link to="/a/$slug" params={{ slug: artifact.slug }} className={titleClass}>
       {artifact.title}
@@ -61,10 +81,13 @@ function TitleLink({
 export function ArtifactTile({
   artifact,
   sidebar,
+  making,
   small = false,
 }: {
   artifact: ListedArtifact;
   sidebar: Sidebar | undefined;
+  /** The reader made it on a page of its own. */
+  making: boolean;
   /** In the row of recent ones: its picture and its title. */
   small?: boolean;
 }) {
@@ -90,7 +113,11 @@ export function ArtifactTile({
         )}
       >
         <span className="flex items-center gap-2">
-          <TitleLink artifact={artifact} threadId={place?.threadId} />
+          <TitleLink
+            artifact={artifact}
+            threadId={place?.threadId}
+            making={making}
+          />
           {small ? null : (
             <span className="chip ml-auto h-5 flex-none px-2 text-[11px]">
               {t(`kind.${artifact.kind}`)}
@@ -110,6 +137,50 @@ export function ArtifactTile({
             </span>
           </span>
         )}
+      </div>
+    </article>
+  );
+}
+
+/** Asked for, and nothing to show yet: the way back to its page. */
+export function MakingTile({
+  making,
+  workspaceId,
+  small = false,
+}: {
+  making: MakingThread;
+  workspaceId: string;
+  small?: boolean;
+}) {
+  const { t } = useTranslation("artifacts");
+  return (
+    <article className="card relative grid grid-cols-[minmax(0,1fr)] overflow-hidden transition-colors focus-within:border-accent hover:border-line-2 hover:bg-raised">
+      <div
+        className={cn(
+          "relative grid place-items-center overflow-hidden border-b border-line bg-panel",
+          small ? "h-24" : "h-44",
+        )}
+      >
+        <span className="fade fade-down o-15" aria-hidden="true" />
+        <p
+          className={cn(
+            "t3 relative text-xs",
+            making.working && "animate-pulse",
+          )}
+        >
+          {t(making.working ? "making.tile.working" : "making.tile.stopped")}
+        </p>
+      </div>
+      <div
+        className={cn("grid px-3.5 text-sm", small ? "py-2.5" : "pt-3 pb-3.5")}
+      >
+        <Link
+          to="/w/$workspaceId/artifacts/$threadId"
+          params={{ workspaceId, threadId: making.threadId }}
+          className={titleClass}
+        >
+          {making.title}
+        </Link>
       </div>
     </article>
   );

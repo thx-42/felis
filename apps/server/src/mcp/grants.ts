@@ -1,5 +1,5 @@
 import type { AgentMcp } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, workspace } from "../db/schema.ts";
@@ -24,6 +24,7 @@ export function workspaceAgents(db: Database, workspaceId: string) {
         and(
           eq(member.workspaceId, workspaceId),
           eq(agent.workspaceId, workspaceId),
+          isNull(agent.retiredAt),
         ),
       )
       .orderBy(asc(agent.id))

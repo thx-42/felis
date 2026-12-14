@@ -10,6 +10,7 @@ import { Criteria, TurnsBar } from "./goal-bits.tsx";
 import { GoalCardView } from "./goal-card.tsx";
 import { GoalDeals } from "./goal-deals.tsx";
 import { GoalEnd } from "./goal-end.tsx";
+import { GoneAgents } from "./goal-gone.tsx";
 import { GoalHeader } from "./goal-header.tsx";
 import { useGoal, useGoalAction } from "./goal-queries.ts";
 import { rootPart } from "./goal-state.ts";
@@ -141,6 +142,12 @@ function Launched({
       ) : null}
       <Band goal={goal} />
       <Held goal={goal} />
+      <GoneAgents
+        goal={goal}
+        members={members}
+        groups={groups}
+        action={action}
+      />
       <Columns>
         {{
           team: <GoalTeam goal={goal} members={members} groups={groups} />,

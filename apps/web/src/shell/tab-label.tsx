@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
+import { useArtifacts } from "../artifacts/queries.ts";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { FlagIcon } from "../goals/goal-bits.tsx";
@@ -89,6 +90,25 @@ function useGoalFace(
   };
 }
 
+/** An artifact on its page, or what was asked for until it is made. */
+function useMakingFace(
+  place: Extract<TabPlace, { type: "making" }> | undefined,
+): TabFace | undefined {
+  const { t } = useTranslation("rooms");
+  const list = useArtifacts(place?.workspaceId).data;
+  const places = usePlaces();
+  if (place === undefined) return undefined;
+  const here = (entry: { threadId: string | null }) =>
+    entry.threadId === place.threadId;
+  const workspace = places.find((entry) => entry.id === place.workspaceId);
+  return plain(
+    <Glyph name="artifacts" />,
+    (list?.artifacts.find(here) ?? list?.making.find(here))?.title ??
+      t("spaces.artifacts"),
+    workspace?.name ?? "",
+  );
+}
+
 function plain(graphic: ReactNode, name: string, context?: string): TabFace {
   return {
     graphic,
@@ -111,6 +131,7 @@ export function useTabFace(href: string): TabFace {
     agents,
   );
   const goalFace = useGoalFace(place.type === "goal" ? place : undefined);
+  const makingFace = useMakingFace(place.type === "making" ? place : undefined);
   const workspace =
     "workspaceId" in place
       ? places.find((entry) => entry.id === place.workspaceId)
@@ -118,7 +139,8 @@ export function useTabFace(href: string): TabFace {
   switch (place.type) {
     case "thread":
     case "goal":
-      return threadFace ?? goalFace ?? plain(null, "");
+    case "making":
+      return threadFace ?? goalFace ?? makingFace ?? plain(null, "");
     case "workspace":
       return plain(<Glyph name="workspace" />, workspace?.name ?? "");
     case "space": {

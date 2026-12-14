@@ -2,7 +2,11 @@ import type { ArtifactSummary } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
-import { useChangeArtifact, useDeleteArtifact } from "./queries.ts";
+import {
+  useArtifacts,
+  useChangeArtifact,
+  useDeleteArtifact,
+} from "./queries.ts";
 
 export function RenameDialog({
   artifact,
@@ -49,17 +53,25 @@ export function DeleteDialog({
 }) {
   const { t } = useTranslation("artifacts");
   const remove = useDeleteArtifact(artifact.id);
+  const list = useArtifacts(artifact.workspaceId, { fresh: true });
+  const { threadId } = artifact;
+  // The last one made in its conversation takes it along (D-241).
+  const conversationGoes =
+    list.data?.making.some((entry) => entry.threadId === threadId) &&
+    list.data.artifacts.filter((one) => one.threadId === threadId).length === 1;
   return (
     <FormDialog
       title={t("panel.delete")}
       submitLabel={t("panel.delete")}
       danger
+      canSubmit={!list.isPending}
       state={remove}
       onSubmit={() => remove.mutate(undefined, { onSuccess: onDeleted })}
       onClose={onClose}
     >
       <p className="text-sm">
         {t("panel.deleteConfirm", { title: artifact.title })}
+        {conversationGoes ? ` ${t("making.deleteToo")}` : null}
       </p>
     </FormDialog>
   );

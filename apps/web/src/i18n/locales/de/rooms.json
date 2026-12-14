@@ -10,7 +10,8 @@
   "badge": {
     "agent": "AGENT",
     "human": "MENSCH",
-    "personal": "Persönlich"
+    "personal": "Persönlich",
+    "retired": "Gelöscht"
   },
   "createMenu": {
     "label": "Erstellen",
@@ -271,8 +272,7 @@
     "messages": "‹ Nachrichten"
   },
   "home": {
-    "empty": "Noch kein Thread. Erstelle einen in der linken Spalte.",
-    "opening": "Erster Thread wird geöffnet…"
+    "empty": "Noch kein Thread. Erstelle einen in der linken Spalte."
   },
   "talks": {
     "title": "Zwischen Agenten",

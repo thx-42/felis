@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useOrg } from "../org/org-queries.ts";
 import { useStatuses } from "../presence/queries.ts";
 import { MemberRow } from "./member-row.tsx";
+import { stillHere } from "./present.ts";
 import { ProfileCard } from "./profile-card.tsx";
 import "../org/org-tree.css";
 
@@ -32,7 +33,7 @@ export function memberSections(
   const groupOf = new Map(
     (org?.places ?? []).map((place) => [place.memberId, place.groupId]),
   );
-  const agents = members.filter((m) => m.kind === "agent");
+  const agents = stillHere(members).filter((m) => m.kind === "agent");
   const groups = (org?.groups ?? []).map((group) => ({
     key: group.id,
     title: group.name,

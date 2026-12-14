@@ -42,6 +42,7 @@
   "reopen": "Demander une reprise",
   "reopenNote": "Ce qui manque ou ce qui doit changer",
   "relaunch": "Relancer",
+  "goneAgent": "{{name}} n’est plus là. Choisis qui reprend son travail.",
   "heldTurns": "Les tours sont épuisés avant que le goal soit atteint. Ajoutes-en pour continuer, ou arrête-le.",
   "heldError": "Le goal est en pause après plusieurs erreurs : {{error}}",
   "state": {

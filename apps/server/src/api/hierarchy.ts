@@ -7,12 +7,9 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
-import { handle, member, workspace } from "../db/schema.ts";
+import { handle, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import {
-  removeSchedules,
-  setHeartbeatSchedule,
-} from "../proactive/scheduler.ts";
+import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
 import { agentOf } from "./computer.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -62,28 +59,6 @@ function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
       ...(input.launchGoals && { launchGoals: true as const }),
     },
   };
-}
-
-function followHeartbeat(
-  db: Database,
-  target: { workspaceId: string; memberId: string },
-  heartbeat: AgentHierarchy["heartbeat"],
-) {
-  removeSchedules(db, { kind: "heartbeat", refId: target.memberId });
-  if (!heartbeat) return;
-  const timezone =
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, target.workspaceId))
-      .get()?.timezone ?? "UTC";
-  setHeartbeatSchedule(db, {
-    workspaceId: target.workspaceId,
-    agentMemberId: target.memberId,
-    heartbeat,
-    timezone,
-    now: new Date(),
-  });
 }
 
 /** A human sets where an agent stands: its chief, direct line, rhythm, reports. */

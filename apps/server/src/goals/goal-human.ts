@@ -1,7 +1,8 @@
-import type { UpdateGoal } from "@felis/shared";
+import type { HandOverGoal, UpdateGoal } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { mayAnswer } from "../agents/personal-guard.ts";
+import { retired } from "../agents/retired.ts";
 import { handleOfMember } from "../board/board-tool-people.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
@@ -9,11 +10,36 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { placeGoalCard } from "./goal-card.ts";
-import { inChargeOf } from "./goal-people.ts";
-import { type GoalRow, patchGoal, setCriteria, treeOf } from "./goal-rows.ts";
+import { type InCharge, inChargeOf } from "./goal-people.ts";
+import {
+  type GoalRow,
+  isClosed,
+  isLaunched,
+  patchGoal,
+  setCriteria,
+  treeOf,
+} from "./goal-rows.ts";
 import { mayWake, namedIn, openGoalOnCard, sayToTeam } from "./goal-store.ts";
 
 const notNow = () => new AppError("INVALID_REQUEST", "goals:errors.notNow");
+
+/** Who takes over the parts of an agent that is no longer there (D-240). */
+export function successor(
+  db: Database,
+  row: GoalRow,
+  input: HandOverGoal,
+  userId: string,
+): InCharge {
+  const left = treeOf(db, row.id).some(
+    (one) => one.ownerMemberId === input.from && !isClosed(one),
+  );
+  if (!isLaunched(row) || !left || !retired(db, input.from)) throw notNow();
+  const to = inChargeOf(db, row.workspaceId, input.assignee);
+  if (!mayAnswer(db, to.memberId, userId)) {
+    throw new AppError("AGENT_OWNER_ONLY", "goals:errors.ownerOnly");
+  }
+  return to;
+}
 
 /** A human changes a goal before launching it. */
 export function changeGoal(

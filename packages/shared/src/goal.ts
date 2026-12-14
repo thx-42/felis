@@ -148,6 +148,13 @@ export const resumeGoalSchema = z.strictObject({
   addTurns: goalTurnsSchema.optional(),
 });
 
+/** The parts of a deleted agent go to another one (D-240). */
+export const handOverGoalSchema = z.strictObject({
+  /** The member whose agent is gone. */
+  from: z.string().min(1),
+  assignee: cardAssigneeSchema,
+});
+
 export const goalWordSchema = z.strictObject({
   body: z.string().trim().min(1).max(8000),
 });
@@ -161,4 +168,5 @@ export type GoalListItem = z.infer<typeof goalListItemSchema>;
 export type GoalCard = z.infer<typeof goalCardSchema>;
 export type CreateGoal = z.infer<typeof createGoalSchema>;
 export type UpdateGoal = z.infer<typeof updateGoalSchema>;
+export type HandOverGoal = z.infer<typeof handOverGoalSchema>;
 export type GoalDraft = z.infer<typeof goalDraftSchema>;

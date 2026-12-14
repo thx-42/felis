@@ -77,7 +77,12 @@ type Answer = { text: string; failed: boolean };
 /** The member a handle names in the workspace, agent or human, with its file. */
 async function named(db: Database, workspaceId: string, value: string) {
   const row = db
-    .select({ id: member.id, filePath: agent.filePath, agentId: agent.id })
+    .select({
+      id: member.id,
+      filePath: agent.filePath,
+      agentId: agent.id,
+      retiredAt: agent.retiredAt,
+    })
     .from(handle)
     .innerJoin(
       member,
@@ -88,7 +93,7 @@ async function named(db: Database, workspaceId: string, value: string) {
     .get();
   if (!row) return undefined;
   const file = row.filePath ? await readSeatFile(db, row.id) : undefined;
-  return { id: row.id, agentId: row.agentId, file };
+  return { ...row, file };
 }
 
 const say = (locale: Locale, key: TextKey, params = {}, failed = false) => ({
@@ -187,7 +192,7 @@ export async function createAgentTool(where: Where, raw: unknown) {
 /** The report a handle names, with the chain above it; none if not an agent. */
 async function report(where: Where, value: string) {
   const found = await named(where.db, where.workspaceId, value);
-  if (!found?.file || !found.agentId) return undefined;
+  if (!found?.file || !found.agentId || found.retiredAt) return undefined;
   const chain = chainAbove(where.db, found.id);
   return { ...found, file: found.file, agentId: found.agentId, chain };
 }

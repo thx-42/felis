@@ -33,6 +33,12 @@ test("a workspace's spaces are places of their own", () => {
     space: "library",
     view: "memory",
   });
+  expect(tabPlace("/w/a/artifacts")).toMatchObject({ space: "artifacts" });
+  expect(tabPlace("/w/a/artifacts/th-2")).toEqual({
+    type: "making",
+    workspaceId: "a",
+    threadId: "th-2",
+  });
   expect(tabPlace("/w/a")).toEqual({ type: "workspace", workspaceId: "a" });
 });
 

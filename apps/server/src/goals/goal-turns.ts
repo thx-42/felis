@@ -10,6 +10,7 @@ import { appendEvent } from "../runs/journal.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
 import { turnAsk } from "./goal-ask.ts";
+import { requireAgent } from "./goal-people.ts";
 import {
   type GoalRow,
   isClosed,
@@ -84,6 +85,7 @@ export function turnFailed(work: GoalWork, row: GoalRow, error: string): void {
 function startTurn(work: GoalWork, root: GoalRow, row: GoalRow): void {
   const { db } = work;
   try {
+    requireAgent(db, row.workspaceId, row.ownerMemberId);
     const place = goalThread(db, row);
     patchGoal(db, root.id, { turnsUsed: root.turnsUsed + 1 });
     hiddenAsk(db, place.id, place.humanId, turnAsk(db, row));

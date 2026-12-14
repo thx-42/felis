@@ -270,5 +270,32 @@
     "point": "a point",
     "onStyle": "style “{{group}}”",
     "onElement": "one element"
+  },
+  "making": {
+    "back": "Back to artifacts",
+    "label": "Artifact in progress",
+    "tabs": {
+      "conversation": "Conversation",
+      "preview": "Artifact"
+    },
+    "running": {
+      "title": "{{name}} is making your artifact…",
+      "hint": "It will show here as soon as there is a first version."
+    },
+    "waiting": {
+      "title": "{{name}} is waiting for your answer",
+      "hint": "Answer in the conversation to go on."
+    },
+    "stopped": {
+      "title": "Nothing to show yet",
+      "hint": "Tell {{name}} what you want in the conversation."
+    },
+    "tile": {
+      "working": "In progress…",
+      "stopped": "To continue"
+    },
+    "giveUp": "Give up",
+    "giveUpConfirm": "The request and its conversation will be deleted.",
+    "deleteToo": "Its conversation will be deleted too."
   }
 }

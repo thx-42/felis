@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "110cf0b2-1985-4dbe-b4f4-f692ccd9486a",
-  "prevId": "5f568b16-9e62-44ce-ae38-cdc3f348f42b",
+  "id": "fd0c14d4-b65b-44e6-afbe-6e17ce339391",
+  "prevId": "4fb5dd24-c1ef-41a9-9819-4404b0cf002f",
   "tables": {
     "account": {
       "name": "account",
@@ -1885,6 +1885,14 @@
         },
         "for_goal": {
           "name": "for_goal",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "for_artifact": {
+          "name": "for_artifact",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
@@ -3933,6 +3941,13 @@
         },
         "created_at": {
           "name": "created_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "last_used_at": {
+          "name": "last_used_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": true,

@@ -3402,6 +3402,20 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
 
+## D-238 — Passer d'un workspace à un autre sans clignotement (2026-12-14)
+
+Demande de Teo : une transition entre workspaces, et plus d'éléments qui bougent ou se rechargent en cliquant sur
+une icône, même plusieurs fois.
+
+- **Constat** : l'icône menait à une page de passage (« Ouverture du premier fil… ») qui redirigeait vers le fil. Tout
+  se démontait à chaque clic, et des clics rapprochés pouvaient y rester bloqués.
+- **L'icône ouvre directement la conversation.** Le fil se charge dès le survol ; la page quittée reste affichée
+  jusqu'à ce que la suivante soit prête, 400 ms au plus. Recliquer sur la conversation ouverte ne fait rien.
+- **Fondu sur place** de 240 ms, par les View Transitions du navigateur et le routeur : aucune dépendance. Il vaut pour
+  tout changement de workspace (icône, onglet, recherche) et entre un workspace et les messages privés, pas à
+  l'intérieur d'un workspace ni d'un message privé à l'autre. Rien si le système demande moins d'animations, ni dans
+  un navigateur qui ne sait pas typer ses transitions.
+
 ## D-239 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
 
 - **Constat** : dans l'app Mac, l'écran restait sur « connexion ». Le `spawner` y tourne hors de Docker (D-201) et
@@ -3414,6 +3428,50 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
 - **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
   lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
+
+## D-240 — Supprimer un agent (2026-12-14)
+
+Demande de Teo. D-085 savait retirer un agent, mais seul un agent chef pouvait le faire, et l'interface continuait de
+le proposer partout.
+
+- **Supprimer = retirer** (`agent.retired_at`), pour les mêmes raisons : ses messages restent lisibles, avec son nom et
+  sa tête. `DELETE /api/agents/:id`, ouvert à qui peut modifier l'agent ; un agent personnel, à son propriétaire seul.
+- **Son travail s'arrête** : il est d'abord retiré, puis ses runs en cours ou en attente sont annulés, dans tous ses
+  workspaces ; ceux qui attendaient leur tour derrière lui répondent quand même. Un nœud de workflow qui le nomme
+  échoue, et un workflow qui le nomme ne s'active plus.
+- **Goals** : un goal où il avait une part se met en pause ; la page du goal propose de confier cette part à un autre,
+  qui reprend dans un fil à lui avec toute la discussion du goal.
+- **Organigramme** : il en sort. Son groupe passe au membre suivant, ceux qui lui rendaient compte remontent à son chef.
+  Vaut aussi pour un retrait fait par un chef.
+- **Listes** : l'API garde les agents supprimés parmi les membres, marqués `retired` (le chat a besoin de leur nom) ; les
+  listes où l'on choisit passent par `stillHere()`. Ses conversations privées quittent la liste.
+- **Annuler** : la suppression s'écrit dans `agent_change`, avec l'humain comme auteur, et s'annule depuis
+  l'historique de la page Équipe. L'agent revient avec ses conversations et son heartbeat, mais sans sa place.
+- **Salons qu'il animait** : ils n'ont plus de répondant par défaut ; la confirmation les nomme, sans choisir à la
+  place de l'humain.
+- **Limite** : son handle reste pris, car il nomme encore ses messages et son fichier.
+
+## D-241 — Un artefact se crée sur sa page, pas dans les messages privés (2026-12-14)
+
+Demande de Teo : créer depuis « Artefacts » envoyait un message privé à l'agent et emmenait dans la conversation.
+Remplace le « Demander » et le « Design vierge » de D-236.
+
+- **Une page par création** : `/w/<workspace>/artifacts/<conversation>`. La conversation à gauche, l'artefact à droite dès sa
+  première version, et avant elle où en est l'agent (il prépare, il attend une réponse). Sur téléphone, l'un ou l'autre.
+  La colonne du workspace s'efface, comme dans l'espace Code : un design a besoin de la largeur.
+- **Le fil reste un fil privé avec l'agent** (mêmes droits, mêmes outils, visibilité « privé » à la naissance), marqué
+  `thread.for_artifact` : absent des messages privés, de leurs non-lus et des sessions. Son ancienne adresse
+  (`/t/<fil>`, celle des notifications) mène à la page.
+- **Une demande sans artefact encore** est une vignette « En cours » ou « À continuer » sur la page « Artefacts ». On peut
+  l'abandonner, ce qui supprime sa conversation.
+- **Supprimer** le dernier artefact d'une de ces conversations la supprime aussi, et le dit : plus aucune page ne la
+  montrerait. Si un autre membre le supprime, elle reste à son auteur.
+- **Modifier un de ses messages** ouvre une suite : l'artefact la suit, et l'ancienne conversation ne s'affiche plus.
+  Elle n'est effacée qu'avec la suite, qui lit encore son début.
+- **Fichiers joints** : ceux d'une conversation privée sont effacés avec elle. Sans leur fil, ils devenaient lisibles
+  par tout le workspace.
+- Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
+  avant cette version restent dans les messages privés.
 
 ## D-242 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
 

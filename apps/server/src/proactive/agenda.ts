@@ -1,5 +1,5 @@
 import type { AgendaItem, AgentHeartbeat } from "@felis/shared";
-import { and, eq, gte, inArray, lte, ne } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, lte, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -66,6 +66,7 @@ function workflowNames(db: Database, ids: string[]) {
   );
 }
 
+/** Of the working agents: a deleted one keeps no appointment (D-240). */
 function agentHandles(db: Database, ids: string[]) {
   if (ids.length === 0) return new Map<string, string>();
   return new Map(
@@ -73,7 +74,7 @@ function agentHandles(db: Database, ids: string[]) {
       .select({ id: member.id, handle: agent.handle })
       .from(member)
       .innerJoin(agent, eq(agent.id, member.agentId))
-      .where(inArray(member.id, ids))
+      .where(and(inArray(member.id, ids), isNull(agent.retiredAt)))
       .all()
       .map((row) => [row.id, `@${row.handle}`]),
   );
@@ -103,7 +104,10 @@ function planned(
   );
   return rows.flatMap((row) => {
     if (row.kind === "wakeup") {
-      const inside = row.nextAt >= range.from && row.nextAt <= range.to;
+      const inside =
+        handles.has(row.refId) &&
+        row.nextAt >= range.from &&
+        row.nextAt <= range.to;
       return inside
         ? [
             item(

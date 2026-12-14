@@ -1,6 +1,7 @@
 import { groupColors, type Org, type SidebarMember } from "@felis/shared";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -155,7 +156,9 @@ function ZoomBar({ zoom }: { zoom: ReturnType<typeof useZoom> }) {
 export function OrgPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["rooms", "common"]);
   const sidebar = useSidebar(workspaceId);
-  const members: readonly SidebarMember[] = sidebar.data?.members ?? [];
+  const members: readonly SidebarMember[] = stillHere(
+    sidebar.data?.members ?? [],
+  );
   const org = useOrg(workspaceId).data ?? empty;
   const hierarchies = useHierarchies(
     members.flatMap((member) => (member.agentId ? [member.agentId] : [])),

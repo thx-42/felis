@@ -153,7 +153,8 @@ export async function stacksUnreadAnswers(world: World): Promise<void> {
   await write(page, "Réponds plus tard.");
   await fake.waitBlocked();
   await page.getByRole("link", { name: "Maison", exact: true }).click();
-  await page.waitForURL(/\/w\//);
+  // Gone from the private conversation for good, or its answer would be read.
+  await page.getByRole("link", { name: "Équipe", exact: true }).waitFor();
   fake.release();
   const unread = page.getByRole("link", { name: "Minou · messages non lus" });
   await unread.waitFor({ timeout: 40_000 });
