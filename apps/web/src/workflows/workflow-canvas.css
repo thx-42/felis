@@ -77,7 +77,6 @@
   text-align: left;
   background: var(--surface);
   border: 1px solid var(--line-2);
-  border-left: 3px solid var(--family, var(--ink-3));
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-soft);
   font-size: var(--text-sm);
@@ -86,7 +85,6 @@
 
 .workflow-card-quarantine {
   border-style: dashed;
-  border-left-style: solid;
 }
 
 .workflow-card-header {
