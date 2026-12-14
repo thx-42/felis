@@ -90,5 +90,5 @@ export function bornVisible(
 ): ArtifactVisibility {
   const room = threadPlace(db, threadId)?.channel;
   if (room?.kind === "dm") return "private";
-  return room && isClosed(db, room) ? "room" : "workspace";
+  return room && isClosed(room) ? "room" : "workspace";
 }

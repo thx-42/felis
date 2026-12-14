@@ -42,6 +42,13 @@ export const createWorkspaceSchema = z.strictObject({
   takeSpaceProviders: z.boolean().optional(),
 });
 
+/** The words of a workspace: its name, its agents' language, its time (D-244). */
+export const workspaceIdentitySchema = createWorkspaceSchema.pick({
+  name: true,
+  locale: true,
+  timezone: true,
+});
+
 export const workspaceSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -90,6 +97,7 @@ function isTimeZone(value: string): boolean {
 }
 
 export type CreateWorkspace = z.infer<typeof createWorkspaceSchema>;
+export type WorkspaceIdentity = z.infer<typeof workspaceIdentitySchema>;
 export type WorkspaceLook = z.infer<typeof workspaceLookSchema>;
 export type UpdateProfile = z.infer<typeof updateProfileSchema>;
 export type UpdateAppearance = z.infer<typeof updateAppearanceSchema>;

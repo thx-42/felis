@@ -16,6 +16,7 @@ import { afterSignIn, type CardDeps, mcpCardAt } from "../mcp/card-flow.ts";
 import { agentAccess, setGrants } from "../mcp/grants.ts";
 import { serverStatus, serverStatuses } from "../mcp/status.ts";
 import { findServer, listServers } from "../mcp/store.ts";
+import { requireSettings } from "../roles/role-guard.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -29,7 +30,7 @@ function param(context: Context<SessionEnv>, name: string): string {
 
 function workspaceOf(db: Database, context: Context<SessionEnv>): string {
   const workspaceId = param(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireSettings(db, context, workspaceId);
   return workspaceId;
 }
 
@@ -88,22 +89,28 @@ async function connect(
 function back(
   context: Context<SessionEnv>,
   result: "connected" | "failed" | "expired",
-  server?: string,
+  from?: { workspaceId: string; serverName: string },
 ) {
   const search = new URLSearchParams({ section: "mcp", result });
-  if (server) search.set("server", server);
-  return context.redirect(`/settings?${search}`);
+  if (from) search.set("server", from.serverName);
+  // Once expired, whose request it was is gone: the front picks a workspace.
+  const page = from ? `/w/${from.workspaceId}/settings` : "/settings";
+  return context.redirect(`${page}?${search}`);
 }
 
 /** Back to the chat card the sign-in started from, or to the settings. */
 async function leave(
   deps: Deps,
   context: Context<SessionEnv>,
-  pending: { serverName: string; messageId?: string | undefined },
+  pending: {
+    workspaceId: string;
+    serverName: string;
+    messageId?: string | undefined;
+  },
   result: "connected" | "failed",
 ) {
-  const { messageId, serverName } = pending;
-  if (!messageId) return back(context, result, serverName);
+  const { messageId } = pending;
+  if (!messageId) return back(context, result, pending);
   const failed = result === "failed";
   const userId = context.var.userId;
   const at = await afterSignIn(deps, { userId, messageId, failed });

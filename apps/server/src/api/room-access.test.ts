@@ -1,7 +1,7 @@
 import {
   agentAppearanceSchema,
   createdRoomSchema,
-  roomAccessSchema,
+  roomSettingsSchema,
   sidebarSchema,
   workspaceSchema,
 } from "@felis/shared";
@@ -90,10 +90,21 @@ async function setUp() {
   return { room: created.id, thread: created.threadId, me: me?.id ?? "" };
 }
 
+const settingsOf = async (room: string) =>
+  roomSettingsSchema.parse(
+    await (await server.browser.get(`/api/rooms/${room}/settings`)).json(),
+  );
+
+/** The whole page is saved at once: the rest stays as read. */
+const save = async (room: string, change: Record<string, unknown>) =>
+  send(`/api/rooms/${room}/settings`, "PUT", {
+    ...(await settingsOf(room)),
+    ...change,
+  });
+
 const grant = (id: string, rights: Partial<Record<string, boolean>>) => ({
   kind: "member",
   id,
-  view: true,
   write: true,
   upload: true,
   manage: true,
@@ -102,10 +113,11 @@ const grant = (id: string, rights: Partial<Record<string, boolean>>) => ({
 
 test("a room is open to everyone until grants say otherwise", async () => {
   const { room, thread } = await setUp();
-  const access = roomAccessSchema.parse(
-    await (await server.browser.get(`/api/rooms/${room}/access`)).json(),
-  );
-  expect(access.grants).toEqual([]);
+  expect(await settingsOf(room)).toMatchObject({
+    name: "Annonces",
+    entry: null,
+    grants: [],
+  });
   const sent = await server.browser.post(`/api/threads/${thread}/messages`, {
     bodyMd: "Salut",
   });
@@ -114,10 +126,10 @@ test("a room is open to everyone until grants say otherwise", async () => {
 
 test("a person made read-only reads but cannot write nor send files", async () => {
   const { room, thread, me } = await setUp();
-  asMember();
-  const set = await send(`/api/rooms/${room}/access`, "PUT", {
+  const set = await save(room, {
     grants: [grant(me, { write: false, upload: false })],
   });
+  asMember();
   expect(set.status).toBe(204);
   const refused = await server.browser.post(`/api/threads/${thread}/messages`, {
     bodyMd: "Salut",
@@ -134,33 +146,29 @@ test("a person made read-only reads but cannot write nor send files", async () =
 
 test("rights that would lock the author out are refused, nothing changes", async () => {
   const { room, me } = await setUp();
-  asMember();
-  await send(`/api/rooms/${room}/access`, "PUT", {
+  await save(room, {
     grants: [
       grant(me, { manage: true }),
       {
         kind: "role",
         id: "agent",
-        view: true,
         write: true,
         upload: true,
         manage: false,
       },
     ],
   });
-  const lock = await send(`/api/rooms/${room}/access`, "PUT", {
+  asMember();
+  const lock = await save(room, {
     grants: [grant(me, { manage: false })],
   });
   expect(lock.status).toBe(400);
-  const stillThere = roomAccessSchema.parse(
-    await (await server.browser.get(`/api/rooms/${room}/access`)).json(),
-  );
-  expect(stillThere.grants).toHaveLength(2);
+  expect((await settingsOf(room)).grants).toHaveLength(2);
 });
 
 test("a grant for someone who is not in the workspace is refused", async () => {
   const { room } = await setUp();
-  const refused = await send(`/api/rooms/${room}/access`, "PUT", {
+  const refused = await save(room, {
     grants: [grant(newId(), {})],
   });
   expect(refused.status).toBe(404);
@@ -168,19 +176,21 @@ test("a grant for someone who is not in the workspace is refused", async () => {
 
 test("agents of a role may be kept from writing in the room", async () => {
   const { room, thread, me } = await setUp();
-  await send(`/api/rooms/${room}/access`, "PUT", {
+  const silent = {
     grants: [
-      grant(me, {}),
       {
         kind: "role",
         id: "agent",
-        view: true,
         write: false,
         upload: false,
         manage: false,
       },
     ],
-  });
+  };
+  // The one that answers must be able to: the page says so, saving nothing.
+  expect((await save(room, silent)).status).toBe(400);
+  const saved = await save(room, { ...silent, principal: null });
+  expect(saved.status).toBe(204);
   await server.browser.post(`/api/threads/${thread}/messages`, {
     bodyMd: "Salut",
   });
@@ -216,8 +226,7 @@ test("an agent changes rooms only with the right, and keeps those it makes", asy
   expect(renamed).toMatchObject({ failed: false });
 
   const readOnly = {
-    who: "role:member",
-    view: true,
+    who: "humans",
     write: false,
     upload: false,
     manage: false,
@@ -225,14 +234,16 @@ test("an agent changes rooms only with the right, and keeps those it makes", asy
   // Handing out rights must not take the agent's own management away.
   const locked = roomTool(where, "set_room_access", {
     room: "Veille 2",
+    enter: null,
     grants: [readOnly],
   });
   expect(locked).toMatchObject({ failed: true });
   const opened = roomTool(where, "set_room_access", {
     room: "Veille 2",
+    enter: ["@minou"],
     grants: [
       readOnly,
-      { who: "@minou", view: true, write: true, upload: true, manage: true },
+      { who: "@minou", write: true, upload: true, manage: true },
     ],
   });
   expect(opened).toMatchObject({ failed: false });

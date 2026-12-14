@@ -1,9 +1,5 @@
 import { z } from "zod";
-import {
-  agentHeartbeatSchema,
-  handleSchema,
-  manageReportsSchema,
-} from "./agent.ts";
+import { agentHeartbeatSchema, handleSchema } from "./agent.ts";
 
 /**
  * What a human grants an agent around the org chart (D-082, D-087); its place
@@ -12,7 +8,6 @@ import {
 export const agentHierarchySchema = z.strictObject({
   directLine: handleSchema.nullable(),
   heartbeat: agentHeartbeatSchema.nullable(),
-  manageReports: manageReportsSchema.nullable(),
   /** It launches its goals without asking a human (D-232). */
   launchGoals: z.boolean().default(false),
 });

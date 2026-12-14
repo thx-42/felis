@@ -71,6 +71,11 @@ function LayoutSidebar(props: {
   );
 }
 
+/** One's own settings, a workspace's or a room's. */
+const isSettings = (pathname: string) =>
+  pathname === "/settings" ||
+  /^\/w\/[^/]+\/(rooms\/[^/]+\/)?settings$/.test(pathname);
+
 export function AppLayout() {
   const address = useRouterState({
     select: (state) => state.location.pathname,
@@ -83,13 +88,13 @@ export function AppLayout() {
   usePresenceBeat();
   const href = useRouterState({ select: (state) => state.location.href });
   useEffect(() => {
-    if (address !== "/settings") rememberPage(href);
+    if (!isSettings(address)) rememberPage(href);
   }, [address, href]);
   return (
     <NewAgentProvider>
       <DesktopFrame userId={me.data?.user.id}>
         {/* The settings and the device approval take the whole screen. */}
-        {pathname === "/settings" || pathname === "/device" ? (
+        {isSettings(pathname) || pathname === "/device" ? (
           <Outlet />
         ) : (
           <LayoutShell pathname={pathname} />

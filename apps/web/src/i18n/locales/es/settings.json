@@ -49,10 +49,7 @@
     "notifications": "Notificaciones",
     "chat": "Mi gato",
     "providers": "Proveedores",
-    "computers": "Ordenadores",
-    "mcp": "Herramientas (MCP)",
     "sensors": "Sensores",
-    "resources": "Proyectos y recursos",
     "machines": "Servidor y máquinas",
     "mac": "Este Mac",
     "voice": "Voz",
@@ -62,10 +59,9 @@
   },
   "groups": {
     "account": "Mi cuenta",
-    "workspace": "Espacio de trabajo",
     "instance": "Instancia",
     "app": "Esta app",
-    "workspaceNamed": "Espacio de trabajo {{name}}"
+    "own": "Mi espacio"
   },
   "screen": {
     "navLabel": "Ajustes",
@@ -186,12 +182,11 @@
     "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
-    "title": "Proveedores",
-    "titleNamed": "Proveedores · {{name}}",
     "add": "+ Añadir",
     "empty": "Aún no hay proveedores: usa «+ Añadir» para empezar.",
     "cap": "Límite",
-    "usage": "Este mes"
+    "usage": "Este mes",
+    "models": "Modelos"
   },
   "quotaBar": {
     "session": "Sesión de 5 horas",
@@ -226,8 +221,6 @@
     "noChatgptToLogout": "No hay ninguna suscripción de ChatGPT de la que cerrar sesión."
   },
   "sensors": {
-    "title": "Sensores",
-    "titleIn": "Sensores de {{name}}",
     "empty": "Aún no hay ningún sensor.",
     "new": "Añadir un sensor",
     "kind": "Tipo",
@@ -279,7 +272,8 @@
     "messages_other": "Conectado: {{count}} mensajes en el buzón.",
     "calendars": "Conectado: {{names}}.",
     "hookUrl": "Dirección: {{url}}",
-    "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar."
+    "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar.",
+    "connected": "Sensores conectados"
   },
   "messages": {
     "title": "Mensajes",
@@ -403,7 +397,7 @@
     "boat": {
       "newProject": "Crear un proyecto",
       "perProject": "Con boat.dev, cada proyecto tiene su propia VM: se crea con el proyecto, se inicia con él y solo se factura mientras está en marcha.",
-      "howTo": "Añade una cuenta de boat.dev en Ajustes › Proveedores y elígela como máquina al crear un proyecto.",
+      "howTo": "Añade una cuenta de boat.dev en Ajustes del espacio de trabajo › Proveedores y elígela como máquina al crear un proyecto.",
       "group": "VM de proyectos de boat.dev",
       "groupNote": "Cada una pertenece a un solo proyecto, que la inicia y la detiene.",
       "count_one": "{{count}} VM",
@@ -577,7 +571,6 @@
   },
   "vm": {
     "title": "Máquinas",
-    "titleNamed": "Máquinas · {{name}}",
     "add": "Añadir una cuenta",
     "empty": "Sin cuenta de proveedor: añade Hetzner Cloud, DigitalOcean o boat.dev para alquilar máquinas.",
     "delete": "Eliminar",
@@ -605,7 +598,7 @@
     },
     "account": "Cuenta",
     "accountOption": "{{name}} ({{kind}})",
-    "noServerAccount": "No hay ninguna cuenta de Hetzner Cloud o DigitalOcean en este espacio de trabajo: añade una en Ajustes › Proveedores.",
+    "noServerAccount": "No hay ninguna cuenta de Hetzner Cloud o DigitalOcean en este espacio de trabajo: añade una en Ajustes del espacio de trabajo › Proveedores.",
     "sshKey": "Clave SSH de la bóveda",
     "create": "Crear la máquina",
     "creating": "Creando el servidor…",

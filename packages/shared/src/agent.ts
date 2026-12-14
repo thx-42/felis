@@ -87,7 +87,10 @@ export const agentHeaderSchema = z.strictObject({
   reportsTo: handleSchema.optional(),
   /** Power zone: a human it may reach directly when it is urgent. */
   directLine: handleSchema.optional(),
-  /** Power zone: it may manage the agents whose chain leads to it. */
+  /**
+   * What its team now holds (D-244): read once at start-up, then taken out of
+   * the file.
+   */
   manageReports: manageReportsSchema.optional(),
   /** Power zone: it launches its goals without asking a human (D-232). */
   launchGoals: z.literal(true).optional(),

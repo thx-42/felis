@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { member, orgPlace } from "../db/schema.ts";
+import { member, orgPlace, roleMember } from "../db/schema.ts";
 import { setPlace } from "./org-store.ts";
 
 /**
@@ -15,6 +15,7 @@ export function leaveOrg(db: Database, agentId: string): void {
     .all();
   db.transaction(() => {
     for (const seat of seats) {
+      db.delete(roleMember).where(eq(roleMember.memberId, seat.id)).run();
       const boss =
         db
           .select({ id: orgPlace.reportsToMemberId })

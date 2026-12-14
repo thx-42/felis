@@ -1,15 +1,15 @@
 import { z } from "zod";
 
-/** The settings' pages in the menu, grouped as in the v1.1 mockup (D-143). */
+/**
+ * One's own settings, in the menu's order (D-143). "own" is one's own space; what
+ * belongs to a workspace is in its settings (D-244).
+ */
 export const settingsSections = [
   { id: "profile", group: "account" },
   { id: "security", group: "account" },
   { id: "preferences", group: "account" },
-  { id: "providers", group: "workspace" },
-  { id: "computers", group: "workspace" },
-  { id: "mcp", group: "workspace" },
-  { id: "sensors", group: "workspace" },
-  { id: "resources", group: "workspace" },
+  { id: "providers", group: "own" },
+  { id: "sensors", group: "own" },
   { id: "machines", group: "instance" },
   { id: "mac", group: "app" },
   { id: "voice", group: "app" },
@@ -46,12 +46,6 @@ export function menuSection(section: SettingsSection): SettingsSection {
 /** The page's search: which section to show. */
 export const meSearchSchema = z.object({
   section: settingsSectionSchema.optional().catch(undefined),
-  /** How an MCP authorization ended, and for which server. */
-  result: z
-    .enum(["connected", "failed", "expired"])
-    .optional()
-    .catch(undefined),
-  server: z.string().max(64).optional().catch(undefined),
   /** How connecting Google Calendar ended. */
   google: z
     .enum(["connected", "refused", "expired"])
@@ -63,25 +57,19 @@ export type SettingsPage =
   | "account"
   | "chat"
   | "providers"
-  | "computers"
-  | "mcp"
   | "sensors"
-  | "resources"
   | "machines"
   | "mac"
   | "voice"
   | "updates";
 
-/** Which page a section lives on: account, cat, providers, MCP… */
+/** Which page a section lives on: account, cat, providers… */
 export function settingsPage(search: unknown): SettingsPage {
   const section = meSearchSchema.parse(search ?? {}).section ?? "profile";
   if (
     section === "chat" ||
     section === "providers" ||
-    section === "computers" ||
-    section === "mcp" ||
     section === "sensors" ||
-    section === "resources" ||
     section === "machines" ||
     section === "mac" ||
     section === "voice" ||

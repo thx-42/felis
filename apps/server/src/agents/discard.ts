@@ -13,7 +13,7 @@ import {
 import { AppError } from "../errors.ts";
 import type { RunService } from "../runs/service.ts";
 import { readAgentFile } from "./agent-store.ts";
-import { loadAgentForUser } from "./create-agent.ts";
+import { loadAgentToChange } from "./create-agent.ts";
 
 /** Its private conversations. A room it led stays, leaderless: it is the workspace's. */
 function channelsOf(db: Database, memberIds: string[]): string[] {
@@ -61,7 +61,7 @@ export async function discardNewborn(
   userId: string,
   agentId: string,
 ): Promise<void> {
-  const row = loadAgentForUser(db, userId, agentId);
+  const row = loadAgentToChange(db, userId, agentId);
   const file = await readAgentFile(row.filePath);
   if (!file.header.nascent) {
     throw new AppError("ALREADY_BORN", "agents:errors.alreadyBorn");

@@ -2,8 +2,9 @@ import type { CreateGroup, OrgGroup, UpdateGroup } from "@felis/shared";
 import { and, eq, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { agentGroup, orgPlace } from "../db/schema.ts";
+import { agentGroup, orgPlace, roomGrant } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { handToChief } from "../roles/hand-to-chief.ts";
 import {
   checkNoLoop,
   chiefNotInGroup,
@@ -48,17 +49,21 @@ export function createGroup(
       .where(eq(agentGroup.workspaceId, workspaceId))
       .all()
       .reduce((max, row) => Math.max(max, row.position), -1);
-    const row: GroupRow = {
-      id: newId(),
-      workspaceId,
-      name: input.name,
-      color: input.color,
-      chiefMemberId: null,
-      position: highest + 1,
-      createdAt: new Date(),
-    };
-    db.insert(agentGroup).values(row).run();
-    return toGroup(row);
+    const id = newId();
+    db.insert(agentGroup)
+      .values({
+        id,
+        workspaceId,
+        name: input.name,
+        color: input.color,
+        position: highest + 1,
+        chiefCreates: "ask",
+        chiefUpdates: "ask",
+        chiefDeletes: "ask",
+        createdAt: new Date(),
+      })
+      .run();
+    return toGroup(requireGroup(db, workspaceId, id));
   });
 }
 
@@ -139,10 +144,19 @@ export function deleteGroup(
   groupId: string,
 ): void {
   db.transaction(() => {
-    requireGroup(db, workspaceId, groupId);
+    handToChief(db, requireGroup(db, workspaceId, groupId));
     db.update(orgPlace)
       .set({ groupId: null })
       .where(eq(orgPlace.groupId, groupId))
+      .run();
+    // Rooms name a role without a foreign key: their rows go with it.
+    db.delete(roomGrant)
+      .where(
+        and(
+          eq(roomGrant.subjectKind, "group"),
+          eq(roomGrant.subjectId, groupId),
+        ),
+      )
       .run();
     db.delete(agentGroup).where(eq(agentGroup.id, groupId)).run();
   });

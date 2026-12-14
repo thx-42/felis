@@ -82,19 +82,35 @@ export async function saveChanges(page: Page): Promise<void> {
   await gone(page.getByText("Tu as des modifications non enregistrées."));
 }
 
+/** From a conversation, the gear beside the workspace's name, then a page. */
+export async function openWorkspaceSettings(
+  world: { page: Page; server: { origin: string } },
+  section: string,
+): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await page
+    .getByRole("link", { name: "Paramètres du workspace", exact: true })
+    .click();
+  await page.getByRole("link", { name: section, exact: true }).click();
+  await page.getByRole("heading", { name: section, level: 1 }).waitFor();
+}
+
+const inSettings = (url: URL) => url.pathname.endsWith("/settings");
+
 /** Closes the settings with Échap, once nothing is left unsaved. */
 export async function closeSettings(page: Page): Promise<void> {
   for (
     let attempt = 0;
-    attempt < 3 && new URL(page.url()).pathname === "/settings";
+    attempt < 3 && inSettings(new URL(page.url()));
     attempt += 1
   ) {
     await page.keyboard.press("Escape");
     await page
-      .waitForURL((url) => url.pathname !== "/settings", { timeout: 3000 })
+      .waitForURL((url) => !inSettings(url), { timeout: 3000 })
       .catch(() => undefined);
   }
-  if (new URL(page.url()).pathname === "/settings")
+  if (inSettings(new URL(page.url())))
     throw new Error("Les paramètres ne se ferment pas.");
 }
 

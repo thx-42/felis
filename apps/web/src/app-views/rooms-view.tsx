@@ -2,6 +2,7 @@ import type { Sidebar, Workspace } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { WorkspaceSettingsButton } from "../manage/settings-link.tsx";
 import { Select } from "../ui/select.tsx";
 import { SpaceLinks } from "../workflows/space-links.tsx";
 import { AddWorkspace } from "./add-workspace.tsx";
@@ -44,6 +45,10 @@ export function RoomsView({
             className="text-md font-semibold"
           />
         </div>
+        <WorkspaceSettingsButton
+          workspaceId={workspaceId}
+          className="icon-btn !size-[var(--touch)] flex-none"
+        />
         <CreateMenu workspaceId={workspaceId} />
         <AddWorkspace className="icon-btn !size-[var(--touch)] flex-none text-accent" />
       </div>

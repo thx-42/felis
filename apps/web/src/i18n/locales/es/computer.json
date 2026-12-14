@@ -60,7 +60,6 @@
   },
   "computers": {
     "title": "Ordenadores",
-    "titleNamed": "Ordenadores · {{name}}",
     "add": "Añadir",
     "empty": "Ningún ordenador por ahora.",
     "number": "Ordenador {{number}}",

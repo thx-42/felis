@@ -54,7 +54,7 @@ export function closedRoomOf(
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(eq(thread.id, threadId))
     .get();
-  return row && isClosedRoom(db, row.channel) ? row.channel.id : null;
+  return row && isClosedRoom(row.channel) ? row.channel.id : null;
 }
 
 export function insertGoal(db: Database, input: NewGoal): GoalRow {

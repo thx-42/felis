@@ -1,15 +1,15 @@
 import { useSearch } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
-import { useMe } from "../../onboarding/queries.ts";
-import { errorText } from "../errors.ts";
 import { AddServer } from "./add-server.tsx";
 import { ConnectedServers } from "./connected-servers.tsx";
 
 /** What the authorization page's return said. */
 function Outcome() {
   const { t } = useTranslation("mcp");
-  const { result, server = "" } = useSearch({ from: "/app/settings" });
+  const { result, server = "" } = useSearch({
+    from: "/app/w/$workspaceId/settings",
+  });
   if (!result) return null;
   return (
     <p
@@ -24,30 +24,13 @@ function Outcome() {
   );
 }
 
-/** "MCP": for each workspace, its servers and who may use them. */
-export function McpPage() {
-  const { t } = useTranslation("mcp");
-  const me = useMe();
-  const workspaces = me.data?.workspaces ?? [];
+/** "MCP": the workspace's servers and who may use them. */
+export function McpPage({ workspaceId }: { workspaceId: string }) {
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex max-w-[760px] flex-col gap-7">
       <Outcome />
-      {me.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(me.error)}
-        </p>
-      ) : null}
-      {workspaces.map((workspace) => (
-        <div key={workspace.id} className="flex flex-col gap-7">
-          <h2 className="h1 px-1">
-            {workspaces.length > 1
-              ? t("page.titleNamed", { name: workspace.name })
-              : t("page.title")}
-          </h2>
-          <ConnectedServers workspaceId={workspace.id} />
-          <AddServer workspaceId={workspace.id} />
-        </div>
-      ))}
+      <ConnectedServers workspaceId={workspaceId} />
+      <AddServer workspaceId={workspaceId} />
     </div>
   );
 }

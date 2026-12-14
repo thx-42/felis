@@ -7,7 +7,7 @@
     "fileMentionInvalid": "Un archivo mencionado no existe en este espacio de trabajo. Elígelo de la lista que ofrece #.",
     "memberMentionInvalid": "Un miembro mencionado no está en este espacio de trabajo. Elige uno de la lista que ofrece @.",
     "memberNotFound": "Miembro no encontrado.",
-    "answeringAgentNotInRoom": "El agente que responde debe tener acceso a la sala.",
+    "answeringAgentNotInRoom": "El agente que responde debe ver la sala y poder escribir en ella.",
     "pageSendLength": "Una página envía un texto de 1 a {{max}} caracteres mediante felis.send(text).",
     "noInterface": "Este mensaje no tiene interfaz. Recarga el hilo.",
     "messageNotFound": "Mensaje no encontrado.",
@@ -32,8 +32,9 @@
     "deleteManagersOnly": "Solo quienes gestionan esta sala pueden eliminar lo que otros han escrito en ella.",
     "roomNoFiles": "No puedes enviar archivos en esta sala.",
     "roomNoManage": "No puedes modificar esta sala.",
-    "grantSubjectNotFound": "Una persona, agente, grupo o rol de la lista no existe en este workspace.",
-    "grantsLockOut": "Estos permisos te quitarían la posibilidad de gestionar esta sala: consérvala para ti o para un grupo al que perteneces."
+    "grantSubjectNotFound": "Una persona, un agente o un rol de la lista no existe en este espacio de trabajo.",
+    "grantsLockOut": "Estos ajustes te quitarían la gestión de esta sala: consérvala para ti o para un rol que tengas.",
+    "grantSubjectAbove": "No puedes cambiar los permisos de un rol o de un miembro situado por encima de ti."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

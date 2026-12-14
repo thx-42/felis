@@ -41,6 +41,8 @@ export type AgentAction =
   | "agent.update"
   | "agent.retire"
   | "agent.message"
+  /** Gives a role to a member, or takes it back (D-244). */
+  | "role.give"
   /** Sets a goal to itself, to an agent under it or to its group (D-232). */
   | "goal.set"
   /** Suggests one to an agent that is not under it. */

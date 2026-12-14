@@ -21,9 +21,15 @@ type Deps = {
   fetch?: typeof fetch | undefined;
 };
 
-function back(context: Context<SessionEnv>, result: string) {
+/** The front sends one's own space on to one's own settings. */
+function back(
+  context: Context<SessionEnv>,
+  result: string,
+  workspaceId?: string,
+) {
   const search = new URLSearchParams({ section: "sensors", google: result });
-  return context.redirect(`/settings?${search}`);
+  const page = workspaceId ? `/w/${workspaceId}/settings` : "/settings";
+  return context.redirect(`${page}?${search}`);
 }
 
 /** Connecting Google Calendar and Gmail with the human's own OAuth client (D-103). */
@@ -77,13 +83,13 @@ export function googleCalendarRoutes(deps: Deps) {
         return back(context, "expired");
       }
       const code = context.req.query("code");
-      if (!code) return back(context, "refused");
+      if (!code) return back(context, "refused", found.workspaceId);
       try {
         await signIns.finish(found, code);
       } catch (error) {
         if (!(error instanceof AppError)) throw error;
-        return back(context, "refused");
+        return back(context, "refused", found.workspaceId);
       }
-      return back(context, "connected");
+      return back(context, "connected", found.workspaceId);
     });
 }

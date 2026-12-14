@@ -6,6 +6,7 @@ import {
   button,
   closeSettings,
   openAgentPage,
+  openWorkspaceSettings,
   picks,
   saveChanges,
   sees,
@@ -17,10 +18,7 @@ import type { World } from "./world.ts";
 /** Slice 3, journey 1: ChatGPT connected with a code, quotas shown. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
-  // The gear at the bottom left opens the settings.
-  await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Paramètres" }).click();
-  await page.getByRole("link", { name: "Fournisseurs", exact: true }).click();
+  await openWorkspaceSettings(world, "Fournisseurs");
   await button(page, "+ Ajouter").first().click();
   await page.getByRole("button", { name: /Codex/ }).click();
   await button(page, "Se connecter").click();

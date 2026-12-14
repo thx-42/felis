@@ -18,7 +18,7 @@ export function closedRoomOf(
   threadId: string | undefined,
 ): string | undefined {
   const room = threadId ? threadPlace(db, threadId)?.channel : undefined;
-  return room && isClosed(db, room) ? room.id : undefined;
+  return room && isClosed(room) ? room.id : undefined;
 }
 
 /** Whether a memory may be recalled in this conversation. */

@@ -1,7 +1,5 @@
 {
   "page": {
-    "title": "MCP",
-    "titleNamed": "MCP · {{name}}",
     "connected": "“{{server}}”已连接。",
     "failed": "连接“{{server}}”失败。请检查客户端 ID 和密钥，然后重试。",
     "expired": "此连接请求已过期。请再次点击“连接”。"

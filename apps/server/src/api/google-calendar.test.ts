@@ -68,7 +68,7 @@ test("signs in with Google and keeps only references in the sensor", async () =>
   );
   const response = await back("code-from-google");
   expect(response.headers.get("location")).toBe(
-    "/settings?section=sensors&google=connected",
+    `/w/${workspaceId}/settings?section=sensors&google=connected`,
   );
   expect(asked[0]?.get("code")).toBe("code-from-google");
   expect(asked[0]?.get("client_secret")).toBe("GOCSPX-secret");

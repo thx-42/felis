@@ -24,10 +24,11 @@ import {
 } from "../mcp/registry.ts";
 import { serverStatuses } from "../mcp/status.ts";
 import { addServers, listServers, removeServer } from "../mcp/store.ts";
+import { requireSettings } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
 import { mcpCatalogRoutes } from "./mcp-catalog.ts";
 import { mcpConnectRoutes } from "./mcp-connect.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type Vault = ReturnType<typeof createVault>;
@@ -41,7 +42,7 @@ function requiredParam(context: McpContext, name: string): string {
 
 function memberWorkspace(db: Database, context: McpContext): string {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireSettings(db, context, workspaceId);
   return workspaceId;
 }
 

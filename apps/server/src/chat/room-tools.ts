@@ -1,17 +1,18 @@
-import { type Locale, roomNameSchema } from "@felis/shared";
+import type { Locale } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { groupOf, memberOf } from "../board/board-tool-people.ts";
+import { memberOf } from "../board/board-tool-people.ts";
 import type { Database } from "../db/database.ts";
 import { channel, roomCategory } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
+import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { readRoleBook } from "../roles/role-book.ts";
 import { rightsOf } from "./access.ts";
-import { setRoomAccess } from "./room-access.ts";
-import { setGrants } from "./room-grants.ts";
 import { isRoom } from "./room-kind.ts";
+import { setRoomAccess } from "./room-settings.ts";
+import { roomInputs } from "./room-tool-specs.ts";
 import { createRoom, editRoom, moveRoom } from "./rooms.ts";
 
 export const roomToolNames = [
@@ -33,79 +34,6 @@ const actions: Record<string, AgentAction> = {
   move_room: "room.write",
   set_room_access: "room.write",
 };
-
-const text = (locale: Locale, key: string) =>
-  translate(locale, `runs:tools.${key}` as TextKey);
-
-function inputs(locale: Locale) {
-  const ref = z
-    .string()
-    .trim()
-    .min(1)
-    .max(100)
-    .describe(text(locale, "roomRef"));
-  const category = z
-    .string()
-    .trim()
-    .max(100)
-    .nullable()
-    .describe(text(locale, "roomCategory"));
-  const handle = z.string().trim().min(1).max(64);
-  const grant = z.object({
-    who: z.string().trim().min(1).max(100).describe(text(locale, "roomWho")),
-    view: z.boolean(),
-    write: z.boolean(),
-    upload: z.boolean(),
-    manage: z.boolean(),
-  });
-  return {
-    list_rooms: z.object({}),
-    create_room: z.object({
-      name: roomNameSchema,
-      category: category.optional(),
-      principal: handle.optional(),
-    }),
-    update_room: z.object({
-      room: ref,
-      name: roomNameSchema.optional(),
-      description: z.string().max(300).optional(),
-      principal: handle.optional(),
-    }),
-    move_room: z.object({
-      room: ref,
-      category,
-      before: z.string().trim().max(100).nullable().optional(),
-    }),
-    set_room_access: z.object({
-      room: ref,
-      grants: z.array(grant).max(100).describe(text(locale, "roomGrants")),
-    }),
-  };
-}
-
-const specs = perLocale((locale: Locale) => {
-  const schema = inputs(locale);
-  const keys = {
-    list_rooms: "roomList",
-    create_room: "roomCreate",
-    update_room: "roomUpdate",
-    move_room: "roomMove",
-    set_room_access: "roomAccessTool",
-  } as const;
-  return Object.fromEntries(
-    Object.entries(keys).map(([name, key]) => [
-      name,
-      {
-        description: text(locale, key),
-        inputSchema: schema[name as keyof typeof schema],
-      },
-    ]),
-  ) as Record<string, { description: string; inputSchema: z.ZodType }>;
-});
-
-export function roomToolSpecs(locale: Locale) {
-  return specs[locale];
-}
 
 function roomOf(where: Where, ref: string) {
   const rooms = where.db
@@ -140,18 +68,42 @@ function principalOf(where: Ready, handle: string | undefined): string {
     : memberOf(where, handle).id;
 }
 
-/** "@handle", "group:name" or "role:agent", as the subject of a grant. */
+const everyones: Record<string, string> = {
+  everyone: "everyone",
+  humans: "member",
+  agents: "agent",
+};
+
+function roleNamed({ db, workspaceId }: Ready, name: string): string {
+  const wanted = name.trim().toLowerCase();
+  const found = readRoleBook(db, workspaceId).roles.find(
+    (role) => role.name.toLowerCase() === wanted,
+  );
+  if (!found) throw new AppError("NOT_FOUND", "api:errors.roleUnknown");
+  return found.id;
+}
+
+/** "@handle", "role:name", "everyone", "humans" or "agents". */
 function subjectOf(where: Ready, who: string) {
+  const all = everyones[who.toLowerCase()];
+  if (all) return { kind: "role" as const, id: all };
   if (who.startsWith("role:")) {
-    return { kind: "role" as const, id: who.slice(5).trim() };
-  }
-  if (who.startsWith("group:")) {
-    return { kind: "group" as const, id: groupOf(where, who.slice(6)).id };
+    return { kind: "group" as const, id: roleNamed(where, who.slice(5)) };
   }
   return { kind: "member" as const, id: memberOf(where, who).id };
 }
 
-const everything = { view: true, write: true, upload: true, manage: true };
+/** Who enters a private room; everyone named at once opens it. */
+function entryOf(where: Ready, enter: string[] | null) {
+  if (enter === null) return null;
+  const subjects = enter.map((who) => subjectOf(where, who));
+  if (subjects.some((one) => one.kind === "role")) {
+    throw new AppError("INVALID_REQUEST", "chat:errors.grantSubjectNotFound");
+  }
+  const ids = (kind: "member" | "group") =>
+    subjects.filter((one) => one.kind === kind).map((one) => one.id);
+  return { memberIds: ids("member"), roleIds: ids("group") };
+}
 
 function list(where: Ready): string {
   const rooms = where.db
@@ -171,7 +123,7 @@ function list(where: Ready): string {
 
 function create(
   where: Ready,
-  input: z.infer<ReturnType<typeof inputs>["create_room"]>,
+  input: z.infer<ReturnType<typeof roomInputs>["create_room"]>,
 ) {
   const { db, workspaceId, locale } = where;
   const created = createRoom(
@@ -184,10 +136,6 @@ function create(
       principalAgentMemberId: principalOf(where, input.principal),
     },
   );
-  // The maker keeps the room it made.
-  setGrants(db, created.id, [
-    { kind: "member", id: where.agentMemberId, ...everything },
-  ]);
   return translate(locale, "runs:model.rooms.created", {
     name: input.name,
     id: created.id,
@@ -196,7 +144,7 @@ function create(
 
 function update(
   where: Ready,
-  input: z.infer<ReturnType<typeof inputs>["update_room"]>,
+  input: z.infer<ReturnType<typeof roomInputs>["update_room"]>,
 ) {
   const room = roomOf(where, input.room);
   editRoom(where.db, { memberId: where.agentMemberId }, room.id, {
@@ -213,7 +161,7 @@ function update(
 
 function move(
   where: Ready,
-  input: z.infer<ReturnType<typeof inputs>["move_room"]>,
+  input: z.infer<ReturnType<typeof roomInputs>["move_room"]>,
 ) {
   const room = roomOf(where, input.room);
   moveRoom(where.db, { memberId: where.agentMemberId }, room.id, {
@@ -227,7 +175,7 @@ function move(
 
 function access(
   where: Ready,
-  input: z.infer<ReturnType<typeof inputs>["set_room_access"]>,
+  input: z.infer<ReturnType<typeof roomInputs>["set_room_access"]>,
 ) {
   const room = roomOf(where, input.room);
   const grants = input.grants.map(({ who, ...rights }) => ({
@@ -235,6 +183,7 @@ function access(
     ...rights,
   }));
   setRoomAccess(where.db, { memberId: where.agentMemberId }, room.id, {
+    entry: entryOf(where, input.enter),
     grants,
   });
   return translate(where.locale, "runs:model.rooms.accessSet", {
@@ -243,7 +192,7 @@ function access(
 }
 
 function run(where: Ready, name: string, raw: unknown): string {
-  const schema = inputs(where.locale);
+  const schema = roomInputs(where.locale);
   if (name === "list_rooms") return list(where);
   if (name === "create_room")
     return create(where, schema.create_room.parse(raw));

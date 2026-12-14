@@ -20,6 +20,7 @@ const labels = {
   agents: "Agents",
   settings: "Paramètres",
   settingsSections: {},
+  workspaceSections: {},
   agentTabs: {},
 } as unknown as SearchLabels;
 const entries = searchEntries(

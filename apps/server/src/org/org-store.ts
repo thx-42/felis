@@ -4,6 +4,7 @@ import type { Database } from "../db/database.ts";
 import { agentGroup, member, orgPlace } from "../db/schema.ts";
 import {
   checkNoLoop,
+  groupUnknown,
   placeOf,
   putPlace,
   requireAgentSeat,
@@ -61,7 +62,9 @@ export function readOrg(db: Database, workspaceId: string): Org {
   const groups = db
     .select()
     .from(agentGroup)
-    .where(eq(agentGroup.workspaceId, workspaceId))
+    .where(
+      and(eq(agentGroup.workspaceId, workspaceId), eq(agentGroup.team, true)),
+    )
     .orderBy(asc(agentGroup.position), asc(agentGroup.id))
     .all()
     .map(toGroup);
@@ -98,6 +101,8 @@ export function setPlace(
       input.groupId === null
         ? undefined
         : requireGroup(db, workspaceId, input.groupId);
+    // A plain role has no place in the chart: it is given, not sat in.
+    if (group?.team === false) throw groupUnknown();
     leaveOldGroup(db, memberId, input.groupId);
     let reportsTo = input.reportsTo;
     if (group?.chiefMemberId === null) {

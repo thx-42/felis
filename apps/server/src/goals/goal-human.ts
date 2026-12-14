@@ -9,6 +9,7 @@ import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { assertUnlocked } from "../roles/role-guard.ts";
 import { placeGoalCard } from "./goal-card.ts";
 import { type InCharge, inChargeOf } from "./goal-people.ts";
 import {
@@ -100,6 +101,7 @@ export async function launchAlways(
   if (row.status !== "approval") throw notNow();
   const found = trustable(db, row, userId);
   if (!found) throw new AppError("FORBIDDEN", "goals:errors.notTrustable");
+  assertUnlocked(db, row.workspaceId, row.launcherMemberId ?? "");
   const file = await readAgentFile(found.path);
   await writeAgentFile(found.path, {
     ...file,

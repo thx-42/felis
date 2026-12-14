@@ -3536,3 +3536,29 @@ plus tard, pour financer le projet.
   Avant d'accepter une contribution extérieure, il faut un accord de contribution (CLA) qui le permette encore. Les
   dépendances AGPL et GPL restent exclues (règle 1) : elles interdiraient cette seconde licence.
 - **Limite** : une version publiée sous AGPL le reste ; un changement ne vaut que pour les suivantes.
+
+## D-244 — Rôles communs aux humains et aux agents, et paramètres sur une page (2026-12-14)
+
+Demande de Teo : des rôles comme sur Discord, cumulables et hiérarchisés, des équipes qu'on peut verrouiller, et les
+paramètres d'un salon et d'un workspace réunis chacun sur une page à onglets verticaux.
+
+- **Un rôle** remplace le groupe de l'organigramme : même table (`agent_group`), ouverte aux humains (`role_member`),
+  avec un rang et quatre droits : gérer le workspace, les agents, les rôles, tous les salons. Migration 0086.
+- **Hiérarchie** : on agit seulement sur ce qui est plus bas que son rôle le plus haut, et on ne donne jamais un droit
+  qu'on n'a pas. Le propriétaire est au-dessus de tous. Les règles pures sont dans `packages/shared` (`role-rules.ts`,
+  `room-rules.ts`) : le serveur les applique, l'interface s'en sert pour montrer ce qui est possible et pourquoi.
+- **Une équipe est un rôle** avec un chef et un cadre dans l'organigramme ; un agent est dans une seule équipe. Le chef
+  ne change que les agents de son équipe, selon trois réglages (créer, modifier, supprimer : seul, avec accord, non).
+  Les autres membres ne gèrent aucun agent, sauf si un autre de leurs rôles en donne le droit.
+- **Cadenas** : l'équipe ne change plus, même pour son chef. Seul le propriétaire le ferme et l'ouvre.
+- **Agents** : leurs actions passent toujours par `authorize()`, qui applique les mêmes règles.
+- **Salons** : l'accès se donne à des rôles ou à des personnes. Pour les permissions, la ligne de la personne
+  l'emporte, sinon celles de ses rôles s'additionnent, sinon celle de « Tout le monde ». La page d'un salon
+  s'enregistre d'un coup ; un rôle s'applique tout de suite.
+- **Adresses** : `/w/<ws>/settings` et `/w/<ws>/rooms/<salon>/settings`. Ordinateurs, outils, capteurs, ressources et
+  fournisseurs d'un workspace y sont ; les anciennes adresses des ordinateurs, des outils et des ressources y mènent.
+  L'espace personnel garde ses fournisseurs et ses capteurs dans les paramètres du compte.
+- **Reprise** : les groupes deviennent des équipes ; un chef qui gérait des agents sans groupe reçoit une équipe avec
+  les pouvoirs qu'il avait.
+- **Pas fait** : « Supprimer le workspace », présent sur la maquette. Le serveur ne sait pas encore le faire, et
+  effacer des données demande son propre travail (sauvegarde, projets, ordinateurs).

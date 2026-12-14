@@ -16,7 +16,8 @@ import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { artifactToolSpecs } from "../artifacts/artifact-specs.ts";
 import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
-import { roomToolNames, roomToolSpecs } from "../chat/room-tools.ts";
+import { roomToolSpecs } from "../chat/room-tool-specs.ts";
+import { roomToolNames } from "../chat/room-tools.ts";
 import {
   goalTeamToolNames,
   goalToolNames,
@@ -44,6 +45,7 @@ import {
   proposedProject,
   proposeProjectSpecs,
 } from "../projects/project-proposal.ts";
+import { roleToolName, roleToolSpecs } from "../roles/role-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
 import { plainCard } from "./card-build.ts";
@@ -184,6 +186,7 @@ export type ToolsOf = {
   spawner?: boolean | undefined;
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
+  manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -197,6 +200,7 @@ export function toolsFor({
   spawner,
   mac,
   goal,
+  manages,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -209,7 +213,8 @@ export function toolsFor({
     ...(projects ? projectToolSpecs(locale) : {}),
     ...(spawner ? proposeProjectSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
-    ...(header.manageReports ? chiefSpecs(locale) : {}),
+    ...(manages?.agents ? chiefSpecs(locale) : {}),
+    ...(manages?.roles ? roleToolSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
     ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
@@ -242,6 +247,7 @@ export function runsInLoop(name: string): boolean {
     "create_event",
     "delete_event",
     ...chiefToolNames,
+    roleToolName,
     ...memoryToolNames,
     secretToolName,
     ...libraryToolNames,

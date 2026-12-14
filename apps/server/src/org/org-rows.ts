@@ -11,6 +11,8 @@ export const memberUnknown = () =>
   new AppError("NOT_FOUND", "api:errors.orgMemberUnknown");
 export const loopRefused = () =>
   new AppError("INVALID_REQUEST", "api:errors.orgLoop");
+export const groupUnknown = () =>
+  new AppError("NOT_FOUND", "api:errors.orgGroupUnknown");
 export const chiefNotInGroup = () =>
   new AppError("INVALID_REQUEST", "api:errors.orgChiefNotInGroup");
 
@@ -42,7 +44,7 @@ export function requireGroup(
       and(eq(agentGroup.id, groupId), eq(agentGroup.workspaceId, workspaceId)),
     )
     .get();
-  if (!row) throw new AppError("NOT_FOUND", "api:errors.orgGroupUnknown");
+  if (!row) throw groupUnknown();
   return row;
 }
 

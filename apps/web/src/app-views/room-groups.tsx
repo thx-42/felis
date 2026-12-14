@@ -1,5 +1,6 @@
 import type { RoomCategory, Sidebar } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNewAgent } from "../birth/new-agent.tsx";
@@ -77,6 +78,7 @@ export function RoomGroups({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const [request, setRequest] = useState<RoomDialogRequest>();
+  const navigate = useNavigate();
   const mutation = useSidebarMutation<void>(workspaceId);
   const enter = useEnterThread(workspaceId);
   const temporary = useMutation({
@@ -87,6 +89,11 @@ export function RoomGroups({
     ask: setRequest,
     change: mutation.mutate,
     temporary: temporary.mutate,
+    settings: (roomId) =>
+      void navigate({
+        to: "/w/$workspaceId/rooms/$roomId/settings",
+        params: { workspaceId, roomId },
+      }),
   };
   const top = dropTarget({
     room: (id) =>

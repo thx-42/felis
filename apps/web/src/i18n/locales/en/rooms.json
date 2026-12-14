@@ -45,14 +45,6 @@
     "submit": "Rename",
     "name": "New name"
   },
-  "editRoom": {
-    "title": "Edit room",
-    "submit": "Save",
-    "name": "Room name",
-    "description": "Description",
-    "descriptionPlaceholder": "Description (optional)",
-    "agent": "Agent answering in it"
-  },
   "delete": {
     "title": {
       "room": "Delete room “{{name}}”?",
@@ -76,7 +68,6 @@
     "title": "Members",
     "humans": "Humans",
     "agents": "Agents",
-    "ungrouped": "No group",
     "chief": "Group chief",
     "empty": "No members yet."
   },
@@ -236,10 +227,8 @@
     "rename": "Rename",
     "remove": "Delete",
     "temporaryThread": "Temporary thread",
-    "edit": "Edit",
     "moveTo": "Move to",
-    "newRoomHere": "New room here",
-    "access": "Access"
+    "newRoomHere": "New room here"
   },
   "working": "is writing or thinking…",
   "muted": "Muted",
@@ -303,13 +292,6 @@
     "from": "From",
     "to": "To",
     "launchGoals": "Starts its goals without asking",
-    "manages": "May manage its reports",
-    "approvals": "Your approval is asked for:",
-    "approve": {
-      "create": "Creating",
-      "update": "Changing",
-      "delete": "Retiring"
-    },
     "save": "Save",
     "saved": "Saved",
     "history": "Change history",
@@ -340,7 +322,8 @@
       "chief": "Chief",
       "empty": "Drag agents here. The first one becomes the chief.",
       "delete": "Delete the group",
-      "makeChief": "♛ Chief"
+      "makeChief": "♛ Chief",
+      "all": "All settings"
     },
     "colors": {
       "blue": "Blue",
@@ -590,7 +573,6 @@
   },
   "face": {
     "title": "Workspace icon",
-    "submit": "Save",
     "use": "Use this",
     "hint": "Click to choose an image, a cat or an emoji.",
     "initials": "Initials",
@@ -600,25 +582,5 @@
     "pickImage": "Click to choose an image on your computer.",
     "otherEmoji": "Another emoji",
     "background": "Background colour"
-  },
-  "access": {
-    "title": "Access to “{{name}}”",
-    "help": "With no rule, everyone sees the room, writes in it and sends files; only humans manage it. A rule on a person or an agent wins over one on a role. The workspace owner always sees and manages every room, private ones included.",
-    "roles": "Roles",
-    "people": "People and agents",
-    "who": "Who",
-    "right": {
-      "view": "View",
-      "write": "Write",
-      "upload": "Files",
-      "manage": "Manage"
-    },
-    "role": {
-      "owner": "Owners",
-      "member": "Members",
-      "agent": "Agents"
-    },
-    "add": "Add a rule…",
-    "remove": "Remove"
   }
 }

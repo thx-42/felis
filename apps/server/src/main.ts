@@ -42,6 +42,7 @@ import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
 import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
+import { moveChiefPowersToTeams } from "./roles/chief-powers.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
 import { importAgentSecrets } from "./safe/import.ts";
@@ -199,6 +200,7 @@ try {
     onPosted: notices.spoke,
   });
   await moveReportsToSeats(db, logger);
+  await moveChiefPowersToTeams(db, logger);
   await seatCurrentAgents(db, logger);
   syncHeartbeats(db, logger, new Date());
   createScheduler({

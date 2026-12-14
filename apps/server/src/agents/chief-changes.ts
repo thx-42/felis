@@ -11,6 +11,9 @@ import { AppError } from "../errors.ts";
 import { leaveOrg } from "../org/leave-org.ts";
 import { setPlace } from "../org/org-store.ts";
 import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
+import { teamLedBy } from "../roles/agent-powers.ts";
+import { readRoleBook } from "../roles/role-book.ts";
+import { assertAgentUnlocked } from "../roles/role-guard.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { createAgent } from "./create-agent.ts";
@@ -71,12 +74,14 @@ async function createFrom(
   // What the chief wrote, which a human's form would not.
   const row = agentRow(where.db, created.id);
   await writeAgentFile(row.filePath, parseAgentFile(md));
-  // The report answers to its chief, in the chief's workspace (D-131).
+  // It joins its chief's team; made by another, it answers to its maker.
   const seat = seatAt(where.db, created.id, where.workspaceId);
   if (seat) {
+    const book = readRoleBook(where.db, where.workspaceId);
+    const groupId = teamLedBy(book, chiefMemberId)?.id ?? null;
     setPlace(where.db, where.workspaceId, seat.id, {
       reportsTo: chiefMemberId,
-      groupId: null,
+      groupId,
     });
   }
   return created.id;
@@ -119,6 +124,8 @@ async function apply(where: Where, change: Change): Promise<string> {
     return createFrom(where, change.after ?? "", change.chiefMemberId);
   }
   const row = agentRow(where.db, change.agentId);
+  // Locked since it was asked: the team stays as it is (D-244).
+  assertAgentUnlocked(where.db, row.id);
   if (change.kind === "retire") await setRetired(where, row, true);
   else await writeAgentFile(row.filePath, parseAgentFile(change.after ?? ""));
   return row.id;
@@ -214,6 +221,7 @@ export async function undoChange(
 ): Promise<void> {
   const change = changeIn(where, input.changeId, "applied");
   const row = agentRow(where.db, change.agentId);
+  assertAgentUnlocked(where.db, row.id);
   if (change.kind === "create") await setRetired(where, row, true);
   if (change.kind === "retire") await setRetired(where, row, false);
   if (change.kind === "update") {

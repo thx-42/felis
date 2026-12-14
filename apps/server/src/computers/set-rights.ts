@@ -2,6 +2,7 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { grantBrowser, workspaceAgents } from "../mcp/grants.ts";
+import { assertUnlocked } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
 import { allowedComputers } from "./rights.ts";
 import type { Computers } from "./service.ts";
@@ -41,8 +42,13 @@ export async function writeComputers(
   },
 ): Promise<void> {
   const file = await readAgentFile(input.path);
-  const { computer: had, computers: _previous, ...rest } = file.header;
+  const { computer: had, computers: before, ...rest } = file.header;
   const list = [...input.computers];
+  const same =
+    (had === true) === list.length > 0 &&
+    before?.length === list.length &&
+    list.every((id) => before?.includes(id));
+  if (!same) assertUnlocked(deps.db, input.workspaceId, input.memberId);
   await writeAgentFile(input.path, {
     ...file,
     header: {

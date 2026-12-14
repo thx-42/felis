@@ -86,7 +86,9 @@ test("connects with OAuth, keeping the tokens in the vault only", async () => {
     `${testOrigin}/api/mcp/oauth/callback`,
   );
   const location = await comeBack(url, oauth.approve(url));
-  expect(location).toBe("/settings?section=mcp&result=connected&server=notes");
+  expect(location).toBe(
+    `/w/${workspaceId}/settings?section=mcp&result=connected&server=notes`,
+  );
   const servers = await list();
   expect(servers).toMatchObject([
     { state: "connected", tools: [{ name: "echo" }] },

@@ -2,6 +2,7 @@ import {
   createWorkspaceSchema,
   type Me,
   type Workspace,
+  workspaceIdentitySchema,
   workspaceLookSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
@@ -15,9 +16,10 @@ import {
   saveWorkspaceAvatar,
 } from "../profile/workspace-avatar.ts";
 import { lendSpaceAccounts } from "../providers/lend.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import { ensureSpace, insertWorkspace, sharedWorkspaces } from "../spaces.ts";
 import { avatarLimit } from "./profile.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 function me(db: Database, userId: string): Me {
@@ -48,7 +50,7 @@ export function workspaceRoutes(db: Database, dataDir: string) {
     })
     .put("/workspaces/:ws/look", jsonBody(workspaceLookSchema), async (c) => {
       const workspaceId = c.req.param("ws");
-      requireMember(db, c.var.userId, workspaceId);
+      requireRight(db, c.var.userId, workspaceId, "workspace");
       db.update(workspace)
         .set(c.req.valid("json"))
         .where(eq(workspace.id, workspaceId))
@@ -56,9 +58,18 @@ export function workspaceRoutes(db: Database, dataDir: string) {
       await removeWorkspaceAvatar(db, dataDir, workspaceId);
       return c.json(me(db, c.var.userId));
     })
+    .patch("/workspaces/:ws", jsonBody(workspaceIdentitySchema), (context) => {
+      const workspaceId = context.req.param("ws");
+      requireRight(db, context.var.userId, workspaceId, "workspace");
+      db.update(workspace)
+        .set(context.req.valid("json"))
+        .where(eq(workspace.id, workspaceId))
+        .run();
+      return context.json(me(db, context.var.userId));
+    })
     .put("/workspaces/:ws/avatar", avatarLimit, async (context) => {
       const workspaceId = context.req.param("ws");
-      requireMember(db, context.var.userId, workspaceId);
+      requireRight(db, context.var.userId, workspaceId, "workspace");
       const bytes = new Uint8Array(await context.req.arrayBuffer());
       return context.json(
         await saveWorkspaceAvatar(
@@ -72,7 +83,7 @@ export function workspaceRoutes(db: Database, dataDir: string) {
     })
     .delete("/workspaces/:ws/avatar", async (context) => {
       const workspaceId = context.req.param("ws");
-      requireMember(db, context.var.userId, workspaceId);
+      requireRight(db, context.var.userId, workspaceId, "workspace");
       return context.json(
         await removeWorkspaceAvatar(db, dataDir, workspaceId),
       );

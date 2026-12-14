@@ -3,6 +3,7 @@ import {
   answered,
   button,
   openAgentsSpace,
+  openWorkspaceSettings,
   picks,
   sees,
   shot,
@@ -214,8 +215,7 @@ async function writesAnEvent(world: World): Promise<void> {
 /** Tranche 5, 3: a webhook sensor, its secret shown once; notifications offered. */
 export async function addsASensor(world: World): Promise<void> {
   const { page } = world;
-  await page.goto(`${world.server.origin}/settings?section=sensors`);
-  // The workspace's sensors come first, one's own space after them.
+  await openWorkspaceSettings(world, "Capteurs");
   const kind = page.getByRole("button", { name: /^Type/ }).first();
   await page
     .getByLabel("Nom", { exact: true })
