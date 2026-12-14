@@ -1,5 +1,7 @@
-import { expect, test } from "vitest";
-import { changesPlace } from "./place-transition.ts";
+import { QueryClient } from "@tanstack/react-query";
+import type { ParsedLocation } from "@tanstack/react-router";
+import { expect, test, vi } from "vitest";
+import { changesPlace, placeTransition } from "./place-transition.ts";
 
 const mine = { threadIds: new Set(["dm1", "dm2"]), spaceId: "own" };
 const changes = (from: string | undefined, to: string) =>
@@ -24,4 +26,22 @@ test("a private conversation and one's own space are with the messages", () => {
   expect(changes("/agents", "/w/a/t/dm1")).toBe(false);
   expect(changes("/w/a/t/dm1", "/w/b/t/dm2")).toBe(false);
   expect(changes("/messages", "/w/own/library")).toBe(false);
+});
+
+test("a fade cut short by the next one is no page error", async () => {
+  const ready = Promise.reject(new Error("Transition was skipped"));
+  const caught = vi.spyOn(ready, "catch");
+  vi.stubGlobal("CSS", { supports: () => true });
+  vi.stubGlobal("document", { activeViewTransition: { ready } });
+  const transition = placeTransition(new QueryClient());
+  if (typeof transition !== "object") throw new Error("No transition.");
+  const { types } = transition;
+  if (typeof types !== "function") throw new Error("No choice of types.");
+  const at = (href: string) => ({ href }) as ParsedLocation;
+  const change = { pathChanged: true, hrefChanged: true, hashChanged: false };
+  expect(
+    types({ ...change, fromLocation: at("/w/a"), toLocation: at("/w/b") }),
+  ).toEqual(["workspace"]);
+  await vi.waitFor(() => expect(caught).toHaveBeenCalled());
+  vi.unstubAllGlobals();
 });
