@@ -3514,3 +3514,7 @@ quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées p
   relire l'état ; un ordinateur trouvé arrêté est endormi, et redémarre au besoin suivant.
 - **Droit relu au réveil** : un agent à qui on retire l'ordinateur pendant qu'un humain tient son écran n'y agit plus.
 - **Processeurs** : la limite (2 par défaut) est ramenée à ce que la machine possède ; Docker refuse davantage.
+- **Passage essayé sur une copie de l'instance de Teo (2026-12-14)** : fichiers identiques avant et après, une place par
+  agent autorisé. Deux défauts corrigés : une place déjà créée reçoit aussi le droit de partage ; les migrations 0084 et
+  0085 gardent dans le journal leur date d'origine, et 0083 une date plus tardive, sinon une base qui avait essayé la
+  tranche avant sa fusion ne s'ouvrait plus. Drizzle n'applique que ce qui est plus récent que sa dernière migration.

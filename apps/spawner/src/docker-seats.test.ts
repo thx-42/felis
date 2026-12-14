@@ -100,6 +100,32 @@ describe.skipIf(!enabled)("the files of several agents in one computer", () => {
   });
 });
 
+describe.skipIf(!enabled)("a computer made again by an update", () => {
+  test("seats made before the sharing rule get it when they come back", async () => {
+    await run(milo, "mkdir -p old/day && echo old > old/day/a.md");
+    const asRoot = await docker.getContainer(containerName(id)).exec({
+      Cmd: ["sh", "-c", "setfacl -R -b /seats/1/home; rm /seats/1/.shares"],
+      User: "0",
+      AttachStdout: true,
+    });
+    const stream = await asRoot.start({});
+    await new Promise((done) => stream.on("end", done).resume());
+    // As an update does: the same files, in a new container.
+    await docker.getContainer(containerName(id)).remove({ force: true });
+    await driver.start(id, memory);
+    await run(
+      milo,
+      "mv old ~/shared/ && echo new > new.md && mv new.md ~/shared/",
+    );
+    for (const file of ["old/day/a.md", "new.md"]) {
+      const edit = await run(nox, `echo more >> ~/shared/${file}`);
+      expect(edit, file).toMatchObject({ exitCode: 0 });
+    }
+    expect((await run(nox, "ls /seats/1/home")).exitCode).not.toBe(0);
+    expect((await run(milo, "stat -c %a ~/.ssh")).stdout).toBe("700\n");
+  }, 60_000);
+});
+
 describe.skipIf(!enabled)("the life of several agents in one computer", () => {
   test("a screen whose relay died opens again", async () => {
     const own = (command: string) => run(milo, command);
