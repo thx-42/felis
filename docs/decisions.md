@@ -3401,3 +3401,16 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   chercher et d'installer : l'attente des agents et les écrans sont les mêmes que sous Docker.
 - **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
   contient se fait une dernière fois à la main.
+
+## D-238 — Passer d'un workspace à un autre sans clignotement (2026-12-14)
+
+Demande de Teo : une transition entre workspaces, et plus d'éléments qui bougent ou se rechargent en cliquant sur
+une icône, même plusieurs fois.
+
+- **Constat** : l'icône menait à une page de passage (« Ouverture du premier fil… ») qui redirigeait vers le fil. Tout
+  se démontait à chaque clic, et des clics rapprochés pouvaient y rester bloqués.
+- **L'icône ouvre directement la conversation.** Le fil se charge dès le survol ; la page quittée reste affichée
+  jusqu'à ce que la suivante soit prête, 400 ms au plus. Recliquer sur la conversation ouverte ne fait rien.
+- **Fondu sur place** de 240 ms, par les View Transitions du navigateur et le routeur : aucune dépendance. Il vaut pour
+  tout changement de workspace (icône, onglet, recherche) et pour les messages privés, pas à l'intérieur d'un
+  workspace. Rien si le système demande moins d'animations, ni dans un navigateur qui ne sait pas typer ses transitions.

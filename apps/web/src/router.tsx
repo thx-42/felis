@@ -39,6 +39,7 @@ import { SafePage } from "./safe/safe-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
+import { placeTransition } from "./shell/place-transition.ts";
 import {
   WorkflowsPage,
   workflowsSearchSchema,
@@ -264,7 +265,10 @@ const routeTree = rootRoute.addChildren([
   loginRoute(rootRoute),
 ]);
 
-export const router = createRouter({ routeTree });
+export const router = createRouter({
+  routeTree,
+  defaultViewTransition: placeTransition,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

@@ -1,4 +1,4 @@
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
@@ -15,7 +15,12 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
   const router = useRouter();
   const first = firstThread(sidebar.data);
   const threadId = first?.threadId;
+  // Coming back here while the thread opens cancels it: it is asked again.
+  const visit = useRouterState({
+    select: (state) => state.location.state.__TSR_key,
+  });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each visit opens the thread.
   useEffect(() => {
     if (threadId === undefined) return;
     if (!window.matchMedia("(min-width: 768px)").matches) return;
@@ -26,7 +31,7 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
       params: { workspaceId, threadId },
       replace: true,
     });
-  }, [threadId, navigate, router, workspaceId]);
+  }, [visit, threadId, navigate, router, workspaceId]);
 
   return (
     <div className="relative flex flex-1 items-center justify-center p-6 text-center text-sm text-ink-3">
@@ -43,7 +48,7 @@ function DesktopOpener({ workspaceId }: { workspaceId: string }) {
         ? t("common:loading")
         : first === undefined
           ? t("home.empty")
-          : t("home.opening")}
+          : null}
     </div>
   );
 }

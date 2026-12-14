@@ -5,7 +5,6 @@ import {
   runStartedSchema,
   type ThreadState,
   type ToolDecision,
-  threadStateSchema,
   type WorkspaceEvent,
   workspaceEventSchema,
   z,
@@ -14,13 +13,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { api } from "../lib/api.ts";
 import type { SendOptions } from "./send-flow.tsx";
+import { threadQuery } from "./thread-query.ts";
 import { applyEvent, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
 
-function threadKey(threadId: string) {
-  return ["thread", threadId] as const;
-}
+const threadKey = (threadId: string) => threadQuery(threadId).queryKey;
 
 function encoded(value: string): string {
   return encodeURIComponent(value);
@@ -117,8 +115,7 @@ export function useThread(workspaceId: string, threadId: string) {
   const query = useQuery({
     queryKey: threadKey(threadId),
     queryFn: async () => {
-      const url = `/api/threads/${encoded(threadId)}/messages`;
-      const snapshot = await api(url, threadStateSchema);
+      const snapshot = await threadQuery(threadId).queryFn();
       receivedRef.current = receivedRef.current.filter(
         (event) => event.seq > snapshot.cursor,
       );
