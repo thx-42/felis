@@ -1,14 +1,16 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   channel,
   channelMember,
+  channelRole,
   member,
   projectAgentRight,
   thread,
   type upload,
 } from "../db/schema.ts";
-import { grantedRights, listGrants, type Rights } from "./room-grants.ts";
+import { managesRooms, roleIdsOf } from "../roles/role-book.ts";
+import { grantedRights, type Rights } from "./room-grants.ts";
 
 type Channel = typeof channel.$inferSelect;
 type Thread = typeof thread.$inferSelect;
@@ -60,10 +62,10 @@ export function inChannel(
 }
 
 /**
- * What a member may do in a channel: the room's default (everyone, or the
- * listed members), changed by the grants set on the room (D-228). Only rooms
- * have grants; a private conversation or a project's keeps its own rules. The
- * workspace's owner sees and manages every room, whatever is set (D-230).
+ * What a member may do in a channel: who sees it (everyone, or the people and
+ * roles let in), then what the grants set on the room say (D-228, D-244). Only
+ * rooms have grants; a private conversation or a project's keeps its own
+ * rules. The owner, and whoever manages every room, do all of it everywhere.
  */
 export function rightsOf(
   db: Database,
@@ -72,30 +74,23 @@ export function rightsOf(
 ): Rights {
   const own = room.kind === "room" && room.projectId === null;
   const who = db.select().from(member).where(eq(member.id, memberId)).get();
-  if (own && who?.role === "owner" && who.workspaceId === room.workspaceId) {
+  const here = who?.workspaceId === room.workspaceId;
+  if (own && here && (who.role === "owner" || managesRooms(db, memberId))) {
     return { view: true, write: true, upload: true, manage: true };
   }
-  const base = defaultView(db, room, memberId);
-  const granted = own ? grantedRights(db, room.id, memberId) : undefined;
-  if (granted) return granted;
-  // Agents change a room only when a grant says so (D-228).
-  const human = who?.agentId == null;
-  return {
-    view: base,
-    write: base,
-    upload: base,
-    manage: base && own && human,
-  };
+  const view = defaultView(db, room, memberId);
+  if (!own) return { view, write: view, upload: view, manage: false };
+  if (!view) return { view, write: false, upload: false, manage: false };
+  return { view, ...grantedRights(db, room.id, memberId) };
 }
 
 /**
  * Whether some of the workspace are kept out of the room: what is made or
  * noted there must not reach them by another way (D-230).
  */
-export function isClosed(db: Database, room: Channel): boolean {
+export function isClosed(room: Channel): boolean {
   if (room.kind !== "room" || room.projectId !== null) return false;
-  if (room.restricted) return true;
-  return listGrants(db, room.id).some((grant) => !grant.view);
+  return room.restricted;
 }
 
 /**
@@ -129,6 +124,23 @@ function defaultView(db: Database, room: Channel, memberId: string): boolean {
       and(
         eq(channelMember.channelId, room.id),
         eq(channelMember.memberId, memberId),
+      ),
+    )
+    .get();
+  return row !== undefined || entersByRole(db, room.id, memberId);
+}
+
+/** One of the member's roles was let into the room. */
+function entersByRole(db: Database, channelId: string, memberId: string) {
+  const roleIds = roleIdsOf(db, memberId);
+  if (roleIds.length === 0) return false;
+  const row = db
+    .select({ id: channelRole.roleId })
+    .from(channelRole)
+    .where(
+      and(
+        eq(channelRole.channelId, channelId),
+        inArray(channelRole.roleId, roleIds),
       ),
     )
     .get();

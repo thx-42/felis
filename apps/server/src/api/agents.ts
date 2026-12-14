@@ -19,13 +19,14 @@ import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { isRoom } from "../chat/room-kind.ts";
-import { roomMemberIds } from "../chat/room-members.ts";
+import { roomAnswerer, roomMemberIds } from "../chat/room-members.ts";
 import { roomPeople } from "../chat/room-people.ts";
 import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import { agent, channel, member, run, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { toAvatarUrl } from "../profile/avatar.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
 import { personalAgentRoutes } from "./personal-agents.ts";
@@ -153,7 +154,7 @@ function roomRows(
         mainThreadId: main.id,
         memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
         ...roomPeople(db, room, reader),
-        principalAgentMemberId: room.principalAgentMemberId,
+        principalAgentMemberId: roomAnswerer(db, room),
         categoryId: room.categoryId,
         threads: threads
           .filter((entry) => !entry.isMain)
@@ -253,8 +254,10 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
       jsonBody(createAgentSchema),
       async (context) => {
         const workspaceId = context.req.param("ws");
-        requireMember(db, context.var.userId, workspaceId);
         const { personal, ...input } = context.req.valid("json");
+        // One's own agent is one's own business; the workspace's ask a right.
+        if (personal) requireMember(db, context.var.userId, workspaceId);
+        else requireRight(db, context.var.userId, workspaceId, "agents");
         const created = await createAgent(db, dataDir, workspaceId, {
           ...input,
           ...(personal && { ownerUserId: context.var.userId }),

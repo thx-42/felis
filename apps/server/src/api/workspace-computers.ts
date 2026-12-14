@@ -13,6 +13,7 @@ import { usageOf } from "../computers/usage.ts";
 import type { Database } from "../db/database.ts";
 import { agent, computer } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
 import { requireComputers } from "./computer.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -167,7 +168,7 @@ export function workspaceComputerRoutes(
       async (context) => {
         const { userId } = context.var;
         const workspaceId = context.req.param("ws");
-        requireMember(db, userId, workspaceId);
+        requireRight(db, userId, workspaceId, "workspace");
         const service = requireComputers(computers);
         const { agentIds, ...settings } = context.req.valid("json");
         const computerId = addComputer(db, workspaceId, settings);
@@ -183,6 +184,7 @@ export function workspaceComputerRoutes(
       const { userId } = context.var;
       const row = computerFor(db, userId, context.req.param("id"));
       const { workspaceId } = row;
+      requireRight(db, userId, workspaceId, "workspace");
       await configure(
         { ...deps, computers: requireComputers(computers) },
         { userId, workspaceId, computerId: row.id },
@@ -196,6 +198,7 @@ export function workspaceComputerRoutes(
       const { userId } = context.var;
       const row = computerFor(db, userId, context.req.param("id"));
       const { workspaceId } = row;
+      requireRight(db, userId, workspaceId, "workspace");
       await requireComputers(computers).remove(workspaceId, row.id);
       return context.json(
         await listComputers(db, computers, { userId, workspaceId }),

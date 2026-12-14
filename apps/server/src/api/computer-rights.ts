@@ -6,7 +6,12 @@ import { setComputerRight } from "../computers/set-rights.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import type { createVault } from "../vault/vault.ts";
-import { agentAllowed, agentOf, requireComputers } from "./computer.ts";
+import {
+  agentAllowed,
+  agentOf,
+  agentToChange,
+  requireComputers,
+} from "./computer.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 import {
@@ -49,7 +54,7 @@ export function computerRightRoutes(
         const { userId } = context.var;
         const row = computerFor(db, userId, context.req.param("id"));
         // Someone else's personal agent is not theirs to give computers to.
-        const agent = agentOf(db, userId, context.req.param("agentId"));
+        const agent = agentToChange(db, userId, context.req.param("agentId"));
         const { workspaceId } = row;
         await setComputerRight(
           { db, vault, computers },

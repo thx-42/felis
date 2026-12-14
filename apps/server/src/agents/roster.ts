@@ -4,6 +4,7 @@ import type { Database } from "../db/database.ts";
 import { agent, handle, member } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { reachOf, readOrg } from "../org/org-store.ts";
+import { readRoleBook } from "../roles/role-book.ts";
 import { readSeatFile } from "./seat.ts";
 
 /** Every member's handle in the workspace, humans and agents. */
@@ -85,6 +86,21 @@ function ownPlace(
   return lines.filter((line): line is string => Boolean(line));
 }
 
+/** The roles, the highest first, with who holds each (D-244). */
+function rolesLine(db: Database, workspaceId: string, places: Places) {
+  const { roles } = readRoleBook(db, workspaceId);
+  if (roles.every((role) => role.team)) return undefined;
+  const list = roles.map((role) => {
+    const held = role.memberIds.flatMap((id) => places.names.get(id) ?? []);
+    return held.length > 0
+      ? `${role.name} (${held.map((one) => `@${one}`).join(", ")})`
+      : role.name;
+  });
+  return translate(places.locale, "runs:prompt.roster.roles", {
+    roles: list.join(" > "),
+  });
+}
+
 /**
  * The workspace's agents as one agent should know them: who they are, what
  * they do, where they stand, and its own place among them (D-082, D-131).
@@ -128,6 +144,7 @@ export async function rosterNote(
     memberId: input.agentMemberId,
     directLine: self?.directLine,
   });
+  const roles = rolesLine(db, input.workspaceId, places);
   if (lines.length === 0 && place.length === 0) return "";
   return [
     ...(lines.length > 0
@@ -138,5 +155,6 @@ export async function rosterNote(
         ]
       : []),
     ...place,
+    ...(roles ? [roles] : []),
   ].join("\n");
 }

@@ -16,6 +16,7 @@ import { afterSignIn, type CardDeps, mcpCardAt } from "../mcp/card-flow.ts";
 import { agentAccess, setGrants } from "../mcp/grants.ts";
 import { serverStatus, serverStatuses } from "../mcp/status.ts";
 import { findServer, listServers } from "../mcp/store.ts";
+import { requireSettings } from "../roles/role-guard.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -29,7 +30,7 @@ function param(context: Context<SessionEnv>, name: string): string {
 
 function workspaceOf(db: Database, context: Context<SessionEnv>): string {
   const workspaceId = param(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireSettings(db, context, workspaceId);
   return workspaceId;
 }
 

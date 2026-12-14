@@ -22,11 +22,11 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
-import { loadAgentForUser } from "./create-agent.ts";
+import { loadAgentToChange } from "./create-agent.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 
 type Input = ApplyProfile & { userId: string; agentId: string };
-type Row = ReturnType<typeof loadAgentForUser>;
+type Row = ReturnType<typeof loadAgentToChange>;
 
 function memberIdOf(db: Database, agentId: string): string {
   const row = db
@@ -197,7 +197,7 @@ export async function applyProfile(
   dataDir: string,
   input: Input,
 ): Promise<{ threadsToGreet: string[] }> {
-  const row = loadAgentForUser(db, input.userId, input.agentId);
+  const row = loadAgentToChange(db, input.userId, input.agentId);
   const apply = () => write(db, dataDir, row, input);
   const { wasNascent } =
     input.handle === row.handle

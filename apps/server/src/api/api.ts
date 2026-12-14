@@ -57,6 +57,7 @@ import { profileRoutes } from "./profile.ts";
 import { projectRoutes } from "./projects.ts";
 import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
+import { roleRoutes } from "./roles.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
 import { safeRoutes } from "./safe.ts";
@@ -135,6 +136,13 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", boardRoutes(deps.db, deps.runs))
     .route("/", goalRoutes(deps));
 
+/** Where each agent stands, its teams, and everyone's roles (D-131, D-244). */
+const peopleRoutes = ({ db, runs }: ApiDeps) =>
+  new Hono<SessionEnv>()
+    .route("/", hierarchyRoutes(db))
+    .route("/", orgRoutes(db))
+    .route("/", roleRoutes(db, runs));
+
 /** Pairing and updates: only for a server that can do them (D-174, D-237). */
 function mountOptional(
   routes: Hono<SessionEnv>,
@@ -187,8 +195,7 @@ export function apiRoutes(
     .route("/", uiActionRoutes(db, runs))
     .route("/", workflowRoutes(db, deps.workflows))
     .route("/", agentTalkRoutes(db))
-    .route("/", hierarchyRoutes(db))
-    .route("/", orgRoutes(db))
+    .route("/", peopleRoutes(deps))
     .route("/", taskRoutes(deps))
     .route("/", agendaRoutes(db))
     .route("/", eventRoutes(db))

@@ -14,7 +14,8 @@ import { browserServer, grantBrowserToAll } from "../mcp/grants.ts";
 import { officialServers, officials } from "../mcp/officials.ts";
 import { registryDraft } from "../mcp/registry-draft.ts";
 import { addServers, listServers } from "../mcp/store.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import { requireSettings } from "../roles/role-guard.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type CatalogContext = Context<SessionEnv>;
@@ -29,7 +30,7 @@ function requiredParam(context: CatalogContext, name: string): string {
 
 function memberWorkspace(db: Database, context: CatalogContext): string {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireSettings(db, context, workspaceId);
   return workspaceId;
 }
 

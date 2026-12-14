@@ -5,7 +5,7 @@ import { AppError } from "../errors.ts";
 import type { RunService } from "../runs/service.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange } from "./chief-changes.ts";
-import { loadAgentForUser } from "./create-agent.ts";
+import { loadAgentToChange } from "./create-agent.ts";
 
 /** What the agent has under way, in every workspace it sits in. */
 function openRuns(db: Database, agentId: string): string[] {
@@ -33,7 +33,7 @@ export async function removeAgent(
   agentId: string,
 ): Promise<void> {
   const { db, dataDir, runs } = where;
-  const row = loadAgentForUser(db, userId, agentId);
+  const row = loadAgentToChange(db, userId, agentId);
   const author = db
     .select({ id: member.id })
     .from(member)

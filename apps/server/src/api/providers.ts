@@ -22,6 +22,7 @@ import { freeProviderName } from "../providers/lend.ts";
 import { checkApiKey, listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import { parseVaultRef } from "../vault/refs.ts";
 import type { createVault } from "../vault/vault.ts";
 import { lentRoutes, publicProvider } from "./provider-loans.ts";
@@ -95,7 +96,7 @@ async function createProvider(
   input: CreateProvider,
 ) {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   const name = input.name ?? freeProviderName(db, workspaceId, input.preset);
   const duplicate = db
     .select({ id: provider.id })
@@ -146,7 +147,7 @@ async function deleteProvider(
   context: ProviderContext,
 ) {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   const row = db
     .select()
     .from(provider)

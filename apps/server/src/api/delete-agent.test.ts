@@ -245,7 +245,6 @@ test("undoing brings it back, with its conversations and its visits", async () =
     body: JSON.stringify({
       directLine: null,
       heartbeat: { everyMinutes: 30 },
-      manageReports: null,
       launchGoals: false,
     }),
   });

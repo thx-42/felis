@@ -5,16 +5,16 @@ import {
   moveRoomCategorySchema,
   moveRoomSchema,
   renameSchema,
-  roomAccessSchema,
+  roomSettingsSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
-import { roomAccess, setRoomAccess } from "../chat/room-access.ts";
 import {
   createRoomCategory,
   deleteRoomCategory,
   moveRoomCategory,
   renameRoomCategory,
 } from "../chat/room-categories.ts";
+import { roomSettings, saveRoomSettings } from "../chat/room-settings.ts";
 import { createRoom, deleteRoom, editRoom, moveRoom } from "../chat/rooms.ts";
 import type { Database } from "../db/database.ts";
 import type { RunService } from "../runs/service.ts";
@@ -51,14 +51,16 @@ function roomOnlyRoutes(db: Database, runs: RunService) {
       const id = context.req.param("id");
       return changed(context, runs, moveRoom(db, context.var.userId, id, move));
     })
-    .get("/rooms/:id/access", (context) =>
-      context.json(roomAccess(db, context.var.userId, context.req.param("id"))),
+    .get("/rooms/:id/settings", (context) =>
+      context.json(
+        roomSettings(db, context.var.userId, context.req.param("id")),
+      ),
     )
-    .put("/rooms/:id/access", jsonBody(roomAccessSchema), (context) => {
+    .put("/rooms/:id/settings", jsonBody(roomSettingsSchema), (context) => {
       const id = context.req.param("id");
-      const access = context.req.valid("json");
-      const workspaceId = setRoomAccess(db, context.var.userId, id, access);
-      return changed(context, runs, workspaceId);
+      const { userId } = context.var;
+      const input = context.req.valid("json");
+      return changed(context, runs, saveRoomSettings(db, userId, id, input));
     })
     .delete("/rooms/:id", async (context) => {
       const id = context.req.param("id");

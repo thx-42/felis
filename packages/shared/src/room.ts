@@ -25,8 +25,6 @@ export const editRoomSchema = z.strictObject({
   /** Shown under the room's name; unchanged when absent. */
   description: lineSchema(0, 300).optional(),
   principalAgentMemberId: z.string().optional(),
-  /** Unchanged when absent, everyone when null. */
-  memberIds: z.array(z.string()).max(200).nullable().optional(),
 });
 
 /** Into a category (or none), before a sibling, or last. */
@@ -39,28 +37,44 @@ export const moveRoomCategorySchema = z.strictObject({
   beforeId: z.string().nullable(),
 });
 
-/** Who a room's grant is for: one member, an agent group, or a whole role. */
+/** Who a room's grant is for: one member, a role, or all of a kind. */
 export const grantSubjectSchema = z.strictObject({
   kind: z.enum(["member", "group", "role"]),
-  /** A member id, a group id, or "owner" | "member" | "agent" for a role. */
+  /** A member id, a role's id ("group"), or "everyone" | "member" | "agent". */
   id: z.string().min(1).max(100),
 });
 
-/** What that subject may do in the room, over the room's default (D-228). */
+/** What that subject does in the room, if it sees it (D-228, D-244). */
 export const roomGrantSchema = z.strictObject({
   ...grantSubjectSchema.shape,
-  view: z.boolean(),
   write: z.boolean(),
   upload: z.boolean(),
   manage: z.boolean(),
 });
 
-export const roomAccessSchema = z.strictObject({
+/** Who enters a private room: people, and roles with whoever holds them. */
+export const roomEntrySchema = z.strictObject({
+  memberIds: z.array(z.string().min(1)).max(200),
+  roleIds: z.array(z.string().min(1)).max(200),
+});
+
+/** A room's whole settings page, read and saved at once (D-244). */
+export const roomSettingsSchema = z.strictObject({
+  name: roomNameSchema,
+  description: lineSchema(0, 300),
+  categoryId: z.string().nullable(),
+  /** Who answers when a message names nobody: an agent, or a team's chief. */
+  principal: z
+    .strictObject({ kind: z.enum(["agent", "team"]), id: z.string().min(1) })
+    .nullable(),
+  /** Null when everyone in the workspace enters. */
+  entry: roomEntrySchema.nullable(),
   grants: z.array(roomGrantSchema).max(200),
 });
 
 export type RoomGrant = z.infer<typeof roomGrantSchema>;
-export type RoomAccess = z.infer<typeof roomAccessSchema>;
+export type RoomEntry = z.infer<typeof roomEntrySchema>;
+export type RoomSettings = z.infer<typeof roomSettingsSchema>;
 export type CreateRoom = z.infer<typeof createRoomSchema>;
 export type CreatedRoom = z.infer<typeof createdRoomSchema>;
 export type EditRoom = z.infer<typeof editRoomSchema>;

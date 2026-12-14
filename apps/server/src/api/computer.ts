@@ -16,6 +16,7 @@ import { writeComputers } from "../computers/set-rights.ts";
 import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { assertMayChangeAgent } from "../roles/role-guard.ts";
 import { providerTargets } from "../runs/call-view.ts";
 import type { createVault } from "../vault/vault.ts";
 import type { SessionEnv } from "./session.ts";
@@ -36,6 +37,13 @@ export function agentOf(db: Database, userId: string, agentId: string) {
     .get();
   if (!self) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   return { ...row, memberId: self.id };
+}
+
+/** The same agent, for a human who changes it (D-244). */
+export function agentToChange(db: Database, userId: string, agentId: string) {
+  const found = agentOf(db, userId, agentId);
+  assertMayChangeAgent(db, userId, agentId);
+  return found;
 }
 
 type Vault = ReturnType<typeof createVault>;
@@ -159,7 +167,11 @@ export function computerRoutes(
       "/agents/:id/computer",
       jsonBody(computerSettingsSchema),
       async (context) => {
-        const agent = agentOf(db, context.var.userId, context.req.param("id"));
+        const agent = agentToChange(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+        );
         const { enabled, access } = context.req.valid("json");
         if (enabled) requireComputers(computers);
         const file = await readAgentFile(agent.filePath);
@@ -182,7 +194,11 @@ export function computerRoutes(
       "/agents/:id/delegates",
       jsonBody(delegateSettingsSchema),
       async (context) => {
-        const agent = agentOf(db, context.var.userId, context.req.param("id"));
+        const agent = agentToChange(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+        );
         const { delegates } = context.req.valid("json");
         assertProviders(db, agent.workspaceId, delegates);
         const file = await readAgentFile(agent.filePath);

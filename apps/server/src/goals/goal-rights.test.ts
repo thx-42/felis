@@ -129,12 +129,16 @@ test("born in a closed room, it is hidden from those kept out", async () => {
     principalAgentMemberId: seats.moka,
   });
   const room = createdRoomSchema.parse(await made.json()).id;
-  const none = { view: false, write: false, upload: false, manage: false };
-  const closed = await browser().get(`/api/rooms/${room}/access`, {
+  const closed = await browser().get(`/api/rooms/${room}/settings`, {
     method: "PUT",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      grants: [{ kind: "role", id: "member", ...none }],
+      name: "Direction",
+      description: "",
+      categoryId: null,
+      principal: { kind: "agent", id: seats.moka },
+      entry: { memberIds: [seats.moka], roleIds: [] },
+      grants: [],
     }),
   });
   expect(closed.status).toBe(204);

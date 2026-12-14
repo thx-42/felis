@@ -13,8 +13,9 @@ import { AppError } from "../errors.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { freeProviderName } from "../providers/lend.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type Vault = ReturnType<typeof createVault>;
@@ -35,7 +36,7 @@ async function connectClaude(
   input: ConnectClaude,
 ) {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   const duplicate = db
     .select({ id: provider.id })
     .from(provider)

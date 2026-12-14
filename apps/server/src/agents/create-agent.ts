@@ -14,6 +14,7 @@ import { newId } from "../db/id.ts";
 import { agent, channel, handle, member, provider } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { assertMayChangeAgent } from "../roles/role-guard.ts";
 import { agentFilePath, readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { withReservedHandle } from "./reserve-handle.ts";
 import { insertSeat, workspacesOf } from "./seat.ts";
@@ -75,6 +76,17 @@ export function loadAgentForUser(
   if (!row) {
     throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   }
+  return row;
+}
+
+/** The same, for a human who changes it: their roles and a lock decide (D-244). */
+export function loadAgentToChange(
+  db: Database,
+  userId: string,
+  agentId: string,
+): AgentRow {
+  const row = loadAgentForUser(db, userId, agentId);
+  assertMayChangeAgent(db, userId, agentId);
   return row;
 }
 
@@ -202,7 +214,7 @@ export async function updateAgent(
   agentId: string,
   input: UpdateAgent,
 ): Promise<AgentDetail> {
-  const row = loadAgentForUser(db, userId, agentId);
+  const row = loadAgentToChange(db, userId, agentId);
   const current = await readAgentFile(row.filePath);
   // A provider since deleted must not stop the rest from being changed.
   if (input.provider !== current.header.provider) {

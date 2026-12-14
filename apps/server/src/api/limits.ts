@@ -1,4 +1,5 @@
 import {
+  hasRight,
   providerLimitsSchema,
   providerUsageListSchema,
   workspaceLimitsSchema,
@@ -16,30 +17,33 @@ import {
   workspaceLimitsOf,
 } from "../projects/workspace-limits.ts";
 import { providerUsage, setProviderLimits } from "../providers/token-cap.ts";
+import { readRoleBook } from "../roles/role-book.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type LimitsContext = Context<SessionEnv>;
 
-/** The reader's membership of the route's workspace, and whether they own it. */
+/** The route's workspace, and whether the reader may change its limits. */
 function membership(db: Database, context: LimitsContext) {
   const workspaceId = context.req.param("ws");
   if (!workspaceId) throw new AppError("NOT_FOUND", "api:errors.notFound");
-  const found = requireMember(db, context.var.userId, workspaceId);
-  return { workspaceId, owner: found.role === "owner" };
+  const { id } = requireMember(db, context.var.userId, workspaceId);
+  const book = readRoleBook(db, workspaceId);
+  return { workspaceId, canEdit: hasRight(book, id, "workspace") };
 }
 
-function requireOwner(db: Database, context: LimitsContext): string {
-  const { workspaceId, owner } = membership(db, context);
-  if (!owner) throw new AppError("FORBIDDEN", "api:errors.limitsOwnersOnly");
+function requireEditor(db: Database, context: LimitsContext): string {
+  const { workspaceId } = membership(db, context);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   return workspaceId;
 }
 
-function limitsView(db: Database, workspaceId: string, owner: boolean) {
+function limitsView(db: Database, workspaceId: string, canEdit: boolean) {
   return workspaceLimitsViewSchema.parse({
     limits: workspaceLimitsOf(db, workspaceId),
     used: totalOf(sharesOf(db, workspaceId)),
-    canEdit: owner,
+    canEdit,
   });
 }
 
@@ -53,7 +57,7 @@ function providerOf(db: Database, workspaceId: string, id: string) {
   return row;
 }
 
-function usageList(db: Database, workspaceId: string, owner: boolean) {
+function usageList(db: Database, workspaceId: string, canEdit: boolean) {
   const now = new Date();
   const rows = db
     .select()
@@ -63,7 +67,7 @@ function usageList(db: Database, workspaceId: string, owner: boolean) {
     .all();
   return providerUsageListSchema.parse({
     providers: rows.map((row) => providerUsage(db, row, now)),
-    canEdit: owner,
+    canEdit,
   });
 }
 
@@ -71,27 +75,27 @@ function usageList(db: Database, workspaceId: string, owner: boolean) {
 export function limitRoutes(db: Database) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/limits", (context) => {
-      const { workspaceId, owner } = membership(db, context);
-      return context.json(limitsView(db, workspaceId, owner));
+      const { workspaceId, canEdit } = membership(db, context);
+      return context.json(limitsView(db, workspaceId, canEdit));
     })
     .put(
       "/workspaces/:ws/limits",
       jsonBody(workspaceLimitsSchema),
       (context) => {
-        const workspaceId = requireOwner(db, context);
+        const workspaceId = requireEditor(db, context);
         setWorkspaceLimits(db, workspaceId, context.req.valid("json"));
         return context.json(limitsView(db, workspaceId, true));
       },
     )
     .get("/workspaces/:ws/provider-usage", (context) => {
-      const { workspaceId, owner } = membership(db, context);
-      return context.json(usageList(db, workspaceId, owner));
+      const { workspaceId, canEdit } = membership(db, context);
+      return context.json(usageList(db, workspaceId, canEdit));
     })
     .put(
       "/workspaces/:ws/providers/:id/limits",
       jsonBody(providerLimitsSchema),
       (context) => {
-        const workspaceId = requireOwner(db, context);
+        const workspaceId = requireEditor(db, context);
         const row = providerOf(db, workspaceId, context.req.param("id"));
         setProviderLimits(db, row.id, context.req.valid("json"));
         return context.json(usageList(db, workspaceId, true));

@@ -77,9 +77,23 @@ export const channelMember = sqliteTable(
   (t) => [primaryKey({ columns: [t.channelId, t.memberId] })],
 );
 
+/** The roles let into a restricted room, whoever holds them later (D-244). */
+export const channelRole = sqliteTable(
+  "channel_role",
+  {
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channel.id, { onDelete: "cascade" }),
+    roleId: text("role_id")
+      .notNull()
+      .references(() => agentGroup.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.channelId, t.roleId] })],
+);
+
 /**
- * What a member, an agent group or a workspace role may do in a room, over the
- * room's own default (D-228). The most specific row that matches wins.
+ * What someone who sees a room does there (D-228, D-244): a member's own row
+ * wins, then its roles' rows added up, then everyone's.
  */
 export const roomGrant = sqliteTable(
   "room_grant",
@@ -90,9 +104,8 @@ export const roomGrant = sqliteTable(
     subjectKind: text("subject_kind", {
       enum: ["member", "group", "role"],
     }).notNull(),
-    /** A member id, an agent group id, or "owner" | "member" | "agent". */
+    /** A member id, a role's id ("group"), or "everyone" | "member" | "agent". */
     subjectId: text("subject_id").notNull(),
-    canView: integer("can_view", { mode: "boolean" }).notNull(),
     canWrite: integer("can_write", { mode: "boolean" }).notNull(),
     canUpload: integer("can_upload", { mode: "boolean" }).notNull(),
     canManage: integer("can_manage", { mode: "boolean" }).notNull(),

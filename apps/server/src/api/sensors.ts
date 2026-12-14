@@ -18,8 +18,9 @@ import {
   sensorView,
   sensorViews,
 } from "../proactive/sensor-store.ts";
+import { requireSettings } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type SensorContext = Context<SessionEnv>;
@@ -33,7 +34,7 @@ function requiredParam(context: SensorContext, name: string): string {
 
 function memberWorkspace(db: Database, context: SensorContext): string {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireSettings(db, context, workspaceId);
   return workspaceId;
 }
 

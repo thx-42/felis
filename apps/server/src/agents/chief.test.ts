@@ -7,11 +7,12 @@ import {
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
-import { agent, member, message, user } from "../db/schema.ts";
-import { bossOf } from "../org/org-store.ts";
+import { agent, agentGroup, member, message, user } from "../db/schema.ts";
+import { bossOf, createGroup, setPlace } from "../org/org-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
+import { readRoleBook } from "../roles/role-book.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
-import { readAgentFile, writeAgentFile } from "./agent-store.ts";
+import { readAgentFile } from "./agent-store.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
@@ -25,13 +26,17 @@ async function chiefMoka(steps: ScriptedStep[]) {
   let script = sequenceModel([{ text: "Salut." }]);
   server = await createSignedInApp({ modelFactory: () => script.model });
   const { ws, agentId } = await workspaceWithMoka(server);
-  const row = server.db.select().from(agent).where(eq(agent.id, agentId)).get();
-  const file = await readAgentFile(row?.filePath ?? "");
-  // A human gave Moka its reports: creating asks first, changing does not.
-  file.header.manageReports = {
-    approve: { create: true, update: false, delete: true },
-  };
-  await writeAgentFile(row?.filePath ?? "", file);
+  // A human gave Moka a team: creating asks first, changing does not.
+  const team = createGroup(server.db, ws, { name: "Équipe", color: "blue" });
+  setPlace(server.db, ws, seatOf("moka"), {
+    reportsTo: null,
+    groupId: team.id,
+  });
+  server.db
+    .update(agentGroup)
+    .set({ chiefUpdates: "alone" })
+    .where(eq(agentGroup.id, team.id))
+    .run();
   script = sequenceModel(steps);
   const dm = dmResponseSchema.parse(
     await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
@@ -53,7 +58,7 @@ async function chiefMoka(steps: ScriptedStep[]) {
       `/api/workspaces/${ws}/agent-changes/${id}/${what}`,
       {},
     );
-  return { ws, script, say, changes, answer };
+  return { ws, team, script, say, changes, answer };
 }
 
 const seatOf = (handle: string) =>
@@ -110,7 +115,7 @@ test("a report created by its chief waits for a human, then can be changed and u
   expect((await fileOf("trad")).file?.body.trim()).toBe("Tu traduis.");
 
   await say("Renomme-toi.");
-  expect(script.prompts.at(-1)).toContain("jamais toi");
+  expect(script.prompts.at(-1)).toContain("Jamais toi");
   expect((await fileOf("moka")).file?.header.name).toBe("Moka");
 
   // Undoing the creation retires the report: it answers no more.
@@ -197,4 +202,44 @@ test("an agent proposes a new agent on a card; the human edits it, then it exist
     "Tu surveilles l’actualité, sans bavarder.",
   );
   expect((await apply()).status).toBe(409);
+});
+
+test("a locked team keeps its agents as they are, even from what was already asked", async () => {
+  const { ws, team, say, changes, answer } = await chiefMoka([
+    ...asks("create_agent", {
+      handle: "trad",
+      name: "Traducteur",
+      description: "Traduit.",
+      body: "Tu traduis.",
+    }),
+    ...asks("update_agent", { handle: "trad", body: "Tu inventes." }),
+    ...asks("retire_agent", { handle: "trad" }),
+    ...asks("edit_self", { name: "Roi" }),
+  ]);
+  await say("Crée un traducteur.");
+  await answer((await changes())[0]?.id ?? "", "accept");
+  // Made by the team's chief, it is in the team.
+  expect(readRoleBook(server.db, ws).roles[0]?.memberIds).toContain(
+    seatOf("trad"),
+  );
+  const lock = (locked: boolean) =>
+    server.browser.get(`/api/workspaces/${ws}/roles/${team.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ locked }),
+    });
+  expect((await lock(true)).status).toBe(200);
+  await say("Change-le.");
+  expect((await fileOf("trad")).file?.body.trim()).toBe("Tu traduis.");
+  await say("Retire-le.");
+  expect((await fileOf("trad")).row?.retiredAt).toBeNull();
+  await say("Renomme-toi.");
+  expect((await fileOf("moka")).file?.header.name).toBe("Moka");
+  // Nor does a human, the owner included, before unlocking it.
+  const { row } = await fileOf("trad");
+  const gone = () =>
+    server.browser.get(`/api/agents/${row?.id}`, { method: "DELETE" });
+  expect((await gone()).status).toBe(403);
+  expect((await lock(false)).status).toBe(200);
+  expect((await gone()).status).toBe(204);
 });

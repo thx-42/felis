@@ -1,6 +1,6 @@
 import { eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { channel, channelMember, member } from "../db/schema.ts";
+import { agentGroup, channel, channelMember, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 
 export function roomMemberIds(db: Database, channelId: string): string[] {
@@ -56,4 +56,19 @@ export function setRoomMembers(
     .set({ restricted: listed !== null })
     .where(eq(channel.id, room.id))
     .run();
+}
+
+/** The agent answering in a room as of now, its team's chief included. */
+export function roomAnswerer(
+  db: Database,
+  room: typeof channel.$inferSelect,
+): string | null {
+  if (room.principalGroupId === null) return room.principalAgentMemberId;
+  return (
+    db
+      .select({ chief: agentGroup.chiefMemberId })
+      .from(agentGroup)
+      .where(eq(agentGroup.id, room.principalGroupId))
+      .get()?.chief ?? null
+  );
 }

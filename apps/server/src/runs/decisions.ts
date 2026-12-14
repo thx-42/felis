@@ -16,6 +16,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
+import { assertUnlocked } from "../roles/role-guard.ts";
 import { execute } from "./actions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
@@ -121,6 +122,8 @@ async function grantAlways(
   job: { runId: string; agentMemberId: string; workspaceId: string },
   row: { toolName: string; inputJson: unknown },
 ) {
+  // "Always" changes the agent: a locked team takes one yes at a time.
+  assertUnlocked(db, job.workspaceId, job.agentMemberId);
   const pending = pendingOf(db, job.runId);
   if (isMcpToolName(row.toolName)) {
     await grantTool(db, job, row);

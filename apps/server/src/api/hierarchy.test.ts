@@ -13,7 +13,7 @@ import { createSignedInApp } from "./testing.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
-const none = { directLine: null, heartbeat: null, manageReports: null };
+const none = { directLine: null, heartbeat: null };
 
 async function withPixel() {
   server = await createSignedInApp();

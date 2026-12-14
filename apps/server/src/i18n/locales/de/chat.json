@@ -7,7 +7,7 @@
     "fileMentionInvalid": "Eine erwähnte Datei existiert nicht in diesem Workspace. Wähle sie aus der Liste, die # anbietet.",
     "memberMentionInvalid": "Ein erwähntes Mitglied ist nicht in diesem Workspace. Wähle es aus der Liste, die @ anbietet.",
     "memberNotFound": "Mitglied nicht gefunden.",
-    "answeringAgentNotInRoom": "Der Agent, der antwortet, muss Zugriff auf den Raum haben.",
+    "answeringAgentNotInRoom": "Der Agent, der antwortet, muss den Raum sehen und darin schreiben können.",
     "pageSendLength": "Eine Seite sendet einen Text von 1 bis {{max}} Zeichen über felis.send(text).",
     "noInterface": "Diese Nachricht hat keine Oberfläche. Lade den Thread neu.",
     "messageNotFound": "Nachricht nicht gefunden.",
@@ -32,8 +32,9 @@
     "deleteManagersOnly": "Nur wer diesen Raum verwaltet, kann löschen, was andere darin geschrieben haben.",
     "roomNoFiles": "Du kannst in diesem Raum keine Dateien senden.",
     "roomNoManage": "Du kannst diesen Raum nicht ändern.",
-    "grantSubjectNotFound": "Eine Person, ein Agent, eine Gruppe oder eine Rolle der Liste gibt es in diesem Workspace nicht.",
-    "grantsLockOut": "Diese Rechte würden dir die Verwaltung dieses Raums nehmen: behalte sie für dich oder für eine Gruppe, der du angehörst."
+    "grantSubjectNotFound": "Eine Person, ein Agent oder eine Rolle der Liste gibt es in diesem Workspace nicht.",
+    "grantsLockOut": "Diese Einstellungen würden dir die Verwaltung dieses Raums nehmen: Behalte sie für dich oder für eine Rolle, die du hast.",
+    "grantSubjectAbove": "Du kannst die Rechte einer Rolle oder eines Mitglieds über dir nicht ändern."
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

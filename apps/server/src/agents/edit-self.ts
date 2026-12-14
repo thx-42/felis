@@ -3,6 +3,7 @@ import {
   agentTaglineSchema,
   appearanceChangeSchema,
   type Locale,
+  lockedTeamOf,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
@@ -11,6 +12,7 @@ import { agent, member } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { readRoleBook } from "../roles/role-book.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange } from "./chief-changes.ts";
 import { seatOf } from "./seat.ts";
@@ -75,7 +77,12 @@ export async function editSelfTool(where: Where, raw: unknown) {
   });
   // What a visitor read here must not reshape who it is everywhere.
   const away = seatOf(where.db, where.agentMemberId)?.away ?? false;
-  if (!self || verdict !== "allow" || !where.dataDir || away) {
+  const locked =
+    lockedTeamOf(
+      readRoleBook(where.db, where.workspaceId),
+      where.agentMemberId,
+    ) !== undefined;
+  if (!self || locked || verdict !== "allow" || !where.dataDir || away) {
     return say("runs:model.refusedByRule", true);
   }
   const before = await readAgentFile(self.filePath);

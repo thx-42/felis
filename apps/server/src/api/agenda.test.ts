@@ -81,7 +81,6 @@ test("routines, a heartbeat, a reminder and a run, between two instants", async 
     body: JSON.stringify({
       directLine: null,
       heartbeat: { everyMinutes: 60 },
-      manageReports: null,
     }),
   });
   const now = new Date();

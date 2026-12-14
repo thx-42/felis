@@ -8,6 +8,7 @@ import { memberHandles } from "../runs/prompt.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { threadPlace } from "./access.ts";
 import { contextMessages } from "./lineage.ts";
+import { roomAnswerer } from "./room-members.ts";
 import { threadWriter } from "./threads.ts";
 
 /** What is read of a long conversation: its end matters most. */
@@ -25,7 +26,7 @@ export async function summarizeSession(
 ): Promise<SessionSummary> {
   const { workspaceId } = threadWriter(deps.db, userId, threadId);
   const place = threadPlace(deps.db, threadId);
-  const agentMemberId = place?.channel.principalAgentMemberId;
+  const agentMemberId = place && roomAnswerer(deps.db, place.channel);
   const handles = memberHandles(deps.db, workspaceId);
   const text = contextMessages(deps.db, threadId)
     .filter((row) => !row.hidden && row.bodyMd.trim() !== "")

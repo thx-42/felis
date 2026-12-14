@@ -13,8 +13,9 @@ import type { Database } from "../db/database.ts";
 import { agent, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { grantBrowser } from "../mcp/grants.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type Deps = {
@@ -76,10 +77,11 @@ export function agentCardRoutes({ db, vault, dataDir }: Deps) {
     jsonBody(applyAgentCardSchema),
     async (context) => {
       const userId = context.var.userId;
-      const { workspaceId } = requireMember(
+      const { workspaceId } = requireRight(
         db,
         userId,
         context.req.param("workspaceId"),
+        "agents",
       );
       const found = waitingCard(db, {
         userId,

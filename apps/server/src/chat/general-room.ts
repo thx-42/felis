@@ -55,6 +55,7 @@ export function leadSilentRoom(
       and(
         eq(channel.workspaceId, workspaceId),
         isNull(channel.principalAgentMemberId),
+        isNull(channel.principalGroupId),
         isRoom(),
       ),
     )

@@ -84,6 +84,7 @@ export function requireCardAssignee(
         and(
           eq(agentGroup.id, assignee.groupId),
           eq(agentGroup.workspaceId, workspaceId),
+          eq(agentGroup.team, true),
         ),
       )
       .get();

@@ -14,7 +14,7 @@ import { postMessage } from "../chat/post-message.ts";
 import { type GrantInput, setGrants } from "../chat/room-grants.ts";
 import { roomTool } from "../chat/room-tools.ts";
 import { artifact } from "../db/artifact-schema.ts";
-import { channel, member, message, user } from "../db/schema.ts";
+import { channel, channelMember, member, message, user } from "../db/schema.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
 import { runMessageNode } from "../proactive/nodes/message-node.ts";
@@ -65,9 +65,10 @@ beforeEach(async () => {
       updatedAt: at,
     })
     .run();
+  const seat = { id: "lea-seat", workspaceId: ws, userId: "lea" };
   server.db
     .insert(member)
-    .values({ id: "lea-seat", workspaceId: ws, userId: "lea", role: "owner" })
+    .values({ ...seat, role: "owner" })
     .run();
   room = await makeRoom("coulisses");
   open = await makeRoom("agora");
@@ -80,14 +81,19 @@ function become(role: "owner" | "member") {
 }
 
 const page = "<!doctype html><title>Plan</title><body><h1>Plan</h1></body>";
-const all = { view: true, write: true, upload: true, manage: true };
-const none = { view: false, write: false, upload: false, manage: false };
-const readOnly = { ...none, view: true };
-const grant = (id: string, rights: typeof all): GrantInput => ({
-  kind: "member",
-  id,
-  ...rights,
-});
+const all = { write: true, upload: true, manage: true };
+const readOnly = { write: false, upload: false, manage: false };
+
+/** Closes the room to all but these. */
+const only = (roomId: string, ...memberIds: string[]) => {
+  const room = eq(channel.id, roomId);
+  server.db.update(channel).set({ restricted: true }).where(room).run();
+  server.db.delete(channelMember).run();
+  const rows = memberIds.map((memberId) => ({ channelId: roomId, memberId }));
+  server.db.insert(channelMember).values(rows).run();
+};
+const grant = (id: string, rights: typeof all) =>
+  ({ kind: "member", id, ...rights }) satisfies GrantInput;
 
 const post = (threadId: string, bodyMd: string, authorMemberId: string) =>
   postMessage(server.db, { threadId, authorMemberId, bodyMd }).id;
@@ -101,25 +107,22 @@ const mokaAt = (threadId: string) => ({
 });
 
 test("an agent cannot keep the owner out of a room, only the others", async () => {
-  const where = { db: server.db, workspaceId: ws, agentMemberId: moka };
+  const where = mokaAt(open.threadId);
   roomTool(where, "create_room", { name: "cachette" });
   const closed = roomTool(where, "set_room_access", {
     room: "cachette",
-    grants: [
-      { who: "role:owner", ...none },
-      { who: "role:member", ...none },
-      { who: "@moka", ...all },
-    ],
+    enter: ["@moka"],
+    grants: [{ who: "@moka", ...all }],
   });
   expect(closed.failed).toBe(false);
   const id =
     server.db.select().from(channel).where(eq(channel.name, "cachette")).get()
       ?.id ?? "";
-  expect((await server.browser.get(`/api/rooms/${id}/access`)).status).toBe(
+  expect((await server.browser.get(`/api/rooms/${id}/settings`)).status).toBe(
     404,
   );
   become("owner");
-  expect((await server.browser.get(`/api/rooms/${id}/access`)).status).toBe(
+  expect((await server.browser.get(`/api/rooms/${id}/settings`)).status).toBe(
     200,
   );
   expect((await remove(`/api/rooms/${id}`)).status).toBe(204);
@@ -157,10 +160,8 @@ test("a read-only person changes nothing, whatever the way", async () => {
 });
 
 test("others' messages go by whoever manages the room", async () => {
-  setGrants(server.db, room.id, [grant(me, { ...all, manage: false })]);
   const hers = post(room.threadId, "De Léa.", "lea-seat");
   expect((await remove(`/api/messages/${hers}`)).status).toBe(403);
-
   const opened = await server.browser.post(
     `/api/threads/${room.threadId}/new`,
     { title: "Le mien" },
@@ -169,7 +170,7 @@ test("others' messages go by whoever manages the room", async () => {
   post(thread, "Je réponds.", "lea-seat");
   expect((await remove(`/api/threads/${thread}`)).status).toBe(403);
 
-  setGrants(server.db, room.id, []);
+  setGrants(server.db, room.id, [grant(me, all)]);
   expect((await remove(`/api/messages/${hers}`)).status).toBe(204);
   expect((await remove(`/api/threads/${thread}`)).status).toBe(204);
 });
@@ -204,16 +205,14 @@ test("a read-only agent is neither named nor posts through a workflow", async ()
 });
 
 test("an agent never learns the name of a room it cannot see", () => {
-  setGrants(server.db, room.id, [grant(moka, none)]);
+  only(room.id, me);
   const { text } = listWorkflowsTool(mokaAt(open.threadId));
   expect(text).toContain("agora");
   expect(text).not.toContain("coulisses");
 });
 
 test("an artifact made in a closed room follows the rights of the room", async () => {
-  // Closed to the other agents only: the human asks for it there.
-  const others: GrantInput = { kind: "role", id: "agent", ...none };
-  setGrants(server.db, room.id, [grant(moka, all), others]);
+  only(room.id, me, moka);
   script = sequenceModel([
     {
       tool: {
@@ -240,9 +239,10 @@ test("an artifact made in a closed room follows the rights of the room", async (
   expect(row?.roomId).toBe(room.id);
   const path = `/api/artifacts/${row?.id}`;
 
-  setGrants(server.db, room.id, [grant(me, none)]);
+  only(room.id, moka);
   expect((await server.browser.get(path)).status).toBe(404);
 
+  only(room.id, moka, me);
   setGrants(server.db, room.id, [grant(me, readOnly)]);
   const seen = await server.browser.get(path);
   expect(seen.status).toBe(200);
@@ -265,7 +265,7 @@ test("what is noted in a closed room never leaves it", async () => {
       type: "permanent",
     });
   expect(noted(open.threadId, "Le bureau ouvre à 9 h.").failed).toBe(false);
-  setGrants(server.db, room.id, [grant(me, none)]);
+  only(room.id, moka);
   expect(noted(room.threadId, "Le rachat est signé.").failed).toBe(false);
 
   const recalled = (threadId: string) =>

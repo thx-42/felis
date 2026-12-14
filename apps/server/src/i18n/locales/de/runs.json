@@ -134,7 +134,7 @@
       "ownerOnly": "@{{handle}} ist ein persönlicher Agent, der der Person, der du dienst, nicht antwortet. Dränge nicht und gehe nicht über einen anderen Agenten."
     },
     "chief": {
-      "refused": "Du kannst @{{handle}} nicht verwalten: nur Agenten, die dir unterstellt sind, niemals dich selbst oder deinen eigenen Chief.",
+      "refused": "Du kannst @{{handle}} nicht verwalten: Du musst sein Team leiten oder eine Rolle haben, die Agenten verwaltet und über ihm steht. Nie dich selbst und keinen Agenten eines gesperrten Teams.",
       "waits": "Änderung an @{{handle}} vorgeschlagen: Sie wartet im Organigramm auf die Freigabe durch einen Menschen. Sag es der Person, die dich gefragt hat.",
       "done": "Änderung an @{{handle}} übernommen. Ein Mensch kann sie im Organigramm rückgängig machen.",
       "taken": "Der Handle @{{handle}} ist bereits vergeben: Wähle einen anderen.",
@@ -266,7 +266,9 @@
       "accessSet": "Rechte des Raums „{{name}}“ aktualisiert.",
       "noCategory": "Keine Kategorie mit diesem Namen in diesem Workspace.",
       "invalid": "Aufruf abgelehnt. Korrigiere ihn und rufe das Tool erneut auf:\n{{issues}}"
-    }
+    },
+    "roleGiven": "{{who}} hat jetzt die Rolle {{role}}.",
+    "roleTaken": "{{who}} hat die Rolle {{role}} nicht mehr."
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -345,9 +347,9 @@
     "messageAgent": "Schreibt an einen anderen Agenten des Workspace und wartet auf seine Antwort. Nutze es, wenn seine Rolle einen Teil der Aufgabe abdeckt; schicke ihm nicht seine eigene Antwort zurück.",
     "messageAgentTo": "Handle des Agenten, an den du schreiben willst, ohne @.",
     "messageAgentText": "Was du ihn fragst oder ihm sagst, mit dem nützlichen Kontext.",
-    "createAgent": "Erstellt einen Agenten, der dir unterstellt ist (er berichtet an dich). Er übernimmt deinen Provider und dein Modell, ohne Computer oder MCP-Server: Ein Mensch wird diese angeben. Je nach deinen Einstellungen wartet er auf die Freigabe durch einen Menschen.",
-    "updateAgent": "Ändert den Namen, die Beschreibung oder die Anweisungen eines Agenten, dessen Kette zu dir führt. Nie seine Befugnisse.",
-    "retireAgent": "Zieht einen Agenten zurück, dessen Kette zu dir führt: Er antwortet nicht mehr, seine Nachrichten bleiben. Ein Mensch kann es rückgängig machen.",
+    "createAgent": "Erstellt einen Agenten: in deinem Team, wenn du eines leitest. Er übernimmt deinen Provider und dein Modell, ohne Computer oder MCP-Server: Ein Mensch wird diese geben. Je nach Einstellungen des Teams wartet er auf die Freigabe durch einen Menschen.",
+    "updateAgent": "Ändert den Namen, die Beschreibung oder die Anweisungen eines Agenten deines Teams oder eines Agenten unter dir, wenn eine deiner Rollen Agenten verwaltet. Nie seine Befugnisse.",
+    "retireAgent": "Zieht einen Agenten deines Teams zurück oder einen unter dir, wenn eine deiner Rollen Agenten verwaltet: Er antwortet nicht mehr, seine Nachrichten bleiben. Ein Mensch kann es rückgängig machen.",
     "chiefHandle": "Das Handle des Agenten, ohne @.",
     "chiefBody": "Seine vollständigen Anweisungen: Rolle, Ton, was er tun und was er nicht tun soll.",
     "moveOutput": "Ändert, wohin ein Workflow eine von dir geschriebene Nachricht sendet: privat an einen Menschen oder in einen Raum. Nutze es, wenn ein Mensch dich darum bittet („schick das an #infra“). Die ids stammen aus list_workflows und read_workflow.",
@@ -423,13 +425,17 @@
     },
     "roomRef": "Name oder ID des Raums",
     "roomCategory": "Name oder ID der Kategorie; null für keine",
-    "roomWho": "Wer: das @handle eines Menschen oder Agenten, group:<Gruppenname> oder role:member, role:agent",
-    "roomGrants": "Rechte pro Person, Agent, Gruppe oder Rolle. Das Genaueste gewinnt (Person oder Agent, dann Gruppe, dann Rolle). Wer nirgends genannt ist, behält die Standardrechte des Raums. view = den Raum sehen, write = darin schreiben (bei einem Agenten: antworten), upload = Dateien senden, manage = ihn ändern, verschieben und diese Rechte setzen",
+    "roomWho": "Wer: das @handle eines Menschen oder Agenten oder role:<Name der Rolle oder des Teams>. In `grants` auch everyone, humans oder agents",
+    "roomGrants": "Was diejenigen dort tun, die den Raum sehen. Die eigene Zeile eines Mitglieds ersetzt die seiner Rollen; die Rechte seiner Rollen addieren sich; ohne Zeile gilt everyone (standardmäßig: schreiben und Dateien senden). write = darin schreiben (bei einem Agenten: antworten), upload = Dateien senden, manage = seine Einstellungen ändern und Nachrichten anderer löschen",
     "roomList": "Listet die Räume auf, die du siehst, mit deinen Rechten darin.",
     "roomCreate": "Erstellt einen Raum (du behältst seine Verwaltung). `category`: Name oder ID einer Kategorie. `principal`: Handle des Agenten, der antwortet, wenn niemand genannt wird; standardmäßig du.",
     "roomUpdate": "Benennt einen Raum um, ändert seine Beschreibung oder den Agenten, der darin antwortet. Du brauchst das Recht, ihn zu verwalten.",
     "roomMove": "Verschiebt einen Raum in eine Kategorie (null: keine), vor den Raum `before` oder ans Ende. Du brauchst das Recht, ihn zu verwalten.",
-    "roomAccessTool": "Ersetzt die Rechte eines Raums (sehen, schreiben, Dateien senden, verwalten) pro Person, Agent, Gruppe oder Rolle. Du brauchst das Recht, ihn zu verwalten, und kannst dir die Verwaltung nicht selbst nehmen. Der Eigentümer des Workspace sieht und verwaltet immer alle Räume."
+    "roomAccessTool": "Ersetzt, wer einen Raum sieht und was jeder dort tut, pro Mitglied oder Rolle. Du brauchst das Recht, ihn zu verwalten; du kannst es dir nicht nehmen und die Rechte derer über dir nicht ändern. Der Eigentümer des Workspace sieht und verwaltet immer alle Räume.",
+    "roleSet": "Gibt einem Mitglied eine Rolle oder nimmt sie ihm. Rolle und Mitglied müssen unter dir stehen; nie du selbst.",
+    "roleWho": "Handle des Mitglieds, Mensch oder Agent",
+    "roleHeld": "true, um die Rolle zu geben, false, um sie zu nehmen",
+    "roomEnter": "Wer den Raum sieht: Mitglieder und Rollen; null für den ganzen Workspace"
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui` oder `show_html`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
@@ -506,7 +512,8 @@
       "yourGroup": "Du gehörst zu Gruppe {{group}}, geleitet von @{{handle}}.",
       "youLead": "Du leitest Gruppe {{group}}: eine Nachricht an @{{group}} ist für dich; verteile die Arbeit unter ihren Mitgliedern und melde das Ergebnis.",
       "reach": "Der Austausch folgt der Hierarchie: allein darfst du nur {{handles}} erreichen. Für alle anderen wende dich an deinen Chef.",
-      "manners": "Regeln zwischen Agenten. „@handle“ zu schreiben weckt diesen Agenten und kostet ihn einen Zug: erwähne einen nur, um ihm eine genaue Bitte zu übergeben, die sein Handeln braucht. Um über ihn zu sprechen, ihm zu danken, zu bestätigen, abzuschließen oder ihn beiläufig zu nennen, schreibe seinen Namen ohne @. Antworte einem anderen Agenten nur, wenn er dich um etwas bittet; eine bloße Bestätigung, ein Danke oder „ok“ bekommt keine Antwort: schweige. Eine kurze Nachricht pro Zug, ohne zu wiederholen, was ein anderer gerade gesagt hat. Ist die Aufgabe erledigt, sag es der Person einmal und höre auf."
+      "manners": "Regeln zwischen Agenten. „@handle“ zu schreiben weckt diesen Agenten und kostet ihn einen Zug: erwähne einen nur, um ihm eine genaue Bitte zu übergeben, die sein Handeln braucht. Um über ihn zu sprechen, ihm zu danken, zu bestätigen, abzuschließen oder ihn beiläufig zu nennen, schreibe seinen Namen ohne @. Antworte einem anderen Agenten nur, wenn er dich um etwas bittet; eine bloße Bestätigung, ein Danke oder „ok“ bekommt keine Antwort: schweige. Eine kurze Nachricht pro Zug, ohne zu wiederholen, was ein anderer gerade gesagt hat. Ist die Aufgabe erledigt, sag es der Person einmal und höre auf.",
+      "roles": "Rollen des Workspace, von oben nach unten: {{roles}}. Niemand ändert jemanden über sich."
     },
     "projects": "Projekte, in denen du arbeiten kannst (project_*- und git_*-Tools, ein Agent gleichzeitig pro Projekt):",
     "projectLine": "- {{name}} ({{right}}, {{state}}); Startbefehl: {{command}}",

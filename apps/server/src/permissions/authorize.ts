@@ -1,4 +1,5 @@
 import type { AgentHeader, SessionMode, ToolPermission } from "@felis/shared";
+import type { Standing } from "../roles/agent-powers.ts";
 import type { AgentAction } from "./actions.ts";
 import { goalVerdict } from "./goal-verdict.ts";
 
@@ -15,23 +16,19 @@ export type PermissionRequest = {
   powers?:
     | Pick<
         AgentHeader,
-        | "computer"
-        | "access"
-        | "mcp"
-        | "delegates"
-        | "manageReports"
-        | "launchGoals"
+        "computer" | "access" | "mcp" | "delegates" | "launchGoals"
       >
     | undefined;
   /** The server's tool an `mcp.call` is about. */
   mcp?: { server: string; tool: string; readOnly: boolean } | undefined;
   /** The provider a `task.delegate` hands the task to. */
   delegate?: string | undefined;
-  /**
-   * For a chief's action on a report: the members the report answers to, from
-   * its own chief upward. Empty for an agent the chief would create.
-   */
+  /** For `goal.set`: the members the target answers to, from its boss upward. */
   chain?: string[] | undefined;
+  /** For `agent.create`, `update` and `retire`: what the roles say (D-244). */
+  standing?: Standing | undefined;
+  /** For `role.give`: the roles allow it, rank and rights included (D-244). */
+  mayGiveRole?: boolean | undefined;
   /** A human asked for a plan first: nothing may change yet (D-050). */
   planning?: boolean | undefined;
   /**
@@ -183,26 +180,20 @@ function projectVerdict({
   return powers?.access === "ask" ? "ask" : "allow";
 }
 
-const managing = {
-  "agent.create": "create",
-  "agent.update": "update",
-  "agent.retire": "retire",
-} as const;
+const managing = ["agent.create", "agent.update", "agent.retire"];
 
 /**
- * A chief acts on an agent whose chain leads to it, never on itself (D-015,
- * D-085). Each kind of change asks a human first unless told otherwise.
+ * One agent changes another only as a role lets it (D-244): its team's chief,
+ * as a human set; or whoever manages agents, on those below. Never itself, and
+ * nobody once the team is locked.
  */
 function managerVerdict(request: PermissionRequest): Verdict {
-  const { powers, chain, actorMemberId, targetMemberId, planning } = request;
-  const kind = managing[request.action as keyof typeof managing];
-  if (!powers?.manageReports || planning === true) return "deny";
-  const creating = kind === "create" && targetMemberId === actorMemberId;
-  if (!creating && !chain?.includes(actorMemberId)) return "deny";
-  if (!creating && targetMemberId === actorMemberId) return "deny";
-  const approve = powers.manageReports.approve;
-  const asks = kind === "retire" ? approve.delete : approve[kind];
-  return asks ? "ask" : "allow";
+  const { standing, actorMemberId, targetMemberId, planning } = request;
+  if (!standing || standing.locked || planning === true) return "deny";
+  const itself = targetMemberId === actorMemberId;
+  if (itself && request.action !== "agent.create") return "deny";
+  if (standing.manages || standing.asChief === "alone") return "allow";
+  return standing.asChief === "ask" ? "ask" : "deny";
 }
 
 /**
@@ -212,7 +203,11 @@ function managerVerdict(request: PermissionRequest): Verdict {
  * rest is refused.
  */
 export function authorize(request: PermissionRequest): Verdict {
-  if (Object.hasOwn(managing, request.action)) return managerVerdict(request);
+  if (managing.includes(request.action)) return managerVerdict(request);
+  if (request.action === "role.give") {
+    const allowed = request.mayGiveRole === true && request.planning !== true;
+    return allowed ? "allow" : "deny";
+  }
   if (request.action.startsWith("goal.")) return goalVerdict(request);
   // Exchanges follow the org chart: its chief, its reports, its group (D-131).
   if (request.action === "agent.message") {
