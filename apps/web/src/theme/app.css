@@ -102,6 +102,16 @@ body {
   --muted: var(--raised);
 }
 
+/* A quote is a quiet block, without Streamdown's bar on its side. */
+[data-streamdown="blockquote"] {
+  padding: 10px 14px;
+  color: var(--ink-2);
+  font-style: normal;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
 /* The unsaved-changes bar shakes when someone tries to leave (as on Discord). */
 @keyframes nudge {
   0%,

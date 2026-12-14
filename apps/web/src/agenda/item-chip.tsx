@@ -3,13 +3,14 @@ import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 
+/** The dot in front of an item says what kind it is. */
 const tone: Record<AgendaItem["kind"], string> = {
-  event: "border-l-accent",
-  planned: "border-l-accent",
-  routine: "border-l-ok",
-  heartbeat: "border-l-ink-2",
-  reminder: "border-l-warn",
-  run: "border-l-ink-3",
+  event: "bg-accent",
+  planned: "bg-accent",
+  routine: "bg-ok",
+  heartbeat: "bg-ink-2",
+  reminder: "bg-warn",
+  run: "bg-ink-3",
 };
 
 /** One item as a small card; a planned event opens on click. */
@@ -50,13 +51,19 @@ export function ItemChip({
     ? ` · ${t(`agenda.status.${item.status}`, { defaultValue: item.status })}`
     : "";
   const frame = cn(
-    "block overflow-hidden rounded-sm border-l-2 bg-raised px-2 py-1 text-left text-xs leading-tight",
-    tone[item.kind],
+    "block overflow-hidden rounded-sm bg-raised px-2 py-1 text-left text-xs leading-tight",
     compact && "truncate whitespace-nowrap",
     className,
   );
   const body = (
     <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "mr-1.5 inline-block size-1.5 rounded-full align-middle",
+          tone[item.kind],
+        )}
+      />
       <span className="t3">{time}</span>{" "}
       <strong className="font-medium">{item.title || kind}</strong>
       {compact ? null : (

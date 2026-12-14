@@ -97,7 +97,7 @@ export function SessionActions({
 export function SessionRecap({ summary }: { summary: string }) {
   const { t } = useTranslation("chat");
   return (
-    <aside className="mx-auto mt-4 w-[calc(100%-3rem)] max-w-[760px] rounded-md border border-line border-l-2 border-l-accent bg-panel px-3.5 py-2.5">
+    <aside className="mx-auto mt-4 w-[calc(100%-3rem)] max-w-[760px] rounded-md border border-line bg-panel px-3.5 py-2.5">
       <p className="eyebrow">{t("sessions.recap")}</p>
       <p className="text-sm text-ink-2">{summary}</p>
     </aside>
