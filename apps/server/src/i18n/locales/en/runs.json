@@ -389,6 +389,7 @@
     "requestHandover": "Hand your computer over to the human when you cannot go on alone: signing in to an account whose credentials are not in the vault, a captcha, a second factor, a payment. Open the page first in the browser. Your work waits until they are done, then you go on with their answer.",
     "handoverReason": "What the human has to do, in one or two sentences.",
     "handoverUrl": "The address of the page you opened for them, if any.",
+    "handoverTitle": "That page's title, as the browser shows it: the human sees it instead of the address.",
     "editSelfLook": "The traits of your cat to change: it shows that way everywhere at once.",
     "listBoard": "Lists the workspace's boards. With `board` (a name or an id), shows each column of that board with its description and its cards (id, title, assignees, checklist, comment count). A column's description says when to put a card there: read it before choosing. Without `board`, shows the single board if there is only one; otherwise lists the boards (name, id, card count) and asks to call again with `board`. `archived` lists the archived cards instead of the others.",
     "readCard": "Reads a whole card: its board, its column, its description and checklist, its assignees, and its activity (comments and other events, with their authors).",

@@ -1,4 +1,10 @@
-import type { Message, Run, SidebarMember, ToolCall } from "@felis/shared";
+import type {
+  HandoverOutcome,
+  Message,
+  Run,
+  SidebarMember,
+  ToolCall,
+} from "@felis/shared";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useAutoRead } from "../voice/use-auto-read.ts";
@@ -14,7 +20,13 @@ import { type Retry, RunMessage } from "./run-message.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
-export type CardActions = Pick<CardContext, "onApplied" | "workspaceId">;
+export type CardActions = Pick<CardContext, "onApplied" | "workspaceId"> & {
+  /** The hand-over still waiting, answered from its message. */
+  handover?: {
+    messageId: string;
+    answer: (outcome: HandoverOutcome) => Promise<void>;
+  };
+};
 
 const noCards: CardActions = {
   onApplied: () => undefined,
@@ -46,6 +58,8 @@ function MessageRow({
   cards: CardActions;
   continued: boolean;
 }) {
+  const { t } = useTranslation("chat");
+  const { handover, ...actions } = cards;
   return (
     <MessageActions message={message}>
       {(editor) => (
@@ -75,9 +89,15 @@ function MessageRow({
             <CardView
               card={message.card}
               context={{
-                ...cards,
+                ...actions,
                 agentId: member?.agentId,
                 authorMemberId: message.authorMemberId,
+                authorName:
+                  member?.displayName ?? t("conversation.agentFallback"),
+                onHandover:
+                  handover?.messageId === message.id
+                    ? handover.answer
+                    : undefined,
                 currentHandle: member?.handle ?? "",
                 messageId: message.id,
               }}

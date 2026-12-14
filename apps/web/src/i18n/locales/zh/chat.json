@@ -255,7 +255,7 @@
   "handover": {
     "label": "接管计算机",
     "title": "{{name}} 交由你接手",
-    "url": "打开页面：{{url}}",
+    "page": "已打开的页面：{{page}}",
     "take": "接管",
     "done": "完成",
     "failed": "我无法完成"

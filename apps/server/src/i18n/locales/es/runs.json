@@ -389,6 +389,7 @@
     "requestHandover": "Deja tu computadora en manos de la persona cuando no puedas seguir por tu cuenta: iniciar sesión en una cuenta cuyas credenciales no están en la bóveda, un captcha, un segundo factor, un pago. Abre primero la página en el navegador. Tu trabajo espera hasta que terminen, y después continúas con su respuesta.",
     "handoverReason": "Lo que la persona tiene que hacer, en una o dos frases.",
     "handoverUrl": "La dirección de la página que abriste para ellos, si la hay.",
+    "handoverTitle": "El título de esa página, tal como lo muestra el navegador: la persona lo ve en lugar de la dirección.",
     "editSelfLook": "Los rasgos de tu gato que quieres cambiar: se mostrará así en todas partes a la vez.",
     "listBoard": "Lista los tableros del workspace. Con `board` (un nombre o un id), muestra cada columna de ese tablero con su descripción y sus tarjetas (id, título, asignados, checklist, número de comentarios). La descripción de una columna indica cuándo poner una tarjeta ahí: léela antes de elegir. Sin `board`, muestra el tablero único si solo hay uno; de lo contrario, lista los tableros (nombre, id, número de tarjetas) y pide llamar de nuevo con `board`. `archived` lista las tarjetas archivadas en lugar de las demás.",
     "readCard": "Lee una tarjeta completa: su tablero, su columna, su descripción y checklist, sus asignados y su actividad (comentarios y otros eventos, con sus autores).",

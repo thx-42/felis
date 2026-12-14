@@ -161,6 +161,8 @@ export const handoverCardSchema = z.object({
   reason: z.string().min(1).max(500),
   /** The page the agent left open for the human, if any. */
   url: z.url().max(2000).optional(),
+  /** That page's title, shown instead of its address. */
+  title: z.string().min(1).max(300).optional(),
   dismissed: z.boolean().optional(),
 });
 

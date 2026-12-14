@@ -257,7 +257,7 @@
   "handover": {
     "label": "Prise en main de l’ordinateur",
     "title": "{{name}} te passe la main",
-    "url": "Page ouverte : {{url}}",
+    "page": "Page ouverte : {{page}}",
     "take": "Prendre la main",
     "done": "C’est fait",
     "failed": "Je n’y arrive pas"

@@ -17,6 +17,12 @@ function handoverInputFor(locale: Locale) {
       .max(2000)
       .optional()
       .describe(translate(locale, "runs:tools.handoverUrl")),
+    title: z
+      .string()
+      .min(1)
+      .max(300)
+      .optional()
+      .describe(translate(locale, "runs:tools.handoverTitle")),
   });
 }
 
@@ -55,9 +61,14 @@ export function handoverAsk(
     action: "user.ask",
   });
   if (verdict !== "allow") return undefined;
-  const { reason, url } = parsed.data;
+  const { reason, url, title } = parsed.data;
   return {
     question: reason,
-    card: { kind: "handover", reason, ...(url !== undefined && { url }) },
+    card: {
+      kind: "handover",
+      reason,
+      ...(url !== undefined && { url }),
+      ...(title !== undefined && { title }),
+    },
   };
 }

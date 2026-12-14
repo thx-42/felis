@@ -255,7 +255,7 @@
   "handover": {
     "label": "Tomando el control del equipo",
     "title": "{{name}} te cede el control",
-    "url": "Abrir página: {{url}}",
+    "page": "Página abierta: {{page}}",
     "take": "Tomar el control",
     "done": "Hecho",
     "failed": "No puedo hacerlo"

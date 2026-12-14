@@ -389,6 +389,7 @@
     "requestHandover": "Übergib deinen Computer an den Menschen, wenn du nicht allein weitermachen kannst: Anmeldung bei einem Konto, dessen Zugangsdaten nicht im Vault liegen, ein Captcha, ein zweiter Faktor, eine Zahlung. Öffne die Seite zuerst im Browser. Deine Arbeit wartet, bis der Mensch fertig ist, dann machst du mit seiner Antwort weiter.",
     "handoverReason": "Was der Mensch tun muss, in ein oder zwei Sätzen.",
     "handoverUrl": "Die Adresse der Seite, die du für ihn geöffnet hast, falls vorhanden.",
+    "handoverTitle": "Der Titel dieser Seite, wie der Browser ihn zeigt: Der Mensch sieht ihn statt der Adresse.",
     "editSelfLook": "Die Eigenschaften deiner Katze, die du ändern möchtest: Sie wird dann überall gleichzeitig so angezeigt.",
     "listBoard": "Listet die Boards des Workspaces auf. Mit `board` (ein Name oder eine ID) zeigt es jede Spalte dieses Boards mit ihrer Beschreibung und ihren Karten (ID, Titel, Zuständige, Checkliste, Kommentaranzahl). Die Beschreibung einer Spalte gibt an, wann eine Karte dorthin gehört: Lies sie, bevor du dich entscheidest. Ohne `board` zeigt es das einzige Board, wenn es nur eines gibt; andernfalls listet es die Boards auf (Name, ID, Kartenanzahl) und fordert dazu auf, es erneut mit `board` aufzurufen. `archived` listet stattdessen die archivierten Karten auf.",
     "readCard": "Liest eine Karte vollständig: ihr Board, ihre Spalte, ihre Beschreibung samt Checkliste, ihre Zuständigen und ihre Aktivität (Kommentare und andere Ereignisse mit ihren Autoren).",
