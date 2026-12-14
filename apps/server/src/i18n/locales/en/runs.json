@@ -67,6 +67,7 @@
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
     "callFailed": "Failed: {{reason}}",
+    "jsonAnswer": "Answer only with a JSON object that matches this schema, with no text around it: {{schema}}",
     "toolNotAllowed": "Tool not allowed.",
     "planNote": "(Plan mode: the human wants your plan before you act. You may read, but your actions that change something are refused. Present your plan as numbered steps, then ask them with `ask_choices`: \"Run the plan\" or \"Change it\".)",
     "secondCard": "Only one card per message: this one is not shown, another one already is.",

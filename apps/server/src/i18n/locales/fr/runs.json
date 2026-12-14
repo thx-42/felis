@@ -67,6 +67,7 @@
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
     "callFailed": "Échec : {{reason}}",
+    "jsonAnswer": "Réponds uniquement par un objet JSON conforme à ce schéma, sans aucun texte autour : {{schema}}",
     "toolNotAllowed": "Outil non permis.",
     "planNote": "(Mode plan : l’humain veut ton plan avant que tu agisses. Tu peux lire, mais tes actions qui changent quelque chose sont refusées. Présente ton plan en étapes numérotées, puis demande-lui avec `ask_choices` : « Lancer le plan » ou « Le modifier ».)",
     "secondCard": "Une seule carte par message : celle-ci n’est pas affichée, une autre l’est déjà.",
