@@ -15,7 +15,8 @@ import type { HandoverCard } from "./open-cards.ts";
 function pageName(card: HandoverCard): string | undefined {
   if (card.title !== undefined) return card.title;
   if (card.url === undefined) return undefined;
-  return new URL(card.url).hostname;
+  // No host (about:blank, a file): nothing worth naming.
+  return new URL(card.url).hostname || undefined;
 }
 
 /** The agent's screen as it is now, to see before taking it. */
