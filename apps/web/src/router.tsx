@@ -18,7 +18,11 @@ import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
 import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
-import { artifactsRoute, publicArtifactRoute } from "./artifacts/routes.tsx";
+import {
+  artifactsRoute,
+  makingRoute,
+  publicArtifactRoute,
+} from "./artifacts/routes.tsx";
 import { authClient } from "./auth/client.ts";
 import { deviceRoute } from "./auth/device-page.tsx";
 import { tokenFromHash } from "./auth/hash-token.ts";
@@ -248,6 +252,7 @@ const routeTree = rootRoute.addChildren([
     goalRoute,
     libraryRoute,
     artifactsRoute(appRoute),
+    makingRoute(appRoute),
     ...projectsRoute(appRoute),
     codeRoute(appRoute),
     safeRoute,

@@ -1,0 +1,1 @@
+ALTER TABLE `thread` ADD `for_artifact` integer DEFAULT false NOT NULL;

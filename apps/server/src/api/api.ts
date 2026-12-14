@@ -194,7 +194,7 @@ export function apiRoutes(
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))
-    .route("/", artifactRoutes(db, deps.artifactKey, dataDir))
+    .route("/", artifactRoutes(db, deps.artifactKey, dataDir, runs))
     .route("/", artifactCommentRoutes(db, runs))
     .route("/", artifactProblemRoutes(db, runs))
     .route("/", artifactEditRoutes(db))

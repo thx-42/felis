@@ -3414,3 +3414,21 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
   comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
 - **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
   lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
+
+## D-241 — Un artefact se crée sur sa page, pas dans les messages privés (2026-12-14)
+
+Demande de Teo : créer depuis « Artefacts » envoyait un message privé à l'agent et emmenait dans la conversation.
+Remplace le « Demander » et le « Design vierge » de D-236.
+
+- **Une page par création** : `/w/<workspace>/artifacts/<conversation>`. La conversation à gauche, l'artefact à droite dès sa
+  première version, et avant elle où en est l'agent (il prépare, il attend une réponse). Sur téléphone, l'un ou l'autre.
+  La colonne du workspace s'efface, comme dans l'espace Code : un design a besoin de la largeur.
+- **Le fil reste un fil privé avec l'agent** (mêmes droits, mêmes outils, visibilité « privé » à la naissance), marqué
+  `thread.for_artifact` : absent des messages privés, de leurs non-lus et des sessions. Son ancienne adresse
+  (`/t/<fil>`, celle des notifications) mène à la page.
+- **Une demande sans artefact encore** est une vignette « En cours » ou « À continuer » sur la page « Artefacts ». On peut
+  l'abandonner, ce qui supprime sa conversation.
+- **Supprimer** le dernier artefact d'une de ces conversations la supprime aussi, et le dit : plus aucune page ne la
+  montrerait. Si un autre membre le supprime, elle reste à son auteur.
+- Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
+  avant cette version restent dans les messages privés.

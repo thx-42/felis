@@ -64,9 +64,13 @@ export const projectToolNames = [
 /** A project's conversation (D-141), opened at its first reading. */
 export const projectThreadSchema = z.object({ threadId: z.string() });
 
-/** The project whose conversation a thread is, or null for any other thread. */
+/**
+ * The project whose conversation a thread is, or null for any other thread;
+ * `forArtifact`: an artifact is made there, on its own page (D-241).
+ */
 export const threadProjectSchema = z.object({
   projectId: z.string().nullable(),
+  forArtifact: z.boolean(),
 });
 
 export type ProjectThread = z.infer<typeof projectThreadSchema>;

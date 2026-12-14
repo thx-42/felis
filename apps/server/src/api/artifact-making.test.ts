@@ -1,0 +1,92 @@
+// An artifact is made on its own page, apart from the private chat (D-241).
+import {
+  artifactListSchema,
+  dmResponseSchema,
+  dmsSchema,
+  sessionsSchema,
+  threadProjectSchema,
+  threadSchema,
+} from "@felis/shared";
+import { afterEach, expect, test } from "vitest";
+import { workspaceWithMoka } from "../proactive/testing.ts";
+import { sequenceModel } from "../runs/testing.ts";
+import { createSignedInApp } from "./testing.ts";
+
+let server: Awaited<ReturnType<typeof createSignedInApp>>;
+afterEach(() => server.cleanup());
+
+async function asked() {
+  const model = sequenceModel([{ text: "Pour combien de personnes ?" }]).model;
+  server = await createSignedInApp({ modelFactory: () => model });
+  const { ws, agentId } = await workspaceWithMoka(server);
+  const { browser } = server;
+  const read = async (path: string) => (await browser.get(path)).json();
+  const opened = await browser.post(`/api/agents/${agentId}/artifact-threads`, {
+    title: "Une liste de courses",
+  });
+  expect(opened.status).toBe(201);
+  const { id } = threadSchema.parse(await opened.json());
+  const list = async () =>
+    artifactListSchema.parse(await read(`/api/workspaces/${ws}/artifacts`));
+  // Nothing said in it yet: not something to come back to.
+  expect((await list()).making).toEqual([]);
+  await browser.post(`/api/threads/${id}/messages`, {
+    bodyMd: "Une liste de courses",
+  });
+  await server.runs.idle();
+  return { ws, agentId, id, read, list };
+}
+
+test("what is asked for waits on the artifacts page, not among the messages", async () => {
+  const { ws, agentId, id, read, list } = await asked();
+  expect(await list()).toMatchObject({
+    artifacts: [],
+    making: [{ threadId: id, title: "Une liste de courses", working: false }],
+  });
+  const dms = dmsSchema.parse(await read("/api/dms")).dms;
+  const dm = dms.find((entry) => entry.agentId === agentId);
+  expect(dm?.threads.map((entry) => entry.main)).toEqual([true]);
+  // The agent's answer there is not an unread private message either.
+  expect(dm?.unread).toBe(0);
+  const { sessions } = sessionsSchema.parse(
+    await read(`/api/workspaces/${ws}/sessions?`),
+  );
+  expect(sessions.map((entry) => entry.threadId)).not.toContain(id);
+  // The address a notification gives leads to the page.
+  const place = await read(`/api/threads/${id}/project`);
+  expect(threadProjectSchema.parse(place)).toEqual({
+    projectId: null,
+    forArtifact: true,
+  });
+});
+
+test("the conversation goes with the last artifact made in it, a private chat stays", async () => {
+  const { agentId, id, read, list } = await asked();
+  const { browser } = server;
+  const dm = dmResponseSchema.parse(
+    await (await browser.post(`/api/agents/${agentId}/dm`, {})).json(),
+  );
+  const design = { title: "Affiche", format: "square" };
+  for (const threadId of [id, id, dm.threadId]) {
+    const made = await browser.post(`/api/threads/${threadId}/designs`, design);
+    expect(made.status).toBe(201);
+  }
+  const removeOneIn = async (threadId: string) => {
+    const found = (await list()).artifacts.find(
+      (entry) => entry.threadId === threadId,
+    );
+    const gone = await browser.get(`/api/artifacts/${found?.id}`, {
+      method: "DELETE",
+    });
+    expect(gone.status).toBe(204);
+  };
+  await removeOneIn(id);
+  expect((await list()).making).toHaveLength(1);
+  await removeOneIn(id);
+  expect((await list()).making).toEqual([]);
+  expect((await browser.get(`/api/threads/${id}/messages`)).status).toBe(404);
+  await removeOneIn(dm.threadId);
+  expect(await read(`/api/threads/${dm.threadId}/messages`)).toMatchObject({
+    messages: [],
+  });
+});

@@ -24,13 +24,15 @@ function candidates(db: Database, workspaceId: string, channelId?: string) {
       .select({ thread, channel })
       .from(thread)
       .innerJoin(channel, eq(channel.id, thread.channelId))
-      // Code sessions, workflows and passing notes are not found here.
+      // Code sessions, workflows, artifacts being made and passing notes are
+      // not found here.
       .where(
         and(
           eq(channel.workspaceId, workspaceId),
           isNull(channel.projectId),
           isNull(thread.workflowRunId),
           eq(thread.hidden, false),
+          eq(thread.forArtifact, false),
           eq(thread.temporary, false),
           ...(channelId ? [eq(channel.id, channelId)] : []),
         ),

@@ -40,7 +40,7 @@ function assertKept(db: Database, threadId: string): void {
 type Origin = { parentMessageId: string; forked: boolean };
 
 /** A new thread in the channel of an existing conversation. */
-function insertThread(
+export function insertThread(
   db: Database,
   sourceThreadId: string,
   input: {
@@ -49,10 +49,15 @@ function insertThread(
     origin?: Origin;
     temporary?: boolean;
     titled?: boolean;
+    forArtifact?: boolean;
   },
 ): Thread {
   const place = db
-    .select({ channelId: thread.channelId, workspaceId: channel.workspaceId })
+    .select({
+      channelId: thread.channelId,
+      workspaceId: channel.workspaceId,
+      forArtifact: thread.forArtifact,
+    })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(eq(thread.id, sourceThreadId))
@@ -71,6 +76,10 @@ function insertThread(
           parentThreadId: sourceThreadId,
           ...input.origin,
         }),
+        // A question asked again about an artifact stays on its page.
+        forArtifact:
+          input.forArtifact ??
+          (input.origin !== undefined && place.forArtifact),
         createdByMemberId: input.memberId,
         ...(input.temporary && { temporary: true, seenAt: createdAt }),
         createdAt,

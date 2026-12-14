@@ -40,10 +40,12 @@ export function RenameDialog({
 
 export function DeleteDialog({
   artifact,
+  conversationGoes,
   onClose,
   onDeleted,
 }: {
   artifact: ArtifactSummary;
+  conversationGoes: boolean;
   onClose: () => void;
   onDeleted: () => void;
 }) {
@@ -60,6 +62,7 @@ export function DeleteDialog({
     >
       <p className="text-sm">
         {t("panel.deleteConfirm", { title: artifact.title })}
+        {conversationGoes ? ` ${t("making.deleteToo")}` : null}
       </p>
     </FormDialog>
   );

@@ -11,6 +11,7 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { mayAnswer, maySteer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
+import { isMakingThread } from "../artifacts/making.ts";
 import { checkCards } from "../board/card-mention.ts";
 import { writersIn } from "../chat/access.ts";
 import { wearAnswer } from "../chat/answer-look.ts";
@@ -194,13 +195,17 @@ export function chatRoutes(db: Database, runs: RunService) {
     );
 }
 
-/** A project's conversation has no room in the sidebar: its address leads to the IDE (D-160). */
+/**
+ * A conversation no list shows leads to its page: a project's to the IDE
+ * (D-160), an artifact's to the artifact (D-241).
+ */
 export function threadProjectRoutes(db: Database) {
   return new Hono<SessionEnv>().get("/threads/:id/project", (context) => {
     const threadId = context.req.param("id");
     threadMember(db, context.var.userId, threadId);
     const projectId = threadProject(db, threadId)?.id ?? null;
-    return context.json(threadProjectSchema.parse({ projectId }));
+    const forArtifact = isMakingThread(db, threadId);
+    return context.json(threadProjectSchema.parse({ projectId, forArtifact }));
   });
 }
 
