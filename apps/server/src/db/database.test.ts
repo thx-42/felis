@@ -1,7 +1,11 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { z } from "@felis/shared";
+import BetterSqlite3 from "better-sqlite3";
 import { eq, sql } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/better-sqlite3";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { expect, test } from "vitest";
 import { AppError } from "../errors.ts";
 import { type Database, openDatabase } from "./database.ts";
@@ -190,5 +194,37 @@ test("reports an impossible path as DATABASE_OPEN_FAILED", () => {
     open();
   } catch (error) {
     expect(error).toMatchObject({ code: "DATABASE_OPEN_FAILED" });
+  }
+});
+
+test("a database that tried the computers' seats first still opens", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "felis-order-"));
+  const filePath = join(directory, "felis.db");
+  const migrationsFolder = join(directory, "drizzle");
+  try {
+    // That version had the two migrations of the seats, not the artifacts' one.
+    await cp(new URL("../../drizzle/", import.meta.url), migrationsFolder, {
+      recursive: true,
+    });
+    const journalFile = join(migrationsFolder, "meta/_journal.json");
+    const journal = z
+      .looseObject({ entries: z.array(z.looseObject({ tag: z.string() })) })
+      .parse(JSON.parse(await readFile(journalFile, "utf8")));
+    journal.entries = journal.entries
+      .slice(0, 86)
+      .filter(({ tag }) => tag !== "0083_artifact_threads");
+    await writeFile(journalFile, JSON.stringify(journal));
+    const old = new BetterSqlite3(filePath);
+    migrate(drizzle(old), { migrationsFolder });
+    old.close();
+
+    const { db, close } = openDatabase(filePath);
+    expect(db.select().from(schema.agentSeat).all()).toEqual([]);
+    expect(
+      db.select({ made: schema.thread.forArtifact }).from(schema.thread).all(),
+    ).toEqual([]);
+    close();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
 });
