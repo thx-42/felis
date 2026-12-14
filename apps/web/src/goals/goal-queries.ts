@@ -4,6 +4,7 @@ import {
   goalDetailSchema,
   goalDraftSchema,
   goalListSchema,
+  type HandOverGoal,
   type UpdateGoal,
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -70,6 +71,7 @@ const touched = (workspaceId: string) => [
 
 export type GoalAction =
   | { kind: "change"; body: UpdateGoal }
+  | { kind: "handOver"; body: HandOverGoal }
   | { kind: "launch"; always: boolean }
   | { kind: "refuse" | "pause" | "stop" }
   | { kind: "resume"; addTurns?: number }
@@ -91,6 +93,8 @@ function request(path: string, action: GoalAction): Promise<GoalDetail> {
         "resume",
         action.addTurns === undefined ? {} : { addTurns: action.addTurns },
       );
+    case "handOver":
+      return send("handover", action.body);
     case "say":
       return send("messages", { body: action.body });
     case "reopen":

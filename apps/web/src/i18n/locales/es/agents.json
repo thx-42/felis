@@ -121,5 +121,17 @@
     "all": "Todos",
     "personal": "Personales",
     "label": "Filtrar por espacio"
+  },
+  "delete": {
+    "open": "Eliminar el agente",
+    "hint": "Dejará de responder y saldrá de las listas.",
+    "title": "¿Eliminar a {{name}}?",
+    "submit": "Eliminar",
+    "stops": "Lo que está haciendo se detiene y ya no responderá en ningún sitio.",
+    "kept": "Sus mensajes en las salas siguen siendo legibles. Tus conversaciones privadas con él desaparecen de la lista.",
+    "rooms_one": "Dirige {{rooms}}: elige otro agente en los ajustes de la sala o nadie responderá allí.",
+    "rooms_many": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
+    "rooms_other": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
+    "undo": "Puedes dar marcha atrás: página «Equipo», «Historial de cambios», «Deshacer»."
   }
 }

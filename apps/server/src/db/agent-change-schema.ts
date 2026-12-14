@@ -4,7 +4,10 @@ import { agent, member, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
-/** What a chief did, or asked to do, to one of its reports (D-085). */
+/**
+ * What a chief did, or asked to do, to one of its reports (D-085), and the
+ * agents a human deleted: `chiefMemberId` is then that human (D-240).
+ */
 export const agentChange = sqliteTable("agent_change", {
   id: text("id").primaryKey(),
   workspaceId: text("workspace_id")

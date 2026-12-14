@@ -1,6 +1,6 @@
 import type { AgentAppearance } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
@@ -17,6 +17,12 @@ export type RailWorkspace = {
   color?: string;
   cat?: AgentAppearance | null;
   avatarUrl?: string | null;
+};
+
+/** Opens a workspace once it is ready to show; `prepare` gets ahead of a click. */
+export type WorkspaceOpener = {
+  open: (workspaceId: string) => Promise<void>;
+  prepare: (workspaceId: string) => Promise<unknown>;
 };
 
 const messagesIcon =
@@ -57,15 +63,22 @@ function IconLink({
   );
 }
 
+/** A plain click, not one that asks for another tab or window. */
+const plain = (event: MouseEvent) =>
+  event.button === 0 &&
+  !(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+
 /** A workspace's tile: its colour dissolving from the top, ringed when one is there. */
 function WorkspaceTile({
   workspace,
   active,
   unread,
+  opener,
 }: {
   workspace: RailWorkspace;
   active: boolean;
   unread: number;
+  opener: WorkspaceOpener | undefined;
 }) {
   const color = workspace.color ?? "var(--accent)";
   return (
@@ -73,14 +86,16 @@ function WorkspaceTile({
       <Link
         to="/w/$workspaceId"
         params={{ workspaceId: workspace.id }}
+        onPointerEnter={() => void opener?.prepare(workspace.id)}
+        onClick={(event) => {
+          if (opener === undefined || !plain(event)) return;
+          event.preventDefault();
+          void opener.open(workspace.id);
+        }}
         aria-label={workspace.name}
         aria-current={active ? "page" : undefined}
         style={{ "--ws": color } as CSSProperties}
-        className={cn(
-          tileClass,
-          "overflow-hidden bg-raised hover:bg-hover",
-          active && "shadow-[inset_0_0_0_1.5px_var(--ws)]",
-        )}
+        className={cn(tileClass, "overflow-hidden bg-raised hover:bg-hover")}
       >
         <span
           aria-hidden="true"
@@ -98,6 +113,13 @@ function WorkspaceTile({
         <span className="absolute -right-0.5 -top-0.5">
           <UnreadBadge count={unread} />
         </span>
+        {active ? (
+          // Named, so that it slides from a tile to the next (app.css).
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 rounded-md shadow-[inset_0_0_0_1.5px_var(--ws)] [view-transition-name:workspace-mark]"
+          />
+        ) : null}
       </Link>
       <span
         aria-hidden="true"
@@ -116,6 +138,7 @@ export function Rail({
   inAgents = false,
   unreadByWorkspace = {},
   unreadAgents = [],
+  opener,
   update,
   account,
 }: {
@@ -127,6 +150,8 @@ export function Rail({
   inAgents?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
+  /** Without it, a tile is a plain link. */
+  opener?: WorkspaceOpener;
   /** The version to install, where no sidebar shows it. */
   update?: ReactNode;
   /** Oneself, at the bottom: photo and status. */
@@ -152,6 +177,7 @@ export function Rail({
           workspace={workspace}
           active={workspace.id === activeWorkspaceId}
           unread={unreadByWorkspace[workspace.id] ?? 0}
+          opener={opener}
         />
       ))}
       <AddWorkspace

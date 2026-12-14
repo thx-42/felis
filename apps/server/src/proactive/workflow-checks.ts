@@ -1,8 +1,8 @@
 import type { Locale, WorkflowGraph, WorkflowNode } from "@felis/shared";
-import { and, eq, or } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { isRoom } from "../chat/room-kind.ts";
 import type { Database } from "../db/database.ts";
-import { channel, handle, member, sensor } from "../db/schema.ts";
+import { agent, channel, handle, member, sensor } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 
 type Known = {
@@ -20,7 +20,9 @@ function known(db: Database, workspaceId: string): Known {
       handle,
       or(eq(handle.agentId, member.agentId), eq(handle.userId, member.userId)),
     )
-    .where(eq(member.workspaceId, workspaceId))
+    // No agent row for a human: nothing is retired there.
+    .leftJoin(agent, eq(agent.id, member.agentId))
+    .where(and(eq(member.workspaceId, workspaceId), isNull(agent.retiredAt)))
     .all();
   const rooms = db
     .select({ id: channel.id })

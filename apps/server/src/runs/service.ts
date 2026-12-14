@@ -1,5 +1,6 @@
 import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
+import { retired } from "../agents/retired.ts";
 import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -18,7 +19,7 @@ import { releaseHeld } from "./held.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createNaming } from "./naming.ts";
 import type { Peers } from "./peers.ts";
-import { createRunQueue } from "./queue.ts";
+import { createRunQueue, type Line } from "./queue.ts";
 import { createSignals } from "./signals.ts";
 import {
   decideCall,
@@ -36,10 +37,11 @@ async function cancelRun(
   queue: Queue,
   signals: ReturnType<typeof createSignals>,
   runId: string,
+  line?: Line,
 ): Promise<void> {
   const job = jobOf(deps.db, runId);
   if (job.status !== "waiting") {
-    await queue.cancel(job.threadId, runId);
+    await queue.cancel(job.threadId, runId, line);
     return;
   }
   for (const row of runCalls(deps.db, runId)) {
@@ -49,7 +51,7 @@ async function cancelRun(
   }
   // An open CLI turn still holds the run: stopping it finishes it.
   if (queue.runningIn(job.threadId) === runId) {
-    await queue.cancel(job.threadId, runId);
+    await queue.cancel(job.threadId, runId, line);
     return;
   }
   finishRun(deps.db, job, { status: "cancelled" });
@@ -83,7 +85,8 @@ function assertStillThere(
   db: RunServiceDeps["db"],
   { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
 ): void {
-  if (writersIn(db, threadId, [agentMemberId]).length === 0) {
+  const gone = writersIn(db, threadId, [agentMemberId]).length === 0;
+  if (gone || retired(db, agentMemberId)) {
     throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
   }
 }
@@ -240,6 +243,8 @@ export function createRunService(given: RunServiceDeps) {
     stopThread: (threadId: string) =>
       stopThread(deps, queue, signals, threadId),
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),
+    /** Its agent is gone: those waiting behind it answer all the same. */
+    dismiss: (runId: string) => cancelRun(deps, queue, signals, runId, "kept"),
     retry(runId: string): string {
       const previous = jobOf(deps.db, runId);
       assertStillThere(deps.db, previous);

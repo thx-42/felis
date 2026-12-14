@@ -14,6 +14,7 @@ import {
   loadAgentForUser,
   updateAgent,
 } from "../agents/create-agent.ts";
+import { removeAgent } from "../agents/remove-agent.ts";
 import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
@@ -239,6 +240,14 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
         ),
       ),
     )
+    .delete("/agents/:id", async (context) => {
+      await removeAgent(
+        { db, dataDir, runs },
+        context.var.userId,
+        context.req.param("id"),
+      );
+      return context.body(null, 204);
+    })
     .post(
       "/workspaces/:ws/agents",
       jsonBody(createAgentSchema),

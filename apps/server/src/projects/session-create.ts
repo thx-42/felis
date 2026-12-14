@@ -5,6 +5,7 @@ import type {
   SessionResponder,
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
+import { retired } from "../agents/retired.ts";
 import { homeOf } from "../agents/seat.ts";
 import { requireMember } from "../api/session.ts";
 import { openProjectThread } from "../chat/project-thread.ts";
@@ -29,8 +30,11 @@ import { WORKSPACE_ROOT } from "./session-link.ts";
 
 type Who = { userId: string; workspaceId: string; projectId: string };
 
-/** Only an agent that may edit the project leads a session in it. */
+/** Only a working agent that may edit the project leads a session in it. */
 function requireEditor(db: Database, who: Who, agentMemberId: string): void {
+  if (retired(db, agentMemberId)) {
+    throw new AppError("NOT_FOUND", "projects:errors.sessionAgentGone");
+  }
   const found = agentProjects(db, who.workspaceId, agentMemberId).find(
     (entry) => entry.project.id === who.projectId,
   );

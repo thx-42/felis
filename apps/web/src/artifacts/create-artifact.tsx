@@ -5,6 +5,7 @@ import {
 } from "@felis/shared";
 import { type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useNewAgent } from "../birth/new-agent.tsx";
@@ -19,7 +20,7 @@ type Agent = SidebarMember & { agentId: string };
 
 /** The agents one may talk to in private here: where an artifact is made. */
 function agentsOf(members: readonly SidebarMember[]): Agent[] {
-  return members.filter(
+  return stillHere(members).filter(
     (member): member is Agent =>
       member.kind === "agent" &&
       member.agentId !== undefined &&

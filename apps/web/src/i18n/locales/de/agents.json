@@ -121,5 +121,16 @@
     "all": "Alle",
     "personal": "Persönliche",
     "label": "Nach Bereich filtern"
+  },
+  "delete": {
+    "open": "Agent löschen",
+    "hint": "Er antwortet nicht mehr und verschwindet aus den Listen.",
+    "title": "{{name}} löschen?",
+    "submit": "Löschen",
+    "stops": "Was er gerade tut, wird beendet, und er antwortet nirgends mehr.",
+    "kept": "Seine Nachrichten in den Räumen bleiben lesbar. Deine privaten Unterhaltungen mit ihm verschwinden aus der Liste.",
+    "rooms_one": "Er leitet {{rooms}}: Wähle in den Einstellungen des Raums einen anderen Agenten, sonst antwortet dort niemand.",
+    "rooms_other": "Er leitet {{rooms}}: Wähle in den Einstellungen jedes Raums einen anderen Agenten, sonst antwortet dort niemand.",
+    "undo": "Du kannst es rückgängig machen: Seite „Team“, „Änderungsverlauf“, „Rückgängig“."
   }
 }

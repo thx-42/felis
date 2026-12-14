@@ -31,6 +31,7 @@
     "cardApplied": "Dieses Projekt wurde bereits aus dieser Karte erstellt. Öffne es aus der Projektliste.",
     "previewUnavailable": "Die Vorschau ist nicht verfügbar: Felis wird nicht von dieser Maschine ausgeliefert und es ist keine Vorschau-Domain gesetzt. Setze FELIS_PREVIEW_DOMAIN (siehe docs/exposer.md).",
     "sessionEnded": "Diese Sitzung ist bereits beendet: Starte eine neue.",
+    "sessionAgentGone": "Dieser Agent wurde gelöscht. Öffne eine neue Sitzung und wähle einen anderen Agenten.",
     "sessionAgentNoRight": "Dieser Agent darf das Projekt nicht bearbeiten. Gib ihm das Bearbeitungsrecht in den Projekteinstellungen und versuche es dann erneut.",
     "sessionNoBranch": "Diese Sitzung arbeitet auf dem aktuellen Branch: Es gibt nichts zu mergen.",
     "sessionNotOnBase": "Das Repository ist nicht mehr auf {{base}}. Wechsle zurück zu {{base}} (Git-Leiste oder Terminal) und führe dann den Merge aus.",

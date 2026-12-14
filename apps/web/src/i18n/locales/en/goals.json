@@ -42,6 +42,7 @@
   "reopen": "Ask for a redo",
   "reopenNote": "What is missing or what must change",
   "relaunch": "Relaunch",
+  "goneAgent": "{{name}} is gone. Choose who takes over its work.",
   "heldTurns": "The turns ran out before the goal was reached. Add some to carry on, or stop it.",
   "heldError": "The goal is paused after several errors: {{error}}",
   "state": {
