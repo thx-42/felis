@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# An agent's seat in this computer, run as root by the spawner (D-241).
+# An agent's seat in this computer, run as root by the spawner (D-242).
 #
 #   felis-seat add <number> <name> [inherit]
 #   felis-seat sleep <number>
 #
 # A seat is two users: one for the agent's files, terminal and desktop, one for
 # its MCP servers and browser, whose secrets and sessions the agent cannot read.
-# `inherit` copies the sessions of the browser this computer used to share.
+# `inherit` copies the sessions of the browser this computer used to share, and
+# links the files of the home it used to share.
 set -eu
 
 action=$1
@@ -15,6 +16,7 @@ case $seat in '' | *[!0-9]*) echo "Invalid seat: $seat" >&2 && exit 2 ;; esac
 uid=$((20000 + 2 * seat))
 mcp_uid=$((uid + 1))
 root=/seats/$seat
+home_acl=u::rwX,g::---,g:agent:rwX,o::---
 
 add() {
   name=$1
@@ -39,9 +41,22 @@ add() {
     mkdir -p "$root/home" "$root/mcp"
     cp -a /etc/skel/. "$root/home/"
     ln -s /shared "$root/home/shared"
+    # ssh refuses its files when a group may write them: made first, so that it
+    # takes nothing of the rule below.
+    install -d -m 700 "$root/home/.ssh"
+    setfacl -d -m u::rwX,g::---,o::--- "$root/home/.ssh"
+    # The home itself stays closed (0700), but what is copied or moved from it
+    # to /shared keeps the right the others need there.
+    setfacl -d -m "$home_acl" "$root/home"
     if [ "${2:-}" = inherit ]; then
       tar -C /legacy-mcp --exclude=./.npm --exclude=./.cache \
         --exclude='./browser/Singleton*' -cf - . | tar -C "$root/mcp" -xf -
+      # The files of the home this computer used to share are still found
+      # where workflows and scripts look for them.
+      for entry in /shared/*; do
+        link=$root/home/$(basename "$entry")
+        if [ -e "$entry" ] && [ ! -e "$link" ]; then ln -s "$entry" "$link"; fi
+      done
     fi
     chown -R "$uid:$uid" "$root/home"
     chown -R "$mcp_uid:$mcp_uid" "$root/mcp"

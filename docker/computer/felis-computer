@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The computer's first process, run as root: prepares the folder its agents
-# share, then waits. Seats and desktops are started by the spawner (D-241).
+# share, then waits. Seats and desktops are started by the spawner (D-242).
 set -eu
 
 mkdir -p /seats /run/felis

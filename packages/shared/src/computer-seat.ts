@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** An agent's place in a computer: its own users, files and desktop (D-241). */
+/** An agent's place in a computer: its own users, files and desktop (D-242). */
 export const computerSeatSchema = z.strictObject({
   /** Never reused in a computer: it decides the seat's users and folders. */
   number: z.number().int().min(1).max(10_000),

@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { describeFrom, dockerInfoSchema, usageFrom } from "./machine.ts";
+import {
+  cpuLimit,
+  describeFrom,
+  dockerInfoSchema,
+  usageFrom,
+} from "./machine.ts";
 
 const info = {
   OperatingSystem: "Debian GNU/Linux 12 (bookworm)",
@@ -79,4 +84,10 @@ describe("usageFrom", () => {
       usageFrom({ ...sample, memFree: 2048, diskFreeBytes: 2000 }),
     ).toMatchObject({ memoryUsedBytes: 0, diskUsedBytes: 0 });
   });
+});
+
+test("a computer never asks for more processors than the machine has", async () => {
+  const machine = (NCPU: number) => ({ info: () => Promise.resolve({ NCPU }) });
+  expect(await cpuLimit(machine(1), 2e9)).toBe(1e9);
+  expect(await cpuLimit(machine(8), 2e9)).toBe(2e9);
 });

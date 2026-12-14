@@ -12,7 +12,7 @@ const date = (name: string) => integer(name, { mode: "timestamp_ms" });
 
 /**
  * A computer of the workspace; its state lives in Docker, seen through the
- * spawner. Several agents work in it at once, each at its seat (D-241).
+ * spawner. Several agents work in it at once, each at its seat (D-242).
  */
 export const computer = sqliteTable("computer", {
   id: text("id").primaryKey(),
@@ -65,7 +65,7 @@ export const agentSeat = sqliteTable(
   ],
 );
 
-/** What an agent did in computers on one day of its workspace (D-241). */
+/** What an agent did in computers on one day of its workspace (D-242). */
 export const computerUsage = sqliteTable(
   "computer_usage",
   {

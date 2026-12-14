@@ -4,6 +4,8 @@ import type { ComputerAccess } from "./access.ts";
 import {
   type AgentSeat,
   findSeat,
+  lastSeat,
+  seatById,
   seatRef,
   seatsIn,
   takeSeat,
@@ -17,7 +19,6 @@ import {
   computerRow,
   inUse,
   type Pause,
-  setState,
 } from "./context.ts";
 import { createLeases } from "./leases.ts";
 import {
@@ -29,6 +30,7 @@ import {
 } from "./power.ts";
 import { noneAllowed, takeAllowed } from "./rights.ts";
 import { addComputer, computerIds, computerSeat, running } from "./rows.ts";
+import { onStates } from "./states.ts";
 import { releaseIfIdle, sweep } from "./sweep.ts";
 import { createViewers } from "./viewers.ts";
 
@@ -59,17 +61,23 @@ async function ready(
   if (computerIds(db, workspaceId).length === 0) {
     addComputer(db, workspaceId);
   }
+  const assertStillWanted = turnGuard(context, holder);
   const computerId = await takeAllowed(db, leases, {
     workspaceId,
     agentMemberId,
     holder,
     all: computerIds(db, workspaceId),
-    assertStillWanted: turnGuard(context, holder),
+    assertStillWanted,
   });
   context.lastAction.set(holder, Date.now());
   const seat = takeSeat(db, computerId, holder);
   await context.paused.get(seat.id)?.done;
-  await wakeSeat(context, seat);
+  // A human may have taken the computer away from it during the pause.
+  await wakeSeat(context, seat, () => {
+    if (leases.heldBy(holder) === computerId) return;
+    assertStillWanted();
+    throw noneAllowed();
+  });
   return seat;
 }
 
@@ -142,24 +150,6 @@ function restrict(
   }
 }
 
-/** What the spawner reports: a computer stopped by itself is asleep. */
-function onStates(
-  context: Context,
-  list: { computerId: string; state: ComputerState }[],
-): void {
-  for (const { computerId, state } of list) {
-    if (state !== "running") {
-      const now = new Date();
-      for (const seat of seatsIn(context.db, computerId)) {
-        if (seat.asleepAt === null) {
-          updateSeat(context.db, seat.id, { asleepAt: now });
-        }
-      }
-    }
-    setState(context, computerId, state);
-  }
-}
-
 function createContext(deps: ComputersDeps): Context {
   const { db } = deps;
   const touch = (id: string) => updateSeat(db, id, { lastUsedAt: new Date() });
@@ -172,9 +162,10 @@ function createContext(deps: ComputersDeps): Context {
     viewers: createViewers({
       onOpen: touch,
       onClose: touch,
+      // Whoever still sees « you have control » is told it is over.
       onLastClosed: (seatId) => {
-        context.paused.get(seatId)?.release();
-        context.paused.delete(seatId);
+        const seat = seatById(db, seatId);
+        if (seat) takeOver(context, seat, false);
       },
     }),
     ended: new Map(),
@@ -186,6 +177,7 @@ function createContext(deps: ComputersDeps): Context {
       computersOf: (workspaceId) => computerIds(db, workspaceId),
       placesOf: (computerId) =>
         computerPlaces(computerRow(db, computerId)?.memoryMb ?? 0),
+      lastUsed: (memberId) => lastSeat(db, memberId)?.computerId,
       onChange: (workspaceId) => changed(context, workspaceId),
     }),
   };

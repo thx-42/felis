@@ -10,6 +10,7 @@ import {
   computerRow,
   inTurn,
   inUse,
+  NO_USAGE,
   setState,
 } from "./context.ts";
 
@@ -55,7 +56,7 @@ async function sleepSeats(
   const now = new Date();
   for (const seat of seats) {
     updateSeat(context.db, seat.id, { asleepAt: now });
-    context.samples.delete(seat.id);
+    context.samples.set(seat.id, NO_USAGE);
   }
   changed(context, row.workspaceId);
 }
@@ -80,15 +81,25 @@ async function makeRoom(
   await sleepSeats(context, row, idle.slice(0, excess));
 }
 
-/** The seat awake in its running computer. */
-export function wakeSeat(context: Context, seat: AgentSeat): Promise<void> {
+/**
+ * The seat awake in its running computer. `assertHeld` throws when the agent
+ * lost its place while it waited for its turn.
+ */
+export function wakeSeat(
+  context: Context,
+  seat: AgentSeat,
+  assertHeld: () => void = () => undefined,
+): Promise<void> {
   return inTurn(context, seat.computerId, async () => {
+    assertHeld();
     const row = existing(context, seat.computerId);
     await started(context, row);
+    assertHeld();
     const now = new Date();
     const known = seatsIn(context.db, row.id).find(({ id }) => id === seat.id);
     if (known && !awake(known)) {
       await makeRoom(context, row, seat);
+      context.samples.set(seat.id, NO_USAGE);
       updateSeat(context.db, seat.id, { asleepAt: null, lastUsedAt: now });
       changed(context, row.workspaceId);
     } else {
@@ -111,6 +122,7 @@ async function stop(context: Context, row: ComputerRow): Promise<void> {
   const now = new Date();
   for (const seat of seatsIn(context.db, row.id).filter(awake)) {
     updateSeat(context.db, seat.id, { asleepAt: now });
+    context.samples.set(seat.id, NO_USAGE);
   }
   context.db
     .update(computer)

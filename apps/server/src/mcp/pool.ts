@@ -30,7 +30,7 @@ type Context = {
   opening: Map<string, Promise<Connection>>;
 };
 
-/** A browser left open costs about 300 MiB: it closes soon after its use (D-241). */
+/** A browser left open costs about 300 MiB: it closes soon after its use (D-242). */
 const DEFAULT_IDLE_MS = 120_000;
 const DEFAULT_CALL_TIMEOUT_MS = 120_000;
 

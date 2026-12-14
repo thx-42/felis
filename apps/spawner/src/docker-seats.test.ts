@@ -1,5 +1,5 @@
 import Docker from "dockerode";
-import { afterAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { createDockerDriver } from "./docker-driver.ts";
 import { noInstance } from "./instance/instance-driver.ts";
 import { createLanGuard } from "./lan-guard.ts";
@@ -17,21 +17,27 @@ const testLanGuard = createLanGuard(
   () => undefined,
 );
 
-describe.skipIf(!enabled)("several agents in one computer", () => {
-  const docker = new Docker();
-  const options = {
-    image: process.env.FELIS_COMPUTER_IMAGE ?? "felis-computer",
-    network: "bridge",
-    nanoCpus: 2_000_000_000,
-  };
-  const driver = createDockerDriver(docker, options, testLanGuard, noInstance);
+const docker = new Docker();
+const options = {
+  image: process.env.FELIS_COMPUTER_IMAGE ?? "felis-computer",
+  network: "bridge",
+  nanoCpus: 2_000_000_000,
+};
+const driver = createDockerDriver(docker, options, testLanGuard, noInstance);
 
-  afterAll(() => driver.remove(id, false));
+const run = (seat: typeof milo, command: string) =>
+  driver.exec({ computerId: id, seat, command, timeoutMs: 30_000 });
 
+beforeAll(async () => {
+  if (enabled) await driver.start(id, memory);
+}, 60_000);
+
+afterAll(async () => {
+  if (enabled) await driver.remove(id, false);
+});
+
+describe.skipIf(!enabled)("the files of several agents in one computer", () => {
   test("keeps agents apart, except in the shared folder", async () => {
-    await driver.start(id, memory);
-    const run = (seat: typeof milo, command: string) =>
-      driver.exec({ computerId: id, seat, command, timeoutMs: 30_000 });
     await run(
       milo,
       "echo plan > ~/shared/plan; echo mine > /tmp/milo; felis-desktop",
@@ -50,6 +56,65 @@ describe.skipIf(!enabled)("several agents in one computer", () => {
     // Nor does the agent read what its own MCP servers keep.
     expect((await run(milo, "ls /seats/1/mcp")).exitCode).not.toBe(0);
     expect((await run(milo, "xdpyinfo")).exitCode).toBe(0);
+  }, 60_000);
+
+  test("shares what is copied, moved or cloned, and keeps the rest private", async () => {
+    await driver.writeFile({
+      computerId: id,
+      seat: milo,
+      path: "moved.md",
+      content: "moved",
+    });
+    const made = await run(
+      milo,
+      `echo copied > copied.md && cp copied.md ~/shared/ && mv moved.md ~/shared/ &&
+       mkdir -p notes/day && echo deep > notes/day/a.md && mv notes ~/shared/ &&
+       git init -q ~/shared/project && echo secret > ~/.ssh/config && stat -c %a ~/.ssh/config`,
+    );
+    expect(made).toMatchObject({ exitCode: 0, stdout: "600\n" });
+    for (const command of [
+      "echo more >> ~/shared/copied.md",
+      "echo more >> ~/shared/moved.md",
+      "echo more >> ~/shared/notes/day/a.md",
+      "touch ~/shared/notes/day/b.md",
+      "git -C ~/shared/project status",
+      "touch /home/agent/old-path",
+    ]) {
+      expect(await run(nox, command), command).toMatchObject({ exitCode: 0 });
+    }
+  });
+
+  test("the files of the old home are found where they were", async () => {
+    const heir = { number: 3, name: "ada", inherits: true };
+    await run(
+      milo,
+      "mkdir -p ~/shared/rapports; echo ok > ~/shared/rapports/j",
+    );
+    for (const path of [
+      "rapports/j",
+      "~/rapports/j",
+      "/home/agent/rapports/j",
+    ]) {
+      expect((await run(heir, `cat ${path}`)).stdout, path).toBe("ok\n");
+    }
+  });
+});
+
+describe.skipIf(!enabled)("the life of several agents in one computer", () => {
+  test("a screen whose relay died opens again", async () => {
+    const own = (command: string) => run(milo, command);
+    const relay = async () => (await own("pgrep -u milo -x x11vnc")).stdout;
+    await own("felis-desktop");
+    await expect.poll(relay, { timeout: 10_000 }).not.toBe("");
+    const before = await relay();
+    await own("pkill -KILL -x x11vnc");
+    await expect.poll(relay, { timeout: 10_000 }).not.toMatch(/^$/);
+    expect(await relay()).not.toBe(before);
+    await expect
+      .poll(async () => (await own("test -S /run/felis/1/vnc.sock")).exitCode, {
+        timeout: 10_000,
+      })
+      .toBe(0);
   }, 60_000);
 
   test("an agent asleep runs nothing while the others go on", async () => {

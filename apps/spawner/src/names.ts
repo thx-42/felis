@@ -30,7 +30,7 @@ export function volumeName(id: string): string {
   return containerName(id);
 }
 
-/** The seats of its agents: their homes and their MCP servers' (D-241). */
+/** The seats of its agents: their homes and their MCP servers' (D-242). */
 export function seatsVolumeName(id: string): string {
   return `${containerName(id)}-seats`;
 }

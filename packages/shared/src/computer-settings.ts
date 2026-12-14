@@ -6,7 +6,7 @@ export const computerMemories = [1024, 2048, 4096, 8192] as const;
 /** Minutes without use before an agent falls asleep; null is never. */
 export const computerNaps = [5, 15, 60, null] as const;
 
-/** Left to the computer itself, and what one agent's browser takes (D-241). */
+/** Left to the computer itself, and what one agent's browser takes (D-242). */
 const RESERVED_MB = 256;
 const BROWSER_MB = 330;
 

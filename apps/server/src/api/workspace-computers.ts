@@ -3,7 +3,7 @@ import {
   type ComputerList,
   computerConfigSchema,
 } from "@felis/shared";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { Hono } from "hono";
 import { agentInComputer } from "../computers/agent-view.ts";
 import { addComputer } from "../computers/rows.ts";
@@ -40,7 +40,7 @@ function knownAgents(db: Database, userId: string, workspaceId: string) {
     db
       .select({ id: agent.id, owner: agent.ownerUserId })
       .from(agent)
-      .where(eq(agent.workspaceId, workspaceId))
+      .where(and(eq(agent.workspaceId, workspaceId), isNull(agent.retiredAt)))
       .all()
       .filter((row) => row.owner === null || row.owner === userId)
       .map((row) => row.id),

@@ -36,6 +36,29 @@ export function findSeat(
     .get();
 }
 
+export function seatById(db: Database, id: string): AgentSeat | undefined {
+  return db.select().from(agentSeat).where(eq(agentSeat.id, id)).get();
+}
+
+/** Where the agent worked last, hence where its files and sign-ins are. */
+export function lastSeat(
+  db: Database,
+  memberId: string,
+): AgentSeat | undefined {
+  return db
+    .select({ seat: agentSeat })
+    .from(agentSeat)
+    .innerJoin(computer, eq(computer.id, agentSeat.computerId))
+    .where(eq(agentSeat.memberId, memberId))
+    .orderBy(
+      desc(agentSeat.lastUsedAt),
+      asc(computer.createdAt),
+      asc(computer.id),
+    )
+    .limit(1)
+    .get()?.seat;
+}
+
 export function seatsIn(db: Database, computerId: string): AgentSeat[] {
   return db
     .select()
@@ -78,7 +101,8 @@ export function takeSeat(
       name: userNameOf(named?.handle ?? ""),
       inherits,
       asleepAt: now,
-      lastUsedAt: now,
+      // Handed down by the update, and not used since.
+      lastUsedAt: inherits ? new Date(0) : now,
     })
     .returning()
     .get();

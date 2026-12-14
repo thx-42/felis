@@ -2,7 +2,7 @@
  * Who uses which computer of a workspace, and who waits for one.
  *
  * An agent holds a place in at most one computer, among those it may use; a
- * computer has one place or several (D-241). When they are all taken, it waits
+ * computer has one place or several (D-242). When they are all taken, it waits
  * in the workspace's line; a place that frees up goes to the first in line who
  * may use it. An agent gets back the computer it used last when that one
  * is free, so its files are where it left them.
@@ -27,6 +27,8 @@ export type LeasesDeps = {
   computersOf(workspaceId: string): string[];
   /** How many agents it takes at once; one when absent. */
   placesOf?(computerId: string): number;
+  /** The computer an agent used last, before this process started. */
+  lastUsed?(agentMemberId: string): string | undefined;
   /** Someone took, freed or started waiting for a computer. */
   onChange(workspaceId: string): void;
 };
@@ -95,7 +97,8 @@ function serve(state: State, workspaceId: string): void {
       state,
       workspaceId,
       waiter.allowed,
-      state.last.get(waiter.agentMemberId),
+      state.last.get(waiter.agentMemberId) ??
+        state.deps.lastUsed?.(waiter.agentMemberId),
     );
     if (computerId === undefined) continue;
     line.splice(line.indexOf(waiter), 1);

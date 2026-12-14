@@ -1,15 +1,16 @@
-// A human adds, sets up, wakes and deletes computers from the settings (D-241).
+// A human adds, sets up, wakes and deletes computers from the settings (D-242).
 import {
   type ComputerConfig,
   computerListSchema,
   computerUsageSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { pino } from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { findSeat, seatCurrentAgents } from "../computers/agent-seats.ts";
 import type { SpawnerLink } from "../computers/link.ts";
 import { createComputers } from "../computers/service.ts";
-import { computer, member } from "../db/schema.ts";
+import { agent, computer, member } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -126,6 +127,19 @@ test("an agent without the right cannot be woken there", async () => {
     }),
   ).rejects.toThrow("NO_COMPUTER");
   expect(asked).toEqual([]);
+});
+
+test("a deleted agent can no longer be given a computer", async () => {
+  server.db
+    .update(agent)
+    .set({ retiredAt: new Date() })
+    .where(eq(agent.id, agentId))
+    .run();
+  const listed = await call("POST", `/workspaces/${ws}/computers`, {
+    ...config,
+    agentIds: [agentId],
+  });
+  expect(listed.flatMap((entry) => entry.agents)).toEqual([]);
 });
 
 test("agents of a computer from before the seats keep its sessions", async () => {

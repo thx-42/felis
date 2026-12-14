@@ -19,6 +19,9 @@ export type ComputersDeps = {
   graceMs?: number;
 };
 
+/** Where the count of a seat's processor time starts from when it wakes up. */
+export const NO_USAGE = { memoryBytes: 0, cpuMs: 0, browser: false };
+
 export type Pause = { done: Promise<void>; release(): void };
 
 export type ComputerRow = typeof computer.$inferSelect;
@@ -42,7 +45,7 @@ export type Context = ComputersDeps & {
   /** agent → when it last acted on a computer. */
   lastAction: Map<string, number>;
   /** seat id → what it took at the last sample. */
-  samples: Map<string, SeatUsage>;
+  samples: Map<string, Omit<SeatUsage, "seat">>;
   sampledAt: number | undefined;
 };
 

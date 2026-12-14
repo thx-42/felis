@@ -3415,7 +3415,7 @@ parcours validés le même jour, mise à jour automatique activée par défaut.
 - **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
   lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
 
-## D-241 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
+## D-242 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
 
 Demande de Teo : que plusieurs agents se servent du même ordinateur sans se gêner, pour consommer moins ; voir
 quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées par agent acceptées par Teo.
@@ -3448,3 +3448,11 @@ quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées p
   son ordinateur lançait `curl`, sans rien montrer. Les consignes disent maintenant ce qu'est l'ordinateur et quand
   prendre le navigateur ; sans navigateur, l'agent le signale. Un agent créé depuis une carte de conversation recevait
   un ordinateur sans navigateur : corrigé.
+- **Après relecture (2026-12-14)** : ce qu'un agent copie, déplace ou clone vers le dossier commun y est modifiable par
+  les autres (ACL par défaut posée sur son dossier, qui reste fermé ; `~/.ssh` à part). Git accepte les dépôts du
+  dossier commun, quel qu'en soit l'auteur. Les anciens chemins mènent toujours aux fichiers : `/home/agent` pointe
+  vers le dossier commun, et un agent qui hérite trouve des liens dans son dossier.
+- **Arrêté sans felis** : le `spawner` n'annonce les états qu'à sa connexion. Un relevé d'usage qui échoue fait donc
+  relire l'état ; un ordinateur trouvé arrêté est endormi, et redémarre au besoin suivant.
+- **Droit relu au réveil** : un agent à qui on retire l'ordinateur pendant qu'un humain tient son écran n'y agit plus.
+- **Processeurs** : la limite (2 par défaut) est ramenée à ce que la machine possède ; Docker refuse davantage.

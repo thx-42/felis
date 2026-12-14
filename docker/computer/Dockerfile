@@ -71,12 +71,15 @@ RUN cd /opt/felis-lsp \
 # Each agent gets two users of its own when it first comes (`felis-seat`). The
 # `agent` group is what they share: the /shared folder, once the home of the
 # computer's only user. /legacy-mcp is that time's MCP home (uid 1001), read
-# only to hand its sessions down.
+# only to hand its sessions down. /home/agent still leads to the old files, and
+# git trusts the repositories of /shared whichever agent made them.
 RUN groupadd --gid 1000 agent \
  && useradd --uid 1000 --gid agent --no-create-home --home-dir /shared \
       --shell /usr/sbin/nologin agent \
  && mkdir -p /shared /legacy-mcp /seats /run/felis \
  && chmod 700 /legacy-mcp \
+ && ln -s /shared /home/agent \
+ && git config --system --add safe.directory '/shared/*' \
  && mkdir -p /tmp/.X11-unix \
  && chmod 1777 /tmp/.X11-unix
 

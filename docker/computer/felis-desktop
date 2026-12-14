@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One agent's desktop, as its user, only once something needs a screen (D-241).
+# One agent's desktop, as its user, only once something needs a screen (D-242).
 #
 #   felis-desktop          starts it if needed, returns once it answers
 #   felis-desktop run      the desktop itself, in the foreground
@@ -73,7 +73,17 @@ tint2 9>&- &
 # A terminal to start with; the desktop's right-click menu opens the others.
 (cd "$HOME" && exec lxterminal --geometry=110x32) 9>&- &
 
-x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -rfbport 0 -unixsock "$run/vnc.sock" \
-  -forever -shared -nopw -noxdamage 9>&- &
+# So does the screen's relay, or the desktop would run on with no way to see it.
+(
+  trap 'kill "${vnc_pid:-}" 2>/dev/null || true; exit 0' TERM INT
+  while :; do
+    rm -f "$run/vnc.sock"
+    x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -rfbport 0 \
+      -unixsock "$run/vnc.sock" -forever -shared -nopw -noxdamage &
+    vnc_pid=$!
+    wait "$vnc_pid" || true
+    sleep 0.5
+  done
+) 9>&- &
 
 wait "$xvfb_pid"

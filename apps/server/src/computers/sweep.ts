@@ -26,12 +26,10 @@ export async function sweep(context: Context, now: number): Promise<void> {
   const on = [...context.states]
     .filter(([, state]) => state === "running")
     .map(([computerId]) => computerId);
-  try {
-    await sampleUsage(context, on, now);
-  } catch (error) {
-    context.logger?.warn({ err: error }, "Computer usage not recorded");
-  }
+  await sampleUsage(context, on, now);
   for (const computerId of on) {
+    // Found stopped meanwhile: everyone there is asleep already.
+    if (context.states.get(computerId) !== "running") continue;
     try {
       await sleepIfIdle(context, computerId, now);
     } catch (error) {

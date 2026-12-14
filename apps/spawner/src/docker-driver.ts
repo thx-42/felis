@@ -18,7 +18,7 @@ import {
 } from "./docker-runtime.ts";
 import type { InstanceDriver } from "./instance/instance-driver.ts";
 import type { LanGuard } from "./lan-guard.ts";
-import { describeMachine, machineUsage } from "./machine.ts";
+import { cpuLimit, describeMachine, machineUsage } from "./machine.ts";
 import {
   assertComputerId,
   COMPUTER_LABEL,
@@ -114,8 +114,9 @@ async function ensureContainer(
     }
   }
   try {
+    const nanoCpus = await cpuLimit(docker, options.nanoCpus);
     return await docker.createContainer(
-      containerConfig(computerId, options, memoryBytes),
+      containerConfig(computerId, { ...options, nanoCpus }, memoryBytes),
     );
   } catch (error) {
     if (statusCodeOf(error) === 409) {

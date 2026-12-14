@@ -3,7 +3,8 @@ import { and, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { computerUsage, member, workspace } from "../db/schema.ts";
 import { type AgentSeat, seatsIn } from "./agent-seats.ts";
-import { type Context, computerRow } from "./context.ts";
+import { type Context, computerRow, NO_USAGE } from "./context.ts";
+import { recheck } from "./states.ts";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KEPT_DAYS = 28;
@@ -45,9 +46,12 @@ function add(db: Database, memberId: string, day: string, more: Added): void {
     .run();
 }
 
-/** Processor time since the last sample; processes that ended take theirs away. */
-function cpuSince(before: SeatUsage | undefined, now: SeatUsage): number {
-  return before ? Math.max(0, now.cpuMs - before.cpuMs) : now.cpuMs;
+/**
+ * Processor time since the last sample; processes that ended take theirs away.
+ * Without one, felis just started: what they took until now was counted then.
+ */
+function cpuSince(before: Pick<SeatUsage, "cpuMs">, now: SeatUsage): number {
+  return Math.max(0, now.cpuMs - before.cpuMs);
 }
 
 function record(
@@ -61,21 +65,41 @@ function record(
     seat.memberId !== null &&
     context.leases.heldBy(seat.memberId) === seat.computerId;
   const before = context.samples.get(seat.id);
-  if (usage) context.samples.set(seat.id, usage);
-  else context.samples.delete(seat.id);
+  context.samples.set(seat.id, usage ?? NO_USAGE);
   if (seat.memberId === null || (!active && !usage)) return;
   add(context.db, seat.memberId, at.day, {
     activeMs: active ? elapsed : 0,
     browserMs: active && usage?.browser ? elapsed : 0,
     awakeMs: usage ? elapsed : 0,
-    cpuMs: usage ? cpuSince(before, usage) : 0,
+    cpuMs: usage ? cpuSince(before ?? usage, usage) : 0,
     memoryMbSeconds: usage
       ? Math.round(((usage.memoryBytes / MIB) * elapsed) / 1000)
       : 0,
   });
 }
 
-/** Reads what each agent of the running computers takes, and adds it up. */
+async function sample(
+  context: Context,
+  computerId: string,
+  at: { now: number; elapsed: number },
+): Promise<void> {
+  const row = computerRow(context.db, computerId);
+  if (!row) return;
+  const { seats } = await context.link.request({
+    type: "computer.usage",
+    computerId,
+  });
+  const day = dayIn(timezoneOf(context.db, row.workspaceId), at.now);
+  for (const seat of seatsIn(context.db, computerId)) {
+    const usage = seats.find((entry) => entry.seat === seat.number);
+    record(context, seat, usage, { day, elapsed: at.elapsed });
+  }
+}
+
+/**
+ * Reads what each agent of the running computers takes, and adds it up. One
+ * that does not answer keeps nothing from the others.
+ */
 export async function sampleUsage(
   context: Context,
   computerIds: readonly string[],
@@ -84,16 +108,19 @@ export async function sampleUsage(
   const elapsed = Math.min(now - (context.sampledAt ?? now), LONGEST_MS);
   context.sampledAt = now;
   for (const computerId of computerIds) {
-    const row = computerRow(context.db, computerId);
-    if (!row) continue;
-    const { seats } = await context.link.request({
-      type: "computer.usage",
-      computerId,
-    });
-    const day = dayIn(timezoneOf(context.db, row.workspaceId), now);
-    for (const seat of seatsIn(context.db, computerId)) {
-      const usage = seats.find((entry) => entry.seat === seat.number);
-      record(context, seat, usage, { day, elapsed });
+    try {
+      await sample(context, computerId, { now, elapsed });
+    } catch (error) {
+      context.logger?.warn(
+        { err: error, computerId },
+        "Computer usage not recorded",
+      );
+      await recheck(context, computerId).catch((failure: unknown) =>
+        context.logger?.warn(
+          { err: failure, computerId },
+          "Computer state not read",
+        ),
+      );
     }
   }
 }
