@@ -25,6 +25,21 @@ async function check() {
     assert.deepEqual(controls, ["menu", "minimize", "zoom", "close"]);
     // The third Motif field requests zero window-manager decorations.
     const id = window.getNativeWindowHandle().readUInt32LE(0);
+    const icon = execFileSync(
+      "xprop",
+      [
+        "-len",
+        "64",
+        "-id",
+        String(id),
+        "-f",
+        "_NET_WM_ICON",
+        "32c",
+        "_NET_WM_ICON",
+      ],
+      { encoding: "utf8" },
+    );
+    assert.match(icon, /_NET_WM_ICON\(CARDINAL\) = [1-9]\d*, [1-9]\d*,/);
     const hints = execFileSync(
       "xprop",
       ["-id", String(id), "_MOTIF_WM_HINTS"],

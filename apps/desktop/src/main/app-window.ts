@@ -9,6 +9,7 @@ import {
 import { z } from "zod";
 import { t } from "../i18n.ts";
 import { guardNavigation, prepareSession } from "./instance-session.ts";
+import { linuxIcon } from "./linux-desktop.ts";
 import { stripDragChannels } from "./strip-status.ts";
 
 const pointSchema = z.object({ x: z.number(), y: z.number() });
@@ -43,6 +44,7 @@ export class AppWindow {
       show: false,
       ...(linux
         ? {
+            icon: linuxIcon,
             frame: false,
             titleBarStyle: "hidden" as const,
             autoHideMenuBar: true,
