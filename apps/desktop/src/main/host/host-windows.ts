@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { BrowserWindow, ipcMain, screen } from "electron";
+import { app, BrowserWindow, ipcMain, screen } from "electron";
 import {
   type BannerState,
   type ConsentChoice,
@@ -15,7 +15,12 @@ const page = (name: string) =>
   join(import.meta.dirname, "..", "src", "renderer", `${name}.html`);
 const preload = (name: string) => join(import.meta.dirname, `${name}.cjs`);
 
-function floating(
+/** The Mac's language, for the app's own windows. */
+export function macLocale(): string {
+  return app.getPreferredSystemLanguages()[0] ?? app.getLocale();
+}
+
+export function floating(
   name: string,
   size: { width: number; height: number },
 ): BrowserWindow {

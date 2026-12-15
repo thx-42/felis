@@ -116,5 +116,20 @@
     "front": "Traer todo al frente",
     "docs": "Documentación de Felis",
     "openFolder": "Abrir una carpeta…"
+  },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Permitir que Felis haga clic y escriba",
+      "screen": "Permitir que Felis vea la pantalla"
+    },
+    "find": {
+      "accessibility": "En la lista de Accesibilidad, activa el interruptor de Felis.",
+      "screen": "En la lista de Grabación de pantalla, activa el interruptor de Felis."
+    },
+    "missing": "¿Felis no aparece? Arrastra este icono a la lista.",
+    "dragMe": "Felis",
+    "relaunch": "Después, acepta cuando macOS proponga salir y volver a abrir Felis.",
+    "done": "Permitido.",
+    "close": "Cerrar"
   }
 }

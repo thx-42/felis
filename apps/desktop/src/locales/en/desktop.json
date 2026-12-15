@@ -116,5 +116,20 @@
     "front": "Bring All to Front",
     "docs": "Felis Documentation",
     "openFolder": "Open a folder…"
+  },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Allow Felis to click and type",
+      "screen": "Allow Felis to see the screen"
+    },
+    "find": {
+      "accessibility": "In the Accessibility list, turn on the switch next to Felis.",
+      "screen": "In the Screen Recording list, turn on the switch next to Felis."
+    },
+    "missing": "Felis isn’t there? Drag this icon into the list.",
+    "dragMe": "Felis",
+    "relaunch": "Then accept when macOS offers to quit and reopen Felis.",
+    "done": "Allowed.",
+    "close": "Close"
   }
 }

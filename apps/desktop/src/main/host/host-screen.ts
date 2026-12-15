@@ -4,13 +4,14 @@ import {
   type ScreenSession,
   screenSessionSchema,
 } from "@felis/shared";
-import { globalShortcut, systemPreferences } from "electron";
+import { globalShortcut } from "electron";
 import { z } from "zod";
 import { logger } from "../log.ts";
 import { captureScreen, type Frame } from "./capture.ts";
 import { activate, frontmostApp, frontWindowBounds } from "./frontmost.ts";
 import { askConsent, Banner } from "./host-windows.ts";
 import { InputError, perform } from "./input.ts";
+import type { PermissionGuide } from "./permission-guide.ts";
 
 /** A session ends by itself after this long (D-198). */
 const longestMs = 30 * 60_000;
@@ -65,6 +66,7 @@ export type OpenRequest = {
 /** The Mac's screen for one agent at a time, with the person's consent. */
 export class HostScreen {
   readonly #locale: () => string;
+  readonly #guide: PermissionGuide;
   readonly #banner = new Banner(() => this.stop("stopped"));
   readonly #historyFile: string;
   #history: ScreenSession[];
@@ -72,8 +74,13 @@ export class HostScreen {
   /** Ce Mac redraws when a session starts or ends. */
   onChange: () => void = () => {};
 
-  constructor(locale: () => string, historyFile: string) {
+  constructor(
+    locale: () => string,
+    guide: PermissionGuide,
+    historyFile: string,
+  ) {
     this.#locale = locale;
+    this.#guide = guide;
     this.#historyFile = historyFile;
     this.#history = loadHistory(historyFile);
   }
@@ -124,8 +131,12 @@ export class HostScreen {
       });
       return { granted: false, app: null };
     }
-    // macOS asks for Accessibility once; clicks do nothing until it is given.
-    systemPreferences.isTrustedAccessibilityClient(true);
+    // Without Accessibility and Screen Recording, nothing works: guide the person.
+    void this.#guide
+      .openMissing()
+      .catch((error: unknown) =>
+        logger.warn({ err: error }, "the permission guide could not open"),
+      );
     const allowed = choice.scope === "app" ? app : null;
     const startedAt = Date.now();
     this.#session = {

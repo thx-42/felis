@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:">
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<main class="card">
+  <header class="head">
+    <span class="avatar"><canvas id="cat" aria-hidden="true"></canvas></span>
+    <!-- biome-ignore lint/a11y/useHeadingContent: the text comes from the catalog at load -->
+    <h1 id="title"></h1>
+    <button id="close" class="close" type="button">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </header>
+  <section id="steps">
+    <ol class="steps">
+      <li id="find"></li>
+      <li data-t="permissionGuide.missing"></li>
+    </ol>
+    <div id="drag" class="drag" draggable="true">
+      <img id="icon" alt="" draggable="false">
+      <span data-t="permissionGuide.dragMe"></span>
+    </div>
+    <p id="relaunch" class="note" data-t="permissionGuide.relaunch" hidden></p>
+  </section>
+  <p id="done" class="done" data-t="permissionGuide.done" hidden></p>
+</main>
+<script src="../../dist/guide-page.js"></script>
+</body>
+</html>

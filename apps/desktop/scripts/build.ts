@@ -51,6 +51,11 @@ await Promise.all([
   }),
   build({
     ...node,
+    entryPoints: [source("preload/guide.ts")],
+    outfile: out("guide.cjs"),
+  }),
+  build({
+    ...node,
     entryPoints: [source("preload/strip.ts")],
     outfile: out("strip.cjs"),
   }),
@@ -95,6 +100,11 @@ await Promise.all([
     ...page,
     entryPoints: [source("renderer/banner.ts")],
     outfile: out("banner-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/guide.ts")],
+    outfile: out("guide-page.js"),
   }),
   build({
     ...page,

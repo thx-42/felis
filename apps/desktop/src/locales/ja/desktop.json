@@ -116,5 +116,20 @@
     "front": "すべてを前面に移動",
     "docs": "Felis ドキュメント",
     "openFolder": "フォルダーを開く…"
+  },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Felis にクリックと入力を許可",
+      "screen": "Felis に画面の表示を許可"
+    },
+    "find": {
+      "accessibility": "「アクセシビリティ」の一覧で Felis のスイッチをオンにします。",
+      "screen": "「画面収録」の一覧で Felis のスイッチをオンにします。"
+    },
+    "missing": "Felis が見当たらない場合は、このアイコンを一覧にドラッグしてください。",
+    "dragMe": "Felis",
+    "relaunch": "続いて macOS が Felis の終了と再起動を求めるので、受け入れてください。",
+    "done": "許可されました。",
+    "close": "閉じる"
   }
 }

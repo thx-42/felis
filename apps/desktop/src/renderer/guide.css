@@ -1,0 +1,129 @@
+:root {
+  --raised: #1d1d20;
+  --hover: #232327;
+  --line: #25252a;
+  --line-2: #34343a;
+  --ink: #ededef;
+  --ink-2: #a6a6ae;
+  --ink-3: #85858e;
+  --accent: #7b93ff;
+  --accent-soft: rgb(123 147 255 / 0.14);
+  --ok: #5fc48a;
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  color: var(--ink);
+  font:
+    13px / 1.45 -apple-system,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+body {
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+}
+.card {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line-2);
+  background: rgb(20 20 23 / 0.94);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.55);
+  backdrop-filter: blur(24px);
+  -webkit-app-region: drag;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--raised);
+}
+.avatar canvas {
+  display: block;
+}
+h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.close {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.close:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.steps {
+  margin: 14px 0 12px;
+  padding-left: 20px;
+  color: var(--ink-2);
+}
+.steps li + li {
+  margin-top: 6px;
+}
+.drag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgb(123 147 255 / 0.55);
+  background: var(--accent-soft);
+  font-weight: 600;
+  cursor: grab;
+  -webkit-app-region: no-drag;
+}
+.drag:active {
+  cursor: grabbing;
+}
+.drag img {
+  width: 48px;
+  height: 48px;
+}
+.note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.done {
+  margin: 14px 0 2px;
+  font-weight: 600;
+  color: var(--ok);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
