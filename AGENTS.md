@@ -7,7 +7,9 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 
 - Identifiants, code, commentaires, routes du front, chemins de l’API, paramètres, valeurs
   d’énumérations, titres de tests, journaux : **anglais**.
-- Doc et messages de commit : **français**.
+- Messages de commit, titres et descriptions de pull request, notes de version, noms de
+  branche : **anglais**.
+- Doc du dépôt (`docs/`, ce fichier) : français.
 - Textes pour un humain ou un modèle (interface, erreurs, messages écrits dans le chat,
   consignes) : **jamais en dur dans le code**, toujours dans les catalogues de traduction,
   français d’abord puis chaque autre langue. Règles : `docs/i18n.md`.
@@ -93,11 +95,11 @@ temporaires, images Docker).
   Après fusion d'une PR dans `main` : supprimer la branche, localement et sur GitHub.
 
 **Pull requests** (modèle : `.github/pull_request_template.md`)
-- **Titre** : au format d'un commit (`type(portée): description en français`), vérifié par la CI.
+- **Titre** : au format d'un commit (`type(scope): description in English`), vérifié par la CI.
   C'est lui qui apparaît dans les notes de version : il décrit ce que l'utilisateur gagne ou
   corrige, pas le détail du code.
-- **Description** : résumé, pourquoi, changements, comment l'essayer, case `pnpm check`, et
-  « Notes de version » si une migration ou une rupture est à signaler. Une PR sans description
+- **Description**, en anglais : résumé, pourquoi, changements, comment l'essayer, case `pnpm check`, et
+  « Release notes » si une migration ou une rupture est à signaler. Une PR sans description
   n'est pas prête.
 - Une PR = un sujet. Au-delà de quelques centaines de lignes de changement hors tranche, on
   découpe.
@@ -114,14 +116,14 @@ générées depuis les commits).
 - Les branches de tâche ne sont pas poussées (elles vivent le temps d'une délégation).
 - Avant chaque push, `pnpm check` est passé ; aucun secret dans ce qui part.
 
-**Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/), vérifiés par
+**Commits** : [Conventional Commits](https://www.conventionalcommits.org/), vérifiés par
 commitlint au `commit-msg`.
-- Format : `type(portée): description`. Types et portées en anglais, description **en français**,
-  à l'impératif, sans majuscule ni point final. Ex. : `feat(vault): chiffre les secrets au repos`.
+- Format : `type(portée): description`. Tout en **anglais**, description à l'impératif, sans
+  majuscule ni point final. Ex. : `feat(vault): encrypt secrets at rest`.
 - Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
   `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
-- Corps facultatif : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
+- Corps facultatif, en anglais : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
 - Hooks (lefthook) : `pre-commit` formate et lint les fichiers indexés (Biome) ;
   `commit-msg` lance commitlint. `pnpm check` complet avant chaque fusion.
 

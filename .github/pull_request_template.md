@@ -1,29 +1,29 @@
-## Résumé
+## Summary
 
-<!-- Ce que ça change pour l'utilisateur, en une ou deux phrases. Le titre de la PR suit
-Conventional Commits : `type(portée): description en français`. Il devient le commit sur main
-et une ligne des notes de version. -->
+<!-- What it changes for the user, in one or two sentences. The PR title follows Conventional
+Commits in English: `type(scope): description`. It becomes the commit on main and a line of
+the release notes. -->
 
-## Pourquoi
+## Why
 
-<!-- Le besoin ou le bug à l'origine. Lien vers la tranche ou la décision (D-xxx) si elle existe. -->
+<!-- The need or bug behind it. Link to the slice or decision (D-xxx) if there is one. -->
 
-## Changements
+## Changes
 
 -
 
-## Comment l'essayer
+## How to try it
 
-<!-- Les étapes pour voir le résultat. Captures ou GIF pour une modification d'interface. -->
+<!-- Steps to see the result. Screenshots or a GIF for a UI change. -->
 
-## Vérifié
+## Checked
 
-- [ ] `pnpm check` passe
-- [ ] Parcours essayé à la main (ou `pnpm test:browser` pour une modification de parcours)
-- [ ] Textes dans les catalogues de traduction, pas en dur
-- [ ] `docs/decisions.md` à jour si un choix technique a été fait
+- [ ] `pnpm check` passes
+- [ ] Flow tried by hand (or `pnpm test:browser` for a flow change)
+- [ ] Texts in the translation catalogs, not hard-coded
+- [ ] `docs/decisions.md` updated if a technical choice was made
 
-## Notes de version
+## Release notes
 
-<!-- Facultatif : ce qu'il faut savoir en plus de la ligne générée (migration, rupture, nouveau
-réglage). Recopié dans les notes de la prochaine version. -->
+<!-- Optional: what to know beyond the generated line (migration, breaking change, new
+setting). Copied into the next release's notes. -->
