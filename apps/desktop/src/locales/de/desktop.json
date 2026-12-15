@@ -116,5 +116,12 @@
     "front": "Alle nach vorne bringen",
     "docs": "Felis-Dokumentation",
     "openFolder": "Ordner öffnen…"
+  },
+  "panel": {
+    "signedOut": "Instanz verbinden",
+    "signedOutHint": "Öffne Felis und melde dich an: Das Panel zeigt dann deine Agenten.",
+    "unreachable": "Panel nicht verfügbar",
+    "unreachableHint": "{{host}} antwortet nicht oder Felis ist dort zu alt. Deine Agenten arbeiten weiter, solange der Server läuft.",
+    "retry": "Erneut versuchen"
   }
 }

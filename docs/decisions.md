@@ -3696,7 +3696,34 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
 - Règles de réseau local : le conteneur d’aide est l’image d’ordinateur, présente partout, et non
   plus `felis-dev`, qui n’est pas publiée.
 
-## D-253 — Tests au commit, une suite à la fois, règles communes aux agents (2026-12-15)
+## D-253 · Le panneau de la barre des menus est une page de l’instance (2026-12-15)
+
+- **Contexte** : un clic sur l’icône de la barre ouvrait un menu natif. Teo a demandé une
+  interface, puis d’y voir les limites des comptes et des clés API (maquette `panneau-barre.html`).
+- **Choix** : le panneau est la page `/panel` de l’instance, dans une fenêtre sans cadre de l’app
+  (même session, mêmes composants, mêmes traductions, même dictée). Deux routes d’ensemble,
+  `/api/panel` et `/api/panel/limits`. Ce que seul le Mac sait (dossiers, écran) passe par
+  `window.felisPanel`. Sans instance, injoignable ou trop ancienne : un petit écran local.
+- **Limites** : lues aux adresses documentées d’OpenCode Go (`/inference/go/v1/usage`),
+  OpenRouter (`/api/v1/key`) et DeepSeek (`/user/balance`), au plus une fois par minute ; ChatGPT
+  et Claude par ce que leurs outils rapportent déjà. Les autres services n’ont pas d’adresse :
+  seuls les tokens comptés par felis et son plafond mensuel s’affichent. La clé ne part que dans
+  cette requête ; un compte prêté « pour moi seul » ne montre rien aux autres.
+- **Rejeté** : dessiner le panneau dans l’app (deuxième interface à traduire et à tenir), et
+  « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).
+- **Question en attente** : une exécution « waiting » compte, mais aussi une carte de choix laissée
+  en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Le chat
+  de la barre des menus a trois humeurs : immobile, il se balance et regarde à gauche et à droite
+  (300 ms par image) quand des agents travaillent, il saute avec un point d’exclamation (260 ms)
+  tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
+- **Dock et panneau** : `setVisibleOnAllWorkspaces(…, visibleOnFullScreen)` fait passer l’app en
+  « UIElement » (plus d’icône dans le Dock, fenêtre principale impossible à déplacer) ; le panneau
+  le demande avec `skipTransformProcessType: true`.
+  Cacher puis remontrer l’icône du Dock (`app.dock.hide()` / `show()`) fait le même changement de
+  type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
+  Dock tant que l’app tourne, comme avant le panneau.
+
+## D-254 — Tests au commit, une suite à la fois, règles communes aux agents (2026-12-15)
 
 - Les agents lançaient `pnpm check` après presque chaque modification, parfois à plusieurs en
   même temps : la machine (8 Go) saturait. Les tests passent désormais par les hooks : au
@@ -3705,8 +3732,10 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
   (`vitest run --changed`).
 - `scripts/serial.ts` tient un verrou dans le dossier git commun (partagé par tous les worktrees
   et accessible depuis les bacs à sable des agents) : une seule commande lourde à la fois, les
-  autres attendent. Verrou orphelin (processus mort) repris automatiquement. Pas de dépendance :
-  `mkdir` atomique suffit.
+  autres attendent. Une transaction `BEGIN IMMEDIATE` de `node:sqlite` réserve l’écriture. Le système
+  libère ce verrou à la mort du processus, sans fichier PID à nettoyer. Sous macOS et Linux,
+  le script transmet les interruptions au groupe de la commande et attend sa disparition.
+  Le contrôle avant envoi couvre tous les fichiers, y compris les migrations SQL.
 - Il retire aussi toutes les variables `GIT_*` avant de lancer la commande : dans un hook, git
   exporte `GIT_DIR` et `GIT_INDEX_FILE`, et les tests qui lancent git dans un dossier temporaire
   écrivaient alors dans le vrai dépôt (il est passé en `bare`, avec une fausse identité, au

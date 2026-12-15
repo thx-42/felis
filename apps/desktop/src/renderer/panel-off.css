@@ -1,0 +1,55 @@
+html,
+body {
+  margin: 0;
+  background: #111113;
+  color: #ededef;
+  font:
+    13px -apple-system,
+    system-ui,
+    sans-serif;
+  user-select: none;
+}
+main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 30px 18px;
+  text-align: center;
+}
+#cat {
+  padding: 8px 10px;
+  border-radius: 14px;
+  /* A black cat needs something lighter behind it to be seen. */
+  background: rgb(237 237 239 / 0.12);
+}
+h1 {
+  margin: 14px 0 4px;
+  font-size: 15px;
+}
+p {
+  margin: 0;
+  color: #a6a6ae;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}
+button {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid #34343a;
+  border-radius: 6px;
+  background: #1d1d20;
+  color: #ededef;
+  font: inherit;
+  font-weight: 500;
+}
+button.quiet {
+  margin-top: 8px;
+  border-color: transparent;
+  background: transparent;
+  color: #a6a6ae;
+}

@@ -3,9 +3,10 @@
 // 8 GB laptop. The lock lives in the shared git directory, which every
 // worktree and every agent sandbox can write to.
 import { execFileSync, spawn } from "node:child_process";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { once } from "node:events";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const HELD = "FELIS_SERIAL_HELD";
@@ -16,52 +17,33 @@ function lockPath(): string {
     const common = execFileSync("git", ["rev-parse", "--git-common-dir"], {
       encoding: "utf8",
     }).trim();
-    return join(resolve(common), "felis-heavy.lock");
+    return join(resolve(common), "felis-heavy.sqlite");
   } catch {
-    return join(tmpdir(), "felis-heavy.lock");
+    return join(tmpdir(), "felis-heavy.sqlite");
   }
 }
 
-function ownerOf(lock: string): number | undefined {
-  try {
-    const pid = Number(readFileSync(join(lock, "pid"), "utf8"));
-    return Number.isInteger(pid) && pid > 0 ? pid : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
-function isAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "EPERM";
-  }
-}
-
-async function acquire(lock: string): Promise<void> {
+// SQLite arbitrates competing writers and the OS releases the lock on exit.
+// Never unlink the shared file: waiters must all lock the same inode.
+async function acquire(db: DatabaseSync): Promise<void> {
   let announced = false;
   for (;;) {
     try {
-      mkdirSync(lock);
-      writeFileSync(join(lock, "pid"), String(process.pid));
+      db.exec("BEGIN IMMEDIATE");
       return;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      if (
+        !(error instanceof Error && "errcode" in error && error.errcode === 5)
+      )
+        throw error;
+      if (!announced) {
+        process.stderr.write(
+          "serial: another heavy command is running, waiting…\n",
+        );
+        announced = true;
+      }
+      await sleep(POLL_MS);
     }
-    const owner = ownerOf(lock);
-    if (owner !== undefined && !isAlive(owner)) {
-      rmSync(lock, { recursive: true, force: true });
-      continue;
-    }
-    if (!announced) {
-      process.stderr.write(
-        `serial: another heavy command is running (pid ${owner ?? "?"}), waiting…\n`,
-      );
-      announced = true;
-    }
-    await sleep(POLL_MS);
   }
 }
 
@@ -75,20 +57,44 @@ function cleanEnv(): NodeJS.ProcessEnv {
   return env;
 }
 
-function run(command: string, args: string[]): Promise<number> {
-  return new Promise((done, fail) => {
-    const child = spawn(command, args, {
-      stdio: "inherit",
-      // A single argument is a shell line, so `a && b` runs under one lock.
-      shell: args.length === 0,
-      env: cleanEnv(),
-    });
-    for (const signal of ["SIGINT", "SIGTERM"] as const) {
-      process.on(signal, () => child.kill(signal));
-    }
-    child.on("error", fail);
-    child.on("exit", (code, signal) => done(code ?? (signal ? 1 : 0)));
+function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
+  try {
+    return process.kill(-pid, signal);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ESRCH") return false;
+    throw error;
+  }
+}
+
+async function run(command: string, args: string[]): Promise<number> {
+  const grouped = process.platform !== "win32";
+  const child = spawn(command, args, {
+    stdio: "inherit",
+    // A single argument is a shell line, so `a && b` runs under one lock.
+    shell: args.length === 0,
+    detached: grouped,
+    env: cleanEnv(),
   });
+  const pid = child.pid;
+  let interrupted = false;
+  function forward(signal: NodeJS.Signals) {
+    interrupted = true;
+    if (grouped && pid !== undefined) signalGroup(pid, signal);
+    else child.kill(signal);
+  }
+  process.on("SIGINT", forward);
+  process.on("SIGTERM", forward);
+  try {
+    await once(child, "exit");
+    // The shell can exit before pnpm, Vitest or their workers finish cleanup.
+    if (interrupted && grouped && pid !== undefined) {
+      while (signalGroup(pid, 0)) await sleep(50);
+    }
+    return interrupted ? 1 : (child.exitCode ?? 1);
+  } finally {
+    process.off("SIGINT", forward);
+    process.off("SIGTERM", forward);
+  }
 }
 
 const [command, ...args] = process.argv.slice(2);
@@ -100,11 +106,11 @@ if (command === undefined) {
 if (process.env[HELD] === "1") {
   process.exitCode = await run(command, args);
 } else {
-  const lock = lockPath();
-  await acquire(lock);
+  const lock = new DatabaseSync(lockPath());
   try {
+    await acquire(lock);
     process.exitCode = await run(command, args);
   } finally {
-    rmSync(lock, { recursive: true, force: true });
+    lock.close();
   }
 }

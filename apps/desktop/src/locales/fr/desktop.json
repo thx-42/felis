@@ -116,5 +116,12 @@
     "front": "Tout ramener au premier plan",
     "docs": "Documentation de Felis",
     "openFolder": "Ouvrir un dossier…"
+  },
+  "panel": {
+    "signedOut": "Connecte une instance",
+    "signedOutHint": "Ouvre Felis pour te connecter : le panneau montrera tes agents.",
+    "unreachable": "Panneau indisponible",
+    "unreachableHint": "{{host}} ne répond pas, ou Felis y est trop ancien. Tes agents continuent si le serveur tourne.",
+    "retry": "Réessayer"
   }
 }

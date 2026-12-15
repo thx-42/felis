@@ -52,6 +52,7 @@ import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
 import { muteRoutes } from "./mute.ts";
 import { orgRoutes } from "./org.ts";
+import { panelRoutes } from "./panel.ts";
 import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
 import { projectRoutes } from "./projects.ts";
@@ -198,6 +199,7 @@ export function apiRoutes(
     .route("/", peopleRoutes(deps))
     .route("/", taskRoutes(deps))
     .route("/", agendaRoutes(db))
+    .route("/", panelRoutes(deps))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))

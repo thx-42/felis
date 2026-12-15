@@ -56,6 +56,11 @@ await Promise.all([
   }),
   build({
     ...node,
+    entryPoints: [source("preload/panel.ts")],
+    outfile: out("panel.cjs"),
+  }),
+  build({
+    ...node,
     entryPoints: [source("preload/instance.ts")],
     outfile: out("instance.cjs"),
   }),
@@ -95,6 +100,11 @@ await Promise.all([
     ...page,
     entryPoints: [source("renderer/banner.ts")],
     outfile: out("banner-page.js"),
+  }),
+  build({
+    ...page,
+    entryPoints: [source("renderer/panel-off.ts")],
+    outfile: out("panel-off-page.js"),
   }),
   build({
     ...page,

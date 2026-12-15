@@ -116,5 +116,12 @@
     "front": "Bring All to Front",
     "docs": "Felis Documentation",
     "openFolder": "Open a folder…"
+  },
+  "panel": {
+    "signedOut": "Connect an instance",
+    "signedOutHint": "Open Felis to sign in: the panel will show your agents.",
+    "unreachable": "Panel unavailable",
+    "unreachableHint": "{{host}} is not answering, or its Felis is too old. Your agents keep working if the server runs.",
+    "retry": "Try again"
   }
 }

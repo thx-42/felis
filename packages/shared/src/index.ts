@@ -26,6 +26,7 @@ export * from "./machine.ts";
 export * from "./mcp.ts";
 export * from "./mcp-api.ts";
 export * from "./org.ts";
+export * from "./panel.ts";
 export * from "./presence.ts";
 export * from "./project.ts";
 export * from "./project-activity.ts";
