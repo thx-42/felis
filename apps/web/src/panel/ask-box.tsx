@@ -2,6 +2,7 @@ import type { agentsSchema, z } from "@felis/shared";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { Select } from "../ui/select.tsx";
 import { DictateButton } from "../voice/dictate-button.tsx";
 import { useDictation } from "../voice/use-dictation.ts";
 import { Icon } from "./icons.tsx";
@@ -38,17 +39,13 @@ function AgentPick({
         appearance={agent.appearance}
         size={18}
       />
-      <select
-        aria-label={t("pickAgent")}
+      <Select
+        label={t("pickAgent")}
         value={agent.id}
-        onChange={(event) => onPick(event.target.value)}
-      >
-        {agents.map((entry) => (
-          <option key={entry.id} value={entry.id}>
-            {entry.name}
-          </option>
-        ))}
-      </select>
+        options={agents.map((entry) => ({ id: entry.id, label: entry.name }))}
+        onChange={onPick}
+        className="panel-select"
+      />
     </span>
   );
 }

@@ -41,7 +41,7 @@ export function useMacWindow() {
         (sum, child) =>
           sum +
           (child.classList.contains("panel-body")
-            ? (child.firstElementChild?.getBoundingClientRect().height ?? 0) + 8
+            ? child.scrollHeight
             : child.getBoundingClientRect().height),
         0,
       );
