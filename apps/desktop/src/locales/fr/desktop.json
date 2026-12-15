@@ -73,6 +73,9 @@
     "local": "Felis n’a pas pu démarrer sur cet ordinateur. Réessaie dans un instant."
   },
   "titlebar": {
+    "menu": "Menu de Felis",
+    "minimize": "Réduire",
+    "zoom": "Agrandir ou restaurer",
     "local": "Local",
     "cloud": "Cloud",
     "online": "Connecté",

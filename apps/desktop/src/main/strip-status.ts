@@ -15,4 +15,7 @@ export const stripDragChannels = {
   start: "strip:drag-start",
   move: "strip:drag-move",
   zoom: "strip:zoom",
+  minimize: "strip:minimize",
+  close: "strip:close",
+  menu: "strip:menu",
 } as const;

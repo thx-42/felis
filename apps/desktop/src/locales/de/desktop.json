@@ -73,6 +73,9 @@
     "local": "Felis konnte auf diesem Computer nicht gestartet werden. Versuche es gleich noch einmal."
   },
   "titlebar": {
+    "menu": "Felis-Menü",
+    "minimize": "Minimieren",
+    "zoom": "Maximieren oder wiederherstellen",
     "local": "Lokal",
     "cloud": "Cloud",
     "online": "Verbunden",

@@ -73,6 +73,9 @@
     "local": "Felis 无法在此 设备 上启动。请稍后再试。"
   },
   "titlebar": {
+    "menu": "Felis 菜单",
+    "minimize": "最小化",
+    "zoom": "最大化或还原",
     "local": "本地",
     "cloud": "云端",
     "online": "已连接",

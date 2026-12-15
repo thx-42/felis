@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { BaseWindow, ipcMain, session, WebContentsView } from "electron";
+import { BaseWindow, ipcMain, Menu, session, WebContentsView } from "electron";
 import { z } from "zod";
 import { guardNavigation, prepareSession } from "./instance-session.ts";
 import { stripDragChannels } from "./strip-status.ts";
@@ -9,6 +9,7 @@ const deltaSchema = z.tuple([z.number().finite(), z.number().finite()]);
 
 /** Height of the strip above the instance, with the window buttons. */
 const stripHeight = 30;
+const linux = process.platform === "linux";
 const partition = "persist:instance";
 
 const appFolder = join(import.meta.dirname, "..");
@@ -32,6 +33,7 @@ export class AppWindow {
       minWidth: 760,
       minHeight: 520,
       show: false,
+      frame: !linux,
       ...(process.platform === "darwin"
         ? {
             titleBarStyle: "hiddenInset" as const,
@@ -71,6 +73,22 @@ export class AppWindow {
   #followStrip(): void {
     const fromStrip = (event: { sender: unknown }) =>
       event.sender === this.strip.webContents;
+    if (linux) {
+      ipcMain.on(stripDragChannels.minimize, (event) => {
+        if (fromStrip(event)) this.window.minimize();
+      });
+      ipcMain.on(stripDragChannels.close, (event) => {
+        if (fromStrip(event)) this.window.close();
+      });
+      ipcMain.on(stripDragChannels.menu, (event) => {
+        if (fromStrip(event))
+          Menu.getApplicationMenu()?.popup({
+            window: this.window,
+            x: 4,
+            y: stripHeight,
+          });
+      });
+    }
     let origin: [number, number] = [0, 0];
     ipcMain.on(stripDragChannels.start, (event) => {
       if (fromStrip(event))
@@ -101,7 +119,8 @@ export class AppWindow {
       width,
       height: height - stripHeight,
     });
-    this.launcher?.setBounds({ x: 0, y: 0, width, height });
+    const y = linux ? stripHeight : 0;
+    this.launcher?.setBounds({ x: 0, y, width, height: height - y });
   }
 
   /** Covers the window with the launcher, which plays the animation and signs in. */
@@ -136,7 +155,8 @@ export class AppWindow {
       `(() => { const box = document.getElementById("cat").getBoundingClientRect();
         return { x: box.x + box.width / 2, y: box.y + box.height / 2 }; })()`,
     );
-    return pointSchema.parse(centre);
+    const point = pointSchema.parse(centre);
+    return linux ? { x: point.x, y: point.y - stripHeight } : point;
   }
 
   show(): void {

@@ -19,8 +19,8 @@ export function installAppMenu(actions: Actions): void {
             { role: "quit", label: t("menu.quit") },
           ],
         },
-        { role: "editMenu" },
-        { role: "viewMenu" },
+        { role: "editMenu", label: t("menu.edit") },
+        { role: "viewMenu", label: t("menu.view") },
       ]),
     );
     return;

@@ -239,6 +239,7 @@ async function start(): Promise<void> {
 
   const actions = windowActions(view, shell, launcher);
   installAppMenu(actions);
+  if (process.platform === "linux") view.window.setMenu(null);
   const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
   const panel = installPanel({ actions, shell, ...mac });
   mac.onInstance(() => panel.forget());

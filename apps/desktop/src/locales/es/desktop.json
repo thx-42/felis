@@ -73,6 +73,9 @@
     "local": "Felis no se pudo iniciar en este equipo. Inténtalo de nuevo en un momento."
   },
   "titlebar": {
+    "menu": "Menú de Felis",
+    "minimize": "Minimizar",
+    "zoom": "Maximizar o restaurar",
     "local": "Local",
     "cloud": "Nube",
     "online": "Conectado",
