@@ -3,12 +3,8 @@ import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { schedule, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
-import {
-  addWakeup,
-  createScheduler,
-  removeSchedules,
-  setHeartbeatSchedule,
-} from "./scheduler.ts";
+import { setHeartbeatSchedule } from "./recurring-schedules.ts";
+import { addWakeup, createScheduler, removeSchedules } from "./scheduler.ts";
 
 const logger = pino({ level: "silent" });
 let cleanup: () => Promise<void> = async () => undefined;

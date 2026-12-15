@@ -51,14 +51,19 @@ function eventStream(
     await stream.write(": ok\n\n");
     while (!closed.signal.aborted && Date.now() < until) {
       const events = readEvents(db, workspaceId, cursor);
+      let sent = cursor;
       for (const entry of events) {
         cursor = entry.seq;
         if (!readable(entry)) continue;
+        sent = entry.seq;
         await stream.writeSSE({
           id: String(entry.seq),
           data: JSON.stringify(entry),
         });
       }
+      // Events this reader may not see still move its reconnection point: an
+      // id alone, which the browser keeps without dispatching anything.
+      if (cursor > sent) await stream.write(`id: ${cursor}\n\n`);
       if (events.length > 0) continue;
       const woken = await runs.signals.wait(
         workspaceId,

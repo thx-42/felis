@@ -192,7 +192,28 @@ async function write(
  * A human accepts an identity for an agent. This is the only way a handle
  * changes, and no agent can call it.
  */
-export async function applyProfile(
+export function applyProfile(
+  db: Database,
+  dataDir: string,
+  input: Input,
+): Promise<{ threadsToGreet: string[] }> {
+  // One change per agent at a time: the next reads the proposal, the file
+  // and the row the previous one left, and finds the proposal used.
+  const before = changing.get(input.agentId) ?? Promise.resolve();
+  const done = before.then(() => change(db, dataDir, input));
+  const settled = done.catch(() => undefined);
+  changing.set(input.agentId, settled);
+  void settled.then(() => {
+    if (changing.get(input.agentId) === settled) {
+      changing.delete(input.agentId);
+    }
+  });
+  return done;
+}
+
+const changing = new Map<string, Promise<unknown>>();
+
+async function change(
   db: Database,
   dataDir: string,
   input: Input,

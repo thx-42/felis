@@ -74,7 +74,13 @@ export const endProjectSessionSchema = z.strictObject({
 /** What merging a session would bring, read without touching the repository. */
 export const projectSessionReviewSchema = z.object({
   files: z.array(
-    z.object({ path: z.string(), added: z.number(), removed: z.number() }),
+    z.object({
+      path: z.string(),
+      /** For a renamed file: where it was. */
+      from: z.string().optional(),
+      added: z.number(),
+      removed: z.number(),
+    }),
   ),
   commits: z.number(),
   /** Files that would conflict with the base branch; empty when it merges cleanly. */
@@ -106,7 +112,13 @@ export const sessionDiffScopeSchema = z.enum([
 
 export const sessionDiffSchema = z.object({
   files: z.array(
-    z.object({ path: z.string(), added: z.number(), removed: z.number() }),
+    z.object({
+      path: z.string(),
+      /** For a renamed file: where it was. */
+      from: z.string().optional(),
+      added: z.number(),
+      removed: z.number(),
+    }),
   ),
 });
 

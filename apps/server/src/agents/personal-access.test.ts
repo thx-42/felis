@@ -3,7 +3,8 @@ import { createAgentResponseSchema, dmResponseSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test, vi } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
-import { agent, member, user } from "../db/schema.ts";
+import { newId } from "../db/id.ts";
+import { agent, member, memory, user } from "../db/schema.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -166,4 +167,34 @@ test("what an agent knows of one person is read only when that person speaks", a
   expect(blockFor(owner)).toContain("Préfère les réponses courtes.");
   expect(blockFor("bob")).not.toContain("Préfère les réponses courtes.");
   expect(pixel).not.toBe(moka.id);
+});
+
+test("a personal agent's private note stays out of search and context for a stranger", async () => {
+  const { salon, own, owner, pixel } = await setUp();
+  const { workspaceId } = memberOf("pixel");
+  const now = new Date();
+  server.db
+    .insert(memory)
+    .values({
+      id: newId(),
+      workspaceId,
+      ownerMemberId: pixel,
+      type: "permanent",
+      text: "Code du portail 4821",
+      travels: true,
+      authorMemberId: pixel,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .run();
+  const seen = (threadId: string, requester: string) => {
+    const run = createJob(server.db, threadId, pixel, requester);
+    const where = { db: server.db, ...run };
+    return [
+      memoryTool(where, "search_memory", { query: "portail" }).text,
+      memoryBlock(server.db, where, "fr"),
+    ].join("\n");
+  };
+  expect(seen(own, owner)).toContain("4821");
+  expect(seen(salon, "bob")).not.toContain("4821");
 });

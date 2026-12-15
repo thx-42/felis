@@ -138,7 +138,7 @@ test("only a workflow that can run is turned on", async () => {
 });
 
 /** Inserts the proposal an agent would have drafted. */
-function propose(ws: string, name: string): string {
+function propose(ws: string, name: string, proposed = graph): string {
   const moka = server.db
     .select({ id: member.id })
     .from(member)
@@ -153,7 +153,7 @@ function propose(ws: string, name: string): string {
       agentMemberId: moka?.id ?? "",
       name,
       description: "",
-      graph,
+      graph: proposed,
       createdAt: new Date(),
     })
     .run();
@@ -222,4 +222,50 @@ test("refuses an invalid schedule with its reason, and saves nothing", async () 
   expect(await refused.json()).toMatchObject({ code: "INVALID_CRON" });
   const listed = await server.browser.get(`/api/workspaces/${ws}/workflows`);
   expect(workflowsSchema.parse(await listed.json()).workflows).toEqual([]);
+});
+
+test("a proposal naming what no longer exists stays pending", async () => {
+  const { ws } = await startServer();
+  const broken = structuredClone(graph);
+  if (broken.nodes[1]?.type === "message") {
+    broken.nodes[1].config.agent = "nobody";
+  }
+  const id = propose(ws, "Cassée", broken);
+  const refused = await server.browser.post(
+    `/api/workspaces/${ws}/workflow-proposals/${id}/accept`,
+    {},
+  );
+  expect(refused.status).toBe(400);
+  const after = workflowProposalSchema.parse(
+    await (
+      await server.browser.get(`/api/workspaces/${ws}/workflow-proposals/${id}`)
+    ).json(),
+  );
+  expect(after.status).toBe("pending");
+});
+
+test("a save made from an older version is refused", async () => {
+  const { ws } = await startServer();
+  const created = workflowDetailSchema.parse(
+    await (
+      await server.browser.post(`/api/workspaces/${ws}/workflows`, draft)
+    ).json(),
+  );
+  const path = `/api/workspaces/${ws}/workflows/${created.id}`;
+  const base = { ...draft, baseUpdatedAt: created.updatedAt };
+  const put = (body: object) =>
+    server.browser.get(path, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+  await new Promise((resolve) => setTimeout(resolve, 5));
+  const first = await put({ ...base, active: false });
+  expect(first.status).toBe(200);
+  const second = await put({ ...base, name: "Autre" });
+  expect(second.status).toBe(409);
+  const read = workflowDetailSchema.parse(
+    await (await server.browser.get(path)).json(),
+  );
+  expect(read).toMatchObject({ name: "Bonjour", active: false });
 });

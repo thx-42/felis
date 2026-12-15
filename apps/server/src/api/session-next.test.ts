@@ -1,5 +1,5 @@
 import { projectSessionSchema, z } from "@felis/shared";
-import { eq, isNotNull } from "drizzle-orm";
+import { eq, isNotNull, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { agent, member, run } from "../db/schema.ts";
 import { type AgentSetup, startWithAgent } from "./project-agent-testing.ts";
@@ -96,4 +96,31 @@ test("a session says whether its agent works or waits for a human's answer", asy
   expect(await activity()).toBe("waiting");
   db.update(run).set({ status: "done" }).where(eq(run.id, "r1")).run();
   expect(await activity()).toBe("idle");
+});
+
+test("a session refused by the database leaves no branch nor folder behind", async () => {
+  const { setup, base } = await startWithAgent("edit", [{ text: "Ok." }]);
+  started = setup;
+  await setup.sh("git add -A && git commit -qm départ --allow-empty");
+  const { browser, db } = setup.server;
+  const agentMemberId = db
+    .select({ id: member.id })
+    .from(member)
+    .where(isNotNull(member.agentId))
+    .get()?.id;
+  db.run(
+    sql.raw(
+      "CREATE TRIGGER refuse_session BEFORE INSERT ON project_session BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    ),
+  );
+  const refused = await browser.post(`${base}/sessions`, {
+    agentMemberId,
+    title: "Refusée",
+    ownBranch: true,
+  });
+  expect(refused.status).toBe(500);
+  expect((await setup.sh("git branch --list 'session/*'")).stdout).toBe("");
+  expect(
+    (await setup.sh("git worktree list")).stdout.trim().split("\n"),
+  ).toHaveLength(1);
 });

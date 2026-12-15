@@ -137,3 +137,21 @@ test("a sign-in started on the card brings the human back to the chat", async ()
   expect(thread.messages.at(-1)?.bodyMd).toBe("Carnet est branché.");
   await oauth.close();
 });
+
+test("a proposal without a source goes back to the model, which fixes it", async () => {
+  const broken = {
+    tool: { name: "propose_mcp_server", input: { title: "Carnet" } },
+  };
+  const setUp = await harness.setUp(
+    [broken, proposal(), { text: "Prêt." }],
+    [],
+    {},
+  );
+  await harness.say(setUp.threadId, "Branche l’écho.");
+  const thread = await harness.state(setUp.threadId);
+  expect(thread.runs.at(-1)?.status).not.toBe("error");
+  expect(thread.messages.some((entry) => entry.card?.kind === "mcp")).toBe(
+    true,
+  );
+  expect(harness.prompts()[1]).toContain("Carnet");
+});

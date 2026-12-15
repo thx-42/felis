@@ -18,6 +18,9 @@ import { applyEvent, awaited, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
 
+/** How long a reload waits for the rest of a burst of events. */
+const reloadDelayMs = 150;
+
 const threadKey = (threadId: string) => threadQuery(threadId).queryKey;
 
 function encoded(value: string): string {
@@ -35,6 +38,15 @@ function useWorkspaceEvents(
   useEffect(() => {
     if (!loaded) return;
     const key = threadKey(threadId);
+    // A burst of tool and turn events reloads the thread once, not each time.
+    let reload: ReturnType<typeof setTimeout> | undefined;
+    const reloadSoon = () => {
+      if (reload !== undefined) return;
+      reload = setTimeout(() => {
+        reload = undefined;
+        void queryClient.invalidateQueries({ queryKey: key });
+      }, reloadDelayMs);
+    };
     const after = cursorRef.current?.cursor ?? 0;
     const url = `/api/workspaces/${encoded(workspaceId)}/events?after=${after}`;
     const source = new EventSource(url);
@@ -60,11 +72,12 @@ function useWorkspaceEvents(
       if (result.state !== current) {
         queryClient.setQueryData(key, result.state);
       }
-      if (result.stale) {
-        void queryClient.invalidateQueries({ queryKey: key });
-      }
+      if (result.stale) reloadSoon();
     };
-    return () => source.close();
+    return () => {
+      clearTimeout(reload);
+      source.close();
+    };
   }, [loaded, workspaceId, threadId, cursorRef, receivedRef, queryClient]);
 }
 

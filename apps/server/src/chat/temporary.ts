@@ -25,16 +25,21 @@ function privateFiles(db: Database, threadId: string) {
 
 /**
  * Removes a thread, its replies, what the event journal kept of it and, when
- * it is private, the files sent in it.
+ * it is private, the files sent in it. `stillGone`, checked before stopping
+ * its runs and again in the transaction, may keep it: false when it is not
+ * removed after all.
  */
 export async function eraseThread(
   db: Database,
   runs: RunService,
   threadId: string,
-): Promise<void> {
+  stillGone: () => boolean = () => true,
+): Promise<boolean> {
+  if (!stillGone()) return false;
   await runs.stopThread(threadId);
   const files = privateFiles(db, threadId);
-  db.transaction((tx) => {
+  const erased = db.transaction((tx) => {
+    if (!stillGone()) return false;
     // Events hold the streamed text and are not tied to the thread by a key.
     tx.delete(event)
       .where(
@@ -45,17 +50,37 @@ export async function eraseThread(
       tx.delete(upload).where(eq(upload.id, id)).run();
     }
     tx.delete(thread).where(eq(thread.id, threadId)).run();
+    return true;
   });
   const { dataDir } = runs;
-  if (dataDir === undefined) return;
+  if (!erased || dataDir === undefined) return erased;
   for (const file of files) {
     await rm(uploadPath(dataDir, file), { force: true });
   }
+  return true;
+}
+
+/** Whether a temporary thread is still unread since `seenBefore`. */
+function abandoned(db: Database, threadId: string, seenBefore?: Date) {
+  return (
+    db
+      .select({ id: thread.id })
+      .from(thread)
+      .where(
+        and(
+          eq(thread.id, threadId),
+          eq(thread.temporary, true),
+          seenBefore && lt(thread.seenAt, seenBefore),
+        ),
+      )
+      .get() !== undefined
+  );
 }
 
 /**
  * Erases the temporary threads nobody reads any more: every one of them when
- * `seenBefore` is absent, as at startup.
+ * `seenBefore` is absent, as at startup. A thread read again while the sweep
+ * waits on another is kept.
  */
 export async function sweepTemporary(
   db: Database,
@@ -72,8 +97,12 @@ export async function sweepTemporary(
       ),
     )
     .all();
-  for (const { id } of stale) await eraseThread(db, runs, id);
-  return stale.length;
+  let erased = 0;
+  for (const { id } of stale) {
+    const left = () => abandoned(db, id, seenBefore);
+    if (await eraseThread(db, runs, id, left)) erased += 1;
+  }
+  return erased;
 }
 
 /** Every minute, erases the temporary threads their reader has left. */

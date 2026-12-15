@@ -13,6 +13,16 @@ import type { PushNotice } from "./pusher.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
 
+function monologue(threadId: string, authorMemberId: string): void {
+  for (let index = 0; index < 55; index += 1) {
+    postMessage(server.db, {
+      threadId,
+      authorMemberId,
+      bodyMd: `Étape ${index}`,
+    });
+  }
+}
+
 test("a private message and an approval notify the human, a hidden thread does not", async () => {
   server = await createSignedInApp();
   const { ws, humanId, agentId } = await workspaceWithMoka(server);
@@ -70,6 +80,8 @@ test("a private message and an approval notify the human, a hidden thread does n
     authorMemberId: humanId,
     bodyMd: "Supprime les logs.",
   });
+  // A long agent monologue does not hide the human the approval is for.
+  monologue(dm.threadId, mokaId);
   notices.onTurn(
     {
       runId: "r1",

@@ -68,3 +68,31 @@ test.each(vmProviders)(
     expect(app.asked).toContain("project.start");
   },
 );
+
+test("an old image that could not be deleted never stands for the server's work", async () => {
+  const hetzner = vmProviders[0];
+  if (!hetzner) throw new Error("no Hetzner case");
+  const { machineId, at } = await serverWithProject(hetzner);
+  await sleepIdleMachines(sleepDeps(), later(3));
+  const first = machineRow(machineId)?.imageId ?? "";
+  if (app.fake && "refusedImageDeletes" in app.fake) {
+    app.fake.refusedImageDeletes = 1;
+  }
+
+  // Awake, though the provider refused to delete the old image.
+  expect((await app.server.browser.post(`${at}/stop`, {})).status).toBe(200);
+  expect((await app.server.browser.post(`${at}/start`, {})).status).toBe(200);
+  expect(machineRow(machineId)).toMatchObject({
+    state: "online",
+    imageId: null,
+    staleImageId: first,
+  });
+
+  // The next sleep captures the server again, then cleans the old image.
+  await app.server.browser.post(`${at}/stop`, {});
+  await sleepIdleMachines(sleepDeps(), later(6));
+  const row = machineRow(machineId);
+  expect(row?.imageId).toEqual(expect.any(String));
+  expect(row?.imageId).not.toBe(first);
+  expect(row?.staleImageId).toBeNull();
+});

@@ -13,6 +13,7 @@ import { waitForLink } from "./boat-boot.ts";
 import { cloudInit, vmUsername } from "./cloud-init.ts";
 import { hostKeySecret, hostnameOf, publicLineOf } from "./create-machine.ts";
 import type { VmProvider } from "./provider.ts";
+import { removeStaleImage } from "./stale-image.ts";
 import { BootFailure, waitForBoot } from "./vm-boot.ts";
 import { closeRun, openRun } from "./vm-hours.ts";
 import type { SleepDeps } from "./vm-sleep.ts";
@@ -193,9 +194,11 @@ async function wake(
     }
     throw error;
   }
-  await provider.removeImage(row.imageId);
-  update(deps.db, row.id, { imageId: null });
+  // Awake, the server holds the work now: its next sleep must capture it
+  // afresh, even if the old image cannot be deleted yet.
+  update(deps.db, row.id, { imageId: null, staleImageId: row.imageId });
   deps.logger?.info({ machineId: row.id }, "Machine woken from its image");
+  await removeStaleImage(deps, provider, row.id);
 }
 
 /**

@@ -6,6 +6,7 @@ import { newId } from "../db/id.ts";
 import { boardCard, cardActivity, cardAssignee } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { requireColumn } from "./board-columns.ts";
+import { lastPosition, restoredPosition } from "./board-positions.ts";
 import { findCard, requireCardAssignee, toCardAssignee } from "./board-read.ts";
 
 type ActivityKind = (typeof cardActivity.$inferInsert)["kind"];
@@ -68,18 +69,6 @@ function touch(db: Database, cardId: string): void {
     .set({ updatedAt: new Date() })
     .where(eq(boardCard.id, cardId))
     .run();
-}
-
-function lastPosition(db: Database, columnId: string): string | null {
-  return (
-    db
-      .select({ position: boardCard.position })
-      .from(boardCard)
-      .where(eq(boardCard.columnId, columnId))
-      .orderBy(asc(boardCard.position))
-      .all()
-      .at(-1)?.position ?? null
-  );
 }
 
 export function createCard(
@@ -207,7 +196,11 @@ function setArchived(
 ): void {
   if ((card.archivedAt !== null) === archived) return;
   db.update(boardCard)
-    .set({ archivedAt: archived ? new Date() : null, updatedAt: new Date() })
+    .set({
+      archivedAt: archived ? new Date() : null,
+      updatedAt: new Date(),
+      ...(archived ? {} : { position: restoredPosition(db, card) }),
+    })
     .where(eq(boardCard.id, card.id))
     .run();
   addActivity(db, card.id, by, archived ? "archived" : "restored");

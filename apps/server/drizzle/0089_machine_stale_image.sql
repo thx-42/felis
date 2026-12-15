@@ -1,0 +1,1 @@
+ALTER TABLE `machine` ADD `stale_image_id` text;

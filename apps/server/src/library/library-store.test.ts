@@ -17,9 +17,9 @@ import {
   listNotes,
   noteGraph,
   readNote,
-  renameNote,
   writeNote,
 } from "./library-store.ts";
+import { renameNote } from "./note-rename.ts";
 
 let dataDir: string;
 let workspaceId: string;
@@ -255,4 +255,16 @@ test("a renamed note keeps its links even with a namesake at the root", async ()
   const index = await readNote(dataDir, workspaceId, "Index");
   expect(index.body).toContain("[[Folder/New#X|example]]");
   expect(index.links[0]?.path).toBe("Folder/New");
+});
+
+test("a renamed note's links to itself follow it", async () => {
+  await writeNote(dataDir, workspaceId, {
+    path: "Old",
+    body: "# Intro\n\nRetour au [[Old#Intro|Start]].\n\n```\n[[Old]]\n```\n",
+    by: "teo",
+  });
+  await renameNote(dataDir, workspaceId, "Old", "New");
+  expect((await readNote(dataDir, workspaceId, "New")).body).toBe(
+    "# Intro\n\nRetour au [[New#Intro|Start]].\n\n```\n[[Old]]\n```\n",
+  );
 });

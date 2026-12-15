@@ -54,6 +54,13 @@ export function firstCard(steps: ModelMessage[], agent: CardAgent) {
   return undefined;
 }
 
+/** Cards whose refusal is explained to the model, which may then retry. */
+export const correctableCards = new Set([
+  "show_ui",
+  "propose_mcp_server",
+  "propose_project",
+]);
+
 function cardResult(
   call: Pending,
   steps: ModelMessage[],

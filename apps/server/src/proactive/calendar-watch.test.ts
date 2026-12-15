@@ -31,13 +31,13 @@ function caldavConfig() {
   };
 }
 
-function graphFor(sensorId: string) {
+function graphFor(sensorId: string, minutesBefore = 30) {
   return workflowGraphSchema.parse({
     nodes: [
       {
         id: "calendar",
         type: "calendar",
-        config: { sensor: sensorId, minutesBefore: 30 },
+        config: { sensor: sensorId, minutesBefore },
       },
       { id: "read", type: "quarantine", config: { agent: "moka" } },
       {
@@ -87,7 +87,7 @@ async function setUp() {
       active: true,
     },
   );
-  return { ws, saved, mokaId, calls };
+  return { ws, humanId, saved, mokaId, calls };
 }
 
 function sentTo(mokaId: string): string[] {
@@ -138,7 +138,9 @@ test("a CalDAV sensor fires once per event when its lead time comes", async () =
 
   await watch.tick();
   expect(requested?.to.getTime() ?? 0).toBe(clock.getTime() + 14 * 86_400_000);
-  expect(sentTo(mokaId)).toEqual(["Rendez-vous : Chez le dentiste"]);
+  await expect
+    .poll(() => sentTo(mokaId))
+    .toEqual(["Rendez-vous : Chez le dentiste"]);
   expect(JSON.stringify(calls[0]?.prompt)).toContain("Dentiste");
   expect(
     server.db
@@ -181,4 +183,46 @@ test("a failed calendar read lands in the sensor error without stopping the tick
   expect(
     server.db.select().from(sensor).where(eq(sensor.id, saved.sensor.id)).get(),
   ).toMatchObject({ checkedAt: clock, error: "CALDAV_UNREACHABLE" });
+});
+
+test("an event removed from the calendar sends none of its later reminders", async () => {
+  const { ws, humanId, saved, mokaId } = await setUp();
+  server.workflows.save(
+    { workspaceId: ws, memberId: humanId },
+    {
+      name: "Juste avant",
+      description: "",
+      graph: graphFor(saved.sensor.id, 5),
+      active: true,
+    },
+  );
+  let clock = new Date("2026-12-05T10:00:00Z");
+  const start = new Date(clock.getTime() + 20 * 60_000);
+  let events: CalendarEvent[] = [
+    {
+      uid: "soon",
+      title: "Dentiste",
+      start,
+      end: new Date(start.getTime() + 3_600_000),
+      description: "",
+    },
+  ];
+  const watch = createSensorWatch({
+    db: server.db,
+    vault: server.vault,
+    workflows: server.workflows,
+    logger: pino({ level: "silent" }),
+    now: () => clock,
+    listCalendar: async () => events,
+  });
+
+  await watch.tick();
+  await expect.poll(() => sentTo(mokaId)).toHaveLength(1);
+  // Cancelled before the five-minute reminder, seen at the next read.
+  events = [];
+  clock = new Date(clock.getTime() + 16 * 60_000);
+  await watch.tick();
+  expect(server.db.select().from(calendarEntry).all()).toEqual([]);
+  expect(server.db.select().from(calendarFire).all()).toEqual([]);
+  expect(sentTo(mokaId)).toHaveLength(1);
 });

@@ -1,0 +1,105 @@
+import { lstat } from "node:fs/promises";
+import { changingLibrary } from "./library-lock.ts";
+import {
+  deleteNoteFile,
+  exists,
+  isNotFound,
+  libraryRoot,
+  listNoteFiles,
+  noteFilePath,
+  notFound,
+  readNoteContent,
+  serializeNoteContent,
+  titleOf,
+  writeNoteContent,
+} from "./note-file.ts";
+import { mapWikilinks, resolveLink } from "./wikilinks.ts";
+
+function replacedInner(
+  inner: string,
+  from: string,
+  to: string,
+  oldPaths: string[],
+  newPaths: string[],
+): string {
+  const aliasIndex = inner.indexOf("|");
+  const main = aliasIndex === -1 ? inner : inner.slice(0, aliasIndex);
+  const alias = aliasIndex === -1 ? "" : inner.slice(aliasIndex);
+  const sectionIndex = main.indexOf("#");
+  const target = sectionIndex === -1 ? main : main.slice(0, sectionIndex);
+  const section = sectionIndex === -1 ? "" : main.slice(sectionIndex);
+  if (resolveLink(target, oldPaths) !== from) return inner;
+  // The short title only if it still names this note, not a namesake.
+  const short =
+    !target.includes("/") && resolveLink(titleOf(to), newPaths) === to;
+  return `${short ? titleOf(to) : to}${section}${alias}`;
+}
+
+async function rewriteIncomingLinks(
+  dataDir: string,
+  workspaceId: string,
+  from: string,
+  to: string,
+  oldPaths: string[],
+): Promise<void> {
+  const root = libraryRoot(dataDir, workspaceId);
+  const newPaths = [...oldPaths.filter((path) => path !== from), to];
+  for (const path of oldPaths) {
+    if (path === from) continue;
+    const content = await readNoteContent(dataDir, workspaceId, path);
+    const body = mapWikilinks(content.body, (inner) =>
+      replacedInner(inner, from, to, oldPaths, newPaths),
+    );
+    if (body === content.body) continue;
+    await writeNoteContent(
+      root,
+      path,
+      serializeNoteContent(content.header, body),
+    );
+  }
+}
+
+export function renameNote(
+  dataDir: string,
+  workspaceId: string,
+  from: string,
+  to: string,
+): Promise<void> {
+  return changingLibrary(dataDir, workspaceId, () =>
+    rename(dataDir, workspaceId, from, to),
+  );
+}
+
+async function rename(
+  dataDir: string,
+  workspaceId: string,
+  from: string,
+  to: string,
+): Promise<void> {
+  const root = libraryRoot(dataDir, workspaceId);
+  const target = noteFilePath(root, to);
+  const oldPaths = (await listNoteFiles(dataDir, workspaceId)).map(
+    (file) => file.path,
+  );
+  if (!oldPaths.includes(from)) throw notFound(from);
+  try {
+    await lstat(target);
+    throw exists(to);
+  } catch (cause) {
+    if (!isNotFound(cause)) throw cause;
+  }
+  const source = await readNoteContent(dataDir, workspaceId, from);
+  // Its links to itself follow it too.
+  const newPaths = [...oldPaths.filter((path) => path !== from), to];
+  const body = mapWikilinks(source.body, (inner) =>
+    replacedInner(inner, from, to, oldPaths, newPaths),
+  );
+  await writeNoteContent(
+    root,
+    to,
+    serializeNoteContent(source.header, body),
+    "new",
+  );
+  await deleteNoteFile(root, from);
+  await rewriteIncomingLinks(dataDir, workspaceId, from, to, oldPaths);
+}

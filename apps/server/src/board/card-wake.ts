@@ -13,6 +13,7 @@ import { runOutcome } from "../runs/outcome.ts";
 import { addComment } from "./board-cards.ts";
 import { findCard, readCard } from "./board-read.ts";
 import { handleOfMember } from "./board-tool-people.ts";
+import { stillConcerned } from "./card-wakes.ts";
 
 const payloadSchema = z.object({
   cardId: z.string(),
@@ -98,10 +99,14 @@ export async function cardWake(
     if (!(error instanceof AppError && error.code === "NOT_FOUND")) throw error;
     human = undefined;
   }
-  if (!payload.success || !human) {
+  if (
+    !payload.success ||
+    !human ||
+    !stillConcerned(deps.db, due.workspaceId, due.refId, payload.data)
+  ) {
     deps.logger.warn(
       { scheduleId: due.id },
-      "card wake dropped: card, agent or human gone",
+      "card wake dropped: card, assignment, agent or human gone",
     );
     return;
   }

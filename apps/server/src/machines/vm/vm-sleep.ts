@@ -8,6 +8,7 @@ import { instanceAdminId } from "../admin.ts";
 import type { MachineInstallDeps } from "../install-on-machine.ts";
 import { providerOf } from "./accounts.ts";
 import type { VmProvider } from "./provider.ts";
+import { removeStaleImage } from "./stale-image.ts";
 import { closeRun, runningSince } from "./vm-hours.ts";
 
 export type SleepDeps = {
@@ -115,6 +116,8 @@ export async function sleepMachine(
   }
   await provider.remove(server.externalId);
   update(deps.db, machineId, { state: "asleep", externalId: null, host: null });
+  // A fresh image exists: an older one left behind can go.
+  await removeStaleImage(deps, provider, machineId);
   closeRun(deps.db, machineId, new Date());
   deps.logger?.info({ machineId }, "Machine put to sleep");
 }

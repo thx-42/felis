@@ -17,6 +17,8 @@ export type FakeHetzner = {
   created: Record<string, unknown>[];
   /** Servers by id, with their current status. */
   servers: Map<number, { status: string; ip: string }>;
+  /** How many image deletions to refuse next, as an outage would. */
+  refusedImageDeletes: number;
   close(): Promise<void>;
 };
 
@@ -216,7 +218,7 @@ async function route(
     return [200, { action: { ...done, status: "success", progress: 100 } }];
   }
   if (method === "DELETE" && /^\/images\/\d+$/.test(path)) {
-    return [204, null];
+    return deleteImage(state);
   }
   if (!state.servers.has(id)) return notFound;
   if (method === "GET") return [200, readServer(state, id)];
@@ -242,6 +244,13 @@ async function route(
   return notFound;
 }
 
+/** Deletes an image, unless the test asked for an outage. */
+function deleteImage(state: State): [number, unknown] {
+  if (state.refusedImageDeletes <= 0) return [204, null];
+  state.refusedImageDeletes -= 1;
+  return [503, { error: { code: "unavailable", message: "busy" } }];
+}
+
 export async function startFakeHetzner(
   options: FakeHetznerOptions,
 ): Promise<FakeHetzner> {
@@ -250,6 +259,7 @@ export async function startFakeHetzner(
     calls: [],
     created: [],
     servers: new Map(),
+    refusedImageDeletes: 0,
     close: async () => {},
     options,
     reads: 0,

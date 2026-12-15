@@ -148,6 +148,13 @@ async function readForSave(
       path,
       maxBytes: READ_BYTES,
     });
+    // Written back, a partial read would cut the rest of the file.
+    if (result.truncated) {
+      throw new AppError(
+        "PROJECT_FILE_TOO_LARGE",
+        "projects:errors.fileTooLarge",
+      );
+    }
     remember(fileVersion(result.content), result.content);
     return result.content;
   } catch (error) {
@@ -176,8 +183,28 @@ function mergeText(
   return { content: merged.result.join("\n"), conflict: merged.conflict };
 }
 
+/** Saves in progress, by project and path: each reads what the last wrote. */
+const saving = new Map<string, Promise<unknown>>();
+
 /** Saves a buffer, merging with what changed in the file since `baseVersion` (D-140). */
-export async function saveProjectFile(
+export function saveProjectFile(
+  link: Link,
+  projectId: string,
+  path: string,
+  input: SaveProjectFile,
+): Promise<SavedProjectFile> {
+  const key = `${projectId}\u0000${pathOf(path)}`;
+  const before = saving.get(key) ?? Promise.resolve();
+  const done = before.then(() => save(link, projectId, path, input));
+  const settled = done.catch(() => undefined);
+  saving.set(key, settled);
+  void settled.then(() => {
+    if (saving.get(key) === settled) saving.delete(key);
+  });
+  return done;
+}
+
+async function save(
   link: Link,
   projectId: string,
   path: string,

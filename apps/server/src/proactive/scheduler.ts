@@ -94,41 +94,6 @@ export function setCronSchedule(
   });
 }
 
-/** Replaces the agent's heartbeat entry, if any. */
-export function setHeartbeatSchedule(
-  db: Database,
-  input: {
-    workspaceId: string;
-    agentMemberId: string;
-    heartbeat: AgentHeartbeat;
-    timezone: string;
-    now: Date;
-  },
-): void {
-  const nextAt = nextHeartbeatTime(input.heartbeat, input.timezone, input.now);
-  db.transaction((tx) => {
-    tx.delete(schedule)
-      .where(
-        and(
-          eq(schedule.kind, "heartbeat"),
-          eq(schedule.refId, input.agentMemberId),
-        ),
-      )
-      .run();
-    tx.insert(schedule)
-      .values({
-        id: newId(),
-        workspaceId: input.workspaceId,
-        kind: "heartbeat",
-        refId: input.agentMemberId,
-        timezone: input.timezone,
-        nextAt,
-        createdAt: input.now,
-      })
-      .run();
-  });
-}
-
 /** Adds a one-time reminder and returns its id. */
 export function addWakeup(
   db: Database,

@@ -78,10 +78,17 @@ export async function judgeGoal(
   );
   // Stopped, reopened or deleted meanwhile: this verdict is about the past.
   if (goalOf(db, row.id)?.status !== "checking") return false;
+  // One answer per criterion and no other: a doubled, missing or unknown
+  // number makes the whole verdict unreliable, and nothing passes on it.
+  const numbers = answer.criteria.map((entry) => entry.number);
+  const wellFormed =
+    numbers.length === criteria.length &&
+    criteria.every((_, index) => numbers.includes(index + 1)) &&
+    new Set(numbers).size === numbers.length;
   const missing: string[] = [];
   criteria.forEach((one, index) => {
     const found = answer.criteria.find((entry) => entry.number === index + 1);
-    const met = found?.met === true;
+    const met = wellFormed && found?.met === true;
     markCriterion(db, one.id, met, met ? null : (found?.reason ?? null));
     if (!met) missing.push(`- ${one.text} : ${found?.reason ?? "?"}`);
   });

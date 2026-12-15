@@ -624,6 +624,13 @@
       "when": 1797289891898,
       "tag": "0088_workflow_graph_hash",
       "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "6",
+      "when": 1797300135314,
+      "tag": "0089_machine_stale_image",
+      "breakpoints": true
     }
   ]
 }

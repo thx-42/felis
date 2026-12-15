@@ -207,3 +207,36 @@ test("its board deleted, a goal goes on without its card", async () => {
   const kept = await read(ws);
   expect([kept.parts[0]?.status, kept.cardId]).toEqual(["active", null]);
 });
+
+test("a verdict without exactly one answer per criterion passes nothing", async () => {
+  const answer = (number: number, value: boolean) => ({
+    number,
+    met: value,
+    reason: value ? "vu" : "non",
+  });
+  const { ws, agentId } = await start(
+    {
+      Moka: [
+        set(),
+        { text: "À toi." },
+        finish,
+        { text: "Doublon." },
+        finish,
+        { text: "Manquant." },
+        finish,
+        { text: "Inconnu." },
+        finish,
+        { text: "Enfin." },
+      ],
+    },
+    [
+      { criteria: [answer(1, true), answer(2, true), answer(1, false)] },
+      { criteria: [answer(1, true)] },
+      { criteria: [answer(1, true), answer(2, true), answer(3, true)] },
+      met(true, true),
+    ],
+  );
+  await ask(agentId, "/goal une app");
+  const done = await act(ws, "/launch");
+  expect([done.parts[0]?.status, done.turnsUsed]).toEqual(["done", 4]);
+});

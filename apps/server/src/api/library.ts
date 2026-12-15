@@ -16,9 +16,9 @@ import {
   listNotes,
   noteGraph,
   readNote,
-  renameNote,
   writeNote,
 } from "../library/library-store.ts";
+import { renameNote } from "../library/note-rename.ts";
 import { trashNote } from "../library/trash.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";

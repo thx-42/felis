@@ -5,6 +5,7 @@ import { inChannel } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { budgets, injected, isExpired } from "../memory/memory-block.ts";
 import {
   addMemory,
@@ -72,7 +73,8 @@ function list(db: Database, context: MemoryContext) {
     (row) => sees(db, row, memberId),
   );
   const budget = owner === null ? budgets.shared : budgets.own;
-  const { kept, used } = injected(rows, budget, now);
+  const locale = workspaceLocale(db, workspaceId);
+  const { kept, used } = injected(rows, budget, now, locale);
   const ids = new Set(kept.map((row) => row.id));
   return context.json(
     memoriesSchema.parse({

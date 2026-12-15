@@ -45,7 +45,10 @@
     "sessionUncommitted": "Die Sitzung enthält nicht committete Arbeit: Der Merge würde sie zerstören. Committe sie zuerst und merge dann.",
     "sessionWorking": "Der Agent arbeitet noch in dieser Sitzung. Warte das Ende seines Zugs ab oder stoppe ihn und merge dann.",
     "sessionBranchUnknown": "Der Branch {{branch}} existiert nicht: Wähle einen aus der Liste.",
-    "sessionBranchCurrent": "Der Branch {{branch}} ist der des Projekts: Öffne die Unterhaltung auf dem aktuellen Branch."
+    "sessionBranchCurrent": "Der Branch {{branch}} ist der des Projekts: Öffne die Unterhaltung auf dem aktuellen Branch.",
+    "fileTooLarge": "Diese Datei ist zu groß, um sie im Editor zu speichern: Nur ein Teil wurde gelesen. Bearbeite sie im Terminal.",
+    "sessionHeadMoved": "Der Ordner der Sitzung ist nicht mehr auf dem Branch {{branch}}: Sein aktueller Stand würde nicht zusammengeführt. Wechsle im Terminal der Sitzung zurück zu {{branch}} und führe dann zusammen.",
+    "sessionLocalData": "Der Ordner der Sitzung enthält von Git ignorierte Dateien, die beim Zusammenführen gelöscht würden: {{files}}. Verschiebe sie aus dem Ordner und führe dann zusammen."
   },
   "preview": {
     "expired": "Diese Vorschau ist abgelaufen. Öffne sie erneut im Browser des Projekts in Felis.",

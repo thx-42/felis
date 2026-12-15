@@ -9,7 +9,7 @@ import {
   checklistCount,
   type GoalSummary,
 } from "@felis/shared";
-import { and, asc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   agentGroup,
@@ -139,8 +139,9 @@ function extrasOf(db: Database, cardIds: string[]) {
     list.push(toCardAssignee(row));
     assignees.set(row.cardId, list);
   }
+  // Counted by SQLite: one row per card, not one per comment.
   const commentRows = db
-    .select({ cardId: cardActivity.cardId })
+    .select({ cardId: cardActivity.cardId, total: count() })
     .from(cardActivity)
     .where(
       and(
@@ -148,10 +149,9 @@ function extrasOf(db: Database, cardIds: string[]) {
         eq(cardActivity.kind, "comment"),
       ),
     )
+    .groupBy(cardActivity.cardId)
     .all();
-  for (const row of commentRows) {
-    comments.set(row.cardId, (comments.get(row.cardId) ?? 0) + 1);
-  }
+  for (const row of commentRows) comments.set(row.cardId, row.total);
   const sessions = sessionsOfCards(db, cardIds);
   return { assignees, comments, sessions, goals: goalsOfCards(db, cardIds) };
 }

@@ -173,6 +173,7 @@ export async function createMcpRunHarness() {
       context.script.model.doStreamCalls[0]?.tools?.map((tool) => tool.name) ??
       [],
     prompts: () => context.script.prompts,
+    db: () => context.server.db,
     async cleanup() {
       await context.server.cleanup();
       stopLocalProcesses();

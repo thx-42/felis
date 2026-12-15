@@ -66,9 +66,11 @@ export function oauthStore(
   return {
     client(): OAuthClientInformationMixed | undefined {
       const raw = read("oauth-client");
-      return raw === undefined
-        ? undefined
-        : withIssuer(OAuthClientInformationSchema, raw);
+      if (raw === undefined) return undefined;
+      const client = withIssuer(OAuthClientInformationSchema, raw);
+      // Read again after a restart, the secret alone must stay masked too.
+      mask(client.client_secret);
+      return client;
     },
     saveClient(client: OAuthClientInformationMixed): void {
       write("oauth-client", client);
