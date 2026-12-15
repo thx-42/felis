@@ -3649,3 +3649,13 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
 - **Restent ouverts** : charger un long fil par morceaux (A16) change le défilement et attend un choix
   d’interface. La fin d’une session sans fusion supprime encore le dossier sans signaler ses fichiers
   ignorés.
+
+## D-250 — Les versions repassent en 0.x (2026-12-15)
+
+- Demande de Teo : le projet n’est pas encore stable. La version préparée comme `1.4.0` devient
+  `0.4.0`, et la numérotation suit SemVer en `0.x`.
+- Les releases et les étiquettes `v1.2.0` et `v1.3.0` sont supprimées une fois `v0.4.0` publiée,
+  pour qu’elle soit la dernière sur GitHub et que les liens de téléchargement restent servis.
+- Une instance ou une app Mac en `1.x` juge `0.x` plus ancienne et ne la propose pas : elle se
+  réinstalle une fois à la main. Aucun cas particulier n’est ajouté au code pour cela.
+- Les images `1.x` restent sur `ghcr.io` ; `latest` passe à `0.4.0` avec la publication.

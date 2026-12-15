@@ -112,7 +112,7 @@ Prérequis : Docker avec Compose.
 #### Avec les images publiées (recommandé)
 
 Les images sont construites par GitHub à chaque mise à jour de `main` et à chaque version
-(`v1.2.0`, aussi publiée sous `1.2.0` et `1.2`), sur `ghcr.io` (`felis` et `felis-computer`,
+(`v0.4.0`, aussi publiée sous `0.4.0` et `0.4`), sur `ghcr.io` (`felis` et `felis-computer`,
 pour amd64 et arm64).
 
 Chaque version publie aussi, dans ses [releases](https://github.com/thx-42/felis/releases),
@@ -130,7 +130,7 @@ Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte avec
 | --------------------- | ------------------------------------------------------------- | ----------------------- |
 | `FELIS_ORIGIN`      | URL publique, sans chemin (identifiant des passkeys)          | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`, `cloudflare` ou `x-forwarded-for:<n>`                 | `none`                  |
-| `FELIS_TAG`         | `latest`, ou une version (`1.4.0`) pour la figer              | `latest`                |
+| `FELIS_TAG`         | `latest`, ou une version (`0.4.0`) pour la figer              | `latest`                |
 | `FELIS_OWNER`       | Compte GitHub qui publie les images                           | `thx-42`                |
 
 Mettre à jour : depuis l’application, quand **Mise à jour** apparaît en bas de la barre latérale, ou toute seule la nuit (Paramètres › Mises à jour). À la main : `docker compose pull && docker compose up -d`. Un `FELIS_TAG` figé désactive les mises à jour.
