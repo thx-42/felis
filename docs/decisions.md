@@ -3693,5 +3693,6 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).
 - **Question en attente** : une exécution « waiting » compte, mais aussi une carte de choix laissée
   en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Le chat
-  de la barre des menus a trois humeurs : immobile, un clignement lent quand des agents travaillent,
-  oreilles dressées et yeux plissés (500 ms) tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
+  de la barre des menus a trois humeurs : immobile, il se balance et regarde à gauche et à droite
+  (300 ms par image) quand des agents travaillent, il saute avec un point d’exclamation (260 ms)
+  tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.

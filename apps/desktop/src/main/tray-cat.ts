@@ -13,21 +13,24 @@ function picture(name: string) {
 
 export const calmCat = () => picture("trayTemplate.png");
 
+/** Pictures of `assets/<name><n>Template.png`, each shown for `ms`. */
+function sequence(name: string, count: number, ms: number) {
+  return Array.from({ length: count }, (_, n) => ({
+    image: picture(`${name}${n}Template.png`),
+    ms,
+  }));
+}
+
 /**
- * The menu-bar cat's moods (D-252): still when nothing happens, a slow blink
- * while agents work, perked ears and squinting while a question waits.
+ * The menu-bar cat's moods (D-252): still when nothing happens, it bobs and
+ * looks around while agents work, and jumps with an exclamation mark while a
+ * question waits.
  */
 export function catPlayer(tray: Tray) {
   const calm = calmCat();
   const frames = {
-    working: [
-      { image: calm, ms: 1600 },
-      { image: picture("trayBlinkTemplate.png"), ms: 140 },
-    ],
-    asking: [
-      { image: picture("trayAlertTemplate.png"), ms: 500 },
-      { image: calm, ms: 500 },
-    ],
+    working: sequence("trayWork", 4, 300),
+    asking: sequence("trayAsk", 2, 260),
   };
   let mood: CatMood = "calm";
   let timer: NodeJS.Timeout | undefined;
