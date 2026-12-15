@@ -31,7 +31,8 @@ export function scriptedModel(chunks: string[], delayMs = 0) {
     doStream: async () => ({
       stream: simulateReadableStream({
         chunks: parts,
-        chunkDelayInMs: delayMs,
+        initialDelayInMs: null,
+        chunkDelayInMs: delayMs > 0 ? delayMs : null,
       }),
     }),
   });
@@ -86,7 +87,11 @@ export function toolModel(toolName: string, input: unknown, text = "") {
   ];
   return new MockLanguageModelV4({
     doStream: async () => ({
-      stream: simulateReadableStream({ chunks: parts }),
+      stream: simulateReadableStream({
+        chunks: parts,
+        initialDelayInMs: null,
+        chunkDelayInMs: null,
+      }),
     }),
   });
 }
@@ -162,7 +167,13 @@ export function sequenceModel(
           usage,
         },
       ];
-      return { stream: simulateReadableStream({ chunks: parts }) };
+      return {
+        stream: simulateReadableStream({
+          chunks: parts,
+          initialDelayInMs: null,
+          chunkDelayInMs: null,
+        }),
+      };
     },
   });
   return { model, prompts, efforts, guardPrompts };

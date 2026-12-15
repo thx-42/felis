@@ -61,6 +61,7 @@ async function replace(phase: string, onOpen: string, reopen = "yes") {
       // Already gone: no process has this number.
       OLD_PID: "999999",
       PATIENCE: "2",
+      TICK: "0.05",
     },
   });
 }

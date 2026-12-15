@@ -4,7 +4,11 @@ import { desktopClientId } from "./auth.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 
+let nextAddress = 1;
+let clientIp = "";
+
 beforeEach(async () => {
+  clientIp = `198.51.102.${nextAddress++}`;
   server = await createSignedInApp();
 });
 
@@ -18,7 +22,10 @@ function fromTheApp(path: string, body: unknown): Promise<Response> {
   return Promise.resolve(
     server.app.request(path, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": clientIp,
+      },
       body: JSON.stringify(body),
     }),
   );

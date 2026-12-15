@@ -22,9 +22,9 @@
     "test:browser": "node scripts/serial.ts vitest run --config vitest.browser.config.ts",
     "test:live": "vitest run --config vitest.live.config.ts",
     "admin:recovery-link": "pnpm --filter @felis/server --silent run admin:recovery-link",
-    "check:static": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck",
-    "check": "node scripts/serial.ts \"pnpm run check:static && vitest run\"",
-    "check:changed": "node scripts/serial.ts \"pnpm run check:static && vitest run --changed --passWithNoTests\"",
+    "check:static": "node scripts/typecheck.ts --with-biome",
+    "check": "node scripts/serial.ts \"node scripts/typecheck.ts --with-biome && vitest run\"",
+    "check:changed": "node scripts/serial.ts \"node scripts/typecheck.ts --with-biome && vitest run --changed --passWithNoTests\"",
     "clean": "node scripts/clean.ts",
     "disk": "node scripts/disk.ts",
     "prepare": "lefthook install"

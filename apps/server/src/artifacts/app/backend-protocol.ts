@@ -18,6 +18,8 @@ export const backendTaskSchema = z.object({
     .nullable(),
   /** Nothing is kept of what it wrote: a check, or a thumbnail. */
   dry: z.boolean(),
+  /** Override for QuickJS execution deadline, used in tests. */
+  codeMs: z.number().positive().optional(),
 });
 export type BackendTask = z.infer<typeof backendTaskSchema>;
 
