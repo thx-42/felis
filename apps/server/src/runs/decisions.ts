@@ -45,10 +45,16 @@ export function waitingRun(db: Database, threadId: string) {
 const pendingOf = (db: Database, runId: string) =>
   runCalls(db, runId).filter((row) => row.status === "pending");
 
-/** Calls still to decide or still working: the run resumes after them all. */
+/**
+ * Calls still to decide, or approved by a human and still working: the run
+ * resumes after them all. A call running on its own (a delegation waiting on
+ * its sub-agent) does not hold it.
+ */
 const unfinishedOf = (db: Database, runId: string) =>
   runCalls(db, runId).filter(
-    (row) => row.status === "pending" || row.status === "running",
+    (row) =>
+      row.status === "pending" ||
+      (row.status === "running" && row.decidedBy !== null),
   );
 
 /**

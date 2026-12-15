@@ -85,6 +85,7 @@ test("a decision ending while another call of the turn still runs does not resum
       summary: "",
       verdict: "ask",
       status: "running",
+      decidedBy: "someone",
       startedAt: new Date(),
     })
     .run();
