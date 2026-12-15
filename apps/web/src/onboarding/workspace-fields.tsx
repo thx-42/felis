@@ -12,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { lookOf, startingChoice } from "../app-views/face-choice.tsx";
 import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
+import { cn } from "../lib/cn.ts";
 import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
@@ -35,7 +36,7 @@ function WorkspaceOptions({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <div className="grid gap-x-4 gap-y-3.5 sm:col-span-2 sm:grid-cols-2">
+    <div className="grid gap-x-4 gap-y-3.5 sm:grid-cols-2">
       <div className={fieldClass}>
         {t("workspace.localeLabel")}
         <Select
@@ -123,47 +124,29 @@ export function WorkspaceFields({
   form: ReturnType<typeof useWorkspaceForm>;
 }) {
   const { t } = useTranslation("onboarding");
-  const { name } = form;
-  const [options, setOptions] = useState(false);
   return (
-    <div className="grid items-center gap-x-5 gap-y-4 sm:grid-cols-[1fr_1fr]">
-      <FacePicker name={name} face={form.face} onChange={form.setFace} />
-      <label htmlFor="workspace-name" className={fieldClass}>
-        {t("workspace.nameLabel")}
-        <Input
-          id="workspace-name"
-          value={name}
-          onChange={(event) => form.setName(event.target.value)}
-          maxLength={64}
-          autoComplete="off"
-          autoFocus
-          className="font-normal"
-        />
-      </label>
-      {options ? (
-        <WorkspaceOptions
-          locale={form.locale}
-          timezone={form.timezone}
-          onLocale={form.setLocale}
-          onTimezone={form.setTimezone}
-        />
-      ) : (
-        <p className="flex items-center gap-2 text-[13px] text-ink-3 sm:col-span-2">
-          {t("workspace.detected", {
-            locale:
-              localeNames[form.locale as keyof typeof localeNames] ??
-              form.locale,
-            timezone: form.timezone,
-          })}
-          <button
-            type="button"
-            onClick={() => setOptions(true)}
-            className="font-medium text-accent"
-          >
-            {t("workspace.change")}
-          </button>
-        </p>
-      )}
+    <div className="flex flex-col gap-4">
+      <div className="flex items-end gap-4">
+        <FacePicker name={form.name} face={form.face} onChange={form.setFace} />
+        <label htmlFor="workspace-name" className={cn(fieldClass, "flex-1")}>
+          {t("workspace.nameLabel")}
+          <Input
+            id="workspace-name"
+            value={form.name}
+            onChange={(event) => form.setName(event.target.value)}
+            maxLength={64}
+            autoComplete="off"
+            autoFocus
+            className="font-normal"
+          />
+        </label>
+      </div>
+      <WorkspaceOptions
+        locale={form.locale}
+        timezone={form.timezone}
+        onLocale={form.setLocale}
+        onTimezone={form.setTimezone}
+      />
     </div>
   );
 }

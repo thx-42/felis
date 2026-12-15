@@ -574,7 +574,6 @@
   "face": {
     "title": "Icono del workspace",
     "use": "Usar",
-    "hint": "Haz clic para elegir una imagen, un gato o un emoji.",
     "initials": "Iniciales",
     "image": "Imagen",
     "cat": "Gato",

@@ -574,7 +574,6 @@
   "face": {
     "title": "Icône du workspace",
     "use": "Choisir",
-    "hint": "Clique pour choisir une image, un chat ou un emoji.",
     "initials": "Initiales",
     "image": "Image",
     "cat": "Chat",

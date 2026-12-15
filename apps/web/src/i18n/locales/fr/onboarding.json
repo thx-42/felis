@@ -9,8 +9,6 @@
     "nameLabel": "Nom du workspace",
     "createFailed": "Échec de la création.",
     "creating": "Création…",
-    "detected": "Détecté : {{locale}}, {{timezone}}",
-    "change": "Modifier",
     "intro": "Un workspace est un lieu à part : ses salons, ses agents, ses tâches et sa bibliothèque. Un pour la maison, un pour le travail, un par projet…",
     "create": "Créer le workspace",
     "later": "Passer pour l’instant",
