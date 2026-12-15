@@ -182,7 +182,12 @@ export function CommandPalette({
   useEffect(() => {
     const element = dialog.current;
     if (element === null) return;
-    if (open && !element.open) element.showModal();
+    if (open && !element.open) {
+      element.showModal();
+      // The search is mounted in this same render: the field takes the focus
+      // explicitly, so ⌘K/Ctrl K types at once whatever the page had focused.
+      element.querySelector<HTMLInputElement>("input")?.focus();
+    }
     if (!open && element.open) element.close();
   }, [open]);
   return (

@@ -1,0 +1,28 @@
+name: Nightly
+
+# Scheduled workflows run on the default branch. Dispatch on dev so every
+# checkout, reusable workflow and release tag refers to the same dev commit.
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  nightly:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Request a release only for an unpublished commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/dev" --jq .sha)"
+          tags="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
+            --jq '.[] | select(.ref | contains("-nightly.")) | .object.sha')"
+          if ! grep -Fxq "$sha" <<< "$tags"; then
+            gh workflow run release.yml --repo "$GITHUB_REPOSITORY" --ref dev -f nightly=true
+          fi
