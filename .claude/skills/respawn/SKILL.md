@@ -48,7 +48,7 @@ décide-le et note-le dans `docs/decisions.md` (voir `CLAUDE.md`, « Qui décide
 Exécute **la prochaine action** de l'« État », puis enchaîne les tâches suivantes de la tranche
 dans l'ordre du tableau des tâches (dépendances respectées, deux délégations parallèles max).
 
-Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
+Après **chaque** tâche terminée (relue, commitée : le hook de commit a passé) :
 1. Mets à jour la section « État » de `docs/tranches/<n>.md` : coche ce qui est fait, écris la
    prochaine action précise (assez pour qu'une session neuve la lance sans réfléchir), note les
    décisions prises en route (et ajoute-les à `docs/decisions.md` si elles sont importantes).

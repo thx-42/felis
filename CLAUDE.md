@@ -59,15 +59,16 @@ Fichiers à créer / modifier : <liste exacte>.
 Signatures imposées : <code TypeScript des exports>.
 Bibliothèque à utiliser : <paquet@version> (<pourquoi>). N'en ajoute pas d'autre.
 Tests attendus : <cas précis, avec données réelles>.
-Vérification : pnpm check doit passer ; <commande ciblée>.
+Vérification : une seule fois, à la fin : pnpm check:changed. Aucun test pendant le travail, sauf le fichier de test que tu écris.
 Hors périmètre : <ce qu'il ne faut pas toucher ni ajouter>.
-Réponse : fichiers modifiés, dépendances ajoutées, résultat réel de pnpm check, doutes.
+Réponse : fichiers modifiés, dépendances ajoutées, résultat réel de pnpm check:changed, doutes.
 ```
 
 ### Relecture de chaque résultat
 
 1. Périmètre respecté (`git diff --stat`) ; rien hors liste.
-2. `pnpm check` passe, relancé par moi.
+2. Le hook de commit passe (lint, types, tests liés) ; je ne relance pas `pnpm check` à la main,
+   le hook `pre-push` le fait.
 3. Les tests vérifient un comportement réel (les lire, pas seulement les compter).
 4. **Rien de réécrit qu'une dépendance fait déjà.**
 5. Pas de secret, pas d'`any`, erreurs non avalées.

@@ -3695,3 +3695,22 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
   spawner la télécharge si elle manque.
 - Règles de réseau local : le conteneur d’aide est l’image d’ordinateur, présente partout, et non
   plus `felis-dev`, qui n’est pas publiée.
+
+## D-253 — Tests au commit, une suite à la fois, règles communes aux agents (2026-12-15)
+
+- Les agents lançaient `pnpm check` après presque chaque modification, parfois à plusieurs en
+  même temps : la machine (8 Go) saturait. Les tests passent désormais par les hooks : au
+  `pre-commit`, lint, types et `vitest related` sur les fichiers indexés ; au `pre-push`,
+  `pnpm check` complet. Un délégué, qui ne commite pas, finit par `pnpm check:changed`
+  (`vitest run --changed`).
+- `scripts/serial.ts` tient un verrou dans le dossier git commun (partagé par tous les worktrees
+  et accessible depuis les bacs à sable des agents) : une seule commande lourde à la fois, les
+  autres attendent. Verrou orphelin (processus mort) repris automatiquement. Pas de dépendance :
+  `mkdir` atomique suffit.
+- Il retire aussi toutes les variables `GIT_*` avant de lancer la commande : dans un hook, git
+  exporte `GIT_DIR` et `GIT_INDEX_FILE`, et les tests qui lancent git dans un dossier temporaire
+  écrivaient alors dans le vrai dépôt (il est passé en `bare`, avec une fausse identité, au
+  premier essai). Ne jamais lancer les tests d'un hook sans passer par ce script.
+- `AGENTS.md` reste la seule source des règles : Codex et Antigravity le lisent nativement,
+  `CLAUDE.md` l'importe, `GEMINI.md` y renvoie. Les fichiers propres à un outil n'ajoutent que
+  ce qui lui est propre.
