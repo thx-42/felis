@@ -138,3 +138,41 @@ test("a conflict is found before merging, and leaves the repository as it was", 
   expect(run("cat a.txt", root).stdout).toBe("ours\n");
   expect(run("git status --porcelain", root).stdout).toBe("");
 });
+
+async function opened(id: string, branch: string) {
+  const one = session(id, branch);
+  await sh(worktreeScript({ branch, path: one.path, base: "main" }));
+  return one;
+}
+
+test("a renamed file reads as its source and destination, spaces and accents kept", async () => {
+  const one = await opened("s3", "session/nom-s3");
+  await sh("git mv a.txt 'été 2026.txt' && git commit -qm rename", one.path);
+  expect((await reviewSession(link, one)).files).toEqual([
+    { path: "été 2026.txt", from: "a.txt", added: 0, removed: 0 },
+  ]);
+});
+
+test("a folder moved off its branch, or holding ignored files of its own, is kept", async () => {
+  const one = await opened("s4", "session/tete-s4");
+  await sh(
+    "git checkout -q --detach && echo x > c.txt && git add c.txt && git commit -qm off",
+    one.path,
+  );
+  await expect(mergeSession(link, one, true)).rejects.toMatchObject({
+    code: "SESSION_HEAD_MOVED",
+  });
+  await sh("git checkout -q session/tete-s4", one.path);
+  await sh(
+    "printf 'local-data\\nnode_modules\\n' > .gitignore && git add .gitignore && git commit -qm ignore && mkdir -p local-data node_modules/x && echo keep > local-data/notes && echo gen > node_modules/x/i.js",
+    one.path,
+  );
+  await expect(mergeSession(link, one, true)).rejects.toMatchObject({
+    code: "SESSION_LOCAL_DATA",
+    params: { files: "local-data/notes" },
+  });
+  expect(run(`cat ${local(one.path)}/local-data/notes`, root).stdout).toBe(
+    "keep\n",
+  );
+  expect(run("git log --oneline", root).stdout).not.toContain("ignore");
+});

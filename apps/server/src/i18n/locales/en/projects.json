@@ -46,7 +46,9 @@
     "sessionWorking": "The agent is still working in this session. Wait for its turn to end, or stop it, then merge.",
     "sessionBranchUnknown": "The branch {{branch}} does not exist: pick one from the list.",
     "sessionBranchCurrent": "The branch {{branch}} is the project’s own: open the conversation on the current branch.",
-    "fileTooLarge": "This file is too large to save from the editor: only part of it was read. Edit it in the terminal."
+    "fileTooLarge": "This file is too large to save from the editor: only part of it was read. Edit it in the terminal.",
+    "sessionHeadMoved": "The session folder is no longer on branch {{branch}}: its current revision would not be merged. Go back to {{branch}} in the session terminal, then merge.",
+    "sessionLocalData": "The session folder holds files Git ignores that merging would delete: {{files}}. Move them out of the folder, then merge."
   },
   "preview": {
     "expired": "This preview has expired. Open it again from the project’s browser in Felis.",

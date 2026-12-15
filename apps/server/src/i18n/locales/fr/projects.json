@@ -46,7 +46,9 @@
     "sessionWorking": "L'agent travaille encore dans cette session. Attends la fin de son tour, ou arrête-le, puis fusionne.",
     "sessionBranchUnknown": "La branche {{branch}} n’existe pas : choisis-en une de la liste.",
     "sessionBranchCurrent": "La branche {{branch}} est celle du projet : ouvre la conversation sur la branche courante.",
-    "fileTooLarge": "Ce fichier est trop grand pour être enregistré depuis l’éditeur : seule une partie a été lue. Modifie-le dans le terminal."
+    "fileTooLarge": "Ce fichier est trop grand pour être enregistré depuis l’éditeur : seule une partie a été lue. Modifie-le dans le terminal.",
+    "sessionHeadMoved": "Le dossier de la session n’est plus sur la branche {{branch}} : sa révision courante ne serait pas fusionnée. Reviens sur {{branch}} dans le terminal de la session, puis fusionne.",
+    "sessionLocalData": "Le dossier de la session contient des fichiers ignorés par Git que la fusion supprimerait : {{files}}. Déplace-les hors du dossier, puis fusionne."
   },
   "preview": {
     "expired": "Cet aperçu a expiré. Rouvre-le depuis le navigateur du projet dans Felis.",
