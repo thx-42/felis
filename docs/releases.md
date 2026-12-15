@@ -10,11 +10,19 @@
 
 ## Canal nightly (D-251)
 
-Chaque push sur `dev` publie, une fois ses contrôles passés, une **pré-release**
-`vX.Y.Z-nightly.AAAAMMJJHHMM` (date du commit, UTC) : app Mac, archives, images `:nightly`
+Toutes les deux heures (à la minute 17 des heures paires UTC), **Nightly** sur `main`
+compare le dernier commit de `dev` aux tags nightly. Si ce commit a déjà été publié, aucun
+build ne démarre. Sinon, **Release** sur `dev` vérifie à nouveau les tags, lance les contrôles
+puis construit et publie une **pré-release** `vX.Y.Z-nightly.N` (compteur à partir de 1) : app Mac, archives, images `:nightly`
 et manifeste signé, comme une version. `X.Y.Z` est la version en préparation : le plus haut
 fichier de `docs/nouveautes/`, ou la mineure suivante s'il est déjà étiqueté
-(`scripts/nightly-version.ts`). Les dix dernières sont gardées. Rien à faire à la main.
+(`scripts/nightly-version.ts`). Les dix dernières sont gardées. Pour anticiper le prochain
+créneau, lancer **Actions → Nightly → Run workflow** sur `main`. Le même contrôle s’applique.
+
+Pour les installations qui comparent encore les dates, une dernière nightly
+`0.4.0-nightly.999999999999` apporte le nouveau comparateur. Elle reste disponible en plus
+des dix dernières si nécessaire jusqu’à la stable 0.4.0. Les anciennes installations passent
+par cette version avant de recevoir les numéros courts.
 
 Une instance ou une app suit les nightlies si on le choisit dans Réglages › Mises à jour, ou si
 elle est installée depuis une nightly (`compose.nightly.yaml`, le `.dmg` d'une pré-release).

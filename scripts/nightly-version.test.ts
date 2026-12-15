@@ -1,17 +1,28 @@
 import { expect, test } from "vitest";
-import { isNewer } from "../packages/shared/src/update.ts";
+import { isNewer, newestRelease } from "../packages/shared/src/update.ts";
 import { nightlyVersion } from "./nightly-version.ts";
 
-const at = new Date("2026-12-15T04:05:00+01:00");
-
-test("a nightly comes before the release being prepared", () => {
-  const version = nightlyVersion(["0.4.0"], ["v1.3.0"], at);
-  expect(version).toBe("0.4.0-nightly.202612150305");
-  expect(isNewer("0.4.0", version)).toBe(true);
+test("build numbers survive pruning and restart for each release", () => {
+  const tags = ["v0.4.0", "v0.4.0-nightly.42"];
+  expect(nightlyVersion(["0.4.0", "0.3.0"], tags)).toBe("0.5.0-nightly.1");
+  tags.push("v0.5.0-nightly.10", "v0.5.0-nightly.9");
+  const next = nightlyVersion(["0.4.0"], tags);
+  expect(next).toBe("0.5.0-nightly.11");
+  expect(isNewer(next, "0.4.0")).toBe(true);
+  expect(isNewer("0.5.0", next)).toBe(true);
 });
 
-test("once that release is tagged, nightlies lead to the next minor", () => {
-  const version = nightlyVersion(["0.4.0", "0.3.0"], ["v0.4.0"], at);
-  expect(version).toBe("0.5.0-nightly.202612150305");
-  expect(isNewer(version, "0.4.0")).toBe(true);
+test("date-based clients can install the transition build then the first short build", () => {
+  const old = "v0.4.0-nightly.202612151303";
+  const bridge = nightlyVersion(["0.4.0"], [old]);
+  expect(bridge).toBe("0.4.0-nightly.999999999999");
+  expect(isNewer(bridge, old)).toBe(true);
+  const tags = [old, `v${bridge}`];
+  const next = nightlyVersion(["0.4.0"], tags);
+  expect(next).toBe("0.4.0-nightly.1");
+  tags.push(`v${next}`);
+  expect(newestRelease(tags.map((tag_name) => ({ tag_name })))?.tag_name).toBe(
+    `v${next}`,
+  );
+  expect(nightlyVersion(["0.4.0"], tags)).toBe("0.4.0-nightly.2");
 });

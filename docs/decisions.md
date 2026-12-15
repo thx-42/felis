@@ -3664,9 +3664,12 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
 
 - Demande de Teo : des builds de `dev` (app Mac et images) à côté des versions stables, un canal
   à choisir dans les réglages, et une marque visible « Nightly ».
-- Une nightly est une pré-release `X.Y.Z-nightly.<date>` signée avec la même clé : GitHub ne la
+- Une nightly est une pré-release `X.Y.Z-nightly.<numéro>` signée avec la même clé : GitHub ne la
   sert jamais comme `latest`, et le canal stable refuse tout manifeste nightly. Le canal nightly
   prend la plus haute de toutes les releases, une stable comprise.
+- Toutes les deux heures, un seul build pour le dernier commit de `dev` s’il n’a pas déjà
+  été publié. Le compteur repart à 1 par version. La transition depuis les dates et le
+  déclenchement manuel sont décrits dans [les notes de version](releases.md#canal-nightly-d-251).
 - **Pas de retour en arrière** : les migrations ne se défont pas. Repasser en stable garde la
   version installée jusqu'à une stable plus récente.
 - Le canal non choisi suit la version installée. L'image `:nightly` se remplace toute seule comme
