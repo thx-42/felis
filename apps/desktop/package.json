@@ -9,7 +9,7 @@
     "build": "node scripts/build.ts",
     "start": "pnpm --filter @felis/web run build && node scripts/build.ts && electron .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.renderer.json",
-    "package:linux": "node scripts/build.ts && node scripts/stage.ts && electron-builder --linux AppImage --x64 --publish never",
+    "package:linux": "pnpm --filter @felis/web exec vite build && node scripts/stage-server.ts && node scripts/build.ts && node scripts/stage.ts && electron-builder --linux AppImage --x64 --publish never",
     "package": "node scripts/build.ts && node scripts/stage.ts && electron-builder --mac --publish never"
   },
   "dependencies": {

@@ -53,9 +53,7 @@ export class AppWindow {
         sandbox: true,
         contextIsolation: true,
         partition,
-        ...(process.platform === "darwin"
-          ? { preload: preload("instance") }
-          : {}),
+        preload: preload("instance"),
       },
     });
     this.instance.setBackgroundColor("#0b0b0d");

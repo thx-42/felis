@@ -73,6 +73,10 @@ export async function serverRoot(
       images: undefined,
     };
   }
+  if (process.platform === "linux") {
+    const root = join(process.resourcesPath, "server");
+    return { root, images: await loadRuntimeImages(root) };
+  }
   const publicKey = updateKey();
   if (publicKey === undefined) {
     throw new Error(

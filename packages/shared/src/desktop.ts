@@ -40,6 +40,7 @@ export const thisMacSchema = z.object({
   appVersion: z.string(),
   computerName: z.string(),
   system: z.object({
+    platform: z.enum(["linux", "darwin"]).optional(),
     /** macOS's version, such as `27.2`. */
     version: z.string(),
     arch: z.string(),

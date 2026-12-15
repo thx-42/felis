@@ -15,6 +15,7 @@ export const failureSchema = z.enum([
   "signedOut",
   /** felis could not start on this Mac. */
   "local",
+  "keyring",
 ]);
 export type Failure = z.infer<typeof failureSchema>;
 
@@ -28,7 +29,6 @@ export type LauncherState = {
   locale: string;
   /** This app is a nightly build: the launcher says so (D-251). */
   nightly: boolean;
-  supportsLocal: boolean;
   host?: string;
   /** `host` is this Mac's own instance: shown as « this Mac », not as localhost:PORT. */
   hostIsLocal?: boolean;

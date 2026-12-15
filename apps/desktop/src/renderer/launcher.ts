@@ -154,12 +154,6 @@ async function drawArt(): Promise<void> {
 async function start(): Promise<void> {
   const state = await api.state();
   translatePage(await setUpI18n(state.locale));
-  if (!state.supportsLocal)
-    document
-      .querySelectorAll<HTMLElement>("[data-local]")
-      .forEach((element) => {
-        element.hidden = true;
-      });
   wire();
   await drawArt();
   showRecent(state.recent, (item) =>

@@ -51,7 +51,7 @@
     "providers": "Anbieter",
     "sensors": "Sensoren",
     "machines": "Server und Maschinen",
-    "mac": "Dieser Mac",
+    "mac": "Dieser Computer",
     "voice": "Sprache",
     "updates": "Updates",
     "messages": "Nachrichten",
@@ -423,8 +423,8 @@
     }
   },
   "mac": {
-    "appVersion": "Felis für Mac {{version}}",
-    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "appVersion": "Felis {{version}}",
+    "system": "{{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "Online",
       "starting": "Startet…",
@@ -432,22 +432,22 @@
       "off": "Nicht verknüpft"
     },
     "link": {
-      "explanation": "Wenn du diesen Mac verknüpfst, können Agenten in seinen Ordnern arbeiten.",
-      "button": "Diesen Mac verknüpfen",
+      "explanation": "Wenn du diesen Computer verknüpfst, können Agenten in seinen Ordnern arbeiten.",
+      "button": "Diesen Computer verknüpfen",
       "linking": "Wird verknüpft…",
-      "notAdmin": "Nur ein Instanzadministrator kann einen Mac verknüpfen.",
-      "failed": "Dieser Mac konnte nicht verknüpft werden. Versuche es gleich noch einmal."
+      "notAdmin": "Nur ein Instanzadministrator kann einen Computer verknüpfen.",
+      "failed": "Dieser Computer konnte nicht verknüpft werden. Versuche es gleich noch einmal."
     },
     "folders": {
       "title": "Ordner",
-      "intro": "Deine Ordner laufen direkt auf diesem Mac, ohne isolierte Umgebung. Der Agent fragt vor jeder Aktion um deine Zustimmung (überwachter Modus).",
+      "intro": "Deine Ordner laufen direkt auf diesem Computer, ohne isolierte Umgebung. Der Agent fragt vor jeder Aktion um deine Zustimmung (überwachter Modus).",
       "open": "Ordner öffnen",
       "drop": "Ziehe einen Ordner hierher, um ihn deinen Agenten anzuvertrauen",
       "notIsolated": "nicht isoliert",
       "openCode": "Öffnen",
       "showInFinder": "Im Finder zeigen",
       "remove": "Entfernen",
-      "removeConfirm": "„{{name}}“ aus Felis entfernen? Der Ordner und seine Dateien bleiben auf diesem Mac.",
+      "removeConfirm": "„{{name}}“ aus Felis entfernen? Der Ordner und seine Dateien bleiben auf diesem Computer.",
       "empty": "Noch kein Ordner anvertraut.",
       "pickFailed": "Der Ordner konnte nicht ausgewählt werden. Versuch es gleich noch einmal.",
       "attachFailed": "Der Ordner wurde ausgewählt, konnte aber nicht an Felis anvertraut werden.",
@@ -468,7 +468,7 @@
       "openFailed": "Die Systemeinstellungen konnten nicht geöffnet werden."
     },
     "screen": {
-      "title": "Der Bildschirm dieses Macs",
+      "title": "Der Bildschirm dieses Computers",
       "consent": "Zustimmung bei jeder Sitzung",
       "consentHint": "Sichtbares Banner · stoppen mit ⌃⌥⌘ .",
       "withApp": "{{agent}} · {{app}}",
@@ -528,8 +528,8 @@
     },
     "listen": {
       "title": "Vorlesen",
-      "mac": "Mac-Stimmen",
-      "macLine": "Die auf diesem Mac installierten Stimmen",
+      "mac": "Computer-Stimmen",
+      "macLine": "Die auf diesem Computer installierten Stimmen",
       "supertonic": "Supertonic 3",
       "supertonicLine": "Natürliche Stimmen · 31 Sprachen · OpenRAIL-M-Lizenz",
       "numbered": "Stimme {{n}}",
@@ -541,12 +541,12 @@
       "speed": "Geschwindigkeit",
       "voicesHelp": "Weitere Stimmen: Systemeinstellungen › Bedienungshilfen › Gesprochene Inhalte"
     },
-    "privacy": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Mac.",
+    "privacy": "Deine Stimme und die vorgelesenen Texte bleiben auf diesem Computer.",
     "privacySent": "Was du diktierst oder vorlesen lässt, wird an {{names}} gesendet."
   },
   "about": {
     "install": {
-      "title": "Auf einem anderen Mac installieren",
+      "title": "Auf einem anderen Computer installieren",
       "appleSilicon": "Download für Mac mit Apple Silicon",
       "intel": "Download für Intel-Mac",
       "firstOpen": "Öffne die Datei und ziehe Felis in den Ordner „Programme“. Beim ersten Start fragt macOS nach einer Bestätigung: Systemeinstellungen › Datenschutz & Sicherheit › Trotzdem öffnen."

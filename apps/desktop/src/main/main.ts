@@ -15,6 +15,7 @@ import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
+import { setOpenAtLogin } from "./login.ts";
 import { installPanel } from "./panel/install.ts";
 import { ThisMacController } from "./this-mac.ts";
 import { installUpdates, watchFirstStart } from "./update/update-controller.ts";
@@ -26,8 +27,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 const macOS = process.platform === "darwin";
 let quitting = false;
 
-/** What only the Mac app gives the instance: its folders and dictation (D-196, D-197). */
-function installMacFeatures(
+/** What the desktop app gives the instance: its folders and dictation (D-196, D-197). */
+function installDesktopFeatures(
   view: AppWindow,
   shell: InstanceShell,
   isLocal: (origin: string) => Promise<boolean>,
@@ -136,16 +137,22 @@ async function resume({
   view.showLauncher();
   // Opened at login: felis stays in the menu bar until the person opens it.
   const atLogin =
-    macOS &&
-    (app.getLoginItemSettings().wasOpenedAtLogin ||
-      process.argv.includes("--hidden"));
+    (macOS && app.getLoginItemSettings().wasOpenedAtLogin) ||
+    process.argv.includes("--hidden");
   if (current === undefined || !atLogin) view.show();
   if (current === undefined) {
     await works?.();
     return;
   }
   // This Mac's own instance runs only while the app does: start it first.
-  if (current.origin === (await localOrigin())) await local.start();
+  if (current.origin === (await localOrigin())) {
+    const origin = await local.start();
+    if (origin !== current.origin) {
+      await store.signOut(current.origin);
+      await store.signIn(origin, current.token);
+      current.origin = origin;
+    }
+  }
   await works?.();
   await shell.open(current.origin, current.token);
 }
@@ -172,6 +179,18 @@ function windowActions(
   return actions;
 }
 
+function installWindowEvents(view: AppWindow): void {
+  // Closing the window keeps felis in the menu bar: the agents keep working.
+  view.window.on("close", (event) => {
+    if (quitting) return;
+    event.preventDefault();
+    view.window.hide();
+  });
+  app.on("activate", () => view.show());
+
+  app.on("second-instance", () => view.show());
+}
+
 async function start(): Promise<void> {
   const works = macOS ? await watchFirstStart() : undefined;
   await setUpI18n(macLocale());
@@ -190,9 +209,9 @@ async function start(): Promise<void> {
     persist ? cipher : undefined,
   );
   const local = new LocalServer(join(app.getPath("userData"), "local"));
-  if (macOS) stopLocalOnQuit(local);
+  stopLocalOnQuit(local);
   const localOrigin = async () =>
-    macOS && existsSync(local.files.settings) ? local.origin() : undefined;
+    existsSync(local.files.settings) ? local.origin() : undefined;
   const view = new AppWindow();
   const isLocal = async (origin: string) => origin === (await localOrigin());
   const shell = new InstanceShell(view, store, isLocal);
@@ -202,12 +221,15 @@ async function start(): Promise<void> {
     isReady: () => shell.loaded,
     signedIn: (origin, token) => shell.open(origin, token),
     localOrigin,
+    secureStorage: persist,
     startLocal: async (onBytes) => {
       // The first time, felis opens at login: its agents keep working (D-202).
       const first = (await localOrigin()) === undefined;
       const origin = await local.start(onBytes);
-      if (first && app.isPackaged) {
-        app.setLoginItemSettings({ openAtLogin: true });
+      if (first && app.isPackaged && (macOS || process.env.APPIMAGE)) {
+        await setOpenAtLogin(true).catch((err: unknown) =>
+          logger.warn({ err }, "could not enable startup at login"),
+        );
       }
       return { origin, token: await localSession(origin, local.files, cipher) };
     },
@@ -217,23 +239,11 @@ async function start(): Promise<void> {
 
   const actions = windowActions(view, shell, launcher);
   installAppMenu(actions);
-  if (macOS) {
-    const mac = installMacFeatures(view, shell, isLocal, local, cipher);
-    const panel = installPanel({ actions, shell, ...mac });
-    mac.onInstance(() => panel.forget());
+  const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
+  const panel = installPanel({ actions, shell, ...mac });
+  mac.onInstance(() => panel.forget());
 
-    // Closing the window keeps felis in the menu bar: the agents keep working.
-    view.window.on("close", (event) => {
-      if (quitting) return;
-      event.preventDefault();
-      view.window.hide();
-    });
-    app.on("activate", () => view.show());
-  } else {
-    app.on("window-all-closed", () => app.quit());
-  }
-  app.on("second-instance", () => view.show());
-
+  installWindowEvents(view);
   await resume({ store, launcher, view, shell, local, localOrigin, works });
 }
 

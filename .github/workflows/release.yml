@@ -98,7 +98,7 @@ jobs:
           if-no-files-found: error
 
   linux-app:
-    needs: [version, verify]
+    needs: [version, verify, images]
     if: "!failure() && !cancelled() && needs.version.outputs.build == 'true'"
     uses: ./.github/workflows/linux-app.yml
     with:

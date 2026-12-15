@@ -3794,11 +3794,17 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 
 ## D-258 — Client Linux x64 en AppImage
 
-- Le client Electron se connecte à une instance existante, y compris sur localhost.
-  Le serveur intégré, le contrôle du Mac, les dossiers, la dictée, le panneau et les mises
-  à jour automatiques restent propres à macOS. Fermer la fenêtre quitte le client Linux.
-- Le jeton de connexion est conservé via le trousseau du bureau. Sans trousseau sécurisé,
-  seule l’adresse est mémorisée et il faut se reconnecter au lancement suivant.
+- L’AppImage embarque le serveur, ses dépendances et le front en lecture seule.
+  Le même processus auxiliaire que sur Mac sert l’instance sur la boucle locale.
+  Les données persistent dans le profil utilisateur. Une instance distante reste possible.
+- Le mode local exige un trousseau sécurisé pour le mot de passe du compte. Sans trousseau,
+  la connexion distante reste possible et seule l’adresse est mémorisée.
+- Dossiers choisis, dictée, liaison de la machine et démarrage à la connexion (XDG)
+  reprennent le parcours du Mac. Fermer masque la fenêtre, quitter arrête les processus.
+  Le contrôle d’écran et les autorisations macOS restent désactivés. La mise à jour
+  consiste à remplacer le fichier au même emplacement après avoir quitté.
+- Les publications embarquent les empreintes des images Docker du même build. Sans ces
+  empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
   pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis

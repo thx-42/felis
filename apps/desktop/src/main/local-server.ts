@@ -109,7 +109,7 @@ export class LocalServer {
     }
     await this.#ready(origin);
     this.#ensureLive(gen);
-    if (first && app.isPackaged) {
+    if (first && app.isPackaged && process.platform === "darwin") {
       await removeOtherRuntimes(this.#files.runtimes, app.getVersion());
     }
     return origin;
@@ -247,6 +247,8 @@ export class LocalServer {
   /** The local machine's own Docker spawner, restarted after a crash. */
   #spawnComputers(origin: string): void {
     if (!this.#wanted || this.#root === undefined) return;
+    // A standalone AppImage build may have no release image digests.
+    if (app.isPackaged && process.platform === "linux" && !this.#images) return;
     const image = computerImage(
       this.#images,
       app.isPackaged ? undefined : devComputerImage,

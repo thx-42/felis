@@ -58,6 +58,7 @@ export class NodeService {
         stdio: "pipe",
         env: {
           ...process.env,
+          ...(process.platform === "linux" ? { FELIS_NO_HOST: "1" } : {}),
           FELIS_SPAWNER_URL: spawnerUrl(wanted.origin),
           FELIS_SPAWNER_TOKEN_FILE: files.token,
           FELIS_FOLDERS_FILE: files.folders,

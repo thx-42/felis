@@ -51,7 +51,7 @@
     "providers": "Fournisseurs",
     "sensors": "Capteurs",
     "machines": "Serveur et machines",
-    "mac": "Ce Mac",
+    "mac": "Cet ordinateur",
     "voice": "Voix",
     "updates": "Mises à jour",
     "messages": "Messages",
@@ -425,8 +425,8 @@
     }
   },
   "mac": {
-    "appVersion": "Felis pour Mac {{version}}",
-    "system": "macOS {{version}} · {{arch}} · {{memory}} Go",
+    "appVersion": "Felis {{version}}",
+    "system": "{{version}} · {{arch}} · {{memory}} Go",
     "node": {
       "running": "En ligne",
       "starting": "Démarrage…",
@@ -434,22 +434,22 @@
       "off": "Non relié"
     },
     "link": {
-      "explanation": "Relier ce Mac permet aux agents de travailler dans ses dossiers.",
-      "button": "Relier ce Mac",
+      "explanation": "Relier cet ordinateur permet aux agents de travailler dans ses dossiers.",
+      "button": "Relier cet ordinateur",
       "linking": "Liaison…",
-      "notAdmin": "Seul un administrateur de l’instance peut relier un Mac.",
-      "failed": "Ce Mac n’a pas pu être relié. Réessaie dans un instant."
+      "notAdmin": "Seul un administrateur de l’instance peut relier un ordinateur.",
+      "failed": "Cet ordinateur n’a pas pu être relié. Réessaie dans un instant."
     },
     "folders": {
       "title": "Dossiers",
-      "intro": "Tes dossiers tournent directement sur ce Mac, sans boîte isolée. L’agent demande ton accord avant d’agir (mode Supervisé).",
+      "intro": "Tes dossiers tournent directement sur cet ordinateur, sans boîte isolée. L’agent demande ton accord avant d’agir (mode Supervisé).",
       "open": "Ouvrir un dossier",
       "drop": "Glisse un dossier ici pour le confier à tes agents",
       "notIsolated": "non isolé",
       "openCode": "Ouvrir",
       "showInFinder": "Afficher dans le Finder",
       "remove": "Retirer",
-      "removeConfirm": "Retirer « {{name}} » de Felis ? Le dossier et ses fichiers restent sur ce Mac.",
+      "removeConfirm": "Retirer « {{name}} » de Felis ? Le dossier et ses fichiers restent sur cet ordinateur.",
       "empty": "Aucun dossier confié pour l’instant.",
       "pickFailed": "Le dossier n’a pas pu être choisi. Réessaie dans un instant.",
       "attachFailed": "Le dossier a été choisi, mais il n’a pas pu être confié à Felis.",
@@ -470,7 +470,7 @@
       "openFailed": "Les Réglages Système n’ont pas pu être ouverts."
     },
     "screen": {
-      "title": "Écran de ce Mac",
+      "title": "Écran de cet ordinateur",
       "consent": "Accord à chaque session",
       "consentHint": "Bandeau visible · arrêt par ⌃⌥⌘ .",
       "withApp": "{{agent}} · {{app}}",
@@ -530,8 +530,8 @@
     },
     "listen": {
       "title": "Écouter",
-      "mac": "Voix du Mac",
-      "macLine": "Les voix installées sur ce Mac",
+      "mac": "Voix du système",
+      "macLine": "Les voix installées sur cet ordinateur",
       "supertonic": "Supertonic 3",
       "supertonicLine": "Voix naturelles · 31 langues · licence OpenRAIL-M",
       "numbered": "Voix {{n}}",
@@ -543,7 +543,7 @@
       "speed": "Vitesse",
       "voicesHelp": "D’autres voix : Réglages Système › Accessibilité › Contenu énoncé"
     },
-    "privacy": "Ta voix et les textes lus restent sur ce Mac.",
+    "privacy": "Ta voix et les textes lus restent sur cet ordinateur.",
     "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
   },
   "about": {

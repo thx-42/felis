@@ -4,9 +4,9 @@
     "secure": "安全な接続",
     "syncing": "スペースを同期しています",
     "reconnecting": "{{host}} に再接続しています",
-    "reconnectingLocal": "この Mac の Felis に再接続しています",
+    "reconnectingLocal": "この コンピューター の Felis に再接続しています",
     "ready": "準備完了",
-    "startingLocal": "この Mac で Felis を起動しています",
+    "startingLocal": "この コンピューター で Felis を起動しています",
     "account": "アカウントを準備しています",
     "downloading": "Felis をダウンロードしています · {{done}}/{{total}} MB",
     "downloadingNoSize": "Felis をダウンロードしています · {{done}} MB",
@@ -27,9 +27,9 @@
     "noInstance": "インスタンスがまだありませんか？",
     "install": "サーバーに Felis をインストール",
     "or": "または",
-    "local": "この Mac で Felis を使用",
+    "local": "この コンピューター で Felis を使用",
     "localHint": "サーバーなし: アプリが Felis 自体を実行します。",
-    "localName": "この Mac"
+    "localName": "この コンピューター"
   },
   "code": {
     "title": "ブラウザで承認",
@@ -60,6 +60,7 @@
     }
   },
   "errors": {
+    "keyring": "ローカルで使うにはキーリングのロックを解除して Felis を再起動してください。",
     "empty": "インスタンスのアドレスを入力してください。",
     "invalid": "これは Web アドレスではないようです。",
     "insecure": "https: を使用してください。アプリが http で接続できるのは、このコンピューター またはローカルネットワークのみです。",
@@ -69,7 +70,7 @@
     "expired": "コードの期限が切れました。接続をやり直してください。",
     "cancelled": "接続がキャンセルされました。",
     "signedOut": "{{host}} のセッションが終了しました。もう一度サインインしてください。",
-    "local": "この Mac で Felis を起動できませんでした。しばらくしてからもう一度お試しください。"
+    "local": "この コンピューター で Felis を起動できませんでした。しばらくしてからもう一度お試しください。"
   },
   "titlebar": {
     "local": "ローカル",

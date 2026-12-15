@@ -4,9 +4,9 @@
     "secure": "Connexion sécurisée",
     "syncing": "Synchronisation de tes espaces",
     "reconnecting": "Reconnexion à {{host}}",
-    "reconnectingLocal": "Reconnexion à Felis sur ce Mac",
+    "reconnectingLocal": "Reconnexion à Felis sur cet ordinateur",
     "ready": "Prêt",
-    "startingLocal": "Démarrage de Felis sur ce Mac",
+    "startingLocal": "Démarrage de Felis sur cet ordinateur",
     "account": "Préparation de ton compte",
     "downloading": "Téléchargement de Felis · {{done}} sur {{total}} Mo",
     "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo",
@@ -27,9 +27,9 @@
     "noInstance": "Pas encore d’instance ?",
     "install": "Installer Felis sur un serveur",
     "or": "ou",
-    "local": "Utiliser Felis sur ce Mac",
+    "local": "Utiliser Felis sur cet ordinateur",
     "localHint": "Sans serveur : l’app fait tourner Felis elle-même.",
-    "localName": "Ce Mac"
+    "localName": "Cet ordinateur"
   },
   "code": {
     "title": "Approuve dans ton navigateur",
@@ -60,6 +60,7 @@
     }
   },
   "errors": {
+    "keyring": "Déverrouille le trousseau de ton bureau puis relance Felis pour démarrer en local.",
     "empty": "Écris l’adresse de ton instance.",
     "invalid": "Cette adresse ne ressemble pas à une adresse web.",
     "insecure": "Utilise https : l’app ne se connecte en http qu’à cet ordinateur ou au réseau local.",
@@ -69,7 +70,7 @@
     "expired": "Le code a expiré. Recommence la connexion.",
     "cancelled": "Connexion annulée.",
     "signedOut": "Ta session sur {{host}} a pris fin. Reconnecte-toi.",
-    "local": "Felis n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
+    "local": "Felis n’a pas pu démarrer sur cet ordinateur. Réessaie dans un instant."
   },
   "titlebar": {
     "local": "Local",

@@ -55,7 +55,7 @@ function MacCard({ mac }: { mac: ThisMac }) {
         </p>
         <p className="t3 text-sm">
           {t("mac.system", {
-            version: mac.system.version,
+            version: `${mac.system.platform === "linux" ? "Linux" : "macOS"} ${mac.system.version}`,
             arch: mac.system.arch,
             memory,
           })}
@@ -155,7 +155,9 @@ function ThisMacContent({
             onChanged={onChanged}
             onOpenProject={onOpenProject}
           />
-          <ThisMacScreen mac={mac} bridge={bridge} />
+          {mac.system.platform !== "linux" && (
+            <ThisMacScreen mac={mac} bridge={bridge} />
+          )}
         </>
       )}
     </div>
