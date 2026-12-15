@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { BrowserWindow, ipcMain, screen } from "electron";
+import { app, BrowserWindow, ipcMain, screen } from "electron";
 import {
   type BannerState,
   type ConsentChoice,
@@ -7,6 +7,7 @@ import {
   consentChoiceSchema,
   hostChannels,
 } from "../../host-api.ts";
+import { guardNavigation } from "../instance-session.ts";
 
 /** Without an answer in two minutes, the screen stays closed (D-198). */
 const consentMs = 2 * 60_000;
@@ -15,7 +16,12 @@ const page = (name: string) =>
   join(import.meta.dirname, "..", "src", "renderer", `${name}.html`);
 const preload = (name: string) => join(import.meta.dirname, `${name}.cjs`);
 
-function floating(
+/** The Mac's language, for the app's own windows. */
+export function macLocale(): string {
+  return app.getPreferredSystemLanguages()[0] ?? app.getLocale();
+}
+
+export function floating(
   name: string,
   size: { width: number; height: number },
 ): BrowserWindow {
@@ -37,15 +43,22 @@ function floating(
       preload: preload(name),
     },
   });
+  guardNavigation(window.webContents);
   // Above every app, full-screen ones included: the person must see it.
   window.setAlwaysOnTop(true, "screen-saver");
-  window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  window.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: true,
+    skipTransformProcessType: true,
+  });
   void window.loadFile(page(name));
   return window;
 }
 
 /** Asks the person at the Mac; refused when the window closes or time runs out. */
-export function askConsent(request: ConsentRequest): Promise<ConsentChoice> {
+export function askConsent(
+  request: ConsentRequest,
+  deadline: number,
+): Promise<ConsentChoice> {
   const window = floating("consent", { width: 460, height: 520 });
   const contents = window.webContents;
   return new Promise((done) => {
@@ -64,7 +77,10 @@ export function askConsent(request: ConsentRequest): Promise<ConsentChoice> {
       const choice = consentChoiceSchema.safeParse(value);
       finish(choice.success ? choice.data : { granted: false });
     };
-    const timer = setTimeout(() => finish({ granted: false }), consentMs);
+    const timer = setTimeout(
+      () => finish({ granted: false }),
+      Math.min(consentMs, deadline - Date.now()),
+    );
     ipcMain.handle(hostChannels.consentRequest, (event) =>
       event.sender === contents ? request : undefined,
     );

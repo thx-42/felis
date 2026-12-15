@@ -122,7 +122,7 @@ test("an agent branches, pushes on the asking human's behalf, and never resets p
   expect(calls[5]?.output).toContain("déjà poussés");
   const remote = await sh(bare, "git log --format=%s feature");
   expect(remote.stdout).toBe("deux\nun\n");
-  // The push stands for the human's click: Git's next ask is not shown to anyone.
+  // A pre-approval is bound to the project's real remote, not an unrelated host.
   setup.access?.ask("local", {
     type: "git.credential.ask",
     askId: "ask-1",
@@ -131,7 +131,7 @@ test("an agent branches, pushes on the asking human's behalf, and never resets p
     host: "github.com",
     command: "push",
   });
-  expect(setup.access?.pending(setup.project.id)).toEqual([]);
+  expect(setup.access?.pending(setup.project.id)).toHaveLength(1);
 });
 
 const patch = (...lines: string[]) =>

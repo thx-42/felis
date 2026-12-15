@@ -17,9 +17,12 @@
     "voiceOnly": "此提供商仅支持语音：无法进行对话。",
     "audioTooLarge": "录音超过 6 MB。请录制更短的片段后重试。",
     "loginRefused": "连接被拒绝",
-    "private": "{{owner}} 将这个 {{provider}} 账户仅留给自己使用。请在“我的空间 → 提供商”中连接你自己的账户。"
+    "private": "{{owner}} 将这个 {{provider}} 账户仅留给自己使用。请在“我的空间 → 提供商”中连接你自己的账户。",
+    "codexTimeout": "Codex 未及时响应。请确认其正在运行，然后重试该操作。",
+    "codexAborted": "Codex 操作已中断。如需继续，请重试。"
   },
   "prompts": {
-    "replyOk": "仅回复：ok"
+    "replyOk": "仅回复：ok",
+    "accessCheck": "你是智能体 felis。只回答收到的指令。"
   }
 }

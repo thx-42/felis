@@ -3,6 +3,7 @@ import {
   artifactLimits,
   artifactVisibilitySchema,
   newDesignSchema,
+  newMakingThreadSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
@@ -18,11 +19,18 @@ import {
   setVisibility,
 } from "../artifacts/artifact-store.ts";
 import { createBlankDesign } from "../artifacts/blank-design.ts";
+import { artifactConversation } from "../artifacts/conversation.ts";
+import {
+  dropArtifactConversation,
+  listMakingThreads,
+  newMakingThread,
+} from "../artifacts/making.ts";
 import { restoreVersion } from "../artifacts/publish.ts";
 import { signFiles } from "../artifacts/token.ts";
 import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import type { RunService } from "../runs/service.ts";
 import { filesRoot } from "./artifact-files.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -43,13 +51,15 @@ const restoreSchema = z.strictObject({
 export function contentUrl(
   key: Buffer,
   artifact: ArtifactSummary,
+  viewer: { userId: string } | { public: true },
   version = artifact.version,
-  audience: "member" | "public" = "member",
 ): string {
   const token = signFiles(key, {
     artifactId: artifact.id,
     version,
-    ...(audience === "public" && { public: true }),
+    ...("public" in viewer
+      ? { public: true as const }
+      : { userId: viewer.userId }),
   });
   return `${filesRoot}/${token}/`;
 }
@@ -84,19 +94,19 @@ function versionOf(context: Context<SessionEnv>, found: ArtifactSummary) {
   return version;
 }
 
-/** Members' side: the list, a version to show, its code, sharing (D-121). */
-export function artifactRoutes(db: Database, key: Buffer, dataDir: string) {
+/** From the page of artifacts: a conversation to make one in, a blank design. */
+function creationRoutes(db: Database) {
   return new Hono<SessionEnv>()
-    .get("/workspaces/:ws/artifacts", (context) => {
-      const workspaceId = context.req.param("ws");
-      requireMember(db, context.var.userId, workspaceId);
-      const artifacts = listArtifacts(db, workspaceId)
-        .filter((found) =>
-          readsAsMember(reachOf(db, found, context.var.userId)),
-        )
-        .map((found) => ({ ...found, contentUrl: contentUrl(key, found) }));
-      return context.json({ artifacts });
-    })
+    .post(
+      "/agents/:id/artifact-threads",
+      jsonBody(newMakingThreadSchema),
+      (context) => {
+        const { title } = context.req.valid("json");
+        const agentId = context.req.param("id");
+        const { userId } = context.var;
+        return context.json(newMakingThread(db, userId, agentId, title), 201);
+      },
+    )
     .post("/threads/:id/designs", jsonBody(newDesignSchema), (context) => {
       const { userId } = context.var;
       const threadId = context.req.param("id");
@@ -108,6 +118,31 @@ export function artifactRoutes(db: Database, key: Buffer, dataDir: string) {
         userId,
       });
       return context.json({ artifact }, 201);
+    });
+}
+
+/** Members' side: the list, a version to show, its code, sharing (D-121). */
+export function artifactRoutes(
+  db: Database,
+  key: Buffer,
+  dataDir: string,
+  runs: RunService,
+) {
+  return new Hono<SessionEnv>()
+    .route("/", creationRoutes(db))
+    .get("/workspaces/:ws/artifacts", (context) => {
+      const workspaceId = context.req.param("ws");
+      requireMember(db, context.var.userId, workspaceId);
+      const artifacts = listArtifacts(db, workspaceId)
+        .filter((found) =>
+          readsAsMember(reachOf(db, found, context.var.userId)),
+        )
+        .map((found) => ({
+          ...found,
+          contentUrl: contentUrl(key, found, { userId: context.var.userId }),
+        }));
+      const making = listMakingThreads(db, context.var.userId, workspaceId);
+      return context.json({ artifacts, making });
     })
     .get("/artifacts/:id", (context) => {
       const found = readable(db, context);
@@ -116,8 +151,19 @@ export function artifactRoutes(db: Database, key: Buffer, dataDir: string) {
         artifact: found,
         version,
         versions: listVersions(db, found.id),
-        contentUrl: contentUrl(key, found, version),
+        contentUrl: contentUrl(
+          key,
+          found,
+          { userId: context.var.userId },
+          version,
+        ),
       });
+    })
+    .post("/artifacts/:id/conversation", (context) => {
+      const found = readable(db, context);
+      const { userId } = context.var;
+      const threadId = artifactConversation(db, found, userId);
+      return context.json({ threadId });
     })
     .get("/artifacts/:id/files", (context) => {
       const found = readable(db, context);
@@ -143,9 +189,12 @@ export function artifactRoutes(db: Database, key: Buffer, dataDir: string) {
       return context.json({ artifact });
     })
     .delete("/artifacts/:id", async (context) => {
-      const { id } = managed(db, context);
+      const { id, chatThreadId, workspaceId } = managed(db, context);
       deleteArtifact(db, id);
       await dropAppData(dataDir, id);
+      const { userId } = context.var;
+      const gone = { userId, workspaceId, threadId: chatThreadId };
+      await dropArtifactConversation(db, runs, gone);
       return context.body(null, 204);
     });
 }

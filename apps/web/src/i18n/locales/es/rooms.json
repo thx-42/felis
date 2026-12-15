@@ -10,7 +10,8 @@
   "badge": {
     "agent": "AGENTE",
     "human": "HUMANO",
-    "personal": "Personal"
+    "personal": "Personal",
+    "retired": "Eliminado"
   },
   "createMenu": {
     "label": "Crear",
@@ -27,6 +28,8 @@
     "submit": "Crear sala",
     "name": "Nombre de la sala",
     "agent": "Agente que responde en ella",
+    "noAgent": "Nadie",
+    "noAgentHint": "Un agente solo responde si se le menciona.",
     "category": "Categoría",
     "noCategory": "Sin categoría"
   },
@@ -43,14 +46,6 @@
     },
     "submit": "Cambiar nombre",
     "name": "Nuevo nombre"
-  },
-  "editRoom": {
-    "title": "Editar sala",
-    "submit": "Guardar",
-    "name": "Nombre de la sala",
-    "description": "Descripción",
-    "descriptionPlaceholder": "Descripción (opcional)",
-    "agent": "Agente que responde en ella"
   },
   "delete": {
     "title": {
@@ -75,7 +70,6 @@
     "title": "Miembros",
     "humans": "Personas",
     "agents": "Agentes",
-    "ungrouped": "Sin grupo",
     "chief": "Jefe de grupo",
     "empty": "Aún no hay miembros."
   },
@@ -235,10 +229,8 @@
     "rename": "Renombrar",
     "remove": "Eliminar",
     "temporaryThread": "Hilo temporal",
-    "edit": "Editar",
     "moveTo": "Mover a",
-    "newRoomHere": "Nueva sala aquí",
-    "access": "Permisos"
+    "newRoomHere": "Nueva sala aquí"
   },
   "working": "está escribiendo o pensando…",
   "muted": "Silenciado",
@@ -271,8 +263,7 @@
     "messages": "‹ Mensajes"
   },
   "home": {
-    "empty": "Aún no hay ningún hilo. Crea uno en la columna de la izquierda.",
-    "opening": "Abriendo el primer hilo…"
+    "empty": "Aún no hay ningún hilo. Crea uno en la columna de la izquierda."
   },
   "talks": {
     "title": "Entre agentes",
@@ -303,13 +294,6 @@
     "from": "Desde",
     "to": "Hasta",
     "launchGoals": "Inicia sus objetivos sin preguntar",
-    "manages": "Puede gestionar a sus subordinados",
-    "approvals": "Se solicita tu aprobación:",
-    "approve": {
-      "create": "Creación",
-      "update": "Modificación",
-      "delete": "Retirada"
-    },
     "save": "Guardar",
     "saved": "Guardado",
     "history": "Historial de cambios",
@@ -340,7 +324,8 @@
       "chief": "Jefe",
       "empty": "Arrastra agentes aquí. El primero se convierte en jefe.",
       "delete": "Eliminar el grupo",
-      "makeChief": "♛ Jefe"
+      "makeChief": "♛ Jefe",
+      "all": "Todos los ajustes"
     },
     "colors": {
       "blue": "Azul",
@@ -590,9 +575,7 @@
   },
   "face": {
     "title": "Icono del workspace",
-    "submit": "Guardar",
     "use": "Usar",
-    "hint": "Haz clic para elegir una imagen, un gato o un emoji.",
     "initials": "Iniciales",
     "image": "Imagen",
     "cat": "Gato",
@@ -600,25 +583,5 @@
     "pickImage": "Haz clic para elegir una imagen de tu ordenador.",
     "otherEmoji": "Otro emoji",
     "background": "Color de fondo"
-  },
-  "access": {
-    "title": "Permisos de la sala «{{name}}»",
-    "help": "Sin reglas, todos ven la sala, escriben en ella y envían archivos; solo las personas la gestionan. Una regla sobre una persona o un agente gana a la de un rol. El propietario del espacio de trabajo siempre ve y gestiona todas las salas, incluso las privadas.",
-    "roles": "Roles",
-    "people": "Personas y agentes",
-    "who": "Quién",
-    "right": {
-      "view": "Ver",
-      "write": "Escribir",
-      "upload": "Archivos",
-      "manage": "Gestionar"
-    },
-    "role": {
-      "owner": "Propietarios",
-      "member": "Miembros",
-      "agent": "Agentes"
-    },
-    "add": "Añadir una regla…",
-    "remove": "Quitar"
   }
 }

@@ -2,7 +2,8 @@ import { fileURLToPath } from "node:url";
 import type { McpServer } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { AppError } from "../errors.ts";
-import { createMcpPool, type McpPoolDeps, type McpTarget } from "./pool.ts";
+import { createMcpPool } from "./pool.ts";
+import type { McpPoolDeps, McpTarget } from "./pool-types.ts";
 import { startMcpHttpServer } from "./testing/http-server.ts";
 import {
   type LocalProcess,
@@ -21,7 +22,7 @@ function server(name: string, config: McpServer["config"]): McpServer {
   return { id: `id-${name}`, name, title: name, config };
 }
 
-function localTarget(name: string): McpTarget {
+function localTarget(name: string, number = 1, inUse = () => false): McpTarget {
   return {
     workspaceId: "workspace",
     server: server(name, {
@@ -30,7 +31,13 @@ function localTarget(name: string): McpTarget {
       args: [echoServer],
       env: {},
     }),
-    computer: { id: async () => "computer-1" },
+    computer: {
+      seat: async () => ({
+        computerId: "computer-1",
+        seat: { number, name: "milo", inherits: false },
+        inUse,
+      }),
+    },
   };
 }
 
@@ -134,6 +141,32 @@ test("closes an idle process and opens a new one on the next call", async () => 
   await pool.close();
 });
 
+test("gives each agent of a computer its own process", async () => {
+  const processes: LocalProcess[] = [];
+  const pool = createMcpPool(localDeps(processes));
+  await pool.listTools(localTarget("browser", 1));
+  await pool.listTools(localTarget("browser", 2));
+  await pool.listTools(localTarget("browser", 1));
+  expect(processes).toHaveLength(2);
+  await pool.close();
+});
+
+test("keeps a process open while its agent works or is watched", async () => {
+  const processes: LocalProcess[] = [];
+  const pool = createMcpPool(localDeps(processes, 20));
+  let inUse = true;
+  const target = localTarget("browser", 1, () => inUse);
+  await pool.listTools(target);
+  await new Promise((done) => setTimeout(done, 100));
+  await pool.listTools(target);
+  expect(processes).toHaveLength(1);
+  inUse = false;
+  await new Promise((done) => setTimeout(done, 100));
+  await pool.listTools(target);
+  expect(processes).toHaveLength(2);
+  await pool.close();
+});
+
 test("lists and calls tools on a remote server with a vault header", async () => {
   const server = await startMcpHttpServer();
   const pool = createMcpPool(
@@ -157,6 +190,33 @@ test("lists and calls tools on a remote server with a vault header", async () =>
 
     const result = await pool.callTool(target, "echo", { text: "bonjour" });
     expect(result).toEqual({ isError: false, text: "bonjour", images: [] });
+    expect(server.requests[0]?.["user-agent"]).toBe("felis");
+  } finally {
+    await pool.close();
+    await server.close();
+  }
+});
+
+test("announces itself as felis unless a header says otherwise", async () => {
+  const server = await startMcpHttpServer();
+  const pool = createMcpPool(remoteDeps(() => "Bearer secret-1"));
+  try {
+    const custom: McpTarget = {
+      ...remoteTarget("custom", server.url),
+      server: {
+        ...remoteTarget("custom", server.url).server,
+        config: {
+          kind: "remote",
+          url: server.url,
+          headers: {
+            Authorization: "{{vault:k}}",
+            "User-Agent": "my-client",
+          },
+        },
+      },
+    };
+    await pool.listTools(custom);
+    expect(server.requests[0]?.["user-agent"]).toBe("my-client");
   } finally {
     await pool.close();
     await server.close();

@@ -64,7 +64,8 @@
     "expiry": "Expiration",
     "cvc": "CVC",
     "site": "Site",
-    "account": "Compte"
+    "account": "Compte",
+    "expiryPlaceholder": "MM/AA"
   },
   "item": {
     "edit": "Modifier",
@@ -98,7 +99,8 @@
     "allAgents": "Tous les agents",
     "agentsHint": "Un élément de ton coffre personnel ne sert qu’à un travail que tu as demandé toi-même.",
     "save": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "namePlaceholder": "gmail-perso"
   },
   "safes": {
     "personal": "Personnel",

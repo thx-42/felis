@@ -97,29 +97,43 @@ async function room(name: string, categoryId: string | null = null) {
 
 const names = async () => (await sidebar()).rooms.map((entry) => entry.name);
 
-test("a new category holds the rooms moved into it", async () => {
-  const id = await category("Projets", [general]);
-  const state = await sidebar();
-  expect(state.categories).toEqual([{ id, name: "Projets" }]);
-  expect(state.rooms[0]).toMatchObject({ id: general, categoryId: id });
+test("categories hold rooms, rename, reorder, and release rooms on deletion", async () => {
+  const first = await category("Projets", [general]);
+  let state = await sidebar();
+  expect(state.categories).toEqual([{ id: first, name: "Projets" }]);
+  expect(state.rooms[0]).toMatchObject({ id: general, categoryId: first });
+
+  await send(`/api/rooms/${general}`, "PATCH", { name: "accueil" });
+  await send(`/api/room-categories/${first}`, "PATCH", { name: "Voyages" });
+  const second = await category("Archives");
+  await send(`/api/room-categories/${second}/move`, "POST", {
+    beforeId: first,
+  });
+  state = await sidebar();
+  expect(state.categories.map((c) => c.name)).toEqual(["Archives", "Voyages"]);
+  expect(state.rooms[0]).toMatchObject({ id: general, name: "accueil" });
+
+  await room("libre");
+  const deleted = await send(`/api/room-categories/${first}`, "DELETE");
+  expect(deleted.status).toBe(204);
+  state = await sidebar();
+  expect(state.categories.map((c) => c.name)).toEqual(["Archives"]);
+  expect(state.rooms.map((r) => [r.name, r.categoryId])).toEqual([
+    ["libre", null],
+    ["accueil", null],
+  ]);
 });
 
-test("an unknown room refuses the whole category", async () => {
-  const response = await server.browser.post(
+test("refuses an unknown room on category creation or deletion", async () => {
+  const created = await server.browser.post(
     `/api/workspaces/${workspaceId}/room-categories`,
     { name: "Fantôme", roomIds: [general, newId()] },
   );
-  expect(response.status).toBe(404);
+  expect(created.status).toBe(404);
   expect((await sidebar()).categories).toEqual([]);
-});
 
-test("rooms and categories are renamed without changing identity", async () => {
-  const id = await category("Projets");
-  await send(`/api/rooms/${general}`, "PATCH", { name: "accueil" });
-  await send(`/api/room-categories/${id}`, "PATCH", { name: "Voyages" });
-  const state = await sidebar();
-  expect(state.categories).toEqual([{ id, name: "Voyages" }]);
-  expect(state.rooms[0]).toMatchObject({ id: general, name: "accueil" });
+  const deleted = await send(`/api/rooms/${newId()}`, "DELETE");
+  expect(deleted.status).toBe(404);
 });
 
 test("a room is created with a thread, then moved and reordered", async () => {
@@ -139,26 +153,6 @@ test("a room is created with a thread, then moved and reordered", async () => {
   expect(moved?.categoryId).toBe(id);
 });
 
-test("categories are reordered", async () => {
-  const a = await category("A");
-  const b = await category("B");
-  await send(`/api/room-categories/${b}/move`, "POST", { beforeId: a });
-  expect((await sidebar()).categories.map((c) => c.name)).toEqual(["B", "A"]);
-});
-
-test("deleting a category keeps its rooms, out of any category", async () => {
-  const id = await category("Projets", [general]);
-  await room("libre");
-  const response = await send(`/api/room-categories/${id}`, "DELETE");
-  expect(response.status).toBe(204);
-  const state = await sidebar();
-  expect(state.categories).toEqual([]);
-  expect(state.rooms.map((r) => [r.name, r.categoryId])).toEqual([
-    ["libre", null],
-    ["général", null],
-  ]);
-});
-
 test("deleting a room stops its reply and removes its conversation", async () => {
   model = () => stallingModel("Je commence");
   await server.browser.post(`/api/threads/${welcome}/messages`, {
@@ -174,7 +168,27 @@ test("deleting a room stops its reply and removes its conversation", async () =>
   expect(server.db.select().from(run).all()).toEqual([]);
 });
 
-test("an unknown room cannot be changed", async () => {
-  const response = await send(`/api/rooms/${newId()}`, "DELETE");
-  expect(response.status).toBe(404);
+test("a room with no answering agent stays quiet until one is named", async () => {
+  const response = await server.browser.post(
+    `/api/workspaces/${workspaceId}/rooms`,
+    { name: "calme", categoryId: null, principalAgentMemberId: null },
+  );
+  expect(response.status).toBe(201);
+  const { threadId } = createdRoomSchema.parse(await response.json());
+  const runs = () => server.db.select().from(run).all().length;
+  const before = runs();
+
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Il y a quelqu’un ?",
+  });
+  await server.runs.idle();
+  expect(runs()).toBe(before);
+
+  const minou = (await sidebar()).members.find((m) => m.kind === "agent");
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "@minou tu es là ?",
+    mentions: { members: [minou?.id] },
+  });
+  await server.runs.idle();
+  expect(runs()).toBe(before + 1);
 });

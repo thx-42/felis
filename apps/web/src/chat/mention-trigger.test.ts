@@ -81,3 +81,20 @@ test("reads the commands that move between sessions", () => {
   expect(sessionCommand("/summary")).toEqual({ name: "summary", arg: "" });
   expect(sessionCommand("/rename")).toEqual({ name: "rename", arg: "" });
 });
+
+test("a name completed into another no longer mentions the first", () => {
+  const picks = [
+    { kind: "member" as const, id: "max", token: "@max" },
+    { kind: "note" as const, id: "Plan", token: "#Plan" },
+    { kind: "note" as const, id: "Plan B", token: "#Plan B" },
+  ];
+  expect(mentionsOf("@maxime bonjour", picks, []).members).toEqual([]);
+  expect(mentionsOf("@max_2", picks, []).members).toEqual([]);
+  expect(mentionsOf("(@max), @max !", picks, []).members).toEqual(["max"]);
+  expect(mentionsOf("@maxさん", picks, []).members).toEqual(["max"]);
+  expect(mentionsOf("lis #Plan B", picks, []).notes).toEqual(["Plan B"]);
+  expect(mentionsOf("lis #Plan puis #Plan B.", picks, []).notes).toEqual([
+    "Plan",
+    "Plan B",
+  ]);
+});

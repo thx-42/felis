@@ -31,6 +31,8 @@ export type VmProvider = {
   /** The sizes offered, with their prices by region. */
   sizes(): Promise<VmSize[]>;
   create(input: VmCreateInput): Promise<VmServer>;
+  /** Finds a server by the unique name felis gave it, if it still exists. */
+  find?(name: string): Promise<VmServer | undefined>;
   status(externalId: string): Promise<VmStatus>;
   stop(externalId: string): Promise<void>;
   resume(externalId: string): Promise<void>;

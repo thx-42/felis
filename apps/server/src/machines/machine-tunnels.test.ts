@@ -183,6 +183,18 @@ test("ensure opens the reverse forward and bridges it to the HTTP port", async (
   }
 });
 
+test("ensure called again while connecting opens one SSH session", async () => {
+  const { ssh, tunnels } = await startEchoFixture();
+
+  tunnels.ensure("A");
+  tunnels.ensure("A");
+  tunnels.ensure("A");
+  await waitFor(() => tunnels.isOpen("A"));
+  await sleep(100);
+
+  expect(ssh.connections).toBe(1);
+});
+
 test("reopens the tunnel by itself after the SSH server comes back", async () => {
   const hostKey = newEd25519Pair();
   const clientKey = newEd25519Pair();

@@ -7,26 +7,22 @@ import { announceSetup } from "./auth/announce-setup.ts";
 import { createAuth } from "./auth/auth.ts";
 import { createSetup } from "./auth/setup.ts";
 import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
+import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
+import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
-import { instanceAdminId } from "./machines/admin.ts";
-import {
-  ensureLocalMachine,
-  watchLocalMachine,
-  watchRemoteMachines,
-} from "./machines/local-machine.ts";
+import { ensureLocalMachine } from "./machines/local-machine.ts";
 import {
   createMachineTunnels,
   startMachineTunnels,
 } from "./machines/machine-tunnels.ts";
-import { stopBoat } from "./machines/vm/boat-project.ts";
-import { watchSleepingMachines } from "./machines/vm/vm-sleep.ts";
+import { watchMachines } from "./machines/watch-machines.ts";
 import { createMcpAccess } from "./mcp/agent-access.ts";
 import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
@@ -42,16 +38,16 @@ import { createSensorWatch } from "./proactive/sensor-watch.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
 import { createProjectAgents } from "./projects/project-agents.ts";
-import { watchIdleProjects } from "./projects/project-life.ts";
-import { watchProjectSamples } from "./projects/project-sample.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
 import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
+import { moveChiefPowersToTeams } from "./roles/chief-powers.ts";
 import { apiKeyModel } from "./runs/model.ts";
 import { createRunService } from "./runs/service.ts";
 import { importAgentSecrets } from "./safe/import.ts";
 import { createSecretRegistry } from "./secret-registry.ts";
+import { prepareUpdates } from "./updates/start.ts";
 import { createVault } from "./vault/vault.ts";
 import { loadVaultKey } from "./vault/vault-key.ts";
 
@@ -60,21 +56,16 @@ const logger = createLogger({ registry });
 
 try {
   const env = parseEnv(process.env);
-  const {
-    listen,
-    dataDir,
-    origin,
-    trustProxy,
-    vaultKey,
-    webDir,
-    mcpRegistryUrl,
-  } = env;
+  const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
+  const { mcpRegistryUrl } = env;
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
   const { db, close } = openDatabase(join(dataDir, "felis.db"));
+  let shutdown = async () => close();
+  stopOnSignals(() => shutdown(), { logger });
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
   const vault = createVault({
     db,
@@ -121,32 +112,15 @@ try {
     spawner === undefined || tunnels === undefined
       ? undefined
       : { links: spawner.links, tunnels, bundlePath: env.nodeBundle };
-  const stopMachineWatch =
-    spawner && watchLocalMachine(db, spawner.links.of("local"), logger);
-  const stopRemoteWatch =
-    spawner && watchRemoteMachines(db, spawner.links, logger);
-  // No one clicks an idle stop: the boat VM stops as the administrator (D-155).
-  const stopIdleWatch =
+  const stopWatching =
     spawner &&
-    watchIdleProjects(db, spawner.links, logger, (row) =>
-      stopBoat(
-        {
-          db,
-          vault,
-          logger,
-          install: machineInstall ?? {},
-          links: spawner.links,
-        },
-        row.machineId,
-        instanceAdminId(db) ?? "",
-      ),
-    );
-  const stopSampling =
-    spawner && watchProjectSamples(db, spawner.links, logger);
-  // A rented server with nothing started sleeps after its account's delay (D-149).
-  const stopSleepWatch =
-    spawner &&
-    watchSleepingMachines({ db, vault, logger, install: machineInstall ?? {} });
+    watchMachines({
+      db,
+      vault,
+      logger,
+      links: spawner.links,
+      install: machineInstall ?? {},
+    });
   const codex = createCodexPool({
     dataDir,
     logger,
@@ -159,7 +133,7 @@ try {
     logger,
     origin,
     computers: spawner && {
-      computerOf: spawner.computers.computerOf,
+      seatOf: spawner.computers.mcpSeat,
       openProcess: computerProcess(
         spawner.processes,
         spawner.links.of("local"),
@@ -170,7 +144,17 @@ try {
     db,
     pusher: createPusher({ db, vapid, logger }),
   });
+  const { hold, updates } = prepareUpdates({
+    db,
+    dataDir,
+    version: env.version,
+    releasesUrl: env.releasesUrl,
+    updatedBy: env.updatedBy,
+    link: spawner?.links.of("local"),
+    logger,
+  });
   const runs = createRunService({
+    held: hold.held,
     namesSessions: true,
     onTurn: notices.onTurn,
     onRunEnded: (agentMemberId) => {
@@ -189,6 +173,7 @@ try {
     codex,
     dataDir,
   });
+  hold.onRelease(() => runs.goals.pump());
   const workflows = createWorkflowService({
     db,
     vault,
@@ -201,6 +186,10 @@ try {
     logger,
     onPosted: notices.spoke,
   });
+  stopOnSignals(() => {
+    workflows.shutdown();
+    close();
+  });
   const wakes = createWakes({
     db,
     logger,
@@ -209,6 +198,8 @@ try {
     onPosted: notices.spoke,
   });
   await moveReportsToSeats(db, logger);
+  await moveChiefPowersToTeams(db, logger);
+  await seatCurrentAgents(db, logger);
   syncHeartbeats(db, logger, new Date());
   createScheduler({
     db,
@@ -223,6 +214,7 @@ try {
         "Scheduled task missed while the server was down: not replayed",
       ),
     heartbeatOf: heartbeatReader(db, logger),
+    held: hold.held,
   }).start();
   createSensorWatch({ db, vault, workflows, logger }).start();
   // No temporary thread survives a restart.
@@ -236,6 +228,7 @@ try {
   if (!setup.isInstalled()) {
     await announceSetup(db, origin, env.setupTokenFile, logger);
   }
+  updates.start();
   if (tunnels) startMachineTunnels(tunnels, db);
   const server = serve(
     {
@@ -264,6 +257,7 @@ try {
           modelFactory: apiKeyModel,
           artifactKey,
           preview: spawner?.preview,
+          updates,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),
@@ -276,13 +270,17 @@ try {
     },
   );
   spawner?.inject(server);
-  server.on("close", () => {
-    stopMachineWatch?.();
-    stopRemoteWatch?.();
-    stopIdleWatch?.();
-    stopSampling?.();
-    stopSleepWatch?.();
-    void tunnels?.stop();
+  shutdown = serverShutdown({
+    server,
+    stops: [
+      () => workflows.shutdown(),
+      () => stopWatching?.(),
+      () => tunnels?.stop(),
+      () => codex.stopAll(),
+      () => mcp.close(),
+    ],
+    close,
+    logger,
   });
   server.on("error", (error) => {
     logger.error(

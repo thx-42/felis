@@ -49,7 +49,9 @@
     "agents_other": "{{count}} agentes",
     "add": "Añadir",
     "empty": "Aquí no hay ningún elemento.",
-    "pick": "Elige un elemento o crea uno."
+    "pick": "Elige un elemento o crea uno.",
+    "blockedBadge_many": "{{count}} bloqueos",
+    "agents_many": "{{count}} agentes"
   },
   "fields": {
     "username": "Nombre de usuario",
@@ -64,7 +66,8 @@
     "expiry": "Vencimiento",
     "cvc": "CVC",
     "site": "Sitio",
-    "account": "Cuenta"
+    "account": "Cuenta",
+    "expiryPlaceholder": "MM/AA"
   },
   "item": {
     "edit": "Editar",
@@ -98,7 +101,8 @@
     "allAgents": "Todos los agentes",
     "agentsHint": "Un elemento de tu bóveda personal solo sirve para el trabajo que pediste para ti.",
     "save": "Guardar",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "namePlaceholder": "gmail-personal"
   },
   "safes": {
     "personal": "Personal",

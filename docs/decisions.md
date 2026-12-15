@@ -3368,3 +3368,426 @@ La page « Artefacts » n'était qu'une liste : il fallait aller dans une conver
   à `/a/<slug>`.
 - **Place** : la création occupe la page ; les artefacts récents tiennent sur une rangée en bas, et « Tout voir » ouvre
   la bibliothèque entière, avec ses filtres et sa recherche (retour de Teo).
+
+## D-237 — Mettre à jour felis depuis felis (2026-12-13, tranche 23)
+
+Demande de Teo : mettre à jour directement depuis l'application, sur l'instance comme sur le Mac. Écrans et
+parcours validés le même jour, mise à jour automatique activée par défaut.
+
+- **Constat** : l'instance Docker n'a aucune mise à jour intégrée. L'app Mac en a une (D-199), mais ne le dit que dans
+  « À propos », ne retente jamais une version dont le téléchargement a échoué, et ne va chercher les 350 Mo du serveur
+  local (D-202) qu'après avoir redémarré.
+- **Une version = une release.** `latest` suivra les étiquettes `v*` et non plus chaque fusion dans `main`, qui
+  publiera `edge`. L'image portera son numéro de version. Le serveur lit la dernière release toutes les 6 heures.
+- **Confiance** : la release publie les empreintes des deux images dans un fichier signé par la clé de mise à jour
+  (ed25519, la même que pour le Mac). Une image dont l'empreinte n'y est pas n'est pas installée.
+- **Qui remplace les conteneurs** : le `spawner`, seul à parler à Docker. Il télécharge les images, puis lance un
+  conteneur éphémère, né de la nouvelle image, qui arrête `felis`, copie les données, recrée `felis` puis le
+  `spawner` avec les mêmes réglages, et disparaît. Le `spawner` ne peut pas se remplacer lui-même. Écarté : Watchtower
+  (accès complet à Docker pour un outil tiers, ni sauvegarde ni retour en arrière).
+- **`docker compose up` reste valable** : l'image vérifiée reçoit localement l'étiquette du fichier compose, et les
+  conteneurs gardent les marques de compose. Sinon, un `up` ultérieur remettrait l'ancienne version sur une base déjà
+  migrée. Si `FELIS_TAG` fige une version, felis le dit et ne propose pas le bouton.
+- **Retour en arrière** : les migrations ne se défont pas. La base et les fichiers sont donc copiés, serveur arrêté ;
+  si la nouvelle version ne répond pas sainement, l'ancienne image et la copie reviennent. Une seule copie est gardée.
+  Sans la place nécessaire sur le disque, la mise à jour ne démarre pas.
+- **Droits** : seul l'administrateur de l'instance voit le bouton et peut lancer. Aucun outil d'agent n'y mène.
+- **Agents au travail** : attendre bloque les nouveaux réveils planifiés, pas les messages, puis installe quand plus
+  aucun run n'est en cours.
+- **Mac** : l'app et le serveur local se téléchargent ensemble avant de proposer le bouton ; même copie des données et
+  même retour en arrière. Un échec est retenté. Reliée à une instance distante, l'app met à jour les deux.
+- **Qui remplace l'app Mac** : un script lancé par l'app qui quitte, hors d'elle : une app ne peut pas défaire son
+  propre remplacement si la nouvelle ne démarre pas. Le serveur local demande à l'app, par le port d'Electron, de
+  chercher et d'installer : l'attente des agents et les écrans sont les mêmes que sous Docker.
+- **Limite** : une 1.3.0 installée par Docker ne connaît pas ce mécanisme. Le passage à la première version qui le
+  contient se fait une dernière fois à la main.
+
+## D-238 — Passer d'un workspace à un autre sans clignotement (2026-12-14)
+
+Demande de Teo : une transition entre workspaces, et plus d'éléments qui bougent ou se rechargent en cliquant sur
+une icône, même plusieurs fois.
+
+- **Constat** : l'icône menait à une page de passage (« Ouverture du premier fil… ») qui redirigeait vers le fil. Tout
+  se démontait à chaque clic, et des clics rapprochés pouvaient y rester bloqués.
+- **L'icône ouvre directement la conversation.** Le fil se charge dès le survol ; la page quittée reste affichée
+  jusqu'à ce que la suivante soit prête, 400 ms au plus. Recliquer sur la conversation ouverte ne fait rien.
+- **Fondu sur place** de 240 ms, par les View Transitions du navigateur et le routeur : aucune dépendance. Il vaut pour
+  tout changement de workspace (icône, onglet, recherche) et entre un workspace et les messages privés, pas à
+  l'intérieur d'un workspace ni d'un message privé à l'autre. Rien si le système demande moins d'animations, ni dans
+  un navigateur qui ne sait pas typer ses transitions.
+
+## D-239 — L'écran d'un ordinateur passe par `docker exec` (2026-12-14)
+
+- **Constat** : dans l'app Mac, l'écran restait sur « connexion ». Le `spawner` y tourne hors de Docker (D-201) et
+  joignait le port VNC par le nom du conteneur, qui n'existe que sur le réseau des ordinateurs.
+- **Choix** : un relais lancé dans l'ordinateur par `docker exec` joint `127.0.0.1:5900`, comme l'écran des projets
+  (D-157) et les aperçus (D-170). Le même chemin sert au serveur et au Mac. Il est en Node, déjà présent dans
+  l'image : les ordinateurs existants n'ont pas à être recréés.
+- **Écarté** : publier le port VNC sur le Mac. Il est sans mot de passe, donc ouvert à tout programme du Mac.
+- **Extinction** : un ordinateur dont un écran est ouvert ne s'éteint plus tout seul. Les 15 minutes d'inactivité
+  comptaient seulement les actions des agents ; elles repartent maintenant à la fermeture du dernier écran.
+- **Police du bureau** : Pango ignore les polices `.woff2` et retombait sur une police proportionnelle, d'où les
+  lettres espacées du terminal. L'image les convertit en `.ttf` à sa construction (`woff2`, MIT).
+
+## D-240 — Supprimer un agent (2026-12-14)
+
+Demande de Teo. D-085 savait retirer un agent, mais seul un agent chef pouvait le faire, et l'interface continuait de
+le proposer partout.
+
+- **Supprimer = retirer** (`agent.retired_at`), pour les mêmes raisons : ses messages restent lisibles, avec son nom et
+  sa tête. `DELETE /api/agents/:id`, ouvert à qui peut modifier l'agent ; un agent personnel, à son propriétaire seul.
+- **Son travail s'arrête** : il est d'abord retiré, puis ses runs en cours ou en attente sont annulés, dans tous ses
+  workspaces ; ceux qui attendaient leur tour derrière lui répondent quand même. Un nœud de workflow qui le nomme
+  échoue, et un workflow qui le nomme ne s'active plus.
+- **Goals** : un goal où il avait une part se met en pause ; la page du goal propose de confier cette part à un autre,
+  qui reprend dans un fil à lui avec toute la discussion du goal.
+- **Organigramme** : il en sort. Son groupe passe au membre suivant, ceux qui lui rendaient compte remontent à son chef.
+  Vaut aussi pour un retrait fait par un chef.
+- **Listes** : l'API garde les agents supprimés parmi les membres, marqués `retired` (le chat a besoin de leur nom) ; les
+  listes où l'on choisit passent par `stillHere()`. Ses conversations privées quittent la liste.
+- **Annuler** : la suppression s'écrit dans `agent_change`, avec l'humain comme auteur, et s'annule depuis
+  l'historique de la page Équipe. L'agent revient avec ses conversations et son heartbeat, mais sans sa place.
+- **Salons qu'il animait** : ils n'ont plus de répondant par défaut ; la confirmation les nomme, sans choisir à la
+  place de l'humain.
+- **Limite** : son handle reste pris, car il nomme encore ses messages et son fichier.
+
+## D-241 — Un artefact se crée sur sa page, pas dans les messages privés (2026-12-14)
+
+Demande de Teo : créer depuis « Artefacts » envoyait un message privé à l'agent et emmenait dans la conversation.
+Remplace le « Demander » et le « Design vierge » de D-236.
+
+- **Une page par création** : `/w/<workspace>/artifacts/<conversation>`. La conversation à gauche, l'artefact à droite dès sa
+  première version, et avant elle où en est l'agent (il prépare, il attend une réponse). Sur téléphone, l'un ou l'autre.
+  La colonne du workspace s'efface, comme dans l'espace Code : un design a besoin de la largeur.
+- **Le fil reste un fil privé avec l'agent** (mêmes droits, mêmes outils, visibilité « privé » à la naissance), marqué
+  `thread.for_artifact` : absent des messages privés, de leurs non-lus et des sessions. Son ancienne adresse
+  (`/t/<fil>`, celle des notifications) mène à la page.
+- **Une demande sans artefact encore** est une vignette « En cours » ou « À continuer » sur la page « Artefacts ». On peut
+  l'abandonner, ce qui supprime sa conversation.
+- **Supprimer** le dernier artefact d'une de ces conversations la supprime aussi, et le dit : plus aucune page ne la
+  montrerait. Si un autre membre le supprime, elle reste à son auteur.
+- **Modifier un de ses messages** ouvre une suite : l'artefact la suit, et l'ancienne conversation ne s'affiche plus.
+  Elle n'est effacée qu'avec la suite, qui lit encore son début.
+- **Fichiers joints** : ceux d'une conversation privée sont effacés avec elle. Sans leur fil, ils devenaient lisibles
+  par tout le workspace.
+- Un artefact demandé dans une conversation ou un salon s'ouvre toujours à côté d'elle (D-126). Les créations faites
+  avant cette version restent dans les messages privés.
+
+## D-242 — Plusieurs agents dans le même ordinateur, et le sommeil (2026-12-14, tranche 24)
+
+Demande de Teo : que plusieurs agents se servent du même ordinateur sans se gêner, pour consommer moins ; voir
+quand un ordinateur dort ; savoir qui s'en sert le plus. Connexions séparées par agent acceptées par Teo.
+
+- **Mesures** (Mac de Teo, 3 agents, la même page ouverte, une mesure par cas) : 3 ordinateurs 1 027 Mo ; 1 ordinateur
+  avec 3 utilisateurs et 3 Chromium 961 Mo ; 1 Chromium avec 3 sessions 785 Mo. Un ordinateur vide prend 60 Mo :
+  c'est le navigateur qui coûte (300 Mo, et souvent 20 % d'un cœur au repos).
+- **Choix** : deux utilisateurs Unix par agent dans l'ordinateur, l'un pour ses fichiers et son terminal, l'autre pour
+  son navigateur et ses serveurs MCP (la séparation de D-068 reste vraie). Chacun a son écran (Xvfb avec
+  `Xauthority`) et son VNC sur un socket Unix à lui, joint par `docker exec` (D-239) : un agent ne voit pas l'écran
+  d'un autre. Un dossier commun reste partagé. Remplace le « partage assumé » et le bail exclusif de D-098.
+- **L'économie vient du sommeil** : navigateur fermé après 2 minutes sans usage (5 avant), bureau lancé au besoin,
+  nombre d'agents éveillés limité par la mémoire. Un agent dort seul ; l'ordinateur dort quand tous dorment. Geler les
+  pages inactives, prévu d'abord, est abandonné : fermer plus tôt gagne plus, sans page figée à l'écran.
+- **Jamais fermé sous les yeux** : un navigateur reste ouvert tant que l'agent travaille, qu'un humain regarde, ou
+  que l'agent attend une réponse (une heure au plus) : la page où il demande de se connecter doit encore être là.
+- **Places** : `(mémoire − 256 Mo) / 330 Mo` par ordinateur, soit 5 pour les 2 Go par défaut. Sans place, l'agent
+  inutilisé depuis le plus longtemps s'endort ; si tous travaillent, le suivant attend.
+- **Numéro de place jamais réattribué** : un nouvel agent ne retrouve pas les fichiers d'un agent supprimé.
+- **Reprise** : l'ancien volume des fichiers devient le dossier commun ; les connexions partagées sont copiées chez
+  chaque agent qui avait le droit, une seule fois. « Réinitialiser » disparaît : on supprime l'ordinateur.
+- **Frontière** : un ordinateur ne sert qu'un workspace. Des utilisateurs Unix isolent moins bien que des conteneurs
+  (même noyau, même réseau local).
+- **Écarté** : un seul Chromium pour tous (24 % de mémoire en moins, mais une panne les touche tous et leurs
+  connexions sont moins bien séparées) ; un seul bureau partagé, comme OpenBot. Son code, sous licence non
+  commerciale, n'est pas repris.
+- **Usage** : temps, mémoire et calcul relevés par utilisateur Unix pendant l'éveil, additionnés par agent et par jour.
+  Le temps affiché est celui du travail, pas de l'éveil. Relevé toutes les 15 s, pour 0,35 % d'un cœur.
+- **« Ton ordinateur », c'est d'abord le navigateur** (retour de Teo après essai) : un agent à qui on disait d'utiliser
+  son ordinateur lançait `curl`, sans rien montrer. Les consignes disent maintenant ce qu'est l'ordinateur et quand
+  prendre le navigateur ; sans navigateur, l'agent le signale. Un agent créé depuis une carte de conversation recevait
+  un ordinateur sans navigateur : corrigé.
+- **Après relecture (2026-12-14)** : ce qu'un agent copie, déplace ou clone vers le dossier commun y est modifiable par
+  les autres (ACL par défaut posée sur son dossier, qui reste fermé ; `~/.ssh` à part). Git accepte les dépôts du
+  dossier commun, quel qu'en soit l'auteur. Les anciens chemins mènent toujours aux fichiers : `/home/agent` pointe
+  vers le dossier commun, et un agent qui hérite trouve des liens dans son dossier.
+- **Arrêté sans felis** : le `spawner` n'annonce les états qu'à sa connexion. Un relevé d'usage qui échoue fait donc
+  relire l'état ; un ordinateur trouvé arrêté est endormi, et redémarre au besoin suivant.
+- **Droit relu au réveil** : un agent à qui on retire l'ordinateur pendant qu'un humain tient son écran n'y agit plus.
+- **Processeurs** : la limite (2 par défaut) est ramenée à ce que la machine possède ; Docker refuse davantage.
+- **Passage essayé sur une copie de l'instance de Teo (2026-12-14)** : fichiers identiques avant et après, une place par
+  agent autorisé. Deux défauts corrigés : une place déjà créée reçoit aussi le droit de partage ; les migrations 0084 et
+  0085 gardent dans le journal leur date d'origine, et 0083 une date plus tardive, sinon une base qui avait essayé la
+  tranche avant sa fusion ne s'ouvrait plus. Drizzle n'applique que ce qui est plus récent que sa dernière migration.
+
+## D-243 — Licence : AGPL-3.0, avec une exception pour le Claude Agent SDK (2026-12-14)
+
+Demande de Teo : une licence open source maintenant, et garder la possibilité d'une licence professionnelle payante
+plus tard, pour financer le projet.
+
+- **Décision** : `AGPL-3.0-only`. Tout le monde peut utiliser Felis, y compris en entreprise, le lire et le modifier.
+  Qui propose une version modifiée à d'autres, même à travers le réseau, doit en publier le code.
+- **Pourquoi elle** : c'est la licence open source qui laisse une raison d'acheter une licence commerciale (ne pas
+  publier ses modifications). Sous MIT ou Apache-2.0, n'importe qui pourrait vendre Felis en service sans rien rendre.
+  Écartées : BSL et « Sustainable Use », qui ne sont pas open source, alors que le site l'annonce.
+- **« only » et non « or later »** : les conditions ne changent pas sans nous.
+- **Exception** (`LICENSE-EXCEPTION.md`, article 7) : le Claude Agent SDK n'est pas libre (D-040). Sans elle,
+  redistribuer Felis avec lui serait ambigu. `LICENSE` reste le texte officiel, pour être reconnu par les outils.
+- **Garder la possibilité de vendre** : Teo est aujourd'hui le seul auteur, donc libre de proposer une seconde licence.
+  Avant d'accepter une contribution extérieure, il faut un accord de contribution (CLA) qui le permette encore. Les
+  dépendances AGPL et GPL restent exclues (règle 1) : elles interdiraient cette seconde licence.
+- **Limite** : une version publiée sous AGPL le reste ; un changement ne vaut que pour les suivantes.
+
+## D-244 — Rôles communs aux humains et aux agents, et paramètres sur une page (2026-12-14)
+
+Demande de Teo : des rôles comme sur Discord, cumulables et hiérarchisés, des équipes qu'on peut verrouiller, et les
+paramètres d'un salon et d'un workspace réunis chacun sur une page à onglets verticaux.
+
+- **Un rôle** remplace le groupe de l'organigramme : même table (`agent_group`), ouverte aux humains (`role_member`),
+  avec un rang et quatre droits : gérer le workspace, les agents, les rôles, tous les salons. Migration 0086.
+- **Hiérarchie** : on agit seulement sur ce qui est plus bas que son rôle le plus haut, et on ne donne jamais un droit
+  qu'on n'a pas. Le propriétaire est au-dessus de tous. Les règles pures sont dans `packages/shared` (`role-rules.ts`,
+  `room-rules.ts`) : le serveur les applique, l'interface s'en sert pour montrer ce qui est possible et pourquoi.
+- **Une équipe est un rôle** avec un chef et un cadre dans l'organigramme ; un agent est dans une seule équipe. Le chef
+  ne change que les agents de son équipe, selon trois réglages (créer, modifier, supprimer : seul, avec accord, non).
+  Les autres membres ne gèrent aucun agent, sauf si un autre de leurs rôles en donne le droit.
+- **Cadenas** : l'équipe ne change plus, même pour son chef. Seul le propriétaire le ferme et l'ouvre.
+- **Agents** : leurs actions passent toujours par `authorize()`, qui applique les mêmes règles.
+- **Salons** : l'accès se donne à des rôles ou à des personnes. Pour les permissions, la ligne de la personne
+  l'emporte, sinon celles de ses rôles s'additionnent, sinon celle de « Tout le monde ». La page d'un salon
+  s'enregistre d'un coup ; un rôle s'applique tout de suite.
+- **Adresses** : `/w/<ws>/settings` et `/w/<ws>/rooms/<salon>/settings`. Ordinateurs, outils, capteurs, ressources et
+  fournisseurs d'un workspace y sont ; les anciennes adresses des ordinateurs, des outils et des ressources y mènent.
+  L'espace personnel garde ses fournisseurs et ses capteurs dans les paramètres du compte.
+- **Reprise** : les groupes deviennent des équipes ; un chef qui gérait des agents sans groupe reçoit une équipe avec
+  les pouvoirs qu'il avait.
+- **Pas fait** : « Supprimer le workspace », présent sur la maquette. Le serveur ne sait pas encore le faire, et
+  effacer des données demande son propre travail (sauvegarde, projets, ordinateurs).
+
+## D-245 — Chaque artefact a sa propre conversation (2026-12-14)
+
+Demande de Teo : la conversation à côté d'un artefact est la sienne, à part de toutes les autres. Elle ne prend pas la
+place de celle qu'on a avec l'agent, dans le workspace ou ailleurs. Remplace « sa conversation » au sens de D-121,
+D-126 et D-241, qui était celle où il est né.
+
+- **Un fil par artefact** (`artifact.chat_thread_id`), ouvert au premier besoin, donc aussi pour les artefacts déjà là.
+  Ceux créés depuis la page « Artefacts » gardent leur fil. `artifact.thread_id` reste le lieu de naissance.
+- **Mêmes lecteurs que le lieu de naissance** : le fil est ouvert dans le même salon ou le même message privé, marqué
+  `for_artifact`, donc absent des listes, des non-lus et de la recherche des conversations. Aucune règle de droits
+  nouvelle. Qui ne lit pas ce lieu voit l'artefact sans conversation.
+- **Qui répond** : dans un salon, l'agent auteur, s'il peut y écrire ; en privé, l'agent de la conversation.
+- **Ce qu'il sait** : le titre et l'adresse de l'artefact sont dans ses consignes ; il ne lit pas la conversation
+  d'origine.
+- **Commentaires et « Corrige »** partent dans ce fil.
+- **Supprimer l'artefact** supprime sa conversation. La conversation privée d'un autre membre lui reste.
+- **`/new`** n'ouvre pas de second fil : il ferme l'artefact.
+
+## D-246 — La prise en main de l’ordinateur se fait dans le fil (2026-12-14)
+
+- **Où** : la carte de `request_handover` s’affiche sous le message de l’agent, dans la conversation, et non plus
+  au-dessus du champ de saisie. Elle montre l’écran de l’agent en direct (lecture seule) ; un clic dessus ou
+  « Prendre la main » ouvre le grand écran et donne le contrôle. Une fois répondue, la carte disparaît et seul le
+  message reste. Dans le panneau d’un objectif, hors du fil, la carte garde la raison.
+- **Page ouverte** : l’outil reçoit un `title` facultatif (le titre que montre le navigateur). La carte affiche ce
+  titre, sinon le seul nom du site ; jamais l’adresse complète. Le titre vient de l’agent : le serveur ne lit pas le
+  navigateur de l’ordinateur.
+
+## D-247 — Corrections de l’audit du 14 décembre 2026 (2026-12-15)
+
+Les vingt constats de l’audit sont corrigés. Les choix qui changent un comportement :
+
+- **Serveur d’une application** (D-235) : les cinq secondes comptent depuis l’arrivée de l’appel. Au-delà de
+  trois secondes d’attente, ou de seize appels en file pour une application (soixante-quatre en tout), l’appel
+  est refusé (`ARTIFACT_BUSY`) sans avoir rien écrit. La file passe d’une application à l’autre, pour qu’aucune
+  ne la garde.
+- **Workflows programmés** : le planificateur n’attend plus leur fin. Deux passages d’un même workflow peuvent
+  donc se chevaucher, comme pour un lancement à la main ou un capteur ; aucun n’est sauté.
+- **Reprise après redémarrage** : une exécution garde l’empreinte des nœuds et des liens de son départ
+  (`workflow_run.graph_hash`). Si le workflow a changé depuis, elle est interrompue avec la raison. Les
+  exécutions d’avant cette colonne reprennent comme avant.
+- **Bibliothèque** : les changements d’un même workspace passent un par un dans le serveur. Une création ne
+  remplace jamais un fichier (lien physique, ou écriture exclusive sur un volume qui n’en a pas), et un ajout
+  recommence si la note a été modifiée hors de felis entre-temps.
+
+## D-248 — Commits et pull requests en anglais (2026-12-15)
+
+- **Demande de Teo** : les messages de commit, les titres et descriptions de pull request et les notes de
+  version s’écrivent désormais en anglais, comme le code (D-064). La doc du dépôt reste en français.
+- Les titres de section des notes générées par `scripts/release-notes.ts` passent aussi en anglais
+  (`New`, `Changes`, `Fixes`, `Polish`, `Breaking changes`), pour ne pas mêler deux langues dans une release.
+- L’historique déjà poussé n’est pas réécrit : les anciens commits restent en français.
+
+## D-249 — Corrections de la revue de dev du 15 décembre 2026 (2026-12-15)
+
+Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un comportement :
+
+- **Capteurs** : le curseur d’une boîte et les exécutions de ses messages s’enregistrent dans la même
+  transaction, puis les routines tournent en arrière-plan. Un rappel de calendrier est marqué dans la
+  transaction qui crée son exécution. Un événement disparu du calendrier est retiré, rappels compris.
+  Coupée en route, une relève Gmail reprend après la dernière entrée d’historique lue en entier.
+- **Horaires** : une visite d’agent garde son échéance au redémarrage tant que son rythme et le fuseau
+  n’ont pas changé (rythme gardé dans `schedule.payload`). Changer le fuseau d’un espace recale ses
+  routines et ses visites ; un rappel ponctuel garde son instant.
+- **Workflows** : un enregistrement porte la version dont il part (`baseUpdatedAt`) et le serveur
+  refuse une version périmée (`WORKFLOW_STALE`, 409). Accepter une proposition vérifie ses références
+  comme un enregistrement direct.
+- **Machines louées** : au réveil, l’ancienne image devient `machine.stale_image_id` (migration 0089)
+  et n’est supprimée qu’après une nouvelle capture. Chaque appel à Hetzner ou DigitalOcean a une
+  limite de 30 s.
+- **Fichiers de projet** : un fichier lu en partie n’est jamais réécrit (`PROJECT_FILE_TOO_LARGE`).
+  Les enregistrements d’un même fichier passent un par un dans le serveur. Un contrôle au niveau de
+  felis-node demanderait de changer son protocole : pas fait ici.
+- **Sessions** : la fusion refuse un dossier sorti de sa branche (`SESSION_HEAD_MOVED`) ou qui contient
+  des fichiers ignorés autres que des produits de compilation (`SESSION_LOCAL_DATA`). Une création
+  refusée par la base retire son dossier et la branche qu’elle a créée.
+- **Objectifs** : un tour qui ne démarre pas rend son crédit. Un verdict sans exactement une réponse
+  par critère ne valide rien.
+- **Exécutions** : les reprises différées d’un fil passent dans l’ordre, une par exécution. Une
+  approbation ne reprend le tour qu’une fois tous ses outils finis. Une proposition MCP ou de projet
+  refusée revient au modèle, qui peut la corriger.
+- **Flux** : après des événements qu’un lecteur ne voit pas, le serveur envoie leur seul numéro.
+  Côté web, une rafale d’événements recharge le fil une seule fois.
+- **Restent ouverts** : charger un long fil par morceaux (A16) change le défilement et attend un choix
+  d’interface. La fin d’une session sans fusion supprime encore le dossier sans signaler ses fichiers
+  ignorés.
+
+## D-250 — Les versions repassent en 0.x (2026-12-15)
+
+- Demande de Teo : le projet n’est pas encore stable. La version préparée comme `1.4.0` devient
+  `0.4.0`, et la numérotation suit SemVer en `0.x`.
+- Les releases et les étiquettes `v1.2.0` et `v1.3.0` sont supprimées une fois `v0.4.0` publiée,
+  pour qu’elle soit la dernière sur GitHub et que les liens de téléchargement restent servis.
+- Une instance ou une app Mac en `1.x` juge `0.x` plus ancienne et ne la propose pas : elle se
+  réinstalle une fois à la main. Aucun cas particulier n’est ajouté au code pour cela.
+- Les images `1.x` restent sur `ghcr.io` ; `latest` passe à `0.4.0` avec la publication.
+
+## D-251 — Canal nightly (2026-12-15)
+
+- Demande de Teo : des builds de `dev` (app Mac et images) à côté des versions stables, un canal
+  à choisir dans les réglages, et une marque visible « Nightly ».
+- Une nightly est une pré-release `X.Y.Z-nightly.<numéro>` signée avec la même clé : GitHub ne la
+  sert jamais comme `latest`, et le canal stable refuse tout manifeste nightly. Le canal nightly
+  prend la plus haute de toutes les releases, une stable comprise.
+- Toutes les deux heures, un seul build pour le dernier commit de `dev` s’il n’a pas déjà
+  été publié. Le compteur repart à 1 par version. La transition depuis les dates et le
+  déclenchement manuel sont décrits dans [les notes de version](releases.md#canal-nightly-d-251).
+- **Pas de retour en arrière** : les migrations ne se défont pas. Repasser en stable garde la
+  version installée jusqu'à une stable plus récente.
+- Le canal non choisi suit la version installée. L'image `:nightly` se remplace toute seule comme
+  `:latest`. Une instance partie de `compose.yaml` et passée en nightly porte l'image nightly sous
+  le tag local `latest` : un `docker compose pull` la ramènerait à la stable. Qui reste en nightly
+  prend `compose.nightly.yaml` (même projet, mêmes données).
+- `release.yml` publie les deux ; `ci.yml` n'a plus son déclencheur sur `dev`, il y est appelé
+  avant la publication. Dix nightlies gardées : une app télécharge le serveur de sa version.
+
+## D-252 — L’agent voit et pilote son écran (2026-12-15)
+
+Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’agent a improvisé
+(`bash` n’affiche rien), bricolé une capture, et le garde l’a refusée en croyant à l’écran du Mac.
+
+- Outils `screen_open`, `screen_screenshot`, `screen_click`, `screen_move`, `screen_drag`,
+  `screen_scroll`, `screen_type`, `screen_key`, comptés parmi les outils d’ordinateur : mêmes
+  permissions (`computer.read` pour regarder, `computer.exec` pour agir), même garde, même journal.
+- Dans l’image : `xdotool` (BSD) et `scrot` (MIT), plutôt qu’un pilote à nous. Les scripts sont
+  écrits par le serveur et passent par `exec` : le protocole du spawner ne change pas.
+- La capture est envoyée au modèle dans un message qui suit les résultats (plusieurs fournisseurs
+  ne lisent qu’en texte le résultat d’un outil). Seule la dernière est gardée, hors journal des
+  étapes. Un modèle sans vision n’a que la liste des fenêtres.
+- Pas d’écran pour un sous-agent : sa boucle ne porte pas d’image.
+- Le garde sait que l’ordinateur de l’agent n’est pas la machine de l’humain.
+- App Mac : l’image d’ordinateur porte la version de l’app (une nightly a les siennes) ; le
+  spawner la télécharge si elle manque.
+- Règles de réseau local : le conteneur d’aide est l’image d’ordinateur, présente partout, et non
+  plus `felis-dev`, qui n’est pas publiée.
+
+## D-253 · Le panneau de la barre des menus est une page de l’instance (2026-12-15)
+
+- **Contexte** : un clic sur l’icône de la barre ouvrait un menu natif. Teo a demandé une
+  interface, puis d’y voir les limites des comptes et des clés API (maquette `panneau-barre.html`).
+- **Choix** : le panneau est la page `/panel` de l’instance, dans une fenêtre sans cadre de l’app
+  (même session, mêmes composants, mêmes traductions, même dictée). Deux routes d’ensemble,
+  `/api/panel` et `/api/panel/limits`. Ce que seul le Mac sait (dossiers, écran) passe par
+  `window.felisPanel`. Sans instance, injoignable ou trop ancienne : un petit écran local.
+- **Limites** : lues aux adresses documentées d’OpenCode Go (`/inference/go/v1/usage`),
+  OpenRouter (`/api/v1/key`) et DeepSeek (`/user/balance`), au plus une fois par minute ; ChatGPT
+  et Claude par ce que leurs outils rapportent déjà. Les autres services n’ont pas d’adresse :
+  seuls les tokens comptés par felis et son plafond mensuel s’affichent. La clé ne part que dans
+  cette requête ; un compte prêté « pour moi seul » ne montre rien aux autres.
+- **Rejeté** : dessiner le panneau dans l’app (deuxième interface à traduire et à tenir), et
+  « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).
+- **Question en attente** : une exécution « waiting » compte, mais aussi une carte de choix laissée
+  en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Le chat
+  de la barre des menus a trois humeurs : immobile, il se balance et regarde à gauche et à droite
+  (300 ms par image) quand des agents travaillent, il saute avec un point d’exclamation (260 ms)
+  tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
+- **Dock et panneau** : `setVisibleOnAllWorkspaces(…, visibleOnFullScreen)` fait passer l’app en
+  « UIElement » (plus d’icône dans le Dock, fenêtre principale impossible à déplacer) ; le panneau
+  le demande avec `skipTransformProcessType: true`.
+  Cacher puis remontrer l’icône du Dock (`app.dock.hide()` / `show()`) fait le même changement de
+  type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
+  Dock tant que l’app tourne, comme avant le panneau.
+
+## D-254 — Tests au commit, une suite à la fois, règles communes aux agents (2026-12-15)
+
+- Les agents lançaient `pnpm check` après presque chaque modification, parfois à plusieurs en
+  même temps : la machine (8 Go) saturait. Les tests passent désormais par les hooks : au
+  `pre-commit`, lint, types et `vitest related` sur les fichiers indexés ; au `pre-push`,
+  `pnpm check` complet. Un délégué, qui ne commite pas, finit par `pnpm check:changed`
+  (`vitest run --changed`).
+- `scripts/serial.ts` tient un verrou dans le dossier git commun (partagé par tous les worktrees
+  et accessible depuis les bacs à sable des agents) : une seule commande lourde à la fois, les
+  autres attendent. Une transaction `BEGIN IMMEDIATE` de `node:sqlite` réserve l’écriture. Le système
+  libère ce verrou à la mort du processus, sans fichier PID à nettoyer. Sous macOS et Linux,
+  le script transmet les interruptions au groupe de la commande et attend sa disparition.
+  Le contrôle avant envoi couvre tous les fichiers, y compris les migrations SQL.
+- Il retire aussi toutes les variables `GIT_*` avant de lancer la commande : dans un hook, git
+  exporte `GIT_DIR` et `GIT_INDEX_FILE`, et les tests qui lancent git dans un dossier temporaire
+  écrivaient alors dans le vrai dépôt (il est passé en `bare`, avec une fausse identité, au
+  premier essai). Ne jamais lancer les tests d'un hook sans passer par ce script.
+- `AGENTS.md` reste la seule source des règles : Codex et Antigravity le lisent nativement,
+  `CLAUDE.md` l'importe, `GEMINI.md` y renvoie. Les fichiers propres à un outil n'ajoutent que
+  ce qui lui est propre.
+
+## D-255 — Guide des autorisations de macOS (2026-12-15)
+
+Demande de Teo : pour le pilotage de l’écran, Felis n’apparaissait pas dans les listes
+Accessibilité et Enregistrement de l’écran des Réglages Système ; il fallait le chercher.
+
+- « Autoriser » (Réglages › Ce Mac) demande d’abord l’autorisation à macOS
+  (`isTrustedAccessibilityClient(true)`, une capture d’écran d’un pixel) : macOS inscrit alors
+  Felis dans la liste, désactivé. Puis la sous-fenêtre des Réglages s’ouvre.
+- Une petite fenêtre flottante, centrée au-dessus du Dock, dit quel interrupteur activer et porte l’icône de
+  l’app à faire glisser dans la liste si Felis n’y est toujours pas (`webContents.startDrag` du
+  paquet `.app` lui-même). Elle vérifie chaque seconde, affiche « C’est autorisé », puis se ferme
+  et rafraîchit Ce Mac. Elle abandonne au bout de dix minutes.
+- Quand une personne accepte qu’un agent utilise l’écran et qu’une autorisation manque, le guide
+  s’ouvre de lui-même : Accessibilité d’abord, puis Enregistrement de l’écran (qui demande de
+  relancer l’app). La session ne démarre que si les deux droits sont accordés dans les deux
+  minutes de la demande, consentement compris. Fermer ou remplacer le guide annule la demande.
+- Micro : macOS pose la question lui-même (`askForMediaAccess`) ; les Réglages ne s’ouvrent
+  qu’après un refus.
+- Aucune dépendance ajoutée.
+
+## D-256 — Ordre des workspaces par glisser-déposer (2026-12-15)
+
+- Chaque humain range ses workspaces dans la barre de gauche en les faisant glisser
+  (`@dnd-kit/sortable`, déjà utilisé par le tableau des tâches). Un clic ouvre toujours le
+  workspace : le glissement ne commence qu’au-delà de quelques pixels.
+- L’ordre est à lui seul : colonne `position` sur sa ligne `member`, enregistrée par
+  `PUT /api/me/workspace-order`. Il le retrouve sur tous ses appareils. Un workspace sans position
+  (nouveau, ou rejoint après) vient en dernier.
+- Le bouton « Agents » (tête de chat) quitte la barre : il doublait celui des messages privés. La
+  page `/agents` reste accessible par la recherche.
+
+## D-257 — Licences des dépendances et images de base épinglées (2026-12-15)
+
+- `pnpm check:static` lance `scripts/licenses.ts` : toute dépendance de production dont la
+  licence n’est pas dans la liste blanche fait échouer le commit. Liste blanche : MIT, MIT-0, ISC,
+  0BSD, BSD-2/3-Clause, Apache-2.0, BlueOak-1.0.0, Unlicense, CC0-1.0, Python-2.0, et deux
+  licences à copyleft limité à leurs propres fichiers : MPL-2.0 (noVNC, lightningcss) et OFL-1.1
+  (polices Geist), qui se distribuent avec une œuvre AGPL sans la contaminer. Une licence double
+  passe si l’un de ses choix est permis.
+- Seule exception nommée : `@anthropic-ai/claude-agent-sdk` (et ses binaires par plateforme),
+  sous les conditions d’Anthropic, couvert par `LICENSE-EXCEPTION.md` (AGPL, section 7).
+- Les images de base (`node:26-slim`, `debian:13-slim`) sont épinglées par `tag@sha256` ;
+  Dependabot propose chaque mois, vers `dev`, la nouvelle empreinte et celle des GitHub Actions
+  épinglées par SHA. Sans cette mise à jour, l’épinglage figerait les correctifs de sécurité.

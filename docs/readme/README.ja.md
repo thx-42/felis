@@ -54,10 +54,12 @@ docker compose up -d
 | --- | --- | --- |
 | `FELIS_ORIGIN` | 公開 URL（パスなし。パスキーの識別子） | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`、`cloudflare`、または `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest`、またはバージョンを固定するコミット（`sha-abc1234`） | `latest` |
+| `FELIS_TAG` | `latest`、または固定するバージョン（`0.4.0`） | `latest` |
 | `FELIS_OWNER` | イメージを公開する GitHub アカウント | `thx-42` |
 
-更新: `docker compose pull && docker compose up -d`。
+**Nightly ビルド**は `dev` から作られます（Docker イメージと Mac アプリ。不具合の可能性があります）: `docker compose -f compose.nightly.yaml up -d` を実行するか、設定 › アップデートでチャンネルを選びます。
+
+更新: サイドバーの下に**アップデート**が表示されたらアプリから、または夜間に自動で行われます（設定 › アップデート）。手動の場合: `docker compose pull && docker compose up -d`。`FELIS_TAG` を固定するとアップデートは無効になります。
 
 #### 自分でビルドする
 
@@ -98,3 +100,9 @@ pnpm test:browser # Chromium での通しシナリオ
 ```
 
 リポジトリのルールは [AGENTS.md](../../AGENTS.md) にあります。
+
+## ライセンス
+
+Felis は [GNU AGPL バージョン 3](../../LICENSE) のフリーソフトウェアです。仕事での利用、閲覧、改変は自由です。
+改変版をネットワーク経由も含めて他の人に提供する場合は、そのソースコードを同じライセンスで公開してください。
+独自のライセンスを持つ Claude Agent SDK には[追加の許可](../../LICENSE-EXCEPTION.md)を設けています。

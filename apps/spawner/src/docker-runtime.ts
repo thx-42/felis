@@ -21,7 +21,6 @@ export class DriverError extends Error {
 }
 
 export const MAX_OUTPUT_BYTES = 64 * 1024;
-export const HOME = "/home/agent";
 
 export type Output = { bytes: Buffer; truncated: boolean };
 
@@ -112,7 +111,7 @@ export async function removeVolume(
     await docker.getVolume(name).remove({ force: true });
   } catch (error) {
     if (statusCodeOf(error) !== 404) {
-      throw failed("la suppression du volume", error);
+      throw failed("removing the volume", error);
     }
   }
 }
@@ -191,17 +190,4 @@ export async function runCommand(
 
 export function stderrText(outcome: RunOutcome): string {
   return outcome.stderr.bytes.toString("utf8").trim() || "no detail";
-}
-
-export async function ensureContainerExists(
-  container: Container,
-  computerId: string,
-): Promise<Container> {
-  try {
-    await container.inspect();
-    return container;
-  } catch (error) {
-    if (statusCodeOf(error) === 404) throw notFound(computerId);
-    throw failed("l'inspection du conteneur", error);
-  }
 }

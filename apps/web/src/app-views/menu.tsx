@@ -2,6 +2,7 @@ import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
+import { LineIcon } from "../ui/line-icon.tsx";
 
 export type MenuEntry =
   | {
@@ -10,7 +11,20 @@ export type MenuEntry =
       disabled?: boolean;
       danger?: boolean;
     }
-  | { label: string; entries: MenuEntry[] };
+  | { label: string; entries: MenuEntry[] }
+  | CheckEntry;
+
+/** Something held or not: the menu stays open while one ticks. */
+export type CheckEntry = {
+  id: string;
+  label: string;
+  /** Under the label: why it cannot change, or what else changes. */
+  hint?: string | undefined;
+  dot?: ReactNode;
+  checked: boolean;
+  disabled?: boolean;
+  onSelect: () => void;
+};
 
 type Slot = ComponentType<{ children?: ReactNode; className?: string }>;
 
@@ -22,19 +36,58 @@ type Kit = {
     disabled?: boolean;
     onSelect?: () => void;
   }>;
+  CheckboxItem: ComponentType<{
+    children?: ReactNode;
+    className?: string;
+    checked?: boolean;
+    disabled?: boolean;
+    onSelect?: (event: Event) => void;
+  }>;
   Sub: ComponentType<{ children?: ReactNode }>;
   SubTrigger: Slot;
   SubContent: Slot;
   Portal: ComponentType<{ children?: ReactNode }>;
 };
 
-const contentClass = "pop z-30 min-w-52 p-1 text-ink";
+const contentClass =
+  "pop z-30 max-h-[min(340px,calc(100dvh-1rem))] min-w-52 max-w-72 overflow-y-auto p-1 text-ink";
 const itemClass =
   "flex h-8 cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
 
+function Check({ kit, entry }: { kit: Kit; entry: CheckEntry }) {
+  const { checked, disabled = false } = entry;
+  return (
+    <kit.CheckboxItem
+      className={cn(itemClass, "group h-auto min-h-9 justify-start py-1")}
+      checked={checked}
+      disabled={disabled}
+      onSelect={(event) => {
+        event.preventDefault();
+        entry.onSelect();
+      }}
+    >
+      {entry.dot}
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate">{entry.label}</span>
+        {entry.hint ? (
+          <small className="text-xs text-ink-3">{entry.hint}</small>
+        ) : null}
+      </span>
+      <span className="grid size-5 flex-none place-items-center rounded-[6px] border-[1.5px] border-line-2 text-transparent group-data-[state=checked]:border-accent group-data-[state=checked]:bg-accent group-data-[state=checked]:text-accent-ink group-data-[disabled]:opacity-40">
+        <LineIcon
+          d="M5 12.5l4.5 4.5L19 7.5"
+          className="size-3 [stroke-width:2.6]"
+        />
+      </span>
+    </kit.CheckboxItem>
+  );
+}
+
 function Entries({ kit, entries }: { kit: Kit; entries: MenuEntry[] }) {
   return entries.map((entry) =>
-    "entries" in entry ? (
+    "checked" in entry ? (
+      <Check key={entry.id} kit={kit} entry={entry} />
+    ) : "entries" in entry ? (
       <kit.Sub key={entry.label}>
         <kit.SubTrigger className={itemClass}>
           {entry.label}

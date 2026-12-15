@@ -1,9 +1,10 @@
 import { workflowGraphSchema } from "@felis/shared";
+import { MockLanguageModelV4 } from "ai/test";
 import { and, eq, isNull } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
-import { member, message, sensor, thread } from "../db/schema.ts";
+import { member, message, sensor, thread, workflowRun } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { jsonModel } from "../runs/testing.ts";
 import type { ImapConnection, ImapState, Mail } from "./imap.ts";
@@ -60,14 +61,21 @@ function graphFor(sensorId: string) {
   });
 }
 
-async function setUp() {
+async function setUp(gate?: Promise<void>) {
   const { model, calls } = jsonModel({
     title: "Hello",
     summary: "Un petit bonjour",
     answer: null,
     fields: {},
   });
-  server = await createSignedInApp({ modelFactory: () => model });
+  // A run can be held on its model call, to see what goes on meanwhile.
+  const held = new MockLanguageModelV4({
+    doGenerate: async (options) => {
+      await gate;
+      return model.doGenerate(options);
+    },
+  });
+  server = await createSignedInApp({ modelFactory: () => held });
   const { ws, humanId } = await workspaceWithMoka(server);
   const mokaId =
     server.db
@@ -134,7 +142,7 @@ test("an IMAP sensor launches its listening workflows, then waits its turn", asy
   });
 
   await watch.tick();
-  expect(sentTo(mokaId)).toContain("Hello : Un petit bonjour");
+  await expect.poll(() => sentTo(mokaId)).toContain("Hello : Un petit bonjour");
   expect(JSON.stringify(calls[0]?.prompt)).toContain("Bonjour Teo");
   expect(fetches).toBe(1);
   expect(sensorRow(saved.sensor.id)).toMatchObject({
@@ -213,5 +221,43 @@ test("a Gmail sensor launches its workflows from the Gmail reader", async () => 
     state: null,
   });
   expect(sensorRow(id)).toMatchObject({ state: { historyId: "900" } });
-  expect(sentTo(mokaId)).toContain("Hello : Un petit bonjour");
+  await expect.poll(() => sentTo(mokaId)).toContain("Hello : Un petit bonjour");
+});
+
+test("a mail's run is recorded with the cursor and does not hold the other mailboxes", async () => {
+  let release = () => {};
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const { ws, saved, mokaId } = await setUp(gate);
+  const other = saveSensor(
+    server.db,
+    server.vault,
+    { workspaceId: ws },
+    { name: "Autre", config: imapConfig("other@example.test") },
+  );
+  const read: string[] = [];
+  const watch = createSensorWatch({
+    db: server.db,
+    vault: server.vault,
+    workflows: server.workflows,
+    logger: pino({ level: "silent" }),
+    fetchMail: async (connection) => {
+      read.push(connection.user);
+      return { state: { uidValidity: "42", lastUid: mail.uid }, mails: [mail] };
+    },
+  });
+
+  // The first mailbox's run waits on its model: the tick goes on regardless.
+  await watch.tick();
+  expect(read.sort()).toEqual(["other@example.test", "teo@example.test"]);
+  expect(sensorRow(saved.sensor.id)?.state).toEqual({
+    uidValidity: "42",
+    lastUid: "7",
+  });
+  expect(sensorRow(other.sensor.id)?.error).toBeNull();
+  // Each mail already has its run, so a restart now resumes it.
+  expect(server.db.select().from(workflowRun).all()).toHaveLength(1);
+  release();
+  await expect.poll(() => sentTo(mokaId)).toHaveLength(1);
 });

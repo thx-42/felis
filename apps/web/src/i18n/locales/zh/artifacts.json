@@ -134,7 +134,7 @@
     "back": "返回画布",
     "broken": "无法读取此设计的画布：请让 agent 修复“canvas.json”。",
     "on": "在“{{board}}”上",
-    "sentTo": "已发送给产生它的对话中的 agent。",
+    "sentTo": "已在作品的对话中发送给智能体。",
     "cancel": "取消",
     "send": "发送",
     "prototype": "原型 ▶",
@@ -233,6 +233,7 @@
     "policy": "被页面的安全策略阻止：{{detail}}"
   },
   "window": {
+    "noConversation": "你无法查看这个作品的对话。",
     "close": "关闭作品",
     "full": "打开完整页面",
     "leaveFull": "缩小"
@@ -270,5 +271,32 @@
     "point": "一个点",
     "onStyle": "样式“{{group}}”",
     "onElement": "一个元素"
+  },
+  "making": {
+    "back": "返回产物",
+    "label": "正在制作的产物",
+    "tabs": {
+      "conversation": "对话",
+      "preview": "产物"
+    },
+    "running": {
+      "title": "{{name}} 正在制作你的产物…",
+      "hint": "第一个版本完成后会显示在这里。"
+    },
+    "waiting": {
+      "title": "{{name}} 正在等待你的回答",
+      "hint": "在对话中回答以继续。"
+    },
+    "stopped": {
+      "title": "暂时没有可显示的内容",
+      "hint": "在对话中告诉 {{name}} 你想要什么。"
+    },
+    "tile": {
+      "working": "进行中…",
+      "stopped": "待继续"
+    },
+    "giveUp": "放弃",
+    "giveUpConfirm": "该请求及其对话将被删除。",
+    "deleteToo": "其对话也将被删除。"
   }
 }

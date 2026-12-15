@@ -68,6 +68,12 @@ export class InstanceShell {
     return this.#origin === undefined ? undefined : new URL(this.#origin).host;
   }
 
+  /** What the app calls this instance: the Mac's name when it is local. */
+  get name(): string | undefined {
+    if (this.#origin === undefined) return undefined;
+    return this.#shown.name === "" ? this.host : this.#shown.name;
+  }
+
   async open(origin: string, token: string): Promise<void> {
     this.#origin = origin;
     this.#token = token;
@@ -114,7 +120,9 @@ export class InstanceShell {
   async #forget(origin: string): Promise<void> {
     await this.#store.signOut(origin);
     useInstance(undefined);
+    this.#origin = undefined;
     this.#token = undefined;
+    this.#shown = { name: "", place: "" };
     this.onInstance(undefined);
     this.#status(false);
     this.onSignedOut(new URL(origin).host);

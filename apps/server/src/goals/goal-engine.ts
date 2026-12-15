@@ -2,6 +2,7 @@ import { and, eq, isNotNull, isNull } from "drizzle-orm";
 import { goal } from "../db/schema.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import { judgeGoal } from "./goal-judge.ts";
+import type { InCharge } from "./goal-people.ts";
 import {
   type GoalRow,
   goalOf,
@@ -107,6 +108,34 @@ function resume(work: GoalWork, root: GoalRow, addTurns: number): void {
   pump(work);
 }
 
+/**
+ * Another agent takes over what a deleted one had in hand (D-240): a thread of
+ * its own, the whole discussion to read, and the goal goes on.
+ */
+async function handOver(
+  work: GoalWork,
+  root: GoalRow,
+  from: string,
+  to: InCharge,
+): Promise<void> {
+  const { db } = work;
+  const theirs = () =>
+    treeOf(db, root.id).filter(
+      (one) => one.ownerMemberId === from && !isClosed(one),
+    );
+  await cancelRuns(work, theirs(), true);
+  for (const one of theirs()) {
+    patchGoal(db, one.id, {
+      ownerMemberId: to.memberId,
+      groupId: to.groupId,
+      threadId: null,
+      readMessageId: "",
+    });
+  }
+  const now = goalOf(db, root.id);
+  if (now && !isClosed(now)) resume(work, now, 0);
+}
+
 async function stop(work: GoalWork, asked: GoalRow): Promise<void> {
   const { db } = work;
   const row = goalOf(db, asked.id);
@@ -145,6 +174,8 @@ export function createGoalEngine(deps: GoalEngineDeps) {
       await cancelRuns(work, treeOf(work.db, root.id), false);
     },
     resume: (root: GoalRow, addTurns = 0) => resume(work, root, addTurns),
+    handOver: (root: GoalRow, from: string, to: InCharge) =>
+      handOver(work, root, from, to),
     stop: (row: GoalRow) => stop(work, row),
     recover: () => recover(work),
     /** Resolves once no goal is being checked; true when one was. */

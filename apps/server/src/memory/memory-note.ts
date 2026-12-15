@@ -1,12 +1,81 @@
+import { randomBytes } from "node:crypto";
 import type { Locale } from "@felis/shared";
 import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
-import { translate } from "../i18n/i18n.ts";
-import { budgets, injected, line } from "./memory-block.ts";
-import { broughtMemories, listMemories, recalledIn } from "./memory-store.ts";
+import { type TextKey, translate } from "../i18n/i18n.ts";
+import { budgets, injected, isExpired, line } from "./memory-block.ts";
+import {
+  broughtMemories,
+  listMemories,
+  pruneExpired,
+  recalledIn,
+} from "./memory-store.ts";
 
 /** From how many own notes an agent is asked to sort them. */
 const tidyFrom = 12;
+
+type ScopeInput = {
+  db: Database;
+  workspaceId: string;
+  ownerMemberId: string | null;
+  title: TextKey;
+  budget: number;
+  aboutUserId: string | null;
+  now: Date;
+  locale: Locale;
+  stranger: boolean;
+  recalled: (row: ReturnType<typeof listMemories>[number]) => boolean;
+};
+
+function scopeBlock(input: ScopeInput): string {
+  const {
+    db,
+    workspaceId,
+    ownerMemberId,
+    budget,
+    aboutUserId,
+    now,
+    locale,
+    stranger,
+    recalled,
+  } = input;
+  const rows = [
+    ...listMemories(db, { workspaceId, ownerMemberId }),
+    ...(ownerMemberId && aboutUserId === null
+      ? broughtMemories(db, ownerMemberId, now)
+      : []),
+  ].filter(
+    (row) =>
+      row.aboutUserId === aboutUserId &&
+      !isExpired(row, now) &&
+      !(stranger && row.travels) &&
+      recalled(row),
+  );
+  const { kept } = injected(rows, budget, now, locale);
+  const left = rows.length - kept.length;
+  return [
+    translate(locale, input.title),
+    ...(kept.length > 0
+      ? kept.map((row) => line(row, locale))
+      : [translate(locale, "runs:memory.empty")]),
+    ...(left > 0
+      ? [translate(locale, "runs:memory.more", { count: left })]
+      : []),
+  ].join("\n");
+}
+
+/** Wraps recalled notes in a nonce-tagged data block, never as orders. */
+function framed(parts: string[], locale: Locale): string[] {
+  const nonce = randomBytes(8).toString("hex");
+  const tag = `memory-${nonce}`;
+  return [
+    translate(locale, "runs:memory.untrusted", { nonce }),
+    ...parts.slice(0, 1),
+    `<${tag}>`,
+    ...parts.slice(1),
+    `</${tag}>`,
+  ];
+}
 
 /** The memory block of one agent's prompt: the shared memory, then its own. */
 export function memoryBlock(
@@ -23,6 +92,7 @@ export function memoryBlock(
   locale: Locale,
   now = new Date(),
 ): string {
+  pruneExpired(db, now);
   const { workspaceId, agentMemberId, outside = false } = input;
   const about = input.runId ? requesterOf(db, input.runId) : null;
   const stranger =
@@ -43,43 +113,33 @@ export function memoryBlock(
           [agentMemberId, "runs:memory.person", budgets.person, about] as const,
         ]),
   ] as const;
-  const parts = scopes
-    .filter(([owner]) => !(outside && owner === null))
-    .map(([ownerMemberId, title, budget, aboutUserId]) => {
-      const rows = [
-        ...listMemories(db, { workspaceId, ownerMemberId }),
-        ...(ownerMemberId && aboutUserId === null
-          ? broughtMemories(db, ownerMemberId)
-          : []),
-      ].filter(
-        (row) =>
-          row.aboutUserId === aboutUserId &&
-          !(stranger && row.travels) &&
-          recalled(row),
-      );
-      const { kept } = injected(rows, budget, now);
-      const left = rows.length - kept.length;
-      return [
-        translate(locale, title),
-        ...(kept.length > 0
-          ? kept.map((row) => line(row, locale))
-          : [translate(locale, "runs:memory.empty")]),
-        ...(left > 0
-          ? [translate(locale, "runs:memory.more", { count: left })]
-          : []),
-      ].join("\n");
-    });
-  parts.unshift(
+  const parts = [
     translate(locale, outside ? "runs:memory.private" : "runs:memory.scope"),
-  );
+    ...scopes
+      .filter(([owner]) => !(outside && owner === null))
+      .map(([ownerMemberId, title, budget, aboutUserId]) =>
+        scopeBlock({
+          db,
+          workspaceId,
+          ownerMemberId,
+          title,
+          budget,
+          aboutUserId,
+          now,
+          locale,
+          stranger,
+          recalled,
+        }),
+      ),
+  ];
   // A long file of one's own is a cue to sort it, not to add to it.
   const crowded =
     listMemories(db, { workspaceId, ownerMemberId: agentMemberId }).filter(
-      recalled,
+      (row) => !isExpired(row, now) && recalled(row),
     ).length >= tidyFrom;
   return [
     translate(locale, "runs:memory.guide"),
     ...(crowded ? [translate(locale, "runs:memory.tidy")] : []),
-    ...parts,
+    ...framed(parts, locale),
   ].join("\n");
 }

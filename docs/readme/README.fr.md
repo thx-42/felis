@@ -112,7 +112,7 @@ Prérequis : Docker avec Compose.
 #### Avec les images publiées (recommandé)
 
 Les images sont construites par GitHub à chaque mise à jour de `main` et à chaque version
-(`v1.2.0`, aussi publiée sous `1.2.0` et `1.2`), sur `ghcr.io` (`felis` et `felis-computer`,
+(`v0.4.0`, aussi publiée sous `0.4.0` et `0.4`), sur `ghcr.io` (`felis` et `felis-computer`,
 pour amd64 et arm64).
 
 Chaque version publie aussi, dans ses [releases](https://github.com/thx-42/felis/releases),
@@ -130,10 +130,12 @@ Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte avec
 | --------------------- | ------------------------------------------------------------- | ----------------------- |
 | `FELIS_ORIGIN`      | URL publique, sans chemin (identifiant des passkeys)          | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`, `cloudflare` ou `x-forwarded-for:<n>`                 | `none`                  |
-| `FELIS_TAG`         | `latest`, ou un commit (`sha-abc1234`) pour figer une version | `latest`                |
+| `FELIS_TAG`         | `latest`, ou une version (`0.4.0`) pour la figer              | `latest`                |
 | `FELIS_OWNER`       | Compte GitHub qui publie les images                           | `thx-42`                |
 
-Mettre à jour : `docker compose pull && docker compose up -d`.
+**Versions nightly**, construites depuis `dev` (images Docker et app Mac, avec un risque de bugs) : `docker compose -f compose.nightly.yaml up -d`, ou choisis le canal dans Réglages › Mises à jour.
+
+Mettre à jour : depuis l’application, quand **Mise à jour** apparaît en bas de la barre latérale, ou toute seule la nuit (Paramètres › Mises à jour). À la main : `docker compose pull && docker compose up -d`. Un `FELIS_TAG` figé désactive les mises à jour.
 
 #### Construire soi-même
 
@@ -179,4 +181,11 @@ pnpm test:browser # parcours complet dans Chromium
 ```
 
 Les règles du dépôt (réutiliser avant d'écrire, tailles de fichiers, tests sur du comportement
-réel, commits conventionnels en français) sont dans [AGENTS.md](../../AGENTS.md).
+réel, commits conventionnels en anglais) sont dans [AGENTS.md](../../AGENTS.md).
+
+## Licence
+
+Felis est un logiciel libre sous [GNU AGPL, version 3](../../LICENSE) : utilisez-le, au travail aussi,
+lisez-le, modifiez-le. Si vous proposez une version modifiée à d'autres, même par le réseau, vous en
+partagez le code source sous la même licence. Une [permission supplémentaire](../../LICENSE-EXCEPTION.md)
+couvre le Claude Agent SDK, qui garde sa propre licence.

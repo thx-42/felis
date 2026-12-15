@@ -7,7 +7,7 @@
     "fileMentionInvalid": "Un fichier mentionné n’existe pas dans ce workspace. Choisis-le dans la liste proposée par #.",
     "memberMentionInvalid": "Un membre mentionné n’est pas dans ce workspace. Choisis-le dans la liste proposée par @.",
     "memberNotFound": "Membre introuvable.",
-    "answeringAgentNotInRoom": "L’agent qui répond doit avoir accès au salon.",
+    "answeringAgentNotInRoom": "L’agent qui répond doit voir le salon et pouvoir y écrire.",
     "pageSendLength": "Une page envoie un texte de 1 à {{max}} caractères par felis.send(texte).",
     "noInterface": "Ce message n’a pas d’interface. Recharge le fil.",
     "messageNotFound": "Message introuvable.",
@@ -32,8 +32,9 @@
     "deleteManagersOnly": "Seuls ceux qui gèrent ce salon peuvent supprimer ce que d’autres y ont écrit.",
     "roomNoFiles": "Tu ne peux pas envoyer de fichiers dans ce salon.",
     "roomNoManage": "Tu ne peux pas modifier ce salon.",
-    "grantSubjectNotFound": "Une personne, un agent, un groupe ou un rôle de la liste n’existe pas dans ce workspace.",
-    "grantsLockOut": "Ces droits t’enlèveraient la possibilité de gérer ce salon : garde-la pour toi ou pour un groupe dont tu fais partie."
+    "grantSubjectNotFound": "Une personne, un agent ou un rôle de la liste n’existe pas dans ce workspace.",
+    "grantsLockOut": "Ces réglages t’enlèveraient la gestion de ce salon : garde-la pour toi ou pour un rôle que tu as.",
+    "grantSubjectAbove": "Tu ne peux pas changer les droits d’un rôle ou d’un membre placé plus haut que toi."
   },
   "cards": {
     "actionLine": "- {{key}} : {{value}}",

@@ -136,7 +136,8 @@
     "duplicateGroupNode": "El bloque {{node}} está en dos grupos.",
     "generic": "Este grafo no se puede guardar tal cual.",
     "more_one": "+ {{count}} otro",
-    "more_other": "+ {{count}} otros"
+    "more_other": "+ {{count}} otros",
+    "more_many": "+ {{count}} otros"
   },
   "forms": {
     "close": "Cerrar",

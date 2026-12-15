@@ -1,6 +1,7 @@
 import type {
   AgentChangeView,
   AgentHierarchy,
+  Org,
   SidebarMember,
 } from "@felis/shared";
 import { type FormEvent, useState } from "react";
@@ -9,6 +10,7 @@ import { AgentSelect } from "../picker/agent-select.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
+import { PlacementControls } from "./placement-controls.tsx";
 import { useAnswerChange, useSaveHierarchy } from "./queries.ts";
 
 const field = "input";
@@ -89,7 +91,7 @@ function HeartbeatFields({
   );
 }
 
-/** Heartbeat and the chief's approvals, the power-zone switches of the form. */
+/** Heartbeat and goals: the power-zone switches of the form. */
 function Rhythm({
   draft,
   setDraft,
@@ -99,13 +101,6 @@ function Rhythm({
 }) {
   const { t } = useTranslation("rooms");
   const beat = draft.heartbeat;
-  const approve = draft.manageReports?.approve;
-  const toggle = (key: "create" | "update" | "delete") =>
-    approve &&
-    setDraft({
-      ...draft,
-      manageReports: { approve: { ...approve, [key]: !approve[key] } },
-    });
   return (
     <>
       <label className="flex items-center gap-2 text-sm">
@@ -130,24 +125,6 @@ function Rhythm({
           type="checkbox"
           className="accent-accent"
           role="switch"
-          aria-checked={approve !== undefined}
-          checked={approve !== undefined}
-          onChange={() =>
-            setDraft({
-              ...draft,
-              manageReports: approve
-                ? null
-                : { approve: { create: true, update: true, delete: true } },
-            })
-          }
-        />
-        {t("org.manages")}
-      </label>
-      <label className="flex items-center gap-2 text-sm">
-        <input
-          type="checkbox"
-          className="accent-accent"
-          role="switch"
           aria-checked={draft.launchGoals}
           checked={draft.launchGoals}
           onChange={() =>
@@ -156,22 +133,6 @@ function Rhythm({
         />
         {t("org.launchGoals")}
       </label>
-      {approve ? (
-        <fieldset className="flex flex-col gap-1 pl-4 text-sm">
-          <legend className="label">{t("org.approvals")}</legend>
-          {(["create", "update", "delete"] as const).map((key) => (
-            <label key={key} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                className="accent-accent"
-                checked={approve[key]}
-                onChange={() => toggle(key)}
-              />
-              {t(`org.approve.${key}`)}
-            </label>
-          ))}
-        </fieldset>
-      ) : null}
     </>
   );
 }
@@ -181,6 +142,7 @@ export function AgentPanel({
   workspaceId,
   member,
   hierarchy,
+  org,
   members,
   changes,
   onClose,
@@ -188,6 +150,7 @@ export function AgentPanel({
   workspaceId: string;
   member: SidebarMember;
   hierarchy: AgentHierarchy;
+  org: Org;
   members: readonly SidebarMember[];
   changes: readonly AgentChangeView[];
   onClose: () => void;
@@ -201,7 +164,7 @@ export function AgentPanel({
     save.mutate(draft);
   };
   return (
-    <aside className="pop absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-96 flex-col gap-3 overflow-y-auto px-[18px] py-4">
+    <aside className="pop absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-96 max-w-[calc(100%-1.5rem)] flex-col gap-3 overflow-y-auto px-[18px] py-4">
       <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5">
         <h2 className="h2">{member.displayName}</h2>
         <button
@@ -213,6 +176,12 @@ export function AgentPanel({
           <CloseIcon />
         </button>
       </div>
+      <PlacementControls
+        workspaceId={workspaceId}
+        member={member}
+        org={org}
+        members={members}
+      />
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <MemberSelect
           label={t("org.directLine")}

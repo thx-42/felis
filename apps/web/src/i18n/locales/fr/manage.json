@@ -1,0 +1,201 @@
+{
+  "back": "Retour",
+  "name": "Nom",
+  "color": "Couleur",
+  "delete": "Supprimer",
+  "removeNamed": "Retirer {{name}}",
+  "leaves": "Quittera l’équipe {{team}}",
+  "workspaceTitle": "Paramètres du workspace",
+  "roomTitle": "Paramètres du salon",
+  "noRight": "Aucun de tes rôles ne permet de changer ce workspace.",
+  "sections": {
+    "general": "Général",
+    "members": "Membres",
+    "roles": "Rôles",
+    "providers": "Fournisseurs",
+    "computers": "Ordinateurs",
+    "mcp": "Outils (MCP)",
+    "sensors": "Capteurs",
+    "resources": "Ressources"
+  },
+  "general": {
+    "face": "Photo et couleur",
+    "locale": "Langue des agents",
+    "timezone": "Fuseau horaire",
+    "nameless": "Le workspace a besoin d’un nom.",
+    "noPhoto": "Choisis une photo, ou une autre icône."
+  },
+  "members": {
+    "search": "Chercher un nom ou un rôle",
+    "filter": "Filtrer",
+    "kind": {
+      "all": "Tous",
+      "human": "Humains",
+      "agent": "Agents"
+    },
+    "none": "Personne ne correspond.",
+    "leads": "{{role}}, chef",
+    "rolesOf": "Rôles de {{name}}",
+    "actions": "Actions pour {{name}}",
+    "also": "Aussi {{roles}}"
+  },
+  "roles": {
+    "new": "Nouveau",
+    "help": "Glisse un rôle pour changer son rang. Personne ne modifie plus haut que soi.",
+    "owner": "Propriétaire",
+    "ownerHint": "{{name}}, au-dessus de tous",
+    "everyone": "Tout le monde",
+    "everyoneHint": "Ceux sans rôle",
+    "none": "Sans rôle",
+    "count_one": "{{count}} membre",
+    "count_other": "{{count}} membres",
+    "led": "{{name}} dirige",
+    "up": "Monter d’un rang",
+    "down": "Descendre d’un rang",
+    "empty": "Aucun rôle pour l’instant. Un rôle donne des droits à des humains et à des agents, ou en fait une équipe."
+  },
+  "rights": {
+    "title": "Droits dans le workspace",
+    "notHeld": "Tu n’as pas ce droit",
+    "workspace": {
+      "name": "Gérer le workspace",
+      "hint": "Son nom, sa photo, ses fournisseurs"
+    },
+    "agents": {
+      "name": "Gérer les agents",
+      "hint": "Créer, modifier et supprimer ceux qui sont plus bas"
+    },
+    "roles": {
+      "name": "Gérer les rôles",
+      "hint": "Ceux placés plus bas, sans donner un droit qu’il n’a pas"
+    },
+    "rooms": {
+      "name": "Gérer tous les salons",
+      "hint": "Les voir et changer leurs paramètres, même privés"
+    }
+  },
+  "team": {
+    "title": "Équipe",
+    "is": "Ce rôle est une équipe",
+    "hint": "Un chef, et un cadre dans l’organigramme",
+    "busy": "{{name}} est déjà dans l’équipe {{team}}"
+  },
+  "chief": {
+    "label": "Chef",
+    "none": "Aucun agent",
+    "may": "Ce que {{name}} peut faire",
+    "create": "Créer un agent dans l’équipe",
+    "update": "Modifier ses agents",
+    "delete": "Supprimer ses agents",
+    "power": {
+      "alone": "Seul",
+      "ask": "Avec mon accord",
+      "no": "Non"
+    },
+    "others": "Les autres membres ne peuvent ni créer, ni modifier, ni supprimer un agent."
+  },
+  "reach": {
+    "title": "Agents que ce rôle peut modifier",
+    "chiefTitle": "Agents que {{name}} peut modifier comme chef",
+    "yes": "Oui",
+    "outside": "Pas dans l’équipe",
+    "same": "Même rang",
+    "above": "Plus haut : {{role}}"
+  },
+  "refusal": {
+    "teamLocked": "Équipe {{team}} verrouillée",
+    "roleLocked": "Équipe verrouillée",
+    "noRight": "Tu ne gères pas les rôles",
+    "self": "Pas pour toi-même",
+    "roleNotBelow": "Pas plus bas que toi",
+    "memberNotBelow": "{{name}} n’est pas plus bas que toi",
+    "rightNotHeld": "Donne un droit que tu n’as pas",
+    "teamNotBelow": "Équipe {{team}}, pas plus basse que toi"
+  },
+  "lock": {
+    "title": "Équipe verrouillée",
+    "close": "Verrouiller l’équipe",
+    "open": "Déverrouiller l’équipe",
+    "textChief": "Personne ne peut ajouter, modifier ou retirer un agent, même {{name}}. L’équipe continue de travailler.",
+    "text": "Personne ne peut ajouter, modifier ou retirer un agent. L’équipe continue de travailler."
+  },
+  "held": {
+    "title": "Tu ne peux pas changer ce rôle",
+    "rank": "Il n’est pas plus bas que le tien.",
+    "right": "Aucun de tes rôles ne gère les rôles."
+  },
+  "newRole": {
+    "title": "Nouveau rôle",
+    "submit": "Créer le rôle"
+  },
+  "deleteRole": {
+    "title": "Supprimer le rôle « {{name}} » ?",
+    "warning": "Ses membres restent dans le workspace. Les accès et les permissions donnés par ce rôle disparaissent."
+  },
+  "add": {
+    "label": "Ajouter…",
+    "human": "Humains",
+    "agent": "Agents",
+    "other": "Autre"
+  },
+  "room": {
+    "general": "Général",
+    "principal": "Agent principal",
+    "access": "Accès",
+    "permissions": "Permissions",
+    "delete": "Supprimer le salon",
+    "description": "Description",
+    "nameless": "Le salon a besoin d’un nom.",
+    "answererMute": "L’agent principal ne peut plus écrire ici : choisis-en un autre, ou rends-lui l’accès."
+  },
+  "principal": {
+    "help": "Il répond quand un message ne mentionne personne.",
+    "agents": "Un agent",
+    "teams": "Une équipe",
+    "noTeam": "Aucune équipe pour l’instant : un rôle en devient une dans les paramètres du workspace.",
+    "noChief": "Cette équipe n’a pas de chef",
+    "mute": "Ne peut pas écrire ici",
+    "outside": "N’a pas accès au salon",
+    "chiefAnswers": "{{name}} répond et répartit le travail"
+  },
+  "access": {
+    "open": {
+      "name": "Ouvert",
+      "hint": "Tout le workspace le voit"
+    },
+    "closed": {
+      "name": "Privé",
+      "hint": "Seulement ceux que tu choisis"
+    },
+    "who": "Qui peut entrer",
+    "everyoneHint": "Humains et agents du workspace, présents et à venir",
+    "ownerHint": "Propriétaire, voit tous les salons",
+    "unseen": "Ne le voit pas",
+    "manager": "Gère tous les salons",
+    "seen_one": "{{count}} sur {{total}} voit ce salon",
+    "seen_other": "{{count}} sur {{total}} voient ce salon"
+  },
+  "permissions": {
+    "help": "Gérer, c’est changer ces paramètres et effacer les messages des autres.",
+    "who": "Qui",
+    "write": "Écrire",
+    "upload": "Fichiers",
+    "manage": "Gérer",
+    "default": "Par défaut",
+    "owner": "Propriétaire, peut toujours tout",
+    "roles": "Rôles, les droits se cumulent",
+    "exceptions": "Exceptions, elles remplacent les droits des rôles",
+    "everyone": {
+      "name": "Tout le monde",
+      "hint": "Ceux sans rôle réglé ici"
+    },
+    "member": {
+      "name": "Tous les humains",
+      "hint": "Réglage d’avant les rôles"
+    },
+    "agent": {
+      "name": "Tous les agents",
+      "hint": "Réglage d’avant les rôles"
+    }
+  }
+}

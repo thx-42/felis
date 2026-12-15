@@ -16,6 +16,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
+import { assertMayChangeAgent, assertUnlocked } from "../roles/role-guard.ts";
 import { execute } from "./actions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
@@ -43,6 +44,18 @@ export function waitingRun(db: Database, threadId: string) {
 
 const pendingOf = (db: Database, runId: string) =>
   runCalls(db, runId).filter((row) => row.status === "pending");
+
+/**
+ * Calls still to decide, or approved by a human and still working: the run
+ * resumes after them all. A call running on its own (a delegation waiting on
+ * its sub-agent) does not hold it.
+ */
+const unfinishedOf = (db: Database, runId: string) =>
+  runCalls(db, runId).filter(
+    (row) =>
+      row.status === "pending" ||
+      (row.status === "running" && row.decidedBy !== null),
+  );
 
 /**
  * A human wrote in a thread where a run waits: the message answers its
@@ -118,9 +131,18 @@ async function grantTool(
 /** Records "always" and returns the waiting calls it answers. */
 async function grantAlways(
   db: Database,
-  job: { runId: string; agentMemberId: string; workspaceId: string },
-  row: { toolName: string; inputJson: unknown },
+  input: {
+    userId: string;
+    job: { runId: string; agentMemberId: string; workspaceId: string };
+    row: { toolName: string; inputJson: unknown };
+  },
 ) {
+  const { userId, job, row } = input;
+  // "Always" changes the agent: a locked team takes one yes at a time.
+  assertUnlocked(db, job.workspaceId, job.agentMemberId);
+  const seat = seatOf(db, job.agentMemberId);
+  if (!seat) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
+  assertMayChangeAgent(db, userId, seat.agentId);
   const pending = pendingOf(db, job.runId);
   if (isMcpToolName(row.toolName)) {
     await grantTool(db, job, row);
@@ -156,7 +178,9 @@ export async function decide(
     throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
   }
   const targets =
-    decision === "always" ? await grantAlways(db, job, row) : [row];
+    decision === "always"
+      ? await grantAlways(db, { userId: input.userId, job, row })
+      : [row];
   for (const target of targets) {
     const decided = decideCall(db, {
       id: target.id,
@@ -178,7 +202,9 @@ export async function decide(
       toolTouched(deps, job, target.id);
     }
   }
-  if (pendingOf(db, row.runId).length === 0) resume(row.runId);
+  // Another approval of this turn may still be running its tool: the last
+  // one to end resumes the run, once.
+  if (unfinishedOf(db, row.runId).length === 0) resume(row.runId);
 }
 
 /** The question that ends a thread, and the run waiting on it, if any. */

@@ -1,12 +1,17 @@
-import type { WorkflowGraph, WorkflowNodeType } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import type {
+  WorkflowGraph,
+  WorkflowNode,
+  WorkflowNodeType,
+} from "@felis/shared";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { workflowRun, workflowStep } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { graphHash } from "./workflow-hash.ts";
+import { finish } from "./workflow-outcome.ts";
 import {
   type Context,
-  finish,
   type NodeOutcome,
   runFrom,
   type WorkflowRunDeps,
@@ -19,11 +24,16 @@ import {
  */
 const resumable: readonly WorkflowNodeType[] = [
   "wait",
-  "agent",
   "quarantine",
   "if",
   "read_file",
 ];
+
+/** An agent re-runs only when it has no tools: nothing outside can be repeated. */
+function resumableNode(node: WorkflowNode): boolean {
+  if (node.type === "agent") return node.config.withTools === false;
+  return resumable.includes(node.type);
+}
 
 type StepRow = typeof workflowStep.$inferSelect;
 
@@ -42,6 +52,41 @@ export function unfinishedRuns(db: Database) {
     .from(workflowRun)
     .where(eq(workflowRun.status, "running"))
     .all();
+}
+
+/** A run from before the fingerprint existed is taken as unchanged. */
+function changedSinceStart(
+  db: Database,
+  input: { workflowRunId: string; graph: WorkflowGraph },
+): boolean {
+  const started = db
+    .select({ graphHash: workflowRun.graphHash })
+    .from(workflowRun)
+    .where(eq(workflowRun.id, input.workflowRunId))
+    .get()?.graphHash;
+  return !!started && started !== graphHash(input.graph);
+}
+
+/** Stops a run that cannot go on, and fails the steps it left open. */
+function interrupt(
+  db: Database,
+  workflowRunId: string,
+  error: string,
+  endedAt: Date,
+  nodeId?: string,
+): void {
+  db.update(workflowStep)
+    .set({ status: "failed", error, endedAt })
+    .where(
+      and(
+        eq(workflowStep.workflowRunId, workflowRunId),
+        nodeId
+          ? eq(workflowStep.nodeId, nodeId)
+          : inArray(workflowStep.status, ["running", "waiting"]),
+      ),
+    )
+    .run();
+  finish(db, workflowRunId, { status: "interrupted", error });
 }
 
 /**
@@ -65,6 +110,12 @@ export async function resumeWorkflow(
     .from(workflowStep)
     .where(eq(workflowStep.workflowRunId, input.workflowRunId))
     .all();
+  if (changedSinceStart(deps.db, input)) {
+    const locale = workspaceLocale(deps.db, input.workspaceId);
+    const error = translate(locale, "runs:errors.workflowChanged");
+    interrupt(deps.db, input.workflowRunId, error, now());
+    return { workflowRunId: input.workflowRunId, status: "failed" as const };
+  }
   const context: Context = {
     deps,
     now,
@@ -84,7 +135,7 @@ export async function resumeWorkflow(
     }
     const node = input.graph.nodes.find((entry) => entry.id === row.nodeId);
     const cut = row.status === "running" || row.status === "waiting";
-    if (cut && node && resumable.includes(node.type)) {
+    if (cut && node && resumableNode(node)) {
       context.resumedAt?.set(row.nodeId, row.startedAt);
       continue;
     }
@@ -92,17 +143,7 @@ export async function resumeWorkflow(
     const error = translate(locale, "runs:errors.workflowCut", {
       node: node?.label ?? row.nodeId,
     });
-    deps.db
-      .update(workflowStep)
-      .set({ status: "failed", error, endedAt: now() })
-      .where(
-        and(
-          eq(workflowStep.workflowRunId, input.workflowRunId),
-          eq(workflowStep.nodeId, row.nodeId),
-        ),
-      )
-      .run();
-    finish(deps.db, input.workflowRunId, { status: "interrupted", error });
+    interrupt(deps.db, input.workflowRunId, error, now(), row.nodeId);
     return { workflowRunId: input.workflowRunId, status: "failed" as const };
   }
   return runFrom(context, input.triggerNodeId);

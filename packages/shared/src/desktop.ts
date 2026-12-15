@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { type Channel, channelSchema, highlightSchema } from "./update.ts";
 import {
   type LocalDictationModel,
   type LocalVoiceModel,
@@ -114,12 +115,16 @@ export const updateStateSchema = z.object({
   arch: z.string(),
   /** Built by the release, with our key inside: it can update itself. */
   updatable: z.boolean(),
+  /** This Mac's own instance is open: both are updated together, from its pages. */
+  withInstance: z.boolean(),
   /** Install a ready update when the app quits. */
   auto: z.boolean(),
+  channel: channelSchema,
   next: z
     .object({
       version: z.string(),
-      notes: z.string(),
+      /** What it brings, as its signed manifest says. */
+      highlights: z.array(highlightSchema),
       state: z.enum(["downloading", "ready", "failed"]),
     })
     .nullable(),
@@ -178,6 +183,7 @@ export type FelisDesktop = {
   /** Installs the ready update and restarts the app. */
   restartToUpdate(): Promise<void>;
   setAutoUpdate(auto: boolean): Promise<UpdateState>;
+  setUpdateChannel(channel: Channel): Promise<UpdateState>;
   onUpdate(listener: (state: UpdateState) => void): () => void;
   /** ⌥Space, anywhere on the Mac: start dictating, or send what was said. */
   onDictate(listener: () => void): () => void;
@@ -188,3 +194,35 @@ export type FelisDesktop = {
   /** The password changed in the settings: the app signs in with it now. */
   rememberPassword(password: string): Promise<void>;
 };
+
+/** What the Mac knows that the instance does not, for the menu-bar panel. */
+export const panelMacSchema = z.object({
+  host: z.string(),
+  /** Folders of this Mac opened to the agents. */
+  folders: z.number().int().nonnegative(),
+  /** The agent using the Mac's screen now. */
+  screen: z
+    .object({
+      agent: z.string(),
+      /** The one app it may use, or null for the whole screen. */
+      app: z.string().nullable(),
+      startedAt: z.number(),
+    })
+    .nullable(),
+});
+
+/** `window.felisPanel`: the panel's page asks the Mac app (D-253). */
+export type FelisPanel = {
+  state(): Promise<z.infer<typeof panelMacSchema>>;
+  stopScreen(): Promise<void>;
+  /** Brings the app's window forward, on this page of the instance if given. */
+  open(path?: string): Promise<void>;
+  /** The same short menu as a right click on the icon. */
+  menu(): Promise<void>;
+  /** The page's height, so the window fits it. */
+  resize(height: number): Promise<void>;
+  /** The page shows: the app stops waiting and drops its fallback screen. */
+  ready(): Promise<void>;
+};
+
+export type PanelMac = z.infer<typeof panelMacSchema>;

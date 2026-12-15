@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# One agent's desktop, as its user, only once something needs a screen (D-242).
+#
+#   felis-desktop          starts it if needed, returns once it answers
+#   felis-desktop run      the desktop itself, in the foreground
+#
+# The display asks for the seat's cookie and VNC listens on a socket in the
+# seat's own folder: another agent of this computer reaches neither.
+set -eu
+
+run=/run/felis/$FELIS_SEAT
+
+# Runs a probe until it succeeds, for 20 seconds at most.
+await() {
+  attempt=0
+  until "$@" >/dev/null 2>&1; do
+    attempt=$((attempt + 1))
+    if [ "$attempt" -ge 100 ]; then
+      echo "The desktop did not start after 20 seconds" >&2
+      exit 1
+    fi
+    sleep 0.2
+  done
+}
+
+if [ "${1:-}" != run ]; then
+  if xdpyinfo >/dev/null 2>&1; then exit 0; fi
+  setsid -f felis-desktop run </dev/null >"$run/desktop.log" 2>&1
+  # Its first terminal too: coming later, it would cover what the caller opens.
+  await xdotool search --onlyvisible --class lxterminal
+  exit 0
+fi
+
+# Held by this script alone (9>&- below), so it ends with the desktop.
+exec 9>"$run/lock"
+flock -n 9 || exit 0
+
+cleanup() {
+  trap - TERM INT EXIT
+  # shellcheck disable=SC2046
+  kill $(jobs -p) 2>/dev/null || true
+  wait || true
+}
+trap cleanup EXIT
+trap 'exit 0' TERM INT
+
+rm -f "$XAUTHORITY" "$run/vnc.sock" "/tmp/.X${DISPLAY#:}-lock" "/tmp/.X11-unix/X${DISPLAY#:}"
+xauth -q add "$DISPLAY" . "$(mcookie)" 9>&-
+# The seat's MCP browser reads it too, through the seat's group.
+chmod 640 "$XAUTHORITY"
+
+Xvfb "$DISPLAY" -screen 0 1280x800x24 -nolisten tcp -auth "$XAUTHORITY" 9>&- &
+xvfb_pid=$!
+attempt=0
+until xdpyinfo >/dev/null 2>&1; do
+  attempt=$((attempt + 1))
+  if [ "$attempt" -ge 100 ]; then
+    echo "Xvfb did not answer on display $DISPLAY after 20 seconds" >&2
+    exit 1
+  fi
+  sleep 0.2
+done
+
+hsetroot -fill /usr/share/felis/wallpaper.png 9>&-
+
+# Openbox comes back whenever it exits.
+(
+  trap 'kill "${openbox_pid:-}" 2>/dev/null || true; exit 0' TERM INT
+  while :; do
+    openbox &
+    openbox_pid=$!
+    wait "$openbox_pid" || true
+    sleep 0.5
+  done
+) 9>&- &
+
+# The dock: launchers, open windows, clock.
+tint2 9>&- &
+
+# A terminal to start with; the desktop's right-click menu opens the others.
+(cd "$HOME" && exec lxterminal --geometry=110x32) 9>&- &
+
+# So does the screen's relay, or the desktop would run on with no way to see it.
+(
+  trap 'kill "${vnc_pid:-}" 2>/dev/null || true; exit 0' TERM INT
+  while :; do
+    rm -f "$run/vnc.sock"
+    x11vnc -display "$DISPLAY" -auth "$XAUTHORITY" -rfbport 0 \
+      -unixsock "$run/vnc.sock" -forever -shared -nopw -noxdamage &
+    vnc_pid=$!
+    wait "$vnc_pid" || true
+    sleep 0.5
+  done
+) 9>&- &
+
+wait "$xvfb_pid"

@@ -1,9 +1,10 @@
 import type { AgentMcp } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { assertUnlocked } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
 import { officialServers } from "./officials.ts";
 import { addServers, listServers } from "./store.ts";
@@ -24,6 +25,7 @@ export function workspaceAgents(db: Database, workspaceId: string) {
         and(
           eq(member.workspaceId, workspaceId),
           eq(agent.workspaceId, workspaceId),
+          isNull(agent.retiredAt),
         ),
       )
       .orderBy(asc(agent.id))
@@ -68,6 +70,7 @@ export async function setGrants(
     (row) => row.memberId === input.memberId,
   );
   if (!found) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
+  assertUnlocked(db, input.workspaceId, input.memberId);
   const known = new Set(
     listServers(db, input.workspaceId).map((server) => server.name),
   );

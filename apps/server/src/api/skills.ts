@@ -131,7 +131,7 @@ async function restore(
   const { workspaceId, memberId } = workspaceOf(db, context);
   const name = routeName(context);
   const revision = skillRevisionById(db, workspaceId, name, input.revisionId);
-  if (!revision || revision.action === "delete") {
+  if (!revision) {
     throw new AppError("NOT_FOUND", "skills:errors.revisionNotFound", {
       params: { name, revisionId: input.revisionId },
     });

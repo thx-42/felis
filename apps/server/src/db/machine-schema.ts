@@ -60,6 +60,11 @@ export const machine = sqliteTable("machine", {
   currency: text("currency"),
   /** The disk image of an asleep server, deleted once it is awake again. */
   imageId: text("image_id"),
+  /**
+   * An image from an earlier sleep whose deletion failed: it no longer holds
+   * the server's work, and is cleaned once a fresh one exists.
+   */
+  staleImageId: text("stale_image_id"),
   /** Kept for felis itself, never given to a project (D-138). */
   reservedMemoryBytes: integer("reserved_memory_bytes")
     .notNull()

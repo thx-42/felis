@@ -1,18 +1,24 @@
 {
   "title": "Ordinateur",
   "unavailable": "Aucun spawner n’est configuré sur cette instance.",
-  "showScreen": "Voir son écran",
-  "statusLine": {
-    "using": "Utilise un ordinateur en ce moment",
-    "waiting": "Attend qu’un ordinateur se libère",
-    "idle": "N’utilise pas d’ordinateur en ce moment"
-  },
   "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
   "state": {
-    "absent": "Pas encore allumé : il démarre à la première action de l’agent",
-    "stopped": "Éteint · ses fichiers sont conservés",
-    "running": "Allumé",
-    "error": "En erreur : réinitialise-le"
+    "on": "Allumé",
+    "asleep": "Dort",
+    "asleepSince": "Dort depuis {{time}}",
+    "awake": "Réveillé",
+    "browser": "Navigateur",
+    "terminal": "Terminal",
+    "waiting": "Attend une place",
+    "waking": "Se réveille",
+    "held": "Tu as la main",
+    "error": "En erreur"
+  },
+  "actions": {
+    "wake": "Réveiller",
+    "sleep": "Endormir",
+    "see": "Voir l’écran",
+    "configure": "Configurer"
   },
   "access": {
     "title": "Permissions",
@@ -26,29 +32,25 @@
       "hint": "Demander : chaque commande et chaque écriture attend ton accord. Il lit sans demander."
     }
   },
-  "power": {
-    "start": "Allumer",
-    "stop": "Éteindre",
-    "reset": "Réinitialiser…",
-    "resetConfirm": "Réinitialiser l’ordinateur ? Ses fichiers seront effacés."
-  },
   "panel": {
-    "title": "{{computer}} · utilisé par {{name}}",
-    "computerTitle": "Écran de {{name}}",
     "screenLabel": "Écran de l’ordinateur",
-    "held": "Tu as la main · {{name}} est en pause",
+    "tabs": "Agents de cet ordinateur",
+    "held": "Tu as la main · {{name}} est en pause.",
     "heldHint": "Tes saisies ne vont pas au modèle. Les comptes que tu ouvres restent connectés : l’agent pourra s’en servir.",
-    "state": {
-      "absent": "pas encore allumé",
-      "stopped": "éteint",
-      "running": "en direct",
-      "error": "en erreur"
-    },
     "fullscreen": "Plein écran",
     "take": "Prendre la main",
     "give": "Rendre la main",
     "close": "Fermer l’écran",
-    "idleTitle": "{{computer}} · {{name}} n’est pas dessus en ce moment"
+    "asleep": "{{name}} dort",
+    "since": "Depuis {{time}}.",
+    "kept": "Ses fichiers et ses connexions sont gardés.",
+    "neverCame": "Cet agent n’est pas encore venu dans cet ordinateur.",
+    "waking": "{{name}} se réveille",
+    "waiting": "{{name}} attend une place",
+    "waitingHint_one": "{{names}} travaille déjà ici.",
+    "waitingHint_many": "{{names}} travaillent déjà ici.",
+    "waitingHint_other": "{{names}} travaillent déjà ici.",
+    "none": "Cet agent n’a pas d’ordinateur."
   },
   "screen": {
     "connecting": "Connexion à l’écran…",
@@ -58,38 +60,56 @@
   },
   "computers": {
     "title": "Ordinateurs",
-    "titleNamed": "Ordinateurs · {{name}}",
-    "add": "Ajouter un ordinateur",
+    "add": "Ajouter",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
-    "free": "Libre",
-    "usedBy": "Utilisé par {{name}}",
-    "takenOver": "Pris en main par un humain",
-    "waiting": "En attente : {{names}}",
-    "states": {
-      "running": "Allumé",
-      "stopped": "Éteint",
-      "absent": "Absent",
-      "error": "En erreur"
-    },
-    "screen": "Écran",
-    "start": "Démarrer",
-    "stop": "Arrêter",
-    "rename": "Renommer",
-    "remove": "Supprimer",
-    "removeConfirm": "Supprimer « {{name}} » ? Ses fichiers seront effacés.",
-    "save": "Enregistrer",
-    "cancel": "Annuler",
-    "namePlaceholder": "Nom de l’ordinateur",
-    "allowed": "Agents autorisés",
-    "allowedLegend": "Agents autorisés à utiliser {{name}}",
     "nobody": "Aucun agent ne peut s’en servir."
+  },
+  "dialog": {
+    "new": "Nouvel ordinateur",
+    "name": "Nom",
+    "memory": "Mémoire",
+    "places_one": "Environ {{count}} navigateur à la fois",
+    "places_many": "Environ {{count}} navigateurs à la fois",
+    "places_other": "Environ {{count}} navigateurs à la fois",
+    "nap": "S’endort après",
+    "never": "Jamais",
+    "agents": "Agents",
+    "noAgents": "Ce workspace n’a pas encore d’agent.",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "create": "Ajouter",
+    "remove": "Supprimer",
+    "removeTitle": "Supprimer {{name}} ?",
+    "removeHint": "Ses fichiers et les connexions de ses agents seront effacés. C’est définitif.",
+    "keep": "Garder"
+  },
+  "usage": {
+    "title": "Qui s’en sert le plus",
+    "metric": "Mesure",
+    "time": "Temps",
+    "memory": "Mémoire",
+    "cpu": "Calcul",
+    "period": "Période",
+    "week": "7 jours",
+    "month": "4 semaines",
+    "everyone": "Tous les agents",
+    "unit": "d’ordinateur",
+    "today": "auj.",
+    "empty": "Les chiffres arrivent dès qu’un agent se sert d’un ordinateur.",
+    "first": "L’agent qui s’en sert le plus",
+    "rank_one": "Numéro {{rank}} sur {{count}} agent",
+    "rank_many": "Numéro {{rank}} sur {{count}} agents",
+    "rank_other": "Numéro {{rank}} sur {{count}} agents",
+    "unused": "Pas d’ordinateur sur cette période"
   },
   "agent": {
     "legend": "Ordinateurs que {{name}} peut utiliser",
     "hint": "Un ordinateur coché donne à l’agent son terminal, son navigateur et son écran. Sans aucun, il n’a rien de tout cela.",
     "none": "{{name}} n’a aucun ordinateur : ni terminal, ni navigateur, ni écran.",
     "some": "{{name}} peut utiliser : {{list}}.",
-    "first": "Créer un ordinateur et le lui donner"
+    "first": "Créer un ordinateur et le lui donner",
+    "own": "Son ordinateur"
   }
 }

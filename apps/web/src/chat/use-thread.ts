@@ -5,25 +5,37 @@ import {
   runStartedSchema,
   type ThreadState,
   type ToolDecision,
-  threadStateSchema,
   type WorkspaceEvent,
   workspaceEventSchema,
   z,
 } from "@felis/shared";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../lib/api.ts";
 import type { SendOptions } from "./send-flow.tsx";
-import { applyEvent, catchUp } from "./thread-reducer.ts";
+import { threadQuery } from "./thread-query.ts";
+import { applyEvent, awaited, catchUp } from "./thread-reducer.ts";
 
 const okSchema = z.object({ ok: z.literal(true) });
 
-function threadKey(threadId: string) {
-  return ["thread", threadId] as const;
-}
+/** How long a reload waits for the rest of a burst of events. */
+const reloadDelayMs = 150;
+
+const threadKey = (threadId: string) => threadQuery(threadId).queryKey;
 
 function encoded(value: string): string {
   return encodeURIComponent(value);
+}
+
+function parseEvent(raw: string): WorkspaceEvent | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+  const event = workspaceEventSchema.safeParse(parsed);
+  return event.success ? event.data : undefined;
 }
 
 function useWorkspaceEvents(
@@ -34,37 +46,61 @@ function useWorkspaceEvents(
   receivedRef: { current: WorkspaceEvent[] },
 ) {
   const queryClient = useQueryClient();
+  const threadIdRef = useRef(threadId);
+  threadIdRef.current = threadId;
   useEffect(() => {
     if (!loaded) return;
-    const key = threadKey(threadId);
+    const timers = new Map<string, ReturnType<typeof setTimeout>>();
+    const invalidateSoon = (name: string, queryKey: readonly unknown[]) => {
+      if (timers.has(name)) return;
+      timers.set(
+        name,
+        setTimeout(() => {
+          timers.delete(name);
+          void queryClient.invalidateQueries({ queryKey });
+        }, reloadDelayMs),
+      );
+    };
     const after = cursorRef.current?.cursor ?? 0;
     const url = `/api/workspaces/${encoded(workspaceId)}/events?after=${after}`;
     const source = new EventSource(url);
-    source.onmessage = (message) => {
-      const event = workspaceEventSchema.safeParse(JSON.parse(message.data));
-      if (!event.success) return;
-      receivedRef.current.push(event.data);
-      if (event.data.type === "computer.updated") {
-        void queryClient.invalidateQueries({ queryKey: ["computer"] });
-      }
-      if (event.data.type === "goal.changed") {
-        void queryClient.invalidateQueries({ queryKey: ["goal"] });
-      }
-      if (event.data.type === "message.created") {
-        void queryClient.invalidateQueries({ queryKey: ["agent-talks"] });
-      }
-      const current = queryClient.getQueryData<ThreadState>(key);
-      if (current === undefined) return;
-      const result = applyEvent(current, threadId, event.data);
-      if (result.state !== current) {
-        queryClient.setQueryData(key, result.state);
-      }
-      if (result.stale) {
-        void queryClient.invalidateQueries({ queryKey: key });
+    let hadError = false;
+    source.onopen = () => {
+      if (!hadError) return;
+      hadError = false;
+      const activeId = threadIdRef.current;
+      invalidateSoon(`thread:${activeId}`, threadKey(activeId));
+    };
+    source.onerror = () => {
+      hadError = true;
+      if (source.readyState === EventSource.CLOSED) {
+        void queryClient.invalidateQueries({ queryKey: ["me"] });
       }
     };
-    return () => source.close();
-  }, [loaded, workspaceId, threadId, cursorRef, receivedRef, queryClient]);
+    source.onmessage = (message) => {
+      const data = parseEvent(message.data);
+      if (data === undefined) return;
+      const activeId = threadIdRef.current;
+      const key = threadKey(activeId);
+      const loading = queryClient.isFetching({ queryKey: key, exact: true });
+      if (awaited(data, activeId, loading > 0)) receivedRef.current.push(data);
+      if (data.type === "computer.updated")
+        invalidateSoon("computer", ["computer"]);
+      if (data.type === "goal.changed") invalidateSoon("goal", ["goal"]);
+      if (data.type === "message.created")
+        invalidateSoon("talks", ["agent-talks"]);
+      const current = queryClient.getQueryData<ThreadState>(key);
+      if (current === undefined) return;
+      const result = applyEvent(current, activeId, data);
+      if (result.state !== current) queryClient.setQueryData(key, result.state);
+      if (result.stale) invalidateSoon(`thread:${activeId}`, key);
+    };
+    return () => {
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
+      source.close();
+    };
+  }, [loaded, workspaceId, cursorRef, receivedRef, queryClient]);
 }
 
 function useMarkRead(lastMessageId: string | undefined, threadId: string) {
@@ -107,35 +143,8 @@ function useQuestion(threadId: string) {
   };
 }
 
-/**
- * Loads a thread and keeps it live through the workspace event stream.
- * Stale events trigger a reload so messages the event only names are fetched.
- */
-export function useThread(workspaceId: string, threadId: string) {
+function useThreadActions(threadId: string) {
   const queryClient = useQueryClient();
-  const receivedRef = useRef<WorkspaceEvent[]>([]);
-  const query = useQuery({
-    queryKey: threadKey(threadId),
-    queryFn: async () => {
-      const url = `/api/threads/${encoded(threadId)}/messages`;
-      const snapshot = await api(url, threadStateSchema);
-      receivedRef.current = receivedRef.current.filter(
-        (event) => event.seq > snapshot.cursor,
-      );
-      return catchUp(snapshot, threadId, receivedRef.current);
-    },
-  });
-
-  const cursorRef = useRef<ThreadState | undefined>(query.data);
-  cursorRef.current = query.data;
-  useWorkspaceEvents(
-    workspaceId,
-    threadId,
-    cursorRef,
-    query.data !== undefined,
-    receivedRef,
-  );
-  useMarkRead(query.data?.messages.at(-1)?.id, threadId);
 
   async function post(
     bodyMd: string,
@@ -169,15 +178,49 @@ export function useThread(workspaceId: string, threadId: string) {
     await queryClient.invalidateQueries({ queryKey: threadKey(threadId) });
   }
 
+  return { post, cancel, retry, decide };
+}
+
+/**
+ * Loads a thread and keeps it live through the workspace event stream.
+ * Stale events trigger a reload so messages the event only names are fetched.
+ */
+export function useThread(workspaceId: string, threadId: string) {
+  const receivedRef = useRef<WorkspaceEvent[]>([]);
+  const query = useQuery({
+    queryKey: threadKey(threadId),
+    queryFn: async () => {
+      const snapshot = await threadQuery(threadId).queryFn();
+      receivedRef.current = receivedRef.current.filter(
+        (event) => event.seq > snapshot.cursor,
+      );
+      return catchUp(snapshot, threadId, receivedRef.current);
+    },
+  });
+
+  const [readyWorkspace, setReadyWorkspace] = useState<string | undefined>(
+    undefined,
+  );
+  useEffect(() => {
+    if (query.data !== undefined) setReadyWorkspace(workspaceId);
+  }, [query.data, workspaceId]);
+  const cursorRef = useRef<ThreadState | undefined>(query.data);
+  cursorRef.current = query.data;
+  useWorkspaceEvents(
+    workspaceId,
+    threadId,
+    cursorRef,
+    query.data !== undefined || readyWorkspace === workspaceId,
+    receivedRef,
+  );
+  useMarkRead(query.data?.messages.at(-1)?.id, threadId);
+
   return {
     state: query.data,
     error: query.error,
     isPending: query.isPending,
     refetch: query.refetch,
-    post,
-    cancel,
-    retry,
-    decide,
+    ...useThreadActions(threadId),
     ...useQuestion(threadId),
   };
 }

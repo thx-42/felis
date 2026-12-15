@@ -4,7 +4,7 @@ import type {
   CardDetail,
   Locale,
 } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { agent, agentGroup, handle, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -51,7 +51,12 @@ export function groupOf(where: BoardWhere, raw: string) {
       chiefMemberId: agentGroup.chiefMemberId,
     })
     .from(agentGroup)
-    .where(eq(agentGroup.workspaceId, where.workspaceId))
+    .where(
+      and(
+        eq(agentGroup.workspaceId, where.workspaceId),
+        eq(agentGroup.team, true),
+      ),
+    )
     .all();
   const found = groups.find(
     (row) => row.name.toLowerCase() === name.toLowerCase(),

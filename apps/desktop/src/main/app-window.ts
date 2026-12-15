@@ -1,9 +1,11 @@
 import { join } from "node:path";
-import { BaseWindow, session, WebContentsView } from "electron";
+import { BaseWindow, ipcMain, session, WebContentsView } from "electron";
 import { z } from "zod";
 import { guardNavigation, prepareSession } from "./instance-session.ts";
+import { stripDragChannels } from "./strip-status.ts";
 
 const pointSchema = z.object({ x: z.number(), y: z.number() });
+const deltaSchema = z.tuple([z.number().finite(), z.number().finite()]);
 
 /** Height of the strip above the instance, with the window buttons. */
 const stripHeight = 30;
@@ -58,6 +60,32 @@ export class AppWindow {
     void this.strip.webContents.loadFile(page("strip"));
     this.window.on("resize", () => this.layout());
     this.layout();
+    this.#followStrip();
+  }
+
+  /** The strip drags and zooms the window: the system's drag regions fail on recent macOS. */
+  #followStrip(): void {
+    const fromStrip = (event: { sender: unknown }) =>
+      event.sender === this.strip.webContents;
+    let origin: [number, number] = [0, 0];
+    ipcMain.on(stripDragChannels.start, (event) => {
+      if (fromStrip(event))
+        origin = this.window.getPosition() as [number, number];
+    });
+    ipcMain.on(stripDragChannels.move, (event, ...delta: unknown[]) => {
+      const moved = deltaSchema.safeParse(delta);
+      if (!fromStrip(event) || !moved.success) return;
+      const [dx, dy] = moved.data;
+      this.window.setPosition(
+        Math.round(origin[0] + dx),
+        Math.round(origin[1] + dy),
+      );
+    });
+    ipcMain.on(stripDragChannels.zoom, (event) => {
+      if (!fromStrip(event)) return;
+      if (this.window.isMaximized()) this.window.unmaximize();
+      else this.window.maximize();
+    });
   }
 
   layout(): void {

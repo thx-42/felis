@@ -29,7 +29,11 @@ export async function gateDanger(
 ): Promise<Gated> {
   if (!call.risky || call.verdict !== "allow") return { verdict: call.verdict };
   const entered = enteredRun(deps.db, job);
-  if (entered.outside.length === 0 && !entered.noHuman) {
+  if (
+    entered.outside.length === 0 &&
+    !entered.noHuman &&
+    entered.provenanceKnown
+  ) {
     return { verdict: call.verdict };
   }
   const locale = workspaceLocale(deps.db, job.workspaceId);

@@ -4,6 +4,7 @@ import {
   answered,
   button,
   gone,
+  openAgentPage,
   openAgentsSpace,
   openWorkspace,
   picks,
@@ -125,6 +126,32 @@ async function keepsASpaceOfOnesOwn(world: World): Promise<void> {
   await gone(mine);
 }
 
+/** Deleted from its page, gone from the lists, then taken back. */
+async function deletesAnAgent(world: World): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await openAgentPage(page, "nouveau");
+  await button(page, "Supprimer l’agent").click();
+  const dialog = page.getByRole("dialog", { name: /^Supprimer / });
+  await shot(page, "delete-agent");
+  await button(dialog, "Supprimer").click();
+  await page.waitForURL(/\/agents$/);
+  const card = page.getByRole("link", { name: /@nouveau/ });
+  await gone(card);
+  await shot(page, "delete-agent-gone");
+  await openWorkspace(page);
+  await page.waitForURL(/\/w\//);
+  const home = new URL(page.url()).pathname.split("/")[2] ?? "";
+  await page.goto(`${world.server.origin}/w/${home}/org`);
+  const line = page.locator("p").filter({ hasText: /^Retrait de .+appliqué/ });
+  await line.first().waitFor();
+  await shot(page, "delete-agent-history");
+  await button(line.first(), "Annuler").click();
+  await gone(line);
+  await openAgentsSpace(page);
+  await card.first().waitFor();
+}
+
 export function personalSteps(world: () => World): void {
   test("slice 9: a space of one's own, outside the workspaces", () =>
     keepsASpaceOfOnesOwn(world()));
@@ -132,4 +159,6 @@ export function personalSteps(world: () => World): void {
     givesUpACreation(world()));
   test("slice 9: a personal agent follows its human", () =>
     takesAPersonalAgentAlong(world()));
+  test("an agent deleted from its page, then taken back", () =>
+    deletesAnAgent(world()));
 }

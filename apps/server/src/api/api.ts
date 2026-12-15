@@ -18,6 +18,7 @@ import type { CodexPool } from "../providers/codex/pool.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
+import type { Updates } from "../updates/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { agendaRoutes } from "./agenda.ts";
 import { agentBannerRoutes } from "./agent-banner.ts";
@@ -51,11 +52,13 @@ import { mcpCardRoutes } from "./mcp-card.ts";
 import { memoryRoutes } from "./memory.ts";
 import { muteRoutes } from "./mute.ts";
 import { orgRoutes } from "./org.ts";
+import { panelRoutes } from "./panel.ts";
 import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
 import { projectRoutes } from "./projects.ts";
 import { providerRoutes } from "./providers.ts";
 import { pushRoutes } from "./push.ts";
+import { roleRoutes } from "./roles.ts";
 import { roomRoutes } from "./rooms.ts";
 import { runRoutes } from "./runs.ts";
 import { safeRoutes } from "./safe.ts";
@@ -66,6 +69,7 @@ import { skillRoutes } from "./skills.ts";
 import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
+import { updateRoutes } from "./updates.ts";
 import {
   vmAccountRoutes,
   vmMachineRoutes,
@@ -107,6 +111,8 @@ export type ApiDeps = {
   googleFetch?: typeof fetch | undefined;
   /** A project's pages, on their own origin (D-170). */
   preview?: Preview | undefined;
+  /** felis's own updates (D-237). */
+  updates?: Updates | undefined;
 };
 
 /** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
@@ -131,12 +137,19 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", boardRoutes(deps.db, deps.runs))
     .route("/", goalRoutes(deps));
 
-/** The pairing route exists only when a computer can pair (D-174). */
-function withPairing(
+/** Where each agent stands, its teams, and everyone's roles (D-131, D-244). */
+const peopleRoutes = ({ db, runs }: ApiDeps) =>
+  new Hono<SessionEnv>()
+    .route("/", hierarchyRoutes(db))
+    .route("/", orgRoutes(db))
+    .route("/", roleRoutes(db, runs));
+
+/** Pairing and updates: only for a server that can do them (D-174, D-237). */
+function mountOptional(
   routes: Hono<SessionEnv>,
-  db: Database,
-  pairing: Pick<DevicePairing, "open"> | undefined,
+  { db, pairing, updates }: ApiDeps,
 ) {
+  if (updates) routes.route("/", updateRoutes(db, updates));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   return routes;
 }
@@ -183,26 +196,26 @@ export function apiRoutes(
     .route("/", uiActionRoutes(db, runs))
     .route("/", workflowRoutes(db, deps.workflows))
     .route("/", agentTalkRoutes(db))
-    .route("/", hierarchyRoutes(db))
-    .route("/", orgRoutes(db))
+    .route("/", peopleRoutes(deps))
     .route("/", taskRoutes(deps))
     .route("/", agendaRoutes(db))
+    .route("/", panelRoutes(deps))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
     .route("/", libraryRoutes(db, dataDir))
-    .route("/", artifactRoutes(db, deps.artifactKey, dataDir))
+    .route("/", artifactRoutes(db, deps.artifactKey, dataDir, runs))
     .route("/", artifactCommentRoutes(db, runs))
     .route("/", artifactProblemRoutes(db, runs))
     .route("/", artifactEditRoutes(db))
-    .route("/", agentChangeRoutes(db, dataDir))
+    .route("/", agentChangeRoutes(db, vault, dataDir))
     .route("/", fileRoutes(db, dataDir))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.vault, deps.computers))
-    .route("/", workspaceComputerRoutes(db, deps.computers))
+    .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
     .route("/", limitRoutes(db));
   mountProviders(routes, deps, claude);
-  return withPairing(routes, db, deps.pairing);
+  return mountOptional(routes, deps);
 }

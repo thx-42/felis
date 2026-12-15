@@ -1,5 +1,5 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { apiKeyPresetSchema, type Locale } from "@felis/shared";
+import { apiKeyPresetSchema, type Locale, type RunUsage } from "@felis/shared";
 import { generateText, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -82,6 +82,16 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
   };
 }
 
+/**
+ * An OpenAI-compatible endpoint is only asked for "some JSON": the schema is
+ * not sent with the request, so the model reads it in its instructions.
+ */
+function answerFormat({ schema, locale }: Asker): string {
+  return translate(locale, "runs:model.jsonAnswer", {
+    schema: JSON.stringify(z.toJSONSchema(schema)),
+  });
+}
+
 async function withApiKey(asker: Asker): Promise<unknown> {
   const { deps, source } = asker;
   const preset = apiKeyPresetSchema.parse(source.preset);
@@ -95,7 +105,7 @@ async function withApiKey(asker: Asker): Promise<unknown> {
       // No thread here: the agent is the stable session OpenCode Go asks for.
       headers: conversationHeaders(preset, asker.agentMemberId),
     }),
-    instructions: asker.instructions,
+    instructions: `${asker.instructions}\n\n${answerFormat(asker)}`,
     messages: [{ role: "user", content: asker.message }],
     output: Output.object({ schema: asker.schema }),
     abortSignal: asker.signal,
@@ -108,7 +118,10 @@ async function withClaude(asker: Asker): Promise<unknown> {
   const { deps, source, locale } = asker;
   const controller = new AbortController();
   const stop = () => controller.abort(asker.signal.reason);
-  asker.signal.addEventListener("abort", stop, { once: true });
+  if (asker.signal.aborted) controller.abort(asker.signal.reason);
+  else asker.signal.addEventListener("abort", stop, { once: true });
+  asker.signal.throwIfAborted();
+  let usage: RunUsage | undefined;
   try {
     const options = await claudeOptions(deps, {
       source,
@@ -150,16 +163,24 @@ async function withClaude(asker: Asker): Promise<unknown> {
       },
     });
     const ignore = () => undefined;
-    const usage = await followClaude(
+    usage = await followClaude(
       keepOutput(turn),
-      { text: ignore, tool: ignore, session: ignore, rateLimit: ignore },
+      {
+        text: ignore,
+        tool: ignore,
+        session: ignore,
+        rateLimit: ignore,
+        usage: (reported) => {
+          usage = reported;
+        },
+      },
       asker.timeZone,
       locale,
     );
-    recordProviderUsage(deps.db, asker.named.id, usage);
     return output;
   } finally {
     asker.signal.removeEventListener("abort", stop);
+    recordProviderUsage(deps.db, asker.named.id, usage);
   }
 }
 
@@ -167,7 +188,8 @@ async function withCodex(asker: Asker): Promise<unknown> {
   const { deps, source } = asker;
   const pool = deps.codex;
   if (!pool) throw new AppError("NO_CODEX", "runs:errors.noCodex");
-  const link = await pool.acquire(source.id);
+  const link = await pool.acquire(source.id, asker.signal);
+  let usage: RunUsage | undefined;
   try {
     const started = await link.rpc.request(
       "thread/start",
@@ -181,9 +203,10 @@ async function withCodex(asker: Asker): Promise<unknown> {
         dynamicTools: [],
       },
       threadOpened,
+      { signal: asker.signal },
     );
     let said = "";
-    const usage = await runCodexTurn(
+    usage = await runCodexTurn(
       {
         signal: asker.signal,
         writer: {
@@ -197,6 +220,9 @@ async function withCodex(asker: Asker): Promise<unknown> {
           said = "";
         },
         run: async () => ({ text: "" }),
+        usage: (reported) => {
+          usage = reported;
+        },
       },
       link,
       {
@@ -207,9 +233,9 @@ async function withCodex(asker: Asker): Promise<unknown> {
       },
       turnFailure(pool, source.id, asker.timeZone, asker.locale),
     );
-    recordProviderUsage(deps.db, asker.named.id, usage);
     return JSON.parse(said);
   } finally {
+    recordProviderUsage(deps.db, asker.named.id, usage);
     link.release();
   }
 }

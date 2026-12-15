@@ -7,7 +7,7 @@
     "fileMentionInvalid": "提及的文件在此工作区中不存在。请从 # 提供的列表中选择。",
     "memberMentionInvalid": "提及的成员不在此工作区中。请从 @ 提供的列表中选择。",
     "memberNotFound": "未找到成员。",
-    "answeringAgentNotInRoom": "负责回答的 agent 必须有权访问该房间。",
+    "answeringAgentNotInRoom": "负责回答的智能体必须能看到该房间并在其中发言。",
     "pageSendLength": "页面通过 felis.send(text) 发送 1 到 {{max}} 个字符的文本。",
     "noInterface": "此消息没有界面。请重新加载线程。",
     "messageNotFound": "未找到消息。",
@@ -32,8 +32,9 @@
     "deleteManagersOnly": "只有管理此房间的人才能删除他人在其中所写的内容。",
     "roomNoFiles": "你不能在此房间发送文件。",
     "roomNoManage": "你不能修改此房间。",
-    "grantSubjectNotFound": "列表中的某个人、智能体、群组或角色在此工作区中不存在。",
-    "grantsLockOut": "这些权限会让你无法管理此房间：请为你自己或你所在的群组保留管理权。"
+    "grantSubjectNotFound": "列表中的某个人、智能体或角色在此工作区中不存在。",
+    "grantsLockOut": "这些设置会让你无法管理此房间：请为你自己或你拥有的角色保留管理权。",
+    "grantSubjectAbove": "你不能更改位于你之上的角色或成员的权限。"
   },
   "cards": {
     "actionLine": "- {{key}}: {{value}}",

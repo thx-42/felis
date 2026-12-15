@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { mkdir, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { eq, sql } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { searchNotes } from "./library-index.ts";
 import { deleteNote, writeNote } from "./library-store.ts";
@@ -87,6 +89,51 @@ test("drops a note deleted from disk", async () => {
   expect(await searchNotes(testDb.db, dataDir, workspaceId, "zebulon")).toEqual(
     [],
   );
+});
+
+test("a search racing with a trash settles without losing the index", async () => {
+  await writeNote(dataDir, workspaceId, {
+    path: "Éphémère",
+    body: "mot unique zébulon",
+    by: "teo",
+  });
+  const results = await Promise.allSettled([
+    searchNotes(testDb.db, dataDir, workspaceId, "zebulon"),
+    deleteNote(dataDir, workspaceId, "Éphémère"),
+  ]);
+  expect(results.every((result) => result.status === "fulfilled")).toBe(true);
+  expect(await searchNotes(testDb.db, dataDir, workspaceId, "zebulon")).toEqual(
+    [],
+  );
+});
+
+test("deleting a workspace clears its library index rows", async () => {
+  testDb.db
+    .insert(workspace)
+    .values({
+      id: workspaceId,
+      name: "Maison",
+      icon: "M",
+      locale: "fr",
+      timezone: "UTC",
+      createdAt: new Date(),
+    })
+    .run();
+  await writeNote(dataDir, workspaceId, {
+    path: "Privée",
+    body: "secret zébulon",
+    by: "teo",
+  });
+  expect(
+    await searchNotes(testDb.db, dataDir, workspaceId, "zebulon"),
+  ).toHaveLength(1);
+  const countOf = (table: "library_file" | "library_fts") =>
+    testDb.db.get<{ count: number }>(
+      sql`SELECT count(*) AS count FROM ${sql.identifier(table)} WHERE workspace_id = ${workspaceId}`,
+    )?.count;
+  expect([countOf("library_file"), countOf("library_fts")]).toEqual([1, 1]);
+  testDb.db.delete(workspace).where(eq(workspace.id, workspaceId)).run();
+  expect([countOf("library_file"), countOf("library_fts")]).toEqual([0, 0]);
 });
 
 test("keeps workspaces apart", async () => {

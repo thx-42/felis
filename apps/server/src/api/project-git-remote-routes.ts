@@ -9,6 +9,7 @@ import { type GitAccess, gitKeyOf } from "../projects/git-access.ts";
 import {
   type GitRemoteAction,
   gitRemote,
+  gitRemoteTarget,
 } from "../projects/project-git-remote.ts";
 import { toProject } from "../projects/project-store.ts";
 import { parseVaultRef } from "../vault/refs.ts";
@@ -72,8 +73,16 @@ export function projectGitRemoteRoutes(
       const projectId = projectIdOf(context);
       requireRunning(db, projectId);
       const link = projectLink(db, links, projectId);
-      gitAccess?.preApprove(projectId, context.var.userId);
-      await gitRemote(link, projectId, action);
+      const userId = context.var.userId;
+      try {
+        const remote = await gitRemoteTarget(db, link, projectId);
+        if (remote !== null) {
+          gitAccess?.preApprove({ projectId, userId, ...remote });
+        }
+        await gitRemote(link, projectId, action);
+      } finally {
+        gitAccess?.revokePreApprove(projectId, userId);
+      }
       return context.json({ ok: true });
     });
   }

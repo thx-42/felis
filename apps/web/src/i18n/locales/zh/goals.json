@@ -42,6 +42,7 @@
   "reopen": "要求恢复",
   "reopenNote": "还缺什么，或该改什么",
   "relaunch": "重新启动",
+  "goneAgent": "{{name}} 已经不在了。请选择由谁接手它的工作。",
   "heldTurns": "目标还没达成就用完了回合。增加回合可以继续，或者停止它。",
   "heldError": "多次出错后目标已暂停：{{error}}",
   "state": {

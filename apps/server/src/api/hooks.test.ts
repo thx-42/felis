@@ -5,7 +5,7 @@ import { createSignedInApp } from "../api/testing.ts";
 import { member, message, thread } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { jsonModel } from "../runs/testing.ts";
-import { maxWebhookBytes } from "./hooks.ts";
+import { hookRoutes, maxWebhookBytes } from "./hooks.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
@@ -110,6 +110,80 @@ test("a webhook needs its bearer secret and answers how many workflows it launch
     return sent.length > 0 ? sent : undefined;
   });
   expect(body).toContain("Un dépôt a poussé");
+});
+
+async function createHook() {
+  server = await createSignedInApp();
+  const { ws, humanId } = await workspaceWithMoka(server);
+  const created = sensorCreatedSchema.parse(
+    await (
+      await server.browser.post(`/api/workspaces/${ws}/sensors`, {
+        name: "Hook",
+        config: { kind: "webhook" },
+      })
+    ).json(),
+  );
+  server.workflows.save(
+    { workspaceId: ws, memberId: humanId },
+    {
+      name: "Hook",
+      description: "",
+      graph: workflowGraphSchema.parse({
+        nodes: [
+          { id: "hook", type: "webhook", config: { sensor: created.id } },
+        ],
+        edges: [],
+      }),
+      active: true,
+    },
+  );
+  return { id: created.id, secret: created.hook?.secret ?? "" };
+}
+
+test("repeated delivery ids are deduplicated and excess requests are rate limited", async () => {
+  const { id, secret } = await createHook();
+  const auth = `Bearer ${secret}`;
+  const send = (
+    app: ReturnType<typeof hookRoutes>,
+    headers: Record<string, string>,
+  ) =>
+    app.request(`/hooks/${id}`, {
+      method: "POST",
+      headers: { authorization: auth, ...headers },
+      body: "hello",
+    });
+  const guarded = hookRoutes(
+    server.db,
+    server.vault,
+    server.workflows,
+    undefined,
+    {
+      deliveryWindowMs: 30,
+      maxRequests: 10,
+    },
+  );
+  const first = await send(guarded, { "x-felis-delivery": "d1" });
+  expect(first.status).toBe(202);
+  expect(await first.json()).toEqual({ launched: 1 });
+  const duplicate = await send(guarded, { "x-felis-delivery": "d1" });
+  expect(duplicate.status).toBe(202);
+  expect(await duplicate.json()).toEqual({ launched: 0 });
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  const later = await send(guarded, { "x-felis-delivery": "d1" });
+  expect(await later.json()).toEqual({ launched: 1 });
+
+  const appHook = () =>
+    server.app.request(`/hooks/${id}`, {
+      method: "POST",
+      headers: { authorization: auth },
+      body: "hello",
+    });
+  for (let index = 0; index < 60; index += 1) {
+    expect((await appHook()).status).toBe(202);
+  }
+  const refused = await appHook();
+  expect(refused.status).toBe(429);
+  expect(await refused.json()).toMatchObject({ code: "WEBHOOK_RATE_LIMITED" });
 });
 
 test("an unknown webhook answers 404", async () => {

@@ -33,7 +33,8 @@ export async function managesACard(world: World): Promise<void> {
   await panel.getByText("1/2").waitFor();
   await panel.getByLabel("Commentaire").fill("Le vol part **vendredi**.");
   await panel.getByRole("button", { name: "Envoyer" }).click();
-  await panel.getByText("vendredi").waitFor();
+  // The comment itself, not the draft still in its field while it is sent.
+  await panel.getByText("vendredi", { exact: true }).waitFor();
   await picks(panel, "Colonne", /^En cours/);
   await panel
     .getByText(/a déplacé la carte de « À faire » à « En cours »/)

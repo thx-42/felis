@@ -5,24 +5,21 @@ import type {
   ContainerCreateOptions,
   ContainerInfo,
 } from "dockerode";
-import {
-  execInComputer,
-  readComputerFile,
-  writeComputerFile,
-} from "./docker-files.ts";
+import { ensureImage } from "./computer-image.ts";
+import { execIn, readFileIn, writeFileIn } from "./docker-files.ts";
 import {
   DriverError,
   ensureVolume,
   failed,
-  HOME,
   notFound,
   removeVolume,
   stateFromInspect,
   stateFromStatus,
   statusCodeOf,
 } from "./docker-runtime.ts";
+import type { InstanceDriver } from "./instance/instance-driver.ts";
 import type { LanGuard } from "./lan-guard.ts";
-import { describeMachine, machineUsage } from "./machine.ts";
+import { cpuLimit, describeMachine, machineUsage } from "./machine.ts";
 import {
   assertComputerId,
   COMPUTER_LABEL,
@@ -30,12 +27,16 @@ import {
   containerName,
   isValidComputerId,
   mcpVolumeName,
+  seatsVolumeName,
   volumeName,
 } from "./names.ts";
 import { removeIfOutdated } from "./outdated.ts";
 import { openPortTunnel } from "./port-tunnel.ts";
 import { openProcess } from "./process.ts";
 import { createProjectDriver } from "./project-driver.ts";
+import { openScreen } from "./screen.ts";
+import { seatUsage } from "./seat-usage.ts";
+import { filesOf, type SeatTarget, sleepSeats } from "./seats.ts";
 import { openTerminal, resizeTerminal } from "./terminal.ts";
 
 export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
@@ -43,7 +44,6 @@ export { DriverError, type DriverErrorCode } from "./docker-runtime.ts";
 export type DriverOptions = {
   image: string;
   network: string;
-  memoryBytes: number;
   nanoCpus: number;
 };
 
@@ -61,19 +61,20 @@ const SHM_SIZE = 1024 * 1024 * 1024;
 function containerConfig(
   computerId: string,
   options: DriverOptions,
+  memoryBytes: number,
 ): ContainerCreateOptions {
   return {
     name: containerName(computerId),
     Image: options.image,
     Labels: computerLabels(computerId),
-    WorkingDir: HOME,
     HostConfig: {
       Binds: [
-        `${volumeName(computerId)}:${HOME}`,
-        `${mcpVolumeName(computerId)}:/home/mcp`,
+        `${volumeName(computerId)}:/shared`,
+        `${seatsVolumeName(computerId)}:/seats`,
+        `${mcpVolumeName(computerId)}:/legacy-mcp`,
       ],
       NetworkMode: options.network,
-      Memory: options.memoryBytes,
+      Memory: memoryBytes,
       NanoCpus: options.nanoCpus,
       ShmSize: SHM_SIZE,
       SecurityOpt: ["no-new-privileges"],
@@ -82,24 +83,44 @@ function containerConfig(
   };
 }
 
+/** Swap goes with it: Docker refuses a memory above the swap it had. */
+async function setMemory(container: Container, bytes: number): Promise<void> {
+  try {
+    await container.update({ Memory: bytes, MemorySwap: bytes * 2 });
+  } catch (error) {
+    throw failed("changing the computer's memory", error);
+  }
+}
+
 async function ensureContainer(
   docker: Docker,
   computerId: string,
   options: DriverOptions,
+  memoryBytes: number,
 ): Promise<Container> {
+  // Compare against the requested image only once the background pull finishes.
+  await ensureImage(docker, options.image);
   const container = docker.getContainer(containerName(computerId));
   try {
     const info = await container.inspect();
     const gone = await removeIfOutdated(docker, container, info, options.image);
-    if (!gone) return container;
+    if (!gone) {
+      if (info.HostConfig.Memory !== memoryBytes) {
+        await setMemory(container, memoryBytes);
+      }
+      return container;
+    }
   } catch (error) {
     if (error instanceof DriverError) throw error;
     if (statusCodeOf(error) !== 404) {
-      throw failed("l'inspection du conteneur", error);
+      throw failed("inspecting the container", error);
     }
   }
   try {
-    return await docker.createContainer(containerConfig(computerId, options));
+    const nanoCpus = await cpuLimit(docker, options.nanoCpus);
+    return await docker.createContainer(
+      containerConfig(computerId, { ...options, nanoCpus }, memoryBytes),
+    );
   } catch (error) {
     if (statusCodeOf(error) === 409) {
       return docker.getContainer(containerName(computerId));
@@ -116,7 +137,7 @@ async function listComputers(docker: Docker): Promise<ListEntry[]> {
       filters: { label: [COMPUTER_LABEL] },
     });
   } catch (error) {
-    throw failed("la liste des conteneurs", error);
+    throw failed("listing the containers", error);
   }
   return containers.flatMap((container) => {
     const computerId = container.Labels[COMPUTER_LABEL];
@@ -128,17 +149,20 @@ async function listComputers(docker: Docker): Promise<ListEntry[]> {
 async function startComputer(
   context: Context,
   computerId: string,
+  memoryBytes: number,
 ): StartResult {
   assertComputerId(computerId);
   const labels = computerLabels(computerId);
   await Promise.all([
     ensureVolume(context.docker, volumeName(computerId), labels),
+    ensureVolume(context.docker, seatsVolumeName(computerId), labels),
     ensureVolume(context.docker, mcpVolumeName(computerId), labels),
   ]);
   const container = await ensureContainer(
     context.docker,
     computerId,
     context.options,
+    memoryBytes,
   );
   try {
     await container.start();
@@ -156,7 +180,7 @@ async function stopComputer(docker: Docker, computerId: string): StopResult {
     await container.inspect();
   } catch (error) {
     if (statusCodeOf(error) === 404) return { state: "absent" };
-    throw failed("l'inspection du conteneur", error);
+    throw failed("inspecting the container", error);
   }
   try {
     await container.stop({ t: 10 });
@@ -178,12 +202,13 @@ async function removeComputer(
     await container.remove({ force: true });
   } catch (error) {
     if (statusCodeOf(error) !== 404) {
-      throw failed("la suppression du conteneur", error);
+      throw failed("removing the container", error);
     }
   }
   if (!keepFiles) {
     await Promise.all([
       removeVolume(docker, volumeName(computerId)),
+      removeVolume(docker, seatsVolumeName(computerId)),
       removeVolume(docker, mcpVolumeName(computerId)),
     ]);
   }
@@ -202,7 +227,7 @@ async function inspectComputer(
     };
   } catch (error) {
     if (statusCodeOf(error) === 404) throw notFound(computerId);
-    throw failed("l'inspection du conteneur", error);
+    throw failed("inspecting the container", error);
   }
 }
 
@@ -210,27 +235,36 @@ export function createDockerDriver(
   docker: Docker,
   options: DriverOptions,
   lan: LanGuard,
+  instance: InstanceDriver,
 ) {
   const context: Context = { docker, options };
   return {
+    /** felis's own containers (D-237). */
+    instance,
     projects: createProjectDriver(docker, lan),
     list: () => listComputers(context.docker),
     describe: () => describeMachine(context.docker, lan),
     usage: () => machineUsage(context.docker),
-    start: (computerId: string) => startComputer(context, computerId),
+    start: (computerId: string, memoryBytes: number) =>
+      startComputer(context, computerId, memoryBytes),
     stop: (computerId: string) => stopComputer(context.docker, computerId),
     remove: (computerId: string, keepFiles: boolean) =>
       removeComputer(context.docker, computerId, keepFiles),
     inspect: (computerId: string) =>
       inspectComputer(context.docker, computerId),
-    exec: (input: Parameters<typeof execInComputer>[1]) =>
-      execInComputer(context.docker, input),
-    readFile: (input: Parameters<typeof readComputerFile>[1]) =>
-      readComputerFile(context.docker, input),
-    writeFile: (input: Parameters<typeof writeComputerFile>[1]) =>
-      writeComputerFile(context.docker, input),
+    sleep: (computerId: string, seats: number[]) =>
+      sleepSeats(context.docker, computerId, seats),
+    seatUsage: (computerId: string) => seatUsage(context.docker, computerId),
+    exec: async (input: SeatTarget & Parameters<typeof execIn>[1]) =>
+      execIn(await filesOf(context.docker, input), input),
+    readFile: async (input: SeatTarget & Parameters<typeof readFileIn>[1]) =>
+      readFileIn(await filesOf(context.docker, input), input),
+    writeFile: async (input: SeatTarget & Parameters<typeof writeFileIn>[1]) =>
+      writeFileIn(await filesOf(context.docker, input), input),
     openProcess: (input: Parameters<typeof openProcess>[1]) =>
       openProcess(context.docker, input),
+    openScreen: (input: Parameters<typeof openScreen>[1]) =>
+      openScreen(context.docker, input),
     openTerminal: (input: Parameters<typeof openTerminal>[1]) =>
       openTerminal(context.docker, input),
     openPortTunnel: (input: Parameters<typeof openPortTunnel>[1]) =>

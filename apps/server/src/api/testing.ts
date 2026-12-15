@@ -14,10 +14,12 @@ import { issueToken } from "../auth/setup-token.ts";
 import { testPassword } from "../auth/testing/account.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
 import type { ComputerAccess } from "../computers/access.ts";
+import type { Computers } from "../computers/service.ts";
 import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
 import {
   createMachineLinks,
@@ -25,18 +27,18 @@ import {
 } from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
 import type { Preview } from "../preview/preview.ts";
-import { createWorkflowService } from "../proactive/workflows.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import { createProjectAgents } from "../projects/project-agents.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
-import { loadVapid } from "../push/vapid.ts";
 import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
-import { createRunService } from "../runs/service.ts";
+import type { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
+import type { UpdateSource } from "../updates/source.ts";
 import { createVault } from "../vault/vault.ts";
 import type { MachineInstallDeps } from "./machines.ts";
+import { fastPassword, testServices, testVapid } from "./testing-services.ts";
 
 export const testOrigin = "https://felis.example.test";
 
@@ -45,10 +47,8 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
   return createMcpAccess({ ...deps, logger, origin: testOrigin });
 }
 
-// The API fixtures all use the same test password. Only its hash is shared.
-// The auth suites exercise the complete installation and password sign-in.
+// Shared test password hash and VAPID identity; auth/push suites test directly.
 let fixtureHash: Promise<string> | undefined;
-
 // Better Auth counts two-factor attempts by client address across servers.
 let nextClient = 0;
 
@@ -84,20 +84,6 @@ async function signedInBrowsers(
       return login(userId);
     },
   };
-}
-
-/** The runs and the workflows of a test server, on the same model. */
-function services(deps: Parameters<typeof createRunService>[0]) {
-  const runs = createRunService({
-    ...deps,
-    onRunEnded: (agentMemberId) => deps.projects?.turnEnded(agentMemberId),
-  });
-  const workflows = createWorkflowService({
-    ...deps,
-    runs,
-    logger: pino({ level: "silent" }),
-  });
-  return { runs, workflows };
 }
 
 function testCodex(dataDir: string, command: string[] | undefined) {
@@ -173,6 +159,7 @@ function testAuth(db: Database) {
     db,
     origin: testOrigin,
     secret: randomBytes(32).toString("base64"),
+    password: fastPassword,
   });
   return { setup, auth };
 }
@@ -181,15 +168,21 @@ type AppOptions = {
   modelFactory?: ModelFactory;
   modelTimeout?: ModelTimeout;
   computers?: ComputerAccess;
+  /** The workspace's computers, for the routes about them. */
+  computerService?: (db: Database) => Computers;
   /** Stands in for every machine's spawner, for a project's power. */
   links?: Pick<MachineLinks, "of">;
   /** A computer pairs itself by code: the API's route and the spawner's (D-174). */
   pairDevice?: boolean;
   /** Projects' previews (D-170). */
   preview?: Preview;
+  /** Where new versions of felis come from (D-237). */
+  updateSource?: UpdateSource;
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
+  /** The linked Mac's screen, for `mac_*` tools (D-198). */
+  mac?: MacScreen;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
   /** Where local MCP servers start, standing in for the spawner. */
@@ -207,16 +200,27 @@ type AppOptions = {
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };
 
+function testVault(db: Database) {
+  const registry = createSecretRegistry();
+  return {
+    registry,
+    vault: createVault({ db, key: randomBytes(32), registry }),
+  };
+}
+
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp({
   modelFactory = () => scriptedModel(["Bonjour !"]),
   modelTimeout,
   computers,
+  computerService,
   links,
   pairDevice,
   preview,
+  updateSource,
   machineInstall,
   claude,
+  mac,
   codexCommand,
   mcpComputers,
   googleFetch,
@@ -230,23 +234,26 @@ export async function createSignedInApp({
   const { setup, auth } = testAuth(db);
   const devicePairing = pairDevice ? testPairing(db) : undefined;
   const mountAll = pairingMount(mount, devicePairing, auth, db);
-  const registry = createSecretRegistry();
-  const vault = createVault({ db, key: randomBytes(32), registry });
+  const { registry, vault } = testVault(db);
   const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
-  const { runs, workflows } = services({
-    db,
-    vault,
-    mcp,
-    registry,
-    modelFactory,
-    modelTimeout,
-    computers,
-    projects: projectAgents,
-    codex,
-    dataDir,
-  });
+  const services = testServices(
+    {
+      db,
+      vault,
+      mcp,
+      registry,
+      modelFactory,
+      modelTimeout,
+      computers,
+      projects: projectAgents,
+      codex,
+      dataDir,
+      ...(mac && { mac }),
+    },
+    updateSource,
+  );
   const app = createApp({
     auth,
     ...(logger && { logger }),
@@ -259,8 +266,8 @@ export async function createSignedInApp({
       origin: testOrigin,
       dataDir,
       vault,
-      runs,
-      workflows,
+      computers: computerService?.(db),
+      ...services,
       mcp,
       links,
       gitAccess: git,
@@ -268,8 +275,7 @@ export async function createSignedInApp({
       machineInstall,
       pairing: devicePairing?.pairing,
       claude,
-      codex,
-      vapid: await loadVapid(dataDir, testOrigin),
+      vapid: await testVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),
       googleFetch,
@@ -283,9 +289,8 @@ export async function createSignedInApp({
     ...browsers,
     dataDir,
     vault,
-    runs,
-    workflows,
+    ...services,
     projectAgents,
-    cleanup: () => cleanupServer(database, dataDir, runs, mcp, codex),
+    cleanup: () => cleanupServer(database, dataDir, services.runs, mcp, codex),
   };
 }

@@ -119,7 +119,10 @@
     "editFile": "está editando un archivo",
     "python": "está ejecutando Python",
     "lsp": "está analizando código",
-    "delegate": "está esperando a su subagente"
+    "delegate": "está esperando a su subagente",
+    "screen": "está usando su pantalla",
+    "others_many": "{{first}}, {{second}} y {{count}} más están activos…",
+    "waiting_many": "{{names}} están esperando tu respuesta"
   },
   "approval": {
     "label": "Solicitud de aprobación",
@@ -130,7 +133,15 @@
       "mcp": "{{name}} pide usar una herramienta",
       "edit_file": "{{name}} pide editar un archivo",
       "python": "{{name}} pide ejecutar Python",
-      "lsp": "{{name}} pide analizar código"
+      "lsp": "{{name}} pide analizar código",
+      "screen_open": "{{name}} pide actuar en su pantalla",
+      "screen_click": "{{name}} pide actuar en su pantalla",
+      "screen_move": "{{name}} pide actuar en su pantalla",
+      "screen_drag": "{{name}} pide actuar en su pantalla",
+      "screen_scroll": "{{name}} pide actuar en su pantalla",
+      "screen_type": "{{name}} pide actuar en su pantalla",
+      "screen_key": "{{name}} pide actuar en su pantalla",
+      "screen_screenshot": "{{name}} pide actuar en su pantalla"
     },
     "allow": "Permitir",
     "always": "Cambiar a acceso total",
@@ -221,7 +232,17 @@
     "skillWritten": "Habilidad escrita: {{text}}",
     "selfEdited": "Edita su propio perfil",
     "talkingWith": "Hablando con",
-    "openTalk": "Abrir la conversación"
+    "openTalk": "Abrir la conversación",
+    "screen": {
+      "open": "Abre un programa",
+      "screenshot": "Mira la pantalla",
+      "click": "Hace clic",
+      "move": "Mueve el ratón",
+      "drag": "Arrastra",
+      "scroll": "Desplaza",
+      "type": "Escribe texto",
+      "key": "Pulsa teclas"
+    }
   },
   "cardView": {
     "applied": "Perfil aplicado: {{name}} (@{{handle}})."
@@ -255,7 +276,7 @@
   "handover": {
     "label": "Tomando el control del equipo",
     "title": "{{name}} te cede el control",
-    "url": "Abrir página: {{url}}",
+    "page": "Página abierta: {{page}}",
     "take": "Tomar el control",
     "done": "Hecho",
     "failed": "No puedo hacerlo"
@@ -283,7 +304,8 @@
     "declinedBy": "Rechazado por {{name}} el {{when}}.",
     "someone": "alguien",
     "close": "Cerrar",
-    "previewTitle": "Vista previa de “{{name}}”"
+    "previewTitle": "Vista previa de “{{name}}”",
+    "steps_many": "{{count}} pasos"
   },
   "reply": {
     "to": "Respondiendo a {{name}}",

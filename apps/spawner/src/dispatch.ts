@@ -78,6 +78,28 @@ async function performSession(handlers: Handlers, request: SessionRequest) {
   return {};
 }
 
+type ComputerRequest = Extract<SpawnerRequest, { type: `computer.${string}` }>;
+
+/** The agents' computers, as a whole. */
+async function performComputer(driver: DockerDriver, request: ComputerRequest) {
+  const { computerId } = request;
+  switch (request.type) {
+    case "computer.start":
+      return driver.start(computerId, request.memoryBytes);
+    case "computer.stop":
+      return driver.stop(computerId);
+    case "computer.remove":
+      return driver.remove(computerId, request.keepFiles);
+    case "computer.inspect":
+      return driver.inspect(computerId);
+    case "computer.sleep":
+      await driver.sleep(computerId, request.seats);
+      return {};
+    case "computer.usage":
+      return driver.seatUsage(computerId);
+  }
+}
+
 /** What one request answers with, from the driver. */
 async function perform(handlers: Handlers, request: SpawnerRequest) {
   const { driver, git } = handlers;
@@ -86,14 +108,19 @@ async function perform(handlers: Handlers, request: SpawnerRequest) {
       return driver.describe();
     case "machine.usage":
       return driver.usage();
+    case "instance.describe":
+      return driver.instance.describe();
+    case "instance.prepare":
+      return driver.instance.prepare(request.release);
+    case "instance.replace":
+      return driver.instance.replace(request.release);
     case "computer.start":
-      return driver.start(request.computerId);
     case "computer.stop":
-      return driver.stop(request.computerId);
     case "computer.remove":
-      return driver.remove(request.computerId, request.keepFiles);
     case "computer.inspect":
-      return driver.inspect(request.computerId);
+    case "computer.sleep":
+    case "computer.usage":
+      return performComputer(driver, request);
     case "project.start": {
       const result = await driver.projects.start(request);
       git.start(request.projectId);
@@ -143,7 +170,7 @@ function errorOf(error: unknown): { code: SpawnerErrorCode; message: string } {
   const detail = error instanceof Error ? error.message : String(error);
   return {
     code: "DOCKER_FAILED",
-    message: `Échec inattendu du spawner : ${detail}`.slice(0, 2000),
+    message: `Unexpected spawner failure: ${detail}`.slice(0, 2000),
   };
 }
 

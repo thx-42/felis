@@ -131,7 +131,11 @@ export async function createMcpRunHarness() {
   const server = await createSignedInApp({
     modelFactory: () => holder.script.model,
     mcpComputers: {
-      computerOf: async () => "computer-1",
+      seatOf: async () => ({
+        computerId: "computer-1",
+        seat: { number: 1, name: "moka", inherits: false },
+        inUse: () => false,
+      }),
       openProcess: ({ command }) => {
         started.push(command);
         return startLocalProcess(command).transport;
@@ -148,6 +152,7 @@ export async function createMcpRunHarness() {
       return (await context.server.browser.get(path)).json();
     },
     idle: () => context.server.runs.idle(),
+    signInSecondAccount: () => context.server.signInSecondAccount(),
     request: (path: string) => context.server.browser.get(path),
     put: (path: string, body: unknown) =>
       context.server.browser.get(path, {
@@ -169,6 +174,7 @@ export async function createMcpRunHarness() {
       context.script.model.doStreamCalls[0]?.tools?.map((tool) => tool.name) ??
       [],
     prompts: () => context.script.prompts,
+    db: () => context.server.db,
     async cleanup() {
       await context.server.cleanup();
       stopLocalProcesses();

@@ -2,29 +2,14 @@ import type { EventInput, EventRepeat } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import {
-  agent,
-  member,
-  plannedEvent,
-  schedule,
-  workspace,
-} from "../db/schema.ts";
+import { agent, member, plannedEvent, schedule } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { AppError } from "../errors.ts";
 import { nextCronTime } from "./schedule-times.ts";
 import { removeSchedules } from "./scheduler.ts";
 
 type EventRow = typeof plannedEvent.$inferSelect;
 export type Author = { workspaceId: string; memberId: string };
-
-export function timezoneOfEvents(db: Database, workspaceId: string): string {
-  return (
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, workspaceId))
-      .get()?.timezone ?? "UTC"
-  );
-}
 
 /** The five-field cron of a repeating event, read from its first start. */
 export function cronOf(
@@ -64,7 +49,7 @@ function nextStart(
 /** Puts the event's next start on the schedule, in place of the former one. */
 function reschedule(db: Database, row: EventRow, now: Date): void {
   removeSchedules(db, { kind: "event", refId: row.id });
-  const timezone = timezoneOfEvents(db, row.workspaceId);
+  const timezone = workspaceTimezone(db, row.workspaceId);
   const cron = cronOf(row.repeat, row.startsAt, timezone);
   const nextAt = nextStart(row, cron, timezone, now);
   if (!nextAt) return;

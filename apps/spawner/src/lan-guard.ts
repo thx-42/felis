@@ -1,6 +1,7 @@
 import type Docker from "dockerode";
 import type { Container } from "dockerode";
 import { z } from "zod";
+import { ensureImage } from "./computer-image.ts";
 import { failed, statusCodeOf } from "./docker-runtime.ts";
 
 /** The interfaces of every project whose local network is cut (D-156). */
@@ -28,6 +29,16 @@ function idempotent(tool: string, chain: string, rule: string): string {
  * host's own iptables: private ranges dropped on the way out (DOCKER-USER),
  * the host itself unreachable but for replies (INPUT). IPv6 when available.
  */
+function inputRules(tool: string): string[] {
+  return [
+    `${tool} -N ${inputChain} 2>/dev/null || true`,
+    `${tool} -F ${inputChain}`,
+    `${tool} -A ${inputChain} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT`,
+    `${tool} -A ${inputChain} -j DROP`,
+    idempotent(tool, "INPUT", `-i ${CUT_INTERFACES} -j ${inputChain}`),
+  ];
+}
+
 export function lanRulesScript(): string {
   const forward = privateRanges.map((range) =>
     idempotent(
@@ -36,21 +47,16 @@ export function lanRulesScript(): string {
       `-i ${CUT_INTERFACES} -d ${range} -j DROP`,
     ),
   );
-  const input = [
-    `iptables -N ${inputChain} 2>/dev/null || true`,
-    `iptables -F ${inputChain}`,
-    `iptables -A ${inputChain} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT`,
-    `iptables -A ${inputChain} -j DROP`,
-    idempotent("iptables", "INPUT", `-i ${CUT_INTERFACES} -j ${inputChain}`),
-  ];
+  const input = inputRules("iptables");
+  const v6Input = inputRules("ip6tables").map(
+    (line) => `{ ${line}; } 2>/dev/null || true`,
+  );
   const v6 = privateRangesV6.map(
     (range) =>
       `{ ${idempotent("ip6tables", "DOCKER-USER", `-i ${CUT_INTERFACES} -d ${range} -j DROP`)}; } 2>/dev/null || true`,
   );
-  return ["set -e", ...forward, ...input, ...v6].join("\n");
+  return ["set -e", ...forward, ...input, ...v6, ...v6Input].join("\n");
 }
-
-const helperImage = "felis-dev";
 
 const waitSchema = z.object({ StatusCode: z.number().int() });
 
@@ -66,25 +72,20 @@ async function runToEnd(container: Container): Promise<void> {
   }
 }
 
-/** Runs the script in a privileged helper on the host's namespaces, then removes it. */
-async function applyRules(docker: Docker): Promise<void> {
+/**
+ * Runs the script in a privileged helper on the host's namespaces, then removes
+ * it. The helper only needs `nsenter`, which the computers' image has: it is
+ * the one image every install is sure to have.
+ */
+async function applyRules(docker: Docker, image: string): Promise<void> {
   let container: Container;
   try {
     container = await docker.createContainer({
-      Image: helperImage,
+      Image: image,
       User: "root",
       Labels: { "felis.lan-guard": "1" },
-      Cmd: [
-        "nsenter",
-        "-t",
-        "1",
-        "-m",
-        "-n",
-        "--",
-        "sh",
-        "-c",
-        lanRulesScript(),
-      ],
+      Entrypoint: ["nsenter"],
+      Cmd: ["-t", "1", "-m", "-n", "--", "sh", "-c", lanRulesScript()],
       HostConfig: { Privileged: true, PidMode: "host", NetworkMode: "host" },
     });
   } catch (error) {
@@ -93,7 +94,7 @@ async function applyRules(docker: Docker): Promise<void> {
   const outcome = runToEnd(container);
   await outcome.catch(() => undefined);
   try {
-    await container.remove({ force: true });
+    await container.remove({ force: true, v: true });
   } catch (error) {
     if (statusCodeOf(error) !== 404) {
       throw failed("removing the local network guard", error);
@@ -143,7 +144,11 @@ export function createLanGuard(
 /** The guard of this machine, by a helper container on Docker's host. */
 export function dockerLanGuard(
   docker: Docker,
+  image: string,
   onFailure: (error: unknown) => void,
 ): LanGuard {
-  return createLanGuard(() => applyRules(docker), onFailure);
+  return createLanGuard(async () => {
+    await ensureImage(docker, image);
+    await applyRules(docker, image);
+  }, onFailure);
 }

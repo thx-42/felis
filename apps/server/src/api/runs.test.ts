@@ -3,11 +3,13 @@ import {
   threadStateSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { simulateReadableStream } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider, run } from "../db/schema.ts";
-import { readEvents } from "../runs/journal.ts";
+import { appendEvent, readEvents } from "../runs/journal.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { failingModel, scriptedModel, stallingModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -78,11 +80,15 @@ function say(threadId: string, bodyMd: string) {
 
 /** Waits until the journal holds a text event for a running answer. */
 async function partialAnswer(threadId: string) {
+  const deadline = Date.now() + 5_000;
   for (;;) {
     const found = (await state(threadId)).runs.find(
       (entry) => entry.status === "running" && entry.text,
     );
     if (found) return found;
+    if (Date.now() > deadline) {
+      throw new Error("Timed out waiting for a partial running answer");
+    }
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
 }
@@ -156,6 +162,68 @@ test("records a failure without leaking the key, then retries", async () => {
   expect((await state(threadId)).messages.at(-1)?.bodyMd).toBe("Me revoilà.");
 });
 
+test("keeps the usage accumulated before a run is stopped", async () => {
+  let calls = 0;
+  const usage = {
+    inputTokens: {
+      total: 12,
+      noCache: 12,
+      cacheRead: undefined,
+      cacheWrite: undefined,
+    },
+    outputTokens: { total: 3, text: 3, reasoning: undefined },
+  };
+  const model = new MockLanguageModelV4({
+    doStream: async ({ abortSignal }) => {
+      calls += 1;
+      if (calls === 1) {
+        return {
+          stream: simulateReadableStream({
+            chunks: [
+              {
+                type: "tool-call" as const,
+                toolCallId: "call-1",
+                toolName: "list_workflows",
+                input: "{}",
+              },
+              {
+                type: "finish" as const,
+                finishReason: {
+                  unified: "tool-calls" as const,
+                  raw: "tool_calls",
+                },
+                usage,
+              },
+            ],
+          }),
+        };
+      }
+      return {
+        stream: new ReadableStream({
+          start(controller) {
+            abortSignal?.addEventListener("abort", () =>
+              controller.error(abortSignal.reason),
+            );
+          },
+        }),
+      };
+    },
+  });
+  const { threadId } = await setUp(() => model);
+  await say(threadId, "Compte.");
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if ((await state(threadId)).toolCalls.length > 0) break;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const running = (await state(threadId)).runs.at(-1);
+  await server.browser.post(`/api/runs/${running?.id}/cancel`, {});
+  await server.runs.idle();
+  expect((await state(threadId)).runs.at(-1)).toMatchObject({
+    status: "cancelled",
+    usage: { inputTokens: 12, outputTokens: 3 },
+  });
+});
+
 test("marks an answer left running by a restart as interrupted", async () => {
   const { threadId } = await setUp(() => scriptedModel(["ok"]));
   const id = newId();
@@ -200,4 +268,30 @@ test("streams the journal from the cursor of a reload", async () => {
   abort.abort();
   expect(text).toContain(`id: ${cursor + 1}\n`);
   expect(text).toContain('"delta":"Oui."');
+});
+
+test("events hidden from the reader still move its reconnection point", async () => {
+  const { workspaceId, threadId } = await setUp(() => scriptedModel(["Oui."]));
+  const { cursor } = await state(threadId);
+  // An event of a thread this reader cannot read.
+  appendEvent(server.db, workspaceId, "message.created", {
+    messageId: "m-secret",
+    threadId: "thread-elsewhere",
+  });
+  const abort = new AbortController();
+  const response = await server.browser.get(
+    `/api/workspaces/${workspaceId}/events`,
+    { headers: { "last-event-id": String(cursor) }, signal: abort.signal },
+  );
+  const reader = response.body?.getReader();
+  let text = "";
+  while (!text.includes(`id: ${cursor + 1}`)) {
+    const chunk = await reader?.read();
+    if (!chunk || chunk.done) break;
+    text += new TextDecoder().decode(chunk.value);
+  }
+  await reader?.cancel();
+  abort.abort();
+  expect(text).toContain(`id: ${cursor + 1}\n\n`);
+  expect(text).not.toContain("m-secret");
 });

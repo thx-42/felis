@@ -74,56 +74,44 @@ function AgentConversation({
       params: { workspaceId: props.workspaceId, threadId: props.threadId },
       search: {},
     });
-  if (artifact !== undefined) {
-    return (
-      <>
-        <div className="flex-1 bg-bg" />
-        <Conversation
-          {...props}
-          around={(column) => (
-            <ArtifactPanel
-              key={artifact}
-              artifactId={artifact}
-              conversation={column}
-              full={full}
-              onFull={() =>
-                void navigate({
-                  to: "/w/$workspaceId/t/$threadId",
-                  params: {
-                    workspaceId: props.workspaceId,
-                    threadId: props.threadId,
-                  },
-                  search: { artifact, ...(full ? {} : { full: true }) },
-                })
-              }
-              onClose={close}
-            />
-          )}
-        />
-      </>
-    );
-  }
   return (
-    <Conversation
-      {...props}
-      {...(open === undefined
-        ? {}
-        : {
-            aside: () => (
-              <ScreenPanel
-                agentId={open.id}
-                agentName={open.name}
-                onClose={close}
-              />
-            ),
-          })}
-    />
+    <>
+      <Conversation
+        {...props}
+        {...(open === undefined
+          ? {}
+          : {
+              aside: () => <ScreenPanel agentId={open.id} onClose={close} />,
+            })}
+      />
+      {artifact === undefined ? null : (
+        // Over the conversation, which keeps its place: its own is beside it.
+        <ArtifactPanel
+          key={artifact}
+          artifactId={artifact}
+          workspaceId={props.workspaceId}
+          full={full}
+          onFull={() =>
+            void navigate({
+              to: "/w/$workspaceId/t/$threadId",
+              params: {
+                workspaceId: props.workspaceId,
+                threadId: props.threadId,
+              },
+              search: { artifact, ...(full ? {} : { full: true }) },
+            })
+          }
+          onClose={close}
+        />
+      )}
+    </>
   );
 }
 
 /**
  * A thread outside the sidebar: a project's conversation opens in the code
- * space (D-160, D-185); any other is not found.
+ * space (D-160, D-185), an artifact's with the artifact (D-241, D-245); any
+ * other is not found.
  */
 function ThreadElsewhere({
   workspaceId,
@@ -134,6 +122,7 @@ function ThreadElsewhere({
 }) {
   const { t } = useTranslation("rooms");
   const owner = useThreadProject(threadId);
+  const { artifact } = useSearch({ strict: false });
   const projectId = owner.data?.projectId;
   if (projectId) {
     return (
@@ -141,6 +130,27 @@ function ThreadElsewhere({
         to="/w/$workspaceId/code"
         params={{ workspaceId }}
         search={{ project: projectId, view: "chat" }}
+        replace
+      />
+    );
+  }
+  const own = owner.data?.artifact;
+  if (own?.birthThreadId) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/t/$threadId"
+        params={{ workspaceId, threadId: own.birthThreadId }}
+        search={{ artifact: own.id }}
+        replace
+      />
+    );
+  }
+  if (owner.data?.forArtifact) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/artifacts/$threadId"
+        params={{ workspaceId, threadId }}
+        search={artifact === undefined ? {} : { artifact }}
         replace
       />
     );

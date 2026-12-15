@@ -122,3 +122,29 @@ test("a human's comment wakes the agent once; NOTHING adds no comment", async ()
   );
   expect(card.activity.filter((one) => one.kind === "comment")).toHaveLength(2);
 });
+
+test("an assignment removed before the wake starts nothing", async () => {
+  const { ws, moka, column, due, fire } = await setUp();
+  const created = cardDetailSchema.parse(
+    await (
+      await server.browser.post(`/api/workspaces/${ws}/board/cards`, {
+        columnId: column,
+        title: "Ranger la cave",
+        assignees: [{ kind: "member", memberId: moka }],
+      })
+    ).json(),
+  );
+  expect(due()).toHaveLength(1);
+  await server.browser.get(`/api/workspaces/${ws}/board/cards/${created.id}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ assignees: [] }),
+  });
+  await fire();
+  const asked = server.db
+    .select()
+    .from(message)
+    .all()
+    .some((row) => row.bodyMd.includes("Ranger la cave"));
+  expect(asked).toBe(false);
+});

@@ -2,8 +2,8 @@
 import type { Message } from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
-import { createRoot } from "react-dom/client";
-import { beforeEach, expect, test } from "vitest";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, test } from "vitest";
 import { Composer } from "./composer.tsx";
 import type { SendOptions } from "./send-flow.tsx";
 
@@ -19,7 +19,19 @@ const answered: Message = {
   createdAt: "2026-12-06T10:00:00.000Z",
 };
 
+const mounted: Root[] = [];
+function mountedRoot(element: HTMLElement): Root {
+  const root = createRoot(element);
+  mounted.push(root);
+  return root;
+}
+
 beforeEach(() => localStorage.clear());
+// A composer left mounted still listens: the next file would wake it.
+afterEach(() => {
+  for (const root of mounted.splice(0)) act(() => root.unmount());
+  document.body.replaceChildren();
+});
 
 function render(refuse = false) {
   const sent: { body: string; options: SendOptions }[] = [];
@@ -27,7 +39,7 @@ function render(refuse = false) {
   const root = document.createElement("div");
   document.body.append(root);
   act(() => {
-    createRoot(root).render(
+    mountedRoot(root).render(
       <QueryClientProvider client={new QueryClient()}>
         <Composer
           label="Fil"
@@ -89,7 +101,7 @@ test("Shift+Enter is a new line even while the menu is open; Enter picks", () =>
   const root = document.createElement("div");
   document.body.append(root);
   act(() => {
-    createRoot(root).render(
+    mountedRoot(root).render(
       <QueryClientProvider client={new QueryClient()}>
         <Composer
           label="Fil"

@@ -1,6 +1,6 @@
 // A goal (D-232): launched by a human, worked on turn after turn, and checked
 // by another reader than the agent.
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { expect, test } from "vitest";
 import { goal, message } from "../db/schema.ts";
 import {
@@ -90,6 +90,29 @@ test("out of turns it stops, and goes on when the human adds some", async () => 
   expect([done.turnsUsed, done.maxTurns]).toEqual([3, 5]);
 });
 
+test("reopened after using all its turns, it gets more and goes on", async () => {
+  const { ws, agentId } = await start({
+    Moka: [
+      set({ max_turns: 1 }),
+      { text: "À toi de lancer." },
+      { text: "À toi." },
+      finish,
+      { text: "Rendu." },
+    ],
+  });
+  await ask(agentId, "/goal une app");
+  const first = await act(ws, "/launch");
+  expect([first.turnsUsed, first.maxTurns]).toEqual([1, 1]);
+  const stopped = await act(ws, "/stop");
+  expect(stopped.parts[0]?.status).toBe("stopped");
+  const reopened = await act(ws, "/reopen", {
+    body: "Continue le travail.",
+  });
+  expect(reopened.paused).toBeNull();
+  expect(reopened.maxTurns).toBeGreaterThan(first.maxTurns);
+  expect(reopened.parts[0]?.status).toBe("done");
+});
+
 test("its question waits for the human, who may also stop it", async () => {
   const { ws, agentId, seats } = await start({
     Moka: [
@@ -151,4 +174,33 @@ test("a restart takes the work up where it was cut", async () => {
   restart();
   await idle();
   expect((await read(ws)).parts[0]?.status).toBe("done");
+});
+
+test("a turn that fails to start gives its credit back and starts once on resume", async () => {
+  const { ws, agentId } = await start({
+    Moka: [set(), { text: "À toi." }, finish, { text: "Rendu." }],
+  });
+  await ask(agentId, "/goal une app");
+  // The database refuses the turn's hidden question, as a full disk would.
+  db().run(
+    sql.raw(
+      "CREATE TRIGGER refuse_turn BEFORE INSERT ON message WHEN NEW.hidden = 1 BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    ),
+  );
+  const held = await act(ws, "/launch");
+  expect([held.paused, held.turnsUsed]).toEqual(["error", 0]);
+  const part = db()
+    .select()
+    .from(goal)
+    .where(eq(goal.id, held.parts[0]?.id ?? ""))
+    .get();
+  expect([part?.due, part?.runId]).toEqual([true, null]);
+
+  db().run(sql.raw("DROP TRIGGER refuse_turn"));
+  const done = await act(ws, "/resume", { addTurns: 1 });
+  expect([done.paused, done.parts[0]?.status, done.turnsUsed]).toEqual([
+    null,
+    "done",
+    1,
+  ]);
 });

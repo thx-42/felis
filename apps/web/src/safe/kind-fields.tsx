@@ -156,7 +156,7 @@ function CardFields({
           id="safe-expiry"
           label={t("fields.expiry")}
           value={fields.expiry}
-          placeholder="MM/AA"
+          placeholder={t("fields.expiryPlaceholder")}
           onChange={(expiry) => set({ ...fields, expiry })}
         />
         <Text

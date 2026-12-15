@@ -582,6 +582,69 @@
       "when": 1797189912730,
       "tag": "0082_artifact_build",
       "breakpoints": true
+    },
+    {
+      "idx": 83,
+      "version": "6",
+      "when": 1797268624000,
+      "tag": "0083_artifact_threads",
+      "breakpoints": true
+    },
+    {
+      "idx": 84,
+      "version": "6",
+      "when": 1797217496240,
+      "tag": "0084_computer_seats",
+      "breakpoints": true
+    },
+    {
+      "idx": 85,
+      "version": "6",
+      "when": 1797217567894,
+      "tag": "0085_computer_last_used",
+      "breakpoints": true
+    },
+    {
+      "idx": 86,
+      "version": "6",
+      "when": 1797273806061,
+      "tag": "0086_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "6",
+      "when": 1797279322835,
+      "tag": "0087_artifact_conversation",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "6",
+      "when": 1797289891898,
+      "tag": "0088_workflow_graph_hash",
+      "breakpoints": true
+    },
+    {
+      "idx": 89,
+      "version": "6",
+      "when": 1797300135314,
+      "tag": "0089_machine_stale_image",
+      "breakpoints": true
+    },
+    {
+      "idx": 90,
+      "version": "6",
+      "when": 1797338156970,
+      "tag": "0090_workspace_order",
+      "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "6",
+      "when": 1797351687689,
+      "tag": "0091_hot_indexes_fk_cascade",
+      "breakpoints": true
     }
   ]
 }

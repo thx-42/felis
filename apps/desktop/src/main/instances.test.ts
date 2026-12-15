@@ -51,3 +51,17 @@ test("signing out forgets the token but keeps the address", async () => {
     { origin: "https://felis.teo.dev", lastUsedAt: 1, signedIn: false },
   ]);
 });
+
+test("a sign-out and a sign-in at once are both kept", async () => {
+  await store.signIn("https://a.test", "token-a", 1);
+  await Promise.all([
+    store.signOut("https://a.test"),
+    store.signIn("https://b.test", "token-b", 2),
+  ]);
+  const reopened = new InstanceStore(join(folder, "instances.json"), cipher);
+  expect((await reopened.current())?.origin).toBe("https://b.test");
+  expect((await reopened.list()).map((item) => item.signedIn)).toEqual([
+    true,
+    false,
+  ]);
+});

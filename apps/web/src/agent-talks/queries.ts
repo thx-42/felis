@@ -13,6 +13,5 @@ export function useAgentTalks(workspaceId: string, enabled = true) {
       ),
     enabled,
     refetchInterval: 3_000,
-    refetchIntervalInBackground: true,
   });
 }

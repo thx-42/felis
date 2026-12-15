@@ -92,6 +92,7 @@ function Identity({
         <Badge variant={isAgent ? "agent" : "human"} size="tag">
           {isAgent ? t("badge.agent") : t("badge.human")}
         </Badge>
+        {member.retired ? <Badge size="tag">{t("badge.retired")}</Badge> : null}
         {member.personal ? (
           <Badge size="tag">{t("badge.personal")}</Badge>
         ) : null}
@@ -138,7 +139,8 @@ function Actions({
       )}
       {member.kind === "agent" &&
       member.agentId !== undefined &&
-      !member.theirs ? (
+      !member.theirs &&
+      !member.retired ? (
         <Link
           to="/agents/$agentId"
           params={{ agentId: member.agentId }}
@@ -231,7 +233,9 @@ export function ProfileCard({
   const { t } = useTranslation("rooms");
   const dialogRef = useRef<HTMLDialogElement>(null);
   const agentId = member.agentId;
-  const computer = useComputer(member.theirs ? undefined : agentId).data;
+  const computer = useComputer(
+    member.theirs || member.retired ? undefined : agentId,
+  ).data;
   const [screen, setScreen] = useState(false);
   const { error, pending, sendDm } = useDmSender(workspaceId, onClose);
   const { agent, workspaceName } = useAgentPlace(agentId);
@@ -248,11 +252,7 @@ export function ProfileCard({
         className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
       >
         {screen && agentId !== undefined ? (
-          <ScreenPanel
-            agentId={agentId}
-            agentName={member.displayName}
-            onClose={() => setScreen(false)}
-          />
+          <ScreenPanel agentId={agentId} onClose={() => setScreen(false)} />
         ) : null}
         <ProfileTop member={member} onClose={onClose} />
         <ProfileContent
@@ -265,7 +265,8 @@ export function ProfileCard({
             member.kind === "agent" &&
             agentId !== undefined &&
             workspaceId !== undefined &&
-            !member.theirs
+            !member.theirs &&
+            !member.retired
           }
           pending={pending}
           error={error}

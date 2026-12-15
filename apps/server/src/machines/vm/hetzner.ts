@@ -12,13 +12,19 @@ import type {
 /** The system image felis's cloud-init is written for. */
 const systemImage = "ubuntu-24.04";
 
+/** How long a snapshot may take before felis gives up on it. */
+const snapshotTimeoutMs = 2 * 60 * 60_000;
+
 const serverSchema = z.object({
   id: z.number().int(),
+  name: z.string(),
   status: z.string(),
   public_net: z.object({
     ipv4: z.object({ ip: z.string() }).nullable(),
   }),
 });
+
+const serversReplySchema = z.object({ servers: z.array(serverSchema) });
 
 const serverReplySchema = z.object({ server: serverSchema });
 
@@ -160,6 +166,7 @@ async function snapshotOf(
   call: Call,
   externalId: string,
   pollMs: number,
+  timeoutMs: number,
 ): Promise<{ imageId: string }> {
   const reply = await call(
     {
@@ -169,8 +176,9 @@ async function snapshotOf(
     },
     imageReplySchema,
   );
+  const deadline = Date.now() + timeoutMs;
   let { action } = reply;
-  while (action.status === "running") {
+  while (action.status === "running" && Date.now() < deadline) {
     await sleep(pollMs);
     ({ action } = await call(
       { method: "GET", path: `/actions/${action.id}` },
@@ -178,10 +186,12 @@ async function snapshotOf(
     ));
   }
   if (action.status !== "success") {
+    const detail =
+      action.status === "running" ? "snapshot timeout" : "snapshot error";
     throw new AppError(
       "VM_PROVIDER_FAILED",
       "machines:errors.vmProviderFailed",
-      { params: { status: 0, detail: "snapshot error" } },
+      { params: { status: 0, detail } },
     );
   }
   return { imageId: String(reply.image.id) };
@@ -200,6 +210,16 @@ export function hetznerProvider(options: HetznerOptions): VmProvider {
     sizes: () => sizesOf(call),
     create: (input) => createServer(call, input, systemImage),
     createFromImage: (input) => createServer(call, input, input.imageId),
+    async find(name) {
+      const { servers } = await call(
+        { method: "GET", path: `/servers?name=${encodeURIComponent(name)}` },
+        serversReplySchema,
+      );
+      const server = servers.find((entry) => entry.name === name);
+      return server
+        ? { externalId: String(server.id), host: statusOf(server).host }
+        : undefined;
+    },
     async status(externalId) {
       const { server } = await call(
         { method: "GET", path: `/servers/${externalId}` },
@@ -217,7 +237,12 @@ export function hetznerProvider(options: HetznerOptions): VmProvider {
       );
     },
     snapshot: (externalId) =>
-      snapshotOf(call, externalId, options.pollMs ?? 5_000),
+      snapshotOf(
+        call,
+        externalId,
+        options.pollMs ?? 5_000,
+        options.snapshotTimeoutMs ?? snapshotTimeoutMs,
+      ),
     async removeImage(imageId) {
       await call({ method: "DELETE", path: `/images/${imageId}` }, anyReply);
     },

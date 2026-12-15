@@ -19,8 +19,9 @@ import { logout, readAccount, readQuotas } from "../providers/codex/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { withCodex } from "../providers/codex/with-codex.ts";
 import { freeProviderName } from "../providers/lend.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import { ownedProvider } from "./providers.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 
 type ChatgptContext = Context<SessionEnv>;
 
@@ -45,7 +46,7 @@ async function connect(
 ) {
   const pool = needPool(codex);
   const workspaceId = param(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   const taken = db
     .select({ id: provider.id })
     .from(provider)

@@ -2,8 +2,9 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { grantBrowser, workspaceAgents } from "../mcp/grants.ts";
+import { assertUnlocked } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
-import { allowedComputers, noneAllowed } from "./rights.ts";
+import { allowedComputers } from "./rights.ts";
 import type { Computers } from "./service.ts";
 
 type Deps = {
@@ -21,7 +22,8 @@ export async function agentRights(
   return Promise.all(
     workspaceAgents(db, workspaceId).map(async (row) => {
       const { header } = await readAgentFile(row.path);
-      return { agentId: row.agentId, allowed: allowedComputers(header, all) };
+      const { agentId, memberId } = row;
+      return { agentId, memberId, allowed: allowedComputers(header, all) };
     }),
   );
 }
@@ -40,8 +42,13 @@ export async function writeComputers(
   },
 ): Promise<void> {
   const file = await readAgentFile(input.path);
-  const { computer: had, computers: _previous, ...rest } = file.header;
+  const { computer: had, computers: before, ...rest } = file.header;
   const list = [...input.computers];
+  const same =
+    (had === true) === list.length > 0 &&
+    before?.length === list.length &&
+    list.every((id) => before?.includes(id));
+  if (!same) assertUnlocked(deps.db, input.workspaceId, input.memberId);
   await writeAgentFile(input.path, {
     ...file,
     header: {
@@ -52,7 +59,7 @@ export async function writeComputers(
   if (had !== true && list.length > 0) {
     await grantBrowser(deps.db, deps.vault, input.workspaceId, input.path);
   }
-  deps.computers?.leases.restrict(input.memberId, list, noneAllowed());
+  deps.computers?.restrict(input.memberId, list);
 }
 
 export async function setComputerRight(

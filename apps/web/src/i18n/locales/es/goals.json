@@ -42,6 +42,7 @@
   "reopen": "Pedir que se rehaga",
   "reopenNote": "Lo que falta o lo que debe cambiar",
   "relaunch": "Relanzar",
+  "goneAgent": "{{name}} ya no está. Elige quién retoma su trabajo.",
   "heldTurns": "Se acabaron los turnos antes de alcanzar el objetivo. Añade más para seguir, o detenlo.",
   "heldError": "El objetivo está en pausa tras varios errores: {{error}}",
   "state": {
@@ -109,5 +110,9 @@
   "empty": {
     "title": "Dales un objetivo, no una tarea",
     "text": "Un agente, o todo un equipo, trabaja hasta conseguirlo. Solo se te interrumpe si una decisión te corresponde."
-  }
+  },
+  "doneIn_many": "Objetivo alcanzado en {{count}} turnos",
+  "waiting_many": "{{count}} objetivos te necesitan",
+  "criteria_many": "{{met}}/{{count}} criterios",
+  "upTo_many": "{{count}} turnos como máximo"
 }

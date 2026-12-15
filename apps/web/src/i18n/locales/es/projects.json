@@ -160,7 +160,8 @@
       "results_other": "{{count}} resultados",
       "files": "{{count}} archivos",
       "none": "Sin resultados.",
-      "truncated": "Resultados incompletos: precisa el patrón."
+      "truncated": "Resultados incompletos: precisa el patrón.",
+      "results_many": "{{count}} resultados"
     },
     "git": {
       "branch": "Cambiar de rama",
@@ -207,7 +208,8 @@
         "aheadTitle_one": "{{count}} commit por subir",
         "aheadTitle_other": "{{count}} commits por subir",
         "newFrom": "Nueva rama desde <mono>{{name}}</mono>",
-        "newName": "Nombre de la nueva rama"
+        "newName": "Nombre de la nueva rama",
+        "aheadTitle_many": "{{count}} commits por subir"
       },
       "diffTab": "{{name}} · diff",
       "stageFile": "Preparar este archivo",
@@ -230,7 +232,8 @@
         "more": "+{{count}}",
         "noKey": "Este proyecto no tiene clave de Git: añádela en los ajustes del proyecto y vuelve a ejecutar el comando.",
         "settings": "Ajustes del proyecto"
-      }
+      },
+      "commitFiles_many": "Hacer commit de {{count}} archivos"
     },
     "ports": {
       "none": "Ningún puerto a la escucha.",
@@ -418,7 +421,7 @@
       "close": "Cerrar el panel",
       "tooSmall": "Este panel es demasiado pequeño para dividirlo: agrándalo primero.",
       "replaced": "Ya no hay sitio: el panel «{{from}}» ahora es «{{to}}».",
-      "noVm": "No hay ningún ordenador en este espacio de trabajo.",
+      "noVm": "Ningún agente usa un ordenador en este momento.",
       "noReview": "Los cambios se ven en una conversación de código.",
       "kind": {
         "chat": "Conversación",
@@ -488,7 +491,8 @@
     "ofCpus_other": "de {{count}} CPU",
     "ofGb": "de {{gb}} GB",
     "diskSay": "{{used}} GB usados de {{total}} GB",
-    "diskFree": "{{free}} GB libres"
+    "diskFree": "{{free}} GB libres",
+    "ofCpus_many": "de {{count}} CPU"
   },
   "activity": {
     "title": "Actividad",
@@ -528,6 +532,10 @@
     "removed": "Quitadas",
     "crew": "Quién trabaja",
     "sessions": "Sesiones",
-    "sessionsOpen": "Abiertas"
-  }
+    "sessionsOpen": "Abiertas",
+    "messages_many": "{{count}} mensajes",
+    "turns_many": "{{count}} turnos"
+  },
+  "sessionCount_many": "{{count}} sesiones",
+  "waitingCount_many": "{{count}} te esperan"
 }

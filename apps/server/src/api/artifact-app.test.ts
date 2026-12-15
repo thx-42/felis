@@ -108,10 +108,11 @@ test("the app is served compiled, without its sources, and keeps shared data", a
   });
   expect(await (await visits("add")).json()).toEqual({ error: "Connecte-toi" });
 
-  const data = join(server.dataDir, "artifact-data", `${app.id}.db`);
+  const data = join(server.dataDir, "artifact-data", app.id, "app.db");
   expect(existsSync(data)).toBe(true);
   await server.browser.get(`/api/artifacts/${app.id}`, { method: "DELETE" });
   expect(existsSync(data)).toBe(false);
+  expect(existsSync(join(server.dataDir, "artifact-data", app.id))).toBe(false);
 });
 
 test("an app that does not compile or start is handed back to the agent", async () => {

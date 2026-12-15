@@ -141,6 +141,7 @@ export function GoalAsk({
           agentId={member?.agentId}
           agentName={name}
           onAnswer={thread.handover}
+          withReason
         />
       ) : (
         <Question thread={thread} busy={busy} run={run} />

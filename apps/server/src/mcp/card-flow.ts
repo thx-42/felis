@@ -8,12 +8,13 @@ import { message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { assertMayChangeAgent, requireRight } from "../roles/role-guard.ts";
 import type { RunService } from "../runs/service.ts";
 import type { createVault } from "../vault/vault.ts";
 import { activate } from "./activate.ts";
 import type { McpAccess } from "./agent-access.ts";
 import { serversOf } from "./apply-card.ts";
-import { agentAccess } from "./grants.ts";
+import { agentAccess, workspaceAgents } from "./grants.ts";
 import { serverStatuses } from "./status.ts";
 import { addServers, listServers } from "./store.ts";
 
@@ -114,6 +115,19 @@ export async function acceptMcpCard(
 ): Promise<McpCard> {
   const found = mcpCardAt(deps.db, input.userId, input.messageId);
   const { card, workspaceId } = found;
+  requireRight(deps.db, input.userId, workspaceId, "workspace");
+  const agents = new Map(
+    workspaceAgents(deps.db, workspaceId).map((row) => [
+      row.memberId,
+      row.agentId,
+    ]),
+  );
+  for (const memberId of input.agents) {
+    const agentId = agents.get(memberId);
+    if (agentId) {
+      assertMayChangeAgent(deps.db, input.userId, agentId);
+    }
+  }
   if (card.applied) {
     throw new AppError("MCP_CARD_APPLIED", "mcp:errors.cardApplied");
   }
@@ -131,7 +145,12 @@ export async function acceptMcpCard(
   const servers = listServers(deps.db, workspaceId).filter((server) =>
     names.includes(server.name),
   );
-  await activate(deps, { workspaceId, servers, agents: input.agents });
+  await activate(deps, {
+    userId: input.userId,
+    workspaceId,
+    servers,
+    agents: input.agents,
+  });
   if (!waitsForSignIn(deps, found, names)) {
     await report(deps, found, { userId: input.userId, head: "added", names });
   } else {

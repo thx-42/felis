@@ -49,23 +49,19 @@
     "notifications": "Notifications",
     "chat": "Mon chat",
     "providers": "Fournisseurs",
-    "computers": "Ordinateurs",
-    "mcp": "Outils (MCP)",
     "sensors": "Capteurs",
-    "resources": "Projets et ressources",
     "machines": "Serveur et machines",
     "mac": "Ce Mac",
     "voice": "Voix",
-    "about": "À propos",
+    "updates": "Mises à jour",
     "messages": "Messages",
     "preferences": "Préférences"
   },
   "groups": {
     "account": "Mon compte",
-    "workspace": "Workspace",
     "instance": "Instance",
     "app": "Cette app",
-    "workspaceNamed": "Workspace {{name}}"
+    "own": "Mon espace"
   },
   "screen": {
     "navLabel": "Paramètres",
@@ -187,12 +183,11 @@
     "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
-    "title": "Fournisseurs",
-    "titleNamed": "Fournisseurs · {{name}}",
     "add": "+ Ajouter",
     "empty": "Aucun fournisseur : « + Ajouter » pour commencer.",
     "cap": "Plafond",
-    "usage": "Consommation du mois"
+    "usage": "Consommation du mois",
+    "models": "Modèles"
   },
   "quotaBar": {
     "session": "Session 5 h",
@@ -227,8 +222,6 @@
     "noChatgptToLogout": "Aucun abonnement ChatGPT à déconnecter."
   },
   "sensors": {
-    "title": "Capteurs",
-    "titleIn": "Capteurs de {{name}}",
     "empty": "Aucun capteur pour l’instant.",
     "new": "Ajouter un capteur",
     "kind": "Type",
@@ -280,7 +273,8 @@
     "messages_other": "Connexion réussie : {{count}} messages dans la boîte.",
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
-    "hookOnce": "À copier maintenant : le secret ne sera plus affiché."
+    "hookOnce": "À copier maintenant : le secret ne sera plus affiché.",
+    "connected": "Capteurs branchés"
   },
   "messages": {
     "title": "Messages",
@@ -404,7 +398,7 @@
     "boat": {
       "newProject": "Créer un projet",
       "perProject": "Avec boat.dev, chaque projet a sa propre VM : elle est créée avec le projet, allumée avec lui et facturée seulement quand elle tourne.",
-      "howTo": "Ajoute un compte boat.dev dans Paramètres › Fournisseurs, puis choisis-le comme machine en créant un projet.",
+      "howTo": "Ajoute un compte boat.dev dans Paramètres du workspace › Fournisseurs, puis choisis-le comme machine en créant un projet.",
       "group": "VM des projets boat.dev",
       "groupNote": "Chacune appartient à un seul projet, qui l’allume et l’éteint.",
       "count_one": "{{count}} VM",
@@ -553,27 +547,6 @@
     "privacySent": "Ce que tu dictes ou fais lire est envoyé à {{names}}."
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} est prête",
-      "readyText": "Téléchargée et vérifiée. Ton travail reprend où il était.",
-      "restart": "Redémarrer",
-      "downloadingTitle": "Téléchargement de Felis {{version}}…",
-      "failedText": "La mise à jour {{version}} n’a pas pu être vérifiée : elle n’a pas été installée."
-    },
-    "notesTitle": "Nouveautés de la {{version}}",
-    "app": {
-      "name": "Felis pour Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "Signée par Felis",
-      "signedHint": "Chaque mise à jour est vérifiée avant d’être installée",
-      "development": "Version de développement : pas de mise à jour automatique"
-    },
-    "auto": {
-      "title": "Installer les mises à jour seule",
-      "hint": "Au prochain redémarrage de l’app"
-    },
     "install": {
       "title": "Installer sur un autre Mac",
       "appleSilicon": "Télécharger pour Mac à puce Apple",
@@ -583,8 +556,7 @@
     "links": {
       "releases": "Toutes les versions",
       "source": "Code source"
-    },
-    "actionFailed": "L’action n’a pas abouti. Réessaie dans un instant."
+    }
   },
   "providerUsage": {
     "cap": "{{value}} jetons / mois",
@@ -601,7 +573,6 @@
   },
   "vm": {
     "title": "Machines",
-    "titleNamed": "Machines · {{name}}",
     "add": "Ajouter un compte",
     "empty": "Aucun compte de fournisseur : ajoute Hetzner Cloud, DigitalOcean ou boat.dev pour louer des machines.",
     "delete": "Supprimer",
@@ -629,7 +600,7 @@
     },
     "account": "Compte",
     "accountOption": "{{name}} ({{kind}})",
-    "noServerAccount": "Aucun compte Hetzner Cloud ou DigitalOcean dans ce workspace : ajoute-en un dans Paramètres › Fournisseurs.",
+    "noServerAccount": "Aucun compte Hetzner Cloud ou DigitalOcean dans ce workspace : ajoute-en un dans Paramètres du workspace › Fournisseurs.",
     "sshKey": "Clé SSH du coffre",
     "create": "Créer la machine",
     "creating": "Création du serveur…",

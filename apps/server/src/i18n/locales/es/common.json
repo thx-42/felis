@@ -29,6 +29,7 @@
     "gmailUnreachable": "No se pudo leer Gmail: vuelve a iniciar sesión en la cuenta desde ⚙ › Sensores o reinténtalo en un momento.",
     "imapNoMailbox": "La carpeta {{mailbox}} no existe en este buzón.",
     "caldavUnreachable": "No se pudo acceder al calendario en {{url}}: revisa la dirección, el nombre de usuario y la contraseña de aplicación.",
+    "sensorTimeout": "La lectura del sensor superó los 30 segundos: revisa el servidor; se reintentará en su próxima vuelta.",
     "caldavNoCalendar": "Ningún calendario coincide con “{{calendar}}”: revisa su nombre o la cuenta de CalDAV.",
     "vault": {
       "secretNotFound": "Revisa la referencia o guarda el secreto en este espacio de trabajo.",
@@ -44,7 +45,8 @@
     "envVariable": "Establece {{name}} {{help}}.",
     "keyFileUnreadable": "No se puede leer el archivo de clave \"{{path}}\". Restáuralo desde una copia de seguridad.",
     "vapidFileUnreadable": "No se puede leer el archivo de claves de Web Push \"{{path}}\". Restáuralo desde una copia de seguridad o elimínalo para generar uno nuevo.",
-    "vapidKeyFailed": "No se pueden preparar las claves de Web Push. Comprueba que Node proporciona WebCrypto."
+    "vapidKeyFailed": "No se pueden preparar las claves de Web Push. Comprueba que Node proporciona WebCrypto.",
+    "pushEndpointRefused": "La dirección de suscripción a notificaciones apunta a un servidor local, privado o reservado: no se pueden enviar notificaciones allí."
   },
   "env": {
     "FELIS_CODEX_COMMAND": "como JSON, un arreglo de cadenas (reservado para pruebas; déjalo vacío)",
@@ -59,6 +61,8 @@
     "FELIS_MCP_REGISTRY_URL": "a la URL del registro MCP (https://registry.modelcontextprotocol.io de forma predeterminada), o una cadena vacía para desactivar la sincronización",
     "unknown": "a un valor válido",
     "FELIS_PREVIEW_DOMAIN": "con un nombre de dominio en minúsculas (p. ej., preview.example.com) cuyos subdominios lleven todos a Felis, o elimínalo",
+    "FELIS_UPDATED_BY": "con `docker` o `app`, o elimínalo",
+    "FELIS_RELEASES_URL": "con la dirección de la última versión, o déjalo vacío para no buscarla",
     "FELIS_PREVIEW_PORT": "con un número de puerto entre 1 y 65535, o elimínalo",
     "FELIS_SETUP_TOKEN_FILE": "con la ruta donde se escribe el token de configuración, o elimínalo"
   }

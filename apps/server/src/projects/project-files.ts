@@ -20,28 +20,49 @@ const FILE_LIMIT = 5000;
 const READ_BYTES = 1_000_000;
 const TREE_TIMEOUT_MS = 30_000;
 const DETAIL_LENGTH = 500;
-const CACHE_SIZE = 200;
+const CACHE_BYTES = 32 * 1024 * 1024;
 
 const GIT_TREE = "git ls-files --cached --others --exclude-standard -z";
 const FIND_TREE = "find . -type f -not -path './.git/*' -print0";
 
-/** Contents by version, for the base a save merges against (LRU, oldest first). */
-const contentsByVersion = new Map<string, string>();
+type CachedContent = { content: string; bytes: number };
 
-function remember(version: string, content: string): void {
-  contentsByVersion.delete(version);
-  contentsByVersion.set(version, content);
-  while (contentsByVersion.size > CACHE_SIZE) {
+/** Contents by workspace, project and version, for the base a save merges against (LRU). */
+const contentsByVersion = new Map<string, CachedContent>();
+let cacheBytes = 0;
+
+function versionKey(
+  workspaceId: string,
+  projectId: string,
+  version: string,
+): string {
+  return `${workspaceId}\u0000${projectId}\u0000${version}`;
+}
+
+function forget(key: string): void {
+  const found = contentsByVersion.get(key);
+  if (!found) return;
+  contentsByVersion.delete(key);
+  cacheBytes -= found.bytes;
+}
+
+function remember(key: string, content: string): void {
+  forget(key);
+  const bytes = Buffer.byteLength(content, "utf8");
+  if (bytes > CACHE_BYTES) return;
+  contentsByVersion.set(key, { content, bytes });
+  cacheBytes += bytes;
+  while (cacheBytes > CACHE_BYTES) {
     const oldest = contentsByVersion.keys().next().value;
     if (oldest === undefined) break;
-    contentsByVersion.delete(oldest);
+    forget(oldest);
   }
 }
 
-function recall(version: string): string | undefined {
-  const content = contentsByVersion.get(version);
-  if (content !== undefined) remember(version, content);
-  return content;
+function recall(key: string): string | undefined {
+  const found = contentsByVersion.get(key);
+  if (found !== undefined) remember(key, found.content);
+  return found?.content;
 }
 
 /** A file's version: the first 16 hex digits of its UTF-8 content's SHA-256. */
@@ -117,6 +138,7 @@ export async function readProjectFile(
   link: Link,
   projectId: string,
   path: string,
+  workspaceId = "",
 ): Promise<ProjectFile> {
   const safePath = pathOf(path);
   const result = await link.request({
@@ -126,7 +148,7 @@ export async function readProjectFile(
     maxBytes: READ_BYTES,
   });
   const version = fileVersion(result.content);
-  remember(version, result.content);
+  remember(versionKey(workspaceId, projectId, version), result.content);
   return projectFileSchema.parse({
     path: safePath,
     content: result.content,
@@ -140,6 +162,7 @@ async function readForSave(
   link: Link,
   projectId: string,
   path: string,
+  workspaceId: string,
 ): Promise<string> {
   try {
     const result = await link.request({
@@ -148,7 +171,17 @@ async function readForSave(
       path,
       maxBytes: READ_BYTES,
     });
-    remember(fileVersion(result.content), result.content);
+    // Written back, a partial read would cut the rest of the file.
+    if (result.truncated) {
+      throw new AppError(
+        "PROJECT_FILE_TOO_LARGE",
+        "projects:errors.fileTooLarge",
+      );
+    }
+    remember(
+      versionKey(workspaceId, projectId, fileVersion(result.content)),
+      result.content,
+    );
     return result.content;
   } catch (error) {
     if (error instanceof AppError && error.code === "COMPUTER_NOT_FOUND") {
@@ -176,15 +209,39 @@ function mergeText(
   return { content: merged.result.join("\n"), conflict: merged.conflict };
 }
 
+/** Saves in progress, by project and path: each reads what the last wrote. */
+const saving = new Map<string, Promise<unknown>>();
+
 /** Saves a buffer, merging with what changed in the file since `baseVersion` (D-140). */
-export async function saveProjectFile(
+export function saveProjectFile(
   link: Link,
   projectId: string,
   path: string,
   input: SaveProjectFile,
+  workspaceId = "",
+): Promise<SavedProjectFile> {
+  const key = `${workspaceId}\u0000${projectId}\u0000${pathOf(path)}`;
+  const before = saving.get(key) ?? Promise.resolve();
+  const done = before.then(() =>
+    save(link, projectId, path, input, workspaceId),
+  );
+  const settled = done.catch(() => undefined);
+  saving.set(key, settled);
+  void settled.then(() => {
+    if (saving.get(key) === settled) saving.delete(key);
+  });
+  return done;
+}
+
+async function save(
+  link: Link,
+  projectId: string,
+  path: string,
+  input: SaveProjectFile,
+  workspaceId: string,
 ): Promise<SavedProjectFile> {
   const safePath = pathOf(path);
-  const current = await readForSave(link, projectId, safePath);
+  const current = await readForSave(link, projectId, safePath, workspaceId);
   let content: string;
   let outcome: SavedProjectFile["outcome"];
   // An absent or empty file has nothing to lose: no merge, no conflict.
@@ -192,7 +249,7 @@ export async function saveProjectFile(
     content = input.content;
     outcome = "saved";
   } else {
-    const base = recall(input.baseVersion);
+    const base = recall(versionKey(workspaceId, projectId, input.baseVersion));
     if (base === undefined) {
       content = conflictText(input.content, current);
       outcome = "conflict";
@@ -209,7 +266,7 @@ export async function saveProjectFile(
     content,
   });
   const version = fileVersion(content);
-  remember(version, content);
+  remember(versionKey(workspaceId, projectId, version), content);
   return savedProjectFileSchema.parse({
     file: { path: safePath, content, version, truncated: false },
     outcome,

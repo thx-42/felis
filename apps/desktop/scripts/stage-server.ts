@@ -89,11 +89,11 @@ cpSync(web, join(out, "apps", "web", "dist"), { recursive: true });
 rmSync(join(out, "packages"), { recursive: true, force: true });
 
 // What the Docker image drops too: build tools, types, the workspace's own links,
-// and Codex's voice files, which felis does not use.
+// and Codex's voice files, which felis does not use. esbuild stays: the server
+// compiles the agents' apps with it (D-234).
 const modules = join(out, "node_modules");
 for (const path of [
-  "esbuild",
-  "@esbuild",
+  "@esbuild-kit",
   "drizzle-kit",
   "@types",
   "react",

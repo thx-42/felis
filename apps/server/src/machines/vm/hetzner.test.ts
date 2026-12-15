@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { hetznerProvider } from "./hetzner.ts";
 import { type FakeHetzner, startFakeHetzner } from "./hetzner-testing.ts";
@@ -101,4 +103,44 @@ test("a refused token and a refused request are told apart", async () => {
     code: "VM_PROVIDER_FAILED",
     message: expect.stringContaining("server type unknown not found"),
   });
+});
+
+test("a snapshot action that never ends is given up at its deadline", async () => {
+  const stuck = await startFakeHetzner({ token, stuckSnapshot: true });
+  try {
+    const hetzner = hetznerProvider({
+      apiKey: token,
+      baseUrl: stuck.url,
+      pollMs: 5,
+      snapshotTimeoutMs: 50,
+    });
+    const { externalId } = await hetzner.create(input);
+    const started = Date.now();
+    await expect(hetzner.snapshot(externalId)).rejects.toMatchObject({
+      code: "VM_PROVIDER_FAILED",
+      message: expect.stringContaining("snapshot timeout"),
+    });
+    expect(Date.now() - started).toBeLessThan(2_000);
+  } finally {
+    await stuck.close();
+  }
+});
+
+test("a provider that never answers is given up after the call's limit", async () => {
+  // Takes the connection, answers nothing.
+  const silent = createServer(() => undefined);
+  await new Promise<void>((resolve) => silent.listen(0, "127.0.0.1", resolve));
+  const { port } = silent.address() as AddressInfo;
+  const hetzner = hetznerProvider({
+    apiKey: token,
+    baseUrl: `http://127.0.0.1:${port}/v1`,
+    requestTimeoutMs: 100,
+  });
+  const started = Date.now();
+  await expect(hetzner.status("1")).rejects.toMatchObject({
+    code: "VM_PROVIDER_FAILED",
+  });
+  expect(Date.now() - started).toBeLessThan(5_000);
+  silent.closeAllConnections();
+  await new Promise<void>((resolve) => silent.close(() => resolve()));
 });

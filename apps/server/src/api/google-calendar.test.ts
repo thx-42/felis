@@ -4,8 +4,9 @@ import {
   sensorsSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { sensor } from "../db/schema.ts";
+import { member, sensor, user } from "../db/schema.ts";
 import { connectionOf } from "../proactive/caldav.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -68,7 +69,7 @@ test("signs in with Google and keeps only references in the sensor", async () =>
   );
   const response = await back("code-from-google");
   expect(response.headers.get("location")).toBe(
-    "/settings?section=sensors&google=connected",
+    `/w/${workspaceId}/settings?section=sensors&google=connected`,
   );
   expect(asked[0]?.get("code")).toBe("code-from-google");
   expect(asked[0]?.get("client_secret")).toBe("GOCSPX-secret");
@@ -106,6 +107,66 @@ test("a state is spent once; no refresh token, no sensor", async () => {
     ).json(),
   );
   expect(list.sensors).toEqual([]);
+});
+
+test("a member without the workspace right cannot connect a Google account", async () => {
+  server = await createSignedInApp();
+  const workspaceId = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Maison",
+        icon: "M",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  ).id;
+  const other = await server.signInSecondAccount();
+  const userId =
+    server.db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.handle, "lea"))
+      .get()?.id ?? "";
+  server.db
+    .insert(member)
+    .values({ id: "lea-seat", workspaceId, userId, role: "member" })
+    .run();
+  const input = {
+    name: "Agenda Google",
+    user: "lea@gmail.com",
+    clientId: "client-123.apps.googleusercontent.com",
+    clientSecret: "GOCSPX-secret",
+  };
+  expect(
+    (await other.post(`/api/workspaces/${workspaceId}/sensors/google`, input))
+      .status,
+  ).toBe(403);
+  expect(
+    (await other.post(`/api/workspaces/${workspaceId}/sensors/gmail`, input))
+      .status,
+  ).toBe(403);
+  const started = await server.browser.post(
+    `/api/workspaces/${workspaceId}/sensors/google`,
+    input,
+  );
+  const { url } = googleCalendarStartedSchema.parse(await started.json());
+  const state = new URL(url).searchParams.get("state") ?? "";
+  const ownerSeat = server.db
+    .select()
+    .from(member)
+    .where(eq(member.workspaceId, workspaceId))
+    .all()
+    .find((row) => row.role === "owner");
+  server.db
+    .update(member)
+    .set({ role: "member" })
+    .where(eq(member.id, ownerSeat?.id ?? ""))
+    .run();
+  const back = await server.browser.get(
+    `/api/google-calendar/callback?state=${state}&code=c`,
+  );
+  expect(back.status).toBe(403);
 });
 
 test("signs in to Gmail with the read-only scope and keeps only references", async () => {

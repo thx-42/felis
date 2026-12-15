@@ -82,3 +82,31 @@ test("another archive is refused and nothing is installed", async () => {
   expect(await modelInstalled(voice, "supertonic-3", "tokens.txt")).toBe(false);
   expect(await readdir(voice)).toEqual([]);
 });
+
+test("an aborted install leaves no model and no temporary files", async () => {
+  const voice = join(dir, "voice");
+  const controller = new AbortController();
+  await expect(
+    installModel(
+      voice,
+      "canary-180m",
+      () => controller.abort(),
+      controller.signal,
+      { url, sha256, folder, marker: "tokens.txt" },
+    ),
+  ).rejects.toMatchObject({ reason: "download" });
+  expect(await modelInstalled(voice, "canary-180m")).toBe(false);
+  expect(await readdir(voice)).toEqual([]);
+
+  const already = new AbortController();
+  already.abort();
+  await expect(
+    installModel(voice, "canary-180m", () => undefined, already.signal, {
+      url,
+      sha256,
+      folder,
+      marker: "tokens.txt",
+    }),
+  ).rejects.toMatchObject({ reason: "download" });
+  expect(await modelInstalled(voice, "canary-180m")).toBe(false);
+});

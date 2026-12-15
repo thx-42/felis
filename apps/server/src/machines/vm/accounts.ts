@@ -24,6 +24,8 @@ export type VmOptions = {
   pollMs?: number;
   /** How long a new server may take to answer over SSH, cloud-init done. */
   bootTimeoutMs?: number;
+  /** How long one provider call may take before it counts as unreachable. */
+  requestTimeoutMs?: number;
 };
 
 export type VmAccountRow = typeof vmAccount.$inferSelect;
@@ -88,6 +90,7 @@ export function boatOf(
   return boatClient({
     apiKey: apiKeyOf(deps, account, userId),
     baseUrl: deps.options?.boatUrl,
+    requestTimeoutMs: deps.options?.requestTimeoutMs,
   });
 }
 
@@ -112,11 +115,13 @@ export function providerOf(
       apiKey,
       baseUrl: deps.options?.digitaloceanUrl,
       pollMs: deps.options?.pollMs,
+      requestTimeoutMs: deps.options?.requestTimeoutMs,
     });
   }
   return hetznerProvider({
     apiKey,
     baseUrl: deps.options?.hetznerUrl,
     pollMs: deps.options?.pollMs,
+    requestTimeoutMs: deps.options?.requestTimeoutMs,
   });
 }

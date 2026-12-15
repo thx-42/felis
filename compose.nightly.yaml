@@ -1,0 +1,72 @@
+# felis from the nightly images, built from dev after each change (D-251): new
+# features early, with a risk of bugs.
+#
+#   docker compose -f compose.nightly.yaml up -d
+#
+# Same project and same data as compose.yaml. Going back to compose.yaml takes an
+# older version onto newer data: copy the felis-data volume first, or wait for the
+# next stable release.
+#
+# Variables: as in compose.yaml; FELIS_TAG defaults to nightly.
+name: felis
+
+x-images:
+  server: &server-image ghcr.io/${FELIS_OWNER:-thx-42}/felis:${FELIS_TAG:-nightly}
+  computer: &computer-image ghcr.io/${FELIS_OWNER:-thx-42}/felis-computer:${FELIS_TAG:-nightly}
+
+services:
+  felis:
+    image: *server-image
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - felis-data:/data
+      - spawner-token:/run/felis-spawner
+    environment:
+      FELIS_ORIGIN: ${FELIS_ORIGIN:-http://localhost:8787}
+      FELIS_TRUST_PROXY: ${FELIS_TRUST_PROXY:-none}
+      FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
+
+  # The only process that talks to Docker: it creates the agents' computers.
+  spawner:
+    image: *server-image
+    restart: unless-stopped
+    command: ["node", "apps/spawner/src/main.ts"]
+    # The Docker socket is root's: whoever holds it controls the host's Docker.
+    user: root
+    depends_on:
+      felis:
+        condition: service_healthy
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - spawner-token:/run/felis-spawner:ro
+    environment:
+      FELIS_SPAWNER_URL: ws://felis:8787/spawner
+      FELIS_SPAWNER_TOKEN_FILE: /run/felis-spawner/token
+      FELIS_COMPUTER_IMAGE: *computer-image
+      FELIS_COMPUTER_NETWORK: felis-computers
+    healthcheck:
+      disable: true
+    # It reaches the computers' screens on their own network.
+    networks:
+      - default
+      - computers
+
+  # Pulls the computers' image so the spawner finds it locally; the service
+  # itself exits at once.
+  computer-image:
+    image: *computer-image
+    entrypoint: ["true"]
+    restart: "no"
+    healthcheck:
+      disable: true
+
+volumes:
+  felis-data:
+  spawner-token:
+
+networks:
+  # The computers' network: internet, but neither felis nor the spawner.
+  computers:
+    name: felis-computers

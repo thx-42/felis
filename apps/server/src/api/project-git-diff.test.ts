@@ -1,19 +1,19 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { GIT_DIFF_PAGE_LINES, gitDiffLinesSchema } from "@felis/shared";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterAll, beforeAll, expect, test } from "vitest";
 import { gitServer, initRepository } from "./project-git-testing.ts";
 
 let repo: Awaited<ReturnType<typeof gitServer>>;
 
-beforeEach(async () => {
+beforeAll(async () => {
   repo = await gitServer();
   await repo.sh(initRepository);
   await writeFile(join(repo.dir, "a.ts"), "one\ntwo\nthree\n");
   await repo.sh("git add -A && git commit -q -m init");
 });
 
-afterEach(async () => {
+afterAll(async () => {
   await repo.cleanup();
 });
 

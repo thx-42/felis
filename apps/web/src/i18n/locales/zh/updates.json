@@ -1,0 +1,59 @@
+{
+  "button": "更新",
+  "label": "更新 {{version}}",
+  "title": "Felis {{version}}",
+  "now": "更新",
+  "later": "稍后",
+  "whenDone": "等它们完成",
+  "whenDoneOne": "等它完成",
+  "rightNow": "立即",
+  "after": "等待{{names}}",
+  "cancel": "不再等待",
+  "working_other": "{{names}}正在工作",
+  "others_other": "另外 {{count}} 个",
+  "cover": {
+    "title": "Felis 正在更新",
+    "backup": "备份你的数据",
+    "install": "安装",
+    "restart": "重新启动",
+    "reopen": "重新打开应用"
+  },
+  "failed": {
+    "title": "更新未成功",
+    "text": "Felis 已恢复到 {{version}} 版本。你的对话和文件完好无损。",
+    "noSpace": "磁盘空间不足，无法备份你的数据。没有任何改动：Felis 仍为 {{version}} 版本。",
+    "back": "返回 Felis",
+    "retry": "重试"
+  },
+  "installed": "Felis {{version}} 已安装",
+  "news": "新功能",
+  "close": "关闭",
+  "page": {
+    "title": "更新",
+    "ready": "Felis {{version}} 已就绪",
+    "youHave": "当前版本为 {{version}}",
+    "upToDate": "Felis 已是最新版本",
+    "version": "版本 {{version}}",
+    "fetching": "正在下载…",
+    "search": "检查",
+    "newsOf": "{{version}} 的新功能",
+    "auto": "自动更新",
+    "autoHint": "夜间，没有智能体工作时",
+    "autoHintApp": "退出应用时",
+    "pinned": "版本已被 FELIS_TAG 固定：移除后即可接收更新。",
+    "unmanaged": "此实例不会自行更新：请按安装时的方式更新。",
+    "channel": "更新通道",
+    "channelApp": "Mac 应用的更新通道",
+    "channels": {
+      "stable": "稳定版",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "已发布的版本",
+      "nightly": "抢先体验新功能，可能存在问题"
+    },
+    "channelWaits": "在下一个稳定版发布前，你将保留当前版本"
+  },
+  "error": "更新无法开始，请稍后再试。",
+  "nightly": "Nightly"
+}

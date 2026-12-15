@@ -8,8 +8,15 @@ import {
 } from "ssh2";
 import { nodeTunnelPort } from "./machine-tunnels.ts";
 import { nodeRelease } from "./ssh-install.ts";
-import { newEd25519Pair, type SshKeyPair } from "./ssh-keys.ts";
+import { newEd25519Pair } from "./ssh-keys.ts";
 import { fingerprintOf } from "./ssh-probe.ts";
+import {
+  commandReply,
+  type TestSshOptions,
+  type TestSshReply,
+} from "./ssh-testing-options.ts";
+
+export type { TestSshOptions } from "./ssh-testing-options.ts";
 
 /** A real SSH server in memory, accepting one client key and answering our commands. */
 export type TestSshServer = {
@@ -31,22 +38,7 @@ export type TestSshServer = {
   close(): Promise<void>;
 };
 
-type KeyPair = SshKeyPair;
-
-export type TestSshOptions = {
-  architecture?: string;
-  linger?: boolean;
-  /** Overrides the SHA-256 reported for the Node tarball. */
-  sha256?: string;
-  serviceActive?: boolean;
-  home?: string;
-  /** Restarts a server on the same port, with the same identity. */
-  port?: number;
-  hostKey?: KeyPair;
-  clientKey?: KeyPair;
-};
-
-type Reply = { output: string; code: number };
+type Reply = TestSshReply;
 type TestState = {
   commands: string[];
   files: Map<string, { data: Buffer; mode: number }>;
@@ -75,6 +67,8 @@ function answer(
   command: string,
 ): Reply {
   state.commands.push(command);
+  const override = commandReply(options, command);
+  if (override !== undefined) return override;
   const arch = options.architecture ?? "x86_64";
   if (command === "uname -sm") return { output: `Linux ${arch}\n`, code: 0 };
   if (command === "uname -m") return { output: `${arch}\n`, code: 0 };
@@ -210,6 +204,7 @@ function serveConnection(
         const stream = acceptExec();
         const reply = answer(options, state, info.command);
         stream.write(reply.output);
+        if (reply.stall === true) return;
         stream.exit(reply.code);
         stream.end();
       });

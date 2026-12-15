@@ -1,7 +1,5 @@
 {
   "page": {
-    "title": "MCP",
-    "titleNamed": "MCP · {{name}}",
     "connected": "“{{server}}” is connected.",
     "failed": "Connecting to “{{server}}” failed. Check the client ID and secret, then try again.",
     "expired": "This connection request has expired. Click “Connect” again."

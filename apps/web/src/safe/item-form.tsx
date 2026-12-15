@@ -124,7 +124,7 @@ function Form({
         id="safe-name"
         label={t("form.name")}
         value={name}
-        placeholder="gmail-perso"
+        placeholder={t("form.namePlaceholder")}
         onChange={setName}
         mono
       />

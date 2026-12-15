@@ -25,6 +25,7 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 16 | **Mode code refait** : aperçu relayé et pointage, code-server, sessions dans leur branche, tous les langages (serveur fait ; écrans repris par la 17) | 🟨 en cours |
 | 17 | **Code tout-en-un** à la T3 Code, à distance : espace Code, agent ou modèle seul, revue et points de retour, intégration tâches, bibliothèque, skills, gabarits, design ; de partout ; « Mon ordinateur » | 🟦 maquette |
 | 21 | **Goals** : un agent ou une équipe travaille jusqu'à ce qu'un résultat soit atteint ; le chef répartit, les agents s'accordent entre eux | 🟨 à valider |
+| 23 | **Mises à jour intégrées** : un bouton dans felis met à jour l'instance et l'app Mac, avec sauvegarde et retour en arrière | 🟦 maquette |
 | … | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` (publiée : https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm) esquisse les écrans des tranches suivantes (tâches,
@@ -59,12 +60,16 @@ le redesign, dès que la maquette est validée.
 
 ## Numéros de version
 
+Depuis le 2026-12-15, les versions publiées sont en `0.x` (D-250, `docs/releases.md`) : la
+prochaine est `0.4.0`. Les « 1.1 » et « 1.2 » ci-dessus désignent des étapes, pas des
+étiquettes git.
+
 - Un `version` dans le `package.json` racine et ceux des applications, toujours identiques.
-- Une étiquette git `v1.0.0`, `v1.1.0`… posée sur `main` après la fusion validée par Teo.
-- Les images Docker reçoivent aussi le numéro de version (`ghcr.io/…/felis:1.1.0`, `:1.1`),
+- Une étiquette git `v0.4.0`, `v0.5.0`… posée sur `main` après la fusion validée par Teo.
+- Les images Docker reçoivent aussi le numéro de version (`ghcr.io/…/felis:0.4.0`, `:0.4`),
   en plus de `latest` et du hash. Le workflow `docker.yml` réagit aux étiquettes `v*`.
 - `docs/versions.md` : ce qui change pour l'utilisateur dans chaque version, en quelques lignes.
-- Correctif : `1.1.1`, sur une branche `correctif-1.1` créée depuis l'étiquette, puis fusionné
+- Correctif : `0.4.1`, sur une branche `correctif-0.4` créée depuis l'étiquette, puis fusionné
   dans `main`.
 
 ## Maquette de référence

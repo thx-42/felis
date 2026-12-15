@@ -127,7 +127,7 @@ describe("folder project commands", () => {
     const result = await driver.exec({
       projectId,
       command: "sleep 30",
-      timeoutMs: 1000,
+      timeoutMs: 150,
     });
     expect(result.timedOut).toBe(true);
     expect(performance.now() - startedAt).toBeLessThan(5000);
@@ -191,6 +191,12 @@ describe("folder project lifecycle", () => {
     await expect(
       driver.exec({ projectId, command: "true", timeoutMs: 5000 }),
     ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(
+      driver.writeFile({ projectId, path: "a.txt", content: "x" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(
+      driver.readFile({ projectId, path: "a.txt", maxBytes: 10 }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 
   test("removes the folder unless keepFiles", async () => {
@@ -244,6 +250,24 @@ describe("folder project chosen folders", () => {
   });
 });
 
+test("shutdown stops running commands", async () => {
+  const projects = folderProjects();
+  await projects.start(startRequest());
+  const running = projects.exec({
+    projectId,
+    command: "sleep 30",
+    timeoutMs: 60_000,
+  });
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  const started = Date.now();
+  await projects.shutdown();
+  const result = await running;
+
+  expect(result.exitCode).not.toBe(0);
+  expect(Date.now() - started).toBeLessThan(5_000);
+}, 15_000);
+
 test("a cancelled command is killed, with all it started", async () => {
   const projects = folderProjects();
   await projects.start(startRequest());
@@ -254,7 +278,7 @@ test("a cancelled command is killed, with all it started", async () => {
     command: "sh -c 'sleep 30; touch late.txt' & wait",
     timeoutMs: 60_000,
   });
-  setTimeout(() => cancelCommand("run-1"), 500);
+  setTimeout(() => cancelCommand("run-1"), 100);
 
   const result = await running;
 

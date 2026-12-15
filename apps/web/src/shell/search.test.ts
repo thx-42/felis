@@ -2,6 +2,7 @@ import type { AgentSummary, Dm, Sidebar } from "@felis/shared";
 import { agentAppearanceSchema } from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { quietRoom } from "../app-views/testing-room.ts";
+import { workspaceSections } from "../manage/workspace-sections.ts";
 import { settingsSections } from "../settings/settings-sections.ts";
 import {
   type SearchEntry,
@@ -12,31 +13,26 @@ import { fold, highlightRanges, matchScore } from "./search-match.ts";
 
 const appearance = agentAppearanceSchema.parse({ hue: 40, pattern: "solid" });
 
-const agents: AgentSummary[] = [
-  {
-    id: "a1",
-    workspaceId: "maison",
-    handle: "archiviste",
-    name: "Archiviste",
-    title: "Veille et archives",
-    description: "",
-    appearance,
-    provider: "anthropic",
-    model: "claude",
-    busy: false,
-  },
-  {
-    id: "a2",
-    workspaceId: "maison",
-    handle: "minou",
-    name: "Minou",
-    title: "",
-    description: "",
-    appearance,
-    provider: "anthropic",
-    model: "claude",
-    busy: false,
-  },
+const agent = (
+  id: string,
+  handle: string,
+  name: string,
+  title = "",
+): AgentSummary => ({
+  id,
+  workspaceId: "maison",
+  handle,
+  name,
+  title,
+  description: "",
+  appearance,
+  provider: "anthropic",
+  model: "claude",
+  busy: false,
+});
+const agents = [
+  agent("a1", "archiviste", "Archiviste", "Veille et archives"),
+  agent("a2", "minou", "Minou"),
 ];
 
 const sidebar: Sidebar = {
@@ -136,8 +132,11 @@ const labels: SearchLabels = {
     messages: "Messages",
     chat: "Discussion",
     preferences: "Préférences",
-    mcp: "MCP",
   } as SearchLabels["settingsSections"],
+  workspaceSections: {
+    ...Object.fromEntries(workspaceSections.map(({ id }) => [id, id])),
+    mcp: "MCP",
+  } as SearchLabels["workspaceSections"],
   agentTabs: {
     profile: "Profil",
     model: "Modèle",
@@ -225,9 +224,10 @@ describe("searchEntries features", () => {
       icon: "messages",
     });
     expect(entry("page:agents").href).toBe("/agents");
-    expect(entry("settings:mcp")).toMatchObject({
-      crumbs: ["Paramètres", "MCP"],
-      href: "/settings?section=mcp",
+    expect(entry("settings:security").href).toBe("/settings?section=security");
+    expect(entry("workspace-settings:maison:mcp")).toMatchObject({
+      crumbs: ["Maison", "Paramètres", "MCP"],
+      href: "/w/maison/settings?section=mcp",
       icon: "settings",
     });
     expect(entry("skills:maison")).toMatchObject({

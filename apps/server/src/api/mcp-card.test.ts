@@ -3,7 +3,9 @@ import {
   mcpConnectSchema,
   mcpServerListSchema,
 } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { member, user } from "../db/schema.ts";
 import { startMcpHttpServer } from "../mcp/testing/http-server.ts";
 import { startMcpOAuthServer } from "../mcp/testing/oauth-server.ts";
 import { createMcpRunHarness, type McpRunHarness } from "./testing-mcp.ts";
@@ -84,6 +86,32 @@ test("nothing is added until a human accepts; then it works at once", async () =
   expect(again.status).toBe(409);
 });
 
+test("a member without the workspace right cannot accept a card", async () => {
+  const { workspaceId, message } = await proposed();
+  const other = await harness.signInSecondAccount();
+  const userId =
+    harness
+      .db()
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.handle, "lea"))
+      .get()?.id ?? "";
+  harness
+    .db()
+    .insert(member)
+    .values({ id: "lea-seat", workspaceId, userId, role: "member" })
+    .run();
+  const response = await other.post(`/api/messages/${message.id}/mcp-card`, {
+    values: { Authorization: "secret-2" },
+    agents: [message.authorMemberId],
+  });
+  expect(response.status).toBe(403);
+  const list = mcpServerListSchema.parse(
+    await harness.get(`/api/workspaces/${workspaceId}/mcp-servers`),
+  );
+  expect(list.servers).toEqual([]);
+});
+
 test("a missing value adds nothing", async () => {
   const { workspaceId, message } = await proposed();
   const response = await harness.post(`/api/messages/${message.id}/mcp-card`, {
@@ -136,4 +164,22 @@ test("a sign-in started on the card brings the human back to the chat", async ()
   const thread = await harness.state(threadId);
   expect(thread.messages.at(-1)?.bodyMd).toBe("Carnet est branché.");
   await oauth.close();
+});
+
+test("a proposal without a source goes back to the model, which fixes it", async () => {
+  const broken = {
+    tool: { name: "propose_mcp_server", input: { title: "Carnet" } },
+  };
+  const setUp = await harness.setUp(
+    [broken, proposal(), { text: "Prêt." }],
+    [],
+    {},
+  );
+  await harness.say(setUp.threadId, "Branche l’écho.");
+  const thread = await harness.state(setUp.threadId);
+  expect(thread.runs.at(-1)?.status).not.toBe("error");
+  expect(thread.messages.some((entry) => entry.card?.kind === "mcp")).toBe(
+    true,
+  );
+  expect(harness.prompts()[1]).toContain("Carnet");
 });

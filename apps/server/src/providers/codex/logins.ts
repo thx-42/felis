@@ -15,6 +15,8 @@ type Link = {
 type PendingLogin = {
   login: ChatgptLogin;
   loginId: string;
+  /** The app-server following it: its code dies with it. */
+  rpc: RpcConnection;
   release: () => void;
 };
 
@@ -38,6 +40,7 @@ export function createLoginTracker(
       pending.set(providerId, {
         login,
         loginId: device.loginId,
+        rpc: link.rpc,
         release: () => link.release(),
       });
       states.set(providerId, {
@@ -73,9 +76,19 @@ export function createLoginTracker(
     current.release();
   }
 
+  /** Its app-server stopped: that login can no longer end, ask a new code. */
+  function ended(providerId: string, rpc: RpcConnection): void {
+    const current = pending.get(providerId);
+    if (current?.rpc !== rpc) return;
+    pending.delete(providerId);
+    states.delete(providerId);
+    current.release();
+  }
+
   return {
     login,
     completed,
+    ended,
     stateOf: (providerId: string) => states.get(providerId),
   };
 }

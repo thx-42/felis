@@ -109,8 +109,8 @@ Prerequisite: Docker with Compose.
 
 #### With the published images (recommended)
 
-Images are built by GitHub on every update of `main` and every release (`v1.2.0`, also
-published as `1.2.0` and `1.2`), on `ghcr.io` (`felis` and `felis-computer`, for amd64
+Images are built by GitHub on every update of `main` and every release (`v0.4.0`, also
+published as `0.4.0` and `0.4`), on `ghcr.io` (`felis` and `felis-computer`, for amd64
 and arm64).
 
 Each release also publishes `felis-node` in its [releases](https://github.com/thx-42/felis/releases)
@@ -124,14 +124,16 @@ docker compose up -d
 
 Open <http://localhost:8787>: the setup screen creates your account with a password. Add a passkey as a second factor later, in Settings › Security.
 
-| Variable            | Purpose                                                | Default                 |
-| ------------------- | ------------------------------------------------------ | ----------------------- |
-| `FELIS_ORIGIN`      | Public URL, no path (passkey identifier)               | `http://localhost:8787` |
-| `FELIS_TRUST_PROXY` | `none`, `cloudflare` or `x-forwarded-for:<n>`          | `none`                  |
-| `FELIS_TAG`         | `latest`, or a commit (`sha-abc1234`) to pin a version | `latest`                |
-| `FELIS_OWNER`       | GitHub account that publishes the images               | `thx-42`                |
+| Variable            | Purpose                                       | Default                 |
+| ------------------- | --------------------------------------------- | ----------------------- |
+| `FELIS_ORIGIN`      | Public URL, no path (passkey identifier)      | `http://localhost:8787` |
+| `FELIS_TRUST_PROXY` | `none`, `cloudflare` or `x-forwarded-for:<n>` | `none`                  |
+| `FELIS_TAG`         | `latest`, or a version (`0.4.0`) to pin it    | `latest`                |
+| `FELIS_OWNER`       | GitHub account that publishes the images      | `thx-42`                |
 
-Update: `docker compose pull && docker compose up -d`.
+**Nightly builds** of `dev` (Docker images and Mac app, with a risk of bugs): `docker compose -f compose.nightly.yaml up -d`, or choose the channel in Settings › Updates.
+
+Update: from the app, when **Update** shows at the bottom of the sidebar, or by itself at night (Settings › Updates). By hand: `docker compose pull && docker compose up -d`. A pinned `FELIS_TAG` turns updates off.
 
 #### Build it yourself
 
@@ -177,4 +179,11 @@ pnpm test:browser # full walkthrough in Chromium
 ```
 
 Repository rules (reuse before writing, file sizes, tests on real behavior, conventional
-commits in French) are in [AGENTS.md](AGENTS.md).
+commits in English) are in [AGENTS.md](AGENTS.md).
+
+## License
+
+Felis is free software under the [GNU AGPL, version 3](LICENSE): use it, at work too, read it, change it.
+If you offer a modified version to others, even over a network, you share its source code under the
+same license. One [additional permission](LICENSE-EXCEPTION.md) covers the Claude Agent SDK, which
+keeps its own license.

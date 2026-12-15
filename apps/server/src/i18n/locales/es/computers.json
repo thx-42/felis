@@ -9,6 +9,8 @@
     "inUse": "Un agente está usando este equipo: espera a que termine y vuelve a intentarlo.",
     "waitEnded": "El turno del agente terminó antes de que se liberara un equipo.",
     "notFound": "No se encontró el equipo: es posible que se haya eliminado.",
-    "noneAllowed": "Ningún equipo está permitido para este agente: elige uno en Ajustes › Equipos o en su página."
+    "noneAllowed": "Ningún equipo está permitido para este agente: elige uno en Ajustes del espacio de trabajo › Ordenadores o en su página.",
+    "full": "Todas las plazas de este equipo están ocupadas: espera a que un agente termine o dale más memoria en Ajustes del espacio de trabajo › Ordenadores.",
+    "asleep": "Este agente duerme: despiértalo para ver su pantalla."
   }
 }

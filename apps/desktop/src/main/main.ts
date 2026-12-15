@@ -6,6 +6,8 @@ import type { Actions } from "./actions.ts";
 import { installAppMenu } from "./app-menu.ts";
 import { AppWindow } from "./app-window.ts";
 import { HostScreen } from "./host/host-screen.ts";
+import { macLocale } from "./host/host-windows.ts";
+import { PermissionGuide } from "./host/permission-guide.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
@@ -13,9 +15,9 @@ import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
+import { installPanel } from "./panel/install.ts";
 import { ThisMacController } from "./this-mac.ts";
-import { installTray } from "./tray.ts";
-import { installUpdates } from "./update/update-controller.ts";
+import { installUpdates, watchFirstStart } from "./update/update-controller.ts";
 import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
@@ -30,23 +32,44 @@ function installMacFeatures(
   isLocal: (origin: string) => Promise<boolean>,
   local: LocalServer,
   cipher: Cipher,
-): void {
+) {
   const page = view.instance.webContents;
+  const guide = new PermissionGuide();
   const screen = new HostScreen(
-    () => app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
+    macLocale,
+    guide,
     join(app.getPath("userData"), "screen-sessions.json"),
   );
-  const thisMac = new ThisMacController(page, () => shell.signed, screen);
+  const thisMac = new ThisMacController(
+    page,
+    () => shell.signed,
+    screen,
+    guide,
+  );
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
-  installUpdates(page, () => shell.signed);
+  /** Whether the instance shown is this Mac's own. */
+  let localShown = false;
+  let changed = () => {};
+  installUpdates({
+    page,
+    signed: () => shell.signed,
+    local,
+    isLocal: () => localShown,
+    isVisible: () => view.window.isVisible(),
+  });
   installLocalPassword(page, () => shell.signed, local, cipher);
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
+    localShown = false;
+    changed();
     if (origin === undefined) thisMac.close();
     else
       void isLocal(origin)
-        .then((local) => thisMac.open(origin, local))
+        .then((local) => {
+          localShown = local;
+          return thisMac.open(origin, local);
+        })
         .catch((error: unknown) =>
           logger.error({ err: error }, "Ce Mac could not start"),
         );
@@ -56,6 +79,13 @@ function installMacFeatures(
     voice.stop();
     screen.stop("stopped");
   });
+  return {
+    screen,
+    folderCount: () => thisMac.folderCount(),
+    onInstance: (listener: () => void) => {
+      changed = listener;
+    },
+  };
 }
 
 type Resume = {
@@ -65,7 +95,25 @@ type Resume = {
   shell: InstanceShell;
   local: LocalServer;
   localOrigin: () => Promise<string | undefined>;
+  /** After an update: says this version works, so the old one may go. */
+  works: (() => Promise<void>) | undefined;
 };
+
+/** Lets the local server finish writing before the app quits (D-201). */
+function stopLocalOnQuit(local: LocalServer): void {
+  let stopped = false;
+  app.on("will-quit", (event) => {
+    if (stopped) return;
+    stopped = true;
+    event.preventDefault();
+    void local
+      .stopped()
+      .catch((error: unknown) =>
+        logger.warn({ err: error }, "the local felis server did not stop"),
+      )
+      .finally(() => app.quit());
+  });
+}
 
 /** Back to the last instance, if any; this Mac's own one is started first. */
 async function resume({
@@ -75,6 +123,7 @@ async function resume({
   shell,
   local,
   localOrigin,
+  works,
 }: Resume): Promise<void> {
   const current = await store.current();
   if (current === undefined) {
@@ -85,16 +134,23 @@ async function resume({
   }
   view.showLauncher();
   // Opened at login: felis stays in the menu bar until the person opens it.
-  const atLogin = app.getLoginItemSettings().wasOpenedAtLogin;
+  const atLogin =
+    app.getLoginItemSettings().wasOpenedAtLogin ||
+    process.argv.includes("--hidden");
   if (current === undefined || !atLogin) view.show();
-  if (current === undefined) return;
+  if (current === undefined) {
+    await works?.();
+    return;
+  }
   // This Mac's own instance runs only while the app does: start it first.
   if (current.origin === (await localOrigin())) await local.start();
+  await works?.();
   await shell.open(current.origin, current.token);
 }
 
 async function start(): Promise<void> {
-  await setUpI18n(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+  const works = await watchFirstStart();
+  await setUpI18n(macLocale());
   const cipher = {
     encrypt: (plain: string) => safeStorage.encryptString(plain),
     decrypt: (sealed: Buffer) => safeStorage.decryptString(sealed),
@@ -104,7 +160,7 @@ async function start(): Promise<void> {
     cipher,
   );
   const local = new LocalServer(join(app.getPath("userData"), "local"));
-  app.on("will-quit", () => local.stop());
+  stopLocalOnQuit(local);
   const localOrigin = async () =>
     existsSync(local.files.settings) ? local.origin() : undefined;
   const view = new AppWindow();
@@ -128,7 +184,7 @@ async function start(): Promise<void> {
     left: () => view.hideLauncher(),
     dock: () => view.catCentre(),
   });
-  installMacFeatures(view, shell, isLocal, local, cipher);
+  const mac = installMacFeatures(view, shell, isLocal, local, cipher);
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();
@@ -144,7 +200,8 @@ async function start(): Promise<void> {
     signOut: () => void shell.signOut(),
   };
   installAppMenu(actions);
-  installTray(actions, () => shell.host);
+  const panel = installPanel({ actions, shell, ...mac });
+  mac.onInstance(() => panel.forget());
 
   // Closing the window keeps felis in the menu bar: the agents keep working.
   view.window.on("close", (event) => {
@@ -155,7 +212,7 @@ async function start(): Promise<void> {
   app.on("activate", () => view.show());
   app.on("second-instance", () => view.show());
 
-  await resume({ store, launcher, view, shell, local, localOrigin });
+  await resume({ store, launcher, view, shell, local, localOrigin, works });
 }
 
 app.on("before-quit", () => {

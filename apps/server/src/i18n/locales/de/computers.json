@@ -9,6 +9,8 @@
     "inUse": "Ein Agent nutzt diesen Computer gerade: Warte, bis er fertig ist, und versuche es dann erneut.",
     "waitEnded": "Der Durchlauf des Agenten endete, bevor ein Computer frei wurde.",
     "notFound": "Computer nicht gefunden: Möglicherweise wurde er gelöscht.",
-    "noneAllowed": "Diesem Agenten ist kein Computer erlaubt: Wähle einen unter Einstellungen › Computer oder auf seiner Seite aus."
+    "noneAllowed": "Diesem Agenten ist kein Computer erlaubt: Wähle einen unter Workspace-Einstellungen › Computer oder auf seiner Seite aus.",
+    "full": "Alle Plätze auf diesem Computer sind belegt: Warte, bis ein Agent fertig ist, oder gib ihm mehr Speicher unter Workspace-Einstellungen › Computer.",
+    "asleep": "Dieser Agent schläft: Wecke ihn, um seinen Bildschirm zu sehen."
   }
 }

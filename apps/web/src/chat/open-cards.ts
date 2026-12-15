@@ -6,7 +6,7 @@ export type HandoverCard = Extract<Card, { kind: "handover" }>;
 /** A hand-over still open, with the member who posted it. */
 export type OpenHandover = {
   card: HandoverCard;
-  authorMemberId: string;
+  messageId: string;
 };
 
 /** Only the latest message can still be waiting for an answer. */
@@ -21,7 +21,7 @@ export function openHandover(state: ThreadState): OpenHandover | undefined {
   if (message === undefined) return undefined;
   const card = message.card;
   if (card?.kind !== "handover" || card.dismissed) return undefined;
-  return { card, authorMemberId: message.authorMemberId };
+  return { card, messageId: message.id };
 }
 
 /** A question waits: a card to tick, a hand-over, or a run that asked in words. */

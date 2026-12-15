@@ -3,7 +3,6 @@ import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { usePlaces } from "../space/places.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { errorText } from "./errors.ts";
@@ -19,7 +18,7 @@ import {
 /** What Google's return said. */
 function GoogleOutcome() {
   const { t } = useTranslation("settings");
-  const { google } = useSearch({ from: "/app/settings" });
+  const { google } = useSearch({ strict: false });
   if (!google) return null;
   return (
     <p
@@ -136,24 +135,16 @@ function NewHook({ hook }: { hook: SensorHook }) {
   );
 }
 
-function WorkspaceSensors({
-  workspaceId,
-  name,
-  titled,
-}: {
-  workspaceId: string;
-  name: string;
-  titled: boolean;
-}) {
+/** Mailboxes, calendars and webhooks that start workflows. */
+export function SensorsPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("settings");
   const sensors = useSensors(workspaceId);
   const save = useSaveSensor(workspaceId);
   const [hook, setHook] = useState<SensorHook>();
   return (
-    <div className="flex flex-col gap-7">
-      <Section
-        title={titled ? t("sensors.titleIn", { name }) : t("sensors.title")}
-      >
+    <div className="flex max-w-[760px] flex-col gap-7">
+      <GoogleOutcome />
+      <Section title={t("sensors.connected")}>
         {sensors.error ? (
           <p role="alert" className="text-sm text-danger">
             {errorText(sensors.error)}
@@ -193,25 +184,6 @@ function WorkspaceSensors({
           </p>
         ) : null}
       </Card>
-    </div>
-  );
-}
-
-/** ⚙ › Sensors: mailboxes, calendars and webhooks that start workflows. */
-export function SensorsPage() {
-  // One's own calendar is plugged into one's own space.
-  const workspaces = usePlaces();
-  return (
-    <div className="flex flex-col gap-7">
-      <GoogleOutcome />
-      {workspaces.map((workspace) => (
-        <WorkspaceSensors
-          key={workspace.id}
-          workspaceId={workspace.id}
-          name={workspace.name}
-          titled={workspaces.length > 1}
-        />
-      ))}
     </div>
   );
 }

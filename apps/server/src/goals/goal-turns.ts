@@ -10,6 +10,7 @@ import { appendEvent } from "../runs/journal.ts";
 import { runOutcome } from "../runs/outcome.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
 import { turnAsk } from "./goal-ask.ts";
+import { requireAgent } from "./goal-people.ts";
 import {
   type GoalRow,
   isClosed,
@@ -40,6 +41,8 @@ export type GoalEngineDeps = ToollessDeps & {
   cancel(runId: string): Promise<void>;
   /** A run is at work in the thread, be it a turn of the goal or not. */
   busy(threadId: string): boolean;
+  /** No turn starts while an update waits for the agents (D-237). */
+  held?: (() => boolean) | undefined;
 };
 
 export type GoalWork = GoalEngineDeps & {
@@ -82,6 +85,7 @@ export function turnFailed(work: GoalWork, row: GoalRow, error: string): void {
 function startTurn(work: GoalWork, root: GoalRow, row: GoalRow): void {
   const { db } = work;
   try {
+    requireAgent(db, row.workspaceId, row.ownerMemberId);
     const place = goalThread(db, row);
     patchGoal(db, root.id, { turnsUsed: root.turnsUsed + 1 });
     hiddenAsk(db, place.id, place.humanId, turnAsk(db, row));
@@ -91,6 +95,10 @@ function startTurn(work: GoalWork, root: GoalRow, row: GoalRow): void {
     changed(work, root);
   } catch (error) {
     work.logger?.warn({ err: error, goalId: row.id }, "Goal turn not started");
+    // The turn did not happen: its credit and its due mark come back, so the
+    // goal resumes with the turn it was about to take, once.
+    patchGoal(db, root.id, { turnsUsed: root.turnsUsed });
+    patchGoal(db, row.id, { due: true, runId: null });
     hold(work, root, "error", reasonOf(work, row, error));
   }
 }
@@ -135,6 +143,7 @@ function advance(work: GoalWork, rootId: string): boolean {
 
 /** Starts every turn that may start. */
 export function pump(work: GoalWork): void {
+  if (work.held?.()) return;
   const roots = work.db
     .selectDistinct({ id: goal.rootId })
     .from(goal)

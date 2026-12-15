@@ -20,6 +20,7 @@ import { accountFor, speakerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { requireTurnAllowed } from "../providers/token-cap.ts";
+import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
@@ -28,6 +29,7 @@ import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers, RunNotices } from "./peers.ts";
 import type { ProjectAgents } from "./project-actions.ts";
 import { runFileOf } from "./responder.ts";
+import { correctableCards } from "./step-results.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import { toolsOfRun } from "./tools-of-run.ts";
 import type { Wakeups } from "./wakeups.ts";
@@ -37,30 +39,25 @@ export type Job = {
   threadId: string;
   workspaceId: string;
   agentMemberId: string;
+  /** Tokens used so far, kept if the run ends early. */
+  usage?: RunUsage | undefined;
 };
 
 export type ExecuteDeps = {
   db: Database;
-  /** Both absent without a spawner: agents then have no computer, no project. */
   computers?: ComputerAccess | undefined;
   projects?: ProjectAgents | undefined;
-  /** The linked Mac's screen; absent without a spawner (D-198). */
   mac?: MacScreen | undefined;
   vault: ReturnType<typeof createVault>;
-  /** Absent in most tests: agents then have no MCP server. */
+  registry: SecretRegistry;
   mcp?: McpAccess | undefined;
   modelFactory: ModelFactory;
-  /** Where subscriptions keep their CLI files; Claude runs need it. */
   dataDir?: string | undefined;
-  /** Absent when Codex is not available, as in most tests. */
   codex?: CodexPool | undefined;
-  /** Open CLI turns waiting on a human. */
   wakeups: Wakeups;
   notify(workspaceId: string): void;
-  /** How an agent's message reaches another agent (D-082). */
   peers?: Peers | undefined;
   notices?: RunNotices | undefined;
-  /** Lets goals take the turns a tool made due (D-232). */
   goals?: GoalEngine | undefined;
   /** How long a silent provider may hold a step; tests shorten it. */
   modelTimeout?: ModelTimeout | undefined;
@@ -229,8 +226,9 @@ async function collect(
     } else if (part.type === "tool-call") {
       const card = cardFromCall(part, agent);
       step.card ??= card;
-      // A rejected interface goes back to the model, which can fix it.
-      if (!card && part.toolName === "show_ui") step.calls.push(part);
+      // A rejected interface or proposal goes back to the model, with what
+      // is wrong, so it can fix it on the next step.
+      if (!card && correctableCards.has(part.toolName)) step.calls.push(part);
       else refused ||= card === undefined;
     }
     if (part.type === "finish") {

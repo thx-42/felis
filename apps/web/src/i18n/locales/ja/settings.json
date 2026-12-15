@@ -49,23 +49,19 @@
     "notifications": "通知",
     "chat": "うちの猫",
     "providers": "プロバイダー",
-    "computers": "コンピューター",
-    "mcp": "ツール（MCP）",
     "sensors": "センサー",
-    "resources": "プロジェクトとリソース",
     "machines": "サーバーとマシン",
     "mac": "このMac",
     "voice": "音声",
-    "about": "このアプリについて",
+    "updates": "アップデート",
     "messages": "メッセージ",
     "preferences": "環境設定"
   },
   "groups": {
     "account": "マイアカウント",
-    "workspace": "ワークスペース",
     "instance": "インスタンス",
     "app": "このアプリ",
-    "workspaceNamed": "{{name}}のワークスペース"
+    "own": "自分のスペース"
   },
   "screen": {
     "navLabel": "設定",
@@ -186,12 +182,11 @@
     "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
-    "title": "プロバイダー",
-    "titleNamed": "プロバイダー · {{name}}",
     "add": "+ 追加",
     "empty": "プロバイダーはまだありません。「+ 追加」から始めてください。",
     "cap": "上限",
-    "usage": "今月"
+    "usage": "今月",
+    "models": "モデル"
   },
   "quotaBar": {
     "session": "5時間セッション",
@@ -226,8 +221,6 @@
     "noChatgptToLogout": "サインアウトできるChatGPTのサブスクリプションはありません。"
   },
   "sensors": {
-    "title": "センサー",
-    "titleIn": "{{name}}のセンサー",
     "empty": "センサーはまだありません。",
     "new": "センサーを追加",
     "kind": "種類",
@@ -279,7 +272,8 @@
     "messages_other": "接続済み：メールボックスに{{count}}件のメッセージがあります。",
     "calendars": "接続済み：{{names}}。",
     "hookUrl": "アドレス：{{url}}",
-    "hookOnce": "今すぐコピーしてください。このシークレットは二度と表示されません。"
+    "hookOnce": "今すぐコピーしてください。このシークレットは二度と表示されません。",
+    "connected": "接続済みのセンサー"
   },
   "messages": {
     "title": "メッセージ",
@@ -403,7 +397,7 @@
     "boat": {
       "newProject": "プロジェクトを作成",
       "perProject": "boat.dev では、各プロジェクトに専用の VM があります。プロジェクトと一緒に作成され、一緒に起動し、実行中のみ課金されます。",
-      "howTo": "設定 › プロバイダーで boat.dev アカウントを追加し、プロジェクト作成時にマシンとして選択してください。",
+      "howTo": "ワークスペースの設定 › プロバイダーで boat.dev アカウントを追加し、プロジェクト作成時にマシンとして選択してください。",
       "group": "boat.dev プロジェクトの VM",
       "groupNote": "それぞれが 1 つのプロジェクトに属し、そのプロジェクトが起動と停止を行います。",
       "count_one": "{{count}} 台の VM",
@@ -551,27 +545,6 @@
     "privacySent": "音声入力や読み上げの内容は{{names}}に送信されます。"
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} の準備ができました",
-      "readyText": "ダウンロードと検証が完了しました。作業は中断したところから再開できます。",
-      "restart": "再起動",
-      "downloadingTitle": "Felis {{version}} をダウンロード中…",
-      "failedText": "アップデート {{version}} を検証できませんでした。インストールされていません。"
-    },
-    "notesTitle": "{{version}} の新機能",
-    "app": {
-      "name": "Felis for Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "Felis による署名済み",
-      "signedHint": "各アップデートはインストール前に検証されます",
-      "development": "開発バージョン: 自動アップデートはありません"
-    },
-    "auto": {
-      "title": "アップデートを自動でインストールする",
-      "hint": "次回アプリを再起動したときに"
-    },
     "install": {
       "title": "別の Mac にインストール",
       "appleSilicon": "Apple Silicon Mac 用をダウンロード",
@@ -581,8 +554,7 @@
     "links": {
       "releases": "すべてのバージョン",
       "source": "ソースコード"
-    },
-    "actionFailed": "処理できませんでした。しばらくしてからもう一度お試しください。"
+    }
   },
   "providerUsage": {
     "cap": "{{value}} トークン / 月",
@@ -599,7 +571,6 @@
   },
   "vm": {
     "title": "マシン",
-    "titleNamed": "マシン · {{name}}",
     "add": "アカウントを追加",
     "empty": "プロバイダーアカウントがありません: マシンをレンタルするには Hetzner Cloud、DigitalOcean、boat.dev のいずれかを追加してください。",
     "delete": "削除",
@@ -627,7 +598,7 @@
     },
     "account": "アカウント",
     "accountOption": "{{name}} ({{kind}})",
-    "noServerAccount": "このワークスペースに Hetzner Cloud または DigitalOcean のアカウントがありません: 設定 › プロバイダーで追加してください。",
+    "noServerAccount": "このワークスペースに Hetzner Cloud または DigitalOcean のアカウントがありません: ワークスペースの設定 › プロバイダーで追加してください。",
     "sshKey": "保管庫の SSH キー",
     "create": "マシンを作成",
     "creating": "サーバーを作成しています…",

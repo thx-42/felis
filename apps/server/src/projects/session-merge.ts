@@ -16,6 +16,12 @@ const BASE_CHANGED = 4;
 const CONFLICT = 5;
 const WORK_UNCOMMITTED = 6;
 const MERGE_FAILED = 7;
+const HEAD_MOVED = 8;
+const LOCAL_DATA = 9;
+
+/** Ignored files a build makes again: removing them loses nothing. */
+const regenerable =
+  "(^|/)(node_modules|dist|build|out|target|coverage|\\.next|\\.nuxt|\\.turbo|\\.cache|\\.venv|venv|__pycache__)(/|$)|\\.pyc$";
 
 type Branched = ProjectSession & { branch: string };
 
@@ -26,17 +32,31 @@ function branched(session: ProjectSession): Branched {
   return { ...session, branch: session.branch };
 }
 
-/** `git diff --numstat` lines: added, removed, path ("-" for a binary file). */
+/**
+ * `git diff --numstat -z` records: added, removed, then the path, or for a
+ * rename an empty path followed by the source and the destination. NUL
+ * separated, so names keep their spaces, tabs and accents.
+ */
 function filesOf(numstat: string): ProjectSessionReview["files"] {
-  return numstat
-    .split("\n")
-    .map((line) => line.split("\t"))
-    .filter((parts) => parts.length >= 3)
-    .map(([added, removed, ...path]) => ({
-      path: path.join("\t"),
+  const fields = numstat.split("\0");
+  const files: ProjectSessionReview["files"] = [];
+  for (let index = 0; index < fields.length; index += 1) {
+    const [added, removed, path] = (fields[index] ?? "").split("\t");
+    if (path === undefined) continue;
+    const counts = {
       added: Number.parseInt(added ?? "", 10) || 0,
       removed: Number.parseInt(removed ?? "", 10) || 0,
-    }));
+    };
+    if (path !== "") {
+      files.push({ path, ...counts });
+      continue;
+    }
+    const from = fields[index + 1] ?? "";
+    const to = fields[index + 2] ?? "";
+    index += 2;
+    files.push({ path: to, from, ...counts });
+  }
+  return files;
 }
 
 /**
@@ -53,7 +73,7 @@ export async function reviewSession(
   const diff = await runGitOrFail(
     link,
     projectId,
-    `${GIT} diff --numstat ${base}...${head}`,
+    `${GIT} diff --numstat -z ${base}...${head}`,
   );
   const count = await runGitOrFail(
     link,
@@ -108,6 +128,13 @@ export async function mergeSession(
     `[ "$(git branch --show-current)" = ${base} ] || exit ${NOT_ON_BASE}`,
     `git diff --quiet && git diff --cached --quiet || exit ${BASE_CHANGED}`,
     `[ -z "$(${GIT} -C ${worktree} status --porcelain)" ] || exit ${WORK_UNCOMMITTED}`,
+    // The session's folder must still be on its branch: a commit made off it
+    // would not be merged, then lost with the folder.
+    `[ "$(${GIT} -C ${worktree} symbolic-ref -q HEAD)" = ${shellQuote(`refs/heads/${branch}`)} ] || exit ${HEAD_MOVED}`,
+    // Ignored files someone put there by hand go with the folder: say which.
+    // A wholly ignored folder shows as one line, so node_modules is not walked.
+    `kept=$(${GIT} -C ${worktree} status --porcelain --ignored | sed -n 's/^!! //p' | grep -Ev '${regenerable}')`,
+    `[ -z "$kept" ] || { printf '%s\\n' "$kept"; exit ${LOCAL_DATA}; }`,
     // Only unmerged files make a conflict: an untracked file in the way is
     // reported with git's own words.
     `${GIT} merge --no-ff --no-edit ${head} || { u=$(git ls-files -u); git merge --abort 2>/dev/null; [ -n "$u" ] && exit ${CONFLICT}; exit ${MERGE_FAILED}; }`,
@@ -135,6 +162,25 @@ export async function mergeSession(
     throw new AppError(
       "SESSION_UNCOMMITTED",
       "projects:errors.sessionUncommitted",
+    );
+  }
+  if (result.exitCode === HEAD_MOVED) {
+    throw new AppError(
+      "SESSION_HEAD_MOVED",
+      "projects:errors.sessionHeadMoved",
+      {
+        params: { branch },
+      },
+    );
+  }
+  if (result.exitCode === LOCAL_DATA) {
+    const files = result.stdout.trim().split("\n").slice(0, 10).join(", ");
+    throw new AppError(
+      "SESSION_LOCAL_DATA",
+      "projects:errors.sessionLocalData",
+      {
+        params: { files },
+      },
     );
   }
   if (result.exitCode === CONFLICT) {

@@ -9,6 +9,7 @@ export default defineConfig({
     proxy: { "/api": { target: "http://127.0.0.1:8787", ws: true } },
   },
   build: {
+    reportCompressedSize: false,
     rollupOptions: {
       input: { main: "index.html", sw: "src/push/sw.ts" },
       output: {

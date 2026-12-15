@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
+import { toolCall } from "../db/schema.ts";
 import { startMcpConfirmServer } from "../mcp/testing/confirm-server.ts";
 import { createMcpRunHarness, type McpRunHarness } from "./testing-mcp.ts";
 
@@ -65,4 +66,30 @@ test("never answers the server when the human refuses", async () => {
   expect((await harness.state(threadId)).toolCalls[0]).toMatchObject({
     status: "denied",
   });
+});
+
+test("a decision ending while another call of the turn still runs does not resume yet", async () => {
+  const { threadId, pending } = await ask();
+  const runId = (await harness.state(threadId)).runs.at(-1)?.id ?? "";
+  // A second call of the same turn, approved a moment before, still working.
+  harness
+    .db()
+    .insert(toolCall)
+    .values({
+      id: "sibling",
+      runId,
+      threadId,
+      callId: "sibling",
+      toolName: "mail__read_mail",
+      inputJson: {},
+      summary: "",
+      verdict: "ask",
+      status: "running",
+      decidedBy: "someone",
+      startedAt: new Date(),
+    })
+    .run();
+  await harness.decide(pending?.id, "deny");
+  await harness.idle();
+  expect((await harness.state(threadId)).runs.at(-1)?.status).toBe("waiting");
 });

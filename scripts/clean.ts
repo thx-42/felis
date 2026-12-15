@@ -30,7 +30,7 @@ for (const packageRoot of packageRoots) {
   }
   const modules = join(packageRoot, "node_modules");
   if (lstatSync(modules, { throwIfNoEntry: false })?.isDirectory()) {
-    for (const cache of [".vite", ".vitest", ".vite-temp"]) {
+    for (const cache of [".vite", ".vitest", ".vite-temp", ".cache"]) {
       rmSync(join(modules, cache), { recursive: true, force: true });
     }
   }

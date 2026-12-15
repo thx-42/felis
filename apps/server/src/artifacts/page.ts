@@ -29,13 +29,20 @@ export function filesPolicy(prefix: string, design = false): string {
   ].join("; ");
 }
 
+function scriptJson(value: string): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
 /**
  * The bridge to the frame around the page: `felis.storage`, `.shared`
  * beside it, `felis.ask` (D-124), the viewer's theme as `data-theme`, and
  * what goes wrong in the page (D-125). Opened alone, outside felis, its
- * calls fail at once instead of waiting forever.
+ * calls fail at once instead of waiting forever. Every message carries the
+ * capability of this page's token, and only felis's origin is answered.
  */
 const bridge = `(() => {
+  const bridgeToken = "__FELIS_TOKEN__";
+  const parentOrigin = "__FELIS_ORIGIN__";
   const framed = window.parent !== window;
   const waiting = new Map();
   let last = 0;
@@ -43,11 +50,15 @@ const bridge = `(() => {
     if (!framed) return reject(new Error("felis is not around this page"));
     last += 1;
     waiting.set(last, { resolve, reject });
-    parent.postMessage({ felis: "call", id: last, method, args }, "*");
+    parent.postMessage(
+      { felis: "call", token: bridgeToken, id: last, method, args },
+      parentOrigin,
+    );
   });
   addEventListener("message", (event) => {
-    if (!framed || event.source !== parent) return;
+    if (!framed || event.source !== parent || event.origin !== parentOrigin) return;
     const data = event.data || {};
+    if (data.token !== bridgeToken) return;
     if (data.felis === "theme") {
       document.documentElement.dataset.theme = String(data.theme);
     }
@@ -70,7 +81,15 @@ const bridge = `(() => {
   const tell = (kind, detail) => {
     if (!framed || told >= 10) return;
     told += 1;
-    parent.postMessage({ felis: "problem", kind, detail: String(detail).slice(0, 500) }, "*");
+    parent.postMessage(
+      {
+        felis: "problem",
+        token: bridgeToken,
+        kind,
+        detail: String(detail).slice(0, 500),
+      },
+      parentOrigin,
+    );
   };
   addEventListener("error", (event) => {
     if (event.message) {
@@ -99,10 +118,16 @@ const bridge = `(() => {
   });
 })();`;
 
-const tag = `<script>${bridge}</script>`;
-
 /** The page with the bridge first, before any of its own scripts. */
-export function withBridge(html: string): string {
+export function withBridge(
+  html: string,
+  token: string,
+  origin: string,
+): string {
+  const script = bridge
+    .replace('"__FELIS_TOKEN__"', scriptJson(token))
+    .replace('"__FELIS_ORIGIN__"', scriptJson(origin));
+  const tag = `<script>${script}</script>`;
   const head = /<head(\s[^>]*)?>/i.exec(html);
   if (head) {
     const end = head.index + head[0].length;

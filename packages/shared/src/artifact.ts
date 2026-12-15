@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { lineSchema } from "./text.ts";
 
 export const artifactKinds = ["app", "design"] as const;
 export const artifactKindSchema = z.enum(artifactKinds);
@@ -184,6 +185,8 @@ export const artifactSummarySchema = z.object({
   version: z.number().int().positive(),
   authorMemberId: z.string().nullable(),
   threadId: z.string().nullable(),
+  /** Its own conversation, once opened (D-245); `threadId` is where it was born. */
+  chatThreadId: z.string().nullable(),
   roomId: z.string().nullable(),
   ownerUserId: z.string().nullable(),
   createdAt: z.number(),
@@ -191,9 +194,23 @@ export const artifactSummarySchema = z.object({
 });
 export type ArtifactSummary = z.infer<typeof artifactSummarySchema>;
 
-/** An artifact in the workspace's list, with what its thumbnail loads. */
+/** A conversation the reader opened to make an artifact in (D-241). */
+export const makingThreadSchema = z.object({
+  threadId: z.string(),
+  title: z.string(),
+  agentMemberId: z.string().nullable(),
+  /** The agent is at work there right now. */
+  working: z.boolean(),
+});
+export type MakingThread = z.infer<typeof makingThreadSchema>;
+
+/**
+ * The workspace's artifacts, each with what its thumbnail loads, and the
+ * conversations they are made in, with or without an artifact yet.
+ */
 export const artifactListSchema = z.object({
   artifacts: z.array(artifactSummarySchema.extend({ contentUrl: z.string() })),
+  making: z.array(makingThreadSchema),
 });
 export type ListedArtifact = z.infer<
   typeof artifactListSchema
@@ -208,6 +225,15 @@ export const boardFormats = {
 } as const;
 export const boardFormatSchema = z.enum(["desktop", "phone", "page", "square"]);
 export type BoardFormat = z.infer<typeof boardFormatSchema>;
+
+/** Null when the reader has no way into it. */
+export const artifactConversationSchema = z.object({
+  threadId: z.string().nullable(),
+});
+
+export const newMakingThreadSchema = z.strictObject({
+  title: lineSchema(1, artifactLimits.titleLength),
+});
 
 export const newDesignSchema = z.strictObject({
   title: z.string().trim().min(1).max(artifactLimits.titleLength),

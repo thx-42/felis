@@ -2,7 +2,6 @@ import {
   type AgentAppearance,
   type AgentHeader,
   type Card,
-  computerToolNames,
   defaultLocale,
   delegateToolName,
   isMcpToolName,
@@ -16,7 +15,8 @@ import { messageAgentInputFor } from "../agents/message-agent.ts";
 import { artifactToolSpecs } from "../artifacts/artifact-specs.ts";
 import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
-import { roomToolNames, roomToolSpecs } from "../chat/room-tools.ts";
+import { roomToolSpecs } from "../chat/room-tool-specs.ts";
+import { roomToolNames } from "../chat/room-tools.ts";
 import {
   goalTeamToolNames,
   goalToolNames,
@@ -27,7 +27,7 @@ import {
   libraryToolNames,
   libraryToolSpecs,
 } from "../library/library-tools.ts";
-import { macToolSpecs } from "../mac/mac-tools.ts";
+import { isMacTool, macToolSpecs } from "../mac/mac-tools.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -44,6 +44,7 @@ import {
   proposedProject,
   proposeProjectSpecs,
 } from "../projects/project-proposal.ts";
+import { roleToolName, roleToolSpecs } from "../roles/role-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
 import { plainCard } from "./card-build.ts";
@@ -55,11 +56,8 @@ import {
   buildProposeInput,
   buildShowHtmlInput,
 } from "./card-inputs.ts";
-import {
-  computerToolDescriptionsFor,
-  computerToolInputsFor,
-  isComputerTool,
-} from "./computer-tools.ts";
+import { allComputerSpecs } from "./computer-specs.ts";
+import { isComputerTool } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -70,6 +68,7 @@ import { shownUi, showUiInputs } from "./show-ui.ts";
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
 export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
+export { computerSpecs } from "./computer-specs.ts";
 export { askUserInput };
 
 const names = [
@@ -149,27 +148,6 @@ function buildTools(locale: Locale) {
 
 const toolsByLocale = perLocale(buildTools);
 
-function buildComputerTools(locale: Locale): Record<string, ToolSpec> {
-  const descriptions = computerToolDescriptionsFor(locale);
-  const inputs = computerToolInputsFor(locale);
-  return Object.fromEntries(
-    computerToolNames.map((name) => [
-      name,
-      {
-        description: descriptions[name],
-        inputSchema: inputs[name],
-      },
-    ]),
-  );
-}
-
-const computerToolsByLocale = perLocale(buildComputerTools);
-
-/** The tools of a computer alone: all a temporary sub-agent gets. */
-export function computerSpecs(locale: Locale): Record<string, ToolSpec> {
-  return computerToolsByLocale[locale];
-}
-
 export type ToolsOf = {
   header: AgentHeader;
   computersOnline: boolean;
@@ -184,6 +162,7 @@ export type ToolsOf = {
   spawner?: boolean | undefined;
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
+  manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -197,19 +176,21 @@ export function toolsFor({
   spawner,
   mac,
   goal,
+  manages,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
   return {
     ...toolsByLocale[locale],
-    ...(withComputer ? computerToolsByLocale[locale] : {}),
+    ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer ? handoverSpecs(locale) : {}),
     ...(header.computer === true && mac ? macToolSpecs(locale) : {}),
     ...(projects ? projectToolSpecs(locale) : {}),
     ...(spawner ? proposeProjectSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
-    ...(header.manageReports ? chiefSpecs(locale) : {}),
+    ...(manages?.agents ? chiefSpecs(locale) : {}),
+    ...(manages?.roles ? roleToolSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
     ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
@@ -242,6 +223,7 @@ export function runsInLoop(name: string): boolean {
     "create_event",
     "delete_event",
     ...chiefToolNames,
+    roleToolName,
     ...memoryToolNames,
     secretToolName,
     ...libraryToolNames,
@@ -254,7 +236,12 @@ export function runsInLoop(name: string): boolean {
     delegateToolName,
     ...projectToolNames,
   ];
-  return inLoop.includes(name) || isComputerTool(name) || isMcpToolName(name);
+  return (
+    inLoop.includes(name) ||
+    isComputerTool(name) ||
+    isMacTool(name) ||
+    isMcpToolName(name)
+  );
 }
 
 const actions: Record<ToolName, AgentAction> = {

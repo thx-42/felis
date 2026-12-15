@@ -1,4 +1,4 @@
-import type { ListedArtifact } from "@felis/shared";
+import type { ListedArtifact, MakingThread } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
@@ -6,18 +6,35 @@ import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
-import { ArtifactTile } from "./artifact-tile.tsx";
+import { ArtifactTile, MakingTile } from "./artifact-tile.tsx";
 import { CreateArtifact } from "./create-artifact.tsx";
 import { useArtifacts } from "./queries.ts";
 
 const filters = ["all", "apps", "designs"] as const;
 type Filter = (typeof filters)[number];
 
-type Found = { artifacts: ListedArtifact[]; workspaceId: string };
+type Found = {
+  artifacts: ListedArtifact[];
+  making: MakingThread[];
+  workspaceId: string;
+};
+
+/** Asked for, without an artifact yet. */
+const startedIn = ({ artifacts, making }: Omit<Found, "workspaceId">) =>
+  making.filter(
+    (entry) =>
+      !artifacts.some((made) =>
+        [made.threadId, made.chatThreadId].includes(entry.threadId),
+      ),
+  );
+
+const madeIn = (making: readonly MakingThread[], artifact: ListedArtifact) =>
+  making.some((entry) => entry.threadId === artifact.chatThreadId);
 
 /** The latest ones on one line, at the foot of the page. */
 function Recent({
   artifacts,
+  making,
   workspaceId,
   onAll,
 }: Found & { onAll: () => void }) {
@@ -32,9 +49,19 @@ function Recent({
         </Button>
       </div>
       <div className="-mx-1 flex gap-3 overflow-x-auto p-1 [scrollbar-width:none]">
+        {startedIn({ artifacts, making }).map((entry) => (
+          <div key={entry.threadId} className="w-52 flex-none">
+            <MakingTile making={entry} workspaceId={workspaceId} small />
+          </div>
+        ))}
         {artifacts.slice(0, 8).map((artifact) => (
           <div key={artifact.id} className="w-52 flex-none">
-            <ArtifactTile artifact={artifact} sidebar={sidebar} small />
+            <ArtifactTile
+              artifact={artifact}
+              sidebar={sidebar}
+              making={madeIn(making, artifact)}
+              small
+            />
           </div>
         ))}
       </div>
@@ -45,6 +72,7 @@ function Recent({
 /** Every artifact one may read in the workspace, newest first (D-121). */
 function Library({
   artifacts,
+  making,
   workspaceId,
   onLess,
 }: Found & { onLess: () => void }) {
@@ -57,6 +85,11 @@ function Library({
     (artifact) =>
       (filter === "all" || (filter === "apps") === (artifact.kind === "app")) &&
       artifact.title.toLocaleLowerCase().includes(wanted),
+  );
+  // Its kind is not known yet: only found among all of them.
+  const started = startedIn({ artifacts, making }).filter(
+    (entry) =>
+      filter === "all" && entry.title.toLocaleLowerCase().includes(wanted),
   );
   return (
     <>
@@ -86,15 +119,23 @@ function Library({
           {t("list.collapse")}
         </Button>
       </div>
-      {shown.length === 0 ? (
+      {shown.length + started.length === 0 ? (
         <p className="t3 text-sm">{t("list.noMatch")}</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
+          {started.map((entry) => (
+            <MakingTile
+              key={entry.threadId}
+              making={entry}
+              workspaceId={workspaceId}
+            />
+          ))}
           {shown.map((artifact) => (
             <ArtifactTile
               key={artifact.id}
               artifact={artifact}
               sidebar={sidebar}
+              making={madeIn(making, artifact)}
             />
           ))}
         </div>
@@ -108,7 +149,7 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("artifacts");
   const [all, setAll] = useState(false);
   const list = useArtifacts(workspaceId);
-  const artifacts = list.data?.artifacts ?? [];
+  const { artifacts, making } = list.data ?? { artifacts: [], making: [] };
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-bg">
       <h1 className="sr-only">{t("list.title")}</h1>
@@ -118,7 +159,7 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
           {errorText(list.error)}
         </p>
       ) : null}
-      {artifacts.length === 0 ? null : (
+      {artifacts.length + making.length === 0 ? null : (
         <section
           aria-label={t("list.title")}
           className={cn(
@@ -129,12 +170,14 @@ export function ArtifactsPage({ workspaceId }: { workspaceId: string }) {
           {all ? (
             <Library
               artifacts={artifacts}
+              making={making}
               workspaceId={workspaceId}
               onLess={() => setAll(false)}
             />
           ) : (
             <Recent
               artifacts={artifacts}
+              making={making}
               workspaceId={workspaceId}
               onAll={() => setAll(true)}
             />

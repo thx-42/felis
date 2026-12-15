@@ -45,18 +45,20 @@ export async function start(
   server = await createSignedInApp({ modelFactory: () => cast.model });
   const { ws, agentId } = await workspaceWithMoka(server);
   const ids: Record<string, string> = {};
-  for (const name of ["Milo", "Sora"]) {
-    const made = await server.browser.post(`/api/workspaces/${ws}/agents`, {
-      handle: name.toLowerCase(),
-      name,
-      description: "",
-      appearance: { hue: 30, pattern: "solid" },
-      provider: "deepseek",
-      model: "deepseek-chat",
-      body: `Tu es ${name}.`,
-    });
-    ids[name] = createAgentResponseSchema.parse(await made.json()).id;
-  }
+  await Promise.all(
+    ["Milo", "Sora"].map(async (name) => {
+      const made = await server.browser.post(`/api/workspaces/${ws}/agents`, {
+        handle: name.toLowerCase(),
+        name,
+        description: "",
+        appearance: { hue: 30, pattern: "solid" },
+        provider: "deepseek",
+        model: "deepseek-chat",
+        body: `Tu es ${name}.`,
+      });
+      ids[name] = createAgentResponseSchema.parse(await made.json()).id;
+    }),
+  );
   await server.runs.idle();
   const seat = (id: string) =>
     server.db.select().from(member).where(eq(member.agentId, id)).get()?.id ??

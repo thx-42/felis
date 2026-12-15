@@ -10,7 +10,8 @@
   "badge": {
     "agent": "智能体",
     "human": "人类",
-    "personal": "个人"
+    "personal": "个人",
+    "retired": "已删除"
   },
   "createMenu": {
     "label": "创建",
@@ -27,6 +28,8 @@
     "submit": "创建房间",
     "name": "房间名称",
     "agent": "在此应答的智能体",
+    "noAgent": "无",
+    "noAgentHint": "只有被提及时，智能体才会回应。",
     "category": "分类",
     "noCategory": "无分类"
   },
@@ -43,14 +46,6 @@
     },
     "submit": "重命名",
     "name": "新名称"
-  },
-  "editRoom": {
-    "title": "编辑房间",
-    "submit": "保存",
-    "name": "房间名称",
-    "description": "描述",
-    "descriptionPlaceholder": "描述（可选）",
-    "agent": "在此应答的智能体"
   },
   "delete": {
     "title": {
@@ -75,7 +70,6 @@
     "title": "成员",
     "humans": "人类",
     "agents": "智能体",
-    "ungrouped": "无分组",
     "chief": "组长",
     "empty": "暂无成员。"
   },
@@ -235,10 +229,8 @@
     "rename": "重命名",
     "remove": "删除",
     "temporaryThread": "临时线程",
-    "edit": "编辑",
     "moveTo": "移动到",
-    "newRoomHere": "在此新建房间",
-    "access": "权限"
+    "newRoomHere": "在此新建房间"
   },
   "working": "正在输入或思考…",
   "muted": "已静音",
@@ -271,8 +263,7 @@
     "messages": "‹ 消息"
   },
   "home": {
-    "empty": "还没有线程。在左栏创建一个。",
-    "opening": "正在打开第一个线程…"
+    "empty": "还没有线程。在左栏创建一个。"
   },
   "talks": {
     "title": "智能体之间",
@@ -303,13 +294,6 @@
     "from": "从",
     "to": "至",
     "launchGoals": "无需询问即可启动目标",
-    "manages": "可管理其下属",
-    "approvals": "需要你批准：",
-    "approve": {
-      "create": "创建",
-      "update": "更改",
-      "delete": "停用"
-    },
     "save": "保存",
     "saved": "已保存",
     "history": "变更历史",
@@ -340,7 +324,8 @@
       "chief": "负责人",
       "empty": "将智能体拖到这里。第一个将成为负责人。",
       "delete": "删除分组",
-      "makeChief": "♛ 负责人"
+      "makeChief": "♛ 负责人",
+      "all": "全部设置"
     },
     "colors": {
       "blue": "蓝色",
@@ -590,9 +575,7 @@
   },
   "face": {
     "title": "工作区图标",
-    "submit": "保存",
     "use": "使用",
-    "hint": "点击选择图片、猫或表情。",
     "initials": "首字母",
     "image": "图片",
     "cat": "猫",
@@ -600,25 +583,5 @@
     "pickImage": "点击从电脑中选择图片。",
     "otherEmoji": "其他表情",
     "background": "背景颜色"
-  },
-  "access": {
-    "title": "“{{name}}”的权限",
-    "help": "没有规则时，所有人都能查看房间、在其中发言并发送文件；只有人类可以管理。针对个人或智能体的规则优先于针对角色的规则。工作区所有者始终可以查看和管理所有房间，包括私密房间。",
-    "roles": "角色",
-    "people": "人员与智能体",
-    "who": "对象",
-    "right": {
-      "view": "查看",
-      "write": "发言",
-      "upload": "文件",
-      "manage": "管理"
-    },
-    "role": {
-      "owner": "所有者",
-      "member": "成员",
-      "agent": "智能体"
-    },
-    "add": "添加规则…",
-    "remove": "移除"
   }
 }

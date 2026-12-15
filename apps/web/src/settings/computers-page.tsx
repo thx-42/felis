@@ -1,147 +1,84 @@
-import type { WorkspaceComputer } from "@felis/shared";
+import type { AgentSummary, WorkspaceComputer } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
-import {
-  useAddComputer,
-  useComputerRight,
-  useControlComputer,
-  useRemoveComputer,
-  useRenameComputer,
-  useWorkspaceComputers,
-} from "../computer/queries.ts";
+import { useWorkspaceComputers } from "../computer/queries.ts";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
-import { useMe } from "../onboarding/queries.ts";
-import { pickableAgent } from "../picker/pickable.ts";
+import { SettingsPane } from "../manage/frame.tsx";
 import { Button } from "../ui/button.tsx";
-import {
-  type ComputerActions,
-  type ComputerAgent,
-  ComputerRow,
-} from "./computer-row.tsx";
+import { PlusIcon } from "../ui/plus-icon.tsx";
+import { ComputerCard } from "./computer-card.tsx";
+import { ComputerDialog } from "./computer-dialog.tsx";
+import { ComputerUsageSection } from "./computer-usage.tsx";
 import { errorText } from "./errors.ts";
-import { Section } from "./section.tsx";
 
-/** The workspace's computers and the line of agents waiting for one. */
+type Open =
+  | { kind: "screen"; computerId: string; agentId: string }
+  | { kind: "configure"; computer: WorkspaceComputer }
+  | { kind: "add" };
+
+/** The workspace's computers, side by side. */
 export function ComputersList({
   computers,
-  waiting,
   agents,
-  agentName,
-  actions,
+  onOpen,
 }: {
-  computers: WorkspaceComputer[];
-  waiting: string[];
-  /** The workspace's agents, any of which may be allowed. */
-  agents: readonly ComputerAgent[];
-  agentName: (id: string) => string | undefined;
-  actions: ComputerActions;
+  computers: readonly WorkspaceComputer[];
+  agents: ReadonlyMap<string, AgentSummary>;
+  onOpen: (open: Open) => void;
 }) {
   const { t } = useTranslation("computer");
+  if (computers.length === 0) {
+    return <p className="t3 text-sm">{t("computers.empty")}</p>;
+  }
   return (
-    <div className="flex flex-col gap-2">
-      {computers.length === 0 ? (
-        <p className="t3 text-sm">{t("computers.empty")}</p>
-      ) : (
-        <ul className="flex flex-col gap-3.5">
-          {computers.map((computer) => (
-            <ComputerRow
-              key={computer.id}
-              computer={computer}
-              holderName={
-                computer.holderAgentId === null
-                  ? undefined
-                  : agentName(computer.holderAgentId)
-              }
-              agents={agents}
-              actions={actions}
-            />
-          ))}
-        </ul>
-      )}
-      {waiting.length === 0 ? null : (
-        <p className="text-sm">
-          {t("computers.waiting", {
-            names: waiting.map((id) => agentName(id) ?? id).join(", "),
-          })}
-        </p>
-      )}
-    </div>
+    <ul className="grid gap-4 md:grid-cols-2">
+      {computers.map((computer) => (
+        <ComputerCard
+          key={computer.id}
+          computer={computer}
+          agents={agents}
+          onScreen={(agentId) =>
+            onOpen({ kind: "screen", computerId: computer.id, agentId })
+          }
+          onConfigure={() => onOpen({ kind: "configure", computer })}
+        />
+      ))}
+    </ul>
   );
 }
 
-/** What a human does to the workspace's computers. */
-function useActions(
-  workspaceId: string,
-  show: (computer: WorkspaceComputer) => void,
-) {
-  const add = useAddComputer(workspaceId);
-  const rename = useRenameComputer();
-  const remove = useRemoveComputer();
-  const control = useControlComputer();
-  const right = useComputerRight();
-  const actions: ComputerActions = {
-    screen: show,
-    power: (computer) =>
-      control.mutate({
-        computerId: computer.id,
-        action: computer.state === "running" ? "stop" : "start",
-      }),
-    rename: (computer, next) =>
-      rename.mutate({ computerId: computer.id, name: next }),
-    remove: (computer) => remove.mutate(computer.id),
-    allow: (computer, agentId, allowed) =>
-      right.mutate({ computerId: computer.id, agentId, allowed }),
-  };
-  return { add, actions, mutations: [add, rename, remove, control, right] };
-}
-
-function WorkspaceComputers({
+/** The workspace's computers, and who uses them most. */
+export function ComputersPage({
   workspaceId,
-  name,
-  titled,
+  onBack,
 }: {
   workspaceId: string;
-  name: string;
-  titled: boolean;
+  onBack: () => void;
 }) {
   const { t } = useTranslation(["computer", "common"]);
   const list = useWorkspaceComputers(workspaceId);
-  const agents = useAgents();
-  const [screen, setScreen] = useState<WorkspaceComputer>();
-  const names = new Map(
-    (agents.data?.agents ?? []).map((agent) => [agent.id, agent.name]),
-  );
-  const { add, actions, mutations } = useActions(workspaceId, setScreen);
-  const failure = [list, ...mutations].find((entry) => entry.error)?.error;
+  const all = useAgents().data?.agents ?? [];
+  const agents = all.filter((agent) => agent.workspaceId === workspaceId);
+  const [open, setOpen] = useState<Open>();
   const data = list.data;
-  const screenName =
-    screen === undefined
-      ? ""
-      : (screen.name ??
-        t("computer:computers.number", { number: screen.number }));
+  const close = () => setOpen(undefined);
   return (
-    <Section
-      title={
-        titled
-          ? t("computer:computers.titleNamed", { name })
-          : t("computer:computers.title")
-      }
-      action={
+    <SettingsPane
+      title={t("computer:computers.title")}
+      onBack={onBack}
+      actions={
         data?.available ? (
-          <Button
-            size="sm"
-            disabled={add.isPending}
-            onClick={() => add.mutate()}
-          >
+          <Button size="sm" onClick={() => setOpen({ kind: "add" })}>
+            <PlusIcon />
             {t("computer:computers.add")}
           </Button>
         ) : null
       }
     >
-      {failure ? (
+      {list.error ? (
         <p role="alert" className="text-sm text-danger">
-          {errorText(failure)}
+          {errorText(list.error)}
         </p>
       ) : null}
       {list.isPending ? (
@@ -151,47 +88,35 @@ function WorkspaceComputers({
         <p className="t3 text-sm">{t("computer:unavailable")}</p>
       ) : null}
       {data?.available ? (
-        <ComputersList
-          computers={data.computers}
-          waiting={data.waiting}
-          agents={(agents.data?.agents ?? [])
-            .filter((agent) => agent.workspaceId === workspaceId)
-            .map((agent) => pickableAgent(agent, agent.id))}
-          agentName={(id) => names.get(id)}
-          actions={actions}
-        />
+        <>
+          <ComputersList
+            computers={data.computers}
+            agents={new Map(agents.map((agent) => [agent.id, agent]))}
+            onOpen={setOpen}
+          />
+          <ComputerUsageSection workspaceId={workspaceId} agents={agents} />
+        </>
       ) : null}
-      {screen ? (
+      {open?.kind === "screen" ? (
         <ScreenPanel
-          computerId={screen.id}
-          computerName={screenName}
+          computerId={open.computerId}
+          agentId={open.agentId}
+          onClose={close}
+        />
+      ) : null}
+      {open?.kind === "add" || open?.kind === "configure" ? (
+        <ComputerDialog
           workspaceId={workspaceId}
-          onClose={() => setScreen(undefined)}
+          computer={open.kind === "configure" ? open.computer : undefined}
+          number={
+            open.kind === "configure"
+              ? open.computer.number
+              : (data?.computers.length ?? 0) + 1
+          }
+          agents={agents}
+          onClose={close}
         />
       ) : null}
-    </Section>
-  );
-}
-
-/** ⚙ › Computers: the workspace's shared computers. */
-export function ComputersPage() {
-  const me = useMe();
-  const workspaces = me.data?.workspaces ?? [];
-  return (
-    <div className="flex flex-col gap-7">
-      {me.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(me.error)}
-        </p>
-      ) : null}
-      {workspaces.map((workspace) => (
-        <WorkspaceComputers
-          key={workspace.id}
-          workspaceId={workspace.id}
-          name={workspace.name}
-          titled={workspaces.length > 1}
-        />
-      ))}
-    </div>
+    </SettingsPane>
   );
 }

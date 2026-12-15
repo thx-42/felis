@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
-import { useMe, useProviders } from "../onboarding/queries.ts";
-import { useSpace } from "../space/queries.ts";
+import { useProviders } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { AddProvider } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
@@ -15,15 +14,7 @@ import { providerRows } from "./provider-rows.ts";
 import { Section } from "./section.tsx";
 import { VmAccountsSection } from "./vm-accounts-section.tsx";
 
-function WorkspaceProviders({
-  workspaceId,
-  name,
-  titled,
-}: {
-  workspaceId: string;
-  name: string;
-  titled: boolean;
-}) {
+function ModelProviders({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("settings");
   const providers = useProviders(workspaceId);
   const usage = useProviderUsage(workspaceId).data;
@@ -32,11 +23,7 @@ function WorkspaceProviders({
   const list = (providers.data ?? []).filter((entry) => !entry.lent);
   return (
     <Section
-      title={
-        titled
-          ? t("providersPage.titleNamed", { name })
-          : t("providersPage.title")
-      }
+      title={t("providersPage.models")}
       action={
         <Button size="sm" onClick={() => setAdding(true)}>
           {t("providersPage.add")}
@@ -86,39 +73,12 @@ function WorkspaceProviders({
   );
 }
 
-/** The mockup's "Providers" page: a table of the providers, per workspace. */
-export function ProvidersPage() {
-  const me = useMe();
-  const shared = me.data?.workspaces ?? [];
-  const space = useSpace();
-  const own = useProviders(space?.id ?? "", space !== undefined).data ?? [];
-  const workspaces =
-    space && me.isSuccess && (shared.length === 0 || own.length > 0)
-      ? [...shared, space]
-      : shared;
+/** A table of the models' providers, then the accounts that bring machines. */
+export function ProvidersPage({ workspaceId }: { workspaceId: string }) {
   return (
-    <div className="flex flex-col gap-7">
-      {me.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(me.error)}
-        </p>
-      ) : null}
-      {workspaces.map((workspace) => (
-        <WorkspaceProviders
-          key={workspace.id}
-          workspaceId={workspace.id}
-          name={workspace.name}
-          titled={workspaces.length > 1}
-        />
-      ))}
-      {workspaces.map((workspace) => (
-        <VmAccountsSection
-          key={workspace.id}
-          workspaceId={workspace.id}
-          name={workspace.name}
-          titled={workspaces.length > 1}
-        />
-      ))}
+    <div className="flex max-w-[760px] flex-col gap-7">
+      <ModelProviders workspaceId={workspaceId} />
+      <VmAccountsSection workspaceId={workspaceId} />
     </div>
   );
 }

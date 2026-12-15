@@ -135,7 +135,10 @@ function handleAccount(id: number, method: string): boolean {
         userCode: "K7QF-2M9D",
       },
     });
-    setTimeout(completeLogin, 100);
+    // A login no one finishes, to see what happens if the process dies first.
+    if (!existsSync(join(home, "fake-login-hangs"))) {
+      setTimeout(completeLogin, 100);
+    }
   } else if (method === "account/read") {
     const auth = readAuth();
     send({

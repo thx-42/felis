@@ -9,6 +9,8 @@
     "inUse": "Un agent utilise cet ordinateur : attends qu’il ait fini, puis réessaie.",
     "waitEnded": "L’agent a fini son tour avant qu’un ordinateur se libère.",
     "notFound": "Ordinateur introuvable : il a peut-être été supprimé.",
-    "noneAllowed": "Aucun ordinateur n’est permis à cet agent : choisis-en un dans Paramètres › Ordinateurs ou sur sa fiche."
+    "noneAllowed": "Aucun ordinateur n’est permis à cet agent : choisis-en un dans Paramètres du workspace › Ordinateurs ou sur sa fiche.",
+    "full": "Toutes les places de cet ordinateur sont prises : attends qu’un agent ait fini, ou donne-lui plus de mémoire dans Paramètres du workspace › Ordinateurs.",
+    "asleep": "Cet agent dort : réveille-le pour voir son écran."
   }
 }

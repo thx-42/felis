@@ -15,8 +15,9 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
 import { inChannel, rightsOf } from "./access.ts";
+import { setGrants } from "./room-grants.ts";
 import { isRoom } from "./room-kind.ts";
-import { roomMemberIds, setRoomMembers } from "./room-members.ts";
+import { setRoomMembers } from "./room-members.ts";
 import { reordered } from "./room-order.ts";
 
 type Row = typeof channel.$inferSelect;
@@ -145,7 +146,9 @@ export function createRoom(
 ): CreatedRoom {
   const author = actorOf(db, userId, workspaceId);
   assertCategory(db, workspaceId, input.categoryId);
-  assertAgent(db, workspaceId, input.principalAgentMemberId);
+  if (input.principalAgentMemberId !== null) {
+    assertAgent(db, workspaceId, input.principalAgentMemberId);
+  }
   const locale = workspaceLocale(db, workspaceId);
   const id = newId();
   return db.transaction(() => {
@@ -180,40 +183,50 @@ export function createRoom(
         principalId: input.principalAgentMemberId,
       },
     );
+    // The maker keeps the room they made; the owner needs no rule for it.
+    if (author.role !== "owner") {
+      setGrants(db, id, [
+        {
+          kind: "member",
+          id: author.id,
+          write: true,
+          upload: true,
+          manage: true,
+        },
+      ]);
+    }
     return { id, threadId };
   });
 }
 
+/** What an agent's tool changes; the settings page saves all of a room. */
 export function editRoom(
   db: Database,
-  userId: Who,
+  who: Who,
   id: string,
-  { name, description, memberIds, principalAgentMemberId }: EditRoom,
+  { name, description, principalAgentMemberId }: EditRoom,
 ): string {
-  const room = managedRoom(db, userId, id);
-  const { workspaceId } = room;
-  const principalId = principalAgentMemberId ?? room.principalAgentMemberId;
+  const room = managedRoom(db, who, id);
   if (principalAgentMemberId !== undefined) {
-    assertAgent(db, workspaceId, principalAgentMemberId);
+    assertAgent(db, room.workspaceId, principalAgentMemberId);
+    if (!rightsOf(db, room, principalAgentMemberId).write) {
+      throw new AppError(
+        "INVALID_REQUEST",
+        "chat:errors.answeringAgentNotInRoom",
+      );
+    }
   }
-  db.transaction(() => {
-    db.update(channel)
-      .set({
-        name,
-        principalAgentMemberId: principalId,
-        ...(description !== undefined && { description }),
-      })
-      .where(eq(channel.id, id))
-      .run();
-    // A new answering agent must also be in an already restricted room.
-    const current = room.restricted ? roomMemberIds(db, id) : null;
-    const wanted = memberIds === undefined ? current : memberIds;
-    setRoomMembers(db, room, {
-      memberIds: wanted,
-      authorId: actorOf(db, userId, workspaceId).id,
-      principalId,
-    });
-  });
+  db.update(channel)
+    .set({
+      name,
+      ...(description !== undefined && { description }),
+      ...(principalAgentMemberId !== undefined && {
+        principalAgentMemberId,
+        principalGroupId: null,
+      }),
+    })
+    .where(eq(channel.id, id))
+    .run();
   return room.workspaceId;
 }
 

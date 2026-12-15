@@ -41,7 +41,7 @@ const usage: VmUsage = {
 test("each machine's hours and cost, most hours first, an asleep one with its delay", () => {
   expect(vmHoursRows(usage, "fr")).toEqual([
     {
-      key: "gone:old",
+      key: "gone:old:",
       name: "old",
       hours: "27",
       cost: null,
@@ -49,7 +49,7 @@ test("each machine's hours and cost, most hours first, an asleep one with its de
       gone: true,
     },
     {
-      key: "m1",
+      key: "m1:EUR",
       name: "build",
       hours: "4,3",
       cost: "0,12 €",
@@ -107,4 +107,12 @@ test("a provider's server needs its name typed back; this server is never remove
   const local = machine({ id: "local", kind: "local" });
   expect(machineRemoval(local)).toBe("none");
   expect(removalConfirmed(local, "build-1")).toBe(false);
+});
+
+test("a machine billed in two currencies keeps two distinct lines", () => {
+  const first = usage.machines[0];
+  if (!first) throw new Error("fixture");
+  const twice = { ...usage, machines: [first, { ...first, currency: "USD" }] };
+  const keys = vmHoursRows(twice, "fr").map((row) => row.key);
+  expect(new Set(keys).size).toBe(2);
 });

@@ -1,7 +1,5 @@
 {
   "page": {
-    "title": "MCP",
-    "titleNamed": "MCP · {{name}}",
     "connected": "“{{server}}” está conectado.",
     "failed": "No se pudo conectar con “{{server}}”. Comprueba el ID de cliente y el secreto e inténtalo de nuevo.",
     "expired": "Esta solicitud de conexión ha caducado. Haz clic en “Conectar” de nuevo."
@@ -24,7 +22,8 @@
     "toolCount_one": "{{count}} herramienta",
     "toolCount_other": "{{count}} herramientas",
     "remote": "Remoto",
-    "local": "Local"
+    "local": "Local",
+    "toolCount_many": "{{count}} herramientas"
   },
   "add": {
     "title": "Añadir un servidor",
@@ -150,7 +149,8 @@
     "add": "Añadir",
     "invalid": "Revisa los campos: el nombre técnico y la configuración deben ser válidos.",
     "required": "obligatorio",
-    "added": "“{{server}}” se ha añadido."
+    "added": "“{{server}}” se ha añadido.",
+    "found_many": "✓ {{count}} herramientas encontradas"
   },
   "import": {
     "label": "Configuración JSON",
@@ -163,7 +163,10 @@
     "secrets_other": "{{count}} secretos para guardar en la bóveda",
     "none": "Ningún servidor detectado.",
     "imported_one": "{{count}} servidor importado",
-    "imported_other": "{{count}} servidores importados"
+    "imported_other": "{{count}} servidores importados",
+    "detected_many": "{{count}} servidores detectados",
+    "secrets_many": "{{count}} secretos para guardar en la bóveda",
+    "imported_many": "{{count}} servidores importados"
   },
   "agent": {
     "help": "Lo que este agente puede usar. Cada cambio se guarda al instante.",

@@ -45,6 +45,23 @@ export function useUpdateAgent(agentId: string) {
   });
 }
 
+/** Deletes the agent; its messages stay where others read them (D-240). */
+export function useDeleteAgent(agentId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiVoid(`/api/agents/${encodeURIComponent(agentId)}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () =>
+      Promise.all(
+        ["agents", "sidebar", "dms", "org", "agent-changes"].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [key] }),
+        ),
+      ),
+  });
+}
+
 /** The owner of a personal agent lets it answer other humans, or not. */
 export function useSetAnswersOthers(agentId: string) {
   const queryClient = useQueryClient();

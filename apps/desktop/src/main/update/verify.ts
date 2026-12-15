@@ -9,6 +9,17 @@ export async function sha256Of(path: string): Promise<Buffer> {
   return hash.digest();
 }
 
+/** Whether our ed25519 key signed this SHA-256. */
+export function signedDigest(
+  digest: Buffer,
+  signatureBase64: string,
+  publicKeyPem: string,
+): boolean {
+  const signature = Buffer.from(signatureBase64.trim(), "base64");
+  if (signature.length !== 64) return false;
+  return verify(null, digest, createPublicKey(publicKeyPem), signature);
+}
+
 /**
  * An update is installed only if its archive's SHA-256 is signed by our
  * ed25519 key (D-199): the release signs the digest, the app holds the key.
@@ -18,8 +29,5 @@ export async function signedByUs(
   signatureBase64: string,
   publicKeyPem: string,
 ): Promise<boolean> {
-  const digest = await sha256Of(archive);
-  const signature = Buffer.from(signatureBase64.trim(), "base64");
-  if (signature.length !== 64) return false;
-  return verify(null, digest, createPublicKey(publicKeyPem), signature);
+  return signedDigest(await sha256Of(archive), signatureBase64, publicKeyPem);
 }

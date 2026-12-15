@@ -4,13 +4,13 @@ import { newId } from "../db/id.ts";
 import { schedule, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { AppError } from "../errors.ts";
+import { setHeartbeatSchedule } from "./recurring-schedules.ts";
 import { nextCronTime, nextHeartbeatTime } from "./schedule-times.ts";
 import {
   addWakeup,
   createScheduler,
   type DueSchedule,
   setCronSchedule,
-  setHeartbeatSchedule,
 } from "./scheduler.ts";
 
 const logger = pino({ level: "silent" });

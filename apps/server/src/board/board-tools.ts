@@ -8,10 +8,12 @@ import type {
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { freeGoals } from "../goals/goal-card.ts";
 import { openGoalOnCard } from "../goals/goal-store.ts";
 import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import {
   boardNameOf,
   boardOfRef,
@@ -43,7 +45,6 @@ import {
 } from "./board-tool-people.ts";
 
 export { boardToolSpecs } from "./board-tool-input.ts";
-
 export const boardToolNames = [
   "list_board",
   "read_card",
@@ -52,20 +53,21 @@ export const boardToolNames = [
   "comment_card",
   "delete_card",
 ];
-
-type Where = { db: Database; workspaceId: string; agentMemberId: string };
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId?: string | undefined;
+};
 type Answer = { text: string; failed: boolean };
 type Written = Answer & { added?: CardAssignee[]; cardId?: string };
 type Ready = Where & { locale: Locale };
-
 const ok = (text: string): Answer => ({ text, failed: false });
-
 const fail = (
   locale: Locale,
   key: TextKey,
   params: TextParams = {},
 ): Answer => ({ text: translate(locale, key, params), failed: true });
-
 const actions: Record<string, AgentAction> = {
   list_board: "board.read",
   read_card: "board.read",
@@ -245,18 +247,15 @@ function commentOne(where: Ready, raw: unknown): Written {
 function deleteOne(where: Ready, raw: unknown): Written {
   const { id } = deleteCardInput(where.locale).parse(raw);
   const card = detailOf(where, id);
-  if (openGoalOnCard(where.db, id)) {
+  if (openGoalOnCard(where.db, id))
     return fail(where.locale, "goals:model.cardHasGoal");
-  }
+  freeGoals(where.db, { cardId: id });
   deleteCard(where.db, where.workspaceId, id);
-  return {
-    text: translate(where.locale, "runs:model.board.deleted", {
-      title: card.title,
-      id,
-    }),
-    failed: false,
-    cardId: id,
-  };
+  const text = translate(where.locale, "runs:model.board.deleted", {
+    title: card.title,
+    id,
+  });
+  return { text, failed: false, cardId: id };
 }
 
 const handlers: Record<string, (where: Ready, raw: unknown) => Written> = {
@@ -282,6 +281,7 @@ export function boardTool(
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action,
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow") return fail(locale, "runs:model.refusedByRule");
   try {

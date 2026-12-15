@@ -22,6 +22,7 @@ import { freeProviderName } from "../providers/lend.ts";
 import { checkApiKey, listModels } from "../providers/list-models.ts";
 import { apiKeyRefOf, resolveBaseUrl } from "../providers/presets.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import { parseVaultRef } from "../vault/refs.ts";
 import type { createVault } from "../vault/vault.ts";
 import { lentRoutes, publicProvider } from "./provider-loans.ts";
@@ -95,7 +96,7 @@ async function createProvider(
   input: CreateProvider,
 ) {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   const name = input.name ?? freeProviderName(db, workspaceId, input.preset);
   const duplicate = db
     .select({ id: provider.id })
@@ -143,10 +144,11 @@ async function deleteProvider(
   db: Database,
   vault: Vault,
   dataDir: string,
+  codex: CodexPool | undefined,
   context: ProviderContext,
 ) {
   const workspaceId = requiredParam(context, "ws");
-  requireMember(db, context.var.userId, workspaceId);
+  requireRight(db, context.var.userId, workspaceId, "workspace");
   const row = db
     .select()
     .from(provider)
@@ -161,6 +163,7 @@ async function deleteProvider(
   if (row.apiKeyRef) vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
   db.delete(provider).where(eq(provider.id, row.id)).run();
   if (row.preset === "chatgpt" || row.preset === "claude") {
+    await codex?.stop(row.id);
     await rm(subscriptionDir(dataDir, row.id), {
       recursive: true,
       force: true,
@@ -222,7 +225,7 @@ export function providerRoutes(
     )
     .route("/", lentRoutes(db))
     .delete("/workspaces/:ws/providers/:id", (context) =>
-      deleteProvider(db, vault, dataDir, context),
+      deleteProvider(db, vault, dataDir, codex, context),
     )
     .post("/providers/:id/test", (context) =>
       testProvider(db, vault, dataDir, claude, codex, context),

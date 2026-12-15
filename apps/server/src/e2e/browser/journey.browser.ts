@@ -5,6 +5,7 @@ import { usesAnAppWithAServer } from "./app-server.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
 import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
+import { managesAComputer } from "./computers.steps.ts";
 import * as design from "./design.steps.ts";
 import { makesACardAGoal, reachesAGoal } from "./goals.steps.ts";
 import * as install from "./install.steps.ts";
@@ -13,11 +14,13 @@ import * as mcp from "./mcp.steps.ts";
 import * as memory from "./memory.steps.ts";
 import { personalSteps } from "./personal.steps.ts";
 import * as proactive from "./proactive.steps.ts";
+import { givesRoles, makesATeamOfARole } from "./roles.steps.ts";
 import * as rooms from "./rooms.steps.ts";
 import * as safe from "./safe.steps.ts";
 import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
 import * as tasks from "./tasks.steps.ts";
+import * as updates from "./updates.steps.ts";
 import { addsABlockByRightClick } from "./workflow-editing.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
@@ -68,7 +71,8 @@ function memorySteps(world: () => World): void {
     usesAnAppWithAServer(world()));
 }
 
-/** A failed step leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every
+/** A failed step takes its unread answers with it, so the next ones still get theirs,
+ *  and leaves its screen behind, for a human look; with FELIS_SHOTS_EVERY, every
  *  step does, to compare the screens with their boards (D-148). */
 function keepFailedScreens(world: () => World): void {
   let step = 0;
@@ -76,6 +80,7 @@ function keepFailedScreens(world: () => World): void {
     const folder = process.env.FELIS_SHOTS;
     step += 1;
     const failed = context.task.result?.state === "fail";
+    if (failed) world().fake.forget();
     if (!folder || (!failed && !process.env.FELIS_SHOTS_EVERY)) return;
     const name = context.task.name.replace(/[^a-z0-9]+/gi, "-").slice(0, 60);
     const prefix = failed ? "failed" : String(step).padStart(2, "0");
@@ -128,6 +133,17 @@ function checksTheLogs(world: World): void {
   }
 }
 
+/** Rooms, the settings of a workspace and of a room, and the tabs. */
+function settingsSteps(world: () => World): void {
+  test("rooms and categories: create, rename, move, delete", () =>
+    rooms.managesRooms(world()));
+  test("slice 25. a role made a team, then locked", () =>
+    makesATeamOfARole(world()));
+  test("slice 25. roles given from a page and a right click", () =>
+    givesRoles(world()));
+  test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world()));
+}
+
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
@@ -178,12 +194,16 @@ describe("slice 1 in a real browser", () => {
   test("slice 3, 3-4. an agent answers through Codex", () =>
     subscriptions.answersOnChatgpt(world));
 
-  test("rooms and categories: create, rename, move, delete", () =>
-    rooms.managesRooms(world));
-  test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world));
+  settingsSteps(() => world);
   proactiveSteps(() => world);
   memorySteps(() => world);
   personalSteps(() => world);
   codeSteps(() => world);
+  test("slice 24. a computer added, woken, renamed, deleted", () =>
+    managesAComputer(world));
+  test("slice 23. an update found, waited for, then installed", () =>
+    updates.updatesTheInstance(world));
+  test("slice 23. a failed update, tried again on a phone", () =>
+    updates.retriesAFailedUpdate(world));
   test("no console error, no key in the logs", () => checksTheLogs(world));
 });

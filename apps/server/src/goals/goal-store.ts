@@ -54,7 +54,7 @@ export function closedRoomOf(
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(eq(thread.id, threadId))
     .get();
-  return row && isClosedRoom(db, row.channel) ? row.channel.id : null;
+  return row && isClosedRoom(row.channel) ? row.channel.id : null;
 }
 
 export function insertGoal(db: Database, input: NewGoal): GoalRow {
@@ -115,14 +115,36 @@ export function openGoalsIn(db: Database, roomId: string): GoalRow[] {
     .filter((row) => !isClosed(row));
 }
 
+/** The goal and the parts under this one. */
+function under(db: Database, row: GoalRow): GoalRow[] {
+  const tree = treeOf(db, row.rootId);
+  const ids = new Set([row.id]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const one of tree) {
+      if (one.parentId !== null && ids.has(one.parentId) && !ids.has(one.id)) {
+        ids.add(one.id);
+        changed = true;
+      }
+    }
+  }
+  return tree.filter((one) => ids.has(one.id));
+}
+
 /** A human launches it, and every turn then works for them. */
 export function launchGoal(db: Database, row: GoalRow, userId: string | null) {
-  if (row.parentId !== null || row.status !== "approval") throw notNow();
+  if (row.status !== "approval") throw notNow();
   patchGoal(db, row.id, {
     status: "active",
     due: true,
     ...(userId !== null && { requesterUserId: userId, approvedBy: userId }),
   });
+  // A part waits under the goal it belongs to: launching the goal starts it.
+  for (const one of under(db, row)) {
+    if (one.id === row.id || one.status !== "approval") continue;
+    patchGoal(db, one.id, { status: "active", due: true });
+  }
 }
 
 export function refuseGoal(db: Database, row: GoalRow): void {

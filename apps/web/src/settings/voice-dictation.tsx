@@ -3,8 +3,8 @@ import {
   type LocalDictationModel,
   localDictationModelSchema,
 } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { ProvidersLink } from "../manage/settings-link.tsx";
 import type { VoiceSource } from "../voice/voice-api.ts";
 import { Section } from "./section.tsx";
 import type { VoiceModelsControl } from "./use-voice-models.ts";
@@ -120,14 +120,7 @@ export function AddProviderHint() {
   return (
     <p className="t3 text-sm">
       {t("voice.noProvider")}{" "}
-      <Link
-        to="/settings"
-        search={{ section: "providers" }}
-        replace
-        className="text-accent underline"
-      >
-        {t("voice.providersLink")}
-      </Link>
+      <ProvidersLink>{t("voice.providersLink")}</ProvidersLink>
     </p>
   );
 }

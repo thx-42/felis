@@ -87,6 +87,13 @@ export async function openFolderTerminal(
   relayTty(stream, socket);
 }
 
+/** Kills every open fake terminal, on shutdown. */
+export function closeFolderTerminals(): void {
+  const open = [...terminals.values()];
+  terminals.clear();
+  for (const pty of open) pty.kill();
+}
+
 /** Changes the size of an open terminal; an unknown session says what to do. */
 export async function resizeFolderTerminal(
   sessionId: string,

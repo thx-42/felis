@@ -33,17 +33,30 @@ describe("lanRulesScript", () => {
 
   test("adds a rule only when -C does not find it", () => {
     const inserts = lines.filter((line) => / -I /.test(line));
-    expect(inserts.length).toBe(8);
+    expect(inserts.length).toBe(9);
     for (const line of inserts) expect(line).toMatch(/ -C .* \|\| /);
+  });
+
+  test("keeps the host unreachable from cut bridges over IPv6 too", () => {
+    expect(lines).toContain(
+      "{ ip6tables -A FELIS-LAN -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT; } 2>/dev/null || true",
+    );
+    expect(lines).toContain(
+      "{ ip6tables -A FELIS-LAN -j DROP; } 2>/dev/null || true",
+    );
+    expect(lines).toContain(
+      "{ ip6tables -C INPUT -i chp+ -j FELIS-LAN 2>/dev/null || ip6tables -I INPUT -i chp+ -j FELIS-LAN; } 2>/dev/null || true",
+    );
   });
 
   test("stops on an IPv4 failure but never on IPv6", () => {
     expect(lines[0]).toBe("set -e");
     const v6 = lines.filter((line) => line.includes("ip6tables"));
-    expect(v6.map((line) => line.match(/-d (\S+)/)?.[1])).toEqual([
-      "fc00::/7",
-      "fe80::/10",
-    ]);
+    expect(
+      v6
+        .filter((line) => line.includes(" -d "))
+        .map((line) => line.match(/-d (\S+)/)?.[1]),
+    ).toEqual(["fc00::/7", "fe80::/10"]);
     for (const line of v6) expect(line).toMatch(/\|\| true$/);
   });
 });

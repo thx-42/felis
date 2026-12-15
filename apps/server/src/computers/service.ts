@@ -1,67 +1,42 @@
-import type { ComputerState } from "@felis/shared";
-import { and, eq, inArray, lt } from "drizzle-orm";
-import type { Logger } from "pino";
-import type { Database } from "../db/database.ts";
-import { computer, run } from "../db/schema.ts";
+import { type ComputerState, computerPlaces } from "@felis/shared";
 import { AppError } from "../errors.ts";
-import { appendEvent } from "../runs/journal.ts";
 import type { ComputerAccess } from "./access.ts";
-import { createLeases, type Leases } from "./leases.ts";
-import type { SpawnerLink } from "./link.ts";
-import { takeAllowed } from "./rights.ts";
-import { addComputer, computerIds, computerSeat, seatsOf } from "./rows.ts";
-
-export type ComputerControl = "start" | "stop" | "reset";
-
-type Deps = {
-  db: Database;
-  link: SpawnerLink;
-  notify(workspaceId: string): void;
-  logger?: Logger | undefined;
-  /** Stops a computer unused for this long. */
-  idleMs?: number;
-  /** An agent done with its actions keeps its computer this long. */
-  graceMs?: number;
-};
-
-type Pause = { done: Promise<void>; release(): void };
-
-type Context = Deps & {
-  states: Map<string, ComputerState>;
-  /** Computers a human holds: the actions on them wait. */
-  paused: Map<string, Pause>;
-  leases: Leases;
-  /** agent → its last ended turn. */
-  ended: Map<string, symbol>;
-  /** agent → actions in progress on its computer. */
-  inFlight: Map<string, number>;
-  /** agent → when it last acted on a computer. */
-  lastAction: Map<string, number>;
-};
+import {
+  type AgentSeat,
+  findSeat,
+  lastSeat,
+  seatById,
+  seatRef,
+  seatsIn,
+  takeSeat,
+  updateSeat,
+} from "./agent-seats.ts";
+import {
+  type ComputersDeps,
+  type Context,
+  changed,
+  computerChanged,
+  computerRow,
+  inUse,
+  type Pause,
+} from "./context.ts";
+import { createLeases } from "./leases.ts";
+import {
+  removeComputer,
+  resize,
+  sleepComputer,
+  sleepSeat,
+  wakeSeat,
+} from "./power.ts";
+import { noneAllowed, takeAllowed } from "./rights.ts";
+import { addComputer, computerIds, computerSeat, running } from "./rows.ts";
+import { onStates } from "./states.ts";
+import { releaseIfIdle, sweep } from "./sweep.ts";
+import { createViewers } from "./viewers.ts";
 
 function pause(): Pause {
   const { promise, resolve } = Promise.withResolvers<void>();
   return { done: promise, release: () => resolve() };
-}
-
-function changed(context: Context, workspaceId: string): void {
-  appendEvent(context.db, workspaceId, "computer.updated", {});
-  context.notify(workspaceId);
-}
-
-function setState(
-  context: Context,
-  computerId: string,
-  state: ComputerState,
-): void {
-  if (context.states.get(computerId) === state) return;
-  context.states.set(computerId, state);
-  const row = context.db
-    .select({ workspaceId: computer.workspaceId })
-    .from(computer)
-    .where(eq(computer.id, computerId))
-    .get();
-  if (row) changed(context, row.workspaceId);
 }
 
 const waitEnded = () =>
@@ -75,39 +50,42 @@ function turnGuard(context: Context, agentMemberId: string): () => void {
   };
 }
 
-/** Its computer for an action: taken in turn, started if needed. */
-async function ready(context: Context, agentMemberId: string) {
-  const { db, link, states, leases } = context;
+/** Its seat for an action: a place taken in turn, awake. */
+async function ready(
+  context: Context,
+  agentMemberId: string,
+): Promise<AgentSeat> {
+  const { db, leases } = context;
   const { workspaceId, holder } = computerSeat(db, agentMemberId);
   // The first agent to need one gets the workspace's first computer.
   if (computerIds(db, workspaceId).length === 0) {
     addComputer(db, workspaceId);
   }
+  const assertStillWanted = turnGuard(context, holder);
   const computerId = await takeAllowed(db, leases, {
     workspaceId,
     agentMemberId,
     holder,
     all: computerIds(db, workspaceId),
-    assertStillWanted: turnGuard(context, holder),
+    assertStillWanted,
   });
   context.lastAction.set(holder, Date.now());
-  await context.paused.get(computerId)?.done;
-  db.update(computer)
-    .set({ lastUsedAt: new Date() })
-    .where(eq(computer.id, computerId))
-    .run();
-  if (states.get(computerId) !== "running") {
-    const started = await link.request({ type: "computer.start", computerId });
-    setState(context, computerId, started.state);
-  }
-  return computerId;
+  const seat = takeSeat(db, computerId, holder);
+  await context.paused.get(seat.id)?.done;
+  // A human may have taken the computer away from it during the pause.
+  await wakeSeat(context, seat, () => {
+    if (leases.heldBy(holder) === computerId) return;
+    assertStillWanted();
+    throw noneAllowed();
+  });
+  return seat;
 }
 
-/** Counts the action while it runs: its computer stays the agent's. */
+/** Counts the action while it runs: its place stays the agent's. */
 async function acting<T>(
   context: Context,
   agentMemberId: string,
-  action: (computerId: string) => Promise<T>,
+  action: (seat: AgentSeat) => Promise<T>,
 ): Promise<T> {
   const { inFlight } = context;
   const { holder } = computerSeat(context.db, agentMemberId);
@@ -120,166 +98,165 @@ async function acting<T>(
   }
 }
 
-/** The agent has a run going, in any workspace: what it holds stays its own. */
-export function running(db: Database, agentMemberId: string): boolean {
-  const found = db
-    .select({ id: run.id })
-    .from(run)
-    .where(
-      and(
-        inArray(run.agentMemberId, seatsOf(db, agentMemberId)),
-        eq(run.status, "running"),
-      ),
-    )
-    .limit(1)
-    .get();
-  return found !== undefined;
+function takeOver(context: Context, seat: AgentSeat, active: boolean): void {
+  const current = context.paused.get(seat.id);
+  if (active === (current !== undefined)) return;
+  if (active) {
+    context.paused.set(seat.id, pause());
+  } else {
+    context.paused.delete(seat.id);
+    current?.release();
+  }
+  computerChanged(context, seat.computerId);
 }
 
-/** Frees the agent's computer once it has no run going and no action left. */
-function releaseIfIdle(context: Context, agentMemberId: string): void {
-  if (running(context.db, agentMemberId)) return;
-  if ((context.inFlight.get(agentMemberId) ?? 0) > 0) return;
-  context.leases.release(agentMemberId);
-}
-
-async function control(
+/** A human wakes an agent, if a place is left for it. */
+async function wake(
   context: Context,
   computerId: string,
-  action: ComputerControl,
+  memberId: string,
 ): Promise<void> {
-  const { link } = context;
-  const result =
-    action === "start"
-      ? await link.request({ type: "computer.start", computerId })
-      : action === "stop"
-        ? await link.request({ type: "computer.stop", computerId })
-        : await link.request({
-            type: "computer.remove",
-            computerId,
-            keepFiles: false,
-          });
-  setState(context, computerId, result.state);
+  const row = computerRow(context.db, computerId);
+  if (!row) throw new AppError("NOT_FOUND", "computers:errors.notFound");
+  const busy = seatsIn(context.db, computerId).filter(
+    (seat) => seat.memberId !== memberId && inUse(context, seat),
+  );
+  const there = findSeat(context.db, computerId, memberId)?.asleepAt === null;
+  if (!there && busy.length >= computerPlaces(row.memoryMb)) {
+    throw new AppError("COMPUTER_FULL", "computers:errors.full");
+  }
+  await wakeSeat(context, takeSeat(context.db, computerId, memberId));
 }
 
-/** Stops idle computers; frees those their agent no longer needs. */
-async function sweep(context: Context, now: number): Promise<void> {
-  const grace = context.graceMs ?? 10_000;
-  for (const held of context.leases.holders()) {
-    const last = context.lastAction.get(held.agentMemberId) ?? 0;
-    if (now - last >= grace) releaseIfIdle(context, held.agentMemberId);
-  }
-  const since = new Date(now - (context.idleMs ?? 15 * 60_000));
-  const idle = context.db
-    .select()
-    .from(computer)
-    .where(lt(computer.lastUsedAt, since))
-    .all()
-    .filter(
-      (row) =>
-        context.states.get(row.id) === "running" &&
-        context.leases.holderOf(row.workspaceId, row.id) === undefined,
-    );
-  for (const row of idle) {
-    try {
-      await control(context, row.id, "stop");
-    } catch (error) {
-      context.logger?.warn(
-        { err: error, computerId: row.id },
-        "Stopping the computer failed",
-      );
+/** An agent lost the right to some computers: nothing of it runs there. */
+function restrict(
+  context: Context,
+  memberId: string,
+  allowed: readonly string[],
+): void {
+  context.leases.restrict(memberId, allowed, noneAllowed());
+  const { workspaceId } = computerSeat(context.db, memberId);
+  for (const computerId of computerIds(context.db, workspaceId)) {
+    const seat = findSeat(context.db, computerId, memberId);
+    if (!seat || seat.asleepAt !== null || allowed.includes(computerId)) {
+      continue;
     }
+    sleepSeat(context, seat).catch((error: unknown) =>
+      context.logger?.warn(
+        { err: error, computerId },
+        "Agent not put to sleep",
+      ),
+    );
   }
 }
 
-async function remove(
-  context: Context,
-  workspaceId: string,
-  computerId: string,
-): Promise<void> {
-  if (context.leases.holderOf(workspaceId, computerId) !== undefined) {
-    throw new AppError("COMPUTER_IN_USE", "computers:errors.inUse");
-  }
-  await control(context, computerId, "reset");
-  context.db.delete(computer).where(eq(computer.id, computerId)).run();
-  context.states.delete(computerId);
-  context.leases.refresh(workspaceId);
-}
-
-function takeOver(context: Context, computerId: string, active: boolean) {
-  const current = context.paused.get(computerId);
-  if (active && !current) context.paused.set(computerId, pause());
-  if (!active && current) {
-    context.paused.delete(computerId);
-    current.release();
-  }
-  const row = context.db
-    .select({ workspaceId: computer.workspaceId })
-    .from(computer)
-    .where(eq(computer.id, computerId))
-    .get();
-  if (row) changed(context, row.workspaceId);
-}
-
-/** The workspace's computers: rows here, containers through the spawner. */
-export function createComputers(deps: Deps) {
+function createContext(deps: ComputersDeps): Context {
+  const { db } = deps;
+  const touch = (id: string) => updateSeat(db, id, { lastUsedAt: new Date() });
   const context: Context = {
     ...deps,
     states: new Map(),
+    checked: new Set(),
+    power: new Map(),
     paused: new Map(),
+    viewers: createViewers({
+      onOpen: touch,
+      onClose: touch,
+      // Whoever still sees « you have control » is told it is over.
+      onLastClosed: (seatId) => {
+        const seat = seatById(db, seatId);
+        if (seat) takeOver(context, seat, false);
+      },
+    }),
     ended: new Map(),
     inFlight: new Map(),
     lastAction: new Map(),
+    samples: new Map(),
+    sampledAt: undefined,
     leases: createLeases({
-      computersOf: (workspaceId) => computerIds(deps.db, workspaceId),
+      computersOf: (workspaceId) => computerIds(db, workspaceId),
+      placesOf: (computerId) =>
+        computerPlaces(computerRow(db, computerId)?.memoryMb ?? 0),
+      lastUsed: (memberId) => lastSeat(db, memberId)?.computerId,
       onChange: (workspaceId) => changed(context, workspaceId),
     }),
   };
-  const { link } = deps;
-  const access: ComputerAccess = {
+  return context;
+}
+
+function accessOf(context: Context): ComputerAccess {
+  const { link } = context;
+  const at = (seat: AgentSeat) => ({
+    computerId: seat.computerId,
+    seat: seatRef(seat),
+  });
+  return {
     exec: (agentId, input) =>
-      acting(context, agentId, (computerId) =>
-        link.request({ type: "exec", computerId, ...input }),
+      acting(context, agentId, (seat) =>
+        link.request({ type: "exec", ...at(seat), ...input }),
       ),
     readFile: (agentId, input) =>
-      acting(context, agentId, (computerId) =>
-        link.request({ type: "file.read", computerId, ...input }),
+      acting(context, agentId, (seat) =>
+        link.request({ type: "file.read", ...at(seat), ...input }),
       ),
     writeFile: (agentId, input) =>
-      acting(context, agentId, (computerId) =>
-        link.request({ type: "file.write", computerId, ...input }),
+      acting(context, agentId, (seat) =>
+        link.request({ type: "file.write", ...at(seat), ...input }),
       ),
   };
+}
+
+/** The workspace's computers: rows here, containers through the spawner. */
+export function createComputers(deps: ComputersDeps) {
+  const context = createContext(deps);
+  const { db, leases } = context;
   return {
-    access,
-    leases: context.leases,
-    control: (computerId: string, action: ComputerControl) =>
-      control(context, computerId, action),
-    /** Deletes a computer that nobody uses, files included. */
+    access: accessOf(context),
+    leases,
+    /** Wakes an agent in a computer, for the human who wants to see it. */
+    wake: (computerId: string, memberId: string) =>
+      wake(context, computerId, memberId),
+    sleepSeat: (seat: AgentSeat) => sleepSeat(context, seat),
+    sleep: (computerId: string) => sleepComputer(context, computerId),
+    async resize(computerId: string, memoryMb: number): Promise<void> {
+      await resize(context, computerId, memoryMb);
+      const row = computerRow(db, computerId);
+      if (row) leases.refresh(row.workspaceId);
+    },
     remove: (workspaceId: string, computerId: string) =>
-      remove(context, workspaceId, computerId),
+      removeComputer(context, workspaceId, computerId),
+    restrict: (memberId: string, allowed: readonly string[]) =>
+      restrict(context, memberId, allowed),
     /** A computer was added: those waiting may take it. */
-    added: (workspaceId: string) => context.leases.refresh(workspaceId),
+    added: (workspaceId: string) => leases.refresh(workspaceId),
     sweep: (now = Date.now()) => sweep(context, now),
-    /** An agent's turn ended: its computer goes to the next in line. */
+    /** An agent's turn ended: its place goes to the next in line. */
     turnEnded(agentMemberId: string): void {
-      if (running(deps.db, agentMemberId)) return;
-      const { holder } = computerSeat(deps.db, agentMemberId);
+      if (running(db, agentMemberId)) return;
+      const { holder } = computerSeat(db, agentMemberId);
       context.ended.set(holder, Symbol());
-      context.leases.leave(holder, waitEnded());
+      leases.leave(holder, waitEnded());
       releaseIfIdle(context, holder);
     },
-    /** What the spawner reports when it (re)connects. */
-    onStates(list: { computerId: string; state: ComputerState }[]): void {
-      for (const entry of list)
-        setState(context, entry.computerId, entry.state);
+    onStates: (list: { computerId: string; state: ComputerState }[]) =>
+      onStates(context, list),
+    /** A human watches an agent's screen, until the returned call. */
+    watch: (seatId: string) => context.viewers.watch(seatId),
+    /** A human takes an agent's screen over, or gives it back. */
+    takeOver: (seat: AgentSeat, active: boolean) =>
+      takeOver(context, seat, active),
+    takenOver: (seatId: string) => context.paused.has(seatId),
+    /** Its browser was open at the last sample. */
+    browsing: (seatId: string) => context.samples.get(seatId)?.browser ?? false,
+    /** The agent's seat, waiting its turn if needed (MCP processes). */
+    async mcpSeat(agentMemberId: string) {
+      const seat = await ready(context, agentMemberId);
+      return {
+        computerId: seat.computerId,
+        seat: seatRef(seat),
+        inUse: () => inUse(context, seat),
+      };
     },
-    /** A human takes a computer over, or gives it back. */
-    takeOver: (computerId: string, active: boolean) =>
-      takeOver(context, computerId, active),
-    takenOver: (computerId: string) => context.paused.has(computerId),
-    /** The agent's computer, waiting its turn if needed (MCP processes). */
-    computerOf: (agentMemberId: string) => ready(context, agentMemberId),
     stateOf: (computerId: string): ComputerState =>
       context.states.get(computerId) ?? "absent",
   };

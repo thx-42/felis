@@ -8,6 +8,7 @@ import {
   LoginError,
   probeInstance,
   requestCode,
+  verificationUrl,
   waitForApproval,
 } from "./device-login.ts";
 
@@ -84,4 +85,82 @@ test("cancelling stops the wait at once", async () => {
   controller.abort();
   await expect(token).rejects.toBeInstanceOf(LoginError);
   await expect(token).rejects.toMatchObject({ reason: "cancelled" });
+});
+
+test("only the instance's own https or loopback sign-in page is opened", () => {
+  expect(
+    verificationUrl(
+      "https://felis.example/device?x=1",
+      "https://felis.example",
+    ),
+  ).toBe("https://felis.example/device?x=1");
+  expect(
+    verificationUrl("http://localhost:3000/device", "http://localhost:3000"),
+  ).toBe("http://localhost:3000/device");
+  const origin = "https://felis.example";
+  for (const raw of [
+    "file:///etc/passwd",
+    "smb://server/share",
+    "felis://open/device",
+    "ftp://felis.example/device",
+    "https://evil.example/device",
+    "https://felis.example.evil/device",
+    "http://felis.example/device",
+    "https://user:pass@felis.example/device",
+  ]) {
+    expect(verificationUrl(raw, origin)).toBeUndefined();
+  }
+  expect(
+    verificationUrl(
+      "http://192.168.1.20:3000/device",
+      "http://192.168.1.20:3000",
+    ),
+  ).toBeUndefined();
+});
+
+test("a server answer with a foreign sign-in link is refused", async () => {
+  vi.stubGlobal("fetch", () =>
+    Promise.resolve(
+      new Response(
+        JSON.stringify({
+          device_code: "device",
+          user_code: "K7QDX4MR",
+          verification_uri_complete: "file:///etc/passwd",
+          expires_in: 60,
+          interval: 5,
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    ),
+  );
+  await expect(requestCode(testOrigin)).rejects.toMatchObject({
+    reason: "not-felis",
+  });
+});
+
+test("a silent server does not hold the wait past the code's life", async () => {
+  // Accepts the poll and never answers, until it is aborted.
+  vi.stubGlobal("fetch", (_url: string, init: RequestInit) => {
+    return new Promise((_resolve, reject) => {
+      init.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+    });
+  });
+  const code = {
+    device_code: "device",
+    user_code: "K7QDX4MR",
+    verification_uri_complete: `${testOrigin}/device`,
+    expires_in: 0.3,
+    interval: 0.05,
+  };
+  const began = Date.now();
+  await expect(
+    waitForApproval(testOrigin, code, new AbortController().signal),
+  ).rejects.toMatchObject({ reason: "expired" });
+  expect(Date.now() - began).toBeLessThan(2_000);
+
+  const cancelled = new AbortController();
+  setTimeout(() => cancelled.abort(), 100);
+  await expect(
+    waitForApproval(testOrigin, { ...code, expires_in: 60 }, cancelled.signal),
+  ).rejects.toMatchObject({ reason: "cancelled" });
 });

@@ -29,13 +29,16 @@ function useOpenLife(open: boolean) {
       lastPing.current = Date.now();
       void pingSafe(queryClient);
     }
+    function leave() {
+      lockOnLeave(queryClient);
+    }
     window.addEventListener("pointerdown", active);
     window.addEventListener("keydown", active);
-    window.addEventListener("pagehide", lockOnLeave);
+    window.addEventListener("pagehide", leave);
     return () => {
       window.removeEventListener("pointerdown", active);
       window.removeEventListener("keydown", active);
-      window.removeEventListener("pagehide", lockOnLeave);
+      window.removeEventListener("pagehide", leave);
       void lockSafe(queryClient);
     };
   }, [open, queryClient]);

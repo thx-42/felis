@@ -54,10 +54,12 @@ docker compose up -d
 | --- | --- | --- |
 | `FELIS_ORIGIN` | 公开 URL，不含路径（通行密钥的标识） | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`、`cloudflare` 或 `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest`，或用于固定版本的提交（`sha-abc1234`） | `latest` |
+| `FELIS_TAG` | `latest`，或要固定的版本（`0.4.0`） | `latest` |
 | `FELIS_OWNER` | 发布镜像的 GitHub 账号 | `thx-42` |
 
-更新：`docker compose pull && docker compose up -d`。
+**Nightly 版本**由 `dev` 构建（Docker 镜像和 Mac 应用，可能存在问题）：运行 `docker compose -f compose.nightly.yaml up -d`，或在设置 › 更新中选择通道。
+
+更新：侧边栏底部出现**更新**时在应用内进行，或在夜间自动完成（设置 › 更新）。手动更新：`docker compose pull && docker compose up -d`。固定 `FELIS_TAG` 会关闭更新。
 
 #### 自行构建
 
@@ -98,3 +100,9 @@ pnpm test:browser # 在 Chromium 中跑完整流程
 ```
 
 仓库规则见 [AGENTS.md](../../AGENTS.md)。
+
+## 许可证
+
+Felis 是采用 [GNU AGPL 第 3 版](../../LICENSE) 的自由软件：你可以使用（包括在工作中）、阅读和修改它。
+如果你向他人提供修改后的版本，包括通过网络提供，就要以同一许可证公开其源代码。
+Claude Agent SDK 保留其自身的许可证，由一项[附加许可](../../LICENSE-EXCEPTION.md)涵盖。

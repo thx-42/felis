@@ -28,8 +28,18 @@ beforeEach(async () => {
     origin,
     secret: randomBytes(32).toString("base64"),
   });
-  app = createApp({ auth, setup });
+  app = createApp({
+    auth,
+    setup,
+    trustProxy: { kind: "x-forwarded-for", hops: 1 },
+  });
 });
+
+let nextAddress = 1;
+const client = () =>
+  createBrowser(app, origin, {
+    "x-forwarded-for": `198.51.103.${nextAddress++}`,
+  });
 
 afterEach(async () => {
   await testDb.cleanup();
@@ -54,7 +64,7 @@ async function install(browser: Browser) {
 }
 
 test("installs the first account once, then closes registration", async () => {
-  const browser = createBrowser(app, origin);
+  const browser = client();
   expect(await (await browser.get("/api/setup")).json()).toEqual({
     installed: false,
   });
@@ -72,7 +82,7 @@ test("installs the first account once, then closes registration", async () => {
     displayName: "Intrus",
   });
   expect(again.status).toBe(403);
-  const stranger = createBrowser(app, origin);
+  const stranger = client();
   const reused = await stranger.post("/api/setup/password", {
     context,
     password: "an intruder password",
@@ -92,7 +102,7 @@ test.each(["unknown", "expired", "recovery"])(
         .set({ expiresAt: new Date(Date.now() - 1000) })
         .run();
     }
-    const response = await createBrowser(app, origin).post("/api/setup", {
+    const response = await client().post("/api/setup", {
       token,
       ...account,
     });
@@ -102,7 +112,7 @@ test.each(["unknown", "expired", "recovery"])(
 );
 
 test("rejects an invalid handle", async () => {
-  const response = await createBrowser(app, origin).post("/api/setup", {
+  const response = await client().post("/api/setup", {
     token: issueToken(testDb.db, "setup"),
     handle: "Teo !",
     displayName: "Teo",
@@ -111,7 +121,7 @@ test("rejects an invalid handle", async () => {
 });
 
 test("rejects a password that is too short", async () => {
-  const browser = createBrowser(app, origin);
+  const browser = client();
   const context = await contextFrom(
     await browser.post("/api/setup", {
       token: issueToken(testDb.db, "setup"),
@@ -128,14 +138,14 @@ test("rejects a password that is too short", async () => {
 });
 
 test("recovers the account with a single-use link and drops its passkeys", async () => {
-  const owner = createBrowser(app, origin);
+  const owner = client();
   await install(owner);
   const authenticator = createSoftwareAuthenticator(origin);
   expect((await addPasskey(owner, authenticator)).status).toBe(200);
 
   const token = issueToken(testDb.db, "recovery");
-  const first = createBrowser(app, origin);
-  const second = createBrowser(app, origin);
+  const first = client();
+  const second = client();
   const context = await contextFrom(
     await first.post("/api/recovery", { token }),
   );
@@ -157,7 +167,7 @@ test("recovers the account with a single-use link and drops its passkeys", async
 
   expect(testDb.db.select().from(user).all()).toHaveLength(1);
   expect(testDb.db.select().from(passkey).all()).toHaveLength(0);
-  const later = createBrowser(app, origin);
+  const later = client();
   expect((await signInWithPassword(later, "teo", replacement)).status).toBe(
     200,
   );

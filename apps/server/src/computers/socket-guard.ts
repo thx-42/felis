@@ -28,12 +28,26 @@ export function closeWithSession(
   auth: Auth,
   headers: Headers,
   socket: WSContext,
+  intervalMs = recheckMs,
 ): () => void {
-  const timer = setInterval(async () => {
-    if (await auth.api.getSession({ headers })) return;
+  let stopped = false;
+  const stop = () => {
+    stopped = true;
     clearInterval(timer);
-    socket.close(1008, "signed out");
-  }, recheckMs);
+  };
+  const timer = setInterval(() => {
+    if (stopped) return;
+    auth.api.getSession({ headers }).then(
+      (session) => {
+        if (stopped || session) return;
+        stop();
+        socket.close(1008, "signed out");
+      },
+      () => {
+        stop();
+      },
+    );
+  }, intervalMs);
   timer.unref();
-  return () => clearInterval(timer);
+  return stop;
 }

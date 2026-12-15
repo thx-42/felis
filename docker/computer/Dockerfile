@@ -2,12 +2,24 @@
 
 # Build context is this directory:
 #   docker build -t felis-computer docker/computer
-FROM debian:13-slim
+# The desktop's text goes through Pango, which ignores .woff2 fonts: without a
+# conversion it silently falls back to a proportional font, even in terminals.
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS fonts
+RUN apt-get update \
+ && apt-get install --no-install-recommends -y woff2 \
+ && rm -rf /var/lib/apt/lists/*
+COPY theme/home/geist.woff2 theme/home/geist-mono.woff2 /fonts/
+RUN cd /fonts \
+ && woff2_decompress geist.woff2 \
+ && woff2_decompress geist-mono.woff2
+
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 # Desktop packages for the agent computer. The apt lists are removed in the
 # same layer so they never reach the final image.
 RUN apt-get update \
  && apt-get install --no-install-recommends -y \
+      acl \
       bash \
       ca-certificates \
       chromium \
@@ -25,11 +37,14 @@ RUN apt-get update \
       pcmanfm \
       procps \
       python3 \
+      scrot \
       tint2 \
       tini \
       unzip \
       x11-utils \
       x11vnc \
+      xdotool \
+      xauth \
       xvfb \
  && rm -rf /var/lib/apt/lists/*
 
@@ -55,20 +70,23 @@ RUN cd /opt/felis-lsp \
  && chmod 755 felis-lsp.mjs \
  && ln -s /opt/felis-lsp/felis-lsp.mjs /usr/local/bin/felis-lsp
 
-# Unprivileged desktop user (no sudo) with a persistent home volume.
-# MCP servers run as `mcp`, whose home (its own volume) and processes the agent
-# cannot read: their secrets and the browser's sessions stay out of its reach.
+# Each agent gets two users of its own when it first comes (`felis-seat`). The
+# `agent` group is what they share: the /shared folder, once the home of the
+# computer's only user. /legacy-mcp is that time's MCP home (uid 1001), read
+# only to hand its sessions down. /home/agent still leads to the old files, and
+# git trusts the repositories of /shared whichever agent made them.
 RUN groupadd --gid 1000 agent \
- && useradd --uid 1000 --gid agent --create-home --home-dir /home/agent \
-      --shell /bin/bash agent \
- && groupadd --gid 1001 mcp \
- && useradd --uid 1001 --gid mcp --create-home --home-dir /home/mcp \
-      --shell /usr/sbin/nologin mcp \
- && chmod 700 /home/mcp \
+ && useradd --uid 1000 --gid agent --no-create-home --home-dir /shared \
+      --shell /usr/sbin/nologin agent \
+ && mkdir -p /shared /legacy-mcp /seats /run/felis \
+ && chmod 700 /legacy-mcp \
+ && ln -s /shared /home/agent \
+ && git config --system --add safe.directory '/shared/*' \
  && mkdir -p /tmp/.X11-unix \
  && chmod 1777 /tmp/.X11-unix
 
-COPY --chmod=755 start-desktop.sh /usr/local/bin/start-desktop.sh
+COPY --chmod=755 felis-computer felis-seat felis-desktop /usr/local/bin/
+COPY felis-profile.sh /etc/profile.d/felis.sh
 COPY --chmod=755 theme/felis-browser /usr/local/bin/felis-browser
 COPY --chmod=755 felis-browser-mcp /usr/local/bin/felis-browser-mcp
 
@@ -82,10 +100,9 @@ COPY theme/themerc /usr/share/themes/felis/openbox-3/themerc
 COPY theme/tint2rc /etc/xdg/tint2/tint2rc
 COPY theme/lxterminal.conf /usr/share/lxterminal/lxterminal.conf
 COPY theme/chromium-policy.json /etc/chromium/policies/managed/felis.json
+COPY --from=fonts /fonts/*.ttf /usr/share/fonts/felis/
 COPY openbox-menu.xml /etc/xdg/openbox/menu.xml
-RUN mkdir -p /usr/share/fonts/felis \
- && cp /usr/share/felis/home/*.woff2 /usr/share/fonts/felis/ \
- && fc-cache -f \
+RUN fc-cache -f \
  && sed -i \
       -e 's|<name>Clearlooks</name>|<name>felis</name>|' \
       -e 's|<titleLayout>NLIMC</titleLayout>|<titleLayout>LIMC</titleLayout>|' \
@@ -94,18 +111,8 @@ RUN mkdir -p /usr/share/fonts/felis \
       -e 's|<number>4</number>|<number>1</number>|' \
       /etc/xdg/openbox/rc.xml
 
-ENV DISPLAY=:1 \
-    HOME=/home/agent
+WORKDIR /shared
+VOLUME ["/shared", "/seats"]
 
-USER agent
-WORKDIR /home/agent
-
-EXPOSE 5900
-VOLUME ["/home/agent"]
-
-# The VNC server listens on 5900 once the desktop is up. /dev/tcp is a bash
-# builtin, so the check needs no extra package.
-HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5900"]
-
-ENTRYPOINT ["tini", "--", "/usr/local/bin/start-desktop.sh"]
+# Root only waits: the spawner runs everything else as a seat's own users.
+ENTRYPOINT ["tini", "-g", "--", "/usr/local/bin/felis-computer"]

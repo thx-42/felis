@@ -1,13 +1,24 @@
-import { groupColors } from "@felis/shared";
+import { chiefPowers, groupColors } from "@felis/shared";
 import {
+  index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 import { member, workspace } from "./schema.ts";
 
-/** A group of agents in one workspace, as Discord's roles (D-131). */
+/** What a team's chief may do to its agents (D-244). */
+const chiefPower = (name: string) =>
+  text(name, { enum: chiefPowers }).notNull().default("no");
+const flag = (name: string) =>
+  integer(name, { mode: "boolean" }).notNull().default(false);
+
+/**
+ * A role in one workspace, the highest first by position, as Discord's. One
+ * with a chief is a team, a group of agents in the org chart (D-131, D-244).
+ */
 export const agentGroup = sqliteTable(
   "agent_group",
   {
@@ -21,6 +32,15 @@ export const agentGroup = sqliteTable(
       onDelete: "set null",
     }),
     position: integer("position").notNull(),
+    team: integer("is_team", { mode: "boolean" }).notNull().default(true),
+    locked: flag("locked"),
+    managesWorkspace: flag("manages_workspace"),
+    managesAgents: flag("manages_agents"),
+    managesRoles: flag("manages_roles"),
+    managesRooms: flag("manages_rooms"),
+    chiefCreates: chiefPower("chief_creates"),
+    chiefUpdates: chiefPower("chief_updates"),
+    chiefDeletes: chiefPower("chief_deletes"),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [uniqueIndex("agent_group_workspace_name").on(t.workspaceId, t.name)],
@@ -41,3 +61,23 @@ export const orgPlace = sqliteTable("org_place", {
     onDelete: "set null",
   }),
 });
+
+/**
+ * Who holds a role: everyone but a team's agents, whose seat in the org chart
+ * already says it (`org_place`), so that they have one team at most.
+ */
+export const roleMember = sqliteTable(
+  "role_member",
+  {
+    roleId: text("role_id")
+      .notNull()
+      .references(() => agentGroup.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.roleId, t.memberId] }),
+    index("role_member_member").on(t.memberId),
+  ],
+);

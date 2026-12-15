@@ -29,6 +29,7 @@
     "gmailUnreachable": "Could not read Gmail: sign the account in again from ⚙ › Sensors, or retry in a moment.",
     "imapNoMailbox": "The folder {{mailbox}} does not exist in this mailbox.",
     "caldavUnreachable": "Could not reach the calendar at {{url}}: check the address, the user name and the app password.",
+    "sensorTimeout": "The sensor read took over 30 seconds: check the server; it will try again on its next turn.",
     "caldavNoCalendar": "No calendar matches “{{calendar}}”: check its name or the CalDAV account.",
     "vault": {
       "secretNotFound": "Check the reference or store the secret in this workspace.",
@@ -44,7 +45,8 @@
     "envVariable": "Set {{name}} {{help}}.",
     "keyFileUnreadable": "The key file \"{{path}}\" cannot be read. Restore it from a backup.",
     "vapidFileUnreadable": "The Web Push key file \"{{path}}\" cannot be read. Restore it from a backup, or delete it to generate a new one.",
-    "vapidKeyFailed": "The Web Push keys cannot be prepared. Check that Node provides WebCrypto."
+    "vapidKeyFailed": "The Web Push keys cannot be prepared. Check that Node provides WebCrypto.",
+    "pushEndpointRefused": "The push subscription address points to a local, private or reserved server: notifications cannot be sent there."
   },
   "env": {
     "FELIS_CODEX_COMMAND": "as JSON, an array of strings (reserved for tests; leave it empty)",
@@ -59,6 +61,8 @@
     "FELIS_MCP_REGISTRY_URL": "to the MCP registry URL (https://registry.modelcontextprotocol.io by default), or an empty string to disable the sync",
     "unknown": "to a valid value",
     "FELIS_PREVIEW_DOMAIN": "with a lower-case domain name (e.g. preview.example.com) whose every subdomain leads to Felis, or remove it",
+    "FELIS_UPDATED_BY": "to `docker` or `app`, or remove it",
+    "FELIS_RELEASES_URL": "with the address of the latest release, or leave it empty to never look for one",
     "FELIS_PREVIEW_PORT": "with a port number between 1 and 65535, or remove it",
     "FELIS_SETUP_TOKEN_FILE": "with the path where the setup token is written, or remove it"
   }

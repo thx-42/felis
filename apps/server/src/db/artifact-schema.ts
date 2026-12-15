@@ -37,6 +37,11 @@ export const artifact = sqliteTable(
     threadId: text("thread_id").references(() => thread.id, {
       onDelete: "set null",
     }),
+    /**
+     * Its own conversation, opened the first time it is asked for (D-245). No
+     * key: adding one to the column would rebuild the table.
+     */
+    chatThreadId: text("chat_thread_id"),
     /** The human it was made for: alone to see it while private. */
     ownerUserId: text("owner_user_id").references(() => user.id, {
       onDelete: "set null",
@@ -57,6 +62,7 @@ export const artifact = sqliteTable(
       sql`${t.visibility} IN ('private', 'workspace', 'public')`,
     ),
     uniqueIndex("artifact_slug_unique").on(t.slug),
+    uniqueIndex("artifact_chat_thread_unique").on(t.chatThreadId),
     index("artifact_workspace_index").on(t.workspaceId, t.updatedAt),
   ],
 );

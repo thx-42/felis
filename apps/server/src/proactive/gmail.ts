@@ -18,6 +18,7 @@ type Fetcher = typeof fetch;
 
 const gmailApiUrl = "https://gmail.googleapis.com/gmail/v1/users/me";
 const defaultMax = 20;
+const timeoutMs = 30_000;
 
 const tokenSchema = z.object({ access_token: z.string().min(1) });
 
@@ -36,7 +37,12 @@ const historySchema = z.object({
   historyId: z.string().optional(),
   nextPageToken: z.string().optional(),
   history: z
-    .array(z.object({ messagesAdded: z.array(addedSchema).optional() }))
+    .array(
+      z.object({
+        id: z.string().optional(),
+        messagesAdded: z.array(addedSchema).optional(),
+      }),
+    )
     .optional(),
 });
 
@@ -81,6 +87,7 @@ async function send(
   try {
     return await fetcher(url, {
       headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     throw unreachable(error);
@@ -102,6 +109,7 @@ async function accessToken(
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body,
+    signal: AbortSignal.timeout(timeoutMs),
   }).catch(() => null);
   if (!response?.ok) {
     throw googleRefused();
@@ -140,9 +148,15 @@ type HistoryBatch = {
   ids: string[];
   truncated: boolean;
   historyId: string | null;
+  /** The last history entry whose arrivals are all in `ids`. */
+  cursor: string | null;
 };
 
-/** The added message ids, deduplicated, at most `max` kept; null on a stale cursor. */
+/**
+ * The added message ids, deduplicated, about `max` kept; null on a stale
+ * cursor. A history entry is kept whole or not at all, and `cursor` is the
+ * last one kept: the next read starts after the arrivals it holds.
+ */
 async function collectIds(
   fetcher: Fetcher,
   token: string,
@@ -152,31 +166,31 @@ async function collectIds(
   const seen = new Set<string>();
   const ids: string[] = [];
   let historyId: string | null = null;
+  let cursor: string | null = null;
   let page: string | undefined = historyUrl(startHistoryId);
   while (page !== undefined) {
     const response = await send(fetcher, page, token);
-    if (response.status === 404) {
-      return null;
-    }
+    if (response.status === 404) return null;
     ensureOk(response);
     const history = await readJson(response, historySchema);
     historyId ??= history.historyId ?? null;
     for (const entry of history.history ?? []) {
-      for (const added of entry.messagesAdded ?? []) {
-        const id = added.message.id;
-        if (!seen.has(id)) {
-          seen.add(id);
-          if (ids.length <= max) {
-            ids.push(id);
-          }
-        }
+      const added = (entry.messagesAdded ?? [])
+        .map((one) => one.message.id)
+        .filter((id) => !seen.has(id));
+      // A full batch waits for the next read; one entry alone always passes.
+      if (ids.length > 0 && ids.length + added.length > max) {
+        return { ids, truncated: true, historyId, cursor };
       }
+      for (const id of added) seen.add(id);
+      ids.push(...added);
+      cursor = entry.id ?? cursor;
     }
-    // One extra id tells whether more mail waits beyond `max`.
-    const more = ids.length > max ? undefined : history.nextPageToken;
-    page = more ? historyUrl(startHistoryId, more) : undefined;
+    page = history.nextPageToken
+      ? historyUrl(startHistoryId, history.nextPageToken)
+      : undefined;
   }
-  return { ids: ids.slice(0, max), truncated: ids.length > max, historyId };
+  return { ids, truncated: false, historyId, cursor };
 }
 
 async function readMessage(
@@ -198,17 +212,13 @@ async function readMails(
   fetcher: Fetcher,
   token: string,
   ids: string[],
-): Promise<{ mails: Mail[]; lastHistoryId: string | null }> {
+): Promise<Mail[]> {
   const mails: Mail[] = [];
-  let lastHistoryId: string | null = null;
   for (const id of ids) {
     const message = await readMessage(fetcher, token, id);
-    if (message) {
-      lastHistoryId = message.historyId ?? lastHistoryId;
-      mails.push(toMail(message));
-    }
+    if (message) mails.push(toMail(message));
   }
-  return { mails, lastHistoryId };
+  return mails;
 }
 
 /**
@@ -231,9 +241,11 @@ export async function fetchNewGmail(
     // The cursor is too old for Gmail: remember where the mailbox is now.
     return await readProfile(fetcher, token);
   }
-  const { mails, lastHistoryId } = await readMails(fetcher, token, batch.ids);
+  const mails = await readMails(fetcher, token, batch.ids);
+  // Cut short, it resumes after the last entry read whole: a message changed
+  // since its arrival has a later history id, which would skip arrivals.
   const nextHistoryId = batch.truncated
-    ? (lastHistoryId ?? state.historyId)
+    ? (batch.cursor ?? state.historyId)
     : (batch.historyId ?? state.historyId);
   return { state: { historyId: nextHistoryId }, mails };
 }

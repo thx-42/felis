@@ -24,14 +24,19 @@ beforeEach(async () => {
     origin,
     secret: randomBytes(32).toString("base64"),
   });
-  app = createApp({ auth, setup });
+  const trustProxy = { kind: "x-forwarded-for", hops: 1 } as const;
+  app = createApp({ auth, setup, trustProxy });
 });
 
 afterEach(async () => {
   await testDb.cleanup();
 });
 
-const browser = () => createBrowser(app, origin);
+let nextAddress = 1;
+const browser = () =>
+  createBrowser(app, origin, {
+    "x-forwarded-for": `198.51.101.${nextAddress++}`,
+  });
 
 async function contextFor(b: Browser, path: string, body: object) {
   const response = await b.post(path, body);
@@ -138,4 +143,29 @@ test("recovery sets a new password and turns the second factor off", async () =>
     password,
   });
   expect(reused.status).toBe(403);
+});
+
+test("a session nobody asked to remember ends with the browser", async () => {
+  await installWithPassword();
+  // Each from its own address: sign-ins are rate limited.
+  const sessionCookie = async (rememberMe: boolean | undefined) => {
+    const from = {
+      "x-forwarded-for": `203.0.113.${String(rememberMe).length}`,
+    };
+    const other = createBrowser(app, origin, from);
+    const response = await other.post("/api/sign-in/password", {
+      handle: "teo",
+      password,
+      ...(rememberMe === undefined ? {} : { rememberMe }),
+    });
+    const cookie = response.headers
+      .getSetCookie()
+      .find((line) => line.includes("session_token="));
+    return cookie ?? "";
+  };
+  expect(await sessionCookie(undefined)).toMatch(/Max-Age=\d+/i);
+  expect(await sessionCookie(true)).toMatch(/Max-Age=\d+/i);
+  const short = await sessionCookie(false);
+  expect(short).toContain("session_token=");
+  expect(short).not.toMatch(/Max-Age|Expires/i);
 });

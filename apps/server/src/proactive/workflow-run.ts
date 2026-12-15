@@ -3,10 +3,9 @@ import type {
   WorkflowNode,
   WorkflowNodeType,
 } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { workflowRun, workflowStep } from "../db/schema.ts";
+import { workflowRun } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
   fillTemplate,
@@ -14,6 +13,15 @@ import {
   type NodeValues,
   reachableInOrder,
 } from "./workflow-graph.ts";
+import { graphHash } from "./workflow-hash.ts";
+import {
+  failedRun,
+  finish,
+  type RunResult,
+  saveStep,
+  saveStepFailure,
+  stoppedRun,
+} from "./workflow-outcome.ts";
 
 /** What a node did: its fields for the next ones, or why its branch stops. */
 export type NodeOutcome =
@@ -54,18 +62,6 @@ export type WorkflowRunDeps = {
   handlers: NodeHandlers;
   now?: () => Date;
 };
-
-type Step = typeof workflowStep.$inferInsert;
-
-function saveStep(db: Database, step: Step): void {
-  db.insert(workflowStep)
-    .values(step)
-    .onConflictDoUpdate({
-      target: [workflowStep.workflowRunId, workflowStep.nodeId],
-      set: step,
-    })
-    .run();
-}
 
 async function runNode(
   deps: WorkflowRunDeps,
@@ -150,13 +146,14 @@ async function step(
     });
     return outcome;
   } catch (error) {
-    saveStep(deps.db, {
+    saveStepFailure(deps.db, {
       workflowRunId,
       nodeId: node.id,
-      status: "failed",
-      error: errorText(error),
       startedAt,
       endedAt: now(),
+      signal: context.signal,
+      workspaceId: context.workspaceId,
+      error,
     });
     throw error;
   }
@@ -164,7 +161,7 @@ async function step(
 
 function begin(
   deps: WorkflowRunDeps,
-  input: { workflowId: string; trigger: FiredTrigger },
+  input: { workflowId: string; graph: WorkflowGraph; trigger: FiredTrigger },
   now: () => Date,
 ): string {
   const id = newId();
@@ -174,6 +171,7 @@ function begin(
     .values({
       id,
       workflowId: input.workflowId,
+      graphHash: graphHash(input.graph),
       triggerNodeId: trigger.nodeId,
       launchedByMemberId: trigger.launchedByMemberId ?? null,
       status: "running",
@@ -195,16 +193,23 @@ function begin(
  * Runs a workflow from the trigger that fired, node after node, and records
  * each step. A failed node stops the whole run; a stopped one, its branch.
  */
-export async function executeWorkflow(
+type ExecuteInput = {
+  workflowId: string;
+  workspaceId: string;
+  graph: WorkflowGraph;
+  trigger: FiredTrigger;
+  signal: AbortSignal;
+};
+
+/**
+ * Records the run and its trigger now, synchronously, so a caller can do it in
+ * the same transaction as what made it fire. `run` then goes through the nodes;
+ * a restart before it resumes the run from its trigger.
+ */
+export function startWorkflow(
   deps: WorkflowRunDeps,
-  input: {
-    workflowId: string;
-    workspaceId: string;
-    graph: WorkflowGraph;
-    trigger: FiredTrigger;
-    signal: AbortSignal;
-  },
-): Promise<{ workflowRunId: string; status: "done" | "silent" | "failed" }> {
+  input: ExecuteInput,
+): { workflowRunId: string; run: () => Promise<RunResult> } {
   const now = deps.now ?? (() => new Date());
   const { trigger } = input;
   const context: Context = {
@@ -219,33 +224,54 @@ export async function executeWorkflow(
     values: new Map([[trigger.nodeId, trigger.output]]),
     graph: input.graph,
   };
-  return runFrom(context, trigger.nodeId);
+  return {
+    workflowRunId: context.workflowRunId,
+    run: () => runFrom(context, trigger.nodeId),
+  };
+}
+
+export async function executeWorkflow(
+  deps: WorkflowRunDeps,
+  input: ExecuteInput,
+): Promise<RunResult> {
+  return startWorkflow(deps, input).run();
+}
+
+function stop(context: Context): RunResult {
+  const { deps, now, workflowRunId, workspaceId } = context;
+  return stoppedRun(deps.db, {
+    workflowRunId,
+    workspaceId,
+    endedAt: now(),
+  });
 }
 
 /** Runs the nodes after the trigger that have not run yet, to the end. */
 export async function runFrom(
   context: Context,
   triggerNodeId: string,
-): Promise<{ workflowRunId: string; status: "done" | "silent" | "failed" }> {
+): Promise<RunResult> {
   const { deps, now, workflowRunId } = context;
   let sent = [...context.results].some(
     ([id, outcome]) => outcome.status === "done" && isOutputId(context, id),
   );
   for (const node of reachableInOrder(context.graph, triggerNodeId).slice(1)) {
+    if (context.signal.aborted) return stop(context);
     if (context.results.has(node.id)) continue;
     if (!followed(context.graph, node.id, context.results)) continue;
     try {
       const outcome = await step(context, node);
       if (outcome.status === "done" && isOutput(node)) sent = true;
     } catch (error) {
-      finish(deps.db, workflowRunId, {
-        status: "failed",
-        error: errorText(error),
+      if (context.signal.aborted) return stop(context);
+      return failedRun(deps.db, {
+        workflowRunId,
+        error,
         endedAt: now(),
       });
-      return { workflowRunId, status: "failed" };
     }
   }
+  if (context.signal.aborted) return stop(context);
   const status = sent ? "done" : "silent";
   finish(deps.db, workflowRunId, { status, endedAt: now() });
   return { workflowRunId, status };
@@ -262,19 +288,3 @@ const outputTypes: readonly WorkflowNodeType[] = [
   "calendar_event",
 ];
 const isOutput = (node: WorkflowNode) => outputTypes.includes(node.type);
-
-export function errorText(error: unknown): string {
-  if (error instanceof AppError) return error.message;
-  return error instanceof Error ? error.message : String(error);
-}
-
-export function finish(
-  db: Database,
-  id: string,
-  set: Partial<typeof workflowRun.$inferInsert>,
-): void {
-  db.update(workflowRun)
-    .set(set)
-    .where(and(eq(workflowRun.id, id), eq(workflowRun.status, "running")))
-    .run();
-}

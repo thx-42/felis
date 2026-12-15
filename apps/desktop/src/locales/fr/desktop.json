@@ -9,7 +9,8 @@
     "startingLocal": "Démarrage de Felis sur ce Mac",
     "account": "Préparation de ton compte",
     "downloading": "Téléchargement de Felis · {{done}} sur {{total}} Mo",
-    "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo"
+    "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo",
+    "nightly": "Nightly"
   },
   "address": {
     "tagline": "Tes agents, ton instance, sur ce Mac.",
@@ -115,5 +116,27 @@
     "front": "Tout ramener au premier plan",
     "docs": "Documentation de Felis",
     "openFolder": "Ouvrir un dossier…"
+  },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Autoriser Felis à cliquer et taper",
+      "screen": "Autoriser Felis à voir l’écran"
+    },
+    "find": {
+      "accessibility": "Dans la liste Accessibilité, active l’interrupteur de Felis.",
+      "screen": "Dans la liste Enregistrement de l’écran, active l’interrupteur de Felis."
+    },
+    "missing": "Felis n’y est pas ? Fais glisser cette icône dans la liste.",
+    "dragMe": "Felis",
+    "relaunch": "Ensuite, accepte quand macOS propose de quitter et rouvrir Felis.",
+    "done": "C’est autorisé.",
+    "close": "Fermer"
+  },
+  "panel": {
+    "signedOut": "Connecte une instance",
+    "signedOutHint": "Ouvre Felis pour te connecter : le panneau montrera tes agents.",
+    "unreachable": "Panneau indisponible",
+    "unreachableHint": "{{host}} ne répond pas, ou Felis y est trop ancien. Tes agents continuent si le serveur tourne.",
+    "retry": "Réessayer"
   }
 }

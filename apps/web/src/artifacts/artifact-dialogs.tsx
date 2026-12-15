@@ -2,7 +2,12 @@ import type { ArtifactSummary } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
-import { useChangeArtifact, useDeleteArtifact } from "./queries.ts";
+import {
+  useArtifacts,
+  useChangeArtifact,
+  useDeleteArtifact,
+} from "./queries.ts";
+import { useArtifactConversation } from "./use-artifact-conversation.ts";
 
 export function RenameDialog({
   artifact,
@@ -49,17 +54,28 @@ export function DeleteDialog({
 }) {
   const { t } = useTranslation("artifacts");
   const remove = useDeleteArtifact(artifact.id);
+  const list = useArtifacts(artifact.workspaceId, { fresh: true });
+  // Null for someone else's private one, which stays theirs.
+  const own = useArtifactConversation(artifact.id).data?.threadId;
+  // Its own conversation goes with it, unless another was born there (D-245).
+  const conversationGoes =
+    own != null &&
+    !list.data?.artifacts.some(
+      (one) => one.id !== artifact.id && one.threadId === own,
+    );
   return (
     <FormDialog
       title={t("panel.delete")}
       submitLabel={t("panel.delete")}
       danger
+      canSubmit={!list.isPending}
       state={remove}
       onSubmit={() => remove.mutate(undefined, { onSuccess: onDeleted })}
       onClose={onClose}
     >
       <p className="text-sm">
         {t("panel.deleteConfirm", { title: artifact.title })}
+        {conversationGoes ? ` ${t("making.deleteToo")}` : null}
       </p>
     </FormDialog>
   );

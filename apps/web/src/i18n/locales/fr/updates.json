@@ -1,0 +1,61 @@
+{
+  "button": "Mise à jour",
+  "label": "Mise à jour {{version}}",
+  "title": "Felis {{version}}",
+  "now": "Mettre à jour",
+  "later": "Plus tard",
+  "whenDone": "Quand ils ont fini",
+  "whenDoneOne": "Quand il a fini",
+  "rightNow": "Maintenant",
+  "after": "Après {{names}}",
+  "cancel": "Ne plus attendre",
+  "working_one": "{{names}} travaille",
+  "working_other": "{{names}} travaillent",
+  "others_one": "{{count}} autre",
+  "others_other": "{{count}} autres",
+  "cover": {
+    "title": "Felis se met à jour",
+    "backup": "Sauvegarde de tes données",
+    "install": "Installation",
+    "restart": "Redémarrage",
+    "reopen": "Réouverture de l’app"
+  },
+  "failed": {
+    "title": "La mise à jour n’a pas marché",
+    "text": "Felis est revenu à la version {{version}}. Tes conversations et tes fichiers sont intacts.",
+    "noSpace": "Il n’y a pas assez de place sur le disque pour sauvegarder tes données. Rien n’a changé : Felis est toujours en version {{version}}.",
+    "back": "Revenir à Felis",
+    "retry": "Réessayer"
+  },
+  "installed": "Felis {{version}} est installé",
+  "news": "Nouveautés",
+  "close": "Fermer",
+  "page": {
+    "title": "Mises à jour",
+    "ready": "Felis {{version}} est prêt",
+    "youHave": "Tu as la version {{version}}",
+    "upToDate": "Felis est à jour",
+    "version": "Version {{version}}",
+    "fetching": "Téléchargement…",
+    "search": "Rechercher",
+    "newsOf": "Nouveautés de la {{version}}",
+    "auto": "Mettre à jour tout seul",
+    "autoHint": "La nuit, quand aucun agent ne travaille",
+    "autoHintApp": "Quand tu quittes l’app",
+    "pinned": "Version figée par FELIS_TAG : retire-la pour recevoir les mises à jour.",
+    "unmanaged": "Cette instance ne se met pas à jour toute seule : mets-la à jour comme tu l’as installée.",
+    "channel": "Canal",
+    "channelApp": "Canal de l’app Mac",
+    "channels": {
+      "stable": "Stable",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "Les versions publiées",
+      "nightly": "Les nouveautés en avance, avec un risque de bugs"
+    },
+    "channelWaits": "Tu gardes cette version jusqu’à la prochaine stable"
+  },
+  "error": "La mise à jour n’a pas pu démarrer. Réessaie dans un instant.",
+  "nightly": "Nightly"
+}

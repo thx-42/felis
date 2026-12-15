@@ -1,0 +1,201 @@
+{
+  "back": "返回",
+  "name": "名称",
+  "color": "颜色",
+  "delete": "删除",
+  "removeNamed": "移除{{name}}",
+  "leaves": "将离开团队“{{team}}”",
+  "workspaceTitle": "工作区设置",
+  "roomTitle": "房间设置",
+  "noRight": "你的角色都无权更改此工作区。",
+  "sections": {
+    "general": "常规",
+    "members": "成员",
+    "roles": "角色",
+    "providers": "提供商",
+    "computers": "电脑",
+    "mcp": "工具（MCP）",
+    "sensors": "传感器",
+    "resources": "资源"
+  },
+  "general": {
+    "face": "照片和颜色",
+    "locale": "智能体的语言",
+    "timezone": "时区",
+    "nameless": "工作区需要一个名称。",
+    "noPhoto": "请选择一张照片或其他图标。"
+  },
+  "members": {
+    "search": "搜索名称或角色",
+    "filter": "筛选",
+    "kind": {
+      "all": "全部",
+      "human": "人类",
+      "agent": "智能体"
+    },
+    "none": "没有符合的成员。",
+    "leads": "{{role}}，负责人",
+    "rolesOf": "{{name}}的角色",
+    "actions": "对{{name}}的操作",
+    "also": "还有 {{roles}}"
+  },
+  "roles": {
+    "new": "新建",
+    "help": "拖动角色可更改其等级。任何人都不能更改位于自己之上的成员。",
+    "owner": "所有者",
+    "ownerHint": "{{name}}，位于所有人之上",
+    "everyone": "所有人",
+    "everyoneHint": "没有角色的成员",
+    "none": "无角色",
+    "count_one": "{{count}} 名成员",
+    "count_other": "{{count}} 名成员",
+    "led": "由{{name}}负责",
+    "up": "上移一级",
+    "down": "下移一级",
+    "empty": "还没有角色。角色可以为人类和智能体授予权限，或让他们组成团队。"
+  },
+  "rights": {
+    "title": "在工作区中的权限",
+    "notHeld": "你没有此权限",
+    "workspace": {
+      "name": "管理工作区",
+      "hint": "名称、照片和提供商"
+    },
+    "agents": {
+      "name": "管理智能体",
+      "hint": "创建、更改和删除等级更低的智能体"
+    },
+    "roles": {
+      "name": "管理角色",
+      "hint": "等级更低的角色，且不能授予自己没有的权限"
+    },
+    "rooms": {
+      "name": "管理所有房间",
+      "hint": "查看并更改其设置，包括私密房间"
+    }
+  },
+  "team": {
+    "title": "团队",
+    "is": "此角色是一个团队",
+    "hint": "有一名负责人，并在组织架构图中有一个框",
+    "busy": "{{name}}已在团队“{{team}}”中"
+  },
+  "chief": {
+    "label": "负责人",
+    "none": "没有智能体",
+    "may": "{{name}}可以做什么",
+    "create": "在团队中创建智能体",
+    "update": "更改团队的智能体",
+    "delete": "删除团队的智能体",
+    "power": {
+      "alone": "自行决定",
+      "ask": "需我同意",
+      "no": "不可以"
+    },
+    "others": "其他成员不能创建、更改或删除任何智能体。"
+  },
+  "reach": {
+    "title": "此角色可以更改的智能体",
+    "chiefTitle": "{{name}}作为负责人可以更改的智能体",
+    "yes": "可以",
+    "outside": "不在团队中",
+    "same": "同级",
+    "above": "更高：{{role}}"
+  },
+  "refusal": {
+    "teamLocked": "团队“{{team}}”已锁定",
+    "roleLocked": "团队已锁定",
+    "noRight": "你无权管理角色",
+    "self": "不能给自己",
+    "roleNotBelow": "等级不低于你",
+    "memberNotBelow": "{{name}}的等级不低于你",
+    "rightNotHeld": "会授予你没有的权限",
+    "teamNotBelow": "团队“{{team}}”的等级不低于你"
+  },
+  "lock": {
+    "title": "团队已锁定",
+    "close": "锁定团队",
+    "open": "解锁团队",
+    "textChief": "任何人都不能添加、更改或移除智能体，包括{{name}}。团队会继续工作。",
+    "text": "任何人都不能添加、更改或移除智能体。团队会继续工作。"
+  },
+  "held": {
+    "title": "你不能更改此角色",
+    "rank": "它的等级不低于你的角色。",
+    "right": "你的角色都无权管理角色。"
+  },
+  "newRole": {
+    "title": "新角色",
+    "submit": "创建角色"
+  },
+  "deleteRole": {
+    "title": "删除角色“{{name}}”？",
+    "warning": "其成员仍留在工作区。此角色带来的访问权和权限将消失。"
+  },
+  "add": {
+    "label": "添加…",
+    "human": "人类",
+    "agent": "智能体",
+    "other": "其他"
+  },
+  "room": {
+    "general": "常规",
+    "principal": "主智能体",
+    "access": "访问",
+    "permissions": "权限",
+    "delete": "删除房间",
+    "description": "描述",
+    "nameless": "房间需要一个名称。",
+    "answererMute": "主智能体将无法在此发言：请选择另一个，或恢复其访问权。"
+  },
+  "principal": {
+    "help": "当消息没有提及任何人时由它回答。",
+    "agents": "一个智能体",
+    "teams": "一个团队",
+    "noTeam": "还没有团队：可在工作区设置中将角色设为团队。",
+    "noChief": "此团队没有负责人",
+    "mute": "无法在此发言",
+    "outside": "无权进入此房间",
+    "chiefAnswers": "{{name}}负责回答并分配工作"
+  },
+  "access": {
+    "open": {
+      "name": "公开",
+      "hint": "整个工作区都能看到"
+    },
+    "closed": {
+      "name": "私密",
+      "hint": "仅限你选择的成员"
+    },
+    "who": "谁可以进入",
+    "everyoneHint": "工作区现有和将来的人类与智能体",
+    "ownerHint": "所有者，可看到所有房间",
+    "unseen": "看不到",
+    "manager": "管理所有房间",
+    "seen_one": "{{total}} 人中有 {{count}} 人能看到此房间",
+    "seen_other": "{{total}} 人中有 {{count}} 人能看到此房间"
+  },
+  "permissions": {
+    "help": "管理是指更改这些设置并删除他人的消息。",
+    "who": "对象",
+    "write": "发言",
+    "upload": "文件",
+    "manage": "管理",
+    "default": "默认",
+    "owner": "所有者，始终拥有全部权限",
+    "roles": "角色，权限会累加",
+    "exceptions": "例外，会取代角色的权限",
+    "everyone": {
+      "name": "所有人",
+      "hint": "在此没有设置角色的成员"
+    },
+    "member": {
+      "name": "所有人类",
+      "hint": "角色出现之前的设置"
+    },
+    "agent": {
+      "name": "所有智能体",
+      "hint": "角色出现之前的设置"
+    }
+  }
+}

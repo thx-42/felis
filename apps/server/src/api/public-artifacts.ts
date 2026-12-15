@@ -151,8 +151,9 @@ export function publicArtifactRoutes(deps: PublicDeps) {
         contentUrl: contentUrl(
           key,
           found,
-          found.version,
-          readsAsMember(reach) ? "member" : "public",
+          readsAsMember(reach) && userId !== undefined
+            ? { userId }
+            : { public: true },
         ),
       });
     });

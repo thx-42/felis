@@ -1,4 +1,8 @@
-import type { SidebarMember, ThreadState } from "@felis/shared";
+import type {
+  HandoverOutcome,
+  SidebarMember,
+  ThreadState,
+} from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useCardIndex } from "../board/board-queries.ts";
@@ -15,6 +19,7 @@ import {
   MessageList,
   ThreadOrigin,
 } from "./message-list.tsx";
+import { openHandover } from "./open-cards.ts";
 import { usePinnedScroll } from "./pinned-scroll.ts";
 import { useReplying } from "./reply.tsx";
 import { ThreadContexts } from "./thread-contexts.tsx";
@@ -46,15 +51,15 @@ function ThreadBody({
   state,
   error,
   members,
-  onRetry,
-  onRefetch,
+  thread,
+  runAction,
   cards,
 }: {
   state: ThreadState | undefined;
   error: Error | null;
   members: readonly SidebarMember[];
-  onRetry: (runId: string) => Promise<void>;
-  onRefetch: () => void;
+  thread: ReturnType<typeof useThread>;
+  runAction: (action: () => Promise<void>) => Promise<void>;
   cards: CardActions;
 }) {
   const { t } = useTranslation("chat");
@@ -69,8 +74,10 @@ function ThreadBody({
           runs={state.runs}
           toolCalls={state.toolCalls}
           members={members}
-          onRetry={onRetry}
-          cards={cards}
+          onRetry={(runId) => runAction(() => thread.retry(runId))}
+          cards={cardActions(state, cards, (outcome) =>
+            runAction(() => thread.handover(outcome)),
+          )}
         />
       </>
     );
@@ -85,11 +92,22 @@ function ThreadBody({
   return (
     <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
       <p className="text-sm text-danger">{error.message}</p>
-      <Button variant="secondary" onClick={onRefetch}>
+      <Button variant="secondary" onClick={() => void thread.refetch()}>
         {t("conversation.retry")}
       </Button>
     </div>
   );
+}
+
+/** What a card may do; the hand-over still open answers from its message. */
+function cardActions(
+  state: ThreadState,
+  base: CardActions,
+  answer: (outcome: HandoverOutcome) => Promise<void>,
+): CardActions {
+  const handover = openHandover(state);
+  if (handover === undefined) return base;
+  return { ...base, handover: { messageId: handover.messageId, answer } };
 }
 
 /** In place of the field, for someone who may only read the room (D-230). */
@@ -165,7 +183,7 @@ function ConversationBody({
   /** A panel beside the messages, fed by the same thread. */
   aside?: (state: ThreadState | undefined) => ReactNode;
   /** What holds the messages instead of the page: a window over the app. */
-  around?: (column: ReactNode) => ReactNode;
+  around?: (column: ReactNode, state: ThreadState | undefined) => ReactNode;
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
@@ -228,8 +246,8 @@ function ConversationBody({
               state={state}
               error={thread.error}
               members={members}
-              onRetry={(runId) => runAction(() => thread.retry(runId))}
-              onRefetch={() => void thread.refetch()}
+              thread={thread}
+              runAction={runAction}
               cards={{ onApplied, workspaceId }}
             />
           </ThreadContexts>
@@ -256,7 +274,7 @@ function ConversationBody({
       />
     </section>
   );
-  if (around !== undefined) return around(column);
+  if (around !== undefined) return around(column, state);
   if (aside === undefined) return column;
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">

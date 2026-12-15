@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import type { Logger } from "pino";
-import { Client } from "ssh2";
+import { Client, type ClientChannel } from "ssh2";
 import { AppError } from "../errors.ts";
+import {
+  outputSink,
+  SSH_KEEPALIVE_COUNT_MAX,
+  SSH_KEEPALIVE_INTERVAL_MS,
+} from "./ssh-output.ts";
 
 export type SshTarget = {
   host: string;
@@ -21,12 +26,15 @@ export type SshOptions = {
   /** Refuse the connection when the host key differs from this one. */
   expectFingerprint?: string;
   timeoutMs?: number;
+  /** How long one command may run before the channel is closed. */
+  commandTimeoutMs?: number;
   logger?: Logger;
 };
 
 type CommandResult = { code: number; stdout: string };
 
 const defaultTimeoutMs = 15_000;
+const defaultCommandTimeoutMs = 60_000;
 
 /**
  * OpenSSH's form of a host key fingerprint: "SHA256:" + base64 without
@@ -102,6 +110,8 @@ export function openSsh(
       username: target.username,
       privateKey: target.privateKey,
       readyTimeout: timeoutMs,
+      keepaliveInterval: SSH_KEEPALIVE_INTERVAL_MS,
+      keepaliveCountMax: SSH_KEEPALIVE_COUNT_MAX,
       hostVerifier: (hostKey: Buffer) => {
         fingerprint = fingerprintOf(hostKey);
         if (expected !== undefined && fingerprint !== expected) {
@@ -115,24 +125,55 @@ export function openSsh(
   return opened.then((connected) => ({ client: connected, fingerprint }));
 }
 
-export function exec(client: Client, command: string): Promise<CommandResult> {
+export function exec(
+  client: Client,
+  command: string,
+  options: { timeoutMs?: number; maxBytes?: number } = {},
+): Promise<CommandResult> {
+  const timeoutMs = options.timeoutMs ?? defaultCommandTimeoutMs;
   return new Promise((resolve, reject) => {
-    client.exec(command, (error, stream) => {
+    let settled = false;
+    let channel: ClientChannel | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (error?: Error, result?: CommandResult) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) clearTimeout(timer);
       if (error) {
+        channel?.close();
         reject(error);
+      } else if (result) {
+        resolve(result);
+      }
+    };
+    timer = setTimeout(() => {
+      finish(
+        new AppError("SSH_UNREACHABLE", "machines:errors.unreachable", {
+          cause: new Error(`SSH command timed out after ${timeoutMs} ms`),
+        }),
+      );
+    }, timeoutMs);
+    timer.unref();
+    client.exec(command, (error, stream) => {
+      if (settled) {
+        stream?.close();
         return;
       }
-      let stdout = "";
+      if (error) {
+        finish(error);
+        return;
+      }
+      channel = stream;
+      const stdout = outputSink(options.maxBytes);
       let code = 0;
-      stream.setEncoding("utf8");
-      stream.on("data", (chunk: string) => {
-        stdout += chunk;
-      });
+      stream.on("data", (chunk: Buffer) => stdout.push(chunk));
       stream.on("exit", (exitCode: number) => {
         code = exitCode;
       });
-      stream.on("close", () => resolve({ code, stdout }));
-      stream.on("error", reject);
+      stream.on("close", () =>
+        finish(undefined, { code, stdout: stdout.text() }),
+      );
+      stream.on("error", (cause: Error) => finish(cause));
     });
   });
 }
@@ -154,13 +195,14 @@ export async function probeSsh(
   options: SshOptions = {},
 ): Promise<SshProbe> {
   const { client, fingerprint } = await openSsh(target, options);
+  const commandTimeoutMs =
+    options.commandTimeoutMs ?? options.timeoutMs ?? defaultTimeoutMs;
+  const run = (command: string) =>
+    exec(client, command, { timeoutMs: commandTimeoutMs });
   try {
-    const uname = await exec(client, "uname -sm");
-    const release = await exec(client, "cat /etc/os-release");
-    const docker = await exec(
-      client,
-      "docker version --format '{{.Server.Version}}'",
-    );
+    const uname = await run("uname -sm");
+    const release = await run("cat /etc/os-release");
+    const docker = await run("docker version --format '{{.Server.Version}}'");
     const system = systemOf(uname.stdout);
     return {
       fingerprint,

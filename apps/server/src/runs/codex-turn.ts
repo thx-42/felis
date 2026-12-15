@@ -42,6 +42,8 @@ export type CodexHooks = {
     toolName: string;
     input: unknown;
   }): Promise<CliResult>;
+  /** Token usage reported during the turn, kept if it ends early. */
+  usage?(usage: RunUsage): void;
 };
 
 /** A run's turn: the text goes to the journal, our tools through the bridge. */
@@ -56,6 +58,9 @@ export function journalHooks(deps: ExecuteDeps, turn: CliTurn): CodexHooks {
       // The words before a call are whole in the journal before it acts.
       writer.flush();
       return runCliTool(deps, turn, call);
+    },
+    usage: (usage) => {
+      turn.job.usage = usage;
     },
   };
 }
@@ -123,6 +128,7 @@ function follow(hooks: CodexHooks, link: CodexLink, threadId: string) {
           const { last } = usageUpdate.parse(params).tokenUsage;
           usage.inputTokens += last.inputTokens;
           usage.outputTokens += last.outputTokens;
+          hooks.usage?.({ ...usage });
         } else if (method === "error") {
           const parsed = failure.parse(params);
           if (!parsed.willRetry) lastError = parsed.error.message;
@@ -181,11 +187,12 @@ export async function runCodexTurn(
         }),
       },
       turnStarted,
+      { signal: hooks.signal },
     );
     const stop = interrupt(started.turn.id);
-    hooks.signal.addEventListener("abort", stop, { once: true });
     // "Stop" may come before Codex confirmed the turn.
     if (hooks.signal.aborted) stop();
+    else hooks.signal.addEventListener("abort", stop, { once: true });
     const ended = await following.ended.finally(() =>
       hooks.signal.removeEventListener("abort", stop),
     );

@@ -1,16 +1,12 @@
 import {
+  type ComputerConfig,
   type ComputerControlInput,
-  type ComputerList,
   type ComputerSettings,
   computerListSchema,
   computerStatusSchema,
+  computerUsageSchema,
 } from "@felis/shared";
-import {
-  type QueryClient,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 const path = (agentId: string) =>
@@ -46,16 +42,6 @@ export function useComputerSettings(agentId: string) {
   });
 }
 
-export function useComputerControl(agentId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (body: ComputerControlInput) =>
-      api(`${path(agentId)}/control`, computerStatusSchema, { body }),
-    onSuccess: (status) =>
-      queryClient.setQueryData(computerKey(agentId), status),
-  });
-}
-
 /** The workspace's shared computers, their holders and the line waiting. */
 export function useWorkspaceComputers(workspaceId: string | undefined) {
   return useQuery({
@@ -67,123 +53,98 @@ export function useWorkspaceComputers(workspaceId: string | undefined) {
   });
 }
 
-/** Writes a list returned by a computer route into the workspace it belongs to. */
-function updateWorkspaceCache(
-  queryClient: QueryClient,
-  list: ComputerList,
-  computerId: string,
+/** A change to a computer: the lists and each agent's own status show it. */
+function useComputerChange<T>(
+  request: (input: T) => { path: string; method: string; body?: unknown },
 ) {
-  queryClient.setQueriesData<ComputerList>(
-    { queryKey: ["computer", "workspace"] },
-    (previous) =>
-      previous?.computers.some((computer) => computer.id === computerId)
-        ? list
-        : previous,
-  );
-}
-
-export function useAddComputer(workspaceId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: () =>
-      api(workspacePath(workspaceId), computerListSchema, {
-        method: "POST",
-        body: { name: null },
-      }),
-    onSuccess: (list) =>
-      queryClient.setQueryData(workspaceKey(workspaceId), list),
+    mutationFn: (input: T) => {
+      const { path, ...init } = request(input);
+      return api(path, computerListSchema, init);
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ["computer"] }),
   });
 }
 
-export function useRenameComputer() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      computerId,
-      name,
-    }: {
-      computerId: string;
-      name: string | null;
-    }) =>
-      api(
-        `/api/computers/${encodeURIComponent(computerId)}`,
-        computerListSchema,
-        {
-          method: "PATCH",
-          body: { name },
-        },
-      ),
-    onSuccess: (list, { computerId }) =>
-      updateWorkspaceCache(queryClient, list, computerId),
-  });
+const computerPath = (computerId: string) =>
+  `/api/computers/${encodeURIComponent(computerId)}`;
+const seatPath = (seat: Seat) =>
+  `${computerPath(seat.computerId)}/agents/${encodeURIComponent(seat.agentId)}`;
+
+/** One agent in one computer. */
+export type Seat = { computerId: string; agentId: string };
+
+export const useAddComputer = (workspaceId: string) =>
+  useComputerChange((body: ComputerConfig) => ({
+    path: workspacePath(workspaceId),
+    method: "POST",
+    body,
+  }));
+
+export const useConfigureComputer = (computerId: string) =>
+  useComputerChange((body: ComputerConfig) => ({
+    path: computerPath(computerId),
+    method: "PUT",
+    body,
+  }));
+
+export const useRemoveComputer = () =>
+  useComputerChange((computerId: string) => ({
+    path: computerPath(computerId),
+    method: "DELETE",
+  }));
+
+export const useSleepComputer = () =>
+  useComputerChange((computerId: string) => ({
+    path: `${computerPath(computerId)}/sleep`,
+    method: "POST",
+  }));
+
+/** Wakes an agent, puts it to sleep, takes its screen over or gives it back. */
+export const useSeatControl = () =>
+  useComputerChange(({ action, ...seat }: Seat & ComputerControlInput) => ({
+    path: `${seatPath(seat)}/control`,
+    method: "POST",
+    body: { action },
+  }));
+
+/** The same, on the computer the agent uses. */
+export function useAgentControl(agentId: string | undefined) {
+  const computerId = useComputer(agentId).data?.computerId;
+  const control = useSeatControl();
+  return {
+    mutate({ action }: ComputerControlInput) {
+      if (agentId !== undefined && computerId) {
+        control.mutate({ computerId, agentId, action });
+      }
+    },
+  };
 }
 
-export function useRemoveComputer() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (computerId: string) =>
-      api(
-        `/api/computers/${encodeURIComponent(computerId)}`,
-        computerListSchema,
-        {
-          method: "DELETE",
-        },
-      ),
-    onSuccess: (list, computerId) =>
-      updateWorkspaceCache(queryClient, list, computerId),
-  });
-}
-
-export function useControlComputer() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      computerId,
-      action,
-    }: {
-      computerId: string;
-      action: ComputerControlInput["action"];
-    }) =>
-      api(
-        `/api/computers/${encodeURIComponent(computerId)}/control`,
-        computerListSchema,
-        { method: "POST", body: { action } },
-      ),
-    onSuccess: (list, { computerId }) =>
-      updateWorkspaceCache(queryClient, list, computerId),
-  });
-}
-
-/** Where noVNC connects: the server relays to the computer's screen. */
-export function screenUrl(agentId: string): string {
+/** Where noVNC connects: the server relays to the agent's screen. */
+export function screenUrl(seat: Seat): string {
   const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-  return `${scheme}://${window.location.host}${path(agentId).replace("/computer", "/screen")}`;
+  return `${scheme}://${window.location.host}${seatPath(seat)}/screen`;
 }
 
-export function computerScreenUrl(computerId: string): string {
-  const scheme = window.location.protocol === "https:" ? "wss" : "ws";
-  return `${scheme}://${window.location.host}/api/computers/${encodeURIComponent(computerId)}/screen`;
+/** What each agent did in the workspace's computers, over four weeks. */
+export function useComputerUsage(workspaceId: string | undefined) {
+  return useQuery({
+    queryKey: ["computer", "usage", workspaceId ?? ""],
+    queryFn: () =>
+      api(
+        `/api/workspaces/${encodeURIComponent(workspaceId ?? "")}/computer-usage`,
+        computerUsageSchema,
+      ),
+    enabled: workspaceId !== undefined && workspaceId !== "",
+  });
 }
 
 /** Allows an agent a computer, or takes it back. */
-export function useComputerRight() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({
-      computerId,
-      agentId,
-      allowed,
-    }: {
-      computerId: string;
-      agentId: string;
-      allowed: boolean;
-    }) =>
-      api(
-        `/api/computers/${encodeURIComponent(computerId)}/agents/${encodeURIComponent(agentId)}`,
-        computerListSchema,
-        { method: "PUT", body: { allowed } },
-      ),
-    // The lists and each agent's own status say the same thing.
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["computer"] }),
-  });
-}
+export const useComputerRight = () =>
+  useComputerChange(({ allowed, ...seat }: Seat & { allowed: boolean }) => ({
+    path: seatPath(seat),
+    method: "PUT",
+    body: { allowed },
+  }));

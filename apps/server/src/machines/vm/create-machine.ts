@@ -16,7 +16,8 @@ import { newEd25519Pair } from "../ssh-keys.ts";
 import { fingerprintOf } from "../ssh-probe.ts";
 import { findVmAccount, providerOf, type VmAccountRow } from "./accounts.ts";
 import { cloudInit, vmUsername } from "./cloud-init.ts";
-import type { VmProvider } from "./provider.ts";
+import { removeOrphan } from "./orphans.ts";
+import type { VmProvider, VmServer } from "./provider.ts";
 import { BootFailure, waitForBoot } from "./vm-boot.ts";
 import { openRun } from "./vm-hours.ts";
 
@@ -173,20 +174,38 @@ export async function createVmMachine(
   const hostKey = newHostKey();
   const region = request.region ?? account.region ?? undefined;
   const price = priceOf(await provider.sizes(), request.size, region);
-  const created = await provider.create({
-    name: hostnameOf(request.name),
-    size: request.size,
-    region,
-    sshPublicKey,
-    hostKey: hostKey.public,
-    userData: cloudInit({ sshPublicKey, hostKey }),
-  });
+  const name = hostnameOf(request.name);
+  let created: VmServer;
+  try {
+    created = await provider.create({
+      name,
+      size: request.size,
+      region,
+      sshPublicKey,
+      hostKey: hostKey.public,
+      userData: cloudInit({ sshPublicKey, hostKey }),
+    });
+  } catch (error) {
+    // The provider may have made the server before the reply was lost.
+    await removeOrphan(provider, { name, logger: deps.logger });
+    throw error;
+  }
   const port = options.sshPort ?? 22;
-  const machineId = saveMachine(
-    deps.db,
-    { request, account, port, region, price },
-    { ...created, fingerprint: hostKey.fingerprint },
-  );
+  let machineId: string;
+  try {
+    machineId = saveMachine(
+      deps.db,
+      { request, account, port, region, price },
+      { ...created, fingerprint: hostKey.fingerprint },
+    );
+  } catch (error) {
+    await removeOrphan(provider, {
+      name,
+      externalId: created.externalId,
+      logger: deps.logger,
+    });
+    throw error;
+  }
   // felis's own secret, in its internal vault: a wake reuses it (D-149).
   deps.vault.set(
     account.workspaceId,

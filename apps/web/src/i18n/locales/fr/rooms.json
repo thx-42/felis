@@ -10,7 +10,8 @@
   "badge": {
     "agent": "AGENT",
     "human": "HUMAIN",
-    "personal": "Personnel"
+    "personal": "Personnel",
+    "retired": "Supprimé"
   },
   "createMenu": {
     "label": "Créer",
@@ -27,6 +28,8 @@
     "submit": "Créer le salon",
     "name": "Nom du salon",
     "agent": "Agent qui y répond",
+    "noAgent": "Personne",
+    "noAgentHint": "Un agent ne répond que s’il est mentionné.",
     "category": "Catégorie",
     "noCategory": "Sans catégorie"
   },
@@ -43,14 +46,6 @@
     },
     "submit": "Renommer",
     "name": "Nouveau nom"
-  },
-  "editRoom": {
-    "title": "Modifier le salon",
-    "submit": "Enregistrer",
-    "name": "Nom du salon",
-    "description": "Description",
-    "descriptionPlaceholder": "Description (facultative)",
-    "agent": "Agent qui y répond"
   },
   "delete": {
     "title": {
@@ -75,7 +70,6 @@
     "title": "Membres",
     "humans": "Humains",
     "agents": "Agents",
-    "ungrouped": "Sans groupe",
     "chief": "Chef du groupe",
     "empty": "Aucun membre pour l’instant."
   },
@@ -235,10 +229,8 @@
     "rename": "Renommer",
     "remove": "Supprimer",
     "temporaryThread": "Fil temporaire",
-    "edit": "Modifier",
     "moveTo": "Déplacer vers",
-    "newRoomHere": "Nouveau salon ici",
-    "access": "Droits"
+    "newRoomHere": "Nouveau salon ici"
   },
   "working": "écrit ou réfléchit…",
   "muted": "Sourdine",
@@ -271,8 +263,7 @@
     "messages": "‹ Messages"
   },
   "home": {
-    "empty": "Aucun fil pour l’instant. Crées-en un dans la colonne de gauche.",
-    "opening": "Ouverture du premier fil…"
+    "empty": "Aucun fil pour l’instant. Crées-en un dans la colonne de gauche."
   },
   "talks": {
     "title": "Entre agents",
@@ -303,13 +294,6 @@
     "from": "De",
     "to": "À",
     "launchGoals": "Lance ses goals sans demander",
-    "manages": "Peut gérer ses subordonnés",
-    "approvals": "Ton accord est demandé pour :",
-    "approve": {
-      "create": "Créer",
-      "update": "Modifier",
-      "delete": "Retirer"
-    },
     "save": "Enregistrer",
     "saved": "Enregistré",
     "history": "Historique des changements",
@@ -340,7 +324,8 @@
       "chief": "Chef",
       "empty": "Glisse des agents ici. Le premier devient le chef.",
       "delete": "Supprimer le groupe",
-      "makeChief": "♛ Chef"
+      "makeChief": "♛ Chef",
+      "all": "Tous les réglages"
     },
     "colors": {
       "blue": "Bleu",
@@ -590,9 +575,7 @@
   },
   "face": {
     "title": "Icône du workspace",
-    "submit": "Enregistrer",
     "use": "Choisir",
-    "hint": "Clique pour choisir une image, un chat ou un emoji.",
     "initials": "Initiales",
     "image": "Image",
     "cat": "Chat",
@@ -600,25 +583,5 @@
     "pickImage": "Clique pour choisir une image sur ton ordinateur.",
     "otherEmoji": "Un autre emoji",
     "background": "Couleur de fond"
-  },
-  "access": {
-    "title": "Droits du salon « {{name}} »",
-    "help": "Sans règle, tout le monde voit le salon, y écrit et y envoie des fichiers ; seuls les humains le gèrent. Une règle sur une personne ou un agent l’emporte sur celle d’un rôle. Le propriétaire du workspace voit et gère toujours tous les salons, même privés.",
-    "roles": "Rôles",
-    "people": "Personnes et agents",
-    "who": "Qui",
-    "right": {
-      "view": "Voir",
-      "write": "Écrire",
-      "upload": "Fichiers",
-      "manage": "Gérer"
-    },
-    "role": {
-      "owner": "Propriétaires",
-      "member": "Membres",
-      "agent": "Agents"
-    },
-    "add": "Ajouter une règle…",
-    "remove": "Retirer"
   }
 }

@@ -106,6 +106,8 @@ export const member = sqliteTable(
     role: text("role").notNull(),
     /** Shown as « member since » on profile cards. */
     joinedAt: integer("joined_at", { mode: "timestamp_ms" }),
+    /** Where a human put the workspace in their rail; unset ones come last. */
+    position: integer("position"),
   },
   (t) => [
     check(
@@ -117,38 +119,50 @@ export const member = sqliteTable(
   ],
 );
 
-export const thread = sqliteTable("thread", {
-  id: text("id").primaryKey(),
-  channelId: text("channel_id")
-    .notNull()
-    .references(() => channel.id, { onDelete: "cascade" }),
-  title: text("title").notNull(),
-  /** What the conversation came to, once asked for (D-215). */
-  summary: text("summary"),
-  /** Its title was chosen, by a person or from what was said (D-216). */
-  titled: integer("titled", { mode: "boolean" }).notNull().default(false),
-  /** The channel's own conversation; every other row is a thread of it. */
-  isMain: integer("is_main", { mode: "boolean" }).notNull().default(false),
-  /** Where a thread comes from: a message of another conversation (D-056). */
-  parentThreadId: text("parent_thread_id"),
-  parentMessageId: text("parent_message_id"),
-  /** A fork replaces its origin message instead of following it. */
-  forked: integer("forked", { mode: "boolean" }).notNull().default(false),
-  createdByMemberId: text("created_by_member_id").notNull(),
-  /** Erased as soon as its author leaves it (D-062). */
-  temporary: integer("temporary", { mode: "boolean" }).notNull().default(false),
-  /** When the reader of a temporary thread last said they were there. */
-  seenAt: integer("seen_at", { mode: "timestamp_ms" }),
-  /** Set on the hidden thread where an agent node of a workflow works. */
-  workflowRunId: text("workflow_run_id"),
-  /** An agent's own hidden thread, where its heartbeat runs (D-087). */
-  hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
-  /** A goal's hidden thread: it stays one once the goal is gone (D-232). */
-  forGoal: integer("for_goal", { mode: "boolean" }).notNull().default(false),
-  /** A workflow's agent node unticked « with its tools »: it only answers. */
-  toolsOff: integer("tools_off", { mode: "boolean" }).notNull().default(false),
-  createdAt: createdAt(),
-});
+export const thread = sqliteTable(
+  "thread",
+  {
+    id: text("id").primaryKey(),
+    channelId: text("channel_id")
+      .notNull()
+      .references(() => channel.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    /** What the conversation came to, once asked for (D-215). */
+    summary: text("summary"),
+    /** Its title was chosen, by a person or from what was said (D-216). */
+    titled: integer("titled", { mode: "boolean" }).notNull().default(false),
+    /** The channel's own conversation; every other row is a thread of it. */
+    isMain: integer("is_main", { mode: "boolean" }).notNull().default(false),
+    /** Where a thread comes from: a message of another conversation (D-056). */
+    parentThreadId: text("parent_thread_id"),
+    parentMessageId: text("parent_message_id"),
+    /** A fork replaces its origin message instead of following it. */
+    forked: integer("forked", { mode: "boolean" }).notNull().default(false),
+    createdByMemberId: text("created_by_member_id").notNull(),
+    /** Erased as soon as its author leaves it (D-062). */
+    temporary: integer("temporary", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    /** When the reader of a temporary thread last said they were there. */
+    seenAt: integer("seen_at", { mode: "timestamp_ms" }),
+    /** Set on the hidden thread where an agent node of a workflow works. */
+    workflowRunId: text("workflow_run_id"),
+    /** An agent's own hidden thread, where its heartbeat runs (D-087). */
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+    /** A goal's hidden thread: it stays one once the goal is gone (D-232). */
+    forGoal: integer("for_goal", { mode: "boolean" }).notNull().default(false),
+    /** Where an artifact is made from its own page: not a private chat (D-241). */
+    forArtifact: integer("for_artifact", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    /** A workflow's agent node unticked « with its tools »: it only answers. */
+    toolsOff: integer("tools_off", { mode: "boolean" })
+      .notNull()
+      .default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("thread_channel_index").on(t.channelId)],
+);
 
 export const run = sqliteTable(
   "run",
@@ -184,23 +198,9 @@ export const run = sqliteTable(
       "run_status_valid",
       sql`${t.status} IN ('running', 'waiting', 'done', 'error', 'cancelled', 'interrupted')`,
     ),
+    index("run_thread_index").on(t.threadId),
   ],
 );
-
-/**
- * A computer of the workspace; its state lives in Docker, seen through the
- * spawner. Agents take turns on it (tranche 8).
- */
-export const computer = sqliteTable("computer", {
-  id: text("id").primaryKey(),
-  workspaceId: text("workspace_id")
-    .notNull()
-    .references(() => workspace.id, { onDelete: "cascade" }),
-  /** Given by a human; null shows « Computer <n> ». */
-  name: text("name"),
-  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }).notNull(),
-  createdAt: createdAt(),
-});
 
 export const toolCall = sqliteTable(
   "tool_call",
@@ -274,6 +274,7 @@ export const event = sqliteTable(
       sql`${t.type} IN ('run.started', 'run.text', 'run.waiting', 'run.activity', 'tool.updated', 'computer.updated', 'run.finished', 'run.failed', 'message.created', 'message.deleted', 'goal.changed', 'thread.created')`,
     ),
     index("event_workspace_seq_index").on(t.workspaceId, t.seq),
+    index("event_run_index").on(t.runId),
   ],
 );
 
@@ -281,6 +282,7 @@ export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
+export * from "./computer-schema.ts";
 export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";

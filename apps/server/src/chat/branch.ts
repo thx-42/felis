@@ -1,5 +1,6 @@
 import type { Thread } from "@felis/shared";
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
+import { artifact } from "../db/artifact-schema.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -16,6 +17,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { RunService } from "../runs/service.ts";
 import { moderates, threadPlace, writersIn } from "./access.ts";
+import { eraseMaking } from "./erase-making.ts";
 import { mentionedAgents, readMentions } from "./mentions.ts";
 import { postMessage } from "./post-message.ts";
 import { eraseThread } from "./temporary.ts";
@@ -40,7 +42,7 @@ function assertKept(db: Database, threadId: string): void {
 type Origin = { parentMessageId: string; forked: boolean };
 
 /** A new thread in the channel of an existing conversation. */
-function insertThread(
+export function insertThread(
   db: Database,
   sourceThreadId: string,
   input: {
@@ -49,10 +51,15 @@ function insertThread(
     origin?: Origin;
     temporary?: boolean;
     titled?: boolean;
+    forArtifact?: boolean;
   },
 ): Thread {
   const place = db
-    .select({ channelId: thread.channelId, workspaceId: channel.workspaceId })
+    .select({
+      channelId: thread.channelId,
+      workspaceId: channel.workspaceId,
+      forArtifact: thread.forArtifact,
+    })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
     .where(eq(thread.id, sourceThreadId))
@@ -71,11 +78,24 @@ function insertThread(
           parentThreadId: sourceThreadId,
           ...input.origin,
         }),
+        // A question asked again about an artifact stays on its page.
+        forArtifact:
+          input.forArtifact ??
+          (input.origin !== undefined && place.forArtifact),
         createdByMemberId: input.memberId,
         ...(input.temporary && { temporary: true, seenAt: createdAt }),
         createdAt,
       })
       .run();
+    // What was made there is shown, and changed, from where it goes on.
+    if (input.origin && place.forArtifact) {
+      for (const key of ["threadId", "chatThreadId"] as const) {
+        tx.update(artifact)
+          .set({ [key]: id })
+          .where(eq(artifact[key], sourceThreadId))
+          .run();
+      }
+    }
     tx.insert(event)
       .values({
         workspaceId: place.workspaceId,
@@ -274,6 +294,6 @@ export async function deleteThread(
     row.createdByMemberId === member.id &&
     humansIn(db, threadId).every((id) => id === member.id);
   if (!alone) assertModerates(db, threadId, member.id);
-  await eraseThread(db, runs, threadId);
+  await (row.forArtifact ? eraseMaking : eraseThread)(db, runs, threadId);
   runs.signals.notify(workspaceId);
 }

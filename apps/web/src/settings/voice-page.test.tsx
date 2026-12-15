@@ -138,13 +138,13 @@ function modelRow(root: HTMLElement, name: string): HTMLElement | null {
 }
 
 async function waitFor(check: () => boolean): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (check()) return;
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-  }
-  throw new Error("timed out");
+  await vi.waitFor(
+    async () => {
+      await act(async () => undefined);
+      expect(check()).toBe(true);
+    },
+    { timeout: 2_000, interval: 10 },
+  );
 }
 
 test("the Mac app lists the three models and installs Canary", async () => {

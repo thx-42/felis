@@ -39,6 +39,7 @@ type Entry = {
   stopped: boolean;
   restarts: number;
   pending: Map<string, NodeJS.Timeout>;
+  restartTimer: NodeJS.Timeout | undefined;
 };
 
 /** The relay a running project has, as a `docker exec` of `git-bridge.mjs`. */
@@ -116,7 +117,9 @@ function onLine(state: State, entry: Entry, line: string) {
   }
   const ask = parsed.data;
   const refuse = () => write(entry, ask.askId, null);
-  entry.pending.set(ask.askId, setTimeout(refuse, state.answerTimeoutMs));
+  const timer = setTimeout(refuse, state.answerTimeoutMs);
+  timer.unref();
+  entry.pending.set(ask.askId, timer);
   const sent =
     state.sink?.({ type: "git.credential.ask", projectId, ...ask }) ?? false;
   if (!sent) {
@@ -141,7 +144,25 @@ function closed(state: State, entry: Entry, startedAt: number) {
     return;
   }
   entry.restarts += 1;
-  setTimeout(() => void launch(state, entry), state.restartDelayMs);
+  entry.restartTimer = setTimeout(() => {
+    entry.restartTimer = undefined;
+    void launch(state, entry);
+  }, state.restartDelayMs);
+  entry.restartTimer.unref();
+}
+
+function stopEntry(entries: Map<string, Entry>, projectId: string): void {
+  const entry = entries.get(projectId);
+  if (entry === undefined) return;
+  entries.delete(projectId);
+  entry.stopped = true;
+  if (entry.restartTimer !== undefined) {
+    clearTimeout(entry.restartTimer);
+    entry.restartTimer = undefined;
+  }
+  for (const timer of entry.pending.values()) clearTimeout(timer);
+  entry.pending.clear();
+  entry.relay?.close();
 }
 
 async function launch(state: State, entry: Entry): Promise<void> {
@@ -199,16 +220,17 @@ export function createGitBridges(options: Options) {
         stopped: false,
         restarts: 0,
         pending: new Map(),
+        restartTimer: undefined,
       };
       entries.set(projectId, entry);
       void launch(state, entry);
     },
     stop(projectId: string) {
-      const entry = entries.get(projectId);
-      if (entry === undefined) return;
-      entries.delete(projectId);
-      entry.stopped = true;
-      entry.relay?.close();
+      stopEntry(entries, projectId);
+    },
+    stopAll() {
+      for (const projectId of [...entries.keys()])
+        stopEntry(entries, projectId);
     },
     answer(projectId: string, askId: string, credential: GitCredential) {
       const entry = entries.get(projectId);

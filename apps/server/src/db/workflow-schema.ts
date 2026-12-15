@@ -66,6 +66,8 @@ export const workflowRun = sqliteTable(
     launchedByMemberId: text("launched_by_member_id"),
     /** A short name for what came in ("Ticket to Bangkok"), when known. */
     title: text("title"),
+    /** The definition it started with; a resumed run needs the same. */
+    graphHash: text("graph_hash"),
     status: text("status", {
       enum: ["running", "waiting", "done", "silent", "failed", "interrupted"],
     }).notNull(),

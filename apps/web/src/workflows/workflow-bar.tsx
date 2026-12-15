@@ -12,7 +12,11 @@ import { errorText } from "../settings/errors.ts";
 import { Badge } from "../ui/badge.tsx";
 import { Button } from "../ui/button.tsx";
 import { NewWorkflowButton } from "./new-workflow.tsx";
-import { useLaunchWorkflow, useSaveWorkflow } from "./queries.ts";
+import {
+  useLaunchWorkflow,
+  useSaveWorkflow,
+  useSavingWorkflow,
+} from "./queries.ts";
 import { timeLabel } from "./run-cells.ts";
 import { RUNS_PANEL_ID } from "./runs-panel.tsx";
 
@@ -69,6 +73,8 @@ export function WorkflowBar({
   const once = useOnce();
   const launch = useLaunchWorkflow(workspaceId, selectedId);
   const save = useSaveWorkflow(workspaceId, selectedId);
+  // The editor's save and this switch must not race on the same workflow.
+  const saving = useSavingWorkflow(workspaceId, selectedId);
   const error = launch.error ?? save.error;
 
   function toggleActive(): void {
@@ -78,6 +84,7 @@ export function WorkflowBar({
       description: workflow.description,
       graph: workflow.graph,
       active: !workflow.active,
+      baseUpdatedAt: workflow.updatedAt,
     });
   }
 
@@ -129,7 +136,7 @@ export function WorkflowBar({
             className="accent-accent"
             aria-checked={workflow?.active ?? false}
             checked={workflow?.active ?? false}
-            disabled={workflow === undefined || save.isPending}
+            disabled={workflow === undefined || saving}
             onChange={toggleActive}
           />
           {t("bar.active")}

@@ -102,6 +102,16 @@ body {
   --muted: var(--raised);
 }
 
+/* A quote is a quiet block, without Streamdown's bar on its side. */
+[data-streamdown="blockquote"] {
+  padding: 10px 14px;
+  color: var(--ink-2);
+  font-style: normal;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+
 /* The unsaved-changes bar shakes when someone tries to leave (as on Discord). */
 @keyframes nudge {
   0%,
@@ -133,4 +143,24 @@ kbd {
   color: var(--ink-3);
   font: 500 11px / 1.6 var(--font-code);
   white-space: nowrap;
+}
+
+/* From a workspace to another (place-transition.ts): the page fades into the next
+   in place, and the ring slides along the rail to the tile just opened. */
+::view-transition {
+  /* The page stays clickable while it fades. */
+  pointer-events: none;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }

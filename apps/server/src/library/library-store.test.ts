@@ -12,13 +12,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
+  appendNote,
   deleteNote,
   listNotes,
   noteGraph,
   readNote,
-  renameNote,
   writeNote,
 } from "./library-store.ts";
+import { renameNote } from "./note-rename.ts";
 
 let dataDir: string;
 let workspaceId: string;
@@ -215,5 +216,55 @@ test("builds a graph with targets, missing targets and backlinks", async () => {
       { from: "A", to: "Absente" },
       { from: "C", to: "A" },
     ]),
+  );
+});
+
+test("two creations of one name: one wins whole, the other is told", async () => {
+  const create = (path: string, body: string) =>
+    writeNote(dataDir, workspaceId, { path, body, by: "teo", create: true });
+  const [first, second] = await Promise.allSettled([
+    create("Idées", "première\n"),
+    create("Idées", "seconde\n"),
+  ]);
+  expect(first.status).toBe("fulfilled");
+  expect(second).toMatchObject({
+    status: "rejected",
+    reason: { code: "NOTE_EXISTS" },
+  });
+  expect((await readNote(dataDir, workspaceId, "Idées")).body).toContain(
+    "première",
+  );
+});
+
+test("two additions at once both stay", async () => {
+  const append = (content: string) =>
+    appendNote(dataDir, workspaceId, { path: "Suivi", content, by: "teo" });
+  await append("start");
+  await Promise.all([append("first"), append("second")]);
+  const { body } = await readNote(dataDir, workspaceId, "Suivi");
+  expect(body.trim()).toBe("start\n\nfirst\n\nsecond");
+});
+
+test("a renamed note keeps its links even with a namesake at the root", async () => {
+  const save = (path: string, body: string) =>
+    writeNote(dataDir, workspaceId, { path, body, by: "teo" });
+  await save("Old", "# Old");
+  await save("New", "# Another");
+  await save("Index", "[[Old#X|example]]");
+  await renameNote(dataDir, workspaceId, "Old", "Folder/New");
+  const index = await readNote(dataDir, workspaceId, "Index");
+  expect(index.body).toContain("[[Folder/New#X|example]]");
+  expect(index.links[0]?.path).toBe("Folder/New");
+});
+
+test("a renamed note's links to itself follow it", async () => {
+  await writeNote(dataDir, workspaceId, {
+    path: "Old",
+    body: "# Intro\n\nRetour au [[Old#Intro|Start]].\n\n```\n[[Old]]\n```\n",
+    by: "teo",
+  });
+  await renameNote(dataDir, workspaceId, "Old", "New");
+  expect((await readNote(dataDir, workspaceId, "New")).body).toBe(
+    "# Intro\n\nRetour au [[New#Intro|Start]].\n\n```\n[[Old]]\n```\n",
   );
 });

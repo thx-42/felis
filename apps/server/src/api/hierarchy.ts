@@ -7,13 +7,10 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
-import { handle, member, workspace } from "../db/schema.ts";
+import { handle, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import {
-  removeSchedules,
-  setHeartbeatSchedule,
-} from "../proactive/scheduler.ts";
-import { agentOf } from "./computer.ts";
+import { followHeartbeat } from "../proactive/follow-heartbeat.ts";
+import { agentOf, agentToChange } from "./computer.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -33,11 +30,10 @@ const refuse = (name: string) =>
   });
 
 function view(file: AgentFile): AgentHierarchy {
-  const { directLine, heartbeat, manageReports, launchGoals } = file.header;
+  const { directLine, heartbeat, launchGoals } = file.header;
   return {
     directLine: directLine ?? null,
     heartbeat: heartbeat ?? null,
-    manageReports: manageReports ?? null,
     launchGoals: launchGoals ?? false,
   };
 }
@@ -48,7 +44,6 @@ function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
     reportsTo: _r,
     directLine: _d,
     heartbeat: _h,
-    manageReports: _m,
     launchGoals: _l,
     ...rest
   } = file.header;
@@ -58,35 +53,12 @@ function withHierarchy(file: AgentFile, input: AgentHierarchy): AgentFile {
       ...rest,
       ...(input.directLine && { directLine: input.directLine }),
       ...(input.heartbeat && { heartbeat: input.heartbeat }),
-      ...(input.manageReports && { manageReports: input.manageReports }),
       ...(input.launchGoals && { launchGoals: true as const }),
     },
   };
 }
 
-function followHeartbeat(
-  db: Database,
-  target: { workspaceId: string; memberId: string },
-  heartbeat: AgentHierarchy["heartbeat"],
-) {
-  removeSchedules(db, { kind: "heartbeat", refId: target.memberId });
-  if (!heartbeat) return;
-  const timezone =
-    db
-      .select({ timezone: workspace.timezone })
-      .from(workspace)
-      .where(eq(workspace.id, target.workspaceId))
-      .get()?.timezone ?? "UTC";
-  setHeartbeatSchedule(db, {
-    workspaceId: target.workspaceId,
-    agentMemberId: target.memberId,
-    heartbeat,
-    timezone,
-    now: new Date(),
-  });
-}
-
-/** A human sets where an agent stands: its chief, direct line, rhythm, reports. */
+/** A human sets an agent's direct line, its rhythm and its goals. */
 export function hierarchyRoutes(db: Database) {
   return new Hono<SessionEnv>()
     .get("/agents/:id/hierarchy", async (context) => {
@@ -97,7 +69,11 @@ export function hierarchyRoutes(db: Database) {
       "/agents/:id/hierarchy",
       jsonBody(agentHierarchySchema),
       async (context) => {
-        const target = agentOf(db, context.var.userId, context.req.param("id"));
+        const target = agentToChange(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+        );
         const input = context.req.valid("json");
         const file = await readAgentFile(target.filePath);
         if (

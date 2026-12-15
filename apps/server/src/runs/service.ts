@@ -1,5 +1,6 @@
 import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
+import { retired } from "../agents/retired.ts";
 import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -14,12 +15,15 @@ import {
 } from "./decisions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { finishRun } from "./finish.ts";
+import { asksHuman } from "./handover.ts";
 import { releaseHeld } from "./held.ts";
 import { jobOf, type RunServiceDeps } from "./job.ts";
 import { createNaming } from "./naming.ts";
+import { loadSteps } from "./pause.ts";
 import type { Peers } from "./peers.ts";
-import { createRunQueue } from "./queue.ts";
+import { createRunQueue, type Line } from "./queue.ts";
 import { createSignals } from "./signals.ts";
+import { openCalls } from "./step-results.ts";
 import {
   decideCall,
   dropDelegatedCalls,
@@ -36,10 +40,11 @@ async function cancelRun(
   queue: Queue,
   signals: ReturnType<typeof createSignals>,
   runId: string,
+  line?: Line,
 ): Promise<void> {
   const job = jobOf(deps.db, runId);
   if (job.status !== "waiting") {
-    await queue.cancel(job.threadId, runId);
+    await queue.cancel(job.threadId, runId, line);
     return;
   }
   for (const row of runCalls(deps.db, runId)) {
@@ -49,7 +54,7 @@ async function cancelRun(
   }
   // An open CLI turn still holds the run: stopping it finishes it.
   if (queue.runningIn(job.threadId) === runId) {
-    await queue.cancel(job.threadId, runId);
+    await queue.cancel(job.threadId, runId, line);
     return;
   }
   finishRun(deps.db, job, { status: "cancelled" });
@@ -83,15 +88,27 @@ function assertStillThere(
   db: RunServiceDeps["db"],
   { threadId, agentMemberId }: { threadId: string; agentMemberId: string },
 ): void {
-  if (writersIn(db, threadId, [agentMemberId]).length === 0) {
+  const gone = writersIn(db, threadId, [agentMemberId]).length === 0;
+  if (gone || retired(db, agentMemberId)) {
     throw new AppError("RUN_NOT_RETRYABLE", "runs:errors.agentNoAccess");
   }
 }
 
+/** A run waiting on a human's approval, question or handover must not resume by itself. */
+function waitingOnHuman(db: RunServiceDeps["db"], runId: string): boolean {
+  if (runCalls(db, runId).some((call) => call.status === "pending")) {
+    return true;
+  }
+  return openCalls(loadSteps(db, runId)).some((call) =>
+    asksHuman(call.toolName),
+  );
+}
+
 /**
  * At startup: runs left running by a stopped server are interrupted, and so
- * are the calls they were running. Waiting runs keep waiting. A run cut while
- * it delegated goes on: the delegation reads as cut (tranche 8).
+ * are the calls they were running. Waiting runs keep waiting unless a call
+ * they were running was cut. A run cut while it delegated goes on: the
+ * delegation reads as cut (tranche 8).
  */
 function recover(deps: RunServiceDeps, queue: Queue): void {
   const orphans = deps.db
@@ -103,10 +120,12 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
   for (const { id, status, preset } of orphans) {
     const job = jobOf(deps.db, id);
     if (queue.runningIn(job.threadId) === id) continue;
+    const calls = runCalls(deps.db, id);
     // A delegation cut by the restart: the agent goes on and may hand it again.
-    const delegating = runCalls(deps.db, id).some(
+    const delegating = calls.some(
       (call) => call.toolName === delegateToolName && call.status === "running",
     );
+    const interrupted = calls.some((call) => call.status === "running");
     interruptCalls(deps.db, id);
     const dropped = dropDelegatedCalls(deps.db, id);
     // A CLI turn died with the server: the human's answer opens a new one.
@@ -128,8 +147,9 @@ function recover(deps: RunServiceDeps, queue: Queue): void {
       continue;
     }
     if (status === "waiting") {
-      // A call allowed just before the restart ended in error: go on.
-      queue.resume(id);
+      // A call allowed just before the restart ended in error: go on. A
+      // question or an approval still waits for its human.
+      if (interrupted || !waitingOnHuman(deps.db, id)) queue.resume(id);
       continue;
     }
     finishRun(deps.db, job, {
@@ -214,7 +234,7 @@ export function createRunService(given: RunServiceDeps) {
   const peers: Peers = {
     async work(threadId, agentMemberId, requester) {
       const runId = queue.start(threadId, agentMemberId, requester);
-      await queue.stopped(threadId);
+      await queue.finished(runId);
       return runId;
     },
     busy: (threadId) => queue.runningIn(threadId) !== undefined,
@@ -223,6 +243,7 @@ export function createRunService(given: RunServiceDeps) {
 
   return {
     signals,
+    dataDir: deps.dataDir,
     ...humanAnswers(execution, queue),
     /** The run at work in the thread, if any. */
     runningIn: queue.runningIn,
@@ -239,6 +260,8 @@ export function createRunService(given: RunServiceDeps) {
     stopThread: (threadId: string) =>
       stopThread(deps, queue, signals, threadId),
     cancel: (runId: string) => cancelRun(deps, queue, signals, runId),
+    /** Its agent is gone: those waiting behind it answer all the same. */
+    dismiss: (runId: string) => cancelRun(deps, queue, signals, runId, "kept"),
     retry(runId: string): string {
       const previous = jobOf(deps.db, runId);
       assertStillThere(deps.db, previous);

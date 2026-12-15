@@ -24,6 +24,14 @@ export type MachineInstallDeps = {
   vm?: VmOptions;
 };
 
+/** The token was issued but the installation stopped: it must not look recognized. */
+function clearSpawnerToken(db: Database, machineId: string): void {
+  db.update(machine)
+    .set({ spawnerTokenHash: null, updatedAt: new Date() })
+    .where(eq(machine.id, machineId))
+    .run();
+}
+
 /** Reads felis-node's bundle; a missing file tells the operator how to build it. */
 async function readBundle(path: string): Promise<Buffer> {
   try {
@@ -97,11 +105,16 @@ export async function installOnMachine(input: {
   const steps: InstallStep[] = [];
   try {
     const token = links.issueToken(input.machineId);
-    await installFelisNode(
-      client,
-      { bundle, token, serverPort: nodeTunnelPort },
-      (step) => steps.push(step),
-    );
+    try {
+      await installFelisNode(
+        client,
+        { bundle, token, serverPort: nodeTunnelPort },
+        (step) => steps.push(step),
+      );
+    } catch (error) {
+      clearSpawnerToken(input.db, input.machineId);
+      throw error;
+    }
   } catch (error) {
     // A failed step is part of the report, with its detail (a command to run, say).
     if (!(error instanceof AppError && error.code === "SSH_INSTALL_FAILED")) {

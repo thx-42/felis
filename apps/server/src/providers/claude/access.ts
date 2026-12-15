@@ -33,6 +33,20 @@ function baseOptions(input: {
   };
 }
 
+/** What `verify` asks Claude, without the SDK's own default system prompt. */
+export function verifyOptions(input: {
+  configDir: string;
+  token: string;
+  controller: AbortController;
+}): Options {
+  return {
+    ...baseOptions(input),
+    systemPrompt: translate(defaultLocale, "providers:prompts.accessCheck"),
+    model: "haiku",
+    maxTurns: 1,
+  };
+}
+
 /**
  * A prompt stream that stays open without emitting anything: `query()` keeps
  * its CLI process alive for control requests such as `supportedModels()`.
@@ -55,6 +69,14 @@ function silentPrompt(): AsyncIterable<SDKUserMessage> {
   };
 }
 
+/**
+ * Waits for the CLI to be gone, where `close()` only asks it to leave: until
+ * then it writes in its folder, even one a removed subscription just lost.
+ */
+async function ended(q: Query): Promise<void> {
+  await q.return(undefined);
+}
+
 function refused(): AppError {
   return new AppError("CLAUDE_TOKEN_REFUSED", "providers:errors.tokenRefused");
 }
@@ -66,11 +88,7 @@ export const claudeAccess: ClaudeAccess = {
     try {
       const q: Query = query({
         prompt: translate(defaultLocale, "providers:prompts.replyOk"),
-        options: {
-          ...baseOptions({ ...input, controller }),
-          model: "haiku",
-          maxTurns: 1,
-        },
+        options: verifyOptions({ ...input, controller }),
       });
       try {
         for await (const message of q) {
@@ -78,7 +96,7 @@ export const claudeAccess: ClaudeAccess = {
           if (message.type === "result" && message.is_error) throw refused();
         }
       } finally {
-        q.close();
+        await ended(q);
       }
     } catch (cause) {
       if (cause instanceof AppError) throw cause;
@@ -108,7 +126,7 @@ export const claudeAccess: ClaudeAccess = {
         .map((model) => model.value)
         .filter((value) => value !== "default");
     } finally {
-      q?.close();
+      if (q) await ended(q);
       clearTimeout(timer);
     }
   },

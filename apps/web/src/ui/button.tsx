@@ -17,7 +17,7 @@ const buttonVariants = cva(
       },
       size: {
         md: "max-md:min-h-[var(--touch)]",
-        sm: "btn-sm",
+        sm: "btn-sm max-md:min-h-[var(--touch)]",
         lg: "btn-lg",
         icon: "size-[var(--touch)] p-0 md:size-8",
       },

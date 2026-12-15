@@ -664,3 +664,18 @@
     background: color-mix(in srgb, var(--danger) 10%, transparent);
   }
 }
+
+@media (pointer: coarse) {
+  .icon-btn,
+  .btn-sm {
+    min-width: var(--touch);
+    min-height: var(--touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse,
+  .animate-spin {
+    animation: none;
+  }
+}

@@ -36,30 +36,31 @@ function handleDragEnd({
   const activeId = String(event.active.id);
   const overId = event.over ? String(event.over.id) : undefined;
   if (!board || overId === undefined) return;
+  const key = boardKey(workspaceId, board.id);
+  const before = queryClient.getQueryData<Board>(key);
+  const rollback = () => {
+    if (before !== undefined) queryClient.setQueryData(key, before);
+  };
   const card = board.cards.find((entry) => entry.id === activeId);
   if (card) {
     const drop = dropOf(board, card.id, overId);
     if (!drop) return;
-    queryClient.setQueryData(
-      boardKey(workspaceId, board.id),
-      applyCardDrop(board, card.id, drop),
+    queryClient.setQueryData(key, applyCardDrop(board, card.id, drop));
+    cardChange.mutate(
+      { kind: "update", cardId: card.id, body: { move: drop } },
+      { onError: rollback },
     );
-    cardChange.mutate({
-      kind: "update",
-      cardId: card.id,
-      body: { move: drop },
-    });
     return;
   }
   const column = board.columns.find((entry) => entry.id === activeId);
   if (!column) return;
   const index = columnDropOf(board, column.id, overId);
   if (index === undefined) return;
-  queryClient.setQueryData(
-    boardKey(workspaceId, board.id),
-    applyColumnDrop(board, column.id, index),
+  queryClient.setQueryData(key, applyColumnDrop(board, column.id, index));
+  columnChange.mutate(
+    { kind: "update", columnId: column.id, body: { index } },
+    { onError: rollback },
   );
-  columnChange.mutate({ kind: "update", columnId: column.id, body: { index } });
 }
 
 export function useBoardDnd(workspaceId: string, board: Board | undefined) {

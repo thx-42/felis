@@ -1,0 +1,201 @@
+{
+  "back": "Back",
+  "name": "Name",
+  "color": "Colour",
+  "delete": "Delete",
+  "removeNamed": "Remove {{name}}",
+  "leaves": "Will leave the {{team}} team",
+  "workspaceTitle": "Workspace settings",
+  "roomTitle": "Room settings",
+  "noRight": "None of your roles lets you change this workspace.",
+  "sections": {
+    "general": "General",
+    "members": "Members",
+    "roles": "Roles",
+    "providers": "Providers",
+    "computers": "Computers",
+    "mcp": "Tools (MCP)",
+    "sensors": "Sensors",
+    "resources": "Resources"
+  },
+  "general": {
+    "face": "Photo and colour",
+    "locale": "Agents’ language",
+    "timezone": "Time zone",
+    "nameless": "The workspace needs a name.",
+    "noPhoto": "Choose a photo, or another icon."
+  },
+  "members": {
+    "search": "Search a name or a role",
+    "filter": "Filter",
+    "kind": {
+      "all": "All",
+      "human": "Humans",
+      "agent": "Agents"
+    },
+    "none": "Nobody matches.",
+    "leads": "{{role}}, chief",
+    "rolesOf": "{{name}}’s roles",
+    "actions": "Actions for {{name}}",
+    "also": "Also {{roles}}"
+  },
+  "roles": {
+    "new": "New",
+    "help": "Drag a role to change its rank. Nobody changes anyone above them.",
+    "owner": "Owner",
+    "ownerHint": "{{name}}, above everyone",
+    "everyone": "Everyone",
+    "everyoneHint": "Those without a role",
+    "none": "No role",
+    "count_one": "{{count}} member",
+    "count_other": "{{count}} members",
+    "led": "{{name}} leads",
+    "up": "Move up one rank",
+    "down": "Move down one rank",
+    "empty": "No roles yet. A role gives rights to humans and agents, or makes them a team."
+  },
+  "rights": {
+    "title": "Rights in the workspace",
+    "notHeld": "You don’t have this right",
+    "workspace": {
+      "name": "Manage the workspace",
+      "hint": "Its name, photo and providers"
+    },
+    "agents": {
+      "name": "Manage agents",
+      "hint": "Create, change and delete those ranked lower"
+    },
+    "roles": {
+      "name": "Manage roles",
+      "hint": "Those ranked lower, without giving a right they lack"
+    },
+    "rooms": {
+      "name": "Manage every room",
+      "hint": "See them and change their settings, even private ones"
+    }
+  },
+  "team": {
+    "title": "Team",
+    "is": "This role is a team",
+    "hint": "A chief, and a frame in the org chart",
+    "busy": "{{name}} is already in the {{team}} team"
+  },
+  "chief": {
+    "label": "Chief",
+    "none": "No agent",
+    "may": "What {{name}} can do",
+    "create": "Create an agent in the team",
+    "update": "Change its agents",
+    "delete": "Delete its agents",
+    "power": {
+      "alone": "Alone",
+      "ask": "With my approval",
+      "no": "No"
+    },
+    "others": "The other members cannot create, change or delete any agent."
+  },
+  "reach": {
+    "title": "Agents this role can change",
+    "chiefTitle": "Agents {{name}} can change as chief",
+    "yes": "Yes",
+    "outside": "Not in the team",
+    "same": "Same rank",
+    "above": "Higher: {{role}}"
+  },
+  "refusal": {
+    "teamLocked": "{{team}} team is locked",
+    "roleLocked": "Locked team",
+    "noRight": "You don’t manage roles",
+    "self": "Not for yourself",
+    "roleNotBelow": "Not lower than you",
+    "memberNotBelow": "{{name}} is not lower than you",
+    "rightNotHeld": "Gives a right you don’t have",
+    "teamNotBelow": "{{team}} team, not lower than you"
+  },
+  "lock": {
+    "title": "Locked team",
+    "close": "Lock the team",
+    "open": "Unlock the team",
+    "textChief": "Nobody can add, change or remove an agent, not even {{name}}. The team keeps working.",
+    "text": "Nobody can add, change or remove an agent. The team keeps working."
+  },
+  "held": {
+    "title": "You can’t change this role",
+    "rank": "It is not lower than yours.",
+    "right": "None of your roles manages roles."
+  },
+  "newRole": {
+    "title": "New role",
+    "submit": "Create the role"
+  },
+  "deleteRole": {
+    "title": "Delete the role “{{name}}”?",
+    "warning": "Its members stay in the workspace. The access and permissions this role gave disappear."
+  },
+  "add": {
+    "label": "Add…",
+    "human": "Humans",
+    "agent": "Agents",
+    "other": "Other"
+  },
+  "room": {
+    "general": "General",
+    "principal": "Main agent",
+    "access": "Access",
+    "permissions": "Permissions",
+    "delete": "Delete the room",
+    "description": "Description",
+    "nameless": "The room needs a name.",
+    "answererMute": "The main agent can no longer write here: choose another, or give it access again."
+  },
+  "principal": {
+    "help": "It answers when a message mentions nobody.",
+    "agents": "An agent",
+    "teams": "A team",
+    "noTeam": "No team yet: a role becomes one in the workspace settings.",
+    "noChief": "This team has no chief",
+    "mute": "Can’t write here",
+    "outside": "Has no access to the room",
+    "chiefAnswers": "{{name}} answers and shares out the work"
+  },
+  "access": {
+    "open": {
+      "name": "Open",
+      "hint": "The whole workspace sees it"
+    },
+    "closed": {
+      "name": "Private",
+      "hint": "Only those you choose"
+    },
+    "who": "Who can enter",
+    "everyoneHint": "The workspace’s humans and agents, now and later",
+    "ownerHint": "Owner, sees every room",
+    "unseen": "Doesn’t see it",
+    "manager": "Manages every room",
+    "seen_one": "{{count}} of {{total}} sees this room",
+    "seen_other": "{{count}} of {{total}} see this room"
+  },
+  "permissions": {
+    "help": "Managing means changing these settings and deleting other people’s messages.",
+    "who": "Who",
+    "write": "Write",
+    "upload": "Files",
+    "manage": "Manage",
+    "default": "By default",
+    "owner": "Owner, can always do everything",
+    "roles": "Roles, their rights add up",
+    "exceptions": "Exceptions, they replace the roles’ rights",
+    "everyone": {
+      "name": "Everyone",
+      "hint": "Those without a role set here"
+    },
+    "member": {
+      "name": "All humans",
+      "hint": "Set before roles existed"
+    },
+    "agent": {
+      "name": "All agents",
+      "hint": "Set before roles existed"
+    }
+  }
+}

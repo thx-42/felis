@@ -2,9 +2,33 @@ import type { WorkflowDetail, WorkflowGraph } from "@felis/shared";
 import { useEffect, useMemo, useState } from "react";
 import { errorText } from "../settings/errors.ts";
 import { graphIssues } from "./graph-edit.ts";
-import { useSaveWorkflow } from "./queries.ts";
+import { useSaveWorkflow, useSavingWorkflow } from "./queries.ts";
 
-type Draft = { id: string; graph: WorkflowGraph };
+type Draft = { id: string; baseUpdatedAt: string; graph: WorkflowGraph };
+
+const nextDraft = (
+  current: Draft | undefined,
+  workflow: WorkflowDetail,
+  graph: WorkflowGraph,
+): Draft => ({
+  id: workflow.id,
+  baseUpdatedAt:
+    current?.id === workflow.id ? current.baseUpdatedAt : workflow.updatedAt,
+  graph,
+});
+
+const savePayload = (
+  workflow: WorkflowDetail,
+  draft: Draft | undefined,
+  graph: WorkflowGraph,
+) => ({
+  name: workflow.name,
+  description: workflow.description,
+  graph,
+  active: workflow.active,
+  baseUpdatedAt:
+    draft?.id === workflow.id ? draft.baseUpdatedAt : workflow.updatedAt,
+});
 
 /**
  * The graph being edited: the saved one until the first change, then a local
@@ -16,9 +40,8 @@ export function useWorkflowDraft(
   workflow: WorkflowDetail | undefined,
 ) {
   const save = useSaveWorkflow(workspaceId, selectedId ?? "");
+  const saving = useSavingWorkflow(workspaceId, selectedId ?? "");
   const [draft, setDraft] = useState<Draft>();
-
-  // Another workflow starts from its saved graph, never from the last draft.
   const workflowId = workflow?.id;
   useEffect(() => {
     setDraft((current) =>
@@ -37,37 +60,22 @@ export function useWorkflowDraft(
     () => (graph === undefined ? [] : graphIssues(graph)),
     [graph],
   );
-
-  function changeGraph(next: WorkflowGraph): void {
-    if (workflow === undefined) return;
-    setDraft({ id: workflow.id, graph: next });
-  }
-
-  function reset(): void {
+  const changeGraph = (next: WorkflowGraph) => {
+    if (workflow !== undefined) {
+      setDraft((current) => nextDraft(current, workflow, next));
+    }
+  };
+  const reset = () => {
     save.reset();
     setDraft(undefined);
-  }
-
-  function saveDraft(): void {
+  };
+  const saveDraft = () => {
     if (workflow === undefined || graph === undefined) return;
-    save.mutate(
-      {
-        name: workflow.name,
-        description: workflow.description,
-        graph,
-        active: workflow.active,
-      },
-      {
-        // Once saved, the server's copy is the truth again: a draft kept here
-        // would look unsaved, and overwrite what changes elsewhere.
-        onSuccess: () =>
-          setDraft((current) =>
-            current?.graph === graph ? undefined : current,
-          ),
-      },
-    );
-  }
-
+    save.mutate(savePayload(workflow, draft, graph), {
+      onSuccess: () =>
+        setDraft((current) => (current?.graph === graph ? undefined : current)),
+    });
+  };
   return {
     graph,
     dirty,
@@ -75,7 +83,7 @@ export function useWorkflowDraft(
     changeGraph,
     reset,
     saveDraft,
-    saving: save.isPending,
+    saving,
     error: save.isError ? errorText(save.error) : undefined,
   };
 }

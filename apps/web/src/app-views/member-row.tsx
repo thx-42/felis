@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useComputer } from "../computer/queries.ts";
 import { useDmSender } from "../dms/use-dm-sender.ts";
+import { useRoleMenu } from "../manage/role-menu.tsx";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
 import { type MenuEntry, RightClickMenu } from "./menu.tsx";
@@ -69,6 +70,7 @@ function AgentRow(props: Props & { agentId: string }) {
   const computer = useComputer(member.theirs ? undefined : agentId).data;
   const navigate = useNavigate();
   const { error, sendDm } = useDmSender(workspaceId, () => undefined);
+  const roles = useRoleMenu(workspaceId, member);
   const all: MenuEntry[] = [
     { label: t("memberRow.dm"), onSelect: () => void sendDm(agentId) },
     {
@@ -87,7 +89,7 @@ function AgentRow(props: Props & { agentId: string }) {
   const here = member.toolsOff
     ? all.filter((entry) => entry.label !== t("memberRow.screen"))
     : all;
-  const entries = member.theirs ? card : here;
+  const entries = [...(member.theirs ? card : here), ...roles];
   return (
     <li>
       <RightClickMenu entries={entries}>
@@ -109,16 +111,28 @@ function AgentRow(props: Props & { agentId: string }) {
   );
 }
 
+/** A person's row: the same right click, for their profile and their roles. */
+function HumanRow(props: Props) {
+  const { t } = useTranslation("rooms");
+  const { member, status, workspaceId, onSelect } = props;
+  const roles = useRoleMenu(workspaceId, member);
+  const entries: MenuEntry[] = [
+    { label: t("memberRow.profile"), onSelect: () => onSelect(member) },
+    ...roles,
+  ];
+  return (
+    <li>
+      <RightClickMenu entries={entries}>
+        <div>
+          <RowButton member={member} status={status} onSelect={onSelect} />
+        </div>
+      </RightClickMenu>
+    </li>
+  );
+}
+
 export function MemberRow(props: Props) {
   const { agentId } = props.member;
   if (agentId !== undefined) return <AgentRow {...props} agentId={agentId} />;
-  return (
-    <li>
-      <RowButton
-        member={props.member}
-        status={props.status}
-        onSelect={props.onSelect}
-      />
-    </li>
-  );
+  return <HumanRow {...props} />;
 }

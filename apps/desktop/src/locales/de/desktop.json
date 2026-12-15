@@ -9,7 +9,8 @@
     "startingLocal": "Felis wird auf diesem Mac gestartet",
     "account": "Dein Konto wird vorbereitet",
     "downloading": "Felis wird heruntergeladen · {{done}} von {{total}} MB",
-    "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB"
+    "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB",
+    "nightly": "Nightly"
   },
   "address": {
     "tagline": "Deine Agents, deine Instanz, auf diesem Mac.",
@@ -115,5 +116,27 @@
     "front": "Alle nach vorne bringen",
     "docs": "Felis-Dokumentation",
     "openFolder": "Ordner öffnen…"
+  },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Felis klicken und tippen lassen",
+      "screen": "Felis den Bildschirm sehen lassen"
+    },
+    "find": {
+      "accessibility": "Schalte in der Liste „Bedienungshilfen“ den Schalter neben Felis ein.",
+      "screen": "Schalte in der Liste „Bildschirmaufnahme“ den Schalter neben Felis ein."
+    },
+    "missing": "Felis fehlt? Zieh dieses Symbol in die Liste.",
+    "dragMe": "Felis",
+    "relaunch": "Bestätige danach, wenn macOS anbietet, Felis zu beenden und neu zu öffnen.",
+    "done": "Erlaubt.",
+    "close": "Schließen"
+  },
+  "panel": {
+    "signedOut": "Instanz verbinden",
+    "signedOutHint": "Öffne Felis und melde dich an: Das Panel zeigt dann deine Agenten.",
+    "unreachable": "Panel nicht verfügbar",
+    "unreachableHint": "{{host}} antwortet nicht oder Felis ist dort zu alt. Deine Agenten arbeiten weiter, solange der Server läuft.",
+    "retry": "Erneut versuchen"
   }
 }

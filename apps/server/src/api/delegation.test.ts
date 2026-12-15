@@ -150,3 +150,19 @@ test("a delegation's tokens count in the monthly cap: the next turn is refused",
   expect(refused?.status).toBe("error");
   expect(refused?.error).toContain(`plafond de ${cap} jetons`);
 });
+
+test("rejects an unadvertised screen call from a sub-agent", async () => {
+  const { threadId, computers, allow } = await setUp([
+    delegate("deepseek"),
+    { tool: { name: "screen_click", input: { x: 1, y: 2 } } },
+    { text: "Impossible." },
+    { text: "Fini." },
+  ]);
+  await allow(onItsKey);
+  await post(threadId, "Délègue.");
+  await server.runs.idle();
+  expect(
+    (await state(threadId)).toolCalls.map((call) => call.toolName),
+  ).toEqual(["delegate_task"]);
+  expect(computers.calls).toEqual([]);
+});

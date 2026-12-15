@@ -32,7 +32,11 @@ function insideWindow(minutes: number, from: number, to: number): boolean {
 }
 
 /** The next instant at `clock` (HH:MM) strictly after `after`. */
-function nextClockTime(clock: string, timezone: string, after: Date): Date {
+export function nextClockTime(
+  clock: string,
+  timezone: string,
+  after: Date,
+): Date {
   const minutes = clockMinutes(clock);
   const hour = Math.floor(minutes / minutesPerHour);
   const minute = minutes % minutesPerHour;

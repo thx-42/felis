@@ -44,6 +44,24 @@ export async function answered(page: Page, text: string): Promise<void> {
   await conversation(page).getByText(text).first().waitFor();
 }
 
+/**
+ * Clicks inside a sandboxed page. Chromium runs it in a process of its own and
+ * hands it the mouse a moment after showing it: until then a click lands on the
+ * iframe around it, and is lost. Only a hover the page has seen proves it is ready.
+ */
+export async function pressInFrame(target: Locator): Promise<void> {
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    // The mouse has to move for the page to hear about it.
+    await target.hover({ position: { x: 4 + (attempt % 2), y: 4 } });
+    if (await target.evaluate((element) => element.matches(":hover"))) {
+      await target.click();
+      return;
+    }
+    await new Promise((done) => setTimeout(done, 50));
+  }
+  throw new Error("The isolated page never received the mouse.");
+}
+
 /** Saves a screenshot for a human look, only when FELIS_SHOTS names a folder. */
 export async function shot(page: Page, name: string): Promise<void> {
   const folder = process.env.FELIS_SHOTS;
@@ -64,19 +82,35 @@ export async function saveChanges(page: Page): Promise<void> {
   await gone(page.getByText("Tu as des modifications non enregistrées."));
 }
 
+/** From a conversation, the gear beside the workspace's name, then a page. */
+export async function openWorkspaceSettings(
+  world: { page: Page; server: { origin: string } },
+  section: string,
+): Promise<void> {
+  const { page } = world;
+  await page.goto(world.server.origin);
+  await page
+    .getByRole("link", { name: "Paramètres du workspace", exact: true })
+    .click();
+  await page.getByRole("link", { name: section, exact: true }).click();
+  await page.getByRole("heading", { name: section, level: 1 }).waitFor();
+}
+
+const inSettings = (url: URL) => url.pathname.endsWith("/settings");
+
 /** Closes the settings with Échap, once nothing is left unsaved. */
 export async function closeSettings(page: Page): Promise<void> {
   for (
     let attempt = 0;
-    attempt < 3 && new URL(page.url()).pathname === "/settings";
+    attempt < 3 && inSettings(new URL(page.url()));
     attempt += 1
   ) {
     await page.keyboard.press("Escape");
     await page
-      .waitForURL((url) => url.pathname !== "/settings", { timeout: 3000 })
+      .waitForURL((url) => !inSettings(url), { timeout: 3000 })
       .catch(() => undefined);
   }
-  if (new URL(page.url()).pathname === "/settings")
+  if (inSettings(new URL(page.url())))
     throw new Error("Les paramètres ne se ferment pas.");
 }
 

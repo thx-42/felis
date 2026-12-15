@@ -1,0 +1,61 @@
+{
+  "button": "Update",
+  "label": "Update {{version}}",
+  "title": "Felis {{version}}",
+  "now": "Aktualisieren",
+  "later": "Später",
+  "whenDone": "Wenn sie fertig sind",
+  "whenDoneOne": "Wenn die Arbeit fertig ist",
+  "rightNow": "Jetzt",
+  "after": "Nach {{names}}",
+  "cancel": "Nicht mehr warten",
+  "working_one": "{{names}} arbeitet",
+  "working_other": "{{names}} arbeiten",
+  "others_one": "{{count}} weiterer",
+  "others_other": "{{count}} weitere",
+  "cover": {
+    "title": "Felis wird aktualisiert",
+    "backup": "Deine Daten werden gesichert",
+    "install": "Installation",
+    "restart": "Neustart",
+    "reopen": "App wird wieder geöffnet"
+  },
+  "failed": {
+    "title": "Das Update hat nicht geklappt",
+    "text": "Felis ist zurück auf Version {{version}}. Deine Unterhaltungen und Dateien sind unversehrt.",
+    "noSpace": "Auf der Festplatte ist nicht genug Platz, um deine Daten zu sichern. Nichts hat sich geändert: Felis ist weiterhin auf Version {{version}}.",
+    "back": "Zurück zu Felis",
+    "retry": "Erneut versuchen"
+  },
+  "installed": "Felis {{version}} ist installiert",
+  "news": "Neuigkeiten",
+  "close": "Schließen",
+  "page": {
+    "title": "Updates",
+    "ready": "Felis {{version}} ist bereit",
+    "youHave": "Du hast Version {{version}}",
+    "upToDate": "Felis ist aktuell",
+    "version": "Version {{version}}",
+    "fetching": "Wird heruntergeladen…",
+    "search": "Suchen",
+    "newsOf": "Neu in {{version}}",
+    "auto": "Automatisch aktualisieren",
+    "autoHint": "Nachts, wenn kein Agent arbeitet",
+    "autoHintApp": "Wenn du die App beendest",
+    "pinned": "Die Version ist durch FELIS_TAG festgelegt: Entferne es, um Updates zu erhalten.",
+    "unmanaged": "Diese Instanz aktualisiert sich nicht selbst: Aktualisiere sie so, wie du sie installiert hast.",
+    "channel": "Kanal",
+    "channelApp": "Kanal der Mac-App",
+    "channels": {
+      "stable": "Stabil",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "Die veröffentlichten Versionen",
+      "nightly": "Neues früher, mit dem Risiko von Fehlern"
+    },
+    "channelWaits": "Du behältst diese Version bis zur nächsten stabilen"
+  },
+  "error": "Das Update konnte nicht starten. Versuche es gleich noch einmal.",
+  "nightly": "Nightly"
+}

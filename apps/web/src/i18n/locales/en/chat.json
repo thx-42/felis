@@ -119,7 +119,8 @@
     "editFile": "is editing a file",
     "python": "is running Python",
     "lsp": "is analysing code",
-    "delegate": "is waiting for its sub-agent"
+    "delegate": "is waiting for its sub-agent",
+    "screen": "is using its screen"
   },
   "approval": {
     "label": "Approval request",
@@ -130,7 +131,15 @@
       "mcp": "{{name}} asks to use a tool",
       "edit_file": "{{name}} asks to edit a file",
       "python": "{{name}} asks to run Python",
-      "lsp": "{{name}} asks to analyse code"
+      "lsp": "{{name}} asks to analyse code",
+      "screen_open": "{{name}} asks to act on its screen",
+      "screen_click": "{{name}} asks to act on its screen",
+      "screen_move": "{{name}} asks to act on its screen",
+      "screen_drag": "{{name}} asks to act on its screen",
+      "screen_scroll": "{{name}} asks to act on its screen",
+      "screen_type": "{{name}} asks to act on its screen",
+      "screen_key": "{{name}} asks to act on its screen",
+      "screen_screenshot": "{{name}} asks to act on its screen"
     },
     "allow": "Allow",
     "always": "Switch to full access",
@@ -221,7 +230,17 @@
     "skillWritten": "Skill written: {{text}}",
     "selfEdited": "Edits its own profile",
     "talkingWith": "Talking with",
-    "openTalk": "Open the conversation"
+    "openTalk": "Open the conversation",
+    "screen": {
+      "open": "Opening a program",
+      "screenshot": "Looking at the screen",
+      "click": "Clicking",
+      "move": "Moving the mouse",
+      "drag": "Dragging",
+      "scroll": "Scrolling",
+      "type": "Typing",
+      "key": "Pressing keys"
+    }
   },
   "cardView": {
     "applied": "Profile applied: {{name}} (@{{handle}})."
@@ -255,7 +274,7 @@
   "handover": {
     "label": "Taking over the computer",
     "title": "{{name}} hands over to you",
-    "url": "Open page: {{url}}",
+    "page": "Open page: {{page}}",
     "take": "Take over",
     "done": "Done",
     "failed": "I cannot do it"

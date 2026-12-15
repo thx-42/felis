@@ -43,8 +43,8 @@ beforeAll(async () => {
       await probeInstance(origin);
       break;
     } catch (error) {
-      if (tries > 120) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      if (tries > 600) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 50));
     }
   }
 }, 60_000);

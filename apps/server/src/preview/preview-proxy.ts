@@ -5,14 +5,13 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { Duplex } from "node:stream";
-import { toLocale } from "@felis/shared";
 import { parse as parseCookies } from "hono/utils/cookie";
 import { createProxyServer, type ProxyServer } from "http-proxy-3";
 import type { Logger } from "pino";
 import { translate } from "../i18n/i18n.ts";
-import { injectBridge, isHtml } from "./inject-bridge.ts";
 import type { PreviewAccess, PreviewTarget } from "./preview-access.ts";
 import { createPreviewAssets } from "./preview-assets.ts";
+import { localeOf, relayResponse, unreachable } from "./preview-relay.ts";
 import { openTunnel, type TunnelDeps } from "./tunnel.ts";
 
 export const PREVIEW_COOKIE = "felis_preview";
@@ -60,22 +59,26 @@ function withoutOurCookie(request: IncomingMessage): void {
   else request.headers.cookie = kept;
 }
 
-function localeOf(request: IncomingMessage) {
-  return toLocale(request.headers["accept-language"]?.split(",")[0]);
-}
-
 function refuse(request: IncomingMessage, response: ServerResponse): void {
   response.writeHead(403, { "content-type": "text/plain; charset=utf-8" });
   response.end(translate(localeOf(request), "projects:preview.expired"));
 }
 
-function unreachable(request: IncomingMessage): string {
-  return translate(localeOf(request), "projects:preview.unreachable");
-}
-
 /** A relative place in the same preview, so `/__felis/enter` cannot send elsewhere. */
 function localPath(value: string | null): string {
-  return value?.startsWith("/") && !value.startsWith("//") ? value : "/";
+  if (value === null || !value.startsWith("/") || value.includes("\\")) {
+    return "/";
+  }
+  const base = "http://preview.local";
+  try {
+    const url = new URL(value, base);
+    return url.origin === base
+      ? `${url.pathname}${url.search}${url.hash}`
+      : "/";
+  } catch {
+    // A malformed address names no place of this preview.
+    return "/";
+  }
 }
 
 /** The dev server sees itself asked from its own address (Vite refuses unknown hosts). */
@@ -93,8 +96,8 @@ function wire(proxy: ProxyServer, deps: PreviewProxyDeps): void {
   proxy.on("proxyReqWs", (proxyRequest, _request, _socket, options) => {
     fromItself(proxyRequest, options.target);
   });
-  proxy.on("proxyRes", (proxyResponse, _request, response) => {
-    relayResponse(proxyResponse, response, deps.origin);
+  proxy.on("proxyRes", (proxyResponse, request, response) => {
+    relayResponse(proxyResponse, request, response, deps);
   });
   proxy.on("error", (error, request, response) => {
     deps.logger.warn(
@@ -201,43 +204,3 @@ export function createPreviewProxy(deps: PreviewProxyDeps) {
 }
 
 export type PreviewProxy = ReturnType<typeof createPreviewProxy>;
-
-/**
- * Passes a response on: HTML gets the bridge, absolute redirects to the dev
- * server become relative, and only felis may frame the page.
- */
-function relayResponse(
-  upstream: IncomingMessage,
-  response: ServerResponse,
-  origin: URL,
-): void {
-  const headers = { ...upstream.headers };
-  delete headers["x-frame-options"];
-  const location = headers.location;
-  if (location !== undefined) {
-    headers.location = location.replace(
-      /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/,
-      "",
-    );
-  }
-  const frame = `frame-ancestors ${origin.origin}`;
-  const policies = headers["content-security-policy"];
-  headers["content-security-policy"] =
-    policies === undefined ? frame : `${policies}, ${frame}`;
-  if (!isHtml(headers["content-type"])) {
-    response.writeHead(upstream.statusCode ?? 502, headers);
-    upstream.pipe(response);
-    return;
-  }
-  const chunks: Buffer[] = [];
-  upstream.on("data", (chunk: Buffer) => chunks.push(chunk));
-  upstream.on("end", () => {
-    const body = Buffer.from(
-      injectBridge(Buffer.concat(chunks).toString("utf8")),
-    );
-    delete headers["transfer-encoding"];
-    headers["content-length"] = String(body.length);
-    response.writeHead(upstream.statusCode ?? 502, headers);
-    response.end(body);
-  });
-}

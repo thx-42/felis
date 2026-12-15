@@ -1,6 +1,6 @@
 import type { Profile } from "@felis/shared";
 import { eq } from "drizzle-orm";
-import { loadAgentForUser } from "../agents/create-agent.ts";
+import { loadAgentToChange } from "../agents/create-agent.ts";
 import type { Database } from "../db/database.ts";
 import { agent, user } from "../db/schema.ts";
 import {
@@ -74,7 +74,7 @@ export async function saveAgentBanner(
   contentType: string,
   bytes: Uint8Array,
 ): Promise<{ bannerUrl: string | null }> {
-  const row = loadAgentForUser(db, userId, agentId);
+  const row = loadAgentToChange(db, userId, agentId);
   const extension = await imageExtension(contentType, bytes, "INVALID_BANNER");
   const previous = storedAgentBanner(db, row.id);
   const file = await storeImageFile(
@@ -99,7 +99,7 @@ export async function removeAgentBanner(
   userId: string,
   agentId: string,
 ): Promise<{ bannerUrl: string | null }> {
-  const row = loadAgentForUser(db, userId, agentId);
+  const row = loadAgentToChange(db, userId, agentId);
   const previous = storedAgentBanner(db, row.id);
   db.update(agent).set({ banner: null }).where(eq(agent.id, row.id)).run();
   await removeStoredFile(dataDir, previous);

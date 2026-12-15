@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
 import { Composer } from "./composer.tsx";
-import { HandoverPanel } from "./handover-panel.tsx";
 import {
   type Insight,
   InsightsPanel,
@@ -12,7 +11,7 @@ import {
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
 import type { SessionCommand } from "./mention-trigger.ts";
-import { asking, openChoices, openHandover } from "./open-cards.ts";
+import { asking, openChoices } from "./open-cards.ts";
 import type { useReplying } from "./reply.tsx";
 import type { useThread } from "./use-thread.ts";
 
@@ -51,8 +50,6 @@ export function ComposerArea({
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
-  const handover = openHandover(state);
-  const author = members.find(({ id }) => id === handover?.authorMemberId);
   return (
     <>
       <ActivityLine
@@ -81,18 +78,7 @@ export function ComposerArea({
           asking(state) ? () => runAction(() => thread.skip()) : undefined
         }
         approval={
-          pending === undefined ? (
-            handover === undefined ? undefined : (
-              <HandoverPanel
-                card={handover.card}
-                agentId={author?.agentId}
-                agentName={
-                  author?.displayName ?? t("conversation.agentFallback")
-                }
-                onAnswer={thread.handover}
-              />
-            )
-          ) : (
+          pending === undefined ? undefined : (
             <Approval
               call={pending}
               agentName={agent?.displayName ?? t("conversation.agentFallback")}

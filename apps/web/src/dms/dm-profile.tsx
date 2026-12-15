@@ -118,11 +118,7 @@ export function DmProfile({ agentId }: { agentId: string }) {
       </Link>
       <Details agent={agent} />
       {screen ? (
-        <ScreenPanel
-          agentId={agentId}
-          agentName={agent.name}
-          onClose={() => setScreen(false)}
-        />
+        <ScreenPanel agentId={agentId} onClose={() => setScreen(false)} />
       ) : null}
     </div>
   );

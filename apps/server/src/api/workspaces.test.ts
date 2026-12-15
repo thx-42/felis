@@ -20,41 +20,60 @@ afterEach(async () => {
   await server.cleanup();
 });
 
-test("creates a workspace and lists it for its owner", async () => {
+test("creates a workspace with default room, keeps its colour, and lists it for its owner", async () => {
   const created = await server.browser.post("/api/workspaces", input);
   expect(created.status).toBe(201);
   const { id } = workspaceSchema.parse(await created.json());
+
+  const sidebar = await server.browser.get(`/api/workspaces/${id}/sidebar`);
+  expect(await sidebar.json()).toMatchObject({ rooms: [{ name: "général" }] });
+
+  const colored = await server.browser.post("/api/workspaces", {
+    ...input,
+    name: "Bureau",
+    color: "#34d399",
+  });
+  expect(colored.status).toBe(201);
+  const { id: secondId } = workspaceSchema.parse(await colored.json());
 
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   expect(me.user).toMatchObject({ handle: "teo", displayName: "Teo" });
   expect(me.workspaces).toEqual([
     { id, ...input, color: "#7b93ff", cat: null, avatarUrl: null },
+    {
+      id: secondId,
+      ...input,
+      name: "Bureau",
+      color: "#34d399",
+      cat: null,
+      avatarUrl: null,
+    },
   ]);
 });
 
-test("keeps the colour given at creation", async () => {
-  const created = await server.browser.post("/api/workspaces", {
-    ...input,
-    color: "#34d399",
-  });
-  expect(created.status).toBe(201);
-  const { id } = workspaceSchema.parse(await created.json());
-
-  const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
-  expect(me.workspaces).toEqual([
-    { id, ...input, color: "#34d399", cat: null, avatarUrl: null },
-  ]);
-});
-
-test("rejects an invalid colour or time zone without creating a workspace", async () => {
-  for (const invalid of [{ color: "#000000" }, { timezone: "Mars/Olympus" }]) {
+test("validates colour, time zone, and single-grapheme icon on creation", async () => {
+  const zalgo = `a${"\u0301".repeat(40)}`;
+  for (const invalid of [
+    { color: "#000000" },
+    { timezone: "Mars/Olympus" },
+    { icon: "AB" },
+    { icon: "🏠🏠" },
+    { icon: zalgo },
+  ]) {
     const response = await server.browser.post("/api/workspaces", {
       ...input,
       ...invalid,
     });
     expect(response.status, JSON.stringify(invalid)).toBe(400);
-    expect(server.db.select().from(workspace).all()).toHaveLength(0);
   }
+  expect(server.db.select().from(workspace).all()).toHaveLength(0);
+
+  const flag = await server.browser.post("/api/workspaces", {
+    ...input,
+    icon: "🇫🇷",
+  });
+  expect(flag.status).toBe(201);
+  expect(server.db.select().from(workspace).all()).toHaveLength(1);
 });
 
 test("refuses anonymous requests", async () => {
@@ -64,24 +83,7 @@ test("refuses anonymous requests", async () => {
   expect(response.status).toBe(401);
 });
 
-test("accepts a single character as icon, nothing longer", async () => {
-  const flag = await server.browser.post("/api/workspaces", {
-    ...input,
-    icon: "🇫🇷",
-  });
-  expect(flag.status).toBe(201);
-  const zalgo = `a${"\u0301".repeat(40)}`;
-  for (const icon of ["AB", "🏠🏠", zalgo]) {
-    const response = await server.browser.post("/api/workspaces", {
-      ...input,
-      icon,
-    });
-    expect(response.status).toBe(400);
-  }
-  expect(server.db.select().from(workspace).all()).toHaveLength(1);
-});
-
-test("takes a photo for a workspace and gives it back", async () => {
+test("stores a workspace photo, serves it back, and replaces it with a look", async () => {
   const created = await server.browser.post("/api/workspaces", input);
   const { id } = workspaceSchema.parse(await created.json());
   const png = Buffer.from(
@@ -97,39 +99,50 @@ test("takes a photo for a workspace and gives it back", async () => {
 
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   const url = me.workspaces[0]?.avatarUrl ?? "";
+  expect(url).not.toBe("");
   const served = await server.browser.get(url);
   expect(Buffer.from(await served.arrayBuffer())).toEqual(png);
-});
 
-test("takes a look for a workspace in place of its photo", async () => {
-  const created = workspaceSchema.parse(
-    await (
-      await server.browser.post("/api/workspaces", {
-        name: "Maison",
-        icon: "",
-        locale: "fr",
-        timezone: "Europe/Paris",
-      })
-    ).json(),
-  );
-  const response = await server.browser.get(
-    `/api/workspaces/${created.id}/look`,
-    {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ icon: "🏠", color: "#34d399", cat: null }),
-    },
-  );
+  const response = await server.browser.get(`/api/workspaces/${id}/look`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ icon: "🏠", color: "#34d399", cat: null }),
+  });
   expect(meSchema.parse(await response.json()).workspaces).toMatchObject([
     { icon: "🏠", color: "#34d399", cat: null, avatarUrl: null },
   ]);
 });
 
-test("starts with a room to talk in", async () => {
-  const created = await server.browser.post("/api/workspaces", input);
-  const { id } = workspaceSchema.parse(await created.json());
-  const sidebar = await server.browser.get(`/api/workspaces/${id}/sidebar`);
-  expect(await sidebar.json()).toMatchObject({
-    rooms: [{ name: "général" }],
+test("keeps the order a human gives their workspaces, new ones last", async () => {
+  const create = async (name: string) =>
+    workspaceSchema.parse(
+      await (
+        await server.browser.post("/api/workspaces", { ...input, name })
+      ).json(),
+    ).id;
+  const [a, b, c] = [await create("A"), await create("B"), await create("C")];
+  const saved = await server.browser.get("/api/me/workspace-order", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ workspaceIds: [c, a, "not-mine", b] }),
   });
+  expect(saved.status).toBe(200);
+  const d = await create("D");
+
+  const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
+  expect(me.workspaces.map((entry) => entry.id)).toEqual([c, a, b, d]);
+
+  const partial = await server.browser.get("/api/me/workspace-order", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ workspaceIds: [b, a] }),
+  });
+  expect(partial.status).toBe(200);
+  const afterPartial = meSchema.parse(await partial.json());
+  expect(afterPartial.workspaces.map((entry) => entry.id)).toEqual([
+    b,
+    a,
+    c,
+    d,
+  ]);
 });

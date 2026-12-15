@@ -234,12 +234,14 @@ async function perform(
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
   }
-  return runComputerTool(
+  const { images, ...outcome } = await runComputerTool(
     deps.computers,
     job.agentMemberId,
     { toolName, input },
     locale,
   );
+  if (images) deps.mcp?.keepImages(callRowId, images);
+  return outcome;
 }
 
 type ActionCall = {
@@ -270,12 +272,19 @@ export async function execute(
     if (confirmation) awaitConfirmation(deps.db, callRowId, confirmation);
     else completeCall(deps.db, callRowId, outcome);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
     const locale = workspaceLocale(deps.db, job.workspaceId);
+    const reason =
+      error instanceof AppError
+        ? error.messageIn(locale)
+        : error instanceof Error
+          ? error.message
+          : String(error);
     failCall(
       deps.db,
       callRowId,
-      translate(locale, "runs:model.callFailed", { reason }),
+      translate(locale, "runs:model.callFailed", {
+        reason: deps.registry.mask(reason),
+      }),
     );
   }
   toolTouched(deps, job, callRowId);

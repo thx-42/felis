@@ -418,7 +418,7 @@
       "close": "Close pane",
       "tooSmall": "This pane is too small to split: make it larger first.",
       "replaced": "No more room: the “{{from}}” pane became “{{to}}”.",
-      "noVm": "No computer in this workspace.",
+      "noVm": "No agent is using a computer right now.",
       "noReview": "Changes show in a code conversation.",
       "kind": {
         "chat": "Conversation",

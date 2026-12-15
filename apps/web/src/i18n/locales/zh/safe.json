@@ -64,7 +64,8 @@
     "expiry": "有效期",
     "cvc": "CVC",
     "site": "网站",
-    "account": "账户"
+    "account": "账户",
+    "expiryPlaceholder": "MM/YY"
   },
   "item": {
     "edit": "编辑",
@@ -98,7 +99,8 @@
     "allAgents": "所有智能体",
     "agentsHint": "个人保管库中的条目仅用于你本人发起的工作。",
     "save": "保存",
-    "cancel": "取消"
+    "cancel": "取消",
+    "namePlaceholder": "gmail-personal"
   },
   "safes": {
     "personal": "个人",

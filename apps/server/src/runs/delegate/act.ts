@@ -1,3 +1,4 @@
+import { isScreenToolName } from "@felis/shared";
 import { seatFileFor } from "../../agents/personal-guard.ts";
 import { translate } from "../../i18n/i18n.ts";
 import { actOnCall } from "../actions.ts";
@@ -21,7 +22,9 @@ export function subActor(
     const unknown = translate(locale, "runs:model.unknownTool", {
       name: call.toolName,
     });
-    if (!isComputerTool(call.toolName)) return { text: unknown };
+    if (!isComputerTool(call.toolName) || isScreenToolName(call.toolName)) {
+      return { text: unknown };
+    }
     const { header } = await seatFileFor(deps.db, job);
     const row = await actOnCall(
       deps,

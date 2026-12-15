@@ -4,7 +4,7 @@ import { isClosed, rightsOf, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel, member } from "../db/schema.ts";
 
-function memberOf(db: Database, userId: string, workspaceId: string) {
+export function memberOf(db: Database, userId: string, workspaceId: string) {
   return db
     .select({ id: member.id })
     .from(member)
@@ -77,7 +77,11 @@ export function agentReaches(
   if (found.visibility === "room") {
     return threadPlace(db, where.threadId)?.channel.id === found.roomId;
   }
-  return found.visibility !== "private" || found.threadId === where.threadId;
+  return (
+    found.visibility !== "private" ||
+    found.threadId === where.threadId ||
+    found.chatThreadId === where.threadId
+  );
 }
 
 /**
@@ -90,5 +94,5 @@ export function bornVisible(
 ): ArtifactVisibility {
   const room = threadPlace(db, threadId)?.channel;
   if (room?.kind === "dm") return "private";
-  return room && isClosed(db, room) ? "room" : "workspace";
+  return room && isClosed(room) ? "room" : "workspace";
 }

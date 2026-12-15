@@ -1,8 +1,9 @@
 import { defaultLocale, type InstallStep } from "@felis/shared";
-import type { Client, SFTPWrapper } from "ssh2";
+import type { Client, ClientChannel, SFTPWrapper } from "ssh2";
 import { AppError } from "../errors.ts";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 import { shellQuote } from "../projects/project-clone.ts";
+import { outputSink } from "./ssh-output.ts";
 
 export type { InstallStep } from "@felis/shared";
 
@@ -44,29 +45,60 @@ class StepFailure extends Error {
   }
 }
 
-function run(connection: Client, command: string): Promise<CommandResult> {
+const defaultCommandTimeoutMs = 10 * 60_000;
+
+type Run = (command: string) => Promise<CommandResult>;
+
+function execCommand(
+  connection: Client,
+  command: string,
+  timeoutMs = defaultCommandTimeoutMs,
+): Promise<CommandResult> {
   return new Promise((resolve, reject) => {
-    connection.exec(command, (error, stream) => {
+    let settled = false;
+    let channel: ClientChannel | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (error?: Error, result?: CommandResult) => {
+      if (settled) return;
+      settled = true;
+      if (timer !== undefined) clearTimeout(timer);
       if (error) {
+        channel?.close();
         reject(error);
+      } else if (result) {
+        resolve(result);
+      }
+    };
+    timer = setTimeout(() => {
+      finish(new StepFailure(`command timed out after ${timeoutMs} ms`));
+    }, timeoutMs);
+    timer.unref();
+    connection.exec(command, (error, stream) => {
+      if (settled) {
+        stream?.close();
         return;
       }
-      let stdout = "";
-      let stderr = "";
+      if (error) {
+        finish(error);
+        return;
+      }
+      channel = stream;
+      const stdout = outputSink();
+      const stderr = outputSink();
       let code = 0;
-      stream.setEncoding("utf8");
-      stream.stderr.setEncoding("utf8");
-      stream.on("data", (chunk: string) => {
-        stdout += chunk;
-      });
-      stream.stderr.on("data", (chunk: string) => {
-        stderr += chunk;
-      });
+      stream.on("data", (chunk: Buffer) => stdout.push(chunk));
+      stream.stderr.on("data", (chunk: Buffer) => stderr.push(chunk));
       stream.on("exit", (exitCode: number | null) => {
         code = exitCode ?? 0;
       });
-      stream.on("close", () => resolve({ code, stdout, stderr }));
-      stream.on("error", reject);
+      stream.on("close", () =>
+        finish(undefined, {
+          code,
+          stdout: stdout.text(),
+          stderr: stderr.text(),
+        }),
+      );
+      stream.on("error", (cause: Error) => finish(cause));
     });
   });
 }
@@ -84,8 +116,8 @@ function archOf(value: string): Arch | undefined {
   return arch === "x86_64" || arch === "aarch64" ? arch : undefined;
 }
 
-async function checkSystem(connection: Client): Promise<Arch> {
-  const result = await run(connection, "uname -m");
+async function checkSystem(run: Run): Promise<Arch> {
+  const result = await run("uname -m");
   const arch = archOf(result.stdout);
   if (result.code !== 0 || arch === undefined) {
     throw new StepFailure(result.stdout.trim() || outputOf(result));
@@ -93,52 +125,43 @@ async function checkSystem(connection: Client): Promise<Arch> {
   return arch;
 }
 
-async function checkLinger(connection: Client): Promise<void> {
-  const result = await run(connection, 'loginctl show-user "$USER" -p Linger');
+async function checkLinger(run: Run): Promise<void> {
+  const result = await run('loginctl show-user "$USER" -p Linger');
   const enabled = result.stdout
     .split("\n")
     .some((line) => line.trim() === "Linger=yes");
   if (result.code === 0 && enabled) return;
-  const user = await run(connection, "id -un");
+  const user = await run("id -un");
   const name = user.stdout.trim();
   throw new StepFailure(
     `sudo loginctl enable-linger ${name === "" ? "$USER" : shellQuote(name)}`,
   );
 }
 
-async function checkDocker(connection: Client): Promise<void> {
-  const result = await run(
-    connection,
-    "docker info --format '{{.ServerVersion}}'",
-  );
+async function checkDocker(run: Run): Promise<void> {
+  const result = await run("docker info --format '{{.ServerVersion}}'");
   if (result.code !== 0) throw new StepFailure(outputOf(result));
 }
 
-async function ensureNode(connection: Client, arch: Arch): Promise<void> {
+async function ensureNode(run: Run, arch: Arch): Promise<void> {
   const expected = `v${nodeRelease.version}`;
-  const installed = await run(connection, `${nodePath} --version`);
+  const installed = await run(`${nodePath} --version`);
   if (installed.code === 0 && installed.stdout.trim() === expected) return;
   const release = nodeRelease[arch];
   const archive = `${downloadDir}/${release.file}`;
-  ensure(await run(connection, `mkdir -p ${nodeDir} ${downloadDir}`));
+  ensure(await run(`mkdir -p ${nodeDir} ${downloadDir}`));
   ensure(
     await run(
-      connection,
       `curl -fsSL -o ${archive} https://nodejs.org/dist/${expected}/${release.file}`,
     ),
   );
-  const checksum = await run(connection, `sha256sum ${archive}`);
+  const checksum = await run(`sha256sum ${archive}`);
   const actual = checksum.stdout.trim().split(/\s+/)[0] ?? "";
   if (checksum.code !== 0 || actual !== release.sha256) {
     throw new StepFailure(actual === "" ? outputOf(checksum) : actual);
   }
-  ensure(
-    await run(
-      connection,
-      `tar -xJf ${archive} -C ${nodeDir} --strip-components=1`,
-    ),
-  );
-  await run(connection, `rm -rf ${downloadDir}`);
+  ensure(await run(`tar -xJf ${archive} -C ${nodeDir} --strip-components=1`));
+  await run(`rm -rf ${downloadDir}`);
 }
 
 function openSftp(connection: Client): Promise<SFTPWrapper> {
@@ -163,15 +186,16 @@ function writeFile(
 
 async function upload(
   connection: Client,
+  run: Run,
   bundle: Buffer,
   token: string,
 ): Promise<string> {
-  const homeResult = await run(connection, 'printf %s "$HOME"');
+  const homeResult = await run('printf %s "$HOME"');
   ensure(homeResult);
   const home = homeResult.stdout.trim();
   if (!home.startsWith("/")) throw new StepFailure(homeResult.stdout || home);
   const dir = `${home}/.felis-node`;
-  ensure(await run(connection, `mkdir -p ${shellQuote(dir)}`));
+  ensure(await run(`mkdir -p ${shellQuote(dir)}`));
   const sftp = await openSftp(connection);
   await writeFile(sftp, `${dir}/felis-node.mjs`, bundle, 0o644);
   await writeFile(sftp, `${dir}/token`, token, 0o600);
@@ -198,11 +222,12 @@ WantedBy=default.target
 
 async function installService(
   connection: Client,
+  run: Run,
   home: string,
   serverPort: number,
 ): Promise<void> {
   const dir = `${home}/.config/systemd/user`;
-  ensure(await run(connection, `mkdir -p ${shellQuote(dir)}`));
+  ensure(await run(`mkdir -p ${shellQuote(dir)}`));
   const sftp = await openSftp(connection);
   await writeFile(
     sftp,
@@ -210,14 +235,13 @@ async function installService(
     systemdUnit(serverPort),
     0o644,
   );
-  const active = await run(connection, "systemctl --user is-active felis-node");
+  const active = await run("systemctl --user is-active felis-node");
   const verb =
     active.code === 0 && active.stdout.trim() === "active"
       ? "restart"
       : "enable --now";
   ensure(
     await run(
-      connection,
       `systemctl --user daemon-reload && systemctl --user ${verb} felis-node`,
     ),
   );
@@ -246,17 +270,24 @@ async function step<T>(
 /** Installs or updates felis-node over an open SSH connection; each step reported. */
 export async function installFelisNode(
   connection: Client,
-  input: { bundle: Buffer; token: string; serverPort: number },
+  input: {
+    bundle: Buffer;
+    token: string;
+    serverPort: number;
+    commandTimeoutMs?: number;
+  },
   onStep: (step: InstallStep) => void,
 ): Promise<void> {
-  const arch = await step("system", onStep, () => checkSystem(connection));
-  await step("linger", onStep, () => checkLinger(connection));
-  await step("docker", onStep, () => checkDocker(connection));
-  await step("node", onStep, () => ensureNode(connection, arch));
+  const timeoutMs = input.commandTimeoutMs ?? defaultCommandTimeoutMs;
+  const run: Run = (command) => execCommand(connection, command, timeoutMs);
+  const arch = await step("system", onStep, () => checkSystem(run));
+  await step("linger", onStep, () => checkLinger(run));
+  await step("docker", onStep, () => checkDocker(run));
+  await step("node", onStep, () => ensureNode(run, arch));
   const home = await step("upload", onStep, () =>
-    upload(connection, input.bundle, input.token),
+    upload(connection, run, input.bundle, input.token),
   );
   await step("service", onStep, () =>
-    installService(connection, home, input.serverPort),
+    installService(connection, run, home, input.serverPort),
   );
 }

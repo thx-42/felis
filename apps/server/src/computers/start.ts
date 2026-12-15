@@ -97,6 +97,7 @@ export async function startComputers(input: {
   const relay = createScreenRelay();
   const processes = createProcessRelay();
   const preview = createPreview({
+    db: input.db,
     links,
     relay,
     logger: input.logger,
@@ -117,8 +118,7 @@ export async function startComputers(input: {
       computers: computers.access,
       mac: createMacScreen({ db: input.db, links, logger: input.logger }),
     },
-    /** Projects' pages, each on its own origin. */
-    preview,
+    preview, // Projects' pages, each on its own origin.
     mount(app: Hono): void {
       const sockets = mountSpawner(app, {
         links,

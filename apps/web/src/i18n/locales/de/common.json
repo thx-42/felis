@@ -9,7 +9,13 @@
     "saving": "Wird gespeichert…"
   },
   "errors": {
-    "server": "Serverfehler. Versuche es gleich noch einmal."
+    "server": "Serverfehler. Versuche es gleich noch einmal.",
+    "boundaryTitle": "Etwas ist schiefgelaufen",
+    "boundaryBody": "Lade die Seite neu, um fortzufahren.",
+    "reload": "Neu laden",
+    "notFoundTitle": "Seite nicht gefunden",
+    "notFoundBody": "Diese Adresse entspricht keiner Seite.",
+    "home": "Zur Startseite"
   },
   "language": "Sprache",
   "choose": "Auswählen…"

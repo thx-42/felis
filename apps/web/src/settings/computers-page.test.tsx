@@ -1,81 +1,77 @@
-import { agentAppearanceSchema, type WorkspaceComputer } from "@felis/shared";
+import {
+  type AgentSummary,
+  agentAppearanceSchema,
+  type ComputerAgent,
+  type WorkspaceComputer,
+} from "@felis/shared";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import { pickableAgent } from "../picker/pickable.ts";
 import { ComputersList } from "./computers-page.tsx";
 
-const computer = (
-  overrides: Partial<WorkspaceComputer>,
-): WorkspaceComputer => ({
-  id: "c1",
-  name: null,
-  number: 1,
-  state: "running",
-  holderAgentId: null,
+const agent = (id: string, name: string) =>
+  ({
+    id,
+    name,
+    handle: id,
+    appearance: agentAppearanceSchema.parse({ hue: 1, pattern: "solid" }),
+  }) as AgentSummary;
+
+const agents = new Map([
+  ["a1", agent("a1", "Boby")],
+  ["a2", agent("a2", "Eva")],
+]);
+
+const seat = (overrides: Partial<ComputerAgent>): ComputerAgent => ({
+  agentId: "a1",
+  state: "asleep",
+  activity: null,
+  asleepSince: null,
   takenOver: false,
-  lastUsedAt: 0,
-  agentIds: [],
   ...overrides,
 });
 
-const actions = {
-  screen: () => undefined,
-  power: () => undefined,
-  rename: () => undefined,
-  remove: () => undefined,
-  allow: () => undefined,
-};
-
-const names = new Map([
-  ["a1", "Boby"],
-  ["a2", "Eva"],
-]);
-
-test("a used computer names its holder and disables removal", () => {
-  const html = renderToStaticMarkup(
-    <ComputersList
-      computers={[
-        computer({ id: "c1", holderAgentId: "a1" }),
-        computer({ id: "c2", number: 2 }),
-      ]}
-      waiting={["a2"]}
-      agents={[]}
-      agentName={(id) => names.get(id)}
-      actions={actions}
-    />,
+function show(overrides: Partial<WorkspaceComputer>): string {
+  const computer: WorkspaceComputer = {
+    id: "c1",
+    name: null,
+    number: 1,
+    state: "running",
+    asleepSince: null,
+    memoryMb: 2048,
+    sleepAfterMinutes: 15,
+    agents: [],
+    ...overrides,
+  };
+  return renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <ComputersList
+        computers={[computer]}
+        agents={agents}
+        onOpen={() => undefined}
+      />
+    </QueryClientProvider>,
   );
-  expect(html).toContain("Libre");
-  expect(html).toContain("Boby");
-  expect(html).toContain("En attente : Eva");
-  const [usedRow, freeRow] = html.split("</li>");
-  expect(usedRow).toContain('disabled=""');
-  expect(freeRow).toContain("Libre");
-  expect(freeRow).not.toContain('disabled=""');
+}
+
+test("says what each agent of a computer is doing", () => {
+  const html = show({
+    agents: [
+      seat({ state: "working", activity: "browser" }),
+      seat({ agentId: "a2", asleepSince: Date.now() - 2 * 3_600_000 }),
+    ],
+  });
+  expect(html).toContain("Allumé");
+  expect(html).toContain("Navigateur");
+  expect(html).toMatch(/Dort depuis 2\sh/);
+  expect(html).toContain("Endormir");
 });
 
-test("says which agents may use each computer", () => {
-  const html = renderToStaticMarkup(
-    <ComputersList
-      computers={[computer({ agentIds: ["a2"] })]}
-      waiting={[]}
-      agents={[...names].map(([id, name]) =>
-        pickableAgent(
-          {
-            name,
-            handle: id,
-            appearance: agentAppearanceSchema.parse({
-              hue: 1,
-              pattern: "solid",
-            }),
-          },
-          id,
-        ),
-      )}
-      agentName={(id) => names.get(id)}
-      actions={actions}
-    />,
-  );
-  const [boby, eva] = html.split('type="checkbox"').slice(1);
-  expect(boby).not.toContain('checked=""');
-  expect(eva).toContain('checked=""');
+test("a sleeping computer offers to wake it, if an agent may use it", () => {
+  const sleeping = show({ state: "stopped", agents: [seat({})] });
+  expect(sleeping).toContain("Réveiller");
+  expect(sleeping).not.toContain('disabled=""');
+  const empty = show({ state: "stopped" });
+  expect(empty).toContain("Aucun agent ne peut s’en servir.");
+  expect(empty).toContain('disabled=""');
 });

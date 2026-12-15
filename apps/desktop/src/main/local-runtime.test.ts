@@ -13,7 +13,14 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { installRuntime, serverEntry } from "./local-runtime.ts";
+import {
+  computerImage,
+  installRuntime,
+  loadRuntimeImages,
+  removeOtherRuntimes,
+  saveRuntimeImages,
+  serverEntry,
+} from "./local-runtime.ts";
 import { sha256Of } from "./update/verify.ts";
 
 const ours = generateKeyPairSync("ed25519");
@@ -70,7 +77,7 @@ const source = (signature: string) => ({
   publicKey,
 });
 
-test("the server is fetched once, checked, and only this version kept", async () => {
+test("the server is fetched once, checked, and others are kept until it works", async () => {
   const runtimes = join(dir, "runtimes");
   await mkdir(join(runtimes, "1.2.0"), { recursive: true });
   const seen: number[] = [];
@@ -82,6 +89,9 @@ test("the server is fetched once, checked, and only this version kept", async ()
   );
   expect(await readFile(serverEntry(root), "utf8")).toBe("// felis");
   expect(seen.at(-1)).toBe(files.get("/server.tar.gz")?.length);
+  // An update fetches the next one ahead: the one at work stays until then.
+  expect(await readdir(runtimes)).toEqual(["1.2.0", "1.3.0"]);
+  await removeOtherRuntimes(runtimes, "1.3.0");
   expect(await readdir(runtimes)).toEqual(["1.3.0"]);
   await installRuntime(runtimes, "1.3.0", source("ours.sig"), () => undefined);
   expect(served).toBe(1);
@@ -93,4 +103,22 @@ test("an archive signed by another key is refused and nothing is kept", async ()
     installRuntime(runtimes, "1.3.0", source("theirs.sig"), () => undefined),
   ).rejects.toThrow("not signed by felis");
   expect(await readdir(runtimes)).toEqual([]);
+});
+
+test("a signed digest pins the computer image, with a fallback only in development", async () => {
+  const images = {
+    felis: `sha256:${"a".repeat(64)}`,
+    computer: `sha256:${"b".repeat(64)}`,
+  };
+  const root = join(dir, "runtime");
+  await mkdir(root, { recursive: true });
+  await saveRuntimeImages(root, images);
+  expect(await loadRuntimeImages(root)).toEqual(images);
+  expect(computerImage(images)).toBe(
+    `ghcr.io/thx-42/felis-computer@${images.computer}`,
+  );
+  expect(computerImage(undefined, "ghcr.io/thx-42/felis-computer:latest")).toBe(
+    "ghcr.io/thx-42/felis-computer:latest",
+  );
+  expect(() => computerImage(undefined)).toThrow("signed manifest");
 });

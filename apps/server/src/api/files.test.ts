@@ -104,6 +104,17 @@ test("a file named by # and a skill forced by $ reach the agent", async () => {
   );
 });
 
+test("a file name with malformed percent encoding is refused", async () => {
+  const { threadId } = await setUp();
+  const response = await server.browser.get(`/api/threads/${threadId}/files`, {
+    method: "POST",
+    headers: { "content-type": "text/plain", "x-file-name": "%E0%A4%A" },
+    body: "x",
+  });
+  expect(response.status).toBe(400);
+  expect(await response.json()).toMatchObject({ code: "INVALID_REQUEST" });
+});
+
 test("a library note named in the message reaches the agent, and a missing one says so", async () => {
   const { ws, threadId, script } = await setUp();
   await server.browser.get(

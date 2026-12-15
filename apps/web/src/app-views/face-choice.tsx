@@ -1,6 +1,7 @@
 import {
   type AgentAppearance,
   agentAppearanceSchema,
+  isSingleIcon,
   randomAppearance,
   WORKSPACE_COLORS,
 } from "@felis/shared";
@@ -69,9 +70,9 @@ function Colors({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <fieldset className="field border-0 p-0">
-      <legend className="label mb-1.5">{t("face.background")}</legend>
-      <div className="flex flex-wrap gap-2">
+    <fieldset className="field m-0 border-0 p-0">
+      <legend className="label mb-2 p-0">{t("face.background")}</legend>
+      <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-2">
         {WORKSPACE_COLORS.map((color) => (
           <button
             key={color}
@@ -80,11 +81,49 @@ function Colors({
             aria-pressed={color === value}
             onClick={() => onChange(color)}
             style={{ background: color }}
-            className="size-7 rounded-full aria-pressed:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--ink)]"
+            className="size-7 justify-self-start rounded-full aria-pressed:shadow-[0_0_0_2px_var(--surface),0_0_0_4px_var(--ink)]"
           />
         ))}
       </div>
     </fieldset>
+  );
+}
+
+function FaceTabs({
+  current,
+  onPick,
+}: {
+  current: Kind;
+  onPick: (kind: Kind) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div role="tablist" className="flex gap-1 rounded-md bg-raised p-1">
+      {kinds.map((kind, index) => (
+        <button
+          key={kind}
+          id={`face-tab-${kind}`}
+          type="button"
+          role="tab"
+          aria-selected={current === kind}
+          aria-controls="face-panel"
+          onClick={() => onPick(kind)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            const step = event.key === "ArrowRight" ? 1 : -1;
+            const next = kinds[(index + step + kinds.length) % kinds.length];
+            if (next !== undefined) onPick(next);
+          }}
+          className={cn(
+            "flex-1 rounded-sm px-2 py-1.5 text-sm",
+            current === kind ? "bg-surface font-semibold" : "text-ink-2",
+          )}
+        >
+          {t(`face.${kind}`)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -106,69 +145,62 @@ export function FaceFields({
   const set = (change: Partial<FaceChoice>) =>
     onChange({ ...choice, ...change });
   return (
-    <>
-      <div role="tablist" className="flex gap-1 rounded-md bg-raised p-1">
-        {kinds.map((kind) => (
-          <button
-            key={kind}
-            type="button"
-            role="tab"
-            aria-selected={choice.kind === kind}
-            onClick={() => set({ kind })}
-            className={cn(
-              "flex-1 rounded-sm px-2 py-1.5 text-sm",
-              choice.kind === kind ? "bg-surface font-semibold" : "text-ink-2",
-            )}
-          >
-            {t(`face.${kind}`)}
-          </button>
-        ))}
+    <div className="grid gap-x-7 gap-y-4 sm:grid-cols-[7.5rem_1fr]">
+      <div className="order-2 sm:order-1 sm:pt-11">
+        <Colors value={choice.color} onChange={(color) => set({ color })} />
       </div>
-      <div className="flex max-h-[55dvh] min-h-40 flex-col gap-3 overflow-y-auto">
-        {choice.kind === "initials" ? (
-          <p
-            className="mx-auto my-auto grid size-20 place-items-center rounded-lg bg-raised text-3xl font-semibold"
-            style={{ boxShadow: `inset 0 0 0 2px ${choice.color}` }}
-          >
-            {initials(name)}
-          </p>
-        ) : choice.kind === "image" ? (
-          <div className="mx-auto my-auto flex flex-col items-center gap-2">
-            <WorkspacePhoto
-              fallback="+"
-              current={current ?? null}
-              photo={choice.photo}
-              onPhoto={(photo) => set({ photo })}
+      <div className="order-1 flex min-w-0 flex-col gap-3 sm:order-2">
+        <FaceTabs current={choice.kind} onPick={(kind) => set({ kind })} />
+        <div
+          id="face-panel"
+          role="tabpanel"
+          aria-labelledby={`face-tab-${choice.kind}`}
+          className="flex max-h-[55dvh] min-h-32 flex-col gap-3 overflow-y-auto"
+        >
+          {choice.kind === "initials" ? (
+            <p
+              className="mx-auto my-auto grid size-20 place-items-center rounded-lg bg-raised text-3xl font-semibold"
+              style={{ boxShadow: `inset 0 0 0 2px ${choice.color}` }}
+            >
+              {initials(name)}
+            </p>
+          ) : choice.kind === "image" ? (
+            <div className="mx-auto my-auto flex flex-col items-center gap-2">
+              <WorkspacePhoto
+                fallback="+"
+                current={current ?? null}
+                photo={choice.photo}
+                onPhoto={(photo) => set({ photo })}
+              />
+              <p className="t3 text-sm">{t("face.pickImage")}</p>
+            </div>
+          ) : choice.kind === "cat" ? (
+            <CatStudio
+              seed={name || "felis"}
+              kind="agent"
+              appearance={choice.cat}
+              onChange={(cat) => set({ cat })}
             />
-            <p className="t3 text-sm">{t("face.pickImage")}</p>
-          </div>
-        ) : choice.kind === "cat" ? (
-          <CatStudio
-            seed={name || "felis"}
-            kind="agent"
-            appearance={choice.cat}
-            onChange={(cat) => set({ cat })}
-          />
-        ) : (
-          <>
-            <EmojiChoice
-              value={choice.emoji}
-              onChange={(emoji) => set({ emoji })}
-            />
-            <Input
-              aria-label={t("face.otherEmoji")}
-              placeholder={t("face.otherEmoji")}
-              value={typed}
-              onChange={(event) => {
-                const emoji = event.target.value.trim();
-                setTyped(emoji);
-                if (/\p{Extended_Pictographic}/u.test(emoji)) set({ emoji });
-              }}
-            />
-          </>
-        )}
+          ) : (
+            <>
+              <EmojiChoice
+                value={choice.emoji}
+                onChange={(emoji) => set({ emoji })}
+              />
+              <Input
+                aria-label={t("face.otherEmoji")}
+                placeholder={t("face.otherEmoji")}
+                value={typed}
+                onChange={(event) => {
+                  const emoji = event.target.value.trim();
+                  setTyped(emoji);
+                  if (isSingleIcon(emoji)) set({ emoji });
+                }}
+              />
+            </>
+          )}
+        </div>
       </div>
-      <Colors value={choice.color} onChange={(color) => set({ color })} />
-    </>
+    </div>
   );
 }

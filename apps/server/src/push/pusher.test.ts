@@ -24,6 +24,8 @@ let database: Awaited<ReturnType<typeof createTestDatabase>>;
 let dataDir: string;
 let vapid: VapidKeys;
 
+const publicLookup = async () => [{ address: "93.184.216.34", family: 4 }];
+
 beforeEach(async () => {
   database = await createTestDatabase();
   dataDir = await mkdtemp(join(tmpdir(), "felis-vapid-"));
@@ -97,6 +99,7 @@ test("sends to every subscription and forgets a gone endpoint", async () => {
     vapid,
     logger: pino({ level: "silent" }),
     fetch: fetchImpl,
+    lookup: publicLookup,
   });
 
   await pusher.notifyUser(userId, notice);
@@ -106,6 +109,7 @@ test("sends to every subscription and forgets a gone endpoint", async () => {
   );
   for (const call of calls) {
     const headers = new Headers(call.init.headers);
+    expect(call.init.signal).toBeInstanceOf(AbortSignal);
     expect(call.init.method).toBe("post");
     expect(headers.get("authorization")).toMatch(/^vapid t=/);
     expect(headers.get("content-encoding")).toBe("aes128gcm");
@@ -141,8 +145,40 @@ test("do not disturb sends nothing", async () => {
     vapid,
     logger: pino({ level: "silent" }),
     fetch: counting,
+    lookup: publicLookup,
   }).notifyUser(userId, notice);
   expect(sent).toBe(0);
+});
+
+test("does not deliver to a loopback or privately resolved endpoint", async () => {
+  const db = database.db;
+  const userId = seedUser(db);
+  seedSubscription(
+    db,
+    userId,
+    "https://127.0.0.1/send/local",
+    await clientKeys(),
+  );
+  seedSubscription(
+    db,
+    userId,
+    "https://push.example.test/send/private",
+    await clientKeys(),
+  );
+  let sent = 0;
+  const counting: typeof fetch = async () => {
+    sent += 1;
+    return new Response(null, { status: 201 });
+  };
+  await createPusher({
+    db,
+    vapid,
+    logger: pino({ level: "silent" }),
+    fetch: counting,
+    lookup: async () => [{ address: "10.0.0.5", family: 4 }],
+  }).notifyUser(userId, notice);
+  expect(sent).toBe(0);
+  expect(db.select().from(pushSubscription).all()).toHaveLength(2);
 });
 
 test("a failing service never makes notifyUser reject", async () => {
@@ -160,6 +196,7 @@ test("a failing service never makes notifyUser reject", async () => {
     vapid,
     logger: pino({ level: "silent" }),
     fetch: failing,
+    lookup: publicLookup,
   });
 
   await expect(pusher.notifyUser(userId, notice)).resolves.toBeUndefined();

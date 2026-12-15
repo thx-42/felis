@@ -49,23 +49,19 @@
     "notifications": "通知",
     "chat": "我的猫",
     "providers": "提供商",
-    "computers": "电脑",
-    "mcp": "工具（MCP）",
     "sensors": "传感器",
-    "resources": "项目与资源",
     "machines": "服务器与机器",
     "mac": "这台 Mac",
     "voice": "语音",
-    "about": "关于",
+    "updates": "更新",
     "messages": "消息",
     "preferences": "偏好设置"
   },
   "groups": {
     "account": "我的账户",
-    "workspace": "工作区",
     "instance": "实例",
     "app": "此应用",
-    "workspaceNamed": "{{name}} 工作区"
+    "own": "我的空间"
   },
   "screen": {
     "navLabel": "设置",
@@ -186,12 +182,11 @@
     "statusEmail": "{{status}} · {{email}}"
   },
   "providersPage": {
-    "title": "提供商",
-    "titleNamed": "提供商 · {{name}}",
     "add": "+ 添加",
     "empty": "还没有提供商：使用“+ 添加”开始。",
     "cap": "上限",
-    "usage": "本月"
+    "usage": "本月",
+    "models": "模型"
   },
   "quotaBar": {
     "session": "5 小时会话",
@@ -226,8 +221,6 @@
     "noChatgptToLogout": "没有可退出登录的 ChatGPT 订阅。"
   },
   "sensors": {
-    "title": "传感器",
-    "titleIn": "{{name}} 的传感器",
     "empty": "暂无传感器。",
     "new": "添加传感器",
     "kind": "类型",
@@ -279,7 +272,8 @@
     "messages_other": "已连接：邮箱中有 {{count}} 封邮件。",
     "calendars": "已连接：{{names}}。",
     "hookUrl": "地址：{{url}}",
-    "hookOnce": "请立即复制：该密钥不会再显示。"
+    "hookOnce": "请立即复制：该密钥不会再显示。",
+    "connected": "已连接的传感器"
   },
   "messages": {
     "title": "消息",
@@ -403,7 +397,7 @@
     "boat": {
       "newProject": "创建项目",
       "perProject": "使用 boat.dev 时，每个项目都有自己的 VM：随项目创建、随项目启动，并且仅在运行时计费。",
-      "howTo": "在设置 › 提供商中添加 boat.dev 账户，然后在创建项目时将其选为机器。",
+      "howTo": "在工作区设置 › 提供商中添加 boat.dev 账户，然后在创建项目时将其选为机器。",
       "group": "boat.dev 项目 VM",
       "groupNote": "每个 VM 仅属于一个项目，由该项目启动和停止。",
       "count_one": "{{count}} 个 VM",
@@ -551,27 +545,6 @@
     "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} 已就绪",
-      "readyText": "已下载并验证。你的工作将从上次中断处继续。",
-      "restart": "重启",
-      "downloadingTitle": "正在下载 Felis {{version}}…",
-      "failedText": "无法验证更新 {{version}}：未安装。"
-    },
-    "notesTitle": "{{version}} 的新功能",
-    "app": {
-      "name": "Felis for Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "由 Felis 签名",
-      "signedHint": "每次更新在安装前都会经过验证",
-      "development": "开发版：不会自动更新"
-    },
-    "auto": {
-      "title": "自动安装更新",
-      "hint": "在应用下次重启时"
-    },
     "install": {
       "title": "安装到另一台 Mac",
       "appleSilicon": "下载适用于 Apple 芯片 Mac 的版本",
@@ -581,8 +554,7 @@
     "links": {
       "releases": "所有版本",
       "source": "源代码"
-    },
-    "actionFailed": "操作未成功，请稍后重试。"
+    }
   },
   "providerUsage": {
     "cap": "{{value}} tokens / 月",
@@ -599,7 +571,6 @@
   },
   "vm": {
     "title": "机器",
-    "titleNamed": "机器 · {{name}}",
     "add": "添加账户",
     "empty": "还没有服务商账户：添加 Hetzner Cloud、DigitalOcean 或 boat.dev 即可租用机器。",
     "delete": "删除",
@@ -627,7 +598,7 @@
     },
     "account": "账户",
     "accountOption": "{{name}}（{{kind}}）",
-    "noServerAccount": "此工作区没有 Hetzner Cloud 或 DigitalOcean 账户：请在「设置 › 服务商」中添加。",
+    "noServerAccount": "此工作区没有 Hetzner Cloud 或 DigitalOcean 账户：请在「工作区设置 › 提供商」中添加。",
     "sshKey": "保险库中的 SSH 密钥",
     "create": "创建机器",
     "creating": "正在创建服务器…",

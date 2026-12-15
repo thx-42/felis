@@ -2,6 +2,7 @@ import {
   createGoalSchema,
   draftGoalSchema,
   goalWordSchema,
+  handOverGoalSchema,
   launchGoalSchema,
   resumeGoalSchema,
   updateGoalSchema,
@@ -15,6 +16,7 @@ import {
   changeGoal,
   launchAlways,
   reopenGoal,
+  successor,
   tellGoal,
 } from "../goals/goal-human.ts";
 import { goalList } from "../goals/goal-list.ts";
@@ -174,6 +176,13 @@ function steeringRoutes(deps: Deps) {
     .post(`${one}/resume`, jsonBody(resumeGoalSchema), (context) => {
       const { row, viewer } = managed(deps, context);
       runs.goals.resume(row, context.req.valid("json").addTurns);
+      return context.json(answer(deps, row, viewer));
+    })
+    .post(`${one}/handover`, jsonBody(handOverGoalSchema), async (context) => {
+      const { row, viewer } = managed(deps, context);
+      const input = context.req.valid("json");
+      const to = successor(db, row, input, viewer.userId);
+      await runs.goals.handOver(row, input.from, to);
       return context.json(answer(deps, row, viewer));
     })
     .post(`${one}/stop`, async (context) => {

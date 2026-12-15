@@ -31,14 +31,53 @@ export type ImapConnection = Omit<
 
 const defaultMax = 20;
 const maxTextLength = 100_000;
+/** Raw message cap before parsing, so a giant attachment cannot exhaust memory. */
+export const maxMessageBytes = 2 * 1024 * 1024;
+const timeoutMs = 30_000;
 
-function createClient(connection: ImapConnection): ImapFlow {
+type FetchQuery = {
+  uid?: boolean;
+  size?: boolean;
+  source?: boolean | { maxLength?: number; start?: number };
+};
+
+type FetchedMessage = {
+  uid: number;
+  size?: number | undefined;
+  source?: Buffer | undefined;
+};
+
+type MailboxInfo = {
+  uidValidity: bigint;
+  uidNext: number;
+  exists: number;
+};
+
+/** The part of ImapFlow the reader needs; tests can supply a light client. */
+export type MailClient = {
+  readonly usable: boolean;
+  connect(): Promise<void>;
+  mailboxOpen(mailbox: string): Promise<MailboxInfo>;
+  fetch(
+    range: string,
+    query: FetchQuery,
+    options?: { uid?: boolean },
+  ): AsyncIterable<FetchedMessage>;
+  logout(): Promise<void>;
+};
+
+function createClient(connection: ImapConnection): MailClient {
   return new ImapFlow({
     host: connection.host,
     port: connection.port,
     secure: connection.secure,
     auth: { user: connection.user, pass: connection.password },
     clientInfo: { name: "felis" },
+    connectionTimeout: timeoutMs,
+    greetingTimeout: timeoutMs,
+    socketTimeout: timeoutMs,
+    maxLineLength: 256 * 1024,
+    maxLiteralSize: maxMessageBytes,
     // imapflow must never log: its traces can carry the password.
     logger: false,
   });
@@ -98,38 +137,76 @@ async function parseMail(uid: number, source: Buffer): Promise<Mail> {
   };
 }
 
-async function readNewMails(
-  client: ImapFlow,
+type MessageMeta = { uid: number; size?: number | undefined };
+
+/** Reads sizes first, without downloading any body. */
+async function newMessages(
+  client: MailClient,
   lastUid: number,
   max: number,
-): Promise<Mail[]> {
-  const mails: Mail[] = [];
+): Promise<MessageMeta[]> {
+  const found: MessageMeta[] = [];
   // A UID range such as `n:*` also returns the last message when it is older
   // than `n`, so every message is checked against `lastUid` as well.
-  const range = `${lastUid + 1}:*`;
   for await (const message of client.fetch(
-    range,
-    { uid: true, source: true },
+    `${lastUid + 1}:*`,
+    { uid: true, size: true },
     { uid: true },
   )) {
-    if (message.uid <= lastUid) {
-      continue;
-    }
-    if (!message.source) {
-      throw new Error("IMAP server returned a message without its source.");
-    }
-    mails.push(await parseMail(message.uid, message.source));
-    if (mails.length >= max) {
-      break;
-    }
+    if (message.uid <= lastUid) continue;
+    found.push({ uid: message.uid, size: message.size });
+    if (found.length >= max) break;
   }
-  return mails;
+  return found;
+}
+
+async function sourceOf(
+  client: MailClient,
+  uid: number,
+): Promise<Buffer | undefined> {
+  for await (const message of client.fetch(
+    `${uid}:${uid}`,
+    { uid: true, source: { maxLength: maxMessageBytes } },
+    { uid: true },
+  )) {
+    if (message.uid === uid) return message.source;
+  }
+  return undefined;
+}
+
+async function readOne(
+  client: MailClient,
+  meta: MessageMeta,
+): Promise<Mail | null> {
+  if (meta.size !== undefined && meta.size > maxMessageBytes) return null;
+  const source = await sourceOf(client, meta.uid);
+  if (!source) {
+    throw new Error("IMAP server returned a message without its source.");
+  }
+  if (source.length > maxMessageBytes) return null;
+  return parseMail(meta.uid, source);
+}
+
+async function readNewMails(
+  client: MailClient,
+  lastUid: number,
+  max: number,
+): Promise<{ mails: Mail[]; lastUid: number }> {
+  const mails: Mail[] = [];
+  let last = lastUid;
+  // Oversized messages are skipped but still move the cursor past them.
+  for (const meta of await newMessages(client, lastUid, max)) {
+    const mail = await readOne(client, meta);
+    last = meta.uid;
+    if (mail) mails.push(mail);
+  }
+  return { mails, lastUid: last };
 }
 
 async function openMailbox(
-  client: ImapFlow,
+  client: MailClient,
   connection: ImapConnection,
-): Promise<{ uidValidity: bigint; uidNext: number; exists: number }> {
+): Promise<MailboxInfo> {
   try {
     return await client.mailboxOpen(connection.mailbox);
   } catch (error) {
@@ -145,10 +222,13 @@ async function openMailbox(
 export async function fetchNewMail(
   connection: ImapConnection,
   state: ImapState | null,
-  options?: { max?: number },
+  options?: {
+    max?: number;
+    createClient?: (connection: ImapConnection) => MailClient;
+  },
 ): Promise<{ state: ImapState; mails: Mail[] }> {
   const max = options?.max ?? defaultMax;
-  const client = createClient(connection);
+  const client = (options?.createClient ?? createClient)(connection);
   try {
     try {
       await client.connect();
@@ -164,9 +244,8 @@ export async function fetchNewMail(
         mails: [],
       };
     }
-    const mails = await readNewMails(client, state.lastUid, max);
-    const lastUid = mails.at(-1)?.uid ?? state.lastUid;
-    return { state: { uidValidity, lastUid }, mails };
+    const read = await readNewMails(client, state.lastUid, max);
+    return { state: { uidValidity, lastUid: read.lastUid }, mails: read.mails };
   } finally {
     // A failed connect leaves nothing to log out; calling it would hide the real error.
     if (client.usable) {

@@ -1,5 +1,11 @@
-import type { Message, Run, SidebarMember, ToolCall } from "@felis/shared";
-import { Fragment } from "react";
+import type {
+  HandoverOutcome,
+  Message,
+  Run,
+  SidebarMember,
+  ToolCall,
+} from "@felis/shared";
+import { Fragment, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useAutoRead } from "../voice/use-auto-read.ts";
 import { proseWithout } from "./asked.ts";
@@ -14,7 +20,13 @@ import { type Retry, RunMessage } from "./run-message.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
-export type CardActions = Pick<CardContext, "onApplied" | "workspaceId">;
+export type CardActions = Pick<CardContext, "onApplied" | "workspaceId"> & {
+  /** The hand-over still waiting, answered from its message. */
+  handover?: {
+    messageId: string;
+    answer: (outcome: HandoverOutcome) => Promise<void>;
+  };
+};
 
 const noCards: CardActions = {
   onApplied: () => undefined,
@@ -29,7 +41,7 @@ function Body({ message }: { message: Message }) {
   return text ? <Markdown text={text} /> : null;
 }
 
-function MessageRow({
+const MessageRow = memo(function MessageRow({
   message,
   member,
   run,
@@ -46,6 +58,8 @@ function MessageRow({
   cards: CardActions;
   continued: boolean;
 }) {
+  const { t } = useTranslation("chat");
+  const { handover, ...actions } = cards;
   return (
     <MessageActions message={message}>
       {(editor) => (
@@ -75,9 +89,15 @@ function MessageRow({
             <CardView
               card={message.card}
               context={{
-                ...cards,
+                ...actions,
                 agentId: member?.agentId,
                 authorMemberId: message.authorMemberId,
+                authorName:
+                  member?.displayName ?? t("conversation.agentFallback"),
+                onHandover:
+                  handover?.messageId === message.id
+                    ? handover.answer
+                    : undefined,
                 currentHandle: member?.handle ?? "",
                 messageId: message.id,
               }}
@@ -95,7 +115,7 @@ function MessageRow({
       )}
     </MessageActions>
   );
-}
+});
 
 /** The message a thread was opened under, quoted above it. */
 export function ThreadOrigin({
@@ -109,7 +129,7 @@ export function ThreadOrigin({
   return (
     <aside
       aria-label={t("threadOrigin.label")}
-      className="mx-auto mt-4 w-full max-w-[760px] border-l-2 border-line-2 pl-3"
+      className="mx-auto mt-4 w-full max-w-[760px] rounded-md border border-line bg-panel px-3.5 py-2.5"
     >
       <Byline
         member={members.find((entry) => entry.id === message.authorMemberId)}
@@ -210,16 +230,18 @@ export function MessageList({
   cards?: CardActions;
 }) {
   const { t } = useTranslation("chat");
-  const membersById = new Map(members.map((member) => [member.id, member]));
+  const membersById = useMemo(
+    () => new Map(members.map((member) => [member.id, member])),
+    [members],
+  );
   useAutoRead(messages);
-  const shown = messages.filter((message) => !message.hidden);
-  const items = threadItems(
-    shown,
-    runs,
-    toolCalls,
-    membersById,
-    onRetry,
-    cards,
+  const shown = useMemo(
+    () => messages.filter((message) => !message.hidden),
+    [messages],
+  );
+  const items = useMemo(
+    () => threadItems(shown, runs, toolCalls, membersById, onRetry, cards),
+    [shown, runs, toolCalls, membersById, onRetry, cards],
   );
   if (items.length === 0) {
     return (

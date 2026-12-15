@@ -118,6 +118,31 @@ test("deletes the whole skill folder, then answers 404", async () => {
   expect((await server.browser.get(skillUrl("notes"))).status).toBe(404);
 });
 
+test("restores a deleted skill from its delete revision", async () => {
+  const name = "effacee";
+  await saveSkill(name, { description: "À garder", body: "corps initial\n" });
+  await server.browser.get(skillUrl(name), { method: "DELETE" });
+  const history = skillHistorySchema.parse(
+    await (await server.browser.get(`${skillUrl(name)}/history`)).json(),
+  );
+  const deleted = history.revisions.find(
+    (revision) => revision.action === "delete",
+  );
+  expect(deleted).toBeDefined();
+  const restored = await postJson(`${skillUrl(name)}/restore`, {
+    revisionId: deleted?.id ?? "",
+  });
+  expect(restored.status).toBe(200);
+  expect(skillSchema.parse(await restored.json())).toEqual({
+    name,
+    description: "À garder",
+    body: "corps initial\n",
+  });
+  expect(
+    skillSchema.parse(await (await server.browser.get(skillUrl(name))).json()),
+  ).toEqual({ name, description: "À garder", body: "corps initial\n" });
+});
+
 test("rejects an invalid skill name", async () => {
   const response = await saveSkill("Mauvais Nom", {
     description,

@@ -1,8 +1,6 @@
 import {
   type AgentDelegate,
-  type ComputerControlInput,
   type ComputerStatus,
-  computerControlSchema,
   computerSettingsSchema,
   delegateSettingsSchema,
 } from "@felis/shared";
@@ -10,6 +8,7 @@ import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
+import { agentInComputer } from "../computers/agent-view.ts";
 import { allowedComputers } from "../computers/rights.ts";
 import { addComputer } from "../computers/rows.ts";
 import type { Computers } from "../computers/service.ts";
@@ -17,6 +16,7 @@ import { writeComputers } from "../computers/set-rights.ts";
 import type { Database } from "../db/database.ts";
 import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { assertMayChangeAgent } from "../roles/role-guard.ts";
 import { providerTargets } from "../runs/call-view.ts";
 import type { createVault } from "../vault/vault.ts";
 import type { SessionEnv } from "./session.ts";
@@ -37,6 +37,13 @@ export function agentOf(db: Database, userId: string, agentId: string) {
     .get();
   if (!self) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   return { ...row, memberId: self.id };
+}
+
+/** The same agent, for a human who changes it (D-244). */
+export function agentToChange(db: Database, userId: string, agentId: string) {
+  const found = agentOf(db, userId, agentId);
+  assertMayChangeAgent(db, userId, agentId);
+  return found;
 }
 
 type Vault = ReturnType<typeof createVault>;
@@ -77,7 +84,6 @@ async function status(
   const computerId = computers
     ? agentComputer(computers, agent, allowed)
     : null;
-  const held = computers?.leases.heldBy(agent.memberId);
   return {
     available: computers !== undefined,
     enabled: header.computer === true,
@@ -89,11 +95,13 @@ async function status(
       number: index + 1,
       allowed: allowed.includes(row.id),
     })),
-    state: computers && computerId ? computers.stateOf(computerId) : "absent",
-    takenOver:
-      computers && computerId ? computers.takenOver(computerId) : false,
-    using: held !== undefined && held === computerId,
-    waiting: computers?.leases.waiting(agent.memberId) ?? false,
+    seat:
+      computers && computerId
+        ? agentInComputer(db, computers, computerId, {
+            agentId: agent.id,
+            memberId: agent.memberId,
+          })
+        : null,
   };
 }
 
@@ -112,18 +120,6 @@ function assertProviders(
         params: { name: provider },
       });
     }
-  }
-}
-
-export async function controlComputer(
-  service: Computers,
-  computerId: string,
-  action: ComputerControlInput["action"],
-): Promise<void> {
-  if (action === "take" || action === "give") {
-    service.takeOver(computerId, action === "take");
-  } else {
-    await service.control(computerId, action);
   }
 }
 
@@ -156,7 +152,7 @@ async function switchComputers(
   });
 }
 
-/** An agent's computer: its power-zone settings, and on / off / reset. */
+/** An agent's computer: its power-zone settings. */
 export function computerRoutes(
   db: Database,
   vault: Vault,
@@ -171,7 +167,11 @@ export function computerRoutes(
       "/agents/:id/computer",
       jsonBody(computerSettingsSchema),
       async (context) => {
-        const agent = agentOf(db, context.var.userId, context.req.param("id"));
+        const agent = agentToChange(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+        );
         const { enabled, access } = context.req.valid("json");
         if (enabled) requireComputers(computers);
         const file = await readAgentFile(agent.filePath);
@@ -194,7 +194,11 @@ export function computerRoutes(
       "/agents/:id/delegates",
       jsonBody(delegateSettingsSchema),
       async (context) => {
-        const agent = agentOf(db, context.var.userId, context.req.param("id"));
+        const agent = agentToChange(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+        );
         const { delegates } = context.req.valid("json");
         assertProviders(db, agent.workspaceId, delegates);
         const file = await readAgentFile(agent.filePath);
@@ -205,25 +209,6 @@ export function computerRoutes(
         };
         await writeAgentFile(agent.filePath, { ...file, header });
         return context.json({ delegates });
-      },
-    )
-    .post(
-      "/agents/:id/computer/control",
-      jsonBody(computerControlSchema),
-      async (context) => {
-        const agent = agentOf(db, context.var.userId, context.req.param("id"));
-        const { action } = context.req.valid("json");
-        const service = requireComputers(computers);
-        const computerId = agentComputer(
-          service,
-          agent,
-          await agentAllowed(db, agent),
-        );
-        if (computerId === null) {
-          throw new AppError("NO_COMPUTER", "computers:errors.noComputer");
-        }
-        await controlComputer(service, computerId, action);
-        return context.json(await status(db, computers, agent));
       },
     );
 }

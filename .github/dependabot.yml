@@ -1,0 +1,17 @@
+# Keeps digest-pinned base images and SHA-pinned actions up to date (D22).
+version: 2
+updates:
+  - package-ecosystem: docker
+    directories: ["/", "/docker/computer", "/docker/dev"]
+    target-branch: dev
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: build
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: dev
+    schedule:
+      interval: monthly
+    commit-message:
+      prefix: ci

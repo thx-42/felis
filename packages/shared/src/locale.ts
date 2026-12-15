@@ -55,18 +55,22 @@ function placeholders(text: string): string {
     .join(",");
 }
 
+const pluralSuffix = /_(zero|one|two|few|many|other)$/;
+
 /** Plural forms differ between languages: `count_one` and `count_other` stand for `count`. */
 function base(key: string): string {
-  return key.replace(/_(zero|one|two|few|many|other)$/, "");
+  return key.replace(pluralSuffix, "");
 }
 
 /**
  * What a translation lacks or adds compared with the reference catalog:
- * missing keys, unknown keys, and texts whose `{{placeholders}}` differ.
+ * missing keys, unknown keys, missing CLDR plural forms (when `locale` is
+ * given), and texts whose `{{placeholders}}` differ.
  */
 export function catalogDifferences(
   reference: Catalog,
   translation: Catalog,
+  locale?: Locale,
 ): string[] {
   const expected = flatten(reference);
   const actual = flatten(translation);
@@ -80,9 +84,31 @@ export function catalogDifferences(
   for (const key of actualBases) {
     if (!expectedBases.has(key)) problems.push(`unknown: ${key}`);
   }
+  const refByBase = new Map<string, string>();
+  const pluralBases = new Set<string>();
   for (const [key, text] of expected) {
-    const other = actual.get(key);
-    if (other !== undefined && placeholders(other) !== placeholders(text)) {
+    const root = base(key);
+    if (pluralSuffix.test(key)) pluralBases.add(root);
+    if (!refByBase.has(root) || key.endsWith("_other")) {
+      refByBase.set(root, text);
+    }
+  }
+  if (locale !== undefined) {
+    const forms = new Intl.PluralRules(locale).resolvedOptions()
+      .pluralCategories;
+    for (const root of pluralBases) {
+      if (!actualBases.has(root)) continue;
+      for (const form of forms) {
+        const expectedKey = `${root}_${form}`;
+        if (!actual.has(expectedKey) && expected.has(`${root}_other`)) {
+          problems.push(`missing plural: ${expectedKey}`);
+        }
+      }
+    }
+  }
+  for (const [key, text] of actual) {
+    const refText = expected.get(key) ?? refByBase.get(base(key));
+    if (refText !== undefined && placeholders(text) !== placeholders(refText)) {
       problems.push(`placeholders differ: ${key}`);
     }
   }

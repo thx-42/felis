@@ -7,6 +7,7 @@ import {
 import { useMutation } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { useCardIndex } from "../board/board-queries.ts";
 import { sendFile } from "../chat/uploads.ts";
@@ -21,6 +22,21 @@ import { ProjectOff } from "./project-off.tsx";
 import { agentDraft, responderOf } from "./responder-picker.tsx";
 import { useCreateSession } from "./sessions-queries.ts";
 
+const savedDrafts = new Map<string, string>();
+
+function useSavedDraft(key: string) {
+  const [typed, setTypedState] = useState<string | undefined>(() =>
+    savedDrafts.get(key),
+  );
+  const setTyped = (value: string) => {
+    if (value.trim() === "") savedDrafts.delete(key);
+    else savedDrafts.set(key, value);
+    setTypedState(value);
+  };
+  const clear = () => savedDrafts.delete(key);
+  return { typed, setTyped, clear };
+}
+
 /** A title from what is asked, until the first answer gives a better one. */
 export function draftTitle(message: string): string {
   const line = message.trim().split("\n")[0] ?? "";
@@ -32,7 +48,7 @@ function useEditors(workspaceId: string, projectId: string) {
   const members = useSidebar(workspaceId).data?.members ?? [];
   const rights = useProjectAgentRights(workspaceId, projectId).data;
   const lead = useProjectLead(workspaceId, projectId).data?.lead;
-  const editors = members.filter(
+  const editors = stillHere(members).filter(
     (member) =>
       member.kind === "agent" &&
       rights?.agents.some(
@@ -131,6 +147,25 @@ function DraftHeading({
   );
 }
 
+function buildStartBody(input: {
+  text: string;
+  agentMemberId: string;
+  branch: BranchChoice;
+  files: File[];
+  cardId: string | undefined;
+  responder: SessionResponder | undefined;
+}) {
+  return {
+    text: input.text.trim(),
+    agentMemberId: input.agentMemberId,
+    ownBranch: input.branch.kind !== "current",
+    ...(input.branch.kind === "existing" && { branch: input.branch.name }),
+    files: input.files,
+    cardId: input.cardId,
+    ...(input.responder?.kind === "model" && { responder: input.responder }),
+  };
+}
+
 /**
  * A new session, straight in its chat (D-219): no dialog and no name to give.
  * It exists from its first message on, which also names it.
@@ -154,30 +189,28 @@ export function NewSession({
     workspaceId,
     project.id,
   );
-  const [typed, setTyped] = useState<string | undefined>(undefined);
+  const { typed, setTyped, clear } = useSavedDraft(
+    `${project.id}:${cardId ?? ""}`,
+  );
   const { branch, setBranch, files, setFiles, who, setWho, responder } =
     useChoices();
   const start = useStartSession(workspaceId, project.id);
   const text = typed ?? card?.title ?? "";
-  const running = project.state === "running";
   const ready =
-    running &&
+    project.state === "running" &&
     agentMemberId !== undefined &&
     responder !== undefined &&
     text.trim() !== "";
   const send = () => {
     if (!ready || start.isPending) return;
     start.mutate(
+      buildStartBody({ text, agentMemberId, branch, files, cardId, responder }),
       {
-        text: text.trim(),
-        agentMemberId,
-        ownBranch: branch.kind !== "current",
-        ...(branch.kind === "existing" && { branch: branch.name }),
-        files,
-        cardId,
-        ...(responder?.kind === "model" && { responder }),
+        onSuccess: (created) => {
+          clear();
+          onCreated(created);
+        },
       },
-      { onSuccess: onCreated },
     );
   };
   return (

@@ -1,18 +1,24 @@
 {
   "title": "Computer",
   "unavailable": "Auf dieser Instanz ist kein Spawner konfiguriert.",
-  "showScreen": "Bildschirm anzeigen",
-  "statusLine": {
-    "using": "Verwendet gerade einen Computer",
-    "waiting": "Wartet, bis ein Computer frei wird",
-    "idle": "Verwendet gerade keinen Computer"
-  },
   "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
   "state": {
-    "absent": "Noch nicht gestartet: startet bei der ersten Aktion des Agents",
-    "stopped": "Aus · Dateien bleiben erhalten",
-    "running": "An",
-    "error": "Fehlgeschlagen: zurücksetzen"
+    "on": "An",
+    "asleep": "Schläft",
+    "asleepSince": "Schläft seit {{time}}",
+    "awake": "Wach",
+    "browser": "Browser",
+    "terminal": "Terminal",
+    "waiting": "Wartet auf einen Platz",
+    "waking": "Wacht auf",
+    "held": "Du hast die Kontrolle",
+    "error": "Fehler"
+  },
+  "actions": {
+    "wake": "Wecken",
+    "sleep": "Schlafen legen",
+    "see": "Bildschirm ansehen",
+    "configure": "Einstellen"
   },
   "access": {
     "title": "Berechtigungen",
@@ -26,29 +32,24 @@
       "hint": "Nachfragen: Jeder Befehl und jeder Schreibvorgang wartet auf deine Zustimmung. Lesen erfolgt ohne Nachfrage."
     }
   },
-  "power": {
-    "start": "Starten",
-    "stop": "Herunterfahren",
-    "reset": "Zurücksetzen…",
-    "resetConfirm": "Computer zurücksetzen? Die Dateien werden gelöscht."
-  },
   "panel": {
-    "title": "{{computer}} · verwendet von {{name}}",
-    "computerTitle": "Bildschirm von {{name}}",
     "screenLabel": "Computerbildschirm",
-    "held": "Du hast die Kontrolle · {{name}} ist pausiert",
-    "heldHint": "Was du tippst, geht nicht an das Modell. Konten, die du öffnest, bleiben angemeldet: Der Agent kann sie dann verwenden.",
-    "state": {
-      "absent": "noch nicht gestartet",
-      "stopped": "aus",
-      "running": "live",
-      "error": "fehlgeschlagen"
-    },
+    "tabs": "Agenten dieses Computers",
+    "held": "Du hast die Kontrolle · {{name}} pausiert.",
+    "heldHint": "Deine Eingaben gehen nicht an das Modell. Konten, die du öffnest, bleiben angemeldet: Der Agent kann sie nutzen.",
     "fullscreen": "Vollbild",
     "take": "Kontrolle übernehmen",
-    "give": "Zurückgeben",
+    "give": "Kontrolle zurückgeben",
     "close": "Bildschirm schließen",
-    "idleTitle": "{{computer}} · {{name}} ist gerade nicht darauf"
+    "asleep": "{{name}} schläft",
+    "since": "Seit {{time}}.",
+    "kept": "Dateien und Anmeldungen bleiben erhalten.",
+    "neverCame": "Dieser Agent war noch nicht an diesem Computer.",
+    "waking": "{{name}} wacht auf",
+    "waiting": "{{name}} wartet auf einen Platz",
+    "waitingHint_one": "{{names}} arbeitet bereits hier.",
+    "waitingHint_other": "{{names}} arbeiten bereits hier.",
+    "none": "Dieser Agent hat keinen Computer."
   },
   "screen": {
     "connecting": "Verbindung zum Bildschirm wird hergestellt…",
@@ -58,38 +59,54 @@
   },
   "computers": {
     "title": "Computer",
-    "titleNamed": "Computer · {{name}}",
-    "add": "Computer hinzufügen",
+    "add": "Hinzufügen",
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
-    "free": "Frei",
-    "usedBy": "Verwendet von {{name}}",
-    "takenOver": "Von einem Menschen übernommen",
-    "waiting": "Warten: {{names}}",
-    "states": {
-      "running": "An",
-      "stopped": "Aus",
-      "absent": "Nicht vorhanden",
-      "error": "Fehlgeschlagen"
-    },
-    "screen": "Bildschirm",
-    "start": "Starten",
-    "stop": "Stoppen",
-    "rename": "Umbenennen",
-    "remove": "Löschen",
-    "removeConfirm": "„{{name}}“ löschen? Die Dateien werden gelöscht.",
-    "save": "Speichern",
+    "nobody": "Kein Agent kann ihn nutzen."
+  },
+  "dialog": {
+    "new": "Neuer Computer",
+    "name": "Name",
+    "memory": "Arbeitsspeicher",
+    "places_one": "Etwa {{count}} Browser gleichzeitig",
+    "places_other": "Etwa {{count}} Browser gleichzeitig",
+    "nap": "Schläft ein nach",
+    "never": "Nie",
+    "agents": "Agenten",
+    "noAgents": "Dieser Workspace hat noch keinen Agenten.",
+    "close": "Schließen",
     "cancel": "Abbrechen",
-    "namePlaceholder": "Computername",
-    "allowed": "Erlaubte Agenten",
-    "allowedLegend": "Agenten, die {{name}} verwenden dürfen",
-    "nobody": "Kein Agent darf ihn verwenden."
+    "save": "Speichern",
+    "create": "Hinzufügen",
+    "remove": "Löschen",
+    "removeTitle": "{{name}} löschen?",
+    "removeHint": "Die Dateien und die Anmeldungen der Agenten werden gelöscht. Das ist endgültig.",
+    "keep": "Behalten"
+  },
+  "usage": {
+    "title": "Wer sie am meisten nutzt",
+    "metric": "Messwert",
+    "time": "Zeit",
+    "memory": "Speicher",
+    "cpu": "Rechenzeit",
+    "period": "Zeitraum",
+    "week": "7 Tage",
+    "month": "4 Wochen",
+    "everyone": "Alle Agenten",
+    "unit": "Computernutzung",
+    "today": "heute",
+    "empty": "Zahlen erscheinen, sobald ein Agent einen Computer nutzt.",
+    "first": "Der Agent, der ihn am meisten nutzt",
+    "rank_one": "Nummer {{rank}} von {{count}} Agent",
+    "rank_other": "Nummer {{rank}} von {{count}} Agenten",
+    "unused": "Keine Computernutzung in diesem Zeitraum"
   },
   "agent": {
     "legend": "Von {{name}} nutzbare Computer",
     "hint": "Ein angehakter Computer gibt dem Agenten sein Terminal, seinen Browser und seinen Bildschirm. Ohne einen hat er nichts davon.",
     "none": "{{name}} hat keinen Computer: kein Terminal, kein Browser, kein Bildschirm.",
     "some": "{{name}} kann nutzen: {{list}}.",
-    "first": "Erstelle einen Computer und weise ihn ihnen zu"
+    "first": "Erstelle einen Computer und weise ihn ihnen zu",
+    "own": "Sein Computer"
   }
 }

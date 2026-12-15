@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import Docker from "dockerode";
 import { pino } from "pino";
 import { z } from "zod";
+import { ensureImage } from "./computer-image.ts";
 import { connect, type Log } from "./connection.ts";
 import { loadDeviceConfig } from "./device-config.ts";
 import { createDockerDriver, type DockerDriver } from "./docker-driver.ts";
@@ -19,6 +20,7 @@ import {
   runningProjects,
 } from "./git-bridge.ts";
 import { appHostBridge } from "./host-bridge.ts";
+import { createInstanceDriver } from "./instance/instance-driver.ts";
 import { dockerLanGuard } from "./lan-guard.ts";
 import { pairDevice } from "./pair-command.ts";
 
@@ -34,8 +36,7 @@ const envSchema = z.object({
   FELIS_NO_HOST: z.string().optional(),
   FELIS_COMPUTER_IMAGE: z.string().default("felis-computer"),
   FELIS_COMPUTER_NETWORK: z.string().default("felis-computers"),
-  FELIS_COMPUTER_MEMORY_MB: z.coerce.number().int().min(256).default(1024),
-  FELIS_COMPUTER_CPUS: z.coerce.number().min(0.25).default(1),
+  FELIS_COMPUTER_CPUS: z.coerce.number().min(0.25).default(2),
 });
 type Config = z.infer<typeof envSchema>;
 
@@ -101,7 +102,12 @@ async function dockerSetup(
   docker: Docker,
   config: Config,
 ): Promise<{ driver: DockerDriver; git: GitBridges }> {
-  const lan = dockerLanGuard(docker, (error) =>
+  const image = config.FELIS_COMPUTER_IMAGE;
+  // Fetched ahead: the first computer need not wait for the download.
+  ensureImage(docker, image).catch((error: unknown) => {
+    log("The computers' image could not be fetched yet.", error);
+  });
+  const lan = dockerLanGuard(docker, image, (error) =>
     log(
       "The local network rules could not be set: projects are not isolated.",
       error,
@@ -114,10 +120,10 @@ async function dockerSetup(
     {
       image: config.FELIS_COMPUTER_IMAGE,
       network: config.FELIS_COMPUTER_NETWORK,
-      memoryBytes: config.FELIS_COMPUTER_MEMORY_MB * 1024 * 1024,
       nanoCpus: Math.round(config.FELIS_COMPUTER_CPUS * 1e9),
     },
     lan,
+    createInstanceDriver(docker, config.FELIS_COMPUTER_IMAGE, { log }),
   );
   const git = createGitBridges({ open: dockerRelay(docker), log });
   // Projects left running by a previous spawner get their Git relay back.
@@ -166,18 +172,30 @@ async function run(): Promise<void> {
         : "The Mac app chose folders: projects run as folders of this computer.",
     );
   }
-  const { driver, git } = folderMode
-    ? {
-        driver: createFolderDriver(
-          base,
-          folderRoots(base, config.FELIS_FOLDERS_FILE),
-        ),
-        git: noGitBridges,
-      }
+  const folderDriver = folderMode
+    ? createFolderDriver(base, folderRoots(base, config.FELIS_FOLDERS_FILE))
+    : undefined;
+  const { driver, git } = folderDriver
+    ? { driver: folderDriver, git: noGitBridges }
     : await dockerSetup(docker, config);
   const stopping = new AbortController();
+  let shuttingDown = false;
+  const stop = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    stopping.abort();
+    void Promise.resolve()
+      .then(async () => {
+        git.stopAll();
+        await folderDriver?.shutdown();
+      })
+      .catch((error: unknown) => {
+        log("Cleaning up on shutdown failed.", error);
+      })
+      .finally(() => process.exit(0));
+  };
   for (const signal of ["SIGTERM", "SIGINT"] as const) {
-    process.on(signal, () => stopping.abort());
+    process.on(signal, stop);
   }
   connect({
     ...link,

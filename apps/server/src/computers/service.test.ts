@@ -57,6 +57,9 @@ beforeEach(async () => {
 
 afterEach(() => cleanup());
 
+/** A computer where a single agent works at a time. */
+const addSmall = () => addComputer(db, workspaceId, { memoryMb: 512 });
+
 test("the first agent to need a computer creates the workspace's first", async () => {
   const computers = service();
   const pixel = agentMember();
@@ -67,6 +70,7 @@ test("the first agent to need a computer creates the workspace's first", async (
 
 test("a second agent waits until the first is done, then takes the computer", async () => {
   const computers = service();
+  addSmall();
   const [pixel, lea] = [agentMember(), agentMember()];
   const first = await exec(computers, pixel);
   let second: string | undefined;
@@ -84,8 +88,8 @@ test("a second agent waits until the first is done, then takes the computer", as
 
 test("with two computers, two agents work at once; a third takes the first freed", async () => {
   const computers = service();
-  addComputer(db, workspaceId);
-  addComputer(db, workspaceId);
+  addSmall();
+  addSmall();
   const [a, b, c] = [agentMember(), agentMember(), agentMember()];
   const ofA = await exec(computers, a);
   const ofB = await exec(computers, b);
@@ -97,8 +101,8 @@ test("with two computers, two agents work at once; a third takes the first freed
 
 test("an agent gets back the computer it used last when it is free", async () => {
   const computers = service();
-  addComputer(db, workspaceId);
-  addComputer(db, workspaceId);
+  addSmall();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   await exec(computers, a);
   const ofB = await exec(computers, b);
@@ -109,6 +113,7 @@ test("an agent gets back the computer it used last when it is free", async () =>
 
 test("an agent whose turn ends while it waits leaves the line", async () => {
   const computers = service();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   await exec(computers, a);
   const wait = exec(computers, b);
@@ -119,10 +124,11 @@ test("an agent whose turn ends while it waits leaves the line", async () => {
 
 test("adding a computer serves the line at once", async () => {
   const computers = service();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   const ofA = await exec(computers, a);
   const wait = exec(computers, b);
-  addComputer(db, workspaceId);
+  addSmall();
   computers.added(workspaceId);
   const ofB = await wait;
   expect(ofB).not.toBe(ofA);
@@ -139,6 +145,7 @@ test("a computer in use cannot be deleted", async () => {
 
 test("the sweep frees a computer once its agent stopped acting", async () => {
   const computers = service();
+  addSmall();
   const [a, b] = [agentMember(), agentMember()];
   await exec(computers, a);
   const wait = exec(computers, b);

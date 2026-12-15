@@ -80,7 +80,13 @@ export function castModel(verdicts: unknown[]) {
       if (name) prompts.set(name, [...(prompts.get(name) ?? []), told]);
       const act = steps[Math.min(at, steps.length - 1)] ?? { text: "Salut." };
       const step = typeof act === "function" ? act(told) : act;
-      return { stream: simulateReadableStream({ chunks: partsOf(step) }) };
+      return {
+        stream: simulateReadableStream({
+          chunks: partsOf(step),
+          initialDelayInMs: null,
+          chunkDelayInMs: null,
+        }),
+      };
     },
   });
   return {

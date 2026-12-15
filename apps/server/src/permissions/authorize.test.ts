@@ -86,57 +86,43 @@ test("running code in the browser server's process is never allowed", () => {
   ).toBe("deny");
 });
 
-test("a chief manages only the agents whose chain leads to it (D-085)", () => {
-  const manageReports = {
-    approve: { create: true, update: false, delete: true },
-  };
-  const powers = { manageReports };
-  const chief = { actorMemberId: "minou", powers };
-  // Creating: an agent placed under itself, asking a human first.
-  expect(
-    authorize({ ...chief, action: "agent.create", targetMemberId: "minou" }),
-  ).toBe("ask");
-  // Updating a report of a report: allowed without asking here.
-  expect(
-    authorize({
-      ...chief,
-      action: "agent.update",
-      targetMemberId: "pixel",
-      chain: ["archi", "minou", "teo"],
-    }),
-  ).toBe("allow");
-  // Its own chief, an agent outside its chain, itself: never.
-  for (const [target, chain] of [
-    ["boss", ["teo"]],
-    ["pixel", ["moka"]],
-    ["minou", ["teo"]],
-  ] as const) {
-    expect(
-      authorize({
-        ...chief,
-        action: "agent.retire",
-        targetMemberId: target,
-        chain: [...chain],
-      }),
-    ).toBe("deny");
-  }
-  // Without the power, or while planning, nothing.
-  expect(
+test("an agent changes another only as its roles say (D-244)", () => {
+  const nothing = { locked: false, manages: false, asChief: "no" as const };
+  const on = (kind: string, standing: object, rest: object = {}) =>
     authorize({
       actorMemberId: "minou",
-      action: "agent.update",
       targetMemberId: "pixel",
-      chain: ["minou"],
-    }),
-  ).toBe("deny");
+      action: `agent.${kind}`,
+      standing: { ...nothing, ...standing },
+      ...rest,
+    });
+  expect(on("update", {})).toBe("deny");
+  expect(on("update", { asChief: "alone" })).toBe("allow");
+  expect(on("retire", { asChief: "ask" })).toBe("ask");
+  expect(on("retire", { manages: true })).toBe("allow");
+  // A lock wins over everything, and so does a plan.
+  expect(on("update", { manages: true, locked: true })).toBe("deny");
+  expect(on("update", { manages: true }, { planning: true })).toBe("deny");
+  // Itself: never, but it is the one that makes another.
+  const itself = { targetMemberId: "minou" };
+  expect(on("update", { manages: true }, itself)).toBe("deny");
+  expect(on("create", { asChief: "ask" }, itself)).toBe("ask");
   expect(
-    authorize({
-      ...chief,
-      action: "agent.create",
-      targetMemberId: "minou",
-      planning: true,
-    }),
+    authorize({ ...self, action: "agent.update", targetMemberId: "pixel" }),
   ).toBe("deny");
+});
+
+test("an agent gives a role only when the roles let it (D-244)", () => {
+  const give = {
+    actorMemberId: "minou",
+    targetMemberId: "pixel",
+    action: "role.give",
+  };
+  expect(authorize({ ...give, mayGiveRole: true })).toBe("allow");
+  expect(authorize(give)).toBe("deny");
+  expect(authorize({ ...give, mayGiveRole: true, planning: true })).toBe(
+    "deny",
+  );
 });
 
 test("an agent moves a workflow's output only on a human's word (D-086)", () => {

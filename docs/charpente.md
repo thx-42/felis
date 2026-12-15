@@ -109,36 +109,31 @@ le reste est refusé.
 
 ## 8. Thème
 
-Les tokens vivent dans `apps/web/src/theme/tokens.css` (variables CSS) et alimentent Tailwind
-(`@theme`) et shadcn/ui. Aucun composant n'utilise de couleur, rayon ou ombre en dur.
+Les tokens vivent dans `apps/web/src/theme/tokens.css` (variables CSS, v1.1 / D-144) et alimentent Tailwind
+(`@theme`) et les composants. Aucun composant n'utilise de couleur, rayon ou ombre en dur.
 
-**Direction** : papier chaud et encre, accent **roux** (le chat), touches pixel. Le dithering
-(trame de Bayer 4×4) sert de matière : fonds vides, bandeaux, barres de progression, avatars.
-Pas d'ombre sous les boutons ni les cartes, **un seul rayon** (3 px) partout : un aspect imprimé, net, pas « SaaS ».
+**Direction (v1.1 / D-144)** : fond sombre gris-encre neutre ou papier clair sobre, accent **bleu pervenche**,
+touches pixel et trames de dithering (Bayer 4×4) en matière de fond.
 
 | Token | Clair | Sombre | Usage |
 |---|---|---|---|
-| `--bg` | `#F3EFE6` | `#12110F` | fond de page |
-| `--surface` | `#FBF9F4` | `#1B1A17` | panneaux, cartes |
-| `--sunken` | `#E9E4D8` | `#0C0B0A` | rails, champs |
-| `--ink` | `#1C1A16` | `#EEE8DC` | texte |
-| `--muted` | `#615B50` | `#A39C8E` | texte secondaire (contraste AA) |
-| `--line` | `#D9D2C3` | `#2E2B26` | bordures |
-| `--accent` | `#C4501A` | `#FF7A33` | roux : actions, agents, focus |
-| `--accent-ink` | `#FFFFFF` | `#1C0E05` | texte sur accent |
-| `--human` | `#2F6E73` | `#6CC3C8` | sarcelle : marque des humains |
-| `--ok` / `--warn` / `--danger` | `#2E7D4A` / `#A86200` / `#B3261E` | `#6ACB8C` / `#F0B04A` / `#FF7B6E` | états |
+| `--bg` | `#f5f5f7` | `#0b0b0d` | fond de page |
+| `--panel` | `#ffffff` | `#121216` | panneaux latéraux |
+| `--surface` | `#ffffff` | `#17171c` | cartes, modales |
+| `--raised` | `#ececf0` | `#1f1f26` | champs, pastilles |
+| `--ink` | `#141418` | `#ededf2` | texte principal |
+| `--ink-2` / `--ink-3` | `#52525e` / `#6f6f7d` | `#a1a1ad` / `#85858e` | texte secondaire / discret (AA) |
+| `--line` | `rgb(20 20 24 / 0.09)` | `rgb(255 255 255 / 0.08)` | bordures |
+| `--accent` | `#4a63e6` | `#7b93ff` | bleu pervenche : actions, focus |
+| `--human` | `#198780` | `#2cc4ba` | sarcelle : marque des humains |
+| `--ok` / `--warn` / `--danger` | `#1d8a4e` / `#b4690e` / `#c93333` | `#4ade80` / `#fbbf24` / `#f87171` | états |
 
 | Token | Valeur |
 |---|---|
-| Polices | `Geist` (variable) pour le texte et `Geist Mono` pour le code et les chiffres (tranche 15 : Departure Mono et IBM Plex Sans retirées). Licence OFL, embarquées, sans CDN |
-| Tailles | 12 / 14 / 16 (base) / 18 / 22 / 28 px |
-| Espacements | pas de 4 px : 4, 8, 12, 16, 24, 32, 48 |
-| Rayons | `--r-sm` 3 px pour toutes les boîtes et commandes, `--r-full` (avatars, pastilles) |
-| Ombres | aucune sur les boutons et les cartes ; `--shadow-soft` pour les menus et fenêtres flottantes |
-| Trames | `--dither-12`, `--dither-25`, `--dither-50` : SVG 4×4 en `data:` URL, teinte `currentColor`, `image-rendering: pixelated` |
-| Tactile | cibles de 44 px minimum ; zones sûres iOS (`env(safe-area-inset-*)`) |
-| Mouvement | 120 ms / 200 ms, `prefers-reduced-motion` respecté |
+| Polices | `Geist` (variable) pour le texte et `Geist Mono` pour le code et les chiffres. Licence OFL, embarquées, sans CDN |
+| Rayons | `--r-xs` 6 px, `--r-sm` 8 px, `--r` 12 px, `--r-lg` 16 px, `--r-xl` 20 px, `--r-pill` 999 px |
+| Tactile | `--touch: 44px` minimum ; zones sûres iOS (`viewport-fit=cover`, `env(safe-area-inset-*)`) |
+| Mouvement | `prefers-reduced-motion` respecté |
 
 **Têtes de chat** : icônes et avatars par défaut en pixel art, **aplats sans contour sur une grille
 16×16** (accessoires en demi-pixels), silhouette **fine et anguleuse** (grandes oreilles pointues,

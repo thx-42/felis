@@ -30,11 +30,17 @@ export type SchedulerDeps = {
     agentMemberId: string,
   ) => { heartbeat: AgentHeartbeat; timezone: string } | null;
   everyMs?: number;
+  /** Nothing starts while an update waits for the agents (D-237). */
+  held?: () => boolean;
 };
 
 type ScheduleRow = typeof schedule.$inferSelect;
 
-type NextState = { type: "keep"; nextAt: Date } | { type: "remove" };
+type NextState =
+  | { type: "keep"; nextAt: Date }
+  | { type: "remove" }
+  /** Switched off: removed without firing. */
+  | { type: "cancel" };
 
 function toDue(row: ScheduleRow): DueSchedule {
   return {
@@ -80,41 +86,6 @@ export function setCronSchedule(
         refId: input.refId,
         nodeId: input.nodeId,
         cron: input.cron,
-        timezone: input.timezone,
-        nextAt,
-        createdAt: input.now,
-      })
-      .run();
-  });
-}
-
-/** Replaces the agent's heartbeat entry, if any. */
-export function setHeartbeatSchedule(
-  db: Database,
-  input: {
-    workspaceId: string;
-    agentMemberId: string;
-    heartbeat: AgentHeartbeat;
-    timezone: string;
-    now: Date;
-  },
-): void {
-  const nextAt = nextHeartbeatTime(input.heartbeat, input.timezone, input.now);
-  db.transaction((tx) => {
-    tx.delete(schedule)
-      .where(
-        and(
-          eq(schedule.kind, "heartbeat"),
-          eq(schedule.refId, input.agentMemberId),
-        ),
-      )
-      .run();
-    tx.insert(schedule)
-      .values({
-        id: newId(),
-        workspaceId: input.workspaceId,
-        kind: "heartbeat",
-        refId: input.agentMemberId,
         timezone: input.timezone,
         nextAt,
         createdAt: input.now,
@@ -176,7 +147,7 @@ function advance(deps: SchedulerDeps, row: ScheduleRow, now: Date): NextState {
   }
   if (row.kind === "heartbeat") {
     const found = deps.heartbeatOf(row.workspaceId, row.refId);
-    if (found === null) return { type: "remove" };
+    if (found === null) return { type: "cancel" };
     return {
       type: "keep",
       nextAt: nextHeartbeatTime(found.heartbeat, found.timezone, now),
@@ -185,16 +156,28 @@ function advance(deps: SchedulerDeps, row: ScheduleRow, now: Date): NextState {
   return { type: "remove" };
 }
 
-/** Stores the next state before any callback, so a failure never loops. */
-function storeAdvance(db: Database, row: ScheduleRow, state: NextState): void {
-  if (state.type === "remove") {
-    db.delete(schedule).where(eq(schedule.id, row.id)).run();
-    return;
-  }
-  db.update(schedule)
-    .set({ nextAt: state.nextAt, lastAt: row.nextAt })
-    .where(eq(schedule.id, row.id))
-    .run();
+/**
+ * Stores the next state before any callback, so a failure never loops. False
+ * if the entry was removed or moved since it was read: it must not fire.
+ */
+function storeAdvance(
+  db: Database,
+  row: ScheduleRow,
+  state: NextState,
+): boolean {
+  const unchanged = and(
+    eq(schedule.id, row.id),
+    eq(schedule.nextAt, row.nextAt),
+  );
+  const { changes } =
+    state.type === "keep"
+      ? db
+          .update(schedule)
+          .set({ nextAt: state.nextAt, lastAt: row.nextAt })
+          .where(unchanged)
+          .run()
+      : db.delete(schedule).where(unchanged).run();
+  return changes > 0 && state.type !== "cancel";
 }
 
 async function runTick(deps: SchedulerDeps): Promise<void> {
@@ -206,7 +189,7 @@ async function runTick(deps: SchedulerDeps): Promise<void> {
     .orderBy(asc(schedule.nextAt))
     .all();
   for (const row of rows) {
-    storeAdvance(deps.db, row, advance(deps, row, now));
+    if (!storeAdvance(deps.db, row, advance(deps, row, now))) continue;
     const due = toDue(row);
     if (now.getTime() - row.nextAt.getTime() > missedAfterMs) {
       deps.onMissed(due);
@@ -229,7 +212,7 @@ export function createScheduler(deps: SchedulerDeps): {
   let timer: ReturnType<typeof setInterval> | undefined;
 
   const tick = async (): Promise<void> => {
-    if (running) return;
+    if (running || deps.held?.()) return;
     running = true;
     try {
       await runTick(deps);

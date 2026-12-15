@@ -7,6 +7,7 @@ import {
 } from "../agents/chief-tools.ts";
 import { editSelfTool, editSelfToolName } from "../agents/edit-self.ts";
 import { messageAgentTool } from "../agents/message-agent.ts";
+import { actsForOwner } from "../agents/personal-guard.ts";
 import {
   artifactTool,
   artifactToolNames,
@@ -16,6 +17,7 @@ import { scheduleCardWakes } from "../board/card-wakes.ts";
 import { roomTool, roomToolNames } from "../chat/room-tools.ts";
 import { goalTeamToolNames, goalToolNames } from "../goals/goal-tool-input.ts";
 import { goalTool, isGoalTool } from "../goals/goal-tools.ts";
+import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { libraryTool, libraryToolNames } from "../library/library-tools.ts";
 import {
@@ -31,6 +33,7 @@ import {
   listWorkflowsTool,
   readWorkflowTool,
 } from "../proactive/workflow-tools.ts";
+import { roleTool, roleToolName } from "../roles/role-tools.ts";
 import { listSecretsTool, secretToolName } from "../secrets/secret-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { writeSkillTool } from "../skills/write-skill.ts";
@@ -61,6 +64,7 @@ export function isLookup(name: string): boolean {
     "schedule_wakeup",
     ...eventToolNames,
     ...chiefToolNames,
+    roleToolName,
     ...memoryToolNames,
     secretToolName,
     ...libraryToolNames,
@@ -115,6 +119,16 @@ async function answer(
   if (call.toolName === "read_workflow") {
     return readWorkflowTool(where, call.input);
   }
+  // Offered or not, a stranger's run of a personal agent does neither.
+  const managing =
+    chiefToolNames.includes(call.toolName) || call.toolName === roleToolName;
+  if (managing && !actsForOwner(deps.db, job)) {
+    return {
+      text: translate(locale, "runs:model.refusedByRule"),
+      failed: true,
+    };
+  }
+  if (call.toolName === roleToolName) return roleTool(where, call.input);
   if (call.toolName === "create_agent")
     return createAgentTool(where, call.input);
   if (call.toolName === "update_agent")

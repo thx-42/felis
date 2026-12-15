@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
-# Playwright MCP on the computer's screen, run by the spawner as the `mcp`
-# user: the profile (logins, cookies) lives in its home, out of the agent's reach.
+# Playwright MCP on the agent's own screen, run by the spawner as the seat's MCP
+# user: the profile (logins, cookies) lives in its home, out of the agent's
+# reach. The spawner starts the desktop first.
 set -eu
-export DISPLAY=:1
-# The image sets HOME to the agent's; this runs as `mcp`, in its own home.
-export HOME=/home/mcp
 cd "$HOME"
 exec playwright-mcp \
   --browser chromium \

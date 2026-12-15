@@ -218,7 +218,8 @@ export function BrowserView(
             ref={preview.frame}
             src={session.src}
             title={t("ide.browser.frameTitle")}
-            allow="clipboard-read; clipboard-write"
+            sandbox="allow-scripts allow-forms allow-same-origin allow-popups allow-modals allow-downloads"
+            allow="clipboard-write"
             className={cn(
               "h-full border-0",
               preview.mobile ? "w-[390px]" : "w-full",

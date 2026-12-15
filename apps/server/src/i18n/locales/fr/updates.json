@@ -1,0 +1,15 @@
+{
+  "page": {
+    "title": "Felis se met à jour",
+    "backup": "Sauvegarde de tes données",
+    "install": "Installation",
+    "hint": "Cette page revient toute seule."
+  },
+  "errors": {
+    "unmanaged": "Felis ne peut pas se mettre à jour tout seul ici : mets-le à jour comme tu l’as installé.",
+    "notReady": "Aucune mise à jour n’est prête.",
+    "running": "Une mise à jour est déjà en cours.",
+    "unreachable": "GitHub n’a pas répondu : réessaie dans un moment.",
+    "starting": "Felis finit de démarrer : réessaie dans un moment."
+  }
+}

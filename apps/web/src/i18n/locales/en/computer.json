@@ -1,18 +1,24 @@
 {
   "title": "Computer",
   "unavailable": "No spawner is configured on this instance.",
-  "showScreen": "Show its screen",
-  "statusLine": {
-    "using": "Is using a computer right now",
-    "waiting": "Is waiting for a computer to free up",
-    "idle": "Is not using a computer right now"
-  },
   "actionFailed": "The action failed. Check your connection and try again.",
   "state": {
-    "absent": "Not started yet: it starts at the agent’s first action",
-    "stopped": "Off · its files are kept",
-    "running": "On",
-    "error": "Failed: reset it"
+    "on": "On",
+    "asleep": "Asleep",
+    "asleepSince": "Asleep for {{time}}",
+    "awake": "Awake",
+    "browser": "Browser",
+    "terminal": "Terminal",
+    "waiting": "Waiting for a place",
+    "waking": "Waking up",
+    "held": "You have control",
+    "error": "Error"
+  },
+  "actions": {
+    "wake": "Wake up",
+    "sleep": "Put to sleep",
+    "see": "See the screen",
+    "configure": "Configure"
   },
   "access": {
     "title": "Permissions",
@@ -26,29 +32,24 @@
       "hint": "Ask: every command and every write waits for your approval. It reads without asking."
     }
   },
-  "power": {
-    "start": "Start",
-    "stop": "Shut down",
-    "reset": "Reset…",
-    "resetConfirm": "Reset the computer? Its files will be erased."
-  },
   "panel": {
-    "title": "{{computer}} · used by {{name}}",
-    "computerTitle": "{{name}}’s screen",
     "screenLabel": "Computer screen",
-    "held": "You have control · {{name}} is paused",
-    "heldHint": "What you type does not go to the model. Accounts you open stay signed in: the agent will be able to use them.",
-    "state": {
-      "absent": "not started yet",
-      "stopped": "off",
-      "running": "live",
-      "error": "failed"
-    },
+    "tabs": "Agents of this computer",
+    "held": "You have control · {{name}} is paused.",
+    "heldHint": "What you type does not go to the model. The accounts you open stay signed in: the agent can use them.",
     "fullscreen": "Full screen",
     "take": "Take control",
-    "give": "Hand back",
+    "give": "Give control back",
     "close": "Close the screen",
-    "idleTitle": "{{computer}} · {{name}} is not on it right now"
+    "asleep": "{{name}} is asleep",
+    "since": "For {{time}}.",
+    "kept": "Its files and sign-ins are kept.",
+    "neverCame": "This agent has not been in this computer yet.",
+    "waking": "{{name}} is waking up",
+    "waiting": "{{name}} is waiting for a place",
+    "waitingHint_one": "{{names}} is already working here.",
+    "waitingHint_other": "{{names}} are already working here.",
+    "none": "This agent has no computer."
   },
   "screen": {
     "connecting": "Connecting to the screen…",
@@ -58,38 +59,54 @@
   },
   "computers": {
     "title": "Computers",
-    "titleNamed": "Computers · {{name}}",
-    "add": "Add a computer",
+    "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
-    "free": "Free",
-    "usedBy": "Used by {{name}}",
-    "takenOver": "Taken over by a human",
-    "waiting": "Waiting: {{names}}",
-    "states": {
-      "running": "On",
-      "stopped": "Off",
-      "absent": "Absent",
-      "error": "Failed"
-    },
-    "screen": "Screen",
-    "start": "Start",
-    "stop": "Stop",
-    "rename": "Rename",
-    "remove": "Delete",
-    "removeConfirm": "Delete “{{name}}”? Its files will be erased.",
-    "save": "Save",
+    "nobody": "No agent can use it."
+  },
+  "dialog": {
+    "new": "New computer",
+    "name": "Name",
+    "memory": "Memory",
+    "places_one": "About {{count}} browser at a time",
+    "places_other": "About {{count}} browsers at a time",
+    "nap": "Falls asleep after",
+    "never": "Never",
+    "agents": "Agents",
+    "noAgents": "This workspace has no agent yet.",
+    "close": "Close",
     "cancel": "Cancel",
-    "namePlaceholder": "Computer name",
-    "allowed": "Allowed agents",
-    "allowedLegend": "Agents allowed to use {{name}}",
-    "nobody": "No agent may use it."
+    "save": "Save",
+    "create": "Add",
+    "remove": "Delete",
+    "removeTitle": "Delete {{name}}?",
+    "removeHint": "Its files and its agents’ sign-ins will be erased. This cannot be undone.",
+    "keep": "Keep"
+  },
+  "usage": {
+    "title": "Who uses them most",
+    "metric": "Measure",
+    "time": "Time",
+    "memory": "Memory",
+    "cpu": "Processor",
+    "period": "Period",
+    "week": "7 days",
+    "month": "4 weeks",
+    "everyone": "All agents",
+    "unit": "of computer use",
+    "today": "today",
+    "empty": "Figures appear as soon as an agent uses a computer.",
+    "first": "The agent that uses it most",
+    "rank_one": "Number {{rank}} of {{count}} agent",
+    "rank_other": "Number {{rank}} of {{count}} agents",
+    "unused": "No computer use in this period"
   },
   "agent": {
     "legend": "Computers {{name}} may use",
     "hint": "A ticked computer gives the agent its terminal, browser and screen. Without any, it has none of them.",
     "none": "{{name}} has no computer: no terminal, no browser, no screen.",
     "some": "{{name}} may use: {{list}}.",
-    "first": "Create a computer and give it to them"
+    "first": "Create a computer and give it to them",
+    "own": "Its computer"
   }
 }

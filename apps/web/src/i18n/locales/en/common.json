@@ -9,7 +9,13 @@
     "saving": "Saving…"
   },
   "errors": {
-    "server": "Server error. Try again in a moment."
+    "server": "Server error. Try again in a moment.",
+    "boundaryTitle": "Something went wrong",
+    "boundaryBody": "Reload the page to pick up where you left off.",
+    "reload": "Reload",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This address does not match any page.",
+    "home": "Back to home"
   },
   "language": "Language",
   "choose": "Choose…"

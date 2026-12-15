@@ -216,7 +216,7 @@ test("stopping a run interrupts the Codex turn", async () => {
   await post(threadId, "Longue tâche.");
   const running = await until(
     () => state(threadId),
-    (s) => s.runs.at(-1)?.status === "running",
+    (s) => (s.runs.at(-1)?.text ?? "").includes("Je commence"),
   );
   await server.browser.post(`/api/runs/${running.runs.at(-1)?.id}/cancel`, {});
   await server.runs.idle();

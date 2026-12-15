@@ -49,23 +49,19 @@
     "notifications": "Notificaciones",
     "chat": "Mi gato",
     "providers": "Proveedores",
-    "computers": "Ordenadores",
-    "mcp": "Herramientas (MCP)",
     "sensors": "Sensores",
-    "resources": "Proyectos y recursos",
     "machines": "Servidor y máquinas",
     "mac": "Este Mac",
     "voice": "Voz",
-    "about": "Acerca de",
+    "updates": "Actualizaciones",
     "messages": "Mensajes",
     "preferences": "Preferencias"
   },
   "groups": {
     "account": "Mi cuenta",
-    "workspace": "Espacio de trabajo",
     "instance": "Instancia",
     "app": "Esta app",
-    "workspaceNamed": "Espacio de trabajo {{name}}"
+    "own": "Mi espacio"
   },
   "screen": {
     "navLabel": "Ajustes",
@@ -183,15 +179,15 @@
     "modelsAvailable_one": "{{count}} modelo disponible.",
     "modelsAvailable_other": "{{count}} modelos disponibles.",
     "actions": "Acciones de {{name}}",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "modelsAvailable_many": "{{count}} modelos disponibles."
   },
   "providersPage": {
-    "title": "Proveedores",
-    "titleNamed": "Proveedores · {{name}}",
     "add": "+ Añadir",
     "empty": "Aún no hay proveedores: usa «+ Añadir» para empezar.",
     "cap": "Límite",
-    "usage": "Este mes"
+    "usage": "Este mes",
+    "models": "Modelos"
   },
   "quotaBar": {
     "session": "Sesión de 5 horas",
@@ -226,8 +222,6 @@
     "noChatgptToLogout": "No hay ninguna suscripción de ChatGPT de la que cerrar sesión."
   },
   "sensors": {
-    "title": "Sensores",
-    "titleIn": "Sensores de {{name}}",
     "empty": "Aún no hay ningún sensor.",
     "new": "Añadir un sensor",
     "kind": "Tipo",
@@ -279,7 +273,9 @@
     "messages_other": "Conectado: {{count}} mensajes en el buzón.",
     "calendars": "Conectado: {{names}}.",
     "hookUrl": "Dirección: {{url}}",
-    "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar."
+    "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar.",
+    "connected": "Sensores conectados",
+    "messages_many": "Conectado: {{count}} mensajes en el buzón."
   },
   "messages": {
     "title": "Mensajes",
@@ -320,7 +316,8 @@
       "vmHoursField": "Horas de VM al mes",
       "vmHoursValue": "{{value}} h / mes"
     },
-    "hours": "{{value}} h"
+    "hours": "{{value}} h",
+    "cores_many": "{{count}} núcleos"
   },
   "machines": {
     "list": "Máquinas",
@@ -403,11 +400,12 @@
     "boat": {
       "newProject": "Crear un proyecto",
       "perProject": "Con boat.dev, cada proyecto tiene su propia VM: se crea con el proyecto, se inicia con él y solo se factura mientras está en marcha.",
-      "howTo": "Añade una cuenta de boat.dev en Ajustes › Proveedores y elígela como máquina al crear un proyecto.",
+      "howTo": "Añade una cuenta de boat.dev en Ajustes del espacio de trabajo › Proveedores y elígela como máquina al crear un proyecto.",
       "group": "VM de proyectos de boat.dev",
       "groupNote": "Cada una pertenece a un solo proyecto, que la inicia y la detiene.",
       "count_one": "{{count}} VM",
-      "count_other": "{{count}} VM"
+      "count_other": "{{count}} VM",
+      "count_many": "{{count}} VM"
     },
     "delete": "Eliminar",
     "remove": {
@@ -551,27 +549,6 @@
     "privacySent": "Lo que dictas o lo que mandas leer en voz alta se envía a {{names}}."
   },
   "about": {
-    "update": {
-      "readyTitle": "Felis {{version}} está listo",
-      "readyText": "Descargado y verificado. Tu trabajo continúa donde lo dejaste.",
-      "restart": "Reiniciar",
-      "downloadingTitle": "Descargando Felis {{version}}…",
-      "failedText": "No se pudo verificar la actualización {{version}}: no se instaló."
-    },
-    "notesTitle": "Novedades en {{version}}",
-    "app": {
-      "name": "Felis para Mac",
-      "version": "{{version}} · {{arch}}",
-      "appleSilicon": "Apple Silicon",
-      "intel": "Intel",
-      "signed": "Firmado por Felis",
-      "signedHint": "Cada actualización se verifica antes de instalarse",
-      "development": "Versión de desarrollo: sin actualizaciones automáticas"
-    },
-    "auto": {
-      "title": "Instalar las actualizaciones por su cuenta",
-      "hint": "En el próximo reinicio de la app"
-    },
     "install": {
       "title": "Instalar en otro Mac",
       "appleSilicon": "Descargar para Mac con Apple silicon",
@@ -581,8 +558,7 @@
     "links": {
       "releases": "Todas las versiones",
       "source": "Código fuente"
-    },
-    "actionFailed": "No se pudo completar. Inténtalo de nuevo en un momento."
+    }
   },
   "providerUsage": {
     "cap": "{{value}} tokens / mes",
@@ -599,7 +575,6 @@
   },
   "vm": {
     "title": "Máquinas",
-    "titleNamed": "Máquinas · {{name}}",
     "add": "Añadir una cuenta",
     "empty": "Sin cuenta de proveedor: añade Hetzner Cloud, DigitalOcean o boat.dev para alquilar máquinas.",
     "delete": "Eliminar",
@@ -627,7 +602,7 @@
     },
     "account": "Cuenta",
     "accountOption": "{{name}} ({{kind}})",
-    "noServerAccount": "No hay ninguna cuenta de Hetzner Cloud o DigitalOcean en este espacio de trabajo: añade una en Ajustes › Proveedores.",
+    "noServerAccount": "No hay ninguna cuenta de Hetzner Cloud o DigitalOcean en este espacio de trabajo: añade una en Ajustes del espacio de trabajo › Proveedores.",
     "sshKey": "Clave SSH de la bóveda",
     "create": "Crear la máquina",
     "creating": "Creando el servidor…",

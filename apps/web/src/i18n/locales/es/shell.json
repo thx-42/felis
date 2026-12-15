@@ -2,8 +2,7 @@
   "members": "Miembros",
   "rail": {
     "workspaces": "Espacios de trabajo",
-    "messages": "Mensajes privados",
-    "agents": "Agentes"
+    "messages": "Mensajes privados"
   },
   "newWorkspace": {
     "title": "Nuevo espacio de trabajo",

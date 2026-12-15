@@ -54,10 +54,12 @@ Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una
 | --- | --- | --- |
 | `FELIS_ORIGIN` | URL pública, sin ruta (identificador de las passkeys) | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`, `cloudflare` o `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest`, o un commit (`sha-abc1234`) para fijar una versión | `latest` |
+| `FELIS_TAG` | `latest`, o una versión (`0.4.0`) para fijarla | `latest` |
 | `FELIS_OWNER` | Cuenta de GitHub que publica las imágenes | `thx-42` |
 
-Actualizar: `docker compose pull && docker compose up -d`.
+**Versiones nightly** creadas desde `dev` (imágenes Docker y app para Mac, con riesgo de errores): `docker compose -f compose.nightly.yaml up -d`, o elige el canal en Ajustes › Actualizaciones.
+
+Actualizar: desde la aplicación, cuando aparece **Actualización** al pie de la barra lateral, o sola por la noche (Ajustes › Actualizaciones). A mano: `docker compose pull && docker compose up -d`. Un `FELIS_TAG` fijado desactiva las actualizaciones.
 
 #### Compilar uno mismo
 
@@ -98,3 +100,10 @@ pnpm test:browser # recorrido completo en Chromium
 ```
 
 Las reglas del repositorio están en [AGENTS.md](../../AGENTS.md).
+
+## Licencia
+
+Felis es software libre bajo la [GNU AGPL, versión 3](../../LICENSE): úsalo, también en el trabajo,
+léelo, modifícalo. Si ofreces una versión modificada a otras personas, incluso a través de la red,
+compartes su código fuente con la misma licencia. Un [permiso adicional](../../LICENSE-EXCEPTION.md)
+cubre el Claude Agent SDK, que conserva su propia licencia.

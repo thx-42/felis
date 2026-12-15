@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull, max } from "drizzle-orm";
 import { writersIn } from "../chat/access.ts";
 import { isMuted } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
@@ -99,18 +99,24 @@ function silenced(
  * those who may still write there.
  */
 function lastHuman(db: Database, threadId: string): string | undefined {
-  const rows = db
-    .select({ userId: member.userId, memberId: member.id })
+  // Humans only, newest first, each once: agents' messages never hide them.
+  const humans = db
+    .select({
+      userId: member.userId,
+      memberId: member.id,
+      latest: max(message.createdAt),
+    })
     .from(message)
     .innerJoin(member, eq(member.id, message.authorMemberId))
-    .where(eq(message.threadId, threadId))
-    .orderBy(desc(message.createdAt), desc(message.id))
-    .limit(50)
+    .where(and(eq(message.threadId, threadId), isNotNull(member.userId)))
+    .groupBy(member.id)
+    .orderBy(desc(max(message.createdAt)))
     .all();
-  const humans = rows.filter((row) => row.userId !== null);
-  const writers = writersIn(db, threadId, [
-    ...new Set(humans.map((row) => row.memberId)),
-  ]);
+  const writers = writersIn(
+    db,
+    threadId,
+    humans.map((row) => row.memberId),
+  );
   return (
     humans.find((row) => writers.includes(row.memberId))?.userId ?? undefined
   );

@@ -1,26 +1,25 @@
 # Image `felis-computer`
 
-Le bureau Linux d'un agent : un conteneur Debian minimal dont l'écran X11 est
-visible à distance par VNC. L'image ne contient aucun code de felis.
+L'ordinateur que se partagent des agents : un conteneur Debian minimal où chacun a ses
+fichiers, son bureau X11 visible à distance par VNC, et son navigateur. L'image ne contient aucun code de felis.
 
 ## Contenu
 
-- Xvfb sur `:1`, 1280×800×24 ;
+- un Xvfb par agent, 1280×800×24, lancé au premier besoin (`felis-desktop`) ;
 - openbox avec le thème `felis`, un menu clic droit et le dock `tint2` :
   Terminal, Fichiers, Navigateur ;
+- `xdotool` et `scrot`, derrière les outils `screen_*` de l’agent (voir et
+  piloter son écran) ;
 - lxterminal (couleurs de felis, police Geist Mono), pcmanfm et Chromium
   (`felis-browser` : sans sandbox, profil dans le home, page d'accueil et
   réglages imposés par `/etc/chromium/policies/managed/felis.json`) ;
-- x11vnc sur le port 5900, sans mot de passe ;
+- x11vnc sur un socket Unix dans le dossier de l'agent, aucun port réseau ;
 - les polices DejaVu, Liberation et Noto Emoji, plus bash, curl, git, python3,
   procps, less, unzip et tini.
 - Node (`npx`) et `uv` (`uvx`) pour les serveurs MCP locaux, et Playwright MCP
-  (`felis-browser-mcp`, sur le Chromium de l'image et l'écran `:1`) ;
+  (`felis-browser-mcp`, sur le Chromium de l'image et l'écran de l'agent) ;
 - les serveurs de langage TypeScript et Python (pyright), interrogés par
-  `felis-lsp` (`lsp/`) pour l'outil `lsp` de l'agent ;
-- l'utilisateur `mcp` (uid 1001), sous lequel le spawner lance les serveurs MCP :
-  son dossier (`/home/mcp`, 0700, volume à part) et ses processus sont illisibles
-  pour l'agent, qui ne voit donc ni leurs secrets ni le profil du navigateur.
+  `felis-lsp` (`lsp/`) pour l'outil `lsp` de l'agent .
 
 ## Habillage (`theme/`)
 
@@ -31,17 +30,22 @@ dithering) ; les polices Geist et Geist Mono sont copiées depuis `@fontsource-v
 les icônes) à partir du chat de l'application (`drawCat`, teinte 245) et des masques
 `apps/web/src/theme/dither` ; pour les refaire, rendre un HTML équivalent dans Chromium.
 
-## Ports
+## Places (`felis-seat`)
 
-- `5900/tcp` : VNC. Il n'y a **aucune authentification** : ne publier ce port
-  que sur le réseau Docker interne, jamais sur l'hôte.
+Chaque agent a une **place** numérotée, créée par le spawner à sa première action :
 
-## Utilisateur
+|                            | Utilisateur      | Dossier (0700)    |
+| -------------------------- | ---------------- | ----------------- |
+| Fichiers, terminal, bureau | uid `20000 + 2n` | `/seats/<n>/home` |
+| Serveurs MCP et navigateur | uid `20001 + 2n` | `/seats/<n>/mcp`  |
 
-- `agent`, uid et gid 1000, home `/home/agent` (volume persistant), shell bash.
-- Pas de sudo ni de privilèges particuliers.
-- `DISPLAY=:1` est défini dans l'image ; le point d'entrée est
-  `tini -- /usr/local/bin/start-desktop.sh`.
+- L'agent ne lit ni les secrets de ses serveurs MCP, ni le profil du navigateur, ni rien des autres places.
+- L'écran demande un cookie (`xauth`) et le socket VNC est dans `/run/felis/<n>` : une autre place ne les joint pas.
+- `/shared` (`~/shared`) est lu et écrit par toutes les places.
+- `felis-seat sleep <n>` arrête tout ce qui tourne à cette place ; ses fichiers restent.
+- Limite : les places ont le même noyau et le même `127.0.0.1`.
+
+Le premier processus (`felis-computer`) est root et ne fait qu'attendre. Pas de sudo.
 
 ## Construction
 

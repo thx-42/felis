@@ -1,0 +1,15 @@
+{
+  "page": {
+    "title": "Felis 正在更新",
+    "backup": "正在备份你的数据",
+    "install": "正在安装",
+    "hint": "此页面会自动恢复。"
+  },
+  "errors": {
+    "unmanaged": "Felis 无法在此处自行更新：请按照当初的安装方式更新。",
+    "notReady": "没有可用的更新。",
+    "running": "更新已在进行中。",
+    "unreachable": "GitHub 没有响应：请稍后重试。",
+    "starting": "Felis 仍在启动，请稍后再试。"
+  }
+}

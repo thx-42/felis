@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createMemoryHistory,
   createRootRoute,
@@ -25,12 +26,18 @@ test("shows the workspaces and marks only the active one", async () => {
   });
   await router.load();
 
-  const html = renderToStaticMarkup(<RouterProvider router={router} />);
+  const html = renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
 
   expect(html).toContain("🏠");
   expect(html).toContain('href="/w/maison"');
   expect(html).toContain('aria-label="Messages privés"');
   expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+  // One way to the private messages: no second button for the agents.
+  expect(html).not.toContain('href="/agents"');
   // The "+" comes after the last workspace.
   expect(html.indexOf('aria-label="Nouveau workspace"')).toBeGreaterThan(
     html.indexOf('aria-label="Boulot"'),

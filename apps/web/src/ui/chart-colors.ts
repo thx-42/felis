@@ -1,11 +1,11 @@
-/** The chart palette, checked for colour-blind readers against the dark surface. */
+/** The chart palette, backed by theme tokens so light and dark surfaces both stay readable. */
 export const chartColor = {
-  accent: "#7b93ff",
-  teal: "#1fa39a",
-  plum: "#b0489a",
-  ok: "#4ade80",
-  warn: "#fbbf24",
-  muted: "#85858e",
+  accent: "var(--accent)",
+  teal: "var(--human)",
+  plum: "var(--chart-plum, #b0489a)",
+  ok: "var(--ok)",
+  warn: "var(--warn)",
+  muted: "var(--ink-3)",
 } as const;
 
 export type ChartColor = (typeof chartColor)[keyof typeof chartColor];

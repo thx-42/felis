@@ -2,8 +2,7 @@
   "members": "成员",
   "rail": {
     "workspaces": "工作区",
-    "messages": "私信",
-    "agents": "智能体"
+    "messages": "私信"
   },
   "newWorkspace": {
     "title": "新建工作区",

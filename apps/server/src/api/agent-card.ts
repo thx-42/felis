@@ -12,8 +12,17 @@ import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { agent, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import { grantBrowser } from "../mcp/grants.ts";
+import { requireRight } from "../roles/role-guard.ts";
+import type { createVault } from "../vault/vault.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
+
+type Deps = {
+  db: Database;
+  vault: ReturnType<typeof createVault>;
+  dataDir: string;
+};
 
 /** The agent card of a message the human can read, still waiting for them. */
 function waitingCard(
@@ -38,7 +47,11 @@ function waitingCard(
 }
 
 /** The power zone a human chose on the card, written into the new agent. */
-async function givePowers(db: Database, body: ApplyAgentCard) {
+async function givePowers(
+  { db, vault }: Deps,
+  workspaceId: string,
+  body: ApplyAgentCard,
+) {
   const row = db
     .select({ filePath: agent.filePath })
     .from(agent)
@@ -54,19 +67,21 @@ async function givePowers(db: Database, body: ApplyAgentCard) {
       ...(body.computer && body.access === "ask" && { access: "ask" as const }),
     },
   });
+  if (body.computer) await grantBrowser(db, vault, workspaceId, row.filePath);
 }
 
 /** The agents proposed in a chat, created as a human accepts them. */
-export function agentCardRoutes(db: Database, dataDir: string) {
+export function agentCardRoutes({ db, vault, dataDir }: Deps) {
   return new Hono<SessionEnv>().post(
     "/workspaces/:workspaceId/agent-cards/:messageId",
     jsonBody(applyAgentCardSchema),
     async (context) => {
       const userId = context.var.userId;
-      const { workspaceId } = requireMember(
+      const { workspaceId } = requireRight(
         db,
         userId,
         context.req.param("workspaceId"),
+        "agents",
       );
       const found = waitingCard(db, {
         userId,
@@ -84,7 +99,7 @@ export function agentCardRoutes(db: Database, dataDir: string) {
         ...agentInput,
         body: instructions,
       });
-      await givePowers(db, body);
+      await givePowers({ db, vault, dataDir }, workspaceId, body);
       db.update(message)
         .set({ card: { ...found.card, createdHandle: body.handle } })
         .where(eq(message.id, found.row.id))

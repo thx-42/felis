@@ -1,0 +1,263 @@
+import type {
+  ArtifactSummary,
+  MakingThread,
+  SidebarMember,
+  ThreadState,
+} from "@felis/shared";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Navigate, useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { FormDialog } from "../app-views/form-dialog.tsx";
+import { useSidebar } from "../app-views/queries.ts";
+import { Conversation } from "../chat/conversation.tsx";
+import { apiVoid } from "../lib/api.ts";
+import { cn } from "../lib/cn.ts";
+import { errorText } from "../settings/errors.ts";
+import { Button } from "../ui/button.tsx";
+import { ArtifactConversation } from "./artifact-conversation.tsx";
+import { ArtifactContent } from "./artifact-panel.tsx";
+import { SideBySide } from "./making-layout.tsx";
+import { useArtifacts } from "./queries.ts";
+
+function GiveUpDialog({
+  threadId,
+  onClose,
+  onDone,
+}: {
+  threadId: string;
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const { t } = useTranslation("artifacts");
+  const client = useQueryClient();
+  const remove = useMutation({
+    mutationFn: () => apiVoid(`/api/threads/${encodeURIComponent(threadId)}`),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["artifacts"] });
+      onDone();
+    },
+  });
+  return (
+    <FormDialog
+      danger
+      title={t("making.giveUp")}
+      submitLabel={t("making.giveUp")}
+      state={remove}
+      onSubmit={() => remove.mutate()}
+      onClose={onClose}
+    >
+      <p className="text-sm">{t("making.giveUpConfirm")}</p>
+    </FormDialog>
+  );
+}
+
+/** In the artifact's place until its first version: where the agent stands. */
+function NotYet({
+  state,
+  agent,
+  onGiveUp,
+}: {
+  state: ThreadState | undefined;
+  agent: string;
+  onGiveUp: () => void;
+}) {
+  const { t } = useTranslation("artifacts");
+  const status = state?.runs.at(-1)?.status;
+  const stands =
+    status === "running" || status === "waiting" ? status : "stopped";
+  return (
+    <section
+      aria-label={t("making.label")}
+      className="relative grid min-h-0 min-w-0 flex-1 place-items-center overflow-hidden bg-panel p-6"
+    >
+      <span className="fade fade-down o-15" aria-hidden="true" />
+      {state === undefined ? null : (
+        <div className="relative grid max-w-sm justify-items-center gap-3 text-center">
+          <p
+            role="status"
+            className={cn("h2", stands === "running" && "animate-pulse")}
+          >
+            {t(`making.${stands}.title`, { name: agent })}
+          </p>
+          <p className="t2 text-sm">
+            {t(`making.${stands}.hint`, { name: agent })}
+          </p>
+          {stands === "running" ? null : (
+            <Button variant="ghost" size="sm" onClick={onGiveUp}>
+              {t("making.giveUp")}
+            </Button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The page's conversation, unless another artifact brings its own (D-245). */
+function Column({
+  other,
+  workspaceId,
+  onNewSession,
+  children,
+}: {
+  other: ArtifactSummary | undefined;
+  workspaceId: string;
+  onNewSession: () => Promise<void>;
+  children: ReactNode;
+}) {
+  if (other === undefined) return children;
+  return (
+    <ArtifactConversation
+      key={other.id}
+      artifactId={other.id}
+      workspaceId={workspaceId}
+      onNewSession={onNewSession}
+    />
+  );
+}
+
+/** Where one goes from a making page: the list, or the page's own artifact. */
+function useWayOut(workspaceId: string, threadId: string) {
+  const navigate = useNavigate();
+  return {
+    leave: () =>
+      navigate({ to: "/w/$workspaceId/artifacts", params: { workspaceId } }),
+    backToOwn: () =>
+      navigate({
+        to: "/w/$workspaceId/artifacts/$threadId",
+        params: { workspaceId, threadId },
+        search: {},
+      }),
+  };
+}
+
+function Making({
+  workspaceId,
+  making,
+  artifact,
+  members,
+}: {
+  workspaceId: string;
+  making: MakingThread;
+  artifact: ArtifactSummary | undefined;
+  members: SidebarMember[];
+}) {
+  const { leave, backToOwn } = useWayOut(workspaceId, making.threadId);
+  const [full, setFull] = useState(false);
+  const [givingUp, setGivingUp] = useState(false);
+  const agent =
+    members.find((member) => member.id === making.agentMemberId)?.displayName ??
+    "";
+  const title = artifact?.title ?? making.title;
+  // Another one, opened from a card: it brings its own conversation (D-245).
+  const other =
+    artifact !== undefined && artifact.chatThreadId !== making.threadId;
+  return (
+    <>
+      <Conversation
+        headless
+        workspaceId={workspaceId}
+        threadId={making.threadId}
+        title={title}
+        to={agent}
+        members={members}
+        onNewSession={leave}
+        around={(column, state) => (
+          <SideBySide
+            workspaceId={workspaceId}
+            title={title}
+            agent={agent}
+            full={full && artifact !== undefined}
+            made={artifact !== undefined}
+            conversation={
+              <Column
+                other={other ? artifact : undefined}
+                workspaceId={workspaceId}
+                onNewSession={leave}
+              >
+                {column}
+              </Column>
+            }
+          >
+            {artifact === undefined ? (
+              <NotYet
+                state={state}
+                agent={agent}
+                onGiveUp={() => setGivingUp(true)}
+              />
+            ) : (
+              <ArtifactContent
+                key={artifact.id}
+                artifactId={artifact.id}
+                full={full}
+                onFull={() => setFull((before) => !before)}
+                onDeleted={() => void (other ? backToOwn() : leave())}
+              />
+            )}
+          </SideBySide>
+        )}
+      />
+      {givingUp ? (
+        <GiveUpDialog
+          threadId={making.threadId}
+          onClose={() => setGivingUp(false)}
+          onDone={() => void leave()}
+        />
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * Where an artifact is made from the page of artifacts (D-241): the agent on
+ * one side, what it makes on the other, from the request to every later change.
+ */
+export function MakingPage({
+  workspaceId,
+  threadId,
+  shown,
+}: {
+  workspaceId: string;
+  threadId: string;
+  /** Which one, made here or opened from a card; the latest made here by default. */
+  shown: string | undefined;
+}) {
+  const { t } = useTranslation("artifacts");
+  const list = useArtifacts(workspaceId, { fresh: true });
+  const members = useSidebar(workspaceId).data?.members;
+  const making = list.data?.making.find((entry) => entry.threadId === threadId);
+  const artifacts = list.data?.artifacts ?? [];
+  // Deleted, here or in another tab: back to what is left.
+  if (list.isSuccess && !list.isFetching && making === undefined) {
+    return (
+      <Navigate
+        to="/w/$workspaceId/artifacts"
+        params={{ workspaceId }}
+        replace
+      />
+    );
+  }
+  if (making === undefined || members === undefined) {
+    return (
+      <p
+        role={list.error ? "alert" : undefined}
+        className={cn("p-7 text-sm", list.error ? "text-danger" : "t3")}
+      >
+        {list.error ? errorText(list.error) : t("panel.loading")}
+      </p>
+    );
+  }
+  return (
+    <Making
+      workspaceId={workspaceId}
+      making={making}
+      artifact={
+        artifacts.find((entry) => entry.id === shown) ??
+        artifacts.find((entry) => entry.chatThreadId === threadId) ??
+        artifacts.find((entry) => entry.threadId === threadId)
+      }
+      members={members}
+    />
+  );
+}

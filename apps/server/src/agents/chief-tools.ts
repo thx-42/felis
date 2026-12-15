@@ -10,8 +10,9 @@ import type { Database } from "../db/database.ts";
 import { agent, handle, member } from "../db/schema.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { chainAbove } from "../org/org-store.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { standingOf } from "../roles/agent-powers.ts";
+import { planningIn } from "../runs/plan.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange, reportAppearance } from "./chief-changes.ts";
 import { needsOwnerApproval } from "./personal-guard.ts";
@@ -46,7 +47,7 @@ export function retireAgentInputFor(locale: Locale) {
   });
 }
 
-/** A chief's tools on its reports, offered only with `manage_reports` (D-085). */
+/** The tools on other agents, offered only when a role allows one (D-244). */
 const chiefToolsByLocale = perLocale((locale: Locale) => ({
   create_agent: {
     description: translate(locale, "runs:tools.createAgent"),
@@ -70,6 +71,7 @@ type Where = {
   db: Database;
   workspaceId: string;
   agentMemberId: string;
+  threadId?: string | undefined;
   dataDir?: string | undefined;
 };
 type Answer = { text: string; failed: boolean };
@@ -77,7 +79,12 @@ type Answer = { text: string; failed: boolean };
 /** The member a handle names in the workspace, agent or human, with its file. */
 async function named(db: Database, workspaceId: string, value: string) {
   const row = db
-    .select({ id: member.id, filePath: agent.filePath, agentId: agent.id })
+    .select({
+      id: member.id,
+      filePath: agent.filePath,
+      agentId: agent.id,
+      retiredAt: agent.retiredAt,
+    })
     .from(handle)
     .innerJoin(
       member,
@@ -88,7 +95,7 @@ async function named(db: Database, workspaceId: string, value: string) {
     .get();
   if (!row) return undefined;
   const file = row.filePath ? await readSeatFile(db, row.id) : undefined;
-  return { id: row.id, agentId: row.agentId, file };
+  return { ...row, file };
 }
 
 const say = (locale: Locale, key: TextKey, params = {}, failed = false) => ({
@@ -111,17 +118,21 @@ type Kind = "create" | "update" | "retire";
 /** authorize(), then the change recorded: applied, or waiting for a human. */
 async function act(
   where: Where,
-  input: { kind: Kind; target: string; chain: string[]; handle: string },
+  input: { kind: Kind; target?: string; handle: string },
   change: { agentId?: string; before?: AgentFile; after?: AgentFile },
 ): Promise<Answer> {
   const locale = workspaceLocale(where.db, where.workspaceId);
-  const chief = await chiefOf(where);
+  const { target, kind } = input;
   const verdict = authorize({
     actorMemberId: where.agentMemberId,
-    targetMemberId: input.target,
-    action: `agent.${input.kind}`,
-    powers: chief?.header,
-    chain: input.chain,
+    targetMemberId: target ?? where.agentMemberId,
+    action: `agent.${kind}`,
+    standing: standingOf(where.db, where.workspaceId, {
+      actor: where.agentMemberId,
+      target,
+      kind: kind === "retire" ? "delete" : kind,
+    }),
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict === "deny" || !where.dataDir) {
     return say(
@@ -176,20 +187,14 @@ export async function createAgentTool(where: Where, raw: unknown) {
     },
     body: input.body,
   };
-  const target = {
-    kind: "create" as const,
-    target: where.agentMemberId,
-    chain: [],
-  };
-  return act(where, { ...target, handle: input.handle }, { after });
+  return act(where, { kind: "create", handle: input.handle }, { after });
 }
 
-/** The report a handle names, with the chain above it; none if not an agent. */
+/** The agent a handle names; none if not one, or gone. */
 async function report(where: Where, value: string) {
   const found = await named(where.db, where.workspaceId, value);
-  if (!found?.file || !found.agentId) return undefined;
-  const chain = chainAbove(where.db, found.id);
-  return { ...found, file: found.file, agentId: found.agentId, chain };
+  if (!found?.file || !found.agentId || found.retiredAt) return undefined;
+  return { ...found, file: found.file, agentId: found.agentId };
 }
 
 export async function updateAgentTool(where: Where, raw: unknown) {
@@ -219,7 +224,6 @@ export async function updateAgentTool(where: Where, raw: unknown) {
     {
       kind: "update",
       target: found.id,
-      chain: found.chain,
       handle: input.handle,
     },
     { agentId: found.agentId, before: found.file, after },
@@ -242,7 +246,6 @@ export async function retireAgentTool(where: Where, raw: unknown) {
     {
       kind: "retire",
       target: found.id,
-      chain: found.chain,
       handle: input.handle,
     },
     { agentId: found.agentId, before: found.file },

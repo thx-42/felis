@@ -134,7 +134,7 @@
     "back": "Volver al lienzo",
     "broken": "No se puede leer el lienzo de este diseño: pídele al agente que arregle «canvas.json».",
     "on": "En «{{board}}»",
-    "sentTo": "Enviado al agente en la conversación en la que nació.",
+    "sentTo": "Enviado al agente en la conversación del artefacto.",
     "cancel": "Cancelar",
     "send": "Enviar",
     "prototype": "Prototipo ▶",
@@ -215,7 +215,8 @@
       "failed": "No se pudo exportar el tablero {{board}} como PNG: recárgalo e inténtalo de nuevo."
     },
     "drawing": "Dibujo",
-    "panel": "Propiedades"
+    "panel": "Propiedades",
+    "picked_many": "{{count}} elementos"
   },
   "begin": {
     "label": "Modo de creación de artefactos",
@@ -230,9 +231,11 @@
     "sent": "Enviado al agente en la conversación.",
     "error": "Error: {{detail}}",
     "load": "No cargado: {{detail}}",
-    "policy": "Bloqueado por la seguridad de la página: {{detail}}"
+    "policy": "Bloqueado por la seguridad de la página: {{detail}}",
+    "title_many": "La página encontró {{count}} errores."
   },
   "window": {
+    "noConversation": "La conversación de este artefacto no está abierta para ti.",
     "close": "Cerrar el artefacto",
     "full": "Abrir a página completa",
     "leaveFull": "Reducir"
@@ -270,5 +273,32 @@
     "point": "un punto",
     "onStyle": "estilo «{{group}}»",
     "onElement": "un elemento"
+  },
+  "making": {
+    "back": "Volver a los artefactos",
+    "label": "Artefacto en curso",
+    "tabs": {
+      "conversation": "Conversación",
+      "preview": "Artefacto"
+    },
+    "running": {
+      "title": "{{name}} está preparando tu artefacto…",
+      "hint": "Aparecerá aquí en cuanto haya una primera versión."
+    },
+    "waiting": {
+      "title": "{{name}} espera tu respuesta",
+      "hint": "Responde en la conversación para continuar."
+    },
+    "stopped": {
+      "title": "Nada que mostrar por ahora",
+      "hint": "Dile a {{name}} lo que quieres en la conversación."
+    },
+    "tile": {
+      "working": "En curso…",
+      "stopped": "Por continuar"
+    },
+    "giveUp": "Abandonar",
+    "giveUpConfirm": "La solicitud y su conversación se eliminarán.",
+    "deleteToo": "Su conversación también se eliminará."
   }
 }

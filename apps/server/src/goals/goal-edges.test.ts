@@ -5,6 +5,7 @@ import { readAgentFile } from "../agents/agent-store.ts";
 import { boardsOf } from "../board/board-boards.ts";
 import { agent, boardColumn, channel, goal, run } from "../db/schema.ts";
 import { setPlace } from "../org/org-store.ts";
+import { goalOf } from "./goal-rows.ts";
 import {
   act,
   aim,
@@ -22,7 +23,7 @@ import {
   set,
   start,
 } from "./goal-scene.ts";
-import { insertGoal } from "./goal-store.ts";
+import { insertGoal, launchGoal } from "./goal-store.ts";
 import { answersGoal, checksParts } from "./testing.ts";
 
 const asks = { tool: { name: "ask_user", input: { question: "Partagé ?" } } };
@@ -206,4 +207,75 @@ test("its board deleted, a goal goes on without its card", async () => {
   expect(runs().at(-1)?.status).toBe("waiting");
   const kept = await read(ws);
   expect([kept.parts[0]?.status, kept.cardId]).toEqual(["active", null]);
+});
+
+test("a nested part awaiting approval launches with its goal, or on its own", async () => {
+  const { ws, seats } = await start({ Moka: [asks] });
+  const inCharge = { memberId: seats.moka, groupId: null };
+  const root = insertGoal(db(), {
+    ...aim,
+    workspaceId: ws,
+    inCharge,
+    by: seats.moka,
+    requesterUserId: null,
+    status: "approval",
+  });
+  const part = insertGoal(db(), {
+    ...aim,
+    title: "Partie",
+    workspaceId: ws,
+    inCharge: { memberId: seats.milo, groupId: null },
+    by: seats.moka,
+    requesterUserId: null,
+    status: "approval",
+    parent: root,
+  });
+  launchGoal(db(), root, null);
+  expect(goalOf(db(), part.id)).toMatchObject({ status: "active", due: true });
+
+  const other = insertGoal(db(), {
+    ...aim,
+    title: "Autre partie",
+    workspaceId: ws,
+    inCharge: { memberId: seats.milo, groupId: null },
+    by: seats.moka,
+    requesterUserId: null,
+    status: "approval",
+    parent: root,
+  });
+  launchGoal(db(), other, null);
+  expect(goalOf(db(), other.id)).toMatchObject({ status: "active", due: true });
+});
+
+test("a verdict without exactly one answer per criterion passes nothing", async () => {
+  const answer = (number: number, value: boolean) => ({
+    number,
+    met: value,
+    reason: value ? "vu" : "non",
+  });
+  const { ws, agentId } = await start(
+    {
+      Moka: [
+        set(),
+        { text: "À toi." },
+        finish,
+        { text: "Doublon." },
+        finish,
+        { text: "Manquant." },
+        finish,
+        { text: "Inconnu." },
+        finish,
+        { text: "Enfin." },
+      ],
+    },
+    [
+      { criteria: [answer(1, true), answer(2, true), answer(1, false)] },
+      { criteria: [answer(1, true)] },
+      { criteria: [answer(1, true), answer(2, true), answer(3, true)] },
+      met(true, true),
+    ],
+  );
+  await ask(agentId, "/goal une app");
+  const done = await act(ws, "/launch");
+  expect([done.parts[0]?.status, done.turnsUsed]).toEqual(["done", 4]);
 });

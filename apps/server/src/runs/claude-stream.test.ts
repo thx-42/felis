@@ -75,6 +75,32 @@ test("streams the text, keeps the session and returns the usage", async () => {
   expect(seen.limits).toHaveLength(1);
 });
 
+test("counts cached tokens and reports usage before an error", async () => {
+  const { handlers } = collect();
+  const reported: unknown[] = [];
+  const usage = {
+    input_tokens: 12,
+    output_tokens: 5,
+    cache_read_input_tokens: 30,
+    cache_creation_input_tokens: 7,
+  };
+  const withUsage = {
+    ...handlers,
+    usage: (read: unknown) => reported.push(read),
+  };
+  await expect(
+    followClaude(
+      stream({ ...result, is_error: true, usage }),
+      withUsage,
+      "UTC",
+    ),
+  ).rejects.toMatchObject({ code: "CLAUDE_TURN_FAILED" });
+  expect(reported).toEqual([{ inputTokens: 49, outputTokens: 5 }]);
+  expect(
+    await followClaude(stream({ ...result, usage }), withUsage, "UTC"),
+  ).toEqual({ inputTokens: 49, outputTokens: 5 });
+});
+
 test("a rejected limit ends the turn with the reset time", async () => {
   const { handlers } = collect();
   const run = followClaude(

@@ -5,7 +5,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { speakerIn } from "../providers/account.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
-import { type Entered, enteredRun } from "./entered.ts";
+import { type Entered, enteredRun, guardCut } from "./entered.ts";
 
 /**
  * The guard's reading of a request for a login: where it comes from, why,
@@ -20,7 +20,6 @@ export const guardAnswerSchema = z.strictObject({
 });
 
 const reasonLimit = 300;
-const actionLimit = 4000;
 
 export type SecretAsked = {
   name: string;
@@ -45,7 +44,7 @@ export function guardPrompt(
   locale: Locale,
 ): { instructions: string; message: string } {
   const tag = `outside-${randomBytes(8).toString("hex")}`;
-  const action = JSON.stringify(call.input ?? {}).slice(0, actionLimit);
+  const action = guardCut(JSON.stringify(call.input ?? {}), locale);
   const secrets = call.secrets
     .map((secret) =>
       translate(locale, "runs:model.guard.secret", {

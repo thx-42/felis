@@ -8,6 +8,8 @@ import {
   fetchNewMail,
   type ImapConnection,
   type ImapState,
+  type MailClient,
+  maxMessageBytes,
   testMailbox,
 } from "./imap.ts";
 
@@ -243,6 +245,59 @@ async function reportsErrors(): Promise<void> {
 async function countsMessages(): Promise<void> {
   expect(await testMailbox(connection)).toEqual({ messages: appended });
 }
+
+test("skips an oversized message by its size and caps the raw source fetched", async () => {
+  const raw = Buffer.from(
+    message(`
+From: Bob <bob@example.com>
+To: teo@example.com
+Subject: Small
+Message-ID: <small@example.com>
+Content-Type: text/plain; charset=utf-8
+
+Hello`),
+  );
+  const fetchedUids: number[] = [];
+  const maxLengths: number[] = [];
+  const client: MailClient = {
+    usable: true,
+    connect: async () => undefined,
+    mailboxOpen: async () => ({ uidValidity: 42n, uidNext: 3, exists: 2 }),
+    logout: async () => undefined,
+    fetch: async function* (range, query) {
+      if (query.size) {
+        yield { uid: 1, size: maxMessageBytes + 1 };
+        yield { uid: 2, size: raw.length };
+        return;
+      }
+      const uid = Number(range.split(":")[0]);
+      fetchedUids.push(uid);
+      maxLengths.push(
+        typeof query.source === "object" && query.source
+          ? (query.source.maxLength ?? 0)
+          : 0,
+      );
+      if (uid === 2) yield { uid, source: raw };
+    },
+  };
+  const connection: ImapConnection = {
+    host: "imap.example.test",
+    port: 993,
+    secure: true,
+    user: "teo@example.com",
+    password: "secret",
+    mailbox: "INBOX",
+  };
+  const result = await fetchNewMail(
+    connection,
+    { uidValidity: "42", lastUid: 0 },
+    { createClient: () => client },
+  );
+  expect(result.mails.map((mail) => mail.subject)).toEqual(["Small"]);
+  expect(result.state).toEqual({ uidValidity: "42", lastUid: 2 });
+  expect(fetchedUids).toEqual([2]);
+  expect(maxLengths).toEqual([maxMessageBytes]);
+});
 
 describe.skipIf(!enabled)("IMAP mailbox, on a real GreenMail server", () => {
   beforeAll(async () => {

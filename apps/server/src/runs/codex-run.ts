@@ -54,9 +54,10 @@ async function openThread(
     providerId: string;
     answer: string | undefined;
     mcp: RunMcp;
+    signal: AbortSignal;
   },
 ): Promise<Opened> {
-  const { file, providerId, answer, mcp } = input;
+  const { file, providerId, answer, mcp, signal } = input;
   const tools = cliToolSpecs(
     toolsOfRun(deps, job, { header: file.header, mcp: mcp.offered }),
   );
@@ -81,6 +82,7 @@ async function openThread(
           developerInstructions: prompt.instructions,
         },
         threadOpened,
+        { signal },
       )
       .catch(() => undefined);
     // A lost session starts again from a recap.
@@ -99,6 +101,7 @@ async function openThread(
       dynamicTools: tools.map((spec) => ({ type: "function", ...spec })),
     },
     threadOpened,
+    { signal },
   );
   return { threadId: started.thread.id, toolsKey, prompt };
 }
@@ -154,13 +157,14 @@ export async function runCodex(
     throw new AppError("NO_CODEX", "runs:errors.noCodex");
   }
   const { file, source, mcp } = await startRun(deps, job);
-  const link = await pool.acquire(source.id);
+  const link = await pool.acquire(source.id, signal);
   try {
     const opened = await openThread(deps, job, link, {
       file,
       providerId: source.id,
       answer,
       mcp,
+      signal,
     });
     // A temporary conversation is never resumed: it starts from a recap.
     if (!threadContext(deps.db, job.threadId).thread.temporary) {

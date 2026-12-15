@@ -3,11 +3,51 @@
 felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
 `docs/charpente.md` (décisions de fond) et `docs/tranches/<n>.md` (la tranche en cours).
 
+Ce fichier est **la seule source des règles** pour tous les agents : Claude Code, Codex,
+Antigravity, OpenCode. Chacun le lit (directement ou par `CLAUDE.md` et `GEMINI.md`, qui n'y
+ajoutent que ce qui est propre à leur outil). Une règle commune s'écrit ici, jamais dans le
+fichier d'un seul agent.
+
+## Plusieurs agents sur le même dépôt
+
+Teo peut faire travailler Claude Code, Codex et Antigravity en même temps sur cette machine.
+
+- **Un agent = un worktree** (`.worktrees/<sujet>`) sur sa propre branche. On ne travaille
+  jamais dans le dossier principal ni dans le worktree d'un autre agent ; avant de toucher un
+  fichier hors de son worktree, on vérifie qu'aucun autre agent ne s'en sert.
+- Les branches, PR, commits et poussées suivent la section Git, quel que soit l'agent.
+- **Rôles.** Claude Code orchestre les tranches (`CLAUDE.md`). Codex et Antigravity, ouverts
+  directement par Teo, travaillent comme lui sur une tâche hors tranche (branche
+  `<type>/<sujet>`, PR vers `dev`) ; lancés par Claude comme délégués, ils suivent la section
+  « Si tu es un agent délégué ».
+
+## Quand lancer les tests
+
+La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. Règle unique :
+**les tests tournent au commit et au push, par les hooks, pas après chaque modification.**
+
+| Moment | Ce qui tourne | Comment |
+|---|---|---|
+| Pendant le travail | **Rien d'automatique.** Au plus le fichier de test qu'on écrit ou corrige | `pnpm exec vitest run <chemin du test>` |
+| Fin de tâche d'un délégué (il ne commite pas) | Lint, types, tests touchés par ses changements | `pnpm check:changed` |
+| `git commit` | Biome sur les fichiers indexés, puis lint, types et tests liés aux fichiers indexés | hook `pre-commit`, automatique |
+| `git push` | `pnpm check` complet | hook `pre-push`, automatique |
+
+- Ne lance **ni `pnpm check` ni `pnpm test`** pour « vérifier » en cours de travail : le hook
+  de commit le fait. Un échec du hook se corrige, puis on recommite ; jamais `--no-verify`.
+- Les commandes lourdes (`pnpm check`, `check:changed`, `test`, `test:browser`, hooks) passent
+  par `scripts/serial.ts` : **une seule à la fois sur la machine**, tous worktrees et agents
+  confondus. Une seconde attend que la première finisse (« waiting… ») : on la laisse attendre,
+  on ne la tue pas et on n'en relance pas une autre.
+- Seule exception : relancer un fichier de test précis pour comprendre un échec.
+
 ## Langue
 
 - Identifiants, code, commentaires, routes du front, chemins de l’API, paramètres, valeurs
   d’énumérations, titres de tests, journaux : **anglais**.
-- Doc et messages de commit : **français**.
+- Messages de commit, titres et descriptions de pull request, notes de version, noms de
+  branche : **anglais**.
+- Doc du dépôt (`docs/`, ce fichier) : français.
 - Textes pour un humain ou un modèle (interface, erreurs, messages écrits dans le chat,
   consignes) : **jamais en dur dans le code**, toujours dans les catalogues de traduction,
   français d’abord puis chaque autre langue. Règles : `docs/i18n.md`.
@@ -38,8 +78,8 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
   de modèles, messages entre processus. Les types se dérivent des schémas (`z.infer`).
 - **Erreurs** : jamais avalées. Un `catch` relance, journalise avec contexte ou convertit en
   erreur typée (`AppError` avec un `code`). Les messages d'erreur disent quoi faire.
-- **Tailles** : 300 lignes max par fichier, 60 lignes max par fonction (vérifié par
-  `pnpm check`). Au-delà, découpe.
+- **Tailles** : 300 lignes de code max par fichier (comptées par Biome, sans les commentaires ni
+  les lignes vides), 60 lignes max par fonction (vérifié par `pnpm check`). Au-delà, découpe.
 - Pas de code mort, pas de `console.log` (utilise le logger), pas de `TODO` sans tranche.
 - Format et lint : **Biome**, bloquant.
 
@@ -61,8 +101,9 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 |---|---|
 | `pnpm install` | Installe les dépendances (pnpm, store partagé : peu de disque) |
 | `pnpm dev` | Serveur et front en mode développement |
-| `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tests. À lancer avant tout commit de fin de tâche |
-| `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
+| `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tous les tests. Lancé par le hook `pre-push` ; à la main, seulement avant une PR |
+| `pnpm check:changed` | Lint, types et seulement les tests touchés par les changements non commités. Fin de tâche d'un délégué |
+| `pnpm test` | Tests seuls (`vitest run`, 4 workers max, sérialisé par `scripts/serial.ts`) |
 | `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @felis/server exec playwright install chromium` |
 | `docker compose -f compose.build.yaml up --build` | L'instance complète, construite localement (`docker compose up` tire les images publiées) |
 | `pnpm test:live` | Vraie IA sur OpenCode Go, avec `FELIS_TEST_API_KEY` : consomme des crédits, seulement avec l’accord de Teo |
@@ -71,7 +112,8 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 
 ## Contraintes de la machine
 
-MacBook Air 8 Go : **jamais plus de deux compilations ou suites de tests lourdes en même temps**.
+MacBook Air 8 Go : **une seule suite de tests ou vérification complète à la fois** (garanti par
+`scripts/serial.ts`, voir « Quand lancer les tests »).
 Pas de `--watch` laissé ouvert. Supprime ce que tu crées et qui ne sert plus (builds, dossiers
 temporaires, images Docker).
 
@@ -93,11 +135,11 @@ temporaires, images Docker).
   Après fusion d'une PR dans `main` : supprimer la branche, localement et sur GitHub.
 
 **Pull requests** (modèle : `.github/pull_request_template.md`)
-- **Titre** : au format d'un commit (`type(portée): description en français`), vérifié par la CI.
+- **Titre** : au format d'un commit (`type(scope): description in English`), vérifié par la CI.
   C'est lui qui apparaît dans les notes de version : il décrit ce que l'utilisateur gagne ou
   corrige, pas le détail du code.
-- **Description** : résumé, pourquoi, changements, comment l'essayer, case `pnpm check`, et
-  « Notes de version » si une migration ou une rupture est à signaler. Une PR sans description
+- **Description**, en anglais : résumé, pourquoi, changements, comment l'essayer, case `pnpm check`, et
+  « Release notes » si une migration ou une rupture est à signaler. Une PR sans description
   n'est pas prête.
 - Une PR = un sujet. Au-delà de quelques centaines de lignes de changement hors tranche, on
   découpe.
@@ -112,21 +154,21 @@ générées depuis les commits).
   commit qui y entre** : tâche fusionnée, correction, retour de Teo, mise à jour de l'« État ».
 - `main` ne reçoit que la fusion d'une PR, avec l'accord de Teo.
 - Les branches de tâche ne sont pas poussées (elles vivent le temps d'une délégation).
-- Avant chaque push, `pnpm check` est passé ; aucun secret dans ce qui part.
+- Avant chaque push, `pnpm check` passe (hook `pre-push`) ; aucun secret dans ce qui part.
 
-**Commits** : [Conventional Commits](https://www.conventionalcommits.org/fr/), vérifiés par
+**Commits** : [Conventional Commits](https://www.conventionalcommits.org/), vérifiés par
 commitlint au `commit-msg`.
-- Format : `type(portée): description`. Types et portées en anglais, description **en français**,
-  à l'impératif, sans majuscule ni point final. Ex. : `feat(vault): chiffre les secrets au repos`.
+- Format : `type(portée): description`. Tout en **anglais**, description à l'impératif, sans
+  majuscule ni point final. Ex. : `feat(vault): encrypt secrets at rest`.
 - Types : `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
   `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
-- Corps facultatif : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
-- Hooks (lefthook) : `pre-commit` formate et lint les fichiers indexés (Biome) ;
-  `commit-msg` lance commitlint. `pnpm check` complet avant chaque fusion.
+- Corps facultatif, en anglais : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
+- Hooks (lefthook) : `pre-commit` formate les fichiers indexés (Biome) puis lance lint, types
+  et tests liés ; `commit-msg` lance commitlint ; `pre-push` lance `pnpm check` complet.
 
 **Délégués** : ils ne commitent pas. Ils laissent leurs changements dans le worktree ;
-l'orchestrateur relit, lance `pnpm check`, puis commite.
+l'orchestrateur relit puis commite (le hook vérifie).
 
 Jamais de `--no-verify`, de `push --force` ni de réécriture d'un historique déjà poussé.
 
@@ -153,6 +195,8 @@ Le disque est limité : **chaque agent nettoie ce qu'il crée dès que ça ne se
 
 - Reste **strictement** dans le périmètre de ta tâche. Si quelque chose manque ou te semble
   faux, arrête-toi et dis-le dans ta réponse au lieu d'improviser.
-- Termine par `pnpm check` et donne son résultat **réel**.
+- Ne lance aucun test pendant le travail, sauf le fichier de test que tu écris
+  (`pnpm exec vitest run <chemin>`). Termine par **une seule** `pnpm check:changed` et donne son
+  résultat **réel**.
 - Ta réponse finale : fichiers créés ou modifiés, dépendances ajoutées (et pourquoi), résultat
-  de `pnpm check`, points d'attention.
+  de `pnpm check:changed`, points d'attention.
