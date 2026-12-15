@@ -177,7 +177,7 @@ pnpm test:browser # full walkthrough in Chromium
 ```
 
 Repository rules (reuse before writing, file sizes, tests on real behavior, conventional
-commits in French) are in [AGENTS.md](AGENTS.md).
+commits in English) are in [AGENTS.md](AGENTS.md).
 
 ## License
 

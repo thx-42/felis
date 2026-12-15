@@ -179,7 +179,7 @@ pnpm test:browser # parcours complet dans Chromium
 ```
 
 Les règles du dépôt (réutiliser avant d'écrire, tailles de fichiers, tests sur du comportement
-réel, commits conventionnels en français) sont dans [AGENTS.md](../../AGENTS.md).
+réel, commits conventionnels en anglais) sont dans [AGENTS.md](../../AGENTS.md).
 
 ## Licence
 
