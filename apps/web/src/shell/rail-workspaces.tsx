@@ -12,7 +12,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties, MouseEvent } from "react";
+import { type CSSProperties, type MouseEvent, useState } from "react";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { cn } from "../lib/cn.ts";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
@@ -113,6 +113,22 @@ function WorkspaceTile({ workspace, active, unread, opener }: TileProps) {
   );
 }
 
+/** The workspaces in the order just dropped, any newcomer last. */
+function inOrder(
+  workspaces: readonly RailWorkspace[],
+  pending: readonly string[] | undefined,
+): readonly RailWorkspace[] {
+  if (pending === undefined) return workspaces;
+  const byId = new Map(
+    workspaces.map((workspace) => [workspace.id, workspace]),
+  );
+  const first = pending.flatMap((id) => byId.get(id) ?? []);
+  return [
+    ...first,
+    ...workspaces.filter((entry) => !pending.includes(entry.id)),
+  ];
+}
+
 /** The workspaces, in the order their human set by dragging them. */
 export function RailWorkspaces({
   workspaces,
@@ -130,16 +146,22 @@ export function RailWorkspaces({
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
   );
   const order = useWorkspaceOrder();
-  const ids = workspaces.map((workspace) => workspace.id);
+  // Set in the very event of the drop: the cache would tell a frame later,
+  // and the tiles would snap back before moving.
+  const [pending, setPending] = useState<string[] | undefined>(undefined);
+  const shown = inOrder(workspaces, pending);
+  const ids = shown.map((workspace) => workspace.id);
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     swallowNextClick();
     if (over === null || active.id === over.id) return;
-    order.mutate(moveId(ids, String(active.id), String(over.id)));
+    const next = moveId(ids, String(active.id), String(over.id));
+    setPending(next);
+    order.mutate(next, { onSettled: () => setPending(undefined) });
   };
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        {workspaces.map((workspace) => (
+        {shown.map((workspace) => (
           <WorkspaceTile
             key={workspace.id}
             workspace={workspace}
