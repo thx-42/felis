@@ -51,7 +51,7 @@
     "providers": "プロバイダー",
     "sensors": "センサー",
     "machines": "サーバーとマシン",
-    "mac": "このMac",
+    "mac": "このコンピューター",
     "voice": "音声",
     "updates": "アップデート",
     "messages": "メッセージ",
@@ -423,8 +423,8 @@
     }
   },
   "mac": {
-    "appVersion": "Mac 版 Felis {{version}}",
-    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "appVersion": "Felis {{version}}",
+    "system": "{{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "オンライン",
       "starting": "起動中…",
@@ -432,22 +432,22 @@
       "off": "未連携"
     },
     "link": {
-      "explanation": "この Mac を連携すると、エージェントがそのフォルダーで作業できるようになります。",
-      "button": "この Mac を連携",
+      "explanation": "この コンピューター を連携すると、エージェントがそのフォルダーで作業できるようになります。",
+      "button": "この コンピューター を連携",
       "linking": "連携しています…",
-      "notAdmin": "Mac を連携できるのはインスタンス管理者のみです。",
-      "failed": "この Mac を連携できませんでした。しばらくしてからもう一度お試しください。"
+      "notAdmin": "コンピューター を連携できるのはインスタンス管理者のみです。",
+      "failed": "この コンピューター を連携できませんでした。しばらくしてからもう一度お試しください。"
     },
     "folders": {
       "title": "フォルダー",
-      "intro": "フォルダーは分離されたボックスなしで、この Mac 上で直接実行されます。エージェントは実行前に承認を求めます（Supervised モード）。",
+      "intro": "フォルダーは分離されたボックスなしで、この コンピューター 上で直接実行されます。エージェントは実行前に承認を求めます（Supervised モード）。",
       "open": "フォルダーを開く",
       "drop": "ここにフォルダーをドロップして、エージェントに任せます",
       "notIsolated": "分離されていません",
       "openCode": "開く",
       "showInFinder": "Finderで表示",
       "remove": "削除",
-      "removeConfirm": "「{{name}}」をFelisから削除しますか？フォルダとそのファイルはこのMacに残ります。",
+      "removeConfirm": "「{{name}}」をFelisから削除しますか？フォルダとそのファイルはこのコンピューターに残ります。",
       "empty": "まだ預けられたフォルダはありません。",
       "pickFailed": "フォルダを選択できませんでした。しばらくしてからもう一度お試しください。",
       "attachFailed": "フォルダは選択されましたが、Felisに預けることができませんでした。",
@@ -468,7 +468,7 @@
       "openFailed": "システム設定を開けませんでした。"
     },
     "screen": {
-      "title": "このMacの画面",
+      "title": "このコンピューターの画面",
       "consent": "セッションごとに同意",
       "consentHint": "バナーを表示 · ⌃⌥⌘ . で停止",
       "withApp": "{{agent}} · {{app}}",
@@ -528,8 +528,8 @@
     },
     "listen": {
       "title": "読み上げ",
-      "mac": "Macの音声",
-      "macLine": "このMacにインストールされている音声",
+      "mac": "コンピューターの音声",
+      "macLine": "このコンピューターにインストールされている音声",
       "supertonic": "Supertonic 3",
       "supertonicLine": "自然な音声 · 31言語 · OpenRAIL-Mライセンス",
       "numbered": "音声{{n}}",
@@ -541,12 +541,12 @@
       "speed": "速度",
       "voicesHelp": "音声を追加：システム設定 › アクセシビリティ › 読み上げコンテンツ"
     },
-    "privacy": "音声と読み上げるテキストはこのMacに留まります。",
+    "privacy": "音声と読み上げるテキストはこのコンピューターに留まります。",
     "privacySent": "音声入力や読み上げの内容は{{names}}に送信されます。"
   },
   "about": {
     "install": {
-      "title": "別の Mac にインストール",
+      "title": "別の コンピューター にインストール",
       "appleSilicon": "Apple Silicon Mac 用をダウンロード",
       "intel": "Intel Mac 用をダウンロード",
       "firstOpen": "ファイルを開いて Felis をアプリケーションフォルダにドラッグします。初回起動時に macOS が確認を求めます: システム設定 › プライバシーとセキュリティ › このまま開く。"

@@ -65,7 +65,7 @@ function fakeBridge(initial: ThisMac) {
     thisMac: async () => current,
     link: async () => {
       links += 1;
-      publish(mac({ machineId: "m1", node: "running" }));
+      publish({ ...current, machineId: "m1", node: "running" });
       return current;
     },
     attachFolder: async (_ticket, projectId) => {
@@ -150,24 +150,27 @@ async function waitFor(check: () => boolean): Promise<void> {
   );
 }
 
-test("an unlinked Mac can be linked, then shows its folders", async () => {
-  const fake = fakeBridge(mac());
-  window.felisDesktop = fake.bridge;
-  const root = await show(
-    <ThisMacPanel
-      workspaceId="w1"
-      createProject={unusableProject}
-      deleteProject={async () => undefined}
-      startProject={async () => undefined}
-      onOpenProject={() => undefined}
-    />,
+test("Linux links folders without offering macOS permissions", async () => {
+  const fake = fakeBridge(
+    mac({
+      system: {
+        platform: "linux",
+        version: "6.8",
+        arch: "x64",
+        memoryBytes: 8 * gibibyte,
+      },
+    }),
   );
-  await waitFor(() => buttons(root, "Relier ce Mac").length === 1);
+  window.felisDesktop = fake.bridge;
+  const root = await show(panel());
+  await waitFor(() => buttons(root, "Relier cet ordinateur").length === 1);
   await act(async () => {
-    buttons(root, "Relier ce Mac")[0]?.click();
+    buttons(root, "Relier cet ordinateur")[0]?.click();
   });
   await waitFor(() => root.textContent?.includes("Dossiers") ?? false);
   expect(fake.linked()).toBe(1);
+  expect(root.textContent).toContain("Linux 6.8");
+  expect(root.textContent).not.toContain("Enregistrement de l’écran");
 });
 
 test("a linked Mac lists the name and path of each folder", async () => {

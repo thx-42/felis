@@ -7,16 +7,20 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const [bundle, archive] = process.argv.slice(2);
-if (bundle === undefined || archive === undefined) {
+const linux = process.platform === "linux";
+if (bundle === undefined || (!linux && archive === undefined)) {
   throw new Error("Give the built app, then the server's archive.");
 }
 const root = mkdtempSync(join(tmpdir(), "felis-check-"));
-execFileSync("tar", ["-xzf", archive, "-C", root]);
+if (archive) execFileSync("tar", ["-xzf", archive, "-C", root]);
+const runtime = linux ? join(resolve(bundle), "resources", "server") : root;
 const address = "127.0.0.1:18799";
 let output = "";
 const server = spawn(
-  join(resolve(bundle), "Contents", "MacOS", "Felis"),
-  [join(root, "apps", "server", "src", "main.ts")],
+  linux
+    ? join(resolve(bundle), "felis")
+    : join(resolve(bundle), "Contents", "MacOS", "Felis"),
+  [join(runtime, "apps", "server", "src", "main.ts")],
   {
     env: {
       ...process.env,
@@ -25,7 +29,7 @@ const server = spawn(
       FELIS_LISTEN: address,
       FELIS_ORIGIN: `http://${address}`,
       FELIS_DATA_DIR: join(root, "data"),
-      FELIS_WEB_DIR: join(root, "apps", "web", "dist"),
+      FELIS_WEB_DIR: join(runtime, "apps", "web", "dist"),
       FELIS_MCP_REGISTRY_URL: "",
       FELIS_RELEASES_URL: "",
     },
@@ -43,7 +47,7 @@ async function answers(): Promise<boolean> {
     const health = await fetch(`http://${address}/api/health`).catch(
       () => undefined,
     );
-    if (health?.ok) return true;
+    if (health?.ok) return (await fetch(`http://${address}/`)).ok;
     await new Promise((done) => setTimeout(done, 500));
   }
   return false;

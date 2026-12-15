@@ -22,7 +22,7 @@ function shortMenu(actions: Actions, current: string | undefined): Menu {
     {
       label: t("tray.settings"),
       accelerator: "CommandOrControl+,",
-      enabled: current !== undefined,
+      enabled: process.platform === "linux" || current !== undefined,
       click: () => actions.go("/settings"),
     },
     {
@@ -50,7 +50,10 @@ export function installTray(
     panel.hide();
     created.popUpContextMenu(shortMenu(actions, host()));
   };
-  created.on("click", () => panel.toggle(created.getBounds()));
+  if (process.platform === "linux") {
+    created.setContextMenu(shortMenu(actions, host()));
+    created.on("click", actions.open);
+  } else created.on("click", () => panel.toggle(created.getBounds()));
   created.on("right-click", menu);
   return {
     menu,
@@ -58,7 +61,7 @@ export function installTray(
     /** What waits for an answer, and the agents at work. */
     show: (waiting: number, working: number) => {
       mood.set(waiting > 0 ? "asking" : working > 0 ? "working" : "calm");
-      if (created.isDestroyed()) return;
+      if (created.isDestroyed() || process.platform === "linux") return;
       created.setTitle(waiting > 0 ? String(waiting) : "", {
         fontType: "monospacedDigit",
       });

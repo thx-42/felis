@@ -74,7 +74,7 @@ const bridge: FelisDesktop = {
     ipcRenderer.on(bridgeChannels.voiceChanged, relay);
     return () => ipcRenderer.removeListener(bridgeChannels.voiceChanged, relay);
   },
-  update: () => call(updateStateSchema, bridgeChannels.update),
+  update: (check) => call(updateStateSchema, bridgeChannels.update, check),
   restartToUpdate: async () => {
     await call(z.unknown(), bridgeChannels.restartToUpdate);
   },

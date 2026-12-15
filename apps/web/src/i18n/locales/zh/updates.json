@@ -43,7 +43,7 @@
     "pinned": "版本已被 FELIS_TAG 固定：移除后即可接收更新。",
     "unmanaged": "此实例不会自行更新：请按安装时的方式更新。",
     "channel": "更新通道",
-    "channelApp": "Mac 应用的更新通道",
+    "channelApp": "应用的更新通道",
     "channels": {
       "stable": "稳定版",
       "nightly": "Nightly"

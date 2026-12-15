@@ -1,7 +1,7 @@
 name: Release
 
 # On a version tag (v0.4.0), packs felis-node for macOS and Linux, builds the
-# Mac app and the Docker images, and attaches everything to a GitHub release, with the signed
+# Mac and Linux apps and the Docker images, and attaches everything to a GitHub release, with the signed
 # manifest instances update themselves from (D-237). Runners are free for a public repository.
 # Nightly on main dispatches this workflow on dev and does the same for a nightly pre-release, once its checks pass (D-251).
 on:
@@ -30,6 +30,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       build: ${{ steps.candidate.outputs.build }}
+      public_key: ${{ steps.key.outputs.public_key }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -64,6 +65,16 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - id: key
+        if: steps.version.outputs.version
+        env:
+          FELIS_UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
+            key="$(node apps/desktop/scripts/sign-update.ts --public)"
+            echo "public_key=$(printf '%s' "$key" | base64 -w0)" >> "$GITHUB_OUTPUT"
+          fi
+
   verify:
     needs: version
     if: inputs.nightly && needs.version.outputs.build == 'true'
@@ -96,6 +107,14 @@ jobs:
           name: felis-node-${{ matrix.os }}
           path: dist/release/*
           if-no-files-found: error
+
+  linux-app:
+    needs: [version, verify, images]
+    if: "!failure() && !cancelled() && needs.version.outputs.build == 'true'"
+    uses: ./.github/workflows/linux-app.yml
+    with:
+      public_key: ${{ needs.version.outputs.public_key }}
+      version: ${{ needs.version.outputs.version || '0.0.0' }}
 
   # The Mac app (D-199): a .dmg to install, a .zip and its signature for updates.
   mac-app:
@@ -198,7 +217,7 @@ jobs:
   publish:
     # `verify` is skipped on a tag, already checked by its pull request.
     if: "!failure() && !cancelled() && needs.version.outputs.version != ''"
-    needs: [pack, mac-app, version, images, verify]
+    needs: [pack, mac-app, linux-app, version, images, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -232,7 +251,7 @@ jobs:
         run: |
           if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
             node scripts/update-manifest.ts "$VERSION" "$(cat dist/digests/felis)" \
-              "$(cat dist/digests/felis-computer)" dist/release/felis-update.json
+              "$(cat dist/digests/felis-computer)" dist/release/felis-update.json dist/release/felis-linux-x64.AppImage
             node apps/desktop/scripts/sign-update.ts dist/release/felis-update.json
           fi
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3

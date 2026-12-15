@@ -4,16 +4,16 @@
     "secure": "Sichere Verbindung",
     "syncing": "Deine Spaces werden synchronisiert",
     "reconnecting": "Verbindung zu {{host}} wird wiederhergestellt",
-    "reconnectingLocal": "Verbindung zu Felis auf diesem Mac wird wiederhergestellt",
+    "reconnectingLocal": "Verbindung zu Felis auf diesem Computer wird wiederhergestellt",
     "ready": "Bereit",
-    "startingLocal": "Felis wird auf diesem Mac gestartet",
+    "startingLocal": "Felis wird auf diesem Computer gestartet",
     "account": "Dein Konto wird vorbereitet",
     "downloading": "Felis wird heruntergeladen · {{done}} von {{total}} MB",
     "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB",
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "Deine Agents, deine Instanz, auf diesem Mac.",
+    "tagline": "Deine Agents, deine Instanz, auf diesem Computer.",
     "title": "Verbinde deine Instanz",
     "hint": "Die Adresse, unter der du Felis im Browser öffnest.",
     "label": "Adresse",
@@ -21,15 +21,15 @@
     "found": "Felis gefunden",
     "checking": "Wird geprüft…",
     "continue": "Weiter",
-    "recent": "Auf diesem Mac bereits verwendet",
+    "recent": "Auf diesem Computer bereits verwendet",
     "signedIn": "Angemeldet",
     "signedOut": "Erneut anmelden",
     "noInstance": "Noch keine Instanz?",
     "install": "Felis auf einem Server installieren",
     "or": "oder",
-    "local": "Felis auf diesem Mac verwenden",
+    "local": "Felis auf diesem Computer verwenden",
     "localHint": "Kein Server: Die App führt Felis selbst aus.",
-    "localName": "Dieser Mac"
+    "localName": "Dieser Computer"
   },
   "code": {
     "title": "Im Browser bestätigen",
@@ -60,18 +60,22 @@
     }
   },
   "errors": {
+    "keyring": "Entsperre den Schlüsselbund und starte Felis für den lokalen Betrieb neu.",
     "empty": "Gib die Adresse deiner Instanz ein.",
     "invalid": "Das sieht nicht wie eine Webadresse aus.",
-    "insecure": "Verwende https: Die App verbindet sich nur mit diesem Mac oder dem lokalen Netzwerk über http.",
+    "insecure": "Verwende https: Die App verbindet sich nur mit diesem Computer oder dem lokalen Netzwerk über http.",
     "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe, ob sie stimmt und die Instanz läuft.",
     "not-felis": "Unter dieser Adresse antwortet keine Felis-Instanz.",
     "denied": "Die Verbindung wurde im Browser abgelehnt.",
     "expired": "Der Code ist abgelaufen. Starte die Verbindung erneut.",
     "cancelled": "Verbindung abgebrochen.",
     "signedOut": "Deine Sitzung auf {{host}} ist beendet. Melde dich erneut an.",
-    "local": "Felis konnte auf diesem Mac nicht gestartet werden. Versuche es gleich noch einmal."
+    "local": "Felis konnte auf diesem Computer nicht gestartet werden. Versuche es gleich noch einmal."
   },
   "titlebar": {
+    "menu": "Felis-Menü",
+    "minimize": "Minimieren",
+    "zoom": "Maximieren oder wiederherstellen",
     "local": "Lokal",
     "cloud": "Cloud",
     "online": "Verbunden",

@@ -3791,3 +3791,31 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 - Les images de base (`node:26-slim`, `debian:13-slim`) sont épinglées par `tag@sha256` ;
   Dependabot propose chaque mois, vers `dev`, la nouvelle empreinte et celle des GitHub Actions
   épinglées par SHA. Sans cette mise à jour, l’épinglage figerait les correctifs de sécurité.
+
+## D-258 — Client Linux x64 en AppImage
+
+- L’AppImage embarque le serveur, ses dépendances et le front en lecture seule.
+  Le même processus auxiliaire que sur Mac sert l’instance sur la boucle locale.
+  Les données persistent dans le profil utilisateur. Une instance distante reste possible.
+- Le mode local exige un trousseau sécurisé pour le mot de passe du compte. Sans trousseau,
+  la connexion distante reste possible et seule l’adresse est mémorisée.
+- Dossiers choisis, dictée, liaison de la machine et démarrage à la connexion (XDG)
+  reprennent le parcours du Mac. Fermer masque la fenêtre, quitter arrête les processus.
+  Le contrôle d’écran et les autorisations macOS restent désactivés. Les publications
+  embarquent la clé publique des mises à jour. Le manifeste signé lie chaque version à
+  l’empreinte SHA-256 de son AppImage. Après téléchargement, Felis vérifie le fichier
+  puis sa copie dans un dossier privé à côté de l’exécutable avant d’arrêter le serveur.
+  Le remplacement conserve le nom et le chemin. En cas d’échec au redémarrage, le script
+  restaure le fichier précédent et les données locales (D-237). Le dossier doit être
+  accessible en écriture. En mode automatique à la fermeture, seul le manifeste signé
+  est enregistré à côté du téléchargement. Au lancement suivant, l’ancienne version
+  vérifie à nouveau la signature et le fichier, puis supervise le remplacement.
+  L’association locale et les dossiers choisis persistent même si le port change.
+  Les builds sans clé (dont les PR) restent à remplacer à la main.
+- Les publications embarquent les empreintes des images Docker du même build. Sans ces
+  empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
+- Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
+  pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
+  lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
+  `pnpm --filter @felis/desktop run package:linux` depuis la racine.
+  Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.

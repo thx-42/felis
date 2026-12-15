@@ -45,7 +45,7 @@
     "pinned": "Version figée par FELIS_TAG : retire-la pour recevoir les mises à jour.",
     "unmanaged": "Cette instance ne se met pas à jour toute seule : mets-la à jour comme tu l’as installée.",
     "channel": "Canal",
-    "channelApp": "Canal de l’app Mac",
+    "channelApp": "Canal de l’app",
     "channels": {
       "stable": "Stable",
       "nightly": "Nightly"

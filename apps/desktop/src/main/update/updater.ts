@@ -1,9 +1,7 @@
 import { execFile } from "node:child_process";
-import { createWriteStream, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { Readable, Transform } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import {
   type Channel,
@@ -17,6 +15,13 @@ import { z } from "zod";
 import { installRuntime, saveRuntimeImages } from "../local-runtime.ts";
 import type { LocalServer } from "../local-server.ts";
 import { logger } from "../log.ts";
+import {
+  appImagePath,
+  checkImage,
+  deferImage,
+  stageImage,
+} from "./appimage.ts";
+import { download } from "./download.ts";
 import { updateKey } from "./key.ts";
 import { latestUpdate, type Update } from "./release.ts";
 import { replaceApp } from "./replacement.ts";
@@ -25,42 +30,10 @@ import { signedByUs } from "./verify.ts";
 const run = promisify(execFile);
 const firstCheckMs = 30_000;
 const everyMs = 6 * 60 * 60_000;
-const downloadWithinMs = 30 * 60_000;
-const maxDownloadBytes = 2_000_000_000;
 const settingsSchema = z.object({
   auto: z.boolean().default(true),
   channel: channelSchema.optional(),
 });
-
-async function download(url: string, path: string): Promise<void> {
-  const response = await fetch(url, {
-    headers: { "user-agent": "felis-desktop" },
-    signal: AbortSignal.timeout(downloadWithinMs),
-  });
-  if (!response.ok || response.body === null) {
-    throw new Error(`HTTP ${response.status} for ${url}`);
-  }
-  const total = Number(response.headers.get("content-length") ?? 0);
-  if (total > maxDownloadBytes) {
-    throw new Error(`the file at ${url} is too large`);
-  }
-  let done = 0;
-  const count = new Transform({
-    transform(chunk: Buffer, _encoding, next) {
-      done += chunk.length;
-      if (done > maxDownloadBytes) {
-        next(new Error("the downloaded file is too large"));
-        return;
-      }
-      next(null, chunk);
-    },
-  });
-  await pipeline(
-    Readable.fromWeb(response.body),
-    count,
-    createWriteStream(path),
-  );
-}
 
 /** The choices a settings file holds: the app's own, or its instance's. */
 async function settingsIn(file: string) {
@@ -82,7 +55,9 @@ type Deps = {
 /** Updates from our GitHub releases, checked before anything is installed (D-199). */
 export class Updater {
   readonly #dir: string;
-  readonly #key = updateKey();
+  readonly #image = appImagePath();
+  readonly #key =
+    process.platform === "linux" && !this.#image ? undefined : updateKey();
   readonly #deps: Deps;
   #auto = true;
   #channel: Channel | undefined;
@@ -197,6 +172,7 @@ export class Updater {
     const channel = await this.#followed();
     const update = await latestUpdate(app.getVersion(), process.arch, key, {
       channel,
+      linux: this.#image !== undefined,
     });
     const known = this.#next;
     if (update === undefined) return;
@@ -206,7 +182,7 @@ export class Updater {
     this.#changed();
     try {
       const staged = await this.#fetchAndCheck(update, key);
-      await this.#fetchServer(update, key);
+      if (update.serverUrl) await this.#fetchServer(update, key);
       // Another channel may have been chosen meanwhile: this one is dropped.
       if (this.#next !== next) return;
       this.#staged = staged;
@@ -225,6 +201,12 @@ export class Updater {
     const folder = join(this.#dir, update.version);
     await rm(folder, { recursive: true, force: true });
     await mkdir(folder, { recursive: true });
+    if (update.linuxX64) {
+      const file = join(folder, "felis.AppImage");
+      await download(update.appUrl, file);
+      await checkImage(file, update.linuxX64);
+      return file;
+    }
     const archive = join(folder, "felis.zip");
     await download(update.appUrl, archive);
     await download(`${update.appUrl}.sig`, `${archive}.sig`);
@@ -240,7 +222,7 @@ export class Updater {
   /** The server of this Mac's instance, so that the restart waits for nothing. */
   async #fetchServer(update: Update, key: string): Promise<void> {
     const { settings, runtimes } = this.#deps.local.files;
-    if (!existsSync(settings)) return;
+    if (!existsSync(settings) || !update.serverUrl) return;
     const source = {
       archiveUrl: update.serverUrl,
       signatureUrl: `${update.serverUrl}.sig`,
@@ -255,21 +237,30 @@ export class Updater {
     await saveRuntimeImages(root, update.images);
   }
 
-  /** Puts the checked version in place as the app quits, then opens it or not. */
-  async install(relaunch: boolean): Promise<void> {
+  async onQuit(): Promise<void> {
+    if (!(await this.installsAlone())) return;
+    if (this.#image)
+      return deferImage(this.#dir, this.#image, this.#next?.proof);
+    await this.prepare(false);
+  }
+
+  /** Complete fallible staging before acknowledging the server's install request. */
+  async prepare(relaunch: boolean) {
     const next = this.#staged;
-    const version = this.#next?.version;
-    if (next === undefined || version === undefined) return;
-    if (this.#next?.state !== "ready") return;
-    const bundle = resolve(app.getPath("exe"), "..", "..", "..");
-    if (!bundle.endsWith(".app")) return;
-    // Its data is copied once nothing writes there any more.
-    await this.#deps.local.stopped();
+    const update = this.#next;
+    if (!next || update?.state !== "ready") throw new Error("No update ready");
+    const bundle = this.#image ?? resolve(app.getPath("exe"), "..", "..", "..");
+    if (!this.#image && !bundle.endsWith(".app"))
+      throw new Error("Missing app bundle");
+    const staged = this.#image
+      ? await stageImage(bundle, next, update.linuxX64)
+      : next;
+    // The script waits for exit. The will-quit handler stops the local server.
     await replaceApp(this.#dir, {
-      version,
+      version: update.version,
       from: app.getVersion(),
       app: bundle,
-      next,
+      next: staged,
       data: this.#deps.local.files.data,
       reopen: !relaunch ? "no" : this.#deps.isVisible() ? "yes" : "hidden",
     });

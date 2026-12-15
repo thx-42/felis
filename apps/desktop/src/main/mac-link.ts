@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { chmod, mkdir, readFile, writeFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { chmod, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { arch, hostname, type as osType, release } from "node:os";
 import { join } from "node:path";
 import { devicePairedSchema, machinePairingSchema } from "@felis/shared";
@@ -26,6 +27,16 @@ export class LinkError extends Error {
 export function macDir(userData: string, origin: string): string {
   const key = createHash("sha256").update(origin).digest("hex").slice(0, 16);
   return join(userData, "macs", key);
+}
+
+/** Keep local pairing independent of the listening port, including older installs. */
+export const localMacDir = (userData: string) =>
+  join(userData, "macs", "local");
+
+export async function migrateLocalLink(userData: string, origin: string) {
+  const local = localMacDir(userData);
+  const old = macDir(userData, origin);
+  if (!existsSync(local) && existsSync(old)) await rename(old, local);
 }
 
 export const macFiles = (dir: string) => ({

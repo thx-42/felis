@@ -6,6 +6,7 @@ import { logger } from "./log.ts";
 
 /** The name macOS shows for this computer, such as "MacBook Air de Camille". */
 async function macName(): Promise<string> {
+  if (process.platform === "linux") return hostname();
   try {
     const { stdout } = await promisify(execFile)("scutil", [
       "--get",

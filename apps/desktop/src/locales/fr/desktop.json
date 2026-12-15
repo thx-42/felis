@@ -4,16 +4,16 @@
     "secure": "Connexion sécurisée",
     "syncing": "Synchronisation de tes espaces",
     "reconnecting": "Reconnexion à {{host}}",
-    "reconnectingLocal": "Reconnexion à Felis sur ce Mac",
+    "reconnectingLocal": "Reconnexion à Felis sur cet ordinateur",
     "ready": "Prêt",
-    "startingLocal": "Démarrage de Felis sur ce Mac",
+    "startingLocal": "Démarrage de Felis sur cet ordinateur",
     "account": "Préparation de ton compte",
     "downloading": "Téléchargement de Felis · {{done}} sur {{total}} Mo",
     "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo",
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "Tes agents, ton instance, sur ce Mac.",
+    "tagline": "Tes agents, ton instance, sur cet ordinateur.",
     "title": "Connecte ton instance",
     "hint": "L’adresse où tu ouvres Felis dans ton navigateur.",
     "label": "Adresse",
@@ -21,15 +21,15 @@
     "found": "Felis trouvé",
     "checking": "Vérification…",
     "continue": "Continuer",
-    "recent": "Déjà utilisées sur ce Mac",
+    "recent": "Déjà utilisées sur cet ordinateur",
     "signedIn": "Connectée",
     "signedOut": "À reconnecter",
     "noInstance": "Pas encore d’instance ?",
     "install": "Installer Felis sur un serveur",
     "or": "ou",
-    "local": "Utiliser Felis sur ce Mac",
+    "local": "Utiliser Felis sur cet ordinateur",
     "localHint": "Sans serveur : l’app fait tourner Felis elle-même.",
-    "localName": "Ce Mac"
+    "localName": "Cet ordinateur"
   },
   "code": {
     "title": "Approuve dans ton navigateur",
@@ -60,18 +60,22 @@
     }
   },
   "errors": {
+    "keyring": "Déverrouille le trousseau de ton bureau puis relance Felis pour démarrer en local.",
     "empty": "Écris l’adresse de ton instance.",
     "invalid": "Cette adresse ne ressemble pas à une adresse web.",
-    "insecure": "Utilise https : l’app ne se connecte en http qu’à ce Mac ou au réseau local.",
+    "insecure": "Utilise https : l’app ne se connecte en http qu’à cet ordinateur ou au réseau local.",
     "unreachable": "Impossible de joindre cette adresse. Vérifie qu’elle est juste et que l’instance tourne.",
     "not-felis": "Aucune instance Felis ne répond à cette adresse.",
     "denied": "La connexion a été refusée dans le navigateur.",
     "expired": "Le code a expiré. Recommence la connexion.",
     "cancelled": "Connexion annulée.",
     "signedOut": "Ta session sur {{host}} a pris fin. Reconnecte-toi.",
-    "local": "Felis n’a pas pu démarrer sur ce Mac. Réessaie dans un instant."
+    "local": "Felis n’a pas pu démarrer sur cet ordinateur. Réessaie dans un instant."
   },
   "titlebar": {
+    "menu": "Menu de Felis",
+    "minimize": "Réduire",
+    "zoom": "Agrandir ou restaurer",
     "local": "Local",
     "cloud": "Cloud",
     "online": "Connecté",

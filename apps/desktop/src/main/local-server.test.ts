@@ -4,6 +4,7 @@ import { createServer, type Server } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { localMacDir, macDir, macFiles } from "./mac-link.ts";
 
 type FakeProcess = EventEmitter & {
   pid: number;
@@ -114,9 +115,18 @@ test("a stored busy port is replaced by a new free port", async () => {
     join(localDir, "local.json"),
     JSON.stringify({ port: address.port }),
   );
+  const old = macFiles(macDir(dir, `http://localhost:${address.port}`));
+  await mkdir(old.projects, { recursive: true });
+  await writeFile(old.token, "paired");
+  await writeFile(old.folders, "[]");
+  await writeFile(join(old.projects, "work"), "kept");
   const local = new LocalServer(localDir);
   const origin = await local.start();
   expect(origin).not.toBe(`http://localhost:${address.port}`);
+  const files = macFiles(localMacDir(dir));
+  expect(await readFile(files.token, "utf8")).toBe("paired");
+  expect(await readFile(files.folders, "utf8")).toBe("[]");
+  expect(await readFile(join(files.projects, "work"), "utf8")).toBe("kept");
   const saved = JSON.parse(
     await readFile(join(localDir, "local.json"), "utf8"),
   ) as { port: number };

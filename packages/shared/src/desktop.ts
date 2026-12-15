@@ -40,6 +40,7 @@ export const thisMacSchema = z.object({
   appVersion: z.string(),
   computerName: z.string(),
   system: z.object({
+    platform: z.enum(["linux", "darwin"]).optional(),
     /** macOS's version, such as `27.2`. */
     version: z.string(),
     arch: z.string(),
@@ -179,7 +180,7 @@ export type FelisDesktop = {
     options: { speaker: number; speed: number; language: string },
   ): Promise<SpokenAudio>;
   onVoice(listener: (models: VoiceModels) => void): () => void;
-  update(): Promise<UpdateState>;
+  update(check?: boolean): Promise<UpdateState>;
   /** Installs the ready update and restarts the app. */
   restartToUpdate(): Promise<void>;
   setAutoUpdate(auto: boolean): Promise<UpdateState>;

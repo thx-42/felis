@@ -29,6 +29,7 @@ export const highlightSchema = z.object({
 export const updateManifestSchema = z.object({
   version: versionSchema,
   images: z.object({ felis: digestSchema, computer: digestSchema }),
+  linuxX64: digestSchema.optional(),
   highlights: z.array(highlightSchema).max(5),
 });
 

@@ -7,7 +7,7 @@ function picture(name: string) {
   const image = nativeImage.createFromPath(
     join(import.meta.dirname, "..", "assets", name),
   );
-  image.setTemplateImage(true);
+  if (process.platform === "darwin") image.setTemplateImage(true);
   return image;
 }
 

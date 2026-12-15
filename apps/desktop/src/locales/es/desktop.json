@@ -4,16 +4,16 @@
     "secure": "Conexión segura",
     "syncing": "Sincronizando tus espacios",
     "reconnecting": "Reconectando con {{host}}",
-    "reconnectingLocal": "Reconectando con Felis en este Mac",
+    "reconnectingLocal": "Reconectando con Felis en este equipo",
     "ready": "Listo",
-    "startingLocal": "Iniciando Felis en este Mac",
+    "startingLocal": "Iniciando Felis en este equipo",
     "account": "Preparando tu cuenta",
     "downloading": "Descargando Felis · {{done}} de {{total}} MB",
     "downloadingNoSize": "Descargando Felis · {{done}} MB",
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "Tus agentes, tu instancia, en este Mac.",
+    "tagline": "Tus agentes, tu instancia, en este equipo.",
     "title": "Conecta tu instancia",
     "hint": "La dirección donde abres Felis en tu navegador.",
     "label": "Dirección",
@@ -21,15 +21,15 @@
     "found": "Felis encontrado",
     "checking": "Comprobando…",
     "continue": "Continuar",
-    "recent": "Ya usado en este Mac",
+    "recent": "Ya usado en este equipo",
     "signedIn": "Sesión iniciada",
     "signedOut": "Inicia sesión de nuevo",
     "noInstance": "¿Aún no tienes una instancia?",
     "install": "Instala Felis en un servidor",
     "or": "o",
-    "local": "Usa Felis en este Mac",
+    "local": "Usa Felis en este equipo",
     "localHint": "Sin servidor: la app ejecuta Felis por sí misma.",
-    "localName": "Este Mac"
+    "localName": "Este equipo"
   },
   "code": {
     "title": "Aprueba en tu navegador",
@@ -60,18 +60,22 @@
     }
   },
   "errors": {
+    "keyring": "Desbloquea el llavero del escritorio y reinicia Felis para usarlo en local.",
     "empty": "Escribe la dirección de tu instancia.",
     "invalid": "Esto no parece una dirección web.",
-    "insecure": "Usa https: la app solo se conecta por http a este Mac o a la red local.",
+    "insecure": "Usa https: la app solo se conecta por http a este equipo o a la red local.",
     "unreachable": "No se puede acceder a esta dirección. Comprueba que sea correcta y que la instancia esté en marcha.",
     "not-felis": "Ninguna instancia de Felis responde en esta dirección.",
     "denied": "La conexión se rechazó en el navegador.",
     "expired": "El código caducó. Inicia la conexión de nuevo.",
     "cancelled": "Conexión cancelada.",
     "signedOut": "Tu sesión en {{host}} ha finalizado. Inicia sesión de nuevo.",
-    "local": "Felis no se pudo iniciar en este Mac. Inténtalo de nuevo en un momento."
+    "local": "Felis no se pudo iniciar en este equipo. Inténtalo de nuevo en un momento."
   },
   "titlebar": {
+    "menu": "Menú de Felis",
+    "minimize": "Minimizar",
+    "zoom": "Maximizar o restaurar",
     "local": "Local",
     "cloud": "Nube",
     "online": "Conectado",

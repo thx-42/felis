@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type UpdateOutcome, versionSchema } from "@felis/shared";
 import { z } from "zod";
 import { replaceScript } from "./replace-script.ts";
@@ -9,16 +9,24 @@ import { replaceScript } from "./replace-script.ts";
 /** How long the new version has to say it works, in seconds. */
 const patience = 180;
 
-const replacementSchema = z.object({
-  version: versionSchema,
-  from: versionSchema,
-  /** The installed bundle, and the checked one that takes its place. */
-  app: z.string().endsWith(".app"),
-  next: z.string().endsWith(".app"),
-  /** This Mac's own instance: copied first, given back if the version fails. */
-  data: z.string(),
-  reopen: z.enum(["yes", "hidden", "no"]),
-});
+const replacementSchema = z
+  .object({
+    version: versionSchema,
+    from: versionSchema,
+    /** The installed bundle, and the checked one that takes its place. */
+    app: z.string().startsWith("/"),
+    next: z
+      .string()
+      .regex(/(\.app|\/\.felis-update-[a-zA-Z0-9]+\/next\.AppImage)$/),
+    /** This Mac's own instance: copied first, given back if the version fails. */
+    data: z.string().startsWith("/"),
+    reopen: z.enum(["yes", "hidden", "no"]),
+  })
+  .refine(({ app, next }) =>
+    next.endsWith(".AppImage")
+      ? dirname(app) === dirname(dirname(next))
+      : app.endsWith(".app"),
+  );
 export type Replacement = z.infer<typeof replacementSchema>;
 type Phase = "restart" | "quit" | "watch";
 
@@ -38,10 +46,21 @@ async function launch(
 ): Promise<void> {
   const { script } = filesIn(work);
   await writeFile(script, replaceScript);
+  const linux = replacement.next.endsWith(".AppImage");
+  const session = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) =>
+      /^(DISPLAY|WAYLAND_DISPLAY|XAUTHORITY|DBUS_SESSION_BUS_ADDRESS|LANG|LANGUAGE|LC_.*|XDG_.*|USER|SHELL|DESKTOP_SESSION|KDE_.*|SSH_AUTH_SOCK)$/.test(
+        name,
+      ),
+    ),
+  );
   const child = spawn("/bin/sh", [script, phase], {
     detached: true,
+    cwd: work,
     stdio: "ignore",
     env: {
+      ...(linux ? session : {}),
+      APPIMAGE_UPDATE: linux ? "yes" : "no",
       PATH: process.env.PATH ?? "/usr/bin:/bin",
       HOME: process.env.HOME ?? "",
       WORK: work,

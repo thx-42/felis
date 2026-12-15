@@ -51,7 +51,7 @@
     "providers": "提供商",
     "sensors": "传感器",
     "machines": "服务器与机器",
-    "mac": "这台 Mac",
+    "mac": "这台 设备",
     "voice": "语音",
     "updates": "更新",
     "messages": "消息",
@@ -423,8 +423,8 @@
     }
   },
   "mac": {
-    "appVersion": "Mac 版 Felis {{version}}",
-    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "appVersion": "Felis {{version}}",
+    "system": "{{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "在线",
       "starting": "正在启动…",
@@ -432,22 +432,22 @@
       "off": "未关联"
     },
     "link": {
-      "explanation": "关联此 Mac 后，智能体即可在其文件夹中工作。",
-      "button": "关联此 Mac",
+      "explanation": "关联此 设备 后，智能体即可在其文件夹中工作。",
+      "button": "关联此 设备",
       "linking": "正在关联…",
-      "notAdmin": "只有实例管理员可以关联 Mac。",
-      "failed": "无法关联此 Mac。请稍后重试。"
+      "notAdmin": "只有实例管理员可以关联 设备。",
+      "failed": "无法关联此 设备。请稍后重试。"
     },
     "folders": {
       "title": "文件夹",
-      "intro": "您的文件夹直接在此 Mac 上运行，没有隔离环境。智能体在操作前会征求您的批准（监督模式）。",
+      "intro": "您的文件夹直接在此 设备 上运行，没有隔离环境。智能体在操作前会征求您的批准（监督模式）。",
       "open": "打开文件夹",
       "drop": "将文件夹拖放到此处，交给您的智能体",
       "notIsolated": "未隔离",
       "openCode": "打开",
       "showInFinder": "在 Finder 中显示",
       "remove": "移除",
-      "removeConfirm": "从 Felis 中移除“{{name}}”？该文件夹及其文件仍保留在这台 Mac 上。",
+      "removeConfirm": "从 Felis 中移除“{{name}}”？该文件夹及其文件仍保留在这台 设备 上。",
       "empty": "尚未委托任何文件夹。",
       "pickFailed": "无法选取该文件夹。请稍后重试。",
       "attachFailed": "已选取该文件夹，但无法将其委托给 Felis。",
@@ -468,7 +468,7 @@
       "openFailed": "无法打开系统设置。"
     },
     "screen": {
-      "title": "这台 Mac 的屏幕",
+      "title": "这台 设备 的屏幕",
       "consent": "每次会话均需征得同意",
       "consentHint": "可见横幅 · 按 ⌃⌥⌘ . 停止",
       "withApp": "{{agent}} · {{app}}",
@@ -528,8 +528,8 @@
     },
     "listen": {
       "title": "朗读",
-      "mac": "Mac 语音",
-      "macLine": "这台 Mac 上已安装的语音",
+      "mac": "设备 语音",
+      "macLine": "这台 设备 上已安装的语音",
       "supertonic": "Supertonic 3",
       "supertonicLine": "自然语音 · 31 种语言 · OpenRAIL-M 许可证",
       "numbered": "语音 {{n}}",
@@ -541,12 +541,12 @@
       "speed": "速度",
       "voicesHelp": "更多语音：系统设置 › 辅助功能 › 朗读内容"
     },
-    "privacy": "你的语音和朗读的文本都保留在这台 Mac 上。",
+    "privacy": "你的语音和朗读的文本都保留在这台 设备 上。",
     "privacySent": "你听写或朗读的内容会发送至 {{names}}。"
   },
   "about": {
     "install": {
-      "title": "安装到另一台 Mac",
+      "title": "安装到另一台 设备",
       "appleSilicon": "下载适用于 Apple 芯片 Mac 的版本",
       "intel": "下载适用于 Intel Mac 的版本",
       "firstOpen": "打开文件，把 Felis 拖到「应用程序」。首次启动时，macOS 会要求你确认：系统设置 › 隐私与安全性 › 仍要打开。"

@@ -95,6 +95,18 @@ Everything stays with you: one container, one SQLite file, secrets encrypted at 
 
 ## Get started
 
+### On Linux x64, with or without a server
+
+Download `felis-linux-x64.AppImage` from the [release assets](https://github.com/thx-42/felis/releases).
+Run `chmod +x felis-linux-x64.AppImage`, then `./felis-linux-x64.AppImage`.
+Choose “Use Felis on this computer” with an unlocked desktop keyring (GNOME Keyring or KWallet).
+The app includes the server and keeps your data in your user profile. Closing the window
+keeps agents running. Use Quit to stop them. You can also enter an existing instance address
+and approve the connection in your browser.
+For signed releases, open Settings → Updates to check for a new version, choose stable
+or nightly and install. Keep the AppImage in a writable folder. For unsigned test builds,
+quit Felis and replace the file manually.
+
 ### On a Mac, no server
 
 Download the app: [Apple silicon Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-arm64.dmg)

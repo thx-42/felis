@@ -51,7 +51,7 @@
     "providers": "Providers",
     "sensors": "Sensors",
     "machines": "Server and machines",
-    "mac": "This Mac",
+    "mac": "This computer",
     "voice": "Voice",
     "updates": "Updates",
     "messages": "Messages",
@@ -423,8 +423,8 @@
     }
   },
   "mac": {
-    "appVersion": "Felis for Mac {{version}}",
-    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "appVersion": "Felis {{version}}",
+    "system": "{{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "Online",
       "starting": "Starting…",
@@ -432,22 +432,22 @@
       "off": "Not linked"
     },
     "link": {
-      "explanation": "Linking this Mac lets agents work in its folders.",
-      "button": "Link this Mac",
+      "explanation": "Linking this computer lets agents work in its folders.",
+      "button": "Link this computer",
       "linking": "Linking…",
-      "notAdmin": "Only an instance administrator can link a Mac.",
-      "failed": "This Mac could not be linked. Try again in a moment."
+      "notAdmin": "Only an instance administrator can link a computer.",
+      "failed": "This computer could not be linked. Try again in a moment."
     },
     "folders": {
       "title": "Folders",
-      "intro": "Your folders run directly on this Mac, with no isolated box. The agent asks for your approval before acting (Supervised mode).",
+      "intro": "Your folders run directly on this computer, with no isolated box. The agent asks for your approval before acting (Supervised mode).",
       "open": "Open a folder",
       "drop": "Drop a folder here to entrust it to your agents",
       "notIsolated": "not isolated",
       "openCode": "Open",
       "showInFinder": "Show in Finder",
       "remove": "Remove",
-      "removeConfirm": "Remove “{{name}}” from Felis? The folder and its files stay on this Mac.",
+      "removeConfirm": "Remove “{{name}}” from Felis? The folder and its files stay on this computer.",
       "empty": "No folder entrusted yet.",
       "pickFailed": "The folder could not be picked. Try again in a moment.",
       "attachFailed": "The folder was picked, but it could not be entrusted to Felis.",
@@ -468,7 +468,7 @@
       "openFailed": "System Settings could not be opened."
     },
     "screen": {
-      "title": "This Mac’s screen",
+      "title": "This computer’s screen",
       "consent": "Consent at every session",
       "consentHint": "Visible banner · stop with ⌃⌥⌘ .",
       "withApp": "{{agent}} · {{app}}",
@@ -528,8 +528,8 @@
     },
     "listen": {
       "title": "Listen",
-      "mac": "Mac voices",
-      "macLine": "The voices installed on this Mac",
+      "mac": "System voices",
+      "macLine": "The voices installed on this computer",
       "supertonic": "Supertonic 3",
       "supertonicLine": "Natural voices · 31 languages · OpenRAIL-M license",
       "numbered": "Voice {{n}}",
@@ -541,7 +541,7 @@
       "speed": "Speed",
       "voicesHelp": "More voices: System Settings › Accessibility › Spoken Content"
     },
-    "privacy": "Your voice and the texts read stay on this Mac.",
+    "privacy": "Your voice and the texts read stay on this computer.",
     "privacySent": "What you dictate or have read aloud is sent to {{names}}."
   },
   "about": {

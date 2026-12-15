@@ -1,4 +1,4 @@
-import { arch, hostname, totalmem } from "node:os";
+import { arch, hostname, release, totalmem } from "node:os";
 import type { PickedFolder, ThisMac } from "@felis/shared";
 import {
   app,
@@ -14,7 +14,15 @@ import { ChosenFolders } from "./chosen-folders.ts";
 import { hostReplyTo } from "./host/host-requests.ts";
 import type { HostScreen } from "./host/host-screen.ts";
 import type { PermissionGuide } from "./host/permission-guide.ts";
-import { LinkError, linkMac, loadLink, macDir, macFiles } from "./mac-link.ts";
+import { opensAtLogin, setOpenAtLogin } from "./login.ts";
+import {
+  LinkError,
+  linkMac,
+  loadLink,
+  localMacDir,
+  macDir,
+  macFiles,
+} from "./mac-link.ts";
 import { NodeService } from "./node-service.ts";
 
 const idSchema = z.string().min(1).max(100);
@@ -30,6 +38,7 @@ export class ThisMacController {
   readonly #node: NodeService;
   readonly #screen: HostScreen;
   readonly #guide: PermissionGuide;
+  #localOrigin: string | undefined;
   #folders: ChosenFolders | undefined;
   #machineId: string | null = null;
 
@@ -57,7 +66,8 @@ export class ThisMacController {
    */
   async open(origin: string, linkItself = false): Promise<void> {
     this.#node.stop();
-    const dir = macDir(app.getPath("userData"), origin);
+    this.#localOrigin = linkItself ? origin : undefined;
+    const dir = this.#dir(origin);
     this.#folders = new ChosenFolders(macFiles(dir).folders);
     const link = await loadLink(dir);
     this.#machineId = link?.machineId ?? null;
@@ -82,7 +92,7 @@ export class ThisMacController {
     this.#handle(bridgeChannels.link, () => this.#link());
     this.#handle(bridgeChannels.pick, () => this.#pick());
     this.#handle(bridgeChannels.openAtLogin, async (on) => {
-      app.setLoginItemSettings({ openAtLogin: z.boolean().parse(on) });
+      await setOpenAtLogin(z.boolean().parse(on));
       return this.#changed();
     });
     this.#handle(bridgeChannels.drop, (path) =>
@@ -100,6 +110,7 @@ export class ThisMacController {
       return this.#changed();
     });
     this.#handle(bridgeChannels.permission, async (kind) => {
+      if (process.platform === "linux") return;
       await this.#guide.open(permissionSchema.parse(kind));
     });
     this.#handle(bridgeChannels.show, async (projectId) => {
@@ -120,10 +131,17 @@ export class ThisMacController {
     return this.#folders;
   }
 
+  #dir(origin: string) {
+    const root = app.getPath("userData");
+    return this.#localOrigin === origin
+      ? localMacDir(root)
+      : macDir(root, origin);
+  }
+
   async #link(): Promise<ThisMac> {
     const signed = this.#signed();
     if (signed === undefined) throw new LinkError("unreachable");
-    const dir = macDir(app.getPath("userData"), signed.origin);
+    const dir = this.#dir(signed.origin);
     const link = await linkMac({
       dir,
       origin: signed.origin,
@@ -149,21 +167,32 @@ export class ThisMacController {
       appVersion: app.getVersion(),
       computerName: computerName(),
       system: {
-        version: process.getSystemVersion(),
+        version:
+          process.platform === "linux" ? release() : process.getSystemVersion(),
+        platform: process.platform === "linux" ? "linux" : "darwin",
         arch: arch(),
         memoryBytes: totalmem(),
       },
       machineId: this.#machineId,
-      openAtLogin: app.getLoginItemSettings().openAtLogin,
+      openAtLogin: opensAtLogin(),
       node: this.#node.state,
       folders: (await this.#folders?.list()) ?? [],
-      permissions: {
-        microphone: systemPreferences.getMediaAccessStatus("microphone"),
-        screen: systemPreferences.getMediaAccessStatus("screen"),
-        accessibility: systemPreferences.isTrustedAccessibilityClient(false)
-          ? "granted"
-          : "denied",
-      },
+      permissions:
+        process.platform === "linux"
+          ? {
+              microphone: "unknown",
+              screen: "restricted",
+              accessibility: "restricted",
+            }
+          : {
+              microphone: systemPreferences.getMediaAccessStatus("microphone"),
+              screen: systemPreferences.getMediaAccessStatus("screen"),
+              accessibility: systemPreferences.isTrustedAccessibilityClient(
+                false,
+              )
+                ? "granted"
+                : "denied",
+            },
       screenSessions: this.#screen.history(),
     };
   }

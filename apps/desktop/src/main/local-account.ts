@@ -47,6 +47,7 @@ function currentHandle(files: Files): string {
 
 /** The person's full name, as macOS knows it. */
 async function fullName(): Promise<string> {
+  if (process.platform === "linux") return userInfo().username;
   const { stdout } = await promisify(execFile)("id", ["-F"]).catch(() => ({
     stdout: "",
   }));

@@ -7,6 +7,7 @@ import {
   existsSync,
   mkdirSync,
   readdirSync,
+  readFileSync,
   rmSync,
   writeFileSync,
 } from "node:fs";
@@ -126,4 +127,15 @@ function prune(dir: string): void {
   }
 }
 prune(out);
+if (process.platform === "linux" && existsSync(join(desktop, "digests"))) {
+  const digest = (name: string) =>
+    readFileSync(join(desktop, "digests", name), "utf8").trim();
+  writeFileSync(
+    join(out, ".felis-images.json"),
+    JSON.stringify({
+      felis: digest("felis"),
+      computer: digest("felis-computer"),
+    }),
+  );
+}
 process.stdout.write(`staged the server in ${out}\n`);

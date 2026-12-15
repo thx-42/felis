@@ -15,18 +15,24 @@ import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
+import { setOpenAtLogin } from "./login.ts";
 import { installPanel } from "./panel/install.ts";
 import { ThisMacController } from "./this-mac.ts";
-import { installUpdates, watchFirstStart } from "./update/update-controller.ts";
+import {
+  applyPendingImage,
+  installUpdates,
+  watchFirstStart,
+} from "./update/update-controller.ts";
 import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
 if (!app.requestSingleInstanceLock()) app.quit();
 
+const macOS = process.platform === "darwin";
 let quitting = false;
 
-/** What only the Mac app gives the instance: its folders and dictation (D-196, D-197). */
-function installMacFeatures(
+/** What the desktop app gives the instance: its folders and dictation (D-196, D-197). */
+function installDesktopFeatures(
   view: AppWindow,
   shell: InstanceShell,
   isLocal: (origin: string) => Promise<boolean>,
@@ -135,7 +141,7 @@ async function resume({
   view.showLauncher();
   // Opened at login: felis stays in the menu bar until the person opens it.
   const atLogin =
-    app.getLoginItemSettings().wasOpenedAtLogin ||
+    (macOS && app.getLoginItemSettings().wasOpenedAtLogin) ||
     process.argv.includes("--hidden");
   if (current === undefined || !atLogin) view.show();
   if (current === undefined) {
@@ -143,48 +149,23 @@ async function resume({
     return;
   }
   // This Mac's own instance runs only while the app does: start it first.
-  if (current.origin === (await localOrigin())) await local.start();
+  if (current.origin === (await localOrigin())) {
+    const origin = await local.start();
+    if (origin !== current.origin) {
+      await store.signOut(current.origin);
+      await store.signIn(origin, current.token);
+      current.origin = origin;
+    }
+  }
   await works?.();
   await shell.open(current.origin, current.token);
 }
 
-async function start(): Promise<void> {
-  const works = await watchFirstStart();
-  await setUpI18n(macLocale());
-  const cipher = {
-    encrypt: (plain: string) => safeStorage.encryptString(plain),
-    decrypt: (sealed: Buffer) => safeStorage.decryptString(sealed),
-  };
-  const store = new InstanceStore(
-    join(app.getPath("userData"), "instances.json"),
-    cipher,
-  );
-  const local = new LocalServer(join(app.getPath("userData"), "local"));
-  stopLocalOnQuit(local);
-  const localOrigin = async () =>
-    existsSync(local.files.settings) ? local.origin() : undefined;
-  const view = new AppWindow();
-  const isLocal = async (origin: string) => origin === (await localOrigin());
-  const shell = new InstanceShell(view, store, isLocal);
-  const launcher = new LauncherController(store, {
-    send: (channel, value) => view.launcher?.webContents.send(channel, value),
-    isLauncher: (sender) => view.launcher?.webContents === sender,
-    isReady: () => shell.loaded,
-    signedIn: (origin, token) => shell.open(origin, token),
-    localOrigin,
-    startLocal: async (onBytes) => {
-      // The first time, felis opens at login: its agents keep working (D-202).
-      const first = (await localOrigin()) === undefined;
-      const origin = await local.start(onBytes);
-      if (first && app.isPackaged) {
-        app.setLoginItemSettings({ openAtLogin: true });
-      }
-      return { origin, token: await localSession(origin, local.files, cipher) };
-    },
-    left: () => view.hideLauncher(),
-    dock: () => view.catCentre(),
-  });
-  const mac = installMacFeatures(view, shell, isLocal, local, cipher);
+function windowActions(
+  view: AppWindow,
+  shell: InstanceShell,
+  launcher: LauncherController,
+): Actions {
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();
@@ -199,10 +180,10 @@ async function start(): Promise<void> {
     },
     signOut: () => void shell.signOut(),
   };
-  installAppMenu(actions);
-  const panel = installPanel({ actions, shell, ...mac });
-  mac.onInstance(() => panel.forget());
+  return actions;
+}
 
+function installWindowEvents(view: AppWindow): void {
   // Closing the window keeps felis in the menu bar: the agents keep working.
   view.window.on("close", (event) => {
     if (quitting) return;
@@ -210,8 +191,65 @@ async function start(): Promise<void> {
     view.window.hide();
   });
   app.on("activate", () => view.show());
-  app.on("second-instance", () => view.show());
 
+  app.on("second-instance", () => view.show());
+}
+
+async function start(): Promise<void> {
+  const local = new LocalServer(join(app.getPath("userData"), "local"));
+  const works = await watchFirstStart();
+  if (!works && (await applyPendingImage(local.files.data))) return app.quit();
+  await setUpI18n(macLocale());
+  const cipher = {
+    encrypt: (plain: string) => safeStorage.encryptString(plain),
+    decrypt: (sealed: Buffer) => safeStorage.decryptString(sealed),
+  };
+  const persist =
+    macOS ||
+    (safeStorage.isEncryptionAvailable() &&
+      !["basic_text", "unknown"].includes(
+        safeStorage.getSelectedStorageBackend(),
+      ));
+  const store = new InstanceStore(
+    join(app.getPath("userData"), "instances.json"),
+    persist ? cipher : undefined,
+  );
+  stopLocalOnQuit(local);
+  const localOrigin = async () =>
+    existsSync(local.files.settings) ? local.origin() : undefined;
+  const view = new AppWindow();
+  const isLocal = async (origin: string) => origin === (await localOrigin());
+  const shell = new InstanceShell(view, store, isLocal);
+  const launcher = new LauncherController(store, {
+    send: (channel, value) => view.launcher?.webContents.send(channel, value),
+    isLauncher: (sender) => view.launcher?.webContents === sender,
+    isReady: () => shell.loaded,
+    signedIn: (origin, token) => shell.open(origin, token),
+    localOrigin,
+    secureStorage: persist,
+    startLocal: async (onBytes) => {
+      // The first time, felis opens at login: its agents keep working (D-202).
+      const first = (await localOrigin()) === undefined;
+      const origin = await local.start(onBytes);
+      if (first && app.isPackaged && (macOS || process.env.APPIMAGE)) {
+        await setOpenAtLogin(true).catch((err: unknown) =>
+          logger.warn({ err }, "could not enable startup at login"),
+        );
+      }
+      return { origin, token: await localSession(origin, local.files, cipher) };
+    },
+    left: () => view.hideLauncher(),
+    dock: () => view.catCentre(),
+  });
+
+  const actions = windowActions(view, shell, launcher);
+  installAppMenu(actions);
+  if (process.platform === "linux") view.window.setMenu(null);
+  const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
+  const panel = installPanel({ actions, shell, ...mac });
+  mac.onInstance(() => panel.forget());
+
+  installWindowEvents(view);
   await resume({ store, launcher, view, shell, local, localOrigin, works });
 }
 

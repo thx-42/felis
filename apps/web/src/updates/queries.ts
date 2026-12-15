@@ -86,6 +86,10 @@ export function useAppUpdate() {
     () => bridge?.onUpdate((next) => queryClient.setQueryData(appKey, next)),
     [bridge, queryClient],
   );
+  const check = useMutation({
+    mutationFn: async () => bridge?.update(true),
+    onSuccess: (next) => next && queryClient.setQueryData(appKey, next),
+  });
   const install = useMutation({
     mutationFn: async () => bridge?.restartToUpdate(),
   });
@@ -101,7 +105,12 @@ export function useAppUpdate() {
   });
   return {
     state: query.data,
-    failed: install.isError || auto.isError || channel.isError,
+    check: () =>
+      check.mutateAsync().then(
+        () => true,
+        () => false,
+      ),
+    failed: check.isError || install.isError || auto.isError || channel.isError,
     setChannel: (next: Channel) => channel.mutate(next),
     install: () => install.mutate(),
     setAuto: (on: boolean) => auto.mutate(on),

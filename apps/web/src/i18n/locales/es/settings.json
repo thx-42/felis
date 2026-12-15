@@ -51,7 +51,7 @@
     "providers": "Proveedores",
     "sensors": "Sensores",
     "machines": "Servidor y máquinas",
-    "mac": "Este Mac",
+    "mac": "Este equipo",
     "voice": "Voz",
     "updates": "Actualizaciones",
     "messages": "Mensajes",
@@ -427,8 +427,8 @@
     }
   },
   "mac": {
-    "appVersion": "Felis para Mac {{version}}",
-    "system": "macOS {{version}} · {{arch}} · {{memory}} GB",
+    "appVersion": "Felis {{version}}",
+    "system": "{{version}} · {{arch}} · {{memory}} GB",
     "node": {
       "running": "En línea",
       "starting": "Iniciando…",
@@ -436,22 +436,22 @@
       "off": "Sin vincular"
     },
     "link": {
-      "explanation": "Vincular este Mac permite a los agentes trabajar en sus carpetas.",
-      "button": "Vincular este Mac",
+      "explanation": "Vincular este equipo permite a los agentes trabajar en sus carpetas.",
+      "button": "Vincular este equipo",
       "linking": "Vinculando…",
-      "notAdmin": "Solo un administrador de la instancia puede vincular un Mac.",
-      "failed": "No se pudo vincular este Mac. Inténtalo de nuevo en un momento."
+      "notAdmin": "Solo un administrador de la instancia puede vincular un equipo.",
+      "failed": "No se pudo vincular este equipo. Inténtalo de nuevo en un momento."
     },
     "folders": {
       "title": "Carpetas",
-      "intro": "Tus carpetas se ejecutan directamente en este Mac, sin un entorno aislado. El agente te pide aprobación antes de actuar (modo Supervisado).",
+      "intro": "Tus carpetas se ejecutan directamente en este equipo, sin un entorno aislado. El agente te pide aprobación antes de actuar (modo Supervisado).",
       "open": "Abrir una carpeta",
       "drop": "Suelta una carpeta aquí para encomendarla a tus agentes",
       "notIsolated": "no aislada",
       "openCode": "Abrir",
       "showInFinder": "Mostrar en Finder",
       "remove": "Quitar",
-      "removeConfirm": "¿Quitar “{{name}}” de Felis? La carpeta y sus archivos se quedan en este Mac.",
+      "removeConfirm": "¿Quitar “{{name}}” de Felis? La carpeta y sus archivos se quedan en este equipo.",
       "empty": "Aún no has confiado ninguna carpeta.",
       "pickFailed": "No se pudo seleccionar la carpeta. Inténtalo de nuevo en un momento.",
       "attachFailed": "La carpeta se seleccionó, pero no se pudo confiar a Felis.",
@@ -472,7 +472,7 @@
       "openFailed": "No se pudo abrir Ajustes del Sistema."
     },
     "screen": {
-      "title": "La pantalla de este Mac",
+      "title": "La pantalla de este equipo",
       "consent": "Consentimiento en cada sesión",
       "consentHint": "Aviso visible · detén con ⌃⌥⌘ .",
       "withApp": "{{agent}} · {{app}}",
@@ -532,8 +532,8 @@
     },
     "listen": {
       "title": "Escuchar",
-      "mac": "Voces del Mac",
-      "macLine": "Las voces instaladas en este Mac",
+      "mac": "Voces del sistema",
+      "macLine": "Las voces instaladas en este equipo",
       "supertonic": "Supertonic 3",
       "supertonicLine": "Voces naturales · 31 idiomas · Licencia OpenRAIL-M",
       "numbered": "Voz {{n}}",
@@ -545,7 +545,7 @@
       "speed": "Velocidad",
       "voicesHelp": "Más voces: Ajustes del Sistema › Accesibilidad › Contenido hablado"
     },
-    "privacy": "Tu voz y los textos leídos se quedan en este Mac.",
+    "privacy": "Tu voz y los textos leídos se quedan en este equipo.",
     "privacySent": "Lo que dictas o lo que mandas leer en voz alta se envía a {{names}}."
   },
   "about": {

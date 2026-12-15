@@ -28,6 +28,7 @@ import type { InstanceStore } from "./instances.ts";
 import { logger } from "./log.ts";
 
 type Hooks = {
+  secureStorage: boolean;
   /** To the launcher view, if it is shown. */
   send(channel: string, value?: unknown): void;
   /** Only the launcher page may call these handlers. */
@@ -173,6 +174,8 @@ export class LauncherController {
       });
     });
     handle(channels.useLocal, () => {
+      if (!this.#hooks.secureStorage)
+        return this.#hooks.send(channels.failed, "keyring");
       this.#useLocal().catch((error: unknown) => {
         logger.error({ err: error }, "felis could not start on this Mac");
         this.#hooks.send(channels.failed, "local");

@@ -15,6 +15,7 @@ export const failureSchema = z.enum([
   "signedOut",
   /** felis could not start on this Mac. */
   "local",
+  "keyring",
 ]);
 export type Failure = z.infer<typeof failureSchema>;
 
