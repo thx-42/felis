@@ -57,6 +57,8 @@ docker compose up -d
 | `FELIS_TAG` | `latest`，或要固定的版本（`0.4.0`） | `latest` |
 | `FELIS_OWNER` | 发布镜像的 GitHub 账号 | `thx-42` |
 
+**Nightly 版本**由 `dev` 构建（Docker 镜像和 Mac 应用，可能存在问题）：运行 `docker compose -f compose.nightly.yaml up -d`，或在设置 › 更新中选择通道。
+
 更新：侧边栏底部出现**更新**时在应用内进行，或在夜间自动完成（设置 › 更新）。手动更新：`docker compose pull && docker compose up -d`。固定 `FELIS_TAG` 会关闭更新。
 
 #### 自行构建

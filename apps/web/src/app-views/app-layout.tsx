@@ -25,6 +25,7 @@ import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
+import { NightlyMark } from "../updates/nightly.tsx";
 import { UpdateButton } from "../updates/update-button.tsx";
 import { useOpenWorkspace } from "./open-workspace.ts";
 import { presentIn } from "./present.ts";
@@ -218,7 +219,12 @@ function LayoutShell({ pathname }: { pathname: string }) {
           inMessages={messages && pathname !== "/agents"}
           inAgents={pathname === "/agents"}
           account={<UserPanel />}
-          update={ownColumn ? <UpdateButton narrow /> : undefined}
+          update={
+            <>
+              <NightlyMark />
+              {ownColumn ? <UpdateButton narrow /> : null}
+            </>
+          }
           unreadByWorkspace={useUnread(dms)}
           unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           activeWorkspaceId={workspaceId}

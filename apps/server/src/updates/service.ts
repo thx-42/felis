@@ -1,9 +1,10 @@
-import type { InstanceUpdate } from "@felis/shared";
+import type { Channel, InstanceUpdate } from "@felis/shared";
 import { AppError } from "../errors.ts";
 import { agentsAtWork, anyoneAtWork } from "./at-work.ts";
 import {
   backToIdle,
   begin,
+  channelNow,
   check,
   look,
   type UpdateDeps,
@@ -39,6 +40,7 @@ async function stateFor(
   return {
     current,
     updatable: (await updatableNow(work)) ?? "yes",
+    channel: await channelNow(work),
     auto,
     next: ready
       ? { version: ready.version, highlights: ready.highlights }
@@ -49,6 +51,19 @@ async function stateFor(
     highlights: installing?.version === current ? installing.highlights : [],
     outcome: outcome && outcome.at !== seen ? outcome : null,
   };
+}
+
+/** What was ready belongs to the other channel: it is dropped and looked for. */
+async function setChannel(work: UpdateWork, channel: Channel): Promise<void> {
+  if (work.phase === "installing") {
+    throw new AppError("UPDATE_RUNNING", "updates:errors.running");
+  }
+  await work.files.change({ channel });
+  if (work.phase === "waiting") backToIdle(work);
+  work.ready = undefined;
+  void check(work).catch((error: unknown) =>
+    work.logger?.warn({ err: error }, "No update could be fetched"),
+  );
 }
 
 /** Looks for versions every six hours, and at what may start every two seconds. */
@@ -89,6 +104,7 @@ export function createUpdates(deps: UpdateDeps) {
     cancel(): void {
       if (work.phase === "waiting") backToIdle(work);
     },
+    setChannel: (channel: Channel) => setChannel(work, channel),
     async setAuto(auto: boolean): Promise<void> {
       await work.files.change({ auto });
       if (!auto && work.byItself && work.phase === "waiting") backToIdle(work);

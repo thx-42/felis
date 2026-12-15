@@ -57,6 +57,8 @@ Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una
 | `FELIS_TAG` | `latest`, o una versión (`0.4.0`) para fijarla | `latest` |
 | `FELIS_OWNER` | Cuenta de GitHub que publica las imágenes | `thx-42` |
 
+**Versiones nightly** creadas desde `dev` (imágenes Docker y app para Mac, con riesgo de errores): `docker compose -f compose.nightly.yaml up -d`, o elige el canal en Ajustes › Actualizaciones.
+
 Actualizar: desde la aplicación, cuando aparece **Actualización** al pie de la barra lateral, o sola por la noche (Ajustes › Actualizaciones). A mano: `docker compose pull && docker compose up -d`. Un `FELIS_TAG` fijado desactiva las actualizaciones.
 
 #### Compilar uno mismo

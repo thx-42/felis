@@ -22,6 +22,7 @@ const nox = {
 const ready: InstanceUpdate = {
   current: "1.3.0",
   updatable: "yes",
+  channel: "stable",
   auto: true,
   next: { version: "1.4.0", highlights },
   phase: "idle",
@@ -122,6 +123,13 @@ export async function updatesTheInstance(world: World): Promise<void> {
   };
   await page.getByRole("link", { name: "Nouveautés" }).click();
   await sees(page, "Nouveautés de la 1.4.0");
+  play.asked.length = 0;
+  play.onAsk = () => {
+    play.state = { ...play.state, channel: "nightly" };
+  };
+  await button(page, "Nightly").click();
+  await sees(page, "Les nouveautés en avance, avec un risque de bugs");
+  expect(play.asked).toEqual(['PUT channel {"channel":"nightly"}']);
   await shot(page, "65-update-settings");
   await page.close();
 }

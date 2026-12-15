@@ -57,6 +57,8 @@ docker compose up -d
 | `FELIS_TAG` | `latest`、または固定するバージョン（`0.4.0`） | `latest` |
 | `FELIS_OWNER` | イメージを公開する GitHub アカウント | `thx-42` |
 
+**Nightly ビルド**は `dev` から作られます（Docker イメージと Mac アプリ。不具合の可能性があります）: `docker compose -f compose.nightly.yaml up -d` を実行するか、設定 › アップデートでチャンネルを選びます。
+
 更新: サイドバーの下に**アップデート**が表示されたらアプリから、または夜間に自動で行われます（設定 › アップデート）。手動の場合: `docker compose pull && docker compose up -d`。`FELIS_TAG` を固定するとアップデートは無効になります。
 
 #### 自分でビルドする

@@ -3659,3 +3659,19 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
 - Une instance ou une app Mac en `1.x` juge `0.x` plus ancienne et ne la propose pas : elle se
   réinstalle une fois à la main. Aucun cas particulier n’est ajouté au code pour cela.
 - Les images `1.x` restent sur `ghcr.io` ; `latest` passe à `0.4.0` avec la publication.
+
+## D-251 — Canal nightly (2026-12-15)
+
+- Demande de Teo : des builds de `dev` (app Mac et images) à côté des versions stables, un canal
+  à choisir dans les réglages, et une marque visible « Nightly ».
+- Une nightly est une pré-release `X.Y.Z-nightly.<date>` signée avec la même clé : GitHub ne la
+  sert jamais comme `latest`, et le canal stable refuse tout manifeste nightly. Le canal nightly
+  prend la plus haute de toutes les releases, une stable comprise.
+- **Pas de retour en arrière** : les migrations ne se défont pas. Repasser en stable garde la
+  version installée jusqu'à une stable plus récente.
+- Le canal non choisi suit la version installée. L'image `:nightly` se remplace toute seule comme
+  `:latest`. Une instance partie de `compose.yaml` et passée en nightly porte l'image nightly sous
+  le tag local `latest` : un `docker compose pull` la ramènerait à la stable. Qui reste en nightly
+  prend `compose.nightly.yaml` (même projet, mêmes données).
+- `release.yml` publie les deux ; `ci.yml` n'a plus son déclencheur sur `dev`, il y est appelé
+  avant la publication. Dix nightlies gardées : une app télécharge le serveur de sa version.

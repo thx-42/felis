@@ -57,6 +57,8 @@ docker compose up -d
 | `FELIS_TAG` | `latest` oder eine Version (`0.4.0`), um sie festzulegen | `latest` |
 | `FELIS_OWNER` | GitHub-Konto, das die Images veröffentlicht | `thx-42` |
 
+**Nightly-Builds** aus `dev` (Docker-Images und Mac-App, mit dem Risiko von Fehlern): `docker compose -f compose.nightly.yaml up -d`, oder den Kanal unter Einstellungen › Updates wählen.
+
 Aktualisieren: in der App, sobald unten in der Seitenleiste **Update** erscheint, oder nachts von selbst (Einstellungen › Updates). Von Hand: `docker compose pull && docker compose up -d`. Ein festgelegter `FELIS_TAG` schaltet Updates ab.
 
 #### Selbst bauen

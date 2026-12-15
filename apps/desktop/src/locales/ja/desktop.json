@@ -9,7 +9,8 @@
     "startingLocal": "この Mac で Felis を起動しています",
     "account": "アカウントを準備しています",
     "downloading": "Felis をダウンロードしています · {{done}}/{{total}} MB",
-    "downloadingNoSize": "Felis をダウンロードしています · {{done}} MB"
+    "downloadingNoSize": "Felis をダウンロードしています · {{done}} MB",
+    "nightly": "Nightly"
   },
   "address": {
     "tagline": "あなたのエージェントを、あなたのインスタンスで、この Mac に。",

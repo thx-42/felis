@@ -43,7 +43,19 @@
     "autoHint": "At night, when no agent is working",
     "autoHintApp": "When you quit the app",
     "pinned": "The version is pinned by FELIS_TAG: remove it to receive updates.",
-    "unmanaged": "This instance doesn’t update itself: update it the way you installed it."
+    "unmanaged": "This instance doesn’t update itself: update it the way you installed it.",
+    "channel": "Channel",
+    "channelApp": "Mac app channel",
+    "channels": {
+      "stable": "Stable",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "Published versions",
+      "nightly": "New features early, with a risk of bugs"
+    },
+    "channelWaits": "You keep this version until the next stable one"
   },
-  "error": "The update couldn’t start. Try again in a moment."
+  "error": "The update couldn’t start. Try again in a moment.",
+  "nightly": "Nightly"
 }

@@ -1,4 +1,5 @@
 import {
+  type Channel,
   type InstanceUpdate,
   instanceUpdateSchema,
   type UpdateState,
@@ -63,6 +64,8 @@ export function useInstanceActions() {
     cancel: () => ask.mutate({ path: "install", method: "DELETE" }),
     setAuto: (auto: boolean) =>
       ask.mutate({ path: "auto", method: "PUT", body: { auto } }),
+    setChannel: (channel: Channel) =>
+      ask.mutate({ path: "channel", method: "PUT", body: { channel } }),
     dismiss: () => ask.mutate({ path: "outcome", method: "DELETE" }),
   };
 }
@@ -91,9 +94,15 @@ export function useAppUpdate() {
     onSuccess: (next: UpdateState | undefined) =>
       next && queryClient.setQueryData(appKey, next),
   });
+  const channel = useMutation({
+    mutationFn: async (next: Channel) => bridge?.setUpdateChannel(next),
+    onSuccess: (next: UpdateState | undefined) =>
+      next && queryClient.setQueryData(appKey, next),
+  });
   return {
     state: query.data,
-    failed: install.isError || auto.isError,
+    failed: install.isError || auto.isError || channel.isError,
+    setChannel: (next: Channel) => channel.mutate(next),
     install: () => install.mutate(),
     setAuto: (on: boolean) => auto.mutate(on),
   };

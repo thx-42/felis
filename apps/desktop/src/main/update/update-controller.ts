@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import type { AppUpdateReply } from "@felis/shared";
+import { type AppUpdateReply, channelSchema } from "@felis/shared";
 import { app, type WebContents } from "electron";
 import { z } from "zod";
 import { bridgeChannels } from "../../bridge-api.ts";
@@ -50,6 +50,9 @@ export function installUpdates(input: {
   handle(bridgeChannels.restartToUpdate, restart);
   handle(bridgeChannels.setAutoUpdate, (auto) =>
     updater.setAuto(z.boolean().parse(auto)),
+  );
+  handle(bridgeChannels.setUpdateChannel, (channel) =>
+    updater.setChannel(channelSchema.parse(channel)),
   );
   if (updater.state().updatable) {
     local.onUpdateAsk = async (ask): Promise<AppUpdateReply["next"]> => {

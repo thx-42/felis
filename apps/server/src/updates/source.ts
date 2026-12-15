@@ -1,4 +1,4 @@
-import type { Highlight, Updatable } from "@felis/shared";
+import type { Channel, Highlight, Updatable } from "@felis/shared";
 
 /** A later version, downloaded and checked: only its start is left. */
 export type ReadyRelease = {
@@ -12,8 +12,11 @@ export type ReadyRelease = {
 export type UpdateSource = {
   /** Undefined while whoever replaces felis is not there yet. */
   updatable(): Promise<Updatable | undefined>;
-  /** The latest release once downloaded, or undefined when there is none later. */
-  fetchLater(current: string): Promise<ReadyRelease | undefined>;
+  /** The channel's latest once downloaded, or undefined when none is later. */
+  fetchLater(
+    current: string,
+    channel: Channel,
+  ): Promise<ReadyRelease | undefined>;
 };
 
 /** A felis run from its sources: whoever runs it updates them. */

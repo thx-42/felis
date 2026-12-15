@@ -1,18 +1,57 @@
 name: Release
 
-# On a version tag (v1.2.0), packs felis-node for macOS and Linux, builds the
+# On a version tag (v0.4.0), packs felis-node for macOS and Linux, builds the
 # Mac app and the Docker images, and attaches everything to a GitHub release, with the signed
 # manifest instances update themselves from (D-237). Runners are free for a public repository.
+# A push to dev does the same for a nightly pre-release, once its checks pass (D-251).
 on:
   push:
     tags: ["v*"]
+    branches: [dev]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# A publication is never cut short: the next commit waits for it.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
+  # Empty when nothing is to be published: a run by hand.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      # Before anything is built: a version without its highlights is not published.
+      - id: version
+        if: github.event_name == 'push'
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version="${GITHUB_REF_NAME#v}"
+            test -f "docs/nouveautes/$version.json"
+          else
+            version="$(node scripts/nightly-version.ts)"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  verify:
+    if: github.event_name == 'push' && github.ref_type == 'branch'
+    uses: ./.github/workflows/ci.yml
+
   pack:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -30,7 +69,7 @@ jobs:
       - run: pnpm rebuild esbuild
       - run: pnpm --filter @felis/spawner bundle
       - env:
-          LABEL: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          LABEL: ${{ needs.version.outputs.version && format('v{0}', needs.version.outputs.version) || github.sha }}
         run: node scripts/package-node.ts "$LABEL" dist/release
       - uses: actions/upload-artifact@v4
         with:
@@ -40,6 +79,7 @@ jobs:
 
   # The Mac app (D-199): a .dmg to install, a .zip and its signature for updates.
   mac-app:
+    needs: version
     strategy:
       fail-fast: false
       matrix:
@@ -87,10 +127,12 @@ jobs:
       - name: Build the app
         env:
           FELIS_UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
-          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || '0.0.0' }}
+          VERSION: ${{ needs.version.outputs.version || '0.0.0' }}
         working-directory: apps/desktop
         run: |
-          export FELIS_VERSION="${VERSION#v}"
+          export FELIS_VERSION="$VERSION"
+          # The server's pages, built below, say when they are a nightly.
+          export VITE_FELIS_VERSION="$VERSION"
           if [ -n "$FELIS_UPDATE_PRIVATE_KEY" ]; then
             # Apart from export, which would hide a failure and ship an app without its key.
             FELIS_UPDATE_PUBLIC_KEY="$(node scripts/sign-update.ts --public)"
@@ -120,22 +162,9 @@ jobs:
             apps/desktop/release/felis-server-mac-*.tar.gz*
           if-no-files-found: error
 
-  version:
-    if: github.ref_type == 'tag'
-    runs-on: ubuntu-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-      # Before anything is built: a version without its highlights is not published.
-      - id: version
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          test -f "docs/nouveautes/$version.json"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
   images:
     needs: version
+    if: needs.version.outputs.version != ''
     uses: ./.github/workflows/docker.yml
     permissions:
       contents: read
@@ -146,8 +175,9 @@ jobs:
       UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
 
   publish:
-    if: github.ref_type == 'tag'
-    needs: [pack, mac-app, version, images]
+    # `verify` is skipped on a tag, already checked by its pull request.
+    if: github.event_name == 'push' && !failure() && !cancelled()
+    needs: [pack, mac-app, version, images, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -192,20 +222,46 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
-          previous="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || git rev-list --max-parents=0 "$TAG")"
-          node scripts/release-notes.ts "$previous" "$TAG" > notes.md
-          gh release create "$TAG" dist/release/* \
-            --repo "$GITHUB_REPOSITORY" --title "$TAG" --notes-file notes.md
+          tag="v$VERSION"
+          # A nightly's tag is made with its release, which starts no workflow.
+          flags=()
+          from=(--match 'v*')
+          if [[ "$VERSION" == *-nightly.* ]]; then
+            flags=(--prerelease --target "$GITHUB_SHA")
+            at="$GITHUB_SHA^"
+          else
+            from+=(--exclude '*-nightly*')
+            at="$tag^"
+          fi
+          previous="$(git describe --tags "${from[@]}" --abbrev=0 "$at" 2>/dev/null || git rev-list --max-parents=0 "$GITHUB_SHA")"
+          node scripts/release-notes.ts "$previous" "$GITHUB_SHA" > notes.md
+          gh release create "$tag" dist/release/* "${flags[@]}" \
+            --repo "$GITHUB_REPOSITORY" --title "$tag" --notes-file notes.md
       # Last: `docker compose pull` and the updates offered always agree.
-      - name: Move latest to this version
+      - name: Move latest or nightly to this version
         env:
           OWNER: ${{ github.repository_owner }}
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           for image in felis felis-computer; do
             name="ghcr.io/${OWNER,,}/$image"
-            docker buildx imagetools create --tag "$name:latest" --tag "$name:${VERSION%.*}" \
-              "$name@$(cat "dist/digests/$image")"
+            if [[ "$VERSION" == *-nightly.* ]]; then
+              tags=(--tag "$name:nightly")
+            else
+              tags=(--tag "$name:latest" --tag "$name:${VERSION%.*}")
+            fi
+            docker buildx imagetools create "${tags[@]}" "$name@$(cat "dist/digests/$image")"
           done
+      # An app downloads the server of its own version: a few are kept.
+      - name: Remove old nightlies
+        if: contains(needs.version.outputs.version, '-nightly.')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
+            --jq '[.[] | select(.tagName | contains("-nightly."))] | sort_by(.createdAt) | reverse | .[10:][].tagName' |
+            while read -r old; do
+              gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
+            done

@@ -133,6 +133,8 @@ Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte avec
 | `FELIS_TAG`         | `latest`, ou une version (`0.4.0`) pour la figer              | `latest`                |
 | `FELIS_OWNER`       | Compte GitHub qui publie les images                           | `thx-42`                |
 
+**Versions nightly**, construites depuis `dev` (images Docker et app Mac, avec un risque de bugs) : `docker compose -f compose.nightly.yaml up -d`, ou choisis le canal dans Réglages › Mises à jour.
+
 Mettre à jour : depuis l’application, quand **Mise à jour** apparaît en bas de la barre latérale, ou toute seule la nuit (Paramètres › Mises à jour). À la main : `docker compose pull && docker compose up -d`. Un `FELIS_TAG` figé désactive les mises à jour.
 
 #### Construire soi-même

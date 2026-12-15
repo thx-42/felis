@@ -41,7 +41,19 @@
     "autoHint": "夜间，没有智能体工作时",
     "autoHintApp": "退出应用时",
     "pinned": "版本已被 FELIS_TAG 固定：移除后即可接收更新。",
-    "unmanaged": "此实例不会自行更新：请按安装时的方式更新。"
+    "unmanaged": "此实例不会自行更新：请按安装时的方式更新。",
+    "channel": "更新通道",
+    "channelApp": "Mac 应用的更新通道",
+    "channels": {
+      "stable": "稳定版",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "已发布的版本",
+      "nightly": "抢先体验新功能，可能存在问题"
+    },
+    "channelWaits": "在下一个稳定版发布前，你将保留当前版本"
   },
-  "error": "更新无法开始，请稍后再试。"
+  "error": "更新无法开始，请稍后再试。",
+  "nightly": "Nightly"
 }

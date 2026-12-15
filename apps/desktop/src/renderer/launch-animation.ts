@@ -20,12 +20,15 @@ export class LaunchAnimation {
   #dock = { x: 0, y: 0 };
   #lines: string[] = [];
   #readyLabel = "";
+  readonly #tag: string | undefined;
   readonly #sprite = catSprite();
   #word = wordPoints();
   #frame = 0;
   #onLeft: (() => void) | undefined;
 
-  constructor(canvas: HTMLCanvasElement, first: boolean) {
+  /** `tag`, under the name, says which build this is: "Nightly". */
+  constructor(canvas: HTMLCanvasElement, first: boolean, tag?: string) {
+    this.#tag = tag;
     this.#canvas = canvas;
     this.#first = first;
     void document.fonts.ready.then(() => {
@@ -132,7 +135,28 @@ export class LaunchAnimation {
       (i) => ease((t - 2 - i * 0.09) / 0.45),
     );
     g.globalAlpha = 1;
+    this.#mark(g, cx, cy + 184, gone * ease((t - 2.6) / 0.45));
     this.#status(g, cx, cy + 212, gone);
+  }
+
+  #mark(
+    g: CanvasRenderingContext2D,
+    cx: number,
+    y: number,
+    alpha: number,
+  ): void {
+    if (this.#tag === undefined || alpha <= 0) return;
+    const text = this.#tag.toUpperCase();
+    g.globalAlpha = alpha;
+    g.font = '600 11px "Geist Mono", ui-monospace, monospace';
+    const width = g.measureText(text).width + 20;
+    g.fillStyle = "rgb(245 196 81 / 0.16)";
+    roundRect(g, cx - width / 2, y - 11, width, 18);
+    g.textAlign = "center";
+    g.fillStyle = "#f5c451";
+    g.fillText(text, cx, y + 2);
+    g.textAlign = "start";
+    g.globalAlpha = 1;
   }
 
   #field(

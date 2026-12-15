@@ -1,3 +1,4 @@
+import { channelOf } from "@felis/shared";
 import {
   app,
   type IpcMainInvokeEvent,
@@ -79,6 +80,7 @@ export class LauncherController {
     return {
       mode: this.#mode,
       locale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
+      nightly: channelOf(app.getVersion()) === "nightly",
       ready: this.#hooks.isReady(),
       recent,
       ...(this.#host === undefined ? {} : { host: this.#host }),

@@ -43,7 +43,19 @@
     "autoHint": "La nuit, quand aucun agent ne travaille",
     "autoHintApp": "Quand tu quittes l’app",
     "pinned": "Version figée par FELIS_TAG : retire-la pour recevoir les mises à jour.",
-    "unmanaged": "Cette instance ne se met pas à jour toute seule : mets-la à jour comme tu l’as installée."
+    "unmanaged": "Cette instance ne se met pas à jour toute seule : mets-la à jour comme tu l’as installée.",
+    "channel": "Canal",
+    "channelApp": "Canal de l’app Mac",
+    "channels": {
+      "stable": "Stable",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "Les versions publiées",
+      "nightly": "Les nouveautés en avance, avec un risque de bugs"
+    },
+    "channelWaits": "Tu gardes cette version jusqu’à la prochaine stable"
   },
-  "error": "La mise à jour n’a pas pu démarrer. Réessaie dans un instant."
+  "error": "La mise à jour n’a pas pu démarrer. Réessaie dans un instant.",
+  "nightly": "Nightly"
 }

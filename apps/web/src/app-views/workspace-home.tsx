@@ -2,6 +2,7 @@ import { useNavigate, useRouter, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
+import { NightlyMark } from "../updates/nightly.tsx";
 import { UpdateButton } from "../updates/update-button.tsx";
 import { firstThread } from "./default-thread.ts";
 import { MemberStack } from "./member-stack.tsx";
@@ -71,6 +72,9 @@ export function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
         <span className="flex-1" />
         {/* Above the tab bar, whatever the length of the list. */}
         <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] bg-bg">
+          <div className="flex justify-center pt-1">
+            <NightlyMark />
+          </div>
           <UpdateButton />
         </div>
       </div>

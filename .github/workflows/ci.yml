@@ -3,9 +3,9 @@ name: CI
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
-  push:
-    branches: [dev]
   workflow_dispatch:
+  # A push to dev is checked by release.yml, before its nightly (D-251).
+  workflow_call:
 
 permissions:
   contents: read
