@@ -9,3 +9,10 @@ export type StripStatus = {
 };
 
 export const stripChannel = "strip:status";
+
+/** The strip moves the window itself: the system's drag regions fail on recent macOS. */
+export const stripDragChannels = {
+  start: "strip:drag-start",
+  move: "strip:drag-move",
+  zoom: "strip:zoom",
+} as const;
