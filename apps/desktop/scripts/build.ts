@@ -113,8 +113,12 @@ await Promise.all([
   }),
 ]);
 
-// The web app's dither masks, for the launcher's side panel.
-for (const name of ["fade-corner-480.png", "fade-radial-480.png"]) {
+// The web app's dither masks, for the launcher's side panel and the permission guide.
+for (const name of [
+  "fade-corner-480.png",
+  "fade-radial-480.png",
+  "fade-right-160.png",
+]) {
   await copyFile(
     join(root, "..", "web", "src", "theme", "dither", name),
     out(name),

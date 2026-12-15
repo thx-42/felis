@@ -30,7 +30,7 @@ const pollMs = 1000;
 const longestMs = 10 * 60_000;
 /** How long "Allowed" stays on screen before the guide closes. */
 const doneMs = 2500;
-const size = { width: 340, height: 300 };
+const size = { width: 340, height: 340 };
 
 /** `/Applications/Felis.app/Contents/MacOS/Felis` lives in `/Applications/Felis.app`. */
 export function bundleOf(exe: string): string | undefined {

@@ -6,7 +6,9 @@
 <link rel="stylesheet" href="guide.css">
 </head>
 <body>
-<main class="card">
+<main id="card" class="card">
+  <span class="fade fade-corner" aria-hidden="true"></span>
+  <span class="fade fade-radial" aria-hidden="true"></span>
   <header class="head">
     <span class="avatar"><canvas id="cat" aria-hidden="true"></canvas></span>
     <!-- biome-ignore lint/a11y/useHeadingContent: the text comes from the catalog at load -->
@@ -15,18 +17,23 @@
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </header>
-  <section id="steps">
+  <section id="steps" class="body">
     <ol class="steps">
-      <li id="find"></li>
-      <li data-t="permissionGuide.missing"></li>
+      <li><span class="num">1</span><span id="find"></span></li>
+      <li><span class="num">2</span><span data-t="permissionGuide.missing"></span></li>
     </ol>
     <div id="drag" class="drag" draggable="true">
+      <span class="fade fade-right" aria-hidden="true"></span>
       <img id="icon" alt="" draggable="false">
-      <span data-t="permissionGuide.dragMe"></span>
+      <span class="drag-name" data-t="permissionGuide.dragMe"></span>
+      <svg class="drag-grip" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/></svg>
     </div>
     <p id="relaunch" class="note" data-t="permissionGuide.relaunch" hidden></p>
   </section>
-  <p id="done" class="done" data-t="permissionGuide.done" hidden></p>
+  <p id="done" class="done" hidden>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>
+    <span data-t="permissionGuide.done"></span>
+  </p>
 </main>
 <script src="../../dist/guide-page.js"></script>
 </body>

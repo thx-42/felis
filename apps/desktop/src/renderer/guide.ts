@@ -26,6 +26,7 @@ function show(state: GuideState): void {
   byId("relaunch").hidden = state.kind !== "screen";
   byId("steps").hidden = state.granted;
   byId("done").hidden = !state.granted;
+  byId("card").classList.toggle("granted", state.granted);
   const close = byId("close");
   close.setAttribute("aria-label", i18next.t("permissionGuide.close"));
 }
@@ -36,7 +37,7 @@ function render(state: GuideState): void {
 }
 
 function start(): void {
-  drawCat(byId<HTMLCanvasElement>("cat"), 1.5);
+  drawCat(byId<HTMLCanvasElement>("cat"), 2);
   byId("close").addEventListener("click", () => api.close());
   // System Settings takes the app itself, dragged from the main process.
   byId("drag").addEventListener("dragstart", (event) => {
