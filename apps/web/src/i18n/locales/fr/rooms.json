@@ -28,6 +28,8 @@
     "submit": "Créer le salon",
     "name": "Nom du salon",
     "agent": "Agent qui y répond",
+    "noAgent": "Personne",
+    "noAgentHint": "Un agent ne répond que s’il est mentionné.",
     "category": "Catégorie",
     "noCategory": "Sans catégorie"
   },

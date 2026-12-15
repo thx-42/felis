@@ -6,11 +6,13 @@ export function SelectField({
   value,
   onChange,
   options,
+  className,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: readonly { value: string; label: string }[];
+  className?: string;
 }) {
   return (
     <div className="field label">
@@ -18,6 +20,7 @@ export function SelectField({
       <Select
         label={label}
         value={value}
+        {...(className !== undefined && { className })}
         options={options.map((option) => ({
           id: option.value,
           label: option.label,

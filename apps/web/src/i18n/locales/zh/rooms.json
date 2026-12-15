@@ -28,6 +28,8 @@
     "submit": "创建房间",
     "name": "房间名称",
     "agent": "在此应答的智能体",
+    "noAgent": "无",
+    "noAgentHint": "只有被提及时，智能体才会回应。",
     "category": "分类",
     "noCategory": "无分类"
   },

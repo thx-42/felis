@@ -178,3 +178,28 @@ test("an unknown room cannot be changed", async () => {
   const response = await send(`/api/rooms/${newId()}`, "DELETE");
   expect(response.status).toBe(404);
 });
+
+test("a room with no answering agent stays quiet until one is named", async () => {
+  const response = await server.browser.post(
+    `/api/workspaces/${workspaceId}/rooms`,
+    { name: "calme", categoryId: null, principalAgentMemberId: null },
+  );
+  expect(response.status).toBe(201);
+  const { threadId } = createdRoomSchema.parse(await response.json());
+  const runs = () => server.db.select().from(run).all().length;
+  const before = runs();
+
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Il y a quelqu’un ?",
+  });
+  await server.runs.idle();
+  expect(runs()).toBe(before);
+
+  const minou = (await sidebar()).members.find((m) => m.kind === "agent");
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "@minou tu es là ?",
+    mentions: { members: [minou?.id] },
+  });
+  await server.runs.idle();
+  expect(runs()).toBe(before + 1);
+});

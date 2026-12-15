@@ -28,6 +28,8 @@
     "submit": "Create room",
     "name": "Room name",
     "agent": "Agent answering in it",
+    "noAgent": "Nobody",
+    "noAgentHint": "An agent only answers when mentioned.",
     "category": "Category",
     "noCategory": "No category"
   },

@@ -7,8 +7,8 @@ export const roomNameSchema = lineSchema(1, 64);
 export const createRoomSchema = z.strictObject({
   name: roomNameSchema,
   categoryId: z.string().nullable(),
-  /** The agent that answers when a message names nobody. */
-  principalAgentMemberId: z.string(),
+  /** The agent that answers when a message names nobody; none, when null. */
+  principalAgentMemberId: z.string().nullable(),
   /** Who is in the room; everyone, later arrivals included, when null. */
   memberIds: z.array(z.string()).max(200).nullable().optional(),
 });

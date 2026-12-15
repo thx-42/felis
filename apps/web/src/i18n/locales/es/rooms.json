@@ -28,6 +28,8 @@
     "submit": "Crear sala",
     "name": "Nombre de la sala",
     "agent": "Agente que responde en ella",
+    "noAgent": "Nadie",
+    "noAgentHint": "Un agente solo responde si se le menciona.",
     "category": "Categoría",
     "noCategory": "Sin categoría"
   },

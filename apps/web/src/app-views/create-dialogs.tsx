@@ -2,6 +2,7 @@ import type { Sidebar } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { AgentSelect } from "../picker/agent-select.tsx";
 import {
   type Access,
@@ -26,8 +27,8 @@ function useOpenThread({ workspaceId, onClose }: Props) {
   };
 }
 
-export function NewRoomDialog(props: Props & { categoryId: string | null }) {
-  const { t } = useTranslation("rooms");
+/** What is typed for a new room, and what it sends. */
+function useNewRoom(props: Props & { categoryId: string | null }) {
   const { members } = props.sidebar;
   // A new private room starts with every agent ticked.
   const [access, setAccess] = useState<Access>({
@@ -37,10 +38,12 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
   const agents = agentsWithin(members, access);
   const [name, setName] = useState("");
   const [categoryId, setCategoryId] = useState(props.categoryId ?? "");
-  const [chosen, setAgent] = useState("");
-  const agent = agents.some((m) => m.id === chosen)
-    ? chosen
-    : (agents[0]?.id ?? "");
+  // Untouched, the first agent answers; "" is the choice of none.
+  const [chosen, setAgent] = useState<string>();
+  const agent =
+    chosen === "" || agents.some((m) => m.id === chosen)
+      ? (chosen ?? "")
+      : (agents[0]?.id ?? "");
   const open = useOpenThread(props);
   const mutation = useSidebarMutation(
     props.workspaceId,
@@ -50,37 +53,49 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
     createRoom(props.workspaceId, {
       name,
       categoryId: categoryId === "" ? null : categoryId,
-      principalAgentMemberId: agent,
+      principalAgentMemberId: agent === "" ? null : agent,
       memberIds: memberIdsOf(members, access),
     });
+  return {
+    ...{ access, setAccess, agents, name, setName, agent, setAgent },
+    ...{ categoryId, setCategoryId, mutation, create },
+  };
+}
+
+export function NewRoomDialog(props: Props & { categoryId: string | null }) {
+  const { t } = useTranslation("rooms");
+  const room = useNewRoom(props);
   return (
     <FormDialog
       title={t("newRoom.title")}
       submitLabel={t("newRoom.submit")}
-      canSubmit={name.trim() !== "" && agent !== ""}
-      state={mutation}
+      canSubmit={room.name.trim() !== ""}
+      state={room.mutation}
       onClose={props.onClose}
-      onSubmit={() => mutation.mutate(create)}
+      onSubmit={() => room.mutation.mutate(room.create)}
     >
       <div className={fieldGrid}>
         <div className={fullRow}>
           <NameField
             label={t("newRoom.name")}
-            value={name}
-            onChange={setName}
+            value={room.name}
+            onChange={room.setName}
           />
         </div>
         <AgentSelect
           label={t("newRoom.agent")}
-          value={agent}
-          onChange={setAgent}
-          options={agents}
-          placeholder={t("newRoom.agent")}
+          value={room.agent}
+          onChange={room.setAgent}
+          options={room.agents}
+          placeholder={t("newRoom.noAgent")}
+          clearable
         />
         <SelectField
           label={t("newRoom.category")}
-          value={categoryId}
-          onChange={setCategoryId}
+          value={room.categoryId}
+          onChange={room.setCategoryId}
+          // As tall as the agent's, which shows a face and a handle.
+          className="h-12"
           options={[
             { value: "", label: t("newRoom.noCategory") },
             ...props.sidebar.categories.map((c) => ({
@@ -89,11 +104,16 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
             })),
           ]}
         />
+        {room.agent === "" ? (
+          <p className={cn(fullRow, "t3 -mt-1 text-[13px]")}>
+            {t("newRoom.noAgentHint")}
+          </p>
+        ) : null}
         <div className={fullRow}>
           <AccessFields
-            members={members}
-            access={access}
-            onChange={setAccess}
+            members={props.sidebar.members}
+            access={room.access}
+            onChange={room.setAccess}
           />
         </div>
       </div>
