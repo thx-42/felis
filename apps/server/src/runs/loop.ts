@@ -67,7 +67,7 @@ async function actOn(
     // This loop gives the model text only, but for its own screen: it needs
     // the picture to know where to click.
     const images = row && deps.mcp?.takeImages(row.id);
-    if (call.toolName === "screen_screenshot") {
+    if (call.toolName === "screen_screenshot" && !input.screen.imagesRefused) {
       input.screen.latest = images?.[0];
     }
   }

@@ -87,7 +87,7 @@ async function applyRules(docker: Docker, image: string): Promise<void> {
   const outcome = runToEnd(container);
   await outcome.catch(() => undefined);
   try {
-    await container.remove({ force: true });
+    await container.remove({ force: true, v: true });
   } catch (error) {
     if (statusCodeOf(error) !== 404) {
       throw failed("removing the local network guard", error);

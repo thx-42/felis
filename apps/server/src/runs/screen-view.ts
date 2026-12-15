@@ -7,6 +7,7 @@ import { translate } from "../i18n/i18n.ts";
  * is not journaled: a resumed run takes another.
  */
 export type Screen = {
+  imagesRefused?: boolean;
   latest?: { mimeType: string; data: string } | undefined;
 };
 

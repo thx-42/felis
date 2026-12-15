@@ -98,6 +98,8 @@ async function ensureContainer(
   options: DriverOptions,
   memoryBytes: number,
 ): Promise<Container> {
+  // Compare against the requested image only once the background pull finishes.
+  await ensureImage(docker, options.image);
   const container = docker.getContainer(containerName(computerId));
   try {
     const info = await container.inspect();
@@ -114,7 +116,6 @@ async function ensureContainer(
       throw failed("l'inspection du conteneur", error);
     }
   }
-  await ensureImage(docker, options.image);
   try {
     const nanoCpus = await cpuLimit(docker, options.nanoCpus);
     return await docker.createContainer(

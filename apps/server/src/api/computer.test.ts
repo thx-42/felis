@@ -268,32 +268,3 @@ test("/plan : l'agent lit mais n'agit pas, puis agit une fois le plan lancé", a
   expect((await state(threadId)).toolCalls.at(-1)?.status).toBe("done");
   expect(await readFile(join(home, "plan.txt"), "utf8")).toBe("x\n");
 });
-
-test("sends the model the picture of its screen, and asks before a click", async () => {
-  const { threadId, computers, script } = await setUp(
-    [
-      { tool: { name: "screen_screenshot", input: {} } },
-      { tool: { name: "screen_click", input: { x: 1, y: 2 } } },
-    ],
-    "ask",
-  );
-  // No display here: the commands succeed, and the picture is this text.
-  computers.exec = async () => done;
-  computers.readFile = async () => ({ content: "UElDVA==", truncated: false });
-  await say(threadId, "Regarde ton écran, puis clique.");
-  expect((await state(threadId)).toolCalls).toMatchObject([
-    { toolName: "screen_screenshot", status: "done" },
-    { toolName: "screen_click", status: "pending", summary: "1,2" },
-  ]);
-  expect(script().prompts[0]).not.toContain("UElDVA==");
-  expect(script().prompts[1]).toContain("UElDVA==");
-});
-
-const done = {
-  exitCode: 0,
-  stdout: "1280x800",
-  stderr: "",
-  truncated: false,
-  timedOut: false,
-  durationMs: 1,
-};

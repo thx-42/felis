@@ -42,6 +42,7 @@ export async function stepWithImages(
     const shown = images.current.size > 0 || screen.latest !== undefined;
     if (!shown || !refusesImages(error)) throw error;
     images.current = new Map();
+    screen.imagesRefused = true;
     screen.latest = undefined;
     return streamStep(deps, job, {
       prepared,
