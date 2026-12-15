@@ -13,7 +13,7 @@
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "你的代理，你的实例，就在这台 Mac 上。",
+    "tagline": "你的代理，你的实例，就在这台设备 上。",
     "title": "连接你的实例",
     "hint": "你在浏览器中打开 Felis 所用的地址。",
     "label": "地址",
@@ -21,7 +21,7 @@
     "found": "已找到 Felis",
     "checking": "正在检查…",
     "continue": "继续",
-    "recent": "已在此 Mac 上使用过",
+    "recent": "已在此设备 上使用过",
     "signedIn": "已登录",
     "signedOut": "重新登录",
     "noInstance": "还没有实例？",
@@ -62,7 +62,7 @@
   "errors": {
     "empty": "请输入你的实例地址。",
     "invalid": "这看起来不像一个网址。",
-    "insecure": "请使用 https：应用仅通过 http 连接此 Mac 或本地网络。",
+    "insecure": "请使用 https：应用仅通过 http 连接此设备 或本地网络。",
     "unreachable": "无法访问此地址。请检查地址是否正确，以及实例是否在运行。",
     "not-felis": "此地址没有 Felis 实例响应。",
     "denied": "浏览器中的连接被拒绝。",

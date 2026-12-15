@@ -95,6 +95,14 @@ Everything stays with you: one container, one SQLite file, secrets encrypted at 
 
 ## Get started
 
+### On Linux x64, with an existing instance
+
+Download `felis-linux-x64.AppImage` from the [release assets](https://github.com/thx-42/felis/releases).
+Run `chmod +x felis-linux-x64.AppImage`, then `./felis-linux-x64.AppImage`.
+Enter your instance address and approve the connection in your browser.
+Without a desktop keyring, sign in again after closing the app.
+To update, replace the AppImage with the new release.
+
 ### On a Mac, no server
 
 Download the app: [Apple silicon Mac](https://github.com/thx-42/felis/releases/latest/download/felis-mac-arm64.dmg)

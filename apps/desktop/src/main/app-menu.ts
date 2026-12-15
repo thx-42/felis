@@ -6,6 +6,25 @@ import { openOutside } from "./instance-session.ts";
 
 /** The macOS menu bar, translated, with the app's own commands. */
 export function installAppMenu(actions: Actions): void {
+  if (process.platform === "linux") {
+    Menu.setApplicationMenu(
+      Menu.buildFromTemplate([
+        {
+          label: t("menu.file"),
+          submenu: [
+            { label: t("menu.settings"), click: () => actions.go("/settings") },
+            { label: t("menu.switchInstance"), click: actions.switchInstance },
+            { label: t("menu.signOut"), click: actions.signOut },
+            { type: "separator" },
+            { role: "quit", label: t("menu.quit") },
+          ],
+        },
+        { role: "editMenu" },
+        { role: "viewMenu" },
+      ]),
+    );
+    return;
+  }
   const template: MenuItemConstructorOptions[] = [
     {
       label: app.name,

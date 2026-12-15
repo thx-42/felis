@@ -13,7 +13,7 @@
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "Tus agentes, tu instancia, en este Mac.",
+    "tagline": "Tus agentes, tu instancia, en este equipo.",
     "title": "Conecta tu instancia",
     "hint": "La dirección donde abres Felis en tu navegador.",
     "label": "Dirección",
@@ -21,7 +21,7 @@
     "found": "Felis encontrado",
     "checking": "Comprobando…",
     "continue": "Continuar",
-    "recent": "Ya usado en este Mac",
+    "recent": "Ya usado en este equipo",
     "signedIn": "Sesión iniciada",
     "signedOut": "Inicia sesión de nuevo",
     "noInstance": "¿Aún no tienes una instancia?",
@@ -62,7 +62,7 @@
   "errors": {
     "empty": "Escribe la dirección de tu instancia.",
     "invalid": "Esto no parece una dirección web.",
-    "insecure": "Usa https: la app solo se conecta por http a este Mac o a la red local.",
+    "insecure": "Usa https: la app solo se conecta por http a este equipo o a la red local.",
     "unreachable": "No se puede acceder a esta dirección. Comprueba que sea correcta y que la instancia esté en marcha.",
     "not-felis": "Ninguna instancia de Felis responde en esta dirección.",
     "denied": "La conexión se rechazó en el navegador.",

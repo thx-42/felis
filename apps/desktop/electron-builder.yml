@@ -1,4 +1,4 @@
-# felis for Mac (D-199): built from .stage/ (scripts/stage.ts), never from the workspace.
+# felis desktop (D-199): built from .stage/ (scripts/stage.ts), never from the workspace.
 appId: dev.felis.desktop
 # The name shown. The app keeps "felis" as its own name (scripts/stage.ts), so its
 # data folder and keychain entry do not move.
@@ -35,3 +35,8 @@ mac:
   artifactName: felis-mac-${arch}.${ext}
 dmg:
   title: Felis
+linux:
+  category: Office
+  icon: ../web/public/icon-512.png
+  target: AppImage
+  artifactName: felis-linux-${arch}.${ext}

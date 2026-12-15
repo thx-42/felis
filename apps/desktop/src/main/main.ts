@@ -23,6 +23,7 @@ import { VoiceController } from "./voice-controller.ts";
 /** One app at a time: a second launch brings the first one forward. */
 if (!app.requestSingleInstanceLock()) app.quit();
 
+const macOS = process.platform === "darwin";
 let quitting = false;
 
 /** What only the Mac app gives the instance: its folders and dictation (D-196, D-197). */
@@ -135,8 +136,9 @@ async function resume({
   view.showLauncher();
   // Opened at login: felis stays in the menu bar until the person opens it.
   const atLogin =
-    app.getLoginItemSettings().wasOpenedAtLogin ||
-    process.argv.includes("--hidden");
+    macOS &&
+    (app.getLoginItemSettings().wasOpenedAtLogin ||
+      process.argv.includes("--hidden"));
   if (current === undefined || !atLogin) view.show();
   if (current === undefined) {
     await works?.();
@@ -148,21 +150,49 @@ async function resume({
   await shell.open(current.origin, current.token);
 }
 
+function windowActions(
+  view: AppWindow,
+  shell: InstanceShell,
+  launcher: LauncherController,
+): Actions {
+  shell.onSignedOut = (host) => {
+    launcher.prepare("signin", host, "signedOut");
+    view.showLauncher();
+  };
+  const actions: Actions = {
+    open: () => view.show(),
+    go: (path: string) => shell.go(path),
+    switchInstance: () => {
+      launcher.prepare("signin");
+      view.showLauncher();
+      view.show();
+    },
+    signOut: () => void shell.signOut(),
+  };
+  return actions;
+}
+
 async function start(): Promise<void> {
-  const works = await watchFirstStart();
+  const works = macOS ? await watchFirstStart() : undefined;
   await setUpI18n(macLocale());
   const cipher = {
     encrypt: (plain: string) => safeStorage.encryptString(plain),
     decrypt: (sealed: Buffer) => safeStorage.decryptString(sealed),
   };
+  const persist =
+    macOS ||
+    (safeStorage.isEncryptionAvailable() &&
+      !["basic_text", "unknown"].includes(
+        safeStorage.getSelectedStorageBackend(),
+      ));
   const store = new InstanceStore(
     join(app.getPath("userData"), "instances.json"),
-    cipher,
+    persist ? cipher : undefined,
   );
   const local = new LocalServer(join(app.getPath("userData"), "local"));
-  stopLocalOnQuit(local);
+  if (macOS) stopLocalOnQuit(local);
   const localOrigin = async () =>
-    existsSync(local.files.settings) ? local.origin() : undefined;
+    macOS && existsSync(local.files.settings) ? local.origin() : undefined;
   const view = new AppWindow();
   const isLocal = async (origin: string) => origin === (await localOrigin());
   const shell = new InstanceShell(view, store, isLocal);
@@ -184,32 +214,24 @@ async function start(): Promise<void> {
     left: () => view.hideLauncher(),
     dock: () => view.catCentre(),
   });
-  const mac = installMacFeatures(view, shell, isLocal, local, cipher);
-  shell.onSignedOut = (host) => {
-    launcher.prepare("signin", host, "signedOut");
-    view.showLauncher();
-  };
-  const actions: Actions = {
-    open: () => view.show(),
-    go: (path: string) => shell.go(path),
-    switchInstance: () => {
-      launcher.prepare("signin");
-      view.showLauncher();
-      view.show();
-    },
-    signOut: () => void shell.signOut(),
-  };
-  installAppMenu(actions);
-  const panel = installPanel({ actions, shell, ...mac });
-  mac.onInstance(() => panel.forget());
 
-  // Closing the window keeps felis in the menu bar: the agents keep working.
-  view.window.on("close", (event) => {
-    if (quitting) return;
-    event.preventDefault();
-    view.window.hide();
-  });
-  app.on("activate", () => view.show());
+  const actions = windowActions(view, shell, launcher);
+  installAppMenu(actions);
+  if (macOS) {
+    const mac = installMacFeatures(view, shell, isLocal, local, cipher);
+    const panel = installPanel({ actions, shell, ...mac });
+    mac.onInstance(() => panel.forget());
+
+    // Closing the window keeps felis in the menu bar: the agents keep working.
+    view.window.on("close", (event) => {
+      if (quitting) return;
+      event.preventDefault();
+      view.window.hide();
+    });
+    app.on("activate", () => view.show());
+  } else {
+    app.on("window-all-closed", () => app.quit());
+  }
   app.on("second-instance", () => view.show());
 
   await resume({ store, launcher, view, shell, local, localOrigin, works });

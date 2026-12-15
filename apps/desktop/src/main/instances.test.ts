@@ -65,3 +65,15 @@ test("a sign-out and a sign-in at once are both kept", async () => {
     false,
   ]);
 });
+
+test("without secure storage only the address survives a restart", async () => {
+  const path = join(folder, "instances.json");
+  const temporary = new InstanceStore(path, undefined);
+  const origin = "https://example.org";
+  await temporary.signIn(origin, "private-token", 1);
+  expect(await readFile(path, "utf8")).not.toContain("private-token");
+  expect(await store.current()).toBeUndefined();
+  expect(await store.list()).toEqual([
+    { origin, lastUsedAt: 1, signedIn: false },
+  ]);
+});

@@ -29,12 +29,12 @@ export type Instance = {
 /** The instances this Mac has used, kept in the app's data folder. */
 export class InstanceStore {
   readonly #path: string;
-  readonly #cipher: Cipher;
+  readonly #cipher: Cipher | undefined;
 
   /** Changes run one after the other: each reads what the last one wrote. */
   #changes: Promise<unknown> = Promise.resolve();
 
-  constructor(path: string, cipher: Cipher) {
+  constructor(path: string, cipher: Cipher | undefined) {
     this.#path = path;
     this.#cipher = cipher;
   }
@@ -84,7 +84,7 @@ export class InstanceStore {
   async current(): Promise<{ origin: string; token: string } | undefined> {
     const file = await this.#read();
     const entry = file.instances.find((item) => item.origin === file.current);
-    if (entry?.sealedToken === undefined) return undefined;
+    if (!this.#cipher || entry?.sealedToken === undefined) return undefined;
     const token = this.#cipher.decrypt(
       Buffer.from(entry.sealedToken, "base64"),
     );
@@ -94,11 +94,14 @@ export class InstanceStore {
   /** Remembers a signed-in instance and makes it the current one. */
   signIn(origin: string, token: string, now = Date.now()): Promise<void> {
     return this.#change((file) => {
-      const sealedToken = this.#cipher.encrypt(token).toString("base64");
+      const sealedToken = this.#cipher?.encrypt(token).toString("base64");
       const others = file.instances.filter((item) => item.origin !== origin);
       return {
         current: origin,
-        instances: [...others, { origin, lastUsedAt: now, sealedToken }],
+        instances: [
+          ...others,
+          { origin, lastUsedAt: now, ...(sealedToken ? { sealedToken } : {}) },
+        ],
       };
     });
   }

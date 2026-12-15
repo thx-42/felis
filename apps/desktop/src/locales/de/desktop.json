@@ -13,7 +13,7 @@
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "Deine Agents, deine Instanz, auf diesem Mac.",
+    "tagline": "Deine Agents, deine Instanz, auf diesem Computer.",
     "title": "Verbinde deine Instanz",
     "hint": "Die Adresse, unter der du Felis im Browser öffnest.",
     "label": "Adresse",
@@ -21,7 +21,7 @@
     "found": "Felis gefunden",
     "checking": "Wird geprüft…",
     "continue": "Weiter",
-    "recent": "Auf diesem Mac bereits verwendet",
+    "recent": "Auf diesem Computer bereits verwendet",
     "signedIn": "Angemeldet",
     "signedOut": "Erneut anmelden",
     "noInstance": "Noch keine Instanz?",
@@ -62,7 +62,7 @@
   "errors": {
     "empty": "Gib die Adresse deiner Instanz ein.",
     "invalid": "Das sieht nicht wie eine Webadresse aus.",
-    "insecure": "Verwende https: Die App verbindet sich nur mit diesem Mac oder dem lokalen Netzwerk über http.",
+    "insecure": "Verwende https: Die App verbindet sich nur mit diesem Computer oder dem lokalen Netzwerk über http.",
     "unreachable": "Diese Adresse ist nicht erreichbar. Prüfe, ob sie stimmt und die Instanz läuft.",
     "not-felis": "Unter dieser Adresse antwortet keine Felis-Instanz.",
     "denied": "Die Verbindung wurde im Browser abgelehnt.",

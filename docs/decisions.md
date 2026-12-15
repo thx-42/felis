@@ -3791,3 +3791,16 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 - Les images de base (`node:26-slim`, `debian:13-slim`) sont épinglées par `tag@sha256` ;
   Dependabot propose chaque mois, vers `dev`, la nouvelle empreinte et celle des GitHub Actions
   épinglées par SHA. Sans cette mise à jour, l’épinglage figerait les correctifs de sécurité.
+
+## D-258 — Client Linux x64 en AppImage
+
+- Le client Electron se connecte à une instance existante, y compris sur localhost.
+  Le serveur intégré, le contrôle du Mac, les dossiers, la dictée, le panneau et les mises
+  à jour automatiques restent propres à macOS. Fermer la fenêtre quitte le client Linux.
+- Le jeton de connexion est conservé via le trousseau du bureau. Sans trousseau sécurisé,
+  seule l’adresse est mémorisée et il faut se reconnecter au lancement suivant.
+- Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
+  pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
+  lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
+  `pnpm --filter @felis/desktop run package:linux` depuis la racine.
+  Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.

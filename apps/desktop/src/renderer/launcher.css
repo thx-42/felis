@@ -46,6 +46,7 @@ body {
   background: var(--bg);
   animation: enter 0.45s ease both;
 }
+[data-local][hidden],
 .screen[hidden],
 #address[hidden] {
   display: none;

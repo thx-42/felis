@@ -13,7 +13,7 @@
     "nightly": "Nightly"
   },
   "address": {
-    "tagline": "Your agents, your instance, on this Mac.",
+    "tagline": "Your agents, your instance, on this computer.",
     "title": "Connect your instance",
     "hint": "The address where you open Felis in your browser.",
     "label": "Address",
@@ -21,7 +21,7 @@
     "found": "Felis found",
     "checking": "Checking…",
     "continue": "Continue",
-    "recent": "Already used on this Mac",
+    "recent": "Already used on this computer",
     "signedIn": "Signed in",
     "signedOut": "Sign in again",
     "noInstance": "No instance yet?",
@@ -62,7 +62,7 @@
   "errors": {
     "empty": "Type your instance’s address.",
     "invalid": "This doesn’t look like a web address.",
-    "insecure": "Use https: the app only connects over http to this Mac or the local network.",
+    "insecure": "Use https: the app only connects over http to this computer or the local network.",
     "unreachable": "This address can’t be reached. Check that it’s right and that the instance is running.",
     "not-felis": "No Felis instance answers at this address.",
     "denied": "The connection was refused in the browser.",

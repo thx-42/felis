@@ -32,8 +32,12 @@ export class AppWindow {
       minWidth: 760,
       minHeight: 520,
       show: false,
-      titleBarStyle: "hiddenInset",
-      trafficLightPosition: { x: 14, y: 9 },
+      ...(process.platform === "darwin"
+        ? {
+            titleBarStyle: "hiddenInset" as const,
+            trafficLightPosition: { x: 14, y: 9 },
+          }
+        : {}),
       backgroundColor: "#0b0b0d",
     });
     prepareSession(session.fromPartition(partition));
@@ -49,7 +53,9 @@ export class AppWindow {
         sandbox: true,
         contextIsolation: true,
         partition,
-        preload: preload("instance"),
+        ...(process.platform === "darwin"
+          ? { preload: preload("instance") }
+          : {}),
       },
     });
     this.instance.setBackgroundColor("#0b0b0d");

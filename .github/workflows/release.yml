@@ -1,7 +1,7 @@
 name: Release
 
 # On a version tag (v0.4.0), packs felis-node for macOS and Linux, builds the
-# Mac app and the Docker images, and attaches everything to a GitHub release, with the signed
+# Mac and Linux apps and the Docker images, and attaches everything to a GitHub release, with the signed
 # manifest instances update themselves from (D-237). Runners are free for a public repository.
 # Nightly on main dispatches this workflow on dev and does the same for a nightly pre-release, once its checks pass (D-251).
 on:
@@ -96,6 +96,13 @@ jobs:
           name: felis-node-${{ matrix.os }}
           path: dist/release/*
           if-no-files-found: error
+
+  linux-app:
+    needs: [version, verify]
+    if: "!failure() && !cancelled() && needs.version.outputs.build == 'true'"
+    uses: ./.github/workflows/linux-app.yml
+    with:
+      version: ${{ needs.version.outputs.version || '0.0.0' }}
 
   # The Mac app (D-199): a .dmg to install, a .zip and its signature for updates.
   mac-app:
@@ -198,7 +205,7 @@ jobs:
   publish:
     # `verify` is skipped on a tag, already checked by its pull request.
     if: "!failure() && !cancelled() && needs.version.outputs.version != ''"
-    needs: [pack, mac-app, version, images, verify]
+    needs: [pack, mac-app, linux-app, version, images, verify]
     runs-on: ubuntu-latest
     permissions:
       contents: write
