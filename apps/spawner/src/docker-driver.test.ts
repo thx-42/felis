@@ -27,7 +27,7 @@ async function retagImage(docker: Docker): Promise<void> {
   const name = `${id}-update`;
   const container = await docker.createContainer({ name, Image: image });
   await container.commit({ repo: image, changes: ["ENV UPDATED=1"] });
-  await container.remove();
+  await container.remove({ v: true });
 }
 
 async function hasVolume(docker: Docker, name: string): Promise<boolean> {
@@ -158,5 +158,25 @@ describe.skipIf(!enabled)("docker driver, on a real Docker", () => {
     60_000,
   );
 
+  test("does not restart a stale computer when its new image is missing", () =>
+    refusesStaleComputer(docker, driver));
+
   test("removes the computer and its files", () => removes(docker, driver));
 });
+
+async function refusesStaleComputer(
+  docker: Docker,
+  driver: ReturnType<typeof createDockerDriver>,
+): Promise<void> {
+  await driver.stop(id);
+  const updated = createDockerDriver(
+    docker,
+    { ...options, image: "127.0.0.1:1/felis:missing" },
+    testLanGuard,
+    noInstance,
+  );
+  await expect(updated.start(id, memory)).rejects.toThrow("felis:missing");
+  expect(
+    (await docker.getContainer(containerName(id)).inspect()).State.Running,
+  ).toBe(false);
+}

@@ -9,6 +9,8 @@ export type ToolOutcome = {
   display: string;
   exitCode: number | null;
   failed: boolean;
+  /** What the call shows the model: a picture of its screen. */
+  images?: { mimeType: string; data: string }[] | undefined;
 };
 
 const shown = 8000;

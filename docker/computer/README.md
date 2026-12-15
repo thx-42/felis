@@ -8,6 +8,8 @@ fichiers, son bureau X11 visible à distance par VNC, et son navigateur. L'image
 - un Xvfb par agent, 1280×800×24, lancé au premier besoin (`felis-desktop`) ;
 - openbox avec le thème `felis`, un menu clic droit et le dock `tint2` :
   Terminal, Fichiers, Navigateur ;
+- `xdotool` et `scrot`, derrière les outils `screen_*` de l’agent (voir et
+  piloter son écran) ;
 - lxterminal (couleurs de felis, police Geist Mono), pcmanfm et Chromium
   (`felis-browser` : sans sandbox, profil dans le home, page d'accueil et
   réglages imposés par `/etc/chromium/policies/managed/felis.json`) ;

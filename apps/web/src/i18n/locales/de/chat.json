@@ -119,7 +119,8 @@
     "editFile": "bearbeitet eine Datei",
     "python": "führt Python aus",
     "lsp": "analysiert Code",
-    "delegate": "wartet auf seinen Sub-Agenten"
+    "delegate": "wartet auf seinen Sub-Agenten",
+    "screen": "benutzt seinen Bildschirm"
   },
   "approval": {
     "label": "Genehmigungsanfrage",
@@ -130,7 +131,15 @@
       "mcp": "{{name}} möchte ein Tool verwenden",
       "edit_file": "{{name}} möchte eine Datei bearbeiten",
       "python": "{{name}} möchte Python ausführen",
-      "lsp": "{{name}} möchte Code analysieren"
+      "lsp": "{{name}} möchte Code analysieren",
+      "screen_open": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_click": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_move": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_drag": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_scroll": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_type": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_key": "{{name}} möchte auf seinem Bildschirm handeln",
+      "screen_screenshot": "{{name}} möchte auf seinem Bildschirm handeln"
     },
     "allow": "Erlauben",
     "always": "Zu vollem Zugriff wechseln",
@@ -221,7 +230,17 @@
     "skillWritten": "Skill geschrieben: {{text}}",
     "selfEdited": "Bearbeitet das eigene Profil",
     "talkingWith": "Im Gespräch mit",
-    "openTalk": "Gespräch öffnen"
+    "openTalk": "Gespräch öffnen",
+    "screen": {
+      "open": "Öffnet ein Programm",
+      "screenshot": "Sieht auf den Bildschirm",
+      "click": "Klickt",
+      "move": "Bewegt die Maus",
+      "drag": "Zieht",
+      "scroll": "Scrollt",
+      "type": "Tippt Text",
+      "key": "Drückt Tasten"
+    }
   },
   "cardView": {
     "applied": "Profil angewendet: {{name}} (@{{handle}})."

@@ -1,6 +1,7 @@
 import {
   delegateToolName,
   isMcpToolName,
+  isScreenToolName,
   providerPresetSchema,
   type ToolCall,
 } from "@felis/shared";
@@ -31,6 +32,9 @@ export function humanize(name: string): string {
 type Call = Pick<ToolCall, "toolName" | "summary" | "input" | "source">;
 
 function ownName(call: Call): string {
+  if (isScreenToolName(call.toolName)) {
+    return i18n.t(screenLines[call.toolName]);
+  }
   switch (call.toolName) {
     case "bash": {
       // What the agent says the command does; the command itself is unfolded.
@@ -88,6 +92,17 @@ const memoryLines = {
   delete_note: "chat:tool.library.deleted",
   write_skill: "chat:tool.skillWritten",
   edit_self: "chat:tool.selfEdited",
+} as const;
+
+const screenLines = {
+  screen_open: "chat:tool.screen.open",
+  screen_screenshot: "chat:tool.screen.screenshot",
+  screen_click: "chat:tool.screen.click",
+  screen_move: "chat:tool.screen.move",
+  screen_drag: "chat:tool.screen.drag",
+  screen_scroll: "chat:tool.screen.scroll",
+  screen_type: "chat:tool.screen.type",
+  screen_key: "chat:tool.screen.key",
 } as const;
 
 const isMemory = (name: string): name is keyof typeof memoryLines =>

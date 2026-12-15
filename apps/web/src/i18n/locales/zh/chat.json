@@ -119,7 +119,8 @@
     "editFile": "正在编辑文件",
     "python": "正在运行 Python",
     "lsp": "正在分析代码",
-    "delegate": "正在等待其子智能体"
+    "delegate": "正在等待其子智能体",
+    "screen": "正在使用屏幕"
   },
   "approval": {
     "label": "审批请求",
@@ -130,7 +131,15 @@
       "mcp": "{{name}} 请求使用工具",
       "edit_file": "{{name}} 请求编辑文件",
       "python": "{{name}} 请求运行 Python",
-      "lsp": "{{name}} 请求分析代码"
+      "lsp": "{{name}} 请求分析代码",
+      "screen_open": "{{name}} 请求操作屏幕",
+      "screen_click": "{{name}} 请求操作屏幕",
+      "screen_move": "{{name}} 请求操作屏幕",
+      "screen_drag": "{{name}} 请求操作屏幕",
+      "screen_scroll": "{{name}} 请求操作屏幕",
+      "screen_type": "{{name}} 请求操作屏幕",
+      "screen_key": "{{name}} 请求操作屏幕",
+      "screen_screenshot": "{{name}} 请求操作屏幕"
     },
     "allow": "允许",
     "always": "切换为完全访问",
@@ -221,7 +230,17 @@
     "skillWritten": "已写入技能：{{text}}",
     "selfEdited": "编辑自己的资料",
     "talkingWith": "正在与对方交谈",
-    "openTalk": "打开对话"
+    "openTalk": "打开对话",
+    "screen": {
+      "open": "打开程序",
+      "screenshot": "查看屏幕",
+      "click": "点击",
+      "move": "移动鼠标",
+      "drag": "拖动",
+      "scroll": "滚动",
+      "type": "输入文本",
+      "key": "按键"
+    }
   },
   "cardView": {
     "applied": "已应用资料：{{name}}（@{{handle}}）。"
