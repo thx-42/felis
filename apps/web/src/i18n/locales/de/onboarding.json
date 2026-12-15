@@ -9,8 +9,6 @@
     "nameLabel": "Workspace-Name",
     "createFailed": "Erstellen fehlgeschlagen.",
     "creating": "Wird erstellt…",
-    "detected": "Erkannt: {{locale}}, {{timezone}}",
-    "change": "Ändern",
     "intro": "Ein Workspace ist ein eigener Ort mit eigenen Räumen, Agenten, Aufgaben und Bibliothek. Einer für zu Hause, einer für die Arbeit, einer pro Projekt…",
     "create": "Workspace erstellen",
     "later": "Vorerst überspringen",

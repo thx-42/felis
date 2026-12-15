@@ -25,6 +25,7 @@ export const icons = {
   back: "M15 6l-6 6 6 6",
   next: "M9 6l6 6-6 6",
   plus: "M12 5v14M5 12h14",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
   check: "M5 12.5l4.5 4.5L19 7.5",
   cross: "M6 6l12 12M18 6L6 18",
   more: "M5 12h.01M12 12h.01M19 12h.01",

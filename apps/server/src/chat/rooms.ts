@@ -146,7 +146,9 @@ export function createRoom(
 ): CreatedRoom {
   const author = actorOf(db, userId, workspaceId);
   assertCategory(db, workspaceId, input.categoryId);
-  assertAgent(db, workspaceId, input.principalAgentMemberId);
+  if (input.principalAgentMemberId !== null) {
+    assertAgent(db, workspaceId, input.principalAgentMemberId);
+  }
   const locale = workspaceLocale(db, workspaceId);
   const id = newId();
   return db.transaction(() => {

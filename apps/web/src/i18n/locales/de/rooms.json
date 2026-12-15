@@ -28,6 +28,8 @@
     "submit": "Raum erstellen",
     "name": "Raumname",
     "agent": "Agent, der im Raum antwortet",
+    "noAgent": "Niemand",
+    "noAgentHint": "Ein Agent antwortet nur, wenn er erwähnt wird.",
     "category": "Kategorie",
     "noCategory": "Keine Kategorie"
   },
@@ -574,7 +576,6 @@
   "face": {
     "title": "Workspace-Symbol",
     "use": "Verwenden",
-    "hint": "Klicke, um ein Bild, eine Katze oder ein Emoji zu wählen.",
     "initials": "Initialen",
     "image": "Bild",
     "cat": "Katze",

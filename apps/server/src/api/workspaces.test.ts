@@ -133,3 +133,37 @@ test("starts with a room to talk in", async () => {
     rooms: [{ name: "général" }],
   });
 });
+
+test("keeps the order a human gives their workspaces, new ones last", async () => {
+  const create = async (name: string) =>
+    workspaceSchema.parse(
+      await (
+        await server.browser.post("/api/workspaces", { ...input, name })
+      ).json(),
+    ).id;
+  const [a, b, c] = [await create("A"), await create("B"), await create("C")];
+  const saved = await server.browser.get("/api/me/workspace-order", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ workspaceIds: [c, a, "not-mine", b] }),
+  });
+  expect(saved.status).toBe(200);
+  const d = await create("D");
+
+  const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
+  expect(me.workspaces.map((entry) => entry.id)).toEqual([c, a, b, d]);
+
+  const partial = await server.browser.get("/api/me/workspace-order", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ workspaceIds: [b, a] }),
+  });
+  expect(partial.status).toBe(200);
+  const afterPartial = meSchema.parse(await partial.json());
+  expect(afterPartial.workspaces.map((entry) => entry.id)).toEqual([
+    b,
+    a,
+    c,
+    d,
+  ]);
+});

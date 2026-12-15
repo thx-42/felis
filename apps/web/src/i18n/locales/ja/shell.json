@@ -2,8 +2,7 @@
   "members": "メンバー",
   "rail": {
     "workspaces": "ワークスペース",
-    "messages": "プライベートメッセージ",
-    "agents": "エージェント"
+    "messages": "プライベートメッセージ"
   },
   "newWorkspace": {
     "title": "新しいワークスペース",

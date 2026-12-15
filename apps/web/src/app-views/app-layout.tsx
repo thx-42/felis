@@ -217,7 +217,6 @@ function LayoutShell({ pathname }: { pathname: string }) {
           workspaces={workspaces}
           opener={useOpenWorkspace()}
           inMessages={messages && pathname !== "/agents"}
-          inAgents={pathname === "/agents"}
           account={<UserPanel />}
           update={
             <>

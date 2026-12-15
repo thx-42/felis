@@ -7,6 +7,8 @@ import {
   lookOf,
 } from "../app-views/face-choice.tsx";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { icons } from "../manage/icons.ts";
+import { LineIcon } from "../ui/line-icon.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 
 /** The new workspace's tile; a click chooses what stands for it. */
@@ -24,19 +26,27 @@ export function FacePicker({
   const photo = face.kind === "image" ? face.photo : undefined;
   const [url, setUrl] = useState<string>();
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex-none">
       <button
         type="button"
         aria-label={t("face.title")}
         onClick={() => setDraft(face)}
-        className="relative grid size-16 flex-none place-items-center overflow-hidden rounded-lg bg-raised text-2xl font-semibold"
+        title={t("face.title")}
+        className="group relative grid size-[62px] place-items-center rounded-lg bg-raised text-2xl font-semibold hover:bg-hover"
         style={{ boxShadow: `inset 0 0 0 1.5px ${face.color}` }}
       >
-        <WorkspaceFace
-          workspace={{ name, ...lookOf(face), avatarUrl: photo && url }}
-        />
+        <span className="absolute inset-0 overflow-hidden rounded-lg">
+          <WorkspaceFace
+            workspace={{ name, ...lookOf(face), avatarUrl: photo && url }}
+          />
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-full border border-line-2 bg-surface text-ink-2 group-hover:text-ink"
+        >
+          <LineIcon d={icons.edit} className="size-3.5" />
+        </span>
       </button>
-      <p className="t3 text-sm">{t("face.hint")}</p>
       {draft === undefined
         ? null
         : createPortal(

@@ -3766,3 +3766,14 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 - Micro : macOS pose la question lui-même (`askForMediaAccess`) ; les Réglages ne s’ouvrent
   qu’après un refus.
 - Aucune dépendance ajoutée.
+
+## D-256 — Ordre des workspaces par glisser-déposer (2026-12-15)
+
+- Chaque humain range ses workspaces dans la barre de gauche en les faisant glisser
+  (`@dnd-kit/sortable`, déjà utilisé par le tableau des tâches). Un clic ouvre toujours le
+  workspace : le glissement ne commence qu’au-delà de quelques pixels.
+- L’ordre est à lui seul : colonne `position` sur sa ligne `member`, enregistrée par
+  `PUT /api/me/workspace-order`. Il le retrouve sur tous ses appareils. Un workspace sans position
+  (nouveau, ou rejoint après) vient en dernier.
+- Le bouton « Agents » (tête de chat) quitte la barre : il doublait celui des messages privés. La
+  page `/agents` reste accessible par la recherche.

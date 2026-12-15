@@ -28,6 +28,8 @@
     "submit": "Create room",
     "name": "Room name",
     "agent": "Agent answering in it",
+    "noAgent": "Nobody",
+    "noAgentHint": "An agent only answers when mentioned.",
     "category": "Category",
     "noCategory": "No category"
   },
@@ -574,7 +576,6 @@
   "face": {
     "title": "Workspace icon",
     "use": "Use this",
-    "hint": "Click to choose an image, a cat or an emoji.",
     "initials": "Initials",
     "image": "Image",
     "cat": "Cat",

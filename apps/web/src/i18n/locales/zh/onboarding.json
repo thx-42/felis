@@ -9,8 +9,6 @@
     "nameLabel": "工作区名称",
     "createFailed": "创建失败。",
     "creating": "创建中…",
-    "detected": "已检测到：{{locale}}，{{timezone}}",
-    "change": "更改",
     "intro": "工作区是一个独立的空间，有自己的房间、智能体、任务和资料库。家庭一个，工作一个，每个项目一个……",
     "create": "创建工作区",
     "later": "暂时跳过",
