@@ -29,6 +29,7 @@
     "gmailUnreachable": "Impossible de lire Gmail : reconnecte le compte depuis ⚙ › Capteurs, ou réessaie dans un instant.",
     "imapNoMailbox": "Le dossier {{mailbox}} n’existe pas dans cette boîte.",
     "caldavUnreachable": "Impossible de joindre l’agenda {{url}} : vérifie l’adresse, le nom d’utilisateur et le mot de passe d’application.",
+    "sensorTimeout": "La lecture du capteur a dépassé 30 secondes : vérifie le serveur, puis elle reprendra à son prochain tour.",
     "caldavNoCalendar": "Aucun calendrier ne correspond à « {{calendar}} » : vérifie son nom ou le compte CalDAV.",
     "vault": {
       "secretNotFound": "Vérifie la référence ou enregistre le secret dans cet espace de travail.",

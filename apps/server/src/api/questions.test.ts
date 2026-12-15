@@ -13,7 +13,7 @@ import { afterEach, expect, test } from "vitest";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { folderComputers } from "../computers/testing.ts";
 import { newId } from "../db/id.ts";
-import { agent, member, provider } from "../db/schema.ts";
+import { agent, event, member, provider } from "../db/schema.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -132,6 +132,30 @@ test("a passed question tells the waiting agent, which goes on", async () => {
   expect((await state(threadId)).messages.at(-1)?.bodyMd).toBe(
     "Je choisis Markdown.",
   );
+});
+
+test("a waiting question keeps waiting across a restart", async () => {
+  const { threadId, script } = await setUp([
+    { tool: { name: "ask_user", input: { question: "Markdown ou CSV ?" } } },
+    { text: "Markdown." },
+  ]);
+  await say(threadId, "Fais un rapport.");
+  const before = server.db
+    .select()
+    .from(event)
+    .where(eq(event.type, "run.waiting"))
+    .all();
+  expect(before).toHaveLength(1);
+  server.runs.recover();
+  await server.runs.idle();
+  expect((await state(threadId)).runs.at(-1)?.status).toBe("waiting");
+  const after = server.db
+    .select()
+    .from(event)
+    .where(eq(event.type, "run.waiting"))
+    .all();
+  expect(after).toHaveLength(1);
+  expect(script().prompts).toHaveLength(1);
 });
 
 test("a passed card stays in history as passed", async () => {

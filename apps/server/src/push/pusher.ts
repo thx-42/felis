@@ -3,7 +3,11 @@ import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { pushSubscription } from "../db/schema.ts";
-import { type AddressLookup, assertEgressAllowed } from "../net/egress.ts";
+import {
+  type AddressLookup,
+  pinnedFetch,
+  resolveEgress,
+} from "../net/egress.ts";
 import { choiceOf } from "../presence/presence.ts";
 
 export type PushNotice = {
@@ -35,6 +39,52 @@ function endpointOrigin(endpoint: string): string {
   }
 }
 
+async function sendPush(
+  deps: {
+    vapid: VapidKeys;
+    fetch?: typeof fetch;
+    lookup?: AddressLookup;
+  },
+  row: SubscriptionRow,
+  notice: PushNotice,
+): Promise<Response> {
+  const { url, addresses } = await resolveEgress(row.endpoint, {
+    protocols: ["https:"],
+    ...(deps.lookup === undefined ? {} : { lookup: deps.lookup }),
+  });
+  const topic = pushTopic(notice.tag);
+  const payload = await buildPushPayload(
+    {
+      data: notice,
+      options: {
+        ttl: 3600,
+        urgency: "normal",
+        ...(topic === undefined ? {} : { topic }),
+      },
+    },
+    {
+      endpoint: row.endpoint,
+      expirationTime: null,
+      keys: { p256dh: row.p256dh, auth: row.auth },
+    },
+    deps.vapid,
+  );
+  const signal = AbortSignal.timeout(deliveryTimeoutMs);
+  if (deps.fetch !== undefined) {
+    return deps.fetch(row.endpoint, { ...payload, signal });
+  }
+  return pinnedFetch(
+    url,
+    {
+      method: payload.method,
+      headers: payload.headers,
+      body: payload.body,
+      signal,
+    },
+    addresses,
+  );
+}
+
 export function createPusher(deps: {
   db: Database;
   vapid: VapidKeys;
@@ -42,36 +92,10 @@ export function createPusher(deps: {
   fetch?: typeof fetch;
   lookup?: AddressLookup;
 }) {
-  const send = deps.fetch ?? globalThis.fetch;
-
   async function deliver(row: SubscriptionRow, notice: PushNotice) {
     const origin = endpointOrigin(row.endpoint);
     try {
-      await assertEgressAllowed(row.endpoint, {
-        protocols: ["https:"],
-        ...(deps.lookup === undefined ? {} : { lookup: deps.lookup }),
-      });
-      const topic = pushTopic(notice.tag);
-      const payload = await buildPushPayload(
-        {
-          data: notice,
-          options: {
-            ttl: 3600,
-            urgency: "normal",
-            ...(topic === undefined ? {} : { topic }),
-          },
-        },
-        {
-          endpoint: row.endpoint,
-          expirationTime: null,
-          keys: { p256dh: row.p256dh, auth: row.auth },
-        },
-        deps.vapid,
-      );
-      const response = await send(row.endpoint, {
-        ...payload,
-        signal: AbortSignal.timeout(deliveryTimeoutMs),
-      });
+      const response = await sendPush(deps, row, notice);
       if (response.status === 404 || response.status === 410) {
         deps.db
           .delete(pushSubscription)

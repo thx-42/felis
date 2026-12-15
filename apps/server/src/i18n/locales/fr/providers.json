@@ -17,7 +17,9 @@
     "voiceOnly": "Ce fournisseur ne fait que la voix : il ne peut pas tenir une conversation.",
     "audioTooLarge": "L’enregistrement dépasse 6 Mo. Enregistre un extrait plus court puis réessaie.",
     "loginRefused": "Connexion refusée",
-    "private": "{{owner}} garde ce compte {{provider}} pour soi. Connecte le tien dans Mon espace, Fournisseurs."
+    "private": "{{owner}} garde ce compte {{provider}} pour soi. Connecte le tien dans Mon espace, Fournisseurs.",
+    "codexTimeout": "Codex n’a pas répondu à temps. Vérifie qu’il fonctionne puis relance l’opération.",
+    "codexAborted": "L’opération Codex a été interrompue. Relance-la si nécessaire."
   },
   "prompts": {
     "replyOk": "Réponds seulement : ok",

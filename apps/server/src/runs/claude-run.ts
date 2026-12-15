@@ -8,7 +8,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { noteClaudeLimit } from "../providers/claude/quotas.ts";
 import type { CliTurn } from "./bridge.ts";
 import { claudeOptions } from "./claude-options.ts";
-import { followClaude } from "./claude-stream.ts";
+import { type ClaudeStreamHandlers, followClaude } from "./claude-stream.ts";
 import { claudeToolServer, claudeTurnTools } from "./claude-tools.ts";
 import { cliBase } from "./cli-base.ts";
 import { cliPrompt } from "./cli-prompt.ts";
@@ -74,6 +74,31 @@ function ask(
   });
 }
 
+function claudeHandlers(
+  deps: ExecuteDeps,
+  job: Job,
+  input: {
+    writer: ReturnType<typeof createTextWriter>;
+    source: { id: string };
+    seen: string | null;
+    remember: (kept: { sessionId: string; seen: string | null }) => void;
+  },
+): ClaudeStreamHandlers {
+  const { writer, source, seen, remember } = input;
+  return {
+    text: (delta) => writer.push(delta),
+    tool: (name) => {
+      writer.flush();
+      reportActivity(deps, job, name);
+    },
+    rateLimit: (info) => noteClaudeLimit(source.id, info),
+    session: (id) => remember({ sessionId: id, seen }),
+    usage: (reported) => {
+      job.usage = reported;
+    },
+  };
+}
+
 /** A run on a Claude subscription: Claude's loop, our tools (D-040). */
 export async function runClaude(
   deps: ExecuteDeps,
@@ -87,12 +112,11 @@ export async function runClaude(
   const toolsKey = Object.keys(claudeTurnTools(deps, turn)).join(",");
   const session = sessionOf(deps.db, job, { providerId: source.id, toolsKey });
   const base = await cliBase(deps, job, { file, answer, mcp });
-  const { workspace, thread } = threadContext(deps.db, job.threadId);
-  const { timezone: timeZone } = workspace;
-  const { temporary } = thread;
+  const context = threadContext(deps.db, job.threadId);
+  const timeZone = context.workspace.timezone;
   // A temporary conversation leaves no session to resume.
   const remember = (kept: { sessionId: string; seen: string | null }) => {
-    if (temporary) return;
+    if (context.thread.temporary) return;
     saveSession(deps.db, job, { providerId: source.id, toolsKey, ...kept });
   };
   const attempt = async (resume: string | undefined) => {
@@ -103,7 +127,9 @@ export async function runClaude(
     const controller = new AbortController();
     const turnEnded = Promise.withResolvers<void>();
     const stop = () => controller.abort(signal.reason);
-    signal.addEventListener("abort", stop, { once: true });
+    if (signal.aborted) controller.abort(signal.reason);
+    else signal.addEventListener("abort", stop, { once: true });
+    signal.throwIfAborted();
     const writer = createTextWriter(deps, job);
     try {
       const settings = await claudeOptions(deps, {
@@ -119,19 +145,16 @@ export async function runClaude(
       });
       const messages = ask(prompt, turnEnded.promise, settings, {
         resume,
-        temporary,
+        temporary: context.thread.temporary,
       });
       return await followClaude(
         messages,
-        {
-          text: (delta) => writer.push(delta),
-          tool: (name) => {
-            writer.flush();
-            reportActivity(deps, job, name);
-          },
-          rateLimit: (info) => noteClaudeLimit(source.id, info),
-          session: (id) => remember({ sessionId: id, seen: prompt.seen }),
-        },
+        claudeHandlers(deps, job, {
+          writer,
+          source,
+          seen: prompt.seen,
+          remember,
+        }),
         timeZone,
         workspaceLocale(deps.db, job.workspaceId),
       );

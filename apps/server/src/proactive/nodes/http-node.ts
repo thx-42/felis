@@ -2,8 +2,10 @@ import { httpOriginIsLiteral, type WorkflowNode } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import {
   type AddressLookup,
-  assertEgressAllowed,
   EgressError,
+  pinnedFetch,
+  type ResolvedAddress,
+  resolveEgress,
 } from "../../net/egress.ts";
 import { fillWithSecrets } from "../workflow-graph.ts";
 import type { NodeOutcome, NodeRun } from "../workflow-run.ts";
@@ -59,9 +61,9 @@ async function checkedUrl(
   deps: HttpNodeDeps,
   rawUrl: string,
   filledUrl: string,
-): Promise<URL> {
+): Promise<{ url: URL; addresses: readonly ResolvedAddress[] }> {
   try {
-    return await assertEgressAllowed(rawUrl, {
+    return await resolveEgress(rawUrl, {
       protocols: ["http:", "https:"],
       ...(deps.allowPrivateHosts === undefined
         ? {}
@@ -96,34 +98,52 @@ async function callFollowingRedirects(
     headers: Headers;
     body: string | undefined;
     signal: AbortSignal;
-    fetchImpl: typeof fetch;
   },
 ): Promise<Response> {
   let current = input.url;
   let method = input.method;
   let body = input.body;
+  let headers = new Headers(input.headers);
   for (let hops = 0; ; hops += 1) {
-    await checkedUrl(deps, current, input.filledUrl);
-    const response = await input.fetchImpl(current, {
-      method,
-      headers: input.headers,
-      signal: input.signal,
-      redirect: "manual",
-      ...(body === undefined ? {} : { body }),
-    });
+    const { url, addresses } = await checkedUrl(deps, current, input.filledUrl);
+    const response =
+      deps.fetch !== undefined
+        ? await deps.fetch(current, {
+            method,
+            headers,
+            signal: input.signal,
+            redirect: "manual",
+            ...(body === undefined ? {} : { body }),
+          })
+        : await pinnedFetch(
+            url,
+            {
+              method,
+              headers,
+              signal: input.signal,
+              ...(body === undefined ? {} : { body }),
+            },
+            addresses,
+          );
     const location = response.headers.get("location");
     if (!redirectStatuses.has(response.status) || location === null) {
       return response;
     }
     await response.body?.cancel().catch(() => undefined);
     if (hops >= maxRedirects) throw new Error("Too many redirects");
-    let target: string;
+    let target: URL;
     try {
-      target = new URL(location, current).toString();
+      target = new URL(location, url);
     } catch (cause) {
       throw new Error("Bad redirect location", { cause });
     }
-    current = target;
+    if (target.origin !== url.origin) {
+      // Cross-origin redirects must never carry vault-resolved or auth headers.
+      headers = new Headers({
+        "user-agent": headers.get("user-agent") ?? "felis",
+      });
+    }
+    current = target.toString();
     ({ method, body } = nextRequest(response.status, method, body));
   }
 }
@@ -175,7 +195,6 @@ export async function runHttpNode(
     config.body === undefined
       ? undefined
       : fillWithSecrets(config.body, run.values, resolve);
-  const fetchImpl = deps.fetch ?? globalThis.fetch;
   const signal = AbortSignal.any([run.signal, AbortSignal.timeout(timeoutMs)]);
   let response: Response;
   let text: string;
@@ -187,7 +206,6 @@ export async function runHttpNode(
       headers,
       body,
       signal,
-      fetchImpl,
     });
     text = await readCapped(response, maxBody);
   } catch (error) {

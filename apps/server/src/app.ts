@@ -17,7 +17,8 @@ import { withClientIp } from "./http/client-ip.ts";
 import { macInstallRoutes } from "./http/mac-install.ts";
 import { securityHeaders } from "./http/security-headers.ts";
 import { webRoutes } from "./http/web.ts";
-import { detectLocale } from "./i18n/request-locale.ts";
+import { translate } from "./i18n/i18n.ts";
+import { detectLocale, requestLocale } from "./i18n/request-locale.ts";
 import { createUnlocks } from "./safe/unlocks.ts";
 
 function remoteAddress(context: Context): string | undefined {
@@ -88,10 +89,17 @@ export function createApp({
     );
   }
   if (webDir) app.route("/", webRoutes(webDir));
-  app.notFound((context) =>
-    context.req.path.startsWith("/api/")
-      ? context.json({ code: "NOT_FOUND", message: "Route inconnue." }, 404)
-      : context.text("Page introuvable.", 404),
-  );
+  app.notFound((context) => {
+    const locale = requestLocale(context);
+    return context.req.path.startsWith("/api/")
+      ? context.json(
+          {
+            code: "NOT_FOUND",
+            message: translate(locale, "api:errors.routeNotFound"),
+          },
+          404,
+        )
+      : context.text(translate(locale, "api:errors.pageNotFound"), 404);
+  });
   return app;
 }

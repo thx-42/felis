@@ -1,6 +1,6 @@
 import { type ChildProcess, fork } from "node:child_process";
 import { existsSync, realpathSync } from "node:fs";
-import { mkdir, readdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rename, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { artifact } from "../../db/artifact-schema.ts";
@@ -208,23 +208,40 @@ export function runBackend(task: Omit<BackendTask, "id">): Promise<Outcome> {
 }
 
 const folderOf = (dataDir: string) => join(dataDir, "artifact-data");
+const appFolderOf = (dataDir: string, artifactId: string) =>
+  join(folderOf(dataDir), artifactId);
 
-/** Where an app keeps its tables, whatever its version. */
+async function moveLegacyFile(from: string, to: string): Promise<void> {
+  if (!existsSync(from) || existsSync(to)) return;
+  await rename(from, to);
+}
+
+/** Where an app keeps its tables, isolated in its own directory. */
 export async function appDatabaseFile(
   dataDir: string,
   artifactId: string,
 ): Promise<string> {
-  await mkdir(folderOf(dataDir), { recursive: true, mode: 0o700 });
-  return join(folderOf(dataDir), `${artifactId}.db`);
+  const dir = appFolderOf(dataDir, artifactId);
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, "app.db");
+  const legacy = join(folderOf(dataDir), `${artifactId}.db`);
+  await moveLegacyFile(legacy, file);
+  await moveLegacyFile(`${legacy}-journal`, `${file}-journal`);
+  await moveLegacyFile(`${legacy}-wal`, `${file}-wal`);
+  await moveLegacyFile(`${legacy}-shm`, `${file}-shm`);
+  return file;
 }
 
 export async function dropAppData(
   dataDir: string,
   artifactId: string,
 ): Promise<void> {
-  const file = join(folderOf(dataDir), `${artifactId}.db`);
-  await rm(file, { force: true });
-  await rm(`${file}-journal`, { force: true });
+  await rm(appFolderOf(dataDir, artifactId), { recursive: true, force: true });
+  const legacy = join(folderOf(dataDir), `${artifactId}.db`);
+  await rm(legacy, { force: true });
+  await rm(`${legacy}-journal`, { force: true });
+  await rm(`${legacy}-wal`, { force: true });
+  await rm(`${legacy}-shm`, { force: true });
 }
 
 /** Data whose app went with its workspace: cleared when the server starts. */

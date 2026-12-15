@@ -17,7 +17,9 @@
     "voiceOnly": "Dieser Anbieter unterstützt nur Stimme: Er kann kein Gespräch führen.",
     "audioTooLarge": "Die Aufnahme ist über 6 MB groß. Nimm einen kürzeren Ausschnitt auf und versuche es erneut.",
     "loginRefused": "Verbindung abgelehnt",
-    "private": "{{owner}} behält dieses {{provider}}-Konto für sich. Verbinde deines unter Mein Bereich, Anbieter."
+    "private": "{{owner}} behält dieses {{provider}}-Konto für sich. Verbinde deines unter Mein Bereich, Anbieter.",
+    "codexTimeout": "Codex hat nicht rechtzeitig geantwortet. Prüfe, ob es läuft, und wiederhole den Vorgang.",
+    "codexAborted": "Der Codex-Vorgang wurde unterbrochen. Wiederhole ihn bei Bedarf."
   },
   "prompts": {
     "replyOk": "Antworte nur: ok",

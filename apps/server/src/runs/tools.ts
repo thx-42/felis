@@ -27,7 +27,7 @@ import {
   libraryToolNames,
   libraryToolSpecs,
 } from "../library/library-tools.ts";
-import { macToolSpecs } from "../mac/mac-tools.ts";
+import { isMacTool, macToolSpecs } from "../mac/mac-tools.ts";
 import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
@@ -236,7 +236,12 @@ export function runsInLoop(name: string): boolean {
     delegateToolName,
     ...projectToolNames,
   ];
-  return inLoop.includes(name) || isComputerTool(name) || isMcpToolName(name);
+  return (
+    inLoop.includes(name) ||
+    isComputerTool(name) ||
+    isMacTool(name) ||
+    isMcpToolName(name)
+  );
 }
 
 const actions: Record<ToolName, AgentAction> = {

@@ -19,7 +19,7 @@ const checkEveryMs = 6 * 60 * 60_000;
 const lookEveryMs = 2_000;
 
 async function install(work: UpdateWork, when: "now" | "idle"): Promise<void> {
-  if (work.phase === "installing") {
+  if (work.phase === "installing" || work.phase === "fetching") {
     throw new AppError("UPDATE_RUNNING", "updates:errors.running");
   }
   if (work.ready === undefined) {

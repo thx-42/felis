@@ -44,6 +44,8 @@ export async function startAppServer(options: {
   command?: string[] | undefined;
   /** Extra command line settings for Codex, for tests. */
   args?: string[] | undefined;
+  /** How long a JSON-RPC request may wait for an answer, for tests. */
+  requestTimeoutMs?: number | undefined;
 }): Promise<AppServer> {
   await writeCodexConfig(options.codexHome);
   const version = readClientVersion();
@@ -81,14 +83,22 @@ export async function startAppServer(options: {
     throw new AppError("CODEX_START_FAILED", "providers:errors.codexNoStdio");
   }
   logStderr(child.stderr, options.logger);
+  let stopServer: (() => Promise<void>) | undefined;
   const rpc = createRpcConnection(
     child.stdout,
     child.stdin,
     options.handlers,
     options.logger,
+    {
+      ...(options.requestTimeoutMs !== undefined && {
+        defaultTimeoutMs: options.requestTimeoutMs,
+      }),
+      onStuck: stuck(options.logger, pid, () => stopServer),
+    },
   );
   const exited = watchExit(child, rpc, options.logger);
   const stop = createStop(child, pid, exited, options.logger);
+  stopServer = stop;
   try {
     const initialize = await rpc.request(
       "initialize",
@@ -102,6 +112,22 @@ export async function startAppServer(options: {
     await stop();
     throw cause;
   }
+}
+
+function stuck(
+  logger: Logger,
+  pid: number,
+  stop: () => (() => Promise<void>) | undefined,
+): () => void {
+  return () => {
+    logger.warn({ pid }, "codex app-server unresponsive: stopping it");
+    void stop()?.().catch((error: unknown) => {
+      logger.warn(
+        { err: error, pid },
+        "failed to stop an unresponsive codex app-server",
+      );
+    });
+  };
 }
 
 /** felis's version, as Codex sees it in clientInfo; 0.0.0 while unreleased. */

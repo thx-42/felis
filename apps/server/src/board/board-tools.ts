@@ -8,6 +8,7 @@ import type {
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { freeGoals } from "../goals/goal-card.ts";
 import { openGoalOnCard } from "../goals/goal-store.ts";
 import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -246,18 +247,15 @@ function commentOne(where: Ready, raw: unknown): Written {
 function deleteOne(where: Ready, raw: unknown): Written {
   const { id } = deleteCardInput(where.locale).parse(raw);
   const card = detailOf(where, id);
-  if (openGoalOnCard(where.db, id)) {
+  if (openGoalOnCard(where.db, id))
     return fail(where.locale, "goals:model.cardHasGoal");
-  }
+  freeGoals(where.db, { cardId: id });
   deleteCard(where.db, where.workspaceId, id);
-  return {
-    text: translate(where.locale, "runs:model.board.deleted", {
-      title: card.title,
-      id,
-    }),
-    failed: false,
-    cardId: id,
-  };
+  const text = translate(where.locale, "runs:model.board.deleted", {
+    title: card.title,
+    id,
+  });
+  return { text, failed: false, cardId: id };
 }
 
 const handlers: Record<string, (where: Ready, raw: unknown) => Written> = {

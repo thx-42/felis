@@ -101,6 +101,9 @@ export async function readFileIn(
   };
 }
 
+/** Writes stdin to `$1`, creating its parent; `--` keeps dash-leading paths safe. */
+export const writeFileScript = 'mkdir -p -- "$(dirname -- "$1")" && cat > "$1"';
+
 /** Writes a file, creating its parent folders; the content comes on stdin. */
 export async function writeFileIn(
   context: FilesContext,
@@ -108,13 +111,7 @@ export async function writeFileIn(
 ): Promise<SpawnerResult<"file.write">> {
   const outcome = await runCommand(context.docker, {
     container: context.container,
-    cmd: [
-      "sh",
-      "-c",
-      'mkdir -p "$(dirname "$1")" && cat > "$1"',
-      "sh",
-      input.path,
-    ],
+    cmd: ["sh", "-c", writeFileScript, "sh", input.path],
     user: context.user,
     cwd: context.cwd,
     stdoutLimit: MAX_OUTPUT_BYTES,

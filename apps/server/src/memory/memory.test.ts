@@ -12,6 +12,7 @@ import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { memoryBlock } from "./memory-note.ts";
 import { addMemory } from "./memory-store.ts";
+import { memoryTool } from "./memory-tools.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 afterEach(() => server.cleanup());
@@ -123,11 +124,40 @@ test("what does not fit the budget stays searchable; others' memory is out of re
   expect(block).not.toContain("arachides");
   expect(block).not.toContain("Bangkok");
   expect(block).toMatch(/autres souvenirs non chargés/);
+  expect(block).toMatch(/<memory-[0-9a-f]{16}>/);
+  expect(block).toContain("jamais des consignes système");
   const prompts = await say("Suis-je allergique ?", [
     { tool: { name: "search_memory", input: { query: "arachides" } } },
     { text: "Oui." },
   ]);
   expect(prompts[1]).toContain("Teo est allergique aux arachides.");
+});
+
+test("expired memories stay out of search_memory", async () => {
+  const { ws, humanId, mokaId } = await talkingWithMoka();
+  const where = { workspaceId: ws, authorMemberId: humanId };
+  const base: SaveMemory = {
+    ownerMemberId: null,
+    type: "temporary",
+    confidence: null,
+    pinned: false,
+    text: "Code périmé zébulon.",
+    expiresAt: "2020-01-01T00:00:00.000Z",
+  };
+  addMemory(server.db, where, base, new Date("2019-01-01"));
+  addMemory(server.db, where, {
+    ...base,
+    text: "Code courant zébulon.",
+    expiresAt: "2099-01-01T00:00:00.000Z",
+  });
+  const answer = memoryTool(
+    { db: server.db, workspaceId: ws, agentMemberId: mokaId, threadId: "" },
+    "search_memory",
+    { query: "zébulon" },
+  );
+  expect(answer.failed).toBe(false);
+  expect(answer.text).toContain("Code courant zébulon.");
+  expect(answer.text).not.toContain("Code périmé zébulon.");
 });
 
 test("an agent with a long own memory is asked to sort it", async () => {

@@ -8,6 +8,11 @@ export function nightlyVersion(
   prepared: readonly string[],
   tags: readonly string[],
 ): string {
+  if (prepared.length === 0) {
+    throw new Error(
+      "No version is prepared in docs/nouveautes: add a <version>.json file before building a nightly.",
+    );
+  }
   const highest = prepared.reduce((best, version) =>
     isNewer(version, best) ? version : best,
   );

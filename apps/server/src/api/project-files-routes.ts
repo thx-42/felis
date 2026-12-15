@@ -97,6 +97,7 @@ export function projectFileRoutes(
         projectLink(db, links, projectId),
         projectId,
         path,
+        context.req.param("workspaceId") ?? "",
       );
       return context.json(projectFileSchema.parse(file));
     })
@@ -127,6 +128,7 @@ export function projectFileRoutes(
           projectId,
           path,
           context.req.valid("json"),
+          context.req.param("workspaceId") ?? "",
         );
         return context.json(savedProjectFileSchema.parse(saved));
       },

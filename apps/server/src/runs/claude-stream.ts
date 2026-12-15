@@ -12,7 +12,25 @@ export type ClaudeStreamHandlers = {
   tool(name: string): void;
   session(id: string): void;
   rateLimit(info: SDKRateLimitInfo): void;
+  /** Usage reported by the result message, before a failure is thrown. */
+  usage?(usage: RunUsage): void;
 };
+
+function usageOf(message: Extract<SDKMessage, { type: "result" }>): RunUsage {
+  const {
+    input_tokens,
+    output_tokens,
+    cache_read_input_tokens,
+    cache_creation_input_tokens,
+  } = message.usage;
+  return {
+    inputTokens:
+      input_tokens +
+      (cache_read_input_tokens ?? 0) +
+      (cache_creation_input_tokens ?? 0),
+    outputTokens: output_tokens,
+  };
+}
 
 function quotaError(
   limit: SDKRateLimitInfo | undefined,
@@ -73,6 +91,8 @@ export async function followClaude(
     } else if (message.type === "assistant" && message.error) {
       refusal = message.error;
     } else if (message.type === "result") {
+      const usage = usageOf(message);
+      handlers.usage?.(usage);
       if (rejected || refusal === "rate_limit")
         throw quotaError(rejected, timeZone, locale);
       if (refusal === "authentication_failed") {
@@ -92,10 +112,7 @@ export async function followClaude(
           },
         );
       }
-      return {
-        inputTokens: message.usage.input_tokens,
-        outputTokens: message.usage.output_tokens,
-      };
+      return usage;
     }
   }
   throw new AppError("CLAUDE_STOPPED", "runs:errors.claudeStopped");

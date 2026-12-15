@@ -27,7 +27,7 @@ import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
 import { type Screen, withScreen } from "./screen-view.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
-import { callsByModelId } from "./tool-calls.ts";
+import { callsByModelId, runCalls } from "./tool-calls.ts";
 import { askUserInput } from "./tools.ts";
 
 export type LoopEnd =
@@ -67,7 +67,10 @@ async function actOn(
     // This loop gives the model text only, but for its own screen: it needs
     // the picture to know where to click.
     const images = row && deps.mcp?.takeImages(row.id);
-    if (call.toolName === "screen_screenshot" && !input.screen.imagesRefused) {
+    const screenshot =
+      call.toolName === "screen_screenshot" ||
+      call.toolName === "mac_screenshot";
+    if (screenshot && !input.screen.imagesRefused) {
       input.screen.latest = images?.[0];
     }
   }
@@ -195,7 +198,7 @@ async function runContext(deps: ExecuteDeps, job: Job) {
  * agent answers, asks, or a call waits for a human. `answer` replies to the
  * question the run was waiting on.
  */
-export async function runLoop(
+async function runSteps(
   deps: ExecuteDeps,
   job: Job,
   signal: AbortSignal,
@@ -243,6 +246,7 @@ export async function runLoop(
       build,
     });
     usage = addUsage(usage, step.usage);
+    job.usage = usage;
     card ??= step.card;
     if (step.calls.length === 0) return { status: "done", usage, card };
     steps = [...steps, ...step.messages];
@@ -263,4 +267,18 @@ export async function runLoop(
   throw new AppError("RUN_TOO_LONG", "runs:errors.tooLong", {
     params: { maxSteps },
   });
+}
+
+export async function runLoop(
+  deps: ExecuteDeps,
+  job: Job,
+  signal: AbortSignal,
+  answer?: string,
+): Promise<LoopEnd> {
+  try {
+    return await runSteps(deps, job, signal, answer);
+  } finally {
+    const ids = runCalls(deps.db, job.runId).map((row) => row.id);
+    deps.mcp?.discardImages(ids);
+  }
 }

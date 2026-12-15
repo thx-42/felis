@@ -3,6 +3,8 @@ import {
   threadStateSchema,
   workspaceSchema,
 } from "@felis/shared";
+import { simulateReadableStream } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
@@ -154,6 +156,68 @@ test("records a failure without leaking the key, then retries", async () => {
   expect(retried.status).toBe(201);
   await server.runs.idle();
   expect((await state(threadId)).messages.at(-1)?.bodyMd).toBe("Me revoilà.");
+});
+
+test("keeps the usage accumulated before a run is stopped", async () => {
+  let calls = 0;
+  const usage = {
+    inputTokens: {
+      total: 12,
+      noCache: 12,
+      cacheRead: undefined,
+      cacheWrite: undefined,
+    },
+    outputTokens: { total: 3, text: 3, reasoning: undefined },
+  };
+  const model = new MockLanguageModelV4({
+    doStream: async ({ abortSignal }) => {
+      calls += 1;
+      if (calls === 1) {
+        return {
+          stream: simulateReadableStream({
+            chunks: [
+              {
+                type: "tool-call" as const,
+                toolCallId: "call-1",
+                toolName: "list_workflows",
+                input: "{}",
+              },
+              {
+                type: "finish" as const,
+                finishReason: {
+                  unified: "tool-calls" as const,
+                  raw: "tool_calls",
+                },
+                usage,
+              },
+            ],
+          }),
+        };
+      }
+      return {
+        stream: new ReadableStream({
+          start(controller) {
+            abortSignal?.addEventListener("abort", () =>
+              controller.error(abortSignal.reason),
+            );
+          },
+        }),
+      };
+    },
+  });
+  const { threadId } = await setUp(() => model);
+  await say(threadId, "Compte.");
+  for (let attempt = 0; attempt < 100; attempt += 1) {
+    if ((await state(threadId)).toolCalls.length > 0) break;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  const running = (await state(threadId)).runs.at(-1);
+  await server.browser.post(`/api/runs/${running?.id}/cancel`, {});
+  await server.runs.idle();
+  expect((await state(threadId)).runs.at(-1)).toMatchObject({
+    status: "cancelled",
+    usage: { inputTokens: 12, outputTokens: 3 },
+  });
 });
 
 test("marks an answer left running by a restart as interrupted", async () => {

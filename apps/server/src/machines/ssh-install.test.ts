@@ -10,6 +10,7 @@ import {
   installFelisNode,
   systemdUnit,
 } from "./ssh-install.ts";
+import { SSH_MAX_OUTPUT_BYTES } from "./ssh-output.ts";
 import {
   startTestSshServer,
   type TestSshOptions,
@@ -131,6 +132,48 @@ test("installs nothing when the Node tarball checksum differs", async () => {
   expect(ssh.commands.some((command) => command.startsWith("tar "))).toBe(
     false,
   );
+});
+
+test("a command that never ends fails its step at the timeout", async () => {
+  const ssh = await start({
+    commands: { "uname -m": { output: "x86_64\n", stall: true } },
+  });
+  const client = await connect(ssh);
+  const steps: InstallStep[] = [];
+  try {
+    await expect(
+      installFelisNode(
+        client,
+        { bundle, token, serverPort: 8765, commandTimeoutMs: 50 },
+        (step) => steps.push(step),
+      ),
+    ).rejects.toMatchObject({ code: "SSH_INSTALL_FAILED" });
+  } finally {
+    client.end();
+  }
+  expect(steps.find((step) => step.state === "failed")).toMatchObject({
+    key: "system",
+    detail: expect.stringContaining("timed out"),
+  });
+});
+
+test("install output is capped", async () => {
+  const huge = `x86_64\n${"a".repeat(SSH_MAX_OUTPUT_BYTES + 50_000)}`;
+  const ssh = await start({ commands: { "uname -m": { output: huge } } });
+  const client = await connect(ssh);
+  const steps: InstallStep[] = [];
+  try {
+    await expect(
+      installFelisNode(client, { bundle, token, serverPort: 8765 }, (step) =>
+        steps.push(step),
+      ),
+    ).rejects.toMatchObject({ code: "SSH_INSTALL_FAILED" });
+  } finally {
+    client.end();
+  }
+  const failed = steps.find((step) => step.state === "failed");
+  expect(failed?.key).toBe("system");
+  expect(failed?.detail?.length).toBe(SSH_MAX_OUTPUT_BYTES);
 });
 
 test("the spawner bundles into one file node accepts", async () => {

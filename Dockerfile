@@ -66,6 +66,11 @@ COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 COPY packages/shared/src packages/shared/src
 COPY apps/spawner/src apps/spawner/src
+# Tests, browser journeys and test helpers never run in the runtime image.
+RUN find apps/server/src apps/spawner/src packages/shared/src \
+      -type f \( -name '*.test.ts' -o -name '*.test.tsx' \) -delete \
+ && find apps/server/src apps/spawner/src packages/shared/src \
+      -type d \( -name e2e -o -name testing \) -prune -exec rm -rf {} +
 COPY --from=build /app/apps/spawner/dist/felis-node.mjs /app/felis-node.mjs
 COPY --from=build /app/apps/web/dist apps/web/dist
 USER felis

@@ -118,3 +118,15 @@ test("the screenshot frame carries its pixel bounds", async () => {
     scale: 0.5,
   });
 });
+
+test("multi-display capture refuses an unmatched display instead of falling back", async () => {
+  state.matching = {
+    id: 99,
+    bounds: { x: 1440, y: 0, width: 1000, height: 800 },
+    scaleFactor: 1,
+  };
+  state.sources = [source("1", 2560, 1600), source("2", 1000, 800)];
+  await expect(
+    captureScreen({ x: 1500, y: 100, width: 200, height: 100 }),
+  ).rejects.toThrow(/Screen Recording/);
+});

@@ -29,6 +29,7 @@
     "gmailUnreachable": "No se pudo leer Gmail: vuelve a iniciar sesión en la cuenta desde ⚙ › Sensores o reinténtalo en un momento.",
     "imapNoMailbox": "La carpeta {{mailbox}} no existe en este buzón.",
     "caldavUnreachable": "No se pudo acceder al calendario en {{url}}: revisa la dirección, el nombre de usuario y la contraseña de aplicación.",
+    "sensorTimeout": "La lectura del sensor superó los 30 segundos: revisa el servidor; se reintentará en su próxima vuelta.",
     "caldavNoCalendar": "Ningún calendario coincide con “{{calendar}}”: revisa su nombre o la cuenta de CalDAV.",
     "vault": {
       "secretNotFound": "Revisa la referencia o guarda el secreto en este espacio de trabajo.",

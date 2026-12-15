@@ -85,7 +85,7 @@ export async function captureScreen(area?: Bounds): Promise<Shot> {
   });
   const source =
     sources.find((candidate) => candidate.display_id === String(display.id)) ??
-    sources[0];
+    (sources.length === 1 ? sources[0] : undefined);
   if (source === undefined || source.thumbnail.isEmpty()) {
     throw new Error(captureError);
   }

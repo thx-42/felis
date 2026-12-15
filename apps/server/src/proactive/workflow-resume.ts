@@ -1,13 +1,17 @@
-import type { WorkflowGraph, WorkflowNodeType } from "@felis/shared";
+import type {
+  WorkflowGraph,
+  WorkflowNode,
+  WorkflowNodeType,
+} from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { workflowRun, workflowStep } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { graphHash } from "./workflow-hash.ts";
+import { finish } from "./workflow-outcome.ts";
 import {
   type Context,
-  finish,
   type NodeOutcome,
   runFrom,
   type WorkflowRunDeps,
@@ -20,11 +24,16 @@ import {
  */
 const resumable: readonly WorkflowNodeType[] = [
   "wait",
-  "agent",
   "quarantine",
   "if",
   "read_file",
 ];
+
+/** An agent re-runs only when it has no tools: nothing outside can be repeated. */
+function resumableNode(node: WorkflowNode): boolean {
+  if (node.type === "agent") return node.config.withTools === false;
+  return resumable.includes(node.type);
+}
 
 type StepRow = typeof workflowStep.$inferSelect;
 
@@ -126,7 +135,7 @@ export async function resumeWorkflow(
     }
     const node = input.graph.nodes.find((entry) => entry.id === row.nodeId);
     const cut = row.status === "running" || row.status === "waiting";
-    if (cut && node && resumable.includes(node.type)) {
+    if (cut && node && resumableNode(node)) {
       context.resumedAt?.set(row.nodeId, row.startedAt);
       continue;
     }

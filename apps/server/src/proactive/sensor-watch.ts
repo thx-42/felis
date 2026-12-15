@@ -18,7 +18,13 @@ import {
   type ImapState,
   type Mail,
 } from "./imap.ts";
-import { errorCode, isSensorDue, recordSensorFailure } from "./sensor-check.ts";
+import {
+  errorCode,
+  isSensorDue,
+  recordSensorFailure,
+  sensorTimeoutMs,
+  withTimeout,
+} from "./sensor-check.ts";
 import { sensorListeners } from "./sensor-listeners.ts";
 import type { SensorRow } from "./sensor-store.ts";
 import type { WorkflowService } from "./workflows.ts";
@@ -37,12 +43,17 @@ export type SensorWatchDeps = {
   fetchGmail?: typeof fetchNewGmail;
   /** The CalDAV reader; tests replace it. */
   listCalendar?: typeof listEvents;
+  /** Per-sensor deadline; defaults to 30 seconds. */
+  sensorTimeoutMs?: number;
+  /** How many sensors may be read at once; defaults to 4. */
+  concurrency?: number;
 };
 
 type ImapRow = SensorRow & { config: ImapSensorConfig };
 type MailRow = SensorRow & { config: ImapSensorConfig | GmailSensorConfig };
 
 const everyMs = 60_000;
+const defaultConcurrency = 4;
 
 /** The stored JSON state as the IMAP reader expects it. */
 function imapStateOf(state: Record<string, string> | null): ImapState | null {
@@ -166,7 +177,10 @@ async function checkSensor(
 ): Promise<void> {
   let result: MailRead;
   try {
-    result = await readMail(deps, row);
+    result = await withTimeout(
+      readMail(deps, row),
+      deps.sensorTimeoutMs ?? sensorTimeoutMs,
+    );
   } catch (error) {
     recordSensorFailure(deps, row, now, error, "sensor check failed");
     return;
@@ -205,32 +219,52 @@ function calendarDeps(deps: SensorWatchDeps): CalendarWatchDeps {
     workflows: deps.workflows,
     logger: deps.logger,
     listCalendar: deps.listCalendar ?? listEvents,
+    timeoutMs: deps.sensorTimeoutMs ?? sensorTimeoutMs,
   };
 }
 
-/** IMAP reads on their turn; calendars are refreshed, then always checked. */
-async function runTick(deps: SensorWatchDeps, now: Date): Promise<void> {
-  const calendars = calendarDeps(deps);
-  for (const row of deps.db.select().from(sensor).all()) {
-    if (isMail(row)) {
-      if (!isSensorDue(row, now)) continue;
-      try {
-        await checkSensor(deps, row, now);
-      } catch (error) {
-        logFailure(deps, row, error);
-      }
-      continue;
-    }
-    if (!isCaldav(row)) continue;
+async function checkRow(
+  deps: SensorWatchDeps,
+  calendars: CalendarWatchDeps,
+  row: SensorRow,
+  now: Date,
+): Promise<void> {
+  if (isMail(row)) {
+    if (!isSensorDue(row, now)) return;
     try {
-      if (isSensorDue(row, now)) {
-        await checkCalendarSensor(calendars, row, now);
-      }
-      fireDueEvents(calendars, row, now);
+      await checkSensor(deps, row, now);
     } catch (error) {
       logFailure(deps, row, error);
     }
+    return;
   }
+  if (!isCaldav(row)) return;
+  try {
+    if (isSensorDue(row, now)) {
+      await checkCalendarSensor(calendars, row, now);
+    }
+    fireDueEvents(calendars, row, now);
+  } catch (error) {
+    logFailure(deps, row, error);
+  }
+}
+
+/** Each sensor has its own bounded turn, so one stalled server holds no other. */
+async function runTick(deps: SensorWatchDeps, now: Date): Promise<void> {
+  const calendars = calendarDeps(deps);
+  const rows = deps.db.select().from(sensor).all();
+  const limit = Math.max(1, deps.concurrency ?? defaultConcurrency);
+  let next = 0;
+  const worker = async (): Promise<void> => {
+    for (;;) {
+      const row = rows[next];
+      next += 1;
+      if (!row) return;
+      await checkRow(deps, calendars, row, now);
+    }
+  };
+  const workers = Math.min(limit, rows.length);
+  await Promise.all(Array.from({ length: workers }, () => worker()));
 }
 
 /** Polls IMAP sensors and launches the workflows that listen to them. */

@@ -41,6 +41,52 @@ test("starts the real app-server, answers, and stops its process group", async (
   expect(() => process.kill(server.pid, 0)).toThrow();
 }, 30_000);
 
+const hangScript = `
+const readline = require("node:readline");
+readline.createInterface({ input: process.stdin }).on("line", (line) => {
+  const message = JSON.parse(line);
+  if (message.method === "initialize") {
+    process.stdout.write(JSON.stringify({
+      id: message.id,
+      result: { userAgent: "hang", codexHome: "/tmp", platformOs: "test" },
+    }) + "\\n");
+  }
+});
+`;
+
+test("an unanswered request times out and stops the hung app-server", async () => {
+  home = await mkdtemp(join(tmpdir(), "felis-codex-"));
+  const server = await startAppServer({
+    codexHome: home,
+    handlers,
+    logger: pino({ level: "silent" }),
+    command: [process.execPath, "-e", hangScript],
+  });
+  await expect(
+    server.rpc.request("never/answers", {}, z.unknown(), { timeoutMs: 50 }),
+  ).rejects.toMatchObject({ code: "CODEX_TIMEOUT" });
+  await server.exited;
+  expect(() => process.kill(server.pid, 0)).toThrow();
+}, 30_000);
+
+test("an aborted request stops the hung app-server", async () => {
+  home = await mkdtemp(join(tmpdir(), "felis-codex-"));
+  const server = await startAppServer({
+    codexHome: home,
+    handlers,
+    logger: pino({ level: "silent" }),
+    command: [process.execPath, "-e", hangScript],
+  });
+  const controller = new AbortController();
+  const waiting = server.rpc.request("never/answers", {}, z.unknown(), {
+    signal: controller.signal,
+  });
+  controller.abort();
+  await expect(waiting).rejects.toMatchObject({ code: "CODEX_ABORTED" });
+  await server.exited;
+  expect(() => process.kill(server.pid, 0)).toThrow();
+}, 30_000);
+
 test("the written config turns off every tool acting on the server", async () => {
   home = await mkdtemp(join(tmpdir(), "felis-codex-"));
   await writeCodexConfig(home);

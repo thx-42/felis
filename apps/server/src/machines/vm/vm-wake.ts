@@ -12,7 +12,8 @@ import { providerOf } from "./accounts.ts";
 import { waitForLink } from "./boat-boot.ts";
 import { cloudInit, vmUsername } from "./cloud-init.ts";
 import { hostKeySecret, hostnameOf, publicLineOf } from "./create-machine.ts";
-import type { VmProvider } from "./provider.ts";
+import { removeOrphan } from "./orphans.ts";
+import type { VmProvider, VmServer } from "./provider.ts";
 import { removeStaleImage } from "./stale-image.ts";
 import { BootFailure, waitForBoot } from "./vm-boot.ts";
 import { closeRun, openRun } from "./vm-hours.ts";
@@ -66,7 +67,8 @@ async function recreate(
   provider: VmProvider,
   asleep: Asleep,
   privateKey: string,
-): Promise<string> {
+  name: string,
+): Promise<VmServer> {
   const row = asleep.machine;
   const hostKey = hostKeySchema.parse(
     JSON.parse(
@@ -77,8 +79,8 @@ async function recreate(
     ),
   );
   const sshPublicKey = publicLineOf(privateKey);
-  const created = await provider.createFromImage({
-    name: hostnameOf(row.name),
+  return provider.createFromImage({
+    name,
     size: row.size ?? asleep.account.size ?? "",
     region: row.region ?? undefined,
     sshPublicKey,
@@ -86,14 +88,6 @@ async function recreate(
     userData: cloudInit({ sshPublicKey, hostKey }),
     imageId: row.imageId,
   });
-  update(deps.db, row.id, {
-    state: "offline",
-    externalId: created.externalId,
-    host: created.host,
-    port: deps.install.vm?.sshPort ?? 22,
-  });
-  openRun(deps.db, row.id, new Date());
-  return created.externalId;
 }
 
 /** Boots the recreated server, trusting only its known host key, then felis-node. */
@@ -181,11 +175,37 @@ async function wake(
     keyRef: row.keyRef,
     userId,
   });
-  const externalId = await recreate(deps, provider, asleep, privateKey);
+  const name = hostnameOf(row.name);
+  let created: VmServer | undefined;
   try {
-    await bootAgain(deps, { asleep, provider, externalId }, privateKey, userId);
+    created = await recreate(deps, provider, asleep, privateKey, name);
+    update(deps.db, row.id, {
+      state: "offline",
+      externalId: created.externalId,
+      host: created.host,
+      port: deps.install.vm?.sshPort ?? 22,
+    });
+    openRun(deps.db, row.id, new Date());
+    await bootAgain(
+      deps,
+      { asleep, provider, externalId: created.externalId },
+      privateKey,
+      userId,
+    );
   } catch (error) {
-    await backToSleep(deps, provider, { machineId: row.id, externalId });
+    if (created !== undefined) {
+      await backToSleep(deps, provider, {
+        machineId: row.id,
+        externalId: created.externalId,
+      });
+    } else {
+      // The provider may have made the server before the reply was lost.
+      await removeOrphan(provider, {
+        name,
+        machineId: row.id,
+        logger: deps.logger,
+      });
+    }
     if (error instanceof BootFailure) {
       throw new AppError("VM_BOOT_FAILED", "machines:errors.vmBootFailed", {
         params: { detail: error.message },

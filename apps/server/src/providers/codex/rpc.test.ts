@@ -90,3 +90,23 @@ test("close rejects the requests still waiting", async () => {
   rpc.close();
   await expect(waiting).rejects.toMatchObject({ code: "CODEX_CLOSED" });
 });
+
+test("a request times out or aborts promptly", async () => {
+  const { rpc, say, sent } = connect();
+  await expect(
+    rpc.request("slow", {}, z.unknown(), { timeoutMs: 10 }),
+  ).rejects.toMatchObject({ code: "CODEX_TIMEOUT" });
+  const controller = new AbortController();
+  const waiting = rpc.request("slow", {}, z.unknown(), {
+    signal: controller.signal,
+  });
+  controller.abort();
+  await expect(waiting).rejects.toMatchObject({ code: "CODEX_ABORTED" });
+  await expect(
+    rpc.request("slow", {}, z.unknown(), { signal: AbortSignal.abort() }),
+  ).rejects.toMatchObject({ code: "CODEX_ABORTED" });
+  expect(sent).toHaveLength(2);
+  const fresh = rpc.request("fresh", {}, z.object({ ok: z.boolean() }));
+  say({ id: 3, result: { ok: true } });
+  await expect(fresh).resolves.toEqual({ ok: true });
+});

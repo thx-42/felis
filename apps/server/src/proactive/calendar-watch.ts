@@ -10,8 +10,14 @@ import {
   calendarWindow,
   connectionOf,
   type listEvents,
+  maxCalendarEvents,
 } from "./caldav.ts";
-import { errorCode, recordSensorFailure } from "./sensor-check.ts";
+import {
+  errorCode,
+  recordSensorFailure,
+  sensorTimeoutMs,
+  withTimeout,
+} from "./sensor-check.ts";
 import {
   type CalendarListener,
   calendarListeners,
@@ -28,6 +34,8 @@ export type CalendarWatchDeps = {
   logger: Pick<Logger, "error" | "warn">;
   /** The calendar reader; tests replace it. */
   listCalendar: typeof listEvents;
+  /** Per-check deadline in milliseconds. */
+  timeoutMs?: number;
 };
 
 export type CalendarRow = SensorRow & { config: CaldavSensorConfig };
@@ -114,11 +122,13 @@ export async function checkCalendarSensor(
   try {
     const resolve = (ref: string) => deps.vault.resolve(row.workspaceId, ref);
     const range = calendarWindow(now);
-    const events = await deps.listCalendar(
-      connectionOf(row.config, resolve),
-      range,
+    const events = await withTimeout(
+      deps.listCalendar(connectionOf(row.config, resolve), range),
+      deps.timeoutMs ?? sensorTimeoutMs,
     );
-    deps.db.transaction(() => replaceEntries(deps, row, events, range));
+    deps.db.transaction(() =>
+      replaceEntries(deps, row, events.slice(0, maxCalendarEvents), range),
+    );
     deps.db
       .update(sensor)
       .set({ checkedAt: now, error: null })

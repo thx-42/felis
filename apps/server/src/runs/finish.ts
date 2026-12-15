@@ -21,8 +21,12 @@ export function postedChars(db: Database, runId: string): number {
 
 export type Outcome =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
-  | { status: "cancelled" }
-  | { status: "error" | "interrupted"; error: string };
+  | { status: "cancelled"; usage?: RunUsage | undefined }
+  | {
+      status: "error" | "interrupted";
+      error: string;
+      usage?: RunUsage | undefined;
+    };
 
 /**
  * Ends a run: whatever text arrived becomes the agent's message, then the run
@@ -42,6 +46,7 @@ export function finishRun(db: Database, job: Job, requested: Outcome): void {
             workspaceLocale(db, workspaceId),
             "runs:errors.emptyAnswer",
           ),
+          usage: requested.usage,
         }
       : requested;
   db.transaction(() => {

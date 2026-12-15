@@ -2,7 +2,8 @@
 import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
-import { member } from "../db/schema.ts";
+import { goal as goalTable, member } from "../db/schema.ts";
+import { insertGoal } from "../goals/goal-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { boardsOf, createBoard } from "./board-boards.ts";
 import { readBoard, readCard } from "./board-read.ts";
@@ -131,6 +132,34 @@ test("an unknown column fails and names the columns that exist", async () => {
   expect(answer.text).toContain("À faire");
   expect(answer.text).toContain("Fait");
   expect(readBoard(server.db, ws, boardId, false).cards).toEqual([]);
+});
+
+test("deleting a card detaches its closed goals instead of deleting them", async () => {
+  const { ws, mokaId, where } = await setUp();
+  const created = boardTool(where, "create_card", {
+    column: "À faire",
+    title: "Objectif terminé",
+  });
+  const goal = insertGoal(server.db, {
+    workspaceId: ws,
+    title: "Objectif terminé",
+    objective: "Faire le travail.",
+    criteria: ["C'est fait"],
+    inCharge: { memberId: mokaId, groupId: null },
+    by: mokaId,
+    requesterUserId: null,
+    status: "done",
+    cardId: created.cardId,
+  });
+  const deleted = boardTool(where, "delete_card", { id: created.cardId });
+  expect(deleted.failed).toBe(false);
+  expect(
+    server.db
+      .select({ cardId: goalTable.cardId })
+      .from(goalTable)
+      .where(eq(goalTable.id, goal.id))
+      .get(),
+  ).toEqual({ cardId: null });
 });
 
 test("a board name picks the board; a repeated column name is ambiguous", async () => {

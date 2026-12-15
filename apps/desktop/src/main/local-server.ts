@@ -52,6 +52,7 @@ export class LocalServer {
   #root: string | undefined;
   #images: { felis: string; computer: string } | undefined;
   #starting: Promise<string> | undefined;
+  #generation = 0;
   #wanted = false;
   /** What the server asks about its next version: the app replaces both (D-237). */
   onUpdateAsk:
@@ -72,7 +73,7 @@ export class LocalServer {
     return this.#origin;
   }
 
-  /** Starts it if needed (fetching it the first time), and resolves once it answers. */
+  /** Starts it if needed, and resolves once it answers. */
   start(onBytes: Progress = () => undefined): Promise<string> {
     this.#starting ??= this.#start(onBytes).finally(() => {
       this.#starting = undefined;
@@ -80,13 +81,24 @@ export class LocalServer {
     return this.#starting;
   }
 
+  #ensureLive(generation: number): void {
+    if (generation !== this.#generation) {
+      throw new Error("the local felis server was stopped");
+    }
+  }
+
   async #start(onBytes: Progress): Promise<string> {
+    const gen = this.#generation;
     await prepareLocalFiles(this.#files);
+    this.#ensureLive(gen);
     let origin = await this.origin();
+    this.#ensureLive(gen);
     const first = !this.#wanted;
     if (first) {
       origin = await this.#reserveOrigin(origin);
+      this.#ensureLive(gen);
       const { root, images } = await serverRoot(this.#files.runtimes, onBytes);
+      this.#ensureLive(gen);
       this.#root = root;
       this.#images = images;
       this.#wanted = true;
@@ -96,6 +108,7 @@ export class LocalServer {
       this.#spawnComputers(origin);
     }
     await this.#ready(origin);
+    this.#ensureLive(gen);
     if (first && app.isPackaged) {
       await removeOtherRuntimes(this.#files.runtimes, app.getVersion());
     }
@@ -116,6 +129,7 @@ export class LocalServer {
   }
 
   stop(): void {
+    this.#generation += 1;
     this.#wanted = false;
     clearTimeout(this.#timer);
     clearTimeout(this.#computersTimer);
@@ -127,24 +141,23 @@ export class LocalServer {
 
   /** Stops it, and resolves once nothing writes in its data any more. */
   async stopped(timeoutMs = stopWithinMs): Promise<void> {
-    const children = [this.#child, this.#computers].filter(
-      (child): child is UtilityProcess => child?.pid !== undefined,
-    );
-    const ended = Promise.all(
-      children.map(
+    const inflight = this.#starting?.catch(() => undefined);
+    const exits = [this.#child, this.#computers]
+      .filter((child): child is UtilityProcess => child?.pid !== undefined)
+      .map(
         (child) =>
-          new Promise<void>((done) => {
-            child.once("exit", () => done());
-          }),
-      ),
-    );
+          new Promise<void>((done) => void child.once("exit", () => done())),
+      );
+    const ended = Promise.all([...(inflight ? [inflight] : []), ...exits]);
     this.stop();
     let timer: NodeJS.Timeout | undefined;
-    const limit = new Promise<void>((done) => {
-      timer = setTimeout(done, timeoutMs);
-    });
-    await Promise.race([ended, limit]);
-    if (timer !== undefined) clearTimeout(timer);
+    await Promise.race([
+      ended,
+      new Promise<void>((done) => {
+        timer = setTimeout(done, timeoutMs);
+      }),
+    ]);
+    clearTimeout(timer);
   }
 
   async #answer(child: UtilityProcess, message: unknown): Promise<void> {
@@ -164,18 +177,16 @@ export class LocalServer {
     const until = Date.now() + readyWithinMs;
     let last: unknown;
     for (;;) {
-      if (this.#child === undefined) {
+      if (!this.#child)
         throw new Error("the local felis server stopped before it answered");
-      }
       try {
         await probeInstance(origin);
-        if (this.#child !== undefined) return;
+        if (this.#child) return;
       } catch (error) {
         last = error;
       }
-      if (this.#child === undefined) {
+      if (!this.#child)
         throw new Error("the local felis server stopped before it answered");
-      }
       if (Date.now() > until) {
         throw last instanceof Error
           ? last
@@ -187,24 +198,20 @@ export class LocalServer {
 
   #spawn(origin: string): void {
     if (!this.#wanted || this.#root === undefined) return;
-    const paths = serverPaths(this.#root);
-    const child = utilityProcess.fork(paths.entry, [], {
+    const env = serverEnv(
+      this.#files,
+      this.#root,
+      origin,
+      this.onUpdateAsk ? "app" : "docker",
+    );
+    const child = utilityProcess.fork(serverPaths(this.#root).entry, [], {
       serviceName: "felis-server",
       stdio: "pipe",
-      env: serverEnv(
-        this.#files,
-        this.#root,
-        origin,
-        this.onUpdateAsk ? "app" : "docker",
-      ),
+      env,
     });
     this.#child = child;
     child.on("message", (message) => void this.#answer(child, message));
-    // The server's own journal, kept beside its data; both pipes are read.
-    const log = createWriteStream(this.#files.log, {
-      flags: "a",
-      mode: 0o600,
-    });
+    const log = createWriteStream(this.#files.log, { flags: "a", mode: 0o600 });
     child.stdout?.pipe(log);
     child.stderr?.pipe(log);
     child.on("exit", (code) => {
@@ -219,7 +226,7 @@ export class LocalServer {
   #scheduleSpawn(): void {
     if (!this.#wanted) return;
     const delay = this.#delayMs;
-    this.#delayMs = Math.min(this.#delayMs * 2, longestDelayMs);
+    this.#delayMs = Math.min(delay * 2, longestDelayMs);
     clearTimeout(this.#timer);
     this.#timer = setTimeout(() => {
       void this.#respawn().catch((error: unknown) => {
@@ -237,11 +244,7 @@ export class LocalServer {
     this.#spawn(origin);
   }
 
-  /**
-   * The local machine's own spawner, in Docker mode: without it the agents of
-   * this Mac's instance get no computer ("spawner not connected"). It uses the
-   * token the server wrote for that machine, and restarts after a crash.
-   */
+  /** The local machine's own Docker spawner, restarted after a crash. */
   #spawnComputers(origin: string): void {
     if (!this.#wanted || this.#root === undefined) return;
     const image = computerImage(
@@ -254,7 +257,6 @@ export class LocalServer {
       env: computersEnv(this.#files, origin, image),
     });
     this.#computers = child;
-    // Both pipes are read: a full pipe would stall it.
     for (const pipe of [child.stdout, child.stderr]) {
       pipe?.on("data", (chunk: Buffer) =>
         logger.info({ node: chunk.toString().trim() }, "felis-computers"),
@@ -271,10 +273,7 @@ export class LocalServer {
   #scheduleComputers(origin: string): void {
     if (!this.#wanted) return;
     const delay = this.#computersDelayMs;
-    this.#computersDelayMs = Math.min(
-      this.#computersDelayMs * 2,
-      longestDelayMs,
-    );
+    this.#computersDelayMs = Math.min(delay * 2, longestDelayMs);
     clearTimeout(this.#computersTimer);
     this.#computersTimer = setTimeout(() => {
       try {

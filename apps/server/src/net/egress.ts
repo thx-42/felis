@@ -1,5 +1,8 @@
 import { lookup } from "node:dns/promises";
+import { request as httpRequest, type IncomingHttpHeaders } from "node:http";
+import { request as httpsRequest } from "node:https";
 import { BlockList, isIP } from "node:net";
+import { Readable } from "node:stream";
 
 export type ResolvedAddress = { address: string; family: number };
 
@@ -100,13 +103,13 @@ const systemLookup: AddressLookup = async (hostname) => {
 };
 
 /**
- * Checks a URL's scheme, literal address or DNS answers before fetching it.
- * A hostname is refused when any resolved address is private or local.
+ * Checks a URL's scheme, literal address or DNS answers before fetching it,
+ * returning the validated addresses so callers can pin the connection.
  */
-export async function assertEgressAllowed(
+export async function resolveEgress(
   rawUrl: string,
   options: EgressOptions = {},
-): Promise<URL> {
+): Promise<{ url: URL; addresses: readonly ResolvedAddress[] }> {
   let url: URL;
   try {
     url = new URL(rawUrl);
@@ -119,10 +122,16 @@ export async function assertEgressAllowed(
   }
   const host = bareAddress(url.hostname);
   if (host === "") throw new EgressError("invalid", url.hostname);
-  if (options.allowPrivate === true) return url;
-  if (isIP(host) !== 0) {
+  const family = isIP(host);
+  if (options.allowPrivate === true) {
+    return {
+      url,
+      addresses: family === 0 ? [] : [{ address: host, family }],
+    };
+  }
+  if (family !== 0) {
     if (!isPublicAddress(host)) throw new EgressError("private", host);
-    return url;
+    return { url, addresses: [{ address: host, family }] };
   }
   let addresses: readonly ResolvedAddress[];
   try {
@@ -134,5 +143,128 @@ export async function assertEgressAllowed(
   for (const { address } of addresses) {
     if (!isPublicAddress(address)) throw new EgressError("private", host);
   }
-  return url;
+  return { url, addresses };
+}
+
+/**
+ * Checks a URL's scheme, literal address or DNS answers before fetching it.
+ * A hostname is refused when any resolved address is private or local.
+ */
+export async function assertEgressAllowed(
+  rawUrl: string,
+  options: EgressOptions = {},
+): Promise<URL> {
+  return (await resolveEgress(rawUrl, options)).url;
+}
+
+type RequestHeaders = ConstructorParameters<typeof Headers>[0];
+
+function toNodeHeaders(
+  headers: RequestHeaders | undefined,
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (headers === undefined) return out;
+  for (const [name, value] of new Headers(headers).entries()) {
+    out[name] = value;
+  }
+  return out;
+}
+
+function toWebHeaders(headers: IncomingHttpHeaders): Headers {
+  const out = new Headers();
+  for (const [name, value] of Object.entries(headers)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) out.append(name, item);
+    } else {
+      out.set(name, value);
+    }
+  }
+  return out;
+}
+
+function pinnedLookup(addresses: readonly ResolvedAddress[]) {
+  const first = addresses[0];
+  return (
+    _hostname: string,
+    options: { all?: boolean },
+    callback: (
+      error: NodeJS.ErrnoException | null,
+      address: string | readonly ResolvedAddress[],
+      family?: number,
+    ) => void,
+  ) => {
+    if (first === undefined) {
+      callback(new Error("No validated address"), "");
+      return;
+    }
+    if (options.all) {
+      callback(null, [...addresses]);
+      return;
+    }
+    callback(null, first.address, first.family);
+  };
+}
+
+const nullBodyStatuses = new Set([101, 204, 205, 304]);
+
+/**
+ * Performs an HTTP(S) request pinned to already-validated IP addresses so DNS
+ * rebinding cannot redirect the connection to a private host.
+ */
+export function pinnedFetch(
+  url: URL,
+  init: {
+    method?: string;
+    headers?: RequestHeaders;
+    body?: string | ArrayBuffer | ArrayBufferView | null | undefined;
+    signal?: AbortSignal;
+  },
+  addresses: readonly ResolvedAddress[],
+): Promise<Response> {
+  const send = url.protocol === "https:" ? httpsRequest : httpRequest;
+  return new Promise<Response>((resolve, reject) => {
+    const req = send(
+      url,
+      {
+        method: init.method ?? "GET",
+        headers: toNodeHeaders(init.headers),
+        ...(init.signal === undefined ? {} : { signal: init.signal }),
+        ...(addresses.length === 0
+          ? {}
+          : { lookup: pinnedLookup(addresses) as never }),
+      },
+      (incoming) => {
+        const status = incoming.statusCode ?? 500;
+        const headers = toWebHeaders(incoming.headers);
+        if (nullBodyStatuses.has(status)) {
+          incoming.resume();
+          resolve(new Response(null, { status, headers }));
+          return;
+        }
+        resolve(
+          new Response(Readable.toWeb(incoming) as ReadableStream, {
+            status,
+            headers,
+          }),
+        );
+      },
+    );
+    req.on("error", reject);
+    if (typeof init.body === "string") {
+      req.end(init.body);
+    } else if (init.body instanceof ArrayBuffer) {
+      req.end(Buffer.from(init.body));
+    } else if (init.body !== undefined && init.body !== null) {
+      req.end(
+        Buffer.from(
+          init.body.buffer,
+          init.body.byteOffset,
+          init.body.byteLength,
+        ),
+      );
+    } else {
+      req.end();
+    }
+  });
 }

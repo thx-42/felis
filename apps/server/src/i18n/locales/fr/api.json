@@ -36,6 +36,7 @@
     "sensorNotTestable": "Ce capteur ne se teste pas : seuls les capteurs de boîte mail, Gmail et d’agenda CalDAV ont un test de connexion.",
     "webhookUnauthorized": "Accès refusé.",
     "webhookTooLarge": "Le contenu envoyé est trop long : 256 Ko et 100 000 caractères au plus. Envoie un contenu plus court.",
+    "webhookRateLimited": "Trop de requêtes sur ce webhook : attends une minute, puis réessaie.",
     "agendaRange": "Choisis une période valide : un début avant la fin, deux mois au plus.",
     "memoryNotFound": "Ce souvenir n’existe plus. Recharge la page.",
     "memoryNeedsExpiry": "Choisis une date d’expiration pour un souvenir temporaire.",
@@ -79,7 +80,10 @@
     "roleAgentInTeam": "Un de ses agents est déjà dans l’équipe {{team}} : un agent n’a qu’une équipe. Retire-le d’abord.",
     "teamLocked": "L’équipe {{team}} est verrouillée : personne ne peut la changer, ni ses agents, tant que le propriétaire ne l’a pas déverrouillée.",
     "teamLockOwnerOnly": "Seul le propriétaire du workspace verrouille ou déverrouille une équipe.",
-    "agentNotBelow": "Tu ne peux pas modifier cet agent : il te faut un rôle qui gère les agents, placé plus haut que le sien."
+    "agentNotBelow": "Tu ne peux pas modifier cet agent : il te faut un rôle qui gère les agents, placé plus haut que le sien.",
+    "routeNotFound": "Route inconnue.",
+    "pageNotFound": "Page introuvable.",
+    "badFileName": "Le nom du fichier est invalide. Renvoie-le avec un nom lisible."
   },
   "board": {
     "defaultName": "Général",

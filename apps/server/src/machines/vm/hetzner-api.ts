@@ -15,6 +15,8 @@ export type HetznerOptions = {
   baseUrl?: string | undefined;
   /** Between two looks at a running action (an image being made). */
   pollMs?: number | undefined;
+  /** How long a snapshot may take before felis gives up on it. */
+  snapshotTimeoutMs?: number | undefined;
   /** How long one call may take before it counts as unreachable. */
   requestTimeoutMs?: number | undefined;
 };

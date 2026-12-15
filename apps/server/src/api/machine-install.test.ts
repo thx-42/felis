@@ -108,6 +108,13 @@ test("the admin installs felis-node and its token is recognised", async () => {
   expect(token).toBeDefined();
   expect(links.machineOfToken(token ?? "")).toBe("build");
   expect(ensured).toEqual(["build"]);
+  expect(
+    server.db
+      .select({ hash: machine.spawnerTokenHash })
+      .from(machine)
+      .where(eq(machine.id, "build"))
+      .get()?.hash,
+  ).not.toBeNull();
 });
 
 test("a failed step comes back in the report, with the command to run", async () => {
@@ -130,6 +137,13 @@ test("a failed step comes back in the report, with the command to run", async ()
   expect(steps.at(-1)).toMatchObject({ key: "linger", state: "failed" });
   expect(steps.at(-1)?.detail).toMatch(/^sudo loginctl enable-linger /);
   expect(ensured).toEqual([]);
+  expect(
+    server.db
+      .select({ hash: machine.spawnerTokenHash })
+      .from(machine)
+      .where(eq(machine.id, "build"))
+      .get()?.hash,
+  ).toBeNull();
 });
 
 test("a missing bundle is a 503 that says how to build it", async () => {

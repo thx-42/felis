@@ -19,6 +19,7 @@ import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
 import {
   createMachineLinks,
@@ -182,6 +183,8 @@ type AppOptions = {
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
+  /** The linked Mac's screen, for `mac_*` tools (D-198). */
+  mac?: MacScreen;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
   /** Where local MCP servers start, standing in for the spawner. */
@@ -219,6 +222,7 @@ export async function createSignedInApp({
   updateSource,
   machineInstall,
   claude,
+  mac,
   codexCommand,
   mcpComputers,
   googleFetch,
@@ -248,6 +252,7 @@ export async function createSignedInApp({
       projects: projectAgents,
       codex,
       dataDir,
+      ...(mac && { mac }),
     },
     updateSource,
   );
@@ -272,7 +277,6 @@ export async function createSignedInApp({
       machineInstall,
       pairing: devicePairing?.pairing,
       claude,
-      codex,
       vapid: await loadVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),

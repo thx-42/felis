@@ -160,7 +160,7 @@ async function restart(docker: Docker, plan: Plan): Promise<void> {
 
 async function install(deps: ReplaceDeps, plan: Plan): Promise<void> {
   const { docker, places } = deps;
-  const { server: image, computer } = plan.images;
+  const { server: image } = plan.images;
   const { Id: id } = await docker.getImage(image.pinned).inspect();
   const page = standIn(docker, plan.server);
   for (const container of [plan.spawner, plan.server]) {
@@ -182,7 +182,16 @@ async function install(deps: ReplaceDeps, plan: Plan): Promise<void> {
   await server.start();
   await spawner.start();
   await answers(deps, server, spawner);
-  await tagAs(docker, computer.pinned, computer.tag);
+}
+
+/** The update is committed: point the computer tag at it, then clean the old version. */
+async function finish(deps: ReplaceDeps, plan: Plan): Promise<void> {
+  await tagAs(
+    deps.docker,
+    plan.images.computer.pinned,
+    plan.images.computer.tag,
+  );
+  await clean(deps, plan);
 }
 
 /**
@@ -202,7 +211,7 @@ export async function replaceInstance(
   }
   // This container started again after its work: only its last calls may miss.
   if (cut?.plan.id === plan.id) {
-    return cut.stage === "undone" ? restart(docker, plan) : clean(deps, plan);
+    return cut.stage === "undone" ? restart(docker, plan) : finish(deps, plan);
   }
   if (!(await hasRoom(places))) {
     log("Not enough room on the disk to copy the data: nothing was changed.");
@@ -218,6 +227,6 @@ export async function replaceInstance(
     return;
   }
   await writeJournal(places, { plan, stage: "committed" });
-  await clean(deps, plan);
+  await finish(deps, plan);
   log(`felis ${plan.version} is installed.`);
 }

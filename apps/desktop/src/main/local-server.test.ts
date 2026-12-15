@@ -144,3 +144,11 @@ test("stopped stops waiting after its bounded timeout", async () => {
   expect(Date.now() - began).toBeLessThan(500);
   for (const item of state.forked) item.child.emit("exit", 0);
 });
+
+test("stop during an in-flight start prevents spawning children afterwards", async () => {
+  const local = new LocalServer(join(dir, "local"));
+  const starting = local.start();
+  local.stop();
+  await expect(starting).rejects.toThrow("stopped");
+  expect(state.forked).toHaveLength(0);
+});

@@ -124,7 +124,8 @@ async function setGoal(where: GoalWhere, raw: unknown): Promise<GoalAnswer> {
     by: agentMemberId,
     launcher: agentMemberId,
     requesterUserId: requester,
-    status: verdict === "allow" ? "active" : "approval",
+    // A part of a launched goal starts at once; only a new goal waits.
+    status: parent !== undefined || verdict === "allow" ? "active" : "approval",
     maxTurns: input.max_turns,
     parent,
     threadId,
@@ -227,7 +228,7 @@ async function answerGoal(where: GoalWhere, raw: unknown): Promise<GoalAnswer> {
     ...(input.objective && { objective: input.objective }),
     ...(input.max_turns && { maxTurns: input.max_turns }),
   });
-  if (verdict === "allow") {
+  if (verdict === "allow" || row.parentId !== null) {
     launchGoal(db, requireGoal(db, workspaceId, row.id), null);
     return say(where, "goals:model.launched", told);
   }

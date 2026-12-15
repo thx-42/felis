@@ -15,7 +15,7 @@ import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
-import { line } from "./memory-block.ts";
+import { budgeted, budgets, line } from "./memory-block.ts";
 import {
   addMemory,
   broughtMemories,
@@ -243,6 +243,7 @@ function found(where: Where, locale: Locale, raw: unknown): Answer {
   const { query } = memorySpecs[locale].search_memory.inputSchema.parse(raw);
   const outside = isOwnPrivateThread(where.db, where.threadId);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const now = new Date();
   // The same rule as the memory block: for someone else than its owner, a
   // personal agent's private notes, and what it brought from home, stay out.
   const stranger = forStranger(where);
@@ -253,14 +254,19 @@ function found(where: Where, locale: Locale, raw: unknown): Answer {
       query,
       requester: who(where),
       stranger,
+      now,
     }),
-    ...(stranger ? [] : broughtMemories(where.db, where.agentMemberId)).filter(
-      (row) => words.every((word) => row.text.toLowerCase().includes(word)),
+    ...(stranger
+      ? []
+      : broughtMemories(where.db, where.agentMemberId, now)
+    ).filter((row) =>
+      words.every((word) => row.text.toLowerCase().includes(word)),
     ),
   ].filter((row) => !(outside && row.ownerMemberId === null) && recalled(row));
-  return rows.length === 0
+  const kept = budgeted(rows, budgets.search, now, locale);
+  return kept.length === 0
     ? say(locale, "runs:model.memory.nothing", { query })
-    : { text: rows.map((row) => line(row, locale)).join("\n"), failed: false };
+    : { text: kept.map((row) => line(row, locale)).join("\n"), failed: false };
 }
 
 /** What a memory call's line shows: the memory itself, not its id. */

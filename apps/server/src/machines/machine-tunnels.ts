@@ -29,6 +29,7 @@ type Tunnel = {
   client?: Client | undefined;
   open: boolean;
   timer?: ReturnType<typeof setTimeout> | undefined;
+  connecting?: Promise<void> | undefined;
   attempt: number;
   stopped: boolean;
   disabled: boolean;
@@ -42,9 +43,7 @@ type State = {
   tunnels: Map<string, Tunnel>;
   stopped: boolean;
 };
-
 const defaultRetry: Retry = { firstMs: 5_000, maxMs: 60_000 };
-
 function schedule(state: State, machineId: string, tunnel: Tunnel): void {
   if (state.stopped || tunnel.stopped || tunnel.disabled || tunnel.timer) {
     return;
@@ -56,11 +55,27 @@ function schedule(state: State, machineId: string, tunnel: Tunnel): void {
   tunnel.attempt += 1;
   tunnel.timer = setTimeout(() => {
     tunnel.timer = undefined;
-    if (!state.stopped && !tunnel.stopped) {
-      void openTunnel(state, machineId, tunnel);
-    }
+    startTunnel(state, machineId, tunnel);
   }, delay);
   tunnel.timer.unref();
+}
+
+function startTunnel(state: State, machineId: string, tunnel: Tunnel): void {
+  if (
+    state.stopped ||
+    tunnel.stopped ||
+    tunnel.disabled ||
+    tunnel.open ||
+    tunnel.client ||
+    tunnel.connecting
+  ) {
+    return;
+  }
+  let connecting: Promise<void>;
+  connecting = openTunnel(state, machineId, tunnel).finally(() => {
+    if (tunnel.connecting === connecting) tunnel.connecting = undefined;
+  });
+  tunnel.connecting = connecting;
 }
 
 /** The SSH fields of a machine, or undefined when it cannot be reached that way. */
@@ -160,12 +175,18 @@ function attach(
   tunnel: Tunnel,
   client: Client,
 ): void {
+  const previous = tunnel.client;
+  if (previous !== undefined && previous !== client) {
+    void closeClient(previous);
+  }
   tunnel.client = client;
+  tunnel.open = false;
   let lost = false;
   const lose = () => {
     if (lost) return;
     lost = true;
-    if (tunnel.client === client) tunnel.client = undefined;
+    if (tunnel.client !== client) return;
+    tunnel.client = undefined;
     tunnel.open = false;
     if (state.stopped || tunnel.stopped) return;
     state.logger.warn({ machineId }, "Machine tunnel lost: reconnecting");
@@ -180,6 +201,7 @@ function attach(
     bridge(accept(), state.serverPort, machineId, state.logger);
   });
   client.forwardIn("127.0.0.1", nodeTunnelPort, (error) => {
+    if (tunnel.client !== client) return;
     if (error) {
       state.logger.warn(
         { err: error, machineId },
@@ -210,11 +232,12 @@ function ensureTunnel(state: State, machineId: string): void {
     tunnel.disabled ||
     tunnel.open ||
     tunnel.client ||
-    tunnel.timer
+    tunnel.timer ||
+    tunnel.connecting
   ) {
     return;
   }
-  void openTunnel(state, machineId, tunnel);
+  startTunnel(state, machineId, tunnel);
 }
 
 async function closeTunnel(tunnel: Tunnel): Promise<void> {

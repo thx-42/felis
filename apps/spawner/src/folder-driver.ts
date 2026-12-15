@@ -4,7 +4,11 @@ import type { DockerDriver } from "./docker-driver.ts";
 import { DriverError } from "./docker-runtime.ts";
 import { createFolderProjects } from "./folder-projects.ts";
 import type { FolderRoots } from "./folder-roots.ts";
-import { openFolderTerminal, resizeFolderTerminal } from "./folder-terminal.ts";
+import {
+  closeFolderTerminals,
+  openFolderTerminal,
+  resizeFolderTerminal,
+} from "./folder-terminal.ts";
 import { openFolderTunnel } from "./folder-tunnel.ts";
 import { noInstance } from "./instance/instance-driver.ts";
 import { usageFrom } from "./machine.ts";
@@ -43,9 +47,13 @@ async function needDocker(): Promise<never> {
 export function createFolderDriver(
   base: string,
   roots: FolderRoots,
-): DockerDriver {
+): DockerDriver & { shutdown(): Promise<void> } {
   const projects = createFolderProjects(base, roots);
   return {
+    shutdown: async () => {
+      closeFolderTerminals();
+      await projects.shutdown();
+    },
     instance: noInstance,
     projects,
     list: async () => [],

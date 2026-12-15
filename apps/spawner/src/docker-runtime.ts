@@ -111,7 +111,7 @@ export async function removeVolume(
     await docker.getVolume(name).remove({ force: true });
   } catch (error) {
     if (statusCodeOf(error) !== 404) {
-      throw failed("la suppression du volume", error);
+      throw failed("removing the volume", error);
     }
   }
 }

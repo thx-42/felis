@@ -29,5 +29,5 @@ export function testServices(
     runs,
     logger: pino({ level: "silent" }),
   });
-  return { runs, workflows, updates };
+  return { runs, workflows, updates, codex: deps.codex };
 }

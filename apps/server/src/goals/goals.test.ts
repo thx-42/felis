@@ -90,6 +90,29 @@ test("out of turns it stops, and goes on when the human adds some", async () => 
   expect([done.turnsUsed, done.maxTurns]).toEqual([3, 5]);
 });
 
+test("reopened after using all its turns, it gets more and goes on", async () => {
+  const { ws, agentId } = await start({
+    Moka: [
+      set({ max_turns: 1 }),
+      { text: "À toi de lancer." },
+      { text: "À toi." },
+      finish,
+      { text: "Rendu." },
+    ],
+  });
+  await ask(agentId, "/goal une app");
+  const first = await act(ws, "/launch");
+  expect([first.turnsUsed, first.maxTurns]).toEqual([1, 1]);
+  const stopped = await act(ws, "/stop");
+  expect(stopped.parts[0]?.status).toBe("stopped");
+  const reopened = await act(ws, "/reopen", {
+    body: "Continue le travail.",
+  });
+  expect(reopened.paused).toBeNull();
+  expect(reopened.maxTurns).toBeGreaterThan(first.maxTurns);
+  expect(reopened.parts[0]?.status).toBe("done");
+});
+
 test("its question waits for the human, who may also stop it", async () => {
   const { ws, agentId, seats } = await start({
     Moka: [

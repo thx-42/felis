@@ -44,8 +44,8 @@ export async function updatableNow(
   try {
     work.updatable ??= await work.source.updatable();
   } catch (error) {
+    // A transient failure: leave it unset so the next look tries again.
     work.logger?.warn({ err: error }, "The spawner cannot tell if it updates");
-    work.updatable = "unmanaged";
   }
   return work.updatable;
 }
@@ -84,11 +84,14 @@ export async function check(work: UpdateWork): Promise<void> {
       throw new AppError("UPDATE_NOT_READY", "updates:errors.starting");
     }
     if (updatable !== "yes") return;
-    const channel = await channelNow(work);
-    const found = await work.source.fetchLater(work.current, channel);
-    // Another channel may have been chosen during the download.
-    if (channel === (await channelNow(work))) {
-      work.ready = found ?? work.ready;
+    for (;;) {
+      const channel = await channelNow(work);
+      const found = await work.source.fetchLater(work.current, channel);
+      // Another channel may have been chosen during the download: look there.
+      if (channel === (await channelNow(work))) {
+        work.ready = found ?? work.ready;
+        return;
+      }
     }
   } finally {
     stopFetching(work);

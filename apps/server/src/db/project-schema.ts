@@ -139,5 +139,8 @@ export const projectSession = sqliteTable(
     createdAt: date("created_at").notNull(),
     endedAt: date("ended_at"),
   },
-  (t) => [index("project_session_project_index").on(t.projectId)],
+  (t) => [
+    index("project_session_project_index").on(t.projectId),
+    index("project_session_card_index").on(t.cardId),
+  ],
 );

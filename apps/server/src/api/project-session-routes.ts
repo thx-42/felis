@@ -3,7 +3,7 @@ import {
   endProjectSessionSchema,
   type ProjectSession,
 } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
@@ -27,13 +27,24 @@ type Resolve = (context: Context<SessionEnv>) => string;
 
 const base = "/workspaces/:workspaceId/projects/:projectId/sessions";
 
-function isWorking(db: Database, threadId: string): boolean {
+export function isWorking(db: Database, threadId: string): boolean {
   const found = db
     .select({ id: run.id })
     .from(run)
-    .where(and(eq(run.threadId, threadId), eq(run.status, "running")))
+    .where(
+      and(
+        eq(run.threadId, threadId),
+        inArray(run.status, ["running", "waiting"]),
+      ),
+    )
     .get();
   return found !== undefined;
+}
+
+export function assertSessionIdle(db: Database, threadId: string): void {
+  if (isWorking(db, threadId)) {
+    throw new AppError("SESSION_WORKING", "projects:errors.sessionWorking");
+  }
 }
 
 /** Merges the session, ends it, and finishes its card (D-172, D-179). */
@@ -49,9 +60,7 @@ async function merged(
 ): Promise<void> {
   const { link, session } = input;
   // A merge takes the folder away, under the feet of a turn at work in it.
-  if (isWorking(db, session.threadId)) {
-    throw new AppError("SESSION_WORKING", "projects:errors.sessionWorking");
-  }
+  assertSessionIdle(db, session.threadId);
   await mergeSession(link, session, context.req.valid("json").dropBranch);
   endSession(db, session.id, "merged", new Date());
   finishSessionCard(db, {
@@ -122,6 +131,7 @@ export function projectSessionRoutes(
       jsonBody(endProjectSessionSchema),
       async (context) => {
         const { link, session } = named(context);
+        assertSessionIdle(db, session.threadId);
         if (session.branch !== null) {
           await dropSessionWorktree(
             link,

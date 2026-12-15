@@ -10,6 +10,7 @@ import { maxExternalChars } from "../proactive/quarantine.ts";
 import { sensorListeners } from "../proactive/sensor-listeners.ts";
 import type { WorkflowService } from "../proactive/workflows.ts";
 import type { createVault } from "../vault/vault.ts";
+import { createWebhookGuard, type WebhookLimits } from "./webhook-guard.ts";
 
 type Vault = ReturnType<typeof createVault>;
 
@@ -18,6 +19,15 @@ function bearer(context: Context): string | undefined {
   const header = context.req.header("authorization");
   const match = header ? /^Bearer (.+)$/i.exec(header) : null;
   return match?.[1];
+}
+
+/** An optional delivery id a sender repeats to ask for idempotency. */
+function deliveryKey(context: Context): string | undefined {
+  const value =
+    context.req.header("x-felis-delivery") ??
+    context.req.header("idempotency-key");
+  const trimmed = value?.trim().slice(0, 200);
+  return trimmed ? trimmed : undefined;
 }
 
 /** Compares without telling where they differ; lengths are checked first. */
@@ -67,6 +77,7 @@ async function receive(
   vault: Vault,
   workflows: WorkflowService,
   logger: Pick<Logger, "error"> | undefined,
+  guard: ReturnType<typeof createWebhookGuard>,
   context: Context,
 ) {
   const id = context.req.param("id");
@@ -85,6 +96,12 @@ async function receive(
       "api:errors.webhookUnauthorized",
     );
   }
+
+  const admission = guard.admit(row.id, deliveryKey(context), Date.now());
+  if (admission === "limited") {
+    throw new AppError("WEBHOOK_RATE_LIMITED", "api:errors.webhookRateLimited");
+  }
+  if (admission === "duplicate") return context.json({ launched: 0 }, 202);
 
   const body = await context.req.text();
   if (body.length > maxExternalChars) {
@@ -105,7 +122,9 @@ export function hookRoutes(
   vault: Vault,
   workflows: WorkflowService,
   logger?: Pick<Logger, "error">,
+  limits?: WebhookLimits,
 ) {
+  const guard = createWebhookGuard(limits);
   // Refused before it is read whole: a sender cannot fill the memory.
   const limit = bodyLimit({
     maxSize: maxWebhookBytes,
@@ -114,6 +133,6 @@ export function hookRoutes(
     },
   });
   return new Hono().post("/hooks/:id", limit, (context) =>
-    receive(db, vault, workflows, logger, context),
+    receive(db, vault, workflows, logger, guard, context),
   );
 }

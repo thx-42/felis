@@ -28,6 +28,7 @@ export class RuntimeError extends Error {}
 
 const headers = { "user-agent": "felis-desktop" };
 const answerWithinMs = 30_000;
+const downloadWithinMs = 30 * 60_000;
 const maxArchiveBytes = 2_000_000_000;
 const digest = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 const imagesSchema = z.object({ felis: digest, computer: digest });
@@ -80,7 +81,7 @@ async function download(
 ): Promise<void> {
   const response = await fetch(url, {
     headers,
-    signal: AbortSignal.timeout(answerWithinMs),
+    signal: AbortSignal.timeout(downloadWithinMs),
   });
   if (!response.ok || response.body === null) {
     throw new RuntimeError(`HTTP ${response.status} for ${url}`);

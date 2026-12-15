@@ -78,7 +78,7 @@ async function setUp() {
     { workspaceId: ws },
     { name: "Agenda", config: caldavConfig() },
   );
-  server.workflows.save(
+  const workflow = server.workflows.save(
     { workspaceId: ws, memberId: humanId },
     {
       name: "Agenda",
@@ -87,7 +87,7 @@ async function setUp() {
       active: true,
     },
   );
-  return { ws, humanId, saved, mokaId, calls };
+  return { ws, humanId, saved, mokaId, calls, workflowId: workflow.id };
 }
 
 function sentTo(mokaId: string): string[] {
@@ -159,6 +159,33 @@ test("a CalDAV sensor fires once per event when its lead time comes", async () =
   await watch.tick();
   expect(sentTo(mokaId)).toHaveLength(1);
   expect(server.db.select().from(calendarFire).all()).toHaveLength(1);
+});
+
+test("deleting a workflow clears what it already fired", async () => {
+  const { ws, mokaId, workflowId } = await setUp();
+  const clock = new Date("2026-12-05T10:00:00Z");
+  const soon = new Date(clock.getTime() + 20 * 60_000);
+  const watch = createSensorWatch({
+    db: server.db,
+    vault: server.vault,
+    workflows: server.workflows,
+    logger: pino({ level: "silent" }),
+    now: () => clock,
+    listCalendar: async () => [
+      {
+        uid: "soon",
+        title: "Dentiste",
+        start: soon,
+        end: new Date(soon.getTime() + 3_600_000),
+        description: "",
+      },
+    ],
+  });
+  await watch.tick();
+  await expect.poll(() => sentTo(mokaId)).toHaveLength(1);
+  expect(server.db.select().from(calendarFire).all()).toHaveLength(1);
+  server.workflows.remove(ws, workflowId);
+  expect(server.db.select().from(calendarFire).all()).toEqual([]);
 });
 
 test("a failed calendar read lands in the sensor error without stopping the tick", async () => {
