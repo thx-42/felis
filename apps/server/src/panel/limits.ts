@@ -4,11 +4,11 @@ import {
   providerPresetSchema,
   type SubscriptionQuotas,
 } from "@felis/shared";
-import { asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { member, provider } from "../db/schema.ts";
-import { ownerOf, type ProviderRow, sourceOf } from "../providers/account.ts";
+import { ownerOf, type ProviderRow } from "../providers/account.ts";
 import { claudeQuotas } from "../providers/claude/quotas.ts";
 import { readQuotas } from "../providers/codex/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
@@ -75,6 +75,33 @@ async function ask(deps: LimitsDeps, row: ProviderRow): Promise<RemoteLimits> {
   return remoteLimits(row.preset, key, deps.fetch);
 }
 
+/** The source of a lent provider if it still exists and this user may see it. */
+function lentSource(
+  db: Database,
+  row: ProviderRow,
+  userId: string,
+): ProviderRow | undefined {
+  if (row.lentFromId === null) return row;
+  const source = db
+    .select()
+    .from(provider)
+    .where(eq(provider.id, row.lentFromId))
+    .get();
+  if (!source) return undefined;
+  const owner = ownerOf(db, source);
+  if (!owner) return undefined;
+  const stillThere = db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(eq(member.workspaceId, row.workspaceId), eq(member.userId, owner.id)),
+    )
+    .get();
+  if (!stillThere) return undefined;
+  if (row.ownerOnly && owner.id !== userId) return undefined;
+  return source;
+}
+
 /**
  * The accounts this person may see, each once with the rows that stand on it:
  * a lent account kept for its owner shows its use to its owner only.
@@ -100,12 +127,8 @@ function accountsOf(db: Database, userId: string) {
   for (const row of rows) {
     // Voice services have no model allowance.
     if (row.preset === "elevenlabs") continue;
-    const source = sourceOf(db, row);
-    const hidden =
-      row.lentFromId !== null &&
-      row.ownerOnly &&
-      ownerOf(db, source)?.id !== userId;
-    if (hidden) continue;
+    const source = lentSource(db, row, userId);
+    if (!source) continue;
     const account = found.get(source.id) ?? { source, rows: [] };
     account.rows.push(row);
     found.set(source.id, account);
@@ -118,7 +141,7 @@ function capWindow(
   tokens: number,
   now: Date,
 ): LimitWindow[] {
-  if (cap === null) return [];
+  if (cap === null || cap <= 0) return [];
   const resetsAt = new Date(
     now.getFullYear(),
     now.getMonth() + 1,
