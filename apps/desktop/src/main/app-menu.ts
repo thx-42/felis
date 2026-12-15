@@ -5,25 +5,21 @@ import type { Actions } from "./actions.ts";
 import { openOutside } from "./instance-session.ts";
 
 /** The macOS menu bar, translated, with the app's own commands. */
-export function installAppMenu(actions: Actions): void {
+export function installAppMenu(actions: Actions): Menu | undefined {
   if (process.platform === "linux") {
-    Menu.setApplicationMenu(
-      Menu.buildFromTemplate([
-        {
-          label: t("menu.file"),
-          submenu: [
-            { label: t("menu.settings"), click: () => actions.go("/settings") },
-            { label: t("menu.switchInstance"), click: actions.switchInstance },
-            { label: t("menu.signOut"), click: actions.signOut },
-            { type: "separator" },
-            { role: "quit", label: t("menu.quit") },
-          ],
-        },
-        { role: "editMenu", label: t("menu.edit") },
-        { role: "viewMenu", label: t("menu.view") },
-      ]),
-    );
-    return;
+    // Keep this popup separate from the desktop environment's global menu.
+    return Menu.buildFromTemplate([
+      { label: `${app.name} ${app.getVersion()}`, enabled: false },
+      { type: "separator" },
+      { label: t("menu.settings"), click: () => actions.go("/settings") },
+      { label: t("menu.switchInstance"), click: actions.switchInstance },
+      { label: t("menu.signOut"), click: actions.signOut },
+      { type: "separator" },
+      { role: "editMenu", label: t("menu.edit") },
+      { role: "viewMenu", label: t("menu.view") },
+      { type: "separator" },
+      { role: "quit", label: t("menu.quit") },
+    ]);
   }
   const template: MenuItemConstructorOptions[] = [
     {
@@ -107,4 +103,5 @@ export function installAppMenu(actions: Actions): void {
     },
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  return undefined;
 }

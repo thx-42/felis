@@ -46,6 +46,12 @@ jobs:
       - name: Check the embedded server with the packaged Electron runtime
         working-directory: apps/desktop
         run: node scripts/check-server.ts release/linux-unpacked
+      - name: Check window decorations and controls under X11
+        working-directory: apps/desktop
+        timeout-minutes: 2
+        run: |
+          command -v xprop || sudo apt-get install -y --no-install-recommends x11-utils
+          xvfb-run -a node scripts/check-linux-window.ts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: felis-linux-x64-appimage

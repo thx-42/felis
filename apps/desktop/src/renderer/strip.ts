@@ -1,4 +1,3 @@
-import { setUpI18n, t } from "../i18n.ts";
 import type { StripStatus } from "../main/strip-status.ts";
 import { dockUnit, drawCat } from "./pixel-art.ts";
 
@@ -8,7 +7,6 @@ declare global {
       onStatus(listener: (status: StripStatus) => void): void;
       dragStart(): void;
       dragMove(dx: number, dy: number): void;
-      linux: boolean;
       menu(): void;
       minimize(): void;
       close(): void;
@@ -33,7 +31,8 @@ window.strip.onStatus((status) => {
   byId("dot").classList.toggle("on", status.online);
 });
 
-function linuxControls(): void {
+const labels = new URLSearchParams(location.search);
+if (labels.has("menu")) {
   // Native drag regions allow the compositor to move and snap the window on Wayland.
   document.body.classList.add("linux");
   const controls = byId("controls");
@@ -41,15 +40,11 @@ function linuxControls(): void {
     const button = document.createElement("button");
     button.id = action;
     button.type = "button";
-    button.title = t(action === "close" ? "menu.close" : `titlebar.${action}`);
+    button.title = labels.get(action) ?? "";
     button.setAttribute("aria-label", button.title);
     button.addEventListener("click", () => window.strip[action]());
     controls.append(button);
   }
-}
-
-if (window.strip.linux) {
-  void setUpI18n(navigator.language).then(linuxControls);
 } else {
   // The Mac window follows the pointer from the strip.
   let from: { pointerId: number; x: number; y: number } | undefined;

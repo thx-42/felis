@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { app, safeStorage } from "electron";
+import { app, Menu, safeStorage } from "electron";
 import { setUpI18n } from "../i18n.ts";
 import type { Actions } from "./actions.ts";
 import { installAppMenu } from "./app-menu.ts";
@@ -27,6 +27,8 @@ import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
 if (!app.requestSingleInstanceLock()) app.quit();
+
+if (process.platform === "linux") Menu.setApplicationMenu(null);
 
 const macOS = process.platform === "darwin";
 let quitting = false;
@@ -243,8 +245,7 @@ async function start(): Promise<void> {
   });
 
   const actions = windowActions(view, shell, launcher);
-  installAppMenu(actions);
-  if (process.platform === "linux") view.window.setMenu(null);
+  view.popup = installAppMenu(actions);
   const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
   const panel = installPanel({ actions, shell, ...mac });
   mac.onInstance(() => panel.forget());
