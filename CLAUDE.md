@@ -20,12 +20,12 @@ dis en termes d'usage, sans lui demander de trancher la technique.
 
 ## Reprise après coupure
 
-**Ne jamais s'arrêter entre deux tâches ou deux passes** ni demander à Teo de faire `/new`,
-`/clear` puis `/respawn` : on enchaîne jusqu'à la limite de quota (le contexte se résume tout
+**Ne jamais s'arrêter entre deux tâches ou deux passes** ni demander à Teo d'ouvrir une
+nouvelle session : on enchaîne jusqu'à la limite de quota (le contexte se résume tout
 seul). Seule une vraie « attente de Teo » (validation d'UX ou d'UI, essai, accord pour fusionner) arrête la
 boucle, et seulement pour ce qui en dépend : le travail technique continue pendant ce temps.
 
-Après une coupure (limite atteinte), Teo tape **`/respawn`** (skill `.claude/skills/respawn/`). L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
+L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
 fait, en cours, prochaine action. Mets-la à jour **après chaque tâche terminée**, avant de
 passer à la suivante. En début de session, lis-la avant toute autre chose.
 

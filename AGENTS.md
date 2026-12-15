@@ -20,7 +20,6 @@ Teo peut faire travailler Claude Code, Codex et Antigravity en même temps sur c
   directement par Teo, travaillent comme lui sur une tâche hors tranche (branche
   `<type>/<sujet>`, PR vers `dev`) ; lancés par Claude comme délégués, ils suivent la section
   « Si tu es un agent délégué ».
-- Les compétences propres à un outil (`.claude/skills/`, comme `/respawn`) n'engagent que lui.
 
 ## Quand lancer les tests
 
