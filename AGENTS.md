@@ -99,7 +99,7 @@ temporaires, images Docker).
   C'est lui qui apparaît dans les notes de version : il décrit ce que l'utilisateur gagne ou
   corrige, pas le détail du code.
 - **Description**, en anglais : résumé, pourquoi, changements, comment l'essayer, case `pnpm check`, et
-  « Notes de version » si une migration ou une rupture est à signaler. Une PR sans description
+  « Release notes » si une migration ou une rupture est à signaler. Une PR sans description
   n'est pas prête.
 - Une PR = un sujet. Au-delà de quelques centaines de lignes de changement hors tranche, on
   découpe.
