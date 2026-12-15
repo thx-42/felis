@@ -1,7 +1,5 @@
 import type { Panel, PanelMac } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { defaultAppearance } from "../avatar/cat.ts";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { Button } from "../ui/button.tsx";
 import { Done, Next, Working } from "./activity.tsx";
 import { AskBox } from "./ask-box.tsx";
@@ -14,15 +12,15 @@ import { openPage } from "./open.ts";
 import { usePanel } from "./queries.ts";
 import "./panel.css";
 
-/** felis's own face: the periwinkle cat of the app's icon. */
+/** felis's own face: the cat of the app's icon. */
 function Logo({ size }: { size: number }) {
-  const appearance = defaultAppearance("felis", "agent");
   return (
-    <CatAvatar
-      seed="felis"
-      kind="agent"
-      appearance={{ ...appearance, hue: 275 }}
-      size={size}
+    <img
+      src="/favicon.svg"
+      alt=""
+      width={size}
+      height={size}
+      style={{ imageRendering: "pixelated", borderRadius: size / 5 }}
     />
   );
 }
@@ -50,7 +48,7 @@ function Header({
     <header className="panel-header">
       <i className="fade fade-down o-15" aria-hidden="true" />
       <span className="panel-logo">
-        <Logo size={22} />
+        <Logo size={30} />
       </span>
       <div className="panel-text">
         <b>{host}</b>
@@ -153,23 +151,25 @@ export function PanelPage() {
         lost={panel.isError}
       />
       <div className="panel-body">
-        {mac?.screen ? <ScreenInUse screen={mac.screen} /> : null}
-        <AskBox />
-        {data ? (
-          <>
-            <Needs needs={data.needs} />
-            <Working working={data.working} />
-            {quiet ? (
-              <>
-                <Calm next={data.next} />
-                <Done done={data.done} />
-              </>
-            ) : (
-              <Next next={data.next} />
-            )}
-          </>
-        ) : null}
-        <Limits />
+        <div className="panel-flow">
+          {mac?.screen ? <ScreenInUse screen={mac.screen} /> : null}
+          <AskBox />
+          {data ? (
+            <>
+              <Needs needs={data.needs} />
+              <Working working={data.working} />
+              {quiet ? (
+                <>
+                  <Calm next={data.next} />
+                  <Done done={data.done} />
+                </>
+              ) : (
+                <Next next={data.next} />
+              )}
+            </>
+          ) : null}
+          <Limits />
+        </div>
       </div>
       {mac ? <Footer mac={mac} /> : null}
     </div>

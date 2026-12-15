@@ -30,11 +30,33 @@ export function useMacWindow() {
     const mac = macPanel();
     if (element === null || mac === undefined) return;
     void mac.ready();
-    const observer = new ResizeObserver(() => {
-      void mac.resize(Math.ceil(element.getBoundingClientRect().height));
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
+    // The page fills the window, so measure what it holds, not itself.
+    const parts = [...element.children].flatMap((child) =>
+      child.classList.contains("panel-body")
+        ? [child, ...child.children]
+        : [child],
+    );
+    const fit = () => {
+      const total = [...element.children].reduce(
+        (sum, child) =>
+          sum +
+          (child.classList.contains("panel-body")
+            ? (child.firstElementChild?.getBoundingClientRect().height ?? 0) + 8
+            : child.getBoundingClientRect().height),
+        0,
+      );
+      void mac.resize(Math.ceil(total));
+    };
+    const observer = new ResizeObserver(fit);
+    for (const part of parts) observer.observe(part);
+    // The footer comes and goes once the Mac answers.
+    const changes = new MutationObserver(fit);
+    changes.observe(element, { childList: true });
+    fit();
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+    };
   }, []);
   return page;
 }
