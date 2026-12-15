@@ -3692,6 +3692,6 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
 - **Rejeté** : dessiner le panneau dans l’app (deuxième interface à traduire et à tenir), et
   « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).
 - **Question en attente** : une exécution « waiting » compte, mais aussi une carte de choix laissée
-  en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Tant
-  qu’une chose attend, le chat de la barre des menus alterne deux images (oreilles dressées, yeux
-  plissés) toutes les 500 ms ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
+  en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Le chat
+  de la barre des menus a trois humeurs : immobile, un clignement lent quand des agents travaillent,
+  oreilles dressées et yeux plissés (500 ms) tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.

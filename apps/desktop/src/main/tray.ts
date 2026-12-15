@@ -1,21 +1,8 @@
-import { join } from "node:path";
-import { app, Menu, nativeImage, Tray } from "electron";
+import { app, Menu, Tray } from "electron";
 import { t } from "../i18n.ts";
 import type { Actions } from "./actions.ts";
 import type { PanelWindow } from "./panel/panel-window.ts";
-
-let tray: Tray | undefined;
-
-/** How long each picture of the waiting cat stays (D-252). */
-const flickerMs = 500;
-
-function catImage(name: string) {
-  const image = nativeImage.createFromPath(
-    join(import.meta.dirname, "..", "assets", name),
-  );
-  image.setTemplateImage(true);
-  return image;
-}
+import { calmCat, catPlayer } from "./tray-cat.ts";
 
 function shortMenu(actions: Actions, current: string | undefined): Menu {
   return Menu.buildFromTemplate([
@@ -55,10 +42,8 @@ export function installTray(
   host: () => string | undefined,
   panel: PanelWindow,
 ) {
-  const calm = catImage("trayTemplate.png");
-  const alert = catImage("trayAlertTemplate.png");
-  const created = new Tray(calm);
-  tray = created;
+  const created = new Tray(calmCat());
+  const mood = catPlayer(created);
   created.setToolTip(t("tray.tooltip"));
   // Built when opened, so it always shows the current instance.
   const menu = () => {
@@ -67,28 +52,12 @@ export function installTray(
   };
   created.on("click", () => panel.toggle(created.getBounds()));
   created.on("right-click", menu);
-  let flicker: NodeJS.Timeout | undefined;
-  /** The cat perks up and squints while something waits for an answer. */
-  const animate = (waiting: boolean) => {
-    if (waiting === (flicker !== undefined)) return;
-    if (!waiting) {
-      clearInterval(flicker);
-      flicker = undefined;
-      created.setImage(calm);
-      return;
-    }
-    let raised = true;
-    created.setImage(alert);
-    flicker = setInterval(() => {
-      raised = !raised;
-      created.setImage(raised ? alert : calm);
-    }, flickerMs);
-  };
   return {
     menu,
-    count: (count: number) => {
-      animate(count > 0);
-      created.setTitle(count > 0 ? String(count) : "", {
+    /** What waits for an answer, and the agents at work. */
+    show: (waiting: number, working: number) => {
+      mood(waiting > 0 ? "asking" : working > 0 ? "working" : "calm");
+      created.setTitle(waiting > 0 ? String(waiting) : "", {
         fontType: "monospacedDigit",
       });
     },

@@ -86,7 +86,7 @@ export function installPanel(parts: PanelParts): PanelWindow {
   );
   const stop = watchBadge(
     () => shell.signed,
-    (count) => tray.count(count),
+    (waiting, working) => tray.show(waiting, working),
   );
   app.on("will-quit", stop);
   return panel;
