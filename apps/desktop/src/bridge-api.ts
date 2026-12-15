@@ -22,6 +22,7 @@ export const bridgeChannels = {
   update: "desktop:update",
   restartToUpdate: "desktop:restart-to-update",
   setAutoUpdate: "desktop:set-auto-update",
+  setUpdateChannel: "desktop:set-update-channel",
   updateChanged: "desktop:update-changed",
   needsPassword: "desktop:needs-password",
   setPassword: "desktop:set-password",

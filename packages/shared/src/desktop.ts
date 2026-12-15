@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { highlightSchema } from "./update.ts";
+import { type Channel, channelSchema, highlightSchema } from "./update.ts";
 import {
   type LocalDictationModel,
   type LocalVoiceModel,
@@ -119,6 +119,7 @@ export const updateStateSchema = z.object({
   withInstance: z.boolean(),
   /** Install a ready update when the app quits. */
   auto: z.boolean(),
+  channel: channelSchema,
   next: z
     .object({
       version: z.string(),
@@ -182,6 +183,7 @@ export type FelisDesktop = {
   /** Installs the ready update and restarts the app. */
   restartToUpdate(): Promise<void>;
   setAutoUpdate(auto: boolean): Promise<UpdateState>;
+  setUpdateChannel(channel: Channel): Promise<UpdateState>;
   onUpdate(listener: (state: UpdateState) => void): () => void;
   /** ⌥Space, anywhere on the Mac: start dictating, or send what was said. */
   onDictate(listener: () => void): () => void;

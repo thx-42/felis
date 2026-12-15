@@ -21,7 +21,7 @@ function app(answer: (ask: string) => object) {
 test("the Mac app downloads and installs for its server", async () => {
   const next = { version: "1.4.0", highlights: [] };
   const port = app(() => ({ ok: true, next }));
-  const ready = await appSource(port).fetchLater("1.3.0");
+  const ready = await appSource(port).fetchLater("1.3.0", "stable");
   expect(ready?.version).toBe("1.4.0");
   await ready?.install();
   expect(port.asked).toEqual(["fetch", "install"]);
@@ -29,7 +29,7 @@ test("the Mac app downloads and installs for its server", async () => {
 
 test("nothing later, or an app that cannot reach the releases", async () => {
   const none = appSource(app(() => ({ ok: true, next: null })));
-  expect(await none.fetchLater("1.4.0")).toBeUndefined();
+  expect(await none.fetchLater("1.4.0", "stable")).toBeUndefined();
   const offline = appSource(app(() => ({ ok: false })));
-  await expect(offline.fetchLater("1.4.0")).rejects.toThrow("GitHub");
+  await expect(offline.fetchLater("1.4.0", "stable")).rejects.toThrow("GitHub");
 });

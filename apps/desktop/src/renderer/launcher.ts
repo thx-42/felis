@@ -25,6 +25,7 @@ let stopCountdown: (() => void) | undefined;
 let busy = false;
 let connecting = false;
 let host = "";
+let tag: string | undefined;
 
 function fail(failure: Failure): void {
   byId("address-error").textContent = i18next.t(`errors.${failure}`, { host });
@@ -40,7 +41,7 @@ async function leave(): Promise<void> {
 /** Plays the cat with the connection lines, until the app is ready. */
 function connect(lines: string[], first: boolean): void {
   animation?.stop();
-  animation = new LaunchAnimation(scene, first);
+  animation = new LaunchAnimation(scene, first, tag);
   animation.connecting(lines, i18next.t("launch.ready"));
   connecting = true;
   show(undefined);
@@ -159,6 +160,10 @@ async function start(): Promise<void> {
     item.local ? void useLocal() : void signIn(item.origin),
   );
   host = state.host ?? "";
+  if (state.nightly) {
+    tag = i18next.t("launch.nightly");
+    byId("nightly").hidden = false;
+  }
   if (state.failure !== undefined) fail(state.failure);
   if (state.mode === "next") {
     connect(
@@ -176,7 +181,7 @@ async function start(): Promise<void> {
     show("address");
     return;
   }
-  animation = new LaunchAnimation(scene, true);
+  animation = new LaunchAnimation(scene, true, tag);
   setTimeout(() => show("address"), animation.introLength * 1000 + 400);
 }
 

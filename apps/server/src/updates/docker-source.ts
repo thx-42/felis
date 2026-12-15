@@ -1,4 +1,12 @@
-import { isNewer, updateManifestSchema, z } from "@felis/shared";
+import {
+  type Channel,
+  channelOf,
+  isNewer,
+  newestRelease,
+  releaseListUrl,
+  updateManifestSchema,
+  z,
+} from "@felis/shared";
 import type { SpawnerLink } from "../computers/link.ts";
 import { AppError } from "../errors.ts";
 import type { UpdateSource } from "./source.ts";
@@ -33,10 +41,29 @@ async function read(url: string): Promise<Response> {
   return response;
 }
 
-/** The signed manifest of the latest release, when that release is later. */
-async function signedRelease(releasesUrl: string, current: string) {
-  const release = releaseSchema.parse(await (await read(releasesUrl)).json());
-  if (!isNewer(release.tag_name, current)) return undefined;
+/** The channel's latest release: nightly takes the newest of them all. */
+async function latestOf(latestUrl: string, channel: Channel) {
+  if (channel === "stable") {
+    return releaseSchema.parse(await (await read(latestUrl)).json());
+  }
+  const list = await (await read(releaseListUrl(latestUrl))).json();
+  // A release without a manifest, as before updates existed, offers nothing.
+  return newestRelease(
+    z
+      .array(releaseSchema)
+      .parse(list)
+      .filter(({ assets }) => assets.some(({ name }) => name === manifestName)),
+  );
+}
+
+/** The signed manifest of the channel's latest release, when it is later. */
+async function signedRelease(
+  releasesUrl: string,
+  current: string,
+  channel: Channel,
+) {
+  const release = await latestOf(releasesUrl, channel);
+  if (!release || !isNewer(release.tag_name, current)) return undefined;
   const urlOf = (name: string) =>
     release.assets.find((asset) => asset.name === name)?.browser_download_url;
   const manifestUrl = urlOf(manifestName);
@@ -60,14 +87,17 @@ export function dockerSource(
       const { updatable } = await link.request({ type: "instance.describe" });
       return updatable;
     },
-    async fetchLater(current) {
-      const release = await signedRelease(releasesUrl, current);
+    async fetchLater(current, channel) {
+      const release = await signedRelease(releasesUrl, current, channel);
       if (release === undefined) return undefined;
       const { version, highlights } = updateManifestSchema.parse(
         JSON.parse(release.manifest),
       );
       // The tag and the signed manifest may disagree: the signature decides.
       if (!isNewer(version, current)) return undefined;
+      if (channel === "stable" && channelOf(version) !== "stable") {
+        return undefined;
+      }
       await link.request({
         type: "instance.prepare",
         release,

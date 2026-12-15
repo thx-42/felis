@@ -49,31 +49,33 @@ async function release(version: string, key = ours.privateKey) {
 
 test("a later release gives this Mac's app and server, and what it brings", async () => {
   const at = await release("1.4.1");
-  expect(await latestUpdate("1.4.0", "arm64", pem, `${at}/latest`)).toEqual({
+  expect(
+    await latestUpdate("1.4.0", "arm64", pem, { url: `${at}/latest` }),
+  ).toEqual({
     version: "1.4.1",
     highlights: [{ icon: "chat", text: { fr: "Dictée plus rapide" } }],
     appUrl: `${at}/felis-mac-arm64.zip`,
     serverUrl: `${at}/felis-server-mac-arm64.tar.gz`,
   });
   expect(
-    await latestUpdate("1.4.1", "arm64", pem, `${at}/latest`),
+    await latestUpdate("1.4.1", "arm64", pem, { url: `${at}/latest` }),
   ).toBeUndefined();
   // Nothing was built for that Mac.
   expect(
-    await latestUpdate("1.4.0", "x64", pem, `${at}/latest`),
+    await latestUpdate("1.4.0", "x64", pem, { url: `${at}/latest` }),
   ).toBeUndefined();
 });
 
 test("an old release under a new name is no update", async () => {
   const at = await release("1.3.0");
   expect(
-    await latestUpdate("1.4.0", "arm64", pem, `${at}/latest`),
+    await latestUpdate("1.4.0", "arm64", pem, { url: `${at}/latest` }),
   ).toBeUndefined();
 });
 
 test("a manifest signed by another key is refused", async () => {
   const at = await release("1.4.1", generateKeyPairSync("ed25519").privateKey);
   await expect(
-    latestUpdate("1.4.0", "arm64", pem, `${at}/latest`),
+    latestUpdate("1.4.0", "arm64", pem, { url: `${at}/latest` }),
   ).rejects.toThrow("not signed by felis");
 });

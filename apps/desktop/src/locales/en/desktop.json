@@ -9,7 +9,8 @@
     "startingLocal": "Starting Felis on this Mac",
     "account": "Getting your account ready",
     "downloading": "Downloading Felis · {{done}} of {{total}} MB",
-    "downloadingNoSize": "Downloading Felis · {{done}} MB"
+    "downloadingNoSize": "Downloading Felis · {{done}} MB",
+    "nightly": "Nightly"
   },
   "address": {
     "tagline": "Your agents, your instance, on this Mac.",

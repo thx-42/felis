@@ -16,7 +16,9 @@ const sections = [
 
 const commitPattern = /^(\w+)(?:\(([^)]+)\))?(!)?: (.+)$/;
 
-const from = process.argv[2] ?? git("describe", "--tags", "--abbrev=0");
+const from =
+  process.argv[2] ??
+  git("describe", "--tags", "--match=v*", "--exclude=*-nightly*", "--abbrev=0");
 const to = process.argv[3] ?? "HEAD";
 const subjects = git("log", "--no-merges", "--format=%s", `${from}..${to}`)
   .split("\n")

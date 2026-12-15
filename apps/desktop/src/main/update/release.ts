@@ -1,5 +1,13 @@
 import { createHash } from "node:crypto";
-import { type Highlight, isNewer, updateManifestSchema } from "@felis/shared";
+import {
+  type Channel,
+  channelOf,
+  type Highlight,
+  isNewer,
+  newestRelease,
+  releaseListUrl,
+  updateManifestSchema,
+} from "@felis/shared";
 import { z } from "zod";
 import { signedDigest } from "./verify.ts";
 
@@ -31,15 +39,30 @@ async function textAt(url: string): Promise<string> {
   return response.text();
 }
 
-/** The latest release for this Mac, when it is newer than this app and ours. */
+/** The channel's latest release: nightly takes the newest of them all. */
+async function latestOf(url: string, channel: Channel) {
+  if (channel === "stable") {
+    return releaseSchema.parse(JSON.parse(await textAt(url)));
+  }
+  const list = JSON.parse(await textAt(releaseListUrl(url)));
+  // A release without a manifest, as before updates existed, offers nothing.
+  return newestRelease(
+    z
+      .array(releaseSchema)
+      .parse(list)
+      .filter(({ assets }) => assets.some(({ name }) => name === manifestName)),
+  );
+}
+
+/** The channel's latest for this Mac, when it is newer than this app and ours. */
 export async function latestUpdate(
   current: string,
   arch: string,
   publicKey: string,
-  url = releasesUrl,
+  { channel = channelOf(current), url = releasesUrl } = {},
 ): Promise<Update | undefined> {
-  const release = releaseSchema.parse(JSON.parse(await textAt(url)));
-  if (!isNewer(release.tag_name, current)) return undefined;
+  const release = await latestOf(url, channel);
+  if (!release || !isNewer(release.tag_name, current)) return undefined;
   const urlOf = (name: string) =>
     release.assets.find((asset) => asset.name === name)?.browser_download_url;
   const appUrl = urlOf(`felis-mac-${arch}.zip`);
@@ -56,5 +79,6 @@ export async function latestUpdate(
   );
   // An older release is signed too: its known flaws must not come back.
   if (!isNewer(version, current)) return undefined;
+  if (channel === "stable" && channelOf(version) !== "stable") return undefined;
   return { version, highlights, appUrl, serverUrl };
 }

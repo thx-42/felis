@@ -14,6 +14,9 @@ COPY apps/spawner/package.json apps/spawner/
 RUN pnpm install --frozen-lockfile --ignore-scripts \
  && pnpm rebuild esbuild
 COPY . .
+# The pages say when they are a nightly build (D-251).
+ARG FELIS_VERSION=dev
+ENV VITE_FELIS_VERSION=$FELIS_VERSION
 RUN pnpm --filter @felis/web exec vite build
 # felis-node is one file, installed over SSH on a user's server (D-136).
 RUN pnpm --filter @felis/spawner bundle

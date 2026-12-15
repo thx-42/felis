@@ -43,7 +43,19 @@
     "autoHint": "Nachts, wenn kein Agent arbeitet",
     "autoHintApp": "Wenn du die App beendest",
     "pinned": "Die Version ist durch FELIS_TAG festgelegt: Entferne es, um Updates zu erhalten.",
-    "unmanaged": "Diese Instanz aktualisiert sich nicht selbst: Aktualisiere sie so, wie du sie installiert hast."
+    "unmanaged": "Diese Instanz aktualisiert sich nicht selbst: Aktualisiere sie so, wie du sie installiert hast.",
+    "channel": "Kanal",
+    "channelApp": "Kanal der Mac-App",
+    "channels": {
+      "stable": "Stabil",
+      "nightly": "Nightly"
+    },
+    "channelHint": {
+      "stable": "Die veröffentlichten Versionen",
+      "nightly": "Neues früher, mit dem Risiko von Fehlern"
+    },
+    "channelWaits": "Du behältst diese Version bis zur nächsten stabilen"
   },
-  "error": "Das Update konnte nicht starten. Versuche es gleich noch einmal."
+  "error": "Das Update konnte nicht starten. Versuche es gleich noch einmal.",
+  "nightly": "Nightly"
 }

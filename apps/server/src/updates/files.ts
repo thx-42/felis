@@ -1,6 +1,7 @@
 import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  channelSchema,
   highlightSchema,
   updateOutcomeSchema,
   versionSchema,
@@ -10,6 +11,8 @@ import {
 /** The administrator's choice, and what they have seen of past updates. */
 const settingsSchema = z.object({
   auto: z.boolean().default(true),
+  /** Absent until chosen: the version running says which one. */
+  channel: channelSchema.optional(),
   /** The date of the last outcome they dismissed. */
   seen: z.string().optional(),
   /** What the version being installed brings, kept for after the restart. */

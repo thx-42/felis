@@ -59,7 +59,7 @@ const mounts = (info: ContainerInspectInfo, at: string) =>
 
 /**
  * Whether these containers follow our releases: the same published image for
- * both, on the "latest" tag, with what a replacement needs.
+ * both, on a moving tag, with what a replacement needs.
  */
 export function updatableOf(
   own: OwnContainers | undefined,
@@ -75,5 +75,5 @@ export function updatableOf(
   ) {
     return "unmanaged";
   }
-  return server.tag === "latest" ? "yes" : "pinned";
+  return ["latest", "nightly"].includes(server.tag) ? "yes" : "pinned";
 }

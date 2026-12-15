@@ -184,6 +184,11 @@ input {
   color: var(--ok);
   border-color: rgb(74 222 128 / 0.3);
 }
+.chip.nightly {
+  align-self: flex-start;
+  color: #f5c451;
+  border-color: rgb(245 196 81 / 0.3);
+}
 .error {
   min-height: 20px;
   font-size: 13px;

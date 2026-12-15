@@ -9,7 +9,8 @@
     "startingLocal": "Felis wird auf diesem Mac gestartet",
     "account": "Dein Konto wird vorbereitet",
     "downloading": "Felis wird heruntergeladen · {{done}} von {{total}} MB",
-    "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB"
+    "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB",
+    "nightly": "Nightly"
   },
   "address": {
     "tagline": "Deine Agents, deine Instanz, auf diesem Mac.",

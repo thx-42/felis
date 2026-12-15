@@ -80,6 +80,8 @@ const bridge: FelisDesktop = {
   },
   setAutoUpdate: (auto) =>
     call(updateStateSchema, bridgeChannels.setAutoUpdate, auto),
+  setUpdateChannel: (channel) =>
+    call(updateStateSchema, bridgeChannels.setUpdateChannel, channel),
   onUpdate: (listener) => {
     const relay = (_event: unknown, value: unknown) =>
       listener(updateStateSchema.parse(value));

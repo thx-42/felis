@@ -131,6 +131,8 @@ Open <http://localhost:8787>: the setup screen creates your account with a passw
 | `FELIS_TAG`         | `latest`, or a version (`0.4.0`) to pin it    | `latest`                |
 | `FELIS_OWNER`       | GitHub account that publishes the images      | `thx-42`                |
 
+**Nightly builds** of `dev` (Docker images and Mac app, with a risk of bugs): `docker compose -f compose.nightly.yaml up -d`, or choose the channel in Settings › Updates.
+
 Update: from the app, when **Update** shows at the bottom of the sidebar, or by itself at night (Settings › Updates). By hand: `docker compose pull && docker compose up -d`. A pinned `FELIS_TAG` turns updates off.
 
 #### Build it yourself

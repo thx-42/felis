@@ -2,6 +2,7 @@ import {
   autoUpdateSchema,
   installUpdateSchema,
   instanceUpdateSchema,
+  updateChannelSchema,
 } from "@felis/shared";
 import { type Context, Hono } from "hono";
 import type { Database } from "../db/database.ts";
@@ -40,6 +41,10 @@ export function updateRoutes(db: Database, updates: Updates) {
     })
     .put("/updates/auto", jsonBody(autoUpdateSchema), async (context) => {
       await updates.setAuto(context.req.valid("json").auto);
+      return answer(context);
+    })
+    .put("/updates/channel", jsonBody(updateChannelSchema), async (context) => {
+      await updates.setChannel(context.req.valid("json").channel);
       return answer(context);
     })
     .delete("/updates/outcome", async (context) => {

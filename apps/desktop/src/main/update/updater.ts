@@ -5,7 +5,13 @@ import { join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
-import type { UpdateState } from "@felis/shared";
+import {
+  type Channel,
+  channelOf,
+  channelSchema,
+  type UpdateState,
+  versionSchema,
+} from "@felis/shared";
 import { app } from "electron";
 import { z } from "zod";
 import { installRuntime } from "../local-runtime.ts";
@@ -19,7 +25,10 @@ import { signedByUs } from "./verify.ts";
 const run = promisify(execFile);
 const firstCheckMs = 30_000;
 const everyMs = 6 * 60 * 60_000;
-const settingsSchema = z.object({ auto: z.boolean().default(true) });
+const settingsSchema = z.object({
+  auto: z.boolean().default(true),
+  channel: channelSchema.optional(),
+});
 
 async function download(url: string, path: string): Promise<void> {
   const response = await fetch(url, {
@@ -31,10 +40,10 @@ async function download(url: string, path: string): Promise<void> {
   await pipeline(Readable.fromWeb(response.body), createWriteStream(path));
 }
 
-/** Whether updates install by themselves, as a settings file says: yes by default. */
-async function autoIn(file: string): Promise<boolean> {
-  if (!existsSync(file)) return true;
-  return settingsSchema.parse(JSON.parse(await readFile(file, "utf8"))).auto;
+/** The choices a settings file holds: the app's own, or its instance's. */
+async function settingsIn(file: string) {
+  if (!existsSync(file)) return settingsSchema.parse({});
+  return settingsSchema.parse(JSON.parse(await readFile(file, "utf8")));
 }
 
 type Next = Update & { state: "downloading" | "ready" | "failed" };
@@ -54,6 +63,7 @@ export class Updater {
   readonly #key = updateKey();
   readonly #deps: Deps;
   #auto = true;
+  #channel: Channel | undefined;
   #next: Next | undefined;
   #staged: string | undefined;
   #checking: Promise<void> | undefined;
@@ -75,6 +85,7 @@ export class Updater {
       updatable: this.#key !== undefined && app.isPackaged,
       withInstance: this.#deps.withInstance(),
       auto: this.#auto,
+      channel: this.#channel ?? channelOf(app.getVersion()),
       next:
         next === undefined
           ? null
@@ -87,7 +98,9 @@ export class Updater {
   }
 
   async start(): Promise<void> {
-    this.#auto = await autoIn(join(this.#dir, "settings.json"));
+    const own = await settingsIn(join(this.#dir, "settings.json"));
+    this.#auto = own.auto;
+    this.#channel = own.channel;
     if (!this.state().updatable) return;
     await this.#removeOldDownloads();
     const check = () =>
@@ -100,16 +113,51 @@ export class Updater {
 
   async setAuto(auto: boolean): Promise<UpdateState> {
     this.#auto = auto;
-    await mkdir(this.#dir, { recursive: true });
-    await writeFile(join(this.#dir, "settings.json"), JSON.stringify({ auto }));
+    await this.#save();
     return this.#changed();
+  }
+
+  /** What was ready belongs to the other channel: it is dropped and looked for. */
+  async setChannel(channel: Channel): Promise<UpdateState> {
+    this.#channel = channel;
+    this.#next = undefined;
+    this.#staged = undefined;
+    await this.#save();
+    const running = this.#checking ?? Promise.resolve();
+    void running
+      .catch(() => undefined) // Its own caller reports it.
+      .then(() => (this.state().updatable ? this.check() : undefined))
+      .catch((error: unknown) =>
+        logger.warn({ err: error }, "update check failed"),
+      );
+    return this.#changed();
+  }
+
+  async #save(): Promise<void> {
+    await mkdir(this.#dir, { recursive: true });
+    await writeFile(
+      join(this.#dir, "settings.json"),
+      JSON.stringify({ auto: this.#auto, channel: this.#channel }),
+    );
+  }
+
+  /** The channel followed: on this Mac's own instance, the one set there. */
+  async #followed(): Promise<Channel> {
+    const chosen = this.#deps.withInstance()
+      ? (await settingsIn(this.#instanceSettings())).channel
+      : this.#channel;
+    return chosen ?? channelOf(app.getVersion());
+  }
+
+  #instanceSettings(): string {
+    return join(this.#deps.local.files.data, "updates.json");
   }
 
   /** On this Mac's own instance, its administrator chose in its settings. */
   async installsAlone(): Promise<boolean> {
     if (this.#next?.state !== "ready") return false;
     return this.#deps.withInstance()
-      ? autoIn(join(this.#deps.local.files.data, "updates.json"))
+      ? (await settingsIn(this.#instanceSettings())).auto
       : this.#auto;
   }
 
@@ -124,19 +172,26 @@ export class Updater {
   async #check(): Promise<void> {
     const key = this.#key;
     if (key === undefined) return;
-    const update = await latestUpdate(app.getVersion(), process.arch, key);
+    const channel = await this.#followed();
+    const update = await latestUpdate(app.getVersion(), process.arch, key, {
+      channel,
+    });
     const known = this.#next;
     if (update === undefined) return;
     if (known?.version === update.version && known.state === "ready") return;
-    this.#next = { ...update, state: "downloading" };
+    const next: Next = { ...update, state: "downloading" };
+    this.#next = next;
     this.#changed();
     try {
-      this.#staged = await this.#fetchAndCheck(update, key);
+      const staged = await this.#fetchAndCheck(update, key);
       await this.#fetchServer(update, key);
-      this.#next.state = "ready";
+      // Another channel may have been chosen meanwhile: this one is dropped.
+      if (this.#next !== next) return;
+      this.#staged = staged;
+      next.state = "ready";
     } catch (error) {
       // Tried again at the next check.
-      this.#next.state = "failed";
+      next.state = "failed";
       throw error;
     } finally {
       this.#changed();
@@ -196,7 +251,7 @@ export class Updater {
   async #removeOldDownloads(): Promise<void> {
     if (!existsSync(this.#dir)) return;
     for (const entry of await readdir(this.#dir)) {
-      if (/^\d+\.\d+\.\d+$/.test(entry)) {
+      if (versionSchema.safeParse(entry).success) {
         await rm(join(this.#dir, entry), { recursive: true, force: true });
       }
     }

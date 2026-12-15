@@ -8,6 +8,18 @@
 - **CORRECTIF** : corrections et ajustements seulement.
 - **`1.0.0`** : le jour où le projet se déclare stable ; Teo le décide.
 
+## Canal nightly (D-251)
+
+Chaque push sur `dev` publie, une fois ses contrôles passés, une **pré-release**
+`vX.Y.Z-nightly.AAAAMMJJHHMM` (date du commit, UTC) : app Mac, archives, images `:nightly`
+et manifeste signé, comme une version. `X.Y.Z` est la version en préparation : le plus haut
+fichier de `docs/nouveautes/`, ou la mineure suivante s'il est déjà étiqueté
+(`scripts/nightly-version.ts`). Les dix dernières sont gardées. Rien à faire à la main.
+
+Une instance ou une app suit les nightlies si on le choisit dans Réglages › Mises à jour, ou si
+elle est installée depuis une nightly (`compose.nightly.yaml`, le `.dmg` d'une pré-release).
+Revenir en stable ne rétrograde jamais : la prochaine version stable est attendue.
+
 ## Ce qui entre dans les notes
 
 Les notes sont **générées depuis les commits de `main`** par `scripts/release-notes.ts`

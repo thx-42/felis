@@ -12,6 +12,7 @@ import {
   useInstanceUpdate,
 } from "../updates/queries.ts";
 import { useUpdates } from "../updates/use-updates.ts";
+import { ChannelRow } from "./channel-row.tsx";
 import { InstallRow, ReleaseLinks } from "./release-links.tsx";
 import { Section } from "./section.tsx";
 
@@ -151,6 +152,40 @@ function Auto({
   );
 }
 
+/** The instance's channel, and the Mac app's when it follows its own. */
+function Channels({
+  instance,
+  app,
+}: {
+  instance: InstanceUpdate | undefined;
+  app: UpdateState | undefined;
+}) {
+  const { t } = useTranslation("updates");
+  const actions = useInstanceActions();
+  const ofApp = useAppUpdate();
+  const ofInstance = instance?.updatable === "yes";
+  return (
+    <>
+      {ofInstance ? (
+        <ChannelRow
+          label={t("page.channel")}
+          channel={instance.channel}
+          current={instance.current}
+          onChange={actions.setChannel}
+        />
+      ) : null}
+      {app?.updatable && !(ofInstance && app.withInstance) ? (
+        <ChannelRow
+          label={ofInstance ? t("page.channelApp") : t("page.channel")}
+          channel={app.channel}
+          current={app.current}
+          onChange={ofApp.setChannel}
+        />
+      ) : null}
+    </>
+  );
+}
+
 /** Settings › Updates: the version, what it brings, and whether it installs itself. */
 export function UpdatesPage() {
   const { t } = useTranslation("updates");
@@ -177,6 +212,7 @@ export function UpdatesPage() {
         </Section>
       )}
       <Auto instance={instance} app={app} />
+      <Channels instance={instance} app={app} />
       {desktopBridge() === undefined ? null : <InstallRow />}
       <ReleaseLinks />
     </div>

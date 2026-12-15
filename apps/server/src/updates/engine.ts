@@ -1,4 +1,9 @@
-import type { Updatable, UpdatePhase } from "@felis/shared";
+import {
+  type Channel,
+  channelOf,
+  type Updatable,
+  type UpdatePhase,
+} from "@felis/shared";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
@@ -62,6 +67,11 @@ export function backToIdle(work: UpdateWork): void {
   work.hold.release();
 }
 
+/** The one chosen, or else the one the running version was built on. */
+export async function channelNow(work: UpdateWork): Promise<Channel> {
+  return (await work.files.settings()).channel ?? channelOf(work.current);
+}
+
 /** Finds a later version and has it downloaded. */
 export async function check(work: UpdateWork): Promise<void> {
   if (work.phase !== "idle") return;
@@ -74,7 +84,12 @@ export async function check(work: UpdateWork): Promise<void> {
       throw new AppError("UPDATE_NOT_READY", "updates:errors.starting");
     }
     if (updatable !== "yes") return;
-    work.ready = (await work.source.fetchLater(work.current)) ?? work.ready;
+    const channel = await channelNow(work);
+    const found = await work.source.fetchLater(work.current, channel);
+    // Another channel may have been chosen during the download.
+    if (channel === (await channelNow(work))) {
+      work.ready = found ?? work.ready;
+    }
   } finally {
     stopFetching(work);
   }

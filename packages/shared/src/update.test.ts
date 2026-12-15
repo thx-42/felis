@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { isNewer, updateManifestSchema } from "./update.ts";
+import {
+  channelOf,
+  isNewer,
+  updateManifestSchema,
+  versionSchema,
+} from "./update.ts";
 
 test("a version is later by its numbers, never from a development build", () => {
   expect(isNewer("1.10.0", "1.9.9")).toBe(true);
@@ -18,4 +23,14 @@ test("a manifest from a later felis still reads: its new icon is a star", () => 
     somethingNew: true,
   });
   expect(manifest.highlights[0]?.icon).toBe("star");
+});
+
+test("a nightly comes after the release before it and before its own", () => {
+  const nightly = "0.5.0-nightly.202612150305";
+  expect(isNewer(nightly, "0.4.0")).toBe(true);
+  expect(isNewer("0.5.0", nightly)).toBe(true);
+  expect(isNewer("0.5.0-nightly.202612160000", nightly)).toBe(true);
+  expect(isNewer("0.4.1", nightly)).toBe(false);
+  expect(channelOf(nightly)).toBe("nightly");
+  expect(versionSchema.safeParse(nightly).success).toBe(true);
 });

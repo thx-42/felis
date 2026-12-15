@@ -26,6 +26,8 @@ export type Failure = z.infer<typeof failureSchema>;
 export type LauncherState = {
   mode: "first" | "next" | "signin";
   locale: string;
+  /** This app is a nightly build: the launcher says so (D-251). */
+  nightly: boolean;
   host?: string;
   /** `host` is this Mac's own instance: shown as « this Mac », not as localhost:PORT. */
   hostIsLocal?: boolean;

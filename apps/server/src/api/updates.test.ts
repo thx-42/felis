@@ -12,7 +12,7 @@ import { member, provider, run } from "../db/schema.ts";
 import { createJob } from "../runs/job.ts";
 import { createHold } from "../updates/hold.ts";
 import { createUpdates } from "../updates/service.ts";
-import { createSignedInApp } from "./testing.ts";
+import { createSignedInApp, testOrigin } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 
@@ -173,4 +173,36 @@ test("only the administrator updates felis", async () => {
   expect((await other.get("/api/updates")).status).toBe(403);
   const asked = await other.post("/api/updates/install", { when: "now" });
   expect(asked.status).toBe(403);
+});
+
+test("switching channel drops what was ready and looks in the other one", async () => {
+  const published = {
+    asked: [] as string[],
+    updatable: async () => "yes" as const,
+    fetchLater: async (_current: string, channel: "stable" | "nightly") => {
+      published.asked.push(channel);
+      if (channel === "stable") return undefined;
+      const version = "1.1.0-nightly.202612150305";
+      return { version, highlights: [], install: async () => {} };
+    },
+  };
+  server = await createSignedInApp({ updateSource: published });
+  const { browser } = server;
+  const choose = (channel: string) =>
+    browser.get("/api/updates/channel", {
+      method: "PUT",
+      body: JSON.stringify({ channel }),
+      headers: { "content-type": "application/json", origin: testOrigin },
+    });
+
+  expect((await state(choose("nightly"))).channel).toBe("nightly");
+  await expect
+    .poll(async () => (await state(browser.get("/api/updates"))).next?.version)
+    .toBe("1.1.0-nightly.202612150305");
+  expect(await state(choose("stable"))).toMatchObject({
+    channel: "stable",
+    next: null,
+  });
+  await expect.poll(() => published.asked).toEqual(["nightly", "stable"]);
+  expect((await choose("beta")).status).toBe(400);
 });

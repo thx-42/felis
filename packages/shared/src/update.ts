@@ -1,8 +1,13 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
 
-/** A released version, without its "v". */
-export const versionSchema = z.string().regex(/^\d{1,5}\.\d{1,5}\.\d{1,5}$/);
+/** A released version, without its "v"; a nightly one carries its build date. */
+export const versionSchema = z
+  .string()
+  .regex(/^\d{1,5}\.\d{1,5}\.\d{1,5}(-nightly\.\d{1,14})?$/);
+
+/** Which releases are followed: the tagged ones, or dev's builds too (D-251). */
+export const channelSchema = z.enum(["stable", "nightly"]);
 
 const digestSchema = z.string().regex(/^sha256:[0-9a-f]{64}$/);
 
@@ -33,10 +38,17 @@ export const signedManifestSchema = z.strictObject({
   signature: z.string().min(1).max(200),
 });
 
-/** "v1.4.1" or "1.4.1" → [1, 4, 1]; anything else is not a version. */
+/**
+ * "v0.4.1" → [0, 4, 1, Infinity]; "0.5.0-nightly.7" → [0, 5, 0, 7], before its
+ * release. Anything else is not a version.
+ */
 function partsOf(version: string): number[] | undefined {
-  const match = /^v?(\d+)\.(\d+)\.(\d+)$/.exec(version.trim());
-  return match === null ? undefined : match.slice(1).map(Number);
+  const match = /^v?(\d+)\.(\d+)\.(\d+)(?:-nightly\.(\d+))?$/.exec(
+    version.trim(),
+  );
+  if (match === null) return undefined;
+  const [, major, minor, patch, nightly] = match;
+  return [major, minor, patch, nightly ?? Number.POSITIVE_INFINITY].map(Number);
 }
 
 /** Whether `candidate` is a later version; a development build has none. */
@@ -44,12 +56,33 @@ export function isNewer(candidate: string, current: string): boolean {
   const next = partsOf(candidate);
   const now = partsOf(current);
   if (next === undefined || now === undefined) return false;
-  for (let index = 0; index < 3; index += 1) {
+  for (let index = 0; index < 4; index += 1) {
     const a = next[index] ?? 0;
     const b = now[index] ?? 0;
     if (a !== b) return a > b;
   }
   return false;
+}
+
+/** The channel a version was built on: what is followed until someone chooses. */
+export const channelOf = (version: string): Channel =>
+  version.includes("-nightly.") ? "nightly" : "stable";
+
+/** GitHub's list of releases, beside the address of the latest stable one. */
+export const releaseListUrl = (latestUrl: string): string =>
+  latestUrl.replace(/\/latest$/, "?per_page=20");
+
+/** The release with the highest version; a tag that is no version is skipped. */
+export function newestRelease<T extends { tag_name: string }>(
+  releases: readonly T[],
+): T | undefined {
+  return releases
+    .filter((release) => partsOf(release.tag_name) !== undefined)
+    .reduce<T | undefined>(
+      (best, release) =>
+        best && !isNewer(release.tag_name, best.tag_name) ? best : release,
+      undefined,
+    );
 }
 
 /** Why an instance cannot replace itself, when it cannot. */
@@ -80,6 +113,7 @@ export const updateOutcomeSchema = z.object({
   at: z.iso.datetime(),
 });
 
+export type Channel = z.infer<typeof channelSchema>;
 export type UpdateManifest = z.infer<typeof updateManifestSchema>;
 export type SignedManifest = z.infer<typeof signedManifestSchema>;
 export type Highlight = z.infer<typeof highlightSchema>;
@@ -108,6 +142,7 @@ export const workingAgentSchema = z.object({
 export const instanceUpdateSchema = z.object({
   current: z.string(),
   updatable: updatableSchema,
+  channel: channelSchema,
   /** Installs by itself, at night, when no agent works. */
   auto: z.boolean(),
   /** A later version, downloaded and checked: ready to install. */
@@ -130,6 +165,7 @@ export const installUpdateSchema = z.strictObject({
   when: z.enum(["now", "idle"]),
 });
 export const autoUpdateSchema = z.strictObject({ auto: z.boolean() });
+export const updateChannelSchema = z.strictObject({ channel: channelSchema });
 
 export type InstanceUpdate = z.infer<typeof instanceUpdateSchema>;
 export type UpdatePhase = z.infer<typeof updatePhaseSchema>;
