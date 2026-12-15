@@ -117,7 +117,7 @@ await Promise.all([
 for (const name of [
   "fade-corner-480.png",
   "fade-radial-480.png",
-  "fade-right-160.png",
+  "fade-down-160.png",
 ]) {
   await copyFile(
     join(root, "..", "web", "src", "theme", "dither", name),

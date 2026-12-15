@@ -2,7 +2,6 @@ import i18next from "i18next";
 import type { GuideApi, GuideState } from "../host-api.ts";
 import { setUpI18n } from "../i18n.ts";
 import { translatePage } from "./launcher-screens.ts";
-import { drawCat } from "./pixel-art.ts";
 
 declare global {
   interface Window {
@@ -37,7 +36,6 @@ function render(state: GuideState): void {
 }
 
 function start(): void {
-  drawCat(byId<HTMLCanvasElement>("cat"), 2);
   byId("close").addEventListener("click", () => api.close());
   // System Settings takes the app itself, dragged from the main process.
   byId("drag").addEventListener("dragstart", (event) => {
