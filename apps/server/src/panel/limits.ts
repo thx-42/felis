@@ -120,7 +120,9 @@ function capWindow(
 ): LimitWindow[] {
   if (cap === null) return [];
   const resetsAt = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1),
+    now.getFullYear(),
+    now.getMonth() + 1,
+    1,
   ).toISOString();
   const usedPercent = Math.min(100, Math.round((tokens / cap) * 100));
   return [{ period: "cap", usedPercent, resetsAt }];

@@ -73,6 +73,10 @@ test("OpenCode Go's three meters are read with the account's key", async () => {
     ["month", 12],
     ["cap", 0],
   ]);
+  const now = new Date();
+  expect(account?.windows.at(-1)?.resetsAt).toBe(
+    new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString(),
+  );
   expect(go.calls[0]?.url).toBe("https://opencode.ai/inference/go/v1/usage");
   expect(go.calls[0]?.headers.get("authorization")).toBe(
     "Bearer sk-very-secret",

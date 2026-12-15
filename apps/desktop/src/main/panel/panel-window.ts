@@ -29,6 +29,7 @@ export class PanelWindow {
   /** The origin whose panel shows, or undefined while the fallback does. */
   #shown: string | undefined;
   #hiddenAt = 0;
+  #navigation = 0;
   readonly #origin: () => string | undefined;
   readonly #prepare: (window: BrowserWindow) => void;
 
@@ -70,6 +71,7 @@ export class PanelWindow {
   load(): void {
     const window = this.#window;
     if (window === undefined) return;
+    const navigation = ++this.#navigation;
     clearTimeout(this.#waiting);
     const origin = this.#origin();
     if (origin === undefined) {
@@ -78,13 +80,15 @@ export class PanelWindow {
     }
     this.#shown = origin;
     this.#waiting = setTimeout(() => this.#fallback(), readyMs);
-    void window.loadURL(`${origin}/panel`).catch(() => this.#fallback());
+    void window.loadURL(`${origin}/panel`).catch(() => {
+      if (navigation === this.#navigation) this.#fallback();
+    });
   }
 
   /** Signed in or out: what is loaded belongs to the instance before. */
   forget(): void {
-    this.#shown = undefined;
-    if (this.#window?.isVisible()) this.load();
+    // Discard the previous session's page, including its cached conversations.
+    this.#window?.destroy();
   }
 
   /** The instance's page shows. */
@@ -100,6 +104,7 @@ export class PanelWindow {
   }
 
   #fallback(): void {
+    this.#navigation++;
     clearTimeout(this.#waiting);
     this.#shown = undefined;
     const page = join(appFolder, "src/renderer", "panel-off.html");
@@ -139,15 +144,11 @@ export class PanelWindow {
     guardNavigation(window.webContents);
     window.on("blur", () => this.hide());
     window.on("closed", () => {
+      this.#navigation++;
+      clearTimeout(this.#waiting);
       this.#window = undefined;
       this.#shown = undefined;
     });
-    window.webContents.on(
-      "did-fail-load",
-      (_event, code, _text, _url, main) => {
-        if (main && code !== -3) this.#fallback();
-      },
-    );
     window.webContents.on("before-input-event", (_event, input) => {
       if (input.key === "Escape") this.hide();
     });

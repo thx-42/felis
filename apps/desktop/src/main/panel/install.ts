@@ -32,7 +32,12 @@ function handle(
 ): void {
   ipcMain.handle(channel, (event, arg: unknown) => {
     const contents: WebContents | undefined = panel.contents;
-    if (event.sender !== contents) throw new Error("denied");
+    if (
+      !contents ||
+      event.sender !== contents ||
+      event.senderFrame !== contents.mainFrame
+    )
+      throw new Error("denied");
     return run(arg);
   });
 }
@@ -50,7 +55,7 @@ function offWords(host: string | undefined): PanelOff {
 }
 
 /** The menu-bar icon, its panel and its count (D-252). */
-export function installPanel(parts: PanelParts): PanelWindow {
+export function installPanel(parts: PanelParts) {
   const { actions, shell, screen, folderCount } = parts;
   const panel = new PanelWindow(
     () => shell.signed?.origin,
@@ -70,7 +75,13 @@ export function installPanel(parts: PanelParts): PanelWindow {
   handle(panel, panelChannels.open, (path) =>
     open(() => {
       const page = pathSchema.safeParse(path);
-      if (page.success && page.data !== "/") actions.go(page.data);
+      if (
+        page.success &&
+        page.data !== "/" &&
+        shell.signed &&
+        new URL(page.data, shell.signed.origin).origin === shell.signed.origin
+      )
+        actions.go(page.data);
       else actions.open();
     }),
   );
@@ -84,10 +95,15 @@ export function installPanel(parts: PanelParts): PanelWindow {
   handle(panel, panelChannels.switchInstance, () =>
     open(actions.switchInstance),
   );
-  const stop = watchBadge(
+  const badge = watchBadge(
     () => shell.signed,
     (waiting, working) => tray.show(waiting, working),
   );
-  app.on("will-quit", stop);
-  return panel;
+  app.on("will-quit", badge.stop);
+  return {
+    forget() {
+      panel.forget();
+      badge.reset();
+    },
+  };
 }
