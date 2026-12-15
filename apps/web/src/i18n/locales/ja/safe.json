@@ -64,7 +64,8 @@
     "expiry": "有効期限",
     "cvc": "CVC",
     "site": "サイト",
-    "account": "アカウント"
+    "account": "アカウント",
+    "expiryPlaceholder": "MM/YY"
   },
   "item": {
     "edit": "編集",
@@ -98,7 +99,8 @@
     "allAgents": "すべてのエージェント",
     "agentsHint": "個人保管庫のアイテムは、あなた自身が依頼した作業にのみ使われます。",
     "save": "保存",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "namePlaceholder": "gmail-personal"
   },
   "safes": {
     "personal": "個人",

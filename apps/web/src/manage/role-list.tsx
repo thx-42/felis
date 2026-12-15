@@ -25,8 +25,12 @@ export type Move = (roleId: string, beforeId: string | null) => void;
 /** Above or below the role under the pointer, and the role it then precedes. */
 function useRoleDrop(roles: readonly Role[], move: Move) {
   const [spot, setSpot] = useState<{ id: string; below: boolean }>();
-  const props = (role: Role) => ({
+  const props = (role: Role, movable: boolean) => ({
     onDragStart: (event: DragEvent) => {
+      if (!movable) {
+        event.preventDefault();
+        return;
+      }
       event.dataTransfer.setData(dragType, role.id);
       event.dataTransfer.effectAllowed = "move";
     },
@@ -37,7 +41,12 @@ function useRoleDrop(roles: readonly Role[], move: Move) {
       const below = event.clientY > box.top + box.height / 2;
       setSpot({ id: role.id, below });
     },
-    onDragLeave: () => setSpot(undefined),
+    onDragLeave: (event: DragEvent) => {
+      if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
+        return;
+      }
+      setSpot(undefined);
+    },
     onDrop: (event: DragEvent) => {
       const dragged = event.dataTransfer.getData(dragType);
       const rest = roles.filter((one) => one.id !== dragged);
@@ -125,7 +134,7 @@ export function RoleList({
             draggable={movable}
             aria-current={role.id === chosen ? "true" : undefined}
             onClick={() => onChoose(role.id)}
-            {...drop.props(role)}
+            {...drop.props(role, movable)}
             className={cn(
               "flex min-h-12 w-full items-center gap-3 rounded-[10px] px-2.5 py-1.5 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:aria-[current=true]:bg-hover",
               movable && "cursor-grab",

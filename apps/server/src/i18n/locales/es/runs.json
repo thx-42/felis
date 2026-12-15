@@ -444,7 +444,8 @@
     "roleSet": "Da un rol a un miembro o se lo quita. El rol y el miembro deben estar por debajo de ti; nunca tú mismo.",
     "roleWho": "Handle del miembro, humano o agente",
     "roleHeld": "true para dar el rol, false para quitarlo",
-    "roomEnter": "Quién ve la sala: miembros y roles; null para todo el espacio de trabajo"
+    "roomEnter": "Quién ve la sala: miembros y roles; null para todo el espacio de trabajo",
+    "images_many": "La herramienta también devolvió {{count}} imágenes."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui` o `show_html`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -484,7 +485,8 @@
       "workflow": "Propusiste un flujo de trabajo (borrador {{id}}). `read_workflow` con este id indica si la persona lo aceptó.",
       "handover": "[Le cediste tu equipo a la persona: {{reason}}]",
       "project": "Propuse el proyecto “{{name}}” ({{state}}).",
-      "agent": "Propongo crear el agente {{name}} (@{{handle}}) ({{state}})."
+      "agent": "Propongo crear el agente {{name}} (@{{handle}}) ({{state}}).",
+      "htmlSent_many": "{{shown}} Envió {{count}} mensajes."
     },
     "proposeMcp": "`propose_mcp_server`: cuando necesites acceso a un servicio (correo, repositorios, notas, pagos…) o te pidan añadir un servidor MCP. Prepara todo tú mismo. Nunca pidas una clave, un token ni una contraseña en la conversación: la persona los escribe en la tarjeta. Cuando acepte, recibirás el estado del servidor: guíala hasta que funcione y luego muéstrale para qué sirve con una primera prueba.",
     "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",

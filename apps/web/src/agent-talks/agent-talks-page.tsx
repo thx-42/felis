@@ -97,10 +97,10 @@ export function AgentTalksPage({
     return <p className="t3 p-6 text-center text-sm">{t("talks.empty")}</p>;
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <nav
         aria-label={t("talks.list")}
-        className="flex w-[340px] flex-none flex-col gap-0.5 overflow-y-auto border-r border-line px-2.5 py-3.5"
+        className="flex max-h-[38vh] w-full flex-none flex-col gap-0.5 overflow-y-auto border-b border-line px-2.5 py-3.5 md:max-h-none md:w-[340px] md:border-r md:border-b-0"
       >
         {list.map((talk) => (
           <TalkLink

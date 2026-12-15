@@ -7,16 +7,11 @@ import {
   redirect,
   useParams,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 import { z } from "zod";
-import { AgendaPage } from "./agenda/agenda-page.tsx";
-import {
-  AgentTalksPage,
-  agentTalksSearchSchema,
-} from "./agent-talks/agent-talks-page.tsx";
-import { AgentEditPage } from "./agents/agent-edit-page.tsx";
 import { agentSearchSchema } from "./agents/agent-tabs.tsx";
 import { AppLayout } from "./app-views/app-layout.tsx";
+import { NotFoundScreen, RouteErrorScreen } from "./app-views/error-screen.tsx";
 import { ThreadView, threadSearchSchema } from "./app-views/thread-view.tsx";
 import { WorkspaceHome } from "./app-views/workspace-home.tsx";
 import {
@@ -31,12 +26,25 @@ import { loginRoute } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
 import { requireSession } from "./auth/require-session.ts";
 import { boardSearchSchema } from "./board/board-search.ts";
-import { TasksPage } from "./board/tasks-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
-import { GoalPage } from "./goals/goal-page.tsx";
+import {
+  AgendaPage,
+  AgentEditPage,
+  AgentTalksPage,
+  agentTalksSearchSchema,
+  GoalPage,
+  LibraryPage,
+  librarySearchSchema,
+  SafePage,
+  SettingsScreen,
+  TasksPage,
+  TeamFrame,
+  TeamOrgPage,
+  WorkflowsPage,
+  workflowsSearchSchema,
+} from "./lazy-pages.ts";
 import { api } from "./lib/api.ts";
 import { queryClient } from "./lib/query-client.ts";
-import { LibraryPage, librarySearchSchema } from "./library/library-page.tsx";
 import {
   manageRoutes,
   movedSearchSchema,
@@ -44,18 +52,11 @@ import {
 } from "./manage/routes.tsx";
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
-import { TeamFrame, TeamOrgPage } from "./org/team-tabs.tsx";
 import { panelRoute } from "./panel/route.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
-import { SafePage } from "./safe/safe-page.tsx";
-import { SettingsScreen } from "./settings/settings-screen.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
 import { placeTransition } from "./shell/place-transition.ts";
-import {
-  WorkflowsPage,
-  workflowsSearchSchema,
-} from "./workflows/workflows-page.tsx";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
@@ -131,7 +132,13 @@ function WorkflowsRoute() {
   return <WorkflowsPage workspaceId={workspaceId} id={id} />;
 }
 
-const rootRoute = createRootRoute({ component: () => <Outlet /> });
+const rootRoute = createRootRoute({
+  component: () => (
+    <Suspense fallback={null}>
+      <Outlet />
+    </Suspense>
+  ),
+});
 
 /** Every app route requires a session; install, login and recovery do not. */
 const appRoute = createRoute({
@@ -145,7 +152,10 @@ const indexRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/",
   beforeLoad: async () => {
-    const me = await api("/api/me", meSchema);
+    const me = await queryClient.ensureQueryData({
+      queryKey: ["me"],
+      queryFn: () => api("/api/me", meSchema),
+    });
     const first = me.workspaces[0];
     if (first === undefined) {
       // Without a workspace: the first run, unless it ended without one.
@@ -278,6 +288,8 @@ const routeTree = rootRoute.addChildren([
 export const router = createRouter({
   routeTree,
   defaultViewTransition: placeTransition(queryClient),
+  defaultErrorComponent: RouteErrorScreen,
+  defaultNotFoundComponent: NotFoundScreen,
 });
 
 declare module "@tanstack/react-router" {

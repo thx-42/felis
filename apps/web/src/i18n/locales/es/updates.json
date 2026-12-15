@@ -57,5 +57,7 @@
     "channelWaits": "Conservas esta versión hasta la próxima estable"
   },
   "error": "La actualización no ha podido empezar. Inténtalo de nuevo en un momento.",
-  "nightly": "Nightly"
+  "nightly": "Nightly",
+  "working_many": "{{names}} están trabajando",
+  "others_many": "{{count}} más"
 }

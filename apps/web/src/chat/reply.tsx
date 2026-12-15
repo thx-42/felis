@@ -24,10 +24,19 @@ export function excerpt(body: string): string {
 
 function jumpTo(id: string): void {
   const target = document.getElementById(messageAnchor(id));
-  target?.scrollIntoView({ block: "center", behavior: "smooth" });
-  target?.animate([{ backgroundColor: "var(--accent-soft)" }, {}], {
-    duration: 1200,
+  const reduced =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target?.scrollIntoView({
+    block: "center",
+    behavior: reduced ? "auto" : "smooth",
   });
+  if (!reduced) {
+    target?.animate([{ backgroundColor: "var(--accent-soft)" }, {}], {
+      duration: 1200,
+    });
+  }
 }
 
 /** The line above a reply: who it answers and how that message began. */

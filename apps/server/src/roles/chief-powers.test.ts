@@ -1,5 +1,6 @@
 // What an older version kept elsewhere: chiefs' powers and who sees a room (D-244).
-import { readdir, readFile } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import BetterSqlite3 from "better-sqlite3";
 import { eq } from "drizzle-orm";
@@ -79,8 +80,12 @@ async function migrationsAround(tag: string) {
 }
 
 test("whoever an old rule kept out of a room stays out, and the others in", async () => {
-  const db = new BetterSqlite3(":memory:");
-  cleanup = () => db.close();
+  const folder = await mkdtemp(join(tmpdir(), "felis-chief-powers-"));
+  const db = new BetterSqlite3(join(folder, "test.db"));
+  cleanup = () => {
+    db.close();
+    return rm(folder, { recursive: true, force: true });
+  };
   const { before, itself } = await migrationsAround("roles");
   await before(db);
   db.pragma("foreign_keys = OFF");

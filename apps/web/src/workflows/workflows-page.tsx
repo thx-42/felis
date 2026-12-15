@@ -202,6 +202,7 @@ function WorkflowEditor(props: EditorProps) {
       />
       <IssueBanner issues={props.draft.issues} />
       <EditorCanvas
+        key={props.selectedId}
         detail={props.detail}
         graph={props.draft.graph}
         states={props.states}

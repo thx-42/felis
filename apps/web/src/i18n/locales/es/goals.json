@@ -110,5 +110,9 @@
   "empty": {
     "title": "Dales un objetivo, no una tarea",
     "text": "Un agente, o todo un equipo, trabaja hasta conseguirlo. Solo se te interrumpe si una decisión te corresponde."
-  }
+  },
+  "doneIn_many": "Objetivo alcanzado en {{count}} turnos",
+  "waiting_many": "{{count}} objetivos te necesitan",
+  "criteria_many": "{{met}}/{{count}} criterios",
+  "upTo_many": "{{count}} turnos como máximo"
 }

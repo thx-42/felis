@@ -9,7 +9,13 @@
     "saving": "Guardando…"
   },
   "errors": {
-    "server": "Error del servidor. Inténtalo de nuevo en un momento."
+    "server": "Error del servidor. Inténtalo de nuevo en un momento.",
+    "boundaryTitle": "Ocurrió un error inesperado",
+    "boundaryBody": "Recarga la página para continuar donde lo dejaste.",
+    "reload": "Recargar",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundBody": "Esta dirección no corresponde a ninguna página.",
+    "home": "Volver al inicio"
   },
   "language": "Idioma",
   "choose": "Elegir…"

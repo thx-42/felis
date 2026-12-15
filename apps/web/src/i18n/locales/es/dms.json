@@ -24,5 +24,6 @@
     "personal": "Personal",
     "everywhere": "Todos los tuyos",
     "agent": "Agente"
-  }
+  },
+  "unread_many": "{{count}} mensajes sin leer"
 }

@@ -215,7 +215,8 @@
       "failed": "No se pudo exportar el tablero {{board}} como PNG: recárgalo e inténtalo de nuevo."
     },
     "drawing": "Dibujo",
-    "panel": "Propiedades"
+    "panel": "Propiedades",
+    "picked_many": "{{count}} elementos"
   },
   "begin": {
     "label": "Modo de creación de artefactos",
@@ -230,7 +231,8 @@
     "sent": "Enviado al agente en la conversación.",
     "error": "Error: {{detail}}",
     "load": "No cargado: {{detail}}",
-    "policy": "Bloqueado por la seguridad de la página: {{detail}}"
+    "policy": "Bloqueado por la seguridad de la página: {{detail}}",
+    "title_many": "La página encontró {{count}} errores."
   },
   "window": {
     "noConversation": "La conversación de este artefacto no está abierta para ti.",

@@ -1,6 +1,7 @@
 import {
   type AgentAppearance,
   agentAppearanceSchema,
+  isSingleIcon,
   randomAppearance,
   WORKSPACE_COLORS,
 } from "@felis/shared";
@@ -88,6 +89,44 @@ function Colors({
   );
 }
 
+function FaceTabs({
+  current,
+  onPick,
+}: {
+  current: Kind;
+  onPick: (kind: Kind) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div role="tablist" className="flex gap-1 rounded-md bg-raised p-1">
+      {kinds.map((kind, index) => (
+        <button
+          key={kind}
+          id={`face-tab-${kind}`}
+          type="button"
+          role="tab"
+          aria-selected={current === kind}
+          aria-controls="face-panel"
+          onClick={() => onPick(kind)}
+          onKeyDown={(event) => {
+            if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+            event.preventDefault();
+            const step = event.key === "ArrowRight" ? 1 : -1;
+            const next = kinds[(index + step + kinds.length) % kinds.length];
+            if (next !== undefined) onPick(next);
+          }}
+          className={cn(
+            "flex-1 rounded-sm px-2 py-1.5 text-sm",
+            current === kind ? "bg-surface font-semibold" : "text-ink-2",
+          )}
+        >
+          {t(`face.${kind}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The four ways to give a workspace a face, and its colour. */
 export function FaceFields({
   name,
@@ -111,26 +150,13 @@ export function FaceFields({
         <Colors value={choice.color} onChange={(color) => set({ color })} />
       </div>
       <div className="order-1 flex min-w-0 flex-col gap-3 sm:order-2">
-        <div role="tablist" className="flex gap-1 rounded-md bg-raised p-1">
-          {kinds.map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              role="tab"
-              aria-selected={choice.kind === kind}
-              onClick={() => set({ kind })}
-              className={cn(
-                "flex-1 rounded-sm px-2 py-1.5 text-sm",
-                choice.kind === kind
-                  ? "bg-surface font-semibold"
-                  : "text-ink-2",
-              )}
-            >
-              {t(`face.${kind}`)}
-            </button>
-          ))}
-        </div>
-        <div className="flex max-h-[55dvh] min-h-32 flex-col gap-3 overflow-y-auto">
+        <FaceTabs current={choice.kind} onPick={(kind) => set({ kind })} />
+        <div
+          id="face-panel"
+          role="tabpanel"
+          aria-labelledby={`face-tab-${choice.kind}`}
+          className="flex max-h-[55dvh] min-h-32 flex-col gap-3 overflow-y-auto"
+        >
           {choice.kind === "initials" ? (
             <p
               className="mx-auto my-auto grid size-20 place-items-center rounded-lg bg-raised text-3xl font-semibold"
@@ -168,7 +194,7 @@ export function FaceFields({
                 onChange={(event) => {
                   const emoji = event.target.value.trim();
                   setTyped(emoji);
-                  if (/\p{Extended_Pictographic}/u.test(emoji)) set({ emoji });
+                  if (isSingleIcon(emoji)) set({ emoji });
                 }}
               />
             </>

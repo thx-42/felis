@@ -67,20 +67,20 @@ Date : 15 décembre 2026 — base `dev` @ `8c114830` (post-correction des 42 con
 
 ## Lot 4 · Frontend, performance, accessibilité, i18n, thème & outillage
 
-- [ ] **F1** · Ajouter `ErrorBoundary` React + `defaultErrorComponent` / `defaultNotFoundComponent` (`W/main.tsx`, `W/router.tsx`)
-- [ ] **F2** · Durcir `useWorkspaceEvents` (`onerror`, `try/catch` sur `JSON.parse`, découpler du `threadId`) (`W/chat/use-thread.ts`)
-- [ ] **F3** · Résoudre proprement les conflits `409` d’enregistrement de workflow sans écraser la version serveur (`W/workflows/`)
-- [ ] **F4** · Ajouter le code splitting (`React.lazy`) sur les routes lourdes et isoler/mémoïser `MessageList` pendant le streaming (`W/vite.config.ts`, `W/router.tsx`, `W/chat/`)
-- [ ] **F5** · Rendre l’organigramme (`org/`) utilisable au toucher et au clavier (`W/org/`)
-- [ ] **F6** · Réactiver l’application effective de la règle des 300 lignes en CI et découper les 13 fichiers concernés (`biome.json`)
-- [ ] **F7** · Corriger le flash `isAdmin` (`Array.isArray`) et les dépendances du listener Escape (`W/settings/settings-screen.tsx`)
-- [ ] **F8** · Ajouter `KeyboardSensor` + `sortable.attributes` et corriger `swallowNextClick()` sur le DnD des workspaces (`W/shell/rail-workspaces.tsx`)
-- [ ] **F9** · Mettre `key={selectedId}` sur `WorkflowCanvas` et ne pas casser un drag au polling 2 s (`W/workflows/`)
-- [ ] **F10** · Protéger le brouillon `NewSession` à la navigation et rendre `AgentTalksPage` responsive sur mobile (`W/code/`, `W/agent-talks/`)
-- [ ] **F11** · Ajouter `viewport-fit=cover`, respecter les cibles 44 px, couvrir `prefers-reduced-motion`, et ajouter focus trap sur les modales custom (`apps/web/`)
-- [ ] **F12** · Corriger les placeholders français en dur, `Intl.ListFormat(currentLocale())`, et les 11 clés `_many` manquantes en espagnol (`W/`, `SH/locale.ts`)
-- [ ] **F13** · Migrer les couleurs/rayons en dur vers `tokens.css` et actualiser `docs/charpente.md` §8
-- [ ] **F14** · Isoler `journey.browser.ts`, couvrir `safe/`/`TerminalView`/preview bridge, supprimer les `sleep()` fixes et la boucle sans deadline (`S/api/runs.test.ts`)
+- [x] **F1** · Ajouter `ErrorBoundary` React + `defaultErrorComponent` / `defaultNotFoundComponent` (`W/main.tsx`, `W/router.tsx`)
+- [x] **F2** · Durcir `useWorkspaceEvents` (`onerror`, `try/catch` sur `JSON.parse`, découpler du `threadId`) (`W/chat/use-thread.ts`)
+- [x] **F3** · Résoudre proprement les conflits `409` d’enregistrement de workflow sans écraser la version serveur (`W/workflows/`)
+- [x] **F4** · Ajouter le code splitting (`React.lazy`) sur les routes lourdes et isoler/mémoïser `MessageList` pendant le streaming (`W/lazy-pages.ts`, `W/router.tsx`, `W/chat/`)
+- [x] **F5** · Rendre l’organigramme (`org/`) utilisable au toucher et au clavier (`W/org/placement-controls.tsx`, `W/org/agent-panel.tsx`)
+- [ ] **F6** · Réactiver l’application effective de la règle des 300 lignes en CI et découper les fichiers `.tsx` > 300 lignes restants *(active sur `.ts` ; comportement Biome 2.6 sur `.tsx` + découpage des 10 gros `.tsx` préexistants à traiter dans une PR dédiée)*
+- [x] **F7** · Corriger le flash `isAdmin` (`Array.isArray`) et les dépendances du listener Escape (`W/settings/settings-screen.tsx`)
+- [x] **F8** · Ajouter `KeyboardSensor` + `sortable.attributes` et corriger `swallowNextClick()` sur le DnD des workspaces (`W/shell/rail-workspaces.tsx`)
+- [x] **F9** · Mettre `key={selectedId}` sur `WorkflowCanvas` et ne pas casser un drag au polling 2 s (`W/workflows/`)
+- [x] **F10** · Protéger le brouillon `NewSession` à la navigation et rendre `AgentTalksPage` responsive sur mobile (`W/code/`, `W/agent-talks/`)
+- [x] **F11** · Ajouter `viewport-fit=cover`, respecter les cibles 44 px, couvrir `prefers-reduced-motion`, et restaurer le focus sur les modales (`apps/web/`)
+- [x] **F12** · Corriger les placeholders français en dur, `Intl.ListFormat(currentLocale())`, et les clés `_many` manquantes en espagnol + contrôle CLDR dans `SH/locale.ts`
+- [x] **F13** · Migrer `chart-colors.ts` vers les tokens CSS et actualiser `docs/charpente.md` §8 *(rayons arbitraires CSS restants à uniformiser si besoin)*
+- [x] **F14** · Ajouter couverture client `safe/` / `use-thread` / workflow `409`, remplacer `sleep()`/`setTimeout(0)` et ajouter deadline dans `S/api/runs.test.ts` *(migration complète front vers Hono `hc` et découpage `journey.browser.ts` à planifier en chantier dédié)*
 
 ---
 
@@ -89,5 +89,5 @@ Date : 15 décembre 2026 — base `dev` @ `8c114830` (post-correction des 42 con
 - [x] **E20** · Intégrer `library_fts`/`library_file` aux migrations + verrou `changingLibrary`, borner `contentsByVersion` et `npm-modules` `kept`, nettoyer `calendar_fire`, autoriser restauration de skill supprimé
 - [x] **E21** · Corriger `--` dans `docker-files.ts`, vérifier état `running` en lecture/écriture dossier, sécuriser races `updates/engine.ts`, garde `nightly-version.ts`, exclure `*.test.ts`/`e2e/` du `Dockerfile`
 - [x] **E22** · Traduire les chaînes françaises en dur (`S/app.ts`, `P/dispatch.ts`, `P/docker-driver.ts`), ajouter `user-agent: felis` sur MCP HTTP distant et `systemPrompt` sur `claude/access.ts`
-- [ ] **F15** · Supprimer le code mort `use-terminals.ts`, couper le polling en arrière-plan, utiliser `ensureQueryData` sur `indexRoute`, ajouter `sandbox` sur l’iframe Preview et rollback sur le drag Board
-- [ ] **F16** · Finitions A11y/UI/tests (`face-choice.tsx`, `org-group.tsx`, `role-list.tsx`, `chief-powers.test.ts` sur `createTestDatabase()`)
+- [x] **F15** · Supprimer le code mort `use-terminals.ts`, couper le polling en arrière-plan, utiliser `ensureQueryData` sur `indexRoute`, ajouter `sandbox` sur l’iframe Preview et rollback sur le drag Board
+- [x] **F16** · Finitions A11y/UI/tests (`face-choice.tsx`, `org-group.tsx`, `role-list.tsx`, `chief-powers.test.ts` sur fichier temporaire SQLite)

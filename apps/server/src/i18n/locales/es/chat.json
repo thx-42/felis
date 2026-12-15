@@ -49,7 +49,8 @@
       "connected_other": "listo, {{count}} herramientas leídas",
       "connect": "esperando a que me autentique en la página del servicio",
       "error": "no responde o rechaza las credenciales",
-      "unchecked": "añadido, herramientas aún no leídas (un servidor local necesita un agente con computadora)"
+      "unchecked": "añadido, herramientas aún no leídas (un servidor local necesita un agente con computadora)",
+      "connected_many": "listo, {{count}} herramientas leídas"
     },
     "project": {
       "created": "El proyecto “{{name}}” está creado e iniciado ({{cpus}} CPU, {{memory}}). Puedes modificarlo: trabaja en él con las herramientas project_*.",

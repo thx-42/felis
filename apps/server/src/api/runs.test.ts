@@ -80,11 +80,15 @@ function say(threadId: string, bodyMd: string) {
 
 /** Waits until the journal holds a text event for a running answer. */
 async function partialAnswer(threadId: string) {
+  const deadline = Date.now() + 5_000;
   for (;;) {
     const found = (await state(threadId)).runs.find(
       (entry) => entry.status === "running" && entry.text,
     );
     if (found) return found;
+    if (Date.now() > deadline) {
+      throw new Error("Timed out waiting for a partial running answer");
+    }
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
 }

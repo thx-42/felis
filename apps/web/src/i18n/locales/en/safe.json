@@ -64,7 +64,8 @@
     "expiry": "Expiry",
     "cvc": "CVC",
     "site": "Site",
-    "account": "Account"
+    "account": "Account",
+    "expiryPlaceholder": "MM/YY"
   },
   "item": {
     "edit": "Edit",
@@ -98,7 +99,8 @@
     "allAgents": "All agents",
     "agentsHint": "An item of your personal vault only serves work you asked for yourself.",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "namePlaceholder": "personal-gmail"
   },
   "safes": {
     "personal": "Personal",

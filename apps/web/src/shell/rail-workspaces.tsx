@@ -1,12 +1,14 @@
 import {
   DndContext,
   type DragEndEvent,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
 import {
   SortableContext,
+  sortableKeyboardCoordinates,
   useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
@@ -54,6 +56,7 @@ function WorkspaceTile({ workspace, active, unread, opener }: TileProps) {
   return (
     <span
       ref={sortable.setNodeRef}
+      {...sortable.attributes}
       {...sortable.listeners}
       style={{
         transform: CSS.Translate.toString(sortable.transform),
@@ -133,6 +136,9 @@ export function RailWorkspaces({
   // A click still opens a workspace: a drag starts past a few pixels.
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
   );
   const order = useWorkspaceOrder();
   // Set in the very event of the drop: the cache would tell a frame later,
@@ -143,8 +149,8 @@ export function RailWorkspaces({
     pending === undefined ? workspaces : orderByIds(workspaces, pending);
   const ids = shown.map((workspace) => workspace.id);
   const onDragEnd = ({ active, over }: DragEndEvent) => {
-    swallowNextClick();
     if (over === null || active.id === over.id) return;
+    swallowNextClick();
     const next = moveId(ids, String(active.id), String(over.id));
     const ticket = ++latest.current;
     setPending(next);

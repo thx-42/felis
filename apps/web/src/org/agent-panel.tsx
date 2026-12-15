@@ -1,6 +1,7 @@
 import type {
   AgentChangeView,
   AgentHierarchy,
+  Org,
   SidebarMember,
 } from "@felis/shared";
 import { type FormEvent, useState } from "react";
@@ -9,6 +10,7 @@ import { AgentSelect } from "../picker/agent-select.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
+import { PlacementControls } from "./placement-controls.tsx";
 import { useAnswerChange, useSaveHierarchy } from "./queries.ts";
 
 const field = "input";
@@ -140,6 +142,7 @@ export function AgentPanel({
   workspaceId,
   member,
   hierarchy,
+  org,
   members,
   changes,
   onClose,
@@ -147,6 +150,7 @@ export function AgentPanel({
   workspaceId: string;
   member: SidebarMember;
   hierarchy: AgentHierarchy;
+  org: Org;
   members: readonly SidebarMember[];
   changes: readonly AgentChangeView[];
   onClose: () => void;
@@ -160,7 +164,7 @@ export function AgentPanel({
     save.mutate(draft);
   };
   return (
-    <aside className="pop absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-96 flex-col gap-3 overflow-y-auto px-[18px] py-4">
+    <aside className="pop absolute top-3 right-3 z-20 flex max-h-[calc(100%-1.5rem)] w-96 max-w-[calc(100%-1.5rem)] flex-col gap-3 overflow-y-auto px-[18px] py-4">
       <div className="flex items-center justify-between gap-2 border-b border-line pb-2.5">
         <h2 className="h2">{member.displayName}</h2>
         <button
@@ -172,6 +176,12 @@ export function AgentPanel({
           <CloseIcon />
         </button>
       </div>
+      <PlacementControls
+        workspaceId={workspaceId}
+        member={member}
+        org={org}
+        members={members}
+      />
       <form className="flex flex-col gap-3" onSubmit={submit}>
         <MemberSelect
           label={t("org.directLine")}
