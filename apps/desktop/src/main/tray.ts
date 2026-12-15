@@ -54,9 +54,11 @@ export function installTray(
   created.on("right-click", menu);
   return {
     menu,
+    stop: () => mood.stop(),
     /** What waits for an answer, and the agents at work. */
     show: (waiting: number, working: number) => {
-      mood(waiting > 0 ? "asking" : working > 0 ? "working" : "calm");
+      mood.set(waiting > 0 ? "asking" : working > 0 ? "working" : "calm");
+      if (created.isDestroyed()) return;
       created.setTitle(waiting > 0 ? String(waiting) : "", {
         fontType: "monospacedDigit",
       });

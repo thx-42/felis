@@ -99,7 +99,10 @@ export function installPanel(parts: PanelParts) {
     () => shell.signed,
     (waiting, working) => tray.show(waiting, working),
   );
-  app.on("will-quit", badge.stop);
+  app.on("will-quit", () => {
+    badge.stop();
+    tray.stop();
+  });
   return {
     forget() {
       panel.forget();
