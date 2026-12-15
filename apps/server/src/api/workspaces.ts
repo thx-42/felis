@@ -4,6 +4,7 @@ import {
   type Workspace,
   workspaceIdentitySchema,
   workspaceLookSchema,
+  workspaceOrderSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -18,7 +19,12 @@ import {
 } from "../profile/workspace-avatar.ts";
 import { lendSpaceAccounts } from "../providers/lend.ts";
 import { requireRight } from "../roles/role-guard.ts";
-import { ensureSpace, insertWorkspace, sharedWorkspaces } from "../spaces.ts";
+import {
+  ensureSpace,
+  insertWorkspace,
+  orderWorkspaces,
+  sharedWorkspaces,
+} from "../spaces.ts";
 import { avatarLimit } from "./profile.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
@@ -33,6 +39,11 @@ function me(db: Database, userId: string): Me {
 export function workspaceRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
     .get("/me", (context) => context.json(me(db, context.var.userId)))
+    .put("/me/workspace-order", jsonBody(workspaceOrderSchema), (context) => {
+      const { workspaceIds } = context.req.valid("json");
+      orderWorkspaces(db, context.var.userId, workspaceIds);
+      return context.json(me(db, context.var.userId));
+    })
     .post("/me/space", (context) =>
       context.json(ensureSpace(db, context.var.userId)),
     )

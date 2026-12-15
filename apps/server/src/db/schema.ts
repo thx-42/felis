@@ -106,6 +106,8 @@ export const member = sqliteTable(
     role: text("role").notNull(),
     /** Shown as « member since » on profile cards. */
     joinedAt: integer("joined_at", { mode: "timestamp_ms" }),
+    /** Where a human put the workspace in their rail; unset ones come last. */
+    position: integer("position"),
   },
   (t) => [
     check(

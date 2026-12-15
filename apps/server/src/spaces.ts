@@ -1,5 +1,5 @@
 import type { Workspace } from "@felis/shared";
-import { asc, eq, getTableColumns } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
 import { seatPersonalAgents } from "./agents/seat.ts";
 import { createGeneralRoom } from "./chat/general-room.ts";
 import type { Database } from "./db/database.ts";
@@ -30,11 +30,33 @@ export function sharedWorkspaces(db: Database, userId: string): Workspace[] {
     .from(workspace)
     .innerJoin(member, eq(member.workspaceId, workspace.id))
     .where(eq(member.userId, userId))
-    .orderBy(asc(workspace.id))
+    .orderBy(
+      sql`${member.position} IS NULL`,
+      asc(member.position),
+      asc(workspace.id),
+    )
     .all()
     .flatMap(({ ownerUserId, ...row }) =>
       ownerUserId ? [] : [toWorkspace(row)],
     );
+}
+
+/** Puts a human's workspaces in the order given; others keep theirs, after. */
+export function orderWorkspaces(
+  db: Database,
+  userId: string,
+  workspaceIds: readonly string[],
+): void {
+  db.transaction((tx) => {
+    workspaceIds.forEach((workspaceId, position) => {
+      tx.update(member)
+        .set({ position })
+        .where(
+          and(eq(member.userId, userId), eq(member.workspaceId, workspaceId)),
+        )
+        .run();
+    });
+  });
 }
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];

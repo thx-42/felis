@@ -3722,3 +3722,14 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
   Cacher puis remontrer l’icône du Dock (`app.dock.hide()` / `show()`) fait le même changement de
   type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
   Dock tant que l’app tourne, comme avant le panneau.
+
+## D-254 — Ordre des workspaces par glisser-déposer (2026-12-15)
+
+- Chaque humain range ses workspaces dans la barre de gauche en les faisant glisser
+  (`@dnd-kit/sortable`, déjà utilisé par le tableau des tâches). Un clic ouvre toujours le
+  workspace : le glissement ne commence qu’au-delà de quelques pixels.
+- L’ordre est à lui seul : colonne `position` sur sa ligne `member`, enregistrée par
+  `PUT /api/me/workspace-order`. Il le retrouve sur tous ses appareils. Un workspace sans position
+  (nouveau, ou rejoint après) vient en dernier.
+- Le bouton « Agents » (tête de chat) quitte la barre : il doublait celui des messages privés. La
+  page `/agents` reste accessible par la recherche.
