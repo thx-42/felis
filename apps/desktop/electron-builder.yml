@@ -37,10 +37,6 @@ dmg:
   title: Felis
 linux:
   executableName: felis
-  extraResources:
-    - from: .stage-server
-      to: server
-      filter: ["**/*", ".felis-images.json"]
   category: Office
   icon: ../web/public/icon-512.png
   target: AppImage
