@@ -11,6 +11,7 @@ import {
 import { type GuideState, hostChannels } from "../../host-api.ts";
 import { logger } from "../log.ts";
 import { floating, macLocale } from "./host-windows.ts";
+import { PermissionFlow } from "./permission-flow.ts";
 
 export type MacPermissionKind = "microphone" | "screen" | "accessibility";
 type GuidedKind = GuideState["kind"];
@@ -25,11 +26,6 @@ const settingsPane = {
     "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
 } as const;
 
-const pollMs = 1000;
-/** The guide gives up watching after this long. */
-const longestMs = 10 * 60_000;
-/** How long "Allowed" stays on screen before the guide closes. */
-const doneMs = 2500;
 const size = { width: 520, height: 280 };
 
 /** `/Applications/Felis.app/Contents/MacOS/Felis` lives in `/Applications/Felis.app`. */
@@ -68,9 +64,14 @@ async function enlist(kind: GuidedKind): Promise<void> {
  */
 export class PermissionGuide {
   #window: BrowserWindow | undefined;
-  #poll: NodeJS.Timeout | undefined;
-  /** What to guide through next, once the one shown is granted. */
-  #next: GuidedKind[] = [];
+  readonly #flow = new PermissionFlow({
+    granted: isGranted,
+    enlist,
+    settings: (kind) => shell.openExternal(settingsPane[kind]),
+    show: (kind) => this.#show(kind),
+    hide: () => this.#hide(),
+    refresh: () => this.onGranted(),
+  });
   readonly #bundle = bundleOf(app.getPath("exe"));
   /** Ce Mac redraws when a permission is granted. */
   onGranted: () => void = () => {};
@@ -88,25 +89,15 @@ export class PermissionGuide {
 
   async open(kind: MacPermissionKind): Promise<void> {
     if (kind === "microphone") return this.#microphone();
-    this.close();
-    await this.#guide(kind);
+    await this.#flow.run(Date.now() + 10 * 60_000, kind);
   }
 
-  /** What the screen needs and is not granted yet, one after the other. */
-  async openMissing(): Promise<void> {
-    const missing = (["accessibility", "screen"] as const).filter(
-      (kind) => !isGranted(kind),
-    );
-    const [first, ...rest] = missing;
-    if (first === undefined) return;
-    this.close();
-    this.#next = rest;
-    await this.#guide(first);
+  openMissing(deadline: number): Promise<boolean> {
+    return this.#flow.run(deadline);
   }
 
   close(): void {
-    this.#next = [];
-    this.#hide();
+    this.#flow.close();
   }
 
   /** macOS asks for the microphone itself; only a refusal needs the pane. */
@@ -119,35 +110,10 @@ export class PermissionGuide {
     this.onGranted();
   }
 
-  async #guide(kind: GuidedKind): Promise<void> {
-    await enlist(kind);
-    await shell.openExternal(settingsPane[kind]);
-    if (isGranted(kind)) return this.#granted();
-    this.#show(kind);
-  }
-
-  /** Ce Mac redraws, and the next permission, if any, is guided. */
-  #granted(): void {
-    this.onGranted();
-    const [next, ...rest] = this.#next;
-    if (next === undefined) {
-      this.close();
-      return;
-    }
-    this.#hide();
-    this.#next = rest;
-    void this.#guide(next).catch((error: unknown) =>
-      logger.warn({ err: error }, "the permission guide could not go on"),
-    );
-  }
-
   #hide(): void {
-    clearInterval(this.#poll);
-    this.#poll = undefined;
-    if (this.#window !== undefined && !this.#window.isDestroyed()) {
-      this.#window.close();
-    }
+    const window = this.#window;
     this.#window = undefined;
+    if (window && !window.isDestroyed()) window.close();
   }
 
   /** The running app's own icon, as the Dock shows it. */
@@ -157,7 +123,7 @@ export class PermissionGuide {
       .resize({ width });
   }
 
-  #show(kind: GuidedKind): void {
+  #show(kind: GuidedKind): () => void {
     const window = floating("guide", size);
     const { workArea } = screen.getPrimaryDisplay();
     window.setPosition(
@@ -178,20 +144,13 @@ export class PermissionGuide {
       if (this.#window === window) this.close();
     });
     this.#window = window;
-    const startedAt = Date.now();
-    this.#poll = setInterval(() => {
-      if (Date.now() - startedAt > longestMs) return this.close();
-      if (!isGranted(kind)) return;
-      clearInterval(this.#poll);
+    return () => {
       if (!window.isDestroyed()) {
         window.webContents.send(hostChannels.guideState, {
           ...state,
           granted: true,
         });
       }
-      setTimeout(() => {
-        if (this.#window === window) this.#granted();
-      }, doneMs);
-    }, pollMs);
+    };
   }
 }

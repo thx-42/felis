@@ -61,6 +61,7 @@ export type OpenRequest = {
   workspace: string;
   title: string;
   goal: string;
+  timeoutMs: number;
 };
 
 /** The Mac's screen for one agent at a time, with the person's consent. */
@@ -70,6 +71,7 @@ export class HostScreen {
   readonly #banner = new Banner(() => this.stop("stopped"));
   readonly #historyFile: string;
   #history: ScreenSession[];
+  #opening = false;
   #session: Session | undefined;
   /** Ce Mac redraws when a session starts or ends. */
   onChange: () => void = () => {};
@@ -83,6 +85,14 @@ export class HostScreen {
     this.#guide = guide;
     this.#historyFile = historyFile;
     this.#history = loadHistory(historyFile);
+  }
+
+  /** Who has the screen now, for the menu-bar panel. */
+  current() {
+    const session = this.#session;
+    if (session === undefined) return null;
+    const { agent, app, startedAt } = session;
+    return { agent, app, startedAt };
   }
 
   /** The last sessions, newest first. */
@@ -112,15 +122,30 @@ export class HostScreen {
         `${this.#session.agent} already has the screen: wait for its session to end.`,
       );
     }
+    if (this.#opening) return { granted: false, app: null };
+    this.#opening = true;
+    try {
+      return await this.#request(request);
+    } finally {
+      this.#opening = false;
+    }
+  }
+
+  async #request(request: OpenRequest) {
+    // Leave time for the reply to travel back to the server.
+    const deadline = Date.now() + request.timeoutMs - 1000;
     const front = await frontmostApp().catch(() => "");
     const app =
       front === "" || front === "felis" || front === "Electron" ? null : front;
-    const choice = await askConsent({
-      ...request,
-      locale: this.#locale(),
-      app,
-    });
-    if (!choice.granted) {
+    const choice = await askConsent(
+      {
+        ...request,
+        locale: this.#locale(),
+        app,
+      },
+      deadline,
+    );
+    if (!choice.granted || !(await this.#guide.openMissing(deadline))) {
       const now = Date.now();
       this.#remember({
         agent: request.agent,
@@ -131,12 +156,6 @@ export class HostScreen {
       });
       return { granted: false, app: null };
     }
-    // Without Accessibility and Screen Recording, nothing works: guide the person.
-    void this.#guide
-      .openMissing()
-      .catch((error: unknown) =>
-        logger.warn({ err: error }, "the permission guide could not open"),
-      );
     const allowed = choice.scope === "app" ? app : null;
     const startedAt = Date.now();
     this.#session = {

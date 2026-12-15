@@ -131,5 +131,12 @@
     "relaunch": "Después, acepta cuando macOS proponga salir y volver a abrir Felis.",
     "done": "Permitido.",
     "close": "Cerrar"
+  },
+  "panel": {
+    "signedOut": "Conecta una instancia",
+    "signedOutHint": "Abre Felis para iniciar sesión: el panel mostrará tus agentes.",
+    "unreachable": "Panel no disponible",
+    "unreachableHint": "{{host}} no responde o su Felis es demasiado antiguo. Tus agentes siguen si el servidor funciona.",
+    "retry": "Reintentar"
   }
 }

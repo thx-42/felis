@@ -131,5 +131,12 @@
     "relaunch": "続いて macOS が Felis の終了と再起動を求めるので、受け入れてください。",
     "done": "許可されました。",
     "close": "閉じる"
+  },
+  "panel": {
+    "signedOut": "インスタンスに接続",
+    "signedOutHint": "Felis を開いてサインインすると、このパネルにエージェントが表示されます。",
+    "unreachable": "パネルを表示できません",
+    "unreachableHint": "{{host}} が応答しないか、Felis のバージョンが古すぎます。サーバーが動いていれば、エージェントは作業を続けます。",
+    "retry": "再試行"
   }
 }

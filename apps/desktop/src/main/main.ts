@@ -15,8 +15,8 @@ import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
+import { installPanel } from "./panel/install.ts";
 import { ThisMacController } from "./this-mac.ts";
-import { installTray } from "./tray.ts";
 import { installUpdates, watchFirstStart } from "./update/update-controller.ts";
 import { VoiceController } from "./voice-controller.ts";
 
@@ -32,7 +32,7 @@ function installMacFeatures(
   isLocal: (origin: string) => Promise<boolean>,
   local: LocalServer,
   cipher: Cipher,
-): void {
+) {
   const page = view.instance.webContents;
   const guide = new PermissionGuide();
   const screen = new HostScreen(
@@ -50,6 +50,7 @@ function installMacFeatures(
   const voice = new VoiceController(page, () => shell.signed);
   /** Whether the instance shown is this Mac's own. */
   let localShown = false;
+  let changed = () => {};
   installUpdates({
     page,
     signed: () => shell.signed,
@@ -61,6 +62,7 @@ function installMacFeatures(
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
     localShown = false;
+    changed();
     if (origin === undefined) thisMac.close();
     else
       void isLocal(origin)
@@ -77,6 +79,13 @@ function installMacFeatures(
     voice.stop();
     screen.stop("stopped");
   });
+  return {
+    screen,
+    folderCount: () => thisMac.folderCount(),
+    onInstance: (listener: () => void) => {
+      changed = listener;
+    },
+  };
 }
 
 type Resume = {
@@ -159,7 +168,7 @@ async function start(): Promise<void> {
     left: () => view.hideLauncher(),
     dock: () => view.catCentre(),
   });
-  installMacFeatures(view, shell, isLocal, local, cipher);
+  const mac = installMacFeatures(view, shell, isLocal, local, cipher);
   shell.onSignedOut = (host) => {
     launcher.prepare("signin", host, "signedOut");
     view.showLauncher();
@@ -175,7 +184,8 @@ async function start(): Promise<void> {
     signOut: () => void shell.signOut(),
   };
   installAppMenu(actions);
-  installTray(actions, () => shell.host);
+  const panel = installPanel({ actions, shell, ...mac });
+  mac.onInstance(() => panel.forget());
 
   // Closing the window keeps felis in the menu bar: the agents keep working.
   view.window.on("close", (event) => {

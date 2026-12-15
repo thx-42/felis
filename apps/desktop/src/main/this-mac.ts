@@ -65,6 +65,11 @@ export class ThisMacController {
     else if (linkItself) await this.#link();
   }
 
+  /** How many folders of this Mac are open to the agents. */
+  async folderCount(): Promise<number> {
+    return (await this.#folders?.list())?.length ?? 0;
+  }
+
   close(): void {
     this.#guide.close();
     this.#node.stop();

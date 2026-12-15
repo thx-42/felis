@@ -13,6 +13,7 @@ import fr_manage from "./locales/fr/manage.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
 import fr_models from "./locales/fr/models.json" with { type: "json" };
 import fr_onboarding from "./locales/fr/onboarding.json" with { type: "json" };
+import fr_panel from "./locales/fr/panel.json" with { type: "json" };
 import fr_projects from "./locales/fr/projects.json" with { type: "json" };
 import fr_rooms from "./locales/fr/rooms.json" with { type: "json" };
 import fr_safe from "./locales/fr/safe.json" with { type: "json" };
@@ -65,6 +66,7 @@ const fr = {
   mcp: fr_mcp,
   models: fr_models,
   onboarding: fr_onboarding,
+  panel: fr_panel,
   projects: fr_projects,
   safe: fr_safe,
   settings: fr_settings,

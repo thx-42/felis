@@ -131,5 +131,12 @@
     "relaunch": "随后 macOS 会提示退出并重新打开 Felis：请接受。",
     "done": "已允许。",
     "close": "关闭"
+  },
+  "panel": {
+    "signedOut": "连接实例",
+    "signedOutHint": "打开 Felis 登录后，面板会显示你的智能体。",
+    "unreachable": "面板不可用",
+    "unreachableHint": "{{host}} 没有响应，或其 Felis 版本过旧。只要服务器在运行，你的智能体仍会继续工作。",
+    "retry": "重试"
   }
 }

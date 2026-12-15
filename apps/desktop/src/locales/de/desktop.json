@@ -131,5 +131,12 @@
     "relaunch": "Bestätige danach, wenn macOS anbietet, Felis zu beenden und neu zu öffnen.",
     "done": "Erlaubt.",
     "close": "Schließen"
+  },
+  "panel": {
+    "signedOut": "Instanz verbinden",
+    "signedOutHint": "Öffne Felis und melde dich an: Das Panel zeigt dann deine Agenten.",
+    "unreachable": "Panel nicht verfügbar",
+    "unreachableHint": "{{host}} antwortet nicht oder Felis ist dort zu alt. Deine Agenten arbeiten weiter, solange der Server läuft.",
+    "retry": "Erneut versuchen"
   }
 }

@@ -3696,7 +3696,34 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
 - Règles de réseau local : le conteneur d’aide est l’image d’ordinateur, présente partout, et non
   plus `felis-dev`, qui n’est pas publiée.
 
-## D-253 — Guide des autorisations de macOS (2026-12-15)
+## D-253 · Le panneau de la barre des menus est une page de l’instance (2026-12-15)
+
+- **Contexte** : un clic sur l’icône de la barre ouvrait un menu natif. Teo a demandé une
+  interface, puis d’y voir les limites des comptes et des clés API (maquette `panneau-barre.html`).
+- **Choix** : le panneau est la page `/panel` de l’instance, dans une fenêtre sans cadre de l’app
+  (même session, mêmes composants, mêmes traductions, même dictée). Deux routes d’ensemble,
+  `/api/panel` et `/api/panel/limits`. Ce que seul le Mac sait (dossiers, écran) passe par
+  `window.felisPanel`. Sans instance, injoignable ou trop ancienne : un petit écran local.
+- **Limites** : lues aux adresses documentées d’OpenCode Go (`/inference/go/v1/usage`),
+  OpenRouter (`/api/v1/key`) et DeepSeek (`/user/balance`), au plus une fois par minute ; ChatGPT
+  et Claude par ce que leurs outils rapportent déjà. Les autres services n’ont pas d’adresse :
+  seuls les tokens comptés par felis et son plafond mensuel s’affichent. La clé ne part que dans
+  cette requête ; un compte prêté « pour moi seul » ne montre rien aux autres.
+- **Rejeté** : dessiner le panneau dans l’app (deuxième interface à traduire et à tenir), et
+  « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).
+- **Question en attente** : une exécution « waiting » compte, mais aussi une carte de choix laissée
+  en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Le chat
+  de la barre des menus a trois humeurs : immobile, il se balance et regarde à gauche et à droite
+  (300 ms par image) quand des agents travaillent, il saute avec un point d’exclamation (260 ms)
+  tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
+- **Dock et panneau** : `setVisibleOnAllWorkspaces(…, visibleOnFullScreen)` fait passer l’app en
+  « UIElement » (plus d’icône dans le Dock, fenêtre principale impossible à déplacer) ; le panneau
+  le demande avec `skipTransformProcessType: true`.
+  Cacher puis remontrer l’icône du Dock (`app.dock.hide()` / `show()`) fait le même changement de
+  type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
+  Dock tant que l’app tourne, comme avant le panneau.
+
+## D-254 — Guide des autorisations de macOS (2026-12-15)
 
 Demande de Teo : pour le pilotage de l’écran, Felis n’apparaissait pas dans les listes
 Accessibilité et Enregistrement de l’écran des Réglages Système ; il fallait le chercher.
@@ -3704,13 +3731,14 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 - « Autoriser » (Réglages › Ce Mac) demande d’abord l’autorisation à macOS
   (`isTrustedAccessibilityClient(true)`, une capture d’écran d’un pixel) : macOS inscrit alors
   Felis dans la liste, désactivé. Puis la sous-fenêtre des Réglages s’ouvre.
-- Une petite fenêtre flottante, en bas à droite, dit quel interrupteur activer et porte l’icône de
+- Une petite fenêtre flottante, centrée au-dessus du Dock, dit quel interrupteur activer et porte l’icône de
   l’app à faire glisser dans la liste si Felis n’y est toujours pas (`webContents.startDrag` du
   paquet `.app` lui-même). Elle vérifie chaque seconde, affiche « C’est autorisé », puis se ferme
   et rafraîchit Ce Mac. Elle abandonne au bout de dix minutes.
 - Quand une personne accepte qu’un agent utilise l’écran et qu’une autorisation manque, le guide
   s’ouvre de lui-même : Accessibilité d’abord, puis Enregistrement de l’écran (qui demande de
-  relancer l’app).
+  relancer l’app). La session ne démarre que si les deux droits sont accordés dans les deux
+  minutes de la demande, consentement compris. Fermer ou remplacer le guide annule la demande.
 - Micro : macOS pose la question lui-même (`askForMediaAccess`) ; les Réglages ne s’ouvrent
   qu’après un refus.
 - Aucune dépendance ajoutée.

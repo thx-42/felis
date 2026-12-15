@@ -44,13 +44,19 @@ export function floating(
   });
   // Above every app, full-screen ones included: the person must see it.
   window.setAlwaysOnTop(true, "screen-saver");
-  window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  window.setVisibleOnAllWorkspaces(true, {
+    visibleOnFullScreen: true,
+    skipTransformProcessType: true,
+  });
   void window.loadFile(page(name));
   return window;
 }
 
 /** Asks the person at the Mac; refused when the window closes or time runs out. */
-export function askConsent(request: ConsentRequest): Promise<ConsentChoice> {
+export function askConsent(
+  request: ConsentRequest,
+  deadline: number,
+): Promise<ConsentChoice> {
   const window = floating("consent", { width: 460, height: 520 });
   const contents = window.webContents;
   return new Promise((done) => {
@@ -69,7 +75,10 @@ export function askConsent(request: ConsentRequest): Promise<ConsentChoice> {
       const choice = consentChoiceSchema.safeParse(value);
       finish(choice.success ? choice.data : { granted: false });
     };
-    const timer = setTimeout(() => finish({ granted: false }), consentMs);
+    const timer = setTimeout(
+      () => finish({ granted: false }),
+      Math.min(consentMs, deadline - Date.now()),
+    );
     ipcMain.handle(hostChannels.consentRequest, (event) =>
       event.sender === contents ? request : undefined,
     );

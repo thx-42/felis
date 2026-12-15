@@ -24,12 +24,12 @@ import {
   makingRoute,
   publicArtifactRoute,
 } from "./artifacts/routes.tsx";
-import { authClient } from "./auth/client.ts";
 import { deviceRoute } from "./auth/device-page.tsx";
 import { tokenFromHash } from "./auth/hash-token.ts";
 import { InstallPage } from "./auth/install-page.tsx";
 import { loginRoute } from "./auth/login-page.tsx";
 import { RecoveryPage } from "./auth/recovery-page.tsx";
+import { requireSession } from "./auth/require-session.ts";
 import { boardSearchSchema } from "./board/board-search.ts";
 import { TasksPage } from "./board/tasks-page.tsx";
 import { codeRoute } from "./code/routes.tsx";
@@ -45,6 +45,7 @@ import {
 import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { TeamFrame, TeamOrgPage } from "./org/team-tabs.tsx";
+import { panelRoute } from "./panel/route.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
 import { SafePage } from "./safe/safe-page.tsx";
 import { SettingsScreen } from "./settings/settings-screen.tsx";
@@ -136,15 +137,7 @@ const rootRoute = createRootRoute({ component: () => <Outlet /> });
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "app",
-  beforeLoad: async ({ location }) => {
-    const session = await authClient.getSession();
-    if (!session.data) {
-      throw redirect({
-        to: "/login",
-        search: { redirect: location.pathname + location.searchStr },
-      });
-    }
-  },
+  beforeLoad: requireSession,
   component: AppLayout,
 });
 
@@ -274,6 +267,7 @@ const routeTree = rootRoute.addChildren([
     ...manageRoutes(appRoute),
     deviceRoute(appRoute),
   ]),
+  panelRoute(rootRoute),
   onboardingRoutes(rootRoute),
   publicArtifactRoute(rootRoute),
   installationRoute,

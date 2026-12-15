@@ -3,7 +3,12 @@ import { dockUnit, drawCat } from "./pixel-art.ts";
 
 declare global {
   interface Window {
-    strip: { onStatus(listener: (status: StripStatus) => void): void };
+    strip: {
+      onStatus(listener: (status: StripStatus) => void): void;
+      dragStart(): void;
+      dragMove(dx: number, dy: number): void;
+      zoom(): void;
+    };
   }
 }
 
@@ -22,3 +27,30 @@ window.strip.onStatus((status) => {
   byId("label").textContent = status.label;
   byId("dot").classList.toggle("on", status.online);
 });
+
+// The window follows the pointer from the strip.
+let from: { pointerId: number; x: number; y: number } | undefined;
+document.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0 || from !== undefined) return;
+  document.body.setPointerCapture(event.pointerId);
+  from = { pointerId: event.pointerId, x: event.screenX, y: event.screenY };
+  window.strip.dragStart();
+});
+document.addEventListener("pointermove", (event) => {
+  if (from?.pointerId !== event.pointerId) return;
+  if ((event.buttons & 1) === 0) {
+    from = undefined;
+    return;
+  }
+  window.strip.dragMove(event.screenX - from.x, event.screenY - from.y);
+});
+for (const end of [
+  "pointerup",
+  "pointercancel",
+  "lostpointercapture",
+] as const) {
+  document.addEventListener(end, (event) => {
+    if (from?.pointerId === event.pointerId) from = undefined;
+  });
+}
+document.addEventListener("dblclick", () => window.strip.zoom());
