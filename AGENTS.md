@@ -3,6 +3,44 @@
 felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâche, lis
 `docs/charpente.md` (décisions de fond) et `docs/tranches/<n>.md` (la tranche en cours).
 
+Ce fichier est **la seule source des règles** pour tous les agents : Claude Code, Codex,
+Antigravity, OpenCode. Chacun le lit (directement ou par `CLAUDE.md` et `GEMINI.md`, qui n'y
+ajoutent que ce qui est propre à leur outil). Une règle commune s'écrit ici, jamais dans le
+fichier d'un seul agent.
+
+## Plusieurs agents sur le même dépôt
+
+Teo peut faire travailler Claude Code, Codex et Antigravity en même temps sur cette machine.
+
+- **Un agent = un worktree** (`.worktrees/<sujet>`) sur sa propre branche. On ne travaille
+  jamais dans le dossier principal ni dans le worktree d'un autre agent ; avant de toucher un
+  fichier hors de son worktree, on vérifie qu'aucun autre agent ne s'en sert.
+- Les branches, PR, commits et poussées suivent la section Git, quel que soit l'agent.
+- **Rôles.** Claude Code orchestre les tranches (`CLAUDE.md`). Codex et Antigravity, ouverts
+  directement par Teo, travaillent comme lui sur une tâche hors tranche (branche
+  `<type>/<sujet>`, PR vers `dev`) ; lancés par Claude comme délégués, ils suivent la section
+  « Si tu es un agent délégué ».
+
+## Quand lancer les tests
+
+La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. Règle unique :
+**les tests tournent au commit et au push, par les hooks, pas après chaque modification.**
+
+| Moment | Ce qui tourne | Comment |
+|---|---|---|
+| Pendant le travail | **Rien d'automatique.** Au plus le fichier de test qu'on écrit ou corrige | `pnpm exec vitest run <chemin du test>` |
+| Fin de tâche d'un délégué (il ne commite pas) | Lint, types, tests touchés par ses changements | `pnpm check:changed` |
+| `git commit` | Biome sur les fichiers indexés, puis lint, types et tests liés aux fichiers indexés | hook `pre-commit`, automatique |
+| `git push` | `pnpm check` complet | hook `pre-push`, automatique |
+
+- Ne lance **ni `pnpm check` ni `pnpm test`** pour « vérifier » en cours de travail : le hook
+  de commit le fait. Un échec du hook se corrige, puis on recommite ; jamais `--no-verify`.
+- Les commandes lourdes (`pnpm check`, `check:changed`, `test`, `test:browser`, hooks) passent
+  par `scripts/serial.ts` : **une seule à la fois sur la machine**, tous worktrees et agents
+  confondus. Une seconde attend que la première finisse (« waiting… ») : on la laisse attendre,
+  on ne la tue pas et on n'en relance pas une autre.
+- Seule exception : relancer un fichier de test précis pour comprendre un échec.
+
 ## Langue
 
 - Identifiants, code, commentaires, routes du front, chemins de l’API, paramètres, valeurs
@@ -63,7 +101,8 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 |---|---|
 | `pnpm install` | Installe les dépendances (pnpm, store partagé : peu de disque) |
 | `pnpm dev` | Serveur et front en mode développement |
-| `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tests. À lancer avant tout commit de fin de tâche |
+| `pnpm check` | **CI locale** : format, lint, types, taille des fichiers, tous les tests. Lancé par le hook `pre-push` ; à la main, seulement avant une PR |
+| `pnpm check:changed` | Lint, types et seulement les tests touchés par les changements non commités. Fin de tâche d'un délégué |
 | `pnpm test` | Tests seuls (`vitest run`, 2 workers max) |
 | `pnpm test:browser` | Parcours complet dans Chromium (passkey virtuelle, faux fournisseur) ; à lancer avant de proposer une tranche à la validation. Première fois : `pnpm --filter @felis/server exec playwright install chromium` |
 | `docker compose -f compose.build.yaml up --build` | L'instance complète, construite localement (`docker compose up` tire les images publiées) |
@@ -73,7 +112,8 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 
 ## Contraintes de la machine
 
-MacBook Air 8 Go : **jamais plus de deux compilations ou suites de tests lourdes en même temps**.
+MacBook Air 8 Go : **une seule suite de tests ou vérification complète à la fois** (garanti par
+`scripts/serial.ts`, voir « Quand lancer les tests »).
 Pas de `--watch` laissé ouvert. Supprime ce que tu crées et qui ne sert plus (builds, dossiers
 temporaires, images Docker).
 
@@ -114,7 +154,7 @@ générées depuis les commits).
   commit qui y entre** : tâche fusionnée, correction, retour de Teo, mise à jour de l'« État ».
 - `main` ne reçoit que la fusion d'une PR, avec l'accord de Teo.
 - Les branches de tâche ne sont pas poussées (elles vivent le temps d'une délégation).
-- Avant chaque push, `pnpm check` est passé ; aucun secret dans ce qui part.
+- Avant chaque push, `pnpm check` passe (hook `pre-push`) ; aucun secret dans ce qui part.
 
 **Commits** : [Conventional Commits](https://www.conventionalcommits.org/), vérifiés par
 commitlint au `commit-msg`.
@@ -124,11 +164,11 @@ commitlint au `commit-msg`.
 - Portées : `server`, `web`, `shared`, `auth`, `vault`, `agents`, `runs`, `chat`, `providers`,
   `docker`, `docs`, `tooling`, `desktop` (on en ajoute quand une tranche en crée le besoin).
 - Corps facultatif, en anglais : le **pourquoi**, pas le comment. Rupture : `!` après la portée.
-- Hooks (lefthook) : `pre-commit` formate et lint les fichiers indexés (Biome) ;
-  `commit-msg` lance commitlint. `pnpm check` complet avant chaque fusion.
+- Hooks (lefthook) : `pre-commit` formate les fichiers indexés (Biome) puis lance lint, types
+  et tests liés ; `commit-msg` lance commitlint ; `pre-push` lance `pnpm check` complet.
 
 **Délégués** : ils ne commitent pas. Ils laissent leurs changements dans le worktree ;
-l'orchestrateur relit, lance `pnpm check`, puis commite.
+l'orchestrateur relit puis commite (le hook vérifie).
 
 Jamais de `--no-verify`, de `push --force` ni de réécriture d'un historique déjà poussé.
 
@@ -155,6 +195,8 @@ Le disque est limité : **chaque agent nettoie ce qu'il crée dès que ça ne se
 
 - Reste **strictement** dans le périmètre de ta tâche. Si quelque chose manque ou te semble
   faux, arrête-toi et dis-le dans ta réponse au lieu d'improviser.
-- Termine par `pnpm check` et donne son résultat **réel**.
+- Ne lance aucun test pendant le travail, sauf le fichier de test que tu écris
+  (`pnpm exec vitest run <chemin>`). Termine par **une seule** `pnpm check:changed` et donne son
+  résultat **réel**.
 - Ta réponse finale : fichiers créés ou modifiés, dépendances ajoutées (et pourquoi), résultat
-  de `pnpm check`, points d'attention.
+  de `pnpm check:changed`, points d'attention.

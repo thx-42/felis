@@ -3725,3 +3725,24 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
   Cacher puis remontrer l’icône du Dock (`app.dock.hide()` / `show()`) fait le même changement de
   type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
   Dock tant que l’app tourne, comme avant le panneau.
+
+## D-254 — Tests au commit, une suite à la fois, règles communes aux agents (2026-12-15)
+
+- Les agents lançaient `pnpm check` après presque chaque modification, parfois à plusieurs en
+  même temps : la machine (8 Go) saturait. Les tests passent désormais par les hooks : au
+  `pre-commit`, lint, types et `vitest related` sur les fichiers indexés ; au `pre-push`,
+  `pnpm check` complet. Un délégué, qui ne commite pas, finit par `pnpm check:changed`
+  (`vitest run --changed`).
+- `scripts/serial.ts` tient un verrou dans le dossier git commun (partagé par tous les worktrees
+  et accessible depuis les bacs à sable des agents) : une seule commande lourde à la fois, les
+  autres attendent. Une transaction `BEGIN IMMEDIATE` de `node:sqlite` réserve l’écriture. Le système
+  libère ce verrou à la mort du processus, sans fichier PID à nettoyer. Sous macOS et Linux,
+  le script transmet les interruptions au groupe de la commande et attend sa disparition.
+  Le contrôle avant envoi couvre tous les fichiers, y compris les migrations SQL.
+- Il retire aussi toutes les variables `GIT_*` avant de lancer la commande : dans un hook, git
+  exporte `GIT_DIR` et `GIT_INDEX_FILE`, et les tests qui lancent git dans un dossier temporaire
+  écrivaient alors dans le vrai dépôt (il est passé en `bare`, avec une fausse identité, au
+  premier essai). Ne jamais lancer les tests d'un hook sans passer par ce script.
+- `AGENTS.md` reste la seule source des règles : Codex et Antigravity le lisent nativement,
+  `CLAUDE.md` l'importe, `GEMINI.md` y renvoie. Les fichiers propres à un outil n'ajoutent que
+  ce qui lui est propre.
