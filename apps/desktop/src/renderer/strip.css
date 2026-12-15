@@ -9,7 +9,6 @@ body {
     system-ui,
     sans-serif;
   user-select: none;
-  -webkit-app-region: drag;
 }
 .strip {
   height: 30px;
