@@ -5,6 +5,7 @@ import { setUpI18n } from "../i18n.ts";
 import type { Actions } from "./actions.ts";
 import { installAppMenu } from "./app-menu.ts";
 import { AppWindow } from "./app-window.ts";
+import { followWindowInDock } from "./dock.ts";
 import { HostScreen } from "./host/host-screen.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { type Cipher, InstanceStore } from "./instances.ts";
@@ -184,6 +185,7 @@ async function start(): Promise<void> {
     event.preventDefault();
     view.window.hide();
   });
+  followWindowInDock(view.window);
   app.on("activate", () => view.show());
   app.on("second-instance", () => view.show());
 

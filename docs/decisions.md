@@ -3696,3 +3696,5 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   de la barre des menus a trois humeurs : immobile, il se balance et regarde à gauche et à droite
   (300 ms par image) quand des agents travaillent, il saute avec un point d’exclamation (260 ms)
   tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
+- **Dock** : l’icône du Dock n’existe que tant que la fenêtre principale est ouverte (ou réduite) ;
+  fermée, felis reste seul dans la barre des menus.
