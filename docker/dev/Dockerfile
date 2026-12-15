@@ -2,7 +2,7 @@
 
 # Build context is this directory:
 #   docker build -t felis-dev docker/dev
-FROM debian:13-slim
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 # Debian 13 ships Node.js 20, below the 22 a modern project expects, so Node
 # comes from the official archive; each architecture's tarball is pinned and

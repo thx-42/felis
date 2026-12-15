@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26-slim AS build
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 WORKDIR /app
 RUN npm install -g pnpm@12.25.1 \
  && npm cache clean --force
@@ -37,7 +37,7 @@ RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@felis/serv
       better-sqlite3@*/node_modules/better-sqlite3/deps \
  && rm -rf @openai+codex@*-linux-*/node_modules/@openai/codex/vendor/*/codex-resources/voice
 
-FROM node:26-slim AS runtime
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 WORKDIR /app
 # The Codex and Claude binaries verify TLS with the system's root certificates.
 RUN apt-get update \

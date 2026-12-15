@@ -3777,3 +3777,17 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   (nouveau, ou rejoint après) vient en dernier.
 - Le bouton « Agents » (tête de chat) quitte la barre : il doublait celui des messages privés. La
   page `/agents` reste accessible par la recherche.
+
+## D-257 — Licences des dépendances et images de base épinglées (2026-12-15)
+
+- `pnpm check:static` lance `scripts/licenses.ts` : toute dépendance de production dont la
+  licence n’est pas dans la liste blanche fait échouer le commit. Liste blanche : MIT, MIT-0, ISC,
+  0BSD, BSD-2/3-Clause, Apache-2.0, BlueOak-1.0.0, Unlicense, CC0-1.0, Python-2.0, et deux
+  licences à copyleft limité à leurs propres fichiers : MPL-2.0 (noVNC, lightningcss) et OFL-1.1
+  (polices Geist), qui se distribuent avec une œuvre AGPL sans la contaminer. Une licence double
+  passe si l’un de ses choix est permis.
+- Seule exception nommée : `@anthropic-ai/claude-agent-sdk` (et ses binaires par plateforme),
+  sous les conditions d’Anthropic, couvert par `LICENSE-EXCEPTION.md` (AGPL, section 7).
+- Les images de base (`node:26-slim`, `debian:13-slim`) sont épinglées par `tag@sha256` ;
+  Dependabot propose chaque mois, vers `dev`, la nouvelle empreinte et celle des GitHub Actions
+  épinglées par SHA. Sans cette mise à jour, l’épinglage figerait les correctifs de sécurité.

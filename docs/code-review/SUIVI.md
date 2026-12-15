@@ -53,12 +53,12 @@ Date : 15 décembre 2026 — base `dev` @ `8c114830` (post-correction des 42 con
 ## Lot 3 · Supply chain, CI/CD, Docker, Spawner & Desktop
 
 - [x] **D13** · Épingler toutes les GitHub Actions par commit SHA complet (`.github/workflows/`)
-- [ ] **D14** · Statuer sur la licence propriétaire de `@anthropic-ai/claude-agent-sdk` (et ajouter un check licences en CI) *(décision politique requise)*
+- [x] **D14** · Statuer sur la licence propriétaire de `@anthropic-ai/claude-agent-sdk` (et ajouter un check licences en CI) *(déjà couvert par `LICENSE-EXCEPTION.md` ; `scripts/licenses.ts` dans `check:static`, D-257)*
 - [x] **D18** · Restreindre `--allow-fs-*` du backend artifact et révoquer jetons artifacts/preview après perte d’accès (`S/artifacts/`, `S/preview/`)
 - [x] **D19** · Filtrer `Domain=` sur `Set-Cookie` en Preview et bloquer `/\` dans `localPath` (`S/preview/preview-proxy.ts`) *(préfixe `__Host-` Better Auth volontairement non renommé pour ne pas invalider les sessions existantes ; le filtrage `Domain=` bloque déjà le cookie tossing)*
 - [x] **D20** · Ajouter `ip6tables INPUT` dans `lan-guard.ts` et borner/filtrer les endpoints Push (`P/lan-guard.ts`, `S/push/pusher.ts`)
 - [x] **D21** · Vérifier `details.requestingUrl` + `mediaTypes.length > 0` sur Desktop, encadrer le HTTP LAN, passer `server.log` en `0o600`, couvrir `will-redirect` (`D/main/`) *(LAN HTTP conservé intentionnellement selon `instance-url.ts`)*
-- [ ] **D22** · Épingler les images de base Docker par digest, remplacer `npm install` dans `scripts/package-node.ts`, et documenter/traiter `MPL-2.0`/`OFL-1.1`/`CC0-1.0` *(`package-node.ts` migré vers `pnpm` ; digests base Docker + politique licences à statuer)*
+- [x] **D22** · Épingler les images de base Docker par digest, remplacer `npm install` dans `scripts/package-node.ts`, et documenter/traiter `MPL-2.0`/`OFL-1.1`/`CC0-1.0` *(`tag@sha256` + Dependabot mensuel ; licences dans D-257)*
 - [x] **E17** · Borner sorties/timeouts SSH, ajouter timeout Boat + deadline snapshot Hetzner, éviter les doublons dans `machine-tunnels.ts` (`S/machines/`)
 - [x] **E18** · Ajouter `handshakeTimeout` sur `serverSocket`, nettoyer les processus spawner au shutdown, restaurer le tag `felis-computer` au rollback, ajouter timeout sur `app-source.ts` (`P/`, `S/updates/`)
 - [x] **E19** · Sérialiser `local-server.ts` (start/stop/port/handshake), protéger `captureScreen()` contre crop vide, isoler génération/annulation du worker voix (`D/main/`)
