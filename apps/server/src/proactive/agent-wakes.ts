@@ -17,8 +17,8 @@ import { eventStarts } from "./event-wake.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
 import { hiddenThread } from "./hidden-thread.ts";
 import { nothing } from "./nodes/agent-node.ts";
+import { setHeartbeatSchedule } from "./recurring-schedules.ts";
 import type { DueSchedule } from "./scheduler.ts";
-import { setHeartbeatSchedule } from "./scheduler.ts";
 
 export type WakeDeps = {
   db: Database;

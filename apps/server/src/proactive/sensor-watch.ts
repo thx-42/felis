@@ -3,7 +3,6 @@ import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { sensor } from "../db/schema.ts";
-import { AppError } from "../errors.ts";
 import type { createVault } from "../vault/vault.ts";
 import { listEvents } from "./caldav.ts";
 import {
@@ -11,7 +10,6 @@ import {
   checkCalendarSensor,
   fireDueEvents,
   isCaldav,
-  isCalendarDue,
 } from "./calendar-watch.ts";
 import { fetchNewGmail } from "./gmail.ts";
 import {
@@ -20,6 +18,7 @@ import {
   type ImapState,
   type Mail,
 } from "./imap.ts";
+import { errorCode, isSensorDue, recordSensorFailure } from "./sensor-check.ts";
 import { sensorListeners } from "./sensor-listeners.ts";
 import type { SensorRow } from "./sensor-store.ts";
 import type { WorkflowService } from "./workflows.ts";
@@ -29,7 +28,7 @@ type Vault = ReturnType<typeof createVault>;
 export type SensorWatchDeps = {
   db: Database;
   vault: Vault;
-  workflows: Pick<WorkflowService, "launch">;
+  workflows: Pick<WorkflowService, "begin">;
   logger: Pick<Logger, "error" | "warn">;
   now?: () => Date;
   /** The IMAP reader; tests replace it. */
@@ -63,13 +62,6 @@ function isMail(row: SensorRow): row is MailRow {
   return row.config.kind === "imap" || row.config.kind === "gmail";
 }
 
-function isDue(row: MailRow, now: Date): boolean {
-  if (row.checkedAt === null) return true;
-  return (
-    now.getTime() >= row.checkedAt.getTime() + row.config.everyMinutes * everyMs
-  );
-}
-
 function connectionOf(
   config: ImapSensorConfig,
   password: string,
@@ -82,29 +74,6 @@ function connectionOf(
     password,
     mailbox: config.mailbox,
   };
-}
-
-function errorCode(error: unknown): string {
-  return error instanceof AppError ? error.code : "INTERNAL";
-}
-
-function recordFailure(
-  deps: SensorWatchDeps,
-  row: MailRow,
-  now: Date,
-  error: unknown,
-): void {
-  const code = errorCode(error);
-  deps.db
-    .update(sensor)
-    .set({ checkedAt: now, error: code })
-    .where(eq(sensor.id, row.id))
-    .run();
-  // No error object: its text could carry what the reader was given.
-  deps.logger.error(
-    { code, sensorId: row.id, workspaceId: row.workspaceId },
-    "sensor check failed",
-  );
 }
 
 /** What a mail sensor read, and the state to keep for its next check. */
@@ -147,26 +116,9 @@ function readMail(deps: SensorWatchDeps, row: MailRow): Promise<MailRead> {
     : readImap(deps, { ...row, config: row.config });
 }
 
-/** Reads one mailbox, stores where it stopped, and launches its workflows. */
-async function checkSensor(
-  deps: SensorWatchDeps,
-  row: MailRow,
-  now: Date,
-): Promise<void> {
-  let mails: Mail[];
-  try {
-    const result = await readMail(deps, row);
-    deps.db
-      .update(sensor)
-      .set({ state: result.state, checkedAt: now, error: null })
-      .where(eq(sensor.id, row.id))
-      .run();
-    mails = result.mails;
-  } catch (error) {
-    recordFailure(deps, row, now, error);
-    return;
-  }
-
+/** Records one run per mail and listener; what fails to record is logged. */
+function beginRuns(deps: SensorWatchDeps, row: MailRow, mails: Mail[]) {
+  const starts: (() => void)[] = [];
   for (const mail of mails) {
     for (const listener of sensorListeners(
       deps.db,
@@ -175,16 +127,18 @@ async function checkSensor(
       row.id,
     )) {
       try {
-        await deps.workflows.launch({
-          workspaceId: row.workspaceId,
-          workflowId: listener.workflowId,
-          nodeId: listener.nodeId,
-          output: {
-            from: mail.from,
-            subject: mail.subject,
-            content: mail.text,
-          },
-        });
+        starts.push(
+          deps.workflows.begin({
+            workspaceId: row.workspaceId,
+            workflowId: listener.workflowId,
+            nodeId: listener.nodeId,
+            output: {
+              from: mail.from,
+              subject: mail.subject,
+              content: mail.text,
+            },
+          }),
+        );
       } catch (error) {
         deps.logger.error(
           {
@@ -197,6 +151,36 @@ async function checkSensor(
       }
     }
   }
+  return starts;
+}
+
+/**
+ * Reads one mailbox. Where it stopped and the runs of its mails are recorded
+ * together, so a restart neither loses a mail nor fires it twice; the runs
+ * then go on in the background, without holding the other sensors.
+ */
+async function checkSensor(
+  deps: SensorWatchDeps,
+  row: MailRow,
+  now: Date,
+): Promise<void> {
+  let result: MailRead;
+  try {
+    result = await readMail(deps, row);
+  } catch (error) {
+    recordSensorFailure(deps, row, now, error, "sensor check failed");
+    return;
+  }
+  const starts = deps.db.transaction(() => {
+    const begun = beginRuns(deps, row, result.mails);
+    deps.db
+      .update(sensor)
+      .set({ state: result.state, checkedAt: now, error: null })
+      .where(eq(sensor.id, row.id))
+      .run();
+    return begun;
+  });
+  for (const start of starts) start();
 }
 
 function logFailure(
@@ -229,7 +213,7 @@ async function runTick(deps: SensorWatchDeps, now: Date): Promise<void> {
   const calendars = calendarDeps(deps);
   for (const row of deps.db.select().from(sensor).all()) {
     if (isMail(row)) {
-      if (!isDue(row, now)) continue;
+      if (!isSensorDue(row, now)) continue;
       try {
         await checkSensor(deps, row, now);
       } catch (error) {
@@ -239,10 +223,10 @@ async function runTick(deps: SensorWatchDeps, now: Date): Promise<void> {
     }
     if (!isCaldav(row)) continue;
     try {
-      if (isCalendarDue(row, now)) {
+      if (isSensorDue(row, now)) {
         await checkCalendarSensor(calendars, row, now);
       }
-      await fireDueEvents(calendars, row, now);
+      fireDueEvents(calendars, row, now);
     } catch (error) {
       logFailure(deps, row, error);
     }

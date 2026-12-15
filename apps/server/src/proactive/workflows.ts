@@ -13,7 +13,7 @@ import type { DueSchedule } from "./scheduler.ts";
 import { workspaceIssues } from "./workflow-checks.ts";
 import { type HandlerDeps, workflowHandlers } from "./workflow-handlers.ts";
 import { resumeWorkflow, unfinishedRuns } from "./workflow-resume.ts";
-import { executeWorkflow, type WorkflowRunDeps } from "./workflow-run.ts";
+import { startWorkflow, type WorkflowRunDeps } from "./workflow-run.ts";
 import {
   decideProposal,
   deleteWorkflow,
@@ -82,6 +82,19 @@ function startInBackground(
   });
 }
 
+/** Goes on with a recorded run; its failure is in the run itself. */
+function runInBackground(
+  deps: WorkflowServiceDeps,
+  started: { workflowRunId: string; run: () => Promise<unknown> },
+): void {
+  void started.run().catch((error: unknown) => {
+    deps.logger.error(
+      { err: error, workflowRunId: started.workflowRunId },
+      "workflow run failed",
+    );
+  });
+}
+
 /** A draft may stay unfinished; an active workflow must be able to run. */
 function checkActive(
   db: WorkflowServiceDeps["db"],
@@ -121,41 +134,54 @@ function recoverRuns(deps: WorkflowServiceDeps, run: WorkflowRunDeps): void {
   }
 }
 
+/** Records a run of the workflow from one of its triggers; `run` does it. */
+function prepare(
+  run: WorkflowRunDeps,
+  input: LaunchInput & { nodeId?: string | undefined },
+) {
+  const { db } = run;
+  const row = workflowIn(db, input.workspaceId, input.workflowId);
+  const trigger = row.graph.nodes.find((node) =>
+    input.nodeId === undefined
+      ? (triggerTypes as readonly string[]).includes(node.type)
+      : node.id === input.nodeId,
+  );
+  if (!trigger) throw new AppError("NOT_FOUND", "runs:errors.workflowNotFound");
+  return startWorkflow(run, {
+    workflowId: row.id,
+    workspaceId: row.workspaceId,
+    graph: row.graph,
+    trigger: {
+      nodeId: trigger.id,
+      output: input.output,
+      launchedByMemberId: input.by,
+    },
+    signal: new AbortController().signal,
+  });
+}
+
 export function createWorkflowService(deps: WorkflowServiceDeps) {
   const { db } = deps;
   const now = deps.now ?? (() => new Date());
   const handlers = workflowHandlers(deps);
+  const run: WorkflowRunDeps = { db, handlers, now };
 
   /** Runs the workflow from one of its triggers, to the end. */
-  async function launch(input: LaunchInput & { nodeId?: string | undefined }) {
-    const row = workflowIn(db, input.workspaceId, input.workflowId);
-    const trigger = row.graph.nodes.find((node) =>
-      input.nodeId === undefined
-        ? (triggerTypes as readonly string[]).includes(node.type)
-        : node.id === input.nodeId,
-    );
-    if (!trigger)
-      throw new AppError("NOT_FOUND", "runs:errors.workflowNotFound");
-    return executeWorkflow(
-      { db, handlers, now },
-      {
-        workflowId: row.id,
-        workspaceId: row.workspaceId,
-        graph: row.graph,
-        trigger: {
-          nodeId: trigger.id,
-          output: input.output,
-          launchedByMemberId: input.by,
-        },
-        signal: new AbortController().signal,
-      },
-    );
-  }
+  const launch = (input: LaunchInput & { nodeId?: string | undefined }) =>
+    prepare(run, input).run();
 
   return {
     launch,
+    /**
+     * Records the run now, in the caller's transaction if there is one, and
+     * returns what starts it in the background once that is committed.
+     */
+    begin: (input: LaunchInput & { nodeId?: string | undefined }) => {
+      const started = prepare(run, input);
+      return () => runInBackground(deps, started);
+    },
     /** At startup: the executions a restart cut go on (tranche 8). */
-    recover: () => recoverRuns(deps, { db, handlers, now }),
+    recover: () => recoverRuns(deps, run),
     start: (input: ByHand) => {
       const row = workflowIn(db, input.workspaceId, input.workflowId);
       const from = byHand(row.graph, input, now());

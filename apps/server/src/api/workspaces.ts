@@ -10,6 +10,7 @@ import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { workspace } from "../db/schema.ts";
+import { retimeRecurring } from "../proactive/recurring-schedules.ts";
 import { userProfile } from "../profile/avatar.ts";
 import {
   removeWorkspaceAvatar,
@@ -61,10 +62,15 @@ export function workspaceRoutes(db: Database, dataDir: string) {
     .patch("/workspaces/:ws", jsonBody(workspaceIdentitySchema), (context) => {
       const workspaceId = context.req.param("ws");
       requireRight(db, context.var.userId, workspaceId, "workspace");
-      db.update(workspace)
-        .set(context.req.valid("json"))
-        .where(eq(workspace.id, workspaceId))
-        .run();
+      const identity = context.req.valid("json");
+      db.transaction(() => {
+        db.update(workspace)
+          .set(identity)
+          .where(eq(workspace.id, workspaceId))
+          .run();
+        // Timed workflows and visits keep their local hour in the new zone.
+        retimeRecurring(db, workspaceId, identity.timezone, new Date());
+      });
       return context.json(me(db, context.var.userId));
     })
     .put("/workspaces/:ws/avatar", avatarLimit, async (context) => {

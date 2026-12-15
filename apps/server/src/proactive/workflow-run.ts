@@ -197,16 +197,28 @@ function begin(
  * Runs a workflow from the trigger that fired, node after node, and records
  * each step. A failed node stops the whole run; a stopped one, its branch.
  */
-export async function executeWorkflow(
+type ExecuteInput = {
+  workflowId: string;
+  workspaceId: string;
+  graph: WorkflowGraph;
+  trigger: FiredTrigger;
+  signal: AbortSignal;
+};
+
+type RunResult = {
+  workflowRunId: string;
+  status: "done" | "silent" | "failed";
+};
+
+/**
+ * Records the run and its trigger now, synchronously, so a caller can do it in
+ * the same transaction as what made it fire. `run` then goes through the nodes;
+ * a restart before it resumes the run from its trigger.
+ */
+export function startWorkflow(
   deps: WorkflowRunDeps,
-  input: {
-    workflowId: string;
-    workspaceId: string;
-    graph: WorkflowGraph;
-    trigger: FiredTrigger;
-    signal: AbortSignal;
-  },
-): Promise<{ workflowRunId: string; status: "done" | "silent" | "failed" }> {
+  input: ExecuteInput,
+): { workflowRunId: string; run: () => Promise<RunResult> } {
   const now = deps.now ?? (() => new Date());
   const { trigger } = input;
   const context: Context = {
@@ -221,14 +233,24 @@ export async function executeWorkflow(
     values: new Map([[trigger.nodeId, trigger.output]]),
     graph: input.graph,
   };
-  return runFrom(context, trigger.nodeId);
+  return {
+    workflowRunId: context.workflowRunId,
+    run: () => runFrom(context, trigger.nodeId),
+  };
+}
+
+export async function executeWorkflow(
+  deps: WorkflowRunDeps,
+  input: ExecuteInput,
+): Promise<RunResult> {
+  return startWorkflow(deps, input).run();
 }
 
 /** Runs the nodes after the trigger that have not run yet, to the end. */
 export async function runFrom(
   context: Context,
   triggerNodeId: string,
-): Promise<{ workflowRunId: string; status: "done" | "silent" | "failed" }> {
+): Promise<RunResult> {
   const { deps, now, workflowRunId } = context;
   let sent = [...context.results].some(
     ([id, outcome]) => outcome.status === "done" && isOutputId(context, id),
