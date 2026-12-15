@@ -25,8 +25,9 @@ export function useWorkspaceOrder() {
         method: "PUT",
         body: { workspaceIds },
       }),
-    onMutate: async (workspaceIds) => {
-      await queryClient.cancelQueries({ queryKey: ["me"] });
+    // Synchronous: awaiting here lets the tiles snap back for a frame first.
+    onMutate: (workspaceIds) => {
+      void queryClient.cancelQueries({ queryKey: ["me"] });
       const before = queryClient.getQueryData<Me>(["me"]);
       if (before !== undefined) {
         const byId = new Map(before.workspaces.map((ws) => [ws.id, ws]));
