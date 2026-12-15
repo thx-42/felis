@@ -59,7 +59,7 @@ export function FormDialog({
       onClose={(event) => event.target === event.currentTarget && onClose()}
       aria-labelledby={titleId}
       className={cn(
-        "pop relative m-auto overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px]",
+        "pop relative m-auto max-h-[92dvh] overflow-y-auto overflow-x-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px]",
         large
           ? "w-[min(94vw,880px)]"
           : wide
