@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, generateKeyPairSync, sign } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
   mkdir,
@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { stageImage } from "./appimage.ts";
+import { deferImage, pendingImage, stageImage } from "./appimage.ts";
 import { replaceScript } from "./replace-script.ts";
 
 let dir: string;
@@ -81,4 +81,41 @@ test("an AppImage that fails to start restores the previous executable and data"
     ),
   ).toBe("#!/bin/sh\nexit 0\n");
   expect(await readFile(at("data/db"), "utf8")).toBe("original");
+});
+
+test("automatic updates leave the old image on quit and verify again on launch", async () => {
+  const app = at("My Felis");
+  const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+  const pem = publicKey.export({ type: "spki", format: "pem" }).toString();
+  const version = "1.2.0";
+  const hash = digest("new");
+  const manifest = JSON.stringify({
+    version,
+    linuxX64: hash,
+    images: { felis: hash, computer: hash },
+    highlights: [],
+  });
+  const signature = sign(
+    null,
+    createHash("sha256").update(manifest).digest(),
+    privateKey,
+  ).toString("base64");
+  await mkdir(at(version));
+  const file = join(dir, version, "felis.AppImage");
+  await writeFile(file, "new");
+  await deferImage(dir, app, { manifest, signature });
+  expect(await readFile(app, "utf8")).toContain("exit 0");
+  const pending = await pendingImage(dir, app, "1.1.0", pem);
+  expect(await readFile(pending?.next ?? "", "utf8")).toBe("new");
+  expect(await pendingImage(dir, app, "1.1.0", pem)).toBeUndefined();
+  await deferImage(dir, app, { manifest, signature: "invalid" });
+  await expect(pendingImage(dir, app, "1.1.0", pem)).rejects.toThrow(
+    "not signed",
+  );
+  await deferImage(dir, app, { manifest, signature });
+  await writeFile(file, "changed");
+  await expect(pendingImage(dir, app, "1.1.0", pem)).rejects.toThrow(
+    "signed release",
+  );
+  expect(await readFile(app, "utf8")).toContain("exit 0");
 });

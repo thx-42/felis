@@ -18,7 +18,11 @@ import { logger } from "./log.ts";
 import { setOpenAtLogin } from "./login.ts";
 import { installPanel } from "./panel/install.ts";
 import { ThisMacController } from "./this-mac.ts";
-import { installUpdates, watchFirstStart } from "./update/update-controller.ts";
+import {
+  applyPendingImage,
+  installUpdates,
+  watchFirstStart,
+} from "./update/update-controller.ts";
 import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
@@ -192,7 +196,9 @@ function installWindowEvents(view: AppWindow): void {
 }
 
 async function start(): Promise<void> {
+  const local = new LocalServer(join(app.getPath("userData"), "local"));
   const works = await watchFirstStart();
+  if (!works && (await applyPendingImage(local.files.data))) return app.quit();
   await setUpI18n(macLocale());
   const cipher = {
     encrypt: (plain: string) => safeStorage.encryptString(plain),
@@ -208,7 +214,6 @@ async function start(): Promise<void> {
     join(app.getPath("userData"), "instances.json"),
     persist ? cipher : undefined,
   );
-  const local = new LocalServer(join(app.getPath("userData"), "local"));
   stopLocalOnQuit(local);
   const localOrigin = async () =>
     existsSync(local.files.settings) ? local.origin() : undefined;

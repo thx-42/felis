@@ -15,7 +15,12 @@ import { z } from "zod";
 import { installRuntime, saveRuntimeImages } from "../local-runtime.ts";
 import type { LocalServer } from "../local-server.ts";
 import { logger } from "../log.ts";
-import { appImagePath, checkImage, stageImage } from "./appimage.ts";
+import {
+  appImagePath,
+  checkImage,
+  deferImage,
+  stageImage,
+} from "./appimage.ts";
 import { download } from "./download.ts";
 import { updateKey } from "./key.ts";
 import { latestUpdate, type Update } from "./release.ts";
@@ -232,21 +237,27 @@ export class Updater {
     await saveRuntimeImages(root, update.images);
   }
 
-  /** Puts the checked version in place as the app quits, then opens it or not. */
-  async install(relaunch: boolean): Promise<void> {
+  async onQuit(): Promise<void> {
+    if (!(await this.installsAlone())) return;
+    if (this.#image)
+      return deferImage(this.#dir, this.#image, this.#next?.proof);
+    await this.prepare(false);
+  }
+
+  /** Complete fallible staging before acknowledging the server's install request. */
+  async prepare(relaunch: boolean) {
     const next = this.#staged;
-    const version = this.#next?.version;
-    if (next === undefined || version === undefined) return;
-    if (this.#next?.state !== "ready") return;
+    const update = this.#next;
+    if (!next || update?.state !== "ready") throw new Error("No update ready");
     const bundle = this.#image ?? resolve(app.getPath("exe"), "..", "..", "..");
-    if (!this.#image && !bundle.endsWith(".app")) return;
+    if (!this.#image && !bundle.endsWith(".app"))
+      throw new Error("Missing app bundle");
     const staged = this.#image
-      ? await stageImage(bundle, next, this.#next.linuxX64)
+      ? await stageImage(bundle, next, update.linuxX64)
       : next;
-    // Its data is copied once nothing writes there any more.
-    await this.#deps.local.stopped();
+    // The script waits for exit. The will-quit handler stops the local server.
     await replaceApp(this.#dir, {
-      version,
+      version: update.version,
       from: app.getVersion(),
       app: bundle,
       next: staged,

@@ -66,3 +66,14 @@ test("waiters are rejected when the port closes", async () => {
   silent.close();
   await expect(pending).rejects.toMatchObject({ code: "UPDATE_UNREACHABLE" });
 });
+
+test("the server sees an installation failure when the app cannot stage its update", async () => {
+  const next = { version: "1.4.0", highlights: [] };
+  const helper = app((ask) =>
+    ask === "fetch" ? { ok: true, next } : { ok: false },
+  );
+  const ready = await appSource(helper.port).fetchLater("1.3.0", "stable");
+  await expect(ready?.install()).rejects.toMatchObject({
+    code: "UPDATE_UNREACHABLE",
+  });
+});

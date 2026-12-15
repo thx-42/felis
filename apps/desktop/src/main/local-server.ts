@@ -1,4 +1,5 @@
 import { createWriteStream } from "node:fs";
+import { dirname } from "node:path";
 import {
   type AppUpdateAsk,
   type AppUpdateReply,
@@ -23,6 +24,7 @@ import {
   serverRoot,
 } from "./local-server-root.ts";
 import { logger } from "./log.ts";
+import { migrateLocalLink } from "./mac-link.ts";
 
 export { localFiles };
 
@@ -42,7 +44,6 @@ export type Progress = (done: number, total: number) => void;
 export class LocalServer {
   readonly #files: LocalFiles;
   #child: UtilityProcess | undefined;
-  /** The spawner of this instance's own machine: the agents' computers, in Docker. */
   #computers: UtilityProcess | undefined;
   #computersTimer: NodeJS.Timeout | undefined;
   #computersDelayMs = firstDelayMs;
@@ -67,13 +68,11 @@ export class LocalServer {
     return this.#files;
   }
 
-  /** The origin of this Mac's instance, once it has been chosen. */
   async origin(): Promise<string> {
     this.#origin ??= `http://localhost:${await portOf(this.#files.settings)}`;
     return this.#origin;
   }
 
-  /** Starts it if needed, and resolves once it answers. */
   start(onBytes: Progress = () => undefined): Promise<string> {
     this.#starting ??= this.#start(onBytes).finally(() => {
       this.#starting = undefined;
@@ -95,6 +94,7 @@ export class LocalServer {
     this.#ensureLive(gen);
     const first = !this.#wanted;
     if (first) {
+      await migrateLocalLink(dirname(this.#files.dir), origin);
       origin = await this.#reserveOrigin(origin);
       this.#ensureLive(gen);
       const { root, images } = await serverRoot(this.#files.runtimes, onBytes);

@@ -3807,7 +3807,11 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   puis sa copie dans un dossier privé à côté de l’exécutable avant d’arrêter le serveur.
   Le remplacement conserve le nom et le chemin. En cas d’échec au redémarrage, le script
   restaure le fichier précédent et les données locales (D-237). Le dossier doit être
-  accessible en écriture. Les builds sans clé (dont les PR) restent à remplacer à la main.
+  accessible en écriture. En mode automatique à la fermeture, seul le manifeste signé
+  est enregistré à côté du téléchargement. Au lancement suivant, l’ancienne version
+  vérifie à nouveau la signature et le fichier, puis supervise le remplacement.
+  L’association locale et les dossiers choisis persistent même si le port change.
+  Les builds sans clé (dont les PR) restent à remplacer à la main.
 - Les publications embarquent les empreintes des images Docker du même build. Sans ces
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64

@@ -15,7 +15,14 @@ import { hostReplyTo } from "./host/host-requests.ts";
 import type { HostScreen } from "./host/host-screen.ts";
 import type { PermissionGuide } from "./host/permission-guide.ts";
 import { opensAtLogin, setOpenAtLogin } from "./login.ts";
-import { LinkError, linkMac, loadLink, macDir, macFiles } from "./mac-link.ts";
+import {
+  LinkError,
+  linkMac,
+  loadLink,
+  localMacDir,
+  macDir,
+  macFiles,
+} from "./mac-link.ts";
 import { NodeService } from "./node-service.ts";
 
 const idSchema = z.string().min(1).max(100);
@@ -31,6 +38,7 @@ export class ThisMacController {
   readonly #node: NodeService;
   readonly #screen: HostScreen;
   readonly #guide: PermissionGuide;
+  #localOrigin: string | undefined;
   #folders: ChosenFolders | undefined;
   #machineId: string | null = null;
 
@@ -58,7 +66,8 @@ export class ThisMacController {
    */
   async open(origin: string, linkItself = false): Promise<void> {
     this.#node.stop();
-    const dir = macDir(app.getPath("userData"), origin);
+    this.#localOrigin = linkItself ? origin : undefined;
+    const dir = this.#dir(origin);
     this.#folders = new ChosenFolders(macFiles(dir).folders);
     const link = await loadLink(dir);
     this.#machineId = link?.machineId ?? null;
@@ -122,10 +131,17 @@ export class ThisMacController {
     return this.#folders;
   }
 
+  #dir(origin: string) {
+    const root = app.getPath("userData");
+    return this.#localOrigin === origin
+      ? localMacDir(root)
+      : macDir(root, origin);
+  }
+
   async #link(): Promise<ThisMac> {
     const signed = this.#signed();
     if (signed === undefined) throw new LinkError("unreachable");
-    const dir = macDir(app.getPath("userData"), signed.origin);
+    const dir = this.#dir(signed.origin);
     const link = await linkMac({
       dir,
       origin: signed.origin,
