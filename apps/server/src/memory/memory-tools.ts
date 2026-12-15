@@ -7,7 +7,7 @@ import {
 } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
-import { requesterOf } from "../agents/personal-guard.ts";
+import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
@@ -121,6 +121,17 @@ function reachable(where: Where, row: MemoryRow): boolean {
 }
 
 /** The human the agent is talking to now, if any. */
+function forStranger(where: Where): boolean {
+  return (
+    where.runId !== undefined &&
+    !actsForOwner(where.db, {
+      runId: where.runId,
+      threadId: where.threadId,
+      agentMemberId: where.agentMemberId,
+    })
+  );
+}
+
 function who(where: Where): string | null {
   return where.runId === undefined ? null : requesterOf(where.db, where.runId);
 }
@@ -229,12 +240,21 @@ function found(where: Where, locale: Locale, raw: unknown): Answer {
   const { query } = memorySpecs[locale].search_memory.inputSchema.parse(raw);
   const outside = isOwnPrivateThread(where.db, where.threadId);
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  // The same rule as the memory block: for someone else than its owner, a
+  // personal agent's private notes, and what it brought from home, stay out.
+  const stranger = forStranger(where);
+  const recalled = recalledIn(where.db, where.threadId);
   const rows = [
-    ...searchMemories(where.db, { ...where, query, requester: who(where) }),
-    ...broughtMemories(where.db, where.agentMemberId).filter((row) =>
-      words.every((word) => row.text.toLowerCase().includes(word)),
+    ...searchMemories(where.db, {
+      ...where,
+      query,
+      requester: who(where),
+      stranger,
+    }),
+    ...(stranger ? [] : broughtMemories(where.db, where.agentMemberId)).filter(
+      (row) => words.every((word) => row.text.toLowerCase().includes(word)),
     ),
-  ].filter((row) => !(outside && row.ownerMemberId === null));
+  ].filter((row) => !(outside && row.ownerMemberId === null) && recalled(row));
   return rows.length === 0
     ? say(locale, "runs:model.memory.nothing", { query })
     : { text: rows.map((row) => line(row, locale)).join("\n"), failed: false };

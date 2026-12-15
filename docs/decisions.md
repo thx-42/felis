@@ -3607,3 +3607,36 @@ Les vingt constats de l’audit sont corrigés. Les choix qui changent un compor
 - **Bibliothèque** : les changements d’un même workspace passent un par un dans le serveur. Une création ne
   remplace jamais un fichier (lien physique, ou écriture exclusive sur un volume qui n’en a pas), et un ajout
   recommence si la note a été modifiée hors de felis entre-temps.
+
+## D-249 — Corrections de la revue de dev du 15 décembre 2026 (2026-12-15)
+
+Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un comportement :
+
+- **Capteurs** : le curseur d’une boîte et les exécutions de ses messages s’enregistrent dans la même
+  transaction, puis les routines tournent en arrière-plan. Un rappel de calendrier est marqué dans la
+  transaction qui crée son exécution. Un événement disparu du calendrier est retiré, rappels compris.
+- **Horaires** : une visite d’agent garde son échéance au redémarrage tant que son rythme et le fuseau
+  n’ont pas changé (rythme gardé dans `schedule.payload`). Changer le fuseau d’un espace recale ses
+  routines et ses visites ; un rappel ponctuel garde son instant.
+- **Workflows** : un enregistrement porte la version dont il part (`baseUpdatedAt`) et le serveur
+  refuse une version périmée (`WORKFLOW_STALE`, 409). Accepter une proposition vérifie ses références
+  comme un enregistrement direct.
+- **Machines louées** : au réveil, l’ancienne image devient `machine.stale_image_id` (migration 0089)
+  et n’est supprimée qu’après une nouvelle capture. Chaque appel à Hetzner ou DigitalOcean a une
+  limite de 30 s.
+- **Fichiers de projet** : un fichier lu en partie n’est jamais réécrit (`PROJECT_FILE_TOO_LARGE`).
+  Les enregistrements d’un même fichier passent un par un dans le serveur. Un contrôle au niveau de
+  felis-node demanderait de changer son protocole : pas fait ici.
+- **Sessions** : la fusion refuse un dossier sorti de sa branche (`SESSION_HEAD_MOVED`) ou qui contient
+  des fichiers ignorés autres que des produits de compilation (`SESSION_LOCAL_DATA`). Une création
+  refusée par la base retire son dossier et la branche qu’elle a créée.
+- **Objectifs** : un tour qui ne démarre pas rend son crédit. Un verdict sans exactement une réponse
+  par critère ne valide rien.
+- **Exécutions** : les reprises différées d’un fil passent dans l’ordre, une par exécution. Une
+  approbation ne reprend le tour qu’une fois tous ses outils finis. Une proposition MCP ou de projet
+  refusée revient au modèle, qui peut la corriger.
+- **Flux** : après des événements qu’un lecteur ne voit pas, le serveur envoie leur seul numéro.
+  Côté web, une rafale d’événements recharge le fil une seule fois.
+- **Restent ouverts** : charger un long fil par morceaux (A16) change le défilement et attend un choix
+  d’interface. La fin d’une session sans fusion supprime encore le dossier sans signaler ses fichiers
+  ignorés.

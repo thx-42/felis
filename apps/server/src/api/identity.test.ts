@@ -234,3 +234,20 @@ test("refuses to erase an agent that has its identity", async () => {
   expect(kept.status).toBe(409);
   expect((await members()).members.map((m) => m.handle)).toContain("moka");
 });
+
+test("two acceptances of one proposal at once: one applies, the other is refused", async () => {
+  const { agentId, messageId, card } = await proposed();
+  next = () => scriptedModel(["Salut."]);
+  const choose = (name: string) =>
+    apply(agentId, {
+      name,
+      handle: "nouveau1",
+      appearance: card.appearance,
+      messageId,
+    });
+  const answers = await Promise.all([choose("Moka"), choose("Pixel")]);
+  expect(answers.map((one) => one.status).sort()).toEqual([200, 404]);
+  const kept = answers[0]?.status === 200 ? "Moka" : "Pixel";
+  expect((await fileOf("nouveau1")).header.name).toBe(kept);
+  await server.runs.idle();
+});

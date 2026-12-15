@@ -162,3 +162,30 @@ test("a temporary thread is erased with its messages and events", async () => {
     server.db.select().from(thread).where(eq(thread.id, abandoned.id)).all(),
   ).toEqual([]);
 });
+
+test("a temporary thread read again while the sweep waits is kept", async () => {
+  const { threadId } = await privateRoom();
+  const open = async () =>
+    threadSchema.parse(
+      await (
+        await server.browser.post(`/api/threads/${threadId}/temporary`, {})
+      ).json(),
+    );
+  const ids = [(await open()).id, (await open()).id];
+  server.db
+    .update(thread)
+    .set({ seenAt: new Date(0) })
+    .run();
+  // While the sweep stops the first thread's runs, its reader comes back to
+  // both, as keepAlive does.
+  const runs = {
+    ...server.runs,
+    dataDir: server.runs.dataDir,
+    stopThread: async () => {
+      server.db.update(thread).set({ seenAt: new Date() }).run();
+    },
+  };
+  expect(await sweepTemporary(server.db, runs, new Date(1_000))).toBe(0);
+  const kept = server.db.select({ id: thread.id }).from(thread).all();
+  expect(kept.map((row) => row.id)).toEqual(expect.arrayContaining(ids));
+});

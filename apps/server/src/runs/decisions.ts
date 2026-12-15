@@ -45,6 +45,12 @@ export function waitingRun(db: Database, threadId: string) {
 const pendingOf = (db: Database, runId: string) =>
   runCalls(db, runId).filter((row) => row.status === "pending");
 
+/** Calls still to decide or still working: the run resumes after them all. */
+const unfinishedOf = (db: Database, runId: string) =>
+  runCalls(db, runId).filter(
+    (row) => row.status === "pending" || row.status === "running",
+  );
+
 /**
  * A human wrote in a thread where a run waits: the message answers its
  * question, or explains why its pending calls are refused. Returns false when
@@ -181,7 +187,9 @@ export async function decide(
       toolTouched(deps, job, target.id);
     }
   }
-  if (pendingOf(db, row.runId).length === 0) resume(row.runId);
+  // Another approval of this turn may still be running its tool: the last
+  // one to end resumes the run, once.
+  if (unfinishedOf(db, row.runId).length === 0) resume(row.runId);
 }
 
 /** The question that ends a thread, and the run waiting on it, if any. */

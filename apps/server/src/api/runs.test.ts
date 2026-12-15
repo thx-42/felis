@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import { provider, run } from "../db/schema.ts";
-import { readEvents } from "../runs/journal.ts";
+import { appendEvent, readEvents } from "../runs/journal.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { failingModel, scriptedModel, stallingModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -200,4 +200,30 @@ test("streams the journal from the cursor of a reload", async () => {
   abort.abort();
   expect(text).toContain(`id: ${cursor + 1}\n`);
   expect(text).toContain('"delta":"Oui."');
+});
+
+test("events hidden from the reader still move its reconnection point", async () => {
+  const { workspaceId, threadId } = await setUp(() => scriptedModel(["Oui."]));
+  const { cursor } = await state(threadId);
+  // An event of a thread this reader cannot read.
+  appendEvent(server.db, workspaceId, "message.created", {
+    messageId: "m-secret",
+    threadId: "thread-elsewhere",
+  });
+  const abort = new AbortController();
+  const response = await server.browser.get(
+    `/api/workspaces/${workspaceId}/events`,
+    { headers: { "last-event-id": String(cursor) }, signal: abort.signal },
+  );
+  const reader = response.body?.getReader();
+  let text = "";
+  while (!text.includes(`id: ${cursor + 1}`)) {
+    const chunk = await reader?.read();
+    if (!chunk || chunk.done) break;
+    text += new TextDecoder().decode(chunk.value);
+  }
+  await reader?.cancel();
+  abort.abort();
+  expect(text).toContain(`id: ${cursor + 1}\n\n`);
+  expect(text).not.toContain("m-secret");
 });

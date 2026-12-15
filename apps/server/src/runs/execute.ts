@@ -28,6 +28,7 @@ import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers, RunNotices } from "./peers.ts";
 import type { ProjectAgents } from "./project-actions.ts";
 import { runFileOf } from "./responder.ts";
+import { correctableCards } from "./step-results.ts";
 import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
 import { toolsOfRun } from "./tools-of-run.ts";
 import type { Wakeups } from "./wakeups.ts";
@@ -229,8 +230,9 @@ async function collect(
     } else if (part.type === "tool-call") {
       const card = cardFromCall(part, agent);
       step.card ??= card;
-      // A rejected interface goes back to the model, which can fix it.
-      if (!card && part.toolName === "show_ui") step.calls.push(part);
+      // A rejected interface or proposal goes back to the model, with what
+      // is wrong, so it can fix it on the next step.
+      if (!card && correctableCards.has(part.toolName)) step.calls.push(part);
       else refused ||= card === undefined;
     }
     if (part.type === "finish") {

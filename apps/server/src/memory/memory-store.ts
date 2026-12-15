@@ -206,6 +206,8 @@ export function searchMemories(
     requester?: string | null | undefined;
     /** Where it is searched: a closed room keeps its memories. */
     threadId?: string | undefined;
+    /** A personal agent working for someone else: its private notes stay out. */
+    stranger?: boolean;
   },
 ): MemoryRow[] {
   const words = input.query
@@ -232,6 +234,7 @@ export function searchMemories(
           isNull(memory.aboutUserId),
           eq(memory.aboutUserId, input.requester ?? ""),
         ),
+        ...(input.stranger ? [eq(memory.travels, false)] : []),
         ...words.map((word) => like(memory.text, `%${word}%`)),
       ),
     )

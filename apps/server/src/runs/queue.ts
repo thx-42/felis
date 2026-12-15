@@ -237,21 +237,20 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
     return job.runId;
   }
 
-  /** Continues a waiting run, with the answer to its question if any. */
-  function resume(runId: string, answer?: string): void {
+  /** Continues a waiting run (with its answer); true if it now holds the thread. */
+  function resume(runId: string, answer?: string): boolean {
     const job = jobOf(deps.db, runId);
-    if (job.status !== "waiting") return;
-    if (execution.wakeups.has(runId)) {
-      // An open CLI turn waits on this run: it goes on where it stopped.
-      resumeRun(deps.db, runId);
-      execution.wakeups.wake(runId, answer);
-      return;
-    }
-    if (active.has(job.threadId)) {
-      return void held.hold(job.threadId, runId, answer);
+    if (job.status !== "waiting") return false;
+    // An open CLI turn waits on this run: it goes on where it stopped.
+    const cli = execution.wakeups.has(runId);
+    if (!cli && active.has(job.threadId)) {
+      held.hold(job.threadId, runId, answer);
+      return false;
     }
     resumeRun(deps.db, runId);
-    launch(job, answer);
+    if (cli) execution.wakeups.wake(runId, answer);
+    else launch(job, answer);
+    return !cli;
   }
 
   function enqueue(threadId: string, named: string[], byDefault = true) {
