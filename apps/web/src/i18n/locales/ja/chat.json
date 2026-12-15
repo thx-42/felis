@@ -119,7 +119,8 @@
     "editFile": "ファイルを編集しています",
     "python": "Pythonを実行しています",
     "lsp": "コードを解析しています",
-    "delegate": "サブエージェントを待っています"
+    "delegate": "サブエージェントを待っています",
+    "screen": "は画面を操作しています"
   },
   "approval": {
     "label": "承認リクエスト",
@@ -130,7 +131,15 @@
       "mcp": "{{name}}がツールの使用を求めています",
       "edit_file": "{{name}}がファイルの編集を求めています",
       "python": "{{name}}がPythonの実行を求めています",
-      "lsp": "{{name}}がコードの分析を求めています"
+      "lsp": "{{name}}がコードの分析を求めています",
+      "screen_open": "{{name}}が画面の操作を求めています",
+      "screen_click": "{{name}}が画面の操作を求めています",
+      "screen_move": "{{name}}が画面の操作を求めています",
+      "screen_drag": "{{name}}が画面の操作を求めています",
+      "screen_scroll": "{{name}}が画面の操作を求めています",
+      "screen_type": "{{name}}が画面の操作を求めています",
+      "screen_key": "{{name}}が画面の操作を求めています",
+      "screen_screenshot": "{{name}}が画面の操作を求めています"
     },
     "allow": "許可",
     "always": "フルアクセスに切り替える",
@@ -221,7 +230,17 @@
     "skillWritten": "スキルを書き込みました: {{text}}",
     "selfEdited": "自身のプロフィールを編集",
     "talkingWith": "会話中",
-    "openTalk": "会話を開く"
+    "openTalk": "会話を開く",
+    "screen": {
+      "open": "プログラムを開く",
+      "screenshot": "画面を見る",
+      "click": "クリック",
+      "move": "マウスを移動",
+      "drag": "ドラッグ",
+      "scroll": "スクロール",
+      "type": "テキストを入力",
+      "key": "キーを押す"
+    }
   },
   "cardView": {
     "applied": "プロフィールを適用しました: {{name}}（@{{handle}}）。"

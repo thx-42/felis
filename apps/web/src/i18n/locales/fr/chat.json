@@ -121,7 +121,8 @@
     "editFile": "est en train de modifier un fichier",
     "python": "exécute du Python",
     "lsp": "analyse du code",
-    "delegate": "attend son sous-agent"
+    "delegate": "attend son sous-agent",
+    "screen": "est en train d’utiliser son écran"
   },
   "approval": {
     "label": "Demande d’approbation",
@@ -132,7 +133,15 @@
       "mcp": "{{name}} demande à utiliser un outil",
       "edit_file": "{{name}} demande à modifier un fichier",
       "python": "{{name}} demande à exécuter du Python",
-      "lsp": "{{name}} demande à analyser du code"
+      "lsp": "{{name}} demande à analyser du code",
+      "screen_open": "{{name}} demande à agir sur son écran",
+      "screen_click": "{{name}} demande à agir sur son écran",
+      "screen_move": "{{name}} demande à agir sur son écran",
+      "screen_drag": "{{name}} demande à agir sur son écran",
+      "screen_scroll": "{{name}} demande à agir sur son écran",
+      "screen_type": "{{name}} demande à agir sur son écran",
+      "screen_key": "{{name}} demande à agir sur son écran",
+      "screen_screenshot": "{{name}} demande à agir sur son écran"
     },
     "allow": "Autoriser",
     "always": "Passer en accès complet",
@@ -223,7 +232,17 @@
     "skillWritten": "Skill écrite : {{text}}",
     "selfEdited": "Modifie son propre profil",
     "talkingWith": "En discussion avec",
-    "openTalk": "Ouvrir la discussion"
+    "openTalk": "Ouvrir la discussion",
+    "screen": {
+      "open": "Ouvre un programme",
+      "screenshot": "Regarde l’écran",
+      "click": "Clique",
+      "move": "Déplace la souris",
+      "drag": "Glisse",
+      "scroll": "Fait défiler",
+      "type": "Tape du texte",
+      "key": "Appuie sur des touches"
+    }
   },
   "cardView": {
     "applied": "Profil appliqué : {{name}} (@{{handle}})."

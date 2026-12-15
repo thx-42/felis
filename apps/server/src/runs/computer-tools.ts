@@ -7,6 +7,7 @@ import {
   computerToolInputs,
 } from "./computer-inputs.ts";
 import { runEdit, runRead } from "./file-tools.ts";
+import { screenRunners } from "./screen-tools.ts";
 import { plain, runCommand, type ToolOutcome } from "./tool-outcome.ts";
 
 export * from "./computer-inputs.ts";
@@ -22,6 +23,7 @@ type Runner = (
 ) => Promise<ToolOutcome>;
 
 const runners: Record<ComputerToolName, Runner> = {
+  ...screenRunners,
   bash: (access, agentId, raw, locale) => {
     const input = computerToolInputs.bash.parse(raw);
     const timeoutMs = (input.timeoutSeconds ?? 120) * 1000;

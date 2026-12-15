@@ -3675,3 +3675,23 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   prend `compose.nightly.yaml` (même projet, mêmes données).
 - `release.yml` publie les deux ; `ci.yml` n'a plus son déclencheur sur `dev`, il y est appelé
   avant la publication. Dix nightlies gardées : une app télécharge le serveur de sa version.
+
+## D-252 — L’agent voit et pilote son écran (2026-12-15)
+
+Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’agent a improvisé
+(`bash` n’affiche rien), bricolé une capture, et le garde l’a refusée en croyant à l’écran du Mac.
+
+- Outils `screen_open`, `screen_screenshot`, `screen_click`, `screen_move`, `screen_drag`,
+  `screen_scroll`, `screen_type`, `screen_key`, comptés parmi les outils d’ordinateur : mêmes
+  permissions (`computer.read` pour regarder, `computer.exec` pour agir), même garde, même journal.
+- Dans l’image : `xdotool` (BSD) et `scrot` (MIT), plutôt qu’un pilote à nous. Les scripts sont
+  écrits par le serveur et passent par `exec` : le protocole du spawner ne change pas.
+- La capture est envoyée au modèle dans un message qui suit les résultats (plusieurs fournisseurs
+  ne lisent qu’en texte le résultat d’un outil). Seule la dernière est gardée, hors journal des
+  étapes. Un modèle sans vision n’a que la liste des fenêtres.
+- Pas d’écran pour un sous-agent : sa boucle ne porte pas d’image.
+- Le garde sait que l’ordinateur de l’agent n’est pas la machine de l’humain.
+- App Mac : l’image d’ordinateur porte la version de l’app (une nightly a les siennes) ; le
+  spawner la télécharge si elle manque.
+- Règles de réseau local : le conteneur d’aide est l’image d’ordinateur, présente partout, et non
+  plus `felis-dev`, qui n’est pas publiée.

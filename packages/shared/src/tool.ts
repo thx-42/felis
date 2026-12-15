@@ -1,5 +1,23 @@
 import { z } from "zod";
 
+/** Seeing and driving the screen of the agent's own computer. */
+export const screenToolNames = [
+  "screen_open",
+  "screen_screenshot",
+  "screen_click",
+  "screen_move",
+  "screen_drag",
+  "screen_scroll",
+  "screen_type",
+  "screen_key",
+] as const;
+
+export type ScreenToolName = (typeof screenToolNames)[number];
+
+export function isScreenToolName(name: string): name is ScreenToolName {
+  return screenToolNames.some((known) => known === name);
+}
+
 /** The tools an agent with a computer can call. */
 export const computerToolNames = [
   "bash",
@@ -8,6 +26,7 @@ export const computerToolNames = [
   "edit_file",
   "python",
   "lsp",
+  ...screenToolNames,
 ] as const;
 
 export const lspActions = [
