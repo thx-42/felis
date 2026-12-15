@@ -45,7 +45,7 @@
     "pinned": "Versión fijada por FELIS_TAG: quítala para recibir actualizaciones.",
     "unmanaged": "Esta instancia no se actualiza sola: actualízala como la instalaste.",
     "channel": "Canal",
-    "channelApp": "Canal de la app para Mac",
+    "channelApp": "Canal de la aplicación",
     "channels": {
       "stable": "Estable",
       "nightly": "Nightly"

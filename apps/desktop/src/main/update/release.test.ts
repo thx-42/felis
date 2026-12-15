@@ -19,6 +19,7 @@ async function release(version: string, key = ours.privateKey) {
   const manifest = JSON.stringify({
     version,
     images: { felis: digest, computer: computerDigest },
+    linuxX64: digest,
     highlights: [{ icon: "chat", text: { fr: "Dictée plus rapide" } }],
   });
   const signature = sign(
@@ -27,6 +28,7 @@ async function release(version: string, key = ours.privateKey) {
     key,
   ).toString("base64");
   const names = [
+    "felis-linux-x64.AppImage",
     "felis-mac-arm64.zip",
     "felis-server-mac-arm64.tar.gz",
     "felis-update.json",
@@ -80,4 +82,12 @@ test("a manifest signed by another key is refused", async () => {
   await expect(
     latestUpdate("1.4.0", "arm64", pem, { url: `${at}/latest` }),
   ).rejects.toThrow("not signed by felis");
+});
+
+test("Linux uses the AppImage digest in the signed manifest without a server archive", async () => {
+  const url = await release("1.4.1");
+  const next = await latestUpdate("1.4.0", "x64", pem, { url, linux: true });
+  expect(next?.appUrl).toBe(`${url}/felis-linux-x64.AppImage`);
+  expect(next?.linuxX64).toBe(digest);
+  expect(next?.serverUrl).toBeUndefined();
 });

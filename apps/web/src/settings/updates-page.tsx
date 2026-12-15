@@ -26,12 +26,17 @@ function VersionCard({
   const { t } = useTranslation("updates");
   const updates = useUpdates();
   const actions = useInstanceActions();
+  const desktop = useAppUpdate();
+  const checkApp = desktop.state?.updatable && !desktop.state.withInstance;
   const [searching, setSearching] = useState(false);
   const { next } = updates;
   const fetching = searching || updates.phase === "fetching";
   const search = async () => {
     setSearching(true);
-    await actions.check();
+    await Promise.all([
+      canSearch && actions.check(),
+      checkApp && desktop.check(),
+    ]);
     setSearching(false);
   };
   return (
@@ -60,7 +65,7 @@ function VersionCard({
         <Button variant="accent" onClick={() => updates.install("now")}>
           {t("now")}
         </Button>
-      ) : canSearch ? (
+      ) : canSearch || checkApp ? (
         <Button
           variant="secondary"
           disabled={fetching}
@@ -69,7 +74,7 @@ function VersionCard({
           {fetching ? t("page.fetching") : t("page.search")}
         </Button>
       ) : null}
-      {actions.failed || updates.failed ? (
+      {actions.failed || desktop.failed || updates.failed ? (
         <p role="alert" className="basis-full text-danger text-sm">
           {t("error")}
         </p>
@@ -192,7 +197,9 @@ export function UpdatesPage() {
   const instance = useInstanceUpdate().data ?? undefined;
   const app = useAppUpdate().state;
   const { next } = useUpdates();
-  const current = instance?.current ?? app?.current;
+  const current = instance?.next
+    ? instance.current
+    : (app?.current ?? instance?.current);
   if (current === undefined) return null;
   const shown = next?.highlights ?? instance?.highlights ?? [];
   return (

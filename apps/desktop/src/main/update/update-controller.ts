@@ -46,7 +46,11 @@ export function installUpdates(input: {
     channel: string,
     run: (...args: unknown[]) => Promise<unknown>,
   ) => handleBridge(page, input.signed, channel, run);
-  handle(bridgeChannels.update, async () => updater.state());
+  handle(bridgeChannels.update, async (check) => {
+    if (z.boolean().optional().parse(check) && updater.state().updatable)
+      await updater.check();
+    return updater.state();
+  });
   handle(bridgeChannels.restartToUpdate, restart);
   handle(bridgeChannels.setAutoUpdate, (auto) =>
     updater.setAuto(z.boolean().parse(auto)),

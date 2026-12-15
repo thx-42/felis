@@ -7,6 +7,17 @@
 export const replaceScript = `#!/bin/sh
 PREVIOUS="$(dirname "$APP")/.felis-previous.app"
 BACKUP="$DATA.before-update"
+if [ "$APPIMAGE_UPDATE" = yes ]; then
+  STAGE="$(dirname "$NEXT")"
+  PREVIOUS="$STAGE/previous.AppImage"
+fi
+
+clean() {
+  if [ "$APPIMAGE_UPDATE" = yes ]; then
+    rm -f "$NEXT" "$PREVIOUS"
+    rmdir "$STAGE"
+  fi
+}
 
 outcome() {
   [ -d "$DATA" ] || return 0
@@ -16,6 +27,12 @@ outcome() {
 
 start() {
   [ "$REOPEN" = no ] && return 0
+  if [ "$APPIMAGE_UPDATE" = yes ]; then
+    set --
+    [ "$REOPEN" = hidden ] && set -- --hidden
+    "$APP" "$@" </dev/null >/dev/null 2>&1 &
+    return
+  fi
   if [ "$REOPEN" = hidden ]; then open -g -a "$APP" --args --hidden; else open -a "$APP"; fi
 }
 
@@ -31,8 +48,12 @@ swap() {
   if [ -d "$DATA" ]; then
     # A clone takes no room on APFS; elsewhere, a plain copy.
     cp -Rpc "$DATA" "$BACKUP" 2>/dev/null || { rm -rf "$BACKUP"; cp -Rp "$DATA" "$BACKUP"; } || {
-      rm -rf "$BACKUP"; outcome true; start; exit 1
+      rm -rf "$BACKUP"; clean; outcome true; start; exit 1
     }
+  fi
+  if [ "$APPIMAGE_UPDATE" = yes ]; then
+    if { ln "$APP" "$PREVIOUS" || cp -p "$APP" "$PREVIOUS"; } && mv -f "$NEXT" "$APP"; then return; fi
+    rm -rf "$BACKUP"; clean; outcome false; start; exit 1
   fi
   mv "$APP" "$PREVIOUS" || { rm -rf "$BACKUP"; outcome false; start; exit 1; }
   mv "$NEXT" "$APP" || { mv "$PREVIOUS" "$APP"; rm -rf "$BACKUP"; outcome false; start; exit 1; }
@@ -43,7 +64,12 @@ undo() {
     pid="$(cat "$WORK/pid")"
     kill "$pid" 2>/dev/null; gone "$pid" || kill -9 "$pid" 2>/dev/null
   fi
-  rm -rf "$APP"; mv "$PREVIOUS" "$APP"
+  if [ "$APPIMAGE_UPDATE" = yes ]; then
+    mv -f "$PREVIOUS" "$APP" || exit 1
+    clean
+  else
+    rm -rf "$APP"; mv "$PREVIOUS" "$APP"
+  fi
   if [ -d "$BACKUP" ]; then rm -rf "$DATA"; mv "$BACKUP" "$DATA"; fi
   outcome false
   [ "$REOPEN" = no ] && REOPEN=yes
@@ -59,6 +85,7 @@ watch() {
     sleep "\${TICK:-1}"; i=$((i + 1))
   done
   rm -rf "$PREVIOUS" "$BACKUP"
+  clean
 }
 
 case "$1" in

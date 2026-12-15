@@ -33,7 +33,6 @@ export function appSource(
   port: ParentPort,
   options: { timeoutMs?: number } = {},
 ): UpdateSource {
-  const timeoutMs = options.timeoutMs ?? defaultAskTimeoutMs;
   const waiting = new Map<number, Waiter>();
   let last = 0;
   const rejectAll = () => {
@@ -58,10 +57,14 @@ export function appSource(
     const id = ++last;
     const { promise, resolve, reject } =
       Promise.withResolvers<AppUpdateReply>();
-    const timer = setTimeout(() => {
-      waiting.delete(id);
-      reject(unreachable());
-    }, timeoutMs);
+    const timer = setTimeout(
+      () => {
+        waiting.delete(id);
+        reject(unreachable());
+      },
+      options.timeoutMs ??
+        (what === "fetch" ? 31 * 60_000 : defaultAskTimeoutMs),
+    );
     timer.unref();
     waiting.set(id, { resolve, reject, timer });
     try {

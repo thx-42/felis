@@ -103,7 +103,9 @@ Choose “Use Felis on this computer” with an unlocked desktop keyring (GNOME 
 The app includes the server and keeps your data in your user profile. Closing the window
 keeps agents running. Use Quit to stop them. You can also enter an existing instance address
 and approve the connection in your browser.
-To update, replace the AppImage with the new release.
+For signed releases, open Settings → Updates to check for a new version, choose stable
+or nightly and install. Keep the AppImage in a writable folder. For unsigned test builds,
+quit Felis and replace the file manually.
 
 ### On a Mac, no server
 

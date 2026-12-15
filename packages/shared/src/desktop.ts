@@ -180,7 +180,7 @@ export type FelisDesktop = {
     options: { speaker: number; speed: number; language: string },
   ): Promise<SpokenAudio>;
   onVoice(listener: (models: VoiceModels) => void): () => void;
-  update(): Promise<UpdateState>;
+  update(check?: boolean): Promise<UpdateState>;
   /** Installs the ready update and restarts the app. */
   restartToUpdate(): Promise<void>;
   setAutoUpdate(auto: boolean): Promise<UpdateState>;

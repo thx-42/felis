@@ -43,7 +43,7 @@
     "pinned": "FELIS_TAGでバージョンが固定されています。アップデートを受け取るには削除してください。",
     "unmanaged": "このインスタンスは自動でアップデートされません。インストールしたときと同じ方法でアップデートしてください。",
     "channel": "チャンネル",
-    "channelApp": "Mac アプリのチャンネル",
+    "channelApp": "アプリのチャンネル",
     "channels": {
       "stable": "安定版",
       "nightly": "Nightly"

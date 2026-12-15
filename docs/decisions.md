@@ -3801,8 +3801,13 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   la connexion distante reste possible et seule l’adresse est mémorisée.
 - Dossiers choisis, dictée, liaison de la machine et démarrage à la connexion (XDG)
   reprennent le parcours du Mac. Fermer masque la fenêtre, quitter arrête les processus.
-  Le contrôle d’écran et les autorisations macOS restent désactivés. La mise à jour
-  consiste à remplacer le fichier au même emplacement après avoir quitté.
+  Le contrôle d’écran et les autorisations macOS restent désactivés. Les publications
+  embarquent la clé publique des mises à jour. Le manifeste signé lie chaque version à
+  l’empreinte SHA-256 de son AppImage. Après téléchargement, Felis vérifie le fichier
+  puis sa copie dans un dossier privé à côté de l’exécutable avant d’arrêter le serveur.
+  Le remplacement conserve le nom et le chemin. En cas d’échec au redémarrage, le script
+  restaure le fichier précédent et les données locales (D-237). Le dossier doit être
+  accessible en écriture. Les builds sans clé (dont les PR) restent à remplacer à la main.
 - Les publications embarquent les empreintes des images Docker du même build. Sans ces
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64

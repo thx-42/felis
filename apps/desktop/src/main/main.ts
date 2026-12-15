@@ -192,7 +192,7 @@ function installWindowEvents(view: AppWindow): void {
 }
 
 async function start(): Promise<void> {
-  const works = macOS ? await watchFirstStart() : undefined;
+  const works = await watchFirstStart();
   await setUpI18n(macLocale());
   const cipher = {
     encrypt: (plain: string) => safeStorage.encryptString(plain),

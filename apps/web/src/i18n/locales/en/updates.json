@@ -45,7 +45,7 @@
     "pinned": "The version is pinned by FELIS_TAG: remove it to receive updates.",
     "unmanaged": "This instance doesn’t update itself: update it the way you installed it.",
     "channel": "Channel",
-    "channelApp": "Mac app channel",
+    "channelApp": "App channel",
     "channels": {
       "stable": "Stable",
       "nightly": "Nightly"

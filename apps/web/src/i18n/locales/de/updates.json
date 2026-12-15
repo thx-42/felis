@@ -45,7 +45,7 @@
     "pinned": "Die Version ist durch FELIS_TAG festgelegt: Entferne es, um Updates zu erhalten.",
     "unmanaged": "Diese Instanz aktualisiert sich nicht selbst: Aktualisiere sie so, wie du sie installiert hast.",
     "channel": "Kanal",
-    "channelApp": "Kanal der Mac-App",
+    "channelApp": "Kanal der App",
     "channels": {
       "stable": "Stabil",
       "nightly": "Nightly"

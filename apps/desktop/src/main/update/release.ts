@@ -38,7 +38,8 @@ export type Update = {
   images: UpdateManifest["images"];
   /** The app's archive, then its server's: each has its signature beside it. */
   appUrl: string;
-  serverUrl: string;
+  serverUrl?: string;
+  linuxX64?: string;
 };
 
 async function textAt(url: string): Promise<string> {
@@ -113,17 +114,19 @@ export async function latestUpdate(
   current: string,
   arch: string,
   publicKey: string,
-  { channel = channelOf(current), url = releasesUrl } = {},
+  { channel = channelOf(current), url = releasesUrl, linux = false } = {},
 ): Promise<Update | undefined> {
   const release = await latestOf(url, channel);
   if (!release || !isNewer(release.tag_name, current)) return undefined;
   const urlOf = (name: string) =>
     release.assets.find((asset) => asset.name === name)?.browser_download_url;
-  const appUrl = urlOf(`felis-mac-${arch}.zip`);
+  const appUrl = urlOf(
+    linux ? `felis-linux-${arch}.AppImage` : `felis-mac-${arch}.zip`,
+  );
   const serverUrl = urlOf(`felis-server-mac-${arch}.tar.gz`);
   const manifestUrl = urlOf(manifestName);
-  if (!appUrl || !serverUrl || !manifestUrl) return undefined;
-  const { version, highlights, images } = await signedManifest(
+  if (!appUrl || !manifestUrl) return undefined;
+  const { version, highlights, images, linuxX64 } = await signedManifest(
     manifestUrl,
     `${manifestUrl}.sig`,
     publicKey,
@@ -131,5 +134,11 @@ export async function latestUpdate(
   // An older release is signed too: its known flaws must not come back.
   if (!isNewer(version, current)) return undefined;
   if (channel === "stable" && channelOf(version) !== "stable") return undefined;
+  if (linux) {
+    if (arch !== "x64" || !linuxX64 || release.tag_name !== `v${version}`)
+      return undefined;
+    return { version, highlights, images, appUrl, linuxX64 };
+  }
+  if (!serverUrl) return undefined;
   return { version, highlights, images, appUrl, serverUrl };
 }

@@ -7,6 +7,9 @@ on:
   workflow_dispatch:
   workflow_call:
     inputs:
+      public_key:
+        type: string
+        default: ""
       version:
         type: string
         required: true
@@ -32,8 +35,12 @@ jobs:
           pattern: image-digest-*
           path: apps/desktop/digests
           merge-multiple: true
-      - run: pnpm --filter @felis/desktop run package:linux
+      - run: |
+          key="$(printf '%s' "$PUBLIC_KEY" | base64 --decode)"
+          export FELIS_UPDATE_PUBLIC_KEY="$key"
+          pnpm --filter @felis/desktop run package:linux
         env:
+          PUBLIC_KEY: ${{ inputs.public_key }}
           FELIS_VERSION: ${{ inputs.version || '0.0.0' }}
           VITE_FELIS_VERSION: ${{ inputs.version || '0.0.0' }}
       - name: Check the embedded server with the packaged Electron runtime
