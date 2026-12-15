@@ -11,7 +11,7 @@ import { PermissionGuide } from "./host/permission-guide.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
-import { registerLinuxIcon } from "./linux-desktop.ts";
+import { linuxDisplay, registerLinuxIcon } from "./linux-desktop.ts";
 import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { LocalServer } from "./local-server.ts";
@@ -29,7 +29,13 @@ import { VoiceController } from "./voice-controller.ts";
 /** One app at a time: a second launch brings the first one forward. */
 if (!app.requestSingleInstanceLock()) app.quit();
 
-if (process.platform === "linux") Menu.setApplicationMenu(null);
+if (process.platform === "linux") {
+  const display = linuxDisplay(process.env);
+  if (display && !app.commandLine.hasSwitch("ozone-platform"))
+    app.commandLine.appendSwitch("ozone-platform", display);
+  app.commandLine.appendSwitch("class", "felis");
+  Menu.setApplicationMenu(null);
+}
 
 const macOS = process.platform === "darwin";
 let quitting = false;

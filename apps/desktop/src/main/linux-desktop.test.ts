@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { installDesktopEntry } from "./linux-desktop.ts";
+import { installDesktopEntry, linuxDisplay } from "./linux-desktop.ts";
 
 test("the desktop entry keeps its icon after unmounting and follows a moved AppImage", async () => {
   const data = await mkdtemp(join(tmpdir(), "felis-icon-"));
@@ -29,4 +29,15 @@ test("the desktop entry keeps its icon after unmounting and follows a moved AppI
   } finally {
     await rm(data, { recursive: true, force: true });
   }
+});
+
+test("selects the native session even when both display sockets are advertised", () => {
+  const both = { DISPLAY: ":0", WAYLAND_DISPLAY: "wayland-0" };
+  expect(linuxDisplay({ ...both, XDG_SESSION_TYPE: "wayland" })).toBe(
+    "wayland",
+  );
+  expect(linuxDisplay({ ...both, XDG_SESSION_TYPE: "x11" })).toBe("x11");
+  expect(linuxDisplay(both)).toBe("wayland");
+  expect(linuxDisplay({ DISPLAY: ":0" })).toBe("x11");
+  expect(linuxDisplay({})).toBeUndefined();
 });

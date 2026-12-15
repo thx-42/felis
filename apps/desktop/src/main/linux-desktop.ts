@@ -6,6 +6,16 @@ import { appImagePath } from "./update/appimage.ts";
 
 export const linuxIcon = join(import.meta.dirname, "felis.png");
 
+/** A Wayland session may also export DISPLAY for legacy applications. */
+export function linuxDisplay(
+  env: NodeJS.ProcessEnv,
+): "wayland" | "x11" | undefined {
+  const session = z.enum(["wayland", "x11"]).safeParse(env.XDG_SESSION_TYPE);
+  if (session.success) return session.data;
+  if (env.WAYLAND_DISPLAY || env.WAYLAND_SOCKET) return "wayland";
+  return env.DISPLAY ? "x11" : undefined;
+}
+
 export function desktopExec(path: string): string {
   // Escape field codes and both layers of Desktop Entry quoting.
   const quoted = path

@@ -1,6 +1,7 @@
 // Test entry point for the unpacked Linux build only, after building the AppImage.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { app, BaseWindow, Menu, webContents } from "electron";
@@ -23,32 +24,48 @@ async function check() {
     assert.equal(Menu.getApplicationMenu(), null);
     assert.equal(window.isMenuBarVisible(), false);
     assert.deepEqual(controls, ["menu", "minimize", "zoom", "close"]);
-    // The third Motif field requests zero window-manager decorations.
-    const id = window.getNativeWindowHandle().readUInt32LE(0);
-    const icon = execFileSync(
-      "xprop",
-      [
-        "-len",
-        "64",
-        "-id",
-        String(id),
-        "-f",
-        "_NET_WM_ICON",
-        "32c",
-        "_NET_WM_ICON",
-      ],
-      { encoding: "utf8" },
+    const data = process.env.XDG_DATA_HOME;
+    assert.ok(data);
+    const icon = join(data, "felis", "felis.png");
+    const entry = readFileSync(
+      join(data, "applications", "felis.desktop"),
+      "utf8",
     );
-    assert.match(icon, /_NET_WM_ICON\(CARDINAL\) = [1-9]\d*, [1-9]\d*,/);
-    const hints = execFileSync(
-      "xprop",
-      ["-id", String(id), "_MOTIF_WM_HINTS"],
-      { encoding: "utf8" },
+    assert.ok(entry.includes(`Icon=${icon}\n`));
+    assert.deepEqual(
+      readFileSync(icon),
+      readFileSync(
+        join(process.resourcesPath, "felis.asar", "dist", "felis.png"),
+      ),
     );
-    assert.match(hints, /=\s*[^,]+,[^,]+,\s*(?:0x)?0+(?:,|$)/);
+    if (process.env.XDG_SESSION_TYPE === "x11") checkX11(window);
     return;
   }
   throw new Error("The packaged Linux title bar did not load");
+}
+
+function checkX11(window: BaseWindow) {
+  // The third Motif field requests zero window-manager decorations.
+  const id = window.getNativeWindowHandle().readUInt32LE(0);
+  const icon = execFileSync(
+    "xprop",
+    [
+      "-len",
+      "64",
+      "-id",
+      String(id),
+      "-f",
+      "_NET_WM_ICON",
+      "32c",
+      "_NET_WM_ICON",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.match(icon, /_NET_WM_ICON\(CARDINAL\) = [1-9]\d*, [1-9]\d*,/);
+  const hints = execFileSync("xprop", ["-id", String(id), "_MOTIF_WM_HINTS"], {
+    encoding: "utf8",
+  });
+  assert.match(hints, /=\s*[^,]+,[^,]+,\s*(?:0x)?0+(?:,|$)/);
 }
 
 require(join(process.resourcesPath, "felis.asar", "dist", "main.cjs"));

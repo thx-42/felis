@@ -46,20 +46,48 @@ jobs:
       - name: Check the embedded server with the packaged Electron runtime
         working-directory: apps/desktop
         run: node scripts/check-server.ts release/linux-unpacked
-      - name: Check window decorations and controls under X11
+      - name: Prepare native Linux window checks
         working-directory: apps/desktop
-        timeout-minutes: 2
         run: |
-          command -v xprop || sudo apt-get install -y --no-install-recommends x11-utils
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends x11-utils weston
           # Only the unpacked copy gets the test entry point.
           resources=release/linux-unpacked/resources
           mv "$resources/app.asar" "$resources/felis.asar"
           mkdir "$resources/app"
-          echo '{"name":"felis","version":"0.0.0","main":"index.cjs"}' > "$resources/app/package.json"
+          jq '.main = "index.cjs"' .stage/package.json > "$resources/app/package.json"
           pnpm exec esbuild scripts/check-linux-window.ts --platform=node --format=cjs --outfile="$resources/app/index.cjs"
-          xvfb-run -a release/linux-unpacked/felis --no-sandbox --disable-gpu --ozone-platform=x11 --user-data-dir="$RUNNER_TEMP/window-profile"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - name: Check window controls and icon on native X11
+        working-directory: apps/desktop
+        timeout-minutes: 2
+        run: |
+          unset WAYLAND_DISPLAY WAYLAND_SOCKET
+          export XDG_SESSION_TYPE=x11 XDG_DATA_HOME="$RUNNER_TEMP/data-x11"
+          export APPIMAGE="$PWD/release/felis-linux-x64.AppImage"
+          xvfb-run -a release/linux-unpacked/felis --no-sandbox --disable-gpu --user-data-dir="$RUNNER_TEMP/profile-x11"
+      - name: Check window controls and desktop ID on native Wayland
+        working-directory: apps/desktop
+        timeout-minutes: 2
+        run: |
+          unset DISPLAY
+          export XDG_SESSION_TYPE=wayland WAYLAND_DISPLAY=wayland-felis
+          export XDG_RUNTIME_DIR="$(mktemp -d)" XDG_DATA_HOME="$RUNNER_TEMP/data-wayland"
+          export APPIMAGE="$PWD/release/felis-linux-x64.AppImage"
+          weston --backend=headless-backend.so --socket="$WAYLAND_DISPLAY" --idle-time=0 &
+          compositor=$!
+          trap 'kill "$compositor" || true' EXIT
+          for i in {1..100}; do
+            test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" && break
+            sleep 0.1
+          done
+          test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+          WAYLAND_DEBUG=client release/linux-unpacked/felis --no-sandbox --disable-gpu --user-data-dir="$RUNNER_TEMP/profile-wayland" 2> "$RUNNER_TEMP/wayland.log" || {
+            tail -80 "$RUNNER_TEMP/wayland.log"
+            exit 1
+          }
+          grep -F 'set_app_id(' "$RUNNER_TEMP/wayland.log" | grep -F 'set_app_id("felis")'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: felis-linux-x64-appimage
+          archive: false
           path: apps/desktop/release/felis-linux-x64.AppImage
           if-no-files-found: error

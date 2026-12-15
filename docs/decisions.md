@@ -3814,6 +3814,10 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   Les builds sans clé (dont les PR) restent à remplacer à la main.
 - Les publications embarquent les empreintes des images Docker du même build. Sans ces
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
+- Felis utilise le protocole natif de la session (Wayland ou X11). Sous Wayland,
+  l’identifiant `felis` correspond au fichier `felis.desktop` et à son icône persistante.
+  La CI vérifie les deux sessions séparément, sans XWayland, et distribue directement
+  le fichier `.AppImage` sans archive ZIP.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
   pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
