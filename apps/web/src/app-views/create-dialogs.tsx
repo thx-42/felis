@@ -9,7 +9,7 @@ import {
   agentsWithin,
   memberIdsOf,
 } from "./access-fields.tsx";
-import { FormDialog, NameField } from "./form-dialog.tsx";
+import { FormDialog, fieldGrid, fullRow, NameField } from "./form-dialog.tsx";
 import { createCategory, createRoom, useSidebarMutation } from "./room-api.ts";
 import { RoomPicker, SelectField } from "./room-fields.tsx";
 
@@ -62,27 +62,41 @@ export function NewRoomDialog(props: Props & { categoryId: string | null }) {
       onClose={props.onClose}
       onSubmit={() => mutation.mutate(create)}
     >
-      <NameField label={t("newRoom.name")} value={name} onChange={setName} />
-      <AccessFields members={members} access={access} onChange={setAccess} />
-      <AgentSelect
-        label={t("newRoom.agent")}
-        value={agent}
-        onChange={setAgent}
-        options={agents}
-        placeholder={t("newRoom.agent")}
-      />
-      <SelectField
-        label={t("newRoom.category")}
-        value={categoryId}
-        onChange={setCategoryId}
-        options={[
-          { value: "", label: t("newRoom.noCategory") },
-          ...props.sidebar.categories.map((c) => ({
-            value: c.id,
-            label: c.name,
-          })),
-        ]}
-      />
+      <div className={fieldGrid}>
+        <div className={fullRow}>
+          <NameField
+            label={t("newRoom.name")}
+            value={name}
+            onChange={setName}
+          />
+        </div>
+        <AgentSelect
+          label={t("newRoom.agent")}
+          value={agent}
+          onChange={setAgent}
+          options={agents}
+          placeholder={t("newRoom.agent")}
+        />
+        <SelectField
+          label={t("newRoom.category")}
+          value={categoryId}
+          onChange={setCategoryId}
+          options={[
+            { value: "", label: t("newRoom.noCategory") },
+            ...props.sidebar.categories.map((c) => ({
+              value: c.id,
+              label: c.name,
+            })),
+          ]}
+        />
+        <div className={fullRow}>
+          <AccessFields
+            members={members}
+            access={access}
+            onChange={setAccess}
+          />
+        </div>
+      </div>
     </FormDialog>
   );
 }

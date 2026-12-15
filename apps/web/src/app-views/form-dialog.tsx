@@ -3,8 +3,13 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { useOnce } from "../lib/use-once.ts";
 import { Button } from "../ui/button.tsx";
+import { DitherCorner } from "../ui/dither-corner.tsx";
 
 export const fieldClass = "input max-md:min-h-[var(--touch)]";
+
+/** Fields side by side where there is room; `fullRow` takes the whole line. */
+export const fieldGrid = "grid gap-x-4 gap-y-3.5 sm:grid-cols-2";
+export const fullRow = "sm:col-span-2";
 
 /** A modal form, open as long as it is mounted. */
 export function FormDialog({
@@ -54,22 +59,23 @@ export function FormDialog({
       onClose={(event) => event.target === event.currentTarget && onClose()}
       aria-labelledby={titleId}
       className={cn(
-        "pop m-auto rounded-xl p-6 text-ink backdrop:bg-bg/70",
+        "pop relative m-auto overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 backdrop:backdrop-blur-[2px]",
         large
-          ? "w-[min(94vw,820px)]"
+          ? "w-[min(94vw,880px)]"
           : wide
-            ? "w-[min(92vw,640px)]"
-            : "w-[min(90vw,360px)]",
+            ? "w-[min(92vw,720px)]"
+            : "w-[min(92vw,540px)]",
       )}
     >
+      <DitherCorner />
       <form
-        className="flex flex-col gap-4"
+        className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5"
         onSubmit={(event) => {
           event.preventDefault();
           if (canSubmit && !state.isPending) once(onSubmit);
         }}
       >
-        <h2 id={titleId} className="h2">
+        <h2 id={titleId} className="h1">
           {title}
         </h2>
         {children}

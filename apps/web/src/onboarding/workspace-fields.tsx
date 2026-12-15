@@ -35,7 +35,7 @@ function WorkspaceOptions({
 }) {
   const { t } = useTranslation("onboarding");
   return (
-    <>
+    <div className="grid gap-x-4 gap-y-3.5 sm:col-span-2 sm:grid-cols-2">
       <div className={fieldClass}>
         {t("workspace.localeLabel")}
         <Select
@@ -57,7 +57,7 @@ function WorkspaceOptions({
           onChange={onTimezone}
         />
       </div>
-    </>
+    </div>
   );
 }
 
@@ -126,7 +126,7 @@ export function WorkspaceFields({
   const { name } = form;
   const [options, setOptions] = useState(false);
   return (
-    <>
+    <div className="grid items-center gap-x-5 gap-y-4 sm:grid-cols-[1fr_1fr]">
       <FacePicker name={name} face={form.face} onChange={form.setFace} />
       <label htmlFor="workspace-name" className={fieldClass}>
         {t("workspace.nameLabel")}
@@ -148,7 +148,7 @@ export function WorkspaceFields({
           onTimezone={form.setTimezone}
         />
       ) : (
-        <p className="flex items-center gap-2 text-[13px] text-ink-3">
+        <p className="flex items-center gap-2 text-[13px] text-ink-3 sm:col-span-2">
           {t("workspace.detected", {
             locale:
               localeNames[form.locale as keyof typeof localeNames] ??
@@ -164,6 +164,6 @@ export function WorkspaceFields({
           </button>
         </p>
       )}
-    </>
+    </div>
   );
 }
