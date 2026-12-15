@@ -35,7 +35,7 @@ function shortMenu(actions: Actions, current: string | undefined): Menu {
 
 /**
  * The cat in the menu bar: felis stays there when its window is closed. A
- * click opens the panel (D-252), a right click the short menu.
+ * click opens the panel (D-253), a right click the short menu.
  */
 export function installTray(
   actions: Actions,

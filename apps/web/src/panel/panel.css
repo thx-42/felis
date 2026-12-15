@@ -1,4 +1,4 @@
-/* The menu-bar panel (D-252). The window takes the panel's height. */
+/* The menu-bar panel (D-253). The window takes the panel's height. */
 .panel {
   display: flex;
   flex-direction: column;

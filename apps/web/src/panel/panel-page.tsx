@@ -135,7 +135,7 @@ function Footer({ mac }: { mac: PanelMac }) {
   );
 }
 
-/** The Mac app's menu-bar panel (D-252), for the signed-in person. */
+/** The Mac app's menu-bar panel (D-253), for the signed-in person. */
 export function PanelPage() {
   const page = useMacWindow();
   const mac = useMacState();

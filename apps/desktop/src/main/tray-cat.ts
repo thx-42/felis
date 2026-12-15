@@ -22,7 +22,7 @@ function sequence(name: string, count: number, ms: number) {
 }
 
 /**
- * The menu-bar cat's moods (D-252): still when nothing happens, it bobs and
+ * The menu-bar cat's moods (D-253): still when nothing happens, it bobs and
  * looks around while agents work, and jumps with an exclamation mark while a
  * question waits.
  */

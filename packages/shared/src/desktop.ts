@@ -211,7 +211,7 @@ export const panelMacSchema = z.object({
     .nullable(),
 });
 
-/** `window.felisPanel`: the panel's page asks the Mac app (D-252). */
+/** `window.felisPanel`: the panel's page asks the Mac app (D-253). */
 export type FelisPanel = {
   state(): Promise<z.infer<typeof panelMacSchema>>;
   stopScreen(): Promise<void>;

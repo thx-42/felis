@@ -1,4 +1,9 @@
-import { isMcpToolName, type Run, type SidebarMember } from "@felis/shared";
+import {
+  isMcpToolName,
+  isScreenToolName,
+  type Run,
+  type SidebarMember,
+} from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { useRunMood } from "../avatar/run-mood.ts";
@@ -28,6 +33,7 @@ function phrase(agent: ActiveAgent): string {
       tool: `${provider?.title} · ${name}`,
     });
   }
+  if (isScreenToolName(doing)) return i18n.t("chat:activity.screen");
   switch (doing) {
     case "bash":
       return i18n.t("chat:activity.bash");

@@ -54,7 +54,7 @@ function offWords(host: string | undefined): PanelOff {
   };
 }
 
-/** The menu-bar icon, its panel and its count (D-252). */
+/** The menu-bar icon, its panel and its count (D-253). */
 export function installPanel(parts: PanelParts) {
   const { actions, shell, screen, folderCount } = parts;
   const panel = new PanelWindow(

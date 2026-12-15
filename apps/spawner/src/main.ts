@@ -5,6 +5,7 @@ import { parseArgs } from "node:util";
 import Docker from "dockerode";
 import { pino } from "pino";
 import { z } from "zod";
+import { ensureImage } from "./computer-image.ts";
 import { connect, type Log } from "./connection.ts";
 import { loadDeviceConfig } from "./device-config.ts";
 import { createDockerDriver, type DockerDriver } from "./docker-driver.ts";
@@ -101,7 +102,12 @@ async function dockerSetup(
   docker: Docker,
   config: Config,
 ): Promise<{ driver: DockerDriver; git: GitBridges }> {
-  const lan = dockerLanGuard(docker, (error) =>
+  const image = config.FELIS_COMPUTER_IMAGE;
+  // Fetched ahead: the first computer need not wait for the download.
+  ensureImage(docker, image).catch((error: unknown) => {
+    log("The computers' image could not be fetched yet.", error);
+  });
+  const lan = dockerLanGuard(docker, image, (error) =>
     log(
       "The local network rules could not be set: projects are not isolated.",
       error,

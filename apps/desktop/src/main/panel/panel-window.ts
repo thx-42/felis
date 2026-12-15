@@ -20,7 +20,7 @@ export function placeUnder(icon: Rectangle, area: Rectangle, wide: number) {
 }
 
 /**
- * The menu-bar panel (D-252): the instance's /panel page, or a small local
+ * The menu-bar panel (D-253): the instance's /panel page, or a small local
  * screen when there is no instance, it cannot be reached or it is too old.
  */
 export class PanelWindow {

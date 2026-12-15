@@ -37,11 +37,13 @@ RUN apt-get update \
       pcmanfm \
       procps \
       python3 \
+      scrot \
       tint2 \
       tini \
       unzip \
       x11-utils \
       x11vnc \
+      xdotool \
       xauth \
       xvfb \
  && rm -rf /var/lib/apt/lists/*

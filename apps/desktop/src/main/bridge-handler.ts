@@ -14,7 +14,7 @@ function coded(error: unknown): error is CodedError {
   );
 }
 
-/** Other views of the app that show the signed-in instance: the panel (D-252). */
+/** Other views of the app that show the signed-in instance: the panel (D-253). */
 const alsoTrusted = new Set<WebContents>();
 
 export function trustBridge(contents: WebContents): void {

@@ -1,12 +1,19 @@
 import {
   computerToolNames,
   defaultLocale,
+  isScreenToolName,
   type Locale,
   lspActions,
 } from "@felis/shared";
 import { z } from "zod";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import type { AgentAction } from "../permissions/authorize.ts";
+import {
+  screenActions,
+  screenDescriptions,
+  screenInputs,
+  screenSummary,
+} from "./screen-inputs.ts";
 
 export type ComputerToolName = (typeof computerToolNames)[number];
 
@@ -24,6 +31,7 @@ function buildInputs(locale: Locale) {
   const timeoutSeconds = z.number().int().min(1).max(600).optional();
   const position = z.number().int().min(1).optional();
   return {
+    ...screenInputs(locale),
     bash: z.object({
       command: z.string().min(1).max(20_000),
       description,
@@ -75,6 +83,7 @@ export function computerToolInputsFor(
 
 function buildDescriptions(locale: Locale): Record<ComputerToolName, string> {
   return {
+    ...screenDescriptions(locale),
     bash: translate(locale, "runs:tools.bash"),
     read_file: translate(locale, "runs:tools.readFile"),
     write_file: translate(locale, "runs:tools.writeFile"),
@@ -100,11 +109,20 @@ export const computerToolActions: Record<ComputerToolName, AgentAction> = {
   edit_file: "computer.write",
   python: "computer.exec",
   lsp: "computer.read",
+  ...screenActions,
 };
 
 export function isComputerTool(name: string): name is ComputerToolName {
   return computerToolNames.some((known) => known === name);
 }
+
+/** What a computer tool's line is made of. */
+const summarized = z.object({
+  command: z.string().optional(),
+  code: z.string().optional(),
+  action: z.string().optional(),
+  path: z.string().optional(),
+});
 
 /**
  * The line shown in the conversation; a command or a script is kept whole, as
@@ -113,12 +131,8 @@ export function isComputerTool(name: string): name is ComputerToolName {
 export function summarize(name: ComputerToolName, input: unknown): string {
   const parsed = computerToolInputs[name].safeParse(input);
   if (!parsed.success) return name;
-  const data: {
-    command?: string;
-    code?: string;
-    action?: string;
-    path?: string;
-  } = parsed.data;
+  if (isScreenToolName(name)) return screenSummary(name, parsed.data);
+  const data = summarized.parse(parsed.data);
   if (data.action) return `${data.action} ${data.path}`;
   return data.command ?? data.code ?? data.path ?? name;
 }

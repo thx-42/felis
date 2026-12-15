@@ -2,7 +2,6 @@ import {
   type AgentAppearance,
   type AgentHeader,
   type Card,
-  computerToolNames,
   defaultLocale,
   delegateToolName,
   isMcpToolName,
@@ -57,11 +56,8 @@ import {
   buildProposeInput,
   buildShowHtmlInput,
 } from "./card-inputs.ts";
-import {
-  computerToolDescriptionsFor,
-  computerToolInputsFor,
-  isComputerTool,
-} from "./computer-tools.ts";
+import { allComputerSpecs } from "./computer-specs.ts";
+import { isComputerTool } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -72,6 +68,7 @@ import { shownUi, showUiInputs } from "./show-ui.ts";
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
 export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
+export { computerSpecs } from "./computer-specs.ts";
 export { askUserInput };
 
 const names = [
@@ -151,27 +148,6 @@ function buildTools(locale: Locale) {
 
 const toolsByLocale = perLocale(buildTools);
 
-function buildComputerTools(locale: Locale): Record<string, ToolSpec> {
-  const descriptions = computerToolDescriptionsFor(locale);
-  const inputs = computerToolInputsFor(locale);
-  return Object.fromEntries(
-    computerToolNames.map((name) => [
-      name,
-      {
-        description: descriptions[name],
-        inputSchema: inputs[name],
-      },
-    ]),
-  );
-}
-
-const computerToolsByLocale = perLocale(buildComputerTools);
-
-/** The tools of a computer alone: all a temporary sub-agent gets. */
-export function computerSpecs(locale: Locale): Record<string, ToolSpec> {
-  return computerToolsByLocale[locale];
-}
-
 export type ToolsOf = {
   header: AgentHeader;
   computersOnline: boolean;
@@ -206,7 +182,7 @@ export function toolsFor({
   const withComputer = header.computer === true && computersOnline;
   return {
     ...toolsByLocale[locale],
-    ...(withComputer ? computerToolsByLocale[locale] : {}),
+    ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer ? handoverSpecs(locale) : {}),
     ...(header.computer === true && mac ? macToolSpecs(locale) : {}),

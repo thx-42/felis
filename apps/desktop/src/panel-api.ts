@@ -1,4 +1,4 @@
-/** The channels behind `window.felisPanel` and the panel's fallback screen (D-252). */
+/** The channels behind `window.felisPanel` and the panel's fallback screen (D-253). */
 export const panelChannels = {
   state: "panel:state",
   stopScreen: "panel:stop-screen",

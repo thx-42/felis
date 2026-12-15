@@ -25,6 +25,7 @@ import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
 import { projectsNote, projectsOfRun } from "./project-actions.ts";
 import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
+import { type Screen, withScreen } from "./screen-view.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { callsByModelId } from "./tool-calls.ts";
 import { askUserInput } from "./tools.ts";
@@ -57,14 +58,18 @@ async function actOn(
   deps: ExecuteDeps,
   job: Job,
   prepared: Prepared,
-  input: { calls: ToolRequest[]; signal: AbortSignal },
+  input: { calls: ToolRequest[]; signal: AbortSignal; screen: Screen },
 ): Promise<void> {
   const { header } = prepared.file;
   const { calls, signal } = input;
   for (const call of calls) {
     const row = await actOnCall(deps, job, header, call, { signal });
-    // This loop gives the model text only.
-    if (row) deps.mcp?.takeImages(row.id);
+    // This loop gives the model text only, but for its own screen: it needs
+    // the picture to know where to click.
+    const images = row && deps.mcp?.takeImages(row.id);
+    if (call.toolName === "screen_screenshot" && !input.screen.imagesRefused) {
+      input.screen.latest = images?.[0];
+    }
   }
 }
 
@@ -181,7 +186,8 @@ async function runContext(deps: ExecuteDeps, job: Job) {
     .join("\n");
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   const images = { current: await joinedImages(deps, job.threadId) };
-  return { prepared, skills, locale, note, extras, images };
+  const screen: Screen = {};
+  return { prepared, skills, locale, note, extras, images, screen };
 }
 
 /**
@@ -195,10 +201,8 @@ export async function runLoop(
   signal: AbortSignal,
   answer?: string,
 ): Promise<LoopEnd> {
-  const { prepared, skills, locale, note, extras, images } = await runContext(
-    deps,
-    job,
-  );
+  const context = await runContext(deps, job);
+  const { prepared, skills, locale, note, extras, images, screen } = context;
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined;
   // An interface shown beside other calls still ends up under the message.
@@ -219,8 +223,8 @@ export async function runLoop(
       saveSteps(deps.db, job.runId, steps);
     }
     steps = steered(deps, { ...job, locale }, steps);
-    const build = (shown: typeof images.current) =>
-      buildPrompt(deps.db, {
+    const build = (shown: typeof images.current, seen: Screen) => {
+      const prompt = buildPrompt(deps.db, {
         ...job,
         file: prepared.file,
         steps,
@@ -229,10 +233,13 @@ export async function runLoop(
         images: shown,
         note,
       });
+      return withScreen(prompt, seen, locale);
+    };
     const step = await stepWithImages(deps, job, {
       prepared,
       signal,
       images,
+      screen,
       build,
     });
     usage = addUsage(usage, step.usage);
@@ -244,7 +251,11 @@ export async function runLoop(
     if (step.calls.some((call) => runsAction(call.toolName))) {
       postText(deps.db, job);
     }
-    await actOn(deps, job, prepared, { calls: step.calls, signal });
+    await actOn(deps, job, prepared, {
+      calls: step.calls,
+      signal,
+      screen,
+    });
     signal.throwIfAborted();
     const results = await settle(deps, job, { prepared, steps });
     if (!results) return pause(deps, job, step);

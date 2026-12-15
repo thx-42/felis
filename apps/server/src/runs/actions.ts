@@ -234,12 +234,14 @@ async function perform(
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
   }
-  return runComputerTool(
+  const { images, ...outcome } = await runComputerTool(
     deps.computers,
     job.agentMemberId,
     { toolName, input },
     locale,
   );
+  if (images) deps.mcp?.keepImages(callRowId, images);
+  return outcome;
 }
 
 type ActionCall = {

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { SignedManifest, SpawnerResult } from "@felis/shared";
 import type Docker from "dockerode";
+import { pullImage } from "../computer-image.ts";
 import type { Log } from "../connection.ts";
 import { DriverError, failed } from "../docker-runtime.ts";
 import { laterManifest, type openManifest, releaseKey } from "./manifest.ts";
@@ -22,15 +23,6 @@ const refused = () =>
     "REFUSED",
     "This felis does not follow the published releases: update it the way it was installed.",
   );
-
-async function pull(docker: Docker, image: string): Promise<void> {
-  const stream = await docker.pull(image);
-  await new Promise<void>((resolve, reject) => {
-    docker.modem.followProgress(stream, (error: Error | null) =>
-      error === null ? resolve() : reject(error),
-    );
-  });
-}
 
 function planOf(
   own: OwnContainers,
@@ -122,8 +114,8 @@ export function createInstanceDriver(
     ): Promise<SpawnerResult<"instance.prepare">> {
       const { plan } = await planFor(release);
       try {
-        await pull(docker, plan.images.server.pinned);
-        await pull(docker, plan.images.computer.pinned);
+        await pullImage(docker, plan.images.server.pinned);
+        await pullImage(docker, plan.images.computer.pinned);
       } catch (error) {
         throw failed("downloading the new version", error);
       }

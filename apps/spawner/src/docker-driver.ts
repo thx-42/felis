@@ -5,6 +5,7 @@ import type {
   ContainerCreateOptions,
   ContainerInfo,
 } from "dockerode";
+import { ensureImage } from "./computer-image.ts";
 import { execIn, readFileIn, writeFileIn } from "./docker-files.ts";
 import {
   DriverError,
@@ -97,6 +98,8 @@ async function ensureContainer(
   options: DriverOptions,
   memoryBytes: number,
 ): Promise<Container> {
+  // Compare against the requested image only once the background pull finishes.
+  await ensureImage(docker, options.image);
   const container = docker.getContainer(containerName(computerId));
   try {
     const info = await container.inspect();

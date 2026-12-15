@@ -1,6 +1,7 @@
 import { APICallError, type ModelMessage } from "ai";
 import { type ExecuteDeps, type Job, streamStep } from "./execute.ts";
 import type { JoinedImage } from "./images.ts";
+import type { Screen } from "./screen-view.ts";
 
 type Images = Map<string, JoinedImage[]>;
 type Prompt = { instructions: string; messages: ModelMessage[] };
@@ -15,7 +16,7 @@ function refusesImages(error: unknown): boolean {
 }
 
 /**
- * One model step that shows the joined images. A model that cannot read them
+ * One model step that shows the joined images and the agent's screen. A model that cannot read them
  * makes the provider refuse the request: the step, and the rest of the run,
  * go on without them (the text still says an image was joined).
  */
@@ -26,22 +27,26 @@ export async function stepWithImages(
     prepared: Parameters<typeof streamStep>[2]["prepared"];
     signal: AbortSignal;
     images: { current: Images };
-    build: (images: Images) => Prompt;
+    screen: Screen;
+    build: (images: Images, screen: Screen) => Prompt;
   },
 ) {
-  const { prepared, signal, images, build } = input;
+  const { prepared, signal, images, screen, build } = input;
   try {
     return await streamStep(deps, job, {
       prepared,
-      prompt: build(images.current),
+      prompt: build(images.current, screen),
       signal,
     });
   } catch (error) {
-    if (images.current.size === 0 || !refusesImages(error)) throw error;
+    const shown = images.current.size > 0 || screen.latest !== undefined;
+    if (!shown || !refusesImages(error)) throw error;
     images.current = new Map();
+    screen.imagesRefused = true;
+    screen.latest = undefined;
     return streamStep(deps, job, {
       prepared,
-      prompt: build(new Map()),
+      prompt: build(new Map(), screen),
       signal,
     });
   }

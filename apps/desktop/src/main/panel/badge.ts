@@ -4,7 +4,7 @@ import { logger } from "../log.ts";
 
 const everyMs = 5_000;
 
-/** How many things wait for the person, next to the menu-bar icon (D-252). */
+/** How many things wait for the person, next to the menu-bar icon (D-253). */
 export function watchBadge(
   signed: () => Signed | undefined,
   show: (waiting: number, working: number) => void,

@@ -10,10 +10,10 @@ set -eu
 
 run=/run/felis/$FELIS_SEAT
 
-if [ "${1:-}" != run ]; then
-  setsid -f felis-desktop run </dev/null >"$run/desktop.log" 2>&1
+# Runs a probe until it succeeds, for 20 seconds at most.
+await() {
   attempt=0
-  until xdpyinfo >/dev/null 2>&1; do
+  until "$@" >/dev/null 2>&1; do
     attempt=$((attempt + 1))
     if [ "$attempt" -ge 100 ]; then
       echo "The desktop did not start after 20 seconds" >&2
@@ -21,6 +21,13 @@ if [ "${1:-}" != run ]; then
     fi
     sleep 0.2
   done
+}
+
+if [ "${1:-}" != run ]; then
+  if xdpyinfo >/dev/null 2>&1; then exit 0; fi
+  setsid -f felis-desktop run </dev/null >"$run/desktop.log" 2>&1
+  # Its first terminal too: coming later, it would cover what the caller opens.
+  await xdotool search --onlyvisible --class lxterminal
   exit 0
 fi
 
