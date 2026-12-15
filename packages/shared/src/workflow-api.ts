@@ -9,6 +9,8 @@ export const saveWorkflowSchema = z.strictObject({
   description: z.string().trim().max(1000),
   graph: workflowGraphSchema,
   active: z.boolean(),
+  /** The version the change was made from; a newer one refuses it. */
+  baseUpdatedAt: isoDate.optional(),
 });
 
 export const workflowRunStatusSchema = z.enum([

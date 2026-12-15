@@ -17,6 +17,7 @@ import { startWorkflow, type WorkflowRunDeps } from "./workflow-run.ts";
 import {
   decideProposal,
   deleteWorkflow,
+  pendingProposal,
   saveWorkflow,
   workflowIn,
 } from "./workflow-store.ts";
@@ -188,6 +189,9 @@ export function createWorkflowService(deps: WorkflowServiceDeps) {
       startInBackground(deps, launch, { ...input, ...from });
     },
     accept: (input: Decision) => {
+      // As for a direct save: a sensor removed since the proposal stops it.
+      const proposal = pendingProposal(db, input.workspaceId, input.proposalId);
+      checkActive(db, input.workspaceId, { ...proposal, active: true });
       const saved = decideProposal(db, input, true, now());
       if (!saved)
         throw new AppError("NOT_FOUND", "runs:errors.proposalNotFound");

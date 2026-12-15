@@ -5,7 +5,12 @@ import {
   workflowRunsSchema,
   workflowsSchema,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useIsMutating,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api, apiVoid } from "../lib/api.ts";
 
 const base = (workspaceId: string) =>
@@ -65,17 +70,33 @@ export function useLaunchWorkflow(workspaceId: string, id: string) {
   });
 }
 
-/** Saves the graph and the on/off switch with the same body. */
+const saveKey = (workspaceId: string, id: string) => [
+  "save-workflow",
+  workspaceId,
+  id,
+];
+
+/** Whether the graph or the switch of this workflow is being saved. */
+export function useSavingWorkflow(workspaceId: string, id: string): boolean {
+  return useIsMutating({ mutationKey: saveKey(workspaceId, id) }) > 0;
+}
+
+/**
+ * Saves the graph and the on/off switch with the same body, from the version
+ * shown (`baseUpdatedAt`): the server refuses it if another save came first.
+ */
 export function useSaveWorkflow(workspaceId: string, id: string) {
   const queryClient = useQueryClient();
   return useMutation({
+    mutationKey: saveKey(workspaceId, id),
     mutationFn: (input: SaveWorkflow) =>
       api(
         `${base(workspaceId)}/workflows/${encodeURIComponent(id)}`,
         workflowDetailSchema,
         { method: "PUT", body: input },
       ),
-    onSuccess: async () => {
+    // Refused as stale too: the newer version comes back to the screen.
+    onSettled: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["workflow", workspaceId, id],
       });

@@ -54,14 +54,26 @@ export function saveWorkflow(
   now: Date,
 ) {
   const id = input.id ?? newId();
-  const fields = { ...data, updatedByMemberId: input.memberId, updatedAt: now };
+  const { baseUpdatedAt, ...saved } = data;
+  const fields = {
+    ...saved,
+    updatedByMemberId: input.memberId,
+    updatedAt: now,
+  };
   // Checked before writing: a refused workflow must not be half saved.
   const timezone = workspaceTimezone(db, input.workspaceId);
   for (const node of data.graph.nodes) {
     if (node.type === "schedule") nextCronTime(node.config.cron, timezone, now);
   }
   if (input.id) {
-    workflowIn(db, input.workspaceId, id);
+    const current = workflowIn(db, input.workspaceId, id);
+    // Two edits from the same version: the later one would undo the other.
+    if (
+      baseUpdatedAt !== undefined &&
+      current.updatedAt.toISOString() !== baseUpdatedAt
+    ) {
+      throw new AppError("WORKFLOW_STALE", "runs:errors.workflowStale");
+    }
     db.update(workflow).set(fields).where(eq(workflow.id, id)).run();
   } else {
     db.insert(workflow)

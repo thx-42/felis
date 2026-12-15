@@ -2,7 +2,7 @@ import type { WorkflowDetail, WorkflowGraph } from "@felis/shared";
 import { useEffect, useMemo, useState } from "react";
 import { errorText } from "../settings/errors.ts";
 import { graphIssues } from "./graph-edit.ts";
-import { useSaveWorkflow } from "./queries.ts";
+import { useSaveWorkflow, useSavingWorkflow } from "./queries.ts";
 
 type Draft = { id: string; graph: WorkflowGraph };
 
@@ -16,6 +16,7 @@ export function useWorkflowDraft(
   workflow: WorkflowDetail | undefined,
 ) {
   const save = useSaveWorkflow(workspaceId, selectedId ?? "");
+  const saving = useSavingWorkflow(workspaceId, selectedId ?? "");
   const [draft, setDraft] = useState<Draft>();
 
   // Another workflow starts from its saved graph, never from the last draft.
@@ -56,6 +57,7 @@ export function useWorkflowDraft(
         description: workflow.description,
         graph,
         active: workflow.active,
+        baseUpdatedAt: workflow.updatedAt,
       },
       {
         // Once saved, the server's copy is the truth again: a draft kept here
@@ -75,7 +77,7 @@ export function useWorkflowDraft(
     changeGraph,
     reset,
     saveDraft,
-    saving: save.isPending,
+    saving,
     error: save.isError ? errorText(save.error) : undefined,
   };
 }
