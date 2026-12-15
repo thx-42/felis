@@ -100,40 +100,39 @@ class RpcConnectionImpl implements RpcConnection {
     const key = String(id);
     let timer: NodeJS.Timeout | undefined;
     let onAbort: (() => void) | undefined;
-    const cleanup = () => {
-      if (timer !== undefined) clearTimeout(timer);
-      if (signal && onAbort) signal.removeEventListener("abort", onAbort);
-    };
+    let settled = false;
     const promise = new Promise<T>((resolve, reject) => {
-      const fail = (cause: AppError) => {
-        if (!this.#pending.delete(key)) return;
-        cleanup();
-        reject(cause);
+      // The caller is answered once; the request stays watched until Codex
+      // answers it or its time runs out.
+      const settle = (outcome: () => void) => {
+        if (signal && onAbort) signal.removeEventListener("abort", onAbort);
+        if (settled) return;
+        settled = true;
+        outcome();
+      };
+      const answered = (outcome: () => void) => {
+        clearTimeout(timer);
+        settle(outcome);
       };
       this.#pending.set(key, {
         method,
-        resolve: (value) => {
-          cleanup();
-          const parsed = schema.safeParse(value);
-          if (parsed.success) resolve(parsed.data);
-          else reject(protocolError(method, parsed.error));
-        },
-        reject: (cause) => {
-          cleanup();
-          reject(cause);
-        },
+        resolve: (value) =>
+          answered(() => {
+            const parsed = schema.safeParse(value);
+            if (parsed.success) resolve(parsed.data);
+            else reject(protocolError(method, parsed.error));
+          }),
+        reject: (cause) => answered(() => reject(cause)),
       });
       timer = setTimeout(() => {
-        if (!this.#pending.has(key)) return;
-        fail(timeoutError());
+        if (!this.#pending.delete(key)) return;
+        settle(() => reject(timeoutError()));
         this.#onStuck?.();
       }, timeoutMs);
       if (signal) {
-        onAbort = () => {
-          if (!this.#pending.has(key)) return;
-          fail(abortedError());
-          this.#onStuck?.();
-        };
+        // A stop answers the caller now; only a request Codex never answers
+        // says the app-server is stuck, so one stop never cuts the others.
+        onAbort = () => settle(() => reject(abortedError()));
         signal.addEventListener("abort", onAbort, { once: true });
       }
     });
@@ -141,7 +140,8 @@ class RpcConnectionImpl implements RpcConnection {
       this.#send({ id, method, params });
     } catch (cause) {
       this.#pending.delete(key);
-      cleanup();
+      clearTimeout(timer);
+      if (signal && onAbort) signal.removeEventListener("abort", onAbort);
       throw cause;
     }
     return promise;

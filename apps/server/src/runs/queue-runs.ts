@@ -184,7 +184,6 @@ export async function cancel(
   finishRun(deps.db, found.job, { status: "cancelled" });
   execution.notify(found.job.workspaceId);
   ended(deps, found.job);
-  deps.onJobEnded?.(found.job);
   found.resolve();
 }
 

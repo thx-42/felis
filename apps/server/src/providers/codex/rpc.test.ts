@@ -7,7 +7,10 @@ import { createRpcConnection, type RpcHandlers } from "./rpc.ts";
 const silent = pino({ level: "silent" });
 
 /** A connection whose other end (Codex) is played by the test. */
-function connect(handlers: Partial<RpcHandlers> = {}) {
+function connect(
+  handlers: Partial<RpcHandlers> = {},
+  onStuck: () => void = () => undefined,
+) {
   const fromCodex = new PassThrough();
   const toCodex = new PassThrough();
   const sent: unknown[] = [];
@@ -24,6 +27,7 @@ function connect(handlers: Partial<RpcHandlers> = {}) {
       onNotification: handlers.onNotification ?? (() => undefined),
     },
     silent,
+    { onStuck },
   );
   const say = (message: unknown) =>
     fromCodex.write(`${JSON.stringify(message)}\n`);
@@ -92,7 +96,8 @@ test("close rejects the requests still waiting", async () => {
 });
 
 test("a request times out or aborts promptly", async () => {
-  const { rpc, say, sent } = connect();
+  let stuck = 0;
+  const { rpc, say, sent } = connect({}, () => stuck++);
   await expect(
     rpc.request("slow", {}, z.unknown(), { timeoutMs: 10 }),
   ).rejects.toMatchObject({ code: "CODEX_TIMEOUT" });
@@ -105,6 +110,8 @@ test("a request times out or aborts promptly", async () => {
   await expect(
     rpc.request("slow", {}, z.unknown(), { signal: AbortSignal.abort() }),
   ).rejects.toMatchObject({ code: "CODEX_ABORTED" });
+  // Only the timeout says the app-server is stuck; a stop does not.
+  expect(stuck).toBe(1);
   expect(sent).toHaveLength(2);
   const fresh = rpc.request("fresh", {}, z.object({ ok: z.boolean() }));
   say({ id: 3, result: { ok: true } });

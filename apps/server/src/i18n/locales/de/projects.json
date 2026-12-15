@@ -43,7 +43,7 @@
     "checkpointUnknown": "Checkpoint {{n}} existiert nicht: Wähle einen aus der Liste der Züge dieser Session.",
     "diffScope": "Unbekannter Diff-Bereich: Wähle „turn“, „uncommitted“, „commits“ oder „branch“ und eine ganze Zugnummer ab 1.",
     "sessionUncommitted": "Die Sitzung enthält nicht committete Arbeit: Der Merge würde sie zerstören. Committe sie zuerst und merge dann.",
-    "sessionWorking": "Der Agent arbeitet noch in dieser Sitzung. Warte das Ende seines Zugs ab oder stoppe ihn und merge dann.",
+    "sessionWorking": "Der Agent arbeitet noch oder wartet in dieser Sitzung auf deine Antwort. Antworte ihm oder stoppe seinen Zug und versuche es dann erneut.",
     "sessionBranchUnknown": "Der Branch {{branch}} existiert nicht: Wähle einen aus der Liste.",
     "sessionBranchCurrent": "Der Branch {{branch}} ist der des Projekts: Öffne die Unterhaltung auf dem aktuellen Branch.",
     "fileTooLarge": "Diese Datei ist zu groß, um sie im Editor zu speichern: Nur ein Teil wurde gelesen. Bearbeite sie im Terminal.",

@@ -69,7 +69,7 @@ test("an unanswered request times out and stops the hung app-server", async () =
   expect(() => process.kill(server.pid, 0)).toThrow();
 }, 30_000);
 
-test("an aborted request stops the hung app-server", async () => {
+test("an aborted request stops the app-server only once it stays hung", async () => {
   home = await mkdtemp(join(tmpdir(), "felis-codex-"));
   const server = await startAppServer({
     codexHome: home,
@@ -80,9 +80,11 @@ test("an aborted request stops the hung app-server", async () => {
   const controller = new AbortController();
   const waiting = server.rpc.request("never/answers", {}, z.unknown(), {
     signal: controller.signal,
+    timeoutMs: 200,
   });
   controller.abort();
   await expect(waiting).rejects.toMatchObject({ code: "CODEX_ABORTED" });
+  expect(() => process.kill(server.pid, 0)).not.toThrow();
   await server.exited;
   expect(() => process.kill(server.pid, 0)).toThrow();
 }, 30_000);
