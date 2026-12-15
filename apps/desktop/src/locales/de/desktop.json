@@ -117,6 +117,21 @@
     "docs": "Felis-Dokumentation",
     "openFolder": "Ordner öffnen…"
   },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Felis klicken und tippen lassen",
+      "screen": "Felis den Bildschirm sehen lassen"
+    },
+    "find": {
+      "accessibility": "Schalte in der Liste „Bedienungshilfen“ den Schalter neben Felis ein.",
+      "screen": "Schalte in der Liste „Bildschirmaufnahme“ den Schalter neben Felis ein."
+    },
+    "missing": "Felis fehlt? Zieh dieses Symbol in die Liste.",
+    "dragMe": "Felis",
+    "relaunch": "Bestätige danach, wenn macOS anbietet, Felis zu beenden und neu zu öffnen.",
+    "done": "Erlaubt.",
+    "close": "Schließen"
+  },
   "panel": {
     "signedOut": "Instanz verbinden",
     "signedOutHint": "Öffne Felis und melde dich an: Das Panel zeigt dann deine Agenten.",

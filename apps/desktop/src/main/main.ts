@@ -6,6 +6,8 @@ import type { Actions } from "./actions.ts";
 import { installAppMenu } from "./app-menu.ts";
 import { AppWindow } from "./app-window.ts";
 import { HostScreen } from "./host/host-screen.ts";
+import { macLocale } from "./host/host-windows.ts";
+import { PermissionGuide } from "./host/permission-guide.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
@@ -32,11 +34,18 @@ function installMacFeatures(
   cipher: Cipher,
 ) {
   const page = view.instance.webContents;
+  const guide = new PermissionGuide();
   const screen = new HostScreen(
-    () => app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
+    macLocale,
+    guide,
     join(app.getPath("userData"), "screen-sessions.json"),
   );
-  const thisMac = new ThisMacController(page, () => shell.signed, screen);
+  const thisMac = new ThisMacController(
+    page,
+    () => shell.signed,
+    screen,
+    guide,
+  );
   thisMac.install();
   const voice = new VoiceController(page, () => shell.signed);
   /** Whether the instance shown is this Mac's own. */
@@ -125,7 +134,7 @@ async function resume({
 
 async function start(): Promise<void> {
   const works = await watchFirstStart();
-  await setUpI18n(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
+  await setUpI18n(macLocale());
   const cipher = {
     encrypt: (plain: string) => safeStorage.encryptString(plain),
     decrypt: (sealed: Buffer) => safeStorage.decryptString(sealed),

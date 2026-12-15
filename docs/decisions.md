@@ -3746,3 +3746,23 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
 - `AGENTS.md` reste la seule source des règles : Codex et Antigravity le lisent nativement,
   `CLAUDE.md` l'importe, `GEMINI.md` y renvoie. Les fichiers propres à un outil n'ajoutent que
   ce qui lui est propre.
+
+## D-255 — Guide des autorisations de macOS (2026-12-15)
+
+Demande de Teo : pour le pilotage de l’écran, Felis n’apparaissait pas dans les listes
+Accessibilité et Enregistrement de l’écran des Réglages Système ; il fallait le chercher.
+
+- « Autoriser » (Réglages › Ce Mac) demande d’abord l’autorisation à macOS
+  (`isTrustedAccessibilityClient(true)`, une capture d’écran d’un pixel) : macOS inscrit alors
+  Felis dans la liste, désactivé. Puis la sous-fenêtre des Réglages s’ouvre.
+- Une petite fenêtre flottante, centrée au-dessus du Dock, dit quel interrupteur activer et porte l’icône de
+  l’app à faire glisser dans la liste si Felis n’y est toujours pas (`webContents.startDrag` du
+  paquet `.app` lui-même). Elle vérifie chaque seconde, affiche « C’est autorisé », puis se ferme
+  et rafraîchit Ce Mac. Elle abandonne au bout de dix minutes.
+- Quand une personne accepte qu’un agent utilise l’écran et qu’une autorisation manque, le guide
+  s’ouvre de lui-même : Accessibilité d’abord, puis Enregistrement de l’écran (qui demande de
+  relancer l’app). La session ne démarre que si les deux droits sont accordés dans les deux
+  minutes de la demande, consentement compris. Fermer ou remplacer le guide annule la demande.
+- Micro : macOS pose la question lui-même (`askForMediaAccess`) ; les Réglages ne s’ouvrent
+  qu’après un refus.
+- Aucune dépendance ajoutée.

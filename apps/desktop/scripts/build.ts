@@ -51,6 +51,11 @@ await Promise.all([
   }),
   build({
     ...node,
+    entryPoints: [source("preload/guide.ts")],
+    outfile: out("guide.cjs"),
+  }),
+  build({
+    ...node,
     entryPoints: [source("preload/strip.ts")],
     outfile: out("strip.cjs"),
   }),
@@ -103,6 +108,11 @@ await Promise.all([
   }),
   build({
     ...page,
+    entryPoints: [source("renderer/guide.ts")],
+    outfile: out("guide-page.js"),
+  }),
+  build({
+    ...page,
     entryPoints: [source("renderer/panel-off.ts")],
     outfile: out("panel-off-page.js"),
   }),
@@ -113,8 +123,12 @@ await Promise.all([
   }),
 ]);
 
-// The web app's dither masks, for the launcher's side panel.
-for (const name of ["fade-corner-480.png", "fade-radial-480.png"]) {
+// The web app's dither masks, for the launcher's side panel and the permission guide.
+for (const name of [
+  "fade-corner-480.png",
+  "fade-radial-480.png",
+  "fade-down-160.png",
+]) {
   await copyFile(
     join(root, "..", "web", "src", "theme", "dither", name),
     out(name),

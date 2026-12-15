@@ -13,20 +13,12 @@ import { handleBridge, type Signed } from "./bridge-handler.ts";
 import { ChosenFolders } from "./chosen-folders.ts";
 import { hostReplyTo } from "./host/host-requests.ts";
 import type { HostScreen } from "./host/host-screen.ts";
+import type { PermissionGuide } from "./host/permission-guide.ts";
 import { LinkError, linkMac, loadLink, macDir, macFiles } from "./mac-link.ts";
 import { NodeService } from "./node-service.ts";
 
 const idSchema = z.string().min(1).max(100);
 const permissionSchema = z.enum(["microphone", "screen", "accessibility"]);
-/** Where System Settings grants each permission. */
-const settingsPane = {
-  microphone:
-    "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone",
-  screen:
-    "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture",
-  accessibility:
-    "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
-} as const;
 
 /**
  * Réglages › Ce Mac, on the Mac's side (D-196): the page asks, this answers
@@ -37,6 +29,7 @@ export class ThisMacController {
   readonly #signed: () => Signed | undefined;
   readonly #node: NodeService;
   readonly #screen: HostScreen;
+  readonly #guide: PermissionGuide;
   #folders: ChosenFolders | undefined;
   #machineId: string | null = null;
 
@@ -44,6 +37,7 @@ export class ThisMacController {
     page: WebContents,
     signed: () => Signed | undefined,
     screen: HostScreen,
+    guide: PermissionGuide,
   ) {
     this.#page = page;
     this.#signed = signed;
@@ -53,6 +47,8 @@ export class ThisMacController {
       (message) => hostReplyTo(screen, message),
     );
     screen.onChange = () => void this.#changed();
+    this.#guide = guide;
+    guide.onGranted = () => void this.#changed();
   }
 
   /**
@@ -75,6 +71,7 @@ export class ThisMacController {
   }
 
   close(): void {
+    this.#guide.close();
     this.#node.stop();
     this.#folders = undefined;
     this.#machineId = null;
@@ -103,7 +100,7 @@ export class ThisMacController {
       return this.#changed();
     });
     this.#handle(bridgeChannels.permission, async (kind) => {
-      await shell.openExternal(settingsPane[permissionSchema.parse(kind)]);
+      await this.#guide.open(permissionSchema.parse(kind));
     });
     this.#handle(bridgeChannels.show, async (projectId) => {
       const path = await this.#need().pathOf(idSchema.parse(projectId));
