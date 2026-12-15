@@ -3696,8 +3696,9 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   de la barre des menus a trois humeurs : immobile, il se balance et regarde à gauche et à droite
   (300 ms par image) quand des agents travaillent, il saute avec un point d’exclamation (260 ms)
   tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
-- **Dock** : l’icône du Dock n’existe que tant que la fenêtre principale est ouverte (ou réduite) ;
-  fermée, felis reste seul dans la barre des menus.
 - **Dock et panneau** : `setVisibleOnAllWorkspaces(…, visibleOnFullScreen)` fait passer l’app en
   « UIElement » (plus d’icône dans le Dock, fenêtre principale impossible à déplacer) ; le panneau
   le demande avec `skipTransformProcessType: true`.
+  Cacher puis remontrer l’icône du Dock (`app.dock.hide()` / `show()`) fait le même changement de
+  type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
+  Dock tant que l’app tourne, comme avant le panneau.
