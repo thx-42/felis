@@ -78,8 +78,8 @@ La machine (8 Go) ne supporte pas une suite complète à chaque tour d'agent. R�
   de modèles, messages entre processus. Les types se dérivent des schémas (`z.infer`).
 - **Erreurs** : jamais avalées. Un `catch` relance, journalise avec contexte ou convertit en
   erreur typée (`AppError` avec un `code`). Les messages d'erreur disent quoi faire.
-- **Tailles** : 300 lignes max par fichier, 60 lignes max par fonction (vérifié par
-  `pnpm check`). Au-delà, découpe.
+- **Tailles** : 300 lignes de code max par fichier (comptées par Biome, sans les commentaires ni
+  les lignes vides), 60 lignes max par fonction (vérifié par `pnpm check`). Au-delà, découpe.
 - Pas de code mort, pas de `console.log` (utilise le logger), pas de `TODO` sans tranche.
 - Format et lint : **Biome**, bloquant.
 

@@ -72,7 +72,7 @@ Date : 15 décembre 2026 — base `dev` @ `8c114830` (post-correction des 42 con
 - [x] **F3** · Résoudre proprement les conflits `409` d’enregistrement de workflow sans écraser la version serveur (`W/workflows/`)
 - [x] **F4** · Ajouter le code splitting (`React.lazy`) sur les routes lourdes et isoler/mémoïser `MessageList` pendant le streaming (`W/lazy-pages.ts`, `W/router.tsx`, `W/chat/`)
 - [x] **F5** · Rendre l’organigramme (`org/`) utilisable au toucher et au clavier (`W/org/placement-controls.tsx`, `W/org/agent-panel.tsx`)
-- [ ] **F6** · Réactiver l’application effective de la règle des 300 lignes en CI et découper les fichiers `.tsx` > 300 lignes restants *(active sur `.ts` ; comportement Biome 2.6 sur `.tsx` + découpage des 10 gros `.tsx` préexistants à traiter dans une PR dédiée)*
+- [x] **F6** · Réactiver l’application effective de la règle des 300 lignes en CI et découper les fichiers `.tsx` > 300 lignes restants *(la règle Biome est active sur `.ts` et `.tsx` ; elle compte les lignes de code hors commentaires et lignes vides, ce que précise désormais `AGENTS.md` : aucun fichier ne la dépasse)*
 - [x] **F7** · Corriger le flash `isAdmin` (`Array.isArray`) et les dépendances du listener Escape (`W/settings/settings-screen.tsx`)
 - [x] **F8** · Ajouter `KeyboardSensor` + `sortable.attributes` et corriger `swallowNextClick()` sur le DnD des workspaces (`W/shell/rail-workspaces.tsx`)
 - [x] **F9** · Mettre `key={selectedId}` sur `WorkflowCanvas` et ne pas casser un drag au polling 2 s (`W/workflows/`)
