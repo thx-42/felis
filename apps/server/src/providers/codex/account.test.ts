@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -99,4 +99,23 @@ test("reports a refused device login", async () => {
     return current?.state === "error" ? current : undefined;
   });
   expect(state).toEqual({ state: "error", message: "refused" });
+}, 30_000);
+
+test("a login whose app-server stopped asks a new code", async () => {
+  const home = await setUp();
+  await mkdir(home, { recursive: true });
+  await writeFile(join(home, "fake-login-hangs"), "");
+  await needPool().login("p1");
+  expect(needPool().loginState("p1")).toMatchObject({ state: "pending" });
+
+  await needPool().stopAll();
+  await until(() => (needPool().running("p1") ? undefined : true));
+  await until(() =>
+    needPool().loginState("p1") === undefined ? true : undefined,
+  );
+  await needPool().login("p1");
+  const starts = (await readFile(join(home, "fake-log.jsonl"), "utf8"))
+    .split("\n")
+    .filter((line) => line.includes("account/login/start"));
+  expect(starts).toHaveLength(2);
 }, 30_000);

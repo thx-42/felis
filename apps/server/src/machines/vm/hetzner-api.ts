@@ -15,6 +15,8 @@ export type HetznerOptions = {
   baseUrl?: string | undefined;
   /** Between two looks at a running action (an image being made). */
   pollMs?: number | undefined;
+  /** How long one call may take before it counts as unreachable. */
+  requestTimeoutMs?: number | undefined;
 };
 
 type Request = { method: string; path: string; body?: unknown };
@@ -66,6 +68,8 @@ export function caller(options: HetznerOptions) {
         ...(request.body !== undefined && {
           body: JSON.stringify(request.body),
         }),
+        // A provider that never answers must not hold the machines after it.
+        signal: AbortSignal.timeout(options.requestTimeoutMs ?? 30_000),
       });
     } catch (cause) {
       throw unreachable(cause);

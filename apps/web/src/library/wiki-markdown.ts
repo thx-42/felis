@@ -1,72 +1,9 @@
-import type { NoteLink } from "@felis/shared";
-
-const wikilinkPattern = /\[\[([^\]\n]+)\]\]/g;
-const inlineCodePattern = /(`+)[\s\S]*?\1/g;
-const fencePattern = /^\s{0,3}(`{3,}|~{3,})/;
-
-type Fence = { marker: string; length: number };
+import { linkTarget, type NoteLink, replaceWikilinks } from "@felis/shared";
 
 /** Where a rendered library link points: an existing note, or a missing one. */
 export type LibraryLink =
   | { kind: "note"; path: string }
   | { kind: "new"; target: string };
-
-function fenceAt(line: string): Fence | null {
-  const match = fencePattern.exec(line);
-  const marker = match?.[1];
-  if (!marker) return null;
-  return { marker: marker[0] ?? marker, length: marker.length };
-}
-
-function outsideInlineCode(
-  line: string,
-  transform: (text: string) => string,
-): string {
-  let output = "";
-  let cursor = 0;
-  for (const match of line.matchAll(inlineCodePattern)) {
-    output += transform(line.slice(cursor, match.index));
-    output += match[0];
-    cursor = match.index + match[0].length;
-  }
-  return output + transform(line.slice(cursor));
-}
-
-/** Applies `map` to every `[[...]]` outside code fences and inline code. */
-function mapWikilinks(
-  markdown: string,
-  map: (inner: string) => string,
-): string {
-  let fence: Fence | null = null;
-  return markdown
-    .split("\n")
-    .map((line) => {
-      const opened = fenceAt(line);
-      if (fence) {
-        if (
-          opened &&
-          opened.marker === fence.marker &&
-          opened.length >= fence.length
-        ) {
-          fence = null;
-        }
-        return line;
-      }
-      if (opened) {
-        fence = opened;
-        return line;
-      }
-      return outsideInlineCode(line, (text) =>
-        text.replace(wikilinkPattern, (_full, inner: string) => map(inner)),
-      );
-    })
-    .join("\n");
-}
-
-function targetOf(inner: string): string {
-  const withoutAlias = inner.split("|")[0] ?? "";
-  return (withoutAlias.split("#")[0] ?? "").trim();
-}
 
 function aliasOf(inner: string): string {
   const separator = inner.indexOf("|");
@@ -114,8 +51,8 @@ export function linkWikilinks(
   const resolved = new Map(
     links.map((link) => [link.target.toLowerCase(), link.path] as const),
   );
-  return mapWikilinks(body, (inner) => {
-    const target = targetOf(inner);
+  return replaceWikilinks(body, (inner) => {
+    const target = linkTarget(inner);
     if (target === "") return `[[${inner}]]`;
     const alias = aliasOf(inner) || target;
     const path = resolved.get(target.toLowerCase()) ?? null;

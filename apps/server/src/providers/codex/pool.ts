@@ -133,11 +133,16 @@ export function createCodexPool(options: PoolOptions) {
       command: options.command,
     });
     const entry: Entry = { server, listeners, users: 0 };
-    const forget = () => {
+    // A dead process is forgotten, with the login it followed: the next turn
+    // starts a new one.
+    const forget = (rpc?: RpcConnection) => {
       if (entries.get(providerId) === entry) entries.delete(providerId);
+      if (rpc) logins.ended(providerId, rpc);
     };
-    // A dead process is forgotten: the next turn starts a new one.
-    server.then((started) => started.exited.then(forget), forget);
+    server.then(
+      (started) => started.exited.then(() => forget(started.rpc)),
+      () => forget(),
+    );
     entries.set(providerId, entry);
     return entry;
   }

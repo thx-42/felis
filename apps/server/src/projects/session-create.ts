@@ -19,6 +19,7 @@ import { agentProjects } from "./agent-rights.ts";
 import { shellQuote } from "./project-clone.ts";
 import { GIT, type Link, runGit, runGitOrFail } from "./project-git-exec.ts";
 import {
+  inRepository,
   insertSession,
   sessionBranch,
   sessionOfThread,
@@ -153,6 +154,56 @@ function newThread(
   return id;
 }
 
+type Placed = {
+  id: string;
+  memberId: string;
+  branch: string | null;
+  base: string;
+  path: string;
+};
+
+/** The session's thread and row, together or not at all. */
+function recordSession(
+  db: Database,
+  who: Who,
+  input: CreateProjectSession,
+  placed: Placed,
+): string {
+  const { id, memberId, branch, base, path } = placed;
+  return db.transaction(() => {
+    // A card's session keeps the card's title; others are named by the exchange.
+    const titled = input.cardId !== undefined;
+    const created = newThread(db, who, {
+      title: input.title,
+      memberId,
+      titled,
+    });
+    insertSession(db, {
+      id,
+      projectId: who.projectId,
+      threadId: created,
+      agentMemberId: input.agentMemberId,
+      createdByMemberId: memberId,
+      branch,
+      baseBranch: base,
+      path,
+      responder: input.responder,
+      mode: input.mode ?? defaultMode(db, who.projectId),
+      cardId: input.cardId,
+      now: new Date(),
+    });
+    if (input.cardId) {
+      noteSessionOpened(db, {
+        workspaceId: who.workspaceId,
+        memberId,
+        cardId: input.cardId,
+        title: input.title,
+      });
+    }
+    return created;
+  });
+}
+
 /**
  * Opens a session (D-172): a thread of the project's room led by an agent,
  * in a worktree on a branch of its own unless it works on the current one.
@@ -195,38 +246,31 @@ export async function createSession(
       }),
     );
   }
-  const threadId = db.transaction(() => {
-    // A card's session keeps the card's title; others are named by the exchange.
-    const titled = input.cardId !== undefined;
-    const created = newThread(db, who, {
-      title: input.title,
-      memberId,
-      titled,
-    });
-    insertSession(db, {
+  let threadId: string;
+  try {
+    threadId = recordSession(db, who, input, {
       id,
-      projectId: who.projectId,
-      threadId: created,
-      agentMemberId: input.agentMemberId,
-      createdByMemberId: memberId,
+      memberId,
       branch,
-      baseBranch: base,
+      base,
       path,
-      responder: input.responder,
-      mode: input.mode ?? defaultMode(db, who.projectId),
-      cardId: input.cardId,
-      now: new Date(),
     });
-    if (input.cardId) {
-      noteSessionOpened(db, {
-        workspaceId: who.workspaceId,
-        memberId,
-        cardId: input.cardId,
-        title: input.title,
-      });
+  } catch (error) {
+    // Nothing of this try stays: its folder, and the branch it made.
+    if (branch !== null) {
+      await runGit(
+        link,
+        who.projectId,
+        [
+          `${GIT} worktree remove --force ${shellQuote(inRepository(path))}`,
+          ...(input.branch === undefined
+            ? [`${GIT} branch -D ${shellQuote(branch)}`]
+            : []),
+        ].join("; "),
+      );
     }
-    return created;
-  });
+    throw error;
+  }
   const session = sessionOfThread(db, threadId);
   if (session === undefined) throw new Error(`Session ${id} vanished`);
   return session;

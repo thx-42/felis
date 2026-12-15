@@ -110,7 +110,8 @@ function machineHours(
     const end = Math.min((run.endedAt ?? now).getTime(), month.to.getTime());
     const start = Math.max(run.startedAt.getTime(), month.from.getTime());
     const hours = Math.max(0, end - start) / hourMs;
-    const key = run.machineId ?? `gone:${run.machineName}`;
+    // One line per currency: 1 EUR and 1 USD never add up to 2 of either.
+    const key = `${run.machineId ?? `gone:${run.machineName}`}\u0000${run.currency ?? ""}`;
     const entry = byMachine.get(key) ?? {
       machineId: run.machineId,
       name: run.machineName,

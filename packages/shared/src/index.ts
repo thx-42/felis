@@ -72,3 +72,4 @@ export * from "./stats.ts";
 export * from "./text.ts";
 export * from "./upload.ts";
 export * from "./voice.ts";
+export * from "./wikilinks.ts";
