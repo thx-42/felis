@@ -2,7 +2,7 @@ import { panelSchema } from "@felis/shared";
 import type { Signed } from "../bridge-handler.ts";
 import { logger } from "../log.ts";
 
-const everyMs = 15_000;
+const everyMs = 5_000;
 
 /** How many things wait for the person, next to the menu-bar icon (D-252). */
 export function watchBadge(

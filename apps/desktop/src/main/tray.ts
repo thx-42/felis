@@ -6,6 +6,17 @@ import type { PanelWindow } from "./panel/panel-window.ts";
 
 let tray: Tray | undefined;
 
+/** How long each picture of the waiting cat stays (D-252). */
+const flickerMs = 500;
+
+function catImage(name: string) {
+  const image = nativeImage.createFromPath(
+    join(import.meta.dirname, "..", "assets", name),
+  );
+  image.setTemplateImage(true);
+  return image;
+}
+
 function shortMenu(actions: Actions, current: string | undefined): Menu {
   return Menu.buildFromTemplate([
     ...(current === undefined
@@ -44,11 +55,9 @@ export function installTray(
   host: () => string | undefined,
   panel: PanelWindow,
 ) {
-  const icon = nativeImage.createFromPath(
-    join(import.meta.dirname, "..", "assets", "trayTemplate.png"),
-  );
-  icon.setTemplateImage(true);
-  const created = new Tray(icon);
+  const calm = catImage("trayTemplate.png");
+  const alert = catImage("trayAlertTemplate.png");
+  const created = new Tray(calm);
   tray = created;
   created.setToolTip(t("tray.tooltip"));
   // Built when opened, so it always shows the current instance.
@@ -58,11 +67,30 @@ export function installTray(
   };
   created.on("click", () => panel.toggle(created.getBounds()));
   created.on("right-click", menu);
+  let flicker: NodeJS.Timeout | undefined;
+  /** The cat perks up and squints while something waits for an answer. */
+  const animate = (waiting: boolean) => {
+    if (waiting === (flicker !== undefined)) return;
+    if (!waiting) {
+      clearInterval(flicker);
+      flicker = undefined;
+      created.setImage(calm);
+      return;
+    }
+    let raised = true;
+    created.setImage(alert);
+    flicker = setInterval(() => {
+      raised = !raised;
+      created.setImage(raised ? alert : calm);
+    }, flickerMs);
+  };
   return {
     menu,
-    count: (count: number) =>
-      tray?.setTitle(count > 0 ? String(count) : "", {
+    count: (count: number) => {
+      animate(count > 0);
+      created.setTitle(count > 0 ? String(count) : "", {
         fontType: "monospacedDigit",
-      }),
+      });
+    },
   };
 }

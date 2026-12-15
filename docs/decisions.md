@@ -3691,3 +3691,7 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   cette requête ; un compte prêté « pour moi seul » ne montre rien aux autres.
 - **Rejeté** : dessiner le panneau dans l’app (deuxième interface à traduire et à tenir), et
   « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).
+- **Question en attente** : une exécution « waiting » compte, mais aussi une carte de choix laissée
+  en dernier message d’une conversation (l’exécution est alors terminée), pendant 3 jours. Tant
+  qu’une chose attend, le chat de la barre des menus alterne deux images (oreilles dressées, yeux
+  plissés) toutes les 500 ms ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
