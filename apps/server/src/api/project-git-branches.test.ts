@@ -25,13 +25,12 @@ async function twoBranches() {
   return hashes.stdout.trim().split("\n");
 }
 
-test("reads the history of every branch with parents and refs", async () => {
+test("reads history, validates and switches branches, and lists them", async () => {
   const [first, second] = await twoBranches();
 
   const log = gitLogSchema.parse(
     await (await repo.server.browser.get(`${repo.git}/log?limit=10`)).json(),
   );
-
   expect(log.truncated).toBe(false);
   expect(log.commits).toMatchObject([
     { hash: second, parents: [first], subject: "second", refs: ["feature"] },
@@ -44,10 +43,14 @@ test("reads the history of every branch with parents and refs", async () => {
       refs: ["HEAD", "main"],
     },
   ]);
-});
 
-test("lists branches, creates one and refuses an unknown one", async () => {
-  await twoBranches();
+  for (const branch of ["-x", "a..b"]) {
+    const response = await repo.server.browser.post(`${repo.git}/checkout`, {
+      branch,
+      create: true,
+    });
+    expect(response.status).toBe(400);
+  }
 
   const created = await repo.server.browser.post(`${repo.git}/checkout`, {
     branch: "fix/login",
@@ -69,18 +72,6 @@ test("lists branches, creates one and refuses an unknown one", async () => {
     "fix/login",
     "main",
   ]);
-});
-
-test("refuses a branch name Git would read as an option or a range", async () => {
-  await twoBranches();
-
-  for (const branch of ["-x", "a..b"]) {
-    const response = await repo.server.browser.post(`${repo.git}/checkout`, {
-      branch,
-      create: true,
-    });
-    expect(response.status).toBe(400);
-  }
 });
 
 test("says the folder is not a repository", async () => {

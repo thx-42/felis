@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ProjectSession, SpawnerRequest } from "@felis/shared";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { runGitOrFail } from "./project-git-exec.ts";
 import { gitStage } from "./project-git-write.ts";
@@ -17,8 +17,8 @@ import {
 } from "./session-diff.ts";
 import { sessionLink } from "./session-link.ts";
 
-let root: string;
-const local = (text: string) => text.replaceAll("/workspace", root);
+let root: string | undefined;
+const local = (text: string) => text.replaceAll("/workspace", root ?? "");
 
 function run(command: string, cwd: string) {
   const done = spawnSync("bash", ["-c", command], {
@@ -77,7 +77,7 @@ const paths = async (
     .map((file) => file.path)
     .sort();
 
-beforeEach(async () => {
+async function setUpRepo(): Promise<void> {
   root = await mkdtemp(join(tmpdir(), "felis-diff-"));
   run(
     "git init -q -b main && echo one > a.txt && git add . && git commit -qm one",
@@ -92,13 +92,17 @@ beforeEach(async () => {
       base: "main",
     }),
   );
-});
+}
 
 afterEach(async () => {
-  await rm(root, { recursive: true, force: true });
+  if (!root) return;
+  const gone = root;
+  root = undefined;
+  await rm(gone, { recursive: true, force: true });
 });
 
 test("four scopes look at the last turn, what is not committed, the commits, and the whole branch", async () => {
+  await setUpRepo();
   await sh("echo two > b.txt && git add b.txt && git commit -qm two");
   await sh("echo changed > a.txt");
   await takeCheckpoint(link, session, "run-1");
@@ -117,6 +121,7 @@ test("four scopes look at the last turn, what is not committed, the commits, and
 });
 
 test("a renamed file is a deletion and an addition, with lines to show", async () => {
+  await setUpRepo();
   await sh("git mv a.txt b.txt && git commit -qm rename");
 
   const files = await sessionDiffFiles(link, session, { scope: "commits" });
@@ -135,6 +140,7 @@ test("a renamed file is a deletion and an addition, with lines to show", async (
 });
 
 test("a folder named with brackets is a path, not a pattern", async () => {
+  await setUpRepo();
   await sh(
     [
       "mkdir -p 'app/[id]' app/i app/d",
@@ -167,6 +173,7 @@ test("a folder named with brackets is a path, not a pattern", async () => {
 });
 
 test("a file's lines come back numbered for the scope asked", async () => {
+  await setUpRepo();
   await sh("printf 'one\\nmore\\n' > a.txt");
   const diff = await sessionDiffLines(link, session, {
     scope: "uncommitted",
@@ -180,6 +187,7 @@ test("a file's lines come back numbered for the scope asked", async () => {
 });
 
 test("the pull request opens on GitHub for a GitHub origin, nowhere else", async () => {
+  await setUpRepo();
   expect(await sessionPullRequestUrl(link, session)).toBeNull();
   await sh("git remote add origin git@github.com:teo/kumo-web.git");
   expect(await sessionPullRequestUrl(link, session)).toBe(
