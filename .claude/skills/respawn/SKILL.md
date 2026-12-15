@@ -52,7 +52,7 @@ Après **chaque** tâche terminée (relue, `pnpm check` vert, commitée) :
 1. Mets à jour la section « État » de `docs/tranches/<n>.md` : coche ce qui est fait, écris la
    prochaine action précise (assez pour qu'une session neuve la lance sans réfléchir), note les
    décisions prises en route (et ajoute-les à `docs/decisions.md` si elles sont importantes).
-2. Commite cette mise à jour avec la tâche (Conventional Commits, description en français), puis
+2. Commite cette mise à jour avec la tâche (Conventional Commits, en anglais), puis
    **pousse `tranche-<n>`** (`git push`) : le travail ne reste jamais seulement sur la machine.
 3. Nettoie : worktree et branche de tâche supprimés, rien de temporaire laissé (section Disque
    d'`AGENTS.md`).

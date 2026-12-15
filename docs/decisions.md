@@ -3608,6 +3608,14 @@ Les vingt constats de l’audit sont corrigés. Les choix qui changent un compor
   remplace jamais un fichier (lien physique, ou écriture exclusive sur un volume qui n’en a pas), et un ajout
   recommence si la note a été modifiée hors de felis entre-temps.
 
+## D-248 — Commits et pull requests en anglais (2026-12-15)
+
+- **Demande de Teo** : les messages de commit, les titres et descriptions de pull request et les notes de
+  version s’écrivent désormais en anglais, comme le code (D-064). La doc du dépôt reste en français.
+- Les titres de section des notes générées par `scripts/release-notes.ts` passent aussi en anglais
+  (`New`, `Changes`, `Fixes`, `Polish`, `Breaking changes`), pour ne pas mêler deux langues dans une release.
+- L’historique déjà poussé n’est pas réécrit : les anciens commits restent en français.
+
 ## D-249 — Corrections de la revue de dev du 15 décembre 2026 (2026-12-15)
 
 Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un comportement :

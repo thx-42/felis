@@ -11,18 +11,19 @@
 
 Les notes sont **générées depuis les commits de `main`** par `scripts/release-notes.ts`
 (aucune dépendance). Elles sont donc aussi bonnes que les titres de PR, d'où la règle du titre
-(`AGENTS.md`, section Git).
+(`AGENTS.md`, section Git), écrits en anglais comme tous les commits : les notes
+sont en anglais.
 
 | Section | Types de commit |
 |---|---|
-| Changements incompatibles | tout commit avec `!` |
-| Nouveautés | `feat` |
-| Modifications | `refactor`, `perf` |
-| Corrections | `fix` |
-| Ajustements | `style` |
+| Breaking changes | tout commit avec `!` |
+| New | `feat` |
+| Changes | `refactor`, `perf` |
+| Fixes | `fix` |
+| Polish | `style` |
 
 `docs`, `test`, `chore`, `build` et `ci` n'apparaissent pas : ils ne changent rien pour
-l'utilisateur. Une entrée porte sa portée en gras (`**web** : …`).
+l'utilisateur. Une entrée porte sa portée en gras (`**web**: …`).
 
 ## Publier une version
 
