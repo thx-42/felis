@@ -34,6 +34,7 @@ export class ChosenFolders {
   readonly #file: string;
   /** Picked folders waiting for their project, by ticket. */
   readonly #picked = new Map<string, string>();
+  #changes: Promise<void> = Promise.resolve();
 
   constructor(file: string) {
     this.#file = file;
@@ -54,13 +55,23 @@ export class ChosenFolders {
     const path = this.#picked.get(ticket);
     if (path === undefined) throw new FolderError("ticket");
     this.#picked.delete(ticket);
-    const folders = await this.#read();
-    await this.#write({ ...folders, [projectId]: path });
+    await this.#change((folders) => ({ ...folders, [projectId]: path }));
   }
 
-  async forget(projectId: string): Promise<void> {
-    const { [projectId]: _gone, ...rest } = await this.#read();
-    await this.#write(rest);
+  forget(projectId: string): Promise<void> {
+    return this.#change(({ [projectId]: _gone, ...rest }) => rest);
+  }
+
+  /** One change at a time: each reads what the one before it wrote. */
+  #change(
+    edit: (folders: Record<string, string>) => Record<string, string>,
+  ): Promise<void> {
+    const done = this.#changes.then(async () =>
+      this.#write(edit(await this.#read())),
+    );
+    // The caller has the failure; the next change still runs.
+    this.#changes = done.catch(() => undefined);
+    return done;
   }
 
   async pathOf(projectId: string): Promise<string | undefined> {

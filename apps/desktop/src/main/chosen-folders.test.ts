@@ -60,3 +60,20 @@ test("paths in the home folder read with ~", () => {
   expect(shownPath("/Users/teo/Code/x", "/Users/teo")).toBe("~/Code/x");
   expect(shownPath("/Volumes/Disk/x", "/Users/teo")).toBe("/Volumes/Disk/x");
 });
+
+test("attachments made at the same time all stay, even with a removal", async () => {
+  const paths = ["a", "b", "c"].map((name) => join(dir, name));
+  await Promise.all(paths.map((path) => mkdir(path)));
+  const tickets = await Promise.all(paths.map((path) => folders.pick(path)));
+  await folders.attach(tickets[2]?.ticket ?? "", "p3");
+  await Promise.all([
+    folders.attach(tickets[0]?.ticket ?? "", "p1"),
+    folders.attach(tickets[1]?.ticket ?? "", "p2"),
+    folders.forget("p3"),
+  ]);
+  const reopened = new ChosenFolders(file());
+  expect((await reopened.list()).map((entry) => entry.projectId)).toEqual([
+    "p1",
+    "p2",
+  ]);
+});

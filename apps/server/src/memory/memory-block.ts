@@ -18,12 +18,14 @@ const first = (row: MemoryRow) =>
 
 /**
  * The memories that enter a prompt: permanent and pinned ones first, then the
- * most recent, as long as the budget holds. Expired ones never do.
+ * most recent, as long as the budget holds. Expired ones never do. A memory
+ * costs its whole line as written in the prompt, id and marks included.
  */
 export function injected(
   rows: readonly MemoryRow[],
   budget: number,
   now: Date,
+  locale: Locale,
 ): { kept: MemoryRow[]; used: number } {
   const ordered = rows
     .filter((row) => !isExpired(row, now))
@@ -34,7 +36,8 @@ export function injected(
   const kept: MemoryRow[] = [];
   let used = 0;
   for (const row of ordered) {
-    const cost = tokensOf(row.text) + 4;
+    // The line and its line break.
+    const cost = tokensOf(`${line(row, locale)}\n`);
     if (used + cost > budget) continue;
     used += cost;
     kept.push(row);

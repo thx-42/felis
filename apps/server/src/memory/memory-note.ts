@@ -57,7 +57,7 @@ export function memoryBlock(
           !(stranger && row.travels) &&
           recalled(row),
       );
-      const { kept } = injected(rows, budget, now);
+      const { kept } = injected(rows, budget, now, locale);
       const left = rows.length - kept.length;
       return [
         translate(locale, title),
