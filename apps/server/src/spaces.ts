@@ -1,5 +1,5 @@
 import type { Workspace } from "@felis/shared";
-import { and, asc, eq, getTableColumns, sql } from "drizzle-orm";
+import { and, asc, eq, getTableColumns, isNotNull, sql } from "drizzle-orm";
 import { seatPersonalAgents } from "./agents/seat.ts";
 import { createGeneralRoom } from "./chat/general-room.ts";
 import type { Database } from "./db/database.ts";
@@ -48,6 +48,12 @@ export function orderWorkspaces(
   workspaceIds: readonly string[],
 ): void {
   db.transaction((tx) => {
+    if (workspaceIds.length > 0) {
+      tx.update(member)
+        .set({ position: sql`${member.position} + ${workspaceIds.length}` })
+        .where(and(eq(member.userId, userId), isNotNull(member.position)))
+        .run();
+    }
     workspaceIds.forEach((workspaceId, position) => {
       tx.update(member)
         .set({ position })

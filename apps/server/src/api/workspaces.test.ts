@@ -152,4 +152,18 @@ test("keeps the order a human gives their workspaces, new ones last", async () =
 
   const me = meSchema.parse(await (await server.browser.get("/api/me")).json());
   expect(me.workspaces.map((entry) => entry.id)).toEqual([c, a, b, d]);
+
+  const partial = await server.browser.get("/api/me/workspace-order", {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ workspaceIds: [b, a] }),
+  });
+  expect(partial.status).toBe(200);
+  const afterPartial = meSchema.parse(await partial.json());
+  expect(afterPartial.workspaces.map((entry) => entry.id)).toEqual([
+    b,
+    a,
+    c,
+    d,
+  ]);
 });

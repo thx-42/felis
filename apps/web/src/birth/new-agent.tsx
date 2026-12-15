@@ -54,14 +54,16 @@ function NewAgentDialog({
           )}
         >
           {threadId === undefined ? (
-            <div className="relative flex flex-col gap-4 overflow-y-auto px-7 py-6 max-sm:px-5">
+            <div className="relative overflow-y-auto">
               <DitherCorner />
-              <Dialog.Title className="h1">{t("agent.title")}</Dialog.Title>
-              <AgentSetup
-                workspaceId={workspaceId}
-                onBorn={(id) => onChange({ workspaceId, threadId: id })}
-                onCancel={close}
-              />
+              <div className="relative flex flex-col gap-4 px-7 py-6 max-sm:px-5">
+                <Dialog.Title className="h1">{t("agent.title")}</Dialog.Title>
+                <AgentSetup
+                  workspaceId={workspaceId}
+                  onBorn={(id) => onChange({ workspaceId, threadId: id })}
+                  onCancel={close}
+                />
+              </div>
             </div>
           ) : (
             <>

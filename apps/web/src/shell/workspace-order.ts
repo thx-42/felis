@@ -1,5 +1,6 @@
 import { type Me, meSchema } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRef } from "react";
 import { api } from "../lib/api.ts";
 
 /** The ids in `ids`, with `moved` taken out and put back where `over` is. */
@@ -16,9 +17,23 @@ export function moveId(
   return next;
 }
 
+/** Items ordered by `order`, keeping any unlisted ones after in their current order. */
+export function orderByIds<T extends { id: string }>(
+  items: readonly T[],
+  order: readonly string[],
+): T[] {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const listed = new Set(order);
+  return [
+    ...order.flatMap((id) => byId.get(id) ?? []),
+    ...items.filter((item) => !listed.has(item.id)),
+  ];
+}
+
 /** Saves the rail's order, shown at once and put back if the server refuses. */
 export function useWorkspaceOrder() {
   const queryClient = useQueryClient();
+  const latest = useRef(0);
   return useMutation({
     mutationFn: (workspaceIds: string[]) =>
       api("/api/me/workspace-order", meSchema, {
@@ -27,20 +42,24 @@ export function useWorkspaceOrder() {
       }),
     // Synchronous: awaiting here lets the tiles snap back for a frame first.
     onMutate: (workspaceIds) => {
+      const ticket = ++latest.current;
       void queryClient.cancelQueries({ queryKey: ["me"] });
       const before = queryClient.getQueryData<Me>(["me"]);
       if (before !== undefined) {
-        const byId = new Map(before.workspaces.map((ws) => [ws.id, ws]));
-        const workspaces = workspaceIds.flatMap((id) => byId.get(id) ?? []);
+        const workspaces = orderByIds(before.workspaces, workspaceIds);
         queryClient.setQueryData<Me>(["me"], { ...before, workspaces });
       }
-      return { before };
+      return { before, ticket };
     },
     onError: (_error, _ids, context) => {
-      if (context?.before !== undefined) {
+      if (context?.ticket === latest.current && context.before !== undefined) {
         queryClient.setQueryData(["me"], context.before);
       }
     },
-    onSuccess: (me) => queryClient.setQueryData(["me"], me),
+    onSuccess: (me, _ids, context) => {
+      if (context?.ticket === latest.current) {
+        queryClient.setQueryData(["me"], me);
+      }
+    },
   });
 }

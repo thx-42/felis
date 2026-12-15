@@ -12,12 +12,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
-import { type CSSProperties, type MouseEvent, useState } from "react";
+import { type CSSProperties, type MouseEvent, useRef, useState } from "react";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { cn } from "../lib/cn.ts";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 import type { RailWorkspace, WorkspaceOpener } from "./rail.tsx";
-import { moveId, useWorkspaceOrder } from "./workspace-order.ts";
+import { moveId, orderByIds, useWorkspaceOrder } from "./workspace-order.ts";
 
 export const tileClass =
   "relative grid size-[42px] place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -29,7 +29,10 @@ const plain = (event: MouseEvent) =>
 
 /** The click that ends a drag would follow the dropped tile's link: it is dropped. */
 function swallowNextClick(): void {
-  const swallow = (event: Event) => event.preventDefault();
+  const swallow = (event: Event) => {
+    event.preventDefault();
+    event.stopPropagation();
+  };
   window.addEventListener("click", swallow, { capture: true, once: true });
   setTimeout(
     () => window.removeEventListener("click", swallow, { capture: true }),
@@ -67,7 +70,9 @@ function WorkspaceTile({ workspace, active, unread, opener }: TileProps) {
         draggable={false}
         onPointerEnter={() => void opener?.prepare(workspace.id)}
         onClick={(event) => {
-          if (opener === undefined || !plain(event)) return;
+          if (event.defaultPrevented || opener === undefined || !plain(event)) {
+            return;
+          }
           event.preventDefault();
           void opener.open(workspace.id);
         }}
@@ -113,22 +118,6 @@ function WorkspaceTile({ workspace, active, unread, opener }: TileProps) {
   );
 }
 
-/** The workspaces in the order just dropped, any newcomer last. */
-function inOrder(
-  workspaces: readonly RailWorkspace[],
-  pending: readonly string[] | undefined,
-): readonly RailWorkspace[] {
-  if (pending === undefined) return workspaces;
-  const byId = new Map(
-    workspaces.map((workspace) => [workspace.id, workspace]),
-  );
-  const first = pending.flatMap((id) => byId.get(id) ?? []);
-  return [
-    ...first,
-    ...workspaces.filter((entry) => !pending.includes(entry.id)),
-  ];
-}
-
 /** The workspaces, in the order their human set by dragging them. */
 export function RailWorkspaces({
   workspaces,
@@ -149,14 +138,21 @@ export function RailWorkspaces({
   // Set in the very event of the drop: the cache would tell a frame later,
   // and the tiles would snap back before moving.
   const [pending, setPending] = useState<string[] | undefined>(undefined);
-  const shown = inOrder(workspaces, pending);
+  const latest = useRef(0);
+  const shown =
+    pending === undefined ? workspaces : orderByIds(workspaces, pending);
   const ids = shown.map((workspace) => workspace.id);
   const onDragEnd = ({ active, over }: DragEndEvent) => {
     swallowNextClick();
     if (over === null || active.id === over.id) return;
     const next = moveId(ids, String(active.id), String(over.id));
+    const ticket = ++latest.current;
     setPending(next);
-    order.mutate(next, { onSettled: () => setPending(undefined) });
+    order.mutate(next, {
+      onSettled: () => {
+        if (latest.current === ticket) setPending(undefined);
+      },
+    });
   };
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
