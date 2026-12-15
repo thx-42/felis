@@ -1,0 +1,50 @@
+import { join } from "node:path";
+import { nativeImage, type Tray } from "electron";
+
+export type CatMood = "calm" | "working" | "asking";
+
+function picture(name: string) {
+  const image = nativeImage.createFromPath(
+    join(import.meta.dirname, "..", "assets", name),
+  );
+  image.setTemplateImage(true);
+  return image;
+}
+
+export const calmCat = () => picture("trayTemplate.png");
+
+/** Pictures of `assets/<name><n>Template.png`, each shown for `ms`. */
+function sequence(name: string, count: number, ms: number) {
+  return Array.from({ length: count }, (_, n) => ({
+    image: picture(`${name}${n}Template.png`),
+    ms,
+  }));
+}
+
+/**
+ * The menu-bar cat's moods (D-253): still when nothing happens, it bobs and
+ * looks around while agents work, and jumps with an exclamation mark while a
+ * question waits.
+ */
+export function catPlayer(tray: Tray) {
+  const calm = calmCat();
+  const frames = {
+    working: sequence("trayWork", 4, 300),
+    asking: sequence("trayAsk", 2, 260),
+  };
+  let mood: CatMood = "calm";
+  let timer: NodeJS.Timeout | undefined;
+  const play = (list: typeof frames.working, at: number) => {
+    const frame = list[at % list.length];
+    if (frame === undefined) return;
+    tray.setImage(frame.image);
+    timer = setTimeout(() => play(list, at + 1), frame.ms);
+  };
+  return (next: CatMood) => {
+    if (next === mood) return;
+    mood = next;
+    clearTimeout(timer);
+    if (next === "calm") tray.setImage(calm);
+    else play(frames[next], 0);
+  };
+}

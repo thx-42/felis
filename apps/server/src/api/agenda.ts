@@ -13,7 +13,7 @@ import { agendaItems } from "../proactive/agenda.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 
 /** The heartbeats of the workspace's agents that have one on the schedule. */
-async function heartbeats(db: Database, workspaceId: string) {
+export async function heartbeats(db: Database, workspaceId: string) {
   const ids = db
     .select({ refId: schedule.refId })
     .from(schedule)

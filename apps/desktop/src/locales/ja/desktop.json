@@ -116,5 +116,12 @@
     "front": "すべてを前面に移動",
     "docs": "Felis ドキュメント",
     "openFolder": "フォルダーを開く…"
+  },
+  "panel": {
+    "signedOut": "インスタンスに接続",
+    "signedOutHint": "Felis を開いてサインインすると、このパネルにエージェントが表示されます。",
+    "unreachable": "パネルを表示できません",
+    "unreachableHint": "{{host}} が応答しないか、Felis のバージョンが古すぎます。サーバーが動いていれば、エージェントは作業を続けます。",
+    "retry": "再試行"
   }
 }
