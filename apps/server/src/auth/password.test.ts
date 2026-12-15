@@ -32,7 +32,11 @@ afterEach(async () => {
   await testDb.cleanup();
 });
 
-const browser = () => createBrowser(app, origin);
+let nextAddress = 1;
+const browser = () =>
+  createBrowser(app, origin, {
+    "x-forwarded-for": `198.51.101.${nextAddress++}`,
+  });
 
 async function contextFor(b: Browser, path: string, body: object) {
   const response = await b.post(path, body);

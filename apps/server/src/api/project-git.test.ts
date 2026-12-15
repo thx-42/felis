@@ -43,11 +43,20 @@ test("reads modified, untracked and renamed files with their branch", async () =
   expect(status.files).toHaveLength(3);
 });
 
-test("commits a message full of shell characters as it was written", async () => {
+test("unstages, refuses an empty commit, and commits shell characters verbatim", async () => {
   const message = `Fix 'quotes' "and" $(rm -rf /) \`touch pwned\`\n\nbody`;
   await writeFile(join(repo.dir, "a.ts"), "two\n");
   await repo.server.browser.post(`${repo.git}/stage`, { paths: ["a.ts"] });
+  await repo.server.browser.post(`${repo.git}/unstage`, { paths: ["a.ts"] });
 
+  const empty = await repo.server.browser.post(`${repo.git}/commit`, {
+    message: "nothing",
+  });
+  expect(empty.status).toBe(409);
+  expect(await empty.json()).toMatchObject({ code: "GIT_NOTHING_TO_COMMIT" });
+  expect(await readFile(join(repo.dir, "a.ts"), "utf8")).toBe("two\n");
+
+  await repo.server.browser.post(`${repo.git}/stage`, { paths: ["a.ts"] });
   const response = await repo.server.browser.post(`${repo.git}/commit`, {
     message,
   });
@@ -65,20 +74,4 @@ test("commits a message full of shell characters as it was written", async () =>
     message,
   );
   await expect(access(join(repo.dir, "pwned"))).rejects.toThrow();
-});
-
-test("unstages a file and refuses a commit with nothing staged", async () => {
-  await writeFile(join(repo.dir, "a.ts"), "two\n");
-  await repo.server.browser.post(`${repo.git}/stage`, { paths: ["a.ts"] });
-  await repo.server.browser.post(`${repo.git}/unstage`, { paths: ["a.ts"] });
-
-  const response = await repo.server.browser.post(`${repo.git}/commit`, {
-    message: "nothing",
-  });
-
-  expect(response.status).toBe(409);
-  expect(await response.json()).toMatchObject({
-    code: "GIT_NOTHING_TO_COMMIT",
-  });
-  expect(await readFile(join(repo.dir, "a.ts"), "utf8")).toBe("two\n");
 });

@@ -42,25 +42,28 @@ async function lsp(...args: string[]) {
   return (await run).stdout;
 }
 
-test("reports a TypeScript type error", slow, async () => {
+test.concurrent("reports a TypeScript type error", slow, async () => {
   expect(await lsp("diagnostics", "src/main.ts")).toMatch(
     /src\/main\.ts:2:7 error .*number.*string/,
   );
 });
 
-test("finds a definition in another file", slow, async () => {
+test.concurrent("finds a definition in another file", slow, async () => {
   expect(await lsp("definition", "src/main.ts", "2", "23")).toContain(
     "src/math.ts:1:17  export function double(n: number) {",
   );
 });
 
-test("lists Python references and symbols", slow, async () => {
-  const references = await lsp("references", "tool.py", "1", "5");
+test.concurrent("lists Python references and symbols", slow, async () => {
+  const [references, symbols] = await Promise.all([
+    lsp("references", "tool.py", "1", "5"),
+    lsp("symbols", "tool.py"),
+  ]);
   expect(references).toContain("tool.py:4:7  print(double(2))");
-  expect(await lsp("symbols", "tool.py")).toContain("1:5 function double");
+  expect(symbols).toContain("1:5 function double");
 });
 
-test("refuses a file no language server reads", async () => {
+test.concurrent("refuses a file no language server reads", async () => {
   await expect(lsp("symbols", "notes.txt")).rejects.toMatchObject({
     code: 2,
     stderr: expect.stringContaining("Supported extensions: .ts"),

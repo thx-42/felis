@@ -17,9 +17,16 @@ type Outcome = Omit<BackendAnswer, "id">;
 type Waiting = {
   task: BackendTask;
   deadline: number;
+  minRunMs: number;
   done: (outcome: Outcome) => void;
   refuse: () => void;
   expiry?: NodeJS.Timeout;
+};
+
+export type BackendTimeouts = {
+  codeMs?: number;
+  killMs?: number;
+  waitMs?: number;
 };
 
 let child: ChildProcess | undefined;
@@ -156,7 +163,7 @@ function next(): void {
   }
   clearTimeout(first.expiry);
   const left = first.deadline - Date.now();
-  if (left < backendLimits.killMs - backendLimits.waitMs) {
+  if (left < first.minRunMs) {
     first.refuse();
     next();
     return;
@@ -187,19 +194,30 @@ function full(file: string | null): boolean {
  * sandbox without network, files nor felis: only its own database. Rejects
  * with `ARTIFACT_BUSY` when it cannot run it in time: nothing was written.
  */
-export function runBackend(task: Omit<BackendTask, "id">): Promise<Outcome> {
+export function runBackend(
+  task: Omit<BackendTask, "id">,
+  timeouts: BackendTimeouts = {},
+): Promise<Outcome> {
+  const killMs = timeouts.killMs ?? backendLimits.killMs;
+  const waitMs = timeouts.waitMs ?? backendLimits.waitMs;
+  const codeMs = timeouts.codeMs ?? task.codeMs;
   return new Promise((done, reject) => {
     if (full(task.file)) return reject(busy());
     lastId += 1;
     const entry: Waiting = {
-      task: { ...task, id: lastId },
-      deadline: Date.now() + backendLimits.killMs,
+      task: {
+        ...task,
+        ...(codeMs === undefined ? {} : { codeMs }),
+        id: lastId,
+      },
+      deadline: Date.now() + killMs,
+      minRunMs: killMs - waitMs,
       done,
       refuse: () => reject(busy()),
     };
     waiting.push(entry);
     if (running) {
-      entry.expiry = setTimeout(expire, backendLimits.waitMs, entry);
+      entry.expiry = setTimeout(expire, waitMs, entry);
       return;
     }
     clearTimeout(timer);

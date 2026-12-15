@@ -23,7 +23,7 @@
     "test:browser": "node scripts/serial.ts vitest run --config vitest.browser.config.ts",
     "test:live": "vitest run --config vitest.live.config.ts",
     "admin:recovery-link": "pnpm --filter @felis/server --silent run admin:recovery-link",
-    "check:static": "biome ci && tsc -p tsconfig.json && pnpm -r run typecheck && node scripts/licenses.ts",
+    "check:static": "node scripts/typecheck.ts --with-biome && node scripts/licenses.ts",
     "check": "node scripts/serial.ts \"pnpm run check:static && vitest run\"",
     "check:changed": "node scripts/serial.ts \"pnpm run check:static && vitest run --changed --passWithNoTests\"",
     "clean": "node scripts/clean.ts",

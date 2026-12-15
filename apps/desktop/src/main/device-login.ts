@@ -173,11 +173,14 @@ export async function waitForApproval(
   origin: string,
   code: DeviceCode,
   signal: AbortSignal,
+  immediate = false,
 ): Promise<string> {
   let interval = code.interval * 1000;
+  let first = immediate;
   const deadline = Date.now() + code.expires_in * 1000;
   while (Date.now() < deadline) {
-    await wait(Math.min(interval, deadline - Date.now()), signal);
+    if (first) first = false;
+    else await wait(Math.min(interval, deadline - Date.now()), signal);
     const left = deadline - Date.now();
     if (left <= 0) break;
     const response = await askToken(origin, code, signal, left);

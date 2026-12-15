@@ -42,6 +42,8 @@ const listing = z.record(
 
 /** True when one of an SPDX expression's choices is allowed ("A OR B"). */
 export function licenseAllowed(expression: string): boolean {
+  // Only simple alternatives are supported. Never flatten a conjunction.
+  if (/\b(?:AND|WITH)\b/.test(expression)) return false;
   const choices = expression.replace(/[()]/g, "").split(/\s+OR\s+/);
   return choices.some((choice) => allowed.has(choice.trim()));
 }
@@ -52,7 +54,7 @@ export function refused(byLicense: z.infer<typeof listing>): string[] {
     licenseAllowed(license)
       ? []
       : packages
-          .filter((pkg) => exceptions[pkg.name] === undefined)
+          .filter((pkg) => !Object.hasOwn(exceptions, pkg.name))
           .map((pkg) => `${pkg.name}@${pkg.versions.join(",")}: ${license}`),
   );
 }

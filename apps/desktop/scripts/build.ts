@@ -1,13 +1,14 @@
 // Bundles the app for Electron: the main process, the preloads and the pages' scripts.
 // Usage: node scripts/build.ts   (then `electron .` from apps/desktop)
-import { copyFile } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { type BuildOptions, build } from "esbuild";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const source = (path: string) => join(root, "src", path);
-const out = (name: string) => join(root, "dist", name);
+const outDir = join(root, "dist");
+const out = (name: string) => join(outDir, name);
 const node: BuildOptions = {
   bundle: true,
   platform: "node",
@@ -28,46 +29,22 @@ const page: BuildOptions = {
   logLevel: "warning",
 };
 
+await mkdir(outDir, { recursive: true });
 await Promise.all([
   build({
     ...node,
-    entryPoints: [source("main/main.ts")],
-    outfile: out("main.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/launcher.ts")],
-    outfile: out("launcher.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/consent.ts")],
-    outfile: out("consent.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/banner.ts")],
-    outfile: out("banner.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/guide.ts")],
-    outfile: out("guide.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/strip.ts")],
-    outfile: out("strip.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/panel.ts")],
-    outfile: out("panel.cjs"),
-  }),
-  build({
-    ...node,
-    entryPoints: [source("preload/instance.ts")],
-    outfile: out("instance.cjs"),
+    entryPoints: {
+      main: source("main/main.ts"),
+      launcher: source("preload/launcher.ts"),
+      consent: source("preload/consent.ts"),
+      banner: source("preload/banner.ts"),
+      guide: source("preload/guide.ts"),
+      strip: source("preload/strip.ts"),
+      panel: source("preload/panel.ts"),
+      instance: source("preload/instance.ts"),
+    },
+    outdir: outDir,
+    outExtension: { ".js": ".cjs" },
   }),
   // Dictation's process; sherpa-onnx is native, loaded from node_modules (D-197).
   build({
@@ -93,44 +70,22 @@ await Promise.all([
   }),
   build({
     ...page,
-    entryPoints: [source("renderer/launcher.ts")],
-    outfile: out("launcher-page.js"),
+    entryPoints: {
+      "launcher-page": source("renderer/launcher.ts"),
+      "consent-page": source("renderer/consent.ts"),
+      "banner-page": source("renderer/banner.ts"),
+      "guide-page": source("renderer/guide.ts"),
+      "panel-off-page": source("renderer/panel-off.ts"),
+      "strip-page": source("renderer/strip.ts"),
+    },
+    outdir: outDir,
   }),
-  build({
-    ...page,
-    entryPoints: [source("renderer/consent.ts")],
-    outfile: out("consent-page.js"),
-  }),
-  build({
-    ...page,
-    entryPoints: [source("renderer/banner.ts")],
-    outfile: out("banner-page.js"),
-  }),
-  build({
-    ...page,
-    entryPoints: [source("renderer/guide.ts")],
-    outfile: out("guide-page.js"),
-  }),
-  build({
-    ...page,
-    entryPoints: [source("renderer/panel-off.ts")],
-    outfile: out("panel-off-page.js"),
-  }),
-  build({
-    ...page,
-    entryPoints: [source("renderer/strip.ts")],
-    outfile: out("strip-page.js"),
-  }),
+  // The web app's dither masks, for the launcher's side panel and the permission guide.
+  ...["fade-corner-480.png", "fade-radial-480.png", "fade-down-160.png"].map(
+    (name) =>
+      copyFile(
+        join(root, "..", "web", "src", "theme", "dither", name),
+        out(name),
+      ),
+  ),
 ]);
-
-// The web app's dither masks, for the launcher's side panel and the permission guide.
-for (const name of [
-  "fade-corner-480.png",
-  "fade-radial-480.png",
-  "fade-down-160.png",
-]) {
-  await copyFile(
-    join(root, "..", "web", "src", "theme", "dither", name),
-    out(name),
-  );
-}

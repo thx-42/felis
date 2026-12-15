@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   appDatabaseFile,
+  type BackendTimeouts,
   backendExecArgv,
   dropAppData,
   runBackend,
@@ -36,19 +37,27 @@ export const spin = () => { for (;;); };
 const call = (
   name: string,
   input: unknown = null,
-  over: { dry?: boolean; migrations?: (typeof tables)[]; user?: string } = {},
+  over: {
+    dry?: boolean;
+    migrations?: (typeof tables)[];
+    user?: string;
+    timeouts?: BackendTimeouts;
+  } = {},
 ) =>
-  runBackend({
-    file: join(folder, "app.db"),
-    server: code,
-    migrations: over.migrations ?? [tables],
-    call: {
-      name,
-      input: JSON.stringify(input),
-      user: over.user === undefined ? null : { id: "u1", name: over.user },
+  runBackend(
+    {
+      file: join(folder, "app.db"),
+      server: code,
+      migrations: over.migrations ?? [tables],
+      call: {
+        name,
+        input: JSON.stringify(input),
+        user: over.user === undefined ? null : { id: "u1", name: over.user },
+      },
+      dry: over.dry ?? false,
     },
-    dry: over.dry ?? false,
-  });
+    over.timeouts,
+  );
 
 test("data stays from one call to the next, and a failed call leaves nothing", async () => {
   expect(await call("add", { title: "Pain" })).toEqual({ value: "1" });
@@ -92,11 +101,21 @@ test("a published migration cannot change; the next one can come", async () => {
   });
 });
 
+const shortTimeouts: BackendTimeouts = {
+  codeMs: 80,
+  killMs: 250,
+  waitMs: 150,
+};
+
 test("code or a query that never ends is cut, and the next call works", async () => {
-  expect((await call("spin")).error).toBeDefined();
+  expect(
+    (await call("spin", null, { timeouts: shortTimeouts })).error,
+  ).toBeDefined();
   const endless =
     "WITH RECURSIVE n(x) AS (SELECT 1 UNION ALL SELECT x + 1 FROM n) SELECT max(x) FROM n";
-  expect((await call("sql", endless)).error).toContain("in time");
+  expect(
+    (await call("sql", endless, { timeouts: shortTimeouts })).error,
+  ).toContain("in time");
   expect(await call("titles")).toEqual({ value: "[]" });
 }, 20_000);
 
@@ -177,9 +196,13 @@ test("the answer is limited in bytes, not in characters", async () => {
 
 test("a call that waited too long never runs, and another app goes first", async () => {
   const slow = Promise.allSettled(
-    Array.from({ length: 5 }, () => call("spin")),
+    Array.from({ length: 5 }, () =>
+      call("spin", null, { timeouts: shortTimeouts }),
+    ),
   );
-  const late = expect(call("add", { title: "Tard" })).rejects.toMatchObject({
+  const late = expect(
+    call("add", { title: "Tard" }, { timeouts: shortTimeouts }),
+  ).rejects.toMatchObject({
     code: "ARTIFACT_BUSY",
   });
   const other = runBackend({

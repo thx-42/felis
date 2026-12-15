@@ -31,7 +31,6 @@ import type { GitAccess } from "../projects/git-access.ts";
 import { createProjectAgents } from "../projects/project-agents.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
-import { loadVapid } from "../push/vapid.ts";
 import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
 import type { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
@@ -39,7 +38,7 @@ import { createSecretRegistry } from "../secret-registry.ts";
 import type { UpdateSource } from "../updates/source.ts";
 import { createVault } from "../vault/vault.ts";
 import type { MachineInstallDeps } from "./machines.ts";
-import { testServices } from "./testing-services.ts";
+import { fastPassword, testServices, testVapid } from "./testing-services.ts";
 
 export const testOrigin = "https://felis.example.test";
 
@@ -48,10 +47,8 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
   return createMcpAccess({ ...deps, logger, origin: testOrigin });
 }
 
-// The API fixtures all use the same test password. Only its hash is shared.
-// The auth suites exercise the complete installation and password sign-in.
+// Shared test password hash and VAPID identity; auth/push suites test directly.
 let fixtureHash: Promise<string> | undefined;
-
 // Better Auth counts two-factor attempts by client address across servers.
 let nextClient = 0;
 
@@ -162,6 +159,7 @@ function testAuth(db: Database) {
     db,
     origin: testOrigin,
     secret: randomBytes(32).toString("base64"),
+    password: fastPassword,
   });
   return { setup, auth };
 }
@@ -277,7 +275,7 @@ export async function createSignedInApp({
       machineInstall,
       pairing: devicePairing?.pairing,
       claude,
-      vapid: await loadVapid(dataDir, testOrigin),
+      vapid: await testVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),
       googleFetch,

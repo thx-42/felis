@@ -18,3 +18,13 @@ test("copyleft and unknown licenses are refused, named exceptions are not", () =
     }),
   ).toEqual(["b@2.0.0: GPL-3.0-or-later", "mystery@0.1.0: Unknown"]);
 });
+
+test("a mandatory license cannot be skipped by flattening alternatives", () => {
+  expect(licenseAllowed("(MIT OR ISC) AND GPL-3.0-only")).toBe(false);
+});
+
+test("inherited properties are not package exceptions", () => {
+  expect(
+    refused({ Unknown: [{ name: "constructor", versions: ["1"] }] }),
+  ).toEqual(["constructor@1: Unknown"]);
+});

@@ -33,8 +33,12 @@ export function createAuth(options: {
   db: Database;
   origin: string;
   secret: string;
+  password?: {
+    hash: (password: string) => Promise<string>;
+    verify: (data: { hash: string; password: string }) => Promise<boolean>;
+  };
 }) {
-  const { db, origin, secret } = options;
+  const { db, origin, secret, password } = options;
   return betterAuth({
     appName: "Felis",
     baseURL: origin,
@@ -58,6 +62,7 @@ export function createAuth(options: {
       disableSignUp: true,
       minPasswordLength: passwordLength.min,
       maxPasswordLength: passwordLength.max,
+      ...(password && { password }),
     },
     telemetry: { enabled: false },
     advanced: {

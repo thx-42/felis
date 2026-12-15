@@ -37,6 +37,8 @@ function model(readsImages: boolean) {
       }
       return {
         stream: simulateReadableStream({
+          initialDelayInMs: null,
+          chunkDelayInMs: null,
           chunks: [
             { type: "text-start" as const, id: "t" },
             { type: "text-delta" as const, id: "t", delta: "Vu." },

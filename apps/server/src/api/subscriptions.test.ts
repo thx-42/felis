@@ -9,7 +9,7 @@ import {
 import { afterEach, expect, test } from "vitest";
 import { provider, vaultSecret } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
+import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createSignedInApp } from "./testing.ts";
 
 const token = "sk-ant-oat01-test-token-abcdefghijklmnopqrstuvwxyz";
@@ -23,7 +23,7 @@ afterEach(async () => {
 });
 
 function claudeWithVerify(verify: ClaudeAccess["verify"]): ClaudeAccess {
-  return { models: claudeAccess.models, verify };
+  return { models: async () => ["sonnet", "opus", "haiku"], verify };
 }
 
 async function createWorkspace(app: App): Promise<string> {

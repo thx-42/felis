@@ -21,6 +21,7 @@ type Deps = {
   links: Pick<MachineLinks, "of">;
   processes: ProcessRelay;
   logger: Logger;
+  sessionCheckMs?: number;
 };
 
 const sizeSchema = z.object({
@@ -66,7 +67,12 @@ function terminalSession(
   };
   return {
     onOpen(_event: unknown, socket: WSContext) {
-      unwatch = closeWithSession(deps.auth, headers, socket);
+      unwatch = closeWithSession(
+        deps.auth,
+        headers,
+        socket,
+        deps.sessionCheckMs,
+      );
       const end = screenEnd(socket);
       const opened = deps.processes.open({
         output: (data) => end.send(data),

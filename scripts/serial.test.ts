@@ -8,7 +8,10 @@ import { afterEach, beforeEach, expect, test } from "vitest";
 
 const script = fileURLToPath(new URL("./serial.ts", import.meta.url));
 let cwd: string;
-const env = { ...process.env };
+const env: NodeJS.ProcessEnv = {
+  ...process.env,
+  FELIS_SERIAL_POLL_MS: "25",
+};
 delete env.FELIS_SERIAL_HELD;
 for (const key of Object.keys(env)) {
   if (key.startsWith("GIT_")) delete env[key];
@@ -46,7 +49,7 @@ test("serializes competing waiters after the lock holder crashes", async () => {
       `
       const fs = require("node:fs");
       fs.mkdirSync("running");
-      setTimeout(() => fs.rmdirSync("running"), 300);
+      setTimeout(() => fs.rmdirSync("running"), 60);
     `,
     );
     const [message] = await once(job.child.stderr, "data");
@@ -68,7 +71,7 @@ test.skipIf(process.platform === "win32")(
     const timer = setTimeout(() => process.exit(1), 10000);
     process.on("SIGTERM", () => {
       clearTimeout(timer);
-      setTimeout(() => require("node:fs").writeFileSync("result", "stopped"), 200);
+      setTimeout(() => require("node:fs").writeFileSync("result", "stopped"), 50);
     });
     process.stdout.write("ready");
   `,

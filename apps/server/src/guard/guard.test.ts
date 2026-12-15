@@ -1,17 +1,29 @@
 // The hidden guard (D-094, D-096): every use of a login kept for the agents.
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+} from "vitest";
 import { createMcpRunHarness, type McpRunHarness } from "../api/testing-mcp.ts";
 import { startMcpHttpServer } from "../mcp/testing/http-server.ts";
 
 let harness: McpRunHarness;
 let remote: Awaited<ReturnType<typeof startMcpHttpServer>>;
-beforeEach(async () => {
+beforeAll(async () => {
   remote = await startMcpHttpServer(true);
+});
+afterAll(async () => {
+  await remote.close();
+});
+beforeEach(async () => {
   harness = await createMcpRunHarness();
 });
 afterEach(async () => {
   await harness.cleanup();
-  await remote.close();
 });
 
 const web = () => ({

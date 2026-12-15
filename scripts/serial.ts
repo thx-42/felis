@@ -10,7 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const HELD = "FELIS_SERIAL_HELD";
-const POLL_MS = 2_000;
+const POLL_MS = Math.max(10, Number(process.env.FELIS_SERIAL_POLL_MS) || 2_000);
 
 function lockPath(): string {
   try {
