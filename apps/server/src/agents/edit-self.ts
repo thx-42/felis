@@ -13,6 +13,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { readRoleBook } from "../roles/role-book.ts";
+import { planningIn } from "../runs/plan.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange } from "./chief-changes.ts";
 import { seatOf } from "./seat.ts";
@@ -41,6 +42,7 @@ type Where = {
   dataDir?: string | undefined;
   workspaceId: string;
   agentMemberId: string;
+  threadId?: string | undefined;
 };
 
 function selfOf(db: Database, memberId: string) {
@@ -74,6 +76,7 @@ export async function editSelfTool(where: Where, raw: unknown) {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action: "self.edit",
+    planning: planningIn(where.db, where.threadId),
   });
   // What a visitor read here must not reshape who it is everywhere.
   const away = seatOf(where.db, where.agentMemberId)?.away ?? false;

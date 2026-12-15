@@ -9,12 +9,14 @@ import { pino } from "pino";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { WebSocket, WebSocketServer } from "ws";
 import { createScreenRelay } from "../computers/screen-relay.ts";
+import { createTestDatabase } from "../db/testing.ts";
 import { createPreview } from "./preview.ts";
 
 type Reply = { status: number; headers: IncomingHttpHeaders; body: string };
 
 const page =
   "<!doctype html><html><head><title>App</title></head><body>hi</body></html>";
+const bigPage = `<!doctype html><html><head></head><body>${"a".repeat(5 * 1024 * 1024 + 1)}</body></html>`;
 const seen: IncomingHttpHeaders[] = [];
 let upstream: Server;
 let front: Server;
@@ -22,6 +24,7 @@ let sockets: WebSocketServer;
 let upstreamPort = 0;
 let frontPort = 0;
 let preview: ReturnType<typeof createPreview>;
+let database: Awaited<ReturnType<typeof createTestDatabase>>;
 
 function listen(server: Server): Promise<number> {
   return new Promise((resolve) => {
@@ -35,9 +38,36 @@ function listen(server: Server): Promise<number> {
 function startUpstream(): Server {
   const server = createServer((req, res) => {
     seen.push(req.headers);
-    if (req.url === "/go") {
-      res.writeHead(302, { location: `http://localhost:${upstreamPort}/next` });
+    if (req.url?.startsWith("/go")) {
+      const to =
+        new URL(req.url, "http://preview.local").searchParams.get("to") ??
+        `http://localhost:${upstreamPort}/next`;
+      res.writeHead(302, { location: to });
       res.end();
+      return;
+    }
+    if (req.url === "/cookie") {
+      res.writeHead(200, {
+        "set-cookie": [
+          "session=abc; Path=/; Domain=.localhost; HttpOnly",
+          "theme=dark; Path=/; Domain=localhost",
+        ],
+      });
+      res.end("ok");
+      return;
+    }
+    if (req.url === "/big") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.end(bigPage);
+      return;
+    }
+    if (req.url === "/broken") {
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        "content-length": "1000",
+      });
+      res.write("<!doctype html><html><head></head><body>");
+      setTimeout(() => res.destroy(), 10);
       return;
     }
     res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
@@ -91,8 +121,7 @@ function get(path: string, host: string, cookie?: string): Promise<Reply> {
   });
 }
 
-/** Opens a preview and goes through its entry address: the cookie it sets. */
-async function enter(): Promise<{ host: string; cookie: string }> {
+function openUrl(to?: string): URL {
   const opened = preview.open({
     userId: "u1",
     workspaceId: "w1",
@@ -101,6 +130,13 @@ async function enter(): Promise<{ host: string; cookie: string }> {
     port: upstreamPort,
   });
   const url = new URL(opened.url);
+  if (to !== undefined) url.searchParams.set("to", to);
+  return url;
+}
+
+/** Opens a preview and goes through its entry address: the cookie it sets. */
+async function enter(): Promise<{ host: string; cookie: string }> {
+  const url = openUrl();
   const reply = await get(`${url.pathname}${url.search}`, url.host);
   expect(reply.status).toBe(302);
   const cookie = String(reply.headers["set-cookie"]).split(";")[0] ?? "";
@@ -108,11 +144,33 @@ async function enter(): Promise<{ host: string; cookie: string }> {
 }
 
 beforeAll(async () => {
+  database = await createTestDatabase();
+  const now = new Date();
+  database.db.run(
+    `INSERT INTO user (id, display_name, email, handle, created_at, updated_at)
+     VALUES ('u1', 'Teo', 'u1@users.felis.invalid', 'teo', ${now.getTime()}, ${now.getTime()})`,
+  );
+  database.db.run(
+    `INSERT INTO workspace (id, name, icon, locale, timezone, created_at)
+     VALUES ('w1', 'Maison', 'M', 'fr', 'Europe/Paris', ${now.getTime()})`,
+  );
+  database.db.run(
+    `INSERT INTO machine (id, name, kind, state, created_at, updated_at)
+     VALUES ('m1', 'local', 'local', 'online', ${now.getTime()}, ${now.getTime()})`,
+  );
+  database.db.run(
+    `INSERT INTO member (id, workspace_id, user_id, role) VALUES ('mem1', 'w1', 'u1', 'owner')`,
+  );
+  database.db.run(
+    `INSERT INTO project (id, workspace_id, machine_id, name, source, size, cpus, memory_bytes, disk_bytes, variables, state, created_at, updated_at)
+     VALUES ('p1', 'w1', 'm1', 'kumo', '{"kind":"empty"}', 'small', 1, 1000, 1000, '{}', 'running', ${now.getTime()}, ${now.getTime()})`,
+  );
   upstream = startUpstream();
   upstreamPort = await listen(upstream);
   front = createServer((_req, res) => res.end("felis"));
   frontPort = await listen(front);
   preview = createPreview({
+    db: database.db,
     links,
     relay,
     logger: pino({ level: "silent" }),
@@ -123,10 +181,11 @@ beforeAll(async () => {
   preview.attach(front);
 });
 
-afterAll(() => {
+afterAll(async () => {
   sockets.close();
   upstream.close();
   front.close();
+  await database.cleanup();
 });
 
 describe("project preview", () => {
@@ -186,6 +245,47 @@ describe("project preview", () => {
     socket.close();
     expect(answer).toBe("echo ping");
     expect(seen.at(-1)?.origin).toBe(`http://localhost:${upstreamPort}`);
+  });
+});
+
+describe("project preview protections", () => {
+  it("strips Domain from relayed cookies and refuses foreign redirects", async () => {
+    const { host, cookie } = await enter();
+    const cookies = await get("/cookie", host, cookie);
+    expect(cookies.headers["set-cookie"]).toEqual([
+      "session=abc; Path=/; HttpOnly",
+      "theme=dark; Path=/",
+    ]);
+    const bad = openUrl("/\\evil.example");
+    const redirect = await get(`${bad.pathname}${bad.search}`, bad.host);
+    expect(redirect.status).toBe(302);
+    expect(redirect.headers.location).toBe("/");
+    const good = openUrl("/next?ok=1");
+    const safe = await get(`${good.pathname}${good.search}`, good.host);
+    expect(safe.status).toBe(302);
+    expect(safe.headers.location).toBe("/next?ok=1");
+  });
+
+  it("handles oversized and broken HTML responses", async () => {
+    const { host, cookie } = await enter();
+    const big = await get("/big", host, cookie);
+    expect(big.status).toBe(200);
+    expect(big.body).not.toContain("/__felis/bridge.js");
+    expect(big.body.length).toBeGreaterThan(5 * 1024 * 1024);
+    expect((await get("/broken", host, cookie)).status).toBe(502);
+  });
+
+  it("stops serving a preview as soon as the member is removed", async () => {
+    const { host, cookie } = await enter();
+    expect((await get("/", host, cookie)).status).toBe(200);
+    database.db.run("DELETE FROM member WHERE id = 'mem1'");
+    try {
+      expect((await get("/", host, cookie)).status).toBe(403);
+    } finally {
+      database.db.run(
+        "INSERT INTO member (id, workspace_id, user_id, role) VALUES ('mem1', 'w1', 'u1', 'owner')",
+      );
+    }
   });
 });
 

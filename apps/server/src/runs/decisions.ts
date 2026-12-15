@@ -16,7 +16,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
-import { assertUnlocked } from "../roles/role-guard.ts";
+import { assertMayChangeAgent, assertUnlocked } from "../roles/role-guard.ts";
 import { execute } from "./actions.ts";
 import type { ExecuteDeps } from "./execute.ts";
 import { jobOf } from "./job.ts";
@@ -131,11 +131,18 @@ async function grantTool(
 /** Records "always" and returns the waiting calls it answers. */
 async function grantAlways(
   db: Database,
-  job: { runId: string; agentMemberId: string; workspaceId: string },
-  row: { toolName: string; inputJson: unknown },
+  input: {
+    userId: string;
+    job: { runId: string; agentMemberId: string; workspaceId: string };
+    row: { toolName: string; inputJson: unknown };
+  },
 ) {
+  const { userId, job, row } = input;
   // "Always" changes the agent: a locked team takes one yes at a time.
   assertUnlocked(db, job.workspaceId, job.agentMemberId);
+  const seat = seatOf(db, job.agentMemberId);
+  if (!seat) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
+  assertMayChangeAgent(db, userId, seat.agentId);
   const pending = pendingOf(db, job.runId);
   if (isMcpToolName(row.toolName)) {
     await grantTool(db, job, row);
@@ -171,7 +178,9 @@ export async function decide(
     throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
   }
   const targets =
-    decision === "always" ? await grantAlways(db, job, row) : [row];
+    decision === "always"
+      ? await grantAlways(db, { userId: input.userId, job, row })
+      : [row];
   for (const target of targets) {
     const decided = decideCall(db, {
       id: target.id,

@@ -190,6 +190,33 @@ test("lists and calls tools on a remote server with a vault header", async () =>
 
     const result = await pool.callTool(target, "echo", { text: "bonjour" });
     expect(result).toEqual({ isError: false, text: "bonjour", images: [] });
+    expect(server.requests[0]?.["user-agent"]).toBe("felis");
+  } finally {
+    await pool.close();
+    await server.close();
+  }
+});
+
+test("announces itself as felis unless a header says otherwise", async () => {
+  const server = await startMcpHttpServer();
+  const pool = createMcpPool(remoteDeps(() => "Bearer secret-1"));
+  try {
+    const custom: McpTarget = {
+      ...remoteTarget("custom", server.url),
+      server: {
+        ...remoteTarget("custom", server.url).server,
+        config: {
+          kind: "remote",
+          url: server.url,
+          headers: {
+            Authorization: "{{vault:k}}",
+            "User-Agent": "my-client",
+          },
+        },
+      },
+    };
+    await pool.listTools(custom);
+    expect(server.requests[0]?.["user-agent"]).toBe("my-client");
   } finally {
     await pool.close();
     await server.close();

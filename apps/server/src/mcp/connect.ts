@@ -143,6 +143,15 @@ async function openRemoteAttempt(
   }
 }
 
+function withFelisUserAgent(
+  headers: Record<string, string>,
+): Record<string, string> {
+  const has = Object.keys(headers).some(
+    (name) => name.toLowerCase() === "user-agent",
+  );
+  return has ? headers : { ...headers, "user-agent": "felis" };
+}
+
 async function openRemote(
   target: McpTarget,
   deps: McpPoolDeps,
@@ -150,11 +159,8 @@ async function openRemote(
 ): Promise<OpenedConnection> {
   const name = target.server.name;
   const secrets = new Set<string>();
-  const headers = resolvedValues(
-    target.workspaceId,
-    config.headers,
-    deps,
-    secrets,
+  const headers = withFelisUserAgent(
+    resolvedValues(target.workspaceId, config.headers, deps, secrets),
   );
   const url = new URL(config.url);
   const authProvider = deps.authProvider?.(target.workspaceId, target.server);

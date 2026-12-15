@@ -3,6 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { pushSubscription } from "../db/schema.ts";
+import { type AddressLookup, assertEgressAllowed } from "../net/egress.ts";
 import { choiceOf } from "../presence/presence.ts";
 
 export type PushNotice = {
@@ -15,6 +16,8 @@ export type PushNotice = {
 };
 
 type SubscriptionRow = typeof pushSubscription.$inferSelect;
+
+const deliveryTimeoutMs = 15_000;
 
 /** The sanitized topic (base64url, 32 characters at most) for a notice. */
 function pushTopic(tag: string | undefined): string | undefined {
@@ -37,12 +40,17 @@ export function createPusher(deps: {
   vapid: VapidKeys;
   logger: Pick<Logger, "warn">;
   fetch?: typeof fetch;
+  lookup?: AddressLookup;
 }) {
   const send = deps.fetch ?? globalThis.fetch;
 
   async function deliver(row: SubscriptionRow, notice: PushNotice) {
     const origin = endpointOrigin(row.endpoint);
     try {
+      await assertEgressAllowed(row.endpoint, {
+        protocols: ["https:"],
+        ...(deps.lookup === undefined ? {} : { lookup: deps.lookup }),
+      });
       const topic = pushTopic(notice.tag);
       const payload = await buildPushPayload(
         {
@@ -60,7 +68,10 @@ export function createPusher(deps: {
         },
         deps.vapid,
       );
-      const response = await send(row.endpoint, payload);
+      const response = await send(row.endpoint, {
+        ...payload,
+        signal: AbortSignal.timeout(deliveryTimeoutMs),
+      });
       if (response.status === 404 || response.status === 410) {
         deps.db
           .delete(pushSubscription)

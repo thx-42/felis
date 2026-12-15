@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import {
   answerCall,
   type BridgeCall,
-  bridgeCallSchema,
+  bridgeCapabilityOf,
+  bridgeInbound,
   failureOf,
   type PageProblem,
-  pageProblemSchema,
 } from "./bridge-host.ts";
 
 /** What an artifact's page may do in its frame, as its policy says (D-120). */
@@ -49,20 +49,25 @@ export function ArtifactFrame({
 }) {
   const { t } = useTranslation("artifacts");
   const frame = useRef<HTMLIFrameElement>(null);
+  const token = useMemo(() => bridgeCapabilityOf(src), [src]);
   useEffect(() => {
     const listen = (event: MessageEvent) => {
       const page = frame.current?.contentWindow;
-      if (!page || event.source !== page) return;
-      const problem = pageProblemSchema.safeParse(event.data);
-      if (problem.success) {
-        onProblem?.(problem.data);
+      if (!page || event.source !== page || event.origin !== "null") return;
+      const inbound = bridgeInbound(event.data, token);
+      if (!inbound) return;
+      if (inbound.kind === "problem") {
+        onProblem?.(inbound.problem);
         return;
       }
-      const call = bridgeCallSchema.safeParse(event.data);
-      if (!call.success || (still && !readsOnly(call.data))) return;
+      const call = inbound.call;
+      if (still && !readsOnly(call)) return;
       const reply = (answer: { value?: unknown; error?: string }) =>
-        page.postMessage({ felis: "reply", id: call.data.id, ...answer }, "*");
-      answerCall(slug, signedIn, call.data, still).then(
+        page.postMessage(
+          { felis: "reply", token, id: call.id, ...answer },
+          "*",
+        );
+      answerCall(slug, signedIn, call, still).then(
         (value) => reply({ value }),
         (error: unknown) =>
           reply({ error: failureOf(error) || t("bridge.failed") }),
@@ -70,7 +75,7 @@ export function ArtifactFrame({
     };
     window.addEventListener("message", listen);
     return () => window.removeEventListener("message", listen);
-  }, [slug, signedIn, t, onProblem, still]);
+  }, [slug, signedIn, t, onProblem, still, token]);
   return (
     <iframe
       ref={frame}
@@ -78,12 +83,15 @@ export function ArtifactFrame({
       title={title}
       sandbox={still ? "allow-scripts" : sandboxed}
       {...(still && { tabIndex: -1 })}
-      onLoad={() =>
-        frame.current?.contentWindow?.postMessage(
-          { felis: "theme", theme: viewerTheme() },
-          "*",
-        )
-      }
+      onLoad={() => {
+        const page = frame.current?.contentWindow;
+        if (page && token !== undefined) {
+          page.postMessage(
+            { felis: "theme", token, theme: viewerTheme() },
+            "*",
+          );
+        }
+      }}
       className={`block h-full w-full border-0 bg-white ${className}`}
     />
   );

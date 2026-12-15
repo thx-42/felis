@@ -10,8 +10,9 @@ import {
   createGoogleSignIns,
   googleCallbackPath,
 } from "../proactive/google-calendar.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import type { createVault } from "../vault/vault.ts";
-import { requireMember, type SessionEnv } from "./session.ts";
+import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type Deps = {
@@ -42,7 +43,7 @@ export function googleCalendarRoutes(deps: Deps) {
       (context) => {
         const workspaceId = context.req.param("ws");
         const userId = context.var.userId;
-        requireMember(deps.db, userId, workspaceId);
+        requireRight(deps.db, userId, workspaceId, "workspace");
         const input = context.req.valid("json");
         const url = signIns.start({
           ...input,
@@ -59,7 +60,7 @@ export function googleCalendarRoutes(deps: Deps) {
       (context) => {
         const workspaceId = context.req.param("ws");
         const userId = context.var.userId;
-        requireMember(deps.db, userId, workspaceId);
+        requireRight(deps.db, userId, workspaceId, "workspace");
         const input = context.req.valid("json");
         const url = signIns.start({
           ...input,
@@ -77,11 +78,11 @@ export function googleCalendarRoutes(deps: Deps) {
           context.req.query("state") ?? "",
           context.var.userId,
         );
-        requireMember(deps.db, context.var.userId, found.workspaceId);
       } catch (error) {
         if (!(error instanceof AppError)) throw error;
         return back(context, "expired");
       }
+      requireRight(deps.db, context.var.userId, found.workspaceId, "workspace");
       const code = context.req.query("code");
       if (!code) return back(context, "refused", found.workspaceId);
       try {

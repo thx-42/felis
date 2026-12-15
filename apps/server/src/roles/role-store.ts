@@ -160,6 +160,9 @@ function changeRole(actor: Actor, roleId: string, input: UpdateRole): void {
   const { db, workspaceId, memberId } = actor;
   const { locked: _, team, rights, chiefMay, ...look } = input;
   const { book, role } = editable(actor, roleId);
+  if (chiefMay && !hasRight(book, memberId, "agents")) {
+    throw new AppError("FORBIDDEN", "api:errors.roleRightNotHeld");
+  }
   if (team === true && !role.team) becomeTeam(db, workspaceId, role, book);
   if (team === false && role.team) becomePlainRole(db, role, book);
   updateGroup(db, workspaceId, roleId, look);
@@ -241,7 +244,15 @@ export function placeAgent(
     assertMayGive(actor, memberId, input.groupId);
   } else if (input.groupId === null && old) {
     assertMayGive(actor, memberId, old.id);
-  } else assertRight(book, actor.memberId);
+  } else {
+    assertRight(book, actor.memberId);
+    const below =
+      actor.memberId !== memberId &&
+      rankOf(book, memberId) > rankOf(book, actor.memberId);
+    if (!isOwner(book, actor.memberId) && !below) {
+      throw new AppError("FORBIDDEN", "api:errors.roleNotBelow");
+    }
+  }
   setPlace(db, workspaceId, memberId, input);
 }
 

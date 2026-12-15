@@ -64,7 +64,8 @@
     "patchTwice": "The patch touches {{path}} twice: put its changes in a single section.",
     "patchMismatch": "In {{path}}, these lines of the patch were not found as they are:\n{{lines}}\nNo file was changed. Read the file again and copy the context exactly.",
     "patchUnreadable": "{{path}} is too large or not text: no file was changed; change it another way.",
-    "patchRemove": "The files are written, but removing failed: {{output}}"
+    "patchRemove": "The files are written, but removing failed: {{output}}",
+    "httpNodeBlocked": "The HTTP node's address {{url}} points to a local, private or reserved server: use a public address, then run the workflow again."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -216,6 +217,8 @@
       "noOutside": "(none)",
       "noReason": "The guard blocks this use without saying why.",
       "failed": "The guard could not check this use ({{detail}}).",
+      "truncated": "({{count}} characters omitted)",
+      "omitted": "({{count}} characters of earlier outside text omitted)",
       "refused": "Blocked by the guard: {{reason}} The human is told. Do not try again; say so in your answer.",
       "onlyTools": "Refused: a `{{vault:name}}` login is only used in a browser or MCP server tool (a login field, for instance), never in a command, a script or a file, which could reveal it.",
       "unknown": "Refused: no item of that name is given to you ({{names}}). `list_secrets` gives those you may use; otherwise, ask the human to give you one in the Vault space. To sign in to an account without its credentials, open the sign-in page in your browser and hand over to the human with `request_handover` (if you have a computer): they sign in themselves, writing nothing in the conversation, then you go on.",

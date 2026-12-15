@@ -11,21 +11,21 @@ Date : 15 décembre 2026 — base `dev` @ `8c114830` (post-correction des 42 con
 
 ## Lot 1 · Sécurité critique, secrets & permissions (priorité immédiate)
 
-- [ ] **D1** · Masquer les erreurs d’outils MCP (`SecretRegistry.mask`) avant `failCall()` (`S/runs/actions.ts`, `S/mcp/agent-access.ts`)
-- [ ] **D2** · Exiger `assertMayChangeAgent` sur l’approbation `"always"` (`S/runs/decisions.ts`)
-- [ ] **D3** · Exiger `workspace` + `assertMayChangeAgent` sur `POST /api/messages/:id/mcp-card` (`S/mcp/card-flow.ts`, `S/mcp/activate.ts`)
-- [ ] **D4** · Exiger `agents` + `assertMayChangeAgent` + `forOwner` sur `POST /api/workspaces/:ws/agent-changes/:id/:answer` (`S/api/agent-changes.ts`)
-- [ ] **D5** · Authentifier `event.origin` / capability sur le bridge d’artifact (`W/artifacts/artifact-frame.tsx`, `S/artifacts/page.ts`)
-- [ ] **D6** · Corriger les contournements du garde secret (troncature `3000`/`30000`, provenance externe complète, filtrage `message.hidden`) (`S/guard/`)
-- [ ] **D7** · Bloquer le SSRF et les redirections privées dans `http-node.ts` (`S/proactive/nodes/http-node.ts`)
-- [ ] **D8** · Lier `preApprove` Git à `{ action, host, path }` et expirer sur échec (`S/projects/git-access.ts`)
-- [ ] **D9** · Borner les coordonnées `click`/`scroll` au cadre capturé en mode `scope: "app"` (`D/main/host/input.ts`, `capture.ts`)
-- [ ] **D10** · Valider protocole + origine avant `shell.openExternal()` au device login (`D/main/device-login.ts`, `launcher-controller.ts`)
-- [ ] **D11** · Épingler `felis-computer@sha256:...` depuis le manifeste signé sur Desktop (`D/main/local-server.ts`, `update/release.ts`)
-- [ ] **D12** · Vider le cache `["safe"]` en `finally` et sur `pagehide` même si `/api/safe/lock` échoue (`W/safe/queries.ts`, `safe-page.tsx`)
-- [ ] **D15** · Propager `planning` à `authorize()` dans les 9 outils d’écriture/gestion (`S/agents/`, `roles/`, `memory/`, `library/`, `board/`, `chat/`, `artifacts/`, `skills/`)
-- [ ] **D16** · Corriger `changeRole` (`chiefMay` exige droit `agents`) et `placeAgent` (vérification de rang branche `else`) (`S/roles/role-store.ts`)
-- [ ] **D17** · Exiger le droit `workspace` sur les routes OAuth Google Calendar/Gmail (`S/api/google-calendar.ts`)
+- [x] **D1** · Masquer les erreurs d’outils MCP (`SecretRegistry.mask`) avant `failCall()` (`S/runs/actions.ts`, `S/mcp/agent-access.ts`)
+- [x] **D2** · Exiger `assertMayChangeAgent` sur l’approbation `"always"` (`S/runs/decisions.ts`)
+- [x] **D3** · Exiger `workspace` + `assertMayChangeAgent` sur `POST /api/messages/:id/mcp-card` (`S/mcp/card-flow.ts`, `S/mcp/activate.ts`)
+- [x] **D4** · Exiger `agents` + `assertMayChangeAgent` + `forOwner` sur `POST /api/workspaces/:ws/agent-changes/:id/:answer` (`S/api/agent-changes.ts`)
+- [x] **D5** · Authentifier `event.origin` / capability sur le bridge d’artifact (`W/artifacts/artifact-frame.tsx`, `S/artifacts/page.ts`)
+- [x] **D6** · Corriger les contournements du garde secret (troncature `3000`/`30000`, provenance externe complète, filtrage `message.hidden`) (`S/guard/`)
+- [x] **D7** · Bloquer le SSRF et les redirections privées dans `http-node.ts` (`S/proactive/nodes/http-node.ts`)
+- [x] **D8** · Lier `preApprove` Git à `{ action, host, path }` et expirer sur échec (`S/projects/git-access.ts`)
+- [x] **D9** · Borner les coordonnées `click`/`scroll` au cadre capturé en mode `scope: "app"` (`D/main/host/input.ts`, `capture.ts`)
+- [x] **D10** · Valider protocole + origine avant `shell.openExternal()` au device login (`D/main/device-login.ts`, `launcher-controller.ts`)
+- [x] **D11** · Épingler `felis-computer@sha256:...` depuis le manifeste signé sur Desktop (`D/main/local-server.ts`, `update/release.ts`)
+- [x] **D12** · Vider le cache `["safe"]` en `finally` et sur `pagehide` même si `/api/safe/lock` échoue (`W/safe/queries.ts`, `safe-page.tsx`)
+- [x] **D15** · Propager `planning` à `authorize()` dans les 9 outils d’écriture/gestion (`S/agents/`, `roles/`, `memory/`, `library/`, `board/`, `chat/`, `artifacts/`, `skills/`)
+- [x] **D16** · Corriger `changeRole` (`chiefMay` exige droit `agents`) et `placeAgent` (vérification de rang branche `else`) (`S/roles/role-store.ts`)
+- [x] **D17** · Exiger le droit `workspace` sur les routes OAuth Google Calendar/Gmail (`S/api/google-calendar.ts`)
 
 ---
 
@@ -54,14 +54,14 @@ Date : 15 décembre 2026 — base `dev` @ `8c114830` (post-correction des 42 con
 
 - [ ] **D13** · Épingler toutes les GitHub Actions par commit SHA complet (`.github/workflows/`)
 - [ ] **D14** · Statuer sur la licence propriétaire de `@anthropic-ai/claude-agent-sdk` (et ajouter un check licences en CI)
-- [ ] **D18** · Restreindre `--allow-fs-*` du backend artifact et révoquer jetons artifacts/preview après perte d’accès (`S/artifacts/`, `S/preview/`)
-- [ ] **D19** · Filtrer `Domain=` sur `Set-Cookie` en Preview, passer la session en `__Host-`, et bloquer `/\` dans `localPath` (`S/preview/preview-proxy.ts`, `S/auth/auth.ts`)
-- [ ] **D20** · Ajouter `ip6tables INPUT` dans `lan-guard.ts` et borner/filtrer les endpoints Push (`P/lan-guard.ts`, `S/push/pusher.ts`)
-- [ ] **D21** · Vérifier `details.requestingUrl` + `mediaTypes.length > 0` sur Desktop, encadrer le HTTP LAN, passer `server.log` en `0o600`, couvrir `will-redirect` (`D/main/`)
+- [x] **D18** · Restreindre `--allow-fs-*` du backend artifact et révoquer jetons artifacts/preview après perte d’accès (`S/artifacts/`, `S/preview/`)
+- [x] **D19** · Filtrer `Domain=` sur `Set-Cookie` en Preview, passer la session en `__Host-`, et bloquer `/\` dans `localPath` (`S/preview/preview-proxy.ts`, `S/auth/auth.ts`)
+- [ ] **D20** · Ajouter `ip6tables INPUT` dans `lan-guard.ts` et borner/filtrer les endpoints Push (`P/lan-guard.ts`, `S/push/pusher.ts`) *(Push fait ; `lan-guard.ts` en Vague 2)*
+- [x] **D21** · Vérifier `details.requestingUrl` + `mediaTypes.length > 0` sur Desktop, encadrer le HTTP LAN, passer `server.log` en `0o600`, couvrir `will-redirect` (`D/main/`) *(LAN HTTP conservé intentionnellement selon `instance-url.ts`)*
 - [ ] **D22** · Épingler les images de base Docker par digest, remplacer `npm install` dans `scripts/package-node.ts`, et documenter/traiter `MPL-2.0`/`OFL-1.1`/`CC0-1.0`
 - [ ] **E17** · Borner sorties/timeouts SSH, ajouter timeout Boat + deadline snapshot Hetzner, éviter les doublons dans `machine-tunnels.ts` (`S/machines/`)
 - [ ] **E18** · Ajouter `handshakeTimeout` sur `serverSocket`, nettoyer les processus spawner au shutdown, restaurer le tag `felis-computer` au rollback, ajouter timeout sur `app-source.ts` (`P/`, `S/updates/`)
-- [ ] **E19** · Sérialiser `local-server.ts` (start/stop/port/handshake), protéger `captureScreen()` contre crop vide, isoler génération/annulation du worker voix (`D/main/`)
+- [x] **E19** · Sérialiser `local-server.ts` (start/stop/port/handshake), protéger `captureScreen()` contre crop vide, isoler génération/annulation du worker voix (`D/main/`)
 
 ---
 

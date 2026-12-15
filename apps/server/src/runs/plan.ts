@@ -24,3 +24,11 @@ export function planning(db: Database, threadId: string): boolean {
     .get();
   return last !== undefined && isPlanRequest(last.bodyMd);
 }
+
+/** Whether a caller that may not carry a thread (direct tool tests) plans. */
+export function planningIn(
+  db: Database,
+  threadId: string | undefined,
+): boolean {
+  return threadId !== undefined && planning(db, threadId);
+}

@@ -44,7 +44,8 @@
     "envVariable": "请将 {{name}} {{help}}。",
     "keyFileUnreadable": "无法读取密钥文件 \"{{path}}\"。请从备份中恢复它。",
     "vapidFileUnreadable": "无法读取 Web Push 密钥文件 \"{{path}}\"。请从备份中恢复它，或将其删除以生成新的密钥文件。",
-    "vapidKeyFailed": "无法准备 Web Push 密钥。请确认 Node 提供 WebCrypto。"
+    "vapidKeyFailed": "无法准备 Web Push 密钥。请确认 Node 提供 WebCrypto。",
+    "pushEndpointRefused": "推送订阅地址指向本地、私有或保留的服务器：无法向该地址发送通知。"
   },
   "env": {
     "FELIS_CODEX_COMMAND": "设为 JSON 字符串数组（保留供测试使用；请留空）",

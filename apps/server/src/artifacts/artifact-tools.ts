@@ -15,6 +15,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { runText } from "../runs/journal.ts";
+import { planningIn } from "../runs/plan.ts";
 import { agentReaches, bornVisible } from "./access.ts";
 import { checkedBuild, saveBuild } from "./app/app-builds.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
@@ -260,6 +261,7 @@ export async function artifactTool(
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action: writing.includes(name) ? "artifact.write" : "artifact.read",
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow" || !handler) {
     return {

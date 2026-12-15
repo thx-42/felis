@@ -20,6 +20,13 @@ export type GitAccessAsk = {
   askedAt: Date;
 };
 
+export type GitPreApproval = {
+  projectId: string;
+  userId: string;
+  host: string;
+  path?: string | null;
+};
+
 export type GitAccess = {
   /** A container asks (from the link of `machineId`). */
   ask(machineId: string, ask: GitCredentialAsk): void;
@@ -31,8 +38,10 @@ export type GitAccess = {
     askId: string,
     decision: { allow: boolean; userId: string },
   ): Promise<void>;
-  /** The person just clicked Fetch, Pull or Push: the next ask within 60 s is allowed without asking. */
-  preApprove(projectId: string, userId: string): void;
+  /** The person just clicked Fetch, Pull or Push: the next matching ask within 60 s is allowed without asking. */
+  preApprove(approval: GitPreApproval): void;
+  /** Drops the pre-approval once the user-triggered Git command is over. */
+  revokePreApprove(projectId: string, userId: string): void;
 };
 
 /** How long a click on Fetch, Pull or Push stands for the ask that follows (D-154). */
@@ -41,6 +50,56 @@ const approvalMs = 60_000;
 const tokenUser = "x-access-token";
 
 type Waiting = { ask: GitAccessAsk; timer: ReturnType<typeof setTimeout> };
+
+type Approval = {
+  until: number;
+  userId: string;
+  host: string;
+  path: string | null;
+};
+
+function normalizeHost(host: string): string {
+  return host.trim().toLowerCase();
+}
+
+function normalizePath(path: string | null | undefined): string | null {
+  const cleaned = (path ?? "").trim().replace(/^\/+/, "");
+  return cleaned === "" ? null : cleaned;
+}
+
+function matchesApproval(
+  approval: Approval,
+  request: GitCredentialAsk,
+): boolean {
+  return (
+    approval.host === normalizeHost(request.host) &&
+    approval.path === normalizePath(request.path)
+  );
+}
+
+function approvalStore() {
+  const approvals = new Map<string, Approval>();
+  return {
+    preApprove(approval: GitPreApproval): void {
+      approvals.set(approval.projectId, {
+        until: Date.now() + approvalMs,
+        userId: approval.userId,
+        host: normalizeHost(approval.host),
+        path: normalizePath(approval.path),
+      });
+    },
+    revoke(projectId: string, userId: string): void {
+      const current = approvals.get(projectId);
+      if (current?.userId === userId) approvals.delete(projectId);
+    },
+    take(projectId: string, request: GitCredentialAsk): Approval | undefined {
+      const found = approvals.get(projectId);
+      approvals.delete(projectId);
+      if (found === undefined || found.until <= Date.now()) return undefined;
+      return matchesApproval(found, request) ? found : undefined;
+    },
+  };
+}
 
 /** A login gives its user and password; a secret is `user:token` or a token alone. */
 function credentialOf(fields: StoredFields): Credential {
@@ -147,7 +206,7 @@ export function createGitAccess(input: Deps): GitAccess {
   const { db, logger } = input;
   const timeoutMs = input.timeoutMs ?? 120_000;
   const waiting = new Map<string, Waiting>();
-  const approvals = new Map<string, { until: number; userId: string }>();
+  const approvals = approvalStore();
   const answer = answerer(input);
   const grant = granter(input, answer);
 
@@ -160,9 +219,8 @@ export function createGitAccess(input: Deps): GitAccess {
       sendLater(logger, answer(machineId, { projectId, askId }, null), context);
       return;
     }
-    const approved = approvals.get(projectId);
-    approvals.delete(projectId);
-    if (approved !== undefined && approved.until > Date.now()) {
+    const approved = approvals.take(projectId, request);
+    if (approved !== undefined) {
       sendLater(logger, grant(target, askId, approved.userId), context);
       return;
     }
@@ -206,8 +264,7 @@ export function createGitAccess(input: Deps): GitAccess {
         .map((entry) => entry.ask)
         .filter((entry) => entry.projectId === projectId)
         .sort((a, b) => a.askedAt.getTime() - b.askedAt.getTime()),
-    preApprove(projectId, userId) {
-      approvals.set(projectId, { until: Date.now() + approvalMs, userId });
-    },
+    preApprove: approvals.preApprove,
+    revokePreApprove: approvals.revoke,
   };
 }

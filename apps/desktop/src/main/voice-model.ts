@@ -144,17 +144,23 @@ export async function installModel(
   try {
     await download(source, archive, onBytes, signal);
     await mkdir(unpacked);
-    await promisify(execFile)("tar", ["-xjf", archive, "-C", unpacked]).catch(
-      (error: unknown) => {
-        throw new VoiceInstallError("extract", String(error));
-      },
-    );
+    await promisify(execFile)("tar", ["-xjf", archive, "-C", unpacked], {
+      signal,
+    }).catch((error: unknown) => {
+      throw new VoiceInstallError("extract", String(error));
+    });
     const inside = join(unpacked, source.folder);
     if (!(await readdir(inside)).includes(source.marker)) {
       throw new VoiceInstallError("extract", `${source.marker} is missing`);
     }
+    if (signal.aborted) {
+      throw new VoiceInstallError("download", "cancelled");
+    }
     await rm(join(inside, "test_wavs"), { recursive: true, force: true });
     await rm(modelDir(voiceDir, model), { recursive: true, force: true });
+    if (signal.aborted) {
+      throw new VoiceInstallError("download", "cancelled");
+    }
     await rename(inside, modelDir(voiceDir, model));
   } finally {
     await rm(archive, { force: true });

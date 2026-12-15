@@ -9,6 +9,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { readRoleBook } from "../roles/role-book.ts";
+import { planningIn } from "../runs/plan.ts";
 import { rightsOf } from "./access.ts";
 import { isRoom } from "./room-kind.ts";
 import { setRoomAccess } from "./room-settings.ts";
@@ -23,7 +24,12 @@ export const roomToolNames = [
   "set_room_access",
 ];
 
-type Where = { db: Database; workspaceId: string; agentMemberId: string };
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId?: string | undefined;
+};
 type Answer = { text: string; failed: boolean };
 type Ready = Where & { locale: Locale };
 
@@ -215,6 +221,7 @@ export function roomTool(where: Where, name: string, input: unknown): Answer {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action,
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow") return refused;
   try {

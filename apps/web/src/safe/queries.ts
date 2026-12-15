@@ -1,5 +1,6 @@
 import {
   type SafeMember,
+  type SafeState,
   type SafeUnlock,
   type SaveSafeItem,
   safeChoicesSchema,
@@ -24,6 +25,14 @@ const base = (workspaceId: string) =>
 /** Locked: nothing of the vault may stay in memory. */
 export function forgetSafe(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: ["safe"] });
+  const state = queryClient.getQueryData<SafeState>(stateKey);
+  if (state !== undefined) {
+    queryClient.setQueryData<SafeState>(stateKey, {
+      ...state,
+      unlocked: false,
+      remainingMs: null,
+    });
+  }
   void queryClient.invalidateQueries({ queryKey: stateKey });
 }
 
@@ -44,12 +53,14 @@ export function useUnlock() {
 }
 
 export async function lockSafe(queryClient: QueryClient): Promise<void> {
-  await apiVoid("/api/safe/lock", { method: "POST" });
+  // Local secrets leave before the request, even if the lock call fails.
   forgetSafe(queryClient);
+  await apiVoid("/api/safe/lock", { method: "POST" }).catch(() => undefined);
 }
 
-/** Leaving the page: the request must outlive it. */
-export function lockOnLeave(): void {
+/** Leaving the page: clear locally, and send the request that outlives it. */
+export function lockOnLeave(queryClient: QueryClient): void {
+  forgetSafe(queryClient);
   navigator.sendBeacon("/api/safe/lock");
 }
 

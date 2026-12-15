@@ -20,6 +20,7 @@ import { accountFor, speakerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { requireTurnAllowed } from "../providers/token-cap.ts";
+import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
 import { appendEvent, reportActivity } from "./journal.ts";
@@ -48,6 +49,8 @@ export type ExecuteDeps = {
   /** The linked Mac's screen; absent without a spawner (D-198). */
   mac?: MacScreen | undefined;
   vault: ReturnType<typeof createVault>;
+  /** Masks vault values before they reach a model, a journal or a log. */
+  registry: SecretRegistry;
   /** Absent in most tests: agents then have no MCP server. */
   mcp?: McpAccess | undefined;
   modelFactory: ModelFactory;

@@ -1,10 +1,18 @@
 import { execFile } from "node:child_process";
 import { createWriteStream, existsSync } from "node:fs";
-import { mkdir, readdir, rename, rm } from "node:fs/promises";
+import {
+  mkdir,
+  readdir,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
+import { z } from "zod";
 import { signedByUs } from "./update/verify.ts";
 
 /** Where a release keeps felis's server for this Mac, and our key to check it. */
@@ -14,28 +22,81 @@ export type RuntimeSource = {
   publicKey: string;
 };
 
+export type RuntimeImages = { felis: string; computer: string };
+
 export class RuntimeError extends Error {}
 
 const headers = { "user-agent": "felis-desktop" };
+const answerWithinMs = 30_000;
+const maxArchiveBytes = 2_000_000_000;
+const digest = z.string().regex(/^sha256:[0-9a-f]{64}$/);
+const imagesSchema = z.object({ felis: digest, computer: digest });
+const imagesFile = (root: string) => join(root, ".felis-images.json");
 
 /** The server's entry, inside an unpacked runtime. */
 export const serverEntry = (root: string) =>
   join(root, "apps", "server", "src", "main.ts");
+
+/** The image a signed manifest names, never a tag outside local development. */
+export function computerImage(
+  images: RuntimeImages | undefined,
+  fallback?: string,
+): string {
+  if (images !== undefined) {
+    return `ghcr.io/thx-42/felis-computer@${images.computer}`;
+  }
+  if (fallback === undefined) {
+    throw new RuntimeError("no signed manifest names the computer image");
+  }
+  return fallback;
+}
+
+export async function saveRuntimeImages(
+  root: string,
+  images: RuntimeImages,
+): Promise<void> {
+  await writeFile(imagesFile(root), JSON.stringify(images), { mode: 0o600 });
+}
+
+export async function loadRuntimeImages(
+  root: string,
+): Promise<RuntimeImages | undefined> {
+  let text: string;
+  try {
+    text = await readFile(imagesFile(root), "utf8");
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return undefined;
+    }
+    throw error;
+  }
+  return imagesSchema.parse(JSON.parse(text));
+}
 
 async function download(
   url: string,
   file: string,
   onBytes: (done: number, total: number) => void,
 ): Promise<void> {
-  const response = await fetch(url, { headers });
+  const response = await fetch(url, {
+    headers,
+    signal: AbortSignal.timeout(answerWithinMs),
+  });
   if (!response.ok || response.body === null) {
     throw new RuntimeError(`HTTP ${response.status} for ${url}`);
   }
   const total = Number(response.headers.get("content-length") ?? 0);
+  if (total > maxArchiveBytes) {
+    throw new RuntimeError(`the archive at ${url} is too large`);
+  }
   let done = 0;
   const count = new Transform({
     transform(chunk: Buffer, _encoding, next) {
       done += chunk.length;
+      if (done > maxArchiveBytes) {
+        next(new RuntimeError("the archive is too large"));
+        return;
+      }
       onBytes(done, total);
       next(null, chunk);
     },
@@ -66,7 +127,10 @@ export async function installRuntime(
   await rm(unpacking, { recursive: true, force: true });
   try {
     await download(source.archiveUrl, archive, onBytes);
-    const signature = await fetch(source.signatureUrl, { headers });
+    const signature = await fetch(source.signatureUrl, {
+      headers,
+      signal: AbortSignal.timeout(answerWithinMs),
+    });
     if (!signature.ok) {
       throw new RuntimeError(`HTTP ${signature.status} for the signature`);
     }

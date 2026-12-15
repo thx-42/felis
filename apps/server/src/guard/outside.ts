@@ -22,6 +22,12 @@ export function readsOutside(name: string): boolean {
       "read_goal",
       "read_note",
       "search_library",
+      "read_artifact",
+      "list_artifacts",
+      "read_workflow",
+      "list_workflows",
+      "use_skill",
+      "list_skills",
     ].includes(name)
   );
 }

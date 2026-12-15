@@ -14,8 +14,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
+  computerImage,
   installRuntime,
+  loadRuntimeImages,
   removeOtherRuntimes,
+  saveRuntimeImages,
   serverEntry,
 } from "./local-runtime.ts";
 import { sha256Of } from "./update/verify.ts";
@@ -100,4 +103,22 @@ test("an archive signed by another key is refused and nothing is kept", async ()
     installRuntime(runtimes, "1.3.0", source("theirs.sig"), () => undefined),
   ).rejects.toThrow("not signed by felis");
   expect(await readdir(runtimes)).toEqual([]);
+});
+
+test("a signed digest pins the computer image, with a fallback only in development", async () => {
+  const images = {
+    felis: `sha256:${"a".repeat(64)}`,
+    computer: `sha256:${"b".repeat(64)}`,
+  };
+  const root = join(dir, "runtime");
+  await mkdir(root, { recursive: true });
+  await saveRuntimeImages(root, images);
+  expect(await loadRuntimeImages(root)).toEqual(images);
+  expect(computerImage(images)).toBe(
+    `ghcr.io/thx-42/felis-computer@${images.computer}`,
+  );
+  expect(computerImage(undefined, "ghcr.io/thx-42/felis-computer:latest")).toBe(
+    "ghcr.io/thx-42/felis-computer:latest",
+  );
+  expect(() => computerImage(undefined)).toThrow("signed manifest");
 });

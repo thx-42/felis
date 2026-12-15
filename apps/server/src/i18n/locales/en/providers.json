@@ -20,6 +20,7 @@
     "private": "{{owner}} keeps this {{provider}} account to themselves. Connect yours in My space, Providers."
   },
   "prompts": {
-    "replyOk": "Reply only: ok"
+    "replyOk": "Reply only: ok",
+    "accessCheck": "You are felis, an agent. Only answer the instruction you receive."
   }
 }

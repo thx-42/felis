@@ -1,6 +1,8 @@
 import { type ChildProcess, fork } from "node:child_process";
+import { existsSync, realpathSync } from "node:fs";
 import { mkdir, readdir, rm } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { artifact } from "../../db/artifact-schema.ts";
 import type { Database } from "../../db/database.ts";
 import { AppError } from "../../errors.ts";
@@ -54,18 +56,70 @@ function stop(reason: string): void {
   finish({ error: reason });
 }
 
-function started(): ChildProcess {
+const backendDir = dirname(fileURLToPath(import.meta.url));
+
+function realPath(path: string): string {
+  try {
+    return realpathSync(path);
+  } catch {
+    // A missing path is not granted; the runtime will say so.
+    return path;
+  }
+}
+
+/** The project's installed modules, which hold the sandbox runtime. */
+function dependencyRoots(): string[] {
+  const roots: string[] = [];
+  let dir = backendDir;
+  for (;;) {
+    const modules = join(dir, "node_modules");
+    if (existsSync(modules)) roots.push(modules);
+    const parent = dirname(dir);
+    if (parent === dir) return roots;
+    dir = parent;
+  }
+}
+
+/**
+ * The exact file-system grants of the sandbox: its own script and runtime,
+ * and the one app's data directory, writable. Never the whole machine.
+ */
+export function backendExecArgv(file: string | null): string[] {
+  const reads = new Set<string>();
+  const writes = new Set<string>();
+  for (const path of [backendDir, realPath(backendDir)]) reads.add(path);
+  for (const root of dependencyRoots()) {
+    reads.add(root);
+    reads.add(realPath(root));
+  }
+  if (file !== null) {
+    const folder = dirname(file);
+    for (const path of [folder, realPath(folder)]) {
+      reads.add(path);
+      writes.add(path);
+    }
+  }
+  return [
+    "--permission",
+    ...[...reads].map((path) => `--allow-fs-read=${path}`),
+    ...[...writes].map((path) => `--allow-fs-write=${path}`),
+    "--disable-warning=ExperimentalWarning",
+  ];
+}
+
+/** The data folder the current process may write, when it has one. */
+let grantedFolder: string | null = null;
+
+function started(task: BackendTask): ChildProcess {
+  const folder = task.file === null ? null : dirname(task.file);
+  // Another app's folder needs another grant: the idle process starts over.
+  if (child && folder !== null && grantedFolder !== folder) drop();
   if (child) return child;
   const fresh = fork(new URL("./backend-process.ts", import.meta.url), {
     // Nothing of the server's environment is in reach, even of felis's code,
     // and the process can neither open a connection nor start another one.
     env: {},
-    execArgv: [
-      "--permission",
-      "--allow-fs-read=*",
-      "--allow-fs-write=*",
-      "--disable-warning=ExperimentalWarning",
-    ],
+    execArgv: backendExecArgv(task.file),
     stdio: ["ignore", "ignore", "ignore", "ipc"],
   });
   fresh.unref();
@@ -80,6 +134,7 @@ function started(): ChildProcess {
     if (running) finish({ error: `server.ts stopped (${code})` });
   });
   child = fresh;
+  grantedFolder = folder;
   return fresh;
 }
 
@@ -110,7 +165,7 @@ function next(): void {
   lastFile = first.task.file;
   // A query that never ends blocks the whole process: it goes with it.
   timer = setTimeout(() => stop("server.ts did not answer in time"), left);
-  started().send(first.task);
+  started(first.task).send(first.task);
 }
 
 /** A call that waited too long leaves the queue, never to run. */

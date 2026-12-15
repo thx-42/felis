@@ -20,6 +20,7 @@
     "private": "{{owner}} garde ce compte {{provider}} pour soi. Connecte le tien dans Mon espace, Fournisseurs."
   },
   "prompts": {
-    "replyOk": "Réponds seulement : ok"
+    "replyOk": "Réponds seulement : ok",
+    "accessCheck": "Tu es felis, un agent. Ne réponds qu'à la consigne reçue."
   }
 }

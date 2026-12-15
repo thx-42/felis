@@ -64,7 +64,8 @@
     "patchTwice": "Le correctif touche deux fois {{path}} : regroupe ses changements dans une seule section.",
     "patchMismatch": "Dans {{path}}, ces lignes du correctif n’ont pas été trouvées telles quelles :\n{{lines}}\nAucun fichier n’a été changé. Relis le fichier et recopie le contexte exactement.",
     "patchUnreadable": "{{path}} est trop gros ou n’est pas du texte : aucun fichier n’a été changé ; modifie-le autrement.",
-    "patchRemove": "Les fichiers sont écrits, mais la suppression a échoué : {{output}}"
+    "patchRemove": "Les fichiers sont écrits, mais la suppression a échoué : {{output}}",
+    "httpNodeBlocked": "L’adresse {{url}} d’un nœud HTTP mène à un serveur local, privé ou réservé : choisis une adresse publique, puis relance le workflow."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -216,6 +217,8 @@
       "noOutside": "(aucun)",
       "noReason": "Le garde bloque cet usage sans dire pourquoi.",
       "failed": "Le garde n’a pas pu vérifier cet usage ({{detail}}).",
+      "truncated": "({{count}} caractères omis)",
+      "omitted": "({{count}} caractères de textes extérieurs plus anciens omis)",
       "refused": "Bloqué par le garde : {{reason}} L’humain est prévenu. Ne réessaie pas ; dis-le dans ta réponse.",
       "onlyTools": "Refusé : un identifiant `{{vault:nom}}` ne s’utilise que dans un outil du navigateur ou d’un serveur MCP (par exemple un champ de connexion), jamais dans une commande, un script ou un fichier, qui pourraient le révéler.",
       "unknown": "Refusé : aucun élément de ce nom ne t’est confié ({{names}}). `list_secrets` donne ceux que tu peux utiliser ; sinon, demande à l’humain de t’en confier un dans l’espace Coffre-fort. Pour te connecter à un compte sans ses identifiants, ouvre la page de connexion dans ton navigateur et passe la main à l’humain avec `request_handover` (si tu as un ordinateur) : il se connecte lui-même, sans rien écrire dans la conversation, puis tu continues.",

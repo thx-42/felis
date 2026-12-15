@@ -10,7 +10,10 @@ export function useInstance(next: Current): void {
   current = next;
 }
 
-/** Same scheme, host and port as the instance: nothing else gets the token. */
+/**
+ * Same scheme, host and port as the instance: nothing else gets the token.
+ * Plain http stays intentional for a LAN instance (instance-url.ts, D-194).
+ */
 export function isInstanceUrl(url: string): boolean {
   if (current === undefined) return false;
   try {
@@ -50,32 +53,36 @@ export function prepareSession(session: Session): void {
   ]);
   // The microphone, for dictation only: never the camera (D-197).
   session.setPermissionRequestHandler(
-    (contents, permission, callback, details) => {
+    (_contents, permission, callback, details) => {
+      const types = "mediaTypes" in details ? details.mediaTypes : undefined;
       const audioOnly =
         permission === "media" &&
-        "mediaTypes" in details &&
-        (details.mediaTypes ?? []).every((type) => type === "audio");
-      callback(
-        (allowed.has(permission) || audioOnly) &&
-          isInstanceUrl(contents.getURL()),
-      );
+        types !== undefined &&
+        types.length > 0 &&
+        types.every((type) => type === "audio");
+      const fromInstance =
+        details.isMainFrame && isInstanceUrl(details.requestingUrl);
+      callback(fromInstance && (allowed.has(permission) || audioOnly));
     },
   );
   session.setPermissionCheckHandler(
     (_contents, permission, origin, details) =>
+      details.isMainFrame &&
+      isInstanceUrl(details.requestingUrl ?? origin) &&
       (allowed.has(permission) ||
-        (permission === "media" && details.mediaType === "audio")) &&
-      isInstanceUrl(origin),
+        (permission === "media" && details.mediaType === "audio")),
   );
 }
 
 /** Keeps the view on the instance: other sites open in the browser. */
 export function guardNavigation(contents: WebContents): void {
-  contents.on("will-navigate", (event, url) => {
+  const guard = (event: { preventDefault(): void }, url: string) => {
     if (isInstanceUrl(url)) return;
     event.preventDefault();
     openOutside(url);
-  });
+  };
+  contents.on("will-navigate", (event, url) => guard(event, url));
+  contents.on("will-redirect", (event, url) => guard(event, url));
   contents.setWindowOpenHandler(({ url }) => {
     openOutside(url);
     return { action: "deny" };

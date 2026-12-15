@@ -12,6 +12,7 @@ import { openGoalOnCard } from "../goals/goal-store.ts";
 import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import {
   boardNameOf,
   boardOfRef,
@@ -43,7 +44,6 @@ import {
 } from "./board-tool-people.ts";
 
 export { boardToolSpecs } from "./board-tool-input.ts";
-
 export const boardToolNames = [
   "list_board",
   "read_card",
@@ -52,20 +52,21 @@ export const boardToolNames = [
   "comment_card",
   "delete_card",
 ];
-
-type Where = { db: Database; workspaceId: string; agentMemberId: string };
+type Where = {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId?: string | undefined;
+};
 type Answer = { text: string; failed: boolean };
 type Written = Answer & { added?: CardAssignee[]; cardId?: string };
 type Ready = Where & { locale: Locale };
-
 const ok = (text: string): Answer => ({ text, failed: false });
-
 const fail = (
   locale: Locale,
   key: TextKey,
   params: TextParams = {},
 ): Answer => ({ text: translate(locale, key, params), failed: true });
-
 const actions: Record<string, AgentAction> = {
   list_board: "board.read",
   read_card: "board.read",
@@ -282,6 +283,7 @@ export function boardTool(
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action,
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow") return fail(locale, "runs:model.refusedByRule");
   try {

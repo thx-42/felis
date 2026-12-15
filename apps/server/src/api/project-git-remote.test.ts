@@ -90,6 +90,24 @@ test("fetching a repository without a remote says so", async () => {
   expect(await response.json()).toMatchObject({ code: "GIT_FAILED" });
 });
 
+test("a failed Git command clears the pre-approval bound to its remote", async () => {
+  withKey();
+  const failed = await repo.server.browser.post(`${repo.git}/push`, {});
+  expect(failed.status).toBe(409);
+
+  repo.access?.ask("local", {
+    type: "git.credential.ask",
+    askId: "after-failure",
+    projectId: repo.project.id,
+    protocol: "https",
+    host: "github.com",
+    path: "teo/kumo-web.git",
+    command: "git push",
+  });
+  expect(repo.answers).toEqual([]);
+  expect(repo.access?.pending(repo.project.id)).toHaveLength(1);
+});
+
 test("pushes a new branch to its remote with an upstream", async () => {
   await repo.sh(
     "git init -q --bare remote.git && git remote add origin ./remote.git",

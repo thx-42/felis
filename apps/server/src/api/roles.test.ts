@@ -245,6 +245,36 @@ test("a role opens a private room, its rights add up, and a member's own rule wi
   expect(rights(nox)?.view).toBe(false);
 });
 
+test("setting a team's chief powers needs the agents right", async () => {
+  const { nox = "" } = seats;
+  await role("Chefs", [me], { roles: true });
+  const dev = await role("Dev", [nox]);
+  become("member");
+  expect((await call("PATCH", `/${dev}`, { team: true })).status).toBe(200);
+  const chiefMay = { create: "alone", update: "alone", delete: "alone" };
+  expect((await call("PATCH", `/${dev}`, { chiefMay })).status).toBe(403);
+  expect((await named("Dev")).chiefMay).toMatchObject({
+    create: "ask",
+    update: "ask",
+    delete: "ask",
+  });
+});
+
+test("one moves no peer in the org chart", async () => {
+  const { nox = "", sora = "" } = seats;
+  await role("Chefs", [me, sora], { roles: true });
+  become("member");
+  const response = await server.browser.get(
+    `/api/workspaces/${ws}/org/places/${sora}`,
+    {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reportsTo: nox, groupId: null }),
+    },
+  );
+  expect(response.status).toBe(403);
+});
+
 test("an agent whose role manages roles gives those below, to those below", async () => {
   const { nox = "", sora = "" } = seats;
   await role("Chefs", [nox], { roles: true });

@@ -64,7 +64,8 @@
     "patchTwice": "El parche afecta a {{path}} dos veces: agrupa sus cambios en una sola sección.",
     "patchMismatch": "En {{path}}, no se encontraron tal cual estas líneas del parche:\n{{lines}}\nNo se cambió ningún archivo. Vuelve a leer el archivo y copia el contexto exactamente.",
     "patchUnreadable": "{{path}} es demasiado grande o no es texto: no se cambió ningún archivo; cámbialo de otra forma.",
-    "patchRemove": "Los archivos están escritos, pero el borrado falló: {{output}}"
+    "patchRemove": "Los archivos están escritos, pero el borrado falló: {{output}}",
+    "httpNodeBlocked": "La dirección {{url}} de un nodo HTTP apunta a un servidor local, privado o reservado: usa una dirección pública y vuelve a ejecutar el flujo de trabajo."
   },
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",
@@ -216,6 +217,8 @@
       "noOutside": "(ninguno)",
       "noReason": "El guard bloquea este uso sin decir por qué.",
       "failed": "El guard no pudo comprobar este uso ({{detail}}).",
+      "truncated": "({{count}} caracteres omitidos)",
+      "omitted": "({{count}} caracteres de textos exteriores anteriores omitidos)",
       "refused": "Bloqueado por el guard: {{reason}} Se avisará a la persona. No lo intentes de nuevo; dilo en tu respuesta.",
       "onlyTools": "Rechazado: un inicio de sesión `{{vault:name}}` solo se usa en una herramienta de navegador o de servidor MCP (un campo de inicio de sesión, por ejemplo), nunca en un comando, un script o un archivo, que podrían revelarlo.",
       "unknown": "Rechazado: no se te ha dado ningún elemento con ese nombre ({{names}}). `list_secrets` muestra los que puedes usar; si no, pide a la persona que te dé uno en el espacio Vault. Para iniciar sesión en una cuenta sin sus credenciales, abre la página de inicio de sesión en tu navegador y pásale el control a la persona con `request_handover` (si tienes un ordenador): ella inicia sesión, sin escribir nada en la conversación, y luego continúas.",

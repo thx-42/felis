@@ -11,6 +11,7 @@ import { pino } from "pino";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { SpawnerLink } from "../computers/link.ts";
 import { createScreenRelay } from "../computers/screen-relay.ts";
+import { createTestDatabase } from "../db/testing.ts";
 import { translate } from "../i18n/i18n.ts";
 import {
   ensureLocalMachine,
@@ -37,9 +38,11 @@ const description: MachineDescription = {
 
 let server: Server;
 let sent: { type: SpawnerRequest["type"] }[];
+let previewDb: Awaited<ReturnType<typeof createTestDatabase>>;
 
 beforeEach(async () => {
   sent = [];
+  previewDb = await createTestDatabase();
   const link = {
     connected: () => true,
     async request<R extends { type: SpawnerRequest["type"] }>(request: R) {
@@ -55,6 +58,7 @@ beforeEach(async () => {
   } as SpawnerLink;
   const links = { of: () => link };
   const preview = createPreview({
+    db: previewDb.db,
     links,
     relay: createScreenRelay(),
     logger: pino({ level: "silent" }),
@@ -72,6 +76,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   await server.cleanup();
+  await previewDb.cleanup();
 });
 
 async function project() {

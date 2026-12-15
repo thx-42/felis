@@ -1,6 +1,8 @@
 import { fileURLToPath } from "node:url";
+import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { readAgentFile } from "../agents/agent-store.ts";
+import { member, toolCall, user } from "../db/schema.ts";
 import { startMcpHttpServer } from "../mcp/testing/http-server.ts";
 import { createMcpRunHarness, type McpRunHarness } from "./testing-mcp.ts";
 
@@ -92,6 +94,91 @@ test("asks for a tool set to ask; 'always' then allows that tool only", async ()
   const { header } = await readAgentFile(path);
   expect(header.access).toBe("ask");
   expect(header.mcp).toEqual([{ server: "web", tools: { echo: "allow" } }]);
+});
+
+test("a member without the agents right may decide once or deny, never always", async () => {
+  const step = { tool: { name: "web__echo", input: { text: "miaou" } } };
+  const { threadId, workspaceId, path } = await harness.setUp(
+    [step, step, step, { text: "Fini." }],
+    [web()],
+    {
+      access: "ask",
+      mcp: [{ server: "web", tools: { echo: "ask" } }],
+    },
+  );
+  const other = await harness.signInSecondAccount();
+  const userId =
+    harness
+      .db()
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.handle, "lea"))
+      .get()?.id ?? "";
+  harness
+    .db()
+    .insert(member)
+    .values({ id: "lea-seat", workspaceId, userId, role: "member" })
+    .run();
+  const pending = async () =>
+    (await harness.state(threadId)).toolCalls.find(
+      (call) => call.status === "pending",
+    )?.id;
+  const decide = (
+    id: string | undefined,
+    decision: "allow" | "deny" | "always",
+  ) => other.post(`/api/tool-calls/${id}/decision`, { decision });
+  await harness.say(threadId, "Répète miaou.");
+  for (const decision of ["allow", "deny"] as const) {
+    expect((await decide(await pending(), decision)).status).toBe(200);
+    await harness.idle();
+  }
+  expect((await decide(await pending(), "always")).status).toBe(403);
+  await harness.idle();
+  const { header } = await readAgentFile(path);
+  expect(header.access).toBe("ask");
+  expect(header.mcp).toEqual([{ server: "web", tools: { echo: "ask" } }]);
+});
+
+test("masks a vault secret echoed by an MCP tool error", async () => {
+  const leaky = await startMcpHttpServer(false, true);
+  try {
+    const { threadId } = await harness.setUp(
+      [
+        { tool: { name: "web__boom", input: { text: "secret-1" } } },
+        { text: "Oups." },
+      ],
+      [
+        {
+          name: "web",
+          title: "Web",
+          config: {
+            kind: "remote",
+            url: leaky.url,
+            headers: { Authorization: "Bearer {{vault:test-token}}" },
+          },
+        },
+      ],
+      { mcp: [{ server: "web" }] },
+    );
+    await harness.say(threadId, "Essaie.");
+    const thread = await harness.state(threadId);
+    expect(thread.toolCalls[0]).toMatchObject({
+      toolName: "web__boom",
+      status: "error",
+    });
+    const row = harness
+      .db()
+      .select()
+      .from(toolCall)
+      .all()
+      .find((entry) => entry.toolName === "web__boom");
+    expect(row?.resultText).toContain("[Redacted]");
+    expect(row?.resultText).not.toContain("secret-1");
+    expect(row?.displayText).not.toContain("secret-1");
+    expect(thread.toolCalls[0]?.output).not.toContain("secret-1");
+  } finally {
+    await leaky.close();
+  }
 });
 
 test("runs a local server in the agent's computer, found by name", async () => {

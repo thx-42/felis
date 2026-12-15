@@ -12,7 +12,7 @@ import {
   runGit,
   runGitOrFail,
 } from "../projects/project-git-exec.ts";
-import { gitRemote } from "../projects/project-git-remote.ts";
+import { gitRemote, gitRemoteTarget } from "../projects/project-git-remote.ts";
 import { gitCheckout } from "../projects/project-git-write.ts";
 import type { Job } from "./execute.ts";
 import type { projectToolInputs } from "./project-inputs.ts";
@@ -101,7 +101,18 @@ export async function runGitPush(
   if (requester === null) {
     throw new AppError("GIT_PUSH_NO_HUMAN", "runs:errors.pushNoHuman");
   }
-  projects.gitAccess?.preApprove(projectId, requester);
-  await gitRemote(link, projectId, "push");
+  try {
+    const remote = await gitRemoteTarget(db, link, projectId);
+    if (remote !== null) {
+      projects.gitAccess?.preApprove({
+        projectId,
+        userId: requester,
+        ...remote,
+      });
+    }
+    await gitRemote(link, projectId, "push");
+  } finally {
+    projects.gitAccess?.revokePreApprove(projectId, requester);
+  }
   return plain(translate(locale, "runs:projectTools.pushed"));
 }

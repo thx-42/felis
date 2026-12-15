@@ -64,7 +64,8 @@
     "patchTwice": "Der Patch betrifft {{path}} zweimal: Fasse seine Änderungen in einem einzigen Abschnitt zusammen.",
     "patchMismatch": "In {{path}} wurden diese Zeilen des Patches nicht genau so gefunden:\n{{lines}}\nKeine Datei wurde geändert. Lies die Datei erneut und übernimm den Kontext exakt.",
     "patchUnreadable": "{{path}} ist zu groß oder kein Text: Keine Datei wurde geändert; ändere sie auf andere Weise.",
-    "patchRemove": "Die Dateien sind geschrieben, aber das Löschen ist fehlgeschlagen: {{output}}"
+    "patchRemove": "Die Dateien sind geschrieben, aber das Löschen ist fehlgeschlagen: {{output}}",
+    "httpNodeBlocked": "Die Adresse {{url}} eines HTTP-Knotens zeigt auf einen lokalen, privaten oder reservierten Server: Verwende eine öffentliche Adresse und führe den Workflow dann erneut aus."
   },
   "model": {
     "skippedAnswer": "Der Mensch hat deine Frage übersprungen, ohne zu antworten. Mach ohne die Antwort weiter oder mach es auf andere Weise.",
@@ -216,6 +217,8 @@
       "noOutside": "(keine)",
       "noReason": "Der Guard blockiert diese Verwendung, ohne zu sagen, warum.",
       "failed": "Der Guard konnte diese Verwendung nicht prüfen ({{detail}}).",
+      "truncated": "({{count}} Zeichen ausgelassen)",
+      "omitted": "({{count}} Zeichen früherer externer Texte ausgelassen)",
       "refused": "Vom Guard blockiert: {{reason}} Der Mensch wird informiert. Versuche es nicht erneut; sag es in deiner Antwort.",
       "onlyTools": "Abgelehnt: Ein `{{vault:name}}`-Login wird nur in einem Browser- oder MCP-Server-Tool verwendet (zum Beispiel in einem Anmeldefeld), niemals in einem Befehl, einem Skript oder einer Datei, wodurch es offengelegt werden könnte.",
       "unknown": "Abgelehnt: Ein Eintrag mit diesem Namen ist dir nicht gegeben ({{names}}). `list_secrets` zeigt dir die, die du verwenden darfst; andernfalls bitte den Menschen, dir einen im Vault-Bereich zu geben. Um dich bei einem Konto ohne dessen Zugangsdaten anzumelden, öffne die Anmeldeseite in deinem Browser und übergib an den Menschen mit `request_handover` (wenn du einen Computer hast): Er meldet sich selbst an und schreibt nichts ins Gespräch, dann machst du weiter.",

@@ -1,8 +1,12 @@
 import { z } from "@felis/shared";
 import { ApiError, api } from "../lib/api.ts";
 
+const bridgeTokenSchema = z.object({
+  token: z.string().min(1).max(512),
+});
+
 /** A call from an artifact's page, as its bridge posts it (D-120, D-122). */
-export const bridgeCallSchema = z.object({
+export const bridgeCallSchema = bridgeTokenSchema.extend({
   felis: z.literal("call"),
   id: z.number(),
   method: z.enum([
@@ -24,12 +28,42 @@ export const bridgeCallSchema = z.object({
 export type BridgeCall = z.infer<typeof bridgeCallSchema>;
 
 /** What went wrong in a page, as its bridge tells it (D-125). */
-export const pageProblemSchema = z.object({
+export const pageProblemSchema = bridgeTokenSchema.extend({
   felis: z.literal("problem"),
   kind: z.enum(["error", "load", "policy"]),
   detail: z.string().max(500),
 });
 export type PageProblem = z.infer<typeof pageProblemSchema>;
+
+export type BridgeInbound =
+  | { kind: "problem"; problem: PageProblem }
+  | { kind: "call"; call: BridgeCall };
+
+/** A message of the frame's bridge, only with this page's capability. */
+export function bridgeInbound(
+  data: unknown,
+  expectedToken: string | undefined,
+): BridgeInbound | undefined {
+  if (expectedToken === undefined) return undefined;
+  const token = bridgeTokenSchema.safeParse(data);
+  if (!token.success || token.data.token !== expectedToken) return undefined;
+  const problem = pageProblemSchema.safeParse(data);
+  if (problem.success) return { kind: "problem", problem: problem.data };
+  const call = bridgeCallSchema.safeParse(data);
+  return call.success ? { kind: "call", call: call.data } : undefined;
+}
+
+/** The capability of an artifact page, carried in its file address. */
+export function bridgeCapabilityOf(src: string): string | undefined {
+  try {
+    const url = new URL(src, "http://felis.local");
+    const match = /^\/artifact-files\/([^/]+)\//.exec(url.pathname);
+    if (match?.[1] === undefined) return undefined;
+    return decodeURIComponent(match[1]);
+  } catch {
+    return undefined;
+  }
+}
 
 const prefixOf = (slug: string) => `felis.artifact.${slug}.`;
 

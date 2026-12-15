@@ -20,6 +20,7 @@
     "private": "{{owner}} 将这个 {{provider}} 账户仅留给自己使用。请在“我的空间 → 提供商”中连接你自己的账户。"
   },
   "prompts": {
-    "replyOk": "仅回复：ok"
+    "replyOk": "仅回复：ok",
+    "accessCheck": "你是智能体 felis。只回答收到的指令。"
   }
 }

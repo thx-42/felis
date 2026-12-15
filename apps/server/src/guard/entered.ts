@@ -1,10 +1,13 @@
 import { randomBytes } from "node:crypto";
+import type { Locale } from "@felis/shared";
 import { desc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, message, thread } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { runCalls } from "../runs/tool-calls.ts";
 import { readsOutside } from "./outside.ts";
-import { outsideNotes } from "./outside-notes.ts";
+import { outsideNotes, outsideNotesKnown } from "./outside-notes.ts";
 
 /** What reached an agent during one run, sorted by whom it can be trusted. */
 export type Entered = {
@@ -18,10 +21,12 @@ export type Entered = {
   origin: "human" | "workflow" | "heartbeat" | "agent";
   /** The user whose message started the work, when a human did. */
   requester: string | null;
+  /** False when the run's prompt outside texts were evicted or never noted. */
+  provenanceKnown: boolean;
 };
 
-const perItem = 3000;
-const total = 20_000;
+export const guardTextLimit = 30_000;
+const total = 90_000;
 const lookBack = 30;
 
 const workflowInput = /<(workflow-input-[0-9a-f]{16})>\n?([\s\S]*)\n?<\/\1>/;
@@ -45,17 +50,47 @@ export function splitWorkflowInput(body: string): {
   return { request: body.replace(found[0], "[…]"), input: found[2] };
 }
 
-const cut = (text: string) =>
-  text.length > perItem ? `${text.slice(0, perItem)}…` : text;
+/**
+ * Cuts a text for the guard, keeping both ends and saying what was omitted:
+ * an injection hidden after the cut must never vanish from its view.
+ */
+export function guardCut(
+  text: string,
+  locale: Locale,
+  limit: number = guardTextLimit,
+): string {
+  if (text.length <= limit) return text;
+  const markerFor = (omitted: number) =>
+    `\n${translate(locale, "runs:model.guard.truncated", { count: omitted })}\n`;
+  const keep = Math.max(0, limit - markerFor(text.length - limit).length);
+  const head = Math.floor(keep / 2);
+  const tail = keep - head;
+  const omitted = text.length - head - tail;
+  return `${text.slice(0, head)}${markerFor(omitted)}${
+    tail > 0 ? text.slice(-tail) : ""
+  }`;
+}
 
 /** The newest outside texts first kept, within the total budget. */
-function budget(texts: string[]): string[] {
+function budget(texts: string[], locale: Locale): string[] {
   const kept: string[] = [];
   let used = 0;
-  for (const text of [...texts].reverse()) {
+  let omitted = 0;
+  for (let index = texts.length - 1; index >= 0; index -= 1) {
+    const text = texts[index] ?? "";
+    if (used + text.length > total) {
+      for (let rest = index; rest >= 0; rest -= 1) {
+        omitted += texts[rest]?.length ?? 0;
+      }
+      break;
+    }
     used += text.length;
-    if (used > total) break;
     kept.unshift(text);
+  }
+  if (omitted > 0) {
+    kept.unshift(
+      translate(locale, "runs:model.guard.omitted", { count: omitted }),
+    );
   }
   return kept;
 }
@@ -66,6 +101,7 @@ function recentMessages(db: Database, threadId: string) {
       body: message.bodyMd,
       author: message.authorMemberId,
       human: member.userId,
+      hidden: message.hidden,
     })
     .from(message)
     .leftJoin(member, eq(member.id, message.authorMemberId))
@@ -79,6 +115,7 @@ function recentMessages(db: Database, threadId: string) {
 function fromThread(
   db: Database,
   job: { threadId: string; agentMemberId: string },
+  locale: Locale,
 ): Entered {
   const place = db
     .select({ workflowRunId: thread.workflowRunId, hidden: thread.hidden })
@@ -90,14 +127,18 @@ function fromThread(
   let requester: string | null = null;
   for (const row of recentMessages(db, job.threadId)) {
     if (row.author === job.agentMemberId) continue;
-    if (row.human === null) {
-      outside.unshift(cut(row.body));
+    // Hidden messages are written by felis or an interface, never trusted
+    // as the human's own words: they only join the outside texts.
+    if (row.hidden || row.human === null) {
+      outside.unshift(guardCut(row.body, locale));
       continue;
     }
     const split = splitWorkflowInput(row.body);
     request = split.request;
     requester = row.human;
-    if (split.input !== undefined) outside.unshift(cut(split.input));
+    if (split.input !== undefined) {
+      outside.unshift(guardCut(split.input, locale));
+    }
     break;
   }
   // Another agent spoke last: its message, not a human, started this run.
@@ -115,6 +156,7 @@ function fromThread(
     noHuman: origin !== "human",
     origin,
     requester: origin === "human" ? requester : null,
+    provenanceKnown: true,
   };
 }
 
@@ -124,17 +166,25 @@ function fromThread(
  */
 export function enteredRun(
   db: Database,
-  job: { runId: string; threadId: string; agentMemberId: string },
+  job: {
+    runId: string;
+    threadId: string;
+    agentMemberId: string;
+    workspaceId: string;
+  },
 ): Entered {
-  const side = fromThread(db, job);
+  const locale = workspaceLocale(db, job.workspaceId);
+  const side = fromThread(db, job, locale);
   const results = runCalls(db, job.runId).flatMap((row) =>
     readsOutside(row.toolName) && row.resultText
-      ? [cut(`${row.toolName}: ${row.resultText}`)]
+      ? [guardCut(`${row.toolName}: ${row.resultText}`, locale)]
       : [],
   );
-  const notes = outsideNotes(job.runId).map(cut);
+  const notes = outsideNotes(job.runId).map((text) => guardCut(text, locale));
+  const provenanceKnown = outsideNotesKnown(job.runId);
   return {
     ...side,
-    outside: budget([...notes, ...side.outside, ...results]),
+    outside: budget([...notes, ...side.outside, ...results], locale),
+    provenanceKnown,
   };
 }

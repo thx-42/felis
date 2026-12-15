@@ -186,6 +186,20 @@ async function refresh(
   return failures.filter((failure) => failure !== undefined);
 }
 
+function maskedFailure(error: unknown, registry: SecretRegistry): Error {
+  if (error instanceof AppError) {
+    const params = Object.fromEntries(
+      Object.entries(error.params).map(([key, value]) => [
+        key,
+        typeof value === "string" ? registry.mask(value) : value,
+      ]),
+    );
+    return new AppError(error.code, error.key, { params });
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return new Error(registry.mask(message));
+}
+
 async function call(
   context: Context,
   agent: McpAgent,
@@ -197,9 +211,14 @@ async function call(
   },
 ): Promise<McpCallResult> {
   const target = targetOf(context, agent, input.server);
-  const result = await context.pool.callTool(target, input.tool, input.args, {
-    answer: input.answer,
-  });
+  let result: McpCallResult;
+  try {
+    result = await context.pool.callTool(target, input.tool, input.args, {
+      answer: input.answer,
+    });
+  } catch (error) {
+    throw maskedFailure(error, context.registry);
+  }
   const { confirmation } = result;
   // A server must never give a secret of the vault back to a model.
   return {

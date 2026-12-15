@@ -44,7 +44,8 @@
     "envVariable": "Définis {{name}} {{help}}.",
     "keyFileUnreadable": "Le fichier de clé « {{path}} » est illisible. Restaure-le depuis une sauvegarde.",
     "vapidFileUnreadable": "Le fichier de clés Web Push « {{path}} » est illisible. Restaure-le depuis une sauvegarde, ou supprime-le pour en générer un nouveau.",
-    "vapidKeyFailed": "Impossible de préparer les clés Web Push. Vérifie que Node dispose de WebCrypto."
+    "vapidKeyFailed": "Impossible de préparer les clés Web Push. Vérifie que Node dispose de WebCrypto.",
+    "pushEndpointRefused": "L’adresse d’abonnement aux notifications pointe vers un serveur local, privé ou réservé : impossible d’y envoyer des notifications."
   },
   "env": {
     "FELIS_CODEX_COMMAND": "au format JSON, un tableau de chaînes (réservé aux tests ; laisse-la vide)",

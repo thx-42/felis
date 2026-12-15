@@ -14,6 +14,7 @@ import { member, message } from "../db/schema.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { line } from "./memory-block.ts";
 import {
   addMemory,
@@ -107,6 +108,7 @@ const allowed = (where: Where, action: "memory.read" | "memory.write") =>
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action,
+    planning: planningIn(where.db, where.threadId),
   }) === "allow";
 
 /** An agent touches the shared memory and its own, never another's. */

@@ -71,6 +71,30 @@ export async function probeInstance(origin: string): Promise<void> {
 }
 
 const json = { "content-type": "application/json" };
+const loopback = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i;
+
+/**
+ * The sign-in page to open: only the instance itself, over https or loopback
+ * http. Anything else from a server response is refused (D-195).
+ */
+export function verificationUrl(
+  raw: string,
+  origin: string,
+): string | undefined {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return undefined;
+  }
+  if (url.username !== "" || url.password !== "") return undefined;
+  if (url.origin !== origin) return undefined;
+  if (url.protocol === "https:") return url.href;
+  if (url.protocol === "http:" && loopback.test(url.hostname)) {
+    return url.href;
+  }
+  return undefined;
+}
 
 /** Asks the instance for a code that the person approves in their browser. */
 export async function requestCode(origin: string): Promise<DeviceCode> {
@@ -84,6 +108,10 @@ export async function requestCode(origin: string): Promise<DeviceCode> {
   );
   if (!response.ok || !parsed.success)
     throw new LoginError("not-felis", parsed.error);
+  if (
+    verificationUrl(parsed.data.verification_uri_complete, origin) === undefined
+  )
+    throw new LoginError("not-felis");
   return parsed.data;
 }
 

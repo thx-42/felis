@@ -152,6 +152,7 @@ export async function createMcpRunHarness() {
       return (await context.server.browser.get(path)).json();
     },
     idle: () => context.server.runs.idle(),
+    signInSecondAccount: () => context.server.signInSecondAccount(),
     request: (path: string) => context.server.browser.get(path),
     put: (path: string, body: unknown) =>
       context.server.browser.get(path, {

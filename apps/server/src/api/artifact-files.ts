@@ -1,5 +1,6 @@
 import { artifactPathSchema, artifactTypes } from "@felis/shared";
 import { Hono } from "hono";
+import { reachOf, readsAsMember } from "../artifacts/access.ts";
 import { buildOf } from "../artifacts/app/app-builds.ts";
 import {
   appEntry,
@@ -75,29 +76,35 @@ export function artifactFileRoutes(db: Database, key: Buffer, origin: string) {
     const path = artifactPathSchema.safeParse(
       rest === "" ? "index.html" : decoded(rest),
     );
-    // Taking the public link back cuts the addresses it handed out.
-    const revoked =
-      grant?.public === true &&
-      getArtifact(db, grant.artifactId)?.visibility !== "public";
-    const content =
-      !revoked && grant && path.success && (await served(db, grant, path.data));
-    if (!path.success || content === undefined || content === false) {
+    const found = grant ? getArtifact(db, grant.artifactId) : undefined;
+    // Taking the public link back, moving an artifact out of reach, or
+    // removing a member cuts the addresses they were handed.
+    const allowed =
+      grant !== undefined &&
+      found !== undefined &&
+      ("public" in grant
+        ? found.visibility === "public"
+        : readsAsMember(reachOf(db, found, grant.userId)));
+    if (!grant || !found || !allowed || !path.success) {
       return context.text("", 404);
     }
+    const content = await served(db, grant, path.data);
+    if (content === undefined) return context.text("", 404);
     const extension = path.data.split(".").pop() ?? "";
     const html = extension === "html";
     // A design's boards can be picked apart in the editor (D-126).
-    const design = getArtifact(db, grant.artifactId)?.kind === "design";
+    const design = found.kind === "design";
     const page = html && design ? withEditor(markElements(content)) : content;
-    const hidden = design && grant.public && path.data === "canvas.json";
+    const hidden = design && "public" in grant && path.data === "canvas.json";
     const body = hidden ? publicCanvas(content.toString()) : page;
-    return context.body(html ? withBridge(page) : body, 200, {
+    return context.body(html ? withBridge(page, token, origin) : body, 200, {
       "content-type": artifactTypes[extension] ?? "text/plain; charset=utf-8",
       "content-security-policy": filesPolicy(
         filesPrefix(origin, token),
         design,
       ),
       "x-frame-options": "SAMEORIGIN",
+      "referrer-policy": "no-referrer",
       // The page runs in an opaque origin: its own scripts, styles and data
       // are cross-origin requests to it. The token alone grants them.
       "cross-origin-resource-policy": "cross-origin",

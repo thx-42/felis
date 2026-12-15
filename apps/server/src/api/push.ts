@@ -11,16 +11,33 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { pushSubscription } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { assertEgressAllowed, EgressError } from "../net/egress.ts";
 import type { SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type PushContext = Context<SessionEnv>;
 
-function subscribe(
+async function checkedEndpoint(endpoint: string): Promise<void> {
+  try {
+    await assertEgressAllowed(endpoint, { protocols: ["https:"] });
+  } catch (error) {
+    if (error instanceof EgressError) {
+      throw new AppError(
+        "PUSH_ENDPOINT_REFUSED",
+        "common:errors.pushEndpointRefused",
+        { cause: error },
+      );
+    }
+    throw error;
+  }
+}
+
+async function subscribe(
   db: Database,
   context: PushContext,
   input: PushSubscriptionInput,
 ) {
+  await checkedEndpoint(input.endpoint);
   const userId = context.var.userId;
   db.insert(pushSubscription)
     .values({

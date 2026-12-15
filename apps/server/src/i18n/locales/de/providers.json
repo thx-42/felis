@@ -20,6 +20,7 @@
     "private": "{{owner}} behält dieses {{provider}}-Konto für sich. Verbinde deines unter Mein Bereich, Anbieter."
   },
   "prompts": {
-    "replyOk": "Antworte nur: ok"
+    "replyOk": "Antworte nur: ok",
+    "accessCheck": "Du bist felis, ein Agent. Antworte nur auf die erhaltene Anweisung."
   }
 }
