@@ -56,13 +56,13 @@ export function installPanel(parts: PanelParts): PanelWindow {
     () => shell.signed?.origin,
     (window) => trustBridge(window.webContents),
   );
-  const tray = installTray(actions, () => shell.host, panel);
+  const tray = installTray(actions, () => shell.name, panel);
   const open = (run: () => void) => {
     panel.hide();
     run();
   };
   handle(panel, panelChannels.state, async () => ({
-    host: shell.host ?? "",
+    host: shell.name ?? "",
     folders: await folderCount(),
     screen: screen.current(),
   }));
