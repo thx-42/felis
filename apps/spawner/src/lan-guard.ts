@@ -1,6 +1,7 @@
 import type Docker from "dockerode";
 import type { Container } from "dockerode";
 import { z } from "zod";
+import { ensureImage } from "./computer-image.ts";
 import { failed, statusCodeOf } from "./docker-runtime.ts";
 
 /** The interfaces of every project whose local network is cut (D-156). */
@@ -50,8 +51,6 @@ export function lanRulesScript(): string {
   return ["set -e", ...forward, ...input, ...v6].join("\n");
 }
 
-const helperImage = "felis-dev";
-
 const waitSchema = z.object({ StatusCode: z.number().int() });
 
 async function runToEnd(container: Container): Promise<void> {
@@ -66,25 +65,20 @@ async function runToEnd(container: Container): Promise<void> {
   }
 }
 
-/** Runs the script in a privileged helper on the host's namespaces, then removes it. */
-async function applyRules(docker: Docker): Promise<void> {
+/**
+ * Runs the script in a privileged helper on the host's namespaces, then removes
+ * it. The helper only needs `nsenter`, which the computers' image has: it is
+ * the one image every install is sure to have.
+ */
+async function applyRules(docker: Docker, image: string): Promise<void> {
   let container: Container;
   try {
     container = await docker.createContainer({
-      Image: helperImage,
+      Image: image,
       User: "root",
       Labels: { "felis.lan-guard": "1" },
-      Cmd: [
-        "nsenter",
-        "-t",
-        "1",
-        "-m",
-        "-n",
-        "--",
-        "sh",
-        "-c",
-        lanRulesScript(),
-      ],
+      Entrypoint: ["nsenter"],
+      Cmd: ["-t", "1", "-m", "-n", "--", "sh", "-c", lanRulesScript()],
       HostConfig: { Privileged: true, PidMode: "host", NetworkMode: "host" },
     });
   } catch (error) {
@@ -143,7 +137,11 @@ export function createLanGuard(
 /** The guard of this machine, by a helper container on Docker's host. */
 export function dockerLanGuard(
   docker: Docker,
+  image: string,
   onFailure: (error: unknown) => void,
 ): LanGuard {
-  return createLanGuard(() => applyRules(docker), onFailure);
+  return createLanGuard(async () => {
+    await ensureImage(docker, image);
+    await applyRules(docker, image);
+  }, onFailure);
 }

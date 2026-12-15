@@ -26,8 +26,14 @@ const settingsSchema = z.object({ port: z.number().int().min(1024) });
 const firstDelayMs = 2_000;
 const longestDelayMs = 60_000;
 const readyWithinMs = 90_000;
-/** What the agents' computers run, as the compose file names it. */
-const computerImage = "ghcr.io/thx-42/felis-computer:latest";
+/**
+ * What the agents' computers run: the image published with this very version,
+ * so a nightly gets the nightly's computers. From the sources, the last release.
+ */
+function computerImage(): string {
+  const tag = app.isPackaged ? app.getVersion() : "latest";
+  return `ghcr.io/thx-42/felis-computer:${tag}`;
+}
 
 /** Where the instance of this Mac keeps everything (D-201). */
 export function localFiles(dir: string) {
@@ -256,7 +262,7 @@ export class LocalServer {
         FELIS_SPAWNER_URL: spawnerUrl(origin),
         FELIS_SPAWNER_TOKEN_FILE: join(this.#files.data, "spawner.token"),
         FELIS_NO_HOST: "1",
-        FELIS_COMPUTER_IMAGE: computerImage,
+        FELIS_COMPUTER_IMAGE: computerImage(),
         // The image's own network: the compose one does not exist on a Mac.
         FELIS_COMPUTER_NETWORK: "bridge",
       },

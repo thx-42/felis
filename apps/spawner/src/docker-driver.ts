@@ -5,6 +5,7 @@ import type {
   ContainerCreateOptions,
   ContainerInfo,
 } from "dockerode";
+import { ensureImage } from "./computer-image.ts";
 import { execIn, readFileIn, writeFileIn } from "./docker-files.ts";
 import {
   DriverError,
@@ -113,6 +114,7 @@ async function ensureContainer(
       throw failed("l'inspection du conteneur", error);
     }
   }
+  await ensureImage(docker, options.image);
   try {
     const nanoCpus = await cpuLimit(docker, options.nanoCpus);
     return await docker.createContainer(
