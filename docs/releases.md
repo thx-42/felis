@@ -2,10 +2,11 @@
 
 ## Numérotation
 
-[SemVer](https://semver.org/lang/fr/) : `vMAJEUR.MINEUR.CORRECTIF`.
-- **MAJEUR** : rupture (migration manuelle, format de données incompatible).
-- **MINEUR** : nouvelles fonctionnalités (en général une tranche ou un groupe de PR `feat`).
+[SemVer](https://semver.org/lang/fr/) en `0.x` : `v0.MINEUR.CORRECTIF` (D-250).
+- **MINEUR** : nouvelles fonctionnalités (en général une tranche ou un groupe de PR `feat`), ou
+  rupture (migration manuelle, format de données incompatible), signalée dans les notes.
 - **CORRECTIF** : corrections et ajustements seulement.
+- **`1.0.0`** : le jour où le projet se déclare stable ; Teo le décide.
 
 ## Ce qui entre dans les notes
 

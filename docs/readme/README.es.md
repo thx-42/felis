@@ -54,7 +54,7 @@ Abre <http://localhost:8787>: la pantalla de instalación crea tu cuenta con una
 | --- | --- | --- |
 | `FELIS_ORIGIN` | URL pública, sin ruta (identificador de las passkeys) | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`, `cloudflare` o `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest`, o una versión (`1.4.0`) para fijarla | `latest` |
+| `FELIS_TAG` | `latest`, o una versión (`0.4.0`) para fijarla | `latest` |
 | `FELIS_OWNER` | Cuenta de GitHub que publica las imágenes | `thx-42` |
 
 Actualizar: desde la aplicación, cuando aparece **Actualización** al pie de la barra lateral, o sola por la noche (Ajustes › Actualizaciones). A mano: `docker compose pull && docker compose up -d`. Un `FELIS_TAG` fijado desactiva las actualizaciones.

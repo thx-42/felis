@@ -54,7 +54,7 @@ docker compose up -d
 | --- | --- | --- |
 | `FELIS_ORIGIN` | 公开 URL，不含路径（通行密钥的标识） | `http://localhost:8787` |
 | `FELIS_TRUST_PROXY` | `none`、`cloudflare` 或 `x-forwarded-for:<n>` | `none` |
-| `FELIS_TAG` | `latest`，或要固定的版本（`1.4.0`） | `latest` |
+| `FELIS_TAG` | `latest`，或要固定的版本（`0.4.0`） | `latest` |
 | `FELIS_OWNER` | 发布镜像的 GitHub 账号 | `thx-42` |
 
 更新：侧边栏底部出现**更新**时在应用内进行，或在夜间自动完成（设置 › 更新）。手动更新：`docker compose pull && docker compose up -d`。固定 `FELIS_TAG` 会关闭更新。

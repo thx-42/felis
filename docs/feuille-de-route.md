@@ -60,12 +60,16 @@ le redesign, dès que la maquette est validée.
 
 ## Numéros de version
 
+Depuis le 2026-12-15, les versions publiées sont en `0.x` (D-250, `docs/releases.md`) : la
+prochaine est `0.4.0`. Les « 1.1 » et « 1.2 » ci-dessus désignent des étapes, pas des
+étiquettes git.
+
 - Un `version` dans le `package.json` racine et ceux des applications, toujours identiques.
-- Une étiquette git `v1.0.0`, `v1.1.0`… posée sur `main` après la fusion validée par Teo.
-- Les images Docker reçoivent aussi le numéro de version (`ghcr.io/…/felis:1.1.0`, `:1.1`),
+- Une étiquette git `v0.4.0`, `v0.5.0`… posée sur `main` après la fusion validée par Teo.
+- Les images Docker reçoivent aussi le numéro de version (`ghcr.io/…/felis:0.4.0`, `:0.4`),
   en plus de `latest` et du hash. Le workflow `docker.yml` réagit aux étiquettes `v*`.
 - `docs/versions.md` : ce qui change pour l'utilisateur dans chaque version, en quelques lignes.
-- Correctif : `1.1.1`, sur une branche `correctif-1.1` créée depuis l'étiquette, puis fusionné
+- Correctif : `0.4.1`, sur une branche `correctif-0.4` créée depuis l'étiquette, puis fusionné
   dans `main`.
 
 ## Maquette de référence
