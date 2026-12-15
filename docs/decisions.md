@@ -3675,3 +3675,19 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   prend `compose.nightly.yaml` (même projet, mêmes données).
 - `release.yml` publie les deux ; `ci.yml` n'a plus son déclencheur sur `dev`, il y est appelé
   avant la publication. Dix nightlies gardées : une app télécharge le serveur de sa version.
+
+## D-252 · Le panneau de la barre des menus est une page de l’instance (2026-12-15)
+
+- **Contexte** : un clic sur l’icône de la barre ouvrait un menu natif. Teo a demandé une
+  interface, puis d’y voir les limites des comptes et des clés API (maquette `panneau-barre.html`).
+- **Choix** : le panneau est la page `/panel` de l’instance, dans une fenêtre sans cadre de l’app
+  (même session, mêmes composants, mêmes traductions, même dictée). Deux routes d’ensemble,
+  `/api/panel` et `/api/panel/limits`. Ce que seul le Mac sait (dossiers, écran) passe par
+  `window.felisPanel`. Sans instance, injoignable ou trop ancienne : un petit écran local.
+- **Limites** : lues aux adresses documentées d’OpenCode Go (`/inference/go/v1/usage`),
+  OpenRouter (`/api/v1/key`) et DeepSeek (`/user/balance`), au plus une fois par minute ; ChatGPT
+  et Claude par ce que leurs outils rapportent déjà. Les autres services n’ont pas d’adresse :
+  seuls les tokens comptés par felis et son plafond mensuel s’affichent. La clé ne part que dans
+  cette requête ; un compte prêté « pour moi seul » ne montre rien aux autres.
+- **Rejeté** : dessiner le panneau dans l’app (deuxième interface à traduire et à tenir), et
+  « Pause ici » de l’ancienne maquette (rien ne le fait dans le serveur).

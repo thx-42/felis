@@ -194,3 +194,35 @@ export type FelisDesktop = {
   /** The password changed in the settings: the app signs in with it now. */
   rememberPassword(password: string): Promise<void>;
 };
+
+/** What the Mac knows that the instance does not, for the menu-bar panel. */
+export const panelMacSchema = z.object({
+  host: z.string(),
+  /** Folders of this Mac opened to the agents. */
+  folders: z.number().int().nonnegative(),
+  /** The agent using the Mac's screen now. */
+  screen: z
+    .object({
+      agent: z.string(),
+      /** The one app it may use, or null for the whole screen. */
+      app: z.string().nullable(),
+      startedAt: z.number(),
+    })
+    .nullable(),
+});
+
+/** `window.felisPanel`: the panel's page asks the Mac app (D-252). */
+export type FelisPanel = {
+  state(): Promise<z.infer<typeof panelMacSchema>>;
+  stopScreen(): Promise<void>;
+  /** Brings the app's window forward, on this page of the instance if given. */
+  open(path?: string): Promise<void>;
+  /** The same short menu as a right click on the icon. */
+  menu(): Promise<void>;
+  /** The page's height, so the window fits it. */
+  resize(height: number): Promise<void>;
+  /** The page shows: the app stops waiting and drops its fallback screen. */
+  ready(): Promise<void>;
+};
+
+export type PanelMac = z.infer<typeof panelMacSchema>;

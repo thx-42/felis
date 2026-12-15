@@ -14,6 +14,14 @@ function coded(error: unknown): error is CodedError {
   );
 }
 
+/** Other views of the app that show the signed-in instance: the panel (D-252). */
+const alsoTrusted = new Set<WebContents>();
+
+export function trustBridge(contents: WebContents): void {
+  alsoTrusted.add(contents);
+  contents.once("destroyed", () => alsoTrusted.delete(contents));
+}
+
 /** Only the instance's top page: never a frame inside it, never another site. */
 function fromInstance(
   event: IpcMainInvokeEvent,
@@ -23,9 +31,9 @@ function fromInstance(
   const frame = event.senderFrame;
   return (
     signed !== undefined &&
-    event.sender === page &&
+    (event.sender === page || alsoTrusted.has(event.sender)) &&
     frame !== null &&
-    frame === page.mainFrame &&
+    frame === event.sender.mainFrame &&
     new URL(frame.url).origin === signed.origin
   );
 }

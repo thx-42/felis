@@ -78,6 +78,14 @@ export class HostScreen {
     this.#history = loadHistory(historyFile);
   }
 
+  /** Who has the screen now, for the menu-bar panel. */
+  current() {
+    const session = this.#session;
+    if (session === undefined) return null;
+    const { agent, app, startedAt } = session;
+    return { agent, app, startedAt };
+  }
+
   /** The last sessions, newest first. */
   history(): ScreenSession[] {
     return this.#history;

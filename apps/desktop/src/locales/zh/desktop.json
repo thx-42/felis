@@ -116,5 +116,12 @@
     "front": "全部置于前面",
     "docs": "Felis 文档",
     "openFolder": "打开文件夹…"
+  },
+  "panel": {
+    "signedOut": "连接实例",
+    "signedOutHint": "打开 Felis 登录后，面板会显示你的智能体。",
+    "unreachable": "面板不可用",
+    "unreachableHint": "{{host}} 没有响应，或其 Felis 版本过旧。只要服务器在运行，你的智能体仍会继续工作。",
+    "retry": "重试"
   }
 }
