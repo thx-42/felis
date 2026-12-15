@@ -3615,6 +3615,7 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
 - **Capteurs** : le curseur d’une boîte et les exécutions de ses messages s’enregistrent dans la même
   transaction, puis les routines tournent en arrière-plan. Un rappel de calendrier est marqué dans la
   transaction qui crée son exécution. Un événement disparu du calendrier est retiré, rappels compris.
+  Coupée en route, une relève Gmail reprend après la dernière entrée d’historique lue en entier.
 - **Horaires** : une visite d’agent garde son échéance au redémarrage tant que son rythme et le fuseau
   n’ont pas changé (rythme gardé dans `schedule.payload`). Changer le fuseau d’un espace recale ses
   routines et ses visites ; un rappel ponctuel garde son instant.
