@@ -22,6 +22,9 @@ type Found = { row: Row; place: Place; seat: Seat };
 type PanelAgent = Panel["working"][number]["agent"];
 type Faces = Map<string, PanelAgent>;
 
+/** How far back a question left on a card still counts as waiting. */
+const askedDays = 3;
+
 /** The runs still going, and those ended since, that this seat may read. */
 function runsFor(db: Database, seat: Seat, since: Date): Found[] {
   const rows = db
@@ -124,6 +127,35 @@ function needsOf(
   return [{ ...base, kind: "question", at, question: asked.question }];
 }
 
+/**
+ * A card of choices the agent left as the last word of a conversation: its run
+ * is over, yet it still waits for an answer (only one that waits on its run is
+ * "waiting").
+ */
+function openCard(db: Database, faces: Faces, found: Found, userId: string) {
+  const { row, place, seat } = found;
+  const base = about(faces, found);
+  if (
+    base === undefined ||
+    !writesIn(db, place.channel, seat.id) ||
+    !maySteer(db, row.id, userId)
+  ) {
+    return [];
+  }
+  const last = db
+    .select()
+    .from(message)
+    .where(eq(message.threadId, row.threadId))
+    .orderBy(desc(message.id))
+    .get();
+  const card = last ? readCard(last.card) : null;
+  if (last?.runId !== row.id || card?.kind !== "choices" || card.dismissed) {
+    return [];
+  }
+  const at = last.createdAt.toISOString();
+  return [{ ...base, kind: "question" as const, at, question: card.question }];
+}
+
 async function nextPlanned(db: Database, seats: Seat[]) {
   const now = new Date();
   const range = { from: now, to: new Date(now.getTime() + dayMs) };
@@ -166,8 +198,12 @@ export async function readPanel(
 ): Promise<Panel> {
   const seats = db.select().from(member).where(eq(member.userId, userId)).all();
   const found = seats.flatMap((seat) => runsFor(db, seat, since));
+  const recent = new Date(Date.now() - askedDays * dayMs);
+  const ended = seats
+    .flatMap((seat) => runsFor(db, seat, recent))
+    .filter(({ row }) => row.status === "done");
   const faces = await facesOf(db, [
-    ...new Set(found.map(({ row }) => row.agentMemberId)),
+    ...new Set([...found, ...ended].map(({ row }) => row.agentMemberId)),
   ]);
   const working = found
     .filter(({ row }) => row.status === "running")
@@ -179,10 +215,14 @@ export async function readPanel(
       const startedAt = row.startedAt.toISOString();
       return [{ ...base, title: place.thread.title, doing, startedAt }];
     });
-  const needs = found
+  const waiting = found
     .filter(({ row }) => row.status === "waiting")
-    .flatMap((entry) => needsOf(db, faces, entry, userId))
-    .sort((a, b) => a.at.localeCompare(b.at));
+    .flatMap((entry) => needsOf(db, faces, entry, userId));
+  const counted = new Set(waiting.map((need) => need.runId));
+  const left = ended
+    .filter(({ row }) => !counted.has(row.id))
+    .flatMap((entry) => openCard(db, faces, entry, userId));
+  const needs = [...waiting, ...left].sort((a, b) => a.at.localeCompare(b.at));
   return {
     needs,
     working,

@@ -183,3 +183,22 @@ test("the panel refuses a request without its starting time", async () => {
   const response = await server.browser.get("/api/panel");
   expect(response.status).toBe(400);
 });
+
+test("a card of choices left open waits in the panel until it is passed", async () => {
+  const { threadId } = await setUp([
+    {
+      tool: {
+        name: "ask_choices",
+        input: { question: "Thé ?", options: ["Oui", "Non"], multiple: false },
+      },
+    },
+    { text: "D’accord." },
+  ]);
+  await say(threadId, "Propose-moi une boisson.");
+  expect((await panel(new Date(Date.now() + 60_000))).needs).toMatchObject([
+    { kind: "question", threadId, question: "Thé ?" },
+  ]);
+  await server.browser.post(`/api/threads/${threadId}/skip-question`, {});
+  await server.runs.idle();
+  expect((await panel()).needs).toEqual([]);
+});
