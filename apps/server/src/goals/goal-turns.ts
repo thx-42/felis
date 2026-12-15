@@ -95,6 +95,10 @@ function startTurn(work: GoalWork, root: GoalRow, row: GoalRow): void {
     changed(work, root);
   } catch (error) {
     work.logger?.warn({ err: error, goalId: row.id }, "Goal turn not started");
+    // The turn did not happen: its credit and its due mark come back, so the
+    // goal resumes with the turn it was about to take, once.
+    patchGoal(db, root.id, { turnsUsed: root.turnsUsed });
+    patchGoal(db, row.id, { due: true, runId: null });
     hold(work, root, "error", reasonOf(work, row, error));
   }
 }

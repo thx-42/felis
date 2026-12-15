@@ -2,7 +2,14 @@ import type { CardAssignee } from "@felis/shared";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { agent, agentGroup, member, schedule } from "../db/schema.ts";
+import {
+  agent,
+  agentGroup,
+  boardCard,
+  cardAssignee,
+  member,
+  schedule,
+} from "../db/schema.ts";
 import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { openGoalOnCard } from "../goals/goal-store.ts";
 
@@ -125,4 +132,44 @@ export function scheduleCardWakes(
       })
       .run();
   }
+}
+
+/**
+ * Whether a wake still concerns its agent when it comes: the card open, with
+ * no goal on it, and the agent still assigned, or chief of a group that is.
+ * An assignment removed meanwhile wakes no one.
+ */
+export function stillConcerned(
+  db: Database,
+  workspaceId: string,
+  memberId: string,
+  wake: { cardId: string; group?: string | undefined },
+): boolean {
+  const card = db
+    .select({ archivedAt: boardCard.archivedAt })
+    .from(boardCard)
+    .where(
+      and(
+        eq(boardCard.id, wake.cardId),
+        eq(boardCard.workspaceId, workspaceId),
+      ),
+    )
+    .get();
+  if (!card || card.archivedAt !== null) return false;
+  if (openGoalOnCard(db, wake.cardId)) return false;
+  const assignees: CardAssignee[] = db
+    .select()
+    .from(cardAssignee)
+    .where(eq(cardAssignee.cardId, wake.cardId))
+    .all()
+    .flatMap((row): CardAssignee[] =>
+      row.memberId !== null
+        ? [{ kind: "member", memberId: row.memberId }]
+        : row.groupId !== null
+          ? [{ kind: "group", groupId: row.groupId }]
+          : [],
+    );
+  return targetsOf(db, workspaceId, assignees, "assigned").some(
+    (one) => one.memberId === memberId && one.group === wake.group,
+  );
 }
