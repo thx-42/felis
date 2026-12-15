@@ -108,7 +108,7 @@ export class PanelWindow {
     clearTimeout(this.#waiting);
     this.#shown = undefined;
     const page = join(appFolder, "src/renderer", "panel-off.html");
-    void this.#window?.loadFile(page);
+    void this.#window?.loadFile(page).catch(() => {});
   }
 
   #create(): BrowserWindow {

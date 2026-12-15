@@ -22,6 +22,18 @@ export function useMacState() {
   }).data;
 }
 
+function bodyHeight(body: Element): number {
+  const style = getComputedStyle(body);
+  const pad =
+    Number.parseFloat(style.paddingTop) +
+    Number.parseFloat(style.paddingBottom);
+  const inner = [...body.children].reduce(
+    (sum, part) => sum + part.getBoundingClientRect().height,
+    0,
+  );
+  return inner + pad;
+}
+
 /** Tells the app the page is up, and how tall it is. */
 export function useMacWindow() {
   const page = useRef<HTMLDivElement>(null);
@@ -41,11 +53,11 @@ export function useMacWindow() {
         (sum, child) =>
           sum +
           (child.classList.contains("panel-body")
-            ? child.scrollHeight
+            ? bodyHeight(child)
             : child.getBoundingClientRect().height),
         0,
       );
-      void mac.resize(Math.ceil(total));
+      if (total > 0) void mac.resize(Math.ceil(total));
     };
     const observer = new ResizeObserver(fit);
     for (const part of parts) observer.observe(part);

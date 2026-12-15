@@ -68,7 +68,10 @@ function Account({ account }: { account: AccountLimit }) {
         </span>
       </div>
       {account.windows.map((window) => (
-        <Window key={window.period} window={window} />
+        <Window
+          key={`${window.period}:${window.resetsAt ?? ""}`}
+          window={window}
+        />
       ))}
     </div>
   );
