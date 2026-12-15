@@ -1,0 +1,197 @@
+:root {
+  --bg: #0b0b0d;
+  --raised: #1d1d20;
+  --hover: #232327;
+  --line: #25252a;
+  --line-2: #34343a;
+  --ink: #ededef;
+  --ink-2: #a6a6ae;
+  --ink-3: #85858e;
+  --accent: #7b93ff;
+  --accent-strong: #5b74f0;
+  --accent-soft: rgb(123 147 255 / 0.14);
+  --navy: #0f1a3d;
+  --ok: #4ade80;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  color: var(--ink);
+  font:
+    13px / 1.45 -apple-system,
+    system-ui,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+body {
+  display: flex;
+  align-items: flex-end;
+  padding: 8px;
+}
+
+/* The web app's ordered dither, in place of smooth gradients (D-146, D-147). */
+.fade {
+  position: absolute;
+  pointer-events: none;
+  background: var(--fade, var(--accent-strong));
+  transition: background 0.6s var(--ease);
+}
+/* Rises from the bottom of the card and dissolves before the title. */
+.fade-up {
+  inset: auto 0 0 0;
+  height: 120px;
+  opacity: 0.2;
+  transform: scaleY(-1);
+  mask: url("../../dist/fade-down-160.png") repeat-x 0 0 / auto 120px;
+}
+
+/* Dark grey to near-black, as the web app's banners. */
+.card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: linear-gradient(180deg, #1f1f23 0%, #141416 50%, var(--bg) 100%);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.04) inset,
+    0 24px 60px -12px rgb(0 0 0 / 0.75);
+  -webkit-app-region: drag;
+}
+.card.granted {
+  --fade: var(--ok);
+}
+.card > :not(.fade) {
+  position: relative;
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+h1 {
+  flex: 1;
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.close {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+  -webkit-app-region: no-drag;
+}
+.close:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.body {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+.steps li {
+  display: flex;
+  gap: 10px;
+}
+.steps li + li {
+  margin-top: 8px;
+}
+.num {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font:
+    600 11px ui-monospace,
+    monospace;
+}
+.drag {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: var(--raised);
+  font-weight: 600;
+  cursor: grab;
+  transition:
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease);
+  -webkit-app-region: no-drag;
+}
+.drag:hover {
+  border-color: rgb(123 147 255 / 0.55);
+  transform: translateY(-1px);
+}
+.drag:active {
+  cursor: grabbing;
+}
+.drag img {
+  width: 44px;
+  height: 44px;
+}
+.drag-name {
+  flex: 1;
+}
+.drag-grip {
+  color: var(--ink-3);
+}
+.drag:hover .drag-grip {
+  color: var(--accent);
+}
+.note {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 2px;
+  font-weight: 600;
+  color: var(--ok);
+}
+.body[hidden],
+.done[hidden] {
+  display: none;
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

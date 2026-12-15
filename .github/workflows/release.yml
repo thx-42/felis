@@ -3,12 +3,16 @@ name: Release
 # On a version tag (v0.4.0), packs felis-node for macOS and Linux, builds the
 # Mac app and the Docker images, and attaches everything to a GitHub release, with the signed
 # manifest instances update themselves from (D-237). Runners are free for a public repository.
-# A push to dev does the same for a nightly pre-release, once its checks pass (D-251).
+# Nightly on main dispatches this workflow on dev and does the same for a nightly pre-release, once its checks pass (D-251).
 on:
   push:
     tags: ["v*"]
-    branches: [dev]
   workflow_dispatch:
+    inputs:
+      nightly:
+        description: Publish a nightly from dev
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,22 +25,36 @@ concurrency:
 jobs:
   # Empty when nothing is to be published: a run by hand.
   version:
+    if: "!inputs.nightly || github.ref == 'refs/heads/dev'"
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
+      build: ${{ steps.candidate.outputs.build }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      # Check again under the release lock, including queued and manual runs.
+      - id: candidate
+        env:
+          NIGHTLY: ${{ inputs.nightly }}
+        run: |
+          tags="$(git tag --points-at HEAD --list 'v*-nightly.*')"
+          if [[ "$NIGHTLY" != true || -z "$tags" ]]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: pnpm/action-setup@v4
+        if: steps.candidate.outputs.build
       - uses: actions/setup-node@v4
+        if: steps.candidate.outputs.build
         with:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
+        if: steps.candidate.outputs.build
       # Before anything is built: a version without its highlights is not published.
       - id: version
-        if: github.event_name == 'push'
+        if: steps.candidate.outputs.build && (github.event_name == 'push' || inputs.nightly)
         run: |
           if [ "$GITHUB_REF_TYPE" = tag ]; then
             version="${GITHUB_REF_NAME#v}"
@@ -47,11 +65,13 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
   verify:
-    if: github.event_name == 'push' && github.ref_type == 'branch'
+    needs: version
+    if: inputs.nightly && needs.version.outputs.build == 'true'
     uses: ./.github/workflows/ci.yml
 
   pack:
-    needs: version
+    needs: [version, verify]
+    if: "!failure() && !cancelled() && needs.version.outputs.build == 'true'"
     strategy:
       fail-fast: false
       matrix:
@@ -79,7 +99,8 @@ jobs:
 
   # The Mac app (D-199): a .dmg to install, a .zip and its signature for updates.
   mac-app:
-    needs: version
+    needs: [version, verify]
+    if: "!failure() && !cancelled() && needs.version.outputs.build == 'true'"
     strategy:
       fail-fast: false
       matrix:
@@ -163,8 +184,8 @@ jobs:
           if-no-files-found: error
 
   images:
-    needs: version
-    if: needs.version.outputs.version != ''
+    needs: [version, verify]
+    if: "!failure() && !cancelled() && needs.version.outputs.version != ''"
     uses: ./.github/workflows/docker.yml
     permissions:
       contents: read
@@ -176,7 +197,7 @@ jobs:
 
   publish:
     # `verify` is skipped on a tag, already checked by its pull request.
-    if: github.event_name == 'push' && !failure() && !cancelled()
+    if: "!failure() && !cancelled() && needs.version.outputs.version != ''"
     needs: [pack, mac-app, version, images, verify]
     runs-on: ubuntu-latest
     permissions:
@@ -254,14 +275,20 @@ jobs:
             fi
             docker buildx imagetools create "${tags[@]}" "$name@$(cat "dist/digests/$image")"
           done
+      # Keep the transition build available to date-based clients until 0.4.0.
       # An app downloads the server of its own version: a few are kept.
       - name: Remove old nightlies
         if: contains(needs.version.outputs.version, '-nightly.')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          keep=""
+          if [[ "$GITHUB_REF" == refs/heads/dev ]] && ! git tag -l v0.4.0 | grep -q .; then
+            keep=v0.4.0-nightly.999999999999
+          fi
           gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt \
             --jq '[.[] | select(.tagName | contains("-nightly."))] | sort_by(.createdAt) | reverse | .[10:][].tagName' |
             while read -r old; do
+              if [[ "$old" == "$keep" ]]; then continue; fi
               gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
             done

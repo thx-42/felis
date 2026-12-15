@@ -20,12 +20,12 @@ dis en termes d'usage, sans lui demander de trancher la technique.
 
 ## Reprise après coupure
 
-**Ne jamais s'arrêter entre deux tâches ou deux passes** ni demander à Teo de faire `/new`,
-`/clear` puis `/respawn` : on enchaîne jusqu'à la limite de quota (le contexte se résume tout
+**Ne jamais s'arrêter entre deux tâches ou deux passes** ni demander à Teo d'ouvrir une
+nouvelle session : on enchaîne jusqu'à la limite de quota (le contexte se résume tout
 seul). Seule une vraie « attente de Teo » (validation d'UX ou d'UI, essai, accord pour fusionner) arrête la
 boucle, et seulement pour ce qui en dépend : le travail technique continue pendant ce temps.
 
-Après une coupure (limite atteinte), Teo tape **`/respawn`** (skill `.claude/skills/respawn/`). L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
+L'état de la tranche en cours est dans la section **« État »** de `docs/tranches/<n>.md` :
 fait, en cours, prochaine action. Mets-la à jour **après chaque tâche terminée**, avant de
 passer à la suivante. En début de session, lis-la avant toute autre chose.
 
@@ -59,15 +59,16 @@ Fichiers à créer / modifier : <liste exacte>.
 Signatures imposées : <code TypeScript des exports>.
 Bibliothèque à utiliser : <paquet@version> (<pourquoi>). N'en ajoute pas d'autre.
 Tests attendus : <cas précis, avec données réelles>.
-Vérification : pnpm check doit passer ; <commande ciblée>.
+Vérification : une seule fois, à la fin : pnpm check:changed. Aucun test pendant le travail, sauf le fichier de test que tu écris.
 Hors périmètre : <ce qu'il ne faut pas toucher ni ajouter>.
-Réponse : fichiers modifiés, dépendances ajoutées, résultat réel de pnpm check, doutes.
+Réponse : fichiers modifiés, dépendances ajoutées, résultat réel de pnpm check:changed, doutes.
 ```
 
 ### Relecture de chaque résultat
 
 1. Périmètre respecté (`git diff --stat`) ; rien hors liste.
-2. `pnpm check` passe, relancé par moi.
+2. Le hook de commit passe (lint, types, tests liés) ; je ne relance pas `pnpm check` à la main,
+   le hook `pre-push` le fait.
 3. Les tests vérifient un comportement réel (les lire, pas seulement les compter).
 4. **Rien de réécrit qu'une dépendance fait déjà.**
 5. Pas de secret, pas d'`any`, erreurs non avalées.

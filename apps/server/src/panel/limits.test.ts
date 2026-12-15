@@ -1,8 +1,8 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { newId } from "../db/id.ts";
-import { member, provider } from "../db/schema.ts";
+import { member, provider, user } from "../db/schema.ts";
 import { createLimitsReader } from "./limits.ts";
 
 type Server = Awaited<ReturnType<typeof createSignedInApp>>;
@@ -106,4 +106,71 @@ test("someone outside the workspace sees no account and asks nothing", async () 
   const go = service({});
   expect(await read("somebody-else", go.fetcher)).toEqual([]);
   expect(go.calls).toEqual([]);
+});
+
+test("a lent provider is hidden once its owner leaves the workspace", async () => {
+  const ownerId = await setUp("opencode-go");
+  const source = server.db.select().from(provider).get();
+  const team = (await (
+    await server.browser.post("/api/workspaces", {
+      name: "Equipe",
+      icon: "E",
+      locale: "fr",
+      timezone: "Europe/Paris",
+    })
+  ).json()) as { id: string };
+  const guestId = newId();
+  const now = new Date();
+  server.db
+    .insert(user)
+    .values({
+      id: guestId,
+      name: "Guest",
+      handle: "guest",
+      email: "guest@example.test",
+      emailVerified: true,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .run();
+  server.db
+    .insert(member)
+    .values({
+      id: newId(),
+      workspaceId: team.id,
+      userId: guestId,
+      role: "member",
+      joinedAt: now,
+    })
+    .run();
+  server.db
+    .insert(provider)
+    .values({
+      id: newId(),
+      workspaceId: team.id,
+      preset: "opencode-go",
+      name: "shared-go",
+      baseUrl: "https://example.test/v1",
+      apiKeyRef: "",
+      lentFromId: source?.id ?? null,
+      ownerOnly: false,
+    })
+    .run();
+  // The owner leaves the shared workspace: the guest no longer sees the account.
+  server.db
+    .delete(member)
+    .where(and(eq(member.workspaceId, team.id), eq(member.userId, ownerId)))
+    .run();
+  const go = service({
+    usage: { rolling: meter(30), weekly: meter(40), monthly: meter(10) },
+  });
+  expect(await read(guestId, go.fetcher)).toEqual([]);
+  expect(go.calls).toEqual([]);
+});
+
+test("a zero monthly cap does not produce an invalid window", async () => {
+  const userId = await setUp("deepseek", 0);
+  const deepseek = service({ is_available: true, balance_infos: [] });
+  const [account] = await read(userId, deepseek.fetcher);
+  expect(account?.windows).toEqual([]);
 });

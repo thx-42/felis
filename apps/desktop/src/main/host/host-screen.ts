@@ -4,13 +4,14 @@ import {
   type ScreenSession,
   screenSessionSchema,
 } from "@felis/shared";
-import { globalShortcut, systemPreferences } from "electron";
+import { globalShortcut } from "electron";
 import { z } from "zod";
 import { logger } from "../log.ts";
 import { captureScreen, type Frame } from "./capture.ts";
 import { activate, frontmostApp, frontWindowBounds } from "./frontmost.ts";
 import { askConsent, Banner } from "./host-windows.ts";
 import { InputError, perform } from "./input.ts";
+import type { PermissionGuide } from "./permission-guide.ts";
 
 /** A session ends by itself after this long (D-198). */
 const longestMs = 30 * 60_000;
@@ -60,20 +61,28 @@ export type OpenRequest = {
   workspace: string;
   title: string;
   goal: string;
+  timeoutMs: number;
 };
 
 /** The Mac's screen for one agent at a time, with the person's consent. */
 export class HostScreen {
   readonly #locale: () => string;
+  readonly #guide: PermissionGuide;
   readonly #banner = new Banner(() => this.stop("stopped"));
   readonly #historyFile: string;
   #history: ScreenSession[];
+  #opening = false;
   #session: Session | undefined;
   /** Ce Mac redraws when a session starts or ends. */
   onChange: () => void = () => {};
 
-  constructor(locale: () => string, historyFile: string) {
+  constructor(
+    locale: () => string,
+    guide: PermissionGuide,
+    historyFile: string,
+  ) {
     this.#locale = locale;
+    this.#guide = guide;
     this.#historyFile = historyFile;
     this.#history = loadHistory(historyFile);
   }
@@ -113,15 +122,30 @@ export class HostScreen {
         `${this.#session.agent} already has the screen: wait for its session to end.`,
       );
     }
+    if (this.#opening) return { granted: false, app: null };
+    this.#opening = true;
+    try {
+      return await this.#request(request);
+    } finally {
+      this.#opening = false;
+    }
+  }
+
+  async #request(request: OpenRequest) {
+    // Leave time for the reply to travel back to the server.
+    const deadline = Date.now() + request.timeoutMs - 1000;
     const front = await frontmostApp().catch(() => "");
     const app =
       front === "" || front === "felis" || front === "Electron" ? null : front;
-    const choice = await askConsent({
-      ...request,
-      locale: this.#locale(),
-      app,
-    });
-    if (!choice.granted) {
+    const choice = await askConsent(
+      {
+        ...request,
+        locale: this.#locale(),
+        app,
+      },
+      deadline,
+    );
+    if (!choice.granted || !(await this.#guide.openMissing(deadline))) {
       const now = Date.now();
       this.#remember({
         agent: request.agent,
@@ -132,8 +156,6 @@ export class HostScreen {
       });
       return { granted: false, app: null };
     }
-    // macOS asks for Accessibility once; clicks do nothing until it is given.
-    systemPreferences.isTrustedAccessibilityClient(true);
     const allowed = choice.scope === "app" ? app : null;
     const startedAt = Date.now();
     this.#session = {

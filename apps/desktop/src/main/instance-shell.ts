@@ -120,7 +120,9 @@ export class InstanceShell {
   async #forget(origin: string): Promise<void> {
     await this.#store.signOut(origin);
     useInstance(undefined);
+    this.#origin = undefined;
     this.#token = undefined;
+    this.#shown = { name: "", place: "" };
     this.onInstance(undefined);
     this.#status(false);
     this.onSignedOut(new URL(origin).host);

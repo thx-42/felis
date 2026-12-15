@@ -3664,9 +3664,12 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
 
 - Demande de Teo : des builds de `dev` (app Mac et images) à côté des versions stables, un canal
   à choisir dans les réglages, et une marque visible « Nightly ».
-- Une nightly est une pré-release `X.Y.Z-nightly.<date>` signée avec la même clé : GitHub ne la
+- Une nightly est une pré-release `X.Y.Z-nightly.<numéro>` signée avec la même clé : GitHub ne la
   sert jamais comme `latest`, et le canal stable refuse tout manifeste nightly. Le canal nightly
   prend la plus haute de toutes les releases, une stable comprise.
+- Toutes les deux heures, un seul build pour le dernier commit de `dev` s’il n’a pas déjà
+  été publié. Le compteur repart à 1 par version. La transition depuis les dates et le
+  déclenchement manuel sont décrits dans [les notes de version](releases.md#canal-nightly-d-251).
 - **Pas de retour en arrière** : les migrations ne se défont pas. Repasser en stable garde la
   version installée jusqu'à une stable plus récente.
 - Le canal non choisi suit la version installée. L'image `:nightly` se remplace toute seule comme
@@ -3723,7 +3726,48 @@ Essai de la nightly : pour lancer une horloge « dans son ordinateur », l’age
   type d’app : la fenêtre principale devenait impossible à déplacer. L’icône reste donc dans le
   Dock tant que l’app tourne, comme avant le panneau.
 
-## D-254 — Ordre des workspaces par glisser-déposer (2026-12-15)
+## D-254 — Tests au commit, une suite à la fois, règles communes aux agents (2026-12-15)
+
+- Les agents lançaient `pnpm check` après presque chaque modification, parfois à plusieurs en
+  même temps : la machine (8 Go) saturait. Les tests passent désormais par les hooks : au
+  `pre-commit`, lint, types et `vitest related` sur les fichiers indexés ; au `pre-push`,
+  `pnpm check` complet. Un délégué, qui ne commite pas, finit par `pnpm check:changed`
+  (`vitest run --changed`).
+- `scripts/serial.ts` tient un verrou dans le dossier git commun (partagé par tous les worktrees
+  et accessible depuis les bacs à sable des agents) : une seule commande lourde à la fois, les
+  autres attendent. Une transaction `BEGIN IMMEDIATE` de `node:sqlite` réserve l’écriture. Le système
+  libère ce verrou à la mort du processus, sans fichier PID à nettoyer. Sous macOS et Linux,
+  le script transmet les interruptions au groupe de la commande et attend sa disparition.
+  Le contrôle avant envoi couvre tous les fichiers, y compris les migrations SQL.
+- Il retire aussi toutes les variables `GIT_*` avant de lancer la commande : dans un hook, git
+  exporte `GIT_DIR` et `GIT_INDEX_FILE`, et les tests qui lancent git dans un dossier temporaire
+  écrivaient alors dans le vrai dépôt (il est passé en `bare`, avec une fausse identité, au
+  premier essai). Ne jamais lancer les tests d'un hook sans passer par ce script.
+- `AGENTS.md` reste la seule source des règles : Codex et Antigravity le lisent nativement,
+  `CLAUDE.md` l'importe, `GEMINI.md` y renvoie. Les fichiers propres à un outil n'ajoutent que
+  ce qui lui est propre.
+
+## D-255 — Guide des autorisations de macOS (2026-12-15)
+
+Demande de Teo : pour le pilotage de l’écran, Felis n’apparaissait pas dans les listes
+Accessibilité et Enregistrement de l’écran des Réglages Système ; il fallait le chercher.
+
+- « Autoriser » (Réglages › Ce Mac) demande d’abord l’autorisation à macOS
+  (`isTrustedAccessibilityClient(true)`, une capture d’écran d’un pixel) : macOS inscrit alors
+  Felis dans la liste, désactivé. Puis la sous-fenêtre des Réglages s’ouvre.
+- Une petite fenêtre flottante, centrée au-dessus du Dock, dit quel interrupteur activer et porte l’icône de
+  l’app à faire glisser dans la liste si Felis n’y est toujours pas (`webContents.startDrag` du
+  paquet `.app` lui-même). Elle vérifie chaque seconde, affiche « C’est autorisé », puis se ferme
+  et rafraîchit Ce Mac. Elle abandonne au bout de dix minutes.
+- Quand une personne accepte qu’un agent utilise l’écran et qu’une autorisation manque, le guide
+  s’ouvre de lui-même : Accessibilité d’abord, puis Enregistrement de l’écran (qui demande de
+  relancer l’app). La session ne démarre que si les deux droits sont accordés dans les deux
+  minutes de la demande, consentement compris. Fermer ou remplacer le guide annule la demande.
+- Micro : macOS pose la question lui-même (`askForMediaAccess`) ; les Réglages ne s’ouvrent
+  qu’après un refus.
+- Aucune dépendance ajoutée.
+
+## D-256 — Ordre des workspaces par glisser-déposer (2026-12-15)
 
 - Chaque humain range ses workspaces dans la barre de gauche en les faisant glisser
   (`@dnd-kit/sortable`, déjà utilisé par le tableau des tâches). Un clic ouvre toujours le

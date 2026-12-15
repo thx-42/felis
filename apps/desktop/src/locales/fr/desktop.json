@@ -117,6 +117,21 @@
     "docs": "Documentation de Felis",
     "openFolder": "Ouvrir un dossier…"
   },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "Autoriser Felis à cliquer et taper",
+      "screen": "Autoriser Felis à voir l’écran"
+    },
+    "find": {
+      "accessibility": "Dans la liste Accessibilité, active l’interrupteur de Felis.",
+      "screen": "Dans la liste Enregistrement de l’écran, active l’interrupteur de Felis."
+    },
+    "missing": "Felis n’y est pas ? Fais glisser cette icône dans la liste.",
+    "dragMe": "Felis",
+    "relaunch": "Ensuite, accepte quand macOS propose de quitter et rouvrir Felis.",
+    "done": "C’est autorisé.",
+    "close": "Fermer"
+  },
   "panel": {
     "signedOut": "Connecte une instance",
     "signedOutHint": "Ouvre Felis pour te connecter : le panneau montrera tes agents.",

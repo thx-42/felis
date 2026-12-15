@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
 
-/** A released version, without its "v"; a nightly one carries its build date. */
+/** A released version, without its "v"; a nightly one carries its build number. */
 export const versionSchema = z
   .string()
   .regex(/^\d{1,5}\.\d{1,5}\.\d{1,5}(-nightly\.\d{1,14})?$/);
@@ -48,7 +48,9 @@ function partsOf(version: string): number[] | undefined {
   );
   if (match === null) return undefined;
   const [, major, minor, patch, nightly] = match;
-  return [major, minor, patch, nightly ?? Number.POSITIVE_INFINITY].map(Number);
+  // Date-based builds and the transition release precede all short numbers.
+  const build = nightly?.length === 12 ? Number(nightly) - 1e12 : nightly;
+  return [major, minor, patch, build ?? Number.POSITIVE_INFINITY].map(Number);
 }
 
 /** Whether `candidate` is a later version; a development build has none. */

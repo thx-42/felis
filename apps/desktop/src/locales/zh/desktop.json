@@ -117,6 +117,21 @@
     "docs": "Felis 文档",
     "openFolder": "打开文件夹…"
   },
+  "permissionGuide": {
+    "title": {
+      "accessibility": "允许 Felis 点击和输入",
+      "screen": "允许 Felis 查看屏幕"
+    },
+    "find": {
+      "accessibility": "在“辅助功能”列表中，打开 Felis 旁边的开关。",
+      "screen": "在“屏幕录制”列表中，打开 Felis 旁边的开关。"
+    },
+    "missing": "列表里没有 Felis？把这个图标拖进列表。",
+    "dragMe": "Felis",
+    "relaunch": "随后 macOS 会提示退出并重新打开 Felis：请接受。",
+    "done": "已允许。",
+    "close": "关闭"
+  },
   "panel": {
     "signedOut": "连接实例",
     "signedOutHint": "打开 Felis 登录后，面板会显示你的智能体。",

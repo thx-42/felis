@@ -36,15 +36,21 @@ export function catPlayer(tray: Tray) {
   let timer: NodeJS.Timeout | undefined;
   const play = (list: typeof frames.working, at: number) => {
     const frame = list[at % list.length];
-    if (frame === undefined) return;
+    if (frame === undefined || tray.isDestroyed()) return;
     tray.setImage(frame.image);
     timer = setTimeout(() => play(list, at + 1), frame.ms);
   };
-  return (next: CatMood) => {
-    if (next === mood) return;
-    mood = next;
-    clearTimeout(timer);
-    if (next === "calm") tray.setImage(calm);
-    else play(frames[next], 0);
+  return {
+    set(next: CatMood) {
+      if (next === mood) return;
+      mood = next;
+      clearTimeout(timer);
+      if (tray.isDestroyed()) return;
+      if (next === "calm") tray.setImage(calm);
+      else play(frames[next], 0);
+    },
+    stop() {
+      clearTimeout(timer);
+    },
   };
 }
