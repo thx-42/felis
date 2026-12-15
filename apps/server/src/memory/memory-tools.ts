@@ -120,7 +120,7 @@ function reachable(where: Where, row: MemoryRow): boolean {
   );
 }
 
-/** The human the agent is talking to now, if any. */
+/** Whether a personal agent works for someone other than its owner. */
 function forStranger(where: Where): boolean {
   return (
     where.runId !== undefined &&
@@ -132,6 +132,7 @@ function forStranger(where: Where): boolean {
   );
 }
 
+/** The human the agent is talking to now, if any. */
 function who(where: Where): string | null {
   return where.runId === undefined ? null : requesterOf(where.db, where.runId);
 }

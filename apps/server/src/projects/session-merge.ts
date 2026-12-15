@@ -132,7 +132,8 @@ export async function mergeSession(
     // would not be merged, then lost with the folder.
     `[ "$(${GIT} -C ${worktree} symbolic-ref -q HEAD)" = ${shellQuote(`refs/heads/${branch}`)} ] || exit ${HEAD_MOVED}`,
     // Ignored files someone put there by hand go with the folder: say which.
-    `kept=$(${GIT} -C ${worktree} status --porcelain --ignored --untracked-files=all | sed -n 's/^!! //p' | grep -Ev '${regenerable}')`,
+    // A wholly ignored folder shows as one line, so node_modules is not walked.
+    `kept=$(${GIT} -C ${worktree} status --porcelain --ignored | sed -n 's/^!! //p' | grep -Ev '${regenerable}')`,
     `[ -z "$kept" ] || { printf '%s\\n' "$kept"; exit ${LOCAL_DATA}; }`,
     // Only unmerged files make a conflict: an untracked file in the way is
     // reported with git's own words.

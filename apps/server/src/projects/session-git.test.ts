@@ -169,7 +169,7 @@ test("a folder moved off its branch, or holding ignored files of its own, is kep
   );
   await expect(mergeSession(link, one, true)).rejects.toMatchObject({
     code: "SESSION_LOCAL_DATA",
-    params: { files: "local-data/notes" },
+    params: { files: "local-data/" },
   });
   expect(run(`cat ${local(one.path)}/local-data/notes`, root).stdout).toBe(
     "keep\n",

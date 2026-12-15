@@ -38,7 +38,8 @@ export function vmHoursRows(usage: VmUsage, locale: string): VmHoursRow[] {
   return [...usage.machines]
     .sort((left, right) => right.hours - left.hours)
     .map((entry) => ({
-      key: entry.machineId ?? `gone:${entry.name}`,
+      // A machine billed in two currencies has two lines.
+      key: `${entry.machineId ?? `gone:${entry.name}`}:${entry.currency ?? ""}`,
       name: entry.name,
       hours: hoursText(entry.hours, locale),
       cost:
