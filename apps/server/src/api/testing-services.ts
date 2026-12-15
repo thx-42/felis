@@ -1,9 +1,38 @@
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { pino } from "pino";
 import { createWorkflowService } from "../proactive/workflows.ts";
 import { createRunService } from "../runs/service.ts";
 import { createHold } from "../updates/hold.ts";
 import { createUpdates } from "../updates/service.ts";
 import { noUpdates, type UpdateSource } from "../updates/source.ts";
+
+// Faster scrypt cost for non-auth API tests (e.g. safe/guard); auth suites call
+// createAuth() directly and exercise Better Auth's production scrypt settings.
+export const fastPassword = {
+  async hash(password: string): Promise<string> {
+    const salt = randomBytes(16).toString("hex");
+    const derived = scryptSync(password, salt, 32, { N: 1024, r: 8, p: 1 });
+    return `${salt}:${derived.toString("hex")}`;
+  },
+  async verify({
+    hash,
+    password,
+  }: {
+    hash: string;
+    password: string;
+  }): Promise<boolean> {
+    const [salt = "", keyHex = ""] = hash.split(":");
+    const expected = Buffer.from(keyHex, "hex");
+    const actual = scryptSync(password, salt, expected.length, {
+      N: 1024,
+      r: 8,
+      p: 1,
+    });
+    return (
+      actual.length === expected.length && timingSafeEqual(actual, expected)
+    );
+  },
+};
 
 /** The runs, the workflows and the updates of a test server. */
 export function testServices(

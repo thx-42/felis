@@ -38,7 +38,7 @@ import { createSecretRegistry } from "../secret-registry.ts";
 import type { UpdateSource } from "../updates/source.ts";
 import { createVault } from "../vault/vault.ts";
 import type { MachineInstallDeps } from "./machines.ts";
-import { testServices } from "./testing-services.ts";
+import { fastPassword, testServices } from "./testing-services.ts";
 
 export const testOrigin = "https://felis.example.test";
 
@@ -47,9 +47,13 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
   return createMcpAccess({ ...deps, logger, origin: testOrigin });
 }
 
-// The API fixtures all use the same test password. Only its hash is shared.
-// The auth suites exercise the complete installation and password sign-in.
+// Shared test password hash and VAPID identity; auth/push suites test directly.
 let fixtureHash: Promise<string> | undefined;
+let fixtureVapid: ReturnType<typeof loadVapid> | undefined;
+function testVapid(dataDir: string) {
+  fixtureVapid ??= loadVapid(dataDir, testOrigin);
+  return fixtureVapid;
+}
 
 // Better Auth counts two-factor attempts by client address across servers.
 let nextClient = 0;
@@ -161,6 +165,7 @@ function testAuth(db: Database) {
     db,
     origin: testOrigin,
     secret: randomBytes(32).toString("base64"),
+    password: fastPassword,
   });
   return { setup, auth };
 }
@@ -273,7 +278,7 @@ export async function createSignedInApp({
       pairing: devicePairing?.pairing,
       claude,
       codex,
-      vapid: await loadVapid(dataDir, testOrigin),
+      vapid: await testVapid(dataDir),
       modelFactory,
       artifactKey: randomBytes(32),
       googleFetch,

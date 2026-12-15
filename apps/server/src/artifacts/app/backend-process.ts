@@ -105,7 +105,9 @@ async function runCode(
   runtime.setMemoryLimit(backendLimits.memoryBytes);
   runtime.setMaxStackSize(1_000_000);
   runtime.setInterruptHandler(
-    shouldInterruptAfterDeadline(Date.now() + backendLimits.codeMs),
+    shouldInterruptAfterDeadline(
+      Date.now() + (task.codeMs ?? backendLimits.codeMs),
+    ),
   );
   runtime.setModuleLoader((name) =>
     name === "app" ? task.server : { error: new Error(`no module ${name}`) },

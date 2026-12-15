@@ -63,6 +63,7 @@ beforeEach(async () => {
         links,
         processes,
         logger: pino({ level: "silent" }),
+        sessionCheckMs: 25,
       });
       http = serve({ fetch: app.fetch, port: 0 });
       sockets.injectWebSocket(http);

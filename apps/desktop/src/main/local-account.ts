@@ -197,5 +197,6 @@ export async function localSession(
     origin,
     { ...code, interval: 1 },
     AbortSignal.timeout(60_000),
+    true,
   );
 }

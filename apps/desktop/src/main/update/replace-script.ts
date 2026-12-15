@@ -56,7 +56,7 @@ watch() {
     # It said it was there, and is not any more.
     if [ -f "$WORK/pid" ] && ! kill -0 "$(cat "$WORK/pid")" 2>/dev/null; then undo; return; fi
     [ $i -ge "$PATIENCE" ] && { undo; return; }
-    sleep 1; i=$((i + 1))
+    sleep "\${TICK:-1}"; i=$((i + 1))
   done
   rm -rf "$PREVIOUS" "$BACKUP"
 }
