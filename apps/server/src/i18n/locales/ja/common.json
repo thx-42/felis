@@ -29,6 +29,7 @@
     "gmailUnreachable": "Gmail を読み取れませんでした。⚙ › センサーからアカウントに再度サインインするか、しばらくしてから再試行してください。",
     "imapNoMailbox": "フォルダー {{mailbox}} はこのメールボックスに存在しません。",
     "caldavUnreachable": "{{url}} のカレンダーに接続できませんでした。アドレス、ユーザー名、アプリパスワードを確認してください。",
+    "sensorTimeout": "センサーの読み取りが 30 秒を超えました。サーバーを確認してください。次の回で再試行します。",
     "caldavNoCalendar": "「{{calendar}}」に一致するカレンダーがありません。名前または CalDAV アカウントを確認してください。",
     "vault": {
       "secretNotFound": "参照を確認するか、このワークスペースにシークレットを保存してください。",
@@ -44,7 +45,8 @@
     "envVariable": "{{name}} を設定してください: {{help}}。",
     "keyFileUnreadable": "キーファイル「{{path}}」を読み取れません。バックアップから復元してください。",
     "vapidFileUnreadable": "Web Push キーファイル「{{path}}」を読み取れません。バックアップから復元するか、削除して新しいキーを生成してください。",
-    "vapidKeyFailed": "Web Push キーを準備できません。Node が WebCrypto を提供していることを確認してください。"
+    "vapidKeyFailed": "Web Push キーを準備できません。Node が WebCrypto を提供していることを確認してください。",
+    "pushEndpointRefused": "プッシュ通知の購読アドレスがローカル・プライベート・予約済みのサーバーを指しています。そこへ通知を送信できません。"
   },
   "env": {
     "FELIS_CODEX_COMMAND": "JSON 形式の文字列の配列（テスト専用。空のままにしてください）",

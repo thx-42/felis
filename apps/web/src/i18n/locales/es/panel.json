@@ -42,5 +42,7 @@
     "month": "Mes",
     "total": "Total",
     "cap": "Tope"
-  }
+  },
+  "atWork_many": "{{count}} agentes trabajando",
+  "folders_many": "{{count}} carpetas"
 }

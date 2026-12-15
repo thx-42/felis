@@ -7,6 +7,7 @@ import {
   consentChoiceSchema,
   hostChannels,
 } from "../../host-api.ts";
+import { guardNavigation } from "../instance-session.ts";
 
 /** Without an answer in two minutes, the screen stays closed (D-198). */
 const consentMs = 2 * 60_000;
@@ -42,6 +43,7 @@ export function floating(
       preload: preload(name),
     },
   });
+  guardNavigation(window.webContents);
   // Above every app, full-screen ones included: the person must see it.
   window.setAlwaysOnTop(true, "screen-saver");
   window.setVisibleOnAllWorkspaces(true, {

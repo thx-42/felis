@@ -20,6 +20,7 @@ import {
   LoginError,
   probeInstance,
   requestCode,
+  verificationUrl,
   waitForApproval,
 } from "./device-login.ts";
 import { displayHost, instanceOrigin } from "./instance-url.ts";
@@ -54,7 +55,9 @@ export class LauncherController {
   #mode: LauncherState["mode"] = "first";
   #failure: Failure | undefined;
   #host: string | undefined;
-  #login: { abort: AbortController; code: DeviceCode } | undefined;
+  #login:
+    | { abort: AbortController; code: DeviceCode; origin: string }
+    | undefined;
 
   constructor(store: InstanceStore, hooks: Hooks) {
     this.#store = store;
@@ -112,14 +115,16 @@ export class LauncherController {
     const abort = new AbortController();
     try {
       const code = await requestCode(origin);
-      this.#login = { abort, code };
+      const target = verificationUrl(code.verification_uri_complete, origin);
+      if (target === undefined) throw new LoginError("not-felis");
+      this.#login = { abort, code, origin };
       const shown: DeviceCodeShown = {
         userCode: code.user_code,
         host: displayHost(origin),
         expiresAt: Date.now() + code.expires_in * 1000,
       };
       this.#hooks.send(channels.code, shown);
-      await shell.openExternal(code.verification_uri_complete);
+      await shell.openExternal(target);
       const token = await waitForApproval(origin, code, abort.signal);
       this.#hooks.send(channels.connecting, displayHost(origin));
       await this.#store.signIn(origin, token);
@@ -174,8 +179,13 @@ export class LauncherController {
       });
     });
     handle(channels.reopen, async () => {
-      if (this.#login)
-        await shell.openExternal(this.#login.code.verification_uri_complete);
+      const login = this.#login;
+      if (login === undefined) return;
+      const target = verificationUrl(
+        login.code.verification_uri_complete,
+        login.origin,
+      );
+      if (target !== undefined) await shell.openExternal(target);
     });
     handle(channels.cancel, () => this.#login?.abort.abort());
     handle(channels.openInstallGuide, () =>

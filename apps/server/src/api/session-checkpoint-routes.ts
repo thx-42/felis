@@ -9,6 +9,7 @@ import {
 } from "../projects/session-checkpoint.ts";
 import { sessionLink } from "../projects/session-link.ts";
 import { projectLink, requireRunning } from "./project-files-routes.ts";
+import { assertSessionIdle } from "./project-session-routes.ts";
 import type { SessionEnv } from "./session.ts";
 import { sessionIn } from "./session-responder-routes.ts";
 
@@ -48,6 +49,7 @@ export function sessionCheckpointRoutes(
     })
     .post(`${base}/checkpoints/:n/restore`, async (context) => {
       const { session, link } = target(context);
+      assertSessionIdle(db, session.threadId);
       await restoreCheckpoint(link, session, Number(context.req.param("n")));
       return context.body(null, 204);
     });

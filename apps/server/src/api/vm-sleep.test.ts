@@ -1,7 +1,7 @@
 import { projectSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { vmRun } from "../db/schema.ts";
+import { machine, vmRun } from "../db/schema.ts";
 import { sleepIdleMachines } from "../machines/vm/vm-sleep.ts";
 import {
   json,
@@ -66,6 +66,57 @@ test.each(vmProviders)(
     const calls = app.fake?.calls.map((call) => `${call.method} ${call.path}`);
     expect(calls).toContain(provider.imageDeleted(imageId));
     expect(app.asked).toContain("project.start");
+  },
+);
+
+test.each(vmProviders)(
+  "a create whose reply is lost removes the provider's server ($kind)",
+  async (provider) => {
+    const { accountId, keyRef } = await serverWithProject(provider);
+    if (!app.fake) throw new Error("no provider fake");
+    const before = app.server.db.select().from(machine).all().length;
+    app.fake.failedCreateReplies = 1;
+
+    const response = await app.server.browser.post(
+      "/api/instance/machines/vm",
+      {
+        accountId,
+        name: "Lost",
+        size: provider.size,
+        keyRef,
+      },
+    );
+
+    expect(response.ok).toBe(false);
+    expect(app.fake.created).toHaveLength(2);
+    expect(
+      app.fake.calls.filter((call) => call.method === "DELETE"),
+    ).toHaveLength(1);
+    expect(app.server.db.select().from(machine).all()).toHaveLength(before);
+  },
+);
+
+test.each(vmProviders)(
+  "a wake whose create reply is lost removes the provider's server and stays asleep ($kind)",
+  async (provider) => {
+    const { machineId, at } = await serverWithProject(provider);
+    await sleepIdleMachines(sleepDeps(), later(3));
+    if (!app.fake) throw new Error("no provider fake");
+    const deletes = app.fake.calls.filter((call) => call.method === "DELETE");
+    const before = deletes.length;
+    app.fake.failedCreateReplies = 1;
+
+    const response = await app.server.browser.post(`${at}/start`, {});
+
+    expect(response.ok).toBe(false);
+    expect(app.fake.created).toHaveLength(2);
+    expect(
+      app.fake.calls.filter((call) => call.method === "DELETE"),
+    ).toHaveLength(before + 1);
+    expect(machineRow(machineId)).toMatchObject({
+      state: "asleep",
+      externalId: null,
+    });
   },
 );
 

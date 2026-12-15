@@ -11,6 +11,9 @@ export type VoiceAccess = {
   apiKey: string;
 };
 
+/** A provider that stops answering must not hold a request forever. */
+const VOICE_TIMEOUT_MS = 60_000;
+
 type TranscriptionInput = {
   model: string;
   audio: Uint8Array;
@@ -92,6 +95,7 @@ export async function transcribeWith(
       model,
       audio: input.audio,
       providerOptions,
+      abortSignal: AbortSignal.timeout(VOICE_TIMEOUT_MS),
     });
     return text;
   } catch (cause) {
@@ -113,6 +117,7 @@ export async function speakWith(
       text: input.text,
       voice: input.voice,
       outputFormat: "mp3",
+      abortSignal: AbortSignal.timeout(VOICE_TIMEOUT_MS),
     });
     return { bytes: audio.uint8Array, mediaType: audio.mediaType };
   } catch (cause) {

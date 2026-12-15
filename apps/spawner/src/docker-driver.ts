@@ -113,7 +113,7 @@ async function ensureContainer(
   } catch (error) {
     if (error instanceof DriverError) throw error;
     if (statusCodeOf(error) !== 404) {
-      throw failed("l'inspection du conteneur", error);
+      throw failed("inspecting the container", error);
     }
   }
   try {
@@ -137,7 +137,7 @@ async function listComputers(docker: Docker): Promise<ListEntry[]> {
       filters: { label: [COMPUTER_LABEL] },
     });
   } catch (error) {
-    throw failed("la liste des conteneurs", error);
+    throw failed("listing the containers", error);
   }
   return containers.flatMap((container) => {
     const computerId = container.Labels[COMPUTER_LABEL];
@@ -180,7 +180,7 @@ async function stopComputer(docker: Docker, computerId: string): StopResult {
     await container.inspect();
   } catch (error) {
     if (statusCodeOf(error) === 404) return { state: "absent" };
-    throw failed("l'inspection du conteneur", error);
+    throw failed("inspecting the container", error);
   }
   try {
     await container.stop({ t: 10 });
@@ -202,7 +202,7 @@ async function removeComputer(
     await container.remove({ force: true });
   } catch (error) {
     if (statusCodeOf(error) !== 404) {
-      throw failed("la suppression du conteneur", error);
+      throw failed("removing the container", error);
     }
   }
   if (!keepFiles) {
@@ -227,7 +227,7 @@ async function inspectComputer(
     };
   } catch (error) {
     if (statusCodeOf(error) === 404) throw notFound(computerId);
-    throw failed("l'inspection du conteneur", error);
+    throw failed("inspecting the container", error);
   }
 }
 

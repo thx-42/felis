@@ -2,7 +2,7 @@ import type { SaveWorkflow, WorkflowGraph } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { workflow, workflowProposal } from "../db/schema.ts";
+import { calendarFire, workflow, workflowProposal } from "../db/schema.ts";
 import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { AppError } from "../errors.ts";
 import { nextCronTime } from "./schedule-times.ts";
@@ -88,6 +88,7 @@ export function saveWorkflow(
 export function deleteWorkflow(db: Database, workspaceId: string, id: string) {
   workflowIn(db, workspaceId, id);
   removeSchedules(db, { kind: "workflow", refId: id });
+  db.delete(calendarFire).where(eq(calendarFire.workflowId, id)).run();
   db.delete(workflow).where(eq(workflow.id, id)).run();
 }
 

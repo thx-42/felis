@@ -27,7 +27,7 @@ test("serves the VAPID key, stores a subscription, then forgets it", async () =>
   );
   expect(key.publicKey).toMatch(/^[A-Za-z0-9_-]{87}$/);
 
-  const endpoint = "https://push.example.test/send/abc";
+  const endpoint = "https://93.184.216.34/send/abc";
   const subscription = {
     endpoint,
     keys: { p256dh: "p".repeat(87), auth: "a".repeat(22) },
@@ -44,5 +44,23 @@ test("serves the VAPID key, stores a subscription, then forgets it", async () =>
   expect(insecure.status).toBe(400);
 
   expect((await call("DELETE", { endpoint })).status).toBe(204);
+  expect(server.db.select().from(pushSubscription).all()).toHaveLength(0);
+});
+
+test("refuses a subscription to a loopback, private or metadata endpoint", async () => {
+  const keys = { p256dh: "p".repeat(87), auth: "a".repeat(22) };
+  for (const endpoint of [
+    "https://127.0.0.1/send/abc",
+    "https://169.254.169.254/latest/meta-data",
+    "https://10.0.0.5/send/abc",
+    "https://192.168.1.5/send/abc",
+    "https://[::1]/send/abc",
+  ]) {
+    const response = await call("POST", { endpoint, keys });
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({
+      code: "PUSH_ENDPOINT_REFUSED",
+    });
+  }
   expect(server.db.select().from(pushSubscription).all()).toHaveLength(0);
 });

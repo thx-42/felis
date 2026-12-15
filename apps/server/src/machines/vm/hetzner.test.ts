@@ -105,6 +105,27 @@ test("a refused token and a refused request are told apart", async () => {
   });
 });
 
+test("a snapshot action that never ends is given up at its deadline", async () => {
+  const stuck = await startFakeHetzner({ token, stuckSnapshot: true });
+  try {
+    const hetzner = hetznerProvider({
+      apiKey: token,
+      baseUrl: stuck.url,
+      pollMs: 5,
+      snapshotTimeoutMs: 50,
+    });
+    const { externalId } = await hetzner.create(input);
+    const started = Date.now();
+    await expect(hetzner.snapshot(externalId)).rejects.toMatchObject({
+      code: "VM_PROVIDER_FAILED",
+      message: expect.stringContaining("snapshot timeout"),
+    });
+    expect(Date.now() - started).toBeLessThan(2_000);
+  } finally {
+    await stuck.close();
+  }
+});
+
 test("a provider that never answers is given up after the call's limit", async () => {
   // Takes the connection, answers nothing.
   const silent = createServer(() => undefined);

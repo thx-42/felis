@@ -40,12 +40,59 @@ function projectNotFound(projectId: string): DriverError {
   );
 }
 
+const killDelayMs = 2000;
+
+function escalateKill(child: ChildProcess): void {
+  const timer = setTimeout(() => {
+    if (child.exitCode === null && child.signalCode === null) {
+      killGroup(child, "SIGKILL");
+    }
+  }, killDelayMs);
+  timer.unref();
+  child.once("close", () => clearTimeout(timer));
+}
+
 function killProject(context: FolderContext, projectId: string): void {
   const children = context.running.get(projectId);
   if (!children) return;
-  for (const child of children) killGroup(child, "SIGTERM");
+  for (const child of children) {
+    killGroup(child, "SIGTERM");
+    escalateKill(child);
+  }
   children.clear();
   context.running.delete(projectId);
+}
+
+/** Stops every running command: SIGTERM, then SIGKILL for those that linger. */
+async function shutdownProjects(context: FolderContext): Promise<void> {
+  const children = new Set<ChildProcess>();
+  for (const group of context.running.values()) {
+    for (const child of group) children.add(child);
+  }
+  context.running.clear();
+  if (children.size === 0) return;
+  for (const child of children) killGroup(child, "SIGTERM");
+  const closed = Promise.all(
+    [...children].map((child) =>
+      child.exitCode !== null || child.signalCode !== null
+        ? Promise.resolve()
+        : new Promise<void>((resolve) => child.once("close", () => resolve())),
+    ),
+  );
+  let grace: NodeJS.Timeout | undefined;
+  await Promise.race([
+    closed,
+    new Promise<void>((resolve) => {
+      grace = setTimeout(resolve, killDelayMs);
+      grace.unref();
+    }),
+  ]);
+  if (grace !== undefined) clearTimeout(grace);
+  for (const child of children) {
+    if (child.exitCode === null && child.signalCode === null) {
+      killGroup(child, "SIGKILL");
+    }
+  }
 }
 
 function chosenFolderGone(folder: string): DriverError {
@@ -174,6 +221,7 @@ async function readProjectFile(
   context: FolderContext,
   input: ReadInput,
 ): Promise<SpawnerResult<"project.file.read">> {
+  await launchOf(context, input.projectId);
   const target = hostPath(context.roots, input.projectId, input.path);
   const handle = await openForRead(target, input.path);
   try {
@@ -194,6 +242,7 @@ async function writeProjectFile(
   context: FolderContext,
   input: WriteInput,
 ): Promise<SpawnerResult<"project.file.write">> {
+  await launchOf(context, input.projectId);
   const target = hostPath(context.roots, input.projectId, input.path);
   try {
     await mkdir(dirname(target), { recursive: true });
@@ -233,5 +282,6 @@ export function createFolderProjects(base: string, roots: FolderRoots) {
     exec: (input: ExecInput) => execInFolder(context, input),
     readFile: (input: ReadInput) => readProjectFile(context, input),
     writeFile: (input: WriteInput) => writeProjectFile(context, input),
+    shutdown: () => shutdownProjects(context),
   };
 }

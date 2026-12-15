@@ -25,10 +25,13 @@ export function openDatabase(filePath: string): {
     mkdirSync(dirname(filePath), { recursive: true });
     sqlite = new BetterSqlite3(filePath);
     sqlite.pragma("journal_mode = WAL");
-    sqlite.pragma("foreign_keys = ON");
     sqlite.pragma("busy_timeout = 5000");
+    // Rebuilding a table under SQLite requires foreign keys off before the
+    // migrator's transaction starts; constraints are checked again after it.
+    sqlite.pragma("foreign_keys = OFF");
     const db = drizzle(sqlite, { schema });
     migrate(db, { migrationsFolder });
+    sqlite.pragma("foreign_keys = ON");
     return {
       db,
       close: () => {

@@ -37,6 +37,11 @@ export const calendarEntry = sqliteTable(
       t.startsAt,
     ),
     index("calendar_entry_starts_index").on(t.startsAt),
+    index("calendar_entry_sensor_starts_index").on(t.sensorId, t.startsAt),
+    index("calendar_entry_workspace_starts_index").on(
+      t.workspaceId,
+      t.startsAt,
+    ),
   ],
 );
 

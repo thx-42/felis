@@ -3,7 +3,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { type BackendTimeouts, runBackend } from "./backend.ts";
+import {
+  appDatabaseFile,
+  type BackendTimeouts,
+  backendExecArgv,
+  dropAppData,
+  runBackend,
+} from "./backend.ts";
 
 let folder: string;
 beforeEach(async () => {
@@ -139,6 +145,37 @@ export const lines = ({ db }) => db.all("SELECT n FROM line").map((l) => l.n);
   expect((await run("sneak", true)).error).toContain("rolled back");
   expect((await run("sneak")).error).toContain("rolled back");
   expect(await run("lines")).toEqual({ value: "[1]" });
+});
+
+test("each artifact gets its own isolated database directory and write grant", async () => {
+  const first = await appDatabaseFile(folder, "art-1");
+  const second = await appDatabaseFile(folder, "art-2");
+  const firstWrite = backendExecArgv(first).filter((arg) =>
+    arg.startsWith("--allow-fs-write="),
+  );
+  const secondWrite = backendExecArgv(second).filter((arg) =>
+    arg.startsWith("--allow-fs-write="),
+  );
+  expect(firstWrite).not.toEqual(secondWrite);
+  expect(firstWrite.some((arg) => arg.includes("art-1"))).toBe(true);
+  expect(secondWrite.some((arg) => arg.includes("art-2"))).toBe(true);
+  await dropAppData(folder, "art-1");
+  await dropAppData(folder, "art-2");
+});
+
+test("the sandbox only reads its runtime and writes the app's data folder", () => {
+  const dataFolder = join(folder, "data");
+  const args = backendExecArgv(join(dataFolder, "app.db"));
+  expect(args).toContain("--permission");
+  expect(args.join(" ")).not.toContain("=*");
+  expect(args).toContain(`--allow-fs-read=${dataFolder}`);
+  expect(args).toContain(`--allow-fs-write=${dataFolder}`);
+  expect(
+    args.filter((arg) => arg.startsWith("--allow-fs-read=")).length,
+  ).toBeGreaterThan(1);
+  expect(
+    backendExecArgv(null).some((arg) => arg.startsWith("--allow-fs-write=")),
+  ).toBe(false);
 });
 
 test("the answer is limited in bytes, not in characters", async () => {

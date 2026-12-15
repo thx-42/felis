@@ -61,7 +61,14 @@ async function create(
   const workspaceId = memberWorkspace(db, context);
   const { agents, ...server } = input;
   const servers = addServers(db, vault, workspaceId, [server]);
-  if (agents) await activate(deps, { workspaceId, servers, agents });
+  if (agents) {
+    await activate(deps, {
+      userId: context.var.userId,
+      workspaceId,
+      servers,
+      agents,
+    });
+  }
   return context.json(mcpServerSchema.parse(servers[0]), 201);
 }
 
@@ -83,7 +90,14 @@ async function importServers(
     ),
   );
   const { agents } = input;
-  if (agents) await activate(deps, { workspaceId, servers, agents });
+  if (agents) {
+    await activate(deps, {
+      userId: context.var.userId,
+      workspaceId,
+      servers,
+      agents,
+    });
+  }
   return context.json(mcpServersSchema.parse({ servers }), 201);
 }
 

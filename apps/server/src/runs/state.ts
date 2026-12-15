@@ -9,7 +9,16 @@ import { threadToolCalls } from "./tool-calls.ts";
 
 function threadRuns(db: Database, threadId: string): Run[] {
   return db
-    .select()
+    .select({
+      id: run.id,
+      agentMemberId: run.agentMemberId,
+      status: run.status,
+      model: run.model,
+      error: run.error,
+      usageJson: run.usageJson,
+      startedAt: run.startedAt,
+      postedChars: run.postedChars,
+    })
     .from(run)
     .where(eq(run.threadId, threadId))
     .orderBy(asc(run.id))

@@ -1,4 +1,8 @@
-import type { HandOverGoal, UpdateGoal } from "@felis/shared";
+import {
+  defaultGoalTurns,
+  type HandOverGoal,
+  type UpdateGoal,
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { mayAnswer } from "../agents/personal-guard.ts";
@@ -121,12 +125,14 @@ export function reopenGoal(
     throw new AppError("INVALID_REQUEST", "goals:errors.hasGoal");
   }
   const locale = workspaceLocale(db, row.workspaceId);
+  const exhausted = row.turnsUsed >= row.maxTurns;
   patchGoal(db, row.id, {
     status: "active",
     paused: null,
     error: null,
     endedAt: null,
     due: true,
+    ...(exhausted && { maxTurns: row.maxTurns + defaultGoalTurns }),
     news: translate(locale, "goals:model.newsReopened", {
       who: `@${handleOfMember(db, by)}`,
     }),

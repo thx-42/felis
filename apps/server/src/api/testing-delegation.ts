@@ -13,6 +13,7 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { folderComputers } from "../computers/testing.ts";
 import { newId } from "../db/id.ts";
 import { agent, member, provider } from "../db/schema.ts";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import { subscriptionDir } from "../providers/subscriptions.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -65,7 +66,11 @@ async function addProviders(workspaceId: string): Promise<string> {
  * and to ChatGPT (the fake app-server). The parent and an API-key sub-agent
  * answer with the next step of one script.
  */
-export async function setUp(steps: ScriptedStep[], access?: "ask") {
+export async function setUp(
+  steps: ScriptedStep[],
+  access?: "ask",
+  mac?: MacScreen,
+) {
   root = await mkdtemp(join(tmpdir(), "felis-delegation-"));
   let script = sequenceModel([{ text: "Salut." }]);
   const computers = folderComputers(root);
@@ -73,6 +78,7 @@ export async function setUp(steps: ScriptedStep[], access?: "ask") {
     modelFactory: () => script.model,
     computers,
     codexCommand: [process.execPath, fake],
+    ...(mac && { mac }),
   });
   const workspaceId = workspaceSchema.parse(
     await (

@@ -12,6 +12,7 @@ import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { standingOf } from "../roles/agent-powers.ts";
+import { planningIn } from "../runs/plan.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { recordChange, reportAppearance } from "./chief-changes.ts";
 import { needsOwnerApproval } from "./personal-guard.ts";
@@ -70,6 +71,7 @@ type Where = {
   db: Database;
   workspaceId: string;
   agentMemberId: string;
+  threadId?: string | undefined;
   dataDir?: string | undefined;
 };
 type Answer = { text: string; failed: boolean };
@@ -130,6 +132,7 @@ async function act(
       target,
       kind: kind === "retire" ? "delete" : kind,
     }),
+    planning: planningIn(where.db, where.threadId),
   });
   if (verdict === "deny" || !where.dataDir) {
     return say(

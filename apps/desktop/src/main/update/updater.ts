@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { createWriteStream, existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { Readable } from "node:stream";
+import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { promisify } from "node:util";
 import {
@@ -14,7 +14,7 @@ import {
 } from "@felis/shared";
 import { app } from "electron";
 import { z } from "zod";
-import { installRuntime } from "../local-runtime.ts";
+import { installRuntime, saveRuntimeImages } from "../local-runtime.ts";
 import type { LocalServer } from "../local-server.ts";
 import { logger } from "../log.ts";
 import { updateKey } from "./key.ts";
@@ -25,6 +25,8 @@ import { signedByUs } from "./verify.ts";
 const run = promisify(execFile);
 const firstCheckMs = 30_000;
 const everyMs = 6 * 60 * 60_000;
+const downloadWithinMs = 30 * 60_000;
+const maxDownloadBytes = 2_000_000_000;
 const settingsSchema = z.object({
   auto: z.boolean().default(true),
   channel: channelSchema.optional(),
@@ -33,11 +35,31 @@ const settingsSchema = z.object({
 async function download(url: string, path: string): Promise<void> {
   const response = await fetch(url, {
     headers: { "user-agent": "felis-desktop" },
+    signal: AbortSignal.timeout(downloadWithinMs),
   });
   if (!response.ok || response.body === null) {
     throw new Error(`HTTP ${response.status} for ${url}`);
   }
-  await pipeline(Readable.fromWeb(response.body), createWriteStream(path));
+  const total = Number(response.headers.get("content-length") ?? 0);
+  if (total > maxDownloadBytes) {
+    throw new Error(`the file at ${url} is too large`);
+  }
+  let done = 0;
+  const count = new Transform({
+    transform(chunk: Buffer, _encoding, next) {
+      done += chunk.length;
+      if (done > maxDownloadBytes) {
+        next(new Error("the downloaded file is too large"));
+        return;
+      }
+      next(null, chunk);
+    },
+  });
+  await pipeline(
+    Readable.fromWeb(response.body),
+    count,
+    createWriteStream(path),
+  );
 }
 
 /** The choices a settings file holds: the app's own, or its instance's. */
@@ -224,7 +246,13 @@ export class Updater {
       signatureUrl: `${update.serverUrl}.sig`,
       publicKey: key,
     };
-    await installRuntime(runtimes, update.version, source, () => undefined);
+    const root = await installRuntime(
+      runtimes,
+      update.version,
+      source,
+      () => undefined,
+    );
+    await saveRuntimeImages(root, update.images);
   }
 
   /** Puts the checked version in place as the app quits, then opens it or not. */

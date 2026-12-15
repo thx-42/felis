@@ -8,6 +8,7 @@ import { AppError } from "../errors.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
 import { trashNote } from "./trash.ts";
@@ -166,6 +167,7 @@ export async function libraryTool(
       actorMemberId: where.agentMemberId,
       targetMemberId: where.agentMemberId,
       action,
+      planning: planningIn(where.db, where.threadId),
     });
   // A personal agent's private conversation reads no workspace's library.
   if (where.threadId && isOwnPrivateThread(where.db, where.threadId)) {

@@ -4,7 +4,7 @@
 #   docker build -t felis-computer docker/computer
 # The desktop's text goes through Pango, which ignores .woff2 fonts: without a
 # conversion it silently falls back to a proportional font, even in terminals.
-FROM debian:13-slim AS fonts
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS fonts
 RUN apt-get update \
  && apt-get install --no-install-recommends -y woff2 \
  && rm -rf /var/lib/apt/lists/*
@@ -13,7 +13,7 @@ RUN cd /fonts \
  && woff2_decompress geist.woff2 \
  && woff2_decompress geist-mono.woff2
 
-FROM debian:13-slim
+FROM debian:13-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 # Desktop packages for the agent computer. The apt lists are removed in the
 # same layer so they never reach the final image.

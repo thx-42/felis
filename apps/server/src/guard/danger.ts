@@ -4,7 +4,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { speakerIn } from "../providers/account.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
-import type { Entered } from "./entered.ts";
+import { type Entered, guardCut } from "./entered.ts";
 
 /** The guard's opinion on a dangerous action: valid or not, and why (D-227). */
 export const dangerAnswerSchema = z.object({
@@ -13,7 +13,6 @@ export const dangerAnswerSchema = z.object({
 });
 
 const reasonLimit = 300;
-const actionLimit = 4000;
 
 export type DangerCall = { toolName: string; input: unknown; summary: string };
 
@@ -42,7 +41,7 @@ export function dangerPrompt(
         entered.request.trim() ||
         translate(locale, "runs:model.guard.noRequest"),
       tool: call.toolName,
-      action: JSON.stringify(call.input ?? {}).slice(0, actionLimit),
+      action: guardCut(JSON.stringify(call.input ?? {}), locale),
       summary: call.summary,
     }),
   };

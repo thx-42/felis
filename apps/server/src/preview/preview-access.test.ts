@@ -71,4 +71,17 @@ describe("preview access", () => {
     expect(second.enterToken).not.toBe(first.enterToken);
     expect(access.open({ ...TARGET, port: 3000 }).label).not.toBe(first.label);
   });
+
+  it("stops honouring a target as soon as it is no longer allowed", () => {
+    let allowed = true;
+    const access = createPreviewAccess({ allowed: () => allowed });
+    const opened = access.open(TARGET);
+    const secret = access.enter(opened.label, opened.enterToken) ?? "";
+    expect(access.targetOf(opened.label, secret)).toEqual(TARGET);
+
+    allowed = false;
+    expect(access.targetOf(opened.label, secret)).toBeUndefined();
+    const again = access.open(TARGET);
+    expect(access.enter(again.label, again.enterToken)).toBeUndefined();
+  });
 });

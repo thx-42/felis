@@ -59,21 +59,12 @@ export function GroupFrame(props: Frame) {
   );
   return (
     <div className={cn("relative", `org-${group.color}`)}>
-      {/* biome-ignore lint/a11y/useSemanticElements: a frame holding buttons cannot itself be a button */}
       <div
-        role="button"
-        tabIndex={0}
-        aria-expanded={props.open}
-        aria-label={group.name}
         className={cn(
-          "org-group relative grid min-w-60 cursor-pointer justify-items-center gap-3 overflow-hidden rounded-lg border px-4 pt-11 pb-4",
+          "org-group relative grid min-w-60 justify-items-center gap-3 overflow-hidden rounded-lg border px-4 pt-11 pb-4",
           props.open && "org-group-open",
           over && "border-dashed",
         )}
-        onClick={() => props.onOpen(!props.open)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") props.onOpen(!props.open);
-        }}
         {...dragProps({ kind: "group", id: group.id })}
         {...targetProps}
       >
@@ -82,7 +73,12 @@ export function GroupFrame(props: Frame) {
           className="fade fade-corner o-15"
           style={{ "--fade": "var(--group)" } as CSSProperties}
         />
-        <span className="org-group-name absolute top-3.5 left-5 flex items-center gap-1.5 text-[13px] font-semibold">
+        <button
+          type="button"
+          aria-expanded={props.open}
+          onClick={() => props.onOpen(!props.open)}
+          className="org-group-name absolute top-3.5 left-5 flex cursor-pointer items-center gap-1.5 rounded-sm text-[13px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
           {group.name}
           <small className="t3 num text-xs">
             {crew.length + (chief ? 1 : 0)}
@@ -96,7 +92,7 @@ export function GroupFrame(props: Frame) {
               <LineIcon d={icons.lock} className="size-3.5" />
             </span>
           ) : null}
-        </span>
+        </button>
         {chief ? card(chief, true) : null}
         {crew.length > 0 ? (
           <div className="org-group-crew relative flex flex-wrap justify-center gap-2 border-t border-dashed pt-3">

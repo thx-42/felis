@@ -12,6 +12,7 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { loadAgentForUser } from "../agents/create-agent.ts";
 import { readSeatFile } from "../agents/seat.ts";
 import { agent, member, memory, user } from "../db/schema.ts";
+import { budgets, tokensOf } from "../memory/memory-block.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { addMemory } from "../memory/memory-store.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
@@ -143,6 +144,57 @@ test("takes its private memories with it, and nothing read in a workspace", asyn
   );
   expect(inPrivate).not.toContain("Lu au bureau.");
   expect(inPrivate).not.toContain("Secret du premier workspace.");
+});
+
+test("brought memories stay live and fit the search budget", async () => {
+  const { home, before, id } = await setUp();
+  await server.browser.post(`/api/agents/${id}/dm`, {});
+  const atHome = memberIn(id, home);
+  const away = memberIn(id, before);
+  const keep = (
+    text: string,
+    at: Date,
+    extra: { type?: "permanent" | "temporary"; expiresAt?: string } = {},
+  ) =>
+    addMemory(
+      server.db,
+      { workspaceId: home, authorMemberId: atHome },
+      {
+        ownerMemberId: atHome,
+        type: extra.type ?? "permanent",
+        confidence: null,
+        pinned: false,
+        text,
+        expiresAt: extra.expiresAt ?? null,
+      },
+      at,
+    );
+  // The private DM is where a personal agent's own memories travel.
+  keep("Expiré zébulon.", new Date("2019-01-01"), {
+    type: "temporary",
+    expiresAt: "2020-01-01T00:00:00.000Z",
+  });
+  for (let index = 0; index < 30; index += 1) {
+    keep(
+      `Note zébulon ${index} ${"x".repeat(150)}`,
+      new Date(Date.UTC(2026, 0, 1, 0, index)),
+    );
+  }
+  const answer = memoryTool(
+    {
+      db: server.db,
+      workspaceId: before,
+      agentMemberId: away,
+      threadId: "missing",
+    },
+    "search_memory",
+    { query: "zébulon" },
+  );
+  expect(answer.failed).toBe(false);
+  expect(answer.text).not.toContain("Expiré zébulon.");
+  expect(tokensOf(answer.text)).toBeLessThanOrEqual(budgets.search);
+  expect(answer.text).not.toContain("Note zébulon 0 ");
+  expect(answer.text).toContain("Note zébulon 29 ");
 });
 
 test("keeps as its own what it saves as shared from its private conversation", async () => {

@@ -1,15 +1,13 @@
 import type { CaldavSensorConfig } from "@felis/shared";
 import ical from "ical-generator";
-import {
-  expandRecurringEvent,
-  type ParameterValue,
-  parseICS,
-  type VEvent,
-} from "node-ical";
+import { type ParameterValue, parseICS } from "node-ical";
 import { createDAVClient, type DAVCalendar } from "tsdav";
 import { newId } from "../db/id.ts";
 import { AppError } from "../errors.ts";
+import { occurrencesOf } from "./calendar-expand.ts";
 import { googleTokenUrl } from "./google-tokens.ts";
+
+export { maxOccurrencesPerEvent } from "./calendar-expand.ts";
 
 export type CalendarEvent = {
   uid: string;
@@ -58,6 +56,8 @@ export function connectionOf(
 }
 
 const dayMs = 86_400_000;
+/** One calendar read keeps at most this many events in total. */
+export const maxCalendarEvents = 1000;
 
 function textOf(value: ParameterValue | undefined): string {
   if (value === undefined) return "";
@@ -69,28 +69,6 @@ function displayNameOf(calendar: DAVCalendar): string {
   return typeof name === "string" ? name : "";
 }
 
-function occurrencesOf(
-  event: VEvent,
-  range: CalendarRange,
-): { start: Date; end: Date }[] {
-  if (event.rrule) {
-    // The server may send the rule instead of every instance: expand it here.
-    return expandRecurringEvent(event, {
-      from: range.from,
-      to: range.to,
-    }).map((instance) => ({ start: instance.start, end: instance.end }));
-  }
-  const start = event.start;
-  const end = event.end ?? start;
-  if (
-    start.getTime() > range.to.getTime() ||
-    end.getTime() < range.from.getTime()
-  ) {
-    return [];
-  }
-  return [{ start, end }];
-}
-
 /** The events of an iCalendar text that fall in the range, recurrences expanded. */
 export function eventsFromIcs(
   ics: string,
@@ -99,10 +77,12 @@ export function eventsFromIcs(
   const parsed = parseICS(ics);
   const events: CalendarEvent[] = [];
   for (const component of Object.values(parsed)) {
+    if (events.length >= maxCalendarEvents) break;
     if (component?.type !== "VEVENT" || component.status === "CANCELLED") {
       continue;
     }
     for (const occurrence of occurrencesOf(component, range)) {
+      if (events.length >= maxCalendarEvents) break;
       events.push({
         uid: component.uid,
         title: textOf(component.summary),
@@ -179,6 +159,7 @@ export async function listEvents(
   }
   const events: CalendarEvent[] = [];
   for (const calendar of calendars) {
+    if (events.length >= maxCalendarEvents) break;
     let objects: Awaited<ReturnType<typeof client.fetchCalendarObjects>>;
     try {
       objects = await client.fetchCalendarObjects({
@@ -192,12 +173,15 @@ export async function listEvents(
       throw unreachable(connection, error);
     }
     for (const object of objects) {
+      if (events.length >= maxCalendarEvents) break;
       if (typeof object.data === "string") {
         events.push(...eventsFromIcs(object.data, range));
       }
     }
   }
-  return events.sort((a, b) => a.start.getTime() - b.start.getTime());
+  return events
+    .slice(0, maxCalendarEvents)
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
 }
 
 /** Adds one event to the first selected calendar. */

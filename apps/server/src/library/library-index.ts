@@ -6,6 +6,7 @@ import {
 import type BetterSqlite3 from "better-sqlite3";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
+import { changingLibrary } from "./library-lock.ts";
 import {
   listNoteFiles,
   type NoteFile,
@@ -48,6 +49,12 @@ function createTables(db: Database): void {
       mtime INTEGER,
       PRIMARY KEY(workspace_id, path)
     );
+    CREATE TRIGGER IF NOT EXISTS library_workspace_cleanup
+    AFTER DELETE ON workspace
+    BEGIN
+      DELETE FROM library_fts WHERE workspace_id = OLD.id;
+      DELETE FROM library_file WHERE workspace_id = OLD.id;
+    END;
   `);
 }
 
@@ -98,7 +105,7 @@ function syncCache(
   })();
 }
 
-async function synchronize(
+async function synchronizeLocked(
   db: Database,
   dataDir: string,
   workspaceId: string,
@@ -122,6 +129,16 @@ async function synchronize(
   if (changed.length === 0 && removed.length === 0) return;
   const indexed = await readChangedNotes(dataDir, workspaceId, changed);
   syncCache(db, workspaceId, removed, indexed);
+}
+
+function synchronize(
+  db: Database,
+  dataDir: string,
+  workspaceId: string,
+): Promise<void> {
+  return changingLibrary(dataDir, workspaceId, () =>
+    synchronizeLocked(db, dataDir, workspaceId),
+  );
 }
 
 /** Turns a user query into a safe FTS5 expression: quoted terms with a prefix. */

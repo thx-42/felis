@@ -60,7 +60,9 @@
     "count_other": "{{count}} agentes",
     "online_one": "{{count}} agente en línea",
     "online_other": "{{count}} agentes en línea",
-    "newWhere": "¿Dónde crear el agente?"
+    "newWhere": "¿Dónde crear el agente?",
+    "count_many": "{{count}} agentes",
+    "online_many": "{{count}} agentes en línea"
   },
   "profilePanel": {
     "label": "Perfil del agente",

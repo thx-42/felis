@@ -115,7 +115,8 @@
       "waiting": "Esperando el código de abajo",
       "disconnected": "Desconectado",
       "models_one": "{{count}} modelo",
-      "models_other": "{{count}} modelos"
+      "models_other": "{{count}} modelos",
+      "models_many": "{{count}} modelos"
     }
   },
   "form": {

@@ -5,6 +5,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { recordRevision } from "./skill-history.ts";
 import { skillExists, writeSkill as storeSkill } from "./skill-store.ts";
 
@@ -33,6 +34,7 @@ type Where = {
   dataDir?: string | undefined;
   workspaceId: string;
   agentMemberId: string;
+  threadId?: string | undefined;
 };
 
 /** A tool result, and whether the call failed. */
@@ -46,6 +48,7 @@ function mayWrite(where: Where): boolean {
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
     action: "skill.write",
+    planning: planningIn(where.db, where.threadId),
   });
   return verdict === "allow";
 }

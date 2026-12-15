@@ -64,7 +64,8 @@
     "expiry": "Gültig bis",
     "cvc": "CVC",
     "site": "Website",
-    "account": "Konto"
+    "account": "Konto",
+    "expiryPlaceholder": "MM/JJ"
   },
   "item": {
     "edit": "Bearbeiten",
@@ -98,7 +99,8 @@
     "allAgents": "Alle Agenten",
     "agentsHint": "Ein Eintrag deines persönlichen Tresors dient nur Aufgaben, die du selbst angefordert hast.",
     "save": "Speichern",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "namePlaceholder": "gmail-privat"
   },
   "safes": {
     "personal": "Persönlich",

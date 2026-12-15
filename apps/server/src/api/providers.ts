@@ -144,6 +144,7 @@ async function deleteProvider(
   db: Database,
   vault: Vault,
   dataDir: string,
+  codex: CodexPool | undefined,
   context: ProviderContext,
 ) {
   const workspaceId = requiredParam(context, "ws");
@@ -162,6 +163,7 @@ async function deleteProvider(
   if (row.apiKeyRef) vault.remove(workspaceId, parseVaultRef(row.apiKeyRef));
   db.delete(provider).where(eq(provider.id, row.id)).run();
   if (row.preset === "chatgpt" || row.preset === "claude") {
+    await codex?.stop(row.id);
     await rm(subscriptionDir(dataDir, row.id), {
       recursive: true,
       force: true,
@@ -223,7 +225,7 @@ export function providerRoutes(
     )
     .route("/", lentRoutes(db))
     .delete("/workspaces/:ws/providers/:id", (context) =>
-      deleteProvider(db, vault, dataDir, context),
+      deleteProvider(db, vault, dataDir, codex, context),
     )
     .post("/providers/:id/test", (context) =>
       testProvider(db, vault, dataDir, claude, codex, context),

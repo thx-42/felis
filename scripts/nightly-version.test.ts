@@ -2,6 +2,10 @@ import { expect, test } from "vitest";
 import { isNewer, newestRelease } from "../packages/shared/src/update.ts";
 import { nightlyVersion } from "./nightly-version.ts";
 
+test("refuses an empty docs/nouveautes with a clear message", () => {
+  expect(() => nightlyVersion([], [])).toThrow(/docs\/nouveautes/);
+});
+
 test("build numbers survive pruning and restart for each release", () => {
   const tags = ["v0.4.0", "v0.4.0-nightly.42"];
   expect(nightlyVersion(["0.4.0", "0.3.0"], tags)).toBe("0.5.0-nightly.1");

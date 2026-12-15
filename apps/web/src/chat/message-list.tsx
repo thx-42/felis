@@ -5,7 +5,7 @@ import type {
   SidebarMember,
   ToolCall,
 } from "@felis/shared";
-import { Fragment } from "react";
+import { Fragment, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useAutoRead } from "../voice/use-auto-read.ts";
 import { proseWithout } from "./asked.ts";
@@ -41,7 +41,7 @@ function Body({ message }: { message: Message }) {
   return text ? <Markdown text={text} /> : null;
 }
 
-function MessageRow({
+const MessageRow = memo(function MessageRow({
   message,
   member,
   run,
@@ -115,7 +115,7 @@ function MessageRow({
       )}
     </MessageActions>
   );
-}
+});
 
 /** The message a thread was opened under, quoted above it. */
 export function ThreadOrigin({
@@ -230,16 +230,18 @@ export function MessageList({
   cards?: CardActions;
 }) {
   const { t } = useTranslation("chat");
-  const membersById = new Map(members.map((member) => [member.id, member]));
+  const membersById = useMemo(
+    () => new Map(members.map((member) => [member.id, member])),
+    [members],
+  );
   useAutoRead(messages);
-  const shown = messages.filter((message) => !message.hidden);
-  const items = threadItems(
-    shown,
-    runs,
-    toolCalls,
-    membersById,
-    onRetry,
-    cards,
+  const shown = useMemo(
+    () => messages.filter((message) => !message.hidden),
+    [messages],
+  );
+  const items = useMemo(
+    () => threadItems(shown, runs, toolCalls, membersById, onRetry, cards),
+    [shown, runs, toolCalls, membersById, onRetry, cards],
   );
   if (items.length === 0) {
     return (

@@ -1,5 +1,6 @@
 import { APICallError } from "ai";
 import { afterEach, expect, test } from "vitest";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import { cleanUp, post, server, setUp, state } from "./testing-delegation.ts";
 
 afterEach(cleanUp);
@@ -33,6 +34,29 @@ const done = {
   timedOut: false,
   durationMs: 1,
 };
+
+test("a mac_screenshot reaches the model as a picture", async () => {
+  const mac: MacScreen = {
+    available: () => true,
+    start: async () => ({ granted: true, app: null }),
+    stop: async () => undefined,
+    screenshot: async () => ({ width: 1, height: 1, png: "UElDVA==" }),
+    act: async () => undefined,
+    turnEnded: () => undefined,
+  };
+  const { threadId, script } = await setUp(
+    [{ tool: { name: "mac_screenshot", input: {} } }, { text: "Vu." }],
+    undefined,
+    mac,
+  );
+  await post(threadId, "Regarde le Mac.");
+  await server.runs.idle();
+  expect((await state(threadId)).toolCalls).toMatchObject([
+    { toolName: "mac_screenshot", status: "done" },
+  ]);
+  expect(script().prompts[0]).not.toContain("UElDVA==");
+  expect(script().prompts[1]).toContain("UElDVA==");
+});
 
 test("a second screenshot still lists windows without retrying refused images", async () => {
   const shot = { tool: { name: "screen_screenshot", input: {} } };

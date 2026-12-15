@@ -214,6 +214,7 @@ export function OrgPage({ workspaceId }: { workspaceId: string }) {
             workspaceId={workspaceId}
             member={open}
             hierarchy={openHierarchy}
+            org={org}
             members={members}
             changes={changes.filter(
               (entry) =>

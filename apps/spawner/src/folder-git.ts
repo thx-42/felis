@@ -8,5 +8,6 @@ export const noGitBridges: GitBridges = {
   attach() {},
   start() {},
   stop() {},
+  stopAll() {},
   answer() {},
 };

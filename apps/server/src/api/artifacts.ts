@@ -51,13 +51,15 @@ const restoreSchema = z.strictObject({
 export function contentUrl(
   key: Buffer,
   artifact: ArtifactSummary,
+  viewer: { userId: string } | { public: true },
   version = artifact.version,
-  audience: "member" | "public" = "member",
 ): string {
   const token = signFiles(key, {
     artifactId: artifact.id,
     version,
-    ...(audience === "public" && { public: true }),
+    ...("public" in viewer
+      ? { public: true as const }
+      : { userId: viewer.userId }),
   });
   return `${filesRoot}/${token}/`;
 }
@@ -135,7 +137,10 @@ export function artifactRoutes(
         .filter((found) =>
           readsAsMember(reachOf(db, found, context.var.userId)),
         )
-        .map((found) => ({ ...found, contentUrl: contentUrl(key, found) }));
+        .map((found) => ({
+          ...found,
+          contentUrl: contentUrl(key, found, { userId: context.var.userId }),
+        }));
       const making = listMakingThreads(db, context.var.userId, workspaceId);
       return context.json({ artifacts, making });
     })
@@ -146,7 +151,12 @@ export function artifactRoutes(
         artifact: found,
         version,
         versions: listVersions(db, found.id),
-        contentUrl: contentUrl(key, found, version),
+        contentUrl: contentUrl(
+          key,
+          found,
+          { userId: context.var.userId },
+          version,
+        ),
       });
     })
     .post("/artifacts/:id/conversation", (context) => {

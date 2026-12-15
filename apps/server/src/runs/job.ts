@@ -9,7 +9,10 @@ import type { SecretRegistry } from "../secret-registry.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { threadContext } from "./prompt.ts";
 
-export type RunServiceDeps = Omit<ExecuteDeps, "notify" | "wakeups"> & {
+export type RunServiceDeps = Omit<
+  ExecuteDeps,
+  "notify" | "wakeups" | "registry"
+> & {
   registry: SecretRegistry;
   logger?: Logger;
   /** An agent's turn ended: it answered, or it waits for a human (push, D-088). */

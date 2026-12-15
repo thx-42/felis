@@ -19,6 +19,7 @@ import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { createTestDatabase } from "../db/testing.ts";
+import type { MacScreen } from "../mac/mac-screen.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
 import {
   createMachineLinks,
@@ -30,7 +31,6 @@ import type { GitAccess } from "../projects/git-access.ts";
 import { createProjectAgents } from "../projects/project-agents.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
-import { loadVapid } from "../push/vapid.ts";
 import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
 import type { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
@@ -38,7 +38,7 @@ import { createSecretRegistry } from "../secret-registry.ts";
 import type { UpdateSource } from "../updates/source.ts";
 import { createVault } from "../vault/vault.ts";
 import type { MachineInstallDeps } from "./machines.ts";
-import { fastPassword, testServices } from "./testing-services.ts";
+import { fastPassword, testServices, testVapid } from "./testing-services.ts";
 
 export const testOrigin = "https://felis.example.test";
 
@@ -49,12 +49,6 @@ function testMcp(deps: Omit<McpAccessDeps, "logger" | "origin">) {
 
 // Shared test password hash and VAPID identity; auth/push suites test directly.
 let fixtureHash: Promise<string> | undefined;
-let fixtureVapid: ReturnType<typeof loadVapid> | undefined;
-function testVapid(dataDir: string) {
-  fixtureVapid ??= loadVapid(dataDir, testOrigin);
-  return fixtureVapid;
-}
-
 // Better Auth counts two-factor attempts by client address across servers.
 let nextClient = 0;
 
@@ -187,6 +181,8 @@ type AppOptions = {
   /** Installing felis-node on an SSH machine; mutable, filled after startup. */
   machineInstall?: MachineInstallDeps;
   claude?: ClaudeAccess;
+  /** The linked Mac's screen, for `mac_*` tools (D-198). */
+  mac?: MacScreen;
   /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
   codexCommand?: string[];
   /** Where local MCP servers start, standing in for the spawner. */
@@ -224,6 +220,7 @@ export async function createSignedInApp({
   updateSource,
   machineInstall,
   claude,
+  mac,
   codexCommand,
   mcpComputers,
   googleFetch,
@@ -253,6 +250,7 @@ export async function createSignedInApp({
       projects: projectAgents,
       codex,
       dataDir,
+      ...(mac && { mac }),
     },
     updateSource,
   );
@@ -277,8 +275,7 @@ export async function createSignedInApp({
       machineInstall,
       pairing: devicePairing?.pairing,
       claude,
-      codex,
-      vapid: await testVapid(dataDir),
+      vapid: await testVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),
       googleFetch,

@@ -11,7 +11,7 @@ import { AppError } from "../errors.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import { GIT, runGitOrFail } from "../projects/project-git-exec.ts";
-import { gitRemote } from "../projects/project-git-remote.ts";
+import { gitRemote, gitRemoteTarget } from "../projects/project-git-remote.ts";
 import { gitCommit } from "../projects/project-git-write.ts";
 import {
   type DiffTarget,
@@ -93,8 +93,20 @@ export function sessionReviewRoutes(
     })
     .post(`${base}/push`, async (context) => {
       const { session, link } = target(context);
-      gitAccess?.preApprove(session.projectId, context.var.userId);
-      await gitRemote(link, session.projectId, "push");
+      const userId = context.var.userId;
+      try {
+        const remote = await gitRemoteTarget(db, link, session.projectId);
+        if (remote !== null) {
+          gitAccess?.preApprove({
+            projectId: session.projectId,
+            userId,
+            ...remote,
+          });
+        }
+        await gitRemote(link, session.projectId, "push");
+      } finally {
+        gitAccess?.revokePreApprove(session.projectId, userId);
+      }
       return context.json({ ok: true });
     })
     .get(`${base}/pull-request`, async (context) => {

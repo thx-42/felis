@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
   chatgptConnectionSchema,
@@ -6,6 +7,7 @@ import {
   workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
+import { subscriptionDir } from "../providers/subscriptions.ts";
 import { hideOwner } from "./chatgpt.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -84,6 +86,26 @@ test("connects ChatGPT by device code, then shows account, quotas and models", a
   );
   expect(out.status).toBe(204);
   expect(await status(providerId)).toEqual({ state: "disconnected" });
+}, 30_000);
+
+test("deleting a ChatGPT provider stops its app-server before removing files", async () => {
+  const workspaceId = await setUp();
+  const response = await server.browser.post(
+    `/api/workspaces/${workspaceId}/subscriptions/chatgpt`,
+    {},
+  );
+  const { providerId } = chatgptConnectionSchema.parse(await response.json());
+  await until(providerId, "connected");
+  const directory = subscriptionDir(server.dataDir, providerId);
+  expect(existsSync(directory)).toBe(true);
+  expect(server.codex?.running(providerId)).toBe(true);
+  const removed = await server.browser.get(
+    `/api/workspaces/${workspaceId}/providers/${providerId}`,
+    { method: "DELETE" },
+  );
+  expect(removed.status).toBe(204);
+  expect(server.codex?.running(providerId)).toBe(false);
+  expect(existsSync(directory)).toBe(false);
 }, 30_000);
 
 test("a lent account tells its owner's address, plan and login code to no one else", () => {

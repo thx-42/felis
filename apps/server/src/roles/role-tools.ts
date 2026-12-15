@@ -6,6 +6,7 @@ import { AppError } from "../errors.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { planningIn } from "../runs/plan.ts";
 import { mayGiveRole } from "./agent-powers.ts";
 import { readRoleBook } from "./role-book.ts";
 import { giveRole, takeRole } from "./role-store.ts";
@@ -37,7 +38,12 @@ export const roleToolSpecs = (locale: Locale) => specs[locale];
 
 /** Gives a role below the agent's own to someone below it, or takes it back. */
 export function roleTool(
-  where: { db: Database; workspaceId: string; agentMemberId: string },
+  where: {
+    db: Database;
+    workspaceId: string;
+    agentMemberId: string;
+    threadId?: string | undefined;
+  },
   raw: unknown,
 ): { text: string; failed: boolean } {
   const { db, workspaceId, agentMemberId } = where;
@@ -66,6 +72,7 @@ export function roleTool(
         target,
         roleId: found.id,
       }),
+      planning: planningIn(db, where.threadId),
     });
     if (verdict !== "allow") {
       throw new AppError("FORBIDDEN", "api:errors.roleNotGiven");

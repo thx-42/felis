@@ -18,6 +18,7 @@ type Fetcher = typeof fetch;
 
 const gmailApiUrl = "https://gmail.googleapis.com/gmail/v1/users/me";
 const defaultMax = 20;
+const timeoutMs = 30_000;
 
 const tokenSchema = z.object({ access_token: z.string().min(1) });
 
@@ -86,6 +87,7 @@ async function send(
   try {
     return await fetcher(url, {
       headers: { authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(timeoutMs),
     });
   } catch (error) {
     throw unreachable(error);
@@ -107,6 +109,7 @@ async function accessToken(
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body,
+    signal: AbortSignal.timeout(timeoutMs),
   }).catch(() => null);
   if (!response?.ok) {
     throw googleRefused();

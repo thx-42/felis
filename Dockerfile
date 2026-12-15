@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:26-slim AS build
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 WORKDIR /app
 RUN npm install -g pnpm@12.25.1 \
  && npm cache clean --force
@@ -37,7 +37,7 @@ RUN pnpm install --prod --frozen-lockfile --ignore-scripts --filter "@felis/serv
       better-sqlite3@*/node_modules/better-sqlite3/deps \
  && rm -rf @openai+codex@*-linux-*/node_modules/@openai/codex/vendor/*/codex-resources/voice
 
-FROM node:26-slim AS runtime
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 WORKDIR /app
 # The Codex and Claude binaries verify TLS with the system's root certificates.
 RUN apt-get update \
@@ -66,6 +66,11 @@ COPY apps/server/src apps/server/src
 COPY apps/server/drizzle apps/server/drizzle
 COPY packages/shared/src packages/shared/src
 COPY apps/spawner/src apps/spawner/src
+# Tests, browser journeys and test helpers never run in the runtime image.
+RUN find apps/server/src apps/spawner/src packages/shared/src \
+      -type f \( -name '*.test.ts' -o -name '*.test.tsx' \) -delete \
+ && find apps/server/src apps/spawner/src packages/shared/src \
+      -type d \( -name e2e -o -name testing \) -prune -exec rm -rf {} +
 COPY --from=build /app/apps/spawner/dist/felis-node.mjs /app/felis-node.mjs
 COPY --from=build /app/apps/web/dist apps/web/dist
 USER felis

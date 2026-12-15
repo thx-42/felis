@@ -3,7 +3,12 @@ import { translate } from "../i18n/i18n.ts";
 import type { MemoryRow } from "./memory-store.ts";
 
 /** Budgets of what enters the prompt, in estimated tokens (D-092). */
-export const budgets = { shared: 2000, own: 1000, person: 600 };
+export const budgets = {
+  shared: 2000,
+  own: 1000,
+  person: 600,
+  search: 800,
+};
 
 const charsPerToken = 4;
 
@@ -43,6 +48,25 @@ export function injected(
     kept.push(row);
   }
   return { kept, used };
+}
+
+/** Keeps the first results that fit the budget, in the order given. */
+export function budgeted(
+  rows: readonly MemoryRow[],
+  budget: number,
+  now: Date,
+  locale: Locale,
+): MemoryRow[] {
+  const kept: MemoryRow[] = [];
+  let used = 0;
+  for (const row of rows) {
+    if (isExpired(row, now)) continue;
+    const cost = tokensOf(`${line(row, locale)}\n`);
+    if (used + cost > budget) continue;
+    used += cost;
+    kept.push(row);
+  }
+  return kept;
 }
 
 /** One memory as the agent reads it, with its id so it can correct it. */

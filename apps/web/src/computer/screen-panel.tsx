@@ -2,6 +2,7 @@ import type { AgentSummary, ComputerAgent } from "@felis/shared";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
+import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -148,7 +149,7 @@ function Stage({
           <p className="t2">
             {t("panel.waitingHint", {
               count: names.length,
-              names: new Intl.ListFormat(undefined).format(names),
+              names: new Intl.ListFormat(currentLocale()).format(names),
             })}
           </p>
         )}

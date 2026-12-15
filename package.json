@@ -14,7 +14,8 @@
     "@types/node": "^26.6.11",
     "lefthook": "^2.2.4",
     "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
   },
   "scripts": {
     "dev": "node apps/server/src/instance/preflight.ts && pnpm --filter @felis/server --filter @felis/web --parallel run dev",
@@ -22,9 +23,9 @@
     "test:browser": "node scripts/serial.ts vitest run --config vitest.browser.config.ts",
     "test:live": "vitest run --config vitest.live.config.ts",
     "admin:recovery-link": "pnpm --filter @felis/server --silent run admin:recovery-link",
-    "check:static": "node scripts/typecheck.ts --with-biome",
-    "check": "node scripts/serial.ts \"node scripts/typecheck.ts --with-biome && vitest run\"",
-    "check:changed": "node scripts/serial.ts \"node scripts/typecheck.ts --with-biome && vitest run --changed --passWithNoTests\"",
+    "check:static": "node scripts/typecheck.ts --with-biome && node scripts/licenses.ts",
+    "check": "node scripts/serial.ts \"pnpm run check:static && vitest run\"",
+    "check:changed": "node scripts/serial.ts \"pnpm run check:static && vitest run --changed --passWithNoTests\"",
     "clean": "node scripts/clean.ts",
     "disk": "node scripts/disk.ts",
     "prepare": "lefthook install"

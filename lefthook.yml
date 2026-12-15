@@ -13,7 +13,7 @@ pre-commit:
       exclude:
         - package.json
         - "**/package.json"
-      run: node scripts/serial.ts "node scripts/typecheck.ts --with-biome && ./node_modules/.bin/vitest related --run --passWithNoTests {staged_files}"
+      run: node scripts/serial.ts "pnpm run check:static && ./node_modules/.bin/vitest related --run --passWithNoTests {staged_files}"
 
 pre-push:
   commands:

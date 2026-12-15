@@ -22,13 +22,13 @@ jobs:
         suite: ${{ fromJSON(github.event.pull_request.draft && '["static","changed"]' || '["static","1/5","2/5","3/5","4/5","5/5"]') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           # The PR merge commit's first parent is the base for Vitest.
           fetch-depth: 2
       - if: matrix.suite != 'static'
         run: command -v rg || sudo apt-get install -y --no-install-recommends ripgrep
-      - uses: actions/cache/restore@v4
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         id: modules
         with:
           path: &modules |
@@ -37,9 +37,9 @@ jobs:
             packages/*/node_modules
             docker/computer/lsp/node_modules
           key: modules-v1-${{ runner.os }}-${{ runner.arch }}-node26-${{ hashFiles('pnpm-lock.yaml', 'pnpm-workspace.yaml', '**/package.json', '.npmrc', 'patches/**') }}
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         if: steps.modules.outputs.cache-hit != 'true' || matrix.suite == 'static'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26
           cache: ${{ steps.modules.outputs.cache-hit != 'true' && 'pnpm' || '' }}
@@ -48,7 +48,7 @@ jobs:
           pnpm install --frozen-lockfile --ignore-scripts
           pnpm rebuild esbuild
       # Only one job uploads the pristine installation, before running tests.
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         if: steps.modules.outputs.cache-hit != 'true' && matrix.suite == 'static'
         with:
           path: *modules

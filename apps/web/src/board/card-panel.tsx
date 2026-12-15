@@ -219,6 +219,19 @@ function useKeptDescription(onClose: () => void) {
   return { report, dismiss, onEscape };
 }
 
+function usePanelFocus(panel: { current: HTMLElement | null }) {
+  useEffect(() => {
+    const previous =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    panel.current?.focus();
+    return () => {
+      previous?.focus();
+    };
+  }, [panel]);
+}
+
 /** A card's detail, over the board, closing on the veil, × or Escape (D-132). */
 export function CardPanel({
   workspaceId,
@@ -242,9 +255,7 @@ export function CardPanel({
   const remove = useDeleteCard(workspaceId);
   const panel = useRef<HTMLElement>(null);
   const kept = useKeptDescription(onClose);
-  useEffect(() => {
-    panel.current?.focus();
-  }, []);
+  usePanelFocus(panel);
   const error = card.error ?? change.error ?? comment.error ?? remove.error;
   return (
     <>

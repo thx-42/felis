@@ -36,6 +36,7 @@
     "sensorNotTestable": "This sensor cannot be tested: only mailbox, Gmail and CalDAV calendar sensors have a connection test.",
     "webhookUnauthorized": "Access denied.",
     "webhookTooLarge": "The content sent is too long: 256 KB and 100,000 characters at most. Send something shorter.",
+    "webhookRateLimited": "Too many requests on this webhook: wait a minute, then retry.",
     "agendaRange": "Pick a valid period: a start before the end, two months at most.",
     "memoryNotFound": "This memory no longer exists. Reload the page.",
     "memoryNeedsExpiry": "Pick an expiry date for a temporary memory.",
@@ -79,7 +80,10 @@
     "roleAgentInTeam": "One of its agents is already in team {{team}}: an agent has only one team. Take it out first.",
     "teamLocked": "Team {{team}} is locked: nobody can change it or its agents until the owner unlocks it.",
     "teamLockOwnerOnly": "Only the workspace's owner locks or unlocks a team.",
-    "agentNotBelow": "You cannot change this agent: you need a role that manages agents, placed above its own."
+    "agentNotBelow": "You cannot change this agent: you need a role that manages agents, placed above its own.",
+    "routeNotFound": "Unknown route.",
+    "pageNotFound": "Page not found.",
+    "badFileName": "The file name is invalid. Send the file again with a readable name."
   },
   "board": {
     "defaultName": "General",

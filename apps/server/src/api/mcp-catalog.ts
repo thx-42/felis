@@ -68,7 +68,12 @@ async function addOfficial(
     await grantBrowserToAll(db, workspaceId);
   }
   if (input.agents) {
-    await activate(deps, { workspaceId, servers, agents: input.agents });
+    await activate(deps, {
+      userId: context.var.userId,
+      workspaceId,
+      servers,
+      agents: input.agents,
+    });
   }
   return context.json(mcpServersSchema.parse({ servers }), 201);
 }

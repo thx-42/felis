@@ -4,6 +4,7 @@ import {
   type ServerResponse,
 } from "node:http";
 import type { AddressInfo } from "node:net";
+import { serverTypePages } from "./hetzner-testing-data.ts";
 
 /**
  * A local stand-in for Hetzner Cloud's API, answering as its OpenAPI
@@ -16,9 +17,11 @@ export type FakeHetzner = {
   /** The bodies of `POST /servers`, in order. */
   created: Record<string, unknown>[];
   /** Servers by id, with their current status. */
-  servers: Map<number, { status: string; ip: string }>;
+  servers: Map<number, { name: string; status: string; ip: string }>;
   /** How many image deletions to refuse next, as an outage would. */
   refusedImageDeletes: number;
+  /** How many server creations answer 500 after the server really exists. */
+  failedCreateReplies: number;
   close(): Promise<void>;
 };
 
@@ -30,6 +33,8 @@ export type FakeHetznerOptions = {
   onCreate?: (body: Record<string, unknown>) => Promise<void> | void;
   /** Reads of a new server answered "initializing" before "running". */
   readsBeforeRunning?: number;
+  /** Snapshot actions stay "running" forever, as a stuck provider action. */
+  stuckSnapshot?: boolean;
 };
 
 const action = (id: number, command: string, serverId: number) => ({
@@ -59,68 +64,6 @@ function serverJson(id: number, name: string, status: string, ip: string) {
   };
 }
 
-const price = (location: string, hourly: string, monthly: string) => ({
-  location,
-  price_hourly: { net: hourly, gross: hourly },
-  price_monthly: { net: monthly, gross: monthly },
-  included_traffic: 21_990_232_555_520,
-  price_per_tb_traffic: { net: "1.0000", gross: "1.1900" },
-});
-
-const place = (name: string, deprecated = false) => ({
-  id: name.length,
-  name,
-  deprecation: deprecated
-    ? {
-        announced: "2026-01-01T00:00:00Z",
-        unavailable_after: "2026-06-01T00:00:00Z",
-      }
-    : null,
-  available: !deprecated,
-  recommended: false,
-});
-
-/** Two pages of server types, as `GET /server_types` paginates them. */
-const serverTypePages = [
-  [
-    {
-      id: 1,
-      name: "cpx22",
-      description: "CPX22",
-      cores: 2,
-      memory: 4,
-      disk: 80,
-      prices: [
-        price("fsn1", "0.0119", "7.4900"),
-        price("nbg1", "0.0119", "7.4900"),
-      ],
-      storage_type: "local",
-      cpu_type: "shared",
-      category: "regular_purpose",
-      architecture: "x86",
-      deprecation: null,
-      locations: [place("fsn1"), place("nbg1", true)],
-    },
-  ],
-  [
-    {
-      id: 45,
-      name: "cax21",
-      description: "CAX21",
-      cores: 4,
-      memory: 8,
-      disk: 80,
-      prices: [price("hel1", "0.0104", "6.4900")],
-      storage_type: "local",
-      cpu_type: "shared",
-      category: "cost_optimized",
-      architecture: "arm",
-      deprecation: null,
-      locations: [place("hel1")],
-    },
-  ],
-];
-
 function send(response: ServerResponse, status: number, body: unknown): void {
   response.writeHead(status, { "content-type": "application/json" });
   response.end(JSON.stringify(body));
@@ -139,12 +82,17 @@ async function createServerReply(
   body: Record<string, unknown>,
 ): Promise<unknown> {
   state.created.push(body);
-  await state.options.onCreate?.(body);
   const id = 4_200 + state.created.length;
   const ip = state.options.ip ?? "127.0.0.1";
-  state.servers.set(id, { status: "initializing", ip });
+  const name = String(body.name);
+  state.servers.set(id, { name, status: "initializing", ip });
+  await state.options.onCreate?.(body);
+  if (state.failedCreateReplies > 0) {
+    state.failedCreateReplies -= 1;
+    throw new Error("reply lost after creating the server");
+  }
   return {
-    server: serverJson(id, String(body.name), "initializing", ip),
+    server: serverJson(id, name, "initializing", ip),
     action: action(1, "create_server", id),
     next_actions: [action(2, "start_server", id)],
     root_password: "never-read-by-felis",
@@ -162,7 +110,41 @@ function readServer(state: State, id: number): unknown {
   ) {
     server.status = "running";
   }
-  return { server: serverJson(id, "server", server.status, server.ip) };
+  return { server: serverJson(id, server.name, server.status, server.ip) };
+}
+
+const serverNotFound: [number, unknown] = [
+  404,
+  {
+    error: { code: "not_found", message: "server not found", details: null },
+  },
+];
+
+function listServersReply(
+  state: State,
+  name: string | null,
+): [number, unknown] {
+  const servers = [...state.servers.entries()]
+    .filter(([, server]) => name === null || server.name === name)
+    .map(([serverId, server]) =>
+      serverJson(serverId, server.name, server.status, server.ip),
+    );
+  return [
+    200,
+    {
+      servers,
+      meta: {
+        pagination: {
+          page: 1,
+          per_page: 50,
+          previous_page: null,
+          next_page: null,
+          last_page: 1,
+          total_entries: servers.length,
+        },
+      },
+    },
+  ];
 }
 
 async function route(
@@ -173,12 +155,6 @@ async function route(
   const method = request.method ?? "GET";
   const path = url.pathname.replace(/^\/v1/, "");
   const id = Number(/^\/servers\/(\d+)/.exec(path)?.[1]);
-  const notFound: [number, unknown] = [
-    404,
-    {
-      error: { code: "not_found", message: "server not found", details: null },
-    },
-  ];
   if (method === "GET" && path === "/pricing") {
     return [200, { pricing: { currency: "EUR", vat_rate: "19.00" } }];
   }
@@ -214,13 +190,19 @@ async function route(
   }
   const actionId = /^\/actions\/(\d+)$/.exec(path)?.[1];
   if (method === "GET" && actionId) {
+    if (state.options.stuckSnapshot) {
+      return [200, { action: action(Number(actionId), "create_image", 0) }];
+    }
     const done = { ...action(Number(actionId), "create_image", 0) };
     return [200, { action: { ...done, status: "success", progress: 100 } }];
   }
   if (method === "DELETE" && /^\/images\/\d+$/.test(path)) {
     return deleteImage(state);
   }
-  if (!state.servers.has(id)) return notFound;
+  if (method === "GET" && path === "/servers") {
+    return listServersReply(state, url.searchParams.get("name"));
+  }
+  if (!state.servers.has(id)) return serverNotFound;
   if (method === "GET") return [200, readServer(state, id)];
   if (method === "DELETE") {
     state.servers.delete(id);
@@ -241,7 +223,7 @@ async function route(
     if (server) server.status = verb === "shutdown" ? "off" : "running";
     return [201, { action: action(5, `${verb}_server`, id) }];
   }
-  return notFound;
+  return serverNotFound;
 }
 
 /** Deletes an image, unless the test asked for an outage. */
@@ -260,6 +242,7 @@ export async function startFakeHetzner(
     created: [],
     servers: new Map(),
     refusedImageDeletes: 0,
+    failedCreateReplies: 0,
     close: async () => {},
     options,
     reads: 0,

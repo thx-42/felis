@@ -64,8 +64,8 @@ function OwnSpacePage({ section }: { section: "providers" | "sensors" }) {
 function SettingsNav({ current }: { current: SettingsSection }) {
   const { t } = useTranslation("settings");
   const page = menuSection(current);
-  // The instance group is for administrators: hidden when the server refuses.
-  const isAdmin = useMachineList().data !== null;
+  // The instance group is for administrators: hidden while loading or refused.
+  const isAdmin = Array.isArray(useMachineList().data);
   // The Mac app sets the bridge; the rest of the app group shows in a browser too.
   const inDesktop = desktopBridge() !== undefined;
   const ownProviders = useOwnProviders() || page === "providers";
@@ -120,12 +120,15 @@ export function SettingsScreen() {
     const onKey = (event: KeyboardEvent) => {
       // Escape in a dialog (the search) closes the dialog, not the settings.
       const inDialog =
-        event.target instanceof Element && event.target.closest("dialog");
-      if (event.key === "Escape" && !inDialog) close();
+        event.target instanceof Element &&
+        event.target.closest('dialog, [role="dialog"]') !== null;
+      if (event.key === "Escape" && !inDialog) {
+        router.history.push(pageBeforeSettings());
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [router]);
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <SettingsNav current={section} />

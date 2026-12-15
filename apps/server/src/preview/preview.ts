@@ -1,6 +1,10 @@
 import type { EventEmitter } from "node:events";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { Duplex } from "node:stream";
+import { and, eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { project } from "../db/project-schema.ts";
+import { member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { createPreviewAccess, type PreviewTarget } from "./preview-access.ts";
 import { previewLabelOf, previewOriginOf } from "./preview-host.ts";
@@ -39,19 +43,51 @@ function routeByHost(
   );
 }
 
+/** Whether the person still belongs to the workspace, and the project exists. */
+export function previewTargetAllowed(
+  db: Database,
+  target: PreviewTarget,
+): boolean {
+  const inside = db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(
+        eq(member.userId, target.userId),
+        eq(member.workspaceId, target.workspaceId),
+      ),
+    )
+    .get();
+  if (!inside) return false;
+  const found = db
+    .select({ id: project.id })
+    .from(project)
+    .where(
+      and(
+        eq(project.id, target.projectId),
+        eq(project.workspaceId, target.workspaceId),
+      ),
+    )
+    .get();
+  return found !== undefined;
+}
+
 /**
  * A project's preview (D-170): its own origin, `p-<label>.<domain>`, relayed
  * to a port of the project. Without a domain, opening one is refused.
  */
 export function createPreview(
   deps: TunnelDeps & {
+    db: Database;
     origin: URL;
     domain: string | undefined;
     /** Where previews are served when it differs from felis's (dev: Vite). */
     port: number | undefined;
   },
 ) {
-  const access = createPreviewAccess();
+  const access = createPreviewAccess({
+    allowed: (target) => previewTargetAllowed(deps.db, target),
+  });
   const proxy = createPreviewProxy({ ...deps, access });
   const publicOrigin = new URL(deps.origin);
   if (deps.port !== undefined) publicOrigin.port = String(deps.port);

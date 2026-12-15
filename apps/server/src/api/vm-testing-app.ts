@@ -47,6 +47,7 @@ type Deps = MachineInstallDeps & { vm: NonNullable<MachineInstallDeps["vm"]> };
 type Fake = {
   created: Record<string, unknown>[];
   calls: { method: string; path: string }[];
+  failedCreateReplies: number;
   close(): Promise<void>;
 };
 type Boot = (body: Record<string, unknown>) => Promise<void>;
@@ -194,13 +195,14 @@ export async function serverWithProject(provider: VmProviderCase) {
       }),
     ),
   );
+  const keyRef = item("deploy", clientKey.private);
   const created = vmMachineCreatedSchema.parse(
     await json(
       await server.browser.post("/api/instance/machines/vm", {
         accountId: account.id,
         name: "Build",
         size: provider.size,
-        keyRef: item("deploy", clientKey.private),
+        keyRef,
       }),
     ),
   );
@@ -216,6 +218,8 @@ export async function serverWithProject(provider: VmProviderCase) {
   );
   return {
     workspaceId,
+    accountId: account.id,
+    keyRef,
     machineId: created.machine.id,
     at: `${base}/projects/${made.id}`,
   };

@@ -14,7 +14,7 @@ import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
-import { stopOnSignals } from "./instance/stop-signals.ts";
+import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
 import { ensureLocalMachine } from "./machines/local-machine.ts";
@@ -56,22 +56,16 @@ const logger = createLogger({ registry });
 
 try {
   const env = parseEnv(process.env);
-  const {
-    listen,
-    dataDir,
-    origin,
-    trustProxy,
-    vaultKey,
-    webDir,
-    mcpRegistryUrl,
-  } = env;
+  const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
+  const { mcpRegistryUrl } = env;
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
   const { db, close } = openDatabase(join(dataDir, "felis.db"));
-  stopOnSignals(close);
+  let shutdown = async () => close();
+  stopOnSignals(() => shutdown(), { logger });
   ensureLocalMachine(db, translate(defaultLocale, "machines:local.name"));
   const vault = createVault({
     db,
@@ -192,6 +186,10 @@ try {
     logger,
     onPosted: notices.spoke,
   });
+  stopOnSignals(() => {
+    workflows.shutdown();
+    close();
+  });
   const wakes = createWakes({
     db,
     logger,
@@ -272,9 +270,17 @@ try {
     },
   );
   spawner?.inject(server);
-  server.on("close", () => {
-    stopWatching?.();
-    void tunnels?.stop();
+  shutdown = serverShutdown({
+    server,
+    stops: [
+      () => workflows.shutdown(),
+      () => stopWatching?.(),
+      () => tunnels?.stop(),
+      () => codex.stopAll(),
+      () => mcp.close(),
+    ],
+    close,
+    logger,
   });
   server.on("error", (error) => {
     logger.error(

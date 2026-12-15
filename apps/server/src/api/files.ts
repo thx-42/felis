@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { listUploads, readUpload, saveUpload } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
+import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { requestLocale } from "../i18n/request-locale.ts";
 import type { SessionEnv } from "./session.ts";
@@ -27,6 +28,14 @@ function disposition(name: string, mediaType: string): string {
   return `${kind}; filename*=UTF-8''${encodeURIComponent(name)}`;
 }
 
+function fileNameOf(header: string | undefined): string {
+  try {
+    return decodeURIComponent(header ?? "");
+  } catch (cause) {
+    throw new AppError("INVALID_REQUEST", "api:errors.badFileName", { cause });
+  }
+}
+
 /** Files sent in conversations (T11). */
 export function fileRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
@@ -34,7 +43,7 @@ export function fileRoutes(db: Database, dataDir: string) {
       const sent = await saveUpload(db, dataDir, {
         userId: context.var.userId,
         threadId: context.req.param("id"),
-        name: decodeURIComponent(context.req.header("x-file-name") ?? ""),
+        name: fileNameOf(context.req.header("x-file-name")),
         contentType: context.req.header("content-type") ?? "",
         bytes: new Uint8Array(await context.req.arrayBuffer()),
       });

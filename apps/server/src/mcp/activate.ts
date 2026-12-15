@@ -1,5 +1,6 @@
 import type { McpServer } from "@felis/shared";
 import type { Database } from "../db/database.ts";
+import { assertMayChangeAgent } from "../roles/role-guard.ts";
 import type { McpAccess } from "./agent-access.ts";
 import { agentAccess, setGrants } from "./grants.ts";
 
@@ -11,10 +12,14 @@ type Deps = { db: Database; mcp?: McpAccess | undefined };
  */
 async function give(
   db: Database,
-  workspaceId: string,
-  servers: McpServer[],
-  agents: string[],
+  input: {
+    userId: string;
+    workspaceId: string;
+    servers: McpServer[];
+    agents: string[];
+  },
 ): Promise<void> {
+  const { userId, workspaceId, servers, agents } = input;
   const wanted = new Set(agents);
   for (const agent of await agentAccess(db, workspaceId)) {
     if (!wanted.has(agent.memberId)) continue;
@@ -24,6 +29,7 @@ async function give(
       .filter((server) => server.config.kind === "remote" || agent.computer)
       .map((server) => ({ server: server.name }));
     if (added.length === 0) continue;
+    assertMayChangeAgent(db, userId, agent.agentId);
     await setGrants(db, {
       workspaceId,
       memberId: agent.memberId,
@@ -56,10 +62,15 @@ export async function readTools(
 /** What follows adding servers: they are lent, and their tools read. */
 export async function activate(
   deps: Deps,
-  input: { workspaceId: string; servers: McpServer[]; agents: string[] },
+  input: {
+    userId: string;
+    workspaceId: string;
+    servers: McpServer[];
+    agents: string[];
+  },
 ): Promise<void> {
-  const { workspaceId, servers, agents } = input;
-  await give(deps.db, workspaceId, servers, agents);
+  const { workspaceId, servers } = input;
+  await give(deps.db, input);
   await Promise.all(
     servers.map((server) => readTools(deps, workspaceId, server)),
   );

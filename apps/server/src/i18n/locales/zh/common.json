@@ -29,6 +29,7 @@
     "gmailUnreachable": "无法读取 Gmail：请从 ⚙ › Sensors 重新登录该账户，或稍后重试。",
     "imapNoMailbox": "此邮箱中不存在文件夹 {{mailbox}}。",
     "caldavUnreachable": "无法连接 {{url}} 上的日历：请检查地址、用户名和应用密码。",
+    "sensorTimeout": "传感器读取超过 30 秒：请检查服务器；它会在下一轮重试。",
     "caldavNoCalendar": "没有与“{{calendar}}”匹配的日历：请检查其名称或 CalDAV 账户。",
     "vault": {
       "secretNotFound": "请检查引用，或将密钥存储在此工作区中。",
@@ -44,7 +45,8 @@
     "envVariable": "请将 {{name}} {{help}}。",
     "keyFileUnreadable": "无法读取密钥文件 \"{{path}}\"。请从备份中恢复它。",
     "vapidFileUnreadable": "无法读取 Web Push 密钥文件 \"{{path}}\"。请从备份中恢复它，或将其删除以生成新的密钥文件。",
-    "vapidKeyFailed": "无法准备 Web Push 密钥。请确认 Node 提供 WebCrypto。"
+    "vapidKeyFailed": "无法准备 Web Push 密钥。请确认 Node 提供 WebCrypto。",
+    "pushEndpointRefused": "推送订阅地址指向本地、私有或保留的服务器：无法向该地址发送通知。"
   },
   "env": {
     "FELIS_CODEX_COMMAND": "设为 JSON 字符串数组（保留供测试使用；请留空）",

@@ -7,6 +7,7 @@ import { latestUpdate } from "./release.ts";
 const ours = generateKeyPairSync("ed25519");
 const pem = ours.publicKey.export({ type: "spki", format: "pem" }).toString();
 const digest = `sha256:${"a".repeat(64)}`;
+const computerDigest = `sha256:${"b".repeat(64)}`;
 let github: Server;
 
 afterEach(() => {
@@ -17,7 +18,7 @@ afterEach(() => {
 async function release(version: string, key = ours.privateKey) {
   const manifest = JSON.stringify({
     version,
-    images: { felis: digest, computer: digest },
+    images: { felis: digest, computer: computerDigest },
     highlights: [{ icon: "chat", text: { fr: "Dictée plus rapide" } }],
   });
   const signature = sign(
@@ -54,6 +55,7 @@ test("a later release gives this Mac's app and server, and what it brings", asyn
   ).toEqual({
     version: "1.4.1",
     highlights: [{ icon: "chat", text: { fr: "Dictée plus rapide" } }],
+    images: { felis: digest, computer: computerDigest },
     appUrl: `${at}/felis-mac-arm64.zip`,
     serverUrl: `${at}/felis-server-mac-arm64.tar.gz`,
   });

@@ -31,7 +31,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       build: ${{ steps.candidate.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       # Check again under the release lock, including queued and manual runs.
@@ -43,9 +43,9 @@ jobs:
           if [[ "$NIGHTLY" != true || -z "$tags" ]]; then
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         if: steps.candidate.outputs.build
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         if: steps.candidate.outputs.build
         with:
           node-version: 26
@@ -78,10 +78,10 @@ jobs:
         os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
       # The official Node build: it runs on its own, which the archive relies on.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26
           cache: pnpm
@@ -91,7 +91,7 @@ jobs:
       - env:
           LABEL: ${{ needs.version.outputs.version && format('v{0}', needs.version.outputs.version) || github.sha }}
         run: node scripts/package-node.ts "$LABEL" dist/release
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: felis-node-${{ matrix.os }}
           path: dist/release/*
@@ -115,9 +115,9 @@ jobs:
       # built unsigned and without updates.
       HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26
           cache: pnpm
@@ -173,7 +173,7 @@ jobs:
             node scripts/sign-update.ts release/felis-mac-${{ matrix.arch }}.zip \
               release/felis-server-mac-${{ matrix.arch }}.tar.gz
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: felis-mac-${{ matrix.arch }}
           path: |
@@ -205,21 +205,21 @@ jobs:
       packages: write
     steps:
       # The whole history, for the patch notes (scripts/release-notes.ts).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile --ignore-scripts
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: felis-*
           path: dist/release
           merge-multiple: true
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: image-digest-*
           path: dist/digests
@@ -235,8 +235,8 @@ jobs:
               "$(cat dist/digests/felis-computer)" dist/release/felis-update.json
             node apps/desktop/scripts/sign-update.ts dist/release/felis-update.json
           fi
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}

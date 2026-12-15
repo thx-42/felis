@@ -99,6 +99,22 @@ type Resume = {
   works: (() => Promise<void>) | undefined;
 };
 
+/** Lets the local server finish writing before the app quits (D-201). */
+function stopLocalOnQuit(local: LocalServer): void {
+  let stopped = false;
+  app.on("will-quit", (event) => {
+    if (stopped) return;
+    stopped = true;
+    event.preventDefault();
+    void local
+      .stopped()
+      .catch((error: unknown) =>
+        logger.warn({ err: error }, "the local felis server did not stop"),
+      )
+      .finally(() => app.quit());
+  });
+}
+
 /** Back to the last instance, if any; this Mac's own one is started first. */
 async function resume({
   store,
@@ -144,7 +160,7 @@ async function start(): Promise<void> {
     cipher,
   );
   const local = new LocalServer(join(app.getPath("userData"), "local"));
-  app.on("will-quit", () => local.stop());
+  stopLocalOnQuit(local);
   const localOrigin = async () =>
     existsSync(local.files.settings) ? local.origin() : undefined;
   const view = new AppWindow();

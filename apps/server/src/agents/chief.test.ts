@@ -60,7 +60,6 @@ async function chiefMoka(steps: ScriptedStep[]) {
     );
   return { ws, team, script, say, changes, answer };
 }
-
 const seatOf = (handle: string) =>
   server.db
     .select({ id: member.id })
@@ -68,7 +67,20 @@ const seatOf = (handle: string) =>
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(eq(agent.handle, handle))
     .get()?.id ?? "";
-
+async function addMember(ws: string) {
+  const other = await server.signInSecondAccount();
+  const userId =
+    server.db
+      .select({ id: user.id })
+      .from(user)
+      .where(eq(user.handle, "lea"))
+      .get()?.id ?? "";
+  server.db
+    .insert(member)
+    .values({ id: "lea-seat", workspaceId: ws, userId, role: "member" })
+    .run();
+  return other;
+}
 const fileOf = async (handle: string) => {
   const row = server.db
     .select()
@@ -77,7 +89,6 @@ const fileOf = async (handle: string) => {
     .get();
   return { row, file: row ? await readAgentFile(row.filePath) : undefined };
 };
-
 test("a report created by its chief waits for a human, then can be changed and undone", async () => {
   const { script, say, changes, answer } = await chiefMoka([
     ...asks("create_agent", {
@@ -124,7 +135,7 @@ test("a report created by its chief waits for a human, then can be changed and u
 });
 
 test("a chief never changes a personal agent without its owner's yes, whatever its settings", async () => {
-  const { say, changes, answer } = await chiefMoka([
+  const { ws, say, changes, answer } = await chiefMoka([
     ...asks("create_agent", {
       handle: "perso",
       name: "Perso",
@@ -152,9 +163,52 @@ test("a chief never changes a personal agent without its owner's yes, whatever i
     after: { body: "Tu es à nous." },
   });
   expect((await fileOf("perso")).file?.body.trim()).toBe("Tu es à moi.");
+  const other = await addMember(ws);
+  expect(
+    (
+      await other.post(
+        `/api/workspaces/${ws}/agent-changes/${pending?.id}/decline`,
+        {},
+      )
+    ).status,
+  ).toBe(403);
 
   expect((await answer(pending?.id ?? "", "accept")).status).toBe(204);
   expect((await fileOf("perso")).file?.body.trim()).toBe("Tu es à nous.");
+});
+
+test("a human without the agents right answers no workspace change", async () => {
+  const { ws, say, changes } = await chiefMoka([
+    ...asks("create_agent", {
+      handle: "trad",
+      name: "Traducteur",
+      description: "Traduit.",
+      body: "Tu traduis.",
+    }),
+    ...asks("edit_self", { name: "Moka Chef" }),
+  ]);
+  await say("Crée un traducteur.");
+  await say("Renomme-toi.");
+  const list = await changes();
+  const pending = list.find(
+    (change) => change.kind === "create" && change.status === "pending",
+  );
+  const applied = list.find(
+    (change) => change.kind === "update" && change.status === "applied",
+  );
+  expect(pending).toBeTruthy();
+  expect(applied).toBeTruthy();
+  const other = await addMember(ws);
+  const post = (id: string | undefined, answer: string) =>
+    other.post(`/api/workspaces/${ws}/agent-changes/${id}/${answer}`, {});
+  expect((await post(pending?.id, "accept")).status).toBe(403);
+  expect((await post(pending?.id, "decline")).status).toBe(403);
+  expect((await post(applied?.id, "undo")).status).toBe(403);
+  const after = await changes();
+  expect(after.find((change) => change.id === pending?.id)?.status).toBe(
+    "pending",
+  );
+  expect((await fileOf("moka")).file?.header.name).toBe("Moka Chef");
 });
 
 test("an agent proposes a new agent on a card; the human edits it, then it exists once", async () => {

@@ -19,7 +19,9 @@ export type FakeDigitalocean = {
   /** SSH keys on the account, by fingerprint. */
   keys: Map<string, { id: number; public_key: string }>;
   /** Droplets by id, with their current status. */
-  droplets: Map<number, { status: string; ip: string }>;
+  droplets: Map<number, { name: string; status: string; ip: string }>;
+  /** How many Droplet creations answer 500 after the Droplet really exists. */
+  failedCreateReplies: number;
   close(): Promise<void>;
 };
 
@@ -52,9 +54,9 @@ const action = (id: number, type: string, status: string) => ({
   region_slug: "fra1",
 });
 
-const dropletJson = (id: number, status: string, ip: string) => ({
+const dropletJson = (id: number, name: string, status: string, ip: string) => ({
   id,
-  name: "droplet",
+  name,
   memory: 4096,
   vcpus: 2,
   disk: 80,
@@ -142,12 +144,17 @@ async function createDroplet(
     return [422, { id: "unprocessable_entity", message: "invalid size" }];
   }
   state.created.push(body);
-  await state.options.onCreate?.(body);
   const id = 3_164_000 + state.created.length;
   const ip = state.options.ip ?? "127.0.0.1";
-  state.droplets.set(id, { status: "new", ip });
+  const name = String(body.name);
+  state.droplets.set(id, { name, status: "new", ip });
+  await state.options.onCreate?.(body);
+  if (state.failedCreateReplies > 0) {
+    state.failedCreateReplies -= 1;
+    throw new Error("reply lost after creating the Droplet");
+  }
   const links = { actions: [{ id: 1, rel: "create", href: "" }] };
-  return [202, { droplet: dropletJson(id, "new", ""), links }];
+  return [202, { droplet: dropletJson(id, name, "new", ""), links }];
 }
 
 /** One Droplet's read: "active" after the configured number of reads. */
@@ -159,7 +166,10 @@ function readDroplet(state: State, id: number): Reply {
   if (droplet.status === "new" && state.reads > limit) {
     droplet.status = "active";
   }
-  return [200, { droplet: dropletJson(id, droplet.status, droplet.ip) }];
+  return [
+    200,
+    { droplet: dropletJson(id, droplet.name, droplet.status, droplet.ip) },
+  ];
 }
 
 function dropletAction(state: State, id: number, body: unknown): Reply {
@@ -187,6 +197,16 @@ async function dropletRoute(
   if (method === "POST" && path === "/droplets") {
     const body = (await bodyOf(request)) as Record<string, unknown>;
     return createDroplet(state, body);
+  }
+  if (method === "GET" && path === "/droplets") {
+    const url = new URL(request.url ?? "/", "http://fake");
+    const name = url.searchParams.get("name");
+    const droplets = [...state.droplets.entries()]
+      .filter(([, droplet]) => name === null || droplet.name === name)
+      .map(([dropletId, droplet]) =>
+        dropletJson(dropletId, droplet.name, droplet.status, droplet.ip),
+      );
+    return [200, { droplets, links: {}, meta: { total: droplets.length } }];
   }
   if (!state.droplets.has(id)) return notFound;
   if (path.endsWith("/actions") && method === "POST") {
@@ -242,6 +262,7 @@ export async function startFakeDigitalocean(
     created: [],
     keys: new Map(),
     droplets: new Map(),
+    failedCreateReplies: 0,
     snapshots: new Map(),
     close: async () => {},
     options,

@@ -31,6 +31,21 @@ function startingPoint(context: Context, fallback: number): number {
     : fallback;
 }
 
+/** One thread's visibility is asked once per fetched batch of events. */
+function memoizedReadable(db: Database, reader: string) {
+  const allowed = new Map<string, boolean>();
+  return (entry: WorkspaceEvent): boolean => {
+    if (!("threadId" in entry.payload)) return true;
+    const threadId = entry.payload.threadId;
+    const known = allowed.get(threadId);
+    if (known !== undefined) return known;
+    const place = threadPlace(db, threadId);
+    const visible = place !== undefined && readsThread(db, place, reader);
+    allowed.set(threadId, visible);
+    return visible;
+  };
+}
+
 function eventStream(
   context: Context<SessionEnv>,
   db: Database,
@@ -38,11 +53,6 @@ function eventStream(
   workspaceId: string,
 ) {
   const reader = requireMember(db, context.var.userId, workspaceId).id;
-  const readable = (entry: WorkspaceEvent) => {
-    if (!("threadId" in entry.payload)) return true;
-    const place = threadPlace(db, entry.payload.threadId);
-    return place !== undefined && readsThread(db, place, reader);
-  };
   let cursor = startingPoint(context, lastSeq(db, workspaceId));
   return streamSSE(context, async (stream) => {
     const closed = new AbortController();
@@ -52,6 +62,7 @@ function eventStream(
     while (!closed.signal.aborted && Date.now() < until) {
       const events = readEvents(db, workspaceId, cursor);
       let sent = cursor;
+      const readable = memoizedReadable(db, reader);
       for (const entry of events) {
         cursor = entry.seq;
         if (!readable(entry)) continue;

@@ -22,6 +22,7 @@ const snapshotTimeoutMs = 2 * 60 * 60_000;
 
 const dropletSchema = z.object({
   id: z.number().int(),
+  name: z.string(),
   status: z.string(),
   networks: z.object({
     v4: z.array(z.object({ ip_address: z.string(), type: z.string() })),
@@ -29,6 +30,7 @@ const dropletSchema = z.object({
 });
 
 const dropletReplySchema = z.object({ droplet: dropletSchema });
+const dropletsReplySchema = z.object({ droplets: z.array(dropletSchema) });
 
 const sizeSchema = z.object({
   slug: z.string(),
@@ -218,6 +220,19 @@ export function digitaloceanProvider(options: DigitaloceanOptions): VmProvider {
     create: (input) => createDroplet(call, input, systemImage),
     createFromImage: (input) =>
       createDroplet(call, input, Number(input.imageId)),
+    async find(name) {
+      const { droplets } = await call(
+        {
+          method: "GET",
+          path: `/droplets?name=${encodeURIComponent(name)}&tag_name=managed-by-felis`,
+        },
+        dropletsReplySchema,
+      );
+      const droplet = droplets.find((entry) => entry.name === name);
+      return droplet
+        ? { externalId: String(droplet.id), host: statusOf(droplet).host }
+        : undefined;
+    },
     async status(externalId) {
       const { droplet } = await call(
         { method: "GET", path: `/droplets/${externalId}` },

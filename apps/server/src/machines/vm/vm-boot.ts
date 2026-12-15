@@ -60,7 +60,9 @@ async function cloudInitDone(wait: BootWait, host: string): Promise<void> {
         },
       );
       try {
-        const done = await exec(client, "cloud-init status --wait");
+        const done = await exec(client, "cloud-init status --wait", {
+          timeoutMs: Math.max(1_000, wait.deadline - Date.now()),
+        });
         // 2 means done with recoverable errors: the install checks what matters.
         if (done.code !== 0 && done.code !== 2) {
           throw new BootFailure(done.stdout.trim() || `exit ${done.code}`);

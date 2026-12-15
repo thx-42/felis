@@ -172,18 +172,30 @@ async function run(): Promise<void> {
         : "The Mac app chose folders: projects run as folders of this computer.",
     );
   }
-  const { driver, git } = folderMode
-    ? {
-        driver: createFolderDriver(
-          base,
-          folderRoots(base, config.FELIS_FOLDERS_FILE),
-        ),
-        git: noGitBridges,
-      }
+  const folderDriver = folderMode
+    ? createFolderDriver(base, folderRoots(base, config.FELIS_FOLDERS_FILE))
+    : undefined;
+  const { driver, git } = folderDriver
+    ? { driver: folderDriver, git: noGitBridges }
     : await dockerSetup(docker, config);
   const stopping = new AbortController();
+  let shuttingDown = false;
+  const stop = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    stopping.abort();
+    void Promise.resolve()
+      .then(async () => {
+        git.stopAll();
+        await folderDriver?.shutdown();
+      })
+      .catch((error: unknown) => {
+        log("Cleaning up on shutdown failed.", error);
+      })
+      .finally(() => process.exit(0));
+  };
   for (const signal of ["SIGTERM", "SIGINT"] as const) {
-    process.on(signal, () => stopping.abort());
+    process.on(signal, stop);
   }
   connect({
     ...link,

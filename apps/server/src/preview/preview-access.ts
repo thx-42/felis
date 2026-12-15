@@ -103,6 +103,8 @@ export function createPreviewAccess(
     now?: () => number;
     labelTtlMs?: number;
     enterTtlMs?: number;
+    /** Checked on every use: a preview stops when its member or project is gone. */
+    allowed?: (target: PreviewTarget) => boolean;
   } = {},
 ): {
   open(target: PreviewTarget): { label: string; enterToken: string };
@@ -113,6 +115,8 @@ export function createPreviewAccess(
   const labelTtlMs = options.labelTtlMs ?? LABEL_TTL_MS;
   const enterTtlMs = options.enterTtlMs ?? ENTER_TTL_MS;
   const entries = new Map<string, Entry>();
+  const allowed = (target: PreviewTarget) =>
+    options.allowed?.(target) !== false;
 
   return {
     open(target) {
@@ -133,17 +137,17 @@ export function createPreviewAccess(
       if (entry === undefined || entry.expiresAt <= at) return undefined;
       const expiresAt = entry.enterTokens.get(enterToken);
       if (expiresAt === undefined) return undefined;
+      if (expiresAt <= at || !allowed(entry.target)) return undefined;
       entry.enterTokens.delete(enterToken);
-      return expiresAt > at ? entry.cookieSecret : undefined;
+      return entry.cookieSecret;
     },
 
     targetOf(label, cookieSecret) {
       const at = now();
       const entry = entries.get(label);
       if (entry === undefined || entry.expiresAt <= at) return undefined;
-      return secretsMatch(entry.cookieSecret, cookieSecret)
-        ? entry.target
-        : undefined;
+      if (!secretsMatch(entry.cookieSecret, cookieSecret)) return undefined;
+      return allowed(entry.target) ? entry.target : undefined;
     },
   };
 }

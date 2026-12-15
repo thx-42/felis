@@ -33,6 +33,20 @@ function baseOptions(input: {
   };
 }
 
+/** What `verify` asks Claude, without the SDK's own default system prompt. */
+export function verifyOptions(input: {
+  configDir: string;
+  token: string;
+  controller: AbortController;
+}): Options {
+  return {
+    ...baseOptions(input),
+    systemPrompt: translate(defaultLocale, "providers:prompts.accessCheck"),
+    model: "haiku",
+    maxTurns: 1,
+  };
+}
+
 /**
  * A prompt stream that stays open without emitting anything: `query()` keeps
  * its CLI process alive for control requests such as `supportedModels()`.
@@ -74,11 +88,7 @@ export const claudeAccess: ClaudeAccess = {
     try {
       const q: Query = query({
         prompt: translate(defaultLocale, "providers:prompts.replyOk"),
-        options: {
-          ...baseOptions({ ...input, controller }),
-          model: "haiku",
-          maxTurns: 1,
-        },
+        options: verifyOptions({ ...input, controller }),
       });
       try {
         for await (const message of q) {

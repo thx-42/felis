@@ -43,6 +43,42 @@ test("two saves from the same version keep both changes", async () => {
   expect(files.get("notes.txt")).toBe("new\nbeta\nchanged\n");
 });
 
+test("a merge base read in another workspace is not reused", async () => {
+  const { files, link } = folder("alpha\nbeta\n");
+  const read = await readProjectFile(link, "p1", "notes.txt", "w1");
+  files.set("notes.txt", "alpha\nbeta\nomega\n");
+  const saved = await saveProjectFile(
+    link,
+    "p1",
+    "notes.txt",
+    { content: "ALPHA\nbeta\n", baseVersion: read.version },
+    "w2",
+  );
+  expect(saved.outcome).toBe("conflict");
+});
+
+test("the merge base cache is bounded by bytes", async () => {
+  const { files, link } = folder("alpha\nbeta\n");
+  const read = await readProjectFile(link, "p1", "notes.txt", "w1");
+  // More than the 32 MiB budget pushes the target file out of the cache.
+  for (let index = 0; index < 35; index += 1) {
+    files.set(
+      `big-${index}.txt`,
+      `${String(index).padStart(8, "0")}${"x".repeat(1_000_000)}`,
+    );
+    await readProjectFile(link, "p1", `big-${index}.txt`, "w1");
+  }
+  files.set("notes.txt", "alpha\nbeta\nomega\n");
+  const saved = await saveProjectFile(
+    link,
+    "p1",
+    "notes.txt",
+    { content: "ALPHA\nbeta\n", baseVersion: read.version },
+    "w1",
+  );
+  expect(saved.outcome).toBe("conflict");
+});
+
 test("a file read only in part is never written back", async () => {
   const whole = `${"x".repeat(20)}tail`;
   const { files, link } = folder(whole, 20);

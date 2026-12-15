@@ -17,9 +17,12 @@
     "voiceOnly": "Este proveedor solo admite voz: no puede mantener una conversación.",
     "audioTooLarge": "La grabación supera los 6 MB. Graba un clip más corto e inténtalo de nuevo.",
     "loginRefused": "Conexión rechazada",
-    "private": "{{owner}} reserva esta cuenta de {{provider}} para sí. Conecta la tuya en Mi espacio, Proveedores."
+    "private": "{{owner}} reserva esta cuenta de {{provider}} para sí. Conecta la tuya en Mi espacio, Proveedores.",
+    "codexTimeout": "Codex no respondió a tiempo. Comprueba que funciona y vuelve a intentar la operación.",
+    "codexAborted": "La operación de Codex se interrumpió. Vuelve a intentarla si es necesario."
   },
   "prompts": {
-    "replyOk": "Responde solo: ok"
+    "replyOk": "Responde solo: ok",
+    "accessCheck": "Eres felis, un agente. Responde solo a la instrucción recibida."
   }
 }

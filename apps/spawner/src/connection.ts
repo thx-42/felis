@@ -147,6 +147,13 @@ export function connect(input: {
   patienceMs?: number;
 }): void {
   let delay = 1000;
+  let reconnect: ReturnType<typeof setTimeout> | undefined;
+  const clearReconnect = () => {
+    if (reconnect === undefined) return;
+    clearTimeout(reconnect);
+    reconnect = undefined;
+  };
+  input.signal.addEventListener("abort", clearReconnect, { once: true });
   const waiting = createWaiting(
     input.log,
     input.patienceMs ?? defaultPatienceMs,
@@ -171,7 +178,12 @@ export function connect(input: {
       input.git.attach(undefined);
       if (input.signal.aborted) return;
       waiting.closed();
-      setTimeout(open, delay);
+      clearReconnect();
+      reconnect = setTimeout(() => {
+        reconnect = undefined;
+        open();
+      }, delay);
+      reconnect.unref();
       delay = Math.min(delay * 2, maxDelayMs);
     });
   };

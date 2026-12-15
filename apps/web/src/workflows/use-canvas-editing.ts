@@ -9,7 +9,7 @@ import {
   useEdgesState,
   useNodesState,
 } from "@xyflow/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   applyConnection,
   deleteItems,
@@ -114,6 +114,17 @@ function editingProps(
   return editable ? { ...flags, ...handlers } : flags;
 }
 
+function trackDragging(
+  changes: NodeChangeset<FlowNode>,
+  ref: { current: boolean },
+): void {
+  for (const change of changes) {
+    if (change.type !== "position") continue;
+    if (change.dragging === true) ref.current = true;
+    else if (change.dragging === false) ref.current = false;
+  }
+}
+
 /** The flow on screen and the handlers that write edits back into the graph. */
 export function useCanvasEditing(
   graph: WorkflowGraph,
@@ -130,14 +141,17 @@ export function useCanvasEditing(
   )[0];
   const [nodes, setNodes, applyNodes] = useNodesState<FlowNode>(initial.nodes);
   const [edges, setEdges, applyEdges] = useEdgesState<Edge>(initial.edges);
+  const draggingRef = useRef(false);
 
   useEffect(() => {
+    if (draggingRef.current) return;
     const next = editableFlow(graphToFlow(graph, states), editable);
     setNodes((current) => keepSelection(next.nodes, current));
     setEdges((current) => keepSelection(next.edges, current));
   }, [graph, states, editable, setNodes, setEdges]);
 
   function changeNodes(changes: NodeChangeset<FlowNode>): void {
+    trackDragging(changes, draggingRef);
     applyNodes(changes);
     if (onChange === undefined) return;
     const list = [...changes];
@@ -154,43 +168,27 @@ export function useCanvasEditing(
     if (Object.keys(moves).length > 0) onChange(moveItems(graph, moves));
   }
 
-  function changeEdges(changes: EdgeChangeset<Edge>): void {
-    applyEdges(changes);
-  }
-
-  function deleteSelection(deleted: {
-    nodes: FlowNode[];
-    edges: Edge[];
-  }): void {
-    if (onChange === undefined) return;
-    onChange(
+  const deleteSelection = (deleted: { nodes: FlowNode[]; edges: Edge[] }) =>
+    onChange?.(
       deleteItems(
         graph,
         deleted.nodes.map((node) => node.id),
         deleted.edges,
       ),
     );
-  }
-
-  function connectHandles(connection: Connection): void {
-    onChange?.(applyConnection(graph, connection));
-  }
-
-  function clearSelection(): void {
+  const clearSelection = () =>
     setNodes((current) =>
       current.map((node) =>
         node.selected ? { ...node, selected: false } : node,
       ),
     );
-  }
-
   return {
     flow: { nodes, edges },
     editing: editingProps(editable, {
       onNodesChange: changeNodes,
-      onEdgesChange: changeEdges,
+      onEdgesChange: applyEdges,
       onDelete: deleteSelection,
-      onConnect: connectHandles,
+      onConnect: (connection) => onChange?.(applyConnection(graph, connection)),
     }),
     clearSelection,
   };

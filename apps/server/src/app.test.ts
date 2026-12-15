@@ -37,3 +37,15 @@ test("returns 404 for an unknown route", async () => {
   const response = await app.request("/api/unknown");
   expect(response.status).toBe(404);
 });
+
+test("translates an unknown route and page in the visitor's language", async () => {
+  const api = await app.request("/api/unknown");
+  expect(await api.json()).toEqual({
+    code: "NOT_FOUND",
+    message: "Route inconnue.",
+  });
+  const page = await app.request("/unknown", {
+    headers: { "accept-language": "en" },
+  });
+  expect(await page.text()).toBe("Page not found.");
+});

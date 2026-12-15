@@ -120,7 +120,9 @@
     "python": "está ejecutando Python",
     "lsp": "está analizando código",
     "delegate": "está esperando a su subagente",
-    "screen": "está usando su pantalla"
+    "screen": "está usando su pantalla",
+    "others_many": "{{first}}, {{second}} y {{count}} más están activos…",
+    "waiting_many": "{{names}} están esperando tu respuesta"
   },
   "approval": {
     "label": "Solicitud de aprobación",
@@ -302,7 +304,8 @@
     "declinedBy": "Rechazado por {{name}} el {{when}}.",
     "someone": "alguien",
     "close": "Cerrar",
-    "previewTitle": "Vista previa de “{{name}}”"
+    "previewTitle": "Vista previa de “{{name}}”",
+    "steps_many": "{{count}} pasos"
   },
   "reply": {
     "to": "Respondiendo a {{name}}",

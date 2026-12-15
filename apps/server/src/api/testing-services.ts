@@ -1,6 +1,7 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { pino } from "pino";
 import { createWorkflowService } from "../proactive/workflows.ts";
+import { loadVapid } from "../push/vapid.ts";
 import { createRunService } from "../runs/service.ts";
 import { createHold } from "../updates/hold.ts";
 import { createUpdates } from "../updates/service.ts";
@@ -58,5 +59,11 @@ export function testServices(
     runs,
     logger: pino({ level: "silent" }),
   });
-  return { runs, workflows, updates };
+  return { runs, workflows, updates, codex: deps.codex };
+}
+
+let fixtureVapid: ReturnType<typeof loadVapid> | undefined;
+export function testVapid(dataDir: string, origin: string) {
+  fixtureVapid ??= loadVapid(dataDir, origin);
+  return fixtureVapid;
 }

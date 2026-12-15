@@ -36,6 +36,7 @@
     "sensorNotTestable": "Dieser Sensor kann nicht getestet werden: Nur Mailbox-, Gmail- und CalDAV-Kalender-Sensoren haben einen Verbindungstest.",
     "webhookUnauthorized": "Zugriff verweigert.",
     "webhookTooLarge": "Der gesendete Inhalt ist zu lang: höchstens 256 KB und 100.000 Zeichen. Sende etwas Kürzeres.",
+    "webhookRateLimited": "Zu viele Anfragen an diesen Webhook: Warte eine Minute und versuche es dann erneut.",
     "agendaRange": "Wähle einen gültigen Zeitraum: ein Beginn vor dem Ende, höchstens zwei Monate.",
     "memoryNotFound": "Diese Erinnerung existiert nicht mehr. Lade die Seite neu.",
     "memoryNeedsExpiry": "Wähle ein Ablaufdatum für eine temporäre Erinnerung.",
@@ -79,7 +80,10 @@
     "roleAgentInTeam": "Einer ihrer Agenten ist schon im Team {{team}}: Ein Agent hat nur ein Team. Nimm ihn zuerst heraus.",
     "teamLocked": "Das Team {{team}} ist gesperrt: Niemand kann es oder seine Agenten ändern, bis der Eigentümer es entsperrt.",
     "teamLockOwnerOnly": "Nur der Eigentümer des Workspace sperrt oder entsperrt ein Team.",
-    "agentNotBelow": "Du kannst diesen Agenten nicht ändern: Du brauchst eine Rolle, die Agenten verwaltet und über seiner steht."
+    "agentNotBelow": "Du kannst diesen Agenten nicht ändern: Du brauchst eine Rolle, die Agenten verwaltet und über seiner steht.",
+    "routeNotFound": "Unbekannte Route.",
+    "pageNotFound": "Seite nicht gefunden.",
+    "badFileName": "Der Dateiname ist ungültig. Sende die Datei erneut mit einem lesbaren Namen."
   },
   "board": {
     "defaultName": "Allgemein",

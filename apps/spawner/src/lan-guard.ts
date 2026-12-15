@@ -29,6 +29,16 @@ function idempotent(tool: string, chain: string, rule: string): string {
  * host's own iptables: private ranges dropped on the way out (DOCKER-USER),
  * the host itself unreachable but for replies (INPUT). IPv6 when available.
  */
+function inputRules(tool: string): string[] {
+  return [
+    `${tool} -N ${inputChain} 2>/dev/null || true`,
+    `${tool} -F ${inputChain}`,
+    `${tool} -A ${inputChain} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT`,
+    `${tool} -A ${inputChain} -j DROP`,
+    idempotent(tool, "INPUT", `-i ${CUT_INTERFACES} -j ${inputChain}`),
+  ];
+}
+
 export function lanRulesScript(): string {
   const forward = privateRanges.map((range) =>
     idempotent(
@@ -37,18 +47,15 @@ export function lanRulesScript(): string {
       `-i ${CUT_INTERFACES} -d ${range} -j DROP`,
     ),
   );
-  const input = [
-    `iptables -N ${inputChain} 2>/dev/null || true`,
-    `iptables -F ${inputChain}`,
-    `iptables -A ${inputChain} -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT`,
-    `iptables -A ${inputChain} -j DROP`,
-    idempotent("iptables", "INPUT", `-i ${CUT_INTERFACES} -j ${inputChain}`),
-  ];
+  const input = inputRules("iptables");
+  const v6Input = inputRules("ip6tables").map(
+    (line) => `{ ${line}; } 2>/dev/null || true`,
+  );
   const v6 = privateRangesV6.map(
     (range) =>
       `{ ${idempotent("ip6tables", "DOCKER-USER", `-i ${CUT_INTERFACES} -d ${range} -j DROP`)}; } 2>/dev/null || true`,
   );
-  return ["set -e", ...forward, ...input, ...v6].join("\n");
+  return ["set -e", ...forward, ...input, ...v6, ...v6Input].join("\n");
 }
 
 const waitSchema = z.object({ StatusCode: z.number().int() });

@@ -5,7 +5,11 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type WebSocket from "ws";
 import { WebSocketServer } from "ws";
-import { openFolderTerminal, resizeFolderTerminal } from "./folder-terminal.ts";
+import {
+  closeFolderTerminals,
+  openFolderTerminal,
+  resizeFolderTerminal,
+} from "./folder-terminal.ts";
 import { openFolderTunnel } from "./folder-tunnel.ts";
 
 let dir: string;
@@ -79,6 +83,28 @@ test("a terminal runs a real shell in the project folder and can be resized", as
 
 test("resizing a terminal that is not open says so", async () => {
   await expect(resizeFolderTerminal("nope", 80, 24)).rejects.toThrow(
+    /not open/,
+  );
+});
+
+test("closing terminals kills the open ones", async () => {
+  const peer = joined();
+  await openFolderTerminal(
+    { folder: dir, env: { ...process.env, SHELL: "/bin/bash" } },
+    {
+      spawnerUrl: urlOf(),
+      token: "t",
+      projectId: "p1",
+      sessionId: "closing",
+      cols: 80,
+      rows: 24,
+    },
+  );
+  await peer;
+
+  closeFolderTerminals();
+
+  await expect(resizeFolderTerminal("closing", 80, 24)).rejects.toThrow(
     /not open/,
   );
 });

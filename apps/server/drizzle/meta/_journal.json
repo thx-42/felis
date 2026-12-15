@@ -638,6 +638,13 @@
       "when": 1797338156970,
       "tag": "0090_workspace_order",
       "breakpoints": true
+    },
+    {
+      "idx": 91,
+      "version": "6",
+      "when": 1797351687689,
+      "tag": "0091_hot_indexes_fk_cascade",
+      "breakpoints": true
     }
   ]
 }

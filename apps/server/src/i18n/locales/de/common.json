@@ -29,6 +29,7 @@
     "gmailUnreachable": "Gmail konnte nicht gelesen werden: Melde das Konto erneut über ⚙ › Sensoren an oder versuche es gleich noch einmal.",
     "imapNoMailbox": "Der Ordner {{mailbox}} existiert in diesem Postfach nicht.",
     "caldavUnreachable": "Der Kalender unter {{url}} war nicht erreichbar: Prüfe die Adresse, den Benutzernamen und das App-Passwort.",
+    "sensorTimeout": "Das Lesen des Sensors hat 30 Sekunden überschritten: Prüfe den Server; beim nächsten Durchlauf versucht Felis es erneut.",
     "caldavNoCalendar": "Kein Kalender passt zu „{{calendar}}“: Prüfe den Namen oder das CalDAV-Konto.",
     "vault": {
       "secretNotFound": "Prüfe die Referenz oder speichere das Secret in diesem Workspace.",
@@ -44,7 +45,8 @@
     "envVariable": "Setze {{name}} {{help}}.",
     "keyFileUnreadable": "Die Schlüsseldatei „{{path}}“ kann nicht gelesen werden. Stelle sie aus einem Backup wieder her.",
     "vapidFileUnreadable": "Die Web-Push-Schlüsseldatei „{{path}}“ kann nicht gelesen werden. Stelle sie aus einem Backup wieder her oder lösche sie, um einen neuen Schlüssel zu erzeugen.",
-    "vapidKeyFailed": "Die Web-Push-Schlüssel können nicht vorbereitet werden. Prüfe, ob Node WebCrypto bereitstellt."
+    "vapidKeyFailed": "Die Web-Push-Schlüssel können nicht vorbereitet werden. Prüfe, ob Node WebCrypto bereitstellt.",
+    "pushEndpointRefused": "Die Abonnementadresse für Benachrichtigungen zeigt auf einen lokalen, privaten oder reservierten Server: Dorthin können keine Benachrichtigungen gesendet werden."
   },
   "env": {
     "FELIS_CODEX_COMMAND": "als JSON, ein Array von Strings (nur für Tests reserviert; lass es leer)",

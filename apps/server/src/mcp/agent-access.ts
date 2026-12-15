@@ -18,8 +18,9 @@ import type { McpPoolDeps, McpSeat, McpTarget } from "./pool-types.ts";
 import type { McpCallResult } from "./results.ts";
 import { listServers } from "./store.ts";
 
-/** A local server's tool list is read again after a day. */
 const localListTtlMs = 24 * 60 * 60 * 1000;
+const imagesTtlMs = 5 * 60_000;
+const imagesMax = 64;
 
 export type McpAccessDeps = {
   db: Database;
@@ -186,6 +187,20 @@ async function refresh(
   return failures.filter((failure) => failure !== undefined);
 }
 
+function maskedFailure(error: unknown, registry: SecretRegistry): Error {
+  if (error instanceof AppError) {
+    const params = Object.fromEntries(
+      Object.entries(error.params).map(([key, value]) => [
+        key,
+        typeof value === "string" ? registry.mask(value) : value,
+      ]),
+    );
+    return new AppError(error.code, error.key, { params });
+  }
+  const message = error instanceof Error ? error.message : String(error);
+  return new Error(registry.mask(message));
+}
+
 async function call(
   context: Context,
   agent: McpAgent,
@@ -197,9 +212,14 @@ async function call(
   },
 ): Promise<McpCallResult> {
   const target = targetOf(context, agent, input.server);
-  const result = await context.pool.callTool(target, input.tool, input.args, {
-    answer: input.answer,
-  });
+  let result: McpCallResult;
+  try {
+    result = await context.pool.callTool(target, input.tool, input.args, {
+      answer: input.answer,
+    });
+  } catch (error) {
+    throw maskedFailure(error, context.registry);
+  }
   const { confirmation } = result;
   // A server must never give a secret of the vault back to a model.
   return {
@@ -230,34 +250,49 @@ export function createMcpAccess(deps: McpAccessDeps) {
     ...(deps.idleMs !== undefined && { idleMs: deps.idleMs }),
   });
   const context: Context = { ...deps, pool };
-  /** Images of a result, until the engine that made the call takes them. */
-  const images = new Map<string, McpCallResult["images"]>();
+  type KeptImages = { list: McpCallResult["images"]; at: number };
+  const images = new Map<string, KeptImages>();
+  const purgeImages = (now = Date.now()) => {
+    for (const [id, kept] of images) {
+      if (now - kept.at > imagesTtlMs) images.delete(id);
+    }
+  };
   return {
     oauth,
-    /** Connects to a remote server now and remembers its tools. */
-    checkRemote: (workspaceId: string, server: McpServer) =>
-      checkRemote(context, workspaceId, server),
-    /** Starts a local server in an agent's computer to read its tools. */
-    checkLocal: (workspaceId: string, server: McpServer, memberId: string) =>
-      checkLocal(context, { workspaceId, server, memberId }),
-    test: (workspaceId: string, config: McpRemoteConfig) =>
-      testRemote(context, workspaceId, config),
+    checkRemote: (ws: string, server: McpServer) =>
+      checkRemote(context, ws, server),
+    checkLocal: (ws: string, server: McpServer, memberId: string) =>
+      checkLocal(context, { workspaceId: ws, server, memberId }),
+    test: (ws: string, config: McpRemoteConfig) =>
+      testRemote(context, ws, config),
     refresh: (agent: McpAgent) => refresh(context, agent),
     call: (agent: McpAgent, input: Parameters<typeof call>[2]) =>
       call(context, agent, input),
     keepImages(callId: string, list: McpCallResult["images"]): void {
-      if (list.length > 0) images.set(callId, list);
+      if (list.length === 0) return;
+      const now = Date.now();
+      purgeImages(now);
+      images.delete(callId);
+      while (images.size >= imagesMax) {
+        const oldest = images.keys().next().value;
+        if (oldest === undefined) break;
+        images.delete(oldest);
+      }
+      images.set(callId, { list, at: now });
     },
     takeImages(callId: string): McpCallResult["images"] {
-      const list = images.get(callId) ?? [];
+      purgeImages();
+      const kept = images.get(callId);
       images.delete(callId);
-      return list;
+      return kept?.list ?? [];
     },
-    /** A server was removed or changed: its connections end. */
-    drop: (workspaceId: string, name: string) => pool.drop(workspaceId, name),
-    async removed(workspaceId: string, name: string): Promise<void> {
-      oauth.forget(workspaceId, name);
-      await pool.drop(workspaceId, name);
+    discardImages(callIds: readonly string[]): void {
+      for (const callId of callIds) images.delete(callId);
+    },
+    drop: (ws: string, name: string) => pool.drop(ws, name),
+    async removed(ws: string, name: string): Promise<void> {
+      oauth.forget(ws, name);
+      await pool.drop(ws, name);
     },
     close: () => pool.close(),
   };

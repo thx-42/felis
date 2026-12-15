@@ -127,6 +127,8 @@ export type BoatOptions = {
   apiKey: string;
   /** Tests point this at a local fake. */
   baseUrl?: string | undefined;
+  /** How long one call may take before it counts as unreachable. */
+  requestTimeoutMs?: number | undefined;
 };
 
 type Request = {
@@ -166,6 +168,8 @@ function caller(options: BoatOptions) {
         ...(request.body !== undefined && {
           body: JSON.stringify(request.body),
         }),
+        // A provider that never answers must not hold the machines after it.
+        signal: AbortSignal.timeout(options.requestTimeoutMs ?? 30_000),
       });
     } catch (cause) {
       throw new AppError(

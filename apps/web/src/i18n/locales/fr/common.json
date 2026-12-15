@@ -9,7 +9,13 @@
     "saving": "Enregistrement…"
   },
   "errors": {
-    "server": "Erreur du serveur. Réessaie dans un instant."
+    "server": "Erreur du serveur. Réessaie dans un instant.",
+    "boundaryTitle": "Une erreur inattendue est survenue",
+    "boundaryBody": "Recharge la page pour reprendre où tu en étais.",
+    "reload": "Recharger",
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "Cette adresse ne correspond à aucune page.",
+    "home": "Retour à l’accueil"
   },
   "language": "Langue",
   "choose": "Choisir…"

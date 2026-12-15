@@ -36,6 +36,7 @@
     "sensorNotTestable": "此传感器无法测试：只有邮箱、Gmail 和 CalDAV 日历传感器支持连接测试。",
     "webhookUnauthorized": "访问被拒绝。",
     "webhookTooLarge": "发送的内容过长：最多 256 KB 和 100,000 个字符。请发送更短的内容。",
+    "webhookRateLimited": "此 Webhook 的请求过多：请等待一分钟后重试。",
     "agendaRange": "请选择有效的时间范围：开始时间早于结束时间，最多两个月。",
     "memoryNotFound": "此记忆已不存在。请重新加载页面。",
     "memoryNeedsExpiry": "请为临时记忆选择过期日期。",
@@ -79,7 +80,10 @@
     "roleAgentInTeam": "其中一个智能体已在团队 {{team}} 中：一个智能体只能属于一个团队。请先将其移出。",
     "teamLocked": "团队 {{team}} 已锁定：在所有者解锁之前，任何人都不能更改该团队及其智能体。",
     "teamLockOwnerOnly": "只有工作区所有者可以锁定或解锁团队。",
-    "agentNotBelow": "你不能更改此智能体：你需要一个可管理智能体且位于其之上的角色。"
+    "agentNotBelow": "你不能更改此智能体：你需要一个可管理智能体且位于其之上的角色。",
+    "routeNotFound": "未知路由。",
+    "pageNotFound": "找不到页面。",
+    "badFileName": "文件名无效。请用可读的文件名重新发送文件。"
   },
   "board": {
     "defaultName": "通用",

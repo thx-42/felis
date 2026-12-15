@@ -1,5 +1,15 @@
 import type { SaveMemory } from "@felis/shared";
-import { and, desc, eq, isNull, like, or } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gt,
+  isNotNull,
+  isNull,
+  like,
+  lte,
+  or,
+} from "drizzle-orm";
 import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
 import { isClosed, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
@@ -40,6 +50,16 @@ const inScope = ({ workspaceId, ownerMemberId }: Scope) =>
       ? isNull(memory.ownerMemberId)
       : eq(memory.ownerMemberId, ownerMemberId),
   );
+
+const live = (now: Date) =>
+  or(isNull(memory.expiresAt), gt(memory.expiresAt, now));
+
+/** Removes memories whose end has passed. */
+export function pruneExpired(db: Database, now = new Date()): void {
+  db.delete(memory)
+    .where(and(isNotNull(memory.expiresAt), lte(memory.expiresAt, now)))
+    .run();
+}
 
 export function listMemories(db: Database, scope: Scope): MemoryRow[] {
   return db
@@ -120,13 +140,16 @@ function mayTravel(
 export function broughtMemories(
   db: Database,
   agentMemberId: string,
+  now = new Date(),
 ): MemoryRow[] {
   const home = homeMemberOf(db, agentMemberId);
   if (!home || home === agentMemberId) return [];
   return db
     .select()
     .from(memory)
-    .where(and(eq(memory.ownerMemberId, home), eq(memory.travels, true)))
+    .where(
+      and(eq(memory.ownerMemberId, home), eq(memory.travels, true), live(now)),
+    )
     .orderBy(desc(memory.updatedAt))
     .all();
 }
@@ -208,8 +231,12 @@ export function searchMemories(
     threadId?: string | undefined;
     /** A personal agent working for someone else: its private notes stay out. */
     stranger?: boolean;
+    /** The moment expiry is checked against. */
+    now?: Date | undefined;
   },
 ): MemoryRow[] {
+  const now = input.now ?? new Date();
+  pruneExpired(db, now);
   const words = input.query
     .split(/\s+/)
     .map((word) => word.replace(/[%_\\]/g, ""))
@@ -234,6 +261,7 @@ export function searchMemories(
           isNull(memory.aboutUserId),
           eq(memory.aboutUserId, input.requester ?? ""),
         ),
+        live(now),
         ...(input.stranger ? [eq(memory.travels, false)] : []),
         ...words.map((word) => like(memory.text, `%${word}%`)),
       ),

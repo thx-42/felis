@@ -7,8 +7,28 @@ import type { SensorRow } from "./sensor-store.ts";
 
 const minuteMs = 60_000;
 
+export const sensorTimeoutMs = 30_000;
+
 export function errorCode(error: unknown): string {
   return error instanceof AppError ? error.code : "INTERNAL";
+}
+
+/** Rejects at the deadline without letting the stalled read hold the tick. */
+export async function withTimeout<T>(
+  task: Promise<T>,
+  timeoutMs: number = sensorTimeoutMs,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new AppError("SENSOR_TIMEOUT", "common:errors.sensorTimeout"));
+    }, timeoutMs);
+  });
+  try {
+    return await Promise.race([task, deadline]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 /** Whether a sensor's next read has come, from its last one. */

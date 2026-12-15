@@ -170,7 +170,7 @@ function errorOf(error: unknown): { code: SpawnerErrorCode; message: string } {
   const detail = error instanceof Error ? error.message : String(error);
   return {
     code: "DOCKER_FAILED",
-    message: `Échec inattendu du spawner : ${detail}`.slice(0, 2000),
+    message: `Unexpected spawner failure: ${detail}`.slice(0, 2000),
   };
 }
 

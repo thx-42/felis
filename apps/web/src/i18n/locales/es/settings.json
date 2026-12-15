@@ -179,7 +179,8 @@
     "modelsAvailable_one": "{{count}} modelo disponible.",
     "modelsAvailable_other": "{{count}} modelos disponibles.",
     "actions": "Acciones de {{name}}",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "modelsAvailable_many": "{{count}} modelos disponibles."
   },
   "providersPage": {
     "add": "+ Añadir",
@@ -273,7 +274,8 @@
     "calendars": "Conectado: {{names}}.",
     "hookUrl": "Dirección: {{url}}",
     "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar.",
-    "connected": "Sensores conectados"
+    "connected": "Sensores conectados",
+    "messages_many": "Conectado: {{count}} mensajes en el buzón."
   },
   "messages": {
     "title": "Mensajes",
@@ -314,7 +316,8 @@
       "vmHoursField": "Horas de VM al mes",
       "vmHoursValue": "{{value}} h / mes"
     },
-    "hours": "{{value}} h"
+    "hours": "{{value}} h",
+    "cores_many": "{{count}} núcleos"
   },
   "machines": {
     "list": "Máquinas",
@@ -401,7 +404,8 @@
       "group": "VM de proyectos de boat.dev",
       "groupNote": "Cada una pertenece a un solo proyecto, que la inicia y la detiene.",
       "count_one": "{{count}} VM",
-      "count_other": "{{count}} VM"
+      "count_other": "{{count}} VM",
+      "count_many": "{{count}} VM"
     },
     "delete": "Eliminar",
     "remove": {

@@ -164,10 +164,15 @@ test("refuses at once an ask from a machine that does not hold the project", asy
   expect(git.pending(projectId)).toEqual([]);
 });
 
-test("a click on Push allows the next ask without asking", async () => {
+test("a click on Push allows the next matching ask without asking", async () => {
   const projectId = project(token);
   const git = access();
-  git.preApprove(projectId, teo);
+  git.preApprove({
+    projectId,
+    userId: teo,
+    host: "github.com",
+    path: "teo/kumo-web.git",
+  });
   git.ask("local", asked(projectId));
   await vi.waitFor(() => expect(sent).toHaveLength(1));
   expect(sent[0]?.credential).toEqual({
@@ -177,6 +182,45 @@ test("a click on Push allows the next ask without asking", async () => {
   git.ask("local", asked(projectId, "ask-2"));
   expect(git.pending(projectId)).toHaveLength(1);
   expect(logs.join("")).not.toContain(token);
+});
+
+test("a pre-approval does not allow an ask for another host or path", async () => {
+  const projectId = project(token);
+  const git = access();
+  git.preApprove({
+    projectId,
+    userId: teo,
+    host: "github.com",
+    path: "teo/kumo-web.git",
+  });
+  git.ask("local", { ...asked(projectId), host: "evil.example" });
+  expect(sent).toEqual([]);
+  expect(git.pending(projectId)).toMatchObject([{ host: "evil.example" }]);
+
+  git.preApprove({
+    projectId,
+    userId: teo,
+    host: "github.com",
+    path: "teo/kumo-web.git",
+  });
+  git.ask("local", { ...asked(projectId, "ask-2"), path: "other/repo.git" });
+  expect(sent).toEqual([]);
+  expect(git.pending(projectId)).toHaveLength(2);
+});
+
+test("revoking a pre-approval refuses the next ask", async () => {
+  const projectId = project(token);
+  const git = access();
+  git.preApprove({
+    projectId,
+    userId: teo,
+    host: "github.com",
+    path: "teo/kumo-web.git",
+  });
+  git.revokePreApprove(projectId, teo);
+  git.ask("local", asked(projectId));
+  expect(sent).toEqual([]);
+  expect(git.pending(projectId)).toHaveLength(1);
 });
 
 test("an ask nobody answers is refused after the delay", async () => {

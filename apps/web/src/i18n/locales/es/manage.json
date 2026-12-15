@@ -52,7 +52,8 @@
     "led": "dirige {{name}}",
     "up": "Subir un rango",
     "down": "Bajar un rango",
-    "empty": "Aún no hay roles. Un rol da derechos a humanos y agentes, o los convierte en un equipo."
+    "empty": "Aún no hay roles. Un rol da derechos a humanos y agentes, o los convierte en un equipo.",
+    "count_many": "{{count}} miembros"
   },
   "rights": {
     "title": "Derechos en el espacio de trabajo",
@@ -173,7 +174,8 @@
     "unseen": "No la ve",
     "manager": "Gestiona todas las salas",
     "seen_one": "{{count}} de {{total}} ve esta sala",
-    "seen_other": "{{count}} de {{total}} ven esta sala"
+    "seen_other": "{{count}} de {{total}} ven esta sala",
+    "seen_many": "{{count}} de {{total}} ven esta sala"
   },
   "permissions": {
     "help": "Gestionar es cambiar estos ajustes y borrar los mensajes de los demás.",
