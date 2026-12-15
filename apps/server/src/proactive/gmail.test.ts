@@ -49,21 +49,22 @@ function google(routes: Routes): { fetch: typeof fetch; calls: string[] } {
   return { fetch: fetchImpl, calls };
 }
 
+/** One page of history: one entry per list of ids, numbered from `firstEntry`. */
 function historyPage(
   historyId: string,
-  ids: string[],
+  entries: string[][],
   nextPageToken?: string,
+  firstEntry = 1001,
 ): Response {
   return Response.json({
     historyId,
     ...(nextPageToken ? { nextPageToken } : {}),
-    history: [
-      {
-        messagesAdded: ids.map((id) => ({
-          message: { id, threadId: id, labelIds: ["INBOX"] },
-        })),
-      },
-    ],
+    history: entries.map((ids, index) => ({
+      id: String(firstEntry + index),
+      messagesAdded: ids.map((id) => ({
+        message: { id, threadId: id, labelIds: ["INBOX"] },
+      })),
+    })),
   });
 }
 
@@ -136,7 +137,7 @@ test("reads new mails with decoded bodies and attachments", async () => {
   );
   const { fetch } = google({
     profile: profile("5000"),
-    history: () => historyPage("2000", ["m1", "m2"]),
+    history: () => historyPage("2000", [["m1", "m2"]]),
     message: (id) => (id === "m1" ? first : second),
   });
   const result = await fetchNewGmail(connection, state, { fetch });
@@ -196,12 +197,13 @@ test("stops at max and resumes after the last read message", async () => {
   const { fetch, calls } = google({
     history: (url) =>
       url.searchParams.get("pageToken")
-        ? historyPage("9000", ["m3"])
-        : historyPage("9000", ["m1", "m2"], "page-2"),
+        ? historyPage("9000", [["m3"]], undefined, 1003)
+        : historyPage("9000", [["m1"], ["m2"]], "page-2"),
+    // m2 was changed after m3 arrived: its own history id is past m3's.
     message: (id) =>
       fullMessage(
         id,
-        `10${id.slice(1)}`,
+        id === "m2" ? "1005" : `100${id.slice(1)}`,
         [{ name: "Subject", value: subjects.get(id) ?? "" }],
         "SGVsbG8gVGVv",
       ),
@@ -212,9 +214,23 @@ test("stops at max and resumes after the last read message", async () => {
     { fetch, max: 2 },
   );
   expect(result.mails.map((mail) => mail.subject)).toEqual(["One", "Two"]);
-  // The cursor stops on the last mail read, not past the unread one.
-  expect(result.state).toEqual({ historyId: "102" });
+  // The cursor stops on the arrival of the last mail read, not on its change.
+  expect(result.state).toEqual({ historyId: "1002" });
   expect(calls.filter((url) => url.includes("/messages/"))).toHaveLength(2);
+});
+
+test("an entry with several arrivals is read whole, then the cursor passes it", async () => {
+  const { fetch } = google({
+    history: () => historyPage("9000", [["m1", "m2"], ["m3"]]),
+    message: (id) => fullMessage(id, "1009", [], "SGVsbG8gVGVv"),
+  });
+  const result = await fetchNewGmail(
+    connection,
+    { historyId: "1000" },
+    { fetch, max: 1 },
+  );
+  expect(result.mails).toHaveLength(2);
+  expect(result.state).toEqual({ historyId: "1001" });
 });
 
 test("counts the mailbox's messages", async () => {
