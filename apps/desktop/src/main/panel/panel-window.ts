@@ -130,7 +130,12 @@ export class PanelWindow {
         preload: join(appFolder, "dist", "panel.cjs"),
       },
     });
-    window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+    // Without skipping the process transform, this call hides the Dock icon and
+    // leaves the main window stuck (it turns the app into a menu-bar helper).
+    window.setVisibleOnAllWorkspaces(true, {
+      visibleOnFullScreen: true,
+      skipTransformProcessType: true,
+    });
     guardNavigation(window.webContents);
     window.on("blur", () => this.hide());
     window.on("closed", () => {

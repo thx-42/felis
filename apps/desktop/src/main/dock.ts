@@ -8,8 +8,14 @@ export function followWindowInDock(window: BaseWindow): void {
   const dock = app.dock;
   if (dock === undefined) return;
   const sync = () => {
-    if (window.isVisible() || window.isMinimized()) void dock.show();
-    else dock.hide();
+    const wanted = window.isVisible() || window.isMinimized();
+    if (wanted === dock.isVisible()) return;
+    if (!wanted) return dock.hide();
+    // Coming back from a menu-bar helper, the window must take the focus
+    // again or it cannot be moved.
+    void dock.show().then(() => {
+      if (window.isVisible()) window.focus();
+    });
   };
   window.on("show", sync);
   window.on("hide", sync);

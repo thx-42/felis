@@ -3698,3 +3698,6 @@ Les 42 constats de `docs/code-review/` sont corrigés. Les choix qui changent un
   tant qu’une chose attend une réponse ; le chiffre est relu toutes les 5 s, donc « passer » le met à jour.
 - **Dock** : l’icône du Dock n’existe que tant que la fenêtre principale est ouverte (ou réduite) ;
   fermée, felis reste seul dans la barre des menus.
+- **Dock et panneau** : `setVisibleOnAllWorkspaces(…, visibleOnFullScreen)` fait passer l’app en
+  « UIElement » (plus d’icône dans le Dock, fenêtre principale impossible à déplacer) ; le panneau
+  le demande avec `skipTransformProcessType: true`.
