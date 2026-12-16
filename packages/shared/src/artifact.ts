@@ -128,6 +128,24 @@ export const tweakSchema = z.discriminatedUnion("type", [
 ]);
 export type Tweak = z.infer<typeof tweakSchema>;
 
+export const canvasPageIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+
+/** A page of a design: its own canvas, as in Figma (D-271). */
+export const canvasPageSchema = z.object({
+  id: canvasPageIdSchema,
+  name: z.string().trim().min(1).max(60),
+});
+export type CanvasPage = z.infer<typeof canvasPageSchema>;
+
+export const canvasPagesSchema = z
+  .array(canvasPageSchema)
+  .min(1)
+  .max(40)
+  .refine(
+    (pages) => new Set(pages.map((page) => page.id)).size === pages.length,
+    "page ids are unique",
+  );
+
 /** A design's index: where each board sits on the canvas (D-123). */
 export const canvasSchema = z.object({
   boards: z
@@ -139,16 +157,33 @@ export const canvasSchema = z.object({
         y: z.number(),
         w: z.number().min(40).max(8000),
         h: z.number().min(40).max(8000),
+        page: canvasPageIdSchema.optional(),
+        /** A web page: full screen, it takes the screen's width (D-272). */
+        expand: z.literal("fill").optional(),
       }),
     )
     .min(1)
     .max(60),
+  /** Without them, the design is a single implicit page (D-271). */
+  pages: canvasPagesSchema.optional(),
   /** Notes humans pin on the canvas, beside the boards (D-126). */
   notes: z.array(canvasNoteSchema).max(100).optional(),
   /** Settings humans may try, each tied to a variable of `tokens.css` (D-135). */
   tweaks: z.array(tweakSchema).max(20).optional(),
 });
 export type Canvas = z.infer<typeof canvasSchema>;
+
+/**
+ * The page a board is on: the first one when it names none, or one that is not
+ * there. Undefined for a design without pages.
+ */
+export function boardPage(
+  canvas: Canvas,
+  board: Canvas["boards"][number],
+): string | undefined {
+  const pages = canvas.pages ?? [];
+  return (pages.find((page) => page.id === board.page) ?? pages[0])?.id;
+}
 
 /**
  * What the conversation shows of a call that published an artifact: the
