@@ -14,6 +14,7 @@
     "roles": "Rollen",
     "providers": "Anbieter",
     "computers": "Computer",
+    "gateway": "Gateway",
     "mcp": "Tools (MCP)",
     "sensors": "Sensoren",
     "resources": "Ressourcen"

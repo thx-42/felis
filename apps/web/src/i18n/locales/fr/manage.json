@@ -14,6 +14,7 @@
     "roles": "Rôles",
     "providers": "Fournisseurs",
     "computers": "Ordinateurs",
+    "gateway": "Gateway",
     "mcp": "Outils (MCP)",
     "sensors": "Capteurs",
     "resources": "Ressources"
