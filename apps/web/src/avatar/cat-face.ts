@@ -58,9 +58,11 @@ function closedEye(mood: Mood, x: number): Box[] | undefined {
     ];
   if (mood === "happy" || mood === "laughing" || (mood === "wink" && x > 16)) {
     return [
-      [x - 3, 14, 2, 2],
-      [x - 1, 13, 2, 2],
-      [x + 1, 14, 2, 2],
+      [x - 3, 15, 1, 1],
+      [x - 2, 14, 1, 1],
+      [x - 1, 13, 2, 1],
+      [x + 1, 14, 1, 1],
+      [x + 2, 15, 1, 1],
     ];
   }
   return undefined;

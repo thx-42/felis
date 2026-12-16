@@ -117,7 +117,7 @@ it("keeps every resting layer on the 32 by 32 pixel grid", () => {
   ];
   for (const look of looks) {
     for (const { d } of Object.values(drawCat(look)).flat()) {
-      // The SVG uses two drawing pixels per unit, starting three pixels above the ears.
+      // The SVG uses two drawing pixels per unit, with the top edge at grid row -3.
       const rectangles = [
         ...d.matchAll(/M([\d.-]+) ([\d.-]+)h([\d.]+)v([\d.]+)h-[\d.]+z/g),
       ];
