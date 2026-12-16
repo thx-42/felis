@@ -5,7 +5,14 @@ import {
 } from "@felis/shared";
 import { drawAccessories } from "./cat-accessories.ts";
 import { drawFace, minimalEyes } from "./cat-face.ts";
-import { type Box, box, mirrored, type Shape, soft } from "./cat-shapes.ts";
+import {
+  type Box,
+  box,
+  curve,
+  mirrored,
+  type Shape,
+  soft,
+} from "./cat-shapes.ts";
 
 export type CatKind = "agent" | "human";
 export type CatDrawing = {
@@ -22,16 +29,11 @@ const widths = [
   7, 10, 12, 12, 12, 12, 12, 12.5, 12.5, 12.5, 12.5, 12, 11.5, 11, 10, 8.5, 6.5,
   4,
 ];
-const leftEar = Array.from(
-  { length: 8 },
-  (_, y): Box => [4, y, Math.min(2 + y, 8), 1],
-);
-const rightEar = mirrored(leftEar).slice(leftEar.length);
-const inner: Box[] = [
-  [5, 3, 2, 1],
-  [5, 4, 3, 2],
-  [5, 6, 4, 1],
-];
+// Keep the bases slightly inside the forehead during the ear twitch.
+const leftEar = "M2 4.3V.85Q2 -.45 3.08 .22Q4.55 1.12 6.1 3.2L6 4.3Z";
+const rightEar = "M14 4.3V.85Q14 -.45 12.92 .22Q11.45 1.12 9.9 3.2L10 4.3Z";
+const innerLeft = "M2.65 3.5V1.75Q2.65 1.25 3.09 1.6Q3.86 2.21 4.59 3.5Z";
+const innerRight = "M13.35 3.5V1.75Q13.35 1.25 12.91 1.6Q12.14 2.21 11.41 3.5Z";
 const head = widths.map((w, j): Box => [16 - w, j + 6, 2 * w, 1]);
 const muzzle: Box[] = [...soft(10, 16, 12, 6), [12, 21, 8, 2]];
 const markings: Record<AgentAppearance["pattern"], Box[]> = {
@@ -39,7 +41,6 @@ const markings: Record<AgentAppearance["pattern"], Box[]> = {
   stripes: [...mirrored([[10, 7, 2, 2]]), [15, 6, 2, 4]],
   spots: [...soft(6, 7, 6, 4), ...soft(22, 8, 4, 3)],
   patch: [
-    ...rightEar,
     [18, 6, 5, 1],
     [18, 7, 8, 1],
     [18, 8, 10, 7],
@@ -117,9 +118,8 @@ function classicHead(look: AgentAppearance) {
     : `oklch(${Math.min(light + 0.16, 0.97)} ${chroma * 0.55} ${hue})`;
   const patternBoxes = markings[black ? "stripes" : pattern];
   return {
-    ear: [box(ear, leftEar), box(pink, inner)],
+    ear: [curve(ear, leftEar), curve(pink, innerLeft)],
     head: [
-      box(ear, rightEar),
       box(coat, head),
       ...(siamese
         ? mask
@@ -127,7 +127,8 @@ function classicHead(look: AgentAppearance) {
             ...(patternBoxes.length ? [box(mark, patternBoxes)] : []),
             box(fur, muzzle),
           ]),
-      box(pink, mirrored(inner).slice(inner.length)),
+      curve(pattern === "patch" && !black && !siamese ? mark : ear, rightEar),
+      curve(pink, innerRight),
     ],
   };
 }
@@ -142,8 +143,8 @@ export function drawCat(look: AgentAppearance): CatDrawing {
         ? "#24212a"
         : `oklch(${dark ? 0.51 : 0.78} .145 ${look.hue})`;
     return {
-      ear: [box(color, leftEar)],
-      head: [box(color, [...rightEar, ...head])],
+      ear: [curve(color, leftEar)],
+      head: [curve(color, rightEar), box(color, head)],
       eyes: [],
       pupils: minimalEyes(look.mood, dark ? "#fff" : "#000"),
       face: [],

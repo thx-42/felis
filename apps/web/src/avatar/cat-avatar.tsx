@@ -12,6 +12,7 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
       fill={shape.fill}
       d={shape.d}
       opacity={shape.opacity}
+      shapeRendering={shape.smooth ? "geometricPrecision" : undefined}
     />
   ));
 }
