@@ -163,7 +163,7 @@ export async function organizesTheAgents(world: World): Promise<void> {
   await button(page, "+ Groupe").click();
   await page.getByLabel("Nom", { exact: true }).fill("Recherche");
   await page.getByLabel("Nom", { exact: true }).press("Enter");
-  const frame = chart.getByRole("button", { name: "Recherche", exact: true });
+  const frame = chart.getByRole("region", { name: "Recherche", exact: true });
   await frame.waitFor();
   await shot(page, "52-org-group");
   await button(page, "Fermer").first().click();

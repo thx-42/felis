@@ -21,6 +21,7 @@ import * as subscriptions from "./subscriptions.steps.ts";
 import * as tabs from "./tabs.steps.ts";
 import * as tasks from "./tasks.steps.ts";
 import * as updates from "./updates.steps.ts";
+import * as welcome from "./welcome.steps.ts";
 import { addsABlockByRightClick } from "./workflow-editing.steps.ts";
 import { API_KEY, createWorld, type World } from "./world.ts";
 
@@ -34,6 +35,20 @@ function additionSteps(world: () => World): void {
     interfaces.showsAnInterface(world()));
   test("slice 3, additions. isolated free page", () =>
     interfaces.showsAFreePage(world()));
+}
+
+/** Tranche 26: one's own agent first, then a workspace, a tour and place cards. */
+function welcomeSteps(world: () => World): void {
+  test("slice 26. first agent, one's own, born in a chat", () =>
+    install.createFirstAgent(world(), welcome.nuage));
+  test("slice 26. a workspace offered by the agent, made from its card", () =>
+    welcome.acceptsAWorkspace(world()));
+  test("slice 26. the tour on arrival, to the end", () =>
+    welcome.takesTheTour(world()));
+  test("slice 26. the tour again, left with Escape", () =>
+    welcome.replaysTheTour(world()));
+  test("slice 26. a place card leads to the right settings", () =>
+    welcome.opensAPlaceCard(world()));
 }
 
 /** Tranche 4: MCP servers, added every way, then used by the agent. */
@@ -161,9 +176,11 @@ describe("slice 1 in a real browser", () => {
   test("1, 3. setup link, account, photo and password", async () => {
     await install.createAccount(world);
   });
-  test("4, 5. workspace and tested provider, key in the vault", () =>
-    install.createWorkspaceAndProvider(world));
-  test("6. first agent, born in a chat", () => install.createFirstAgent(world));
+  test("4. tested provider, key in the vault", () =>
+    install.testsAProvider(world));
+  welcomeSteps(() => world);
+  test("6. the workspace's agent, born in a chat", () =>
+    welcome.bornInTheWorkspace(world));
   test("7. arrival in #général", () => install.arrivesInGeneral(world));
   test("8. Markdown answer", () => chat.streamsMarkdown(world));
   test("8. stopping an answer", () => chat.stopsAnAnswer(world));

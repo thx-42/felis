@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { button, sees, shot } from "./actions.ts";
+import { button, gone, sees, shot } from "./actions.ts";
 import * as install from "./install.steps.ts";
 import { switchesWithoutFlicker } from "./switching.steps.ts";
 import { createWorld, type World } from "./world.ts";
@@ -15,7 +15,7 @@ describe("first run, workspace skipped", () => {
     await world?.close();
   });
 
-  test("account, provider, « Plus tard », then an agent of one's own", async () => {
+  test("account, provider, an agent of one's own, workspace declined", async () => {
     const { page } = world;
     await install.createAccount(world);
     // The Mac app opens "/" with its account already made: that is step 1.
@@ -27,12 +27,16 @@ describe("first run, workspace skipped", () => {
     await page.waitForURL(/\/welcome$/);
     await shot(page, "mac-providers");
     await install.testsAProvider(world);
-    await button(page, "Passer pour l’instant").click();
-    await page.waitForURL(/\/agent$/);
     await shot(page, "skip-agent");
     await install.createFirstAgent(world);
+    await button(page, "Pas maintenant").click();
     // It stays in the talk with the new agent, with one's account at hand.
     await page.waitForURL(/\/w\/[^/]+\/t\//);
+    const tour = page.getByRole("dialog", { name: "Visite" });
+    await tour.getByText(/Je te fais faire le tour/).waitFor();
+    await shot(page, "skip-tour");
+    await button(tour, "Plus tard").click();
+    await gone(tour);
     await sees(page, "Profil appliqué : Minou (@minou).");
     await page.getByTitle("Modifier mon profil").waitFor();
     await shot(page, "skip-messages");
