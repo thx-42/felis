@@ -127,6 +127,7 @@ function Bubble({
           align={centered ? "center" : "start"}
           sideOffset={centered ? 0 : 22}
           avoidCollisions={!centered}
+          updatePositionStrategy="always"
           collisionPadding={12}
           role="dialog"
           aria-label={t("tour.label")}
