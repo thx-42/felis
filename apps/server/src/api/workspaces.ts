@@ -1,7 +1,6 @@
 import {
   createWorkspaceSchema,
   type Me,
-  type Workspace,
   workspaceIdentitySchema,
   workspaceLookSchema,
   workspaceOrderSchema,
@@ -9,7 +8,6 @@ import {
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
 import { workspace } from "../db/schema.ts";
 import { retimeRecurring } from "../proactive/recurring-schedules.ts";
 import { userProfile } from "../profile/avatar.ts";
@@ -17,11 +15,10 @@ import {
   removeWorkspaceAvatar,
   saveWorkspaceAvatar,
 } from "../profile/workspace-avatar.ts";
-import { lendSpaceAccounts } from "../providers/lend.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import {
+  createSharedWorkspace,
   ensureSpace,
-  insertWorkspace,
   orderWorkspaces,
   sharedWorkspaces,
 } from "../spaces.ts";
@@ -49,15 +46,12 @@ export function workspaceRoutes(db: Database, dataDir: string) {
     )
     .post("/workspaces", jsonBody(createWorkspaceSchema), (context) => {
       const { takeSpaceProviders, ...input } = context.req.valid("json");
-      const { userId } = context.var;
-      const created: Workspace = {
-        id: newId(),
-        ...input,
-        cat: input.cat ?? null,
-        avatarUrl: null,
-      };
-      db.transaction((tx) => insertWorkspace(tx, created, userId));
-      if (takeSpaceProviders) lendSpaceAccounts(db, userId, created.id);
+      const created = createSharedWorkspace(
+        db,
+        context.var.userId,
+        input,
+        takeSpaceProviders === true,
+      );
       return context.json(created, 201);
     })
     .put("/workspaces/:ws/look", jsonBody(workspaceLookSchema), async (c) => {

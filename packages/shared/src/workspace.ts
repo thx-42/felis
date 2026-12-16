@@ -42,6 +42,15 @@ export const createWorkspaceSchema = z.strictObject({
   takeSpaceProviders: z.boolean().optional(),
 });
 
+/** What a human sends when answering a workspace card (D-259). */
+export const answerWorkspaceCardSchema = z.discriminatedUnion("choice", [
+  z.strictObject({
+    choice: z.literal("create"),
+    workspace: createWorkspaceSchema.omit({ takeSpaceProviders: true }),
+  }),
+  z.strictObject({ choice: z.literal("decline") }),
+]);
+
 /** The order a human gives their workspaces in the rail. */
 export const workspaceOrderSchema = z.strictObject({
   workspaceIds: z.array(z.string().min(1)).max(500),
@@ -102,6 +111,7 @@ function isTimeZone(value: string): boolean {
 }
 
 export type CreateWorkspace = z.infer<typeof createWorkspaceSchema>;
+export type AnswerWorkspaceCard = z.infer<typeof answerWorkspaceCardSchema>;
 export type WorkspaceIdentity = z.infer<typeof workspaceIdentitySchema>;
 export type WorkspaceLook = z.infer<typeof workspaceLookSchema>;
 export type UpdateProfile = z.infer<typeof updateProfileSchema>;

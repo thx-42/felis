@@ -3827,10 +3827,11 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   personnel : un agent l'habite, donc rien n'est déplacé (D-209).
 - **Proposition de workspace** : une carte `workspace` dans le fil. Pendant l'accueil, le serveur la poste lui-même
   au nom de l'agent dès que la carte de profil est appliquée (texte du catalogue, aucun appel au modèle, rien
-  d'aléatoire). Plus tard, l'agent personnel la propose avec l'outil `propose_workspace`, ouvert seulement dans la
-  conversation de son propriétaire. Seul ce propriétaire l'accepte ; l'acceptation crée le workspace (même chemin que
-  « Nouveau workspace ») et **prête** les comptes de fournisseurs personnels au workspace créé (D-213), sans les
-  déplacer.
+  d'aléatoire). Plus tard, un agent la propose avec l'outil `propose_workspace`, inoffensif comme toute carte
+  (rien n'existe avant le clic). Qui peut lire le fil y répond (`POST /api/workspace-cards/:messageId`) et crée
+  ainsi **son** workspace (même chemin que « Nouveau workspace », `createSharedWorkspace`) : rien ne se crée pour
+  quelqu'un d'autre. Ses comptes de fournisseurs personnels sont **prêtés** au workspace créé (D-213), sans être
+  déplacés. La carte garde le choix (`outcome` : créé ou refusé) ; une seconde réponse est refusée (409).
 - **Cartes de lieu** : outil `show_place({ place })`, `place` pris dans une liste fermée (schéma zod partagé :
   onglets des paramètres du compte et du workspace, pages du workspace). Le front traduit le lieu en route ; un lieu
   hors des droits de la personne s'affiche grisé avec la raison. Pas d'URL libre : un modèle ne peut pas fabriquer un

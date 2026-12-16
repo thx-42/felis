@@ -77,6 +77,7 @@ import {
 } from "./vm-accounts.ts";
 import { voiceRoutes } from "./voice.ts";
 import { workflowRoutes } from "./workflows.ts";
+import { workspaceCardRoutes } from "./workspace-card.ts";
 import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
 
@@ -159,11 +160,11 @@ export function apiRoutes(
   deps: ApiDeps & { unlocks: Unlocks; logger?: Logger },
 ) {
   const { auth, db, origin, dataDir, vault, runs } = deps;
-  const claude = deps.claude ?? claudeAccess;
   const routes = new Hono<SessionEnv>()
     .use(csrf({ origin }))
     .use(requireUser(auth))
     .route("/", workspaceRoutes(db, dataDir))
+    .route("/", workspaceCardRoutes({ db }))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
     .route("/", presenceRoutes(db, createPresence(db), deps.computers))
@@ -216,6 +217,6 @@ export function apiRoutes(
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
     .route("/", limitRoutes(db));
-  mountProviders(routes, deps, claude);
+  mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);
 }

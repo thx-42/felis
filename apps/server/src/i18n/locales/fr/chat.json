@@ -24,6 +24,7 @@
     "roomNotFound": "Salon introuvable.",
     "agentNotFound": "Agent introuvable.",
     "noProposal": "Cette proposition n’existe plus.",
+    "workspaceCardAnswered": "Ce workspace a déjà été créé ou refusé.",
     "groupMentionInvalid": "Ce groupe n’existe plus dans ce workspace : retire la mention et choisis-en un dans la liste.",
     "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retire-la du message et renvoie.",
     "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retire-le du message et renvoie.",
