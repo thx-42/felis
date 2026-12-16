@@ -21,22 +21,15 @@ export type CatDrawing = {
 const widths = [
   7, 10, 12, 12, 12, 12, 12, 12, 13, 13, 13, 12, 12, 11, 10, 8, 6, 4,
 ];
-const leftEar: Box[] = [
-  [4, -1, 1, 1],
-  [4, 0, 2, 1],
-  [4, 1, 3, 1],
-  [4, 2, 4, 1],
-  [4, 3, 5, 1],
-  [4, 4, 6, 1],
-  [4, 5, 7, 1],
-  [4, 6, 8, 2],
-];
+const leftEar = Array.from(
+  { length: 8 },
+  (_, y): Box => [4, y, Math.min(2 + y, 8), 1],
+);
 const rightEar = mirrored(leftEar).slice(leftEar.length);
 const inner: Box[] = [
-  [6, 3, 1, 1],
-  [6, 4, 2, 1],
-  [6, 5, 3, 1],
-  [6, 6, 4, 1],
+  [5, 3, 2, 1],
+  [5, 4, 3, 2],
+  [5, 6, 4, 1],
 ];
 const head = widths.map((w, j): Box => [16 - w, j + 6, 2 * w, 1]);
 const muzzle: Box[] = [...soft(10, 16, 12, 6), [12, 21, 8, 2]];

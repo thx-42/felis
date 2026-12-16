@@ -12,7 +12,7 @@ const iris: Record<AgentAppearance["eyes"], string> = {
 };
 const smile: Box[] = mirrored([
   [12, 19, 1, 1],
-  [13, 20, 2, 1],
+  [13, 20, 3, 1],
   [15, 19, 1, 1],
 ]);
 const frown: Box[] = [[14, 20, 4, 1], ...mirrored([[13, 21, 1, 1]])];
@@ -20,10 +20,7 @@ const mouths: Record<Mood, Box[]> = {
   neutral: smile,
   happy: smile,
   wink: smile,
-  laughing: [
-    [13, 19, 6, 2],
-    [14, 21, 4, 1],
-  ],
+  laughing: [[13, 19, 6, 2]],
   sad: frown,
   grumpy: frown,
   focused: [[15, 19, 2, 1]],
@@ -133,6 +130,6 @@ export function drawFace({ mood, tone, eyes: color }: AgentAppearance) {
     box(dark ? "#f99e99" : "#d26669", [[15, 17, 2, 2]]),
   ];
   if (brow) face.push(box(ink, brow));
-  if (mood === "laughing") face.push(box("#df5061", [[15, 21, 2, 1]]));
+  if (mood === "laughing") face.push(box("#df5061", [[14, 21, 4, 1]]));
   return { eyes, pupils, face };
 }
