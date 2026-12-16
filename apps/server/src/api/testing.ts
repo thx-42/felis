@@ -190,10 +190,11 @@ export async function createSignedInApp({
   mac,
   codexCommand,
   mcpComputers,
-  googleFetch,
   gitAccess,
   logger,
   mount,
+  // What stands in for outside services: Google, the web search services.
+  ...outside
 }: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
@@ -244,7 +245,7 @@ export async function createSignedInApp({
       vapid: await testVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),
-      googleFetch,
+      ...outside,
       preview,
       reset: reset?.({ db, dataDir }),
     },

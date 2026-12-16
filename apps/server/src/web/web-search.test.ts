@@ -1,0 +1,142 @@
+import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { z } from "zod";
+import type { Database } from "../db/database.ts";
+import { webSearchKey, workspace } from "../db/schema.ts";
+import { createTestDatabase } from "../db/testing.ts";
+import { readText } from "../mcp/testing/http-server.ts";
+import { searchEndpoints } from "./search-providers.ts";
+import { searchWeb } from "./web-search.ts";
+
+const exaText = [
+  "Title: Node.js 26\nURL: https://nodejs.org/en/blog/26\nPublished: 2026-04-22\nText: Node.js 26 is out.",
+  "Title: N/A\nURL: https://example.com/x\nPublished: N/A\nText: Other.",
+].join("\n\n---\n\n");
+
+let db: Database;
+let cleanup: () => Promise<void>;
+const servers: Server[] = [];
+const seen: { tavilyAuth?: string | undefined; exaQuery?: string } = {};
+
+async function listen(server: Server): Promise<string> {
+  servers.push(server);
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+}
+
+/** Exa's MCP endpoint: one `web_search_exa` tool answering in its text blocks. */
+function fakeExa(): Server {
+  return createServer(async (request, response) => {
+    const mcp = new McpServer({ name: "fake-exa", version: "0.0.0" });
+    mcp.registerTool(
+      "web_search_exa",
+      { inputSchema: { query: z.string(), numResults: z.number() } },
+      ({ query }) => {
+        seen.exaQuery = query;
+        return { content: [{ type: "text", text: exaText }] };
+      },
+    );
+    const transport = new StreamableHTTPServerTransport();
+    response.on("close", () => void mcp.close());
+    await mcp.connect(transport);
+    const body = await readText(request);
+    await transport.handleRequest(
+      request,
+      response,
+      body ? JSON.parse(body) : undefined,
+    );
+  });
+}
+
+/** Tavily with a spent quota. */
+function spentTavily(): Server {
+  return createServer((request, response) => {
+    seen.tavilyAuth = request.headers.authorization;
+    response.writeHead(429).end();
+  });
+}
+
+beforeEach(async () => {
+  ({ db, cleanup } = await createTestDatabase());
+  db.insert(workspace)
+    .values({
+      id: "ws",
+      name: "Maison",
+      icon: "M",
+      locale: "fr",
+      timezone: "Europe/Paris",
+      createdAt: new Date(),
+    })
+    .run();
+});
+
+afterEach(async () => {
+  for (const server of servers.splice(0)) server.close();
+  await cleanup();
+});
+
+const vault = {
+  resolve: (_workspaceId: string, ref: string) =>
+    ref === "{{vault:tavily}}" ? "tvly-secret" : "",
+};
+
+test("passes a search to Exa's free endpoint when the workspace's key is spent", async () => {
+  const exa = await listen(fakeExa());
+  const tavily = await listen(spentTavily());
+  db.insert(webSearchKey)
+    .values({
+      id: "k1",
+      workspaceId: "ws",
+      provider: "tavily",
+      apiKeyRef: "{{vault:tavily}}",
+      createdAt: new Date(),
+    })
+    .run();
+  const outcome = await searchWeb(
+    {
+      db,
+      vault,
+      searchEndpoints: { ...searchEndpoints, exa: `${exa}/mcp`, tavily },
+    },
+    { workspaceId: "ws", query: "node 26 release" },
+  );
+  expect(seen.tavilyAuth).toBe("Bearer tvly-secret");
+  expect(seen.exaQuery).toBe("node 26 release");
+  expect(outcome).toEqual({
+    provider: "exa",
+    results: [
+      {
+        url: "https://nodejs.org/en/blog/26",
+        title: "Node.js 26",
+        published: "2026-04-22",
+        content: "Node.js 26 is out.",
+      },
+      {
+        url: "https://example.com/x",
+        title: undefined,
+        published: undefined,
+        content: "Other.",
+      },
+    ],
+  });
+});
+
+test("names every service tried when none answers", async () => {
+  const down = await listen(spentTavily());
+  await expect(
+    searchWeb(
+      {
+        db,
+        vault,
+        searchEndpoints: { ...searchEndpoints, exa: `${down}/mcp` },
+      },
+      { workspaceId: "ws", query: "x" },
+    ),
+  ).rejects.toMatchObject({
+    code: "WEB_SEARCH_FAILED",
+    params: { providers: "exa" },
+  });
+});
