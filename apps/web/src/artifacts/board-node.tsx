@@ -94,14 +94,15 @@ function Strip({ data }: { data: BoardData }) {
         size={14 / zoom}
         className="nodrag grid place-items-center text-ink-2 hover:text-ink"
       />
-      <button
-        type="button"
-        className="nodrag min-w-0 flex-1 cursor-default truncate bg-transparent p-0 text-left t3 text-[1em]"
+      {/* No button: the sheet below already is one by the board's name. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the header's full screen button does it from the keyboard */}
+      <small
+        className="nodrag min-w-0 flex-1 cursor-default truncate t3 text-[1em]"
         title={t("design.fullscreenHint")}
         onDoubleClick={() => data.onFull(data.file)}
       >
         {data.title}
-      </button>
+      </small>
       {data.editable ? (
         <button
           type="button"

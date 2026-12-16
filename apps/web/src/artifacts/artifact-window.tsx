@@ -24,7 +24,8 @@ export function ArtifactWindow({
   const { t } = useTranslation("artifacts");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // A menu or popover that closed on this Escape has taken it.
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       // Escape first belongs to what is closest: a dialog of its own, or the
       // field being written in (a comment must not be lost with the window).
       const target = event.target;
