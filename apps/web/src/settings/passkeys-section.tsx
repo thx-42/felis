@@ -85,6 +85,7 @@ export function Passkeys() {
           variant="secondary"
           size="sm"
           disabled={add.isPending}
+          data-glow="security"
           onClick={() => {
             setMessage(undefined);
             add.mutate();

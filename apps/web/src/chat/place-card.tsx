@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
+import { glowWhenShown } from "./glow.ts";
 import { placeTarget } from "./place-target.ts";
 
 type PlaceCard = Extract<Card, { kind: "place" }>;
@@ -112,6 +113,7 @@ function WorkspaceChoices({
                   aria-label={t("place.open", {
                     name: `${title} · ${workspace.name}`,
                   })}
+                  onClick={() => glowWhenShown(place)}
                   className="chip transition-colors hover:border-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                 >
                   {workspace.name}
@@ -189,6 +191,7 @@ export function PlaceCardView({
       to={target.to}
       {...(target.search === undefined ? {} : { search: target.search })}
       aria-label={t("place.open", { name: title })}
+      onClick={() => glowWhenShown(card.place)}
       className={`${frameClass} hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
     >
       <PlaceIcon />

@@ -25,7 +25,7 @@ function ModelProviders({ workspaceId }: { workspaceId: string }) {
     <Section
       title={t("providersPage.models")}
       action={
-        <Button size="sm" onClick={() => setAdding(true)}>
+        <Button size="sm" data-glow="providers" onClick={() => setAdding(true)}>
           {t("providersPage.add")}
         </Button>
       }
