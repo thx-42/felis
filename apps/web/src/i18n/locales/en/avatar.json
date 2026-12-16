@@ -105,5 +105,35 @@
         "tie": "Tie"
       }
     }
+  },
+  "studio": {
+    "title": "My cat",
+    "collection": "Collection",
+    "random": "Random",
+    "undo": "Undo",
+    "presets": "Presets",
+    "coat": "Coat",
+    "face": "Face",
+    "accessories": "Accessories",
+    "coatColor": "Coat colour",
+    "eyeColor": "Eye colour",
+    "accessoryColor": "Accessory colour",
+    "head": "Head",
+    "eyewear": "Face",
+    "neck": "Neck",
+    "back": "Back",
+    "preset": {
+      "biscuit": "Biscuit",
+      "midnight": "Midnight",
+      "mocha": "Mocha",
+      "mist": "Mist",
+      "lilac": "Lilac",
+      "mint": "Mint"
+    },
+    "new": "New"
+  },
+  "style": {
+    "classic": "Classic",
+    "minimal": "Minimal"
   }
 }

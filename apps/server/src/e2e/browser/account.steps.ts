@@ -57,11 +57,23 @@ export async function dressesOwnCat(world: World): Promise<void> {
   // From the profile, where one's cat is edited (D-143).
   await page.getByRole("link", { name: "Profil", exact: true }).click();
   await page.getByRole("link", { name: "Mon chat", exact: true }).click();
-  await button(page, "Couronne").click();
+  const studio = page.locator(".cat-studio");
+  await button(studio, "Visage").click();
+  expect(await studio.locator(".is-moods button").count()).toBe(10);
+  await button(studio, "Neutre").click();
+  await button(studio, "Minimaliste").click();
+  await button(studio, "Bleu").click();
+  await shot(page, "09-mascot");
+  await button(studio, "Classique").click();
+  await button(studio, "Accessoires").click();
+  await button(studio, "Couronne").click();
   await shot(page, "09-my-cat");
   await saveChanges(page);
   await page.reload();
-  await page.getByRole("button", { name: "Couronne", pressed: true }).waitFor();
+  await button(studio, "Accessoires").click();
+  await studio
+    .getByRole("button", { name: "Couronne", pressed: true })
+    .waitFor();
   await page.getByRole("link", { name: "Sécurité", exact: true }).click();
 }
 

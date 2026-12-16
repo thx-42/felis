@@ -1,0 +1,222 @@
+.cat-studio-options,
+.cat-studio-presets {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.cat-studio-options.is-wide {
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+}
+
+.cat-studio-choice {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 88px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+
+:where(.cat-studio-choice:hover, .cat-studio-swatch:hover) {
+  border-color: var(--line-2);
+  background: var(--raised);
+}
+
+.cat-studio-choice.is-selected,
+.cat-studio-swatch.is-selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--ink);
+}
+
+.cat-studio-choice.is-selected::after {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  display: grid;
+  width: 17px;
+  height: 17px;
+  place-items: center;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  color: var(--accent-ink);
+  content: "✓";
+  font-size: 11px;
+  font-weight: 700;
+}
+
+:where(
+  .cat-studio-choice:focus-visible,
+  .cat-studio-swatch:focus-visible,
+  .cat-studio-tabs button:focus-visible,
+  .cat-studio-mode button:focus-visible,
+  .cat-studio-link:focus-visible
+) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.cat-studio-presets .cat-studio-choice {
+  min-height: 116px;
+  overflow-wrap: anywhere;
+}
+
+.cat-studio-swatches {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 8px;
+}
+
+.cat-studio-swatch {
+  display: flex;
+  min-width: 0;
+  min-height: 76px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.cat-studio-swatch > svg {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+
+.cat-studio-swatch-label {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.cat-studio-minimal {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.cat-studio-collection-group {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+@container (min-width: 720px) {
+  .cat-studio-layout {
+    grid-template-columns: minmax(190px, 0.72fr) minmax(0, 1.7fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .cat-studio-preview {
+    position: sticky;
+    top: 12px;
+  }
+
+  .cat-studio-hero {
+    min-height: 210px;
+  }
+}
+
+@container (max-width: 420px) {
+  .cat-studio-header h2 {
+    font-size: 16px;
+  }
+
+  .cat-studio-header-actions {
+    gap: 0;
+  }
+
+  .cat-studio-header-actions button,
+  .cat-studio-link {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+
+  .cat-studio-options,
+  .cat-studio-options.is-wide {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 6px;
+  }
+
+  .cat-studio-choice {
+    min-height: 78px;
+    font-size: 11px;
+  }
+
+  .cat-studio-choice svg {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cat-studio * {
+    scroll-behavior: auto;
+  }
+}
+
+.cat-studio-presets {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cat-studio-choice span {
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+@container (min-width: 720px) {
+  .cat-studio-presets .cat-studio-choice {
+    min-height: 162px;
+  }
+  .cat-studio-presets svg {
+    width: 108px;
+    height: 108px;
+  }
+}
+@container (max-width: 719px) {
+  .cat-studio-presets .cat-studio-choice {
+    min-height: 92px;
+  }
+  .cat-studio-presets svg {
+    width: 64px;
+    height: 64px;
+  }
+}
+@container (min-width: 320px) {
+  .cat-studio-options.is-moods {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+}
+@container (min-width: 320px) and (max-width: 520px) {
+  .cat-studio-options.is-moods button {
+    font-size: 10px;
+    padding-inline: 1px;
+  }
+}

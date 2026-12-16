@@ -105,5 +105,35 @@
         "tie": "Krawatte"
       }
     }
+  },
+  "studio": {
+    "title": "Meine Katze",
+    "collection": "Kollektion",
+    "random": "Zufall",
+    "undo": "Rückgängig",
+    "presets": "Vorlagen",
+    "coat": "Fell",
+    "face": "Gesicht",
+    "accessories": "Accessoires",
+    "coatColor": "Fellfarbe",
+    "eyeColor": "Augenfarbe",
+    "accessoryColor": "Accessoirefarbe",
+    "head": "Kopf",
+    "eyewear": "Gesicht",
+    "neck": "Hals",
+    "back": "Zurück",
+    "preset": {
+      "biscuit": "Keks",
+      "midnight": "Mitternacht",
+      "mocha": "Mokka",
+      "mist": "Nebel",
+      "lilac": "Flieder",
+      "mint": "Minze"
+    },
+    "new": "Neu"
+  },
+  "style": {
+    "classic": "Klassisch",
+    "minimal": "Minimalistisch"
   }
 }

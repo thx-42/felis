@@ -105,5 +105,35 @@
         "tie": "ネクタイ"
       }
     }
+  },
+  "studio": {
+    "title": "わたしの猫",
+    "collection": "コレクション",
+    "random": "ランダム",
+    "undo": "元に戻す",
+    "presets": "プリセット",
+    "coat": "毛並み",
+    "face": "顔",
+    "accessories": "アクセサリー",
+    "coatColor": "毛色",
+    "eyeColor": "目の色",
+    "accessoryColor": "アクセサリーの色",
+    "head": "頭",
+    "eyewear": "顔",
+    "neck": "首",
+    "back": "戻る",
+    "preset": {
+      "biscuit": "ビスケット",
+      "midnight": "ミッドナイト",
+      "mocha": "モカ",
+      "mist": "ミスト",
+      "lilac": "ライラック",
+      "mint": "ミント"
+    },
+    "new": "新着"
+  },
+  "style": {
+    "classic": "クラシック",
+    "minimal": "ミニマル"
   }
 }

@@ -105,5 +105,35 @@
         "tie": "Corbata"
       }
     }
+  },
+  "studio": {
+    "title": "Mi gato",
+    "collection": "Colección",
+    "random": "Al azar",
+    "undo": "Deshacer",
+    "presets": "Modelos",
+    "coat": "Pelaje",
+    "face": "Cara",
+    "accessories": "Accesorios",
+    "coatColor": "Color del pelaje",
+    "eyeColor": "Color de ojos",
+    "accessoryColor": "Color de accesorios",
+    "head": "Cabeza",
+    "eyewear": "Cara",
+    "neck": "Cuello",
+    "back": "Volver",
+    "preset": {
+      "biscuit": "Galleta",
+      "midnight": "Medianoche",
+      "mocha": "Moca",
+      "mist": "Niebla",
+      "lilac": "Lila",
+      "mint": "Menta"
+    },
+    "new": "Nuevo"
+  },
+  "style": {
+    "classic": "Clásico",
+    "minimal": "Minimalista"
   }
 }
