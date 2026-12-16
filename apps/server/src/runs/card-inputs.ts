@@ -13,6 +13,7 @@ import {
   handleSchema,
   htmlMaxLength,
   type Locale,
+  placeSchema,
 } from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
@@ -128,5 +129,11 @@ export function buildShowHtmlInput(locale: Locale) {
       .min(1)
       .max(htmlMaxLength)
       .describe(translate(locale, "runs:tools.showHtmlBody")),
+  });
+}
+
+export function buildShowPlaceInput(locale: Locale) {
+  return z.object({
+    place: placeSchema.describe(translate(locale, "runs:tools.showPlacePlace")),
   });
 }

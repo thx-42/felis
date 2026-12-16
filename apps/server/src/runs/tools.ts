@@ -55,6 +55,7 @@ import {
   buildProposeAgentInput,
   buildProposeInput,
   buildShowHtmlInput,
+  buildShowPlaceInput,
 } from "./card-inputs.ts";
 import { allComputerSpecs } from "./computer-specs.ts";
 import { isComputerTool } from "./computer-tools.ts";
@@ -78,6 +79,7 @@ const names = [
   "propose_mcp_server",
   "show_ui",
   "show_html",
+  "show_place",
   "propose_workflow",
   "propose_project",
 ] as const;
@@ -109,6 +111,10 @@ function buildTools(locale: Locale) {
     show_html: {
       description: translate(locale, "runs:tools.showHtml"),
       inputSchema: buildShowHtmlInput(locale),
+    },
+    show_place: {
+      description: translate(locale, "runs:tools.showPlace"),
+      inputSchema: buildShowPlaceInput(locale),
     },
     propose_workflow: {
       description: translate(locale, "runs:tools.proposeWorkflow"),
@@ -251,6 +257,7 @@ const actions: Record<ToolName, AgentAction> = {
   propose_mcp_server: "mcp.propose",
   show_ui: "ui.show",
   show_html: "ui.show",
+  show_place: "place.show",
   propose_workflow: "workflow.propose",
   propose_project: "project.propose",
 };

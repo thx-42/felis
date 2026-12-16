@@ -9,6 +9,7 @@ import {
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
 import { goalCardSchema } from "./goal.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
+import { placeSchema } from "./place.ts";
 import {
   customResourcesSchema,
   projectName,
@@ -247,6 +248,12 @@ export const workflowCardSchema = z.object({
 
 export type WorkflowCard = z.infer<typeof workflowCardSchema>;
 
+/** A clickable card leading to a settings or workspace screen (D-259). */
+export const placeCardSchema = z.object({
+  kind: z.literal("place"),
+  place: placeSchema,
+});
+
 export const cardSchema = z.discriminatedUnion("kind", [
   workflowCardSchema,
   mcpCardSchema,
@@ -258,6 +265,7 @@ export const cardSchema = z.discriminatedUnion("kind", [
   htmlCardSchema,
   handoverCardSchema,
   goalCardSchema,
+  placeCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({

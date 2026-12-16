@@ -76,6 +76,9 @@ export function cardAsText(card: Card, locale: Locale): string {
     });
   }
   if (card.kind === "html") return htmlAsText(card, locale);
+  if (card.kind === "place") {
+    return translate(locale, "runs:guide.card.place", { place: card.place });
+  }
   if (card.kind === "handover") {
     return translate(locale, "runs:guide.card.handover", {
       reason: card.reason,

@@ -63,6 +63,7 @@ const harmless: readonly string[] = [
   "mcp.propose",
   "project.propose",
   "ui.show",
+  "place.show",
   "user.ask",
   "skill.read",
   "computer.read",

@@ -53,6 +53,7 @@ export function CardView({
   if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text: the card is the screen and answers.
   if (card.kind === "handover") return <Handover card={card} {...context} />;
+  if (card.kind === "place") return null;
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
   }

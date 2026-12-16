@@ -283,6 +283,8 @@
     "proposeProfile": "Schlage deinen Namen, deinen Handle, deine Rolle und dein Aussehen vor. Nichts ändert sich, bis die Person auf „Übernehmen“ klickt.",
     "showUi": "Zeige unter deiner Nachricht eine Oberfläche aus Komponenten von A2UI 1.0 an (Formular, Auswahlmöglichkeiten, Schieberegler, Tabs, Karten). Ein Button mit einer `action` sendet dir sein Ereignis und die gebundenen Daten.",
     "showHtml": "Zeige unter deiner Nachricht eine eigenständige Seite (HTML, CSS, JavaScript) in einem isolierten Frame an: Demo, Diagramm, kleine App. `felis.send(text)` übermittelt dir von dort eine Nachricht der Person.",
+    "showPlace": "Hänge unter deine Nachricht eine Karte, die einen Felis-Bildschirm öffnet (einen Tab der Konto- oder Workspace-Einstellungen, eine Workspace-Seite). Nutze sie, sobald deine Antwort zu einer Einstellung führt, statt den Weg zu beschreiben.",
+    "showPlacePlace": "Der Ort: account.* für die Kontoeinstellungen, workspace.* für den Workspace der Unterhaltung.",
     "useSkill": "Lade einen Workspace-Skill (in deinen Anweisungen aufgeführt) und gib seine Anweisungen zurück.",
     "writeSkill": "Schreibe einen Workspace-Skill oder verbessere ihn: Gib seinen Namen, seine Beschreibung und seinen Markdown-Body an. Er wird Agenten angeboten.",
     "listSkills": "Liste die Skills des Workspace mit ihren Beschreibungen auf. Nur so kannst du sie sehen.",
@@ -447,7 +449,7 @@
     "roomEnter": "Wer den Raum sieht: Mitglieder und Rollen; null für den ganzen Workspace"
   },
   "guide": {
-    "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui` oder `show_html`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
+    "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html` oder `show_place`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
     "proposeProfile": "`propose_profile`: wenn du gebeten wirst, deinen Namen, Handle, deine Rolle, deinen Ton oder dein Aussehen zu ändern. Der Mensch muss auf „Anwenden“ klicken: sage nie, dass es erledigt ist, bevor das geschehen ist.",
     "skills": "Die Skills des Workspace sind keine Dateien auf deinem Computer: `list_skills` gibt sie mit ihrer Beschreibung aus, `use_skill` lädt einen. Suche nie mit Befehlen nach ihnen.",
     "showUi": {
@@ -476,6 +478,7 @@
       "pending": "wartet auf Genehmigung",
       "titled": " „{{title}}“",
       "html": "Ich habe eine Seite{{title}} angezeigt ({{length}} Zeichen).",
+      "place": "Ich habe eine Karte angezeigt, die zu {{place}} führt.",
       "htmlSent_one": "{{shown}} Es wurde {{count}} Nachricht gesendet.",
       "htmlSent_other": "{{shown}} Es wurden {{count}} Nachrichten gesendet.",
       "ui": "Ich habe eine Oberfläche{{title}} angezeigt ({{components}} Komponenten).",

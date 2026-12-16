@@ -5,6 +5,7 @@ export type AgentAction =
   | "mcp.propose"
   | "project.propose"
   | "ui.show"
+  | "place.show"
   | "user.ask"
   | "skill.read"
   | "skill.write"

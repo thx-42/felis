@@ -1,5 +1,6 @@
-import { agentAppearanceSchema } from "@felis/shared";
+import { agentAppearanceSchema, cardSchema } from "@felis/shared";
 import { expect, test } from "vitest";
+import { plainCard } from "../runs/card-build.ts";
 import { cardFromCall } from "../runs/tools.ts";
 
 const agent = {
@@ -31,4 +32,22 @@ test("a propose_project call becomes a project card, in bytes", () => {
 
 test("a share that is not a quarter of a CPU becomes no card", () => {
   expect(call({ cpus: 0.3, memoryMb: 256, diskGb: 2 })).toBeUndefined();
+});
+
+test("a show_place call becomes a place card", () => {
+  const card = plainCard(
+    "show_place",
+    { place: "workspace.computers" },
+    agent.appearance,
+  );
+  expect(card).toEqual({ kind: "place", place: "workspace.computers" });
+  expect(
+    cardSchema.parse({ kind: "place", place: "workspace.computers" }),
+  ).toEqual({ kind: "place", place: "workspace.computers" });
+});
+
+test("an unknown place becomes no card", () => {
+  expect(
+    plainCard("show_place", { place: "https://x" }, agent.appearance),
+  ).toBeUndefined();
 });

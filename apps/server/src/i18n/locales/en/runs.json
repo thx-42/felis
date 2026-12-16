@@ -283,6 +283,8 @@
     "proposeProfile": "Propose your name, handle, role and appearance. Nothing changes until the human clicks \"Apply\".",
     "showUi": "Show an interface made of A2UI 1.0 components under your message (form, choices, sliders, tabs, cards). A button with an `action` sends you its event and the bound data.",
     "showHtml": "Show a standalone page under your message (HTML, CSS, JavaScript) in an isolated frame: demo, chart, small app. `felis.send(text)` delivers a message from the human there.",
+    "showPlace": "Attach a card under your message that opens a Felis screen (an account or workspace settings tab, a workspace page). Use it whenever your answer leads to a setting, instead of describing the path.",
+    "showPlacePlace": "The place: account.* for account settings, workspace.* for the conversation's workspace.",
     "useSkill": "Load a workspace skill (listed in your instructions) and return its instructions.",
     "writeSkill": "Write or improve a workspace skill: give its name, description and Markdown body. Agents will be offered it.",
     "listSkills": "List the workspace's skills with their descriptions. This is the only way to see them.",
@@ -447,7 +449,7 @@
     "roomEnter": "Who sees the room: members and roles; null for the whole workspace"
   },
   "guide": {
-    "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
+    "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html` or `show_place`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
     "proposeProfile": "`propose_profile`: when you are asked to change your name, handle, role, tone or appearance. The human must click “Apply”: never say it is done before that.",
     "skills": "The workspace skills are not files on your computer: `list_skills` gives them with their description, `use_skill` loads one. Never look for them with commands.",
     "showUi": {
@@ -476,6 +478,7 @@
       "pending": "awaiting approval",
       "titled": " “{{title}}”",
       "html": "I showed a page{{title}} ({{length}} characters).",
+      "place": "I showed a card leading to {{place}}.",
       "htmlSent_one": "{{shown}} It sent {{count}} message.",
       "htmlSent_other": "{{shown}} It sent {{count}} messages.",
       "ui": "I showed an interface{{title}} ({{components}} components).",
