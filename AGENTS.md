@@ -22,6 +22,10 @@ Teo peut faire travailler Claude Code, Codex et Antigravity en même temps sur c
   directement par Teo, travaillent comme lui sur une tâche hors tranche (branche
   `<type>/<sujet>`, PR vers `dev`) ; lancés par Claude comme délégués, ils suivent la section
   « Si tu es un agent délégué ».
+- **Skills communs** : un seul exemplaire dans `.agents/skills/<nom>/SKILL.md` (lu par Codex et
+  OpenCode), relié par un lien symbolique dans `.claude/skills/` (Claude Code) et
+  `.agent/skills/` (Antigravity). Disponible : `review-pr <numéro>` (revue complète d'une PR,
+  commentaires, correctifs, seconde revue, poussée sur la branche de la PR).
 
 ## Quand lancer les tests
 
