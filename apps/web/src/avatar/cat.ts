@@ -27,9 +27,9 @@ const leftEar = Array.from(
 );
 const rightEar = mirrored(leftEar).slice(leftEar.length);
 const inner: Box[] = [
-  [5, 3, 2, 1],
-  [5, 4, 3, 2],
-  [5, 6, 4, 1],
+  [6, 4, 1, 1],
+  [6, 5, 2, 1],
+  [6, 6, 3, 1],
 ];
 const head = widths.map((w, j): Box => [16 - w, j + 6, 2 * w, 1]);
 const muzzle: Box[] = [...soft(10, 16, 12, 6), [12, 21, 8, 2]];

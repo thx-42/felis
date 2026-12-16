@@ -117,7 +117,10 @@ export function drawFace({ mood, tone, eyes: color }: AgentAppearance) {
   const pupils: Shape[] = [];
   for (const x of [10, 22]) {
     const closed = closedEye(mood, x);
-    if (closed) eyes.push(box(ink, closed));
+    if (closed)
+      eyes.push(
+        box(tone === "black" && fill === iris.amber ? fill : ink, closed),
+      );
     else {
       const open = openEye(x, mood, fill);
       eyes.push(open.eye);

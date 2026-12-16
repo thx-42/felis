@@ -100,6 +100,9 @@ it("keeps the launch silhouette still when Felis blinks", () => {
   });
   const awake = drawCat(felisAppearance);
   const closed = drawCat({ ...felisAppearance, mood: "asleep" });
+  for (const cat of [awake, closed]) {
+    expect(cat.eyes.map((eye) => eye.fill)).toEqual(["#ffb347", "#ffb347"]);
+  }
   expect(closed.head).toEqual(awake.head);
   expect(closed.ear).toEqual(awake.ear);
   expect(closed.eyes).not.toEqual(awake.eyes);
