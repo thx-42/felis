@@ -1,13 +1,13 @@
 // The cat of the logo, drawn by the web app's own code so that the two never
-// differ (D-206).
+// differ.
 import type { AgentAppearance } from "@felis/shared";
 import {
-  defaultAppearance,
+  felisAppearance,
   drawCat as shapesOf,
 } from "../../../web/src/avatar/cat.ts";
 
 /** felis's cat, 16 x 12 units. */
-export const catLook: AgentAppearance = defaultAppearance("felis", "human");
+export const catLook: AgentAppearance = felisAppearance;
 
 /** Paints the cat with its top left corner at the origin, `unit` pixels per cell. */
 export function paintCat(

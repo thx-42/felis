@@ -7,6 +7,13 @@ import { drawAccessories } from "./cat-accessories.ts";
 import { drawFace, minimalEyes } from "./cat-face.ts";
 import { type Box, box, mirrored, type Shape, soft } from "./cat-shapes.ts";
 
+export const felisAppearance = agentAppearanceSchema.parse({
+  style: "minimal",
+  hue: 268,
+  tone: "pastel",
+  pattern: "solid",
+});
+
 export type CatKind = "agent" | "human";
 export type CatDrawing = {
   ear: Shape[];

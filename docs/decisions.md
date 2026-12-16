@@ -3823,3 +3823,10 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
+
+## Identité de Felis dans le studio de chats (complément à D-206)
+
+Le chat humain par défaut reste noir. Felis utilise le modèle minimaliste pervenche du
+studio, avec les yeux ouverts au repos pour que le clignement soit visible au démarrage.
+Le lanceur et le web partagent `felisAppearance`. Les icônes statiques reprennent les
+tracés de `drawCat(felisAppearance)` sur fond sombre ou clair.

@@ -6,7 +6,7 @@ import {
   catNeckwear,
 } from "@felis/shared";
 import { describe, expect, it } from "vitest";
-import { defaultAppearance, drawCat } from "./cat.ts";
+import { defaultAppearance, drawCat, felisAppearance } from "./cat.ts";
 
 const base = agentAppearanceSchema.parse({ hue: 45, pattern: "solid" });
 const dOf = (look: typeof base) =>
@@ -90,4 +90,12 @@ describe("agentAppearanceSchema", () => {
       head: "none",
     });
   });
+});
+
+it("keeps the launch silhouette still when Felis blinks", () => {
+  const awake = drawCat(felisAppearance);
+  const closed = drawCat({ ...felisAppearance, mood: "asleep" });
+  expect(closed.head).toEqual(awake.head);
+  expect(closed.ear).toEqual(awake.ear);
+  expect(closed.pupils).not.toEqual(awake.pupils);
 });

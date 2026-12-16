@@ -1,7 +1,6 @@
-import { type AgentAppearance, agentAppearanceSchema } from "@felis/shared";
+import type { AgentAppearance } from "@felis/shared";
+import { felisAppearance } from "./cat.ts";
 import { CatAvatar } from "./cat-avatar.tsx";
-
-const appearance = agentAppearanceSchema.parse({ hue: 230, pattern: "solid" });
 
 /** Felis itself, in its own blue: when it speaks of itself. */
 export function FelisCat({
@@ -15,7 +14,7 @@ export function FelisCat({
     <CatAvatar
       seed="felis"
       kind="agent"
-      appearance={appearance}
+      appearance={felisAppearance}
       size={size}
       mood={mood}
     />
