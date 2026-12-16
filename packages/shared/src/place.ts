@@ -29,3 +29,9 @@ export const places = [
 export const placeSchema = z.enum(places);
 
 export type Place = z.infer<typeof placeSchema>;
+
+/** A clickable card leading to a settings or workspace screen (D-259). */
+export const placeCardSchema = z.object({
+  kind: z.literal("place"),
+  place: placeSchema,
+});

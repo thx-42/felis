@@ -57,6 +57,7 @@ export * from "./vm.ts";
 export * from "./workflow.ts";
 export * from "./workflow-api.ts";
 export * from "./workspace.ts";
+export * from "./workspace-card.ts";
 
 export const healthSchema = z.object({
   status: z.literal("ok"),

@@ -137,3 +137,19 @@ export function buildShowPlaceInput(locale: Locale) {
     place: placeSchema.describe(translate(locale, "runs:tools.showPlacePlace")),
   });
 }
+
+export function buildProposeWorkspaceInput(locale: Locale) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .describe(translate(locale, "runs:tools.proposeWorkspaceName")),
+    reason: z
+      .string()
+      .max(280)
+      .optional()
+      .describe(translate(locale, "runs:tools.proposeWorkspaceReason")),
+  });
+}

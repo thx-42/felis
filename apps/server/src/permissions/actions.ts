@@ -6,6 +6,7 @@ export type AgentAction =
   | "project.propose"
   | "ui.show"
   | "place.show"
+  | "workspace.propose"
   | "user.ask"
   | "skill.read"
   | "skill.write"

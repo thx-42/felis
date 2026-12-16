@@ -54,6 +54,7 @@ import {
   buildAskUserInput,
   buildProposeAgentInput,
   buildProposeInput,
+  buildProposeWorkspaceInput,
   buildShowHtmlInput,
   buildShowPlaceInput,
 } from "./card-inputs.ts";
@@ -80,6 +81,7 @@ const names = [
   "show_ui",
   "show_html",
   "show_place",
+  "propose_workspace",
   "propose_workflow",
   "propose_project",
 ] as const;
@@ -115,6 +117,10 @@ function buildTools(locale: Locale) {
     show_place: {
       description: translate(locale, "runs:tools.showPlace"),
       inputSchema: buildShowPlaceInput(locale),
+    },
+    propose_workspace: {
+      description: translate(locale, "runs:tools.proposeWorkspace"),
+      inputSchema: buildProposeWorkspaceInput(locale),
     },
     propose_workflow: {
       description: translate(locale, "runs:tools.proposeWorkflow"),
@@ -258,6 +264,7 @@ const actions: Record<ToolName, AgentAction> = {
   show_ui: "ui.show",
   show_html: "ui.show",
   show_place: "place.show",
+  propose_workspace: "workspace.propose",
   propose_workflow: "workflow.propose",
   propose_project: "project.propose",
 };

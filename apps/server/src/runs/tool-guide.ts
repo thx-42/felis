@@ -4,6 +4,7 @@ import {
   type HtmlCard,
   type Locale,
   type UiCard,
+  type WorkspaceCard,
   workflowNodeOutputs,
 } from "@felis/shared";
 import { type TextKey, translate } from "../i18n/i18n.ts";
@@ -79,6 +80,7 @@ export function cardAsText(card: Card, locale: Locale): string {
   if (card.kind === "place") {
     return translate(locale, "runs:guide.card.place", { place: card.place });
   }
+  if (card.kind === "workspace") return workspaceAsText(card, locale);
   if (card.kind === "handover") {
     return translate(locale, "runs:guide.card.handover", {
       reason: card.reason,
@@ -121,6 +123,19 @@ export function cardAsText(card: Card, locale: Locale): string {
       locale,
       card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
     ),
+  });
+}
+
+function workspaceAsText(card: WorkspaceCard, locale: Locale): string {
+  const outcome =
+    card.outcome?.kind === "created"
+      ? translate(locale, "runs:guide.card.workspaceCreated")
+      : card.outcome?.kind === "declined"
+        ? translate(locale, "runs:guide.card.workspaceDeclined")
+        : "";
+  return translate(locale, "runs:guide.card.workspace", {
+    name: card.name,
+    outcome,
   });
 }
 

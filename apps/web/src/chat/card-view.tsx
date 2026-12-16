@@ -42,6 +42,33 @@ function Handover({
   );
 }
 
+function ProfileProposal({
+  card,
+  context,
+}: {
+  card: Extract<Card, { kind: "profile" }>;
+  context: CardContext;
+}) {
+  const { t } = useTranslation("chat");
+  if (card.applied) {
+    return (
+      <p role="status" className="t3 mt-1 text-sm">
+        {t("cardView.applied", { name: card.name, handle: card.handle })}
+      </p>
+    );
+  }
+  if (context.agentId === undefined) return null;
+  return (
+    <ProposalForm
+      agentId={context.agentId}
+      currentHandle={context.currentHandle}
+      initial={card}
+      messageId={context.messageId}
+      onApplied={context.onApplied}
+    />
+  );
+}
+
 export function CardView({
   card,
   context,
@@ -49,7 +76,6 @@ export function CardView({
   card: Card;
   context: CardContext;
 }) {
-  const { t } = useTranslation("chat");
   // The answers sit on the input: the message only shows the question.
   if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text: the card is the screen and answers.
@@ -103,21 +129,6 @@ export function CardView({
     if (context.workspaceId === undefined) return null;
     return <WorkflowCardView card={card} workspaceId={context.workspaceId} />;
   }
-  if (card.applied) {
-    return (
-      <p role="status" className="t3 mt-1 text-sm">
-        {t("cardView.applied", { name: card.name, handle: card.handle })}
-      </p>
-    );
-  }
-  if (context.agentId === undefined) return null;
-  return (
-    <ProposalForm
-      agentId={context.agentId}
-      currentHandle={context.currentHandle}
-      initial={card}
-      messageId={context.messageId}
-      onApplied={context.onApplied}
-    />
-  );
+  if (card.kind === "workspace") return null;
+  return <ProfileProposal card={card} context={context} />;
 }

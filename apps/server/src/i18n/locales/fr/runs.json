@@ -285,6 +285,9 @@
     "showHtml": "Affiche sous ton message une page libre (HTML, CSS, JavaScript) dans un cadre isolé : démonstration, graphique, petite application. `felis.send(texte)` y envoie un message de l’humain.",
     "showPlace": "Joint sous ton message une carte qui ouvre un écran de Felis (un onglet des paramètres du compte ou du workspace, une page du workspace). Utilise-la dès que ta réponse mène à un réglage, au lieu de décrire le chemin.",
     "showPlacePlace": "Le lieu : account.* pour les paramètres du compte, workspace.* pour le workspace de la conversation.",
+    "proposeWorkspace": "Propose à l’humain de créer un workspace : un lieu à plusieurs avec des salons, des tâches et d’autres agents. Il choisit le nom et accepte ou refuse dans la carte ; rien n’est créé avant. Propose-le quand il veut travailler à plusieurs, séparer un sujet ou le demande.",
+    "proposeWorkspaceName": "Le nom suggéré, court (ex. Maison, Travail).",
+    "proposeWorkspaceReason": "En une phrase, pourquoi ce workspace lui servirait.",
     "useSkill": "Charge une skill du workspace (listées dans tes consignes) et rend ses instructions.",
     "writeSkill": "Écrit ou améliore une skill du workspace : donne son nom, sa description et son corps Markdown. Elle sera proposée aux agents.",
     "listSkills": "Liste les skills du workspace avec leur description. C’est le seul moyen de les consulter.",
@@ -449,7 +452,7 @@
     "roomEnter": "Qui voit le salon : des membres et des rôles ; null pour tout le workspace"
   },
   "guide": {
-    "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html` ou `show_place`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
+    "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
     "proposeProfile": "`propose_profile` : quand on te demande de changer de nom, de handle, de rôle, de ton ou d’apparence. L’humain doit cliquer sur « Appliquer » : ne dis jamais que c’est fait avant.",
     "skills": "Les skills du workspace ne sont pas des fichiers de ton ordinateur : `list_skills` les donne avec leur description, `use_skill` en charge une. Ne les cherche jamais par des commandes.",
     "showUi": {
@@ -479,6 +482,9 @@
       "titled": " « {{title}} »",
       "html": "J’ai affiché une page{{title}} ({{length}} caractères).",
       "place": "J’ai affiché une carte vers {{place}}.",
+      "workspace": "J’ai proposé de créer le workspace « {{name}} »{{outcome}}.",
+      "workspaceCreated": " (créé)",
+      "workspaceDeclined": " (refusé)",
       "ui": "J’ai affiché une interface{{title}} ({{components}} composants).",
       "uiAnswer": "{{shown}} L’humain y a envoyé « {{action}} ».",
       "htmlSent_one": "{{shown}} Elle a envoyé {{count}} message.",

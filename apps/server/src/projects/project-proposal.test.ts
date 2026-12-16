@@ -51,3 +51,15 @@ test("an unknown place becomes no card", () => {
     plainCard("show_place", { place: "https://x" }, agent.appearance),
   ).toBeUndefined();
 });
+
+test("a propose_workspace call becomes a workspace card", () => {
+  expect(
+    plainCard("propose_workspace", { name: "Maison" }, agent.appearance),
+  ).toEqual({ kind: "workspace", name: "Maison" });
+});
+
+test("an empty workspace name becomes no card", () => {
+  expect(
+    plainCard("propose_workspace", { name: "" }, agent.appearance),
+  ).toBeUndefined();
+});
