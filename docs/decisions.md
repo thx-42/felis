@@ -2395,6 +2395,8 @@ Retour de Teo sur la maquette R1 : elle lui convient, mais le mode code doit res
 de felis, en harmonie avec le reste, et un workspace sans code (une entreprise, par exemple) doit
 s'utiliser sans lui, sans rien de superflu à l'écran.
 
+- **Plusieurs connexions par messagerie** (un bot par agent, un serveur par équipe…) : chaque
+  connexion a son nom, son compte, son jeton (`gateway-<messagerie>-<nom>`) et son agent.
 - **Réglage par workspace** : `workspace.code_enabled`, **éteint** pour tout nouveau workspace (et
   pour « Mon espace »). Les workspaces qui ont déjà un projet sont allumés par la migration ; créer
   un projet l'allume. `GET/PUT /workspaces/:ws/features` (`{ code }`) : tout membre lit, seuls les
@@ -3800,9 +3802,9 @@ appairage par code, commandes slash, boutons d’accord natifs.
   felis. Accords : boutons natifs quand la messagerie en a, sinon « oui » / « non ».
 - **Bibliothèques pressenties** (licences permissives, à confirmer à l’implémentation) : grammY
   (Telegram, long polling), discord.js (Discord), `@slack/bolt` en Socket Mode (Slack, sans
-  adresse publique), matrix-bot-sdk avec chiffrement (Matrix), Baileys pour WhatsApp par QR code
-  (annoncé comme `felis`) ou l’API Cloud de Meta par `fetch`, et pour iMessage l’app Mac felis
+  adresse publique), matrix-bot-sdk avec chiffrement (Matrix), Baileys pour WhatsApp, connecté **avec le seul numéro**
+  (code d’appairage tapé dans WhatsApp, QR code en option, annoncé comme `felis`) ou l’API Cloud de Meta par `fetch`, et pour iMessage l’app Mac felis
   (lecture de la base de Messages, envoi par automatisation), sans serveur tiers.
-- **Conséquence d’usage signalée à Teo** : WhatsApp par QR code peut faire bloquer un numéro
+- **Conséquence d’usage signalée à Teo** : WhatsApp sans API officielle peut faire bloquer un numéro
   (numéro à part conseillé) ; l’API Business demande un compte Meta et une instance joignable
   depuis Internet ; iMessage demande un Mac allumé.
