@@ -104,3 +104,33 @@ it("keeps the launch silhouette still when Felis blinks", () => {
   expect(closed.ear).toEqual(awake.ear);
   expect(closed.eyes).not.toEqual(awake.eyes);
 });
+
+it("keeps every resting layer on the 32 by 32 pixel grid", () => {
+  const looks = [
+    ...catMoods.flatMap((mood) => [
+      { ...base, mood },
+      { ...base, mood, style: "minimal" as const },
+    ]),
+    ...catHeadwear.map((head) => ({ ...base, head })),
+    ...catEyewear.map((face) => ({ ...base, face })),
+    ...catNeckwear.map((neck) => ({ ...base, neck })),
+  ];
+  for (const look of looks) {
+    for (const { d } of Object.values(drawCat(look)).flat()) {
+      // The SVG uses two drawing pixels per unit, starting three pixels above the ears.
+      const rectangles = [
+        ...d.matchAll(/M([\d.-]+) ([\d.-]+)h([\d.]+)v([\d.]+)h-[\d.]+z/g),
+      ];
+      expect(rectangles.map(([path]) => path).join("")).toBe(d);
+      for (const rect of rectangles) {
+        const [x = 0, y = 0, w = 0, h = 0] = rect
+          .slice(1)
+          .map((n) => Number(n) * 2);
+        expect([x, y, w, h].every(Number.isInteger)).toBe(true);
+        expect(
+          x >= 0 && y >= -3 && x + w <= 32 && y + h <= 29 && w > 0 && h > 0,
+        ).toBe(true);
+      }
+    }
+  }
+});

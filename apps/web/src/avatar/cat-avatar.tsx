@@ -12,7 +12,6 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
       fill={shape.fill}
       d={shape.d}
       opacity={shape.opacity}
-      shapeRendering={shape.smooth ? "geometricPrecision" : undefined}
     />
   ));
 }
@@ -60,7 +59,7 @@ export function CatAvatar({
       xmlns="http://www.w3.org/2000/svg"
       width={size}
       height={size}
-      viewBox="-1 -2.75 18 18"
+      viewBox="0 -1.5 16 16"
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
