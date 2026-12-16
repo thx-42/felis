@@ -131,7 +131,6 @@
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "fit": "Ajustar",
-    "back": "Volver al lienzo",
     "broken": "No se puede leer el lienzo de este diseño: pídele al agente que arregle «canvas.json».",
     "on": "En «{{board}}»",
     "sentTo": "Enviado al agente en la conversación del artefacto.",
@@ -227,7 +226,16 @@
     },
     "drawing": "Dibujo",
     "panel": "Propiedades",
-    "picked_many": "{{count}} elementos"
+    "picked_many": "{{count}} elementos",
+    "fullscreen": "Pantalla completa",
+    "leaveFullscreen": "Salir de pantalla completa",
+    "previousBoard": "Tablero anterior",
+    "nextBoard": "Tablero siguiente",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "restart": "Volver al principio",
+    "loop": "Bucle",
+    "position": "Posición en la animación"
   },
   "begin": {
     "label": "Modo de creación de artefactos",

@@ -131,7 +131,6 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit",
-    "back": "Back to the canvas",
     "broken": "This design's canvas cannot be read: ask the agent to fix “canvas.json”.",
     "on": "On “{{board}}”",
     "sentTo": "Sent to the agent in the artifact’s conversation.",
@@ -226,7 +225,16 @@
       "failed": "The board {{board}} could not be exported as PNG: reload it and try again."
     },
     "drawing": "Drawing",
-    "panel": "Properties"
+    "panel": "Properties",
+    "fullscreen": "Full screen",
+    "leaveFullscreen": "Exit full screen",
+    "previousBoard": "Previous board",
+    "nextBoard": "Next board",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Restart",
+    "loop": "Loop",
+    "position": "Position in the animation"
   },
   "begin": {
     "label": "Artifact creation mode",

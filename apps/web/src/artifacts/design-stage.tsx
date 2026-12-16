@@ -16,7 +16,7 @@ import {
 import { Controls } from "./canvas-controls.tsx";
 import { type Point, shownNodes, type useNotes } from "./canvas-nodes.ts";
 import { CommentBubble } from "./comment-bubble.tsx";
-import { Focused } from "./focused-board.tsx";
+import { FullscreenBoard, type FullscreenFile } from "./fullscreen-board.tsx";
 import { type NoteNode, NoteView } from "./note-node.tsx";
 import type { Previewable } from "./queries.ts";
 import type { useSaveDesign } from "./use-design-editor.ts";
@@ -113,12 +113,13 @@ function Flow({
   );
 }
 
-/** What opens over the canvas: a comment being written, a board alone. */
+/** What opens over the canvas: a comment being written, a board full screen. */
 function Overlays({
   view,
   signedIn,
   pin,
   focused,
+  files,
   titleOf,
   onPin,
   onFocus,
@@ -127,6 +128,7 @@ function Overlays({
   signedIn: boolean;
   pin: Pin | undefined;
   focused: string | undefined;
+  files: FullscreenFile[];
   titleOf: (file: string) => string;
   onPin: (pin: Pin | undefined) => void;
   onFocus: (file: string | undefined) => void;
@@ -142,11 +144,13 @@ function Overlays({
         />
       ) : null}
       {focused ? (
-        <Focused
+        <FullscreenBoard
           view={view}
           file={focused}
           title={titleOf(focused)}
           signedIn={signedIn}
+          files={files}
+          onShow={onFocus}
           onBack={() => onFocus(undefined)}
         />
       ) : null}
@@ -168,6 +172,7 @@ export function Stage({
   notes,
   pin,
   focused,
+  files,
   titleOf,
   onPin,
   onFocus,
@@ -187,6 +192,8 @@ export function Stage({
   notes: Notes;
   pin: Pin | undefined;
   focused: string | undefined;
+  /** The boards of the page shown; without them, only the one opened. */
+  files?: FullscreenFile[];
   titleOf: (file: string) => string;
   onPin: (pin: Pin | undefined) => void;
   onFocus: (file: string | undefined) => void;
@@ -195,6 +202,9 @@ export function Stage({
   /** The bubble to ask the agent, which opens over the tools. */
   ask: ReactNode;
 }) {
+  const opened = nodes.flatMap((node) =>
+    node.type === "board" && node.data.file === focused ? [node.data] : [],
+  );
   return (
     <div className="@container relative min-w-0 flex-1 bg-bg">
       <Flow
@@ -222,6 +232,7 @@ export function Stage({
         signedIn={signedIn}
         pin={pin}
         focused={focused}
+        files={files ?? opened}
         titleOf={titleOf}
         onPin={onPin}
         onFocus={onFocus}

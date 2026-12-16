@@ -13,6 +13,11 @@ export const iconPaths = {
   comment:
     "M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z",
   play: "M8 5l11 7-11 7z",
+  pause: "M9 5v14M15 5v14",
+  restart: "M6 5v14M19 5l-9 7 9 7z",
+  previous: "M15 6l-6 6 6 6",
+  next: "M9 6l6 6-6 6",
+  shrink: "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5",
   chevron: "M6 9l6 6 6-6",
   send: "M12 19V6M6 12l6-6 6 6",
   plus: "M12 5v14M5 12h14",

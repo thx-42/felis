@@ -131,7 +131,6 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fit": "Einpassen",
-    "back": "Zurück zur Canvas",
     "broken": "Die Canvas dieses Designs kann nicht gelesen werden: bitte den Agenten, „canvas.json“ zu reparieren.",
     "on": "Auf „{{board}}“",
     "sentTo": "An den Agenten in der Unterhaltung des Artefakts gesendet.",
@@ -226,7 +225,16 @@
       "failed": "Das Board {{board}} konnte nicht als PNG exportiert werden: Lade es neu und versuche es erneut."
     },
     "drawing": "Zeichnung",
-    "panel": "Eigenschaften"
+    "panel": "Eigenschaften",
+    "fullscreen": "Vollbild",
+    "leaveFullscreen": "Vollbild beenden",
+    "previousBoard": "Vorheriges Board",
+    "nextBoard": "Nächstes Board",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "restart": "Von vorn beginnen",
+    "loop": "Schleife",
+    "position": "Position in der Animation"
   },
   "begin": {
     "label": "Artefakt-Erstellungsmodus",

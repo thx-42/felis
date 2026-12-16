@@ -131,7 +131,6 @@
     "zoomIn": "放大",
     "zoomOut": "缩小",
     "fit": "适应",
-    "back": "返回画布",
     "broken": "无法读取此设计的画布：请让 agent 修复“canvas.json”。",
     "on": "在“{{board}}”上",
     "sentTo": "已在作品的对话中发送给智能体。",
@@ -226,7 +225,16 @@
       "failed": "看板 {{board}} 无法导出为 PNG：请重新加载后再试。"
     },
     "drawing": "绘制",
-    "panel": "属性"
+    "panel": "属性",
+    "fullscreen": "全屏",
+    "leaveFullscreen": "退出全屏",
+    "previousBoard": "上一个画板",
+    "nextBoard": "下一个画板",
+    "play": "播放",
+    "pause": "暂停",
+    "restart": "从头开始",
+    "loop": "循环",
+    "position": "动画中的位置"
   },
   "begin": {
     "label": "作品创建模式",

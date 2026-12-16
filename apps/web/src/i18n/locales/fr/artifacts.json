@@ -131,7 +131,6 @@
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
     "fit": "Ajuster",
-    "back": "Retour au canevas",
     "broken": "Le canevas de ce design est illisible : demande à l'agent de corriger « canvas.json ».",
     "on": "Sur « {{board}} »",
     "sentTo": "Envoyé à l'agent dans la conversation de l'artefact.",
@@ -226,7 +225,16 @@
       "failed": "Le plan {{board}} n'a pas pu être exporté en PNG : recharge-le puis réessaie."
     },
     "drawing": "Tracé",
-    "panel": "Propriétés"
+    "panel": "Propriétés",
+    "fullscreen": "Plein écran",
+    "leaveFullscreen": "Quitter le plein écran",
+    "previousBoard": "Plan précédent",
+    "nextBoard": "Plan suivant",
+    "play": "Lecture",
+    "pause": "Pause",
+    "restart": "Reprendre au début",
+    "loop": "Boucle",
+    "position": "Position dans l'animation"
   },
   "begin": {
     "label": "Mode création d'artefact",
