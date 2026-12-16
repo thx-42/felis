@@ -95,7 +95,7 @@ function canvasNodes(
   view: Previewable,
   canvas: Canvas,
   comments: DesignComment[],
-  hands: Pick<Handlers, "tool" | "editable" | "onPin">,
+  hands: Pick<Handlers, "tool" | "editable" | "onPin" | "onFull">,
   { editor, pages, notes, tools }: ReturnType<typeof useEditing>,
 ) {
   const { insert: onInsert, draw: onDraw } = tools;
@@ -142,7 +142,7 @@ function CanvasBody({
   });
   const { editable, history, saving, editor, pages, notes, tools } = editing;
   const { page, open, visible } = pages;
-  const hands = { tool, editable, onPin: setPin };
+  const hands = { tool, editable, onPin: setPin, onFull: setFocused };
   const nodes = canvasNodes(view, canvas, comments, hands, editing);
   const titleOf = titleOfBoard(canvas);
   const { design } = tools;
@@ -156,7 +156,6 @@ function CanvasBody({
         page={page}
         onPage={open}
         onLayout={(layout) => saving.mutate({ layout })}
-        focused={focused !== undefined}
         tool={tool}
         editable={editable}
         history={history}
@@ -177,6 +176,7 @@ function CanvasBody({
           notes={notes}
           pin={pin}
           focused={focused}
+          files={visible.boards}
           titleOf={titleOf}
           onPin={setPin}
           onFocus={setFocused}

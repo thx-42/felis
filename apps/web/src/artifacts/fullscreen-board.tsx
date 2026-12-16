@@ -8,6 +8,7 @@ import { FullscreenBar } from "./fullscreen-bar.tsx";
 import {
   useAwake,
   useBoardKeys,
+  useBoardRelay,
   useBrowserFullscreen,
   useSize,
 } from "./fullscreen-hooks.ts";
@@ -19,8 +20,16 @@ export type FullscreenFile = {
   w: number;
   h: number;
   /** A web page: it takes the whole screen and scrolls (D-272). */
-  expand?: "fill";
+  expand?: "fill" | undefined;
 };
+
+/** The board a link inside one has led to: a file of the design, if any. */
+function ledTo(contentUrl: string, path: string): string | undefined {
+  const root = new URL(contentUrl, window.location.href).pathname;
+  return path.startsWith(root)
+    ? decodeURIComponent(path.slice(root.length))
+    : undefined;
+}
 
 /** Kept around a board scaled to the screen, in pixels. */
 const margin = 32;
@@ -107,6 +116,15 @@ export function FullscreenBoard({
     const next = files[index + by];
     if (next) onShow(next.file);
   };
+  useBoardRelay(frameOf, {
+    pointer: wake,
+    here: (path) => {
+      const led = ledTo(view.contentUrl, path);
+      if (led && led !== file && files.some((each) => each.file === led)) {
+        onShow(led);
+      }
+    },
+  });
   useBoardKeys({
     escape: leave,
     previous: () => step(-1),

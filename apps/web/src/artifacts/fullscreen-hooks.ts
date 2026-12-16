@@ -7,6 +7,8 @@ import {
   useState,
 } from "react";
 
+import { boardMessageSchema } from "./design-bridge.ts";
+
 type BoardKey = "escape" | "previous" | "next" | "playPause";
 
 const boardKeys: Record<string, BoardKey> = {
@@ -49,6 +51,34 @@ export function useBoardKeys(keys: Partial<Record<BoardKey, () => void>>) {
     window.addEventListener("keydown", listen, true);
     return () => window.removeEventListener("keydown", listen, true);
   }, []);
+}
+
+/**
+ * What the board passes on (D-273): its frame keeps the pointer and the keys,
+ * so it tells them, and where a link has led. A key is replayed here, where
+ * `useBoardKeys` hears it.
+ */
+export function useBoardRelay(
+  frame: () => Window | null,
+  on: { pointer: () => void; here: (path: string) => void },
+) {
+  const latest = useRef(on);
+  latest.current = on;
+  useEffect(() => {
+    const listen = (event: MessageEvent) => {
+      if (!event.source || event.source !== frame()) return;
+      const message = boardMessageSchema.safeParse(event.data);
+      if (!message.success) return;
+      const data = message.data;
+      if (data.kind === "pointer") latest.current.pointer();
+      if (data.kind === "here") latest.current.here(data.path);
+      if (data.kind === "key") {
+        window.dispatchEvent(new KeyboardEvent("keydown", { key: data.key }));
+      }
+    };
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, [frame]);
 }
 
 /**

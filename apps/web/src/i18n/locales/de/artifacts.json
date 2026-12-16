@@ -136,7 +136,6 @@
     "sentTo": "An den Agenten in der Unterhaltung des Artefakts gesendet.",
     "cancel": "Abbrechen",
     "send": "Senden",
-    "prototype": "Prototyp ▶",
     "boards": "Boards",
     "comments": "Kommentare",
     "noComments": "Noch keine Kommentare. Klicke auf ein Element, auf „Board kommentieren“, oder wähle „Kommentieren“ für einen Punkt.",
@@ -151,8 +150,6 @@
     "ask": "Agenten fragen",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
-    "grid": "Raster",
-    "single": "Einzelnes Board",
     "pages": "Seiten",
     "pageNew": "Neue Seite",
     "pageRename": "Seite umbenennen",
@@ -234,7 +231,8 @@
     "pause": "Pause",
     "restart": "Von vorn beginnen",
     "loop": "Schleife",
-    "position": "Position in der Animation"
+    "position": "Position in der Animation",
+    "fullscreenHint": "Doppelklick auf den Namen eines Plans öffnet ihn im Vollbild"
   },
   "begin": {
     "label": "Artefakt-Erstellungsmodus",

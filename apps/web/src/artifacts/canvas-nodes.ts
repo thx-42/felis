@@ -18,6 +18,7 @@ export type Handlers = Pick<
   | "onWrite"
   | "onInsert"
   | "onDraw"
+  | "onFull"
 > & { writing: string | undefined };
 
 /** What the boards need of the editor: their frames and the text being written. */

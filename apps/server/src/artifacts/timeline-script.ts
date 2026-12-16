@@ -55,7 +55,8 @@ export const timeline = `(() => {
   let announceTimer = 0;
   let frame = 0;
   const at = () => {
-    const value = base + (now() - anchor);
+    // Paused, the clock stands still where it stopped.
+    const value = playing ? base + (now() - anchor) : base;
     if (!Number.isFinite(value) || value < 0) return 0;
     return duration > 0 ? Math.min(value, duration) : 0;
   };
@@ -116,6 +117,22 @@ export const timeline = `(() => {
   };
   addEventListener("animationstart", schedule, true);
   addEventListener("transitionrun", schedule, true);
+  // Full screen, the editor hears the pointer and keys the board keeps, and
+  // where a link has led.
+  const keys = ["Escape", "ArrowLeft", "ArrowRight", " "];
+  const field = "input, textarea, select, button, [contenteditable]";
+  let pointed = -Infinity;
+  addEventListener("pointermove", () => {
+    if (now() - pointed < 200) return;
+    pointed = now();
+    send({ kind: "pointer" });
+  }, { passive: true });
+  addEventListener("keydown", (event) => {
+    if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.target instanceof Element && event.target.closest(field)) return;
+    send({ kind: "key", key: event.key });
+  });
+  addEventListener("load", () => send({ kind: "here", path: location.pathname }));
   addEventListener("load", announce);
   if (document.readyState === "complete") announce();
   addEventListener("message", (event) => {

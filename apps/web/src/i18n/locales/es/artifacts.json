@@ -136,7 +136,6 @@
     "sentTo": "Enviado al agente en la conversación del artefacto.",
     "cancel": "Cancelar",
     "send": "Enviar",
-    "prototype": "Prototipo ▶",
     "boards": "Tableros",
     "comments": "Comentarios",
     "noComments": "Aún no hay comentarios. Haz clic en un elemento, en «Comentar en el tablero» o elige «Comentar» para un punto.",
@@ -151,8 +150,6 @@
     "ask": "Preguntar al agente",
     "undo": "Deshacer",
     "redo": "Rehacer",
-    "grid": "Cuadrícula",
-    "single": "Un solo tablero",
     "pages": "Páginas",
     "pageNew": "Nueva página",
     "pageRename": "Cambiar nombre de la página",
@@ -235,7 +232,8 @@
     "pause": "Pausa",
     "restart": "Volver al principio",
     "loop": "Bucle",
-    "position": "Posición en la animación"
+    "position": "Posición en la animación",
+    "fullscreenHint": "Haz doble clic en el nombre de un tablero para abrirlo a pantalla completa"
   },
   "begin": {
     "label": "Modo de creación de artefactos",

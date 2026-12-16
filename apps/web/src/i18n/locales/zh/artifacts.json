@@ -136,7 +136,6 @@
     "sentTo": "已在作品的对话中发送给智能体。",
     "cancel": "取消",
     "send": "发送",
-    "prototype": "原型 ▶",
     "boards": "画板",
     "comments": "评论",
     "noComments": "还没有评论。点击某个元素、“在画板上评论”，或选择“评论”来添加一个点。",
@@ -151,8 +150,6 @@
     "ask": "询问 agent",
     "undo": "撤销",
     "redo": "重做",
-    "grid": "网格",
-    "single": "单个画板",
     "pages": "页面",
     "pageNew": "新建页面",
     "pageRename": "重命名页面",
@@ -234,7 +231,8 @@
     "pause": "暂停",
     "restart": "从头开始",
     "loop": "循环",
-    "position": "动画中的位置"
+    "position": "动画中的位置",
+    "fullscreenHint": "双击画板名称即可全屏打开"
   },
   "begin": {
     "label": "作品创建模式",

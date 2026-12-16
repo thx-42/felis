@@ -51,6 +51,20 @@ export const boardMessageSchema = z.discriminatedUnion("kind", [
     t: z.number().min(0),
     playing: z.boolean(),
   }),
+  /** The pointer moved over the board, which keeps it from the editor. */
+  z.object({ felis: z.literal("design"), kind: z.literal("pointer") }),
+  /** A key the editor answers full screen, pressed inside the board. */
+  z.object({
+    felis: z.literal("design"),
+    kind: z.literal("key"),
+    key: z.enum(["Escape", "ArrowLeft", "ArrowRight", " "]),
+  }),
+  /** The board's address once loaded: a link may have led to another. */
+  z.object({
+    felis: z.literal("design"),
+    kind: z.literal("here"),
+    path: z.string().max(2000),
+  }),
 ]);
 export type BoardMessage = z.infer<typeof boardMessageSchema>;
 

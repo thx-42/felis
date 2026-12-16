@@ -6,9 +6,8 @@ import { boardsOn } from "./design-pages.ts";
 import { PageMenu, type PageMenuProps } from "./page-menu.tsx";
 import type { DesignHistory } from "./use-design-history.ts";
 
-/** Above the canvas: name, grid or single board, history, tools of review. */
+/** Above the canvas: pages, history, full screen, tools of review. */
 export function DesignHeader({
-  focused,
   tool,
   history,
   onFocus,
@@ -17,7 +16,6 @@ export function DesignHeader({
   onPanel,
   ...menu
 }: PageMenuProps & {
-  focused: boolean;
   tool: Tool;
   history: DesignHistory;
   onFocus: (file: string | undefined) => void;
@@ -32,25 +30,6 @@ export function DesignHeader({
   return (
     <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
       <PageMenu {...menu} />
-      <span className="seg ml-1">
-        <button
-          type="button"
-          aria-pressed={!focused}
-          className={cn(!focused && "on")}
-          onClick={() => onFocus(undefined)}
-        >
-          {t("design.grid")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={focused}
-          className={cn(focused && "on")}
-          disabled={first === undefined}
-          onClick={() => onFocus(first)}
-        >
-          {t("design.single")}
-        </button>
-      </span>
       <div className="flex-1" />
       <button
         type="button"
@@ -89,9 +68,11 @@ export function DesignHeader({
         <button
           type="button"
           className="btn btn-sm"
+          title={t("design.fullscreenHint")}
           onClick={() => onFocus(first)}
         >
-          {t("design.prototype")}
+          <Icon name="expand" size={15} />
+          {t("design.fullscreen")}
         </button>
       ) : null}
       {editable ? (
