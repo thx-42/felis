@@ -113,10 +113,10 @@ export function instructions(
       translate(locale, "gateway:prompt.gatewayContext", {
         network: context.gateway.network,
         connectionName: context.gateway.connectionName,
-        origin: process.env.FELIS_ORIGIN ?? "",
+        origin: process.env.FELIS_ORIGIN || "http://localhost:8787",
         workspaceId: space.id,
       }),
-    toolGuide(file, locale),
+    !context.gateway && toolGuide(file, locale),
     skillCatalog(skills, locale),
     note,
   ]

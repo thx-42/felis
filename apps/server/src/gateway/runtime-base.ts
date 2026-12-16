@@ -28,6 +28,7 @@ export type RuntimeDeps = {
 export type RuntimeState = {
   deps: RuntimeDeps;
   adapters: Map<string, GatewayAdapter>;
+  starting: Map<string, Promise<void>>;
   authStates: Map<string, GatewayWhatsAppAuth>;
   factories: Map<GatewayConnectionRow["network"], GatewayAdapterFactory>;
   dispatchDeps: GatewayDispatchDeps;
@@ -83,6 +84,42 @@ export function resolveSecret(
     );
   }
   return deps.vault.resolve(connection.workspaceId, ref);
+}
+
+export function isPausedOrGone(db: Database, connectionId: string): boolean {
+  const row = db
+    .select({ paused: gatewayConnection.paused })
+    .from(gatewayConnection)
+    .where(eq(gatewayConnection.id, connectionId))
+    .get();
+  return !row || row.paused;
+}
+
+export function createRuntimeState(deps: RuntimeDeps): RuntimeState {
+  const adapters = new Map<string, GatewayAdapter>();
+  const factories = new Map<
+    GatewayConnectionRow["network"],
+    GatewayAdapterFactory
+  >();
+  for (const [network, factory] of Object.entries(deps.factories ?? {})) {
+    if (factory) {
+      factories.set(network as GatewayConnectionRow["network"], factory);
+    }
+  }
+  return {
+    deps,
+    adapters,
+    starting: new Map(),
+    authStates: new Map(),
+    factories,
+    dispatchDeps: {
+      db: deps.db,
+      runs: deps.runs,
+      origin: deps.origin,
+      logger: deps.logger,
+      adapterFor: (id) => adapters.get(id),
+    },
+  };
 }
 
 export function missingFactory(connection: GatewayConnectionRow): AppError {

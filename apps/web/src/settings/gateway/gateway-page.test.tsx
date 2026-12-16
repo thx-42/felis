@@ -235,9 +235,7 @@ test("a member sees the WhatsApp Agent beta card and no admin add grid", async (
     () => root.textContent?.includes("Nouvelle connexion") ?? false,
   );
   expect(root.textContent).toContain("WhatsApp teste les agents");
-  expect(
-    button(root, "Agent WhatsApp · bêta").getAttribute("aria-pressed"),
-  ).toBe("true");
+  expect(root.textContent).not.toContain("WhatsApp Business Cloud");
 });
 
 test("the WhatsApp wizard switches between phone, agent, QR and Cloud", async () => {

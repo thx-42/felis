@@ -13,8 +13,7 @@ import { WizardSidebar } from "./wizard-sidebar.tsx";
 
 function WizardFooter({
   finished,
-  index,
-  total,
+  canBack,
   canSubmit,
   busy,
   primaryLabel,
@@ -23,8 +22,7 @@ function WizardFooter({
   onClose,
 }: {
   finished: boolean;
-  index: number;
-  total: number;
+  canBack: boolean;
   canSubmit: boolean;
   busy: boolean;
   primaryLabel: string;
@@ -44,7 +42,7 @@ function WizardFooter({
   }
   return (
     <div className="flex flex-wrap items-center justify-end gap-2 border-line border-t px-5 py-3.5">
-      {index > 0 && index < total - 1 ? (
+      {canBack ? (
         <Button variant="ghost" disabled={busy} onClick={onBack}>
           {t("wizard.back")}
         </Button>
@@ -80,6 +78,7 @@ export function WizardLayout({
   successText,
   primaryLabel,
   canSubmit,
+  canBack,
   busy,
   onPrimary,
   onBack,
@@ -100,6 +99,7 @@ export function WizardLayout({
   successText: string;
   primaryLabel: string;
   canSubmit: boolean;
+  canBack: boolean;
   busy: boolean;
   onPrimary: () => void;
   onBack: () => void;
@@ -129,8 +129,7 @@ export function WizardLayout({
           </div>
           <WizardFooter
             finished={finished}
-            index={index}
-            total={steps.length}
+            canBack={canBack}
             canSubmit={canSubmit}
             busy={busy}
             primaryLabel={primaryLabel}

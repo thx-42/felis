@@ -8,7 +8,9 @@ import {
 import { imessageAck, imessageInbound, imessageOutbox } from "./imessage.ts";
 import {
   type ActiveRef,
+  createRuntimeState,
   errorMessage,
+  isPausedOrGone,
   missingFactory,
   type RuntimeDeps,
   type RuntimeState,
@@ -20,8 +22,6 @@ import type {
   GatewayAdapter,
   GatewayAdapterCallbacks,
   GatewayAdapterContext,
-  GatewayAdapterFactory,
-  GatewayConnectionRow,
   GatewayService,
 } from "./types.ts";
 
@@ -99,7 +99,7 @@ function callbacksFor(
   };
 }
 
-async function startConnection(
+async function doStartConnection(
   state: RuntimeState,
   connectionId: string,
 ): Promise<void> {
@@ -122,6 +122,10 @@ async function startConnection(
     active.current = adapter;
     updateStatus(db, connectionId, { status: "connecting", lastError: null });
     await adapter.start();
+    if (isPausedOrGone(db, connectionId)) {
+      await adapter.stop().catch(() => {});
+      return;
+    }
     state.adapters.set(connectionId, adapter);
     updateStatus(db, connectionId, { status: "connected", lastError: null });
   } catch (error) {
@@ -131,6 +135,19 @@ async function startConnection(
     });
     throw error;
   }
+}
+
+async function startConnection(
+  state: RuntimeState,
+  connectionId: string,
+): Promise<void> {
+  const inflight = state.starting.get(connectionId);
+  if (inflight) return inflight;
+  const run = doStartConnection(state, connectionId).finally(() => {
+    state.starting.delete(connectionId);
+  });
+  state.starting.set(connectionId, run);
+  return run;
 }
 
 async function stopConnection(
@@ -222,36 +239,9 @@ async function handleImessageIncoming(
   );
 }
 
-function createState(deps: RuntimeDeps): RuntimeState {
-  const adapters = new Map<string, GatewayAdapter>();
-  const factories = new Map<
-    GatewayConnectionRow["network"],
-    GatewayAdapterFactory
-  >();
-  for (const [network, factory] of Object.entries(deps.factories ?? {})) {
-    if (factory) {
-      factories.set(network as GatewayConnectionRow["network"], factory);
-    }
-  }
-  const dispatchDeps: GatewayDispatchDeps = {
-    db: deps.db,
-    runs: deps.runs,
-    origin: deps.origin,
-    logger: deps.logger,
-    adapterFor: (id) => adapters.get(id),
-  };
-  return {
-    deps,
-    adapters,
-    authStates: new Map(),
-    factories,
-    dispatchDeps,
-  };
-}
-
 /** Active adapters, auth states and the lifecycle methods of the service. */
 export function createRuntime(deps: RuntimeDeps): GatewayRuntime {
-  const state = createState(deps);
+  const state = createRuntimeState(deps);
   const stop = (connectionId: string) => stopConnection(state, connectionId);
   return {
     adapters: state.adapters,

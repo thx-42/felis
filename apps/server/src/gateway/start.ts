@@ -40,7 +40,7 @@ export type NoticeSink = {
 };
 
 /** Late binding between the notices, the run service and the Gateway. */
-export function createGatewayHooks() {
+export function createGatewayHooks(logger?: Logger) {
   let gateway: GatewayService | undefined;
   return {
     attach(started: StartedGateway): void {
@@ -51,12 +51,19 @@ export function createGatewayHooks() {
       userId: string,
       notice: GatewayMemberNotice,
     ): void {
-      void gateway?.notifyMember(workspaceId, userId, notice);
+      void gateway?.notifyMember(workspaceId, userId, notice).catch((error) => {
+        logger?.warn({ err: error, workspaceId }, "Gateway notice failed");
+      });
     },
     onTurn(notices: NoticeSink) {
       return (job: GatewayTurnJob, status: "done" | "waiting"): void => {
         notices.onTurn(job, status);
-        void gateway?.onTurn(job, status);
+        void gateway?.onTurn(job, status).catch((error) => {
+          logger?.warn(
+            { err: error, runId: job.runId, threadId: job.threadId },
+            "Gateway turn delivery failed",
+          );
+        });
       };
     },
   };

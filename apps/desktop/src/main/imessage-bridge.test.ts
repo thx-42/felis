@@ -153,7 +153,10 @@ test("sends iMessage through osascript argv without injecting text into the scri
   expect(script).not.toContain(recipient);
   expect(script).not.toContain("Bonjour");
   expect(script).not.toContain("rm -rf");
-  expect(args.slice(2)).toEqual([recipient, text]);
+  expect(args.slice(2)).toEqual(["--", recipient, text]);
+  await expect(sendImessage("-e", "beep")).rejects.toThrow(
+    "recipient and text are required",
+  );
 });
 
 type RecordedRequest = {

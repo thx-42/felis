@@ -156,10 +156,10 @@ export async function sendImessage(
   runner: Runner = defaultRun,
 ): Promise<void> {
   const target = recipient.trim();
-  if (target === "" || bodyText.trim() === "") {
+  if (target === "" || target.startsWith("-") || bodyText.trim() === "") {
     throw new ImessageBridgeError("recipient and text are required");
   }
-  await runner("osascript", ["-e", sendScript, target, bodyText]);
+  await runner("osascript", ["-e", sendScript, "--", target, bodyText]);
 }
 
 export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;

@@ -189,7 +189,7 @@ export async function commandsInfoCase(): Promise<void> {
     .from(channel)
     .where(eq(channel.id, chat.channelId))
     .get()?.principalAgentMemberId;
-  expect(principal).toBe(s.ids.noxMemberId);
+  expect(principal).toBe(s.ids.mokaMemberId);
   await send(s, connection.id, { bodyText: "/agent ghost" });
   expect(lastSent(s)).toBe(
     fr("gateway:commands.agentNotFound", { handle: "ghost" }),

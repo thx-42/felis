@@ -35,8 +35,8 @@ async function whatsappConnection() {
       mode: "cloud",
       name: "Cloud",
       agentMemberId,
-      config: { phoneNumberId: "123456", webhookVerifyToken: "verify" },
-      secrets: { accessToken: "EA-secret" },
+      config: { phoneNumberId: "123456" },
+      secrets: { accessToken: "EA-secret", webhookVerifyToken: "verify" },
     },
   );
   return { ws, connection: await connectionOf(response) };

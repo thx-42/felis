@@ -26,6 +26,7 @@ export type TelegramCallbackUpdate = {
 export type TelegramButton = { text: string; data: string };
 
 export type TelegramPort = {
+  init?: () => Promise<string | undefined>;
   onMessage(handler: (update: TelegramInboundUpdate) => void): void;
   onCallbackQuery(handler: (update: TelegramCallbackUpdate) => void): void;
   onError(handler: (error: unknown) => void): void;
@@ -114,6 +115,10 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
   const handlers: TelegramHandlers = {};
   registerHandlers(bot, handlers);
   return {
+    async init() {
+      await bot.init();
+      return bot.botInfo.username;
+    },
     onMessage(handler) {
       handlers.message = handler;
     },

@@ -43,15 +43,29 @@ export const gatewayStatuses = [
 export const gatewayStatusSchema = z.enum(gatewayStatuses);
 export type GatewayStatus = z.infer<typeof gatewayStatusSchema>;
 
+const httpUrlSchema = z
+  .url()
+  .max(500)
+  .refine(
+    (value) => {
+      const protocol = new URL(value).protocol;
+      return protocol === "https:" || protocol === "http:";
+    },
+    { message: "homeserverUrl must use http or https" },
+  );
+
 /** Non-secret connection settings; tokens live in the vault, never here. */
 export const gatewayConnectionConfigSchema = z.strictObject({
   phoneNumber: z.string().trim().min(1).max(40).optional(),
-  homeserverUrl: z.url().max(500).optional(),
+  homeserverUrl: httpUrlSchema.optional(),
   matrixUserId: z.string().trim().min(1).max(200).optional(),
   e2ee: z.boolean().optional(),
   machineId: z.string().trim().min(1).max(100).optional(),
-  phoneNumberId: z.string().trim().min(1).max(100).optional(),
-  webhookVerifyToken: z.string().trim().min(1).max(500).optional(),
+  phoneNumberId: z
+    .string()
+    .trim()
+    .regex(/^\d{1,30}$/)
+    .optional(),
   botUsername: z.string().trim().min(1).max(100).optional(),
   appId: z.string().trim().min(1).max(200).optional(),
   slackAppName: z.string().trim().min(1).max(100).optional(),

@@ -141,6 +141,7 @@ export function SecretField({
     <label className="field">
       <span className="label">{label}</span>
       <input
+        type="password"
         className="input mono"
         value={value}
         placeholder={placeholder}

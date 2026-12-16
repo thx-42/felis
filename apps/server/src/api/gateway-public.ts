@@ -4,13 +4,16 @@ import {
   imessageBridgeAckSchema,
   imessageBridgeIncomingSchema,
 } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { type Context, Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";
-import { gatewayConnection } from "../db/schema.ts";
+import { gatewayConnection, machine } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { GatewayService } from "../gateway/types.ts";
+import { maxWebhookBytes } from "./hooks.ts";
 import { jsonBody } from "./validate.ts";
+import { createWebhookGuard } from "./webhook-guard.ts";
 
 export type GatewayPublicDeps = {
   db: Database;
@@ -49,6 +52,22 @@ function assertBridge(deps: GatewayPublicDeps, context: Context): void {
   if (row?.network !== "imessage" || row.configJson.machineId !== machineId) {
     throw new AppError("FORBIDDEN", "gateway:errors.bridgeAuthFailed");
   }
+  const ownedMachine = deps.db
+    .select({ id: machine.id })
+    .from(machine)
+    .where(
+      and(
+        eq(machine.id, machineId),
+        or(
+          isNull(machine.workspaceId),
+          eq(machine.workspaceId, row.workspaceId),
+        ),
+      ),
+    )
+    .get();
+  if (!ownedMachine) {
+    throw new AppError("FORBIDDEN", "gateway:errors.bridgeAuthFailed");
+  }
 }
 
 async function incoming(
@@ -75,9 +94,28 @@ function ack(
  */
 export function gatewayPublicRoutes(deps: GatewayPublicDeps) {
   const routes = new Hono();
+  const guard = createWebhookGuard();
+  const limit = bodyLimit({
+    maxSize: maxWebhookBytes,
+    onError: () => {
+      throw new AppError("WEBHOOK_TOO_LARGE", "api:errors.webhookTooLarge");
+    },
+  });
   // Checked before a body is read, so a stranger learns nothing about it.
   routes.use("/gateway/imessage/:id/*", async (context, next) => {
     assertBridge(deps, context);
+    await next();
+  });
+  routes.use("/gateway/imessage/:id/*", limit);
+  routes.use("/gateway/whatsapp/:id", limit, async (context, next) => {
+    if (
+      guard.admit(connectionId(context), undefined, Date.now()) === "limited"
+    ) {
+      throw new AppError(
+        "WEBHOOK_RATE_LIMITED",
+        "api:errors.webhookRateLimited",
+      );
+    }
     await next();
   });
   return routes

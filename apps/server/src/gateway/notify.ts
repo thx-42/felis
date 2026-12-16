@@ -8,6 +8,7 @@ import {
   gatewayPreference,
   member,
 } from "../db/schema.ts";
+import { chatOfThread } from "./conversation.ts";
 import type { GatewayAdapter } from "./types.ts";
 
 export type NotifyDeps = {
@@ -94,6 +95,9 @@ export async function notifyMember(
   notice: MemberNotice,
 ): Promise<void> {
   const db = deps.db;
+  // Gateway threads already receive the full turn/approval via onTurn.
+  const threadMatch = /\/t\/([^/?#]+)/.exec(notice.url);
+  if (threadMatch?.[1] && chatOfThread(db, threadMatch[1])) return;
   const me = memberOf(db, workspaceId, userId);
   if (!me) return;
   const connection = preferredConnection(db, workspaceId, me.id);

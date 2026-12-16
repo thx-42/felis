@@ -5,12 +5,14 @@ import {
   EventType,
   type MatrixClient,
   type MatrixEvent,
+  MatrixEventEvent,
   RelationType,
   type Room,
   RoomEvent,
   SyncState,
 } from "matrix-js-sdk";
 import { AppError } from "../../errors.ts";
+import { assertEgressAllowed } from "../../net/egress.ts";
 
 export type MatrixPortInput = {
   homeserverUrl: string;
@@ -109,6 +111,7 @@ async function tokenClient(
 }
 
 async function connectMatrix(input: MatrixPortInput): Promise<MatrixClient> {
+  await assertEgressAllowed(input.homeserverUrl);
   if (input.accessToken !== undefined) {
     return tokenClient(input, input.accessToken);
   }
@@ -147,6 +150,17 @@ function timelineUpdateOf(
   };
 }
 
+function emitTimelineEvent(
+  event: MatrixEvent,
+  room: Room,
+  ownUserId: string,
+  handlers: MatrixHandlers,
+): void {
+  const update = timelineUpdateOf(event, room);
+  if (!update || update.senderId === ownUserId) return;
+  handlers.message?.(update);
+}
+
 function wireClient(
   client: MatrixClient,
   ownUserId: string,
@@ -154,9 +168,13 @@ function wireClient(
 ): void {
   client.on(RoomEvent.Timeline, (event, room, toStart, removed) => {
     if (!room || toStart === true || removed) return;
-    const update = timelineUpdateOf(event, room);
-    if (!update || update.senderId === ownUserId) return;
-    handlers.message?.(update);
+    if (event.isEncrypted()) {
+      event.once(MatrixEventEvent.Decrypted, (decrypted) => {
+        emitTimelineEvent(decrypted, room, ownUserId, handlers);
+      });
+      return;
+    }
+    emitTimelineEvent(event, room, ownUserId, handlers);
   });
   client.on(ClientEvent.Sync, (state) => {
     if (state === SyncState.Error) {

@@ -45,7 +45,14 @@ export function storeApi(deps: RuntimeDeps, runtime: GatewayRuntime): StoreApi {
         connectionId,
         input,
       );
-      if (updated.paused) void runtime.stopConnection(connectionId);
+      if (updated.paused) {
+        void runtime.stopConnection(connectionId).catch((error) => {
+          deps.logger.warn(
+            { err: error, connectionId },
+            "Gateway pause stop failed",
+          );
+        });
+      }
       return updated;
     },
     async deleteConnection(workspaceId, userId, connectionId) {

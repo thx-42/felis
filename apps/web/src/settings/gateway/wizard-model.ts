@@ -54,7 +54,7 @@ export function initialForm(
     apiKey: "",
     accessToken: "",
     phoneNumberId: connection?.config.phoneNumberId ?? "",
-    webhookVerifyToken: connection?.config.webhookVerifyToken ?? "",
+    webhookVerifyToken: "",
     matrixServer: connection?.config.homeserverUrl ?? "",
     matrixUser: connection?.config.matrixUserId ?? "",
     matrixPassword: "",
@@ -77,13 +77,15 @@ function whatsappCreate(form: WizardForm): CreateGatewayConnection {
     const config: GatewayConnectionConfig = {
       phoneNumberId: form.phoneNumberId.trim(),
     };
-    if (form.webhookVerifyToken.trim() !== "") {
-      config.webhookVerifyToken = form.webhookVerifyToken.trim();
-    }
     return {
       ...base,
       config,
-      ...withSecrets(secretsOf({ accessToken: form.accessToken })),
+      ...withSecrets(
+        secretsOf({
+          accessToken: form.accessToken,
+          webhookVerifyToken: form.webhookVerifyToken,
+        }),
+      ),
     };
   }
   if (form.waMode === "agent") {
@@ -144,12 +146,14 @@ export function buildUpdateInput(
       if (form.phoneNumberId.trim() !== "") {
         config.phoneNumberId = form.phoneNumberId.trim();
       }
-      if (form.webhookVerifyToken.trim() !== "") {
-        config.webhookVerifyToken = form.webhookVerifyToken.trim();
-      }
       return {
         config,
-        ...withSecrets(secretsOf({ accessToken: form.accessToken })),
+        ...withSecrets(
+          secretsOf({
+            accessToken: form.accessToken,
+            webhookVerifyToken: form.webhookVerifyToken,
+          }),
+        ),
       };
     }
     return {};
@@ -220,11 +224,14 @@ export function stepReady(
   switch (stepId) {
     case "token":
       return reconnect !== undefined || form.botToken.trim() !== "";
-    case "tokens":
-      return (
-        reconnect !== undefined ||
-        (form.botToken.trim() !== "" && form.appToken.trim() !== "")
-      );
+    case "tokens": {
+      const bot = form.botToken.trim();
+      const app = form.appToken.trim();
+      if (reconnect !== undefined) {
+        return (bot === "" && app === "") || (bot !== "" && app !== "");
+      }
+      return bot !== "" && app !== "";
+    }
     case "account":
       return (
         reconnect !== undefined ||

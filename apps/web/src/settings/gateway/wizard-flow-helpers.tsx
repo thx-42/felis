@@ -242,6 +242,10 @@ export function wizardView(
     busy: create.isPending || update.isPending || restart.isPending,
     failure: error ?? create.error ?? update.error ?? restart.error,
     canSubmit: step ? stepReady(step.id, form, reconnect) : false,
+    canBack:
+      stepIndex > 0 &&
+      step?.id !== "link" &&
+      (reconnect !== undefined || phase.created === undefined),
     primaryLabel: primaryLabelFor(
       t,
       stepIndex === steps.length - 1,

@@ -17,7 +17,18 @@ const MAX_MESSAGE_LENGTH = 4000;
 type SlackState = {
   port?: SlackPort | undefined;
   botUserId?: string | undefined;
+  seenEvents: Set<string>;
 };
+
+function rememberEvent(seen: Set<string>, key: string): boolean {
+  if (seen.has(key)) return false;
+  seen.add(key);
+  if (seen.size > 500) {
+    const oldest = seen.values().next().value;
+    if (oldest !== undefined) seen.delete(oldest);
+  }
+  return true;
+}
 
 function requireSlackPort(state: SlackState): SlackPort {
   if (!state.port) {
@@ -33,7 +44,12 @@ async function handleSlackEvent(
 ): Promise<void> {
   if (update.botId !== undefined || update.subtype !== undefined) return;
   if (update.userId === undefined) return;
+  if (state.botUserId !== undefined && update.userId === state.botUserId)
+    return;
   if (update.text.trim().length === 0) return;
+  if (!rememberEvent(state.seenEvents, `${update.channelId}:${update.ts}`)) {
+    return;
+  }
   const isGroup = update.channelType !== "im";
   const mentioned =
     update.kind === "app_mention" ||
@@ -56,22 +72,19 @@ async function handleSlackAction(
   context: GatewayAdapterContext,
   update: SlackActionUpdate,
 ): Promise<void> {
+  await update.ack();
   let allow: boolean | undefined;
   if (update.actionId === "gw_allow") allow = true;
   else if (update.actionId === "gw_deny") allow = false;
-  try {
-    if (allow === undefined || update.value.length === 0) return;
-    await context.callbacks.onApproval({
-      toolCallId: update.value,
-      allow,
-      externalChatId: update.channelId,
-      externalThreadId: update.threadTs,
-      externalUserId: update.userId,
-      externalLabel: update.userLabel,
-    });
-  } finally {
-    await update.ack();
-  }
+  if (allow === undefined || update.value.length === 0) return;
+  await context.callbacks.onApproval({
+    toolCallId: update.value,
+    allow,
+    externalChatId: update.channelId,
+    externalThreadId: update.threadTs,
+    externalUserId: update.userId,
+    externalLabel: update.userLabel,
+  });
 }
 
 function wirePort(
@@ -111,7 +124,7 @@ export function createSlackAdapter(
   context: GatewayAdapterContext,
   deps: SlackDeps = {},
 ): GatewayAdapter {
-  const state: SlackState = {};
+  const state: SlackState = { seenEvents: new Set() };
   return {
     supportsButtons: true,
     async start() {

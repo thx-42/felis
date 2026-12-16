@@ -14,6 +14,7 @@ import {
 import { AppError } from "../errors.ts";
 import {
   assertAgentMember,
+  assertWorkspaceMachine,
   type ConnectionRow,
   connectionRow,
   forbidden,
@@ -83,6 +84,7 @@ export function createConnection(
   if (!personal && !canManage) forbidden();
   if (personal) assertPersonalLimit(db, workspaceId, self.id);
   assertAgentMember(db, workspaceId, input.agentMemberId);
+  assertWorkspaceMachine(db, workspaceId, input.config?.machineId);
   const id = newId();
   const now = new Date();
   const secretRefsJson = writeSecrets(
@@ -142,7 +144,10 @@ export function updateConnection(
     changes.groupPolicy = input.groupPolicy;
   }
   if (input.paused !== undefined) changes.paused = input.paused;
-  if (input.config !== undefined) changes.configJson = input.config;
+  if (input.config !== undefined) {
+    assertWorkspaceMachine(db, workspaceId, input.config.machineId);
+    changes.configJson = input.config;
+  }
   let nextRefs: Record<string, string> | undefined;
   if (input.secrets !== undefined) {
     nextRefs = writeSecrets(

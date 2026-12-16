@@ -132,7 +132,7 @@ try {
       ),
     },
   });
-  const hooks = createGatewayHooks();
+  const hooks = createGatewayHooks(logger);
   const notices = createAgentNotices({
     db,
     pusher: createPusher({ db, vapid, logger }),
@@ -182,10 +182,6 @@ try {
     logger,
     onPosted: notices.spoke,
   });
-  stopOnSignals(() => {
-    workflows.shutdown();
-    close();
-  });
   const wakes = createWakes({
     db,
     logger,
@@ -225,7 +221,9 @@ try {
     await announceSetup(db, origin, env.setupTokenFile, logger);
   }
   updates.start();
-  void started.start();
+  void started.start().catch((error) => {
+    logger.warn({ err: error }, "Gateway startup failed");
+  });
   if (tunnels) startMachineTunnels(tunnels, db);
   const server = serve(
     {

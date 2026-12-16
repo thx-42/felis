@@ -26,7 +26,7 @@ export function GatewayDialog({
       aria-label={label}
       onClose={(event) => event.target === event.currentTarget && onClose()}
       className={cn(
-        "pop relative m-auto max-h-[92dvh] overflow-hidden rounded-xl border-line-2 bg-panel p-0 text-ink backdrop:bg-black/60",
+        "pop relative m-auto max-h-[92dvh] overflow-hidden rounded-xl border-line-2 bg-panel p-0 text-ink backdrop:bg-bg/70",
         narrow
           ? "w-[min(520px,calc(100vw-32px))]"
           : "w-[min(880px,calc(100vw-32px))]",

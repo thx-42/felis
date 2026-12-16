@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import pino from "pino";
 import type { Browser } from "../auth/testing/passkey-client.ts";
 import { newId } from "../db/id.ts";
-import { member, user } from "../db/schema.ts";
+import { machine as machineTable, member, user } from "../db/schema.ts";
 import { createGatewayService } from "../gateway/service.ts";
 import { type FakeAdapter, fakeAdapter, stubRuns } from "../gateway/testing.ts";
 import type {
@@ -78,6 +78,19 @@ export async function createGatewayApp(
   });
   const gateway = created.gateway;
   if (!gateway) throw new Error("the test server has no Gateway");
+  if (machine) {
+    created.db
+      .insert(machineTable)
+      .values({
+        id: machine.machineId,
+        name: "Test Mac",
+        kind: "device",
+        state: "online",
+        updatedAt: new Date(),
+        createdAt: new Date(),
+      })
+      .run();
+  }
   return { server: created, gateway, fakes };
 }
 

@@ -80,7 +80,7 @@ function doneBody(deps: TurnDeps, job: TurnJob, locale: Locale): string {
   return [last?.bodyMd.trim(), ...lines].filter(Boolean).join("\n\n");
 }
 
-function pendingApprovalOf(db: Database, job: TurnJob) {
+function pendingApprovalsOf(db: Database, job: TurnJob) {
   return db
     .select()
     .from(toolCall)
@@ -92,8 +92,8 @@ function pendingApprovalOf(db: Database, job: TurnJob) {
         eq(toolCall.verdict, "ask"),
       ),
     )
-    .orderBy(desc(toolCall.id))
-    .get();
+    .orderBy(asc(toolCall.id))
+    .all();
 }
 
 async function sendApproval(
@@ -132,9 +132,11 @@ async function sendWaiting(
   job: TurnJob,
   locale: Locale,
 ): Promise<void> {
-  const pending = pendingApprovalOf(deps.db, job);
-  if (pending) {
-    await sendApproval(adapter, chat, pending, locale);
+  const pending = pendingApprovalsOf(deps.db, job);
+  if (pending.length > 0) {
+    for (const one of pending) {
+      await sendApproval(adapter, chat, one, locale);
+    }
     return;
   }
   const last = agentMessageOf(deps.db, job);

@@ -140,7 +140,7 @@ function CommandsCard() {
             key={entry.command}
             className="flex items-center gap-2 text-[13px] text-ink-2"
           >
-            <span className="mono rounded-[6px] border border-line bg-raised px-1.5 py-0.5 text-xs text-ink">
+            <span className="mono rounded-xs border border-line bg-raised px-1.5 py-0.5 text-xs text-ink">
               {entry.command}
             </span>
             {t(entry.label)}

@@ -8,9 +8,12 @@ const cloudOptions = {
   mode: "cloud" as const,
   config: {
     phoneNumberId: "123456",
+  },
+  secrets: {
+    accessToken: "EA-token",
+    appSecret: "app-secret",
     webhookVerifyToken: "verify-token",
   },
-  secrets: { accessToken: "EA-token", appSecret: "app-secret" },
 };
 
 function verifyRequest(token: string): Request {

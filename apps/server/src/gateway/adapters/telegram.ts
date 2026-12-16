@@ -88,11 +88,11 @@ async function handleCallback(
   }
 }
 
-function startTelegram(
+async function startTelegram(
   context: GatewayAdapterContext,
   state: TelegramState,
   deps: TelegramDeps,
-): void {
+): Promise<void> {
   const token = context.resolveSecret("botToken");
   const port = deps.createPort?.(token) ?? createDefaultTelegramPort(token);
   state.port = port;
@@ -115,6 +115,10 @@ function startTelegram(
   port.onError((error) => {
     logFailure(context.logger, "Telegram polling error", error);
   });
+  if (port.init) {
+    const username = await port.init();
+    if (username) state.botUsername = username;
+  }
   catchAndLog(
     port.startPolling((username) => {
       if (username) state.botUsername = username;
@@ -135,7 +139,7 @@ export function createTelegramAdapter(
     supportsButtons: true,
     async start() {
       state.botUsername = connectionConfig(context).botUsername;
-      startTelegram(context, state, deps);
+      await startTelegram(context, state, deps);
     },
     async stop() {
       const active = state.port;

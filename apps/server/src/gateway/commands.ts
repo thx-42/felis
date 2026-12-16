@@ -36,8 +36,31 @@ export type GatewayCommandInput = {
   command: GatewayCommand;
 };
 
-const allowWords = new Set(["oui", "yes", "ok", "accept", "autoriser"]);
-const denyWords = new Set(["non", "no", "refuse", "refuser", "deny"]);
+const allowWords = new Set([
+  "oui",
+  "yes",
+  "ok",
+  "accept",
+  "autoriser",
+  "ja",
+  "sí",
+  "si",
+  "はい",
+  "是",
+  "允许",
+  "同意",
+]);
+const denyWords = new Set([
+  "non",
+  "no",
+  "refuse",
+  "refuser",
+  "deny",
+  "nein",
+  "いいえ",
+  "否",
+  "拒绝",
+]);
 
 /** Text answers a human may send instead of a native button. */
 export function parseApprovalReply(text: string): boolean | undefined {
@@ -180,7 +203,9 @@ function switchAgent(
       .run();
     tx.update(channel)
       .set({ principalAgentMemberId: found })
-      .where(eq(channel.id, input.chat.channelId))
+      .where(
+        and(eq(channel.id, input.chat.channelId), eq(channel.kind, "room")),
+      )
       .run();
   });
   return translate(locale, "gateway:commands.agentSwitched", { handle });

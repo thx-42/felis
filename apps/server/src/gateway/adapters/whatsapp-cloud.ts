@@ -59,8 +59,6 @@ type CloudPayload = z.infer<typeof cloudPayloadSchema>;
 
 type CloudSettings = {
   phoneNumberId: string;
-  verifyToken?: string | undefined;
-  accessToken: string;
 };
 
 type CloudState = { settings?: CloudSettings | undefined };
@@ -101,7 +99,7 @@ function cloudInboundOf(payload: CloudPayload): GatewayInboundMessage[] {
 }
 
 function validSignature(
-  body: string,
+  body: Buffer,
   header: string | null,
   secret: string,
 ): boolean {
@@ -116,11 +114,10 @@ function validSignature(
 
 function cloudSettingsOf(context: GatewayAdapterContext): CloudSettings {
   const config = connectionConfig(context);
-  const verifyToken = config.webhookVerifyToken?.trim();
+  // Verify accessToken exists in the vault on start without caching it.
+  context.resolveSecret("accessToken");
   return {
     phoneNumberId: requiredString(config.phoneNumberId, "phoneNumberId"),
-    ...(verifyToken ? { verifyToken } : {}),
-    accessToken: context.resolveSecret("accessToken"),
   };
 }
 
@@ -131,14 +128,18 @@ function requireCloudSettings(state: CloudState): CloudSettings {
   return state.settings;
 }
 
-function verifyChallenge(request: Request, settings: CloudSettings): Response {
+function verifyChallenge(
+  context: GatewayAdapterContext,
+  request: Request,
+): Response {
   const params = new URL(request.url).searchParams;
   const token = params.get("hub.verify_token") ?? "";
   const challenge = params.get("hub.challenge") ?? "";
+  const verifyToken = readOptionalSecret(context, "webhookVerifyToken");
   if (
     params.get("hub.mode") !== "subscribe" ||
-    !settings.verifyToken ||
-    !safeEqual(token, settings.verifyToken)
+    !verifyToken ||
+    !safeEqual(token, verifyToken)
   ) {
     return new Response(null, { status: 403 });
   }
@@ -152,7 +153,7 @@ async function receiveCloud(
   context: GatewayAdapterContext,
   request: Request,
 ): Promise<Response> {
-  const body = await request.text();
+  const raw = Buffer.from(await request.arrayBuffer());
   const appSecret = readOptionalSecret(context, "appSecret");
   if (!appSecret) {
     context.logger.error(
@@ -161,11 +162,13 @@ async function receiveCloud(
     return new Response(null, { status: 403 });
   }
   if (
-    !validSignature(body, request.headers.get("x-hub-signature-256"), appSecret)
+    !validSignature(raw, request.headers.get("x-hub-signature-256"), appSecret)
   ) {
     return new Response(null, { status: 403 });
   }
-  const parsed = cloudPayloadSchema.safeParse(parseJsonBody(body));
+  const parsed = cloudPayloadSchema.safeParse(
+    parseJsonBody(raw.toString("utf8")),
+  );
   if (!parsed.success) {
     throw new AppError("INVALID_REQUEST", "common:errors.internal", {
       cause: parsed.error,
@@ -178,17 +181,19 @@ async function receiveCloud(
 }
 
 async function postCloudText(
+  context: GatewayAdapterContext,
   settings: CloudSettings,
   to: string,
   text: string,
   doFetch: typeof fetch,
 ): Promise<void> {
+  const accessToken = context.resolveSecret("accessToken");
   const response = await doFetch(
-    `${GRAPH_URL}/${settings.phoneNumberId}/messages`,
+    `${GRAPH_URL}/${encodeURIComponent(settings.phoneNumberId)}/messages`,
     {
       method: "POST",
       headers: {
-        authorization: `Bearer ${settings.accessToken}`,
+        authorization: `Bearer ${accessToken}`,
         "content-type": "application/json",
       },
       body: JSON.stringify({
@@ -224,12 +229,18 @@ export function createWhatsAppCloudAdapter(
     async send(message) {
       const settings = requireCloudSettings(state);
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
-        await postCloudText(settings, message.externalChatId, chunk, doFetch);
+        await postCloudText(
+          context,
+          settings,
+          message.externalChatId,
+          chunk,
+          doFetch,
+        );
       }
     },
     async handleWebhook(request) {
-      const settings = requireCloudSettings(state);
-      if (request.method === "GET") return verifyChallenge(request, settings);
+      requireCloudSettings(state);
+      if (request.method === "GET") return verifyChallenge(context, request);
       if (request.method === "POST") {
         return receiveCloud(context, request);
       }

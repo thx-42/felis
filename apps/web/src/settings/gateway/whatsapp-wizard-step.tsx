@@ -168,7 +168,21 @@ function AgentKeyContent({ ctx }: { ctx: WhatsAppStepContext }) {
 }
 
 export function whatsappSteps(ctx: WhatsAppStepContext): WizardStep[] {
-  const { t, form, created, workspaceId, agentName, people } = ctx;
+  const { t, form, created, workspaceId, agentName, people, overview } = ctx;
+  const agent = people.members.find((one) => one.id === form.agentMemberId);
+  const agentSteps: WizardStep[] = [
+    {
+      id: "agentCreate",
+      title: t("steps.whatsapp.agentCreateTitle"),
+      content: <AgentCreateContent t={t} agentName={agentName} agent={agent} />,
+    },
+    {
+      id: "agentKey",
+      title: t("steps.whatsapp.agentKeyTitle"),
+      content: <AgentKeyContent ctx={ctx} />,
+    },
+  ];
+  if (!overview.canManage) return agentSteps;
   const method: WizardStep = {
     id: "method",
     title: t("steps.whatsapp.methodTitle"),
@@ -216,18 +230,5 @@ export function whatsappSteps(ctx: WhatsAppStepContext): WizardStep[] {
       },
     ];
   }
-  const agent = people.members.find((one) => one.id === form.agentMemberId);
-  return [
-    method,
-    {
-      id: "agentCreate",
-      title: t("steps.whatsapp.agentCreateTitle"),
-      content: <AgentCreateContent t={t} agentName={agentName} agent={agent} />,
-    },
-    {
-      id: "agentKey",
-      title: t("steps.whatsapp.agentKeyTitle"),
-      content: <AgentKeyContent ctx={ctx} />,
-    },
-  ];
+  return [method, ...agentSteps];
 }

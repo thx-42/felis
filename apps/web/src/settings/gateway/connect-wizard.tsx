@@ -48,6 +48,7 @@ export function ConnectWizard({
       successText={flow.successText}
       primaryLabel={flow.primaryLabel}
       canSubmit={flow.canSubmit}
+      canBack={flow.canBack}
       busy={flow.busy}
       onPrimary={() => void flow.primary()}
       onBack={flow.onBack}

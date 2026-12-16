@@ -75,6 +75,9 @@ const slackEventSchema = z.object({
 });
 
 const slackEventEnvelopeSchema = z.object({
+  ack: z
+    .custom<() => Promise<unknown>>((value) => typeof value === "function")
+    .optional(),
   body: z.object({ event: slackEventSchema }),
 });
 
@@ -160,6 +163,10 @@ function handleEventPayload(
   if (!parsed.success) {
     handlers.error?.(parsed.error);
     return;
+  }
+  const ack = parsed.data.ack;
+  if (ack) {
+    void ack().catch((error) => handlers.error?.(error));
   }
   handlers.event?.(eventUpdateOf(kind, parsed.data.body.event));
 }

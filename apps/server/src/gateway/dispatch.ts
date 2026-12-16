@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { agent, type gatewayChat, member, toolCall } from "../db/schema.ts";
+import { agent, gatewayChat, member, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import {
@@ -16,11 +16,7 @@ import {
   rememberInbound,
   syncRespondingAgent,
 } from "./conversation.ts";
-import {
-  autoLinkOwner,
-  resolveLinkedMember,
-  tryConsumePairing,
-} from "./pairing.ts";
+import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { sendTo, sendToChat } from "./send.ts";
 import type {
   GatewayAdapter,
@@ -94,17 +90,9 @@ function resolveAccess(
   msg: GatewayInboundMessage,
 ): Linked | undefined {
   const linked = resolveLinkedMember(db, connection.id, msg.externalUserId);
+  if (!linked) return undefined;
   if (connection.ownerMemberId === null) return linked;
-  if (linked) {
-    return linked.memberId === connection.ownerMemberId ? linked : undefined;
-  }
-  if (msg.isGroup === true) return undefined;
-  return autoLinkOwner(db, {
-    connectionId: connection.id,
-    ownerMemberId: connection.ownerMemberId,
-    externalUserId: msg.externalUserId,
-    externalLabel: msg.externalLabel ?? "",
-  });
+  return linked.memberId === connection.ownerMemberId ? linked : undefined;
 }
 
 function groupAllowed(
@@ -263,24 +251,39 @@ export async function handleApprovalAction(
   ) {
     return;
   }
+  const chat = deps.db
+    .select()
+    .from(gatewayChat)
+    .where(
+      and(
+        eq(gatewayChat.connectionId, connection.id),
+        eq(gatewayChat.externalChatId, action.externalChatId),
+        eq(gatewayChat.externalThreadId, action.externalThreadId ?? ""),
+      ),
+    )
+    .get();
+  if (!chat) return;
+  const pending = deps.db
+    .select({ id: toolCall.id })
+    .from(toolCall)
+    .where(
+      and(
+        eq(toolCall.id, action.toolCallId),
+        eq(toolCall.threadId, chat.threadId),
+        eq(toolCall.status, "pending"),
+        eq(toolCall.verdict, "ask"),
+      ),
+    )
+    .get();
+  if (!pending) return;
   const locale = workspaceLocale(deps.db, connection.workspaceId);
-  await deps.runs.decide({
-    userId: linked.userId,
-    toolCallId: action.toolCallId,
-    decision: { decision: action.allow ? "allow" : "deny" },
-  });
-  const body = translate(
-    locale,
-    action.allow
-      ? "gateway:approval.decidedAllow"
-      : "gateway:approval.decidedDeny",
-  );
-  await sendTo(
+  await decideAndReply(
+    deps,
     adapter,
-    {
-      externalChatId: action.externalChatId,
-      externalThreadId: action.externalThreadId,
-    },
-    body,
+    chat,
+    linked,
+    pending.id,
+    action.allow,
+    locale,
   );
 }

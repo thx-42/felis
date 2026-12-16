@@ -164,7 +164,7 @@ test("instructions include the gateway context only in a gateway thread", async 
   const line = translate("fr", "gateway:prompt.gatewayContext", {
     network: "telegram",
     connectionName: "Maison",
-    origin: process.env.FELIS_ORIGIN ?? "",
+    origin: process.env.FELIS_ORIGIN || "http://localhost:8787",
     workspaceId: s.ids.ws,
   });
   expect(instructions(context, file, handles, [], present)).toContain(line);

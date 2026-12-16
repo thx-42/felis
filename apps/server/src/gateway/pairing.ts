@@ -8,6 +8,24 @@ import { AppError } from "../errors.ts";
 import { connectionRow, selfMember } from "./store-helpers.ts";
 
 const codeLifetimeMs = 10 * 60_000;
+const attemptWindowMs = 5 * 60_000;
+const maxAttemptsPerWindow = 10;
+const pairingAttempts = new Map<string, number[]>();
+
+function admitPairingAttempt(
+  connectionId: string,
+  externalUserId: string,
+  now: number,
+): boolean {
+  const key = `${connectionId}:${externalUserId}`;
+  const cutoff = now - attemptWindowMs;
+  const list = pairingAttempts.get(key) ?? [];
+  while ((list[0] ?? Infinity) < cutoff) list.shift();
+  if (list.length >= maxAttemptsPerWindow) return false;
+  list.push(now);
+  pairingAttempts.set(key, list);
+  return true;
+}
 /** Unambiguous base32: no 0, 1, I, L, O or U that look alike when typed. */
 const codeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const prefixAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ";
@@ -54,18 +72,30 @@ export function createPairingCode(
   const code = `${prefix}-${suffix}`;
   const now = new Date();
   const expiresAt = new Date(now.getTime() + codeLifetimeMs);
-  db.insert(gatewayPairing)
-    .values({
-      id: newId(),
-      connectionId,
-      memberId: self.id,
-      codeHash: hashCode(normalizeCode(code)),
-      codePrefix: prefix,
-      expiresAt,
-      consumedAt: null,
-      createdAt: now,
-    })
-    .run();
+  db.transaction((tx) => {
+    tx.update(gatewayPairing)
+      .set({ consumedAt: now })
+      .where(
+        and(
+          eq(gatewayPairing.connectionId, connectionId),
+          eq(gatewayPairing.memberId, self.id),
+          isNull(gatewayPairing.consumedAt),
+        ),
+      )
+      .run();
+    tx.insert(gatewayPairing)
+      .values({
+        id: newId(),
+        connectionId,
+        memberId: self.id,
+        codeHash: hashCode(normalizeCode(code)),
+        codePrefix: prefix,
+        expiresAt,
+        consumedAt: null,
+        createdAt: now,
+      })
+      .run();
+  });
   return { code, expiresAt: expiresAt.getTime(), connectionId };
 }
 
@@ -112,6 +142,9 @@ export function tryConsumePairing(
 ): PairingResult {
   const normalized = normalizeCode(text);
   if (!normalized) return { status: "none" };
+  if (!admitPairingAttempt(connectionId, externalUserId, Date.now())) {
+    return { status: "none" };
+  }
   const codeHash = hashCode(normalized);
   const rows = db
     .select()
@@ -172,55 +205,4 @@ export function resolveLinkedMember(
     .get();
   if (!row?.userId) return undefined;
   return { memberId: row.memberId, userId: row.userId };
-}
-
-/** Links the owner's first DM on a personal WhatsApp Agent; no one else. */
-export function autoLinkOwner(
-  db: Database,
-  input: {
-    connectionId: string;
-    ownerMemberId: string;
-    externalUserId: string;
-    externalLabel: string;
-  },
-): { memberId: string; userId: string } | undefined {
-  const owner = db
-    .select({ id: member.id, userId: member.userId })
-    .from(member)
-    .where(eq(member.id, input.ownerMemberId))
-    .get();
-  if (!owner?.userId) return undefined;
-  const existing = db
-    .select({ id: gatewayLink.id })
-    .from(gatewayLink)
-    .where(
-      and(
-        eq(gatewayLink.connectionId, input.connectionId),
-        eq(gatewayLink.memberId, input.ownerMemberId),
-      ),
-    )
-    .get();
-  if (existing) return undefined;
-  const taken = db
-    .select({ id: gatewayLink.id })
-    .from(gatewayLink)
-    .where(
-      and(
-        eq(gatewayLink.connectionId, input.connectionId),
-        eq(gatewayLink.externalUserId, input.externalUserId),
-      ),
-    )
-    .get();
-  if (taken) return undefined;
-  db.insert(gatewayLink)
-    .values({
-      id: newId(),
-      connectionId: input.connectionId,
-      memberId: input.ownerMemberId,
-      externalUserId: input.externalUserId,
-      externalLabel: input.externalLabel,
-      linkedAt: new Date(),
-    })
-    .run();
-  return { memberId: input.ownerMemberId, userId: owner.userId };
 }

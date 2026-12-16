@@ -8,9 +8,10 @@ import type { GatewayConnectionRow, GatewayInboundMessage } from "./types.ts";
 
 export type GatewayChatRow = typeof gatewayChat.$inferSelect;
 export type LinkedMember = { memberId: string; userId: string };
+type Db = Pick<Database, "select" | "insert" | "update">;
 
 function insertThread(
-  db: Database,
+  db: Db,
   input: {
     channelId: string;
     title: string;
@@ -34,7 +35,7 @@ function insertThread(
 }
 
 function dmChannelOf(
-  db: Database,
+  db: Db,
   workspaceId: string,
   agentMemberId: string,
   memberId: string,
@@ -53,7 +54,7 @@ function dmChannelOf(
     .get();
 }
 
-function threadCount(db: Database, channelId: string): number {
+function threadCount(db: Db, channelId: string): number {
   return db
     .select({ id: thread.id })
     .from(thread)
@@ -62,7 +63,7 @@ function threadCount(db: Database, channelId: string): number {
 }
 
 function dmPlace(
-  db: Database,
+  db: Db,
   connection: GatewayConnectionRow,
   linked: LinkedMember,
   agentMemberId: string,
@@ -131,7 +132,7 @@ function dmPlace(
 }
 
 function groupPlace(
-  db: Database,
+  db: Db,
   connection: GatewayConnectionRow,
   linked: LinkedMember,
   agentMemberId: string,
@@ -170,43 +171,45 @@ export function ensureGatewayChat(
   locale: Locale,
 ): GatewayChatRow | undefined {
   const externalThreadId = msg.externalThreadId ?? "";
-  const existing = db
-    .select()
-    .from(gatewayChat)
-    .where(
-      and(
-        eq(gatewayChat.connectionId, connection.id),
-        eq(gatewayChat.externalChatId, msg.externalChatId),
-        eq(gatewayChat.externalThreadId, externalThreadId),
-      ),
-    )
-    .get();
-  if (existing) return existing;
-  const agentMemberId = connection.agentMemberId;
-  if (!agentMemberId) return undefined;
-  const now = new Date();
-  const place =
-    msg.isGroup === true
-      ? groupPlace(db, connection, linked, agentMemberId, msg, now)
-      : dmPlace(db, connection, linked, agentMemberId, msg, locale, now);
-  return db
-    .insert(gatewayChat)
-    .values({
-      id: newId(),
-      connectionId: connection.id,
-      externalChatId: msg.externalChatId,
-      externalThreadId,
-      channelId: place.channelId,
-      threadId: place.threadId,
-      title: msg.externalChatTitle?.trim() || connection.name,
-      isGroup: msg.isGroup === true,
-      overrideAgentMemberId: null,
-      lastExternalMessageId: null,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .returning()
-    .get();
+  return db.transaction((tx) => {
+    const existing = tx
+      .select()
+      .from(gatewayChat)
+      .where(
+        and(
+          eq(gatewayChat.connectionId, connection.id),
+          eq(gatewayChat.externalChatId, msg.externalChatId),
+          eq(gatewayChat.externalThreadId, externalThreadId),
+        ),
+      )
+      .get();
+    if (existing) return existing;
+    const agentMemberId = connection.agentMemberId;
+    if (!agentMemberId) return undefined;
+    const now = new Date();
+    const place =
+      msg.isGroup === true
+        ? groupPlace(tx, connection, linked, agentMemberId, msg, now)
+        : dmPlace(tx, connection, linked, agentMemberId, msg, locale, now);
+    return tx
+      .insert(gatewayChat)
+      .values({
+        id: newId(),
+        connectionId: connection.id,
+        externalChatId: msg.externalChatId,
+        externalThreadId,
+        channelId: place.channelId,
+        threadId: place.threadId,
+        title: msg.externalChatTitle?.trim() || connection.name,
+        isGroup: msg.isGroup === true,
+        overrideAgentMemberId: null,
+        lastExternalMessageId: null,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning()
+      .get();
+  });
 }
 
 export function rememberInbound(
@@ -232,11 +235,11 @@ export function syncRespondingAgent(
   agentMemberId: string,
 ): void {
   const room = db
-    .select({ principal: channel.principalAgentMemberId })
+    .select({ kind: channel.kind, principal: channel.principalAgentMemberId })
     .from(channel)
     .where(eq(channel.id, chat.channelId))
     .get();
-  if (room && room.principal !== agentMemberId) {
+  if (room?.kind === "room" && room.principal !== agentMemberId) {
     db.update(channel)
       .set({ principalAgentMemberId: agentMemberId })
       .where(eq(channel.id, chat.channelId))

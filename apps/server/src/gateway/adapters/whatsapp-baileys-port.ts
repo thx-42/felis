@@ -1,5 +1,6 @@
 import {
   type AuthenticationState,
+  DisconnectReason,
   makeWASocket,
   useMultiFileAuthState,
   type WABrowserDescription,
@@ -16,6 +17,7 @@ export const BAILEYS_BROWSER: WABrowserDescription = [
 export type BaileysConnectionUpdate = {
   connection?: "open" | "connecting" | "close" | undefined;
   qr?: string | undefined;
+  loggedOut?: boolean | undefined;
 };
 
 export type BaileysRawMessage = {
@@ -31,7 +33,10 @@ export type BaileysRawMessage = {
   message?:
     | {
         conversation?: string | null;
-        extendedTextMessage?: { text?: string | null } | null;
+        extendedTextMessage?: {
+          text?: string | null;
+          contextInfo?: { mentionedJid?: string[] | null } | null;
+        } | null;
       }
     | null
     | undefined;
@@ -45,6 +50,7 @@ export type BaileysRawMessage = {
 };
 
 export type BaileysSocketLike = {
+  getBotJid?: () => string | undefined;
   onConnectionUpdate(handler: (update: BaileysConnectionUpdate) => void): void;
   onCredsUpdate(handler: () => void): void;
   onMessagesUpsert(handler: (messages: BaileysRawMessage[]) => void): void;
@@ -56,6 +62,7 @@ export type BaileysSocketLike = {
 
 export type BaileysPort = {
   readonly registered: boolean;
+  getBotJid?: () => string | undefined;
   onConnectionUpdate(handler: (update: BaileysConnectionUpdate) => void): void;
   onMessagesUpsert(handler: (messages: BaileysRawMessage[]) => void): void;
   onError(handler: (error: unknown) => void): void;
@@ -81,11 +88,23 @@ type BaileysHandlers = {
   error?: ((error: unknown) => void) | undefined;
 };
 
+function statusCodeOf(error: unknown): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const output = (error as { output?: { statusCode?: unknown } }).output;
+  return typeof output?.statusCode === "number" ? output.statusCode : undefined;
+}
+
 function wrapSocket(socket: WASocket): BaileysSocketLike {
   return {
+    getBotJid: () => socket.user?.id,
     onConnectionUpdate(handler) {
       socket.ev.on("connection.update", (update) => {
-        handler(update);
+        const code = statusCodeOf(update.lastDisconnect?.error);
+        handler({
+          connection: update.connection,
+          qr: update.qr,
+          loggedOut: code === DisconnectReason.loggedOut,
+        });
       });
     },
     onCredsUpdate(handler) {
@@ -94,7 +113,8 @@ function wrapSocket(socket: WASocket): BaileysSocketLike {
       });
     },
     onMessagesUpsert(handler) {
-      socket.ev.on("messages.upsert", ({ messages }) => {
+      socket.ev.on("messages.upsert", ({ messages, type }) => {
+        if (type !== "notify") return;
         handler(messages);
       });
     },
@@ -135,6 +155,7 @@ export async function createBaileysPort(
   });
   return {
     registered: state.creds.registered,
+    getBotJid: () => socket.getBotJid?.(),
     onConnectionUpdate(handler) {
       handlers.connection = handler;
     },

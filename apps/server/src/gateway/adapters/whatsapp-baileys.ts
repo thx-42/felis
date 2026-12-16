@@ -29,9 +29,13 @@ const MAX_MESSAGE_LENGTH = 4000;
 const PAIRING_CODE_TTL_MS = 180_000;
 const QR_TTL_MS = 60_000;
 
+const RECONNECT_DELAY_MS = 2_000;
+
 type BaileysState = {
   port?: BaileysPort | undefined;
   mode: "phone" | "qr";
+  stopped: boolean;
+  reconnectTimer?: ReturnType<typeof setTimeout> | undefined;
 };
 
 function requirePort(state: BaileysState): BaileysPort {
@@ -48,16 +52,34 @@ function bodyOf(raw: BaileysRawMessage): string {
 
 function sentAtOf(raw: BaileysRawMessage): number | undefined {
   const stamp = raw.messageTimestamp;
-  return typeof stamp === "number" && Number.isFinite(stamp)
-    ? stamp * 1000
-    : undefined;
+  if (stamp === null || stamp === undefined) return undefined;
+  const num = typeof stamp === "number" ? stamp : Number(stamp.toString());
+  return Number.isFinite(num) ? num * 1000 : undefined;
 }
 
-function inboundOf(raw: BaileysRawMessage): GatewayInboundMessage | undefined {
+function bareJid(jid: string): string {
+  return jid.replace(/:[^@]+(?=@)/, "");
+}
+
+function isBotMentioned(
+  raw: BaileysRawMessage,
+  botJid: string | undefined,
+): boolean {
+  if (!botJid) return false;
+  const target = bareJid(botJid);
+  const mentioned =
+    raw.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
+  return mentioned.some((jid) => bareJid(jid) === target);
+}
+
+function inboundOf(
+  raw: BaileysRawMessage,
+  botJid: string | undefined,
+): GatewayInboundMessage | undefined {
   const key = raw.key;
   if (!key || key.fromMe === true) return undefined;
   const remoteJid = key.remoteJid;
-  if (!remoteJid) return undefined;
+  if (!remoteJid || remoteJid === "status@broadcast") return undefined;
   const body = bodyOf(raw);
   if (body.trim().length === 0) return undefined;
   const isGroup = remoteJid.endsWith("@g.us");
@@ -68,24 +90,47 @@ function inboundOf(raw: BaileysRawMessage): GatewayInboundMessage | undefined {
     externalLabel: raw.pushName ?? undefined,
     bodyText: body,
     isGroup,
-    mentionedBot: !isGroup,
+    mentionedBot: !isGroup || isBotMentioned(raw, botJid),
     sentAt: sentAtOf(raw),
   };
 }
 
 async function handleMessages(
   context: GatewayAdapterContext,
+  state: BaileysState,
   messages: BaileysRawMessage[],
 ): Promise<void> {
+  const botJid = state.port?.getBotJid?.();
   for (const raw of messages) {
-    const message = inboundOf(raw);
+    const message = inboundOf(raw, botJid);
     if (message) await context.callbacks.onMessage(message);
   }
+}
+
+function scheduleReconnect(
+  context: GatewayAdapterContext,
+  state: BaileysState,
+  deps: WhatsAppBaileysDeps,
+): void {
+  if (state.stopped || state.reconnectTimer !== undefined) return;
+  state.reconnectTimer = setTimeout(() => {
+    state.reconnectTimer = undefined;
+    if (state.stopped) return;
+    const prev = state.port;
+    state.port = undefined;
+    void prev?.stop().catch(() => {});
+    catchAndLog(
+      startBaileys(context, state, deps),
+      context.logger,
+      "WhatsApp reconnect failed",
+    );
+  }, RECONNECT_DELAY_MS);
 }
 
 function handleConnectionUpdate(
   context: GatewayAdapterContext,
   state: BaileysState,
+  deps: WhatsAppBaileysDeps,
   update: BaileysConnectionUpdate,
 ): void {
   if (update.qr !== undefined && state.mode === "qr") {
@@ -97,6 +142,13 @@ function handleConnectionUpdate(
   }
   if (update.connection === "open") {
     context.callbacks.onAuth?.({ phase: "connected" });
+  }
+  if (update.connection === "close") {
+    if (update.loggedOut) {
+      context.callbacks.onAuth?.({ phase: "error", error: "logged_out" });
+      return;
+    }
+    scheduleReconnect(context, state, deps);
   }
 }
 
@@ -137,11 +189,11 @@ async function startBaileys(
     createBaileysPort({ authDir }));
   state.port = port;
   port.onConnectionUpdate((update) => {
-    handleConnectionUpdate(context, state, update);
+    handleConnectionUpdate(context, state, deps, update);
   });
   port.onMessagesUpsert((messages) => {
     catchAndLog(
-      handleMessages(context, messages),
+      handleMessages(context, state, messages),
       context.logger,
       "WhatsApp message failed",
     );
@@ -160,13 +212,20 @@ export function createWhatsAppBaileysAdapter(
 ): GatewayAdapter {
   const state: BaileysState = {
     mode: context.connection.mode === "qr" ? "qr" : "phone",
+    stopped: false,
   };
   return {
     supportsButtons: false,
     async start() {
+      state.stopped = false;
       await startBaileys(context, state, deps);
     },
     async stop() {
+      state.stopped = true;
+      if (state.reconnectTimer !== undefined) {
+        clearTimeout(state.reconnectTimer);
+        state.reconnectTimer = undefined;
+      }
       const active = state.port;
       state.port = undefined;
       await active?.stop();

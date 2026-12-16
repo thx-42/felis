@@ -43,6 +43,8 @@ async function handleMessage(
   const chatId = update.isThread
     ? (update.parentId ?? update.channelId)
     : update.channelId;
+  const botUserId = state.botUserId ?? state.port?.getBotUserId();
+  if (botUserId !== undefined) state.botUserId = botUserId;
   await context.callbacks.onMessage({
     externalMessageId: update.messageId,
     externalChatId: chatId,
@@ -53,8 +55,7 @@ async function handleMessage(
     isGroup,
     mentionedBot:
       !isGroup ||
-      (state.botUserId !== undefined &&
-        update.mentionedUserIds.includes(state.botUserId)),
+      (botUserId !== undefined && update.mentionedUserIds.includes(botUserId)),
     sentAt: update.createdTimestamp,
   });
 }
@@ -65,18 +66,15 @@ async function handleInteraction(
 ): Promise<void> {
   const parsed = parseApprovalButton(update.customId);
   if (!parsed) return;
-  try {
-    await context.callbacks.onApproval({
-      toolCallId: parsed.toolCallId,
-      allow: parsed.allow,
-      externalChatId: update.chatId,
-      externalThreadId: update.threadId,
-      externalUserId: update.userId,
-      externalLabel: update.userLabel,
-    });
-  } finally {
-    await update.defer();
-  }
+  await update.defer();
+  await context.callbacks.onApproval({
+    toolCallId: parsed.toolCallId,
+    allow: parsed.allow,
+    externalChatId: update.chatId,
+    externalThreadId: update.threadId,
+    externalUserId: update.userId,
+    externalLabel: update.userLabel,
+  });
 }
 
 function wirePort(

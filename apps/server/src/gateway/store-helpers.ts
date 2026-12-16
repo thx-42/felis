@@ -244,6 +244,27 @@ function isMacMachine(row: typeof machine.$inferSelect): boolean {
   return row.kind === "device" && row.description?.isolation === "folder";
 }
 
+export function assertWorkspaceMachine(
+  db: Database,
+  workspaceId: string,
+  machineId: string | undefined,
+): void {
+  if (machineId === undefined) return;
+  const row = db
+    .select({ id: machine.id })
+    .from(machine)
+    .where(
+      and(
+        eq(machine.id, machineId),
+        or(isNull(machine.workspaceId), eq(machine.workspaceId, workspaceId)),
+      ),
+    )
+    .get();
+  if (!row) {
+    throw new AppError("NOT_FOUND", "gateway:errors.connectionNotFound");
+  }
+}
+
 export function macMachines(
   db: Database,
   workspaceId: string,

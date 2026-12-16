@@ -37,7 +37,7 @@ type AgentMessage = z.infer<typeof agentMessageSchema>;
 type AgentPayload = z.infer<typeof agentPayloadSchema>;
 
 type AgentState = {
-  apiKey?: string | undefined;
+  started: boolean;
   endpoint?: string | undefined;
 };
 
@@ -84,10 +84,11 @@ async function receiveAgent(
   state: AgentState,
   request: Request,
 ): Promise<Response> {
-  if (state.apiKey === undefined) {
+  if (!state.started) {
     throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
   }
-  if (!hasAgentBearer(request, state.apiKey)) {
+  const apiKey = context.resolveSecret("apiKey");
+  if (!hasAgentBearer(request, apiKey)) {
     return new Response(null, { status: 401 });
   }
   const parsed = agentPayloadSchema.safeParse(
@@ -138,21 +139,22 @@ export function createWhatsAppAgentAdapter(
   context: GatewayAdapterContext,
   deps: WhatsAppAgentDeps = {},
 ): GatewayAdapter {
-  const state: AgentState = { endpoint: deps.endpoint };
+  const state: AgentState = { started: false, endpoint: deps.endpoint };
   const doFetch = deps.fetch ?? globalThis.fetch;
   return {
     supportsButtons: false,
     async start() {
-      state.apiKey = context.resolveSecret("apiKey");
+      context.resolveSecret("apiKey");
+      state.started = true;
     },
     async stop() {
-      state.apiKey = undefined;
+      state.started = false;
     },
     async send(message) {
-      if (state.apiKey === undefined) {
+      if (!state.started) {
         throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
       }
-      await sendAgent(state, state.apiKey, message, doFetch);
+      await sendAgent(state, context.resolveSecret("apiKey"), message, doFetch);
     },
     async handleWebhook(request) {
       return receiveAgent(context, state, request);
