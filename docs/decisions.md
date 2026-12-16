@@ -3831,6 +3831,8 @@ mouvement, puis une relecture obligatoire de chaque plan avant de rendre la main
 nôtre : on n'y copie ni l'invite d'un autre produit ni son nom (règle 7 d'`AGENTS.md`). Les numéros
 D-260 à D-269 sont laissés à la tranche 26, ouverte en parallèle.
 
+Révision après un essai réel (deepseek-v4.1-flash, 2026-12-16) : la page de boulangerie évitait les tropes listés mais restait générique, avec des tics plus récents (sujet dessiné en SVG à dégradés, soleil derrière l'objet, boutons à ombre décalée, accroche en deux temps, faux noms « authentiques »). La règle 4 demandait elle-même de dessiner le sujet : elle l'interdit désormais au profit de la typographie, de la matière ou d'un motif tiré du sujet. La règle 2 exige une idée propre au sujet et une direction qui change la mise en page ; la règle 8 liste les nouveaux tics ; une règle 17 ajoute le test du nom (sans le nom, reconnaît-on ce lieu ?).
+
 ## D-271 — Pages d'un design (2026-12-16)
 
 - `canvas.json` gagne `pages` (`[{ id, name }]`, 1 à 40, `id` en `[A-Za-z0-9_-]{1,40}`) et chaque
