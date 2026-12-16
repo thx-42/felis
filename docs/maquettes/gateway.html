@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : Gateway</title>
+<meta name="claude:search" content="Maquette interactive de felis : la Gateway, pour parler à ses agents depuis Telegram, Discord, WhatsApp, iMessage, Matrix et Slack. Paramètres du workspace (une carte par messagerie, état, agent qui répond), réglages d’une connexion, assistant de connexion propre à chaque messagerie, compte relié par un code, ce que l’agent peut faire depuis une messagerie (artefacts envoyés en lien, pas d’interface générative ni de prise en main), conversation vue dans la messagerie et dans felis. Interface sombre, ordinateur et téléphone. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+html,body{height:100%}
+body{overflow:hidden;display:flex;flex-direction:column}
+p,h1,h2,h3,ol,ul{margin:0}
+button{font:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-accent:hover{background:linear-gradient(180deg,#9aadff 0%,#6680f5 100%)}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.s{font-size:13px}.sp{flex:1}
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock>*{flex:none}
+#app{flex:1;min-height:0;display:flex}
+.frame{flex:1;min-height:0;display:flex;position:relative;container-type:inline-size;overflow:hidden;background:var(--bg)}
+.stage{flex:1;min-height:0;overflow:auto;display:grid;place-items:center;padding:16px;background:#08080a}
+.phone{width:min(390px,100%);height:min(800px,100%);min-height:560px;border:1px solid var(--line-2);border-radius:34px;overflow:hidden;display:flex}
+
+/* paramètres : onglets verticaux + contenu (comme salon-parametres.html) */
+.tabs{width:264px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:24px 14px 16px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.tabs>*:not(.fade){position:relative}
+.tabs .who{padding:0 10px 16px;display:flex;align-items:center;gap:12px}.tabs .who b{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.tabs .nav-item{height:36px;border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.tabs .nav-item.on,.tabs .nav-item:hover{background:var(--hover)}
+.pane{flex:1;overflow:auto;position:relative}
+.in{max-width:1080px;margin:0 auto;padding:44px 40px 80px;display:flex;flex-direction:column;gap:26px}
+.close{position:absolute;top:16px;right:18px;width:auto;padding:0 8px;gap:8px;z-index:5;background:var(--bg)}
+.hd{display:flex;align-items:center;gap:12px;padding-right:90px;flex-wrap:wrap}
+.back{display:none}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;align-items:start}
+.col{display:flex;flex-direction:column;gap:22px}
+.sec{display:flex;align-items:center;gap:10px;min-height:30px;margin-bottom:8px}.sec h2{font-size:14px;font-weight:600}
+select.input{appearance:none;font-size:15px;background-image:linear-gradient(45deg,transparent 50%,var(--ink-2) 50%),linear-gradient(-45deg,transparent 50%,var(--ink-2) 50%);background-size:5px 5px;background-position:calc(100% - 18px) 17px,calc(100% - 13px) 17px;background-repeat:no-repeat}
+.input{font-size:15px}
+
+/* une messagerie : monogramme (les vrais logos viendront à l’implémentation) */
+.pm{display:grid;place-items:center;flex:none;font-weight:700;letter-spacing:-.03em;color:var(--g);background:color-mix(in oklab,var(--g) 17%,#161618)}
+
+/* cartes des messageries */
+.gw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pc{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:14px;padding:16px;min-height:150px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.pc>*:not(.fade){position:relative}
+.pc:hover{background:var(--hover);border-color:var(--line-2)}
+.pc .top{display:flex;align-items:center;gap:12px}.pc .top .txt{flex:1;display:flex;flex-direction:column}.pc b{font-weight:600;font-size:15px}
+.st{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2)}
+.pc .foot{margin-top:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.pc .foot .av{width:22px;height:22px;border-radius:7px}
+.pc.off{background:transparent;border-style:dashed}.pc.off:hover{background:var(--surface)}
+.me{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px}.me .txt{flex:1;min-width:220px;display:flex;flex-direction:column}.me b{font-weight:600}
+
+/* listes */
+.list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 14px;border:0;background:none;text-align:left;color:var(--ink)}
+.li+.li{border-top:1px solid var(--line)}
+.li .txt{flex:1;display:flex;flex-direction:column}.li b{font-weight:500}.li .txt span{font-size:13px;color:var(--ink-3)}
+.li .av{width:28px;height:28px}
+.held{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid color-mix(in oklab,var(--warn) 40%,var(--line-2));border-radius:var(--r-lg);background:color-mix(in oklab,var(--warn) 7%,var(--raised))}.held .txt{flex:1;display:flex;flex-direction:column}.held b{font-weight:600}.held .txt span{font-size:13px;color:var(--ink-2)}.held>.ic{color:var(--warn)}
+
+/* ce que l’agent peut faire d’ici */
+.can{padding:18px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}.can>*:not(.fade){position:relative}
+.can ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.can li{display:flex;gap:10px;align-items:flex-start}.can li .ic{margin-top:2px}
+.can li .txt{display:flex;flex-direction:column}.can li .txt span{font-size:13px;color:var(--ink-3)}
+.yes .ic{color:var(--ok)}.no .ic{color:var(--ink-3)}
+.cmds{display:flex;flex-wrap:wrap;gap:8px}.cmd{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}.cmd .mono{color:var(--ink);background:var(--raised);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:12px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:10px 14px;padding:16px 18px}.kv>span:nth-child(3n+1){color:var(--ink-3);font-size:13px}
+
+/* assistant de connexion */
+dialog,.box{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-pop);padding:0;width:min(880px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:hidden}
+dialog::backdrop{background:rgb(0 0 0/.6)}
+.ov{position:fixed;inset:0;top:47px;z-index:30;display:grid;place-items:center;background:rgb(0 0 0/.6)}.box{margin:0}
+.wiz{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:520px;max-height:calc(100vh - 64px)}
+.wiz aside{position:relative;overflow:hidden;background:var(--bg);border-right:1px solid var(--line);padding:24px 18px;display:flex;flex-direction:column;gap:18px}.wiz aside>*:not(.fade){position:relative}
+.wiz aside .who{display:flex;align-items:center;gap:12px}.wiz aside .who b{font-size:17px;font-weight:600}
+.need{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--ink-2)}.need li{display:flex;gap:8px}.need .ic{width:14px;margin-top:2px;color:var(--ink-3)}
+.wiz .main{display:flex;flex-direction:column;min-height:0}
+.wiz .body{flex:1;overflow:auto;padding:24px 28px;display:flex;flex-direction:column;gap:6px}
+.wiz .end{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr);gap:4px 14px;padding:10px 0}
+.step .n{width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font-size:13px;font-weight:600;border:1.5px solid var(--line-2);color:var(--ink-3);grid-row:span 2}
+.step.now .n{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+.step.done .n{background:var(--accent);border-color:var(--accent);color:#0b0b0d}.step.done .n .ic{width:14px;stroke-width:2.6}
+.step h3{font-size:15px;font-weight:600;padding-top:2px}.step:not(.now) h3{color:var(--ink-2);font-weight:500}
+.step .d{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px}.step:not(.now) .d{display:none}
+.step .d p{color:var(--ink-2)}
+.code{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--raised)}.code .mono{font-size:22px;letter-spacing:.08em;flex:1}
+.wait{display:flex;align-items:center;gap:10px;font-size:13px}
+.ok{display:flex;align-items:center;gap:10px;color:var(--ok)}.ok b{color:var(--ink);font-weight:500}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opts button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer}
+.opts button:hover{background:var(--hover)}.opts button[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}
+.opts b{font-weight:600}.opts span{font-size:13px;color:var(--ink-2)}
+.qr{display:flex;gap:20px;align-items:center}.qr svg{width:168px;height:168px;flex:none;border-radius:12px;background:#ededef;padding:10px}
+.chk{list-style:none;padding:0;display:flex;flex-direction:column;gap:2px}.chk li{display:flex;align-items:center;gap:10px;min-height:40px}.chk li .txt{flex:1}
+.chk .g{color:var(--ok)}.chk .w{color:var(--warn)}
+.warn{display:flex;gap:10px;font-size:13px;color:var(--ink-2);padding:10px 12px;border-radius:var(--r-sm);border:1px solid var(--line-2)}.warn .ic{color:var(--warn);margin-top:1px}
+.mac{display:flex;flex-direction:column;gap:8px}
+.mac button{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.mac button[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}.mac button:disabled{opacity:.5;cursor:default}
+.mac .txt{flex:1;display:flex;flex-direction:column}.mac .txt span{font-size:13px;color:var(--ink-3)}
+
+/* une messagerie, vue du téléphone (style neutre) */
+.chat{flex:1;display:flex;flex-direction:column;background:#0e0e10}
+.chat .bar{height:auto;border-radius:0;background:var(--panel);overflow:visible;display:flex;align-items:center;gap:10px;padding:14px 14px 12px;border-bottom:1px solid var(--line)}
+.chat .bar .txt{display:flex;flex-direction:column;flex:1}.chat .bar b{font-weight:600}
+.feed{flex:1;overflow:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px}
+.bb{max-width:82%;padding:8px 11px;border-radius:14px;font-size:14px;line-height:1.4;background:var(--raised)}
+.bb.mine{align-self:flex-end;background:#2b3a78}
+.bb .t{display:block;text-align:right;font-size:11px;color:var(--ink-3);margin-top:2px}
+.day{align-self:center;font-size:12px;color:var(--ink-3);padding:8px 0}
+.lnk{display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:10px;border-radius:10px;background:rgb(0 0 0/.25);border:1px solid var(--line-2)}.lnk b{font-weight:600}.lnk span{font-size:12px;color:var(--ink-3)}.lnk u{color:#9fb0ff;text-decoration:none;font-size:13px}
+.kb{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:82%}.kb span{text-align:center;padding:8px;border-radius:10px;background:var(--surface);border:1px solid var(--line-2);font-size:13px;font-weight:500}
+.voice{display:flex;align-items:center;gap:8px}.voice i{height:16px;flex:1;background:repeating-linear-gradient(90deg,#9fb0ff 0 2px,transparent 2px 5px);opacity:.7;border-radius:2px}
+.tr{font-size:12px;color:var(--ink-3);font-style:italic;margin-top:4px;display:block}
+.cmp{margin:8px;height:42px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);display:flex;align-items:center;padding:0 14px;color:var(--ink-3);font-size:14px}
+.side{display:flex;flex-direction:column;gap:14px;max-width:340px}
+.side h2{font-size:17px}.side ol{padding-left:18px;display:flex;flex-direction:column;gap:10px;color:var(--ink-2)}.side li b{color:var(--ink);font-weight:500}
+.pair{display:flex;gap:40px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* dans felis */
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line)}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--raised);font-weight:600}
+.convs{width:272px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.convs>*:not(.fade){position:relative}.convs .overline{padding:14px 10px 4px}
+.cv{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;border:0;background:none;width:100%;text-align:left;color:var(--ink-2);cursor:pointer}
+.cv:hover,.cv.on{background:var(--hover);color:var(--ink)}.cv .txt{flex:1;display:flex;flex-direction:column}.cv .txt b{font-weight:500;color:var(--ink)}.cv .txt span{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv .pm{width:26px;height:26px;border-radius:8px;font-size:12px}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+.topb{min-height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;padding:24px 20px;display:flex;flex-direction:column;gap:20px}
+.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}.msg .txt{flex:1;display:flex;flex-direction:column;gap:4px}
+.msg .meta{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-3)}.msg .meta b{color:var(--ink);font-weight:600;font-size:14px}
+.via{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-3)}.via .pm{width:16px;height:16px;border-radius:5px;font-size:9px}
+.art{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:6px;max-width:420px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface)}.art .txt span{font-size:13px;color:var(--ink-3)}
+.comp{margin:0 auto 18px;width:calc(100% - 40px);max-width:760px;min-height:50px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);display:flex;align-items:center;gap:10px;padding:0 16px;color:var(--ink-3)}
+
+@container (max-width:1000px){.gw{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr;gap:24px}.in{padding:40px 28px 80px}.rail{display:none}}
+@container (max-width:700px){
+ .tabs,.convs{display:none}.back{display:inline-flex;margin-left:-8px}.hd{padding:0}.close{display:none}
+ .in{padding:16px 16px 60px;gap:20px}.gw{grid-template-columns:1fr}.pc{min-height:0}
+ .kv{grid-template-columns:1fr auto}.kv>span:nth-child(3n+1){grid-column:1/-1;margin-bottom:-8px}
+ .topb{padding:10px 14px}.msgs{padding:18px 14px}.comp{width:calc(100% - 24px)}
+}
+@media(max-width:760px){.wiz{grid-template-columns:1fr}.wiz aside{display:none}.opts{grid-template-columns:1fr}.qr{flex-direction:column;align-items:flex-start}.wiz .body{padding:20px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="mock"><div class="seg" id="screens" role="group" aria-label="Écran"></div><div class="seg" id="sizes" role="group" aria-label="Format"></div><span>Vu par</span><div class="seg" id="views" role="group" aria-label="Vu par"></div><div class="seg" id="pick" role="group" aria-label="Messagerie" hidden></div></div>
+<div id="app"></div>
+<dialog id="dlg" aria-label="Connecter une messagerie"></dialog>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={gen:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',human:'M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6',tag:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',spark:'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',screen:'M3 4h18v12H3zM8 20h8M12 16v4',tool:'M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z',wave:'M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M12 12h.01',bars:'M5 20v-6M12 20V5M19 20v-9',gate:'M4 6h16v10H11l-4 4v-4H4zM9 11h.01M12 11h.01M15 11h.01',x:'M6 6l12 12M18 6L6 18',back:'M15 6l-6 6 6 6',ok:'M5 12.5l4.5 4.5L19 7.5',no:'M6 12h12',copy:'M9 9h11v11H9zM5 15V4h11',ext:'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',warn:'M12 4l9 16H3zM12 10v4M12 17h.01',link:'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',mic:'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3',file:'M6 3h8l4 4v14H6zM14 3v4h4',hand:'M8 12V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.6L8 15',form:'M4 5h16v14H4zM8 9h8M8 13h5',pen:'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',plus:'M12 5v14M5 12h14',more:'M5 12h.01M12 12h.01M19 12h.01',bell:'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4',send:'M4 12l16-8-6 16-2-7z'};
+// Qui est là
+const P={leo:{n:'Léo',k:'h',c:'#2f5d50',owner:1},camille:{n:'Camille',k:'h',c:'#7a3e58'},hugo:{n:'Hugo',k:'h',c:'#3d4f86'},
+ ada:{n:'Ada',k:'a',c:'#7dd3fc',d:'Agent principal'},nox:{n:'Nox',k:'a',c:'#a78bfa',d:'Code et relit'},milo:{n:'Milo',k:'a',c:'#f2a65a',d:'Dessine les écrans'}};
+const av=id=>{const p=P[id];return p.k==='h'?`<span class="av av-human" style="background:${p.c}">${p.n[0]}</span>`:`<span class="av av-cat"><svg viewBox="-1 -2 18 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${p.c}" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#fff" opacity=".35" d="M5 8h6v3h-6z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/><path fill="#fff" d="M4 5h1v1h-1zM10 5h1v1h-1z"/><path fill="#e58a96" d="M7 8h2v1h-2z"/></svg></span>`};
+// Les messageries. st : on, err, off. people : membre -> son identifiant là-bas.
+const G={
+ telegram:{n:'Telegram',m:'T',c:'#4cb3ef',st:'on',acct:'@maison_felis_bot',agent:'ada',convs:4,groups:'mention',since:'12 déc.',people:{leo:'@leo_m',camille:'@camille.r'},secret:'gateway-telegram',hint:'Un bot, en deux minutes',
+  caps:['Messages vocaux, transcrits','Photos et fichiers, dans les deux sens','Boutons sous les demandes d’accord']},
+ discord:{n:'Discord',m:'D',c:'#8b93f8',st:'on',acct:'Felis#2041, serveur « Maison »',agent:'ada',convs:2,groups:'mention',since:'14 déc.',people:{leo:'leo.m'},secret:'gateway-discord',hint:'Un bot sur ton serveur',
+  caps:['Messages privés et salons','Fils de discussion : un fil, une conversation','Boutons sous les demandes d’accord']},
+ whatsapp:{n:'WhatsApp',m:'W',c:'#3fd07f',st:'err',acct:'+33 6 •• •• 12 48',agent:'ada',convs:1,groups:'never',since:'3 déc.',people:{leo:'+33 6 •• •• 51 07'},hint:'Un téléphone à scanner',err:'Le téléphone s’est déconnecté il y a 2 jours',
+  caps:['Messages vocaux, transcrits','Photos et fichiers, dans les deux sens','Demandes d’accord : réponds « oui » ou « non »']},
+ imessage:{n:'iMessage',m:'i',c:'#5ad17a',st:'on',acct:'ada.maison@icloud.com, sur le MacBook Air de Léo',agent:'ada',convs:2,groups:'mention',since:'15 déc.',people:{leo:'+33 6 •• •• 51 07',camille:'camille@icloud.com'},hint:'Un Mac avec l’app felis',
+  caps:['Photos et fichiers, dans les deux sens','Le Mac doit rester allumé','Demandes d’accord : réponds « oui » ou « non »']},
+ matrix:{n:'Matrix',m:'[m]',c:'#cfcfd6',st:'off',hint:'Un compte sur ton serveur',caps:['Salons chiffrés de bout en bout','Fils de discussion','Boutons sous les demandes d’accord']},
+ slack:{n:'Slack',m:'S',c:'#f0739b',st:'off',hint:'Une app dans ton espace Slack',caps:['Messages privés et canaux','Fils : un fil, une conversation','Boutons sous les demandes d’accord']}};
+const pm=(k,z)=>`<span class="pm" style="--g:${G[k].c};width:${z}px;height:${z}px;border-radius:${Math.round(z*.28)}px;font-size:${G[k].m.length>1?z*.3:z*.45}px">${G[k].m}</span>`;
+const S={screen:'list',phone:false,me:'leo',p:'telegram',step:0,wa:'qr',mac:'air',notify:'telegram',conv:'telegram'};
+const own=()=>!!P[S.me].owner;
+const head=(t,extra='')=>`<div class="hd"><button class="icon-btn back" data-a="back" aria-label="Retour">${ic(I.back)}</button>${t}${extra}</div>`;
+const stat=g=>g.st==='on'?`<span class="dot"></span>Connecté`:g.st==='err'?`<span class="dot err"></span>Déconnecté`:`<span class="dot off"></span>Pas connecté`;
+
+/* ---------- la page Gateway ---------- */
+const card=k=>{const g=G[k],mine=g.people&&g.people[S.me];
+ if(!own()){const live=g.st==='on',down=g.st==='err';return`<div class="pc ${live?'':'off'}">${g.st==='on'?`<div class="fade fade-down o-10" style="--fade:${g.c}"></div>`:''}<div class="top">${pm(k,40)}<span class="txt"><b>${g.n}</b><span class="st">${down?'<span class="dot err"></span>En panne':live?(mine?`<span class="dot"></span>Relié : ${esc(mine)}`:`<span class="dot off"></span>Pas encore relié`):'Pas installé dans ce workspace'}</span></span></div>
+  <div class="foot">${down?'<span>Léo est prévenu, il doit reconnecter le téléphone</span>':live?(mine?`${av(g.agent)}${P[g.agent].n} te répond ici`:`<button class="btn btn-sm" data-a="pair" data-v="${k}">${ic(I.link)}Relier mon compte</button>`):'<span>Demande à Léo de l’installer</span>'}</div></div>`}
+ const foot=g.st==='off'?`<span>${g.hint}</span><span class="sp"></span><span class="btn btn-sm">Connecter</span>`:g.st==='err'?`<span>${g.err}</span><span class="sp"></span><span class="btn btn-sm">Reconnecter</span>`:`${av(g.agent)}<span>${P[g.agent].n} répond</span><span class="sp"></span><span>${g.convs} conversations</span>`;
+ return`<button class="pc ${g.st==='off'?'off':''}" data-a="${g.st==='off'?'connect':'open'}" data-v="${k}">${g.st==='on'?`<div class="fade fade-down o-10" style="--fade:${g.c}"></div>`:''}<div class="top">${pm(k,40)}<span class="txt"><b>${g.n}</b><span class="st">${stat(g)}</span></span></div><div class="foot">${foot}</div></button>`};
+const list=()=>{const where=['felis',...Object.keys(G).filter(k=>G[k].st==='on'&&G[k].people&&G[k].people[S.me])];if(!where.includes(S.notify))S.notify='felis';
+ const keys=Object.keys(G),on=keys.filter(k=>G[k].st!=='off'),off=keys.filter(k=>G[k].st==='off');
+ return`${head('<h1 class="h1">Gateway</h1>')}<p class="t2" style="margin-top:-14px">Parle à tes agents depuis tes messageries. Chaque échange se retrouve aussi dans felis.</p>
+ <div class="card me">${ic(I.bell)}<span class="txt"><b>Où tes agents te préviennent</b><span class="t3 s">Rappels, goals qui ont besoin de toi, ce qu’ils trouvent d’eux-mêmes.</span></span>
+ <div class="seg" role="radiogroup" aria-label="Où te prévenir">${where.map(k=>`<button role="radio" class="${S.notify===k?'on':''}" aria-checked="${S.notify===k}" data-a="notify" data-v="${k}">${k==='felis'?'felis seulement':G[k].n}</button>`).join('')}</div></div>
+ ${own()?`<div><div class="sec"><h2>Connectées</h2></div><div class="gw">${on.map(card).join('')}</div></div><div><div class="sec"><h2>À connecter</h2></div><div class="gw">${off.map(card).join('')}</div></div>`
+ :`<div class="gw">${keys.map(card).join('')}</div>`}`};
+
+/* ---------- une connexion ---------- */
+const NO=[[I.form,'Interfaces interactives','Formulaires et choix deviennent des questions en texte'],[I.hand,'Te passer la main','Un lien t’ouvre l’ordinateur de l’agent dans felis'],[I.pen,'Canevas de design','L’agent crée le design et t’envoie un lien vers felis'],[I.lock,'Coffre-fort','Le déverrouiller se fait toujours dans felis']];
+const detail=()=>{const k=S.p,g=G[k],agents=Object.keys(P).filter(i=>P[i].k==='a'),hum=Object.keys(P).filter(i=>P[i].k==='h');
+ const extra=`<span class="chip">${stat(g)}</span><span class="sp"></span><label class="row" style="padding:0 4px;gap:10px;min-height:32px;cursor:pointer" title="Mettre en pause"><span class="s t2">Active</span><button class="switch ${g.paused?'':'on'}" role="switch" aria-checked="${!g.paused}" aria-label="Connexion active" data-a="pause"></button></label>`;
+ return`${head(`${pm(k,36)}<h1 class="h1">${g.n}</h1>`,extra)}
+ ${g.st==='err'?`<div class="held">${ic(I.warn)}<span class="txt"><b>${g.err}</b><span>Les messages reçus pendant ce temps sont perdus. Rescanne le QR code pour reprendre.</span></span><button class="btn btn-sm" data-a="connect" data-v="${k}">Rescanner</button></div>`:''}
+ <div class="two"><div class="col">
+  <label class="field"><span class="label">Qui répond</span><select class="input" data-a="agent">${agents.map(i=>`<option value="${i}" ${g.agent===i?'selected':''}>${P[i].n}${P[i].d==='Agent principal'?' (agent principal)':''}</option>`).join('')}</select><span class="t3 s">Il peut toujours demander à un autre agent, comme dans felis.</span></label>
+  <div class="field"><span class="label">Dans les groupes</span><div class="seg" role="radiogroup" aria-label="Dans les groupes">${[['mention','Quand on le mentionne'],['all','À chaque message'],['never','Jamais']].map(([v,t])=>`<button role="radio" class="${g.groups===v?'on':''}" aria-checked="${g.groups===v}" data-a="groups" data-v="${v}">${t}</button>`).join('')}</div></div>
+  <div><div class="sec"><h2>Qui peut lui parler</h2><span class="sp"></span>${g.people[S.me]?'':`<button class="btn btn-sm" data-a="pair" data-v="${k}">${ic(I.link)}Relier mon compte</button>`}</div>
+   <div class="list">${hum.map(i=>{const id=g.people[i];return`<div class="li">${av(i)}<span class="txt"><b>${P[i].n}${i===S.me?' (toi)':''}</b><span>${id?esc(id):'Pas encore relié'}</span></span>${id?`<span class="dot"></span>`:'<span class="dot off"></span>'}${id&&i!==S.me?`<button class="icon-btn" aria-label="Délier ${P[i].n}" title="Délier" data-a="unlink" data-v="${i}">${ic(I.x)}</button>`:''}</div>`}).join('')}</div>
+   <p class="t3 s" style="margin-top:8px">Chacun relie son propre compte depuis felis. Les inconnus ne reçoivent aucune réponse.</p></div>
+ </div><div class="col">
+  <div class="card can"><div class="fade fade-down o-10" style="--fade:${g.c}"></div><h2 class="h2">Depuis ${g.n}</h2>
+   <ul class="yes"><li>${ic(I.ok)}<span class="txt">Tous ses outils, sa mémoire et son ordinateur<span>Les mêmes permissions que dans felis</span></span></li><li>${ic(I.ok)}<span class="txt">Artefacts<span>Il les crée et t’envoie le lien pour les ouvrir dans felis</span></span></li>${g.caps.map(c=>`<li>${ic(I.ok)}<span class="txt">${c}</span></li>`).join('')}</ul>
+   <hr class="divider"><ul class="no">${NO.map(([d,t,s])=>`<li>${ic(d)}<span class="txt">${t}<span>${s}</span></span></li>`).join('')}</ul></div>
+  <div class="card can"><h2 class="h2">Commandes</h2><div class="cmds">${[['/new','nouvelle conversation'],['/stop','arrête la réponse'],['/agent','change d’agent'],['/status','ce qu’il fait']].map(([c,t])=>`<span class="cmd"><span class="mono">${c}</span>${t}</span>`).join('')}</div></div>
+  <div class="card kv"><span>Compte</span><span>${esc(g.acct)}</span><span></span>${g.secret?`<span>Jeton</span><span class="row" style="padding:0;min-height:0;gap:6px;white-space:nowrap">${ic(I.lock)}Dans le coffre</span><button class="btn btn-ghost btn-sm" data-a="connect" data-v="${k}">Remplacer</button>`:''}<span>Depuis le</span><span>${g.since}</span><button class="btn btn-ghost btn-sm btn-danger" data-a="off" data-v="${k}">Déconnecter</button></div>
+ </div></div>`};
+
+/* ---------- l’assistant de connexion, propre à chaque messagerie ---------- */
+const code=k=>`<p>Envoie ce code à ${k==='imessage'?'ada.maison@icloud.com':k==='whatsapp'?'ce numéro':'ton bot'} en message privé, depuis ton compte :</p><div class="code"><span class="mono">ADA-7K4Q</span><button class="icon-btn" aria-label="Copier" title="Copier">${ic(I.copy)}</button></div><div class="wait"><span class="pix">${'<i></i>'.repeat(16)}</span><span class="shimmer">En attente du message</span><span class="sp"></span><span class="t3">Valable 10 min</span></div>`;
+const token=(l,ph,s)=>`<label class="field"><span class="label">${l}</span><input class="input mono" placeholder="${ph}" autocomplete="off" spellcheck="false"><span class="t3 s">${ic(I.lock).replace('class="ic"','class="ic" style="width:13px;vertical-align:-2px"')} Rangé dans le coffre${s?`, sous le nom ${s}`:''}. Jamais montré à un agent.</span></label>`;
+const qr=()=>{let r='';const n=25,f=(x,y)=>(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let on;if(f(x,y)){const a=x>17?x-18:x,b=y>17?y-18:y;on=a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5)}else on=((x*7+y*13+x*y)%5)<2;if(on)r+=`M${x} ${y}h1v1h-1z`}return`<svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="QR code"><path fill="#0b0b0d" d="${r}"/></svg>`};
+const MACS=[['air','MacBook Air de Léo','En ligne, app felis 0.4'],['mini','Mac mini du salon','Hors ligne depuis hier']];
+const STEPS={
+ telegram:{need:['Un compte Telegram','Deux minutes'],steps:[
+  ['Crée le bot',`<p>Dans Telegram, ouvre <b>@BotFather</b>, envoie <span class="mono">/newbot</span> et choisis un nom. Il te donne un jeton.</p><div><button class="btn btn-sm">${ic(I.ext)}Ouvrir @BotFather</button></div>`],
+  ['Colle le jeton',token('Jeton du bot','123456789:AA…','gateway-telegram')],
+  ['Relie ton compte',code('telegram')]]},
+ discord:{need:['Un serveur Discord où tu peux ajouter un bot','Cinq minutes'],steps:[
+  ['Crée l’application',`<p>Sur le portail des développeurs Discord, crée une application, ouvre <b>Bot</b> et active <b>Message Content Intent</b>.</p><div><button class="btn btn-sm">${ic(I.ext)}Ouvrir le portail</button></div>`],
+  ['Colle le jeton',token('Jeton du bot','MTE…','gateway-discord')],
+  ['Invite-le sur ton serveur',`<p>Le lien demande seulement les droits utiles : lire et écrire des messages, créer des fils, joindre des fichiers.</p><div><button class="btn btn-sm">${ic(I.ext)}Inviter le bot</button></div>`],
+  ['Relie ton compte',code('discord')]]},
+ whatsapp:{need:['Un téléphone avec WhatsApp','De préférence un numéro à part'],steps:[
+  ['Choisis comment',`<div class="opts" role="radiogroup" aria-label="Méthode">${[['qr','Lier un téléphone','Tu scannes un QR code. Rapide, sans compte Meta.'],['cloud','WhatsApp Business','Officiel, via un compte Meta. Demande que felis soit joignable depuis Internet.']].map(([v,t,d])=>`<button role="radio" aria-checked="${S.wa===v}" data-a="wa" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+   ${S.wa==='qr'?`<div class="warn">${ic(I.warn)}<span>WhatsApp peut bloquer un numéro qui répond automatiquement. Utilise un numéro à part, pas le tien.</span></div>`:''}`],
+  S.wa==='qr'?['Scanne le QR code',`<div class="qr">${qr()}<ol class="t2" style="padding-left:18px;display:flex;flex-direction:column;gap:8px"><li>Sur le téléphone, ouvre WhatsApp.</li><li><b>Réglages</b>, puis <b>Appareils connectés</b>.</li><li><b>Connecter un appareil</b>, puis vise ce code.</li></ol></div>`]
+   :['Relie le compte Business',`${token('Identifiant du numéro','1098…')}${token('Jeton d’accès','EAAG…','gateway-whatsapp')}<p class="t3 s">Adresse à donner à Meta : <span class="mono">https://maison.felis.app/gateway/whatsapp</span></p>`],
+  ['Relie ton compte',code('whatsapp')]]},
+ imessage:{need:['Un Mac avec l’app felis, toujours allumé','Messages connecté à un identifiant Apple, de préférence à part'],steps:[
+  ['Choisis le Mac',`<div class="mac" role="radiogroup" aria-label="Mac">${MACS.map(([v,t,d])=>`<button role="radio" aria-checked="${S.mac===v}" data-a="mac" data-v="${v}" ${v==='mini'?'disabled':''}>${ic(I.screen)}<span class="txt"><b>${t}</b><span>${d}</span></span>${v==='air'?'<span class="dot"></span>':'<span class="dot off"></span>'}</button>`).join('')}</div>`],
+  ['Autorise felis sur ce Mac',`<ul class="chk"><li><span class="g">${ic(I.ok)}</span><span class="txt">Messages est connecté<span class="t3 s"> : ada.maison@icloud.com</span></span></li><li><span class="w">${ic(I.warn)}</span><span class="txt">Accès complet au disque, pour lire les messages</span><button class="btn btn-sm">Ouvrir les réglages</button></li><li><span class="g">${ic(I.ok)}</span><span class="txt">Contrôle de Messages, pour répondre</span></li></ul><p class="t3 s">L’app Mac te guide comme pour l’écran. Tout reste sur ce Mac.</p>`],
+  ['Relie ton compte',code('imessage')]]},
+ matrix:{need:['Un compte Matrix pour l’agent','L’adresse de ton serveur'],steps:[
+  ['Le compte de l’agent',`<label class="field"><span class="label">Serveur</span><input class="input mono" value="https://matrix.org"></label><label class="field"><span class="label">Identifiant</span><input class="input mono" placeholder="@ada:matrix.org"></label>${token('Mot de passe','••••••••','gateway-matrix')}`],
+  ['Chiffrement',`<label class="row" style="padding:0;cursor:pointer"><span class="txt" style="flex:1;display:flex;flex-direction:column"><b style="font-weight:500">Chiffrement de bout en bout</b><span class="t3 s">felis garde les clés de l’agent ; tu vérifies sa session une fois.</span></span><button class="switch on" role="switch" aria-checked="true" aria-label="Chiffrement de bout en bout"></button></label>`],
+  ['Relie ton compte',code('matrix')]]},
+ slack:{need:['Le droit d’ajouter une app à ton espace Slack','Pas besoin que felis soit joignable depuis Internet'],steps:[
+  ['Crée l’app',`<p>felis prépare tout : crée l’app « à partir d’un manifeste » et colle celui-ci.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm">${ic(I.copy)}Copier le manifeste</button><button class="btn btn-sm">${ic(I.ext)}Ouvrir Slack</button></div>`],
+  ['Colle les deux jetons',`${token('Jeton du bot','xoxb-…','gateway-slack-bot')}${token('Jeton de l’app','xapp-…','gateway-slack-app')}`],
+  ['Relie ton compte',code('slack')]]}};
+const wizard=()=>{const k=S.p,g=G[k],w=STEPS[k],n=w.steps.length,last=S.step>=n;
+ return`<div class="wiz"><aside><div class="fade fade-corner o-15" style="--fade:${g.c}"></div><div class="who">${pm(k,40)}<span style="display:flex;flex-direction:column"><span class="overline">Connecter</span><b>${g.n}</b></span></div>
+  <div><div class="overline" style="margin-bottom:8px">Il te faut</div><ul class="need">${w.need.map(t=>`<li>${ic(I.ok)}<span>${t}</span></li>`).join('')}</ul></div>
+  <label class="field" style="margin-top:auto"><span class="label">Qui répondra</span><select class="input"><option>Ada (agent principal)</option><option>Nox</option><option>Milo</option></select></label></aside>
+ <div class="main"><div class="body">${w.steps.map(([t,d],i)=>`<div class="step ${i<S.step?'done':i===S.step?'now':''}"><span class="n">${i<S.step?ic(I.ok):i+1}</span><h3>${t}</h3><div class="d">${d}</div></div>`).join('')}
+  ${last?`<div class="ok">${ic(I.ok)}<b>${g.n} est connecté. Ada te répond déjà là-bas.</b></div>`:''}</div>
+ <div class="end">${S.step>0&&!last?`<button class="btn btn-ghost" data-a="prev">Retour</button>`:''}<span class="sp"></span>${last?`<button class="btn btn-accent" data-a="dclose">Terminé</button>`:`<button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-accent" data-a="next" autofocus>${S.step===n-1?'J’ai envoyé le code':'Continuer'}</button>`}</div></div></div>`};
+// Relier son propre compte : seulement le code
+const pairing=()=>{const k=S.p,g=G[k];return`<div class="wiz" style="grid-template-columns:1fr;min-height:0"><div class="main"><div class="body" style="gap:16px"><div class="hd" style="padding:0">${pm(k,36)}<h2 class="h2">Relier ton compte ${g.n}</h2></div>
+ ${S.step?`<div class="ok">${ic(I.ok)}<b>C’est fait. ${P[g.agent].n} te reconnaît sur ${g.n}.</b></div>`:code(k)}</div>
+ <div class="end">${S.step?'<button class="btn btn-accent" data-a="dclose">Terminé</button>':'<button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-accent" data-a="paired" autofocus>J’ai envoyé le code</button>'}</div></div></div>`};
+
+/* ---------- vu depuis la messagerie ---------- */
+const bubble=(t,mine,h)=>`<div class="bb ${mine?'mine':''}">${t}<span class="t">${h}</span></div>`;
+const outside=()=>`<div class="chat"><div class="bar">${av('ada')}<span class="txt"><b>Ada</b><span class="t3 s">bot</span></span>${ic(I.more)}</div><div class="feed">
+ <span class="day">Aujourd’hui</span>
+ ${bubble('ADA-7K4Q',1,'09:12')}
+ ${bubble('C’est bon Léo, je te reconnais. Tu peux me parler ici comme dans felis.',0,'09:12')}
+ ${bubble(`<span class="voice">${ic(I.mic)}<i></i><span class="s">0:14</span></span><span class="tr">« Tu peux me faire un récap des dépenses de décembre, avec un graphique ? »</span>`,1,'18:40')}
+ ${bubble(`Voilà. J’ai fait une page avec le graphique par catégorie : les courses ont pris 38 %.<div class="lnk"><b>Dépenses de décembre</b><span>Page, créée à l’instant</span><u>Ouvrir dans felis ↗</u></div>`,0,'18:41')}
+ ${bubble('Et tu peux demander à la banque le relevé de novembre ?',1,'18:43')}
+ ${bubble('Il faut ton accord : j’envoie un e-mail à conseiller@banque.example pour demander le relevé de novembre.',0,'18:43')}
+ <div class="kb"><span>Accepter</span><span>Refuser</span></div>
+ ${bubble('Accepté. Le site de la banque me demande une vérification sur mon ordinateur, je ne peux pas te passer la main d’ici.<div class="lnk"><b>Prendre la main</b><span>L’ordinateur d’Ada, dans felis</span><u>Ouvrir dans felis ↗</u></div>',0,'18:44')}
+ </div><div class="cmp">Message</div></div>`;
+const outsidePage=()=>`<div class="stage"><div class="pair"><div class="phone" style="height:min(760px,100%)">${outside()}</div>${S.phone?'':`<div class="side"><h2 class="h2">Ce qui change hors de felis</h2><ol>
+ <li><b>Relier son compte.</b> felis donne un code, on l’envoie au bot. Rien d’autre à configurer.</li>
+ <li><b>Vocaux transcrits.</b> L’agent lit le texte, la transcription s’affiche sous le message.</li>
+ <li><b>Artefacts en lien.</b> L’agent crée la page comme d’habitude et envoie un lien vers felis.</li>
+ <li><b>Accords en boutons</b> quand la messagerie en a, sinon « oui » ou « non ».</li>
+ <li><b>Pas de prise en main.</b> L’agent le dit et envoie un lien vers son ordinateur dans felis.</li></ol></div>`}</div></div>`;
+
+/* ---------- la même conversation dans felis ---------- */
+const CONV=[['telegram','Léo','Dépenses de décembre','18:44'],['imessage','Léo','Rappelle-moi le plombier','hier'],['discord','#maison','Qui sort le chien ce soir ?','lun.'],['telegram','Camille','Liste de courses','dim.']];
+const inside=()=>`<div class="frame"><div class="rail"><span class="tile" style="color:#7b93ff;background:color-mix(in oklab,#7b93ff 20%,#161618)">M</span><span class="tile">P</span></div>
+ <nav class="convs"><div class="fade fade-down o-15" style="--fade:#7dd3fc"></div><div class="row" style="gap:10px;padding:4px 10px 8px">${av('ada')}<b>Ada</b></div><span class="overline">Dans felis</span>
+ <button class="cv"><span class="txt"><b>Organisation de Noël</b><span>Je t’ai mis trois idées</span></span></button>
+ <span class="overline">Depuis tes messageries</span>${CONV.map(([k,w,t,h],i)=>`<button class="cv ${i===0?'on':''}">${pm(k,26)}<span class="txt"><b>${esc(t)}</b><span>${G[k].n}, ${esc(w)} · ${h}</span></span></button>`).join('')}</nav>
+ <main><div class="topb"><button class="icon-btn back" aria-label="Retour">${ic(I.back)}</button>${av('ada')}<b>Dépenses de décembre</b><span class="via">${pm('telegram',16)}Telegram</span></div><div class="msgs">
+ ${[['leo','« Tu peux me faire un récap des dépenses de décembre, avec un graphique ? »','18:40',1],['ada','Voilà. J’ai fait une page avec le graphique par catégorie : les courses ont pris 38 %.','18:41',0,1],['leo','Et tu peux demander à la banque le relevé de novembre ?','18:43',1],['ada','Il faut ton accord : j’envoie un e-mail à conseiller@banque.example pour demander le relevé de novembre. <span class="chip" style="margin-left:4px">Accepté sur Telegram</span>','18:43']].map(([w,t,h,via,art])=>`<div class="msg">${av(w)}<span class="txt"><span class="meta"><b>${P[w].n}</b>${h}${via?`<span class="via">${pm('telegram',16)}${w==='leo'&&t.startsWith('«')?'vocal, ':''}via Telegram</span>`:''}</span><span>${t}</span>${art?`<span class="art">${ic(I.file)}<span class="txt"><b>Dépenses de décembre</b><span>Page · ouvrir</span></span></span>`:''}</span></div>`).join('')}
+ </div><div class="comp">${ic(I.send)}<span>Répondre à Ada, aussi envoyé sur Telegram</span></div></main></div>`;
+
+/* ---------- les paramètres autour ---------- */
+const TABS=[['general',I.gen,'Général'],['members',I.human,'Membres'],['roles',I.tag,'Rôles'],0,['providers',I.spark,'Fournisseurs'],['computers',I.screen,'Ordinateurs'],['gateway',I.gate,'Gateway'],['mcp',I.tool,'Outils (MCP)'],['sensors',I.wave,'Capteurs'],['limits',I.bars,'Ressources']];
+const settings=body=>`<div class="frame"><nav class="tabs" aria-label="Paramètres du workspace"><div class="fade fade-down o-15" style="--fade:#7b93ff"></div><div class="who"><span class="tile" style="width:40px;height:40px;color:#7b93ff;background:color-mix(in oklab,#7b93ff 20%,#161618)">M</span><span style="display:flex;flex-direction:column"><span class="overline">Paramètres du workspace</span><b>Maison</b></span></div>
+ ${TABS.filter(x=>own()||!x||['general','gateway'].includes(x[0])).map(x=>x?`<button class="nav-item ${x[0]==='gateway'?'on':''}" ${x[0]==='gateway'?'aria-current="page" data-a="home"':''}>${ic(x[1])}${x[2]}</button>`:own()?'<hr class="divider" style="margin:10px;flex:none">':'').join('')}</nav>
+ <div class="pane"><div class="in">${body}</div></div><button class="icon-btn close" aria-label="Fermer (Échap)">${ic(I.x)}<span class="kbd">Échap</span></button></div>`;
+
+/* ---------- rendu ---------- */
+const SC={list:'Gateway',detail:'Une connexion',connect:'Connecter',outside:'Dans la messagerie',inside:'Dans felis'};
+const VIEW={leo:'Léo, propriétaire',camille:'Camille, membre'};
+const draw=()=>{const y=$('.pane')?$('.pane').scrollTop:0;
+ if(!own()&&['detail','connect'].includes(S.screen))S.screen='list';
+ const seg=(o,cur,a,dis)=>Object.entries(o).map(([k,t])=>`<button class="${cur===k?'on':''}" aria-pressed="${cur===k}" data-a="${a}" data-v="${k}" ${dis&&dis(k)?'disabled title="Réservé au propriétaire"':''}>${t}</button>`).join('');
+ $('#screens').innerHTML=seg(SC,S.screen,'screen',k=>!own()&&['detail','connect'].includes(k));
+ $('#sizes').innerHTML=seg({pc:'Ordinateur',tel:'Téléphone'},S.phone?'tel':'pc','size');
+ $('#views').innerHTML=seg(VIEW,S.me,'view');
+ const pk=$('#pick');pk.hidden=S.screen!=='connect';pk.innerHTML=seg(Object.fromEntries(Object.keys(G).map(k=>[k,G[k].n])),S.p,'pick');
+ let page;
+ if(S.screen==='outside')page=outsidePage();
+ else if(S.screen==='inside')page=inside();
+ else page=settings(S.screen==='detail'?detail():list());
+ const inl=S.screen==='connect'&&S.dlg==='wiz';
+ $('#app').innerHTML=(S.screen==='outside'?page:S.phone?`<div class="stage"><div class="phone">${page}</div></div>`:page)+(inl?`<div class="ov"><div class="box" role="dialog" aria-label="Connecter ${G[S.p].n}">${wizard()}</div></div>`:'');
+ if($('.pane'))$('.pane').scrollTop=y;
+ const d=$('#dlg');if(S.dlg&&!inl){d.innerHTML=S.dlg==='pair'?pairing():wizard();d.style.width=S.dlg==='pair'?'min(520px,calc(100% - 32px))':'';if(!d.open)d.showModal()}else if(d.open)d.close()};
+const A={
+ screen(v){S.screen=v;S.dlg=v==='connect'?'wiz':null;S.step=0;if(v==='connect'&&G[S.p].st!=='off')S.p='matrix';if(v==='detail'&&G[S.p].st==='off')S.p='telegram'},
+ size(v){S.phone=v==='tel'},view(v){S.me=v;S.dlg=null},
+ open(v){S.p=v;S.screen='detail'},back(){S.screen='list'},home(){S.screen='list'},
+ connect(v){S.p=v;S.step=0;S.dlg='wiz'},pair(v){S.p=v;S.step=0;S.dlg='pair'},
+ paired(){G[S.p].people[S.me]=S.me==='camille'?'@camille.r':'@leo_m';S.step=1},
+ next(){S.step++;if(S.step>=STEPS[S.p].steps.length){const g=G[S.p];if(g.st==='off'){g.st='on';g.acct=S.p==='matrix'?'@ada:matrix.org':'Ada, espace « Maison »';g.agent='ada';g.convs=0;g.groups='mention';g.since='16 déc.';g.people={[S.me]:S.p==='matrix'?'@leo:matrix.org':'Léo M.'};g.secret='gateway-'+S.p}else if(g.st==='err'){g.st='on';delete g.err}}},
+ prev(){S.step--},pick(v){S.p=v;S.step=0;S.dlg='wiz'},dclose(){S.dlg=null;if(S.screen==='connect')S.screen=G[S.p].st==='on'?'detail':'list'},
+ wa(v){S.wa=v},mac(v){S.mac=v},notify(v){S.notify=v},
+ groups(v){G[S.p].groups=v},pause(){G[S.p].paused=!G[S.p].paused},
+ unlink(v){delete G[S.p].people[v]},
+ off(v){Object.assign(G[v],{st:'off',people:{}});S.screen='list'},
+ agent(){return 0}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;if(A[b.dataset.a](b.dataset.v,b)!==0)draw()});
+document.addEventListener('change',e=>{if(e.target.dataset.a==='agent'){G[S.p].agent=e.target.value;draw()}});
+$('#dlg').addEventListener('close',()=>{if(S.dlg){A.dclose();draw()}});
+const route=()=>{const v=location.hash.slice(1);if(SC[v])A.screen(v);draw()};
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

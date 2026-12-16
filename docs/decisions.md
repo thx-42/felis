@@ -3777,3 +3777,32 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   (nouveau, ou rejoint après) vient en dernier.
 - Le bouton « Agents » (tête de chat) quitte la barre : il doublait celui des messages privés. La
   page `/agents` reste accessible par la recherche.
+
+## D-257 — Gateway : parler à ses agents depuis les messageries (2026-12-16)
+
+Maquette : `docs/maquettes/gateway.html`. Modèle étudié : la gateway de Hermes Agent (Nous
+Research) : un seul processus, un adaptateur par plateforme, sessions par chat, refus par défaut,
+appairage par code, commandes slash, boutons d’accord natifs.
+
+- **Un service `gateway` dans le serveur felis**, un adaptateur par messagerie derrière une même
+  interface (recevoir, envoyer, fichiers, boutons, indicateur de frappe). Chaque chat externe
+  devient une conversation felis de l’agent, visible et continuable dans l’app.
+- **Réglage par workspace** (onglet « Gateway » des paramètres) : la connexion, l’agent qui
+  répond, le comportement dans les groupes. **Par membre** : son compte relié et l’endroit où ses
+  agents le préviennent.
+- **Refus par défaut.** Une identité externe ne parle à un agent qu’une fois reliée à un membre,
+  par un code à usage unique (10 min) que le membre envoie lui-même depuis ce compte. Les actions
+  passent par `authorize()` avec les droits de ce membre. Les inconnus ne reçoivent rien.
+- **Jetons au coffre** (`gateway-<messagerie>`), jamais dans le contexte d’un modèle.
+- **Outils hors de felis** : tout reste disponible sauf l’interface générative (remplacée par
+  des questions en texte), la prise en main de l’ordinateur, le canevas de design et le
+  déverrouillage du coffre ; l’agent crée l’artefact ou prépare l’action et envoie un lien vers
+  felis. Accords : boutons natifs quand la messagerie en a, sinon « oui » / « non ».
+- **Bibliothèques pressenties** (licences permissives, à confirmer à l’implémentation) : grammY
+  (Telegram, long polling), discord.js (Discord), `@slack/bolt` en Socket Mode (Slack, sans
+  adresse publique), matrix-bot-sdk avec chiffrement (Matrix), Baileys pour WhatsApp par QR code
+  (annoncé comme `felis`) ou l’API Cloud de Meta par `fetch`, et pour iMessage l’app Mac felis
+  (lecture de la base de Messages, envoi par automatisation), sans serveur tiers.
+- **Conséquence d’usage signalée à Teo** : WhatsApp par QR code peut faire bloquer un numéro
+  (numéro à part conseillé) ; l’API Business demande un compte Meta et une instance joignable
+  depuis Internet ; iMessage demande un Mac allumé.
