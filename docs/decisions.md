@@ -3839,8 +3839,10 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 - **Visite** : entièrement côté front, étapes fixes dont les textes sont dans le catalogue `onboarding` (gratuit,
   instantané, identique pour tous). Les éléments visés portent `data-tour="<étape>"`. La bulle est un
   `@radix-ui/react-popover` ancré sur l'élément (placement et collisions gérés par Radix, déjà employé pour les menus),
-  le halo est un calque CSS. Vue ou quittée, la visite est notée sur le compte (`user.tour_seen_at`), pour tous ses
-  appareils ; « Revoir la visite » efface cette date.
+  le halo est un calque CSS. Elle démarre à l'arrivée dans la conversation privée, sur le marqueur d'arrivée déjà
+  posé par l'accueil sur cet appareil (`felis:arrival`), qu'elle efface ; « Revoir la visite » (menu du profil) la
+  relance. Rien n'est stocké sur le compte : la visite ne sert qu'à l'inscription, et un compte existant ne la voit pas
+  surgir après une mise à jour.
 - **Skill intégrée `felis`** : livrée avec le serveur (`apps/server/src/skills/builtin/felis/<langue>.md`, français
   d'abord), offerte à tout agent, de workspace comme personnel, dans la langue du workspace. Lecture seule : son nom est
   réservé, une skill de workspace ne peut ni la masquer ni l'écraser. Elle est la référence de l'agent pour expliquer
