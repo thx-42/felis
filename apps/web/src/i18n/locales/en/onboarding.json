@@ -3,38 +3,11 @@
     "step": "Step {{step}} of 4"
   },
   "workspace": {
-    "title": "A workspace?",
     "localeLabel": "Language",
     "timezoneLabel": "Time zone",
     "nameLabel": "Workspace name",
     "createFailed": "Creation failed.",
-    "creating": "Creating…",
-    "intro": "A workspace is a place of its own: its rooms, agents, tasks and library. One for home, one for work, one per project…",
-    "create": "Create the workspace",
-    "later": "Skip for now",
-    "photo": "Workspace photo",
-    "benefits": {
-      "team": {
-        "title": "Work together",
-        "text": "The people and agents of a workspace share its rooms."
-      },
-      "agents": {
-        "title": "Agents serving everyone",
-        "text": "What they know and how they are set up stay in this workspace."
-      },
-      "separate": {
-        "title": "Nothing gets mixed up",
-        "text": "Each workspace keeps its own providers, secrets and files."
-      }
-    },
-    "examples": {
-      "home": "Home",
-      "work": "Work",
-      "project": "Project"
-    },
-    "start": "Create a workspace",
-    "back": "Back",
-    "formTitle": "Your workspace"
+    "photo": "Workspace photo"
   },
   "agent": {
     "title": "A new agent",

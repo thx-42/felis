@@ -3,38 +3,11 @@
     "step": "第 {{step}} 步，共 4 步"
   },
   "workspace": {
-    "title": "要创建工作区吗？",
     "localeLabel": "语言",
     "timezoneLabel": "时区",
     "nameLabel": "工作区名称",
     "createFailed": "创建失败。",
-    "creating": "创建中…",
-    "intro": "工作区是一个独立的空间，有自己的房间、智能体、任务和资料库。家庭一个，工作一个，每个项目一个……",
-    "create": "创建工作区",
-    "later": "暂时跳过",
-    "photo": "工作区照片",
-    "benefits": {
-      "team": {
-        "title": "多人协作",
-        "text": "工作区里的成员和智能体共享房间。"
-      },
-      "agents": {
-        "title": "为所有人服务的智能体",
-        "text": "它们的知识和设置都保留在该工作区内。"
-      },
-      "separate": {
-        "title": "互不混淆",
-        "text": "每个工作区都有自己的服务商、机密和文件。"
-      }
-    },
-    "examples": {
-      "home": "家庭",
-      "work": "工作",
-      "project": "项目"
-    },
-    "start": "创建工作区",
-    "back": "返回",
-    "formTitle": "你的工作区"
+    "photo": "工作区照片"
   },
   "agent": {
     "title": "一个新智能体",

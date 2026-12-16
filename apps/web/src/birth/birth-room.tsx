@@ -10,9 +10,14 @@ import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { Conversation } from "../chat/conversation.tsx";
 import { ProposalForm } from "../chat/proposal-form.tsx";
 import { useDms } from "../dms/queries.ts";
+import { Steps } from "../onboarding/onboarding-layout.tsx";
 import { Button } from "../ui/button.tsx";
 import { DiscardButton } from "./discard-button.tsx";
 import { givenAnswers, previewAppearance } from "./preview.ts";
+import {
+  hasWorkspaceCard,
+  useWorkspaceAnswered,
+} from "./use-workspace-answered.ts";
 
 const fallback = agentAppearanceSchema.parse({ hue: 45, pattern: "solid" });
 
@@ -103,22 +108,102 @@ function useBornAgent(workspaceId: string, threadId: string) {
   return { members, member };
 }
 
+/** Watches the thread for the workspace card's answer (D-259). */
+function WorkspaceWatch({
+  state,
+  onAnswered,
+}: {
+  state: ThreadState | undefined;
+  onAnswered: () => void;
+}) {
+  useWorkspaceAnswered(state, onAnswered);
+  return null;
+}
+
+/** The first agent's birth, with the onboarding steps above it. */
+function FirstBirth({
+  workspaceId,
+  threadId,
+  members,
+  member,
+  onBorn,
+  onDiscarded,
+}: {
+  workspaceId: string;
+  threadId: string;
+  members: SidebarMember[];
+  member: SidebarMember;
+  onBorn: () => void;
+  onDiscarded: () => void;
+}) {
+  const { t } = useTranslation("birth");
+  const stay = () => undefined;
+  return (
+    <Conversation
+      workspaceId={workspaceId}
+      threadId={threadId}
+      title={t("title")}
+      members={members}
+      onApplied={stay}
+      skippable={false}
+      headless
+      around={(column, state) => (
+        <>
+          <header className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5">
+            <h1 className="mr-auto truncate text-sm font-semibold">
+              {t("title")}
+            </h1>
+            <div className="w-40 sm:w-56">
+              <Steps step={hasWorkspaceCard(state) ? 4 : 3} />
+            </div>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+            {column}
+            <WorkspaceWatch state={state} onAnswered={onBorn} />
+            <Preview
+              member={member}
+              state={state}
+              onApplied={stay}
+              onDiscarded={onDiscarded}
+            />
+          </div>
+        </>
+      )}
+    />
+  );
+}
+
 /** Where a new agent works out who it is, by talking with its human. */
 export function BirthRoom({
   workspaceId,
   threadId,
   onBorn,
   onDiscarded,
+  waitForWorkspace = false,
 }: {
   workspaceId: string;
   threadId: string;
   onBorn: () => void;
   onDiscarded: () => void;
+  /** The first agent stays until the offered workspace has an answer. */
+  waitForWorkspace?: boolean;
 }) {
   const { t } = useTranslation("birth");
   const { members, member } = useBornAgent(workspaceId, threadId);
   if (member === undefined) {
     return <p className="t3 p-6 text-center text-sm">{t("arriving")}</p>;
+  }
+  if (waitForWorkspace) {
+    return (
+      <FirstBirth
+        workspaceId={workspaceId}
+        threadId={threadId}
+        members={members}
+        member={member}
+        onBorn={onBorn}
+        onDiscarded={onDiscarded}
+      />
+    );
   }
   return (
     <Conversation
