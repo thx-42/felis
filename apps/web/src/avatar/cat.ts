@@ -7,13 +7,6 @@ import { drawAccessories } from "./cat-accessories.ts";
 import { drawFace, minimalEyes } from "./cat-face.ts";
 import { type Box, box, mirrored, type Shape, soft } from "./cat-shapes.ts";
 
-export const felisAppearance = agentAppearanceSchema.parse({
-  style: "minimal",
-  hue: 268,
-  tone: "pastel",
-  pattern: "solid",
-});
-
 export type CatKind = "agent" | "human";
 export type CatDrawing = {
   ear: Shape[];
@@ -196,6 +189,8 @@ export function defaultAppearance(
         : (patterns[(hash >>> 16) % patterns.length] ?? "solid"),
   });
 }
+
+export const felisAppearance = defaultAppearance("felis", "human");
 
 /** Animation timings, offset per cat so that two never move together. */
 export function catPeriods(seed: string) {

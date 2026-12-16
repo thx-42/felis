@@ -93,9 +93,14 @@ describe("agentAppearanceSchema", () => {
 });
 
 it("keeps the launch silhouette still when Felis blinks", () => {
+  expect(felisAppearance).toMatchObject({
+    style: "classic",
+    tone: "black",
+    mood: "happy",
+  });
   const awake = drawCat(felisAppearance);
   const closed = drawCat({ ...felisAppearance, mood: "asleep" });
   expect(closed.head).toEqual(awake.head);
   expect(closed.ear).toEqual(awake.ear);
-  expect(closed.pupils).not.toEqual(awake.pupils);
+  expect(closed.eyes).not.toEqual(awake.eyes);
 });

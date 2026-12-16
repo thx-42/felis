@@ -3826,7 +3826,6 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 
 ## Identité de Felis dans le studio de chats (complément à D-206)
 
-Le chat humain par défaut reste noir. Felis utilise le modèle minimaliste pervenche du
-studio, avec les yeux ouverts au repos pour que le clignement soit visible au démarrage.
-Le lanceur et le web partagent `felisAppearance`. Les icônes statiques reprennent les
-tracés de `drawCat(felisAppearance)` sur fond sombre ou clair.
+Le logo, le lanceur et les écrans web reprennent le chat noir classique et souriant
+de D-206, dessiné par le studio. Les icônes conservent le cadrage et les fonds tramés
+jour et nuit du logo d’origine. Seul le dessin du chat change.
