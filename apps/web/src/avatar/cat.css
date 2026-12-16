@@ -9,23 +9,32 @@
   animation: cat-blink var(--blink-period) var(--cat-delay) infinite;
 }
 
+/* The streaming message is on the right, until a closer target takes over. */
+.is-writing:not(.is-still) .cat-gaze {
+  --writing-x: 0.25px;
+}
+
+.cat-gaze {
+  transform: translate(
+    var(--gaze-x, var(--writing-x, 0px)),
+    var(--gaze-y, 0px)
+  );
+  transition: transform 90ms ease-out;
+}
+
 .cat-ear {
   animation: cat-twitch var(--ear-period) var(--cat-delay) infinite;
 }
 
-.is-writing .cat-gaze {
-  animation: cat-look var(--look-period) var(--cat-delay) steps(2) infinite
-    alternate;
-}
-
 @keyframes cat-blink {
   0%,
-  96%,
+  94%,
+  98%,
   100% {
     transform: scaleY(1);
   }
 
-  98% {
+  96% {
     transform: scaleY(0.1);
   }
 }
@@ -44,25 +53,21 @@
   }
 }
 
-@keyframes cat-look {
-  from {
-    transform: translateX(-0.25px);
-  }
-
-  to {
-    transform: translateX(0.25px);
-  }
-}
-
 .is-still .cat-eyes,
 .is-still .cat-ear {
   animation: none;
 }
 
+.is-still .cat-gaze {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cat-eyes,
   .cat-ear,
-  .is-writing .cat-gaze {
+  .cat-gaze {
     animation: none;
+    transition: none;
+    transform: none;
   }
 }

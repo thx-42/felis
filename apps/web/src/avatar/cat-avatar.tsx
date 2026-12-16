@@ -1,6 +1,7 @@
 import type { AgentAppearance } from "@felis/shared";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { type CatKind, catPeriods, defaultAppearance, drawCat } from "./cat.ts";
+import { trackGaze } from "./cat-gaze-interaction.ts";
 import type { Shape } from "./cat-shapes.ts";
 import "./cat.css";
 
@@ -37,10 +38,14 @@ export function CatAvatar({
   const own = appearance ?? defaultAppearance(seed, kind);
   const drawing = drawCat(mood === undefined ? own : { ...own, mood });
   const periods = catPeriods(seed);
+  const ref = useRef<SVGSVGElement>(null);
+  const active = !still && drawing.pupils.length > 0;
+  useEffect(() => {
+    if (active && ref.current) return trackGaze(ref.current, own.style);
+  }, [active, own.style]);
   const style = {
     "--blink-period": `${periods.blink}ms`,
     "--ear-period": `${periods.ear}ms`,
-    "--look-period": `${periods.look}ms`,
     "--cat-delay": `${periods.delay}ms`,
   } as CSSProperties;
 
@@ -49,6 +54,7 @@ export function CatAvatar({
       className={["cat", writing && "is-writing", still && "is-still"]
         .filter(Boolean)
         .join(" ")}
+      ref={ref}
       style={style}
       xmlns="http://www.w3.org/2000/svg"
       width={size}

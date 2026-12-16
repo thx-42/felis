@@ -196,7 +196,6 @@ export function catPeriods(seed: string) {
   return {
     blink: 3000 + (hash % 4001),
     ear: 8000 + ((hash >>> 8) % 5000),
-    look: 650 + (hash % 350),
     delay: -(hash % 7000),
   };
 }
