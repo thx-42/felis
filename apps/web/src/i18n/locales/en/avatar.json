@@ -109,18 +109,9 @@
   "studio": {
     "title": "My cat",
     "collection": "Collection",
-    "random": "Random",
     "undo": "Undo",
     "presets": "Presets",
-    "coat": "Coat",
-    "face": "Face",
-    "accessories": "Accessories",
     "coatColor": "Coat colour",
-    "eyeColor": "Eye colour",
-    "accessoryColor": "Accessory colour",
-    "head": "Head",
-    "eyewear": "Face",
-    "neck": "Neck",
     "back": "Back",
     "preset": {
       "biscuit": "Biscuit",
@@ -130,7 +121,8 @@
       "lilac": "Lilac",
       "mint": "Mint"
     },
-    "new": "New"
+    "new": "New",
+    "size": "{{size}} px"
   },
   "style": {
     "classic": "Classic",

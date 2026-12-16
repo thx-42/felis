@@ -20,7 +20,7 @@ function EditorTabs({ tab, onTab }: { tab: Tab; onTab: (tab: Tab) => void }) {
           className={cn(tab === name && "is-active")}
           onClick={() => onTab(name)}
         >
-          {t(`studio.${name}`)}
+          {name === "presets" ? t("studio.presets") : t(`groups.${name}`)}
         </button>
       ))}
     </fieldset>
@@ -44,18 +44,20 @@ function Preview({
       </div>
       <div className="cat-studio-size-previews">
         {[48, 32, 20].map((size) => (
-          <CatAvatar
-            key={size}
-            seed={seed}
-            kind={kind}
-            appearance={appearance}
-            size={size}
-            still
-          />
+          <figure key={size}>
+            <CatAvatar
+              seed={seed}
+              kind={kind}
+              appearance={appearance}
+              size={size}
+              still
+            />
+            <figcaption>{t("studio.size", { size })}</figcaption>
+          </figure>
         ))}
       </div>
       <Button type="button" variant="secondary" onClick={onRandom}>
-        {t("studio.random")}
+        {t("random")}
       </Button>
     </aside>
   );

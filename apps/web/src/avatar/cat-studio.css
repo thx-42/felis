@@ -159,8 +159,7 @@
   border: 0;
 }
 
-.cat-studio-fieldset legend,
-.cat-studio-collection-group h3 {
+.cat-studio-fieldset legend {
   padding: 0;
   margin-bottom: 8px;
   font-size: 14px;
@@ -232,4 +231,27 @@
     width: 118px;
     height: 118px;
   }
+}
+
+@media (min-height: 620px) {
+  @container (max-width: 719px) {
+    .cat-studio-preview {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+  }
+}
+.cat-studio button {
+  scroll-margin-block: 156px 96px;
+}
+.cat-studio-size-previews figure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.cat-studio-size-previews {
+  align-items: end;
 }

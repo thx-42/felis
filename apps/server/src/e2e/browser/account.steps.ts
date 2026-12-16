@@ -1,3 +1,4 @@
+import assert from "node:assert/strict";
 import type { Page } from "playwright";
 import { expect } from "vitest";
 import { runRecoveryLink } from "../harness.ts";
@@ -58,14 +59,47 @@ export async function dressesOwnCat(world: World): Promise<void> {
   await page.getByRole("link", { name: "Profil", exact: true }).click();
   await page.getByRole("link", { name: "Mon chat", exact: true }).click();
   const studio = page.locator(".cat-studio");
+  await studio.locator(".cat-studio-presets").waitFor();
+  await shot(page, "09-cat-presets");
   await button(studio, "Visage").click();
   expect(await studio.locator(".is-moods button").count()).toBe(10);
   await button(studio, "Neutre").click();
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await studio.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+    true,
+  );
+  await shot(page, "09-cat-mobile");
+  const hero = studio.locator(".cat-studio-hero svg");
+  const bounds = await hero.boundingBox();
+  assert(bounds);
+  await page.mouse.move(
+    bounds.x + bounds.width + 10,
+    bounds.y + bounds.height / 2,
+  );
+  await expect
+    .poll(async () => {
+      const style = await hero.getAttribute("style");
+      return Number.parseFloat(style?.split("--gaze-x:")[1] ?? "");
+    })
+    .toBeGreaterThan(0);
+  await page.mouse.move(0, 0);
+  await button(studio, "Modèles").click();
+  await button(studio, "Biscotte").click();
+  await shot(page, "09-cat-models-mobile");
+  await button(studio, "Visage").click();
+  if (desktop) await page.setViewportSize(desktop);
   await button(studio, "Minimaliste").click();
   await button(studio, "Bleu").click();
   await shot(page, "09-mascot");
   await button(studio, "Classique").click();
-  await button(studio, "Accessoires").click();
+  await button(studio, "Modèles").click();
+  await studio
+    .getByRole("button", { name: "Biscotte", pressed: true })
+    .waitFor();
+  await button(studio, "Collection").click();
+  expect(await studio.locator(".cat-studio-choice").count()).toBe(20);
+  await shot(page, "09-cat-collection");
   await button(studio, "Couronne").click();
   await shot(page, "09-my-cat");
   await saveChanges(page);

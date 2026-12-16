@@ -48,18 +48,21 @@ export function CatStudio(input: StudioProps) {
   return (
     <section className="cat-studio" aria-label={t("studio.title")}>
       <div className="cat-studio-top">
-        {!collection && (
+        {(!collection || minimal) && (
           <ModeSwitch style={appearance.style} onStyle={draft.switchStyle} />
         )}
         <StudioHeader
           minimal={minimal}
-          collection={collection}
+          collection={collection && !minimal}
           canUndo={draft.canUndo}
           onCollection={() => setCollection(!collection)}
-          onUndo={draft.undo}
+          onUndo={() => {
+            setCollection(false);
+            draft.undo();
+          }}
         />
       </div>
-      {collection ? (
+      {collection && !minimal ? (
         <Collection
           props={{
             ...props,

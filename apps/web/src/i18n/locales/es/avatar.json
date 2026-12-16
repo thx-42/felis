@@ -109,18 +109,9 @@
   "studio": {
     "title": "Mi gato",
     "collection": "Colección",
-    "random": "Al azar",
     "undo": "Deshacer",
     "presets": "Modelos",
-    "coat": "Pelaje",
-    "face": "Cara",
-    "accessories": "Accesorios",
     "coatColor": "Color del pelaje",
-    "eyeColor": "Color de ojos",
-    "accessoryColor": "Color de accesorios",
-    "head": "Cabeza",
-    "eyewear": "Cara",
-    "neck": "Cuello",
     "back": "Volver",
     "preset": {
       "biscuit": "Galleta",
@@ -130,7 +121,8 @@
       "lilac": "Lila",
       "mint": "Menta"
     },
-    "new": "Nuevo"
+    "new": "Nuevo",
+    "size": "{{size}} px"
   },
   "style": {
     "classic": "Clásico",

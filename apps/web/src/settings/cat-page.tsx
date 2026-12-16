@@ -49,21 +49,23 @@ function Studio({ profile }: { profile: Profile }) {
         appearance={draft}
         onChange={setDraft}
       />
-      <UnsavedBar
-        dirty={dirty}
-        saving={save.isPending}
-        error={save.isError ? errorText(save.error) : undefined}
-        onReset={() => {
-          save.reset();
-          setDraft(saved);
-        }}
-        onSave={() => save.mutate(draft)}
-      />
+      {/* Keep the mobile save bar in flow so it never covers the face choices. */}
+      <div className="md:contents">
+        <UnsavedBar
+          dirty={dirty}
+          saving={save.isPending}
+          error={save.isError ? errorText(save.error) : undefined}
+          onReset={() => {
+            save.reset();
+            setDraft(saved);
+          }}
+          onSave={() => save.mutate(draft)}
+        />
+      </div>
     </div>
   );
 }
 
-/** One's own cat, on a whole page: every choice at once (as Teo asked). */
 export function CatPage() {
   const { t } = useTranslation(["settings", "common"]);
   const profile = useMe().data?.user;

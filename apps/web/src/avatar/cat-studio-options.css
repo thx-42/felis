@@ -120,14 +120,6 @@
   background: var(--surface);
 }
 
-.cat-studio-collection-group {
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--surface);
-}
-
 @container (min-width: 720px) {
   .cat-studio-layout {
     grid-template-columns: minmax(190px, 0.72fr) minmax(0, 1.7fr);
@@ -146,10 +138,6 @@
 }
 
 @container (max-width: 420px) {
-  .cat-studio-header h2 {
-    font-size: 16px;
-  }
-
   .cat-studio-header-actions {
     gap: 0;
   }
@@ -218,5 +206,15 @@
   .cat-studio-options.is-moods button {
     font-size: 10px;
     padding-inline: 1px;
+  }
+}
+
+@container (min-width: 720px) {
+  .cat-studio-swatches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .cat-studio-swatch > svg {
+    width: 64px;
+    height: 64px;
   }
 }

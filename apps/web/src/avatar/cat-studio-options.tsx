@@ -75,6 +75,7 @@ export function TraitChoices({
               key={value}
               type="button"
               className={cn("cat-studio-choice", selected && "is-selected")}
+              aria-label={names[value]}
               aria-pressed={selected}
               onClick={() => onChange(next)}
             >

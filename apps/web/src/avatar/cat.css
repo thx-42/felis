@@ -10,7 +10,7 @@
 }
 
 /* The streaming message is on the right, until a closer target takes over. */
-.is-writing:not(.is-still) .cat-gaze {
+:where(.is-writing:not(.is-still)) .cat-gaze {
   --writing-x: 0.25px;
 }
 

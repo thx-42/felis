@@ -109,18 +109,9 @@
   "studio": {
     "title": "我的猫",
     "collection": "收藏",
-    "random": "随机",
     "undo": "撤销",
     "presets": "预设",
-    "coat": "毛色",
-    "face": "脸部",
-    "accessories": "配饰",
     "coatColor": "毛色",
-    "eyeColor": "眼睛颜色",
-    "accessoryColor": "配饰颜色",
-    "head": "头部",
-    "eyewear": "脸部",
-    "neck": "颈部",
     "back": "返回",
     "preset": {
       "biscuit": "饼干",
@@ -130,7 +121,8 @@
       "lilac": "丁香",
       "mint": "薄荷"
     },
-    "new": "新增"
+    "new": "新增",
+    "size": "{{size}} 像素"
   },
   "style": {
     "classic": "经典",

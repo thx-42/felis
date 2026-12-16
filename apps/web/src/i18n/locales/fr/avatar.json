@@ -109,18 +109,9 @@
   "studio": {
     "title": "Mon chat",
     "collection": "Collection",
-    "random": "Au hasard",
     "undo": "Annuler",
     "presets": "Modèles",
-    "coat": "Pelage",
-    "face": "Visage",
-    "accessories": "Accessoires",
     "coatColor": "Couleur du pelage",
-    "eyeColor": "Couleur des yeux",
-    "accessoryColor": "Couleur des accessoires",
-    "head": "Tête",
-    "eyewear": "Visage",
-    "neck": "Cou",
     "back": "Retour",
     "preset": {
       "biscuit": "Biscotte",
@@ -130,7 +121,8 @@
       "lilac": "Lilas",
       "mint": "Menthe"
     },
-    "new": "Nouveauté"
+    "new": "Nouveauté",
+    "size": "{{size}} px"
   },
   "style": {
     "classic": "Classique",

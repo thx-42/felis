@@ -109,18 +109,9 @@
   "studio": {
     "title": "Meine Katze",
     "collection": "Kollektion",
-    "random": "Zufall",
     "undo": "Rückgängig",
     "presets": "Vorlagen",
-    "coat": "Fell",
-    "face": "Gesicht",
-    "accessories": "Accessoires",
     "coatColor": "Fellfarbe",
-    "eyeColor": "Augenfarbe",
-    "accessoryColor": "Accessoirefarbe",
-    "head": "Kopf",
-    "eyewear": "Gesicht",
-    "neck": "Hals",
     "back": "Zurück",
     "preset": {
       "biscuit": "Keks",
@@ -130,7 +121,8 @@
       "lilac": "Flieder",
       "mint": "Minze"
     },
-    "new": "Neu"
+    "new": "Neu",
+    "size": "{{size}} px"
   },
   "style": {
     "classic": "Klassisch",

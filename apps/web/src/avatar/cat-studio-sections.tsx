@@ -53,7 +53,7 @@ function FaceOptions({ props }: { props: StudioProps }) {
       <PaletteChoices
         {...props}
         trait="eyes"
-        label={t("studio.eyeColor")}
+        label={t("traits.eyes.label")}
         value={props.appearance.eyes}
         colors={studioOptions.eyes.map((value) => ({
           label: t(`traits.eyes.values.${value}`),
@@ -80,7 +80,7 @@ function AccessoryOptions({ props }: { props: StudioProps }) {
             aria-pressed={part === trait}
             onClick={() => setPart(trait)}
           >
-            {t(`studio.${trait === "face" ? "eyewear" : trait}`)}
+            {t(`traits.${trait}.label`)}
           </button>
         ))}
       </div>
@@ -88,7 +88,7 @@ function AccessoryOptions({ props }: { props: StudioProps }) {
       <PaletteChoices
         {...props}
         trait="accent"
-        label={t("studio.accessoryColor")}
+        label={t("accessoryColor")}
         value={props.appearance.accent}
         colors={catPalette.map(({ color, hue }) => ({
           label: t(`colors.${color}`),
@@ -111,6 +111,7 @@ function Presets({ props }: { props: StudioProps }) {
       {catPresets.map(({ name, appearance }) => (
         <button
           key={name}
+          aria-label={names[name]}
           type="button"
           className={cn(
             "cat-studio-choice",
