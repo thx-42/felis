@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { applyProfile } from "../agents/apply-profile.ts";
 import { giveBirth } from "../agents/birth.ts";
 import { discardNewborn } from "../agents/discard.ts";
+import { offerFirstWorkspace } from "../agents/first-workspace.ts";
 import type { Database } from "../db/database.ts";
 import type { RunService } from "../runs/service.ts";
 import { agentDetail } from "./agents.ts";
@@ -45,10 +46,16 @@ export function identityRoutes(
       jsonBody(applyProfileSchema),
       async (context) => {
         const agentId = context.req.param("id");
+        const input = context.req.valid("json");
         const applied = await applyProfile(db, dataDir, {
           userId: context.var.userId,
           agentId,
-          ...context.req.valid("json"),
+          ...input,
+        });
+        offerFirstWorkspace(db, {
+          userId: context.var.userId,
+          agentId,
+          messageId: input.messageId,
         });
         // The first agent introduces itself in #general once it has a name.
         for (const threadId of applied.threadsToGreet) runs.respond(threadId);
