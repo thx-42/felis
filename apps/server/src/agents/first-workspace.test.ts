@@ -6,6 +6,8 @@ import {
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
+import { insertThread } from "../chat/branch.ts";
+import { postMessage } from "../chat/post-message.ts";
 import { newId } from "../db/id.ts";
 import { member, provider } from "../db/schema.ts";
 import { toolModel } from "../runs/testing.ts";
@@ -130,6 +132,49 @@ test("does not offer it again when another profile is applied", async () => {
   expect(again.status).toBe(200);
   await server.runs.idle();
 
+  expect(workspaceCards(await messages(threadId))).toHaveLength(1);
+});
+
+test("does not offer again when a non-nascent profile is edited in a new thread", async () => {
+  const { spaceId, agentId, threadId, messageId, card } =
+    await bornPersonalAgent();
+  const first = await apply(agentId, {
+    name: proposal.name,
+    handle: proposal.handle,
+    appearance: card.appearance,
+    messageId,
+  });
+  expect(first.status).toBe(200);
+  await server.runs.idle();
+  expect(workspaceCards(await messages(threadId))).toHaveLength(1);
+
+  // The agent writes in a fresh thread, where no workspace card exists.
+  const authorId =
+    server.db
+      .select({ id: member.id })
+      .from(member)
+      .where(and(eq(member.workspaceId, spaceId), eq(member.agentId, agentId)))
+      .get()?.id ?? "";
+  const fresh = insertThread(server.db, threadId, {
+    memberId: authorId,
+    title: "Nouveau fil",
+  });
+  postMessage(server.db, {
+    threadId: fresh.id,
+    authorMemberId: authorId,
+    bodyMd: "Une note ailleurs.",
+  });
+
+  // Editing the now non-nascent profile must not re-offer a workspace.
+  const again = await apply(agentId, {
+    name: "Pixel",
+    handle: proposal.handle,
+    appearance: card.appearance,
+  });
+  expect(again.status).toBe(200);
+  await server.runs.idle();
+
+  expect(workspaceCards(await messages(fresh.id))).toEqual([]);
   expect(workspaceCards(await messages(threadId))).toHaveLength(1);
 });
 

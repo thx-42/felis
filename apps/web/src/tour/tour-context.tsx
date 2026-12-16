@@ -65,6 +65,17 @@ function privateRoute(
   };
 }
 
+/** Whether the current path is a private conversation with an agent. */
+function isDmThread(pathname: string, dms: readonly Dm[]): boolean {
+  const route = threadRoute(pathname);
+  if (route === undefined) return false;
+  return dms.some(
+    (dm) =>
+      dm.workspaceId === route.workspaceId &&
+      dm.threads.some((thread) => thread.id === route.threadId),
+  );
+}
+
 function useAutoStart(
   running: boolean,
   ready: boolean,
@@ -85,6 +96,7 @@ function useTourNavigation(
   step: TourStep | undefined,
   startRoute: StartRoute | undefined,
   workspaceId: string | undefined,
+  dms: readonly Dm[],
 ): void {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -95,11 +107,8 @@ function useTourNavigation(
     if (!running || view === undefined) return;
     if (view === "workspace") {
       if (workspaceId === undefined) return;
-      const atStart =
-        startRoute !== undefined &&
-        pathname === `/w/${startRoute.workspaceId}/t/${startRoute.threadId}`;
       const inside =
-        !atStart &&
+        !isDmThread(pathname, dms) &&
         (pathname === `/w/${workspaceId}` ||
           pathname.startsWith(`/w/${workspaceId}/`));
       if (!inside) {
@@ -115,7 +124,7 @@ function useTourNavigation(
         params: startRoute,
       });
     }
-  }, [navigate, pathname, running, startRoute, view, workspaceId]);
+  }, [dms, navigate, pathname, running, startRoute, view, workspaceId]);
 }
 
 function useTourStart(
@@ -172,7 +181,7 @@ export function TourProvider({ children }: { children: ReactNode }) {
   );
   const step = tour.running ? steps[tour.stepIndex] : undefined;
   useAutoStart(tour.running, me.data !== undefined, pathname, tour.begin);
-  useTourNavigation(tour.running, step, tour.startRoute, workspaceId);
+  useTourNavigation(tour.running, step, tour.startRoute, workspaceId, dms);
   const finish = () => {
     const returns = step?.view === "workspace";
     tour.stop();

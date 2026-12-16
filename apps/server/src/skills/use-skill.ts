@@ -48,7 +48,9 @@ export async function workspaceSkills(where: Where): Promise<SkillSummary[]> {
   const builtin = await builtinSkills(locale);
   if (where.dataDir === undefined) return builtin;
   const workspace = await listSkills(where.dataDir, where.workspaceId);
-  return [...builtin, ...workspace];
+  // A workspace with its own skills/felis/ folder must not shadow the builtin.
+  const own = workspace.filter((skill) => !isBuiltinSkill(skill.name));
+  return [...builtin, ...own];
 }
 
 /** What the agent reads in its instructions: names and descriptions only. */

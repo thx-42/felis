@@ -15,17 +15,19 @@ import { createSignedInApp } from "./testing.ts";
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 let messageId: string;
 let sourceProviderId: string;
+let authorMemberId: string;
+let threadId: string;
 
 beforeEach(async () => {
   server = await createSignedInApp();
   const { ws, agentId } = await workspaceWithMoka(server);
-  const authorMemberId =
+  authorMemberId =
     server.db
       .select({ id: member.id })
       .from(member)
       .where(eq(member.agentId, agentId))
       .get()?.id ?? "";
-  const threadId =
+  threadId =
     server.db
       .select({ id: thread.id })
       .from(thread)
@@ -98,7 +100,11 @@ test("creating a workspace from a card opens it and lends personal providers", a
     .where(eq(provider.workspaceId, created.id))
     .get();
   expect(lent?.lentFromId).toBe(sourceProviderId);
-  expect(outcome()).toEqual({ kind: "created", workspaceId: created.id });
+  expect(outcome()).toEqual({
+    kind: "created",
+    workspaceId: created.id,
+    name: "Atelier",
+  });
 
   const again = await answer(createBody);
   expect(again.status).toBe(409);
@@ -110,4 +116,32 @@ test("declining a workspace card records the refusal", async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({});
   expect(outcome()).toEqual({ kind: "declined" });
+});
+
+test("a third party who cannot write in the thread is rejected", async () => {
+  const other = await server.signInSecondAccount();
+  const response = await other.post(`/api/workspace-cards/${messageId}`, {
+    choice: "decline",
+  });
+  expect(response.status).toBe(404);
+});
+
+test("an unknown message answers 404", async () => {
+  const response = await server.browser.post("/api/workspace-cards/missing", {
+    choice: "decline",
+  });
+  expect(response.status).toBe(404);
+});
+
+test("a message that is not a workspace card answers 404", async () => {
+  const plain = postMessage(server.db, {
+    threadId,
+    authorMemberId,
+    bodyMd: "Une simple note.",
+  });
+  const response = await server.browser.post(
+    `/api/workspace-cards/${plain.id}`,
+    { choice: "decline" },
+  );
+  expect(response.status).toBe(404);
 });

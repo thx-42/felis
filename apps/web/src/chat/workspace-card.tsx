@@ -63,13 +63,14 @@ function Done({ outcome, name }: { outcome: Outcome; name: string }) {
       </p>
     );
   }
+  const createdName = outcome.name ?? name;
   return (
     <p
       role="status"
       className="t2 mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px]"
     >
       <LineIcon d={icons.check} className="size-4 flex-none" />
-      <span>{t("workspaceCard.created", { name })}</span>
+      <span>{t("workspaceCard.created", { name: createdName })}</span>
       <Link
         to="/w/$workspaceId"
         params={{ workspaceId: outcome.workspaceId }}
@@ -225,15 +226,15 @@ function CreateForm({
 export function WorkspaceCardView({ card, messageId, onAnswered }: Props) {
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
-  const [outcome, setOutcome] = useState<Outcome | undefined>(card.outcome);
-  const [createdName, setCreatedName] = useState(card.name);
+  const [outcome, setOutcome] = useState<Outcome | undefined>(undefined);
+  const currentOutcome = outcome ?? card.outcome;
   const answered = (next: Outcome) => {
     setOutcome(next);
     onAnswered?.(next);
   };
   const decline = useDecline(messageId, () => answered({ kind: "declined" }));
-  if (outcome !== undefined) {
-    return <Done outcome={outcome} name={createdName} />;
+  if (currentOutcome !== undefined) {
+    return <Done outcome={currentOutcome} name={card.name} />;
   }
   return (
     <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
@@ -246,8 +247,11 @@ export function WorkspaceCardView({ card, messageId, onAnswered }: Props) {
           messageId={messageId}
           decline={decline}
           onCreated={(workspace) => {
-            setCreatedName(workspace.name);
-            answered({ kind: "created", workspaceId: workspace.id });
+            answered({
+              kind: "created",
+              workspaceId: workspace.id,
+              name: workspace.name,
+            });
           }}
         />
       ) : (

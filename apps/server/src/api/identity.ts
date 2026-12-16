@@ -52,11 +52,13 @@ export function identityRoutes(
           agentId,
           ...input,
         });
-        offerFirstWorkspace(db, {
-          userId: context.var.userId,
-          agentId,
-          messageId: input.messageId,
-        });
+        if (applied.wasNascent) {
+          offerFirstWorkspace(db, {
+            userId: context.var.userId,
+            agentId,
+            messageId: input.messageId,
+          });
+        }
         // The first agent introduces itself in #general once it has a name.
         for (const threadId of applied.threadsToGreet) runs.respond(threadId);
         return context.json(await agentDetail(db, context.var.userId, agentId));

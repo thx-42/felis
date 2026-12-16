@@ -64,6 +64,7 @@ export function workspaceCardRoutes({ db }: Deps) {
       recordOutcome(db, row.id, card, {
         kind: "created",
         workspaceId: workspace.id,
+        name: workspace.name,
       });
       return context.json({ workspace }, 201);
     },

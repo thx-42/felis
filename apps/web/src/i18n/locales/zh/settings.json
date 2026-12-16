@@ -528,7 +528,7 @@
     },
     "listen": {
       "title": "朗读",
-      "mac": "设备 语音",
+      "mac": "设备语音",
       "macLine": "这台设备上已安装的语音",
       "supertonic": "Supertonic 3",
       "supertonicLine": "自然语音 · 31 种语言 · OpenRAIL-M 许可证",

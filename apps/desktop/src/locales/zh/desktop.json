@@ -6,7 +6,7 @@
     "reconnecting": "正在重新连接 {{host}}",
     "reconnectingLocal": "正在重新连接这台设备上的 Felis",
     "ready": "就绪",
-    "startingLocal": "正在此 设备 上启动 Felis",
+    "startingLocal": "正在此设备上启动 Felis",
     "account": "正在准备你的账户",
     "downloading": "正在下载 Felis · 已完成 {{done}}/{{total}} MB",
     "downloadingNoSize": "正在下载 Felis · 已完成 {{done}} MB",

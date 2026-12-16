@@ -9,7 +9,12 @@ export const workspaceCardSchema = z.object({
   /** Set once the human chose. */
   outcome: z
     .discriminatedUnion("kind", [
-      z.object({ kind: z.literal("created"), workspaceId: z.string() }),
+      z.object({
+        kind: z.literal("created"),
+        workspaceId: z.string(),
+        /** The name the human kept or typed; absent on cards answered before. */
+        name: z.string().trim().min(1).max(64).optional(),
+      }),
       z.object({ kind: z.literal("declined") }),
     ])
     .optional(),
