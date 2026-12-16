@@ -214,3 +214,40 @@ test("offers it too when the profile is filled in by hand", async () => {
 
   expect(workspaceCards(await messages(threadId))).toHaveLength(1);
 });
+
+test("says nothing for a second personal agent even without a shared workspace", async () => {
+  const first = await bornPersonalAgent();
+  expect(
+    (
+      await apply(first.agentId, {
+        name: proposal.name,
+        handle: proposal.handle,
+        appearance: first.card.appearance,
+        messageId: first.messageId,
+      })
+    ).status,
+  ).toBe(200);
+  await server.runs.idle();
+  expect(workspaceCards(await messages(first.threadId))).toHaveLength(1);
+
+  const response = await server.browser.post(
+    `/api/workspaces/${first.spaceId}/agents/birth`,
+    { personal: true, provider: "deepseek", model: "deepseek-chat" },
+  );
+  expect(response.status).toBe(201);
+  const second = birthResponseSchema.parse(await response.json());
+  await server.runs.idle();
+  const [message] = (await messages(second.threadId)).messages;
+  if (message?.card?.kind !== "profile") throw new Error("no proposal");
+
+  const applied = await apply(second.agentId, {
+    name: "Pixel",
+    handle: "pixel",
+    appearance: message.card.appearance,
+    messageId: message.id,
+  });
+  expect(applied.status).toBe(200);
+  await server.runs.idle();
+
+  expect(workspaceCards(await messages(second.threadId))).toEqual([]);
+});

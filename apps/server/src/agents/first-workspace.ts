@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, ne } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
@@ -52,6 +52,20 @@ function placeOfLastWord(
     .get();
 }
 
+function hasOtherPersonalAgent(
+  db: Database,
+  userId: string,
+  agentId: string,
+): boolean {
+  return (
+    db
+      .select({ id: agent.id })
+      .from(agent)
+      .where(and(eq(agent.ownerUserId, userId), ne(agent.id, agentId)))
+      .get() !== undefined
+  );
+}
+
 function hasWorkspaceCard(db: Database, threadId: string): boolean {
   return db
     .select({ card: message.card })
@@ -73,6 +87,7 @@ export function offerFirstWorkspace(db: Database, input: Input): void {
     .get();
   if (!row) throw new AppError("NOT_FOUND", "agents:errors.agentNotFound");
   if (row.ownerUserId !== input.userId) return;
+  if (hasOtherPersonalAgent(db, input.userId, input.agentId)) return;
   if (sharedWorkspaces(db, input.userId).length > 0) return;
 
   const place =

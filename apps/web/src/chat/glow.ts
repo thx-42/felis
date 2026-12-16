@@ -32,6 +32,9 @@ export function glowWhenShown(place: Place, root: ParentNode = document): void {
     observer.disconnect();
     shine(element);
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(root === document ? document.body : root, {
+    childList: true,
+    subtree: true,
+  });
   window.setTimeout(() => observer.disconnect(), waitMs);
 }

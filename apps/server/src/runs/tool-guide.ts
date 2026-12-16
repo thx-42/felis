@@ -133,8 +133,12 @@ function workspaceAsText(card: WorkspaceCard, locale: Locale): string {
       : card.outcome?.kind === "declined"
         ? translate(locale, "runs:guide.card.workspaceDeclined")
         : "";
+  const name =
+    card.outcome?.kind === "created" && card.outcome.name
+      ? card.outcome.name
+      : card.name;
   return translate(locale, "runs:guide.card.workspace", {
-    name: card.name,
+    name,
     outcome,
   });
 }

@@ -3834,8 +3834,8 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   déplacés. La carte garde le choix (`outcome` : créé ou refusé) ; une seconde réponse est refusée (409).
 - **Cartes de lieu** : outil `show_place({ place })`, `place` pris dans une liste fermée (schéma zod partagé :
   onglets des paramètres du compte et du workspace, pages du workspace). Le front traduit le lieu en route ; un lieu
-  hors des droits de la personne s'affiche grisé avec la raison. Pas d'URL libre : un modèle ne peut pas fabriquer un
-  lien.
+  de workspace s'affiche grisé lorsqu'aucun workspace n'existe (les droits restent vérifiés par l'écran ouvert). Pas
+  d'URL libre : un modèle ne peut pas fabriquer un lien.
 - **Visite** : entièrement côté front, étapes fixes dont les textes sont dans le catalogue `onboarding` (gratuit,
   instantané, identique pour tous). Les éléments visés portent `data-tour="<étape>"`. La bulle est un
   `@radix-ui/react-popover` ancré sur l'élément (placement et collisions gérés par Radix, déjà employé pour les menus),

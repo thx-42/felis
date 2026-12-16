@@ -20,10 +20,7 @@ import { type Retry, RunMessage } from "./run-message.tsx";
 import { RunNotice } from "./run-notice.tsx";
 import { type ThreadItem, toolItems } from "./tool-items.tsx";
 
-export type CardActions = Pick<
-  CardContext,
-  "onApplied" | "workspaceId" | "onAnswered"
-> & {
+export type CardActions = Pick<CardContext, "onApplied" | "workspaceId"> & {
   /** The hand-over still waiting, answered from its message. */
   handover?: {
     messageId: string;
@@ -34,7 +31,6 @@ export type CardActions = Pick<
 const noCards: CardActions = {
   onApplied: () => undefined,
   workspaceId: undefined,
-  onAnswered: undefined,
 };
 
 function Body({ message }: { message: Message }) {

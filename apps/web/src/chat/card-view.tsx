@@ -1,4 +1,4 @@
-import type { Card, HandoverOutcome, WorkspaceCard } from "@felis/shared";
+import type { Card, HandoverOutcome } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
@@ -13,8 +13,6 @@ import { QuestionBlock } from "./question-block.tsx";
 import { UiCardView } from "./ui-card.tsx";
 import { WorkspaceCardView } from "./workspace-card.tsx";
 
-export type WorkspaceOutcome = NonNullable<WorkspaceCard["outcome"]>;
-
 export type CardContext = {
   agentId: string | undefined;
   /** Absent where a card cannot be answered. */
@@ -26,7 +24,6 @@ export type CardContext = {
   currentHandle: string;
   messageId: string;
   onApplied: () => void;
-  onAnswered: ((outcome: WorkspaceOutcome) => void) | undefined;
 };
 
 function Handover({
@@ -134,13 +131,7 @@ export function CardView({
     return <WorkflowCardView card={card} workspaceId={context.workspaceId} />;
   }
   if (card.kind === "workspace") {
-    return (
-      <WorkspaceCardView
-        card={card}
-        messageId={context.messageId}
-        onAnswered={context.onAnswered}
-      />
-    );
+    return <WorkspaceCardView card={card} messageId={context.messageId} />;
   }
   return <ProfileProposal card={card} context={context} />;
 }

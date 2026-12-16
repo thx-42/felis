@@ -25,7 +25,6 @@ type Outcome = NonNullable<WorkspaceCard["outcome"]>;
 type Props = {
   card: WorkspaceCard;
   messageId: string;
-  onAnswered?: ((outcome: Outcome) => void) | undefined;
 };
 
 const createResponseSchema = z.object({ workspace: workspaceSchema });
@@ -223,16 +222,12 @@ function CreateForm({
 }
 
 /** A workspace an agent proposes; the form opens in the card itself (D-259). */
-export function WorkspaceCardView({ card, messageId, onAnswered }: Props) {
+export function WorkspaceCardView({ card, messageId }: Props) {
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | undefined>(undefined);
   const currentOutcome = outcome ?? card.outcome;
-  const answered = (next: Outcome) => {
-    setOutcome(next);
-    onAnswered?.(next);
-  };
-  const decline = useDecline(messageId, () => answered({ kind: "declined" }));
+  const decline = useDecline(messageId, () => setOutcome({ kind: "declined" }));
   if (currentOutcome !== undefined) {
     return <Done outcome={currentOutcome} name={card.name} />;
   }
@@ -247,7 +242,7 @@ export function WorkspaceCardView({ card, messageId, onAnswered }: Props) {
           messageId={messageId}
           decline={decline}
           onCreated={(workspace) => {
-            answered({
+            setOutcome({
               kind: "created",
               workspaceId: workspace.id,
               name: workspace.name,

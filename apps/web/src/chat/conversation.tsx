@@ -2,7 +2,6 @@ import type {
   HandoverOutcome,
   SidebarMember,
   ThreadState,
-  WorkspaceCard,
 } from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -160,7 +159,6 @@ function ConversationBody({
   around,
   actions,
   onApplied = () => undefined,
-  onAnswered,
   skippable = true,
   headless = false,
   composerTools,
@@ -189,8 +187,6 @@ function ConversationBody({
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
-  /** After a workspace card was answered, once the server accepted it. */
-  onAnswered?: (outcome: NonNullable<WorkspaceCard["outcome"]>) => void;
   /** Files and message menus; none during an agent's birth. */
   skippable?: boolean;
   /** No title bar: the column it sits in already names it. */
@@ -252,7 +248,7 @@ function ConversationBody({
               members={members}
               thread={thread}
               runAction={runAction}
-              cards={{ onApplied, workspaceId, onAnswered }}
+              cards={{ onApplied, workspaceId }}
             />
           </ThreadContexts>
         </div>
