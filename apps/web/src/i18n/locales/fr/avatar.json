@@ -75,7 +75,11 @@
         "top_hat": "Haut-de-forme",
         "crown": "Couronne",
         "headband": "Bandeau",
-        "flower": "Fleur"
+        "flower": "Fleur",
+        "beanie": "Bonnet",
+        "beret": "Béret",
+        "halo": "Auréole",
+        "cap": "Casquette"
       }
     },
     "face": {
@@ -84,7 +88,10 @@
         "none": "Rien",
         "glasses": "Lunettes",
         "sunglasses": "Soleil",
-        "monocle": "Monocle"
+        "monocle": "Monocle",
+        "hearts": "Cœurs",
+        "headset": "Casque",
+        "eyepatch": "Cache-œil"
       }
     },
     "neck": {
@@ -92,7 +99,10 @@
       "values": {
         "none": "Rien",
         "bowtie": "Nœud",
-        "collar": "Collier"
+        "collar": "Collier",
+        "scarf": "Écharpe",
+        "bandana": "Bandana",
+        "tie": "Cravate"
       }
     }
   }

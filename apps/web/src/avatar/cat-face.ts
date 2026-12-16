@@ -1,164 +1,133 @@
 import type { AgentAppearance } from "@felis/shared";
-import type { CatColors } from "./cat.ts";
-import { type Box, box, mirrored, type Shape } from "./cat-shapes.ts";
+import { type Box, box, mirrored, type Shape, soft } from "./cat-shapes.ts";
 
 type Mood = AgentAppearance["mood"];
-
-const irises: Record<AgentAppearance["eyes"], string | undefined> = {
-  dark: undefined,
-  amber: "oklch(.8 .16 80)",
-  green: "oklch(.78 .19 140)",
-  blue: "oklch(.74 .14 240)",
-  copper: "oklch(.66 .17 40)",
-  violet: "oklch(.7 .18 300)",
+const iris: Record<AgentAppearance["eyes"], string> = {
+  dark: "#524840",
+  amber: "#ffb347",
+  green: "#67b89e",
+  blue: "#86cfff",
+  violet: "#ba8bee",
+  copper: "#df7440",
 };
-const logoAmber = "#ffb347";
-const glint = "#fff3d6";
-
-// Every mouth hangs from a stem under the nose; the nose and the mouth form one block.
-const stem: Box = [7.75, 9.5, 0.5, 0.5];
+const smile: Box[] = [
+  [15.5, 19, 1, 2],
+  ...mirrored([
+    [13, 20, 3, 1],
+    [12, 19, 1, 1],
+  ]),
+];
+const frown: Box[] = [[14, 20, 4, 1], ...mirrored([[13, 21, 1, 1]])];
 const mouths: Record<Mood, Box[]> = {
-  neutral: [stem, [6.5, 10, 3, 0.5]],
-  happy: [
-    stem,
-    ...mirrored([
-      [6, 9.5, 0.5, 0.5],
-      [6.5, 10, 1.25, 0.5],
-    ]),
-  ],
+  neutral: smile,
+  happy: smile,
+  wink: smile,
   laughing: [
-    [6.5, 9.5, 3, 0.5],
-    [7, 10, 2, 1],
+    [13, 19, 6, 2],
+    [14, 21, 4, 1],
   ],
-  wink: [
-    stem,
-    ...mirrored([
-      [6, 9.5, 0.5, 0.5],
-      [6.5, 10, 1.25, 0.5],
-    ]),
-  ],
-  sad: [stem, [7, 10, 2, 0.5], ...mirrored([[6.5, 10.5, 0.5, 0.5]])],
-  puzzled: [stem, [6.5, 10.5, 1.5, 0.5], [8, 10, 1.5, 0.5]],
-  focused: [stem, [7.25, 10, 1.5, 0.5]],
-  grumpy: [stem, [7, 10, 2, 0.5], ...mirrored([[6.5, 10.5, 0.5, 0.5]])],
-  surprised: [[7.5, 10, 1, 1]],
-  asleep: [stem, [7.5, 10, 1, 0.5]],
-};
-
-/** An open eye: top, height and where the pupil looks (-1 to 1 on each axis). */
-type Gaze = { y: number; height: number; look: [number, number] };
-const gazes: Partial<Record<Mood, Gaze>> = {
-  neutral: { y: 5.5, height: 3, look: [0, 0] },
-  wink: { y: 5.5, height: 3, look: [0, 0] },
-  sad: { y: 5.5, height: 3, look: [0, 1] },
-  puzzled: { y: 5.5, height: 3, look: [1, -1] },
-  focused: { y: 6, height: 2.5, look: [0, 1] },
-  grumpy: { y: 6.5, height: 2, look: [0, 0] },
-  surprised: { y: 5, height: 3.5, look: [0, 0] },
-};
-
-const brows: Partial<Record<Mood, Box[]>> = {
-  sad: [
-    [3.5, 4.5, 0.5, 0.5],
-    [4, 4, 1.5, 0.5],
-    [12, 4.5, 0.5, 0.5],
-    [10.5, 4, 1.5, 0.5],
-  ],
+  sad: frown,
+  grumpy: frown,
+  focused: [[15, 19, 2, 1]],
+  asleep: [[15, 19, 2, 1]],
   puzzled: [
-    [3.5, 3.5, 2.5, 0.5],
-    [10, 4, 2.5, 0.5],
+    [14, 20, 3, 1],
+    [17, 19, 2, 1],
   ],
-  focused: [
-    [3.5, 5, 3, 0.5],
-    [9.5, 5, 3, 0.5],
-  ],
-  grumpy: [
-    [3.5, 5, 1, 0.5],
-    [4.5, 5.5, 2, 0.5],
-    [11.5, 5, 1, 0.5],
-    [9.5, 5.5, 2, 0.5],
-  ],
+  surprised: soft(14, 19, 4, 4),
 };
-
-const eyeWidth = 3;
-const pupilSize = 2;
-const eyeLeft = 3.5;
-const eyeRight = 9.5;
-
-function openEye(
-  x: number,
-  gaze: Gaze,
-  iris: string,
-  colors: CatColors,
-): { eye: Shape; pupil: Shape[] } {
-  const { y, height, look } = gaze;
-  const pupilHeight = Math.min(pupilSize, height - 1);
-  const px = x + (eyeWidth - pupilSize) / 2 + look[0] * 0.25;
-  const py = y + (height - pupilHeight) / 2 + look[1] * 0.25;
+const brows: Partial<Record<Mood, Box[]>> = {
+  sad: mirrored([
+    [8, 9, 2.5, 1],
+    [10.5, 8, 2.5, 1],
+  ]),
+  puzzled: [
+    [8, 8, 5, 1],
+    [19, 10, 5, 1],
+  ],
+  focused: mirrored([[7.5, 10, 6, 1]]),
+  grumpy: mirrored([
+    [8, 10, 2.5, 1],
+    [10.5, 11, 2.5, 1],
+  ]),
+};
+function closedEye(mood: Mood, x: number): Box[] | undefined {
+  if (mood === "asleep")
+    return [
+      [x - 2, 15, 4, 1],
+      [x - 3, 14, 1, 1],
+      [x + 2, 14, 1, 1],
+    ];
+  if (mood === "happy" || mood === "laughing" || (mood === "wink" && x > 16)) {
+    return [
+      [x - 3, 14, 2, 2],
+      [x - 1, 13, 2, 2],
+      [x + 1, 14, 2, 2],
+    ];
+  }
+  return undefined;
+}
+export function minimalEyes(mood: Mood, fill: string) {
+  return [10.5, 21.5].map((x) =>
+    box(fill, closedEye(mood, x) ?? soft(x - 2, 10, 4, 8)),
+  );
+}
+function eyeTop(mood: Mood, x: number) {
+  switch (mood) {
+    case "puzzled":
+      return x < 16 ? 10 : 12;
+    case "focused":
+      return 12;
+    case "surprised":
+      return 9.5;
+    case "sad":
+      return 11;
+    case "grumpy":
+      return 13;
+    default:
+      return 10.5;
+  }
+}
+function openEye(x: number, mood: Mood, fill: string) {
+  const y = eyeTop(mood, x);
+  const width = mood === "surprised" ? 6 : 5;
+  const left = x - width / 2;
+  const top = y + (mood === "sad" ? 1.25 : 0.875);
+  const height = 16.375 - top;
+  const glints: Box[] = [[left + 1, top + 0.375, 1.25, 1.25]];
+  if (height > 3.5) glints.push([left + width - 2.25, 15, 0.75, 0.75]);
   return {
-    eye: box(iris, [[x, y, eyeWidth, height]]),
-    pupil: [
-      box(colors.ink, [[px, py, pupilSize, pupilHeight]]),
-      box(glint, [[px, py, 0.5, 0.5]]),
+    eye: box(fill, soft(left, y, width, 17 - y)),
+    pupils: [
+      box("#100e10", soft(left + 0.75, top, width - 1.5, height)),
+      box("#fffdf2", glints),
     ],
   };
 }
-
-function smilingEye(x: number, fill: string): Shape {
-  return box(fill, [
-    [x - 0.5, 7, 1, 1],
-    [x + 0.5, 6, 1, 1],
-    [x + 1.5, 7, 1, 1],
-  ]);
-}
-
-function closedEye(x: number, fill: string): Shape {
-  return box(fill, [
-    [x - 0.5, 7, 0.5, 0.5],
-    [x, 7.5, 2, 0.5],
-    [x + 2, 7, 0.5, 0.5],
-  ]);
-}
-
-function eyesOf(look: AgentAppearance, colors: CatColors) {
-  const lid = look.tone === "black" ? logoAmber : colors.ink;
-  // Dark eyes would vanish in the siamese mask: they turn blue there.
-  const fallback =
-    look.tone === "black"
-      ? logoAmber
-      : look.tone === "siamese"
-        ? irises.blue
-        : colors.ink;
-  const iris = irises[look.eyes] ?? fallback ?? colors.ink;
-  const { mood } = look;
-  if (mood === "happy" || mood === "laughing") {
-    return { eyes: [smilingEye(4, lid), smilingEye(10, lid)], pupils: [] };
+export function drawFace({ mood, tone, eyes: color }: AgentAppearance) {
+  const dark = tone === "black" || tone === "siamese";
+  const ink = dark ? "#ffe4b9" : "#44252a";
+  const fill =
+    color === "dark" && dark
+      ? iris[tone === "black" ? "amber" : "blue"]
+      : iris[color];
+  const eyes: Shape[] = [];
+  const pupils: Shape[] = [];
+  for (const x of [10.5, 21.5]) {
+    const closed = closedEye(mood, x);
+    if (closed) eyes.push(box(ink, closed));
+    else {
+      const open = openEye(x, mood, fill);
+      eyes.push(open.eye);
+      pupils.push(...open.pupils);
+    }
   }
-  if (mood === "asleep") {
-    return { eyes: [closedEye(4, lid), closedEye(10, lid)], pupils: [] };
-  }
-  const gaze = gazes[mood] ?? gazes.neutral;
-  if (gaze === undefined) return { eyes: [], pupils: [] };
-  const left = openEye(eyeLeft, gaze, iris, colors);
-  const right =
-    mood === "wink" ? undefined : openEye(eyeRight, gaze, iris, colors);
   const brow = brows[mood];
-  return {
-    eyes: [
-      left.eye,
-      right?.eye ?? smilingEye(10, lid),
-      ...(brow ? [box(lid, brow)] : []),
-    ],
-    pupils: [...left.pupil, ...(right?.pupil ?? [])],
-  };
-}
-
-export function drawFace(look: AgentAppearance, colors: CatColors) {
-  return {
-    ...eyesOf(look, colors),
-    rest: [
-      box(colors.pink, [[7.5, 8.5, 1, 1]]),
-      box(colors.mouth, mouths[look.mood]),
-    ],
-  };
+  const face = [
+    box(ink, mouths[mood]),
+    box(dark ? "#f99e99" : "#d26669", [[15, 17, 2, 2]]),
+  ];
+  if (brow) face.push(box(ink, brow));
+  if (mood === "laughing") face.push(box("#df5061", [[14, 21, 4, 1]]));
+  return { eyes, pupils, face };
 }

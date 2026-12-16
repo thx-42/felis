@@ -75,7 +75,11 @@
         "top_hat": "Zylinder",
         "crown": "Krone",
         "headband": "Stirnband",
-        "flower": "Blume"
+        "flower": "Blume",
+        "beanie": "Mütze",
+        "beret": "Baskenmütze",
+        "halo": "Heiligenschein",
+        "cap": "Kappe"
       }
     },
     "face": {
@@ -84,7 +88,10 @@
         "none": "Nichts",
         "glasses": "Brille",
         "sunglasses": "Sonnenbrille",
-        "monocle": "Monokel"
+        "monocle": "Monokel",
+        "hearts": "Herzen",
+        "headset": "Headset",
+        "eyepatch": "Augenklappe"
       }
     },
     "neck": {
@@ -92,7 +99,10 @@
       "values": {
         "none": "Nichts",
         "bowtie": "Fliege",
-        "collar": "Halsband"
+        "collar": "Halsband",
+        "scarf": "Schal",
+        "bandana": "Halstuch",
+        "tie": "Krawatte"
       }
     }
   }

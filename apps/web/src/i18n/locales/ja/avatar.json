@@ -75,7 +75,11 @@
         "top_hat": "シルクハット",
         "crown": "王冠",
         "headband": "ヘッドバンド",
-        "flower": "花"
+        "flower": "花",
+        "beanie": "ニット帽",
+        "beret": "ベレー帽",
+        "halo": "天使の輪",
+        "cap": "キャップ"
       }
     },
     "face": {
@@ -84,7 +88,10 @@
         "none": "なし",
         "glasses": "メガネ",
         "sunglasses": "サングラス",
-        "monocle": "モノクル"
+        "monocle": "モノクル",
+        "hearts": "ハート",
+        "headset": "ヘッドセット",
+        "eyepatch": "眼帯"
       }
     },
     "neck": {
@@ -92,7 +99,10 @@
       "values": {
         "none": "なし",
         "bowtie": "蝶ネクタイ",
-        "collar": "首輪"
+        "collar": "首輪",
+        "scarf": "マフラー",
+        "bandana": "バンダナ",
+        "tie": "ネクタイ"
       }
     }
   }

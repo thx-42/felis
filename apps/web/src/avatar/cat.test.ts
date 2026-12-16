@@ -1,4 +1,10 @@
-import { agentAppearanceSchema, catHeadwear, catMoods } from "@felis/shared";
+import {
+  agentAppearanceSchema,
+  catEyewear,
+  catHeadwear,
+  catMoods,
+  catNeckwear,
+} from "@felis/shared";
 import { describe, expect, it } from "vitest";
 import { defaultAppearance, drawCat } from "./cat.ts";
 
@@ -47,11 +53,38 @@ describe("drawCat", () => {
     const eyes = drawCat({ ...base, tone: "black" }).eyes;
     expect(eyes[0]?.fill).toBe("#ffb347");
   });
+
+  it("draws every accessory as a distinct layer", () => {
+    const choices = [
+      ...catHeadwear.map((head) => ({ ...base, head })),
+      ...catEyewear.map((face) => ({ ...base, face })),
+      ...catNeckwear.map((neck) => ({ ...base, neck })),
+    ];
+    // Each group includes the same bare cat.
+    expect(new Set(choices.map(dOf)).size).toBe(choices.length - 2);
+  });
+
+  it("keeps the ears and gaze but hides classic details on a mascot", () => {
+    const drawing = drawCat({
+      ...base,
+      style: "minimal",
+      head: "cap",
+      neck: "scarf",
+      face: "hearts",
+    });
+    expect(drawing.ear[0]?.d).toBe(drawCat(base).ear[0]?.d);
+    expect(drawing.head[0]?.fill).toBe(drawing.ear[0]?.fill);
+    expect(drawing.pupils.map((pupil) => pupil.fill)).toEqual(["#000", "#000"]);
+    expect([...drawing.face, ...drawing.eyes, ...drawing.accessories]).toEqual(
+      [],
+    );
+  });
 });
 
 describe("agentAppearanceSchema", () => {
   it("completes an appearance written before the new traits", () => {
     expect(base).toMatchObject({
+      style: "classic",
       tone: "bright",
       mood: "neutral",
       head: "none",

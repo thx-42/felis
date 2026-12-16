@@ -75,7 +75,11 @@
         "top_hat": "Chistera",
         "crown": "Corona",
         "headband": "Diadema",
-        "flower": "Flor"
+        "flower": "Flor",
+        "beanie": "Gorro",
+        "beret": "Boina",
+        "halo": "Aureola",
+        "cap": "Gorra"
       }
     },
     "face": {
@@ -84,7 +88,10 @@
         "none": "Nada",
         "glasses": "Gafas",
         "sunglasses": "Gafas de sol",
-        "monocle": "Monóculo"
+        "monocle": "Monóculo",
+        "hearts": "Corazones",
+        "headset": "Auriculares",
+        "eyepatch": "Parche"
       }
     },
     "neck": {
@@ -92,7 +99,10 @@
       "values": {
         "none": "Nada",
         "bowtie": "Pajarita",
-        "collar": "Collar"
+        "collar": "Collar",
+        "scarf": "Bufanda",
+        "bandana": "Pañuelo",
+        "tie": "Corbata"
       }
     }
   }
