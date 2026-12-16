@@ -26,6 +26,7 @@ import {
   listArtifacts,
   readFiles,
 } from "./artifact-store.ts";
+import { dealDesign, dealText } from "./design-deal.ts";
 import { checkPages } from "./page-check.ts";
 import { changedFiles, publishVersion } from "./publish.ts";
 
@@ -133,6 +134,7 @@ function begin(where: Ready, raw: unknown): Answer {
         ? "artifacts:model.designGuide"
         : "artifacts:model.appGuide",
     ),
+    ...(input.kind === "design" ? [dealText(where.locale, dealDesign())] : []),
   ];
   return {
     text: guides.join("\n\n"),

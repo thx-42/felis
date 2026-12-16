@@ -3860,3 +3860,7 @@ d'animations, durée d'un tour : le plus grand `delay + duration × itérations`
 les animations infinies, plafonné à 60 s), et obéit à `play`, `pause` et `seek` (temps en ms). Il
 renvoie `time` au plus dix fois par seconde pendant la lecture. Une lecture en boucle repart de 0 à la
 fin du tour. Rien n'est stocké : l'état de lecture vit dans l'éditeur.
+
+## D-274 — Un jeu de départ tiré au sort pour chaque design (2026-12-16)
+
+Laissé libre, un modèle retombe sur son goût moyen (même jaune chaud, même grotesque d'un design à l'autre). Idée reprise de Taste Skill (MIT), réécrite à notre façon sans copier ses fichiers : à l'entrée en mode création d'un design, le serveur tire au hasard (`node:crypto`) l'un de douze jeux écrits pour felis (`artifacts/design-deal.ts`) : une paire de polices Google Fonts, cinq couleurs (fond, encre, dominante, appui, accent) et un geste de composition (typographie géante, écran coupé, registre, affiche, bandes empilées, marge éditoriale). Le texte du tirage est dans les catalogues (`model.designDeal`, `model.designMoves`). L'humain, sa marque ou les cartes de la règle 3 restent prioritaires. Repris aussi dans le guide : boutons verbe + objet, deux actions au plus dans le premier écran, pas de légende sous les images, deux niveaux de boîtes au plus, pas de fondu au défilement partout, pause pour une boucle de plus de 5 s. La vérification du rendu à plusieurs largeurs reste pour une tranche suivante.
