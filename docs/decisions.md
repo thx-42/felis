@@ -3805,6 +3805,13 @@ appairage par code, commandes slash, boutons d’accord natifs.
   adresse publique), matrix-bot-sdk avec chiffrement (Matrix), Baileys pour WhatsApp, connecté **avec le seul numéro**
   (code d’appairage tapé dans WhatsApp, QR code en option, annoncé comme `felis`) ou l’API Cloud de Meta par `fetch`, et pour iMessage l’app Mac felis
   (lecture de la base de Messages, envoi par automatisation), sans serveur tiers.
+- **Agents WhatsApp (bêta de Meta, repérée en sept. 2026)** : prévus comme quatrième méthode
+  WhatsApp. Le membre crée l’agent dans les réglages de WhatsApp (nom, photo), copie sa clé API et
+  la colle dans felis (coffre, `gateway-whatsapp-agent-<membre>`). Connexion personnelle : seul ce
+  membre lui parle, pas de groupes, fil non chiffré de bout en bout, 5 agents par compte. Un
+  membre sans droit sur la Gateway peut en ajouter une pour lui-même. Meta n’a encore publié
+  aucune documentation développeur : l’adaptateur attend sa sortie, les autres méthodes restent
+  la voie normale.
 - **Conséquence d’usage signalée à Teo** : WhatsApp sans API officielle peut faire bloquer un numéro
   (numéro à part conseillé) ; l’API Business demande un compte Meta et une instance joignable
   depuis Internet ; iMessage demande un Mac allumé.

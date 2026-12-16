@@ -100,6 +100,7 @@ dialog::backdrop{background:rgb(0 0 0/.6)}
 .opts button{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);color:var(--ink);cursor:pointer}
 .opts button:hover{background:var(--hover)}.opts button[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}
 .opts b{font-weight:600}.opts span{font-size:13px;color:var(--ink-2)}
+.mkag{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
 .qr{display:flex;gap:20px;align-items:center}.qr svg{width:168px;height:168px;flex:none;border-radius:12px;background:#ededef;padding:10px}
 .chk{list-style:none;padding:0;display:flex;flex-direction:column;gap:2px}.chk li{display:flex;align-items:center;gap:10px;min-height:40px}.chk li .txt{flex:1}
 .chk .g{color:var(--ok)}.chk .w{color:var(--warn)}
@@ -182,6 +183,7 @@ let C=[
  {id:'tg1',net:'telegram',name:'Maison',st:'on',acct:'@maison_felis_bot',agent:'ada',convs:4,groups:'mention',since:'12 déc.',people:{leo:'@leo_m',camille:'@camille.r'},secret:'gateway-telegram-maison'},
  {id:'tg2',net:'telegram',name:'Dev',st:'on',acct:'@nox_dev_bot',agent:'nox',convs:7,groups:'all',since:'14 déc.',people:{leo:'@leo_m'},secret:'gateway-telegram-dev'},
  {id:'wa1',net:'whatsapp',name:'Maison',st:'err',acct:'+33 6 •• •• 12 48',agent:'ada',convs:1,groups:'never',since:'3 déc.',people:{leo:'+33 6 •• •• 51 07'},err:'Le téléphone s’est déconnecté il y a 2 jours'},
+ {id:'wa2',net:'whatsapp',mode:'agent',name:'Ada dans mon WhatsApp',st:'on',acct:'Agent WhatsApp « Ada », compte de Léo',agent:'ada',convs:1,groups:'never',since:'16 déc.',people:{leo:'Son WhatsApp'},secret:'gateway-whatsapp-agent-leo',owner:'leo'},
  {id:'dc1',net:'discord',name:'Serveur Maison',st:'on',acct:'Felis#2041',agent:'ada',convs:2,groups:'mention',since:'14 déc.',people:{leo:'leo.m'},secret:'gateway-discord-maison'},
  {id:'dc2',net:'discord',name:'Serveur Projets',st:'on',acct:'Milo#5512',agent:'milo',convs:3,groups:'mention',since:'15 déc.',people:{leo:'leo.m',camille:'cami'},secret:'gateway-discord-projets'},
  {id:'im1',net:'imessage',name:'Maison',st:'on',acct:'ada.maison@icloud.com, MacBook Air de Léo',agent:'ada',convs:2,groups:'mention',since:'15 déc.',people:{leo:'+33 6 •• •• 51 07',camille:'camille@icloud.com'}}];
@@ -196,16 +198,17 @@ const label=c=>C.filter(x=>x.net===c.net).length>1?`${N[c.net].n}, ${c.name}`:N[
 
 /* ---------- la page Gateway ---------- */
 const card=c=>{const g=N[c.net],mine=c.people[S.me],down=c.st==='err';
- const top=`${c.st==='on'?`<div class="fade fade-down o-10" style="--fade:${g.c}"></div>`:''}<div class="top">${pm(c.net,40)}<span class="txt"><b>${esc(c.name)}</b><span class="t3 s">${g.n} · ${esc(c.acct.split(',')[0])}</span></span></div>`;
+ const top=`${c.st==='on'?`<div class="fade fade-down o-10" style="--fade:${g.c}"></div>`:''}<div class="top">${pm(c.net,40)}<span class="txt"><b>${esc(c.name)}</b><span class="t3 s">${g.n} · ${c.mode==='agent'?'agent WhatsApp':esc(c.acct.split(',')[0])}</span></span>${c.mode==='agent'?'<span class="chip">Bêta</span>':''}</div>`;
  if(!own())return`<div class="pc">${top}<div class="foot">${down?'<span class="dot err"></span><span>En panne, Léo est prévenu</span>':mine?`<span class="dot"></span><span>Relié : ${esc(mine)}</span><span class="sp"></span>${av(c.agent)}`:`<span class="dot off"></span><span>Pas encore relié</span><span class="sp"></span><button class="btn btn-sm" data-a="pair" data-v="${c.id}">${ic(I.link)}Relier</button>`}</div></div>`;
  const foot=down?`<span class="dot err"></span><span>${c.err}</span><span class="sp"></span><span class="btn btn-sm">Reconnecter</span>`:`<span class="dot"></span>${av(c.agent)}<span>${P[c.agent].n} répond</span><span class="sp"></span><span>${c.convs} conversations</span>`;
  return`<button class="pc" data-a="open" data-v="${c.id}">${top}<div class="foot">${foot}</div></button>`};
 const list=()=>{const where=C.filter(c=>c.st==='on'&&c.people[S.me]);if(S.notify!=='felis'&&!where.some(c=>c.id===S.notify))S.notify='felis';
- const shown=own()?C:C.filter(c=>c.st==='on'||c.people[S.me]);
+ const shown=C.filter(c=>c.mode==='agent'?c.owner===S.me:own()||c.st==='on'||c.people[S.me]);
  return`${head('<h1 class="h1">Gateway</h1>')}<p class="t2" style="margin-top:-14px">Parle à tes agents depuis tes messageries. Chaque échange se retrouve aussi dans felis.</p>
  <div class="card me">${ic(I.bell)}<span class="txt"><b>Où tes agents te préviennent</b><span class="t3 s">Rappels, goals qui ont besoin de toi, ce qu’ils trouvent d’eux-mêmes.</span></span>
  <select class="input" style="width:auto;min-width:220px" data-a="notify" aria-label="Où te prévenir"><option value="felis">felis seulement</option>${where.map(c=>`<option value="${c.id}" ${S.notify===c.id?'selected':''}>${esc(label(c))}</option>`).join('')}</select></div>
  <div><div class="sec"><h2>Connexions</h2><span class="t3 s">${shown.length}</span></div><div class="gw">${shown.map(card).join('')}</div></div>
+ ${own()?'':`<div class="card me">${pm('whatsapp',32)}<span class="txt"><b>Un agent dans ton WhatsApp <span class="chip">Bêta</span></b><span class="t3 s">WhatsApp teste les agents : tu en crées un dans ses réglages et felis le fait répondre. Rien que pour toi.</span></span><button class="btn btn-sm" data-a="waagent">${ic(I.plus)}Ajouter</button></div>`}
  ${own()?`<div><div class="sec"><h2>Ajouter une connexion</h2><span class="t3 s">Plusieurs par messagerie si tu veux : un bot par agent, un serveur par équipe.</span></div><div class="nets">${Object.keys(N).map(k=>{const n=C.filter(c=>c.net===k).length;return`<button class="nt" data-a="connect" data-v="${k}">${pm(k,32)}<span class="txt"><b>${N[k].n}</b><span>${n?`${n} connectée${n>1?'s':''}`:N[k].hint}</span></span>${ic(I.plus)}</button>`}).join('')}</div></div>`:''}`};
 
 /* ---------- une connexion ---------- */
@@ -217,10 +220,10 @@ const detail=()=>{const c=con(S.c),g=N[c.net],agents=Object.keys(P).filter(i=>P[
  <div class="two"><div class="col">
   <label class="field"><span class="label">Nom</span><input class="input" data-name maxlength="40" value="${esc(c.name)}"><span class="t3 s">Pour la reconnaître parmi tes connexions ${g.n}.</span></label>
   <label class="field"><span class="label">Qui répond</span><select class="input" data-a="agent">${agents.map(i=>`<option value="${i}" ${c.agent===i?'selected':''}>${P[i].n}${P[i].d==='Agent principal'?' (agent principal)':''}</option>`).join('')}</select><span class="t3 s">Il peut toujours demander à un autre agent, comme dans felis.</span></label>
-  <div class="field"><span class="label">Dans les groupes</span><div class="seg" role="radiogroup" aria-label="Dans les groupes">${[['mention','Quand on le mentionne'],['all','À chaque message'],['never','Jamais']].map(([v,t])=>`<button role="radio" class="${c.groups===v?'on':''}" aria-checked="${c.groups===v}" data-a="groups" data-v="${v}">${t}</button>`).join('')}</div></div>
-  <div><div class="sec"><h2>Qui peut lui parler</h2><span class="sp"></span>${c.people[S.me]?'':`<button class="btn btn-sm" data-a="pair" data-v="${c.id}">${ic(I.link)}Relier mon compte</button>`}</div>
+  ${c.mode==='agent'?`<div class="held" style="border-color:var(--line-2);background:var(--raised)">${ic(I.lock)}<span class="txt"><b>Agent WhatsApp, en bêta</b><span>Seul ${P[c.owner].n} lui parle, dans son WhatsApp. Pas de groupes, et WhatsApp ne chiffre pas ce fil de bout en bout : Meta peut le lire.</span></span></div>`:`<div class="field"><span class="label">Dans les groupes</span><div class="seg" role="radiogroup" aria-label="Dans les groupes">${[['mention','Quand on le mentionne'],['all','À chaque message'],['never','Jamais']].map(([v,t])=>`<button role="radio" class="${c.groups===v?'on':''}" aria-checked="${c.groups===v}" data-a="groups" data-v="${v}">${t}</button>`).join('')}</div></div>`}
+  ${c.mode==='agent'?'':`<div><div class="sec"><h2>Qui peut lui parler</h2><span class="sp"></span>${c.people[S.me]?'':`<button class="btn btn-sm" data-a="pair" data-v="${c.id}">${ic(I.link)}Relier mon compte</button>`}</div>
    <div class="list">${hum.map(i=>{const id=c.people[i];return`<div class="li">${av(i)}<span class="txt"><b>${P[i].n}${i===S.me?' (toi)':''}</b><span>${id?esc(id):'Pas encore relié'}</span></span>${id?`<span class="dot"></span>`:'<span class="dot off"></span>'}${id&&i!==S.me?`<button class="icon-btn" aria-label="Délier ${P[i].n}" title="Délier" data-a="unlink" data-v="${i}">${ic(I.x)}</button>`:''}</div>`}).join('')}</div>
-   <p class="t3 s" style="margin-top:8px">Chacun relie son propre compte depuis felis. Les inconnus ne reçoivent aucune réponse.</p></div>
+   <p class="t3 s" style="margin-top:8px">Chacun relie son propre compte depuis felis. Les inconnus ne reçoivent aucune réponse.</p></div>`}
  </div><div class="col">
   <div class="card can"><div class="fade fade-down o-10" style="--fade:${g.c}"></div><h2 class="h2">Depuis ${g.n}</h2>
    <ul class="yes"><li>${ic(I.ok)}<span class="txt">Tous ses outils, sa mémoire et son ordinateur<span>Les mêmes permissions que dans felis</span></span></li><li>${ic(I.ok)}<span class="txt">Artefacts<span>Il les crée et t’envoie le lien pour les ouvrir dans felis</span></span></li>${g.caps.map(x=>`<li>${ic(I.ok)}<span class="txt">${x}</span></li>`).join('')}</ul>
@@ -234,7 +237,7 @@ const code=(k,who)=>`<p>Envoie ce code à ${who||(k==='imessage'?'ada.maison@icl
 const token=(l,ph,s)=>`<label class="field"><span class="label">${l}</span><input class="input mono" placeholder="${ph}" autocomplete="off" spellcheck="false"><span class="t3 s">${ic(I.lock).replace('class="ic"','class="ic" style="width:13px;vertical-align:-2px"')} Rangé dans le coffre${s?`, sous le nom ${s}`:''}. Jamais montré à un agent.</span></label>`;
 const qr=()=>{let r='';const n=25,f=(x,y)=>(x<7&&y<7)||(x>17&&y<7)||(x<7&&y>17);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let on;if(f(x,y)){const a=x>17?x-18:x,b=y>17?y-18:y;on=a===0||a===6||b===0||b===6||(a>1&&a<5&&b>1&&b<5)}else on=((x*7+y*13+x*y)%5)<2;if(on)r+=`M${x} ${y}h1v1h-1z`}return`<svg viewBox="0 0 25 25" shape-rendering="crispEdges" aria-label="QR code"><path fill="#0b0b0d" d="${r}"/></svg>`};
 const MACS=[['air','MacBook Air de Léo','En ligne, app felis 0.4'],['mini','Mac mini du salon','Hors ligne depuis hier']];
-const WA={phone:'Avec le numéro',qr:'QR code',cloud:'WhatsApp Business'};
+const WA={phone:'Avec le numéro',agent:'Agent WhatsApp · bêta',qr:'QR code',cloud:'WhatsApp Business'};
 const waStep=()=>S.wa==='phone'?['Entre ce code dans WhatsApp',`<div class="code"><span class="mono">K7QP-2M4X</span><button class="icon-btn" aria-label="Copier" title="Copier">${ic(I.copy)}</button></div>
   <ol class="t2" style="padding-left:18px;display:flex;flex-direction:column;gap:8px"><li>Sur le téléphone de ce numéro, ouvre WhatsApp : une notification te propose de connecter felis.</li><li>Sinon : <b>Réglages</b>, <b>Appareils connectés</b>, <b>Connecter un appareil</b>, puis <b>Connecter avec un numéro de téléphone</b>.</li><li>Tape ce code.</li></ol>
   <div class="wait"><span class="pix">${'<i></i>'.repeat(16)}</span><span class="shimmer">En attente de WhatsApp</span><span class="sp"></span><span class="t3">Valable 3 min</span></div>`]
@@ -250,12 +253,15 @@ const STEPS={
   ['Colle le jeton',token('Jeton du bot','MTE…','gateway-discord-…')],
   ['Invite-le sur ton serveur',`<p>Le lien demande seulement les droits utiles : lire et écrire des messages, créer des fils, joindre des fichiers.</p><div><button class="btn btn-sm">${ic(I.ext)}Inviter le bot</button></div>`],
   ['Relie ton compte',code('discord')]]}),
- whatsapp:()=>({need:['Un numéro avec WhatsApp, et son téléphone à portée de main','De préférence un numéro à part, pas le tien'],steps:[
-  ['Le numéro',`<div class="seg" role="radiogroup" aria-label="Méthode">${Object.entries(WA).map(([v,t])=>`<button role="radio" class="${S.wa===v?'on':''}" aria-checked="${S.wa===v}" data-a="wa" data-v="${v}">${t}</button>`).join('')}</div>
-   ${S.wa==='phone'?`<label class="field"><span class="label">Numéro de téléphone</span><input class="input mono" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" value="${S.re?'+33 6 •• •• 12 48':''}"><span class="t3 s">Le numéro que l’agent utilisera. Pas de compte Meta, pas d’adresse publique.</span></label>`:S.wa==='qr'?'<p>Tu scannes un QR code avec le téléphone, à l’étape suivante.</p>':'<p>Officiel, via un compte Meta. Demande que felis soit joignable depuis Internet.</p>'}
-   ${S.wa!=='cloud'?`<div class="warn">${ic(I.warn)}<span>WhatsApp peut bloquer un numéro qui répond automatiquement. Utilise un numéro à part.</span></div>`:''}`],
-  waStep(),
-  ['Relie ton compte',code('whatsapp')]]}),
+ whatsapp:()=>{const ag=S.wa==='agent';return{need:ag?['WhatsApp à jour, avec la bêta des agents','Ton propre compte : pas de numéro à part']:['Un numéro avec WhatsApp, et son téléphone à portée de main','De préférence un numéro à part, pas le tien'],steps:[
+  ['Comment',`<div class="seg" role="radiogroup" aria-label="Méthode" style="flex-wrap:wrap">${Object.entries(WA).map(([v,t])=>`<button role="radio" class="${S.wa===v?'on':''}" aria-checked="${S.wa===v}" data-a="wa" data-v="${v}">${t}</button>`).join('')}</div>
+   ${S.wa==='phone'?`<label class="field"><span class="label">Numéro de téléphone</span><input class="input mono" type="tel" inputmode="tel" placeholder="+33 6 12 34 56 78" value="${S.re?'+33 6 •• •• 12 48':''}"><span class="t3 s">Le numéro que l’agent utilisera. Pas de compte Meta, pas d’adresse publique.</span></label>`
+   :ag?`<p>WhatsApp teste les agents : l’agent apparaît comme une conversation dans <b>ton</b> WhatsApp, avec son nom et sa photo. Officiel, sans numéro à part ni risque de blocage.</p><ul class="need"><li>${ic(I.human)}<span>Seulement toi lui parles, pas dans les groupes.</span></li><li>${ic(I.lock)}<span>Ce fil n’est pas chiffré de bout en bout : Meta peut le lire.</span></li><li>${ic(I.plus)}<span>Jusqu’à 5 agents par compte WhatsApp.</span></li></ul>`
+   :S.wa==='qr'?'<p>Tu scannes un QR code avec le téléphone, à l’étape suivante.</p>':'<p>Officiel, via un compte Meta. Demande que felis soit joignable depuis Internet.</p>'}
+   ${S.wa==='phone'||S.wa==='qr'?`<div class="warn">${ic(I.warn)}<span>WhatsApp peut bloquer un numéro qui répond automatiquement. Utilise un numéro à part.</span></div>`:''}`],
+  ...(ag?[['Crée l’agent dans WhatsApp',`<div class="mkag"><span class="col" style="gap:8px;flex:none;align-items:center">${av('ada').replace('class="av av-cat"','class="av av-cat av-xl"')}<button class="btn btn-sm">${ic(I.copy)}Sa photo</button></span><ol class="t2" style="padding-left:18px;display:flex;flex-direction:column;gap:8px"><li>Dans WhatsApp, <b>Réglages</b>, puis <b>Agents</b>.</li><li><b>Créer un agent</b> : nomme-le <b>Ada</b> et mets sa photo.</li><li>Dans sa conversation, <b>Voir la clé API</b>, puis copie-la.</li></ol></div><p class="t3 s">Tu ne vois pas « Agents » ? La bêta n’est pas encore arrivée sur ton compte : prends une autre méthode.</p>`],
+   ['Colle la clé',token('Clé API de l’agent','Colle la clé copiée dans WhatsApp','gateway-whatsapp-agent-…')]]
+  :[waStep(),['Relie ton compte',code('whatsapp')]])]}},
  imessage:()=>({need:['Un Mac avec l’app felis, toujours allumé','Messages connecté à un identifiant Apple, de préférence à part'],steps:[
   ['Choisis le Mac',`<div class="mac" role="radiogroup" aria-label="Mac">${MACS.map(([v,t,d])=>`<button role="radio" aria-checked="${S.mac===v}" data-a="mac" data-v="${v}" ${v==='mini'?'disabled':''}>${ic(I.screen)}<span class="txt"><b>${t}</b><span>${d}</span></span>${v==='air'?'<span class="dot"></span>':'<span class="dot off"></span>'}</button>`).join('')}</div>`],
   ['Autorise felis sur ce Mac',`<ul class="chk"><li><span class="g">${ic(I.ok)}</span><span class="txt">Messages est connecté<span class="t3 s"> : ada.maison@icloud.com</span></span></li><li><span class="w">${ic(I.warn)}</span><span class="txt">Accès complet au disque, pour lire les messages</span><button class="btn btn-sm">Ouvrir les réglages</button></li><li><span class="g">${ic(I.ok)}</span><span class="txt">Contrôle de Messages, pour répondre</span></li></ul><p class="t3 s">L’app Mac te guide comme pour l’écran. Tout reste sur ce Mac.</p>`],
@@ -275,8 +281,8 @@ const wizard=()=>{const k=S.p,g=N[k],re=S.re&&con(S.re),w=STEPS[k](),steps=re?w.
   <div class="col" style="margin-top:auto;gap:14px">${re?`<div class="field"><span class="label">Connexion</span><b>${esc(re.name)}</b></div>`:`<label class="field"><span class="label">Nom</span><input class="input" placeholder="${nb?'Ex. : Dev, Famille…':'Ex. : Maison'}" value="${nb?'':'Maison'}"></label>
   <label class="field"><span class="label">Qui répondra</span><select class="input"><option>Ada (agent principal)</option><option>Nox</option><option>Milo</option></select></label>`}</div></aside>
  <div class="main"><div class="body">${steps.map(([t,d],i)=>`<div class="step ${i<S.step?'done':i===S.step?'now':''}"><span class="n">${i<S.step?ic(I.ok):i+1}</span><h3>${t}</h3><div class="d">${d}</div></div>`).join('')}
-  ${last?`<div class="ok">${ic(I.ok)}<b>${re?`${esc(re.name)} est reconnecté.`:`${g.n} est connecté. Ada te répond déjà là-bas.`}</b></div>`:''}</div>
- <div class="end">${S.step>0&&!last?`<button class="btn btn-ghost" data-a="prev">Retour</button>`:''}<span class="sp"></span>${last?`<button class="btn btn-accent" data-a="dclose">Terminé</button>`:`<button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-accent" data-a="next" autofocus>${S.step===n-1?(re?'C’est fait':'J’ai envoyé le code'):'Continuer'}</button>`}</div></div></div>`};
+  ${last?`<div class="ok">${ic(I.ok)}<b>${re?`${esc(re.name)} est reconnecté.`:k==='whatsapp'&&S.wa==='agent'?'Ada est dans ton WhatsApp. Écris-lui, elle te répond.':`${g.n} est connecté. Ada te répond déjà là-bas.`}</b></div>`:''}</div>
+ <div class="end">${S.step>0&&!last?`<button class="btn btn-ghost" data-a="prev">Retour</button>`:''}<span class="sp"></span>${last?`<button class="btn btn-accent" data-a="dclose">Terminé</button>`:`<button class="btn btn-ghost" data-a="dclose">Annuler</button><button class="btn btn-accent" data-a="next" autofocus>${S.step===n-1?(re?'C’est fait':k==='whatsapp'&&S.wa==='agent'?'Connecter':'J’ai envoyé le code'):'Continuer'}</button>`}</div></div></div>`};
 // Relier son propre compte : seulement le code
 const pairing=()=>{const c=con(S.c),g=N[c.net];return`<div class="wiz" style="grid-template-columns:1fr;min-height:0"><div class="main"><div class="body" style="gap:16px"><div class="hd" style="padding:0">${pm(c.net,36)}<h2 class="h2">Relier ton compte à ${esc(label(c))}</h2></div>
  ${S.step?`<div class="ok">${ic(I.ok)}<b>C’est fait. ${P[c.agent].n} te reconnaît sur ${g.n}.</b></div>`:code(c.net,c.net==='telegram'||c.net==='discord'?esc(c.acct.split(',')[0]):'')}</div>
@@ -345,10 +351,10 @@ const A={
  paired(){con(S.c).people[S.me]=S.me==='camille'?'@camille.r':'@leo_m';S.step=1},
  next(){const n=STEPS[S.p]().steps.length-(S.re?1:0);S.step++;if(S.step<n)return;
   if(S.re){const c=con(S.re);c.st='on';delete c.err;return}
-  const k=S.p,id=k+Date.now(),nb=C.filter(c=>c.net===k).length;C.push({id,net:k,name:nb?'Nouvelle':'Maison',st:'on',acct:k==='matrix'?'@ada:matrix.org':k==='whatsapp'?'+33 6 •• •• 12 48':'Ada, espace « Maison »',agent:'ada',convs:0,groups:'mention',since:'16 déc.',people:{[S.me]:'Léo M.'},secret:k==='imessage'?null:'gateway-'+k+'-'+(nb?'nouvelle':'maison')});S.c=id},
+  const k=S.p,id=k+Date.now(),nb=C.filter(c=>c.net===k).length;if(k==='whatsapp'&&S.wa==='agent'){C.push({id,net:k,mode:'agent',name:'Ada dans mon WhatsApp',st:'on',acct:`Agent WhatsApp « Ada », compte de ${P[S.me].n}`,agent:'ada',convs:0,groups:'never',since:'16 déc.',people:{[S.me]:'Son WhatsApp'},secret:'gateway-whatsapp-agent',owner:S.me});S.c=id;return}C.push({id,net:k,name:nb?'Nouvelle':'Maison',st:'on',acct:k==='matrix'?'@ada:matrix.org':k==='whatsapp'?'+33 6 •• •• 12 48':'Ada, espace « Maison »',agent:'ada',convs:0,groups:'mention',since:'16 déc.',people:{[S.me]:'Léo M.'},secret:k==='imessage'?null:'gateway-'+k+'-'+(nb?'nouvelle':'maison')});S.c=id},
  prev(){S.step--},pick(v){S.p=v;S.step=0;S.re=null;S.dlg='wiz'},
  dclose(){S.dlg=null;S.re=null;if(S.screen==='connect')S.screen='list'},
- wa(v){S.wa=v},mac(v){S.mac=v},
+ wa(v){S.wa=v},waagent(){S.p='whatsapp';S.wa='agent';S.step=0;S.re=null;S.dlg='wiz'},mac(v){S.mac=v},
  groups(v){con(S.c).groups=v},pause(){const c=con(S.c);c.paused=!c.paused},
  unlink(v){delete con(S.c).people[v]},
  off(){C=C.filter(c=>c.id!==S.c);S.c=C[0].id;S.screen='list'},
