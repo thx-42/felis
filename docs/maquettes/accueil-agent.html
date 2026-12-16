@@ -212,7 +212,7 @@ const NOTES={birth:'Le premier agent naît d’abord, toujours personnel : plus 
  ws:'Il propose ensuite un workspace, dans le fil. Le formulaire s’ouvre dans la carte ; « Pas maintenant » passe directement à la suite.',
  tour:'La visite : le chat se déplace de bulle en bulle, l’app change d’écran sous lui. La croix arrête tout, à tout moment. On peut la revoir depuis le menu de son profil.',
  ask:'Tape une question dans le champ (ou regarde l’exemple) : l’agent répond et ajoute une carte qui mène droit au bon réglage.',
- set:'La carte ouvre les paramètres sur le bon onglet, le bouton utile mis en avant.'};
+ set:'Ce n’est pas un nouvel écran : la carte ouvre la page des paramètres qui existe déjà, sur le bon onglet. Seul ajout : le bouton utile s’illumine un instant.'};
 const note=()=>`<div class="note">${NOTES[S.screen]}</div>`;
 
 const go=k=>{S.screen=k;if(k==='tour'){S.step=0;S.view='dm';if(S.ws==='ask'||S.ws==='form')S.ws='yes'}
