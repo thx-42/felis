@@ -59,6 +59,7 @@ import {
 import { allComputerSpecs } from "./computer-specs.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
+import { withoutGatewayTools } from "./gateway-tools.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
@@ -163,6 +164,8 @@ export type ToolsOf = {
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
+  /** The thread is a Gateway chat: no cards, handover, Mac or vault tools. */
+  gateway?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -177,22 +180,26 @@ export function toolsFor({
   mac,
   goal,
   manages,
+  gateway,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
+  const gatewayRun = gateway === true;
   return {
-    ...toolsByLocale[locale],
+    ...withoutGatewayTools(toolsByLocale[locale], gatewayRun),
     ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
-    ...(withComputer ? handoverSpecs(locale) : {}),
-    ...(header.computer === true && mac ? macToolSpecs(locale) : {}),
+    ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
+    ...(header.computer === true && mac && !gatewayRun
+      ? macToolSpecs(locale)
+      : {}),
     ...(projects ? projectToolSpecs(locale) : {}),
-    ...(spawner ? proposeProjectSpecs(locale) : {}),
+    ...(spawner && !gatewayRun ? proposeProjectSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
     ...(manages?.agents ? chiefSpecs(locale) : {}),
     ...(manages?.roles ? roleToolSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
-    ...secretToolSpecs(locale),
+    ...(gatewayRun ? {} : secretToolSpecs(locale)),
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),

@@ -1,0 +1,52 @@
+import { afterEach, test } from "vitest";
+import { betaLimitSecretsCase, betaVisibilityCase } from "./cases/beta.ts";
+import {
+  commandsInfoCase,
+  commandsThreadCase,
+  defaultDenyCase,
+  groupPoliciesCase,
+  pairingCodeCase,
+  pairingInboundCase,
+} from "./cases/core.ts";
+import {
+  approvalsCase,
+  doneTurnCase,
+  notifyMemberCase,
+  waitingApprovalCase,
+  waitingTextCase,
+} from "./cases/turns.ts";
+import { cleanupScenes } from "./testing.ts";
+
+afterEach(cleanupScenes);
+
+test(
+  "default-deny: unlinked senders get nothing and a paused connection is silent",
+  defaultDenyCase,
+);
+test("pairing codes are hashed, single-use, and expire", pairingCodeCase);
+test("pairing in felis links the account and confirms", pairingInboundCase);
+test("group policies allow mentions, all messages, or none", groupPoliciesCase);
+test("slash commands report status, switch agents, and help", commandsInfoCase);
+test(
+  "slash commands open a new thread and stop a waiting run",
+  commandsThreadCase,
+);
+test("approvals accept oui/non text replies and native buttons", approvalsCase);
+test("a finished turn sends agent text and artifact links", doneTurnCase);
+test(
+  "a waiting turn sends its approval prompt or question",
+  waitingApprovalCase,
+);
+test(
+  "a waiting turn without buttons sends text approval hint",
+  waitingTextCase,
+);
+test("notifications follow the member's gateway preference", notifyMemberCase);
+test(
+  "personal WhatsApp Agent beta: five max and vault secrets",
+  betaLimitSecretsCase,
+);
+test(
+  "personal WhatsApp Agent beta: visibility and admin-only networks",
+  betaVisibilityCase,
+);

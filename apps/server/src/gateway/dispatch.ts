@@ -1,0 +1,286 @@
+import type { Locale } from "@felis/shared";
+import { and, desc, eq } from "drizzle-orm";
+import type { Logger } from "pino";
+import { postMessage } from "../chat/post-message.ts";
+import type { Database } from "../db/database.ts";
+import { agent, type gatewayChat, member, toolCall } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import {
+  executeCommand,
+  parseApprovalReply,
+  parseCommand,
+} from "./commands.ts";
+import {
+  ensureGatewayChat,
+  rememberInbound,
+  syncRespondingAgent,
+} from "./conversation.ts";
+import {
+  autoLinkOwner,
+  resolveLinkedMember,
+  tryConsumePairing,
+} from "./pairing.ts";
+import { sendTo, sendToChat } from "./send.ts";
+import type {
+  GatewayAdapter,
+  GatewayApprovalAction,
+  GatewayConnectionRow,
+  GatewayInboundMessage,
+  GatewayRuns,
+} from "./types.ts";
+
+export { notifyMember } from "./notify.ts";
+export { onTurn } from "./turn.ts";
+
+export type GatewayDispatchDeps = {
+  db: Database;
+  runs: GatewayRuns;
+  origin: string;
+  logger: Logger;
+  adapterFor(connectionId: string): GatewayAdapter | undefined;
+};
+
+type ChatRow = typeof gatewayChat.$inferSelect;
+type Linked = { memberId: string; userId: string };
+
+function handleOf(db: Database, memberId: string): string | undefined {
+  return db
+    .select({ handle: agent.handle })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(eq(member.id, memberId))
+    .get()?.handle;
+}
+
+async function pairingStep(
+  deps: GatewayDispatchDeps,
+  connection: GatewayConnectionRow,
+  adapter: GatewayAdapter,
+  msg: GatewayInboundMessage,
+  locale: Locale,
+): Promise<boolean> {
+  if (msg.isGroup === true) return false;
+  const result = tryConsumePairing(
+    deps.db,
+    connection.id,
+    msg.externalUserId,
+    msg.externalLabel ?? "",
+    msg.bodyText,
+  );
+  if (result.status === "none") return false;
+  if (result.status === "expired") {
+    await sendTo(
+      adapter,
+      msg,
+      translate(locale, "gateway:errors.pairingExpired"),
+    );
+    return true;
+  }
+  const name =
+    (connection.agentMemberId && handleOf(deps.db, connection.agentMemberId)) ||
+    connection.name;
+  await sendTo(
+    adapter,
+    msg,
+    translate(locale, "gateway:pairing.confirmed", { name }),
+  );
+  return true;
+}
+
+function resolveAccess(
+  db: Database,
+  connection: GatewayConnectionRow,
+  msg: GatewayInboundMessage,
+): Linked | undefined {
+  const linked = resolveLinkedMember(db, connection.id, msg.externalUserId);
+  if (connection.ownerMemberId === null) return linked;
+  if (linked) {
+    return linked.memberId === connection.ownerMemberId ? linked : undefined;
+  }
+  if (msg.isGroup === true) return undefined;
+  return autoLinkOwner(db, {
+    connectionId: connection.id,
+    ownerMemberId: connection.ownerMemberId,
+    externalUserId: msg.externalUserId,
+    externalLabel: msg.externalLabel ?? "",
+  });
+}
+
+function groupAllowed(
+  connection: GatewayConnectionRow,
+  msg: GatewayInboundMessage,
+): boolean {
+  if (msg.isGroup !== true) return true;
+  if (connection.groupPolicy === "never") return false;
+  if (connection.groupPolicy === "mention") return msg.mentionedBot === true;
+  return true;
+}
+
+function pendingAsk(db: Database, threadId: string) {
+  return db
+    .select()
+    .from(toolCall)
+    .where(
+      and(
+        eq(toolCall.threadId, threadId),
+        eq(toolCall.status, "pending"),
+        eq(toolCall.verdict, "ask"),
+      ),
+    )
+    .orderBy(desc(toolCall.id))
+    .get();
+}
+
+async function decideAndReply(
+  deps: GatewayDispatchDeps,
+  adapter: GatewayAdapter,
+  chat: ChatRow,
+  linked: Linked,
+  toolCallId: string,
+  allow: boolean,
+  locale: Locale,
+): Promise<void> {
+  await deps.runs.decide({
+    userId: linked.userId,
+    toolCallId,
+    decision: { decision: allow ? "allow" : "deny" },
+  });
+  const body = translate(
+    locale,
+    allow ? "gateway:approval.decidedAllow" : "gateway:approval.decidedDeny",
+  );
+  await sendToChat(adapter, chat, body);
+}
+
+async function sendTyping(
+  deps: GatewayDispatchDeps,
+  adapter: GatewayAdapter,
+  msg: GatewayInboundMessage,
+): Promise<void> {
+  try {
+    await adapter.sendTyping?.({
+      externalChatId: msg.externalChatId,
+      externalThreadId: msg.externalThreadId ?? "",
+    });
+  } catch (error) {
+    deps.logger.warn(
+      { err: error, chatId: msg.externalChatId },
+      "Gateway typing indicator failed",
+    );
+  }
+}
+
+async function postAndRespond(
+  deps: GatewayDispatchDeps,
+  adapter: GatewayAdapter,
+  connection: GatewayConnectionRow,
+  chat: ChatRow,
+  linked: Linked,
+  msg: GatewayInboundMessage,
+): Promise<void> {
+  const answering = chat.overrideAgentMemberId ?? connection.agentMemberId;
+  if (!answering) return;
+  syncRespondingAgent(deps.db, chat, answering);
+  const posted = postMessage(deps.db, {
+    threadId: chat.threadId,
+    authorMemberId: linked.memberId,
+    bodyMd: msg.bodyText,
+  });
+  deps.runs.signals.notify(connection.workspaceId);
+  await sendTyping(deps, adapter, msg);
+  deps.runs.respond(
+    chat.threadId,
+    { messageId: posted.id, bodyMd: posted.bodyMd, userId: linked.userId },
+    [answering],
+  );
+}
+
+export async function handleInbound(
+  deps: GatewayDispatchDeps,
+  connection: GatewayConnectionRow,
+  adapter: GatewayAdapter,
+  msg: GatewayInboundMessage,
+): Promise<void> {
+  if (connection.paused) return;
+  const locale = workspaceLocale(deps.db, connection.workspaceId);
+  if (await pairingStep(deps, connection, adapter, msg, locale)) return;
+  const linked = resolveAccess(deps.db, connection, msg);
+  if (!linked) return;
+  if (!groupAllowed(connection, msg)) return;
+  const chat = ensureGatewayChat(deps.db, connection, linked, msg, locale);
+  if (!chat) return;
+  rememberInbound(deps.db, chat, msg, new Date());
+  const pending = pendingAsk(deps.db, chat.threadId);
+  const verdict = parseApprovalReply(msg.bodyText);
+  if (pending && verdict !== undefined) {
+    await decideAndReply(
+      deps,
+      adapter,
+      chat,
+      linked,
+      pending.id,
+      verdict,
+      locale,
+    );
+    return;
+  }
+  const command = parseCommand(msg.bodyText);
+  if (command) {
+    const reply = await executeCommand(
+      { db: deps.db, runs: deps.runs, origin: deps.origin },
+      {
+        connection,
+        chat,
+        locale,
+        memberId: linked.memberId,
+        userId: linked.userId,
+        command,
+      },
+    );
+    await sendToChat(adapter, chat, reply);
+    return;
+  }
+  await postAndRespond(deps, adapter, connection, chat, linked, msg);
+}
+
+export async function handleApprovalAction(
+  deps: GatewayDispatchDeps,
+  connection: GatewayConnectionRow,
+  adapter: GatewayAdapter,
+  action: GatewayApprovalAction,
+): Promise<void> {
+  if (connection.paused) return;
+  const linked = resolveLinkedMember(
+    deps.db,
+    connection.id,
+    action.externalUserId,
+  );
+  if (!linked) return;
+  if (
+    connection.ownerMemberId !== null &&
+    linked.memberId !== connection.ownerMemberId
+  ) {
+    return;
+  }
+  const locale = workspaceLocale(deps.db, connection.workspaceId);
+  await deps.runs.decide({
+    userId: linked.userId,
+    toolCallId: action.toolCallId,
+    decision: { decision: action.allow ? "allow" : "deny" },
+  });
+  const body = translate(
+    locale,
+    action.allow
+      ? "gateway:approval.decidedAllow"
+      : "gateway:approval.decidedDeny",
+  );
+  await sendTo(
+    adapter,
+    {
+      externalChatId: action.externalChatId,
+      externalThreadId: action.externalThreadId,
+    },
+    body,
+  );
+}
