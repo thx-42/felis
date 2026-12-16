@@ -3827,5 +3827,8 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 ## Identité de Felis dans le studio de chats (complément à D-206)
 
 Le logo, le lanceur et les écrans web reprennent le chat noir classique et souriant
-de D-206, dessiné par le studio. Les icônes conservent le cadrage et les fonds tramés
-jour et nuit du logo d’origine. Seul le dessin du chat change.
+de D-206, dessiné par le studio. Les icônes conservent les fonds tramés jour et nuit.
+Le cadrage remonte le chat pour laisser voir son sourire. Les icônes de la barre des
+menus reprennent sa silhouette en monochrome et gardent les trois états (repos,
+activité, question). Le lanceur dessine directement le chat du studio. Lors d’une
+retouche de ce chat, régénérer aussi les exports SVG, PNG et ICNS.
