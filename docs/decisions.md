@@ -3819,3 +3819,42 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
+
+## D-270 — Le guide de design de l'agent, sur le modèle de Claude Design (2026-12-16)
+
+Tranche 27. La qualité de Claude Design vient de ses consignes, pas d'un autre modèle (relevé dans
+`docs/tranches/27.md`). `artifacts:model.designGuide` est réécrit sur les mêmes ressorts : interdits
+nommés un par un, direction affirmée dite en une phrase avant d'écrire, chiffres (tailles, contraste,
+cibles, part de l'image), trois « cartes » imposées pour les sujets sans identité (tech, argent,
+données, bureau), pas de remplissage, contexte d'abord, variantes sur des axes nommés, consignes de
+mouvement, puis une relecture obligatoire de chaque plan avant de rendre la main. Le texte est le
+nôtre : on n'y copie ni l'invite d'un autre produit ni son nom (règle 7 d'`AGENTS.md`). Les numéros
+D-260 à D-269 sont laissés à la tranche 26, ouverte en parallèle.
+
+## D-271 — Pages d'un design (2026-12-16)
+
+- `canvas.json` gagne `pages` (`[{ id, name }]`, 1 à 40, `id` en `[A-Za-z0-9_-]{1,40}`) et chaque
+  plan un `page` facultatif. Sans `pages`, le design a une seule page implicite : les designs
+  existants ne changent pas. Un plan sans `page`, ou dont la page n'existe pas, est sur la première.
+- Un humain change les pages par une nouvelle forme de `POST /api/artifacts/:id/edits` :
+  `{ version, layout: { pages, moves } }` (`moves` : `[{ file, page }]`). Le serveur relit l'index,
+  refuse une page supprimée qui porte encore des plans, et publie une version, comme pour les notes.
+  Rien n'est supprimé avec une page : on ne supprime qu'une page vide.
+- L'agent crée ses pages en écrivant `canvas.json` ; le guide le lui explique.
+
+## D-272 — Plein écran (2026-12-16)
+
+Le plan seul (`Focused`) devient un vrai plein écran par l'API Fullscreen du navigateur, sur le
+conteneur de l'éditeur ; sans elle (iPhone), il occupe toute la fenêtre. Un plan porte `expand:
+"fill"` dans l'index quand c'est une page web : il prend alors la largeur de l'écran et défile. Les
+autres sont mis à l'échelle (`transform: scale`) et centrés. Pas de nouvelle dépendance.
+
+## D-273 — Animations : la frise passe par le script d'édition (2026-12-16)
+
+Les plans restent du HTML statique (D-126) : le mouvement s'écrit en CSS (`@keyframes`,
+`animation`, `transition`). Le script d'édition, déjà injecté dans chaque plan, pilote toutes les
+animations par l'API Web Animations (`document.getAnimations()`) : il annonce `timeline` (nombre
+d'animations, durée d'un tour : le plus grand `delay + duration × itérations`, une itération pour
+les animations infinies, plafonné à 60 s), et obéit à `play`, `pause` et `seek` (temps en ms). Il
+renvoie `time` au plus dix fois par seconde pendant la lecture. Une lecture en boucle repart de 0 à la
+fin du tour. Rien n'est stocké : l'état de lecture vit dans l'éditeur.
