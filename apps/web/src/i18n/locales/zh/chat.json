@@ -324,6 +324,25 @@
     "created": "项目已创建。",
     "open": "打开项目"
   },
+  "workspaceCard": {
+    "title": "要创建工作区吗？",
+    "pitch": "工作区是多人共享的空间：有房间、任务、其他智能体，如果你愿意，也可以有亲近的人。你的个人智能体无论在哪里都只属于你。",
+    "create": "创建工作区",
+    "decline": "暂时不要",
+    "formTitle": "你的工作区",
+    "purpose": "用来做什么？",
+    "purposes": {
+      "home": "家庭",
+      "work": "工作",
+      "personal": "个人项目",
+      "association": "社团"
+    },
+    "submit": "创建{{name}}",
+    "creating": "创建中…",
+    "created": "已创建工作区「{{name}}」",
+    "declined": "暂时不创建工作区",
+    "open": "打开"
+  },
   "chips": {
     "remove": "移除“{{label}}”"
   },

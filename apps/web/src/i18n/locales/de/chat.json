@@ -324,6 +324,25 @@
     "created": "Projekt erstellt.",
     "open": "Projekt öffnen"
   },
+  "workspaceCard": {
+    "title": "Workspace erstellen?",
+    "pitch": "Ein Workspace ist ein gemeinsamer Ort: Räume, Aufgaben, andere Agenten und, wenn du möchtest, Menschen, die dir nahestehen. Dein persönlicher Agent bleibt deiner, wo du auch bist.",
+    "create": "Workspace erstellen",
+    "decline": "Jetzt nicht",
+    "formTitle": "Dein Workspace",
+    "purpose": "Wofür?",
+    "purposes": {
+      "home": "Zuhause",
+      "work": "Arbeit",
+      "personal": "Eigenes Projekt",
+      "association": "Verein"
+    },
+    "submit": "{{name}} erstellen",
+    "creating": "Wird erstellt…",
+    "created": "Workspace „{{name}}“ erstellt",
+    "declined": "Vorerst kein Workspace",
+    "open": "Öffnen"
+  },
   "chips": {
     "remove": "„{{label}}“ entfernen"
   },

@@ -324,6 +324,25 @@
     "created": "Project created.",
     "open": "Open the project"
   },
+  "workspaceCard": {
+    "title": "Create a workspace?",
+    "pitch": "A workspace is a shared place: rooms, tasks, other agents and, if you like, people close to you. Your personal agent stays yours wherever you are.",
+    "create": "Create a workspace",
+    "decline": "Not now",
+    "formTitle": "Your workspace",
+    "purpose": "What for?",
+    "purposes": {
+      "home": "Home",
+      "work": "Work",
+      "personal": "Personal project",
+      "association": "Association"
+    },
+    "submit": "Create {{name}}",
+    "creating": "Creating…",
+    "created": "Workspace “{{name}}” created",
+    "declined": "No workspace for now",
+    "open": "Open"
+  },
   "chips": {
     "remove": "Remove “{{label}}”"
   },
