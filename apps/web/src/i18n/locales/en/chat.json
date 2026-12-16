@@ -370,5 +370,36 @@
     "creating": "Creating…",
     "created": "Agent @{{handle}} created.",
     "reroll": "Roll another cat"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Profile",
+      "account-security": "Security",
+      "account-preferences": "Preferences",
+      "account-providers": "Providers",
+      "account-sensors": "Sensors",
+      "account-machines": "Server and machines",
+      "account-mac": "This computer",
+      "account-voice": "Voice",
+      "account-updates": "Updates",
+      "workspace-general": "General",
+      "workspace-members": "Members",
+      "workspace-roles": "Roles",
+      "workspace-providers": "Providers",
+      "workspace-computers": "Computers",
+      "workspace-mcp": "Tools (MCP)",
+      "workspace-sensors": "Sensors",
+      "workspace-resources": "Resources",
+      "workspace-workflows": "Workflows",
+      "workspace-library": "Library",
+      "workspace-artifacts": "Artifacts",
+      "workspace-projects": "Projects",
+      "workspace-agent-talks": "Exchanges between agents"
+    },
+    "account": "Account settings",
+    "workspaceSettings": "{{workspace}} settings",
+    "in": "in:",
+    "noWorkspace": "Create a workspace first.",
+    "open": "Open {{name}}"
   }
 }

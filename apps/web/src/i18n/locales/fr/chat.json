@@ -372,5 +372,36 @@
     "creating": "Création…",
     "created": "Agent @{{handle}} créé.",
     "reroll": "Tirer un autre chat"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Profil",
+      "account-security": "Sécurité",
+      "account-preferences": "Préférences",
+      "account-providers": "Fournisseurs",
+      "account-sensors": "Capteurs",
+      "account-machines": "Serveur et machines",
+      "account-mac": "Cet ordinateur",
+      "account-voice": "Voix",
+      "account-updates": "Mises à jour",
+      "workspace-general": "Général",
+      "workspace-members": "Membres",
+      "workspace-roles": "Rôles",
+      "workspace-providers": "Fournisseurs",
+      "workspace-computers": "Ordinateurs",
+      "workspace-mcp": "Outils (MCP)",
+      "workspace-sensors": "Capteurs",
+      "workspace-resources": "Ressources",
+      "workspace-workflows": "Workflows",
+      "workspace-library": "Bibliothèque",
+      "workspace-artifacts": "Artefacts",
+      "workspace-projects": "Projets",
+      "workspace-agent-talks": "Échanges entre agents"
+    },
+    "account": "Paramètres du compte",
+    "workspaceSettings": "Paramètres de {{workspace}}",
+    "in": "dans :",
+    "noWorkspace": "Crée d’abord un workspace.",
+    "open": "Ouvrir {{name}}"
   }
 }

@@ -370,5 +370,36 @@
     "creating": "Wird erstellt…",
     "created": "Agent @{{handle}} erstellt.",
     "reroll": "Andere Katze würfeln"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Profil",
+      "account-security": "Sicherheit",
+      "account-preferences": "Einstellungen",
+      "account-providers": "Anbieter",
+      "account-sensors": "Sensoren",
+      "account-machines": "Server und Maschinen",
+      "account-mac": "Dieser Computer",
+      "account-voice": "Sprache",
+      "account-updates": "Updates",
+      "workspace-general": "Allgemein",
+      "workspace-members": "Mitglieder",
+      "workspace-roles": "Rollen",
+      "workspace-providers": "Anbieter",
+      "workspace-computers": "Computer",
+      "workspace-mcp": "Tools (MCP)",
+      "workspace-sensors": "Sensoren",
+      "workspace-resources": "Ressourcen",
+      "workspace-workflows": "Workflows",
+      "workspace-library": "Bibliothek",
+      "workspace-artifacts": "Artefakte",
+      "workspace-projects": "Projekte",
+      "workspace-agent-talks": "Austausch zwischen Agenten"
+    },
+    "account": "Kontoeinstellungen",
+    "workspaceSettings": "Einstellungen für {{workspace}}",
+    "in": "in:",
+    "noWorkspace": "Erstelle zuerst einen Workspace.",
+    "open": "{{name}} öffnen"
   }
 }

@@ -370,5 +370,36 @@
     "creating": "创建中…",
     "created": "已创建智能体 @{{handle}}。",
     "reroll": "换一只猫"
+  },
+  "place": {
+    "names": {
+      "account-profile": "个人资料",
+      "account-security": "安全",
+      "account-preferences": "偏好设置",
+      "account-providers": "提供商",
+      "account-sensors": "传感器",
+      "account-machines": "服务器与机器",
+      "account-mac": "这台 设备",
+      "account-voice": "语音",
+      "account-updates": "更新",
+      "workspace-general": "常规",
+      "workspace-members": "成员",
+      "workspace-roles": "角色",
+      "workspace-providers": "提供商",
+      "workspace-computers": "电脑",
+      "workspace-mcp": "工具（MCP）",
+      "workspace-sensors": "传感器",
+      "workspace-resources": "资源",
+      "workspace-workflows": "工作流",
+      "workspace-library": "资料库",
+      "workspace-artifacts": "制品",
+      "workspace-projects": "项目",
+      "workspace-agent-talks": "智能体之间的交流"
+    },
+    "account": "账户设置",
+    "workspaceSettings": "{{workspace}} 的设置",
+    "in": "工作区：",
+    "noWorkspace": "请先创建一个工作区。",
+    "open": "打开 {{name}}"
   }
 }

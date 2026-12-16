@@ -373,5 +373,36 @@
     "creating": "Creando…",
     "created": "Agente @{{handle}} creado.",
     "reroll": "Sortear otro gato"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Perfil",
+      "account-security": "Seguridad",
+      "account-preferences": "Preferencias",
+      "account-providers": "Proveedores",
+      "account-sensors": "Sensores",
+      "account-machines": "Servidor y máquinas",
+      "account-mac": "Este equipo",
+      "account-voice": "Voz",
+      "account-updates": "Actualizaciones",
+      "workspace-general": "General",
+      "workspace-members": "Miembros",
+      "workspace-roles": "Roles",
+      "workspace-providers": "Proveedores",
+      "workspace-computers": "Ordenadores",
+      "workspace-mcp": "Herramientas (MCP)",
+      "workspace-sensors": "Sensores",
+      "workspace-resources": "Recursos",
+      "workspace-workflows": "Flujos de trabajo",
+      "workspace-library": "Biblioteca",
+      "workspace-artifacts": "Artefactos",
+      "workspace-projects": "Proyectos",
+      "workspace-agent-talks": "Intercambios entre agentes"
+    },
+    "account": "Ajustes de la cuenta",
+    "workspaceSettings": "Ajustes de {{workspace}}",
+    "in": "en:",
+    "noWorkspace": "Crea primero un espacio de trabajo.",
+    "open": "Abrir {{name}}"
   }
 }

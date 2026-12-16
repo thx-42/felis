@@ -6,6 +6,7 @@ import { AgentCardView } from "./agent-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
+import { PlaceCardView } from "./place-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { QuestionBlock } from "./question-block.tsx";
@@ -53,7 +54,9 @@ export function CardView({
   if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text: the card is the screen and answers.
   if (card.kind === "handover") return <Handover card={card} {...context} />;
-  if (card.kind === "place") return null;
+  if (card.kind === "place") {
+    return <PlaceCardView card={card} workspaceId={context.workspaceId} />;
+  }
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
   }

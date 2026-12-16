@@ -370,5 +370,36 @@
     "creating": "作成中…",
     "created": "エージェント @{{handle}} を作成しました。",
     "reroll": "別の猫に変える"
+  },
+  "place": {
+    "names": {
+      "account-profile": "プロフィール",
+      "account-security": "セキュリティ",
+      "account-preferences": "環境設定",
+      "account-providers": "プロバイダー",
+      "account-sensors": "センサー",
+      "account-machines": "サーバーとマシン",
+      "account-mac": "このコンピューター",
+      "account-voice": "音声",
+      "account-updates": "アップデート",
+      "workspace-general": "一般",
+      "workspace-members": "メンバー",
+      "workspace-roles": "ロール",
+      "workspace-providers": "プロバイダー",
+      "workspace-computers": "コンピューター",
+      "workspace-mcp": "ツール（MCP）",
+      "workspace-sensors": "センサー",
+      "workspace-resources": "リソース",
+      "workspace-workflows": "ワークフロー",
+      "workspace-library": "ライブラリ",
+      "workspace-artifacts": "アーティファクト",
+      "workspace-projects": "プロジェクト",
+      "workspace-agent-talks": "エージェント間のやり取り"
+    },
+    "account": "アカウントの設定",
+    "workspaceSettings": "{{workspace}}の設定",
+    "in": "ワークスペース：",
+    "noWorkspace": "まずワークスペースを作成してください。",
+    "open": "{{name}} を開く"
   }
 }
