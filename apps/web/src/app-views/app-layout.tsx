@@ -26,6 +26,7 @@ import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
 import { NightlyMark } from "../updates/nightly.tsx";
+import { ResetButton } from "../updates/reset-instance.tsx";
 import { UpdateButton } from "../updates/update-button.tsx";
 import { useOpenWorkspace } from "./open-workspace.ts";
 import { presentIn } from "./present.ts";
@@ -245,7 +246,12 @@ function LayoutShell({ pathname }: { pathname: string }) {
               />
             ),
           })}
-      footer={<UpdateButton />}
+      footer={
+        <>
+          <UpdateButton />
+          <ResetButton />
+        </>
+      }
       main={
         <div className="flex min-h-0 flex-1 flex-col">
           <Outlet />

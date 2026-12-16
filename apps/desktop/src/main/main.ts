@@ -13,6 +13,7 @@ import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
 import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
+import { installLocalReset } from "./local-reset.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
 import { setOpenAtLogin } from "./login.ts";
@@ -243,6 +244,7 @@ async function start(): Promise<void> {
   });
 
   const actions = windowActions(view, shell, launcher);
+  installLocalReset({ local, shell, launcher, view, isLocal });
   installAppMenu(actions);
   if (process.platform === "linux") view.window.setMenu(null);
   const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
