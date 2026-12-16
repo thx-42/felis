@@ -28,3 +28,4 @@ Les autres fichiers du dossier (`installation.html`, `tranche-1bis.html`, `tranc
 la tranche qui les utilise les cite dans sa section « Écrans ».
 
 Les versions publiées ne sont pas à jour du dépôt : en cas d'écart, le fichier du dépôt fait foi.
+| **Tranche 26** : accueil par l’agent personnel | `accueil-agent.html` (+ `v1.1/ds/`) | https://claude.ai/artifact/KCiiiqSsED2Ho6pJH1uw9e | Naissance du premier agent (personnel), proposition de workspace dans le fil, visite guidée par le chat de bulle en bulle, carte de lieu vers les paramètres. En attente de validation |

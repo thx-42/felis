@@ -3819,3 +3819,28 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
+
+## D-259 — Accueil par l'agent personnel (2026-12-16, tranche 26)
+
+- **Ordre** : compte (ou profil sur l'app Mac), fournisseurs, puis naissance du premier agent, **toujours
+  personnel** (l'étape « personnel ou workspace » disparaît de l'accueil). Les fournisseurs restent dans l'espace
+  personnel : un agent l'habite, donc rien n'est déplacé (D-209).
+- **Proposition de workspace** : une carte `workspace` dans le fil. Pendant l'accueil, le serveur la poste lui-même
+  au nom de l'agent dès que la carte de profil est appliquée (texte du catalogue, aucun appel au modèle, rien
+  d'aléatoire). Plus tard, l'agent personnel la propose avec l'outil `propose_workspace`, ouvert seulement dans la
+  conversation de son propriétaire. Seul ce propriétaire l'accepte ; l'acceptation crée le workspace (même chemin que
+  « Nouveau workspace ») et **prête** les comptes de fournisseurs personnels au workspace créé (D-213), sans les
+  déplacer.
+- **Cartes de lieu** : outil `show_place({ place })`, `place` pris dans une liste fermée (schéma zod partagé :
+  onglets des paramètres du compte et du workspace, pages du workspace). Le front traduit le lieu en route ; un lieu
+  hors des droits de la personne s'affiche grisé avec la raison. Pas d'URL libre : un modèle ne peut pas fabriquer un
+  lien.
+- **Visite** : entièrement côté front, étapes fixes dont les textes sont dans le catalogue `onboarding` (gratuit,
+  instantané, identique pour tous). Les éléments visés portent `data-tour="<étape>"`. La bulle est un
+  `@radix-ui/react-popover` ancré sur l'élément (placement et collisions gérés par Radix, déjà employé pour les menus),
+  le halo est un calque CSS. Vue ou quittée, la visite est notée sur le compte (`user.tour_seen_at`), pour tous ses
+  appareils ; « Revoir la visite » efface cette date.
+- **Skill intégrée `felis`** : livrée avec le serveur (`apps/server/src/skills/builtin/felis/<langue>.md`, français
+  d'abord), offerte à tout agent, de workspace comme personnel, dans la langue du workspace. Lecture seule : son nom est
+  réservé, une skill de workspace ne peut ni la masquer ni l'écraser. Elle est la référence de l'agent pour expliquer
+  Felis et pour guider une configuration ; elle se met à jour avec chaque version.
