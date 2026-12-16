@@ -33,8 +33,8 @@ function useHeard(frame: FrameOf) {
       if (!message.success) return;
       const data = message.data;
       if (data.kind === "timeline") {
-        const { count, duration } = data;
-        setHeard((last) => ({ ...last, count, duration }));
+        const { count, duration, playing } = data;
+        setHeard((last) => ({ ...last, count, duration, playing }));
       } else if (data.kind === "time") {
         const { t, playing } = data;
         setHeard((last) => ({ ...last, t, playing }));

@@ -45,7 +45,7 @@ export function useBoardKeys(keys: Partial<Record<BoardKey, () => void>>) {
       if (!act || taken(event)) return;
       event.preventDefault();
       // The artifact's window, underneath, must not close on this Escape.
-      event.stopPropagation();
+      event.stopImmediatePropagation();
       act();
     };
     window.addEventListener("keydown", listen, true);
@@ -73,7 +73,9 @@ export function useBoardRelay(
       if (data.kind === "pointer") latest.current.pointer();
       if (data.kind === "here") latest.current.here(data.path);
       if (data.kind === "key") {
-        window.dispatchEvent(new KeyboardEvent("keydown", { key: data.key }));
+        window.dispatchEvent(
+          new KeyboardEvent("keydown", { key: data.key, cancelable: true }),
+        );
       }
     };
     window.addEventListener("message", listen);

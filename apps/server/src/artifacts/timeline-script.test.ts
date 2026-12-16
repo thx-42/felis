@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { parse } from "acorn";
 import { expect, test } from "vitest";
 import { withEditor } from "./editor-script.ts";
@@ -28,4 +29,59 @@ test("a board carries the timeline script before </body>", () => {
   const at = page.indexOf('kind: "timeline"');
   expect(at).toBeGreaterThan(0);
   expect(at).toBeLessThan(page.indexOf("</body>"));
+});
+
+test("pausing after the loop point resumes there on play, not at 0", () => {
+  let clock = 0;
+  const animation = {
+    currentTime: 2800,
+    effect: {
+      getComputedTiming: () => ({
+        delay: 0,
+        duration: 2000,
+        iterations: Infinity,
+      }),
+    },
+    play: () => {},
+    pause: () => {},
+  };
+  type BoardMessage = { kind?: string; t?: number; playing?: boolean };
+  const sent: BoardMessage[] = [];
+  const parent = { postMessage: (message: BoardMessage) => sent.push(message) };
+  type Listener = (event: { source?: unknown; data?: unknown }) => void;
+  const listeners = new Map<string, Listener[]>();
+  const addEventListener = (type: string, listener: Listener) => {
+    const list = listeners.get(type) ?? [];
+    list.push(listener);
+    listeners.set(type, list);
+  };
+  let frameId = 0;
+
+  runInNewContext(timeline, {
+    document: { readyState: "loading", getAnimations: () => [animation] },
+    parent,
+    performance: { now: () => clock },
+    addEventListener,
+    requestAnimationFrame: () => {
+      frameId += 1;
+      return frameId;
+    },
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 0,
+    location: { pathname: "/" },
+  });
+
+  clock = 2800;
+  const post = (data: Record<string, unknown>) => {
+    for (const listener of listeners.get("message") ?? []) {
+      listener({ source: parent, data });
+    }
+  };
+  post({ felis: "design", kind: "pause" });
+  post({ felis: "design", kind: "play", loop: true });
+
+  const times = sent.filter((message) => message.kind === "time");
+  expect(times).toHaveLength(2);
+  expect(times[1]).toMatchObject({ t: 800, playing: true });
+  expect(animation.currentTime).toBe(800);
 });

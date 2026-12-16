@@ -26,9 +26,13 @@ export type FullscreenFile = {
 /** The board a link inside one has led to: a file of the design, if any. */
 function ledTo(contentUrl: string, path: string): string | undefined {
   const root = new URL(contentUrl, window.location.href).pathname;
-  return path.startsWith(root)
-    ? decodeURIComponent(path.slice(root.length))
-    : undefined;
+  if (!path.startsWith(root)) return undefined;
+  try {
+    return decodeURIComponent(path.slice(root.length));
+  } catch {
+    // A malformed "%" sequence: not a board of this design.
+    return undefined;
+  }
 }
 
 /** Kept around a board scaled to the screen, in pixels. */

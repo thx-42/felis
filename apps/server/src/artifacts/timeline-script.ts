@@ -73,6 +73,22 @@ export const timeline = `(() => {
   const pauseAll = () => {
     for (const animation of all()) animation.pause();
   };
+  // Until the editor asks, the board's own CSS runs the animations and the
+  // clock was never wrapped around duration: read where they actually are,
+  // so a pause resumes there instead of at the end.
+  const actual = () => {
+    for (const animation of all()) {
+      const current = animation.currentTime;
+      if (current === null || !Number.isFinite(current)) continue;
+      const effect = animation.effect;
+      const timing = effect ? effect.getComputedTiming() : null;
+      const iterations =
+        timing && typeof timing.iterations === "number" ? timing.iterations : 1;
+      if (!Number.isFinite(iterations) && duration > 0) return current % duration;
+      return Math.min(current, duration);
+    }
+    return 0;
+  };
   const tick = () => {
     frame = 0;
     if (!playing || duration <= 0) return;
@@ -104,7 +120,7 @@ export const timeline = `(() => {
     count = next.count;
     duration = next.duration;
     lastAnnounce = now();
-    send({ kind: "timeline", count, duration });
+    send({ kind: "timeline", count, duration, playing });
     start();
   };
   const schedule = () => {
@@ -130,6 +146,9 @@ export const timeline = `(() => {
   addEventListener("keydown", (event) => {
     if (!keys.includes(event.key) || event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.target instanceof Element && event.target.closest(field)) return;
+    // Space plays or pauses: it must not also scroll the page. Leave the
+    // usual Space scrolling alone when the board has no animations.
+    if (event.key === " " && count > 0) event.preventDefault();
     send({ kind: "key", key: event.key });
   });
   addEventListener("load", () => send({ kind: "here", path: location.pathname }));
@@ -138,8 +157,17 @@ export const timeline = `(() => {
   addEventListener("message", (event) => {
     const data = event.data;
     if (event.source !== parent || !data || data.felis !== "design") return;
-    if (data.kind === "play" || data.kind === "pause" || data.kind === "seek") controlled = true;
-    if (data.kind === "play") {
+    const kind = data.kind;
+    const leading = kind === "play" || kind === "pause" || kind === "seek";
+    if (leading && !controlled) {
+      // First time the editor leads: the board's own CSS has run until now,
+      // so read where the animations actually are instead of the stale clock
+      // that started at load and never wrapped around duration.
+      base = actual();
+      anchor = now();
+      controlled = true;
+    }
+    if (kind === "play") {
       loop = data.loop === true;
       let t = at();
       if (t >= duration) t = 0;
@@ -150,7 +178,7 @@ export const timeline = `(() => {
       tellTime(t, true);
       start();
     }
-    if (data.kind === "pause") {
+    if (kind === "pause") {
       const t = at();
       playing = false;
       base = t;
@@ -162,7 +190,7 @@ export const timeline = `(() => {
       pauseAll();
       tellTime(t, false);
     }
-    if (data.kind === "seek") {
+    if (kind === "seek") {
       const requested = Number(data.t);
       const t = Number.isFinite(requested) ? Math.max(0, Math.min(duration, requested)) : 0;
       base = t;

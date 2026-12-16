@@ -44,6 +44,7 @@ export const boardMessageSchema = z.discriminatedUnion("kind", [
     kind: z.literal("timeline"),
     count: z.number().int().min(0),
     duration: z.number().min(0).max(60000),
+    playing: z.boolean(),
   }),
   z.object({
     felis: z.literal("design"),
