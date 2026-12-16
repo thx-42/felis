@@ -1,0 +1,49 @@
+{
+  "errors": {
+    "connectionNotFound": "This Gateway connection does not exist or has been deleted.",
+    "forbidden": "Only workspace administrators manage Gateway connections. You can still link your own account or manage your personal WhatsApp Agent.",
+    "agentNotFound": "The agent chosen to answer does not exist in this workspace: pick another one.",
+    "invalidSecrets": "Tokens must be given as at most 5 keys, each with a non-empty value of at most 4096 characters.",
+    "invalidMode": "This mode is not available for this messaging network.",
+    "whatsappAgentLimit": "Your WhatsApp account can have at most 5 agents: remove one in WhatsApp before adding another.",
+    "pairingExpired": "This pairing code has expired: generate a new one in felis (valid for 10 minutes).",
+    "pairingNotFound": "This pairing code does not exist or has already been used. Generate a new one in felis.",
+    "machineNotFound": "The Mac chosen for iMessage is not responding: check that it is on and that the felis app is open there.",
+    "unsupportedNetwork": "This messaging network is not supported by felis.",
+    "bridgeAuthFailed": "The iMessage bridge rejected authentication: check the Mac's token in felis.",
+    "webhookSignatureInvalid": "The webhook signature is invalid: check the webhook secret in Meta and in felis.",
+    "betaAdapterPending": "The adapter for this WhatsApp Agent is waiting for Meta's documentation: use another WhatsApp method in the meantime."
+  },
+  "pairing": {
+    "confirmed": "Done: {{name}} recognizes you on this account. You can talk to them here.",
+    "alreadyLinked": "This account is already linked to a member of this workspace."
+  },
+  "commands": {
+    "newCreated": "New conversation opened. Write your next message here.",
+    "stopped": "I stopped the current reply.",
+    "nothingRunning": "Nothing is running right now: there is nothing to stop.",
+    "agentSwitched": "{{handle}} will answer in this conversation from now on.",
+    "agentNotFound": "I cannot find an agent named “{{handle}}” in this workspace. Use /agent with a valid handle.",
+    "status": "{{agent}} · {{state}} · {{url}}",
+    "unknownCommand": "Unknown command. Send /help to see the available commands.",
+    "help": "Commands: /new (new conversation), /stop (stop the reply), /agent <handle> (switch agent), /status (what it is doing)."
+  },
+  "approval": {
+    "prompt": "The agent asks for your approval:\n{{summary}}",
+    "allow": "Allow",
+    "deny": "Deny",
+    "replyHint": "Reply “yes” to allow or “no” to deny.",
+    "decidedAllow": "Allowed.",
+    "decidedDeny": "Denied.",
+    "nonePending": "No approval request is waiting for an answer."
+  },
+  "links": {
+    "artifactCreated": "{{title}} — open in felis: {{url}}",
+    "openInFelis": "Open in felis: {{url}}",
+    "handoverRedirect": "Taking over the computer is not available from this messaging app: open the conversation in felis to do it on the agent's computer: {{url}}",
+    "vaultRedirect": "Unlocking the vault is not available from this messaging app: open felis to unlock it: {{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "You are replying on the external messaging platform {{network}} through the connection “{{connectionName}}” (origin: {{origin}}, workspace: {{workspaceId}}). The human does not see felis's interface: generative UI, computer handover and vault unlocking are unavailable here. Ask your questions in plain text and wait for their answer. You can create artifacts normally and share direct felis links; do not promise buttons or interfaces this platform does not have."
+  }
+}

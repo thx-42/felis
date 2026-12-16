@@ -1,0 +1,49 @@
+{
+  "errors": {
+    "connectionNotFound": "此 Gateway 连接不存在或已被删除。",
+    "forbidden": "只有工作区管理员可以管理 Gateway 连接。你仍然可以关联自己的账号或管理你的个人 WhatsApp 智能体。",
+    "agentNotFound": "所选负责回复的智能体在此工作区中不存在：请另选一个。",
+    "invalidSecrets": "令牌必须是最多 5 个键，每个键的值非空且不超过 4096 个字符。",
+    "invalidMode": "此模式不适用于该消息平台。",
+    "whatsappAgentLimit": "你的 WhatsApp 账号最多可有 5 个智能体：请先在 WhatsApp 中删除一个再添加。",
+    "pairingExpired": "此配对码已过期：请在 felis 中生成新码（有效期 10 分钟）。",
+    "pairingNotFound": "此配对码不存在或已被使用。请在 felis 中生成新码。",
+    "machineNotFound": "为 iMessage 选择的 Mac 没有响应：请确认它已开机且 felis 应用已打开。",
+    "unsupportedNetwork": "felis 不支持此消息平台。",
+    "bridgeAuthFailed": "iMessage 桥接认证被拒绝：请在 felis 中检查该 Mac 的令牌。",
+    "webhookSignatureInvalid": "Webhook 签名无效：请在 Meta 和 felis 中检查 Webhook 密钥。",
+    "betaAdapterPending": "此 WhatsApp 智能体的适配器正在等待 Meta 的文档：请暂时使用其他 WhatsApp 方式。"
+  },
+  "pairing": {
+    "confirmed": "完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
+    "alreadyLinked": "此账号已关联到该工作区的一名成员。"
+  },
+  "commands": {
+    "newCreated": "已打开新对话。请在这里写下一条消息。",
+    "stopped": "我已停止当前回复。",
+    "nothingRunning": "当前没有正在运行的任务：无需停止。",
+    "agentSwitched": "从现在起，此对话将由 {{handle}} 回复。",
+    "agentNotFound": "在此工作区中找不到名为“{{handle}}”的智能体。请用 /agent 加上有效的标识。",
+    "status": "{{agent}} · {{state}} · {{url}}",
+    "unknownCommand": "未知命令。发送 /help 查看可用命令。",
+    "help": "命令：/new（新对话）、/stop（停止回复）、/agent <标识>（切换智能体）、/status（正在做什么）。"
+  },
+  "approval": {
+    "prompt": "智能体请求你的批准：\n{{summary}}",
+    "allow": "允许",
+    "deny": "拒绝",
+    "replyHint": "回复“是”以允许，或回复“否”以拒绝。",
+    "decidedAllow": "已允许。",
+    "decidedDeny": "已拒绝。",
+    "nonePending": "没有等待回复的批准请求。"
+  },
+  "links": {
+    "artifactCreated": "{{title}} — 在 felis 中打开：{{url}}",
+    "openInFelis": "在 felis 中打开：{{url}}",
+    "handoverRedirect": "无法从此消息平台接管电脑：请在 felis 中打开对话，在智能体的电脑上操作：{{url}}",
+    "vaultRedirect": "无法从此消息平台解锁保险库：请打开 felis 解锁：{{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "你正在通过连接“{{connectionName}}”在外部消息平台 {{network}} 上回复（来源：{{origin}}，工作区：{{workspaceId}}）。对方看不到 felis 的界面：这里无法使用生成式界面、接管电脑和解锁保险库。请用纯文本提问并等待对方回答。你可以照常创建产物并分享 felis 的直接链接；不要承诺此平台没有的按钮或界面。"
+  }
+}

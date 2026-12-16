@@ -1,0 +1,49 @@
+{
+  "errors": {
+    "connectionNotFound": "Cette connexion Gateway n’existe pas ou a été supprimée.",
+    "forbidden": "Seuls les administrateurs du workspace gèrent les connexions Gateway. Tu peux seulement relier ton compte ou gérer ton Agent WhatsApp personnel.",
+    "agentNotFound": "L’agent choisi pour répondre n’existe pas dans ce workspace : choisis-en un autre.",
+    "invalidSecrets": "Les jetons doivent être au format : au plus 5 clés, chacune avec une valeur non vide de 4096 caractères au plus.",
+    "invalidMode": "Ce mode n’est pas disponible pour cette messagerie.",
+    "whatsappAgentLimit": "Ton compte WhatsApp peut avoir au plus 5 agents : supprime-en un dans WhatsApp avant d’en ajouter un autre.",
+    "pairingExpired": "Ce code d’appairage a expiré : génère-en un nouveau dans felis (valable 10 minutes).",
+    "pairingNotFound": "Ce code d’appairage n’existe pas ou a déjà été utilisé. Génère-en un nouveau dans felis.",
+    "machineNotFound": "Le Mac choisi pour iMessage ne répond plus : vérifie qu’il est allumé et que l’app felis y est ouverte.",
+    "unsupportedNetwork": "Cette messagerie n’est pas prise en charge par felis.",
+    "bridgeAuthFailed": "Le pont iMessage a refusé l’authentification : vérifie le jeton du Mac dans felis.",
+    "webhookSignatureInvalid": "La signature du webhook est invalide : vérifie le secret du webhook dans Meta et dans felis.",
+    "betaAdapterPending": "L’adaptateur de cet Agent WhatsApp est en attente de la documentation de Meta : utilise une autre méthode WhatsApp en attendant."
+  },
+  "pairing": {
+    "confirmed": "C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
+    "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace."
+  },
+  "commands": {
+    "newCreated": "Nouvelle conversation ouverte. Écris ton prochain message ici.",
+    "stopped": "J’ai arrêté la réponse en cours.",
+    "nothingRunning": "Rien ne tourne en ce moment : il n’y a rien à arrêter.",
+    "agentSwitched": "{{handle}} répondra désormais dans cette conversation.",
+    "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans ce workspace. Utilise /agent avec un identifiant valide.",
+    "status": "{{agent}} · {{state}} · {{url}}",
+    "unknownCommand": "Commande inconnue. Envoie /help pour voir les commandes disponibles.",
+    "help": "Commandes : /new (nouvelle conversation), /stop (arrêter la réponse), /agent <identifiant> (changer d’agent), /status (ce qu’il fait)."
+  },
+  "approval": {
+    "prompt": "L’agent demande ton accord :\n{{summary}}",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "replyHint": "Réponds « oui » pour autoriser ou « non » pour refuser.",
+    "decidedAllow": "Autorisé.",
+    "decidedDeny": "Refusé.",
+    "nonePending": "Aucune demande d’accord n’attend de réponse."
+  },
+  "links": {
+    "artifactCreated": "{{title}} — à ouvrir dans felis : {{url}}",
+    "openInFelis": "Ouvrir dans felis : {{url}}",
+    "handoverRedirect": "La prise en main n’est pas disponible depuis cette messagerie : ouvre la conversation dans felis pour la faire sur l’ordinateur de l’agent : {{url}}",
+    "vaultRedirect": "Le déverrouillage du coffre n’est pas disponible depuis cette messagerie : ouvre felis pour le déverrouiller : {{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "Tu réponds sur la messagerie externe {{network}} via la connexion « {{connectionName}} » (origine : {{origin}}, workspace : {{workspaceId}}). L’humain ne voit pas l’interface de felis : l’interface générative, la prise en main de l’ordinateur et le déverrouillage du coffre sont indisponibles ici. Pose tes questions en texte clair et attends sa réponse. Tu peux créer des artefacts normalement et partager des liens directs vers felis ; ne promets pas de boutons ni d’interfaces qui n’existent pas sur cette plateforme."
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "errors": {
+    "connectionNotFound": "Esta conexión Gateway no existe o ha sido eliminada.",
+    "forbidden": "Solo los administradores del workspace gestionan las conexiones Gateway. Aún puedes vincular tu cuenta o gestionar tu Agente de WhatsApp personal.",
+    "agentNotFound": "El agente elegido para responder no existe en este workspace: elige otro.",
+    "invalidSecrets": "Los tokens deben indicarse como máximo en 5 claves, cada una con un valor no vacío de 4096 caracteres como máximo.",
+    "invalidMode": "Este modo no está disponible para esta mensajería.",
+    "whatsappAgentLimit": "Tu cuenta de WhatsApp puede tener como máximo 5 agentes: elimina uno en WhatsApp antes de añadir otro.",
+    "pairingExpired": "Este código de vinculación ha caducado: genera uno nuevo en felis (válido 10 minutos).",
+    "pairingNotFound": "Este código de vinculación no existe o ya se ha usado. Genera uno nuevo en felis.",
+    "machineNotFound": "El Mac elegido para iMessage no responde: comprueba que está encendido y que la app felis está abierta.",
+    "unsupportedNetwork": "felis no admite esta mensajería.",
+    "bridgeAuthFailed": "El puente de iMessage rechazó la autenticación: comprueba el token del Mac en felis.",
+    "webhookSignatureInvalid": "La firma del webhook no es válida: comprueba el secreto del webhook en Meta y en felis.",
+    "betaAdapterPending": "El adaptador de este Agente de WhatsApp está a la espera de la documentación de Meta: usa otro método de WhatsApp mientras tanto."
+  },
+  "pairing": {
+    "confirmed": "Hecho: {{name}} te reconoce en esta cuenta. Puedes hablarle aquí.",
+    "alreadyLinked": "Esta cuenta ya está vinculada a un miembro de este workspace."
+  },
+  "commands": {
+    "newCreated": "Nueva conversación abierta. Escribe tu próximo mensaje aquí.",
+    "stopped": "He detenido la respuesta en curso.",
+    "nothingRunning": "Ahora mismo no hay nada en marcha: no hay nada que detener.",
+    "agentSwitched": "{{handle}} responderá en esta conversación a partir de ahora.",
+    "agentNotFound": "No encuentro ningún agente llamado «{{handle}}» en este workspace. Usa /agent con un identificador válido.",
+    "status": "{{agent}} · {{state}} · {{url}}",
+    "unknownCommand": "Comando desconocido. Envía /help para ver los comandos disponibles.",
+    "help": "Comandos: /new (nueva conversación), /stop (detener la respuesta), /agent <identificador> (cambiar de agente), /status (qué está haciendo)."
+  },
+  "approval": {
+    "prompt": "El agente pide tu aprobación:\n{{summary}}",
+    "allow": "Permitir",
+    "deny": "Denegar",
+    "replyHint": "Responde «sí» para permitir o «no» para denegar.",
+    "decidedAllow": "Permitido.",
+    "decidedDeny": "Denegado.",
+    "nonePending": "No hay ninguna solicitud de aprobación esperando respuesta."
+  },
+  "links": {
+    "artifactCreated": "{{title}} — abrir en felis: {{url}}",
+    "openInFelis": "Abrir en felis: {{url}}",
+    "handoverRedirect": "Tomar el control del ordenador no está disponible desde esta mensajería: abre la conversación en felis para hacerlo en el ordenador del agente: {{url}}",
+    "vaultRedirect": "Desbloquear la caja fuerte no está disponible desde esta mensajería: abre felis para desbloquearla: {{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "Respondes en la plataforma de mensajería externa {{network}} a través de la conexión «{{connectionName}}» (origen: {{origin}}, workspace: {{workspaceId}}). La persona no ve la interfaz de felis: la interfaz generativa, la toma de control del ordenador y el desbloqueo de la caja fuerte no están disponibles aquí. Haz tus preguntas en texto plano y espera su respuesta. Puedes crear artefactos con normalidad y compartir enlaces directos a felis; no prometas botones ni interfaces que esta plataforma no tiene."
+  }
+}
