@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { locales } from "@felis/shared";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import type { Database } from "../db/database.ts";
 import { member, workspace } from "../db/schema.ts";
@@ -31,11 +32,16 @@ test("lists the built-in felis skill in the requested locale", async () => {
   );
 });
 
-test("falls back to fr when the locale file is missing", async () => {
+test("has the built-in felis skill in every locale", async () => {
+  for (const locale of locales) {
+    const skill = await readBuiltinSkill("felis", locale);
+    expect(skill).not.toBeNull();
+    expect(skill?.name).toBe("felis");
+    expect(skill?.body.trim()).not.toBe("");
+  }
   const japanese = await readBuiltinSkill("felis", "ja");
   const french = await readBuiltinSkill("felis", "fr");
-  expect(japanese).toEqual(french);
-  expect(japanese?.body).toContain("# Felis");
+  expect(japanese?.body).not.toBe(french?.body);
 });
 
 test("returns null for a name that is not built-in", async () => {

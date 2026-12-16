@@ -10,21 +10,12 @@ export function isBuiltinSkill(name: string): boolean {
   return (builtinSkillNames as readonly string[]).includes(name);
 }
 
-function isNotFound(error: unknown): boolean {
-  return error instanceof Error && "code" in error && error.code === "ENOENT";
-}
-
 async function readMarkdown(name: string, locale: Locale): Promise<string> {
   const path = new URL(`./builtin/${name}/${locale}.md`, import.meta.url);
-  try {
-    return await readFile(path, "utf8");
-  } catch (error) {
-    if (locale === "fr" || !isNotFound(error)) throw error;
-    return readMarkdown(name, "fr");
-  }
+  return readFile(path, "utf8");
 }
 
-/** Summaries of the built-in skills, in the locale (falls back to "fr" when the locale file is missing). */
+/** Summaries of the built-in skills, in the locale. */
 export async function builtinSkills(locale: Locale): Promise<SkillSummary[]> {
   const summaries: SkillSummary[] = [];
   for (const name of builtinSkillNames) {
