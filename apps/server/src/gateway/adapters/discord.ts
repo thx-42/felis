@@ -1,0 +1,164 @@
+import { AppError } from "../../errors.ts";
+import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
+import {
+  createDefaultDiscordPort,
+  type DiscordInboundUpdate,
+  type DiscordInteractionUpdate,
+  type DiscordPort,
+} from "./discord-port.ts";
+import {
+  catchAndLog,
+  chunkText,
+  logFailure,
+  parseApprovalButton,
+  threadIdOf,
+} from "./shared.ts";
+
+export type DiscordDeps = {
+  createPort?: () => DiscordPort;
+};
+
+const MAX_MESSAGE_LENGTH = 1950;
+
+type DiscordState = {
+  port?: DiscordPort | undefined;
+  botUserId?: string | undefined;
+};
+
+function requireDiscordPort(state: DiscordState): DiscordPort {
+  if (!state.port) {
+    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+  }
+  return state.port;
+}
+
+async function handleMessage(
+  context: GatewayAdapterContext,
+  state: DiscordState,
+  update: DiscordInboundUpdate,
+): Promise<void> {
+  if (update.authorIsBot) return;
+  if (update.content.trim().length === 0) return;
+  const isGroup = update.guildId !== null;
+  const chatId = update.isThread
+    ? (update.parentId ?? update.channelId)
+    : update.channelId;
+  await context.callbacks.onMessage({
+    externalMessageId: update.messageId,
+    externalChatId: chatId,
+    externalThreadId: update.isThread ? update.channelId : undefined,
+    externalUserId: update.authorId,
+    externalLabel: update.authorLabel,
+    bodyText: update.content,
+    isGroup,
+    mentionedBot:
+      !isGroup ||
+      (state.botUserId !== undefined &&
+        update.mentionedUserIds.includes(state.botUserId)),
+    sentAt: update.createdTimestamp,
+  });
+}
+
+async function handleInteraction(
+  context: GatewayAdapterContext,
+  update: DiscordInteractionUpdate,
+): Promise<void> {
+  const parsed = parseApprovalButton(update.customId);
+  if (!parsed) return;
+  try {
+    await context.callbacks.onApproval({
+      toolCallId: parsed.toolCallId,
+      allow: parsed.allow,
+      externalChatId: update.chatId,
+      externalThreadId: update.threadId,
+      externalUserId: update.userId,
+      externalLabel: update.userLabel,
+    });
+  } finally {
+    await update.defer();
+  }
+}
+
+function wirePort(
+  context: GatewayAdapterContext,
+  state: DiscordState,
+  deps: DiscordDeps,
+): DiscordPort {
+  const port = deps.createPort?.() ?? createDefaultDiscordPort();
+  state.port = port;
+  port.onMessage((update) => {
+    catchAndLog(
+      handleMessage(context, state, update),
+      context.logger,
+      "Discord message failed",
+      { chatId: update.channelId },
+    );
+  });
+  port.onInteraction((update) => {
+    catchAndLog(
+      handleInteraction(context, update),
+      context.logger,
+      "Discord approval failed",
+      { chatId: update.chatId },
+    );
+  });
+  port.onError((error) => {
+    logFailure(context.logger, "Discord client error", error);
+  });
+  return port;
+}
+
+export function createDiscordAdapter(
+  context: GatewayAdapterContext,
+  deps: DiscordDeps = {},
+): GatewayAdapter {
+  const state: DiscordState = {};
+  return {
+    supportsButtons: true,
+    async start() {
+      const port = wirePort(context, state, deps);
+      await port.login(context.resolveSecret("botToken"));
+      state.botUserId = port.getBotUserId();
+    },
+    async stop() {
+      const active = state.port;
+      state.port = undefined;
+      state.botUserId = undefined;
+      await active?.destroy();
+    },
+    async send(message) {
+      const active = requireDiscordPort(state);
+      const channelId =
+        threadIdOf(message.externalThreadId) ?? message.externalChatId;
+      for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
+        await active.sendMessage(channelId, chunk);
+      }
+    },
+    async sendApproval(prompt) {
+      const active = requireDiscordPort(state);
+      await active.sendMessage(
+        threadIdOf(prompt.externalThreadId) ?? prompt.externalChatId,
+        prompt.summary,
+        [
+          {
+            label: prompt.allowLabel,
+            customId: `gw:allow:${prompt.toolCallId}`,
+            style: "primary",
+          },
+          {
+            label: prompt.denyLabel,
+            customId: `gw:deny:${prompt.toolCallId}`,
+            style: "secondary",
+          },
+        ],
+      );
+    },
+    async sendTyping(target) {
+      const active = state.port;
+      if (!active) return;
+      await active.sendTyping(
+        threadIdOf(target.externalThreadId) ?? target.externalChatId,
+      );
+    },
+  };
+}

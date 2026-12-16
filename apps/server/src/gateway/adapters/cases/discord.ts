@@ -1,0 +1,114 @@
+import { expect } from "vitest";
+import { createDiscordAdapter } from "../discord.ts";
+import type { DiscordInboundUpdate } from "../discord-port.ts";
+import { createTestContext, tick } from "../testing.ts";
+import { fakeDiscord } from "../testing-ports.ts";
+
+function message(
+  overrides: Partial<DiscordInboundUpdate>,
+): DiscordInboundUpdate {
+  return {
+    messageId: "m",
+    channelId: "ch",
+    guildId: null,
+    isThread: false,
+    authorId: "u-1",
+    authorIsBot: false,
+    authorLabel: "Léo",
+    content: "Salut",
+    mentionedUserIds: [],
+    createdTimestamp: 0,
+    ...overrides,
+  };
+}
+
+export async function discordMessagesCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "discord",
+    secrets: { botToken: "dc-token" },
+  });
+  const fake = fakeDiscord("bot-1");
+  const adapter = createDiscordAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  expect(fake.loggedIn).toEqual(["dc-token"]);
+  fake.emitMessage(
+    message({
+      messageId: "m-dm",
+      channelId: "ch-dm",
+      createdTimestamp: 123,
+    }),
+  );
+  fake.emitMessage(
+    message({
+      messageId: "m-group",
+      channelId: "ch-g",
+      guildId: "g-1",
+      authorId: "u-2",
+      authorLabel: "Alice",
+      content: "@felis",
+      mentionedUserIds: ["bot-1"],
+      createdTimestamp: 456,
+    }),
+  );
+  fake.emitMessage(
+    message({
+      messageId: "m-plain",
+      channelId: "ch-g",
+      guildId: "g-1",
+      authorId: "u-2",
+      content: "bavardage",
+      createdTimestamp: 457,
+    }),
+  );
+  await tick();
+  expect(made.messages[0]).toMatchObject({
+    externalMessageId: "m-dm",
+    externalChatId: "ch-dm",
+    isGroup: false,
+    mentionedBot: true,
+    sentAt: 123,
+  });
+  expect(made.messages[1]).toMatchObject({
+    externalMessageId: "m-group",
+    externalChatId: "ch-g",
+    isGroup: true,
+    mentionedBot: true,
+  });
+  expect(made.messages[2]).toMatchObject({
+    externalMessageId: "m-plain",
+    isGroup: true,
+    mentionedBot: false,
+  });
+}
+
+export async function discordInteractionCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "discord",
+    secrets: { botToken: "dc-token" },
+  });
+  const fake = fakeDiscord();
+  const adapter = createDiscordAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  let deferred = 0;
+  fake.emitInteraction({
+    customId: "gw:deny:tc-2",
+    userId: "u-1",
+    userLabel: "Léo",
+    chatId: "ch-dm",
+    async defer() {
+      deferred += 1;
+    },
+  });
+  await tick();
+  expect(made.approvals[0]).toMatchObject({
+    toolCallId: "tc-2",
+    allow: false,
+    externalChatId: "ch-dm",
+    externalUserId: "u-1",
+  });
+  expect(deferred).toBe(1);
+}

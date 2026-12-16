@@ -1,0 +1,63 @@
+import type { Logger } from "pino";
+import type { Database } from "../db/database.ts";
+import { registerDefaultAdapters } from "./adapters/index.ts";
+import { createGatewayService } from "./service.ts";
+import type { Vault } from "./store-helpers.ts";
+import type {
+  GatewayMemberNotice,
+  GatewayRuns,
+  GatewayService,
+  GatewayTurnJob,
+} from "./types.ts";
+
+export type GatewayStartDeps = {
+  db: Database;
+  vault: Vault;
+  logger: Logger;
+  dataDir: string;
+  origin: string;
+  runs: GatewayRuns;
+};
+
+export type StartedGateway = {
+  gateway: GatewayService;
+  start(): Promise<void>;
+  stop(): Promise<void>;
+};
+
+export function startGateway(deps: GatewayStartDeps): StartedGateway {
+  const gateway = createGatewayService(deps);
+  registerDefaultAdapters(gateway, deps.db);
+  return {
+    gateway,
+    start: () => gateway.startAll(),
+    stop: () => gateway.stopAll(),
+  };
+}
+
+export type NoticeSink = {
+  onTurn(job: GatewayTurnJob, status: "done" | "waiting"): void;
+};
+
+/** Late binding between the notices, the run service and the Gateway. */
+export function createGatewayHooks() {
+  let gateway: GatewayService | undefined;
+  return {
+    attach(started: StartedGateway): void {
+      gateway = started.gateway;
+    },
+    onNotice(
+      workspaceId: string,
+      userId: string,
+      notice: GatewayMemberNotice,
+    ): void {
+      void gateway?.notifyMember(workspaceId, userId, notice);
+    },
+    onTurn(notices: NoticeSink) {
+      return (job: GatewayTurnJob, status: "done" | "waiting"): void => {
+        notices.onTurn(job, status);
+        void gateway?.onTurn(job, status);
+      };
+    },
+  };
+}

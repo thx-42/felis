@@ -13,31 +13,20 @@ import { createSetup } from "../auth/setup.ts";
 import { issueToken } from "../auth/setup-token.ts";
 import { testPassword } from "../auth/testing/account.ts";
 import { createBrowser } from "../auth/testing/passkey-client.ts";
-import type { ComputerAccess } from "../computers/access.ts";
-import type { Computers } from "../computers/service.ts";
 import { mountSpawner } from "../computers/spawner-route.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { createTestDatabase } from "../db/testing.ts";
-import type { MacScreen } from "../mac/mac-screen.ts";
 import { createDevicePairing } from "../machines/device-pairing.ts";
-import {
-  createMachineLinks,
-  type MachineLinks,
-} from "../machines/machine-links.ts";
+import { createMachineLinks } from "../machines/machine-links.ts";
 import { createMcpAccess, type McpAccessDeps } from "../mcp/agent-access.ts";
-import type { Preview } from "../preview/preview.ts";
-import type { GitAccess } from "../projects/git-access.ts";
 import { createProjectAgents } from "../projects/project-agents.ts";
-import type { ClaudeAccess } from "../providers/claude/access.ts";
 import { createCodexPool } from "../providers/codex/pool.ts";
-import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
 import type { createRunService } from "../runs/service.ts";
 import { scriptedModel } from "../runs/testing.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
-import type { UpdateSource } from "../updates/source.ts";
 import { createVault } from "../vault/vault.ts";
-import type { MachineInstallDeps } from "./machines.ts";
+import type { AppOptions } from "./testing-options.ts";
 import { fastPassword, testServices, testVapid } from "./testing-services.ts";
 
 export const testOrigin = "https://felis.example.test";
@@ -164,42 +153,6 @@ function testAuth(db: Database) {
   return { setup, auth };
 }
 
-type AppOptions = {
-  modelFactory?: ModelFactory;
-  modelTimeout?: ModelTimeout;
-  computers?: ComputerAccess;
-  /** The workspace's computers, for the routes about them. */
-  computerService?: (db: Database) => Computers;
-  /** Stands in for every machine's spawner, for a project's power. */
-  links?: Pick<MachineLinks, "of">;
-  /** A computer pairs itself by code: the API's route and the spawner's (D-174). */
-  pairDevice?: boolean;
-  /** Projects' previews (D-170). */
-  preview?: Preview;
-  /** Where new versions of felis come from (D-237). */
-  updateSource?: UpdateSource;
-  /** Installing felis-node on an SSH machine; mutable, filled after startup. */
-  machineInstall?: MachineInstallDeps;
-  claude?: ClaudeAccess;
-  /** The linked Mac's screen, for `mac_*` tools (D-198). */
-  mac?: MacScreen;
-  /** A stand-in for `codex app-server`, to run ChatGPT agents offline. */
-  codexCommand?: string[];
-  /** Where local MCP servers start, standing in for the spawner. */
-  mcpComputers?: McpAccessDeps["computers"];
-  /** Answers Google's token endpoint. */
-  googleFetch?: typeof fetch;
-  /** Git credentials asked by containers, built on the server's database and vault. */
-  gitAccess?: (deps: {
-    db: Database;
-    vault: ReturnType<typeof createVault>;
-  }) => GitAccess;
-  /** Where the server logs, to read what it wrote. */
-  logger?: pino.Logger;
-  /** Routes outside the session check, such as a WebSocket. */
-  mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
-};
-
 function testVault(db: Database) {
   const registry = createSecretRegistry();
   return {
@@ -208,36 +161,20 @@ function testVault(db: Database) {
   };
 }
 
-/** A real server on a temporary database, with the first account signed in. */
-export async function createSignedInApp({
-  modelFactory = () => scriptedModel(["Bonjour !"]),
-  modelTimeout,
-  computers,
-  computerService,
-  links,
-  pairDevice,
-  preview,
-  updateSource,
-  machineInstall,
-  claude,
-  mac,
-  codexCommand,
-  mcpComputers,
-  googleFetch,
-  gitAccess,
-  logger,
-  mount,
-}: AppOptions = {}) {
-  const database = await createTestDatabase();
-  const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
-  const { db } = database;
-  const { setup, auth } = testAuth(db);
-  const devicePairing = pairDevice ? testPairing(db) : undefined;
-  const mountAll = pairingMount(mount, devicePairing, auth, db);
+/** The vault, services and Gateway a test server runs on its database. */
+function testStack(options: AppOptions, db: Database, dataDir: string) {
   const { registry, vault } = testVault(db);
-  const codex = testCodex(dataDir, codexCommand);
-  const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
-  const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
+  const gateway = options.gateway?.({ db, vault, dataDir });
+  const codex = testCodex(dataDir, options.codexCommand);
+  const mcp = testMcp({ db, vault, registry, computers: options.mcpComputers });
+  const { git, projectAgents } = projectsOf(
+    db,
+    vault,
+    options.links,
+    options.gitAccess,
+  );
+  const modelFactory =
+    options.modelFactory ?? (() => scriptedModel(["Bonjour !"]));
   const services = testServices(
     {
       db,
@@ -245,18 +182,39 @@ export async function createSignedInApp({
       mcp,
       registry,
       modelFactory,
-      modelTimeout,
-      computers,
+      modelTimeout: options.modelTimeout,
+      computers: options.computers,
       projects: projectAgents,
       codex,
       dataDir,
-      ...(mac && { mac }),
+      ...(options.mac && { mac: options.mac }),
     },
-    updateSource,
+    options.updateSource,
   );
+  return {
+    vault,
+    gateway,
+    codex,
+    mcp,
+    git,
+    projectAgents,
+    modelFactory,
+    services,
+  };
+}
+
+/** A real server on a temporary database, with the first account signed in. */
+export async function createSignedInApp(options: AppOptions = {}) {
+  const database = await createTestDatabase();
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
+  const { db } = database;
+  const { setup, auth } = testAuth(db);
+  const devicePairing = options.pairDevice ? testPairing(db) : undefined;
+  const mountAll = pairingMount(options.mount, devicePairing, auth, db);
+  const stack = testStack(options, db, dataDir);
   const app = createApp({
     auth,
-    ...(logger && { logger }),
+    ...(options.logger && { logger: options.logger }),
     ...(mountAll && { mount: mountAll }),
     setup,
     trustProxy: { kind: "x-forwarded-for", hops: 1 },
@@ -265,21 +223,22 @@ export async function createSignedInApp({
       db,
       origin: testOrigin,
       dataDir,
-      vault,
-      computers: computerService?.(db),
-      ...services,
-      mcp,
-      links,
-      gitAccess: git,
-      projectAgents,
-      machineInstall,
+      vault: stack.vault,
+      computers: options.computerService?.(db),
+      ...stack.services,
+      mcp: stack.mcp,
+      links: options.links,
+      gitAccess: stack.git,
+      projectAgents: stack.projectAgents,
+      machineInstall: options.machineInstall,
       pairing: devicePairing?.pairing,
-      claude,
+      gateway: stack.gateway,
+      claude: options.claude,
       vapid: await testVapid(dataDir, testOrigin),
-      modelFactory,
+      modelFactory: stack.modelFactory,
       artifactKey: randomBytes(32),
-      googleFetch,
-      preview,
+      googleFetch: options.googleFetch,
+      preview: options.preview,
     },
   });
   const browsers = await signedInBrowsers(app, db, { setup, auth });
@@ -288,9 +247,17 @@ export async function createSignedInApp({
     db,
     ...browsers,
     dataDir,
-    vault,
-    ...services,
-    projectAgents,
-    cleanup: () => cleanupServer(database, dataDir, services.runs, mcp, codex),
+    vault: stack.vault,
+    gateway: stack.gateway,
+    ...stack.services,
+    projectAgents: stack.projectAgents,
+    cleanup: () =>
+      cleanupServer(
+        database,
+        dataDir,
+        stack.services.runs,
+        stack.mcp,
+        stack.codex,
+      ),
   };
 }

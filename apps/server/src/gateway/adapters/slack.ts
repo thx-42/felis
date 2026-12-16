@@ -1,0 +1,161 @@
+import { AppError } from "../../errors.ts";
+import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
+import { catchAndLog, chunkText, logFailure, threadIdOf } from "./shared.ts";
+import {
+  createDefaultSlackPort,
+  type SlackActionUpdate,
+  type SlackEventUpdate,
+  type SlackPort,
+} from "./slack-port.ts";
+
+export type SlackDeps = {
+  createPort?: (botToken: string, appToken: string) => SlackPort;
+};
+
+const MAX_MESSAGE_LENGTH = 4000;
+
+type SlackState = {
+  port?: SlackPort | undefined;
+  botUserId?: string | undefined;
+};
+
+function requireSlackPort(state: SlackState): SlackPort {
+  if (!state.port) {
+    throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+  }
+  return state.port;
+}
+
+async function handleSlackEvent(
+  context: GatewayAdapterContext,
+  state: SlackState,
+  update: SlackEventUpdate,
+): Promise<void> {
+  if (update.botId !== undefined || update.subtype !== undefined) return;
+  if (update.userId === undefined) return;
+  if (update.text.trim().length === 0) return;
+  const isGroup = update.channelType !== "im";
+  const mentioned =
+    update.kind === "app_mention" ||
+    !isGroup ||
+    (state.botUserId !== undefined &&
+      update.text.includes(`<@${state.botUserId}>`));
+  await context.callbacks.onMessage({
+    externalMessageId: update.ts,
+    externalChatId: update.channelId,
+    externalThreadId: update.threadTs,
+    externalUserId: update.userId,
+    externalLabel: update.userLabel,
+    bodyText: update.text,
+    isGroup,
+    mentionedBot: mentioned,
+  });
+}
+
+async function handleSlackAction(
+  context: GatewayAdapterContext,
+  update: SlackActionUpdate,
+): Promise<void> {
+  let allow: boolean | undefined;
+  if (update.actionId === "gw_allow") allow = true;
+  else if (update.actionId === "gw_deny") allow = false;
+  try {
+    if (allow === undefined || update.value.length === 0) return;
+    await context.callbacks.onApproval({
+      toolCallId: update.value,
+      allow,
+      externalChatId: update.channelId,
+      externalThreadId: update.threadTs,
+      externalUserId: update.userId,
+      externalLabel: update.userLabel,
+    });
+  } finally {
+    await update.ack();
+  }
+}
+
+function wirePort(
+  context: GatewayAdapterContext,
+  state: SlackState,
+  deps: SlackDeps,
+): SlackPort {
+  const botToken = context.resolveSecret("botToken");
+  const appToken = context.resolveSecret("appToken");
+  const port =
+    deps.createPort?.(botToken, appToken) ??
+    createDefaultSlackPort(botToken, appToken);
+  state.port = port;
+  port.onEvent((update) => {
+    catchAndLog(
+      handleSlackEvent(context, state, update),
+      context.logger,
+      "Slack message failed",
+      { channelId: update.channelId },
+    );
+  });
+  port.onAction((update) => {
+    catchAndLog(
+      handleSlackAction(context, update),
+      context.logger,
+      "Slack approval failed",
+      { channelId: update.channelId },
+    );
+  });
+  port.onError((error) => {
+    logFailure(context.logger, "Slack client error", error);
+  });
+  return port;
+}
+
+export function createSlackAdapter(
+  context: GatewayAdapterContext,
+  deps: SlackDeps = {},
+): GatewayAdapter {
+  const state: SlackState = {};
+  return {
+    supportsButtons: true,
+    async start() {
+      const port = wirePort(context, state, deps);
+      state.botUserId = await port.start();
+    },
+    async stop() {
+      const active = state.port;
+      state.port = undefined;
+      state.botUserId = undefined;
+      await active?.stop();
+    },
+    async send(message) {
+      const active = requireSlackPort(state);
+      const threadTs = threadIdOf(message.externalThreadId);
+      for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
+        await active.postMessage({
+          channelId: message.externalChatId,
+          text: chunk,
+          threadTs,
+        });
+      }
+    },
+    async sendApproval(prompt) {
+      const active = requireSlackPort(state);
+      await active.postApproval({
+        channelId: prompt.externalChatId,
+        summary: prompt.summary,
+        buttons: [
+          {
+            text: prompt.allowLabel,
+            actionId: "gw_allow",
+            value: prompt.toolCallId,
+            style: "primary",
+          },
+          {
+            text: prompt.denyLabel,
+            actionId: "gw_deny",
+            value: prompt.toolCallId,
+            style: "danger",
+          },
+        ],
+        threadTs: threadIdOf(prompt.externalThreadId),
+      });
+    },
+  };
+}

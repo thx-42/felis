@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import { type ApiDeps, apiRoutes } from "./api/api.ts";
 import { artifactFileRoutes } from "./api/artifact-files.ts";
 import { errorHandler } from "./api/errors.ts";
+import { gatewayPublicRoutes } from "./api/gateway-public.ts";
 import { hookRoutes } from "./api/hooks.ts";
 import { publicArtifactRoutes } from "./api/public-artifacts.ts";
 import type { Auth } from "./auth/auth.ts";
@@ -25,6 +26,41 @@ function remoteAddress(context: Context): string | undefined {
   // No socket when the app is called in process, without the Node server.
   if (!context.env || !("incoming" in context.env)) return undefined;
   return getConnInfo(context).remote.address;
+}
+
+/** Routes outside the session check: hooks, webhooks and public files. */
+function mountPublic(
+  app: Hono,
+  api: ApiDeps,
+  auth: Auth,
+  logger: Logger | undefined,
+): void {
+  // Public: a webhook's bearer secret is its only credential.
+  app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
+  // Public: a webhook's own signature, or the Mac bridge's machine token.
+  if (api.gateway) {
+    app.route(
+      "/",
+      gatewayPublicRoutes({
+        db: api.db,
+        gateway: api.gateway,
+        machineOfToken: api.links?.machineOfToken,
+      }),
+    );
+  }
+  // Public: a token, or the artifact's own visibility, decides (D-120).
+  app.route("/", artifactFileRoutes(api.db, api.artifactKey, api.origin));
+  app.route(
+    "/",
+    publicArtifactRoutes({
+      db: api.db,
+      auth,
+      key: api.artifactKey,
+      origin: api.origin,
+      dataDir: api.dataDir,
+      models: api,
+    }),
+  );
 }
 
 export function createApp({
@@ -67,21 +103,7 @@ export function createApp({
   if (api) {
     const unlocks = createUnlocks();
     app.route("/", safeUnlockRoutes({ ...api, toAuth, unlocks }));
-    // Public: a webhook's bearer secret is its only credential.
-    app.route("/", hookRoutes(api.db, api.vault, api.workflows, logger));
-    // Public: a token, or the artifact's own visibility, decides (D-120).
-    app.route("/", artifactFileRoutes(api.db, api.artifactKey, api.origin));
-    app.route(
-      "/",
-      publicArtifactRoutes({
-        db: api.db,
-        auth,
-        key: api.artifactKey,
-        origin: api.origin,
-        dataDir: api.dataDir,
-        models: api,
-      }),
-    );
+    mountPublic(app, api, auth, logger);
     // Mounted last: its session check applies to every remaining /api route.
     app.route(
       "/api",

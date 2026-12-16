@@ -12,6 +12,7 @@ import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
+import { createGatewayHooks, startGateway } from "./gateway/start.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
@@ -57,12 +58,9 @@ const logger = createLogger({ registry });
 try {
   const env = parseEnv(process.env);
   const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
-  const { mcpRegistryUrl } = env;
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
-  const secret = (
-    await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
-  ).toString("base64");
+  const authKey = await loadOrCreateKeyFile(join(dataDir, "auth.secret"));
   const { db, close } = openDatabase(join(dataDir, "felis.db"));
   let shutdown = async () => close();
   stopOnSignals(() => shutdown(), { logger });
@@ -75,7 +73,7 @@ try {
   importAgentSecrets(db, vault);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
-  const auth = createAuth({ db, origin, secret });
+  const auth = createAuth({ db, origin, secret: authKey.toString("base64") });
   const vapid = await loadVapid(dataDir, origin);
   await sweepAppData(db, dataDir);
   const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
@@ -99,15 +97,9 @@ try {
   const projectAgents =
     spawner && createProjectAgents({ db, links: spawner.links, gitAccess });
   // Each installed SSH machine keeps a reverse tunnel to this server's HTTP port.
-  const tunnels =
-    spawner === undefined
-      ? undefined
-      : createMachineTunnels({
-          db,
-          vault,
-          serverPort: listen.port,
-          logger,
-        });
+  const tunnels = spawner
+    ? createMachineTunnels({ db, vault, serverPort: listen.port, logger })
+    : undefined;
   const machineInstall =
     spawner === undefined || tunnels === undefined
       ? undefined
@@ -140,9 +132,11 @@ try {
       ),
     },
   });
+  const hooks = createGatewayHooks();
   const notices = createAgentNotices({
     db,
     pusher: createPusher({ db, vapid, logger }),
+    onNotice: hooks.onNotice,
   });
   const { hold, updates } = prepareUpdates({
     db,
@@ -156,7 +150,7 @@ try {
   const runs = createRunService({
     held: hold.held,
     namesSessions: true,
-    onTurn: notices.onTurn,
+    onTurn: hooks.onTurn(notices),
     onRunEnded: (agentMemberId) => {
       spawner?.computers.turnEnded(agentMemberId);
       projectAgents?.turnEnded(agentMemberId);
@@ -173,6 +167,8 @@ try {
     codex,
     dataDir,
   });
+  const started = startGateway({ db, vault, logger, dataDir, origin, runs });
+  hooks.attach(started);
   hold.onRelease(() => runs.goals.pump());
   const workflows = createWorkflowService({
     db,
@@ -221,14 +217,15 @@ try {
   await sweepTemporary(db, runs);
   runs.recover();
   workflows.recover();
-  if (mcpRegistryUrl) {
-    startRegistrySync(db, { baseUrl: mcpRegistryUrl, logger });
+  if (env.mcpRegistryUrl) {
+    startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
   watchAbandoned(db, runs, logger);
   if (!setup.isInstalled()) {
     await announceSetup(db, origin, env.setupTokenFile, logger);
   }
   updates.start();
+  void started.start();
   if (tunnels) startMachineTunnels(tunnels, db);
   const server = serve(
     {
@@ -258,6 +255,7 @@ try {
           artifactKey,
           preview: spawner?.preview,
           updates,
+          gateway: started.gateway,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),
@@ -278,6 +276,7 @@ try {
       () => tunnels?.stop(),
       () => codex.stopAll(),
       () => mcp.close(),
+      () => started.stop(),
     ],
     close,
     logger,

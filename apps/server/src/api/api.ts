@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { GatewayService } from "../gateway/types.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
@@ -39,6 +40,7 @@ import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { gatewayRoutes } from "./gateway.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
@@ -89,8 +91,10 @@ export type ApiDeps = {
   runs: RunService;
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
-  /** The links of the machines, for a project's power. */
-  links?: Pick<MachineLinks, "of"> | undefined;
+  /** The links of the machines, for a project's power and the Mac bridge. */
+  links?:
+    | (Pick<MachineLinks, "of"> & Partial<Pick<MachineLinks, "machineOfToken">>)
+    | undefined;
   /** Git credentials asked by projects' containers (D-154). */
   gitAccess?: GitAccess | undefined;
   /** Agents at work in projects: their writes, for the IDE (D-141). */
@@ -113,6 +117,8 @@ export type ApiDeps = {
   preview?: Preview | undefined;
   /** felis's own updates (D-237). */
   updates?: Updates | undefined;
+  /** The messaging connections of a workspace (D-259). */
+  gateway?: GatewayService | undefined;
 };
 
 /** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
@@ -144,13 +150,14 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs));
 
-/** Pairing and updates: only for a server that can do them (D-174, D-237). */
+/** Pairing, Gateway and updates: only for a server that can do them (D-174, D-237, D-259). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates }: ApiDeps,
+  { db, pairing, updates, gateway }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
+  if (gateway) routes.route("/", gatewayRoutes(gateway));
   return routes;
 }
 

@@ -18,6 +18,19 @@ import type { PushNotice } from "./pusher.ts";
 
 type Pusher = { notifyUser(userId: string, notice: PushNotice): Promise<void> };
 
+type NoticeDeps = {
+  db: Database;
+  pusher: Pusher;
+  /** Also sends the notice out through the member's Gateway connection (D-259). */
+  onNotice?:
+    | ((
+        workspaceId: string,
+        userId: string,
+        notice: { title: string; body: string; url: string },
+      ) => void)
+    | undefined;
+};
+
 /** Where the thread is, and the human of a private conversation. */
 function placeOf(db: Database, threadId: string) {
   return db
@@ -154,30 +167,46 @@ function lastText(
 }
 
 /**
+ * A notice, pushed to the member's devices and out through the Gateway
+ * connection they chose, when they chose one.
+ */
+function send(
+  deps: NoticeDeps,
+  userId: string | undefined,
+  threadId: string,
+  notice: Omit<PushNotice, "url">,
+): void {
+  const place = placeOf(deps.db, threadId);
+  if (!userId || !place) return;
+  if (silenced(deps.db, place.channelId, place.workspaceId, userId)) return;
+  const url = `/w/${place.workspaceId}/t/${threadId}`;
+  deps.onNotice?.(place.workspaceId, userId, {
+    title: notice.title,
+    body: notice.body,
+    url,
+  });
+  void deps.pusher.notifyUser(userId, { ...notice, url });
+}
+
+/**
  * Which notification an agent's words deserve (Teo: private messages and
  * approval requests). Hidden threads stay silent: what matters there is
  * posted again where a human reads it.
  */
-export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
-  const { db, pusher } = deps;
-  const { goal, goalAsks } = goalSender(db, pusher);
-  function send(
+export function createAgentNotices(deps: NoticeDeps) {
+  const { db } = deps;
+  const { goal, goalAsks } = goalSender(db, deps.pusher);
+  const notify = (
     userId: string | undefined,
     threadId: string,
     notice: Omit<PushNotice, "url">,
-  ) {
-    const place = placeOf(db, threadId);
-    if (!userId || !place) return;
-    if (silenced(db, place.channelId, place.workspaceId, userId)) return;
-    const url = `/w/${place.workspaceId}/t/${threadId}`;
-    void pusher.notifyUser(userId, { ...notice, url });
-  }
+  ) => send(deps, userId, threadId, notice);
   /** A message an agent posted on its own, or as the end of its turn. */
   function spoke(threadId: string, agentMemberId: string): void {
     const place = placeOf(db, threadId);
     if (place?.kind !== "dm" || place.hidden || place.workflowRunId) return;
     const locale = workspaceLocale(db, place.workspaceId);
-    send(userOf(db, place.dmMember), threadId, {
+    notify(userOf(db, place.dmMember), threadId, {
       title: translate(locale, "runs:push.message", {
         handle: handleOf(db, agentMemberId),
       }),
@@ -201,7 +230,7 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
     const url = place.workflowRunId
       ? `/w/${place.workspaceId}/workflows`
       : `/w/${place.workspaceId}/t/${job.threadId}`;
-    void pusher.notifyUser(userId, {
+    void deps.pusher.notifyUser(userId, {
       title: translate(locale, "runs:push.guardBlocked", {
         handle: handleOf(db, job.agentMemberId),
       }),
@@ -224,7 +253,7 @@ export function createAgentNotices(deps: { db: Database; pusher: Pusher }) {
       if (!place || place.hidden || place.workflowRunId) return;
       const locale = workspaceLocale(db, job.workspaceId);
       const call = pendingCall(db, job.runId);
-      send(lastHuman(db, job.threadId), job.threadId, {
+      notify(lastHuman(db, job.threadId), job.threadId, {
         title: translate(locale, "runs:push.waiting", {
           handle: handleOf(db, job.agentMemberId),
         }),
