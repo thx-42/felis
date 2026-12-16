@@ -231,9 +231,13 @@ function statusReply(
     .orderBy(desc(run.id))
     .get();
   const url = `${deps.origin}/w/${connection.workspaceId}/t/${chat.threadId}`;
+  const state =
+    current?.status === "running" || current?.status === "waiting"
+      ? current.status
+      : "idle";
   return translate(locale, "gateway:commands.status", {
     agent: handle,
-    state: current?.status ?? "idle",
+    state: translate(locale, `gateway:commands.state.${state}`),
     url,
   });
 }

@@ -172,7 +172,11 @@ export async function commandsInfoCase(): Promise<void> {
   await send(s, connection.id, { bodyText: "/status" });
   const url = `${testOrigin}/w/${s.ids.ws}/t/${chat.threadId}`;
   expect(lastSent(s)).toBe(
-    fr("gateway:commands.status", { agent: "moka", state: "idle", url }),
+    fr("gateway:commands.status", {
+      agent: "moka",
+      state: fr("gateway:commands.state.idle"),
+      url,
+    }),
   );
   await send(s, connection.id, { bodyText: "/agent nox" });
   expect(lastSent(s)).toBe(

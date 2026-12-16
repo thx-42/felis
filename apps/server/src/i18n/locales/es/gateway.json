@@ -25,6 +25,11 @@
     "agentSwitched": "{{handle}} responderá en esta conversación a partir de ahora.",
     "agentNotFound": "No encuentro ningún agente llamado «{{handle}}» en este workspace. Usa /agent con un identificador válido.",
     "status": "{{agent}} · {{state}} · {{url}}",
+    "state": {
+      "idle": "inactivo",
+      "running": "respondiendo",
+      "waiting": "espera tu respuesta"
+    },
     "unknownCommand": "Comando desconocido. Envía /help para ver los comandos disponibles.",
     "help": "Comandos: /new (nueva conversación), /stop (detener la respuesta), /agent <identificador> (cambiar de agente), /status (qué está haciendo)."
   },

@@ -25,6 +25,11 @@
     "agentSwitched": "これからこの会話では {{handle}} が応答します。",
     "agentNotFound": "このワークスペースに「{{handle}}」というエージェントは見つかりません。有効なハンドルで /agent を使ってください。",
     "status": "{{agent}} · {{state}} · {{url}}",
+    "state": {
+      "idle": "待機中",
+      "running": "応答中",
+      "waiting": "返答待ち"
+    },
     "unknownCommand": "不明なコマンドです。利用できるコマンドは /help で確認してください。",
     "help": "コマンド：/new（新しい会話）、/stop（応答を停止）、/agent <ハンドル>（エージェントを変更）、/status（実行中の内容）。"
   },
