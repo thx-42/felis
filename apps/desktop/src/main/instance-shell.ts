@@ -34,6 +34,7 @@ export class InstanceShell {
     );
     const contents = view.instance.webContents;
     contents.on("did-finish-load", () => {
+      if (this.#origin === undefined) return;
       this.loaded = true;
       this.#status(true);
       view.launcher?.webContents.send(channels.ready);
@@ -113,7 +114,11 @@ export class InstanceShell {
 
   /** Leaves the instance without asking it anything: it is being erased. */
   async leave(): Promise<void> {
-    if (this.#origin !== undefined) await this.#forget(this.#origin, false);
+    if (this.#origin === undefined) return;
+    await this.#forget(this.#origin, false);
+    void this.#view.instance.webContents
+      .loadURL("about:blank")
+      .catch(() => undefined);
   }
 
   async #checkSession(url: string): Promise<void> {

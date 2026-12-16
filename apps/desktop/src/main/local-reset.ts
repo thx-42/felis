@@ -36,17 +36,20 @@ export function installLocalReset(input: {
 }): void {
   const { local, shell, launcher, view } = input;
   local.onReset = async () => {
+    let showLauncher = false;
     try {
       const shown = shell.signed?.origin;
-      if (shown !== undefined && (await input.isLocal(shown))) {
-        await shell.leave();
-      }
+      const wasLocal = shown !== undefined && (await input.isLocal(shown));
+      showLauncher = shown === undefined || wasLocal;
+      if (wasLocal) await shell.leave();
       await eraseLocal(local);
     } catch (error) {
       logger.error({ err: error }, "this Mac's instance could not be erased");
     }
-    launcher.prepare("first");
-    view.showLauncher();
-    view.show();
+    if (showLauncher) {
+      launcher.prepare("first");
+      view.showLauncher();
+      view.show();
+    }
   };
 }

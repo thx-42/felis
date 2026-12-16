@@ -62,10 +62,12 @@ export function ResetConfirm({
   onClose,
   onReset,
   failed,
+  pending = false,
 }: {
   onClose: () => void;
   onReset: () => void;
   failed: boolean;
+  pending?: boolean;
 }) {
   const { t } = useTranslation("updates");
   const left = useCountdown(holdSeconds);
@@ -96,7 +98,11 @@ export function ResetConfirm({
             <Button variant="ghost" onClick={onClose}>
               {t("reset.cancel")}
             </Button>
-            <Button variant="danger" disabled={left > 0} onClick={onReset}>
+            <Button
+              variant="danger"
+              disabled={left > 0 || pending}
+              onClick={onReset}
+            >
               {left > 0
                 ? t("reset.confirmIn", { seconds: left })
                 : t("reset.confirm")}
@@ -142,7 +148,11 @@ function AdminReset() {
       {open ? (
         <ResetConfirm
           failed={reset.isError}
-          onClose={() => setOpen(false)}
+          pending={reset.isPending}
+          onClose={() => {
+            setOpen(false);
+            reset.reset();
+          }}
           onReset={() => reset.mutate()}
         />
       ) : null}
