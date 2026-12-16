@@ -7,6 +7,9 @@ export const workspaceSections = [
   { id: "roles", right: "roles" },
   { id: "providers", right: "workspace" },
   { id: "computers", right: "workspace" },
+  // Every member may choose where agents notify them, link their account and
+  // add a personal WhatsApp Agent.
+  { id: "gateway", right: null },
   { id: "mcp", right: "workspace" },
   { id: "sensors", right: "workspace" },
   { id: "resources", right: "workspace" },
@@ -41,7 +44,9 @@ export const workspaceSettingsSearchSchema = z.object({
 /** The pages this member may open, in their order. */
 export function sectionsFor(book: RoleBook, self: string): WorkspaceSection[] {
   return workspaceSections
-    .filter((entry) => hasRight(book, self, entry.right))
+    .filter(
+      (entry) => entry.right === null || hasRight(book, self, entry.right),
+    )
     .map((entry) => entry.id);
 }
 

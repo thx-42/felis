@@ -9,6 +9,7 @@ export const icons = {
   team: "M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4",
   providers: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z",
   computers: "M3 4h18v12H3zM8 20h8M12 16v4",
+  gateway: "M4 6h16v10H11l-4 4v-4H4zM9 11h.01M12 11h.01M15 11h.01",
   mcp: "M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z",
   sensors: "M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M12 12h.01",
   resources: "M5 20v-6M12 20V5M19 20v-9",
