@@ -117,7 +117,7 @@ export function RoomGroups({
   ];
   return (
     <RightClickMenu entries={blank}>
-      <div className="flex-1">
+      <div data-tour="rooms" className="flex-1">
         <h3 className={`${headingClass} block`} {...top}>
           {t("groups.title")}
         </h3>

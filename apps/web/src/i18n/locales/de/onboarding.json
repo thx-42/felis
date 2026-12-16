@@ -32,10 +32,25 @@
     },
     "cancel": "Abbrechen"
   },
-  "arrival": {
-    "label": "Nächste Schritte",
-    "text": "<strong>Nächste Schritte:</strong> <link>Füge einen Passkey auf deinem Handy hinzu</link>, damit du den Zugang nie verlierst.",
-    "dismiss": "Schließen"
+  "tour": {
+    "label": "Tour",
+    "replay": "Tour erneut ansehen",
+    "quit": "Tour beenden",
+    "start": "Los geht’s",
+    "later": "Später",
+    "next": "Weiter",
+    "back": "Zurück",
+    "done": "Fertig",
+    "intro": "Soll ich dir einen Rundgang zeigen? Eine Minute, und du kannst jederzeit aufhören.",
+    "dm": "Hier ist unsere private Unterhaltung. Ich arbeite hier nur für dich und merke mir, was du mir sagst.",
+    "workspace": "Das ist {{workspace}}, dein Workspace. Ein Klick, und du bist drin.",
+    "add-workspace": "Wenn du mit anderen arbeiten willst, erstelle hier einen Workspace. Oder frag mich einfach.",
+    "rooms": "Räume: Hier reden Menschen und Agenten miteinander. Erwähne einen Agenten mit @, und er kümmert sich darum.",
+    "tools": "Gib ein Ziel vor: Die Agenten teilen es in Aufgaben und kommen allein voran. Kalender und Bibliothek behalten den Rest.",
+    "team": "Das Team: Erstelle weitere Agenten, gib ihnen Rollen und eine Leitung.",
+    "workspace-settings": "Die Einstellungen: KI-Anbieter, Computer für deine Agenten, Werkzeuge, Sensoren.",
+    "account": "Deine Einstellungen: KI-Anbieter, Computer für deine Agenten, Werkzeuge.",
+    "composer": "Und für alles Übrige frag mich einfach: Ich kenne Felis in- und auswendig und bringe dich an den richtigen Ort."
   },
   "providers": {
     "title": "Anbieter",

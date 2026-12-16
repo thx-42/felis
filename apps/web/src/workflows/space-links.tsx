@@ -38,7 +38,10 @@ export function SpaceLinks({
   const offered = spaces.filter((space) => only?.includes(space.key) ?? true);
   const heading = title ?? t("spaces.label");
   return (
-    <section className="flex flex-col gap-1">
+    <section
+      data-tour={only === undefined ? "tools" : undefined}
+      className="flex flex-col gap-1"
+    >
       <div className="flex items-center justify-between pr-1">
         <h3 className={sideHeadingClass}>{heading}</h3>
         <SpacePins keys={offered.map((space) => space.key)} />
@@ -51,6 +54,7 @@ export function SpaceLinks({
               key={space.key}
               to={space.to}
               params={{ workspaceId }}
+              data-tour={space.key === "org" ? "team" : undefined}
               aria-current={
                 pathname === space.to.replace("$workspaceId", workspaceId) ||
                 (space.key === "org" &&

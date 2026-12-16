@@ -32,10 +32,25 @@
     },
     "cancel": "Annuler"
   },
-  "arrival": {
-    "label": "Prochaines étapes",
-    "text": "<strong>Prochaines étapes :</strong> <link>ajoute une passkey sur ton téléphone</link> pour ne jamais perdre l’accès.",
-    "dismiss": "Fermer"
+  "tour": {
+    "label": "Visite",
+    "replay": "Revoir la visite",
+    "quit": "Quitter la visite",
+    "start": "C’est parti",
+    "later": "Plus tard",
+    "next": "Suivant",
+    "back": "Retour",
+    "done": "Terminer",
+    "intro": "Je te fais faire le tour ? Une minute, et tu peux arrêter quand tu veux.",
+    "dm": "Ici, c’est notre conversation privée. Je n’y travaille que pour toi, et je me souviens de ce que tu me dis.",
+    "workspace": "Voici {{workspace}}, ton workspace. Tu y entres d’un clic.",
+    "add-workspace": "Quand tu voudras travailler à plusieurs, crée un workspace ici. Ou demande-le-moi.",
+    "rooms": "Les salons : on y parle à plusieurs, humains et agents. Mentionne un agent avec @ pour qu’il s’en charge.",
+    "tools": "Donne un goal : les agents le découpent en tâches et avancent seuls. L’agenda et la bibliothèque gardent le reste.",
+    "team": "L’équipe : crée d’autres agents, donne-leur des rôles et un chef.",
+    "workspace-settings": "Les paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils, capteurs.",
+    "account": "Tes paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils.",
+    "composer": "Et pour tout le reste, demande-moi : je connais Felis par cœur, et je t’emmène au bon endroit."
   },
   "providers": {
     "title": "Fournisseurs",

@@ -32,10 +32,25 @@
     },
     "cancel": "Cancelar"
   },
-  "arrival": {
-    "label": "Siguientes pasos",
-    "text": "<strong>Siguientes pasos:</strong> <link>añade un passkey en tu teléfono</link> para que no pierdas nunca el acceso.",
-    "dismiss": "Cerrar"
+  "tour": {
+    "label": "Visita",
+    "replay": "Ver la visita de nuevo",
+    "quit": "Salir de la visita",
+    "start": "Vamos",
+    "later": "Más tarde",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "done": "Terminar",
+    "intro": "¿Te doy un paseo? Un minuto, y puedes parar cuando quieras.",
+    "dm": "Esta es nuestra conversación privada. Aquí solo trabajo para ti, y recuerdo lo que me dices.",
+    "workspace": "Este es {{workspace}}, tu workspace. Entras con un clic.",
+    "add-workspace": "Cuando quieras trabajar con más gente, crea un workspace aquí. O pídemelo.",
+    "rooms": "Salones: ahí se habla entre varios, humanos y agentes. Menciona a un agente con @ para que se encargue.",
+    "tools": "Da un objetivo: los agentes lo dividen en tareas y avanzan solos. La agenda y la biblioteca guardan el resto.",
+    "team": "El equipo: crea más agentes, dales roles y un jefe.",
+    "workspace-settings": "Los ajustes: proveedores de IA, ordenadores para tus agentes, herramientas, sensores.",
+    "account": "Tus ajustes: proveedores de IA, ordenadores para tus agentes, herramientas.",
+    "composer": "Y para todo lo demás, pregúntame: me sé Felis de memoria y te llevo al sitio correcto."
   },
   "providers": {
     "title": "Proveedores",

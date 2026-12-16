@@ -50,7 +50,6 @@ import {
   movedSearchSchema,
   toWorkspaceSettings,
 } from "./manage/routes.tsx";
-import { ArrivalCard } from "./onboarding/arrival-card.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { panelRoute } from "./panel/route.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
@@ -68,12 +67,7 @@ function AgentDetailRoute() {
 function ThreadRoute() {
   const { workspaceId, threadId } = useParams({ strict: false });
   if (workspaceId === undefined || threadId === undefined) return null;
-  return (
-    <>
-      <ArrivalCard />
-      <ThreadView workspaceId={workspaceId} threadId={threadId} />
-    </>
-  );
+  return <ThreadView workspaceId={workspaceId} threadId={threadId} />;
 }
 
 function AgentTalksRoute() {

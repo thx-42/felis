@@ -36,6 +36,7 @@ function MessagesLink({ current }: { current: boolean }) {
       to="/messages"
       aria-label={label}
       title={label}
+      data-tour={current ? undefined : "dm"}
       aria-current={current ? "page" : undefined}
       className={cn(
         tileClass,

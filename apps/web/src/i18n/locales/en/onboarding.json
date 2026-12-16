@@ -32,10 +32,25 @@
     },
     "cancel": "Cancel"
   },
-  "arrival": {
-    "label": "Next steps",
-    "text": "<strong>Next steps:</strong> <link>add a passkey on your phone</link> so you never lose access.",
-    "dismiss": "Close"
+  "tour": {
+    "label": "Tour",
+    "replay": "Replay the tour",
+    "quit": "Leave the tour",
+    "start": "Let’s go",
+    "later": "Later",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "intro": "Shall I show you around? It takes a minute, and you can stop whenever you like.",
+    "dm": "This is our private conversation. I only work for you here, and I remember what you tell me.",
+    "workspace": "This is {{workspace}}, your workspace. You step into it with one click.",
+    "add-workspace": "When you want to work with others, create a workspace here. Or just ask me.",
+    "rooms": "Rooms: people and agents talk together there. Mention an agent with @ and it takes care of it.",
+    "tools": "Give a goal: agents break it down into tasks and move forward on their own. The agenda and library keep the rest.",
+    "team": "The team: create more agents, give them roles and a lead.",
+    "workspace-settings": "Settings: AI providers, computers for your agents, tools, sensors.",
+    "account": "Your settings: AI providers, computers for your agents, tools.",
+    "composer": "And for everything else, ask me: I know Felis by heart, and I’ll take you to the right place."
   },
   "providers": {
     "title": "Providers",

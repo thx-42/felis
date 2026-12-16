@@ -41,6 +41,7 @@ export function AddWorkspace({ className }: { className: string }) {
     <>
       <button
         type="button"
+        data-tour="add-workspace"
         aria-label={t("newWorkspace.title")}
         title={t("newWorkspace.title")}
         onClick={() => setOpen(true)}

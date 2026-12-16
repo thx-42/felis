@@ -52,10 +52,12 @@ function Row({
   entry,
   status,
   threadId,
+  tourAnchor,
 }: {
   entry: DmEntry;
   status: MemberStatus | undefined;
   threadId: string | undefined;
+  tourAnchor: boolean;
 }) {
   const { agent, dm } = entry;
   const { t } = useTranslation("dms");
@@ -70,6 +72,7 @@ function Row({
       {dm === undefined || main === undefined ? (
         <button
           type="button"
+          data-tour={tourAnchor ? "dm" : undefined}
           className={rowClass}
           onClick={() => void sendDm(agent.id)}
         >
@@ -93,6 +96,7 @@ function Row({
               workspaceId: dm.workspaceId,
               threadId: target ?? main.id,
             }}
+            data-tour={tourAnchor ? "dm" : undefined}
             aria-current={active ? "page" : undefined}
             className={cn(rowClass, active && "on", dm.muted && "opacity-60")}
           >
@@ -120,6 +124,10 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
   const agents = useAgents().data?.agents ?? [];
   const dms = useDms().data?.dms ?? [];
   const statuses = useAgentStatuses();
+  const entries = dmEntries(agents, dms);
+  const tourAgentId = (
+    agents.find((agent) => agent.personal) ?? entries[0]?.agent
+  )?.id;
   return (
     <div className="flex flex-col bg-panel">
       <header className="flex h-[76px] items-center border-b border-line pl-[18px] pr-3.5">
@@ -130,12 +138,13 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
       <nav aria-label={t("page.title")} className="flex flex-col gap-3 p-2.5">
         <MySpace />
         <ul className="flex flex-col gap-0.5">
-          {dmEntries(agents, dms).map((entry) => (
+          {entries.map((entry) => (
             <Row
               key={entry.agent.id}
               entry={entry}
               status={statuses?.[entry.agent.id]}
               threadId={threadId}
+              tourAnchor={entry.agent.id === tourAgentId}
             />
           ))}
         </ul>
