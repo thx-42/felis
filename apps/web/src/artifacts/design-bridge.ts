@@ -39,6 +39,18 @@ export const boardMessageSchema = z.discriminatedUnion("kind", [
     /** The board drawn as a PNG data URL, or null when it could not be. */
     png: z.string().startsWith("data:image/png;base64,").nullable(),
   }),
+  z.object({
+    felis: z.literal("design"),
+    kind: z.literal("timeline"),
+    count: z.number().int().min(0),
+    duration: z.number().min(0).max(60000),
+  }),
+  z.object({
+    felis: z.literal("design"),
+    kind: z.literal("time"),
+    t: z.number().min(0),
+    playing: z.boolean(),
+  }),
 ]);
 export type BoardMessage = z.infer<typeof boardMessageSchema>;
 
@@ -60,7 +72,10 @@ export type ToBoard =
   | { kind: "pickId"; id: number; add: boolean }
   | { kind: "select"; ids: number[]; group: string | null }
   | { kind: "style"; id: number; property: string; value: string }
-  | { kind: "png"; request: number; scale: 1 | 2 };
+  | { kind: "png"; request: number; scale: 1 | 2 }
+  | { kind: "play"; loop: boolean }
+  | { kind: "pause" }
+  | { kind: "seek"; t: number };
 
 export function tellBoard(frame: Window | undefined, message: ToBoard) {
   frame?.postMessage({ felis: "design", ...message }, "*");

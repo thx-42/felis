@@ -164,7 +164,7 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
     } else if (data.kind === "picked") {
       const picked = pickedOf(board, data);
       setPicks((current) => nextSelection(current, picked, data.add === true));
-    } else {
+    } else if (data.kind === "text") {
       setWriting(undefined);
       if (data.id !== null && data.text !== undefined) {
         save({ board, edits: [{ id: data.id, text: data.text }] });
