@@ -664,6 +664,7 @@
     "failed": "No se pudo llegar a {{url}}. Comprueba la dirección, vuelve a intentarlo más tarde o busca otra fuente.",
     "searchFailed": "Ningún servicio de búsqueda respondió (probados: {{providers}}). Vuelve a intentarlo en un momento; una persona puede añadir una clave en Ajustes › Proveedores › Búsqueda web.",
     "noResults": "Sin resultados: prueba otras palabras.",
-    "badInput": "Consulta o dirección no válida: da una consulta de 1 a 400 caracteres, o una dirección completa."
+    "badInput": "Consulta o dirección no válida: da una consulta de 1 a 400 caracteres, o una dirección completa.",
+    "truncated": "Página truncada a 60 000 caracteres."
   }
 }

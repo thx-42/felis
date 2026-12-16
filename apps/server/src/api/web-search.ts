@@ -53,6 +53,30 @@ function toKey(row: typeof webSearchKey.$inferSelect): WebSearchKey {
 
 type KeyDeps = { db: Database; vault: Vault; check: WebSearchKeyCheck };
 
+const providerNames: Record<WebSearchProvider, string> = {
+  exa: "Exa",
+  tavily: "Tavily",
+  firecrawl: "Firecrawl",
+  parallel: "Parallel",
+  tinyfish: "TinyFish",
+};
+
+function isUniqueConstraint(error: unknown): boolean {
+  let current: unknown = error;
+  for (
+    let depth = 0;
+    depth < 3 && typeof current === "object" && current !== null;
+    depth += 1
+  ) {
+    if ("code" in current && current.code === "SQLITE_CONSTRAINT_UNIQUE") {
+      return true;
+    }
+    if (!("cause" in current)) return false;
+    current = current.cause;
+  }
+  return false;
+}
+
 /** Keeps a key the service accepts, its value in the workspace's vault. */
 async function addKey(
   { db, vault, check }: KeyDeps,
@@ -83,7 +107,7 @@ async function addKey(
       "WEB_SEARCH_KEY_INVALID",
       "api:errors.webSearchKeyInvalid",
       {
-        params: { provider: input.provider },
+        params: { provider: providerNames[input.provider] },
         cause: cause instanceof AppError ? cause : undefined,
       },
     );
@@ -102,6 +126,12 @@ async function addKey(
     db.insert(webSearchKey).values(row).run();
   } catch (cause) {
     vault.remove(workspaceId, secretName);
+    if (isUniqueConstraint(cause)) {
+      throw new AppError(
+        "WEB_SEARCH_KEY_EXISTS",
+        "api:errors.webSearchKeyExists",
+      );
+    }
     throw cause;
   }
   return row;

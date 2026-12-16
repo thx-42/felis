@@ -8,8 +8,9 @@ import type { Database } from "../db/database.ts";
 import { webSearchKey, workspace } from "../db/schema.ts";
 import { createTestDatabase } from "../db/testing.ts";
 import { readText } from "../mcp/testing/http-server.ts";
-import { searchEndpoints } from "./search-providers.ts";
+import { searchEndpoints, searchWith } from "./search-providers.ts";
 import { searchWeb } from "./web-search.ts";
+import { webTool } from "./web-tools.ts";
 
 const exaText = [
   "Title: Node.js 26\nURL: https://nodejs.org/en/blog/26\nPublished: 2026-04-22\nText: Node.js 26 is out.",
@@ -86,6 +87,7 @@ const vault = {
 test("passes a search to Exa's free endpoint when the workspace's key is spent", async () => {
   const exa = await listen(fakeExa());
   const tavily = await listen(spentTavily());
+  const warnings: unknown[] = [];
   db.insert(webSearchKey)
     .values({
       id: "k1",
@@ -99,12 +101,16 @@ test("passes a search to Exa's free endpoint when the workspace's key is spent",
     {
       db,
       vault,
+      logger: { warn: (...args: unknown[]) => warnings.push(args) },
       searchEndpoints: { ...searchEndpoints, exa: `${exa}/mcp`, tavily },
     },
     { workspaceId: "ws", query: "node 26 release" },
   );
   expect(seen.tavilyAuth).toBe("Bearer tvly-secret");
   expect(seen.exaQuery).toBe("node 26 release");
+  expect(warnings).toHaveLength(1);
+  expect(JSON.stringify(warnings)).toContain('"provider":"tavily"');
+  expect(JSON.stringify(warnings)).not.toContain("tvly-secret");
   expect(outcome).toEqual({
     provider: "exa",
     results: [
@@ -139,4 +145,121 @@ test("names every service tried when none answers", async () => {
     code: "WEB_SEARCH_FAILED",
     params: { providers: "exa" },
   });
+});
+
+function fakeMcp(
+  name: string,
+  tool: string,
+  headersSeen: Record<string, string | undefined>,
+  reply: () => {
+    content: { type: "text"; text: string }[];
+    structuredContent?: Record<string, unknown>;
+  },
+): Promise<string> {
+  return listen(
+    createServer(async (request, response) => {
+      headersSeen[name] =
+        request.headers.authorization ??
+        (request.headers["x-api-key"] as string | undefined);
+      const mcp = new McpServer({ name, version: "0.0.0" });
+      mcp.registerTool(tool, {}, reply);
+      const transport = new StreamableHTTPServerTransport();
+      response.on("close", () => void mcp.close());
+      await mcp.connect(transport);
+      const body = await readText(request);
+      await transport.handleRequest(
+        request,
+        response,
+        body ? JSON.parse(body) : undefined,
+      );
+    }),
+  );
+}
+
+const jsonReply = (data: unknown) => ({
+  content: [{ type: "text" as const, text: JSON.stringify(data) }],
+});
+
+test("parses firecrawl and tinyfish MCP answers with nullable fields", async () => {
+  const headersSeen: Record<string, string | undefined> = {};
+  const firecrawl = await fakeMcp(
+    "firecrawl",
+    "firecrawl_search",
+    headersSeen,
+    () =>
+      jsonReply({
+        data: {
+          web: [
+            { url: "https://fc.example", title: null, description: "Desc" },
+          ],
+        },
+      }),
+  );
+  const tinyfish = await fakeMcp("tinyfish", "search", headersSeen, () =>
+    jsonReply({
+      results: [{ url: "https://tf.example", title: null, snippet: null }],
+    }),
+  );
+  const endpoints = { ...searchEndpoints, firecrawl, tinyfish };
+  const signal = AbortSignal.timeout(5_000);
+  expect(
+    await searchWith("firecrawl", endpoints, {
+      query: "q",
+      key: "fc-k",
+      signal,
+    }),
+  ).toEqual([{ url: "https://fc.example", title: undefined, content: "Desc" }]);
+  expect(
+    await searchWith("tinyfish", endpoints, {
+      query: "q",
+      key: "tf-k",
+      signal,
+    }),
+  ).toEqual([
+    { url: "https://tf.example", title: undefined, content: undefined },
+  ]);
+  expect(headersSeen).toEqual({ firecrawl: "Bearer fc-k", tinyfish: "tf-k" });
+});
+
+test("parses parallel structured MCP answers", async () => {
+  const headersSeen: Record<string, string | undefined> = {};
+  const parallel = await fakeMcp("parallel", "web_search", headersSeen, () => ({
+    content: [{ type: "text", text: "" }],
+    structuredContent: {
+      results: [
+        {
+          url: "https://par.example",
+          title: "Par",
+          publish_date: "2026-01-01",
+          excerpts: ["A", "B"],
+        },
+      ],
+    },
+  }));
+  const endpoints = { ...searchEndpoints, parallel };
+  expect(
+    await searchWith("parallel", endpoints, {
+      query: "q",
+      key: "pa-k",
+      signal: AbortSignal.timeout(5_000),
+    }),
+  ).toEqual([
+    {
+      url: "https://par.example",
+      title: "Par",
+      published: "2026-01-01",
+      content: "A\n\nB",
+    },
+  ]);
+  expect(headersSeen.parallel).toBe("Bearer pa-k");
+});
+
+test("webTool translates bad input and private fetch refusals", async () => {
+  const where = { db, vault, workspaceId: "ws", agentMemberId: "agent-1" };
+  expect(await webTool(where, "web_search", { query: "   " })).toMatchObject({
+    failed: true,
+  });
+  expect(
+    await webTool(where, "web_fetch", { url: "http://127.0.0.1:3000/" }),
+  ).toMatchObject({ failed: true });
 });

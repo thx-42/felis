@@ -59,10 +59,40 @@ test("keeps a working key in the vault and lists only its service", async () => 
 test("refuses a key the service refuses, without keeping it or saying it", async () => {
   const keys = await setUp();
   const refused = await server.browser.post(keys, {
-    provider: "exa",
+    provider: "tinyfish",
     apiKey: "bad-key-12345",
   });
   expect(refused.status).toBe(400);
-  expect(await refused.text()).not.toContain("bad-key-12345");
+  const body = await refused.text();
+  expect(body).toContain("TinyFish");
+  expect(body).not.toContain("bad-key-12345");
   expect(server.db.select().from(vaultSecret).all()).toHaveLength(0);
+});
+
+test("returns 409 when two concurrent requests add the same provider", async () => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let inFlight = 0;
+  server = await createSignedInApp({
+    webSearchKeyCheck: async () => {
+      inFlight += 1;
+      if (inFlight === 2) release();
+      await gate;
+    },
+  });
+  const created = await server.browser.post("/api/workspaces", {
+    name: "Maison",
+    icon: "M",
+    locale: "fr",
+    timezone: "Europe/Paris",
+  });
+  const keys = `/api/workspaces/${workspaceSchema.parse(await created.json()).id}/web-search/keys`;
+  const [first, second] = await Promise.all([
+    server.browser.post(keys, { provider: "exa", apiKey: "exa-key-1111" }),
+    server.browser.post(keys, { provider: "exa", apiKey: "exa-key-2222" }),
+  ]);
+  expect([first.status, second.status].sort()).toEqual([201, 409]);
+  expect(server.db.select().from(vaultSecret).all()).toHaveLength(1);
 });

@@ -38,8 +38,24 @@ beforeAll(async () => {
       return;
     }
     if (path === "/image") {
-      response.writeHead(200, { "content-type": "image/png" });
+      response.writeHead(200, {
+        "content-type": "image/png",
+        "content-length": String(10 * 1024 * 1024),
+      });
       response.end("not really a png");
+      return;
+    }
+    if (path === "/huge-text") {
+      response.writeHead(200, {
+        "content-type": "text/plain",
+        "content-length": String(6 * 1024 * 1024),
+      });
+      response.end("short");
+      return;
+    }
+    if (path === "/loop") {
+      response.writeHead(302, { location: "/loop" });
+      response.end();
       return;
     }
     if (path === "/missing") {
@@ -86,13 +102,22 @@ test("follows a redirect to the final url", async () => {
   expect(page.markdown).toContain("Article Title");
 });
 
-test("refuses unsupported content types", async () => {
+test("refuses unsupported content types before checking size", async () => {
   await expect(
     fetchPage(`${baseUrl}/image`, { dispatcher }),
   ).rejects.toMatchObject({
     code: "WEB_FETCH_TYPE",
     params: { type: "image/png" },
   });
+});
+
+test("refuses text responses whose declared size exceeds 5 MB and redirect loops", async () => {
+  await expect(
+    fetchPage(`${baseUrl}/huge-text`, { dispatcher }),
+  ).rejects.toMatchObject({ code: "WEB_FETCH_TOO_LARGE" });
+  await expect(
+    fetchPage(`${baseUrl}/loop`, { dispatcher }),
+  ).rejects.toMatchObject({ code: "WEB_FETCH_FAILED" });
 });
 
 test("reports a non-2xx status with its url", async () => {

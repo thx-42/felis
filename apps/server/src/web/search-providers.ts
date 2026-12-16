@@ -71,7 +71,11 @@ async function exa(url: string, call: SearchCall): Promise<WebResult[]> {
 
 const tavilySchema = z.object({
   results: z.array(
-    z.object({ url: z.string(), title: z.string(), content: z.string() }),
+    z.object({
+      url: z.string(),
+      title: z.string().nullish(),
+      content: z.string().nullish(),
+    }),
   ),
 });
 
@@ -92,7 +96,11 @@ async function tavily(url: string, call: SearchCall): Promise<WebResult[]> {
     signal: call.signal,
   });
   if (!response.ok) throw new Error(`Tavily answered ${response.status}`);
-  return tavilySchema.parse(await response.json()).results;
+  return tavilySchema.parse(await response.json()).results.map((item) => ({
+    url: item.url,
+    title: item.title ?? undefined,
+    content: item.content || undefined,
+  }));
 }
 
 const firecrawlSchema = z.object({
@@ -153,7 +161,11 @@ async function parallel(url: string, call: SearchCall): Promise<WebResult[]> {
 
 const tinyfishSchema = z.object({
   results: z.array(
-    z.object({ url: z.string(), title: z.string(), snippet: z.string() }),
+    z.object({
+      url: z.string(),
+      title: z.string().nullish(),
+      snippet: z.string().nullish(),
+    }),
   ),
 });
 
@@ -167,7 +179,7 @@ async function tinyfish(url: string, call: SearchCall): Promise<WebResult[]> {
   });
   return tinyfishSchema.parse(JSON.parse(result.text)).results.map((item) => ({
     url: item.url,
-    title: item.title,
+    title: item.title ?? undefined,
     content: item.snippet || undefined,
   }));
 }

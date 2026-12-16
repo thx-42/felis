@@ -78,13 +78,16 @@ async function search(
   };
 }
 
-async function read(input: unknown): Promise<Answer> {
+async function read(input: unknown, locale: Locale): Promise<Answer> {
   const { url } = fetchInput.parse(input);
   const page = await fetchPage(url);
   const title = page.title
     ? `# ${page.title}\n${page.url}\n\n`
     : `${page.url}\n\n`;
-  return { text: `${title}${page.markdown}`, failed: false };
+  const tail = page.truncated
+    ? `\n\n[${translate(locale, "runs:web.truncated")}]`
+    : "";
+  return { text: `${title}${page.markdown}${tail}`, failed: false };
 }
 
 /** Searching the web or reading a page: it changes nothing here. */
@@ -108,7 +111,7 @@ export async function webTool(
   try {
     return name === "web_search"
       ? await search(where, input, locale)
-      : await read(input);
+      : await read(input, locale);
   } catch (error) {
     if (error instanceof AppError)
       return { text: error.messageIn(locale), failed: true };

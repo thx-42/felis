@@ -663,6 +663,7 @@
     "failed": "Impossible de joindre {{url}}. Vérifie l’adresse, réessaie plus tard ou cherche une autre source.",
     "searchFailed": "Aucun service de recherche n’a répondu (essayés : {{providers}}). Réessaie dans un moment ; un humain peut ajouter une clé dans Paramètres › Fournisseurs › Recherche web.",
     "noResults": "Aucun résultat : essaie d’autres mots.",
-    "badInput": "Requête ou adresse invalide : donne une requête de 1 à 400 caractères, ou une adresse complète."
+    "badInput": "Requête ou adresse invalide : donne une requête de 1 à 400 caractères, ou une adresse complète.",
+    "truncated": "Page tronquée à 60 000 caractères."
   }
 }

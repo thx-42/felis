@@ -43,6 +43,6 @@ export async function callSearchTool(input: {
     if (result.isError) throw new Error(text || `${input.tool} failed`);
     return { text, structured: result.structuredContent };
   } finally {
-    await client.close();
+    await client.close().catch(() => undefined);
   }
 }

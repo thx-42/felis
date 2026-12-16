@@ -23,9 +23,9 @@ const turndown = new TurndownService({
 });
 
 const removedSelector = "script, style, noscript, iframe, svg";
-/** What surrounds a page's content, dropped when it is not an article. */
 /** The least share of the page's text an article keeps to be trusted. */
 const minShare = 0.3;
+/** What surrounds a page's content, dropped when it is not an article. */
 const chromeSelector = "nav, header, footer, aside, form, [role=navigation]";
 
 function clean(root: MarkdownElement, baseUrl: string): void {

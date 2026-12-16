@@ -662,6 +662,7 @@
     "failed": "{{url}} ist nicht erreichbar. Prüfe die Adresse, versuche es später erneut oder suche eine andere Quelle.",
     "searchFailed": "Kein Suchdienst hat geantwortet (versucht: {{providers}}). Versuche es gleich noch einmal; ein Mensch kann unter Einstellungen › Anbieter › Websuche einen Schlüssel hinzufügen.",
     "noResults": "Keine Ergebnisse: Versuche andere Wörter.",
-    "badInput": "Ungültige Anfrage oder Adresse: Gib eine Anfrage mit 1 bis 400 Zeichen oder eine vollständige Adresse an."
+    "badInput": "Ungültige Anfrage oder Adresse: Gib eine Anfrage mit 1 bis 400 Zeichen oder eine vollständige Adresse an.",
+    "truncated": "Seite bei 60.000 Zeichen gekürzt."
   }
 }

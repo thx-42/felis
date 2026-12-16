@@ -40,10 +40,12 @@ function Row({
   title,
   detail,
   onDelete,
+  deleting,
 }: {
   title: string;
   detail: string;
   onDelete?: (() => void) | undefined;
+  deleting?: boolean | undefined;
 }) {
   const { t } = useTranslation("settings");
   return (
@@ -54,7 +56,12 @@ function Row({
         <span className="t3 truncate text-xs">{detail}</span>
       </span>
       {onDelete ? (
-        <Button size="sm" variant="ghost" onClick={onDelete}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={deleting}
+          onClick={onDelete}
+        >
           {t("webSearch.delete")}
         </Button>
       ) : null}
@@ -169,6 +176,7 @@ export function WebSearchSection({ workspaceId }: { workspaceId: string }) {
             onDelete={
               keys.data?.canEdit ? () => remove.mutate(key.id) : undefined
             }
+            deleting={remove.isPending}
           />
         ))}
         <Row

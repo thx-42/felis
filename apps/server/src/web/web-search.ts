@@ -1,5 +1,6 @@
 import type { WebSearchProvider } from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
+import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { webSearchKey } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -13,6 +14,7 @@ import {
 export type WebSearchDeps = {
   db: Database;
   vault: { resolve(workspaceId: string, ref: string): string };
+  logger?: Pick<Logger, "warn"> | undefined;
   /** Local fakes in tests. */
   searchEndpoints?: SearchEndpoints | undefined;
 };
@@ -70,6 +72,17 @@ export async function searchWeb(
     } catch (error) {
       if (input.signal?.aborted) throw error;
       failed.push(attempt.provider);
+      // Never log the raw error message or URL: it may carry the API key.
+      const reason =
+        error instanceof AppError
+          ? error.code
+          : error instanceof Error
+            ? error.name
+            : "unknown";
+      deps.logger?.warn(
+        { provider: attempt.provider, reason, workspaceId: input.workspaceId },
+        "Web search provider failed",
+      );
     }
   }
   throw new AppError("WEB_SEARCH_FAILED", "runs:web.searchFailed", {

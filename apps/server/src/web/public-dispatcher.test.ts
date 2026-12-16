@@ -32,23 +32,25 @@ test("refuses private, reserved and mapped addresses, accepts public ones", () =
   expect(isPublicAddress("2606:4700::1111")).toBe(true);
 });
 
-test("the public dispatcher refuses a private literal address", async () => {
+test("the public dispatcher refuses a private literal or resolved address", async () => {
   const server = createServer((_request, response) => response.end("ok"));
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   try {
     const { port } = server.address() as AddressInfo;
-    let caught: unknown;
-    try {
-      await fetch(`http://127.0.0.1:${port}/`, {
-        dispatcher: publicDispatcher,
+    for (const host of ["127.0.0.1", "localhost"]) {
+      let caught: unknown;
+      try {
+        await fetch(`http://${host}:${port}/`, {
+          dispatcher: publicDispatcher,
+        });
+      } catch (error) {
+        caught = error;
+      }
+      expect(appErrorOf(caught)).toMatchObject({
+        code: "WEB_FETCH_PRIVATE",
+        params: { host },
       });
-    } catch (error) {
-      caught = error;
     }
-    expect(appErrorOf(caught)).toMatchObject({
-      code: "WEB_FETCH_PRIVATE",
-      params: { host: "127.0.0.1" },
-    });
   } finally {
     await new Promise<void>((done) => server.close(() => done()));
   }

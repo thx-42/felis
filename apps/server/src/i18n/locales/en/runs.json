@@ -662,6 +662,7 @@
     "failed": "Could not reach {{url}}. Check the address, try again later or look for another source.",
     "searchFailed": "No search service answered (tried: {{providers}}). Try again in a moment; a human can add a key in Settings › Providers › Web search.",
     "noResults": "No results: try other words.",
-    "badInput": "Invalid query or address: give a query of 1 to 400 characters, or a full address."
+    "badInput": "Invalid query or address: give a query of 1 to 400 characters, or a full address.",
+    "truncated": "Page truncated at 60,000 characters."
   }
 }

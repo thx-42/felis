@@ -139,6 +139,12 @@ function isTextType(type: string): boolean {
   );
 }
 
+function isSupportedType(type: string): boolean {
+  return (
+    type === "text/html" || type === "application/xhtml+xml" || isTextType(type)
+  );
+}
+
 function isSuccess(status: number): boolean {
   return status >= 200 && status < 300;
 }
@@ -173,6 +179,7 @@ export async function fetchPage(
       : AbortSignal.any([options.signal, AbortSignal.timeout(timeoutMs)]);
   let response: Response;
   let finalUrl: URL;
+  let contentType: string;
   let body: string;
   try {
     const result = await requestPage(target, dispatcher, signal);
@@ -184,13 +191,22 @@ export async function fetchPage(
         params: { status: response.status, url: finalUrl.href },
       });
     }
+    contentType = mediaTypeOf(response.headers.get("content-type"));
+    if (!isSupportedType(contentType)) {
+      await response.body?.cancel().catch(() => undefined);
+      throw unsupportedType(contentType);
+    }
+    const declared = Number(response.headers.get("content-length"));
+    if (Number.isFinite(declared) && declared > maxBodyBytes) {
+      await response.body?.cancel().catch(() => undefined);
+      throw new AppError("WEB_FETCH_TOO_LARGE", "runs:web.tooLarge");
+    }
     body = await readBody(response);
   } catch (error) {
     const known = knownAppError(error);
     if (known !== undefined) throw known;
     throw failed(target.href, error);
   }
-  const contentType = mediaTypeOf(response.headers.get("content-type"));
   const rendered = render(body, contentType, finalUrl.href);
   const maxChars = options.maxChars ?? defaultMaxChars;
   const truncated = rendered.markdown.length > maxChars;

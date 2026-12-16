@@ -8,6 +8,7 @@ import {
 } from "@felis/shared";
 import { type ModelMessage, streamText, type ToolSet } from "ai";
 import { and, eq } from "drizzle-orm";
+import type { Logger } from "pino";
 import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
@@ -50,6 +51,7 @@ export type ExecuteDeps = {
   mac?: MacScreen | undefined;
   vault: ReturnType<typeof createVault>;
   registry: SecretRegistry;
+  logger?: Logger | undefined;
   mcp?: McpAccess | undefined;
   modelFactory: ModelFactory;
   dataDir?: string | undefined;
