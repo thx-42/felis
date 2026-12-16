@@ -34,6 +34,7 @@ export class InstanceShell {
     );
     const contents = view.instance.webContents;
     contents.on("did-finish-load", () => {
+      if (this.#origin === undefined) return;
       this.loaded = true;
       this.#status(true);
       view.launcher?.webContents.send(channels.ready);
@@ -111,13 +112,22 @@ export class InstanceShell {
     await this.#forget(origin);
   }
 
+  /** Leaves the instance without asking it anything: it is being erased. */
+  async leave(): Promise<void> {
+    if (this.#origin === undefined) return;
+    await this.#forget(this.#origin, false);
+    void this.#view.instance.webContents
+      .loadURL("about:blank")
+      .catch(() => undefined);
+  }
+
   async #checkSession(url: string): Promise<void> {
     const origin = this.#origin;
     if (origin === undefined || !url.startsWith(`${origin}/login`)) return;
     await this.#forget(origin);
   }
 
-  async #forget(origin: string): Promise<void> {
+  async #forget(origin: string, signedOut = true): Promise<void> {
     await this.#store.signOut(origin);
     useInstance(undefined);
     this.#origin = undefined;
@@ -125,7 +135,7 @@ export class InstanceShell {
     this.#shown = { name: "", place: "" };
     this.onInstance(undefined);
     this.#status(false);
-    this.onSignedOut(new URL(origin).host);
+    if (signedOut) this.onSignedOut(new URL(origin).host);
   }
 
   #status(online: boolean): void {

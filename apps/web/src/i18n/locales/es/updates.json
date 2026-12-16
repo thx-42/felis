@@ -59,5 +59,17 @@
   "error": "La actualización no ha podido empezar. Inténtalo de nuevo en un momento.",
   "nightly": "Nightly",
   "working_many": "{{names}} están trabajando",
-  "others_many": "{{count}} más"
+  "others_many": "{{count}} más",
+  "reset": {
+    "button": "Restablecer la instancia",
+    "title": "¿Borrarlo todo y empezar de cero?",
+    "warning": "Irreversible: nada de lo borrado podrá recuperarse.",
+    "what": "Cuentas, workspaces, agentes, conversaciones, archivos, claves y proveedores, ordenadores de los agentes y proyectos: todo se elimina.",
+    "after": "Después, Felis se reinicia como en el primer arranque.",
+    "cancel": "Cancelar",
+    "confirm": "Borrarlo todo",
+    "confirmIn": "Borrarlo todo ({{seconds}})",
+    "resetting": "Felis vuelve a empezar…",
+    "failed": "No se pudo iniciar el restablecimiento. Inténtalo de nuevo en un momento."
+  }
 }
