@@ -2395,6 +2395,8 @@ Retour de Teo sur la maquette R1 : elle lui convient, mais le mode code doit res
 de felis, en harmonie avec le reste, et un workspace sans code (une entreprise, par exemple) doit
 s'utiliser sans lui, sans rien de superflu à l'écran.
 
+- **Plusieurs connexions par messagerie** (un bot par agent, un serveur par équipe…) : chaque
+  connexion a son nom, son compte, son jeton (`gateway-<messagerie>-<nom>`) et son agent.
 - **Réglage par workspace** : `workspace.code_enabled`, **éteint** pour tout nouveau workspace (et
   pour « Mon espace »). Les workspaces qui ont déjà un projet sont allumés par la migration ; créer
   un projet l'allume. `GET/PUT /workspaces/:ws/features` (`{ code }`) : tout membre lit, seuls les
@@ -3819,3 +3821,39 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
+
+## D-259 — Gateway : parler à ses agents depuis les messageries (2026-12-16)
+
+Maquette : `docs/maquettes/gateway.html`. Modèle étudié : la gateway de Hermes Agent (Nous
+Research) : un seul processus, un adaptateur par plateforme, sessions par chat, refus par défaut,
+appairage par code, commandes slash, boutons d’accord natifs.
+
+- **Un service `gateway` dans le serveur felis**, un adaptateur par messagerie derrière une même
+  interface (recevoir, envoyer, fichiers, boutons, indicateur de frappe). Chaque chat externe
+  devient une conversation felis de l’agent, visible et continuable dans l’app.
+- **Réglage par workspace** (onglet « Gateway » des paramètres) : la connexion, l’agent qui
+  répond, le comportement dans les groupes. **Par membre** : son compte relié et l’endroit où ses
+  agents le préviennent.
+- **Refus par défaut.** Une identité externe ne parle à un agent qu’une fois reliée à un membre,
+  par un code à usage unique (10 min) que le membre envoie lui-même depuis ce compte. Les actions
+  passent par `authorize()` avec les droits de ce membre. Les inconnus ne reçoivent rien.
+- **Jetons au coffre** (`gateway-<messagerie>`), jamais dans le contexte d’un modèle.
+- **Outils hors de felis** : tout reste disponible sauf l’interface générative (remplacée par
+  des questions en texte), la prise en main de l’ordinateur, le canevas de design et le
+  déverrouillage du coffre ; l’agent crée l’artefact ou prépare l’action et envoie un lien vers
+  felis. Accords : boutons natifs quand la messagerie en a, sinon « oui » / « non ».
+- **Bibliothèques pressenties** (licences permissives, à confirmer à l’implémentation) : grammY
+  (Telegram, long polling), discord.js (Discord), `@slack/bolt` en Socket Mode (Slack, sans
+  adresse publique), matrix-bot-sdk avec chiffrement (Matrix), Baileys pour WhatsApp, connecté **avec le seul numéro**
+  (code d’appairage tapé dans WhatsApp, QR code en option, annoncé comme `felis`) ou l’API Cloud de Meta par `fetch`, et pour iMessage l’app Mac felis
+  (lecture de la base de Messages, envoi par automatisation), sans serveur tiers.
+- **Agents WhatsApp (bêta de Meta, repérée en sept. 2026)** : prévus comme quatrième méthode
+  WhatsApp. Le membre crée l’agent dans les réglages de WhatsApp (nom, photo), copie sa clé API et
+  la colle dans felis (coffre, `gateway-whatsapp-agent-<membre>`). Connexion personnelle : seul ce
+  membre lui parle, pas de groupes, fil non chiffré de bout en bout, 5 agents par compte. Un
+  membre sans droit sur la Gateway peut en ajouter une pour lui-même. Meta n’a encore publié
+  aucune documentation développeur : l’adaptateur attend sa sortie, les autres méthodes restent
+  la voie normale.
+- **Conséquence d’usage signalée à Teo** : WhatsApp sans API officielle peut faire bloquer un numéro
+  (numéro à part conseillé) ; l’API Business demande un compte Meta et une instance joignable
+  depuis Internet ; iMessage demande un Mac allumé.
