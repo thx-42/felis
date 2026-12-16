@@ -4,7 +4,7 @@ import { installGuideUrl } from "../launcher-api.ts";
 import type { Actions } from "./actions.ts";
 import { openOutside } from "./instance-session.ts";
 
-/** The macOS menu bar, translated, with the app's own commands. */
+/** The macOS menu bar or the Linux title bar popup, translated, with the app's own commands. */
 export function installAppMenu(actions: Actions): Menu | undefined {
   if (process.platform === "linux") {
     // Keep this popup separate from the desktop environment's global menu.
