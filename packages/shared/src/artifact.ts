@@ -63,11 +63,15 @@ export const artifactFileSchema = z.object({
 });
 export type ArtifactFile = z.infer<typeof artifactFileSchema>;
 
+export const canvasPageIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
+
 export const canvasNoteSchema = z.object({
   id: z.string().min(1).max(40),
   x: z.number(),
   y: z.number(),
   text: z.string().max(1000),
+  /** Without it, or on a page that is not there: the first one (D-271). */
+  page: canvasPageIdSchema.optional(),
 });
 export type CanvasNote = z.infer<typeof canvasNoteSchema>;
 
@@ -127,8 +131,6 @@ export const tweakSchema = z.discriminatedUnion("type", [
   }),
 ]);
 export type Tweak = z.infer<typeof tweakSchema>;
-
-export const canvasPageIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 
 /** A page of a design: its own canvas, as in Figma (D-271). */
 export const canvasPageSchema = z.object({

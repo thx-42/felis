@@ -7,17 +7,23 @@ import type { Pin, Tool } from "./board-node.tsx";
 import {
   boardNodes,
   editorHandlers,
+  type Handlers,
   titleOfBoard,
   useNotes,
 } from "./canvas-nodes.ts";
 import { DesignHeader } from "./design-header.tsx";
 import { DesignPanel } from "./design-panel.tsx";
-import { useCanvas, useComments } from "./design-queries.ts";
+import {
+  type DesignComment,
+  useCanvas,
+  useComments,
+} from "./design-queries.ts";
 import { Stage } from "./design-stage.tsx";
 import type { Previewable } from "./queries.ts";
 import { useDesignEditor, useSaveDesign } from "./use-design-editor.ts";
 import { useDesignHistory } from "./use-design-history.ts";
 import { useDesignTools } from "./use-design-tools.ts";
+import { useOpenPage } from "./use-open-page.ts";
 
 /** The tool at hand, the comment being written, the board shown alone. */
 function useUi() {
@@ -34,6 +40,11 @@ function useUi() {
     setFocused,
     panel,
     togglePanel: () => setPanel((open) => !open),
+    /** What is open on a board closes. */
+    close: () => {
+      setPin(undefined);
+      setFocused(undefined);
+    },
   };
 }
 
@@ -42,6 +53,67 @@ function useSaving(artifactId: string, editVersion: number | undefined) {
   const history = useDesignHistory(artifactId, editVersion);
   const saving = useSaveDesign(artifactId, editVersion, history.edited);
   return { history, saving };
+}
+
+/** The editor at work on the open page: what is saved, picked and noted. */
+function useEditing({
+  view,
+  canvas,
+  editVersion,
+  member,
+  onTool,
+  onLeave,
+}: {
+  view: Previewable;
+  canvas: Canvas;
+  editVersion: number | undefined;
+  member: boolean;
+  onTool: (tool: Tool) => void;
+  onLeave: () => void;
+}) {
+  const artifactId = view.artifact.id;
+  const editable = member && editVersion !== undefined;
+  const { history, saving } = useSaving(artifactId, editVersion);
+  const save = saving.mutate;
+  const editor = useDesignEditor(save);
+  const pages = useOpenPage({ canvas, editor, editable, save, onLeave });
+  const notes = useNotes(canvas, pages.page?.id, editable, save);
+  const tools = useDesignTools({
+    artifactId,
+    shown: view.version ?? editVersion,
+    editVersion,
+    member,
+    editor,
+    onTool,
+    onVersion: history.edited,
+  });
+  return { editable, history, saving, editor, pages, notes, tools };
+}
+
+/** The boards with what the hand does on them, and the open page's notes. */
+function canvasNodes(
+  view: Previewable,
+  canvas: Canvas,
+  comments: DesignComment[],
+  hands: Pick<Handlers, "tool" | "editable" | "onPin">,
+  { editor, pages, notes, tools }: ReturnType<typeof useEditing>,
+) {
+  const { insert: onInsert, draw: onDraw } = tools;
+  const handlers = {
+    ...hands,
+    ...editorHandlers(editor),
+    onInsert,
+    onDraw,
+  };
+  const boards = boardNodes(
+    canvas,
+    view.contentUrl,
+    comments,
+    handlers,
+    pages.page?.id,
+    pages.moveTo,
+  );
+  return [...boards, ...notes.nodes];
 }
 
 function CanvasBody({
@@ -57,36 +129,33 @@ function CanvasBody({
   member: boolean;
   editVersion: number | undefined;
 }) {
-  const editable = member && editVersion !== undefined;
   const { panel, pin, togglePanel, ...ui } = useUi();
   const { tool, setTool, setPin, focused, setFocused } = ui;
   const comments = useComments(view.artifact.id, member).data?.comments ?? [];
-  const { history, saving } = useSaving(view.artifact.id, editVersion);
-  const editor = useDesignEditor(saving.mutate);
-  const notes = useNotes(canvas.notes ?? [], editable, saving.mutate);
-  const tools = useDesignTools({
-    artifactId: view.artifact.id,
-    shown: view.version ?? editVersion,
+  const editing = useEditing({
+    view,
+    canvas,
     editVersion,
     member,
-    editor,
     onTool: setTool,
-    onVersion: history.edited,
+    onLeave: ui.close,
   });
-  const { insert: onInsert, draw: onDraw } = tools;
-  const hands = { ...editorHandlers(editor), onInsert, onDraw };
-  const shown = { tool, editable, onPin: setPin, ...hands };
-  const nodes = [
-    ...boardNodes(canvas, view.contentUrl, comments, shown),
-    ...notes.nodes,
-  ];
+  const { editable, history, saving, editor, pages, notes, tools } = editing;
+  const { page, open, visible } = pages;
+  const hands = { tool, editable, onPin: setPin };
+  const nodes = canvasNodes(view, canvas, comments, hands, editing);
   const titleOf = titleOfBoard(canvas);
-  const ask = useAsk({ view, canvas, editor, focused, design: tools.design });
+  const { design } = tools;
+  const asked = { view, canvas, editor, focused, design, page, editable };
+  const ask = useAsk(asked);
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <DesignHeader
         title={view.artifact.title}
         canvas={canvas}
+        page={page}
+        onPage={open}
+        onLayout={(layout) => saving.mutate({ layout })}
         focused={focused !== undefined}
         tool={tool}
         editable={editable}
@@ -101,6 +170,7 @@ function CanvasBody({
           view={view}
           signedIn={signedIn}
           nodes={nodes}
+          page={page?.id}
           tool={editable ? tool : undefined}
           onTool={setTool}
           saving={saving}
@@ -115,7 +185,8 @@ function CanvasBody({
         <DesignPanel
           open={panel}
           view={view}
-          canvas={canvas}
+          canvas={visible}
+          files={canvas.boards.map((board) => board.file)}
           comments={comments}
           editor={editor}
           {...tools}

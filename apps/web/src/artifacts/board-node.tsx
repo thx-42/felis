@@ -1,6 +1,7 @@
 import { type Node, type NodeProps, useViewport } from "@xyflow/react";
 import { type MouseEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { type MenuEntry, RightClickMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
 import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
@@ -29,6 +30,8 @@ export type BoardData = {
   tool: Tool;
   /** Whether a human may pick and change its elements (D-126). */
   editable: boolean;
+  /** A right click on its name: the pages it may move to (D-271). */
+  moveTo?: MenuEntry[] | undefined;
   /** A text of this board is being rewritten: the pointer goes to it. */
   writing: boolean;
   comments: DesignComment[];
@@ -76,7 +79,7 @@ function Strip({ data }: { data: BoardData }) {
   const { t } = useTranslation("artifacts");
   // The strip above a board reads the same at any zoom.
   const { zoom } = useViewport();
-  return (
+  const strip = (
     <div
       className="flex items-center gap-2 pb-1"
       style={{ fontSize: 12 / zoom }}
@@ -94,6 +97,11 @@ function Strip({ data }: { data: BoardData }) {
         </button>
       ) : null}
     </div>
+  );
+  return data.moveTo ? (
+    <RightClickMenu entries={data.moveTo}>{strip}</RightClickMenu>
+  ) : (
+    strip
   );
 }
 

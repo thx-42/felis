@@ -17,7 +17,10 @@ type PanelTab = (typeof tabs)[number];
 
 type PanelProps = {
   view: Previewable;
+  /** The design as the open page shows it. */
   canvas: Canvas;
+  /** Every board's file, of all pages: what an export takes. */
+  files: string[];
   comments: DesignComment[];
   editor: DesignEditor;
   design: DesignState | undefined;
@@ -84,7 +87,7 @@ function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
       title={props.view.artifact.title}
       version={props.view.version}
       boardFile={props.canvas.boards[0]?.file}
-      boards={props.canvas.boards.map((board) => board.file)}
+      boards={props.files}
       picked={props.editor.picked}
       png={props.editor.png}
     />

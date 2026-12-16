@@ -6,7 +6,7 @@ import {
   ReactFlow,
   useReactFlow,
 } from "@xyflow/react";
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   type BoardNode,
   boardTypes,
@@ -14,7 +14,7 @@ import {
   type Tool,
 } from "./board-node.tsx";
 import { Controls } from "./canvas-controls.tsx";
-import type { Point, useNotes } from "./canvas-nodes.ts";
+import { type Point, shownNodes, type useNotes } from "./canvas-nodes.ts";
 import { CommentBubble } from "./comment-bubble.tsx";
 import { Focused } from "./focused-board.tsx";
 import { type NoteNode, NoteView } from "./note-node.tsx";
@@ -52,27 +52,41 @@ function useKept(nodes: Shown[]) {
   return { nodes: shown, onChange };
 }
 
+/** Frames the page again each time another one opens (D-271). */
+function useFitPage(nodes: Shown[], page: string | undefined) {
+  const flow = useReactFlow();
+  const fitted = useRef(page);
+  useEffect(() => {
+    if (fitted.current === page) return;
+    fitted.current = page;
+    void flow.fitView({ padding: 0.1, nodes: shownNodes(nodes) });
+  });
+}
+
 /** The canvas itself: a click on its background drops a note there. */
 function Flow({
   nodes,
+  page,
   tool,
   onNote,
   onNoteMoved,
 }: {
   nodes: Shown[];
+  page: string | undefined;
   tool: Tool;
   onNote: (at: Point) => void;
   onNoteMoved: (id: string, at: Point) => void;
 }) {
   const flow = useReactFlow();
   const kept = useKept(nodes);
+  useFitPage(kept.nodes, page);
   return (
     <ReactFlow
       nodes={kept.nodes}
       onNodesChange={kept.onChange}
       nodeTypes={nodeTypes}
       fitView
-      fitViewOptions={{ padding: 0.1 }}
+      fitViewOptions={{ padding: 0.1, nodes: shownNodes(nodes) }}
       minZoom={0.05}
       maxZoom={2}
       panOnDrag={tool === "select" || tool === "hand"}
@@ -147,6 +161,7 @@ export function Stage({
   view,
   signedIn,
   nodes,
+  page,
   tool,
   onTool,
   saving,
@@ -163,6 +178,8 @@ export function Stage({
   view: Previewable;
   signedIn: boolean;
   nodes: Shown[];
+  /** The page open, when the design has pages. */
+  page: string | undefined;
   /** Undefined when nothing may be changed. */
   tool: Tool | undefined;
   onTool: (tool: Tool) => void;
@@ -182,6 +199,7 @@ export function Stage({
     <div className="@container relative min-w-0 flex-1 bg-bg">
       <Flow
         nodes={nodes}
+        page={page}
         tool={tool ?? "select"}
         onNote={(at) => {
           if (tool !== "note") return;
@@ -196,6 +214,7 @@ export function Stage({
         saving={saving}
         asking={asking}
         onAsk={onAsk}
+        nodes={shownNodes(nodes)}
       />
       {ask}
       <Overlays

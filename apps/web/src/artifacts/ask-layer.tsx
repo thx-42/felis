@@ -1,94 +1,20 @@
-import type { Canvas } from "@felis/shared";
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import type { Canvas, CanvasPage } from "@felis/shared";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMembers } from "../chat/mentions.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAnchor } from "./ask-anchor.ts";
+import { AskForm, useAgentName } from "./ask-form.tsx";
 import { titleOfBoard } from "./canvas-nodes.ts";
-import { Icon } from "./design-icons.tsx";
+import { boardsOn } from "./design-pages.ts";
 import { type DesignState, useAddComment } from "./design-queries.ts";
 import { type Box, type Placement, placeBubble } from "./design-selection.ts";
+import { EmptyPage } from "./empty-page.tsx";
 import type { Previewable } from "./queries.ts";
 import type { DesignEditor } from "./use-design-editor.ts";
 
-const ideas = ["airy", "variants", "dark"] as const;
 const bubble = { w: 340, h: 150 };
-
-/** The bubble's field: who is asked, about what, and a few ideas. */
-function AskForm({
-  agent,
-  subject,
-  add,
-  onSubmit,
-  onClose,
-}: {
-  agent: string;
-  subject: string | undefined;
-  add: ReturnType<typeof useAddComment>;
-  onSubmit: (text: string) => void;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation("artifacts");
-  const [text, setText] = useState("");
-  const label = t("design.askField", { agent });
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (text.trim() !== "") onSubmit(text.trim());
-  };
-  return (
-    <form className="grid gap-2.5" onSubmit={submit}>
-      <div className="flex min-w-0 items-center gap-2 text-[13px]">
-        <b className="font-semibold">{agent}</b>
-        {subject ? (
-          <>
-            <span className="t3">·</span>
-            <span className="chip accent truncate">{subject}</span>
-          </>
-        ) : null}
-      </div>
-      <div className="flex items-center gap-2">
-        <input
-          // biome-ignore lint/a11y/noAutofocus: the bubble opens on the human's click, to be written in.
-          autoFocus
-          value={text}
-          maxLength={2000}
-          aria-label={label}
-          placeholder={label}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") onClose();
-          }}
-          className="input h-8 min-w-0 flex-1"
-        />
-        <button
-          type="submit"
-          aria-label={t("design.send")}
-          className="btn btn-accent size-8 flex-none p-0"
-          disabled={add.isPending || text.trim() === ""}
-        >
-          <Icon name="send" size={16} />
-        </button>
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {ideas.map((idea) => (
-          <button
-            key={idea}
-            type="button"
-            className="chip"
-            onClick={() => setText(t(`design.askIdeas.${idea}`))}
-          >
-            {t(`design.askIdeas.${idea}`)}
-          </button>
-        ))}
-      </div>
-      {add.error ? (
-        <small role="alert" className="text-xs text-danger">
-          {add.error.message}
-        </small>
-      ) : null}
-    </form>
-  );
-}
+/** What the server takes of a comment. */
+const maxText = 2000;
 
 /** Several picked elements: one frame around them all, with their count. */
 function SelectionFrame({ at, count }: { at: Box; count: number }) {
@@ -159,9 +85,22 @@ export type AskProps = {
   boardTitle: string;
   boardWidth: number | undefined;
   subject: string | undefined;
+  /** The page open, when the design has pages, and whether it is empty. */
+  page: CanvasPage | undefined;
+  pageEmpty: boolean;
   open: boolean;
   onClose: () => void;
 };
+
+/** The question with where to draw: the agent places new boards there (D-271). */
+function usePlaced(page: CanvasPage | undefined, empty: boolean) {
+  const { t } = useTranslation("artifacts");
+  return (text: string) => {
+    if (!page) return text;
+    const key = empty ? "design.askOnEmptyPage" : "design.askOnPage";
+    return t(key, { text, page: page.name, id: page.id });
+  };
+}
 
 /**
  * "Ask the agent": a bubble with one field, under the picked elements and
@@ -174,10 +113,8 @@ export function AskLayer(props: AskProps) {
   const { t } = useTranslation("artifacts");
   const { editor, board, open, onClose } = props;
   const add = useAddComment(props.artifactId);
-  const members = useMembers();
-  const agent =
-    members.find((member) => member.id === props.authorMemberId)?.displayName ??
-    t("design.agent");
+  const agent = useAgentName(props.authorMemberId);
+  const placed = usePlaced(props.page, props.pageEmpty);
   const [sent, setSent] = useSent();
   const picked = editor.picked;
   const box = editor.box?.board === board ? editor.box : undefined;
@@ -192,7 +129,7 @@ export function AskLayer(props: AskProps) {
         board: picked?.board ?? board,
         boardTitle: props.boardTitle,
         ...(picked && { element: { id: picked.id, scope: "one" } }),
-        text,
+        text: placed(text),
       },
       {
         onSuccess: () => {
@@ -222,6 +159,7 @@ export function AskLayer(props: AskProps) {
           <AskForm
             agent={agent}
             subject={props.subject}
+            maxLength={maxText - placed("").length}
             add={add}
             onSubmit={ask}
             onClose={onClose}
@@ -234,7 +172,8 @@ export function AskLayer(props: AskProps) {
 
 /**
  * The bubble's state and its element for the stage: it asks on the board
- * of what is picked, else the board shown alone, else the first.
+ * of what is picked, else the board shown alone, else the first of the open
+ * page. An empty page offers to ask for its boards.
  */
 export function useAsk({
   view,
@@ -242,17 +181,25 @@ export function useAsk({
   editor,
   design,
   focused,
+  page,
+  editable,
 }: {
   view: Previewable;
   canvas: Canvas;
   editor: DesignEditor;
   design: DesignState | undefined;
   focused: string | undefined;
+  page: CanvasPage | undefined;
+  editable: boolean;
 }) {
   const { t } = useTranslation("artifacts");
   const [asking, setAsking] = useState(false);
   const picked = editor.picked;
-  const board = picked?.board ?? focused ?? canvas.boards[0]?.file;
+  const agent = useAgentName(view.artifact.authorMemberId);
+  const here = boardsOn(canvas, page?.id)[0]?.file;
+  const empty = here === undefined;
+  // A comment is on a board: from an empty page, on the design's first.
+  const board = picked?.board ?? focused ?? here ?? canvas.boards[0]?.file;
   const name = picked
     ? (design?.layers[picked.board]?.find((layer) => layer.id === picked.id)
         ?.name ?? picked.tag)
@@ -262,21 +209,31 @@ export function useAsk({
     onAsk: () => setAsking(!asking),
     ask:
       board === undefined ? null : (
-        <AskLayer
-          artifactId={view.artifact.id}
-          authorMemberId={view.artifact.authorMemberId ?? null}
-          editor={editor}
-          board={board}
-          boardTitle={titleOfBoard(canvas)(board)}
-          boardWidth={canvas.boards.find((each) => each.file === board)?.w}
-          subject={
-            editor.picks.length > 1
-              ? t("design.picked", { count: editor.picks.length })
-              : name
-          }
-          open={asking}
-          onClose={() => setAsking(false)}
-        />
+        <>
+          {empty ? (
+            <EmptyPage
+              agent={agent}
+              onAsk={editable ? () => setAsking(true) : undefined}
+            />
+          ) : null}
+          <AskLayer
+            artifactId={view.artifact.id}
+            authorMemberId={view.artifact.authorMemberId ?? null}
+            editor={editor}
+            board={board}
+            boardTitle={titleOfBoard(canvas)(board)}
+            boardWidth={canvas.boards.find((each) => each.file === board)?.w}
+            subject={
+              editor.picks.length > 1
+                ? t("design.picked", { count: editor.picks.length })
+                : name
+            }
+            page={page}
+            pageEmpty={empty}
+            open={asking}
+            onClose={() => setAsking(false)}
+          />
+        </>
       ),
   };
 }
