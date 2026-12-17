@@ -54,7 +54,7 @@
   },
   "scripts": {
     "build": "vite build",
-    "dev": "vite",
+    "dev": "VITE_FELIS_VERSION=dev vite",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json"
   }
 }

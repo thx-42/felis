@@ -58,6 +58,7 @@
   },
   "error": "La actualización no ha podido empezar. Inténtalo de nuevo en un momento.",
   "nightly": "Nightly",
+  "development": "Development",
   "working_many": "{{names}} están trabajando",
   "others_many": "{{count}} más",
   "reset": {
