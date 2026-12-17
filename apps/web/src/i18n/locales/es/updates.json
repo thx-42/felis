@@ -62,6 +62,7 @@
   "others_many": "{{count}} más",
   "reset": {
     "button": "Restablecer la instancia",
+    "hint": "Borra todos los datos de esta instancia nightly para empezar de cero.",
     "title": "¿Borrarlo todo y empezar de cero?",
     "warning": "Irreversible: nada de lo borrado podrá recuperarse.",
     "what": "Cuentas, workspaces, agentes, conversaciones, archivos, claves y proveedores, ordenadores de los agentes y proyectos: todo se elimina.",
