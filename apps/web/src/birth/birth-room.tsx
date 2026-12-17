@@ -108,7 +108,7 @@ function useBornAgent(workspaceId: string, threadId: string) {
   return { members, member };
 }
 
-/** Watches the thread for the workspace card's answer (D-259). */
+/** Watches the thread for the workspace card's answer (D-278). */
 function WorkspaceWatch({
   state,
   onAnswered,

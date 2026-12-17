@@ -604,7 +604,7 @@
       background-position: -100% 0;
     }
   }
-  /* The useful button a place card leads to shines a moment (D-259). */
+  /* The useful button a place card leads to shines a moment (D-278). */
   .glow {
     animation: glow 0.8s ease-in-out 3;
   }
