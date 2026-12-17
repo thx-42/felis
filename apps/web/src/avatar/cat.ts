@@ -42,6 +42,8 @@ const leftEar = Array.from(
   { length: 8 },
   (_, y): Box => [4, y, Math.min(2 + y, 8), 1],
 );
+const earTip = leftEar.slice(0, 6);
+const earBase = leftEar.slice(5);
 // Keep one overlapping row under the moving tip when it lifts by one pixel.
 const earShades = [
   "#644037",
@@ -155,7 +157,7 @@ function classicHead(look: AgentAppearance) {
   const patternBoxes = markings[black ? "stripes" : pattern];
   return {
     ...drawFace(look, siamese ? siameseMuzzle : coat),
-    ear: [...(siamese ? siameseTip : [box(coat, leftEar)]), box(pink, inner)],
+    ear: [...(siamese ? siameseTip : [box(coat, earTip)]), box(pink, inner)],
     head: [
       ...(siamese ? siameseEars : [box(coat, rightEar)]),
       box(coat, head),
@@ -164,6 +166,7 @@ function classicHead(look: AgentAppearance) {
         : [
             ...(patternBoxes.length ? [box(mark, patternBoxes)] : []),
             box(fur, muzzle),
+            box(coat, earBase),
           ]),
       box(pink, mirrored(inner).slice(inner.length)),
     ],
@@ -180,8 +183,8 @@ export function drawCat(look: AgentAppearance): CatDrawing {
         ? "#24212a"
         : `oklch(${dark ? 0.51 : 0.78} .145 ${look.hue})`;
     return {
-      ear: [box(color, leftEar)],
-      head: [box(color, [...rightEar, ...head])],
+      ear: [box(color, earTip)],
+      head: [box(color, [...rightEar, ...head, ...earBase])],
       eyes: [],
       pupils: minimalEyes(look.mood, dark ? "#fff" : "#000"),
       face: [],

@@ -141,6 +141,42 @@ it("keeps the launch silhouette still when Felis blinks", () => {
   expect(closed.eyes).not.toEqual(awake.eyes);
 });
 
+function pixelsOf(shapes: { d: string }[]) {
+  const pixels = new Set<string>();
+  for (const { d } of shapes) {
+    for (const rect of d.matchAll(
+      /M([\d.-]+) ([\d.-]+)h([\d.]+)v([\d.]+)h-[\d.]+z/g,
+    )) {
+      const [x = 0, y = 0, w = 0, h = 0] = rect.slice(1).map(Number);
+      for (let row = Math.round(y * 2); row < Math.round((y + h) * 2); row++)
+        for (let col = Math.round(x * 2); col < Math.round((x + w) * 2); col++)
+          pixels.add(`${col},${row}`);
+    }
+  }
+  return pixels;
+}
+
+it("keeps the ear attached to the head when it twitches upward", () => {
+  const looks = [
+    { ...base, tone: "siamese" as const },
+    { ...base, tone: "black" as const },
+    { ...base, style: "minimal" as const },
+  ];
+  for (const look of looks) {
+    const { head, ear } = drawCat(look);
+    const headPixels = pixelsOf(head);
+    const lifted = new Set(
+      [...pixelsOf(ear)].map((pixel) => {
+        const [x = 0, y = 0] = pixel.split(",").map(Number);
+        return `${x},${y - 1}`;
+      }),
+    );
+    for (const pixel of pixelsOf(ear)) {
+      if (!lifted.has(pixel)) expect(headPixels.has(pixel), pixel).toBe(true);
+    }
+  }
+});
+
 it("keeps every resting layer on the 32 by 32 pixel grid", () => {
   const looks = [
     ...catMoods.flatMap((mood) => [

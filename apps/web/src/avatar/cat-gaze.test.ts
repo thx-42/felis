@@ -16,13 +16,17 @@ test("bounds classic and minimal gaze movement in SVG coordinates", () => {
 
   expect(classic).toEqual({ x: 0, y: -0.28 });
   expect(minimal).toEqual({ x: 0, y: -0.61 });
-  expect(gazeOffset(200, 200, bounds, 0.35, 0.28)).toEqual({ x: 0, y: 0 });
+  const far = gazeOffset(200, 200, bounds, 0.35, 0.28);
+  expect(far.x).toBeGreaterThan(0);
+  expect(far.y).toBeGreaterThan(0);
+  expect(Math.hypot(far.x / 0.35, far.y / 0.28)).toBeCloseTo(1);
 });
 
-test("tracks nearby pointers outside the avatar without scaling the SVG offset", () => {
+test("tracks pointers anywhere without scaling the SVG offset", () => {
   const y = bounds.top + bounds.height * 0.535;
   const near = gazeOffset(65, y, bounds, 0.35, 0.28);
   expect(near).toEqual({ x: 0.35, y: 0 });
+  expect(gazeOffset(2000, y, bounds, 0.35, 0.28).x).toBeCloseTo(near.x);
   expect(
     gazeOffset(
       650,
@@ -32,5 +36,5 @@ test("tracks nearby pointers outside the avatar without scaling the SVG offset",
       0.28,
     ).x,
   ).toBeCloseTo(near.x);
-  expect(gazeOffset(86, y, bounds, 0.35, 0.28).x).toBeLessThan(near.x);
+  expect(gazeOffset(39, y, bounds, 0.35, 0.28).x).toBeLessThan(near.x);
 });
