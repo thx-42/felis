@@ -2,6 +2,7 @@ import type {
   GatewayConnection,
   GatewayNetwork,
   GatewayOverview,
+  ImessageMode,
   SidebarMember,
   WhatsAppMode,
 } from "@felis/shared";
@@ -17,7 +18,7 @@ import type {
 /** What opens the connection wizard: a new connection, or an existing one to reconnect. */
 export type WizardRequest = {
   network: GatewayNetwork;
-  mode?: WhatsAppMode;
+  mode?: WhatsAppMode | ImessageMode;
   reconnect?: GatewayConnection;
 };
 
@@ -25,6 +26,7 @@ export type WizardForm = {
   name: string;
   agentMemberId: string;
   waMode: WhatsAppMode;
+  imMode: ImessageMode;
   phoneNumber: string;
   botToken: string;
   appToken: string;
@@ -38,6 +40,8 @@ export type WizardForm = {
   matrixPassword: string;
   e2ee: boolean;
   machineId: string;
+  photonProjectId: string;
+  projectSecret: string;
 };
 
 export type WizardPatch = (patch: Partial<WizardForm>) => void;
@@ -51,6 +55,7 @@ export type StepId =
   | "code"
   | "qr"
   | "cloud"
+  | "photon"
   | "agentCreate"
   | "agentKey"
   | "mac"

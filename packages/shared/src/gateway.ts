@@ -22,6 +22,11 @@ export const whatsappModes = ["phone", "agent", "qr", "cloud"] as const;
 export const whatsappModeSchema = z.enum(whatsappModes);
 export type WhatsAppMode = z.infer<typeof whatsappModeSchema>;
 
+/** The two ways to connect iMessage: the Mac bridge or Photon (Spectrum). */
+export const imessageModes = ["mac", "photon"] as const;
+export const imessageModeSchema = z.enum(imessageModes);
+export type ImessageMode = z.infer<typeof imessageModeSchema>;
+
 /** The connection's mode; "default" uses the network's usual method. */
 export const gatewayModes = [
   "default",
@@ -29,6 +34,7 @@ export const gatewayModes = [
   "agent",
   "qr",
   "cloud",
+  "photon",
 ] as const;
 export const gatewayModeSchema = z.enum(gatewayModes);
 export type GatewayMode = z.infer<typeof gatewayModeSchema>;
@@ -69,6 +75,7 @@ export const gatewayConnectionConfigSchema = z.strictObject({
   botUsername: z.string().trim().min(1).max(100).optional(),
   appId: z.string().trim().min(1).max(200).optional(),
   slackAppName: z.string().trim().min(1).max(100).optional(),
+  photonProjectId: z.string().trim().min(1).max(100).optional(),
 });
 export type GatewayConnectionConfig = z.infer<
   typeof gatewayConnectionConfigSchema

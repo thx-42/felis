@@ -4175,3 +4175,19 @@ appairage par code, commandes slash, boutons d’accord natifs.
 - **Conséquence d’usage signalée à Teo** : WhatsApp sans API officielle peut faire bloquer un numéro
   (numéro à part conseillé) ; l’API Business demande un compte Meta et une instance joignable
   depuis Internet ; iMessage demande un Mac allumé.
+
+## D-286 — iMessage par Photon (Spectrum Cloud), en plus du pont Mac (2026-12-17)
+
+- **Deuxième méthode iMessage** : la connexion iMessage choisit son mode, `mac` (pont local
+  actuel, aussi pour `default`) ou `photon`. Le pont Mac reste inchangé ; Photon évite d'avoir un
+  Mac allumé et ne demande aucune adresse publique.
+- **Bibliothèque** : `@spectrum-ts/core` et `@spectrum-ts/imessage` 12.18.0 (Apache-2.0), SDK
+  officiel de Photon. On n'installe pas le méta-paquet `spectrum-ts`, qui tire aussi Slack,
+  Telegram et WhatsApp. Le SDK ouvre un flux gRPC sortant vers Spectrum Cloud.
+- **Réglages** : identifiant du projet Photon dans la config de la connexion
+  (`photonProjectId`), secret du projet au coffre (`projectSecret`, via `writeSecrets`). Les
+  messages texte entrants sont traités ; les messages sortants et les autres types de contenu
+  sont ignorés. Pas de reprise des messages manqués (pas de `fileCursorStore`) pour l'instant.
+- **Limites de la ligne partagée** : la personne doit écrire la première au numéro fourni par
+  Photon, et seules les conversations directes sont possibles sur cette ligne. Aucun nom
+  d'application n'est configurable dans le SDK à ce jour : rien n'imite un client officiel.

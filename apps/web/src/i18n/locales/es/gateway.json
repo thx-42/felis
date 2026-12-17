@@ -260,6 +260,18 @@
       "cloudWebhookHint": "La dirección del webhook de felis: {{url}}"
     },
     "imessage": {
+      "methodTitle": "Cómo",
+      "methodAria": "Método",
+      "methods": {
+        "mac": "Con tu Mac",
+        "photon": "Con Photon"
+      },
+      "photonTitle": "Vincula tu proyecto Photon",
+      "photonIntro": "Servicio alojado: no hace falta un Mac. La otra persona debe escribir primero al número que proporciona Photon. Solo conversaciones directas en la línea compartida.",
+      "photonProjectIdLabel": "ID del proyecto",
+      "photonProjectSecretLabel": "Secreto del proyecto",
+      "photonPortal": "El ID y el secreto del proyecto están en app.photon.codes.",
+      "photonOpen": "Abrir app.photon.codes",
       "macTitle": "Elige el Mac",
       "macEmpty": "Aún no hay ningún Mac vinculado. Abre la app felis en un Mac y vincúlalo a esta instancia.",
       "macOnline": "En línea",

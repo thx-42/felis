@@ -22,6 +22,8 @@
     "@openai/codex": "0.173.0",
     "@slack/socket-mode": "^3.2.0",
     "@slack/web-api": "^8.8.0",
+    "@spectrum-ts/core": "12.18.0",
+    "@spectrum-ts/imessage": "12.18.0",
     "@whiskeysockets/baileys": "^7.2.2",
     "acorn": "^8.19.0",
     "ai": "^7.0.188",

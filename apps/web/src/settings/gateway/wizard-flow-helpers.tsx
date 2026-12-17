@@ -241,7 +241,7 @@ export function wizardView(
     finished,
     busy: create.isPending || update.isPending || restart.isPending,
     failure: error ?? create.error ?? update.error ?? restart.error,
-    canSubmit: step ? stepReady(step.id, form, reconnect) : false,
+    canSubmit: step ? stepReady(step.id, form, reconnect, network) : false,
     canBack:
       stepIndex > 0 &&
       step?.id !== "link" &&

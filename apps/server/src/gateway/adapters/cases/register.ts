@@ -18,4 +18,15 @@ export async function registerAdaptersCase(): Promise<void> {
   if (!factory) throw new Error("imessage adapter was not registered");
   const adapter = await factory(made.context);
   expect(adapter.supportsButtons).toBe(false);
+  const photon = await createTestContext({
+    network: "imessage",
+    mode: "photon",
+    config: { photonProjectId: "proj-1" },
+    secrets: { projectSecret: "secret" },
+  });
+  const photonAdapter = await factory(photon.context);
+  expect(photonAdapter.supportsButtons).toBe(false);
+  await expect(
+    photonAdapter.send({ externalChatId: "chat-1", bodyText: "Bonjour" }),
+  ).rejects.toMatchObject({ code: "GATEWAY_NOT_STARTED" });
 }

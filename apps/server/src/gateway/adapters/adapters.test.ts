@@ -4,6 +4,11 @@ import {
   discordMessagesCase,
 } from "./cases/discord.ts";
 import { imessageCase } from "./cases/imessage.ts";
+import {
+  imessagePhotonInboundCase,
+  imessagePhotonMissingSecretCase,
+  imessagePhotonSendStopCase,
+} from "./cases/imessage-photon.ts";
 import { matrixFilterCase, matrixThreadSendCase } from "./cases/matrix.ts";
 import { registerAdaptersCase } from "./cases/register.ts";
 import { slackApprovalCase, slackEventsCase } from "./cases/slack.ts";
@@ -24,6 +29,18 @@ test(
 );
 test("matrix: thread send and typing", matrixThreadSendCase);
 test("imessage: send writes a pending outbox row", imessageCase);
+test(
+  "imessage photon: maps direct and group messages",
+  imessagePhotonInboundCase,
+);
+test(
+  "imessage photon: chunks sends and stops the port",
+  imessagePhotonSendStopCase,
+);
+test(
+  "imessage photon: missing project secret is a clear error",
+  imessagePhotonMissingSecretCase,
+);
 test(
   "registerDefaultAdapters registers all six networks",
   registerAdaptersCase,

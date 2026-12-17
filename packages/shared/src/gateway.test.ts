@@ -13,6 +13,7 @@ import {
   imessageBridgeAckSchema,
   imessageBridgeIncomingSchema,
   imessageBridgeOutboxItemSchema,
+  imessageModeSchema,
   updateGatewayConnectionSchema,
   whatsappModeSchema,
 } from "./gateway.ts";
@@ -23,7 +24,10 @@ test("accepts the known networks, modes and statuses and refuses others", () => 
   expect(gatewayNetworkSchema.parse("whatsapp")).toBe("whatsapp");
   expect(gatewayNetworkSchema.safeParse("signal").success).toBe(false);
   expect(whatsappModeSchema.safeParse("agent").success).toBe(true);
+  expect(imessageModeSchema.safeParse("mac").success).toBe(true);
+  expect(imessageModeSchema.safeParse("photon").success).toBe(true);
   expect(gatewayModeSchema.safeParse("cloud").success).toBe(true);
+  expect(gatewayModeSchema.safeParse("photon").success).toBe(true);
   expect(gatewayModeSchema.safeParse("fax").success).toBe(false);
   expect(gatewayStatuses).toContain("beta_pending");
 });
@@ -63,6 +67,10 @@ test("keeps raw secrets out of config and caps the secrets map", () => {
       e2ee: true,
     }).e2ee,
   ).toBe(true);
+  expect(
+    gatewayConnectionConfigSchema.parse({ photonProjectId: "proj-1" })
+      .photonProjectId,
+  ).toBe("proj-1");
   const six = Object.fromEntries(
     Array.from({ length: 6 }, (_, index) => [`key${index}`, "value"]),
   );

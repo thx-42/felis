@@ -1,3 +1,4 @@
+import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import {
   createWhatsAppBaileysAdapter,
@@ -29,5 +30,11 @@ export function createWhatsAppAdapter(
     case "qr":
     case "default":
       return createWhatsAppBaileysAdapter(context, deps.baileys);
+    default:
+      throw new AppError("INVALID_GATEWAY_CONFIG", "common:errors.internal", {
+        cause: new Error(
+          `Unsupported WhatsApp mode: ${context.connection.mode}`,
+        ),
+      });
   }
 }

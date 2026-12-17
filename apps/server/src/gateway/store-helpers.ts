@@ -96,6 +96,11 @@ export function resolvedMode(
     }
     return mode;
   }
+  if (network === "imessage") {
+    if (mode === undefined) return "default";
+    if (mode === "default" || mode === "photon") return mode;
+    throw new AppError("INVALID_MODE", "gateway:errors.invalidMode");
+  }
   if (mode !== undefined && mode !== "default") {
     throw new AppError("INVALID_MODE", "gateway:errors.invalidMode");
   }

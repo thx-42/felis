@@ -1,0 +1,145 @@
+import {
+  type AnyPlatformDef,
+  type Message,
+  type PlatformProviderConfig,
+  type Space,
+  Spectrum,
+} from "@spectrum-ts/core";
+import { imessage as sdkImessage } from "@spectrum-ts/imessage";
+import { z } from "zod";
+import { AppError } from "../../errors.ts";
+
+const STARTUP_TIMEOUT_MS = 15_000;
+
+export type ImessagePhotonInbound = {
+  messageId: string;
+  chatId: string;
+  isGroup: boolean;
+  senderId: string;
+  bodyText: string;
+  sentAt?: number | undefined;
+};
+
+export type ImessagePhotonPortInput = {
+  projectId: string;
+  projectSecret: string;
+};
+
+export type ImessagePhotonPort = {
+  onError(handler: (error: unknown) => void): void;
+  start(onMessage: (update: ImessagePhotonInbound) => void): Promise<void>;
+  stop(): Promise<void>;
+  sendMessage(chatId: string, text: string): Promise<void>;
+};
+
+/**
+ * `@spectrum-ts/imessage` 12.18.0 exposes a conditional public type that
+ * TypeScript 7 resolves to an incomplete platform definition. Keep the runtime
+ * SDK and model only the small surface felis uses.
+ */
+type ImessageSdk = {
+  config(): unknown;
+  (spectrum: unknown): { space: { get(id: string): Promise<Space> } };
+};
+
+const imessage = sdkImessage as unknown as ImessageSdk;
+
+const imessageSpaceSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(["dm", "group"]).optional(),
+});
+
+function providerConfig(): PlatformProviderConfig<AnyPlatformDef> {
+  return imessage.config() as PlatformProviderConfig<AnyPlatformDef>;
+}
+
+function inboundOf(
+  space: Space,
+  message: Message,
+): ImessagePhotonInbound | undefined {
+  if (message.direction !== "inbound") return undefined;
+  if (message.content.type !== "text") return undefined;
+  if (message.content.text.trim().length === 0) return undefined;
+  const senderId = message.sender?.id ?? "";
+  if (senderId.length === 0) return undefined;
+  const info = imessageSpaceSchema.safeParse(space);
+  const isGroup = info.success && info.data.type === "group";
+  const sentAt = message.timestamp.getTime();
+  return {
+    messageId: message.id,
+    chatId: space.id,
+    isGroup,
+    senderId,
+    bodyText: message.content.text,
+    ...(Number.isFinite(sentAt) ? { sentAt } : {}),
+  };
+}
+
+async function consumeMessages(
+  messages: AsyncIterable<[Space, Message]>,
+  rememberSpace: (space: Space) => void,
+  onMessage: (update: ImessagePhotonInbound) => void,
+  onError: ((error: unknown) => void) | undefined,
+): Promise<void> {
+  try {
+    for await (const [space, message] of messages) {
+      rememberSpace(space);
+      const update = inboundOf(space, message);
+      if (update) onMessage(update);
+    }
+  } catch (error) {
+    if (onError) onError(error);
+    else throw error;
+  }
+}
+
+type Running = {
+  send(chatId: string, text: string): Promise<void>;
+  stop(): Promise<void>;
+};
+
+export function createDefaultImessagePhotonPort(
+  input: ImessagePhotonPortInput,
+): ImessagePhotonPort {
+  let running: Running | undefined;
+  let reportError: ((error: unknown) => void) | undefined;
+
+  return {
+    onError(handler) {
+      reportError = handler;
+    },
+    async start(onMessage) {
+      const app = await Spectrum({
+        projectId: input.projectId,
+        projectSecret: input.projectSecret,
+        providers: [providerConfig()],
+        signal: AbortSignal.timeout(STARTUP_TIMEOUT_MS),
+      });
+      const platform = imessage(app);
+      const spaces = new Map<string, Space>();
+      const send = async (chatId: string, text: string) => {
+        const space = spaces.get(chatId) ?? (await platform.space.get(chatId));
+        spaces.set(chatId, space);
+        await app.send(space, text);
+      };
+      running = { send, stop: () => app.stop() };
+      void consumeMessages(
+        app.messages,
+        (space) => spaces.set(space.id, space),
+        onMessage,
+        reportError,
+      );
+    },
+    async stop() {
+      const active = running;
+      running = undefined;
+      await active?.stop();
+    },
+    async sendMessage(chatId, text) {
+      if (!running) {
+        throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+      }
+      await running.send(chatId, text);
+    },
+  };
+}

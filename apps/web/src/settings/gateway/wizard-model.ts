@@ -1,15 +1,18 @@
-import type {
-  CreateGatewayConnection,
-  GatewayConnection,
-  GatewayConnectionConfig,
-  GatewayNetwork,
-  GatewayOverview,
-  GatewaySecrets,
-  SidebarMember,
-  UpdateGatewayConnection,
-  WhatsAppMode,
+import {
+  type CreateGatewayConnection,
+  type GatewayConnection,
+  type GatewayConnectionConfig,
+  type GatewayNetwork,
+  type GatewayOverview,
+  type GatewaySecrets,
+  imessageModes,
+  type SidebarMember,
+  type UpdateGatewayConnection,
+  type WhatsAppMode,
+  whatsappModes,
 } from "@felis/shared";
 import type { WizardForm, WizardRequest, WizardStep } from "./types.ts";
+import { initialMode } from "./wizard-modes.ts";
 
 function secretsOf(
   entries: Record<string, string>,
@@ -34,11 +37,6 @@ export function initialForm(
   agents: readonly SidebarMember[],
 ): WizardForm {
   const connection = request.reconnect;
-  const fromConnection =
-    request.network === "whatsapp" && connection?.mode !== "default"
-      ? connection?.mode
-      : undefined;
-  const mode: WhatsAppMode = request.mode ?? fromConnection ?? "phone";
   const machineId =
     connection?.config.machineId ??
     overview.macMachines.find((machine) => machine.online)?.id ??
@@ -47,7 +45,14 @@ export function initialForm(
   return {
     name: connection?.name ?? "",
     agentMemberId: connection?.agentMemberId ?? agents[0]?.id ?? "",
-    waMode: mode,
+    waMode: initialMode(
+      request,
+      connection,
+      "whatsapp",
+      whatsappModes,
+      "phone",
+    ),
+    imMode: initialMode(request, connection, "imessage", imessageModes, "mac"),
     phoneNumber: connection?.config.phoneNumber ?? "",
     botToken: "",
     appToken: "",
@@ -61,6 +66,8 @@ export function initialForm(
     matrixPassword: "",
     e2ee: connection?.config.e2ee ?? true,
     machineId,
+    photonProjectId: connection?.config.photonProjectId ?? "",
+    projectSecret: "",
   };
 }
 
@@ -132,6 +139,14 @@ export function buildCreateInput(
       ...withSecrets(secretsOf({ password: form.matrixPassword })),
     };
   }
+  if (network === "imessage" && form.imMode === "photon") {
+    return {
+      ...base,
+      mode: "photon",
+      config: { photonProjectId: form.photonProjectId.trim() },
+      ...withSecrets(secretsOf({ projectSecret: form.projectSecret })),
+    };
+  }
   return { ...base, config: { machineId: form.machineId } };
 }
 
@@ -163,6 +178,16 @@ export function buildUpdateInput(
   }
   if (connection.network === "telegram" || connection.network === "discord") {
     return withSecrets(secretsOf({ botToken: form.botToken }));
+  }
+  if (connection.network === "imessage" && form.imMode === "photon") {
+    const config: GatewayConnectionConfig = { ...connection.config };
+    if (form.photonProjectId.trim() !== "") {
+      config.photonProjectId = form.photonProjectId.trim();
+    }
+    return {
+      config,
+      ...withSecrets(secretsOf({ projectSecret: form.projectSecret })),
+    };
   }
   if (connection.network === "slack") {
     return withSecrets(
@@ -198,11 +223,16 @@ export function filterReconnectSteps(
   mode: WhatsAppMode,
   steps: readonly WizardStep[],
 ): WizardStep[] {
-  if (network !== "whatsapp") return [...steps];
-  if (mode === "agent") {
-    return steps.filter((step) => step.id === "agentKey");
+  if (network === "whatsapp") {
+    if (mode === "agent") {
+      return steps.filter((step) => step.id === "agentKey");
+    }
+    return steps.filter((step) => step.id !== "method");
   }
-  return steps.filter((step) => step.id !== "method");
+  if (network === "imessage") {
+    return steps.filter((step) => step.id !== "method");
+  }
+  return [...steps];
 }
 
 export function restartsOnMount(
@@ -220,6 +250,7 @@ export function stepReady(
   stepId: WizardStep["id"],
   form: WizardForm,
   reconnect: GatewayConnection | undefined,
+  network: GatewayNetwork,
 ): boolean {
   if (reconnect === undefined) {
     if (form.name.trim() === "" || form.agentMemberId === "") return false;
@@ -245,11 +276,17 @@ export function stepReady(
     case "mac":
       return form.machineId !== "";
     case "method":
+      if (network === "imessage") return true;
       return form.waMode !== "phone" || form.phoneNumber.trim() !== "";
     case "cloud":
       return (
         form.phoneNumberId.trim() !== "" &&
         (reconnect !== undefined || form.accessToken.trim() !== "")
+      );
+    case "photon":
+      return (
+        form.photonProjectId.trim() !== "" &&
+        (reconnect !== undefined || form.projectSecret.trim() !== "")
       );
     case "agentKey":
       return form.apiKey.trim() !== "";

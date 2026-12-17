@@ -260,6 +260,18 @@
       "cloudWebhookHint": "felis 的 webhook 地址：{{url}}"
     },
     "imessage": {
+      "methodTitle": "方式",
+      "methodAria": "连接方式",
+      "methods": {
+        "mac": "使用你的 Mac",
+        "photon": "使用 Photon"
+      },
+      "photonTitle": "关联你的 Photon 项目",
+      "photonIntro": "托管服务：无需 Mac。对方必须先给 Photon 提供的号码发消息。共享线路仅支持一对一对话。",
+      "photonProjectIdLabel": "项目 ID",
+      "photonProjectSecretLabel": "项目密钥",
+      "photonPortal": "项目 ID 和项目密钥可在 app.photon.codes 找到。",
+      "photonOpen": "打开 app.photon.codes",
       "macTitle": "选择 Mac",
       "macEmpty": "尚未关联 Mac。请在 Mac 上打开 felis 应用并将其关联到此实例。",
       "macOnline": "在线",

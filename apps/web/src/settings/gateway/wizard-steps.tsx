@@ -1,7 +1,8 @@
 import { type GatewayNetwork, gatewaySlackManifest } from "@felis/shared";
+import { imessageSteps } from "./imessage-wizard-step.tsx";
 import type { StepContext, WizardStep } from "./types.ts";
 import { CopyButton, ExternalLink, SecretField } from "./wizard-parts.tsx";
-import { imessageSteps, matrixSteps } from "./wizard-steps-accounts.tsx";
+import { matrixSteps } from "./wizard-steps-accounts.tsx";
 
 export function telegramSteps(ctx: StepContext): WizardStep[] {
   const { t, form, patch } = ctx;

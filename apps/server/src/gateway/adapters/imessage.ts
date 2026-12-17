@@ -2,9 +2,17 @@ import type { Database } from "../../db/database.ts";
 import { newId } from "../../db/id.ts";
 import { gatewayOutbox } from "../../db/schema.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
+import {
+  createImessagePhotonAdapter,
+  type ImessagePhotonDeps,
+} from "./imessage-photon.ts";
+
+export type ImessageDeps = {
+  photon?: ImessagePhotonDeps | undefined;
+};
 
 /** Outbox-backed iMessage: the Mac bridge polls pending rows and sends them. */
-export function createImessageAdapter(
+function createMacImessageAdapter(
   context: GatewayAdapterContext,
   db: Database,
 ): GatewayAdapter {
@@ -26,4 +34,15 @@ export function createImessageAdapter(
         .run();
     },
   };
+}
+
+export function createImessageAdapter(
+  context: GatewayAdapterContext,
+  db: Database,
+  deps: ImessageDeps = {},
+): GatewayAdapter {
+  if (context.connection.mode === "photon") {
+    return createImessagePhotonAdapter(context, deps.photon);
+  }
+  return createMacImessageAdapter(context, db);
 }

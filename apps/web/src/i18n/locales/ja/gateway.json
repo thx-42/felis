@@ -260,6 +260,18 @@
       "cloudWebhookHint": "felis の Webhook アドレス：{{url}}"
     },
     "imessage": {
+      "methodTitle": "方法",
+      "methodAria": "接続方法",
+      "methods": {
+        "mac": "Mac を使う",
+        "photon": "Photon を使う"
+      },
+      "photonTitle": "Photon プロジェクトを連携",
+      "photonIntro": "ホスティングサービスなので Mac は不要です。相手がまず Photon が提供する番号にメッセージを送る必要があります。共有回線では 1 対 1 の会話のみです。",
+      "photonProjectIdLabel": "プロジェクト ID",
+      "photonProjectSecretLabel": "プロジェクトのシークレット",
+      "photonPortal": "プロジェクト ID とシークレットは app.photon.codes にあります。",
+      "photonOpen": "app.photon.codes を開く",
       "macTitle": "Mac を選択",
       "macEmpty": "連携された Mac はまだありません。Mac で felis アプリを開き、このインスタンスに連携してください。",
       "macOnline": "オンライン",

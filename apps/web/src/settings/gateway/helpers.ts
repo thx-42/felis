@@ -1,9 +1,12 @@
-import type {
-  GatewayConnection,
-  GatewayNetwork,
-  GatewayOverview,
-  GatewayStatus,
-  SidebarMember,
+import {
+  type GatewayConnection,
+  type GatewayNetwork,
+  type GatewayOverview,
+  type GatewayStatus,
+  type ImessageMode,
+  type SidebarMember,
+  type WhatsAppMode,
+  whatsappModeSchema,
 } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { i18n } from "../../i18n/i18n.ts";
@@ -86,11 +89,21 @@ export function linkOf(
   return connection.links.find((link) => link.memberId === memberId);
 }
 
+function requestModeOf(
+  connection: GatewayConnection,
+): WhatsAppMode | ImessageMode | undefined {
+  if (connection.network === "whatsapp") {
+    const parsed = whatsappModeSchema.safeParse(connection.mode);
+    return parsed.success ? parsed.data : undefined;
+  }
+  if (connection.network === "imessage") {
+    return connection.mode === "photon" ? "photon" : undefined;
+  }
+  return undefined;
+}
+
 export function reconnectRequest(connection: GatewayConnection): WizardRequest {
-  const mode =
-    connection.network === "whatsapp" && connection.mode !== "default"
-      ? connection.mode
-      : undefined;
+  const mode = requestModeOf(connection);
   return {
     network: connection.network,
     ...(mode === undefined ? {} : { mode }),
