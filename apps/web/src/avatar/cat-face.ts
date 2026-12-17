@@ -87,8 +87,6 @@ function eyeTop(mood: Mood, x: number) {
   switch (mood) {
     case "puzzled":
       return x < 16 ? 10 : 12;
-    case "focused":
-      return 12;
     case "surprised":
       return 9;
     case "sad":
@@ -100,15 +98,21 @@ function eyeTop(mood: Mood, x: number) {
   }
 }
 function openEye(x: number, mood: Mood, fill: string) {
+  if (mood === "focused") {
+    return {
+      eye: box(fill, flatTopEye(x - 3, 12, 6, 15)),
+      pupils: [
+        box("#100e10", [[x - 1, 12, 2, 3]]),
+        box("#fffdf2", [[x - 1, 12, 1, 1]]),
+      ],
+    };
+  }
   const y = eyeTop(mood, x);
   const width = mood === "surprised" ? 6 : 5;
   const left = x < 16 ? 8 : 24 - width;
   const top = y + 1;
-  const focused = mood === "focused";
-  const height = focused ? 2 : 16 - top;
-  const shape: Box[] = focused
-    ? flatTopEye(left, y, width, 16)
-    : soft(left, y, width, 17 - y);
+  const height = 16 - top;
+  const shape = soft(left, y, width, 17 - y);
   const pupil: Box[] =
     height <= 2
       ? [[left + 1, top, width - 2, height]]

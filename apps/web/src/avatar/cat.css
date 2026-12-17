@@ -9,6 +9,11 @@
   animation: cat-blink var(--blink-period) var(--cat-delay) infinite;
 }
 
+/* The focused pupils touch the upper lid at rest. */
+.cat.is-focused .cat-eyes {
+  clip-path: inset(0) fill-box;
+}
+
 /* The streaming message is on the right, until a closer target takes over. */
 :where(.is-writing:not(.is-still)) .cat-gaze {
   --writing-x: 0.25px;

@@ -92,7 +92,14 @@ export function CatAvatar({
 
   return (
     <svg
-      className={["cat", writing && "is-writing", still && "is-still"]
+      className={[
+        "cat",
+        writing && "is-writing",
+        still && "is-still",
+        own.style === "classic" &&
+          (mood ?? own.mood) === "focused" &&
+          "is-focused",
+      ]
         .filter(Boolean)
         .join(" ")}
       ref={ref}
