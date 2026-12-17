@@ -634,5 +634,25 @@
     "onlyMe": "自分のみ",
     "use": "ここで使う",
     "withdraw": "外す"
+  },
+  "webSearch": {
+    "title": "ウェブ検索",
+    "add": "キーを追加",
+    "intro": "エージェントはコンピューターなしでウェブを検索し、ページを読みます。これらのサービスを順に試し、上限に達したら次へ進みます。",
+    "delete": "削除",
+    "withKey": "あなたのキーで",
+    "freeTitle": "Exa 無料",
+    "freeDetail": "キー不要・回数制限あり · 常に最後の手段",
+    "addTitle": "検索キーを追加",
+    "addSubmit": "確認して追加",
+    "apiKey": "API キー",
+    "getKey": "{{provider}} のキーを取得",
+    "providers": {
+      "exa": "Exa",
+      "tavily": "Tavily",
+      "firecrawl": "Firecrawl",
+      "parallel": "Parallel",
+      "tinyfish": "TinyFish"
+    }
   }
 }

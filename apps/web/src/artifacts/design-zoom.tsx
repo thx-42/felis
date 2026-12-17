@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Icon } from "./design-icons.tsx";
 
 /** The zoom of the canvas, bottom right; above the tools where both do not fit. */
-export function DesignZoom() {
+export function DesignZoom({ nodes }: { nodes: { id: string }[] }) {
   const { t } = useTranslation("artifacts");
   const flow = useReactFlow();
   const { zoom } = useViewport();
@@ -33,7 +33,7 @@ export function DesignZoom() {
         className="icon-btn size-6"
         aria-label={t("design.fit")}
         title={t("design.fit")}
-        onClick={() => void flow.fitView({ padding: 0.1 })}
+        onClick={() => void flow.fitView({ padding: 0.1, nodes })}
       >
         <Icon name="fit" size={14} />
       </button>

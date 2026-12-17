@@ -1,138 +1,114 @@
-import type { Canvas } from "@felis/shared";
-import { useReactFlow } from "@xyflow/react";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ButtonMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
 import type { Tool } from "./board-node.tsx";
-import { Icon } from "./design-icons.tsx";
+import { Icon, type iconPaths } from "./design-icons.tsx";
+import { boardsOn } from "./design-pages.ts";
+import { InHeader } from "./header-slot.tsx";
+import { PageMenu, type PageMenuProps } from "./page-menu.tsx";
 import type { DesignHistory } from "./use-design-history.ts";
 
-/** The design's name, with a menu of its boards when it has several. */
-function Name({ title, canvas }: { title: string; canvas: Canvas }) {
-  const { t } = useTranslation("artifacts");
-  const flow = useReactFlow();
-  if (canvas.boards.length < 2) {
-    return <span className="truncate text-[13px] font-medium">{title}</span>;
-  }
+function IconButton({
+  icon,
+  label,
+  pressed,
+  disabled,
+  onClick,
+}: {
+  icon: keyof typeof iconPaths;
+  label: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <ButtonMenu
-      label={t("design.pages")}
-      className="btn btn-ghost btn-sm"
-      entries={canvas.boards.map((board) => ({
-        label: board.title,
-        onSelect: () =>
-          void flow.fitView({ nodes: [{ id: board.file }], padding: 0.2 }),
-      }))}
+    <button
+      type="button"
+      className={cn("icon-btn flex-none", pressed && "bg-hover")}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
     >
-      <span className="truncate">{title}</span>
-      <Icon name="chevron" size={14} />
-    </ButtonMenu>
+      <Icon name={icon} />
+    </button>
   );
 }
 
-/** Above the canvas: name, grid or single board, history, tools of review. */
+/** Its own bar, where the design is shown without an artifact's header. */
+const alone = (children: ReactNode) => (
+  <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
+    {children}
+  </div>
+);
+
+/** Pages, history, full screen, comments and the panel, in the artifact's header. */
 export function DesignHeader({
-  title,
-  canvas,
-  focused,
   tool,
-  editable,
   history,
   onFocus,
   onTool,
   panel,
   onPanel,
-}: {
-  title: string;
-  canvas: Canvas;
-  focused: boolean;
+  ...menu
+}: PageMenuProps & {
   tool: Tool;
-  editable: boolean;
   history: DesignHistory;
   onFocus: (file: string | undefined) => void;
   onTool: (tool: Tool) => void;
-  /** On a phone, the panel only shows when asked for. */
   panel: boolean;
   onPanel: () => void;
 }) {
   const { t } = useTranslation("artifacts");
-  const first = canvas.boards[0]?.file;
+  const { canvas, page, editable } = menu;
+  const first = boardsOn(canvas, page?.id)[0]?.file;
   return (
-    <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
-      <Name title={title} canvas={canvas} />
-      <span className="seg ml-1">
-        <button
-          type="button"
-          aria-pressed={!focused}
-          className={cn(!focused && "on")}
-          onClick={() => onFocus(undefined)}
-        >
-          {t("design.grid")}
-        </button>
-        <button
-          type="button"
-          aria-pressed={focused}
-          className={cn(focused && "on")}
-          disabled={first === undefined}
-          onClick={() => onFocus(first)}
-        >
-          {t("design.single")}
-        </button>
-      </span>
+    <InHeader
+      alone={alone}
+      end={
+        <IconButton
+          icon="sideRight"
+          label={panel ? t("design.hidePanel") : t("design.showPanel")}
+          pressed={panel}
+          onClick={onPanel}
+        />
+      }
+    >
+      <PageMenu {...menu} />
       <div className="flex-1" />
-      <button
-        type="button"
-        className={cn("btn btn-sm md:hidden", panel && "bg-hover")}
-        aria-pressed={panel}
-        onClick={onPanel}
-      >
-        {t("design.panel")}
-      </button>
       {history.error ? (
-        <small role="alert" className="text-xs text-danger">
+        <small role="alert" className="truncate text-xs text-danger">
           {history.error}
         </small>
       ) : null}
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t("design.undo")}
-        title={t("design.undo")}
+      <IconButton
+        icon="undo"
+        label={t("design.undo")}
         disabled={!history.canUndo}
         onClick={history.undo}
-      >
-        <Icon name="undo" />
-      </button>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t("design.redo")}
-        title={t("design.redo")}
+      />
+      <IconButton
+        icon="redo"
+        label={t("design.redo")}
         disabled={!history.canRedo}
         onClick={history.redo}
-      >
-        <Icon name="redo" />
-      </button>
+      />
       {first ? (
-        <button
-          type="button"
-          className="btn btn-sm"
+        <IconButton
+          icon="expand"
+          label={t("design.fullscreen")}
           onClick={() => onFocus(first)}
-        >
-          {t("design.prototype")}
-        </button>
+        />
       ) : null}
       {editable ? (
-        <button
-          type="button"
-          className={cn("btn btn-sm", tool === "comment" && "bg-hover")}
-          aria-pressed={tool === "comment"}
+        <IconButton
+          icon="comment"
+          label={t("design.comments")}
+          pressed={tool === "comment"}
           onClick={() => onTool(tool === "comment" ? "select" : "comment")}
-        >
-          <Icon name="comment" size={15} />
-          {t("design.comments")}
-        </button>
+        />
       ) : null}
-    </div>
+    </InHeader>
   );
 }

@@ -445,7 +445,11 @@
     "roleWho": "Handle des Mitglieds, Mensch oder Agent",
     "roleHeld": "true, um die Rolle zu geben, false, um sie zu nehmen",
     "roomEnter": "Wer den Raum sieht: Mitglieder und Rollen; null für den ganzen Workspace",
-    "workflowGraph": "Workflow-Graph (JSON-Objekt oder JSON-Zeichenkette: nodes, edges, comments, groups) gemäß den Regeln deiner Anweisungen"
+    "workflowGraph": "Workflow-Graph (JSON-Objekt oder JSON-Zeichenkette: nodes, edges, comments, groups) gemäß den Regeln deiner Anweisungen",
+    "webSearch": "Sucht im Internet, ohne Computer. Gibt die gefundenen Seiten zurück (Titel, Adresse, Auszug). Für Aktuelles oder was sich seit deinem Training geändert haben kann. Lies danach eine Seite mit web_fetch.",
+    "webQuery": "Was du suchst, in wenigen Worten oder als Frage.",
+    "webFetch": "Liest eine öffentliche Webseite, ohne Computer, und gibt sie als Markdown zurück. Füllt keine Formulare aus und führt kein JavaScript aus: Dafür den Computer nutzen.",
+    "webUrl": "Die vollständige Adresse der Seite (http oder https)."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui` oder `show_html`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",
@@ -649,5 +653,18 @@
     "tooLarge": "Die Aufnahme ist zu groß, um gesendet zu werden.\nSichtbare Fenster (Position, Größe, Titel):\n{{windows}}",
     "failed": "Die Aktion auf dem Bildschirm ist fehlgeschlagen: {{detail}}",
     "done": "Erledigt. Prüfe das Ergebnis mit screen_screenshot."
+  },
+  "web": {
+    "privateAddress": "{{host}} ist eine private Adresse: Das Lesen im Web erreicht nur öffentliche Seiten. Für eine lokale Adresse den Computer nutzen.",
+    "scheme": "Nur http- und https-Adressen sind lesbar. Gib eine Adresse an, die mit https:// beginnt.",
+    "credentials": "Die Adresse enthält einen Benutzernamen oder ein Passwort: Entferne sie, gelesen werden nur öffentliche Seiten.",
+    "tooLarge": "Die Seite ist größer als 5 MB: Suche eine gezieltere Seite oder lade sie mit dem Computer herunter.",
+    "status": "Die Seite {{url}} antwortete mit {{status}}. Prüfe die Adresse oder suche eine andere Quelle.",
+    "unsupportedType": "Dieser Inhalt ({{type}}) ist nicht als Text lesbar. Für ein Bild oder eine Datei den Computer nutzen.",
+    "failed": "{{url}} ist nicht erreichbar. Prüfe die Adresse, versuche es später erneut oder suche eine andere Quelle.",
+    "searchFailed": "Kein Suchdienst hat geantwortet (versucht: {{providers}}). Versuche es gleich noch einmal; ein Mensch kann unter Einstellungen › Anbieter › Websuche einen Schlüssel hinzufügen.",
+    "noResults": "Keine Ergebnisse: Versuche andere Wörter.",
+    "badInput": "Ungültige Anfrage oder Adresse: Gib eine Anfrage mit 1 bis 400 Zeichen oder eine vollständige Adresse an.",
+    "truncated": "Seite bei 60.000 Zeichen gekürzt."
   }
 }

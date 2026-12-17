@@ -1,5 +1,4 @@
 import type {
-  ArtifactBegun,
   ArtifactShown,
   ArtifactSummary,
   ArtifactVisibility,
@@ -9,13 +8,14 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { member, message, toolCall } from "../db/schema.ts";
+import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { runText } from "../runs/journal.ts";
 import { planningIn } from "../runs/plan.ts";
+import { artifactModeIn } from "../runs/step-cap.ts";
 import { agentReaches, bornVisible } from "./access.ts";
 import { checkedBuild, saveBuild } from "./app/app-builds.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
@@ -26,6 +26,7 @@ import {
   listArtifacts,
   readFiles,
 } from "./artifact-store.ts";
+import { dealDesign, dealText } from "./design-deal.ts";
 import { checkPages } from "./page-check.ts";
 import { changedFiles, publishVersion } from "./publish.ts";
 
@@ -104,9 +105,10 @@ function published(where: Ready, found: ArtifactSummary): Answer {
 }
 
 /**
- * Creation mode (D-125, D-130): the human hears what the agent will make (its
- * own words, or the announcement it gives here), sees the plan, and the agent
- * gets the rules of a good page. Never refused: a refusal ends many turns.
+ * Creation mode (D-125, D-130, D-281): the human hears what the agent will
+ * make (its own words, or the announcement it gives here) and the agent gets
+ * the rules of a good page; the call itself stays out of the conversation.
+ * Never refused: a refusal ends many turns.
  */
 function begin(where: Ready, raw: unknown): Answer {
   const input =
@@ -120,11 +122,6 @@ function begin(where: Ready, raw: unknown): Answer {
       runId: where.runId,
     });
   }
-  const shown: ArtifactBegun = {
-    title: input.title,
-    kind: input.kind,
-    plan: input.plan,
-  };
   const guides = [
     translate(where.locale, "artifacts:model.guide"),
     translate(
@@ -133,32 +130,13 @@ function begin(where: Ready, raw: unknown): Answer {
         ? "artifacts:model.designGuide"
         : "artifacts:model.appGuide",
     ),
+    ...(input.kind === "design" ? [dealText(where.locale, dealDesign())] : []),
   ];
-  return {
-    text: guides.join("\n\n"),
-    failed: false,
-    display: JSON.stringify(shown),
-  };
-}
-
-/** Whether creation mode was entered in this conversation, any turn. */
-function begun(where: Ready): boolean {
-  const call = where.db
-    .select({ id: toolCall.id })
-    .from(toolCall)
-    .where(
-      and(
-        eq(toolCall.threadId, where.threadId),
-        eq(toolCall.toolName, "begin_artifact"),
-        eq(toolCall.status, "done"),
-      ),
-    )
-    .get();
-  return call !== undefined;
+  return ok(guides.join("\n\n"));
 }
 
 async function create(where: Ready, raw: unknown): Promise<Answer> {
-  if (!begun(where)) {
+  if (!artifactModeIn(where.db, where.threadId)) {
     throw new AppError("ARTIFACT_BEGIN_FIRST", "artifacts:errors.beginFirst");
   }
   const input =

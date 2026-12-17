@@ -446,7 +446,11 @@
     "roleHeld": "true para dar el rol, false para quitarlo",
     "roomEnter": "Quién ve la sala: miembros y roles; null para todo el espacio de trabajo",
     "images_many": "La herramienta también devolvió {{count}} imágenes.",
-    "workflowGraph": "Grafo del workflow (objeto JSON o cadena JSON: nodes, edges, comments, groups) conforme a las reglas de tus instrucciones"
+    "workflowGraph": "Grafo del workflow (objeto JSON o cadena JSON: nodes, edges, comments, groups) conforme a las reglas de tus instrucciones",
+    "webSearch": "Busca en internet, sin ordenador. Devuelve las páginas encontradas (título, dirección, extracto). Para la actualidad o lo que haya podido cambiar desde tu entrenamiento. Después, lee una página con web_fetch.",
+    "webQuery": "Lo que buscas, en pocas palabras o una pregunta.",
+    "webFetch": "Lee una página web pública, sin ordenador, y la devuelve en Markdown. No rellena formularios ni ejecuta JavaScript: para eso, usa el ordenador.",
+    "webUrl": "La dirección completa de la página (http o https)."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui` o `show_html`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -651,5 +655,18 @@
     "tooLarge": "La captura pesa demasiado para enviarse.\nVentanas visibles (posición, tamaño, título):\n{{windows}}",
     "failed": "La acción en la pantalla falló: {{detail}}",
     "done": "Hecho. Comprueba el resultado con screen_screenshot."
+  },
+  "web": {
+    "privateAddress": "{{host}} es una dirección privada: la lectura web solo llega a sitios públicos. Para una dirección local, usa el ordenador.",
+    "scheme": "Solo se leen direcciones http y https. Da una dirección que empiece por https://.",
+    "credentials": "La dirección contiene un usuario o una contraseña: quítalos, la lectura web solo lee páginas públicas.",
+    "tooLarge": "La página supera 5 MB: busca una página más concreta, o descárgala con el ordenador.",
+    "status": "La página {{url}} respondió {{status}}. Comprueba la dirección o busca otra fuente.",
+    "unsupportedType": "Este contenido ({{type}}) no se lee como texto. Para una imagen o un archivo, usa el ordenador.",
+    "failed": "No se pudo llegar a {{url}}. Comprueba la dirección, vuelve a intentarlo más tarde o busca otra fuente.",
+    "searchFailed": "Ningún servicio de búsqueda respondió (probados: {{providers}}). Vuelve a intentarlo en un momento; una persona puede añadir una clave en Ajustes › Proveedores › Búsqueda web.",
+    "noResults": "Sin resultados: prueba otras palabras.",
+    "badInput": "Consulta o dirección no válida: da una consulta de 1 a 400 caracteres, o una dirección completa.",
+    "truncated": "Página truncada a 60 000 caracteres."
   }
 }

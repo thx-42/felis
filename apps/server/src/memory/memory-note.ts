@@ -64,7 +64,7 @@ function scopeBlock(input: ScopeInput): string {
   ].join("\n");
 }
 
-/** Wraps recalled notes in a stable tagged data block, never as orders (D-277). */
+/** Wraps recalled notes in a stable tagged data block, never as orders (D-282). */
 function framed(
   parts: string[],
   scope: { workspaceId: string; agentMemberId: string },

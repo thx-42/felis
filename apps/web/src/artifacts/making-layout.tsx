@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { useColumnWidth } from "./use-column-width.ts";
 
 function Back({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("artifacts");
@@ -47,6 +48,7 @@ export function SideBySide({
 }) {
   const { t } = useTranslation("artifacts");
   const [chosen, setChosen] = useState<"conversation" | "preview">();
+  const column = useColumnWidth();
   // Once made, it is what one came for.
   const tab = chosen ?? (made ? "preview" : "conversation");
   return (
@@ -68,12 +70,20 @@ export function SideBySide({
         </div>
       </div>
       <div
+        style={{ "--column": `${column.width}px` } as CSSProperties}
         className={cn(
-          "flex min-h-0 flex-col lg:w-[380px] lg:flex-none lg:border-r lg:border-line",
+          "relative flex min-h-0 flex-col lg:w-(--column) lg:flex-none lg:border-r lg:border-line",
           tab === "conversation" ? "max-lg:flex-1" : "max-lg:hidden",
           full && "lg:hidden",
         )}
       >
+        <hr
+          aria-orientation="vertical"
+          {...column.handle}
+          aria-label={t("making.resize")}
+          title={t("making.resize")}
+          className="absolute inset-y-0 -right-1 z-10 m-0 h-auto w-2 cursor-col-resize border-0 touch-none outline-none transition-colors hover:bg-accent/40 focus-visible:bg-accent/60 max-lg:hidden"
+        />
         <header className="flex h-14 flex-none items-center gap-2 border-b border-line px-3 max-lg:hidden">
           <Back workspaceId={workspaceId} />
           <h1 className="min-w-0 truncate text-sm font-semibold">{title}</h1>

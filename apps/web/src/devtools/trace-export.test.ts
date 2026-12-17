@@ -1,7 +1,7 @@
 import { devtoolsTraceSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { exportFileName, exportJson, exportText } from "./trace-export.ts";
-import { formatNumber, parseWindowTokens } from "./use-trace.ts";
+import { formatClock, formatNumber, parseWindowTokens } from "./use-trace.ts";
 
 const start = Date.UTC(2026, 11, 17, 14, 1, 0);
 const base = {
@@ -157,6 +157,10 @@ test("exportText honors the requested locale for translated strings", () => {
   expect(text).toContain("Entries: 5");
   expect(text).toContain("Large result:");
   expect(text).toContain("System prompt · minou");
+});
+
+test("formatClock shows hours, minutes and seconds without milliseconds", () => {
+  expect(formatClock(start + 473, "fr")).toMatch(/^\d{2}:\d{2}:\d{2}$/);
 });
 
 test("parseWindowTokens accepts positive numbers and rejects empty or invalid drafts", () => {

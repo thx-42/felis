@@ -6,6 +6,41 @@
   "loading": "Loading trace…",
   "empty": "No entry recorded in this thread.",
   "untraced": "Model calls not recorded for {{agents}} (CLI engine).",
+  "tabs": {
+    "history": "History",
+    "live": "Live",
+    "liveCount": "Live · {{count}}"
+  },
+  "live": {
+    "running": "In progress",
+    "phases": {
+      "waiting": "Waiting for first token",
+      "thinking": "Thinking",
+      "writing": "Writing",
+      "calling": "Preparing a call",
+      "tool": "Tool running"
+    },
+    "stop": "Stop",
+    "waiting": "Waiting for the first token…",
+    "toolRunning": "{{tool}} is running…",
+    "writingArgs": "writing arguments",
+    "argsComplete": "complete",
+    "follow": "Follows the bottom of the stream automatically · scroll up to read and pause following",
+    "historyNote": "Finished steps move to the history",
+    "firstToken": "First token",
+    "speed": "Speed",
+    "tokensPerSecond": "tokens/s",
+    "tokensOut": "Output tokens",
+    "step": "Step",
+    "speedCaption": "Tokens received per second",
+    "modelInput": "What was sent to the model",
+    "windowUsage": "{{used}} / {{window}} tokens · {{percent}}",
+    "openHistory": "Open in history",
+    "empty": "Nothing running on this instance",
+    "emptyHint": "As soon as an agent calls a model, its stream appears here.",
+    "last": "Last request: {{agent}} · step {{step}} · {{time}} · {{title}}",
+    "error": "Live stream unavailable. Reconnecting…"
+  },
   "categories": {
     "system": "System",
     "tools": "Tool definitions",

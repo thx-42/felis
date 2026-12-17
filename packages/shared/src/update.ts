@@ -67,9 +67,21 @@ export function isNewer(candidate: string, current: string): boolean {
   return false;
 }
 
-/** The channel a version was built on: what is followed until someone chooses. */
+/** What a build run from the sources reports: not a release, never updated. */
+export const developmentVersion = "dev";
+
+/** Whether this version is a build run from the sources (a worktree). */
+export const isDevelopment = (version: string): boolean =>
+  version === developmentVersion;
+
+/**
+ * The channel a version was built on: what is followed until someone chooses.
+ * A development build has every nightly feature.
+ */
 export const channelOf = (version: string): Channel =>
-  version.includes("-nightly.") ? "nightly" : "stable";
+  version.includes("-nightly.") || isDevelopment(version)
+    ? "nightly"
+    : "stable";
 
 /** GitHub's list of releases, beside the address of the latest stable one. */
 export const releaseListUrl = (latestUrl: string): string =>

@@ -217,7 +217,7 @@ test("an artifact made in a closed room follows the rights of the room", async (
     {
       tool: {
         name: "begin_artifact",
-        input: { title: "Plan", plan: "Une page.", announce: "Je la fais." },
+        input: { title: "Plan", announce: "Je la fais." },
       },
     },
     {

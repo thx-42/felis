@@ -8,7 +8,8 @@ import {
 import { z } from "zod";
 
 /** Tokens a text likely takes: the devtools only estimate (D-276). */
-export const estimate = (text: string): number => Math.ceil(text.length / 4);
+export const estimateChars = (chars: number): number => Math.ceil(chars / 4);
+export const estimate = (text: string): number => estimateChars(text.length);
 
 /** What one picture usually costs a model. */
 export const imageTokens = 1600;

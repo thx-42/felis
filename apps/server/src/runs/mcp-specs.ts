@@ -14,7 +14,7 @@ const foundLimit = 10;
 
 export type McpSpec = { description: string; inputSchema: Schema<unknown> };
 
-/** Core Playwright tools kept directly in the model's tool list (D-277). */
+/** Core Playwright tools kept directly in the model's tool list (D-282). */
 const coreBrowserTools = new Set([
   "browser_navigate",
   "browser_navigate_back",

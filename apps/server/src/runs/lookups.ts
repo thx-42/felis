@@ -37,6 +37,7 @@ import { roleTool, roleToolName } from "../roles/role-tools.ts";
 import { listSecretsTool, secretToolName } from "../secrets/secret-tools.ts";
 import { listSkillsTool, useSkill } from "../skills/use-skill.ts";
 import { writeSkillTool } from "../skills/write-skill.ts";
+import { webTool, webToolNames } from "../web/web-tools.ts";
 import { cut } from "./computer-tools.ts";
 import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -66,6 +67,7 @@ export function isLookup(name: string): boolean {
     ...chiefToolNames,
     roleToolName,
     ...memoryToolNames,
+    ...webToolNames,
     secretToolName,
     ...libraryToolNames,
     ...boardToolNames,
@@ -80,8 +82,9 @@ export function isLookup(name: string): boolean {
 /** The word of a lookup its line shows: the skill, or what is searched. */
 function summaryOf(input: unknown): string {
   if (typeof input !== "object" || input === null) return "";
-  const { name, query, id, to, text, path, title, artifact } = input as {
+  const { name, query, id, to, text, path, title, artifact, url } = input as {
     title?: unknown;
+    url?: unknown;
     artifact?: unknown;
     path?: unknown;
     text?: unknown;
@@ -92,6 +95,7 @@ function summaryOf(input: unknown): string {
   };
   const found =
     title ??
+    url ??
     artifact ??
     name ??
     path ??
@@ -167,6 +171,9 @@ async function answer(
   }
   if (artifactToolNames.includes(call.toolName)) {
     return artifactTool(where, call.toolName, call.input);
+  }
+  if (webToolNames.includes(call.toolName)) {
+    return webTool(where, call.toolName, call.input);
   }
   if (memoryToolNames.includes(call.toolName)) {
     return memoryTool(where, call.toolName, call.input);

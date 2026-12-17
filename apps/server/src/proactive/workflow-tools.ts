@@ -23,7 +23,7 @@ export function readWorkflowInputFor(locale: Locale) {
 }
 
 /**
- * Compact schema sent to the model (D-277): avoids shipping the full 13 kB
+ * Compact schema sent to the model (D-282): avoids shipping the full 13 kB
  * workflow graph schema on every turn while validating strictly with zod inside
  * `draftWorkflowTool`.
  */

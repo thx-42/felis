@@ -1,6 +1,7 @@
 import { channelOf } from "@felis/shared";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
+import { createLiveHub } from "./live.ts";
 import { pruneDevtoolsBlobs } from "./prune.ts";
 import { createDevtoolsRecorder } from "./recorder.ts";
 
@@ -10,5 +11,9 @@ export function nightlyDevtools(version: string, db: Database, logger: Logger) {
   const pruned = pruneDevtoolsBlobs(db);
   if (pruned > 0)
     logger.info({ pruned }, "Devtools texts no step uses removed");
-  return { recorder: createDevtoolsRecorder(db, logger), api: { version } };
+  const live = createLiveHub();
+  return {
+    recorder: createDevtoolsRecorder(db, logger, live),
+    api: { version, live },
+  };
 }

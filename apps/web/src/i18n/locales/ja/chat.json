@@ -240,6 +240,10 @@
       "scroll": "スクロール",
       "type": "テキストを入力",
       "key": "キーを押す"
+    },
+    "web": {
+      "searched": "ウェブを検索：{{text}}",
+      "read": "ページを読む：{{text}}"
     }
   },
   "cardView": {
