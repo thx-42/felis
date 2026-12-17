@@ -118,10 +118,11 @@ function classicHead(look: AgentAppearance) {
   return {
     ear: [box(ear, leftEar), box(pink, inner)],
     head: [
-      box(ear, rightEar),
       box(coat, head),
+      ...(siamese ? mask : []),
+      box(ear, rightEar),
       ...(siamese
-        ? mask
+        ? []
         : [
             ...(patternBoxes.length ? [box(mark, patternBoxes)] : []),
             box(fur, muzzle),

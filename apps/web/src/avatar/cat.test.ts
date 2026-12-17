@@ -36,6 +36,23 @@ describe("defaultAppearance", () => {
 });
 
 describe("drawCat", () => {
+  it("keeps both Siamese ear bases above the forehead gradient", () => {
+    const { head, ear } = drawCat({ ...base, tone: "siamese" });
+    const pixels = new Map<number, string>();
+    for (const { fill, d } of [...head, ...ear]) {
+      for (const rect of d.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)/g)) {
+        const [x = 0, y = 0, w = 0, h = 0] = rect.slice(1).map(Number);
+        if (y <= 3.5 && y + h > 3.5) {
+          for (let i = x * 2; i < (x + w) * 2; i++) pixels.set(i, fill);
+        }
+      }
+    }
+    for (let x = 4; x < 12; x++) {
+      expect(pixels.get(x)).toBe("#765046");
+      expect(pixels.get(31 - x)).toBe(pixels.get(x));
+    }
+  });
+
   it("draws each mood and each headwear differently", () => {
     const moods = new Set(catMoods.map((mood) => dOf({ ...base, mood })));
     const heads = new Set(catHeadwear.map((head) => dOf({ ...base, head })));
