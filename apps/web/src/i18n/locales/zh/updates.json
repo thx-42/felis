@@ -56,6 +56,7 @@
   },
   "error": "更新无法开始，请稍后再试。",
   "nightly": "Nightly",
+  "development": "Development",
   "reset": {
     "button": "重置实例",
     "hint": "清除此 nightly 实例的所有数据，从头开始。",

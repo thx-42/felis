@@ -10,7 +10,8 @@
     "account": "正在准备你的账户",
     "downloading": "正在下载 Felis · 已完成 {{done}}/{{total}} MB",
     "downloadingNoSize": "正在下载 Felis · 已完成 {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "你的代理，你的实例，就在这台设备 上。",

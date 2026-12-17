@@ -58,6 +58,7 @@
   },
   "error": "La mise à jour n’a pas pu démarrer. Réessaie dans un instant.",
   "nightly": "Nightly",
+  "development": "Development",
   "reset": {
     "button": "Réinitialiser l’instance",
     "hint": "Efface toutes les données de cette instance nightly pour repartir de zéro.",

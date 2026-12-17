@@ -10,7 +10,8 @@
     "account": "Préparation de ton compte",
     "downloading": "Téléchargement de Felis · {{done}} sur {{total}} Mo",
     "downloadingNoSize": "Téléchargement de Felis · {{done}} Mo",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "Tes agents, ton instance, sur cet ordinateur.",
