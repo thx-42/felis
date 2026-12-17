@@ -13,7 +13,7 @@ test("a launcher is missing until installed, then follows a moved AppImage", asy
   const data = await mkdtemp(join(tmpdir(), "felis-icon-"));
   const { entry: file, icon } = desktopPlaces(data);
   const source = join(data, "mounted.png");
-  const image = "/home/deck/Applications/Felis.AppImage";
+  const image = "/home/user/Applications/Felis.AppImage";
   try {
     await writeFile(source, "image");
     expect(await integrationState(data, image, source)).toBe("missing");
@@ -23,13 +23,13 @@ test("a launcher is missing until installed, then follows a moved AppImage", asy
     expect(await integrationState(data, image, source)).toBe("missing");
     expect(await installDesktopEntry(data, image, source)).toBe(true);
     expect(await integrationState(data, image, source)).toBe("installed");
-    const moved = "/home/deck/My 100% Felis.AppImage";
+    const moved = "/home/user/My 100% Felis.AppImage";
     await rm(icon);
     expect(await integrationState(data, moved, source)).toBe("installed");
     const entry = await readFile(file, "utf8");
     expect(entry).toContain("Icon=felis\n");
     expect(entry).toContain("StartupWMClass=felis\n");
-    expect(entry).toContain('Exec="/home/deck/My 100%% Felis.AppImage"');
+    expect(entry).toContain('Exec="/home/user/My 100%% Felis.AppImage"');
     expect(entry).not.toContain("NoDisplay");
     expect(entry).toMatch(/^Comment=\S.+$/m);
     expect(entry).toMatch(/^Comment\[fr\]=\S.+$/m);
