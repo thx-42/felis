@@ -36,18 +36,21 @@ const activeChip = "border-line-2 bg-hover text-ink";
 const fieldClass =
   "h-7 w-[92px] rounded-xs border border-line-2 bg-raised px-2 text-right font-mono text-xs text-ink outline-none focus:border-accent";
 type Filters = ReturnType<typeof useListFilters>;
+type WindowControl = {
+  input: string;
+  onInput: (text: string) => void;
+  onCommit: () => void;
+};
 function Header({
   trace,
   models,
-  windowTokens,
-  onWindow,
+  windowControl,
   onExport,
   onClose,
 }: {
   trace: DevtoolsTrace | undefined;
   models: string[];
-  windowTokens: number;
-  onWindow: (text: string) => void;
+  windowControl: WindowControl;
   onExport: () => void;
   onClose: () => void;
 }) {
@@ -82,9 +85,13 @@ function Header({
         <input
           type="number"
           min={1}
-          value={windowTokens}
+          value={windowControl.input}
           aria-label={t("window")}
-          onChange={(event) => onWindow(event.target.value)}
+          onChange={(event) => windowControl.onInput(event.target.value)}
+          onBlur={windowControl.onCommit}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") windowControl.onCommit();
+          }}
           className={fieldClass}
         />
       </label>
@@ -292,7 +299,8 @@ export function DevtoolsDialog({
   const traceQuery = useTrace(threadId);
   const trace = traceQuery.data;
   const modelName = activeModel(trace);
-  const { windowTokens, changeWindow } = useWindowPreference(modelName);
+  const { windowTokens, windowInput, setWindowInput, commitWindow } =
+    useWindowPreference(modelName);
   const model = useMemo(
     () => (trace === undefined ? undefined : buildTrace(trace, windowTokens)),
     [trace, windowTokens],
@@ -320,8 +328,11 @@ export function DevtoolsDialog({
           <Header
             trace={trace}
             models={trace === undefined ? [] : traceModels(trace)}
-            windowTokens={windowTokens}
-            onWindow={changeWindow}
+            windowControl={{
+              input: windowInput,
+              onInput: setWindowInput,
+              onCommit: commitWindow,
+            }}
             onExport={() => setExportOpen(true)}
             onClose={onClose}
           />

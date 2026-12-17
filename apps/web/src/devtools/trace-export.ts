@@ -23,79 +23,84 @@ export function excerpt(text: string | null, max = 84): string {
 }
 
 const pieces = {
-  memories: "devtools:pieces.memories",
-  roster: "devtools:pieces.roster",
-  projects: "devtools:pieces.projects",
-  projectThread: "devtools:pieces.projectThread",
-  computer: "devtools:pieces.computer",
-  mcpUnreachable: "devtools:pieces.mcpUnreachable",
-  skills: "devtools:pieces.skills",
+  memories: "pieces.memories",
+  roster: "pieces.roster",
+  projects: "pieces.projects",
+  projectThread: "pieces.projectThread",
+  computer: "pieces.computer",
+  mcpUnreachable: "pieces.mcpUnreachable",
+  skills: "pieces.skills",
 } as const satisfies Record<ContextPieceKind, string>;
 
-export function entryTitle(entry: DevtoolsEntry): string {
-  const t = i18n.t;
-  const locale = currentLocale();
+export function entryTitle(
+  entry: DevtoolsEntry,
+  locale: Locale = currentLocale(),
+): string {
+  const t = i18n.getFixedT(locale, "devtools");
   switch (entry.type) {
     case "SYSTEM":
-      return t("devtools:titles.system", { agent: entry.agent });
+      return t("titles.system", { agent: entry.agent });
     case "TOOLS":
-      return t("devtools:titles.tools", {
+      return t("titles.tools", {
         count: entry.names.length,
         total: formatNumber(entry.names.length, locale),
       });
     case "CONTEXT":
       return t(pieces[entry.piece]);
     case "USER":
-      return excerpt(entry.content) || t("devtools:titles.user");
+      return excerpt(entry.content) || t("titles.user");
     case "AGENT":
-      return excerpt(entry.content) || t("devtools:titles.agent");
+      return excerpt(entry.content) || t("titles.agent");
     case "RESPONSE":
-      return excerpt(entry.content) || t("devtools:titles.response");
+      return excerpt(entry.content) || t("titles.response");
     case "REQUEST":
-      return t("devtools:titles.request", {
+      return t("titles.request", {
         index: entry.index,
         model: entry.model,
       });
     case "THINK":
-      return excerpt(entry.content) || t("devtools:titles.think");
+      return excerpt(entry.content) || t("titles.think");
     case "CALL":
-      return entry.summary || t("devtools:titles.call", { tool: entry.tool });
+      return entry.summary || t("titles.call", { tool: entry.tool });
     case "AUTH":
       if (entry.verdict === "allow") {
-        return t("devtools:titles.authAllow", { tool: entry.tool });
+        return t("titles.authAllow", { tool: entry.tool });
       }
       if (entry.verdict === "ask") {
-        return t("devtools:titles.authAsk", { tool: entry.tool });
+        return t("titles.authAsk", { tool: entry.tool });
       }
-      return t("devtools:titles.authDeny", { tool: entry.tool });
+      return t("titles.authDeny", { tool: entry.tool });
     case "RESULT":
-      return t("devtools:titles.result", {
+      return t("titles.result", {
         tool: entry.tool,
-        status: statusText(entry.status),
+        status: statusText(entry.status, locale),
       });
     case "IMAGE":
-      return t("devtools:titles.image", { mediaType: entry.mediaType });
+      return t("titles.image", { mediaType: entry.mediaType });
     case "ERROR":
-      return excerpt(entry.content) || t("devtools:titles.error");
+      return excerpt(entry.content) || t("titles.error");
   }
 }
 
 type ToolStatus = "pending" | "running" | "done" | "error" | "denied";
 
 const statuses = {
-  pending: "devtools:statuses.pending",
-  running: "devtools:statuses.running",
-  done: "devtools:statuses.done",
-  error: "devtools:statuses.error",
-  denied: "devtools:statuses.denied",
+  pending: "statuses.pending",
+  running: "statuses.running",
+  done: "statuses.done",
+  error: "statuses.error",
+  denied: "statuses.denied",
 } as const satisfies Record<ToolStatus, string>;
 
-function statusText(status: ToolStatus): string {
-  return i18n.t(statuses[status]);
+function statusText(status: ToolStatus, locale: Locale): string {
+  return i18n.getFixedT(locale, "devtools")(statuses[status]);
 }
 
-export function entrySource(entry: DevtoolsEntry): string {
-  const t = i18n.t;
+export function entrySource(
+  entry: DevtoolsEntry,
+  locale: Locale = currentLocale(),
+): string {
+  const t = i18n.getFixedT(locale, "devtools");
   if (entry.type === "SYSTEM") return entry.agent;
   if (entry.type === "REQUEST") return entry.provider;
   if (entry.type === "RESULT") return entry.tool;
@@ -107,34 +112,36 @@ export function entrySource(entry: DevtoolsEntry): string {
   ) {
     return entry.author.startsWith("@") ? entry.author : `@${entry.author}`;
   }
-  if (entry.type === "AUTH") return t("devtools:sources.authorize");
+  if (entry.type === "AUTH") return t("sources.authorize");
   if (entry.type === "THINK" || entry.type === "CALL") {
-    return t("devtools:sources.model");
+    return t("sources.model");
   }
-  return t("devtools:sources.felis");
+  return t("sources.felis");
 }
 
-export function problemText(issue: {
-  code: string;
-  value?: number | undefined;
-  detail?: string | undefined;
-}): string {
-  const t = i18n.t;
-  const locale = currentLocale();
+export function problemText(
+  issue: {
+    code: string;
+    value?: number | undefined;
+    detail?: string | undefined;
+  },
+  locale: Locale = currentLocale(),
+): string {
+  const t = i18n.getFixedT(locale, "devtools");
   if (issue.code === "largeResult") {
-    return t("devtools:problems.largeResult", {
+    return t("problems.largeResult", {
       tokens: formatCompact(issue.value ?? 0, locale),
     });
   }
-  if (issue.code === "nearLimit") return t("devtools:problems.nearLimit");
-  if (issue.code === "authDenied") return t("devtools:problems.authDenied");
-  if (issue.code === "toolError") return t("devtools:problems.toolError");
+  if (issue.code === "nearLimit") return t("problems.nearLimit");
+  if (issue.code === "authDenied") return t("problems.authDenied");
+  if (issue.code === "toolError") return t("problems.toolError");
   if (issue.code === "requestError") {
-    return t("devtools:problems.requestError", {
+    return t("problems.requestError", {
       detail: issue.detail ?? "",
     });
   }
-  return t("devtools:problems.error");
+  return t("problems.error");
 }
 
 export type ExportFormat = "txt" | "json";
@@ -158,51 +165,52 @@ function headerLines(
   options: ExportOptions,
   locale: Locale,
 ): string[] {
-  const t = i18n.t;
+  const t = i18n.getFixedT(locale, "devtools");
   const runs = trace.runs;
   const agents = unique(runs.map((run) => `@${run.agent}`)).join(", ");
   const models = unique(runs.map((run) => run.model)).join(", ");
   const providers = unique(runs.map((run) => run.provider)).join(", ");
   const entries =
     options.upTo === undefined
-      ? t("devtools:export.entries", { count: formatNumber(count, locale) })
-      : t("devtools:export.entriesUpTo", {
+      ? t("export.entries", { count: formatNumber(count, locale) })
+      : t("export.entriesUpTo", {
           count: formatNumber(count, locale),
           index: options.upTo,
         });
   return [
-    t("devtools:export.fileTitle"),
-    t("devtools:export.conversation", {
+    t("export.fileTitle"),
+    t("export.conversation", {
       title: trace.title,
-      channel: trace.channel ?? t("devtools:export.channelNone"),
+      channel: trace.channel ?? t("export.channelNone"),
     }),
-    t("devtools:export.agent", {
+    t("export.agent", {
       agents: agents || "—",
       models: models || "—",
       providers: providers || "—",
       window: formatNumber(options.windowTokens, locale),
     }),
-    t("devtools:export.version", {
+    t("export.version", {
       version: trace.version,
       date: formatDateTime(options.now ?? Date.now(), locale),
     }),
-    `${entries} · ${t("devtools:export.secrets")}`,
+    `${entries} · ${t("export.secrets")}`,
     "=".repeat(78),
   ];
 }
 
 function pointTokens(point: TracePoint, locale: Locale): string {
+  const t = i18n.getFixedT(locale, "devtools");
   const entry = point.entry;
   if (entry.type === "REQUEST") {
     const input = entry.inputTokens ?? point.total;
-    return i18n.t("devtools:export.requestTokens", {
+    return t("export.requestTokens", {
       input: formatNumber(input, locale),
       cache: formatNumber(entry.cachedInputTokens ?? 0, locale),
       output: formatNumber(entry.outputTokens ?? 0, locale),
     });
   }
   if (entry.tokens === null) return "";
-  return i18n.t("devtools:export.tokensAdded", {
+  return t("export.tokensAdded", {
     tokens: formatNumber(entry.tokens, locale),
   });
 }
@@ -212,18 +220,18 @@ function pointBlock(
   options: ExportOptions,
   locale: Locale,
 ): string {
-  const t = i18n.t;
+  const t = i18n.getFixedT(locale, "devtools");
   const entry = point.entry;
   const tokens = pointTokens(point, locale);
   const duration = formatDuration(entry.durationMs, locale);
-  const context = t("devtools:export.context", {
+  const context = t("export.context", {
     tokens: formatNumber(point.total, locale),
     percent: formatPercent(point.total, options.windowTokens, locale),
   });
-  const head = `[#${String(point.index).padStart(2, "0")} ${formatClock(entry.at, locale)}] ${entry.type.padEnd(8)} ${entrySource(entry)}  ${tokens}${duration ? `  ${duration}` : ""}  ${context}`;
-  let block = `\n${head}\n  ${entryTitle(entry)}\n`;
+  const head = `[#${String(point.index).padStart(2, "0")} ${formatClock(entry.at, locale)}] ${entry.type.padEnd(8)} ${entrySource(entry, locale)}  ${tokens}${duration ? `  ${duration}` : ""}  ${context}`;
+  let block = `\n${head}\n  ${entryTitle(entry, locale)}\n`;
   for (const issue of point.issues) {
-    block += `  ! ${problemText(issue)}\n`;
+    block += `  ! ${problemText(issue, locale)}\n`;
   }
   if (entry.content) {
     const lines = entry.content.split("\n").map((line) => `  | ${line}`);

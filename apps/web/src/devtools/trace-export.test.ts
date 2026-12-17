@@ -1,7 +1,7 @@
 import { devtoolsTraceSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { exportFileName, exportJson, exportText } from "./trace-export.ts";
-import { formatNumber } from "./use-trace.ts";
+import { formatNumber, parseWindowTokens } from "./use-trace.ts";
 
 const start = Date.UTC(2026, 11, 17, 14, 1, 0);
 const base = {
@@ -150,4 +150,20 @@ test("the download name follows the title slug and format", () => {
   expect(exportFileName("Build nightly cassé", "json")).toBe(
     "felis-devtools-build-nightly-casse.json",
   );
+});
+
+test("exportText honors the requested locale for translated strings", () => {
+  const text = exportText(trace, { ...options, locale: "en" });
+  expect(text).toContain("Entries: 5");
+  expect(text).toContain("Large result:");
+  expect(text).toContain("System prompt · minou");
+});
+
+test("parseWindowTokens accepts positive numbers and rejects empty or invalid drafts", () => {
+  expect(parseWindowTokens("")).toBeUndefined();
+  expect(parseWindowTokens("   ")).toBeUndefined();
+  expect(parseWindowTokens("0")).toBeUndefined();
+  expect(parseWindowTokens("-100")).toBeUndefined();
+  expect(parseWindowTokens("200000")).toBe(200000);
+  expect(parseWindowTokens(" 64000.4 ")).toBe(64000);
 });

@@ -21,6 +21,8 @@ export function useTrace(threadId: string) {
         devtoolsTraceSchema,
       ),
     enabled: threadId !== "",
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 }
 
@@ -156,19 +158,33 @@ export function formatDateTime(
   }).format(new Date(at));
 }
 
+export function parseWindowTokens(text: string): number | undefined {
+  const trimmed = text.trim();
+  if (trimmed === "") return undefined;
+  const value = Number(trimmed);
+  return Number.isFinite(value) && value > 0 ? Math.round(value) : undefined;
+}
+
 export function useWindowPreference(modelName: string) {
   const [windowTokens, setWindowTokens] = useState(defaultWindow);
+  const [windowInput, setWindowInput] = useState(String(defaultWindow));
   useEffect(() => {
-    if (modelName !== "") setWindowTokens(readWindowTokens(modelName));
+    if (modelName === "") return;
+    const stored = readWindowTokens(modelName);
+    setWindowTokens(stored);
+    setWindowInput(String(stored));
   }, [modelName]);
-  function changeWindow(text: string): void {
-    const value = Number(text);
-    if (!Number.isFinite(value) || value <= 0) return;
-    const next = Math.round(value);
+  function commitWindow(): void {
+    const next = parseWindowTokens(windowInput);
+    if (next === undefined) {
+      setWindowInput(String(windowTokens));
+      return;
+    }
     setWindowTokens(next);
+    setWindowInput(String(next));
     if (modelName !== "") writeWindowTokens(modelName, next);
   }
-  return { windowTokens, changeWindow };
+  return { windowTokens, windowInput, setWindowInput, commitWindow };
 }
 export function useListFilters() {
   const [query, setQuery] = useState("");

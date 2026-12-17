@@ -1,5 +1,5 @@
 import type { DevtoolsEntryType, Locale } from "@felis/shared";
-import { Fragment } from "react";
+import { Fragment, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
@@ -200,8 +200,12 @@ export function DevtoolsList({
 }: ListProps) {
   const { t } = useTranslation("devtools");
   const needle = query.trim().toLowerCase();
-  const rows = model.points.filter((point) =>
-    matches(point, { types, issuesOnly }, needle),
+  const rows = useMemo(
+    () =>
+      model.points.filter((point) =>
+        matches(point, { types, issuesOnly }, needle),
+      ),
+    [model.points, types, issuesOnly, needle],
   );
   const head =
     "sticky top-0 z-[1] border-b border-line bg-panel px-2 py-1.5 text-left text-[11.5px] font-medium whitespace-nowrap text-ink-3";
