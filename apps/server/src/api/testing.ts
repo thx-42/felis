@@ -194,6 +194,7 @@ export async function createSignedInApp({
   gitAccess,
   logger,
   mount,
+  nightly,
 }: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
@@ -204,22 +205,21 @@ export async function createSignedInApp({
   const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
-  const services = testServices(
-    {
-      db,
-      vault,
-      mcp,
-      registry,
-      modelFactory,
-      modelTimeout,
-      computers,
-      projects: projectAgents,
-      codex,
-      dataDir,
-      ...(mac && { mac }),
-    },
+  const services = testServices({
+    db,
+    vault,
+    mcp,
+    registry,
+    modelFactory,
+    modelTimeout,
+    computers,
+    projects: projectAgents,
+    codex,
+    dataDir,
+    ...(mac && { mac }),
+    nightly,
     updateSource,
-  );
+  });
   const app = createApp({
     auth,
     ...(logger && { logger }),

@@ -3848,3 +3848,31 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
     du premier lancement. Le serveur téléchargé et le port restent.
 - Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
   réinitialisation.
+
+## D-276 — Devtools de conversation, nightly seulement (2026-12-17)
+
+- Sur une nightly, l’administrateur de l’instance tape `/devtools` dans une conversation : une
+  grande fenêtre façon onglet Network montre tout ce qui s’y est passé (maquette
+  `docs/maquettes/devtools.html`, validée par Teo). Ni la commande, ni l’enregistrement, ni la
+  route n’existent sur une version stable ; pas de version téléphone.
+- **Types d’entrées** : `SYSTEM` (instructions), `TOOLS` (outils proposés), `CONTEXT` (ce que
+  felis ajoute : mémoires, membres, projets, ordinateur, MCP injoignables, skills), `USER`,
+  `AGENT` (message d’agent hors run), `RESPONSE`, `REQUEST` (un appel au modèle), `THINK`,
+  `CALL`, `AUTH` (décision d’`authorize()`), `RESULT`, `IMAGE`, `ERROR`. `COMPACT` viendra avec
+  la compaction, qui n’existe pas encore.
+- **Enregistrement** : chaque appel au modèle d’un run à clé d’API (`streamStep`) écrit une ligne
+  `devtools_step` (horaires, jetons du fournisseur dont cache et raisonnement, raison de fin,
+  erreur, raisonnement) ; les instructions, la liste des outils, les pièces de contexte et chaque
+  message envoyé ou reçu vont dans `devtools_blob`, adressé par son sha256 : un message renvoyé à
+  chaque étape n’est stocké qu’une fois. Les images n’y sont gardées que par leur taille. Un échec
+  d’enregistrement est journalisé et n’arrête jamais le run. Les runs des moteurs CLI (Claude
+  Code, Codex) n’ont pas d’appels enregistrés : la fenêtre le dit.
+- **Jetons par catégorie** : estimés (caractères / 4, 1 600 par image), puis ramenés au total
+  donné par le fournisseur quand il le donne. La taille de la fenêtre de contexte n’étant connue
+  nulle part dans felis, elle se règle dans la fenêtre devtools (128k par défaut, mémorisée par
+  modèle dans le navigateur).
+- **Route** : `GET /api/devtools/threads/:threadId` (administrateur de l’instance), montée
+  seulement sur une nightly ; contrat `devtoolsTraceSchema` dans `@felis/shared`. L’export texte
+  et JSON se fait dans le navigateur, depuis la même trace.
+- Les blobs ne sont pas nettoyés quand un fil est supprimé : la nightly est faite pour être
+  réinitialisée (D-259).
