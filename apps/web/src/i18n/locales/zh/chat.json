@@ -240,6 +240,10 @@
       "scroll": "滚动",
       "type": "输入文本",
       "key": "按键"
+    },
+    "web": {
+      "searched": "搜索网络：{{text}}",
+      "read": "阅读页面：{{text}}"
     }
   },
   "cardView": {

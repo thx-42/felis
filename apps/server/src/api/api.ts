@@ -79,6 +79,7 @@ import {
   vmUsageRoutes,
 } from "./vm-accounts.ts";
 import { voiceRoutes } from "./voice.ts";
+import { type WebSearchKeyCheck, webSearchRoutes } from "./web-search.ts";
 import { workflowRoutes } from "./workflows.ts";
 import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
@@ -112,6 +113,8 @@ export type ApiDeps = {
   artifactKey: Buffer;
   /** Tests answer Google's token endpoint themselves. */
   googleFetch?: typeof fetch | undefined;
+  /** Tries a web search key before keeping it; tests replace it (D-275). */
+  webSearchKeyCheck?: WebSearchKeyCheck | undefined;
   /** A project's pages, on their own origin (D-170). */
   preview?: Preview | undefined;
   /** felis's own updates (D-237). */
@@ -122,7 +125,7 @@ export type ApiDeps = {
   devtools?: { version: string } | undefined;
 };
 
-/** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
+/** Providers, ChatGPT, subscriptions and web search keys (D-275). */
 function mountProviders(
   routes: Hono<SessionEnv>,
   deps: ApiDeps & { logger?: Logger | undefined },
@@ -135,7 +138,8 @@ function mountProviders(
     )
     .route("/", voiceRoutes(deps.db, deps.vault, deps.logger))
     .route("/", chatgptRoutes(deps.db, deps.codex))
-    .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
+    .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude))
+    .route("/", webSearchRoutes(deps.db, deps.vault, deps.webSearchKeyCheck));
 }
 
 /** The board, and the goals its cards may carry (D-132, D-232). */

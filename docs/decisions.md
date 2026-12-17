@@ -3878,6 +3878,38 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
 - Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
   réinitialisation.
 
+## D-275 — Recherche et lecture web sans ordinateur (2026-12-16)
+
+- Chaque agent a deux outils natifs, exécutés par le serveur, avec ou sans ordinateur :
+  `web_search` (requête → pages trouvées : titre, adresse, date, extrait) et `web_fetch`
+  (adresse → page en Markdown). Actions `web.search` et `web.fetch` dans `authorize()`, rangées
+  parmi les actions sans effet : elles ne changent rien. Pas d’interrupteur par agent (choix de
+  Teo) ; un nœud de workflow sans outils ne les a pas non plus. Les moteurs Claude et Codex les
+  reçoivent par le pont, comme les autres outils de felis.
+- Fournisseurs repris de ceux d’OpenCode : Exa, Tavily, Firecrawl, Parallel, TinyFish. Exa,
+  Firecrawl, Parallel et TinyFish par leur serveur MCP officiel (client `@modelcontextprotocol/client`
+  déjà présent, qui ouvre la session que TinyFish exige), Tavily par son API REST.
+- Sans clé, la recherche passe par le point d’accès gratuit d’Exa (`mcp.exa.ai`, limité en
+  débit). Ce quota est partagé par tous ses utilisateurs et refuse par à-coups : Exa est appelé
+  comme le fait OpenCode, un seul `tools/call` sans session (une requête au lieu de quatre), et
+  un refus pour quota est réessayé après 0,5, 1, 2, 4 puis 8 s, dans les 25 s de la recherche. Les accès « sans clé » d’OpenCode chez Tavily et TinyFish passent par des en-têtes
+  propres à OpenCode : on ne s’en sert pas (règle 7), on s’annonce `felis`.
+- Clés : table `web_search_key` (une par service et par workspace), valeur dans le coffre du
+  workspace (comme les clés des modèles, pas le coffre d’une personne : l’agent cherche sans
+  qu’un humain clique). Une clé est essayée par une vraie recherche avant d’être gardée. Ajout
+  et suppression : droit `workspace` (`/api/workspaces/:ws/web-search/keys`).
+- Ordre : les clés dans l’ordre d’ajout, puis Exa gratuit. Un échec (quota, clé refusée,
+  service en panne, délai de 25 s) passe au suivant ; si tous échouent, l’agent reçoit la liste
+  des services essayés, jamais le texte d’erreur (il peut contenir la clé).
+- `web_fetch` : `undici` avec un `Agent` dont la résolution DNS refuse toute adresse non
+  publique (`ipaddr.js`, plage `unicast` seulement) ; la vérification se fait à chaque
+  connexion, donc aussi après une redirection et contre le DNS rebinding. Les adresses locales
+  restent pour l’ordinateur. `http`/`https` seulement, pas d’identifiants dans l’adresse,
+  30 s, 5 Mo, résultat coupé à 60 000 caractères. Contenu principal par `@mozilla/readability`
+  sur `linkedom`, converti par `turndown`. User-agent `felis`. `linkedom` perd ce qui n’est pas
+  dans un `<html><body>` écrit : `parse5` (parseur conforme, déjà dans l’arbre) ajoute d’abord
+  les balises implicites. Texte décodé selon le charset de l’en-tête ou du `<meta>`, sinon UTF-8.
+
 ## D-276 — Devtools de conversation, nightly seulement (2026-12-17)
 
 - Sur une nightly, l’administrateur de l’instance tape `/devtools` dans une conversation : une
