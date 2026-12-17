@@ -248,8 +248,6 @@
   "window": {
     "noConversation": "La conversación de este artefacto no está abierta para ti.",
     "close": "Cerrar el artefacto",
-    "full": "Abrir a página completa",
-    "leaveFull": "Reducir",
     "showChat": "Mostrar la conversación",
     "hideChat": "Ocultar la conversación"
   },

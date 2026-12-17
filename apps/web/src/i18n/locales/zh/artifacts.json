@@ -246,8 +246,6 @@
   "window": {
     "noConversation": "你无法查看这个作品的对话。",
     "close": "关闭作品",
-    "full": "打开完整页面",
-    "leaveFull": "缩小",
     "showChat": "显示对话",
     "hideChat": "隐藏对话"
   },

@@ -36,7 +36,8 @@ function Icon({ path, size = 17 }: { path: string; size?: number }) {
 
 const icons = {
   more: "M6 12a1 1 0 1 0 .01 0M12 12a1 1 0 1 0 .01 0M18 12a1 1 0 1 0 .01 0",
-  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  // The conversation's column, on the left: as the editor's own panel icon.
+  sideLeft: "M4 5h16v14H4zM9.5 5v14",
 } as const;
 
 function VersionSelect({
@@ -156,12 +157,13 @@ export function Header(props: {
       </Button>
       <button
         type="button"
-        className="icon-btn max-md:hidden"
-        aria-label={props.full ? t("window.leaveFull") : t("window.full")}
-        title={props.full ? t("window.leaveFull") : t("window.full")}
+        className={cn("icon-btn max-md:hidden", !props.full && "bg-hover")}
+        aria-label={props.full ? t("window.showChat") : t("window.hideChat")}
+        title={props.full ? t("window.showChat") : t("window.hideChat")}
+        aria-pressed={!props.full}
         onClick={props.onFull}
       >
-        <Icon path={icons.expand} />
+        <Icon path={icons.sideLeft} />
       </button>
       <ButtonMenu
         label={t("panel.more")}

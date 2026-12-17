@@ -246,8 +246,6 @@
   "window": {
     "noConversation": "このアーティファクトの会話は、あなたには公開されていません。",
     "close": "アーティファクトを閉じる",
-    "full": "全画面で開く",
-    "leaveFull": "縮小",
     "showChat": "会話を表示",
     "hideChat": "会話を隠す"
   },

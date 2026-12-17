@@ -246,8 +246,6 @@
   "window": {
     "noConversation": "Die Unterhaltung dieses Artefakts steht dir nicht offen.",
     "close": "Artefakt schließen",
-    "full": "Ganze Seite öffnen",
-    "leaveFull": "Verkleinern",
     "showChat": "Unterhaltung einblenden",
     "hideChat": "Unterhaltung ausblenden"
   },

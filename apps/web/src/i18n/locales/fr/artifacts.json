@@ -246,8 +246,6 @@
   "window": {
     "noConversation": "La conversation de cet artefact ne t'est pas ouverte.",
     "close": "Fermer l'artefact",
-    "full": "Ouvrir en pleine page",
-    "leaveFull": "Réduire",
     "showChat": "Afficher la conversation",
     "hideChat": "Masquer la conversation"
   },
