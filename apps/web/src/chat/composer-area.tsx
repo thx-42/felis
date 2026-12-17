@@ -47,6 +47,7 @@ export function ComposerArea({
 }) {
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
+  const cancel = (runId: string) => runAction(() => thread.cancel(runId));
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
@@ -93,11 +94,7 @@ export function ComposerArea({
         onSession={onSession}
         tools={tools}
         activity={
-          <ActivityLine
-            runs={state.runs}
-            members={members}
-            onCancel={(runId) => runAction(() => thread.cancel(runId))}
-          />
+          <ActivityLine runs={state.runs} members={members} onCancel={cancel} />
         }
       />
     </>
