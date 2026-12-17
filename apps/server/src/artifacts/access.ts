@@ -2,7 +2,7 @@ import type { ArtifactSummary, ArtifactVisibility } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { isClosed, rightsOf, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
-import { channel, member, run } from "../db/schema.ts";
+import { channel, member, run, thread } from "../db/schema.ts";
 
 export function memberOf(db: Database, userId: string, workspaceId: string) {
   return db
@@ -87,8 +87,10 @@ export function agentReaches(
 }
 
 /**
- * A private one is its human's: an agent they ask, wherever, may read it, so
- * a design made apart becomes an app or code (D-279).
+ * A private one is its human's: an agent they ask in their own private
+ * conversation, wherever it is, may read it, so a design made apart becomes
+ * an app or code (D-279). Never in a room, nor between agents: everyone there
+ * would read what the agent says of it.
  */
 function askedByOwner(
   db: Database,
@@ -96,12 +98,15 @@ function askedByOwner(
   runId: string,
 ): boolean {
   if (found.ownerUserId === null) return false;
-  const asked = db
-    .select({ by: run.requesterUserId })
+  const row = db
+    .select({ by: run.requesterUserId, human: member.userId })
     .from(run)
-    .where(eq(run.id, runId))
-    .get()?.by;
-  return asked === found.ownerUserId;
+    .innerJoin(thread, eq(thread.id, run.threadId))
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .innerJoin(member, eq(member.id, channel.dmMemberId))
+    .where(and(eq(run.id, runId), eq(channel.kind, "dm")))
+    .get();
+  return row?.by === found.ownerUserId && row.human === found.ownerUserId;
 }
 
 /**

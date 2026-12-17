@@ -4043,9 +4043,10 @@ jamais `0.0.0` : rien ne change pour elle.
 Teo veut qu'une application créée par un agent, ou une session de code, reprenne un design fait à
 part. Un design lancé depuis le formulaire naît privé (conversation privée, D-121) : un agent ne le
 voyait que dans cette conversation-là. Désormais, un agent atteint aussi un artefact privé quand le
-tour a été demandé par son propriétaire (`run.requester_user_id`), quel que soit le fil : création
-d'une app, session de code, autre conversation. C'est le choix de cette personne de le montrer là ;
-un artefact de salon fermé reste lié à son salon (D-230). La description de `read_artifact` dit
+tour a été demandé par son propriétaire (`run.requester_user_id`) dans une de ses conversations
+privées avec un agent : création d'une app, session de code, autre conversation. Jamais dans un
+salon ni dans une conversation entre agents : tous ceux qui y lisent verraient ce que l'agent en
+dit (revue de #49). Un artefact de salon fermé reste lié à son salon (D-230). La description de `read_artifact` dit
 qu'un design est une maquette dont on reprend jetons, structure et textes. Les moteurs Claude et
 Codex reçoivent les mêmes outils que notre boucle : rien de plus à faire pour eux.
 
