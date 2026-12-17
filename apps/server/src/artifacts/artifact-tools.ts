@@ -9,7 +9,7 @@ import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { member, message, toolCall } from "../db/schema.ts";
+import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
