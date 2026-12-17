@@ -1,5 +1,7 @@
 import {
   createAgentResponseSchema,
+  type DevtoolsLive,
+  devtoolsLiveSchema,
   devtoolsTraceSchema,
   sidebarSchema,
   workspaceSchema,
@@ -9,7 +11,11 @@ import { newId } from "../db/id.ts";
 import { devtoolsBlob, devtoolsStep, provider, run } from "../db/schema.ts";
 import { pruneDevtoolsBlobs } from "../devtools/prune.ts";
 import type { ModelFactory } from "../runs/model.ts";
-import { scriptedModel, sequenceModel } from "../runs/testing.ts";
+import {
+  scriptedModel,
+  sequenceModel,
+  stallingModel,
+} from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 import type { AppOptions } from "./testing-options.ts";
 
@@ -194,4 +200,64 @@ test("a stable version neither records model calls nor serves the devtools", asy
   );
   expect(response.status).toBe(404);
   expect(server.db.select().from(devtoolsStep).all()).toEqual([]);
+});
+
+/** Reads the live stream until a snapshot matches. */
+async function liveUntil(
+  response: Response,
+  done: (live: DevtoolsLive) => boolean,
+): Promise<DevtoolsLive> {
+  const reader = response.body?.getReader();
+  if (!reader) throw new Error("no live stream");
+  let text = "";
+  for (;;) {
+    const chunk = await reader.read();
+    if (chunk.done) throw new Error("the live stream ended");
+    text += new TextDecoder().decode(chunk.value);
+    for (const line of text.split("\n")) {
+      if (!line.startsWith("data: ")) continue;
+      const live = devtoolsLiveSchema.parse(JSON.parse(line.slice(6)));
+      if (done(live)) {
+        await reader.cancel();
+        return live;
+      }
+    }
+    text = text.slice(text.lastIndexOf("\n") + 1);
+  }
+}
+
+test("the live tab shows what an agent is writing, then the run that ended", async () => {
+  const threadId = await setUp({ nightly: "0.5.0-nightly.202612170210" }, () =>
+    stallingModel("Je regarde le journal"),
+  );
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "La nightly est cassée ?",
+  });
+  const writing = await liveUntil(
+    await server.browser.get("/api/devtools/live"),
+    (live) => live.runs.some((one) => one.blocks.length > 0),
+  );
+  const [running] = writing.runs;
+  expect(running).toMatchObject({
+    threadId,
+    agent: "minou",
+    model: "deepseek-chat",
+    phase: "writing",
+    step: 1,
+    canStop: true,
+    blocks: [{ kind: "text", text: "Je regarde le journal" }],
+  });
+  expect(running?.composition.system).toBeGreaterThan(0);
+
+  await server.browser.post(`/api/runs/${running?.runId}/cancel`, {});
+  await server.runs.idle();
+  const ended = await liveUntil(
+    await server.browser.get("/api/devtools/live"),
+    () => true,
+  );
+  expect(ended.runs).toEqual([]);
+  expect(ended.last).toMatchObject({ runId: running?.runId, agent: "minou" });
+
+  const other = await server.signInSecondAccount();
+  expect((await other.get("/api/devtools/live")).status).toBe(403);
 });
