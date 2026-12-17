@@ -6,7 +6,8 @@ import {
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { devtoolsBlob, devtoolsStep, provider } from "../db/schema.ts";
+import { devtoolsBlob, devtoolsStep, provider, run } from "../db/schema.ts";
+import { pruneDevtoolsBlobs } from "../devtools/prune.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { scriptedModel, sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -131,6 +132,25 @@ test("a nightly's devtools show what each model call was sent and what the agent
     0,
   );
   expect(blobs.length).toBeLessThan(sent);
+});
+
+test("the texts of deleted runs are freed while those still used are kept", async () => {
+  const threadId = await setUp({ nightly: "0.5.0-nightly.202612170210" }, () =>
+    scriptedModel(["Oui."]),
+  );
+  await server.browser.post(`/api/threads/${threadId}/messages`, {
+    bodyMd: "Ça va ?",
+  });
+  await server.runs.idle();
+  const blobs = () => server.db.select().from(devtoolsBlob).all().length;
+  const recorded = blobs();
+  expect(pruneDevtoolsBlobs(server.db)).toBe(0);
+  expect(blobs()).toBe(recorded);
+
+  server.db.delete(run).run();
+  expect(server.db.select().from(devtoolsStep).all()).toEqual([]);
+  expect(pruneDevtoolsBlobs(server.db)).toBe(recorded);
+  expect(blobs()).toBe(0);
 });
 
 test("only a nightly's administrator reads the devtools", async () => {

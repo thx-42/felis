@@ -3874,5 +3874,8 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
 - **Route** : `GET /api/devtools/threads/:threadId` (administrateur de l’instance), montée
   seulement sur une nightly ; contrat `devtoolsTraceSchema` dans `@felis/shared`. L’export texte
   et JSON se fait dans le navigateur, depuis la même trace.
-- Les blobs ne sont pas nettoyés quand un fil est supprimé : la nightly est faite pour être
-  réinitialisée (D-259).
+- Supprimer un fil supprime ses étapes avec ses runs ; les blobs qu’aucune étape n’utilise plus
+  sont effacés au démarrage d’une nightly (`pruneDevtoolsBlobs`), avant tout appel au modèle :
+  pas de nettoyage pendant qu’une étape s’enregistre.
+- Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
+  thème clair comme en sombre (passés par `style` dans le SVG de la trame).

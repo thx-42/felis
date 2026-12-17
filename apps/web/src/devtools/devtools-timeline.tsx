@@ -105,9 +105,11 @@ function Areas({
         <path
           key={area.category}
           d={area.d}
-          fill={categoryColors[area.category]}
+          style={{
+            fill: categoryColors[area.category],
+            stroke: categoryColors[area.category],
+          }}
           fillOpacity={0.5}
-          stroke={categoryColors[area.category]}
           strokeWidth={1}
           vectorEffect="non-scaling-stroke"
         />
