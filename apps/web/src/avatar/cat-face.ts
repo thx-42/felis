@@ -26,7 +26,10 @@ const mouths: Record<Mood, Box[]> = {
   ],
   sad: frown,
   grumpy: frown,
-  focused: smile,
+  focused: [
+    [13, 20, 6, 1],
+    [19, 19, 1, 1],
+  ],
   asleep: [[15, 19, 2, 1]],
   puzzled: [
     [14, 20, 3, 1],
