@@ -10,7 +10,8 @@
     "account": "Dein Konto wird vorbereitet",
     "downloading": "Felis wird heruntergeladen · {{done}} von {{total}} MB",
     "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "Deine Agents, deine Instanz, auf diesem Computer.",

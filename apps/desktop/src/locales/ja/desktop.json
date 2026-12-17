@@ -10,7 +10,8 @@
     "account": "アカウントを準備しています",
     "downloading": "Felis をダウンロードしています · {{done}}/{{total}} MB",
     "downloadingNoSize": "Felis をダウンロードしています · {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "あなたのエージェントを、あなたのインスタンスで、このコンピューター に。",
