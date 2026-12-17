@@ -74,7 +74,9 @@
     "fix": "La página de “{{title}}” (v{{version}}) mostró estos errores en mi navegador. Corrígelos con edit_artifact (artefacto {{slug}}):\n{{problems}}",
     "commentPlan": "Comenta en el tablero completo “{{board}}” ({{title}}, artefacto {{slug}}, v{{version}}): {{text}}",
     "commentElement": "Comenta en un solo elemento del tablero “{{board}}” ({{title}}, artefacto {{slug}}, v{{version}}), solo este: `{{element}}`\n\n{{text}}",
-    "commentGroup": "Comenta en el estilo “{{group}}” ({{count}} elementos marcados con data-style=\"{{group}}\" en “{{title}}”, artefacto {{slug}}, v{{version}}), visto en: `{{element}}`\n\nCambia el estilo compartido: todos los elementos de este estilo deben seguirlo, en todos los tableros.\n\n{{text}}"
+    "commentGroup": "Comenta en el estilo “{{group}}” ({{count}} elementos marcados con data-style=\"{{group}}\" en “{{title}}”, artefacto {{slug}}, v{{version}}), visto en: `{{element}}`\n\nCambia el estilo compartido: todos los elementos de este estilo deben seguirlo, en todos los tableros.\n\n{{text}}",
+    "commentOnPage": "(Página abierta: «{{page}}», id «{{id}}». Coloca los tableros nuevos en esta página: \"page\": \"{{id}}\" en canvas.json.)",
+    "commentOnEmptyPage": "(Página abierta: «{{page}}», id «{{id}}». Está vacía: dibuja tableros nuevos en esta página, \"page\": \"{{id}}\" en canvas.json, sin cambiar el tablero citado más arriba.)"
   },
   "check": {
     "syntax": "{{where}}: error de sintaxis de JavaScript, {{detail}}. El script no llegaría a ejecutarse (¿archivo truncado o sin cerrar?).",

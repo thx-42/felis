@@ -160,8 +160,6 @@
     "pageMove": "Mover a…",
     "pageEmpty": "Esta página está vacía.",
     "pageAsk": "Pedir a {{agent}} que dibuje esta página",
-    "askOnPage": "{{text}}\n\n(Página abierta: «{{page}}», id «{{id}}». Coloca los tableros nuevos en esta página: \"page\": \"{{id}}\" en canvas.json.)",
-    "askOnEmptyPage": "{{text}}\n\n(Página abierta: «{{page}}», id «{{id}}». Está vacía: dibuja tableros nuevos en esta página, \"page\": \"{{id}}\" en canvas.json, sin cambiar el tablero citado más arriba.)",
     "nothingSelected": "Nada seleccionado.",
     "empty": "Aún no hay nada.",
     "tab": {

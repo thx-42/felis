@@ -74,7 +74,9 @@
     "fix": "“{{title}}”（v{{version}}）的页面在我的浏览器里出现了这些错误。请用 edit_artifact 修复（作品 {{slug}}）：\n{{problems}}",
     "commentPlan": "评论整个画板“{{board}}”（{{title}}，作品 {{slug}}，v{{version}}）：{{text}}",
     "commentElement": "评论画板“{{board}}”（{{title}}，作品 {{slug}}，v{{version}}）中的某一个元素，仅此元素：`{{element}}`\n\n{{text}}",
-    "commentGroup": "评论样式“{{group}}”（“{{title}}”中标记为 data-style=\"{{group}}\" 的 {{count}} 个元素，作品 {{slug}}，v{{version}}），可见于：`{{element}}`\n\n修改共享样式：此样式的每个元素都必须在所有画板上跟随改动。\n\n{{text}}"
+    "commentGroup": "评论样式“{{group}}”（“{{title}}”中标记为 data-style=\"{{group}}\" 的 {{count}} 个元素，作品 {{slug}}，v{{version}}），可见于：`{{element}}`\n\n修改共享样式：此样式的每个元素都必须在所有画板上跟随改动。\n\n{{text}}",
+    "commentOnPage": "（当前页面：“{{page}}”，id“{{id}}”。新画板请放在此页面：canvas.json 中的 \"page\": \"{{id}}\"。）",
+    "commentOnEmptyPage": "（当前页面：“{{page}}”，id“{{id}}”。此页面是空的：请在此页面上绘制新画板（canvas.json 中的 \"page\": \"{{id}}\"），不要改动上面提到的画板。）"
   },
   "check": {
     "syntax": "{{where}}：JavaScript 语法错误，{{detail}}。脚本完全无法运行（文件被截断或未闭合？）。",

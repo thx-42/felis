@@ -74,7 +74,9 @@
     "fix": "Die Seite von „{{title}}“ (v{{version}}) hat in meinem Browser diese Fehler geworfen. Behebe sie mit edit_artifact (Artefakt {{slug}}):\n{{problems}}",
     "commentPlan": "Kommentar zum gesamten Board „{{board}}“ ({{title}}, Artefakt {{slug}}, v{{version}}): {{text}}",
     "commentElement": "Kommentar zu einem Element des Boards „{{board}}“ ({{title}}, Artefakt {{slug}}, v{{version}}), nur zu diesem: `{{element}}`\n\n{{text}}",
-    "commentGroup": "Kommentar zum Stil „{{group}}“ ({{count}} Elemente mit data-style=\"{{group}}\" in „{{title}}“, Artefakt {{slug}}, v{{version}}), gesehen bei: `{{element}}`\n\nÄndere den gemeinsamen Stil: Jedes Element dieses Stils muss folgen, auf jedem Board.\n\n{{text}}"
+    "commentGroup": "Kommentar zum Stil „{{group}}“ ({{count}} Elemente mit data-style=\"{{group}}\" in „{{title}}“, Artefakt {{slug}}, v{{version}}), gesehen bei: `{{element}}`\n\nÄndere den gemeinsamen Stil: Jedes Element dieses Stils muss folgen, auf jedem Board.\n\n{{text}}",
+    "commentOnPage": "(Geöffnete Seite: „{{page}}“, ID „{{id}}“. Lege neue Boards auf diese Seite: \"page\": \"{{id}}\" in canvas.json.)",
+    "commentOnEmptyPage": "(Geöffnete Seite: „{{page}}“, ID „{{id}}“. Sie ist leer: Zeichne neue Boards auf diese Seite, \"page\": \"{{id}}\" in canvas.json, ohne das oben genannte zu ändern.)"
   },
   "check": {
     "syntax": "{{where}}: JavaScript-Syntaxfehler, {{detail}}. Das Skript würde überhaupt nicht laufen (Datei abgeschnitten oder nicht geschlossen?).",

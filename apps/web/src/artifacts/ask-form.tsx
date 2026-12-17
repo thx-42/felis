@@ -20,14 +20,12 @@ export function useAgentName(authorMemberId: string | null | undefined) {
 export function AskForm({
   agent,
   subject,
-  maxLength,
   add,
   onSubmit,
   onClose,
 }: {
   agent: string;
   subject: string | undefined;
-  maxLength: number;
   add: ReturnType<typeof useAddComment>;
   onSubmit: (text: string) => void;
   onClose: () => void;
@@ -55,7 +53,7 @@ export function AskForm({
           // biome-ignore lint/a11y/noAutofocus: the bubble opens on the human's click, to be written in.
           autoFocus
           value={text}
-          maxLength={maxLength}
+          maxLength={2000}
           aria-label={label}
           placeholder={label}
           onChange={(event) => setText(event.target.value)}

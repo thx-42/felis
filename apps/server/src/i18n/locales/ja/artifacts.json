@@ -74,7 +74,9 @@
     "fix": "「{{title}}」のページ(v{{version}})が、私のブラウザで次のエラーになりました。edit_artifact で修正してください(アーティファクト {{slug}}):\n{{problems}}",
     "commentPlan": "ボード全体「{{board}}」({{title}}、アーティファクト {{slug}}、v{{version}})にコメントします: {{text}}",
     "commentElement": "ボード「{{board}}」({{title}}、アーティファクト {{slug}}、v{{version}})のうち、この要素だけにコメントします: `{{element}}`\n\n{{text}}",
-    "commentGroup": "スタイル「{{group}}」にコメントします(「{{title}}」内で data-style=\"{{group}}\" が付いた {{count}} 個の要素、アーティファクト {{slug}}、v{{version}})。確認された要素: `{{element}}`\n\n共有スタイルを変更します。このスタイルのすべての要素が、すべてのボードで追従する必要があります。\n\n{{text}}"
+    "commentGroup": "スタイル「{{group}}」にコメントします(「{{title}}」内で data-style=\"{{group}}\" が付いた {{count}} 個の要素、アーティファクト {{slug}}、v{{version}})。確認された要素: `{{element}}`\n\n共有スタイルを変更します。このスタイルのすべての要素が、すべてのボードで追従する必要があります。\n\n{{text}}",
+    "commentOnPage": "（開いているページ：「{{page}}」、id「{{id}}」。新しいボードはこのページに置いてください：canvas.json の \"page\": \"{{id}}\"。）",
+    "commentOnEmptyPage": "（開いているページ：「{{page}}」、id「{{id}}」。このページは空です。上に挙げたボードは変更せず、新しいボードをこのページに描いてください：canvas.json の \"page\": \"{{id}}\"。）"
   },
   "check": {
     "syntax": "{{where}}: JavaScript の構文エラーです({{detail}})。スクリプトがまったく実行されません(ファイルが途中で切れている、または閉じられていませんか?)。",

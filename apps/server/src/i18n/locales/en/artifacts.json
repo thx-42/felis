@@ -74,7 +74,9 @@
     "fix": "The page of “{{title}}” (v{{version}}) hit these errors in my browser. Fix them with edit_artifact (artifact {{slug}}):\n{{problems}}",
     "commentPlan": "Comment on the whole board “{{board}}” ({{title}}, artifact {{slug}}, v{{version}}): {{text}}",
     "commentElement": "Comment on one element of the board “{{board}}” ({{title}}, artifact {{slug}}, v{{version}}), this one only: `{{element}}`\n\n{{text}}",
-    "commentGroup": "Comment on the style “{{group}}” ({{count}} elements marked data-style=\"{{group}}\" in “{{title}}”, artifact {{slug}}, v{{version}}), seen on: `{{element}}`\n\nChange the shared style: every element of this style must follow, on every board.\n\n{{text}}"
+    "commentGroup": "Comment on the style “{{group}}” ({{count}} elements marked data-style=\"{{group}}\" in “{{title}}”, artifact {{slug}}, v{{version}}), seen on: `{{element}}`\n\nChange the shared style: every element of this style must follow, on every board.\n\n{{text}}",
+    "commentOnPage": "(Open page: “{{page}}”, id “{{id}}”. Put new boards on this page: \"page\": \"{{id}}\" in canvas.json.)",
+    "commentOnEmptyPage": "(Open page: “{{page}}”, id “{{id}}”. It is empty: draw new boards on this page, \"page\": \"{{id}}\" in canvas.json, without changing the board named above.)"
   },
   "check": {
     "syntax": "{{where}}: JavaScript syntax error, {{detail}}. The script would not run at all (file cut short or not closed?).",

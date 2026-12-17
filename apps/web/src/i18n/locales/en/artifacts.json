@@ -160,8 +160,6 @@
     "pageMove": "Move to…",
     "pageEmpty": "This page is empty.",
     "pageAsk": "Ask {{agent}} to draw this page",
-    "askOnPage": "{{text}}\n\n(Open page: “{{page}}”, id “{{id}}”. Put new boards on this page: \"page\": \"{{id}}\" in canvas.json.)",
-    "askOnEmptyPage": "{{text}}\n\n(Open page: “{{page}}”, id “{{id}}”. It is empty: draw new boards on this page, \"page\": \"{{id}}\" in canvas.json, without changing the board named above.)",
     "nothingSelected": "Nothing selected.",
     "empty": "Nothing yet.",
     "tab": {

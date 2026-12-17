@@ -13,8 +13,6 @@ import type { Previewable } from "./queries.ts";
 import type { DesignEditor } from "./use-design-editor.ts";
 
 const bubble = { w: 340, h: 150 };
-/** What the server takes of a comment. */
-const maxText = 2000;
 
 /** Several picked elements: one frame around them all, with their count. */
 function SelectionFrame({ at, count }: { at: Box; count: number }) {
@@ -85,22 +83,11 @@ export type AskProps = {
   boardTitle: string;
   boardWidth: number | undefined;
   subject: string | undefined;
-  /** The page open, when the design has pages, and whether it is empty. */
+  /** The page open, when the design has pages: new boards go there (D-271). */
   page: CanvasPage | undefined;
-  pageEmpty: boolean;
   open: boolean;
   onClose: () => void;
 };
-
-/** The question with where to draw: the agent places new boards there (D-271). */
-function usePlaced(page: CanvasPage | undefined, empty: boolean) {
-  const { t } = useTranslation("artifacts");
-  return (text: string) => {
-    if (!page) return text;
-    const key = empty ? "design.askOnEmptyPage" : "design.askOnPage";
-    return t(key, { text, page: page.name, id: page.id });
-  };
-}
 
 /**
  * "Ask the agent": a bubble with one field, under the picked elements and
@@ -114,7 +101,6 @@ export function AskLayer(props: AskProps) {
   const { editor, board, open, onClose } = props;
   const add = useAddComment(props.artifactId);
   const agent = useAgentName(props.authorMemberId);
-  const placed = usePlaced(props.page, props.pageEmpty);
   const [sent, setSent] = useSent();
   const picked = editor.picked;
   const box = editor.box?.board === board ? editor.box : undefined;
@@ -129,7 +115,8 @@ export function AskLayer(props: AskProps) {
         board: picked?.board ?? board,
         boardTitle: props.boardTitle,
         ...(picked && { element: { id: picked.id, scope: "one" } }),
-        text: placed(text),
+        text,
+        ...(props.page && { page: props.page.id }),
       },
       {
         onSuccess: () => {
@@ -159,7 +146,6 @@ export function AskLayer(props: AskProps) {
           <AskForm
             agent={agent}
             subject={props.subject}
-            maxLength={maxText - placed("").length}
             add={add}
             onSubmit={ask}
             onClose={onClose}
@@ -229,7 +215,6 @@ export function useAsk({
                 : name
             }
             page={page}
-            pageEmpty={empty}
             open={asking}
             onClose={() => setAsking(false)}
           />

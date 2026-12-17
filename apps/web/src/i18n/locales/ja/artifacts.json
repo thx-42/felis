@@ -160,8 +160,6 @@
     "pageMove": "移動先…",
     "pageEmpty": "このページは空です。",
     "pageAsk": "{{agent}} にこのページを描いてもらう",
-    "askOnPage": "{{text}}\n\n（開いているページ：「{{page}}」、id「{{id}}」。新しいボードはこのページに置いてください：canvas.json の \"page\": \"{{id}}\"。）",
-    "askOnEmptyPage": "{{text}}\n\n（開いているページ：「{{page}}」、id「{{id}}」。このページは空です。上に挙げたボードは変更せず、新しいボードをこのページに描いてください：canvas.json の \"page\": \"{{id}}\"。）",
     "nothingSelected": "何も選択されていません。",
     "empty": "まだ何もありません。",
     "tab": {

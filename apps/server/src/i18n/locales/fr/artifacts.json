@@ -74,7 +74,9 @@
     "fix": "La page de « {{title}} » (v{{version}}) a rencontré ces erreurs dans mon navigateur. Corrige-les avec edit_artifact (artefact {{slug}}) :\n{{problems}}",
     "commentPlan": "Commentaire sur tout le plan « {{board}} » ({{title}}, artefact {{slug}}, v{{version}}) : {{text}}",
     "commentElement": "Commentaire sur un élément du plan « {{board}} » ({{title}}, artefact {{slug}}, v{{version}}), seulement celui-ci : `{{element}}`\n\n{{text}}",
-    "commentGroup": "Commentaire sur le style « {{group}} » ({{count}} éléments marqués data-style=\"{{group}}\" dans « {{title}} », artefact {{slug}}, v{{version}}), vu sur : `{{element}}`\n\nChange le style commun : tous les éléments de ce style doivent suivre, sur tous les plans.\n\n{{text}}"
+    "commentGroup": "Commentaire sur le style « {{group}} » ({{count}} éléments marqués data-style=\"{{group}}\" dans « {{title}} », artefact {{slug}}, v{{version}}), vu sur : `{{element}}`\n\nChange le style commun : tous les éléments de ce style doivent suivre, sur tous les plans.\n\n{{text}}",
+    "commentOnPage": "(Page ouverte : « {{page}} », id « {{id}} ». Place les nouveaux plans sur cette page : \"page\": \"{{id}}\" dans canvas.json.)",
+    "commentOnEmptyPage": "(Page ouverte : « {{page}} », id « {{id}} ». Elle est vide : dessine de nouveaux plans sur cette page, \"page\": \"{{id}}\" dans canvas.json, sans changer le plan cité plus haut.)"
   },
   "check": {
     "syntax": "{{where}} : erreur de syntaxe JavaScript, {{detail}}. Le script ne s'exécuterait pas du tout (fichier tronqué ou mal fermé ?).",

@@ -160,8 +160,6 @@
     "pageMove": "Déplacer vers…",
     "pageEmpty": "Cette page est vide.",
     "pageAsk": "Demander à {{agent}} de dessiner cette page",
-    "askOnPage": "{{text}}\n\n(Page ouverte : « {{page}} », id « {{id}} ». Place les nouveaux plans sur cette page : \"page\": \"{{id}}\" dans canvas.json.)",
-    "askOnEmptyPage": "{{text}}\n\n(Page ouverte : « {{page}} », id « {{id}} ». Elle est vide : dessine de nouveaux plans sur cette page, \"page\": \"{{id}}\" dans canvas.json, sans changer le plan cité plus haut.)",
     "nothingSelected": "Rien n'est sélectionné.",
     "empty": "Rien pour l'instant.",
     "tab": {

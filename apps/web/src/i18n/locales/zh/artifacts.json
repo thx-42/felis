@@ -160,8 +160,6 @@
     "pageMove": "移动到…",
     "pageEmpty": "此页面是空的。",
     "pageAsk": "让 {{agent}} 绘制此页面",
-    "askOnPage": "{{text}}\n\n（当前页面：“{{page}}”，id“{{id}}”。新画板请放在此页面：canvas.json 中的 \"page\": \"{{id}}\"。）",
-    "askOnEmptyPage": "{{text}}\n\n（当前页面：“{{page}}”，id“{{id}}”。此页面是空的：请在此页面上绘制新画板（canvas.json 中的 \"page\": \"{{id}}\"），不要改动上面提到的画板。）",
     "nothingSelected": "未选中任何内容。",
     "empty": "还没有内容。",
     "tab": {

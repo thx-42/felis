@@ -160,8 +160,6 @@
     "pageMove": "Verschieben nach…",
     "pageEmpty": "Diese Seite ist leer.",
     "pageAsk": "{{agent}} bitten, diese Seite zu gestalten",
-    "askOnPage": "{{text}}\n\n(Geöffnete Seite: „{{page}}“, ID „{{id}}“. Lege neue Boards auf diese Seite: \"page\": \"{{id}}\" in canvas.json.)",
-    "askOnEmptyPage": "{{text}}\n\n(Geöffnete Seite: „{{page}}“, ID „{{id}}“. Sie ist leer: Zeichne neue Boards auf diese Seite, \"page\": \"{{id}}\" in canvas.json, ohne das oben genannte zu ändern.)",
     "nothingSelected": "Nichts ausgewählt.",
     "empty": "Noch nichts.",
     "tab": {
