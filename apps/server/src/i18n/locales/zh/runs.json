@@ -319,6 +319,7 @@
     "uiData": "初始数据，由绑定 {\"@path\": \"/field\"} 读取",
     "uiTooLarge": "界面过大：请缩小。",
     "uiRefused": "界面被拒绝，未显示任何内容。请修复后重新调用 `show_ui`。\n{{problem}}",
+    "htmlRefused": "页面被拒绝，未显示任何内容：某个 <script> 无法运行。请修正后重新调用 `show_html`。\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "你电脑上的浏览器，用户可在其屏幕上看到：要读取页面，请使用 `browser_snapshot`。",
     "findTools": "按关键词搜索你的 MCP 服务器中的工具（数量太多，无法列出）。返回其名称、描述和参数。",
@@ -454,7 +455,7 @@
     "workflowGraph": "工作流图（JSON 对象或 JSON 字符串：nodes、edges、comments、groups），须符合说明中的规则",
     "webSearch": "无需电脑即可搜索网络。返回找到的页面（标题、地址、摘要）。用于新闻或你训练之后可能变化的信息。然后用 web_fetch 阅读页面。",
     "webQuery": "你要找的内容，几个词或一个问题。",
-    "webFetch": "无需电脑读取公开网页，并以 Markdown 返回。不填写表单，也不运行 JavaScript：这些请用电脑。",
+    "webFetch": "无需电脑读取公开网页，并以 Markdown 返回。不填写表单，也不运行 JavaScript：这些请用电脑。对于 API，只在 URL 中请求需要的字段。",
     "webUrl": "页面的完整地址（http 或 https）。"
   },
   "guide": {
@@ -468,7 +469,7 @@
       "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。点击后，它会以用户消息的形式把事件及其上下文发送给你：调用 `show_ui` 后请立即结束本轮。"
     },
     "showHtml": {
-      "intro": "`show_html`：仅在 `show_ui` 不够用时使用（图表、动画、示意图、小游戏、计算器，或明确要求 HTML 页面）。提供 <body> 内容，包括 <style> 和 <script>。框架相互隔离：无网络、无存储、无 Cookie；仅允许加载 https://cdn.jsdelivr.net 的脚本和样式（Chart.js、D3……）。始终使用主题 CSS 变量：--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text。",
+      "intro": "`show_html`：仅在 `show_ui` 不够用时使用（图表、动画、示意图、小游戏、计算器，或明确要求 HTML 页面）。提供 <body> 内容，包括 <style> 和 <script>。框架相互隔离：无网络、无存储、无 Cookie；仅允许加载 https://cdn.jsdelivr.net 的脚本和样式（Chart.js、D3……）。始终使用主题 CSS 变量：--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text。直接在调用中编写代码，不要先在思考中起草完整的 HTML 或 CSS。",
       "send": "在页面中，`felis.send(text)` 会以用户消息的形式向你发送一段文本（最多 2,000 个字符，每秒最多发送一次）：如果你期待回复，调用 `show_html` 后请立即结束本轮。"
     },
     "birth": {
@@ -494,7 +495,8 @@
       "workspaceDeclined": "（已拒绝）",
       "htmlSent_one": "{{shown}} 它发送了 {{count}} 条消息。",
       "htmlSent_other": "{{shown}} 它发送了 {{count}} 条消息。",
-      "ui": "[felis] 已在此消息下方展示界面{{title}}（{{components}} 个组件）。",
+      "ui": "[felis] 已在此消息下方展示界面{{title}}（{{components}} 个组件）。{{texts}}",
+      "uiTexts": "显示的文本：\n{{texts}}",
       "uiAnswer": "{{shown}} 用户从中发送了“{{action}}”。",
       "mcp": "我提议添加 MCP 服务器“{{title}}”（{{state}}）。",
       "workflow": "你提议了一个工作流（草稿 {{id}}）。使用此 id 调用 `read_workflow` 即可得知用户是否接受了它。",

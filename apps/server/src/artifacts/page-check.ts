@@ -103,6 +103,12 @@ function readHtml(content: string): Html {
   return html;
 }
 
+/** The inline scripts of a page or a fragment of one, with its import map. */
+export function inlineScripts(content: string) {
+  const { inline, mapped } = readHtml(content);
+  return { inline, mapped };
+}
+
 /** An address a page loads: an allowed host, or one of its own files. */
 function checkAddress(
   where: string,

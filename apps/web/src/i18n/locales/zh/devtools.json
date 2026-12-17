@@ -180,6 +180,7 @@
     "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
     "context": "ctx {{tokens}} ({{percent}})",
     "prefixHash": "前缀 {{hash}}",
-    "contextInSystem": "包含在 SYSTEM 中的子块，不会重复发送"
+    "contextInSystem": "包含在 SYSTEM 中的子块，不会重复发送",
+    "contextInMessages": "包含在 <felis-context> 中的子块，只计算一次"
   }
 }

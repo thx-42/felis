@@ -319,6 +319,7 @@
     "uiData": "Données de départ, lues par les liaisons {\"@path\": \"/champ\"}",
     "uiTooLarge": "Interface trop grosse : réduis-la.",
     "uiRefused": "Interface refusée, rien n’est affiché. Corrige et rappelle `show_ui`.\n{{problem}}",
+    "htmlRefused": "Page refusée, rien n’est affiché : un <script> ne s’exécuterait pas. Corrige-le et rappelle `show_html`.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "Navigateur de ton ordinateur, que l’humain voit sur son écran : pour lire une page, utilise `browser_snapshot`.",
     "findTools": "Cherche, par mots-clés, parmi les outils de tes serveurs MCP (trop nombreux pour être listés). Rend leur nom, leur description et leurs arguments.",
@@ -454,7 +455,7 @@
     "workflowGraph": "Graphe du workflow (objet JSON ou chaîne JSON : nodes, edges, comments, groups) conforme aux règles de tes consignes",
     "webSearch": "Cherche sur internet, sans ordinateur. Rend les pages trouvées (titre, adresse, extrait). Pour l’actualité ou ce qui a pu changer depuis ton entraînement. Lis ensuite une page avec web_fetch.",
     "webQuery": "Ce que tu cherches, en quelques mots ou une question.",
-    "webFetch": "Lit une page web publique, sans ordinateur, et la rend en Markdown. Ne remplit pas de formulaire et n’exécute pas de JavaScript : pour cela, utilise l’ordinateur.",
+    "webFetch": "Lit une page web publique, sans ordinateur, et la rend en Markdown. Ne remplit pas de formulaire et n’exécute pas de JavaScript : pour cela, utilise l’ordinateur. Pour une API, ne demande dans l’URL que les champs utiles.",
     "webUrl": "L’adresse complète de la page (http ou https)."
   },
   "guide": {
@@ -468,7 +469,7 @@
       "button": "Bouton : action = {\"event\": {\"name\": \"envoyer\", \"context\": {\"nom\": {\"@path\": \"/nom\"}}}}. Son clic t’envoie l’événement et son context comme un message de l’humain : termine ton tour juste après `show_ui`."
     },
     "showHtml": {
-      "intro": "`show_html` : uniquement quand `show_ui` ne suffit pas (graphique, animation, schéma, mini-jeu, calculatrice, ou demande explicite de page HTML). Donne le contenu de <body> avec <style> et <script>. Le cadre est isolé : ni réseau, ni stockage, ni cookies ; seuls les scripts et styles de https://cdn.jsdelivr.net se chargent (Chart.js, D3…). Utilise toujours les variables CSS du thème : --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text.",
+      "intro": "`show_html` : uniquement quand `show_ui` ne suffit pas (graphique, animation, schéma, mini-jeu, calculatrice, ou demande explicite de page HTML). Donne le contenu de <body> avec <style> et <script>. Le cadre est isolé : ni réseau, ni stockage, ni cookies ; seuls les scripts et styles de https://cdn.jsdelivr.net se chargent (Chart.js, D3…). Utilise toujours les variables CSS du thème : --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Écris le code directement dans l’appel, sans rédiger de brouillon complet du HTML ou du CSS dans ta réflexion.",
       "send": "Dans la page, `felis.send(texte)` t’envoie un texte comme un message de l’humain (2 000 caractères au plus, un envoi par seconde) : termine ton tour juste après `show_html` si tu attends une réponse."
     },
     "birth": {
@@ -492,7 +493,8 @@
       "workspace": "J’ai proposé de créer le workspace « {{name}} »{{outcome}}.",
       "workspaceCreated": " (créé)",
       "workspaceDeclined": " (refusé)",
-      "ui": "[felis] Interface affichée sous ce message{{title}} ({{components}} composants).",
+      "ui": "[felis] Interface affichée sous ce message{{title}} ({{components}} composants).{{texts}}",
+      "uiTexts": "Texte affiché :\n{{texts}}",
       "uiAnswer": "{{shown}} L’humain y a envoyé « {{action}} ».",
       "htmlSent_one": "{{shown}} Elle a envoyé {{count}} message.",
       "htmlSent_many": "{{shown}} Elle a envoyé {{count}} messages.",

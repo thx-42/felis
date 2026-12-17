@@ -161,6 +161,8 @@ export type ToolsOf = {
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
+  /** A personal agent's private talk with its human: no library there. */
+  privateDm?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -175,6 +177,7 @@ export function toolsFor({
   mac,
   goal,
   manages,
+  privateDm,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -193,7 +196,7 @@ export function toolsFor({
     ...memoryToolSpecs(locale),
     ...webToolSpecs(locale),
     ...secretToolSpecs(locale),
-    ...libraryToolSpecs(locale),
+    ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
     ...artifactToolSpecs(locale),

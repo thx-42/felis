@@ -14,6 +14,7 @@ import type { ExecuteDeps, Job } from "./execute.ts";
 import { handoverAsk, handoverToolName } from "./handover.ts";
 import { isLookup, runLookup } from "./lookups.ts";
 import { type McpRunTool, resolveMcpCall } from "./mcp-catalog.ts";
+import { htmlRefused } from "./show-html.ts";
 import { shownUi, uiRefused } from "./show-ui.ts";
 import { cardFromCall, isCardTool } from "./tools.ts";
 
@@ -64,6 +65,7 @@ export function firstCard(steps: ModelMessage[], agent: CardAgent) {
 /** Cards whose refusal is explained to the model, which may then retry. */
 export const correctableCards = new Set([
   "show_ui",
+  "show_html",
   "propose_mcp_server",
   "propose_project",
 ]);
@@ -85,6 +87,10 @@ function cardResult(
   }
   if (call.toolName === "propose_project") {
     const refusal = projectProposalRefusal(call.input, locale);
+    if (refusal) return refusal;
+  }
+  if (call.toolName === "show_html") {
+    const refusal = htmlRefused(call.input, locale);
     if (refusal) return refusal;
   }
   if (call.toolName !== "show_ui")

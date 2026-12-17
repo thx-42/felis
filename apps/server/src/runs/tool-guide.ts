@@ -21,6 +21,8 @@ const tools: TextKey[] = [
   "runs:guide.showHtml.intro",
   "runs:guide.showHtml.send",
   "runs:guide.skills",
+  // Fixed text: here it stays in the cached system prompt (D-282).
+  "runs:memory.guide",
 ];
 
 const birth: TextKey[] = ["runs:guide.birth.steps", "runs:guide.birth.answers"];
@@ -166,10 +168,33 @@ function htmlAsText(card: HtmlCard, locale: Locale): string {
     : shown;
 }
 
+/** Enough of a card's words for the model to know what it showed. */
+const uiTextMax = 1_500;
+
+/** The visible text of a card's `Text` components, in order, capped. */
+function uiTexts(card: UiCard): string {
+  const joined = card.components
+    .flatMap((one) =>
+      one.component === "Text" && typeof one.text === "string"
+        ? [one.text.replace(/\s+/g, " ").trim()]
+        : [],
+    )
+    .filter((text) => text !== "")
+    .join("\n");
+  if (joined.length <= uiTextMax) return joined;
+  const cut = joined.slice(0, uiTextMax);
+  const space = cut.search(/\s\S*$/);
+  return `${space > uiTextMax / 2 ? cut.slice(0, space) : cut}…`;
+}
+
 function uiAsText(card: UiCard, locale: Locale): string {
+  const texts = uiTexts(card);
   const shown = translate(locale, "runs:guide.card.ui", {
     title: titled(card.title, locale),
     components: card.components.length,
+    texts: texts
+      ? `\n${translate(locale, "runs:guide.card.uiTexts", { texts })}`
+      : "",
   });
   return card.answer
     ? translate(locale, "runs:guide.card.uiAnswer", {

@@ -180,6 +180,7 @@
     "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
     "context": "ctx {{tokens}} ({{percent}})",
     "prefixHash": "プレフィックス {{hash}}",
-    "contextInSystem": "SYSTEM に含まれるサブブロック（二重送信なし）"
+    "contextInSystem": "SYSTEM に含まれるサブブロック（二重送信なし）",
+    "contextInMessages": "<felis-context> に含まれるサブブロック（一度だけ計上）"
   }
 }

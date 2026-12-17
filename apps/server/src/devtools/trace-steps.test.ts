@@ -178,3 +178,39 @@ test("TOOLS lists each tool with its serialized token estimate, heaviest first",
   expect(content).toContain(`small (~${smallTokens} tok): Small tool`);
   expect(content.indexOf("big (")).toBeLessThan(content.indexOf("small ("));
 });
+
+test("pieces count against SYSTEM only when sent there, else against the messages", () => {
+  const skills = `Skills: ${"s".repeat(400)}`;
+  const memories = `Memories: ${"m".repeat(800)}`;
+  const instructions = `${"i".repeat(400)}\n${skills}`;
+  const user = `<felis-context>\n${memories}\n</felis-context>\nHi`;
+  const blobs = new Map<string, unknown>([
+    ["h-inst", instructions],
+    [
+      "h-pieces",
+      [
+        { kind: "skills", text: skills },
+        { kind: "memories", text: memories },
+      ],
+    ],
+    ["h-tools", []],
+    ["h-user", { role: "user", content: user }],
+  ]);
+  const step = stepRow({ messageHashes: ["h-user"], inputTokens: null });
+  const entries = stepEntries(loadedOf([step], blobs), runs);
+  const tok = (text: string) => Math.ceil(text.length / 4);
+
+  const system = entries.find((entry) => entry.type === "SYSTEM");
+  expect(system?.tokens).toBe(tok(instructions) - tok(skills));
+  const pieces = entries.filter((entry) => entry.type === "CONTEXT");
+  expect(
+    pieces.map((entry) => entry.type === "CONTEXT" && entry.inSystem),
+  ).toEqual([true, false]);
+  const request = entries.find((entry) => entry.type === "REQUEST");
+  if (request?.type !== "REQUEST") throw new Error("REQUEST entry expected");
+  expect(request.composition).toMatchObject({
+    system: tok(instructions) - tok(skills),
+    context: tok(skills) + tok(memories),
+    messages: tok(user) - tok(memories),
+  });
+});
