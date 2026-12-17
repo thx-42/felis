@@ -86,6 +86,8 @@ export const devtoolsEntrySchema = z.discriminatedUnion("type", [
     composition: compositionSchema,
     /** Whether the provider gave the input count (else chars / 4). */
     measured: z.boolean(),
+    /** Short fingerprint of the system instructions and tool list sent. */
+    prefixHash: z.string().optional(),
     error: z.string().nullable(),
   }),
   z.object({ ...base, type: z.literal("THINK") }),

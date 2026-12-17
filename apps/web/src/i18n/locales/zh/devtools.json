@@ -143,6 +143,8 @@
     "secrets": "密钥已替换为 {{vault:…}}",
     "tokensAdded": "+{{tokens}} tok",
     "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
-    "context": "ctx {{tokens}} ({{percent}})"
+    "context": "ctx {{tokens}} ({{percent}})",
+    "prefixHash": "前缀 {{hash}}",
+    "contextInSystem": "包含在 SYSTEM 中的子块，不会重复发送"
   }
 }

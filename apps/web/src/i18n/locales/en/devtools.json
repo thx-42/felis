@@ -143,6 +143,8 @@
     "secrets": "secrets replaced by {{vault:…}}",
     "tokensAdded": "+{{tokens}} tok",
     "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
-    "context": "ctx {{tokens}} ({{percent}})"
+    "context": "ctx {{tokens}} ({{percent}})",
+    "prefixHash": "prefix {{hash}}",
+    "contextInSystem": "sub-block included in SYSTEM, not sent twice"
   }
 }

@@ -159,6 +159,57 @@ test("exportText honors the requested locale for translated strings", () => {
   expect(text).toContain("System prompt · minou");
 });
 
+test("unreported cached input tokens export as a dash while zero stays zero", () => {
+  const requestLine = (input: typeof trace) =>
+    exportText(input, options).match(/^\[#\d{2} .*REQUEST.*$/m)?.[0] ?? "";
+  expect(requestLine(trace)).toContain("(cache 0)");
+  const unreported = devtoolsTraceSchema.parse({
+    ...trace,
+    entries: trace.entries.map((entry) =>
+      entry.type === "REQUEST" ? { ...entry, cachedInputTokens: null } : entry,
+    ),
+  });
+  expect(requestLine(unreported)).toContain("(cache —)");
+});
+
+test("the text export shows the request prefix hash", () => {
+  const withPrefix = devtoolsTraceSchema.parse({
+    ...trace,
+    entries: trace.entries.map((entry) =>
+      entry.type === "REQUEST"
+        ? { ...entry, prefixHash: "instruct:tools-ha" }
+        : entry,
+    ),
+  });
+  const line =
+    exportText(withPrefix, options).match(/^\[#\d{2} .*REQUEST.*$/m)?.[0] ?? "";
+  expect(line).toContain("préfixe instruct:tools-ha");
+});
+
+test("CONTEXT lines say they are a sub-block included in SYSTEM", () => {
+  const withContext = devtoolsTraceSchema.parse({
+    ...trace,
+    entries: [
+      ...trace.entries,
+      {
+        ...base,
+        id: "c1",
+        at: start + 500,
+        tokens: 40,
+        category: "context",
+        content: "Mémoire",
+        type: "CONTEXT",
+        piece: "memories",
+      },
+    ],
+  });
+  const line =
+    exportText(withContext, options).match(/^\[#\d{2} .*CONTEXT.*$/m)?.[0] ??
+    "";
+  expect(line).toContain("SYSTEM");
+  expect(line).toContain("sous-bloc inclus dans SYSTEM");
+});
+
 test("parseWindowTokens accepts positive numbers and rejects empty or invalid drafts", () => {
   expect(parseWindowTokens("")).toBeUndefined();
   expect(parseWindowTokens("   ")).toBeUndefined();

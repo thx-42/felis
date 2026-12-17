@@ -203,9 +203,13 @@ function pointTokens(point: TracePoint, locale: Locale): string {
   const entry = point.entry;
   if (entry.type === "REQUEST") {
     const input = entry.inputTokens ?? point.total;
+    const cache =
+      entry.cachedInputTokens === null
+        ? "—"
+        : formatNumber(entry.cachedInputTokens, locale);
     return t("export.requestTokens", {
       input: formatNumber(input, locale),
-      cache: formatNumber(entry.cachedInputTokens ?? 0, locale),
+      cache,
       output: formatNumber(entry.outputTokens ?? 0, locale),
     });
   }
@@ -228,7 +232,15 @@ function pointBlock(
     tokens: formatNumber(point.total, locale),
     percent: formatPercent(point.total, options.windowTokens, locale),
   });
-  const head = `[#${String(point.index).padStart(2, "0")} ${formatClock(entry.at, locale)}] ${entry.type.padEnd(8)} ${entrySource(entry, locale)}  ${tokens}${duration ? `  ${duration}` : ""}  ${context}`;
+  const notes = [
+    entry.type === "REQUEST" && entry.prefixHash
+      ? t("export.prefixHash", { hash: entry.prefixHash })
+      : "",
+    entry.type === "CONTEXT" ? t("export.contextInSystem") : "",
+  ]
+    .filter(Boolean)
+    .join("  ");
+  const head = `[#${String(point.index).padStart(2, "0")} ${formatClock(entry.at, locale)}] ${entry.type.padEnd(8)} ${entrySource(entry, locale)}  ${tokens}${duration ? `  ${duration}` : ""}  ${context}${notes ? `  ${notes}` : ""}`;
   let block = `\n${head}\n  ${entryTitle(entry, locale)}\n`;
   for (const issue of point.issues) {
     block += `  ! ${problemText(issue, locale)}\n`;
