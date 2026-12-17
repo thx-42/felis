@@ -88,5 +88,11 @@
     "sessions": "会话",
     "agents": "智能体"
   },
-  "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。"
+  "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。",
+  "desktopIntegration": {
+    "text": "此电脑上尚未安装 Felis：它不在应用程序菜单中，任务栏上也没有它的图标。",
+    "install": "安装",
+    "installing": "正在安装…",
+    "dismiss": "隐藏此消息"
+  }
 }

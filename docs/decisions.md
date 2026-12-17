@@ -3818,6 +3818,16 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   Les builds sans clé (dont les PR) restent à remplacer à la main.
 - Les publications embarquent les empreintes des images Docker du même build. Sans ces
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
+- Felis utilise le protocole natif de la session (Wayland ou X11). Sous Wayland,
+  l’identifiant `felis` correspond au fichier `felis.desktop` et à son icône persistante.
+- L’AppImage vérifie à chaque lancement qu’elle est installée dans le bureau : entrée
+  visible dans le menu (`~/.local/share/applications/felis.desktop`) et icône `felis` du
+  thème hicolor. Si ce n’est pas le cas, une bannière (comme celle de Docker) propose
+  « Installer » ou de masquer le message (choix gardé dans `desktop-integration.json` du
+  profil de l’app). Le bouton écrit l’entrée et l’icône, remplace un `felis.desktop` sans
+  notre marqueur, rafraîchit les caches du bureau (`update-desktop-database`,
+  `kbuildsycoca6` ou `kbuildsycoca5`) puis une notification système dit si c’est fait.
+  Une entrée déjà installée par Felis suit l’AppImage déplacée sans rien demander.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
   pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
@@ -3848,3 +3858,22 @@ commun. Elle génère les SVG, les PNG et les états monochromes de la barre des
 Sur macOS elle recrée aussi les deux ICNS avec `iconutil` et le masque du Dock.
 Playwright, déjà utilisé dans le dépôt, est aussi déclaré en développement côté web
 pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
+
+## D-259 — Réinitialiser une instance nightly (2026-12-16)
+
+- Sur une version nightly, l’administrateur voit sous le bouton de mise à jour « Réinitialiser
+  l’instance ». Un dialogue dit clairement ce qui est effacé ; le bouton final reste bloqué
+  5 secondes. Une version stable n’a ni le bouton ni la route.
+- `POST /api/instance/reset` (administrateur, corps `{ "confirm": "reset" }`, 202) supprime
+  d’abord, par les spawners, les ordinateurs des agents et les projets (conteneurs et volumes
+  sont hors du dossier de données), puis :
+  - **Docker** : dépose `reset.requested` dans le dossier de données et s’arrête ; Docker le
+    relance, et au démarrage, avant d’ouvrir quoi que ce soit, le dossier est vidé (le marqueur
+    en dernier, pour qu’un vidage interrompu reprenne). Le jeton du spawner et `FELIS_VAULT_KEY`
+    sont hors du dossier : ils restent.
+  - **App de bureau** : le serveur le demande à l’app (`{ ask: "reset" }` sur le port parent).
+    L’app quitte l’instance sans la contacter, arrête le serveur et le spawner, efface `data/`,
+    le compte local, le jeton d’installation et le lien de cet ordinateur, puis revient à l’écran
+    du premier lancement. Le serveur téléchargé et le port restent.
+- Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
+  réinitialisation.

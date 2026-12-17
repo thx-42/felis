@@ -8,7 +8,7 @@ import { Button } from "../ui/button.tsx";
 import { PixLoader } from "../ui/pix-loader.tsx";
 
 /** Over the whole window, which nothing behind can be used from. */
-function Cover({
+export function Cover({
   role,
   tone,
   children,

@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useState } from "react";
 import { UpdateProgress } from "../updates/update-progress.tsx";
 import { CommandPalette } from "./command-palette.tsx";
+import { DesktopIntegrationBanner } from "./desktop-integration-banner.tsx";
 import { DockerBanner } from "./docker-banner.tsx";
 import { commandHeld } from "./shortcut.ts";
 import { TabStrip } from "./tab-strip.tsx";
@@ -21,6 +22,7 @@ function Framed({ children }: { children: ReactNode }) {
     <div className="flex h-dvh flex-col bg-bg text-ink">
       <TabStrip onSearch={() => setSearching(true)} />
       <DockerBanner />
+      <DesktopIntegrationBanner />
       <div className="flex min-h-0 flex-1 flex-col">{children}</div>
       <CommandPalette open={searching} onClose={() => setSearching(false)} />
     </div>

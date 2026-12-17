@@ -80,6 +80,7 @@ await Promise.all([
     },
     outdir: outDir,
   }),
+  copyFile(join(root, "..", "web", "public", "icon-512.png"), out("felis.png")),
   // The web app's dither masks, for the launcher's side panel and the permission guide.
   ...["fade-corner-480.png", "fade-radial-480.png", "fade-down-160.png"].map(
     (name) =>

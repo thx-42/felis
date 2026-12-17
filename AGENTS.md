@@ -6,7 +6,9 @@ felis est une plateforme auto-hébergée d'agents IA proactifs. Avant toute tâc
 Ce fichier est **la seule source des règles** pour tous les agents : Claude Code, Codex,
 Antigravity, OpenCode. Chacun le lit (directement ou par `CLAUDE.md` et `GEMINI.md`, qui n'y
 ajoutent que ce qui est propre à leur outil). Une règle commune s'écrit ici, jamais dans le
-fichier d'un seul agent.
+fichier d'un seul agent. Les consignes personnelles d'un développeur (son mode de travail, ses
+outils, ses quotas) restent sur sa machine, dans `.agents-local/` ou `CLAUDE.local.md`, non
+versionnés.
 
 ## Plusieurs agents sur le même dépôt
 
@@ -16,10 +18,14 @@ Teo peut faire travailler Claude Code, Codex et Antigravity en même temps sur c
   jamais dans le dossier principal ni dans le worktree d'un autre agent ; avant de toucher un
   fichier hors de son worktree, on vérifie qu'aucun autre agent ne s'en sert.
 - Les branches, PR, commits et poussées suivent la section Git, quel que soit l'agent.
-- **Rôles.** Claude Code orchestre les tranches (`CLAUDE.md`). Codex et Antigravity, ouverts
+- **Rôles.** Un agent principal orchestre les tranches (selon les consignes locales de Teo). Codex et Antigravity, ouverts
   directement par Teo, travaillent comme lui sur une tâche hors tranche (branche
   `<type>/<sujet>`, PR vers `dev`) ; lancés par Claude comme délégués, ils suivent la section
   « Si tu es un agent délégué ».
+- **Skills communs** : un seul exemplaire dans `.agents/skills/<nom>/SKILL.md` (lu par Codex et
+  OpenCode), relié par un lien symbolique dans `.claude/skills/` (Claude Code) et
+  `.agent/skills/` (Antigravity). Disponible : `review-pr <numéro>` (revue complète d'une PR,
+  commentaires, correctifs, seconde revue, poussée sur la branche de la PR).
 
 ## Quand lancer les tests
 

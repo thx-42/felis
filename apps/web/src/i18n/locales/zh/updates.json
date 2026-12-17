@@ -55,5 +55,18 @@
     "channelWaits": "在下一个稳定版发布前，你将保留当前版本"
   },
   "error": "更新无法开始，请稍后再试。",
-  "nightly": "Nightly"
+  "nightly": "Nightly",
+  "reset": {
+    "button": "重置实例",
+    "hint": "清除此 nightly 实例的所有数据，从头开始。",
+    "title": "清除一切并从头开始？",
+    "warning": "无法撤销：清除的内容都无法恢复。",
+    "what": "账户、工作区、代理、对话、文件、密钥和提供商、代理的电脑和项目：全部删除。",
+    "after": "随后 Felis 会像首次启动一样重新开始。",
+    "cancel": "取消",
+    "confirm": "全部清除",
+    "confirmIn": "全部清除（{{seconds}}）",
+    "resetting": "Felis 正在从头开始…",
+    "failed": "无法开始重置。请稍后再试。"
+  }
 }
