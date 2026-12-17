@@ -185,7 +185,7 @@ export async function createsFromThePage(world: World): Promise<void> {
   await editor.getByRole("button", { name: "Texte", exact: true }).click();
   await editor.getByRole("button", { name: "Plan 1", exact: true }).click();
   await editor
-    .getByRole("button", { name: /^Version affichée : Version 2 · / })
+    .getByRole("button", { name: "Version affichée : Version 2" })
     .waitFor();
   await shot(page, "artifacts-blank-design");
 

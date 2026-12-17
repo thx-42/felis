@@ -4002,3 +4002,17 @@ depuis un worktree : sa version est `0.0.0` (serveur) et ses pages n'ont pas de
 sources (`dev` ou `0.0.0`, `fromSources` dans `@felis/shared`) enregistre donc aussi ses appels de
 modèle et sert `/devtools`, toujours à l'administrateur seul. Une version publiée stable n'est
 jamais `0.0.0` : rien ne change pour elle.
+
+## D-279 — Un design sert de maquette à une app ou à du code (2026-12-17)
+
+Teo veut qu'une application créée par un agent, ou une session de code, reprenne un design fait à
+part. Un design lancé depuis le formulaire naît privé (conversation privée, D-121) : un agent ne le
+voyait que dans cette conversation-là. Désormais, un agent atteint aussi un artefact privé quand le
+tour a été demandé par son propriétaire (`run.requester_user_id`), quel que soit le fil : création
+d'une app, session de code, autre conversation. C'est le choix de cette personne de le montrer là ;
+un artefact de salon fermé reste lié à son salon (D-230). La description de `read_artifact` dit
+qu'un design est une maquette dont on reprend jetons, structure et textes. Les moteurs Claude et
+Codex reçoivent les mêmes outils que notre boucle : rien de plus à faire pour eux.
+
+Dans l'en-tête d'un artefact : le sélecteur de version n'affiche que « Version n » (la date passe
+sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / Code ».

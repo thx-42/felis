@@ -60,10 +60,9 @@ function VersionSelect({
       value={String(view.version)}
       options={view.versions.map((entry) => ({
         id: String(entry.number),
-        label: t("panel.versionOf", {
-          version: entry.number,
-          date: date.format(entry.createdAt),
-        }),
+        // The date only in the list: the field says which one, nothing more.
+        label: t("panel.versionOf", { version: entry.number }),
+        hint: date.format(entry.createdAt),
       }))}
       onChange={(id) => {
         const chosen = Number(id);
@@ -132,7 +131,10 @@ export function Header(props: {
       {/* On a phone, under the title and the buttons: those must stay in reach. */}
       <div className="flex min-w-0 items-center gap-2.5 max-md:order-last max-md:w-full">
         <VersionSelect view={view} onChoose={props.onVersion} />
-        <Tabs tab={props.tab} onTab={props.onTab} />
+        {/* A design is looked at, never read as code. */}
+        {view.artifact.kind === "design" ? null : (
+          <Tabs tab={props.tab} onTab={props.onTab} />
+        )}
       </div>
       <div
         ref={props.onSlot}

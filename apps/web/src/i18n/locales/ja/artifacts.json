@@ -18,7 +18,7 @@
     "more": "その他",
     "close": "閉じる",
     "version": "v{{version}}",
-    "versionOf": "バージョン {{version}} · {{date}}",
+    "versionOf": "バージョン {{version}}",
     "versions": "表示中のバージョン",
     "latest": "最新",
     "olderNote": "バージョン {{version}}（読み取り専用）",

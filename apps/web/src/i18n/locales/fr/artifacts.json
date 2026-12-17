@@ -18,7 +18,7 @@
     "more": "Plus",
     "close": "Fermer",
     "version": "v{{version}}",
-    "versionOf": "Version {{version}} · {{date}}",
+    "versionOf": "Version {{version}}",
     "versions": "Version affichée",
     "latest": "dernière",
     "olderNote": "Version {{version}}, en lecture.",
