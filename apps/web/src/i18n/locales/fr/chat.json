@@ -288,6 +288,7 @@
     "goal": "Un goal : l’agent y travaille jusqu’à ce qu’il soit atteint",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)",
+    "devtools": "Analyser cette conversation : contexte, outils, requêtes",
     "clear": "Repartir de zéro dans une nouvelle session",
     "sessions": "Chercher parmi les sessions",
     "summary": "Résumer cette session",

@@ -9,9 +9,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
 
 /** The machines for an administrator; null for anyone else (403). */
-export function useMachineList() {
+/** `enabled`: false where the answer is not needed (only a nightly offers /devtools). */
+export function useMachineList(enabled = true) {
   return useQuery({
     queryKey: ["machines", "admin"],
+    enabled,
     queryFn: async (): Promise<Machine[] | null> => {
       try {
         return (await api("/api/instance/machines", machinesSchema)).machines;

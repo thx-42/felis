@@ -283,6 +283,7 @@ export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export * from "./computer-schema.ts";
+export * from "./devtools-schema.ts";
 export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";

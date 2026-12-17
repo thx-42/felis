@@ -286,6 +286,7 @@
     "goal": "A goal: the agent works until it is reached",
     "usage": "The agent’s quotas and tokens (seen by you only)",
     "stats": "This thread’s figures (seen by you only)",
+    "devtools": "Inspect this conversation: context, tools, requests",
     "clear": "Start over in a new session",
     "sessions": "Search the sessions",
     "summary": "Summarize this session",
