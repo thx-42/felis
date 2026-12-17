@@ -6,6 +6,41 @@
   "loading": "Cargando la traza…",
   "empty": "Ninguna entrada registrada en este hilo.",
   "untraced": "Llamadas al modelo no registradas para {{agents}} (motor CLI).",
+  "tabs": {
+    "history": "Historial",
+    "live": "Directo",
+    "liveCount": "Directo · {{count}}"
+  },
+  "live": {
+    "running": "En curso",
+    "phases": {
+      "waiting": "Espera el primer token",
+      "thinking": "Piensa",
+      "writing": "Escribe",
+      "calling": "Prepara una llamada",
+      "tool": "Herramienta en curso"
+    },
+    "stop": "Detener",
+    "waiting": "Esperando el primer token…",
+    "toolRunning": "{{tool}} se está ejecutando…",
+    "writingArgs": "escribiendo argumentos",
+    "argsComplete": "completo",
+    "follow": "Sigue automáticamente el final del flujo · sube para leer y pausar el seguimiento",
+    "historyNote": "Los pasos terminados pasan al historial",
+    "firstToken": "Primer token",
+    "speed": "Velocidad",
+    "tokensPerSecond": "tokens/s",
+    "tokensOut": "Tokens emitidos",
+    "step": "Paso",
+    "speedCaption": "Tokens recibidos por segundo",
+    "modelInput": "Lo que se envió al modelo",
+    "windowUsage": "{{used}} / {{window}} tokens · {{percent}}",
+    "openHistory": "Abrir en el historial",
+    "empty": "Nada en curso en esta instancia",
+    "emptyHint": "En cuanto un agente llama a un modelo, su flujo aparece aquí.",
+    "last": "Última petición: {{agent}} · paso {{step}} · {{time}} · {{title}}",
+    "error": "Flujo en directo no disponible. Reconectando…"
+  },
   "categories": {
     "system": "Sistema",
     "tools": "Definiciones de herramientas",

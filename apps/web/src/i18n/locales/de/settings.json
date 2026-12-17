@@ -634,5 +634,25 @@
     "onlyMe": "Nur ich",
     "use": "Hier nutzen",
     "withdraw": "Entfernen"
+  },
+  "webSearch": {
+    "title": "Websuche",
+    "add": "Schlüssel hinzufügen",
+    "intro": "Agenten suchen im Internet und lesen Seiten ohne Computer. Sie probieren diese Dienste der Reihe nach: Erreicht einer sein Limit, nehmen sie den nächsten.",
+    "delete": "Entfernen",
+    "withKey": "Mit deinem Schlüssel",
+    "freeTitle": "Exa kostenlos",
+    "freeDetail": "Ohne Schlüssel, begrenzt · immer als letzte Option",
+    "addTitle": "Suchschlüssel hinzufügen",
+    "addSubmit": "Prüfen und hinzufügen",
+    "apiKey": "API-Schlüssel",
+    "getKey": "Einen {{provider}}-Schlüssel holen",
+    "providers": {
+      "exa": "Exa",
+      "tavily": "Tavily",
+      "firecrawl": "Firecrawl",
+      "parallel": "Parallel",
+      "tinyfish": "TinyFish"
+    }
   }
 }

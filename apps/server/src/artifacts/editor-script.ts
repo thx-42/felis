@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { editableProperties, markAttribute } from "./design-dom.ts";
+import { timeline } from "./timeline-script.ts";
 
 /** modern-screenshot's browser build, which draws a board as a PNG (D-135). */
 const screenshot = readFileSync(
@@ -144,7 +145,7 @@ const editor = `(() => {
 
 /** A design's board with the editor's scripts last, after its own. */
 export function withEditor(html: string): string {
-  const tag = `<script>${screenshot}</script><script>${editor}</script>`;
+  const tag = `<script>${screenshot}</script><script>${editor}</script><script>${timeline}</script>`;
   const end = html.toLowerCase().lastIndexOf("</body>");
   return end < 0
     ? `${html}${tag}`

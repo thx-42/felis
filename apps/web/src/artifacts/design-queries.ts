@@ -62,6 +62,8 @@ export type NewComment = {
   y?: number;
   element?: { id: number; scope: "all" | "one" };
   text: string;
+  /** The page open, where the agent puts new boards (D-271). */
+  page?: string;
 };
 
 export function useAddComment(id: string) {

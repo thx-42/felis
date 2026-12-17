@@ -13,12 +13,15 @@ export function Controls({
   saving,
   asking,
   onAsk,
+  nodes,
 }: {
   tool: Tool | undefined;
   onTool: (tool: Tool) => void;
   saving: { isPending: boolean; error: Error | null };
   asking: boolean;
   onAsk: () => void;
+  /** What "fit" frames: the open page. */
+  nodes: { id: string }[];
 }) {
   const { t } = useTranslation("artifacts");
   return (
@@ -44,7 +47,7 @@ export function Controls({
           onAsk={onAsk}
         />
       ) : null}
-      <DesignZoom />
+      <DesignZoom nodes={nodes} />
     </>
   );
 }

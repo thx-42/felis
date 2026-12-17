@@ -58,6 +58,7 @@
   },
   "error": "The update couldn’t start. Try again in a moment.",
   "nightly": "Nightly",
+  "development": "Development",
   "reset": {
     "button": "Reset this instance",
     "hint": "Erases every piece of data on this nightly instance to start over from scratch.",

@@ -634,5 +634,25 @@
     "onlyMe": "Only me",
     "use": "Use here",
     "withdraw": "Remove"
+  },
+  "webSearch": {
+    "title": "Web search",
+    "add": "Add a key",
+    "intro": "Agents search the web and read pages without a computer. They try these services in order: when one hits its limit, they move to the next.",
+    "delete": "Remove",
+    "withKey": "With your key",
+    "freeTitle": "Free Exa",
+    "freeDetail": "No key, rate limited · always the last resort",
+    "addTitle": "Add a search key",
+    "addSubmit": "Check and add",
+    "apiKey": "API key",
+    "getKey": "Get a {{provider}} key",
+    "providers": {
+      "exa": "Exa",
+      "tavily": "Tavily",
+      "firecrawl": "Firecrawl",
+      "parallel": "Parallel",
+      "tinyfish": "TinyFish"
+    }
   }
 }

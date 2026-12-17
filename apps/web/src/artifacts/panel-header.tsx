@@ -12,6 +12,9 @@ import type { ArtifactView } from "./queries.ts";
 
 export type Dialog = "rename" | "delete" | null;
 
+/** The conversation beside the artifact, folded away or not. */
+export type ChatToggle = { open: boolean; onToggle: () => void };
+
 function Icon({ path, size = 17 }: { path: string; size?: number }) {
   return (
     <svg
@@ -32,7 +35,11 @@ function Icon({ path, size = 17 }: { path: string; size?: number }) {
 
 const icons = {
   more: "M6 12a1 1 0 1 0 .01 0M12 12a1 1 0 1 0 .01 0M18 12a1 1 0 1 0 .01 0",
-  expand: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  // The conversation's column, on the left: as the editor's own panel icon.
+  sideLeft: "M4 5h16v14H4zM9.5 5v14",
+  // The window grows to the whole screen: arrows out, unlike full screen's corners.
+  maximize: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
+  restore: "M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7",
 } as const;
 
 function VersionSelect({
@@ -53,10 +60,9 @@ function VersionSelect({
       value={String(view.version)}
       options={view.versions.map((entry) => ({
         id: String(entry.number),
-        label: t("panel.versionOf", {
-          version: entry.number,
-          date: date.format(entry.createdAt),
-        }),
+        // The date only in the list: the field says which one, nothing more.
+        label: t("panel.versionOf", { version: entry.number }),
+        hint: date.format(entry.createdAt),
       }))}
       onChange={(id) => {
         const chosen = Number(id);
@@ -102,6 +108,11 @@ export function Header(props: {
   full: boolean;
   onFull: () => void;
   onClose: (() => void) | undefined;
+  /** Where what the artifact shows puts its own tools (see `HeaderSlot`). */
+  onSlot: (slot: HTMLElement | null) => void;
+  /** Beside the conversation's toggle, before « Share »: a design's panel toggle. */
+  onSlotEnd: (slot: HTMLElement | null) => void;
+  chat?: ChatToggle | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const { view } = props;
@@ -120,21 +131,48 @@ export function Header(props: {
       {/* On a phone, under the title and the buttons: those must stay in reach. */}
       <div className="flex min-w-0 items-center gap-2.5 max-md:order-last max-md:w-full">
         <VersionSelect view={view} onChoose={props.onVersion} />
-        <Tabs tab={props.tab} onTab={props.onTab} />
+        {/* A design is looked at, never read as code. */}
+        {view.artifact.kind === "design" ? null : (
+          <Tabs tab={props.tab} onTab={props.onTab} />
+        )}
       </div>
-      <div className="flex-1 max-md:hidden" />
+      <div
+        ref={props.onSlot}
+        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] max-md:order-last max-md:w-full max-md:flex-none max-md:[&>*]:flex-none"
+      />
+      {props.chat ? (
+        <button
+          type="button"
+          // The conversation only stands beside it on a wide screen.
+          className={cn(
+            "icon-btn max-lg:hidden",
+            props.chat.open && "bg-hover",
+          )}
+          aria-pressed={props.chat.open}
+          aria-label={
+            props.chat.open ? t("window.hideChat") : t("window.showChat")
+          }
+          title={props.chat.open ? t("window.hideChat") : t("window.showChat")}
+          onClick={props.chat.onToggle}
+        >
+          <Icon path={icons.sideLeft} />
+        </button>
+      ) : null}
+      <div ref={props.onSlotEnd} className="flex flex-none items-center" />
       <Button size="sm" onClick={props.onShare}>
         {t("panel.share")}
       </Button>
-      <button
-        type="button"
-        className="icon-btn max-md:hidden"
-        aria-label={props.full ? t("window.leaveFull") : t("window.full")}
-        title={props.full ? t("window.leaveFull") : t("window.full")}
-        onClick={props.onFull}
-      >
-        <Icon path={icons.expand} />
-      </button>
+      {props.onClose === undefined ? null : (
+        <button
+          type="button"
+          className="icon-btn max-md:hidden"
+          aria-label={props.full ? t("window.leaveFull") : t("window.full")}
+          title={props.full ? t("window.leaveFull") : t("window.full")}
+          onClick={props.onFull}
+        >
+          <Icon path={props.full ? icons.restore : icons.maximize} />
+        </button>
+      )}
       <ButtonMenu
         label={t("panel.more")}
         className="icon-btn"

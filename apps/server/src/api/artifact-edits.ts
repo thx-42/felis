@@ -2,6 +2,8 @@ import {
   type ArtifactSummary,
   artifactPathSchema,
   canvasNoteSchema,
+  canvasPageIdSchema,
+  canvasPagesSchema,
   canvasSchema,
 } from "@felis/shared";
 import { Hono } from "hono";
@@ -9,6 +11,7 @@ import { z } from "zod";
 import { reachOf } from "../artifacts/access.ts";
 import { getArtifact, readFile } from "../artifacts/artifact-store.ts";
 import { applyEdits, editableProperties } from "../artifacts/design-dom.ts";
+import { applyLayout } from "../artifacts/design-pages.ts";
 import { applyStructures, layersOf } from "../artifacts/design-structure.ts";
 import { publishVersion } from "../artifacts/publish.ts";
 import type { Database } from "../db/database.ts";
@@ -84,6 +87,16 @@ const structureSchema = z.discriminatedUnion("op", [
   }),
 ]);
 
+/** The pages as they should be, and the boards that change page (D-271). */
+const layoutSchema = z.strictObject({
+  pages: canvasPagesSchema,
+  moves: z
+    .array(
+      z.strictObject({ file: artifactPathSchema, page: canvasPageIdSchema }),
+    )
+    .max(60),
+});
+
 const changeSchema = z.union([
   z.strictObject({
     version: z.number().int().positive(),
@@ -93,6 +106,10 @@ const changeSchema = z.union([
   z.strictObject({
     version: z.number().int().positive(),
     notes: z.array(canvasNoteSchema).max(100),
+  }),
+  z.strictObject({
+    version: z.number().int().positive(),
+    layout: layoutSchema,
   }),
   z.strictObject({
     version: z.number().int().positive(),
@@ -144,9 +161,31 @@ function source(db: Database, found: ArtifactSummary, path: string): string {
   return content;
 }
 
+type FileChange = Extract<
+  z.infer<typeof changeSchema>,
+  { edits: unknown } | { notes: unknown } | { layout: unknown }
+>;
+
+/** The one file a change rewrites: a board, or the canvas index. */
+function rewritten(db: Database, found: ArtifactSummary, input: FileChange) {
+  if ("board" in input) {
+    const content = applyEdits(source(db, found, input.board), input.edits);
+    return { path: input.board, content };
+  }
+  const canvas = canvasSchema.parse(
+    JSON.parse(source(db, found, "canvas.json")),
+  );
+  const next =
+    "notes" in input
+      ? { ...canvas, notes: input.notes }
+      : applyLayout(canvas, input.layout);
+  return { path: "canvas.json", content: JSON.stringify(next, null, 2) };
+}
+
 /**
- * A human's own changes to a design (D-126): an element's look or text, or
- * the notes on the canvas. Each save is a version, as an agent's would be.
+ * A human's own changes to a design (D-126): an element's look or text, the
+ * notes on the canvas, or its pages. Each save is a version, as an agent's
+ * would be.
  */
 export function artifactEditRoutes(db: Database) {
   return new Hono<SessionEnv>()
@@ -178,29 +217,10 @@ export function artifactEditRoutes(db: Database) {
         });
         return context.json({ artifact, layers: layersOf(content) });
       }
-      const file =
-        "board" in input
-          ? {
-              path: input.board,
-              content: applyEdits(source(db, found, input.board), input.edits),
-            }
-          : {
-              path: "canvas.json",
-              content: JSON.stringify(
-                {
-                  ...canvasSchema.parse(
-                    JSON.parse(source(db, found, "canvas.json")),
-                  ),
-                  notes: input.notes,
-                },
-                null,
-                2,
-              ),
-            };
       const artifact = publishVersion(db, found.id, {
         baseVersion: input.version,
         authorMemberId: author,
-        files: [file],
+        files: [rewritten(db, found, input)],
       });
       return context.json({ artifact });
     });

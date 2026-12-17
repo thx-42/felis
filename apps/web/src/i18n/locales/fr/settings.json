@@ -636,5 +636,25 @@
     "onlyMe": "Moi seul",
     "use": "Utiliser ici",
     "withdraw": "Retirer"
+  },
+  "webSearch": {
+    "title": "Recherche web",
+    "add": "Ajouter une clé",
+    "intro": "Les agents cherchent sur internet et lisent des pages sans ordinateur. Ils essaient ces services dans l’ordre : si l’un atteint sa limite, ils passent au suivant.",
+    "delete": "Supprimer",
+    "withKey": "Avec ta clé",
+    "freeTitle": "Exa gratuit",
+    "freeDetail": "Sans clé, limité en débit · toujours en dernier recours",
+    "addTitle": "Ajouter une clé de recherche",
+    "addSubmit": "Vérifier et ajouter",
+    "apiKey": "Clé d’API",
+    "getKey": "Obtenir une clé {{provider}}",
+    "providers": {
+      "exa": "Exa",
+      "tavily": "Tavily",
+      "firecrawl": "Firecrawl",
+      "parallel": "Parallel",
+      "tinyfish": "TinyFish"
+    }
   }
 }

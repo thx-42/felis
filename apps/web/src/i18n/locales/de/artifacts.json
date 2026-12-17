@@ -18,7 +18,7 @@
     "more": "Mehr",
     "close": "Schließen",
     "version": "v{{version}}",
-    "versionOf": "Version {{version}} · {{date}}",
+    "versionOf": "Version {{version}}",
     "versions": "Angezeigte Version",
     "latest": "neueste",
     "olderNote": "Version {{version}}, schreibgeschützt.",
@@ -131,13 +131,11 @@
     "zoomIn": "Vergrößern",
     "zoomOut": "Verkleinern",
     "fit": "Einpassen",
-    "back": "Zurück zur Canvas",
     "broken": "Die Canvas dieses Designs kann nicht gelesen werden: bitte den Agenten, „canvas.json“ zu reparieren.",
     "on": "Auf „{{board}}“",
     "sentTo": "An den Agenten in der Unterhaltung des Artefakts gesendet.",
     "cancel": "Abbrechen",
     "send": "Senden",
-    "prototype": "Prototyp ▶",
     "boards": "Boards",
     "comments": "Kommentare",
     "noComments": "Noch keine Kommentare. Klicke auf ein Element, auf „Board kommentieren“, oder wähle „Kommentieren“ für einen Punkt.",
@@ -152,9 +150,16 @@
     "ask": "Agenten fragen",
     "undo": "Rückgängig",
     "redo": "Wiederholen",
-    "grid": "Raster",
-    "single": "Einzelnes Board",
     "pages": "Seiten",
+    "pageNew": "Neue Seite",
+    "pageRename": "Seite umbenennen",
+    "pageDelete": "Seite löschen",
+    "pageName": "Seite {{number}}",
+    "pageNameLabel": "Name der Seite",
+    "pageNotEmpty": "Verschiebe zuerst ihre Boards auf eine andere Seite: Nur eine leere Seite lässt sich löschen.",
+    "pageMove": "Verschieben nach…",
+    "pageEmpty": "Diese Seite ist leer.",
+    "pageAsk": "{{agent}} bitten, diese Seite zu gestalten",
     "nothingSelected": "Nichts ausgewählt.",
     "empty": "Noch nichts.",
     "tab": {
@@ -215,12 +220,18 @@
       "failed": "Das Board {{board}} konnte nicht als PNG exportiert werden: Lade es neu und versuche es erneut."
     },
     "drawing": "Zeichnung",
-    "panel": "Eigenschaften"
-  },
-  "begin": {
-    "label": "Artefakt-Erstellungsmodus",
-    "working": "Die Seite wird geschrieben…",
-    "done": "Fertig: Die Karte unten öffnet das Ergebnis."
+    "fullscreen": "Vollbild",
+    "leaveFullscreen": "Vollbild beenden",
+    "previousBoard": "Vorheriges Board",
+    "nextBoard": "Nächstes Board",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "restart": "Von vorn beginnen",
+    "loop": "Schleife",
+    "position": "Position in der Animation",
+    "fullscreenHint": "Doppelklick auf den Namen eines Boards öffnet es im Vollbild",
+    "showPanel": "Seitenleiste einblenden",
+    "hidePanel": "Seitenleiste ausblenden"
   },
   "problems": {
     "title_one": "Die Seite hat {{count}} Fehler.",
@@ -235,8 +246,10 @@
   "window": {
     "noConversation": "Die Unterhaltung dieses Artefakts steht dir nicht offen.",
     "close": "Artefakt schließen",
-    "full": "Ganze Seite öffnen",
-    "leaveFull": "Verkleinern"
+    "showChat": "Unterhaltung einblenden",
+    "hideChat": "Unterhaltung ausblenden",
+    "full": "Fenster vergrößern",
+    "leaveFull": "Fenster verkleinern"
   },
   "editor": {
     "commentBoard": "Board kommentieren",
@@ -297,6 +310,7 @@
     },
     "giveUp": "Verwerfen",
     "giveUpConfirm": "Die Anfrage und ihre Unterhaltung werden gelöscht.",
-    "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht."
+    "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht.",
+    "resize": "Ziehen, um die Unterhaltung zu verbreitern"
   }
 }

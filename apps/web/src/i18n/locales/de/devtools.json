@@ -6,6 +6,41 @@
   "loading": "Trace wird geladen…",
   "empty": "Kein Eintrag in diesem Thread aufgezeichnet.",
   "untraced": "Modellaufrufe für {{agents}} nicht aufgezeichnet (CLI-Engine).",
+  "tabs": {
+    "history": "Verlauf",
+    "live": "Direkt",
+    "liveCount": "Direkt · {{count}}"
+  },
+  "live": {
+    "running": "Läuft",
+    "phases": {
+      "waiting": "Wartet auf erstes Token",
+      "thinking": "Denkt nach",
+      "writing": "Schreibt",
+      "calling": "Bereitet einen Aufruf vor",
+      "tool": "Werkzeug läuft"
+    },
+    "stop": "Stoppen",
+    "waiting": "Warte auf das erste Token…",
+    "toolRunning": "{{tool}} läuft…",
+    "writingArgs": "Argumente werden geschrieben",
+    "argsComplete": "vollständig",
+    "follow": "Folgt automatisch dem Ende des Streams · nach oben scrollen zum Lesen und Anhalten der Verfolgung",
+    "historyNote": "Abgeschlossene Schritte wandern in die Historie",
+    "firstToken": "Erstes Token",
+    "speed": "Geschwindigkeit",
+    "tokensPerSecond": "Token/s",
+    "tokensOut": "Ausgabetoken",
+    "step": "Schritt",
+    "speedCaption": "Empfangene Token pro Sekunde",
+    "modelInput": "Was an das Modell ging",
+    "windowUsage": "{{used}} / {{window}} Token · {{percent}}",
+    "openHistory": "Im Verlauf öffnen",
+    "empty": "Nichts läuft auf dieser Instanz",
+    "emptyHint": "Sobald ein Agent ein Modell aufruft, erscheint sein Stream hier.",
+    "last": "Letzte Anfrage: {{agent}} · Schritt {{step}} · {{time}} · {{title}}",
+    "error": "Live-Stream nicht verfügbar. Wiederverbindung läuft…"
+  },
   "categories": {
     "system": "System",
     "tools": "Werkzeugdefinitionen",

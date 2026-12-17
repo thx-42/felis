@@ -242,6 +242,10 @@
       "scroll": "Fait défiler",
       "type": "Tape du texte",
       "key": "Appuie sur des touches"
+    },
+    "web": {
+      "searched": "Cherche sur internet : {{text}}",
+      "read": "Lit la page : {{text}}"
     }
   },
   "cardView": {

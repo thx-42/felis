@@ -46,6 +46,26 @@ function useEnterMaking(workspaceId: string) {
   };
 }
 
+/**
+ * The words asked for, under the form's own opening (« Crée un design : »).
+ * A request copied from an earlier one already has it: it is not doubled.
+ */
+export function askText(kind: ArtifactKind, text: string): string {
+  const openings = (["app", "design"] as const).map((each) =>
+    i18n.t(`artifacts:create.ask.${each}`, { text: "" }).trim(),
+  );
+  let words = text.trim();
+  for (;;) {
+    const opening = openings.find((each) => words.startsWith(each));
+    if (opening === undefined) break;
+    words = words.slice(opening.length).trim();
+  }
+  return i18n.t(`artifacts:create.ask.${kind}`, {
+    text: words,
+    interpolation: { escapeValue: false },
+  });
+}
+
 /** Asks an agent for an app or a design, then goes to the page it is made on. */
 export function useAskForArtifact(workspaceId: string) {
   const makingThread = useMakingThread();
@@ -61,12 +81,7 @@ export function useAskForArtifact(workspaceId: string) {
         draftTitle(asked.text),
       );
       await api(inThread(threadId, "messages"), messageSchema, {
-        body: {
-          bodyMd: i18n.t(`artifacts:create.ask.${asked.kind}`, {
-            text: asked.text,
-            interpolation: { escapeValue: false },
-          }),
-        },
+        body: { bodyMd: askText(asked.kind, asked.text) },
       });
       await enter(threadId);
     },

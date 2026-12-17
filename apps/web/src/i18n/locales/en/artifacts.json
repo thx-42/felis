@@ -18,7 +18,7 @@
     "more": "More",
     "close": "Close",
     "version": "v{{version}}",
-    "versionOf": "Version {{version}} · {{date}}",
+    "versionOf": "Version {{version}}",
     "versions": "Version shown",
     "latest": "latest",
     "olderNote": "Version {{version}}, read-only.",
@@ -131,13 +131,11 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "fit": "Fit",
-    "back": "Back to the canvas",
     "broken": "This design's canvas cannot be read: ask the agent to fix “canvas.json”.",
     "on": "On “{{board}}”",
     "sentTo": "Sent to the agent in the artifact’s conversation.",
     "cancel": "Cancel",
     "send": "Send",
-    "prototype": "Prototype ▶",
     "boards": "Boards",
     "comments": "Comments",
     "noComments": "No comments yet. Click an element, “Comment on the board”, or pick “Comment” for a point.",
@@ -152,9 +150,16 @@
     "ask": "Ask the agent",
     "undo": "Undo",
     "redo": "Redo",
-    "grid": "Grid",
-    "single": "Single board",
     "pages": "Pages",
+    "pageNew": "New page",
+    "pageRename": "Rename page",
+    "pageDelete": "Delete page",
+    "pageName": "Page {{number}}",
+    "pageNameLabel": "Page name",
+    "pageNotEmpty": "Move its boards to another page first: only an empty page can be deleted.",
+    "pageMove": "Move to…",
+    "pageEmpty": "This page is empty.",
+    "pageAsk": "Ask {{agent}} to draw this page",
     "nothingSelected": "Nothing selected.",
     "empty": "Nothing yet.",
     "tab": {
@@ -215,12 +220,18 @@
       "failed": "The board {{board}} could not be exported as PNG: reload it and try again."
     },
     "drawing": "Drawing",
-    "panel": "Properties"
-  },
-  "begin": {
-    "label": "Artifact creation mode",
-    "working": "Writing the page…",
-    "done": "Done: the card below opens the result."
+    "fullscreen": "Full screen",
+    "leaveFullscreen": "Exit full screen",
+    "previousBoard": "Previous board",
+    "nextBoard": "Next board",
+    "play": "Play",
+    "pause": "Pause",
+    "restart": "Restart",
+    "loop": "Loop",
+    "position": "Position in the animation",
+    "fullscreenHint": "Double-click a board's name to open it full screen",
+    "showPanel": "Show the panel",
+    "hidePanel": "Hide the panel"
   },
   "problems": {
     "title_one": "The page hit {{count}} error.",
@@ -235,8 +246,10 @@
   "window": {
     "noConversation": "This artifact’s conversation isn’t open to you.",
     "close": "Close the artifact",
-    "full": "Open full page",
-    "leaveFull": "Shrink"
+    "showChat": "Show the conversation",
+    "hideChat": "Hide the conversation",
+    "full": "Enlarge the window",
+    "leaveFull": "Shrink the window"
   },
   "editor": {
     "commentBoard": "Comment on the board",
@@ -297,6 +310,7 @@
     },
     "giveUp": "Give up",
     "giveUpConfirm": "The request and its conversation will be deleted.",
-    "deleteToo": "Its conversation will be deleted too."
+    "deleteToo": "Its conversation will be deleted too.",
+    "resize": "Drag to resize the conversation"
   }
 }

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   channelOf,
+  isDevelopment,
   isNewer,
   updateManifestSchema,
   versionSchema,
@@ -33,4 +34,11 @@ test("a nightly comes after the release before it and before its own", () => {
   expect(isNewer("0.4.1", nightly)).toBe(false);
   expect(channelOf(nightly)).toBe("nightly");
   expect(versionSchema.safeParse(nightly).success).toBe(true);
+});
+
+test("a build run from the sources is a development build with the nightly features", () => {
+  expect(isDevelopment("dev")).toBe(true);
+  expect(isDevelopment("0.5.0-nightly.7")).toBe(false);
+  expect(channelOf("dev")).toBe("nightly");
+  expect(isNewer("9.9.9", "dev")).toBe(false);
 });

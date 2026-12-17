@@ -33,6 +33,8 @@ const exceptions: Record<string, string> = {
     "LICENSE-EXCEPTION.md (AGPL section 7)",
   "@anthropic-ai/claude-agent-sdk-linux-arm64":
     "LICENSE-EXCEPTION.md (AGPL section 7)",
+  // Turndown's DOM: both licenses are permissive and both apply (D-275).
+  "@mixmark-io/domino": "BSD-2-Clause AND MIT",
 };
 
 const listing = z.record(
