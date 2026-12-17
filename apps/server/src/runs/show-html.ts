@@ -1,4 +1,5 @@
 import type { Locale } from "@felis/shared";
+import { z } from "zod";
 import { inlineScripts } from "../artifacts/page-check.ts";
 import { checkScript } from "../artifacts/script-check.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -32,7 +33,11 @@ export function htmlRefused(
   locale: Locale,
 ): string | undefined {
   const parsed = showHtmlInput.safeParse(input);
-  if (!parsed.success) return undefined;
+  if (!parsed.success) {
+    return translate(locale, "runs:tools.htmlRefused", {
+      problem: z.prettifyError(parsed.error).slice(0, 2000),
+    });
+  }
   const problems = htmlScriptProblems(parsed.data.html, locale);
   if (problems.length === 0) return undefined;
   return translate(locale, "runs:tools.htmlRefused", {

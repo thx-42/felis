@@ -319,7 +319,7 @@
     "uiData": "Données de départ, lues par les liaisons {\"@path\": \"/champ\"}",
     "uiTooLarge": "Interface trop grosse : réduis-la.",
     "uiRefused": "Interface refusée, rien n’est affiché. Corrige et rappelle `show_ui`.\n{{problem}}",
-    "htmlRefused": "Page refusée, rien n’est affiché : un <script> ne s’exécuterait pas. Corrige-le et rappelle `show_html`.\n{{problem}}",
+    "htmlRefused": "Page refusée, rien n’est affiché. Corrige et rappelle `show_html`.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "Navigateur de ton ordinateur, que l’humain voit sur son écran : pour lire une page, utilise `browser_snapshot`.",
     "findTools": "Cherche, par mots-clés, parmi les outils de tes serveurs MCP (trop nombreux pour être listés). Rend leur nom, leur description et leurs arguments.",

@@ -319,7 +319,7 @@
     "uiData": "Initial data, read by the bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Interface too large: make it smaller.",
     "uiRefused": "Interface refused, nothing is shown. Fix it and call `show_ui` again.\n{{problem}}",
-    "htmlRefused": "Page refused, nothing is shown: a <script> would not run. Fix it and call `show_html` again.\n{{problem}}",
+    "htmlRefused": "Page refused, nothing is shown. Fix it and call `show_html` again.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "Your computer’s browser, which the human sees on its screen: to read a page, use `browser_snapshot`.",
     "findTools": "Searches, by keywords, the tools of your MCP servers (too many to be listed). Returns their name, description and arguments.",

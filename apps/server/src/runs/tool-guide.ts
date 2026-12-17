@@ -171,15 +171,33 @@ function htmlAsText(card: HtmlCard, locale: Locale): string {
 /** Enough of a card's words for the model to know what it showed. */
 const uiTextMax = 1_500;
 
+/** Reads a `/a/b` A2UI binding from the card's data model. */
+function boundText(value: unknown, data: Record<string, unknown>): string {
+  if (typeof value === "string") return value;
+  if (typeof value !== "object" || value === null || !("@path" in value)) {
+    return "";
+  }
+  const path = value["@path"];
+  if (typeof path !== "string") return "";
+  let current: unknown = data;
+  for (const key of path.split("/").filter(Boolean)) {
+    if (typeof current !== "object" || current === null) return "";
+    if (!Object.hasOwn(current, key)) return "";
+    current = (current as Record<string, unknown>)[key];
+  }
+  return typeof current === "string" || typeof current === "number"
+    ? String(current)
+    : "";
+}
+
 /** The visible text of a card's `Text` components, in order, capped. */
 function uiTexts(card: UiCard): string {
   const joined = card.components
-    .flatMap((one) =>
-      one.component === "Text" && typeof one.text === "string"
-        ? [one.text.replace(/\s+/g, " ").trim()]
-        : [],
-    )
-    .filter((text) => text !== "")
+    .flatMap((one) => {
+      if (one.component !== "Text") return [];
+      const text = boundText(one.text, card.data).replace(/\s+/g, " ").trim();
+      return text === "" ? [] : [text];
+    })
     .join("\n");
   if (joined.length <= uiTextMax) return joined;
   const cut = joined.slice(0, uiTextMax);

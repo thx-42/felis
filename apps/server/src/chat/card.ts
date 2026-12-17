@@ -7,7 +7,7 @@ type Warn = Pick<Logger, "warn">;
 let log: Warn | undefined;
 
 /** The server's logger, for the cards it cannot read. */
-export function logUnreadableCardsTo(logger: Warn): void {
+export function logUnreadableCardsTo(logger: Warn | undefined): void {
   log = logger;
 }
 
@@ -21,7 +21,11 @@ export function readCard(stored: unknown): Card | null {
   if (parsed.success) return parsed.data;
   log ??= createLogger({ registry: createSecretRegistry() });
   const kind =
-    typeof stored === "object" && "kind" in stored ? stored.kind : undefined;
+    typeof stored === "object" &&
+    "kind" in stored &&
+    typeof stored.kind === "string"
+      ? stored.kind.slice(0, 64)
+      : undefined;
   log.warn(
     {
       kind,

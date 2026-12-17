@@ -319,7 +319,7 @@
     "uiData": "Anfangsdaten, gelesen von den Bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Oberfläche zu groß: verkleinere sie.",
     "uiRefused": "Oberfläche abgelehnt, es wird nichts angezeigt. Korrigiere sie und rufe `show_ui` erneut auf.\n{{problem}}",
-    "htmlRefused": "Seite abgelehnt, nichts wird angezeigt: Ein <script> würde nicht laufen. Korrigiere es und rufe `show_html` erneut auf.\n{{problem}}",
+    "htmlRefused": "Seite abgelehnt, es wird nichts angezeigt. Korrigiere es und rufe `show_html` erneut auf.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "Der Browser deines Computers, den die Person auf ihrem Bildschirm sieht: Um eine Seite zu lesen, nutze `browser_snapshot`.",
     "findTools": "Durchsucht die Tools deiner MCP-Server nach Stichwörtern (zu viele, um sie aufzulisten). Gibt Name, Beschreibung und Argumente zurück.",

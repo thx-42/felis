@@ -319,7 +319,7 @@
     "uiData": "Datos iniciales, leídos por los bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Interfaz demasiado grande: hazla más pequeña.",
     "uiRefused": "Interfaz rechazada, no se muestra nada. Corrígela y vuelve a llamar a `show_ui`.\n{{problem}}",
-    "htmlRefused": "Página rechazada, no se muestra nada: un <script> no se ejecutaría. Corrígelo y vuelve a llamar a `show_html`.\n{{problem}}",
+    "htmlRefused": "Página rechazada, no se muestra nada. Corrígelo y vuelve a llamar a `show_html`.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "El navegador de tu computadora, que la persona ve en su pantalla: para leer una página, usa `browser_snapshot`.",
     "findTools": "Busca, por palabras clave, las herramientas de tus servidores MCP (demasiadas para listarlas). Devuelve su nombre, descripción y argumentos.",

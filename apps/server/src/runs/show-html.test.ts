@@ -27,3 +27,10 @@ test("a show_html script with a syntax error goes back to the model", () => {
   expect(refusal).toContain("show_html");
   expect(refusal).toContain("<script> 1");
 });
+
+test("a show_html schema error explains which field failed", () => {
+  const refusal =
+    htmlRefused({ html: "<p>Hi</p>", summary: "a".repeat(300) }, "en") ?? "";
+  expect(refusal).toContain("show_html");
+  expect(refusal).toContain("summary");
+});

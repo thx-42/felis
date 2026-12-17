@@ -319,7 +319,7 @@
     "uiData": "初始数据，由绑定 {\"@path\": \"/field\"} 读取",
     "uiTooLarge": "界面过大：请缩小。",
     "uiRefused": "界面被拒绝，未显示任何内容。请修复后重新调用 `show_ui`。\n{{problem}}",
-    "htmlRefused": "页面被拒绝，未显示任何内容：某个 <script> 无法运行。请修正后重新调用 `show_html`。\n{{problem}}",
+    "htmlRefused": "页面被拒绝，未显示任何内容。请修正后再次调用 `show_html`。\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "你电脑上的浏览器，用户可在其屏幕上看到：要读取页面，请使用 `browser_snapshot`。",
     "findTools": "按关键词搜索你的 MCP 服务器中的工具（数量太多，无法列出）。返回其名称、描述和参数。",

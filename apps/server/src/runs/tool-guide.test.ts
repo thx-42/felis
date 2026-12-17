@@ -10,9 +10,9 @@ test("a past show_ui card keeps its visible text, in order, and is capped", () =
         { id: "root", component: "Column", children: ["a", "b", "c"] },
         { id: "a", component: "Text", text: "Lundi :\n  soleil" },
         { id: "b", component: "Button", label: "Ignored" },
-        { id: "c", component: "Text", text: "Mardi : pluie" },
+        { id: "c", component: "Text", text: { "@path": "/weather/tuesday" } },
       ],
-      data: {},
+      data: { weather: { tuesday: "Mardi : pluie" } },
     },
     "fr",
   );
