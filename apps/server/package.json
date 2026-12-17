@@ -42,6 +42,7 @@
     "modern-screenshot": "4.7.0",
     "node-diff3": "^4.0.0",
     "node-ical": "0.27.7",
+    "parse5": "^8.1.1",
     "pino": "^10.4.0",
     "postcss": "8.5.34",
     "quickjs-emscripten": "0.32.0",

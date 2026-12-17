@@ -104,6 +104,22 @@ async function requestPage(
   }
 }
 
+/** The charset the header names, else a `<meta>` near the top, else UTF-8. */
+function decode(bytes: Buffer, header: string | null): string {
+  const declared =
+    header?.match(/charset=["']?([\w-]+)/i)?.[1] ??
+    bytes
+      .subarray(0, 1024)
+      .toString("latin1")
+      .match(/<meta[^>]+charset=["']?([\w-]+)/i)?.[1];
+  try {
+    return new TextDecoder(declared ?? "utf-8").decode(bytes);
+  } catch {
+    // An unknown label: most pages that misname it are UTF-8.
+    return new TextDecoder().decode(bytes);
+  }
+}
+
 async function readBody(response: Response): Promise<string> {
   if (response.body === null) return "";
   const reader = response.body.getReader();
@@ -123,7 +139,10 @@ async function readBody(response: Response): Promise<string> {
   } finally {
     reader.releaseLock();
   }
-  return Buffer.concat(chunks, total).toString("utf8");
+  return decode(
+    Buffer.concat(chunks, total),
+    response.headers.get("content-type"),
+  );
 }
 
 function mediaTypeOf(header: string | null): string {

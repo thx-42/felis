@@ -363,6 +363,9 @@ importers:
       node-ical:
         specifier: 0.27.7
         version: 0.27.7
+      parse5:
+        specifier: ^8.1.1
+        version: 8.1.1
       pino:
         specifier: ^10.4.0
         version: 10.4.0

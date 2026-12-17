@@ -3865,4 +3865,6 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   connexion, donc aussi après une redirection et contre le DNS rebinding. Les adresses locales
   restent pour l’ordinateur. `http`/`https` seulement, pas d’identifiants dans l’adresse,
   30 s, 5 Mo, résultat coupé à 60 000 caractères. Contenu principal par `@mozilla/readability`
-  sur `linkedom`, converti par `turndown`. User-agent `felis`.
+  sur `linkedom`, converti par `turndown`. User-agent `felis`. `linkedom` perd ce qui n’est pas
+  dans un `<html><body>` écrit : `parse5` (parseur conforme, déjà dans l’arbre) ajoute d’abord
+  les balises implicites. Texte décodé selon le charset de l’en-tête ou du `<meta>`, sinon UTF-8.

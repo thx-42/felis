@@ -32,6 +32,22 @@ beforeAll(async () => {
       response.end(articleHtml);
       return;
     }
+    if (path === "/bare") {
+      // Valid HTML without <html> or <body>, in Latin-1 named by a <meta>.
+      response.writeHead(200, { "content-type": "text/html" });
+      response.end(
+        Buffer.from(
+          '<!doctype html><meta charset="iso-8859-1"><title>Bare</title><p>Café crème</p>',
+          "latin1",
+        ),
+      );
+      return;
+    }
+    if (path === "/empty") {
+      response.writeHead(200, { "content-type": "text/html" });
+      response.end();
+      return;
+    }
     if (path === "/redirect") {
       response.writeHead(302, { location: "/article?final=yes" });
       response.end();
@@ -94,6 +110,14 @@ test("reads an article as markdown without menus or scripts", async () => {
   expect(page.markdown).not.toContain("Menu");
   expect(lastUserAgent).toBe("felis");
   expect(lastAccept).toContain("text/markdown");
+});
+
+test("reads html without written html or body tags, in its declared charset", async () => {
+  const page = await fetchPage(`${baseUrl}/bare`, { dispatcher });
+  expect(page.title).toBe("Bare");
+  expect(page.markdown).toContain("Café crème");
+  const empty = await fetchPage(`${baseUrl}/empty`, { dispatcher });
+  expect(empty.markdown).toBe("");
 });
 
 test("follows a redirect to the final url", async () => {

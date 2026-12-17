@@ -1,5 +1,6 @@
 import { isProbablyReaderable, Readability } from "@mozilla/readability";
 import { parseHTML } from "linkedom";
+import { parse, serialize } from "parse5";
 import TurndownService from "turndown";
 
 type MarkdownElement = {
@@ -50,7 +51,9 @@ export function htmlToMarkdown(
   html: string,
   url: string,
 ): { title: string | undefined; markdown: string } {
-  const parsed = parseHTML(html) as unknown as {
+  // linkedom drops what is outside a written <html><body>: parse5 adds the
+  // implied tags first, as a browser does.
+  const parsed = parseHTML(serialize(parse(html))) as unknown as {
     document: MarkdownDocument;
   };
   const { document } = parsed;
