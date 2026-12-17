@@ -1,0 +1,185 @@
+{
+  "title": "Devtools",
+  "close": "閉じる · Esc",
+  "window": "ウィンドウ",
+  "exportButton": "テキストで書き出す",
+  "loading": "トレースを読み込み中…",
+  "empty": "このスレッドには記録されたエントリがありません。",
+  "untraced": "{{agents}} のモデル呼び出しは記録されていません（CLI エンジン）。",
+  "tabs": {
+    "history": "履歴",
+    "live": "ライブ",
+    "liveCount": "ライブ · {{count}}"
+  },
+  "live": {
+    "running": "実行中",
+    "phases": {
+      "waiting": "最初のトークンを待機中",
+      "thinking": "思考中",
+      "writing": "作成中",
+      "calling": "呼び出しを準備中",
+      "tool": "ツール実行中"
+    },
+    "stop": "停止",
+    "waiting": "最初のトークンを待っています…",
+    "toolRunning": "{{tool}} を実行中…",
+    "writingArgs": "引数を書き込み中",
+    "argsComplete": "完了",
+    "follow": "ストリームの末尾を自動追尾 · 上へスクロールすると読み取りを優先して追尾を停止",
+    "historyNote": "終了したステップは履歴に移動します",
+    "firstToken": "最初のトークン",
+    "speed": "速度",
+    "tokensPerSecond": "トークン/秒",
+    "tokensOut": "出力トークン",
+    "step": "ステップ",
+    "speedCaption": "1 秒あたりの受信トークン",
+    "modelInput": "モデルへ送った内容",
+    "windowUsage": "{{used}} / {{window}} トークン · {{percent}}",
+    "openHistory": "履歴で開く",
+    "empty": "このインスタンスで実行中のものはありません",
+    "emptyHint": "エージェントがモデルを呼び出すと、そのストリームがここに表示されます。",
+    "last": "最後のリクエスト: {{agent}} · ステップ {{step}} · {{time}} · {{title}}",
+    "error": "ライブストリームを利用できません。再接続中…"
+  },
+  "categories": {
+    "system": "システム",
+    "tools": "ツール定義",
+    "context": "注入されたコンテキスト",
+    "messages": "メッセージ",
+    "results": "ツールの結果",
+    "images": "画像"
+  },
+  "pieces": {
+    "memories": "エージェントのメモリ",
+    "roster": "ルームのメンバー",
+    "projects": "プロジェクト",
+    "projectThread": "スレッドのプロジェクト",
+    "computer": "エージェントのコンピュータ",
+    "mcpUnreachable": "到達不能な MCP サーバー",
+    "skills": "利用可能なスキル"
+  },
+  "titles": {
+    "system": "システムプロンプト · {{agent}}",
+    "tools_one": "{{total}} 個のツールを宣言",
+    "tools_other": "{{total}} 個のツールを宣言",
+    "user": "人間からのメッセージ",
+    "agent": "エージェントからのメッセージ",
+    "response": "エージェントの応答",
+    "request": "リクエスト {{index}} → {{model}}",
+    "think": "推論",
+    "call": "{{tool}} の呼び出し",
+    "authAllow": "許可 · {{tool}}",
+    "authAsk": "確認 · {{tool}}",
+    "authDeny": "拒否 · {{tool}}",
+    "result": "{{tool}} · {{status}}",
+    "image": "画像 · {{mediaType}}",
+    "error": "エラー"
+  },
+  "statuses": {
+    "pending": "待機中",
+    "running": "実行中",
+    "done": "完了",
+    "error": "失敗",
+    "denied": "拒否"
+  },
+  "sources": {
+    "felis": "felis",
+    "model": "モデル",
+    "authorize": "authorize()"
+  },
+  "problems": {
+    "largeResult": "大きな結果：{{tokens}} トークンが一度に追加されました。",
+    "nearLimit": "コンテキストがウィンドウの 90 % を超えて送信されました。",
+    "authDenied": "authorize() により操作が拒否されました。",
+    "toolError": "ツールが失敗したか拒否されました。",
+    "error": "このターンでエラーが報告されました。",
+    "requestError": "モデル呼び出しに失敗しました：{{detail}}"
+  },
+  "timeline": {
+    "contextNow": "現在のコンテキスト",
+    "contextAt": "#{{index}} のコンテキスト",
+    "windowLine": "{{tokens}} ウィンドウ",
+    "compactLine": "90 % 自動要約",
+    "prev": "前のエントリ",
+    "next": "次のエントリ",
+    "present": "現在に戻る",
+    "position": "#{{index}} · {{time}}",
+    "columnTitle": "#{{index}} {{type}} · {{title}}",
+    "totals": {
+      "entries_one": "{{entries}} 件のエントリ",
+      "entries_other": "{{entries}} 件のエントリ",
+      "requests_one": "{{requests}} 件のリクエスト",
+      "requests_other": "{{requests}} 件のリクエスト",
+      "tokensSent": "合計 {{tokens}} トークンを送信",
+      "duration": "時間 {{duration}}"
+    }
+  },
+  "filters": {
+    "search": "絞り込み",
+    "all": "すべて",
+    "problems": "問題 · {{problems}}"
+  },
+  "list": {
+    "columns": {
+      "type": "種別",
+      "entry": "エントリ",
+      "source": "出どころ",
+      "tokens": "トークン",
+      "context": "コンテキスト",
+      "duration": "時間",
+      "cascade": "ウォーターフォール"
+    },
+    "number": "#",
+    "empty": "このフィルターのエントリはありません",
+    "returnTo": "▲ #{{index}} に戻る · それ以降のエントリはまだありませんでした",
+    "select": "エントリ #{{index}} を選択"
+  },
+  "detail": {
+    "tabs": {
+      "content": "内容",
+      "context": "その時点のコンテキスト",
+      "raw": "生データ"
+    },
+    "time": "時刻",
+    "tokens": "トークン",
+    "inputOutput": "入力 → 出力",
+    "duration": "時間",
+    "contextAfter": "その後のコンテキスト",
+    "empty": "このエントリに内容はありません。",
+    "content": "内容",
+    "arguments": "引数",
+    "decision": "判断",
+    "data": "データ",
+    "composition": "モデルに送るもの · {{tokens}} トークン、うち {{cached}} はキャッシュ",
+    "thinkNote": "推論はモデルに返されません：ウィンドウには数えられません。",
+    "alive_one": "その時点のウィンドウ · {{pieces}} 個の断片、送信順",
+    "alive_other": "その時点のウィンドウ · {{pieces}} 個の断片、送信順",
+    "aliveEmpty": "その時点のウィンドウは空です。"
+  },
+  "export": {
+    "title": "会話を書き出す",
+    "text": "テキスト",
+    "json": "JSON",
+    "all": "すべて",
+    "upTo": "#{{index}} まで",
+    "hint": "各エントリの完全な内容。秘密は決して含まれず、参照だけです。",
+    "copy": "コピー",
+    "download": ".{{format}} をダウンロード",
+    "copied": "クリップボードにコピーしました",
+    "copyFailed": "クリップボードが書き込みを拒否しました。テキストを選択して手動でコピーしてください。",
+    "downloaded": "ダウンロードしました",
+    "fileTitle": "felis devtools · export",
+    "conversation": "会話：{{title}}（{{channel}}）",
+    "channelNone": "ルームなし",
+    "agent": "エージェント：{{agents}} · {{models}}（{{providers}} 経由）· ウィンドウ {{window}} トークン",
+    "version": "felis {{version}} · {{date}} に書き出し",
+    "entries": "エントリ：{{count}}",
+    "entriesUpTo": "エントリ：{{count}}（#{{index}} まで）",
+    "secrets": "秘密は {{vault:…}} に置換済み",
+    "tokensAdded": "+{{tokens}} tok",
+    "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
+    "context": "ctx {{tokens}} ({{percent}})",
+    "prefixHash": "プレフィックス {{hash}}",
+    "contextInSystem": "SYSTEM に含まれるサブブロック（二重送信なし）"
+  }
+}

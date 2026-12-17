@@ -10,7 +10,8 @@
     "account": "Getting your account ready",
     "downloading": "Downloading Felis · {{done}} of {{total}} MB",
     "downloadingNoSize": "Downloading Felis · {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "Your agents, your instance, on this computer.",
@@ -142,5 +143,10 @@
     "unreachable": "Panel unavailable",
     "unreachableHint": "{{host}} is not answering, or its Felis is too old. Your agents keep working if the server runs.",
     "retry": "Try again"
+  },
+  "integration": {
+    "done": "Felis is installed: it is in the applications menu with its icon.",
+    "failed": "Felis could not install itself in the applications menu. Try again from the banner or check the app’s log.",
+    "comment": "Your proactive AI agents, on your computer or your server"
   }
 }

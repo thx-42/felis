@@ -14,6 +14,11 @@
     "refusalPlaceholder": "Or explain why you refuse…",
     "send": "Send",
     "uploading": "Uploading the file…",
+    "steerHint": {
+      "now": "Your message will steer the agent at its next step ·",
+      "later": "Your message will be read when its task is done ·"
+    },
+    "steerSettings": "Change in Settings",
     "attach": "Attach a file",
     "attachTitle": "Attach a file (20 MB max)",
     "skipHint": "A question is waiting. Press Escape to skip it: the agent will know.",
@@ -240,6 +245,10 @@
       "scroll": "Scrolling",
       "type": "Typing",
       "key": "Pressing keys"
+    },
+    "web": {
+      "searched": "Searches the web: {{text}}",
+      "read": "Reads the page: {{text}}"
     }
   },
   "cardView": {
@@ -286,6 +295,7 @@
     "goal": "A goal: the agent works until it is reached",
     "usage": "The agent’s quotas and tokens (seen by you only)",
     "stats": "This thread’s figures (seen by you only)",
+    "devtools": "Inspect this conversation: context, tools, requests",
     "clear": "Start over in a new session",
     "sessions": "Search the sessions",
     "summary": "Summarize this session",
@@ -323,6 +333,98 @@
     "creating": "Creating…",
     "created": "Project created.",
     "open": "Open the project"
+  },
+  "workspaceCard": {
+    "title": "Create a workspace?",
+    "pitch": "A workspace is a shared place: rooms, tasks, other agents and, if you like, people close to you. Your personal agent stays yours wherever you are.",
+    "tour": {
+      "label": "What a workspace holds",
+      "agents": {
+        "tab": "Agents",
+        "title": "Agents, each with a craft",
+        "text": "Instead of one agent doing everything, a team of specialists.",
+        "p1": "Project, research, finance, code…",
+        "p2": "Each with its own tools, memory and computer",
+        "p3": "They keep going while you are away"
+      },
+      "rooms": {
+        "tab": "Rooms",
+        "title": "Rooms where your agents work together",
+        "text": "Your agents talk to each other and hand work over, each in its role.",
+        "p1": "One room per topic: a project, a client, home…",
+        "p2": "Mention them and they answer each other",
+        "p3": "The history stays shared"
+      },
+      "tasks": {
+        "tab": "Tasks",
+        "title": "A shared task board",
+        "text": "Give each task to the right agent and follow where it stands.",
+        "p1": "Give a task to an agent and it moves it forward",
+        "p2": "To do, in progress, done: you see where each one is",
+        "p3": "Sub-steps for big tasks"
+      },
+      "team": {
+        "tab": "Team",
+        "title": "A well-organised team",
+        "text": "You choose who leads whom and what each one may do.",
+        "p1": "A chief agent who shares out the work",
+        "p2": "Colleagues or family too, if you like",
+        "p3": "Your personal agent stays yours"
+      }
+    },
+    "demo": {
+      "you": "You",
+      "time": "6:25 PM",
+      "room": "general",
+      "workspace": "Moon Studio",
+      "group": "Product",
+      "todo": "To do",
+      "doing": "In progress",
+      "ask": "we launch the site on Monday, what's left?",
+      "memory": "The site launches on Monday 4 January.",
+      "answer": "The <b>home page</b> and the visuals are left.",
+      "handoff": ", is the competitor study ready?",
+      "reply": "Yes: <b>3 competitors</b> analysed, the summary is on the board.",
+      "tasks": {
+        "followUp": "Follow up with the Dupont client",
+        "quote": "Quote for Atelier Mira",
+        "homepage": "Launch home page",
+        "research": "Competitor study"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "Project assistant"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "Research and monitoring"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "Finance and invoices"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "Developer"
+        }
+      }
+    },
+    "create": "Create a workspace",
+    "decline": "Not now",
+    "formTitle": "Your workspace",
+    "purpose": "What for?",
+    "purposes": {
+      "home": "Home",
+      "work": "Work",
+      "personal": "Personal project",
+      "association": "Association"
+    },
+    "submit": "Create {{name}}",
+    "creating": "Creating…",
+    "created": "Workspace “{{name}}” created",
+    "declined": "No workspace for now",
+    "open": "Open"
   },
   "chips": {
     "remove": "Remove “{{label}}”"
@@ -370,5 +472,36 @@
     "creating": "Creating…",
     "created": "Agent @{{handle}} created.",
     "reroll": "Roll another cat"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Profile",
+      "account-security": "Security",
+      "account-preferences": "Preferences",
+      "account-providers": "Providers",
+      "account-sensors": "Sensors",
+      "account-machines": "Server and machines",
+      "account-mac": "This computer",
+      "account-voice": "Voice",
+      "account-updates": "Updates",
+      "workspace-general": "General",
+      "workspace-members": "Members",
+      "workspace-roles": "Roles",
+      "workspace-providers": "Providers",
+      "workspace-computers": "Computers",
+      "workspace-mcp": "Tools (MCP)",
+      "workspace-sensors": "Sensors",
+      "workspace-resources": "Resources",
+      "workspace-workflows": "Workflows",
+      "workspace-library": "Library",
+      "workspace-artifacts": "Artifacts",
+      "workspace-projects": "Projects",
+      "workspace-agent-talks": "Exchanges between agents"
+    },
+    "account": "Account settings",
+    "workspaceSettings": "{{workspace}} settings",
+    "in": "in:",
+    "noWorkspace": "Create a workspace first.",
+    "open": "Open {{name}}"
   }
 }

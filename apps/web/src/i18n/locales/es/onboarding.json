@@ -3,38 +3,11 @@
     "step": "Paso {{step}} de 4"
   },
   "workspace": {
-    "title": "¿Un workspace?",
     "localeLabel": "Idioma",
     "timezoneLabel": "Zona horaria",
     "nameLabel": "Nombre del espacio de trabajo",
     "createFailed": "No se pudo crear.",
-    "creating": "Creando…",
-    "intro": "Un workspace es un lugar aparte: sus salas, sus agentes, sus tareas y su biblioteca. Uno para casa, otro para el trabajo, uno por proyecto…",
-    "create": "Crear el workspace",
-    "later": "Saltar por ahora",
-    "photo": "Foto del workspace",
-    "benefits": {
-      "team": {
-        "title": "Trabajar en equipo",
-        "text": "Las personas y los agentes de un workspace comparten sus salas."
-      },
-      "agents": {
-        "title": "Agentes al servicio de todos",
-        "text": "Lo que saben y sus ajustes se quedan en este workspace."
-      },
-      "separate": {
-        "title": "Nada se mezcla",
-        "text": "Cada workspace tiene sus proveedores, secretos y archivos."
-      }
-    },
-    "examples": {
-      "home": "Casa",
-      "work": "Trabajo",
-      "project": "Proyecto"
-    },
-    "start": "Crear un workspace",
-    "back": "Volver",
-    "formTitle": "Tu workspace"
+    "photo": "Foto del workspace"
   },
   "agent": {
     "title": "Un agente nuevo",
@@ -59,10 +32,25 @@
     },
     "cancel": "Cancelar"
   },
-  "arrival": {
-    "label": "Siguientes pasos",
-    "text": "<strong>Siguientes pasos:</strong> <link>añade un passkey en tu teléfono</link> para que no pierdas nunca el acceso.",
-    "dismiss": "Cerrar"
+  "tour": {
+    "label": "Visita",
+    "replay": "Ver la visita de nuevo",
+    "quit": "Salir de la visita",
+    "start": "Vamos",
+    "later": "Más tarde",
+    "next": "Siguiente",
+    "back": "Atrás",
+    "done": "Terminar",
+    "intro": "¿Te doy un paseo? Un minuto, y puedes parar cuando quieras.",
+    "dm": "Esta es nuestra conversación privada. Aquí solo trabajo para ti, y recuerdo lo que me dices.",
+    "workspace": "Este es {{workspace}}, tu workspace. Entras con un clic.",
+    "add-workspace": "Cuando quieras trabajar con más gente, crea un workspace aquí. O pídemelo.",
+    "rooms": "Salones: ahí se habla entre varios, humanos y agentes. Menciona a un agente con @ para que se encargue.",
+    "tools": "Da un objetivo: los agentes lo dividen en tareas y avanzan solos. La agenda y la biblioteca guardan el resto.",
+    "team": "El equipo: crea más agentes, dales roles y un jefe.",
+    "workspace-settings": "Los ajustes: proveedores de IA, ordenadores para tus agentes, herramientas, sensores.",
+    "account": "Tus ajustes: proveedores de IA, ordenadores para tus agentes, herramientas.",
+    "composer": "Y para todo lo demás, pregúntame: me sé Felis de memoria y te llevo al sitio correcto."
   },
   "providers": {
     "title": "Proveedores",

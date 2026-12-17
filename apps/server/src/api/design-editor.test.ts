@@ -79,7 +79,7 @@ async function design(chosen = files) {
       text: "Je te fais les écrans.",
       tool: {
         name: "begin_artifact",
-        input: { title: "Visas", kind: "design", plan: "Deux écrans." },
+        input: { title: "Visas", kind: "design" },
       },
     },
     {

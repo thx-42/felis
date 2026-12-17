@@ -88,6 +88,10 @@ export function activityText(agents: readonly ActiveAgent[]): string {
   return i18n.t("chat:activity.line", { parts: parts.join(" · ") });
 }
 
+/** An extension of the input: same width, its top corners, joined to its border. */
+const strip =
+  "-mb-1 flex items-center gap-2.5 rounded-t-lg border border-b-0 border-line-2 bg-raised px-3 py-1.5 text-[13px]";
+
 function nameOf(member: SidebarMember | undefined, fallback: string): string {
   return member?.displayName ?? fallback;
 }
@@ -111,8 +115,8 @@ function WaitingLine({
     ),
   );
   return (
-    <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2 px-6 pb-1 text-xs text-warn">
-      <span className="min-w-0 truncate">
+    <div data-strip className={`${strip} text-warn`}>
+      <span className="min-w-0 flex-1">
         {t("activity.waiting", {
           count: runs.length,
           names: names.join(", "),
@@ -120,7 +124,8 @@ function WaitingLine({
       </span>
       <Button
         variant="ghost"
-        className="ml-auto min-h-0 px-2 py-0 text-xs text-danger"
+        size="sm"
+        className="flex-none text-danger"
         onClick={() => {
           for (const run of runs) void onCancel(run.id);
         }}
@@ -146,9 +151,7 @@ function RunCat({
       size={16}
       writing={run.doing === "writing"}
       mood={mood}
-      {...(member?.appearance === undefined
-        ? {}
-        : { appearance: member.appearance })}
+      appearance={member?.appearance}
     />
   );
 }
@@ -194,17 +197,15 @@ export function ActivityLine({
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-[808px] flex-none items-center gap-2.5 px-6 pb-1 text-[13px]">
+    <div data-strip className={strip}>
+      <PixLoader />
       <span className="flex flex-none -space-x-1" aria-hidden="true">
         {active.map((run) => (
           <RunCat key={run.id} run={run} member={byId.get(run.agentMemberId)} />
         ))}
       </span>
-      <span className="flex min-w-0 flex-1 items-center gap-2.5 rounded-full border border-line bg-surface py-1.5 pl-3 pr-3.5">
-        <PixLoader />
-        <span className="shimmer min-w-0 font-medium">
-          {activityText(agents)}
-        </span>
+      <span className="shimmer min-w-0 flex-1 font-medium">
+        {activityText(agents)}
       </span>
       <Button
         variant="ghost"

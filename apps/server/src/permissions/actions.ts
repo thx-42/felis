@@ -5,6 +5,8 @@ export type AgentAction =
   | "mcp.propose"
   | "project.propose"
   | "ui.show"
+  | "place.show"
+  | "workspace.propose"
   | "user.ask"
   | "skill.read"
   | "skill.write"
@@ -50,6 +52,9 @@ export type AgentAction =
   /** Talks, settles, hands out and hands back within a goal it works on. */
   | "goal.work"
   | "secret.list"
+  /** Searches the web or reads a public page, from the server (D-275). */
+  | "web.search"
+  | "web.fetch"
   | "project.read"
   | "project.write"
   | "project.exec"

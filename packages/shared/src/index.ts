@@ -28,6 +28,7 @@ export * from "./mcp.ts";
 export * from "./mcp-api.ts";
 export * from "./org.ts";
 export * from "./panel.ts";
+export * from "./place.ts";
 export * from "./presence.ts";
 export * from "./project.ts";
 export * from "./project-activity.ts";
@@ -54,9 +55,11 @@ export * from "./subscription.ts";
 export * from "./tool.ts";
 export * from "./update.ts";
 export * from "./vm.ts";
+export * from "./web-search.ts";
 export * from "./workflow.ts";
 export * from "./workflow-api.ts";
 export * from "./workspace.ts";
+export * from "./workspace-card.ts";
 
 export const healthSchema = z.object({
   status: z.literal("ok"),
@@ -65,6 +68,8 @@ export const healthSchema = z.object({
 
 export type Health = z.infer<typeof healthSchema>;
 export * from "./desktop.ts";
+export * from "./devtools.ts";
+export * from "./devtools-live.ts";
 export * from "./grapheme.ts";
 export * from "./host-screen.ts";
 export * from "./memory.ts";

@@ -14,6 +14,11 @@
     "refusalPlaceholder": "または拒否する理由を説明…",
     "send": "送信",
     "uploading": "ファイルをアップロード中…",
+    "steerHint": {
+      "now": "メッセージは次のステップからエージェントに反映されます ·",
+      "later": "メッセージはタスク完了後に読まれます ·"
+    },
+    "steerSettings": "設定で変更",
     "attach": "ファイルを添付",
     "attachTitle": "ファイルを添付（最大20 MB）",
     "skipHint": "質問が届いています。Escapeキーでスキップできます。エージェントに伝わります。",
@@ -240,6 +245,10 @@
       "scroll": "スクロール",
       "type": "テキストを入力",
       "key": "キーを押す"
+    },
+    "web": {
+      "searched": "ウェブを検索：{{text}}",
+      "read": "ページを読む：{{text}}"
     }
   },
   "cardView": {
@@ -286,6 +295,7 @@
     "goal": "ゴールを設定。達成するまでエージェントが作業します",
     "usage": "エージェントのクォータとトークン（あなただけに表示）",
     "stats": "このスレッドの数値（あなただけに表示）",
+    "devtools": "この会話を調べる：コンテキスト、ツール、リクエスト",
     "clear": "新しいセッションでやり直す",
     "sessions": "セッションを検索",
     "summary": "このセッションを要約",
@@ -323,6 +333,98 @@
     "creating": "作成しています…",
     "created": "プロジェクトを作成しました。",
     "open": "プロジェクトを開く"
+  },
+  "workspaceCard": {
+    "title": "ワークスペースを作成しますか？",
+    "pitch": "ワークスペースはみんなの場所です。部屋、タスク、ほかのエージェント、そして必要なら身近な人も。あなたのパーソナルエージェントは、どこにいてもあなたのものです。",
+    "tour": {
+      "label": "ワークスペースでできること",
+      "agents": {
+        "tab": "エージェント",
+        "title": "それぞれ専門を持つエージェント",
+        "text": "何でもこなす一人のエージェントではなく、専門家のチーム。",
+        "p1": "プロジェクト、調査、経理、コード…",
+        "p2": "それぞれ専用のツール、記憶、コンピューター",
+        "p3": "あなたがいない間も作業を進めます"
+      },
+      "rooms": {
+        "tab": "ルーム",
+        "title": "エージェントが一緒に働くルーム",
+        "text": "エージェント同士が話し合い、役割に応じて仕事を引き継ぎます。",
+        "p1": "話題ごとにルーム：プロジェクト、顧客、家庭…",
+        "p2": "メンションすると互いに応答します",
+        "p3": "履歴は共有されたまま"
+      },
+      "tasks": {
+        "tab": "タスク",
+        "title": "共有のタスクボード",
+        "text": "各タスクを適したエージェントに任せ、進み具合を追えます。",
+        "p1": "エージェントにタスクを任せれば進めてくれます",
+        "p2": "未着手・進行中・完了：誰がどこまで進んだか一目で",
+        "p3": "大きなタスクにはサブステップ"
+      },
+      "team": {
+        "tab": "チーム",
+        "title": "よく整ったチーム",
+        "text": "誰が誰を率いるか、それぞれに何を許すかを決められます。",
+        "p1": "仕事を割り振るリーダーのエージェント",
+        "p2": "必要なら同僚や家族も",
+        "p3": "パーソナルエージェントはあなたのまま"
+      }
+    },
+    "demo": {
+      "you": "あなた",
+      "time": "18:25",
+      "room": "一般",
+      "workspace": "スタジオ・ルナ",
+      "group": "プロダクト",
+      "todo": "未着手",
+      "doing": "進行中",
+      "ask": "月曜にサイトを公開するけど、残りは？",
+      "memory": "サイトは1月4日（月）に公開。",
+      "answer": "残りは<b>トップページ</b>とビジュアルです。",
+      "handoff": "、競合調査はできた？",
+      "reply": "はい：<b>競合3社</b>を分析し、要約はボードにあります。",
+      "tasks": {
+        "followUp": "デュポン様に再連絡",
+        "quote": "アトリエ・ミラの見積もり",
+        "homepage": "公開用トップページ",
+        "research": "競合調査"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "プロジェクトアシスタント"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "調査とウォッチ"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "経理と請求書"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "開発者"
+        }
+      }
+    },
+    "create": "ワークスペースを作成",
+    "decline": "今はしない",
+    "formTitle": "あなたのワークスペース",
+    "purpose": "何に使いますか？",
+    "purposes": {
+      "home": "自宅",
+      "work": "仕事",
+      "personal": "個人プロジェクト",
+      "association": "団体"
+    },
+    "submit": "{{name}}を作成",
+    "creating": "作成中…",
+    "created": "ワークスペース「{{name}}」を作成しました",
+    "declined": "今はワークスペースを作りません",
+    "open": "開く"
   },
   "chips": {
     "remove": "「{{label}}」を削除"
@@ -370,5 +472,36 @@
     "creating": "作成中…",
     "created": "エージェント @{{handle}} を作成しました。",
     "reroll": "別の猫に変える"
+  },
+  "place": {
+    "names": {
+      "account-profile": "プロフィール",
+      "account-security": "セキュリティ",
+      "account-preferences": "環境設定",
+      "account-providers": "プロバイダー",
+      "account-sensors": "センサー",
+      "account-machines": "サーバーとマシン",
+      "account-mac": "このコンピューター",
+      "account-voice": "音声",
+      "account-updates": "アップデート",
+      "workspace-general": "一般",
+      "workspace-members": "メンバー",
+      "workspace-roles": "ロール",
+      "workspace-providers": "プロバイダー",
+      "workspace-computers": "コンピューター",
+      "workspace-mcp": "ツール（MCP）",
+      "workspace-sensors": "センサー",
+      "workspace-resources": "リソース",
+      "workspace-workflows": "ワークフロー",
+      "workspace-library": "ライブラリ",
+      "workspace-artifacts": "アーティファクト",
+      "workspace-projects": "プロジェクト",
+      "workspace-agent-talks": "エージェント間のやり取り"
+    },
+    "account": "アカウントの設定",
+    "workspaceSettings": "{{workspace}}の設定",
+    "in": "ワークスペース：",
+    "noWorkspace": "まずワークスペースを作成してください。",
+    "open": "{{name}} を開く"
   }
 }

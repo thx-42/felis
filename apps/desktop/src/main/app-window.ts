@@ -1,7 +1,15 @@
 import { join } from "node:path";
-import { BaseWindow, ipcMain, Menu, session, WebContentsView } from "electron";
+import {
+  BaseWindow,
+  ipcMain,
+  type Menu,
+  session,
+  WebContentsView,
+} from "electron";
 import { z } from "zod";
+import { t } from "../i18n.ts";
 import { guardNavigation, prepareSession } from "./instance-session.ts";
+import { linuxIcon } from "./linux-desktop.ts";
 import { stripDragChannels } from "./strip-status.ts";
 
 const pointSchema = z.object({ x: z.number(), y: z.number() });
@@ -22,6 +30,7 @@ const preload = (name: string) => join(appFolder, "dist", `${name}.cjs`);
  */
 export class AppWindow {
   readonly window: BaseWindow;
+  popup: Menu | undefined;
   readonly strip: WebContentsView;
   readonly instance: WebContentsView;
   launcher: WebContentsView | undefined;
@@ -33,7 +42,14 @@ export class AppWindow {
       minWidth: 760,
       minHeight: 520,
       show: false,
-      frame: !linux,
+      ...(linux
+        ? {
+            icon: linuxIcon,
+            frame: false,
+            titleBarStyle: "hidden" as const,
+            autoHideMenuBar: true,
+          }
+        : {}),
       ...(process.platform === "darwin"
         ? {
             titleBarStyle: "hiddenInset" as const,
@@ -42,6 +58,10 @@ export class AppWindow {
         : {}),
       backgroundColor: "#0b0b0d",
     });
+    if (linux) {
+      this.window.setMenu(null);
+      this.window.setMenuBarVisibility(false);
+    }
     prepareSession(session.fromPartition(partition));
     this.strip = new WebContentsView({
       webPreferences: {
@@ -63,7 +83,15 @@ export class AppWindow {
     guardNavigation(this.strip.webContents);
     this.window.contentView.addChildView(this.instance);
     this.window.contentView.addChildView(this.strip);
-    void this.strip.webContents.loadFile(page("strip"));
+    const query: Record<string, string> = linux
+      ? {
+          menu: t("titlebar.menu"),
+          minimize: t("titlebar.minimize"),
+          zoom: t("titlebar.zoom"),
+          close: t("menu.close"),
+        }
+      : {};
+    void this.strip.webContents.loadFile(page("strip"), { query });
     this.window.on("resize", () => this.layout());
     this.layout();
     this.#followStrip();
@@ -82,7 +110,7 @@ export class AppWindow {
       });
       ipcMain.on(stripDragChannels.menu, (event) => {
         if (fromStrip(event))
-          Menu.getApplicationMenu()?.popup({
+          this.popup?.popup({
             window: this.window,
             x: 4,
             y: stripHeight,

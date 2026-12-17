@@ -20,10 +20,11 @@ import {
   workspace,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { gatewayOfThread } from "../gateway/thread-context.ts";
+import { gatewayOfThread, gatewayPromptOf } from "../gateway/thread-context.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import type { JoinedImage } from "./images.ts";
+import { attachContext, formatStamp } from "./prompt-context.ts";
 import { requestNote } from "./request-note.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
@@ -72,7 +73,7 @@ export function instructions(
   /** What this run should know, such as servers it cannot reach. */
   note?: string,
 ): string {
-  const { workspace: space, channel: room, thread: topic } = context;
+  const { workspace: space, channel: room } = context;
   const members = [...handles]
     .filter(([id]) => present.includes(id))
     .map(([, entry]) => entry)
@@ -97,9 +98,6 @@ export function instructions(
     }),
     translate(locale, "runs:prompt.conversation", {
       place,
-      thread: topic.isMain
-        ? ""
-        : translate(locale, "runs:prompt.thread", { title: topic.title }),
       members,
     }),
     context.about &&
@@ -108,14 +106,9 @@ export function instructions(
         slug: context.about.slug,
       }),
     translate(locale, "runs:prompt.handles"),
+    translate(locale, "runs:prompt.contextBlock"),
     translate(locale, "runs:prompt.narration"),
-    context.gateway &&
-      translate(locale, "gateway:prompt.gatewayContext", {
-        network: context.gateway.network,
-        connectionName: context.gateway.connectionName,
-        origin: process.env.FELIS_ORIGIN || "http://localhost:8787",
-        workspaceId: space.id,
-      }),
+    gatewayPromptOf(context.gateway, locale, space.id),
     !context.gateway && toolGuide(file, locale),
     skillCatalog(skills, locale),
     note,
@@ -138,6 +131,38 @@ export type TranscriptLine = {
   images?: JoinedImage[] | undefined;
 };
 
+type ThreadRow = ReturnType<typeof contextMessages>[number];
+
+/**
+ * Places messages that were held until a run finished after that run's own
+ * messages, so the next turn reads them in the order they were actually seen.
+ */
+function orderedForModel(rows: ThreadRow[]): ThreadRow[] {
+  const lastOfRun = new Map<string, ThreadRow>();
+  for (const row of rows) {
+    if (row.runId) lastOfRun.set(row.runId, row);
+  }
+  const deferred = new Map<string, ThreadRow[]>();
+  const kept: ThreadRow[] = [];
+  for (const row of rows) {
+    const anchor = row.duringRunId ? lastOfRun.get(row.duringRunId) : undefined;
+    const afterAnchor =
+      anchor !== undefined &&
+      (row.delivery === "later" ||
+        (row.deliveredAt !== null &&
+          row.deliveredAt.getTime() >= anchor.createdAt.getTime()));
+    if (afterAnchor) {
+      const list = deferred.get(anchor.id) ?? [];
+      list.push(row);
+      deferred.set(anchor.id, list);
+    } else {
+      kept.push(row);
+    }
+  }
+  if (deferred.size === 0) return kept;
+  return kept.flatMap((row) => [row, ...(deferred.get(row.id) ?? [])]);
+}
+
 /** The thread as the agent sees it, without the messages of this run. */
 export function transcript(
   db: Database,
@@ -151,6 +176,7 @@ export function transcript(
   },
   handles: Handles,
   locale: Locale,
+  timezone = "UTC",
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
   const rows = contextMessages(db, threadId);
@@ -159,42 +185,40 @@ export function transcript(
     handles.get(memberId)?.handle ??
     translate(locale, "runs:prompt.unknownAuthor");
   // What came during this run reaches it through its steps, or after it.
-  return rows
-    .filter((row) => row.runId !== runId && row.duringRunId !== runId)
-    .map((row) => {
-      const card = readCard(row.card);
-      if (row.authorMemberId === agentMemberId) {
-        const content = [
-          row.bodyMd,
-          ...(card ? [cardAsText(card, locale)] : []),
-        ]
-          .filter(Boolean)
-          .join("\n\n");
-        return { id: row.id, role: "assistant", content };
-      }
-      const note = requestNote(row.bodyMd, locale);
-      const said = translate(locale, "runs:prompt.message", {
-        author: authorOf(row.authorMemberId),
-        body: row.bodyMd,
+  return orderedForModel(
+    rows.filter((row) => row.runId !== runId && row.duringRunId !== runId),
+  ).map((row) => {
+    const card = readCard(row.card);
+    if (row.authorMemberId === agentMemberId) {
+      const content = [row.bodyMd, ...(card ? [cardAsText(card, locale)] : [])]
+        .filter(Boolean)
+        .join("\n\n");
+      return { id: row.id, role: "assistant", content };
+    }
+    const note = requestNote(row.bodyMd, locale);
+    const stamp = formatStamp(row.createdAt, locale, timezone);
+    const said = `[${stamp}] ${translate(locale, "runs:prompt.message", {
+      author: authorOf(row.authorMemberId),
+      body: row.bodyMd,
+    })}`;
+    // A goal another agent suggests: it is on the card, not in the words.
+    const goal = card?.kind === "goal" && cardAsText(card, locale);
+    const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
+    const reply =
+      answered &&
+      translate(locale, "runs:prompt.replyTo", {
+        author: authorOf(answered.authorMemberId),
+        excerpt: excerpt(answered.bodyMd),
       });
-      // A goal another agent suggests: it is on the card, not in the words.
-      const goal = card?.kind === "goal" && cardAsText(card, locale);
-      const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
-      const reply =
-        answered &&
-        translate(locale, "runs:prompt.replyTo", {
-          author: authorOf(answered.authorMemberId),
-          excerpt: excerpt(answered.bodyMd),
-        });
-      return {
-        id: row.id,
-        role: "user",
-        content: [reply, said, goal, input.extras?.get(row.id), note]
-          .filter(Boolean)
-          .join("\n\n"),
-        images: input.images?.get(row.id),
-      };
-    });
+    return {
+      id: row.id,
+      role: "user",
+      content: [reply, said, goal, input.extras?.get(row.id), note]
+        .filter(Boolean)
+        .join("\n\n"),
+      images: input.images?.get(row.id),
+    };
+  });
 }
 
 function history(
@@ -202,8 +226,9 @@ function history(
   input: Parameters<typeof transcript>[1],
   handles: Handles,
   locale: Locale,
+  timezone: string,
 ): ModelMessage[] {
-  return transcript(db, input, handles, locale).map(
+  return transcript(db, input, handles, locale, timezone).map(
     ({ role, content, images }): ModelMessage =>
       role === "user" && images && images.length > 0
         ? {
@@ -243,20 +268,30 @@ export function buildPrompt(
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
   const locale = toLocale(context.workspace.locale);
-  const messages = history(db, input, handles, locale);
+  const messages = history(
+    db,
+    input,
+    handles,
+    locale,
+    context.workspace.timezone,
+  );
   const last = messages.at(-1);
+  if (input.steps.length === 0) {
+    if (!last) {
+      messages.push({
+        role: "user",
+        content: openingLine(input.file, locale),
+      });
+    } else if (last.role === "assistant") {
+      messages.push({
+        role: "user",
+        content: translate(locale, "runs:prompt.resume"),
+      });
+    }
+  }
+  attachContext(messages, input.note);
   if (input.steps.length > 0) {
     messages.push(...input.steps);
-  } else if (!last) {
-    messages.push({
-      role: "user",
-      content: openingLine(input.file, locale),
-    });
-  } else if (last.role === "assistant") {
-    messages.push({
-      role: "user",
-      content: translate(locale, "runs:prompt.resume"),
-    });
   }
   return {
     instructions: instructions(
@@ -265,7 +300,6 @@ export function buildPrompt(
       handles,
       input.skills ?? [],
       allowedIn(db, input.threadId, [...handles.keys()]),
-      input.note,
     ),
     messages,
   };

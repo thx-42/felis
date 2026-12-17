@@ -1,6 +1,8 @@
+import type { Locale } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { gatewayChat, gatewayConnection } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
 
 export type GatewayThreadContext = {
   connectionId: string;
@@ -28,4 +30,19 @@ export function gatewayOfThread(
     )
     .where(eq(gatewayChat.threadId, threadId))
     .get();
+}
+
+/** What the agent is told about replying through a messaging platform. */
+export function gatewayPromptOf(
+  gateway: GatewayThreadContext | undefined,
+  locale: Locale,
+  workspaceId: string,
+): string | undefined {
+  if (!gateway) return undefined;
+  return translate(locale, "gateway:prompt.gatewayContext", {
+    network: gateway.network,
+    connectionName: gateway.connectionName,
+    origin: process.env.FELIS_ORIGIN || "http://localhost:8787",
+    workspaceId,
+  });
 }

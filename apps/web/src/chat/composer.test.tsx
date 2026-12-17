@@ -82,7 +82,7 @@ test("a message leaves at once with the message it answers", async () => {
   expect(sent).toEqual([
     {
       body: "Et le budget ?",
-      options: { replyToId: "m1", delivery: "later" },
+      options: { replyToId: "m1", delivery: "now" },
     },
   ]);
   expect(replies).toEqual([undefined]);

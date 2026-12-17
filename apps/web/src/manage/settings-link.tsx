@@ -24,6 +24,7 @@ export function WorkspaceSettingsButton({
     <Link
       to="/w/$workspaceId/settings"
       params={{ workspaceId }}
+      data-tour="workspace-settings"
       aria-label={t("workspaceTitle")}
       title={t("workspaceTitle")}
       className={className ?? "icon-btn"}

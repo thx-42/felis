@@ -57,5 +57,19 @@
     "channelWaits": "Tu gardes cette version jusqu’à la prochaine stable"
   },
   "error": "La mise à jour n’a pas pu démarrer. Réessaie dans un instant.",
-  "nightly": "Nightly"
+  "nightly": "Nightly",
+  "development": "Development",
+  "reset": {
+    "button": "Réinitialiser l’instance",
+    "hint": "Efface toutes les données de cette instance nightly pour repartir de zéro.",
+    "title": "Tout effacer et repartir de zéro ?",
+    "warning": "Irréversible : rien de ce qui est effacé ne pourra être récupéré.",
+    "what": "Comptes, workspaces, agents, conversations, fichiers, clés et fournisseurs, ordinateurs des agents et projets : tout est supprimé.",
+    "after": "Felis redémarre ensuite comme au premier lancement.",
+    "cancel": "Annuler",
+    "confirm": "Tout effacer",
+    "confirmIn": "Tout effacer ({{seconds}})",
+    "resetting": "Felis repart de zéro…",
+    "failed": "La réinitialisation n’a pas pu démarrer. Réessaie dans un instant."
+  }
 }

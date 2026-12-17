@@ -34,9 +34,7 @@ export function MemberAvatar({
       size={size}
       writing={writing}
       mood={mood}
-      {...(member?.appearance === undefined
-        ? {}
-        : { appearance: member.appearance })}
+      appearance={member?.appearance}
     />
   );
 }

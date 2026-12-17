@@ -21,7 +21,7 @@ type Pusher = { notifyUser(userId: string, notice: PushNotice): Promise<void> };
 type NoticeDeps = {
   db: Database;
   pusher: Pusher;
-  /** Also sends the notice out through the member's Gateway connection (D-259). */
+  /** Also sends the notice out through the member's Gateway connection (D-285). */
   onNotice?:
     | ((
         workspaceId: string,

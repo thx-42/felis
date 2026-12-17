@@ -24,7 +24,6 @@ const begin = (text?: string, announce?: string): ScriptedStep => ({
     name: "begin_artifact",
     input: {
       title: "Visas",
-      plan: "Un tableau des visas.",
       ...(announce === undefined ? {} : { announce }),
     },
   },
@@ -92,7 +91,7 @@ test("a design also gets the design guide: tokens, tweaks, variants", async () =
       text: "Je te dessine ça.",
       tool: {
         name: "begin_artifact",
-        input: { title: "Kumo", kind: "design", plan: "Deux plans." },
+        input: { title: "Kumo", kind: "design" },
       },
     },
     { text: "Je m'y mets." },
@@ -119,4 +118,14 @@ test("what broke in a human's browser goes to Moka to fix", async () => {
   expect(JSON.stringify(script.current.prompts)).toContain(
     "Globe is not defined",
   );
+});
+
+test("creation mode lifts the 30-step cap of a turn", async () => {
+  const { say, messages } = await inDm();
+  const list: ScriptedStep = { tool: { name: "list_artifacts", input: {} } };
+  const looks = Array.from({ length: 31 }, () => list);
+  await say([...looks, { text: "Fini sans mode." }]);
+  expect(await messages()).toContain("Arrêté après 30 étapes");
+  await say([begin(), ...looks, { text: "Fini en mode création." }]);
+  expect(await messages()).toContain("Fini en mode création.");
 });

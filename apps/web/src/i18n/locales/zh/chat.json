@@ -14,6 +14,11 @@
     "refusalPlaceholder": "或说明你拒绝的理由…",
     "send": "发送",
     "uploading": "正在上传文件…",
+    "steerHint": {
+      "now": "你的消息将在下一步引导智能体 ·",
+      "later": "你的消息将在任务完成后读取 ·"
+    },
+    "steerSettings": "在设置中更改",
     "attach": "附加文件",
     "attachTitle": "附加文件（最大 20 MB）",
     "skipHint": "有一个问题在等待。按 Escape 跳过：智能体将会知道。",
@@ -240,6 +245,10 @@
       "scroll": "滚动",
       "type": "输入文本",
       "key": "按键"
+    },
+    "web": {
+      "searched": "搜索网络：{{text}}",
+      "read": "阅读页面：{{text}}"
     }
   },
   "cardView": {
@@ -286,6 +295,7 @@
     "goal": "设定一个目标：智能体会一直工作到达成为止",
     "usage": "智能体的配额与 token（仅你可见）",
     "stats": "本会话的数据（仅你可见）",
+    "devtools": "分析此会话：上下文、工具、请求",
     "clear": "在新会话中重新开始",
     "sessions": "搜索会话",
     "summary": "总结此会话",
@@ -323,6 +333,98 @@
     "creating": "正在创建…",
     "created": "项目已创建。",
     "open": "打开项目"
+  },
+  "workspaceCard": {
+    "title": "要创建工作区吗？",
+    "pitch": "工作区是多人共享的空间：有房间、任务、其他智能体，如果你愿意，也可以有亲近的人。你的个人智能体无论在哪里都只属于你。",
+    "tour": {
+      "label": "工作区包含什么",
+      "agents": {
+        "tab": "智能体",
+        "title": "各有专长的智能体",
+        "text": "不是一个包揽一切的智能体，而是一支专家团队。",
+        "p1": "项目、调研、财务、代码……",
+        "p2": "各有自己的工具、记忆和电脑",
+        "p3": "你不在时它们也在推进"
+      },
+      "rooms": {
+        "tab": "频道",
+        "title": "智能体协同工作的频道",
+        "text": "你的智能体彼此交流、接力工作，各司其职。",
+        "p1": "一个主题一个频道：项目、客户、家里……",
+        "p2": "提及它们，它们就会互相回应",
+        "p3": "历史记录保持共享"
+      },
+      "tasks": {
+        "tab": "任务",
+        "title": "共享的任务看板",
+        "text": "把每项任务交给合适的智能体，随时查看进展。",
+        "p1": "把任务交给智能体，它会推进",
+        "p2": "待办、进行中、完成：每项进展一目了然",
+        "p3": "大任务可拆成子步骤"
+      },
+      "team": {
+        "tab": "团队",
+        "title": "井井有条的团队",
+        "text": "由你决定谁领导谁、每个成员能做什么。",
+        "p1": "由负责人智能体分配工作",
+        "p2": "如果愿意，也可以加入同事或家人",
+        "p3": "你的个人智能体始终属于你"
+      }
+    },
+    "demo": {
+      "you": "你",
+      "time": "18:25",
+      "room": "综合",
+      "workspace": "月亮工作室",
+      "group": "产品",
+      "todo": "待办",
+      "doing": "进行中",
+      "ask": "我们周一上线网站，还剩什么？",
+      "memory": "网站于 1 月 4 日周一上线。",
+      "answer": "还剩<b>首页</b>和视觉素材。",
+      "handoff": "，竞品调研好了吗？",
+      "reply": "好了：分析了<b>3 个竞品</b>，摘要在看板上。",
+      "tasks": {
+        "followUp": "跟进杜邦客户",
+        "quote": "Mira 工作室的报价",
+        "homepage": "上线首页",
+        "research": "竞品调研"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "项目助理"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "调研与追踪"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "财务与发票"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "开发者"
+        }
+      }
+    },
+    "create": "创建工作区",
+    "decline": "暂时不要",
+    "formTitle": "你的工作区",
+    "purpose": "用来做什么？",
+    "purposes": {
+      "home": "家庭",
+      "work": "工作",
+      "personal": "个人项目",
+      "association": "社团"
+    },
+    "submit": "创建{{name}}",
+    "creating": "创建中…",
+    "created": "已创建工作区「{{name}}」",
+    "declined": "暂时不创建工作区",
+    "open": "打开"
   },
   "chips": {
     "remove": "移除“{{label}}”"
@@ -370,5 +472,36 @@
     "creating": "创建中…",
     "created": "已创建智能体 @{{handle}}。",
     "reroll": "换一只猫"
+  },
+  "place": {
+    "names": {
+      "account-profile": "个人资料",
+      "account-security": "安全",
+      "account-preferences": "偏好设置",
+      "account-providers": "提供商",
+      "account-sensors": "传感器",
+      "account-machines": "服务器与机器",
+      "account-mac": "这台设备",
+      "account-voice": "语音",
+      "account-updates": "更新",
+      "workspace-general": "常规",
+      "workspace-members": "成员",
+      "workspace-roles": "角色",
+      "workspace-providers": "提供商",
+      "workspace-computers": "电脑",
+      "workspace-mcp": "工具（MCP）",
+      "workspace-sensors": "传感器",
+      "workspace-resources": "资源",
+      "workspace-workflows": "工作流",
+      "workspace-library": "资料库",
+      "workspace-artifacts": "制品",
+      "workspace-projects": "项目",
+      "workspace-agent-talks": "智能体之间的交流"
+    },
+    "account": "账户设置",
+    "workspaceSettings": "{{workspace}} 的设置",
+    "in": "工作区：",
+    "noWorkspace": "请先创建一个工作区。",
+    "open": "打开 {{name}}"
   }
 }

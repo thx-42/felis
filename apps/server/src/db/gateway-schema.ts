@@ -22,7 +22,7 @@ const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 const flag = (name: string) =>
   integer(name, { mode: "boolean" }).notNull().default(false);
 
-/** One messaging connection of a workspace (D-259). */
+/** One messaging connection of a workspace (D-285). */
 export const gatewayConnection = sqliteTable(
   "gateway_connection",
   {

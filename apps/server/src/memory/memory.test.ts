@@ -221,3 +221,43 @@ test("one agent never touches another's memory", async () => {
   expect(prompts[1]).toContain("appartient à un autre agent");
   expect(stored()).toHaveLength(1);
 });
+
+test("search_memory matches multi-word synonym queries and accents, and memoryBlock marks complete lists", async () => {
+  const { ws, humanId, mokaId } = await talkingWithMoka();
+  const where = { workspaceId: ws, authorMemberId: humanId };
+  addMemory(server.db, where, {
+    ownerMemberId: null,
+    type: "permanent",
+    confidence: null,
+    pinned: false,
+    text: "Habite à Coulommiers (Seine-et-Marne).",
+    expiresAt: null,
+  });
+  addMemory(server.db, where, {
+    ownerMemberId: null,
+    type: "mentioned",
+    confidence: null,
+    pinned: false,
+    text: "Aime la météo ensoleillée à Nantes.",
+    expiresAt: null,
+  });
+  const synonymHit = memoryTool(
+    { db: server.db, workspaceId: ws, agentMemberId: mokaId, threadId: "" },
+    "search_memory",
+    { query: "ville localisation habite" },
+  );
+  expect(synonymHit.failed).toBe(false);
+  expect(synonymHit.text).toContain("Coulommiers");
+  const accentHit = memoryTool(
+    { db: server.db, workspaceId: ws, agentMemberId: mokaId, threadId: "" },
+    "search_memory",
+    { query: "meteo" },
+  );
+  expect(accentHit.text).toContain("Nantes");
+  const block = memoryBlock(
+    server.db,
+    { workspaceId: ws, agentMemberId: mokaId },
+    "fr",
+  );
+  expect(block).toContain("inutile d’appeler search_memory");
+});

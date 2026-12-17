@@ -57,5 +57,19 @@
     "channelWaits": "Du behältst diese Version bis zur nächsten stabilen"
   },
   "error": "Das Update konnte nicht starten. Versuche es gleich noch einmal.",
-  "nightly": "Nightly"
+  "nightly": "Nightly",
+  "development": "Development",
+  "reset": {
+    "button": "Instanz zurücksetzen",
+    "hint": "Löscht alle Daten dieser Nightly-Instanz, um bei null neu anzufangen.",
+    "title": "Alles löschen und neu beginnen?",
+    "warning": "Nicht umkehrbar: Gelöschtes lässt sich nicht wiederherstellen.",
+    "what": "Konten, Workspaces, Agenten, Unterhaltungen, Dateien, Schlüssel und Anbieter, die Computer der Agenten und Projekte: alles wird gelöscht.",
+    "after": "Felis startet danach wie beim ersten Mal.",
+    "cancel": "Abbrechen",
+    "confirm": "Alles löschen",
+    "confirmIn": "Alles löschen ({{seconds}})",
+    "resetting": "Felis beginnt von vorn…",
+    "failed": "Das Zurücksetzen konnte nicht starten. Versuche es gleich noch einmal."
+  }
 }

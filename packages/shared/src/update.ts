@@ -67,9 +67,21 @@ export function isNewer(candidate: string, current: string): boolean {
   return false;
 }
 
-/** The channel a version was built on: what is followed until someone chooses. */
+/** What a build run from the sources reports: not a release, never updated. */
+export const developmentVersion = "dev";
+
+/** Whether this version is a build run from the sources (a worktree). */
+export const isDevelopment = (version: string): boolean =>
+  version === developmentVersion;
+
+/**
+ * The channel a version was built on: what is followed until someone chooses.
+ * A development build has every nightly feature.
+ */
 export const channelOf = (version: string): Channel =>
-  version.includes("-nightly.") ? "nightly" : "stable";
+  version.includes("-nightly.") || isDevelopment(version)
+    ? "nightly"
+    : "stable";
 
 /** GitHub's list of releases, beside the address of the latest stable one. */
 export const releaseListUrl = (latestUrl: string): string =>
@@ -187,3 +199,9 @@ export const appUpdateReplySchema = z.object({
 });
 export type AppUpdateAsk = z.infer<typeof appUpdateAskSchema>;
 export type AppUpdateReply = z.infer<typeof appUpdateReplySchema>;
+
+/** The administrator says, in so many words, that the whole instance goes. */
+export const instanceResetSchema = z.object({ confirm: z.literal("reset") });
+/** The server asks the Mac app that runs it to erase this Mac's instance. */
+export const instanceResetAskSchema = z.object({ ask: z.literal("reset") });
+export type InstanceReset = z.infer<typeof instanceResetSchema>;

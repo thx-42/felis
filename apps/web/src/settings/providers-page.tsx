@@ -13,6 +13,7 @@ import { providerGrid } from "./provider-row-parts.tsx";
 import { providerRows } from "./provider-rows.ts";
 import { Section } from "./section.tsx";
 import { VmAccountsSection } from "./vm-accounts-section.tsx";
+import { WebSearchSection } from "./web-search-section.tsx";
 
 function ModelProviders({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("settings");
@@ -25,7 +26,7 @@ function ModelProviders({ workspaceId }: { workspaceId: string }) {
     <Section
       title={t("providersPage.models")}
       action={
-        <Button size="sm" onClick={() => setAdding(true)}>
+        <Button size="sm" data-glow="providers" onClick={() => setAdding(true)}>
           {t("providersPage.add")}
         </Button>
       }
@@ -73,12 +74,13 @@ function ModelProviders({ workspaceId }: { workspaceId: string }) {
   );
 }
 
-/** A table of the models' providers, then the accounts that bring machines. */
+/** The models' providers, the accounts that bring machines, then web search. */
 export function ProvidersPage({ workspaceId }: { workspaceId: string }) {
   return (
     <div className="flex max-w-[760px] flex-col gap-7">
       <ModelProviders workspaceId={workspaceId} />
       <VmAccountsSection workspaceId={workspaceId} />
+      <WebSearchSection workspaceId={workspaceId} />
     </div>
   );
 }

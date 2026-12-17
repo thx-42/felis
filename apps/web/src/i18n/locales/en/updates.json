@@ -57,5 +57,19 @@
     "channelWaits": "You keep this version until the next stable one"
   },
   "error": "The update couldn’t start. Try again in a moment.",
-  "nightly": "Nightly"
+  "nightly": "Nightly",
+  "development": "Development",
+  "reset": {
+    "button": "Reset this instance",
+    "hint": "Erases every piece of data on this nightly instance to start over from scratch.",
+    "title": "Erase everything and start over?",
+    "warning": "This cannot be undone: nothing erased can be recovered.",
+    "what": "Accounts, workspaces, agents, conversations, files, keys and providers, the agents’ computers and projects: everything is deleted.",
+    "after": "Felis then restarts as on its first launch.",
+    "cancel": "Cancel",
+    "confirm": "Erase everything",
+    "confirmIn": "Erase everything ({{seconds}})",
+    "resetting": "Felis is starting over…",
+    "failed": "The reset could not start. Try again in a moment."
+  }
 }

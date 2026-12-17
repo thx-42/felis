@@ -638,5 +638,25 @@
     "onlyMe": "Solo yo",
     "use": "Usar aquí",
     "withdraw": "Quitar"
+  },
+  "webSearch": {
+    "title": "Búsqueda web",
+    "add": "Añadir una clave",
+    "intro": "Los agentes buscan en internet y leen páginas sin ordenador. Prueban estos servicios en orden: si uno llega a su límite, pasan al siguiente.",
+    "delete": "Eliminar",
+    "withKey": "Con tu clave",
+    "freeTitle": "Exa gratuito",
+    "freeDetail": "Sin clave, con límite de uso · siempre como último recurso",
+    "addTitle": "Añadir una clave de búsqueda",
+    "addSubmit": "Comprobar y añadir",
+    "apiKey": "Clave de API",
+    "getKey": "Obtener una clave de {{provider}}",
+    "providers": {
+      "exa": "Exa",
+      "tavily": "Tavily",
+      "firecrawl": "Firecrawl",
+      "parallel": "Parallel",
+      "tinyfish": "TinyFish"
+    }
   }
 }

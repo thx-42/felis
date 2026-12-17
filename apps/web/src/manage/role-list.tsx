@@ -112,7 +112,7 @@ export function RoleList({
           {t("sections.roles")}
         </h1>
         {hasRight(book, self, "roles") ? (
-          <Button size="sm" onClick={onNew}>
+          <Button size="sm" data-glow="roles" onClick={onNew}>
             <PlusIcon />
             {t("roles.new")}
           </Button>

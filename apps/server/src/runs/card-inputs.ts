@@ -1,42 +1,29 @@
 import {
   agentTaglineSchema,
   agentTitleSchema,
-  catEyes,
-  catEyewear,
-  catHeadwear,
-  catMoods,
-  catNeckwear,
-  catPatterns,
-  catTones,
+  appearanceChangeSchema,
   defaultLocale,
   effortSchema,
   handleSchema,
   htmlMaxLength,
   type Locale,
+  placeSchema,
 } from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
 
-const degrees = z.number().int().min(0).max(359);
-
 function buildLookInput(locale: Locale) {
+  const { hue, accent } = appearanceChangeSchema.shape;
   return z
     .object({
-      hue: degrees.describe(translate(locale, "runs:tools.lookHue")),
-      tone: z.enum(catTones),
-      pattern: z.enum(catPatterns),
-      eyes: z.enum(catEyes),
-      mood: z.enum(catMoods),
-      head: z.enum(catHeadwear),
-      face: z.enum(catEyewear),
-      neck: z.enum(catNeckwear),
-      accent: degrees.describe(translate(locale, "runs:tools.lookAccent")),
+      ...appearanceChangeSchema.shape,
+      hue: hue.describe(translate(locale, "runs:tools.lookHue")),
+      accent: accent.describe(translate(locale, "runs:tools.lookAccent")),
     })
-    .partial()
     .describe(translate(locale, "runs:tools.look"));
 }
 
-export function buildAskInput(locale: Locale) {
+export function buildAskInput(locale: Locale, withLooks = true) {
   return z.object({
     question: z.string().min(1).max(500),
     options: z.array(z.string().min(1).max(80)).min(1).max(20),
@@ -46,12 +33,14 @@ export function buildAskInput(locale: Locale) {
       .optional()
       .describe(translate(locale, "runs:tools.details")),
     multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
-    appearance: buildLookInput(locale).optional(),
-    looks: z
-      .array(buildLookInput(locale))
-      .max(12)
-      .optional()
-      .describe(translate(locale, "runs:tools.looks")),
+    ...(withLooks && {
+      appearance: buildLookInput(locale).optional(),
+      looks: z
+        .array(buildLookInput(locale))
+        .max(12)
+        .optional()
+        .describe(translate(locale, "runs:tools.looks")),
+    }),
   });
 }
 
@@ -123,10 +112,38 @@ export const askUserInput = buildAskUserInput(defaultLocale);
 export function buildShowHtmlInput(locale: Locale) {
   return z.object({
     title: z.string().min(1).max(120).optional(),
+    summary: z
+      .string()
+      .min(1)
+      .max(240)
+      .optional()
+      .describe(translate(locale, "runs:tools.showHtmlSummary")),
     html: z
       .string()
       .min(1)
       .max(htmlMaxLength)
       .describe(translate(locale, "runs:tools.showHtmlBody")),
+  });
+}
+
+export function buildShowPlaceInput(locale: Locale) {
+  return z.object({
+    place: placeSchema.describe(translate(locale, "runs:tools.showPlacePlace")),
+  });
+}
+
+export function buildProposeWorkspaceInput(locale: Locale) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .describe(translate(locale, "runs:tools.proposeWorkspaceName")),
+    reason: z
+      .string()
+      .max(280)
+      .optional()
+      .describe(translate(locale, "runs:tools.proposeWorkspaceReason")),
   });
 }

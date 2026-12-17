@@ -1,5 +1,6 @@
 import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { pino } from "pino";
+import { nightlyDevtools } from "../devtools/nightly.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
 import { loadVapid } from "../push/vapid.ts";
 import { createRunService } from "../runs/service.ts";
@@ -37,11 +38,18 @@ export const fastPassword = {
 
 /** The runs, the workflows and the updates of a test server. */
 export function testServices(
-  deps: Parameters<typeof createRunService>[0] & { dataDir: string },
-  source: UpdateSource = noUpdates,
+  deps: Parameters<typeof createRunService>[0] & {
+    dataDir: string;
+    updateSource?: UpdateSource | undefined;
+    /** A nightly's version: records model calls, serves the devtools (D-276). */
+    nightly?: string | undefined;
+  },
 ) {
   const hold = createHold();
-  const { db, dataDir } = deps;
+  const { db, dataDir, updateSource: source = noUpdates } = deps;
+  const nightly = deps.nightly
+    ? nightlyDevtools(deps.nightly, db, pino({ level: "silent" }))
+    : {};
   const updates = createUpdates({
     db,
     dataDir,
@@ -51,6 +59,7 @@ export function testServices(
   });
   const runs = createRunService({
     ...deps,
+    devtools: nightly.recorder,
     held: hold.held,
     onRunEnded: (agentMemberId) => deps.projects?.turnEnded(agentMemberId),
   });
@@ -59,7 +68,7 @@ export function testServices(
     runs,
     logger: pino({ level: "silent" }),
   });
-  return { runs, workflows, updates, codex: deps.codex };
+  return { runs, workflows, updates, codex: deps.codex, devtools: nightly.api };
 }
 
 let fixtureVapid: ReturnType<typeof loadVapid> | undefined;

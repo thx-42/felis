@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import type { Locale } from "@felis/shared";
 import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
@@ -27,7 +27,7 @@ type ScopeInput = {
   recalled: (row: ReturnType<typeof listMemories>[number]) => boolean;
 };
 
-function scopeBlock(input: ScopeInput): string {
+function scopeBlock(input: ScopeInput): { text: string; left: number } {
   const {
     db,
     workspaceId,
@@ -53,20 +53,30 @@ function scopeBlock(input: ScopeInput): string {
   );
   const { kept } = injected(rows, budget, now, locale);
   const left = rows.length - kept.length;
-  return [
-    translate(locale, input.title),
-    ...(kept.length > 0
-      ? kept.map((row) => line(row, locale))
-      : [translate(locale, "runs:memory.empty")]),
-    ...(left > 0
-      ? [translate(locale, "runs:memory.more", { count: left })]
-      : []),
-  ].join("\n");
+  return {
+    left,
+    text: [
+      translate(locale, input.title),
+      ...(kept.length > 0
+        ? kept.map((row) => line(row, locale))
+        : [translate(locale, "runs:memory.empty")]),
+      ...(left > 0
+        ? [translate(locale, "runs:memory.more", { count: left })]
+        : []),
+    ].join("\n"),
+  };
 }
 
-/** Wraps recalled notes in a nonce-tagged data block, never as orders. */
-function framed(parts: string[], locale: Locale): string[] {
-  const nonce = randomBytes(8).toString("hex");
+/** Wraps recalled notes in a stable tagged data block, never as orders (D-282). */
+function framed(
+  parts: string[],
+  scope: { workspaceId: string; agentMemberId: string },
+  locale: Locale,
+): string[] {
+  const nonce = createHash("sha256")
+    .update(`felis:memory:${scope.workspaceId}:${scope.agentMemberId}`)
+    .digest("hex")
+    .slice(0, 16);
   const tag = `memory-${nonce}`;
   return [
     translate(locale, "runs:memory.untrusted", { nonce }),
@@ -113,24 +123,27 @@ export function memoryBlock(
           [agentMemberId, "runs:memory.person", budgets.person, about] as const,
         ]),
   ] as const;
+  const rendered = scopes
+    .filter(([owner]) => !(outside && owner === null))
+    .map(([ownerMemberId, title, budget, aboutUserId]) =>
+      scopeBlock({
+        db,
+        workspaceId,
+        ownerMemberId,
+        title,
+        budget,
+        aboutUserId,
+        now,
+        locale,
+        stranger,
+        recalled,
+      }),
+    );
+  const complete = rendered.every((block) => block.left === 0);
   const parts = [
     translate(locale, outside ? "runs:memory.private" : "runs:memory.scope"),
-    ...scopes
-      .filter(([owner]) => !(outside && owner === null))
-      .map(([ownerMemberId, title, budget, aboutUserId]) =>
-        scopeBlock({
-          db,
-          workspaceId,
-          ownerMemberId,
-          title,
-          budget,
-          aboutUserId,
-          now,
-          locale,
-          stranger,
-          recalled,
-        }),
-      ),
+    ...rendered.map((block) => block.text),
+    ...(complete ? [translate(locale, "runs:memory.complete")] : []),
   ];
   // A long file of one's own is a cue to sort it, not to add to it.
   const crowded =
@@ -140,6 +153,6 @@ export function memoryBlock(
   return [
     translate(locale, "runs:memory.guide"),
     ...(crowded ? [translate(locale, "runs:memory.tidy")] : []),
-    ...framed(parts, locale),
+    ...framed(parts, { workspaceId, agentMemberId }, locale),
   ].join("\n");
 }

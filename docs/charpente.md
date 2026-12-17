@@ -56,7 +56,7 @@ arrivent avec leur tranche.
 
 ## 3 bis. Mémoire et bibliothèque
 
-- **Mémoire** : courte, **injectée dans le prompt système**, avec un budget de tokens. Une mémoire
+- **Mémoire** : courte, **injectée dans le bloc `<felis-context>` en fin d'historique** (hors prompt système fixe, pour préserver le prompt cache et réduire l'autorité face aux injections, D-282), avec un budget de tokens. Une mémoire
   globale du workspace (lue par tous les agents) et une par agent. Chaque souvenir a un type
   (permanent, mentionné, déduit avec un niveau de confiance, temporaire avec expiration), une
   source (message d'origine), un auteur et une date. L'humain voit, corrige et efface tout.
@@ -135,15 +135,17 @@ touches pixel et trames de dithering (Bayer 4×4) en matière de fond.
 | Tactile | `--touch: 44px` minimum ; zones sûres iOS (`viewport-fit=cover`, `env(safe-area-inset-*)`) |
 | Mouvement | `prefers-reduced-motion` respecté |
 
-**Têtes de chat** : icônes et avatars par défaut en pixel art, **aplats sans contour sur une grille
-16×16** (accessoires en demi-pixels), silhouette **fine et anguleuse** (grandes oreilles pointues,
-joues en pointe, menton qui s’affine), lisibles en petit : plus de détails les rend moins beaux.
-Apparence choisie au studio (couleur, pelage, motif, yeux, expression, accessoires), sinon
-déterministe à partir du handle. **Animées** : clignement des yeux et frémissement d'oreille au
-repos (décalés pour ne jamais être synchrones), regard qui bouge quand l'agent écrit. Animations CSS
-sur des groupes SVG, coupées par `prefers-reduced-motion`. Les agents ont une teinte **libre**, même
-irréelle ; l'identité « agent » est portée par le badge `AGENT`, pas par la couleur. Un humain peut
-remplacer sa tête de chat par une **photo**.
+**Têtes de chat** : les avatars classiques et les mascottes minimalistes partagent la même
+silhouette en pixel art sur une grille de 32 pixels, oreilles pointues et joues légèrement
+arrondies. Le style classique propose le pelage, les yeux, dix expressions et les accessoires.
+La mascotte a une couleur unie et des yeux noirs ou blancs. Sans choix explicite, le style
+reste classique et l’apparence dépend du handle. Un humain peut remplacer son avatar par une
+photo. La teinte des agents reste libre. Le badge `AGENT` indique leur identité.
+Au repos, clignements et frémissements d’oreille sont décalés entre les chats.
+Le studio montre chaque option sur le chat courant et adapte ses colonnes à la place disponible.
+Quand le pointeur approche, les pupilles et leurs reflets suivent ensemble la cible dans
+l’iris fixe. La mascotte déplace ses yeux entiers. Les vignettes de choix restent immobiles
+et les animations respectent la préférence de réduction des mouvements.
 
 **Icône** : un chat noir aux yeux `^^` qui dépasse du bas, sur un fondu tramé roux. Les fichiers
 sont dans `apps/web/public/` : `favicon.svg` suit le thème du système (sombre par défaut), les PNG

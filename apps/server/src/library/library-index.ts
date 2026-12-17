@@ -141,12 +141,14 @@ function synchronize(
   );
 }
 
-/** Turns a user query into a safe FTS5 expression: quoted terms with a prefix. */
-function matchExpression(query: string): string | null {
+/** Turns a user query into unique lower-cased words for FTS5. */
+function queryTerms(query: string): string[] {
   const words = query.match(/[\p{L}\p{N}]+/gu) ?? [];
-  const terms = [...new Set(words.map((word) => word.toLowerCase()))];
-  if (terms.length === 0) return null;
-  return terms.map((term) => `"${term}"*`).join(" AND ");
+  return [...new Set(words.map((word) => word.toLowerCase()))];
+}
+
+function matchExpression(terms: string[], joiner: "AND" | "OR"): string {
+  return terms.map((term) => `"${term}"*`).join(` ${joiner} `);
 }
 
 export async function searchNotes(
@@ -159,16 +161,18 @@ export async function searchNotes(
   const size = Math.max(0, Math.trunc(limit));
   if (size === 0) return [];
   await synchronize(db, dataDir, workspaceId);
-  const match = matchExpression(query);
-  if (match === null) return [];
-  const rows = sqliteOf(db)
-    .prepare(
-      `SELECT path, title, snippet(library_fts, 3, '', '', '…', 16) AS snippet
-       FROM library_fts
-       WHERE library_fts MATCH ? AND workspace_id = ?
-       ORDER BY rank
-       LIMIT ?`,
-    )
-    .all(match, workspaceId, size);
+  const terms = queryTerms(query);
+  if (terms.length === 0) return [];
+  const stmt = sqliteOf(db).prepare(
+    `SELECT path, title, snippet(library_fts, 3, '', '', '…', 16) AS snippet
+     FROM library_fts
+     WHERE library_fts MATCH ? AND workspace_id = ?
+     ORDER BY rank
+     LIMIT ?`,
+  );
+  let rows = stmt.all(matchExpression(terms, "AND"), workspaceId, size);
+  if (rows.length === 0 && terms.length > 1) {
+    rows = stmt.all(matchExpression(terms, "OR"), workspaceId, size);
+  }
   return hitRowSchema.array().parse(rows);
 }

@@ -1,11 +1,14 @@
 import { type Node, type NodeProps, useViewport } from "@xyflow/react";
 import { type MouseEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { type MenuEntry, RightClickMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
 import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
 import { PencilLayer } from "./pencil-layer.tsx";
 import type { Point } from "./pencil-path.ts";
+import { TimelineButton } from "./timeline-bar.tsx";
+import { useTimeline } from "./use-timeline.ts";
 
 export type InsertKind = "text" | "rect" | "frame";
 export type Tool =
@@ -29,6 +32,10 @@ export type BoardData = {
   tool: Tool;
   /** Whether a human may pick and change its elements (D-126). */
   editable: boolean;
+  /** A double click on its name shows it full screen (D-272). */
+  onFull: (file: string) => void;
+  /** A right click on its name: the pages it may move to (D-271). */
+  moveTo?: MenuEntry[] | undefined;
   /** A text of this board is being rewritten: the pointer goes to it. */
   writing: boolean;
   comments: DesignComment[];
@@ -76,12 +83,24 @@ function Strip({ data }: { data: BoardData }) {
   const { t } = useTranslation("artifacts");
   // The strip above a board reads the same at any zoom.
   const { zoom } = useViewport();
-  return (
+  const timeline = useTimeline(() => data.frameOf(data.file));
+  const strip = (
     <div
       className="flex items-center gap-2 pb-1"
       style={{ fontSize: 12 / zoom }}
     >
-      <small className="min-w-0 flex-1 truncate t3 text-[1em]">
+      <TimelineButton
+        timeline={timeline}
+        size={14 / zoom}
+        className="nodrag grid place-items-center text-ink-2 hover:text-ink"
+      />
+      {/* No button: the sheet below already is one by the board's name. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: a pointer shortcut; the header's full screen button does it from the keyboard */}
+      <small
+        className="nodrag min-w-0 flex-1 cursor-default truncate t3 text-[1em]"
+        title={t("design.fullscreenHint")}
+        onDoubleClick={() => data.onFull(data.file)}
+      >
         {data.title}
       </small>
       {data.editable ? (
@@ -94,6 +113,11 @@ function Strip({ data }: { data: BoardData }) {
         </button>
       ) : null}
     </div>
+  );
+  return data.moveTo ? (
+    <RightClickMenu entries={data.moveTo}>{strip}</RightClickMenu>
+  ) : (
+    strip
   );
 }
 

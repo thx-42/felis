@@ -68,8 +68,9 @@ test("the agent sees the skill list and loads one", async () => {
     "- compte-rendu : Écrire un compte rendu de réunion",
   );
   // The list is the tool's result, not only the line in the instructions.
+  expect(script.prompts[1]).toContain('"value":"- felis :');
   expect(script.prompts[1]).toContain(
-    '"value":"- compte-rendu : Écrire un compte rendu de réunion"',
+    "\\n- compte-rendu : Écrire un compte rendu de réunion",
   );
   expect(script.prompts[2]).toContain("décisions, actions, questions");
 });

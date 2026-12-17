@@ -1,7 +1,7 @@
 import type { AgentSummary } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { formatMemberSince } from "../lib/member-since.ts";
 import { ModelLabel } from "../models/model-label.tsx";
@@ -24,12 +24,7 @@ function ProfileDetails({
     <>
       <div className="flex flex-col items-center gap-2 text-center">
         <span className="av av-cat av-xl">
-          <CatAvatar
-            seed={agent.handle}
-            kind="agent"
-            appearance={agent.appearance}
-            size={64}
-          />
+          <AgentCat agent={agent} size={64} />
         </span>
         <h2 className="h2">{agent.name}</h2>
         {agent.title === "" ? null : (

@@ -7,7 +7,7 @@ import { createSlackAdapter } from "./slack.ts";
 import { createTelegramAdapter } from "./telegram.ts";
 import { createWhatsAppAdapter } from "./whatsapp.ts";
 
-/** Registers the adapters of the six messaging networks (D-259). */
+/** Registers the adapters of the six messaging networks (D-285). */
 export function registerDefaultAdapters(
   gateway: GatewayService,
   db: Database,

@@ -2,11 +2,11 @@ import { type Delivery, deliverySchema } from "@felis/shared";
 
 const deliveryKey = "felis.delivery";
 
-/** While an agent works, when it reads a message: after its task by default. */
+/** While an agent works, when it reads a message: at its next step by default. */
 export function readDelivery(
   storage: Storage | undefined = globalThis.localStorage,
 ): Delivery {
-  return deliverySchema.catch("later").parse(storage?.getItem(deliveryKey));
+  return deliverySchema.catch("now").parse(storage?.getItem(deliveryKey));
 }
 
 export function writeDelivery(

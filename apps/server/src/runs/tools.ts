@@ -1,8 +1,5 @@
 import {
-  type AgentAppearance,
   type AgentHeader,
-  type Card,
-  defaultLocale,
   delegateToolName,
   isMcpToolName,
   type Locale,
@@ -28,9 +25,8 @@ import {
   libraryToolSpecs,
 } from "../library/library-tools.ts";
 import { isMacTool, macToolSpecs } from "../mac/mac-tools.ts";
-import { proposedMcp, proposeMcpInputs } from "../mcp/proposal.ts";
+import { proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
-import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { eventToolSpecs } from "../proactive/event-tools.ts";
 import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
 import { wakeupInputFor } from "../proactive/wakeup-tool.ts";
@@ -40,21 +36,20 @@ import {
   proposeWorkflowInputFor,
   readWorkflowInputFor,
 } from "../proactive/workflow-tools.ts";
-import {
-  proposedProject,
-  proposeProjectSpecs,
-} from "../projects/project-proposal.ts";
+import { proposeProjectSpecs } from "../projects/project-proposal.ts";
 import { roleToolName, roleToolSpecs } from "../roles/role-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
-import { plainCard } from "./card-build.ts";
+import { webToolNames, webToolSpecs } from "../web/web-tools.ts";
 import {
   askUserInput,
   buildAskInput,
   buildAskUserInput,
   buildProposeAgentInput,
   buildProposeInput,
+  buildProposeWorkspaceInput,
   buildShowHtmlInput,
+  buildShowPlaceInput,
 } from "./card-inputs.ts";
 import { allComputerSpecs } from "./computer-specs.ts";
 import { isComputerTool } from "./computer-tools.ts";
@@ -64,32 +59,21 @@ import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
 import { projectToolSpecs } from "./project-inputs.ts";
-import { shownUi, showUiInputs } from "./show-ui.ts";
+import { showUiInputs } from "./show-ui.ts";
 
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
 export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
+export { cardFromCall, isCardTool } from "./card-build.ts";
 export { computerSpecs } from "./computer-specs.ts";
 export { askUserInput };
-
-const names = [
-  "ask_choices",
-  "propose_profile",
-  "propose_agent",
-  "propose_mcp_server",
-  "show_ui",
-  "show_html",
-  "propose_workflow",
-  "propose_project",
-] as const;
-type ToolName = (typeof names)[number];
 
 /** No `execute`: a call only becomes a card for the human to answer. */
 function buildTools(locale: Locale) {
   return {
     ask_choices: {
       description: translate(locale, "runs:tools.askChoices"),
-      inputSchema: buildAskInput(locale),
+      inputSchema: buildAskInput(locale, false),
     },
     propose_profile: {
       description: translate(locale, "runs:tools.proposeProfile"),
@@ -110,6 +94,14 @@ function buildTools(locale: Locale) {
     show_html: {
       description: translate(locale, "runs:tools.showHtml"),
       inputSchema: buildShowHtmlInput(locale),
+    },
+    show_place: {
+      description: translate(locale, "runs:tools.showPlace"),
+      inputSchema: buildShowPlaceInput(locale),
+    },
+    propose_workspace: {
+      description: translate(locale, "runs:tools.proposeWorkspace"),
+      inputSchema: buildProposeWorkspaceInput(locale),
     },
     propose_workflow: {
       description: translate(locale, "runs:tools.proposeWorkflow"),
@@ -148,6 +140,12 @@ function buildTools(locale: Locale) {
 }
 
 const toolsByLocale = perLocale(buildTools);
+const birthAskByLocale = perLocale((locale: Locale) => ({
+  ask_choices: {
+    description: translate(locale, "runs:tools.askChoices"),
+    inputSchema: buildAskInput(locale, true),
+  },
+}));
 
 export type ToolsOf = {
   header: AgentHeader;
@@ -185,8 +183,9 @@ export function toolsFor({
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
   const gatewayRun = gateway === true;
-  return {
+  const all: Record<string, ToolSpec> = {
     ...withoutGatewayTools(toolsByLocale[locale], gatewayRun),
+    ...(header.nascent ? birthAskByLocale[locale] : {}),
     ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
@@ -199,6 +198,7 @@ export function toolsFor({
     ...(manages?.agents ? chiefSpecs(locale) : {}),
     ...(manages?.roles ? roleToolSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
+    ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
@@ -207,11 +207,10 @@ export function toolsFor({
     ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
   };
-}
-
-/** Tools whose call only becomes a card under the message. */
-export function isCardTool(name: string): boolean {
-  return names.some((known) => known === name);
+  // Deterministic order preserves provider prompt caches across MCP reconnects (D-282).
+  return Object.fromEntries(
+    Object.entries(all).sort(([left], [right]) => left.localeCompare(right)),
+  );
 }
 
 /** Tools whose call pauses or continues the run, instead of ending it. */
@@ -232,6 +231,7 @@ export function runsInLoop(name: string): boolean {
     ...chiefToolNames,
     roleToolName,
     ...memoryToolNames,
+    ...webToolNames,
     secretToolName,
     ...libraryToolNames,
     ...boardToolNames,
@@ -249,42 +249,4 @@ export function runsInLoop(name: string): boolean {
     isMacTool(name) ||
     isMcpToolName(name)
   );
-}
-
-const actions: Record<ToolName, AgentAction> = {
-  ask_choices: "choices.ask",
-  propose_profile: "profile.propose",
-  propose_agent: "agent.propose",
-  propose_mcp_server: "mcp.propose",
-  show_ui: "ui.show",
-  show_html: "ui.show",
-  propose_workflow: "workflow.propose",
-  propose_project: "project.propose",
-};
-
-/**
- * Turns a tool call into the card to show, once authorized. Returns undefined
- * when the call is unknown, refused or malformed.
- */
-export function cardFromCall(
-  call: { toolName: string; input: unknown },
-  agent: { memberId: string; appearance: AgentAppearance },
-): Card | undefined {
-  const name = names.find((known) => known === call.toolName);
-  if (!name) return undefined;
-  const verdict = authorize({
-    actorMemberId: agent.memberId,
-    action: actions[name],
-    targetMemberId: agent.memberId,
-  });
-  if (verdict !== "allow") return undefined;
-  if (name === "show_ui") {
-    const shown = shownUi(call.input);
-    return "card" in shown ? shown.card : undefined;
-  }
-  const proposed =
-    (name === "propose_mcp_server" && proposedMcp(call.input, defaultLocale)) ||
-    (name === "propose_project" && proposedProject(call.input, defaultLocale));
-  if (proposed) return "card" in proposed ? proposed.card : undefined;
-  return plainCard(name, call.input, agent.appearance);
 }

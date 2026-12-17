@@ -10,7 +10,8 @@
     "account": "アカウントを準備しています",
     "downloading": "Felis をダウンロードしています · {{done}}/{{total}} MB",
     "downloadingNoSize": "Felis をダウンロードしています · {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "あなたのエージェントを、あなたのインスタンスで、このコンピューター に。",
@@ -142,5 +143,10 @@
     "unreachable": "パネルを表示できません",
     "unreachableHint": "{{host}} が応答しないか、Felis のバージョンが古すぎます。サーバーが動いていれば、エージェントは作業を続けます。",
     "retry": "再試行"
+  },
+  "integration": {
+    "done": "Felis をインストールしました。アイコン付きでアプリケーションメニューに表示されます。",
+    "failed": "Felis をアプリケーションメニューにインストールできませんでした。バナーからもう一度試すか、アプリのログを確認してください。",
+    "comment": "あなたの能動的な AI エージェントを、パソコンでもサーバーでも"
   }
 }

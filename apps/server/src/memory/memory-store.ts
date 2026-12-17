@@ -1,15 +1,5 @@
 import type { SaveMemory } from "@felis/shared";
-import {
-  and,
-  desc,
-  eq,
-  gt,
-  isNotNull,
-  isNull,
-  like,
-  lte,
-  or,
-} from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, isNull, lte, or } from "drizzle-orm";
 import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
 import { isClosed, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
@@ -218,7 +208,43 @@ export function forgetMemory(
   return row;
 }
 
-/** Words of the query, all of them, in the shared memory and one agent's. */
+function normalized(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
+}
+
+/** Ranks memories by how many query words match, accent-insensitively. */
+export function rankMemories(
+  rows: readonly MemoryRow[],
+  query: string,
+  limit = 30,
+): MemoryRow[] {
+  const words = [
+    ...new Set((normalized(query).match(/[\p{L}\p{N}]+/gu) ?? []).slice(0, 8)),
+  ];
+  if (words.length === 0) return [];
+  return rows
+    .map((row) => {
+      const text = normalized(row.text);
+      const hits = words.reduce(
+        (count, word) => count + (text.includes(word) ? 1 : 0),
+        0,
+      );
+      return { row, hits };
+    })
+    .filter((entry) => entry.hits > 0)
+    .sort(
+      (a, b) =>
+        b.hits - a.hits ||
+        b.row.updatedAt.getTime() - a.row.updatedAt.getTime(),
+    )
+    .slice(0, limit)
+    .map((entry) => entry.row);
+}
+
+/** Searches shared and own memories, ranking full-word matches ahead of partial ones. */
 export function searchMemories(
   db: Database,
   input: {
@@ -237,16 +263,13 @@ export function searchMemories(
 ): MemoryRow[] {
   const now = input.now ?? new Date();
   pruneExpired(db, now);
-  const words = input.query
-    .split(/\s+/)
-    .map((word) => word.replace(/[%_\\]/g, ""))
-    .filter(Boolean)
-    .slice(0, 8);
-  if (words.length === 0) return [];
+  if ((normalized(input.query).match(/[\p{L}\p{N}]+/gu) ?? []).length === 0) {
+    return [];
+  }
   const here = input.threadId
     ? threadPlace(db, input.threadId)?.channel.id
     : undefined;
-  return db
+  const rows = db
     .select()
     .from(memory)
     .where(
@@ -263,10 +286,9 @@ export function searchMemories(
         ),
         live(now),
         ...(input.stranger ? [eq(memory.travels, false)] : []),
-        ...words.map((word) => like(memory.text, `%${word}%`)),
       ),
     )
     .orderBy(desc(memory.updatedAt))
-    .limit(30)
     .all();
+  return rankMemories(rows, input.query, 30);
 }

@@ -196,7 +196,7 @@ export function applyProfile(
   db: Database,
   dataDir: string,
   input: Input,
-): Promise<{ threadsToGreet: string[] }> {
+): Promise<{ threadsToGreet: string[]; wasNascent: boolean }> {
   // One change per agent at a time: the next reads the proposal, the file
   // and the row the previous one left, and finds the proposal used.
   const before = changing.get(input.agentId) ?? Promise.resolve();
@@ -217,12 +217,15 @@ async function change(
   db: Database,
   dataDir: string,
   input: Input,
-): Promise<{ threadsToGreet: string[] }> {
+): Promise<{ threadsToGreet: string[]; wasNascent: boolean }> {
   const row = loadAgentToChange(db, input.userId, input.agentId);
   const apply = () => write(db, dataDir, row, input);
   const { wasNascent } =
     input.handle === row.handle
       ? await apply()
       : await withReservedHandle(db, input.handle, apply);
-  return { threadsToGreet: wasNascent ? silentThreads(db, row.id) : [] };
+  return {
+    threadsToGreet: wasNascent ? silentThreads(db, row.id) : [],
+    wasNascent,
+  };
 }

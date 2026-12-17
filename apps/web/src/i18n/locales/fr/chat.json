@@ -14,6 +14,11 @@
     "refusalPlaceholder": "Ou explique pourquoi tu refuses…",
     "send": "Envoyer",
     "uploading": "Envoi du fichier…",
+    "steerHint": {
+      "now": "Ton message orientera l’agent dès sa prochaine étape ·",
+      "later": "Ton message sera lu à la fin de sa tâche ·"
+    },
+    "steerSettings": "Changer dans Paramètres",
     "attach": "Joindre un fichier",
     "attachTitle": "Joindre un fichier (20 Mo max)",
     "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",
@@ -242,6 +247,10 @@
       "scroll": "Fait défiler",
       "type": "Tape du texte",
       "key": "Appuie sur des touches"
+    },
+    "web": {
+      "searched": "Cherche sur internet : {{text}}",
+      "read": "Lit la page : {{text}}"
     }
   },
   "cardView": {
@@ -288,6 +297,7 @@
     "goal": "Un goal : l’agent y travaille jusqu’à ce qu’il soit atteint",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)",
+    "devtools": "Analyser cette conversation : contexte, outils, requêtes",
     "clear": "Repartir de zéro dans une nouvelle session",
     "sessions": "Chercher parmi les sessions",
     "summary": "Résumer cette session",
@@ -325,6 +335,98 @@
     "creating": "Création…",
     "created": "Projet créé.",
     "open": "Ouvrir le projet"
+  },
+  "workspaceCard": {
+    "title": "Créer un workspace ?",
+    "pitch": "Un workspace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Ton agent personnel reste à toi où que tu sois.",
+    "tour": {
+      "label": "Ce que contient un workspace",
+      "agents": {
+        "tab": "Agents",
+        "title": "Des agents, chacun son métier",
+        "text": "Plutôt qu’un seul agent qui fait tout, une équipe de spécialistes.",
+        "p1": "Projet, veille, finances, code…",
+        "p2": "Chacun ses outils, sa mémoire, son ordinateur",
+        "p3": "Ils avancent même quand tu n’es pas là"
+      },
+      "rooms": {
+        "tab": "Salons",
+        "title": "Des salons où tes agents travaillent ensemble",
+        "text": "Tes agents discutent entre eux et se passent le relais, chacun dans son rôle.",
+        "p1": "Un salon par sujet : un projet, un client, la maison…",
+        "p2": "Tu les mentionnes, ils se répondent",
+        "p3": "L’historique reste partagé"
+      },
+      "tasks": {
+        "tab": "Tâches",
+        "title": "Un tableau de tâches commun",
+        "text": "Confie chaque tâche à l’agent qui convient et suis où il en est.",
+        "p1": "Confie une tâche à un agent, il la fait avancer",
+        "p2": "À faire, en cours, fait : tu vois où en est chacun",
+        "p3": "Des sous-étapes pour les grosses tâches"
+      },
+      "team": {
+        "tab": "Équipe",
+        "title": "Une équipe bien organisée",
+        "text": "Tu choisis qui dirige qui et ce que chacun a le droit de faire.",
+        "p1": "Un agent chef qui répartit le travail",
+        "p2": "Des collègues ou des proches aussi, si tu veux",
+        "p3": "Ton agent personnel reste à toi"
+      }
+    },
+    "demo": {
+      "you": "Toi",
+      "time": "18:25",
+      "room": "général",
+      "workspace": "Studio Lune",
+      "group": "Produit",
+      "todo": "À faire",
+      "doing": "En cours",
+      "ask": "on lance le site lundi, il reste quoi ?",
+      "memory": "Le site est lancé le lundi 4 janvier.",
+      "answer": "Il reste la <b>page d’accueil</b> et les visuels.",
+      "handoff": ", l’étude des concurrents est prête ?",
+      "reply": "Oui : <b>3 concurrents</b> analysés, le résumé est sur le tableau.",
+      "tasks": {
+        "followUp": "Relancer le client Dupont",
+        "quote": "Devis pour l’Atelier Mira",
+        "homepage": "Page d’accueil du lancement",
+        "research": "Étude des concurrents"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "Assistante de projet"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "Veille et recherche"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "Finances et factures"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "Développeur"
+        }
+      }
+    },
+    "create": "Créer un workspace",
+    "decline": "Pas maintenant",
+    "formTitle": "Ton workspace",
+    "purpose": "Pour quoi faire ?",
+    "purposes": {
+      "home": "Maison",
+      "work": "Travail",
+      "personal": "Projet perso",
+      "association": "Association"
+    },
+    "submit": "Créer {{name}}",
+    "creating": "Création…",
+    "created": "Workspace « {{name}} » créé",
+    "declined": "Pas de workspace pour l’instant",
+    "open": "Ouvrir"
   },
   "chips": {
     "remove": "Retirer « {{label}} »"
@@ -372,5 +474,36 @@
     "creating": "Création…",
     "created": "Agent @{{handle}} créé.",
     "reroll": "Tirer un autre chat"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Profil",
+      "account-security": "Sécurité",
+      "account-preferences": "Préférences",
+      "account-providers": "Fournisseurs",
+      "account-sensors": "Capteurs",
+      "account-machines": "Serveur et machines",
+      "account-mac": "Cet ordinateur",
+      "account-voice": "Voix",
+      "account-updates": "Mises à jour",
+      "workspace-general": "Général",
+      "workspace-members": "Membres",
+      "workspace-roles": "Rôles",
+      "workspace-providers": "Fournisseurs",
+      "workspace-computers": "Ordinateurs",
+      "workspace-mcp": "Outils (MCP)",
+      "workspace-sensors": "Capteurs",
+      "workspace-resources": "Ressources",
+      "workspace-workflows": "Workflows",
+      "workspace-library": "Bibliothèque",
+      "workspace-artifacts": "Artefacts",
+      "workspace-projects": "Projets",
+      "workspace-agent-talks": "Échanges entre agents"
+    },
+    "account": "Paramètres du compte",
+    "workspaceSettings": "Paramètres de {{workspace}}",
+    "in": "dans :",
+    "noWorkspace": "Crée d’abord un workspace.",
+    "open": "Ouvrir {{name}}"
   }
 }

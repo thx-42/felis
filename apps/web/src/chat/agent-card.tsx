@@ -14,7 +14,7 @@ import { useTranslation } from "react-i18next";
 import { EffortPicker } from "../agents/effort-picker.tsx";
 import { ModelPicker } from "../agents/model-picker.tsx";
 import { useAgent } from "../agents/queries.ts";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { api } from "../lib/api.ts";
 import { useHandleAvailability } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
@@ -154,13 +154,7 @@ function Fields({
             onClick={() => set({ appearance: randomAppearance() })}
             className="grid size-16 flex-none place-items-center rounded-lg bg-raised hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
-            <CatAvatar
-              seed={draft.handle}
-              kind="agent"
-              appearance={draft.appearance}
-              size={52}
-              still
-            />
+            <AgentCat agent={draft} size={52} still />
           </button>
           <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-2">
             <TextField

@@ -128,6 +128,19 @@ function pairingMount(
   };
 }
 
+function pairingOf(
+  pairDevice: boolean | undefined,
+  mount: AppOptions["mount"],
+  auth: Auth,
+  db: Database,
+) {
+  const devicePairing = pairDevice ? testPairing(db) : undefined;
+  return {
+    devicePairing,
+    mountAll: pairingMount(mount, devicePairing, auth, db),
+  };
+}
+
 /** Git access and agents' work in projects, when machines are linked. */
 function projectsOf(
   db: Database,
@@ -161,7 +174,7 @@ function testVault(db: Database) {
   };
 }
 
-/** The vault, services and Gateway a test server runs on its database. */
+/** The vault, services, clients and Gateway a test server runs on its database. */
 function testStack(options: AppOptions, db: Database, dataDir: string) {
   const { registry, vault } = testVault(db);
   const gateway = options.gateway?.({ db, vault, dataDir });
@@ -175,22 +188,21 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
   );
   const modelFactory =
     options.modelFactory ?? (() => scriptedModel(["Bonjour !"]));
-  const services = testServices(
-    {
-      db,
-      vault,
-      mcp,
-      registry,
-      modelFactory,
-      modelTimeout: options.modelTimeout,
-      computers: options.computers,
-      projects: projectAgents,
-      codex,
-      dataDir,
-      ...(options.mac && { mac: options.mac }),
-    },
-    options.updateSource,
-  );
+  const services = testServices({
+    db,
+    vault,
+    mcp,
+    registry,
+    modelFactory,
+    modelTimeout: options.modelTimeout,
+    computers: options.computers,
+    projects: projectAgents,
+    codex,
+    dataDir,
+    ...(options.mac && { mac: options.mac }),
+    nightly: options.nightly,
+    updateSource: options.updateSource,
+  });
   return {
     vault,
     gateway,
@@ -205,16 +217,21 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
 
 /** A real server on a temporary database, with the first account signed in. */
 export async function createSignedInApp(options: AppOptions = {}) {
+  const { logger, mount, preview, reset, ...stackOptions } = options;
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
   const { db } = database;
   const { setup, auth } = testAuth(db);
-  const devicePairing = options.pairDevice ? testPairing(db) : undefined;
-  const mountAll = pairingMount(options.mount, devicePairing, auth, db);
-  const stack = testStack(options, db, dataDir);
+  const { devicePairing, mountAll } = pairingOf(
+    options.pairDevice,
+    mount,
+    auth,
+    db,
+  );
+  const stack = testStack(stackOptions, db, dataDir);
   const app = createApp({
     auth,
-    ...(options.logger && { logger: options.logger }),
+    ...(logger && { logger }),
     ...(mountAll && { mount: mountAll }),
     setup,
     trustProxy: { kind: "x-forwarded-for", hops: 1 },
@@ -238,7 +255,9 @@ export async function createSignedInApp(options: AppOptions = {}) {
       modelFactory: stack.modelFactory,
       artifactKey: randomBytes(32),
       googleFetch: options.googleFetch,
-      preview: options.preview,
+      webSearchKeyCheck: options.webSearchKeyCheck,
+      preview,
+      reset: reset?.({ db, dataDir }),
     },
   });
   const browsers = await signedInBrowsers(app, db, { setup, auth });

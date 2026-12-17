@@ -4,13 +4,14 @@
     "secure": "安全连接",
     "syncing": "正在同步你的空间",
     "reconnecting": "正在重新连接 {{host}}",
-    "reconnectingLocal": "正在重新连接这台 设备 上的 Felis",
+    "reconnectingLocal": "正在重新连接这台设备上的 Felis",
     "ready": "就绪",
-    "startingLocal": "正在此 设备 上启动 Felis",
+    "startingLocal": "正在此设备上启动 Felis",
     "account": "正在准备你的账户",
     "downloading": "正在下载 Felis · 已完成 {{done}}/{{total}} MB",
     "downloadingNoSize": "正在下载 Felis · 已完成 {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "你的代理，你的实例，就在这台设备 上。",
@@ -142,5 +143,10 @@
     "unreachable": "面板不可用",
     "unreachableHint": "{{host}} 没有响应，或其 Felis 版本过旧。只要服务器在运行，你的智能体仍会继续工作。",
     "retry": "重试"
+  },
+  "integration": {
+    "done": "Felis 已安装：它已带图标出现在应用程序菜单中。",
+    "failed": "Felis 无法安装到应用程序菜单。请从横幅重试，或查看应用日志。",
+    "comment": "你的主动式 AI 智能体，运行在你的电脑或服务器上"
   }
 }

@@ -161,8 +161,12 @@ async function start(): Promise<void> {
   );
   host = state.host ?? "";
   if (state.nightly) {
-    tag = i18next.t("launch.nightly");
-    byId("nightly").hidden = false;
+    const key = state.development ? "development" : "nightly";
+    tag = i18next.t(`launch.${key}`);
+    const chip = byId("nightly");
+    chip.textContent = tag;
+    chip.classList.toggle("development", state.development);
+    chip.hidden = false;
   }
   if (state.failure !== undefined) fail(state.failure);
   if (state.mode === "next") {

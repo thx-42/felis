@@ -24,7 +24,8 @@ export type SchedulerDeps = {
   logger: Pick<Logger, "warn" | "error">;
   now?: () => Date;
   onDue: (due: DueSchedule) => Promise<void>;
-  onMissed: (due: DueSchedule) => void;
+  /** A task due while the server was down; logged when not given. */
+  onMissed?: (due: DueSchedule) => void;
   heartbeatOf: (
     workspaceId: string,
     agentMemberId: string,
@@ -192,7 +193,13 @@ async function runTick(deps: SchedulerDeps): Promise<void> {
     if (!storeAdvance(deps.db, row, advance(deps, row, now))) continue;
     const due = toDue(row);
     if (now.getTime() - row.nextAt.getTime() > missedAfterMs) {
-      deps.onMissed(due);
+      if (deps.onMissed) deps.onMissed(due);
+      else {
+        deps.logger.warn(
+          { scheduleId: due.id, kind: due.kind },
+          "Scheduled task missed while the server was down: not replayed",
+        );
+      }
       continue;
     }
     try {

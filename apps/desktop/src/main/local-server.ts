@@ -1,10 +1,6 @@
 import { createWriteStream } from "node:fs";
 import { dirname } from "node:path";
-import {
-  type AppUpdateAsk,
-  type AppUpdateReply,
-  appUpdateAskSchema,
-} from "@felis/shared";
+import type { AppUpdateAsk, AppUpdateReply } from "@felis/shared";
 import { app, type UtilityProcess, utilityProcess } from "electron";
 import { probeInstance } from "./device-login.ts";
 import {
@@ -17,6 +13,7 @@ import {
   writePort,
 } from "./local-files.ts";
 import { computerImage, removeOtherRuntimes } from "./local-runtime.ts";
+import { answerServer } from "./local-server-answer.ts";
 import {
   computersEnv,
   serverEnv,
@@ -59,6 +56,10 @@ export class LocalServer {
   onUpdateAsk:
     | ((ask: AppUpdateAsk["ask"]) => Promise<AppUpdateReply["next"]>)
     | undefined;
+  /** The server asks for its whole instance to be erased (a nightly's, D-259). */
+  onReset: (() => Promise<void>) | undefined;
+  /** After a crash the busy port was replaced: the open page must follow. */
+  onMoved: ((previous: string, origin: string) => void) | undefined;
 
   constructor(dir: string) {
     this.#files = localFiles(dir);
@@ -160,19 +161,6 @@ export class LocalServer {
     clearTimeout(timer);
   }
 
-  async #answer(child: UtilityProcess, message: unknown): Promise<void> {
-    const asked = appUpdateAskSchema.safeParse(message);
-    if (!asked.success || this.onUpdateAsk === undefined) return;
-    const { id, ask } = asked.data;
-    let reply: AppUpdateReply = { id, ok: false };
-    try {
-      reply = { id, ok: true, next: await this.onUpdateAsk(ask) };
-    } catch (error) {
-      logger.warn({ err: error }, "the update asked for failed");
-    }
-    child.postMessage(reply);
-  }
-
   async #ready(origin: string): Promise<void> {
     const until = Date.now() + readyWithinMs;
     let last: unknown;
@@ -210,7 +198,7 @@ export class LocalServer {
       env,
     });
     this.#child = child;
-    child.on("message", (message) => void this.#answer(child, message));
+    child.on("message", (message) => void answerServer(this, child, message));
     const log = createWriteStream(this.#files.log, { flags: "a", mode: 0o600 });
     child.stdout?.pipe(log);
     child.stderr?.pipe(log);
@@ -240,8 +228,11 @@ export class LocalServer {
     if (!this.#wanted || this.#root === undefined) return;
     const previous = await this.origin();
     const origin = await this.#reserveOrigin(previous);
-    if (origin !== previous) this.#restartComputers(origin);
     this.#spawn(origin);
+    if (origin !== previous) {
+      this.#restartComputers(origin);
+      this.onMoved?.(previous, origin);
+    }
   }
 
   /** The local machine's own Docker spawner, restarted after a crash. */

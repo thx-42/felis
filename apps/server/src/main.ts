@@ -10,11 +10,13 @@ import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
 import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
+import { nightlyDevtools } from "./devtools/nightly.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { createGatewayHooks, startGateway } from "./gateway/start.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
+import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
@@ -60,7 +62,10 @@ try {
   const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
-  const authKey = await loadOrCreateKeyFile(join(dataDir, "auth.secret"));
+  await resetIfAsked(dataDir, logger);
+  const secret = (
+    await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
+  ).toString("base64");
   const { db, close } = openDatabase(join(dataDir, "felis.db"));
   let shutdown = async () => close();
   stopOnSignals(() => shutdown(), { logger });
@@ -73,7 +78,7 @@ try {
   importAgentSecrets(db, vault);
   await ensureBrowsers(db, vault);
   const setup = createSetup(db);
-  const auth = createAuth({ db, origin, secret: authKey.toString("base64") });
+  const auth = createAuth({ db, origin, secret });
   const vapid = await loadVapid(dataDir, origin);
   await sweepAppData(db, dataDir);
   const artifactKey = await loadOrCreateKeyFile(join(dataDir, "artifact.key"));
@@ -147,7 +152,9 @@ try {
     link: spawner?.links.of("local"),
     logger,
   });
+  const devtools = nightlyDevtools(env.version, db, logger);
   const runs = createRunService({
+    devtools: devtools.recorder,
     held: hold.held,
     namesSessions: true,
     onTurn: hooks.onTurn(notices),
@@ -200,11 +207,6 @@ try {
       if (due.kind === "workflow") await workflows.onDue(due);
       else void wakes.onDue(due);
     },
-    onMissed: (due) =>
-      logger.warn(
-        { scheduleId: due.id, kind: due.kind },
-        "Scheduled task missed while the server was down: not replayed",
-      ),
     heartbeatOf: heartbeatReader(db, logger),
     held: hold.held,
   }).start();
@@ -254,6 +256,8 @@ try {
           preview: spawner?.preview,
           updates,
           gateway: started.gateway,
+          reset: nightlyReset(env, { db, logger, links: spawner?.links }),
+          devtools: devtools.api,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

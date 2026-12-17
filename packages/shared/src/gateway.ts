@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** The messaging networks felis can talk through (D-259). */
+/** The messaging networks felis can talk through (D-285). */
 export const gatewayNetworks = [
   "telegram",
   "discord",
@@ -250,7 +250,7 @@ const slackBotEvents = [
   "message.mpim",
 ] as const;
 
-/** The ready-to-paste Slack app manifest (Socket Mode, D-259). */
+/** The ready-to-paste Slack app manifest (Socket Mode, D-285). */
 export function gatewaySlackManifest(appName = "felis"): string {
   const name =
     appName

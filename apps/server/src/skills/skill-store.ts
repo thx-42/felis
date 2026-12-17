@@ -13,6 +13,7 @@ import { basename, dirname, join } from "node:path";
 import { type Skill, type SkillSummary, skillNameSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
+import { isBuiltinSkill } from "./builtin-skills.ts";
 import { parseSkillFile, serializeSkillFile } from "./skill-file.ts";
 
 const workspaceIdSchema = z.uuid();
@@ -176,6 +177,11 @@ export async function writeSkill(
   workspaceId: string,
   skill: Skill,
 ): Promise<void> {
+  if (isBuiltinSkill(skill.name)) {
+    throw new AppError("SKILL_NAME_RESERVED", "skills:errors.reservedName", {
+      params: { name: skill.name },
+    });
+  }
   const filePath = skillFilePath(dataDir, workspaceId, skill.name);
   const content = serializeSkillFile(skill);
   const directory = dirname(filePath);

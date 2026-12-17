@@ -10,7 +10,8 @@
     "account": "Dein Konto wird vorbereitet",
     "downloading": "Felis wird heruntergeladen · {{done}} von {{total}} MB",
     "downloadingNoSize": "Felis wird heruntergeladen · {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "Deine Agents, deine Instanz, auf diesem Computer.",
@@ -142,5 +143,10 @@
     "unreachable": "Panel nicht verfügbar",
     "unreachableHint": "{{host}} antwortet nicht oder Felis ist dort zu alt. Deine Agenten arbeiten weiter, solange der Server läuft.",
     "retry": "Erneut versuchen"
+  },
+  "integration": {
+    "done": "Felis ist installiert: Es steht mit seinem Symbol im Anwendungsmenü.",
+    "failed": "Felis konnte sich nicht im Anwendungsmenü installieren. Versuche es über das Banner erneut oder sieh im Protokoll der App nach.",
+    "comment": "Deine proaktiven KI-Agenten, auf deinem Computer oder Server"
   }
 }

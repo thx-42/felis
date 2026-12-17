@@ -47,6 +47,11 @@ function markRead(db: Database, rows: Row[]): void {
   }
 }
 
+/** Whether any "now" steering message is waiting to be read by this run. */
+export function hasSteers(db: Database, runId: string): boolean {
+  return unread(db, runId, "now").length > 0;
+}
+
 /**
  * The messages sent "now" while the run worked and not read yet, as the agent
  * reads them; they count as read from then on.

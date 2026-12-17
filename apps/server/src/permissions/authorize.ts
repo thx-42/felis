@@ -63,6 +63,8 @@ const harmless: readonly string[] = [
   "mcp.propose",
   "project.propose",
   "ui.show",
+  "place.show",
+  "workspace.propose",
   "user.ask",
   "skill.read",
   "computer.read",
@@ -81,6 +83,9 @@ const harmless: readonly string[] = [
   "message.post",
   // Names, uses and sites of the logins, never a value (D-096).
   "secret.list",
+  // Public pages only: private addresses are refused by the fetch (D-275).
+  "web.search",
+  "web.fetch",
 ] satisfies AgentAction[];
 
 /** Actions that change the agent's computer. */
