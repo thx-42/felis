@@ -3868,3 +3868,16 @@ Laissé libre, un modèle retombe sur son goût moyen (même jaune chaud, même 
 Complément (2026-12-16) : la règle 5 du guide fixe aussi les espacements : une échelle unique (4 à 128 px) en variables, l'écart dans un groupe au plus la moitié de l'écart entre groupes, 96 à 128 px entre sections sur ordinateur (64 au téléphone), un même écart par rôle, des alignements sur des colonnes partagées et des remplissages réguliers.
 
 Complément (2026-12-16) : la règle 6 exige une densité homogène (charge visuelle comparable d'une section et d'une colonne à l'autre, vide seulement pour mettre un élément en valeur), et la relecture (règle 16) regarde chaque plan en entier pour repérer trous et amas.
+
+## D-275 — Un tour en mode artefact va jusqu'à 150 étapes (2026-12-17)
+
+Un tour s'arrête après 30 étapes de modèle (« relance un tour pour continuer »). Sur l'instance
+de Teo, un design s'y est arrêté sans avoir publié de v1 : textures générées par script, serveur
+local, captures, mesures au pixel. Deux réponses :
+
+- dans une conversation où `begin_artifact` a été appelé (même règle que `create_artifact`), le
+  plafond passe à 150 étapes, relu à chaque étape (`runs/step-cap.ts`). On garde un plafond : un
+  modèle qui tourne en rond s'arrête seul au lieu de dépenser des crédits sans fin ; le bouton
+  d'arrêt reste là pour le reste ;
+- le guide de design demande de publier dès que les fichiers sont écrits, sans chantier autour
+  (ni image fabriquée par script, ni serveur local, ni captures), puis de relire une fois.

@@ -16,6 +16,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { runText } from "../runs/journal.ts";
 import { planningIn } from "../runs/plan.ts";
+import { artifactModeIn } from "../runs/step-cap.ts";
 import { agentReaches, bornVisible } from "./access.ts";
 import { checkedBuild, saveBuild } from "./app/app-builds.ts";
 import { artifactSpecs } from "./artifact-specs.ts";
@@ -143,24 +144,8 @@ function begin(where: Ready, raw: unknown): Answer {
   };
 }
 
-/** Whether creation mode was entered in this conversation, any turn. */
-function begun(where: Ready): boolean {
-  const call = where.db
-    .select({ id: toolCall.id })
-    .from(toolCall)
-    .where(
-      and(
-        eq(toolCall.threadId, where.threadId),
-        eq(toolCall.toolName, "begin_artifact"),
-        eq(toolCall.status, "done"),
-      ),
-    )
-    .get();
-  return call !== undefined;
-}
-
 async function create(where: Ready, raw: unknown): Promise<Answer> {
-  if (!begun(where)) {
+  if (!artifactModeIn(where.db, where.threadId)) {
     throw new AppError("ARTIFACT_BEGIN_FIRST", "artifacts:errors.beginFirst");
   }
   const input =

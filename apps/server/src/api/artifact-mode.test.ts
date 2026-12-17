@@ -120,3 +120,13 @@ test("what broke in a human's browser goes to Moka to fix", async () => {
     "Globe is not defined",
   );
 });
+
+test("creation mode lifts the 30-step cap of a turn", async () => {
+  const { say, messages } = await inDm();
+  const list: ScriptedStep = { tool: { name: "list_artifacts", input: {} } };
+  const looks = Array.from({ length: 31 }, () => list);
+  await say([...looks, { text: "Fini sans mode." }]);
+  expect(await messages()).toContain("Arrêté après 30 étapes");
+  await say([begin(), ...looks, { text: "Fini en mode création." }]);
+  expect(await messages()).toContain("Fini en mode création.");
+});
