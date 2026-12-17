@@ -60,6 +60,8 @@ type ComposerProps = {
   draftKey?: string | undefined;
   /** Beside the attach button: what a surface adds to the input (a code session's model). */
   tools?: ReactNode;
+  /** A strip joined to the top of the box: what the agents are doing. */
+  activity?: ReactNode;
 };
 
 export function Composer({
@@ -79,6 +81,7 @@ export function Composer({
   onSession,
   draftKey,
   tools,
+  activity,
 }: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
@@ -116,7 +119,8 @@ export function Composer({
         skip={choices ? undefined : onSkip}
         panel={flow.panel}
       />
-      <div className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
+      {activity}
+      <div className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
         {mention.menu}
         {choices === undefined || approval ? null : (
           <QuestionPanel

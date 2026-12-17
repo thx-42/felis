@@ -15,7 +15,7 @@ import { asking, openChoices } from "./open-cards.ts";
 import type { useReplying } from "./reply.tsx";
 import type { useThread } from "./use-thread.ts";
 
-/** The activity line and the input, with what the agent waits for docked on it. */
+/** The input, with its activity strip, with what the agent waits for docked on it. */
 export function ComposerArea({
   state,
   members,
@@ -52,11 +52,6 @@ export function ComposerArea({
   const agent = members.find((member) => member.id === run?.agentMemberId);
   return (
     <>
-      <ActivityLine
-        runs={state.runs}
-        members={members}
-        onCancel={(runId) => runAction(() => thread.cancel(runId))}
-      />
       {insight === undefined ? null : (
         <InsightsPanel
           insight={insight}
@@ -97,6 +92,13 @@ export function ComposerArea({
         onTemporary={onTemporary}
         onSession={onSession}
         tools={tools}
+        activity={
+          <ActivityLine
+            runs={state.runs}
+            members={members}
+            onCancel={(runId) => runAction(() => thread.cancel(runId))}
+          />
+        }
       />
     </>
   );
