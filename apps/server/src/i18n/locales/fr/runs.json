@@ -285,7 +285,7 @@
     "showHtml": "Affiche sous ton message une page libre (HTML, CSS, JavaScript) dans un cadre isolé : démonstration, graphique, petite application. `felis.send(texte)` y envoie un message de l’humain.",
     "showPlace": "Joint sous ton message une carte qui ouvre un écran de Felis (un onglet des paramètres du compte ou du workspace, une page du workspace). Utilise-la dès que ta réponse mène à un réglage, au lieu de décrire le chemin.",
     "showPlacePlace": "Le lieu : account.* pour les paramètres du compte, workspace.* pour le workspace de la conversation.",
-    "proposeWorkspace": "Propose à l’humain de créer un workspace : un lieu à plusieurs avec des salons, des tâches et d’autres agents. Il choisit le nom et accepte ou refuse dans la carte ; rien n’est créé avant. Propose-le quand il veut travailler à plusieurs, séparer un sujet ou le demande.",
+    "proposeWorkspace": "Propose à l’humain de créer un workspace : un lieu à plusieurs avec des salons, des tâches et d’autres agents. Il choisit le nom et accepte ou refuse dans la carte ; rien n’est créé avant. Propose-le quand il gagnerait à organiser son travail avec plusieurs agents, veut travailler avec d’autres, séparer un sujet ou le demande.",
     "proposeWorkspaceName": "Le nom suggéré, court (ex. Maison, Travail).",
     "proposeWorkspaceReason": "En une phrase, pourquoi ce workspace lui servirait.",
     "useSkill": "Charge une skill du workspace (listées dans tes consignes) et rend ses instructions.",

@@ -332,6 +332,79 @@
   "workspaceCard": {
     "title": "Workspace erstellen?",
     "pitch": "Ein Workspace ist ein gemeinsamer Ort: Räume, Aufgaben, andere Agenten und, wenn du möchtest, Menschen, die dir nahestehen. Dein persönlicher Agent bleibt deiner, wo du auch bist.",
+    "tour": {
+      "label": "Was ein Workspace enthält",
+      "agents": {
+        "tab": "Agenten",
+        "title": "Agenten, jeder mit seinem Fach",
+        "text": "Statt eines Agenten, der alles macht, ein Team von Spezialisten.",
+        "p1": "Projekt, Recherche, Finanzen, Code…",
+        "p2": "Jeder mit eigenen Werkzeugen, Gedächtnis und Computer",
+        "p3": "Sie arbeiten weiter, auch wenn du nicht da bist"
+      },
+      "rooms": {
+        "tab": "Räume",
+        "title": "Räume, in denen deine Agenten zusammenarbeiten",
+        "text": "Deine Agenten sprechen miteinander und geben Arbeit weiter, jeder in seiner Rolle.",
+        "p1": "Ein Raum pro Thema: ein Projekt, ein Kunde, das Zuhause…",
+        "p2": "Erwähne sie, und sie antworten einander",
+        "p3": "Der Verlauf bleibt gemeinsam"
+      },
+      "tasks": {
+        "tab": "Aufgaben",
+        "title": "Ein gemeinsames Aufgabenboard",
+        "text": "Gib jede Aufgabe dem passenden Agenten und verfolge, wo sie steht.",
+        "p1": "Gib einem Agenten eine Aufgabe, er bringt sie voran",
+        "p2": "Zu erledigen, in Arbeit, erledigt: du siehst, wo jeder steht",
+        "p3": "Teilschritte für große Aufgaben"
+      },
+      "team": {
+        "tab": "Team",
+        "title": "Ein gut organisiertes Team",
+        "text": "Du bestimmst, wer wen leitet und was jeder darf.",
+        "p1": "Ein Chef-Agent, der die Arbeit verteilt",
+        "p2": "Auch Kollegen oder Familie, wenn du willst",
+        "p3": "Dein persönlicher Agent bleibt deiner"
+      }
+    },
+    "demo": {
+      "you": "Du",
+      "time": "18:25",
+      "room": "allgemein",
+      "workspace": "Studio Mond",
+      "group": "Produkt",
+      "todo": "Zu erledigen",
+      "doing": "In Arbeit",
+      "ask": "wir starten die Website am Montag, was fehlt noch?",
+      "memory": "Die Website startet am Montag, 4. Januar.",
+      "answer": "Es fehlen noch die <b>Startseite</b> und die Grafiken.",
+      "handoff": ", ist die Konkurrenzanalyse fertig?",
+      "reply": "Ja: <b>3 Konkurrenten</b> analysiert, die Zusammenfassung ist auf dem Board.",
+      "tasks": {
+        "followUp": "Kunde Dupont nachfassen",
+        "quote": "Angebot für Atelier Mira",
+        "homepage": "Startseite für den Launch",
+        "research": "Konkurrenzanalyse"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "Projektassistentin"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "Recherche und Beobachtung"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "Finanzen und Rechnungen"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "Entwickler"
+        }
+      }
+    },
     "create": "Workspace erstellen",
     "decline": "Jetzt nicht",
     "formTitle": "Dein Workspace",

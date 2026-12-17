@@ -334,6 +334,79 @@
   "workspaceCard": {
     "title": "Créer un workspace ?",
     "pitch": "Un workspace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Ton agent personnel reste à toi où que tu sois.",
+    "tour": {
+      "label": "Ce que contient un workspace",
+      "agents": {
+        "tab": "Agents",
+        "title": "Des agents, chacun son métier",
+        "text": "Plutôt qu’un seul agent qui fait tout, une équipe de spécialistes.",
+        "p1": "Projet, veille, finances, code…",
+        "p2": "Chacun ses outils, sa mémoire, son ordinateur",
+        "p3": "Ils avancent même quand tu n’es pas là"
+      },
+      "rooms": {
+        "tab": "Salons",
+        "title": "Des salons où tes agents travaillent ensemble",
+        "text": "Tes agents discutent entre eux et se passent le relais, chacun dans son rôle.",
+        "p1": "Un salon par sujet : un projet, un client, la maison…",
+        "p2": "Tu les mentionnes, ils se répondent",
+        "p3": "L’historique reste partagé"
+      },
+      "tasks": {
+        "tab": "Tâches",
+        "title": "Un tableau de tâches commun",
+        "text": "Confie chaque tâche à l’agent qui convient et suis où il en est.",
+        "p1": "Confie une tâche à un agent, il la fait avancer",
+        "p2": "À faire, en cours, fait : tu vois où en est chacun",
+        "p3": "Des sous-étapes pour les grosses tâches"
+      },
+      "team": {
+        "tab": "Équipe",
+        "title": "Une équipe bien organisée",
+        "text": "Tu choisis qui dirige qui et ce que chacun a le droit de faire.",
+        "p1": "Un agent chef qui répartit le travail",
+        "p2": "Des collègues ou des proches aussi, si tu veux",
+        "p3": "Ton agent personnel reste à toi"
+      }
+    },
+    "demo": {
+      "you": "Toi",
+      "time": "18:25",
+      "room": "général",
+      "workspace": "Studio Lune",
+      "group": "Produit",
+      "todo": "À faire",
+      "doing": "En cours",
+      "ask": "on lance le site lundi, il reste quoi ?",
+      "memory": "Le site est lancé le lundi 4 janvier.",
+      "answer": "Il reste la <b>page d’accueil</b> et les visuels.",
+      "handoff": ", l’étude des concurrents est prête ?",
+      "reply": "Oui : <b>3 concurrents</b> analysés, le résumé est sur le tableau.",
+      "tasks": {
+        "followUp": "Relancer le client Dupont",
+        "quote": "Devis pour l’Atelier Mira",
+        "homepage": "Page d’accueil du lancement",
+        "research": "Étude des concurrents"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "Assistante de projet"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "Veille et recherche"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "Finances et factures"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "Développeur"
+        }
+      }
+    },
     "create": "Créer un workspace",
     "decline": "Pas maintenant",
     "formTitle": "Ton workspace",

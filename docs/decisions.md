@@ -3988,3 +3988,18 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
   d'abord), offerte à tout agent, de workspace comme personnel, dans la langue du workspace. Lecture seule : son nom est
   réservé, une skill de workspace ne peut ni la masquer ni l'écraser. Elle est la référence de l'agent pour expliquer
   Felis et pour guider une configuration ; elle se met à jour avec chaque version.
+
+## D-282 — Carte « Créer un workspace ? » qui montre ce qu'on y gagne (2026-12-17, tranche 26)
+
+- **Choix de Teo (UX)** : la carte présente surtout l'organisation du travail avec **plusieurs agents** (les
+  autres personnes viennent en plus). Quatre vues, Agents, Salons, Tâches, Équipe, qui défilent toutes les 6 s
+  (pause au survol ou au focus, rien avec `prefers-reduced-motion`) et quatre onglets pour choisir. Toute la carte
+  prend la couleur adoucie de la vue affichée, avec un fond en dithering (`fade-down long`).
+- **Aperçus** : chaque vue montre un écran de Felis en miniature (`workspace-tour-*.tsx`). Ce sont des copies
+  statiques du balisage des vrais écrans (messages, tableau, page Agents, organigramme) avec les mêmes classes et
+  les vrais chats (`CatAvatar`), réduites par une mise à l'échelle CSS. Pas les vrais composants : ils dépendent de
+  leurs requêtes, du glisser-déposer et du routeur. Une capture d'écran se voyait et ne suivait ni le thème ni la
+  langue. Les exemples (« Studio Lune ») sont dans le catalogue `chat` ; la personne qui lit joue son propre rôle
+  (nom et chat de `/api/me`). L'aperçu est `inert` et `aria-hidden` : le texte de chaque vue suffit aux lecteurs
+  d'écran.
+- Le message d'accueil de l'agent et la consigne de `propose_workspace` parlent d'abord de plusieurs agents.

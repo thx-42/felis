@@ -19,6 +19,7 @@ import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { Card, CardTitle } from "../ui/card.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
+import { WorkspaceTour } from "./workspace-tour.tsx";
 
 type Outcome = NonNullable<WorkspaceCard["outcome"]>;
 
@@ -120,16 +121,27 @@ function Closed({
 }) {
   const { t } = useTranslation("chat");
   return (
-    <>
-      <p className="t2 text-sm">{card.reason || t("workspaceCard.pitch")}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="accent" onClick={onOpen}>
-          {t("workspaceCard.create")}
-        </Button>
-        <DeclineButton decline={decline} />
-      </div>
-      <ErrorNote error={decline.error} />
-    </>
+    <WorkspaceTour
+      header={
+        <div>
+          <CardTitle className="text-[15px] font-semibold">
+            {t("workspaceCard.title")}
+          </CardTitle>
+          <p className="t2 mt-1.5 text-sm leading-normal">
+            {card.reason || t("workspaceCard.pitch")}
+          </p>
+        </div>
+      }
+      footer={
+        <>
+          <Button variant="accent" onClick={onOpen}>
+            {t("workspaceCard.create")}
+          </Button>
+          <DeclineButton decline={decline} />
+          <ErrorNote error={decline.error} />
+        </>
+      }
+    />
   );
 }
 
@@ -231,27 +243,28 @@ export function WorkspaceCardView({ card, messageId }: Props) {
   if (currentOutcome !== undefined) {
     return <Done outcome={currentOutcome} name={card.name} />;
   }
+  if (!open) {
+    return (
+      <Closed card={card} decline={decline} onOpen={() => setOpen(true)} />
+    );
+  }
   return (
     <Card className="mt-2 flex max-w-2xl flex-col gap-3 p-4">
       <CardTitle className="text-sm font-semibold">
-        {t(open ? "workspaceCard.formTitle" : "workspaceCard.title")}
+        {t("workspaceCard.formTitle")}
       </CardTitle>
-      {open ? (
-        <CreateForm
-          card={card}
-          messageId={messageId}
-          decline={decline}
-          onCreated={(workspace) => {
-            setOutcome({
-              kind: "created",
-              workspaceId: workspace.id,
-              name: workspace.name,
-            });
-          }}
-        />
-      ) : (
-        <Closed card={card} decline={decline} onOpen={() => setOpen(true)} />
-      )}
+      <CreateForm
+        card={card}
+        messageId={messageId}
+        decline={decline}
+        onCreated={(workspace) => {
+          setOutcome({
+            kind: "created",
+            workspaceId: workspace.id,
+            name: workspace.name,
+          });
+        }}
+      />
     </Card>
   );
 }

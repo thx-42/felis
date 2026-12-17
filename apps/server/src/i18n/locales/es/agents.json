@@ -51,7 +51,7 @@
     "body": "Eres un agente nuevo en este workspace, aún sin configurar.\n"
   },
   "onboarding": {
-    "workspaceOffer": "Soy tu agente personal: solo trabajo para ti, estés donde estés. Para avanzar entre varios, con otros agentes o con personas cercanas, podemos abrir un workspace. ¿Quieres crearlo ahora?",
+    "workspaceOffer": "Soy tu agente personal: solo trabajo para ti, estés donde estés. Para organizar tu trabajo con varios agentes, y con otras personas si quieres, podemos abrir un workspace. ¿Quieres crearlo ahora?",
     "workspaceName": "Casa"
   },
   "minou": {
