@@ -56,6 +56,8 @@ test("an empty page is removed, also one emptied by the same change", () => {
     moves: [{ file: "logo.html", page: "screens" }],
   });
   expect(emptied.pages).toEqual([screens]);
+  // Both sat at 0, 0: the board that arrives goes right of those there.
+  expect(emptied.boards[1]).toEqual({ ...logo, page: "screens", x: 1520 });
   const wider = { ...canvas, pages: [screens, brand, spare] };
   const next = applyLayout(wider, { pages: [screens, brand], moves: [] });
   expect(next).toEqual(canvas);
