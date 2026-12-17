@@ -145,6 +145,7 @@
   },
   "integration": {
     "done": "Felis ist installiert: Es steht mit seinem Symbol im Anwendungsmenü.",
-    "failed": "Felis konnte sich nicht im Anwendungsmenü installieren. Versuche es über das Banner erneut oder sieh im Protokoll der App nach."
+    "failed": "Felis konnte sich nicht im Anwendungsmenü installieren. Versuche es über das Banner erneut oder sieh im Protokoll der App nach.",
+    "comment": "Deine proaktiven KI-Agenten, auf deinem Computer oder Server"
   }
 }

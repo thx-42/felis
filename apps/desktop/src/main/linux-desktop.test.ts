@@ -31,6 +31,8 @@ test("a launcher is missing until installed, then follows a moved AppImage", asy
     expect(entry).toContain("StartupWMClass=felis\n");
     expect(entry).toContain('Exec="/home/deck/My 100%% Felis.AppImage"');
     expect(entry).not.toContain("NoDisplay");
+    expect(entry).toMatch(/^Comment=\S.+$/m);
+    expect(entry).toMatch(/^Comment\[fr\]=\S.+$/m);
     expect(await readFile(icon, "utf8")).toBe("image");
   } finally {
     await rm(data, { recursive: true, force: true });

@@ -5,6 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
+import { resources } from "../i18n.ts";
 
 export const linuxIcon = join(import.meta.dirname, "felis.png");
 
@@ -50,10 +51,22 @@ export function userDataHome(): string {
   );
 }
 
+/** The menu's description, in every language of the app. */
+function comments(): string {
+  const lines = Object.entries(resources).map(
+    ([locale, { desktop }]) =>
+      `Comment[${locale}]=${desktop.integration.comment}`,
+  );
+  return [`Comment=${resources.en.desktop.integration.comment}`, ...lines].join(
+    "\n",
+  );
+}
+
 function entryFor(image: string): string {
   return `[Desktop Entry]
 Type=Application
 Name=Felis
+${comments()}
 Icon=felis
 Exec=${desktopExec(image)}
 Terminal=false

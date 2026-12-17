@@ -145,6 +145,7 @@
   },
   "integration": {
     "done": "Felis est installé : il est dans le menu des applications avec son icône.",
-    "failed": "Felis n’a pas pu s’installer dans le menu des applications. Réessaie depuis la bannière ou consulte le journal de l’app."
+    "failed": "Felis n’a pas pu s’installer dans le menu des applications. Réessaie depuis la bannière ou consulte le journal de l’app.",
+    "comment": "Tes agents IA proactifs, sur ton ordinateur ou ton serveur"
   }
 }
