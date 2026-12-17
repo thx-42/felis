@@ -14,6 +14,11 @@
     "refusalPlaceholder": "Ou explique pourquoi tu refuses…",
     "send": "Envoyer",
     "uploading": "Envoi du fichier…",
+    "steerHint": {
+      "now": "Ton message orientera l’agent dès sa prochaine étape ·",
+      "later": "Ton message sera lu à la fin de sa tâche ·"
+    },
+    "steerSettings": "Changer dans Paramètres",
     "attach": "Joindre un fichier",
     "attachTitle": "Joindre un fichier (20 Mo max)",
     "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",

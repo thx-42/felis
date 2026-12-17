@@ -106,7 +106,7 @@ function Slide({
   );
 }
 
-/** The offer card: tinted with the colour of the view it shows (D-282). */
+/** The offer card: tinted with the colour of the view it shows (D-284). */
 export function WorkspaceTour({
   header,
   footer,

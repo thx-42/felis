@@ -102,7 +102,6 @@ test("a message sent now reaches the working agent at its next step", async () =
   await held.started;
   const sent = await say(threadId, {
     bodyMd: "Et en anglais",
-    delivery: "now",
   });
   expect(await sent.json()).toMatchObject({ pending: "now" });
   held.release();
@@ -123,7 +122,7 @@ test("a message sent for later waits for the run's end, then gets its answer", a
   const threadId = await setUp(() => held.model);
   await say(threadId, { bodyMd: "Liste tes compétences" });
   await held.started;
-  await say(threadId, { bodyMd: "Ensuite, résume" });
+  await say(threadId, { bodyMd: "Ensuite, résume", delivery: "later" });
   held.release();
   await server.runs.idle();
 
@@ -137,7 +136,7 @@ test("a message left waiting is answered even when the turn is stopped", async (
   const threadId = await setUp(() => held.model);
   await say(threadId, { bodyMd: "Liste tes compétences" });
   await held.started;
-  await say(threadId, { bodyMd: "Ensuite, résume" });
+  await say(threadId, { bodyMd: "Ensuite, résume", delivery: "later" });
   const [working] = server.db
     .select({ id: run.id })
     .from(run)
@@ -169,7 +168,7 @@ test("a waiting message sent now by its author is read at the next step", async 
   await say(threadId, { bodyMd: "Liste tes compétences" });
   await held.started;
   const waiting = messageSchema.parse(
-    await (await say(threadId, { bodyMd: "Vite" })).json(),
+    await (await say(threadId, { bodyMd: "Vite", delivery: "later" })).json(),
   );
   const now = await server.browser.post(`/api/messages/${waiting.id}/now`, {});
   expect(now.status).toBe(200);

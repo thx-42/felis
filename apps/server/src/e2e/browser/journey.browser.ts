@@ -7,6 +7,7 @@ import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
 import { managesAComputer } from "./computers.steps.ts";
 import * as design from "./design.steps.ts";
+import * as designPages from "./design-pages.steps.ts";
 import { makesACardAGoal, reachesAGoal } from "./goals.steps.ts";
 import * as install from "./install.steps.ts";
 import * as interfaces from "./interfaces.steps.ts";
@@ -78,6 +79,8 @@ function memorySteps(world: () => World): void {
     artifacts.makesAndSharesAnApp(world()));
   test("artifacts, 6. a design edited by hand, commented by style", () =>
     design.editsADesign(world()));
+  test("slice 27: design pages, full screen and a timeline", () =>
+    designPages.browsesPagesAndPlays(world()));
   test("artifacts: a page broken at run time handed back to fix", () =>
     artifacts.handsBackABrokenPage(world()));
   test("artifacts: a blank design and an app, from their page", () =>

@@ -42,7 +42,7 @@ export const createWorkspaceSchema = z.strictObject({
   takeSpaceProviders: z.boolean().optional(),
 });
 
-/** What a human sends when answering a workspace card (D-278). */
+/** What a human sends when answering a workspace card (D-283). */
 export const answerWorkspaceCardSchema = z.discriminatedUnion("choice", [
   z.strictObject({
     choice: z.literal("create"),

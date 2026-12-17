@@ -18,7 +18,7 @@
     "more": "その他",
     "close": "閉じる",
     "version": "v{{version}}",
-    "versionOf": "バージョン {{version}} · {{date}}",
+    "versionOf": "バージョン {{version}}",
     "versions": "表示中のバージョン",
     "latest": "最新",
     "olderNote": "バージョン {{version}}（読み取り専用）",
@@ -131,13 +131,11 @@
     "zoomIn": "拡大",
     "zoomOut": "縮小",
     "fit": "全体を表示",
-    "back": "キャンバスに戻る",
     "broken": "このデザインのキャンバスを読み取れません。エージェントに「canvas.json」の修正を依頼してください。",
     "on": "「{{board}}」にて",
     "sentTo": "アーティファクトの会話でエージェントに送信しました。",
     "cancel": "キャンセル",
     "send": "送信",
-    "prototype": "プロトタイプ ▶",
     "boards": "ボード",
     "comments": "コメント",
     "noComments": "コメントはまだありません。要素をクリックするか、「ボードにコメント」、または「コメント」を選んで位置を指定してください。",
@@ -152,9 +150,16 @@
     "ask": "エージェントに質問",
     "undo": "元に戻す",
     "redo": "やり直す",
-    "grid": "グリッド",
-    "single": "単一ボード",
     "pages": "ページ",
+    "pageNew": "新しいページ",
+    "pageRename": "ページ名を変更",
+    "pageDelete": "ページを削除",
+    "pageName": "ページ {{number}}",
+    "pageNameLabel": "ページ名",
+    "pageNotEmpty": "先にボードを別のページへ移動してください。削除できるのは空のページだけです。",
+    "pageMove": "移動先…",
+    "pageEmpty": "このページは空です。",
+    "pageAsk": "{{agent}} にこのページを描いてもらう",
     "nothingSelected": "何も選択されていません。",
     "empty": "まだ何もありません。",
     "tab": {
@@ -215,12 +220,18 @@
       "failed": "ボード「{{board}}」をPNGとして書き出せませんでした。再読み込みして、もう一度お試しください。"
     },
     "drawing": "描画",
-    "panel": "プロパティ"
-  },
-  "begin": {
-    "label": "アーティファクト作成モード",
-    "working": "ページを作成しています…",
-    "done": "完了しました。下のカードから結果を開けます。"
+    "fullscreen": "全画面表示",
+    "leaveFullscreen": "全画面表示を終了",
+    "previousBoard": "前のボード",
+    "nextBoard": "次のボード",
+    "play": "再生",
+    "pause": "一時停止",
+    "restart": "最初から再生",
+    "loop": "ループ",
+    "position": "アニメーション内の位置",
+    "fullscreenHint": "ボード名をダブルクリックすると全画面で開きます",
+    "showPanel": "パネルを表示",
+    "hidePanel": "パネルを隠す"
   },
   "problems": {
     "title_one": "ページで{{count}}件のエラーが発生しました。",
@@ -235,8 +246,10 @@
   "window": {
     "noConversation": "このアーティファクトの会話は、あなたには公開されていません。",
     "close": "アーティファクトを閉じる",
-    "full": "全画面で開く",
-    "leaveFull": "縮小"
+    "showChat": "会話を表示",
+    "hideChat": "会話を隠す",
+    "full": "ウィンドウを拡大",
+    "leaveFull": "ウィンドウを縮小"
   },
   "editor": {
     "commentBoard": "ボードにコメント",
@@ -297,6 +310,7 @@
     },
     "giveUp": "中止する",
     "giveUpConfirm": "依頼とその会話は削除されます。",
-    "deleteToo": "その会話も削除されます。"
+    "deleteToo": "その会話も削除されます。",
+    "resize": "ドラッグして会話の幅を変更"
   }
 }

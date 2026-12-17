@@ -178,6 +178,8 @@
     "secrets": "秘密は {{vault:…}} に置換済み",
     "tokensAdded": "+{{tokens}} tok",
     "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
-    "context": "ctx {{tokens}} ({{percent}})"
+    "context": "ctx {{tokens}} ({{percent}})",
+    "prefixHash": "プレフィックス {{hash}}",
+    "contextInSystem": "SYSTEM に含まれるサブブロック（二重送信なし）"
   }
 }

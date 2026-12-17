@@ -84,6 +84,10 @@ type ComposerProps = {
   draftKey?: string | undefined;
   /** Beside the attach button: what a surface adds to the input (a code session's model). */
   tools?: ReactNode;
+  /** A strip joined to the top of the box: what the agents are doing. */
+  activity?: ReactNode;
+  /** Discreet hint under the box, e.g. how a message steers an active run. */
+  hint?: ReactNode;
 };
 
 export function Composer({
@@ -103,6 +107,8 @@ export function Composer({
   onSession,
   draftKey,
   tools,
+  activity,
+  hint,
 }: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
@@ -131,9 +137,10 @@ export function Composer({
         skip={choices ? undefined : onSkip}
         panel={flow.panel}
       />
+      {activity}
       <div
         data-tour="composer"
-        className="relative rounded-lg border border-line-2 bg-surface px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]"
+        className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]"
       >
         {mention.menu}
         {choices === undefined || approval ? null : (
@@ -167,6 +174,7 @@ export function Composer({
       <ComposerStatus
         error={dictation.error}
         uploading={draft.files.uploading > 0}
+        hint={hint}
       />
     </form>
   );
@@ -187,9 +195,11 @@ function useVoiceAndInbox(
 function ComposerStatus({
   error,
   uploading,
+  hint,
 }: {
   error: string | undefined;
   uploading: boolean;
+  hint?: ReactNode;
 }) {
   const { t } = useTranslation("chat");
   return (
@@ -200,6 +210,7 @@ function ComposerStatus({
           {t("composer.uploading")}
         </output>
       ) : null}
+      {hint}
     </>
   );
 }

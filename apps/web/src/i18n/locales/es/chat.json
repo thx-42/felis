@@ -14,6 +14,11 @@
     "refusalPlaceholder": "O explica por qué te niegas…",
     "send": "Enviar",
     "uploading": "Subiendo el archivo…",
+    "steerHint": {
+      "now": "Tu mensaje guiará al agente en su siguiente paso ·",
+      "later": "Tu mensaje se leerá cuando termine su tarea ·"
+    },
+    "steerSettings": "Cambiar en Ajustes",
     "attach": "Adjuntar un archivo",
     "attachTitle": "Adjuntar un archivo (20 MB máx.)",
     "skipHint": "Hay una pregunta esperando. Pulsa Escape para omitirla: el agente lo sabrá.",

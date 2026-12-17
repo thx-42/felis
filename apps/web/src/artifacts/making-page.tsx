@@ -192,6 +192,10 @@ function Making({
                 artifactId={artifact.id}
                 full={full}
                 onFull={() => setFull((before) => !before)}
+                chat={{
+                  open: !full,
+                  onToggle: () => setFull((before) => !before),
+                }}
                 onDeleted={() => void (other ? backToOwn() : leave())}
               />
             )}

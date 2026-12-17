@@ -77,7 +77,7 @@ function hasWorkspaceCard(db: Database, threadId: string): boolean {
 
 /**
  * After a person names their first personal agent, the agent offers to open
- * a shared workspace in its own thread (D-278).
+ * a shared workspace in its own thread (D-283).
  */
 export function offerFirstWorkspace(db: Database, input: Input): void {
   const row = db

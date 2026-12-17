@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** A workspace an agent proposes; nothing exists until a human accepts it (D-278). */
+/** A workspace an agent proposes; nothing exists until a human accepts it (D-283). */
 export const workspaceCardSchema = z.object({
   kind: z.literal("workspace"),
   /** The name the agent suggests; the human may change it. */

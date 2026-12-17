@@ -16,7 +16,7 @@ function shine(element: Element): void {
 }
 
 /**
- * Makes the useful button of a place shine once the page shows it (D-278).
+ * Makes the useful button of a place shine once the page shows it (D-283).
  * Pages without such a button simply open: nothing shines.
  */
 export function glowWhenShown(place: Place, root: ParentNode = document): void {

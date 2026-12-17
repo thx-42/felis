@@ -14,6 +14,11 @@
     "refusalPlaceholder": "或说明你拒绝的理由…",
     "send": "发送",
     "uploading": "正在上传文件…",
+    "steerHint": {
+      "now": "你的消息将在下一步引导智能体 ·",
+      "later": "你的消息将在任务完成后读取 ·"
+    },
+    "steerSettings": "在设置中更改",
     "attach": "附加文件",
     "attachTitle": "附加文件（最大 20 MB）",
     "skipHint": "有一个问题在等待。按 Escape 跳过：智能体将会知道。",

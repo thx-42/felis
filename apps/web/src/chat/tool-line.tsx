@@ -61,7 +61,7 @@ export function ToolLine({
   const view = toolView(call);
   return (
     <details className="max-w-2xl">
-      <summary className="-ml-2 flex h-7 cursor-pointer list-none items-center gap-2 rounded-sm px-2 text-[13px] text-ink-3 hover:bg-hover hover:text-ink-2">
+      <summary className="-ml-2 flex min-h-7 cursor-pointer list-none items-center gap-2 rounded-sm px-2 py-0.5 text-[13px] text-ink-3 hover:bg-hover hover:text-ink-2">
         <ToolStatus status={call.status} />
         <span aria-hidden="true" className="text-ink-3">
           ·

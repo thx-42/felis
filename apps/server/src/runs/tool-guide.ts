@@ -148,9 +148,15 @@ function titled(title: string | undefined, locale: Locale): string {
 }
 
 function htmlAsText(card: HtmlCard, locale: Locale): string {
+  const detail = card.summary
+    ? translate(locale, "runs:guide.card.htmlSummary", {
+        summary: card.summary,
+      })
+    : "";
   const shown = translate(locale, "runs:guide.card.html", {
     title: titled(card.title, locale),
     length: card.html.length,
+    detail,
   });
   return card.sent
     ? translate(locale, "runs:guide.card.htmlSent", {

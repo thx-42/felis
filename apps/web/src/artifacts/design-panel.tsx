@@ -17,7 +17,10 @@ type PanelTab = (typeof tabs)[number];
 
 type PanelProps = {
   view: Previewable;
+  /** The design as the open page shows it. */
   canvas: Canvas;
+  /** Every board's file, of all pages: what an export takes. */
+  files: string[];
   comments: DesignComment[];
   editor: DesignEditor;
   design: DesignState | undefined;
@@ -84,7 +87,7 @@ function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
       title={props.view.artifact.title}
       version={props.view.version}
       boardFile={props.canvas.boards[0]?.file}
-      boards={props.canvas.boards.map((board) => board.file)}
+      boards={props.files}
       picked={props.editor.picked}
       png={props.editor.png}
     />
@@ -92,8 +95,8 @@ function TabBody({ tab, ...props }: PanelProps & { tab: PanelTab }) {
 }
 
 /**
- * The right panel: properties, settings and code, as tabs. On a phone it
- * covers the bottom half of the canvas, once opened from the header.
+ * The right panel: properties, settings and code, as tabs, folded away from
+ * the header. On a phone it covers the bottom half of the canvas.
  */
 export function DesignPanel({
   open,
@@ -111,7 +114,7 @@ export function DesignPanel({
       className={cn(
         "flex w-64 flex-none flex-col overflow-hidden border-l border-line bg-panel lg:w-[300px]",
         "max-md:absolute max-md:inset-x-0 max-md:bottom-0 max-md:z-20 max-md:h-1/2 max-md:w-full max-md:border-t max-md:border-l-0",
-        !open && "max-md:hidden",
+        !open && "hidden",
       )}
     >
       <div className="flex-none p-2 px-3">

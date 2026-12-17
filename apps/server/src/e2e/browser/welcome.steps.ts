@@ -12,7 +12,7 @@ import {
 import { createFirstAgent, type Newborn } from "./install.steps.ts";
 import type { World } from "./world.ts";
 
-/** The first agent, necessarily one's own, before any workspace (D-278). */
+/** The first agent, necessarily one's own, before any workspace (D-283). */
 export const nuage: Newborn = { name: "Nuage", handle: "nuage" };
 
 const privateTalk = /\/w\/[^/]+\/t\//;

@@ -233,7 +233,7 @@ function CreateForm({
   );
 }
 
-/** A workspace an agent proposes; the form opens in the card itself (D-278). */
+/** A workspace an agent proposes; the form opens in the card itself (D-283). */
 export function WorkspaceCardView({ card, messageId }: Props) {
   const { t } = useTranslation("chat");
   const [open, setOpen] = useState(false);

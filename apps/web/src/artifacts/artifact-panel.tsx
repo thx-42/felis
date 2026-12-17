@@ -8,7 +8,8 @@ import { ArtifactPreview } from "./artifact-preview.tsx";
 import { ArtifactWindow } from "./artifact-window.tsx";
 import type { PageProblem } from "./bridge-host.ts";
 import { CodeView } from "./code-view.tsx";
-import { type Dialog, Header } from "./panel-header.tsx";
+import { HeaderSlot } from "./header-slot.tsx";
+import { type ChatToggle, type Dialog, Header } from "./panel-header.tsx";
 import { ProblemsBar, usePageProblems } from "./problems-bar.tsx";
 import {
   type ArtifactView,
@@ -82,10 +83,13 @@ export function ArtifactContent({
   onFull,
   onClose,
   onDeleted,
+  chat,
 }: {
   artifactId: string;
   full: boolean;
   onFull: () => void;
+  /** Where the conversation stands beside it and may be folded away. */
+  chat?: ChatToggle;
   /** None where there is nothing under it to go back to. */
   onClose?: () => void;
   onDeleted: () => void;
@@ -95,6 +99,8 @@ export function ArtifactContent({
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [sharing, setSharing] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [slotEnd, setSlotEnd] = useState<HTMLElement | null>(null);
   const query = useArtifact(artifactId, version);
   const view = query.data;
   const [problems, onProblem] = usePageProblems(view?.contentUrl);
@@ -119,6 +125,9 @@ export function ArtifactContent({
         full={full}
         onFull={onFull}
         onClose={onClose}
+        onSlot={setSlot}
+        onSlotEnd={setSlotEnd}
+        chat={chat}
       />
       {sharing ? (
         <SharePopover artifact={artifact} onClose={() => setSharing(false)} />
@@ -129,7 +138,9 @@ export function ArtifactContent({
         version={view.version}
         problems={problems}
       />
-      <PanelBody view={view} tab={tab} onProblem={onProblem} />
+      <HeaderSlot.Provider value={{ main: slot, end: slotEnd }}>
+        <PanelBody view={view} tab={tab} onProblem={onProblem} />
+      </HeaderSlot.Provider>
       {dialog === "rename" ? (
         <RenameDialog artifact={artifact} onClose={closeDialog} />
       ) : null}
@@ -159,10 +170,12 @@ export function ArtifactPanel({
   onClose: () => void;
 }) {
   const title = useArtifact(artifactId).data?.artifact.title ?? "";
+  const [chat, setChat] = useState(true);
   return (
     <ArtifactWindow
       title={title}
       full={full}
+      chat={chat}
       conversation={
         <ArtifactConversation
           artifactId={artifactId}
@@ -178,6 +191,7 @@ export function ArtifactPanel({
         onFull={onFull}
         onClose={onClose}
         onDeleted={onClose}
+        chat={{ open: chat, onToggle: () => setChat((open) => !open) }}
       />
     </ArtifactWindow>
   );

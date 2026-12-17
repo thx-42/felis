@@ -14,6 +14,11 @@
     "refusalPlaceholder": "または拒否する理由を説明…",
     "send": "送信",
     "uploading": "ファイルをアップロード中…",
+    "steerHint": {
+      "now": "メッセージは次のステップからエージェントに反映されます ·",
+      "later": "メッセージはタスク完了後に読まれます ·"
+    },
+    "steerSettings": "設定で変更",
     "attach": "ファイルを添付",
     "attachTitle": "ファイルを添付（最大20 MB）",
     "skipHint": "質問が届いています。Escapeキーでスキップできます。エージェントに伝わります。",

@@ -155,7 +155,7 @@ function pathText(
     : `${t("place.workspaceSettings", { workspace: name })} › ${title}`;
 }
 
-/** A place card: the screen it opens, and the way there (D-278). */
+/** A place card: the screen it opens, and the way there (D-283). */
 export function PlaceCardView({
   card,
   workspaceId,
