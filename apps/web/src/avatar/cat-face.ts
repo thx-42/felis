@@ -143,11 +143,6 @@ export function drawFace(
     box(openMouth ? cavity : ink, mouths[mood]),
     box(dark ? "#f99e99" : "#d26669", [[15, 17, 2, 2]]),
   ];
-  if (tone === "black" && openMouth) {
-    face.unshift(
-      box(ink, mood === "laughing" ? soft(12, 18, 8, 5) : soft(13, 18, 6, 6)),
-    );
-  }
   if (brow) face.push(box(ink, brow));
   if (mood === "laughing")
     face.push(
