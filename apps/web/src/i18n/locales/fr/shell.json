@@ -88,5 +88,11 @@
     "sessions": "Sessions",
     "agents": "Agents"
   },
-  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé."
+  "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
+  "desktopIntegration": {
+    "text": "Felis n’est pas installé sur cet ordinateur : il n’apparaît pas dans le menu des applications et n’a pas son icône dans la barre des tâches.",
+    "install": "Installer",
+    "installing": "Installation…",
+    "dismiss": "Masquer ce message"
+  }
 }

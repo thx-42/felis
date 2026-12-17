@@ -1,4 +1,5 @@
 import {
+  desktopIntegrationSchema,
   type FelisDesktop,
   pickedFolderSchema,
   spokenAudioSchema,
@@ -96,6 +97,12 @@ const bridge: FelisDesktop = {
   rememberPassword: async (password) => {
     await call(z.null(), bridgeChannels.rememberPassword, password);
   },
+  desktopIntegration: () =>
+    call(desktopIntegrationSchema, bridgeChannels.integration),
+  installDesktopIntegration: () =>
+    call(desktopIntegrationSchema, bridgeChannels.installIntegration),
+  dismissDesktopIntegration: () =>
+    call(desktopIntegrationSchema, bridgeChannels.dismissIntegration),
   onDictate: (listener) => {
     const relay = () => listener();
     ipcRenderer.on(bridgeChannels.dictate, relay);

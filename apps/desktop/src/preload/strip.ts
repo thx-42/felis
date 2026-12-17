@@ -13,7 +13,6 @@ contextBridge.exposeInMainWorld("strip", {
   dragStart: () => ipcRenderer.send(stripDragChannels.start),
   dragMove: (dx: number, dy: number) =>
     ipcRenderer.send(stripDragChannels.move, dx, dy),
-  linux: process.platform === "linux",
   minimize: () => ipcRenderer.send(stripDragChannels.minimize),
   close: () => ipcRenderer.send(stripDragChannels.close),
   menu: () => ipcRenderer.send(stripDragChannels.menu),

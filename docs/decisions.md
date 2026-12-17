@@ -3814,6 +3814,16 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   Les builds sans clé (dont les PR) restent à remplacer à la main.
 - Les publications embarquent les empreintes des images Docker du même build. Sans ces
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
+- Felis utilise le protocole natif de la session (Wayland ou X11). Sous Wayland,
+  l’identifiant `felis` correspond au fichier `felis.desktop` et à son icône persistante.
+- L’AppImage vérifie à chaque lancement qu’elle est installée dans le bureau : entrée
+  visible dans le menu (`~/.local/share/applications/felis.desktop`) et icône `felis` du
+  thème hicolor. Si ce n’est pas le cas, une bannière (comme celle de Docker) propose
+  « Installer » ou de masquer le message (choix gardé dans `desktop-integration.json` du
+  profil de l’app). Le bouton écrit l’entrée et l’icône, remplace un `felis.desktop` sans
+  notre marqueur, rafraîchit les caches du bureau (`update-desktop-database`,
+  `kbuildsycoca6` ou `kbuildsycoca5`) puis une notification système dit si c’est fait.
+  Une entrée déjà installée par Felis suit l’AppImage déplacée sans rien demander.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
   pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis

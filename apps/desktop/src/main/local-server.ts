@@ -58,6 +58,8 @@ export class LocalServer {
     | undefined;
   /** The server asks for its whole instance to be erased (a nightly's, D-259). */
   onReset: (() => Promise<void>) | undefined;
+  /** After a crash the busy port was replaced: the open page must follow. */
+  onMoved: ((previous: string, origin: string) => void) | undefined;
 
   constructor(dir: string) {
     this.#files = localFiles(dir);
@@ -226,8 +228,11 @@ export class LocalServer {
     if (!this.#wanted || this.#root === undefined) return;
     const previous = await this.origin();
     const origin = await this.#reserveOrigin(previous);
-    if (origin !== previous) this.#restartComputers(origin);
     this.#spawn(origin);
+    if (origin !== previous) {
+      this.#restartComputers(origin);
+      this.onMoved?.(previous, origin);
+    }
   }
 
   /** The local machine's own Docker spawner, restarted after a crash. */
