@@ -240,6 +240,10 @@
       "scroll": "Scrollt",
       "type": "Tippt Text",
       "key": "Drückt Tasten"
+    },
+    "web": {
+      "searched": "Sucht im Internet: {{text}}",
+      "read": "Liest die Seite: {{text}}"
     }
   },
   "cardView": {
@@ -286,6 +290,7 @@
     "goal": "Ein Goal: Der Agent arbeitet, bis es erreicht ist",
     "usage": "Die Kontingente und Tokens des Agenten (nur für dich sichtbar)",
     "stats": "Die Zahlen dieses Threads (nur für dich sichtbar)",
+    "devtools": "Diese Unterhaltung analysieren: Kontext, Werkzeuge, Anfragen",
     "clear": "In einer neuen Sitzung neu beginnen",
     "sessions": "Sitzungen durchsuchen",
     "summary": "Diese Sitzung zusammenfassen",

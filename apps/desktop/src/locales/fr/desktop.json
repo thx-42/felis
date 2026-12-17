@@ -142,5 +142,10 @@
     "unreachable": "Panneau indisponible",
     "unreachableHint": "{{host}} ne répond pas, ou Felis y est trop ancien. Tes agents continuent si le serveur tourne.",
     "retry": "Réessayer"
+  },
+  "integration": {
+    "done": "Felis est installé : il est dans le menu des applications avec son icône.",
+    "failed": "Felis n’a pas pu s’installer dans le menu des applications. Réessaie depuis la bannière ou consulte le journal de l’app.",
+    "comment": "Tes agents IA proactifs, sur ton ordinateur ou ton serveur"
   }
 }

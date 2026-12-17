@@ -37,6 +37,7 @@ dmg:
   title: Felis
 linux:
   executableName: felis
+  syncDesktopName: true
   category: Office
   icon: ../web/public/icon-512.png
   target: AppImage

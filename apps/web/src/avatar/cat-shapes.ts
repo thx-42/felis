@@ -1,17 +1,21 @@
-/** A rectangle on the 16-pixel grid: x, y, width, height. */
+/** Rectangles on the 32-pixel drawing grid, rendered in the shared 16-unit viewBox. */
 export type Box = readonly [number, number, number, number];
+export type Shape = { fill: string; d: string };
 
-export type Shape = { fill: string; d: string; opacity?: number };
-
-export function box(
-  fill: string,
-  boxes: readonly Box[],
-  opacity?: number,
-): Shape {
-  const d = boxes.map(([x, y, w, h]) => `M${x} ${y}h${w}v${h}h${-w}z`).join("");
-  return { fill, d, ...(opacity === undefined ? {} : { opacity }) };
+export function box(fill: string, boxes: readonly Box[]): Shape {
+  const d = boxes
+    .map(([x, y, w, h]) => `M${x / 2} ${y / 2}h${w / 2}v${h / 2}h${-w / 2}z`)
+    .join("");
+  return { fill, d };
 }
 
 export function mirrored(boxes: readonly Box[]): Box[] {
-  return [...boxes, ...boxes.map(([x, y, w, h]): Box => [16 - x - w, y, w, h])];
+  return [...boxes, ...boxes.map(([x, y, w, h]): Box => [32 - x - w, y, w, h])];
+}
+
+export function soft(x: number, y: number, w: number, h: number): Box[] {
+  return [
+    [x + 1, y, w - 2, h],
+    [x, y + 1, w, h - 2],
+  ];
 }

@@ -161,7 +161,12 @@ function ProfileContent(props: ContentProps) {
   return (
     <div className="flex flex-col gap-4 px-5 pb-5">
       <div className="flex flex-col items-center gap-3 text-center md:flex-row md:items-start md:gap-4 md:text-left">
-        <span className="-mt-10 grid size-20 flex-none place-items-center rounded-full border border-line bg-panel">
+        <span
+          className={cn(
+            "-mt-10 grid size-20 flex-none place-items-center",
+            member.avatarUrl && "rounded-full border border-line bg-panel",
+          )}
+        >
           <WithStatus status={props.status}>
             <MemberAvatar member={member} size={64} />
           </WithStatus>

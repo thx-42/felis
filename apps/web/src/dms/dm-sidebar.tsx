@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { RightClickMenu } from "../app-views/menu.tsx";
 import { setMuted } from "../app-views/room-api.ts";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
@@ -30,12 +30,7 @@ function Face({
   return (
     <>
       <WithStatus status={status}>
-        <CatAvatar
-          seed={agent.handle}
-          kind="agent"
-          appearance={agent.appearance}
-          size={38}
-        />
+        <AgentCat agent={agent} size={38} />
       </WithStatus>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
         <span className="truncate text-sm font-medium">{agent.name}</span>

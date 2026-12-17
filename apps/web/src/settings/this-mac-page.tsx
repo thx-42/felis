@@ -20,6 +20,7 @@ import {
   useStartProject,
 } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
+import { ResetSection } from "../updates/reset-instance.tsx";
 import { ThisMacFolders } from "./this-mac-folders.tsx";
 import { OpenAtLoginRow } from "./this-mac-login.tsx";
 import { ThisMacScreen } from "./this-mac-screen.tsx";
@@ -160,6 +161,7 @@ function ThisMacContent({
           )}
         </>
       )}
+      <ResetSection />
     </div>
   );
 }

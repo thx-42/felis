@@ -1,8 +1,10 @@
 import { agentAppearanceSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { AppError } from "../errors.ts";
+import { buildAskInput } from "../runs/card-inputs.ts";
 import { parseAgentFile, serializeAgentFile } from "./agent-file.ts";
 import { createDefaultAgent } from "./default-agent.ts";
+import { changedLook } from "./try-on.ts";
 
 const documentedBody =
   "Tu es Minou, l'assistant du workspace.\nTu tutoies l'utilisateur.\n";
@@ -105,4 +107,28 @@ test("creates Minou, the default agent", () => {
   });
   expect(file.body.startsWith("Tu es Minou")).toBe(true);
   expect(parseAgentFile(serializeAgentFile(file))).toEqual(file);
+});
+
+test("keeps a mascot and its accessories across partial changes and file reloads", () => {
+  const file = parseAgentFile(documented);
+  expect(file.header.appearance.style).toBe("classic");
+  const look = {
+    style: "minimal",
+    head: "beanie",
+    face: "headset",
+    neck: "bandana",
+  };
+  const card = buildAskInput("fr").parse({
+    question: "Choose",
+    options: ["A"],
+    multiple: false,
+    appearance: look,
+  });
+  file.header.appearance = changedLook(file.header.appearance, card.appearance);
+  const saved = parseAgentFile(serializeAgentFile(file));
+  expect(changedLook(saved.header.appearance, { hue: 70 })).toMatchObject({
+    ...look,
+    hue: 70,
+    pattern: "stripes",
+  });
 });

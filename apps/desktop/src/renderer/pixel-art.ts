@@ -1,13 +1,14 @@
 // The cat of the logo, drawn by the web app's own code so that the two never
-// differ (D-206).
+// differ.
 import type { AgentAppearance } from "@felis/shared";
 import {
-  defaultAppearance,
+  catPaths,
+  felisAppearance,
   drawCat as shapesOf,
 } from "../../../web/src/avatar/cat.ts";
 
 /** felis's cat, 16 x 12 units. */
-export const catLook: AgentAppearance = defaultAppearance("felis", "human");
+export const catLook: AgentAppearance = felisAppearance;
 
 /** Paints the cat with its top left corner at the origin, `unit` pixels per cell. */
 export function paintCat(
@@ -16,11 +17,9 @@ export function paintCat(
   look: AgentAppearance = catLook,
 ): void {
   const cat = shapesOf(look);
-  const layers = [cat.head, cat.ear, cat.eyes, cat.pupils, cat.face];
   g.save();
   g.scale(unit, unit);
-  for (const shape of layers.flat()) {
-    g.globalAlpha = shape.opacity ?? 1;
+  for (const shape of catPaths(cat)) {
     g.fillStyle = shape.fill;
     g.fill(new Path2D(shape.d));
   }

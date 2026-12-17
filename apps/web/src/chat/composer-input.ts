@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
 import { type SuggestSource, useMentionMenu } from "./mention-menu.tsx";
+import type { LocalCommand } from "./mention-trigger.ts";
 import {
   localCommand,
   newThreadCommand,
@@ -12,7 +13,7 @@ import type { useDraft } from "./use-draft.ts";
 
 /** What felis answers itself, where the conversation allows it. */
 type Handled = {
-  onCommand?: ((command: "usage" | "stats") => void) | undefined;
+  onCommand?: ((command: LocalCommand) => void) | undefined;
   /** `/new` and `/clear`. */
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
   onTemporary?: (() => Promise<void>) | undefined;
@@ -82,7 +83,8 @@ export function useInput(
       return;
     }
     const command = localCommand(draft.text);
-    if (command && onCommand) {
+    const allowed = command !== "devtools" || suggest?.devtools === true;
+    if (command && allowed && onCommand) {
       onCommand(command);
       draft.setText("");
       return;

@@ -88,5 +88,11 @@
     "sessions": "Sessions",
     "agents": "Agents"
   },
-  "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started."
+  "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started.",
+  "desktopIntegration": {
+    "text": "Felis is not installed on this computer: it is missing from the applications menu and has no icon in the taskbar.",
+    "install": "Install",
+    "installing": "Installing…",
+    "dismiss": "Hide this message"
+  }
 }

@@ -18,6 +18,7 @@
     "zod": "^4.6.7"
   },
   "scripts": {
+    "icons": "node apps/web/scripts/icons.ts",
     "dev": "node apps/server/src/instance/preflight.ts && pnpm --filter @felis/server --filter @felis/web --parallel run dev",
     "test": "node scripts/serial.ts vitest run",
     "test:browser": "node scripts/serial.ts vitest run --config vitest.browser.config.ts",

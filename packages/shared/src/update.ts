@@ -187,3 +187,9 @@ export const appUpdateReplySchema = z.object({
 });
 export type AppUpdateAsk = z.infer<typeof appUpdateAskSchema>;
 export type AppUpdateReply = z.infer<typeof appUpdateReplySchema>;
+
+/** The administrator says, in so many words, that the whole instance goes. */
+export const instanceResetSchema = z.object({ confirm: z.literal("reset") });
+/** The server asks the Mac app that runs it to erase this Mac's instance. */
+export const instanceResetAskSchema = z.object({ ask: z.literal("reset") });
+export type InstanceReset = z.infer<typeof instanceResetSchema>;

@@ -449,7 +449,11 @@
     "roleSet": "为成员授予或移除角色。角色和成员都必须位于你之下；绝不能是你自己。",
     "roleWho": "成员（人或智能体）的 handle",
     "roleHeld": "true 为授予，false 为移除",
-    "roomEnter": "谁能看到该房间：成员和角色；null 表示整个工作区"
+    "roomEnter": "谁能看到该房间：成员和角色；null 表示整个工作区",
+    "webSearch": "无需电脑即可搜索网络。返回找到的页面（标题、地址、摘要）。用于新闻或你训练之后可能变化的信息。然后用 web_fetch 阅读页面。",
+    "webQuery": "你要找的内容，几个词或一个问题。",
+    "webFetch": "无需电脑读取公开网页，并以 Markdown 返回。不填写表单，也不运行 JavaScript：这些请用电脑。",
+    "webUrl": "页面的完整地址（http 或 https）。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
@@ -656,5 +660,18 @@
     "tooLarge": "截图过大，无法发送。\n可见窗口（位置、大小、标题）：\n{{windows}}",
     "failed": "屏幕操作失败：{{detail}}",
     "done": "已完成。请用 screen_screenshot 检查结果。"
+  },
+  "web": {
+    "privateAddress": "{{host}} 是私有地址：网页读取只能访问公开网站。本地地址请使用电脑。",
+    "scheme": "只能读取 http 和 https 地址。请提供以 https:// 开头的地址。",
+    "credentials": "地址中包含用户名或密码：请删除，网页读取只读取公开页面。",
+    "tooLarge": "页面超过 5 MB：请寻找更具体的页面，或用电脑下载。",
+    "status": "页面 {{url}} 返回 {{status}}。请检查地址或寻找其他来源。",
+    "unsupportedType": "此内容（{{type}}）无法作为文本读取。图片或文件请使用电脑。",
+    "failed": "无法访问 {{url}}。请检查地址，稍后重试或寻找其他来源。",
+    "searchFailed": "没有搜索服务响应（已尝试：{{providers}}）。请稍后重试；人类可以在 设置 › 提供商 › 网页搜索 中添加密钥。",
+    "noResults": "没有结果：请换些词试试。",
+    "badInput": "查询或地址无效：请提供 1 到 400 个字符的查询，或完整地址。",
+    "truncated": "页面已在 60,000 个字符处截断。"
   }
 }

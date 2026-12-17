@@ -4,10 +4,14 @@ import { useTranslation } from "react-i18next";
 /** The version these pages were built from; none when run from the sources. */
 const built = import.meta.env.VITE_FELIS_VERSION as string | undefined;
 
+/** Whether these pages come from a nightly build. */
+export const isNightly = (version = built): boolean =>
+  version !== undefined && channelOf(version) === "nightly";
+
 /** Says, wherever one is, that this felis is a nightly build (D-251). */
 export function NightlyMark({ version = built }: { version?: string }) {
   const { t } = useTranslation("updates");
-  if (version === undefined || channelOf(version) !== "nightly") return null;
+  if (version === undefined || !isNightly(version)) return null;
   return (
     <span
       role="note"

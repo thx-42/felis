@@ -71,7 +71,7 @@ export async function probeInstance(origin: string): Promise<void> {
 }
 
 const json = { "content-type": "application/json" };
-const loopback = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i;
+export const loopback = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i;
 
 /**
  * The sign-in page to open: only the instance itself, over https or loopback

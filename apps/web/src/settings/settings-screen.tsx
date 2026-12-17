@@ -144,7 +144,12 @@ export function SettingsScreen() {
           <CloseIcon />
           <span className="kbd max-md:hidden">{t("shell:search.escape")}</span>
         </button>
-        <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4">
+        <div
+          className={cn(
+            "mx-auto flex w-full flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4",
+            section === "chat" ? "max-w-7xl" : "max-w-[760px]",
+          )}
+        >
           {section === "providers" || section === "sensors" ? (
             <OwnSpacePage section={section} />
           ) : section === "machines" ? (

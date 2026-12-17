@@ -14,7 +14,7 @@ import { ComposerField } from "./composer-field.tsx";
 import { useComposerInbox } from "./composer-inbox.ts";
 import { useInput } from "./composer-input.ts";
 import type { SuggestSource } from "./mention-menu.tsx";
-import type { SessionCommand } from "./mention-trigger.ts";
+import type { LocalCommand, SessionCommand } from "./mention-trigger.ts";
 import { QuestionPanel } from "./question-panel.tsx";
 import { type Reply, type SendWith, useSendFlow } from "./send-flow.tsx";
 import { useDraft } from "./use-draft.ts";
@@ -72,8 +72,8 @@ type ComposerProps = {
   onSkip?: (() => Promise<void>) | undefined;
   /** Who and what / @ # $ can name; absent, the menu stays closed. */
   suggest?: SuggestSource | undefined;
-  /** /usage and /stats, answered by felis itself (D-050). */
-  onCommand?: ((command: "usage" | "stats") => void) | undefined;
+  /** /usage, /stats and /devtools, answered by felis itself (D-050). */
+  onCommand?: ((command: LocalCommand) => void) | undefined;
   /** `/new`; absent where no thread can be opened. */
   onNewThread?: ((title: string | undefined) => Promise<void>) | undefined;
   /** `/temp`; absent where no thread can be opened. */

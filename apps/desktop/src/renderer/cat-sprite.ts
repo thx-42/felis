@@ -22,11 +22,16 @@ function coveredCells(canvas: HTMLCanvasElement) {
   const cells: { x: number; y: number }[] = [];
   for (let y = 0; y < 12; y++) {
     for (let x = 0; x < 16; x++) {
-      const middle =
-        (y * cellSize + cellSize / 2) * canvas.width +
-        x * cellSize +
-        cellSize / 2;
-      if ((data?.[middle * 4 + 3] ?? 0) > 0) cells.push({ x, y });
+      // The stepped outline can cover only a fraction of a cell.
+      const start = (y * cellSize * canvas.width + x * cellSize) * 4;
+      let covered = false;
+      for (let row = 0; data && row < cellSize && !covered; row++) {
+        const offset = start + row * canvas.width * 4;
+        covered = data
+          .subarray(offset, offset + cellSize * 4)
+          .some((v, i) => i % 4 === 3 && v > 0);
+      }
+      if (covered) cells.push({ x, y });
     }
   }
   return cells;

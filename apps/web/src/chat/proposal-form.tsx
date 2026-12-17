@@ -132,7 +132,7 @@ export function ProposalForm({
     <form
       onSubmit={submit}
       aria-label={t("proposalForm.label")}
-      className="card mt-2 flex max-w-xl flex-col gap-3 p-4"
+      className={`card mt-2 flex flex-col gap-3 p-4 ${studio ? "max-w-4xl" : "max-w-xl"}`}
     >
       <Field label={t("proposalForm.name")} value={name} onChange={setName} />
       <Field

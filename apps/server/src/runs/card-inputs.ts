@@ -1,13 +1,7 @@
 import {
   agentTaglineSchema,
   agentTitleSchema,
-  catEyes,
-  catEyewear,
-  catHeadwear,
-  catMoods,
-  catNeckwear,
-  catPatterns,
-  catTones,
+  appearanceChangeSchema,
   defaultLocale,
   effortSchema,
   handleSchema,
@@ -18,22 +12,14 @@ import {
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
 
-const degrees = z.number().int().min(0).max(359);
-
 function buildLookInput(locale: Locale) {
+  const { hue, accent } = appearanceChangeSchema.shape;
   return z
     .object({
-      hue: degrees.describe(translate(locale, "runs:tools.lookHue")),
-      tone: z.enum(catTones),
-      pattern: z.enum(catPatterns),
-      eyes: z.enum(catEyes),
-      mood: z.enum(catMoods),
-      head: z.enum(catHeadwear),
-      face: z.enum(catEyewear),
-      neck: z.enum(catNeckwear),
-      accent: degrees.describe(translate(locale, "runs:tools.lookAccent")),
+      ...appearanceChangeSchema.shape,
+      hue: hue.describe(translate(locale, "runs:tools.lookHue")),
+      accent: accent.describe(translate(locale, "runs:tools.lookAccent")),
     })
-    .partial()
     .describe(translate(locale, "runs:tools.look"));
 }
 

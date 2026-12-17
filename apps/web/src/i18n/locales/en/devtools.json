@@ -1,0 +1,183 @@
+{
+  "title": "Devtools",
+  "close": "Close · Esc",
+  "window": "Window",
+  "exportButton": "Export as text",
+  "loading": "Loading trace…",
+  "empty": "No entry recorded in this thread.",
+  "untraced": "Model calls not recorded for {{agents}} (CLI engine).",
+  "tabs": {
+    "history": "History",
+    "live": "Live",
+    "liveCount": "Live · {{count}}"
+  },
+  "live": {
+    "running": "In progress",
+    "phases": {
+      "waiting": "Waiting for first token",
+      "thinking": "Thinking",
+      "writing": "Writing",
+      "calling": "Preparing a call",
+      "tool": "Tool running"
+    },
+    "stop": "Stop",
+    "waiting": "Waiting for the first token…",
+    "toolRunning": "{{tool}} is running…",
+    "writingArgs": "writing arguments",
+    "argsComplete": "complete",
+    "follow": "Follows the bottom of the stream automatically · scroll up to read and pause following",
+    "historyNote": "Finished steps move to the history",
+    "firstToken": "First token",
+    "speed": "Speed",
+    "tokensPerSecond": "tokens/s",
+    "tokensOut": "Output tokens",
+    "step": "Step",
+    "speedCaption": "Tokens received per second",
+    "modelInput": "What was sent to the model",
+    "windowUsage": "{{used}} / {{window}} tokens · {{percent}}",
+    "openHistory": "Open in history",
+    "empty": "Nothing running on this instance",
+    "emptyHint": "As soon as an agent calls a model, its stream appears here.",
+    "last": "Last request: {{agent}} · step {{step}} · {{time}} · {{title}}",
+    "error": "Live stream unavailable. Reconnecting…"
+  },
+  "categories": {
+    "system": "System",
+    "tools": "Tool definitions",
+    "context": "Injected context",
+    "messages": "Messages",
+    "results": "Tool results",
+    "images": "Images"
+  },
+  "pieces": {
+    "memories": "Agent memory",
+    "roster": "Room members",
+    "projects": "Projects",
+    "projectThread": "Thread project",
+    "computer": "Agent computer",
+    "mcpUnreachable": "Unreachable MCP servers",
+    "skills": "Available skills"
+  },
+  "titles": {
+    "system": "System prompt · {{agent}}",
+    "tools_one": "{{total}} tool declared",
+    "tools_other": "{{total}} tools declared",
+    "user": "Message from a human",
+    "agent": "Message from an agent",
+    "response": "Agent response",
+    "request": "Request {{index}} → {{model}}",
+    "think": "Reasoning",
+    "call": "Call to {{tool}}",
+    "authAllow": "Allowed · {{tool}}",
+    "authAsk": "Asked · {{tool}}",
+    "authDeny": "Denied · {{tool}}",
+    "result": "{{tool}} · {{status}}",
+    "image": "Image · {{mediaType}}",
+    "error": "Error"
+  },
+  "statuses": {
+    "pending": "pending",
+    "running": "running",
+    "done": "done",
+    "error": "failed",
+    "denied": "denied"
+  },
+  "sources": {
+    "felis": "felis",
+    "model": "model",
+    "authorize": "authorize()"
+  },
+  "problems": {
+    "largeResult": "Large result: {{tokens}} tokens added at once.",
+    "nearLimit": "Context sent beyond 90% of the window.",
+    "authDenied": "Action denied by authorize().",
+    "toolError": "The tool failed or was denied.",
+    "error": "Error reported during this turn.",
+    "requestError": "The model call failed: {{detail}}"
+  },
+  "timeline": {
+    "contextNow": "Context now",
+    "contextAt": "Context at #{{index}}",
+    "windowLine": "{{tokens}} window",
+    "compactLine": "90% auto summary",
+    "prev": "Previous entry",
+    "next": "Next entry",
+    "present": "Back to now",
+    "position": "#{{index}} · {{time}}",
+    "columnTitle": "#{{index}} {{type}} · {{title}}",
+    "totals": {
+      "entries_one": "{{entries}} entry",
+      "entries_other": "{{entries}} entries",
+      "requests_one": "{{requests}} request",
+      "requests_other": "{{requests}} requests",
+      "tokensSent": "{{tokens}} tokens sent in total",
+      "duration": "duration {{duration}}"
+    }
+  },
+  "filters": {
+    "search": "Filter",
+    "all": "ALL",
+    "problems": "Problems · {{problems}}"
+  },
+  "list": {
+    "columns": {
+      "type": "Type",
+      "entry": "Entry",
+      "source": "Source",
+      "tokens": "Tokens",
+      "context": "Context",
+      "duration": "Duration",
+      "cascade": "Waterfall"
+    },
+    "number": "#",
+    "empty": "No entry for this filter",
+    "returnTo": "▲ Back to #{{index}} · later entries did not exist yet",
+    "select": "Select entry #{{index}}"
+  },
+  "detail": {
+    "tabs": {
+      "content": "Content",
+      "context": "Context at that moment",
+      "raw": "Raw"
+    },
+    "time": "Time",
+    "tokens": "Tokens",
+    "inputOutput": "Input → output",
+    "duration": "Duration",
+    "contextAfter": "Context after",
+    "empty": "No content for this entry.",
+    "content": "Content",
+    "arguments": "Arguments",
+    "decision": "Decision",
+    "data": "Data",
+    "composition": "Sent to the model · {{tokens}} tokens, of which {{cached}} cached",
+    "thinkNote": "Reasoning is not sent back to the model: it does not count in the window.",
+    "alive_one": "In the window at this moment · {{pieces}} piece, in send order",
+    "alive_other": "In the window at this moment · {{pieces}} pieces, in send order",
+    "aliveEmpty": "Nothing in the window at this moment."
+  },
+  "export": {
+    "title": "Export conversation",
+    "text": "Text",
+    "json": "JSON",
+    "all": "All",
+    "upTo": "Up to #{{index}}",
+    "hint": "Full content of each entry. Secrets are never there: only their references.",
+    "copy": "Copy",
+    "download": "Download .{{format}}",
+    "copied": "Copied to clipboard",
+    "copyFailed": "Clipboard refused the write. Select the text and copy it by hand.",
+    "downloaded": "Downloaded",
+    "fileTitle": "felis devtools · export",
+    "conversation": "Conversation: {{title}} ({{channel}})",
+    "channelNone": "no room",
+    "agent": "Agent: {{agents}} · {{models}} via {{providers}} · window {{window}} tokens",
+    "version": "felis {{version}} · exported on {{date}}",
+    "entries": "Entries: {{count}}",
+    "entriesUpTo": "Entries: {{count}} (up to #{{index}})",
+    "secrets": "secrets replaced by {{vault:…}}",
+    "tokensAdded": "+{{tokens}} tok",
+    "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
+    "context": "ctx {{tokens}} ({{percent}})"
+  }
+}

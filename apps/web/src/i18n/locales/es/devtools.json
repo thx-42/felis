@@ -1,0 +1,187 @@
+{
+  "title": "Devtools",
+  "close": "Cerrar · Esc",
+  "window": "Ventana",
+  "exportButton": "Exportar en texto",
+  "loading": "Cargando la traza…",
+  "empty": "Ninguna entrada registrada en este hilo.",
+  "untraced": "Llamadas al modelo no registradas para {{agents}} (motor CLI).",
+  "tabs": {
+    "history": "Historial",
+    "live": "Directo",
+    "liveCount": "Directo · {{count}}"
+  },
+  "live": {
+    "running": "En curso",
+    "phases": {
+      "waiting": "Espera el primer token",
+      "thinking": "Piensa",
+      "writing": "Escribe",
+      "calling": "Prepara una llamada",
+      "tool": "Herramienta en curso"
+    },
+    "stop": "Detener",
+    "waiting": "Esperando el primer token…",
+    "toolRunning": "{{tool}} se está ejecutando…",
+    "writingArgs": "escribiendo argumentos",
+    "argsComplete": "completo",
+    "follow": "Sigue automáticamente el final del flujo · sube para leer y pausar el seguimiento",
+    "historyNote": "Los pasos terminados pasan al historial",
+    "firstToken": "Primer token",
+    "speed": "Velocidad",
+    "tokensPerSecond": "tokens/s",
+    "tokensOut": "Tokens emitidos",
+    "step": "Paso",
+    "speedCaption": "Tokens recibidos por segundo",
+    "modelInput": "Lo que se envió al modelo",
+    "windowUsage": "{{used}} / {{window}} tokens · {{percent}}",
+    "openHistory": "Abrir en el historial",
+    "empty": "Nada en curso en esta instancia",
+    "emptyHint": "En cuanto un agente llama a un modelo, su flujo aparece aquí.",
+    "last": "Última petición: {{agent}} · paso {{step}} · {{time}} · {{title}}",
+    "error": "Flujo en directo no disponible. Reconectando…"
+  },
+  "categories": {
+    "system": "Sistema",
+    "tools": "Definiciones de herramientas",
+    "context": "Contexto inyectado",
+    "messages": "Mensajes",
+    "results": "Resultados de herramientas",
+    "images": "Imágenes"
+  },
+  "pieces": {
+    "memories": "Memoria del agente",
+    "roster": "Miembros de la sala",
+    "projects": "Proyectos",
+    "projectThread": "Proyecto del hilo",
+    "computer": "Ordenador del agente",
+    "mcpUnreachable": "Servidores MCP inaccesibles",
+    "skills": "Skills disponibles"
+  },
+  "titles": {
+    "system": "Prompt del sistema · {{agent}}",
+    "tools_one": "{{total}} herramienta declarada",
+    "tools_many": "{{total}} herramientas declaradas",
+    "tools_other": "{{total}} herramientas declaradas",
+    "user": "Mensaje de un humano",
+    "agent": "Mensaje de un agente",
+    "response": "Respuesta del agente",
+    "request": "Petición {{index}} → {{model}}",
+    "think": "Razonamiento",
+    "call": "Llamada a {{tool}}",
+    "authAllow": "Permitido · {{tool}}",
+    "authAsk": "Pedido · {{tool}}",
+    "authDeny": "Denegado · {{tool}}",
+    "result": "{{tool}} · {{status}}",
+    "image": "Imagen · {{mediaType}}",
+    "error": "Error"
+  },
+  "statuses": {
+    "pending": "pendiente",
+    "running": "en curso",
+    "done": "terminado",
+    "error": "fallido",
+    "denied": "denegado"
+  },
+  "sources": {
+    "felis": "felis",
+    "model": "modelo",
+    "authorize": "authorize()"
+  },
+  "problems": {
+    "largeResult": "Resultado voluminoso: {{tokens}} tokens añadidos de golpe.",
+    "nearLimit": "Contexto enviado más allá del 90 % de la ventana.",
+    "authDenied": "Acción denegada por authorize().",
+    "toolError": "La herramienta falló o fue denegada.",
+    "error": "Error señalado durante este turno.",
+    "requestError": "La llamada al modelo falló: {{detail}}"
+  },
+  "timeline": {
+    "contextNow": "Contexto ahora",
+    "contextAt": "Contexto en #{{index}}",
+    "windowLine": "{{tokens}} ventana",
+    "compactLine": "90 % resumen auto",
+    "prev": "Entrada anterior",
+    "next": "Entrada siguiente",
+    "present": "Volver al presente",
+    "position": "#{{index}} · {{time}}",
+    "columnTitle": "#{{index}} {{type}} · {{title}}",
+    "totals": {
+      "entries_one": "{{entries}} entrada",
+      "entries_many": "{{entries}} entradas",
+      "entries_other": "{{entries}} entradas",
+      "requests_one": "{{requests}} petición",
+      "requests_many": "{{requests}} peticiones",
+      "requests_other": "{{requests}} peticiones",
+      "tokensSent": "{{tokens}} tokens enviados en total",
+      "duration": "duración {{duration}}"
+    }
+  },
+  "filters": {
+    "search": "Filtrar",
+    "all": "TODO",
+    "problems": "Problemas · {{problems}}"
+  },
+  "list": {
+    "columns": {
+      "type": "Tipo",
+      "entry": "Entrada",
+      "source": "Fuente",
+      "tokens": "Tokens",
+      "context": "Contexto",
+      "duration": "Duración",
+      "cascade": "Cascada"
+    },
+    "number": "#",
+    "empty": "Ninguna entrada para este filtro",
+    "returnTo": "▲ Volver a #{{index}} · las entradas siguientes aún no existían",
+    "select": "Seleccionar la entrada #{{index}}"
+  },
+  "detail": {
+    "tabs": {
+      "content": "Contenido",
+      "context": "Contexto en ese momento",
+      "raw": "Bruto"
+    },
+    "time": "Hora",
+    "tokens": "Tokens",
+    "inputOutput": "Entrada → salida",
+    "duration": "Duración",
+    "contextAfter": "Contexto después",
+    "empty": "Sin contenido para esta entrada.",
+    "content": "Contenido",
+    "arguments": "Argumentos",
+    "decision": "Decisión",
+    "data": "Datos",
+    "composition": "Lo que sale al modelo · {{tokens}} tokens, de ellos {{cached}} en caché",
+    "thinkNote": "El razonamiento no se devuelve al modelo: no cuenta en la ventana.",
+    "alive_one": "En la ventana en ese momento · {{pieces}} pieza, en orden de envío",
+    "alive_many": "En la ventana en ese momento · {{pieces}} piezas, en orden de envío",
+    "alive_other": "En la ventana en ese momento · {{pieces}} piezas, en orden de envío",
+    "aliveEmpty": "Nada en la ventana en ese momento."
+  },
+  "export": {
+    "title": "Exportar la conversación",
+    "text": "Texto",
+    "json": "JSON",
+    "all": "Todo",
+    "upTo": "Hasta #{{index}}",
+    "hint": "Contenido completo de cada entrada. Los secretos nunca están ahí: solo sus referencias.",
+    "copy": "Copiar",
+    "download": "Descargar .{{format}}",
+    "copied": "Copiado al portapapeles",
+    "copyFailed": "El portapapeles rechazó la escritura. Selecciona el texto y cópialo a mano.",
+    "downloaded": "Descargado",
+    "fileTitle": "felis devtools · export",
+    "conversation": "Conversación: {{title}} ({{channel}})",
+    "channelNone": "sin sala",
+    "agent": "Agente: {{agents}} · {{models}} vía {{providers}} · ventana {{window}} tokens",
+    "version": "felis {{version}} · exportado el {{date}}",
+    "entries": "Entradas: {{count}}",
+    "entriesUpTo": "Entradas: {{count}} (hasta #{{index}})",
+    "secrets": "secretos sustituidos por {{vault:…}}",
+    "tokensAdded": "+{{tokens}} tok",
+    "requestTokens": "in {{input}} (caché {{cache}}) / out {{output}}",
+    "context": "ctx {{tokens}} ({{percent}})"
+  }
+}
