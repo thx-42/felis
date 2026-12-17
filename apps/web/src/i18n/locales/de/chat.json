@@ -14,6 +14,11 @@
     "refusalPlaceholder": "Oder erkläre, warum du ablehnst…",
     "send": "Senden",
     "uploading": "Datei wird hochgeladen…",
+    "steerHint": {
+      "now": "Deine Nachricht lenkt den Agenten ab dem nächsten Schritt ·",
+      "later": "Deine Nachricht wird nach Abschluss der Aufgabe gelesen ·"
+    },
+    "steerSettings": "In Einstellungen ändern",
     "attach": "Datei anhängen",
     "attachTitle": "Datei anhängen (max. 20 MB)",
     "skipHint": "Eine Frage wartet. Drücke Escape, um sie zu überspringen: der Agent bekommt das mit.",

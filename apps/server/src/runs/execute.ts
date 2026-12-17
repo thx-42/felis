@@ -24,7 +24,8 @@ import { requireTurnAllowed } from "../providers/token-cap.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
 import { effortFor } from "./effort.ts";
-import { appendEvent, reportActivity } from "./journal.ts";
+import { postedChars } from "./finish.ts";
+import { appendEvent, reportActivity, runText } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers, RunNotices } from "./peers.ts";
@@ -139,9 +140,11 @@ export async function prepare(deps: ExecuteDeps, job: Job) {
 }
 
 /** Groups the text deltas, so the journal gets a few events per second. */
-export function createTextWriter(deps: ExecuteDeps, job: Job) {
+export function createTextWriter(deps: ExecuteDeps, job: Job, prior = "") {
   let pending = "";
   let writtenAt = 0;
+  let separate = prior.trim().length > 0;
+  const trailing = prior.endsWith("\n\n") ? 2 : prior.endsWith("\n") ? 1 : 0;
   function flush(): void {
     if (!pending) return;
     appendEvent(deps.db, job.workspaceId, "run.text", {
@@ -155,7 +158,20 @@ export function createTextWriter(deps: ExecuteDeps, job: Job) {
   }
   return {
     push(delta: string): void {
-      pending += delta;
+      if (!delta) return;
+      if (separate) {
+        if (delta.trim() === "") return;
+        separate = false;
+        const leading = delta.startsWith("\n\n")
+          ? 2
+          : delta.startsWith("\n")
+            ? 1
+            : 0;
+        const gap = Math.max(0, 2 - trailing - leading);
+        pending += gap > 0 ? `${"\n".repeat(gap)}${delta.trimStart()}` : delta;
+      } else {
+        pending += delta;
+      }
       if (Date.now() - writtenAt >= flushMs) flush();
     },
     flush,
@@ -191,7 +207,10 @@ export async function streamStep(
 ): Promise<Step> {
   const { prepared, prompt, signal } = input;
   signal.throwIfAborted();
-  const writer = createTextWriter(deps, job);
+  const prior = runText(deps.db, job.runId).slice(
+    postedChars(deps.db, job.runId),
+  );
+  const writer = createTextWriter(deps, job, prior);
   let observer: ReturnType<typeof observeStep> | undefined;
   try {
     const tools = toolsFor(

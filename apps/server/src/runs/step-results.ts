@@ -43,9 +43,16 @@ export function openCalls(steps: ModelMessage[]): Pending[] {
 export const secondCard = (locale: Locale) =>
   translate(locale, "runs:model.secondCard");
 
-/** The first valid card a run proposed: the one its message will carry. */
+/** The first valid card proposed since the latest human steer, if any. */
 export function firstCard(steps: ModelMessage[], agent: CardAgent) {
-  for (let end = 1; end <= steps.length; end += 1) {
+  let start = 0;
+  for (let index = steps.length - 1; index >= 0; index -= 1) {
+    if (steps[index]?.role === "user") {
+      start = index + 1;
+      break;
+    }
+  }
+  for (let end = start + 1; end <= steps.length; end += 1) {
     for (const call of openCalls(steps.slice(0, end))) {
       const card = cardFromCall(call, agent);
       if (card) return { callId: call.toolCallId, card };

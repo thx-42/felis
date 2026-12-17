@@ -5,7 +5,7 @@ import { readDelivery, writeDelivery } from "../chat/send-prefs.ts";
 import { cn } from "../lib/cn.ts";
 import { Section } from "./section.tsx";
 
-const deliveries: readonly Delivery[] = ["later", "now"];
+const deliveries: readonly Delivery[] = ["now", "later"];
 
 /** What happens to a message sent while an agent works, on this device. */
 export function MessagesSection() {
