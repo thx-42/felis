@@ -6,6 +6,41 @@
   "loading": "Chargement de la trace…",
   "empty": "Aucune entrée enregistrée dans ce fil.",
   "untraced": "Appels au modèle non enregistrés pour {{agents}} (moteur CLI).",
+  "tabs": {
+    "history": "Historique",
+    "live": "Direct",
+    "liveCount": "Direct · {{count}}"
+  },
+  "live": {
+    "running": "En cours",
+    "phases": {
+      "waiting": "Attend le premier jeton",
+      "thinking": "Réfléchit",
+      "writing": "Écrit",
+      "calling": "Prépare un appel",
+      "tool": "Outil en cours"
+    },
+    "stop": "Arrêter",
+    "waiting": "En attente du premier jeton…",
+    "toolRunning": "{{tool}} tourne…",
+    "writingArgs": "en cours d’écriture",
+    "argsComplete": "complet",
+    "follow": "Suit le bas du flux automatiquement · remonter pour lire en arrêtant le suivi",
+    "historyNote": "Les étapes terminées passent dans l’historique",
+    "firstToken": "Premier jeton",
+    "speed": "Vitesse",
+    "tokensPerSecond": "jetons/s",
+    "tokensOut": "Jetons sortis",
+    "step": "Étape",
+    "speedCaption": "Jetons reçus par seconde",
+    "modelInput": "Ce qui est parti au modèle",
+    "windowUsage": "{{used}} / {{window}} jetons · {{percent}}",
+    "openHistory": "Ouvrir dans l’historique",
+    "empty": "Rien en cours sur l’instance",
+    "emptyHint": "Dès qu’un agent appelle un modèle, son flux s’affiche ici.",
+    "last": "Dernière requête : {{agent}} · étape {{step}} · {{time}} · {{title}}",
+    "error": "Flux en direct indisponible. Reconnexion automatique…"
+  },
   "categories": {
     "system": "Système",
     "tools": "Définitions d’outils",
