@@ -60,6 +60,8 @@ type ComposerProps = {
   draftKey?: string | undefined;
   /** Beside the attach button: what a surface adds to the input (a code session's model). */
   tools?: ReactNode;
+  /** Discreet hint under the box, e.g. how a message steers an active run. */
+  hint?: ReactNode;
 };
 
 export function Composer({
@@ -79,6 +81,7 @@ export function Composer({
   onSession,
   draftKey,
   tools,
+  hint,
 }: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
@@ -149,6 +152,7 @@ export function Composer({
       <ComposerStatus
         error={dictation.error}
         uploading={draft.files.uploading > 0}
+        hint={hint}
       />
     </form>
   );
@@ -169,9 +173,11 @@ function useVoiceAndInbox(
 function ComposerStatus({
   error,
   uploading,
+  hint,
 }: {
   error: string | undefined;
   uploading: boolean;
+  hint?: ReactNode;
 }) {
   const { t } = useTranslation("chat");
   return (
@@ -182,6 +188,7 @@ function ComposerStatus({
           {t("composer.uploading")}
         </output>
       ) : null}
+      {hint}
     </>
   );
 }

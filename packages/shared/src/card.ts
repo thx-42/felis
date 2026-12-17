@@ -147,6 +147,8 @@ export const htmlSendMaxLength = 2_000;
 export const htmlCardSchema = z.object({
   kind: z.literal("html"),
   title: z.string().min(1).max(120).optional(),
+  /** One-line factual summary of what the page shows, for later turns. */
+  summary: z.string().min(1).max(240).optional(),
   html: z.string().min(1).max(htmlMaxLength),
   /** How many times the page sent a message, so the model knows. */
   sent: z.number().int().nonnegative().optional(),

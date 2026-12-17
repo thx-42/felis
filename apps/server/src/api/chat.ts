@@ -92,9 +92,7 @@ export function postHumanMessage(
     : workingRun(db, runs.runningIn(threadId));
   // What reaches a run at work directs it: only who may, does.
   const delivery =
-    runId && !maySteer(db, runId, userId)
-      ? "later"
-      : (input.delivery ?? "later");
+    runId && !maySteer(db, runId, userId) ? "later" : (input.delivery ?? "now");
   nameFromFirstWords(db, threadId, bodyMd);
   const posted = postMessage(db, {
     threadId,
