@@ -31,6 +31,24 @@ export type StepTrace = {
   fail(error: unknown): void;
 };
 
+function inlineByteSize(value: string): string {
+  const comma = value.startsWith("data:") ? value.indexOf(",") : -1;
+  const payload = comma === -1 ? value : value.slice(comma + 1);
+  return `[${Math.floor((payload.length * 3) / 4)} bytes]`;
+}
+
+function isInlineBinary(
+  record: Record<string, unknown>,
+  key: string,
+  inner: unknown,
+): inner is string {
+  if (typeof inner !== "string") return false;
+  if (/^https?:\/\//i.test(inner)) return false;
+  const kind = record.type;
+  if ((kind === "file" || kind === "media") && key === "data") return true;
+  return kind === "image" && key === "image";
+}
+
 /** Pictures are kept as their size: the devtools show where they went, not them. */
 export function withoutBytes(value: unknown): unknown {
   if (value instanceof Uint8Array) return `[${value.byteLength} bytes]`;
@@ -38,11 +56,12 @@ export function withoutBytes(value: unknown): unknown {
   if (value instanceof URL) return value.href;
   if (Array.isArray(value)) return value.map(withoutBytes);
   if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
     return Object.fromEntries(
-      Object.entries(value).map(([key, inner]) => [
+      Object.entries(record).map(([key, inner]) => [
         key,
-        key === "data" && typeof inner === "string" && inner.length > 512
-          ? `[${Math.floor((inner.length * 3) / 4)} bytes]`
+        isInlineBinary(record, key, inner)
+          ? inlineByteSize(inner)
           : withoutBytes(inner),
       ]),
     );
@@ -107,10 +126,10 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
     let first: Date | undefined;
     const update = (
       what: string,
-      set: Partial<typeof devtoolsStep.$inferInsert>,
+      set: () => Partial<typeof devtoolsStep.$inferInsert>,
     ) =>
       guard(what, () =>
-        db.update(devtoolsStep).set(set).where(eq(devtoolsStep.id, id)).run(),
+        db.update(devtoolsStep).set(set()).where(eq(devtoolsStep.id, id)).run(),
       );
     return {
       firstToken: () => {
@@ -120,7 +139,7 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
         reasoning += delta;
       },
       finish: (end) =>
-        update("the end of a step", {
+        update("the end of a step", () => ({
           firstTokenAt: first ?? null,
           endedAt: new Date(),
           reasoning: reasoning || null,
@@ -130,14 +149,14 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
           reasoningTokens: end.reasoningTokens ?? null,
           finishReason: end.finishReason ?? null,
           responseHashes: end.response.map((message) => store(db, message)),
-        }),
+        })),
       fail: (error) =>
-        update("a failed step", {
+        update("a failed step", () => ({
           firstTokenAt: first ?? null,
           endedAt: new Date(),
           reasoning: reasoning || null,
           error: error instanceof Error ? error.message : String(error),
-        }),
+        })),
     };
   }
   return { begin };
