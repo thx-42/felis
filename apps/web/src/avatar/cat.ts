@@ -26,9 +26,26 @@ const leftEar = Array.from(
   (_, y): Box => [4, y, Math.min(2 + y, 8), 1],
 );
 // Keep one overlapping row under the moving tip when it lifts by one pixel.
-const siameseTip = leftEar.slice(0, 6);
+const earShades = [
+  "#644037",
+  "#6a443b",
+  "#71493e",
+  "#795044",
+  "#83594a",
+  "#906452",
+];
+function shadedTip(rows: Box[]) {
+  return earShades.flatMap((fill, i) =>
+    rows[i] ? [box(fill, [rows[i]])] : [],
+  );
+}
+const siameseTip = shadedTip(leftEar);
 const siameseBase = leftEar.slice(5);
 const rightEar = mirrored(leftEar).slice(leftEar.length);
+const siameseEars = [
+  box("#9d6c55", mirrored(siameseBase)),
+  ...shadedTip(rightEar),
+];
 const inner: Box[] = [
   [6, 4, 1, 1],
   [6, 5, 2, 1],
@@ -113,15 +130,14 @@ function classicHead(look: AgentAppearance) {
     ? "#2e2b26"
     : `oklch(${light - 0.18} ${Math.max(chroma, 0.04)} ${hue})`;
   const pink = black ? "#c4501a" : "#f48b8b";
-  const ear = siamese ? "#765046" : coat;
   const fur = black
     ? coat
     : `oklch(${Math.min(light + 0.16, 0.97)} ${chroma * 0.55} ${hue})`;
   const patternBoxes = markings[black ? "stripes" : pattern];
   return {
-    ear: [box(ear, siamese ? siameseTip : leftEar), box(pink, inner)],
+    ear: [...(siamese ? siameseTip : [box(coat, leftEar)]), box(pink, inner)],
     head: [
-      box(ear, siamese ? [...siameseBase, ...rightEar] : rightEar),
+      ...(siamese ? siameseEars : [box(coat, rightEar)]),
       box(coat, head),
       ...(siamese
         ? mask

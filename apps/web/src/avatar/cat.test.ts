@@ -42,15 +42,20 @@ describe("drawCat", () => {
     for (const { fill, d } of [...head, ...ear]) {
       for (const rect of d.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)/g)) {
         const [x = 0, y = 0, w = 0, h = 0] = rect.slice(1).map(Number);
-        if (y <= 3.5 && y + h > 3.5) {
-          for (let i = x * 2; i < (x + w) * 2; i++) pixels.set(i, fill);
+        for (let row = y * 2; row < Math.min(8, (y + h) * 2); row++) {
+          for (let i = x * 2; i < (x + w) * 2; i++)
+            pixels.set(row * 32 + i, fill);
         }
       }
     }
-    expect(new Set(pixels.values()).size).toBeGreaterThan(2);
-    for (let x = 4; x < 12; x++) {
-      expect(pixels.get(31 - x)).toBe(pixels.get(x));
+    const edge = Array.from({ length: 6 }, (_, y) => pixels.get(y * 32 + 4));
+    expect(new Set(edge).size).toBe(6);
+    for (let row = 0; row < 8; row++) {
+      for (let x = 4; x < 12; x++) {
+        expect(pixels.get(row * 32 + 31 - x)).toBe(pixels.get(row * 32 + x));
+      }
     }
+    expect(pixels.get(7 * 32 + 4)).not.toBe(pixels.get(7 * 32 + 11));
   });
 
   it("draws each mood and each headwear differently", () => {
