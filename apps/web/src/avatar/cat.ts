@@ -25,6 +25,9 @@ const leftEar = Array.from(
   { length: 8 },
   (_, y): Box => [4, y, Math.min(2 + y, 8), 1],
 );
+// Keep one overlapping row under the moving tip when it lifts by one pixel.
+const siameseTip = leftEar.slice(0, 6);
+const siameseBase = leftEar.slice(5);
 const rightEar = mirrored(leftEar).slice(leftEar.length);
 const inner: Box[] = [
   [6, 4, 1, 1],
@@ -116,13 +119,12 @@ function classicHead(look: AgentAppearance) {
     : `oklch(${Math.min(light + 0.16, 0.97)} ${chroma * 0.55} ${hue})`;
   const patternBoxes = markings[black ? "stripes" : pattern];
   return {
-    ear: [box(ear, leftEar), box(pink, inner)],
+    ear: [box(ear, siamese ? siameseTip : leftEar), box(pink, inner)],
     head: [
+      box(ear, siamese ? [...siameseBase, ...rightEar] : rightEar),
       box(coat, head),
-      ...(siamese ? mask : []),
-      box(ear, rightEar),
       ...(siamese
-        ? []
+        ? mask
         : [
             ...(patternBoxes.length ? [box(mark, patternBoxes)] : []),
             box(fur, muzzle),

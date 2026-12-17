@@ -36,7 +36,7 @@ describe("defaultAppearance", () => {
 });
 
 describe("drawCat", () => {
-  it("keeps both Siamese ear bases above the forehead gradient", () => {
+  it("blends the same forehead gradient into both Siamese ears", () => {
     const { head, ear } = drawCat({ ...base, tone: "siamese" });
     const pixels = new Map<number, string>();
     for (const { fill, d } of [...head, ...ear]) {
@@ -47,8 +47,8 @@ describe("drawCat", () => {
         }
       }
     }
+    expect(new Set(pixels.values()).size).toBeGreaterThan(2);
     for (let x = 4; x < 12; x++) {
-      expect(pixels.get(x)).toBe("#765046");
       expect(pixels.get(31 - x)).toBe(pixels.get(x));
     }
   });
