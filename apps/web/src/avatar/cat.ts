@@ -75,6 +75,8 @@ const tones: Record<AgentAppearance["tone"], [number, number]> = {
   siamese: [0.9, 0.03],
 };
 
+const siameseMuzzle = "#5e3a32";
+
 // Build the mask once. Group adjacent pixels of the same colour into one run.
 function siameseMask() {
   const ramp = [
@@ -87,7 +89,7 @@ function siameseMask() {
     "#9d6c55",
     "#855644",
     "#704639",
-    "#5e3a32",
+    siameseMuzzle,
   ];
   const bands = ramp.map((): Box[] => []);
   widths.forEach((width, j) => {
@@ -135,6 +137,7 @@ function classicHead(look: AgentAppearance) {
     : `oklch(${Math.min(light + 0.16, 0.97)} ${chroma * 0.55} ${hue})`;
   const patternBoxes = markings[black ? "stripes" : pattern];
   return {
+    ...drawFace(look, siamese ? siameseMuzzle : coat),
     ear: [...(siamese ? siameseTip : [box(coat, leftEar)]), box(pink, inner)],
     head: [
       ...(siamese ? siameseEars : [box(coat, rightEar)]),
@@ -170,7 +173,6 @@ export function drawCat(look: AgentAppearance): CatDrawing {
   }
   return {
     ...classicHead(look),
-    ...drawFace(look),
     accessories: drawAccessories(look),
   };
 }

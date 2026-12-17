@@ -20,7 +20,10 @@ const mouths: Record<Mood, Box[]> = {
   neutral: smile,
   happy: smile,
   wink: smile,
-  laughing: [[13, 19, 6, 2]],
+  laughing: [
+    [13, 19, 6, 2],
+    [14, 21, 4, 1],
+  ],
   sad: frown,
   grumpy: frown,
   focused: [[15, 19, 2, 1]],
@@ -106,9 +109,17 @@ function openEye(x: number, mood: Mood, fill: string) {
     ],
   };
 }
-export function drawFace({ mood, tone, eyes: color }: AgentAppearance) {
+export function drawFace(
+  { mood, tone, eyes: color }: AgentAppearance,
+  coat: string,
+) {
   const dark = tone === "black" || tone === "siamese";
-  const ink = dark ? "#ffe4b9" : "#44252a";
+  const ink =
+    tone === "black"
+      ? "#ffe4b9"
+      : `color-mix(in srgb, ${coat} ${tone === "siamese" ? 38 : 28}%, black)`;
+  const openMouth = mood === "laughing" || mood === "surprised";
+  const cavity = `color-mix(in srgb, ${coat} ${dark ? 14 : 6}%, black)`;
   const fill =
     color === "dark" && dark
       ? iris[tone === "black" ? "amber" : "blue"]
@@ -129,10 +140,21 @@ export function drawFace({ mood, tone, eyes: color }: AgentAppearance) {
   }
   const brow = brows[mood];
   const face = [
-    box(ink, mouths[mood]),
+    box(openMouth ? cavity : ink, mouths[mood]),
     box(dark ? "#f99e99" : "#d26669", [[15, 17, 2, 2]]),
   ];
+  if (tone === "black" && openMouth) {
+    face.unshift(
+      box(ink, mood === "laughing" ? soft(12, 18, 8, 5) : soft(13, 18, 6, 6)),
+    );
+  }
   if (brow) face.push(box(ink, brow));
-  if (mood === "laughing") face.push(box("#df5061", [[14, 21, 4, 1]]));
+  if (mood === "laughing")
+    face.push(
+      box("#df5061", [
+        [15, 20, 2, 1],
+        [14, 21, 4, 1],
+      ]),
+    );
   return { eyes, pupils, face };
 }

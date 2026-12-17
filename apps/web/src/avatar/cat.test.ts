@@ -35,7 +35,7 @@ describe("defaultAppearance", () => {
   });
 });
 
-describe("drawCat", () => {
+describe("cat colours", () => {
   it("blends the same forehead gradient into both Siamese ears", () => {
     const { head, ear } = drawCat({ ...base, tone: "siamese" });
     const pixels = new Map<number, string>();
@@ -58,6 +58,17 @@ describe("drawCat", () => {
     expect(pixels.get(7 * 32 + 4)).not.toBe(pixels.get(7 * 32 + 11));
   });
 
+  it("tints the mouth and smiling eyes with the coat and raises the tongue into the mouth", () => {
+    const laugh = drawCat({ ...base, mood: "laughing" });
+    const mint = drawCat({ ...base, hue: 165, mood: "laughing" });
+    expect(laugh.face[0]?.fill).not.toBe(mint.face[0]?.fill);
+    expect(laugh.eyes[0]?.fill).not.toBe(mint.eyes[0]?.fill);
+    expect(laugh.face[0]?.fill).not.toBe(laugh.eyes[0]?.fill);
+    expect(laugh.face.at(-1)?.d).toContain("M7.5 10h1v0.5");
+  });
+});
+
+describe("drawCat", () => {
   it("draws each mood and each headwear differently", () => {
     const moods = new Set(catMoods.map((mood) => dOf({ ...base, mood })));
     const heads = new Set(catHeadwear.map((head) => dOf({ ...base, head })));
