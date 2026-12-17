@@ -1,6 +1,7 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import type { WebSearchProvider } from "@felis/shared";
 import { z } from "zod";
-import { callSearchTool } from "./search-mcp.ts";
+import { callSearchTool, callToolOnce, RateLimited } from "./search-mcp.ts";
 
 export type WebResult = {
   url: string;
@@ -56,17 +57,32 @@ export function parseExaText(text: string): WebResult[] {
   });
 }
 
+/**
+ * Exa's free quota is shared by everyone and refuses in bursts: a refusal
+ * comes back in a fraction of a second, so waiting a little then trying
+ * again usually gets through (within the search's 25 s).
+ */
+const exaRetryDelays = [500, 1000, 2000, 4000, 8000];
+
 async function exa(url: string, call: SearchCall): Promise<WebResult[]> {
   const target = new URL(url);
   if (call.key !== undefined) target.searchParams.set("exaApiKey", call.key);
-  const result = await callSearchTool({
-    url: target.href,
-    headers: {},
-    tool: "web_search_exa",
-    args: { query: call.query, numResults: maxResults },
-    signal: call.signal,
-  });
-  return parseExaText(result.text);
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const result = await callToolOnce({
+        url: target.href,
+        headers: {},
+        tool: "web_search_exa",
+        args: { query: call.query, numResults: maxResults },
+        signal: call.signal,
+      });
+      return parseExaText(result.text);
+    } catch (error) {
+      const delay = exaRetryDelays[attempt];
+      if (!(error instanceof RateLimited) || delay === undefined) throw error;
+      await sleep(delay, undefined, { signal: call.signal });
+    }
+  }
 }
 
 const tavilySchema = z.object({

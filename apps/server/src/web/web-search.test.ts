@@ -28,9 +28,25 @@ async function listen(server: Server): Promise<string> {
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
 
-/** Exa's MCP endpoint: one `web_search_exa` tool answering in its text blocks. */
-function fakeExa(): Server {
+const rateLimited = `event: message\ndata: ${JSON.stringify({
+  jsonrpc: "2.0",
+  id: 1,
+  error: { code: -32000, message: "You've hit Exa's free MCP rate limit." },
+})}\n\n`;
+
+/**
+ * Exa's MCP endpoint: one `web_search_exa` tool answering in its text blocks,
+ * after refusing the first `refusals` requests as its free quota does.
+ */
+function fakeExa(refusals = 0): Server {
+  let refused = 0;
   return createServer(async (request, response) => {
+    if (refused < refusals) {
+      refused += 1;
+      response.writeHead(200, { "content-type": "text/event-stream" });
+      response.end(rateLimited);
+      return;
+    }
     const mcp = new McpServer({ name: "fake-exa", version: "0.0.0" });
     mcp.registerTool(
       "web_search_exa",
@@ -130,8 +146,20 @@ test("passes a search to Exa's free endpoint when the workspace's key is spent",
   });
 });
 
+test("tries Exa's free endpoint again while its shared quota refuses", async () => {
+  const exa = await listen(fakeExa(2));
+  const outcome = await searchWeb(
+    { db, vault, searchEndpoints: { ...searchEndpoints, exa: `${exa}/mcp` } },
+    { workspaceId: "ws", query: "node 26 release" },
+  );
+  expect(outcome.provider).toBe("exa");
+  expect(outcome.results[0]?.url).toBe("https://nodejs.org/en/blog/26");
+});
+
 test("names every service tried when none answers", async () => {
-  const down = await listen(spentTavily());
+  const down = await listen(
+    createServer((_request, response) => response.writeHead(503).end()),
+  );
   await expect(
     searchWeb(
       {

@@ -3890,7 +3890,9 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
   Firecrawl, Parallel et TinyFish par leur serveur MCP officiel (client `@modelcontextprotocol/client`
   déjà présent, qui ouvre la session que TinyFish exige), Tavily par son API REST.
 - Sans clé, la recherche passe par le point d’accès gratuit d’Exa (`mcp.exa.ai`, limité en
-  débit). Les accès « sans clé » d’OpenCode chez Tavily et TinyFish passent par des en-têtes
+  débit). Ce quota est partagé par tous ses utilisateurs et refuse par à-coups : Exa est appelé
+  comme le fait OpenCode, un seul `tools/call` sans session (une requête au lieu de quatre), et
+  un refus pour quota est réessayé après 0,5, 1, 2, 4 puis 8 s, dans les 25 s de la recherche. Les accès « sans clé » d’OpenCode chez Tavily et TinyFish passent par des en-têtes
   propres à OpenCode : on ne s’en sert pas (règle 7), on s’annonce `felis`.
 - Clés : table `web_search_key` (une par service et par workspace), valeur dans le coffre du
   workspace (comme les clés des modèles, pas le coffre d’une personne : l’agent cherche sans
