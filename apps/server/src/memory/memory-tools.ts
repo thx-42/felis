@@ -25,6 +25,7 @@ import {
   keepHome,
   type MemoryRow,
   memoryIn,
+  rankMemories,
   recalledIn,
   searchMemories,
   updateMemory,
@@ -242,7 +243,6 @@ function forgotten(where: Where, locale: Locale, raw: unknown): Answer {
 function found(where: Where, locale: Locale, raw: unknown): Answer {
   const { query } = memorySpecs[locale].search_memory.inputSchema.parse(raw);
   const outside = isOwnPrivateThread(where.db, where.threadId);
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const now = new Date();
   // The same rule as the memory block: for someone else than its owner, a
   // personal agent's private notes, and what it brought from home, stay out.
@@ -258,10 +258,11 @@ function found(where: Where, locale: Locale, raw: unknown): Answer {
     }),
     ...(stranger
       ? []
-      : broughtMemories(where.db, where.agentMemberId, now)
-    ).filter((row) =>
-      words.every((word) => row.text.toLowerCase().includes(word)),
-    ),
+      : rankMemories(
+          broughtMemories(where.db, where.agentMemberId, now),
+          query,
+          30,
+        )),
   ].filter((row) => !(outside && row.ownerMemberId === null) && recalled(row));
   const kept = budgeted(rows, budgets.search, now, locale);
   return kept.length === 0

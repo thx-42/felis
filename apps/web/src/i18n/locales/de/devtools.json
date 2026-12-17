@@ -178,6 +178,8 @@
     "secrets": "Geheimnisse ersetzt durch {{vault:…}}",
     "tokensAdded": "+{{tokens}} tok",
     "requestTokens": "in {{input}} (Cache {{cache}}) / out {{output}}",
-    "context": "ctx {{tokens}} ({{percent}})"
+    "context": "ctx {{tokens}} ({{percent}})",
+    "prefixHash": "Präfix {{hash}}",
+    "contextInSystem": "Teilblock in SYSTEM enthalten, nicht doppelt gesendet"
   }
 }

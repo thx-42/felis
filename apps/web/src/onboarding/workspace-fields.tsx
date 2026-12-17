@@ -62,12 +62,22 @@ function WorkspaceOptions({
   );
 }
 
+/** The body of a workspace creation, without the first-run option. */
+export type WorkspaceDraft = Omit<CreateWorkspace, "takeSpaceProviders">;
+
+type WorkspaceFormOptions = {
+  takeSpaceProviders?: boolean;
+  initialName?: string;
+  /** How the workspace is created; the default posts to /api/workspaces. */
+  create?: (body: WorkspaceDraft) => Promise<Workspace>;
+};
+
 /** What is typed for a new workspace, and its creation. */
 export function useWorkspaceForm(
   onCreated: (workspace: Workspace) => unknown,
-  options: { takeSpaceProviders?: boolean } = {},
+  options: WorkspaceFormOptions = {},
 ) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(options.initialName ?? "");
   const [locale, setLocale] = useState<string>(currentLocale);
   const [timezone, setTimezone] = useState(detectedTimeZone);
   const [face, setFace] = useState(() => startingChoice());
@@ -78,20 +88,25 @@ export function useWorkspaceForm(
     mutationFn: async () => {
       if (created.current === undefined) {
         const { icon, cat, color } = lookOf(face);
-        const body: CreateWorkspace = {
-          ...buildWorkspaceBody({
-            name,
-            icon,
-            ...(cat && { cat }),
-            locale,
-            timezone,
-            color,
-          }),
-          ...options,
-        };
-        created.current = await api("/api/workspaces", workspaceSchema, {
-          body,
+        const body = buildWorkspaceBody({
+          name,
+          icon,
+          ...(cat && { cat }),
+          locale,
+          timezone,
+          color,
         });
+        created.current =
+          options.create === undefined
+            ? await api("/api/workspaces", workspaceSchema, {
+                body: {
+                  ...body,
+                  ...(options.takeSpaceProviders === undefined
+                    ? {}
+                    : { takeSpaceProviders: options.takeSpaceProviders }),
+                },
+              })
+            : await options.create(body);
       }
       const workspace = created.current;
       if (face.kind === "image" && face.photo !== undefined) {

@@ -24,6 +24,7 @@
     "roomNotFound": "Raum nicht gefunden.",
     "agentNotFound": "Agent nicht gefunden.",
     "noProposal": "Dieser Vorschlag existiert nicht mehr.",
+    "workspaceCardAnswered": "Dieser Workspace wurde bereits erstellt oder abgelehnt.",
     "groupMentionInvalid": "Diese Gruppe existiert nicht mehr in diesem Workspace: Entferne die Erwähnung und wähle eine aus der Liste.",
     "cardMentionInvalid": "Diese Karte existiert nicht mehr in diesem Workspace: Entferne sie aus der Nachricht und sende erneut.",
     "projectMentionInvalid": "Dieses Projekt existiert nicht mehr in diesem Workspace: Entferne es aus der Nachricht und sende erneut.",

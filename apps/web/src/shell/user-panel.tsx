@@ -6,6 +6,7 @@ import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { useMyPresence } from "../presence/queries.ts";
 import { StatusDot } from "../presence/status-dot.tsx";
+import { useTour } from "../tour/tour-context.tsx";
 
 /**
  * Oneself, at the bottom of the rail: the photo opens the profile settings, the dot on its
@@ -13,6 +14,8 @@ import { StatusDot } from "../presence/status-dot.tsx";
  */
 export function UserPanel() {
   const { t } = useTranslation("shell");
+  const { t: tourT } = useTranslation("onboarding");
+  const { start } = useTour();
   const profile = useMe().data?.user;
   const { mine, choose } = useMyPresence();
   if (profile === undefined) return null;
@@ -25,7 +28,10 @@ export function UserPanel() {
     ...(profile.appearance && { appearance: profile.appearance }),
   };
   return (
-    <div className="relative mt-1 pb-[env(safe-area-inset-bottom)]">
+    <div
+      data-tour="account"
+      className="relative mt-1 pb-[env(safe-area-inset-bottom)]"
+    >
       <Link
         to="/settings"
         search={{ section: "profile" }}
@@ -39,10 +45,13 @@ export function UserPanel() {
         <ButtonMenu
           label={t("status.change")}
           className="grid size-4 place-items-center rounded-full bg-panel"
-          entries={presenceChoiceSchema.options.map((choice) => ({
-            label: `${choice === mine?.choice ? "✓ " : ""}${t(`status.choice.${choice}`)}`,
-            onSelect: () => choose.mutate(choice),
-          }))}
+          entries={[
+            ...presenceChoiceSchema.options.map((choice) => ({
+              label: `${choice === mine?.choice ? "✓ " : ""}${t(`status.choice.${choice}`)}`,
+              onSelect: () => choose.mutate(choice),
+            })),
+            { label: tourT("tour.replay"), onSelect: start },
+          ]}
         >
           <StatusDot status={mine?.status ?? "offline"} />
         </ButtonMenu>

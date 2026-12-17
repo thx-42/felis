@@ -24,6 +24,7 @@
     "roomNotFound": "Sala no encontrada.",
     "agentNotFound": "Agente no encontrado.",
     "noProposal": "Esta propuesta ya no existe.",
+    "workspaceCardAnswered": "Este espacio de trabajo ya se ha creado o rechazado.",
     "groupMentionInvalid": "Este grupo ya no existe en este espacio de trabajo: elimina la mención y elige uno de la lista.",
     "cardMentionInvalid": "Esta tarjeta ya no existe en este espacio de trabajo: quítala del mensaje y vuelve a enviarlo.",
     "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo.",

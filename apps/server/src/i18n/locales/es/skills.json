@@ -16,7 +16,8 @@
     "writeFailed": "No se puede escribir el archivo de skill \"{{filePath}}\". Comprueba los permisos de escritura de la carpeta y el espacio libre en disco.",
     "deleteFailed": "No se puede eliminar la skill \"{{name}}\". Comprueba los permisos de escritura de la carpeta.",
     "revisionNotFound": "No se encontró la versión \"{{revisionId}}\" de la skill \"{{name}}\". Vuelve a cargar el historial y elige otra versión.",
-    "exists": "La skill «{{name}}» ya existe. Elige otro nombre o ábrela para modificarla."
+    "exists": "La skill «{{name}}» ya existe. Elige otro nombre o ábrela para modificarla.",
+    "reservedName": "El nombre «{{name}}» está reservado para una skill integrada de Felis. Elige otro."
   },
   "model": {
     "nameDescription": "El nombre de la skill, tal como aparece en la lista",

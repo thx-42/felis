@@ -4,6 +4,7 @@ import {
   type HtmlCard,
   type Locale,
   type UiCard,
+  type WorkspaceCard,
   workflowNodeOutputs,
 } from "@felis/shared";
 import { type TextKey, translate } from "../i18n/i18n.ts";
@@ -76,6 +77,10 @@ export function cardAsText(card: Card, locale: Locale): string {
     });
   }
   if (card.kind === "html") return htmlAsText(card, locale);
+  if (card.kind === "place") {
+    return translate(locale, "runs:guide.card.place", { place: card.place });
+  }
+  if (card.kind === "workspace") return workspaceAsText(card, locale);
   if (card.kind === "handover") {
     return translate(locale, "runs:guide.card.handover", {
       reason: card.reason,
@@ -121,14 +126,37 @@ export function cardAsText(card: Card, locale: Locale): string {
   });
 }
 
+function workspaceAsText(card: WorkspaceCard, locale: Locale): string {
+  const outcome =
+    card.outcome?.kind === "created"
+      ? translate(locale, "runs:guide.card.workspaceCreated")
+      : card.outcome?.kind === "declined"
+        ? translate(locale, "runs:guide.card.workspaceDeclined")
+        : "";
+  const name =
+    card.outcome?.kind === "created" && card.outcome.name
+      ? card.outcome.name
+      : card.name;
+  return translate(locale, "runs:guide.card.workspace", {
+    name,
+    outcome,
+  });
+}
+
 function titled(title: string | undefined, locale: Locale): string {
   return title ? translate(locale, "runs:guide.card.titled", { title }) : "";
 }
 
 function htmlAsText(card: HtmlCard, locale: Locale): string {
+  const detail = card.summary
+    ? translate(locale, "runs:guide.card.htmlSummary", {
+        summary: card.summary,
+      })
+    : "";
   const shown = translate(locale, "runs:guide.card.html", {
     title: titled(card.title, locale),
     length: card.html.length,
+    detail,
   });
   return card.sent
     ? translate(locale, "runs:guide.card.htmlSent", {

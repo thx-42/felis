@@ -53,28 +53,6 @@ export async function testsAProvider(world: World): Promise<void> {
   await button(page, "Retour aux fournisseurs").click();
   await page.getByRole("option", { name: /Compatible OpenAI/ }).waitFor();
   await button(page, "Continuer").click();
-  await page.waitForURL(/\/welcome\/workspace$/);
-}
-
-export async function createWorkspaceAndProvider(world: World): Promise<void> {
-  const { page } = world;
-  await testsAProvider(world);
-  await button(page, "Créer un workspace").waitFor();
-  await shot(page, "02a-workspace-intro");
-  await button(page, "Créer un workspace").click();
-  await page.locator("#workspace-name").fill("Maison");
-  await button(page, "Icône du workspace").click();
-  await page.getByRole("tab", { name: "Emoji" }).click();
-  await shot(page, "02b-face-emoji");
-  await page.getByRole("tab", { name: "Chat" }).click();
-  await shot(page, "02c-face-cat");
-  await page.getByRole("tab", { name: "Image" }).click();
-  await page.locator('input[type="file"]').setInputFiles(await photo(page));
-  await button(page, "Valider").click();
-  await button(page, "Choisir").click();
-  await page.locator("img[src^='blob:']").waitFor();
-  await shot(page, "02b-workspace");
-  await button(page, "Créer le workspace").click();
   await page.waitForURL(/\/agent$/);
 }
 
@@ -85,15 +63,24 @@ const question = {
   appearance: { hue: 240 },
 };
 
-const identity = {
-  name: "Minou",
-  handle: "minou",
-  description: "Voyages et démarches",
-  instructions: "Tu es Minou. Tu aides pour les voyages.",
-  appearance: { head: "flower" },
-};
+/** Who the agent born in the chat becomes. */
+export type Newborn = { name: string; handle: string };
 
-export async function createFirstAgent(world: World): Promise<void> {
+export const minou: Newborn = { name: "Minou", handle: "minou" };
+
+function identityOf(who: Newborn) {
+  return {
+    ...who,
+    description: "Voyages et démarches",
+    instructions: `Tu es ${who.name}. Tu aides pour les voyages.`,
+    appearance: { head: "flower" },
+  };
+}
+
+export async function createFirstAgent(
+  world: World,
+  who: Newborn = minou,
+): Promise<void> {
   const { page, fake } = world;
   await picks(page, "Fournisseur");
   await picks(page, "Modèle", /demo/i);
@@ -105,7 +92,7 @@ export async function createFirstAgent(world: World): Promise<void> {
   await answered(page, "À quoi dois-je t’aider ?");
   fake.queue({
     chunks: ["Voici ce que je propose."],
-    tool: { name: "propose_profile", input: identity },
+    tool: { name: "propose_profile", input: identityOf(who) },
   });
   await page.getByLabel("Voyages et démarches").check();
   await shot(page, "03-birth-question");
@@ -114,17 +101,16 @@ export async function createFirstAgent(world: World): Promise<void> {
   await card.waitFor();
   const sent = fake.calls.at(-1)?.body ?? "";
   expect(sent).toContain("Voyages et démarches\\n\\nEt mes factures.");
-  expect(await card.getByLabel("@handle").inputValue()).toBe("minou");
+  expect(await card.getByLabel("@handle").inputValue()).toBe(who.handle);
   await card.getByText("disponible", { exact: true }).waitFor();
   await shot(page, "03-birth-card");
-  fake.queue({ chunks: ["Bonjour, ", "je suis Minou."] });
+  fake.queue({ chunks: ["Bonjour, ", `je suis ${who.name}.`] });
   await card.getByRole("button", { name: "Appliquer" }).click();
 }
 
 export async function arrivesInGeneral(world: World): Promise<void> {
   const { page } = world;
   await answered(page, "Bonjour, je suis Minou.");
-  await sees(page, "Prochaines étapes :");
   expect(page.url()).toMatch(/\/w\/[^/]+\/t\//);
   await shot(page, "04-arrival");
 }

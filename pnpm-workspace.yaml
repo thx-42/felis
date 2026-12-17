@@ -10,3 +10,5 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  "@jitsi/robotjs": set this to true or false
+  electron-winstaller: set this to true or false

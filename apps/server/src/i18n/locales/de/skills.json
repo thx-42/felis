@@ -16,7 +16,8 @@
     "writeFailed": "Die Skill-Datei „{{filePath}}\" kann nicht geschrieben werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
     "deleteFailed": "Der Skill „{{name}}\" kann nicht gelöscht werden. Prüfe die Schreibrechte des Ordners.",
     "revisionNotFound": "Version „{{revisionId}}\" des Skills „{{name}}\" wurde nicht gefunden. Lade die Historie neu und wähle eine andere Version.",
-    "exists": "Den Skill „{{name}}“ gibt es bereits. Wähle einen anderen Namen oder öffne ihn zum Bearbeiten."
+    "exists": "Den Skill „{{name}}“ gibt es bereits. Wähle einen anderen Namen oder öffne ihn zum Bearbeiten.",
+    "reservedName": "Der Name „{{name}}“ ist für einen integrierten Felis-Skill reserviert. Wähle einen anderen Namen."
   },
   "model": {
     "nameDescription": "Der Skill-Name, wie aufgelistet",

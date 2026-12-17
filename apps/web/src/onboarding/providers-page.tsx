@@ -294,7 +294,12 @@ export function FirstProvidersPage() {
     <ProviderSetup
       workspaceId={space.id}
       step={2}
-      onContinue={() => void navigate({ to: "/welcome/workspace" })}
+      onContinue={() =>
+        void navigate({
+          to: "/welcome/$workspaceId/agent",
+          params: { workspaceId: space.id },
+        })
+      }
     />
   );
 }

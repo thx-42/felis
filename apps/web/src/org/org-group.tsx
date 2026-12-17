@@ -59,7 +59,8 @@ export function GroupFrame(props: Frame) {
   );
   return (
     <div className={cn("relative", `org-${group.color}`)}>
-      <div
+      <section
+        aria-label={group.name}
         className={cn(
           "org-group relative grid min-w-60 justify-items-center gap-3 overflow-hidden rounded-lg border px-4 pt-11 pb-4",
           props.open && "org-group-open",
@@ -104,7 +105,7 @@ export function GroupFrame(props: Frame) {
             {t("org.group.empty")}
           </p>
         )}
-      </div>
+      </section>
       {props.open ? (
         <GroupSettings {...props} close={() => props.onOpen(false)} />
       ) : null}

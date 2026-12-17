@@ -7,18 +7,58 @@ import {
 } from "@felis/shared";
 import { reportAppearance } from "../agents/chief-changes.ts";
 import { changedLook } from "../agents/try-on.ts";
+import { proposedMcp } from "../mcp/proposal.ts";
+import { type AgentAction, authorize } from "../permissions/authorize.ts";
 import { proposeWorkflowInputFor } from "../proactive/workflow-tools.ts";
+import { proposedProject } from "../projects/project-proposal.ts";
 import {
   buildAskInput,
   buildProposeAgentInput,
   buildProposeInput,
+  buildProposeWorkspaceInput,
   buildShowHtmlInput,
+  buildShowPlaceInput,
 } from "./card-inputs.ts";
+import { shownUi } from "./show-ui.ts";
+
+const cardToolNames = [
+  "ask_choices",
+  "propose_profile",
+  "propose_agent",
+  "propose_mcp_server",
+  "show_ui",
+  "show_html",
+  "show_place",
+  "propose_workspace",
+  "propose_workflow",
+  "propose_project",
+] as const;
+type CardToolName = (typeof cardToolNames)[number];
+
+const actions: Record<CardToolName, AgentAction> = {
+  ask_choices: "choices.ask",
+  propose_profile: "profile.propose",
+  propose_agent: "agent.propose",
+  propose_mcp_server: "mcp.propose",
+  show_ui: "ui.show",
+  show_html: "ui.show",
+  show_place: "place.show",
+  propose_workspace: "workspace.propose",
+  propose_workflow: "workflow.propose",
+  propose_project: "project.propose",
+};
+
+/** Tools whose call only becomes a card under the message. */
+export function isCardTool(name: string): boolean {
+  return cardToolNames.some((known) => known === name);
+}
 
 const askInput = buildAskInput(defaultLocale);
 const proposeInput = buildProposeInput(defaultLocale);
 const proposeAgentInput = buildProposeAgentInput(defaultLocale);
 const showHtmlInput = buildShowHtmlInput(defaultLocale);
+const showPlaceInput = buildShowPlaceInput(defaultLocale);
+const proposeWorkspaceInput = buildProposeWorkspaceInput(defaultLocale);
 const proposeWorkflowInput = proposeWorkflowInputFor(defaultLocale);
 
 /** The card of a tool whose input is the card itself; none if malformed. */
@@ -49,6 +89,14 @@ export function plainCard(
     const parsed = showHtmlInput.safeParse(input);
     return parsed.success ? { kind: "html", ...parsed.data } : undefined;
   }
+  if (name === "show_place") {
+    const parsed = showPlaceInput.safeParse(input);
+    return parsed.success ? { kind: "place", ...parsed.data } : undefined;
+  }
+  if (name === "propose_workspace") {
+    const parsed = proposeWorkspaceInput.safeParse(input);
+    return parsed.success ? { kind: "workspace", ...parsed.data } : undefined;
+  }
   if (name === "ask_choices") {
     const parsed = askInput.safeParse(input);
     return parsed.success
@@ -63,4 +111,31 @@ export function plainCard(
     appearance: changedLook(appearance, parsed.data.appearance),
     applied: false,
   });
+}
+
+/**
+ * Turns a tool call into the card to show, once authorized. Returns undefined
+ * when the call is unknown, refused or malformed.
+ */
+export function cardFromCall(
+  call: { toolName: string; input: unknown },
+  agent: { memberId: string; appearance: AgentAppearance },
+): Card | undefined {
+  const name = cardToolNames.find((known) => known === call.toolName);
+  if (!name) return undefined;
+  const verdict = authorize({
+    actorMemberId: agent.memberId,
+    action: actions[name],
+    targetMemberId: agent.memberId,
+  });
+  if (verdict !== "allow") return undefined;
+  if (name === "show_ui") {
+    const shown = shownUi(call.input);
+    return "card" in shown ? shown.card : undefined;
+  }
+  const proposed =
+    (name === "propose_mcp_server" && proposedMcp(call.input, defaultLocale)) ||
+    (name === "propose_project" && proposedProject(call.input, defaultLocale));
+  if (proposed) return "card" in proposed ? proposed.card : undefined;
+  return plainCard(name, call.input, agent.appearance);
 }

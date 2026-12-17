@@ -6,10 +6,12 @@ import { AgentCardView } from "./agent-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
+import { PlaceCardView } from "./place-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
 import { ProposalForm } from "./proposal-form.tsx";
 import { QuestionBlock } from "./question-block.tsx";
 import { UiCardView } from "./ui-card.tsx";
+import { WorkspaceCardView } from "./workspace-card.tsx";
 
 export type CardContext = {
   agentId: string | undefined;
@@ -41,6 +43,33 @@ function Handover({
   );
 }
 
+function ProfileProposal({
+  card,
+  context,
+}: {
+  card: Extract<Card, { kind: "profile" }>;
+  context: CardContext;
+}) {
+  const { t } = useTranslation("chat");
+  if (card.applied) {
+    return (
+      <p role="status" className="t3 mt-1 text-sm">
+        {t("cardView.applied", { name: card.name, handle: card.handle })}
+      </p>
+    );
+  }
+  if (context.agentId === undefined) return null;
+  return (
+    <ProposalForm
+      agentId={context.agentId}
+      currentHandle={context.currentHandle}
+      initial={card}
+      messageId={context.messageId}
+      onApplied={context.onApplied}
+    />
+  );
+}
+
 export function CardView({
   card,
   context,
@@ -48,11 +77,13 @@ export function CardView({
   card: Card;
   context: CardContext;
 }) {
-  const { t } = useTranslation("chat");
   // The answers sit on the input: the message only shows the question.
   if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text: the card is the screen and answers.
   if (card.kind === "handover") return <Handover card={card} {...context} />;
+  if (card.kind === "place") {
+    return <PlaceCardView card={card} workspaceId={context.workspaceId} />;
+  }
   if (card.kind === "ui") {
     return <UiCardView card={card} messageId={context.messageId} />;
   }
@@ -99,21 +130,8 @@ export function CardView({
     if (context.workspaceId === undefined) return null;
     return <WorkflowCardView card={card} workspaceId={context.workspaceId} />;
   }
-  if (card.applied) {
-    return (
-      <p role="status" className="t3 mt-1 text-sm">
-        {t("cardView.applied", { name: card.name, handle: card.handle })}
-      </p>
-    );
+  if (card.kind === "workspace") {
+    return <WorkspaceCardView card={card} messageId={context.messageId} />;
   }
-  if (context.agentId === undefined) return null;
-  return (
-    <ProposalForm
-      agentId={context.agentId}
-      currentHandle={context.currentHandle}
-      initial={card}
-      messageId={context.messageId}
-      onApplied={context.onApplied}
-    />
-  );
+  return <ProfileProposal card={card} context={context} />;
 }

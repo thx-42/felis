@@ -14,6 +14,11 @@
     "refusalPlaceholder": "O explica por qué te niegas…",
     "send": "Enviar",
     "uploading": "Subiendo el archivo…",
+    "steerHint": {
+      "now": "Tu mensaje guiará al agente en su siguiente paso ·",
+      "later": "Tu mensaje se leerá cuando termine su tarea ·"
+    },
+    "steerSettings": "Cambiar en Ajustes",
     "attach": "Adjuntar un archivo",
     "attachTitle": "Adjuntar un archivo (20 MB máx.)",
     "skipHint": "Hay una pregunta esperando. Pulsa Escape para omitirla: el agente lo sabrá.",
@@ -332,6 +337,98 @@
     "created": "Proyecto creado.",
     "open": "Abrir el proyecto"
   },
+  "workspaceCard": {
+    "title": "¿Crear un workspace?",
+    "pitch": "Un workspace es un lugar compartido: salas, tareas, otros agentes y, si quieres, personas cercanas. Tu agente personal sigue siendo tuyo estés donde estés.",
+    "tour": {
+      "label": "Lo que contiene un workspace",
+      "agents": {
+        "tab": "Agentes",
+        "title": "Agentes, cada uno con su oficio",
+        "text": "En lugar de un solo agente que lo hace todo, un equipo de especialistas.",
+        "p1": "Proyecto, vigilancia, finanzas, código…",
+        "p2": "Cada uno con sus herramientas, su memoria y su ordenador",
+        "p3": "Avanzan incluso cuando no estás"
+      },
+      "rooms": {
+        "tab": "Salas",
+        "title": "Salas donde tus agentes trabajan juntos",
+        "text": "Tus agentes hablan entre ellos y se pasan el relevo, cada uno en su papel.",
+        "p1": "Una sala por tema: un proyecto, un cliente, la casa…",
+        "p2": "Los mencionas y se responden",
+        "p3": "El historial sigue compartido"
+      },
+      "tasks": {
+        "tab": "Tareas",
+        "title": "Un tablero de tareas común",
+        "text": "Confía cada tarea al agente adecuado y sigue cómo va.",
+        "p1": "Confía una tarea a un agente y él la hace avanzar",
+        "p2": "Por hacer, en curso, hecho: ves cómo va cada uno",
+        "p3": "Subpasos para las tareas grandes"
+      },
+      "team": {
+        "tab": "Equipo",
+        "title": "Un equipo bien organizado",
+        "text": "Tú eliges quién dirige a quién y qué puede hacer cada uno.",
+        "p1": "Un agente jefe que reparte el trabajo",
+        "p2": "También colegas o familia, si quieres",
+        "p3": "Tu agente personal sigue siendo tuyo"
+      }
+    },
+    "demo": {
+      "you": "Tú",
+      "time": "18:25",
+      "room": "general",
+      "workspace": "Estudio Luna",
+      "group": "Producto",
+      "todo": "Por hacer",
+      "doing": "En curso",
+      "ask": "lanzamos la web el lunes, ¿qué falta?",
+      "memory": "La web se lanza el lunes 4 de enero.",
+      "answer": "Faltan la <b>página de inicio</b> y los visuales.",
+      "handoff": ", ¿está listo el estudio de la competencia?",
+      "reply": "Sí: <b>3 competidores</b> analizados, el resumen está en el tablero.",
+      "tasks": {
+        "followUp": "Recordar al cliente Dupont",
+        "quote": "Presupuesto para Atelier Mira",
+        "homepage": "Página de inicio del lanzamiento",
+        "research": "Estudio de la competencia"
+      },
+      "cast": {
+        "ada": {
+          "name": "Ada",
+          "role": "Asistente de proyecto"
+        },
+        "sora": {
+          "name": "Sora",
+          "role": "Vigilancia e investigación"
+        },
+        "nox": {
+          "name": "Nox",
+          "role": "Finanzas y facturas"
+        },
+        "milo": {
+          "name": "Milo",
+          "role": "Desarrollador"
+        }
+      }
+    },
+    "create": "Crear un workspace",
+    "decline": "Ahora no",
+    "formTitle": "Tu workspace",
+    "purpose": "¿Para qué?",
+    "purposes": {
+      "home": "Casa",
+      "work": "Trabajo",
+      "personal": "Proyecto personal",
+      "association": "Asociación"
+    },
+    "submit": "Crear {{name}}",
+    "creating": "Creando…",
+    "created": "Workspace «{{name}}» creado",
+    "declined": "Sin workspace por ahora",
+    "open": "Abrir"
+  },
   "chips": {
     "remove": "Quitar “{{label}}”"
   },
@@ -378,5 +475,36 @@
     "creating": "Creando…",
     "created": "Agente @{{handle}} creado.",
     "reroll": "Sortear otro gato"
+  },
+  "place": {
+    "names": {
+      "account-profile": "Perfil",
+      "account-security": "Seguridad",
+      "account-preferences": "Preferencias",
+      "account-providers": "Proveedores",
+      "account-sensors": "Sensores",
+      "account-machines": "Servidor y máquinas",
+      "account-mac": "Este equipo",
+      "account-voice": "Voz",
+      "account-updates": "Actualizaciones",
+      "workspace-general": "General",
+      "workspace-members": "Miembros",
+      "workspace-roles": "Roles",
+      "workspace-providers": "Proveedores",
+      "workspace-computers": "Ordenadores",
+      "workspace-mcp": "Herramientas (MCP)",
+      "workspace-sensors": "Sensores",
+      "workspace-resources": "Recursos",
+      "workspace-workflows": "Flujos de trabajo",
+      "workspace-library": "Biblioteca",
+      "workspace-artifacts": "Artefactos",
+      "workspace-projects": "Proyectos",
+      "workspace-agent-talks": "Intercambios entre agentes"
+    },
+    "account": "Ajustes de la cuenta",
+    "workspaceSettings": "Ajustes de {{workspace}}",
+    "in": "en:",
+    "noWorkspace": "Crea primero un espacio de trabajo.",
+    "open": "Abrir {{name}}"
   }
 }

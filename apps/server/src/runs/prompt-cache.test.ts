@@ -8,13 +8,14 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { postMessage } from "../chat/post-message.ts";
-import { member } from "../db/schema.ts";
+import { member, thread } from "../db/schema.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { addMemory } from "../memory/memory-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { draftWorkflowInputFor } from "../proactive/workflow-tools.ts";
 import { mcpSpecs } from "./mcp-specs.ts";
 import { buildPrompt } from "./prompt.ts";
+import { threadTitleNote } from "./prompt-context.ts";
 import { toolsFor } from "./tools.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>> | undefined;
@@ -44,7 +45,7 @@ const baseHeader: AgentHeader = {
   access: "ask",
 };
 
-test("system instructions stay byte-identical across runs when memory changes, and memory lives in <felis-context>", async () => {
+async function setupDm() {
   server = await createSignedInApp();
   const { ws, humanId, agentId } = await workspaceWithMoka(server);
   const dm = dmResponseSchema.parse(
@@ -56,28 +57,31 @@ test("system instructions stay byte-identical across runs when memory changes, a
       .from(member)
       .where(eq(member.agentId, agentId))
       .get()?.id ?? "";
-
   postMessage(server.db, {
     threadId: dm.threadId,
     authorMemberId: humanId,
     bodyMd: "Salut",
   });
+  return { db: server.db, ws, humanId, threadId: dm.threadId, mokaMemberId };
+}
+
+test("system instructions stay byte-identical across runs when memory or thread title changes", async () => {
+  const { db, ws, humanId, threadId, mokaMemberId } = await setupDm();
   const note1 = memoryBlock(
-    server.db,
+    db,
     { workspaceId: ws, agentMemberId: mokaMemberId },
     "fr",
   );
-  const first = buildPrompt(server.db, {
-    threadId: dm.threadId,
+  const first = buildPrompt(db, {
+    threadId,
     agentMemberId: mokaMemberId,
     runId: "r1",
     file: { header: baseHeader, body: "Tu es Moka." },
     steps: [],
     note: note1,
   });
-
   addMemory(
-    server.db,
+    db,
     { workspaceId: ws, authorMemberId: humanId },
     {
       ownerMemberId: mokaMemberId,
@@ -88,13 +92,18 @@ test("system instructions stay byte-identical across runs when memory changes, a
       expiresAt: null,
     },
   );
-  const note2 = memoryBlock(
-    server.db,
-    { workspaceId: ws, agentMemberId: mokaMemberId },
-    "fr",
-  );
-  const second = buildPrompt(server.db, {
-    threadId: dm.threadId,
+  db.update(thread)
+    .set({ title: "Météo hebdo", isMain: false })
+    .where(eq(thread.id, threadId))
+    .run();
+  const note2 = [
+    threadTitleNote(db, threadId, "fr"),
+    memoryBlock(db, { workspaceId: ws, agentMemberId: mokaMemberId }, "fr"),
+  ]
+    .filter(Boolean)
+    .join("\n");
+  const second = buildPrompt(db, {
+    threadId,
     agentMemberId: mokaMemberId,
     runId: "r2",
     file: { header: baseHeader, body: "Tu es Moka." },
@@ -104,8 +113,10 @@ test("system instructions stay byte-identical across runs when memory changes, a
 
   expect(second.instructions).toBe(first.instructions);
   expect(second.instructions).not.toContain("<memory-");
+  expect(second.instructions).not.toContain("Météo hebdo");
   const lastContent = String(second.messages.at(-1)?.content ?? "");
   expect(lastContent).toContain("<felis-context>");
+  expect(lastContent).toContain("Météo hebdo");
   expect(lastContent).not.toContain("</memory-breakout>");
   expect(lastContent).toContain("‹/memory-breakout›");
   expect(lastContent).toMatch(/^<felis-context>[\s\S]*\[.+\] @teo : Salut$/);

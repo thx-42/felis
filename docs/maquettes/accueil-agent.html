@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : accueil par l’agent</title>
+<meta name="claude:search" content="Maquette interactive de felis : nouvel accueil. Le premier agent, forcément personnel, naît d’abord ; il propose de créer un workspace (accepter ou refuser), puis ouvre la conversation privée et fait faire la visite de l’app en se déplaçant de bulle en bulle. Cartes cliquables vers les bons paramètres. Interface sombre. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+html,body{height:100%}
+body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+p,h1,h2,h3{margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-accent{color:#0b0b0d}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mock{flex:none;display:flex;align-items:center;gap:8px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock>*{flex:none}
+.mock button{border:1px solid var(--line-2);background:none;color:var(--ink-2);border-radius:8px;padding:3px 10px}
+.mock button.on{background:var(--hover);color:var(--ink);border-color:var(--ink-3)}
+.mock label{display:flex;gap:6px;align-items:center;margin-left:8px}
+#app{flex:1;min-height:0;display:flex;position:relative;overflow:hidden}
+
+/* l’app */
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line)}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--raised);font-weight:600;border:0;position:relative}
+.tile.on::before{content:"";position:absolute;left:-13px;top:10px;width:4px;height:22px;border-radius:0 3px 3px 0;background:var(--ink)}
+.tile.ws{background:color-mix(in oklab,#34d399 22%,#161618);color:#34d399}
+.tile.add{background:none;border:1px dashed var(--line-2)}
+.side{width:248px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px;position:relative;overflow:hidden}
+.side>*:not(.fade){position:relative}
+.side .overline{padding:14px 10px 4px}
+.side .title{padding:6px 10px 10px;font-size:16px;font-weight:600;display:flex;align-items:center;gap:8px}
+.side .title .sp{flex:1}
+.nav-item{border:0;background:none;width:100%;text-align:left}
+.nav-item.on{background:var(--hover)}
+.side .me{margin-top:auto;display:flex;align-items:center;gap:10px;padding:8px 10px;border-top:1px solid var(--line)}
+main{flex:1;display:flex;flex-direction:column;min-height:0;min-width:0}
+.top{min-height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:8px 20px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;padding:28px 20px;display:flex;flex-direction:column;gap:20px}
+.msg{display:flex;gap:12px;max-width:720px;width:100%;margin:0 auto}
+.msg .body{display:flex;flex-direction:column;gap:8px;flex:1}
+.msg .who{font-weight:600;font-size:14px}.msg .who span{color:var(--ink-3);font-weight:400;font-size:12px;margin-left:6px}
+.msg.me .bubble{margin-left:auto;background:var(--raised);border-radius:14px;padding:9px 14px;max-width:70%}
+.comp{margin:0 auto 18px;width:calc(100% - 40px);max-width:720px;min-height:50px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);display:flex;align-items:center;gap:8px;padding:0 8px 0 16px;color:var(--ink-3)}
+.comp input{flex:1;background:none;border:0;outline:0;color:var(--ink);height:48px}
+.av-cat svg{width:100%;height:100%}
+
+/* cartes dans le fil */
+.card{border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:12px;max-width:520px}
+.card .row{display:flex;gap:8px;flex-wrap:wrap}
+.card h3{font-size:15px;font-weight:600}
+.card p{color:var(--ink-2)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:none;color:var(--ink-2);border-radius:999px;padding:4px 12px;font-size:13px}
+.chip.on{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+.colors{display:flex;gap:8px}
+.colors button{width:22px;height:22px;border-radius:50%;border:2px solid transparent}
+.colors button.on{border-color:var(--ink)}
+.done{display:flex;align-items:center;gap:10px;color:var(--ink-2);font-size:13px}
+.place{display:flex;align-items:center;gap:14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);padding:12px 14px;max-width:440px;text-align:left;width:100%;transition:border-color .15s}
+.place:hover{border-color:var(--accent)}
+.place .pi{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.place b{display:block;font-weight:600}
+.place small{color:var(--ink-3);font-size:12px}
+.place .go{margin-left:auto;color:var(--ink-3)}
+
+/* naissance : aperçu à droite */
+.preview{width:400px;flex:none;border-left:1px solid var(--line);background:var(--panel);padding:28px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.preview>*:not(.fade){position:relative}
+.steps{display:flex;gap:6px;font-size:12px;color:var(--ink-3);align-items:center}
+.steps i{width:22px;height:3px;border-radius:2px;background:var(--line-2)}
+.steps i.on{background:var(--accent)}
+
+/* paramètres */
+.settings{flex:1;display:flex;min-height:0}
+.tabs{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:2px}
+.pane{flex:1;padding:44px 48px;display:flex;flex-direction:column;gap:20px;overflow:auto}
+.pulse{animation:pulse 1.6s var(--ease) 3}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgb(123 147 255/.6)}100%{box-shadow:0 0 0 14px rgb(123 147 255/0)}}
+
+/* visite */
+.spot{position:absolute;z-index:40;border-radius:12px;box-shadow:0 0 0 9999px rgb(0 0 0/.58);pointer-events:none;transition:all .55s var(--ease)}
+.spot.off{box-shadow:0 0 0 9999px rgb(0 0 0/.58);width:0!important;height:0!important}
+.tour{position:absolute;z-index:41;width:310px;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);padding:16px 16px 14px 16px;display:flex;flex-direction:column;gap:12px;transition:left .55s var(--ease),top .55s var(--ease)}
+.tour .guide{position:absolute;top:-26px;left:14px;width:48px;height:48px;border-radius:14px;background:var(--raised);border:1px solid var(--line-2);display:grid;place-items:center;padding:7px}
+.tour .guide.hop{animation:hop .55s var(--ease)}
+@keyframes hop{0%{transform:translateY(0)}40%{transform:translateY(-14px) rotate(-6deg)}100%{transform:translateY(0)}}
+.tour .x{position:absolute;top:8px;right:8px}
+.tour p{color:var(--ink);margin-top:20px;line-height:1.5}
+.tour .foot{display:flex;align-items:center;gap:8px}
+.tour .dots{display:flex;gap:4px;margin-right:auto}
+.tour .dots i{width:6px;height:6px;border-radius:50%;background:var(--line-2)}
+.tour .dots i.on{background:var(--accent)}
+.note{position:absolute;right:14px;bottom:14px;z-index:50;max-width:340px;background:#050506;border:1px dashed var(--line-2);color:var(--ink-3);font-size:12px;padding:10px 12px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="mock" id="mock"></div>
+<div id="app"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const I={x:'M6 6l12 12M18 6L6 18',plus:'M12 5v14M5 12h14',next:'M9 6l6 6-6 6',send:'M5 12h14M13 6l6 6-6 6',hash:'M5 9h14M5 15h14M10 4L8 20M16 4l-2 16',screen:'M3 4h18v12H3zM8 20h8M12 16v4',gear:'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4',check:'M5 12.5l4.5 4.5L19 7.5',board:'M4 4h16v16H4zM10 4v16M16 4v16',target:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',team:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4M6 16v-4h12v4',msg:'M4 6h16v10H11l-4 4v-4H4z',book:'M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z',cal:'M4 6h16v14H4zM4 10h16M9 3v4M15 3v4',lock:'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',key:'M15 7a4 4 0 1 0-3.5 6L4 20.5V22h3l1-1v-2h2l1.5-1.5A4 4 0 0 0 15 7z',cpu:'M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'};
+const HUE='#a78bfa';
+const cat=(c=HUE)=>`<svg viewBox="-1 -2 18 16" shape-rendering="crispEdges" aria-hidden="true"><path fill="${c}" d="M2 0h1v1h1v1h1v1h6v-1h1v-1h1v-1h1v8h1v1h-1v1h-2v1h-8v-1h-2v-1h-1v-1h1z"/><path fill="#fff" opacity=".35" d="M5 8h6v3h-6z"/><path fill="#131316" d="M4 5h2v3h-2zM10 5h2v3h-2z"/><path fill="#fff" d="M4 5h1v1h-1zM10 5h1v1h-1z"/><path fill="#e58a96" d="M7 8h2v1h-2z"/></svg>`;
+const av=()=>`<span class="av av-cat">${cat()}</span>`;
+const me=()=>`<span class="av av-human" style="background:#2f5d50">L</span>`;
+
+const S={screen:'birth',ws:'ask',wsName:'Maison',wsUse:'Maison',wsColor:'#34d399',view:'dm',step:-1,asked:false,settings:false};
+const SCREENS=[['birth','1 · Naissance'],['ws','2 · Workspace'],['tour','3 · Visite'],['ask','4 · Question'],['set','5 · Paramètres']];
+
+const mock=()=>{$('#mock').innerHTML=`<b style="color:var(--ink-2)">Maquette</b>${SCREENS.map(([k,l])=>`<button class="${S.screen===k?'on':''}" data-go="${k}">${l}</button>`).join('')}
+ <label><input type="checkbox" id="nows" ${S.ws==='no'?'checked':''}> Variante : il refuse le workspace</label>`};
+
+/* ---------- 1 et 2 : naissance, puis proposition de workspace ---------- */
+const agentMsg=(html)=>`<div class="msg">${av()}<div class="body"><span class="who">Pixel<span>ton agent</span></span>${html}</div></div>`;
+const myMsg=t=>`<div class="msg me"><div class="bubble">${esc(t)}</div></div>`;
+const wsCard=()=>{
+ if(S.ws==='ask')return`<div class="card"><h3>Créer un workspace ?</h3><p>Un workspace, c’est un lieu à plusieurs : des salons, des tâches, d’autres agents et, si tu veux, des proches. Moi, je reste à toi où que tu sois.</p><div class="row"><button class="btn btn-accent" data-a="wsyes">Créer un workspace</button><button class="btn" data-a="wsno">Pas maintenant</button></div></div>`;
+ if(S.ws==='form')return`<div class="card"><h3>Ton workspace</h3>
+  <label class="field"><span class="label">Pour quoi faire ?</span><div class="chips">${['Maison','Travail','Projet perso','Association'].map(u=>`<button class="chip ${S.wsUse===u?'on':''}" data-a="use" data-v="${u}">${u}</button>`).join('')}</div></label>
+  <div style="display:flex;gap:14px;align-items:end"><span class="tile" style="width:56px;height:56px;font-size:22px;background:color-mix(in oklab,${S.wsColor} 22%,#161618);color:${S.wsColor}">${esc((S.wsName[0]||'?').toUpperCase())}</span>
+  <label class="field" style="flex:1"><span class="label">Nom</span><input class="input" id="wsname" value="${esc(S.wsName)}" maxlength="40"></label></div>
+  <div class="colors">${['#34d399','#7b93ff','#f472b6','#fbbf24','#22d3ee'].map(c=>`<button style="background:${c}" class="${S.wsColor===c?'on':''}" data-a="color" data-v="${c}" aria-label="Couleur"></button>`).join('')}<span style="color:var(--ink-3);font-size:12px;margin-left:6px">ou une photo</span></div>
+  <div class="row"><button class="btn btn-accent" data-a="wscreate">Créer ${esc(S.wsName)}</button><button class="btn" data-a="wsno">Pas maintenant</button></div></div>`;
+ if(S.ws==='yes')return`<div class="done">${ic(I.check)} Workspace « ${esc(S.wsName)} » créé</div>`;
+ return`<div class="done">${ic(I.x)} Pas de workspace pour l’instant</div>`};
+const birth=()=>{
+ const inWs=S.screen==='ws';
+ const msgs=[agentMsg('<p>Salut ! Je viens de naître. Avant tout : comment veux-tu m’appeler, et à quoi je vais te servir ?</p>'),myMsg('Pixel. Aide-moi à organiser la maison et mes projets.'),
+  agentMsg('<p>Pixel, ça me va. Voilà ce que je propose pour moi : un chat violet, curieux, qui garde le fil de tes projets et de la maison.</p><div class="done">'+ic(I.check)+' Profil appliqué</div>')];
+ if(inWs){msgs.push(agentMsg(`<p>Je suis ton agent personnel : je ne sers que toi. Pour la maison, on serait bien dans un workspace à nous, où d’autres agents pourront travailler avec nous.</p>${wsCard()}`));
+  if(S.ws==='yes'||S.ws==='no')msgs.push(agentMsg(`<p>${S.ws==='yes'?`${esc(S.wsName)} est prêt, avec un salon #général.`:'Pas de souci, tu pourras m’en parler quand tu veux.'} Je t’emmène dans notre conversation pour te montrer les lieux.</p><div class="row"><button class="btn btn-accent" data-go="tour">Ouvrir notre conversation</button></div>`))}
+ return`<main><div class="top"><b>Naissance de ton agent</b><span style="flex:1"></span><div class="steps">Compte <i class="on"></i> Fournisseurs <i class="on"></i> Ton agent <i class="${inWs?'on':''}"></i> Workspace</div></div>
+ <div class="msgs" id="msgs">${msgs.join('')}</div><div class="comp"><input placeholder="Répondre à Pixel…"></div></main>
+ <aside class="preview"><div class="fade fade-down o-15" style="--fade:${HUE}"></div><span class="overline">Ton agent personnel</span>
+ <div style="display:flex;align-items:center;gap:14px"><span class="av av-cat" style="width:72px;height:72px">${cat()}</span><div><b class="h1" style="display:block">Pixel</b><span style="color:var(--ink-3)">@pixel · à toi seul</span></div></div>
+ <p style="color:var(--ink-2)">Garde le fil de tes projets et de la maison. Curieux, direct.</p>
+ <p style="color:var(--ink-3);font-size:13px">Ton premier agent est toujours personnel : il te suit dans tous tes workspaces et ne travaille que pour toi.</p></aside>`};
+
+/* ---------- 3 à 5 : l’app, la visite, la carte ---------- */
+const hasWs=()=>S.ws!=='no';
+const rail=()=>`<nav class="rail"><button class="tile ${S.view==='dm'?'on':''}" id="t-dm" data-v-go="dm" aria-label="Messages privés">${ic(I.msg)}</button>
+ <span style="width:28px;height:1px;background:var(--line-2)"></span>
+ ${hasWs()?`<button class="tile ws ${S.view==='ws'?'on':''}" id="t-ws" data-v-go="ws" style="background:color-mix(in oklab,${S.wsColor} 22%,#161618);color:${S.wsColor}">${esc(S.wsName[0])}</button>`:''}
+ <button class="tile add" id="t-add" aria-label="Nouveau workspace">${ic(I.plus)}</button></nav>`;
+const sideDm=()=>`<aside class="side"><div class="title">Messages privés</div><button class="nav-item on" id="s-pixel">${av()}Pixel</button><div class="me" id="s-me">${me()}<span style="flex:1">Léo</span><button class="icon-btn" aria-label="Paramètres">${ic(I.gear)}</button></div></aside>`;
+const sideWs=()=>`<aside class="side"><div class="fade fade-down o-15" style="--fade:${S.wsColor}"></div><div class="title">${esc(S.wsName)}<span class="sp"></span><button class="icon-btn" id="s-gear" aria-label="Paramètres du workspace">${ic(I.gear)}</button></div>
+ <div id="s-tools"><button class="nav-item">${ic(I.board)}Tâches</button><button class="nav-item">${ic(I.target)}Goals</button><button class="nav-item">${ic(I.cal)}Agenda</button><button class="nav-item">${ic(I.book)}Bibliothèque</button></div>
+ <button class="nav-item" id="s-team">${ic(I.team)}Équipe</button>
+ <div class="overline">Salons</div><div id="s-rooms"><button class="nav-item on">${ic(I.hash)}général</button></div>
+ <div class="me">${me()}<span style="flex:1">Léo</span></div></aside>`;
+const dmThread=()=>{
+ const m=[agentMsg(`<p>Bienvenue chez nous, Léo. Ici, c’est notre conversation privée.</p>`)];
+ if(S.asked||S.screen==='ask'){m.push(myMsg('Comment j’ajoute un ordinateur ?'));
+  m.push(agentMsg(`<p>Un ordinateur donne à un agent un vrai bureau : navigateur, terminal, fichiers. Tu en ajoutes un dans les paramètres de ${hasWs()?esc(S.wsName):'ton compte'}, puis tu choisis quels agents peuvent s’en servir.</p>
+  <button class="place" data-go="set"><span class="pi">${ic(I.screen)}</span><span><b>Ordinateurs</b><small>Paramètres${hasWs()?' de '+esc(S.wsName):''} › Ordinateurs</small></span><span class="go">${ic(I.next)}</span></button>`))}
+ return m.join('')};
+const wsThread=()=>agentMsg(`<p>J’ai ouvert #général pour ${esc(S.wsName)}. Mentionne-moi avec @pixel quand tu veux que je m’en occupe.</p>`);
+const shell=()=>`${rail()}${S.view==='dm'?sideDm():sideWs()}<main><div class="top" id="top">${S.view==='dm'?av()+'<b>Pixel</b>':ic(I.hash)+'<b>général</b>'}</div>
+ <div class="msgs">${S.view==='dm'?dmThread():wsThread()}</div><div class="comp" id="comp"><input id="ask" placeholder="${S.view==='dm'?'Écrire à Pixel…':'Écrire dans #général…'}"><button class="icon-btn" data-a="send" aria-label="Envoyer">${ic(I.send)}</button></div></main>`;
+const settings=()=>`${rail()}<div class="settings"><nav class="tabs"><span class="overline" style="padding:0 10px 12px">Paramètres${hasWs()?' de '+esc(S.wsName):''}</span>
+ ${['Général','Membres','Rôles','Fournisseurs','Ordinateurs','Outils','Capteurs'].map(t=>`<button class="nav-item ${t==='Ordinateurs'?'on':''}">${t}</button>`).join('')}</nav>
+ <div class="pane"><h1 class="h1">Ordinateurs</h1><p style="color:var(--ink-2);max-width:560px">Aucun ordinateur pour l’instant. Ajoute ce Mac, une machine de ton réseau ou une machine virtuelle.</p>
+ <div><button class="btn btn-accent pulse">${ic(I.plus)} Ajouter un ordinateur</button></div>
+ <div class="row" style="display:flex;gap:8px"><button class="btn" data-go="ask">${ic(I.x)} Revenir à la conversation</button></div></div></div>`;
+
+/* la visite : chaque étape vise un élément ; la bulle et le chat s’y déplacent */
+const STEPS=()=>{const ws=hasWs();return[
+ {view:'dm',at:null,t:'Je te fais faire le tour ? Une minute, et tu peux arrêter quand tu veux.',ok:'C’est parti'},
+ {view:'dm',at:'#s-pixel',t:'Ici, c’est notre conversation privée. Je n’y travaille que pour toi, et je me souviens de ce que tu me dis.'},
+ ws?{view:'dm',at:'#t-ws',t:`Voici ${esc(S.wsName)}, ton workspace. Tu y entres d’un clic.`}:{view:'dm',at:'#t-add',t:'Quand tu voudras travailler à plusieurs, crée un workspace ici. Ou demande-le-moi.'},
+ ...(ws?[
+ {view:'ws',at:'#s-rooms',t:'Les salons : on y parle à plusieurs, humains et agents. Mentionne un agent avec @ pour qu’il s’en charge.'},
+ {view:'ws',at:'#s-tools',t:'Donne un goal : les agents le découpent en tâches et avancent seuls. L’agenda et la bibliothèque gardent le reste.'},
+ {view:'ws',at:'#s-team',t:'L’équipe : crée d’autres agents, donne-leur des rôles et un chef.'},
+ {view:'ws',at:'#s-gear',t:'Les paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils, capteurs.'}]:[
+ {view:'dm',at:'#s-me',t:'Tes paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils.'}]),
+ {view:'dm',at:'#comp',t:'Et pour tout le reste, demande-moi : je connais Felis par cœur, et je t’emmène au bon endroit.',ok:'Terminer'}]};
+const tour=()=>{
+ const steps=STEPS(),s=steps[S.step];if(!s)return'';
+ return`<div class="spot" id="spot"></div><div class="tour" id="tour" role="dialog" aria-label="Visite"><span class="guide" id="guide">${cat()}</span>
+ <button class="icon-btn x" data-a="quit" aria-label="Quitter la visite" title="Quitter la visite">${ic(I.x)}</button>
+ <p>${s.t}</p><div class="foot"><span class="dots">${steps.map((_,i)=>`<i class="${i===S.step?'on':''}"></i>`).join('')}</span>
+ ${S.step===0?'<button class="btn btn-sm" data-a="quit">Plus tard</button>':`<button class="btn btn-sm" data-a="prev">Retour</button>`}
+ <button class="btn btn-sm btn-accent" data-a="next">${s.ok||'Suivant'}</button></div></div>`};
+const place=hop=>{
+ const steps=STEPS(),s=steps[S.step],box=$('#tour'),spot=$('#spot');if(!s||!box)return;
+ const app=$('#app').getBoundingClientRect(),el=s.at&&$(s.at);
+ if(!el){spot.classList.add('off');spot.style.left=app.width/2+'px';spot.style.top=app.height/2+'px';box.style.left=(app.width-310)/2+'px';box.style.top=app.height/2-90+'px'}
+ else{spot.classList.remove('off');const r=el.getBoundingClientRect(),pad=6;
+  Object.assign(spot.style,{left:r.left-app.left-pad+'px',top:r.top-app.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
+  let x=r.right-app.left+22,y=r.top-app.top+6;if(x+320>app.width)x=Math.max(12,r.left-app.left-330);
+  if(s.at==='#comp'){x=r.left-app.left+r.width/2-155;y=r.top-app.top-180}
+  box.style.left=x+'px';box.style.top=Math.min(Math.max(30,y),app.height-200)+'px'}
+ if(hop){const g=$('#guide');g.classList.remove('hop');void g.offsetWidth;g.classList.add('hop')}};
+
+const render=(hop)=>{
+ mock();
+ const a=$('#app');
+ if(S.screen==='birth'||S.screen==='ws')a.innerHTML=birth()+note();
+ else if(S.screen==='set')a.innerHTML=settings()+note();
+ else{a.innerHTML=shell()+(S.screen==='tour'?tour():'')+note()}
+ if(S.screen==='tour')requestAnimationFrame(()=>place(hop));
+ const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight};
+const NOTES={birth:'Le premier agent naît d’abord, toujours personnel : plus de choix « personnel ou workspace » à cette étape.',
+ ws:'Il propose ensuite un workspace, dans le fil. Le formulaire s’ouvre dans la carte ; « Pas maintenant » passe directement à la suite.',
+ tour:'La visite : le chat se déplace de bulle en bulle, l’app change d’écran sous lui. La croix arrête tout, à tout moment. On peut la revoir depuis le menu de son profil.',
+ ask:'Tape une question dans le champ (ou regarde l’exemple) : l’agent répond et ajoute une carte qui mène droit au bon réglage.',
+ set:'Ce n’est pas un nouvel écran : la carte ouvre la page des paramètres qui existe déjà, sur le bon onglet. Seul ajout : le bouton utile s’illumine un instant.'};
+const note=()=>`<div class="note">${NOTES[S.screen]}</div>`;
+
+const go=k=>{S.screen=k;if(k==='tour'){S.step=0;S.view='dm';if(S.ws==='ask'||S.ws==='form')S.ws='yes'}
+ if(k==='ws'&&(S.ws==='yes'||S.ws==='no'))S.ws='ask';
+ if(k==='ask'||k==='set'){S.view='dm';if(S.ws==='ask'||S.ws==='form')S.ws='yes'}
+ render(true)};
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g)return go(g.dataset.go);
+ const v=e.target.closest('[data-v-go]');if(v&&S.screen!=='tour'){S.view=v.dataset.vGo;return render()}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='wsyes')S.ws='form';
+ if(a==='wsno')S.ws='no';
+ if(a==='wscreate')S.ws='yes';
+ if(a==='use'){S.wsUse=b.dataset.v;S.wsName=b.dataset.v}
+ if(a==='color')S.wsColor=b.dataset.v;
+ if(a==='send'){S.asked=true;S.screen='ask'}
+ if(a==='quit'){S.screen='ask';S.asked=false;S.view='dm';return render()}
+ if(a==='next'||a==='prev'){const n=S.step+(a==='next'?1:-1),steps=STEPS();
+  if(n>=steps.length){S.screen='ask';S.asked=false;S.view='dm';return render()}
+  S.step=Math.max(0,n);const nv=steps[S.step].view;const changed=nv!==S.view;S.view=nv;
+  if(changed){render(true)}else{place(true);$('#tour').querySelector('p').innerHTML=steps[S.step].t;render(true)}return}
+ render()});
+document.addEventListener('input',e=>{if(e.target.id==='wsname'){S.wsName=e.target.value||'Sans nom';const t=e.target.closest('.card').querySelector('.tile');t.textContent=(S.wsName[0]||'?').toUpperCase();e.target.closest('.card').querySelector('[data-a=wscreate]').textContent='Créer '+S.wsName}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ask'&&e.target.value.trim()){S.asked=true;S.screen='ask';render()}if(e.key==='Escape'&&S.screen==='tour'){S.screen='ask';render()}});
+document.addEventListener('change',e=>{if(e.target.id==='nows'){S.ws=e.target.checked?'no':'yes';if(S.screen==='ws')S.ws=e.target.checked?'no':'ask';S.step=Math.min(S.step,STEPS().length-1);render()}});
+addEventListener('resize',()=>S.screen==='tour'&&place(false));
+render();
+}
+</script>
+</body>
+</html>

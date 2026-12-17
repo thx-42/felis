@@ -1,5 +1,24 @@
 import type { Locale } from "@felis/shared";
 import type { ModelMessage } from "ai";
+import { eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { thread } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+
+/** Thread title for `<felis-context>`, frozen per run so auto-titling never busts system cache. */
+export function threadTitleNote(
+  db: Database,
+  threadId: string,
+  locale: Locale,
+): string {
+  const row = db
+    .select({ title: thread.title, isMain: thread.isMain })
+    .from(thread)
+    .where(eq(thread.id, threadId))
+    .get();
+  if (!row || row.isMain || !row.title.trim()) return "";
+  return translate(locale, "runs:prompt.thread", { title: row.title });
+}
 
 /** Formats a message timestamp in the workspace locale and timezone. */
 export function formatStamp(

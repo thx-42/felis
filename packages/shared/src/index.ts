@@ -27,6 +27,7 @@ export * from "./mcp.ts";
 export * from "./mcp-api.ts";
 export * from "./org.ts";
 export * from "./panel.ts";
+export * from "./place.ts";
 export * from "./presence.ts";
 export * from "./project.ts";
 export * from "./project-activity.ts";
@@ -57,6 +58,7 @@ export * from "./web-search.ts";
 export * from "./workflow.ts";
 export * from "./workflow-api.ts";
 export * from "./workspace.ts";
+export * from "./workspace-card.ts";
 
 export const healthSchema = z.object({
   status: z.literal("ok"),

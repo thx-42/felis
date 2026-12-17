@@ -33,16 +33,31 @@ const bridge = `(() => {
   window.felis = Object.freeze({
     send: (text) => post({ felis: "send", text: String(text) }),
   });
-  const height = () =>
-    post({ felis: "height", height: document.documentElement.scrollHeight });
+  const height = () => {
+    const body = document.body;
+    if (!body) return;
+    const box = Math.max(
+      body.scrollHeight,
+      body.getBoundingClientRect().height,
+    );
+    post({ felis: "height", height: box });
+  };
+  const watch = () => {
+    if (!document.body) return;
+    height();
+    new ResizeObserver(height).observe(document.body);
+  };
   addEventListener("message", (event) => {
     if (event.source !== parent || event.data?.felis !== "theme") return;
     for (const [name, value] of Object.entries(event.data.vars ?? {})) {
       document.documentElement.style.setProperty(name, String(value));
     }
   });
-  addEventListener("load", height);
-  new ResizeObserver(height).observe(document.documentElement);
+  if (document.readyState === "loading") {
+    addEventListener("DOMContentLoaded", watch, { once: true });
+  } else {
+    watch();
+  }
 })();`;
 
 const base =

@@ -186,6 +186,7 @@ function SensorBody(props: {
             <Button
               type="submit"
               variant="accent"
+              data-glow="sensors"
               disabled={props.saving || !props.values.name.trim()}
             >
               {t("sensors.add")}

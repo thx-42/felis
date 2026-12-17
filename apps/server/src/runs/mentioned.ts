@@ -12,6 +12,7 @@ import { noteOutside } from "../guard/outside-notes.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { readNoteBody } from "../library/note-file.ts";
+import { isBuiltinSkill, readBuiltinSkill } from "../skills/builtin-skills.ts";
 import { recordUse } from "../skills/skill-history.ts";
 import { readSkill } from "../skills/skill-store.ts";
 import { isModelImage } from "./images.ts";
@@ -70,8 +71,25 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
   return parts;
 }
 
+async function imposedSkill(
+  where: Where,
+  name: string,
+  locale: ReturnType<typeof workspaceLocale>,
+) {
+  if (isBuiltinSkill(name)) {
+    const skill = await readBuiltinSkill(name, locale);
+    if (skill !== null) return skill;
+  }
+  if (where.dataDir === undefined) {
+    throw new AppError("SKILL_NOT_FOUND", "skills:errors.notFound", {
+      params: { name },
+    });
+  }
+  return readSkill(where.dataDir, where.workspaceId, name);
+}
+
 async function skillsText(
-  where: Where & { dataDir: string },
+  where: Where,
   names: string[],
   /** Set for the thread's last message only: a use is counted once. */
   threadId: string | undefined,
@@ -80,7 +98,7 @@ async function skillsText(
   const locale = workspaceLocale(where.db, where.workspaceId);
   for (const name of names) {
     try {
-      const skill = await readSkill(where.dataDir, where.workspaceId, name);
+      const skill = await imposedSkill(where, name, locale);
       if (threadId !== undefined) {
         recordUse(where.db, {
           workspaceId: where.workspaceId,
@@ -138,16 +156,21 @@ async function notesText(where: Where & { dataDir: string }, paths: string[]) {
 
 /** What a message's # files, artifacts and cards and $ skills give the agent to read. */
 async function extraFor(
-  where: Where & { dataDir: string },
+  where: Where,
   mentions: Mentions,
   threadId: string | undefined,
 ) {
+  const { dataDir } = where;
   const parts = [
-    ...(await filesText(where, mentions.files)),
+    ...(dataDir === undefined
+      ? []
+      : await filesText({ ...where, dataDir }, mentions.files)),
     ...artifactsText(where, mentions.artifacts),
     ...cardsText(where, mentions.cards),
     ...projectsText(where, mentions.projects ?? []),
-    ...(await notesText(where, mentions.notes ?? [])),
+    ...(dataDir === undefined
+      ? []
+      : await notesText({ ...where, dataDir }, mentions.notes ?? [])),
     ...(await skillsText(where, mentions.skills, threadId)),
   ];
   return parts.join("\n\n");
@@ -162,28 +185,25 @@ export async function mentionedExtras(
   threadId: string,
 ): Promise<Map<string, string>> {
   const extras = new Map<string, string>();
-  const { dataDir } = where;
-  if (dataDir !== undefined) {
-    const rows = contextMessages(where.db, threadId);
-    for (const row of rows) {
-      const mentions = readMentions(row.mentions);
-      const named =
-        mentions.files.length +
-        mentions.artifacts.length +
-        mentions.cards.length +
-        (mentions.projects?.length ?? 0) +
-        (mentions.notes?.length ?? 0) +
-        mentions.skills.length;
-      if (named === 0) continue;
-      extras.set(
-        row.id,
-        await extraFor(
-          { ...where, dataDir },
-          mentions,
-          row === rows.at(-1) ? threadId : undefined,
-        ),
-      );
-    }
+  const rows = contextMessages(where.db, threadId);
+  for (const row of rows) {
+    const mentions = readMentions(row.mentions);
+    const named =
+      mentions.files.length +
+      mentions.artifacts.length +
+      mentions.cards.length +
+      (mentions.projects?.length ?? 0) +
+      (mentions.notes?.length ?? 0) +
+      mentions.skills.length;
+    if (named === 0) continue;
+    extras.set(
+      row.id,
+      await extraFor(
+        where,
+        mentions,
+        row === rows.at(-1) ? threadId : undefined,
+      ),
+    );
   }
   noteOutside(
     where.runId,

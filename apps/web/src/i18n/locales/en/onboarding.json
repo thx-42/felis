@@ -3,38 +3,11 @@
     "step": "Step {{step}} of 4"
   },
   "workspace": {
-    "title": "A workspace?",
     "localeLabel": "Language",
     "timezoneLabel": "Time zone",
     "nameLabel": "Workspace name",
     "createFailed": "Creation failed.",
-    "creating": "Creating…",
-    "intro": "A workspace is a place of its own: its rooms, agents, tasks and library. One for home, one for work, one per project…",
-    "create": "Create the workspace",
-    "later": "Skip for now",
-    "photo": "Workspace photo",
-    "benefits": {
-      "team": {
-        "title": "Work together",
-        "text": "The people and agents of a workspace share its rooms."
-      },
-      "agents": {
-        "title": "Agents serving everyone",
-        "text": "What they know and how they are set up stay in this workspace."
-      },
-      "separate": {
-        "title": "Nothing gets mixed up",
-        "text": "Each workspace keeps its own providers, secrets and files."
-      }
-    },
-    "examples": {
-      "home": "Home",
-      "work": "Work",
-      "project": "Project"
-    },
-    "start": "Create a workspace",
-    "back": "Back",
-    "formTitle": "Your workspace"
+    "photo": "Workspace photo"
   },
   "agent": {
     "title": "A new agent",
@@ -59,10 +32,25 @@
     },
     "cancel": "Cancel"
   },
-  "arrival": {
-    "label": "Next steps",
-    "text": "<strong>Next steps:</strong> <link>add a passkey on your phone</link> so you never lose access.",
-    "dismiss": "Close"
+  "tour": {
+    "label": "Tour",
+    "replay": "Replay the tour",
+    "quit": "Leave the tour",
+    "start": "Let’s go",
+    "later": "Later",
+    "next": "Next",
+    "back": "Back",
+    "done": "Done",
+    "intro": "Shall I show you around? It takes a minute, and you can stop whenever you like.",
+    "dm": "This is our private conversation. I only work for you here, and I remember what you tell me.",
+    "workspace": "This is {{workspace}}, your workspace. You step into it with one click.",
+    "add-workspace": "When you want to work with others, create a workspace here. Or just ask me.",
+    "rooms": "Rooms: people and agents talk together there. Mention an agent with @ and it takes care of it.",
+    "tools": "Give a goal: agents break it down into tasks and move forward on their own. The agenda and library keep the rest.",
+    "team": "The team: create more agents, give them roles and a lead.",
+    "workspace-settings": "Settings: AI providers, computers for your agents, tools, sensors.",
+    "account": "Your settings: AI providers, computers for your agents, tools.",
+    "composer": "And for everything else, ask me: I know Felis by heart, and I’ll take you to the right place."
   },
   "providers": {
     "title": "Providers",
