@@ -4073,6 +4073,30 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   que le chat, `readsThread`) ; « Arrêter » seulement s’il y écrit. Un message privé d’un autre
   membre reste donc invisible, même pour l’administrateur.
 
+## D-282 — Prompt cache stable et allègement des schémas d’outils (2026-12-17)
+
+- Les traces `/devtools` ont montré que les fournisseurs qui placent les outils après le prompt
+  système (DeepSeek, OpenCode Go) perdaient ~25–30k jetons de cache à chaque tour (et même en plein
+  milieu d’un run lors de l’auto-titrage du fil) à cause d’un nonce aléatoire, de la mémoire
+  variable et du titre du fil placés dans `instructions`, et qu’Anthropic n’avait aucun point de
+  cache explicite.
+- Le prompt système (`instructions`) reste désormais **statique** d’un run à l’autre ; la liste
+  des outils est triée par nom de façon déterministe ; le contexte variable par run (titre du fil
+  figé au début du run, mémoire, ordinateur, roster, projets, serveurs injoignables) est injecté
+  dans un bloc `<felis-context>` non persisté au début du dernier message utilisateur avant les
+  étapes du run.
+- L’étiquette mémoire `<memory-…>` est dérivée de façon déterministe par `(workspace, agent)` et
+  les chevrons `<` / `>` sont neutralisés dans les souvenirs rendus pour empêcher toute évasion
+  de balise sans casser le cache. Les messages humains de l’historique sont horodatés dans le
+  fuseau du workspace (ce qui évite les appels Python pour connaître le jour de la semaine sans
+  jamais invalider le cache).
+- Pour Anthropic, `providerOptions.anthropic.cacheControl: { type: "ephemeral" }` est activé par
+  défaut dans `apiKeyModel`.
+- Schémas allégés : `draft_workflow` accepte le graphe en objet ou chaîne JSON validé ensuite
+  strictement par `workflowDraftSchema` côté serveur (~13k caractères économisés à chaque tour) ;
+  `ask_choices` omet `appearance` et `looks` hors naissance ; Playwright est réduit aux 14 outils
+  de navigation essentiels sans répéter `browserHint` 24 fois.
+
 ## D-283 — Accueil par l'agent personnel (2026-12-16, tranche 26)
 
 - **Ordre** : compte (ou profil sur l'app Mac), fournisseurs, puis naissance du premier agent, **toujours

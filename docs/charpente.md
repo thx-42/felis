@@ -56,7 +56,7 @@ arrivent avec leur tranche.
 
 ## 3 bis. Mémoire et bibliothèque
 
-- **Mémoire** : courte, **injectée dans le prompt système**, avec un budget de tokens. Une mémoire
+- **Mémoire** : courte, **injectée dans le bloc `<felis-context>` en fin d'historique** (hors prompt système fixe, pour préserver le prompt cache et réduire l'autorité face aux injections, D-282), avec un budget de tokens. Une mémoire
   globale du workspace (lue par tous les agents) et une par agent. Chaque souvenir a un type
   (permanent, mentionné, déduit avec un niveau de confiance, temporaire avec expiration), une
   source (message d'origine), un auteur et une date. L'humain voit, corrige et efface tout.

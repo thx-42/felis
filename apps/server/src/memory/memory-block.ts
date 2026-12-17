@@ -84,5 +84,6 @@ export function line(row: MemoryRow, locale: Locale): string {
         })
       : "",
   ].filter(Boolean);
-  return `- [${row.id}] (${marks.join(", ")}) ${row.text}`;
+  const safe = row.text.replaceAll("<", "‹").replaceAll(">", "›");
+  return `- [${row.id}] (${marks.join(", ")}) ${safe}`;
 }

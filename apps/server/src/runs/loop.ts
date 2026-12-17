@@ -33,6 +33,7 @@ import {
 import { projectsNote, projectsOfRun } from "./project-actions.ts";
 import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
+import { threadTitleNote } from "./prompt-context.ts";
 import { type Screen, withScreen } from "./screen-view.ts";
 import { stepCap } from "./step-cap.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
@@ -167,7 +168,12 @@ async function runContext(deps: ExecuteDeps, job: Job) {
     ["projectThread", await projectThreadNote(deps, job, locale)],
     ["memories", memories],
   ]);
-  const note = pieces.map((piece) => piece.text).join("\n");
+  const note = [
+    threadTitleNote(deps.db, job.threadId, locale),
+    ...pieces.map((piece) => piece.text),
+  ]
+    .filter(Boolean)
+    .join("\n");
   job.pieces = [
     ...pieces,
     ...contextPieces([["skills", skillCatalog(skills, locale)]]),

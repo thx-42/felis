@@ -71,7 +71,17 @@ export const apiKeyModel: ModelFactory = (input) => {
     });
   }
   if (preset === "anthropic") {
-    return createAnthropic(common)(modelId);
+    return wrapLanguageModel({
+      model: createAnthropic(common)(modelId),
+      // Automatic top-level prompt caching for system, tools, and history (D-282).
+      middleware: defaultSettingsMiddleware({
+        settings: {
+          providerOptions: {
+            anthropic: { cacheControl: { type: "ephemeral" } },
+          },
+        },
+      }),
+    });
   }
   return createOpenAICompatible({
     ...common,

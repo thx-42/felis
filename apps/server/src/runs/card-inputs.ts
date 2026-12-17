@@ -23,7 +23,7 @@ function buildLookInput(locale: Locale) {
     .describe(translate(locale, "runs:tools.look"));
 }
 
-export function buildAskInput(locale: Locale) {
+export function buildAskInput(locale: Locale, withLooks = true) {
   return z.object({
     question: z.string().min(1).max(500),
     options: z.array(z.string().min(1).max(80)).min(1).max(20),
@@ -33,12 +33,14 @@ export function buildAskInput(locale: Locale) {
       .optional()
       .describe(translate(locale, "runs:tools.details")),
     multiple: z.boolean().describe(translate(locale, "runs:tools.multiple")),
-    appearance: buildLookInput(locale).optional(),
-    looks: z
-      .array(buildLookInput(locale))
-      .max(12)
-      .optional()
-      .describe(translate(locale, "runs:tools.looks")),
+    ...(withLooks && {
+      appearance: buildLookInput(locale).optional(),
+      looks: z
+        .array(buildLookInput(locale))
+        .max(12)
+        .optional()
+        .describe(translate(locale, "runs:tools.looks")),
+    }),
   });
 }
 

@@ -14,6 +14,24 @@ const foundLimit = 10;
 
 export type McpSpec = { description: string; inputSchema: Schema<unknown> };
 
+/** Core Playwright tools kept directly in the model's tool list (D-282). */
+const coreBrowserTools = new Set([
+  "browser_navigate",
+  "browser_navigate_back",
+  "browser_snapshot",
+  "browser_find",
+  "browser_click",
+  "browser_type",
+  "browser_fill_form",
+  "browser_press_key",
+  "browser_select_option",
+  "browser_handle_dialog",
+  "browser_tabs",
+  "browser_wait_for",
+  "browser_take_screenshot",
+  "browser_close",
+]);
+
 /** The browser of the agent's own computer: what its screen shows. */
 export function isBrowser({ server }: McpRunTool): boolean {
   return (
@@ -23,13 +41,9 @@ export function isBrowser({ server }: McpRunTool): boolean {
 
 function description(found: McpRunTool, locale: Locale): string {
   const { title } = found.server;
-  const browser = isBrowser(found)
-    ? translate(locale, "runs:tools.browserHint")
-    : "";
   return [
     translate(locale, "runs:tools.mcpFrom", { server: title }),
     found.tool.description,
-    browser,
   ]
     .filter(Boolean)
     .join(" ");
@@ -91,10 +105,15 @@ export function mcpSpecs(
   offered: McpRunTool[],
   locale: Locale,
 ): Record<string, McpSpec> {
+  const browser = offered.filter(
+    (found) => isBrowser(found) && coreBrowserTools.has(found.tool.name),
+  );
   const others = offered.filter((found) => !isBrowser(found));
-  if (others.length <= searchAbove) return listed(offered, locale);
+  if (others.length <= searchAbove) {
+    return listed([...browser, ...others], locale);
+  }
   return {
-    ...listed(offered.filter(isBrowser), locale),
+    ...listed(browser, locale),
     ...searchSpecs(others, locale),
   };
 }
