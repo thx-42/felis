@@ -26,7 +26,7 @@ function admitPairingAttempt(
   pairingAttempts.set(key, list);
   return true;
 }
-/** Unambiguous base32: no 0, 1, I, L, O or U that look alike when typed. */
+/** No 0, 1, I, L or O, which look alike when typed. */
 const codeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const prefixAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ";
 

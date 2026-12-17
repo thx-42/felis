@@ -150,13 +150,17 @@ export function updateConnection(
   }
   let nextRefs: Record<string, string> | undefined;
   if (input.secrets !== undefined) {
-    nextRefs = writeSecrets(
-      vault,
-      workspaceId,
-      connectionId,
-      row.network,
-      input.secrets,
-    );
+    // A field left empty keeps its old secret: only the typed ones change.
+    nextRefs = {
+      ...row.secretRefsJson,
+      ...writeSecrets(
+        vault,
+        workspaceId,
+        connectionId,
+        row.network,
+        input.secrets,
+      ),
+    };
     changes.secretRefsJson = nextRefs;
   }
   const updated = db

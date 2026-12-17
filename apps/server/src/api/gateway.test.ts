@@ -96,6 +96,19 @@ test("pausing stops the adapter, and a new token starts it again", async () => {
   );
 });
 
+test("changing one secret keeps the others in the vault", async () => {
+  const { ws, base, connection } = await adminConnection();
+  const kept = `{{vault:${connection.secretName ?? ""}}}`;
+  const response = await send(
+    server.browser,
+    `${base}/connections/${connection.id}`,
+    "PATCH",
+    { secrets: { webhookSecret: "other" } },
+  );
+  expect(response.status).toBe(200);
+  expect(server.vault.resolve(ws, kept)).toBe("123:secret");
+});
+
 test("pairing, preferring, unlinking, reconnecting and deleting go through the API", async () => {
   const { base, connection, empty, fake } = await adminConnection();
   const self = empty.selfMemberId;
