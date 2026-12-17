@@ -3993,3 +3993,12 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
   pas de nettoyage pendant qu’une étape s’enregistre.
 - Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
   thème clair comme en sombre (passés par `style` dans le SVG de la trame).
+
+## D-278 — Les devtools aussi depuis les sources (2026-12-17)
+
+D-276 réserve les devtools aux nightlies. Teo essaie les tranches avec l'app de bureau lancée
+depuis un worktree : sa version est `0.0.0` (serveur) et ses pages n'ont pas de
+`VITE_FELIS_VERSION`, donc pas de devtools là où il en a le plus besoin. Felis lancé depuis ses
+sources (`dev` ou `0.0.0`, `fromSources` dans `@felis/shared`) enregistre donc aussi ses appels de
+modèle et sert `/devtools`, toujours à l'administrateur seul. Une version publiée stable n'est
+jamais `0.0.0` : rien ne change pour elle.

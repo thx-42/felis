@@ -8,6 +8,10 @@ const built = import.meta.env.VITE_FELIS_VERSION as string | undefined;
 export const isNightly = (version = built): boolean =>
   version !== undefined && channelOf(version) === "nightly";
 
+/** Whether these pages offer the devtools: a nightly, or run from the sources (D-278). */
+export const hasDevtools = (version = built): boolean =>
+  version === undefined || isNightly(version);
+
 /** Says, wherever one is, that this felis is a nightly build (D-251). */
 export function NightlyMark({ version = built }: { version?: string }) {
   const { t } = useTranslation("updates");

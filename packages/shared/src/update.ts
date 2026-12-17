@@ -71,6 +71,13 @@ export function isNewer(candidate: string, current: string): boolean {
 export const channelOf = (version: string): Channel =>
   version.includes("-nightly.") ? "nightly" : "stable";
 
+/**
+ * A felis run from its sources: no version (« dev ») or the app's own
+ * placeholder (« 0.0.0 »). It keeps the devtools a nightly has (D-278).
+ */
+export const fromSources = (version: string): boolean =>
+  version === "dev" || version === "0.0.0";
+
 /** GitHub's list of releases, beside the address of the latest stable one. */
 export const releaseListUrl = (latestUrl: string): string =>
   latestUrl.replace(/\/latest$/, "?per_page=20");

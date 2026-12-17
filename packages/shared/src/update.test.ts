@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import {
   channelOf,
+  fromSources,
   isNewer,
   updateManifestSchema,
   versionSchema,
@@ -33,4 +34,11 @@ test("a nightly comes after the release before it and before its own", () => {
   expect(isNewer("0.4.1", nightly)).toBe(false);
   expect(channelOf(nightly)).toBe("nightly");
   expect(versionSchema.safeParse(nightly).success).toBe(true);
+});
+
+test("tells felis run from its sources from a release or a nightly", () => {
+  expect(fromSources("dev")).toBe(true);
+  expect(fromSources("0.0.0")).toBe(true);
+  expect(fromSources("0.4.0")).toBe(false);
+  expect(fromSources("0.5.0-nightly.202612150305")).toBe(false);
 });
