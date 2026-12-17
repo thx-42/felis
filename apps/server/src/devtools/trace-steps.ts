@@ -1,4 +1,4 @@
-import type { DevtoolsEntry } from "@felis/shared";
+import { type DevtoolsEntry, oneLine } from "@felis/shared";
 import { z } from "zod";
 import type { Loaded, StepRow } from "./trace-load.ts";
 import {
@@ -14,11 +14,39 @@ import {
 
 type RunInfo = { id: string; agent: string; model: string; provider: string };
 
+type ToolInfo = { name: string; description: string | null };
+
+/** Tools from heaviest to lightest, with their serialized schema weight. */
+function toolLines(tools: ToolInfo[]): string {
+  return tools
+    .map((tool) => ({
+      ...tool,
+      tokens: estimate(JSON.stringify(tool)),
+    }))
+    .sort((a, b) => b.tokens - a.tokens)
+    .map(
+      (tool) =>
+        `${tool.name} (~${groupDigits(tool.tokens)} tok): ${tool.description ?? ""}`,
+    )
+    .join("\n");
+}
+
 const toolListSchema = z.array(
   z.looseObject({ name: z.string(), description: z.string().nullable() }),
 );
 
+const toolCallPartSchema = z.looseObject({
+  type: z.literal("tool-call"),
+  toolCallId: z.string(),
+  toolName: z.string(),
+  input: z.unknown().optional(),
+});
+type ToolCallPart = z.infer<typeof toolCallPartSchema>;
+
 const ms = (date: Date | null) => date?.getTime() ?? null;
+
+const groupDigits = (value: number) =>
+  String(value).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
 type HashedMessage = { hash: string; message: SentMessage };
 
@@ -67,9 +95,7 @@ function runStart(step: StepRow, run: RunInfo, input: Sent): DevtoolsEntry[] {
       names: input.tools.map((tool) => tool.name),
       tokens: estimate(JSON.stringify(input.tools)),
       category: "tools",
-      content: input.tools
-        .map((tool) => `${tool.name}: ${tool.description ?? ""}`)
-        .join("\n"),
+      content: toolLines(input.tools),
       raw: input.tools,
     },
     ...input.pieces.map(
@@ -150,6 +176,8 @@ function request(
     raw: {
       sentMessages: step.messageHashes.length,
       firstTokenAt: ms(step.firstTokenAt),
+      instructionsHash: step.instructionsHash.slice(0, 8),
+      toolsHash: step.toolsHash.slice(0, 8),
       response: input.response,
     },
     index,
@@ -160,9 +188,69 @@ function request(
     outputTokens: step.outputTokens,
     reasoningTokens: step.reasoningTokens,
     finishReason: step.finishReason,
+    prefixHash: `${step.instructionsHash.slice(0, 8)}:${step.toolsHash.slice(0, 8)}`,
     ...shape,
     error: step.error,
   };
+}
+
+function responseToolCalls(response: unknown[]): ToolCallPart[] {
+  return response.flatMap((message) => {
+    const parsed = sentMessageSchema.safeParse(message);
+    if (!parsed.success || typeof parsed.data.content === "string") return [];
+    return parsed.data.content.flatMap((part) => {
+      if (part.type !== "tool-call") return [];
+      const call = toolCallPartSchema.safeParse(part);
+      return call.success ? [call.data] : [];
+    });
+  });
+}
+
+function recordOf(input: unknown): Record<string, unknown> {
+  return input !== null && typeof input === "object" && !Array.isArray(input)
+    ? (input as Record<string, unknown>)
+    : {};
+}
+
+function shortSummary(toolName: string, input: unknown): string {
+  const record = recordOf(input);
+  const label = [record.title, record.question, record.name].find(
+    (value): value is string =>
+      typeof value === "string" && value.trim() !== "",
+  );
+  const html = typeof record.html === "string" ? record.html.length : null;
+  const head = label ? oneLine(label).slice(0, 80) : toolName;
+  return html === null ? head : `${head} · ${groupDigits(html)} chars HTML`;
+}
+
+/** Calls the loop does not run (cards): visible from the model's response. */
+function cardCalls(
+  step: StepRow,
+  run: RunInfo,
+  input: Sent,
+  covered: Set<string>,
+): DevtoolsEntry[] {
+  const at = step.endedAt?.getTime() ?? step.startedAt.getTime();
+  const entries: DevtoolsEntry[] = [];
+  for (const call of responseToolCalls(input.response)) {
+    if (covered.has(call.toolCallId)) continue;
+    covered.add(call.toolCallId);
+    const value = call.input ?? null;
+    entries.push({
+      ...none,
+      id: `${step.id}:call:${call.toolCallId}`,
+      type: "CALL",
+      at,
+      runId: run.id,
+      tool: call.toolName,
+      summary: shortSummary(call.toolName, value),
+      tokens: estimate(JSON.stringify(value)),
+      category: "messages",
+      content: JSON.stringify(value, null, 2),
+      raw: { callId: call.toolCallId, input: value },
+    });
+  }
+  return entries;
 }
 
 function thinking(step: StepRow, run: RunInfo): DevtoolsEntry[] {
@@ -189,6 +277,7 @@ export function stepEntries(
 ): DevtoolsEntry[] {
   const started = new Set<string>();
   const seen = new Map<string, Set<string>>();
+  const covered = new Set(loaded.calls.map((call) => call.callId));
   return loaded.steps.flatMap((step, index) => {
     const run = runs.get(step.runId);
     if (!run) return [];
@@ -202,6 +291,7 @@ export function stepEntries(
       ...newImages(step, run, images, input.hashedMessages),
       request(step, run, index + 1, input),
       ...thinking(step, run),
+      ...cardCalls(step, run, input, covered),
     ];
   });
 }
