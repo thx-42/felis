@@ -42,7 +42,7 @@ function SteerHint({ state }: { state: ThreadState }) {
   );
 }
 
-/** The activity line and the input, with what the agent waits for docked on it. */
+/** The input, with its activity strip, with what the agent waits for docked on it. */
 export function ComposerArea({
   state,
   members,
@@ -74,6 +74,7 @@ export function ComposerArea({
 }) {
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
+  const cancel = (runId: string) => runAction(() => thread.cancel(runId));
   const [devtoolsOpen, setDevtoolsOpen] = useState(false);
   function onCommand(command: LocalCommand): void {
     if (command === "devtools") {
@@ -88,11 +89,6 @@ export function ComposerArea({
   const agent = members.find((member) => member.id === run?.agentMemberId);
   return (
     <>
-      <ActivityLine
-        runs={state.runs}
-        members={members}
-        onCancel={(runId) => runAction(() => thread.cancel(runId))}
-      />
       {insight === undefined ? null : (
         <InsightsPanel
           insight={insight}
@@ -139,6 +135,9 @@ export function ComposerArea({
         onTemporary={onTemporary}
         onSession={onSession}
         tools={tools}
+        activity={
+          <ActivityLine runs={state.runs} members={members} onCancel={cancel} />
+        }
         hint={<SteerHint state={state} />}
       />
     </>
