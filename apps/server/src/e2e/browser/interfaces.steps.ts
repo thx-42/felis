@@ -112,7 +112,17 @@ export async function showsAFreePage(world: World): Promise<void> {
   await frame.getByText("réseau bloqué").waitFor();
   await shot(page, "t3-09-page");
   // The frame takes the page's height, and the pinned thread scrolls: wait.
-  await settled(page.locator('iframe[title="Dés"]'));
+  const frameBox = page.locator('iframe[title="Dés"]');
+  await settled(frameBox);
+  const viewport = await frame.locator("html").evaluate((node) => {
+    const html = node as {
+      clientHeight: number;
+      scrollHeight: number;
+    };
+    return { client: html.clientHeight, scroll: html.scrollHeight };
+  });
+  expect(viewport.scroll).toBeLessThanOrEqual(viewport.client);
+  expect((await frameBox.boundingBox())?.height ?? 0).toBeLessThan(160);
   fake.queue({ chunks: ["Bien joué."] });
   await pressInFrame(frame.getByRole("button", { name: "Lancer" }));
   await answered(page, "Bien joué.");

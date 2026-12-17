@@ -121,7 +121,7 @@ export function HtmlCardView({
         sandbox="allow-scripts"
         referrerPolicy="no-referrer"
         style={{ height }}
-        className="w-full max-w-3xl rounded-md border border-line bg-surface"
+        className="w-full max-w-3xl rounded-md bg-surface ring-1 ring-line ring-inset"
         onLoad={() =>
           frame.current?.contentWindow?.postMessage(
             { felis: "theme", vars: themeVars() },
