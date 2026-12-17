@@ -22,11 +22,21 @@ export function readWorkflowInputFor(locale: Locale) {
   });
 }
 
+/**
+ * Compact schema sent to the model (D-277): avoids shipping the full 13 kB
+ * workflow graph schema on every turn while validating strictly with zod inside
+ * `draftWorkflowTool`.
+ */
 export function draftWorkflowInputFor(locale: Locale) {
-  return workflowDraftSchema.extend({
+  return z.object({
     workflowId: idSchema
       .optional()
       .describe(translate(locale, "runs:tools.workflowId")),
+    name: z.string().min(1).max(80),
+    description: z.string().max(400).optional(),
+    graph: z
+      .union([z.string().min(2), z.record(z.string(), z.unknown())])
+      .describe(translate(locale, "runs:tools.workflowGraph")),
   });
 }
 
@@ -154,6 +164,23 @@ const invalid = (locale: Locale, issues: string): Answer => ({
   failed: true,
 });
 
+const draftRequestSchema = workflowDraftSchema.extend({
+  workflowId: idSchema.optional(),
+});
+
+function parseDraftInput(input: unknown): unknown {
+  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+    return input;
+  }
+  const record = input as Record<string, unknown>;
+  if (typeof record.graph !== "string") return record;
+  try {
+    return { ...record, graph: JSON.parse(record.graph) };
+  } catch {
+    return record;
+  }
+}
+
 /**
  * Checks a whole graph against its rules and the workspace, places its nodes
  * and saves it as a draft. Nothing runs until a human accepts it.
@@ -162,7 +189,7 @@ export function draftWorkflowTool(where: Where, input: unknown): Answer {
   const { db, workspaceId } = where;
   const locale = workspaceLocale(db, workspaceId);
   if (!allowed(where, "workflow.draft")) return refusal(locale);
-  const parsed = draftWorkflowInputFor(locale).safeParse(input);
+  const parsed = draftRequestSchema.safeParse(parseDraftInput(input));
   if (!parsed.success) return invalid(locale, z.prettifyError(parsed.error));
   const { workflowId, name, description, graph } = parsed.data;
   const replaced =

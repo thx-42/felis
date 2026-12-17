@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import type { Locale } from "@felis/shared";
 import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
@@ -64,9 +64,16 @@ function scopeBlock(input: ScopeInput): string {
   ].join("\n");
 }
 
-/** Wraps recalled notes in a nonce-tagged data block, never as orders. */
-function framed(parts: string[], locale: Locale): string[] {
-  const nonce = randomBytes(8).toString("hex");
+/** Wraps recalled notes in a stable tagged data block, never as orders (D-277). */
+function framed(
+  parts: string[],
+  scope: { workspaceId: string; agentMemberId: string },
+  locale: Locale,
+): string[] {
+  const nonce = createHash("sha256")
+    .update(`felis:memory:${scope.workspaceId}:${scope.agentMemberId}`)
+    .digest("hex")
+    .slice(0, 16);
   const tag = `memory-${nonce}`;
   return [
     translate(locale, "runs:memory.untrusted", { nonce }),
@@ -140,6 +147,6 @@ export function memoryBlock(
   return [
     translate(locale, "runs:memory.guide"),
     ...(crowded ? [translate(locale, "runs:memory.tidy")] : []),
-    ...framed(parts, locale),
+    ...framed(parts, { workspaceId, agentMemberId }, locale),
   ].join("\n");
 }

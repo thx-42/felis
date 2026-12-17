@@ -23,6 +23,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import type { JoinedImage } from "./images.ts";
+import { attachContext, formatStamp } from "./prompt-context.ts";
 import { requestNote } from "./request-note.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
@@ -107,6 +108,7 @@ export function instructions(
         slug: context.about.slug,
       }),
     translate(locale, "runs:prompt.handles"),
+    translate(locale, "runs:prompt.contextBlock"),
     translate(locale, "runs:prompt.narration"),
     toolGuide(file, locale),
     skillCatalog(skills, locale),
@@ -143,6 +145,7 @@ export function transcript(
   },
   handles: Handles,
   locale: Locale,
+  timezone = "UTC",
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
   const rows = contextMessages(db, threadId);
@@ -165,10 +168,11 @@ export function transcript(
         return { id: row.id, role: "assistant", content };
       }
       const note = requestNote(row.bodyMd, locale);
-      const said = translate(locale, "runs:prompt.message", {
+      const stamp = formatStamp(row.createdAt, locale, timezone);
+      const said = `[${stamp}] ${translate(locale, "runs:prompt.message", {
         author: authorOf(row.authorMemberId),
         body: row.bodyMd,
-      });
+      })}`;
       // A goal another agent suggests: it is on the card, not in the words.
       const goal = card?.kind === "goal" && cardAsText(card, locale);
       const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
@@ -194,8 +198,9 @@ function history(
   input: Parameters<typeof transcript>[1],
   handles: Handles,
   locale: Locale,
+  timezone: string,
 ): ModelMessage[] {
-  return transcript(db, input, handles, locale).map(
+  return transcript(db, input, handles, locale, timezone).map(
     ({ role, content, images }): ModelMessage =>
       role === "user" && images && images.length > 0
         ? {
@@ -235,20 +240,30 @@ export function buildPrompt(
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
   const locale = toLocale(context.workspace.locale);
-  const messages = history(db, input, handles, locale);
+  const messages = history(
+    db,
+    input,
+    handles,
+    locale,
+    context.workspace.timezone,
+  );
   const last = messages.at(-1);
+  if (input.steps.length === 0) {
+    if (!last) {
+      messages.push({
+        role: "user",
+        content: openingLine(input.file, locale),
+      });
+    } else if (last.role === "assistant") {
+      messages.push({
+        role: "user",
+        content: translate(locale, "runs:prompt.resume"),
+      });
+    }
+  }
+  attachContext(messages, input.note);
   if (input.steps.length > 0) {
     messages.push(...input.steps);
-  } else if (!last) {
-    messages.push({
-      role: "user",
-      content: openingLine(input.file, locale),
-    });
-  } else if (last.role === "assistant") {
-    messages.push({
-      role: "user",
-      content: translate(locale, "runs:prompt.resume"),
-    });
   }
   return {
     instructions: instructions(
@@ -257,7 +272,6 @@ export function buildPrompt(
       handles,
       input.skills ?? [],
       allowedIn(db, input.threadId, [...handles.keys()]),
-      input.note,
     ),
     messages,
   };

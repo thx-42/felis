@@ -88,7 +88,7 @@ function buildTools(locale: Locale) {
   return {
     ask_choices: {
       description: translate(locale, "runs:tools.askChoices"),
-      inputSchema: buildAskInput(locale),
+      inputSchema: buildAskInput(locale, false),
     },
     propose_profile: {
       description: translate(locale, "runs:tools.proposeProfile"),
@@ -147,6 +147,12 @@ function buildTools(locale: Locale) {
 }
 
 const toolsByLocale = perLocale(buildTools);
+const birthAskByLocale = perLocale((locale: Locale) => ({
+  ask_choices: {
+    description: translate(locale, "runs:tools.askChoices"),
+    inputSchema: buildAskInput(locale, true),
+  },
+}));
 
 export type ToolsOf = {
   header: AgentHeader;
@@ -180,8 +186,9 @@ export function toolsFor({
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
-  return {
+  const all: Record<string, ToolSpec> = {
     ...toolsByLocale[locale],
+    ...(header.nascent ? birthAskByLocale[locale] : {}),
     ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer ? handoverSpecs(locale) : {}),
@@ -200,6 +207,10 @@ export function toolsFor({
     ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
   };
+  // Deterministic order preserves provider prompt caches across MCP reconnects (D-277).
+  return Object.fromEntries(
+    Object.entries(all).sort(([left], [right]) => left.localeCompare(right)),
+  );
 }
 
 /** Tools whose call only becomes a card under the message. */

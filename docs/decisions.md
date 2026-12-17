@@ -3908,3 +3908,25 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
   pas de nettoyage pendant qu’une étape s’enregistre.
 - Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
   thème clair comme en sombre (passés par `style` dans le SVG de la trame).
+
+## D-277 — Prompt cache stable et allègement des schémas d’outils (2026-12-17)
+
+- Les traces `/devtools` ont montré que les fournisseurs qui placent les outils après le prompt
+  système (DeepSeek, OpenCode Go) perdaient ~30k jetons de cache à chaque tour à cause d’un
+  nonce aléatoire et de la mémoire variable placés dans `instructions`, et qu’Anthropic n’avait
+  aucun point de cache explicite.
+- Le prompt système (`instructions`) reste désormais **statique** d’un run à l’autre ; la liste
+  des outils est triée par nom de façon déterministe ; le contexte variable par run (mémoire,
+  ordinateur, roster, projets, serveurs injoignables) est injecté dans un bloc `<felis-context>`
+  non persisté au début du dernier message utilisateur avant les étapes du run.
+- L’étiquette mémoire `<memory-…>` est dérivée de façon déterministe par `(workspace, agent)` et
+  les chevrons `<` / `>` sont neutralisés dans les souvenirs rendus pour empêcher toute évasion
+  de balise sans casser le cache. Les messages humains de l’historique sont horodatés dans le
+  fuseau du workspace (ce qui évite les appels Python pour connaître le jour de la semaine sans
+  jamais invalider le cache).
+- Pour Anthropic, `providerOptions.anthropic.cacheControl: { type: "ephemeral" }` est activé par
+  défaut dans `apiKeyModel`.
+- Schémas allégés : `draft_workflow` accepte le graphe en objet ou chaîne JSON validé ensuite
+  strictement par `workflowDraftSchema` côté serveur (~13k caractères économisés à chaque tour) ;
+  `ask_choices` omet `appearance` et `looks` hors naissance ; Playwright est réduit aux 14 outils
+  de navigation essentiels sans répéter `browserHint` 24 fois.
