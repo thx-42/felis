@@ -105,7 +105,7 @@ function published(where: Ready, found: ArtifactSummary): Answer {
 }
 
 /**
- * Creation mode (D-125, D-130, D-277): the human hears what the agent will
+ * Creation mode (D-125, D-130, D-281): the human hears what the agent will
  * make (its own words, or the announcement it gives here) and the agent gets
  * the rules of a good page; the call itself stays out of the conversation.
  * Never refused: a refusal ends many turns.

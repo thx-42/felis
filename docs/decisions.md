@@ -3883,7 +3883,7 @@ Complément (2026-12-16) : la règle 5 du guide fixe aussi les espacements : une
 
 Complément (2026-12-16) : la règle 6 exige une densité homogène (charge visuelle comparable d'une section et d'une colonne à l'autre, vide seulement pour mettre un élément en valeur), et la relecture (règle 16) regarde chaque plan en entier pour repérer trous et amas.
 
-## D-275 — Un tour en mode artefact va jusqu'à 150 étapes (2026-12-17)
+## D-280 — Un tour en mode artefact va jusqu'à 150 étapes (2026-12-17)
 
 Un tour s'arrête après 30 étapes de modèle (« relance un tour pour continuer »). Sur l'instance
 de Teo, un design s'y est arrêté sans avoir publié de v1 : textures générées par script, serveur
@@ -3896,7 +3896,7 @@ local, captures, mesures au pixel. Deux réponses :
 - le guide de design demande de publier dès que les fichiers sont écrits, sans chantier autour
   (ni image fabriquée par script, ni serveur local, ni captures), puis de relire une fois.
 
-## D-277 — Un design se fait sans détour ni bavardage (2026-12-17)
+## D-281 — Un design se fait sans détour ni bavardage (2026-12-17)
 
 Essai de Teo : « une landing page Felis » avec sa DA, 21 minutes, aucun résultat. Relevé du tour :
 4 minutes de réflexion, puis 10 minutes de terminal pour télécharger Geist, la réduire avec un
@@ -3963,6 +3963,38 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
 - Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
   réinitialisation.
 
+## D-275 — Recherche et lecture web sans ordinateur (2026-12-16)
+
+- Chaque agent a deux outils natifs, exécutés par le serveur, avec ou sans ordinateur :
+  `web_search` (requête → pages trouvées : titre, adresse, date, extrait) et `web_fetch`
+  (adresse → page en Markdown). Actions `web.search` et `web.fetch` dans `authorize()`, rangées
+  parmi les actions sans effet : elles ne changent rien. Pas d’interrupteur par agent (choix de
+  Teo) ; un nœud de workflow sans outils ne les a pas non plus. Les moteurs Claude et Codex les
+  reçoivent par le pont, comme les autres outils de felis.
+- Fournisseurs repris de ceux d’OpenCode : Exa, Tavily, Firecrawl, Parallel, TinyFish. Exa,
+  Firecrawl, Parallel et TinyFish par leur serveur MCP officiel (client `@modelcontextprotocol/client`
+  déjà présent, qui ouvre la session que TinyFish exige), Tavily par son API REST.
+- Sans clé, la recherche passe par le point d’accès gratuit d’Exa (`mcp.exa.ai`, limité en
+  débit). Ce quota est partagé par tous ses utilisateurs et refuse par à-coups : Exa est appelé
+  comme le fait OpenCode, un seul `tools/call` sans session (une requête au lieu de quatre), et
+  un refus pour quota est réessayé après 0,5, 1, 2, 4 puis 8 s, dans les 25 s de la recherche. Les accès « sans clé » d’OpenCode chez Tavily et TinyFish passent par des en-têtes
+  propres à OpenCode : on ne s’en sert pas (règle 7), on s’annonce `felis`.
+- Clés : table `web_search_key` (une par service et par workspace), valeur dans le coffre du
+  workspace (comme les clés des modèles, pas le coffre d’une personne : l’agent cherche sans
+  qu’un humain clique). Une clé est essayée par une vraie recherche avant d’être gardée. Ajout
+  et suppression : droit `workspace` (`/api/workspaces/:ws/web-search/keys`).
+- Ordre : les clés dans l’ordre d’ajout, puis Exa gratuit. Un échec (quota, clé refusée,
+  service en panne, délai de 25 s) passe au suivant ; si tous échouent, l’agent reçoit la liste
+  des services essayés, jamais le texte d’erreur (il peut contenir la clé).
+- `web_fetch` : `undici` avec un `Agent` dont la résolution DNS refuse toute adresse non
+  publique (`ipaddr.js`, plage `unicast` seulement) ; la vérification se fait à chaque
+  connexion, donc aussi après une redirection et contre le DNS rebinding. Les adresses locales
+  restent pour l’ordinateur. `http`/`https` seulement, pas d’identifiants dans l’adresse,
+  30 s, 5 Mo, résultat coupé à 60 000 caractères. Contenu principal par `@mozilla/readability`
+  sur `linkedom`, converti par `turndown`. User-agent `felis`. `linkedom` perd ce qui n’est pas
+  dans un `<html><body>` écrit : `parse5` (parseur conforme, déjà dans l’arbre) ajoute d’abord
+  les balises implicites. Texte décodé selon le charset de l’en-tête ou du `<meta>`, sinon UTF-8.
+
 ## D-276 — Devtools de conversation, nightly seulement (2026-12-17)
 
 - Sur une nightly, l’administrateur de l’instance tape `/devtools` dans une conversation : une
@@ -3994,7 +4026,10 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
 - Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
   thème clair comme en sombre (passés par `style` dans le SVG de la trame).
 
-## D-278 — Les devtools aussi depuis les sources (2026-12-17)
+## D-278 — Les devtools aussi depuis les sources (2026-12-17, remplacée)
+
+**Remplacée par le travail de `dev` (#68)** : Felis lancé depuis ses sources se déclare en version
+`dev`, traitée comme une nightly (marque rouge « Développement »). `fromSources` est retiré.
 
 D-276 réserve les devtools aux nightlies. Teo essaie les tranches avec l'app de bureau lancée
 depuis un worktree : sa version est `0.0.0` (serveur) et ses pages n'ont pas de
@@ -4016,3 +4051,23 @@ Codex reçoivent les mêmes outils que notre boucle : rien de plus à faire pour
 
 Dans l'en-tête d'un artefact : le sélecteur de version n'affiche que « Version n » (la date passe
 sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / Code ».
+
+## D-277 — Devtools en direct, sur toute l’instance (2026-12-17)
+
+- Les devtools ont deux onglets, **Direct** et **Historique**, et s’ouvrent sur Direct (choix de
+  Teo, maquette `docs/maquettes/devtools-direct.html`). Direct montre, pour **toute l’instance**,
+  ce que font maintenant les runs à clé d’API : raisonnement, texte, arguments d’outil qui
+  s’écrivent, outil en cours, temps avant le premier jeton, vitesse, ce qui est parti au modèle.
+  Un bouton « Arrêter » appelle l’annulation habituelle du run.
+- **Rien n’est stocké de plus** : un `LiveHub` en mémoire (`apps/server/src/devtools/live.ts`),
+  créé seulement sur une nightly, reçoit chaque morceau du flux par l’enregistreur de D-276, puis
+  l’outil exécuté entre deux appels (`actOn`), et oublie le run à la fin de `runLoop` (gardant le
+  dernier terminé pour l’état vide). Chaque bloc ne garde que ses 32 000 derniers caractères.
+- **Route** : `GET /api/devtools/live`, administrateur d’une nightly, en Server-Sent Events. Chaque
+  événement est un instantané complet (`devtoolsLiveSchema`), envoyé au plus toutes les 250 ms
+  quand quelque chose change ; flux fermé après 5 min, le navigateur se reconnecte. Un
+  instantané plutôt que des deltas : le client n’a rien à recoller après une reconnexion, et le
+  volume reste petit pour un seul administrateur.
+- **Visibilité** : un run n’apparaît que si l’administrateur lit sa conversation (mêmes règles
+  que le chat, `readsThread`) ; « Arrêter » seulement s’il y écrit. Un message privé d’un autre
+  membre reste donc invisible, même pour l’administrateur.

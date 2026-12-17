@@ -58,6 +58,7 @@
   },
   "error": "Das Update konnte nicht starten. Versuche es gleich noch einmal.",
   "nightly": "Nightly",
+  "development": "Development",
   "reset": {
     "button": "Instanz zurücksetzen",
     "hint": "Löscht alle Daten dieser Nightly-Instanz, um bei null neu anzufangen.",

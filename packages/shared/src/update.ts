@@ -67,16 +67,21 @@ export function isNewer(candidate: string, current: string): boolean {
   return false;
 }
 
-/** The channel a version was built on: what is followed until someone chooses. */
-export const channelOf = (version: string): Channel =>
-  version.includes("-nightly.") ? "nightly" : "stable";
+/** What a build run from the sources reports: not a release, never updated. */
+export const developmentVersion = "dev";
+
+/** Whether this version is a build run from the sources (a worktree). */
+export const isDevelopment = (version: string): boolean =>
+  version === developmentVersion;
 
 /**
- * A felis run from its sources: no version (« dev ») or the app's own
- * placeholder (« 0.0.0 »). It keeps the devtools a nightly has (D-278).
+ * The channel a version was built on: what is followed until someone chooses.
+ * A development build has every nightly feature.
  */
-export const fromSources = (version: string): boolean =>
-  version === "dev" || version === "0.0.0";
+export const channelOf = (version: string): Channel =>
+  version.includes("-nightly.") || isDevelopment(version)
+    ? "nightly"
+    : "stable";
 
 /** GitHub's list of releases, beside the address of the latest stable one. */
 export const releaseListUrl = (latestUrl: string): string =>

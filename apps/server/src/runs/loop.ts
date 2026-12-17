@@ -63,7 +63,10 @@ async function actOn(
   const { header } = prepared.file;
   const { calls, signal } = input;
   for (const call of calls) {
-    const row = await actOnCall(deps, job, header, call, { signal });
+    deps.devtools?.toolStarted(job.runId, call.toolName);
+    const row = await actOnCall(deps, job, header, call, { signal }).finally(
+      () => deps.devtools?.toolEnded(job.runId),
+    );
     // This loop gives the model text only, but for its own screen: it needs
     // the picture to know where to click.
     const images = row && deps.mcp?.takeImages(row.id);
@@ -284,6 +287,7 @@ export async function runLoop(
   try {
     return await runSteps(deps, job, signal, answer);
   } finally {
+    deps.devtools?.runEnded(job.runId);
     const ids = runCalls(deps.db, job.runId).map((row) => row.id);
     deps.mcp?.discardImages(ids);
   }

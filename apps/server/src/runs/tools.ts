@@ -47,6 +47,7 @@ import {
 import { roleToolName, roleToolSpecs } from "../roles/role-tools.ts";
 import { secretToolName, secretToolSpecs } from "../secrets/secret-tools.ts";
 import { selfToolNames, selfToolSpecs } from "../skills/skill-tools.ts";
+import { webToolNames, webToolSpecs } from "../web/web-tools.ts";
 import { plainCard } from "./card-build.ts";
 import {
   askUserInput,
@@ -192,6 +193,7 @@ export function toolsFor({
     ...(manages?.agents ? chiefSpecs(locale) : {}),
     ...(manages?.roles ? roleToolSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
+    ...webToolSpecs(locale),
     ...secretToolSpecs(locale),
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
@@ -225,6 +227,7 @@ export function runsInLoop(name: string): boolean {
     ...chiefToolNames,
     roleToolName,
     ...memoryToolNames,
+    ...webToolNames,
     secretToolName,
     ...libraryToolNames,
     ...boardToolNames,

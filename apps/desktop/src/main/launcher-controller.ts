@@ -1,4 +1,4 @@
-import { channelOf } from "@felis/shared";
+import { channelOf, developmentVersion } from "@felis/shared";
 import {
   app,
   type IpcMainInvokeEvent,
@@ -75,6 +75,7 @@ export class LauncherController {
 
   async #state(): Promise<LauncherState> {
     const local = await this.#hooks.localOrigin();
+    const version = app.isPackaged ? app.getVersion() : developmentVersion;
     const recent = (await this.#store.list()).map((item) => ({
       origin: item.origin,
       host: displayHost(item.origin),
@@ -84,7 +85,8 @@ export class LauncherController {
     return {
       mode: this.#mode,
       locale: app.getPreferredSystemLanguages()[0] ?? app.getLocale(),
-      nightly: channelOf(app.getVersion()) === "nightly",
+      nightly: channelOf(version) === "nightly",
+      development: version === developmentVersion,
       ready: this.#hooks.isReady(),
       recent,
       ...(this.#host === undefined ? {} : { host: this.#host }),
