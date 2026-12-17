@@ -1,0 +1,148 @@
+{
+  "title": "Devtools",
+  "close": "Schließen · Esc",
+  "window": "Fenster",
+  "exportButton": "Als Text exportieren",
+  "loading": "Trace wird geladen…",
+  "empty": "Kein Eintrag in diesem Thread aufgezeichnet.",
+  "untraced": "Modellaufrufe für {{agents}} nicht aufgezeichnet (CLI-Engine).",
+  "categories": {
+    "system": "System",
+    "tools": "Werkzeugdefinitionen",
+    "context": "Injizierter Kontext",
+    "messages": "Nachrichten",
+    "results": "Werkzeugeergebnisse",
+    "images": "Bilder"
+  },
+  "pieces": {
+    "memories": "Agentengedächtnis",
+    "roster": "Raummitglieder",
+    "projects": "Projekte",
+    "projectThread": "Projekt des Threads",
+    "computer": "Computer des Agenten",
+    "mcpUnreachable": "Nicht erreichbare MCP-Server",
+    "skills": "Verfügbare Skills"
+  },
+  "titles": {
+    "system": "System-Prompt · {{agent}}",
+    "tools_one": "{{total}} Werkzeug deklariert",
+    "tools_other": "{{total}} Werkzeuge deklariert",
+    "user": "Nachricht eines Menschen",
+    "agent": "Nachricht eines Agenten",
+    "response": "Antwort des Agenten",
+    "request": "Anfrage {{index}} → {{model}}",
+    "think": "Überlegung",
+    "call": "Aufruf von {{tool}}",
+    "authAllow": "Erlaubt · {{tool}}",
+    "authAsk": "Angefragt · {{tool}}",
+    "authDeny": "Abgelehnt · {{tool}}",
+    "result": "{{tool}} · {{status}}",
+    "image": "Bild · {{mediaType}}",
+    "error": "Fehler"
+  },
+  "statuses": {
+    "pending": "ausstehend",
+    "running": "läuft",
+    "done": "fertig",
+    "error": "fehlgeschlagen",
+    "denied": "abgelehnt"
+  },
+  "sources": {
+    "felis": "felis",
+    "model": "Modell",
+    "authorize": "authorize()"
+  },
+  "problems": {
+    "largeResult": "Großes Ergebnis: {{tokens}} Tokens auf einmal hinzugefügt.",
+    "nearLimit": "Kontext über 90 % des Fensters gesendet.",
+    "authDenied": "Aktion von authorize() abgelehnt.",
+    "toolError": "Das Werkzeug ist fehlgeschlagen oder wurde abgelehnt.",
+    "error": "Fehler in diesem Zug gemeldet.",
+    "requestError": "Der Modellaufruf ist fehlgeschlagen: {{detail}}"
+  },
+  "timeline": {
+    "contextNow": "Kontext jetzt",
+    "contextAt": "Kontext bei #{{index}}",
+    "windowLine": "{{tokens}} Fenster",
+    "compactLine": "90 % Auto-Zusammenfassung",
+    "prev": "Vorheriger Eintrag",
+    "next": "Nächster Eintrag",
+    "present": "Zurück zur Gegenwart",
+    "position": "#{{index}} · {{time}}",
+    "columnTitle": "#{{index}} {{type}} · {{title}}",
+    "totals": {
+      "entries_one": "{{entries}} Eintrag",
+      "entries_other": "{{entries}} Einträge",
+      "requests_one": "{{requests}} Anfrage",
+      "requests_other": "{{requests}} Anfragen",
+      "tokensSent": "{{tokens}} Tokens insgesamt gesendet",
+      "duration": "Dauer {{duration}}"
+    }
+  },
+  "filters": {
+    "search": "Filtern",
+    "all": "ALLE",
+    "problems": "Probleme · {{problems}}"
+  },
+  "list": {
+    "columns": {
+      "type": "Typ",
+      "entry": "Eintrag",
+      "source": "Quelle",
+      "tokens": "Tokens",
+      "context": "Kontext",
+      "duration": "Dauer",
+      "cascade": "Kaskade"
+    },
+    "number": "#",
+    "empty": "Kein Eintrag für diesen Filter",
+    "returnTo": "▲ Zurück zu #{{index}} · spätere Einträge gab es noch nicht",
+    "select": "Eintrag #{{index}} auswählen"
+  },
+  "detail": {
+    "tabs": {
+      "content": "Inhalt",
+      "context": "Kontext zu diesem Zeitpunkt",
+      "raw": "Roh"
+    },
+    "time": "Zeit",
+    "tokens": "Tokens",
+    "inputOutput": "Eingabe → Ausgabe",
+    "duration": "Dauer",
+    "contextAfter": "Kontext danach",
+    "empty": "Kein Inhalt für diesen Eintrag.",
+    "content": "Inhalt",
+    "arguments": "Argumente",
+    "decision": "Entscheidung",
+    "data": "Daten",
+    "composition": "Was ans Modell geht · {{tokens}} Tokens, davon {{cached}} im Cache",
+    "thinkNote": "Die Überlegung wird nicht an das Modell zurückgesendet: sie zählt nicht im Fenster.",
+    "alive_one": "Im Fenster zu diesem Zeitpunkt · {{pieces}} Teil, in Sende-Reihenfolge",
+    "alive_other": "Im Fenster zu diesem Zeitpunkt · {{pieces}} Teile, in Sende-Reihenfolge",
+    "aliveEmpty": "Nichts im Fenster zu diesem Zeitpunkt."
+  },
+  "export": {
+    "title": "Unterhaltung exportieren",
+    "text": "Text",
+    "json": "JSON",
+    "all": "Alles",
+    "upTo": "Bis #{{index}}",
+    "hint": "Vollständiger Inhalt jedes Eintrags. Geheimnisse stehen nie darin: nur ihre Referenzen.",
+    "copy": "Kopieren",
+    "download": ".{{format}} herunterladen",
+    "copied": "In die Zwischenablage kopiert",
+    "copyFailed": "Die Zwischenablage verweigerte das Schreiben. Markiere den Text und kopiere ihn von Hand.",
+    "downloaded": "Heruntergeladen",
+    "fileTitle": "felis devtools · export",
+    "conversation": "Unterhaltung: {{title}} ({{channel}})",
+    "channelNone": "kein Raum",
+    "agent": "Agent: {{agents}} · {{models}} über {{providers}} · Fenster {{window}} Tokens",
+    "version": "felis {{version}} · exportiert am {{date}}",
+    "entries": "Einträge: {{count}}",
+    "entriesUpTo": "Einträge: {{count}} (bis #{{index}})",
+    "secrets": "Geheimnisse ersetzt durch {{vault:…}}",
+    "tokensAdded": "+{{tokens}} tok",
+    "requestTokens": "in {{input}} (Cache {{cache}}) / out {{output}}",
+    "context": "ctx {{tokens}} ({{percent}})"
+  }
+}

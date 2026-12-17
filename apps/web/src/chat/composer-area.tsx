@@ -1,6 +1,7 @@
 import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DevtoolsDialog } from "../devtools/devtools-dialog.tsx";
 import { ActivityLine } from "./activity-line.tsx";
 import { Approval } from "./approval.tsx";
 import { Composer } from "./composer.tsx";
@@ -10,7 +11,7 @@ import {
   threadAgents,
 } from "./insights-panel.tsx";
 import type { SuggestSource } from "./mention-menu.tsx";
-import type { SessionCommand } from "./mention-trigger.ts";
+import type { LocalCommand, SessionCommand } from "./mention-trigger.ts";
 import { asking, openChoices } from "./open-cards.ts";
 import type { useReplying } from "./reply.tsx";
 import type { useThread } from "./use-thread.ts";
@@ -47,6 +48,15 @@ export function ComposerArea({
 }) {
   const { t } = useTranslation("chat");
   const [insight, setInsight] = useState<Insight | undefined>(undefined);
+  const [devtoolsOpen, setDevtoolsOpen] = useState(false);
+  function onCommand(command: LocalCommand): void {
+    if (command === "devtools") {
+      setInsight(undefined);
+      setDevtoolsOpen(true);
+      return;
+    }
+    setInsight(command);
+  }
   const pending = state.toolCalls.find((call) => call.status === "pending");
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
@@ -65,6 +75,12 @@ export function ComposerArea({
           onClose={() => setInsight(undefined)}
         />
       )}
+      {devtoolsOpen ? (
+        <DevtoolsDialog
+          threadId={threadId}
+          onClose={() => setDevtoolsOpen(false)}
+        />
+      ) : null}
       <Composer
         // One composer per thread: a draft never follows to another one.
         key={threadId}
@@ -92,7 +108,7 @@ export function ComposerArea({
         {...replying}
         onAttach={onAttach}
         suggest={suggest}
-        onCommand={setInsight}
+        onCommand={onCommand}
         onNewThread={onNewThread}
         onTemporary={onTemporary}
         onSession={onSession}

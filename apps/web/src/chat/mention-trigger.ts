@@ -53,6 +53,7 @@ export const commands = [
   "goal",
   "usage",
   "stats",
+  "devtools",
 ] as const;
 
 export type SessionCommand = {
@@ -71,11 +72,14 @@ export function sessionCommand(text: string): SessionCommand | undefined {
   return { name: name as SessionCommand["name"], arg };
 }
 
+export type LocalCommand = "usage" | "stats" | "devtools";
+
 /** A command typed alone that felis answers itself. */
-export function localCommand(text: string): "usage" | "stats" | undefined {
+export function localCommand(text: string): LocalCommand | undefined {
   const typed = text.trim();
   if (typed === "/usage") return "usage";
   if (typed === "/stats") return "stats";
+  if (typed === "/devtools") return "devtools";
   return undefined;
 }
 
