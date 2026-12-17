@@ -55,6 +55,7 @@ export function initialForm(
     accessToken: "",
     phoneNumberId: connection?.config.phoneNumberId ?? "",
     webhookVerifyToken: "",
+    appSecret: "",
     matrixServer: connection?.config.homeserverUrl ?? "",
     matrixUser: connection?.config.matrixUserId ?? "",
     matrixPassword: "",
@@ -84,6 +85,7 @@ function whatsappCreate(form: WizardForm): CreateGatewayConnection {
         secretsOf({
           accessToken: form.accessToken,
           webhookVerifyToken: form.webhookVerifyToken,
+          appSecret: form.appSecret,
         }),
       ),
     };
@@ -152,6 +154,7 @@ export function buildUpdateInput(
           secretsOf({
             accessToken: form.accessToken,
             webhookVerifyToken: form.webhookVerifyToken,
+            appSecret: form.appSecret,
           }),
         ),
       };

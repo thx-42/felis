@@ -123,6 +123,16 @@ function CloudFields({ ctx }: { ctx: WhatsAppStepContext }) {
         onChange={(accessToken) => patch({ accessToken })}
         vaultName={ctx.vaultName}
       />
+      <SecretField
+        label={t("steps.whatsapp.cloudAppSecretLabel")}
+        value={form.appSecret}
+        onChange={(appSecret) => patch({ appSecret })}
+      />
+      <SecretField
+        label={t("steps.whatsapp.cloudVerifyTokenLabel")}
+        value={form.webhookVerifyToken}
+        onChange={(webhookVerifyToken) => patch({ webhookVerifyToken })}
+      />
       {created ? <WebhookBlock connectionId={created.id} /> : null}
     </>
   );

@@ -32,6 +32,7 @@ export type WizardForm = {
   accessToken: string;
   phoneNumberId: string;
   webhookVerifyToken: string;
+  appSecret: string;
   matrixServer: string;
   matrixUser: string;
   matrixPassword: string;

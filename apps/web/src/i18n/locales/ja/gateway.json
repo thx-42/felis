@@ -254,6 +254,8 @@
       "cloudStepTitle": "Business アカウントを連携",
       "cloudPhoneIdLabel": "電話番号 ID",
       "cloudTokenLabel": "アクセストークン",
+      "cloudAppSecretLabel": "アプリシークレット",
+      "cloudVerifyTokenLabel": "Webhook 検証トークン",
       "cloudWebhookLabel": "Meta に伝えるアドレス",
       "cloudWebhookHint": "felis の Webhook アドレス：{{url}}"
     },

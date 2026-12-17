@@ -254,6 +254,8 @@
       "cloudStepTitle": "关联 Business 账号",
       "cloudPhoneIdLabel": "电话号码 ID",
       "cloudTokenLabel": "访问令牌",
+      "cloudAppSecretLabel": "应用密钥",
+      "cloudVerifyTokenLabel": "Webhook 验证令牌",
       "cloudWebhookLabel": "提供给 Meta 的地址",
       "cloudWebhookHint": "felis 的 webhook 地址：{{url}}"
     },

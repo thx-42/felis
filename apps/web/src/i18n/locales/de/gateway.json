@@ -254,6 +254,8 @@
       "cloudStepTitle": "Business-Konto verbinden",
       "cloudPhoneIdLabel": "Nummern-ID",
       "cloudTokenLabel": "Zugriffstoken",
+      "cloudAppSecretLabel": "App-Geheimnis",
+      "cloudVerifyTokenLabel": "Webhook-Verifizierungstoken",
       "cloudWebhookLabel": "Adresse für Meta",
       "cloudWebhookHint": "Die felis-Webhook-Adresse: {{url}}"
     },

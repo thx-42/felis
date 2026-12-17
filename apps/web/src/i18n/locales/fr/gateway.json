@@ -254,6 +254,8 @@
       "cloudStepTitle": "Relie le compte Business",
       "cloudPhoneIdLabel": "Identifiant du numéro",
       "cloudTokenLabel": "Jeton d’accès",
+      "cloudAppSecretLabel": "Clé secrète de l’app",
+      "cloudVerifyTokenLabel": "Jeton de vérification du webhook",
       "cloudWebhookLabel": "Adresse à donner à Meta",
       "cloudWebhookHint": "L’adresse du webhook felis : {{url}}"
     },
