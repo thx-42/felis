@@ -20,7 +20,6 @@ export function paintCat(
   g.save();
   g.scale(unit, unit);
   for (const shape of catPaths(cat)) {
-    g.globalAlpha = shape.opacity ?? 1;
     g.fillStyle = shape.fill;
     g.fill(new Path2D(shape.d));
   }

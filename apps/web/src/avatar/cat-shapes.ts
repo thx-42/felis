@@ -1,6 +1,6 @@
 /** Rectangles on the 32-pixel drawing grid, rendered in the shared 16-unit viewBox. */
 export type Box = readonly [number, number, number, number];
-export type Shape = { fill: string; d: string; opacity?: number };
+export type Shape = { fill: string; d: string };
 
 export function box(fill: string, boxes: readonly Box[]): Shape {
   const d = boxes

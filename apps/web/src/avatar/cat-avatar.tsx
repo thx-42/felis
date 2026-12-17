@@ -14,12 +14,7 @@ import "./cat.css";
 
 function Shapes({ shapes }: { shapes: Shape[] }) {
   return shapes.map((shape) => (
-    <path
-      key={`${shape.fill}${shape.d}`}
-      fill={shape.fill}
-      d={shape.d}
-      opacity={shape.opacity}
-    />
+    <path key={`${shape.fill}${shape.d}`} fill={shape.fill} d={shape.d} />
   ));
 }
 
