@@ -10,28 +10,28 @@ export const compactAt = 0.9;
 export const largeResultTokens = 8000;
 
 export const categoryColors: Record<ContextCategory, string> = {
-  system: "#9a9aa3",
-  tools: "#5eead4",
-  context: "#c4a5ff",
-  messages: "#7b93ff",
-  results: "#fbbf24",
-  images: "#f472b6",
+  system: "var(--c-system)",
+  tools: "var(--c-tools)",
+  context: "var(--c-context)",
+  messages: "var(--c-messages)",
+  results: "var(--c-results)",
+  images: "var(--c-images)",
 };
 
 export const typeColors: Record<DevtoolsEntryType, string> = {
-  SYSTEM: "var(--c-system, #9a9aa3)",
-  TOOLS: "var(--c-tools, #5eead4)",
-  CONTEXT: "var(--c-context, #c4a5ff)",
-  USER: "var(--c-messages, #7b93ff)",
-  AGENT: "#38bdf8",
-  REQUEST: "var(--ink, #ededef)",
-  THINK: "var(--ink-3, #85858e)",
-  RESPONSE: "#b7c4ff",
-  CALL: "#fcd34d",
-  AUTH: "var(--ok, #4ade80)",
-  RESULT: "var(--c-results, #fbbf24)",
-  IMAGE: "var(--c-images, #f472b6)",
-  ERROR: "var(--danger, #f87171)",
+  SYSTEM: "var(--c-system)",
+  TOOLS: "var(--c-tools)",
+  CONTEXT: "var(--c-context)",
+  USER: "var(--c-messages)",
+  AGENT: "var(--c-agent)",
+  REQUEST: "var(--ink)",
+  THINK: "var(--ink-3)",
+  RESPONSE: "var(--c-response)",
+  CALL: "var(--c-call)",
+  AUTH: "var(--ok)",
+  RESULT: "var(--c-results)",
+  IMAGE: "var(--c-images)",
+  ERROR: "var(--danger)",
 };
 
 export function entryColor(entry: DevtoolsEntry): string {

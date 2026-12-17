@@ -323,7 +323,7 @@ export function DevtoolsDialog({
               setExportOpen(false);
             }
           }}
-          className="fixed top-1/2 left-1/2 z-40 flex h-[92dvh] w-[95vw] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--r-lg)] border border-line-2 bg-panel text-ink shadow-[0_30px_90px_rgb(0_0_0/0.7)]"
+          className="fixed top-1/2 left-1/2 z-40 flex h-[92dvh] w-[95vw] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[var(--r-lg)] border border-line-2 bg-panel text-ink shadow-[var(--shadow-pop)]"
         >
           <Header
             trace={trace}

@@ -152,7 +152,7 @@ function Plot({ points, windowTokens, selected, onSelect }: ChartProps) {
         }}
       />
       <div
-        className="pointer-events-none absolute top-[-4px] bottom-[-30px] z-[2] -ml-px w-0.5 bg-white shadow-[0_0_0_3px_rgb(255_255_255/0.08)]"
+        className="pointer-events-none absolute top-[-4px] bottom-[-30px] z-[2] -ml-px w-0.5 bg-ink shadow-[0_0_0_3px_color-mix(in_srgb,var(--ink)_10%,transparent)]"
         style={{ left: `${left}%` }}
       />
       <div className="absolute inset-0 flex">
@@ -160,7 +160,7 @@ function Plot({ points, windowTokens, selected, onSelect }: ChartProps) {
           <button
             key={point.index}
             type="button"
-            className="flex-1 border-0 bg-transparent p-0 hover:bg-white/4"
+            className="flex-1 border-0 bg-transparent p-0 hover:bg-ink/[.04]"
             title={t("timeline.columnTitle", {
               index: point.index,
               type: point.entry.type,

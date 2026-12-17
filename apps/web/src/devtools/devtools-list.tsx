@@ -111,7 +111,7 @@ function Row({ point, model, selected, windowTokens, onSelect }: RowProps) {
     <tr
       aria-label={t("list.select", { index: point.index })}
       className={cn(
-        "cursor-pointer border-b border-[rgb(37_37_42/.6)] hover:bg-white/[.025]",
+        "cursor-pointer border-b border-line/60 hover:bg-hover/60",
         point.index === selected && "bg-hover text-ink",
         later && "opacity-30",
       )}
@@ -170,7 +170,7 @@ function MarkRow({ text }: { text: string }) {
         className="h-[26px] text-center text-[11.5px] text-ink-3"
         style={{
           backgroundImage:
-            "repeating-linear-gradient(135deg, transparent 0 6px, rgb(255 255 255/0.02) 6px 12px)",
+            "repeating-linear-gradient(135deg, transparent 0 6px, color-mix(in srgb, var(--ink) 3%, transparent) 6px 12px)",
         }}
       >
         {text}
