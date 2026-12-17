@@ -222,7 +222,6 @@
       "failed": "Le plan {{board}} n'a pas pu être exporté en PNG : recharge-le puis réessaie."
     },
     "drawing": "Tracé",
-    "panel": "Propriétés",
     "fullscreen": "Plein écran",
     "leaveFullscreen": "Quitter le plein écran",
     "previousBoard": "Plan précédent",
@@ -232,7 +231,9 @@
     "restart": "Reprendre au début",
     "loop": "Boucle",
     "position": "Position dans l'animation",
-    "fullscreenHint": "Double-clic sur le nom d'un plan pour l'ouvrir en plein écran"
+    "fullscreenHint": "Double-clic sur le nom d'un plan pour l'ouvrir en plein écran",
+    "showPanel": "Afficher le panneau",
+    "hidePanel": "Masquer le panneau"
   },
   "begin": {
     "label": "Mode création d'artefact",
@@ -253,7 +254,9 @@
     "noConversation": "La conversation de cet artefact ne t'est pas ouverte.",
     "close": "Fermer l'artefact",
     "full": "Ouvrir en pleine page",
-    "leaveFull": "Réduire"
+    "leaveFull": "Réduire",
+    "showChat": "Afficher la conversation",
+    "hideChat": "Masquer la conversation"
   },
   "editor": {
     "commentBoard": "Commenter le plan",

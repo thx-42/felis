@@ -222,7 +222,6 @@
       "failed": "ボード「{{board}}」をPNGとして書き出せませんでした。再読み込みして、もう一度お試しください。"
     },
     "drawing": "描画",
-    "panel": "プロパティ",
     "fullscreen": "全画面表示",
     "leaveFullscreen": "全画面表示を終了",
     "previousBoard": "前のボード",
@@ -232,7 +231,9 @@
     "restart": "最初から再生",
     "loop": "ループ",
     "position": "アニメーション内の位置",
-    "fullscreenHint": "ボード名をダブルクリックすると全画面で開きます"
+    "fullscreenHint": "ボード名をダブルクリックすると全画面で開きます",
+    "showPanel": "パネルを表示",
+    "hidePanel": "パネルを隠す"
   },
   "begin": {
     "label": "アーティファクト作成モード",
@@ -253,7 +254,9 @@
     "noConversation": "このアーティファクトの会話は、あなたには公開されていません。",
     "close": "アーティファクトを閉じる",
     "full": "全画面で開く",
-    "leaveFull": "縮小"
+    "leaveFull": "縮小",
+    "showChat": "会話を表示",
+    "hideChat": "会話を隠す"
   },
   "editor": {
     "commentBoard": "ボードにコメント",

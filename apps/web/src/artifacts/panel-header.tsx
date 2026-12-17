@@ -8,9 +8,13 @@ import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { Select } from "../ui/select.tsx";
 import { downloadFiles } from "./artifact-dialogs.tsx";
+import { Icon as DesignIcon } from "./design-icons.tsx";
 import type { ArtifactView } from "./queries.ts";
 
 export type Dialog = "rename" | "delete" | null;
+
+/** The conversation beside the artifact, folded away or not. */
+export type ChatToggle = { open: boolean; onToggle: () => void };
 
 function Icon({ path, size = 17 }: { path: string; size?: number }) {
   return (
@@ -102,6 +106,9 @@ export function Header(props: {
   full: boolean;
   onFull: () => void;
   onClose: (() => void) | undefined;
+  /** Where what the artifact shows puts its own tools (see `HeaderSlot`). */
+  onSlot: (slot: HTMLElement | null) => void;
+  chat?: ChatToggle | undefined;
 }) {
   const { t } = useTranslation("artifacts");
   const { view } = props;
@@ -114,6 +121,24 @@ export function Header(props: {
   };
   return (
     <header className="flex min-h-14 flex-none items-center gap-2.5 border-b border-line pr-3 pl-5 max-md:flex-wrap max-md:gap-y-1 max-md:py-2 max-md:pl-4">
+      {props.chat ? (
+        <button
+          type="button"
+          // The conversation only stands beside it on a wide screen.
+          className={cn(
+            "icon-btn -ml-2 max-lg:hidden",
+            props.chat.open && "bg-hover",
+          )}
+          aria-pressed={props.chat.open}
+          aria-label={
+            props.chat.open ? t("window.hideChat") : t("window.showChat")
+          }
+          title={props.chat.open ? t("window.hideChat") : t("window.showChat")}
+          onClick={props.chat.onToggle}
+        >
+          <DesignIcon name="sideLeft" />
+        </button>
+      ) : null}
       <h2 className="min-w-0 truncate text-[15px] font-semibold max-md:flex-1">
         {view.artifact.title}
       </h2>
@@ -122,7 +147,10 @@ export function Header(props: {
         <VersionSelect view={view} onChoose={props.onVersion} />
         <Tabs tab={props.tab} onTab={props.onTab} />
       </div>
-      <div className="flex-1 max-md:hidden" />
+      <div
+        ref={props.onSlot}
+        className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] max-md:order-last max-md:w-full max-md:flex-none max-md:[&>*]:flex-none"
+      />
       <Button size="sm" onClick={props.onShare}>
         {t("panel.share")}
       </Button>

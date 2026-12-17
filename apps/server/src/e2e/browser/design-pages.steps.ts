@@ -102,7 +102,7 @@ async function pageMenu(panel: Locator, name: string) {
 
 /** The header names the page shown: a change of pages is saved by then. */
 async function onPage(panel: Locator, name: string) {
-  await button(panel, "Pages").getByText(`/ ${name}`).waitFor();
+  await button(panel, "Pages").getByText(name, { exact: true }).waitFor();
 }
 
 async function switchesAndPauses(panel: Locator) {

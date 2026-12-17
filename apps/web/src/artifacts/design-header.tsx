@@ -1,12 +1,49 @@
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import type { Tool } from "./board-node.tsx";
-import { Icon } from "./design-icons.tsx";
+import { Icon, type iconPaths } from "./design-icons.tsx";
 import { boardsOn } from "./design-pages.ts";
+import { InHeader } from "./header-slot.tsx";
 import { PageMenu, type PageMenuProps } from "./page-menu.tsx";
 import type { DesignHistory } from "./use-design-history.ts";
 
-/** Above the canvas: pages, history, full screen, tools of review. */
+function IconButton({
+  icon,
+  label,
+  pressed,
+  disabled,
+  onClick,
+}: {
+  icon: keyof typeof iconPaths;
+  label: string;
+  pressed?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={cn("icon-btn flex-none", pressed && "bg-hover")}
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled}
+      onClick={onClick}
+    >
+      <Icon name={icon} />
+    </button>
+  );
+}
+
+/** Its own bar, where the design is shown without an artifact's header. */
+const alone = (children: ReactNode) => (
+  <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
+    {children}
+  </div>
+);
+
+/** Pages, history, full screen, comments and the panel, in the artifact's header. */
 export function DesignHeader({
   tool,
   history,
@@ -20,7 +57,6 @@ export function DesignHeader({
   history: DesignHistory;
   onFocus: (file: string | undefined) => void;
   onTool: (tool: Tool) => void;
-  /** On a phone, the panel only shows when asked for. */
   panel: boolean;
   onPanel: () => void;
 }) {
@@ -28,64 +64,47 @@ export function DesignHeader({
   const { canvas, page, editable } = menu;
   const first = boardsOn(canvas, page?.id)[0]?.file;
   return (
-    <div className="flex h-11 flex-none items-center gap-2 overflow-x-auto border-b border-line bg-panel px-3 [scrollbar-width:none] max-md:[&>*]:flex-none">
+    <InHeader alone={alone}>
       <PageMenu {...menu} />
       <div className="flex-1" />
-      <button
-        type="button"
-        className={cn("btn btn-sm md:hidden", panel && "bg-hover")}
-        aria-pressed={panel}
-        onClick={onPanel}
-      >
-        {t("design.panel")}
-      </button>
       {history.error ? (
-        <small role="alert" className="text-xs text-danger">
+        <small role="alert" className="truncate text-xs text-danger">
           {history.error}
         </small>
       ) : null}
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t("design.undo")}
-        title={t("design.undo")}
+      <IconButton
+        icon="undo"
+        label={t("design.undo")}
         disabled={!history.canUndo}
         onClick={history.undo}
-      >
-        <Icon name="undo" />
-      </button>
-      <button
-        type="button"
-        className="icon-btn"
-        aria-label={t("design.redo")}
-        title={t("design.redo")}
+      />
+      <IconButton
+        icon="redo"
+        label={t("design.redo")}
         disabled={!history.canRedo}
         onClick={history.redo}
-      >
-        <Icon name="redo" />
-      </button>
+      />
       {first ? (
-        <button
-          type="button"
-          className="btn btn-sm"
-          title={t("design.fullscreenHint")}
+        <IconButton
+          icon="expand"
+          label={t("design.fullscreen")}
           onClick={() => onFocus(first)}
-        >
-          <Icon name="expand" size={15} />
-          {t("design.fullscreen")}
-        </button>
+        />
       ) : null}
       {editable ? (
-        <button
-          type="button"
-          className={cn("btn btn-sm", tool === "comment" && "bg-hover")}
-          aria-pressed={tool === "comment"}
+        <IconButton
+          icon="comment"
+          label={t("design.comments")}
+          pressed={tool === "comment"}
           onClick={() => onTool(tool === "comment" ? "select" : "comment")}
-        >
-          <Icon name="comment" size={15} />
-          {t("design.comments")}
-        </button>
+        />
       ) : null}
-    </div>
+      <IconButton
+        icon="sideRight"
+        label={panel ? t("design.hidePanel") : t("design.showPanel")}
+        pressed={panel}
+        onClick={onPanel}
+      />
+    </InHeader>
   );
 }

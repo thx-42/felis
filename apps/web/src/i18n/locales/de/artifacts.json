@@ -222,7 +222,6 @@
       "failed": "Das Board {{board}} konnte nicht als PNG exportiert werden: Lade es neu und versuche es erneut."
     },
     "drawing": "Zeichnung",
-    "panel": "Eigenschaften",
     "fullscreen": "Vollbild",
     "leaveFullscreen": "Vollbild beenden",
     "previousBoard": "Vorheriges Board",
@@ -232,7 +231,9 @@
     "restart": "Von vorn beginnen",
     "loop": "Schleife",
     "position": "Position in der Animation",
-    "fullscreenHint": "Doppelklick auf den Namen eines Boards öffnet es im Vollbild"
+    "fullscreenHint": "Doppelklick auf den Namen eines Boards öffnet es im Vollbild",
+    "showPanel": "Seitenleiste einblenden",
+    "hidePanel": "Seitenleiste ausblenden"
   },
   "begin": {
     "label": "Artefakt-Erstellungsmodus",
@@ -253,7 +254,9 @@
     "noConversation": "Die Unterhaltung dieses Artefakts steht dir nicht offen.",
     "close": "Artefakt schließen",
     "full": "Ganze Seite öffnen",
-    "leaveFull": "Verkleinern"
+    "leaveFull": "Verkleinern",
+    "showChat": "Unterhaltung einblenden",
+    "hideChat": "Unterhaltung ausblenden"
   },
   "editor": {
     "commentBoard": "Board kommentieren",

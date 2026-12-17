@@ -222,7 +222,6 @@
       "failed": "The board {{board}} could not be exported as PNG: reload it and try again."
     },
     "drawing": "Drawing",
-    "panel": "Properties",
     "fullscreen": "Full screen",
     "leaveFullscreen": "Exit full screen",
     "previousBoard": "Previous board",
@@ -232,7 +231,9 @@
     "restart": "Restart",
     "loop": "Loop",
     "position": "Position in the animation",
-    "fullscreenHint": "Double-click a board's name to open it full screen"
+    "fullscreenHint": "Double-click a board's name to open it full screen",
+    "showPanel": "Show the panel",
+    "hidePanel": "Hide the panel"
   },
   "begin": {
     "label": "Artifact creation mode",
@@ -253,7 +254,9 @@
     "noConversation": "This artifact’s conversation isn’t open to you.",
     "close": "Close the artifact",
     "full": "Open full page",
-    "leaveFull": "Shrink"
+    "leaveFull": "Shrink",
+    "showChat": "Show the conversation",
+    "hideChat": "Hide the conversation"
   },
   "editor": {
     "commentBoard": "Comment on the board",

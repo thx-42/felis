@@ -30,7 +30,10 @@ function useUi() {
   const [tool, setTool] = useState<Tool>("select");
   const [pin, setPin] = useState<Pin | undefined>(undefined);
   const [focused, setFocused] = useState<string | undefined>(undefined);
-  const [panel, setPanel] = useState(false);
+  // Open beside the canvas on a wide screen; on a phone, over it once asked.
+  const [panel, setPanel] = useState(
+    () => !window.matchMedia("(max-width: 767px)").matches,
+  );
   return {
     tool,
     setTool,

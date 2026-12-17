@@ -222,7 +222,6 @@
       "failed": "No se pudo exportar el tablero {{board}} como PNG: recárgalo e inténtalo de nuevo."
     },
     "drawing": "Dibujo",
-    "panel": "Propiedades",
     "picked_many": "{{count}} elementos",
     "fullscreen": "Pantalla completa",
     "leaveFullscreen": "Salir de pantalla completa",
@@ -233,7 +232,9 @@
     "restart": "Volver al principio",
     "loop": "Bucle",
     "position": "Posición en la animación",
-    "fullscreenHint": "Haz doble clic en el nombre de un tablero para abrirlo a pantalla completa"
+    "fullscreenHint": "Haz doble clic en el nombre de un tablero para abrirlo a pantalla completa",
+    "showPanel": "Mostrar el panel",
+    "hidePanel": "Ocultar el panel"
   },
   "begin": {
     "label": "Modo de creación de artefactos",
@@ -255,7 +256,9 @@
     "noConversation": "La conversación de este artefacto no está abierta para ti.",
     "close": "Cerrar el artefacto",
     "full": "Abrir a página completa",
-    "leaveFull": "Reducir"
+    "leaveFull": "Reducir",
+    "showChat": "Mostrar la conversación",
+    "hideChat": "Ocultar la conversación"
   },
   "editor": {
     "commentBoard": "Comentar el tablero",

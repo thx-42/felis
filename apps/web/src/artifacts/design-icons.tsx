@@ -28,6 +28,8 @@ export const iconPaths = {
   eyeOff:
     "M3 3l18 18M10.6 6.2A9.6 9.6 0 0 1 12 6c6.4 0 10 6.5 10 6.5a17 17 0 0 1-3.2 3.8M6.6 6.9C3.7 8.7 2 12 2 12s3.6 6.5 10 6.5c1.6 0 3-.4 4.3-1M9.9 9.9a3 3 0 0 0 4.2 4.2",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  sideLeft: "M4 5h16v14H4zM9.5 5v14",
+  sideRight: "M4 5h16v14H4zM14.5 5v14",
 } as const;
 
 export function Icon({

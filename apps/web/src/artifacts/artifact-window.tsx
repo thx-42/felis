@@ -11,12 +11,15 @@ import { cn } from "../lib/cn.ts";
 export function ArtifactWindow({
   title,
   full,
+  chat,
   conversation,
   children,
   onClose,
 }: {
   title: string;
   full: boolean;
+  /** Whether the conversation stands beside it, or is folded away. */
+  chat: boolean;
   conversation: ReactNode;
   children: ReactNode;
   onClose: () => void;
@@ -64,7 +67,12 @@ export function ArtifactWindow({
           !full && "md:rounded-lg md:border md:border-line-2 md:shadow-soft",
         )}
       >
-        <div className="hidden w-[340px] flex-none flex-col border-r border-line lg:flex">
+        <div
+          className={cn(
+            "hidden w-[340px] flex-none flex-col border-r border-line",
+            chat && "lg:flex",
+          )}
+        >
           {conversation}
         </div>
         {children}
