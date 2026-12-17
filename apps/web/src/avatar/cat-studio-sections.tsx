@@ -1,8 +1,10 @@
+import { catPalette } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { CatPreview } from "./cat-avatar.tsx";
-import { catPalette, catPresets, studioOptions } from "./cat-studio-model.ts";
+import { traitValues } from "./cat-labels.ts";
+import { catPresets } from "./cat-studio-model.ts";
 import { PaletteChoices, TraitChoices } from "./cat-studio-options.tsx";
 import type { StudioProps, Tab } from "./cat-studio-types.ts";
 
@@ -13,15 +15,11 @@ function ToneOptions({ props }: { props: StudioProps }) {
       <TraitChoices
         {...props}
         trait="tone"
-        values={studioOptions.tone}
+        values={traitValues.tone}
         columns="wide"
       />
       {["siamese", "black"].includes(props.appearance.tone) ? null : (
-        <TraitChoices
-          {...props}
-          trait="pattern"
-          values={studioOptions.pattern}
-        />
+        <TraitChoices {...props} trait="pattern" values={traitValues.pattern} />
       )}
       {!["black", "siamese", "cream"].includes(props.appearance.tone) && (
         <PaletteChoices
@@ -47,7 +45,7 @@ function FaceOptions({ props }: { props: StudioProps }) {
       <TraitChoices
         {...props}
         trait="mood"
-        values={studioOptions.mood}
+        values={traitValues.mood}
         columns="wide"
       />
       <PaletteChoices
@@ -55,7 +53,7 @@ function FaceOptions({ props }: { props: StudioProps }) {
         trait="eyes"
         label={t("traits.eyes.label")}
         value={props.appearance.eyes}
-        colors={studioOptions.eyes.map((value) => ({
+        colors={traitValues.eyes.map((value) => ({
           label: t(`traits.eyes.values.${value}`),
           value,
         }))}
@@ -84,7 +82,7 @@ function AccessoryOptions({ props }: { props: StudioProps }) {
           </button>
         ))}
       </div>
-      <TraitChoices {...props} trait={part} values={studioOptions[part]} />
+      <TraitChoices {...props} trait={part} values={traitValues[part]} />
       <PaletteChoices
         {...props}
         trait="accent"
@@ -141,7 +139,7 @@ export function Collection({ props }: { props: StudioProps }) {
           key={trait}
           {...props}
           trait={trait}
-          values={studioOptions[trait].slice(1)}
+          values={traitValues[trait].slice(1)}
           columns="wide"
           collection
         />

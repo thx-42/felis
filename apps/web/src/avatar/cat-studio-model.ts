@@ -1,5 +1,4 @@
-import { agentAppearanceSchema, catPalette } from "@felis/shared";
-import { traitValues } from "./cat-labels.ts";
+import { agentAppearanceSchema } from "@felis/shared";
 
 export const catPresets = [
   {
@@ -55,6 +54,3 @@ export const catPresets = [
   name,
   appearance: agentAppearanceSchema.parse(look),
 }));
-
-export const studioOptions = traitValues;
-export { catPalette };
