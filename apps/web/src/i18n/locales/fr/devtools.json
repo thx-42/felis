@@ -1,0 +1,152 @@
+{
+  "title": "Devtools",
+  "close": "Fermer · Échap",
+  "window": "Fenêtre",
+  "exportButton": "Exporter en texte",
+  "loading": "Chargement de la trace…",
+  "empty": "Aucune entrée enregistrée dans ce fil.",
+  "untraced": "Appels au modèle non enregistrés pour {{agents}} (moteur CLI).",
+  "categories": {
+    "system": "Système",
+    "tools": "Définitions d’outils",
+    "context": "Contexte injecté",
+    "messages": "Messages",
+    "results": "Résultats d’outils",
+    "images": "Images"
+  },
+  "pieces": {
+    "memories": "Mémoire de l’agent",
+    "roster": "Membres du salon",
+    "projects": "Projets",
+    "projectThread": "Projet du fil",
+    "computer": "Ordinateur de l’agent",
+    "mcpUnreachable": "Serveurs MCP injoignables",
+    "skills": "Skills disponibles"
+  },
+  "titles": {
+    "system": "Prompt système · {{agent}}",
+    "tools_one": "{{total}} outil déclaré",
+    "tools_many": "{{total}} outils déclarés",
+    "tools_other": "{{total}} outils déclarés",
+    "user": "Message d’un humain",
+    "agent": "Message d’un agent",
+    "response": "Réponse de l’agent",
+    "request": "Requête {{index}} → {{model}}",
+    "think": "Raisonnement",
+    "call": "Appel à {{tool}}",
+    "authAllow": "Autorisé · {{tool}}",
+    "authAsk": "Demandé · {{tool}}",
+    "authDeny": "Refusé · {{tool}}",
+    "result": "{{tool}} · {{status}}",
+    "image": "Image · {{mediaType}}",
+    "error": "Erreur"
+  },
+  "statuses": {
+    "pending": "en attente",
+    "running": "en cours",
+    "done": "terminé",
+    "error": "en échec",
+    "denied": "refusé"
+  },
+  "sources": {
+    "felis": "felis",
+    "model": "modèle",
+    "authorize": "authorize()"
+  },
+  "problems": {
+    "largeResult": "Résultat volumineux : {{tokens}} jetons ajoutés d’un coup.",
+    "nearLimit": "Contexte envoyé au-delà de 90 % de la fenêtre.",
+    "authDenied": "Action refusée par authorize().",
+    "toolError": "L’outil a échoué ou a été refusé.",
+    "error": "Erreur signalée pendant ce tour.",
+    "requestError": "L’appel au modèle a échoué : {{detail}}"
+  },
+  "timeline": {
+    "contextNow": "Contexte maintenant",
+    "contextAt": "Contexte à #{{index}}",
+    "windowLine": "{{tokens}} fenêtre",
+    "compactLine": "90 % résumé auto",
+    "prev": "Entrée précédente",
+    "next": "Entrée suivante",
+    "present": "Revenir au présent",
+    "position": "#{{index}} · {{time}}",
+    "columnTitle": "#{{index}} {{type}} · {{title}}",
+    "totals": {
+      "entries_one": "{{entries}} entrée",
+      "entries_many": "{{entries}} entrées",
+      "entries_other": "{{entries}} entrées",
+      "requests_one": "{{requests}} requête",
+      "requests_many": "{{requests}} requêtes",
+      "requests_other": "{{requests}} requêtes",
+      "tokensSent": "{{tokens}} jetons envoyés au total",
+      "duration": "durée {{duration}}"
+    }
+  },
+  "filters": {
+    "search": "Filtrer",
+    "all": "TOUT",
+    "problems": "Problèmes · {{problems}}"
+  },
+  "list": {
+    "columns": {
+      "type": "Type",
+      "entry": "Entrée",
+      "source": "Source",
+      "tokens": "Jetons",
+      "context": "Contexte",
+      "duration": "Durée",
+      "cascade": "Cascade"
+    },
+    "number": "#",
+    "empty": "Aucune entrée pour ce filtre",
+    "returnTo": "▲ Retour à #{{index}} · les entrées suivantes n’existaient pas encore",
+    "select": "Sélectionner l’entrée #{{index}}"
+  },
+  "detail": {
+    "tabs": {
+      "content": "Contenu",
+      "context": "Contexte à ce moment",
+      "raw": "Brut"
+    },
+    "time": "Heure",
+    "tokens": "Jetons",
+    "inputOutput": "Entrée → sortie",
+    "duration": "Durée",
+    "contextAfter": "Contexte après",
+    "empty": "Aucun contenu pour cette entrée.",
+    "content": "Contenu",
+    "arguments": "Arguments",
+    "decision": "Décision",
+    "data": "Données",
+    "composition": "Ce qui part au modèle · {{tokens}} jetons, dont {{cached}} en cache",
+    "thinkNote": "Le raisonnement n’est pas renvoyé au modèle : il ne compte pas dans la fenêtre.",
+    "alive_one": "Dans la fenêtre à ce moment · {{pieces}} morceau, dans l’ordre d’envoi",
+    "alive_many": "Dans la fenêtre à ce moment · {{pieces}} morceaux, dans l’ordre d’envoi",
+    "alive_other": "Dans la fenêtre à ce moment · {{pieces}} morceaux, dans l’ordre d’envoi",
+    "aliveEmpty": "Rien dans la fenêtre à ce moment."
+  },
+  "export": {
+    "title": "Exporter la conversation",
+    "text": "Texte",
+    "json": "JSON",
+    "all": "Tout",
+    "upTo": "Jusqu’à #{{index}}",
+    "hint": "Contenu complet de chaque entrée. Les secrets n’y sont jamais : seulement leurs références.",
+    "copy": "Copier",
+    "download": "Télécharger .{{format}}",
+    "copied": "Copié dans le presse-papiers",
+    "copyFailed": "Le presse-papiers a refusé l’écriture. Sélectionne le texte et copie-le à la main.",
+    "downloaded": "Téléchargé",
+    "fileTitle": "felis devtools · export",
+    "conversation": "Conversation : {{title}} ({{channel}})",
+    "channelNone": "sans salon",
+    "agent": "Agent : {{agents}} · {{models}} via {{providers}} · fenêtre {{window}} jetons",
+    "version": "felis {{version}} · exporté le {{date}}",
+    "entries": "Entrées : {{count}}",
+    "entriesUpTo": "Entrées : {{count}} (jusqu’à #{{index}})",
+    "secrets": "secrets remplacés par {{vault:…}}",
+    "tokensAdded": "+{{tokens}} tok",
+    "requestTokens": "in {{input}} (cache {{cache}}) / out {{output}}",
+    "context": "ctx {{tokens}} ({{percent}})"
+  }
+}

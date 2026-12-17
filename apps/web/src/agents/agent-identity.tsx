@@ -1,7 +1,7 @@
 import type { AgentDetail } from "@felis/shared";
 import { Trans, useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { MemberMention } from "../avatar/member-mention.tsx";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Button } from "../ui/button.tsx";
@@ -45,12 +45,7 @@ export function AgentIdentity({
   return (
     <header className="relative flex items-end gap-5 px-4 max-md:flex-wrap max-md:gap-y-3 lg:px-0">
       <span className="av av-cat av-xl size-28 flex-none rounded-[30px] shadow-[0_0_0_5px_var(--bg)]">
-        <CatAvatar
-          seed={header.handle}
-          kind="agent"
-          appearance={header.appearance}
-          size={72}
-        />
+        <AgentCat agent={header} size={72} />
       </span>
       <div className="min-w-0 flex-1 pb-1.5">
         <div className="flex flex-wrap items-center gap-x-2.5">

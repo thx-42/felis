@@ -131,6 +131,17 @@ export const updateStateSchema = z.object({
     .nullable(),
 });
 
+/** Whether a Linux AppImage is in the desktop's menu with its icon. */
+export const desktopIntegrationSchema = z.enum([
+  "installed",
+  "missing",
+  /** Missing, and the person closed the banner. */
+  "dismissed",
+  /** Not an AppImage: nothing to install. */
+  "unsupported",
+]);
+
+export type DesktopIntegration = z.infer<typeof desktopIntegrationSchema>;
 export type UpdateState = z.infer<typeof updateStateSchema>;
 export type ChosenFolder = z.infer<typeof chosenFolderSchema>;
 export type MacPermission = z.infer<typeof macPermissionSchema>;
@@ -194,6 +205,12 @@ export type FelisDesktop = {
   setPassword(password: string): Promise<void>;
   /** The password changed in the settings: the app signs in with it now. */
   rememberPassword(password: string): Promise<void>;
+  /** Absent from apps older than the Linux launcher. */
+  desktopIntegration?: () => Promise<DesktopIntegration>;
+  /** Installs the launcher and icon; a system notification says how it went. */
+  installDesktopIntegration?: () => Promise<DesktopIntegration>;
+  /** The person closed the banner: it does not come back. */
+  dismissDesktopIntegration?: () => Promise<DesktopIntegration>;
 };
 
 /** What the Mac knows that the instance does not, for the menu-bar panel. */

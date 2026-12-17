@@ -288,6 +288,7 @@
     "goal": "Un objetivo: el agente trabaja hasta alcanzarlo",
     "usage": "Las cuotas y tokens del agente (solo los ves tú)",
     "stats": "Las cifras de este hilo (solo las ves tú)",
+    "devtools": "Analizar esta conversación: contexto, herramientas, peticiones",
     "clear": "Empezar de cero en una sesión nueva",
     "sessions": "Buscar entre las sesiones",
     "summary": "Resumir esta sesión",

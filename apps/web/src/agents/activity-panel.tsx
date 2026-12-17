@@ -1,6 +1,6 @@
 import type { AgentSummary, Dm, MemberStatus } from "@felis/shared";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat, CatAvatar } from "../avatar/cat-avatar.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { sideHeadingClass } from "../ui/woven.ts";
@@ -31,13 +31,7 @@ function Line({
         className="row w-full p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       >
         <WithStatus status={status}>
-          <CatAvatar
-            seed={agent.handle}
-            kind="agent"
-            appearance={agent.appearance}
-            size={32}
-            writing={status === "working"}
-          />
+          <AgentCat agent={agent} size={32} writing={status === "working"} />
         </WithStatus>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="truncate text-sm font-semibold">{agent.name}</span>

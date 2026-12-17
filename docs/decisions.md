@@ -419,8 +419,9 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   modifications ». Partir sans enregistrer est refusé : la barre tremble et rougit (`useBlocker`
   du routeur ; la fermeture de l'onglet demande aussi confirmation). Les onglets d'un même
   agent gardent le brouillon. Le thème, la photo et les passkeys restent des actions immédiates.
-- **Place** : « Mon chat » devient une page à lui ; le studio montre tous les choix d'un coup,
-  rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
+- **Place** : « Mon chat » devient une page à lui. Depuis la refonte du 16 décembre 2026,
+  les choix sont regroupés par onglet avec un grand aperçu et des vignettes illustrées.
+  Les réglages prennent place à côté de l’aperçu quand la largeur du conteneur le permet.
   Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
   une colonne étroite à droite de chaque onglet).
 
@@ -2889,8 +2890,11 @@ plus simple.
 - **Visages** : le bloc nez + bouche est commun ; les dix expressions (`catMoods`) changent les
   yeux, les sourcils et la forme de la bouche. Les anciennes valeurs (`neutral`, `happy`, `asleep`,
   `surprised`, `wink`, `grumpy`) restent valides ; `laughing`, `sad`, `puzzled`, `focused` sont
-  ajoutées. Les pupilles sont un groupe à part, qui bouge dans l'œil (quart de pixel) quand le chat
-  écrit.
+  ajoutées. Depuis la refonte du 16 décembre 2026, les pupilles et leurs reflets suivent
+  le pointeur à proximité de l’avatar. Le mode minimaliste déplace les yeux entiers.
+- **Compatibilité** : le champ `style` vaut `classic` à la lecture des anciennes apparences.
+  Le style `minimal` utilise le même schéma. Les modifications partielles ne remettent pas
+  le style à sa valeur par défaut. Les profils et les fichiers d’agents existants restent lisibles.
 
 ## D-207 — Branches, pull requests et notes de version
 
@@ -3814,6 +3818,16 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   Les builds sans clé (dont les PR) restent à remplacer à la main.
 - Les publications embarquent les empreintes des images Docker du même build. Sans ces
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
+- Felis utilise le protocole natif de la session (Wayland ou X11). Sous Wayland,
+  l’identifiant `felis` correspond au fichier `felis.desktop` et à son icône persistante.
+- L’AppImage vérifie à chaque lancement qu’elle est installée dans le bureau : entrée
+  visible dans le menu (`~/.local/share/applications/felis.desktop`) et icône `felis` du
+  thème hicolor. Si ce n’est pas le cas, une bannière (comme celle de Docker) propose
+  « Installer » ou de masquer le message (choix gardé dans `desktop-integration.json` du
+  profil de l’app). Le bouton écrit l’entrée et l’icône, remplace un `felis.desktop` sans
+  notre marqueur, rafraîchit les caches du bureau (`update-desktop-database`,
+  `kbuildsycoca6` ou `kbuildsycoca5`) puis une notification système dit si c’est fait.
+  Une entrée déjà installée par Felis suit l’AppImage déplacée sans rien demander.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64
   pour les PR du bureau et les publications. Pour le construire sous Linux avec Node 26,
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
@@ -3882,7 +3896,7 @@ local, captures, mesures au pixel. Deux réponses :
 - le guide de design demande de publier dès que les fichiers sont écrits, sans chantier autour
   (ni image fabriquée par script, ni serveur local, ni captures), puis de relire une fois.
 
-## D-276 — Un design se fait sans détour ni bavardage (2026-12-17)
+## D-277 — Un design se fait sans détour ni bavardage (2026-12-17)
 
 Essai de Teo : « une landing page Felis » avec sa DA, 21 minutes, aucun résultat. Relevé du tour :
 4 minutes de réflexion, puis 10 minutes de terminal pour télécharger Geist, la réduire avec un
@@ -3904,3 +3918,78 @@ silence ; et l'erreur affichée sous chacun des six messages du tour.
 - **L'arrêt d'un tour s'affiche une fois**, sous son dernier message.
 - **Largeur de la conversation** réglable sur la page d'un artefact (bord glissé, flèches, double-
   clic pour revenir à 380 px), gardée dans le navigateur.
+
+## Identité de Felis dans le studio de chats (complément à D-206)
+
+Le logo, le lanceur et les écrans web reprennent le chat noir classique et souriant
+de D-206, dessiné par le studio. Les icônes conservent les fonds tramés jour et nuit.
+Le logo cadre le haut du visage avec les yeux jaune ambré d’origine (#ffb347).
+Le lanceur et les écrans web montrent le visage entier. Les icônes de la barre des
+menus reprennent sa silhouette en monochrome et gardent les trois états (repos,
+activité, question). Le lanceur dessine directement le chat du studio. Lors d’une
+retouche de ce chat, régénérer aussi les exports SVG, PNG et ICNS.
+
+### Rendu commun des chats
+
+Le dessin et l’ordre des calques sont définis dans `apps/web/src/avatar/cat.ts`.
+Les écrans utilisent `<AgentCat agent={agent} />` pour un agent, `MemberAvatar` pour
+respecter la photo d’un membre, `FelisCat` pour Felis et `CatPreview` pour une
+vignette fixe. `CatAvatar` reste disponible pour les apparences en cours d’édition.
+Le canevas du bureau utilise les mêmes tracés, accessoires compris.
+
+Après une retouche du dessin, lancer `pnpm icons` avec Chromium de Playwright installé.
+La commande reprend la trame du favicon et applique le cadrage du logo au dessin
+commun. Elle génère les SVG, les PNG et les états monochromes de la barre des menus.
+Sur macOS elle recrée aussi les deux ICNS avec `iconutil` et le masque du Dock.
+Playwright, déjà utilisé dans le dépôt, est aussi déclaré en développement côté web
+pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
+
+## D-259 — Réinitialiser une instance nightly (2026-12-16)
+
+- Sur une version nightly, l’administrateur voit sous le bouton de mise à jour « Réinitialiser
+  l’instance ». Un dialogue dit clairement ce qui est effacé ; le bouton final reste bloqué
+  5 secondes. Une version stable n’a ni le bouton ni la route.
+- `POST /api/instance/reset` (administrateur, corps `{ "confirm": "reset" }`, 202) supprime
+  d’abord, par les spawners, les ordinateurs des agents et les projets (conteneurs et volumes
+  sont hors du dossier de données), puis :
+  - **Docker** : dépose `reset.requested` dans le dossier de données et s’arrête ; Docker le
+    relance, et au démarrage, avant d’ouvrir quoi que ce soit, le dossier est vidé (le marqueur
+    en dernier, pour qu’un vidage interrompu reprenne). Le jeton du spawner et `FELIS_VAULT_KEY`
+    sont hors du dossier : ils restent.
+  - **App de bureau** : le serveur le demande à l’app (`{ ask: "reset" }` sur le port parent).
+    L’app quitte l’instance sans la contacter, arrête le serveur et le spawner, efface `data/`,
+    le compte local, le jeton d’installation et le lien de cet ordinateur, puis revient à l’écran
+    du premier lancement. Le serveur téléchargé et le port restent.
+- Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
+  réinitialisation.
+
+## D-276 — Devtools de conversation, nightly seulement (2026-12-17)
+
+- Sur une nightly, l’administrateur de l’instance tape `/devtools` dans une conversation : une
+  grande fenêtre façon onglet Network montre tout ce qui s’y est passé (maquette
+  `docs/maquettes/devtools.html`, validée par Teo). Ni la commande, ni l’enregistrement, ni la
+  route n’existent sur une version stable ; pas de version téléphone.
+- **Types d’entrées** : `SYSTEM` (instructions), `TOOLS` (outils proposés), `CONTEXT` (ce que
+  felis ajoute : mémoires, membres, projets, ordinateur, MCP injoignables, skills), `USER`,
+  `AGENT` (message d’agent hors run), `RESPONSE`, `REQUEST` (un appel au modèle), `THINK`,
+  `CALL`, `AUTH` (décision d’`authorize()`), `RESULT`, `IMAGE`, `ERROR`. `COMPACT` viendra avec
+  la compaction, qui n’existe pas encore.
+- **Enregistrement** : chaque appel au modèle d’un run à clé d’API (`streamStep`) écrit une ligne
+  `devtools_step` (horaires, jetons du fournisseur dont cache et raisonnement, raison de fin,
+  erreur, raisonnement) ; les instructions, la liste des outils, les pièces de contexte et chaque
+  message envoyé ou reçu vont dans `devtools_blob`, adressé par son sha256 : un message renvoyé à
+  chaque étape n’est stocké qu’une fois. Les images n’y sont gardées que par leur taille. Un échec
+  d’enregistrement est journalisé et n’arrête jamais le run. Les runs des moteurs CLI (Claude
+  Code, Codex) n’ont pas d’appels enregistrés : la fenêtre le dit.
+- **Jetons par catégorie** : estimés (caractères / 4, 1 600 par image), puis ramenés au total
+  donné par le fournisseur quand il le donne. La taille de la fenêtre de contexte n’étant connue
+  nulle part dans felis, elle se règle dans la fenêtre devtools (128k par défaut, mémorisée par
+  modèle dans le navigateur).
+- **Route** : `GET /api/devtools/threads/:threadId` (administrateur de l’instance), montée
+  seulement sur une nightly ; contrat `devtoolsTraceSchema` dans `@felis/shared`. L’export texte
+  et JSON se fait dans le navigateur, depuis la même trace.
+- Supprimer un fil supprime ses étapes avec ses runs ; les blobs qu’aucune étape n’utilise plus
+  sont effacés au démarrage d’une nightly (`pruneDevtoolsBlobs`), avant tout appel au modèle :
+  pas de nettoyage pendant qu’une étape s’enregistre.
+- Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
+  thème clair comme en sombre (passés par `style` dans le SVG de la trame).

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { app, safeStorage } from "electron";
+import { app, Menu, safeStorage } from "electron";
 import { setUpI18n } from "../i18n.ts";
 import type { Actions } from "./actions.ts";
 import { installAppMenu } from "./app-menu.ts";
@@ -11,8 +11,12 @@ import { PermissionGuide } from "./host/permission-guide.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
+import { linuxDisplay } from "./linux-desktop.ts";
+import { installLinuxIntegration } from "./linux-integration.ts";
 import { localSession } from "./local-account.ts";
+import { isOwnInstance } from "./local-origin.ts";
 import { installLocalPassword } from "./local-password.ts";
+import { installLocalReset } from "./local-reset.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
 import { setOpenAtLogin } from "./login.ts";
@@ -27,6 +31,14 @@ import { VoiceController } from "./voice-controller.ts";
 
 /** One app at a time: a second launch brings the first one forward. */
 if (!app.requestSingleInstanceLock()) app.quit();
+
+if (process.platform === "linux") {
+  const display = linuxDisplay(process.env);
+  if (display && !app.commandLine.hasSwitch("ozone-platform"))
+    app.commandLine.appendSwitch("ozone-platform", display);
+  app.commandLine.appendSwitch("class", "felis");
+  Menu.setApplicationMenu(null);
+}
 
 const macOS = process.platform === "darwin";
 let quitting = false;
@@ -65,6 +77,7 @@ function installDesktopFeatures(
     isVisible: () => view.window.isVisible(),
   });
   installLocalPassword(page, () => shell.signed, local, cipher);
+  installLinuxIntegration(page, () => shell.signed);
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
     localShown = false;
@@ -149,7 +162,7 @@ async function resume({
     return;
   }
   // This Mac's own instance runs only while the app does: start it first.
-  if (current.origin === (await localOrigin())) {
+  if (await isOwnInstance(current.origin, await localOrigin())) {
     const origin = await local.start();
     if (origin !== current.origin) {
       await store.signOut(current.origin);
@@ -159,6 +172,21 @@ async function resume({
   }
   await works?.();
   await shell.open(current.origin, current.token);
+}
+
+/** The remembered address and the open page move with the local server. */
+async function followLocal(
+  store: InstanceStore,
+  shell: InstanceShell,
+  previous: string,
+  origin: string,
+): Promise<void> {
+  const current = await store.current();
+  if (current?.origin !== previous) return;
+  await store.signOut(previous);
+  await store.signIn(origin, current.token);
+  if (shell.signed?.origin === previous)
+    await shell.open(origin, current.token);
 }
 
 function windowActions(
@@ -243,8 +271,12 @@ async function start(): Promise<void> {
   });
 
   const actions = windowActions(view, shell, launcher);
-  installAppMenu(actions);
-  if (process.platform === "linux") view.window.setMenu(null);
+  installLocalReset({ local, shell, launcher, view, isLocal });
+  local.onMoved = (previous, origin) =>
+    void followLocal(store, shell, previous, origin).catch((err: unknown) =>
+      logger.error({ err }, "could not follow the local server's new port"),
+    );
+  view.popup = installAppMenu(actions);
   const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
   const panel = installPanel({ actions, shell, ...mac });
   mac.onInstance(() => panel.forget());

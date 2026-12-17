@@ -13,7 +13,7 @@ import { AppError } from "../errors.ts";
  * A provider that stops sending would hold the run, and its computer, for
  * ever: the step fails instead (reasoning counts as output). Some gateways
  * send a tool call's arguments in one piece: writing a large file is silent
- * for minutes (D-276).
+ * for minutes (D-277).
  */
 export const modelTimeout = { firstChunkMs: 180_000, chunkMs: 300_000 };
 export type ModelTimeout = typeof modelTimeout;

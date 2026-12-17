@@ -36,6 +36,7 @@ export type SuggestSource = {
   projects?: readonly NamedProject[] | undefined;
   /** The library's notes, offered after the projects (D-180). */
   notes?: readonly NoteSummary[] | undefined;
+  devtools?: boolean | undefined;
 };
 
 type Item = {
@@ -103,6 +104,7 @@ function itemsFor(
   if (trigger.char === "/") {
     return commands
       .filter((command) => command.startsWith(query.toLowerCase()))
+      .filter((name) => name !== "devtools" || source.devtools === true)
       .map((name) => ({
         key: name,
         token: `/${name}`,

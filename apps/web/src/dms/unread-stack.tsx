@@ -1,7 +1,7 @@
 import type { AgentSummary, Dm } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { UnreadBadge } from "./unread-badge.tsx";
 
 export type UnreadAgentEntry = {
@@ -62,12 +62,7 @@ export function UnreadStack({
               className="block rounded-full ring-2 ring-transparent hover:ring-accent focus-visible:outline-none focus-visible:ring-accent"
             >
               <span className="grid size-[var(--touch)] place-items-center rounded-full border border-line bg-surface">
-                <CatAvatar
-                  seed={entry.agent.handle}
-                  kind="agent"
-                  appearance={entry.agent.appearance}
-                  size={32}
-                />
+                <AgentCat agent={entry.agent} size={32} />
               </span>
               <span className="absolute -right-1 -top-1">
                 <UnreadBadge count={entry.unread} />

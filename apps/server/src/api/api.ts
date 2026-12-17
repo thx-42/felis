@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
 import type { McpAccess } from "../mcp/agent-access.ts";
@@ -37,12 +38,14 @@ import { chatRoutes, questionRoutes, threadProjectRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
+import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
+import { instanceResetRoutes } from "./instance-reset.ts";
 import { libraryRoutes } from "./library.ts";
 import { limitRoutes } from "./limits.ts";
 import { machinePairingRoutes } from "./machine-pairing-routes.ts";
@@ -113,6 +116,10 @@ export type ApiDeps = {
   preview?: Preview | undefined;
   /** felis's own updates (D-237). */
   updates?: Updates | undefined;
+  /** Erasing the whole instance: nightlies only. */
+  reset?: InstanceReset | undefined;
+  /** A nightly's version: it alone serves the devtools (D-276). */
+  devtools?: { version: string } | undefined;
 };
 
 /** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
@@ -144,12 +151,14 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs));
 
-/** Pairing and updates: only for a server that can do them (D-174, D-237). */
+/** Pairing, updates and reset: only for a server that can do them (D-174, D-237). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates }: ApiDeps,
+  { db, pairing, updates, reset, devtools }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
+  if (reset) routes.route("/", instanceResetRoutes(db, reset));
+  if (devtools) routes.route("/", devtoolsRoutes(db, devtools.version));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   return routes;
 }

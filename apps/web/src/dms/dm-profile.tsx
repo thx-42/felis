@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { DiscardButton } from "../birth/discard-button.tsx";
 import { useComputer } from "../computer/queries.ts";
@@ -22,12 +22,7 @@ function Identity({ agent }: { agent: AgentSummary }) {
   return (
     <div className="flex flex-col items-center gap-1 text-center">
       <WithStatus status={status}>
-        <CatAvatar
-          seed={agent.handle}
-          kind="agent"
-          appearance={agent.appearance}
-          size={80}
-        />
+        <AgentCat agent={agent} size={80} />
       </WithStatus>
       <h2 className="flex items-center gap-1.5 text-lg font-bold">
         {agent.name}

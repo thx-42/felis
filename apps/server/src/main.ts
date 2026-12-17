@@ -10,10 +10,12 @@ import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
 import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
+import { nightlyDevtools } from "./devtools/nightly.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
+import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
 import { createLogger } from "./logger.ts";
@@ -60,6 +62,7 @@ try {
   const { mcpRegistryUrl } = env;
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
+  await resetIfAsked(dataDir, logger);
   const secret = (
     await loadOrCreateKeyFile(join(dataDir, "auth.secret"))
   ).toString("base64");
@@ -153,7 +156,9 @@ try {
     link: spawner?.links.of("local"),
     logger,
   });
+  const devtools = nightlyDevtools(env.version, db, logger);
   const runs = createRunService({
+    devtools: devtools.recorder,
     held: hold.held,
     namesSessions: true,
     onTurn: notices.onTurn,
@@ -208,11 +213,6 @@ try {
       if (due.kind === "workflow") await workflows.onDue(due);
       else void wakes.onDue(due);
     },
-    onMissed: (due) =>
-      logger.warn(
-        { scheduleId: due.id, kind: due.kind },
-        "Scheduled task missed while the server was down: not replayed",
-      ),
     heartbeatOf: heartbeatReader(db, logger),
     held: hold.held,
   }).start();
@@ -258,6 +258,8 @@ try {
           artifactKey,
           preview: spawner?.preview,
           updates,
+          reset: nightlyReset(env, { db, logger, links: spawner?.links }),
+          devtools: devtools.api,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

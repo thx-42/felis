@@ -60,7 +60,7 @@ function toolItem(
 
 /**
  * Entering creation mode only hands the agent its rules: nothing to show,
- * unless it failed (D-276).
+ * unless it failed (D-277).
  */
 const shown = (call: ToolCall) =>
   call.toolName !== "begin_artifact" || call.status === "error";
