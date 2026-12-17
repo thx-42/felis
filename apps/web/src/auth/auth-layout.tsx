@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { FelisCat } from "../avatar/felis-cat.tsx";
 import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { Card } from "../ui/card.tsx";
 
@@ -21,7 +21,7 @@ export function AuthBrand() {
   const { t } = useTranslation("common");
   return (
     <div className="flex items-center justify-center gap-2.5">
-      <CatAvatar seed="felis" kind="human" size={30} />
+      <FelisCat size={30} />
       <span className="text-xl font-semibold tracking-tight">{t("brand")}</span>
     </div>
   );

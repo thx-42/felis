@@ -75,7 +75,11 @@
         "top_hat": "Top hat",
         "crown": "Crown",
         "headband": "Headband",
-        "flower": "Flower"
+        "flower": "Flower",
+        "beanie": "Beanie",
+        "beret": "Beret",
+        "halo": "Halo",
+        "cap": "Cap"
       }
     },
     "face": {
@@ -84,7 +88,10 @@
         "none": "Nothing",
         "glasses": "Glasses",
         "sunglasses": "Sunglasses",
-        "monocle": "Monocle"
+        "monocle": "Monocle",
+        "hearts": "Hearts",
+        "headset": "Headset",
+        "eyepatch": "Eye patch"
       }
     },
     "neck": {
@@ -92,8 +99,33 @@
       "values": {
         "none": "Nothing",
         "bowtie": "Bow tie",
-        "collar": "Collar"
+        "collar": "Collar",
+        "scarf": "Scarf",
+        "bandana": "Bandana",
+        "tie": "Tie"
       }
     }
+  },
+  "studio": {
+    "title": "My cat",
+    "collection": "Collection",
+    "undo": "Undo",
+    "presets": "Presets",
+    "coatColor": "Coat colour",
+    "back": "Back",
+    "preset": {
+      "biscuit": "Biscuit",
+      "midnight": "Midnight",
+      "mocha": "Mocha",
+      "mist": "Mist",
+      "lilac": "Lilac",
+      "mint": "Mint"
+    },
+    "new": "New",
+    "size": "{{size}} px"
+  },
+  "style": {
+    "classic": "Classic",
+    "minimal": "Minimal"
   }
 }

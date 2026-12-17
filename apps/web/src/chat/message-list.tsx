@@ -45,6 +45,7 @@ const MessageRow = memo(function MessageRow({
   message,
   member,
   run,
+  ending,
   retryable,
   onRetry,
   cards,
@@ -53,6 +54,8 @@ const MessageRow = memo(function MessageRow({
   message: Message;
   member: SidebarMember | undefined;
   run: Run | undefined;
+  /** The last message of its turn: the one that says how the turn ended. */
+  ending: boolean;
   retryable: boolean;
   onRetry: Retry;
   cards: CardActions;
@@ -103,7 +106,7 @@ const MessageRow = memo(function MessageRow({
               }}
             />
           ) : null}
-          {run === undefined ? null : (
+          {run === undefined || !ending ? null : (
             <RunNotice
               run={run}
               retryable={retryable}
@@ -152,6 +155,10 @@ function threadItems(
   const covered = new Set(messages.map((message) => message.runId));
   // Only the latest turn of the thread can be run again.
   const latest = runs.at(-1)?.id;
+  // A turn that wrote several messages says once, under the last, why it stopped.
+  const lastOfRun = new Map(
+    messages.map((message) => [message.runId, message.id]),
+  );
   // A resumed run already has messages: its new text still shows live.
   const pending = runs.filter((run) =>
     run.status === "running"
@@ -170,6 +177,7 @@ function threadItems(
           message={message}
           member={membersById.get(message.authorMemberId)}
           run={message.runId === null ? undefined : runsById.get(message.runId)}
+          ending={lastOfRun.get(message.runId) === message.id}
           retryable={message.runId === latest}
           onRetry={onRetry}
           cards={cards}

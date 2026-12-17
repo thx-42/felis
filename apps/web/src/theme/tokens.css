@@ -35,6 +35,17 @@
   --warn: light-dark(#b45309, #fbbf24);
   --danger: light-dark(#dc2626, #f87171);
 
+  /* Devtools context categories and entry types (D-276). */
+  --c-system: light-dark(#52525b, #9a9aa3);
+  --c-tools: light-dark(#0f766e, #5eead4);
+  --c-context: light-dark(#7c3aed, #c4a5ff);
+  --c-messages: light-dark(#3a52d4, #7b93ff);
+  --c-results: light-dark(#b45309, #fbbf24);
+  --c-images: light-dark(#be185d, #f472b6);
+  --c-agent: light-dark(#0369a1, #38bdf8);
+  --c-response: light-dark(#4338ca, #b7c4ff);
+  --c-call: light-dark(#a16207, #fcd34d);
+
   /* Workspace hue: set --ws on any element (style="--ws: #34d399"). */
   --ws: var(--accent);
 

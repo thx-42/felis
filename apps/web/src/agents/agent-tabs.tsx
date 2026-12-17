@@ -1,7 +1,7 @@
 import { z } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgent } from "./queries.ts";
 
@@ -67,14 +67,7 @@ export function AgentSettingsSidebar({
       className="flex flex-col bg-panel"
     >
       <header className="flex items-center gap-2 border-b border-line p-4">
-        {header === undefined ? null : (
-          <CatAvatar
-            seed={header.handle}
-            kind="agent"
-            appearance={header.appearance}
-            size={32}
-          />
-        )}
+        {header === undefined ? null : <AgentCat agent={header} size={32} />}
         <div className="min-w-0">
           <h2 className="h2 truncate">
             {header?.name ?? t("tabs.agentFallback")}

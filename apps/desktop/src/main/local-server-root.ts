@@ -1,4 +1,5 @@
 import { join } from "node:path";
+import { developmentVersion } from "@felis/shared";
 import { app } from "electron";
 import type { LocalFiles } from "./local-files.ts";
 import {
@@ -39,7 +40,7 @@ export function serverEnv(
     FELIS_WEB_DIR: paths.web,
     FELIS_NODE_BUNDLE: paths.nodeBundle,
     FELIS_SETUP_TOKEN_FILE: files.setupToken,
-    FELIS_VERSION: app.getVersion(),
+    FELIS_VERSION: app.isPackaged ? app.getVersion() : developmentVersion,
     FELIS_UPDATED_BY: updatedBy,
     // Machines and their pairing: this Mac links itself through them (D-202).
     FELIS_SPAWNER_TOKEN_FILE: join(files.data, "spawner.token"),

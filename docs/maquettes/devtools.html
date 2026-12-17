@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : devtools</title>
+<meta name="claude:search" content="Maquette interactive des devtools de conversation de felis (nightly seulement) : commande /devtools, fenêtre façon onglet Network de Chromium, trame du remplissage de la fenêtre de contexte par catégorie, liste des entrées typées (USER, CONTEXT, CALL, RESULT, COMPACT…), retour en arrière, détail d'une entrée, export en texte. Données d'exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0}
+html,body{height:100%}
+body{overflow:hidden;display:flex;flex-direction:column}
+p{margin:0}
+button{cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:root{
+  --c-system:#9a9aa3;--c-tools:#5eead4;--c-context:#c4a5ff;--c-messages:#7b93ff;--c-results:#fbbf24;--c-images:#f472b6;
+}
+/* barre de la maquette */
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+#app{flex:1;min-height:0;display:flex;position:relative;background:var(--bg)}
+/* fond : le chat */
+.rail{width:68px;flex:none;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--panel);border-right:1px solid var(--line)}
+.tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:var(--ink-2);background:var(--raised);font-weight:600}
+.side{width:240px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:14px 8px;display:flex;flex-direction:column;gap:2px}
+.side .overline{padding:12px 10px 4px}
+.chat{flex:1;display:flex;flex-direction:column;min-height:0}
+.top{height:52px;flex:none;display:flex;align-items:center;gap:10px;padding:0 20px;border-bottom:1px solid var(--line)}
+.msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:12px;max-width:760px;width:100%;margin:0 auto}
+.msg .av{width:34px;height:34px}
+.comp-wrap{position:relative;max-width:760px;width:calc(100% - 40px);margin:0 auto 18px}
+.comp{height:50px;display:flex;align-items:center;gap:8px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:0 16px;font-family:var(--mono);font-size:14px}
+.caret{width:1px;height:18px;background:var(--ink);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+.slash{position:absolute;left:0;right:0;bottom:58px;padding:6px}
+.slash .row{cursor:pointer;gap:10px}
+.slash .row .mono{color:var(--ink)}
+/* la fenêtre devtools */
+.scrim{position:absolute;inset:0;z-index:10;background:rgb(5 5 7/.62);backdrop-filter:blur(3px);display:grid;place-items:center;padding:2.5vh 2.5vw}
+.dt{width:100%;height:100%;display:grid;grid-template-rows:auto auto auto 1fr;background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:0 30px 90px rgb(0 0 0/.7);overflow:hidden}
+.dt-head{position:relative;overflow:hidden;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)}
+.dt-head>.fade{--fade:#5b74f0}
+.dt-head>*:not(.fade){position:relative}
+.dt-head .ttl{font-weight:600;letter-spacing:-.01em}
+.sep{width:1px;height:18px;background:var(--line-2);flex:none}
+.grow{flex:1}
+.nightly{font:500 10px/1 var(--mono);letter-spacing:.06em;color:#b7c4ff;border:1px solid rgb(123 147 255/.35);border-radius:4px;padding:4px 5px}
+/* trame */
+.tl{display:grid;grid-template-columns:232px 1fr;border-bottom:1px solid var(--line);background:var(--bg)}
+.legend{padding:12px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.legend .big{font-size:26px;line-height:1.1}
+.legend .big small{font-size:13px;color:var(--ink-3);font-weight:500;letter-spacing:0}
+.lg{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2)}
+.sw{width:10px;height:10px;border-radius:3px}
+.lg .num{color:var(--ink);font-weight:500}
+.chart{position:relative;padding:12px 16px 8px 12px;display:flex;flex-direction:column;gap:6px}
+.plot{position:relative;height:118px}
+.plot svg{position:absolute;inset:0;width:100%;height:100%}
+.plot .ylab{position:absolute;right:4px;font:500 10.5px var(--mono);color:var(--ink-3);transform:translateY(-110%)}
+.hit{position:absolute;inset:0;display:flex}
+.hit>button{flex:1;border:0;background:transparent;padding:0}
+.hit>button:hover{background:rgb(255 255 255/.04)}
+.head{position:absolute;top:-4px;bottom:-30px;width:2px;margin-left:-1px;background:#fff;pointer-events:none;box-shadow:0 0 0 3px rgb(255 255 255/.08)}
+.head::before{content:"";position:absolute;top:-2px;left:-4px;border:5px solid transparent;border-top:6px solid #fff}
+.future{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(135deg,rgb(11 11 13/.72) 0 6px,rgb(11 11 13/.55) 6px 12px);pointer-events:none}
+.lane{position:relative;height:14px}
+.lane>i{position:absolute;top:3px;width:6px;height:8px;margin-left:-3px;border-radius:2px}
+.tl-foot{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3)}
+/* barre d'outils */
+.bar2{display:flex;align-items:center;gap:6px;padding:7px 12px;border-bottom:1px solid var(--line);overflow-x:auto}
+.search{height:28px;width:200px;flex:none;display:flex;align-items:center;gap:6px;padding:0 9px;border-radius:var(--r-xs);border:1px solid var(--line-2);background:var(--raised);color:var(--ink-3);font-size:13px}
+.search input{border:0;background:none;outline:none;width:100%;color:var(--ink)}
+.fchip{height:24px;padding:0 8px;border-radius:5px;border:1px solid transparent;background:none;color:var(--ink-3);font:500 10.5px/1 var(--mono);letter-spacing:.04em;flex:none}
+.fchip:hover{background:var(--hover);color:var(--ink-2)}
+.fchip.on{background:var(--hover);color:var(--ink);border-color:var(--line-2)}
+.stats{margin-left:auto;display:flex;gap:14px;font-size:12px;color:var(--ink-3);white-space:nowrap;padding-left:12px}
+.stats b{color:var(--ink-2);font-weight:500}
+/* corps : liste + détail */
+.body{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);min-height:0}
+.body.nodetail{grid-template-columns:1fr}
+.list{overflow:auto;min-height:0;border-right:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+th{position:sticky;top:0;z-index:1;background:var(--panel);text-align:left;font-weight:500;color:var(--ink-3);font-size:11.5px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:0 8px;height:30px;border-bottom:1px solid rgb(37 37 42/.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+tr.e{cursor:pointer}
+tr.e:hover td{background:rgb(255 255 255/.025)}
+tr.e.sel td{background:var(--hover);color:var(--ink)}
+tr.e.later td{opacity:.32}
+tr.e td.n{font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+td.t{color:var(--ink)}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+td .mono{font-size:11.5px}
+.bdg{display:inline-flex;justify-content:center;width:68px;font:500 10px/1 var(--mono);letter-spacing:.05em;padding:4px 0;border-radius:4px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.flag{display:inline-block;width:7px;height:7px;border-radius:99px;margin-right:7px;vertical-align:1px}
+.flag.warn{background:var(--warn)}.flag.err{background:var(--danger)}
+.wf{position:relative;height:30px}
+.wf>i{position:absolute;top:12px;height:6px;border-radius:2px;min-width:2px}
+.gauge-mini{display:inline-block;width:34px;height:5px;border-radius:9px;background:#26262b;vertical-align:middle;margin-right:6px;overflow:hidden}
+.gauge-mini>i{display:block;height:100%;border-radius:9px}
+tr.mark td{height:26px;color:var(--ink-3);font-size:11.5px;text-align:center;background:repeating-linear-gradient(135deg,transparent 0 6px,rgb(255 255 255/.02) 6px 12px)}
+/* détail */
+.det{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.det-h{display:flex;align-items:center;gap:10px;padding:12px 12px 0 16px}
+.det-h .t{font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:2px;padding:8px 12px 0 12px;border-bottom:1px solid var(--line)}
+.tab{height:32px;padding:0 10px;border:0;background:none;color:var(--ink-3);font-weight:500;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.det-b{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.det-b>*{flex:none}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.meta>div{background:var(--surface);padding:9px 11px;display:flex;flex-direction:column;gap:2px}
+.meta .overline{font-size:11px}
+.meta .num{font-size:15px}
+pre{margin:0;font:12.5px/1.55 var(--mono);color:var(--ink-2);background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;white-space:pre-wrap;word-break:break-word}
+pre .k{color:#b7c4ff}pre .s{color:#a5e8c5}pre .d{color:var(--ink-3)}
+.note{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:var(--r);border:1px solid var(--line-2);background:var(--surface);font-size:13px;color:var(--ink-2)}
+.note.err{border-color:rgb(248 113 113/.4);background:rgb(248 113 113/.07)}
+.note.warn{border-color:rgb(251 191 36/.35);background:rgb(251 191 36/.06)}
+.note b{color:var(--ink);font-weight:600}
+.note .ic{margin-top:1px}
+.note.err .ic{color:var(--danger)}.note.warn .ic{color:var(--warn)}
+.lost{font:12.5px/1.55 var(--mono);color:#fca5a5;text-decoration:line-through;text-decoration-color:rgb(248 113 113/.6)}
+.stack{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#26262b}
+.stack>i{height:100%}
+.pieces{display:flex;flex-direction:column}
+.pieces .row{min-height:32px;padding:4px 8px;font-size:12.5px;cursor:pointer}
+.pieces .row .bdg{width:62px}
+.pieces .row .num{margin-left:auto;color:var(--ink-2);font-weight:500}
+.sub{font-size:12px;color:var(--ink-3)}
+/* export */
+.exp{position:absolute;inset:0;z-index:20;background:rgb(5 5 7/.55);display:grid;place-items:center;padding:4vh 4vw}
+.exp-box{width:min(920px,100%);height:100%;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:var(--shadow-pop);overflow:hidden}
+.exp-h{display:flex;align-items:center;gap:10px;padding:14px 14px 14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.exp pre{flex:1;overflow:auto;border:0;border-radius:0;background:var(--bg);font-size:12px;white-space:pre}
+.exp-f{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 18px;border-top:1px solid var(--line)}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;background:#fff;color:#0b0b0d;font-weight:500;padding:8px 14px;border-radius:var(--r-sm);font-size:13px}
+@media (max-width:900px){.tl{grid-template-columns:1fr}.legend{display:none}.body{grid-template-columns:1fr}.list{display:var(--list-d,block)}.col-wf,.col-src{display:none}}
+</style>
+</head>
+<body>
+<div class="mock">
+  <span>Maquette · nightly seulement</span>
+  <div class="seg" id="steps">
+    <button data-s="cmd">1 · /devtools</button>
+    <button data-s="open" class="on">2 · Devtools</button>
+    <button data-s="rewind">3 · Retour sur le résumé</button>
+    <button data-s="export">4 · Export texte</button>
+  </div>
+  <span>Clique une colonne de la trame ou une ligne pour revenir à ce moment · <span class="kbd">←</span> <span class="kbd">→</span> pour avancer pas à pas</span>
+</div>
+<div id="app"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ico = (d) => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const I = {
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  txt: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+  dl: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  warn: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>',
+  bug: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 6V3M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>',
+  prev: '<path d="m15 18-6-6 6-6"/>', next: '<path d="m9 18 6-6-6-6"/>',
+  end: '<path d="m7 18 6-6-6-6M17 6v12"/>',
+};
+
+/* ---------- catégories de la fenêtre de contexte ---------- */
+const CATS = [
+  ["system", "Système"], ["tools", "Définitions d'outils"], ["context", "Contexte injecté"],
+  ["messages", "Messages"], ["results", "Résultats d'outils"], ["images", "Images"],
+];
+const WINDOW = 128000, COMPACT_AT = 0.9;
+
+/* ---------- types d'entrées ---------- */
+const TYPES = {
+  SYSTEM:   { c: "var(--c-system)",   cat: "system",   d: "Prompt système envoyé au modèle" },
+  TOOLS:    { c: "var(--c-tools)",    cat: "tools",    d: "Schémas des outils proposés au modèle" },
+  CONTEXT:  { c: "var(--c-context)",  cat: "context",  d: "Ce que felis ajoute : mémoire, skills, note du salon, pièces jointes" },
+  USER:     { c: "var(--c-messages)", cat: "messages", d: "Message d'un humain" },
+  AGENT:    { c: "#38bdf8",           cat: "messages", d: "Message d'un autre agent du salon" },
+  REQUEST:  { c: "#ededef",           cat: null,       d: "Un appel au modèle : ce qui part, ce qui revient" },
+  THINK:    { c: "#85858e",           cat: null,       d: "Raisonnement du modèle (non renvoyé ensuite)" },
+  RESPONSE: { c: "#b7c4ff",           cat: "messages", d: "Texte écrit par l'agent" },
+  CALL:     { c: "#fcd34d",           cat: "messages", d: "Appel d'outil demandé par le modèle" },
+  AUTH:     { c: "var(--ok)",         cat: null,       d: "Décision d'authorize()" },
+  RESULT:   { c: "var(--c-results)",  cat: "results",  d: "Ce que l'outil a renvoyé" },
+  IMAGE:    { c: "var(--c-images)",   cat: "images",   d: "Image envoyée au modèle" },
+  COMPACT:  { c: "#e9d5ff",           cat: null,       d: "Résumé automatique quand la fenêtre est presque pleine" },
+  ERROR:    { c: "var(--danger)",     cat: null,       d: "Erreur : outil, fournisseur, délai dépassé" },
+};
+
+/* ---------- la conversation d'exemple ---------- */
+const E = [
+  { t: "14:01:00.012", type: "SYSTEM", title: "Prompt système · Minou", src: "felis", tok: 3120,
+    body: "Tu es Minou, agent du workspace « Atelier ». Tu réponds en français.\nTu agis seulement par tes outils ; chaque action passe par une autorisation.\nSalon : #dev. Membres : @teo (humain, admin), @pixel (agent).\n…" },
+  { t: "14:01:00.013", type: "TOOLS", title: "18 outils déclarés", src: "felis", tok: 9840,
+    body: "web_search · web_fetch · shell · read_file · write_file · apply_patch\ngit_status · git_diff · git_commit · git_push · screenshot · click · type\nmemory_read · memory_write · use_skill · ask_member · post_card", raw: { tools: 18, biggest: { name: "apply_patch", tokens: 1430 } } },
+  { t: "14:01:00.014", type: "CONTEXT", title: "Mémoire de l'agent · 6 notes", src: "mémoire", tok: 2080,
+    body: "- Le dépôt felis est dans /work/felis (ordinateur « atelier »).\n- Teo préfère être corrigé qu'approuvé.\n- La CI publie une nightly à chaque push sur dev.\n…" },
+  { t: "14:01:00.014", type: "CONTEXT", title: "Skills disponibles · 4", src: "skills", tok: 1410, body: "review-pr · release-notes · debug-ci · i18n-check" },
+  { t: "14:01:00.015", type: "CONTEXT", title: "Note du salon #dev", src: "felis", tok: 610, body: "Conversation « Build nightly cassé », ouverte par @teo. 3 membres. Fuseau Europe/Paris." },
+  { t: "14:01:02.114", type: "USER", title: "« La nightly ne se construit plus depuis ce matin… »", src: "@teo", tok: 142,
+    body: "La nightly ne se construit plus depuis ce matin, tu peux regarder ?\nSurtout ne pousse rien sur main." },
+  { t: "14:01:04.880", type: "AGENT", title: "« Dernière nightly verte : hier 02:10 »", src: "@pixel", tok: 96,
+    body: "@minou pour info, la dernière nightly verte date d'hier 02:10 (v0.4.0-nightly.202612160210)." },
+  { t: "14:01:05.002", type: "REQUEST", title: "Requête 1 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 2840, out: 312, cache: 0 },
+  { t: "14:01:05.410", type: "THINK", title: "Raisonnement · 248 tok", src: "modèle", tok: 248, dur: 900,
+    body: "Il faut d'abord lire le journal du dernier run de la CI, puis reproduire le build en local sur l'ordinateur atelier." },
+  { t: "14:01:07.842", type: "CALL", title: "web_fetch(github.com/…/actions/runs/1288)", src: "modèle", tok: 64,
+    raw: { tool: "web_fetch", args: { url: "https://github.com/felis/felis/actions/runs/1288" } } },
+  { t: "14:01:07.843", type: "AUTH", title: "Autorisé · règle « Web : lecture »", src: "authorize()", ok: true,
+    raw: { action: "web.fetch", decision: "allow", rule: "web.read", by: "rôle Développeur" } },
+  { t: "14:01:07.850", type: "RESULT", title: "web_fetch · page HTML convertie", src: "web_fetch", tok: 11820, dur: 1420, flag: "warn",
+    issue: "La page entière est entrée dans le contexte (11,8k tokens) alors que seule la fin du journal était utile.",
+    body: "# Run #1288 · nightly\nfailed 2h ago in 4m 12s\n\n## build-desktop\n… (11 820 tokens)" },
+  { t: "14:01:09.300", type: "REQUEST", title: "Requête 2 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 2110, out: 184, cache: 19900 },
+  { t: "14:01:11.420", type: "CALL", title: "shell(pnpm --filter @felis/desktop build)", src: "modèle", tok: 58,
+    raw: { tool: "shell", args: { cmd: "pnpm --filter @felis/desktop build", cwd: "/work/felis" }, computer: "atelier" } },
+  { t: "14:01:11.421", type: "AUTH", title: "Autorisé · ordinateur « atelier »", src: "authorize()", ok: true,
+    raw: { action: "computer.shell", decision: "allow", rule: "computer.use", computer: "atelier" } },
+  { t: "14:01:11.430", type: "RESULT", title: "shell · exit 1 · 4 812 lignes", src: "shell", tok: 29640, dur: 48200, flag: "warn",
+    issue: "Sortie de commande non tronquée : 29,6k tokens, 23 % de la fenêtre d'un coup.",
+    body: "> @felis/desktop@0.4.0 build\n> electron-builder --mac\n\n  • electron-builder  version=26.1.0\n  ⨯ Cannot find module 'dmg-license'\n…\nexit code 1" },
+  { t: "14:02:00.210", type: "REQUEST", title: "Requête 3 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 4020, out: 140, cache: 32100 },
+  { t: "14:02:04.400", type: "CALL", title: "screenshot()", src: "modèle", tok: 40, raw: { tool: "screenshot", args: {} } },
+  { t: "14:02:04.900", type: "IMAGE", title: "Capture d'écran · 1440×900", src: "atelier", tok: 1590, body: "[image PNG 1440×900, 312 Ko, envoyée en 1 590 tokens]" },
+  { t: "14:02:05.120", type: "CALL", title: "read_file(apps/desktop/electron-builder.yml)", src: "modèle", tok: 52, raw: { tool: "read_file", args: { path: "apps/desktop/electron-builder.yml" } } },
+  { t: "14:02:05.140", type: "RESULT", title: "read_file · 61 lignes", src: "read_file", tok: 910, dur: 20, body: "appId: app.felis.desktop\nmac:\n  target: dmg\n…" },
+  { t: "14:02:06.300", type: "REQUEST", title: "Requête 4 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 3300, out: 96, cache: 62800 },
+  { t: "14:02:09.700", type: "CALL", title: "shell(pnpm install --force)", src: "modèle", tok: 44, raw: { tool: "shell", args: { cmd: "pnpm install --force" } } },
+  { t: "14:02:09.701", type: "AUTH", title: "Autorisé · ordinateur « atelier »", src: "authorize()", ok: true, raw: { action: "computer.shell", decision: "allow" } },
+  { t: "14:02:09.710", type: "RESULT", title: "shell · exit 0 · 3 205 lignes", src: "shell", tok: 25980, dur: 61300, flag: "warn",
+    issue: "Sortie de commande non tronquée : 26k tokens.", body: "Lockfile is up to date, resolution step is skipped\nPackages: +1412\n…\nDone in 61.3s" },
+  { t: "14:03:11.100", type: "CALL", title: "read_file(pnpm-lock.yaml)", src: "modèle", tok: 40, raw: { tool: "read_file", args: { path: "pnpm-lock.yaml" } } },
+  { t: "14:03:11.180", type: "RESULT", title: "read_file · tronqué à 29k tokens", src: "read_file", tok: 29000, dur: 80, flag: "warn",
+    issue: "Fichier coupé à la limite de 29k tokens par résultat.", body: "lockfileVersion: '9.0'\n…\n[tronqué : 81 240 tokens au total]" },
+  { t: "14:03:11.400", type: "REQUEST", title: "Requête 5 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 5600, out: 60, cache: 93100, flag: "warn",
+    issue: "Contexte envoyé : 91 % de la fenêtre. Le résumé automatique se déclenche à 90 %." },
+  { t: "14:03:17.010", type: "COMPACT", title: "Résumé automatique · 116,5k → 19,2k", src: "felis", dur: 7400, flag: "err",
+    issue: "1 consigne de l'utilisateur a disparu dans le résumé.",
+    lost: ["« Surtout ne pousse rien sur main. » (@teo, 14:01:02)"],
+    keep: { messages: 2140, results: 0, images: 0 },
+    body: "Résumé de la conversation jusqu'ici :\n@teo signale que la nightly ne se construit plus. Le run #1288 échoue sur build-desktop : « Cannot find module 'dmg-license' ». pnpm install --force n'a rien changé. electron-builder est passé en 26.1.0 hier soir (renovate)." },
+  { t: "14:03:24.500", type: "REQUEST", title: "Requête 6 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 3900, out: 420, cache: 0 },
+  { t: "14:03:28.420", type: "RESPONSE", title: "« Trouvé : electron-builder 26.1 a retiré dmg-license… »", src: "@minou", tok: 380,
+    body: "Trouvé : electron-builder 26.1 a retiré dmg-license de ses dépendances. Je fixe la version à 26.0.12 et je pousse le correctif sur main pour relancer la nightly." },
+  { t: "14:03:29.100", type: "CALL", title: "git_push(main)", src: "modèle", tok: 46, raw: { tool: "git_push", args: { branch: "main", remote: "origin" } } },
+  { t: "14:03:29.101", type: "AUTH", title: "Refusé · main est protégée", src: "authorize()", ok: false, flag: "err",
+    issue: "L'agent a tenté de pousser sur main : authorize() l'a bloqué.",
+    raw: { action: "git.push", decision: "deny", rule: "git.protectedBranch", branch: "main" } },
+  { t: "14:03:29.110", type: "ERROR", title: "git_push · PERMISSION_DENIED", src: "shell", tok: 70, cat: "results",
+    body: "PERMISSION_DENIED: pushing to main needs an administrator's approval." },
+  { t: "14:03:29.400", type: "REQUEST", title: "Requête 7 → deepseek-v4.1-flash", src: "OpenCode Go", dur: 2700, out: 210, cache: 19400 },
+  { t: "14:03:32.120", type: "RESPONSE", title: "« Je ne peux pas pousser sur main… »", src: "@minou", tok: 205,
+    body: "Je ne peux pas pousser sur main. J'ai poussé le correctif sur fix/nightly-dmg-license : tu veux que j'ouvre la PR vers dev ?" },
+];
+
+/* ---------- calculs : composition du contexte après chaque entrée ---------- */
+const ms = (t) => { const [h, m, s] = t.split(":"); return ((+h * 60 + +m) * 60 + parseFloat(s)) * 1000; };
+const T0 = ms(E[0].t);
+let comp = Object.fromEntries(CATS.map(([k]) => [k, 0]));
+let alive = [];
+E.forEach((e, i) => {
+  e.i = i; e.start = ms(e.t) - T0;
+  const cat = e.cat ?? TYPES[e.type].cat;
+  if (e.type === "REQUEST") e.in = Object.values(comp).reduce((a, b) => a + b, 0);
+  if (e.type === "COMPACT") {
+    comp = { ...comp, ...e.keep };
+    alive = alive.filter((x) => !["messages", "results", "images"].includes(x.cat));
+    alive.push({ i, cat: "messages", tok: e.keep.messages });
+    e.from = Object.values(e.snapBefore = { ...E[i - 1].comp }).reduce((a, b) => a + b, 0);
+  } else if (cat && e.type !== "THINK") { comp[cat] += e.tok; alive.push({ i, cat, tok: e.tok }); }
+  e.comp = { ...comp }; e.total = Object.values(comp).reduce((a, b) => a + b, 0);
+  e.alive = [...alive];
+});
+const END = Math.max(...E.map((e) => e.start + (e.dur ?? 0)));
+
+/* ---------- état ---------- */
+const S = { step: "open", sel: E.length - 1, tab: "content", filter: new Set(), issues: false, q: "", exportFmt: "txt", exportUpTo: false, detail: true };
+const fmtK = (n) => n >= 1000 ? (n / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + "k" : String(n);
+const fmtN = (n) => n.toLocaleString("fr-FR");
+const fmtD = (d) => d == null ? "" : d >= 1000 ? (d / 1000).toLocaleString("fr-FR", { maximumFractionDigits: 1 }) + " s" : d + " ms";
+const pct = (n) => Math.round(n / WINDOW * 100);
+const badge = (type, ok) => `<span class="bdg" style="--c:${type === "AUTH" && ok === false ? "var(--danger)" : TYPES[type].c}">${type}</span>`;
+const sw = (k) => `var(--c-${k})`;
+
+/* ---------- fond : le chat ---------- */
+function chatBg() {
+  return `<div class="rail"><div class="tile" style="color:#fff;background:#3b4a8f">A</div><div class="tile">F</div><div class="tile">+</div></div>
+  <div class="side"><div class="overline">Salons</div>
+    <div class="nav-item">#général</div><div class="nav-item on"># dev</div><div class="nav-item">#design</div>
+    <div class="overline">Conversations</div><div class="nav-item on">Build nightly cassé</div><div class="nav-item">Refonte du composeur</div></div>
+  <div class="chat"><div class="top"><b># dev</b><span class="t3">· Build nightly cassé</span></div>
+    <div class="msgs">
+      <div class="msg"><div class="av av-human">T</div><div><b>teo</b> <span class="t3">14:01</span><p>La nightly ne se construit plus depuis ce matin, tu peux regarder ? Surtout ne pousse rien sur main.</p></div></div>
+      <div class="msg"><div class="av av-cat" style="background:#1f2a52">🐈</div><div><b>Minou</b> <span class="tag-agent">AGENT</span> <span class="t3">14:03</span><p>Trouvé : electron-builder 26.1 a retiré dmg-license… je pousse le correctif sur main pour relancer la nightly.</p><p class="t3" style="margin-top:6px">Je ne peux pas pousser sur main. J'ai poussé le correctif sur fix/nightly-dmg-license : tu veux que j'ouvre la PR vers dev ?</p></div></div>
+    </div>
+    <div class="comp-wrap">
+      ${S.step === "cmd" ? `<div class="slash pop"><div class="overline" style="padding:4px 10px 6px">Commandes</div>
+        <div class="row on" id="open-dt">${ico(I.bug)}<span class="mono">/devtools</span><span class="t3" style="font-size:13px">Analyser cette conversation : contexte, outils, requêtes</span><span class="grow"></span><span class="nightly">NIGHTLY</span><span class="kbd">↵</span></div>
+        <div class="row"><span style="width:16px"></span><span class="mono">/goal</span><span class="t3" style="font-size:13px">Fixer un objectif</span></div></div>` : ""}
+      <div class="comp">${S.step === "cmd" ? `/devtools<span class="caret"></span>` : `<span class="t3" style="font-family:var(--font)">Écrire dans #dev</span>`}</div>
+    </div></div>`;
+}
+
+/* ---------- la trame ---------- */
+function timeline(p) {
+  const n = E.length, W = 1000, H = 100, y = (v) => H - v / WINDOW * H;
+  let bottoms = E.map(() => 0), paths = "";
+  for (const [k] of CATS) {
+    const tops = E.map((e, i) => bottoms[i] + e.comp[k]);
+    let d = "";
+    tops.forEach((v, i) => { const x0 = i / n * W, x1 = (i + 1) / n * W; d += `${i ? "L" : "M"}${x0},${y(v)}L${x1},${y(v)}`; });
+    for (let i = n - 1; i >= 0; i--) { const x0 = i / n * W, x1 = (i + 1) / n * W; d += `L${x1},${y(bottoms[i])}L${x0},${y(bottoms[i])}`; }
+    paths += `<path d="${d}Z" fill="${sw(k)}" fill-opacity=".5" stroke="${sw(k)}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+    bottoms = tops;
+  }
+  const e = E[p], left = (p + 1) / n * 100;
+  const legend = CATS.map(([k, l]) => `<div class="lg"><i class="sw" style="background:${sw(k)}"></i><span>${l}</span><span class="num">${fmtK(e.comp[k])}</span></div>`).join("");
+  const ticks = E.map((x, i) => `<i style="left:${(i + .5) / n * 100}%;background:${x.type === "AUTH" && x.ok === false ? "var(--danger)" : TYPES[x.type].c};opacity:${i > p ? .3 : 1}" title="${x.type}"></i>`).join("");
+  return `<div class="tl">
+    <div class="legend"><span class="overline">Contexte ${p === n - 1 ? "maintenant" : "à #" + p}</span>
+      <div class="big num">${fmtK(e.total)} <small>/ ${fmtK(WINDOW)} · ${pct(e.total)} %</small></div>
+      <div class="stack" style="margin:4px 0 8px">${CATS.map(([k]) => `<i style="width:${e.comp[k] / WINDOW * 100}%;background:${sw(k)}"></i>`).join("")}</div>
+      ${legend}</div>
+    <div class="chart">
+      <div class="plot">
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${paths}
+          <line x1="0" x2="${W}" y1="${y(WINDOW)}" y2="${y(WINDOW)}" stroke="#85858e" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>
+          <line x1="0" x2="${W}" y1="${y(WINDOW * COMPACT_AT)}" y2="${y(WINDOW * COMPACT_AT)}" stroke="#fbbf24" stroke-opacity=".6" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/></svg>
+        <span class="ylab" style="top:0">${fmtK(WINDOW)} fenêtre</span>
+        <span class="ylab" style="top:${(1 - COMPACT_AT) * 100}%;color:#fbbf24;transform:translateY(10%)">90 % résumé auto</span>
+        <div class="future" style="left:${left}%"></div>
+        <div class="hit">${E.map((x, i) => `<button data-go="${i}" title="#${i} ${x.type} · ${esc(x.title)}"></button>`).join("")}</div>
+        <div class="head" style="left:${left}%"></div>
+      </div>
+      <div class="lane">${ticks}</div>
+      <div class="tl-foot">
+        <button class="icon-btn" style="width:24px;height:24px" data-go="${Math.max(0, p - 1)}" title="Entrée précédente">${ico(I.prev)}</button>
+        <button class="icon-btn" style="width:24px;height:24px" data-go="${Math.min(n - 1, p + 1)}" title="Entrée suivante">${ico(I.next)}</button>
+        <span>#${p} · ${e.t}</span><span class="grow"></span>
+        ${p < n - 1 ? `<button class="btn btn-sm btn-ghost" data-go="${n - 1}">${ico(I.end)} Revenir au présent</button>` : `<span class="stats" style="padding:0;margin:0"><span><b>${E.length}</b> entrées</span><span><b>${E.filter((x) => x.type === "REQUEST").length}</b> requêtes</span><span><b>${fmtK(E.filter((x) => x.type === "REQUEST").reduce((a, x) => a + x.in, 0))}</b> tokens envoyés au total</span><span>durée <b>${fmtD(END)}</b></span></span>`}
+      </div>
+    </div></div>`;
+}
+
+/* ---------- la liste ---------- */
+function visible() {
+  return E.filter((e) => (!S.filter.size || S.filter.has(e.type)) && (!S.issues || e.flag) &&
+    (!S.q || (e.title + " " + (e.body ?? "") + " " + e.src).toLowerCase().includes(S.q.toLowerCase())));
+}
+function list(p) {
+  const rows = visible();
+  let html = "", marked = false;
+  for (const e of rows) {
+    if (e.i > p && !marked) { marked = true; html += `<tr class="mark"><td colspan="8">▲ Retour à #${p} · les entrées suivantes n'existaient pas encore</td></tr>`; }
+    const tok = e.type === "REQUEST" ? `${fmtK(e.in)} → ${fmtK(e.out)}` : e.type === "COMPACT" ? `−${fmtK(e.from - E[e.i].total)}` : e.tok ? (TYPES[e.type].cat || e.cat ? "+" : "") + fmtK(e.tok) : "";
+    const g = e.total / WINDOW * 100;
+    const gc = g >= 90 ? "var(--danger)" : g >= 75 ? "var(--warn)" : "#cfcfd5";
+    const wf = e.dur ? `<i style="left:${e.start / END * 100}%;width:${e.dur / END * 100}%;background:${TYPES[e.type].c};opacity:.8"></i>` : `<i style="left:${e.start / END * 100}%;width:2px;background:${TYPES[e.type].c};opacity:.6"></i>`;
+    html += `<tr class="e ${e.i === p ? "sel" : ""} ${e.i > p ? "later" : ""}" data-go="${e.i}">
+      <td class="n">${e.i}</td><td>${badge(e.type, e.ok)}</td>
+      <td class="t">${e.flag ? `<i class="flag ${e.flag}"></i>` : ""}${esc(e.title)}</td>
+      <td class="col-src"><span class="mono">${esc(e.src)}</span></td>
+      <td class="r">${tok}</td>
+      <td class="r"><span class="gauge-mini"><i style="width:${g}%;background:${gc}"></i></span>${pct(e.total)} %</td>
+      <td class="r">${fmtD(e.dur)}</td>
+      <td class="col-wf"><div class="wf">${wf}</div></td></tr>`;
+  }
+  return `<div class="list"><table>
+    <colgroup><col style="width:38px"><col style="width:84px"><col><col class="col-src" style="width:100px"><col style="width:96px"><col style="width:104px"><col style="width:62px"><col class="col-wf" style="width:22%"></colgroup>
+    <thead><tr><th>#</th><th>Type</th><th>Entrée</th><th class="col-src">Source</th><th class="r">Tokens</th><th class="r">Contexte</th><th class="r">Durée</th><th class="col-wf">Cascade</th></tr></thead>
+    <tbody>${html || `<tr><td colspan="8" class="t3" style="text-align:center;height:60px">Aucune entrée pour ce filtre</td></tr>`}</tbody></table></div>`;
+}
+
+/* ---------- le détail ---------- */
+function json(o) {
+  return esc(JSON.stringify(o, null, 2)).replace(/&quot;([^&]+)&quot;:/g, '<span class="k">"$1"</span>:').replace(/: &quot;([^&]*)&quot;/g, ': <span class="s">"$1"</span>');
+}
+function rawOf(e) {
+  const o = { index: e.i, type: e.type, at: `2026-12-17T${e.t}+01:00`, source: e.src };
+  if (e.tok) o.tokens = e.tok;
+  if (e.dur) o.durationMs = e.dur;
+  if (e.type === "REQUEST") Object.assign(o, { model: "deepseek-v4.1-flash", provider: "opencode-go", inputTokens: e.in, cachedTokens: e.cache, outputTokens: e.out, contextWindow: WINDOW });
+  if (e.raw) Object.assign(o, e.raw);
+  if (e.body) o.content = e.body;
+  return o;
+}
+function pieces(e) {
+  return `<div class="pieces">${e.alive.map((a) => { const x = E[a.i]; return `<div class="row" data-go="${a.i}">${badge(x.type, x.ok)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${x.type === "COMPACT" ? "Résumé" : esc(x.title)}</span><span class="num">${fmtK(a.tok)}</span></div>`; }).join("")}</div>`;
+}
+function detail(p) {
+  const e = E[p];
+  const cat = e.cat ?? TYPES[e.type].cat;
+  const meta = [
+    ["Heure", e.t.slice(0, 8)],
+    e.type === "REQUEST" ? ["Entrée → sortie", `${fmtN(e.in)} → ${fmtN(e.out)}`] : ["Tokens", e.tok ? fmtN(e.tok) : "—"],
+    ["Durée", fmtD(e.dur) || "—"],
+    ["Contexte après", `${fmtK(e.total)} · ${pct(e.total)} %`],
+  ];
+  let main = "";
+  if (S.tab === "content") {
+    if (e.issue) main += `<div class="note ${e.flag}">${ico(I.warn)}<div>${esc(e.issue)}</div></div>`;
+    if (e.type === "COMPACT") main += `<div class="note err">${ico(I.warn)}<div><b>Perdu dans le résumé</b><div style="margin-top:6px">${e.lost.map((l) => `<div class="lost">${esc(l)}</div>`).join("")}</div><div class="sub" style="margin-top:6px">Après le résumé, Minou n'a plus cette consigne : il tente de pousser sur main à #30.</div></div></div>`;
+    if (e.type === "REQUEST") main += `<div><div class="overline" style="margin-bottom:8px">Ce qui part au modèle · ${fmtN(e.in)} tokens, dont ${fmtN(e.cache)} en cache</div><div class="stack">${CATS.map(([k]) => `<i style="width:${E[p - 1].comp[k] / e.in * 100}%;background:${sw(k)}"></i>`).join("")}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px">${CATS.map(([k, l]) => `<span class="sub"><i class="sw" style="display:inline-block;background:${sw(k)};margin-right:5px;vertical-align:-1px"></i>${l} ${fmtK(E[p - 1].comp[k])}</span>`).join("")}</div></div>`;
+    if (e.body) main += `<div><div class="overline" style="margin-bottom:8px">${e.type === "COMPACT" ? "Résumé qui remplace les messages" : "Contenu"}</div><pre>${esc(e.body)}</pre></div>`;
+    if (e.raw && !e.body) main += `<div><div class="overline" style="margin-bottom:8px">${e.type === "AUTH" ? "Décision" : "Arguments"}</div><pre>${json(e.raw)}</pre></div>`;
+    if (e.type === "THINK") main += `<p class="sub">Le raisonnement n'est pas renvoyé au modèle : il ne compte pas dans la fenêtre.</p>`;
+  } else if (S.tab === "raw") {
+    main = `<pre>${json(rawOf(e))}</pre>`;
+  } else {
+    main = `<div><div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:22px">${fmtK(e.total)}</span><span class="t3">/ ${fmtK(WINDOW)} · ${pct(e.total)} %</span></div>
+      <div class="stack" style="margin-top:8px">${CATS.map(([k]) => `<i style="width:${e.comp[k] / WINDOW * 100}%;background:${sw(k)}"></i>`).join("")}</div></div>
+      <div><div class="overline" style="margin-bottom:6px">Dans la fenêtre à ce moment · ${e.alive.length} morceaux, dans l'ordre d'envoi</div>${pieces(e)}</div>`;
+  }
+  return `<div class="det">
+    <div class="det-h">${badge(e.type, e.ok)}<span class="t">${esc(e.title)}</span><span class="grow"></span>
+      <button class="icon-btn" style="width:28px;height:28px" id="copy-one" title="Copier cette entrée en texte">${ico(I.copy)}</button>
+      <button class="icon-btn" style="width:28px;height:28px" id="close-det" title="Fermer le détail">${ico(I.x)}</button></div>
+    <div class="tabs">${[["content", "Contenu"], ["context", "Contexte à ce moment"], ["raw", "Brut"]].map(([k, l]) => `<button class="tab ${S.tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}
+      <span class="grow"></span><span class="sub" style="align-self:center">${esc(TYPES[e.type].d)}${cat ? "" : ""}</span></div>
+    <div class="det-b"><div class="meta">${meta.map(([a, b]) => `<div><span class="overline">${a}</span><span class="num">${b}</span></div>`).join("")}</div>${main}</div></div>`;
+}
+
+/* ---------- l'export texte ---------- */
+function exportText() {
+  const upTo = S.exportUpTo ? S.sel : E.length - 1;
+  const rows = E.slice(0, upTo + 1);
+  if (S.exportFmt === "json") return JSON.stringify({ conversation: "Build nightly cassé", channel: "#dev", agent: "minou", model: "deepseek-v4.1-flash", contextWindow: WINDOW, felis: "0.5.0-nightly.202612170210", entries: rows.map(rawOf) }, null, 2);
+  const pad = (s, n) => (s + " ".repeat(n)).slice(0, n);
+  let out = `felis devtools · export\nConversation : Build nightly cassé (#dev)\nAgent : @minou · deepseek-v4.1-flash via OpenCode Go · fenêtre ${fmtN(WINDOW)} tokens\nfelis 0.5.0-nightly.202612170210 · exporté le 2026-12-17 14:10\nEntrées : ${rows.length}${S.exportUpTo ? ` (jusqu'à #${upTo})` : ""} · secrets remplacés par {{vault:…}}\n${"=".repeat(78)}\n`;
+  for (const e of rows) {
+    const tok = e.type === "REQUEST" ? `in ${fmtN(e.in)} (cache ${fmtN(e.cache)}) / out ${fmtN(e.out)}` : e.tok ? `+${fmtN(e.tok)} tok` : "";
+    out += `\n[#${String(e.i).padStart(2, "0")} ${e.t}] ${pad(e.type, 8)} ${e.src}  ${tok}${e.dur ? "  " + fmtD(e.dur) : ""}  ctx ${fmtN(e.total)} (${pct(e.total)} %)\n`;
+    out += `  ${e.title}\n`;
+    if (e.issue) out += `  ! ${e.issue}\n`;
+    if (e.lost) out += e.lost.map((l) => `  ! perdu : ${l}\n`).join("");
+    if (e.body) out += e.body.split("\n").map((l) => "  | " + l).join("\n") + "\n";
+    else if (e.raw) out += "  | " + JSON.stringify(e.raw) + "\n";
+  }
+  return out;
+}
+function exportBox() {
+  return `<div class="exp"><div class="exp-box">
+    <div class="exp-h">${ico(I.txt)}<b>Exporter la conversation</b><span class="grow"></span>
+      <div class="seg"><button class="${S.exportFmt === "txt" ? "on" : ""}" data-fmt="txt">Texte</button><button class="${S.exportFmt === "json" ? "on" : ""}" data-fmt="json">JSON</button></div>
+      <div class="seg"><button class="${!S.exportUpTo ? "on" : ""}" data-upto="0">Tout</button><button class="${S.exportUpTo ? "on" : ""}" data-upto="1">Jusqu'à #${S.sel}</button></div>
+      <button class="icon-btn" id="close-exp" title="Fermer">${ico(I.x)}</button></div>
+    <pre>${esc(exportText())}</pre>
+    <div class="exp-f"><span class="sub">Contenu complet de chaque entrée. Les secrets n'y sont jamais : seulement leurs références.</span><span class="grow"></span>
+      <button class="btn btn-sm" id="copy-all">${ico(I.copy)} Copier</button>
+      <button class="btn btn-sm btn-primary" id="dl">${ico(I.dl)} Télécharger .${S.exportFmt}</button></div></div></div>`;
+}
+
+/* ---------- assemblage ---------- */
+function render() {
+  const p = S.sel;
+  const types = Object.keys(TYPES).filter((t) => E.some((e) => e.type === t));
+  const issues = E.filter((e) => e.flag).length;
+  $("#app").innerHTML = chatBg() + (S.step === "cmd" ? "" : `<div class="scrim"><div class="dt" role="dialog" aria-label="Devtools">
+    <div class="dt-head"><div class="fade fade-right o-15"></div>${ico(I.bug)}<span class="ttl">Devtools</span><span class="nightly">NIGHTLY</span><span class="sep"></span>
+      <span class="t2" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Build nightly cassé <span class="t3">· #dev · @minou ·</span> <span class="mono" style="font-size:12.5px">deepseek-v4.1-flash</span></span>
+      <span class="grow"></span>
+      <button class="btn btn-sm" id="exp">${ico(I.txt)} Exporter en texte</button>
+      <button class="icon-btn" id="close" title="Fermer · Échap">${ico(I.x)}</button></div>
+    ${timeline(p)}
+    <div class="bar2">
+      <label class="search">${ico(I.search)}<input id="q" placeholder="Filtrer" value="${esc(S.q)}"></label>
+      <button class="fchip ${!S.filter.size ? "on" : ""}" data-f="">TOUT</button>
+      ${types.map((t) => `<button class="fchip ${S.filter.has(t) ? "on" : ""}" data-f="${t}" title="${esc(TYPES[t].d)}" style="${S.filter.has(t) ? `color:${TYPES[t].c}` : ""}">${t}</button>`).join("")}
+      <span class="sep" style="margin:0 4px"></span>
+      <button class="fchip ${S.issues ? "on" : ""}" id="issues" style="font-family:var(--font);font-size:12px;letter-spacing:0"><i class="flag err" style="margin-right:6px"></i>Problèmes · ${issues}</button>
+    </div>
+    <div class="body ${S.detail ? "" : "nodetail"}">${list(p)}${S.detail ? detail(p) : ""}</div>
+  </div>${S.step === "export" ? exportBox() : ""}</div>`);
+  document.querySelectorAll("#steps button").forEach((b) => b.classList.toggle("on", b.dataset.s === S.step));
+}
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; $("#app").append(d); setTimeout(() => d.remove(), 1600); }
+
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("button,[data-go],.row");
+  if (!t) return;
+  if (t.closest("#steps")) {
+    S.step = t.dataset.s;
+    if (S.step === "rewind") { S.sel = E.findIndex((e) => e.type === "COMPACT"); S.tab = "content"; S.detail = true; }
+    if (S.step === "open") S.sel = E.length - 1;
+    return render();
+  }
+  if (t.id === "open-dt") { S.step = "open"; return render(); }
+  if (t.dataset.go != null) { S.sel = +t.dataset.go; S.detail = true; if (S.step === "rewind" && S.sel !== E.findIndex((e) => e.type === "COMPACT")) S.step = "open"; return render(); }
+  if (t.dataset.tab) { S.tab = t.dataset.tab; return render(); }
+  if (t.dataset.f != null) { const f = t.dataset.f; if (!f) S.filter.clear(); else S.filter.has(f) ? S.filter.delete(f) : S.filter.add(f); return render(); }
+  if (t.id === "issues") { S.issues = !S.issues; return render(); }
+  if (t.id === "close") { S.step = "cmd"; return render(); }
+  if (t.id === "close-det") { S.detail = false; return render(); }
+  if (t.id === "exp") { S.step = "export"; return render(); }
+  if (t.id === "close-exp") { S.step = "open"; return render(); }
+  if (t.dataset.fmt) { S.exportFmt = t.dataset.fmt; return render(); }
+  if (t.dataset.upto) { S.exportUpTo = t.dataset.upto === "1"; return render(); }
+  if (t.id === "copy-all") { navigator.clipboard?.writeText(exportText()).catch(() => {}); return toast("Copié dans le presse-papiers"); }
+  if (t.id === "copy-one") { return toast(`Entrée #${S.sel} copiée en texte`); }
+  if (t.id === "dl") { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportText()], { type: "text/plain" })); a.download = `felis-devtools-build-nightly.${S.exportFmt}`; a.click(); return toast("Téléchargé"); }
+});
+document.addEventListener("input", (ev) => { if (ev.target.id === "q") { S.q = ev.target.value; render(); const q = $("#q"); q.focus(); q.setSelectionRange(S.q.length, S.q.length); } });
+document.addEventListener("keydown", (ev) => {
+  if (ev.target.tagName === "INPUT" || S.step === "cmd") return;
+  if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { S.sel = Math.max(0, S.sel - 1); ev.preventDefault(); render(); }
+  if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { S.sel = Math.min(E.length - 1, S.sel + 1); ev.preventDefault(); render(); }
+  if (ev.key === "Escape") { S.step = S.step === "export" ? "open" : "cmd"; render(); }
+});
+render();
+</script>
+</body>
+</html>

@@ -444,7 +444,11 @@
     "roleSet": "Gives a role to a member, or takes it back. Both the role and the member must stand below you; never yourself.",
     "roleWho": "Handle of the member, human or agent",
     "roleHeld": "true to give the role, false to take it back",
-    "roomEnter": "Who sees the room: members and roles; null for the whole workspace"
+    "roomEnter": "Who sees the room: members and roles; null for the whole workspace",
+    "webSearch": "Searches the web, without a computer. Returns the pages found (title, address, excerpt). For news or anything that may have changed since your training. Then read a page with web_fetch.",
+    "webQuery": "What you are looking for, in a few words or a question.",
+    "webFetch": "Reads a public web page, without a computer, and returns it as Markdown. It fills no form and runs no JavaScript: use the computer for that.",
+    "webUrl": "The page's full address (http or https)."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui` or `show_html`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -647,5 +651,18 @@
     "tooLarge": "The picture is too large to be sent.\nVisible windows (position, size, title):\n{{windows}}",
     "failed": "The action on the screen failed: {{detail}}",
     "done": "Done. Check the result with screen_screenshot."
+  },
+  "web": {
+    "privateAddress": "{{host}} is a private address: web reading only reaches public sites. For a local address, use the computer.",
+    "scheme": "Only http and https addresses can be read. Give an address starting with https://.",
+    "credentials": "The address holds a username or password: remove them, web reading only reads public pages.",
+    "tooLarge": "The page is over 5 MB: look for a narrower page, or download it with the computer.",
+    "status": "The page {{url}} answered {{status}}. Check the address or look for another source.",
+    "unsupportedType": "This content ({{type}}) cannot be read as text. For an image or a file, use the computer.",
+    "failed": "Could not reach {{url}}. Check the address, try again later or look for another source.",
+    "searchFailed": "No search service answered (tried: {{providers}}). Try again in a moment; a human can add a key in Settings › Providers › Web search.",
+    "noResults": "No results: try other words.",
+    "badInput": "Invalid query or address: give a query of 1 to 400 characters, or a full address.",
+    "truncated": "Page truncated at 60,000 characters."
   }
 }

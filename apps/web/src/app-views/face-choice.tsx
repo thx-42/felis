@@ -155,7 +155,10 @@ export function FaceFields({
           id="face-panel"
           role="tabpanel"
           aria-labelledby={`face-tab-${choice.kind}`}
-          className="flex max-h-[55dvh] min-h-32 flex-col gap-3 overflow-y-auto"
+          className={cn(
+            "flex min-h-32 flex-col gap-3 overflow-y-auto",
+            choice.kind === "cat" ? "max-h-[72dvh]" : "max-h-[55dvh]",
+          )}
         >
           {choice.kind === "initials" ? (
             <p

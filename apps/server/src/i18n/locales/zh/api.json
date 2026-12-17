@@ -83,7 +83,9 @@
     "agentNotBelow": "你不能更改此智能体：你需要一个可管理智能体且位于其之上的角色。",
     "routeNotFound": "未知路由。",
     "pageNotFound": "找不到页面。",
-    "badFileName": "文件名无效。请用可读的文件名重新发送文件。"
+    "badFileName": "文件名无效。请用可读的文件名重新发送文件。",
+    "webSearchKeyExists": "此搜索服务在该工作区已有密钥。请先删除它再设置新的。",
+    "webSearchKeyInvalid": "{{provider}} 拒绝了此密钥。请在该服务的网站上检查后重试。"
   },
   "board": {
     "defaultName": "通用",

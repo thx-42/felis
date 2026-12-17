@@ -10,7 +10,8 @@
     "account": "Preparando tu cuenta",
     "downloading": "Descargando Felis · {{done}} de {{total}} MB",
     "downloadingNoSize": "Descargando Felis · {{done}} MB",
-    "nightly": "Nightly"
+    "nightly": "Nightly",
+    "development": "Development"
   },
   "address": {
     "tagline": "Tus agentes, tu instancia, en este equipo.",

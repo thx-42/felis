@@ -2,7 +2,7 @@ import type { ArtifactSummary, ArtifactVisibility } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { isClosed, rightsOf, threadPlace } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
-import { channel, member } from "../db/schema.ts";
+import { channel, member, run, thread } from "../db/schema.ts";
 
 export function memberOf(db: Database, userId: string, workspaceId: string) {
   return db
@@ -65,13 +65,14 @@ export function reachOf(
 
 /**
  * An agent reaches the artifacts of its workspace that are not private, and
- * a private one only from the conversation it was born in (D-121), a room's
- * only from that room: elsewhere, it would show it to those kept out (D-230).
+ * a private one from the conversation it was born in (D-121) or for the human
+ * it belongs to (D-279), a room's only from that room: elsewhere, it would
+ * show it to those kept out (D-230).
  */
 export function agentReaches(
   db: Database,
   found: ArtifactSummary,
-  where: { workspaceId: string; threadId: string },
+  where: { workspaceId: string; threadId: string; runId?: string },
 ): boolean {
   if (found.workspaceId !== where.workspaceId) return false;
   if (found.visibility === "room") {
@@ -80,8 +81,32 @@ export function agentReaches(
   return (
     found.visibility !== "private" ||
     found.threadId === where.threadId ||
-    found.chatThreadId === where.threadId
+    found.chatThreadId === where.threadId ||
+    (where.runId !== undefined && askedByOwner(db, found, where.runId))
   );
+}
+
+/**
+ * A private one is its human's: an agent they ask in their own private
+ * conversation, wherever it is, may read it, so a design made apart becomes
+ * an app or code (D-279). Never in a room, nor between agents: everyone there
+ * would read what the agent says of it.
+ */
+function askedByOwner(
+  db: Database,
+  found: ArtifactSummary,
+  runId: string,
+): boolean {
+  if (found.ownerUserId === null) return false;
+  const row = db
+    .select({ by: run.requesterUserId, human: member.userId })
+    .from(run)
+    .innerJoin(thread, eq(thread.id, run.threadId))
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .innerJoin(member, eq(member.id, channel.dmMemberId))
+    .where(and(eq(run.id, runId), eq(channel.kind, "dm")))
+    .get();
+  return row?.by === found.ownerUserId && row.human === found.ownerUserId;
 }
 
 /**

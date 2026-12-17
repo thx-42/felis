@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+export const catStyles = ["classic", "minimal"] as const;
 export const catTones = [
   "bright",
   "pastel",
@@ -36,9 +37,28 @@ export const catHeadwear = [
   "crown",
   "headband",
   "flower",
+  "beanie",
+  "beret",
+  "halo",
+  "cap",
 ] as const;
-export const catEyewear = ["none", "glasses", "sunglasses", "monocle"] as const;
-export const catNeckwear = ["none", "bowtie", "collar"] as const;
+export const catEyewear = [
+  "none",
+  "glasses",
+  "sunglasses",
+  "monocle",
+  "hearts",
+  "headset",
+  "eyepatch",
+] as const;
+export const catNeckwear = [
+  "none",
+  "bowtie",
+  "collar",
+  "scarf",
+  "bandana",
+  "tie",
+] as const;
 
 const hue = z.number().int().min(0).max(359);
 
@@ -58,6 +78,7 @@ export const catPalette = [
 ] as const;
 
 const fields = {
+  style: z.enum(catStyles),
   hue,
   tone: z.enum(catTones),
   pattern: z.enum(catPatterns),
@@ -73,6 +94,7 @@ const fields = {
 /** Defaults keep the files written with only a hue and a pattern valid. */
 export const agentAppearanceSchema = z.strictObject({
   ...fields,
+  style: fields.style.default("classic"),
   tone: fields.tone.default("bright"),
   eyes: fields.eyes.default("dark"),
   mood: fields.mood.default("neutral"),

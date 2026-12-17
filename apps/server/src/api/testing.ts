@@ -190,10 +190,12 @@ export async function createSignedInApp({
   mac,
   codexCommand,
   mcpComputers,
-  googleFetch,
   gitAccess,
   logger,
   mount,
+  nightly,
+  // What stands in for outside services: Google, the web search services.
+  ...outside
 }: AppOptions = {}) {
   const database = await createTestDatabase();
   const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
@@ -204,22 +206,21 @@ export async function createSignedInApp({
   const codex = testCodex(dataDir, codexCommand);
   const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
   const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
-  const services = testServices(
-    {
-      db,
-      vault,
-      mcp,
-      registry,
-      modelFactory,
-      modelTimeout,
-      computers,
-      projects: projectAgents,
-      codex,
-      dataDir,
-      ...(mac && { mac }),
-    },
+  const services = testServices({
+    db,
+    vault,
+    mcp,
+    registry,
+    modelFactory,
+    modelTimeout,
+    computers,
+    projects: projectAgents,
+    codex,
+    dataDir,
+    ...(mac && { mac }),
+    nightly,
     updateSource,
-  );
+  });
   const app = createApp({
     auth,
     ...(logger && { logger }),
@@ -244,7 +245,7 @@ export async function createSignedInApp({
       vapid: await testVapid(dataDir, testOrigin),
       modelFactory,
       artifactKey: randomBytes(32),
-      googleFetch,
+      ...outside,
       preview,
       reset: reset?.({ db, dataDir }),
     },

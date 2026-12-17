@@ -11,12 +11,15 @@ import { cn } from "../lib/cn.ts";
 export function ArtifactWindow({
   title,
   full,
+  chat,
   conversation,
   children,
   onClose,
 }: {
   title: string;
   full: boolean;
+  /** Whether the conversation stands beside it, or is folded away. */
+  chat: boolean;
   conversation: ReactNode;
   children: ReactNode;
   onClose: () => void;
@@ -24,7 +27,8 @@ export function ArtifactWindow({
   const { t } = useTranslation("artifacts");
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      // A menu or popover that closed on this Escape has taken it.
+      if (event.key !== "Escape" || event.defaultPrevented) return;
       // Escape first belongs to what is closest: a dialog of its own, or the
       // field being written in (a comment must not be lost with the window).
       const target = event.target;
@@ -63,7 +67,12 @@ export function ArtifactWindow({
           !full && "md:rounded-lg md:border md:border-line-2 md:shadow-soft",
         )}
       >
-        <div className="hidden w-[340px] flex-none flex-col border-r border-line lg:flex">
+        <div
+          className={cn(
+            "hidden w-[340px] flex-none flex-col border-r border-line",
+            chat && "lg:flex",
+          )}
+        >
           {conversation}
         </div>
         {children}

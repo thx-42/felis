@@ -52,7 +52,7 @@ export async function usesAnAppWithAServer(world: World): Promise<void> {
       chunks: ["Je la prépare."],
       tool: {
         name: "begin_artifact",
-        input: { title, plan: "Une liste et son serveur." },
+        input: { title },
       },
     },
     { chunks: [], tool: { name: "create_artifact", input: { title, files } } },

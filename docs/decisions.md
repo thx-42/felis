@@ -419,8 +419,9 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   modifications ». Partir sans enregistrer est refusé : la barre tremble et rougit (`useBlocker`
   du routeur ; la fermeture de l'onglet demande aussi confirmation). Les onglets d'un même
   agent gardent le brouillon. Le thème, la photo et les passkeys restent des actions immédiates.
-- **Place** : « Mon chat » devient une page à lui ; le studio montre tous les choix d'un coup,
-  rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
+- **Place** : « Mon chat » devient une page à lui. Depuis la refonte du 16 décembre 2026,
+  les choix sont regroupés par onglet avec un grand aperçu et des vignettes illustrées.
+  Les réglages prennent place à côté de l’aperçu quand la largeur du conteneur le permet.
   Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
   une colonne étroite à droite de chaque onglet).
 
@@ -2889,8 +2890,11 @@ plus simple.
 - **Visages** : le bloc nez + bouche est commun ; les dix expressions (`catMoods`) changent les
   yeux, les sourcils et la forme de la bouche. Les anciennes valeurs (`neutral`, `happy`, `asleep`,
   `surprised`, `wink`, `grumpy`) restent valides ; `laughing`, `sad`, `puzzled`, `focused` sont
-  ajoutées. Les pupilles sont un groupe à part, qui bouge dans l'œil (quart de pixel) quand le chat
-  écrit.
+  ajoutées. Depuis la refonte du 16 décembre 2026, les pupilles et leurs reflets suivent
+  le pointeur à proximité de l’avatar. Le mode minimaliste déplace les yeux entiers.
+- **Compatibilité** : le champ `style` vaut `classic` à la lecture des anciennes apparences.
+  Le style `minimal` utilise le même schéma. Les modifications partielles ne remettent pas
+  le style à sa valeur par défaut. Les profils et les fichiers d’agents existants restent lisibles.
 
 ## D-207 — Branches, pull requests et notes de version
 
@@ -3830,6 +3834,116 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
 
+## D-270 — Le guide de design de l'agent, sur le modèle de Claude Design (2026-12-16)
+
+Tranche 27. La qualité de Claude Design vient de ses consignes, pas d'un autre modèle (relevé dans
+`docs/tranches/27.md`). `artifacts:model.designGuide` est réécrit sur les mêmes ressorts : interdits
+nommés un par un, direction affirmée dite en une phrase avant d'écrire, chiffres (tailles, contraste,
+cibles, part de l'image), trois « cartes » imposées pour les sujets sans identité (tech, argent,
+données, bureau), pas de remplissage, contexte d'abord, variantes sur des axes nommés, consignes de
+mouvement, puis une relecture obligatoire de chaque plan avant de rendre la main. Le texte est le
+nôtre : on n'y copie ni l'invite d'un autre produit ni son nom (règle 7 d'`AGENTS.md`). Les numéros
+D-260 à D-269 sont laissés à la tranche 26, ouverte en parallèle.
+
+Révision après un essai réel (deepseek-v4.1-flash, 2026-12-16) : la page de boulangerie évitait les tropes listés mais restait générique, avec des tics plus récents (sujet dessiné en SVG à dégradés, soleil derrière l'objet, boutons à ombre décalée, accroche en deux temps, faux noms « authentiques »). La règle 4 demandait elle-même de dessiner le sujet : elle l'interdit désormais au profit de la typographie, de la matière ou d'un motif tiré du sujet. La règle 2 exige une idée propre au sujet et une direction qui change la mise en page ; la règle 8 liste les nouveaux tics ; une règle 17 ajoute le test du nom (sans le nom, reconnaît-on ce lieu ?).
+
+## D-271 — Pages d'un design (2026-12-16)
+
+- `canvas.json` gagne `pages` (`[{ id, name }]`, 1 à 40, `id` en `[A-Za-z0-9_-]{1,40}`) et chaque
+  plan un `page` facultatif. Sans `pages`, le design a une seule page implicite : les designs
+  existants ne changent pas. Un plan sans `page`, ou dont la page n'existe pas, est sur la première.
+- Un humain change les pages par une nouvelle forme de `POST /api/artifacts/:id/edits` :
+  `{ version, layout: { pages, moves } }` (`moves` : `[{ file, page }]`). Le serveur relit l'index,
+  refuse une page supprimée qui porte encore des plans, et publie une version, comme pour les notes.
+  Rien n'est supprimé avec une page : on ne supprime qu'une page vide.
+- L'agent crée ses pages en écrivant `canvas.json` ; le guide le lui explique.
+
+## D-272 — Plein écran (2026-12-16)
+
+Le plan seul (`Focused`) devient un vrai plein écran par l'API Fullscreen du navigateur, sur le
+conteneur de l'éditeur ; sans elle (iPhone), il occupe toute la fenêtre. Un plan porte `expand:
+"fill"` dans l'index quand c'est une page web : il prend alors la largeur de l'écran et défile. Les
+autres sont mis à l'échelle (`transform: scale`) et centrés. Pas de nouvelle dépendance.
+
+## D-273 — Animations : la frise passe par le script d'édition (2026-12-16)
+
+Les plans restent du HTML statique (D-126) : le mouvement s'écrit en CSS (`@keyframes`,
+`animation`, `transition`). Le script d'édition, déjà injecté dans chaque plan, pilote toutes les
+animations par l'API Web Animations (`document.getAnimations()`) : il annonce `timeline` (nombre
+d'animations, durée d'un tour : le plus grand `delay + duration × itérations`, une itération pour
+les animations infinies, plafonné à 60 s), et obéit à `play`, `pause` et `seek` (temps en ms). Il
+renvoie `time` au plus dix fois par seconde pendant la lecture. Une lecture en boucle repart de 0 à la
+fin du tour. Rien n'est stocké : l'état de lecture vit dans l'éditeur.
+
+## D-274 — Un jeu de départ tiré au sort pour chaque design (2026-12-16)
+
+Laissé libre, un modèle retombe sur son goût moyen (même jaune chaud, même grotesque d'un design à l'autre). Idée reprise de Taste Skill (MIT), réécrite à notre façon sans copier ses fichiers : à l'entrée en mode création d'un design, le serveur tire au hasard (`node:crypto`) l'un de douze jeux écrits pour felis (`artifacts/design-deal.ts`) : une paire de polices Google Fonts, cinq couleurs (fond, encre, dominante, appui, accent) et un geste de composition (typographie géante, écran coupé, registre, affiche, bandes empilées, marge éditoriale). Le texte du tirage est dans les catalogues (`model.designDeal`, `model.designMoves`). L'humain, sa marque ou les cartes de la règle 3 restent prioritaires. Repris aussi dans le guide : boutons verbe + objet, deux actions au plus dans le premier écran, pas de légende sous les images, deux niveaux de boîtes au plus, pas de fondu au défilement partout, pause pour une boucle de plus de 5 s. La vérification du rendu à plusieurs largeurs reste pour une tranche suivante.
+
+Complément (2026-12-16) : la règle 5 du guide fixe aussi les espacements : une échelle unique (4 à 128 px) en variables, l'écart dans un groupe au plus la moitié de l'écart entre groupes, 96 à 128 px entre sections sur ordinateur (64 au téléphone), un même écart par rôle, des alignements sur des colonnes partagées et des remplissages réguliers.
+
+Complément (2026-12-16) : la règle 6 exige une densité homogène (charge visuelle comparable d'une section et d'une colonne à l'autre, vide seulement pour mettre un élément en valeur), et la relecture (règle 16) regarde chaque plan en entier pour repérer trous et amas.
+
+## D-280 — Un tour en mode artefact va jusqu'à 150 étapes (2026-12-17)
+
+Un tour s'arrête après 30 étapes de modèle (« relance un tour pour continuer »). Sur l'instance
+de Teo, un design s'y est arrêté sans avoir publié de v1 : textures générées par script, serveur
+local, captures, mesures au pixel. Deux réponses :
+
+- dans une conversation où `begin_artifact` a été appelé (même règle que `create_artifact`), le
+  plafond passe à 150 étapes, relu à chaque étape (`runs/step-cap.ts`). On garde un plafond : un
+  modèle qui tourne en rond s'arrête seul au lieu de dépenser des crédits sans fin ; le bouton
+  d'arrêt reste là pour le reste ;
+- le guide de design demande de publier dès que les fichiers sont écrits, sans chantier autour
+  (ni image fabriquée par script, ni serveur local, ni captures), puis de relire une fois.
+
+## D-281 — Un design se fait sans détour ni bavardage (2026-12-17)
+
+Essai de Teo : « une landing page Felis » avec sa DA, 21 minutes, aucun résultat. Relevé du tour :
+4 minutes de réflexion, puis 10 minutes de terminal pour télécharger Geist, la réduire avec un
+paquet npm et l'embarquer en base64 (la DA disait « embarquée, sans CDN ») ; un `create_artifact`
+de 47 Ko refusé pour un `step` absent d'un réglage ; le second envoi coupé par le délai de
+silence ; et l'erreur affichée sous chacun des six messages du tour.
+
+- **Guide de design** (règle 15, six langues) : ni terminal ni ordinateur, polices liées (Google
+  Fonts, `@fontsource` sur jsDelivr), jamais embarquées, même si une charte le demande (elle vaut
+  pour le produit, pas la maquette) ; pas de fichier géant ; aucun compte rendu technique à
+  l'humain pendant le travail.
+- **`begin_artifact` sans plan** : le plan reste dans la réflexion du modèle. L'appel n'apparaît
+  plus dans la conversation (sauf échec) ; l'annonce se réduit à une phrase sans détail technique.
+- **`step` d'un réglage `range` facultatif** (1 par défaut) : un `canvas.json` refusé oblige le
+  modèle à réécrire tous les fichiers.
+- **Délai de silence entre deux morceaux : 300 s au lieu de 120.** Le premier envoi de 47 Ko a mis
+  114 s sans un seul morceau : la passerelle d'OpenCode Go envoie les arguments d'un outil d'un
+  bloc. Le premier morceau garde 180 s.
+- **L'arrêt d'un tour s'affiche une fois**, sous son dernier message.
+- **Largeur de la conversation** réglable sur la page d'un artefact (bord glissé, flèches, double-
+  clic pour revenir à 380 px), gardée dans le navigateur.
+
+## Identité de Felis dans le studio de chats (complément à D-206)
+
+Le logo, le lanceur et les écrans web reprennent le chat noir classique et souriant
+de D-206, dessiné par le studio. Les icônes conservent les fonds tramés jour et nuit.
+Le logo cadre le haut du visage avec les yeux jaune ambré d’origine (#ffb347).
+Le lanceur et les écrans web montrent le visage entier. Les icônes de la barre des
+menus reprennent sa silhouette en monochrome et gardent les trois états (repos,
+activité, question). Le lanceur dessine directement le chat du studio. Lors d’une
+retouche de ce chat, régénérer aussi les exports SVG, PNG et ICNS.
+
+### Rendu commun des chats
+
+Le dessin et l’ordre des calques sont définis dans `apps/web/src/avatar/cat.ts`.
+Les écrans utilisent `<AgentCat agent={agent} />` pour un agent, `MemberAvatar` pour
+respecter la photo d’un membre, `FelisCat` pour Felis et `CatPreview` pour une
+vignette fixe. `CatAvatar` reste disponible pour les apparences en cours d’édition.
+Le canevas du bureau utilise les mêmes tracés, accessoires compris.
+
+Après une retouche du dessin, lancer `pnpm icons` avec Chromium de Playwright installé.
+La commande reprend la trame du favicon et applique le cadrage du logo au dessin
+commun. Elle génère les SVG, les PNG et les états monochromes de la barre des menus.
+Sur macOS elle recrée aussi les deux ICNS avec `iconutil` et le masque du Dock.
+Playwright, déjà utilisé dans le dépôt, est aussi déclaré en développement côté web
+pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
+
 ## D-259 — Réinitialiser une instance nightly (2026-12-16)
 
 - Sur une version nightly, l’administrateur voit sous le bouton de mise à jour « Réinitialiser
@@ -3848,3 +3962,113 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
     du premier lancement. Le serveur téléchargé et le port restent.
 - Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
   réinitialisation.
+
+## D-275 — Recherche et lecture web sans ordinateur (2026-12-16)
+
+- Chaque agent a deux outils natifs, exécutés par le serveur, avec ou sans ordinateur :
+  `web_search` (requête → pages trouvées : titre, adresse, date, extrait) et `web_fetch`
+  (adresse → page en Markdown). Actions `web.search` et `web.fetch` dans `authorize()`, rangées
+  parmi les actions sans effet : elles ne changent rien. Pas d’interrupteur par agent (choix de
+  Teo) ; un nœud de workflow sans outils ne les a pas non plus. Les moteurs Claude et Codex les
+  reçoivent par le pont, comme les autres outils de felis.
+- Fournisseurs repris de ceux d’OpenCode : Exa, Tavily, Firecrawl, Parallel, TinyFish. Exa,
+  Firecrawl, Parallel et TinyFish par leur serveur MCP officiel (client `@modelcontextprotocol/client`
+  déjà présent, qui ouvre la session que TinyFish exige), Tavily par son API REST.
+- Sans clé, la recherche passe par le point d’accès gratuit d’Exa (`mcp.exa.ai`, limité en
+  débit). Ce quota est partagé par tous ses utilisateurs et refuse par à-coups : Exa est appelé
+  comme le fait OpenCode, un seul `tools/call` sans session (une requête au lieu de quatre), et
+  un refus pour quota est réessayé après 0,5, 1, 2, 4 puis 8 s, dans les 25 s de la recherche. Les accès « sans clé » d’OpenCode chez Tavily et TinyFish passent par des en-têtes
+  propres à OpenCode : on ne s’en sert pas (règle 7), on s’annonce `felis`.
+- Clés : table `web_search_key` (une par service et par workspace), valeur dans le coffre du
+  workspace (comme les clés des modèles, pas le coffre d’une personne : l’agent cherche sans
+  qu’un humain clique). Une clé est essayée par une vraie recherche avant d’être gardée. Ajout
+  et suppression : droit `workspace` (`/api/workspaces/:ws/web-search/keys`).
+- Ordre : les clés dans l’ordre d’ajout, puis Exa gratuit. Un échec (quota, clé refusée,
+  service en panne, délai de 25 s) passe au suivant ; si tous échouent, l’agent reçoit la liste
+  des services essayés, jamais le texte d’erreur (il peut contenir la clé).
+- `web_fetch` : `undici` avec un `Agent` dont la résolution DNS refuse toute adresse non
+  publique (`ipaddr.js`, plage `unicast` seulement) ; la vérification se fait à chaque
+  connexion, donc aussi après une redirection et contre le DNS rebinding. Les adresses locales
+  restent pour l’ordinateur. `http`/`https` seulement, pas d’identifiants dans l’adresse,
+  30 s, 5 Mo, résultat coupé à 60 000 caractères. Contenu principal par `@mozilla/readability`
+  sur `linkedom`, converti par `turndown`. User-agent `felis`. `linkedom` perd ce qui n’est pas
+  dans un `<html><body>` écrit : `parse5` (parseur conforme, déjà dans l’arbre) ajoute d’abord
+  les balises implicites. Texte décodé selon le charset de l’en-tête ou du `<meta>`, sinon UTF-8.
+
+## D-276 — Devtools de conversation, nightly seulement (2026-12-17)
+
+- Sur une nightly, l’administrateur de l’instance tape `/devtools` dans une conversation : une
+  grande fenêtre façon onglet Network montre tout ce qui s’y est passé (maquette
+  `docs/maquettes/devtools.html`, validée par Teo). Ni la commande, ni l’enregistrement, ni la
+  route n’existent sur une version stable ; pas de version téléphone.
+- **Types d’entrées** : `SYSTEM` (instructions), `TOOLS` (outils proposés), `CONTEXT` (ce que
+  felis ajoute : mémoires, membres, projets, ordinateur, MCP injoignables, skills), `USER`,
+  `AGENT` (message d’agent hors run), `RESPONSE`, `REQUEST` (un appel au modèle), `THINK`,
+  `CALL`, `AUTH` (décision d’`authorize()`), `RESULT`, `IMAGE`, `ERROR`. `COMPACT` viendra avec
+  la compaction, qui n’existe pas encore.
+- **Enregistrement** : chaque appel au modèle d’un run à clé d’API (`streamStep`) écrit une ligne
+  `devtools_step` (horaires, jetons du fournisseur dont cache et raisonnement, raison de fin,
+  erreur, raisonnement) ; les instructions, la liste des outils, les pièces de contexte et chaque
+  message envoyé ou reçu vont dans `devtools_blob`, adressé par son sha256 : un message renvoyé à
+  chaque étape n’est stocké qu’une fois. Les images n’y sont gardées que par leur taille. Un échec
+  d’enregistrement est journalisé et n’arrête jamais le run. Les runs des moteurs CLI (Claude
+  Code, Codex) n’ont pas d’appels enregistrés : la fenêtre le dit.
+- **Jetons par catégorie** : estimés (caractères / 4, 1 600 par image), puis ramenés au total
+  donné par le fournisseur quand il le donne. La taille de la fenêtre de contexte n’étant connue
+  nulle part dans felis, elle se règle dans la fenêtre devtools (128k par défaut, mémorisée par
+  modèle dans le navigateur).
+- **Route** : `GET /api/devtools/threads/:threadId` (administrateur de l’instance), montée
+  seulement sur une nightly ; contrat `devtoolsTraceSchema` dans `@felis/shared`. L’export texte
+  et JSON se fait dans le navigateur, depuis la même trace.
+- Supprimer un fil supprime ses étapes avec ses runs ; les blobs qu’aucune étape n’utilise plus
+  sont effacés au démarrage d’une nightly (`pruneDevtoolsBlobs`), avant tout appel au modèle :
+  pas de nettoyage pendant qu’une étape s’enregistre.
+- Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
+  thème clair comme en sombre (passés par `style` dans le SVG de la trame).
+
+## D-278 — Les devtools aussi depuis les sources (2026-12-17, remplacée)
+
+**Remplacée par le travail de `dev` (#68)** : Felis lancé depuis ses sources se déclare en version
+`dev`, traitée comme une nightly (marque rouge « Développement »). `fromSources` est retiré.
+
+D-276 réserve les devtools aux nightlies. Teo essaie les tranches avec l'app de bureau lancée
+depuis un worktree : sa version est `0.0.0` (serveur) et ses pages n'ont pas de
+`VITE_FELIS_VERSION`, donc pas de devtools là où il en a le plus besoin. Felis lancé depuis ses
+sources (`dev` ou `0.0.0`, `fromSources` dans `@felis/shared`) enregistre donc aussi ses appels de
+modèle et sert `/devtools`, toujours à l'administrateur seul. Une version publiée stable n'est
+jamais `0.0.0` : rien ne change pour elle.
+
+## D-279 — Un design sert de maquette à une app ou à du code (2026-12-17)
+
+Teo veut qu'une application créée par un agent, ou une session de code, reprenne un design fait à
+part. Un design lancé depuis le formulaire naît privé (conversation privée, D-121) : un agent ne le
+voyait que dans cette conversation-là. Désormais, un agent atteint aussi un artefact privé quand le
+tour a été demandé par son propriétaire (`run.requester_user_id`) dans une de ses conversations
+privées avec un agent : création d'une app, session de code, autre conversation. Jamais dans un
+salon ni dans une conversation entre agents : tous ceux qui y lisent verraient ce que l'agent en
+dit (revue de #49). Un artefact de salon fermé reste lié à son salon (D-230). La description de `read_artifact` dit
+qu'un design est une maquette dont on reprend jetons, structure et textes. Les moteurs Claude et
+Codex reçoivent les mêmes outils que notre boucle : rien de plus à faire pour eux.
+
+Dans l'en-tête d'un artefact : le sélecteur de version n'affiche que « Version n » (la date passe
+sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / Code ».
+
+## D-277 — Devtools en direct, sur toute l’instance (2026-12-17)
+
+- Les devtools ont deux onglets, **Direct** et **Historique**, et s’ouvrent sur Direct (choix de
+  Teo, maquette `docs/maquettes/devtools-direct.html`). Direct montre, pour **toute l’instance**,
+  ce que font maintenant les runs à clé d’API : raisonnement, texte, arguments d’outil qui
+  s’écrivent, outil en cours, temps avant le premier jeton, vitesse, ce qui est parti au modèle.
+  Un bouton « Arrêter » appelle l’annulation habituelle du run.
+- **Rien n’est stocké de plus** : un `LiveHub` en mémoire (`apps/server/src/devtools/live.ts`),
+  créé seulement sur une nightly, reçoit chaque morceau du flux par l’enregistreur de D-276, puis
+  l’outil exécuté entre deux appels (`actOn`), et oublie le run à la fin de `runLoop` (gardant le
+  dernier terminé pour l’état vide). Chaque bloc ne garde que ses 32 000 derniers caractères.
+- **Route** : `GET /api/devtools/live`, administrateur d’une nightly, en Server-Sent Events. Chaque
+  événement est un instantané complet (`devtoolsLiveSchema`), envoyé au plus toutes les 250 ms
+  quand quelque chose change ; flux fermé après 5 min, le navigateur se reconnecte. Un
+  instantané plutôt que des deltas : le client n’a rien à recoller après une reconnexion, et le
+  volume reste petit pour un seul administrateur.
+- **Visibilité** : un run n’apparaît que si l’administrateur lit sa conversation (mêmes règles
+  que le chat, `readsThread`) ; « Arrêter » seulement s’il y écrit. Un message privé d’un autre
+  membre reste donc invisible, même pour l’administrateur.
