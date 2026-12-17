@@ -192,7 +192,12 @@ export function MachinesPage() {
       <Section
         title={t("machines.list")}
         action={
-          <Button size="sm" variant="ghost" onClick={() => setAdding(true)}>
+          <Button
+            size="sm"
+            variant="ghost"
+            data-glow="machines"
+            onClick={() => setAdding(true)}
+          >
             {t("machines.add")}
           </Button>
         }

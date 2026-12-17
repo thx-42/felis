@@ -73,9 +73,9 @@
     "idle": "Inactif",
     "dnd": "Ne pas déranger",
     "offline": "Hors ligne",
-    "working": "Working",
-    "computing": "Computing",
-    "waiting": "Waiting",
+    "working": "Au travail",
+    "computing": "Calcule",
+    "waiting": "En attente",
     "choice": {
       "online": "En ligne",
       "idle": "Inactif",

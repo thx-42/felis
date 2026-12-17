@@ -12,13 +12,17 @@ import {
   buildAskInput,
   buildProposeAgentInput,
   buildProposeInput,
+  buildProposeWorkspaceInput,
   buildShowHtmlInput,
+  buildShowPlaceInput,
 } from "./card-inputs.ts";
 
 const askInput = buildAskInput(defaultLocale);
 const proposeInput = buildProposeInput(defaultLocale);
 const proposeAgentInput = buildProposeAgentInput(defaultLocale);
 const showHtmlInput = buildShowHtmlInput(defaultLocale);
+const showPlaceInput = buildShowPlaceInput(defaultLocale);
+const proposeWorkspaceInput = buildProposeWorkspaceInput(defaultLocale);
 const proposeWorkflowInput = proposeWorkflowInputFor(defaultLocale);
 
 /** The card of a tool whose input is the card itself; none if malformed. */
@@ -48,6 +52,14 @@ export function plainCard(
   if (name === "show_html") {
     const parsed = showHtmlInput.safeParse(input);
     return parsed.success ? { kind: "html", ...parsed.data } : undefined;
+  }
+  if (name === "show_place") {
+    const parsed = showPlaceInput.safeParse(input);
+    return parsed.success ? { kind: "place", ...parsed.data } : undefined;
+  }
+  if (name === "propose_workspace") {
+    const parsed = proposeWorkspaceInput.safeParse(input);
+    return parsed.success ? { kind: "workspace", ...parsed.data } : undefined;
   }
   if (name === "ask_choices") {
     const parsed = askInput.safeParse(input);

@@ -7,6 +7,7 @@ import {
   handleSchema,
   htmlMaxLength,
   type Locale,
+  placeSchema,
 } from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
@@ -120,5 +121,27 @@ export function buildShowHtmlInput(locale: Locale) {
       .min(1)
       .max(htmlMaxLength)
       .describe(translate(locale, "runs:tools.showHtmlBody")),
+  });
+}
+
+export function buildShowPlaceInput(locale: Locale) {
+  return z.object({
+    place: placeSchema.describe(translate(locale, "runs:tools.showPlacePlace")),
+  });
+}
+
+export function buildProposeWorkspaceInput(locale: Locale) {
+  return z.object({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(64)
+      .describe(translate(locale, "runs:tools.proposeWorkspaceName")),
+    reason: z
+      .string()
+      .max(280)
+      .optional()
+      .describe(translate(locale, "runs:tools.proposeWorkspaceReason")),
   });
 }

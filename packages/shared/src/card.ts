@@ -9,12 +9,14 @@ import {
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
 import { goalCardSchema } from "./goal.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
+import { placeCardSchema } from "./place.ts";
 import {
   customResourcesSchema,
   projectName,
   projectSchema,
   projectSizeSchema,
 } from "./project.ts";
+import { workspaceCardSchema } from "./workspace-card.ts";
 
 /** Answers an agent offers to tick under its question. */
 export const choicesCardSchema = z.object({
@@ -260,6 +262,8 @@ export const cardSchema = z.discriminatedUnion("kind", [
   htmlCardSchema,
   handoverCardSchema,
   goalCardSchema,
+  placeCardSchema,
+  workspaceCardSchema,
 ]);
 
 export const birthSchema = z.strictObject({

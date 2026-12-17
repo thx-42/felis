@@ -30,6 +30,30 @@ function placeholder(
     : i18n.t("chat:composer.placeholder", { label });
 }
 
+/** What the form around the field does with a submit or dropped files. */
+function formHandlers(
+  submit: () => void,
+  attach: (files: File[]) => void,
+  onAttach: ((file: File) => Promise<Upload>) | undefined,
+) {
+  return {
+    onSubmit: (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      submit();
+    },
+    onDragOver: (event: { preventDefault: () => void }) => {
+      if (onAttach) event.preventDefault();
+    },
+    onDrop: (event: {
+      preventDefault: () => void;
+      dataTransfer: DataTransfer;
+    }) => {
+      event.preventDefault();
+      attach([...event.dataTransfer.files]);
+    },
+  };
+}
+
 type ComposerProps = {
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
@@ -101,20 +125,11 @@ export function Composer({
     submit,
     ...(reply && { dropReply: () => onReply(undefined) }),
   });
+  const handlers = formHandlers(submit, attach, onAttach);
   return (
     <form
       className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-6 pb-[calc(20px+env(safe-area-inset-bottom))] pt-1"
-      onSubmit={(event) => {
-        event.preventDefault();
-        submit();
-      }}
-      onDragOver={(event) => {
-        if (onAttach) event.preventDefault();
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        attach([...event.dataTransfer.files]);
-      }}
+      {...handlers}
     >
       <ComposerAbove
         draft={draft}
@@ -123,7 +138,10 @@ export function Composer({
         panel={flow.panel}
       />
       {activity}
-      <div className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]">
+      <div
+        data-tour="composer"
+        className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]"
+      >
         {mention.menu}
         {choices === undefined || approval ? null : (
           <QuestionPanel

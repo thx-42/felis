@@ -69,7 +69,11 @@ export function ComputersPage({
       onBack={onBack}
       actions={
         data?.available ? (
-          <Button size="sm" onClick={() => setOpen({ kind: "add" })}>
+          <Button
+            size="sm"
+            data-glow="computers"
+            onClick={() => setOpen({ kind: "add" })}
+          >
             <PlusIcon />
             {t("computer:computers.add")}
           </Button>

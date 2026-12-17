@@ -1,4 +1,4 @@
-import type { Workspace } from "@felis/shared";
+import type { CreateWorkspace, Workspace } from "@felis/shared";
 import { and, asc, eq, getTableColumns, isNotNull, sql } from "drizzle-orm";
 import { seatPersonalAgents } from "./agents/seat.ts";
 import { createGeneralRoom } from "./chat/general-room.ts";
@@ -8,6 +8,7 @@ import { member, workspace } from "./db/schema.ts";
 import { translate } from "./i18n/i18n.ts";
 import { workspaceLocale } from "./i18n/workspace-locale.ts";
 import { toAvatarUrl } from "./profile/avatar.ts";
+import { lendSpaceAccounts } from "./providers/lend.ts";
 
 /** A workspace as the app sees it, from its stored columns. */
 function toWorkspace({
@@ -98,6 +99,27 @@ export function insertWorkspace(
       memberId,
     });
   }
+}
+
+/**
+ * A shared workspace as a human opens it: « Nouveau workspace » or a card
+ * accepted in a chat. The caller's own provider accounts may follow into it.
+ */
+export function createSharedWorkspace(
+  db: Database,
+  userId: string,
+  input: Omit<CreateWorkspace, "takeSpaceProviders">,
+  lend: boolean,
+): Workspace {
+  const created: Workspace = {
+    id: newId(),
+    ...input,
+    cat: input.cat ?? null,
+    avatarUrl: null,
+  };
+  db.transaction((tx) => insertWorkspace(tx, created, userId));
+  if (lend) lendSpaceAccounts(db, userId, created.id);
+  return created;
 }
 
 export function isSpaceOf(

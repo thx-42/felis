@@ -47,10 +47,17 @@ type TileProps = {
   active: boolean;
   unread: number;
   opener: WorkspaceOpener | undefined;
+  tourAnchor: boolean;
 };
 
 /** A workspace's tile: its colour dissolving from the top, ringed when one is there. */
-function WorkspaceTile({ workspace, active, unread, opener }: TileProps) {
+function WorkspaceTile({
+  workspace,
+  active,
+  unread,
+  opener,
+  tourAnchor,
+}: TileProps) {
   const color = workspace.color ?? "var(--accent)";
   const sortable = useSortable({ id: workspace.id });
   return (
@@ -80,6 +87,7 @@ function WorkspaceTile({ workspace, active, unread, opener }: TileProps) {
           void opener.open(workspace.id);
         }}
         aria-label={workspace.name}
+        data-tour={tourAnchor ? "workspace" : undefined}
         aria-current={active ? "page" : undefined}
         style={{ "--ws": color } as CSSProperties}
         className={cn(tileClass, "overflow-hidden bg-raised hover:bg-hover")}
@@ -163,13 +171,14 @@ export function RailWorkspaces({
   return (
     <DndContext sensors={sensors} onDragEnd={onDragEnd}>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-        {shown.map((workspace) => (
+        {shown.map((workspace, index) => (
           <WorkspaceTile
             key={workspace.id}
             workspace={workspace}
             active={workspace.id === activeWorkspaceId}
             unread={unreadByWorkspace[workspace.id] ?? 0}
             opener={opener}
+            tourAnchor={index === 0}
           />
         ))}
       </SortableContext>

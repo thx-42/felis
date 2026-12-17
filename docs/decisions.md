@@ -4072,3 +4072,46 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
 - **Visibilité** : un run n’apparaît que si l’administrateur lit sa conversation (mêmes règles
   que le chat, `readsThread`) ; « Arrêter » seulement s’il y écrit. Un message privé d’un autre
   membre reste donc invisible, même pour l’administrateur.
+
+## D-283 — Accueil par l'agent personnel (2026-12-16, tranche 26)
+
+- **Ordre** : compte (ou profil sur l'app Mac), fournisseurs, puis naissance du premier agent, **toujours
+  personnel** (l'étape « personnel ou workspace » disparaît de l'accueil). Les fournisseurs restent dans l'espace
+  personnel : un agent l'habite, donc rien n'est déplacé (D-209).
+- **Proposition de workspace** : une carte `workspace` dans le fil. Pendant l'accueil, le serveur la poste lui-même
+  au nom de l'agent dès que la carte de profil est appliquée (texte du catalogue, aucun appel au modèle, rien
+  d'aléatoire). Plus tard, un agent la propose avec l'outil `propose_workspace`, inoffensif comme toute carte
+  (rien n'existe avant le clic). Qui peut lire le fil y répond (`POST /api/workspace-cards/:messageId`) et crée
+  ainsi **son** workspace (même chemin que « Nouveau workspace », `createSharedWorkspace`) : rien ne se crée pour
+  quelqu'un d'autre. Ses comptes de fournisseurs personnels sont **prêtés** au workspace créé (D-213), sans être
+  déplacés. La carte garde le choix (`outcome` : créé ou refusé) ; une seconde réponse est refusée (409).
+- **Cartes de lieu** : outil `show_place({ place })`, `place` pris dans une liste fermée (schéma zod partagé :
+  onglets des paramètres du compte et du workspace, pages du workspace). Le front traduit le lieu en route ; un lieu
+  de workspace s'affiche grisé lorsqu'aucun workspace n'existe (les droits restent vérifiés par l'écran ouvert). Pas
+  d'URL libre : un modèle ne peut pas fabriquer un lien.
+- **Visite** : entièrement côté front, étapes fixes dont les textes sont dans le catalogue `onboarding` (gratuit,
+  instantané, identique pour tous). Les éléments visés portent `data-tour="<étape>"`. La bulle est un
+  `@radix-ui/react-popover` ancré sur l'élément (placement et collisions gérés par Radix, déjà employé pour les menus),
+  le halo est un calque CSS. Elle démarre à l'arrivée dans la conversation privée, sur le marqueur d'arrivée déjà
+  posé par l'accueil sur cet appareil (`felis:arrival`), qu'elle efface ; « Revoir la visite » (menu du profil) la
+  relance. Rien n'est stocké sur le compte : la visite ne sert qu'à l'inscription, et un compte existant ne la voit pas
+  surgir après une mise à jour.
+- **Skill intégrée `felis`** : livrée avec le serveur (`apps/server/src/skills/builtin/felis/<langue>.md`, français
+  d'abord), offerte à tout agent, de workspace comme personnel, dans la langue du workspace. Lecture seule : son nom est
+  réservé, une skill de workspace ne peut ni la masquer ni l'écraser. Elle est la référence de l'agent pour expliquer
+  Felis et pour guider une configuration ; elle se met à jour avec chaque version.
+
+## D-284 — Carte « Créer un workspace ? » qui montre ce qu'on y gagne (2026-12-17, tranche 26)
+
+- **Choix de Teo (UX)** : la carte présente surtout l'organisation du travail avec **plusieurs agents** (les
+  autres personnes viennent en plus). Quatre vues, Agents, Salons, Tâches, Équipe, qui défilent toutes les 6 s
+  (pause au survol ou au focus, rien avec `prefers-reduced-motion`) et quatre onglets pour choisir. Toute la carte
+  prend la couleur adoucie de la vue affichée, avec un fond en dithering (`fade-down long`).
+- **Aperçus** : chaque vue montre un écran de Felis en miniature (`workspace-tour-*.tsx`). Ce sont des copies
+  statiques du balisage des vrais écrans (messages, tableau, page Agents, organigramme) avec les mêmes classes et
+  les vrais chats (`CatAvatar`), réduites par une mise à l'échelle CSS. Pas les vrais composants : ils dépendent de
+  leurs requêtes, du glisser-déposer et du routeur. Une capture d'écran se voyait et ne suivait ni le thème ni la
+  langue. Les exemples (« Studio Lune ») sont dans le catalogue `chat` ; la personne qui lit joue son propre rôle
+  (nom et chat de `/api/me`). L'aperçu est `inert` et `aria-hidden` : le texte de chaque vue suffit aux lecteurs
+  d'écran.
+- Le message d'accueil de l'agent et la consigne de `propose_workspace` parlent d'abord de plusieurs agents.

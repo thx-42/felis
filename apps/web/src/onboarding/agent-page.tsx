@@ -19,7 +19,7 @@ export function AgentPage() {
   if (space === undefined) return null;
   return (
     <OnboardingLayout
-      step={first ? 4 : undefined}
+      step={first ? 3 : undefined}
       title={t("agent.title")}
       wide
     >

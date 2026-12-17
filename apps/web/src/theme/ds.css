@@ -184,8 +184,14 @@
       color-mix(in srgb, var(--accent-strong), white 8%) 100%
     );
   }
+  /* Pressed: still the accent, only darker. */
   .btn-accent:active,
   .btn-primary:active {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent), black 10%) 0%,
+      color-mix(in srgb, var(--accent-strong), black 18%) 100%
+    );
     transform: translateY(2px);
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.35) inset,
@@ -580,7 +586,26 @@
       background-position: -100% 0;
     }
   }
+  /* The useful button a place card leads to shines a moment (D-283). */
+  .glow {
+    animation: glow 0.8s ease-in-out 3;
+  }
+  @keyframes glow {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 transparent;
+    }
+    50% {
+      box-shadow:
+        0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent),
+        0 0 18px 4px color-mix(in oklab, var(--accent) 35%, transparent);
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
+    .glow {
+      animation: none;
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 45%, transparent);
+    }
     .pix > i,
     .shimmer {
       animation: none;

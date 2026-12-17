@@ -52,5 +52,5 @@ test("shows each status under the name, with its dot on the photo", () => {
   });
   const html = renderToStaticMarkup(<List members={members} client={client} />);
   expect(html).toContain('data-status="dnd"');
-  expect(html.indexOf("Mimi")).toBeLessThan(html.indexOf("Computing"));
+  expect(html.indexOf("Mimi")).toBeLessThan(html.indexOf("Calcule"));
 });

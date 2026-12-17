@@ -24,6 +24,7 @@
     "roomNotFound": "未找到房间。",
     "agentNotFound": "未找到 agent。",
     "noProposal": "此提议已不存在。",
+    "workspaceCardAnswered": "此工作区已被创建或拒绝。",
     "groupMentionInvalid": "此群组已不在此工作区中：请移除该提及，并从列表中选择一个。",
     "cardMentionInvalid": "此卡片已不在此工作区中：请将其从消息中移除后重新发送。",
     "projectMentionInvalid": "此项目已不在此工作区中：请将其从消息中移除后重新发送。",

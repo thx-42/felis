@@ -23,6 +23,7 @@ pour la consulter ou la commenter.
 | **Panneau de la barre des menus** (app Mac, D-253) | `panneau-barre.html` (+ `v1.1/ds/`) | — | Activité, calme, agent sur l’écran, instance injoignable. Validée par Teo le 2026-12-15 ; la section « Limites » demandée ensuite est dans le code |
 | **Devtools** (nightly seulement) | `devtools.html` (+ `v1.1/ds/`) | https://claude.ai/artifact/1Fx1xbFiz7S1mPZeCnMEPi | `/devtools` dans le chat ouvre une grande fenêtre façon onglet Network : trame du remplissage de la fenêtre de contexte par catégorie, liste des entrées typées, retour à n’importe quel moment, détail (contenu, contexte à ce moment, brut), problèmes signalés, export texte ou JSON. Validée par Teo le 2026-12-17, intégrée (D-276) |
 | **Vision** : écrans des tranches suivantes | `vision.html` | https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm | Tâches, agenda, bibliothèque, workflows, organigramme, computer, paramètres complets ; fixe la navigation. Chaque écran sera retravaillé quand sa tranche arrivera |
+| **Tranche 26** : accueil par l’agent personnel | `accueil-agent.html` (+ `v1.1/ds/`) | https://claude.ai/artifact/KCiiiqSsED2Ho6pJH1uw9e | Naissance du premier agent (personnel), proposition de workspace dans le fil, visite guidée par le chat de bulle en bulle, carte de lieu vers les paramètres. En attente de validation |
 
 Les autres fichiers du dossier (`installation.html`, `tranche-1bis.html`, `tranche-2.html`,
 `tranche-3.html`, `chat-angles.html`, etc.) sont les maquettes des tranches et parcours précis ;

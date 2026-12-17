@@ -283,6 +283,11 @@
     "proposeProfile": "提议你的名称、handle、角色和外观。在人类点击“应用”之前，不会有任何更改。",
     "showUi": "在你的消息下方显示一个由 A2UI 1.0 组件构成的界面（表单、选项、滑块、标签页、卡片）。带 `action` 的按钮会向你发送其事件和绑定的数据。",
     "showHtml": "在你的消息下方以隔离框架显示一个独立页面（HTML、CSS、JavaScript）：演示、图表、小型应用。`felis.send(text)` 会传送来自那里的人类消息。",
+    "showPlace": "在你的消息下方附上一张打开 Felis 界面的卡片（账户或工作区设置中的某个选项卡、工作区的某个页面）。当你的回答指向某个设置时使用它，而不是描述路径。",
+    "showPlacePlace": "位置：账户设置用 account.*，对话所在的工作区用 workspace.*。",
+    "proposeWorkspace": "向人类提议创建一个工作区：一个有房间、任务和其他智能体的共享空间。由对方选择名称并在卡片上接受或拒绝；在此之前不会创建任何内容。当对方适合用多个智能体组织工作、想协作、分开某个主题或提出请求时使用。",
+    "proposeWorkspaceName": "建议的名称，简短（例如：家、工作）。",
+    "proposeWorkspaceReason": "用一句话说明为什么这个工作区会对对方有用。",
     "useSkill": "加载一个工作区技能（列在你的指令中）并返回其指令。",
     "writeSkill": "编写或改进工作区技能：提供其名称、描述和 Markdown 正文。代理将会被提供该技能。",
     "listSkills": "列出工作区的技能及其描述。这是查看它们的唯一方式。",
@@ -452,7 +457,7 @@
     "webUrl": "页面的完整地址（http 或 https）。"
   },
   "guide": {
-    "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui` 或 `show_html`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
+    "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
     "proposeProfile": "`propose_profile`：当你被要求更改名字、用户名、角色、语气或外观时使用。必须由用户点击“应用”：在此之前绝不要说已经完成。",
     "skills": "工作区技能不是你电脑上的文件：`list_skills` 会连同描述一起列出它们，`use_skill` 用于加载其中一个。绝不要用命令查找它们。",
     "showUi": {
@@ -482,6 +487,10 @@
       "titled": "“{{title}}”",
       "html": "[felis] 已在此消息下方展示 HTML 页面{{title}}{{detail}}（{{length}} 个字符）。",
       "htmlSummary": " — {{summary}}",
+      "place": "我显示了一张指向 {{place}} 的卡片。",
+      "workspace": "我提议创建工作区“{{name}}”{{outcome}}。",
+      "workspaceCreated": "（已创建）",
+      "workspaceDeclined": "（已拒绝）",
       "htmlSent_one": "{{shown}} 它发送了 {{count}} 条消息。",
       "htmlSent_other": "{{shown}} 它发送了 {{count}} 条消息。",
       "ui": "[felis] 已在此消息下方展示界面{{title}}（{{components}} 个组件）。",

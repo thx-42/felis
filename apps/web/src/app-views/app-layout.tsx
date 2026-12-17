@@ -25,6 +25,7 @@ import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
+import { TourProvider } from "../tour/tour-context.tsx";
 import { NightlyMark } from "../updates/nightly.tsx";
 import { UpdateButton } from "../updates/update-button.tsx";
 import { useOpenWorkspace } from "./open-workspace.ts";
@@ -93,14 +94,16 @@ export function AppLayout() {
   }, [address, href]);
   return (
     <NewAgentProvider>
-      <DesktopFrame userId={me.data?.user.id}>
-        {/* The settings and the device approval take the whole screen. */}
-        {isSettings(pathname) || pathname === "/device" ? (
-          <Outlet />
-        ) : (
-          <LayoutShell pathname={pathname} />
-        )}
-      </DesktopFrame>
+      <TourProvider>
+        <DesktopFrame userId={me.data?.user.id}>
+          {/* The settings and the device approval take the whole screen. */}
+          {isSettings(pathname) || pathname === "/device" ? (
+            <Outlet />
+          ) : (
+            <LayoutShell pathname={pathname} />
+          )}
+        </DesktopFrame>
+      </TourProvider>
     </NewAgentProvider>
   );
 }
