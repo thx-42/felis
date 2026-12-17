@@ -247,6 +247,10 @@
       "scroll": "Desplaza",
       "type": "Escribe texto",
       "key": "Pulsa teclas"
+    },
+    "web": {
+      "searched": "Busca en internet: {{text}}",
+      "read": "Lee la página: {{text}}"
     }
   },
   "cardView": {

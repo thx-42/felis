@@ -70,12 +70,6 @@ export const artifactSpecs = perLocale((locale: Locale) => {
         kind: artifactKindSchema
           .default("app")
           .describe(say("artifacts:model.kind")),
-        plan: z
-          .string()
-          .trim()
-          .min(1)
-          .max(1500)
-          .describe(say("artifacts:model.plan")),
         announce: z
           .string()
           .trim()

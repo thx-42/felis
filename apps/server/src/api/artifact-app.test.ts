@@ -35,7 +35,7 @@ export const list = ({ db }: Call) => db.all("SELECT title FROM item");`,
 const begin: ScriptedStep = {
   tool: {
     name: "begin_artifact",
-    input: { title: "Courses", plan: "Une liste commune." },
+    input: { title: "Courses" },
   },
 };
 const create = (list: object[]): ScriptedStep => ({

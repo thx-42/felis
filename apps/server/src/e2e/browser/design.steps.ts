@@ -65,7 +65,6 @@ async function makesTheDesign(page: Page, world: World) {
         input: {
           title: "Site du cabinet",
           kind: "design",
-          plan: "Deux plans.",
         },
       },
     },

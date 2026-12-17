@@ -6,6 +6,41 @@
   "loading": "正在加载追踪…",
   "empty": "此会话没有已记录的条目。",
   "untraced": "{{agents}} 的模型调用未被记录（CLI 引擎）。",
+  "tabs": {
+    "history": "历史",
+    "live": "实时",
+    "liveCount": "实时 · {{count}}"
+  },
+  "live": {
+    "running": "进行中",
+    "phases": {
+      "waiting": "等待首个 token",
+      "thinking": "思考中",
+      "writing": "输出中",
+      "calling": "准备调用",
+      "tool": "工具运行中"
+    },
+    "stop": "停止",
+    "waiting": "正在等待首个 token…",
+    "toolRunning": "{{tool}} 正在运行…",
+    "writingArgs": "正在写入参数",
+    "argsComplete": "已完成",
+    "follow": "自动跟随流末尾 · 向上滚动阅读时会暂停跟随",
+    "historyNote": "已完成的步骤会进入历史记录",
+    "firstToken": "首个 token",
+    "speed": "速度",
+    "tokensPerSecond": "tokens/s",
+    "tokensOut": "输出 token",
+    "step": "步骤",
+    "speedCaption": "每秒接收的 token",
+    "modelInput": "发送给模型的内容",
+    "windowUsage": "{{used}} / {{window}} tokens · {{percent}}",
+    "openHistory": "在历史记录中打开",
+    "empty": "此实例上没有正在运行的任务",
+    "emptyHint": "一旦有代理调用模型，其流就会显示在这里。",
+    "last": "上次请求：{{agent}} · 步骤 {{step}} · {{time}} · {{title}}",
+    "error": "实时流不可用。正在重新连接…"
+  },
   "categories": {
     "system": "系统",
     "tools": "工具定义",

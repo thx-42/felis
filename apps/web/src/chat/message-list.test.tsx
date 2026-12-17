@@ -50,6 +50,29 @@ test("stops offering it once a later run exists", () => {
   expect(html).not.toContain("Relancer un tour");
 });
 
+test("says once, under its last message, why a turn stopped", () => {
+  const html = renderToStaticMarkup(
+    <MessageList
+      messages={[
+        partial,
+        {
+          ...partial,
+          id: "m2",
+          bodyMd: "Puis la suite",
+          createdAt: "2026-12-04T10:00:02.000Z",
+        },
+      ]}
+      runs={[run({ status: "error", error: "Le fournisseur s'est tu." })]}
+      members={[]}
+      onRetry={async () => undefined}
+    />,
+  );
+  expect(html.split("Le fournisseur s&#x27;est tu.")).toHaveLength(2);
+  expect(html.indexOf("Puis la suite")).toBeLessThan(
+    html.indexOf("Le fournisseur"),
+  );
+});
+
 test("keeps only the question in the message, not its answers", () => {
   const card = {
     kind: "choices" as const,

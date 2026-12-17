@@ -87,6 +87,8 @@ const memoryLines = {
   forget_memory: "chat:tool.memory.forgotten",
   search_memory: "chat:tool.memory.searched",
   search_library: "chat:tool.library.searched",
+  web_search: "chat:tool.web.searched",
+  web_fetch: "chat:tool.web.read",
   read_note: "chat:tool.library.read",
   write_note: "chat:tool.library.written",
   delete_note: "chat:tool.library.deleted",

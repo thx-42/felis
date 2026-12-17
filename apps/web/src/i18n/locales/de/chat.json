@@ -245,6 +245,10 @@
       "scroll": "Scrollt",
       "type": "Tippt Text",
       "key": "Drückt Tasten"
+    },
+    "web": {
+      "searched": "Sucht im Internet: {{text}}",
+      "read": "Liest die Seite: {{text}}"
     }
   },
   "cardView": {

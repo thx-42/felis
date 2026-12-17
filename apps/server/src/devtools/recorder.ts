@@ -1,11 +1,18 @@
 import { createHash } from "node:crypto";
 import type { ContextPiece } from "@felis/shared";
-import { asSchema, type ModelMessage, type ToolSet } from "ai";
+import {
+  asSchema,
+  type ModelMessage,
+  type TextStreamPart,
+  type ToolSet,
+} from "ai";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { devtoolsBlob, devtoolsStep } from "../db/schema.ts";
+import type { LiveHub } from "./live.ts";
+import { liveStart } from "./live-start.ts";
 
 export type SentStep = {
   instructions: string;
@@ -25,6 +32,8 @@ export type StepEnd = {
 
 /** What a step tells the devtools while it streams. */
 export type StepTrace = {
+  /** Every part of the stream, for the live tab. */
+  streamed(part: TextStreamPart<ToolSet>): void;
   firstToken(): void;
   reasoning(delta: string): void;
   finish(end: StepEnd): void;
@@ -86,11 +95,35 @@ async function toolList(tools: ToolSet) {
   );
 }
 
+function insertStep(
+  db: Database,
+  step: { id: string; runId: string; threadId: string },
+  sent: SentStep,
+  tools: unknown,
+): void {
+  db.insert(devtoolsStep)
+    .values({
+      id: step.id,
+      runId: step.runId,
+      threadId: step.threadId,
+      startedAt: new Date(),
+      instructionsHash: store(db, sent.instructions),
+      piecesHash: store(db, sent.pieces),
+      toolsHash: store(db, tools),
+      messageHashes: sent.messages.map((message) => store(db, message)),
+    })
+    .run();
+}
+
 /**
  * Records every model call of an API-key run, for the devtools of a nightly
  * (D-276). A recording that fails is logged and never stops the run.
  */
-export function createDevtoolsRecorder(db: Database, logger: Logger) {
+export function createDevtoolsRecorder(
+  db: Database,
+  logger: Logger,
+  live?: LiveHub,
+) {
   const guard = (what: string, action: () => void) => {
     try {
       action();
@@ -99,7 +132,7 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
     }
   };
   async function begin(
-    job: { runId: string; threadId: string },
+    job: { runId: string; threadId: string; agentMemberId: string },
     sent: SentStep,
   ): Promise<StepTrace> {
     const id = newId();
@@ -107,21 +140,10 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
       logger.warn({ err: error }, "devtools: could not describe the tools");
       return [];
     });
-    guard("a step", () =>
-      db
-        .insert(devtoolsStep)
-        .values({
-          id,
-          runId: job.runId,
-          threadId: job.threadId,
-          startedAt: new Date(),
-          instructionsHash: store(db, sent.instructions),
-          piecesHash: store(db, sent.pieces),
-          toolsHash: store(db, tools),
-          messageHashes: sent.messages.map((message) => store(db, message)),
-        })
-        .run(),
+    guard("the live step", () =>
+      live?.stepStarted(liveStart(db, job, sent, tools)),
     );
+    guard("a step", () => insertStep(db, { id, ...job }, sent, tools));
     let reasoning = "";
     let first: Date | undefined;
     const update = (
@@ -132,6 +154,8 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
         db.update(devtoolsStep).set(set()).where(eq(devtoolsStep.id, id)).run(),
       );
     return {
+      streamed: (part) =>
+        guard("a live part", () => live?.streamed(job.runId, part)),
       firstToken: () => {
         first ??= new Date();
       },
@@ -159,7 +183,16 @@ export function createDevtoolsRecorder(db: Database, logger: Logger) {
         })),
     };
   }
-  return { begin };
+  return {
+    begin,
+    /** Between two model calls, the tool the run executes. */
+    toolStarted: (runId: string, name: string) =>
+      guard("a live tool", () => live?.toolStarted(runId, name)),
+    toolEnded: (runId: string) =>
+      guard("a live tool", () => live?.toolEnded(runId)),
+    runEnded: (runId: string) =>
+      guard("a live run", () => live?.runEnded(runId)),
+  };
 }
 
 export type DevtoolsRecorder = ReturnType<typeof createDevtoolsRecorder>;

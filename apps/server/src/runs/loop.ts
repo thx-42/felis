@@ -34,14 +34,13 @@ import { projectsNote, projectsOfRun } from "./project-actions.ts";
 import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
 import { type Screen, withScreen } from "./screen-view.ts";
+import { stepCap } from "./step-cap.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { callsByModelId, runCalls } from "./tool-calls.ts";
 
 export type LoopEnd =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
   | { status: "waiting" };
-
-const maxSteps = 30;
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
 
@@ -70,7 +69,10 @@ async function actOn(
   const { header } = prepared.file;
   const { calls, signal } = input;
   for (const call of calls) {
-    const row = await actOnCall(deps, job, header, call, { signal });
+    deps.devtools?.toolStarted(job.runId, call.toolName);
+    const row = await actOnCall(deps, job, header, call, { signal }).finally(
+      () => deps.devtools?.toolEnded(job.runId),
+    );
     // This loop gives the model text only, but for its own screen: it needs
     // the picture to know where to click.
     const images = row && deps.mcp?.takeImages(row.id);
@@ -219,7 +221,7 @@ async function runSteps(
   let usage: RunUsage | undefined = loadUsage(deps.db, job.runId);
   job.usage = usage;
   let card: Card | undefined = firstCard(steps, agentOf(job, prepared))?.card;
-  for (let index = 0; index < maxSteps; index += 1) {
+  for (let index = 0; index < stepCap(deps.db, job.threadId); index += 1) {
     const settled = await resumeOpen(deps, job, {
       prepared,
       steps,
@@ -279,7 +281,7 @@ async function runSteps(
     }
   }
   throw new AppError("RUN_TOO_LONG", "runs:errors.tooLong", {
-    params: { maxSteps },
+    params: { maxSteps: stepCap(deps.db, job.threadId) },
   });
 }
 
@@ -292,6 +294,7 @@ export async function runLoop(
   try {
     return await runSteps(deps, job, signal, answer);
   } finally {
+    deps.devtools?.runEnded(job.runId);
     const ids = runCalls(deps.db, job.runId).map((row) => row.id);
     deps.mcp?.discardImages(ids);
   }

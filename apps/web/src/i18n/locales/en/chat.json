@@ -245,6 +245,10 @@
       "scroll": "Scrolling",
       "type": "Typing",
       "key": "Pressing keys"
+    },
+    "web": {
+      "searched": "Searches the web: {{text}}",
+      "read": "Reads the page: {{text}}"
     }
   },
   "cardView": {
