@@ -116,5 +116,7 @@ test("a long reasoning keeps its last characters only", () => {
   const block = live.entries()[0]?.blocks[0];
   expect(block?.kind === "think" && block.text.endsWith("fin")).toBe(true);
   expect(block?.kind === "think" && block.text.length).toBe(blockLimit + 1);
-  expect(outputTokens([{ kind: "text", text: "12345678" }])).toBe(2);
+  // The count goes on past the cut, or the speed would fall to zero.
+  const [entry] = live.entries();
+  expect(entry && outputTokens(entry)).toBe(Math.ceil((blockLimit + 13) / 4));
 });

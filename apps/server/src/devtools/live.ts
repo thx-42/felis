@@ -6,7 +6,7 @@ import type {
   LiveRun,
 } from "@felis/shared";
 import type { TextStreamPart, ToolSet } from "ai";
-import { estimate } from "./trace-sizes.ts";
+import { estimateChars } from "./trace-sizes.ts";
 
 type Part = TextStreamPart<ToolSet>;
 
@@ -24,6 +24,8 @@ export type LiveStart = {
 export type LiveEntry = Omit<LiveRun, "canStop" | "outputTokens"> & {
   /** Where each streamed tool input goes, by the provider's call id. */
   calls: Map<string, number>;
+  /** Characters received in this step, blocks being cut to their last ones. */
+  received: number;
 };
 
 /** A block keeps its last characters: the tab shows a stream, not an archive. */
@@ -55,6 +57,13 @@ function callBlock(entry: LiveEntry, id: string, tool: string) {
   return block;
 }
 
+function received(part: Part): number {
+  if (part.type === "reasoning-delta" || part.type === "text-delta")
+    return part.text.length;
+  if (part.type === "tool-input-delta") return part.delta.length;
+  return 0;
+}
+
 const phases: Partial<Record<Part["type"], LivePhase>> = {
   "reasoning-delta": "thinking",
   "text-delta": "writing",
@@ -69,6 +78,7 @@ export function applyPart(entry: LiveEntry, part: Part, now: number): void {
   if (phase === undefined) return;
   entry.firstTokenAt ??= now;
   entry.phase = phase;
+  entry.received += received(part);
   if (part.type === "reasoning-delta") appendText(entry, "think", part.text);
   if (part.type === "text-delta") appendText(entry, "text", part.text);
   if (part.type === "tool-input-start")
@@ -79,19 +89,18 @@ export function applyPart(entry: LiveEntry, part: Part, now: number): void {
   }
   if (part.type === "tool-call") {
     const block = callBlock(entry, part.toolCallId, part.toolName);
-    if (block.input === "") block.input = JSON.stringify(part.input, null, 2);
+    if (block.input === "") {
+      block.input = JSON.stringify(part.input, null, 2);
+      entry.received += block.input.length;
+    }
     block.tool ||= part.toolName;
     block.done = true;
   }
 }
 
-export function outputTokens(blocks: LiveBlock[]): number {
-  return blocks.reduce(
-    (sum, block) =>
-      sum + estimate(block.kind === "call" ? block.input : block.text),
-    0,
-  );
-}
+/** Estimated tokens of the whole step, not only of what the blocks kept. */
+export const outputTokens = (entry: LiveEntry): number =>
+  estimateChars(entry.received);
 
 type Last = NonNullable<DevtoolsLive["last"]>;
 
@@ -120,6 +129,7 @@ export function createLiveHub(clock: () => number = Date.now) {
         tool: null,
         blocks: [],
         calls: new Map(),
+        received: 0,
       });
       changed();
     },

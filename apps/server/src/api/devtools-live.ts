@@ -51,12 +51,13 @@ export function liveSnapshot(
     return found;
   };
   const runs: LiveRun[] = [];
-  for (const { calls: _calls, ...entry } of live.entries()) {
+  for (const entry of live.entries()) {
     const right = of(entry.threadId);
     if (!right.reads) continue;
+    const { calls: _calls, received: _received, ...shown } = entry;
     runs.push({
-      ...entry,
-      outputTokens: outputTokens(entry.blocks),
+      ...shown,
+      outputTokens: outputTokens(entry),
       canStop: right.writes,
     });
   }
