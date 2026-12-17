@@ -3829,3 +3829,22 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
+
+## D-259 — Réinitialiser une instance nightly (2026-12-16)
+
+- Sur une version nightly, l’administrateur voit sous le bouton de mise à jour « Réinitialiser
+  l’instance ». Un dialogue dit clairement ce qui est effacé ; le bouton final reste bloqué
+  5 secondes. Une version stable n’a ni le bouton ni la route.
+- `POST /api/instance/reset` (administrateur, corps `{ "confirm": "reset" }`, 202) supprime
+  d’abord, par les spawners, les ordinateurs des agents et les projets (conteneurs et volumes
+  sont hors du dossier de données), puis :
+  - **Docker** : dépose `reset.requested` dans le dossier de données et s’arrête ; Docker le
+    relance, et au démarrage, avant d’ouvrir quoi que ce soit, le dossier est vidé (le marqueur
+    en dernier, pour qu’un vidage interrompu reprenne). Le jeton du spawner et `FELIS_VAULT_KEY`
+    sont hors du dossier : ils restent.
+  - **App de bureau** : le serveur le demande à l’app (`{ ask: "reset" }` sur le port parent).
+    L’app quitte l’instance sans la contacter, arrête le serveur et le spawner, efface `data/`,
+    le compte local, le jeton d’installation et le lien de cet ordinateur, puis revient à l’écran
+    du premier lancement. Le serveur téléchargé et le port restent.
+- Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
+  réinitialisation.

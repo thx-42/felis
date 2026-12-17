@@ -14,6 +14,7 @@ import { LauncherController } from "./launcher-controller.ts";
 import { linuxDisplay, registerLinuxIcon } from "./linux-desktop.ts";
 import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
+import { installLocalReset } from "./local-reset.ts";
 import { LocalServer } from "./local-server.ts";
 import { logger } from "./log.ts";
 import { setOpenAtLogin } from "./login.ts";
@@ -255,6 +256,7 @@ async function start(): Promise<void> {
   });
 
   const actions = windowActions(view, shell, launcher);
+  installLocalReset({ local, shell, launcher, view, isLocal });
   view.popup = installAppMenu(actions);
   const mac = installDesktopFeatures(view, shell, isLocal, local, cipher);
   const panel = installPanel({ actions, shell, ...mac });
