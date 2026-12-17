@@ -64,7 +64,17 @@ export function DesignHeader({
   const { canvas, page, editable } = menu;
   const first = boardsOn(canvas, page?.id)[0]?.file;
   return (
-    <InHeader alone={alone}>
+    <InHeader
+      alone={alone}
+      end={
+        <IconButton
+          icon="sideRight"
+          label={panel ? t("design.hidePanel") : t("design.showPanel")}
+          pressed={panel}
+          onClick={onPanel}
+        />
+      }
+    >
       <PageMenu {...menu} />
       <div className="flex-1" />
       {history.error ? (
@@ -99,12 +109,6 @@ export function DesignHeader({
           onClick={() => onTool(tool === "comment" ? "select" : "comment")}
         />
       ) : null}
-      <IconButton
-        icon="sideRight"
-        label={panel ? t("design.hidePanel") : t("design.showPanel")}
-        pressed={panel}
-        onClick={onPanel}
-      />
     </InHeader>
   );
 }

@@ -247,7 +247,9 @@
     "noConversation": "Die Unterhaltung dieses Artefakts steht dir nicht offen.",
     "close": "Artefakt schließen",
     "showChat": "Unterhaltung einblenden",
-    "hideChat": "Unterhaltung ausblenden"
+    "hideChat": "Unterhaltung ausblenden",
+    "full": "Fenster vergrößern",
+    "leaveFull": "Fenster verkleinern"
   },
   "editor": {
     "commentBoard": "Board kommentieren",

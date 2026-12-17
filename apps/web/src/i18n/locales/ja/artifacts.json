@@ -247,7 +247,9 @@
     "noConversation": "このアーティファクトの会話は、あなたには公開されていません。",
     "close": "アーティファクトを閉じる",
     "showChat": "会話を表示",
-    "hideChat": "会話を隠す"
+    "hideChat": "会話を隠す",
+    "full": "ウィンドウを拡大",
+    "leaveFull": "ウィンドウを縮小"
   },
   "editor": {
     "commentBoard": "ボードにコメント",

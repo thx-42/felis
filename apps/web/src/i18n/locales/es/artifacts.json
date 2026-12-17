@@ -249,7 +249,9 @@
     "noConversation": "La conversación de este artefacto no está abierta para ti.",
     "close": "Cerrar el artefacto",
     "showChat": "Mostrar la conversación",
-    "hideChat": "Ocultar la conversación"
+    "hideChat": "Ocultar la conversación",
+    "full": "Ampliar la ventana",
+    "leaveFull": "Reducir la ventana"
   },
   "editor": {
     "commentBoard": "Comentar el tablero",

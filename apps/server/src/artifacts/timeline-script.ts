@@ -47,7 +47,7 @@ export const timeline = `(() => {
   // Until the editor asks, the board's own CSS runs the animations.
   let controlled = false;
   let playing = true;
-  let loop = true;
+  let loop = false;
   let base = 0;
   let anchor = now();
   let lastTime = -Infinity;

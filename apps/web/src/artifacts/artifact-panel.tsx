@@ -100,6 +100,7 @@ export function ArtifactContent({
   const [sharing, setSharing] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const [slotEnd, setSlotEnd] = useState<HTMLElement | null>(null);
   const query = useArtifact(artifactId, version);
   const view = query.data;
   const [problems, onProblem] = usePageProblems(view?.contentUrl);
@@ -125,6 +126,7 @@ export function ArtifactContent({
         onFull={onFull}
         onClose={onClose}
         onSlot={setSlot}
+        onSlotEnd={setSlotEnd}
         chat={chat}
       />
       {sharing ? (
@@ -136,7 +138,7 @@ export function ArtifactContent({
         version={view.version}
         problems={problems}
       />
-      <HeaderSlot.Provider value={slot}>
+      <HeaderSlot.Provider value={{ main: slot, end: slotEnd }}>
         <PanelBody view={view} tab={tab} onProblem={onProblem} />
       </HeaderSlot.Provider>
       {dialog === "rename" ? (

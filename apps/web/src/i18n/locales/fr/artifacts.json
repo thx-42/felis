@@ -247,7 +247,9 @@
     "noConversation": "La conversation de cet artefact ne t'est pas ouverte.",
     "close": "Fermer l'artefact",
     "showChat": "Afficher la conversation",
-    "hideChat": "Masquer la conversation"
+    "hideChat": "Masquer la conversation",
+    "full": "Agrandir la fenêtre",
+    "leaveFull": "Réduire la fenêtre"
   },
   "editor": {
     "commentBoard": "Commenter le plan",

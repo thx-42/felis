@@ -52,7 +52,8 @@ function useHeard(frame: FrameOf) {
  */
 export function useTimeline(frame: FrameOf) {
   const { heard, setHeard, latest } = useHeard(frame);
-  const [loop, setLooping] = useState(true);
+  // Played once unless asked: a loop is chosen, not imposed.
+  const [loop, setLooping] = useState(false);
   const playing = useRef(heard.playing);
   playing.current = heard.playing;
   const looping = useRef(loop);

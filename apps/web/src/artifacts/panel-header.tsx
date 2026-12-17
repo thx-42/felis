@@ -8,7 +8,6 @@ import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { Select } from "../ui/select.tsx";
 import { downloadFiles } from "./artifact-dialogs.tsx";
-import { Icon as DesignIcon } from "./design-icons.tsx";
 import type { ArtifactView } from "./queries.ts";
 
 export type Dialog = "rename" | "delete" | null;
@@ -38,6 +37,9 @@ const icons = {
   more: "M6 12a1 1 0 1 0 .01 0M12 12a1 1 0 1 0 .01 0M18 12a1 1 0 1 0 .01 0",
   // The conversation's column, on the left: as the editor's own panel icon.
   sideLeft: "M4 5h16v14H4zM9.5 5v14",
+  // The window grows to the whole screen: arrows out, unlike full screen's corners.
+  maximize: "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7",
+  restore: "M4 14h6v6M10 14l-7 7M20 10h-6V4M14 10l7-7",
 } as const;
 
 function VersionSelect({
@@ -109,6 +111,8 @@ export function Header(props: {
   onClose: (() => void) | undefined;
   /** Where what the artifact shows puts its own tools (see `HeaderSlot`). */
   onSlot: (slot: HTMLElement | null) => void;
+  /** Beside the conversation's toggle, before « Share »: a design's panel toggle. */
+  onSlotEnd: (slot: HTMLElement | null) => void;
   chat?: ChatToggle | undefined;
 }) {
   const { t } = useTranslation("artifacts");
@@ -122,24 +126,6 @@ export function Header(props: {
   };
   return (
     <header className="flex min-h-14 flex-none items-center gap-2.5 border-b border-line pr-3 pl-5 max-md:flex-wrap max-md:gap-y-1 max-md:py-2 max-md:pl-4">
-      {props.chat ? (
-        <button
-          type="button"
-          // The conversation only stands beside it on a wide screen.
-          className={cn(
-            "icon-btn -ml-2 max-lg:hidden",
-            props.chat.open && "bg-hover",
-          )}
-          aria-pressed={props.chat.open}
-          aria-label={
-            props.chat.open ? t("window.hideChat") : t("window.showChat")
-          }
-          title={props.chat.open ? t("window.hideChat") : t("window.showChat")}
-          onClick={props.chat.onToggle}
-        >
-          <DesignIcon name="sideLeft" />
-        </button>
-      ) : null}
       <h2 className="min-w-0 truncate text-[15px] font-semibold max-md:flex-1">
         {view.artifact.title}
       </h2>
@@ -152,19 +138,39 @@ export function Header(props: {
         ref={props.onSlot}
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] max-md:order-last max-md:w-full max-md:flex-none max-md:[&>*]:flex-none"
       />
+      {props.chat ? (
+        <button
+          type="button"
+          // The conversation only stands beside it on a wide screen.
+          className={cn(
+            "icon-btn max-lg:hidden",
+            props.chat.open && "bg-hover",
+          )}
+          aria-pressed={props.chat.open}
+          aria-label={
+            props.chat.open ? t("window.hideChat") : t("window.showChat")
+          }
+          title={props.chat.open ? t("window.hideChat") : t("window.showChat")}
+          onClick={props.chat.onToggle}
+        >
+          <Icon path={icons.sideLeft} />
+        </button>
+      ) : null}
+      <div ref={props.onSlotEnd} className="flex flex-none items-center" />
       <Button size="sm" onClick={props.onShare}>
         {t("panel.share")}
       </Button>
-      <button
-        type="button"
-        className={cn("icon-btn max-md:hidden", !props.full && "bg-hover")}
-        aria-label={props.full ? t("window.showChat") : t("window.hideChat")}
-        title={props.full ? t("window.showChat") : t("window.hideChat")}
-        aria-pressed={!props.full}
-        onClick={props.onFull}
-      >
-        <Icon path={icons.sideLeft} />
-      </button>
+      {props.onClose === undefined ? null : (
+        <button
+          type="button"
+          className="icon-btn max-md:hidden"
+          aria-label={props.full ? t("window.leaveFull") : t("window.full")}
+          title={props.full ? t("window.leaveFull") : t("window.full")}
+          onClick={props.onFull}
+        >
+          <Icon path={props.full ? icons.restore : icons.maximize} />
+        </button>
+      )}
       <ButtonMenu
         label={t("panel.more")}
         className="icon-btn"

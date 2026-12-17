@@ -247,7 +247,9 @@
     "noConversation": "This artifact’s conversation isn’t open to you.",
     "close": "Close the artifact",
     "showChat": "Show the conversation",
-    "hideChat": "Hide the conversation"
+    "hideChat": "Hide the conversation",
+    "full": "Enlarge the window",
+    "leaveFull": "Shrink the window"
   },
   "editor": {
     "commentBoard": "Comment on the board",
