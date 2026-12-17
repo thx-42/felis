@@ -36,6 +36,7 @@ export function ArtifactFrame({
   className = "",
   onProblem,
   still = false,
+  onFrame,
 }: {
   src: string;
   slug: string;
@@ -46,10 +47,14 @@ export function ArtifactFrame({
   onProblem?: (problem: PageProblem) => void;
   /** A thumbnail: it shows its data, and neither asks, writes nor opens. */
   still?: boolean;
+  /** Told the page's window: as soon as it exists, and on each load. */
+  onFrame?: (frame: Window | null) => void;
 }) {
   const { t } = useTranslation("artifacts");
   const frame = useRef<HTMLIFrameElement>(null);
   const token = useMemo(() => bridgeCapabilityOf(src), [src]);
+  // A page may speak before its frame says it loaded: its window is told first.
+  useEffect(() => onFrame?.(frame.current?.contentWindow ?? null), [onFrame]);
   useEffect(() => {
     const listen = (event: MessageEvent) => {
       const page = frame.current?.contentWindow;
@@ -85,6 +90,7 @@ export function ArtifactFrame({
       {...(still && { tabIndex: -1 })}
       onLoad={() => {
         const page = frame.current?.contentWindow;
+        onFrame?.(page ?? null);
         if (page && token !== undefined) {
           page.postMessage(
             { felis: "theme", token, theme: viewerTheme() },

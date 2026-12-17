@@ -18,7 +18,7 @@
     "more": "Plus",
     "close": "Fermer",
     "version": "v{{version}}",
-    "versionOf": "Version {{version}} · {{date}}",
+    "versionOf": "Version {{version}}",
     "versions": "Version affichée",
     "latest": "dernière",
     "olderNote": "Version {{version}}, en lecture.",
@@ -131,13 +131,11 @@
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
     "fit": "Ajuster",
-    "back": "Retour au canevas",
     "broken": "Le canevas de ce design est illisible : demande à l'agent de corriger « canvas.json ».",
     "on": "Sur « {{board}} »",
     "sentTo": "Envoyé à l'agent dans la conversation de l'artefact.",
     "cancel": "Annuler",
     "send": "Envoyer",
-    "prototype": "Prototype ▶",
     "boards": "Plans",
     "comments": "Commentaires",
     "noComments": "Aucun commentaire. Clique sur un élément, sur « Commenter le plan », ou choisis « Commenter » pour un point.",
@@ -152,9 +150,16 @@
     "ask": "Demander à l'agent",
     "undo": "Annuler",
     "redo": "Rétablir",
-    "grid": "Grille",
-    "single": "Plan seul",
     "pages": "Pages",
+    "pageNew": "Nouvelle page",
+    "pageRename": "Renommer la page",
+    "pageDelete": "Supprimer la page",
+    "pageName": "Page {{number}}",
+    "pageNameLabel": "Nom de la page",
+    "pageNotEmpty": "Déplace d'abord ses plans vers une autre page : seule une page vide se supprime.",
+    "pageMove": "Déplacer vers…",
+    "pageEmpty": "Cette page est vide.",
+    "pageAsk": "Demander à {{agent}} de dessiner cette page",
     "nothingSelected": "Rien n'est sélectionné.",
     "empty": "Rien pour l'instant.",
     "tab": {
@@ -215,12 +220,18 @@
       "failed": "Le plan {{board}} n'a pas pu être exporté en PNG : recharge-le puis réessaie."
     },
     "drawing": "Tracé",
-    "panel": "Propriétés"
-  },
-  "begin": {
-    "label": "Mode création d'artefact",
-    "working": "Écriture de la page…",
-    "done": "Terminé : la carte ci-dessous ouvre le résultat."
+    "fullscreen": "Plein écran",
+    "leaveFullscreen": "Quitter le plein écran",
+    "previousBoard": "Plan précédent",
+    "nextBoard": "Plan suivant",
+    "play": "Lecture",
+    "pause": "Pause",
+    "restart": "Reprendre au début",
+    "loop": "Boucle",
+    "position": "Position dans l'animation",
+    "fullscreenHint": "Double-clic sur le nom d'un plan pour l'ouvrir en plein écran",
+    "showPanel": "Afficher le panneau",
+    "hidePanel": "Masquer le panneau"
   },
   "problems": {
     "title_one": "La page a rencontré {{count}} erreur.",
@@ -235,8 +246,10 @@
   "window": {
     "noConversation": "La conversation de cet artefact ne t'est pas ouverte.",
     "close": "Fermer l'artefact",
-    "full": "Ouvrir en pleine page",
-    "leaveFull": "Réduire"
+    "showChat": "Afficher la conversation",
+    "hideChat": "Masquer la conversation",
+    "full": "Agrandir la fenêtre",
+    "leaveFull": "Réduire la fenêtre"
   },
   "editor": {
     "commentBoard": "Commenter le plan",
@@ -297,6 +310,7 @@
     },
     "giveUp": "Abandonner",
     "giveUpConfirm": "La demande et sa conversation seront supprimées.",
-    "deleteToo": "Sa conversation sera supprimée aussi."
+    "deleteToo": "Sa conversation sera supprimée aussi.",
+    "resize": "Glisser pour élargir la conversation"
   }
 }

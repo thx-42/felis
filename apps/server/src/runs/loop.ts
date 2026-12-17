@@ -27,6 +27,7 @@ import { projectsNote, projectsOfRun } from "./project-actions.ts";
 import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
 import { type Screen, withScreen } from "./screen-view.ts";
+import { stepCap } from "./step-cap.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { callsByModelId, runCalls } from "./tool-calls.ts";
 import { askUserInput } from "./tools.ts";
@@ -34,8 +35,6 @@ import { askUserInput } from "./tools.ts";
 export type LoopEnd =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
   | { status: "waiting" };
-
-const maxSteps = 30;
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
 
@@ -221,7 +220,7 @@ async function runSteps(
   // An interface shown beside other calls still ends up under the message.
   // A resumed run keeps the one it showed before waiting.
   let card: Card | undefined = firstCard(steps, agentOf(job, prepared))?.card;
-  for (let index = 0; index < maxSteps; index += 1) {
+  for (let index = 0; index < stepCap(deps.db, job.threadId); index += 1) {
     if (openCalls(steps).length > 0) {
       const results = await settle(deps, job, {
         prepared,
@@ -275,7 +274,7 @@ async function runSteps(
     if (!results) return pause(deps, job, step);
   }
   throw new AppError("RUN_TOO_LONG", "runs:errors.tooLong", {
-    params: { maxSteps },
+    params: { maxSteps: stepCap(deps.db, job.threadId) },
   });
 }
 

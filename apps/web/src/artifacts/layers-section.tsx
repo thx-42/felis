@@ -93,7 +93,10 @@ export function LayersSection({
   const { t } = useTranslation("artifacts");
   const [open, setOpen] = useState(true);
   const [chosen, setChosen] = useState<string | undefined>(undefined);
-  const board = editor.picked?.board ?? chosen ?? canvas.boards[0]?.file;
+  // One chosen on another page is not at hand any more.
+  const here = canvas.boards.some((each) => each.file === chosen);
+  const board =
+    editor.picked?.board ?? (here ? chosen : canvas.boards[0]?.file);
   if (board === undefined || !design) return null;
   const titleOf = (file: string) =>
     canvas.boards.find((each) => each.file === file)?.title ?? file;

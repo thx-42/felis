@@ -51,7 +51,7 @@ async function setup() {
       {
         tool: {
           name: "begin_artifact",
-          input: { title: page.title, kind: page.kind, plan: "Une page." },
+          input: { title: page.title, kind: page.kind },
         },
       },
       { tool: { name: "create_artifact", input: page } },

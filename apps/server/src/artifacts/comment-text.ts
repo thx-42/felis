@@ -1,4 +1,9 @@
-import type { ArtifactSummary, Locale } from "@felis/shared";
+import {
+  type ArtifactSummary,
+  boardPage,
+  canvasSchema,
+  type Locale,
+} from "@felis/shared";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -12,13 +17,53 @@ export type CommentTarget = {
   x?: number | undefined;
   y?: number | undefined;
   element?: { id: number; scope: "all" | "one" } | undefined;
+  /** The page open in the editor, where new boards go (D-271). */
+  page?: string | undefined;
 };
+
+/**
+ * Where the agent draws, said after the human's words: the page open, by its
+ * name in canvas.json, and whether it is still empty. Nothing for a design
+ * without that page.
+ */
+function pageNote(
+  db: Database,
+  found: ArtifactSummary,
+  locale: Locale,
+  id: string | undefined,
+): string {
+  if (id === undefined) return "";
+  const files = readFiles(db, found.id, found.version);
+  const index = files.find((file) => file.path === "canvas.json")?.content;
+  const canvas = canvasSchema.safeParse(JSON.parse(index ?? "null"));
+  if (!canvas.success) return "";
+  const page = canvas.data.pages?.find((each) => each.id === id);
+  if (page === undefined) return "";
+  const empty = !canvas.data.boards.some(
+    (board) => boardPage(canvas.data, board) === id,
+  );
+  const key = empty
+    ? "artifacts:chat.commentOnEmptyPage"
+    : "artifacts:chat.commentOnPage";
+  return `\n\n${translate(locale, key, { page: page.name, id })}`;
+}
 
 /**
  * What the agent reads of a comment (D-126): the whole board, a point, one
  * element as its source shows it, or every element of its style group.
  */
 export function commentText(
+  db: Database,
+  found: ArtifactSummary,
+  locale: Locale,
+  input: CommentTarget,
+): { bodyMd: string; group: string | undefined } {
+  const said = targetText(db, found, locale, input);
+  const placed = pageNote(db, found, locale, input.page);
+  return { ...said, bodyMd: `${said.bodyMd}${placed}` };
+}
+
+function targetText(
   db: Database,
   found: ArtifactSummary,
   locale: Locale,

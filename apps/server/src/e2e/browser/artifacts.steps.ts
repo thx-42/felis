@@ -59,7 +59,7 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
       chunks: ["Je m'y mets."],
       tool: {
         name: "begin_artifact",
-        input: { title: title, kind: "app", plan: "Une page." },
+        input: { title: title, kind: "app" },
       },
     },
     {
@@ -79,7 +79,6 @@ export async function makesAndSharesAnApp(world: World): Promise<void> {
   );
   await write(page, "Fais-moi une application de quittances.");
   await answered(page, "Voilà l'application.");
-  await sees(page, "Mode création d'artefact");
   await sees(page, "Application · v1");
   const panel = artifactWindow(page, title);
   await panel.waitFor();
@@ -135,7 +134,7 @@ export async function handsBackABrokenPage(world: World): Promise<void> {
       chunks: ["Je fais la carte des visas."],
       tool: {
         name: "begin_artifact",
-        input: { title: "Visas", plan: "Un globe des visas." },
+        input: { title: "Visas" },
       },
     },
     {
@@ -186,7 +185,7 @@ export async function createsFromThePage(world: World): Promise<void> {
   await editor.getByRole("button", { name: "Texte", exact: true }).click();
   await editor.getByRole("button", { name: "Plan 1", exact: true }).click();
   await editor
-    .getByRole("button", { name: /^Version affichée : Version 2 · / })
+    .getByRole("button", { name: "Version affichée : Version 2" })
     .waitFor();
   await shot(page, "artifacts-blank-design");
 
@@ -218,7 +217,7 @@ async function comesBackToIt({ page, fake }: World): Promise<void> {
       chunks: [],
       tool: {
         name: "begin_artifact",
-        input: { title: "Quiz", kind: "app", plan: "Dix questions." },
+        input: { title: "Quiz", kind: "app" },
       },
     },
     {
