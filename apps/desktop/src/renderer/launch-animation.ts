@@ -206,8 +206,10 @@ export class LaunchAnimation {
     const scale = 1 - leave * (1 - dockUnit / U);
     const ox = cx + (this.#dock.x - cx) * leave;
     const oy =
-      cy + (this.#dock.y - cy) * leave + Math.sin(t * 2.2) * 2 * (1 - leave);
-    const blink = [2.2, 5.9, 9.6].some((b) => t > b && t < b + 0.14);
+      cy +
+      (this.#dock.y - cy) * leave +
+      (this.#reduced ? 0 : Math.sin(t * 2.2) * 2 * (1 - leave));
+    const blink = !this.#reduced && t >= 2.2 && (t - 2.2) % 3.7 < 0.14;
     const ear = t > 2.9 && t < 3.08;
     const glint = (t - 1.75) / 0.55;
     for (const cell of this.#sprite.cells) {

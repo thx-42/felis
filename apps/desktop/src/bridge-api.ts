@@ -27,6 +27,9 @@ export const bridgeChannels = {
   needsPassword: "desktop:needs-password",
   setPassword: "desktop:set-password",
   rememberPassword: "desktop:remember-password",
+  integration: "desktop:integration",
+  installIntegration: "desktop:install-integration",
+  dismissIntegration: "desktop:dismiss-integration",
 } as const;
 
 /** What a bridge call answers: errors cross as codes, never as stacks. */

@@ -1,108 +1,193 @@
 import type { AgentAppearance } from "@felis/shared";
-import { type Box, box, mirrored, type Shape } from "./cat-shapes.ts";
+import { type Box, box, mirrored, type Shape, soft } from "./cat-shapes.ts";
 
-const gold = "oklch(.83 .16 85)";
-const dark = "#1c1917";
-
+const gold = "#ffb640";
+const white = "#fff7da";
+const navy = "#323556";
 type Colors = { main: string; shade: string };
 type Drawer = (colors: Colors) => Shape[];
-
-/** The frame around an eye whose left edge is `x`. */
-function ring(x: number): Box[] {
-  return [
-    [x - 0.5, 5.5, 3, 0.5],
-    [x - 0.5, 8, 3, 0.5],
-    [x - 1, 6, 0.5, 2],
-    [x + 2.5, 6, 0.5, 2],
-  ];
-}
 
 const headwear: Record<AgentAppearance["head"], Drawer> = {
   none: () => [],
   hat: ({ main, shade }) => [
-    box(main, [
-      [5, 0.5, 6, 0.5],
-      [4.5, 1, 7, 2.5],
-    ]),
-    box(shade, [[3, 3, 10, 1]]),
+    box(main, [...soft(9, 0, 14, 7), [6, 6, 20, 2]]),
+    box(shade, [[9, 4, 14, 2]]),
   ],
   top_hat: ({ main }) => [
-    box(dark, [
-      [5.5, -2, 5, 5],
-      [4, 3, 8, 1],
+    box(navy, [
+      [11, -3, 10, 10],
+      [8, 6, 16, 2],
     ]),
-    box(main, [[5.5, 1.5, 5, 1]]),
+    box(main, [[11, 3, 10, 3]]),
+    box("#626483", [[12, -2, 1, 5]]),
   ],
   crown: ({ main }) => [
     box(gold, [
-      [5.5, 0.5, 1, 1.5],
-      [7.5, 0, 1, 2],
-      [9.5, 0.5, 1, 1.5],
-      [5.5, 2, 5, 1.5],
+      ...mirrored([
+        [10, 1, 2, 6],
+        [12, 3, 2, 4],
+      ]),
+      [14, 2, 4, 5],
+      [15, 0, 2, 3],
     ]),
-    box(main, [[7.5, 2.5, 1, 0.5]]),
+    box(main, [[15, 4, 2, 2]]),
+    box("#cb7629", [[10, 7, 12, 1]]),
   ],
-  headband: ({ main, shade }) => [
+  headband: ({ main }) => [
     box(main, [
-      [2, 4, 12, 1],
-      [14, 3, 1.5, 1.5],
-      [14, 5, 1.5, 1.5],
+      [4, 7, 24, 2],
+      [27, 6, 3, 4],
+      [29, 5, 3, 2],
+      [29, 10, 3, 2],
     ]),
-    box(shade, [[13.5, 4, 1, 1]]),
   ],
   flower: ({ main }) => [
-    box(main, [
-      [11, 0, 2, 1],
-      [11, 3, 2, 1],
-      [10, 1, 1, 2],
-      [13, 1, 1, 2],
+    box(main, [...soft(21, 1, 6, 6), [23, 0, 2, 8], [20, 3, 8, 2]]),
+    box(gold, [[23, 3, 2, 2]]),
+  ],
+  beanie: ({ main, shade }) => [
+    box(main, [...soft(8, 0, 16, 7), [11, -1, 10, 2]]),
+    box(shade, soft(7, 5, 18, 4)),
+    box(white, [...soft(14, -3, 4, 4), [14, 6, 4, 2]]),
+  ],
+  beret: ({ main, shade }) => [
+    box(main, [...soft(7, 1, 17, 6), [10, 0, 11, 2]]),
+    box(shade, [
+      [8, 6, 15, 2],
+      [14, -2, 2, 3],
     ]),
-    box(gold, [[11, 1, 2, 2]]),
+  ],
+  halo: () => [
+    box(gold, soft(6, -2, 20, 5)),
+    box(white, [[8, -1, 16, 3]]),
+    box(navy, [[10, 0, 12, 1]]),
+  ],
+  cap: ({ main, shade }) => [
+    box(main, soft(8, 0, 16, 8)),
+    box(shade, [
+      [7, 6, 20, 2],
+      [21, 8, 7, 1],
+    ]),
+    box(white, [
+      [15, 2, 2, 3],
+      [14, 3, 4, 1],
+    ]),
   ],
 };
-
+function ring(x: number): Box[] {
+  return [
+    [x - 3, 9, 6, 1],
+    [x - 3, 18, 6, 1],
+    [x - 5, 11, 1, 6],
+    [x + 4, 11, 1, 6],
+    [x - 4, 10, 1, 1],
+    [x + 3, 10, 1, 1],
+    [x - 4, 17, 1, 1],
+    [x + 3, 17, 1, 1],
+  ];
+}
 const eyewear: Record<AgentAppearance["face"], Drawer> = {
   none: () => [],
   glasses: ({ main }) => [
     box(main, [
-      ...ring(4),
       ...ring(10),
-      [6.5, 6.5, 3, 0.5],
-      [2, 6.5, 1, 0.5],
-      [13, 6.5, 1, 0.5],
+      ...ring(22),
+      [14, 13, 4, 1],
+      ...mirrored([[3, 12, 2, 1]]),
     ]),
   ],
-  sunglasses: () => [
-    box(dark, [
-      [2, 5.5, 12, 1],
-      [3, 6.5, 4, 2],
-      [9, 6.5, 4, 2],
+  sunglasses: ({ shade }) => [
+    box(shade, [
+      [3, 10, 26, 2],
+      ...mirrored([
+        [5, 12, 10, 5],
+        [6, 17, 8, 1],
+      ]),
     ]),
     box(
-      "#fff",
-      [
-        [3.5, 7, 1, 0.5],
-        [9.5, 7, 1, 0.5],
-      ],
-      0.7,
+      "#93b7ff",
+      mirrored([
+        [7, 12, 3, 1],
+        [6, 13, 2, 1],
+      ]),
     ),
   ],
-  monocle: () => [box(gold, [...ring(10), [12.5, 8.5, 0.5, 3.5]])],
+  monocle: () => [box(gold, [...ring(22), [26, 17, 1, 7], [25, 23, 1, 2]])],
+  hearts: ({ main, shade }) => [
+    box(main, [
+      ...mirrored([
+        ...soft(5, 10, 10, 5),
+        [6, 15, 8, 1],
+        [7, 16, 6, 1],
+        [8, 17, 4, 1],
+        [9, 18, 2, 1],
+      ]),
+      [15, 12, 2, 1],
+    ]),
+    box(shade, mirrored([[9, 10, 2, 1]])),
+    box(white, mirrored([[7, 11, 2, 1]])),
+  ],
+  headset: ({ main, shade }) => [
+    box(shade, [...mirrored([[3, 10, 3, 8]]), [26, 17, 1, 4], [22, 20, 5, 1]]),
+    box(main, [
+      ...mirrored([
+        [1, 11, 3, 6],
+        [4, 7, 2, 4],
+      ]),
+      [5, 6, 22, 2],
+      ...soft(20, 19, 4, 3),
+    ]),
+  ],
+  eyepatch: ({ shade }) => [
+    box(shade, [
+      ...soft(4, 10, 12, 8),
+      [14, 11, 2, 1],
+      [16, 10, 2, 1],
+      [18, 9, 2, 1],
+      [20, 8, 2, 1],
+      [22, 7, 2, 1],
+      [24, 6, 2, 1],
+    ]),
+    box(white, [[6, 11, 2, 2]]),
+  ],
 };
-
 const neckwear: Record<AgentAppearance["neck"], Drawer> = {
   none: () => [],
   bowtie: ({ main, shade }) => [
-    box(main, mirrored([[4.5, 11.5, 2.5, 3]])),
-    box(shade, [[7, 12, 2, 2]]),
+    box(
+      main,
+      mirrored([
+        [9, 23, 3, 5],
+        [12, 24, 3, 3],
+      ]),
+    ),
+    box(shade, [[15, 24, 2, 3]]),
   ],
   collar: ({ main }) => [
-    box(main, [[4, 11.5, 8, 1]]),
-    box(gold, [[7, 12, 2, 2]]),
+    box(main, [[10, 23, 12, 1]]),
+    box(gold, soft(14, 23, 4, 4)),
+  ],
+  scarf: ({ main }) => [
+    box(main, [...soft(7, 22, 18, 4), [19, 24, 4, 5]]),
+    box(white, [[19, 26, 4, 1], ...mirrored([[10, 22, 2, 4]])]),
+  ],
+  bandana: ({ main }) => [
+    box(main, [
+      [8, 22, 16, 2],
+      [10, 24, 12, 1],
+      [11, 25, 10, 1],
+      [12, 26, 8, 1],
+      [13, 27, 6, 1],
+      [14, 28, 4, 1],
+    ]),
+    box(white, [[15, 24, 2, 2]]),
+  ],
+  tie: ({ main, shade }) => [
+    box(shade, [[10, 22, 12, 1]]),
+    box(main, [...soft(14, 22, 4, 3), [15, 25, 2, 4], [14, 26, 4, 2]]),
   ],
 };
-
-export function drawAccessories(look: AgentAppearance): Shape[] {
+export function drawAccessories(look: AgentAppearance) {
   const colors = {
     main: `oklch(.62 .18 ${look.accent})`,
     shade: `oklch(.42 .13 ${look.accent})`,

@@ -38,6 +38,7 @@ import { chatRoutes, questionRoutes, threadProjectRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
+import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { goalRoutes } from "./goals.ts";
@@ -120,6 +121,8 @@ export type ApiDeps = {
   updates?: Updates | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
+  /** A nightly's version: it alone serves the devtools (D-276). */
+  devtools?: { version: string } | undefined;
 };
 
 /** Providers, ChatGPT, subscriptions and web search keys (D-275). */
@@ -155,10 +158,11 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
 /** Pairing, updates and reset: only for a server that can do them (D-174, D-237). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset }: ApiDeps,
+  { db, pairing, updates, reset, devtools }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
+  if (devtools) routes.route("/", devtoolsRoutes(db, devtools.version));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   return routes;
 }

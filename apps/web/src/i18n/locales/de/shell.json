@@ -88,5 +88,11 @@
     "sessions": "Sitzungen",
     "agents": "Agenten"
   },
-  "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist."
+  "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist.",
+  "desktopIntegration": {
+    "text": "Felis ist auf diesem Computer nicht installiert: Es fehlt im Anwendungsmenü und hat kein Symbol in der Taskleiste.",
+    "install": "Installieren",
+    "installing": "Wird installiert…",
+    "dismiss": "Diese Meldung ausblenden"
+  }
 }

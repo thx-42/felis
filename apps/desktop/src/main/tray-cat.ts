@@ -1,14 +1,27 @@
 import { join } from "node:path";
-import { nativeImage, type Tray } from "electron";
+import { type NativeImage, nativeImage, type Tray } from "electron";
 
 export type CatMood = "calm" | "working" | "asking";
+
+/** The same shape in white: Linux panels have no template images and are dark. */
+function white(image: NativeImage): NativeImage {
+  const out = nativeImage.createEmpty();
+  for (const scaleFactor of image.getScaleFactors()) {
+    const buffer = Buffer.from(image.toBitmap({ scaleFactor }));
+    // Every pixel's colour becomes white; only its alpha keeps the drawing.
+    for (let at = 0; at < buffer.length; at += 4) buffer.fill(255, at, at + 3);
+    const { width, height } = image.getSize(scaleFactor);
+    out.addRepresentation({ scaleFactor, width, height, buffer });
+  }
+  return out;
+}
 
 function picture(name: string) {
   const image = nativeImage.createFromPath(
     join(import.meta.dirname, "..", "assets", name),
   );
   if (process.platform === "darwin") image.setTemplateImage(true);
-  return image;
+  return process.platform === "linux" ? white(image) : image;
 }
 
 export const calmCat = () => picture("trayTemplate.png");

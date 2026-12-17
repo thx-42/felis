@@ -14,3 +14,6 @@ data/
 coverage/
 .DS_Store
 *.tsbuildinfo
+# Personal agent instructions, kept on each machine
+.agents-local/
+CLAUDE.local.md

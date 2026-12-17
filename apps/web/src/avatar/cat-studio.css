@@ -1,0 +1,257 @@
+.cat-studio {
+  container-type: inline-size;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.cat-studio-header,
+.cat-studio-header-actions,
+.cat-studio-mode,
+.cat-studio-size-previews {
+  display: flex;
+  align-items: center;
+}
+
+.cat-studio-header {
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cat-studio-header-actions {
+  gap: 4px;
+}
+
+.cat-studio-header-actions .btn,
+.cat-studio-preview .btn {
+  min-height: 44px;
+}
+
+.cat-studio-link {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cat-studio-link:hover {
+  background: var(--hover);
+}
+
+.cat-studio-mode {
+  min-width: 0;
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--raised);
+}
+
+.cat-studio-mode button,
+.cat-studio-tabs button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.cat-studio-mode button.is-active,
+.cat-studio-tabs button.is-active {
+  background: var(--hover);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cat-studio-layout {
+  display: grid;
+  min-width: 0;
+  gap: 16px;
+}
+
+.cat-studio-preview {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--surface);
+}
+
+.cat-studio-hero {
+  display: grid;
+  width: 100%;
+  min-height: 152px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+}
+.cat-studio-hero svg {
+  position: relative;
+  max-width: 100%;
+}
+.cat-studio-top {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.cat-studio-header {
+  margin-left: auto;
+}
+.cat-studio-size-previews {
+  justify-content: center;
+  gap: 16px;
+  min-height: 48px;
+}
+
+.cat-studio-editor {
+  min-width: 0;
+}
+
+.cat-studio-tabs {
+  display: flex;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  gap: 4px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.cat-studio-tabs button {
+  flex: none;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+}
+
+.cat-studio-panel,
+.cat-studio-stack {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cat-studio-fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.cat-studio-fieldset legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.cat-studio-tabs button.is-active {
+  background: transparent;
+  border-color: var(--accent);
+}
+.cat-studio-new {
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--accent);
+}
+@container (max-width: 719px) {
+  .cat-studio-top .cat-studio-mode {
+    width: 100%;
+  }
+  .cat-studio-header {
+    margin-bottom: 0;
+  }
+  .cat-studio-mode button {
+    flex: 1;
+    padding: 0 6px;
+  }
+  .cat-studio-preview {
+    position: relative;
+    padding: 0;
+  }
+  .cat-studio-hero {
+    min-height: 0;
+  }
+  .cat-studio-hero svg {
+    width: 144px;
+    height: 144px;
+  }
+  .cat-studio-size-previews {
+    display: none;
+  }
+  .cat-studio-preview .btn {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .cat-studio-tabs {
+    justify-content: space-between;
+  }
+  .cat-studio-tabs button {
+    font-size: 13px;
+    padding: 0 4px;
+  }
+  .cat-studio-stack .cat-studio-mode {
+    width: 100%;
+    margin-bottom: 0;
+  }
+}
+@container (max-width: 340px) {
+  .cat-studio-tabs button {
+    font-size: 12px;
+    padding: 0 2px;
+  }
+  .cat-studio-hero svg {
+    width: 118px;
+    height: 118px;
+  }
+}
+
+@media (min-height: 620px) {
+  @container (max-width: 719px) {
+    .cat-studio-preview {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+  }
+}
+.cat-studio button {
+  scroll-margin-block: 156px 96px;
+}
+.cat-studio-size-previews figure {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.cat-studio-size-previews {
+  align-items: end;
+}

@@ -57,6 +57,8 @@ export type AppOptions = {
   }) => GitAccess;
   /** Where the server logs, to read what it wrote. */
   logger?: pino.Logger;
+  /** A nightly's version: records model calls and serves the devtools (D-276). */
+  nightly?: string;
   /** Routes outside the session check, such as a WebSocket. */
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };

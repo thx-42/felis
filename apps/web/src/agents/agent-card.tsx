@@ -2,7 +2,7 @@ import type { AgentSummary, MemberStatus } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
@@ -47,12 +47,7 @@ function Who({ agent, status, workspaceName }: CardProps) {
   return (
     <span className="relative -mt-10 flex min-w-0 flex-1 flex-col gap-1 px-5 pb-4">
       <span className="av av-cat av-xl shadow-[0_0_0_4px_var(--surface)]">
-        <CatAvatar
-          seed={agent.handle}
-          kind="agent"
-          appearance={agent.appearance}
-          size={56}
-        />
+        <AgentCat agent={agent} size={56} />
       </span>
       <span className="mt-2 truncate text-lg font-semibold">{agent.name}</span>
       {agent.title === "" ? null : (

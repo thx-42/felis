@@ -21,7 +21,7 @@ const own = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
 };
 writeFileSync(
   join(stage, "package.json"),
-  `${JSON.stringify({ name: "felis", productName: "felis", version: process.env.FELIS_VERSION ?? own.version, description: own.description, main: "dist/main.cjs", author: "felis" }, null, 2)}\n`,
+  `${JSON.stringify({ name: "felis", desktopName: "felis.desktop", productName: "felis", version: process.env.FELIS_VERSION ?? own.version, description: own.description, main: "dist/main.cjs", author: "felis" }, null, 2)}\n`,
 );
 cpSync(join(root, "dist"), join(stage, "dist"), { recursive: true });
 cpSync(join(root, "assets"), join(stage, "assets"), { recursive: true });

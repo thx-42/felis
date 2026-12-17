@@ -3,6 +3,7 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { app } from "electron";
 import { z } from "zod";
+import { desktopExec } from "./linux-desktop.ts";
 
 const entry = () =>
   join(app.getPath("appData"), "autostart", "dev.felis.desktop");
@@ -23,15 +24,10 @@ export async function setOpenAtLogin(on: boolean): Promise<void> {
     .string()
     .regex(/^\/[^\r\n]+$/)
     .parse(process.env.APPIMAGE);
-  // Escape field codes and both layers of Desktop Entry quoting.
-  const quoted = path
-    .replaceAll("%", "%%")
-    .replace(/["`$\\]/g, (c) => `\\${c}`)
-    .replaceAll("\\", "\\\\");
   await mkdir(join(app.getPath("appData"), "autostart"), { recursive: true });
   await writeFile(
     entry(),
-    `[Desktop Entry]\nType=Application\nName=Felis\nExec="${quoted}" --hidden\n`,
+    `[Desktop Entry]\nType=Application\nName=Felis\nExec=${desktopExec(path)} --hidden\n`,
     { mode: 0o600 },
   );
 }
