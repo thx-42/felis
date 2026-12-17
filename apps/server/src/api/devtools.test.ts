@@ -1,6 +1,7 @@
 import {
   createAgentResponseSchema,
   devtoolsTraceSchema,
+  sidebarSchema,
   workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
@@ -139,6 +140,27 @@ test("only a nightly's administrator reads the devtools", async () => {
   const other = await server.signInSecondAccount();
   const refused = await other.get(`/api/devtools/threads/${threadId}`);
   expect(refused.status).toBe(403);
+
+  // Even the instance administrator cannot read a thread outside their access.
+  const otherSpace = workspaceSchema.parse(
+    await (
+      await other.post("/api/workspaces", {
+        name: "Ailleurs",
+        icon: "A",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  );
+  const sidebar = sidebarSchema.parse(
+    await (await other.get(`/api/workspaces/${otherSpace.id}/sidebar`)).json(),
+  );
+  const foreignThreadId = sidebar.rooms[0]?.mainThreadId;
+  if (!foreignThreadId) throw new Error("missing foreign thread");
+  const forbidden = await server.browser.get(
+    `/api/devtools/threads/${foreignThreadId}`,
+  );
+  expect([403, 404]).toContain(forbidden.status);
 });
 
 test("a stable version neither records model calls nor serves the devtools", async () => {

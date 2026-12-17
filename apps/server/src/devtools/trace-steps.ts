@@ -20,15 +20,19 @@ const toolListSchema = z.array(
 
 const ms = (date: Date | null) => date?.getTime() ?? null;
 
+type HashedMessage = { hash: string; message: SentMessage };
+
 function sent(blobs: Loaded["blobs"], step: StepRow) {
+  const hashedMessages: HashedMessage[] = step.messageHashes.flatMap((hash) => {
+    const parsed = sentMessageSchema.safeParse(blobs.get(hash));
+    return parsed.success ? [{ hash, message: parsed.data }] : [];
+  });
   return {
     instructions: z.string().catch("").parse(blobs.get(step.instructionsHash)),
     pieces: piecesSchema.catch([]).parse(blobs.get(step.piecesHash)),
     tools: toolListSchema.catch([]).parse(blobs.get(step.toolsHash)),
-    messages: step.messageHashes.flatMap((hash) => {
-      const parsed = sentMessageSchema.safeParse(blobs.get(hash));
-      return parsed.success ? [parsed.data] : [];
-    }),
+    hashedMessages,
+    messages: hashedMessages.map((entry) => entry.message),
     response: step.responseHashes.map((hash) => blobs.get(hash)),
   };
 }
@@ -88,14 +92,12 @@ function newImages(
   step: StepRow,
   run: RunInfo,
   seen: Set<string>,
-  messages: SentMessage[],
+  messages: HashedMessage[],
 ) {
   const entries: DevtoolsEntry[] = [];
-  step.messageHashes.forEach((hash, index) => {
+  messages.forEach(({ hash, message }, index) => {
     if (seen.has(hash)) return;
     seen.add(hash);
-    const message = messages[index];
-    if (!message) return;
     messageImages(message).forEach((mediaType, n) => {
       entries.push({
         ...none,
@@ -197,7 +199,7 @@ export function stepEntries(
     seen.set(run.id, images);
     return [
       ...(first ? runStart(step, run, input) : []),
-      ...newImages(step, run, images, input.messages),
+      ...newImages(step, run, images, input.hashedMessages),
       request(step, run, index + 1, input),
       ...thinking(step, run),
     ];

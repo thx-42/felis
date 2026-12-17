@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { threadMember } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { threadTrace } from "../devtools/trace.ts";
 import { requireAdmin } from "./machines.ts";
@@ -11,6 +12,8 @@ export const devtoolsRoutes = (db: Database, version: string) =>
       requireAdmin(db, context.var.userId);
       await next();
     })
-    .get("/devtools/threads/:threadId", (context) =>
-      context.json(threadTrace(db, context.req.param("threadId"), version)),
-    );
+    .get("/devtools/threads/:threadId", (context) => {
+      const threadId = context.req.param("threadId");
+      threadMember(db, context.var.userId, threadId);
+      return context.json(threadTrace(db, threadId, version));
+    });
