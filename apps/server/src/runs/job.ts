@@ -1,5 +1,4 @@
 import { eq } from "drizzle-orm";
-import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { run } from "../db/schema.ts";
@@ -14,7 +13,6 @@ export type RunServiceDeps = Omit<
   "notify" | "wakeups" | "registry"
 > & {
   registry: SecretRegistry;
-  logger?: Logger;
   /** An agent's turn ended: it answered, or it waits for a human (push, D-088). */
   onTurn?: ((job: Job, status: "done" | "waiting") => void) | undefined;
   /** A run stopped or waits for a human: its agent's computer may go. */

@@ -10,6 +10,9 @@ import { searchWeb, type WebSearchDeps } from "./web-search.ts";
 
 export const webToolNames = ["web_search", "web_fetch"];
 
+const searchInput = z.object({ query: z.string().trim().min(1).max(400) });
+const fetchInput = z.object({ url: z.string().trim().min(1).max(2000) });
+
 /** Every agent has them, with or without a computer (D-275). */
 const webSpecs = perLocale((locale: Locale) => {
   const say = (key: TextKey) => translate(locale, key);
@@ -17,23 +20,13 @@ const webSpecs = perLocale((locale: Locale) => {
     web_search: {
       description: say("runs:tools.webSearch"),
       inputSchema: z.object({
-        query: z
-          .string()
-          .trim()
-          .min(1)
-          .max(400)
-          .describe(say("runs:tools.webQuery")),
+        query: searchInput.shape.query.describe(say("runs:tools.webQuery")),
       }),
     },
     web_fetch: {
       description: say("runs:tools.webFetch"),
       inputSchema: z.object({
-        url: z
-          .string()
-          .trim()
-          .min(1)
-          .max(2000)
-          .describe(say("runs:tools.webUrl")),
+        url: fetchInput.shape.url.describe(say("runs:tools.webUrl")),
       }),
     },
   };
@@ -42,9 +35,6 @@ const webSpecs = perLocale((locale: Locale) => {
 export function webToolSpecs(locale: Locale) {
   return webSpecs[locale];
 }
-
-const searchInput = z.object({ query: z.string().trim().min(1).max(400) });
-const fetchInput = z.object({ url: z.string().trim().min(1).max(2000) });
 
 function resultText(result: WebResult): string {
   const head = `## ${result.title ?? result.url}\n${result.url}`;
