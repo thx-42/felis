@@ -3816,6 +3816,12 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   empreintes (PR ou compilation locale), seuls les dossiers sont disponibles sur l’hôte.
 - Felis utilise le protocole natif de la session (Wayland ou X11). Sous Wayland,
   l’identifiant `felis` correspond au fichier `felis.desktop` et à son icône persistante.
+- L’AppImage s’intègre seule au bureau à chaque lancement : entrée visible dans le menu
+  (`~/.local/share/applications/felis.desktop`, qui suit l’AppImage si elle est déplacée)
+  et icône `felis` du thème hicolor. Une entrée faite à la main pour la même AppImage est
+  remplacée, celle d’une autre copie ou d’un paquet est laissée. Après un changement,
+  Felis rafraîchit les caches du bureau (`update-desktop-database`, `kbuildsycoca6` ou
+  `kbuildsycoca5`, selon ce qui est installé) pour que KDE trouve l’icône dès la fenêtre.
   La CI vérifie les deux sessions séparément, sans XWayland, et distribue directement
   le fichier `.AppImage` sans archive ZIP.
 - Le workflow Linux AppImage construit le fichier avec electron-builder sur Ubuntu x64

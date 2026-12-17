@@ -26,12 +26,12 @@ async function check() {
     assert.deepEqual(controls, ["menu", "minimize", "zoom", "close"]);
     const data = process.env.XDG_DATA_HOME;
     assert.ok(data);
-    const icon = join(data, "felis", "felis.png");
+    const icon = join(data, "icons", "hicolor", "512x512", "apps", "felis.png");
     const entry = readFileSync(
       join(data, "applications", "felis.desktop"),
       "utf8",
     );
-    assert.ok(entry.includes(`Icon=${icon}\n`));
+    assert.ok(entry.includes("Icon=felis\n"));
     assert.deepEqual(
       readFileSync(icon),
       readFileSync(
