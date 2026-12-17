@@ -6,7 +6,6 @@ import {
 } from "@felis/shared";
 import type { ReactNode } from "react";
 import { ArtifactCallCard } from "../artifacts/artifact-card.tsx";
-import { ArtifactBeginCard } from "../artifacts/begin-card.tsx";
 import { MessageFrame } from "./message-frame.tsx";
 import { ToolLine } from "./tool-line.tsx";
 
@@ -51,8 +50,6 @@ function toolItem(
       >
         {artifactPublishTools.includes(call.toolName) ? (
           <ArtifactCallCard call={call} />
-        ) : call.toolName === "begin_artifact" ? (
-          <ArtifactBeginCard call={call} working={run?.status === "running"} />
         ) : (
           <ToolLine call={call} steps={steps} from={run?.agentMemberId} />
         )}
@@ -61,6 +58,13 @@ function toolItem(
   };
 }
 
+/**
+ * Entering creation mode only hands the agent its rules: nothing to show,
+ * unless it failed (D-276).
+ */
+const shown = (call: ToolCall) =>
+  call.toolName !== "begin_artifact" || call.status === "error";
+
 /** A thread's lines: a sub-agent's calls show inside its delegation's. */
 export function toolItems(
   toolCalls: readonly ToolCall[],
@@ -68,7 +72,7 @@ export function toolItems(
   membersById: Map<string, SidebarMember>,
 ): ThreadItem[] {
   return toolCalls
-    .filter((call) => call.parentId === undefined)
+    .filter((call) => call.parentId === undefined && shown(call))
     .map((call) => {
       const steps = toolCalls.filter((step) => step.parentId === call.id);
       return toolItem(call, runsById, membersById, steps);

@@ -1,5 +1,4 @@
 import type {
-  ArtifactBegun,
   ArtifactShown,
   ArtifactSummary,
   ArtifactVisibility,
@@ -106,9 +105,10 @@ function published(where: Ready, found: ArtifactSummary): Answer {
 }
 
 /**
- * Creation mode (D-125, D-130): the human hears what the agent will make (its
- * own words, or the announcement it gives here), sees the plan, and the agent
- * gets the rules of a good page. Never refused: a refusal ends many turns.
+ * Creation mode (D-125, D-130, D-276): the human hears what the agent will
+ * make (its own words, or the announcement it gives here) and the agent gets
+ * the rules of a good page; the call itself stays out of the conversation.
+ * Never refused: a refusal ends many turns.
  */
 function begin(where: Ready, raw: unknown): Answer {
   const input =
@@ -122,11 +122,6 @@ function begin(where: Ready, raw: unknown): Answer {
       runId: where.runId,
     });
   }
-  const shown: ArtifactBegun = {
-    title: input.title,
-    kind: input.kind,
-    plan: input.plan,
-  };
   const guides = [
     translate(where.locale, "artifacts:model.guide"),
     translate(
@@ -137,11 +132,7 @@ function begin(where: Ready, raw: unknown): Answer {
     ),
     ...(input.kind === "design" ? [dealText(where.locale, dealDesign())] : []),
   ];
-  return {
-    text: guides.join("\n\n"),
-    failed: false,
-    display: JSON.stringify(shown),
-  };
+  return ok(guides.join("\n\n"));
 }
 
 async function create(where: Ready, raw: unknown): Promise<Answer> {

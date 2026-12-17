@@ -233,11 +233,6 @@
     "showPanel": "Seitenleiste einblenden",
     "hidePanel": "Seitenleiste ausblenden"
   },
-  "begin": {
-    "label": "Artefakt-Erstellungsmodus",
-    "working": "Die Seite wird geschrieben…",
-    "done": "Fertig: Die Karte unten öffnet das Ergebnis."
-  },
   "problems": {
     "title_one": "Die Seite hat {{count}} Fehler.",
     "title_other": "Die Seite hat {{count}} Fehler.",
@@ -315,6 +310,7 @@
     },
     "giveUp": "Verwerfen",
     "giveUpConfirm": "Die Anfrage und ihre Unterhaltung werden gelöscht.",
-    "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht."
+    "deleteToo": "Die zugehörige Unterhaltung wird ebenfalls gelöscht.",
+    "resize": "Ziehen, um die Unterhaltung zu verbreitern"
   }
 }

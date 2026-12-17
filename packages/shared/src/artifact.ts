@@ -103,7 +103,8 @@ export const tweakSchema = z.discriminatedUnion("type", [
     var: tweakVar,
     min: z.number(),
     max: z.number(),
-    step: z.number(),
+    // Models often leave it out; a refused canvas.json means rewriting every file.
+    step: z.number().positive().default(1),
     unit: z.string().max(4).optional(),
   }),
   z.object({
@@ -199,14 +200,6 @@ export const artifactShownSchema = z.object({
   version: z.number().int().positive(),
 });
 export type ArtifactShown = z.infer<typeof artifactShownSchema>;
-
-/** Creation mode, as the conversation shows it: what is about to be made (D-125). */
-export const artifactBegunSchema = z.object({
-  title: z.string(),
-  kind: artifactKindSchema,
-  plan: z.string(),
-});
-export type ArtifactBegun = z.infer<typeof artifactBegunSchema>;
 
 /** The tools that publish an artifact version. */
 export const artifactPublishTools = ["create_artifact", "edit_artifact"];

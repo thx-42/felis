@@ -69,7 +69,7 @@ async function makesTheDesign(page: Page, world: World) {
       chunks: ["Je m'y mets."],
       tool: {
         name: "begin_artifact",
-        input: { title, kind: "design", plan: "Trois plans, deux pages." },
+        input: { title, kind: "design" },
       },
     },
     {

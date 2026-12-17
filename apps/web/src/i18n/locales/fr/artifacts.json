@@ -233,11 +233,6 @@
     "showPanel": "Afficher le panneau",
     "hidePanel": "Masquer le panneau"
   },
-  "begin": {
-    "label": "Mode création d'artefact",
-    "working": "Écriture de la page…",
-    "done": "Terminé : la carte ci-dessous ouvre le résultat."
-  },
   "problems": {
     "title_one": "La page a rencontré {{count}} erreur.",
     "title_other": "La page a rencontré {{count}} erreurs.",
@@ -315,6 +310,7 @@
     },
     "giveUp": "Abandonner",
     "giveUpConfirm": "La demande et sa conversation seront supprimées.",
-    "deleteToo": "Sa conversation sera supprimée aussi."
+    "deleteToo": "Sa conversation sera supprimée aussi.",
+    "resize": "Glisser pour élargir la conversation"
   }
 }

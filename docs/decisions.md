@@ -3881,3 +3881,26 @@ local, captures, mesures au pixel. Deux réponses :
   d'arrêt reste là pour le reste ;
 - le guide de design demande de publier dès que les fichiers sont écrits, sans chantier autour
   (ni image fabriquée par script, ni serveur local, ni captures), puis de relire une fois.
+
+## D-276 — Un design se fait sans détour ni bavardage (2026-12-17)
+
+Essai de Teo : « une landing page Felis » avec sa DA, 21 minutes, aucun résultat. Relevé du tour :
+4 minutes de réflexion, puis 10 minutes de terminal pour télécharger Geist, la réduire avec un
+paquet npm et l'embarquer en base64 (la DA disait « embarquée, sans CDN ») ; un `create_artifact`
+de 47 Ko refusé pour un `step` absent d'un réglage ; le second envoi coupé par le délai de
+silence ; et l'erreur affichée sous chacun des six messages du tour.
+
+- **Guide de design** (règle 15, six langues) : ni terminal ni ordinateur, polices liées (Google
+  Fonts, `@fontsource` sur jsDelivr), jamais embarquées, même si une charte le demande (elle vaut
+  pour le produit, pas la maquette) ; pas de fichier géant ; aucun compte rendu technique à
+  l'humain pendant le travail.
+- **`begin_artifact` sans plan** : le plan reste dans la réflexion du modèle. L'appel n'apparaît
+  plus dans la conversation (sauf échec) ; l'annonce se réduit à une phrase sans détail technique.
+- **`step` d'un réglage `range` facultatif** (1 par défaut) : un `canvas.json` refusé oblige le
+  modèle à réécrire tous les fichiers.
+- **Délai de silence entre deux morceaux : 300 s au lieu de 120.** Le premier envoi de 47 Ko a mis
+  114 s sans un seul morceau : la passerelle d'OpenCode Go envoie les arguments d'un outil d'un
+  bloc. Le premier morceau garde 180 s.
+- **L'arrêt d'un tour s'affiche une fois**, sous son dernier message.
+- **Largeur de la conversation** réglable sur la page d'un artefact (bord glissé, flèches, double-
+  clic pour revenir à 380 px), gardée dans le navigateur.

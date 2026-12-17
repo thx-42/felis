@@ -24,7 +24,6 @@ const begin = (text?: string, announce?: string): ScriptedStep => ({
     name: "begin_artifact",
     input: {
       title: "Visas",
-      plan: "Un tableau des visas.",
       ...(announce === undefined ? {} : { announce }),
     },
   },
@@ -92,7 +91,7 @@ test("a design also gets the design guide: tokens, tweaks, variants", async () =
       text: "Je te dessine ça.",
       tool: {
         name: "begin_artifact",
-        input: { title: "Kumo", kind: "design", plan: "Deux plans." },
+        input: { title: "Kumo", kind: "design" },
       },
     },
     { text: "Je m'y mets." },

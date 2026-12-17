@@ -233,11 +233,6 @@
     "showPanel": "显示面板",
     "hidePanel": "隐藏面板"
   },
-  "begin": {
-    "label": "作品创建模式",
-    "working": "正在编写页面…",
-    "done": "完成：下方卡片可打开结果。"
-  },
   "problems": {
     "title_one": "页面遇到 {{count}} 个错误。",
     "title_other": "页面遇到 {{count}} 个错误。",
@@ -315,6 +310,7 @@
     },
     "giveUp": "放弃",
     "giveUpConfirm": "该请求及其对话将被删除。",
-    "deleteToo": "其对话也将被删除。"
+    "deleteToo": "其对话也将被删除。",
+    "resize": "拖动以调整对话宽度"
   }
 }

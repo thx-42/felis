@@ -234,11 +234,6 @@
     "showPanel": "Mostrar el panel",
     "hidePanel": "Ocultar el panel"
   },
-  "begin": {
-    "label": "Modo de creación de artefactos",
-    "working": "Escribiendo la página…",
-    "done": "Listo: la tarjeta de abajo abre el resultado."
-  },
   "problems": {
     "title_one": "La página encontró {{count}} error.",
     "title_other": "La página encontró {{count}} errores.",
@@ -317,6 +312,7 @@
     },
     "giveUp": "Abandonar",
     "giveUpConfirm": "La solicitud y su conversación se eliminarán.",
-    "deleteToo": "Su conversación también se eliminará."
+    "deleteToo": "Su conversación también se eliminará.",
+    "resize": "Arrastra para ajustar el ancho de la conversación"
   }
 }

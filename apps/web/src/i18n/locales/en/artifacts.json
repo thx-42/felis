@@ -233,11 +233,6 @@
     "showPanel": "Show the panel",
     "hidePanel": "Hide the panel"
   },
-  "begin": {
-    "label": "Artifact creation mode",
-    "working": "Writing the page…",
-    "done": "Done: the card below opens the result."
-  },
   "problems": {
     "title_one": "The page hit {{count}} error.",
     "title_other": "The page hit {{count}} errors.",
@@ -315,6 +310,7 @@
     },
     "giveUp": "Give up",
     "giveUpConfirm": "The request and its conversation will be deleted.",
-    "deleteToo": "Its conversation will be deleted too."
+    "deleteToo": "Its conversation will be deleted too.",
+    "resize": "Drag to resize the conversation"
   }
 }
