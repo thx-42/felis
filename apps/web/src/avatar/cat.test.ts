@@ -97,6 +97,19 @@ describe("drawCat", () => {
     expect(new Set(choices.map(dOf)).size).toBe(choices.length - 2);
   });
 
+  it.each(["classic", "minimal"] as const)(
+    "distinguishes focused eyes from neutral eyes and keeps gaze tracking in %s",
+    (style) => {
+      const neutral = drawCat({ ...base, style });
+      const focused = drawCat({ ...base, style, mood: "focused" });
+      expect(focused.pupils.length).toBeGreaterThan(0);
+      expect([...focused.eyes, ...focused.pupils]).not.toEqual([
+        ...neutral.eyes,
+        ...neutral.pupils,
+      ]);
+    },
+  );
+
   it("keeps the ears and gaze but hides classic details on a mascot", () => {
     const drawing = drawCat({
       ...base,

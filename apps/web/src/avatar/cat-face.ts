@@ -43,7 +43,6 @@ const brows: Partial<Record<Mood, Box[]>> = {
     [8, 8, 5, 1],
     [19, 10, 5, 1],
   ],
-  focused: mirrored([[7, 10, 6, 1]]),
   grumpy: mirrored([
     [8, 10, 3, 1],
     [11, 11, 2, 1],
@@ -67,9 +66,21 @@ function closedEye(mood: Mood, x: number): Box[] | undefined {
   }
   return undefined;
 }
+function flatTopEye(x: number, y: number, width: number, bottom: number) {
+  return [
+    [x, y, width, bottom - y],
+    [x + 1, bottom, width - 2, 1],
+  ] satisfies Box[];
+}
 export function minimalEyes(mood: Mood, fill: string) {
   return [10, 22].map((x) =>
-    box(fill, closedEye(mood, x) ?? soft(x - 2, 10, 4, 8)),
+    box(
+      fill,
+      closedEye(mood, x) ??
+        (mood === "focused"
+          ? flatTopEye(x - 2, 11, 4, 17)
+          : soft(x - 2, 10, 4, 8)),
+    ),
   );
 }
 function eyeTop(mood: Mood, x: number) {
@@ -93,20 +104,20 @@ function openEye(x: number, mood: Mood, fill: string) {
   const width = mood === "surprised" ? 6 : 5;
   const left = x < 16 ? 8 : 24 - width;
   const top = y + 1;
-  const height = 16 - top;
+  const focused = mood === "focused";
+  const height = focused ? 2 : 16 - top;
+  const shape: Box[] = focused
+    ? flatTopEye(left, y, width, 16)
+    : soft(left, y, width, 17 - y);
+  const pupil: Box[] =
+    height <= 2
+      ? [[left + 1, top, width - 2, height]]
+      : soft(left + 1, top, width - 2, height);
   const glints: Box[] = [[left + 1, top + (height <= 2 ? 0 : 1), 1, 1]];
   if (height >= 4) glints.push([left + width - 2, 14, 1, 1]);
   return {
-    eye: box(fill, soft(left, y, width, 17 - y)),
-    pupils: [
-      box(
-        "#100e10",
-        height <= 2
-          ? [[left + 1, top, width - 2, height]]
-          : soft(left + 1, top, width - 2, height),
-      ),
-      box("#fffdf2", glints),
-    ],
+    eye: box(fill, shape),
+    pupils: [box("#100e10", pupil), box("#fffdf2", glints)],
   };
 }
 export function drawFace(
