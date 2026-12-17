@@ -1,9 +1,8 @@
-import type { LivePhase, LiveRun, Locale } from "@felis/shared";
+import type { LiveRun, Locale } from "@felis/shared";
 import { currentLocale } from "../i18n/i18n.ts";
 
-/** The phase shown for a run: a running tool takes precedence over the model phase. */
-export function phaseKey(run: LiveRun): LivePhase {
-  return run.tool === null ? run.phase : "tool";
+export function agentHandle(agent: string): string {
+  return agent.startsWith("@") ? agent : `@${agent}`;
 }
 
 export function formatSeconds(

@@ -12,16 +12,12 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
-import { elapsedSeconds, phaseKey } from "./live-model.ts";
+import { agentHandle, elapsedSeconds } from "./live-model.ts";
 import { typeColors } from "./trace-model.ts";
 
 const stopIcon = "M7 7h10v10H7z";
 const pinIcon = "M12 5v14M5 12l7 7 7-7";
 type BadgeType = "REQUEST" | "THINK" | "RESPONSE" | "CALL" | "RESULT";
-
-function agentHandle(agent: string): string {
-  return agent.startsWith("@") ? agent : `@${agent}`;
-}
 
 function LiveBadge({ type }: { type: BadgeType }) {
   const color = typeColors[type];
@@ -253,7 +249,7 @@ export function DevtoolsLiveFlow({ run, now }: { run: LiveRun; now: number }) {
         body: {},
       }),
   });
-  const phase = phaseKey(run);
+  const phase = run.phase;
   const phaseColor =
     phase === "waiting"
       ? "var(--warn)"

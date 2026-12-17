@@ -9,7 +9,7 @@ import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { DevtoolsLiveFlow } from "./devtools-live-flow.tsx";
 import { DevtoolsLiveSide } from "./devtools-live-side.tsx";
-import { elapsedSeconds, phaseKey, pickRun } from "./live-model.ts";
+import { agentHandle, elapsedSeconds, pickRun } from "./live-model.ts";
 import { useNow, useSpeed } from "./use-live.ts";
 import { formatClock } from "./use-trace.ts";
 
@@ -21,10 +21,6 @@ const tints = [
   "var(--c-results)",
   "var(--c-agent)",
 ];
-
-function agentHandle(agent: string): string {
-  return agent.startsWith("@") ? agent : `@${agent}`;
-}
 
 function agentInitial(handle: string): string {
   return (handle.replace(/^@/, "").charAt(0) || "?").toUpperCase();
@@ -51,7 +47,7 @@ function RunRow({
 }) {
   const { t } = useTranslation("devtools");
   const handle = agentHandle(run.agent);
-  const phase = t(`live.phases.${phaseKey(run)}`);
+  const phase = t(`live.phases.${run.phase}`);
   return (
     <button
       type="button"

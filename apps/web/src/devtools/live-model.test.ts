@@ -1,9 +1,9 @@
 import { liveRunSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import {
+  agentHandle,
   elapsedSeconds,
   firstTokenSeconds,
-  phaseKey,
   pickRun,
   speedSample,
 } from "./live-model.ts";
@@ -39,18 +39,9 @@ function run(overrides: Record<string, unknown> = {}) {
   });
 }
 
-test("phaseKey names each phase and prefers a running tool", () => {
-  for (const phase of ["waiting", "thinking", "writing", "calling"] as const) {
-    expect(phaseKey(run({ phase }))).toBe(phase);
-  }
-  expect(
-    phaseKey(
-      run({
-        phase: "calling",
-        tool: { name: "web_fetch", startedAt: startedAt + 5000 },
-      }),
-    ),
-  ).toBe("tool");
+test("agentHandle adds the @ once", () => {
+  expect(agentHandle("minou")).toBe("@minou");
+  expect(agentHandle("@minou")).toBe("@minou");
 });
 
 test("elapsedSeconds formats durations with Intl units in the locale", () => {
