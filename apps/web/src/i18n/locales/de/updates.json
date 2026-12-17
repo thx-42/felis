@@ -60,6 +60,7 @@
   "nightly": "Nightly",
   "reset": {
     "button": "Instanz zurücksetzen",
+    "hint": "Löscht alle Daten dieser Nightly-Instanz, um bei null neu anzufangen.",
     "title": "Alles löschen und neu beginnen?",
     "warning": "Nicht umkehrbar: Gelöschtes lässt sich nicht wiederherstellen.",
     "what": "Konten, Workspaces, Agenten, Unterhaltungen, Dateien, Schlüssel und Anbieter, die Computer der Agenten und Projekte: alles wird gelöscht.",

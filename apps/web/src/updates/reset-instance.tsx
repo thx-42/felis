@@ -115,10 +115,11 @@ export function ResetConfirm({
 }
 
 /**
- * Under the update button, a nightly's administrator only: erases the whole
- * instance to start it over (D-259). A warning, then a button that waits.
+ * At the bottom of Settings › This computer, a nightly's administrator only:
+ * erases the whole instance to start it over (D-259). A warning, then a
+ * button that waits.
  */
-export function ResetButton() {
+export function ResetSection() {
   return isNightly() ? <AdminReset /> : null;
 }
 
@@ -136,15 +137,15 @@ function AdminReset() {
   if (!isAdmin) return null;
   if (reset.isSuccess) return <ResettingCover />;
   return (
-    <div className="px-2 pb-2 max-md:px-3">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-3 text-left text-danger text-xs hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
-      >
+    <section className="card flex flex-wrap items-center gap-4 border-danger/40 px-[22px] py-5">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <h3 className="h2 text-danger">{t("reset.button")}</h3>
+        <p className="t3 text-sm">{t("reset.hint")}</p>
+      </div>
+      <Button variant="danger" onClick={() => setOpen(true)}>
         <LineIcon d={resetIcon} className="size-4 flex-none" />
         {t("reset.button")}
-      </button>
+      </Button>
       {open ? (
         <ResetConfirm
           failed={reset.isError}
@@ -156,6 +157,6 @@ function AdminReset() {
           onReset={() => reset.mutate()}
         />
       ) : null}
-    </div>
+    </section>
   );
 }
