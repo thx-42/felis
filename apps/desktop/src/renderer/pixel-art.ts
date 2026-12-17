@@ -2,6 +2,7 @@
 // differ.
 import type { AgentAppearance } from "@felis/shared";
 import {
+  catPaths,
   felisAppearance,
   drawCat as shapesOf,
 } from "../../../web/src/avatar/cat.ts";
@@ -16,10 +17,9 @@ export function paintCat(
   look: AgentAppearance = catLook,
 ): void {
   const cat = shapesOf(look);
-  const layers = [cat.head, cat.ear, cat.eyes, cat.pupils, cat.face];
   g.save();
   g.scale(unit, unit);
-  for (const shape of layers.flat()) {
+  for (const shape of catPaths(cat)) {
     g.globalAlpha = shape.opacity ?? 1;
     g.fillStyle = shape.fill;
     g.fill(new Path2D(shape.d));

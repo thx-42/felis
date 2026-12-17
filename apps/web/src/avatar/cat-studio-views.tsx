@@ -2,7 +2,7 @@ import type { AgentAppearance } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
-import { CatAvatar } from "./cat-avatar.tsx";
+import { CatAvatar, CatPreview } from "./cat-avatar.tsx";
 import { MinimalPalette, TabPanel } from "./cat-studio-sections.tsx";
 import type { StudioProps, Tab } from "./cat-studio-types.ts";
 
@@ -45,13 +45,7 @@ function Preview({
       <div className="cat-studio-size-previews">
         {[48, 32, 20].map((size) => (
           <figure key={size}>
-            <CatAvatar
-              seed={seed}
-              kind={kind}
-              appearance={appearance}
-              size={size}
-              still
-            />
+            <CatPreview appearance={appearance} size={size} />
             <figcaption>{t("studio.size", { size })}</figcaption>
           </figure>
         ))}

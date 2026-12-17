@@ -146,9 +146,7 @@ function RunCat({
       size={16}
       writing={run.doing === "writing"}
       mood={mood}
-      {...(member?.appearance === undefined
-        ? {}
-        : { appearance: member.appearance })}
+      appearance={member?.appearance}
     />
   );
 }

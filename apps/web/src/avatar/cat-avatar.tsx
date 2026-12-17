@@ -1,6 +1,13 @@
 import type { AgentAppearance } from "@felis/shared";
 import { type CSSProperties, useEffect, useRef } from "react";
-import { type CatKind, catPeriods, defaultAppearance, drawCat } from "./cat.ts";
+import {
+  type CatDrawing,
+  type CatKind,
+  catLayers,
+  catPeriods,
+  defaultAppearance,
+  drawCat,
+} from "./cat.ts";
 import { trackGaze } from "./cat-gaze-interaction.ts";
 import type { Shape } from "./cat-shapes.ts";
 import "./cat.css";
@@ -16,6 +23,55 @@ function Shapes({ shapes }: { shapes: Shape[] }) {
   ));
 }
 
+type CatOptions = {
+  size?: number;
+  writing?: boolean;
+  /** No blinking: for the many small previews of a picker. */
+  still?: boolean;
+  /** What the cat is doing right now, over the mood it chose. */
+  mood?: AgentAppearance["mood"] | undefined;
+};
+
+type CatProps = CatOptions & {
+  seed: string;
+  kind: CatKind;
+  appearance?: AgentAppearance | null | undefined;
+};
+
+export function AgentCat({
+  agent,
+  ...options
+}: CatOptions & {
+  agent: { handle: string; appearance?: AgentAppearance | null | undefined };
+}) {
+  return (
+    <CatAvatar
+      {...options}
+      seed={agent.handle}
+      kind="agent"
+      appearance={agent.appearance}
+    />
+  );
+}
+
+export function CatPreview({
+  appearance,
+  size,
+}: {
+  appearance: AgentAppearance;
+  size: number;
+}) {
+  return (
+    <CatAvatar
+      seed="preview"
+      kind="agent"
+      appearance={appearance}
+      size={size}
+      still
+    />
+  );
+}
+
 export function CatAvatar({
   seed,
   kind,
@@ -24,17 +80,7 @@ export function CatAvatar({
   writing = false,
   still = false,
   mood,
-}: {
-  seed: string;
-  kind: CatKind;
-  appearance?: AgentAppearance;
-  size?: number;
-  writing?: boolean;
-  /** No blinking: for the many small previews of a picker. */
-  still?: boolean;
-  /** What the cat is doing right now, over the mood it chose. */
-  mood?: AgentAppearance["mood"] | undefined;
-}) {
+}: CatProps) {
   const own = appearance ?? defaultAppearance(seed, kind);
   const drawing = drawCat(mood === undefined ? own : { ...own, mood });
   const periods = catPeriods(seed);
@@ -63,18 +109,32 @@ export function CatAvatar({
       shapeRendering="crispEdges"
       aria-hidden="true"
     >
-      <Shapes shapes={drawing.head} />
-      <g className="cat-ear">
-        <Shapes shapes={drawing.ear} />
-      </g>
-      <g className="cat-eyes">
-        <Shapes shapes={drawing.eyes} />
-        <g className="cat-gaze">
-          <Shapes shapes={drawing.pupils} />
-        </g>
-      </g>
-      <Shapes shapes={drawing.face} />
-      <Shapes shapes={drawing.accessories} />
+      <CatArtwork drawing={drawing} />
     </svg>
+  );
+}
+
+function CatArtwork({ drawing }: { drawing: CatDrawing }) {
+  return (
+    <>
+      {catLayers(drawing).map((layer) => {
+        if (layer.name === "eyes")
+          return (
+            <g key={layer.name} className="cat-eyes">
+              <Shapes shapes={layer.shapes} />
+              <g className="cat-gaze">
+                <Shapes shapes={layer.gaze} />
+              </g>
+            </g>
+          );
+        if (layer.name === "ear")
+          return (
+            <g key={layer.name} className="cat-ear">
+              <Shapes shapes={layer.shapes} />
+            </g>
+          );
+        return <Shapes key={layer.name} shapes={layer.shapes} />;
+      })}
+    </>
   );
 }

@@ -1,7 +1,7 @@
 import type { AgentSummary } from "@felis/shared";
 import { Command } from "cmdk";
 import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { Glyph } from "./glyphs.tsx";
 import type { SearchEntry } from "./search-entries.ts";
 import { highlightRanges } from "./search-match.ts";
@@ -58,14 +58,7 @@ function EntryGraphic({
   agent: AgentSummary | undefined;
 }) {
   if (entry.icon === "agent" && agent !== undefined) {
-    return (
-      <CatAvatar
-        seed={agent.handle}
-        kind="agent"
-        appearance={agent.appearance}
-        size={24}
-      />
-    );
+    return <AgentCat agent={agent} size={24} />;
   }
   const glyph = entry.icon === "agent" ? "agents" : entry.icon;
   return <Glyph name={glyph} className="size-5 text-ink-2" />;

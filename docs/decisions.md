@@ -3833,3 +3833,18 @@ Le lanceur et les écrans web montrent le visage entier. Les icônes de la barre
 menus reprennent sa silhouette en monochrome et gardent les trois états (repos,
 activité, question). Le lanceur dessine directement le chat du studio. Lors d’une
 retouche de ce chat, régénérer aussi les exports SVG, PNG et ICNS.
+
+### Rendu commun des chats
+
+Le dessin et l’ordre des calques sont définis dans `apps/web/src/avatar/cat.ts`.
+Les écrans utilisent `<AgentCat agent={agent} />` pour un agent, `MemberAvatar` pour
+respecter la photo d’un membre, `FelisCat` pour Felis et `CatPreview` pour une
+vignette fixe. `CatAvatar` reste disponible pour les apparences en cours d’édition.
+Le canevas du bureau utilise les mêmes tracés, accessoires compris.
+
+Après une retouche du dessin, lancer `pnpm icons` avec Chromium de Playwright installé.
+La commande reprend la trame du favicon et applique le cadrage du logo au dessin
+commun. Elle génère les SVG, les PNG et les états monochromes de la barre des menus.
+Sur macOS elle recrée aussi les deux ICNS avec `iconutil` et le masque du Dock.
+Playwright, déjà utilisé dans le dépôt, est aussi déclaré en développement côté web
+pour reproduire le rendu du navigateur sans ajouter de moteur graphique.

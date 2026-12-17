@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { CatAvatar } from "./cat-avatar.tsx";
+import { CatPreview } from "./cat-avatar.tsx";
 import { catPalette, catPresets, studioOptions } from "./cat-studio-model.ts";
 import { PaletteChoices, TraitChoices } from "./cat-studio-options.tsx";
 import type { StudioProps, Tab } from "./cat-studio-types.ts";
@@ -123,13 +123,7 @@ function Presets({ props }: { props: StudioProps }) {
           }
           onClick={() => props.onChange(appearance)}
         >
-          <CatAvatar
-            seed={props.seed}
-            kind={props.kind}
-            appearance={appearance}
-            size={72}
-            still
-          />
+          <CatPreview appearance={appearance} size={72} />
           <span>{names[name] ?? name}</span>
         </button>
       ))}

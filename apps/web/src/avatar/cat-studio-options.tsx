@@ -1,7 +1,7 @@
 import type { AgentAppearance } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { CatAvatar } from "./cat-avatar.tsx";
+import { CatPreview } from "./cat-avatar.tsx";
 import type { Trait } from "./cat-labels.ts";
 import type { StudioProps } from "./cat-studio-types.ts";
 import "./cat-studio-options.css";
@@ -41,8 +41,6 @@ function previewOf(
 export function TraitChoices({
   trait,
   appearance,
-  seed,
-  kind,
   values,
   onChange,
   columns,
@@ -88,12 +86,9 @@ export function TraitChoices({
                   +
                 </span>
               )}
-              <CatAvatar
-                seed={seed}
-                kind={kind}
+              <CatPreview
                 appearance={previewOf(next, trait)}
                 size={columns === "wide" ? 72 : 60}
-                still
               />
               <span>{names[value]}</span>
             </button>
@@ -106,8 +101,6 @@ export function TraitChoices({
 
 export function PaletteChoices({
   appearance,
-  seed,
-  kind,
   trait,
   label,
   colors,
@@ -148,13 +141,7 @@ export function PaletteChoices({
               title={color.label}
               onClick={() => onChange(next)}
             >
-              <CatAvatar
-                seed={seed}
-                kind={kind}
-                appearance={previewOf(next, trait)}
-                size={56}
-                still
-              />
+              <CatPreview appearance={previewOf(next, trait)} size={56} />
               <span className="cat-studio-swatch-label">{color.label}</span>
             </button>
           );

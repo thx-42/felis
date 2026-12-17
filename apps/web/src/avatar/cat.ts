@@ -17,6 +17,23 @@ export type CatDrawing = {
   accessories: Shape[];
 };
 
+/** Shared paint order. Pupils blink with the eyes but move independently. */
+export function catLayers(cat: CatDrawing) {
+  return [
+    { name: "head", shapes: cat.head },
+    { name: "ear", shapes: cat.ear },
+    { name: "eyes", shapes: cat.eyes, gaze: cat.pupils },
+    { name: "face", shapes: cat.face },
+    { name: "accessories", shapes: cat.accessories },
+  ] as const;
+}
+
+export function catPaths(cat: CatDrawing) {
+  return catLayers(cat).flatMap((layer) =>
+    layer.name === "eyes" ? [...layer.shapes, ...layer.gaze] : layer.shapes,
+  );
+}
+
 // Both styles share the same stepped profile, including the ear bases.
 const widths = [
   7, 10, 12, 12, 12, 12, 12, 12, 13, 13, 13, 12, 12, 11, 10, 8, 6, 4,
