@@ -109,6 +109,12 @@ export const askUserInput = buildAskUserInput(defaultLocale);
 export function buildShowHtmlInput(locale: Locale) {
   return z.object({
     title: z.string().min(1).max(120).optional(),
+    summary: z
+      .string()
+      .min(1)
+      .max(240)
+      .optional()
+      .describe(translate(locale, "runs:tools.showHtmlSummary")),
     html: z
       .string()
       .min(1)

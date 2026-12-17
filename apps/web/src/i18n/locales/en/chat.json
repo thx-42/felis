@@ -14,6 +14,11 @@
     "refusalPlaceholder": "Or explain why you refuse…",
     "send": "Send",
     "uploading": "Uploading the file…",
+    "steerHint": {
+      "now": "Your message will steer the agent at its next step ·",
+      "later": "Your message will be read when its task is done ·"
+    },
+    "steerSettings": "Change in Settings",
     "attach": "Attach a file",
     "attachTitle": "Attach a file (20 MB max)",
     "skipHint": "A question is waiting. Press Escape to skip it: the agent will know.",

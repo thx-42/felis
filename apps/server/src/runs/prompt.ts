@@ -130,6 +130,38 @@ export type TranscriptLine = {
   images?: JoinedImage[] | undefined;
 };
 
+type ThreadRow = ReturnType<typeof contextMessages>[number];
+
+/**
+ * Places messages that were held until a run finished after that run's own
+ * messages, so the next turn reads them in the order they were actually seen.
+ */
+function orderedForModel(rows: ThreadRow[]): ThreadRow[] {
+  const lastOfRun = new Map<string, ThreadRow>();
+  for (const row of rows) {
+    if (row.runId) lastOfRun.set(row.runId, row);
+  }
+  const deferred = new Map<string, ThreadRow[]>();
+  const kept: ThreadRow[] = [];
+  for (const row of rows) {
+    const anchor = row.duringRunId ? lastOfRun.get(row.duringRunId) : undefined;
+    const afterAnchor =
+      anchor !== undefined &&
+      (row.delivery === "later" ||
+        (row.deliveredAt !== null &&
+          row.deliveredAt.getTime() >= anchor.createdAt.getTime()));
+    if (afterAnchor) {
+      const list = deferred.get(anchor.id) ?? [];
+      list.push(row);
+      deferred.set(anchor.id, list);
+    } else {
+      kept.push(row);
+    }
+  }
+  if (deferred.size === 0) return kept;
+  return kept.flatMap((row) => [row, ...(deferred.get(row.id) ?? [])]);
+}
+
 /** The thread as the agent sees it, without the messages of this run. */
 export function transcript(
   db: Database,
@@ -151,42 +183,39 @@ export function transcript(
     handles.get(memberId)?.handle ??
     translate(locale, "runs:prompt.unknownAuthor");
   // What came during this run reaches it through its steps, or after it.
-  return rows
-    .filter((row) => row.runId !== runId && row.duringRunId !== runId)
-    .map((row) => {
-      const card = readCard(row.card);
-      if (row.authorMemberId === agentMemberId) {
-        const content = [
-          row.bodyMd,
-          ...(card ? [cardAsText(card, locale)] : []),
-        ]
-          .filter(Boolean)
-          .join("\n\n");
-        return { id: row.id, role: "assistant", content };
-      }
-      const note = requestNote(row.bodyMd, locale);
-      const said = translate(locale, "runs:prompt.message", {
-        author: authorOf(row.authorMemberId),
-        body: row.bodyMd,
-      });
-      // A goal another agent suggests: it is on the card, not in the words.
-      const goal = card?.kind === "goal" && cardAsText(card, locale);
-      const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
-      const reply =
-        answered &&
-        translate(locale, "runs:prompt.replyTo", {
-          author: authorOf(answered.authorMemberId),
-          excerpt: excerpt(answered.bodyMd),
-        });
-      return {
-        id: row.id,
-        role: "user",
-        content: [reply, said, goal, input.extras?.get(row.id), note]
-          .filter(Boolean)
-          .join("\n\n"),
-        images: input.images?.get(row.id),
-      };
+  return orderedForModel(
+    rows.filter((row) => row.runId !== runId && row.duringRunId !== runId),
+  ).map((row) => {
+    const card = readCard(row.card);
+    if (row.authorMemberId === agentMemberId) {
+      const content = [row.bodyMd, ...(card ? [cardAsText(card, locale)] : [])]
+        .filter(Boolean)
+        .join("\n\n");
+      return { id: row.id, role: "assistant", content };
+    }
+    const note = requestNote(row.bodyMd, locale);
+    const said = translate(locale, "runs:prompt.message", {
+      author: authorOf(row.authorMemberId),
+      body: row.bodyMd,
     });
+    // A goal another agent suggests: it is on the card, not in the words.
+    const goal = card?.kind === "goal" && cardAsText(card, locale);
+    const answered = row.replyToId ? byId.get(row.replyToId) : undefined;
+    const reply =
+      answered &&
+      translate(locale, "runs:prompt.replyTo", {
+        author: authorOf(answered.authorMemberId),
+        excerpt: excerpt(answered.bodyMd),
+      });
+    return {
+      id: row.id,
+      role: "user",
+      content: [reply, said, goal, input.extras?.get(row.id), note]
+        .filter(Boolean)
+        .join("\n\n"),
+      images: input.images?.get(row.id),
+    };
+  });
 }
 
 function history(

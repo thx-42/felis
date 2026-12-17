@@ -1,4 +1,5 @@
 import type { SidebarMember, ThreadState, Upload } from "@felis/shared";
+import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DevtoolsDialog } from "../devtools/devtools-dialog.tsx";
@@ -14,7 +15,32 @@ import type { SuggestSource } from "./mention-menu.tsx";
 import type { LocalCommand, SessionCommand } from "./mention-trigger.ts";
 import { asking, openChoices } from "./open-cards.ts";
 import type { useReplying } from "./reply.tsx";
+import { readDelivery } from "./send-prefs.ts";
 import type { useThread } from "./use-thread.ts";
+
+/** Tells the human how a message sent while an agent works will be delivered. */
+function SteerHint({ state }: { state: ThreadState }) {
+  const { t } = useTranslation("chat");
+  const pending = state.toolCalls.some((call) => call.status === "pending");
+  const working =
+    state.runs.some((entry) => entry.status === "running") &&
+    !asking(state) &&
+    !pending;
+  if (!working) return null;
+  const delivery = readDelivery();
+  return (
+    <p className="px-1 text-xs text-ink-3">
+      {t(`composer.steerHint.${delivery}`)}{" "}
+      <Link
+        to="/settings"
+        search={{ section: "messages" }}
+        className="underline decoration-line-2 underline-offset-2 hover:text-ink-2"
+      >
+        {t("composer.steerSettings")}
+      </Link>
+    </p>
+  );
+}
 
 /** The input, with its activity strip, with what the agent waits for docked on it. */
 export function ComposerArea({
@@ -112,6 +138,7 @@ export function ComposerArea({
         activity={
           <ActivityLine runs={state.runs} members={members} onCancel={cancel} />
         }
+        hint={<SteerHint state={state} />}
       />
     </>
   );

@@ -13,16 +13,23 @@ import {
   type ExecuteDeps,
   type Job,
   prepare,
-  type Step,
   type ToolRequest,
 } from "./execute.ts";
-import { asksHuman, handoverAsk, handoverToolName } from "./handover.ts";
+import { asksHuman } from "./handover.ts";
 import { takeSteers } from "./held.ts";
 import { stepWithImages } from "./image-step.ts";
 import { joinedImages } from "./images.ts";
 import { unreachableNote } from "./mcp-run.ts";
 import { mentionedExtras } from "./mentioned.ts";
-import { loadSteps, pauseRun, postText, saveSteps } from "./pause.ts";
+import {
+  canFinishWithCard,
+  loadSteps,
+  loadUsage,
+  pauseOnStep,
+  pauseRun,
+  postText,
+  saveSteps,
+} from "./pause.ts";
 import { projectsNote, projectsOfRun } from "./project-actions.ts";
 import { projectThreadNote } from "./project-thread-note.ts";
 import { buildPrompt } from "./prompt.ts";
@@ -30,7 +37,6 @@ import { type Screen, withScreen } from "./screen-view.ts";
 import { stepCap } from "./step-cap.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { callsByModelId, runCalls } from "./tool-calls.ts";
-import { askUserInput } from "./tools.ts";
 
 export type LoopEnd =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
@@ -135,36 +141,6 @@ function steered(
   return next;
 }
 
-/** Pauses on the first question asked, or on a call that needs a decision. */
-function pause(deps: ExecuteDeps, job: Job, step: Step): LoopEnd {
-  const handover = step.calls.find(
-    (call) => call.toolName === handoverToolName,
-  );
-  const handed = handover && handoverAsk(job.agentMemberId, handover.input);
-  if (handed) {
-    pauseRun(deps.db, job, handed);
-    return { status: "waiting" };
-  }
-  const asked = step.calls.find((call) => call.toolName === "ask_user");
-  const question = askUserInput.safeParse(asked?.input);
-  if (!question.success) {
-    pauseRun(deps.db, job);
-    return { status: "waiting" };
-  }
-  const { options = [], details, multiple = false } = question.data;
-  pauseRun(deps.db, job, {
-    question: question.data.question,
-    card: {
-      kind: "choices",
-      question: question.data.question,
-      options,
-      ...(details === undefined ? {} : { details }),
-      multiple,
-    },
-  });
-  return { status: "waiting" };
-}
-
 /** What every step of the run reads: tools, skills, notes, joined files. */
 async function runContext(deps: ExecuteDeps, job: Job) {
   const prepared = await prepare(deps, job);
@@ -202,6 +178,32 @@ async function runContext(deps: ExecuteDeps, job: Job) {
   return { prepared, skills, locale, note, extras, images, screen };
 }
 
+/** Settles any tool calls left open from a previous pause, or pauses again. */
+async function resumeOpen(
+  deps: ExecuteDeps,
+  job: Job,
+  input: {
+    prepared: Prepared;
+    steps: ModelMessage[];
+    answer?: string | undefined;
+    usage?: RunUsage | undefined;
+  },
+): Promise<ModelMessage[] | undefined> {
+  if (openCalls(input.steps).length === 0) return input.steps;
+  const results = await settle(deps, job, {
+    prepared: input.prepared,
+    steps: input.steps,
+    ...(input.answer !== undefined && { answer: input.answer }),
+  });
+  if (!results) {
+    pauseRun(deps.db, job, undefined, input.usage);
+    return undefined;
+  }
+  const next = [...input.steps, results];
+  saveSteps(deps.db, job.runId, next);
+  return next;
+}
+
 /**
  * Runs or resumes a run: model steps, tool calls and their results, until the
  * agent answers, asks, or a call waits for a human. `answer` replies to the
@@ -216,37 +218,35 @@ async function runSteps(
   const context = await runContext(deps, job);
   const { prepared, skills, locale, note, extras, images, screen } = context;
   let steps = loadSteps(deps.db, job.runId);
-  let usage: RunUsage | undefined;
-  // An interface shown beside other calls still ends up under the message.
-  // A resumed run keeps the one it showed before waiting.
+  let usage: RunUsage | undefined = loadUsage(deps.db, job.runId);
+  job.usage = usage;
   let card: Card | undefined = firstCard(steps, agentOf(job, prepared))?.card;
   for (let index = 0; index < stepCap(deps.db, job.threadId); index += 1) {
-    if (openCalls(steps).length > 0) {
-      const results = await settle(deps, job, {
-        prepared,
-        steps,
-        ...(index === 0 && answer !== undefined && { answer }),
-      });
-      if (!results) {
-        pauseRun(deps.db, job);
-        return { status: "waiting" };
-      }
-      steps = [...steps, results];
-      saveSteps(deps.db, job.runId, steps);
-    }
+    const settled = await resumeOpen(deps, job, {
+      prepared,
+      steps,
+      answer: index === 0 ? answer : undefined,
+      usage,
+    });
+    if (!settled) return { status: "waiting" };
+    steps = settled;
+    const beforeSteer = steps.length;
     steps = steered(deps, { ...job, locale }, steps);
-    const build = (shown: typeof images.current, seen: Screen) => {
-      const prompt = buildPrompt(deps.db, {
-        ...job,
-        file: prepared.file,
-        steps,
-        skills,
-        extras,
-        images: shown,
-        note,
-      });
-      return withScreen(prompt, seen, locale);
-    };
+    if (steps.length > beforeSteer) card = undefined;
+    const build = (shown: typeof images.current, seen: Screen) =>
+      withScreen(
+        buildPrompt(deps.db, {
+          ...job,
+          file: prepared.file,
+          steps,
+          skills,
+          extras,
+          images: shown,
+          note,
+        }),
+        seen,
+        locale,
+      );
     const step = await stepWithImages(deps, job, {
       prepared,
       signal,
@@ -260,7 +260,6 @@ async function runSteps(
     if (step.calls.length === 0) return { status: "done", usage, card };
     steps = [...steps, ...step.messages];
     saveSteps(deps.db, job.runId, steps);
-    // A question keeps the words before it in its own message.
     if (step.calls.some((call) => runsAction(call.toolName))) {
       postText(deps.db, job);
     }
@@ -271,7 +270,15 @@ async function runSteps(
     });
     signal.throwIfAborted();
     const results = await settle(deps, job, { prepared, steps });
-    if (!results) return pause(deps, job, step);
+    if (!results) {
+      pauseOnStep(deps, job, step, usage);
+      return { status: "waiting" };
+    }
+    steps = [...steps, results];
+    saveSteps(deps.db, job.runId, steps);
+    if (canFinishWithCard(deps, job, step)) {
+      return { status: "done", usage, card };
+    }
   }
   throw new AppError("RUN_TOO_LONG", "runs:errors.tooLong", {
     params: { maxSteps: stepCap(deps.db, job.threadId) },

@@ -62,6 +62,8 @@ type ComposerProps = {
   tools?: ReactNode;
   /** A strip joined to the top of the box: what the agents are doing. */
   activity?: ReactNode;
+  /** Discreet hint under the box, e.g. how a message steers an active run. */
+  hint?: ReactNode;
 };
 
 export function Composer({
@@ -82,6 +84,7 @@ export function Composer({
   draftKey,
   tools,
   activity,
+  hint,
 }: ComposerProps) {
   const flow = useSendFlow({ onSend, reply, onReply });
   const draft = useDraft(choices, flow.send, draftKey);
@@ -153,6 +156,7 @@ export function Composer({
       <ComposerStatus
         error={dictation.error}
         uploading={draft.files.uploading > 0}
+        hint={hint}
       />
     </form>
   );
@@ -173,9 +177,11 @@ function useVoiceAndInbox(
 function ComposerStatus({
   error,
   uploading,
+  hint,
 }: {
   error: string | undefined;
   uploading: boolean;
+  hint?: ReactNode;
 }) {
   const { t } = useTranslation("chat");
   return (
@@ -186,6 +192,7 @@ function ComposerStatus({
           {t("composer.uploading")}
         </output>
       ) : null}
+      {hint}
     </>
   );
 }
