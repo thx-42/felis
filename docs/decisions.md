@@ -3940,3 +3940,23 @@ pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
   pas de nettoyage pendant qu’une étape s’enregistre.
 - Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
   thème clair comme en sombre (passés par `style` dans le SVG de la trame).
+
+## D-277 — Devtools en direct, sur toute l’instance (2026-12-17)
+
+- Les devtools ont deux onglets, **Direct** et **Historique**, et s’ouvrent sur Direct (choix de
+  Teo, maquette `docs/maquettes/devtools-direct.html`). Direct montre, pour **toute l’instance**,
+  ce que font maintenant les runs à clé d’API : raisonnement, texte, arguments d’outil qui
+  s’écrivent, outil en cours, temps avant le premier jeton, vitesse, ce qui est parti au modèle.
+  Un bouton « Arrêter » appelle l’annulation habituelle du run.
+- **Rien n’est stocké de plus** : un `LiveHub` en mémoire (`apps/server/src/devtools/live.ts`),
+  créé seulement sur une nightly, reçoit chaque morceau du flux par l’enregistreur de D-276, puis
+  l’outil exécuté entre deux appels (`actOn`), et oublie le run à la fin de `runLoop` (gardant le
+  dernier terminé pour l’état vide). Chaque bloc ne garde que ses 32 000 derniers caractères.
+- **Route** : `GET /api/devtools/live`, administrateur d’une nightly, en Server-Sent Events. Chaque
+  événement est un instantané complet (`devtoolsLiveSchema`), envoyé au plus toutes les 250 ms
+  quand quelque chose change ; flux fermé après 5 min, le navigateur se reconnecte. Un
+  instantané plutôt que des deltas : le client n’a rien à recoller après une reconnexion, et le
+  volume reste petit pour un seul administrateur.
+- **Visibilité** : un run n’apparaît que si l’administrateur lit sa conversation (mêmes règles
+  que le chat, `readsThread`) ; « Arrêter » seulement s’il y écrit. Un message privé d’un autre
+  membre reste donc invisible, même pour l’administrateur.

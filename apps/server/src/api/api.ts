@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { LiveHub } from "../devtools/live.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
@@ -122,7 +123,7 @@ export type ApiDeps = {
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */
-  devtools?: { version: string } | undefined;
+  devtools?: { version: string; live: LiveHub } | undefined;
 };
 
 /** Providers, ChatGPT, subscriptions and web search keys (D-275). */
@@ -162,7 +163,7 @@ function mountOptional(
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
-  if (devtools) routes.route("/", devtoolsRoutes(db, devtools.version));
+  if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   return routes;
 }
