@@ -150,3 +150,19 @@ test("keeps workspaces apart", async () => {
     await searchNotes(testDb.db, dataDir, workspaceId, "secret"),
   ).toHaveLength(1);
 });
+
+test("falls back to OR search when multi-word synonym queries have no AND match", async () => {
+  await writeNote(dataDir, workspaceId, {
+    path: "Maison",
+    body: "J'habite à Coulommiers en Seine-et-Marne.",
+    by: "teo",
+  });
+  const hits = await searchNotes(
+    testDb.db,
+    dataDir,
+    workspaceId,
+    "ville localisation Coulommiers",
+  );
+  expect(hits).toHaveLength(1);
+  expect(hits[0]?.path).toBe("Maison");
+});
