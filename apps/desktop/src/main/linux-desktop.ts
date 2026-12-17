@@ -1,10 +1,10 @@
 import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { appImagePath } from "./update/appimage.ts";
 
 export const linuxIcon = join(import.meta.dirname, "felis.png");
 
@@ -29,49 +29,29 @@ export function desktopExec(path: string): string {
 
 const marker = "X-Felis-AppImage=true";
 
-/**
- * A portable AppImage's mount disappears. Install a menu entry and a themed icon
- * in the user's profile so the desktop, and KDE under Wayland, can find them.
- */
-export async function registerLinuxIcon() {
-  const image = appImagePath();
-  if (!image) return;
-  const data =
+/** Where the launcher and its icon live, under XDG_DATA_HOME. */
+export function desktopPlaces(data: string) {
+  const apps = join(data, "applications");
+  return {
+    apps,
+    entry: join(apps, "felis.desktop"),
+    iconDir: join(data, "icons", "hicolor", "512x512", "apps"),
+    icon: join(data, "icons", "hicolor", "512x512", "apps", "felis.png"),
+  };
+}
+
+export function userDataHome(): string {
+  return (
     z
       .string()
       .regex(/^\/[^\r\n]+$/)
       .safeParse(process.env.XDG_DATA_HOME).data ??
-    join(homedir(), ".local", "share");
-  if (await installDesktopEntry(data, image, linuxIcon))
-    await refreshDesktopCaches(join(data, "applications"));
+    join(homedir(), ".local", "share")
+  );
 }
 
-/** Ours, or a hand-made launcher for this same AppImage. */
-function replaceable(previous: string, image: string): boolean {
-  const lines = previous.split("\n");
-  if (lines.includes(marker)) return true;
-  const exec = lines.find((line) => line.startsWith("Exec="));
-  const target = exec?.slice(5).match(/^"([^"]+)"|^(\S+)/);
-  return (target?.[1] ?? target?.[2]) === image;
-}
-
-/** Returns true when the menu entry changed. */
-export async function installDesktopEntry(
-  data: string,
-  image: string,
-  source: string,
-): Promise<boolean> {
-  const apps = join(data, "applications");
-  const file = join(apps, "felis.desktop");
-  const icons = join(data, "icons", "hicolor", "512x512", "apps");
-  const previous = await readFile(file, "utf8").catch((error: unknown) => {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT")
-      return undefined;
-    throw error;
-  });
-  // Leave launchers for another copy or a package manager alone.
-  if (previous !== undefined && !replaceable(previous, image)) return false;
-  const contents = `[Desktop Entry]
+function entryFor(image: string): string {
+  return `[Desktop Entry]
 Type=Application
 Name=Felis
 Icon=felis
@@ -81,18 +61,55 @@ Categories=Office;
 StartupWMClass=felis
 ${marker}
 `;
-  await mkdir(icons, { recursive: true });
-  await writeFile(join(icons, "felis.png"), await readFile(source));
+}
+
+async function readIfAny(file: string): Promise<string | undefined> {
+  return readFile(file, "utf8").catch((error: unknown) => {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT")
+      return undefined;
+    throw error;
+  });
+}
+
+/**
+ * Whether the desktop knows Felis: its launcher and icon. A launcher Felis made
+ * for a copy that was moved is followed without asking; anything else waits for the person.
+ */
+export async function integrationState(
+  data: string,
+  image: string,
+  source: string,
+): Promise<"installed" | "missing"> {
+  const places = desktopPlaces(data);
+  const previous = await readIfAny(places.entry);
+  if (previous === undefined || !previous.split("\n").includes(marker))
+    return "missing";
+  if (previous !== entryFor(image) || !existsSync(places.icon))
+    await installDesktopEntry(data, image, source);
+  return "installed";
+}
+
+/** Writes the launcher and its icon. Returns true when the launcher changed. */
+export async function installDesktopEntry(
+  data: string,
+  image: string,
+  source: string,
+): Promise<boolean> {
+  const places = desktopPlaces(data);
+  const previous = await readIfAny(places.entry);
+  const contents = entryFor(image);
+  await mkdir(places.iconDir, { recursive: true });
+  await writeFile(places.icon, await readFile(source));
   if (previous === contents) return false;
-  await mkdir(apps, { recursive: true });
-  await writeFile(file, contents);
+  await mkdir(places.apps, { recursive: true });
+  await writeFile(places.entry, contents);
   return true;
 }
 
 const run = promisify(execFile);
 
 /** KDE reads launchers from a cache; without a rebuild the first window has no icon. */
-async function refreshDesktopCaches(apps: string) {
+export async function refreshDesktopCaches(apps: string) {
   const commands: [string, string[]][] = [
     ["update-desktop-database", [apps]],
     ["kbuildsycoca6", []],

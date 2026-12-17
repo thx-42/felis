@@ -142,5 +142,9 @@
     "unreachable": "面板不可用",
     "unreachableHint": "{{host}} 没有响应，或其 Felis 版本过旧。只要服务器在运行，你的智能体仍会继续工作。",
     "retry": "重试"
+  },
+  "integration": {
+    "done": "Felis 已安装：它已带图标出现在应用程序菜单中。",
+    "failed": "Felis 无法安装到应用程序菜单。请从横幅重试，或查看应用日志。"
   }
 }

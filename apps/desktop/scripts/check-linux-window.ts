@@ -1,7 +1,7 @@
 // Test entry point for the unpacked Linux build only, after building the AppImage.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { app, BaseWindow, Menu, webContents } from "electron";
@@ -26,15 +26,13 @@ async function check() {
     assert.deepEqual(controls, ["menu", "minimize", "zoom", "close"]);
     const data = process.env.XDG_DATA_HOME;
     assert.ok(data);
-    const icon = join(data, "icons", "hicolor", "512x512", "apps", "felis.png");
-    const entry = readFileSync(
-      join(data, "applications", "felis.desktop"),
-      "utf8",
+    // Installing waits for the person's click on the banner: nothing at launch.
+    assert.equal(
+      existsSync(join(data, "applications", "felis.desktop")),
+      false,
     );
-    assert.ok(entry.includes("Icon=felis\n"));
-    assert.deepEqual(
-      readFileSync(icon),
-      readFileSync(
+    assert.ok(
+      existsSync(
         join(process.resourcesPath, "felis.asar", "dist", "felis.png"),
       ),
     );

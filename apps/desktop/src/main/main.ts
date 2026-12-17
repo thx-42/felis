@@ -11,7 +11,8 @@ import { PermissionGuide } from "./host/permission-guide.ts";
 import { InstanceShell } from "./instance-shell.ts";
 import { type Cipher, InstanceStore } from "./instances.ts";
 import { LauncherController } from "./launcher-controller.ts";
-import { linuxDisplay, registerLinuxIcon } from "./linux-desktop.ts";
+import { linuxDisplay } from "./linux-desktop.ts";
+import { installLinuxIntegration } from "./linux-integration.ts";
 import { localSession } from "./local-account.ts";
 import { installLocalPassword } from "./local-password.ts";
 import { installLocalReset } from "./local-reset.ts";
@@ -75,6 +76,7 @@ function installDesktopFeatures(
     isVisible: () => view.window.isVisible(),
   });
   installLocalPassword(page, () => shell.signed, local, cipher);
+  installLinuxIntegration(page, () => shell.signed);
   voice.install(() => view.show());
   shell.onInstance = (origin) => {
     localShown = false;
@@ -227,9 +229,6 @@ async function start(): Promise<void> {
   stopLocalOnQuit(local);
   const localOrigin = async () =>
     existsSync(local.files.settings) ? local.origin() : undefined;
-  await registerLinuxIcon().catch((err: unknown) =>
-    logger.warn({ err }, "could not register the AppImage icon"),
-  );
   const view = new AppWindow();
   const isLocal = async (origin: string) => origin === (await localOrigin());
   const shell = new InstanceShell(view, store, isLocal);

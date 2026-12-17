@@ -88,5 +88,11 @@
     "sessions": "Sesiones",
     "agents": "Agentes"
   },
-  "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie."
+  "dockerMissing": "Docker no está instalado o no está en marcha en esta máquina: los computers de los agentes y algunos proyectos no funcionarán hasta que se inicie.",
+  "desktopIntegration": {
+    "text": "Felis no está instalado en este ordenador: no aparece en el menú de aplicaciones ni tiene su icono en la barra de tareas.",
+    "install": "Instalar",
+    "installing": "Instalando…",
+    "dismiss": "Ocultar este mensaje"
+  }
 }
