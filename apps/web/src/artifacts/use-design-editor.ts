@@ -14,6 +14,7 @@ import {
   type Picked,
   tellBoard,
 } from "./design-bridge.ts";
+import type { Layout } from "./design-pages.ts";
 import { type Box, nextSelection } from "./design-selection.ts";
 import { useBoardPng } from "./use-board-png.ts";
 
@@ -25,7 +26,8 @@ type ElementEdit = {
 };
 export type DesignChange =
   | { board: string; edits: ElementEdit[] }
-  | { notes: CanvasNote[] };
+  | { notes: CanvasNote[] }
+  | { layout: Layout };
 
 const savedSchema = z.object({
   artifact: z.object({ version: z.number().int().positive() }),
@@ -164,7 +166,7 @@ export function useDesignEditor(save: (change: DesignChange) => void) {
     } else if (data.kind === "picked") {
       const picked = pickedOf(board, data);
       setPicks((current) => nextSelection(current, picked, data.add === true));
-    } else {
+    } else if (data.kind === "text") {
       setWriting(undefined);
       if (data.id !== null && data.text !== undefined) {
         save({ board, edits: [{ id: data.id, text: data.text }] });

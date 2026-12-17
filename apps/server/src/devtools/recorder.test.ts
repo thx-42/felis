@@ -41,7 +41,7 @@ test("a failing blob write during finish is logged and never throws", async () =
   );
   const recorder = createDevtoolsRecorder(db, logger);
   const trace = await recorder.begin(
-    { runId: "missing-run", threadId: "thread-1" },
+    { runId: "missing-run", threadId: "thread-1", agentMemberId: "member-1" },
     { instructions: "Hi", messages: [], tools: {}, pieces: [] },
   );
   // Closing the database makes storing response blobs fail inside finish().

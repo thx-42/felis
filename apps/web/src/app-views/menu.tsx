@@ -7,11 +7,19 @@ import { LineIcon } from "../ui/line-icon.tsx";
 export type MenuEntry =
   | {
       label: string;
+      /** When two entries may read the same. */
+      id?: string;
       onSelect: () => void;
       disabled?: boolean;
       danger?: boolean;
+      /** The one at hand, ticked. */
+      current?: boolean;
+      /** A tooltip: why it cannot be chosen. */
+      title?: string | undefined;
     }
   | { label: string; entries: MenuEntry[] }
+  /** A line between two groups, under its own key. */
+  | { separator: string; label?: never }
   | CheckEntry;
 
 /** Something held or not: the menu stays open while one ticks. */
@@ -35,6 +43,8 @@ type Kit = {
     className?: string;
     disabled?: boolean;
     onSelect?: () => void;
+    title?: string | undefined;
+    "aria-current"?: boolean | undefined;
   }>;
   CheckboxItem: ComponentType<{
     children?: ReactNode;
@@ -85,7 +95,9 @@ function Check({ kit, entry }: { kit: Kit; entry: CheckEntry }) {
 
 function Entries({ kit, entries }: { kit: Kit; entries: MenuEntry[] }) {
   return entries.map((entry) =>
-    "checked" in entry ? (
+    "separator" in entry ? (
+      <hr key={entry.separator} className="my-1 border-line" />
+    ) : "checked" in entry ? (
       <Check key={entry.id} kit={kit} entry={entry} />
     ) : "entries" in entry ? (
       <kit.Sub key={entry.label}>
@@ -101,12 +113,20 @@ function Entries({ kit, entries }: { kit: Kit; entries: MenuEntry[] }) {
       </kit.Sub>
     ) : (
       <kit.Item
-        key={entry.label}
+        key={entry.id ?? entry.label}
         className={cn(itemClass, entry.danger && "text-danger")}
         disabled={entry.disabled ?? false}
         onSelect={entry.onSelect}
+        title={entry.title}
+        aria-current={entry.current}
       >
-        {entry.label}
+        <span className="truncate">{entry.label}</span>
+        {entry.current ? (
+          <LineIcon
+            d="M5 12.5l4.5 4.5L19 7.5"
+            className="size-3.5 flex-none text-accent [stroke-width:2.6]"
+          />
+        ) : null}
       </kit.Item>
     ),
   );

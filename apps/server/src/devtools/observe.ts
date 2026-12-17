@@ -15,6 +15,7 @@ export function observeStep(trace: StepTrace | undefined) {
   return {
     seen(part: Part): void {
       if (!trace) return;
+      trace.streamed(part);
       if (part.type === "text-delta" || part.type === "tool-input-start") {
         trace.firstToken();
       }

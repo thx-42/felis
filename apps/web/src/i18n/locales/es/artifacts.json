@@ -18,7 +18,7 @@
     "more": "Más",
     "close": "Cerrar",
     "version": "v{{version}}",
-    "versionOf": "Versión {{version}} · {{date}}",
+    "versionOf": "Versión {{version}}",
     "versions": "Versión mostrada",
     "latest": "más reciente",
     "olderNote": "Versión {{version}}, solo lectura.",
@@ -131,13 +131,11 @@
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
     "fit": "Ajustar",
-    "back": "Volver al lienzo",
     "broken": "No se puede leer el lienzo de este diseño: pídele al agente que arregle «canvas.json».",
     "on": "En «{{board}}»",
     "sentTo": "Enviado al agente en la conversación del artefacto.",
     "cancel": "Cancelar",
     "send": "Enviar",
-    "prototype": "Prototipo ▶",
     "boards": "Tableros",
     "comments": "Comentarios",
     "noComments": "Aún no hay comentarios. Haz clic en un elemento, en «Comentar en el tablero» o elige «Comentar» para un punto.",
@@ -152,9 +150,16 @@
     "ask": "Preguntar al agente",
     "undo": "Deshacer",
     "redo": "Rehacer",
-    "grid": "Cuadrícula",
-    "single": "Un solo tablero",
     "pages": "Páginas",
+    "pageNew": "Nueva página",
+    "pageRename": "Cambiar nombre de la página",
+    "pageDelete": "Eliminar página",
+    "pageName": "Página {{number}}",
+    "pageNameLabel": "Nombre de la página",
+    "pageNotEmpty": "Mueve primero sus tableros a otra página: solo se puede eliminar una página vacía.",
+    "pageMove": "Mover a…",
+    "pageEmpty": "Esta página está vacía.",
+    "pageAsk": "Pedir a {{agent}} que dibuje esta página",
     "nothingSelected": "Nada seleccionado.",
     "empty": "Aún no hay nada.",
     "tab": {
@@ -215,13 +220,19 @@
       "failed": "No se pudo exportar el tablero {{board}} como PNG: recárgalo e inténtalo de nuevo."
     },
     "drawing": "Dibujo",
-    "panel": "Propiedades",
-    "picked_many": "{{count}} elementos"
-  },
-  "begin": {
-    "label": "Modo de creación de artefactos",
-    "working": "Escribiendo la página…",
-    "done": "Listo: la tarjeta de abajo abre el resultado."
+    "picked_many": "{{count}} elementos",
+    "fullscreen": "Pantalla completa",
+    "leaveFullscreen": "Salir de pantalla completa",
+    "previousBoard": "Tablero anterior",
+    "nextBoard": "Tablero siguiente",
+    "play": "Reproducir",
+    "pause": "Pausa",
+    "restart": "Volver al principio",
+    "loop": "Bucle",
+    "position": "Posición en la animación",
+    "fullscreenHint": "Haz doble clic en el nombre de un tablero para abrirlo a pantalla completa",
+    "showPanel": "Mostrar el panel",
+    "hidePanel": "Ocultar el panel"
   },
   "problems": {
     "title_one": "La página encontró {{count}} error.",
@@ -237,8 +248,10 @@
   "window": {
     "noConversation": "La conversación de este artefacto no está abierta para ti.",
     "close": "Cerrar el artefacto",
-    "full": "Abrir a página completa",
-    "leaveFull": "Reducir"
+    "showChat": "Mostrar la conversación",
+    "hideChat": "Ocultar la conversación",
+    "full": "Ampliar la ventana",
+    "leaveFull": "Reducir la ventana"
   },
   "editor": {
     "commentBoard": "Comentar el tablero",
@@ -299,6 +312,7 @@
     },
     "giveUp": "Abandonar",
     "giveUpConfirm": "La solicitud y su conversación se eliminarán.",
-    "deleteToo": "Su conversación también se eliminará."
+    "deleteToo": "Su conversación también se eliminará.",
+    "resize": "Arrastra para ajustar el ancho de la conversación"
   }
 }

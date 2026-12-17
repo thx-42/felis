@@ -1,4 +1,8 @@
-import { type ArtifactSummary, artifactPathSchema } from "@felis/shared";
+import {
+  type ArtifactSummary,
+  artifactPathSchema,
+  canvasPageIdSchema,
+} from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -30,6 +34,7 @@ const commentSchema = z
       })
       .optional(),
     text: z.string().trim().min(1).max(2000),
+    page: canvasPageIdSchema.optional(),
   })
   .refine((input) => (input.x === undefined) === (input.y === undefined));
 

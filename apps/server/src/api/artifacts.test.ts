@@ -48,7 +48,7 @@ async function withArtifact(
       text: "Je te prépare ça.",
       tool: {
         name: "begin_artifact",
-        input: { title: input.title, kind: input.kind, plan: "Une page." },
+        input: { title: input.title, kind: input.kind },
       },
     },
     { tool: { name: "create_artifact", input } },

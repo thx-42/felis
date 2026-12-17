@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : devtools en direct</title>
+<meta name="claude:search" content="Maquette de l'onglet Direct des devtools de felis (nightly seulement) : voir en temps réel ce qu'un agent est en train de faire, raisonnement, texte, appel d'outil qui se forme, outil en cours, attente d'autorisation, vitesse et contexte envoyé. Données d'exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0;box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font)}
+p{margin:0}
+button{cursor:pointer;font:inherit}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock .seg button{border:0;background:none;color:var(--ink-3);padding:4px 9px;border-radius:6px}
+.mock .seg button.on{background:var(--hover);color:var(--ink)}
+.stage{flex:1;min-height:0;padding:2.5vh 2.5vw;background:rgb(5 5 7)}
+.dt{width:100%;height:100%;display:grid;grid-template-rows:auto 1fr;background:var(--panel);border:1px solid var(--line-2);border-radius:var(--r-lg);box-shadow:0 30px 90px rgb(0 0 0/.7);overflow:hidden}
+/* en-tête */
+.head{display:flex;align-items:center;gap:10px;padding:8px 12px 0 16px;border-bottom:1px solid var(--line)}
+.head .ttl{font-weight:600;letter-spacing:-.01em;padding-bottom:8px}
+.nightly{font:500 10px/1 var(--mono);letter-spacing:.06em;color:#b7c4ff;border:1px solid rgb(123 147 255/.35);border-radius:4px;padding:4px 5px;margin-bottom:8px}
+.sep{width:1px;height:18px;background:var(--line-2);margin-bottom:8px}
+.tabs{display:flex;gap:2px;align-self:flex-end}
+.tab{height:34px;padding:0 12px;border:0;background:none;color:var(--ink-3);font-weight:500;font-size:13px;border-bottom:2px solid transparent;display:flex;align-items:center;gap:7px}
+.tab.on{color:var(--ink);border-bottom-color:var(--ink)}
+.live-dot{width:7px;height:7px;border-radius:99px;background:var(--danger);box-shadow:0 0 0 3px rgb(248 113 113/.18);animation:pulse 1.4s ease-in-out infinite}
+.live-dot.idle{background:var(--ink-3);box-shadow:none;animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.grow{flex:1}
+.head .meta{font-size:13px;color:var(--ink-3);padding-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.head .meta b{color:var(--ink);font-weight:500}
+.x{border:0;background:none;color:var(--ink-3);padding:6px;border-radius:6px;margin-bottom:6px}
+.x:hover{background:var(--hover);color:var(--ink)}
+/* corps */
+.body{display:grid;grid-template-columns:280px minmax(0,1fr) 320px;min-height:0}
+.col{min-height:0;overflow:auto}
+.runs{border-right:1px solid var(--line);padding:10px 8px;display:flex;flex-direction:column;gap:4px}
+.over{font:500 11px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:8px 8px 6px}
+.run{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;padding:9px 8px;border-radius:var(--r-sm);border:1px solid transparent;text-align:left;background:none;color:inherit;width:100%}
+.run:hover{background:rgb(255 255 255/.025)}
+.run.on{background:var(--hover);border-color:var(--line-2)}
+.run .avt{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:600;font-size:13px;color:#0b0b0d}
+.run .nm{font-weight:500;font-size:13.5px}
+.run .st{font-size:12px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.run .el{font:500 11.5px var(--mono);color:var(--ink-2)}
+.run.done{opacity:.55}
+/* flux */
+.flow{display:flex;flex-direction:column;min-height:0;background:var(--bg)}
+.flow-h{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.flow-h .t{font-weight:600;font-size:14.5px}
+.state{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink-2);padding:4px 9px;border-radius:99px;border:1px solid var(--line-2);background:var(--surface)}
+.state i{width:6px;height:6px;border-radius:99px;background:var(--accent);animation:pulse 1s infinite}
+.state.wait i{background:var(--warn)}
+.state.tool i{background:#fcd34d}
+.stream{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.blk{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden;flex:none}
+.blk-h{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.blk-h .r{margin-left:auto;font-family:var(--mono);font-size:11.5px}
+.blk-b{padding:10px 12px;font-size:13.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap;word-break:break-word}
+.blk-b.mono{font:12.5px/1.55 var(--mono)}
+.blk.think .blk-b{color:var(--ink-3);font-style:italic}
+.blk.resp .blk-b{color:var(--ink)}
+.bdg{display:inline-flex;justify-content:center;min-width:62px;font:500 10px/1 var(--mono);letter-spacing:.05em;padding:4px 6px;border-radius:4px;color:var(--c);border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent)}
+.caret{display:inline-block;width:7px;height:15px;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.spin{width:12px;height:12px;border-radius:99px;border:2px solid var(--line-2);border-top-color:#fcd34d;animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+.sepline{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--ink-3);flex:none}
+.sepline::before,.sepline::after{content:"";flex:1;height:1px;background:var(--line)}
+.follow{flex:none;display:flex;align-items:center;gap:8px;padding:8px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-3)}
+.btn-s{height:28px;padding:0 10px;border-radius:var(--r-xs);border:1px solid var(--line-2);background:var(--raised);color:var(--ink-2);font-size:12.5px}
+.btn-s:hover{color:var(--ink)}
+.btn-danger{border-color:rgb(248 113 113/.4);color:#fca5a5}
+/* chiffres */
+.side{border-left:1px solid var(--line);padding:14px;display:flex;flex-direction:column;gap:14px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.kpis>div{background:var(--surface);padding:10px 11px;display:flex;flex-direction:column;gap:3px}
+.kpis .k{font-size:11.5px;color:var(--ink-3)}
+.kpis .v{font:500 17px var(--mono);font-variant-numeric:tabular-nums}
+.kpis .v small{font-size:11.5px;color:var(--ink-3)}
+.spark{height:34px;width:100%}
+.ctx .bar{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#26262b;margin:8px 0}
+.ctx .bar i{height:100%}
+.lg{display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;font-size:12.5px;color:var(--ink-2);padding:2px 0}
+.sw{width:10px;height:10px;border-radius:3px}
+.lg .n{font-family:var(--mono);font-size:12px;color:var(--ink)}
+.h3{font-size:12.5px;font-weight:600;color:var(--ink)}
+.sub{font-size:12px;color:var(--ink-3)}
+.link{color:var(--accent);background:none;border:0;padding:0;font-size:12.5px;text-align:left}
+/* vide */
+.empty{grid-column:2/4;display:grid;place-items:center;text-align:center;color:var(--ink-3);padding:40px}
+.empty .big{font-size:15px;color:var(--ink);font-weight:500;margin-bottom:6px}
+.empty .last{margin-top:18px;display:inline-flex;gap:10px;align-items:center;font-size:12.5px;border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;background:var(--surface)}
+@media (max-width:1100px){.body{grid-template-columns:220px 1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<div class="mock">
+  <span>Maquette · nightly seulement</span>
+  <div class="seg" id="steps">
+    <button data-s="live" class="on">1 · Un agent travaille</button>
+    <button data-s="idle">2 · Rien en cours</button>
+  </div>
+  <span>·</span>
+  <div class="seg" id="scope">
+    <button data-c="thread" class="on">Cette conversation</button>
+    <button data-c="all">Toute l'instance</button>
+  </div>
+  <span>· le flux se rejoue en boucle</span>
+</div>
+<div class="stage"><div class="dt" id="dt"></div></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const ico = (d) => `<svg class="ic" viewBox="0 0 24 24">${d}</svg>`;
+const I = {
+  bug: '<rect x="8" y="6" width="8" height="14" rx="4"/><path d="M12 6V3M4 13h4M16 13h4M5 8l3 2M19 8l-3 2M5 19l3-2M19 19l-3-2"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  pin: '<path d="M12 5v14M5 12l7 7 7-7"/>',
+};
+const C = { THINK: "#85858e", RESPONSE: "#b7c4ff", CALL: "#fcd34d", RESULT: "var(--c-results,#fbbf24)", AUTH: "var(--ok)", REQUEST: "#ededef" };
+const bdg = (t) => `<span class="bdg" style="--c:${C[t]}">${t}</span>`;
+let step = "live", scope = "thread", sel = "minou";
+
+const RUNS = {
+  thread: [
+    { id: "minou", nm: "@minou", col: "#7b93ff", where: "#dev · Build nightly cassé", model: "deepseek-v4.1-flash" },
+    { id: "pixel", nm: "@pixel", col: "#5eead4", where: "#dev · Build nightly cassé", model: "kimi-k3", fixed: "Attend une autorisation · git_push", t0: 41, wait: true },
+  ],
+  all: [
+    { id: "minou", nm: "@minou", col: "#7b93ff", where: "#dev · Build nightly cassé", model: "deepseek-v4.1-flash" },
+    { id: "pixel", nm: "@pixel", col: "#5eead4", where: "#dev · Build nightly cassé", model: "kimi-k3", fixed: "Attend une autorisation · git_push", t0: 41, wait: true },
+    { id: "rouky", nm: "@rouky", col: "#f472b6", where: "Agenda · routine de 15:00", model: "glm-5", fixed: "Outil en cours · calendar_list", t0: 3, tool: true },
+    { id: "moka", nm: "@moka", col: "#c4a5ff", where: "Message privé · @teo", model: "deepseek-v4.1-flash", fixed: "Terminé il y a 12 s", t0: 0, done: true },
+  ],
+};
+
+/* le scénario rejoué : ce que @minou est en train de faire */
+const THINK = "La sortie du build dit « Cannot find module 'dmg-license' ». electron-builder est passé en 26.1.0 hier soir. Je vérifie le changelog avant de proposer quoi que ce soit, et je ne pousse rien sur main.";
+const RESP = "J'ai trouvé : electron-builder 26.1 a retiré dmg-license de ses dépendances. Je regarde la note de version pour confirmer.";
+const ARGS = '{\n  "url": "https://github.com/electron-userland/electron-builder/releases/tag/v26.1.0"\n}';
+let tick = 0, timer = null;
+const phases = () => {
+  const a = 4, b = a + Math.ceil(THINK.length / 6), c = b + Math.ceil(RESP.length / 5), d = c + Math.ceil(ARGS.length / 6), e = d + 3, f = e + 14;
+  return { a, b, c, d, e, f };
+};
+function stateOf() {
+  const p = phases();
+  if (tick < p.a) return ["Attend le premier jeton", "wait"];
+  if (tick < p.b) return ["Réfléchit", ""];
+  if (tick < p.c) return ["Écrit", ""];
+  if (tick < p.d) return ["Prépare un appel · web_fetch", "tool"];
+  if (tick < p.e) return ["Attend authorize()", "wait"];
+  return ["Outil en cours · web_fetch", "tool"];
+}
+const secs = (n) => `${(n / 5).toFixed(1)} s`;
+
+function head() {
+  const busy = step === "live";
+  const n = busy ? RUNS[scope].filter((r) => !r.done).length : 0;
+  return `<header class="head">
+    <span style="padding-bottom:8px;color:var(--ink-2)">${ico(I.bug)}</span>
+    <span class="ttl">Devtools</span><span class="nightly">NIGHTLY</span><span class="sep"></span>
+    <nav class="tabs">
+      <button class="tab">Historique</button>
+      <button class="tab on"><span class="live-dot ${busy ? "" : "idle"}"></span>Direct${busy ? ` · ${n}` : ""}</button>
+    </nav>
+    <span class="grow"></span>
+    <span class="meta">${scope === "thread" ? `<b>Build nightly cassé</b> · #dev` : `<b>Toute l'instance</b> · Atelier`}</span>
+    <button class="x" title="Fermer">${ico(I.x)}</button>
+  </header>`;
+}
+
+function runList() {
+  const rows = RUNS[scope].map((r) => {
+    const [st] = r.id === "minou" ? stateOf() : [r.fixed];
+    const el = r.done ? "" : r.id === "minou" ? secs(tick) : `${r.t0 + Math.floor(tick / 5)} s`;
+    return `<button class="run ${r.id === sel ? "on" : ""} ${r.done ? "done" : ""}" data-r="${r.id}">
+      <span class="avt" style="background:${r.col}">${r.nm[1].toUpperCase()}</span>
+      <span><span class="nm">${r.nm}</span><br><span class="st">${st}</span>${scope === "all" ? `<br><span class="st">${r.where}</span>` : ""}</span>
+      <span class="el">${el}</span></button>`;
+  }).join("");
+  return `<div class="col runs"><div class="over">En cours</div>${rows}</div>`;
+}
+
+function stream() {
+  const p = phases();
+  const out = [];
+  out.push(`<div class="sepline">Requête 7 → deepseek-v4.1-flash · contexte envoyé 41,2k jetons</div>`);
+  if (tick < p.a) out.push(`<div class="blk"><div class="blk-h">${bdg("REQUEST")} <span class="spin"></span> En attente du premier jeton…<span class="r">${secs(tick)}</span></div></div>`);
+  if (tick >= p.a) {
+    const txt = THINK.slice(0, Math.min(THINK.length, (tick - p.a) * 6));
+    const live = tick < p.b;
+    out.push(`<div class="blk think"><div class="blk-h">${bdg("THINK")} Raisonnement<span class="r">${Math.round(txt.length / 4)} jetons</span></div><div class="blk-b">${txt}${live ? '<span class="caret"></span>' : ""}</div></div>`);
+  }
+  if (tick >= p.b) {
+    const txt = RESP.slice(0, Math.min(RESP.length, (tick - p.b) * 5));
+    const live = tick < p.c;
+    out.push(`<div class="blk resp"><div class="blk-h">${bdg("RESPONSE")} Texte de l'agent · visible dans le chat<span class="r">${Math.round(txt.length / 4)} jetons</span></div><div class="blk-b">${txt}${live ? '<span class="caret"></span>' : ""}</div></div>`);
+  }
+  if (tick >= p.c) {
+    const txt = ARGS.slice(0, Math.min(ARGS.length, (tick - p.c) * 6));
+    const live = tick < p.d;
+    out.push(`<div class="blk"><div class="blk-h">${bdg("CALL")} web_fetch · arguments en cours d'écriture<span class="r">${live ? "" : "complet"}</span></div><div class="blk-b mono">${txt.replace(/</g, "&lt;")}${live ? '<span class="caret"></span>' : ""}</div></div>`);
+  }
+  if (tick >= p.d) {
+    const ok = tick >= p.e;
+    out.push(`<div class="blk"><div class="blk-h">${bdg("AUTH")} ${ok ? "Autorisé · règle « Web : lecture »" : '<span class="spin"></span> authorize() décide…'}</div></div>`);
+  }
+  if (tick >= p.e) {
+    out.push(`<div class="blk"><div class="blk-h">${bdg("RESULT")} <span class="spin"></span> web_fetch tourne…<span class="r">${secs(tick - p.e)}</span></div></div>`);
+  }
+  return out.join("");
+}
+
+function sideCol() {
+  const p = phases();
+  const outTok = Math.round(Math.min(THINK.length, Math.max(0, tick - p.a) * 6) / 4 + Math.min(RESP.length, Math.max(0, tick - p.b) * 5) / 4 + Math.min(ARGS.length, Math.max(0, tick - p.c) * 6) / 4);
+  const ttft = tick < p.a ? "—" : `${(p.a / 5).toFixed(1)} s`;
+  const speed = tick < p.a ? "—" : `${Math.round(outTok / Math.max(0.2, (Math.min(tick, p.d) - p.a) / 5))}`;
+  const pts = Array.from({ length: 30 }, (_, i) => 30 - (i < tick - p.a ? 10 + Math.sin(i * 1.7) * 6 + (i % 4) * 2 : 0));
+  const spark = `<svg class="spark" viewBox="0 0 29 34" preserveAspectRatio="none"><polyline fill="none" stroke="var(--accent)" stroke-width="1.2" vector-effect="non-scaling-stroke" points="${pts.map((y, i) => `${i},${y}`).join(" ")}"/></svg>`;
+  const cats = [["Système", 3.1, "#9a9aa3"], ["Outils", 9.8, "#5eead4"], ["Contexte", 4.1, "#c4a5ff"], ["Messages", 2.6, "#7b93ff"], ["Résultats", 21.6, "#fbbf24"]];
+  return `<div class="col side">
+    <div class="kpis">
+      <div><span class="k">Premier jeton</span><span class="v">${ttft}</span></div>
+      <div><span class="k">Vitesse</span><span class="v">${speed} <small>jetons/s</small></span></div>
+      <div><span class="k">Jetons sortis</span><span class="v">${outTok}</span></div>
+      <div><span class="k">Étape du run</span><span class="v">7</span></div>
+    </div>
+    <div>${spark}<div class="sub">Jetons reçus par seconde</div></div>
+    <div class="ctx">
+      <div class="h3">Ce qui est parti au modèle</div>
+      <div class="bar">${cats.map(([, v, c]) => `<i style="width:${v / 128 * 100}%;background:${c}"></i>`).join("")}</div>
+      <div class="sub" style="margin-bottom:6px">41,2k / 128k jetons · 32 %</div>
+      ${cats.map(([n, v, c]) => `<div class="lg"><span class="sw" style="background:${c}"></span>${n}<span class="n">${String(v).replace(".", ",")}k</span></div>`).join("")}
+    </div>
+    <button class="link">Ouvrir la requête 7 dans l'historique →</button>
+  </div>`;
+}
+
+function flow() {
+  const r = RUNS[scope].find((x) => x.id === sel) ?? RUNS[scope][0];
+  if (r.id !== "minou") {
+    return `<div class="flow"><div class="flow-h"><span class="t">${r.nm}</span><span class="sub">${r.model}</span><span class="state ${r.wait ? "wait" : r.tool ? "tool" : ""}"><i></i>${r.fixed}</span></div>
+      <div class="stream"><div class="sub">Dans la maquette, seul le flux de @minou est rejoué. Clique sur @minou.</div></div></div><div class="col side"></div>`;
+  }
+  const [st, cls] = stateOf();
+  return `<div class="flow">
+    <div class="flow-h"><span class="t">${r.nm}</span><span class="sub">${r.model} · ${r.where}</span><span class="grow"></span>
+      <span class="state ${cls}"><i></i>${st}</span>
+      <button class="btn-s btn-danger">${ico(I.stop)} Arrêter</button></div>
+    <div class="stream" id="stream">${stream()}</div>
+    <div class="follow">${ico(I.pin)} Suit le bas du flux automatiquement · remonter pour lire en arrêtant le suivi<span class="grow"></span>Les étapes terminées passent dans l'historique</div>
+  </div>${sideCol()}`;
+}
+
+function render() {
+  const busy = step === "live";
+  $("#dt").innerHTML = head() + `<div class="body">${runList().replace(busy ? "" : /<button[\s\S]*<\/button>/, busy ? "" : '<div class="sub" style="padding:8px">Aucun agent ne travaille.</div>')}${busy ? flow() : `<div class="empty"><div><p class="big">Rien en cours dans cette conversation</p><p>Dès qu'un agent appelle un modèle, son flux s'affiche ici tout seul.</p><span class="last"><span class="live-dot idle"></span>Dernière requête : @minou · requête 7 · il y a 2 min · <button class="link">voir dans l'historique</button></span></div></div>`}</div>`;
+  const s = $("#stream");
+  if (s) s.scrollTop = s.scrollHeight;
+  document.querySelectorAll(".run").forEach((b) => b.onclick = () => { sel = b.dataset.r; render(); });
+}
+function loop() {
+  clearInterval(timer);
+  timer = setInterval(() => { tick = tick > phases().f ? 0 : tick + 1; if (step === "live") render(); }, 200);
+}
+document.querySelectorAll("#steps button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#steps button").forEach((x) => x.classList.toggle("on", x === b));
+  step = b.dataset.s; render();
+});
+document.querySelectorAll("#scope button").forEach((b) => b.onclick = () => {
+  document.querySelectorAll("#scope button").forEach((x) => x.classList.toggle("on", x === b));
+  scope = b.dataset.c; sel = "minou"; render();
+});
+render(); loop();
+</script>
+</body>
+</html>

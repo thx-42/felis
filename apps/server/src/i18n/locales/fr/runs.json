@@ -444,7 +444,11 @@
     "roleSet": "Donne un rôle à un membre, ou le lui retire. Le rôle et le membre doivent être placés plus bas que toi ; jamais toi-même.",
     "roleWho": "Handle du membre, humain ou agent",
     "roleHeld": "true pour donner le rôle, false pour le retirer",
-    "roomEnter": "Qui voit le salon : des membres et des rôles ; null pour tout le workspace"
+    "roomEnter": "Qui voit le salon : des membres et des rôles ; null pour tout le workspace",
+    "webSearch": "Cherche sur internet, sans ordinateur. Rend les pages trouvées (titre, adresse, extrait). Pour l’actualité ou ce qui a pu changer depuis ton entraînement. Lis ensuite une page avec web_fetch.",
+    "webQuery": "Ce que tu cherches, en quelques mots ou une question.",
+    "webFetch": "Lit une page web publique, sans ordinateur, et la rend en Markdown. Ne remplit pas de formulaire et n’exécute pas de JavaScript : pour cela, utilise l’ordinateur.",
+    "webUrl": "L’adresse complète de la page (http ou https)."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui` ou `show_html`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -649,5 +653,18 @@
     "tooLarge": "La capture est trop lourde pour être envoyée.\nFenêtres visibles (position, taille, titre) :\n{{windows}}",
     "failed": "L’action à l’écran a échoué : {{detail}}",
     "done": "Fait. Vérifie le résultat avec screen_screenshot."
+  },
+  "web": {
+    "privateAddress": "{{host}} est une adresse privée : la lecture web n’atteint que les sites publics. Pour une adresse locale, utilise l’ordinateur.",
+    "scheme": "Seules les adresses http et https se lisent. Donne une adresse qui commence par https://.",
+    "credentials": "L’adresse contient un identifiant ou un mot de passe : retire-les, la lecture web ne lit que les pages publiques.",
+    "tooLarge": "La page dépasse 5 Mo : cherche une page plus ciblée, ou télécharge-la avec l’ordinateur.",
+    "status": "La page {{url}} a répondu {{status}}. Vérifie l’adresse ou cherche une autre source.",
+    "unsupportedType": "Ce contenu ({{type}}) ne se lit pas en texte. Pour une image ou un fichier, utilise l’ordinateur.",
+    "failed": "Impossible de joindre {{url}}. Vérifie l’adresse, réessaie plus tard ou cherche une autre source.",
+    "searchFailed": "Aucun service de recherche n’a répondu (essayés : {{providers}}). Réessaie dans un moment ; un humain peut ajouter une clé dans Paramètres › Fournisseurs › Recherche web.",
+    "noResults": "Aucun résultat : essaie d’autres mots.",
+    "badInput": "Requête ou adresse invalide : donne une requête de 1 à 400 caractères, ou une adresse complète.",
+    "truncated": "Page tronquée à 60 000 caractères."
   }
 }
