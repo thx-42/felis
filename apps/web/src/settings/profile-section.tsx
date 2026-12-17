@@ -66,9 +66,7 @@ function Avatar({
           seed={profile.handle}
           kind="human"
           size={64}
-          {...(profile.appearance === null
-            ? {}
-            : { appearance: profile.appearance })}
+          appearance={profile.appearance}
         />
       ) : (
         <img

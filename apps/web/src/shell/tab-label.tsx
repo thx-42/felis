@@ -6,7 +6,7 @@ import { useAgents } from "../agents/queries.ts";
 import { roomOf } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { useArtifacts } from "../artifacts/queries.ts";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { useDms } from "../dms/queries.ts";
 import { FlagIcon } from "../goals/goal-bits.tsx";
 import { useGoalTitle } from "../goals/goal-queries.ts";
@@ -25,14 +25,7 @@ export type TabFace = {
 
 function agentGraphic(agent: AgentSummary | undefined) {
   if (agent === undefined) return <Glyph name="agents" />;
-  return (
-    <CatAvatar
-      seed={agent.handle}
-      kind="agent"
-      appearance={agent.appearance}
-      size={16}
-    />
-  );
+  return <AgentCat agent={agent} size={16} />;
 }
 
 function useThreadFace(

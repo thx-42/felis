@@ -26,7 +26,7 @@ export function DmRow({
       <CatAvatar
         seed={agent?.handle ?? name}
         kind="agent"
-        {...(agent === undefined ? {} : { appearance: agent.appearance })}
+        appearance={agent?.appearance}
         size={38}
       />
       <span className="min-w-0 flex-1">

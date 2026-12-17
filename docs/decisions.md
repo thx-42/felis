@@ -419,8 +419,9 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   modifications ». Partir sans enregistrer est refusé : la barre tremble et rougit (`useBlocker`
   du routeur ; la fermeture de l'onglet demande aussi confirmation). Les onglets d'un même
   agent gardent le brouillon. Le thème, la photo et les passkeys restent des actions immédiates.
-- **Place** : « Mon chat » devient une page à lui ; le studio montre tous les choix d'un coup,
-  rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
+- **Place** : « Mon chat » devient une page à lui. Depuis la refonte du 16 décembre 2026,
+  les choix sont regroupés par onglet avec un grand aperçu et des vignettes illustrées.
+  Les réglages prennent place à côté de l’aperçu quand la largeur du conteneur le permet.
   Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
   une colonne étroite à droite de chaque onglet).
 
@@ -2889,8 +2890,11 @@ plus simple.
 - **Visages** : le bloc nez + bouche est commun ; les dix expressions (`catMoods`) changent les
   yeux, les sourcils et la forme de la bouche. Les anciennes valeurs (`neutral`, `happy`, `asleep`,
   `surprised`, `wink`, `grumpy`) restent valides ; `laughing`, `sad`, `puzzled`, `focused` sont
-  ajoutées. Les pupilles sont un groupe à part, qui bouge dans l'œil (quart de pixel) quand le chat
-  écrit.
+  ajoutées. Depuis la refonte du 16 décembre 2026, les pupilles et leurs reflets suivent
+  le pointeur à proximité de l’avatar. Le mode minimaliste déplace les yeux entiers.
+- **Compatibilité** : le champ `style` vaut `classic` à la lecture des anciennes apparences.
+  Le style `minimal` utilise le même schéma. Les modifications partielles ne remettent pas
+  le style à sa valeur par défaut. Les profils et les fichiers d’agents existants restent lisibles.
 
 ## D-207 — Branches, pull requests et notes de version
 
@@ -3829,6 +3833,31 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   lancer `pnpm install --frozen-lockfile --ignore-scripts`, `pnpm rebuild esbuild` puis
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
+
+## Identité de Felis dans le studio de chats (complément à D-206)
+
+Le logo, le lanceur et les écrans web reprennent le chat noir classique et souriant
+de D-206, dessiné par le studio. Les icônes conservent les fonds tramés jour et nuit.
+Le logo cadre le haut du visage avec les yeux jaune ambré d’origine (#ffb347).
+Le lanceur et les écrans web montrent le visage entier. Les icônes de la barre des
+menus reprennent sa silhouette en monochrome et gardent les trois états (repos,
+activité, question). Le lanceur dessine directement le chat du studio. Lors d’une
+retouche de ce chat, régénérer aussi les exports SVG, PNG et ICNS.
+
+### Rendu commun des chats
+
+Le dessin et l’ordre des calques sont définis dans `apps/web/src/avatar/cat.ts`.
+Les écrans utilisent `<AgentCat agent={agent} />` pour un agent, `MemberAvatar` pour
+respecter la photo d’un membre, `FelisCat` pour Felis et `CatPreview` pour une
+vignette fixe. `CatAvatar` reste disponible pour les apparences en cours d’édition.
+Le canevas du bureau utilise les mêmes tracés, accessoires compris.
+
+Après une retouche du dessin, lancer `pnpm icons` avec Chromium de Playwright installé.
+La commande reprend la trame du favicon et applique le cadrage du logo au dessin
+commun. Elle génère les SVG, les PNG et les états monochromes de la barre des menus.
+Sur macOS elle recrée aussi les deux ICNS avec `iconutil` et le masque du Dock.
+Playwright, déjà utilisé dans le dépôt, est aussi déclaré en développement côté web
+pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
 
 ## D-259 — Réinitialiser une instance nightly (2026-12-16)
 
