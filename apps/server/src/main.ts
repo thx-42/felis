@@ -10,6 +10,7 @@ import { sweepTemporary, watchAbandoned } from "./chat/temporary.ts";
 import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
+import { nightlyDevtools } from "./devtools/nightly.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { translate } from "./i18n/i18n.ts";
@@ -155,7 +156,9 @@ try {
     link: spawner?.links.of("local"),
     logger,
   });
+  const devtools = nightlyDevtools(env.version, db, logger);
   const runs = createRunService({
+    devtools: devtools.recorder,
     held: hold.held,
     namesSessions: true,
     onTurn: notices.onTurn,
@@ -210,11 +213,6 @@ try {
       if (due.kind === "workflow") await workflows.onDue(due);
       else void wakes.onDue(due);
     },
-    onMissed: (due) =>
-      logger.warn(
-        { scheduleId: due.id, kind: due.kind },
-        "Scheduled task missed while the server was down: not replayed",
-      ),
     heartbeatOf: heartbeatReader(db, logger),
     held: hold.held,
   }).start();
@@ -261,6 +259,7 @@ try {
           preview: spawner?.preview,
           updates,
           reset: nightlyReset(env, { db, logger, links: spawner?.links }),
+          devtools: devtools.api,
         },
         logger,
         ...(spawner && { mount: spawner.mount }),

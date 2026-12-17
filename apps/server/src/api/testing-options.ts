@@ -1,3 +1,4 @@
+import type { WebSearchProvider } from "@felis/shared";
 import type { Hono } from "hono";
 import type pino from "pino";
 import type { Auth } from "../auth/auth.ts";
@@ -44,6 +45,11 @@ export type AppOptions = {
   mcpComputers?: McpAccessDeps["computers"];
   /** Answers Google's token endpoint. */
   googleFetch?: typeof fetch;
+  /** Tries a web search key; tests accept or refuse it themselves. */
+  webSearchKeyCheck?: (
+    provider: WebSearchProvider,
+    key: string,
+  ) => Promise<void>;
   /** Git credentials asked by containers, built on the server's database and vault. */
   gitAccess?: (deps: {
     db: Database;
@@ -51,6 +57,8 @@ export type AppOptions = {
   }) => GitAccess;
   /** Where the server logs, to read what it wrote. */
   logger?: pino.Logger;
+  /** A nightly's version: records model calls and serves the devtools (D-276). */
+  nightly?: string;
   /** Routes outside the session check, such as a WebSocket. */
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };

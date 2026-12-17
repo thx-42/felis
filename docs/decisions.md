@@ -419,8 +419,9 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   modifications ». Partir sans enregistrer est refusé : la barre tremble et rougit (`useBlocker`
   du routeur ; la fermeture de l'onglet demande aussi confirmation). Les onglets d'un même
   agent gardent le brouillon. Le thème, la photo et les passkeys restent des actions immédiates.
-- **Place** : « Mon chat » devient une page à lui ; le studio montre tous les choix d'un coup,
-  rangés Pelage, Visage, Accessoires, sans onglets, avec un grand aperçu qui reste visible.
+- **Place** : « Mon chat » devient une page à lui. Depuis la refonte du 16 décembre 2026,
+  les choix sont regroupés par onglet avec un grand aperçu et des vignettes illustrées.
+  Les réglages prennent place à côté de l’aperçu quand la largeur du conteneur le permet.
   Pour un agent, le studio passe dans un onglet « Apparence » en pleine largeur (il était dans
   une colonne étroite à droite de chaque onglet).
 
@@ -2889,8 +2890,11 @@ plus simple.
 - **Visages** : le bloc nez + bouche est commun ; les dix expressions (`catMoods`) changent les
   yeux, les sourcils et la forme de la bouche. Les anciennes valeurs (`neutral`, `happy`, `asleep`,
   `surprised`, `wink`, `grumpy`) restent valides ; `laughing`, `sad`, `puzzled`, `focused` sont
-  ajoutées. Les pupilles sont un groupe à part, qui bouge dans l'œil (quart de pixel) quand le chat
-  écrit.
+  ajoutées. Depuis la refonte du 16 décembre 2026, les pupilles et leurs reflets suivent
+  le pointeur à proximité de l’avatar. Le mode minimaliste déplace les yeux entiers.
+- **Compatibilité** : le champ `style` vaut `classic` à la lecture des anciennes apparences.
+  Le style `minimal` utilise le même schéma. Les modifications partielles ne remettent pas
+  le style à sa valeur par défaut. Les profils et les fichiers d’agents existants restent lisibles.
 
 ## D-207 — Branches, pull requests et notes de version
 
@@ -3830,6 +3834,31 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
   `pnpm --filter @felis/desktop run package:linux` depuis la racine.
   Le résultat est dans `apps/desktop/release/felis-linux-x64.AppImage`.
 
+## Identité de Felis dans le studio de chats (complément à D-206)
+
+Le logo, le lanceur et les écrans web reprennent le chat noir classique et souriant
+de D-206, dessiné par le studio. Les icônes conservent les fonds tramés jour et nuit.
+Le logo cadre le haut du visage avec les yeux jaune ambré d’origine (#ffb347).
+Le lanceur et les écrans web montrent le visage entier. Les icônes de la barre des
+menus reprennent sa silhouette en monochrome et gardent les trois états (repos,
+activité, question). Le lanceur dessine directement le chat du studio. Lors d’une
+retouche de ce chat, régénérer aussi les exports SVG, PNG et ICNS.
+
+### Rendu commun des chats
+
+Le dessin et l’ordre des calques sont définis dans `apps/web/src/avatar/cat.ts`.
+Les écrans utilisent `<AgentCat agent={agent} />` pour un agent, `MemberAvatar` pour
+respecter la photo d’un membre, `FelisCat` pour Felis et `CatPreview` pour une
+vignette fixe. `CatAvatar` reste disponible pour les apparences en cours d’édition.
+Le canevas du bureau utilise les mêmes tracés, accessoires compris.
+
+Après une retouche du dessin, lancer `pnpm icons` avec Chromium de Playwright installé.
+La commande reprend la trame du favicon et applique le cadrage du logo au dessin
+commun. Elle génère les SVG, les PNG et les états monochromes de la barre des menus.
+Sur macOS elle recrée aussi les deux ICNS avec `iconutil` et le masque du Dock.
+Playwright, déjà utilisé dans le dépôt, est aussi déclaré en développement côté web
+pour reproduire le rendu du navigateur sans ajouter de moteur graphique.
+
 ## D-259 — Réinitialiser une instance nightly (2026-12-16)
 
 - Sur une version nightly, l’administrateur voit sous le bouton de mise à jour « Réinitialiser
@@ -3848,3 +3877,86 @@ Accessibilité et Enregistrement de l’écran des Réglages Système ; il falla
     du premier lancement. Le serveur téléchargé et le port restent.
 - Les machines appairées perdent leur lien : elles s’appairent de nouveau après la
   réinitialisation.
+
+## D-275 — Recherche et lecture web sans ordinateur (2026-12-16)
+
+- Chaque agent a deux outils natifs, exécutés par le serveur, avec ou sans ordinateur :
+  `web_search` (requête → pages trouvées : titre, adresse, date, extrait) et `web_fetch`
+  (adresse → page en Markdown). Actions `web.search` et `web.fetch` dans `authorize()`, rangées
+  parmi les actions sans effet : elles ne changent rien. Pas d’interrupteur par agent (choix de
+  Teo) ; un nœud de workflow sans outils ne les a pas non plus. Les moteurs Claude et Codex les
+  reçoivent par le pont, comme les autres outils de felis.
+- Fournisseurs repris de ceux d’OpenCode : Exa, Tavily, Firecrawl, Parallel, TinyFish. Exa,
+  Firecrawl, Parallel et TinyFish par leur serveur MCP officiel (client `@modelcontextprotocol/client`
+  déjà présent, qui ouvre la session que TinyFish exige), Tavily par son API REST.
+- Sans clé, la recherche passe par le point d’accès gratuit d’Exa (`mcp.exa.ai`, limité en
+  débit). Ce quota est partagé par tous ses utilisateurs et refuse par à-coups : Exa est appelé
+  comme le fait OpenCode, un seul `tools/call` sans session (une requête au lieu de quatre), et
+  un refus pour quota est réessayé après 0,5, 1, 2, 4 puis 8 s, dans les 25 s de la recherche. Les accès « sans clé » d’OpenCode chez Tavily et TinyFish passent par des en-têtes
+  propres à OpenCode : on ne s’en sert pas (règle 7), on s’annonce `felis`.
+- Clés : table `web_search_key` (une par service et par workspace), valeur dans le coffre du
+  workspace (comme les clés des modèles, pas le coffre d’une personne : l’agent cherche sans
+  qu’un humain clique). Une clé est essayée par une vraie recherche avant d’être gardée. Ajout
+  et suppression : droit `workspace` (`/api/workspaces/:ws/web-search/keys`).
+- Ordre : les clés dans l’ordre d’ajout, puis Exa gratuit. Un échec (quota, clé refusée,
+  service en panne, délai de 25 s) passe au suivant ; si tous échouent, l’agent reçoit la liste
+  des services essayés, jamais le texte d’erreur (il peut contenir la clé).
+- `web_fetch` : `undici` avec un `Agent` dont la résolution DNS refuse toute adresse non
+  publique (`ipaddr.js`, plage `unicast` seulement) ; la vérification se fait à chaque
+  connexion, donc aussi après une redirection et contre le DNS rebinding. Les adresses locales
+  restent pour l’ordinateur. `http`/`https` seulement, pas d’identifiants dans l’adresse,
+  30 s, 5 Mo, résultat coupé à 60 000 caractères. Contenu principal par `@mozilla/readability`
+  sur `linkedom`, converti par `turndown`. User-agent `felis`. `linkedom` perd ce qui n’est pas
+  dans un `<html><body>` écrit : `parse5` (parseur conforme, déjà dans l’arbre) ajoute d’abord
+  les balises implicites. Texte décodé selon le charset de l’en-tête ou du `<meta>`, sinon UTF-8.
+
+## D-276 — Devtools de conversation, nightly seulement (2026-12-17)
+
+- Sur une nightly, l’administrateur de l’instance tape `/devtools` dans une conversation : une
+  grande fenêtre façon onglet Network montre tout ce qui s’y est passé (maquette
+  `docs/maquettes/devtools.html`, validée par Teo). Ni la commande, ni l’enregistrement, ni la
+  route n’existent sur une version stable ; pas de version téléphone.
+- **Types d’entrées** : `SYSTEM` (instructions), `TOOLS` (outils proposés), `CONTEXT` (ce que
+  felis ajoute : mémoires, membres, projets, ordinateur, MCP injoignables, skills), `USER`,
+  `AGENT` (message d’agent hors run), `RESPONSE`, `REQUEST` (un appel au modèle), `THINK`,
+  `CALL`, `AUTH` (décision d’`authorize()`), `RESULT`, `IMAGE`, `ERROR`. `COMPACT` viendra avec
+  la compaction, qui n’existe pas encore.
+- **Enregistrement** : chaque appel au modèle d’un run à clé d’API (`streamStep`) écrit une ligne
+  `devtools_step` (horaires, jetons du fournisseur dont cache et raisonnement, raison de fin,
+  erreur, raisonnement) ; les instructions, la liste des outils, les pièces de contexte et chaque
+  message envoyé ou reçu vont dans `devtools_blob`, adressé par son sha256 : un message renvoyé à
+  chaque étape n’est stocké qu’une fois. Les images n’y sont gardées que par leur taille. Un échec
+  d’enregistrement est journalisé et n’arrête jamais le run. Les runs des moteurs CLI (Claude
+  Code, Codex) n’ont pas d’appels enregistrés : la fenêtre le dit.
+- **Jetons par catégorie** : estimés (caractères / 4, 1 600 par image), puis ramenés au total
+  donné par le fournisseur quand il le donne. La taille de la fenêtre de contexte n’étant connue
+  nulle part dans felis, elle se règle dans la fenêtre devtools (128k par défaut, mémorisée par
+  modèle dans le navigateur).
+- **Route** : `GET /api/devtools/threads/:threadId` (administrateur de l’instance), montée
+  seulement sur une nightly ; contrat `devtoolsTraceSchema` dans `@felis/shared`. L’export texte
+  et JSON se fait dans le navigateur, depuis la même trace.
+- Supprimer un fil supprime ses étapes avec ses runs ; les blobs qu’aucune étape n’utilise plus
+  sont effacés au démarrage d’une nightly (`pruneDevtoolsBlobs`), avant tout appel au modèle :
+  pas de nettoyage pendant qu’une étape s’enregistre.
+- Couleurs des types et catégories : jetons `--c-*` du thème, en `light-dark()`, lisibles en
+  thème clair comme en sombre (passés par `style` dans le SVG de la trame).
+
+## D-277 — Devtools en direct, sur toute l’instance (2026-12-17)
+
+- Les devtools ont deux onglets, **Direct** et **Historique**, et s’ouvrent sur Direct (choix de
+  Teo, maquette `docs/maquettes/devtools-direct.html`). Direct montre, pour **toute l’instance**,
+  ce que font maintenant les runs à clé d’API : raisonnement, texte, arguments d’outil qui
+  s’écrivent, outil en cours, temps avant le premier jeton, vitesse, ce qui est parti au modèle.
+  Un bouton « Arrêter » appelle l’annulation habituelle du run.
+- **Rien n’est stocké de plus** : un `LiveHub` en mémoire (`apps/server/src/devtools/live.ts`),
+  créé seulement sur une nightly, reçoit chaque morceau du flux par l’enregistreur de D-276, puis
+  l’outil exécuté entre deux appels (`actOn`), et oublie le run à la fin de `runLoop` (gardant le
+  dernier terminé pour l’état vide). Chaque bloc ne garde que ses 32 000 derniers caractères.
+- **Route** : `GET /api/devtools/live`, administrateur d’une nightly, en Server-Sent Events. Chaque
+  événement est un instantané complet (`devtoolsLiveSchema`), envoyé au plus toutes les 250 ms
+  quand quelque chose change ; flux fermé après 5 min, le navigateur se reconnecte. Un
+  instantané plutôt que des deltas : le client n’a rien à recoller après une reconnexion, et le
+  volume reste petit pour un seul administrateur.
+- **Visibilité** : un run n’apparaît que si l’administrateur lit sa conversation (mêmes règles
+  que le chat, `readsThread`) ; « Arrêter » seulement s’il y écrit. Un message privé d’un autre
+  membre reste donc invisible, même pour l’administrateur.

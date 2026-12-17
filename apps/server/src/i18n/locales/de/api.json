@@ -83,7 +83,9 @@
     "agentNotBelow": "Du kannst diesen Agenten nicht ändern: Du brauchst eine Rolle, die Agenten verwaltet und über seiner steht.",
     "routeNotFound": "Unbekannte Route.",
     "pageNotFound": "Seite nicht gefunden.",
-    "badFileName": "Der Dateiname ist ungültig. Sende die Datei erneut mit einem lesbaren Namen."
+    "badFileName": "Der Dateiname ist ungültig. Sende die Datei erneut mit einem lesbaren Namen.",
+    "webSearchKeyExists": "Dieser Suchdienst hat in diesem Workspace bereits einen Schlüssel. Entferne ihn zuerst, um einen anderen festzulegen.",
+    "webSearchKeyInvalid": "{{provider}} hat diesen Schlüssel abgelehnt. Prüfe ihn auf der Seite des Dienstes und versuche es erneut."
   },
   "board": {
     "defaultName": "Allgemein",

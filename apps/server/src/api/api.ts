@@ -5,6 +5,7 @@ import type { Logger } from "pino";
 import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
+import type { LiveHub } from "../devtools/live.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
@@ -38,6 +39,7 @@ import { chatRoutes, questionRoutes, threadProjectRoutes } from "./chat.ts";
 import { chatgptRoutes } from "./chatgpt.ts";
 import { computerRoutes } from "./computer.ts";
 import { computerRightRoutes } from "./computer-rights.ts";
+import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { goalRoutes } from "./goals.ts";
@@ -78,6 +80,7 @@ import {
   vmUsageRoutes,
 } from "./vm-accounts.ts";
 import { voiceRoutes } from "./voice.ts";
+import { type WebSearchKeyCheck, webSearchRoutes } from "./web-search.ts";
 import { workflowRoutes } from "./workflows.ts";
 import { workspaceComputerRoutes } from "./workspace-computers.ts";
 import { workspaceRoutes } from "./workspaces.ts";
@@ -111,15 +114,19 @@ export type ApiDeps = {
   artifactKey: Buffer;
   /** Tests answer Google's token endpoint themselves. */
   googleFetch?: typeof fetch | undefined;
+  /** Tries a web search key before keeping it; tests replace it (D-275). */
+  webSearchKeyCheck?: WebSearchKeyCheck | undefined;
   /** A project's pages, on their own origin (D-170). */
   preview?: Preview | undefined;
   /** felis's own updates (D-237). */
   updates?: Updates | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
+  /** A nightly's version: it alone serves the devtools (D-276). */
+  devtools?: { version: string; live: LiveHub } | undefined;
 };
 
-/** Providers, ChatGPT and subscriptions: the routes that use Claude's access. */
+/** Providers, ChatGPT, subscriptions and web search keys (D-275). */
 function mountProviders(
   routes: Hono<SessionEnv>,
   deps: ApiDeps & { logger?: Logger | undefined },
@@ -132,7 +139,8 @@ function mountProviders(
     )
     .route("/", voiceRoutes(deps.db, deps.vault, deps.logger))
     .route("/", chatgptRoutes(deps.db, deps.codex))
-    .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude));
+    .route("/", subscriptionRoutes(deps.db, deps.vault, deps.dataDir, claude))
+    .route("/", webSearchRoutes(deps.db, deps.vault, deps.webSearchKeyCheck));
 }
 
 /** The board, and the goals its cards may carry (D-132, D-232). */
@@ -151,10 +159,11 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
 /** Pairing, updates and reset: only for a server that can do them (D-174, D-237). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset }: ApiDeps,
+  { db, pairing, updates, reset, devtools }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
+  if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   return routes;
 }

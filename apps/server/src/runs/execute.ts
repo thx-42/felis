@@ -1,17 +1,19 @@
 import {
-  type AgentAppearance,
   type AgentHeader,
   apiKeyPresetSchema,
   type Card,
-  type FixedEffort,
+  type ContextPiece,
   type RunUsage,
 } from "@felis/shared";
-import { type ModelMessage, streamText, type ToolSet } from "ai";
+import type { ModelMessage } from "ai";
 import { and, eq } from "drizzle-orm";
+import type { Logger } from "pino";
 import { homeOf } from "../agents/seat.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { provider, run } from "../db/schema.ts";
+import { observeStep } from "../devtools/observe.ts";
+import type { DevtoolsRecorder } from "../devtools/recorder.ts";
 import { AppError } from "../errors.ts";
 import type { GoalEngine } from "../goals/goal-engine.ts";
 import type { MacScreen } from "../mac/mac-screen.ts";
@@ -29,8 +31,8 @@ import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers, RunNotices } from "./peers.ts";
 import type { ProjectAgents } from "./project-actions.ts";
 import { runFileOf } from "./responder.ts";
-import { correctableCards } from "./step-results.ts";
-import { cardFromCall, runsInLoop, toolsFor } from "./tools.ts";
+import { callModel, collect } from "./step-stream.ts";
+import { toolsFor } from "./tools.ts";
 import { toolsOfRun } from "./tools-of-run.ts";
 import type { Wakeups } from "./wakeups.ts";
 
@@ -41,6 +43,8 @@ export type Job = {
   agentMemberId: string;
   /** Tokens used so far, kept if the run ends early. */
   usage?: RunUsage | undefined;
+  /** The parts of the instructions felis adds, for the devtools (D-276). */
+  pieces?: ContextPiece[] | undefined;
 };
 
 export type ExecuteDeps = {
@@ -50,6 +54,7 @@ export type ExecuteDeps = {
   mac?: MacScreen | undefined;
   vault: ReturnType<typeof createVault>;
   registry: SecretRegistry;
+  logger?: Logger | undefined;
   mcp?: McpAccess | undefined;
   modelFactory: ModelFactory;
   dataDir?: string | undefined;
@@ -61,6 +66,8 @@ export type ExecuteDeps = {
   goals?: GoalEngine | undefined;
   /** How long a silent provider may hold a step; tests shorten it. */
   modelTimeout?: ModelTimeout | undefined;
+  /** Only on a nightly: records each model call (D-276). */
+  devtools?: DevtoolsRecorder | undefined;
 };
 
 const flushMs = 80;
@@ -172,78 +179,7 @@ export type Step = {
   messages: ModelMessage[];
 };
 
-type Agent = { memberId: string; appearance: AgentAppearance };
-
 type Prepared = Awaited<ReturnType<typeof prepare>>;
-
-function callModel(
-  timeout: ModelTimeout,
-  model: Prepared["model"],
-  prompt: { instructions: string; messages: ModelMessage[] },
-  tools: ToolSet,
-  signal: AbortSignal,
-  reasoning: FixedEffort | undefined,
-) {
-  return streamText({
-    model,
-    ...prompt,
-    tools,
-    abortSignal: signal,
-    timeout,
-    ...(reasoning === undefined ? {} : { reasoning }),
-    // Errors also come through the stream, where they are rethrown.
-    onError: () => undefined,
-  });
-}
-
-/** Reads the stream: text goes to the journal, tool calls are sorted. */
-async function collect(
-  stream: ReturnType<typeof callModel>["stream"],
-  writer: ReturnType<typeof createTextWriter>,
-  agent: Agent,
-  using: (tool: string) => void,
-): Promise<Omit<Step, "messages">> {
-  const step: Omit<Step, "messages"> = {
-    usage: undefined,
-    card: undefined,
-    calls: [],
-  };
-  let refused = false;
-  let wrote = false;
-  for await (const part of stream) {
-    if (part.type === "text-delta") {
-      writer.push(part.text);
-      wrote ||= part.text.trim() !== "";
-    }
-    if (part.type === "error") throw part.error;
-    // A tool shows as soon as the model starts writing its input.
-    if (part.type === "tool-input-start" || part.type === "tool-call") {
-      writer.flush();
-      using(part.toolName);
-    }
-    if (part.type === "tool-call" && runsInLoop(part.toolName)) {
-      step.calls.push(part);
-    } else if (part.type === "tool-call") {
-      const card = cardFromCall(part, agent);
-      step.card ??= card;
-      // A rejected interface or proposal goes back to the model, with what
-      // is wrong, so it can fix it on the next step.
-      if (!card && correctableCards.has(part.toolName)) step.calls.push(part);
-      else refused ||= card === undefined;
-    }
-    if (part.type === "finish") {
-      const { inputTokens, outputTokens } = part.totalUsage;
-      step.usage = {
-        ...(inputTokens !== undefined && { inputTokens }),
-        ...(outputTokens !== undefined && { outputTokens }),
-      };
-    }
-  }
-  if (refused && !step.card && !wrote && step.calls.length === 0) {
-    throw new AppError("MODEL_BAD_TOOL_CALL", "runs:errors.badToolCall");
-  }
-  return step;
-}
 
 /** Streams one model step into the journal. Throws on any model failure. */
 export async function streamStep(
@@ -258,6 +194,7 @@ export async function streamStep(
   const { prepared, prompt, signal } = input;
   signal.throwIfAborted();
   const writer = createTextWriter(deps, job);
+  let observer: ReturnType<typeof observeStep> | undefined;
   try {
     const tools = toolsFor(
       toolsOfRun(deps, job, {
@@ -266,6 +203,13 @@ export async function streamStep(
       }),
     );
     const reasoning = effortFor(prepared.file.header, prompt.messages);
+    observer = observeStep(
+      await deps.devtools?.begin(job, {
+        ...prompt,
+        tools,
+        pieces: job.pieces ?? [],
+      }),
+    );
     const result = callModel(
       deps.modelTimeout ?? modelTimeout,
       prepared.model,
@@ -280,13 +224,23 @@ export async function streamStep(
     };
     let current: string | null = null;
     reportActivity(deps, job, current);
-    const step = await collect(result.stream, writer, agent, (tool) => {
-      if (tool !== current) reportActivity(deps, job, tool);
-      current = tool;
-    });
+    const step = await collect(
+      result.stream,
+      writer,
+      agent,
+      (tool) => {
+        if (tool !== current) reportActivity(deps, job, tool);
+        current = tool;
+      },
+      observer.seen,
+    );
     const { messages } = await result.response;
+    observer.finish(messages);
     signal.throwIfAborted();
     return { ...step, messages };
+  } catch (error) {
+    observer?.fail(error);
+    throw error;
   } finally {
     writer.flush();
   }

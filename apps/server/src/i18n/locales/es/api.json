@@ -83,7 +83,9 @@
     "agentNotBelow": "No puedes cambiar este agente: necesitas un rol que gestione agentes, situado por encima del suyo.",
     "routeNotFound": "Ruta desconocida.",
     "pageNotFound": "Página no encontrada.",
-    "badFileName": "El nombre del archivo no es válido. Vuelve a enviar el archivo con un nombre legible."
+    "badFileName": "El nombre del archivo no es válido. Vuelve a enviar el archivo con un nombre legible.",
+    "webSearchKeyExists": "Este servicio de búsqueda ya tiene una clave en este workspace. Elimínala primero para poner otra.",
+    "webSearchKeyInvalid": "{{provider}} rechazó esta clave. Compruébala en el sitio del servicio y vuelve a intentarlo."
   },
   "board": {
     "defaultName": "General",

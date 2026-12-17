@@ -81,7 +81,9 @@ test("a host key other than the one boat's API gives is refused, and the VM stop
 
 test("deleting the project deletes its VM and its machine; the API key is never logged", async () => {
   const { created, at, post } = await boatProject();
-  await post("/start");
+  const started = await post("/start");
+  // Its answer in the failure message: the logs below come from this start.
+  expect(`${started.status} ${await started.text()}`).toMatch(/^200 /);
 
   const response = await app.server.browser.get(at, {
     method: "DELETE",
@@ -92,6 +94,7 @@ test("deleting the project deletes its VM and its machine; the API key is never 
   expect(response.status).toBe(204);
   expect(app.fake.sandboxes.size).toBe(0);
   expect(machineOf(created.machineId)).toBeUndefined();
-  expect(app.logs.length).toBeGreaterThan(0);
+  // The key check below is only worth something if the start was logged.
+  expect(app.logs.join("")).toContain("Project started");
   expect(app.logs.join("")).not.toContain(boatApiKey);
 });

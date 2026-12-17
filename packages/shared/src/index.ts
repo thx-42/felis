@@ -53,6 +53,7 @@ export * from "./subscription.ts";
 export * from "./tool.ts";
 export * from "./update.ts";
 export * from "./vm.ts";
+export * from "./web-search.ts";
 export * from "./workflow.ts";
 export * from "./workflow-api.ts";
 export * from "./workspace.ts";
@@ -64,6 +65,8 @@ export const healthSchema = z.object({
 
 export type Health = z.infer<typeof healthSchema>;
 export * from "./desktop.ts";
+export * from "./devtools.ts";
+export * from "./devtools-live.ts";
 export * from "./grapheme.ts";
 export * from "./host-screen.ts";
 export * from "./memory.ts";

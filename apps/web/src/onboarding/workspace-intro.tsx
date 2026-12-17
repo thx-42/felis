@@ -2,6 +2,7 @@ import { WORKSPACE_COLORS } from "@felis/shared";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { FelisCat } from "../avatar/felis-cat.tsx";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 
@@ -51,7 +52,7 @@ function Examples() {
           </span>
           <span className="relative flex items-center gap-1">
             <Chip>
-              <CatAvatar seed="felis" kind="human" size={24} />
+              <FelisCat size={24} />
             </Chip>
             {agents.map((agent) => (
               <Chip key={agent}>

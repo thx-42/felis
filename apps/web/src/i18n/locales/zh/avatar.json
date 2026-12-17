@@ -75,7 +75,11 @@
         "top_hat": "礼帽",
         "crown": "王冠",
         "headband": "发带",
-        "flower": "花朵"
+        "flower": "花朵",
+        "beanie": "针织帽",
+        "beret": "贝雷帽",
+        "halo": "光环",
+        "cap": "棒球帽"
       }
     },
     "face": {
@@ -84,7 +88,10 @@
         "none": "无",
         "glasses": "眼镜",
         "sunglasses": "太阳镜",
-        "monocle": "单片眼镜"
+        "monocle": "单片眼镜",
+        "hearts": "爱心眼镜",
+        "headset": "耳麦",
+        "eyepatch": "眼罩"
       }
     },
     "neck": {
@@ -92,8 +99,33 @@
       "values": {
         "none": "无",
         "bowtie": "领结",
-        "collar": "项圈"
+        "collar": "项圈",
+        "scarf": "围巾",
+        "bandana": "方巾",
+        "tie": "领带"
       }
     }
+  },
+  "studio": {
+    "title": "我的猫",
+    "collection": "收藏",
+    "undo": "撤销",
+    "presets": "预设",
+    "coatColor": "毛色",
+    "back": "返回",
+    "preset": {
+      "biscuit": "饼干",
+      "midnight": "午夜",
+      "mocha": "摩卡",
+      "mist": "薄雾",
+      "lilac": "丁香",
+      "mint": "薄荷"
+    },
+    "new": "新增",
+    "size": "{{size}} 像素"
+  },
+  "style": {
+    "classic": "经典",
+    "minimal": "简约"
   }
 }

@@ -1,5 +1,5 @@
 import type { AgentSummary, ComputerAgent } from "@felis/shared";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { FelisCat } from "../avatar/felis-cat.tsx";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
@@ -28,13 +28,7 @@ export function NappingCat({
 }) {
   const mood = asleep ? ("asleep" as const) : undefined;
   const cat = agent ? (
-    <CatAvatar
-      seed={agent.handle}
-      kind="agent"
-      appearance={agent.appearance}
-      size={size}
-      mood={mood}
-    />
+    <AgentCat agent={agent} size={size} mood={mood} />
   ) : (
     <FelisCat size={size} mood={mood} />
   );

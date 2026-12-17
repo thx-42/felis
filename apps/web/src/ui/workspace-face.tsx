@@ -1,5 +1,5 @@
 import { type AgentAppearance, graphemes } from "@felis/shared";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { CatPreview } from "../avatar/cat-avatar.tsx";
 
 export type Faced = {
   name: string;
@@ -43,7 +43,7 @@ export function WorkspaceFace({ workspace }: { workspace: Faced }) {
   if (cat) {
     return (
       <span className={filling} style={{ background: color }}>
-        <CatAvatar seed={name} kind="agent" appearance={cat} size={32} still />
+        <CatPreview appearance={cat} size={32} />
       </span>
     );
   }

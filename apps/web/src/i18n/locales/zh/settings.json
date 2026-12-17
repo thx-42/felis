@@ -634,5 +634,25 @@
     "onlyMe": "仅我",
     "use": "在此使用",
     "withdraw": "移除"
+  },
+  "webSearch": {
+    "title": "网页搜索",
+    "add": "添加密钥",
+    "intro": "智能体无需电脑即可搜索网络和阅读网页。它们按顺序尝试这些服务：某个达到上限时，就换下一个。",
+    "delete": "删除",
+    "withKey": "使用你的密钥",
+    "freeTitle": "免费 Exa",
+    "freeDetail": "无需密钥，有速率限制 · 始终作为最后备选",
+    "addTitle": "添加搜索密钥",
+    "addSubmit": "验证并添加",
+    "apiKey": "API 密钥",
+    "getKey": "获取 {{provider}} 密钥",
+    "providers": {
+      "exa": "Exa",
+      "tavily": "Tavily",
+      "firecrawl": "Firecrawl",
+      "parallel": "Parallel",
+      "tinyfish": "TinyFish"
+    }
   }
 }

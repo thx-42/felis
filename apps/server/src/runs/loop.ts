@@ -2,10 +2,11 @@ import type { Card, Locale, RunUsage } from "@felis/shared";
 import type { ModelMessage, ToolResultPart } from "ai";
 import { rosterNote } from "../agents/roster.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
+import { contextPieces } from "../devtools/pieces.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
-import { workspaceSkills } from "../skills/use-skill.ts";
+import { skillCatalog, workspaceSkills } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import { computerNote } from "./computer-note.ts";
 import {
@@ -63,7 +64,10 @@ async function actOn(
   const { header } = prepared.file;
   const { calls, signal } = input;
   for (const call of calls) {
-    const row = await actOnCall(deps, job, header, call, { signal });
+    deps.devtools?.toolStarted(job.runId, call.toolName);
+    const row = await actOnCall(deps, job, header, call, { signal }).finally(
+      () => deps.devtools?.toolEnded(job.runId),
+    );
     // This loop gives the model text only, but for its own screen: it needs
     // the picture to know where to click.
     const images = row && deps.mcp?.takeImages(row.id);
@@ -173,20 +177,26 @@ async function runContext(deps: ExecuteDeps, job: Job) {
     { ...job, outside: isOwnPrivateThread(deps.db, job.threadId) },
     locale,
   );
-  const note = [
-    unreachableNote(prepared.mcp.unreachable, locale),
-    computerNote(
-      prepared.file.header,
-      { online: deps.computers !== undefined, offered: prepared.mcp.offered },
-      locale,
-    ),
-    roster,
-    projectsNote(projectsOfRun(deps, job), locale),
-    await projectThreadNote(deps, job, locale),
-    memories,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  const pieces = contextPieces([
+    ["mcpUnreachable", unreachableNote(prepared.mcp.unreachable, locale)],
+    [
+      "computer",
+      computerNote(
+        prepared.file.header,
+        { online: deps.computers !== undefined, offered: prepared.mcp.offered },
+        locale,
+      ),
+    ],
+    ["roster", roster],
+    ["projects", projectsNote(projectsOfRun(deps, job), locale)],
+    ["projectThread", await projectThreadNote(deps, job, locale)],
+    ["memories", memories],
+  ]);
+  const note = pieces.map((piece) => piece.text).join("\n");
+  job.pieces = [
+    ...pieces,
+    ...contextPieces([["skills", skillCatalog(skills, locale)]]),
+  ];
   const extras = await mentionedExtras({ ...deps, ...job }, job.threadId);
   const images = { current: await joinedImages(deps, job.threadId) };
   const screen: Screen = {};
@@ -278,6 +288,7 @@ export async function runLoop(
   try {
     return await runSteps(deps, job, signal, answer);
   } finally {
+    deps.devtools?.runEnded(job.runId);
     const ids = runCalls(deps.db, job.runId).map((row) => row.id);
     deps.mcp?.discardImages(ids);
   }
