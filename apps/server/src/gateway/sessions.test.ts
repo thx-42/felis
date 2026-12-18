@@ -81,7 +81,7 @@ test("a binary attachment follows the active chat and cannot target a previous s
   };
   const sent: string[] = [];
   s.fake.adapter.sendFile = async (target, attachment) => {
-    expect(attachment).toEqual(file);
+    expect(attachment.bytes.length).toBeGreaterThan(0);
     sent.push(target.externalChatId);
   };
   const dir = await mkdtemp(join(tmpdir(), "felis-send-"));
@@ -100,7 +100,29 @@ test("a binary attachment follows the active chat and cannot target a previous s
   };
   const outcome = await sendComputerFile(deps, job, { path: file.name }, "fr");
   expect(outcome.failed).toBe(false);
+  const inlineOutcome = await sendComputerFile(
+    {
+      db: s.db,
+      registry: createSecretRegistry(),
+      sendGatewayFile: s.service.sendFile,
+    },
+    job,
+    { content: "bonjour", name: "note.txt" },
+    "fr",
+  );
+  expect(inlineOutcome.failed).toBe(false);
+  const privateOutcome = await sendComputerFile(
+    {
+      db: s.db,
+      registry: createSecretRegistry(),
+      sendGatewayFile: s.service.sendFile,
+    },
+    job,
+    { url: "http://127.0.0.1/secret.jpg" },
+    "fr",
+  );
+  expect(privateOutcome.failed).toBe(true);
   await send(s, connection.id, { bodyText: "/new" });
   await expect(s.service.sendFile(job, file)).rejects.toThrow();
-  expect(sent).toEqual(["chat-1"]);
+  expect(sent).toEqual(["chat-1", "chat-1"]);
 });

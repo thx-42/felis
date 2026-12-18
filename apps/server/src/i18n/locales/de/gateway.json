@@ -109,7 +109,8 @@
     "offline": "🌙 {{name}} geht offline. Ich melde mich, wenn ich zurück bin."
   },
   "files": {
-    "description": "Sende eine Datei oder ein Bild von deinem Computer in diesen Chat. Verwende den Pfad ohne URL oder kodierte Inhalte.",
+    "description": "Sende eine Datei oder ein Bild in diesen Chat: von deinem Computer (path), von einer öffentlichen URL (url) oder als erzeugten Text (content + name).",
+    "descriptionNoComputer": "Sende eine Datei oder ein Bild in diesen Chat: von einer öffentlichen URL (url) oder als erzeugten Text (content + name).",
     "summary": "{{path}} in diesen Chat senden",
     "sent": "Datei gesendet · {{name}}",
     "unavailable": "Senden fehlgeschlagen. Prüfe Verbindung und Datei.",

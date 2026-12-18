@@ -109,7 +109,8 @@
     "offline": "🌙 {{name}} is going offline. I’ll let you know when I’m back."
   },
   "files": {
-    "description": "Send a file or image from your computer to this conversation. Use its path, without URLs or encoded content.",
+    "description": "Send a file or image to this conversation: from your computer (path), from a public URL (url), or generated text (content + name).",
+    "descriptionNoComputer": "Send a file or image to this conversation: from a public URL (url), or generated text (content + name).",
     "summary": "Send {{path}} to this conversation",
     "sent": "File sent · {{name}}",
     "unavailable": "Unable to send. Check the connection and file.",

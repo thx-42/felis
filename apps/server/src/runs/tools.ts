@@ -14,7 +14,7 @@ import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
 import { roomToolSpecs } from "../chat/room-tool-specs.ts";
 import { roomToolNames } from "../chat/room-tools.ts";
-import { fileInput } from "../gateway/files.ts";
+import { fileInput, fileInputNoComputer } from "../gateway/files.ts";
 import {
   goalTeamToolNames,
   goalToolNames,
@@ -191,11 +191,16 @@ export function toolsFor({
     ...withoutGatewayTools(toolsByLocale[locale], gatewayRun),
     ...(header.nascent ? birthAskByLocale[locale] : {}),
     ...(withComputer ? allComputerSpecs(locale) : {}),
-    ...(withComputer && gatewayRun
+    ...(gatewayRun
       ? {
           send_file: {
-            description: translate(locale, "gateway:files.description"),
-            inputSchema: fileInput,
+            description: translate(
+              locale,
+              withComputer
+                ? "gateway:files.description"
+                : "gateway:files.descriptionNoComputer",
+            ),
+            inputSchema: withComputer ? fileInput : fileInputNoComputer,
           },
         }
       : {}),

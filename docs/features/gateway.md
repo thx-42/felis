@@ -85,10 +85,12 @@ sessions restent consultables dans felis.
 
 ## Fichiers et images
 
-Un agent disposant d’un ordinateur peut appeler `send_file` avec le chemin du fichier dans
-son ordinateur. La destination est imposée par la conversation active. Les mêmes règles
-d’autorisation que pour les modifications de l’ordinateur s’appliquent. Un fichier peut peser
-jusqu’à 20 Mio, sous réserve des limites du réseau.
+Tout agent dans Gateway peut appeler `send_file` avec un chemin sur son ordinateur (`path`,
+s’il dispose d’un ordinateur), une URL publique HTTP(S) (`url`, filtrée contre les adresses
+privées) ou du texte généré (`content` + `name`). La destination est imposée par la
+conversation active. Les fichiers de l’ordinateur passent par `computer.send` dans
+`authorize()`, les URLs par `web.fetch`, et les fichiers texte par `message.post`. Un fichier
+peut peser jusqu’à 20 Mio, sous réserve des limites du réseau.
 
 Telegram, Discord, Slack, Matrix, WhatsApp (numéro, QR ou Cloud) et iMessage (Mac ou Photon)
 acceptent les pièces jointes. Le pont Mac doit être à jour. Pour Slack, réappliquer le manifeste

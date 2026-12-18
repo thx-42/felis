@@ -109,7 +109,8 @@
     "offline": "🌙 {{name}} がオフラインになります。戻ったらお知らせします。"
   },
   "files": {
-    "description": "自分のコンピューターのファイルや画像をこの会話に送信します。URL やエンコードした内容ではなくパスを指定してください。",
+    "description": "ファイルや画像をこの会話に送信します：コンピューターから（path）、公開 URL から（url）、または生成したテキスト（content + name）。",
+    "descriptionNoComputer": "ファイルや画像をこの会話に送信します：公開 URL から（url）、または生成したテキスト（content + name）。",
     "summary": "{{path}} をこの会話に送信",
     "sent": "送信済み · {{name}}",
     "unavailable": "送信できません。接続とファイルを確認してください。",

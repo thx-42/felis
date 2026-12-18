@@ -109,7 +109,8 @@
     "offline": "🌙 {{name}} se déconnecte. Je te préviendrai à mon retour."
   },
   "files": {
-    "description": "Envoie un fichier ou une image de ton ordinateur dans cette conversation. Utilise son chemin, sans URL ni contenu encodé.",
+    "description": "Envoie un fichier ou une image dans cette conversation : depuis ton ordinateur (path), depuis une URL publique (url), ou un texte généré (content + name).",
+    "descriptionNoComputer": "Envoie un fichier ou une image dans cette conversation : depuis une URL publique (url), ou un texte généré (content + name).",
     "summary": "Envoyer {{path}} dans cette conversation",
     "sent": "Fichier envoyé · {{name}}",
     "unavailable": "Envoi impossible. Vérifie la connexion et le fichier.",

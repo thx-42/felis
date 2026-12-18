@@ -109,7 +109,8 @@
     "offline": "🌙 {{name}} 即将离线。回来时我会通知你。"
   },
   "files": {
-    "description": "将电脑上的文件或图片发送到当前会话。请使用文件路径，不要传入网址或编码内容。",
+    "description": "将文件或图片发送到当前会话：来自电脑（path）、来自公开网址（url）或生成的文本（content + name）。",
+    "descriptionNoComputer": "将文件或图片发送到当前会话：来自公开网址（url）或生成的文本（content + name）。",
     "summary": "将 {{path}} 发送到当前会话",
     "sent": "已发送文件 · {{name}}",
     "unavailable": "无法发送，请检查连接和文件。",

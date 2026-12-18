@@ -151,6 +151,19 @@ test("gateway runs omit interactive, handover, Mac and vault tools, keeping the 
   }
 });
 
+test("gateway runs expose send_file even without a computer", () => {
+  const { computer: _omit, ...headerWithoutComputer } = header;
+  const names = Object.keys(
+    toolsFor({
+      header: headerWithoutComputer,
+      computersOnline: false,
+      locale: "fr",
+      gateway: true,
+    }),
+  );
+  expect(names).toContain("send_file");
+});
+
 test("instructions include the gateway context only in a gateway thread", async () => {
   const s = await createScene();
   const { channelId, threadId } = seedThread(s.db, s, "general");

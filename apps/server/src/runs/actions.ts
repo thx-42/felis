@@ -5,7 +5,7 @@ import {
 } from "@felis/shared";
 import { seatFileFor } from "../agents/personal-guard.ts";
 import { AppError } from "../errors.ts";
-import { fileSummary, sendComputerFile } from "../gateway/files.ts";
+import { fileAction, fileSummary, sendComputerFile } from "../gateway/files.ts";
 import { gateDanger } from "../guard/danger-gate.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -90,7 +90,7 @@ function plan(
   if (toolName === "send_file" || isComputerTool(toolName)) {
     const action =
       toolName === "send_file"
-        ? "computer.send"
+        ? fileAction(input)
         : computerToolActions[toolName];
     const verdict = authorize({
       actorMemberId: job.agentMemberId,
@@ -107,7 +107,7 @@ function plan(
           ? fileSummary(input, workspaceLocale(deps.db, job.workspaceId))
           : summarize(toolName, input),
       verdict,
-      risky: action !== "computer.read",
+      risky: action !== "computer.read" && action !== "message.post",
     };
   }
   if (isMacTool(toolName)) {
