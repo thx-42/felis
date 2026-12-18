@@ -21,10 +21,12 @@ const rowClass =
   "row min-h-14 w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function Face({
+  preview,
   agent,
   status,
 }: {
   agent: AgentSummary;
+  preview: string | undefined;
   status: MemberStatus | undefined;
 }) {
   const label = useStatusLabel();
@@ -36,7 +38,8 @@ function Face({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-tight">
         <span className="truncate text-sm font-medium">{agent.name}</span>
         <span className="truncate text-xs text-ink-3">
-          {status === undefined ? `@${agent.handle}` : label(status)}
+          {preview ||
+            (status === undefined ? `@${agent.handle}` : label(status))}
         </span>
       </span>
     </>
@@ -62,7 +65,7 @@ function Row({
   const main = dm?.threads[0];
   const target = main && dm ? latestSession(dm.threads, main.id) : undefined;
   const active = dm?.threads.some((thread) => thread.id === threadId) ?? false;
-  const face = <Face agent={agent} status={status} />;
+  const face = <Face preview={main?.preview} agent={agent} status={status} />;
   return (
     <li>
       {dm === undefined || main === undefined ? (

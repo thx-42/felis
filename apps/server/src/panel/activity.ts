@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, ne } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { memberRows } from "../api/sidebar-members.ts";
 import { readsThread } from "../chat/access.ts";
@@ -31,6 +31,8 @@ async function forSeat(
       and(
         eq(channel.workspaceId, workspaceId),
         eq(thread.temporary, false),
+        eq(thread.hidden, false),
+        isNull(thread.workflowRunId),
         eq(thread.forArtifact, false),
         eq(message.hidden, false),
         ne(message.authorMemberId, id),

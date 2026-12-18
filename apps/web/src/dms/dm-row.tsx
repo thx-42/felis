@@ -31,11 +31,17 @@ export function DmRow({
       />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-semibold">{name}</span>
-        <span className="t3 mono block truncate text-xs">
-          {workspaceName === undefined
-            ? `@${agent?.handle ?? "agent"}`
-            : `${workspaceName} · @${agent?.handle ?? "agent"}`}
-        </span>
+        {thread.preview ? (
+          <span aria-hidden="true" className="t3 block truncate text-xs">
+            {thread.preview}
+          </span>
+        ) : (
+          <span className="t3 mono block truncate text-xs">
+            {workspaceName === undefined
+              ? `@${agent?.handle ?? "agent"}`
+              : `${workspaceName} · @${agent?.handle ?? "agent"}`}
+          </span>
+        )}
       </span>
       <UnreadBadge count={dm.unread} />
     </Link>

@@ -6,7 +6,7 @@ import {
   type SidebarRoom,
   updateAgentSchema,
 } from "@felis/shared";
-import { and, asc, desc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
 import {
@@ -17,21 +17,14 @@ import {
 import { removeAgent } from "../agents/remove-agent.ts";
 import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
+import { lastPreview } from "../chat/preview.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { isRoom } from "../chat/room-kind.ts";
 import { roomAnswerer, roomMemberIds } from "../chat/room-members.ts";
 import { roomPeople } from "../chat/room-people.ts";
 import { isMuted, unreadCount } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
-import {
-  agent,
-  channel,
-  member,
-  message,
-  run,
-  thread,
-  user,
-} from "../db/schema.ts";
+import { agent, channel, member, run, thread, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { toAvatarUrl } from "../profile/avatar.ts";
 import { requireRight } from "../roles/role-guard.ts";
@@ -160,12 +153,7 @@ function roomRows(
         name: room.name,
         description: room.description,
         mainThreadId: main.id,
-        preview: db
-          .select({ text: sql<string>`substr(${message.bodyMd},1,100)` })
-          .from(message)
-          .where(and(eq(message.threadId, main.id), eq(message.hidden, false)))
-          .orderBy(desc(message.id))
-          .get()?.text,
+        preview: lastPreview(db, main.id),
         memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
         ...roomPeople(db, room, reader),
         principalAgentMemberId: roomAnswerer(db, room),

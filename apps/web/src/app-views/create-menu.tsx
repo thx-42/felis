@@ -2,13 +2,21 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNewAgent } from "../birth/new-agent.tsx";
 import { PlusIcon } from "../ui/plus-icon.tsx";
+import { NewWorkspaceDialog } from "./add-workspace.tsx";
 import { ButtonMenu, type MenuEntry } from "./menu.tsx";
 import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
 
 /** The "+" of the sidebar: a room, an agent or a category. */
-export function CreateMenu({ workspaceId }: { workspaceId: string }) {
-  const { t } = useTranslation("rooms");
+export function CreateMenu({
+  workspaceId,
+  withWorkspace = false,
+}: {
+  workspaceId: string;
+  withWorkspace?: boolean;
+}) {
+  const { t } = useTranslation(["rooms", "shell"]);
   const [request, setRequest] = useState<RoomDialogRequest>();
+  const [creating, setCreating] = useState(false);
   const newAgent = useNewAgent();
   const entries: MenuEntry[] = [
     {
@@ -24,6 +32,11 @@ export function CreateMenu({ workspaceId }: { workspaceId: string }) {
       onSelect: () => setRequest({ kind: "category" }),
     },
   ];
+  if (withWorkspace)
+    entries.push({
+      label: t("shell:newWorkspace.title"),
+      onSelect: () => setCreating(true),
+    });
   return (
     <>
       <ButtonMenu
@@ -33,6 +46,7 @@ export function CreateMenu({ workspaceId }: { workspaceId: string }) {
       >
         <PlusIcon />
       </ButtonMenu>
+      {creating && <NewWorkspaceDialog onClose={() => setCreating(false)} />}
       <RoomDialog
         workspaceId={workspaceId}
         request={request}

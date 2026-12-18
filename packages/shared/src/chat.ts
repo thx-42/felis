@@ -102,6 +102,7 @@ export const dmThreadSchema = z.object({
   title: z.string(),
   /** The private conversation itself, not a thread of it. */
   main: z.boolean(),
+  preview: z.string().optional(),
   temporary: z.boolean().optional(),
   unread: z.number().int().nonnegative(),
 });

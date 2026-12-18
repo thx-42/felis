@@ -145,16 +145,16 @@ kbd {
   white-space: nowrap;
 }
 
-/* From a workspace to another (place-transition.ts): the page fades into the next
-   in place, and the ring slides along the rail to the tile just opened. */
+/* From a workspace to another (place-transition.ts): the page slides into place
+   and the ring slides along the rail to the tile just opened. */
 ::view-transition {
-  /* The page stays clickable while it fades. */
+  /* The page stays clickable during the slide. */
   pointer-events: none;
 }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 240ms;
+  animation-duration: 150ms;
   animation-timing-function: var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -165,13 +165,13 @@ kbd {
   }
 }
 
-@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   ::view-transition-old(root) {
     animation: none;
     visibility: hidden;
   }
   ::view-transition-new(root) {
-    animation: enter-place 160ms var(--ease);
+    animation: enter-place 150ms var(--ease);
   }
 }
 @keyframes enter-place {

@@ -19,6 +19,7 @@ export function TodayLink() {
   return (
     <Link
       to="/messages"
+      hash="today"
       className="flex min-h-11 items-center rounded-sm px-2 text-sm font-semibold hover:bg-hover"
     >
       {t("today")}
@@ -62,7 +63,7 @@ function Updates({ entries }: { entries: News }) {
 }
 
 function Pending({ panel }: { panel: Panel }) {
-  const { t } = useTranslation("panel");
+  const { t } = useTranslation(["panel", "dms"]);
   const spaces = useMe().data?.workspaces;
   return (
     <>
@@ -82,7 +83,7 @@ function Pending({ panel }: { panel: Panel }) {
           <div className="min-w-0 flex-1 text-sm">
             <b>{need.agent.name}</b> ·{" "}
             {spaces?.find((s) => s.id === need.workspaceId)?.name ??
-              need.agent.name}
+              t("dms:page.title")}
             <p className="line-clamp-2 wrap-anywhere text-ink-2">
               {need.kind === "question"
                 ? need.question
@@ -104,7 +105,10 @@ function Pending({ panel }: { panel: Panel }) {
         >
           <Face agent={item.agent} />
           <span className="truncate text-sm">
-            {item.agent.name} · {item.title}
+            {item.agent.name} ·{" "}
+            {spaces?.find((s) => s.id === item.workspaceId)?.name ??
+              t("dms:page.title")}{" "}
+            / {item.title}
           </span>
         </Link>
       ))}
@@ -125,15 +129,18 @@ export function Today() {
   const entries = news.data?.filter((item) => Date.parse(item.at) >= day) ?? [];
   const replies = entries.filter((item) => item.direct);
   const agents = entries.filter((item) => item.author.kind === "agent");
-  const latest = agents.filter(
-    (item, index) =>
-      agents.findIndex((a) => a.author.id === item.author.id) === index,
-  );
+  const latest = [
+    ...new Map(
+      agents
+        .reverse()
+        .map((item) => [item.author.agentId ?? item.author.id, item]),
+    ).values(),
+  ].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <section className="mx-auto w-full max-w-3xl px-3 py-5 md:px-8 md:py-10">
       <div className="flex items-center justify-between px-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("today")}</h1>
-        <Link to="/agents" className="btn btn-ghost" data-agents-home="">
+        <Link to="/agents" className="btn btn-ghost">
           {t("shell:side.agents")}
         </Link>
       </div>
@@ -157,7 +164,11 @@ export function Today() {
       ) : news.isPending || panel.isPending ? (
         <p className={heading}>{t("common:loading")}</p>
       ) : history ? (
-        <Updates entries={news.data} />
+        news.data.length ? (
+          <Updates entries={news.data} />
+        ) : (
+          <p className={heading}>{t("panel:calm")}</p>
+        )
       ) : (
         <>
           <Pending panel={panel.data} />

@@ -176,6 +176,9 @@ test("another account sees nothing of a workspace it is not in", async () => {
   await say(threadId, "Demande.");
   // The reader is taken out of the workspace.
   server.db.delete(member).where(isNotNull(member.userId)).run();
+  expect(
+    await (await server.browser.get("/api/panel/activity")).json(),
+  ).toEqual([]);
   expect(await panel()).toEqual({
     needs: [],
     working: [],

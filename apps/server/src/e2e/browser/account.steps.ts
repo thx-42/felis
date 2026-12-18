@@ -245,10 +245,18 @@ export async function worksOnAPhone(world: World): Promise<void> {
       .locator("visible=true")
       .tap();
     for (const label of ["Messages", "Moi"]) {
-      await tabs.getByRole("link", { name: label }).tap();
+      const tab = tabs.getByRole("link", { name: label });
+      const start = performance.now();
+      await tab.tap();
       await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
-      if (label === "Messages") await fingerSized(page, "Minou");
+      if (label === "Messages") {
+        await fingerSized(page, "Minou");
+        if (process.env.FELIS_SHOTS)
+          process.stdout.write(
+            `Mobile messages visible: ${Math.round(performance.now() - start)} ms\n`,
+          );
+      }
       await shot(page, `13-phone-${label}`);
     }
   } finally {

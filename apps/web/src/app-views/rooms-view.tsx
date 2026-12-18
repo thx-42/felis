@@ -9,7 +9,7 @@ import { CommandPalette } from "../shell/command-palette.tsx";
 import { Glyph } from "../shell/glyphs.tsx";
 import { Select } from "../ui/select.tsx";
 import { SpaceLinks } from "../workflows/space-links.tsx";
-import { AddWorkspace } from "./add-workspace.tsx";
+
 import { CreateMenu } from "./create-menu.tsx";
 import { RoomGroups } from "./room-groups.tsx";
 
@@ -53,7 +53,7 @@ export function RoomsView({
           workspaceId={workspaceId}
           className="icon-btn !size-[var(--touch)] flex-none"
         />
-        <CreateMenu workspaceId={workspaceId} />
+        <CreateMenu withWorkspace workspaceId={workspaceId} />
         <button
           type="button"
           className="icon-btn flex-none"
@@ -69,9 +69,6 @@ export function RoomsView({
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
         <SpaceLinks workspaceId={workspaceId} />
       </nav>
-      <div className="px-3 pb-4">
-        <AddWorkspace className="icon-btn !size-[var(--touch)]" />
-      </div>
     </div>
   );
 }

@@ -8,6 +8,7 @@ import { agent, channel, member, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { lastPreview } from "./preview.ts";
 import { isMuted, unreadCount } from "./unread.ts";
 
 function membership(
@@ -140,6 +141,7 @@ function threadSummaries(
         id: row.id,
         title: row.title,
         main: row.main,
+        ...(row.main && !row.temporary && { preview: lastPreview(db, row.id) }),
         ...(row.temporary && { temporary: true }),
         // A temporary thread never calls anyone back to it.
         unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),
