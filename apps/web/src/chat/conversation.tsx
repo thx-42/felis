@@ -87,6 +87,7 @@ function ThreadBody({
           <ThreadOrigin message={state.origin} members={members} />
         )}
         <MessageList
+          selfMemberId={state.selfMemberId}
           messages={state.messages}
           runs={state.runs}
           toolCalls={state.toolCalls}

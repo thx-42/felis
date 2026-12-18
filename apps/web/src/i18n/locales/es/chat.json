@@ -324,6 +324,7 @@
     "cancel": "Dejar de responder",
     "cancelTitle": "Dejar de responder (Esc)",
     "jump": "Ir al mensaje de {{name}}",
+    "quote": "en respuesta a {{name}} · «{{text}}»",
     "gone": "Mensaje original eliminado"
   },
   "pending": {

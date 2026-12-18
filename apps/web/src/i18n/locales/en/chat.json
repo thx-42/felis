@@ -321,6 +321,7 @@
     "cancel": "Stop replying",
     "cancelTitle": "Stop replying (Esc)",
     "jump": "Go to {{name}}’s message",
+    "quote": "in reply to {{name}} · “{{text}}”",
     "gone": "Original message deleted"
   },
   "pending": {

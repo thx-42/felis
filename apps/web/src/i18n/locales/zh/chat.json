@@ -321,6 +321,7 @@
     "cancel": "停止回复",
     "cancelTitle": "停止回复 (Esc)",
     "jump": "跳转到 {{name}} 的消息",
+    "quote": "回复 {{name}} · “{{text}}”",
     "gone": "原消息已删除"
   },
   "pending": {

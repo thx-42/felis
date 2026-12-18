@@ -323,6 +323,7 @@
     "cancel": "Ne plus répondre",
     "cancelTitle": "Ne plus répondre (Échap)",
     "jump": "Aller au message de {{name}}",
+    "quote": "en réponse à {{name}} · « {{text}} »",
     "gone": "Message d’origine supprimé"
   },
   "pending": {

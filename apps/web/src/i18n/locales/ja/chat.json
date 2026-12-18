@@ -321,6 +321,7 @@
     "cancel": "返信をやめる",
     "cancelTitle": "返信をやめる（Esc）",
     "jump": "{{name}}のメッセージへ移動",
+    "quote": "{{name}} への返信 · 「{{text}}」",
     "gone": "元のメッセージは削除されました"
   },
   "pending": {
