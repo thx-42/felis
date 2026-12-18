@@ -25,11 +25,7 @@
         "text": "It follows you, only you talk to it"
       }
     },
-    "steps": {
-      "model": "Choose the model",
-      "talk": "It introduces itself",
-      "accept": "You accept"
-    },
+    "next": "Next: it introduces itself, then you accept.",
     "cancel": "Cancel"
   },
   "tour": {

@@ -25,11 +25,7 @@
         "text": "Te acompaña, solo tú hablas con él"
       }
     },
-    "steps": {
-      "model": "Elige el modelo",
-      "talk": "Se presenta",
-      "accept": "Tú aceptas"
-    },
+    "next": "Después se presenta y tú aceptas.",
     "cancel": "Cancelar"
   },
   "tour": {

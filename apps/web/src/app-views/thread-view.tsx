@@ -73,6 +73,7 @@ function AgentConversation({
   rights: ThreadRights | undefined;
   temporary: boolean;
   lead?: ReactNode;
+  back: ReactNode;
   actions?: ReactNode;
   noteScope?: LibraryScope | undefined;
 }) {
@@ -197,6 +198,17 @@ function useSummaryOf(
   return sessions?.find((entry) => entry.threadId === threadId)?.summary;
 }
 
+/** While the thread loads: already the way back, where the header will be. */
+function ThreadLoading({ back }: { back: ReactNode }) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div className="flex h-14 items-center gap-1 px-2 text-sm text-ink-2">
+      {back}
+      {t("thread.loading")}
+    </div>
+  );
+}
+
 export function ThreadView({
   workspaceId,
   threadId,
@@ -226,24 +238,20 @@ export function ThreadView({
   const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
   const summary = useSummaryOf(workspaceId, channelId, threadId);
-  const noteScope = noteScopeOf(dmAgent, workspaceId);
 
   if (loaded && room === undefined && dm === undefined) {
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
   }
 
+  const back = <BackLink workspaceId={workspaceId} dm={dm !== undefined} />;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="border-b border-line px-4 py-2 md:hidden">
-        <BackLink workspaceId={workspaceId} dm={dm !== undefined} />
-      </div>
       {loaded === false || (room === undefined && dm === undefined) ? (
-        <p className="px-4 py-8 text-center text-sm text-ink-2">
-          {t("thread.loading")}
-        </p>
+        <ThreadLoading back={back} />
       ) : (
         <AgentConversation
           key={threadId}
+          back={back}
           screen={screen}
           artifact={artifact}
           full={full === true}
@@ -255,7 +263,7 @@ export function ThreadView({
           workspaceId={workspaceId}
           threadId={threadId}
           title={title}
-          noteScope={noteScope}
+          noteScope={noteScopeOf(dmAgent, workspaceId)}
           to={
             room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title)
           }

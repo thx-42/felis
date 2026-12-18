@@ -14,7 +14,7 @@ export function Steps({ step }: { step: number }) {
     <div
       role="img"
       aria-label={t("layout.step", { step })}
-      className="flex items-center gap-3"
+      className="flex flex-none items-center gap-3"
     >
       <div className="flex flex-1 gap-1.5" aria-hidden="true">
         {steps.map((index) => (
@@ -49,12 +49,12 @@ export function OnboardingLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg p-4 text-ink">
+    <main className="relative flex min-h-dvh justify-center overflow-x-hidden bg-bg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sm:items-center sm:px-6 sm:py-8">
       <AuthBackdrop />
-      <LanguageSwitch className="absolute right-4 top-4 z-10" />
+      <LanguageSwitch className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-10" />
       <div
         className={cn(
-          "relative flex w-full flex-col gap-5 py-4",
+          "relative my-auto flex w-full flex-col gap-4 sm:gap-5",
           wide === "xl"
             ? "max-w-[760px]"
             : wide
@@ -63,7 +63,7 @@ export function OnboardingLayout({
         )}
       >
         <AuthBrand />
-        <Card className="flex flex-col gap-5 p-6 shadow-[var(--shadow-pop)]">
+        <Card className="flex flex-col gap-4 p-5 shadow-[var(--shadow-pop)] sm:gap-5 sm:p-6">
           {step === undefined ? null : <Steps step={step} />}
           <h1 className="h1">{title}</h1>
           {children}

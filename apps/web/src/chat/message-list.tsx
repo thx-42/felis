@@ -260,7 +260,7 @@ export function MessageList({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-2 px-6 py-4">
+    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-2 px-3 py-3 md:px-6 md:py-4">
       {items.map((item, index) => stacked(item, items[index - 1]))}
     </div>
   );

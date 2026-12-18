@@ -34,7 +34,7 @@ export function Approval({
   return (
     <section
       aria-label={t("approval.label")}
-      className="card mb-1 grid gap-3 border-warn/30 p-4"
+      className="card mb-1 grid gap-3 border-warn/30 p-3 md:p-4"
     >
       <p className="flex items-center gap-2 text-sm font-semibold">
         <span className="dot warn" aria-hidden="true" />
@@ -62,14 +62,14 @@ export function Approval({
       )}
       <div className="flex flex-wrap items-center gap-2">
         <Button
-          variant="accent"
+          variant={call.guard === undefined ? "accent" : "secondary"}
           disabled={busy}
           onClick={() => void decide("allow")}
         >
           {t("approval.allow")}
         </Button>
         <Button
-          variant="ghost"
+          variant={call.guard === undefined ? "ghost" : "primary"}
           disabled={busy}
           onClick={() => void decide("deny")}
         >
