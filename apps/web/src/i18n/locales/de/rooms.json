@@ -449,6 +449,9 @@
   },
   "notes": {
     "searchLabel": "Volltextsuche",
+    "scopes": "Notizen",
+    "ownSpace": "Mein Bereich",
+    "agents": "Agenten",
     "searchPlaceholder": "Alle Notizen durchsuchen…",
     "searchEmpty": "Keine passende Notiz.",
     "treeLabel": "Notizbaum",

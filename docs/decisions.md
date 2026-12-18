@@ -4140,6 +4140,36 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   d'écran.
 - Le message d'accueil de l'agent et la consigne de `propose_workspace` parlent d'abord de plusieurs agents.
 
+## D-290 — Mémoire portable et bibliothèque propre aux agents personnels (2026-12-18)
+
+- **Choix de Teo (UX)** : chaque agent personnel possède, indépendamment des workspaces, **sa propre
+  mémoire courte** et **sa propre bibliothèque de notes Markdown**, consultables et modifiables aux
+  deux endroits : sur la fiche de l'agent (onglets *Mémoire* et *Bibliothèque*) et dans « Mon espace ›
+  Bibliothèque ». Dans un salon d'un workspace partagé, même quand son propriétaire lui parle,
+  l'agent personnel garde sa mémoire courte perso mais n'accède qu'à la bibliothèque du workspace
+  (pour ne pas fuiter des notes privées dans un salon partagé) ; pour un autre humain, tout ce qui
+  est personnel reste masqué.
+- **Bibliothèque d'agent personnel** : stockée dans `data/agents/<agentId>/library/` au même format
+  Obsidian (wikiliens, rétroliens, graphe, `.trash`) et indexée dans les mêmes tables SQLite FTS5
+  (`library_fts` et `library_file`) sous la clé `agent:<agentId>`, avec déclencheur de nettoyage
+  `AFTER DELETE ON agent` (`library_agent_cleanup`). Un type `LibraryTarget` (`string | { kind: "workspace" | "agent", id }`)
+  unifie magasin, verrou, renommage, corbeille et index sans migration de schéma.
+- **Outils et mentions** : en conversation privée avec son propriétaire (`isOwnPrivateThread`), les
+  quatre outils de bibliothèque (`search_library`, `read_note`, `write_note`, `delete_note`, toujours
+  sous `authorize()`) ainsi que les mentions `#note` et l'autocomplétion `#` ciblent la bibliothèque
+  personnelle de l'agent au lieu d'être refusés (amende D-112). Hors conversation privée, ils ciblent
+  uniquement la bibliothèque du workspace courant.
+- **Mémoire courte portable et sécurité** : nouvelles routes `/api/agents/:id/memories` et
+  `/api/agents/:id/library/*`, réservées au propriétaire de l'agent personnel (`owner_user_id === userId`).
+  La vue mémoire d'un agent personnel montre et modifie **tous** ses souvenirs propres à son domicile,
+  qu'ils puissent voyager ou non ; la migration 0094 rend voyageurs les souvenirs pris en
+  conversation privée avant D-290 (ancienne portée `person`, restés à `travels = false`).
+  En conversation privée, tout `remember` (y compris portée `person`) s'enregistre comme souvenir
+  personnel portable (`travels = true`) ; en déplacement dans un autre workspace pour son
+  propriétaire, l'agent peut oublier (`forget_memory`) un souvenir personnel emporté, mais un étranger
+  ne le peut jamais. Durcissement sur `/api/workspaces/:ws/memories` : les souvenirs `travels = true`
+  d'un agent personnel sont désormais invisibles et inaccessibles aux autres humains du workspace
+  d'origine.
 ## D-285 — Première installation serveur automatisable (2026-12-18, hors tranche)
 
 - Python 3 standard en mode isolé permet de valider les paramètres et d’appeler Compose sans

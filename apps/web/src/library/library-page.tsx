@@ -14,6 +14,8 @@ export type LibraryTab = (typeof tabs)[number];
 export const librarySearchSchema = z.object({
   tab: z.enum(tabs).optional().catch(undefined),
   note: z.string().optional().catch(undefined),
+  /** Which personal agent's library or memory is open in one's own space. */
+  agent: z.string().optional().catch(undefined),
   skill: z.string().optional().catch(undefined),
   /** What to look for in the sessions. */
   q: z.string().optional().catch(undefined),
@@ -47,12 +49,14 @@ export function LibraryPage({
   workspaceId,
   tab,
   note,
+  agent,
   skill,
   q,
 }: {
   workspaceId: string;
   tab: LibraryTab;
   note: string | undefined;
+  agent?: string | undefined;
   skill: string | undefined;
   q?: string | undefined;
 }) {
@@ -79,7 +83,7 @@ export function LibraryPage({
       ) : tab === "skills" ? (
         <SkillsTab workspaceId={workspaceId} skill={skill} />
       ) : (
-        <NotesTab workspaceId={workspaceId} note={note} />
+        <NotesTab workspaceId={workspaceId} note={note} agent={agent} />
       )}
     </div>
   );

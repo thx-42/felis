@@ -449,6 +449,9 @@
   },
   "notes": {
     "searchLabel": "Recherche plein texte",
+    "scopes": "Notes",
+    "ownSpace": "Mon espace",
+    "agents": "Agents",
     "searchPlaceholder": "Rechercher dans toutes les notes…",
     "searchEmpty": "Aucune note ne correspond.",
     "treeLabel": "Arbre des notes",

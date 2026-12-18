@@ -11,6 +11,7 @@ import {
   thread,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { libraryRoot } from "../library/note-file.ts";
 import type { RunService } from "../runs/service.ts";
 import { readAgentFile } from "./agent-store.ts";
 import { loadAgentToChange } from "./create-agent.ts";
@@ -60,6 +61,7 @@ export async function discardNewborn(
   runs: RunService,
   userId: string,
   agentId: string,
+  dataDir?: string,
 ): Promise<void> {
   const row = loadAgentToChange(db, userId, agentId);
   const file = await readAgentFile(row.filePath);
@@ -81,4 +83,10 @@ export async function discardNewborn(
   for (const { id } of threads) await eraseThread(db, runs, id);
   erase(db, row, memberIds, channelIds);
   await rm(row.filePath, { force: true });
+  if (dataDir) {
+    await rm(libraryRoot(dataDir, { kind: "agent", id: row.id }), {
+      recursive: true,
+      force: true,
+    });
+  }
 }

@@ -589,7 +589,7 @@
       "guess": "deduced, guess"
     },
     "until": "until {{date}}",
-    "private": "Private conversation with your human: you are their personal agent, outside any workspace. Whatever you remember here is yours (own scope) and follows you everywhere; the shared memory and the library are not available.",
+    "private": "Private conversation with your human: you are their personal agent, outside any workspace. Whatever you remember here is yours (own scope) and follows you everywhere; library tools read and write your own personal library (independent of workspaces). Workspace shared memory is not available here.",
     "scope": "Scope: own for your mission and how you work; person for preferences and facts specific to the person speaking to you; shared only for a lasting fact about a human that all agents need (first name, confirmed home city, allergy).",
     "person": "What you know of the person speaking to you (only they get it in your answers):",
     "tidy": "Your memory already holds many notes: before ending this turn, take a moment to sort it. Remove with `forget_memory` what is outdated, wrong or not about you, merge duplicates and fix with `update_memory` what has changed.",

@@ -104,7 +104,6 @@ const dms: Dm[] = [
     ],
   },
 ];
-
 const labels: SearchLabels = {
   unnamedRoom: "sans nom",
   dms: "Messages directs",
@@ -141,6 +140,8 @@ const labels: SearchLabels = {
     profile: "Profil",
     model: "Modèle",
     instructions: "Instructions",
+    memory: "Mémoire",
+    library: "Bibliothèque",
     appearance: "Apparence",
     computer: "Ordinateur",
     tools: "Outils",
@@ -156,7 +157,6 @@ const entries = searchEntries(
   },
   labels,
 );
-
 function entry(id: string): SearchEntry {
   const found = entries.find((candidate) => candidate.id === id);
   if (found === undefined) throw new Error(`missing entry ${id}`);
@@ -201,7 +201,6 @@ describe("searchEntries", () => {
     expect(entries.some((item) => item.id === "dm:a2")).toBe(false);
   });
 });
-
 describe("searchEntries features", () => {
   it("lists agents, their non-profile tabs and the feature pages", () => {
     expect(entry("agent:a1")).toMatchObject({

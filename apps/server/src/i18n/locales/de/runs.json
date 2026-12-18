@@ -589,7 +589,7 @@
       "guess": "abgeleitet, vermutet"
     },
     "until": "bis {{date}}",
-    "private": "Privates Gespräch mit deinem Menschen: Du bist der persönliche Agent deines Menschen, außerhalb jedes Workspace. Was du hier erinnerst, gehört dir (eigener Scope) und folgt dir überallhin; das geteilte Gedächtnis und die Bibliothek sind nicht verfügbar.",
+    "private": "Privates Gespräch mit deinem Menschen: Du bist der persönliche Agent deines Menschen, außerhalb jedes Workspace. Was du hier erinnerst, gehört dir (eigener Scope) und folgt dir überallhin; die Bibliotheks-Tools lesen und schreiben deine eigene persönliche Bibliothek (unabhängig von Workspaces). Das geteilte Gedächtnis eines Workspace ist hier nicht verfügbar.",
     "scope": "Bereich: own für deine Aufgabe und Arbeitsweise; person für Vorlieben und Fakten zur Person, die mit dir spricht; shared nur für dauerhafte Fakten über einen Menschen, die alle Agenten brauchen (Vorname, bestätigter Wohnort, Allergie).",
     "person": "Was du über die Person weißt, die mit dir spricht (nur sie erhält es in deinen Antworten):",
     "tidy": "Dein Gedächtnis enthält schon viele Einträge: Nimm dir vor dem Ende dieses Durchgangs einen Moment, es zu sortieren. Lösche mit `forget_memory`, was veraltet, falsch oder nicht dein Thema ist, führe Doppelte zusammen und korrigiere mit `update_memory`, was sich geändert hat.",

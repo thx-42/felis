@@ -590,7 +590,7 @@
       "guess": "déduit, hypothèse"
     },
     "until": "jusqu’au {{date}}",
-    "private": "Conversation privée avec ton humain : tu es son agent personnel, hors de tout workspace. Tout ce que tu retiens ici est à toi (portée own) et te suit partout ; la mémoire globale et la bibliothèque n’y sont pas.",
+    "private": "Conversation privée avec ton humain : tu es son agent personnel, hors de tout workspace. Tout ce que tu retiens ici est à toi (portée own) et te suit partout ; les outils de bibliothèque lisent et écrivent ta propre bibliothèque personnelle (indépendante des workspaces). La mémoire globale d’un workspace n’y est pas.",
     "scope": "Portée : own pour ta mission et ta façon de travailler ; person pour les préférences et faits propres à la personne qui te parle ; shared seulement pour un fait durable sur un humain utile à tous les agents (prénom, ville de résidence confirmée, allergie).",
     "person": "Ce que tu sais de la personne qui te parle (visible d’elle seule dans tes réponses) :",
     "tidy": "Ta mémoire compte déjà beaucoup de souvenirs : avant de finir ce tour, prends un moment pour la trier. Supprime avec `forget_memory` ce qui est périmé, faux ou ne te concerne pas, fusionne les doublons et corrige avec `update_memory` ce qui a changé.",

@@ -38,6 +38,7 @@ export function identityRoutes(
         runs,
         context.var.userId,
         context.req.param("id"),
+        dataDir,
       );
       return context.body(null, 204);
     })

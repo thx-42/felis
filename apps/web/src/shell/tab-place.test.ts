@@ -13,6 +13,16 @@ test("a tab's address tells what it shows", () => {
     agentId: "a1",
     tab: "tools",
   });
+  expect(tabPlace("/agents/a1?tab=memory")).toEqual({
+    type: "agent",
+    agentId: "a1",
+    tab: "memory",
+  });
+  expect(tabPlace("/agents/a1?tab=library")).toEqual({
+    type: "agent",
+    agentId: "a1",
+    tab: "library",
+  });
   expect(tabPlace("/agents/a1?tab=nope")).toMatchObject({ tab: undefined });
   expect(tabPlace("/settings?section=security")).toEqual({
     type: "settings",

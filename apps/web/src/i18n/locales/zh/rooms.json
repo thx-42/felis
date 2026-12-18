@@ -449,6 +449,9 @@
   },
   "notes": {
     "searchLabel": "全文搜索",
+    "scopes": "笔记",
+    "ownSpace": "我的空间",
+    "agents": "智能体",
     "searchPlaceholder": "搜索所有笔记…",
     "searchEmpty": "没有匹配的笔记。",
     "treeLabel": "笔记树",
