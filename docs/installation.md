@@ -1,7 +1,7 @@
 # Installer felis sur un serveur Linux
 
 Pour une première installation, utilisez une machine dédiée avec un compte qui peut déjà lancer
-Docker. Le [README](../docs/readme/README.fr.md#sur-un-serveur) donne la commande en une ligne.
+Docker. La commande ci-dessous télécharge et vérifie l’installateur.
 Par défaut, elle installe la version stable dans `~/felis` et garde le port 8787 sur la boucle
 locale. Pour y accéder à distance, choisissez un tunnel SSH ou un domaine **avant** de créer
 le compte. Le domaine détermine notamment où les passkeys fonctionneront.
@@ -67,19 +67,25 @@ Faites pointer le DNS vers la machine, configurez [Caddy ou Cloudflare](exposer.
 le certificat. Seul le proxy doit recevoir le trafic public et renseigner les en-têtes de confiance.
 Gardez 8787 privé. Le script ne vérifie pas le proxy externe.
 
-## Déléguer à un agent
+## Procédure pour un agent IA
 
-Copiez cette consigne avec la commande du README, ou remplacez les choix par les vôtres.
+1. Confirmez la cible si elle est ambiguë. Avant toute installation, demandez les choix manquants
+   en une fois. Proposez stable ou nightly (ou une version précise), accès privé par SSH ou
+   domaine HTTPS avec proxy, et dossier (par défaut `~/felis`). Expliquez le risque de nightly.
+   Si le propriétaire a demandé les valeurs par défaut, utilisez stable, SSH et `~/felis`.
+2. Vérifiez les prérequis, le disque et la mémoire. Ne modifiez pas les droits, les paquets,
+   le pare-feu, le DNS ou une instance existante. Ne consultez jamais les journaux des services,
+   les secrets ni le contenu des volumes. N’acceptez aucun identifiant dans les options.
+3. Adaptez les options après `"$f"` dans la commande ci-dessous. Conservez la vérification
+   d’intégrité. Exécutez d’abord avec `--check`. Au premier échec, arrêtez-vous et rapportez le code.
+4. Si les contrôles passent et que la configuration est convenue, remplacez uniquement `--check`
+   par `--apply`. Au résultat `owner_setup_required`, indiquez le dossier, le canal, l’adresse et
+   la commande SSH éventuelle. Laissez le propriétaire suivre seul la section suivante.
+   Ne créez pas de compte et ne récupérez jamais le lien d’installation.
 
-> Installe felis stable en accès privé SSH sur le serveur autorisé. Vérifie les ressources et
-> les prérequis, exécute la commande avec --check à la place de --apply puis avec --apply si
-> tout convient. Ne modifie pas les droits, le pare-feu ni une instance existante. Ne lis jamais
-> les logs, les secrets ou les volumes. Ne crée pas de compte. Arrête-toi à la première erreur
-> et rapporte son code. En cas de succès, donne-moi le dossier, le canal et la commande SSH.
-
-Le succès `owner_setup_required` signifie que Compose a attendu le serveur sain et que les deux
-services tournent. Le téléchargement de l’image des bureaux peut prendre plusieurs minutes.
-L’agent n’a besoin d’aucun mot de passe, lien d’inscription ou jeton fournisseur.
+```sh
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/da19c7f6a51a8f327794ecbda64538d859ac1da0/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check)
+```
 
 ## Créer le premier compte soi-même
 
