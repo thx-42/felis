@@ -654,5 +654,79 @@
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
     }
+  },
+  "providerTabs": {
+    "usage": "使用量",
+    "accounts": "アカウント",
+    "machines": "マシン",
+    "search": "ウェブ検索"
+  },
+  "usage": {
+    "total": "合計",
+    "metric": "指標",
+    "metrics": {
+      "tokens": "トークン",
+      "cost": "API価格"
+    },
+    "range": "期間",
+    "ranges": {
+      "7d": "7日",
+      "30d": "30日",
+      "month": "今月",
+      "year": "12か月"
+    },
+    "periods": {
+      "7d": "過去7日間",
+      "30d": "過去30日間",
+      "month": "今月（今日まで）",
+      "year": "過去12か月"
+    },
+    "tokens": "トークン",
+    "heroValue_other": "API価格で約 {{cost}} · タスク {{count}} 件",
+    "heroRuns_other": "タスク {{count}} 件",
+    "chartLabel": {
+      "tokens": "日別・プロバイダー別のトークン",
+      "cost": "日別・プロバイダー別のAPI価格"
+    },
+    "tiles": {
+      "tokens": "トークン",
+      "up": "前の期間より +{{value}}%",
+      "down": "前の期間より −{{value}}%",
+      "noBefore": "前の期間はなし",
+      "value": "API価格での価値",
+      "valueHint": "従量課金ならかかる金額",
+      "valueUnknown": "これらのモデルの価格は不明です",
+      "paid": "支払額",
+      "paidHint_other": "サブスクリプション {{count}} 件とAPIキー",
+      "paidUnknown": "「アカウント」でサブスクリプションの価格を入力してください",
+      "saved": "節約額",
+      "savedHint": "サブスクリプションは価格の {{ratio}} 倍の価値",
+      "savedUnknown": "サブスクリプションの価格を入れると表示されます"
+    },
+    "equivalent": "相当",
+    "nothing": "この期間は何もありません。",
+    "gone": "元メンバー",
+    "models": "よく使われるモデル",
+    "agents": "エージェント別",
+    "people": "人別",
+    "subAgents": "サブエージェント",
+    "subAgentsHint": "委任",
+    "initiatives": "エージェントの自発的な作業",
+    "initiativesHint": "依頼なし",
+    "heat": "作業する時間帯",
+    "heatHint": "期間中の1時間あたりのトークン",
+    "heatCell": "{{day}} {{hour}}時：{{tokens}} トークン",
+    "hour": "{{hour}}時",
+    "notes": {
+      "title": "注目",
+      "peak": "{{when}} がピーク：{{tokens}} トークン",
+      "peakBody": "主に {{provider}}。",
+      "dearest": "{{model}} が最も高い：{{cost}}",
+      "dearestBody": "期間中のAPI価格で。",
+      "initiatives": "トークンの {{share}}% はエージェント自身から",
+      "initiativesBody": "誰にも頼まれずに始めたタスク。"
+    },
+    "empty": "アカウントがまだありません。「アカウント」で追加してください。",
+    "prices": "API価格：各モデルの公開料金（自動更新）。サブスクリプションの場合は、同じトークンを従量課金で使った場合の金額です。"
   }
 }

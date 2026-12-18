@@ -29,4 +29,13 @@ export const icons = {
   check: "M5 12.5l4.5 4.5L19 7.5",
   cross: "M6 6l12 12M18 6L6 18",
   more: "M5 12h.01M12 12h.01M19 12h.01",
+  profile:
+    "M12 11.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM5 20c0-3.6 3-6 7-6s7 2.4 7 6",
+  security: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z",
+  preferences: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4",
+  machines: "M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01",
+  mac: "M5 5h14v10H5zM3 19h18",
+  voice:
+    "M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3",
+  updates: "M12 4v11M7 10l5 5 5-5M5 20h14",
 } as const;

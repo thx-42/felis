@@ -654,5 +654,79 @@
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
     }
+  },
+  "providerTabs": {
+    "usage": "用量",
+    "accounts": "账户",
+    "machines": "机器",
+    "search": "网页搜索"
+  },
+  "usage": {
+    "total": "合计",
+    "metric": "度量",
+    "metrics": {
+      "tokens": "令牌",
+      "cost": "API 价格"
+    },
+    "range": "时间段",
+    "ranges": {
+      "7d": "7 天",
+      "30d": "30 天",
+      "month": "本月",
+      "year": "12 个月"
+    },
+    "periods": {
+      "7d": "最近 7 天",
+      "30d": "最近 30 天",
+      "month": "本月至今",
+      "year": "最近 12 个月"
+    },
+    "tokens": "令牌",
+    "heroValue_other": "按 API 价格约 {{cost}} · {{count}} 个任务",
+    "heroRuns_other": "{{count}} 个任务",
+    "chartLabel": {
+      "tokens": "每天各提供商的令牌",
+      "cost": "每天各提供商的 API 价格"
+    },
+    "tiles": {
+      "tokens": "令牌",
+      "up": "较上一时段 +{{value}}%",
+      "down": "较上一时段 −{{value}}%",
+      "noBefore": "上一时段没有用量",
+      "value": "按 API 价格的价值",
+      "valueHint": "按量付费时这些令牌的费用",
+      "valueUnknown": "这些模型没有已知价格",
+      "paid": "已支付",
+      "paidHint_other": "{{count}} 个订阅和 API 密钥",
+      "paidUnknown": "请在“账户”中填写订阅价格",
+      "saved": "节省",
+      "savedHint": "你的订阅价值是其价格的 {{ratio}} 倍",
+      "savedUnknown": "填写订阅价格后显示"
+    },
+    "equivalent": "等值",
+    "nothing": "这段时间没有用量。",
+    "gone": "前成员",
+    "models": "最常用的模型",
+    "agents": "按智能体",
+    "people": "按人员",
+    "subAgents": "子智能体",
+    "subAgentsHint": "委派",
+    "initiatives": "智能体的主动任务",
+    "initiativesHint": "无人要求",
+    "heat": "工作时段",
+    "heatHint": "该时段内每小时的令牌",
+    "heatCell": "{{day}} {{hour}} 时：{{tokens}} 令牌",
+    "hour": "{{hour}} 时",
+    "notes": {
+      "title": "值得注意",
+      "peak": "{{when}} 达到峰值：{{tokens}} 令牌",
+      "peakBody": "主要来自 {{provider}}。",
+      "dearest": "{{model}} 占比最大：{{cost}}",
+      "dearestBody": "按该时段的 API 价格计算。",
+      "initiatives": "{{share}}% 的令牌来自智能体自身",
+      "initiativesBody": "无人要求而启动的任务。"
+    },
+    "empty": "还没有账户：请在“账户”中添加。",
+    "prices": "API 价格：各模型的公开价格，自动更新。对于订阅，是同样的令牌按量付费时的费用。"
   }
 }

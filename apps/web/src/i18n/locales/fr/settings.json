@@ -656,5 +656,85 @@
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
     }
+  },
+  "providerTabs": {
+    "usage": "Consommation",
+    "accounts": "Comptes",
+    "machines": "Machines",
+    "search": "Recherche web"
+  },
+  "usage": {
+    "total": "Total",
+    "metric": "Mesure",
+    "metrics": {
+      "tokens": "Jetons",
+      "cost": "Prix API"
+    },
+    "range": "Période",
+    "ranges": {
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "month": "Ce mois",
+      "year": "12 mois"
+    },
+    "periods": {
+      "7d": "Les 7 derniers jours",
+      "30d": "Les 30 derniers jours",
+      "month": "Ce mois, jusqu’à aujourd’hui",
+      "year": "Les 12 derniers mois"
+    },
+    "tokens": "jetons",
+    "heroValue_one": "≈ {{cost}} en prix API · {{count}} tâche",
+    "heroValue_other": "≈ {{cost}} en prix API · {{count}} tâches",
+    "heroRuns_one": "{{count}} tâche",
+    "heroRuns_other": "{{count}} tâches",
+    "chartLabel": {
+      "tokens": "Jetons par jour et par fournisseur",
+      "cost": "Prix API par jour et par fournisseur"
+    },
+    "tiles": {
+      "tokens": "Jetons",
+      "up": "+{{value}} % sur la période d’avant",
+      "down": "−{{value}} % sur la période d’avant",
+      "noBefore": "Rien sur la période d’avant",
+      "value": "Valeur en prix API",
+      "valueHint": "Ce que ces jetons coûteraient à l’usage",
+      "valueUnknown": "Aucun tarif connu pour ces modèles",
+      "paid": "Payé",
+      "paidHint_one": "{{count}} abonnement et les clés API",
+      "paidHint_other": "{{count}} abonnements et les clés API",
+      "paidUnknown": "Indique le prix de tes abonnements dans Comptes",
+      "saved": "Économisé",
+      "savedHint": "Tes abonnements valent {{ratio}}× leur prix",
+      "savedUnknown": "Visible avec le prix de tes abonnements",
+      "paidHint_many": "{{count}} abonnements et les clés API"
+    },
+    "equivalent": "équiv.",
+    "nothing": "Rien sur cette période.",
+    "gone": "Ancien membre",
+    "models": "Modèles les plus utilisés",
+    "agents": "Par agent",
+    "people": "Par personne",
+    "subAgents": "Sous-agents",
+    "subAgentsHint": "délégations",
+    "initiatives": "Initiatives des agents",
+    "initiativesHint": "sans demande",
+    "heat": "Quand ils travaillent",
+    "heatHint": "jetons par heure, sur la période",
+    "heatCell": "{{day}} {{hour}} h : {{tokens}} jetons",
+    "hour": "{{hour}} h",
+    "notes": {
+      "title": "À noter",
+      "peak": "Pic {{when}} : {{tokens}} jetons",
+      "peakBody": "Surtout sur {{provider}}.",
+      "dearest": "{{model}} pèse le plus : {{cost}}",
+      "dearestBody": "En prix API, sur la période.",
+      "initiatives": "{{share}} % des jetons viennent des agents eux-mêmes",
+      "initiativesBody": "Des tâches lancées sans qu’on le leur demande."
+    },
+    "empty": "Aucun compte pour l’instant : ajoute-en un dans Comptes.",
+    "prices": "Prix API : tarifs publics de chaque modèle, mis à jour tout seuls. Pour un abonnement, c’est ce que les mêmes jetons auraient coûté à l’usage.",
+    "heroValue_many": "≈ {{cost}} en prix API · {{count}} tâches",
+    "heroRuns_many": "{{count}} tâches"
   }
 }

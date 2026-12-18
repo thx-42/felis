@@ -204,7 +204,6 @@ export function UpdatesPage() {
   const shown = next?.highlights ?? instance?.highlights ?? [];
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="h1">{t("page.title")}</h2>
       <VersionCard
         current={current}
         canSearch={instance?.updatable === "yes"}

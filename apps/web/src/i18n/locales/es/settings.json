@@ -658,5 +658,85 @@
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
     }
+  },
+  "providerTabs": {
+    "usage": "Consumo",
+    "accounts": "Cuentas",
+    "machines": "Máquinas",
+    "search": "Búsqueda web"
+  },
+  "usage": {
+    "total": "Total",
+    "metric": "Medida",
+    "metrics": {
+      "tokens": "Tokens",
+      "cost": "Precio API"
+    },
+    "range": "Periodo",
+    "ranges": {
+      "7d": "7 días",
+      "30d": "30 días",
+      "month": "Este mes",
+      "year": "12 meses"
+    },
+    "periods": {
+      "7d": "Los últimos 7 días",
+      "30d": "Los últimos 30 días",
+      "month": "Este mes, hasta hoy",
+      "year": "Los últimos 12 meses"
+    },
+    "tokens": "tokens",
+    "heroValue_one": "≈ {{cost}} a precio de API · {{count}} tarea",
+    "heroValue_other": "≈ {{cost}} a precio de API · {{count}} tareas",
+    "heroRuns_one": "{{count}} tarea",
+    "heroRuns_other": "{{count}} tareas",
+    "chartLabel": {
+      "tokens": "Tokens por día y proveedor",
+      "cost": "Precio API por día y proveedor"
+    },
+    "tiles": {
+      "tokens": "Tokens",
+      "up": "+{{value}} % sobre el periodo anterior",
+      "down": "−{{value}} % sobre el periodo anterior",
+      "noBefore": "Nada en el periodo anterior",
+      "value": "Valor a precio de API",
+      "valueHint": "Lo que costarían estos tokens pagando por uso",
+      "valueUnknown": "Ningún precio conocido para estos modelos",
+      "paid": "Pagado",
+      "paidHint_one": "{{count}} suscripción y las claves API",
+      "paidHint_other": "{{count}} suscripciones y las claves API",
+      "paidUnknown": "Indica el precio de tus suscripciones en Cuentas",
+      "saved": "Ahorrado",
+      "savedHint": "Tus suscripciones valen {{ratio}}× su precio",
+      "savedUnknown": "Visible cuando tus suscripciones tengan precio",
+      "paidHint_many": "{{count}} suscripciones y las claves API"
+    },
+    "equivalent": "equiv.",
+    "nothing": "Nada en este periodo.",
+    "gone": "Antiguo miembro",
+    "models": "Modelos más usados",
+    "agents": "Por agente",
+    "people": "Por persona",
+    "subAgents": "Subagentes",
+    "subAgentsHint": "delegaciones",
+    "initiatives": "Iniciativas de los agentes",
+    "initiativesHint": "sin petición",
+    "heat": "Cuándo trabajan",
+    "heatHint": "tokens por hora, en el periodo",
+    "heatCell": "{{day}} {{hour}} h: {{tokens}} tokens",
+    "hour": "{{hour}} h",
+    "notes": {
+      "title": "A destacar",
+      "peak": "Pico el {{when}}: {{tokens}} tokens",
+      "peakBody": "Sobre todo en {{provider}}.",
+      "dearest": "{{model}} pesa más: {{cost}}",
+      "dearestBody": "A precio de API, en el periodo.",
+      "initiatives": "El {{share}} % de los tokens viene de los propios agentes",
+      "initiativesBody": "Tareas iniciadas sin que nadie lo pidiera."
+    },
+    "empty": "Aún no hay cuentas: añade una en Cuentas.",
+    "prices": "Precios API: las tarifas públicas de cada modelo, siempre al día. Para una suscripción, es lo que habrían costado los mismos tokens pagando por uso.",
+    "heroValue_many": "≈ {{cost}} a precio de API · {{count}} tareas",
+    "heroRuns_many": "{{count}} tareas"
   }
 }

@@ -136,10 +136,7 @@ function ThisMacContent({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h2 className="h1">{t("sections.mac")}</h2>
-        <p className="t3 text-sm">{t("mac.folders.intro")}</p>
-      </div>
+      <p className="-mt-3 text-sm text-ink-2">{t("mac.folders.intro")}</p>
       <MacCard mac={mac} />
       <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
       {machineId === null ? (

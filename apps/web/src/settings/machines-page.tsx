@@ -188,7 +188,6 @@ export function MachinesPage() {
   const { shared, boat } = splitMachines(machines.data ?? []);
   return (
     <div className="flex flex-col gap-6">
-      <h2 className="h1">{t("sections.machines")}</h2>
       <Section
         title={t("machines.list")}
         action={

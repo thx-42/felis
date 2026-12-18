@@ -159,7 +159,6 @@ function Privacy({
 
 /** Settings › Voice: who listens and who reads aloud (D-197, D-200). */
 export function VoicePage() {
-  const { t } = useTranslation("settings");
   const bridge = desktopBridge();
   const models = useVoiceModels(bridge);
   const control = bridge === undefined ? undefined : models;
@@ -169,9 +168,6 @@ export function VoicePage() {
   const [settings, update] = useVoiceSettings();
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-col gap-1">
-        <h2 className="h1">{t("sections.voice")}</h2>
-      </div>
       <DictationCard
         control={control}
         sources={sources}

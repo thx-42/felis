@@ -654,5 +654,82 @@
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
     }
+  },
+  "providerTabs": {
+    "usage": "Usage",
+    "accounts": "Accounts",
+    "machines": "Machines",
+    "search": "Web search"
+  },
+  "usage": {
+    "total": "Total",
+    "metric": "Measure",
+    "metrics": {
+      "tokens": "Tokens",
+      "cost": "API price"
+    },
+    "range": "Period",
+    "ranges": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "month": "This month",
+      "year": "12 months"
+    },
+    "periods": {
+      "7d": "The last 7 days",
+      "30d": "The last 30 days",
+      "month": "This month, up to today",
+      "year": "The last 12 months"
+    },
+    "tokens": "tokens",
+    "heroValue_one": "≈ {{cost}} at API prices · {{count}} task",
+    "heroValue_other": "≈ {{cost}} at API prices · {{count}} tasks",
+    "heroRuns_one": "{{count}} task",
+    "heroRuns_other": "{{count}} tasks",
+    "chartLabel": {
+      "tokens": "Tokens per day and provider",
+      "cost": "API price per day and provider"
+    },
+    "tiles": {
+      "tokens": "Tokens",
+      "up": "+{{value}}% on the period before",
+      "down": "−{{value}}% on the period before",
+      "noBefore": "Nothing in the period before",
+      "value": "Value at API prices",
+      "valueHint": "What these tokens would cost pay-as-you-go",
+      "valueUnknown": "No known price for these models",
+      "paid": "Paid",
+      "paidHint_one": "{{count}} subscription and the API keys",
+      "paidHint_other": "{{count}} subscriptions and the API keys",
+      "paidUnknown": "Enter your subscriptions’ price in Accounts",
+      "saved": "Saved",
+      "savedHint": "Your subscriptions are worth {{ratio}}× their price",
+      "savedUnknown": "Shown once your subscriptions have a price"
+    },
+    "equivalent": "equiv.",
+    "nothing": "Nothing in this period.",
+    "gone": "Former member",
+    "models": "Most used models",
+    "agents": "By agent",
+    "people": "By person",
+    "subAgents": "Sub-agents",
+    "subAgentsHint": "delegations",
+    "initiatives": "Agents’ initiatives",
+    "initiativesHint": "unprompted",
+    "heat": "When they work",
+    "heatHint": "tokens per hour, over the period",
+    "heatCell": "{{day}} {{hour}}:00: {{tokens}} tokens",
+    "hour": "{{hour}}:00",
+    "notes": {
+      "title": "Worth noting",
+      "peak": "Peak on {{when}}: {{tokens}} tokens",
+      "peakBody": "Mostly on {{provider}}.",
+      "dearest": "{{model}} weighs the most: {{cost}}",
+      "dearestBody": "At API prices, over the period.",
+      "initiatives": "{{share}}% of tokens come from the agents themselves",
+      "initiativesBody": "Tasks started without anyone asking."
+    },
+    "empty": "No account yet: add one in Accounts.",
+    "prices": "API prices: each model’s public rates, kept up to date. For a subscription, it is what the same tokens would have cost pay-as-you-go."
   }
 }
