@@ -19,6 +19,7 @@ import {
   buildShowHtmlInput,
   buildShowPlaceInput,
 } from "./card-inputs.ts";
+import { htmlScriptProblems } from "./show-html.ts";
 import { shownUi } from "./show-ui.ts";
 
 const cardToolNames = [
@@ -87,7 +88,12 @@ export function plainCard(
   }
   if (name === "show_html") {
     const parsed = showHtmlInput.safeParse(input);
-    return parsed.success ? { kind: "html", ...parsed.data } : undefined;
+    // A script that cannot run goes back to the model instead of showing.
+    if (!parsed.success) return undefined;
+    if (htmlScriptProblems(parsed.data.html, defaultLocale).length > 0) {
+      return undefined;
+    }
+    return { kind: "html", ...parsed.data };
   }
   if (name === "show_place") {
     const parsed = showPlaceInput.safeParse(input);

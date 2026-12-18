@@ -7,8 +7,9 @@ import { type MachineKind, machineKinds } from "./add-machine-kinds.tsx";
 import { errorText } from "./errors.ts";
 import { AddTile, cardGrid, GroupHead } from "./kit.tsx";
 import { BoatMachines, MachineCard, MachineFace } from "./machine-card.tsx";
+import { foldHost } from "./machine-host.tsx";
 import { RemoveMachineDialog } from "./machine-remove-dialog.tsx";
-import { useMachineList } from "./machines-queries.ts";
+import { useAdminHostDeviceId, useMachineList } from "./machines-queries.ts";
 import { splitMachines } from "./vm-model.ts";
 
 /** « Server and machines »: what each machine has and uses (administrators only). */
@@ -18,7 +19,9 @@ export function MachinesPage() {
   const [adding, setAdding] = useState<MachineKind | null>(null);
   const [installing, setInstalling] = useState<Machine | null>(null);
   const [removing, setRemoving] = useState<Machine | null>(null);
-  const { shared, boat } = splitMachines(machines.data ?? []);
+  const { shared: listed, boat } = splitMachines(machines.data ?? []);
+  const host = useAdminHostDeviceId();
+  const { machines: shared, docker } = foldHost(listed, host);
   return (
     <div className="flex flex-col gap-7">
       <section className="flex flex-col gap-3">
@@ -44,6 +47,7 @@ export function MachinesPage() {
                   <MachineCard
                     key={machine.id}
                     machine={machine}
+                    docker={machine.id === host ? docker : undefined}
                     onInstall={() => setInstalling(machine)}
                     onRemove={() => setRemoving(machine)}
                   />

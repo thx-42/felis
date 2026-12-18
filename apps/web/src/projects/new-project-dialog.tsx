@@ -7,6 +7,7 @@ import { VaultItemPicker } from "../safe/vault-item-picker.tsx";
 import { useVmAccounts } from "../settings/vm-queries.ts";
 import { MenuSelect } from "../ui/menu-select.tsx";
 import { Choice, Section } from "./form-parts.tsx";
+import { useMachineNames } from "./machine-name.ts";
 import {
   boatAccountOf,
   idleChoices,
@@ -122,6 +123,7 @@ function MachineTiles({
   children: React.ReactNode;
 }) {
   const { t } = useTranslation("projects");
+  const names = useMachineNames();
   return (
     <Section title={t("form.machine")}>
       <div className="grid grid-cols-3 gap-2.5">
@@ -138,16 +140,12 @@ function MachineTiles({
             )}
           >
             <span className="flex items-center gap-2 font-semibold">
-              <span className="flex-1 truncate">
-                {machine.kind === "local" ? t("machine.local") : machine.name}
-              </span>
+              <span className="flex-1 truncate">{names.name(machine)}</span>
               {machine.kind === "boat" ? null : (
                 <span className={cn("dot", !machine.online && "off")} />
               )}
             </span>
-            <span className="t2 text-xs">
-              {t(`machine.kind.${machine.kind}`)}
-            </span>
+            <span className="t2 text-xs">{names.kind(machine)}</span>
           </button>
         ))}
       </div>

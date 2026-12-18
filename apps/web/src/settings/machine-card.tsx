@@ -5,6 +5,7 @@ import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { Badge, CardFoot, CardTop, GroupHead, SetCard } from "./kit.tsx";
+import { HostWays } from "./machine-host.tsx";
 import { gigabytes, percent } from "./resources-model.ts";
 import { VmKindIcon } from "./vm-accounts-section.tsx";
 import { machineRemoval } from "./vm-hours-model.ts";
@@ -190,37 +191,47 @@ function MachineActions({
 /** One machine of the instance: its kind, state, notes and resources. */
 export function MachineCard({
   machine,
+  docker,
   onInstall,
   onRemove,
 }: {
   machine: Machine;
+  /** On the Mac app, the Mac's own Docker, shown in this Mac's card (D-289). */
+  docker?: Machine | undefined;
   onInstall: () => void;
   onRemove: () => void;
 }) {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "projects"]);
   const { description } = machine;
   const color = kindColors[machine.kind];
   return (
     <SetCard tint={machine.state === "online" ? color : undefined}>
       <CardTop
         face={<MachineFace kind={machine.kind} />}
-        title={machine.name}
+        title={docker === undefined ? machine.name : t("projects:machine.host")}
         subtitle={
           description === null
             ? undefined
             : t("machines.system", {
                 os: description.os,
                 arch: description.arch,
-                docker: description.dockerVersion,
+                docker:
+                  docker?.description?.dockerVersion ??
+                  description.dockerVersion,
                 cpus: description.cpus,
               })
         }
         aside={
-          <span className="chip">{t(`machines.kind.${machine.kind}`)}</span>
+          docker === undefined ? (
+            <span className="chip">{t(`machines.kind.${machine.kind}`)}</span>
+          ) : undefined
         }
       />
       <MachineNotes machine={machine} />
       <MachineMeters machine={machine} />
+      {docker === undefined ? null : (
+        <HostWays device={machine} docker={docker} />
+      )}
       <MachineActions
         machine={machine}
         onInstall={onInstall}

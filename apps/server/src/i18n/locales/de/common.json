@@ -64,6 +64,7 @@
     "FELIS_UPDATED_BY": "auf `docker` oder `app`, oder entferne ihn",
     "FELIS_RELEASES_URL": "mit der Adresse der neuesten Version, oder lass ihn leer, um nie danach zu suchen",
     "FELIS_PREVIEW_PORT": "mit einer Portnummer zwischen 1 und 65535 oder entferne ihn",
-    "FELIS_SETUP_TOKEN_FILE": "mit dem Pfad, unter dem das Setup-Token geschrieben wird, oder entferne ihn"
+    "FELIS_SETUP_TOKEN_FILE": "mit dem Pfad, unter dem das Setup-Token geschrieben wird, oder entferne ihn",
+    "FELIS_HOST_LINK_FILE": "mit dem Pfad der Verknüpfung dieses Macs, die die App schreibt, oder entferne ihn"
   }
 }

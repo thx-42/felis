@@ -1,7 +1,8 @@
-import type { Machine, Project, VmUsage } from "@felis/shared";
+import type { Project, VmUsage } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { useMachineNames } from "../projects/machine-name.ts";
 import { SizeLine } from "../projects/project-card.tsx";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "./errors.ts";
@@ -126,22 +127,12 @@ function Tiles({
   );
 }
 
-function machineName(
-  machines: readonly Machine[],
-  id: string,
-  local: string,
-): string {
-  const machine = machines.find((entry) => entry.id === id);
-  return machine === undefined || machine.kind === "local"
-    ? local
-    : machine.name;
-}
-
 const columns = "grid-cols-[1.2fr_1.2fr_0.8fr_0.9fr_1.4fr]";
 
 function ProjectsTable({ projects }: { projects: readonly Project[] }) {
   const { t } = useTranslation(["settings", "projects"]);
   const machines = useMachines().data ?? [];
+  const names = useMachineNames();
   const sizeName = (project: Project) =>
     project.size === "custom"
       ? t("settings:resources.custom")
@@ -170,10 +161,8 @@ function ProjectsTable({ projects }: { projects: readonly Project[] }) {
         >
           <span className="truncate font-medium">{project.name}</span>
           <span className="t2 truncate">
-            {machineName(
-              machines,
-              project.machineId,
-              t("projects:machine.local"),
+            {names.line(
+              machines.find((machine) => machine.id === project.machineId),
             )}
           </span>
           <span className="t2">{sizeName(project)}</span>
