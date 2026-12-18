@@ -130,6 +130,7 @@
     "screen": "est en train d’utiliser son écran"
   },
   "approval": {
+    "anyway": "Autoriser quand même",
     "label": "Demande d’approbation",
     "ask": {
       "bash": "{{name}} demande à lancer une commande",

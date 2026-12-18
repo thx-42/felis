@@ -54,7 +54,17 @@ function RoomName({
       >
         #
       </span>
-      <span className="truncate">{room.name ?? t("unnamed")}</span>
+      <span className="min-w-0 truncate">
+        {room.name ?? t("unnamed")}
+        {room.preview && (
+          <span
+            aria-hidden="true"
+            className="block truncate text-xs font-normal text-ink-3 md:hidden"
+          >
+            {room.preview}
+          </span>
+        )}
+      </span>
       {room.muted ? (
         <span
           role="img"

@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
+import { GoalsWaiting } from "../goals/goals-waiting.tsx";
+import { useSpace } from "../space/queries.ts";
+import { Glyph } from "./glyphs.tsx";
 
 function RoomsIcon() {
   return (
@@ -64,31 +67,55 @@ const TABS: readonly {
   { to: "/settings", label: "me", icon: <MeIcon /> },
 ];
 
-export function TabBar({ messagesUnread = 0 }: { messagesUnread?: number }) {
-  const { t } = useTranslation("shell");
+export function TabBar({
+  messagesUnread = 0,
+  workspaceId,
+}: {
+  messagesUnread?: number;
+  workspaceId?: string | undefined;
+}) {
+  const own = useSpace()?.id;
+  const target = workspaceId ?? own;
+
+  const { t } = useTranslation(["shell", "rooms"]);
   return (
     <nav
       aria-label={t("tabs.label")}
-      className="grid grid-cols-3 border-t border-line bg-panel"
+      className="grid auto-cols-fr grid-flow-col border-t border-line bg-panel"
     >
       {TABS.map((tab) => (
-        <Link
-          key={tab.to}
-          to={tab.to}
-          className="relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-3 transition-colors hover:text-ink"
-          activeProps={{
-            className: "text-ink",
-            "aria-current": "page",
-          }}
-        >
-          {tab.icon}
-          {tab.to === "/messages" ? (
-            <span className="absolute right-2 top-1">
-              <UnreadBadge count={messagesUnread} />
-            </span>
+        <Fragment key={tab.to}>
+          {tab.label === "me" && target ? (
+            <Link
+              to="/w/$workspaceId/tasks"
+              params={{ workspaceId: target }}
+              className="relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-3 aria-[current=page]:text-ink"
+            >
+              <Glyph name="tasks" className="size-6" />
+              {t("rooms:spaces.tasks")}
+              <GoalsWaiting
+                workspaceId={target}
+                className="absolute right-2 top-1"
+              />
+            </Link>
           ) : null}
-          {t(`tabs.${tab.label}`)}
-        </Link>
+          <Link
+            to={tab.to}
+            className="relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-3 transition-colors hover:text-ink"
+            activeProps={{
+              className: "text-ink",
+              "aria-current": "page",
+            }}
+          >
+            {tab.icon}
+            {tab.to === "/messages" ? (
+              <span className="absolute right-2 top-1">
+                <UnreadBadge count={messagesUnread} />
+              </span>
+            ) : null}
+            {t(`tabs.${tab.label}`)}
+          </Link>
+        </Fragment>
       ))}
     </nav>
   );

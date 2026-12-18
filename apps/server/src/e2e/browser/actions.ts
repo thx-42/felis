@@ -121,6 +121,8 @@ export async function openAgentsSpace(page: Page): Promise<void> {
     .getByRole("navigation", { name: "Workspaces" })
     .getByRole("link", { name: "Messages privés", exact: true })
     .click();
+  await page.getByRole("heading", { name: "Aujourd’hui" }).waitFor();
+  await page.getByRole("link", { name: "Agents", exact: true }).click();
   await page.waitForURL(/\/agents$/);
   // The address moves before the page does.
   await page.getByLabel("Rechercher un agent").waitFor();

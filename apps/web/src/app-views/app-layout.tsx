@@ -206,7 +206,6 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const workspaces = mine.map(railWorkspace);
   useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
   useWorkspaceAccent(workspace?.color);
-  const isThread = /\/t\//.test(pathname);
   const ownColumn = bringsItsColumn.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
@@ -261,7 +260,9 @@ function LayoutShell({ pathname }: { pathname: string }) {
             membersLabel: t("side.agents"),
           })}
       tabBar={
-        isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />
+        pathname.includes("/t/") ? undefined : (
+          <TabBar workspaceId={workspaceId} messagesUnread={totalUnread(dms)} />
+        )
       }
     />
   );

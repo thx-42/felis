@@ -135,6 +135,7 @@ export const sidebarRoomSchema = z.object({
   mayManage: z.boolean(),
   /** The room's own conversation. */
   mainThreadId: z.string(),
+  preview: z.string().optional(),
   principalAgentMemberId: z.string().nullable(),
   /** The category the room sits in; none when it is at the top of the list. */
   categoryId: z.string().nullable(),

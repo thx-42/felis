@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
 import { providerPresetSchema } from "./provider.ts";
+import { sidebarMemberSchema } from "./sidebar.ts";
 import { toolCallSchema } from "./tool.ts";
 
 /** What the Mac's menu-bar panel shows, across every workspace of the reader. */
@@ -97,3 +98,16 @@ export const accountLimitsSchema = z.object({
 
 export type LimitWindow = z.infer<typeof limitWindowSchema>;
 export type AccountLimit = z.infer<typeof accountLimitSchema>;
+
+export const activitySchema = z.array(
+  z.object({
+    id: z.string(),
+    threadId: z.string(),
+    workspaceId: z.string(),
+    title: z.string(),
+    author: sidebarMemberSchema,
+    excerpt: z.string(),
+    direct: z.boolean(),
+    at: z.iso.datetime(),
+  }),
+);

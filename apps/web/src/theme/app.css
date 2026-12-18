@@ -164,3 +164,18 @@ kbd {
     animation: none;
   }
 }
+
+@media (width < 48rem) and (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: none;
+    visibility: hidden;
+  }
+  ::view-transition-new(root) {
+    animation: enter-place 160ms var(--ease);
+  }
+}
+@keyframes enter-place {
+  from {
+    transform: translateX(16px);
+  }
+}

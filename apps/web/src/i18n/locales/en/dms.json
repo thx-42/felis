@@ -1,4 +1,9 @@
 {
+  "today": "Today",
+  "now": "Now",
+  "history": "History · 7 days",
+  "replies": "Replies and mentions",
+  "work": "Agent activity",
   "mute": "Mute",
   "unmute": "Unmute",
   "unread_one": "{{count}} unread message",

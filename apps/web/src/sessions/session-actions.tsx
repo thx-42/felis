@@ -2,6 +2,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
+import { Glyph } from "../shell/glyphs.tsx";
 import { Button } from "../ui/button.tsx";
 import { useSummarize } from "./queries.ts";
 import { openFinder } from "./side-view.ts";
@@ -73,15 +74,17 @@ export function SessionActions({
         <span className="flex items-center gap-2.5 max-md:hidden">
           <Button
             size="sm"
-            variant="secondary"
+            variant="ghost"
+            title={summarizeLabel}
+            aria-label={summarizeLabel}
             disabled={summarize.isPending}
             onClick={() => summarize.mutate()}
           >
-            {summarizeLabel}
+            <Glyph name="summary" className="size-5" />
           </Button>
           <Button
             size="sm"
-            variant="accent"
+            variant="secondary"
             disabled={fresh.isPending}
             onClick={() => fresh.mutate()}
           >

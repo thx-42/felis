@@ -128,6 +128,7 @@
     "screen": "benutzt seinen Bildschirm"
   },
   "approval": {
+    "anyway": "Trotzdem erlauben",
     "label": "Genehmigungsanfrage",
     "ask": {
       "bash": "{{name}} möchte einen Befehl ausführen",

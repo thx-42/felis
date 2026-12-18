@@ -135,6 +135,12 @@ test("a question waits in the panel, then the run is done", async () => {
   expect(waiting.working).toEqual([]);
 
   await say(threadId, "CSV.");
+  const activity = await server.browser.get("/api/panel/activity");
+  expect(await activity.json()).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ threadId, excerpt: "Je choisis Markdown." }),
+    ]),
+  );
   const after = await panel();
   expect(after.needs).toEqual([]);
   expect(after.done).toMatchObject([{ threadId, failed: false }]);

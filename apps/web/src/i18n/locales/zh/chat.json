@@ -128,6 +128,7 @@
     "screen": "正在使用屏幕"
   },
   "approval": {
+    "anyway": "仍然允许",
     "label": "审批请求",
     "ask": {
       "bash": "{{name}} 请求运行命令",

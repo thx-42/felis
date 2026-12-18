@@ -1,4 +1,9 @@
 {
+  "today": "Hoy",
+  "now": "Ahora",
+  "history": "Historial · 7 días",
+  "replies": "Respuestas y menciones",
+  "work": "Actividad de los agentes",
   "mute": "Silenciar",
   "unmute": "Activar sonido",
   "unread_one": "{{count}} mensaje sin leer",

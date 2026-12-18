@@ -1,6 +1,7 @@
 import type { SidebarMember } from "@felis/shared";
 import { SessionActions } from "../sessions/session-actions.tsx";
 import { SessionFinder } from "../sessions/session-finder.tsx";
+import { SideSwitch } from "../shell/side-switch.tsx";
 import { MemberStack } from "./member-stack.tsx";
 
 /** At the end of a conversation's header. */
@@ -34,6 +35,7 @@ export function ThreadActions({
           threadId={threadId}
         />
       )}
+      <SideSwitch />
       <SessionActions
         workspaceId={workspaceId}
         threadId={threadId}

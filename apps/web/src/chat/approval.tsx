@@ -42,16 +42,17 @@ export function Approval({
           ? t(`approval.ask.${call.toolName}`, { name: agentName })
           : t("approval.ask.mcp", { name: agentName })}
       </p>
-      <ToolTitle view={toolView(call)} />
-      <ToolArguments call={call} />
+
       {call.guard === undefined ? null : (
-        <div className="grid gap-1 text-sm">
+        <div className="grid gap-1 rounded-sm bg-warn/10 p-3 text-sm text-warn">
           <p className="font-semibold">{t("approval.guardDoubts")}</p>
           <p className="t3 max-h-32 overflow-auto whitespace-pre-wrap">
             {call.guard}
           </p>
         </div>
       )}
+      <ToolTitle view={toolView(call)} />
+      <ToolArguments call={call} />
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>
@@ -66,7 +67,7 @@ export function Approval({
           disabled={busy}
           onClick={() => void decide("allow")}
         >
-          {t("approval.allow")}
+          {t(call.guard === undefined ? "approval.allow" : "approval.anyway")}
         </Button>
         <Button
           variant={call.guard === undefined ? "ghost" : "primary"}

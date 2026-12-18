@@ -1,4 +1,9 @@
 {
+  "today": "今天",
+  "now": "当前",
+  "history": "最近 7 天",
+  "replies": "回复和提及",
+  "work": "智能体动态",
   "mute": "静音",
   "unmute": "取消静音",
   "unread_one": "{{count}} 条未读消息",

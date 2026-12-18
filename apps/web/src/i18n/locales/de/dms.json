@@ -1,4 +1,9 @@
 {
+  "today": "Heute",
+  "now": "Aktuell",
+  "history": "Verlauf · 7 Tage",
+  "replies": "Antworten und Erwähnungen",
+  "work": "Agentenaktivität",
   "mute": "Stummschalten",
   "unmute": "Stummschaltung aufheben",
   "unread_one": "{{count}} ungelesene Nachricht",

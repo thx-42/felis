@@ -1,4 +1,9 @@
 {
+  "today": "Aujourd’hui",
+  "now": "À suivre",
+  "history": "Historique · 7 jours",
+  "replies": "Réponses et mentions",
+  "work": "Travail des agents",
   "mute": "Mettre en sourdine",
   "unmute": "Réactiver le son",
   "unread_one": "{{count}} message non lu",

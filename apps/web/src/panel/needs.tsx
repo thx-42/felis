@@ -11,7 +11,7 @@ type Approval = Extract<PanelNeed, { kind: "approval" }>;
 type Question = Extract<PanelNeed, { kind: "question" }>;
 
 function ApprovalNeed({ need }: { need: Approval }) {
-  const { t } = useTranslation("panel");
+  const { t } = useTranslation(["panel", "chat"]);
   const decide = useDecide();
   const view = toolView(need.call);
   const doubt = need.call.guard ?? need.call.confirmation;
@@ -37,7 +37,7 @@ function ApprovalNeed({ need }: { need: Approval }) {
       ) : null}
       <div className="panel-actions">
         <Button
-          variant="secondary"
+          variant={need.call.guard === undefined ? "secondary" : "primary"}
           size="sm"
           disabled={decide.isPending}
           onClick={() => answer("deny")}
@@ -48,12 +48,14 @@ function ApprovalNeed({ need }: { need: Approval }) {
           {t("see")}
         </Button>
         <Button
-          variant="accent"
+          variant={need.call.guard === undefined ? "accent" : "secondary"}
           size="sm"
           disabled={decide.isPending}
           onClick={() => answer("allow")}
         >
-          {t("allow")}
+          {need.call.guard === undefined
+            ? t("allow")
+            : t("chat:approval.anyway")}
         </Button>
       </div>
     </div>
@@ -61,7 +63,7 @@ function ApprovalNeed({ need }: { need: Approval }) {
 }
 
 function QuestionNeed({ need }: { need: Question }) {
-  const { t } = useTranslation("panel");
+  const { t } = useTranslation(["panel", "chat"]);
   return (
     <div className="row panel-row">
       <Face agent={need.agent} />
@@ -77,7 +79,7 @@ function QuestionNeed({ need }: { need: Question }) {
 }
 
 export function Needs({ needs }: { needs: PanelNeed[] }) {
-  const { t } = useTranslation("panel");
+  const { t } = useTranslation(["panel", "chat"]);
   if (needs.length === 0) return null;
   return (
     <section>
