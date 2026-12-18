@@ -321,5 +321,13 @@
     "done": "できました。{{agent}} が {{network}} であなたを認識しました。",
     "fallbackBot": "ボット",
     "fallbackNumber": "この番号"
+  },
+  "card": {
+    "title": "{{network}} から話しかける · {{agent}} が返事をします",
+    "connect": "接続",
+    "connecting": "接続中…",
+    "linked": "接続しました：「{{name}}」が返事をします。",
+    "failed": "接続を開始できませんでした：Gateway 設定または状態ページでトークンを確認してください。",
+    "gone": "この接続は削除されました。"
   }
 }

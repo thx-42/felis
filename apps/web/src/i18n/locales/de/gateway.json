@@ -321,5 +321,13 @@
     "done": "Erledigt. {{agent}} erkennt dich auf {{network}}.",
     "fallbackBot": "deinen Bot",
     "fallbackNumber": "diese Nummer"
+  },
+  "card": {
+    "title": "Schreib mir über {{network}} · {{agent}} antwortet",
+    "connect": "Verbinden",
+    "connecting": "Verbinde…",
+    "linked": "Verknüpft: „{{name}}“ antwortet dir jetzt.",
+    "failed": "Die Verbindung konnte nicht starten: Prüfe den Token in den Gateway-Einstellungen oder auf der Statusseite.",
+    "gone": "Diese Verbindung wurde gelöscht."
   }
 }

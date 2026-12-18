@@ -12,7 +12,8 @@
     "unsupportedNetwork": "このメッセージサービスは felis でサポートされていません。",
     "bridgeAuthFailed": "iMessage ブリッジが認証を拒否しました。felis で Mac のトークンを確認してください。",
     "webhookSignatureInvalid": "Webhook の署名が正しくありません。Meta と felis の Webhook シークレットを確認してください。",
-    "betaAdapterPending": "この WhatsApp エージェントのアダプターは Meta のドキュメント公開待ちです。それまで別の WhatsApp 方式を使ってください。"
+    "betaAdapterPending": "この WhatsApp エージェントのアダプターは Meta のドキュメント公開待ちです。それまで別の WhatsApp 方式を使ってください。",
+    "cardApplied": "このメッセージアプリはこのカードからすでに設定されています。"
   },
   "pairing": {
     "confirmed": "完了しました。このアカウントで {{name}} があなたを認識しました。ここで話しかけられます。",
@@ -82,5 +83,9 @@
     "proposeProfile": "🔧 提案を準備中…",
     "screen": "🔧 画面を操作中…",
     "other": "🔧 {{tool}}…"
+  },
+  "card": {
+    "created": "{{network}} の接続「{{name}}」を作成して起動しました。残りは、カードに表示されたペアリングコードをボットに個別メッセージで送ることです。",
+    "failed": "{{network}} の接続「{{name}}」は作成されましたが起動できませんでした（トークンの拒否、またはアプリに接続できない）。Gateway 設定または状態ページでトークンを確認するよう手伝ってください。"
   }
 }

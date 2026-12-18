@@ -12,7 +12,8 @@
     "unsupportedNetwork": "Cette messagerie n’est pas prise en charge par felis.",
     "bridgeAuthFailed": "Le pont iMessage a refusé l’authentification : vérifie le jeton du Mac dans felis.",
     "webhookSignatureInvalid": "La signature du webhook est invalide : vérifie le secret du webhook dans Meta et dans felis.",
-    "betaAdapterPending": "L’adaptateur de cet Agent WhatsApp est en attente de la documentation de Meta : utilise une autre méthode WhatsApp en attendant."
+    "betaAdapterPending": "L’adaptateur de cet Agent WhatsApp est en attente de la documentation de Meta : utilise une autre méthode WhatsApp en attendant.",
+    "cardApplied": "Cette messagerie est déjà configurée depuis cette carte."
   },
   "pairing": {
     "confirmed": "C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
@@ -82,5 +83,9 @@
     "proposeProfile": "🔧 Prépare une proposition…",
     "screen": "🔧 Utilise son écran…",
     "other": "🔧 {{tool}}…"
+  },
+  "card": {
+    "created": "La connexion {{network}} « {{name}} » est créée et démarrée. Il reste à envoyer le code d’appairage affiché sur la carte au bot, en message privé.",
+    "failed": "La connexion {{network}} « {{name}} » est créée mais n’a pas pu démarrer (jeton refusé ou messagerie injoignable). Aide l’humain à vérifier le jeton dans les paramètres Gateway ou sur la page État."
   }
 }

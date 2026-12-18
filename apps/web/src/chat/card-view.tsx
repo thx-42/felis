@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
+import { GatewayCardView } from "./gateway-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
@@ -98,6 +99,17 @@ export function CardView({
         workspaceId={context.workspaceId}
         messageId={context.messageId}
         agentMemberId={context.authorMemberId}
+      />
+    );
+  }
+  if (card.kind === "gateway") {
+    if (context.workspaceId === undefined) return null;
+    return (
+      <GatewayCardView
+        card={card}
+        workspaceId={context.workspaceId}
+        messageId={context.messageId}
+        agentName={context.authorName}
       />
     );
   }

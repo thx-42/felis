@@ -455,7 +455,13 @@
     "webSearch": "无需电脑即可搜索网络。返回找到的页面（标题、地址、摘要）。用于新闻或你训练之后可能变化的信息。然后用 web_fetch 阅读页面。",
     "webQuery": "你要找的内容，几个词或一个问题。",
     "webFetch": "无需电脑读取公开网页，并以 Markdown 返回。不填写表单，也不运行 JavaScript：这些请用电脑。",
-    "webUrl": "页面的完整地址（http 或 https）。"
+    "webUrl": "页面的完整地址（http 或 https）。",
+    "proposeGateway": "提议人类通过聊天应用（Telegram、Discord 或 Slack）和你对话：你消息下方的卡片会一步步引导。在那里回复的是你自己。机器人令牌由人类自己在卡片上输入：绝不要在对话中索要。",
+    "gateway": {
+      "network": "聊天应用：telegram、discord 或 slack",
+      "name": "连接的简短名称（例如“Leo 的 Telegram”）",
+      "reason": "原因，一句话"
+    }
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",
@@ -500,11 +506,13 @@
       "workflow": "你提议了一个工作流（草稿 {{id}}）。使用此 id 调用 `read_workflow` 即可得知用户是否接受了它。",
       "handover": "[你已将电脑控制权交给用户：{{reason}}]",
       "project": "我提议了项目“{{name}}”（{{state}}）。",
-      "agent": "我提议创建智能体 {{name}}（@{{handle}}）（{{state}}）。"
+      "agent": "我提议创建智能体 {{name}}（@{{handle}}）（{{state}}）。",
+      "gateway": "我提议通过聊天应用“{{name}}”回复（{{state}}）。"
     },
     "proposeMcp": "`propose_mcp_server`：当你需要访问某项服务（邮件、代码仓库、笔记、支付……），或被要求添加 MCP 服务器时使用。请自行完成所有准备工作。切勿在对话中索要密钥、令牌或密码：用户会在卡片上填写。用户接受后，你会收到服务器状态：引导用户直至其正常工作，然后通过第一次试用展示它的用途。",
     "workflows": "工作流：无需你参与即可运行的基于节点的自动化（触发器，然后是脚本、读取、条件、智能体、输出）。当有人要求创建工作流，或重复性任务适合使用工作流时，请完整设计它：用 `list_workflows` 和 `read_workflow` 查看现有内容以及传感器和房间的 id，用 `draft_workflow` 编写完整图，然后用草稿的 id 调用 `propose_workflow`。在用户点击“接受”之前，什么都不会运行：绝不能说它已启用。规则：只能有一个触发器；节点通过 `{{ node_id.field }}` 读取先前节点留下的内容；邮件、Webhook 或日历只能进入隔离节点，由隔离节点提取指定字段；用脚本（bash、http、read_file、mcp）收集，并交由智能体节点判断；带有 maySkip 的智能体节点可能不输出任何内容，其分支会静默停止；if 节点之后，每条链接都带有分支 yes 或 no。机密信息写作 `{{vault:name}}`。http 节点必须完整写出其 https://host：`{{ }}` 值只能填充路径或查询参数。请在注释中解释你的选择，并将同一阶段的步骤归入组中；不要填写位置，它们会自动计算。每个节点留下的字段：{{outputs}}；隔离节点会添加自己的字段。",
-    "proposeAgent": "`propose_agent`：当被要求创建智能体，或专用智能体明显有帮助时。自己选好一切：名称、角色、精心写的系统提示词、外观、够用的最小权限。人在卡片上修改并接受：在此之前绝不要说智能体已存在。"
+    "proposeAgent": "`propose_agent`：当被要求创建智能体，或专用智能体明显有帮助时。自己选好一切：名称、角色、精心写的系统提示词、外观、够用的最小权限。人在卡片上修改并接受：在此之前绝不要说智能体已存在。",
+    "proposeGateway": "`propose_gateway`：当人类想通过 Telegram、Discord 或 Slack 和你对话时（“我想在 Telegram 上和你聊”）。先用两句话说明接下来会发生什么（创建一个机器人，由你回复），再提出卡片。WhatsApp、iMessage 或 Matrix 请引导到工作区设置的 Gateway 标签页。对方确认后你会收到连接状态：陪同完成配对。"
   },
   "prompt": {
     "dm": "私信",

@@ -455,7 +455,13 @@
     "webSearch": "Searches the web, without a computer. Returns the pages found (title, address, excerpt). For news or anything that may have changed since your training. Then read a page with web_fetch.",
     "webQuery": "What you are looking for, in a few words or a question.",
     "webFetch": "Reads a public web page, without a computer, and returns it as Markdown. It fills no form and runs no JavaScript: use the computer for that.",
-    "webUrl": "The page's full address (http or https)."
+    "webUrl": "The page's full address (http or https).",
+    "proposeGateway": "Offer the human to talk to you from a messaging app (Telegram, Discord or Slack): a card under your message walks them through it. You are the one who will answer there. They type the bot token on the card themselves: never ask for it in the conversation.",
+    "gateway": {
+      "network": "The messaging app: telegram, discord or slack",
+      "name": "Short connection name (for example “Leo’s Telegram”)",
+      "reason": "Why, in one sentence"
+    }
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -500,11 +506,13 @@
       "workflow": "You proposed a workflow (draft {{id}}). `read_workflow` with this id tells whether the human accepted it.",
       "handover": "[You handed your computer over to the human: {{reason}}]",
       "project": "I proposed the project “{{name}}” ({{state}}).",
-      "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}})."
+      "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}}).",
+      "gateway": "I offered to answer from the messaging app “{{name}}” ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
     "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",
-    "proposeAgent": "`propose_agent`: when asked to create an agent, or when a dedicated agent would clearly help. Choose everything: name, role, a careful system prompt, look, the narrowest permissions that suffice. The human edits and accepts on the card: never say the agent exists before that."
+    "proposeAgent": "`propose_agent`: when asked to create an agent, or when a dedicated agent would clearly help. Choose everything: name, role, a careful system prompt, look, the narrowest permissions that suffice. The human edits and accepts on the card: never say the agent exists before that.",
+    "proposeGateway": "`propose_gateway`: when the human wants to talk to you from Telegram, Discord or Slack (“I’d like to talk to you from Telegram”). Explain in two sentences what will happen (a bot to create, you answering), then offer the card. For WhatsApp, iMessage or Matrix, point to the workspace settings, Gateway tab. Once they accept, you receive the connection’s state: guide them until pairing is done."
   },
   "prompt": {
     "dm": "direct message",

@@ -12,7 +12,8 @@
     "unsupportedNetwork": "Dieser Messaging-Dienst wird von felis nicht unterstützt.",
     "bridgeAuthFailed": "Die iMessage-Brücke hat die Authentifizierung abgelehnt: prüfe das Token des Macs in felis.",
     "webhookSignatureInvalid": "Die Webhook-Signatur ist ungültig: prüfe das Webhook-Geheimnis in Meta und in felis.",
-    "betaAdapterPending": "Der Adapter für diesen WhatsApp-Agenten wartet auf Metas Dokumentation: nutze bis dahin eine andere WhatsApp-Methode."
+    "betaAdapterPending": "Der Adapter für diesen WhatsApp-Agenten wartet auf Metas Dokumentation: nutze bis dahin eine andere WhatsApp-Methode.",
+    "cardApplied": "Dieser Messenger wurde über diese Karte bereits eingerichtet."
   },
   "pairing": {
     "confirmed": "Fertig: {{name}} erkennt dich auf diesem Konto. Du kannst hier mit ihm sprechen.",
@@ -82,5 +83,9 @@
     "proposeProfile": "🔧 Bereitet einen Vorschlag vor…",
     "screen": "🔧 Benutzt seinen Bildschirm…",
     "other": "🔧 {{tool}}…"
+  },
+  "card": {
+    "created": "Die {{network}}-Verbindung „{{name}}“ ist erstellt und gestartet. Es fehlt noch: den Kopplungscode von der Karte privat an den Bot senden.",
+    "failed": "Die {{network}}-Verbindung „{{name}}“ ist erstellt, konnte aber nicht starten (Token abgelehnt oder Messenger nicht erreichbar). Hilf, den Token in den Gateway-Einstellungen oder auf der Statusseite zu prüfen."
   }
 }

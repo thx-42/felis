@@ -61,6 +61,7 @@ const harmless: readonly string[] = [
   "profile.propose",
   "agent.propose",
   "mcp.propose",
+  "gateway.propose",
   "project.propose",
   "ui.show",
   "place.show",

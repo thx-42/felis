@@ -3,6 +3,7 @@ export type AgentAction =
   | "choices.ask"
   | "profile.propose"
   | "mcp.propose"
+  | "gateway.propose"
   | "project.propose"
   | "ui.show"
   | "place.show"

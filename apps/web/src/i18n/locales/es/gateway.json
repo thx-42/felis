@@ -321,5 +321,13 @@
     "done": "Hecho. {{agent}} te reconoce en {{network}}.",
     "fallbackBot": "tu bot",
     "fallbackNumber": "este número"
+  },
+  "card": {
+    "title": "Háblame desde {{network}} · responde {{agent}}",
+    "connect": "Conectar",
+    "connecting": "Conectando…",
+    "linked": "Vinculado: «{{name}}» ya te responde.",
+    "failed": "La conexión no pudo iniciarse: comprueba el token en los ajustes de Gateway o en la página Estado.",
+    "gone": "Esta conexión se eliminó."
   }
 }

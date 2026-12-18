@@ -321,5 +321,13 @@
     "done": "C’est fait. {{agent}} te reconnaît sur {{network}}.",
     "fallbackBot": "ton bot",
     "fallbackNumber": "ce numéro"
+  },
+  "card": {
+    "title": "Me parler depuis {{network}} · {{agent}} répond",
+    "connect": "Connecter",
+    "connecting": "Connexion…",
+    "linked": "C’est relié : « {{name}} » te répond maintenant.",
+    "failed": "La connexion n’a pas pu démarrer : vérifie le jeton dans les paramètres Gateway ou sur la page État.",
+    "gone": "Cette connexion a été supprimée."
   }
 }

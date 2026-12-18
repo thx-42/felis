@@ -12,7 +12,8 @@
     "unsupportedNetwork": "felis 不支持此消息平台。",
     "bridgeAuthFailed": "iMessage 桥接认证被拒绝：请在 felis 中检查该 Mac 的令牌。",
     "webhookSignatureInvalid": "Webhook 签名无效：请在 Meta 和 felis 中检查 Webhook 密钥。",
-    "betaAdapterPending": "此 WhatsApp 智能体的适配器正在等待 Meta 的文档：请暂时使用其他 WhatsApp 方式。"
+    "betaAdapterPending": "此 WhatsApp 智能体的适配器正在等待 Meta 的文档：请暂时使用其他 WhatsApp 方式。",
+    "cardApplied": "此聊天应用已通过这张卡片设置过。"
   },
   "pairing": {
     "confirmed": "完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
@@ -82,5 +83,9 @@
     "proposeProfile": "🔧 正在准备提案…",
     "screen": "🔧 正在使用屏幕…",
     "other": "🔧 {{tool}}…"
+  },
+  "card": {
+    "created": "{{network}} 连接“{{name}}”已创建并启动。剩下的：把卡片上显示的配对码私信发给机器人。",
+    "failed": "{{network}} 连接“{{name}}”已创建，但无法启动（令牌被拒绝或应用无法访问）。帮助人类在 Gateway 设置或状态页面检查令牌。"
   }
 }

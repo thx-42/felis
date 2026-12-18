@@ -19,6 +19,7 @@ import {
   buildShowHtmlInput,
   buildShowPlaceInput,
 } from "./card-inputs.ts";
+import { buildProposeGatewayInput } from "./gateway-card-input.ts";
 import { shownUi } from "./show-ui.ts";
 
 const cardToolNames = [
@@ -32,6 +33,7 @@ const cardToolNames = [
   "propose_workspace",
   "propose_workflow",
   "propose_project",
+  "propose_gateway",
 ] as const;
 type CardToolName = (typeof cardToolNames)[number];
 
@@ -46,6 +48,7 @@ const actions: Record<CardToolName, AgentAction> = {
   propose_workspace: "workspace.propose",
   propose_workflow: "workflow.propose",
   propose_project: "project.propose",
+  propose_gateway: "gateway.propose",
 };
 
 /** Tools whose call only becomes a card under the message. */
@@ -60,6 +63,7 @@ const showHtmlInput = buildShowHtmlInput(defaultLocale);
 const showPlaceInput = buildShowPlaceInput(defaultLocale);
 const proposeWorkspaceInput = buildProposeWorkspaceInput(defaultLocale);
 const proposeWorkflowInput = proposeWorkflowInputFor(defaultLocale);
+const proposeGatewayInput = buildProposeGatewayInput(defaultLocale);
 
 /** The card of a tool whose input is the card itself; none if malformed. */
 export function plainCard(
@@ -84,6 +88,10 @@ export function plainCard(
   if (name === "propose_workflow") {
     const parsed = proposeWorkflowInput.safeParse(input);
     return parsed.success ? { kind: "workflow", ...parsed.data } : undefined;
+  }
+  if (name === "propose_gateway") {
+    const parsed = proposeGatewayInput.safeParse(input);
+    return parsed.success ? { kind: "gateway", ...parsed.data } : undefined;
   }
   if (name === "show_html") {
     const parsed = showHtmlInput.safeParse(input);

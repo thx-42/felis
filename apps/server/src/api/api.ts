@@ -44,6 +44,7 @@ import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
 import { gatewayRoutes } from "./gateway.ts";
+import { gatewayCardRoutes } from "./gateway-card.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
@@ -166,13 +167,16 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset, devtools, gateway }: ApiDeps,
+  { db, pairing, updates, reset, devtools, gateway, runs }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
   if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
-  if (gateway) routes.route("/", gatewayRoutes(gateway));
+  if (gateway) {
+    routes.route("/", gatewayRoutes(gateway));
+    routes.route("/", gatewayCardRoutes({ db, gateway, runs }));
+  }
   return routes;
 }
 

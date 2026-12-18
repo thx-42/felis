@@ -321,5 +321,13 @@
     "done": "All set. {{agent}} recognises you on {{network}}.",
     "fallbackBot": "your bot",
     "fallbackNumber": "this number"
+  },
+  "card": {
+    "title": "Talk to me from {{network}} · {{agent}} answers",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "linked": "Linked: “{{name}}” now answers you.",
+    "failed": "The connection could not start: check the token in the Gateway settings or on the Status page.",
+    "gone": "This connection was deleted."
   }
 }

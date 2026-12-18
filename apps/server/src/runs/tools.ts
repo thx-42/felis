@@ -54,6 +54,7 @@ import {
 import { allComputerSpecs } from "./computer-specs.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
+import { buildProposeGatewayInput } from "./gateway-card-input.ts";
 import { withoutGatewayTools } from "./gateway-tools.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -86,6 +87,10 @@ function buildTools(locale: Locale) {
     propose_mcp_server: {
       description: translate(locale, "runs:tools.proposeMcp"),
       inputSchema: proposeMcpInputs[locale],
+    },
+    propose_gateway: {
+      description: translate(locale, "runs:tools.proposeGateway"),
+      inputSchema: buildProposeGatewayInput(locale),
     },
     show_ui: {
       description: translate(locale, "runs:tools.showUi"),

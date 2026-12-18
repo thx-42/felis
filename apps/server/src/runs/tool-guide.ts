@@ -14,6 +14,7 @@ const tools: TextKey[] = [
   "runs:guide.proposeProfile",
   "runs:guide.proposeAgent",
   "runs:guide.proposeMcp",
+  "runs:guide.proposeGateway",
   "runs:guide.showUi.intro",
   "runs:guide.showUi.components",
   "runs:guide.showUi.markdown",
@@ -86,23 +87,12 @@ export function cardAsText(card: Card, locale: Locale): string {
       reason: card.reason,
     });
   }
-  if (card.kind === "mcp") {
-    return translate(locale, "runs:guide.card.mcp", {
-      title: card.title,
-      state: translate(
-        locale,
-        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
-      ),
-    });
-  }
-  if (card.kind === "project") {
-    return translate(locale, "runs:guide.card.project", {
-      name: card.name,
-      state: translate(
-        locale,
-        card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
-      ),
-    });
+  if (
+    card.kind === "mcp" ||
+    card.kind === "gateway" ||
+    card.kind === "project"
+  ) {
+    return proposalAsText(card, locale);
   }
   if (card.kind === "agent") {
     return translate(locale, "runs:guide.card.agent", {
@@ -123,6 +113,34 @@ export function cardAsText(card: Card, locale: Locale): string {
       locale,
       card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
     ),
+  });
+}
+
+/** The proposals that add something once applied: a server, an app, a project. */
+function proposalAsText(
+  card: Extract<Card, { kind: "mcp" | "gateway" | "project" }>,
+  locale: Locale,
+): string {
+  const state = (applied: unknown) =>
+    translate(
+      locale,
+      applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+    );
+  if (card.kind === "mcp") {
+    return translate(locale, "runs:guide.card.mcp", {
+      title: card.title,
+      state: state(card.applied),
+    });
+  }
+  if (card.kind === "gateway") {
+    return translate(locale, "runs:guide.card.gateway", {
+      name: card.name,
+      state: state(card.applied),
+    });
+  }
+  return translate(locale, "runs:guide.card.project", {
+    name: card.name,
+    state: state(card.applied),
   });
 }
 
