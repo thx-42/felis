@@ -328,5 +328,13 @@
     "discordOffline": "无法连接 Discord。请检查机器人令牌并在 Discord 门户中启用 Message Content Intent，然后重试。",
     "imessageDiskAccess": "felis 无法读取这台 Mac 上的信息",
     "imessageDiskAccessHint": "在已关联的 Mac 上，打开“系统设置”›“隐私与安全性”›“完全磁盘访问权限”，启用 felis，然后重启应用。期间收到的信息之后会送达。"
+  },
+  "card": {
+    "title": "通过 {{network}} 和我聊 · 由 {{agent}} 回复",
+    "connect": "连接",
+    "connecting": "连接中…",
+    "linked": "已关联：“{{name}}”现在会回复你。",
+    "failed": "连接无法启动：请在 Gateway 设置或状态页面检查令牌。",
+    "gone": "此连接已删除。"
   }
 }

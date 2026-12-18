@@ -19,6 +19,7 @@ export * from "./computer-settings.ts";
 export * from "./follow-up.ts";
 export * from "./for-them.ts";
 export * from "./gateway.ts";
+export * from "./gateway-card.ts";
 export * from "./git-path.ts";
 export * from "./goal.ts";
 export * from "./goal-state.ts";

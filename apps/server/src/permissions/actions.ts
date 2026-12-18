@@ -4,6 +4,7 @@ export type AgentAction =
   | "profile.propose"
   | "idle_review.propose"
   | "mcp.propose"
+  | "gateway.propose"
   | "project.propose"
   | "ui.show"
   | "place.show"

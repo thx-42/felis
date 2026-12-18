@@ -540,7 +540,13 @@
     "mailTo": "Adresse du destinataire.",
     "mailSubject": "Objet de l'e-mail.",
     "mailBody": "Texte de l'e-mail, prêt à partir.",
-    "mailAttachments": "Chemins de documents de la bibliothèque à joindre (documents/…)."
+    "mailAttachments": "Chemins de documents de la bibliothèque à joindre (documents/…).",
+    "proposeGateway": "Propose à l’humain de te parler depuis une messagerie (Telegram, Discord ou Slack) : une carte sous ton message le guide pas à pas. C’est toi qui répondras sur cette messagerie. Il tape lui-même le jeton du bot sur la carte : ne le demande jamais dans la conversation.",
+    "gateway": {
+      "network": "La messagerie : telegram, discord ou slack",
+      "name": "Nom de la connexion, court (par exemple « Telegram de Léo »)",
+      "reason": "Pourquoi, en une phrase"
+    }
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",
@@ -589,11 +595,13 @@
       "project": "J’ai proposé le projet « {{name}} » ({{state}}).",
       "agent": "Je propose de créer l’agent {{name}} (@{{handle}}) ({{state}}).",
       "idleReview": "Proposition de revue d’inactivité ({{mode}}) : {{state}}.",
-      "declined": "refusée"
+      "declined": "refusée",
+      "gateway": "J’ai proposé de répondre depuis la messagerie « {{name}} » ({{state}})."
     },
     "proposeMcp": "`propose_mcp_server` : quand il te faut un accès à un service (mails, dépôts, notes, paiements…) ou quand on te demande d’ajouter un serveur MCP. Prépare tout toi-même. Ne demande jamais de clé, de jeton ni de mot de passe dans la conversation : l’humain les tape sur la carte. Après sa validation, tu reçois l’état du serveur : accompagne-le jusqu’à ce que ça marche, puis montre à quoi ça sert avec un premier essai.",
     "workflows": "Workflows : des automatisations à nœuds qui tournent sans toi (déclencheur, puis scripts, lectures, conditions, agents, sorties). Quand on t’en demande un, ou qu’une tâche répétée s’y prête, conçois-le entier : `list_workflows` et `read_workflow` pour voir l’existant et les ids des capteurs et salons, `draft_workflow` pour écrire tout le graphe, puis `propose_workflow` avec l’id du brouillon. Rien ne tourne avant que l’humain clique sur « Accepter » : ne dis jamais qu’il est actif. Règles : un seul déclencheur ; un nœud lit ce qu’un nœud précédent a laissé par `{{ node_id.field }}` ; un mail, un webhook ou un agenda ne va qu’à un nœud quarantine, qui en extrait les champs nommés ; collecte par un script (bash, http, read_file, mcp) et fais juger par un nœud agent ; un nœud agent avec maySkip peut ne rien dire, et sa branche s’arrête en silence ; après un if, chaque lien porte branch yes ou no. Les secrets s’écrivent `{{vault:name}}`. Un nœud http écrit son https://serveur en entier : une valeur `{{ }}` ne remplit que le chemin ou les paramètres. Explique tes choix dans des commentaires et rassemble les étapes d’une même phase en groupes ; laisse les positions vides, elles sont calculées. Champs laissés par chaque nœud : {{outputs}} ; quarantine y ajoute ses champs.",
-    "proposeAgent": "`propose_agent` : quand on te demande de créer un agent ou qu’un agent dédié servirait clairement. Choisis tout : nom, rôle, prompt système soigné, apparence, autorisations les plus restreintes qui suffisent. L’humain modifie et valide sur la carte : ne dis jamais que l’agent existe avant."
+    "proposeAgent": "`propose_agent` : quand on te demande de créer un agent ou qu’un agent dédié servirait clairement. Choisis tout : nom, rôle, prompt système soigné, apparence, autorisations les plus restreintes qui suffisent. L’humain modifie et valide sur la carte : ne dis jamais que l’agent existe avant.",
+    "proposeGateway": "`propose_gateway` : quand l’humain veut te parler depuis Telegram, Discord ou Slack (« j’ai envie de te parler depuis Telegram »). Explique en deux phrases ce qui va se passer (un bot à créer, toi qui réponds), puis propose la carte. Pour WhatsApp, iMessage ou Matrix, renvoie aux paramètres du workspace, onglet Gateway. Après sa validation, tu reçois l’état de la connexion : accompagne-le jusqu’à l’appairage."
   },
   "prompt": {
     "dm": "message privé",

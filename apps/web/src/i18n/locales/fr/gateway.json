@@ -328,5 +328,13 @@
     "discordOffline": "Connexion Discord impossible. Vérifie le jeton du bot et active Message Content Intent dans le portail Discord, puis réessaie.",
     "imessageDiskAccess": "felis ne peut pas lire Messages sur ce Mac",
     "imessageDiskAccessHint": "Sur le Mac relié, ouvre Réglages Système › Confidentialité et sécurité › Accès complet au disque, active felis, puis relance l'app. Les messages reçus entre-temps arriveront ensuite."
+  },
+  "card": {
+    "title": "Me parler depuis {{network}} · {{agent}} répond",
+    "connect": "Connecter",
+    "connecting": "Connexion…",
+    "linked": "C’est relié : « {{name}} » te répond maintenant.",
+    "failed": "La connexion n’a pas pu démarrer : vérifie le jeton dans les paramètres Gateway ou sur la page État.",
+    "gone": "Cette connexion a été supprimée."
   }
 }

@@ -6,6 +6,7 @@ const gatewayOmitted = new Set<string>([
   "propose_profile",
   "propose_agent",
   "propose_mcp_server",
+  "propose_gateway",
   "show_ui",
   "show_html",
   "propose_workflow",

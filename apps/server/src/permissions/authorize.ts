@@ -72,6 +72,7 @@ const harmless: readonly string[] = [
   "idle_review.propose",
   "agent.propose",
   "mcp.propose",
+  "gateway.propose",
   "project.propose",
   "ui.show",
   "place.show",
