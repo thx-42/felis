@@ -141,7 +141,10 @@ export function ServerCard({ workspaceId, server, agents }: Props) {
   const given = (agent: AccessAgent) =>
     agent.mcp.some((grant) => grant.server === server.name);
   return (
-    <article aria-label={server.title} className="flex min-w-0">
+    <fieldset
+      aria-label={server.title}
+      className="m-0 flex min-w-0 border-0 p-0"
+    >
       <SetCard
         tint={stateTints[server.state]}
         className="min-h-0 w-full gap-3.5"
@@ -187,6 +190,6 @@ export function ServerCard({ workspaceId, server, agents }: Props) {
           <Actions workspaceId={workspaceId} server={server} />
         </div>
       </SetCard>
-    </article>
+    </fieldset>
   );
 }

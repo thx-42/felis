@@ -94,15 +94,19 @@ export function AddTile({
   title,
   hint,
   onAdd,
+  glow,
 }: {
   face: ReactNode;
   title: string;
   hint: string;
   onAdd: () => void;
+  /** The section whose place card lights this tile up (see chat/glow.ts). */
+  glow?: string | undefined;
 }) {
   return (
     <button
       type="button"
+      data-glow={glow}
       onClick={onAdd}
       className="flex items-center gap-3 rounded-md border border-dashed border-line-2 px-3.5 py-3 text-left text-ink hover:bg-surface"
     >

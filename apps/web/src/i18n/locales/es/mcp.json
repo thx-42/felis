@@ -31,11 +31,6 @@
       "catalog": "Catálogo",
       "custom": "Personalizado",
       "import": "Importar"
-    },
-    "hints": {
-      "catalog": "El registro MCP oficial",
-      "custom": "Una dirección o un comando",
-      "import": "Desde Claude Desktop, Cursor, VS Code"
     }
   },
   "access": {

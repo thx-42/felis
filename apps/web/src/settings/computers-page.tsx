@@ -36,25 +36,28 @@ export function ComputersList({
       {computers.length === 0 ? (
         <p className="t3 text-sm">{t("computers.empty")}</p>
       ) : null}
-      <div className={cardGrid}>
+      <ul className={cardGrid}>
         {computers.map((computer) => (
-          <ComputerCard
-            key={computer.id}
-            computer={computer}
-            agents={agents}
-            onScreen={(agentId) =>
-              onOpen({ kind: "screen", computerId: computer.id, agentId })
-            }
-            onConfigure={() => onOpen({ kind: "configure", computer })}
-          />
+          <li key={computer.id} className="grid">
+            <ComputerCard
+              computer={computer}
+              agents={agents}
+              onScreen={(agentId) =>
+                onOpen({ kind: "screen", computerId: computer.id, agentId })
+              }
+              onConfigure={() => onOpen({ kind: "configure", computer })}
+            />
+          </li>
         ))}
-        <AddTile
-          face={<ComputerFace />}
-          title={t("dialog.new")}
-          hint={t("computers.addHint")}
-          onAdd={onAdd}
-        />
-      </div>
+        <li className="grid">
+          <AddTile
+            face={<ComputerFace />}
+            title={t("dialog.new")}
+            hint={t("computers.addHint")}
+            onAdd={onAdd}
+          />
+        </li>
+      </ul>
     </div>
   );
 }

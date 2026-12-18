@@ -12,6 +12,7 @@ import { CardFoot, CardTop, Gauge, ProviderBadge, SetCard } from "./kit.tsx";
 import { planLabel } from "./provider-row-parts.tsx";
 import type { ProviderRow as RowData } from "./provider-rows.ts";
 import { QuotaBar } from "./quota-bar.tsx";
+import { PendingLogin } from "./subscription-connection.tsx";
 import {
   useRestartChatgptLogin,
   useSubscriptionStatus,
@@ -85,7 +86,12 @@ function SubscriptionCard({ workspaceId, row, month, onOpen }: CardProps) {
   const { label } = providerHeading(provider.preset, provider.name);
   const subtitle =
     data?.state === "connected"
-      ? planLabel(provider.preset, data.plan)
+      ? data.email
+        ? t("providerCard.statusEmail", {
+            status: planLabel(provider.preset, data.plan),
+            email: data.email,
+          })
+        : planLabel(provider.preset, data.plan)
       : data?.state === "pending"
         ? t("providerCard.pending")
         : data?.state === "error"
@@ -103,6 +109,12 @@ function SubscriptionCard({ workspaceId, row, month, onOpen }: CardProps) {
   return (
     <ClickableCard color={color} title={label} onOpen={onOpen}>
       <Top provider={provider} subtitle={subtitle} />
+      {data?.state === "pending" ? (
+        // The code must show at once: it is what one types on ChatGPT's page.
+        <div className="pointer-events-auto relative z-10">
+          <PendingLogin login={data.login} />
+        </div>
+      ) : null}
       {quotas === null ? null : (
         <div className="relative flex flex-col gap-3">
           {[quotas.primary, quotas.secondary].map((window) =>

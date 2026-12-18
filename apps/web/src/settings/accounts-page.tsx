@@ -66,13 +66,14 @@ function AddAccounts({
     <section className="flex flex-col gap-3">
       <GroupHead title={t("accounts.add")} meta={t("accounts.addHint")} />
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-        {kinds.map((kind) => (
+        {kinds.map((kind, index) => (
           <AddTile
             key={kind}
             face={<AddFace kind={kind} />}
             title={t(`addProvider.kinds.${kind}.title`)}
             hint={t(`addProvider.kinds.${kind}.hint`)}
             onAdd={() => setAdding(kind)}
+            glow={index === 0 ? "providers" : undefined}
           />
         ))}
       </div>

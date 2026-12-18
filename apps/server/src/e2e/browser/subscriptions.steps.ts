@@ -18,9 +18,10 @@ import type { World } from "./world.ts";
 /** Slice 3, journey 1: ChatGPT connected with a code, quotas shown. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
-  await openWorkspaceSettings(world, "Fournisseurs");
-  await button(page, "+ Ajouter").first().click();
-  await page.getByRole("button", { name: /Codex/ }).click();
+  // Providers open on their usage; accounts are added from their own tab.
+  await openWorkspaceSettings(world, "Fournisseurs", "Consommation");
+  await page.getByRole("link", { name: "Comptes", exact: true }).click();
+  await page.getByRole("button", { name: /^Codex/ }).click();
   await button(page, "Se connecter").click();
   await sees(page, "K7QF-2M9D");
   await shot(page, "t3-01-code");

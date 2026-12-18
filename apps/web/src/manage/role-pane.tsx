@@ -181,9 +181,7 @@ export function RolePane({
         <div className="relative flex flex-wrap items-center gap-3">
           <RoleBadge role={role} />
           <span className="flex min-w-0 flex-1 flex-col">
-            <strong className="truncate text-[17px] font-semibold">
-              {role.name}
-            </strong>
+            <h2 className="truncate text-[17px] font-semibold">{role.name}</h2>
             <span className="t3 text-[13px]">
               {t("roles.count", { count: role.memberIds.length })}
             </span>

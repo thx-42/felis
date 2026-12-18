@@ -82,10 +82,11 @@ export async function saveChanges(page: Page): Promise<void> {
   await gone(page.getByText("Tu as des modifications non enregistrées."));
 }
 
-/** From a conversation, the gear beside the workspace's name, then a page. */
+/** From a conversation, the gear beside the workspace's name, then a page (titled `heading` when it differs). */
 export async function openWorkspaceSettings(
   world: { page: Page; server: { origin: string } },
   section: string,
+  heading = section,
 ): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
@@ -93,7 +94,7 @@ export async function openWorkspaceSettings(
     .getByRole("link", { name: "Paramètres du workspace", exact: true })
     .click();
   await page.getByRole("link", { name: section, exact: true }).click();
-  await page.getByRole("heading", { name: section, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
 }
 
 const inSettings = (url: URL) => url.pathname.endsWith("/settings");

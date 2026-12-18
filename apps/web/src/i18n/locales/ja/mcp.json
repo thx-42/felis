@@ -30,11 +30,6 @@
       "catalog": "カタログ",
       "custom": "カスタム",
       "import": "インポート"
-    },
-    "hints": {
-      "catalog": "公式 MCP レジストリ",
-      "custom": "アドレスまたはコマンド",
-      "import": "Claude Desktop、Cursor、VS Code から"
     }
   },
   "access": {

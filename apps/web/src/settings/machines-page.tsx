@@ -57,13 +57,14 @@ export function MachinesPage() {
       <section className="flex flex-col gap-3">
         <GroupHead title={t("machines.add")} />
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
-          {machineKinds.map((kind) => (
+          {machineKinds.map((kind, index) => (
             <AddTile
               key={kind}
               face={<MachineFace kind={kind} size={32} />}
               title={t(`machines.kinds.${kind}`)}
               hint={t(`machines.addHints.${kind}`)}
               onAdd={() => setAdding(kind)}
+              glow={index === 0 ? "machines" : undefined}
             />
           ))}
         </div>
