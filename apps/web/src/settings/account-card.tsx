@@ -12,6 +12,7 @@ import { CardFoot, CardTop, Gauge, ProviderBadge, SetCard } from "./kit.tsx";
 import { planLabel } from "./provider-row-parts.tsx";
 import type { ProviderRow as RowData } from "./provider-rows.ts";
 import { QuotaBar } from "./quota-bar.tsx";
+import { ServiceLimits, useServiceWindows } from "./service-limits.tsx";
 import { PendingLogin } from "./subscription-connection.tsx";
 import {
   useRestartChatgptLogin,
@@ -155,6 +156,7 @@ function KeyCard({ row, month, onOpen }: CardProps) {
   const { provider, figures } = row;
   const color = useAccountColor(provider);
   const { label } = providerHeading(provider.preset, provider.name);
+  const windows = useServiceWindows(provider);
   const hint =
     figures === null
       ? undefined
@@ -164,15 +166,19 @@ function KeyCard({ row, month, onOpen }: CardProps) {
   return (
     <ClickableCard color={color} title={label} onOpen={onOpen}>
       <Top provider={provider} subtitle={t("providerCard.apiKey")} />
-      <div className="relative flex flex-col gap-3">
-        <Gauge
-          label={t("providerCard.thisMonth")}
-          hint={hint}
-          figure={figures?.tokens ?? "—"}
-          ratio={(figures?.percent ?? 0) / 100}
-          color={color}
-        />
-      </div>
+      {windows !== null && windows.length > 0 ? (
+        <ServiceLimits windows={windows} />
+      ) : (
+        <div className="relative flex flex-col gap-3">
+          <Gauge
+            label={t("providerCard.thisMonth")}
+            hint={hint}
+            figure={figures?.tokens ?? "—"}
+            ratio={(figures?.percent ?? 0) / 100}
+            color={color}
+          />
+        </div>
+      )}
       <CardFoot>
         <i className="dot" />
         <span className="truncate">{t("providerCard.connected")}</span>

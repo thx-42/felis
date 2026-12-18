@@ -16,6 +16,7 @@ import {
 import { providerHeading } from "./account-model.ts";
 import { errorText } from "./errors.ts";
 import { MoreMenu } from "./provider-row-parts.tsx";
+import { hasServiceLimits, useServiceWindows } from "./service-limits.tsx";
 import { useRemoveProvider } from "./subscription-queries.ts";
 
 function useKeyTest(providerId: string) {
@@ -90,7 +91,7 @@ function KeyMain({
       <LimitsSection
         workspaceId={workspaceId}
         usage={row.usage}
-        subscription={false}
+        subscription={hasServiceLimits(row.provider)}
         canEdit={canEdit}
         onDone={onClose}
       />
@@ -137,6 +138,7 @@ export function KeyDialog({
   const { provider } = row;
   const { label } = providerHeading(provider.preset, provider.name);
   const { test, message } = useKeyTest(provider.id);
+  const windows = useServiceWindows(provider);
   const { removeKey, failure } = useRemoveKey(
     workspaceId,
     provider.id,
@@ -166,7 +168,7 @@ export function KeyDialog({
           tokens={monthTokensText(row, month)}
           cost={month.cost}
           paidPrice={null}
-          quotas={[]}
+          quotas={windows ?? []}
           note={provider.apiKeyRef}
         />
       }

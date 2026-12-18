@@ -1,4 +1,4 @@
-import type { Provider, ProviderUsage, QuotaWindow } from "@felis/shared";
+import type { Provider, ProviderUsage } from "@felis/shared";
 import { type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
@@ -14,6 +14,7 @@ import { monthTokens } from "./limits-model.ts";
 import type { ProviderRow as RowData } from "./provider-rows.ts";
 import { ProviderLimitsForm } from "./provider-usage.tsx";
 import { QuotaBar } from "./quota-bar.tsx";
+import type { NamedWindow } from "./service-limits.tsx";
 import { moneyText, tokensText } from "./usage/format.ts";
 
 /** A modal window with an account panel on the left and its actions on the right. */
@@ -86,7 +87,7 @@ export function AccountAside({
   tokens: string;
   cost: number | null;
   paidPrice: number | null;
-  quotas: readonly (QuotaWindow | null)[];
+  quotas: readonly (NamedWindow | null)[];
   note: string | null;
 }) {
   const { t } = useTranslation("settings");
@@ -137,7 +138,11 @@ export function AccountAside({
         <div className="relative flex flex-col gap-3">
           {quotas.map((window) =>
             window === null ? null : (
-              <QuotaBar key={window.windowMinutes ?? 0} window={window} />
+              <QuotaBar
+                key={window.label ?? window.windowMinutes ?? 0}
+                window={window}
+                label={window.label}
+              />
             ),
           )}
         </div>
