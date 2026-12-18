@@ -5,6 +5,7 @@ import type {
 } from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
@@ -49,6 +50,7 @@ function useActionError() {
 }
 
 function ThreadBody({
+  responder,
   state,
   error,
   members,
@@ -56,6 +58,7 @@ function ThreadBody({
   runAction,
   cards,
 }: {
+  responder: SidebarMember | undefined;
   state: ThreadState | undefined;
   error: Error | null;
   members: readonly SidebarMember[];
@@ -64,6 +67,19 @@ function ThreadBody({
   cards: CardActions;
 }) {
   const { t } = useTranslation("chat");
+  if (
+    responder &&
+    state?.origin === null &&
+    !state.messages.length &&
+    !state.runs.length
+  ) {
+    return (
+      <div className="mx-auto flex max-w-[808px] items-center gap-2 px-4 py-5 text-sm text-ink-2 md:px-6">
+        <MemberAvatar member={responder} size={28} />
+        {t("conversation.responder", { name: responder.displayName })}
+      </div>
+    );
+  }
   if (state !== undefined) {
     return (
       <>
@@ -145,6 +161,17 @@ export function Conversation(props: ComponentProps<typeof ConversationBody>) {
   );
 }
 
+function ThreadTitle({ title, subtitle }: { title: string; subtitle: string }) {
+  return (
+    <div className="mr-auto flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-2.5">
+      <h1 className="truncate text-sm font-semibold">{title}</h1>
+      {subtitle === "" ? null : (
+        <p className="truncate text-xs text-ink-3 md:text-[13px]">{subtitle}</p>
+      )}
+    </div>
+  );
+}
+
 function ConversationBody({
   workspaceId,
   threadId,
@@ -153,6 +180,7 @@ function ConversationBody({
   subtitle = "",
   members,
   present = members,
+  responder,
   temporary = false,
   rights = allRights,
   aside,
@@ -177,6 +205,7 @@ function ConversationBody({
   members: SidebarMember[];
   /** Who is in this channel, offered by @; everyone by default. */
   present?: SidebarMember[];
+  responder?: SidebarMember | undefined;
   /** What the reader may do here; everything outside rooms (D-230). */
   rights?: ThreadRights | undefined;
   /** No file and no message menu: nothing of it may stay. */
@@ -208,6 +237,7 @@ function ConversationBody({
   // Files are not offered during an agent's birth.
   const upload = useUploadFile(workspaceId, threadId);
   const { files, source } = useSuggestSource(workspaceId, present, noteScope);
+
   const state = thread.state;
   const opening = useOpeningFor(workspaceId, threadId, {
     skippable,
@@ -223,14 +253,7 @@ function ConversationBody({
         className="flex h-14 flex-none items-center gap-1 border-b border-line px-2 md:gap-2.5 md:px-5"
       >
         {back}
-        <div className="mr-auto flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-2.5">
-          <h1 className="truncate text-sm font-semibold">{title}</h1>
-          {subtitle === "" ? null : (
-            <p className="truncate text-xs text-ink-3 md:text-[13px]">
-              {subtitle}
-            </p>
-          )}
-        </div>
+        <ThreadTitle title={title} subtitle={subtitle} />
         {actions}
       </header>
       {temporary ? <TemporaryNote /> : null}
@@ -253,6 +276,7 @@ function ConversationBody({
             onReply={replying.onReply}
           >
             <ThreadBody
+              responder={rights.write ? responder : undefined}
               state={state}
               error={thread.error}
               members={members}

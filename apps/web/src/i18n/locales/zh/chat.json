@@ -156,6 +156,7 @@
   "conversation": {
     "readOnly": "你可以阅读此房间，但不能在其中发言。",
     "actionFailed": "操作失败。请检查网络连接后重试。",
+    "responder": "{{name}} 会在这里回复你",
     "composerLabel": "写给 {{title}}",
     "agentFallback": "该智能体",
     "loading": "正在加载消息…",

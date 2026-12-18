@@ -156,6 +156,7 @@
   "conversation": {
     "readOnly": "このルームは読めますが、書き込めません。",
     "actionFailed": "アクションに失敗しました。接続を確認して、もう一度お試しください。",
+    "responder": "{{name}} がここで返信します",
     "composerLabel": "{{title}}に書き込む",
     "agentFallback": "エージェント",
     "loading": "メッセージを読み込み中…",

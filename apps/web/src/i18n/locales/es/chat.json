@@ -158,6 +158,7 @@
   "conversation": {
     "readOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
+    "responder": "{{name}} te responde aquí",
     "composerLabel": "Escribe a {{title}}",
     "agentFallback": "El agente",
     "loading": "Cargando mensajes…",

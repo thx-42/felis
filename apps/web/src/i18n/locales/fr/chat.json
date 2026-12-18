@@ -158,6 +158,7 @@
   "conversation": {
     "readOnly": "Tu peux lire ce salon, pas y écrire.",
     "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
+    "responder": "{{name}} te répond ici",
     "composerLabel": "Écrire à {{title}}",
     "agentFallback": "L’agent",
     "loading": "Chargement des messages…",

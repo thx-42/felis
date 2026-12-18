@@ -11,7 +11,7 @@ import { useDms } from "../dms/queries.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useSessions } from "../sessions/queries.ts";
 import { SessionRecap } from "../sessions/session-actions.tsx";
-import { nameableIn, presentIn, roomOf, roomRights } from "./present.ts";
+import { participants, presentIn, roomOf, roomRights } from "./present.ts";
 import { useSidebar, useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
 import { ThreadActions } from "./thread-actions.tsx";
@@ -72,6 +72,7 @@ function AgentConversation({
   present: SidebarMember[];
   rights: ThreadRights | undefined;
   temporary: boolean;
+  responder: SidebarMember | undefined;
   lead?: ReactNode;
   back: ReactNode;
   actions?: ReactNode;
@@ -257,7 +258,7 @@ export function ThreadView({
           full={full === true}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
-          present={nameableIn(room, data?.members ?? [])}
+          {...participants(room, present, dm?.agentId)}
           rights={roomRights(room)}
           temporary={temporary}
           workspaceId={workspaceId}

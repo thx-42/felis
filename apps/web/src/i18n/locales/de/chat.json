@@ -156,6 +156,7 @@
   "conversation": {
     "readOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
     "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+    "responder": "{{name}} antwortet hier",
     "composerLabel": "An {{title}} schreiben",
     "agentFallback": "Der Agent",
     "loading": "Nachrichten werden geladen…",

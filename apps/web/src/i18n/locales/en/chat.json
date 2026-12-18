@@ -156,6 +156,7 @@
   "conversation": {
     "readOnly": "You can read this room, not write in it.",
     "actionFailed": "The action failed. Check your connection and try again.",
+    "responder": "{{name}} replies here",
     "composerLabel": "Write to {{title}}",
     "agentFallback": "The agent",
     "loading": "Loading messages…",
