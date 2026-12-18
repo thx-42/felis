@@ -333,6 +333,17 @@
       "noFile": "This document cannot be attached: check its path with search_library.",
       "tooHeavy": "The attachments exceed {{limit}} MB in total: send them in several e-mails, or choose smaller files.",
       "sent": "E-mail sent to {{to}}."
+    },
+    "health": {
+      "head": "felis state checked at {{at}} (problems first):",
+      "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; recent errors: {{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "the messaging app refused the connection or stopped answering (revoked token, expired session, logged-out account): reconnect from the Gateway settings.",
+        "GATEWAY_SEND_FAILED": "some messages could not be sent to the messaging app in the last 24 h.",
+        "PROVIDER_RUN_FAILED": "the last answer with this provider failed (key, credits or service down): check the Providers settings.",
+        "MACHINE_OFFLINE": "this machine no longer answers (off, asleep or offline).",
+        "DATABASE_UNREACHABLE": "the database does not answer."
+      }
     }
   },
   "tools": {
@@ -546,7 +557,8 @@
       "network": "The messaging app: telegram, discord or slack",
       "name": "Short connection name (for example “Leo’s Telegram”)",
       "reason": "Why, in one sentence"
-    }
+    },
+    "diagnose": "Reads felis’s state (Gateway, providers, sensors, tools, instance) when the human asks why something does not work. Read only: explain the cause plainly and suggest the steps; the human repairs."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

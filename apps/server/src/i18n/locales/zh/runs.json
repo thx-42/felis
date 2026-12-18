@@ -333,6 +333,17 @@
       "noFile": "无法附加此文档：请用 search_library 检查其路径。",
       "tooHeavy": "附件总大小超过 {{limit}} MB：请分多封邮件发送，或选择更小的文件。",
       "sent": "邮件已发送给 {{to}}。"
+    },
+    "health": {
+      "head": "{{at}} 检查的 felis 状态（问题优先）：",
+      "item": "- [{{group}}] {{name}}（{{kind}}）：{{status}} {{since}}；{{facts}}；{{why}}；最近错误：{{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "聊天应用拒绝了连接或不再响应（令牌被撤销、会话过期、账号已退出）：在 Gateway 设置中重新连接。",
+        "GATEWAY_SEND_FAILED": "过去 24 小时内有消息未能发送到聊天应用。",
+        "PROVIDER_RUN_FAILED": "使用此提供商的最近一次回复失败（密钥、额度或服务故障）：检查提供商设置。",
+        "MACHINE_OFFLINE": "这台机器不再响应（关机、休眠或离线）。",
+        "DATABASE_UNREACHABLE": "数据库没有响应。"
+      }
     }
   },
   "tools": {
@@ -546,7 +557,8 @@
       "network": "聊天应用：telegram、discord 或 slack",
       "name": "连接的简短名称（例如“Leo 的 Telegram”）",
       "reason": "原因，一句话"
-    }
+    },
+    "diagnose": "当人类询问为什么某样东西不工作时，读取 felis 的状态（Gateway、提供商、传感器、工具、实例）。只读：用简单的话解释原因并提出步骤，由人类修复。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",

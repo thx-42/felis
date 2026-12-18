@@ -5,6 +5,7 @@ export type AgentAction =
   | "idle_review.propose"
   | "mcp.propose"
   | "gateway.propose"
+  | "health.read"
   | "project.propose"
   | "ui.show"
   | "place.show"

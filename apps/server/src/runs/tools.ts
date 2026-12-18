@@ -20,6 +20,10 @@ import {
   goalToolNames,
   goalToolSpecs,
 } from "../goals/goal-tool-input.ts";
+import {
+  diagnoseToolName,
+  diagnoseToolSpecs,
+} from "../health/diagnose-tool.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import {
   libraryToolNames,
@@ -69,12 +73,14 @@ import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
 import { projectToolSpecs } from "./project-inputs.ts";
 import { showUiInputs } from "./show-ui.ts";
+import type { ToolsOf } from "./tools-of.ts";
 
 /** Ours are validated with zod; a server's tools keep its own JSON Schema. */
 export type ToolSpec = { description: string; inputSchema: z.ZodType | Schema };
 
 export { cardFromCall, isCardTool } from "./card-build.ts";
 export { computerSpecs } from "./computer-specs.ts";
+export type { ToolsOf };
 export { askUserInput };
 
 /** No `execute`: a call only becomes a card for the human to answer. */
@@ -166,28 +172,6 @@ const proposeIdleReviewByLocale = perLocale((locale: Locale) => ({
   },
 }));
 
-export type ToolsOf = {
-  header: AgentHeader;
-  computersOnline: boolean;
-  locale: Locale;
-  /** The tools of the agent's MCP servers that it may be offered. */
-  mcp?: McpRunTool[] | undefined;
-  /** A workflow node without its tools gets none at all (D-090). */
-  toolsOff?: boolean | undefined;
-  /** The agent has a right on at least one project of the workspace (D-141). */
-  projects?: boolean | undefined;
-  /** Projects can run here (a spawner): the agent may propose one. */
-  spawner?: boolean | undefined;
-  mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
-  goal?: boolean | undefined; // the run is a turn of a goal (D-232)
-  inReview?: boolean | undefined; // hidden heartbeat / idle-review thread
-  manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
-  /** The thread is a Gateway chat: no cards, handover, Mac or vault tools. */
-  gateway?: boolean | undefined;
-  /** A personal agent's private talk with its human: no library there. */
-  privateDm?: boolean | undefined;
-};
-
 /** The tools an agent gets: its computer's only when it has one. */
 export function toolsFor({
   header,
@@ -203,6 +187,7 @@ export function toolsFor({
   manages,
   gateway,
   privateDm,
+  diagnose,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -239,6 +224,7 @@ export function toolsFor({
     ...memoryToolSpecs(locale),
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
+    ...(diagnose ? diagnoseToolSpecs(locale) : {}),
     ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...(privateDm ? {} : peopleToolSpecs(locale)),
     ...boardToolSpecs(locale),
@@ -274,6 +260,7 @@ export function runsInLoop(name: string): boolean {
     ...memoryToolNames,
     ...webToolNames,
     secretToolName,
+    diagnoseToolName,
     ...libraryToolNames,
     ...peopleToolNames,
     ...boardToolNames,
