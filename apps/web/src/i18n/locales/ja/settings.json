@@ -6,7 +6,8 @@
       "light": "ライト",
       "dark": "ダーク"
     },
-    "language": "言語"
+    "language": "言語",
+    "themeLabel": "テーマ"
   },
   "notifications": {
     "title": "通知",
@@ -35,7 +36,8 @@
       "taken": "@{{handle}}はすでに使用されています。",
       "changed": "以前のメッセージで、あなたへの@メンションは古い@のままになります。"
     },
-    "invalid": "保存する前にニックネームとハンドルを確認してください。"
+    "invalid": "保存する前にニックネームとハンドルを確認してください。",
+    "editCat": "うちの猫を編集"
   },
   "cat": {
     "title": "うちの猫",
@@ -90,13 +92,16 @@
       "remove": "削除",
       "creating": "作成中…",
       "add": "passkeyを追加",
-      "hint": "任意：パスワードのあとに、passkeyでサインインを確認します。"
+      "hint": "任意：パスワードのあとに、passkeyでサインインを確認します。",
+      "cardHint": "任意、パスワードのあと",
+      "count_one": "{{count}}件のpasskey",
+      "count_other": "{{count}}件のpasskey"
     },
     "sessions": {
       "title": "開いているセッション",
       "loadFailed": "セッションを読み込めませんでした。",
       "revokeFailed": "セッションを閉じられませんでした。もう一度お試しください。",
-      "current": "このセッション",
+      "current": "このデバイス",
       "close": "閉じる"
     }
   },
@@ -106,11 +111,13 @@
     "changed": "パスワードを変更しました。他のセッションは閉じられました。",
     "change": "パスワードを変更",
     "accountLoadFailed": "アカウントの状態を読み込めませんでした。",
-    "changeFailed": "パスワードは変更されませんでした。"
+    "changeFailed": "パスワードは変更されませんでした。",
+    "active": "有効"
   },
   "twoFactor": {
-    "title": "二要素認証（TOTP）",
+    "title": "二要素認証",
     "enabled": "有効",
+    "disabled": "無効",
     "disable": "二要素認証を無効にする",
     "enable": "二要素認証を設定する",
     "enroll": {

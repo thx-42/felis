@@ -6,7 +6,8 @@
       "light": "Hell",
       "dark": "Dunkel"
     },
-    "language": "Sprache"
+    "language": "Sprache",
+    "themeLabel": "Farbschema"
   },
   "notifications": {
     "title": "Benachrichtigungen",
@@ -35,7 +36,8 @@
       "taken": "@{{handle}} ist bereits vergeben.",
       "changed": "Ältere Nachrichten, die dich erwähnen, behalten das alte @."
     },
-    "invalid": "Prüfe deinen Nickname und dein Handle, bevor du speicherst."
+    "invalid": "Prüfe deinen Nickname und dein Handle, bevor du speicherst.",
+    "editCat": "Meine Katze bearbeiten"
   },
   "cat": {
     "title": "Meine Katze",
@@ -90,13 +92,16 @@
       "remove": "Löschen",
       "creating": "Wird erstellt…",
       "add": "Passkey hinzufügen",
-      "hint": "Optional: Ein Passkey bestätigt deine Anmeldung nach dem Passwort."
+      "hint": "Optional: Ein Passkey bestätigt deine Anmeldung nach dem Passwort.",
+      "cardHint": "Optional, nach dem Passwort",
+      "count_one": "{{count}} Passkey",
+      "count_other": "{{count}} Passkeys"
     },
     "sessions": {
       "title": "Offene Sitzungen",
       "loadFailed": "Deine Sitzungen konnten nicht geladen werden.",
       "revokeFailed": "Die Sitzung konnte nicht geschlossen werden. Versuche es erneut.",
-      "current": "diese Sitzung",
+      "current": "dieses Gerät",
       "close": "Schließen"
     }
   },
@@ -106,11 +111,13 @@
     "changed": "Passwort geändert. Andere Sitzungen wurden geschlossen.",
     "change": "Passwort ändern",
     "accountLoadFailed": "Der Status des Kontos konnte nicht geladen werden.",
-    "changeFailed": "Das Passwort wurde nicht geändert."
+    "changeFailed": "Das Passwort wurde nicht geändert.",
+    "active": "Aktiv"
   },
   "twoFactor": {
-    "title": "Zwei-Faktor-Authentifizierung (TOTP)",
-    "enabled": "aktiviert",
+    "title": "Zwei-Faktor-Authentifizierung",
+    "enabled": "Aktiviert",
+    "disabled": "Deaktiviert",
     "disable": "Zwei-Faktor-Authentifizierung deaktivieren",
     "enable": "Zwei-Faktor-Authentifizierung einrichten",
     "enroll": {

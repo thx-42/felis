@@ -6,7 +6,8 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "language": "Language"
+    "language": "Language",
+    "themeLabel": "Theme"
   },
   "notifications": {
     "title": "Notifications",
@@ -35,7 +36,8 @@
       "taken": "@{{handle}} is already taken.",
       "changed": "Older messages mentioning you keep the old @."
     },
-    "invalid": "Check your nickname and handle before saving."
+    "invalid": "Check your nickname and handle before saving.",
+    "editCat": "Edit my cat"
   },
   "cat": {
     "title": "My cat",
@@ -90,13 +92,16 @@
       "remove": "Delete",
       "creating": "Creating…",
       "add": "Add a passkey",
-      "hint": "Optional: a passkey confirms your sign-in after the password."
+      "hint": "Optional: a passkey confirms your sign-in after the password.",
+      "cardHint": "Optional, after your password",
+      "count_one": "{{count}} passkey",
+      "count_other": "{{count}} passkeys"
     },
     "sessions": {
       "title": "Open sessions",
       "loadFailed": "Could not load your sessions.",
       "revokeFailed": "Could not close the session. Try again.",
-      "current": "this session",
+      "current": "this device",
       "close": "Close"
     }
   },
@@ -106,11 +111,13 @@
     "changed": "Password changed. Other sessions are closed.",
     "change": "Change password",
     "accountLoadFailed": "Could not load the account state.",
-    "changeFailed": "The password was not changed."
+    "changeFailed": "The password was not changed.",
+    "active": "Active"
   },
   "twoFactor": {
-    "title": "Two-factor authentication (TOTP)",
-    "enabled": "enabled",
+    "title": "Two-factor authentication",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
     "disable": "Disable two-factor authentication",
     "enable": "Set up two-factor authentication",
     "enroll": {

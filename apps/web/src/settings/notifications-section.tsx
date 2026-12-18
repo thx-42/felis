@@ -7,8 +7,11 @@ import {
   enablePush,
   pushSupported,
 } from "../push/push-device.ts";
+import { LineIcon } from "../ui/line-icon.tsx";
 import { errorText } from "./errors.ts";
-import { Section } from "./section.tsx";
+import { GroupHead } from "./kit.tsx";
+
+const bellIcon = "M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4";
 
 function currentPermission(): NotificationPermission {
   return typeof Notification === "undefined"
@@ -68,11 +71,13 @@ export function NotificationsSection() {
   const supported = pushSupported();
   const { subscribed, pending, permission, error, toggle } = usePushToggle();
   return (
-    <Section title={t("notifications.title")}>
-      <div className="card flex flex-col gap-2 p-1.5">
+    <section className="flex flex-col">
+      <GroupHead title={t("notifications.title")} />
+      <div className="card card-pad flex flex-col gap-2.5">
         {supported ? (
-          <label className="row min-h-14 cursor-pointer">
-            <span className="flex-1 font-medium">
+          <label className="flex cursor-pointer items-center gap-3">
+            <LineIcon d={bellIcon} className="size-5 flex-none text-ink-2" />
+            <span className="flex-1 text-sm font-medium">
               {t("notifications.messages")}
             </span>
             <input
@@ -93,17 +98,23 @@ export function NotificationsSection() {
             />
           </label>
         ) : (
-          <p className="t3 p-2.5 text-sm">{t("notifications.unsupported")}</p>
+          <p className="t3 flex items-start gap-3 text-sm">
+            <LineIcon
+              d={bellIcon}
+              className="mt-0.5 size-5 flex-none text-ink-3"
+            />
+            <span>{t("notifications.unsupported")}</span>
+          </p>
         )}
         {supported && permission === "denied" ? (
-          <p className="t3 px-2.5 pb-2 text-sm">{t("notifications.blocked")}</p>
+          <p className="t3 text-sm">{t("notifications.blocked")}</p>
         ) : null}
         {error === undefined ? null : (
-          <p role="alert" className="px-2.5 pb-2 text-sm text-danger">
+          <p role="alert" className="text-sm text-danger">
             {error}
           </p>
         )}
       </div>
-    </Section>
+    </section>
   );
 }

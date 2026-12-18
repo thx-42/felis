@@ -6,7 +6,8 @@
       "light": "Clair",
       "dark": "Sombre"
     },
-    "language": "Langue"
+    "language": "Langue",
+    "themeLabel": "Thème"
   },
   "notifications": {
     "title": "Notifications",
@@ -35,7 +36,8 @@
       "taken": "@{{handle}} est déjà pris.",
       "changed": "Les anciens messages qui te mentionnent gardent l’ancien @."
     },
-    "invalid": "Vérifie le pseudo et le handle avant d’enregistrer."
+    "invalid": "Vérifie le pseudo et le handle avant d’enregistrer.",
+    "editCat": "Modifier mon chat"
   },
   "cat": {
     "title": "Mon chat",
@@ -90,13 +92,17 @@
       "remove": "Supprimer",
       "creating": "Création…",
       "add": "Ajouter une passkey",
-      "hint": "Facultative : une passkey confirme ta connexion après le mot de passe."
+      "hint": "Facultative : une passkey confirme ta connexion après le mot de passe.",
+      "cardHint": "Facultative, après le mot de passe",
+      "count_one": "{{count}} passkey",
+      "count_many": "{{count}} passkeys",
+      "count_other": "{{count}} passkeys"
     },
     "sessions": {
       "title": "Sessions ouvertes",
       "loadFailed": "Les sessions n’ont pas pu être chargées.",
       "revokeFailed": "La session n’a pas pu être fermée. Réessaie.",
-      "current": "cette session",
+      "current": "cet appareil",
       "close": "Fermer"
     }
   },
@@ -106,11 +112,13 @@
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
     "change": "Changer le mot de passe",
     "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
-    "changeFailed": "Le mot de passe n’a pas été changé."
+    "changeFailed": "Le mot de passe n’a pas été changé.",
+    "active": "Actif"
   },
   "twoFactor": {
-    "title": "Double authentification (TOTP)",
-    "enabled": "activée",
+    "title": "Double authentification",
+    "enabled": "Activée",
+    "disabled": "Désactivée",
     "disable": "Désactiver la double authentification",
     "enable": "Configurer la double authentification",
     "enroll": {

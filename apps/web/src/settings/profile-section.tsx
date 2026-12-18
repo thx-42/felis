@@ -1,17 +1,19 @@
 import { type Profile, profileSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
-import { type ChangeEvent, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
-import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { api } from "../lib/api.ts";
+import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
-import { Button } from "../ui/button.tsx";
-import { Card, CardTitle } from "../ui/card.tsx";
+import { Card } from "../ui/card.tsx";
 import { AvatarCropDialog } from "./avatar-crop-dialog.tsx";
 import type { CropRect } from "./crop.ts";
 import { errorText } from "./errors.ts";
+import { SetCard } from "./kit.tsx";
 import { type ProfileDraft, ProfileFields } from "./profile-form.tsx";
+import { ProfileHeader } from "./profile-header.tsx";
 import { useProfileSaved } from "./profile-saved.ts";
 import { uploadAvatar } from "./upload-avatar.ts";
 import { uploadBanner } from "./upload-banner.ts";
@@ -45,121 +47,40 @@ function useBanner() {
   return { upload, remove };
 }
 
-function Avatar({
-  profile,
-  onFile,
-  onRemove,
-  busy,
-  error,
-}: {
-  profile: Profile;
-  onFile: (file: File) => void;
-  onRemove: () => void;
-  busy: boolean;
-  error: string | undefined;
-}) {
+function ChatCard({ profile }: { profile: Profile }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex items-center gap-3">
-      {profile.avatarUrl === null ? (
+    <article className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-lg border border-line bg-surface px-[18px] pt-6 pb-[18px] text-center">
+      <span
+        aria-hidden="true"
+        className="fade fade-corner o-25 pointer-events-none"
+        style={{ "--fade": "var(--accent)" } as CSSProperties}
+      />
+      <span className="eyebrow relative">{t("account.chatLink")}</span>
+      <span className="relative grid size-[120px] place-items-center overflow-hidden rounded-[30px] bg-raised">
         <CatAvatar
           seed={profile.handle}
           kind="human"
-          size={64}
+          size={108}
           appearance={profile.appearance}
         />
-      ) : (
-        <img
-          src={profile.avatarUrl}
-          alt={t("profile.avatarAlt", { name: profile.displayName })}
-          width={64}
-          height={64}
-          className="size-16 rounded-full border border-line-2 object-cover"
-        />
-      )}
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="btn btn-sm cursor-pointer">
-          {t("profile.choosePhoto")}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            disabled={busy}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              const file = event.target.files?.[0];
-              if (file) onFile(file);
-              event.target.value = "";
-            }}
-          />
-        </label>
-        {profile.avatarUrl === null ? null : (
-          <Button variant="ghost" size="sm" disabled={busy} onClick={onRemove}>
-            {t("profile.removePhoto")}
-          </Button>
-        )}
-        {error === undefined ? null : (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function Banner({
-  profile,
-  onFile,
-  onRemove,
-  busy,
-  error,
-}: {
-  profile: Profile;
-  onFile: (file: File) => void;
-  onRemove: () => void;
-  busy: boolean;
-  error: string | undefined;
-}) {
-  const { t } = useTranslation("settings");
-  return (
-    <div className="flex flex-col gap-2">
-      <ProfileBanner
-        url={profile.bannerUrl}
-        hue={profile.appearance?.hue}
-        className="h-40 rounded-xl border"
-      />
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="btn btn-sm cursor-pointer">
-          {t("profile.chooseBanner")}
-          <input
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            className="sr-only"
-            disabled={busy}
-            onChange={(event: ChangeEvent<HTMLInputElement>) => {
-              const file = event.target.files?.[0];
-              if (file) onFile(file);
-              event.target.value = "";
-            }}
-          />
-        </label>
-        {profile.bannerUrl === null ? null : (
-          <Button variant="ghost" size="sm" disabled={busy} onClick={onRemove}>
-            {t("profile.removeBanner")}
-          </Button>
-        )}
-      </div>
-      {error === undefined ? null : (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
-    </div>
+      </span>
+      <span className="t3 relative max-w-[280px] text-[13px]">
+        {t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
+      </span>
+      <Link
+        to="/settings"
+        search={{ section: "chat" }}
+        replace
+        className="btn btn-sm relative"
+      >
+        {t("profile.editCat")}
+      </Link>
+    </article>
   );
 }
 
 export function ProfileSection({ draft }: { draft: ProfileDraft }) {
-  const { t } = useTranslation("settings");
   const me = useMe();
   const { upload, remove } = useAvatar();
   const banner = useBanner();
@@ -191,43 +112,44 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
   }
 
   return (
-    <Card className="flex flex-col gap-4">
-      <CardTitle>{t("profile.title")}</CardTitle>
-      <Banner
+    <div className="flex flex-col gap-7">
+      <ProfileHeader
         profile={profile}
-        busy={banner.upload.isPending || banner.remove.isPending}
-        error={
-          banner.upload.isError
-            ? errorText(banner.upload.error)
-            : banner.remove.isError
-              ? errorText(banner.remove.error)
-              : undefined
-        }
-        onFile={(file) => banner.upload.mutate(file)}
-        onRemove={() => banner.remove.mutate()}
-      />
-      <Avatar
-        profile={profile}
-        busy={upload.isPending || remove.isPending}
-        error={
+        photoBusy={upload.isPending || remove.isPending}
+        bannerBusy={banner.upload.isPending || banner.remove.isPending}
+        photoError={
           upload.isError
             ? errorText(upload.error)
             : remove.isError
               ? errorText(remove.error)
               : undefined
         }
-        onFile={(file) => {
+        bannerError={
+          banner.upload.isError
+            ? errorText(banner.upload.error)
+            : banner.remove.isError
+              ? errorText(banner.remove.error)
+              : undefined
+        }
+        onPhoto={(file) => {
           setNotice(undefined);
           setPending(file);
         }}
-        onRemove={() => remove.mutate()}
+        onBanner={(file) => banner.upload.mutate(file)}
+        onRemovePhoto={() => remove.mutate()}
+        onRemoveBanner={() => banner.remove.mutate()}
       />
-      <ProfileFields draft={draft} />
-      {notice === undefined ? null : (
-        <p role="status" className="text-sm text-ink-3">
-          {notice}
-        </p>
-      )}
+      <div className={columnsClass}>
+        <SetCard className="gap-4 p-5">
+          <ProfileFields draft={draft} />
+          {notice === undefined ? null : (
+            <p role="status" className="text-sm text-ink-3">
+              {notice}
+            </p>
+          )}
+        </SetCard>
+        <ChatCard profile={profile} />
+      </div>
       {pending === undefined ? null : (
         <AvatarCropDialog
           file={pending}
@@ -235,6 +157,6 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
           onCancel={() => setPending(undefined)}
         />
       )}
-    </Card>
+    </div>
   );
 }

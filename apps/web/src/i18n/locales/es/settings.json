@@ -6,7 +6,8 @@
       "light": "Claro",
       "dark": "Oscuro"
     },
-    "language": "Idioma"
+    "language": "Idioma",
+    "themeLabel": "Tema"
   },
   "notifications": {
     "title": "Notificaciones",
@@ -35,7 +36,8 @@
       "taken": "@{{handle}} ya está en uso.",
       "changed": "Los mensajes anteriores que te mencionan conservan el @ antiguo."
     },
-    "invalid": "Revisa tu apodo y usuario antes de guardar."
+    "invalid": "Revisa tu apodo y usuario antes de guardar.",
+    "editCat": "Editar mi gato"
   },
   "cat": {
     "title": "Mi gato",
@@ -90,13 +92,17 @@
       "remove": "Eliminar",
       "creating": "Creando…",
       "add": "Añadir una passkey",
-      "hint": "Opcional: una passkey confirma tu inicio de sesión después de la contraseña."
+      "hint": "Opcional: una passkey confirma tu inicio de sesión después de la contraseña.",
+      "cardHint": "Opcional, después de la contraseña",
+      "count_one": "{{count}} passkey",
+      "count_many": "{{count}} passkeys",
+      "count_other": "{{count}} passkeys"
     },
     "sessions": {
       "title": "Sesiones abiertas",
       "loadFailed": "No se pudieron cargar tus sesiones.",
       "revokeFailed": "No se pudo cerrar la sesión. Inténtalo de nuevo.",
-      "current": "esta sesión",
+      "current": "este dispositivo",
       "close": "Cerrar"
     }
   },
@@ -106,11 +112,13 @@
     "changed": "Contraseña cambiada. Se han cerrado las demás sesiones.",
     "change": "Cambiar contraseña",
     "accountLoadFailed": "No se pudo cargar el estado de la cuenta.",
-    "changeFailed": "No se pudo cambiar la contraseña."
+    "changeFailed": "No se pudo cambiar la contraseña.",
+    "active": "Activo"
   },
   "twoFactor": {
-    "title": "Autenticación en dos pasos (TOTP)",
-    "enabled": "activada",
+    "title": "Autenticación en dos pasos",
+    "enabled": "Activada",
+    "disabled": "Desactivada",
     "disable": "Desactivar la autenticación de dos factores",
     "enable": "Configurar la autenticación de dos factores",
     "enroll": {
