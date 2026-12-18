@@ -5,6 +5,7 @@ import {
   type SidebarMember,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../../avatar/member-avatar.tsx";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../../ui/button.tsx";
 import { LineIcon } from "../../ui/line-icon.tsx";
@@ -58,6 +59,7 @@ export function IdentityFields({
           options={agents.map((agent) => ({
             id: agent.id,
             label: agent.displayName,
+            icon: <MemberAvatar member={agent} size={22} />,
           }))}
           onChange={setAgentId}
         />

@@ -237,7 +237,7 @@ export function StepList({
               {step.title}
             </h3>
             {now ? (
-              <div className="flex flex-col gap-3 pt-1 pb-2 text-sm">
+              <div className="col-start-2 flex min-w-0 flex-col gap-3 pt-1 pb-2 text-sm">
                 {step.content}
               </div>
             ) : null}

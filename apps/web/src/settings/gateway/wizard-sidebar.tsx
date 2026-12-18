@@ -4,6 +4,7 @@ import type {
   SidebarMember,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../../avatar/member-avatar.tsx";
 import { Input } from "../../ui/input.tsx";
 import { LineIcon } from "../../ui/line-icon.tsx";
 import { Select } from "../../ui/select.tsx";
@@ -95,6 +96,7 @@ export function WizardSidebar({
                 options={agents.map((agent) => ({
                   id: agent.id,
                   label: agent.displayName,
+                  icon: <MemberAvatar member={agent} size={22} />,
                 }))}
                 onChange={(agentMemberId) => patch({ agentMemberId })}
               />
