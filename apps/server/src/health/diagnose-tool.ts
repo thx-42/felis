@@ -6,6 +6,7 @@ import { isWorkspaceManager } from "../gateway/store-overview.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isInstanceAdmin } from "../machines/admin.ts";
+import { hostDeviceId } from "../machines/host-device.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { healthReport } from "./report.ts";
 
@@ -28,6 +29,7 @@ type Where = {
   agentMemberId: string;
   runId: string;
   threadId: string;
+  hostLinkFile?: string | undefined;
 };
 
 /**
@@ -51,6 +53,7 @@ const knownCodes = new Set([
   "GATEWAY_SEND_FAILED",
   "PROVIDER_RUN_FAILED",
   "MACHINE_OFFLINE",
+  "DOCKER_OFFLINE",
   "DATABASE_UNREACHABLE",
 ]);
 
@@ -79,7 +82,9 @@ function line(item: HealthItem, locale: Locale): string {
 }
 
 /** The state of everything the agent's owner may repair, problems first. */
-export function diagnoseTool(where: Where): { text: string; failed: boolean } {
+export async function diagnoseTool(
+  where: Where,
+): Promise<{ text: string; failed: boolean }> {
   const { db } = where;
   const locale = workspaceLocale(db, where.workspaceId);
   const self = {
@@ -93,7 +98,13 @@ export function diagnoseTool(where: Where): { text: string; failed: boolean } {
       failed: true,
     };
   }
-  const report = healthReport(db, where.workspaceId, owner);
+  const report = healthReport(
+    db,
+    where.workspaceId,
+    owner,
+    Date.now(),
+    await hostDeviceId(where.hostLinkFile),
+  );
   const rank = { err: 0, warn: 1, off: 2, ok: 3 };
   const items = [...report.items].sort(
     (left, right) => rank[left.status] - rank[right.status],

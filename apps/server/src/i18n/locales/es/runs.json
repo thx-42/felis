@@ -285,6 +285,7 @@
         "GATEWAY_SEND_FAILED": "algunos mensajes no pudieron enviarse a la mensajería en las últimas 24 h.",
         "PROVIDER_RUN_FAILED": "la última respuesta con este proveedor falló (clave, créditos o servicio caído): revisar los ajustes de Proveedores.",
         "MACHINE_OFFLINE": "esta máquina ya no responde (apagada, en reposo o sin red).",
+        "DOCKER_OFFLINE": "Docker no responde en este Mac: los proyectos aislados no pueden arrancar (abrir Docker Desktop).",
         "DATABASE_UNREACHABLE": "la base de datos no responde."
       }
     }

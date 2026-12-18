@@ -2,6 +2,9 @@
   "local": {
     "name": "Ce serveur"
   },
+  "host": {
+    "name": "Ce Mac"
+  },
   "install": {
     "system": "Système",
     "linger": "Session permanente",

@@ -21,6 +21,8 @@ export function healthReport(
   workspaceId: string,
   userId: string,
   now: number = Date.now(),
+  /** On the Mac app, the Mac felis runs on (D-289). */
+  hostDeviceId: string | null = null,
 ): HealthReport {
   const workspaceManager = isWorkspaceManager(db, workspaceId, userId);
   const instanceAdmin = isInstanceAdmin(db, userId);
@@ -28,7 +30,7 @@ export function healthReport(
     throw new AppError("FORBIDDEN", "api:errors.roleRightMissing");
   }
   const items: HealthItem[] = [];
-  if (instanceAdmin) items.push(...instanceItems(db));
+  if (instanceAdmin) items.push(...instanceItems(db, hostDeviceId));
   if (workspaceManager) {
     items.push(
       ...providerItems(db, workspaceId, now),

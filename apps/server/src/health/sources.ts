@@ -1,11 +1,15 @@
 import type { HealthItem } from "@felis/shared";
 import { asc, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { machine, mcpServer, provider, run, sensor } from "../db/schema.ts";
+import { mcpServer, provider, run, sensor } from "../db/schema.ts";
+import { machineHealth } from "./machine-source.ts";
 
 const DAY_MS = 86_400_000;
 
-function instanceHealth(db: Database): HealthItem[] {
+function instanceHealth(
+  db: Database,
+  hostDeviceId: string | null,
+): HealthItem[] {
   return [
     {
       id: "instance:server",
@@ -19,7 +23,7 @@ function instanceHealth(db: Database): HealthItem[] {
       recent: [],
     },
     databaseHealth(db),
-    ...machineHealth(db),
+    ...machineHealth(db, hostDeviceId),
   ];
 }
 
@@ -44,34 +48,6 @@ function databaseHealth(db: Database): HealthItem {
     facts: [],
     recent: [],
   };
-}
-
-function machineHealth(db: Database): HealthItem[] {
-  const rows = db
-    .select({
-      id: machine.id,
-      name: machine.name,
-      state: machine.state,
-      updatedAt: machine.updatedAt,
-    })
-    .from(machine)
-    .orderBy(asc(machine.name), asc(machine.id))
-    .all();
-  return rows.map((row): HealthItem => {
-    const status =
-      row.state === "online" ? "ok" : row.state === "asleep" ? "off" : "warn";
-    return {
-      id: `machine:${row.id}`,
-      group: "instance",
-      kind: "machine",
-      name: row.name,
-      status,
-      code: row.state === "offline" ? "MACHINE_OFFLINE" : null,
-      since: row.updatedAt.getTime(),
-      facts: [],
-      recent: [],
-    };
-  });
 }
 
 function latestRun(db: Database, providerId: string) {
@@ -162,8 +138,11 @@ function toolHealth(db: Database, workspaceId: string): HealthItem[] {
   );
 }
 
-export function instanceItems(db: Database): HealthItem[] {
-  return instanceHealth(db);
+export function instanceItems(
+  db: Database,
+  hostDeviceId: string | null,
+): HealthItem[] {
+  return instanceHealth(db, hostDeviceId);
 }
 
 export function providerItems(

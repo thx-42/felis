@@ -174,6 +174,7 @@ try {
     projects: projectAgents,
     codex,
     dataDir,
+    hostLinkFile: env.hostLinkFile,
   });
   const started = startGateway({ db, vault, logger, dataDir, origin, runs });
   hooks.attach(started);
@@ -220,9 +221,8 @@ try {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
   watchAbandoned(db, runs, logger);
-  if (!setup.isInstalled()) {
+  if (!setup.isInstalled())
     await announceSetup(db, origin, env.setupTokenFile, logger);
-  }
   updates.start();
   void started.start().catch((error) => {
     logger.warn({ err: error }, "Gateway startup failed");

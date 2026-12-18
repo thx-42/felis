@@ -116,6 +116,10 @@
       "short": "Der Computer antwortet nicht.",
       "text": "Felis erreicht diesen Computer nicht mehr. Prüfe, ob er an ist und die felis-App darauf offen ist."
     },
+    "DOCKER_OFFLINE": {
+      "short": "Docker antwortet nicht.",
+      "text": "Die isolierten Projekte dieses Macs laufen in Docker Desktop, das nicht mehr antwortet. Öffne Docker Desktop; deine Ordner funktionieren weiterhin."
+    },
     "DATABASE_UNREACHABLE": {
       "short": "Die Datenbank antwortet nicht.",
       "text": "Felis kann seine Datenbank nicht mehr lesen. Prüfe den Speicherplatz und die Rechte des Datenordners und starte felis neu."

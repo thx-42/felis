@@ -285,6 +285,7 @@
         "GATEWAY_SEND_FAILED": "过去 24 小时内有消息未能发送到聊天应用。",
         "PROVIDER_RUN_FAILED": "使用此提供商的最近一次回复失败（密钥、额度或服务故障）：检查提供商设置。",
         "MACHINE_OFFLINE": "这台机器不再响应（关机、休眠或离线）。",
+        "DOCKER_OFFLINE": "这台 Mac 上的 Docker 没有响应：隔离项目无法启动（打开 Docker Desktop）。",
         "DATABASE_UNREACHABLE": "数据库没有响应。"
       }
     }

@@ -285,6 +285,7 @@
         "GATEWAY_SEND_FAILED": "この 24 時間にメッセージアプリへ送れなかったメッセージがある。",
         "PROVIDER_RUN_FAILED": "このプロバイダーでの直近の応答が失敗した（キー、クレジット、またはサービス障害）：プロバイダー設定を確認する。",
         "MACHINE_OFFLINE": "このマシンが応答しない（電源オフ、スリープ、またはオフライン）。",
+        "DOCKER_OFFLINE": "この Mac で Docker が応答しない：隔離されたプロジェクトを起動できない（Docker Desktop を開く）。",
         "DATABASE_UNREACHABLE": "データベースが応答しない。"
       }
     }

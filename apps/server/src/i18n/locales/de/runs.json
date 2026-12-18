@@ -285,6 +285,7 @@
         "GATEWAY_SEND_FAILED": "einige Nachrichten konnten in den letzten 24 Std. nicht an den Messenger gesendet werden.",
         "PROVIDER_RUN_FAILED": "die letzte Antwort mit diesem Anbieter ist fehlgeschlagen (Schlüssel, Guthaben oder Dienst gestört): Anbieter-Einstellungen prüfen.",
         "MACHINE_OFFLINE": "diese Maschine antwortet nicht mehr (aus, im Ruhezustand oder offline).",
+        "DOCKER_OFFLINE": "Docker antwortet auf diesem Mac nicht: isolierte Projekte können nicht starten (Docker Desktop öffnen).",
         "DATABASE_UNREACHABLE": "die Datenbank antwortet nicht."
       }
     }

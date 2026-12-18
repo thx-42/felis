@@ -80,7 +80,7 @@ function brokenConnection(scene: Scene) {
 test("the owner's personal agent reads the broken connection, without its raw error", async () => {
   const scene = await createScene();
   brokenConnection(scene);
-  const result = diagnoseTool(personalRun(scene, scene.ids.ownerUserId));
+  const result = await diagnoseTool(personalRun(scene, scene.ids.ownerUserId));
   expect(result.failed).toBe(false);
   expect(result.text).toContain("WhatsApp · Maison");
   expect(result.text).toContain(
@@ -92,7 +92,7 @@ test("the owner's personal agent reads the broken connection, without its raw er
 test("a personal agent whose owner cannot repair felis reads nothing", async () => {
   const scene = await createScene();
   brokenConnection(scene);
-  const result = diagnoseTool(personalRun(scene, scene.ids.leaUserId));
+  const result = await diagnoseTool(personalRun(scene, scene.ids.leaUserId));
   expect(result.failed).toBe(true);
   expect(result.text).not.toContain("WhatsApp");
 });

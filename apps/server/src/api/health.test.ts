@@ -1,7 +1,10 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { healthReportSchema, workspaceSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { gatewayConnection, sensor } from "../db/schema.ts";
+import { gatewayConnection, machine, sensor } from "../db/schema.ts";
 import { addMember, workspaceWithAgent } from "./gateway-testing.ts";
 import { createSignedInApp } from "./testing.ts";
 
@@ -110,4 +113,47 @@ test("a workspace manager who is not instance admin gets no instance group", asy
   expect(response.status).toBe(200);
   const report = healthReportSchema.parse(await response.json());
   expect(report.items.some((item) => item.group === "instance")).toBe(false);
+});
+
+test("on the Mac app, this server's Docker and the Mac are one line that warns when Docker stops", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "felis-host-"));
+  const linkFile = join(dir, "link.json");
+  await writeFile(linkFile, JSON.stringify({ machineId: "mac-1" }));
+  server = await createSignedInApp({ hostLinkFile: linkFile });
+  try {
+    const { ws } = await workspaceWithAgent(server);
+    const at = new Date("2026-12-18T10:00:00Z");
+    const row = { updatedAt: at, createdAt: at };
+    server.db
+      .insert(machine)
+      .values([
+        {
+          id: "local",
+          name: "Ce serveur",
+          kind: "local",
+          state: "offline",
+          ...row,
+        },
+        {
+          id: "mac-1",
+          name: "Teos-MacBook-Air",
+          kind: "device",
+          state: "online",
+          ...row,
+        },
+      ])
+      .run();
+    const { report } = await adminReport(ws);
+    const machines = report.items.filter((item) => item.kind === "machine");
+    expect(machines).toMatchObject([
+      {
+        id: "machine:mac-1",
+        name: "Ce Mac",
+        status: "warn",
+        code: "DOCKER_OFFLINE",
+      },
+    ]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

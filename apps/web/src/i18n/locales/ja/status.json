@@ -116,6 +116,10 @@
       "short": "コンピューターが応答しません。",
       "text": "felis がこのコンピューターに接続できなくなりました。電源が入っていて felis アプリが開いているか確認してください。"
     },
+    "DOCKER_OFFLINE": {
+      "short": "Docker が応答しません。",
+      "text": "この Mac の隔離されたプロジェクトは Docker Desktop で動きますが、応答がありません。Docker Desktop を開いてください。フォルダーはそのまま使えます。"
+    },
     "DATABASE_UNREACHABLE": {
       "short": "データベースが応答しません。",
       "text": "felis がデータベースを読めなくなりました。ディスク容量とデータフォルダーの権限を確認してから felis を再起動してください。"
