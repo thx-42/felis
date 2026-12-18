@@ -62,7 +62,8 @@
     "add": "Hinzufügen",
     "empty": "Noch kein Computer.",
     "number": "Computer {{number}}",
-    "nobody": "Kein Agent kann ihn nutzen."
+    "nobody": "Kein Agent kann ihn nutzen.",
+    "addHint": "Ein Desktop und ein Browser für deine Agenten"
   },
   "dialog": {
     "new": "Neuer Computer",

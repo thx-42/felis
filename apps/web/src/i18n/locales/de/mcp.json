@@ -30,6 +30,11 @@
       "catalog": "Katalog",
       "custom": "Eigene",
       "import": "Importieren"
+    },
+    "hints": {
+      "catalog": "Das offizielle MCP-Register",
+      "custom": "Eine Adresse oder ein Befehl",
+      "import": "Aus Claude Desktop, Cursor, VS Code"
     }
   },
   "access": {

@@ -2,11 +2,24 @@ import type { AgentSummary, WorkspaceComputer } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { MiniScreens } from "../computer/mini-screens.tsx";
 import { useSeatControl, useSleepComputer } from "../computer/queries.ts";
-import { computerName } from "../computer/seat-state.ts";
+import { computerName, memoryText } from "../computer/seat-state.ts";
 import { MoonIcon, NappingCat, SeatState } from "../computer/sleeping.tsx";
 import { Button } from "../ui/button.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
 import { PixLoader } from "../ui/pix-loader.tsx";
 import { errorText } from "./errors.ts";
+import { Badge, SetCard } from "./kit.tsx";
+
+const computerIcon = "M5 5h14v10H5zM3 19h18";
+
+/** The face of a computer in an add tile. */
+export function ComputerFace({ size = 32 }: { size?: number }) {
+  return (
+    <Badge color="var(--series-1)" size={size}>
+      <LineIcon d={computerIcon} className="size-4" />
+    </Badge>
+  );
+}
 
 function PowerState({
   computer,
@@ -71,13 +84,30 @@ export function ComputerCard({
   const on = computer.state === "running";
   const error = control.error ?? sleep.error;
   return (
-    <li className="card flex flex-col overflow-hidden">
-      <MiniScreens computer={computer} agents={agents} className="h-[168px]" />
-      <div className="flex flex-1 flex-col gap-3.5 px-[18px] pt-4 pb-[18px]">
+    <SetCard
+      tint={on ? "var(--series-1)" : undefined}
+      className="min-h-0 gap-0 overflow-hidden p-0"
+    >
+      <div className="relative">
+        <MiniScreens
+          computer={computer}
+          agents={agents}
+          className="h-[168px]"
+        />
+      </div>
+      <div className="relative flex flex-1 flex-col gap-3.5 px-[18px] pt-4 pb-[18px]">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="min-w-0 truncate font-semibold text-base">
-            {computerName(computer)}
-          </h3>
+          <span className="flex min-w-0 items-center gap-2.5">
+            <ComputerFace />
+            <span className="flex min-w-0 flex-col">
+              <h3 className="truncate font-semibold text-base">
+                {computerName(computer)}
+              </h3>
+              <span className="t3 text-xs">
+                {t("dialog.memory")} · {memoryText(computer.memoryMb)}
+              </span>
+            </span>
+          </span>
           <PowerState computer={computer} waking={control.isPending} />
         </div>
         {computer.agents.length === 0 ? (
@@ -153,6 +183,6 @@ export function ComputerCard({
           </Button>
         </div>
       </div>
-    </li>
+    </SetCard>
   );
 }

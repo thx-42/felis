@@ -8,10 +8,11 @@ import {
   type UpdateRole,
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
+import { GroupHead, SetCard } from "../settings/kit.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { Select } from "../ui/select.tsx";
 import { icons } from "./icons.ts";
-import { Line, Part, Rows, Switch } from "./parts.tsx";
+import { Line, Switch } from "./parts.tsx";
 import type { People } from "./queries.ts";
 
 type Props = {
@@ -26,8 +27,9 @@ export function RoleRights({ people, role, disabled, onChange }: Props) {
   const { t } = useTranslation("manage");
   const { book, self } = people;
   return (
-    <Part title={t("rights.title")}>
-      <Rows>
+    <section className="flex flex-col">
+      <GroupHead title={t("rights.title")} />
+      <SetCard className="min-h-0 gap-0 divide-y divide-line p-1.5">
         {roleRights
           .filter((right) => !(role.team && right === "agents"))
           .map((right) => (
@@ -55,8 +57,8 @@ export function RoleRights({ people, role, disabled, onChange }: Props) {
               )}
             </Line>
           ))}
-      </Rows>
-    </Part>
+      </SetCard>
+    </section>
   );
 }
 
@@ -66,8 +68,11 @@ const powers = ["create", "update", "delete"] as const;
 function ChiefPowers({ people, role, disabled, onChange }: Props) {
   const { t } = useTranslation("manage");
   return (
-    <Part title={t("chief.may", { name: people.nameOf(role.chiefMemberId) })}>
-      <Rows>
+    <section className="flex flex-col">
+      <GroupHead
+        title={t("chief.may", { name: people.nameOf(role.chiefMemberId) })}
+      />
+      <SetCard className="min-h-0 gap-0 divide-y divide-line p-1.5">
         {powers.map((power) => (
           <Line key={power} name={t(`chief.${power}`)}>
             <Select
@@ -87,9 +92,9 @@ function ChiefPowers({ people, role, disabled, onChange }: Props) {
             />
           </Line>
         ))}
-      </Rows>
-      <p className="text-[13px] text-ink-3">{t("chief.others")}</p>
-    </Part>
+      </SetCard>
+      <p className="mt-2 text-[13px] text-ink-3">{t("chief.others")}</p>
+    </section>
   );
 }
 
@@ -107,8 +112,9 @@ export function RoleTeam(props: Props) {
     : agents.map((id) => ({ id, team: teamOf(book, id) })).find((x) => x.team);
   return (
     <>
-      <Part title={t("team.title")}>
-        <Rows>
+      <section className="flex flex-col">
+        <GroupHead title={t("team.title")} />
+        <SetCard className="min-h-0 gap-0 divide-y divide-line p-1.5">
           <Line
             name={t("team.is")}
             hint={
@@ -142,8 +148,8 @@ export function RoleTeam(props: Props) {
               />
             </Line>
           ) : null}
-        </Rows>
-      </Part>
+        </SetCard>
+      </section>
       {role.team && role.chiefMemberId ? <ChiefPowers {...props} /> : null}
     </>
   );

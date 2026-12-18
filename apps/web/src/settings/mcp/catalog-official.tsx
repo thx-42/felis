@@ -2,10 +2,10 @@ import type { AddOfficial, Official } from "@felis/shared";
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
-import { Card } from "../../ui/card.tsx";
 import { Input } from "../../ui/input.tsx";
 import { ServiceLogo } from "../../ui/service-logo.tsx";
 import { errorText } from "../errors.ts";
+import { SetCard } from "../kit.tsx";
 
 /** One official server, with its add action. */
 export function OfficialCard({
@@ -17,31 +17,35 @@ export function OfficialCard({
 }) {
   const { t } = useTranslation("mcp");
   return (
-    <Card className="flex flex-col justify-between gap-3">
-      <div className="flex flex-col gap-1">
-        <div className="flex items-start justify-between gap-2">
-          <strong className="flex items-center gap-2 text-ink">
-            <ServiceLogo name={official.id} title={official.title} />
-            {official.title}
-          </strong>
-        </div>
-        <small className="text-ink-3">
+    <SetCard className="min-h-0 justify-between gap-3">
+      <div className="relative flex flex-col gap-1">
+        <strong className="flex items-center gap-2 text-ink">
+          <ServiceLogo name={official.id} title={official.title} />
+          {official.title}
+        </strong>
+        <small className="text-xs text-ink-3">
           {t(`catalog.effort.${official.needs}`)}
         </small>
         {official.id === "google" ? (
-          <small className="text-ink-3">{t("catalog.googleServices")}</small>
+          <small className="text-xs text-ink-3">
+            {t("catalog.googleServices")}
+          </small>
         ) : null}
       </div>
       {official.added ? (
-        <span className="text-sm font-medium text-ok">
+        <span className="relative text-sm font-medium text-ok">
           {t("catalog.added")}
         </span>
       ) : (
-        <Button variant="secondary" onClick={() => onAdd(official)}>
+        <Button
+          variant="secondary"
+          className="relative self-start"
+          onClick={() => onAdd(official)}
+        >
           {t("catalog.add")}
         </Button>
       )}
-    </Card>
+    </SetCard>
   );
 }
 

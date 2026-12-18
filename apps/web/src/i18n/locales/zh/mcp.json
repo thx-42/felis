@@ -30,6 +30,11 @@
       "catalog": "目录",
       "custom": "自定义",
       "import": "导入"
+    },
+    "hints": {
+      "catalog": "官方 MCP 注册表",
+      "custom": "一个地址或命令",
+      "import": "来自 Claude Desktop、Cursor、VS Code"
     }
   },
   "access": {

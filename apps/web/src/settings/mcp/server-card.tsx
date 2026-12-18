@@ -3,9 +3,9 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../lib/cn.ts";
 import { Button } from "../../ui/button.tsx";
-import { Card } from "../../ui/card.tsx";
 import { ServiceLogo } from "../../ui/service-logo.tsx";
 import { errorText } from "../errors.ts";
+import { CardTop, SetCard } from "../kit.tsx";
 import { type AccessAgent, withServer } from "./access-grants.ts";
 import { AgentChips } from "./agent-chips.tsx";
 import {
@@ -28,6 +28,13 @@ const stateDots: Record<McpServerStatus["state"], string> = {
   connect: "warn",
   error: "err",
   unchecked: "off",
+};
+
+const stateTints: Record<McpServerStatus["state"], string | undefined> = {
+  connected: "var(--ok)",
+  connect: "var(--warn)",
+  error: "var(--danger)",
+  unchecked: undefined,
 };
 
 type Props = {
@@ -99,6 +106,33 @@ function Actions({ workspaceId, server }: Omit<Props, "agents">) {
   );
 }
 
+function ServerTop({ server }: { server: McpServerStatus }) {
+  const { t } = useTranslation("mcp");
+  return (
+    <CardTop
+      face={<ServiceLogo name={server.name} title={server.title} />}
+      title={server.title}
+      subtitle={t(
+        server.config.kind === "local" ? "servers.local" : "servers.remote",
+      )}
+      aside={
+        <span
+          className={cn(
+            "flex flex-none items-center gap-2 text-[13px]",
+            stateTones[server.state],
+          )}
+        >
+          <i
+            aria-hidden="true"
+            className={cn("dot", stateDots[server.state])}
+          />
+          {t(`servers.states.${server.state}`)}
+        </span>
+      }
+    />
+  );
+}
+
 /** One connected server: its state, who may use it, and its tools. */
 export function ServerCard({ workspaceId, server, agents }: Props) {
   const { t } = useTranslation("mcp");
@@ -107,61 +141,52 @@ export function ServerCard({ workspaceId, server, agents }: Props) {
   const given = (agent: AccessAgent) =>
     agent.mcp.some((grant) => grant.server === server.name);
   return (
-    <Card
-      role="group"
-      aria-label={server.title}
-      className="flex min-w-0 flex-col gap-3"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <strong className="flex items-center gap-2 font-medium text-ink">
-          <ServiceLogo name={server.name} title={server.title} />
-          {server.title}
-        </strong>
-        <span className="t2 flex items-center gap-2 text-sm">
-          <i
-            aria-hidden="true"
-            className={cn("dot", stateDots[server.state])}
+    <article aria-label={server.title} className="flex min-w-0">
+      <SetCard
+        tint={stateTints[server.state]}
+        className="min-h-0 w-full gap-3.5"
+      >
+        <div className="relative flex flex-col gap-3.5">
+          <ServerTop server={server} />
+          <AgentChips
+            server={server.title}
+            agents={agents}
+            local={server.config.kind === "local"}
+            given={given}
+            disabled={save.isPending}
+            onToggle={(agent) =>
+              save.mutate({
+                memberId: agent.memberId,
+                mcp: withServer(agent.mcp, server.name, !given(agent)),
+              })
+            }
           />
-          {t(`servers.states.${server.state}`)}
-        </span>
-      </div>
-      <AgentChips
-        server={server.title}
-        agents={agents}
-        local={server.config.kind === "local"}
-        given={given}
-        disabled={save.isPending}
-        onToggle={(agent) =>
-          save.mutate({
-            memberId: agent.memberId,
-            mcp: withServer(agent.mcp, server.name, !given(agent)),
-          })
-        }
-      />
-      {save.error ? (
-        <p role="alert" className="text-sm text-danger">
-          {errorText(save.error)}
-        </p>
-      ) : null}
-      {server.tools.length > 0 ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {t("servers.toolCount", { count: server.tools.length })}
-        </Button>
-      ) : null}
-      {open ? (
-        <ServerTools
-          server={server}
-          holders={agents.filter(given)}
-          save={save}
-        />
-      ) : null}
-      <Actions workspaceId={workspaceId} server={server} />
-    </Card>
+          {save.error ? (
+            <p role="alert" className="text-sm text-danger">
+              {errorText(save.error)}
+            </p>
+          ) : null}
+          {server.tools.length > 0 ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              className="self-start"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {t("servers.toolCount", { count: server.tools.length })}
+            </Button>
+          ) : null}
+          {open ? (
+            <ServerTools
+              server={server}
+              holders={agents.filter(given)}
+              save={save}
+            />
+          ) : null}
+          <Actions workspaceId={workspaceId} server={server} />
+        </div>
+      </SetCard>
+    </article>
   );
 }

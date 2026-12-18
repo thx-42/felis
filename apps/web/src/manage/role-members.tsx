@@ -9,7 +9,9 @@ import {
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { Line, Part, Preview, Rows, Tick } from "./parts.tsx";
+import { cn } from "../lib/cn.ts";
+import { GroupHead, SetCard } from "../settings/kit.tsx";
+import { Line, Tick } from "./parts.tsx";
 import type { People } from "./queries.ts";
 import { giving, refusalText, type T } from "./refusal.ts";
 
@@ -51,8 +53,9 @@ export function RoleMembers({
   const { t } = useTranslation("manage");
   const { book, self } = people;
   return (
-    <Part title={t("sections.members")}>
-      <Rows>
+    <section className="flex flex-col">
+      <GroupHead title={t("sections.members")} />
+      <SetCard className="min-h-0 gap-0 divide-y divide-line p-1.5">
         {people.members.map((member) => {
           const held = role.memberIds.includes(member.id);
           const { refusal } = giving(book, {
@@ -79,9 +82,37 @@ export function RoleMembers({
             </Line>
           );
         })}
-      </Rows>
-    </Part>
+      </SetCard>
+    </section>
   );
+}
+
+function reachNote(
+  t: T,
+  people: People,
+  role: Role,
+  chief: string | null,
+  at: number,
+  id: string,
+): { on: boolean; note: string } {
+  const { book } = people;
+  const held = lockedTeamOf(book, id);
+  if (held) {
+    return { on: false, note: t("refusal.teamLocked", { team: held.name }) };
+  }
+  const rank = rankOf(book, id);
+  const on = chief ? ledTeam(book, chief, id) !== undefined : rank > at;
+  if (on) return { on, note: t("reach.yes") };
+  if (chief && !role.memberIds.includes(id)) {
+    return { on, note: t("reach.outside") };
+  }
+  return {
+    on,
+    note:
+      rank === at
+        ? t("reach.same")
+        : t("reach.above", { role: book.roles[rank]?.name ?? "" }),
+  };
 }
 
 /** Whom the role lets one change, agent by agent, and why not the others. */
@@ -93,40 +124,42 @@ export function RoleReach({ people, role }: { people: People; role: Role }) {
     return null;
   }
   const at = roleRank(book, role.id);
-  const note = (id: string): { on: boolean; note: string } => {
-    const held = lockedTeamOf(book, id);
-    if (held) {
-      return { on: false, note: t("refusal.teamLocked", { team: held.name }) };
-    }
-    const rank = rankOf(book, id);
-    const on = chief ? ledTeam(book, chief, id) !== undefined : rank > at;
-    if (on) return { on, note: t("reach.yes") };
-    if (chief && !role.memberIds.includes(id)) {
-      return { on, note: t("reach.outside") };
-    }
-    return {
-      on,
-      note:
-        rank === at
-          ? t("reach.same")
-          : t("reach.above", { role: book.roles[rank]?.name ?? "" }),
-    };
-  };
+  const rows = people.members
+    .filter((member) => member.kind === "agent" && member.id !== chief)
+    .map((member) => ({
+      member,
+      ...reachNote(t, people, role, chief, at, member.id),
+    }));
   return (
-    <Preview
-      title={
-        chief
-          ? t("reach.chiefTitle", { name: people.nameOf(chief) })
-          : t("reach.title")
-      }
-      rows={people.members
-        .filter((member) => member.kind === "agent" && member.id !== chief)
-        .map((member) => ({
-          id: member.id,
-          face: <MemberAvatar member={member} size={28} />,
-          name: member.displayName,
-          ...note(member.id),
-        }))}
-    />
+    <section className="flex flex-col">
+      <GroupHead
+        title={
+          chief
+            ? t("reach.chiefTitle", { name: people.nameOf(chief) })
+            : t("reach.title")
+        }
+      />
+      <SetCard className="min-h-0 gap-0 p-1.5">
+        <ul className="flex flex-col gap-0.5">
+          {rows.map((row) => (
+            <li
+              key={row.member.id}
+              className={cn(
+                "flex items-center gap-2.5 rounded-sm px-2.5 py-2 text-sm",
+                !row.on && "opacity-45",
+              )}
+            >
+              <MemberAvatar member={row.member} size={28} />
+              <span className="min-w-0 flex-1 truncate">
+                {row.member.displayName}
+              </span>
+              <span className="ml-auto text-right text-[13px] text-ink-3">
+                {row.note}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </SetCard>
+    </section>
   );
 }
