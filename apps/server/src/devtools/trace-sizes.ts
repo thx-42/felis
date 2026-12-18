@@ -67,8 +67,25 @@ export function messageImages(message: SentMessage): string[] {
     .map((part) => String(part.mediaType ?? "image"));
 }
 
-export function piecesTokens(pieces: ContextPiece[]): number {
+function piecesTokens(pieces: ContextPiece[]): number {
   return pieces.reduce((sum, piece) => sum + estimate(piece.text), 0);
+}
+
+/** Whether a piece went in the system prompt, else in `<felis-context>`. */
+export const inSystem = (instructions: string, piece: ContextPiece) =>
+  instructions.includes(piece.text);
+
+/** The pieces' tokens, by where they were sent. */
+export function piecesWhere(instructions: string, pieces: ContextPiece[]) {
+  const system = pieces.filter((piece) => inSystem(instructions, piece));
+  const messages = pieces.filter((piece) => !inSystem(instructions, piece));
+  return { system: piecesTokens(system), messages: piecesTokens(messages) };
+}
+
+/** The system prompt without the pieces it carries, shown on their own. */
+export function systemTokens(instructions: string, pieces: ContextPiece[]) {
+  const inside = piecesWhere(instructions, pieces).system;
+  return Math.max(0, estimate(instructions) - inside);
 }
 
 /**
@@ -83,14 +100,16 @@ export function composition(input: {
   inputTokens: number | null;
 }): { composition: Composition; measured: boolean } {
   const sizes = emptyComposition();
-  const context = piecesTokens(input.pieces);
-  sizes.context = context;
-  sizes.system = Math.max(0, estimate(input.instructions) - context);
+  const where = piecesWhere(input.instructions, input.pieces);
+  sizes.context = where.system + where.messages;
+  sizes.system = Math.max(0, estimate(input.instructions) - where.system);
   sizes.tools = estimate(json(input.tools));
   for (const message of input.messages) {
     const one = messageSizes(message);
     for (const key of contextCategories) sizes[key] += one[key];
   }
+  // Counted once, as context, not again in the message that carried it.
+  sizes.messages = Math.max(0, sizes.messages - where.messages);
   const total = contextCategories.reduce((sum, key) => sum + sizes[key], 0);
   if (!input.inputTokens || total === 0) {
     return { composition: sizes, measured: false };

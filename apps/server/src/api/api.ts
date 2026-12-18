@@ -107,6 +107,8 @@ export type ApiDeps = {
   projectAgents?: ProjectAgents | undefined;
   /** Installing felis-node on an SSH machine: token, tunnel and bundle. */
   machineInstall?: MachineInstallDeps | undefined;
+  /** The Mac app's link of the Mac this server runs on (D-289). */
+  hostLinkFile?: string | undefined;
   /** A computer pairs itself by exchanging an administrator's code (D-174). */
   pairing?: Pick<DevicePairing, "open"> | undefined;
   claude?: ClaudeAccess | undefined;
@@ -201,7 +203,7 @@ export function apiRoutes(
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
-    .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
+    .route("/", machineRoutes(db, vault, deps.logger, deps))
     .route("/", vmMachineRoutes(db, vault, deps.logger, deps.machineInstall))
     .route("/", vmAccountRoutes(db, vault, deps.machineInstall))
     .route("/", vmUsageRoutes(db))

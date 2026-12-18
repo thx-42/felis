@@ -119,6 +119,7 @@ const envSchema = z
     FELIS_NODE_BUNDLE: z.string().min(1).default("/app/felis-node.mjs"),
     FELIS_SPAWNER_TOKEN_FILE: z.string().min(1).optional(),
     FELIS_SETUP_TOKEN_FILE: z.string().min(1).optional(),
+    FELIS_HOST_LINK_FILE: z.string().min(1).optional(),
     FELIS_CODEX_COMMAND: codexCommandSchema,
     FELIS_MCP_REGISTRY_URL: registryUrlSchema,
     /** Set in our images; a felis run from its sources has no version. */
@@ -141,6 +142,8 @@ const envSchema = z
     spawnerTokenFile: env.FELIS_SPAWNER_TOKEN_FILE,
     /** The Mac app reads the setup token here to install its own instance (D-201). */
     setupTokenFile: env.FELIS_SETUP_TOKEN_FILE,
+    /** Where the Mac app keeps the link of the Mac this server runs on (D-289). */
+    hostLinkFile: env.FELIS_HOST_LINK_FILE,
     /** For tests only: another app-server than Codex. */
     codexCommand: env.FELIS_CODEX_COMMAND,
     /** The official MCP registry; undefined disables the daily sync. */
@@ -169,6 +172,7 @@ const help: Record<string, TextKey> = {
   FELIS_NODE_BUNDLE: "common:env.FELIS_NODE_BUNDLE",
   FELIS_SPAWNER_TOKEN_FILE: "common:env.FELIS_SPAWNER_TOKEN_FILE",
   FELIS_SETUP_TOKEN_FILE: "common:env.FELIS_SETUP_TOKEN_FILE",
+  FELIS_HOST_LINK_FILE: "common:env.FELIS_HOST_LINK_FILE",
   FELIS_MCP_REGISTRY_URL: "common:env.FELIS_MCP_REGISTRY_URL",
   FELIS_UPDATED_BY: "common:env.FELIS_UPDATED_BY",
   FELIS_RELEASES_URL: "common:env.FELIS_RELEASES_URL",

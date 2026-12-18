@@ -1,6 +1,7 @@
 import { devtoolsTraceSchema } from "@felis/shared";
 import { expect, test } from "vitest";
-import { exportFileName, exportJson, exportText } from "./trace-export.ts";
+import { exportJson, exportText } from "./trace-export.ts";
+import { exportFileName } from "./trace-file-name.ts";
 import { formatClock, formatNumber, parseWindowTokens } from "./use-trace.ts";
 
 const start = Date.UTC(2026, 11, 17, 14, 1, 0);
@@ -186,28 +187,40 @@ test("the text export shows the request prefix hash", () => {
   expect(line).toContain("préfixe instruct:tools-ha");
 });
 
-test("CONTEXT lines say they are a sub-block included in SYSTEM", () => {
-  const withContext = devtoolsTraceSchema.parse({
-    ...trace,
-    entries: [
-      ...trace.entries,
-      {
-        ...base,
-        id: "c1",
-        at: start + 500,
-        tokens: 40,
-        category: "context",
-        content: "Mémoire",
-        type: "CONTEXT",
-        piece: "memories",
-      },
-    ],
+test("CONTEXT lines say where the piece was sent, SYSTEM for older traces", () => {
+  const piece = (id: string, inSystem?: boolean) => ({
+    ...base,
+    id,
+    at: start + 500,
+    tokens: 40,
+    category: "context",
+    content: "Mémoire",
+    type: "CONTEXT",
+    piece: "memories",
+    ...(inSystem === undefined ? {} : { inSystem }),
   });
-  const line =
-    exportText(withContext, options).match(/^\[#\d{2} .*CONTEXT.*$/m)?.[0] ??
-    "";
-  expect(line).toContain("SYSTEM");
-  expect(line).toContain("sous-bloc inclus dans SYSTEM");
+  const contextLines = (entries: unknown[]) =>
+    exportText(
+      devtoolsTraceSchema.parse({
+        ...trace,
+        entries: [...trace.entries, ...entries],
+      }),
+      options,
+    ).match(/^\[#\d{2} .*CONTEXT.*$/gm) ?? [];
+  const [legacy, system, inContext] = contextLines([
+    piece("c1"),
+    piece("c2", true),
+    piece("c3", false),
+  ]);
+  expect(legacy).toContain("sous-bloc inclus dans SYSTEM");
+  expect(system).toContain("sous-bloc inclus dans SYSTEM");
+  expect(inContext).toContain("<felis-context>");
+  expect(inContext).not.toContain("SYSTEM");
+});
+
+test("a REQUEST without text does not repeat its raw response", () => {
+  const text = exportText(trace, options);
+  expect(text).not.toContain('"req-1"');
 });
 
 test("formatClock shows hours, minutes and seconds without milliseconds", () => {

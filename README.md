@@ -117,7 +117,19 @@ itself. It can also connect to an instance hosted elsewhere.
 
 ### On a server
 
-Prerequisite: Docker with Compose.
+**Fresh Linux server** · Docker Engine + Compose, Python 3.9+, curl and sha256sum.
+Paste this line into a trusted AI agent’s chat. Docker access gives control of the host.
+
+```text
+Here is the documentation to install Felis: https://raw.githubusercontent.com/thx-42/felis/main/docs/installation.md (only if it returns 404, use https://raw.githubusercontent.com/thx-42/felis/dev/docs/installation.md). Ask me about stable or nightly and how I want to access Felis, then follow the guide to install it on my server. Leave account setup to me.
+```
+
+[Server sizing, SSH, HTTPS and recovery (French)](docs/installation.md).
+When you see `owner_setup_required`, use a private terminal on the server to run
+`cd ~/felis && docker compose logs --no-log-prefix felis | grep 'Setup link' | tail -1`.
+Keep the link out of agent chats. For remote access run
+`ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@server` on your computer, then open
+the single-use link within 24 hours and create your administrator account.
 
 #### With the published images (recommended)
 
@@ -134,7 +146,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Open <http://localhost:8787>: the setup screen creates your account with a password. Add a passkey as a second factor later, in Settings › Security.
+Use the private setup link described above to create your account. Add a passkey as a second factor later, in Settings › Security.
 
 | Variable            | Purpose                                       | Default                 |
 | ------------------- | --------------------------------------------- | ----------------------- |

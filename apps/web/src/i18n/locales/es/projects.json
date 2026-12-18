@@ -22,6 +22,10 @@
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
     "local": "Este servidor",
+    "host": "Este Mac",
+    "hostDocker": "Aislado, con Docker",
+    "hostFolders": "En tus carpetas",
+    "hostLine": "{{name}} · {{kind}}",
     "kind": {
       "local": "Local",
       "ssh": "SSH",

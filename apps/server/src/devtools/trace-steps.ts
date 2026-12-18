@@ -5,11 +5,12 @@ import {
   composition,
   estimate,
   imageTokens,
+  inSystem,
   messageImages,
   piecesSchema,
-  piecesTokens,
   type SentMessage,
   sentMessageSchema,
+  systemTokens,
 } from "./trace-sizes.ts";
 
 type RunInfo = { id: string; agent: string; model: string; provider: string };
@@ -72,10 +73,6 @@ const none = { durationMs: null, raw: null };
 function runStart(step: StepRow, run: RunInfo, input: Sent): DevtoolsEntry[] {
   const at = step.startedAt.getTime();
   const base = { ...none, runId: run.id };
-  const system = Math.max(
-    0,
-    estimate(input.instructions) - piecesTokens(input.pieces),
-  );
   return [
     {
       ...base,
@@ -83,7 +80,7 @@ function runStart(step: StepRow, run: RunInfo, input: Sent): DevtoolsEntry[] {
       type: "SYSTEM",
       at: at - 3,
       agent: run.agent,
-      tokens: system,
+      tokens: systemTokens(input.instructions, input.pieces),
       category: "system",
       content: input.instructions,
     },
@@ -105,6 +102,7 @@ function runStart(step: StepRow, run: RunInfo, input: Sent): DevtoolsEntry[] {
         type: "CONTEXT",
         at: at - 1,
         piece: piece.kind,
+        inSystem: inSystem(input.instructions, piece),
         tokens: estimate(piece.text),
         category: "context",
         content: piece.text,

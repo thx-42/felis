@@ -67,6 +67,8 @@ export type AppOptions = {
   logger?: pino.Logger;
   /** A nightly's version: records model calls and serves the devtools (D-276). */
   nightly?: string;
+  /** The Mac app's link of the Mac this server runs on (D-289). */
+  hostLinkFile?: string;
   /** Routes outside the session check, such as a WebSocket. */
   mount?: (app: Hono, deps: { auth: Auth; db: Database }) => void;
 };

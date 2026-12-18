@@ -164,6 +164,8 @@ export type ToolsOf = {
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
   /** The thread is a Gateway chat: no cards, handover, Mac or vault tools. */
   gateway?: boolean | undefined;
+  /** A personal agent's private talk with its human: no library there. */
+  privateDm?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -179,6 +181,7 @@ export function toolsFor({
   goal,
   manages,
   gateway,
+  privateDm,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -200,7 +203,7 @@ export function toolsFor({
     ...memoryToolSpecs(locale),
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
-    ...libraryToolSpecs(locale),
+    ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
     ...artifactToolSpecs(locale),

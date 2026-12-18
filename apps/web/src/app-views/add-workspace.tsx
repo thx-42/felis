@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAgents } from "../agents/queries.ts";
 import {
   useWorkspaceForm,
   WorkspaceFields,
@@ -8,14 +9,16 @@ import {
 import { PlusIcon } from "../ui/plus-icon.tsx";
 import { FormDialog } from "./form-dialog.tsx";
 
-/** The pop-up; then the new workspace's model and first agent. */
 function NewWorkspaceDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("shell");
   const navigate = useNavigate();
+  const agents = useAgents();
   const form = useWorkspaceForm((workspace) => {
     onClose();
     return navigate({
-      to: "/welcome/$workspaceId/providers",
+      to: agents.data?.agents.some((agent) => agent.personal)
+        ? "/w/$workspaceId"
+        : "/welcome/$workspaceId/providers",
       params: { workspaceId: workspace.id },
     });
   });
@@ -23,7 +26,7 @@ function NewWorkspaceDialog({ onClose }: { onClose: () => void }) {
     <FormDialog
       title={t("newWorkspace.title")}
       submitLabel={t("newWorkspace.submit")}
-      canSubmit={form.name.trim() !== ""}
+      canSubmit={!agents.isPending && form.name.trim() !== ""}
       state={form.mutation}
       onSubmit={() => form.mutation.mutate()}
       onClose={onClose}

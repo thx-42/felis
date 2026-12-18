@@ -248,6 +248,7 @@ export async function createSignedInApp(options: AppOptions = {}) {
       gitAccess: stack.git,
       projectAgents: stack.projectAgents,
       machineInstall: options.machineInstall,
+      hostLinkFile: options.hostLinkFile,
       pairing: devicePairing?.pairing,
       gateway: stack.gateway,
       claude: options.claude,

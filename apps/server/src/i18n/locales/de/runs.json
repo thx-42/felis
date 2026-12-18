@@ -319,6 +319,7 @@
     "uiData": "Anfangsdaten, gelesen von den Bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Oberfläche zu groß: verkleinere sie.",
     "uiRefused": "Oberfläche abgelehnt, es wird nichts angezeigt. Korrigiere sie und rufe `show_ui` erneut auf.\n{{problem}}",
+    "htmlRefused": "Seite abgelehnt, es wird nichts angezeigt. Korrigiere es und rufe `show_html` erneut auf.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "Der Browser deines Computers, den die Person auf ihrem Bildschirm sieht: Um eine Seite zu lesen, nutze `browser_snapshot`.",
     "findTools": "Durchsucht die Tools deiner MCP-Server nach Stichwörtern (zu viele, um sie aufzulisten). Gibt Name, Beschreibung und Argumente zurück.",
@@ -454,7 +455,7 @@
     "workflowGraph": "Workflow-Graph (JSON-Objekt oder JSON-Zeichenkette: nodes, edges, comments, groups) gemäß den Regeln deiner Anweisungen",
     "webSearch": "Sucht im Internet, ohne Computer. Gibt die gefundenen Seiten zurück (Titel, Adresse, Auszug). Für Aktuelles oder was sich seit deinem Training geändert haben kann. Lies danach eine Seite mit web_fetch.",
     "webQuery": "Was du suchst, in wenigen Worten oder als Frage.",
-    "webFetch": "Liest eine öffentliche Webseite, ohne Computer, und gibt sie als Markdown zurück. Füllt keine Formulare aus und führt kein JavaScript aus: Dafür den Computer nutzen.",
+    "webFetch": "Liest eine öffentliche Webseite, ohne Computer, und gibt sie als Markdown zurück. Füllt keine Formulare aus und führt kein JavaScript aus: Dafür den Computer nutzen. Bei einer API frage in der URL nur die nötigen Felder ab.",
     "webUrl": "Die vollständige Adresse der Seite (http oder https)."
   },
   "guide": {
@@ -468,7 +469,7 @@
       "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Ein Klick darauf sendet dir das Event und seinen Kontext als Nachricht vom Menschen: beende deinen Turn direkt nach `show_ui`."
     },
     "showHtml": {
-      "intro": "`show_html`: nur wenn `show_ui` nicht ausreicht (Diagramm, Animation, Schema, Minispiel, Rechner oder ausdrücklicher Wunsch nach einer HTML-Seite). Gib den Inhalt von <body> mit <style> und <script> an. Der Rahmen ist isoliert: kein Netzwerk, kein Speicher, keine Cookies; nur Skripte und Styles von https://cdn.jsdelivr.net laden (Chart.js, D3…). Nutze immer die CSS-Variablen des Themes: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text.",
+      "intro": "`show_html`: nur wenn `show_ui` nicht ausreicht (Diagramm, Animation, Schema, Minispiel, Rechner oder ausdrücklicher Wunsch nach einer HTML-Seite). Gib den Inhalt von <body> mit <style> und <script> an. Der Rahmen ist isoliert: kein Netzwerk, kein Speicher, keine Cookies; nur Skripte und Styles von https://cdn.jsdelivr.net laden (Chart.js, D3…). Nutze immer die CSS-Variablen des Themes: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Schreibe den Code direkt in den Aufruf, ohne vorher einen vollständigen Entwurf von HTML oder CSS in deinen Überlegungen zu verfassen.",
       "send": "Auf der Seite sendet `felis.send(text)` dir einen Text als Nachricht vom Menschen (höchstens 2.000 Zeichen, ein Senden pro Sekunde): beende deinen Turn direkt nach `show_html`, wenn du eine Antwort erwartest."
     },
     "birth": {
@@ -494,7 +495,8 @@
       "workspaceDeclined": " (abgelehnt)",
       "htmlSent_one": "{{shown}} Es wurde {{count}} Nachricht gesendet.",
       "htmlSent_other": "{{shown}} Es wurden {{count}} Nachrichten gesendet.",
-      "ui": "[felis] Oberfläche unter dieser Nachricht angezeigt{{title}} ({{components}} Komponenten).",
+      "ui": "[felis] Oberfläche unter dieser Nachricht angezeigt{{title}} ({{components}} Komponenten).{{texts}}",
+      "uiTexts": "Angezeigter Text:\n{{texts}}",
       "uiAnswer": "{{shown}} Der Mensch hat „{{action}}“ daraus gesendet.",
       "mcp": "Ich habe vorgeschlagen, den MCP-Server „{{title}}“ hinzuzufügen ({{state}}).",
       "workflow": "Du hast einen Workflow vorgeschlagen (Entwurf {{id}}). `read_workflow` mit dieser ID sagt dir, ob der Mensch ihn angenommen hat.",

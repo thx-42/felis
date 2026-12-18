@@ -147,3 +147,22 @@ test("sees an agent born there, for whoever skipped creating a workspace", async
   await server.runs.idle();
   expect(await agentsIn(space.id)).toHaveLength(1);
 });
+
+test("one's space opens in the browser's time zone, else the first workspace's", async () => {
+  const opened = await server.browser.post("/api/me/space", {
+    timezone: "Asia/Tokyo",
+  });
+  expect(workspaceSchema.parse(await opened.json()).timezone).toBe(
+    "Asia/Tokyo",
+  );
+});
+
+test("an unknown browser time zone falls back on the first workspace's", async () => {
+  const opened = await server.browser.post("/api/me/space", {
+    timezone: "Nowhere/Land",
+  });
+  expect(opened.status).toBe(200);
+  expect(workspaceSchema.parse(await opened.json()).timezone).toBe(
+    "Europe/Paris",
+  );
+});

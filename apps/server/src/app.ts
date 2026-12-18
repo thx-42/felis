@@ -13,6 +13,7 @@ import { passwordRoutes, type ToAuth } from "./auth/password-routes.ts";
 import { safeUnlockRoutes } from "./auth/safe-unlock-routes.ts";
 import type { Setup } from "./auth/setup.ts";
 import { setupRoutes } from "./auth/setup-routes.ts";
+import { logUnreadableCardsTo } from "./chat/card.ts";
 import type { TrustProxy } from "./env.ts";
 import { withClientIp } from "./http/client-ip.ts";
 import { macInstallRoutes } from "./http/mac-install.ts";
@@ -83,6 +84,7 @@ export function createApp({
 }) {
   const app = new Hono();
   app.onError(errorHandler(logger));
+  if (logger) logUnreadableCardsTo(logger);
   app.use(detectLocale);
   const frameSource = api?.preview?.frameSource();
   app.use(securityHeaders(frameSource === undefined ? [] : [frameSource]));
