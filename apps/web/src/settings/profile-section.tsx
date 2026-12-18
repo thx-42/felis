@@ -1,9 +1,6 @@
-import { type Profile, profileSchema } from "@felis/shared";
+import { profileSchema } from "@felis/shared";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type CSSProperties, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { CatAvatar } from "../avatar/cat-avatar.tsx";
+import { useState } from "react";
 import { api } from "../lib/api.ts";
 import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
@@ -45,39 +42,6 @@ function useBanner() {
     onSuccess,
   });
   return { upload, remove };
-}
-
-function ChatCard({ profile }: { profile: Profile }) {
-  const { t } = useTranslation("settings");
-  return (
-    <article className="relative flex flex-col items-center gap-3.5 overflow-hidden rounded-lg border border-line bg-surface px-[18px] pt-6 pb-[18px] text-center">
-      <span
-        aria-hidden="true"
-        className="fade fade-corner o-25 pointer-events-none"
-        style={{ "--fade": "var(--accent)" } as CSSProperties}
-      />
-      <span className="eyebrow relative">{t("account.chatLink")}</span>
-      <span className="relative grid size-[120px] place-items-center overflow-hidden rounded-[30px] bg-raised">
-        <CatAvatar
-          seed={profile.handle}
-          kind="human"
-          size={108}
-          appearance={profile.appearance}
-        />
-      </span>
-      <span className="t3 relative max-w-[280px] text-[13px]">
-        {t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
-      </span>
-      <Link
-        to="/settings"
-        search={{ section: "chat" }}
-        replace
-        className="btn btn-sm relative"
-      >
-        {t("profile.editCat")}
-      </Link>
-    </article>
-  );
 }
 
 export function ProfileSection({ draft }: { draft: ProfileDraft }) {
@@ -148,7 +112,6 @@ export function ProfileSection({ draft }: { draft: ProfileDraft }) {
             </p>
           )}
         </SetCard>
-        <ChatCard profile={profile} />
       </div>
       {pending === undefined ? null : (
         <AvatarCropDialog

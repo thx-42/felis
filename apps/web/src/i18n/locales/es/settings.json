@@ -16,9 +16,6 @@
     "blocked": "Las notificaciones están bloqueadas para Felis en los ajustes del navegador.",
     "refused": "No se permitieron las notificaciones."
   },
-  "account": {
-    "chatLink": "Mi gato"
-  },
   "profile": {
     "title": "Perfil",
     "name": "Apodo",

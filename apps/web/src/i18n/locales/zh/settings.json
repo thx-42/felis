@@ -16,9 +16,6 @@
     "blocked": "浏览器设置中已阻止 Felis 的通知。",
     "refused": "未允许通知。"
   },
-  "account": {
-    "chatLink": "我的猫"
-  },
   "profile": {
     "title": "个人资料",
     "name": "昵称",

@@ -1,9 +1,11 @@
 import type { Profile } from "@felis/shared";
+import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { ProfileBanner } from "../avatar/profile-banner.tsx";
 import { Button } from "../ui/button.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
 
 function FileButton({
   label,
@@ -32,26 +34,46 @@ function FileButton({
   );
 }
 
+/** The cat's editor, reached from a small pencil under the photo. */
+function EditCat() {
+  const { t } = useTranslation("settings");
+  return (
+    <Link
+      to="/settings"
+      search={{ section: "chat" }}
+      replace
+      aria-label={t("profile.editCat")}
+      title={t("profile.editCat")}
+      className="absolute -bottom-1 left-1/2 grid size-8 -translate-x-1/2 place-items-center rounded-full border border-line bg-surface text-ink-2 shadow-sm hover:bg-hover hover:text-ink"
+    >
+      <LineIcon d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3" className="size-4" />
+    </Link>
+  );
+}
+
 function Photo({ profile }: { profile: Profile }) {
   const { t } = useTranslation("settings");
   return (
-    <span className="grid size-[88px] flex-none place-items-center overflow-hidden rounded-full bg-raised ring-4 ring-surface">
-      {profile.avatarUrl === null ? (
-        <CatAvatar
-          seed={profile.handle}
-          kind="human"
-          size={80}
-          appearance={profile.appearance}
-        />
-      ) : (
-        <img
-          src={profile.avatarUrl}
-          alt={t("profile.avatarAlt", { name: profile.displayName })}
-          width={88}
-          height={88}
-          className="size-full object-cover"
-        />
-      )}
+    <span className="relative flex-none">
+      <span className="grid size-[88px] place-items-center overflow-hidden rounded-full bg-raised ring-4 ring-surface">
+        {profile.avatarUrl === null ? (
+          <CatAvatar
+            seed={profile.handle}
+            kind="human"
+            size={80}
+            appearance={profile.appearance}
+          />
+        ) : (
+          <img
+            src={profile.avatarUrl}
+            alt={t("profile.avatarAlt", { name: profile.displayName })}
+            width={88}
+            height={88}
+            className="size-full object-cover"
+          />
+        )}
+      </span>
+      <EditCat />
     </span>
   );
 }

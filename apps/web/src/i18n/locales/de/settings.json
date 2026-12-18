@@ -16,9 +16,6 @@
     "blocked": "Benachrichtigungen sind für Felis in den Browsereinstellungen blockiert.",
     "refused": "Benachrichtigungen wurden nicht erlaubt."
   },
-  "account": {
-    "chatLink": "Meine Katze"
-  },
   "profile": {
     "title": "Profil",
     "name": "Nickname",

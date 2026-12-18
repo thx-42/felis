@@ -16,9 +16,6 @@
     "blocked": "ブラウザの設定でFelisの通知がブロックされています。",
     "refused": "通知が許可されませんでした。"
   },
-  "account": {
-    "chatLink": "うちの猫"
-  },
   "profile": {
     "title": "プロフィール",
     "name": "ニックネーム",

@@ -16,9 +16,6 @@
     "blocked": "Les notifications sont bloquées pour Felis dans les réglages du navigateur.",
     "refused": "Les notifications n’ont pas été autorisées."
   },
-  "account": {
-    "chatLink": "Mon chat"
-  },
   "profile": {
     "title": "Profil",
     "name": "Pseudo",
