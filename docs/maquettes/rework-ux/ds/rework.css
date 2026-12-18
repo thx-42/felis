@@ -117,3 +117,5 @@ button{font:inherit;cursor:pointer}
 .grp .av.human{background:linear-gradient(135deg,#3a4a8f,#1b2250)}
 .grp.mine{background:var(--surface);border-radius:var(--r);padding:10px 12px;margin:0 -12px}
 .phone .grp.mine{margin:0 -4px}
+.grid8 a{padding:0 6px;gap:6px}
+.grid8 a:hover{background:var(--hover)}

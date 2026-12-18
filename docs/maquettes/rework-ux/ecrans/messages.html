@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap"><link rel="stylesheet" href="../ds/felis-ds.css"><link rel="stylesheet" href="../ds/rework.css"><style>body{margin:0}</style></head><body><div>
+<html lang="fr"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../ds/jour.css"><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap"><link rel="stylesheet" href="../ds/felis-ds.css"><link rel="stylesheet" href="../ds/rework.css"><style>body{margin:0}</style></head><body><div>
 
-<div style="width: 1440px; height: 900px; position: relative; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; color: #ededef; background: #0b0b0d">
+<div style="height: 100dvh; position: relative; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; color: #ededef; background: #0b0b0d">
 <div class="app">
 <header class="top">
-<a href="#" class="tab on"><i class="ic i-chat s16"></i><b>Messages privés</b></a>
+<a href="#" class="tab on"><i class="ic i-chat s16"></i><b>Aujourd’hui</b></a>
 <button class="ib" aria-label="Nouvel onglet" style="width: 30px; height: 30px"><i class="ic i-plus s16"></i></button>
 <div class="search"><i class="ic i-search s16"></i>Rechercher<span class="kbd">⌘K</span></div>
 </header>
 <div class="body">
 <nav class="rail" aria-label="Workspaces">
-<a href="#" class="w dm on" aria-label="Messages privés"><i class="ic i-chat"></i></a>
+<a href="#" class="w dm on" aria-label="Mon espace"><i class="ic i-chat"></i></a>
 <span style="width: 28px; height: 1px; background: #25252a"></span>
 <a href="#" class="w" style="background: linear-gradient(160deg, #7b93ff, #3346b8)" aria-label="Maison">M</a>
 <a href="#" class="w" style="background: linear-gradient(160deg, #34d399, #0f766e)" aria-label="Boulot">B<span class="badge">1</span></a>
@@ -20,14 +20,13 @@
 <a href="#" class="me human" aria-label="Mon profil">T<i></i></a>
 </nav>
 <div class="side">
-<div class="ws"><b>Messages privés</b><button class="ib" aria-label="Nouvel agent"><i class="ic i-plus"></i></button></div>
-<p class="lab">Mon espace</p>
-<nav style="display: flex; gap: 4px; padding: 0 12px 8px" aria-label="Mon espace">
-<a href="#" class="ib" aria-label="Tâches" style="background: #1d1d20"><i class="ic i-tasks"></i></a>
-<a href="#" class="ib" aria-label="Agenda" style="background: #1d1d20"><i class="ic i-calendar"></i></a>
-<a href="#" class="ib" aria-label="Bibliothèque" style="background: #1d1d20"><i class="ic i-book"></i></a>
-<a href="#" class="ib" aria-label="Coffre-fort" style="background: #1d1d20"><i class="ic i-vault"></i></a>
-<a href="#" class="ib" aria-label="Workflows" style="background: #1d1d20"><i class="ic i-flow"></i></a>
+<div class="ws"><b>Mon espace</b><button class="ib" aria-label="Nouvel agent"><i class="ic i-plus"></i></button></div>
+<nav class="grid8" aria-label="Espaces">
+<a href="messages.html" class="on"><i class="ic i-summary s16"></i>Aujourd’hui</a>
+<a href="goal.html" class=""><i class="ic i-tasks s16"></i>Tâches</a>
+<a href="bibliotheque.html" class=""><i class="ic i-book s16"></i>Bibliothèque</a>
+<a href="agenda.html" class=""><i class="ic i-calendar s16"></i>Agenda</a>
+<a href="#" class=""><i class="ic i-flow s16"></i>Workflows</a>
 </nav>
 <p class="lab">Conversations</p>
 <nav style="display: flex; flex-direction: column; gap: 2px; padding: 0 8px" aria-label="Conversations">
@@ -42,46 +41,43 @@
 </a>
 </nav>
 </div>
-<main class="main" style="overflow: hidden">
-<div style="max-width: 980px; width: 100%; margin: 0 auto; padding: 40px 40px; display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; align-items: flex-end; gap: 16px">
-<div style="flex: 1"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Bonsoir Teo</h1><p style="color: #a6a6ae; margin-top: 4px">Deux agents travaillent pour toi. Un attend ta réponse.</p></div>
-</div>
-<section style="display: flex; flex-direction: column; gap: 10px">
-<p class="sec-t"><span class="dot" style="background: #fbbf24"></span>Besoin de toi</p>
-<div style="display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 16px; border: 1px solid rgb(251 191 36 / 0.35); background: rgb(251 191 36 / 0.06)">
-<img src="../ds/cat.png" alt="" style="width: 40px; height: 40px; border-radius: 12px">
-<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><b style="font-weight: 600">Quel quartier pour l'hôtel ?</b><span style="font-size: 13px; color: #a6a6ae">Minou Chef · goal « Comparer trois hôtels »</span></div>
-<button class="btn">Hongdae</button><button class="btn">Jongno</button><button class="btn btn-ghost">Répondre…</button>
-</div>
+<main class="day">
+<article>
+<a class="back" href="phoneaccueil.html"><i class="ic i-left s16"></i>Maison</a>
+<h1>Aujourd’hui</h1>
+<p class="intro">Une réponse attendue · 3 agents actifs</p>
+<nav><a href="#now">À suivre</a><a href="#past">Historique</a></nav>
+<section id="past">
+<h2>Hier</h2>
+<p>Nuage a classé les justificatifs du voyage dans la bibliothèque.</p>
+<p>Minou a ajouté les horaires des vols à l’agenda.</p>
 </section>
-<section style="display: flex; flex-direction: column; gap: 10px">
-<p class="sec-t">Tes agents</p>
-<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
-<a href="#" class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; min-height: 168px">
-<div class="fade fade-down o-15" style="--fade: #7b93ff"></div>
-<div style="position: relative; display: flex; align-items: center; gap: 12px"><img src="../ds/cat.png" alt="" style="width: 44px; height: 44px; border-radius: 13px"><div><b style="font-size: 15px">Minou Chef</b><p style="font-size: 13px; color: #85858e">Voyages et démarches</p></div></div>
-<p style="position: relative; font-size: 13px; color: #a6a6ae; display: flex; gap: 8px; align-items: center"><span class="dot" style="background: #4ade80"></span>Compare trois hôtels à Séoul · 2/10 tours</p>
-<p style="position: relative; margin-top: auto; font-size: 13px; color: #85858e">« C'est réservé pour Teo. » · 17:05</p>
-</a>
-<a href="#" class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; min-height: 168px">
-<div class="fade fade-down o-15" style="--fade: #f472b6"></div>
-<div style="position: relative; display: flex; align-items: center; gap: 12px"><img src="../ds/cat.png" alt="" style="width: 44px; height: 44px; border-radius: 13px; filter: hue-rotate(140deg)"><div><b style="font-size: 15px">Nuage</b><p style="font-size: 13px; color: #85858e">Factures et papiers</p></div></div>
-<p style="position: relative; font-size: 13px; color: #a6a6ae; display: flex; gap: 8px; align-items: center"><span class="dot" style="background: #85858e"></span>Au repos · prochaine tâche demain 9:00</p>
-<p style="position: relative; margin-top: auto; font-size: 13px; color: #85858e">« Les factures de novembre sont rangées. » · hier</p>
-</a>
-<a href="#" style="padding: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 168px; border: 1px dashed #34343a; border-radius: 16px; color: #a6a6ae">
-<i class="ic i-plus s22"></i><b style="font-weight: 500">Nouvel agent</b><span style="font-size: 13px; color: #85858e">Il se présente, tu valides</span>
-</a>
+<section id="now">
+<h2><span></span>À toi de répondre</h2>
+<div class="person pixel"><img src="../ds/cat.png" alt=""><div><b>Pixel</b> · Maison / # voyages</div><time>11:03</time></div>
+<div class="question">
+<strong>Quel quartier pour l’hôtel à Séoul ?</strong>
+<button>Hongdae <small>Près des concerts</small></button>
+<button>Jongno <small>Près des palais</small></button>
+<form><input aria-label="Autre réponse" required placeholder="Autre réponse…"><button aria-label="Répondre"><i class="ic i-send"></i></button></form>
 </div>
+<h2>Réponses et mentions</h2>
+<a class="person" href="conversation.html"><img src="../ds/cat.png" alt=""><div><b>Minou</b> · Maison / # général<p>« Cap sur Séoul. Trois jours, deux quartiers, un seul sac. »</p></div><time>10:48</time></a>
+<h2>Travail des agents</h2>
+<div class="person pixel"><img src="../ds/cat.png" alt=""><div><b>Pixel</b> · Maison<p>A comparé 12 hôtels. Trois ont une chambre libre sous 120 €.</p></div><time>11:03</time></div>
+<div class="person"><img src="../ds/cat.png" alt=""><div><b>Minou</b> · Maison<p>A préparé un itinéraire de trois jours à Séoul avec les temps de trajet.</p></div><time>10:48</time></div>
+<div class="person"><img src="../ds/cat.png" alt="" style="filter:hue-rotate(140deg)"><div><b>Nuage</b> · Privé<p>A rapproché les six factures de décembre. Aucun écart.</p></div><time>09:26</time></div>
 </section>
-</div>
-</main>
-</div>
-</div>
-<span class="anno" style="left: 1100px; top: 140px">1</span>
-<span class="anno" style="left: 420px; top: 244px">2</span>
-<span class="anno" style="left: 170px; top: 180px">3</span>
-<span class="anno" style="left: 1270px; top: 400px">4</span>
-</div>
-</div></body></html>
+</article>
+</main></div></div></div></div>
+<script>
+const box=document.querySelector('.question');
+function answer(value){
+ if(!value.trim()) return;
+ box.textContent='Ta réponse · '+value;
+ document.querySelector('.intro').textContent='Tout est à jour · 3 agents actifs';
+ document.querySelector('#now h2').textContent='Réponse envoyée';
+}
+for(const button of box.querySelectorAll(':scope > button')) button.onclick=()=>answer(button.firstChild.data);
+box.querySelector('form').onsubmit=e=>{e.preventDefault();answer(box.querySelector('input').value)};
+</script></body></html>
