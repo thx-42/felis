@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { developmentVersion } from "@felis/shared";
 import { app } from "electron";
 import type { LocalFiles } from "./local-files.ts";
@@ -9,7 +9,7 @@ import {
   saveRuntimeImages,
   serverEntry,
 } from "./local-runtime.ts";
-import { spawnerUrl } from "./mac-link.ts";
+import { localMacDir, macFiles, spawnerUrl } from "./mac-link.ts";
 import { updateKey } from "./update/key.ts";
 import { manifestFor, releaseDownloads } from "./update/release.ts";
 
@@ -44,6 +44,8 @@ export function serverEnv(
     FELIS_UPDATED_BY: updatedBy,
     // Machines and their pairing: this Mac links itself through them (D-202).
     FELIS_SPAWNER_TOKEN_FILE: join(files.data, "spawner.token"),
+    // This Mac, once linked: shown with « Ce serveur » as one (D-289).
+    FELIS_HOST_LINK_FILE: macFiles(localMacDir(dirname(files.dir))).link,
   };
 }
 

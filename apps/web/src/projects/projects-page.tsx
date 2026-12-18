@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Input } from "../ui/input.tsx";
-import { machineName } from "./machine-name.ts";
+import { useMachineNames } from "./machine-name.ts";
 import { NewProjectCard } from "./new-project-card.tsx";
 import { ProjectCard } from "./project-card.tsx";
 import { type CardDialog, CardDialogs } from "./project-dialogs.tsx";
@@ -18,6 +18,7 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("projects");
   const projects = useProjects(workspaceId);
   const machines = useMachines().data ?? [];
+  const names = useMachineNames();
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [query, setQuery] = useState("");
   const [dialog, setDialog] = useState<CardDialog | null>(null);
@@ -65,10 +66,8 @@ export function ProjectsPage({ workspaceId }: { workspaceId: string }) {
               onSettings={() => setDialog({ kind: "settings", project })}
               onArchive={() => setDialog({ kind: "archive", project })}
               onDelete={() => setDialog({ kind: "delete", project })}
-              machineName={machineName(
-                machines,
-                project.machineId,
-                t("machine.local"),
+              machineName={names.line(
+                machines.find((machine) => machine.id === project.machineId),
               )}
             />
           ))}

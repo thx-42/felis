@@ -58,18 +58,35 @@ export function useProjectActivity(workspaceId: string, projectId: string) {
  * The machines of the instance. Only an administrator may list them: for
  * anyone else the list is empty, and projects run on this server.
  */
-export function useMachines() {
+type MachineList = z.infer<typeof machinesSchema>;
+
+const machinesOf = (list: MachineList): Machine[] => list.machines;
+const hostOf = (list: MachineList): string | null => list.hostDeviceId;
+
+function useMachineReport<T>(select: (list: MachineList) => T) {
   return useQuery({
     queryKey: ["machines"],
-    queryFn: async (): Promise<Machine[]> => {
+    queryFn: async (): Promise<MachineList> => {
       try {
-        return (await api("/api/instance/machines", machinesSchema)).machines;
+        return await api("/api/instance/machines", machinesSchema);
       } catch (error) {
-        if (error instanceof ApiError && error.status === 403) return [];
+        if (error instanceof ApiError && error.status === 403) {
+          return { machines: [], hostDeviceId: null };
+        }
         throw error;
       }
     },
+    select,
   });
+}
+
+export function useMachines() {
+  return useMachineReport(machinesOf);
+}
+
+/** The paired computer this server runs on, on the Mac app (D-289). */
+export function useHostDeviceId(): string | null {
+  return useMachineReport(hostOf).data ?? null;
 }
 
 export function useCreateProject(workspaceId: string) {

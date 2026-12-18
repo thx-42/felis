@@ -251,6 +251,7 @@ try {
           gitAccess,
           projectAgents,
           machineInstall,
+          hostLinkFile: env.hostLinkFile,
           pairing: spawner?.pairing,
           codex,
           vapid,
