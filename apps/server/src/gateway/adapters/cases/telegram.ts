@@ -163,13 +163,13 @@ export async function telegramStreamingCase(): Promise<void> {
     await adapter.streamReply({ ...stream, bodyText: "Bonjour à toi" });
     expect(fake.drafts.map((one) => one.text)).toEqual(["Bonjour"]);
     vi.setSystemTime(new Date("2026-12-18T10:00:01.100Z"));
-    await adapter.streamReply({ ...stream, bodyText: "Bonjour à toi !" });
+    await adapter.streamReply({ ...stream, bodyText: "**Bonjour** à toi !" });
     expect(fake.drafts.map((one) => one.text)).toEqual([
       "Bonjour",
       "Bonjour à toi !",
     ]);
     expect(fake.drafts[0]?.draftId).toBe(fake.drafts[1]?.draftId);
-    await adapter.finishStream({ ...stream, bodyText: "Bonjour à toi !" });
+    await adapter.finishStream({ ...stream, bodyText: "**Bonjour** à toi !" });
     expect(fake.sent.map((one) => one.text)).toEqual(["Bonjour à toi !"]);
   } finally {
     vi.useRealTimers();
@@ -192,7 +192,7 @@ export async function telegramStreamingEditCase(): Promise<void> {
     expect(fake.edits).toEqual([
       { chatId: "2002", messageId: "1", text: "Bonjour à toi" },
     ]);
-    await adapter.finishStream({ ...stream, bodyText: "Bonjour à toi !" });
+    await adapter.finishStream({ ...stream, bodyText: "**Bonjour** à toi !" });
     expect(fake.edits.at(-1)?.text).toBe("Bonjour à toi !");
     const long = "a".repeat(9000);
     await adapter.finishStream({

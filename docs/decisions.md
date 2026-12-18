@@ -4146,6 +4146,9 @@ Maquette : `docs/maquettes/gateway.html`. Modèle étudié : la gateway de Herme
 Research) : un seul processus, un adaptateur par plateforme, sessions par chat, refus par défaut,
 appairage par code, commandes slash, boutons d’accord natifs.
 
+- **Mise en forme Telegram.** Le serveur utilise `marked` (MIT), déjà présent dans le dépôt,
+  pour lire le Markdown et envoyer des entités Telegram. Les positions UTF-16 sont recalculées
+  après découpage des réponses longues. Le HTML brut reste du texte.
 - **Un service `gateway` dans le serveur felis**, un adaptateur par messagerie derrière une même
   interface (recevoir, envoyer, fichiers, boutons, indicateur de frappe). Chaque chat externe
   devient une conversation felis de l’agent, visible et continuable dans l’app.

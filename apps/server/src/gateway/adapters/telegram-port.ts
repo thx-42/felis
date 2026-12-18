@@ -1,4 +1,5 @@
 import { Bot, InlineKeyboard } from "grammy";
+import type { TelegramText } from "./telegram-markdown.ts";
 
 export type TelegramInboundUpdate = {
   messageId: string;
@@ -44,19 +45,19 @@ export type TelegramPort = {
   stopPolling(): Promise<void>;
   sendMessage(
     chatId: string,
-    text: string,
+    body: TelegramText,
     threadId?: string,
   ): Promise<string | undefined>;
   sendMessageDraft?(
     chatId: string,
     draftId: number,
-    text: string,
+    body: TelegramText,
     threadId?: string,
   ): Promise<void>;
   editMessageText?(
     chatId: string,
     messageId: string,
-    text: string,
+    body: TelegramText,
   ): Promise<void>;
   sendButtons(
     chatId: string,
@@ -168,24 +169,23 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
         .then(() => undefined);
     },
     stopPolling: () => bot.stop(),
-    async sendMessage(chatId, text, threadId) {
-      const sent = await bot.api.sendMessage(
-        chatId,
-        text,
-        threadOptions(threadId),
-      );
+    async sendMessage(chatId, { text, entities }, threadId) {
+      const sent = await bot.api.sendMessage(chatId, text, {
+        ...threadOptions(threadId),
+        entities,
+      });
       return String(sent.message_id);
     },
-    async sendMessageDraft(chatId, draftId, text, threadId) {
-      await bot.api.sendMessageDraft(
-        Number(chatId),
-        draftId,
-        text,
-        threadOptions(threadId),
-      );
+    async sendMessageDraft(chatId, draftId, { text, entities }, threadId) {
+      await bot.api.sendMessageDraft(Number(chatId), draftId, text, {
+        ...threadOptions(threadId),
+        entities,
+      });
     },
-    async editMessageText(chatId, messageId, text) {
-      await bot.api.editMessageText(chatId, Number(messageId), text);
+    async editMessageText(chatId, messageId, { text, entities }) {
+      await bot.api.editMessageText(chatId, Number(messageId), text, {
+        entities,
+      });
     },
     async sendButtons(chatId, text, buttons, threadId) {
       const keyboard = new InlineKeyboard();

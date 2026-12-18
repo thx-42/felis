@@ -14,6 +14,7 @@ import type {
   SlackPostApproval,
   SlackPostMessage,
 } from "./slack-port.ts";
+import type { TelegramText } from "./telegram-markdown.ts";
 import type {
   TelegramButton,
   TelegramCallbackUpdate,
@@ -85,7 +86,7 @@ function telegramPort(
     async stopPolling() {
       state.polling = false;
     },
-    async sendMessage(chatId, text, threadId) {
+    async sendMessage(chatId, { text }, threadId) {
       state.sent.push({ chatId, text, threadId });
       state.nextMessageId += 1;
       return String(state.nextMessageId);
@@ -95,14 +96,14 @@ function telegramPort(
           async sendMessageDraft(
             chatId: string,
             draftId: number,
-            text: string,
+            { text }: TelegramText,
             threadId?: string,
           ) {
             state.drafts.push({ chatId, draftId, text, threadId });
           },
         }
       : {}),
-    async editMessageText(chatId, messageId, text) {
+    async editMessageText(chatId, messageId, { text }) {
       state.edits.push({ chatId, messageId, text });
     },
     async sendButtons(chatId, text, buttons) {

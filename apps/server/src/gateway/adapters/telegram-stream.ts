@@ -1,8 +1,8 @@
 import type { GatewayStreamMessage } from "../types.ts";
-import { chunkText, threadIdOf } from "./shared.ts";
+import { threadIdOf } from "./shared.ts";
+import { telegramChunks } from "./telegram-markdown.ts";
 import type { TelegramPort } from "./telegram-port.ts";
 
-const maxMessageLength = 4000;
 const maxDraftLength = 4096;
 const minUpdateMs = 1000;
 
@@ -14,7 +14,7 @@ type DraftEntry = {
 };
 type EditEntry = {
   mode: "edit";
-  chunks: { id: string; text: string }[];
+  chunks: { id: string; signature: string }[];
   lastText: string;
   lastAt: number;
 };
@@ -52,7 +52,8 @@ async function updateDraft(
   text: string,
 ): Promise<void> {
   if (!throttle(entry, text)) return;
-  const draftText = chunkText(text, maxDraftLength).at(-1) ?? "";
+  const draftText = telegramChunks(text, maxDraftLength).at(-1);
+  if (!draftText) return;
   await port.sendMessageDraft?.(
     message.externalChatId,
     entry.draftId,
@@ -67,22 +68,24 @@ async function applyEdit(
   entry: EditEntry,
   text: string,
 ): Promise<void> {
-  const chunks = chunkText(text, maxMessageLength);
+  const chunks = telegramChunks(text);
   const threadId = threadIdOf(message.externalThreadId);
   for (let index = 0; index < chunks.length; index += 1) {
-    const chunk = chunks[index] ?? "";
+    const chunk = chunks[index];
+    if (!chunk) continue;
+    const signature = JSON.stringify(chunk);
     const existing = entry.chunks[index];
     if (existing) {
-      if (existing.text !== chunk && port.editMessageText) {
+      if (existing.signature !== signature && port.editMessageText) {
         await port.editMessageText(message.externalChatId, existing.id, chunk);
-        existing.text = chunk;
+        existing.signature = signature;
       }
       continue;
     }
     const id =
       (await port.sendMessage(message.externalChatId, chunk, threadId)) ??
       `${index}`;
-    entry.chunks.push({ id, text: chunk });
+    entry.chunks.push({ id, signature });
   }
 }
 
@@ -102,7 +105,7 @@ async function finishDraft(
   text: string,
 ): Promise<void> {
   const threadId = threadIdOf(message.externalThreadId);
-  for (const chunk of chunkText(text, maxMessageLength)) {
+  for (const chunk of telegramChunks(text)) {
     await port.sendMessage(message.externalChatId, chunk, threadId);
   }
 }

@@ -4,12 +4,12 @@ import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import { telegramCommands } from "./native-commands.ts";
 import {
   catchAndLog,
-  chunkText,
   connectionConfig,
   logFailure,
   parseApprovalButton,
   threadIdOf,
 } from "./shared.ts";
+import { telegramChunks } from "./telegram-markdown.ts";
 import {
   createDefaultTelegramPort,
   type TelegramCallbackUpdate,
@@ -21,8 +21,6 @@ import { createTelegramStreams } from "./telegram-stream.ts";
 export type TelegramDeps = {
   createPort?: (token: string) => TelegramPort;
 };
-
-const MAX_MESSAGE_LENGTH = 4000;
 
 type TelegramState = {
   port?: TelegramPort | undefined;
@@ -179,7 +177,7 @@ export function createTelegramAdapter(
     async send(message) {
       const active = requireTelegramPort(state);
       const threadId = threadIdOf(message.externalThreadId);
-      for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
+      for (const chunk of telegramChunks(message.bodyText)) {
         await active.sendMessage(message.externalChatId, chunk, threadId);
       }
     },
