@@ -7,7 +7,7 @@ import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { MemoryForm } from "./memory-form.tsx";
-import { useForgetMemory, useSaveMemory } from "./queries.ts";
+import { memoryTarget, useForgetMemory, useSaveMemory } from "./queries.ts";
 
 const small = "btn-sm";
 
@@ -77,16 +77,20 @@ function Origin({
 /** One memory: what it says, where it came from, and the human's actions. */
 export function MemoryEntry({
   workspaceId,
+  agentId,
   entry,
   members,
 }: {
   workspaceId: string;
+  /** A personal agent: its portable memory, workspaceId being its home. */
+  agentId?: string | undefined;
   entry: MemoryView;
   members: readonly SidebarMember[];
 }) {
   const { t, i18n } = useTranslation("rooms");
-  const save = useSaveMemory(workspaceId);
-  const forget = useForgetMemory(workspaceId);
+  const target = memoryTarget(agentId, workspaceId, entry.ownerMemberId);
+  const save = useSaveMemory(target);
+  const forget = useForgetMemory(target);
   const [editing, setEditing] = useState(false);
   const author = members.find((member) => member.id === entry.authorMemberId);
   const date = (iso: string) =>

@@ -43,7 +43,7 @@ test("starting creates the VM, authorizes the key, installs felis-node and start
 
 test("stopping stops the VM; starting again resumes it and checks its new host key", async () => {
   const { created, post } = await boatProject();
-  await post("/start");
+  expect((await post("/start")).status).toBe(200);
 
   expect((await post("/stop")).status).toBe(200);
   const box = onlySandbox();

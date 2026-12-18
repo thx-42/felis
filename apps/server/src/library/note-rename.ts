@@ -4,6 +4,7 @@ import {
   deleteNoteFile,
   exists,
   isNotFound,
+  type LibraryTarget,
   libraryRoot,
   listNoteFiles,
   noteFilePath,
@@ -37,16 +38,16 @@ function replacedInner(
 
 async function rewriteIncomingLinks(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   from: string,
   to: string,
   oldPaths: string[],
 ): Promise<void> {
-  const root = libraryRoot(dataDir, workspaceId);
+  const root = libraryRoot(dataDir, target);
   const newPaths = [...oldPaths.filter((path) => path !== from), to];
   for (const path of oldPaths) {
     if (path === from) continue;
-    const content = await readNoteContent(dataDir, workspaceId, path);
+    const content = await readNoteContent(dataDir, target, path);
     const body = mapWikilinks(content.body, (inner) =>
       replacedInner(inner, from, to, oldPaths, newPaths),
     );
@@ -61,34 +62,34 @@ async function rewriteIncomingLinks(
 
 export function renameNote(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   from: string,
   to: string,
 ): Promise<void> {
-  return changingLibrary(dataDir, workspaceId, () =>
-    rename(dataDir, workspaceId, from, to),
+  return changingLibrary(dataDir, target, () =>
+    rename(dataDir, target, from, to),
   );
 }
 
 async function rename(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   from: string,
   to: string,
 ): Promise<void> {
-  const root = libraryRoot(dataDir, workspaceId);
-  const target = noteFilePath(root, to);
-  const oldPaths = (await listNoteFiles(dataDir, workspaceId)).map(
+  const root = libraryRoot(dataDir, target);
+  const fileTarget = noteFilePath(root, to);
+  const oldPaths = (await listNoteFiles(dataDir, target)).map(
     (file) => file.path,
   );
   if (!oldPaths.includes(from)) throw notFound(from);
   try {
-    await lstat(target);
+    await lstat(fileTarget);
     throw exists(to);
   } catch (cause) {
     if (!isNotFound(cause)) throw cause;
   }
-  const source = await readNoteContent(dataDir, workspaceId, from);
+  const source = await readNoteContent(dataDir, target, from);
   // Its links to itself follow it too.
   const newPaths = [...oldPaths.filter((path) => path !== from), to];
   const body = mapWikilinks(source.body, (inner) =>
@@ -101,5 +102,5 @@ async function rename(
     "new",
   );
   await deleteNoteFile(root, from);
-  await rewriteIncomingLinks(dataDir, workspaceId, from, to, oldPaths);
+  await rewriteIncomingLinks(dataDir, target, from, to, oldPaths);
 }

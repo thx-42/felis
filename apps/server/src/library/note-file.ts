@@ -21,7 +21,13 @@ import {
   noteFilePath,
 } from "./note-publish.ts";
 
-const workspaceIdSchema = z.uuid();
+const idSchema = z.uuid();
+
+/** Either a workspace's library or a personal agent's own library (D-290). */
+export type LibraryTarget =
+  | string
+  | { kind: "workspace"; id: string }
+  | { kind: "agent"; id: string };
 
 export type NoteFile = { path: string; mtimeMs: number };
 
@@ -40,11 +46,31 @@ export function titleOf(path: string): string {
   return path.slice(path.lastIndexOf("/") + 1);
 }
 
-export function libraryRoot(dataDir: string, workspaceId: string): string {
-  if (!workspaceIdSchema.safeParse(workspaceId).success) {
-    throw invalid("noteInvalidWorkspace", { path: workspaceId });
+function parsedTarget(target: LibraryTarget): {
+  kind: "workspace" | "agent";
+  id: string;
+} {
+  const scope =
+    typeof target === "string"
+      ? ({ kind: "workspace", id: target } as const)
+      : target;
+  if (!idSchema.safeParse(scope.id).success) {
+    throw invalid("noteInvalidWorkspace", { path: scope.id });
   }
-  return join(dataDir, "workspaces", workspaceId, "library");
+  return scope;
+}
+
+/** Stable identifier for locks and the FTS5 index (raw uuid for workspaces). */
+export function libraryKey(target: LibraryTarget): string {
+  const scope = parsedTarget(target);
+  return scope.kind === "agent" ? `agent:${scope.id}` : scope.id;
+}
+
+export function libraryRoot(dataDir: string, target: LibraryTarget): string {
+  const scope = parsedTarget(target);
+  return scope.kind === "agent"
+    ? join(dataDir, "agents", scope.id, "library")
+    : join(dataDir, "workspaces", scope.id, "library");
 }
 
 async function readDirectory(directory: string): Promise<Dirent[]> {
@@ -83,10 +109,10 @@ async function collectNoteFiles(
 /** Every Markdown note under the library, with the file's modification time. */
 export async function listNoteFiles(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
 ): Promise<NoteFile[]> {
   const files: NoteFile[] = [];
-  await collectNoteFiles(libraryRoot(dataDir, workspaceId), "", files);
+  await collectNoteFiles(libraryRoot(dataDir, target), "", files);
   return files.sort((left, right) => {
     return left.path < right.path ? -1 : left.path > right.path ? 1 : 0;
   });
@@ -119,12 +145,12 @@ async function existingNotePath(
 
 export async function readNoteContent(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
 ): Promise<NoteContent> {
-  const root = libraryRoot(dataDir, workspaceId);
-  const target = noteFilePath(root, path);
-  const filePath = await existingNotePath(root, path, target);
+  const root = libraryRoot(dataDir, target);
+  const fileTarget = noteFilePath(root, path);
+  const filePath = await existingNotePath(root, path, fileTarget);
   let content: string;
   let info: Awaited<ReturnType<typeof stat>>;
   try {
@@ -141,10 +167,10 @@ export async function readNoteContent(
 /** The Markdown body of one note, without its YAML header. */
 export async function readNoteBody(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
 ): Promise<string> {
-  return (await readNoteContent(dataDir, workspaceId, path)).body;
+  return (await readNoteContent(dataDir, target, path)).body;
 }
 
 export async function readExistingHeader(

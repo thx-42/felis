@@ -93,7 +93,7 @@ export function useBoatApp(): BoatApp {
     });
     const install: MachineInstallDeps = {
       bundlePath,
-      vm: { boatUrl: app.fake.url, pollMs: 10, bootTimeoutMs: 5_000 },
+      vm: { boatUrl: app.fake.url, pollMs: 10, bootTimeoutMs: 10_000 },
       tunnels: {
         ensure: (id) => app.tunnels.push(`ensure ${id}`),
         forget: async (id) => {

@@ -2,22 +2,22 @@ import type { Note } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { LinkGraph } from "./link-graph.tsx";
-import { useNoteGraph } from "./queries.ts";
+import { type LibraryScope, useNoteGraph } from "./queries.ts";
 
 /** The right column: backlinks, then the note's place in the link graph. */
 export function NoteAside({
-  workspaceId,
+  scope,
   note,
   onOpen,
   onCreate,
 }: {
-  workspaceId: string;
+  scope: LibraryScope;
   note: Note;
   onOpen: (path: string) => void;
   onCreate: (target: string) => void;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
-  const graph = useNoteGraph(workspaceId, note.path);
+  const graph = useNoteGraph(scope, note.path);
   return (
     <aside className="hidden w-[296px] flex-none flex-col gap-[22px] overflow-y-auto border-l border-line px-4 py-[22px] lg:flex">
       <section>

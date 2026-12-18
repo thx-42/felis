@@ -1,5 +1,5 @@
 import type { AgentSummary, Dm, Sidebar, SidebarRoom } from "@felis/shared";
-import { type AgentTab, agentTabs } from "../agents/agent-tabs.tsx";
+import { type AgentTab, visibleAgentTabs } from "../agents/agent-tabs.tsx";
 import { presentIn } from "../app-views/present.ts";
 import type { WorkspaceSection } from "../manage/workspace-sections.ts";
 import type { SettingsSection } from "../settings/settings-sections.ts";
@@ -178,7 +178,7 @@ function agentEntries(
       icon: "agent",
       agentId: agent.id,
     });
-    for (const tab of agentTabs) {
+    for (const tab of visibleAgentTabs(agent.personal === true)) {
       if (tab === "profile") continue;
       entries.push({
         id: `agent-tab:${agent.id}:${tab}`,
