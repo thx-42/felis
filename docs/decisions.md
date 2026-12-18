@@ -4229,7 +4229,7 @@ modèle est indisponible. L’aide reprend les descriptions des commandes native
   ne le peut jamais. Durcissement sur `/api/workspaces/:ws/memories` : les souvenirs `travels = true`
   d'un agent personnel sont désormais invisibles et inaccessibles aux autres humains du workspace
   d'origine.
-## D-288 — Première installation serveur automatisable (2026-12-18, hors tranche)
+## D-288 — Première installation serveur automatisable (2026-12-18)
 
 - Python 3 standard en mode isolé permet de valider les paramètres et d’appeler Compose sans
   interpréteur de commandes, sans installer Node sur l’hôte. Le plan JSON est hors ligne,

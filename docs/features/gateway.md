@@ -1,4 +1,4 @@
-# Tranche 28 : Gateway (connecteurs de messagerie)
+# Gateway (connecteurs de messagerie)
 
 Demande de Teo (2026-12-16) : pouvoir parler à ses agents depuis d’autres messageries que
 l’interface web ou desktop de felis — **Telegram**, **Discord**, **WhatsApp** (numéro par défaut,
@@ -38,7 +38,7 @@ iMessage natif via l’app Mac (`apps/desktop`).
 ## Tâches
 
 1. **Schémas partagés & base** : `packages/shared/src/gateway.ts`, tables `gateway_*` et migration
-   SQL `0092_gateway.sql`.
+   SQL `0095_gateway.sql`.
 2. **Cœur Gateway & filtrage des runs** : `apps/server/src/gateway/` (types, store, pairing,
    dispatch, commandes slash, approbations, lien avec `runs` et `agent-notices`), filtrage d’outils
    dans `runs/tools.ts` + `runs/tools-of-run.ts` + `runs/prompt.ts`.
@@ -55,9 +55,5 @@ iMessage natif via l’app Mac (`apps/desktop`).
 
 - Validé par Teo le 2026-12-16 : maquette `docs/maquettes/gateway.html` (plusieurs connexions par
   messagerie, WhatsApp par numéro par défaut, Agent WhatsApp bêta).
-- Fait : tâches 1 à 6 implémentées sur `tranche-28` (schémas partagés, migration `0092_gateway.sql`,
-  cœur Gateway + filtrage des outils dans les runs, routes API + webhooks publics + pont Mac
-  iMessage, 6 adaptateurs + câblage `main.ts`, interface Web Gateway + 6 langues).
+- Les six connecteurs, le filtrage des outils et l’interface en six langues sont implémentés.
 - Les commandes indiquent le modèle actif ou prévu et le lien du fil (D-287).
-- Prochaine action : pousser `tranche-28` (hook `pre-push` exécute `pnpm check` complet) et
-  présenter le bilan à Teo.
