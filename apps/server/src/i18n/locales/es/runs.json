@@ -276,7 +276,18 @@
       "invalid": "Llamada rechazada. Corrígela y vuelve a llamar a la herramienta:\n{{issues}}"
     },
     "roleGiven": "{{who}} tiene ahora el rol {{role}}.",
-    "roleTaken": "{{who}} ya no tiene el rol {{role}}."
+    "roleTaken": "{{who}} ya no tiene el rol {{role}}.",
+    "health": {
+      "head": "Estado de felis comprobado a las {{at}} (problemas primero):",
+      "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; errores recientes: {{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "la mensajería rechazó la conexión o dejó de responder (token revocado, sesión caducada, cuenta desconectada): reconectar desde los ajustes de Gateway.",
+        "GATEWAY_SEND_FAILED": "algunos mensajes no pudieron enviarse a la mensajería en las últimas 24 h.",
+        "PROVIDER_RUN_FAILED": "la última respuesta con este proveedor falló (clave, créditos o servicio caído): revisar los ajustes de Proveedores.",
+        "MACHINE_OFFLINE": "esta máquina ya no responde (apagada, en reposo o sin red).",
+        "DATABASE_UNREACHABLE": "la base de datos no responde."
+      }
+    }
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
@@ -462,7 +473,8 @@
       "network": "La mensajería: telegram, discord o slack",
       "name": "Nombre corto de la conexión (por ejemplo «Telegram de Leo»)",
       "reason": "Por qué, en una frase"
-    }
+    },
+    "diagnose": "Lee el estado de felis (Gateway, proveedores, sensores, herramientas, instancia) cuando el humano pregunta por qué algo no funciona. Solo lectura: explica la causa con claridad y propone los pasos; el humano repara."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

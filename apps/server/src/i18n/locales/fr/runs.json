@@ -276,7 +276,18 @@
       "invalid": "Appel refusé. Corrige puis rappelle l’outil :\n{{issues}}"
     },
     "roleGiven": "{{who}} a maintenant le rôle {{role}}.",
-    "roleTaken": "{{who}} n’a plus le rôle {{role}}."
+    "roleTaken": "{{who}} n’a plus le rôle {{role}}.",
+    "health": {
+      "head": "État de felis vérifié à {{at}} (problèmes d’abord) :",
+      "item": "- [{{group}}] {{name}} ({{kind}}) : {{status}} {{since}} ; {{facts}} ; {{why}} ; erreurs récentes : {{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "la messagerie a refusé la connexion ou ne répond plus (jeton révoqué, session expirée, compte déconnecté) : reconnecter depuis les paramètres Gateway.",
+        "GATEWAY_SEND_FAILED": "des messages n’ont pas pu partir vers la messagerie ces dernières 24 h.",
+        "PROVIDER_RUN_FAILED": "la dernière réponse avec ce fournisseur a échoué (clé, crédits ou service indisponible) : vérifier dans les paramètres Fournisseurs.",
+        "MACHINE_OFFLINE": "cette machine ne répond plus (éteinte, en veille ou hors réseau).",
+        "DATABASE_UNREACHABLE": "la base de données ne répond pas."
+      }
+    }
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
@@ -461,7 +472,8 @@
       "network": "La messagerie : telegram, discord ou slack",
       "name": "Nom de la connexion, court (par exemple « Telegram de Léo »)",
       "reason": "Pourquoi, en une phrase"
-    }
+    },
+    "diagnose": "Lit l’état de felis (Gateway, fournisseurs, capteurs, outils, instance) quand l’humain demande pourquoi quelque chose ne marche pas. Lecture seule : tu expliques la cause en clair et proposes les étapes, l’humain répare."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

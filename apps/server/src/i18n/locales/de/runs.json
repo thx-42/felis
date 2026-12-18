@@ -276,7 +276,18 @@
       "invalid": "Aufruf abgelehnt. Korrigiere ihn und rufe das Tool erneut auf:\n{{issues}}"
     },
     "roleGiven": "{{who}} hat jetzt die Rolle {{role}}.",
-    "roleTaken": "{{who}} hat die Rolle {{role}} nicht mehr."
+    "roleTaken": "{{who}} hat die Rolle {{role}} nicht mehr.",
+    "health": {
+      "head": "Zustand von felis geprüft um {{at}} (Probleme zuerst):",
+      "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; letzte Fehler: {{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "der Messenger hat die Verbindung abgelehnt oder antwortet nicht mehr (Token widerrufen, Sitzung abgelaufen, Konto abgemeldet): in den Gateway-Einstellungen neu verbinden.",
+        "GATEWAY_SEND_FAILED": "einige Nachrichten konnten in den letzten 24 Std. nicht an den Messenger gesendet werden.",
+        "PROVIDER_RUN_FAILED": "die letzte Antwort mit diesem Anbieter ist fehlgeschlagen (Schlüssel, Guthaben oder Dienst gestört): Anbieter-Einstellungen prüfen.",
+        "MACHINE_OFFLINE": "diese Maschine antwortet nicht mehr (aus, im Ruhezustand oder offline).",
+        "DATABASE_UNREACHABLE": "die Datenbank antwortet nicht."
+      }
+    }
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -461,7 +472,8 @@
       "network": "Der Messenger: telegram, discord oder slack",
       "name": "Kurzer Name der Verbindung (zum Beispiel „Leos Telegram“)",
       "reason": "Warum, in einem Satz"
-    }
+    },
+    "diagnose": "Liest den Zustand von felis (Gateway, Anbieter, Sensoren, Werkzeuge, Instanz), wenn der Mensch fragt, warum etwas nicht funktioniert. Nur lesen: Erkläre die Ursache klar und schlage die Schritte vor; der Mensch repariert."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

@@ -2,6 +2,7 @@ import type { AgentHeader } from "@felis/shared";
 import { actsForOwner } from "../agents/personal-guard.ts";
 import { gatewayOfThread } from "../gateway/thread-context.ts";
 import { goalOfThread } from "../goals/goal-rows.ts";
+import { diagnosingUser } from "../health/diagnose-tool.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { managingTools } from "../roles/agent-powers.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
@@ -27,6 +28,7 @@ export function toolsOfRun(
     mac: deps.mac?.available(),
     goal: goalOfThread(db, job.threadId) !== undefined,
     gateway: gatewayOfThread(db, job.threadId) !== undefined,
+    diagnose: diagnosingUser(db, job) !== null,
     // A stranger's run of a personal agent has none of its powers (D-112).
     manages: actsForOwner(db, job)
       ? managingTools(db, job.workspaceId, job.agentMemberId)

@@ -19,6 +19,10 @@ import {
   goalToolNames,
   goalToolSpecs,
 } from "../goals/goal-tool-input.ts";
+import {
+  diagnoseToolName,
+  diagnoseToolSpecs,
+} from "../health/diagnose-tool.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import {
   libraryToolNames,
@@ -169,6 +173,8 @@ export type ToolsOf = {
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
   /** The thread is a Gateway chat: no cards, handover, Mac or vault tools. */
   gateway?: boolean | undefined;
+  /** A personal agent working for an owner who may repair felis (D-288). */
+  diagnose?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -184,6 +190,7 @@ export function toolsFor({
   goal,
   manages,
   gateway,
+  diagnose,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -205,6 +212,7 @@ export function toolsFor({
     ...memoryToolSpecs(locale),
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
+    ...(diagnose ? diagnoseToolSpecs(locale) : {}),
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
@@ -238,6 +246,7 @@ export function runsInLoop(name: string): boolean {
     ...memoryToolNames,
     ...webToolNames,
     secretToolName,
+    diagnoseToolName,
     ...libraryToolNames,
     ...boardToolNames,
     ...roomToolNames,

@@ -276,7 +276,18 @@
       "invalid": "呼び出しは拒否されました。修正してもう一度ツールを呼んでください:\n{{issues}}"
     },
     "roleGiven": "{{who}} にロール {{role}} を付与しました。",
-    "roleTaken": "{{who}} からロール {{role}} を外しました。"
+    "roleTaken": "{{who}} からロール {{role}} を外しました。",
+    "health": {
+      "head": "{{at}} に確認した felis の状態（問題を先に）：",
+      "item": "- [{{group}}] {{name}}（{{kind}}）：{{status}} {{since}}；{{facts}}；{{why}}；最近のエラー：{{recent}}",
+      "codes": {
+        "GATEWAY_ERROR": "メッセージアプリが接続を拒否したか応答しなくなった（トークン失効、セッション切れ、アカウントのログアウト）：Gateway 設定から再接続する。",
+        "GATEWAY_SEND_FAILED": "この 24 時間にメッセージアプリへ送れなかったメッセージがある。",
+        "PROVIDER_RUN_FAILED": "このプロバイダーでの直近の応答が失敗した（キー、クレジット、またはサービス障害）：プロバイダー設定を確認する。",
+        "MACHINE_OFFLINE": "このマシンが応答しない（電源オフ、スリープ、またはオフライン）。",
+        "DATABASE_UNREACHABLE": "データベースが応答しない。"
+      }
+    }
   },
   "tools": {
     "askChoices": "選択肢から選べる回答付きの質問をします。メッセージの下に表示されます。 質問は専用の枠に表示されるので、本文で繰り返さないこと。",
@@ -461,7 +472,8 @@
       "network": "メッセージアプリ：telegram、discord、slack のいずれか",
       "name": "接続の短い名前（例：「レオの Telegram」）",
       "reason": "理由を一文で"
-    }
+    },
+    "diagnose": "人間が何かが動かない理由を尋ねたときに felis の状態（Gateway、プロバイダー、センサー、ツール、インスタンス）を読む。読み取り専用：原因をわかりやすく説明して手順を提案し、修復は人間が行う。"
   },
   "guide": {
     "cards": "表示用のツールです。1つのメッセージに入るカードは1枚だけです（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place`、`propose_workspace`）：1ターンに1枚だけ表示してください。`ask_choices`：選択肢にチェックを入れて答えられる質問をします。1回の呼び出しにつき質問は1つだけにし、`question` に書き、本文で繰り返さないでください。",
