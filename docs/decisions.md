@@ -4234,3 +4234,19 @@ dossiers). Choix d'UX de Teo : une seule ligne.
 - **Graphiques** : les aires empilées sont remplies en dithering ordonné (Bayer 4×4, pixels de 2 px) sur un canvas,
   pas en dégradé (choix de Teo). Les couleurs des séries, `--series-1..4`, ont été vérifiées en clair et en sombre.
   Dans le thème clair, le contraste est faible : le détail chiffré, toujours affiché à côté du graphique, compense.
+
+## D-291 — Activité personnelle et liens de résultat (tranche 31)
+
+« Aujourd’hui » réutilise le panneau pour les demandes en attente et les travaux en cours.
+La réponse se fait dans la conversation d’origine, avec les contrôles d’accès existants.
+Pour les nouvelles, `GET /api/panel/activity` examine les 200 derniers messages candidats
+par espace sur sept jours, puis vérifie la lecture de chaque fil. Ce plafond peut omettre
+des messages plus anciens dans un espace chargé. Le début du jour suit l’heure du lecteur.
+
+La vue retient la dernière réponse ou mention par conversation et le dernier autre message
+par agent. L’historique conserve le détail accessible. Les extraits de 240 caractères au plus
+ne nécessitent aucun appel à un modèle. Ils peuvent décrire une étape intermédiaire.
+
+Le bilan d’objectif garde le rapport complet. Faute de liste de livrables dans les données,
+les raccourcis reprennent les liens Markdown HTTP et HTTPS du rapport. L’effort est exprimé
+en tours, seule mesure disponible sur la fiche.
