@@ -18,12 +18,15 @@ import {
   readNote,
   writeNote,
 } from "../library/library-store.ts";
+import type { LibraryTarget } from "../library/note-file.ts";
 import { renameNote } from "../library/note-rename.ts";
 import { trashNote } from "../library/trash.ts";
+import { personalHome } from "../memory/personal-memory.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type LibraryContext = Context<SessionEnv>;
+type ResolveTarget = (context: LibraryContext) => LibraryTarget;
 
 const bodySchema = z.strictObject({
   body: z.string().max(200_000),
@@ -35,10 +38,20 @@ const renameSchema = z.strictObject({
   to: notePathSchema,
 });
 
-function workspaceOf(db: Database, context: LibraryContext): string {
-  const workspaceId = context.req.param("ws") ?? "";
-  requireMember(db, context.var.userId, workspaceId);
-  return workspaceId;
+function workspaceTarget(db: Database): ResolveTarget {
+  return (context) => {
+    const workspaceId = context.req.param("ws") ?? "";
+    requireMember(db, context.var.userId, workspaceId);
+    return workspaceId;
+  };
+}
+
+function personalAgentTarget(db: Database): ResolveTarget {
+  return (context) => {
+    const agentId = context.req.param("id") ?? "";
+    const home = personalHome(db, context.var.userId, agentId);
+    return { kind: "agent", id: home.agentId };
+  };
 }
 
 function pathOf(context: LibraryContext): string {
@@ -53,68 +66,84 @@ const handleOf = (db: Database, userId: string) =>
     ?.handle ?? "human";
 
 /** Reading: the tree, a note with its links, the search and the link graph. */
-function readRoutes(db: Database, dataDir: string) {
+function readRoutes(
+  db: Database,
+  dataDir: string,
+  prefix: string,
+  resolve: ResolveTarget,
+) {
   return new Hono<SessionEnv>()
-    .get("/workspaces/:ws/library/notes", async (context) => {
-      const ws = workspaceOf(db, context);
-      const notes = await listNotes(dataDir, ws);
+    .get(`${prefix}/notes`, async (context) => {
+      const target = resolve(context);
+      const notes = await listNotes(dataDir, target);
       return context.json(
         z.object({ notes: z.array(noteSummarySchema) }).parse({ notes }),
       );
     })
-    .get("/workspaces/:ws/library/note", async (context) => {
-      const ws = workspaceOf(db, context);
+    .get(`${prefix}/note`, async (context) => {
+      const target = resolve(context);
       return context.json(
-        noteSchema.parse(await readNote(dataDir, ws, pathOf(context))),
+        noteSchema.parse(await readNote(dataDir, target, pathOf(context))),
       );
     })
-    .get("/workspaces/:ws/library/search", async (context) => {
-      const ws = workspaceOf(db, context);
+    .get(`${prefix}/search`, async (context) => {
+      const target = resolve(context);
       const query = (context.req.query("q") ?? "").slice(0, 200);
-      const hits = await searchNotes(db, dataDir, ws, query);
+      const hits = await searchNotes(db, dataDir, target, query);
       return context.json(
         z.object({ hits: z.array(librarySearchHitSchema) }).parse({ hits }),
       );
     })
-    .get("/workspaces/:ws/library/graph", async (context) => {
-      const ws = workspaceOf(db, context);
+    .get(`${prefix}/graph`, async (context) => {
+      const target = resolve(context);
       return context.json(
-        libraryGraphSchema.parse(await noteGraph(dataDir, ws, pathOf(context))),
+        libraryGraphSchema.parse(
+          await noteGraph(dataDir, target, pathOf(context)),
+        ),
       );
     });
 }
 
-/** The Notes tab of the library (D-092). */
-export function libraryRoutes(db: Database, dataDir: string) {
+function mountLibrary(
+  db: Database,
+  dataDir: string,
+  prefix: string,
+  resolve: ResolveTarget,
+) {
   return new Hono<SessionEnv>()
-    .route("/", readRoutes(db, dataDir))
-    .put(
-      "/workspaces/:ws/library/note",
-      jsonBody(bodySchema),
-      async (context) => {
-        const ws = workspaceOf(db, context);
-        const saved = await writeNote(dataDir, ws, {
-          path: pathOf(context),
-          body: context.req.valid("json").body,
-          create: context.req.valid("json").create === true,
-          by: handleOf(db, context.var.userId),
-        });
-        return context.json(noteSummarySchema.parse(saved));
-      },
-    )
-    .post(
-      "/workspaces/:ws/library/rename",
-      jsonBody(renameSchema),
-      async (context) => {
-        const ws = workspaceOf(db, context);
-        const { from, to } = context.req.valid("json");
-        await renameNote(dataDir, ws, from, to);
-        return context.body(null, 204);
-      },
-    )
-    .delete("/workspaces/:ws/library/note", async (context) => {
-      const ws = workspaceOf(db, context);
-      await trashNote(dataDir, ws, pathOf(context));
+    .route("/", readRoutes(db, dataDir, prefix, resolve))
+    .put(`${prefix}/note`, jsonBody(bodySchema), async (context) => {
+      const target = resolve(context);
+      const saved = await writeNote(dataDir, target, {
+        path: pathOf(context),
+        body: context.req.valid("json").body,
+        create: context.req.valid("json").create === true,
+        by: handleOf(db, context.var.userId),
+      });
+      return context.json(noteSummarySchema.parse(saved));
+    })
+    .post(`${prefix}/rename`, jsonBody(renameSchema), async (context) => {
+      const target = resolve(context);
+      const { from, to } = context.req.valid("json");
+      await renameNote(dataDir, target, from, to);
+      return context.body(null, 204);
+    })
+    .delete(`${prefix}/note`, async (context) => {
+      const target = resolve(context);
+      await trashNote(dataDir, target, pathOf(context));
       return context.body(null, 204);
     });
+}
+
+/** The Notes tab of a workspace library (D-092) and a personal agent's library (D-285). */
+export function libraryRoutes(db: Database, dataDir: string) {
+  return new Hono<SessionEnv>()
+    .route(
+      "/",
+      mountLibrary(db, dataDir, "/workspaces/:ws/library", workspaceTarget(db)),
+    )
+    .route(
+      "/",
+      mountLibrary(db, dataDir, "/agents/:id/library", personalAgentTarget(db)),
+    );
 }

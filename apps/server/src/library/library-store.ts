@@ -6,6 +6,7 @@ import { changingLibrary } from "./library-lock.ts";
 import {
   deleteNoteFile,
   invalid,
+  type LibraryTarget,
   libraryRoot,
   listNoteFiles,
   type NoteContent,
@@ -45,12 +46,12 @@ function summaryFrom(path: string, content: NoteContent): NoteSummary {
 
 export async function listNotes(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
 ): Promise<NoteSummary[]> {
-  const files = await listNoteFiles(dataDir, workspaceId);
+  const files = await listNoteFiles(dataDir, target);
   return Promise.all(
     files.map(async (file) => {
-      const content = await readNoteContent(dataDir, workspaceId, file.path);
+      const content = await readNoteContent(dataDir, target, file.path);
       return summaryFrom(file.path, content);
     }),
   );
@@ -58,22 +59,22 @@ export async function listNotes(
 
 export async function readNote(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
 ): Promise<Note> {
-  const content = await readNoteContent(dataDir, workspaceId, path);
-  const files = await listNoteFiles(dataDir, workspaceId);
+  const content = await readNoteContent(dataDir, target, path);
+  const files = await listNoteFiles(dataDir, target);
   const paths = files.map((file) => file.path);
-  const links: NoteLink[] = wikilinksOf(content.body).map((target) => ({
-    target,
-    path: resolveLink(target, paths),
+  const links: NoteLink[] = wikilinksOf(content.body).map((linkTarget) => ({
+    target: linkTarget,
+    path: resolveLink(linkTarget, paths),
   }));
   const backlinks: NoteSummary[] = [];
   for (const file of files) {
     if (file.path === path) continue;
-    const other = await readNoteContent(dataDir, workspaceId, file.path);
+    const other = await readNoteContent(dataDir, target, file.path);
     const pointsHere = wikilinksOf(other.body).some(
-      (target) => resolveLink(target, paths) === path,
+      (linkTarget) => resolveLink(linkTarget, paths) === path,
     );
     if (pointsHere) backlinks.push(summaryFrom(file.path, other));
   }
@@ -90,11 +91,11 @@ type Writing = { path: string; body: string; by: string; create?: boolean };
 /** Writes a note; the caller holds the library. Null if it changed meanwhile. */
 async function write(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   input: Writing,
   unchangedSince?: number,
 ): Promise<NoteSummary | null> {
-  const root = libraryRoot(dataDir, workspaceId);
+  const root = libraryRoot(dataDir, target);
   const filePath = noteFilePath(root, input.path);
   if (!bodySchema.safeParse(input.body).success) {
     throw invalid("noteTooLarge", { path: input.path });
@@ -124,11 +125,11 @@ async function write(
 
 export function writeNote(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   input: Writing,
 ): Promise<NoteSummary> {
-  return changingLibrary(dataDir, workspaceId, async () => {
-    const saved = await write(dataDir, workspaceId, input);
+  return changingLibrary(dataDir, target, async () => {
+    const saved = await write(dataDir, target, input);
     if (!saved) throw invalid("noteWriteFailed", { path: input.path });
     return saved;
   });
@@ -136,11 +137,11 @@ export function writeNote(
 
 async function contentOrNone(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
 ): Promise<NoteContent | undefined> {
   try {
-    return await readNoteContent(dataDir, workspaceId, path);
+    return await readNoteContent(dataDir, target, path);
   } catch (error) {
     if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return;
     throw error;
@@ -150,19 +151,19 @@ async function contentOrNone(
 /** Adds a paragraph to a note, or creates it: no other change gets between. */
 export function appendNote(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   input: { path: string; content: string; by: string },
 ): Promise<NoteSummary> {
   const { path, content, by } = input;
-  return changingLibrary(dataDir, workspaceId, async () => {
+  return changingLibrary(dataDir, target, async () => {
     // Again if it was edited outside felis (Obsidian, a sync) meanwhile.
     for (let attempt = 0; attempt < 3; attempt += 1) {
-      const before = await contentOrNone(dataDir, workspaceId, path);
+      const before = await contentOrNone(dataDir, target, path);
       const old = before?.body.trimEnd();
       const body = old ? `${old}\n\n${content}` : content;
       const saved = await write(
         dataDir,
-        workspaceId,
+        target,
         { path, body, by, create: !before },
         before?.mtimeMs,
       );
@@ -174,20 +175,20 @@ export function appendNote(
 
 export function deleteNote(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
 ): Promise<void> {
-  return changingLibrary(dataDir, workspaceId, () =>
-    deleteNoteFile(libraryRoot(dataDir, workspaceId), path),
+  return changingLibrary(dataDir, target, () =>
+    deleteNoteFile(libraryRoot(dataDir, target), path),
   );
 }
 
 export async function noteGraph(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
 ): Promise<LibraryGraph> {
-  const note = await readNote(dataDir, workspaceId, path);
+  const note = await readNote(dataDir, target, path);
   const nodes = new Map<string, { path: string | null; title: string }>();
   const edges = new Map<string, { from: string; to: string }>();
   const addNode = (node: { path: string | null; title: string }) => {

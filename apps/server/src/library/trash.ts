@@ -1,7 +1,12 @@
 import { mkdir, rename } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { changingLibrary } from "./library-lock.ts";
-import { libraryRoot, noteFilePath, readNoteContent } from "./note-file.ts";
+import {
+  type LibraryTarget,
+  libraryRoot,
+  noteFilePath,
+  readNoteContent,
+} from "./note-file.ts";
 
 /**
  * Moves a note into the library's `.trash` folder, as Obsidian does: gone from
@@ -9,17 +14,17 @@ import { libraryRoot, noteFilePath, readNoteContent } from "./note-file.ts";
  */
 export function trashNote(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   path: string,
   now = new Date(),
 ): Promise<void> {
-  return changingLibrary(dataDir, workspaceId, async () => {
+  return changingLibrary(dataDir, target, async () => {
     // Fails first if the note is missing or leads outside the library.
-    await readNoteContent(dataDir, workspaceId, path);
-    const root = libraryRoot(dataDir, workspaceId);
+    await readNoteContent(dataDir, target, path);
+    const root = libraryRoot(dataDir, target);
     const stamp = now.toISOString().replace(/[-:.]/g, "").slice(0, 18);
-    const target = `${join(root, ".trash", ...path.split("/"))} ${stamp}.md`;
-    await mkdir(dirname(target), { recursive: true });
-    await rename(noteFilePath(root, path), target);
+    const destination = `${join(root, ".trash", ...path.split("/"))} ${stamp}.md`;
+    await mkdir(dirname(destination), { recursive: true });
+    await rename(noteFilePath(root, path), destination);
   });
 }

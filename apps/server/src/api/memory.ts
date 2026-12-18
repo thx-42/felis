@@ -1,6 +1,7 @@
 import { memoriesSchema, memorySchema, saveMemorySchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
+import { ownerOfMember } from "../agents/personal-guard.ts";
 import { inChannel } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { channel } from "../db/schema.ts";
@@ -15,6 +16,7 @@ import {
   memoryIn,
   updateMemory,
 } from "../memory/memory-store.ts";
+import { agentMemoryRoutes } from "./agent-memory.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -32,8 +34,20 @@ function human(db: Database, context: MemoryContext) {
   return { workspaceId, memberId };
 }
 
-/** What was noted in a closed room is for those who see it (D-230). */
-function sees(db: Database, row: MemoryRow, memberId: string): boolean {
+/** What was noted in a closed room is for those who see it; private personal notes are for the owner alone. */
+function sees(
+  db: Database,
+  row: MemoryRow,
+  memberId: string,
+  userId: string,
+): boolean {
+  if (
+    row.travels &&
+    row.ownerMemberId !== null &&
+    ownerOfMember(db, row.ownerMemberId) !== userId
+  ) {
+    return false;
+  }
   if (row.roomId === null) return true;
   const room = db
     .select()
@@ -47,13 +61,13 @@ function sees(db: Database, row: MemoryRow, memberId: string): boolean {
 function reached(db: Database, context: MemoryContext) {
   const who = human(db, context);
   const row = memoryIn(db, who.workspaceId, param(context, "id"));
-  if (!sees(db, row, who.memberId)) {
+  if (!sees(db, row, who.memberId, context.var.userId)) {
     throw new AppError("MEMORY_NOT_FOUND", "api:errors.memoryNotFound");
   }
   return who;
 }
 
-function view(row: MemoryRow, kept: Set<string>, now: Date) {
+export function memoryView(row: MemoryRow, kept: Set<string>, now: Date) {
   return memorySchema.parse({
     ...row,
     createdAt: row.createdAt.toISOString(),
@@ -70,7 +84,7 @@ function list(db: Database, context: MemoryContext) {
   const owner = context.req.query("owner") || null;
   const now = new Date();
   const rows = listMemories(db, { workspaceId, ownerMemberId: owner }).filter(
-    (row) => sees(db, row, memberId),
+    (row) => sees(db, row, memberId, context.var.userId),
   );
   const budget = owner === null ? budgets.shared : budgets.own;
   const locale = workspaceLocale(db, workspaceId);
@@ -78,7 +92,7 @@ function list(db: Database, context: MemoryContext) {
   const ids = new Set(kept.map((row) => row.id));
   return context.json(
     memoriesSchema.parse({
-      memories: rows.map((row) => view(row, ids, now)),
+      memories: rows.map((row) => memoryView(row, ids, now)),
       usedTokens: used,
       budgetTokens: budget,
     }),
@@ -86,11 +100,12 @@ function list(db: Database, context: MemoryContext) {
 }
 
 const single = (context: MemoryContext, row: MemoryRow, status: 200 | 201) =>
-  context.json(view(row, new Set(), new Date()), status);
+  context.json(memoryView(row, new Set(), new Date()), status);
 
-/** The Memory tab: a human sees, corrects and erases everything (D-092). */
+/** The Memory tab: a human sees, corrects and erases everything (D-092, D-285). */
 export function memoryRoutes(db: Database) {
   return new Hono<SessionEnv>()
+    .route("/", agentMemoryRoutes(db))
     .get("/workspaces/:ws/memories", (context) => list(db, context))
     .post("/workspaces/:ws/memories", jsonBody(saveMemorySchema), (context) => {
       const { workspaceId, memberId } = human(db, context);

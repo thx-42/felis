@@ -1,7 +1,7 @@
 import { type Locale, notePathSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { isOwnPrivateThread } from "../agents/seat.ts";
+import { isOwnPrivateThread, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -11,6 +11,7 @@ import { authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
+import type { LibraryTarget } from "./note-file.ts";
 import { trashNote } from "./trash.ts";
 
 export const libraryToolNames = [
@@ -64,7 +65,26 @@ type Where = {
   threadId?: string | undefined;
 };
 type Answer = { text: string; failed: boolean };
-type Ready = Where & { dataDir: string; locale: Locale };
+type Ready = Where & { dataDir: string; locale: Locale; target: LibraryTarget };
+
+/**
+ * In its private conversation, a personal agent uses its own library (D-285);
+ * in any workspace room, it uses only that workspace's library.
+ */
+export function libraryTargetOf(where: {
+  db: Database;
+  workspaceId: string;
+  agentMemberId: string;
+  threadId?: string | undefined;
+}): LibraryTarget {
+  if (!where.threadId || !isOwnPrivateThread(where.db, where.threadId)) {
+    return where.workspaceId;
+  }
+  const seat = seatOf(where.db, where.agentMemberId);
+  return seat?.ownerUserId
+    ? { kind: "agent", id: seat.agentId }
+    : where.workspaceId;
+}
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
@@ -92,12 +112,12 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
     librarySpecs[where.locale].search_library.inputSchema.parse(raw);
   const found =
     query.trim() === ""
-      ? (await listNotes(where.dataDir, where.workspaceId)).map(
+      ? (await listNotes(where.dataDir, where.target)).map(
           (note) => `- ${note.path}`,
         )
-      : (
-          await searchNotes(where.db, where.dataDir, where.workspaceId, query)
-        ).map((hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`);
+      : (await searchNotes(where.db, where.dataDir, where.target, query)).map(
+          (hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`,
+        );
   return ok(
     found.length > 0
       ? found.slice(0, 200).join("\n")
@@ -107,7 +127,7 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
 
 async function read(where: Ready, raw: unknown): Promise<Answer> {
   const { path } = librarySpecs[where.locale].read_note.inputSchema.parse(raw);
-  const note = await readNote(where.dataDir, where.workspaceId, path);
+  const note = await readNote(where.dataDir, where.target, path);
   const back = note.backlinks.map((entry) => entry.path).join(", ");
   return ok(
     [
@@ -124,9 +144,9 @@ async function write(where: Ready, raw: unknown): Promise<Answer> {
     librarySpecs[where.locale].write_note.inputSchema.parse(raw);
   const by = handleOf(where.db, where.agentMemberId);
   if (mode === "append") {
-    await appendNote(where.dataDir, where.workspaceId, { path, content, by });
+    await appendNote(where.dataDir, where.target, { path, content, by });
   } else {
-    await writeNote(where.dataDir, where.workspaceId, {
+    await writeNote(where.dataDir, where.target, {
       path,
       body: content,
       by,
@@ -138,7 +158,7 @@ async function write(where: Ready, raw: unknown): Promise<Answer> {
 async function remove(where: Ready, raw: unknown): Promise<Answer> {
   const { path } =
     librarySpecs[where.locale].delete_note.inputSchema.parse(raw);
-  await trashNote(where.dataDir, where.workspaceId, path);
+  await trashNote(where.dataDir, where.target, path);
   return ok(translate(where.locale, "runs:model.library.deleted", { path }));
 }
 
@@ -169,21 +189,18 @@ export async function libraryTool(
       action,
       planning: planningIn(where.db, where.threadId),
     });
-  // A personal agent's private conversation reads no workspace's library.
-  if (where.threadId && isOwnPrivateThread(where.db, where.threadId)) {
-    return {
-      text: translate(locale, "runs:model.library.privateHere"),
-      failed: true,
-    };
-  }
   if (verdict !== "allow" || !handler || !where.dataDir) {
     return {
       text: translate(locale, "runs:model.refusedByRule"),
       failed: true,
     };
   }
+  const target = libraryTargetOf(where);
   try {
-    return await handler({ ...where, dataDir: where.dataDir, locale }, input);
+    return await handler(
+      { ...where, dataDir: where.dataDir, locale, target },
+      input,
+    );
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     return { text: error.messageIn(locale), failed: true };
