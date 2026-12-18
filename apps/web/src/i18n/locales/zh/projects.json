@@ -22,6 +22,10 @@
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
     "local": "此服务器",
+    "host": "这台 Mac",
+    "hostDocker": "隔离，使用 Docker",
+    "hostFolders": "在你的文件夹中",
+    "hostLine": "{{name}} · {{kind}}",
     "kind": {
       "local": "本地",
       "ssh": "SSH",

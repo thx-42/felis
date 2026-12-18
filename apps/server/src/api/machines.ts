@@ -13,6 +13,7 @@ import { newId } from "../db/id.ts";
 import { machine, vmAccount } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { isInstanceAdmin } from "../machines/admin.ts";
+import { hostDeviceId } from "../machines/host-device.ts";
 import {
   installOnMachine,
   type MachineInstallDeps,
@@ -145,11 +146,17 @@ export function machineRoutes(
   db: Database,
   vault: ReturnType<typeof createVault>,
   logger?: Logger,
-  install?: MachineInstallDeps,
+  {
+    machineInstall: install,
+    hostLinkFile,
+  }: {
+    machineInstall?: MachineInstallDeps | undefined;
+    hostLinkFile?: string | undefined;
+  } = {},
 ) {
   return new Hono<SessionEnv>()
     .route("/", dockerRoute(db))
-    .get("/instance/machines", (context) => {
+    .get("/instance/machines", async (context) => {
       requireAdmin(db, context.var.userId);
       const rows = db
         .select({ machine, kind: vmAccount.kind })
@@ -157,9 +164,14 @@ export function machineRoutes(
         .leftJoin(vmAccount, eq(machine.vmAccountId, vmAccount.id))
         .orderBy(machine.createdAt)
         .all();
+      const host = await hostDeviceId(hostLinkFile);
+      const linked = rows.some(
+        (row) => row.machine.id === host && row.machine.kind === "device",
+      );
       return context.json(
         machinesSchema.parse({
           machines: rows.map((row) => toMachine(row.machine, row.kind)),
+          hostDeviceId: linked ? host : null,
         }),
       );
     })

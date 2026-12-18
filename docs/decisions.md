@@ -4158,3 +4158,24 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
 - Le premier compte reste au propriétaire. L’installateur ne consulte pas les journaux
   contenant le lien et ne reçoit aucun secret. Un agent disposant du socket Docker conserve
   cependant les pouvoirs d’administration de l’hôte.
+
+## D-289 — Sur l'app Mac, « Ce serveur » et ce Mac ne font qu'un : « Ce Mac » (2026-12-18, hors tranche)
+
+Retour de Teo : sur l'app Mac, la page des machines (et la page État) montrait deux ordinateurs
+pour un seul Mac. « Ce serveur » est le Docker Desktop du Mac (les projets isolés) et
+« Teos-MacBook-Air » est le même Mac relié par l'app (D-202 : les agents travaillent dans ses
+dossiers). Choix d'UX de Teo : une seule ligne.
+
+- **Qui sait que c'est le même ordinateur** : l'app Mac, qui garde le lien de ce Mac dans
+  `macs/local/link.json`. Elle donne ce chemin au serveur qu'elle lance
+  (`FELIS_HOST_LINK_FILE`). Le serveur le relit à chaque liste des machines et renvoie
+  `hostDeviceId`, seulement si cette machine existe encore et qu'elle est bien un ordinateur
+  relié. Une instance Docker ou lancée à la main n'a pas ce fichier : rien ne change pour elle.
+  Écartés : deviner par l'adresse de la connexion (un tunnel ressemble aussi à une connexion
+  locale) ou comparer les descriptions des machines (fragile).
+- **Rien ne change dans la base** : les deux machines restent, car un projet tourne soit dans
+  Docker, soit dans un dossier. Seul l'affichage les regroupe.
+- **Affichage** : une carte « Ce Mac » (mesures du Mac), avec ses deux façons de travailler,
+  « Isolé, avec Docker » et « Dans tes dossiers », chacune avec son état. Dans le choix de la
+  machine d'un projet et dans les listes de projets : « Ce Mac · Isolé, avec Docker » et
+  « Ce Mac · Dans tes dossiers ».
