@@ -2,6 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { pino } from "pino";
 import { nightlyDevtools } from "../devtools/nightly.ts";
 import { createWorkflowService } from "../proactive/workflows.ts";
+import { pricingFrom } from "../providers/pricing.ts";
 import { loadVapid } from "../push/vapid.ts";
 import { createRunService } from "../runs/service.ts";
 import { createHold } from "../updates/hold.ts";
@@ -68,7 +69,14 @@ export function testServices(
     runs,
     logger: pino({ level: "silent" }),
   });
-  return { runs, workflows, updates, codex: deps.codex, devtools: nightly.api };
+  return {
+    runs,
+    workflows,
+    updates,
+    codex: deps.codex,
+    devtools: nightly.api,
+    pricing: pricingFrom({}),
+  };
 }
 
 let fixtureVapid: ReturnType<typeof loadVapid> | undefined;
