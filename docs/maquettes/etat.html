@@ -85,19 +85,19 @@ button{font:inherit}
 .grp{display:flex;flex-direction:column;gap:8px}
 .grp .sec{display:flex;align-items:center;gap:10px}.grp .sec h2{font-size:14px;font-weight:600}
 .list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
-.row+.row{border-top:1px solid var(--line)}
+.srow+.srow{border-top:1px solid var(--line)}
 .li{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px;border:0;background:none;text-align:left;color:var(--ink);cursor:pointer}
 .li:hover{background:var(--hover)}
 .li .txt{flex:1;display:flex;flex-direction:column}.li b{font-weight:500}.li .txt span{font-size:13px;color:var(--ink-3)}
 .li .when{font-size:12px;color:var(--ink-3);white-space:nowrap}
 .li>.chev{color:var(--ink-3);transition:transform .15s}
-.row.open .li>.chev{transform:rotate(90deg)}
-.row.bad{background:color-mix(in oklab,var(--danger) 5%,var(--surface))}
-.row.meh{background:color-mix(in oklab,var(--warn) 4%,var(--surface))}
+.srow.open .li>.chev{transform:rotate(90deg)}
+.srow.bad{background:color-mix(in oklab,var(--danger) 5%,var(--surface))}
+.srow.meh{background:color-mix(in oklab,var(--warn) 4%,var(--surface))}
 .detail{padding:2px 14px 16px;display:flex;flex-direction:column;gap:14px}
-.stl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink-3);margin-top:3px}
+.stl{display:flex;flex-wrap:wrap;white-space:nowrap;align-items:center;gap:7px;font-size:12px;color:var(--ink-3);margin-top:3px}
 .stl b{font-weight:500;font-size:12px}
-.row.bad .stl b{color:var(--danger)}.row.meh .stl b{color:var(--warn)}
+.srow.bad .stl b{color:var(--danger)}.srow.meh .stl b{color:var(--warn)}
 .ident{display:flex;flex-direction:column;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .ident .nm{display:flex;align-items:center;gap:12px}.ident .nm b{font-size:17px;font-weight:600;letter-spacing:-.01em}
 .facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 18px}
@@ -227,7 +227,7 @@ const chat=()=>`<div class="main"><div class="top">${ada.replace('class="av','st
 
 /* ---------- page État ---------- */
 const LBL={ok:'Fonctionne',warn:'À surveiller',err:'En panne',off:'Endormi'};
-const row=x=>{const open=S.open===x.id&&x.why;return`<div class="row ${x.st==='err'?'bad':x.st==='warn'?'meh':''} ${open?'open':''}">
+const row=x=>{const open=S.open===x.id&&x.why;return`<div class="srow ${x.st==='err'?'bad':x.st==='warn'?'meh':''} ${open?'open':''}">
  <button class="li" data-a="${x.why?'open':'noop'}" data-v="${x.id}" ${x.why?`aria-expanded="${!!open}"`:''}>${pm(x.m,x.c,32)}<span class="txt"><b>${x.n}</b><span>${x.d}</span><span class="stl">${dot(x.st)}<b>${LBL[x.st]}</b>· ${x.w}</span></span>${x.why?`<span class="chev">${ic(I.chev)}</span>`:''}</button>
  ${open?`<div class="detail"><div class="ident"><div class="nm">${pm(x.m,x.c,40)}<b>${x.n}</b></div><div class="facts">${x.f.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>
  <span class="prob-h">${x.st==='err'?'Le problème':'À surveiller'}</span><p class="why">${x.why}</p><div class="log">${x.log.map(([t,l])=>`<div class="ck"><span class="t3 mono xs">${t}</span><span>${l}</span></div>`).join('')}</div>
