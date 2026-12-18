@@ -120,23 +120,34 @@ async function refreshPrices(deps: RefreshDeps): Promise<void> {
   }
 }
 
+/** Prices load at startup, then again once a day when they are next asked for. */
 export function createPricing(options: {
   dataDir: string;
   fetch?: typeof fetch;
   now?: () => Date;
   logger?: Logger;
 }): Pricing {
-  const file = join(options.dataDir, cacheName);
+  const now = options.now ?? (() => new Date());
   let current = pricingFrom({});
-  const pricing: Pricing = { priceOf: (model) => current.priceOf(model) };
-  void refreshPrices({
-    file,
-    fetcher: options.fetch ?? fetch,
-    now: options.now ?? (() => new Date()),
-    logger: options.logger,
-    apply: (loaded) => {
-      current = loaded;
+  let checkedAt = now().getTime();
+  const refresh = () =>
+    void refreshPrices({
+      file: join(options.dataDir, cacheName),
+      fetcher: options.fetch ?? fetch,
+      now,
+      logger: options.logger,
+      apply: (loaded) => {
+        current = loaded;
+      },
+    });
+  refresh();
+  return {
+    priceOf(model) {
+      if (now().getTime() - checkedAt > cacheMaxAgeMs) {
+        checkedAt = now().getTime();
+        refresh();
+      }
+      return current.priceOf(model);
     },
-  });
-  return pricing;
+  };
 }

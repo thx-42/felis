@@ -129,3 +129,36 @@ test("keeps the old cache and warns when refreshing fails", async () => {
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test("a server that keeps running downloads the prices again after a day", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "felis-pricing-"));
+  try {
+    let at = new Date();
+    let price = 3;
+    const fetcher: typeof fetch = async () =>
+      new Response(
+        JSON.stringify({
+          anthropic: {
+            models: {
+              "claude-sonnet-4": { cost: { input: price, output: 15 } },
+            },
+          },
+        }),
+      );
+    const pricing = createPricing({
+      dataDir: dir,
+      fetch: fetcher,
+      now: () => at,
+    });
+    await vi.waitFor(() =>
+      expect(pricing.priceOf("claude-sonnet-4")?.input).toBe(3),
+    );
+    price = 4;
+    at = new Date(Date.now() + 25 * 60 * 60 * 1000);
+    await vi.waitFor(() =>
+      expect(pricing.priceOf("claude-sonnet-4")?.input).toBe(4),
+    );
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
