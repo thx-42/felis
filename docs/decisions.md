@@ -4139,3 +4139,22 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   (nom et chat de `/api/me`). L'aperçu est `inert` et `aria-hidden` : le texte de chaque vue suffit aux lecteurs
   d'écran.
 - Le message d'accueil de l'agent et la consigne de `propose_workspace` parlent d'abord de plusieurs agents.
+
+## D-285 — Première installation serveur automatisable (2026-12-18, hors tranche)
+
+- Python 3 standard en mode isolé permet de valider les paramètres et d’appeler Compose sans
+  interpréteur de commandes, sans installer Node sur l’hôte. Le plan JSON est hors ligne,
+  `--check` interroge Docker et seul `--apply` installe. Le script ne provisionne pas l’hôte.
+- La commande du guide vérifie le SHA-256 du script avant exécution. Le script vérifie celui
+  du manifeste Compose publié à une révision précise. À chaque évolution de Compose, actualiser
+  révision et empreinte dans le script, puis empreinte du script dans le guide. Les README
+  suivent le guide de `main`, avec repli sur `dev` uniquement en cas de 404 avant la première
+  publication. Le script vient de la même branche que le guide. Une erreur de vérification
+  interrompt toujours l’installation.
+  Les tags des images restent ceux du canal choisi.
+- Une seule installation neuve par moteur local. Le dossier privé, le projet, les volumes, le
+  réseau et le port sont contrôlés pour éviter une reprise implicite. Aucun nettoyage automatique
+  en cas d’échec. La reprise est documentée dans [le guide](installation.md).
+- Le premier compte reste au propriétaire. L’installateur ne consulte pas les journaux
+  contenant le lien et ne reçoit aucun secret. Un agent disposant du socket Docker conserve
+  cependant les pouvoirs d’administration de l’hôte.
