@@ -11,6 +11,7 @@ import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member, user } from "../db/schema.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
+import { addMemory } from "../memory/memory-store.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createJob } from "../runs/job.ts";
@@ -195,6 +196,49 @@ test("owner run may forget a brought memory away from home, stranger cannot", as
     await (await server.browser.get(base)).json(),
   );
   expect(after.memories.map((m) => m.id)).not.toContain(created.id);
+});
+
+test("home memories that do not travel still show and can be edited by the owner", async () => {
+  const { home, pixelId, dmThreadId, ownerId } = await setUp();
+  const atHome = memberIn(pixelId, home);
+  const legacy = addMemory(
+    server.db,
+    {
+      workspaceId: home,
+      authorMemberId: atHome,
+      sourceThreadId: dmThreadId,
+      aboutUserId: ownerId,
+    },
+    {
+      ownerMemberId: atHome,
+      type: "permanent",
+      confidence: null,
+      pinned: false,
+      text: "Préfère qu'on lui parle sans façons.",
+      expiresAt: null,
+    },
+  );
+  expect(legacy.travels).toBe(false);
+  const base = `/api/agents/${pixelId}/memories`;
+  const listed = memoriesSchema.parse(
+    await (await server.browser.get(base)).json(),
+  );
+  expect(listed.memories.map((memory) => memory.id)).toContain(legacy.id);
+
+  const updated = await server.browser.get(`${base}/${legacy.id}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      ownerMemberId: null,
+      type: "permanent",
+      text: "Préfère un ton posé.",
+    }),
+  });
+  expect(updated.status).toBe(200);
+  const removed = await server.browser.get(`${base}/${legacy.id}`, {
+    method: "DELETE",
+  });
+  expect(removed.status).toBe(204);
 });
 
 test("another human in the home workspace cannot read or edit personal memories or library", async () => {

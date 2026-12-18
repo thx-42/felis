@@ -63,7 +63,10 @@ export function personalHome(
   };
 }
 
-/** Portable memories belonging to one personal agent, independent of workspaces. */
+/**
+ * Own memories kept at a personal agent's home: all of them show in its
+ * memory, whether they may travel to other workspaces or not.
+ */
 export function listPersonalMemories(
   db: Database,
   home: PersonalHome,
@@ -75,7 +78,6 @@ export function listPersonalMemories(
       and(
         eq(memory.workspaceId, home.homeWorkspaceId),
         eq(memory.ownerMemberId, home.homeMemberId),
-        eq(memory.travels, true),
       ),
     )
     .orderBy(desc(memory.updatedAt))
@@ -95,7 +97,6 @@ export function personalMemoryIn(
         eq(memory.id, id),
         eq(memory.workspaceId, home.homeWorkspaceId),
         eq(memory.ownerMemberId, home.homeMemberId),
-        eq(memory.travels, true),
       ),
     )
     .get();

@@ -4161,6 +4161,9 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   uniquement la bibliothèque du workspace courant.
 - **Mémoire courte portable et sécurité** : nouvelles routes `/api/agents/:id/memories` et
   `/api/agents/:id/library/*`, réservées au propriétaire de l'agent personnel (`owner_user_id === userId`).
+  La vue mémoire d'un agent personnel montre et modifie **tous** ses souvenirs propres à son domicile,
+  qu'ils puissent voyager ou non ; la migration 0094 rend voyageurs les souvenirs pris en
+  conversation privée avant D-285 (ancienne portée `person`, restés à `travels = false`).
   En conversation privée, tout `remember` (y compris portée `person`) s'enregistre comme souvenir
   personnel portable (`travels = true`) ; en déplacement dans un autre workspace pour son
   propriétaire, l'agent peut oublier (`forget_memory`) un souvenir personnel emporté, mais un étranger
