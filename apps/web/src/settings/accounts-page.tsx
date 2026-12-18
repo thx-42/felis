@@ -6,7 +6,12 @@ import { useProviders } from "../onboarding/queries.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { AccountCard } from "./account-card.tsx";
 import { AccountDialog } from "./account-dialog.tsx";
-import { type MonthFigures, providerColor } from "./account-model.ts";
+import {
+  AccountColors,
+  accountColors,
+  type MonthFigures,
+  providerColor,
+} from "./account-model.ts";
 import { AddProvider, type AddProviderKind } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
 import { AddTile, Badge, cardGrid, GroupHead, ProviderBadge } from "./kit.tsx";
@@ -96,8 +101,9 @@ export function AccountsPage({ workspaceId }: { workspaceId: string }) {
   const open = rows.find((row) => row.provider.id === openId) ?? null;
   const fallback = (row: (typeof rows)[number]) =>
     row.usage === null ? null : monthTokens(row.usage);
+  const colors = accountColors(providers.data ?? []);
   return (
-    <>
+    <AccountColors value={colors}>
       <section>
         <GroupHead title={t("accounts.connected")} meta={list.length} />
         {providers.isError ? (
@@ -133,6 +139,6 @@ export function AccountsPage({ workspaceId }: { workspaceId: string }) {
           onClose={() => setOpenId(null)}
         />
       )}
-    </>
+    </AccountColors>
   );
 }

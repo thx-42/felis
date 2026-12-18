@@ -1,5 +1,7 @@
 import type { ProviderPreset } from "@felis/shared";
+import { createContext, useContext } from "react";
 import { providerBrand } from "../models/provider-brand.ts";
+import { seriesColor } from "./usage/format.ts";
 
 /** A colour token for a provider's badge, tint and gauges. */
 const colors: Record<ProviderPreset, string> = {
@@ -35,3 +37,26 @@ export type MonthFigures = {
   tokens: number | null;
   cost: number | null;
 };
+
+/** Each account's colour, as on the usage page: its place among the space's accounts, by name. */
+export function accountColors(
+  list: readonly { id: string; name: string }[],
+): Map<string, string> {
+  return new Map(
+    [...list]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((one, index) => [one.id, seriesColor(index)]),
+  );
+}
+
+export const AccountColors = createContext<Map<string, string>>(new Map());
+
+/** An account's colour, or its brand's when the page gave none. */
+export function useAccountColor(provider: {
+  id: string;
+  preset: ProviderPreset;
+}): string {
+  return (
+    useContext(AccountColors).get(provider.id) ?? providerColor(provider.preset)
+  );
+}

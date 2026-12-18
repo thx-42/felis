@@ -6,7 +6,7 @@ import { api, apiVoid } from "../lib/api.ts";
 import { useProviders } from "../onboarding/queries.ts";
 import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { providerColor, providerHeading } from "./account-model.ts";
+import { providerHeading, useAccountColor } from "./account-model.ts";
 import { errorText } from "./errors.ts";
 import {
   CardFoot,
@@ -57,7 +57,7 @@ function AccountCard({
   detail: string;
   children: ReactNode;
 }) {
-  const color = providerColor(provider.preset);
+  const color = useAccountColor(provider);
   const { label, custom } = providerHeading(provider.preset, provider.name);
   return (
     <SetCard tint={color}>

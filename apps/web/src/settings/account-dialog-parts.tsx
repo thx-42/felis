@@ -6,8 +6,8 @@ import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import {
   type MonthFigures,
-  providerColor,
   providerHeading,
+  useAccountColor,
 } from "./account-model.ts";
 import { GroupHead, ProviderBadge } from "./kit.tsx";
 import { monthTokens } from "./limits-model.ts";
@@ -90,7 +90,7 @@ export function AccountAside({
   note: string | null;
 }) {
   const { t } = useTranslation("settings");
-  const color = providerColor(provider.preset);
+  const color = useAccountColor(provider);
   const { label, custom } = providerHeading(provider.preset, provider.name);
   const valueLine =
     cost !== null

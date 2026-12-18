@@ -5,8 +5,8 @@ import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import {
   type MonthFigures,
-  providerColor,
   providerHeading,
+  useAccountColor,
 } from "./account-model.ts";
 import { CardFoot, CardTop, Gauge, ProviderBadge, SetCard } from "./kit.tsx";
 import { planLabel } from "./provider-row-parts.tsx";
@@ -55,7 +55,7 @@ function ClickableCard({
 
 function Top({ provider, subtitle }: { provider: Provider; subtitle: string }) {
   const { label, custom } = providerHeading(provider.preset, provider.name);
-  const color = providerColor(provider.preset);
+  const color = useAccountColor(provider);
   return (
     <CardTop
       face={<ProviderBadge preset={provider.preset} color={color} />}
@@ -81,7 +81,7 @@ function SubscriptionCard({ workspaceId, row, month, onOpen }: CardProps) {
   const restart = useRestartChatgptLogin(workspaceId, provider.id);
   const data = status.data;
   const chatgpt = provider.preset === "chatgpt";
-  const color = providerColor(provider.preset);
+  const color = useAccountColor(provider);
   const { label } = providerHeading(provider.preset, provider.name);
   const subtitle =
     data?.state === "connected"
@@ -141,7 +141,7 @@ function SubscriptionCard({ workspaceId, row, month, onOpen }: CardProps) {
 function KeyCard({ row, month, onOpen }: CardProps) {
   const { t } = useTranslation("settings");
   const { provider, figures } = row;
-  const color = providerColor(provider.preset);
+  const color = useAccountColor(provider);
   const { label } = providerHeading(provider.preset, provider.name);
   const hint =
     figures === null
