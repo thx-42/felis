@@ -4684,3 +4684,25 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Intégration** : le site (`felis-site`) charge le bundle (`pnpm build:showcase`) dans une
   iframe ; la langue et le thème passent par l'adresse et par `postMessage`.
 - **Licence** : le bundle servi est du code de l'app, donc AGPL-3.0 (le site est déjà ouvert).
+
+## D-288 — État de felis et diagnostic par l'agent (2026-12-18, tranche 30)
+
+Maquette : `docs/maquettes/etat.html`.
+
+- **Pas de nouvelle table.** L'état se calcule à la demande depuis ce que les modules gardent
+  déjà : `gateway_connection.status`/`last_error` et l'outbox `failed`, `sensor.error`,
+  `mcp_server.error`, `machine.state`, le dernier `run` en erreur par fournisseur, la base (une
+  requête), Docker (par le `spawner`). Une table d'erreurs récentes serait construite en avance
+  (règle 2) ; on l'ajoutera si ces champs ne suffisent pas.
+- **Codes, pas de textes.** Le rapport (`HealthReport`, zod dans `@felis/shared`) porte des
+  statuts (`ok`, `warn`, `err`, `off`), des codes d'erreur et des faits ; le front traduit. Aucun
+  jeton ni valeur du coffre : les faits masquent les numéros et identifiants.
+- **Qui voit quoi.** Groupes du workspace : administrateurs du workspace. Groupe Instance :
+  administrateur de l'instance. Les autres membres ne voient ni l'alerte ni la page.
+- **Agent** : outil `diagnose` en lecture seule (`health.read`, autorisé sur soi seulement, pour
+  l'agent personnel d'un administrateur). Aucune réparation automatique (règle 5) : l'agent
+  explique et propose, l'humain agit.
+- **Configuration par le chat** : `propose_gateway` suit le modèle de `propose_mcp_server` (carte
+  relue par l'humain, champ secret envoyé au coffre par le navigateur, jamais au modèle). La
+  connexion est créée au nom de l'humain qui valide, par la même route que les paramètres.
+- **Branche** : la tranche part de `tranche-28` (Gateway non fusionnée) et la suit.
