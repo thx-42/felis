@@ -163,8 +163,11 @@ export function Today() {
   );
   return (
     <section className="mx-auto w-full max-w-2xl px-3 py-5 md:px-8 md:py-10">
-      <div className="px-2">
+      <div className="flex items-center justify-between px-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("today")}</h1>
+        <Link to="/agents" className="btn btn-ghost btn-sm text-ink-3">
+          {t("shell:side.agents")}
+        </Link>
       </div>
       <div className="mt-4 flex gap-5 border-b border-line px-2">
         {[false, true].map((past) => (
