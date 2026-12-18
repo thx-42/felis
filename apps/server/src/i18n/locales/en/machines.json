@@ -2,6 +2,9 @@
   "local": {
     "name": "This server"
   },
+  "host": {
+    "name": "This Mac"
+  },
   "install": {
     "system": "System",
     "linger": "Persistent session",

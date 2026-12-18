@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { gatewaySecretsSchema } from "./gateway.ts";
 
-/** The messaging apps an agent can set up from a chat card (D-288). */
+/** The messaging apps an agent can set up from a chat card (D-357). */
 export const gatewayCardNetworks = ["telegram", "discord", "slack"] as const;
 
 /**

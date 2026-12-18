@@ -2,7 +2,7 @@ import { gatewayCardNetworks, type Locale } from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
 
-/** The `propose_gateway` input, described in the model's language (D-288). */
+/** The `propose_gateway` input, described in the model's language (D-357). */
 export function buildProposeGatewayInput(locale: Locale) {
   const text = (key: "network" | "name" | "reason") =>
     translate(locale, `runs:tools.gateway.${key}`);

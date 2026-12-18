@@ -155,7 +155,7 @@ function Pairing({
   );
 }
 
-/** An agent's offer to answer from a messaging app, set up in the chat (D-288). */
+/** An agent's offer to answer from a messaging app, set up in the chat (D-357). */
 export function GatewayCardView(props: Props) {
   const { t } = useTranslation("gateway");
   const { card, workspaceId } = props;

@@ -116,6 +116,10 @@
       "short": "电脑没有响应。",
       "text": "felis 无法再连接这台电脑。请检查它是否开机，以及上面的 felis 应用是否打开。"
     },
+    "DOCKER_OFFLINE": {
+      "short": "Docker 没有响应。",
+      "text": "这台 Mac 的隔离项目运行在 Docker Desktop 中，但它已不再响应。请打开 Docker Desktop；你的文件夹仍可正常使用。"
+    },
     "DATABASE_UNREACHABLE": {
       "short": "数据库没有响应。",
       "text": "felis 无法再读取数据库。请检查磁盘空间和数据文件夹的权限，然后重启 felis。"

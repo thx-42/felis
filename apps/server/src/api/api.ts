@@ -183,10 +183,10 @@ const peopleRoutes = ({ db, runs, vault, dataDir }: ApiDeps) =>
     .route("/", peopleCardRoutes(db, vault, dataDir))
     .route("/", followUpRoutes(db, runs, vault));
 
-/** The workspace health and figures (D-288, D-050). */
-const monitoringRoutes = (db: Database) =>
+/** The workspace health and figures (D-357, D-050). */
+const monitoringRoutes = ({ db, hostLinkFile }: ApiDeps) =>
   new Hono<SessionEnv>()
-    .route("/", healthRoutes(db))
+    .route("/", healthRoutes(db, hostLinkFile))
     .route("/", statsRoutes(db));
 
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
@@ -289,7 +289,7 @@ export function apiRoutes(
     .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", monitoringRoutes(db))
+    .route("/", monitoringRoutes(deps))
     .route("/", limitRoutes(db, usagePricing(deps)));
   mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);

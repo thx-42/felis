@@ -4685,7 +4685,7 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   iframe ; la langue et le thème passent par l'adresse et par `postMessage`.
 - **Licence** : le bundle servi est du code de l'app, donc AGPL-3.0 (le site est déjà ouvert).
 
-## D-288 — État de felis et diagnostic par l'agent (2026-12-18, tranche 30)
+## D-357 — État de felis et diagnostic par l'agent (2026-12-18, tranche 30)
 
 Maquette : `docs/maquettes/etat.html`.
 

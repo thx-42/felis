@@ -22,6 +22,6 @@ export type ToolsOf = {
   gateway?: boolean | undefined;
   /** A personal agent's private talk with its human: no library there. */
   privateDm?: boolean | undefined;
-  /** A personal agent working for an owner who may repair felis (D-288). */
+  /** A personal agent working for an owner who may repair felis (D-357). */
   diagnose?: boolean | undefined;
 };

@@ -2,6 +2,9 @@
   "local": {
     "name": "此服务器"
   },
+  "host": {
+    "name": "这台 Mac"
+  },
   "install": {
     "system": "系统",
     "linger": "持久会话",
