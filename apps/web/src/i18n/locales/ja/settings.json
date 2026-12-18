@@ -49,6 +49,7 @@
     "chat": "うちの猫",
     "providers": "プロバイダー",
     "sensors": "センサー",
+    "mcp": "ツール（MCP）",
     "machines": "サーバーとマシン",
     "mac": "このコンピューター",
     "voice": "音声",

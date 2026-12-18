@@ -7,9 +7,8 @@ import { ConnectedServers } from "./connected-servers.tsx";
 /** What the authorization page's return said. */
 function Outcome() {
   const { t } = useTranslation("mcp");
-  const { result, server = "" } = useSearch({
-    from: "/app/w/$workspaceId/settings",
-  });
+  // In a workspace's settings or in one's own: both know these two.
+  const { result, server = "" } = useSearch({ strict: false });
   if (!result) return null;
   return (
     <p

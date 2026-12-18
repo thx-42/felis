@@ -18,6 +18,7 @@ import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { MachinesPage } from "./machines-page.tsx";
 import { useMachineList } from "./machines-queries.ts";
+import { McpPage } from "./mcp/mcp-page.tsx";
 import { type ProviderTab, providerTabs } from "./provider-tabs.ts";
 import { ProvidersPage } from "./providers-page.tsx";
 import { SensorsPage } from "./sensors-page.tsx";
@@ -154,7 +155,7 @@ function OwnSpace({
   tab,
   onBack,
 }: {
-  section: "providers" | "sensors";
+  section: "providers" | "sensors" | "mcp";
   tab: ProviderTab;
   onBack: () => void;
 }) {
@@ -171,8 +172,12 @@ function OwnSpace({
       />
     );
   return (
-    <SettingsPane title={t("sections.sensors")} onBack={onBack}>
-      <SensorsPage workspaceId={space.id} />
+    <SettingsPane title={t(`sections.${section}`)} onBack={onBack}>
+      {section === "mcp" ? (
+        <McpPage workspaceId={space.id} />
+      ) : (
+        <SensorsPage workspaceId={space.id} />
+      )}
     </SettingsPane>
   );
 }
@@ -195,7 +200,7 @@ function Page({
   onBack: () => void;
 }) {
   const { t } = useTranslation("settings");
-  if (section === "providers" || section === "sensors")
+  if (section === "providers" || section === "sensors" || section === "mcp")
     return <OwnSpace section={section} tab={tab} onBack={onBack} />;
   const App = appPages[section];
   const title = t(`sections.${App ? section : menuSection(section)}`);
