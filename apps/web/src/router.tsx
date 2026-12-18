@@ -56,6 +56,7 @@ import { projectsRoute } from "./projects/routes.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
 import { placeTransition } from "./shell/place-transition.ts";
+import { statusRoute } from "./status/routes.tsx";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
@@ -259,6 +260,7 @@ const routeTree = rootRoute.addChildren([
     boardRoute,
     goalRoute,
     libraryRoute,
+    statusRoute(appRoute),
     artifactsRoute(appRoute),
     makingRoute(appRoute),
     ...projectsRoute(appRoute),

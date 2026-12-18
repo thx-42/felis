@@ -24,6 +24,7 @@ import { Rail } from "../shell/rail.tsx";
 import { TabBar } from "../shell/tab-bar.tsx";
 import { UserPanel } from "../shell/user-panel.tsx";
 import { useSpace } from "../space/queries.ts";
+import { StatusAlert } from "../status/status-alert.tsx";
 import { useWorkspaceAccent } from "../theme/workspace-accent.ts";
 import { TourProvider } from "../tour/tour-context.tsx";
 import { NightlyMark } from "../updates/nightly.tsx";
@@ -225,6 +226,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
             <>
               <NightlyMark />
               {ownColumn ? <UpdateButton narrow /> : null}
+              <StatusAlert workspaceId={workspaceId ?? mine[0]?.id} />
             </>
           }
           unreadByWorkspace={useUnread(dms)}

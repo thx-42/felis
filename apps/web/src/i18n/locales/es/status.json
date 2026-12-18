@@ -1,0 +1,215 @@
+{
+  "alert": {
+    "summary": {
+      "errors_one": "{{count}} cosa no funciona",
+      "errors_many": "{{count}} cosas no funcionan",
+      "errors_other": "{{count}} cosas no funcionan",
+      "warnings_one": "{{count}} cosa a vigilar",
+      "warnings_many": "{{count}} cosas a vigilar",
+      "warnings_other": "{{count}} cosas a vigilar"
+    },
+    "popoverLabel": "Problemas",
+    "close": "Cerrar",
+    "viewAll": "Ver todo el estado",
+    "ask": "Preguntar a {{name}}"
+  },
+  "page": {
+    "title": "Estado de felis",
+    "back": "Volver",
+    "refresh": "Comprobar todo",
+    "verifiedAt": "Comprobado a las {{time}}",
+    "allGood": "Todo funciona",
+    "askWhy": "Preguntar a {{name}} por qué",
+    "footnote": "Esta página funciona incluso cuando los modelos fallan. Ves lo que puedes arreglar: la instancia si la administras, el resto si gestionas el espacio de trabajo. Los mensajes de error nunca muestran una clave ni una contraseña.",
+    "noAccess": "No puedes ver el estado de felis: solo los administradores tienen acceso.",
+    "loadFailed": "No se pudo cargar el estado. Inténtalo de nuevo en un momento.",
+    "loading": "Cargando…"
+  },
+  "groups": {
+    "instance": "Instancia",
+    "providers": "Proveedores",
+    "gateway": "Gateway",
+    "sensors": "Sensores",
+    "tools": "Herramientas"
+  },
+  "status": {
+    "ok": "Funciona",
+    "warn": "A vigilar",
+    "err": "Caído",
+    "off": "Dormido"
+  },
+  "counts": {
+    "down_one": "{{count}} caído",
+    "down_many": "{{count}} caídos",
+    "down_other": "{{count}} caídos",
+    "watch_one": "{{count}} a vigilar",
+    "watch_many": "{{count}} a vigilar",
+    "watch_other": "{{count}} a vigilar",
+    "ok_one": "{{count}} funciona",
+    "ok_many": "{{count}} funcionan",
+    "ok_other": "{{count}} funcionan"
+  },
+  "time": {
+    "now": "ahora mismo",
+    "minutes": "{{count}} min",
+    "hours": "{{count}} h",
+    "days": "{{count}} d",
+    "ago": "hace {{time}}",
+    "since": "desde hace {{time}}",
+    "onDate": "el {{date}}",
+    "sinceDate": "desde el {{date}}"
+  },
+  "detail": {
+    "problem": "El problema",
+    "watch": "A vigilar",
+    "recent": "Errores recientes",
+    "ask": "Preguntar a {{name}}",
+    "openSettings": "Abrir los ajustes"
+  },
+  "facts": {
+    "network": "Mensajería",
+    "account": "Cuenta",
+    "agent": "Quién responde",
+    "linked": "Personas vinculadas"
+  },
+  "networks": {
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "whatsapp": "WhatsApp",
+    "imessage": "iMessage",
+    "matrix": "Matrix",
+    "slack": "Slack"
+  },
+  "people": {
+    "count_one": "{{count}} persona",
+    "count_many": "{{count}} personas",
+    "count_other": "{{count}} personas"
+  },
+  "ask": {
+    "all": "¿Qué le pasa a felis?",
+    "row": "¿Por qué {{name}} no funciona?",
+    "failed": "No se pudo enviar la pregunta."
+  },
+  "codes": {
+    "none": {
+      "short": "Algo va mal.",
+      "text": "Felis no tiene detalles sobre este problema."
+    },
+    "unknown": {
+      "short": "Ha ocurrido un problema ({{code}}).",
+      "text": "Felis no reconoce este código de error: {{code}}. Pregunta a tu agente qué significa."
+    },
+    "GATEWAY_ERROR": {
+      "short": "La conexión no pudo iniciarse.",
+      "text": "La mensajería rechazó la conexión o no respondió al iniciar. Revisa el token y los ajustes de la conexión y vuelve a conectarla."
+    },
+    "GATEWAY_SEND_FAILED": {
+      "short": "Algunas respuestas no pudieron enviarse.",
+      "text": "La conexión funciona, pero felis no pudo enviar algunas respuestas. Revisa la conexión en los ajustes de Gateway: puede que se haya cortado o bloqueado."
+    },
+    "PROVIDER_RUN_FAILED": {
+      "short": "El último intento falló.",
+      "text": "Un agente no pudo responder con este proveedor en su último intento. Revisa la clave o la cuenta en los ajustes de proveedores."
+    },
+    "MACHINE_OFFLINE": {
+      "short": "El ordenador no responde.",
+      "text": "Felis ya no puede contactar con este ordenador. Comprueba que está encendido y que la app felis está abierta."
+    },
+    "DATABASE_UNREACHABLE": {
+      "short": "La base de datos no responde.",
+      "text": "Felis ya no puede leer su base de datos. Revisa el espacio en disco y los permisos de la carpeta de datos y reinicia felis."
+    },
+    "SENSOR_TIMEOUT": {
+      "short": "El sensor tarda demasiado en responder.",
+      "text": "La lectura del sensor tardó más de 30 segundos. Revisa el servidor o la red; lo intentará en su próximo turno."
+    },
+    "INTERNAL": {
+      "short": "Error inesperado del servidor.",
+      "text": "El servidor encontró un error inesperado al leer este sensor. Mira su registro para más detalles."
+    },
+    "IMAP_UNREACHABLE": {
+      "short": "El buzón no responde.",
+      "text": "Felis no puede contactar con el buzón. Revisa el servidor, el puerto y la contraseña de aplicación en los ajustes de sensores."
+    },
+    "IMAP_NO_MAILBOX": {
+      "short": "La carpeta del buzón no existe.",
+      "text": "No se encontró la carpeta elegida en este buzón. Revisa su nombre en los ajustes de sensores."
+    },
+    "GMAIL_UNREACHABLE": {
+      "short": "Gmail no responde.",
+      "text": "Felis ya no puede leer Gmail. Vuelve a conectar la cuenta de Google desde los ajustes de sensores o inténtalo de nuevo en un momento."
+    },
+    "GOOGLE_REFUSED": {
+      "short": "Google denegó el acceso.",
+      "text": "Google no concedió acceso a la cuenta. Revisa el ID y el secreto del cliente OAuth en los ajustes de sensores y vuelve a conectar la cuenta."
+    },
+    "OAUTH_EXPIRED": {
+      "short": "La conexión con Google caducó.",
+      "text": "La conexión con Google caducó o no la inició tu cuenta. Empieza de nuevo desde los ajustes de sensores."
+    },
+    "CALDAV_UNREACHABLE": {
+      "short": "El calendario no responde.",
+      "text": "Felis no puede contactar con el calendario. Revisa la dirección, el usuario y la contraseña de aplicación en los ajustes de sensores."
+    },
+    "CALDAV_NO_CALENDAR": {
+      "short": "No se encontró el calendario.",
+      "text": "Ningún calendario coincide con el nombre elegido. Revisa su nombre o la cuenta CalDAV en los ajustes de sensores."
+    },
+    "MCP_UNAUTHORIZED": {
+      "short": "El servidor de herramientas deniega el acceso.",
+      "text": "El servidor MCP rechaza la autenticación. Revisa el token o la cabecera de autorización en los ajustes de herramientas y guarda de nuevo el servidor."
+    },
+    "MCP_UNREACHABLE": {
+      "short": "El servidor de herramientas no responde.",
+      "text": "Felis no puede contactar con el servidor MCP. Revisa su dirección o comando y asegúrate de que está iniciado."
+    },
+    "MCP_OAUTH_FAILED": {
+      "short": "Falló la conexión con el servidor de herramientas.",
+      "text": "La autorización OAuth del servidor MCP falló o caducó. Vuelve a conectarlo desde los ajustes de herramientas."
+    },
+    "MCP_NO_OAUTH": {
+      "short": "Este servidor de herramientas no usa OAuth.",
+      "text": "El servidor MCP no usa OAuth: no hay nada que conectar. Revisa su configuración en los ajustes de herramientas."
+    },
+    "NO_COMPUTER": {
+      "short": "No hay ordenador para esta herramienta.",
+      "text": "Este servidor MCP local necesita un ordenador de agente para funcionar. Dáselo a un agente que tenga ordenador o inicia uno."
+    },
+    "SECRET_NOT_FOUND": {
+      "short": "No se encontró el secreto de la conexión.",
+      "text": "La caja fuerte ya no encuentra el token o el secreto de esta conexión. Sustitúyelo en los ajustes de la conexión."
+    },
+    "BETA_PENDING": {
+      "short": "Este método espera a Meta.",
+      "text": "El agente de WhatsApp de Meta aún no está disponible. Usa otro método de WhatsApp mientras tanto."
+    },
+    "BETA_ADAPTER_PENDING": {
+      "short": "Este adaptador espera a Meta.",
+      "text": "El agente de WhatsApp de Meta aún no está disponible. Usa otro método de WhatsApp mientras tanto."
+    },
+    "UNSUPPORTED_NETWORK": {
+      "short": "Esta mensajería no es compatible.",
+      "text": "Felis no sabe hablar con esta mensajería. Elimina la conexión o créala de nuevo con una red compatible."
+    },
+    "GATEWAY_NOT_STARTED": {
+      "short": "La conexión no está iniciada.",
+      "text": "La conexión de Gateway no se inició. Vuelve a conectarla desde los ajustes de Gateway."
+    },
+    "INVALID_GATEWAY_CONFIG": {
+      "short": "La configuración de la conexión está incompleta.",
+      "text": "Falta un ajuste o un token para esta conexión. Revísala en los ajustes de Gateway y vuelve a conectarla."
+    },
+    "GATEWAY_CHANNEL_UNAVAILABLE": {
+      "short": "No se encontró el canal o el contacto.",
+      "text": "Felis ya no encuentra el canal o el contacto en esta mensajería. Revisa los permisos del bot o vuelve a conectar la conexión."
+    },
+    "MATRIX_CONNECTION_FAILED": {
+      "short": "Falló la conexión con Matrix.",
+      "text": "Felis no puede conectarse al servidor Matrix. Revisa la dirección, la cuenta y el token en los ajustes de Gateway."
+    },
+    "INVALID_REQUEST": {
+      "short": "La solicitud no es válida.",
+      "text": "La mensajería rechazó la solicitud de conexión. Revisa los ajustes de la conexión en los ajustes de Gateway."
+    }
+  }
+}
