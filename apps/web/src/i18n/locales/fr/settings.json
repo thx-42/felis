@@ -6,7 +6,8 @@
       "light": "Clair",
       "dark": "Sombre"
     },
-    "language": "Langue"
+    "language": "Langue",
+    "themeLabel": "Thème"
   },
   "notifications": {
     "title": "Notifications",
@@ -14,9 +15,6 @@
     "unsupported": "Ce navigateur ne peut pas recevoir de notifications. Sur iPhone, ajoute d’abord Felis à l’écran d’accueil (Partager › Sur l’écran d’accueil), puis ouvre-le depuis là.",
     "blocked": "Les notifications sont bloquées pour Felis dans les réglages du navigateur.",
     "refused": "Les notifications n’ont pas été autorisées."
-  },
-  "account": {
-    "chatLink": "Mon chat"
   },
   "profile": {
     "title": "Profil",
@@ -35,7 +33,8 @@
       "taken": "@{{handle}} est déjà pris.",
       "changed": "Les anciens messages qui te mentionnent gardent l’ancien @."
     },
-    "invalid": "Vérifie le pseudo et le handle avant d’enregistrer."
+    "invalid": "Vérifie le pseudo et le handle avant d’enregistrer.",
+    "editCat": "Modifier mon chat"
   },
   "cat": {
     "title": "Mon chat",
@@ -50,6 +49,7 @@
     "chat": "Mon chat",
     "providers": "Fournisseurs",
     "sensors": "Capteurs",
+    "mcp": "Outils (MCP)",
     "machines": "Serveur et machines",
     "mac": "Cet ordinateur",
     "voice": "Voix",
@@ -90,13 +90,17 @@
       "remove": "Supprimer",
       "creating": "Création…",
       "add": "Ajouter une passkey",
-      "hint": "Facultative : une passkey confirme ta connexion après le mot de passe."
+      "hint": "Facultative : une passkey confirme ta connexion après le mot de passe.",
+      "cardHint": "Facultative, après le mot de passe",
+      "count_one": "{{count}} passkey",
+      "count_many": "{{count}} passkeys",
+      "count_other": "{{count}} passkeys"
     },
     "sessions": {
       "title": "Sessions ouvertes",
       "loadFailed": "Les sessions n’ont pas pu être chargées.",
       "revokeFailed": "La session n’a pas pu être fermée. Réessaie.",
-      "current": "cette session",
+      "current": "cet appareil",
       "close": "Fermer"
     }
   },
@@ -106,11 +110,13 @@
     "changed": "Mot de passe changé. Les autres sessions sont fermées.",
     "change": "Changer le mot de passe",
     "accountLoadFailed": "L’état du compte n’a pas pu être chargé.",
-    "changeFailed": "Le mot de passe n’a pas été changé."
+    "changeFailed": "Le mot de passe n’a pas été changé.",
+    "active": "Actif"
   },
   "twoFactor": {
-    "title": "Double authentification (TOTP)",
-    "enabled": "activée",
+    "title": "Double authentification",
+    "enabled": "Activée",
+    "disabled": "Désactivée",
     "disable": "Désactiver la double authentification",
     "enable": "Configurer la double authentification",
     "enroll": {
@@ -139,7 +145,7 @@
   "addProvider": {
     "title": "Ajouter un fournisseur",
     "close": "Fermer",
-    "addKey": "Ajouter une clé API",
+    "cancel": "Annuler",
     "kinds": {
       "key": {
         "title": "Clé API",
@@ -180,11 +186,25 @@
     "modelsAvailable_many": "{{count}} modèles disponibles.",
     "modelsAvailable_other": "{{count}} modèles disponibles.",
     "actions": "Actions de {{name}}",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "Abonnement",
+    "error": "En erreur",
+    "close": "Fermer",
+    "thisMonth": "Ce mois",
+    "apiValue": "≈ {{value}} en prix API",
+    "apiValuePaid": "≈ {{value}} en prix API, pour {{price}} payés",
+    "paidOnly": "pour {{price}} payés",
+    "capHint": "plafond {{value}}",
+    "noCap": "sans plafond",
+    "limits": "Limites",
+    "limitsKeyHint": "Pour une clé, les prix servent au calcul si le modèle n’a pas de tarif public.",
+    "limitsSubscriptionHint": "Le plafond s’ajoute aux limites de l’abonnement.",
+    "readOnly": "Seuls les propriétaires du workspace peuvent modifier ces limites.",
+    "noUsage": "La consommation de ce compte n’est pas encore connue."
   },
   "providersPage": {
     "add": "+ Ajouter",
-    "empty": "Aucun fournisseur : « + Ajouter » pour commencer.",
+    "empty": "Aucun compte : ajoute une clé ou un abonnement pour commencer.",
     "cap": "Plafond",
     "usage": "Consommation du mois",
     "models": "Modèles"
@@ -274,7 +294,13 @@
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
     "hookOnce": "À copier maintenant : le secret ne sera plus affiché.",
-    "connected": "Capteurs branchés"
+    "connected": "Capteurs branchés",
+    "addHints": {
+      "gmail": "Sans IMAP, par Google",
+      "imap": "Avec un mot de passe d’application",
+      "caldav": "Google Agenda ou CalDAV",
+      "webhook": "Une adresse à appeler"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -422,6 +448,12 @@
       "valid": "Code valable 10 minutes, utilisable une seule fois.",
       "joined": "{{name}} est connecté. Il apparaît dans la liste des machines.",
       "modes": "Avec Docker, les projets y tournent isolés. Sans Docker, ils agissent directement dans un dossier de l’ordinateur (non isolé) : chaque session y démarre en mode Supervisé."
+    },
+    "addHints": {
+      "device": "Une commande à coller",
+      "ssh": "Avec Docker",
+      "boat": "Une VM par projet",
+      "provider": "Hetzner, DigitalOcean…"
     }
   },
   "mac": {
@@ -569,7 +601,8 @@
     "none": "Aucun",
     "invalid": "Saisis un nombre positif (un nombre entier de jetons), ou laisse vide.",
     "save": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "monthlyPrice": "Prix par mois ($)"
   },
   "vm": {
     "title": "Machines",
@@ -624,10 +657,15 @@
       "asleep": "En sommeil · après {{hours}} h sans projet allumé",
       "total": "Total",
       "empty": "Aucune heure de machine ce mois-ci."
+    },
+    "addHints": {
+      "hetzner": "Serveurs en Europe",
+      "digitalocean": "Serveurs simples à lancer",
+      "boat": "Une VM par projet"
     }
   },
   "loans": {
-    "title": "Comptes personnels",
+    "title": "Prêtés par des membres",
     "mineAlone": "Ton compte, pour toi seul : les autres utilisent le leur.",
     "mineShared": "Ton compte, partagé avec ce workspace.",
     "theirsAlone": "Compte de {{name}}, réservé : tu utilises le tien.",
@@ -655,6 +693,93 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "Obtenir une clé",
+    "deleteNamed": "Supprimer {{name}}"
+  },
+  "providerTabs": {
+    "usage": "Consommation",
+    "accounts": "Comptes",
+    "machines": "Machines",
+    "search": "Recherche web"
+  },
+  "usage": {
+    "total": "Total",
+    "metric": "Mesure",
+    "metrics": {
+      "tokens": "Jetons",
+      "cost": "Prix API"
+    },
+    "range": "Période",
+    "ranges": {
+      "7d": "7 jours",
+      "30d": "30 jours",
+      "month": "Ce mois",
+      "year": "12 mois"
+    },
+    "periods": {
+      "7d": "Les 7 derniers jours",
+      "30d": "Les 30 derniers jours",
+      "month": "Ce mois, jusqu’à aujourd’hui",
+      "year": "Les 12 derniers mois"
+    },
+    "tokens": "jetons",
+    "heroValue_one": "≈ {{cost}} en prix API · {{count}} tâche",
+    "heroValue_other": "≈ {{cost}} en prix API · {{count}} tâches",
+    "heroRuns_one": "{{count}} tâche",
+    "heroRuns_other": "{{count}} tâches",
+    "chartLabel": {
+      "tokens": "Jetons par jour et par fournisseur",
+      "cost": "Prix API par jour et par fournisseur"
+    },
+    "tiles": {
+      "tokens": "Jetons",
+      "up": "+{{value}} % sur la période d’avant",
+      "down": "−{{value}} % sur la période d’avant",
+      "noBefore": "Rien sur la période d’avant",
+      "value": "Valeur en prix API",
+      "valueHint": "Ce que ces jetons coûteraient à l’usage",
+      "valueUnknown": "Aucun tarif connu pour ces modèles",
+      "paid": "Payé",
+      "paidHint_one": "{{count}} abonnement et les clés API",
+      "paidHint_other": "{{count}} abonnements et les clés API",
+      "paidUnknown": "Indique le prix de tes abonnements dans Comptes",
+      "saved": "Économisé",
+      "savedHint": "Tes abonnements valent {{ratio}}× leur prix",
+      "savedUnknown": "Visible avec le prix de tes abonnements",
+      "paidHint_many": "{{count}} abonnements et les clés API"
+    },
+    "equivalent": "équiv.",
+    "nothing": "Rien sur cette période.",
+    "gone": "Ancien membre",
+    "models": "Modèles les plus utilisés",
+    "agents": "Par agent",
+    "people": "Par personne",
+    "subAgents": "Sous-agents",
+    "subAgentsHint": "délégations",
+    "initiatives": "Initiatives des agents",
+    "initiativesHint": "sans demande",
+    "heat": "Quand ils travaillent",
+    "heatHint": "jetons par heure, sur la période",
+    "heatCell": "{{day}} {{hour}} h : {{tokens}} jetons",
+    "hour": "{{hour}} h",
+    "notes": {
+      "title": "À noter",
+      "peak": "Pic {{when}} : {{tokens}} jetons",
+      "peakBody": "Surtout sur {{provider}}.",
+      "dearest": "{{model}} pèse le plus : {{cost}}",
+      "dearestBody": "En prix API, sur la période.",
+      "initiatives": "{{share}} % des jetons viennent des agents eux-mêmes",
+      "initiativesBody": "Des tâches lancées sans qu’on le leur demande."
+    },
+    "empty": "Aucun compte pour l’instant : ajoute-en un dans Comptes.",
+    "prices": "Prix API : tarifs publics de chaque modèle, mis à jour tout seuls. Pour un abonnement, c’est ce que les mêmes jetons auraient coûté à l’usage.",
+    "heroValue_many": "≈ {{cost}} en prix API · {{count}} tâches",
+    "heroRuns_many": "{{count}} tâches"
+  },
+  "accounts": {
+    "connected": "Connectés",
+    "add": "Ajouter un compte",
+    "addHint": "Une clé API, ou un abonnement que tu as déjà."
   }
 }

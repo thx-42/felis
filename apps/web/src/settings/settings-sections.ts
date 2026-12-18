@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { providerTabSchema } from "./provider-tabs.ts";
 
 /**
  * One's own settings, in the menu's order (D-143). "own" is one's own space; what
@@ -10,6 +11,7 @@ export const settingsSections = [
   { id: "preferences", group: "account" },
   { id: "providers", group: "own" },
   { id: "sensors", group: "own" },
+  { id: "mcp", group: "own" },
   { id: "machines", group: "instance" },
   { id: "mac", group: "app" },
   { id: "voice", group: "app" },
@@ -46,6 +48,14 @@ export function menuSection(section: SettingsSection): SettingsSection {
 /** The page's search: which section to show. */
 export const meSearchSchema = z.object({
   section: settingsSectionSchema.optional().catch(undefined),
+  /** The part of the providers' page. */
+  tab: providerTabSchema.optional().catch(undefined),
+  /** How an MCP authorization of one's own space ended, and for which server. */
+  result: z
+    .enum(["connected", "failed", "expired"])
+    .optional()
+    .catch(undefined),
+  server: z.string().max(64).optional().catch(undefined),
   /** How connecting Google Calendar ended. */
   google: z
     .enum(["connected", "refused", "expired"])

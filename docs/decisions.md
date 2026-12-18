@@ -4209,3 +4209,28 @@ dossiers). Choix d'UX de Teo : une seule ligne.
   « Isolé, avec Docker » et « Dans tes dossiers », chacune avec son état. Dans le choix de la
   machine d'un projet et dans les listes de projets : « Ce Mac · Isolé, avec Docker » et
   « Ce Mac · Dans tes dossiers ».
+
+## D-287 — Consommation des fournisseurs et refonte des paramètres (2026-12-18, tranche 29)
+
+- **Prix publics** : le prix API d'un modèle vient du catalogue models.dev (`https://models.dev/api.json`, MIT),
+  téléchargé au démarrage avec l'en-tête `User-Agent: felis` et gardé 24 h dans `<dataDir>/models-dev.json`. Sans
+  réseau, on garde le cache ; sans cache, le coût vaut `null` et l'écran le dit. Les prix saisis sur un compte par
+  clé passent avant ceux du catalogue. Les délégations (`provider_usage`) ne sont chiffrées qu'avec les prix saisis.
+- **Prix d'un abonnement** : la colonne `provider.monthly_price` (migration `0095_subscription_price`). « Payé »
+  vaut la somme des abonnements au prorata de la période plus le coût des clés API. « Économisé » compare ce montant
+  à la valeur API. S'il manque le prix d'un abonnement, « Payé » vaut `null` : on ne devine pas.
+- **Abonnement partagé** (revue de la PR #73, tranche laissée à Claude par Teo) : un compte prêté par son espace
+  personnel prend le prix mensuel saisi sur le compte d'origine. S'il sert à plusieurs endroits, chacun paie la part
+  de ses tokens sur la période, pour que l'espace personnel et les workspaces ne comptent jamais deux fois le même
+  prix ; un abonnement inutilisé reste à la charge de son propriétaire.
+- **Fuseau horaire** : les jours, les mois et la carte de chaleur se lisent à l'heure du workspace
+  (`workspace.timezone`, comme l'usage des ordinateurs), pas à celle du serveur ; le rapport donne ce fuseau et la
+  page s'en sert pour ses libellés.
+- **Personnes** : le rapport (`GET /workspaces/:ws/usage?range=7d|30d|month|year`) classe les personnes par membre
+  du workspace, car le front ne connaît que les membres. `null` correspond aux initiatives des agents. Un ancien
+  membre garde un identifiant qu'aucun membre n'a, et s'affiche « Ancien membre ».
+- **Paramètres** : même cadre que la Gateway (menu groupé à gauche, page à droite, cartes). Fournisseurs devient
+  quatre sous-onglets (`?tab=usage|accounts|machines|search`), parce qu'une seule page était trop longue (choix de Teo).
+- **Graphiques** : les aires empilées sont remplies en dithering ordonné (Bayer 4×4, pixels de 2 px) sur un canvas,
+  pas en dégradé (choix de Teo). Les couleurs des séries, `--series-1..4`, ont été vérifiées en clair et en sombre.
+  Dans le thème clair, le contraste est faible : le détail chiffré, toujours affiché à côté du graphique, compense.

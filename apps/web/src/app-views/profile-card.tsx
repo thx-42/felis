@@ -250,9 +250,11 @@ export function ProfileCard({
 
   return (
     <>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: a click outside the card lands on the dialog itself (its backdrop); Escape already closes it from the keyboard. */}
       <dialog
         ref={dialogRef}
         onClose={onClose}
+        onClick={(event) => event.target === event.currentTarget && onClose()}
         aria-label={t("profileCard.label", { name: member.displayName })}
         className="pop m-auto w-[min(46rem,calc(100vw-2rem))] overflow-hidden rounded-xl p-0 text-ink backdrop:bg-bg/70 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:m-0 max-md:w-full max-md:rounded-b-none"
       >

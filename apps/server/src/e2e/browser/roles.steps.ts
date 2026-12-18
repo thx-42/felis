@@ -22,7 +22,7 @@ export async function makesATeamOfARole(world: World): Promise<void> {
   await dialog.getByLabel("Nom").fill("Atelier");
   await shot(page, "95-new-role");
   await button(dialog, "Créer le rôle").click();
-  await page.getByRole("heading", { name: "Atelier", level: 1 }).waitFor();
+  await page.getByRole("heading", { name: "Atelier", level: 2 }).waitFor();
   await member(page, "Minou Chef").click();
   await expect
     .poll(() => member(page, "Minou Chef").getAttribute("aria-checked"))

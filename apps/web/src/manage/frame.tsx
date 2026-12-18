@@ -9,7 +9,7 @@ import { icons } from "./icons.ts";
 
 /** One of the vertical tabs; a link, or a button that acts. */
 export const tabClass =
-  "nav-item w-full max-md:min-h-[50px] max-md:text-[15px] text-left no-underline aria-[current=page]:md:bg-hover aria-[current=page]:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "nav-item relative w-full max-md:min-h-[50px] max-md:text-[15px] text-left no-underline aria-[current=page]:md:bg-hover aria-[current=page]:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export function TabFace({
   icon,
@@ -79,6 +79,10 @@ export function SettingsFrame({
           open && "max-md:hidden",
         )}
       >
+        <span
+          aria-hidden="true"
+          className="fade fade-down pointer-events-none opacity-15 [--fade:var(--ws,var(--accent))]"
+        />
         {head}
         {tabs}
       </nav>
@@ -136,7 +140,7 @@ export function SettingsPane({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-[1020px] flex-1 flex-col gap-6 px-4 pt-3.5 pb-10 md:px-10 md:pt-11">
+    <div className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-7 px-4 pt-3.5 pb-10 md:px-10 md:pt-11">
       <div className="flex flex-wrap items-center gap-2.5 md:min-h-9 md:pr-[90px]">
         <BackButton onBack={onBack} />
         {badge}
@@ -149,6 +153,19 @@ export function SettingsPane({
     </div>
   );
 }
+
+/** The parts of a page, folded out under its tab while it is open. */
+export function SubTabs({ children }: { children: ReactNode }) {
+  return (
+    <div className="relative mt-0.5 mb-1.5 ml-[21px] flex flex-col gap-px border-line border-l pl-3">
+      {children}
+    </div>
+  );
+}
+
+/** One part of a page, under its tab. */
+export const subTabClass =
+  "nav-item relative h-8 w-full text-left text-[13px] text-ink-3 no-underline hover:text-ink max-md:min-h-[44px] aria-[current=page]:bg-hover aria-[current=page]:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 /** Two columns side by side, one on a narrow screen. */
 export const columnsClass =

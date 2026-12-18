@@ -14,8 +14,6 @@ import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
 import { useProfileSaved } from "./profile-saved.ts";
 
-const labelClass = "flex flex-col gap-1 text-sm font-semibold";
-
 type Fields = { name: string; handle: string; description: string };
 
 function fieldsOf(profile: Profile): Fields {
@@ -106,42 +104,42 @@ export function ProfileFields({ draft }: { draft: ProfileDraft }) {
   const { fields, set } = draft;
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label htmlFor="profile-name" className={labelClass}>
-          {t("profile.name")}
-          <Input
-            id="profile-name"
-            value={fields.name}
-            onChange={(e) => set({ name: e.target.value })}
-            maxLength={64}
-            autoComplete="nickname"
-            className="font-normal"
-          />
-        </label>
-        <label htmlFor="profile-handle" className={labelClass}>
-          {t("profile.handle")}
-          <span className="flex items-center gap-1 font-normal">
-            <span className="text-ink-3">@</span>
-            <Input
-              id="profile-handle"
-              value={fields.handle}
-              onChange={(e) => set({ handle: e.target.value.toLowerCase() })}
-              maxLength={32}
-              autoComplete="username"
-            />
-          </span>
-          <span className="text-xs font-normal text-ink-3">{draft.hint}</span>
-        </label>
-      </div>
-      <label htmlFor="profile-description" className={labelClass}>
-        {t("profile.description")}
+      <label htmlFor="profile-name" className="field">
+        <span className="label">{t("profile.name")}</span>
         <Input
+          id="profile-name"
+          value={fields.name}
+          onChange={(e) => set({ name: e.target.value })}
+          maxLength={64}
+          autoComplete="nickname"
+          className="font-normal"
+        />
+      </label>
+      <label htmlFor="profile-handle" className="field">
+        <span className="label">{t("profile.handle")}</span>
+        <span className="flex items-center gap-1.5">
+          <span className="text-ink-3">@</span>
+          <Input
+            id="profile-handle"
+            value={fields.handle}
+            onChange={(e) => set({ handle: e.target.value.toLowerCase() })}
+            maxLength={32}
+            autoComplete="username"
+            className="mono min-w-0 flex-1"
+          />
+        </span>
+        <span className="t3 text-xs">{draft.hint}</span>
+      </label>
+      <label htmlFor="profile-description" className="field">
+        <span className="label">{t("profile.description")}</span>
+        <textarea
           id="profile-description"
           value={fields.description}
           onChange={(e) => set({ description: e.target.value })}
           maxLength={120}
           placeholder={t("profile.descriptionPlaceholder")}
-          className="font-normal"
+          rows={3}
+          className="textarea text-sm"
         />
       </label>
     </div>

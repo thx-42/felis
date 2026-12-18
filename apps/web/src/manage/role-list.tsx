@@ -1,18 +1,10 @@
-import {
-  editsRole,
-  hasRight,
-  type Role,
-  rankOf,
-  roleRank,
-} from "@felis/shared";
+import { editsRole, type Role, rankOf, roleRank } from "@felis/shared";
 import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { cn } from "../lib/cn.ts";
-import { Button } from "../ui/button.tsx";
+import { SetCard } from "../settings/kit.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
-import { PlusIcon } from "../ui/plus-icon.tsx";
-import { BackButton } from "./frame.tsx";
 import { icons } from "./icons.ts";
 import { IconBadge, LineText, RoleBadge } from "./parts.tsx";
 import type { People } from "./queries.ts";
@@ -86,16 +78,12 @@ export function RoleList({
   people,
   chosen,
   onChoose,
-  onNew,
   onMove,
-  onBack,
 }: {
   people: People;
   chosen: string | undefined;
   onChoose: (roleId: string) => void;
-  onNew: () => void;
   onMove: Move;
-  onBack: () => void;
 }) {
   const { t } = useTranslation("manage");
   const { book, self, members } = people;
@@ -105,20 +93,7 @@ export function RoleList({
     book.members.some((one) => one.owner && one.id === member.id),
   );
   return (
-    <div className="flex h-full flex-col gap-0.5 overflow-y-auto p-3 md:pt-6">
-      <div className="flex min-h-9 items-center gap-2 px-2.5">
-        <BackButton onBack={onBack} />
-        <h1 className="mr-auto text-xl font-semibold tracking-[-0.01em]">
-          {t("sections.roles")}
-        </h1>
-        {hasRight(book, self, "roles") ? (
-          <Button size="sm" data-glow="roles" onClick={onNew}>
-            <PlusIcon />
-            {t("roles.new")}
-          </Button>
-        ) : null}
-      </div>
-      <p className="px-2.5 py-2 text-[13px] text-ink-3">{t("roles.help")}</p>
+    <SetCard className="min-h-0 gap-0.5 p-2">
       <Fixed
         face={<MemberAvatar member={owner} size={32} />}
         name={t("roles.owner")}
@@ -171,7 +146,7 @@ export function RoleList({
         name={t("roles.everyone")}
         hint={t("roles.everyoneHint")}
       />
-    </div>
+    </SetCard>
   );
 }
 

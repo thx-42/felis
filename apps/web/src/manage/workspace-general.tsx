@@ -8,7 +8,7 @@ import {
   workspaceIdentitySchema,
 } from "@felis/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   type FaceChoice,
@@ -18,10 +18,12 @@ import {
 } from "../app-views/face-choice.tsx";
 import { api } from "../lib/api.ts";
 import { timeZones } from "../onboarding/form.ts";
+import { SetCard } from "../settings/kit.tsx";
 import { uploadWorkspacePhoto } from "../settings/upload-avatar.ts";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
+import { WorkspaceFace } from "../ui/workspace-face.tsx";
 import { columnsClass, SettingsPane } from "./frame.tsx";
 
 const zones = timeZones();
@@ -87,6 +89,38 @@ function useDraft(workspace: Workspace) {
   };
 }
 
+function localeLine(locale: string): string {
+  const known = locales.find((entry) => entry === locale);
+  return known ? `${localeFlags[known]} ${localeNames[known]}` : locale;
+}
+
+function Identity({ workspace }: { workspace: Workspace }) {
+  const { t } = useTranslation("manage");
+  return (
+    <article className="relative overflow-hidden rounded-lg border border-line bg-surface">
+      <span
+        aria-hidden="true"
+        className="fade fade-down o-25 pointer-events-none"
+        style={{ "--fade": workspace.color } as CSSProperties}
+      />
+      <div className="relative flex flex-wrap items-center gap-[18px] px-[22px] py-[26px]">
+        <span className="grid size-[88px] flex-none place-items-center overflow-hidden rounded-[24px] bg-raised text-[40px] font-semibold tracking-[-0.03em]">
+          <WorkspaceFace workspace={workspace} />
+        </span>
+        <span className="flex min-w-[200px] flex-1 flex-col">
+          <span className="eyebrow">{t("general.identity")}</span>
+          <strong className="truncate text-[24px] font-semibold tracking-[-0.02em]">
+            {workspace.name}
+          </strong>
+          <span className="t3 text-[13px]">
+            {localeLine(workspace.locale)} · {workspace.timezone}
+          </span>
+        </span>
+      </div>
+    </article>
+  );
+}
+
 /** The workspace's name, face, agents' language and time. */
 export function WorkspaceGeneral({
   workspace,
@@ -104,8 +138,9 @@ export function WorkspaceGeneral({
   const noPhoto = faceless && !workspace.avatarUrl;
   return (
     <SettingsPane title={t("sections.general")} onBack={onBack}>
+      <Identity workspace={workspace} />
       <div className={columnsClass}>
-        <div className="flex flex-col gap-5">
+        <SetCard className="min-h-0 gap-4 p-5">
           <label htmlFor="workspace-name" className="field label">
             {t("name")}
             <Input
@@ -119,17 +154,15 @@ export function WorkspaceGeneral({
           </label>
           <div className="field">
             <span className="label">{t("general.face")}</span>
-            <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
-              <FaceFields
-                name={identity.name}
-                current={workspace.avatarUrl}
-                choice={draft.face}
-                onChange={draft.setFace}
-              />
-            </div>
+            <FaceFields
+              name={identity.name}
+              current={workspace.avatarUrl}
+              choice={draft.face}
+              onChange={draft.setFace}
+            />
           </div>
-        </div>
-        <div className="flex flex-col gap-5">
+        </SetCard>
+        <SetCard className="min-h-0 gap-5 p-5">
           <div className="field label">
             {t("general.locale")}
             <Select
@@ -151,7 +184,7 @@ export function WorkspaceGeneral({
               onChange={(timezone) => set({ timezone })}
             />
           </div>
-        </div>
+        </SetCard>
       </div>
       <UnsavedBar
         dirty={draft.dirty}

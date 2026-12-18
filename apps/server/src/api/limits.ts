@@ -2,6 +2,7 @@ import {
   hasRight,
   providerLimitsSchema,
   providerUsageListSchema,
+  usageRangeSchema,
   workspaceLimitsSchema,
   workspaceLimitsViewSchema,
 } from "@felis/shared";
@@ -16,7 +17,9 @@ import {
   totalOf,
   workspaceLimitsOf,
 } from "../projects/workspace-limits.ts";
+import type { Pricing } from "../providers/pricing.ts";
 import { providerUsage, setProviderLimits } from "../providers/token-cap.ts";
+import { usageReport } from "../providers/usage-report.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
@@ -72,7 +75,7 @@ function usageList(db: Database, workspaceId: string, canEdit: boolean) {
 }
 
 /** A workspace's resource limits and its providers' monthly caps (D-138). */
-export function limitRoutes(db: Database) {
+export function limitRoutes(db: Database, pricing: Pricing) {
   return new Hono<SessionEnv>()
     .get("/workspaces/:ws/limits", (context) => {
       const { workspaceId, canEdit } = membership(db, context);
@@ -90,6 +93,14 @@ export function limitRoutes(db: Database) {
     .get("/workspaces/:ws/provider-usage", (context) => {
       const { workspaceId, canEdit } = membership(db, context);
       return context.json(usageList(db, workspaceId, canEdit));
+    })
+    .get("/workspaces/:ws/usage", (context) => {
+      const { workspaceId } = membership(db, context);
+      const range = usageRangeSchema.safeParse(context.req.query("range"));
+      if (!range.success) {
+        throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
+      }
+      return context.json(usageReport(db, workspaceId, range.data, pricing));
     })
     .put(
       "/workspaces/:ws/providers/:id/limits",

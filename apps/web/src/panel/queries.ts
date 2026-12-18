@@ -31,8 +31,9 @@ export function usePanel() {
 }
 
 /** The server asks each service at most once a minute. */
-export function useLimits() {
+export function useLimits(enabled = true) {
   return useQuery({
+    enabled,
     queryKey: ["panel", "limits"],
     queryFn: () => api("/api/panel/limits", accountLimitsSchema),
     refetchInterval: 60_000,

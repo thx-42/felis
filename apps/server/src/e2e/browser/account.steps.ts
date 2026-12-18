@@ -57,7 +57,9 @@ export async function dressesOwnCat(world: World): Promise<void> {
   const { page } = world;
   // From the profile, where one's cat is edited (D-143).
   await page.getByRole("link", { name: "Profil", exact: true }).click();
-  await page.getByRole("link", { name: "Mon chat", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Modifier mon chat", exact: true })
+    .click();
   const studio = page.locator(".cat-studio");
   await studio.locator(".cat-studio-presets").waitFor();
   await shot(page, "09-cat-presets");

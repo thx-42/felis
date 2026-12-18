@@ -8,6 +8,7 @@ import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "../../ui/input.tsx";
 import { errorText } from "../errors.ts";
+import { GroupHead } from "../kit.tsx";
 import { CatalogGuide } from "./catalog-guide.tsx";
 import { OfficialCard, OfficialForm } from "./catalog-official.tsx";
 import { useAddOfficial, useOfficials } from "./catalog-queries.ts";
@@ -76,10 +77,8 @@ function OfficialGrid({
         const entries = shown.filter((entry) => entry.category === category);
         if (entries.length === 0) return null;
         return (
-          <section key={category} className="flex flex-col gap-2">
-            <h4 className="font-sans text-lg font-medium">
-              {t(`catalog.categories.${category}`)}
-            </h4>
+          <section key={category} className="flex flex-col">
+            <GroupHead title={t(`catalog.categories.${category}`)} />
             <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
               {entries.map((official) => (
                 <OfficialCard
