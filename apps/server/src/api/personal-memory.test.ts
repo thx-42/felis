@@ -1,4 +1,4 @@
-// A personal agent's short memory is independent of workspaces and private to its owner (D-285).
+// A personal agent's short memory is independent of workspaces and private to its owner (D-290).
 import {
   createAgentResponseSchema,
   dmResponseSchema,

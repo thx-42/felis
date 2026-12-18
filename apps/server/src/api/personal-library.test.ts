@@ -1,4 +1,4 @@
-// A personal agent owns its own library, independent of any workspace (D-285).
+// A personal agent owns its own library, independent of any workspace (D-290).
 import {
   createAgentResponseSchema,
   dmResponseSchema,

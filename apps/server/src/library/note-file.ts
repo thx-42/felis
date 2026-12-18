@@ -23,7 +23,7 @@ import {
 
 const idSchema = z.uuid();
 
-/** Either a workspace's library or a personal agent's own library (D-285). */
+/** Either a workspace's library or a personal agent's own library (D-290). */
 export type LibraryTarget =
   | string
   | { kind: "workspace"; id: string }

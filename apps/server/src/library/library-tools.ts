@@ -68,7 +68,7 @@ type Answer = { text: string; failed: boolean };
 type Ready = Where & { dataDir: string; locale: Locale; target: LibraryTarget };
 
 /**
- * In its private conversation, a personal agent uses its own library (D-285);
+ * In its private conversation, a personal agent uses its own library (D-290);
  * in any workspace room, it uses only that workspace's library.
  */
 export function libraryTargetOf(where: {

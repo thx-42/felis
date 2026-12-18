@@ -63,7 +63,7 @@ arrivent avec leur tranche.
 - **Bibliothèque** : le second cerveau, longue et structurée, **jamais injectée en bloc** : les
   agents la consultent par outils (recherche plein texte, lecture, écriture). Des fichiers
   Markdown avec `[[wikiliens]]` dans `data/workspaces/<ws>/library/` (ou `data/agents/<id>/library/`
-  pour la bibliothèque propre d'un agent personnel, D-285), au format d'un coffre
+  pour la bibliothèque propre d'un agent personnel, D-290), au format d'un coffre
   Obsidian (on peut l'ouvrir dans Obsidian), indexés par SQLite FTS5.
 
 ## 4. Un seul point de contrôle des permissions

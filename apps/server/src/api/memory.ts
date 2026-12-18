@@ -102,7 +102,7 @@ function list(db: Database, context: MemoryContext) {
 const single = (context: MemoryContext, row: MemoryRow, status: 200 | 201) =>
   context.json(memoryView(row, new Set(), new Date()), status);
 
-/** The Memory tab: a human sees, corrects and erases everything (D-092, D-285). */
+/** The Memory tab: a human sees, corrects and erases everything (D-092, D-290). */
 export function memoryRoutes(db: Database) {
   return new Hono<SessionEnv>()
     .route("/", agentMemoryRoutes(db))

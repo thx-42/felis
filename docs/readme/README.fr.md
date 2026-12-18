@@ -107,7 +107,16 @@ ailleurs.
 
 ### Sur un serveur
 
-Prérequis : Docker avec Compose.
+**Serveur Linux vierge** · Docker Engine avec Compose, Python 3.9+, curl et sha256sum.
+Copiez cette consigne dans le chat d’un agent IA de confiance. L’accès Docker donne le contrôle du serveur.
+
+```text
+Here is the documentation to install Felis: https://raw.githubusercontent.com/thx-42/felis/main/docs/installation.md (only if it returns 404, use https://raw.githubusercontent.com/thx-42/felis/dev/docs/installation.md). Ask me about stable or nightly and how I want to access Felis, then follow the guide to install it on my server. Leave account setup to me.
+```
+
+Au résultat `owner_setup_required`, [ouvrez le tunnel SSH et créez le compte](../installation.md#créer-le-premier-compte-soi-même)
+dans un terminal privé. Gardez le lien à usage unique hors de la conversation avec l’agent.
+Le [guide serveur](../installation.md) détaille les ressources, le domaine HTTPS et la reprise.
 
 #### Avec les images publiées (recommandé)
 
@@ -124,7 +133,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte avec un mot de passe. Ajoutez une passkey en second facteur plus tard, dans Réglages › Sécurité.
+Utilisez le lien privé décrit ci-dessus pour créer votre compte. Ajoutez une passkey en second facteur plus tard, dans Réglages › Sécurité.
 
 | Variable              | Rôle                                                          | Défaut                  |
 | --------------------- | ------------------------------------------------------------- | ----------------------- |

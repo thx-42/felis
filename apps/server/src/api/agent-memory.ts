@@ -23,7 +23,7 @@ function param(context: AgentMemoryContext, name: string): string {
   return value;
 }
 
-/** A personal agent's own portable memories, independent of any workspace (D-285). */
+/** A personal agent's own portable memories, independent of any workspace (D-290). */
 export function agentMemoryRoutes(db: Database) {
   return new Hono<SessionEnv>()
     .get("/agents/:id/memories", (context) => {

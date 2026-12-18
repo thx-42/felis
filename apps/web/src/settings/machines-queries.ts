@@ -1,29 +1,47 @@
 import {
   installResultSchema,
-  type Machine,
   machinesSchema,
   sshMachineCreatedSchema,
   sshProbeResultSchema,
+  type z,
 } from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
 
-/** The machines for an administrator; null for anyone else (403). */
-/** `enabled`: false where the answer is not needed (only a nightly offers /devtools). */
-export function useMachineList(enabled = true) {
+type MachineList = z.infer<typeof machinesSchema>;
+
+const machinesOf = (list: MachineList | null) => list?.machines ?? null;
+const hostOf = (list: MachineList | null) => list?.hostDeviceId ?? null;
+
+function useAdminMachines<T>(
+  select: (list: MachineList | null) => T,
+  enabled = true,
+) {
   return useQuery({
     queryKey: ["machines", "admin"],
     enabled,
-    queryFn: async (): Promise<Machine[] | null> => {
+    queryFn: async (): Promise<MachineList | null> => {
       try {
-        return (await api("/api/instance/machines", machinesSchema)).machines;
+        return await api("/api/instance/machines", machinesSchema);
       } catch (error) {
         if (error instanceof ApiError && error.status === 403) return null;
         throw error;
       }
     },
+    select,
     refetchInterval: 10_000,
   });
+}
+
+/** The machines for an administrator; null for anyone else (403). */
+/** `enabled`: false where the answer is not needed (only a nightly offers /devtools). */
+export function useMachineList(enabled = true) {
+  return useAdminMachines(machinesOf, enabled);
+}
+
+/** The paired computer this server runs on, on the Mac app (D-289). */
+export function useAdminHostDeviceId(): string | null {
+  return useAdminMachines(hostOf).data ?? null;
 }
 
 export type SshTargetInput = {

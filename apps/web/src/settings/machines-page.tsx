@@ -7,8 +7,9 @@ import { Button } from "../ui/button.tsx";
 import { AddMachineDialog } from "./add-machine-dialog.tsx";
 import { InstallMachineDialog } from "./add-machine-install.tsx";
 import { errorText } from "./errors.ts";
+import { foldHost, HostWays } from "./machine-host.tsx";
 import { RemoveMachineDialog } from "./machine-remove-dialog.tsx";
-import { useMachineList } from "./machines-queries.ts";
+import { useAdminHostDeviceId, useMachineList } from "./machines-queries.ts";
 import { gigabytes, percent } from "./resources-model.ts";
 import { Section } from "./section.tsx";
 import { VmKindIcon } from "./vm-accounts-section.tsx";
@@ -86,21 +87,28 @@ function MachineMeters({ machine }: { machine: Machine }) {
 
 function MachineCard({
   machine,
+  docker,
   onInstall,
   onRemove,
 }: {
   machine: Machine;
+  /** On the Mac app, the Mac's own Docker, shown in this Mac's card (D-289). */
+  docker?: Machine | undefined;
   onInstall: () => void;
   onRemove: () => void;
 }) {
-  const { t } = useTranslation("settings");
+  const { t } = useTranslation(["settings", "projects"]);
   const { description } = machine;
   const locale = currentLocale();
   return (
     <article className="card flex flex-col gap-5 px-[22px] pb-[18px] pt-5">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="h2">{machine.name}</h3>
-        <span className="chip">{t(`machines.kind.${machine.kind}`)}</span>
+        <h3 className="h2">
+          {docker === undefined ? machine.name : t("projects:machine.host")}
+        </h3>
+        {docker === undefined ? (
+          <span className="chip">{t(`machines.kind.${machine.kind}`)}</span>
+        ) : null}
         <span className="flex items-center gap-2 text-sm">
           <i className={cn("dot", machine.state === "online" ? "" : "off")} />
           {t(`machines.state.${machine.state}`)}
@@ -139,12 +147,16 @@ function MachineCard({
           {t("machines.system", {
             os: description.os,
             arch: description.arch,
-            docker: description.dockerVersion,
+            docker:
+              docker?.description?.dockerVersion ?? description.dockerVersion,
             cpus: description.cpus,
           })}
         </p>
       )}
       <MachineMeters machine={machine} />
+      {docker === undefined ? null : (
+        <HostWays device={machine} docker={docker} />
+      )}
     </article>
   );
 }
@@ -185,7 +197,9 @@ export function MachinesPage() {
   const [adding, setAdding] = useState(false);
   const [installing, setInstalling] = useState<Machine | null>(null);
   const [removing, setRemoving] = useState<Machine | null>(null);
-  const { shared, boat } = splitMachines(machines.data ?? []);
+  const { shared: listed, boat } = splitMachines(machines.data ?? []);
+  const host = useAdminHostDeviceId();
+  const { machines: shared, docker } = foldHost(listed, host);
   return (
     <div className="flex flex-col gap-6">
       <h2 className="h1">{t("sections.machines")}</h2>
@@ -214,6 +228,7 @@ export function MachinesPage() {
               <MachineCard
                 key={machine.id}
                 machine={machine}
+                docker={machine.id === host ? docker : undefined}
                 onInstall={() => setInstalling(machine)}
                 onRemove={() => setRemoving(machine)}
               />

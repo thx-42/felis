@@ -135,7 +135,7 @@ function mountLibrary(
     });
 }
 
-/** The Notes tab of a workspace library (D-092) and a personal agent's library (D-285). */
+/** The Notes tab of a workspace library (D-092) and a personal agent's library (D-290). */
 export function libraryRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
     .route(
