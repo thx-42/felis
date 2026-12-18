@@ -262,9 +262,9 @@ function ConversationBody({
         ref={scrollRef}
         onScroll={onScroll}
         aria-label={t("conversation.messagesLabel", { title })}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
       >
-        <div ref={contentRef}>
+        <div ref={contentRef} className="mt-auto">
           {lead}
           <ThreadContexts
             files={files}
