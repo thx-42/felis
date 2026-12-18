@@ -140,7 +140,7 @@ export function Composer({
       {activity}
       <div
         data-tour="composer"
-        className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none px-3 pb-2.5 pt-3 focus-within:shadow-[0_0_0_3px_var(--accent-soft)]"
+        className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1 transition-colors focus-within:border-accent/60 md:p-1.5"
       >
         {mention.menu}
         {choices === undefined || approval ? null : (
@@ -153,23 +153,24 @@ export function Composer({
             send={flow.send}
           />
         )}
-        <ComposerField
-          field={field}
-          draft={draft}
-          setCaret={setCaret}
-          onKeyDown={onKeyDown}
-          attach={attach}
-          members={suggest?.members ?? []}
-          label={label}
-          placeholder={placeholder(label, choices, approval !== undefined)}
-        />
         <ComposerActions
           attach={attach}
           onAttach={onAttach}
           dictation={dictation}
           ready={draft.ready}
           tools={tools}
-        />
+        >
+          <ComposerField
+            field={field}
+            draft={draft}
+            setCaret={setCaret}
+            onKeyDown={onKeyDown}
+            attach={attach}
+            members={suggest?.members ?? []}
+            label={label}
+            placeholder={placeholder(label, choices, approval !== undefined)}
+          />
+        </ComposerActions>
       </div>
       <ComposerStatus
         error={dictation.error}

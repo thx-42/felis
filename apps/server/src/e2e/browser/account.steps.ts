@@ -232,6 +232,8 @@ export async function worksOnAPhone(world: World): Promise<void> {
     await page.getByRole("option", { name: /Prépare la Corée/ }).tap();
     // Both sessions have the same field: the chosen one must be there first.
     await answered(page, "Cap sur Séoul.");
+    const bar = page.locator('[data-tour="composer"]');
+    expect((await bar.boundingBox())?.height).toBeLessThanOrEqual(60);
     await shot(page, "11-bis-phone-session");
     world.fake.queue({ chunks: ["Bien reçu sur le téléphone."] });
     await write(page, "Depuis le téléphone.");
