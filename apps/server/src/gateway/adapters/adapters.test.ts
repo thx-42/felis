@@ -21,6 +21,9 @@ import {
   telegramApprovalCase,
   telegramCommandFailureCase,
   telegramCommandsCase,
+  telegramStreamingCase,
+  telegramStreamingEditCase,
+  telegramStreamingGroupCase,
   telegramTextCase,
 } from "./cases/telegram.ts";
 import { cleanupTestContexts } from "./testing.ts";
@@ -33,6 +36,18 @@ test("telegram: registers slash commands and survives failures", async () => {
   await telegramCommandFailureCase();
 });
 test("telegram: inline approval callback and ack", telegramApprovalCase);
+test(
+  "telegram streaming: drafts are throttled and the final text persists",
+  telegramStreamingCase,
+);
+test(
+  "telegram streaming: edit fallback and long replies continue in messages",
+  telegramStreamingEditCase,
+);
+test(
+  "telegram streaming: groups use edits, never drafts",
+  telegramStreamingGroupCase,
+);
 test("discord: DM and group mentions", discordMessagesCase);
 test("discord: registers commands and maps interactions", discordCommandsCase);
 test("discord: button interaction approval", discordInteractionCase);

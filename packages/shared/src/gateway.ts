@@ -83,6 +83,8 @@ export const gatewayConnectionConfigSchema = z.strictObject({
   appId: z.string().trim().min(1).max(200).optional(),
   slackAppName: z.string().trim().min(1).max(100).optional(),
   photonProjectId: z.string().trim().min(1).max(100).optional(),
+  toolNotices: z.boolean().optional(),
+  streaming: z.boolean().optional(),
 });
 export type GatewayConnectionConfig = z.infer<
   typeof gatewayConnectionConfigSchema

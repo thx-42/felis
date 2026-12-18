@@ -42,7 +42,22 @@ export type TelegramPort = {
     onUsername: (username: string | undefined) => void,
   ): Promise<void>;
   stopPolling(): Promise<void>;
-  sendMessage(chatId: string, text: string, threadId?: string): Promise<void>;
+  sendMessage(
+    chatId: string,
+    text: string,
+    threadId?: string,
+  ): Promise<string | undefined>;
+  sendMessageDraft?(
+    chatId: string,
+    draftId: number,
+    text: string,
+    threadId?: string,
+  ): Promise<void>;
+  editMessageText?(
+    chatId: string,
+    messageId: string,
+    text: string,
+  ): Promise<void>;
   sendButtons(
     chatId: string,
     text: string,
@@ -154,7 +169,23 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
     },
     stopPolling: () => bot.stop(),
     async sendMessage(chatId, text, threadId) {
-      await bot.api.sendMessage(chatId, text, threadOptions(threadId));
+      const sent = await bot.api.sendMessage(
+        chatId,
+        text,
+        threadOptions(threadId),
+      );
+      return String(sent.message_id);
+    },
+    async sendMessageDraft(chatId, draftId, text, threadId) {
+      await bot.api.sendMessageDraft(
+        Number(chatId),
+        draftId,
+        text,
+        threadOptions(threadId),
+      );
+    },
+    async editMessageText(chatId, messageId, text) {
+      await bot.api.editMessageText(chatId, Number(messageId), text);
     },
     async sendButtons(chatId, text, buttons, threadId) {
       const keyboard = new InlineKeyboard();

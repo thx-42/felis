@@ -1,5 +1,6 @@
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
+import type { RunProgressEvent, RunProgressJob } from "../runs/progress.ts";
 import { registerDefaultAdapters } from "./adapters/index.ts";
 import { createGatewayService } from "./service.ts";
 import type { Vault } from "./store-helpers.ts";
@@ -62,6 +63,16 @@ export function createGatewayHooks(logger?: Logger) {
           logger?.warn(
             { err: error, runId: job.runId, threadId: job.threadId },
             "Gateway turn delivery failed",
+          );
+        });
+      };
+    },
+    onProgress() {
+      return (job: RunProgressJob, event: RunProgressEvent): void => {
+        void gateway?.onProgress(job, event).catch((error) => {
+          logger?.warn(
+            { err: error, runId: job.runId, threadId: job.threadId },
+            "Gateway progress delivery failed",
           );
         });
       };

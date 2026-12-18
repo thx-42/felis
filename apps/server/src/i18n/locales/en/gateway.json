@@ -59,5 +59,28 @@
   },
   "prompt": {
     "gatewayContext": "You are replying on the external messaging platform {{network}} through the connection “{{connectionName}}” (origin: {{origin}}, workspace: {{workspaceId}}). The human does not see felis's interface: generative UI, computer handover and vault unlocking are unavailable here. Ask your questions in plain text and wait for their answer. You can create artifacts normally and share direct felis links; do not promise buttons or interfaces this platform does not have."
+  },
+  "tools": {
+    "bash": "🔧 Running a command…",
+    "readFile": "🔧 Reading a file…",
+    "writeFile": "🔧 Writing a file…",
+    "editFile": "🔧 Editing a file…",
+    "python": "🔧 Running Python…",
+    "lsp": "🔧 Analysing code…",
+    "delegate": "🔧 Waiting for its sub-agent…",
+    "skill": "🔧 Reading a skill…",
+    "findTools": "🔧 Searching for a tool…",
+    "proposeMcp": "🔧 Preparing an access…",
+    "webSearch": "🔧 Searching the web…",
+    "webFetch": "🔧 Reading a web page…",
+    "memory": "🔧 Using its memory…",
+    "searchLibrary": "🔧 Searching the library…",
+    "showUi": "🔧 Polishing an interface…",
+    "showHtml": "🔧 Building a page…",
+    "askUser": "🔧 Preparing a question…",
+    "askChoices": "🔧 Preparing a question…",
+    "proposeProfile": "🔧 Preparing a proposal…",
+    "screen": "🔧 Using its screen…",
+    "other": "🔧 {{tool}}…"
   }
 }

@@ -17,6 +17,7 @@ import {
   syncRespondingAgent,
 } from "./conversation.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
+import type { ProgressState } from "./progress.ts";
 import { sendTo, sendToChat } from "./send.ts";
 import type {
   GatewayAdapter,
@@ -35,6 +36,7 @@ export type GatewayDispatchDeps = {
   origin: string;
   logger: Logger;
   adapterFor(connectionId: string): GatewayAdapter | undefined;
+  progress: ProgressState;
 };
 
 type ChatRow = typeof gatewayChat.$inferSelect;

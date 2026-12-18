@@ -14,6 +14,7 @@ import type {
 } from "@felis/shared";
 import type { Logger } from "pino";
 import type { gatewayConnection } from "../db/gateway-schema.ts";
+import type { RunProgressEvent, RunProgressJob } from "../runs/progress.ts";
 import type { PairingResult } from "./pairing.ts";
 
 /** A row of the gateway_connection table, as adapters see it. */
@@ -64,6 +65,12 @@ export type GatewayApprovalPrompt = GatewayTarget & {
   denyLabel: string;
 };
 
+/** A reply being written live to an external chat. */
+export type GatewayStreamMessage = GatewayTarget & {
+  streamId: string;
+  bodyText: string;
+};
+
 /** What an adapter reports back to the service. */
 export type GatewayAdapterCallbacks = {
   onMessage(message: GatewayInboundMessage): Promise<void>;
@@ -91,6 +98,10 @@ export type GatewayAdapter = {
   send(message: GatewayOutboundMessage): Promise<void>;
   sendTyping?(target: GatewayTarget): Promise<void> | void;
   sendApproval?(prompt: GatewayApprovalPrompt): Promise<void>;
+  /** Shows the text written so far, when the network can stream a reply. */
+  streamReply?(message: GatewayStreamMessage): Promise<void>;
+  /** Persists the final text of a reply written live. */
+  finishStream?(message: GatewayStreamMessage): Promise<void>;
   handleWebhook?(request: Request): Promise<Response>;
 };
 
@@ -200,6 +211,7 @@ export type GatewayService = {
     action: GatewayApprovalAction,
   ): Promise<void>;
   onTurn(job: GatewayTurnJob, status: "done" | "waiting"): Promise<void>;
+  onProgress(job: RunProgressJob, event: RunProgressEvent): Promise<void>;
   notifyMember(
     workspaceId: string,
     userId: string,

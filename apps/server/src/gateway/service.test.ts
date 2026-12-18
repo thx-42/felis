@@ -10,6 +10,11 @@ import {
   pairingInboundCase,
 } from "./cases/core.ts";
 import {
+  plainTelegramTurnCase,
+  telegramStreamingCase,
+  toolNoticesCase,
+} from "./cases/progress.ts";
+import {
   approvalsCase,
   doneTurnCase,
   notifyMemberCase,
@@ -54,4 +59,16 @@ test(
 test(
   "personal WhatsApp Agent beta: visibility and admin-only networks",
   betaVisibilityCase,
+);
+test(
+  "tool notices: one message per started tool, none when off or unlinked",
+  toolNoticesCase,
+);
+test(
+  "telegram streaming: throttled drafts and no duplicate final text",
+  telegramStreamingCase,
+);
+test(
+  "telegram without streaming keeps the turn-end delivery",
+  plainTelegramTurnCase,
 );

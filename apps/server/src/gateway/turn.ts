@@ -12,6 +12,11 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { chatOfThread } from "./conversation.ts";
+import {
+  clearProgress,
+  finishRunStream,
+  type ProgressState,
+} from "./progress.ts";
 import { sendToChat } from "./send.ts";
 import type { GatewayAdapter, GatewayApprovalPrompt } from "./types.ts";
 
@@ -28,6 +33,7 @@ export type TurnDeps = {
   db: Database;
   origin: string;
   adapterFor(connectionId: string): GatewayAdapter | undefined;
+  progress: ProgressState;
 };
 
 function agentMessageOf(
@@ -48,7 +54,11 @@ function agentMessageOf(
     .get();
 }
 
-function doneBody(deps: TurnDeps, job: TurnJob, locale: Locale): string {
+function doneParts(
+  deps: TurnDeps,
+  job: TurnJob,
+  locale: Locale,
+): { text: string; links: string[] } {
   const db = deps.db;
   const last = agentMessageOf(db, job);
   const started = db
@@ -71,13 +81,34 @@ function doneBody(deps: TurnDeps, job: TurnJob, locale: Locale): string {
         .orderBy(asc(artifact.createdAt), asc(artifact.id))
         .all()
     : [];
-  const lines = created.map((one) =>
+  const links = created.map((one) =>
     translate(locale, "gateway:links.artifactCreated", {
       title: one.title,
       url: `${deps.origin}/w/${job.workspaceId}/t/${job.threadId}?artifact=${one.id}`,
     }),
   );
-  return [last?.bodyMd.trim(), ...lines].filter(Boolean).join("\n\n");
+  return { text: last?.bodyMd.trim() ?? "", links };
+}
+
+async function deliverDone(
+  deps: TurnDeps,
+  adapter: GatewayAdapter,
+  chat: ChatRow,
+  job: TurnJob,
+  locale: Locale,
+): Promise<void> {
+  const { text, links } = doneParts(deps, job, locale);
+  const streamed = await finishRunStream(
+    deps.progress,
+    job.runId,
+    adapter,
+    chat,
+    text,
+  );
+  const body = [streamed ? "" : text, ...links]
+    .filter((part) => part !== "")
+    .join("\n\n");
+  if (body) await sendToChat(adapter, chat, body);
 }
 
 function pendingApprovalsOf(db: Database, job: TurnJob) {
@@ -153,14 +184,16 @@ export async function onTurn(
   status: "done" | "waiting",
 ): Promise<void> {
   const chat = chatOfThread(deps.db, job.threadId);
-  if (!chat) return;
-  const adapter = deps.adapterFor(chat.connectionId);
-  if (!adapter) return;
-  const locale = workspaceLocale(deps.db, job.workspaceId);
-  if (status === "done") {
-    const body = doneBody(deps, job, locale);
-    if (body) await sendToChat(adapter, chat, body);
+  const adapter = chat ? deps.adapterFor(chat.connectionId) : undefined;
+  if (!chat || !adapter) {
+    clearProgress(deps.progress, job.runId);
     return;
   }
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  if (status === "done") {
+    await deliverDone(deps, adapter, chat, job, locale);
+    return;
+  }
+  await finishRunStream(deps.progress, job.runId, adapter, chat, undefined);
   await sendWaiting(deps, adapter, chat, job, locale);
 }

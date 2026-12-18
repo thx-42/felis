@@ -158,6 +158,7 @@ try {
     held: hold.held,
     namesSessions: true,
     onTurn: hooks.onTurn(notices),
+    onProgress: hooks.onProgress(),
     onRunEnded: (agentMemberId) => {
       spawner?.computers.turnEnded(agentMemberId);
       projectAgents?.turnEnded(agentMemberId);

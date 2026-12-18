@@ -28,6 +28,14 @@ type TelegramFakeState = {
     text: string;
     threadId?: string | undefined;
   }[];
+  drafts: {
+    chatId: string;
+    draftId: number;
+    text: string;
+    threadId?: string | undefined;
+  }[];
+  edits: { chatId: string; messageId: string; text: string }[];
+  nextMessageId: number;
   actions: {
     chatId: string;
     action: "typing";
@@ -55,7 +63,7 @@ type TelegramHandlers = {
 function telegramPort(
   state: TelegramFakeState,
   handlers: TelegramHandlers,
-  failSetMyCommands: boolean,
+  options: { failSetMyCommands: boolean; supportsDrafts: boolean },
 ): TelegramPort {
   return {
     onMessage(handler) {
@@ -68,7 +76,7 @@ function telegramPort(
       handlers.error = handler;
     },
     async setMyCommands(commands, languageCode) {
-      if (failSetMyCommands) throw new Error("setMyCommands failed");
+      if (options.failSetMyCommands) throw new Error("setMyCommands failed");
       state.registered.push({ commands: [...commands], languageCode });
     },
     async startPolling() {
@@ -79,6 +87,23 @@ function telegramPort(
     },
     async sendMessage(chatId, text, threadId) {
       state.sent.push({ chatId, text, threadId });
+      state.nextMessageId += 1;
+      return String(state.nextMessageId);
+    },
+    ...(options.supportsDrafts
+      ? {
+          async sendMessageDraft(
+            chatId: string,
+            draftId: number,
+            text: string,
+            threadId?: string,
+          ) {
+            state.drafts.push({ chatId, draftId, text, threadId });
+          },
+        }
+      : {}),
+    async editMessageText(chatId, messageId, text) {
+      state.edits.push({ chatId, messageId, text });
     },
     async sendButtons(chatId, text, buttons) {
       state.buttonsSent.push({ chatId, text, buttons });
@@ -92,10 +117,15 @@ function telegramPort(
   };
 }
 
-export function fakeTelegram(options: { failSetMyCommands?: boolean } = {}) {
+export function fakeTelegram(
+  options: { failSetMyCommands?: boolean; supportsDrafts?: boolean } = {},
+) {
   const handlers: TelegramHandlers = {};
   const state: TelegramFakeState = {
     sent: [],
+    drafts: [],
+    edits: [],
+    nextMessageId: 0,
     actions: [],
     buttonsSent: [],
     answered: [],
@@ -104,6 +134,8 @@ export function fakeTelegram(options: { failSetMyCommands?: boolean } = {}) {
   };
   return {
     sent: state.sent,
+    drafts: state.drafts,
+    edits: state.edits,
     actions: state.actions,
     buttonsSent: state.buttonsSent,
     answered: state.answered,
@@ -111,7 +143,10 @@ export function fakeTelegram(options: { failSetMyCommands?: boolean } = {}) {
     get polling() {
       return state.polling;
     },
-    port: telegramPort(state, handlers, options.failSetMyCommands === true),
+    port: telegramPort(state, handlers, {
+      failSetMyCommands: options.failSetMyCommands === true,
+      supportsDrafts: options.supportsDrafts !== false,
+    }),
     emitMessage(update: TelegramInboundUpdate) {
       handlers.message?.(update);
     },

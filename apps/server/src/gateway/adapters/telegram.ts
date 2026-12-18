@@ -16,6 +16,7 @@ import {
   type TelegramInboundUpdate,
   type TelegramPort,
 } from "./telegram-port.ts";
+import { createTelegramStreams } from "./telegram-stream.ts";
 
 export type TelegramDeps = {
   createPort?: (token: string) => TelegramPort;
@@ -162,6 +163,7 @@ export function createTelegramAdapter(
   const state: TelegramState = {
     botUsername: connectionConfig(context).botUsername,
   };
+  const streams = createTelegramStreams();
   return {
     supportsButtons: true,
     async start() {
@@ -171,6 +173,7 @@ export function createTelegramAdapter(
     async stop() {
       const active = state.port;
       state.port = undefined;
+      streams.reset();
       await active?.stopPolling();
     },
     async send(message) {
@@ -200,6 +203,12 @@ export function createTelegramAdapter(
         "typing",
         threadIdOf(target.externalThreadId),
       );
+    },
+    async streamReply(message) {
+      await streams.update(requireTelegramPort(state), message);
+    },
+    async finishStream(message) {
+      await streams.finish(requireTelegramPort(state), message);
     },
   };
 }

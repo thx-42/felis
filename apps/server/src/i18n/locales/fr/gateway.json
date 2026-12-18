@@ -59,5 +59,28 @@
   },
   "prompt": {
     "gatewayContext": "Tu réponds sur la messagerie externe {{network}} via la connexion « {{connectionName}} » (origine : {{origin}}, workspace : {{workspaceId}}). L’humain ne voit pas l’interface de felis : l’interface générative, la prise en main de l’ordinateur et le déverrouillage du coffre sont indisponibles ici. Pose tes questions en texte clair et attends sa réponse. Tu peux créer des artefacts normalement et partager des liens directs vers felis ; ne promets pas de boutons ni d’interfaces qui n’existent pas sur cette plateforme."
+  },
+  "tools": {
+    "bash": "🔧 Lance une commande…",
+    "readFile": "🔧 Lit un fichier…",
+    "writeFile": "🔧 Écrit un fichier…",
+    "editFile": "🔧 Modifie un fichier…",
+    "python": "🔧 Exécute du Python…",
+    "lsp": "🔧 Analyse du code…",
+    "delegate": "🔧 Attend son sous-agent…",
+    "skill": "🔧 Consulte une skill…",
+    "findTools": "🔧 Cherche un outil…",
+    "proposeMcp": "🔧 Prépare un accès…",
+    "webSearch": "🔧 Recherche sur le web…",
+    "webFetch": "🔧 Lit une page web…",
+    "memory": "🔧 Utilise sa mémoire…",
+    "searchLibrary": "🔧 Cherche dans la bibliothèque…",
+    "showUi": "🔧 Peaufine une interface…",
+    "showHtml": "🔧 Crée une page…",
+    "askUser": "🔧 Prépare une question…",
+    "askChoices": "🔧 Prépare une question…",
+    "proposeProfile": "🔧 Prépare une proposition…",
+    "screen": "🔧 Utilise son écran…",
+    "other": "🔧 {{tool}}…"
   }
 }

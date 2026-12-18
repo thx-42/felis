@@ -134,6 +134,10 @@
       "all": "すべてのメッセージ",
       "never": "しない"
     },
+    "toolNoticesTitle": "ツール使用中のメッセージ",
+    "toolNoticesHint": "エージェントがツールを使い始めたときに短いメッセージを送ります（例：「ウェブを検索中…」）。",
+    "streamingTitle": "回答をリアルタイムで書く",
+    "streamingHint": "Telegram では回答をまとめて送るのではなく、書かれた分から順に表示します。",
     "whoCanTalk": "話せる相手",
     "linkMyAccount": "自分のアカウントを連携",
     "notLinkedYet": "未連携",

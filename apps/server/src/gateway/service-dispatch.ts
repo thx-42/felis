@@ -4,13 +4,18 @@ import {
   notifyMember as runNotifyMember,
   onTurn as runOnTurn,
 } from "./dispatch.ts";
+import { deliverProgress } from "./progress.ts";
 import type { GatewayRuntime } from "./runtime.ts";
 import { requireConnection } from "./runtime-base.ts";
 import type { GatewayService } from "./types.ts";
 
 type DispatchApi = Pick<
   GatewayService,
-  "handleInbound" | "handleApprovalAction" | "onTurn" | "notifyMember"
+  | "handleInbound"
+  | "handleApprovalAction"
+  | "onTurn"
+  | "onProgress"
+  | "notifyMember"
 >;
 
 export function dispatchApi(runtime: GatewayRuntime): DispatchApi {
@@ -35,6 +40,16 @@ export function dispatchApi(runtime: GatewayRuntime): DispatchApi {
     },
     onTurn(job, status) {
       return runOnTurn(runtime.dispatchDeps, job, status);
+    },
+    async onProgress(job, event) {
+      try {
+        await deliverProgress(runtime.dispatchDeps, job, event);
+      } catch (error) {
+        runtime.dispatchDeps.logger.warn(
+          { err: error, runId: job.runId, threadId: job.threadId },
+          "Gateway progress delivery failed",
+        );
+      }
     },
     notifyMember(workspaceId, userId, notice) {
       return runNotifyMember(runtime.dispatchDeps, workspaceId, userId, notice);

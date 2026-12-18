@@ -14,6 +14,8 @@ import { createTestDatabase } from "../db/testing.ts";
 import { type TextKey, type TextParams, translate } from "../i18n/i18n.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { createVault } from "../vault/vault.ts";
+import { createTelegramAdapter } from "./adapters/telegram.ts";
+import type { TelegramPort } from "./adapters/telegram-port.ts";
 import { createGatewayService } from "./service.ts";
 import type { DbScene } from "./testing-db.ts";
 import { seedWorkspace } from "./testing-db.ts";
@@ -163,7 +165,10 @@ export async function cleanupScenes(): Promise<void> {
 }
 
 export async function createScene(
-  options: { supportsButtons?: boolean } = {},
+  options: {
+    supportsButtons?: boolean;
+    telegram?: { createPort: (token: string) => TelegramPort };
+  } = {},
 ): Promise<Scene> {
   const database = await createTestDatabase();
   const db = database.db;
@@ -178,10 +183,19 @@ export async function createScene(
     Record<(typeof gatewayNetworks)[number], GatewayAdapterFactory>
   > = {};
   for (const network of gatewayNetworks) {
-    factories[network] = (context) => {
-      contexts.set(context.connection.id, context);
-      return fake.adapter;
-    };
+    const telegram = options.telegram;
+    factories[network] =
+      network === "telegram" && telegram
+        ? (context) => {
+            contexts.set(context.connection.id, context);
+            return createTelegramAdapter(context, {
+              createPort: telegram.createPort,
+            });
+          }
+        : (context) => {
+            contexts.set(context.connection.id, context);
+            return fake.adapter;
+          };
   }
   const service = createGatewayService({
     db,

@@ -134,6 +134,10 @@
       "all": "Bei jeder Nachricht",
       "never": "Nie"
     },
+    "toolNoticesTitle": "Nachrichten während der Werkzeugnutzung",
+    "toolNoticesHint": "Sendet eine kurze Nachricht, wenn der Agent ein Werkzeug verwendet, zum Beispiel „Websuche…“.",
+    "streamingTitle": "Antwort live schreiben",
+    "streamingHint": "Telegram zeigt die Antwort, während sie geschrieben wird, statt sie auf einmal zu senden.",
     "whoCanTalk": "Wer mit ihm sprechen kann",
     "linkMyAccount": "Mein Konto verknüpfen",
     "notLinkedYet": "Noch nicht verknüpft",

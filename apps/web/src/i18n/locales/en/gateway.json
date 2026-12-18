@@ -134,6 +134,10 @@
       "all": "On every message",
       "never": "Never"
     },
+    "toolNoticesTitle": "Messages while using tools",
+    "toolNoticesHint": "Sends a short message when the agent starts using a tool, for example “Searching the web…”.",
+    "streamingTitle": "Write the reply live",
+    "streamingHint": "Telegram shows the reply as it is written instead of sending it all at once.",
     "whoCanTalk": "Who can talk to it",
     "linkMyAccount": "Link my account",
     "notLinkedYet": "Not linked yet",

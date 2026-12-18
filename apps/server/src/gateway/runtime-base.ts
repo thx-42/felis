@@ -5,6 +5,7 @@ import type { Database } from "../db/database.ts";
 import { gatewayConnection } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import type { GatewayDispatchDeps } from "./dispatch.ts";
+import { createProgressState } from "./progress.ts";
 import type { Vault } from "./store-helpers.ts";
 import type {
   GatewayAdapter,
@@ -118,6 +119,7 @@ export function createRuntimeState(deps: RuntimeDeps): RuntimeState {
       origin: deps.origin,
       logger: deps.logger,
       adapterFor: (id) => adapters.get(id),
+      progress: createProgressState(),
     },
   };
 }

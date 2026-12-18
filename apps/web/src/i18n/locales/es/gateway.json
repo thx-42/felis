@@ -134,6 +134,10 @@
       "all": "En cada mensaje",
       "never": "Nunca"
     },
+    "toolNoticesTitle": "Mensajes mientras usa herramientas",
+    "toolNoticesHint": "Envía un mensaje corto cuando el agente empieza a usar una herramienta, por ejemplo «Buscando en la web…».",
+    "streamingTitle": "Escribir la respuesta en directo",
+    "streamingHint": "Telegram muestra la respuesta a medida que se escribe en lugar de enviarla de una vez.",
     "whoCanTalk": "Quién puede hablarle",
     "linkMyAccount": "Vincular mi cuenta",
     "notLinkedYet": "Aún sin vincular",

@@ -59,5 +59,28 @@
   },
   "prompt": {
     "gatewayContext": "Du antwortest auf dem externen Messaging-Dienst {{network}} über die Verbindung „{{connectionName}}“ (Herkunft: {{origin}}, Workspace: {{workspaceId}}). Die Person sieht felis' Oberfläche nicht: generative Oberfläche, Computerübernahme und das Entsperren des Tresors sind hier nicht verfügbar. Stelle deine Fragen in Klartext und warte auf die Antwort. Du kannst wie gewohnt Artefakte erstellen und direkte felis-Links teilen; versprich keine Schaltflächen oder Oberflächen, die es auf dieser Plattform nicht gibt."
+  },
+  "tools": {
+    "bash": "🔧 Führt einen Befehl aus…",
+    "readFile": "🔧 Liest eine Datei…",
+    "writeFile": "🔧 Schreibt eine Datei…",
+    "editFile": "🔧 Bearbeitet eine Datei…",
+    "python": "🔧 Führt Python aus…",
+    "lsp": "🔧 Analysiert Code…",
+    "delegate": "🔧 Wartet auf seinen Sub-Agenten…",
+    "skill": "🔧 Liest einen Skill…",
+    "findTools": "🔧 Sucht ein Tool…",
+    "proposeMcp": "🔧 Bereitet einen Zugang vor…",
+    "webSearch": "🔧 Durchsucht das Web…",
+    "webFetch": "🔧 Liest eine Webseite…",
+    "memory": "🔧 Nutzt sein Gedächtnis…",
+    "searchLibrary": "🔧 Durchsucht die Bibliothek…",
+    "showUi": "🔧 Feilt an einer Oberfläche…",
+    "showHtml": "🔧 Baut eine Seite…",
+    "askUser": "🔧 Bereitet eine Frage vor…",
+    "askChoices": "🔧 Bereitet eine Frage vor…",
+    "proposeProfile": "🔧 Bereitet einen Vorschlag vor…",
+    "screen": "🔧 Benutzt seinen Bildschirm…",
+    "other": "🔧 {{tool}}…"
   }
 }

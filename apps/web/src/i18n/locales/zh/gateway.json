@@ -134,6 +134,10 @@
       "all": "每条消息都回复",
       "never": "从不"
     },
+    "toolNoticesTitle": "使用工具时的消息",
+    "toolNoticesHint": "智能体开始使用工具时发送一条简短消息，例如“正在搜索网络…”。",
+    "streamingTitle": "实时写入回复",
+    "streamingHint": "Telegram 会在回复生成时逐步显示，而不是一次性发送。",
     "whoCanTalk": "谁可以和它说话",
     "linkMyAccount": "关联我的账号",
     "notLinkedYet": "尚未关联",

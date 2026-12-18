@@ -23,6 +23,7 @@ import {
 } from "./detail-fields.tsx";
 import { DetailPanels } from "./detail-panels.tsx";
 import { WhoCanTalk } from "./detail-people.tsx";
+import { ProgressFields } from "./detail-progress.tsx";
 import { glyphs } from "./glyphs.ts";
 import { agentsOf, humansOf, ownerNameOf, statusLabel } from "./helpers.ts";
 import { NetworkBadge } from "./network-badge.tsx";
@@ -144,6 +145,7 @@ function useConnectionEditor({
 }
 
 function ConnectionColumns({
+  workspaceId,
   connection,
   overview,
   people,
@@ -151,6 +153,7 @@ function ConnectionColumns({
   onPair,
   onReconnect,
 }: {
+  workspaceId: string;
   connection: GatewayConnection;
   overview: GatewayOverview;
   people: People;
@@ -173,6 +176,7 @@ function ConnectionColumns({
           saving={editor.saving}
           onSave={editor.onSave}
         />
+        <ProgressFields workspaceId={workspaceId} connection={connection} />
         {connection.mode === "agent" ? (
           <AgentBetaNote
             owner={
@@ -269,6 +273,7 @@ export function ConnectionDetail({
         </p>
       ) : null}
       <ConnectionColumns
+        workspaceId={workspaceId}
         connection={connection}
         overview={overview}
         people={people}

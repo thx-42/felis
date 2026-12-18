@@ -59,5 +59,28 @@
   },
   "prompt": {
     "gatewayContext": "你正在通过连接“{{connectionName}}”在外部消息平台 {{network}} 上回复（来源：{{origin}}，工作区：{{workspaceId}}）。对方看不到 felis 的界面：这里无法使用生成式界面、接管电脑和解锁保险库。请用纯文本提问并等待对方回答。你可以照常创建产物并分享 felis 的直接链接；不要承诺此平台没有的按钮或界面。"
+  },
+  "tools": {
+    "bash": "🔧 正在运行命令…",
+    "readFile": "🔧 正在读取文件…",
+    "writeFile": "🔧 正在写入文件…",
+    "editFile": "🔧 正在编辑文件…",
+    "python": "🔧 正在运行 Python…",
+    "lsp": "🔧 正在分析代码…",
+    "delegate": "🔧 正在等待其子智能体…",
+    "skill": "🔧 正在读取技能…",
+    "findTools": "🔧 正在查找工具…",
+    "proposeMcp": "🔧 正在准备一项访问授权…",
+    "webSearch": "🔧 正在搜索网络…",
+    "webFetch": "🔧 正在读取网页…",
+    "memory": "🔧 正在使用记忆…",
+    "searchLibrary": "🔧 正在搜索资料库…",
+    "showUi": "🔧 正在打磨界面…",
+    "showHtml": "🔧 正在构建页面…",
+    "askUser": "🔧 正在准备问题…",
+    "askChoices": "🔧 正在准备问题…",
+    "proposeProfile": "🔧 正在准备提案…",
+    "screen": "🔧 正在使用屏幕…",
+    "other": "🔧 {{tool}}…"
   }
 }

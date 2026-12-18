@@ -1,5 +1,6 @@
 import {
   type GatewayConnection,
+  type GatewayConnectionConfig,
   type GatewayNetwork,
   type GatewayOverview,
   type GatewayStatus,
@@ -12,6 +13,14 @@ import type { TFunction } from "i18next";
 import { i18n } from "../../i18n/i18n.ts";
 import type { People } from "../../manage/queries.ts";
 import type { WizardRequest } from "./types.ts";
+
+/** The connection's config with one setting changed; the server replaces all of it. */
+export function withConfig(
+  connection: Pick<GatewayConnection, "config">,
+  change: Partial<GatewayConnectionConfig>,
+): GatewayConnectionConfig {
+  return { ...connection.config, ...change };
+}
 
 export function networkName(network: GatewayNetwork): string {
   return i18n.t(`gateway:networks.${network}.name`);

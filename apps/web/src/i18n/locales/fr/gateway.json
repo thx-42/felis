@@ -134,6 +134,10 @@
       "all": "À chaque message",
       "never": "Jamais"
     },
+    "toolNoticesTitle": "Messages pendant l’utilisation des outils",
+    "toolNoticesHint": "Envoie un court message quand l’agent commence à utiliser un outil, par exemple « Recherche sur le web… ».",
+    "streamingTitle": "Écrire la réponse en direct",
+    "streamingHint": "Telegram affiche la réponse au fur et à mesure au lieu de l’envoyer d’un bloc.",
     "whoCanTalk": "Qui peut lui parler",
     "linkMyAccount": "Relier mon compte",
     "notLinkedYet": "Pas encore relié",
