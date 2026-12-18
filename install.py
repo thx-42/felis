@@ -70,14 +70,18 @@ def run(code, command, cwd="/", timeout=30):
         fail(code)
 
 
+def has_existing_data(volumes, networks):
+    return any(v.startswith(("felis_", "felis-computer-", "felis-project-")) for v in volumes) or any(
+        n in ("felis-computers", "felis_default") or n.startswith("felis-project-") for n in networks
+    )
+
+
 def check_empty():
     if run("docker", DOCKER + ["ps", "-aq", "--filter", "label=com.docker.compose.project=felis"]):
         fail("existing_project")
     volumes = run("docker", DOCKER + ["volume", "ls", "-q"]).splitlines()
     networks = run("docker", DOCKER + ["network", "ls", "--format", "{{.Name}}"]).splitlines()
-    if any(v.startswith(("felis_", "felis-computer-")) for v in volumes) or {
-        "felis-computers", "felis_default"
-    }.intersection(networks):
+    if has_existing_data(volumes, networks):
         fail("existing_data")
     try:
         with socket.socket() as sock:

@@ -103,3 +103,22 @@ test("both quick starts provide the same one-line agent prompt", () => {
   );
   expect(prompts[1]).toBe(prompts[0]);
 });
+
+test("detects project resources left after Compose removal", () => {
+  const result = spawnSync(
+    "python3",
+    [
+      "-I",
+      "-c",
+      `
+import runpy
+occupied = runpy.run_path("install.py")["has_existing_data"]
+assert occupied(["felis-project-demo-workspace"], [])
+assert occupied([], ["felis-project-demo"])
+assert not occupied(["other"], ["bridge"])
+`,
+    ],
+    { encoding: "utf8" },
+  );
+  expect(result.status, result.stderr).toBe(0);
+});

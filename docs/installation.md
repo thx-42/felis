@@ -86,7 +86,7 @@ Gardez 8787 privé. Le script ne vérifie pas le proxy externe.
    Ne créez pas de compte et ne récupérez jamais le lien d’installation.
 
 ```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/main/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check)
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/main/install.py -o "$f" && echo "7095359658bfff4a3bfc14e04feff2b5f2780854b377d76babbf9aeef77ef5e9  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check)
 ```
 
 ## Créer le premier compte soi-même
