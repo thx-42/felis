@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Après : projet de code</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/f993d486baae7b1fa4298c4acbd63f48">
+<link rel="stylesheet" href="/_blob/7321b2daf81adb7acee4609729c88193">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; color: #ededef; background: #0b0b0d">
+<div class="app">
+<header class="top">
+<a href="#" class="tab on"><i class="ic i-code s16"></i><span>Maison › Code ›</span><b>kumo-web</b></a>
+<button class="ib" aria-label="Nouvel onglet" style="width: 30px; height: 30px"><i class="ic i-plus s16"></i></button>
+<div class="search"><i class="ic i-search s16"></i>Rechercher<span class="kbd">⌘K</span></div>
+</header>
+<div class="body">
+<dc-import name="Sidebar" active="code" hint-size="312px,856px"></dc-import>
+<div style="width: 220px; flex: none; border-right: 1px solid #25252a; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px">
+<p class="lab" style="padding: 4px 10px 8px">Projets<button class="ib" aria-label="Nouveau projet"><i class="ic i-plus s16"></i></button></p>
+<a href="#" class="nav-item on"><span class="dot" style="background: #85858e"></span>kumo-web</a>
+<a href="#" class="nav-item" style="padding-left: 28px; font-size: 13px; color: #85858e"><i class="ic i-chat s16"></i>Conversation</a>
+<a href="#" class="nav-item"><span class="dot" style="background: #4ade80"></span>felis-site</a>
+</div>
+<main class="main" style="overflow: hidden">
+<div class="hd" style="height: 72px; padding: 0 24px 0 32px; gap: 10px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="font-size: 22px; display: flex; align-items: center; gap: 10px">kumo-web<span class="chip" style="font-size: 12px; display: inline-flex; align-items: center; gap: 6px"><span class="dot" style="background: #85858e"></span>Éteint</span></h1>
+<span class="mono" style="font-size: 12px; color: #85858e">Ce serveur · 4 CPU · 8 Go · 20 Go</span>
+</div>
+<span class="sp"></span>
+<button class="btn"><i class="ic i-globe s16"></i>Ouvrir<i class="ic i-down s16"></i></button>
+<button class="ib" aria-label="Réglages du projet"><i class="ic i-gear"></i></button>
+<button class="btn btn-accent"><i class="ic i-plus s16"></i>Nouvelle session</button>
+</div>
+<div style="padding: 28px 32px; display: flex; flex-direction: column; gap: 24px; max-width: 1080px">
+<section class="card" style="padding: 28px; display: flex; align-items: center; gap: 24px; position: relative; overflow: hidden">
+<div class="fade fade-right o-15" style="--fade: #7b93ff"></div>
+<span style="position: relative; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; background: #1d1d20; color: #a6a6ae"><i class="ic i-power s22"></i></span>
+<div style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 4px">
+<b style="font-size: 17px; font-weight: 600">Le projet dort</b>
+<p style="color: #a6a6ae">Allume-le pour voir le processeur, la mémoire et le disque en direct. Une nouvelle session l'allume aussi.</p>
+</div>
+<button class="btn btn-lg" style="position: relative"><i class="ic i-power s16"></i>Allumer</button>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Sessions</h2><span style="font-size: 13px; color: #85858e">aucune pour l'instant</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<a href="#" style="padding: 16px; border: 1px dashed #34343a; border-radius: 14px; display: flex; flex-direction: column; gap: 6px; color: #a6a6ae"><i class="ic i-sparkle"></i><b style="color: #ededef; font-weight: 500">Corriger un bug</b><span style="font-size: 13px">Décris-le, l'agent cherche et teste</span></a>
+<a href="#" style="padding: 16px; border: 1px dashed #34343a; border-radius: 14px; display: flex; flex-direction: column; gap: 6px; color: #a6a6ae"><i class="ic i-code"></i><b style="color: #ededef; font-weight: 500">Ajouter une fonctionnalité</b><span style="font-size: 13px">Avec une branche et une PR</span></a>
+<a href="#" style="padding: 16px; border: 1px dashed #34343a; border-radius: 14px; display: flex; flex-direction: column; gap: 6px; color: #a6a6ae"><i class="ic i-eye"></i><b style="color: #ededef; font-weight: 500">Explorer le code</b><span style="font-size: 13px">Comprendre avant de toucher</span></a>
+</div>
+</section>
+<section style="display: flex; align-items: center; gap: 10px; padding: 14px 16px; border: 1px solid #25252a; border-radius: 12px; color: #85858e; font-size: 13px">
+<i class="ic i-clock s16"></i>L'activité (messages, lignes, tours, jetons) apparaîtra ici après la première session.
+</section>
+</div>
+</main>
+</div>
+</div>
+<span class="anno" style="left: 214px; top: 10px">1</span>
+<span class="anno" style="left: 1062px; top: 66px">2</span>
+<span class="anno" style="left: 1080px; top: 158px">3</span>
+<span class="anno" style="left: 1110px; top: 470px">4</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
