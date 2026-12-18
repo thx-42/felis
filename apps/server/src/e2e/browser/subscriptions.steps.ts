@@ -63,3 +63,18 @@ export async function answersOnChatgpt(world: World): Promise<void> {
   await shot(page, "t3-04-agent-profile");
   await button(page, "Agents").click();
 }
+
+/** Tranche 29: what the providers were used for, ranked, after the answers above. */
+export async function showsTheUsage(world: World): Promise<void> {
+  const { page } = world;
+  await openWorkspaceSettings(world, "Fournisseurs", "Consommation");
+  await sees(page, "Modèles les plus utilisés");
+  await sees(page, "Par agent");
+  await page.locator("canvas").first().waitFor();
+  await shot(page, "t29-01-usage");
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "t29-02-usage-phone");
+  if (desktop) await page.setViewportSize(desktop);
+  await closeSettings(page);
+}

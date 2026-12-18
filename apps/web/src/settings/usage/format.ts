@@ -10,12 +10,15 @@ export function tokensText(value: number): string {
 
 /** Dollars: cents under a hundred, whole above. */
 export function moneyText(value: number): string {
-  return new Intl.NumberFormat(currentLocale(), {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: value < 100 ? 2 : 0,
-    minimumFractionDigits: value < 100 ? 2 : 0,
-  }).format(value);
+  const format = (amount: number) =>
+    new Intl.NumberFormat(currentLocale(), {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: amount < 100 ? 2 : 0,
+      minimumFractionDigits: amount < 100 ? 2 : 0,
+    }).format(amount);
+  // A few cents' worth must not read as free.
+  return value > 0 && value < 0.01 ? `< ${format(0.01)}` : format(value);
 }
 
 /** The colour of the n-th provider in the charts; past four, they share grey. */
