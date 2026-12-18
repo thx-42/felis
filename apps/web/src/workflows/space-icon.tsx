@@ -23,7 +23,7 @@ export function SpaceIcon({ space }: { space: SpaceKey }) {
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className="size-[17px] flex-none"
+      className="size-4 flex-none"
       fill="none"
       stroke="currentColor"
       strokeWidth={1.7}

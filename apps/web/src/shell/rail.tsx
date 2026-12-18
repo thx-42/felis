@@ -7,7 +7,11 @@ import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
 import { icons } from "../manage/icons.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
-import { RailWorkspaces, tileClass } from "./rail-workspaces.tsx";
+import {
+  RailWorkspaces,
+  tileActiveClass,
+  tileClass,
+} from "./rail-workspaces.tsx";
 
 export type RailWorkspace = {
   id: string;
@@ -40,8 +44,8 @@ function MessagesLink({ current }: { current: boolean }) {
       aria-current={current ? "page" : undefined}
       className={cn(
         tileClass,
-        "text-ink-2 hover:bg-hover hover:text-ink",
-        current && "bg-hover text-ink",
+        "bg-raised text-ink-2 hover:bg-hover hover:text-ink",
+        current && cn(tileActiveClass, "text-ink"),
       )}
     >
       <LineIcon d={messagesIcon} />
@@ -76,13 +80,13 @@ export function Rail({
   return (
     <nav
       aria-label={t("rail.workspaces")}
-      className="flex h-full flex-col items-center gap-2.5 border-r border-line bg-panel py-3.5"
+      className="flex h-full w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-panel py-3"
     >
       <MessagesLink current={inMessages} />
-      <span aria-hidden="true" className="my-0.5 h-px w-6 bg-line" />
+      <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
       <UnreadStack entries={unreadAgents} />
       {unreadAgents.length === 0 ? null : (
-        <span aria-hidden="true" className="my-0.5 h-px w-6 bg-line" />
+        <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
       )}
       <RailWorkspaces
         workspaces={workspaces}

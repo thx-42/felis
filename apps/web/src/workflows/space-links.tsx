@@ -8,15 +8,17 @@ import { SpacePins } from "./space-pins.tsx";
 
 export type { SpaceKey } from "./space-icon.tsx";
 
+/** Private and shared spaces first, in the same order; workspace tools follow. */
 export const spaces = [
   { key: "tasks", to: "/w/$workspaceId/tasks" },
-  { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "library", to: "/w/$workspaceId/library" },
-  { key: "artifacts", to: "/w/$workspaceId/artifacts" },
-  { key: "code", to: "/w/$workspaceId/code" },
-  { key: "safe", to: "/w/$workspaceId/safe" },
+  { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
+  // Kept as a space until the vault moves into the library (slice 31, T7).
+  { key: "safe", to: "/w/$workspaceId/safe" },
   { key: "org", to: "/w/$workspaceId/org" },
+  { key: "code", to: "/w/$workspaceId/code" },
+  { key: "artifacts", to: "/w/$workspaceId/artifacts" },
 ] as const satisfies readonly { key: SpaceKey; to: string }[];
 
 /** The workspace's spaces above its rooms; « ⋯ » hides or pins each. */
@@ -46,7 +48,7 @@ export function SpaceLinks({
         <h3 className={sideHeadingClass}>{heading}</h3>
         <SpacePins keys={offered.map((space) => space.key)} />
       </div>
-      <nav aria-label={heading} className="flex flex-col gap-px">
+      <nav aria-label={heading} className="grid grid-cols-2 gap-x-0.5 gap-y-px">
         {offered
           .filter((space) => !hidden.includes(space.key))
           .map((space) => (
@@ -65,7 +67,7 @@ export function SpaceLinks({
               className={sideLinkClass}
             >
               <SpaceIcon space={space.key} />
-              {t(`spaces.${space.key}`)}
+              <span className="truncate">{t(`spaces.${space.key}`)}</span>
               {space.key === "tasks" ? (
                 <GoalsWaiting workspaceId={workspaceId} className="ml-auto" />
               ) : null}

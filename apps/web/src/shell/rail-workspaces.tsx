@@ -22,7 +22,11 @@ import type { RailWorkspace, WorkspaceOpener } from "./rail.tsx";
 import { moveId, orderByIds, useWorkspaceOrder } from "./workspace-order.ts";
 
 export const tileClass =
-  "relative grid size-[42px] place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "relative grid size-10 place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+
+/** The ring of the current place, as in the shell mockup. */
+export const tileActiveClass =
+  "shadow-[0_0_0_2px_var(--bg),0_0_0_4px_var(--ink-2)]";
 
 /** A plain click, not one that asks for another tab or window. */
 const plain = (event: MouseEvent) =>
@@ -90,11 +94,17 @@ function WorkspaceTile({
         data-tour={tourAnchor ? "workspace" : undefined}
         aria-current={active ? "page" : undefined}
         style={{ "--ws": color } as CSSProperties}
-        className={cn(tileClass, "overflow-hidden bg-raised hover:bg-hover")}
+        className={cn(
+          tileClass,
+          "overflow-hidden bg-raised hover:bg-hover",
+          // Named on the current tile, so its ring slides to the next (app.css).
+          active &&
+            cn(tileActiveClass, "[view-transition-name:workspace-mark]"),
+        )}
       >
         <span
           aria-hidden="true"
-          className="fade fade-down o-40 h-[42px] [--fade:var(--ws)]"
+          className="fade fade-down o-40 h-10 [--fade:var(--ws)]"
         />
         {/* Fills the tile: a photo, a cat or an emoji covers it. */}
         <span
@@ -108,13 +118,6 @@ function WorkspaceTile({
         <span className="absolute -right-0.5 -top-0.5">
           <UnreadBadge count={unread} />
         </span>
-        {active ? (
-          // Named, so that it slides from a tile to the next (app.css).
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-md shadow-[inset_0_0_0_1.5px_var(--ws)] [view-transition-name:workspace-mark]"
-          />
-        ) : null}
       </Link>
       <span
         aria-hidden="true"

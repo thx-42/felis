@@ -125,12 +125,12 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
   )?.id;
   return (
     <div className="flex flex-col bg-panel">
-      <header className="flex h-[76px] items-center border-b border-line pl-[18px] pr-3.5">
-        <h2 className="text-base font-semibold tracking-[-0.01em]">
+      <header className="flex h-14 flex-none items-center border-b border-line pl-3.5 pr-2.5">
+        <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">
           {t("page.title")}
         </h2>
       </header>
-      <nav aria-label={t("page.title")} className="flex flex-col gap-3 p-2.5">
+      <nav aria-label={t("page.title")} className="flex flex-col gap-3 p-2">
         <MySpace />
         <ul className="flex flex-col gap-0.5">
           {entries.map((entry) => (

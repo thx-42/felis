@@ -29,10 +29,10 @@ export function AppShell({
         className={cn(
           "flex min-h-0 flex-1 flex-col md:grid",
           sidebar === undefined
-            ? "md:grid-cols-[68px_minmax(0,1fr)]"
-            : "md:grid-cols-[68px_256px_minmax(0,1fr)]",
+            ? "md:grid-cols-[64px_minmax(0,1fr)]"
+            : "md:grid-cols-[64px_248px_minmax(0,1fr)]",
           members !== undefined &&
-            "lg:grid-cols-[68px_256px_minmax(0,1fr)_240px]",
+            "lg:grid-cols-[64px_248px_minmax(0,1fr)_232px]",
         )}
       >
         <div className="hidden min-h-0 md:block">{rail}</div>
