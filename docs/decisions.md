@@ -4219,6 +4219,13 @@ dossiers). Choix d'UX de Teo : une seule ligne.
 - **Prix d'un abonnement** : la colonne `provider.monthly_price` (migration `0095_subscription_price`). « Payé »
   vaut la somme des abonnements au prorata de la période plus le coût des clés API. « Économisé » compare ce montant
   à la valeur API. S'il manque le prix d'un abonnement, « Payé » vaut `null` : on ne devine pas.
+- **Abonnement partagé** (revue de la PR #73, tranche laissée à Claude par Teo) : un compte prêté par son espace
+  personnel prend le prix mensuel saisi sur le compte d'origine. S'il sert à plusieurs endroits, chacun paie la part
+  de ses tokens sur la période, pour que l'espace personnel et les workspaces ne comptent jamais deux fois le même
+  prix ; un abonnement inutilisé reste à la charge de son propriétaire.
+- **Fuseau horaire** : les jours, les mois et la carte de chaleur se lisent à l'heure du workspace
+  (`workspace.timezone`, comme l'usage des ordinateurs), pas à celle du serveur ; le rapport donne ce fuseau et la
+  page s'en sert pour ses libellés.
 - **Personnes** : le rapport (`GET /workspaces/:ws/usage?range=7d|30d|month|year`) classe les personnes par membre
   du workspace, car le front ne connaît que les membres. `null` correspond aux initiatives des agents. Un ancien
   membre garde un identifiant qu'aucun membre n'a, et s'affiche « Ancien membre ».

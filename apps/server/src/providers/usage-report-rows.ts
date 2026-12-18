@@ -28,12 +28,17 @@ export function providerRowsOf(
   });
 }
 
-export function paidOf(providers: ProviderRow[], state: State): number | null {
+/** Subscriptions at their share of the period's price, plus what the keys cost. */
+export function paidOf(
+  providers: ProviderRow[],
+  state: State,
+  shares: Map<string, number>,
+): number | null {
   let paid = 0;
   for (const row of providers) {
     if (isSubscription(row)) {
       if (row.monthlyPrice === null) return null;
-      paid += row.monthlyPrice * state.info.months;
+      paid += row.monthlyPrice * state.info.months * (shares.get(row.id) ?? 1);
     } else {
       paid += state.providers.get(row.id)?.cost.total ?? 0;
     }

@@ -19,7 +19,7 @@ export const usageReportSchema = z.object({
   }),
   /** Same totals for the period just before, of the same length (for "+18 %"). */
   previousTokens: z.int().nonnegative(),
-  /** What was really paid over the period: subscriptions' monthlyPrice (prorated to the period's days for 7d/30d, times months for year) plus API keys' cost. null when a subscription has no monthlyPrice. */
+  /** What was really paid over the period: subscriptions' monthlyPrice (prorated to the period's days for 7d/30d, times months for year) plus API keys' cost. A subscription shared between spaces counts only the share of its tokens used here. null when a subscription has no monthlyPrice. */
   paid: z.number().nonnegative().nullable(),
   providers: z.array(
     z.object({
