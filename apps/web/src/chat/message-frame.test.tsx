@@ -56,3 +56,20 @@ test.each([
   act(() => target?.click());
   expect(root.querySelector("dialog")?.textContent).toContain("@teo");
 });
+
+test("a click outside the profile card closes it, a click inside does not", () => {
+  const root = show();
+  const name = [...root.querySelectorAll("button")].find(
+    (button) => button.textContent === "Teo",
+  );
+  act(() => name?.click());
+  const dialog = root.querySelector("dialog");
+  act(() =>
+    dialog
+      ?.querySelector("h2, p, span")
+      ?.dispatchEvent(new MouseEvent("click", { bubbles: true })),
+  );
+  expect(root.querySelector("dialog")).not.toBeNull();
+  act(() => dialog?.click());
+  expect(root.querySelector("dialog")).toBeNull();
+});
