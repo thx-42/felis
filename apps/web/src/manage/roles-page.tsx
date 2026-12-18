@@ -2,9 +2,11 @@ import { hasRight } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { EmptyState } from "../settings/kit.tsx";
 import { Button } from "../ui/button.tsx";
 import { PlusIcon } from "../ui/plus-icon.tsx";
 import { SettingsPane } from "./frame.tsx";
+import { icons } from "./icons.ts";
 import { NewRoleDialog } from "./new-role.tsx";
 import { type People, useChangeRoles } from "./queries.ts";
 import { RoleList } from "./role-list.tsx";
@@ -67,9 +69,11 @@ export function RolesPage({
                 change={change}
               />
             ) : (
-              <p className="m-auto p-6 text-center text-sm text-ink-3">
-                {t("roles.empty")}
-              </p>
+              <EmptyState
+                icon={icons.roles}
+                text={t("roles.empty")}
+                className="m-4 self-stretch"
+              />
             )}
           </div>
         </div>

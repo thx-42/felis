@@ -17,7 +17,8 @@ import {
   type Period,
 } from "../computer/usage-model.ts";
 import { cn } from "../lib/cn.ts";
-import { GroupHead } from "./kit.tsx";
+import { icons } from "../manage/icons.ts";
+import { EmptyState, GroupHead } from "./kit.tsx";
 
 const metrics: Metric[] = ["time", "memory", "cpu"];
 const valueText = (metric: Metric, total: AgentTotal) =>
@@ -160,7 +161,7 @@ export function ComputerUsageSection({
         }
       />
       {usage.entries.length === 0 ? (
-        <p className="t3 text-sm">{t("usage.empty")}</p>
+        <EmptyState icon={icons.computers} text={t("usage.empty")} />
       ) : (
         <Board usage={usage} agents={agents} metric={metric} period={period} />
       )}

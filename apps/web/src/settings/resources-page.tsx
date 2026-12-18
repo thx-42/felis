@@ -2,11 +2,12 @@ import type { Project, VmUsage } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { icons } from "../manage/icons.ts";
 import { useMachineNames } from "../projects/machine-name.ts";
 import { SizeLine } from "../projects/project-card.tsx";
 import { useMachines, useProjects } from "../projects/queries.ts";
 import { errorText } from "./errors.ts";
-import { GroupHead, SetCard } from "./kit.tsx";
+import { EmptyState, GroupHead, SetCard } from "./kit.tsx";
 import { useWorkspaceLimits } from "./limits-queries.ts";
 import { ResourceLimits } from "./resources-limits.tsx";
 import {
@@ -199,7 +200,7 @@ export function ResourcesPage({ workspaceId }: { workspaceId: string }) {
         <section className="flex min-w-0 flex-col">
           <GroupHead title={t("resources.projects")} />
           {list.length === 0 && !projects.isPending ? (
-            <p className="t3 text-sm">{t("resources.empty")}</p>
+            <EmptyState icon={icons.resources} text={t("resources.empty")} />
           ) : (
             <ProjectsTable projects={list} />
           )}

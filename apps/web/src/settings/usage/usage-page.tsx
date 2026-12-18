@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../../app-views/queries.ts";
 import { SettingsPane } from "../../manage/frame.tsx";
+import { icons } from "../../manage/icons.ts";
 import { providerBrand } from "../../models/provider-brand.ts";
 import { errorText } from "../errors.ts";
+import { EmptyState } from "../kit.tsx";
 import { useUsageReport } from "./queries.ts";
 import { UsageHeat, UsageNotes } from "./usage-heat.tsx";
 import { UsageHero } from "./usage-hero.tsx";
@@ -61,7 +63,7 @@ function Report({
     return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
   const data = report.data;
   if (data.providers.length === 0)
-    return <p className="text-sm text-ink-3">{t("usage.empty")}</p>;
+    return <EmptyState icon={icons.providers} text={t("usage.empty")} />;
   const providers = orderedProviders(data);
   const label = (id: string) => {
     const one = providers.find((p) => p.providerId === id);

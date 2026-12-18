@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { icons } from "../../manage/icons.ts";
 import { errorText } from "../errors.ts";
-import { cardGrid, GroupHead } from "../kit.tsx";
+import { cardGrid, EmptyState, GroupHead } from "../kit.tsx";
 import { useMcpAccess, useMcpServers } from "./queries.ts";
 import { ServerCard } from "./server-card.tsx";
 
@@ -27,7 +28,7 @@ export function ConnectedServers({ workspaceId }: { workspaceId: string }) {
           <p className="text-sm text-ink-3">{t("common:loading")}</p>
         ) : null}
         {list?.length === 0 ? (
-          <p className="text-sm text-ink-3">{t("servers.empty")}</p>
+          <EmptyState icon={icons.mcp} text={t("servers.empty")} />
         ) : null}
       </div>
       {list === undefined || list.length === 0 ? null : (

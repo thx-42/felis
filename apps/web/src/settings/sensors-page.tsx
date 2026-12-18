@@ -3,8 +3,9 @@ import { useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { icons } from "../manage/icons.ts";
 import { errorText } from "./errors.ts";
-import { AddTile, cardGrid, GroupHead, SetCard } from "./kit.tsx";
+import { AddTile, cardGrid, EmptyState, GroupHead, SetCard } from "./kit.tsx";
 import {
   SensorCard,
   SensorFace,
@@ -118,7 +119,7 @@ export function SensorsPage({ workspaceId }: { workspaceId: string }) {
         ) : null}
         {list.length === 0 ? (
           sensors.data?.sensors.length === 0 ? (
-            <p className="t3 text-sm">{t("sensors.empty")}</p>
+            <EmptyState icon={icons.sensors} text={t("sensors.empty")} />
           ) : null
         ) : (
           <div className={cardGrid}>

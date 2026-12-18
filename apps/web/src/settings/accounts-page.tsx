@@ -2,6 +2,7 @@ import type { Provider, UsageReport } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
+import { icons } from "../manage/icons.ts";
 import { useProviders } from "../onboarding/queries.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { AccountCard } from "./account-card.tsx";
@@ -14,7 +15,14 @@ import {
 } from "./account-model.ts";
 import { AddProvider, type AddProviderKind } from "./add-provider.tsx";
 import { errorText } from "./errors.ts";
-import { AddTile, Badge, cardGrid, GroupHead, ProviderBadge } from "./kit.tsx";
+import {
+  AddTile,
+  Badge,
+  cardGrid,
+  EmptyState,
+  GroupHead,
+  ProviderBadge,
+} from "./kit.tsx";
 import { LentAccounts } from "./lent-accounts.tsx";
 import { monthTokens } from "./limits-model.ts";
 import { useProviderUsage } from "./limits-queries.ts";
@@ -113,7 +121,7 @@ export function AccountsPage({ workspaceId }: { workspaceId: string }) {
           </p>
         ) : null}
         {providers.isSuccess && providers.data.length === 0 ? (
-          <p className="t3 text-sm">{t("providersPage.empty")}</p>
+          <EmptyState icon={icons.providers} text={t("providersPage.empty")} />
         ) : null}
         {list.length === 0 ? null : (
           <div className={cardGrid}>

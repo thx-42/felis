@@ -1,6 +1,7 @@
 import type { VmAccount, VmProviderKind } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { icons } from "../manage/icons.ts";
 import { Button } from "../ui/button.tsx";
 import { AddVmAccountDialog } from "./add-vm-account.tsx";
 import { errorText } from "./errors.ts";
@@ -10,6 +11,7 @@ import {
   CardFoot,
   CardTop,
   cardGrid,
+  EmptyState,
   GroupHead,
   SetCard,
 } from "./kit.tsx";
@@ -115,7 +117,7 @@ export function VmAccountsSection({ workspaceId }: { workspaceId: string }) {
         </p>
       ) : null}
       {accounts.isSuccess && list.length === 0 ? (
-        <p className="t3 text-sm">{t("vm.empty")}</p>
+        <EmptyState icon={icons.machines} text={t("vm.empty")} />
       ) : null}
       {list.length === 0 ? null : (
         <div className={cardGrid}>

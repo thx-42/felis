@@ -3,8 +3,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { icons } from "../manage/icons.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
+import { EmptyState } from "./kit.tsx";
 import { LimitField } from "./limit-field.tsx";
 import { fieldText, parseWhole } from "./limits-model.ts";
 import { useSetWorkspaceLimits, useWorkspaceLimits } from "./limits-queries.ts";
@@ -96,7 +98,7 @@ function MachineLines({ usage }: { usage: VmUsage }) {
   const locale = currentLocale();
   const total = totalCost(usage, locale);
   if (usage.machines.length === 0) {
-    return <p className="t3 text-sm">{t("vm.hours.empty")}</p>;
+    return <EmptyState icon={icons.machines} text={t("vm.hours.empty")} />;
   }
   return (
     <div className="flex flex-col">

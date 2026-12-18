@@ -3,6 +3,8 @@ import type { CSSProperties, ReactNode } from "react";
 import { cn } from "../lib/cn.ts";
 import { BrandLogo } from "../models/brand-logo.tsx";
 import { providerBrand } from "../models/provider-brand.ts";
+import { DitherCorner } from "../ui/dither-corner.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
 
 /** Cards of a settings page: three across, two on a tablet, one on a phone. */
 export const cardGrid = "grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3";
@@ -234,6 +236,33 @@ export function GroupHead({
       <h2 className="text-sm font-semibold">{title}</h2>
       {meta ? <span className="text-[13px] text-ink-3">{meta}</span> : null}
       {action ? <span className="ml-auto">{action}</span> : null}
+    </div>
+  );
+}
+
+/** What a list shows while it is empty: its icon in a soft dither, and a sentence. */
+export function EmptyState({
+  icon,
+  text,
+  className,
+}: {
+  /** A 24×24 line path, as in manage/icons.ts. */
+  icon: string;
+  text: string;
+  className?: string | undefined;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col items-center gap-3 overflow-hidden rounded-lg border border-dashed border-line-2 px-6 py-8 text-center",
+        className,
+      )}
+    >
+      <DitherCorner />
+      <span className="relative grid size-11 place-items-center rounded-full border border-line bg-surface text-ink-3">
+        <LineIcon d={icon} />
+      </span>
+      <p className="t2 relative max-w-[420px] text-sm text-balance">{text}</p>
     </div>
   );
 }
