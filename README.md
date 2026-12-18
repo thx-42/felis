@@ -118,12 +118,10 @@ itself. It can also connect to an instance hosted elsewhere.
 ### On a server
 
 **Fresh Linux server** · Docker Engine + Compose, Python 3.9+, curl and sha256sum.
-Give this line to a trusted agent with local Docker access. It installs stable in `~/felis`
-on loopback only. Replace `--apply` with `--check` for preflight, or `stable` with `nightly`
-for development builds. Docker access gives control of the host.
+Paste this line into a trusted AI agent’s chat. Docker access gives control of the host.
 
-```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/da19c7f6a51a8f327794ecbda64538d859ac1da0/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --apply)
+```text
+Here is the documentation to install Felis: https://raw.githubusercontent.com/thx-42/felis/47f5aad5061a9ebb063c8a607e5211adec92906c/docs/installation.md — Ask me about stable or nightly and how I want to access Felis, then follow the guide to install it on my server. Leave account setup to me.
 ```
 
 [Server sizing, SSH, HTTPS and recovery (French)](docs/installation.md).

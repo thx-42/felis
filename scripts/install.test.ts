@@ -74,16 +74,26 @@ test("pins the exact published Compose configuration", () => {
   expect(readFileSync("install.py", "utf8")).toContain(`SHA256 = "${digest}"`);
 });
 
-test("both quick starts verify the installer before applying it", () => {
+test("the agent guide verifies the installer before preflight", () => {
   const digest = createHash("sha256")
     .update(readFileSync("install.py"))
     .digest("hex");
-  for (const path of ["README.md", "docs/readme/README.fr.md"]) {
-    const line = readFileSync(path, "utf8")
+  expect(readFileSync("docs/installation.md", "utf8")).toContain(
+    `echo "${digest}  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check`,
+  );
+});
+
+test("both quick starts provide the same one-line agent prompt", () => {
+  const prompts = ["README.md", "docs/readme/README.fr.md"].map((path) =>
+    readFileSync(path, "utf8")
       .split("\n")
-      .find((value) => value.startsWith("(f=$(mktemp)"));
-    expect(line).toContain(
-      `echo "${digest}  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --apply`,
-    );
-  }
+      .find((line) =>
+        line.startsWith("Here is the documentation to install Felis: "),
+      ),
+  );
+  expect(prompts[0]).toContain(
+    "https://raw.githubusercontent.com/thx-42/felis/",
+  );
+  expect(prompts[0]).toContain("/docs/installation.md");
+  expect(prompts[1]).toBe(prompts[0]);
 });

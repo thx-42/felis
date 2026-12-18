@@ -4145,9 +4145,9 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
 - Python 3 standard en mode isolé permet de valider les paramètres et d’appeler Compose sans
   interpréteur de commandes, sans installer Node sur l’hôte. Le plan JSON est hors ligne,
   `--check` interroge Docker et seul `--apply` installe. Le script ne provisionne pas l’hôte.
-- La commande des README vérifie le SHA-256 du script avant exécution. Le script vérifie celui
+- La commande du guide vérifie le SHA-256 du script avant exécution. Le script vérifie celui
   du manifeste Compose publié à une révision précise. À chaque évolution de Compose, actualiser
-  révision et empreinte dans le script, puis révision et empreinte du script dans les README.
+  révision et empreinte dans le script, puis révision et empreinte du script dans le guide. Les README pointent vers une révision précise du guide à actualiser après chaque modification.
   Les tags des images restent ceux du canal choisi.
 - Une seule installation neuve par moteur local. Le dossier privé, le projet, les volumes, le
   réseau et le port sont contrôlés pour éviter une reprise implicite. Aucun nettoyage automatique
