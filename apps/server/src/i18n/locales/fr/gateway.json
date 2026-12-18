@@ -19,28 +19,28 @@
     "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace."
   },
   "commands": {
-    "newCreated": "Nouvelle conversation ouverte. Écris ton prochain message ici.",
+    "newCreated": "Nouvelle conversation avec {{agent}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
     "stopped": "J’ai arrêté la réponse en cours.",
-    "nothingRunning": "Rien ne tourne en ce moment : il n’y a rien à arrêter.",
-    "agentSwitched": "{{handle}} répondra désormais dans cette conversation.",
+    "nothingRunning": "Aucune réponse en cours dans ce fil.",
+    "agentSwitched": "{{agent}} répondra à ton prochain message.\nModèle : {{model}}",
     "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans ce workspace. Utilise /agent avec un identifiant valide.",
-    "status": "{{agent}} · {{state}} · {{url}}",
+    "status": "{{agent}} · {{state}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
     "state": {
-      "idle": "au repos",
+      "idle": "prêt à répondre",
       "running": "en train de répondre",
       "waiting": "attend ta réponse"
     },
     "unknownCommand": "Commande inconnue. Envoie /help pour voir les commandes disponibles.",
-    "help": "Commandes : /new (nouvelle conversation), /stop (arrêter la réponse), /agent <identifiant> (changer d’agent), /status (ce qu’il fait).",
-    "helpSlack": "Commandes : /new (nouvelle conversation), /stop (arrêter la réponse), /agent <identifiant> (changer d’agent), /felis-status (ce qu’il fait).",
     "descriptions": {
       "new": "Nouvelle conversation",
       "stop": "Arrêter la réponse en cours",
       "agent": "Changer d’agent",
       "agentHandle": "Identifiant de l’agent",
-      "status": "Ce que fait l’agent",
+      "status": "Agent, modèle et activité du fil",
       "help": "Voir les commandes disponibles"
-    }
+    },
+    "unavailable": "indisponible",
+    "agentUsage": "/agent <identifiant>"
   },
   "approval": {
     "prompt": "L’agent demande ton accord :\n{{summary}}",

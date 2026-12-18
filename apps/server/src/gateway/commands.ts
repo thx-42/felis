@@ -1,5 +1,11 @@
-import type { Locale } from "@felis/shared";
+import {
+  gatewayCommandNames,
+  gatewaySlackCommands,
+  type Locale,
+} from "@felis/shared";
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
+import type { Logger } from "pino";
+import { readAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -25,6 +31,7 @@ export type GatewayCommandDeps = {
   db: Database;
   runs: GatewayRuns;
   origin: string;
+  logger: Logger;
 };
 
 export type GatewayCommandInput = {
@@ -36,77 +43,55 @@ export type GatewayCommandInput = {
   command: GatewayCommand;
 };
 
-const allowWords = new Set([
-  "oui",
-  "yes",
-  "ok",
-  "accept",
-  "autoriser",
-  "ja",
-  "sí",
-  "si",
-  "はい",
-  "是",
-  "允许",
-  "同意",
-]);
-const denyWords = new Set([
-  "non",
-  "no",
-  "refuse",
-  "refuser",
-  "deny",
-  "nein",
-  "いいえ",
-  "否",
-  "拒绝",
-]);
-
-/** Text answers a human may send instead of a native button. */
-export function parseApprovalReply(text: string): boolean | undefined {
-  const word = text
-    .trim()
-    .toLowerCase()
-    .replace(/[.!?…]+$/u, "");
-  if (allowWords.has(word)) return true;
-  if (denyWords.has(word)) return false;
-  return undefined;
-}
-
-/** Reads a slash command, ignoring a bot handle after the command name. */
-export function parseCommand(text: string): GatewayCommand | undefined {
-  const trimmed = text.trim();
-  if (!trimmed.startsWith("/")) return undefined;
-  const token = (trimmed.split(/\s+/)[0] ?? "").replace(/@.*$/, "");
-  const rest = trimmed.slice((trimmed.split(/\s+/)[0] ?? "").length).trim();
-  switch (token.toLowerCase()) {
-    case "/new":
-      return { kind: "new" };
-    case "/stop":
-      return { kind: "stop" };
-    case "/status":
-      return { kind: "status" };
-    case "/help":
-      return { kind: "help" };
-    case "/agent":
-      return {
-        kind: "agent",
-        handle: (rest.split(/\s+/)[0] ?? "").replace(/^@/, "").toLowerCase(),
-      };
-    default:
-      return { kind: "unknown" };
+async function responder(
+  deps: GatewayCommandDeps,
+  input: GatewayCommandInput,
+  memberId: string | null,
+  activeModel?: string,
+) {
+  const { locale, connection } = input;
+  const unavailable = translate(locale, "gateway:commands.unavailable");
+  const row =
+    memberId &&
+    deps.db
+      .select({ handle: agent.handle, filePath: agent.filePath })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      .where(
+        and(
+          eq(member.id, memberId),
+          eq(member.workspaceId, connection.workspaceId),
+        ),
+      )
+      .get();
+  if (!row) return { agent: unavailable, model: activeModel || unavailable };
+  if (activeModel) return { agent: row.handle, model: activeModel };
+  try {
+    const { header } = await readAgentFile(row.filePath);
+    return { agent: row.handle, model: header.model };
+  } catch {
+    deps.logger.warn(
+      { memberId },
+      "Cannot read agent configuration for Gateway command",
+    );
+    return { agent: row.handle, model: unavailable };
   }
 }
 
-function handleOfMember(db: Database, memberId: string): string {
-  return (
-    db
-      .select({ handle: agent.handle })
-      .from(member)
-      .innerJoin(agent, eq(agent.id, member.agentId))
-      .where(eq(member.id, memberId))
-      .get()?.handle ?? ""
-  );
+function helpReply({ locale, connection }: GatewayCommandInput): string {
+  return gatewayCommandNames
+    .map((name) => {
+      const command =
+        connection.network === "slack"
+          ? gatewaySlackCommands[name]
+          : `/${name}`;
+      const usage =
+        name === "agent"
+          ? translate(locale, "gateway:commands.agentUsage")
+          : command;
+      return `${usage} — ${translate(locale, `gateway:commands.descriptions.${name}`)}`;
+    })
+    .join("\n");
 }
 
 function agentMemberOf(
@@ -134,7 +119,7 @@ function newConversation(
   chat: typeof gatewayChat.$inferSelect,
   memberId: string,
   locale: Locale,
-): void {
+): string {
   const total = db
     .select({ id: thread.id })
     .from(thread)
@@ -160,6 +145,7 @@ function newConversation(
       .where(eq(gatewayChat.id, chat.id))
       .run();
   });
+  return threadId;
 }
 
 async function stopReply(
@@ -182,15 +168,14 @@ async function stopReply(
   return translate(locale, "gateway:commands.stopped");
 }
 
-function switchAgent(
-  db: Database,
-  input: {
-    connection: GatewayConnectionRow;
-    chat: typeof gatewayChat.$inferSelect;
-  },
+async function switchAgent(
+  deps: GatewayCommandDeps,
+  input: GatewayCommandInput,
   handle: string,
-  locale: Locale,
-): string {
+): Promise<string> {
+  const { db } = deps;
+  const { locale } = input;
+  if (!handle) return translate(locale, "gateway:commands.agentUsage");
   const found = agentMemberOf(db, input.connection.workspaceId, handle);
   if (!found) {
     return translate(locale, "gateway:commands.agentNotFound", { handle });
@@ -208,19 +193,26 @@ function switchAgent(
       )
       .run();
   });
-  return translate(locale, "gateway:commands.agentSwitched", { handle });
+  return translate(
+    locale,
+    "gateway:commands.agentSwitched",
+    await responder(deps, input, found),
+  );
 }
 
-function statusReply(
+async function statusReply(
   deps: GatewayCommandDeps,
   input: GatewayCommandInput,
-): string {
+): Promise<string> {
   const { db } = deps;
   const { chat, connection, locale } = input;
   const answering = chat.overrideAgentMemberId ?? connection.agentMemberId;
-  const handle = answering ? handleOfMember(db, answering) : "";
   const current = db
-    .select({ status: run.status })
+    .select({
+      status: run.status,
+      model: run.model,
+      memberId: run.agentMemberId,
+    })
     .from(run)
     .where(
       and(
@@ -236,7 +228,12 @@ function statusReply(
       ? current.status
       : "idle";
   return translate(locale, "gateway:commands.status", {
-    agent: handle,
+    ...(await responder(
+      deps,
+      input,
+      current?.memberId ?? answering,
+      current?.model,
+    )),
     state: translate(locale, `gateway:commands.state.${state}`),
     url,
   });
@@ -250,22 +247,25 @@ export async function executeCommand(
   const { db } = deps;
   const { locale, command } = input;
   switch (command.kind) {
-    case "new":
-      newConversation(db, input.chat, input.memberId, locale);
-      return translate(locale, "gateway:commands.newCreated");
+    case "new": {
+      const threadId = newConversation(db, input.chat, input.memberId, locale);
+      return translate(locale, "gateway:commands.newCreated", {
+        ...(await responder(
+          deps,
+          input,
+          input.chat.overrideAgentMemberId ?? input.connection.agentMemberId,
+        )),
+        url: `${deps.origin}/w/${input.connection.workspaceId}/t/${threadId}`,
+      });
+    }
     case "stop":
       return stopReply(deps, input.chat, locale);
     case "agent":
-      return switchAgent(db, input, command.handle, locale);
+      return switchAgent(deps, input, command.handle);
     case "status":
       return statusReply(deps, input);
     case "help":
-      return translate(
-        locale,
-        input.connection.network === "slack"
-          ? "gateway:commands.helpSlack"
-          : "gateway:commands.help",
-      );
+      return helpReply(input);
     default:
       return translate(locale, "gateway:commands.unknownCommand");
   }

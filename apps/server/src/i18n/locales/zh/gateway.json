@@ -19,28 +19,28 @@
     "alreadyLinked": "此账号已关联到该工作区的一名成员。"
   },
   "commands": {
-    "newCreated": "已打开新对话。请在这里写下一条消息。",
+    "newCreated": "与 {{agent}} 的新对话\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
     "stopped": "我已停止当前回复。",
-    "nothingRunning": "当前没有正在运行的任务：无需停止。",
-    "agentSwitched": "从现在起，此对话将由 {{handle}} 回复。",
+    "nothingRunning": "此对话中没有正在进行的回复。",
+    "agentSwitched": "下一条消息将由 {{agent}} 回复。\n模型：{{model}}",
     "agentNotFound": "在此工作区中找不到名为“{{handle}}”的智能体。请用 /agent 加上有效的标识。",
-    "status": "{{agent}} · {{state}} · {{url}}",
+    "status": "{{agent}} · {{state}}\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
     "state": {
-      "idle": "空闲",
+      "idle": "就绪",
       "running": "正在回复",
       "waiting": "等待你的回复"
     },
     "unknownCommand": "未知命令。发送 /help 查看可用命令。",
-    "help": "命令：/new（新对话）、/stop（停止回复）、/agent <标识>（切换智能体）、/status（正在做什么）。",
-    "helpSlack": "命令：/new（新对话）、/stop（停止回复）、/agent <标识>（切换智能体）、/felis-status（正在做什么）。",
     "descriptions": {
       "new": "新对话",
       "stop": "停止当前回复",
       "agent": "切换智能体",
       "agentHandle": "智能体标识",
-      "status": "智能体正在做什么",
+      "status": "查看智能体、模型和当前状态",
       "help": "查看可用命令"
-    }
+    },
+    "unavailable": "不可用",
+    "agentUsage": "/agent <标识>"
   },
   "approval": {
     "prompt": "智能体请求你的批准：\n{{summary}}",

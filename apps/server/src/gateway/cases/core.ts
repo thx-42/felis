@@ -9,7 +9,6 @@ import {
   thread,
 } from "../../db/schema.ts";
 import {
-  addRun,
   addTelegram,
   createScene,
   fr,
@@ -18,7 +17,6 @@ import {
   pair,
   send,
   startedChat,
-  testOrigin,
 } from "../testing.ts";
 
 export async function defaultDenyCase(): Promise<void> {
@@ -164,46 +162,6 @@ export async function groupPoliciesCase(): Promise<void> {
   expect(rooms).toHaveLength(2);
 }
 
-export async function commandsInfoCase(): Promise<void> {
-  const s = await createScene();
-  const { connection, chat } = await startedChat(s);
-  expect(s.calls.respond).toHaveLength(1);
-  s.fake.sent.length = 0;
-  await send(s, connection.id, { bodyText: "/help" });
-  expect(lastSent(s)).toBe(fr("gateway:commands.help"));
-  await send(s, connection.id, { bodyText: "/status" });
-  const url = `${testOrigin}/w/${s.ids.ws}/t/${chat.threadId}`;
-  expect(lastSent(s)).toBe(
-    fr("gateway:commands.status", {
-      agent: "moka",
-      state: fr("gateway:commands.state.idle"),
-      url,
-    }),
-  );
-  await send(s, connection.id, { bodyText: "/agent nox" });
-  expect(lastSent(s)).toBe(
-    fr("gateway:commands.agentSwitched", { handle: "nox" }),
-  );
-  const switched = s.db
-    .select()
-    .from(gatewayChat)
-    .where(eq(gatewayChat.id, chat.id))
-    .get();
-  expect(switched?.overrideAgentMemberId).toBe(s.ids.noxMemberId);
-  const principal = s.db
-    .select()
-    .from(channel)
-    .where(eq(channel.id, chat.channelId))
-    .get()?.principalAgentMemberId;
-  expect(principal).toBe(s.ids.mokaMemberId);
-  await send(s, connection.id, { bodyText: "/agent ghost" });
-  expect(lastSent(s)).toBe(
-    fr("gateway:commands.agentNotFound", { handle: "ghost" }),
-  );
-  await send(s, connection.id, { bodyText: "/stop" });
-  expect(lastSent(s)).toBe(fr("gateway:commands.nothingRunning"));
-}
-
 export async function dmSessionCase(): Promise<void> {
   const s = await createScene();
   const { connection, chat } = await startedChat(s);
@@ -261,22 +219,4 @@ export async function dmSessionCase(): Promise<void> {
     isMain: false,
     title: "Famille",
   });
-}
-
-export async function commandsThreadCase(): Promise<void> {
-  const s = await createScene();
-  const { connection, chat } = await startedChat(s);
-  await send(s, connection.id, { bodyText: "/new" });
-  expect(lastSent(s)).toBe(fr("gateway:commands.newCreated"));
-  const moved = s.db
-    .select()
-    .from(gatewayChat)
-    .where(eq(gatewayChat.id, chat.id))
-    .get();
-  expect(moved?.threadId).not.toBe(chat.threadId);
-  if (!moved) throw new Error("chat missing");
-  addRun(s, { id: "r-stop", threadId: moved.threadId });
-  await send(s, connection.id, { bodyText: "/stop" });
-  expect(lastSent(s)).toBe(fr("gateway:commands.stopped"));
-  expect(s.calls.stopped).toEqual([moved.threadId]);
 }

@@ -19,28 +19,28 @@
     "alreadyLinked": "Esta cuenta ya está vinculada a un miembro de este workspace."
   },
   "commands": {
-    "newCreated": "Nueva conversación abierta. Escribe tu próximo mensaje aquí.",
+    "newCreated": "Nueva conversación con {{agent}}\nModelo: {{model}}\n\nAbrir en felis\n{{url}}",
     "stopped": "He detenido la respuesta en curso.",
-    "nothingRunning": "Ahora mismo no hay nada en marcha: no hay nada que detener.",
-    "agentSwitched": "{{handle}} responderá en esta conversación a partir de ahora.",
+    "nothingRunning": "No hay ninguna respuesta en curso en este hilo.",
+    "agentSwitched": "{{agent}} responderá a tu próximo mensaje.\nModelo: {{model}}",
     "agentNotFound": "No encuentro ningún agente llamado «{{handle}}» en este workspace. Usa /agent con un identificador válido.",
-    "status": "{{agent}} · {{state}} · {{url}}",
+    "status": "{{agent}} · {{state}}\nModelo: {{model}}\n\nAbrir en felis\n{{url}}",
     "state": {
-      "idle": "inactivo",
+      "idle": "listo para responder",
       "running": "respondiendo",
       "waiting": "espera tu respuesta"
     },
     "unknownCommand": "Comando desconocido. Envía /help para ver los comandos disponibles.",
-    "help": "Comandos: /new (nueva conversación), /stop (detener la respuesta), /agent <identificador> (cambiar de agente), /status (qué está haciendo).",
-    "helpSlack": "Comandos: /new (nueva conversación), /stop (detener la respuesta), /agent <identificador> (cambiar de agente), /felis-status (qué está haciendo).",
     "descriptions": {
       "new": "Nueva conversación",
       "stop": "Detener la respuesta en curso",
       "agent": "Cambiar de agente",
       "agentHandle": "Identificador del agente",
-      "status": "Qué está haciendo el agente",
+      "status": "Ver agente, modelo y actividad",
       "help": "Ver los comandos disponibles"
-    }
+    },
+    "unavailable": "no disponible",
+    "agentUsage": "/agent <identificador>"
   },
   "approval": {
     "prompt": "El agente pide tu aprobación:\n{{summary}}",

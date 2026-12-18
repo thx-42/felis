@@ -4191,3 +4191,10 @@ appairage par code, commandes slash, boutons d’accord natifs.
 - **Limites de la ligne partagée** : la personne doit écrire la première au numéro fourni par
   Photon, et seules les conversations directes sont possibles sur cette ligne. Aucun nom
   d'application n'est configurable dans le SDK à ce jour : rien n'imite un client officiel.
+
+## D-287 — Modèle affiché par les commandes Gateway
+
+Pendant une réponse, `/status` affiche l’agent et le modèle enregistrés au démarrage du run.
+Au repos, comme pour `/new` et `/agent`, il lit le modèle configuré pour le prochain message.
+Si le fichier est illisible, la commande confirme quand même le changement et signale que le
+modèle est indisponible. L’aide reprend les descriptions des commandes natives.

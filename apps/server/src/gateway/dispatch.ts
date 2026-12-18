@@ -6,17 +6,14 @@ import type { Database } from "../db/database.ts";
 import { agent, gatewayChat, member, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import {
-  executeCommand,
-  parseApprovalReply,
-  parseCommand,
-} from "./commands.ts";
+import { executeCommand } from "./commands.ts";
 import {
   ensureGatewayChat,
   rememberInbound,
   syncRespondingAgent,
 } from "./conversation.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
+import { parseApprovalReply, parseCommand } from "./parse-command.ts";
 import type { ProgressState } from "./progress.ts";
 import { sendTo, sendToChat } from "./send.ts";
 import type {
@@ -217,17 +214,14 @@ export async function handleInbound(
   }
   const command = parseCommand(msg.bodyText);
   if (command) {
-    const reply = await executeCommand(
-      { db: deps.db, runs: deps.runs, origin: deps.origin },
-      {
-        connection,
-        chat,
-        locale,
-        memberId: linked.memberId,
-        userId: linked.userId,
-        command,
-      },
-    );
+    const reply = await executeCommand(deps, {
+      connection,
+      chat,
+      locale,
+      memberId: linked.memberId,
+      userId: linked.userId,
+      command,
+    });
     await sendToChat(adapter, chat, reply);
     return;
   }

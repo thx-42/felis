@@ -1,8 +1,7 @@
 import { afterEach, test } from "vitest";
 import { betaLimitSecretsCase, betaVisibilityCase } from "./cases/beta.ts";
+import { commandsInfoCase, commandsThreadCase } from "./cases/commands.ts";
 import {
-  commandsInfoCase,
-  commandsThreadCase,
   defaultDenyCase,
   dmSessionCase,
   groupPoliciesCase,
