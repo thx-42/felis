@@ -1,0 +1,75 @@
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+
+function invoke(...args: string[]) {
+  return spawnSync("python3", ["-I", "install.py", ...args], {
+    encoding: "utf8",
+    env: { ...process.env, FELIS_TAG: "unexpected" },
+  });
+}
+
+test("plans a private stable install without writing or pulling", () => {
+  const parent = mkdtempSync(join(tmpdir(), "felis-install-"));
+  try {
+    const dir = join(parent, "new");
+    const result = invoke("--directory", dir);
+    expect(result.status).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      status: "plan",
+      settings: {
+        FELIS_TAG: "latest",
+        FELIS_ORIGIN: "http://localhost:8787",
+        FELIS_TRUST_PROXY: "none",
+      },
+    });
+    expect(existsSync(dir)).toBe(false);
+  } finally {
+    rmSync(parent, { recursive: true, force: true });
+  }
+});
+
+test("supports a pinned release and a nightly behind HTTPS", () => {
+  expect(invoke("--version", "1.2.3").stdout).toContain('"1.2.3"');
+  const result = invoke(
+    "--channel",
+    "nightly",
+    "--origin",
+    "https://chat.example.org",
+    "--trust-proxy",
+    "x-forwarded-for:1",
+  );
+  expect(JSON.parse(result.stdout).settings).toEqual({
+    FELIS_TAG: "nightly",
+    FELIS_ORIGIN: "https://chat.example.org",
+    FELIS_TRUST_PROXY: "x-forwarded-for:1",
+  });
+});
+
+test.each([
+  ["--origin", "https://secret@example.org"],
+  ["--origin", "https://example.org\nFELIS_OWNER=secret"],
+  ["--origin", "https://example.org:65536"],
+  ["--origin", "http://example.org"],
+  ["--trust-proxy", "x-forwarded-for:0"],
+  ["--version", "1.2.3", "--channel", "nightly"],
+  ["--version", "${secret}"],
+  ["--api-key", "secret"],
+  ["--app", "secret"],
+])("rejects unsafe arguments before contacting Docker (%s)", (...args) => {
+  const result = invoke(...args);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toBe("");
+  expect(result.stdout).toMatch(/"code": "invalid_/);
+  expect(result.stdout).not.toContain("secret");
+});
+
+test("pins the exact published Compose configuration", () => {
+  const digest = createHash("sha256")
+    .update(readFileSync("compose.yaml"))
+    .digest("hex");
+  expect(readFileSync("install.py", "utf8")).toContain(`SHA256 = "${digest}"`);
+});
