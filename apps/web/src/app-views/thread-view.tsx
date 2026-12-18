@@ -8,6 +8,7 @@ import { Conversation } from "../chat/conversation.tsx";
 import type { ThreadRights } from "../chat/message-actions.tsx";
 import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { useDms } from "../dms/queries.ts";
+import type { LibraryScope } from "../library/queries.ts";
 import { useSessions } from "../sessions/queries.ts";
 import { SessionRecap } from "../sessions/session-actions.tsx";
 import { nameableIn, presentIn, roomOf, roomRights } from "./present.ts";
@@ -17,6 +18,14 @@ import { ThreadActions } from "./thread-actions.tsx";
 import { BackLink, heading } from "./thread-heading.tsx";
 
 type ScreenAgent = { id: string; name: string };
+
+/** A personal agent's private conversation reads its own library. */
+function noteScopeOf(
+  agent: { id: string; personal?: boolean | undefined } | undefined,
+  workspaceId: string,
+): LibraryScope {
+  return agent?.personal ? { kind: "agent", id: agent.id } : workspaceId;
+}
 
 /**
  * `screen`: the agent whose screen opens with the thread; `artifact`: the
@@ -65,6 +74,7 @@ function AgentConversation({
   temporary: boolean;
   lead?: ReactNode;
   actions?: ReactNode;
+  noteScope?: LibraryScope | undefined;
 }) {
   const navigate = useNavigate();
   const open = agents.find((agent) => agent.id === screen);
@@ -216,6 +226,7 @@ export function ThreadView({
   const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
   const summary = useSummaryOf(workspaceId, channelId, threadId);
+  const noteScope = noteScopeOf(dmAgent, workspaceId);
 
   if (loaded && room === undefined && dm === undefined) {
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
@@ -244,6 +255,7 @@ export function ThreadView({
           workspaceId={workspaceId}
           threadId={threadId}
           title={title}
+          noteScope={noteScope}
           to={
             room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title)
           }

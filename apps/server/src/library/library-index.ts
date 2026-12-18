@@ -8,6 +8,8 @@ import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
+  type LibraryTarget,
+  libraryKey,
   listNoteFiles,
   type NoteFile,
   readNoteBody,
@@ -55,19 +57,25 @@ function createTables(db: Database): void {
       DELETE FROM library_fts WHERE workspace_id = OLD.id;
       DELETE FROM library_file WHERE workspace_id = OLD.id;
     END;
+    CREATE TRIGGER IF NOT EXISTS library_agent_cleanup
+    AFTER DELETE ON agent
+    BEGIN
+      DELETE FROM library_fts WHERE workspace_id = 'agent:' || OLD.id;
+      DELETE FROM library_file WHERE workspace_id = 'agent:' || OLD.id;
+    END;
   `);
 }
 
 async function readChangedNotes(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   files: NoteFile[],
 ): Promise<IndexedNote[]> {
   return Promise.all(
     files.map(async (file) => ({
       ...file,
       title: titleOf(file.path),
-      body: await readNoteBody(dataDir, workspaceId, file.path),
+      body: await readNoteBody(dataDir, target, file.path),
     })),
   );
 }
@@ -108,18 +116,19 @@ function syncCache(
 async function synchronizeLocked(
   db: Database,
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
 ): Promise<void> {
   createTables(db);
+  const scope = libraryKey(target);
   const sqlite = sqliteOf(db);
   const cached = cachedRowSchema
     .array()
     .parse(
       sqlite
         .prepare("SELECT path, mtime FROM library_file WHERE workspace_id = ?")
-        .all(workspaceId),
+        .all(scope),
     );
-  const files = await listNoteFiles(dataDir, workspaceId);
+  const files = await listNoteFiles(dataDir, target);
   const current = new Map(files.map((file) => [file.path, file.mtimeMs]));
   const known = new Map(cached.map((row) => [row.path, row.mtime]));
   const changed = files.filter((file) => known.get(file.path) !== file.mtimeMs);
@@ -127,17 +136,17 @@ async function synchronizeLocked(
     .map((row) => row.path)
     .filter((path) => !current.has(path));
   if (changed.length === 0 && removed.length === 0) return;
-  const indexed = await readChangedNotes(dataDir, workspaceId, changed);
-  syncCache(db, workspaceId, removed, indexed);
+  const indexed = await readChangedNotes(dataDir, target, changed);
+  syncCache(db, scope, removed, indexed);
 }
 
 function synchronize(
   db: Database,
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
 ): Promise<void> {
-  return changingLibrary(dataDir, workspaceId, () =>
-    synchronizeLocked(db, dataDir, workspaceId),
+  return changingLibrary(dataDir, target, () =>
+    synchronizeLocked(db, dataDir, target),
   );
 }
 
@@ -154,13 +163,14 @@ function matchExpression(terms: string[], joiner: "AND" | "OR"): string {
 export async function searchNotes(
   db: Database,
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   query: string,
   limit = 20,
 ): Promise<LibrarySearchHit[]> {
   const size = Math.max(0, Math.trunc(limit));
   if (size === 0) return [];
-  await synchronize(db, dataDir, workspaceId);
+  const scope = libraryKey(target);
+  await synchronize(db, dataDir, target);
   const terms = queryTerms(query);
   if (terms.length === 0) return [];
   const stmt = sqliteOf(db).prepare(
@@ -170,9 +180,9 @@ export async function searchNotes(
      ORDER BY rank
      LIMIT ?`,
   );
-  let rows = stmt.all(matchExpression(terms, "AND"), workspaceId, size);
+  let rows = stmt.all(matchExpression(terms, "AND"), scope, size);
   if (rows.length === 0 && terms.length > 1) {
-    rows = stmt.all(matchExpression(terms, "OR"), workspaceId, size);
+    rows = stmt.all(matchExpression(terms, "OR"), scope, size);
   }
   return hitRowSchema.array().parse(rows);
 }

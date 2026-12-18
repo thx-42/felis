@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import type { LibraryScope } from "../library/queries.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { useProjects } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
@@ -163,6 +164,7 @@ function ConversationBody({
   headless = false,
   composerTools,
   onNewSession,
+  noteScope,
 }: {
   workspaceId: string;
   threadId: string;
@@ -195,12 +197,14 @@ function ConversationBody({
   composerTools?: ReactNode;
   /** `/new` opens this instead of a thread, as in a code session (D-184). */
   onNewSession?: () => Promise<void>;
+  /** A personal agent's private conversation reads its own library. */
+  noteScope?: LibraryScope | undefined;
 }) {
   const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
   // Files are not offered during an agent's birth.
   const upload = useUploadFile(workspaceId, threadId);
-  const { files, source } = useSuggestSource(workspaceId, present);
+  const { files, source } = useSuggestSource(workspaceId, present, noteScope);
   const state = thread.state;
   const opening = useOpeningFor(workspaceId, threadId, {
     skippable,

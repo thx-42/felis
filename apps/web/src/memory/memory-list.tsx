@@ -10,7 +10,7 @@ import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { MemoryEntry } from "./memory-entry.tsx";
 import { MemoryForm } from "./memory-form.tsx";
-import { useMemories, useSaveMemory } from "./queries.ts";
+import { memoryTarget, useMemories, useSaveMemory } from "./queries.ts";
 
 function TypeFilter({
   filter,
@@ -51,15 +51,19 @@ export function MemoryList({
   owner,
   title,
   members,
+  agentId,
 }: {
   workspaceId: string;
   owner: string | null;
   title: string;
   members: readonly SidebarMember[];
+  /** A personal agent: its portable memory, workspaceId being its home. */
+  agentId?: string | undefined;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
-  const memories = useMemories(workspaceId, owner);
-  const save = useSaveMemory(workspaceId);
+  const target = memoryTarget(agentId, workspaceId, owner);
+  const memories = useMemories(target);
+  const save = useSaveMemory(target);
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState<MemoryType | "">("");
   const data = memories.data;
@@ -100,7 +104,7 @@ export function MemoryList({
       <TypeFilter filter={filter} onChange={setFilter} />
       {adding ? (
         <MemoryForm
-          ownerMemberId={owner}
+          ownerMemberId={agentId === undefined ? owner : null}
           saving={save.isPending}
           onCancel={() => setAdding(false)}
           onSave={(input) =>
@@ -127,6 +131,7 @@ export function MemoryList({
             <MemoryEntry
               key={entry.id}
               workspaceId={workspaceId}
+              agentId={agentId}
               entry={entry}
               members={members}
             />

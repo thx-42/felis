@@ -1,15 +1,17 @@
+import { type LibraryTarget, libraryKey } from "./note-file.ts";
+
 const tails = new Map<string, Promise<unknown>>();
 
 /**
- * One change at a time in a workspace's library: what reads a note and then
- * writes it sees nothing move in between.
+ * One change at a time in one library (workspace or personal agent): what
+ * reads a note and then writes it sees nothing move in between.
  */
 export function changingLibrary<T>(
   dataDir: string,
-  workspaceId: string,
+  target: LibraryTarget,
   change: () => Promise<T>,
 ): Promise<T> {
-  const key = `${dataDir}\0${workspaceId}`;
+  const key = `${dataDir}\0${libraryKey(target)}`;
   const done = (tails.get(key) ?? Promise.resolve()).then(change);
   const tail = done
     .then(
