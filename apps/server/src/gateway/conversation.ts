@@ -54,14 +54,6 @@ function dmChannelOf(
     .get();
 }
 
-function threadCount(db: Db, channelId: string): number {
-  return db
-    .select({ id: thread.id })
-    .from(thread)
-    .where(eq(thread.channelId, channelId))
-    .all().length;
-}
-
 function dmPlace(
   db: Db,
   connection: GatewayConnectionRow,
@@ -77,27 +69,8 @@ function dmPlace(
     agentMemberId,
     linked.memberId,
   );
+  const title = msg.externalChatTitle?.trim() || connection.name;
   if (existing) {
-    const main = db
-      .select({ id: thread.id })
-      .from(thread)
-      .where(and(eq(thread.channelId, existing.id), eq(thread.isMain, true)))
-      .get();
-    const taken = main
-      ? db
-          .select({ id: gatewayChat.id })
-          .from(gatewayChat)
-          .where(eq(gatewayChat.threadId, main.id))
-          .get()
-      : undefined;
-    if (main && !taken) {
-      return { channelId: existing.id, threadId: main.id };
-    }
-    const title =
-      msg.externalChatTitle?.trim() ||
-      translate(locale, "chat:threads.newThreadTitle", {
-        number: threadCount(db, existing.id) + 1,
-      });
     return {
       channelId: existing.id,
       threadId: insertThread(db, {
@@ -119,12 +92,19 @@ function dmPlace(
       dmMemberId: linked.memberId,
     })
     .run();
+  insertThread(db, {
+    channelId,
+    title: translate(locale, "chat:threads.dmTitle"),
+    isMain: true,
+    memberId: linked.memberId,
+    now,
+  });
   return {
     channelId,
     threadId: insertThread(db, {
       channelId,
-      title: translate(locale, "chat:threads.dmTitle"),
-      isMain: true,
+      title,
+      isMain: false,
       memberId: linked.memberId,
       now,
     }),

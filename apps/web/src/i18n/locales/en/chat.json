@@ -455,7 +455,8 @@
       "dm": "Private messages"
     },
     "current": "open",
-    "more": "Conversation actions"
+    "more": "Conversation actions",
+    "origin": "From {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "New agent: {{name}}",

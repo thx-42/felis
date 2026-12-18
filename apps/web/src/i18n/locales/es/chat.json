@@ -458,7 +458,8 @@
       "dm": "Mensajes privados"
     },
     "current": "abierta",
-    "more": "Acciones de la conversación"
+    "more": "Acciones de la conversación",
+    "origin": "Desde {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "Nuevo agente: {{name}}",

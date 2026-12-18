@@ -4,6 +4,7 @@ import {
   commandsInfoCase,
   commandsThreadCase,
   defaultDenyCase,
+  dmSessionCase,
   groupPoliciesCase,
   pairingCodeCase,
   pairingInboundCase,
@@ -27,6 +28,10 @@ test("pairing codes are hashed, single-use, and expire", pairingCodeCase);
 test("pairing in felis links the account and confirms", pairingInboundCase);
 test("group policies allow mentions, all messages, or none", groupPoliciesCase);
 test("slash commands report status, switch agents, and help", commandsInfoCase);
+test(
+  "a private message opens its own session, not the main conversation",
+  dmSessionCase,
+);
 test(
   "slash commands open a new thread and stop a waiting run",
   commandsThreadCase,

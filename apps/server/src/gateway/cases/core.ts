@@ -1,10 +1,12 @@
-import { eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { expect } from "vitest";
 import {
   channel,
   gatewayChat,
   gatewayLink,
   gatewayPairing,
+  message as messageRow,
+  thread,
 } from "../../db/schema.ts";
 import {
   addRun,
@@ -200,6 +202,65 @@ export async function commandsInfoCase(): Promise<void> {
   );
   await send(s, connection.id, { bodyText: "/stop" });
   expect(lastSent(s)).toBe(fr("gateway:commands.nothingRunning"));
+}
+
+export async function dmSessionCase(): Promise<void> {
+  const s = await createScene();
+  const { connection, chat } = await startedChat(s);
+  const threadRow = (id: string) =>
+    s.db.select().from(thread).where(eq(thread.id, id)).get();
+  expect(threadRow(chat.threadId)).toMatchObject({
+    isMain: false,
+    title: "Maison",
+  });
+  const main = s.db
+    .select()
+    .from(thread)
+    .where(and(eq(thread.channelId, chat.channelId), eq(thread.isMain, true)))
+    .get();
+  expect(main?.id).not.toBe(chat.threadId);
+  expect(
+    s.db
+      .select()
+      .from(messageRow)
+      .where(eq(messageRow.threadId, main?.id ?? ""))
+      .all(),
+  ).toEqual([]);
+  await send(s, connection.id, { bodyText: "Encore" });
+  const again = s.db
+    .select()
+    .from(gatewayChat)
+    .where(eq(gatewayChat.id, chat.id))
+    .get();
+  expect(again?.threadId).toBe(chat.threadId);
+  expect(
+    s.db
+      .select({ body: messageRow.bodyMd })
+      .from(messageRow)
+      .where(eq(messageRow.threadId, chat.threadId))
+      .all()
+      .map((row) => row.body),
+  ).toEqual(["Bonjour", "Encore"]);
+  await send(s, connection.id, {
+    externalChatId: "chat-2",
+    externalChatTitle: "Famille",
+    bodyText: "Salut",
+  });
+  const other = s.db
+    .select()
+    .from(gatewayChat)
+    .where(
+      and(
+        eq(gatewayChat.connectionId, connection.id),
+        eq(gatewayChat.externalChatId, "chat-2"),
+      ),
+    )
+    .get();
+  expect(other?.threadId).not.toBe(chat.threadId);
+  expect(threadRow(other?.threadId ?? "")).toMatchObject({
+    isMain: false,
+    title: "Famille",
+  });
 }
 
 export async function commandsThreadCase(): Promise<void> {

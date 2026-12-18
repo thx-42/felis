@@ -455,7 +455,8 @@
       "dm": "プライベートメッセージ"
     },
     "current": "表示中",
-    "more": "会話の操作"
+    "more": "会話の操作",
+    "origin": "{{network}} から · {{name}}"
   },
   "agentCard": {
     "title": "新しいエージェント：{{name}}",
