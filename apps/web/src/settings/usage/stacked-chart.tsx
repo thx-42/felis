@@ -41,7 +41,21 @@ function stacked(series: Series[]): number[][] {
   });
 }
 
-function makePlot(width: number, height: number, count: number, max: number) {
+/**
+ * The day under the pointer, from its distance to the plotting area's left
+ * edge (the hover area already starts at `plot.left`).
+ */
+export function dayAt(plot: Plot, last: number, fromLeft: number): number {
+  const share = fromLeft / (plot.x(last) - plot.left || 1);
+  return Math.max(0, Math.min(last, Math.round(share * last)));
+}
+
+export function makePlot(
+  width: number,
+  height: number,
+  count: number,
+  max: number,
+) {
   const span = Math.max(1, count - 1);
   return {
     width,
@@ -198,11 +212,6 @@ function ChartLines({
   const marks = [
     ...new Set([0, Math.round(last / 3), Math.round((2 * last) / 3), last]),
   ];
-  const pick = (clientX: number, rect: DOMRect) => {
-    const f =
-      (clientX - rect.left - plot.left) / (plot.x(last) - plot.left || 1);
-    onHover(Math.max(0, Math.min(last, Math.round(f * last))));
-  };
   return (
     <svg
       role="img"
@@ -246,9 +255,10 @@ function ChartLines({
         width={Math.max(0, plot.width - plot.left)}
         height={Math.max(0, plot.height - plot.bottom)}
         fill="transparent"
-        onPointerMove={(event) =>
-          pick(event.clientX, event.currentTarget.getBoundingClientRect())
-        }
+        onPointerMove={(event) => {
+          const area = event.currentTarget.getBoundingClientRect();
+          onHover(dayAt(plot, last, event.clientX - area.left));
+        }}
         onPointerLeave={() => onHover(null)}
       />
     </svg>
