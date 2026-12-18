@@ -107,7 +107,18 @@ ailleurs.
 
 ### Sur un serveur
 
-Prérequis : Docker avec Compose.
+**Serveur Linux vierge** · Docker Engine avec Compose, Python 3.9+, curl et sha256sum.
+Confiez cette ligne à un agent de confiance. L’accès Docker donne le contrôle du serveur.
+Par défaut, felis reste en accès local dans `~/felis`. Remplacez `--apply` par `--check`
+pour vérifier les prérequis, ou `stable` par `nightly` pour la version de développement.
+
+```sh
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/da19c7f6a51a8f327794ecbda64538d859ac1da0/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --apply)
+```
+
+Au résultat `owner_setup_required`, [ouvrez le tunnel SSH et créez le compte](../installation.md#créer-le-premier-compte-soi-même)
+dans un terminal privé. Gardez le lien à usage unique hors de la conversation avec l’agent.
+Le [guide serveur](../installation.md) détaille les ressources, le domaine HTTPS et la reprise.
 
 #### Avec les images publiées (recommandé)
 
@@ -124,7 +135,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Ouvrez <http://localhost:8787> : l'écran d'installation crée votre compte avec un mot de passe. Ajoutez une passkey en second facteur plus tard, dans Réglages › Sécurité.
+Utilisez le lien privé décrit ci-dessus pour créer votre compte. Ajoutez une passkey en second facteur plus tard, dans Réglages › Sécurité.
 
 | Variable              | Rôle                                                          | Défaut                  |
 | --------------------- | ------------------------------------------------------------- | ----------------------- |

@@ -117,7 +117,21 @@ itself. It can also connect to an instance hosted elsewhere.
 
 ### On a server
 
-Prerequisite: Docker with Compose.
+**Fresh Linux server** · Docker Engine + Compose, Python 3.9+, curl and sha256sum.
+Give this line to a trusted agent with local Docker access. It installs stable in `~/felis`
+on loopback only. Replace `--apply` with `--check` for preflight, or `stable` with `nightly`
+for development builds. Docker access gives control of the host.
+
+```sh
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/da19c7f6a51a8f327794ecbda64538d859ac1da0/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --apply)
+```
+
+[Server sizing, SSH, HTTPS and recovery (French)](docs/installation.md).
+When you see `owner_setup_required`, use a private terminal on the server to run
+`cd ~/felis && docker compose logs --no-log-prefix felis | grep 'Setup link' | tail -1`.
+Keep the link out of agent chats. For remote access run
+`ssh -N -L 127.0.0.1:8787:127.0.0.1:8787 user@server` on your computer, then open
+the single-use link within 24 hours and create your administrator account.
 
 #### With the published images (recommended)
 
@@ -134,7 +148,7 @@ curl -fsSLO https://raw.githubusercontent.com/thx-42/felis/main/compose.yaml
 docker compose up -d
 ```
 
-Open <http://localhost:8787>: the setup screen creates your account with a password. Add a passkey as a second factor later, in Settings › Security.
+Use the private setup link described above to create your account. Add a passkey as a second factor later, in Settings › Security.
 
 | Variable            | Purpose                                       | Default                 |
 | ------------------- | --------------------------------------------- | ----------------------- |

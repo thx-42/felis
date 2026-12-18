@@ -56,7 +56,7 @@ test.each([
   ["--origin", "http://example.org"],
   ["--trust-proxy", "x-forwarded-for:0"],
   ["--version", "1.2.3", "--channel", "nightly"],
-  ["--version", "${secret}"],
+  ["--version", "$secret"],
   ["--api-key", "secret"],
   ["--app", "secret"],
 ])("rejects unsafe arguments before contacting Docker (%s)", (...args) => {
@@ -72,4 +72,18 @@ test("pins the exact published Compose configuration", () => {
     .update(readFileSync("compose.yaml"))
     .digest("hex");
   expect(readFileSync("install.py", "utf8")).toContain(`SHA256 = "${digest}"`);
+});
+
+test("both quick starts verify the installer before applying it", () => {
+  const digest = createHash("sha256")
+    .update(readFileSync("install.py"))
+    .digest("hex");
+  for (const path of ["README.md", "docs/readme/README.fr.md"]) {
+    const line = readFileSync(path, "utf8")
+      .split("\n")
+      .find((value) => value.startsWith("(f=$(mktemp)"));
+    expect(line).toContain(
+      `echo "${digest}  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --apply`,
+    );
+  }
 });
