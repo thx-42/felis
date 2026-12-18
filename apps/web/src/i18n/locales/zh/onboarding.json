@@ -1,6 +1,12 @@
 {
   "layout": {
-    "step": "第 {{step}} 步，共 4 步"
+    "step": "第 {{step}} 步，共 4 步",
+    "steps": {
+      "account": "账户",
+      "provider": "服务商",
+      "agent": "智能体",
+      "workspace": "工作区"
+    }
   },
   "workspace": {
     "localeLabel": "语言",
@@ -99,8 +105,11 @@
       "waiting": "等待下方的验证码",
       "disconnected": "未连接",
       "models_one": "{{count}} 个模型",
-      "models_other": "{{count}} 个模型"
-    }
+      "models_other": "{{count}} 个模型",
+      "ready": "就绪"
+    },
+    "linkedHint": "你的服务商已连接，之后可以再添加其他服务商。",
+    "addAnother": "添加其他服务商"
   },
   "form": {
     "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",

@@ -27,7 +27,13 @@ export function TodayLink() {
   );
 }
 
-function Updates({ entries }: { entries: News }) {
+function Updates({
+  entries,
+  history = false,
+}: {
+  entries: News;
+  history?: boolean;
+}) {
   const { t } = useTranslation("dms");
   const spaces = useMe().data?.workspaces;
   return entries.map((item) => (
@@ -53,7 +59,8 @@ function Updates({ entries }: { entries: News }) {
         </p>
       </div>
       <time className="num text-xs text-ink-3" dateTime={item.at}>
-        {new Date(item.at).toLocaleTimeString([], {
+        {new Date(item.at).toLocaleString([], {
+          ...(history && { day: "numeric", month: "short" }),
           hour: "2-digit",
           minute: "2-digit",
         })}
@@ -116,6 +123,17 @@ function Pending({ panel }: { panel: Panel }) {
   );
 }
 
+// Activity arrives newest first. Keep the full sequence in History.
+function newest(entries: News, key: (entry: News[number]) => string) {
+  const seen = new Set<string>();
+  return entries.filter((entry) => {
+    const id = key(entry);
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}
+
 export function Today() {
   const { t } = useTranslation(["dms", "panel", "common", "shell"]);
   const [history, setHistory] = useState(false);
@@ -127,15 +145,14 @@ export function Today() {
   });
   const day = new Date().setHours(0, 0, 0, 0);
   const entries = news.data?.filter((item) => Date.parse(item.at) >= day) ?? [];
-  const replies = entries.filter((item) => item.direct);
-  const agents = entries.filter((item) => item.author.kind === "agent");
-  const latest = [
-    ...new Map(
-      agents
-        .reverse()
-        .map((item) => [item.author.agentId ?? item.author.id, item]),
-    ).values(),
-  ].sort((a, b) => b.at.localeCompare(a.at));
+  const replies = newest(
+    entries.filter((item) => item.direct),
+    (item) => item.threadId,
+  );
+  const latest = newest(
+    entries.filter((item) => !item.direct && item.author.kind === "agent"),
+    (item) => item.author.agentId ?? item.author.id,
+  );
   return (
     <section className="mx-auto w-full max-w-3xl px-3 py-5 md:px-8 md:py-10">
       <div className="flex items-center justify-between px-2">
@@ -165,7 +182,7 @@ export function Today() {
         <p className={heading}>{t("common:loading")}</p>
       ) : history ? (
         news.data.length ? (
-          <Updates entries={news.data} />
+          <Updates entries={news.data} history />
         ) : (
           <p className={heading}>{t("panel:calm")}</p>
         )
@@ -184,7 +201,8 @@ export function Today() {
               <Updates entries={latest} />
             </>
           )}
-          {!entries.length &&
+          {!replies.length &&
+            !latest.length &&
             !panel.data.needs.length &&
             !panel.data.working.length && (
               <p className={heading}>{t("panel:calm")}</p>

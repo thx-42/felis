@@ -84,7 +84,9 @@
   },
   "power": {
     "start": "Iniciar",
-    "stop": "Detener"
+    "stop": "Detener",
+    "offTitle": "El proyecto duerme",
+    "offText": "Enciéndelo para ver el procesador, la memoria y el disco en directo. Una nueva sesión también lo enciende."
   },
   "menu": {
     "label": "Acciones del proyecto",
@@ -456,6 +458,24 @@
       "upload": "Imagen o archivo…",
       "recent": "Modificados recientemente",
       "remove": "Quitar {{name}}"
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "empty": "ninguna por ahora"
+    },
+    "starters": {
+      "bug": {
+        "title": "Corregir un error",
+        "text": "Descríbelo, el agente busca y prueba"
+      },
+      "feature": {
+        "title": "Añadir una funcionalidad",
+        "text": "Con una rama y una PR"
+      },
+      "explore": {
+        "title": "Explorar el código",
+        "text": "Entender antes de tocar"
+      }
     }
   },
   "newHint": "Repositorio Git o carpeta vacía",
@@ -538,7 +558,8 @@
     "sessions": "Sesiones",
     "sessionsOpen": "Abiertas",
     "messages_many": "{{count}} mensajes",
-    "turns_many": "{{count}} turnos"
+    "turns_many": "{{count}} turnos",
+    "emptyLine": "La actividad (mensajes, líneas, turnos, tokens) aparecerá aquí tras la primera sesión."
   },
   "sessionCount_many": "{{count}} sesiones",
   "waitingCount_many": "{{count}} te esperan"

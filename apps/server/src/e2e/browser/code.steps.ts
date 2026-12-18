@@ -123,6 +123,11 @@ async function opensTheCodeSpace(world: World): Promise<void> {
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
   await sees(page, "Jour par jour, sur 6 mois");
   await shot(page, "80b-code-overview");
+  await page.getByRole("button", { name: /^Explorer le code/ }).click();
+  const draft = page.getByRole("textbox", { name: "Message à envoyer" });
+  await draft.waitFor();
+  expect(await draft.inputValue()).toContain("Explorer le code");
+  await page.goBack();
   await button(page, "Conversation du projet").first().click();
   await page.waitForURL(/view=chat/);
   await shot(page, "81-code-space");
@@ -180,9 +185,13 @@ async function startsASession(world: World): Promise<void> {
 /** The panes are the human's: a tool opens beside the conversation, and goes away. */
 async function cutsThePanes(world: World): Promise<void> {
   const { page } = world;
-  const tools = page.getByRole("toolbar", { name: "Volets" });
-  await tools.getByRole("button", { name: "Terminal" }).click();
-  await tools.getByRole("button", { name: "Navigateur" }).click();
+  const tools = button(page, "Ouvrir");
+  const pick = async (name: string) => {
+    await tools.click();
+    await page.getByRole("menuitem", { name }).click();
+  };
+  await pick("Terminal");
+  await pick("Navigateur");
   const panes = page.locator("[data-pane]");
   await expect.poll(() => panes.count()).toBe(3);
   await shot(page, "88-code-panes");
@@ -192,8 +201,8 @@ async function cutsThePanes(world: World): Promise<void> {
     expect(size?.width).toBeGreaterThanOrEqual(340);
     expect(size?.height).toBeGreaterThanOrEqual(220);
   }
-  await tools.getByRole("button", { name: "Navigateur" }).click();
-  await tools.getByRole("button", { name: "Terminal" }).click();
+  await pick("Navigateur");
+  await pick("Terminal");
   await expect.poll(() => panes.count()).toBe(1);
 }
 

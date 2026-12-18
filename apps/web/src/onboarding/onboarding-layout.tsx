@@ -5,31 +5,46 @@ import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { Card } from "../ui/card.tsx";
 
-const steps = [1, 2, 3, 4] as const;
+const steps = ["account", "provider", "agent", "workspace"] as const;
 
-/** Four small segments and "n/4": where the first run stands. */
+/** The named step bar of the first run: where it stands, and what comes next. */
 export function Steps({ step }: { step: number }) {
   const { t } = useTranslation("onboarding");
+  const current = steps[step - 1];
   return (
     <div
       role="img"
-      aria-label={t("layout.step", { step })}
-      className="flex flex-none items-center gap-3"
+      aria-label={
+        current === undefined
+          ? t("layout.step", { step })
+          : `${t("layout.step", { step })} · ${t(`layout.steps.${current}`)}`
+      }
+      className="flex-none"
     >
-      <div className="flex flex-1 gap-1.5" aria-hidden="true">
-        {steps.map((index) => (
+      <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
+        {steps.map((name, index) => (
           <span
-            key={index}
+            key={name}
             className={cn(
-              "h-[3px] flex-1 rounded-full bg-line-2",
-              index <= step && "bg-accent",
+              "h-1 rounded-full bg-line-2",
+              index < step && "bg-accent",
             )}
           />
         ))}
       </div>
-      <span className="num t2 text-xs" aria-hidden="true">
-        {step}/{steps.length}
-      </span>
+      <div className="mt-2 grid grid-cols-4 gap-1.5 text-xs" aria-hidden="true">
+        {steps.map((name, index) => (
+          <span
+            key={name}
+            className={cn(
+              "truncate",
+              index === step - 1 ? "font-semibold text-ink" : "t3",
+            )}
+          >
+            {t(`layout.steps.${name}`)}
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

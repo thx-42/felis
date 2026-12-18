@@ -95,7 +95,9 @@ export function GoalHeader({
       <h1 className="min-w-0 truncate text-sm font-semibold md:text-md">
         {root.title}
       </h1>
-      <GoalStateLabel goal={summaryOf(goal)} className="max-sm:hidden" />
+      {root.status === "done" ? null : (
+        <GoalStateLabel goal={summaryOf(goal)} className="max-sm:hidden" />
+      )}
       <span className="flex-1" />
       {steering ? (
         <>

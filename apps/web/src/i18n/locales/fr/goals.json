@@ -110,5 +110,8 @@
   "empty": {
     "title": "Donne-leur un but, pas une tâche",
     "text": "Un agent, ou toute une équipe, y travaille jusqu’à ce que ce soit réussi. Tu n’es dérangé que si un choix t’appartient."
-  }
+  },
+  "effort": "Effort",
+  "turnsOf_one": "{{used}} tour sur {{max}}",
+  "turnsOf_other": "{{used}} tours sur {{max}}"
 }

@@ -114,5 +114,9 @@
   "doneIn_many": "Objetivo alcanzado en {{count}} turnos",
   "waiting_many": "{{count}} objetivos te necesitan",
   "criteria_many": "{{met}}/{{count}} criterios",
-  "upTo_many": "{{count}} turnos como máximo"
+  "upTo_many": "{{count}} turnos como máximo",
+  "effort": "Esfuerzo",
+  "turnsOf_one": "{{used}} de {{max}} turno",
+  "turnsOf_other": "{{used}} de {{max}} turnos",
+  "turnsOf_many": "{{used}} de {{max}} turnos"
 }

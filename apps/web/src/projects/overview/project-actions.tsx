@@ -1,15 +1,14 @@
 import type { Project } from "@felis/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CodeNav } from "../../code/target.ts";
-import { cn } from "../../lib/cn.ts";
 import { errorText } from "../../settings/errors.ts";
+import { Button } from "../../ui/button.tsx";
 import { type CardDialog, CardDialogs } from "../project-dialogs.tsx";
 import { useStartProject, useStopProject } from "../queries.ts";
 
 const icon = {
   plus: "M12 5v14M5 12h14",
-  chat: "M4 5h16v11H9l-5 4z",
   power: "M12 3v8M6.3 7a8 8 0 1 0 11.4 0",
   settings: "M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4",
 } as const;
@@ -31,20 +30,18 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-const key = "btn h-10 gap-2 rounded-[10px] px-4 disabled:opacity-50";
-
-/**
- * The project's actions as a toolbar beside its name: only the first is loud,
- * the power and the settings keep to their icons.
- */
+/** The project's actions on the right of its single bar: open a tool, power, settings, a new session. */
 export function ProjectActions({
   workspaceId,
   project,
   nav,
+  tools,
 }: {
   workspaceId: string;
   project: Project;
   nav: CodeNav;
+  /** The « Ouvrir » menu of the panes, when there are panes to open. */
+  tools?: ReactNode;
 }) {
   const { t } = useTranslation("projects");
   const start = useStartProject(workspaceId);
@@ -54,51 +51,40 @@ export function ProjectActions({
     project.state === "starting" || project.state === "stopping";
   const running = project.state === "running";
   const power = running ? stop : start;
+  const showPower = running || transitional;
   const failure = start.error ?? stop.error;
   return (
     <>
-      <div className="ml-auto flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className={cn(key, "btn-accent")}
-          onClick={() => nav.onNew(project)}
-        >
-          <Icon d={icon.plus} />
-          {t("overview.newSession")}
-        </button>
-        <button
-          type="button"
-          className={key}
-          onClick={() => nav.onChat(project)}
-        >
-          <Icon d={icon.chat} />
-          {t("overview.chat")}
-        </button>
-        {project.state === "archived" ? null : (
+      <div className="flex flex-wrap items-center gap-2">
+        {tools}
+        {showPower ? (
           <button
             type="button"
             aria-label={t(running ? "power.stop" : "power.start")}
             title={t(running ? "power.stop" : "power.start")}
             disabled={transitional || power.isPending}
-            className={cn(key, running ? "w-10 px-0" : "btn-primary")}
+            className="icon-btn"
             onClick={() => power.mutate(project.id)}
           >
             <Icon d={icon.power} />
-            {running ? null : t("power.start")}
           </button>
-        )}
+        ) : null}
         <button
           type="button"
           aria-label={t("menu.settings")}
           title={t("menu.settings")}
-          className={cn(key, "w-10 px-0")}
+          className="icon-btn"
           onClick={() => setDialog({ kind: "settings", project })}
         >
           <Icon d={icon.settings} />
         </button>
+        <Button variant="accent" onClick={() => nav.onNew(project)}>
+          <Icon d={icon.plus} />
+          {t("overview.newSession")}
+        </Button>
       </div>
       {failure === null ? null : (
-        <p role="alert" className="basis-full text-danger text-xs">
+        <p role="alert" className="basis-full text-right text-xs text-danger">
           {errorText(failure)}
         </p>
       )}

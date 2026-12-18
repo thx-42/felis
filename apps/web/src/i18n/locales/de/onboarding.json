@@ -1,6 +1,12 @@
 {
   "layout": {
-    "step": "Schritt {{step}} von 4"
+    "step": "Schritt {{step}} von 4",
+    "steps": {
+      "account": "Konto",
+      "provider": "Anbieter",
+      "agent": "Agent",
+      "workspace": "Workspace"
+    }
   },
   "workspace": {
     "localeLabel": "Sprache",
@@ -99,8 +105,11 @@
       "waiting": "Wartet auf den Code unten",
       "disconnected": "Getrennt",
       "models_one": "{{count}} Modell",
-      "models_other": "{{count}} Modelle"
-    }
+      "models_other": "{{count}} Modelle",
+      "ready": "Bereit"
+    },
+    "linkedHint": "Dein Anbieter ist verbunden. Du kannst später weitere hinzufügen.",
+    "addAnother": "Weiteren Anbieter hinzufügen"
   },
   "form": {
     "invalidWorkspace": "Prüf den Namen, das Icon, die Sprache und die Zeitzone und versuch es dann erneut.",

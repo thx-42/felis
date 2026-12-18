@@ -1,6 +1,12 @@
 {
   "layout": {
-    "step": "ステップ {{step}} / 4"
+    "step": "ステップ {{step}} / 4",
+    "steps": {
+      "account": "アカウント",
+      "provider": "プロバイダー",
+      "agent": "エージェント",
+      "workspace": "ワークスペース"
+    }
   },
   "workspace": {
     "localeLabel": "言語",
@@ -99,8 +105,11 @@
       "waiting": "下のコードの入力待ち",
       "disconnected": "未接続",
       "models_one": "{{count}} モデル",
-      "models_other": "{{count}} モデル"
-    }
+      "models_other": "{{count}} モデル",
+      "ready": "準備完了"
+    },
+    "linkedHint": "プロバイダーは接続済みです。あとから追加できます。",
+    "addAnother": "別のプロバイダーを追加"
   },
   "form": {
     "invalidWorkspace": "名前、アイコン、言語、タイムゾーンを確認して、もう一度お試しください。",

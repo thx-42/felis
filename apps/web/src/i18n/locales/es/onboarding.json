@@ -1,6 +1,12 @@
 {
   "layout": {
-    "step": "Paso {{step}} de 4"
+    "step": "Paso {{step}} de 4",
+    "steps": {
+      "account": "Cuenta",
+      "provider": "Proveedor",
+      "agent": "Agente",
+      "workspace": "Workspace"
+    }
   },
   "workspace": {
     "localeLabel": "Idioma",
@@ -100,8 +106,11 @@
       "disconnected": "Desconectado",
       "models_one": "{{count}} modelo",
       "models_other": "{{count}} modelos",
-      "models_many": "{{count}} modelos"
-    }
+      "models_many": "{{count}} modelos",
+      "ready": "Listo"
+    },
+    "linkedHint": "Tu proveedor está conectado. Podrás añadir otros más tarde.",
+    "addAnother": "Añadir otro proveedor"
   },
   "form": {
     "invalidWorkspace": "Comprueba el nombre, el icono, el idioma y la zona horaria, e inténtalo de nuevo.",
