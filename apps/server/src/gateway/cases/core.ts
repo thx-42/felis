@@ -162,6 +162,36 @@ export async function groupPoliciesCase(): Promise<void> {
   expect(rooms).toHaveLength(2);
 }
 
+export async function legacyDmCase(): Promise<void> {
+  const s = await createScene();
+  const { connection, chat } = await startedChat(s);
+  const main = s.db
+    .select()
+    .from(thread)
+    .where(and(eq(thread.channelId, chat.channelId), eq(thread.isMain, true)))
+    .get();
+  if (!main) throw new Error("Missing main DM");
+  s.db
+    .update(gatewayChat)
+    .set({ threadId: main.id })
+    .where(eq(gatewayChat.id, chat.id))
+    .run();
+  await send(s, connection.id, { bodyText: "Telegram" });
+  const moved = s.db
+    .select()
+    .from(gatewayChat)
+    .where(eq(gatewayChat.id, chat.id))
+    .get();
+  expect(moved?.threadId).not.toBe(main.id);
+  expect(
+    s.db
+      .select()
+      .from(messageRow)
+      .where(eq(messageRow.bodyMd, "Telegram"))
+      .get()?.threadId,
+  ).toBe(moved?.threadId);
+}
+
 export async function dmSessionCase(): Promise<void> {
   const s = await createScene();
   const { connection, chat } = await startedChat(s);

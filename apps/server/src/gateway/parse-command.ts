@@ -50,6 +50,8 @@ export function parseCommand(text: string): GatewayCommand | undefined {
       return { kind: "stop" };
     case "/status":
       return { kind: "status" };
+    case "/limits":
+      return { kind: "limits" };
     case "/help":
       return { kind: "help" };
     case "/agent":

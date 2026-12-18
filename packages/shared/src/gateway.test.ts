@@ -201,6 +201,7 @@ const descriptions = {
   stop: "Stop the reply",
   agent: "Switch agent",
   status: "What it is doing",
+  limits: "Provider limits",
   help: "Commands",
 };
 
@@ -226,7 +227,14 @@ test("builds a Slack manifest with Socket Mode and the needed bot scopes", () =>
     expect(manifest).toContain(`- ${scope}`);
   }
   expect(manifest).toContain("  slash_commands:");
-  for (const command of ["/new", "/stop", "/agent", "/felis-status", "/help"]) {
+  for (const command of [
+    "/new",
+    "/stop",
+    "/agent",
+    "/felis-status",
+    "/limits",
+    "/help",
+  ]) {
     expect(manifest).toContain(`- command: ${command}`);
   }
   expect(manifest).not.toContain("    url:");

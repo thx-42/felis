@@ -1,10 +1,15 @@
 import { afterEach, test } from "vitest";
 import { betaLimitSecretsCase, betaVisibilityCase } from "./cases/beta.ts";
-import { commandsInfoCase, commandsThreadCase } from "./cases/commands.ts";
+import {
+  commandsInfoCase,
+  commandsThreadCase,
+  limitsCase,
+} from "./cases/commands.ts";
 import {
   defaultDenyCase,
   dmSessionCase,
   groupPoliciesCase,
+  legacyDmCase,
   pairingCodeCase,
   pairingInboundCase,
 } from "./cases/core.ts";
@@ -28,6 +33,11 @@ test(
   "default-deny: unlinked senders get nothing and a paused connection is silent",
   defaultDenyCase,
 );
+test(
+  "legacy Telegram chats leave the main DM on the next message",
+  legacyDmCase,
+);
+test("limits lists accessible providers in private chats only", limitsCase);
 test("pairing codes are hashed, single-use, and expire", pairingCodeCase);
 test("pairing in felis links the account and confirms", pairingInboundCase);
 test("group policies allow mentions, all messages, or none", groupPoliciesCase);

@@ -6,6 +6,7 @@ import {
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { readAgentFile } from "../agents/agent-store.ts";
+import { markRead } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
@@ -13,10 +14,13 @@ import {
   channel,
   gatewayChat,
   member,
+  message,
   run,
   thread,
 } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
+import type { createLimitsReader } from "../panel/limits.ts";
+import { limitsReply } from "./limits.ts";
 import type { GatewayConnectionRow, GatewayRuns } from "./types.ts";
 
 export type GatewayCommand =
@@ -24,12 +28,14 @@ export type GatewayCommand =
   | { kind: "stop" }
   | { kind: "agent"; handle: string }
   | { kind: "status" }
+  | { kind: "limits" }
   | { kind: "help" }
   | { kind: "unknown" };
 
 export type GatewayCommandDeps = {
   db: Database;
   runs: GatewayRuns;
+  limitsOf: ReturnType<typeof createLimitsReader>;
   origin: string;
   logger: Logger;
 };
@@ -248,6 +254,15 @@ export async function executeCommand(
   const { locale, command } = input;
   switch (command.kind) {
     case "new": {
+      if (input.connection.network === "telegram" && !input.chat.isGroup) {
+        const last = db
+          .select({ id: message.id })
+          .from(message)
+          .where(eq(message.threadId, input.chat.threadId))
+          .orderBy(desc(message.id))
+          .get();
+        if (last) markRead(db, input.userId, input.chat.threadId, last.id);
+      }
       const threadId = newConversation(db, input.chat, input.memberId, locale);
       return translate(locale, "gateway:commands.newCreated", {
         ...(await responder(
@@ -264,6 +279,10 @@ export async function executeCommand(
       return switchAgent(deps, input, command.handle);
     case "status":
       return statusReply(deps, input);
+    case "limits":
+      return input.chat.isGroup
+        ? translate(locale, "gateway:commands.privateLimits")
+        : limitsReply(locale, await deps.limitsOf(input.userId));
     case "help":
       return helpReply(input);
     default:

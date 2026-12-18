@@ -309,7 +309,8 @@
         "stop": "Arrêter la réponse en cours",
         "agent": "Changer d’agent",
         "status": "Ce que fait l’agent",
-        "help": "Voir les commandes disponibles"
+        "help": "Voir les commandes disponibles",
+        "limits": "Voir les limites des fournisseurs"
       }
     }
   },

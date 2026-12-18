@@ -1,24 +1,16 @@
 import type { Logger } from "pino";
-import type { Database } from "../db/database.ts";
 import type { RunProgressEvent, RunProgressJob } from "../runs/progress.ts";
 import { registerDefaultAdapters } from "./adapters/index.ts";
+import type { RuntimeDeps } from "./runtime-base.ts";
 import { createGatewayService } from "./service.ts";
-import type { Vault } from "./store-helpers.ts";
+
 import type {
   GatewayMemberNotice,
-  GatewayRuns,
   GatewayService,
   GatewayTurnJob,
 } from "./types.ts";
 
-export type GatewayStartDeps = {
-  db: Database;
-  vault: Vault;
-  logger: Logger;
-  dataDir: string;
-  origin: string;
-  runs: GatewayRuns;
-};
+export type GatewayStartDeps = RuntimeDeps;
 
 export type StartedGateway = {
   gateway: GatewayService;

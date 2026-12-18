@@ -1,6 +1,8 @@
 import { expect } from "vitest";
 import { postMessage } from "../../chat/post-message.ts";
+import { unreadCount } from "../../chat/unread.ts";
 import { artifact } from "../../db/schema.ts";
+import { createAgentNotices } from "../../push/agent-notices.ts";
 import {
   addCall,
   addRun,
@@ -79,6 +81,13 @@ export async function doneTurnCase(): Promise<void> {
     bodyMd: "Voilà le récap.",
     runId: "r-done",
   });
+  const notices: string[] = [];
+  createAgentNotices({
+    db: s.db,
+    pusher: { notifyUser: async (id) => void notices.push(id) },
+  }).spoke(chat.threadId, s.ids.mokaMemberId);
+  expect(notices).toEqual([]);
+  expect(unreadCount(s.db, chat.threadId, s.ids.ownerMemberId)).toBe(0);
   const artifactId = "art-1";
   const now = new Date();
   s.db
@@ -114,6 +123,8 @@ export async function doneTurnCase(): Promise<void> {
     })}`,
   );
   expect(s.fake.sent.at(-1)?.externalChatId).toBe("chat-1");
+  await send(s, chat.connectionId, { bodyText: "/new" });
+  expect(unreadCount(s.db, chat.threadId, s.ids.ownerMemberId)).toBe(0);
 }
 
 export async function waitingApprovalCase(): Promise<void> {

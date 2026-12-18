@@ -153,8 +153,9 @@ export function ensureGatewayChat(
   const externalThreadId = msg.externalThreadId ?? "";
   return db.transaction((tx) => {
     const existing = tx
-      .select()
+      .select({ chat: gatewayChat, isMain: thread.isMain })
       .from(gatewayChat)
+      .innerJoin(thread, eq(thread.id, gatewayChat.threadId))
       .where(
         and(
           eq(gatewayChat.connectionId, connection.id),
@@ -163,7 +164,25 @@ export function ensureGatewayChat(
         ),
       )
       .get();
-    if (existing) return existing;
+    if (existing) {
+      const { chat, isMain } = existing;
+      if (chat.isGroup || !isMain) return chat;
+      // Older connections used the main DM. Leave its history in place.
+      const now = new Date();
+      const threadId = insertThread(tx, {
+        channelId: chat.channelId,
+        title: chat.title,
+        isMain: false,
+        memberId: linked.memberId,
+        now,
+      });
+      return tx
+        .update(gatewayChat)
+        .set({ threadId, updatedAt: now })
+        .where(eq(gatewayChat.id, chat.id))
+        .returning()
+        .get();
+    }
     const agentMemberId = connection.agentMemberId;
     if (!agentMemberId) return undefined;
     const now = new Date();

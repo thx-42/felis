@@ -309,7 +309,8 @@
         "stop": "Detener la respuesta en curso",
         "agent": "Cambiar de agente",
         "status": "Qué está haciendo el agente",
-        "help": "Ver los comandos disponibles"
+        "help": "Ver los comandos disponibles",
+        "limits": "Ver límites de los proveedores"
       }
     }
   },

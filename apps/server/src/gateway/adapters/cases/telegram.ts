@@ -63,6 +63,7 @@ export async function telegramCommandsCase(): Promise<void> {
       { command: "stop" },
       { command: "agent" },
       { command: "status" },
+      { command: "limits" },
       { command: "help" },
     ],
   });

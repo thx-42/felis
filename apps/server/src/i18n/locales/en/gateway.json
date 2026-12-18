@@ -15,16 +15,16 @@
     "betaAdapterPending": "The adapter for this WhatsApp Agent is waiting for Meta's documentation: use another WhatsApp method in the meantime."
   },
   "pairing": {
-    "confirmed": "Done: {{name}} recognizes you on this account. You can talk to them here.",
+    "confirmed": "✅ Done: {{name}} recognizes you on this account. You can talk to them here.",
     "alreadyLinked": "This account is already linked to a member of this workspace."
   },
   "commands": {
-    "newCreated": "New conversation with {{agent}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
-    "stopped": "I stopped the current reply.",
+    "newCreated": "✨ New conversation with {{agent}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
+    "stopped": "⏹️ I stopped the current reply.",
     "nothingRunning": "No reply in progress in this thread.",
-    "agentSwitched": "{{agent}} will answer your next message.\nModel: {{model}}",
+    "agentSwitched": "🐾 {{agent}} will answer your next message.\nModel: {{model}}",
     "agentNotFound": "I cannot find an agent named “{{handle}}” in this workspace. Use /agent with a valid handle.",
-    "status": "{{agent}} · {{state}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
     "state": {
       "idle": "ready",
       "running": "responding",
@@ -37,10 +37,25 @@
       "agent": "Switch agent",
       "agentHandle": "Agent handle",
       "status": "Show agent, model and activity",
-      "help": "Show available commands"
+      "help": "Show available commands",
+      "limits": "View provider limits"
     },
     "unavailable": "unavailable",
-    "agentUsage": "/agent <handle>"
+    "agentUsage": "/agent <handle>",
+    "account": "📊 {{name}}",
+    "privateLimits": "Send /limits privately to see your quotas.",
+    "noProviders": "No model providers available.",
+    "used": "{{period}} · {{percent}}% used",
+    "noQuota": "Quota unavailable",
+    "period": {
+      "fiveHours": "5 hours",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "total": "Total",
+      "cap": "Cap"
+    },
+    "left": "{{amount}} left"
   },
   "approval": {
     "prompt": "The agent asks for your approval:\n{{summary}}",

@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { gatewayConnection } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { createLimitsReader, type LimitsDeps } from "../panel/limits.ts";
 import type { GatewayDispatchDeps } from "./dispatch.ts";
 import { createProgressState } from "./progress.ts";
 import type { Vault } from "./store-helpers.ts";
@@ -17,6 +18,7 @@ import type {
 export type RuntimeDeps = {
   db: Database;
   vault: Vault;
+  codex?: LimitsDeps["codex"];
   logger: Logger;
   dataDir: string;
   origin: string;
@@ -120,6 +122,7 @@ export function createRuntimeState(deps: RuntimeDeps): RuntimeState {
       logger: deps.logger,
       adapterFor: (id) => adapters.get(id),
       progress: createProgressState(),
+      limitsOf: createLimitsReader(deps),
     },
   };
 }

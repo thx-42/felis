@@ -22,7 +22,7 @@ Maquette validée : `docs/maquettes/gateway.html` (D-285).
    unique (10 min) dans felis et l’envoie en privé au bot/compte.
 4. **Conversations unifiées** : chaque chat externe (ou fil Discord/Slack) correspond à un fil
    felis visible et continuable dans l’app.
-5. **Commandes & accords** : `/new`, `/stop`, `/agent <handle>`, `/status` ; accords par boutons
+5. **Commandes & accords** : `/new`, `/stop`, `/agent <handle>`, `/status`, `/limits` ; accords par boutons
    natifs (Telegram, Discord, Slack, Matrix) ou « oui » / « non » (WhatsApp, iMessage).
 6. **Outils filtrés** : `show_ui`, `show_html`, `ask_choices`, `request_handover`, `mac_*`,
    `propose_*` et le déverrouillage du coffre sont retirés dans les fils Gateway ; les artefacts
@@ -57,3 +57,14 @@ iMessage natif via l’app Mac (`apps/desktop`).
   messagerie, WhatsApp par numéro par défaut, Agent WhatsApp bêta).
 - Les six connecteurs, le filtrage des outils et l’interface en six langues sont implémentés.
 - Les commandes indiquent le modèle actif ou prévu et le lien du fil (D-287).
+
+## Messages privés et quotas
+
+Dans Telegram, les échanges privés ont leur propre session sous le même agent dans felis.
+Si une ancienne connexion utilise encore le fil principal, le prochain message ouvre une
+session séparée. L’historique reste en place. Les réponses de cette session Telegram ne
+déclenchent ni notification dans felis ni pastille de messages non lus.
+
+En privé, `/limits` affiche les comptes de modèles accessibles au membre relié, comme le
+panneau de felis. Selon le fournisseur, la réponse indique la part du quota consommée par
+période, le solde restant ou l’absence de données. Les groupes ne reçoivent aucun quota.

@@ -4,6 +4,7 @@ export const gatewayCommandNames = [
   "stop",
   "agent",
   "status",
+  "limits",
   "help",
 ] as const;
 export type GatewayCommandName = (typeof gatewayCommandNames)[number];
@@ -14,6 +15,7 @@ export const gatewaySlackCommands: Record<GatewayCommandName, string> = {
   stop: "/stop",
   agent: "/agent",
   status: "/felis-status",
+  limits: "/limits",
   help: "/help",
 };
 

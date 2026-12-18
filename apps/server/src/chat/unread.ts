@@ -1,6 +1,32 @@
 import { and, count, countDistinct, eq, gt, isNull, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { channelMute, message, readMarker, run } from "../db/schema.ts";
+import {
+  channelMute,
+  gatewayChat,
+  gatewayConnection,
+  message,
+  readMarker,
+  run,
+} from "../db/schema.ts";
+
+/** Private Telegram replies already reach the member in Telegram. */
+export function isTelegramDm(db: Database, threadId: string): boolean {
+  return !!db
+    .select({ id: gatewayChat.id })
+    .from(gatewayChat)
+    .innerJoin(
+      gatewayConnection,
+      eq(gatewayConnection.id, gatewayChat.connectionId),
+    )
+    .where(
+      and(
+        eq(gatewayChat.threadId, threadId),
+        eq(gatewayChat.isGroup, false),
+        eq(gatewayConnection.network, "telegram"),
+      ),
+    )
+    .get();
+}
 
 /**
  * What a member has not read in a thread (D-130): each message that did not
@@ -12,6 +38,7 @@ export function unreadCount(
   threadId: string,
   memberId: string,
 ): number {
+  if (isTelegramDm(db, threadId)) return 0;
   const marker = db
     .select({ id: readMarker.lastReadMessageId })
     .from(readMarker)

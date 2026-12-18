@@ -15,16 +15,16 @@
     "betaAdapterPending": "此 WhatsApp 智能体的适配器正在等待 Meta 的文档：请暂时使用其他 WhatsApp 方式。"
   },
   "pairing": {
-    "confirmed": "完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
+    "confirmed": "✅ 完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
     "alreadyLinked": "此账号已关联到该工作区的一名成员。"
   },
   "commands": {
-    "newCreated": "与 {{agent}} 的新对话\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
-    "stopped": "我已停止当前回复。",
+    "newCreated": "✨ 与 {{agent}} 的新对话\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
+    "stopped": "⏹️ 我已停止当前回复。",
     "nothingRunning": "此对话中没有正在进行的回复。",
-    "agentSwitched": "下一条消息将由 {{agent}} 回复。\n模型：{{model}}",
+    "agentSwitched": "🐾 下一条消息将由 {{agent}} 回复。\n模型：{{model}}",
     "agentNotFound": "在此工作区中找不到名为“{{handle}}”的智能体。请用 /agent 加上有效的标识。",
-    "status": "{{agent}} · {{state}}\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
     "state": {
       "idle": "就绪",
       "running": "正在回复",
@@ -37,10 +37,25 @@
       "agent": "切换智能体",
       "agentHandle": "智能体标识",
       "status": "查看智能体、模型和当前状态",
-      "help": "查看可用命令"
+      "help": "查看可用命令",
+      "limits": "查看供应商限额"
     },
     "unavailable": "不可用",
-    "agentUsage": "/agent <标识>"
+    "agentUsage": "/agent <标识>",
+    "account": "📊 {{name}}",
+    "privateLimits": "请私聊发送 /limits 查看你的配额。",
+    "noProviders": "没有可用的模型供应商。",
+    "used": "{{period}} · 已使用 {{percent}}%",
+    "noQuota": "无法获取配额",
+    "period": {
+      "fiveHours": "5 小时",
+      "day": "天",
+      "week": "周",
+      "month": "月",
+      "total": "总计",
+      "cap": "上限"
+    },
+    "left": "剩余 {{amount}}"
   },
   "approval": {
     "prompt": "智能体请求你的批准：\n{{summary}}",

@@ -15,16 +15,16 @@
     "betaAdapterPending": "L’adaptateur de cet Agent WhatsApp est en attente de la documentation de Meta : utilise une autre méthode WhatsApp en attendant."
   },
   "pairing": {
-    "confirmed": "C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
+    "confirmed": "✅ C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
     "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace."
   },
   "commands": {
-    "newCreated": "Nouvelle conversation avec {{agent}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
-    "stopped": "J’ai arrêté la réponse en cours.",
+    "newCreated": "✨ Nouvelle conversation avec {{agent}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
+    "stopped": "⏹️ J’ai arrêté la réponse en cours.",
     "nothingRunning": "Aucune réponse en cours dans ce fil.",
-    "agentSwitched": "{{agent}} répondra à ton prochain message.\nModèle : {{model}}",
+    "agentSwitched": "🐾 {{agent}} répondra à ton prochain message.\nModèle : {{model}}",
     "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans ce workspace. Utilise /agent avec un identifiant valide.",
-    "status": "{{agent}} · {{state}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
     "state": {
       "idle": "prêt à répondre",
       "running": "en train de répondre",
@@ -37,10 +37,25 @@
       "agent": "Changer d’agent",
       "agentHandle": "Identifiant de l’agent",
       "status": "Agent, modèle et activité du fil",
-      "help": "Voir les commandes disponibles"
+      "help": "Voir les commandes disponibles",
+      "limits": "Voir les limites des fournisseurs"
     },
     "unavailable": "indisponible",
-    "agentUsage": "/agent <identifiant>"
+    "agentUsage": "/agent <identifiant>",
+    "account": "📊 {{name}}",
+    "privateLimits": "Envoie /limits en privé pour voir tes quotas.",
+    "noProviders": "Aucun fournisseur de modèles accessible.",
+    "used": "{{period}} · {{percent}} % utilisés",
+    "noQuota": "Quota indisponible",
+    "period": {
+      "fiveHours": "5 heures",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "total": "Total",
+      "cap": "Plafond"
+    },
+    "left": "{{amount}} restants"
   },
   "approval": {
     "prompt": "L’agent demande ton accord :\n{{summary}}",

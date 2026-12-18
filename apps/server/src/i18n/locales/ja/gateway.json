@@ -15,16 +15,16 @@
     "betaAdapterPending": "この WhatsApp エージェントのアダプターは Meta のドキュメント公開待ちです。それまで別の WhatsApp 方式を使ってください。"
   },
   "pairing": {
-    "confirmed": "完了しました。このアカウントで {{name}} があなたを認識しました。ここで話しかけられます。",
+    "confirmed": "✅ 完了しました。このアカウントで {{name}} があなたを認識しました。ここで話しかけられます。",
     "alreadyLinked": "このアカウントはすでにこのワークスペースのメンバーに連携されています。"
   },
   "commands": {
-    "newCreated": "{{agent}} との新しい会話\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
-    "stopped": "進行中の応答を停止しました。",
+    "newCreated": "✨ {{agent}} との新しい会話\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
+    "stopped": "⏹️ 進行中の応答を停止しました。",
     "nothingRunning": "このスレッドで進行中の応答はありません。",
-    "agentSwitched": "次のメッセージには {{agent}} が応答します。\nモデル：{{model}}",
+    "agentSwitched": "🐾 次のメッセージには {{agent}} が応答します。\nモデル：{{model}}",
     "agentNotFound": "このワークスペースに「{{handle}}」というエージェントは見つかりません。有効なハンドルで /agent を使ってください。",
-    "status": "{{agent}} · {{state}}\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
     "state": {
       "idle": "待機中",
       "running": "応答中",
@@ -37,10 +37,25 @@
       "agent": "エージェントを変更",
       "agentHandle": "エージェントのハンドル",
       "status": "エージェント、モデル、応答状況を表示",
-      "help": "利用できるコマンドを表示"
+      "help": "利用できるコマンドを表示",
+      "limits": "プロバイダーの上限を表示"
     },
     "unavailable": "取得できません",
-    "agentUsage": "/agent <ハンドル>"
+    "agentUsage": "/agent <ハンドル>",
+    "account": "📊 {{name}}",
+    "privateLimits": "利用枠を確認するには個別チャットで /limits を送信してください。",
+    "noProviders": "利用できるモデルプロバイダーはありません。",
+    "used": "{{period}} · {{percent}}% 使用済み",
+    "noQuota": "利用枠を取得できません",
+    "period": {
+      "fiveHours": "5時間",
+      "day": "日",
+      "week": "週",
+      "month": "月",
+      "total": "合計",
+      "cap": "上限"
+    },
+    "left": "残り {{amount}}"
   },
   "approval": {
     "prompt": "エージェントが承認を求めています：\n{{summary}}",

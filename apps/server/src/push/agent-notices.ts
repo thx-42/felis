@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, max } from "drizzle-orm";
 import { writersIn } from "../chat/access.ts";
-import { isMuted } from "../chat/unread.ts";
+import { isMuted, isTelegramDm } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -177,7 +177,7 @@ function send(
   notice: Omit<PushNotice, "url">,
 ): void {
   const place = placeOf(deps.db, threadId);
-  if (!userId || !place) return;
+  if (!userId || !place || isTelegramDm(deps.db, threadId)) return;
   if (silenced(deps.db, place.channelId, place.workspaceId, userId)) return;
   const url = `/w/${place.workspaceId}/t/${threadId}`;
   deps.onNotice?.(place.workspaceId, userId, {

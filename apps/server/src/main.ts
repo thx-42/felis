@@ -175,19 +175,15 @@ try {
     codex,
     dataDir,
   });
-  const started = startGateway({ db, vault, logger, dataDir, origin, runs });
+  const services = { db, vault, codex, logger, dataDir, runs };
+  const started = startGateway({ ...services, origin });
   hooks.attach(started);
   hold.onRelease(() => runs.goals.pump());
   const workflows = createWorkflowService({
-    db,
-    vault,
+    ...services,
     registry,
     modelFactory: apiKeyModel,
-    dataDir,
-    codex,
     computers: spawner?.computers.access,
-    runs,
-    logger,
     onPosted: notices.spoke,
   });
   const wakes = createWakes({

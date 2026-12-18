@@ -1,12 +1,11 @@
 import type { Locale } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
-import type { Logger } from "pino";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { agent, gatewayChat, member, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { executeCommand } from "./commands.ts";
+import { executeCommand, type GatewayCommandDeps } from "./commands.ts";
 import {
   ensureGatewayChat,
   rememberInbound,
@@ -21,17 +20,12 @@ import type {
   GatewayApprovalAction,
   GatewayConnectionRow,
   GatewayInboundMessage,
-  GatewayRuns,
 } from "./types.ts";
 
 export { notifyMember } from "./notify.ts";
 export { onTurn } from "./turn.ts";
 
-export type GatewayDispatchDeps = {
-  db: Database;
-  runs: GatewayRuns;
-  origin: string;
-  logger: Logger;
+export type GatewayDispatchDeps = GatewayCommandDeps & {
   adapterFor(connectionId: string): GatewayAdapter | undefined;
   progress: ProgressState;
 };

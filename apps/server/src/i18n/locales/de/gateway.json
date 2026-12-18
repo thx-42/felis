@@ -15,16 +15,16 @@
     "betaAdapterPending": "Der Adapter für diesen WhatsApp-Agenten wartet auf Metas Dokumentation: nutze bis dahin eine andere WhatsApp-Methode."
   },
   "pairing": {
-    "confirmed": "Fertig: {{name}} erkennt dich auf diesem Konto. Du kannst hier mit ihm sprechen.",
+    "confirmed": "✅ Fertig: {{name}} erkennt dich auf diesem Konto. Du kannst hier mit ihm sprechen.",
     "alreadyLinked": "Dieses Konto ist bereits mit einem Mitglied dieses Workspace verknüpft."
   },
   "commands": {
-    "newCreated": "Neue Unterhaltung mit {{agent}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
-    "stopped": "Ich habe die laufende Antwort gestoppt.",
+    "newCreated": "✨ Neue Unterhaltung mit {{agent}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
+    "stopped": "⏹️ Ich habe die laufende Antwort gestoppt.",
     "nothingRunning": "In dieser Unterhaltung läuft keine Antwort.",
-    "agentSwitched": "{{agent}} antwortet auf deine nächste Nachricht.\nModell: {{model}}",
+    "agentSwitched": "🐾 {{agent}} antwortet auf deine nächste Nachricht.\nModell: {{model}}",
     "agentNotFound": "Ich finde keinen Agenten namens „{{handle}}“ in diesem Workspace. Nutze /agent mit einem gültigen Handle.",
-    "status": "{{agent}} · {{state}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
     "state": {
       "idle": "bereit",
       "running": "antwortet",
@@ -37,10 +37,25 @@
       "agent": "Agent wechseln",
       "agentHandle": "Handle des Agenten",
       "status": "Agent, Modell und Aktivität anzeigen",
-      "help": "Verfügbare Befehle anzeigen"
+      "help": "Verfügbare Befehle anzeigen",
+      "limits": "Anbieterlimits anzeigen"
     },
     "unavailable": "nicht verfügbar",
-    "agentUsage": "/agent <Handle>"
+    "agentUsage": "/agent <Handle>",
+    "account": "📊 {{name}}",
+    "privateLimits": "Sende /limits im Privatchat, um deine Kontingente zu sehen.",
+    "noProviders": "Keine Modellanbieter verfügbar.",
+    "used": "{{period}} · {{percent}} % verbraucht",
+    "noQuota": "Kontingent nicht verfügbar",
+    "period": {
+      "fiveHours": "5 Stunden",
+      "day": "Tag",
+      "week": "Woche",
+      "month": "Monat",
+      "total": "Gesamt",
+      "cap": "Obergrenze"
+    },
+    "left": "{{amount}} übrig"
   },
   "approval": {
     "prompt": "Der Agent bittet um deine Zustimmung:\n{{summary}}",

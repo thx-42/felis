@@ -309,7 +309,8 @@
         "stop": "Laufende Antwort stoppen",
         "agent": "Agent wechseln",
         "status": "Was der Agent gerade tut",
-        "help": "Verfügbare Befehle anzeigen"
+        "help": "Verfügbare Befehle anzeigen",
+        "limits": "Anbieterlimits anzeigen"
       }
     }
   },

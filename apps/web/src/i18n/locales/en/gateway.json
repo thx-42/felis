@@ -309,7 +309,8 @@
         "stop": "Stop the current reply",
         "agent": "Switch agent",
         "status": "What the agent is doing",
-        "help": "Show available commands"
+        "help": "Show available commands",
+        "limits": "View provider limits"
       }
     }
   },
