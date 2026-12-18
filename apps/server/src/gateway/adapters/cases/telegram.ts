@@ -44,6 +44,54 @@ export async function telegramTextCase(): Promise<void> {
   expect(adapter.supportsButtons).toBe(true);
 }
 
+export async function telegramCommandsCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "telegram",
+    secrets: { botToken: "tg-token" },
+  });
+  const fake = fakeTelegram();
+  const adapter = createTelegramAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  expect(fake.polling).toBe(true);
+  expect(fake.registered[0]).toMatchObject({
+    languageCode: undefined,
+    commands: [
+      { command: "new", description: "Nouvelle conversation" },
+      { command: "stop" },
+      { command: "agent" },
+      { command: "status" },
+      { command: "help" },
+    ],
+  });
+  expect(fake.registered.map((entry) => entry.languageCode)).toEqual([
+    undefined,
+    "fr",
+    "en",
+    "es",
+    "de",
+    "ja",
+    "zh",
+  ]);
+  expect(
+    fake.registered.find((entry) => entry.languageCode === "en")?.commands[0],
+  ).toEqual({ command: "new", description: "New conversation" });
+}
+
+export async function telegramCommandFailureCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "telegram",
+    secrets: { botToken: "tg-token" },
+  });
+  const fake = fakeTelegram({ failSetMyCommands: true });
+  const adapter = createTelegramAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  expect(fake.polling).toBe(true);
+}
+
 export async function telegramApprovalCase(): Promise<void> {
   const made = await createTestContext({
     network: "telegram",

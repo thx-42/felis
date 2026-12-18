@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export {
+  type GatewayCommandName,
+  gatewayCommandNames,
+  gatewaySlackCommands,
+  gatewaySlackManifest,
+} from "./gateway-slack.ts";
+
 /** The messaging networks felis can talk through (D-285). */
 export const gatewayNetworks = [
   "telegram",
@@ -234,57 +241,3 @@ export const imessageBridgeAckSchema = z.strictObject({
   externalMessageId: z.string().max(200).nullable().optional(),
 });
 export type ImessageBridgeAck = z.infer<typeof imessageBridgeAckSchema>;
-
-const slackScopes = [
-  "app_mentions:read",
-  "channels:history",
-  "chat:write",
-  "files:read",
-  "files:write",
-  "im:history",
-  "im:read",
-  "im:write",
-  "groups:history",
-  "mpim:history",
-  "reactions:write",
-] as const;
-
-const slackBotEvents = [
-  "app_mention",
-  "message.channels",
-  "message.groups",
-  "message.im",
-  "message.mpim",
-] as const;
-
-/** The ready-to-paste Slack app manifest (Socket Mode, D-285). */
-export function gatewaySlackManifest(appName = "felis"): string {
-  const name =
-    appName
-      .replace(/[\r\n]+/g, " ")
-      .trim()
-      .slice(0, 40) || "felis";
-  const quoted = JSON.stringify(name);
-  return [
-    "display_information:",
-    `  name: ${quoted}`,
-    "features:",
-    "  bot_user:",
-    `    display_name: ${quoted}`,
-    "    always_online: true",
-    "oauth_config:",
-    "  scopes:",
-    "    bot:",
-    ...slackScopes.map((scope) => `      - ${scope}`),
-    "settings:",
-    "  event_subscriptions:",
-    "    bot_events:",
-    ...slackBotEvents.map((event) => `      - ${event}`),
-    "  interactivity:",
-    "    is_enabled: true",
-    "  socket_mode_enabled: true",
-    "  org_deploy_enabled: false",
-    "  token_rotation_enabled: false",
-    "",
-  ].join("\n");
-}

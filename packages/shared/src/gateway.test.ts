@@ -196,8 +196,16 @@ test("parses a connection and the settings overview", () => {
   expect(overview.connections[0]?.links[0]?.externalLabel).toBe("Léo");
 });
 
+const descriptions = {
+  new: "New conversation",
+  stop: "Stop the reply",
+  agent: "Switch agent",
+  status: "What it is doing",
+  help: "Commands",
+};
+
 test("builds a Slack manifest with Socket Mode and the needed bot scopes", () => {
-  const manifest = gatewaySlackManifest("Felis Bot");
+  const manifest = gatewaySlackManifest(descriptions, "Felis Bot");
   expect(manifest).toContain('name: "Felis Bot"');
   expect(manifest).toContain("socket_mode_enabled: true");
   expect(manifest).toContain("is_enabled: true");
@@ -205,6 +213,7 @@ test("builds a Slack manifest with Socket Mode and the needed bot scopes", () =>
     "app_mentions:read",
     "channels:history",
     "chat:write",
+    "commands",
     "files:read",
     "files:write",
     "im:history",
@@ -216,5 +225,11 @@ test("builds a Slack manifest with Socket Mode and the needed bot scopes", () =>
   ]) {
     expect(manifest).toContain(`- ${scope}`);
   }
-  expect(gatewaySlackManifest()).toContain('name: "felis"');
+  expect(manifest).toContain("  slash_commands:");
+  for (const command of ["/new", "/stop", "/agent", "/felis-status", "/help"]) {
+    expect(manifest).toContain(`- command: ${command}`);
+  }
+  expect(manifest).not.toContain("    url:");
+  expect(manifest).not.toContain("- command: /status");
+  expect(gatewaySlackManifest(descriptions)).toContain('name: "felis"');
 });

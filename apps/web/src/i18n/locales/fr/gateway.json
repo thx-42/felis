@@ -299,7 +299,14 @@
       "openSlack": "Ouvrir Slack",
       "tokensTitle": "Colle les deux jetons",
       "botTokenLabel": "Jeton du bot",
-      "appTokenLabel": "Jeton de l’app"
+      "appTokenLabel": "Jeton de l’app",
+      "commands": {
+        "new": "Nouvelle conversation",
+        "stop": "Arrêter la réponse en cours",
+        "agent": "Changer d’agent",
+        "status": "Ce que fait l’agent",
+        "help": "Voir les commandes disponibles"
+      }
     }
   },
   "pairing": {

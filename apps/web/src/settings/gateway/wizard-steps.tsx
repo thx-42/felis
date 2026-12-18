@@ -1,4 +1,8 @@
-import { type GatewayNetwork, gatewaySlackManifest } from "@felis/shared";
+import {
+  type GatewayNetwork,
+  gatewayCommandNames,
+  gatewaySlackManifest,
+} from "@felis/shared";
 import { imessageSteps } from "./imessage-wizard-step.tsx";
 import type { StepContext, WizardStep } from "./types.ts";
 import { CopyButton, ExternalLink, SecretField } from "./wizard-parts.tsx";
@@ -93,7 +97,16 @@ export function discordSteps(ctx: StepContext): WizardStep[] {
 
 export function slackSteps(ctx: StepContext): WizardStep[] {
   const { t, form, patch } = ctx;
-  const manifest = gatewaySlackManifest(form.name.trim() || undefined);
+  const descriptions = Object.fromEntries(
+    gatewayCommandNames.map((name) => [
+      name,
+      t(`steps.slack.commands.${name}`),
+    ]),
+  ) as Record<(typeof gatewayCommandNames)[number], string>;
+  const manifest = gatewaySlackManifest(
+    descriptions,
+    form.name.trim() || undefined,
+  );
   return [
     {
       id: "create",

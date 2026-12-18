@@ -8,6 +8,7 @@ import type {
   GatewayWhatsAppAuth,
   ImessageBridgeAck,
   ImessageBridgeOutboxItem,
+  Locale,
   ToolDecision,
   UpdateGatewayConnection,
 } from "@felis/shared";
@@ -78,6 +79,7 @@ export type GatewayAdapterContext = {
   logger: Logger;
   dataDir: string;
   origin: string;
+  locale: Locale;
   callbacks: GatewayAdapterCallbacks;
 };
 

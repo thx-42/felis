@@ -31,7 +31,16 @@
       "waiting": "waiting for your answer"
     },
     "unknownCommand": "Unknown command. Send /help to see the available commands.",
-    "help": "Commands: /new (new conversation), /stop (stop the reply), /agent <handle> (switch agent), /status (what it is doing)."
+    "help": "Commands: /new (new conversation), /stop (stop the reply), /agent <handle> (switch agent), /status (what it is doing).",
+    "helpSlack": "Commands: /new (new conversation), /stop (stop the reply), /agent <handle> (switch agent), /felis-status (what it is doing).",
+    "descriptions": {
+      "new": "New conversation",
+      "stop": "Stop the current reply",
+      "agent": "Switch agent",
+      "agentHandle": "Agent handle",
+      "status": "What the agent is doing",
+      "help": "Show available commands"
+    }
   },
   "approval": {
     "prompt": "The agent asks for your approval:\n{{summary}}",

@@ -1,9 +1,11 @@
+import { gatewaySlackCommands } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import { catchAndLog, chunkText, logFailure, threadIdOf } from "./shared.ts";
 import {
   createDefaultSlackPort,
   type SlackActionUpdate,
+  type SlackCommandUpdate,
   type SlackEventUpdate,
   type SlackPort,
 } from "./slack-port.ts";
@@ -13,6 +15,20 @@ export type SlackDeps = {
 };
 
 const MAX_MESSAGE_LENGTH = 4000;
+
+const slackCommandText: Record<string, string> = Object.fromEntries(
+  Object.entries(gatewaySlackCommands).map(([name, command]) => [
+    command,
+    `/${name}`,
+  ]),
+);
+
+function commandBodyText(command: string, text: string): string {
+  const wire = command.startsWith("/") ? command : `/${command}`;
+  const canonical = slackCommandText[wire.toLowerCase()] ?? wire;
+  const rest = text.trim();
+  return rest.length > 0 ? `${canonical} ${rest}` : canonical;
+}
 
 type SlackState = {
   port?: SlackPort | undefined;
@@ -87,6 +103,23 @@ async function handleSlackAction(
   });
 }
 
+async function handleSlackCommand(
+  context: GatewayAdapterContext,
+  update: SlackCommandUpdate,
+): Promise<void> {
+  await update.ack();
+  await context.callbacks.onMessage({
+    externalMessageId:
+      update.triggerId ?? `slash:${update.command}:${Date.now()}`,
+    externalChatId: update.channelId,
+    externalUserId: update.userId,
+    externalLabel: update.userLabel,
+    bodyText: commandBodyText(update.command, update.text),
+    isGroup: !update.channelId.startsWith("D"),
+    mentionedBot: true,
+  });
+}
+
 function wirePort(
   context: GatewayAdapterContext,
   state: SlackState,
@@ -111,6 +144,14 @@ function wirePort(
       handleSlackAction(context, update),
       context.logger,
       "Slack approval failed",
+      { channelId: update.channelId },
+    );
+  });
+  port.onCommand((update) => {
+    catchAndLog(
+      handleSlackCommand(context, update),
+      context.logger,
+      "Slack command failed",
       { channelId: update.channelId },
     );
   });

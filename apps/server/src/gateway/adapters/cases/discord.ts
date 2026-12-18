@@ -83,6 +83,65 @@ export async function discordMessagesCase(): Promise<void> {
   });
 }
 
+export async function discordCommandsCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "discord",
+    secrets: { botToken: "dc-token" },
+  });
+  const fake = fakeDiscord();
+  const adapter = createDiscordAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  expect(fake.commands).toHaveLength(1);
+  expect(fake.commands[0]?.map((command) => command.name)).toEqual([
+    "new",
+    "stop",
+    "agent",
+    "status",
+    "help",
+  ]);
+  const agent = fake.commands[0]?.find((command) => command.name === "agent");
+  expect(agent).toMatchObject({
+    description: "Switch agent",
+    descriptionLocalizations: {
+      fr: "Changer d’agent",
+      "es-ES": "Cambiar de agente",
+    },
+    options: [
+      {
+        name: "handle",
+        type: "string",
+        required: true,
+        descriptionLocalizations: { "zh-CN": "智能体标识" },
+      },
+    ],
+  });
+  let deferred = 0;
+  fake.emitCommand({
+    interactionId: "i-1",
+    commandName: "agent",
+    handle: "moka",
+    chatId: "ch-dm",
+    guildId: null,
+    userId: "u-1",
+    userLabel: "Léo",
+    async defer() {
+      deferred += 1;
+    },
+  });
+  await tick();
+  expect(made.messages[0]).toMatchObject({
+    externalMessageId: "i-1",
+    externalChatId: "ch-dm",
+    externalUserId: "u-1",
+    bodyText: "/agent moka",
+    isGroup: false,
+    mentionedBot: true,
+  });
+  expect(deferred).toBe(1);
+}
+
 export async function discordInteractionCase(): Promise<void> {
   const made = await createTestContext({
     network: "discord",

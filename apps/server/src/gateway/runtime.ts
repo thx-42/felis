@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { gatewayConnection } from "../db/schema.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import {
   type GatewayDispatchDeps,
   handleApprovalAction,
@@ -115,6 +116,7 @@ async function doStartConnection(
     logger: logger.child({ connectionId, network: connection.network }),
     dataDir,
     origin,
+    locale: workspaceLocale(db, connection.workspaceId),
     callbacks: callbacksFor(state, connectionId, active),
   };
   try {

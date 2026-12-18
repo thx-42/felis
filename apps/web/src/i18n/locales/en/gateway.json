@@ -299,7 +299,14 @@
       "openSlack": "Open Slack",
       "tokensTitle": "Paste the two tokens",
       "botTokenLabel": "Bot token",
-      "appTokenLabel": "App token"
+      "appTokenLabel": "App token",
+      "commands": {
+        "new": "New conversation",
+        "stop": "Stop the current reply",
+        "agent": "Switch agent",
+        "status": "What the agent is doing",
+        "help": "Show available commands"
+      }
     }
   },
   "pairing": {

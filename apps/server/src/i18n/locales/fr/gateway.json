@@ -31,7 +31,16 @@
       "waiting": "attend ta réponse"
     },
     "unknownCommand": "Commande inconnue. Envoie /help pour voir les commandes disponibles.",
-    "help": "Commandes : /new (nouvelle conversation), /stop (arrêter la réponse), /agent <identifiant> (changer d’agent), /status (ce qu’il fait)."
+    "help": "Commandes : /new (nouvelle conversation), /stop (arrêter la réponse), /agent <identifiant> (changer d’agent), /status (ce qu’il fait).",
+    "helpSlack": "Commandes : /new (nouvelle conversation), /stop (arrêter la réponse), /agent <identifiant> (changer d’agent), /felis-status (ce qu’il fait).",
+    "descriptions": {
+      "new": "Nouvelle conversation",
+      "stop": "Arrêter la réponse en cours",
+      "agent": "Changer d’agent",
+      "agentHandle": "Identifiant de l’agent",
+      "status": "Ce que fait l’agent",
+      "help": "Voir les commandes disponibles"
+    }
   },
   "approval": {
     "prompt": "L’agent demande ton accord :\n{{summary}}",

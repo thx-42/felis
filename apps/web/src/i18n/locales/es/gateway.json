@@ -299,7 +299,14 @@
       "openSlack": "Abrir Slack",
       "tokensTitle": "Pega los dos tokens",
       "botTokenLabel": "Token del bot",
-      "appTokenLabel": "Token de la app"
+      "appTokenLabel": "Token de la app",
+      "commands": {
+        "new": "Nueva conversación",
+        "stop": "Detener la respuesta en curso",
+        "agent": "Cambiar de agente",
+        "status": "Qué está haciendo el agente",
+        "help": "Ver los comandos disponibles"
+      }
     }
   },
   "pairing": {

@@ -260,7 +260,12 @@ export async function executeCommand(
     case "status":
       return statusReply(deps, input);
     case "help":
-      return translate(locale, "gateway:commands.help");
+      return translate(
+        locale,
+        input.connection.network === "slack"
+          ? "gateway:commands.helpSlack"
+          : "gateway:commands.help",
+      );
     default:
       return translate(locale, "gateway:commands.unknownCommand");
   }

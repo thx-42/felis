@@ -61,6 +61,53 @@ export async function slackEventsCase(): Promise<void> {
   });
 }
 
+export async function slackCommandCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "slack",
+    secrets: { botToken: "xoxb-test", appToken: "xapp-test" },
+  });
+  const fake = fakeSlack("UBOT");
+  const adapter = createSlackAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  let acked = 0;
+  fake.emitCommand({
+    command: "/felis-status",
+    text: "",
+    channelId: "C1",
+    userId: "U1",
+    userLabel: "Léo",
+    triggerId: "tr-1",
+    async ack() {
+      acked += 1;
+    },
+  });
+  await tick();
+  expect(acked).toBe(1);
+  expect(made.messages[0]).toMatchObject({
+    externalMessageId: "tr-1",
+    externalChatId: "C1",
+    externalUserId: "U1",
+    bodyText: "/status",
+    mentionedBot: true,
+  });
+  fake.emitCommand({
+    command: "/agent",
+    text: "moka",
+    channelId: "C1",
+    userId: "U1",
+    userLabel: "Léo",
+    triggerId: "tr-2",
+    async ack() {
+      acked += 1;
+    },
+  });
+  await tick();
+  expect(acked).toBe(2);
+  expect(made.messages[1]).toMatchObject({ bodyText: "/agent moka" });
+}
+
 export async function slackApprovalCase(): Promise<void> {
   const made = await createTestContext({
     network: "slack",

@@ -1,12 +1,18 @@
 import {
   ActionRowBuilder,
+  ApplicationCommandOptionType,
+  type ApplicationCommandStringOptionData,
   ButtonBuilder,
   type ButtonInteraction,
   ButtonStyle,
+  type ChatInputApplicationCommandData,
+  type ChatInputCommandInteraction,
   Client,
   Events,
   GatewayIntentBits,
+  type LocalizationMap,
   type Message,
+  MessageFlags,
   Partials,
 } from "discord.js";
 import { AppError } from "../../errors.ts";
@@ -34,6 +40,33 @@ export type DiscordInteractionUpdate = {
   defer(): Promise<void>;
 };
 
+export type DiscordCommandUpdate = {
+  interactionId: string;
+  commandName: string;
+  handle?: string | undefined;
+  chatId: string;
+  threadId?: string | undefined;
+  guildId: string | null;
+  userId: string;
+  userLabel?: string | undefined;
+  defer(): Promise<void>;
+};
+
+export type DiscordCommandOption = {
+  name: string;
+  description: string;
+  descriptionLocalizations?: Record<string, string> | undefined;
+  type: "string";
+  required?: boolean | undefined;
+};
+
+export type DiscordCommand = {
+  name: string;
+  description: string;
+  descriptionLocalizations?: Record<string, string> | undefined;
+  options?: readonly DiscordCommandOption[] | undefined;
+};
+
 export type DiscordButton = {
   label: string;
   customId: string;
@@ -43,8 +76,10 @@ export type DiscordButton = {
 export type DiscordPort = {
   onMessage(handler: (update: DiscordInboundUpdate) => void): void;
   onInteraction(handler: (update: DiscordInteractionUpdate) => void): void;
+  onCommand(handler: (update: DiscordCommandUpdate) => void): void;
   onError(handler: (error: unknown) => void): void;
   login(token: string): Promise<void>;
+  setCommands(commands: readonly DiscordCommand[]): Promise<void>;
   destroy(): Promise<void>;
   getBotUserId(): string | undefined;
   sendMessage(
@@ -58,6 +93,7 @@ export type DiscordPort = {
 type DiscordHandlers = {
   message?: ((update: DiscordInboundUpdate) => void) | undefined;
   interaction?: ((update: DiscordInteractionUpdate) => void) | undefined;
+  command?: ((update: DiscordCommandUpdate) => void) | undefined;
   error?: ((error: unknown) => void) | undefined;
 };
 
@@ -105,13 +141,44 @@ function interactionUpdate(
   };
 }
 
+function commandInteractionUpdate(
+  interaction: ChatInputCommandInteraction,
+): DiscordCommandUpdate {
+  const channel = interaction.channel;
+  let chatId = interaction.channelId;
+  let threadId: string | undefined;
+  if (channel?.isThread()) {
+    threadId = channel.id;
+    chatId = channel.parentId ?? channel.id;
+  }
+  return {
+    interactionId: interaction.id,
+    commandName: interaction.commandName,
+    handle: interaction.options.getString("handle") ?? undefined,
+    chatId,
+    threadId,
+    guildId: interaction.guildId ?? null,
+    userId: interaction.user.id,
+    userLabel: interaction.user.globalName ?? interaction.user.username,
+    async defer() {
+      await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+      await interaction.deleteReply();
+    },
+  };
+}
+
 function registerHandlers(client: Client, handlers: DiscordHandlers): void {
   client.on(Events.MessageCreate, (message) => {
     handlers.message?.(messageUpdate(message));
   });
   client.on(Events.InteractionCreate, (interaction) => {
-    if (!interaction.isButton()) return;
-    handlers.interaction?.(interactionUpdate(interaction));
+    if (interaction.isButton()) {
+      handlers.interaction?.(interactionUpdate(interaction));
+      return;
+    }
+    if (interaction.isChatInputCommand()) {
+      handlers.command?.(commandInteractionUpdate(interaction));
+    }
   });
   client.on(Events.Error, (error) => {
     handlers.error?.(error);
@@ -158,6 +225,39 @@ async function sendTyping(client: Client, channelId: string): Promise<void> {
   await channel.sendTyping();
 }
 
+function optionData(
+  option: DiscordCommandOption,
+): ApplicationCommandStringOptionData {
+  return {
+    type: ApplicationCommandOptionType.String,
+    name: option.name,
+    description: option.description,
+    ...(option.descriptionLocalizations === undefined
+      ? {}
+      : {
+          descriptionLocalizations:
+            option.descriptionLocalizations as LocalizationMap,
+        }),
+    ...(option.required === undefined ? {} : { required: option.required }),
+  };
+}
+
+function commandData(command: DiscordCommand): ChatInputApplicationCommandData {
+  return {
+    name: command.name,
+    description: command.description,
+    ...(command.descriptionLocalizations === undefined
+      ? {}
+      : {
+          descriptionLocalizations:
+            command.descriptionLocalizations as LocalizationMap,
+        }),
+    ...(command.options === undefined
+      ? {}
+      : { options: command.options.map(optionData) }),
+  };
+}
+
 export function createDefaultDiscordPort(): DiscordPort {
   const client = new Client({
     intents: [
@@ -177,11 +277,19 @@ export function createDefaultDiscordPort(): DiscordPort {
     onInteraction(handler) {
       handlers.interaction = handler;
     },
+    onCommand(handler) {
+      handlers.command = handler;
+    },
     onError(handler) {
       handlers.error = handler;
     },
     async login(token) {
       await client.login(token);
+    },
+    async setCommands(commands) {
+      const application = client.application;
+      if (!application) throw unavailable();
+      await application.commands.set(commands.map(commandData));
     },
     destroy: () => client.destroy(),
     getBotUserId: () => client.user?.id,

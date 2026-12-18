@@ -31,7 +31,16 @@
       "waiting": "wartet auf deine Antwort"
     },
     "unknownCommand": "Unbekannter Befehl. Sende /help, um die verfügbaren Befehle zu sehen.",
-    "help": "Befehle: /new (neue Unterhaltung), /stop (Antwort stoppen), /agent <Handle> (Agent wechseln), /status (was er gerade tut)."
+    "help": "Befehle: /new (neue Unterhaltung), /stop (Antwort stoppen), /agent <Handle> (Agent wechseln), /status (was er gerade tut).",
+    "helpSlack": "Befehle: /new (neue Unterhaltung), /stop (Antwort stoppen), /agent <Handle> (Agent wechseln), /felis-status (was er gerade tut).",
+    "descriptions": {
+      "new": "Neue Unterhaltung",
+      "stop": "Laufende Antwort stoppen",
+      "agent": "Agent wechseln",
+      "agentHandle": "Handle des Agenten",
+      "status": "Was der Agent gerade tut",
+      "help": "Verfügbare Befehle anzeigen"
+    }
   },
   "approval": {
     "prompt": "Der Agent bittet um deine Zustimmung:\n{{summary}}",

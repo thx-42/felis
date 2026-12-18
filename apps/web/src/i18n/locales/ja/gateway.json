@@ -299,7 +299,14 @@
       "openSlack": "Slack を開く",
       "tokensTitle": "2つのトークンを貼り付け",
       "botTokenLabel": "ボットのトークン",
-      "appTokenLabel": "アプリのトークン"
+      "appTokenLabel": "アプリのトークン",
+      "commands": {
+        "new": "新しい会話",
+        "stop": "進行中の応答を停止",
+        "agent": "エージェントを変更",
+        "status": "エージェントの実行状況",
+        "help": "利用できるコマンドを表示"
+      }
     }
   },
   "pairing": {

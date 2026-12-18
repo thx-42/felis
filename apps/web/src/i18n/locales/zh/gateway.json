@@ -299,7 +299,14 @@
       "openSlack": "打开 Slack",
       "tokensTitle": "粘贴两个令牌",
       "botTokenLabel": "机器人令牌",
-      "appTokenLabel": "应用令牌"
+      "appTokenLabel": "应用令牌",
+      "commands": {
+        "new": "新对话",
+        "stop": "停止当前回复",
+        "agent": "切换智能体",
+        "status": "智能体正在做什么",
+        "help": "查看可用命令"
+      }
     }
   },
   "pairing": {

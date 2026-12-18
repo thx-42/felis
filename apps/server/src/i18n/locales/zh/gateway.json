@@ -31,7 +31,16 @@
       "waiting": "等待你的回复"
     },
     "unknownCommand": "未知命令。发送 /help 查看可用命令。",
-    "help": "命令：/new（新对话）、/stop（停止回复）、/agent <标识>（切换智能体）、/status（正在做什么）。"
+    "help": "命令：/new（新对话）、/stop（停止回复）、/agent <标识>（切换智能体）、/status（正在做什么）。",
+    "helpSlack": "命令：/new（新对话）、/stop（停止回复）、/agent <标识>（切换智能体）、/felis-status（正在做什么）。",
+    "descriptions": {
+      "new": "新对话",
+      "stop": "停止当前回复",
+      "agent": "切换智能体",
+      "agentHandle": "智能体标识",
+      "status": "智能体正在做什么",
+      "help": "查看可用命令"
+    }
   },
   "approval": {
     "prompt": "智能体请求你的批准：\n{{summary}}",

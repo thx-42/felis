@@ -2,10 +2,12 @@ import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import {
   createDefaultDiscordPort,
+  type DiscordCommandUpdate,
   type DiscordInboundUpdate,
   type DiscordInteractionUpdate,
   type DiscordPort,
 } from "./discord-port.ts";
+import { discordCommands } from "./native-commands.ts";
 import {
   catchAndLog,
   chunkText,
@@ -77,6 +79,39 @@ async function handleInteraction(
   });
 }
 
+async function handleCommand(
+  context: GatewayAdapterContext,
+  update: DiscordCommandUpdate,
+): Promise<void> {
+  await update.defer();
+  const handle = update.handle?.trim();
+  const bodyText =
+    handle !== undefined && handle.length > 0
+      ? `/${update.commandName} ${handle}`
+      : `/${update.commandName}`;
+  await context.callbacks.onMessage({
+    externalMessageId: update.interactionId,
+    externalChatId: update.chatId,
+    externalThreadId: update.threadId,
+    externalUserId: update.userId,
+    externalLabel: update.userLabel,
+    bodyText,
+    isGroup: update.guildId !== null,
+    mentionedBot: true,
+  });
+}
+
+async function registerDiscordCommands(
+  context: GatewayAdapterContext,
+  port: DiscordPort,
+): Promise<void> {
+  try {
+    await port.setCommands(discordCommands());
+  } catch (error) {
+    logFailure(context.logger, "Discord command registration failed", error);
+  }
+}
+
 function wirePort(
   context: GatewayAdapterContext,
   state: DiscordState,
@@ -100,6 +135,14 @@ function wirePort(
       { chatId: update.chatId },
     );
   });
+  port.onCommand((update) => {
+    catchAndLog(
+      handleCommand(context, update),
+      context.logger,
+      "Discord command failed",
+      { chatId: update.chatId },
+    );
+  });
   port.onError((error) => {
     logFailure(context.logger, "Discord client error", error);
   });
@@ -117,6 +160,7 @@ export function createDiscordAdapter(
       const port = wirePort(context, state, deps);
       await port.login(context.resolveSecret("botToken"));
       state.botUserId = port.getBotUserId();
+      await registerDiscordCommands(context, port);
     },
     async stop() {
       const active = state.port;

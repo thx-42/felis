@@ -1,5 +1,7 @@
+import { locales } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
+import { telegramCommands } from "./native-commands.ts";
 import {
   catchAndLog,
   chunkText,
@@ -88,6 +90,30 @@ async function handleCallback(
   }
 }
 
+async function registerTelegramCommands(
+  context: GatewayAdapterContext,
+  port: TelegramPort,
+): Promise<void> {
+  try {
+    await port.setMyCommands(telegramCommands(context.locale));
+  } catch (error) {
+    logFailure(context.logger, "Telegram command registration failed", error);
+    return;
+  }
+  for (const locale of locales) {
+    try {
+      await port.setMyCommands(telegramCommands(locale), locale);
+    } catch (error) {
+      logFailure(
+        context.logger,
+        "Telegram localized command registration failed",
+        error,
+        { locale },
+      );
+    }
+  }
+}
+
 async function startTelegram(
   context: GatewayAdapterContext,
   state: TelegramState,
@@ -119,6 +145,7 @@ async function startTelegram(
     const username = await port.init();
     if (username) state.botUsername = username;
   }
+  await registerTelegramCommands(context, port);
   catchAndLog(
     port.startPolling((username) => {
       if (username) state.botUsername = username;

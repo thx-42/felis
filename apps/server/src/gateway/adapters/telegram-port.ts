@@ -25,8 +25,16 @@ export type TelegramCallbackUpdate = {
 
 export type TelegramButton = { text: string; data: string };
 
+export type TelegramCommand = { command: string; description: string };
+
+export type TelegramLanguageCode = "fr" | "en" | "es" | "de" | "ja" | "zh";
+
 export type TelegramPort = {
   init?: () => Promise<string | undefined>;
+  setMyCommands(
+    commands: readonly TelegramCommand[],
+    languageCode?: TelegramLanguageCode,
+  ): Promise<void>;
   onMessage(handler: (update: TelegramInboundUpdate) => void): void;
   onCallbackQuery(handler: (update: TelegramCallbackUpdate) => void): void;
   onError(handler: (error: unknown) => void): void;
@@ -118,6 +126,13 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
     async init() {
       await bot.init();
       return bot.botInfo.username;
+    },
+    async setMyCommands(commands, languageCode) {
+      if (languageCode === undefined) {
+        await bot.api.setMyCommands(commands);
+        return;
+      }
+      await bot.api.setMyCommands(commands, { language_code: languageCode });
     },
     onMessage(handler) {
       handlers.message = handler;

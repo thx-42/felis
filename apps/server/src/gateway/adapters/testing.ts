@@ -12,6 +12,7 @@ import { newId } from "../../db/id.ts";
 import { gatewayConnection } from "../../db/schema.ts";
 import { createTestDatabase } from "../../db/testing.ts";
 import { AppError } from "../../errors.ts";
+import { workspaceLocale } from "../../i18n/workspace-locale.ts";
 import { seedWorkspace } from "../testing-db.ts";
 import type {
   GatewayAdapterContext,
@@ -91,6 +92,7 @@ export async function createAdapterContext(
     logger: pino({ level: "silent" }),
     dataDir: dirname(database.filePath),
     origin: "https://felis.test",
+    locale: workspaceLocale(database.db, ids.ws),
     callbacks: {
       async onMessage(message) {
         messages.push(message);
