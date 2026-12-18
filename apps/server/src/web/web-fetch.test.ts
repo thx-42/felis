@@ -15,6 +15,15 @@ const articleHtml = `<!doctype html>
 </article>
 </body></html>`;
 
+const textRoutes: Record<string, { type: string; body: string }> = {
+  "/api": {
+    type: "application/json",
+    body: '{\n  "a": [1, 2],\n  "b": { "c": "d e" }\n}',
+  },
+  "/broken-json": { type: "application/problem+json", body: "{ oops" },
+  "/long": { type: "text/plain; charset=utf-8", body: "x".repeat(200) },
+};
+
 let server: Server;
 let baseUrl: string;
 let dispatcher: Agent;
@@ -79,9 +88,10 @@ beforeAll(async () => {
       response.end("<p>Not found</p>");
       return;
     }
-    if (path === "/long") {
-      response.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-      response.end("x".repeat(200));
+    const route = textRoutes[path];
+    if (route) {
+      response.writeHead(200, { "content-type": route.type });
+      response.end(route.body);
       return;
     }
     response.writeHead(404);
@@ -168,6 +178,14 @@ test("cuts plain text at maxChars and marks it truncated", async () => {
   expect(page.truncated).toBe(true);
   expect(page.contentType).toBe("text/plain");
   expect(page.title).toBeUndefined();
+});
+
+test("compacts json bodies and keeps invalid json as sent", async () => {
+  const api = await fetchPage(`${baseUrl}/api`, { dispatcher });
+  expect(api.markdown).toBe('{"a":[1,2],"b":{"c":"d e"}}');
+  const broken = await fetchPage(`${baseUrl}/broken-json`, { dispatcher });
+  expect(broken.markdown).toBe("{ oops");
+  expect(broken.contentType).toBe("application/problem+json");
 });
 
 test("keeps the private address refusal with the public dispatcher", async () => {

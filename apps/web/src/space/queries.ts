@@ -1,10 +1,15 @@
 import { workspaceSchema } from "@felis/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
+import { detectedTimeZone } from "../onboarding/form.ts";
 
 export const spaceQuery = queryOptions({
   queryKey: ["space"],
-  queryFn: () => api("/api/me/space", workspaceSchema, { body: {} }),
+  // Opened the first time: in the human's own time zone, not UTC.
+  queryFn: () =>
+    api("/api/me/space", workspaceSchema, {
+      body: { timezone: detectedTimeZone() },
+    }),
   staleTime: Number.POSITIVE_INFINITY,
 });
 

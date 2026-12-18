@@ -150,8 +150,8 @@ export function memoryBlock(
     listMemories(db, { workspaceId, ownerMemberId: agentMemberId }).filter(
       (row) => !isExpired(row, now) && recalled(row),
     ).length >= tidyFrom;
+  // The fixed guide is in the system prompt (`toolGuide`), cached (D-282).
   return [
-    translate(locale, "runs:memory.guide"),
     ...(crowded ? [translate(locale, "runs:memory.tidy")] : []),
     ...framed(parts, { workspaceId, agentMemberId }, locale),
   ].join("\n");

@@ -184,6 +184,7 @@
     "requestTokens": "in {{input}} (caché {{cache}}) / out {{output}}",
     "context": "ctx {{tokens}} ({{percent}})",
     "prefixHash": "prefijo {{hash}}",
-    "contextInSystem": "subbloque incluido en SYSTEM, no enviado dos veces"
+    "contextInSystem": "subbloque incluido en SYSTEM, no enviado dos veces",
+    "contextInMessages": "subbloque incluido en <felis-context>, contado una vez"
   }
 }

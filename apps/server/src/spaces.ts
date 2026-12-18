@@ -139,7 +139,12 @@ export function isSpaceOf(
  * The human's own space, opened on first need: a workspace nobody else can be
  * in, so its library, safe, agenda and workflows are theirs alone (D-118).
  */
-export function ensureSpace(db: Database, userId: string): Workspace {
+export function ensureSpace(
+  db: Database,
+  userId: string,
+  /** The browser's, else the first workspace's; UTC only when neither. */
+  timezone?: string,
+): Workspace {
   return db.transaction((tx) => {
     const found = tx
       .select(columns)
@@ -156,7 +161,7 @@ export function ensureSpace(db: Database, userId: string): Workspace {
       color: "#7b93ff",
       cat: null,
       locale,
-      timezone: first?.timezone ?? "UTC",
+      timezone: timezone ?? first?.timezone ?? "UTC",
       avatarUrl: null,
     };
     insertWorkspace(tx, created, userId, userId);
