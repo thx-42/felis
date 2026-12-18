@@ -121,7 +121,7 @@ async function opensTheCodeSpace(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
-  await sees(page, "Jour par jour, sur 6 mois");
+  await sees(page, "apparaîtra ici après la première session");
   await shot(page, "80b-code-overview");
   await page.getByRole("button", { name: /^Explorer le code/ }).click();
   const draft = page.getByRole("textbox", { name: "Message à envoyer" });
