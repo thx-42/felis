@@ -78,7 +78,11 @@ test("the agent guide verifies the installer before preflight", () => {
   const digest = createHash("sha256")
     .update(readFileSync("install.py"))
     .digest("hex");
-  expect(readFileSync("docs/installation.md", "utf8")).toContain(
+  const guide = readFileSync("docs/installation.md", "utf8");
+  expect(guide).toContain(
+    "https://raw.githubusercontent.com/thx-42/felis/main/install.py",
+  );
+  expect(guide).toContain(
     `echo "${digest}  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check`,
   );
 });
@@ -92,8 +96,10 @@ test("both quick starts provide the same one-line agent prompt", () => {
       ),
   );
   expect(prompts[0]).toContain(
-    "https://raw.githubusercontent.com/thx-42/felis/",
+    "https://raw.githubusercontent.com/thx-42/felis/main/docs/installation.md",
   );
-  expect(prompts[0]).toContain("/docs/installation.md");
+  expect(prompts[0]).toContain(
+    "only if it returns 404, use https://raw.githubusercontent.com/thx-42/felis/dev/docs/installation.md",
+  );
   expect(prompts[1]).toBe(prompts[0]);
 });

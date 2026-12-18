@@ -4147,7 +4147,10 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   `--check` interroge Docker et seul `--apply` installe. Le script ne provisionne pas l’hôte.
 - La commande du guide vérifie le SHA-256 du script avant exécution. Le script vérifie celui
   du manifeste Compose publié à une révision précise. À chaque évolution de Compose, actualiser
-  révision et empreinte dans le script, puis révision et empreinte du script dans le guide. Les README pointent vers une révision précise du guide à actualiser après chaque modification.
+  révision et empreinte dans le script, puis empreinte du script dans le guide. Les README
+  suivent le guide de `main`, avec repli sur `dev` uniquement en cas de 404 avant la première
+  publication. Le script vient de la même branche que le guide. Une erreur de vérification
+  interrompt toujours l’installation.
   Les tags des images restent ceux du canal choisi.
 - Une seule installation neuve par moteur local. Le dossier privé, le projet, les volumes, le
   réseau et le port sont contrôlés pour éviter une reprise implicite. Aucun nettoyage automatique

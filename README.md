@@ -121,7 +121,7 @@ itself. It can also connect to an instance hosted elsewhere.
 Paste this line into a trusted AI agent’s chat. Docker access gives control of the host.
 
 ```text
-Here is the documentation to install Felis: https://raw.githubusercontent.com/thx-42/felis/47f5aad5061a9ebb063c8a607e5211adec92906c/docs/installation.md — Ask me about stable or nightly and how I want to access Felis, then follow the guide to install it on my server. Leave account setup to me.
+Here is the documentation to install Felis: https://raw.githubusercontent.com/thx-42/felis/main/docs/installation.md (only if it returns 404, use https://raw.githubusercontent.com/thx-42/felis/dev/docs/installation.md). Ask me about stable or nightly and how I want to access Felis, then follow the guide to install it on my server. Leave account setup to me.
 ```
 
 [Server sizing, SSH, HTTPS and recovery (French)](docs/installation.md).

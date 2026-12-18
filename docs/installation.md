@@ -76,7 +76,9 @@ Gardez 8787 privé. Le script ne vérifie pas le proxy externe.
 2. Vérifiez les prérequis, le disque et la mémoire. Ne modifiez pas les droits, les paquets,
    le pare-feu, le DNS ou une instance existante. Ne consultez jamais les journaux des services,
    les secrets ni le contenu des volumes. N’acceptez aucun identifiant dans les options.
-3. Adaptez les options après `"$f"` dans la commande ci-dessous. Conservez la vérification
+3. Si vous avez lu ce guide sur `dev`, remplacez `/main/install.py` par `/dev/install.py` dans
+   la commande. La branche du guide détermine le script, indépendamment du canal des images.
+   Adaptez les options après `"$f"` dans la commande ci-dessous. Conservez la vérification
    d’intégrité. Exécutez d’abord avec `--check`. Au premier échec, arrêtez-vous et rapportez le code.
 4. Si les contrôles passent et que la configuration est convenue, remplacez uniquement `--check`
    par `--apply`. Au résultat `owner_setup_required`, indiquez le dossier, le canal, l’adresse et
@@ -84,7 +86,7 @@ Gardez 8787 privé. Le script ne vérifie pas le proxy externe.
    Ne créez pas de compte et ne récupérez jamais le lien d’installation.
 
 ```sh
-(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/da19c7f6a51a8f327794ecbda64538d859ac1da0/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check)
+(f=$(mktemp) && trap 'rm -f "$f"' EXIT && curl -qfsS --max-time 60 https://raw.githubusercontent.com/thx-42/felis/main/install.py -o "$f" && echo "3ced498ea003c9e2c5f10fcb2bc00926d7dc4eeb3d84a821c6fb4a52ade74941  $f" | sha256sum --check --status && python3 -I "$f" --channel stable --check)
 ```
 
 ## Créer le premier compte soi-même
