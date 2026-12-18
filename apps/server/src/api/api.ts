@@ -47,6 +47,7 @@ import { gatewayRoutes } from "./gateway.ts";
 import { gatewayCardRoutes } from "./gateway-card.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
+import { healthRoutes } from "./health.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { instanceResetRoutes } from "./instance-reset.ts";
@@ -164,6 +165,12 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs));
 
+/** The workspace health and figures (D-288, D-050). */
+const monitoringRoutes = (db: Database) =>
+  new Hono<SessionEnv>()
+    .route("/", healthRoutes(db))
+    .route("/", statsRoutes(db));
+
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
@@ -240,7 +247,7 @@ export function apiRoutes(
     .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", statsRoutes(db))
+    .route("/", monitoringRoutes(db))
     .route("/", limitRoutes(db));
   mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);

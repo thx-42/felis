@@ -21,6 +21,7 @@ export * from "./gateway-card.ts";
 export * from "./git-path.ts";
 export * from "./goal.ts";
 export * from "./goal-state.ts";
+export * from "./health.ts";
 export * from "./library.ts";
 export * from "./limits.ts";
 export * from "./locale.ts";
