@@ -55,10 +55,22 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Figure({ value, unit }: { value: string | undefined; unit: string }) {
+function Figure({
+  value,
+  unit,
+  running,
+}: {
+  value: string | undefined;
+  unit: string;
+  running: boolean;
+}) {
   const { t } = useTranslation("projects");
   if (value === undefined) {
-    return <p className="t3 pt-1 text-sm">{t("env.none")}</p>;
+    return (
+      <p className="t3 pt-1 text-sm">
+        {running ? t("state.starting") : t("env.none")}
+      </p>
+    );
   }
   return (
     <p className="text-[32px] font-semibold leading-tight tracking-tight">
@@ -76,6 +88,7 @@ export function MachineSection({
   project: Project;
 }) {
   const { t } = useTranslation("projects");
+  const running = project.state === "running";
   const [range, setRange] = useState<ProjectSampleRange>("1h");
   const samples =
     useProjectSamples(workspaceId, project.id, range).data?.samples ?? [];
@@ -111,6 +124,7 @@ export function MachineSection({
           <Figure
             value={cpuNow === undefined ? undefined : `${Math.round(cpuNow)} %`}
             unit={t("env.ofCpus", { count: project.cpus })}
+            running={running}
           />
           {cpu.length > 1 ? (
             <AreaChart
@@ -126,6 +140,7 @@ export function MachineSection({
           <Figure
             value={memoryNow === undefined ? undefined : gb(memoryNow)}
             unit={t("env.ofGb", { gb: gb(project.memoryBytes) })}
+            running={running}
           />
           {memory.length > 1 ? (
             <AreaChart
@@ -139,7 +154,7 @@ export function MachineSection({
         </Card>
         <Card title={t("env.disk")}>
           {diskNow === undefined ? (
-            <Figure value={undefined} unit="" />
+            <Figure value={undefined} unit="" running={running} />
           ) : (
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <Donut

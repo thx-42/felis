@@ -50,7 +50,7 @@ function RoomName({
     >
       <span
         aria-hidden="true"
-        className="w-[17px] text-center text-[15px] text-ink-3"
+        className="w-[17px] text-center text-[15px] text-ink-3 max-md:grid max-md:size-10 max-md:flex-none max-md:place-items-center max-md:rounded-lg max-md:bg-raised max-md:text-ink-2"
       >
         #
       </span>

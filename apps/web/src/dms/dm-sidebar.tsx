@@ -6,7 +6,6 @@ import { useAgents } from "../agents/queries.ts";
 import { RightClickMenu } from "../app-views/menu.tsx";
 import { setMuted } from "../app-views/room-api.ts";
 import { AgentCat } from "../avatar/cat-avatar.tsx";
-import { TodayLink } from "../dms/today.tsx";
 import { cn } from "../lib/cn.ts";
 import { useAgentStatuses } from "../presence/queries.ts";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
@@ -135,7 +134,6 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
         </h2>
       </header>
       <nav aria-label={t("page.title")} className="flex flex-col gap-3 p-2">
-        <TodayLink />
         <MySpace />
         <ul className="flex flex-col gap-0.5">
           {entries.map((entry) => (

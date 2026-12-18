@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GoalsWaiting } from "../goals/goals-waiting.tsx";
 import { sideHeadingClass, sideLinkClass } from "../ui/woven.ts";
 import { useHiddenSpaces } from "./hidden-spaces.ts";
-import { SpaceIcon, type SpaceKey } from "./space-icon.tsx";
+import { SpaceIcon, type SpaceKey, TodayIcon } from "./space-icon.tsx";
 import { SpacePins } from "./space-pins.tsx";
 
 export type { SpaceKey } from "./space-icon.tsx";
@@ -41,13 +41,16 @@ export function SpaceLinks({
   workspaceId,
   title,
   only,
+  withToday = true,
 }: {
   workspaceId: string;
   title?: string;
   /** The spaces offered; all of them by default. */
   only?: readonly SpaceKey[];
+  /** Show the Today link in the grid; false when already shown above on phone. */
+  withToday?: boolean;
 }) {
-  const { t } = useTranslation("rooms");
+  const { t } = useTranslation(["rooms", "dms"]);
   const hidden = useHiddenSpaces();
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
@@ -64,6 +67,17 @@ export function SpaceLinks({
         <SpacePins keys={offered.map((space) => space.key)} />
       </div>
       <nav aria-label={heading} className="grid grid-cols-2 gap-x-0.5 gap-y-px">
+        {withToday ? (
+          <Link
+            to="/messages"
+            hash="today"
+            aria-current={pathname === "/messages" ? "page" : undefined}
+            className={sideLinkClass}
+          >
+            <TodayIcon />
+            <span className="truncate">{t("dms:today")}</span>
+          </Link>
+        ) : null}
         {visibleSpaces(only, hidden).map((space) => (
           <Link
             key={space.key}

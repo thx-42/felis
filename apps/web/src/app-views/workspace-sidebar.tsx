@@ -1,7 +1,6 @@
 import type { Sidebar } from "@felis/shared";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { TodayLink } from "../dms/today.tsx";
 import { WorkspaceSettingsButton } from "../manage/settings-link.tsx";
 import { wovenClass } from "../ui/woven.ts";
 import { SpaceLinks } from "../workflows/space-links.tsx";
@@ -41,7 +40,6 @@ export function WorkspaceSidebar({
         aria-label={t("navLabel")}
         className="flex flex-1 flex-col gap-4 px-2 py-3"
       >
-        <TodayLink />
         <SpaceLinks workspaceId={workspaceId} />
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>

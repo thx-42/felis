@@ -64,7 +64,7 @@ function SendButton({ ready }: { ready: boolean }) {
   const { t } = useTranslation("chat");
   return (
     <Button
-      variant={ready ? "accent" : "ghost"}
+      variant={ready ? "accent" : "secondary"}
       type="submit"
       size="icon"
       aria-label={t("composer.send")}

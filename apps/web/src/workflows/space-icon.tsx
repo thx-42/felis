@@ -18,6 +18,23 @@ const icons = {
 
 export type SpaceKey = keyof typeof icons;
 
+export function TodayIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className="size-4 flex-none"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 6h16M4 12h11M4 18h14" />
+    </svg>
+  );
+}
+
 export function SpaceIcon({ space }: { space: SpaceKey }) {
   return (
     <svg

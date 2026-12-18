@@ -203,7 +203,10 @@ function ActivitySection({
     );
   }
   if (activity.data === undefined) return null;
-  if (activity.data.days.length === 0) {
+  const hasActivity = activity.data.days.some(
+    (day) => day.messages > 0 || day.turns > 0 || day.tokens > 0,
+  );
+  if (!hasActivity) {
     return (
       <p className="flex items-center gap-2.5 rounded-xl border border-line px-4 py-3.5 text-[13px] text-ink-3">
         <ClockIcon />

@@ -8,6 +8,7 @@ import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
+import { TodayIcon } from "../workflows/space-icon.tsx";
 
 type News = z.infer<typeof activitySchema>;
 const row =
@@ -15,14 +16,21 @@ const row =
 const heading = "mt-6 mb-1 px-2 text-sm font-medium text-ink-2";
 
 export function TodayLink() {
-  const { t } = useTranslation("dms");
+  const { t } = useTranslation(["dms", "panel"]);
+  const needs = usePanel().data?.needs.length ?? 0;
   return (
     <Link
       to="/messages"
       hash="today"
-      className="flex min-h-11 items-center rounded-sm px-2 text-sm font-semibold hover:bg-hover"
+      className="flex min-h-12 items-center gap-3 border-b border-line px-1.5 py-2.5 text-sm font-semibold text-ink no-underline hover:bg-hover"
     >
-      {t("today")}
+      <TodayIcon />
+      <span>{t("dms:today")}</span>
+      {needs > 0 ? (
+        <span className="ml-auto text-xs font-medium text-warn">
+          {t("panel:forYou")} · {needs}
+        </span>
+      ) : null}
     </Link>
   );
 }
@@ -154,12 +162,9 @@ export function Today() {
     (item) => item.author.agentId ?? item.author.id,
   );
   return (
-    <section className="mx-auto w-full max-w-3xl px-3 py-5 md:px-8 md:py-10">
-      <div className="flex items-center justify-between px-2">
+    <section className="mx-auto w-full max-w-2xl px-3 py-5 md:px-8 md:py-10">
+      <div className="px-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("today")}</h1>
-        <Link to="/agents" className="btn btn-ghost">
-          {t("shell:side.agents")}
-        </Link>
       </div>
       <div className="mt-4 flex gap-5 border-b border-line px-2">
         {[false, true].map((past) => (
