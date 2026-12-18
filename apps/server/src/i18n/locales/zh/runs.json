@@ -391,6 +391,7 @@
     "memoryConfidence": "用于 inferred：sure、likely 或 guess。",
     "memoryDays": "用于 temporary：多少天后过期。",
     "memoryPinned": "始终加载此记忆。",
+    "memoryPlatformOnly": "仅在当前平台生效的规则或偏好（例如 Discord 或 Telegram 上的格式要求）设为 true；通用事实设为 false 或省略。",
     "searchLibrary": "搜索 library，即工作区的第二大脑（互链的 Markdown 笔记）。查询为空时：列出所有笔记。",
     "libraryQuery": "要搜索的词；留空则列出全部。",
     "readNote": "读取一条笔记及其反向链接。",
@@ -589,6 +590,8 @@
       "guess": "推断，猜测"
     },
     "until": "直到 {{date}}",
+    "platformOnly": "仅限 {{platform}}",
+    "fromPlatform": "来自 {{platform}}",
     "private": "与你的用户的私人对话：你是他们的个人 agent，不属于任何 workspace。你在这里记住的一切都属于你（own 范围），并跟随你到任何地方；笔记库工具会读写你自己的个人笔记库（独立于任何 workspace）。这里没有 workspace 的共享记忆。",
     "scope": "范围：own 用于你的使命与工作方式；person 用于与你对话者独有的偏好与事实；shared 仅用于所有智能体都需要的持久人类事实（名字、已确认的居住城市、过敏）。",
     "person": "你对正在与你交谈的人的了解（只有此人会在你的回答中受益）：",

@@ -18,6 +18,8 @@ function memory(index: number): MemoryRow {
     sourceThreadId: null,
     roomId: null,
     sourceMessageId: null,
+    platform: null,
+    platformOnly: false,
     createdAt: at,
     updatedAt: at,
     expiresAt: null,
@@ -32,4 +34,19 @@ test("the memories kept fit the budget once written as prompt lines", () => {
   expect(kept.length).toBeLessThan(rows.length);
   expect(tokensOf(written)).toBeLessThanOrEqual(budgets.own);
   expect(used).toBeLessThanOrEqual(budgets.own);
+});
+
+test("memory lines show platform origin and platform-only restriction", () => {
+  const onlyDiscord = {
+    ...memory(1),
+    platform: "discord" as const,
+    platformOnly: true,
+  };
+  const fromDiscord = {
+    ...memory(2),
+    platform: "discord" as const,
+    platformOnly: false,
+  };
+  expect(line(onlyDiscord, "fr")).toContain("discord uniquement");
+  expect(line(fromDiscord, "fr")).toContain("depuis discord");
 });

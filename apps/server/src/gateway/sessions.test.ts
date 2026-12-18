@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { afterEach, expect, onTestFinished, test } from "vitest";
 import { folderComputers } from "../computers/testing.ts";
-import { gatewayChat, message } from "../db/schema.ts";
+import { gatewayChat, gatewayConnection, message } from "../db/schema.ts";
+import { addMemory, recalledIn } from "../memory/memory-store.ts";
 import { createSecretRegistry } from "../secret-registry.ts";
 import { sendComputerFile } from "./files.ts";
 import {
@@ -125,4 +126,42 @@ test("a binary attachment follows the active chat and cannot target a previous s
   await send(s, connection.id, { bodyText: "/new" });
   await expect(s.service.sendFile(job, file)).rejects.toThrow();
   expect(sent).toEqual(["chat-1", "chat-1"]);
+});
+
+test("platform-only memories stay on their platform while general ones travel", async () => {
+  const s = await createScene();
+  const { connection, chat } = await startedChat(s);
+  s.db
+    .update(gatewayConnection)
+    .set({ network: "discord" })
+    .where(eq(gatewayConnection.id, connection.id))
+    .run();
+  const base = {
+    workspaceId: s.ids.ws,
+    authorMemberId: s.ids.mokaMemberId,
+    sourceThreadId: chat.threadId,
+  };
+  const discordOnly = addMemory(s.db, base, {
+    ownerMemberId: s.ids.mokaMemberId,
+    type: "permanent",
+    confidence: null,
+    pinned: false,
+    text: "Pas de caractères ASCII",
+    expiresAt: null,
+    platformOnly: true,
+  });
+  const general = addMemory(s.db, base, {
+    ownerMemberId: s.ids.mokaMemberId,
+    type: "permanent",
+    confidence: null,
+    pinned: false,
+    text: "Préfère les réponses courtes",
+    expiresAt: null,
+    platformOnly: false,
+  });
+  expect(discordOnly.platform).toBe("discord");
+  expect(general.platform).toBe("discord");
+  expect(recalledIn(s.db, chat.threadId)(discordOnly)).toBe(true);
+  expect(recalledIn(s.db, "other-felis-thread")(discordOnly)).toBe(false);
+  expect(recalledIn(s.db, "other-felis-thread")(general)).toBe(true);
 });

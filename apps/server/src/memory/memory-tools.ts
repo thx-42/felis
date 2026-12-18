@@ -117,6 +117,7 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
     pinned: input.pinned ?? false,
     text: input.text,
     expiresAt: input.expiresInDays ? inDays(input.expiresInDays) : null,
+    platformOnly: input.platformOnly ?? false,
   };
   const roomId =
     about === null ? closedRoomOf(where.db, where.threadId) : undefined;
@@ -165,6 +166,7 @@ function changed(where: Where, locale: Locale, raw: unknown): Answer {
     pinned: input.pinned ?? row.pinned,
     text: input.text ?? row.text,
     expiresAt: type === "temporary" ? expiresAt : null,
+    platformOnly: input.platformOnly ?? row.platformOnly,
   });
   if (!isOwnPrivateThread(where.db, where.threadId)) keepHome(where.db, row.id);
   return say(locale, "runs:model.memory.updated", {

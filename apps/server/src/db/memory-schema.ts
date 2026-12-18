@@ -41,6 +41,22 @@ export const memory = sqliteTable(
     sourceMessageId: text("source_message_id").references(() => message.id, {
       onDelete: "set null",
     }),
+    /** Platform where this memory was noted ("felis" or a Gateway network). */
+    platform: text("platform", {
+      enum: [
+        "felis",
+        "telegram",
+        "discord",
+        "whatsapp",
+        "imessage",
+        "matrix",
+        "slack",
+      ],
+    }),
+    /** True when the memory only applies on `platform`. */
+    platformOnly: integer("platform_only", { mode: "boolean" })
+      .notNull()
+      .default(false),
     createdAt: at("created_at").notNull(),
     updatedAt: at("updated_at").notNull(),
     expiresAt: at("expires_at"),
