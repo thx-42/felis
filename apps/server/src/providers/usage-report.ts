@@ -3,7 +3,7 @@ import {
   type UsageReport,
   usageReportSchema,
 } from "@felis/shared";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, provider } from "../db/schema.ts";
 import type { Pricing } from "./pricing.ts";
@@ -154,6 +154,37 @@ function addSide(state: State, row: SideRow, source: ProviderRow): void {
   addValue(state.subAgents.cost, cost);
 }
 
+/**
+ * A workspace's accounts; one lent from someone's own space costs what its
+ * owner said it costs, since the workspace has nowhere to say it.
+ */
+function accountsOf(db: Database, workspaceId: string): ProviderRow[] {
+  const rows = db
+    .select()
+    .from(provider)
+    .where(eq(provider.workspaceId, workspaceId))
+    .all();
+  const lent = rows.flatMap((row) =>
+    row.lentFromId !== null && row.monthlyPrice === null
+      ? [row.lentFromId]
+      : [],
+  );
+  if (lent.length === 0) return rows;
+  const prices = new Map(
+    db
+      .select({ id: provider.id, monthlyPrice: provider.monthlyPrice })
+      .from(provider)
+      .where(inArray(provider.id, lent))
+      .all()
+      .map((source) => [source.id, source.monthlyPrice]),
+  );
+  return rows.map((row) =>
+    row.lentFromId === null || row.monthlyPrice !== null
+      ? row
+      : { ...row, monthlyPrice: prices.get(row.lentFromId) ?? null },
+  );
+}
+
 function membersOfUsers(db: Database, workspaceId: string) {
   const rows = db
     .select({ id: member.id, userId: member.userId })
@@ -171,11 +202,7 @@ export function usageReport(
   now = new Date(),
 ): UsageReport {
   const info = periodOf(range, now);
-  const providers = db
-    .select()
-    .from(provider)
-    .where(eq(provider.workspaceId, workspaceId))
-    .all();
+  const providers = accountsOf(db, workspaceId);
   const byId = new Map(providers.map((row) => [row.id, row]));
   const runs = selectRuns(db, workspaceId, info.previousFrom, now);
   const sides = selectSideUsage(db, workspaceId, info.previousFrom, now);

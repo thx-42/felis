@@ -283,3 +283,18 @@ test("reports people, sub-agents, heat and the other ranges", () => {
   expect(year.buckets).toHaveLength(12);
   expect(year.buckets[0]?.start).toBe(new Date(2026, 0, 1).toISOString());
 });
+
+test("a subscription lent from someone's own space costs its owner's price", () => {
+  const { db } = database;
+  const space = addWorkspace(db, now);
+  const [source, lent] = [newId(), newId()];
+  addProvider(db, source, space, "chatgpt", "ChatGPT Plus", { monthly: 20 });
+  addProvider(db, lent, fixture.ws, "chatgpt", "ChatGPT Plus", {
+    lent: source,
+  });
+  const report = usageReport(db, fixture.ws, "month", pricing, now);
+  expect(
+    report.providers.find((p) => p.providerId === lent)?.monthlyPrice,
+  ).toBe(20);
+  expect(report.paid).toBeCloseTo(200 + 20 + 0.28);
+});
