@@ -19,7 +19,7 @@ import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
-import { createPricing, type Pricing } from "../providers/pricing.ts";
+import type { Pricing } from "../providers/pricing.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
@@ -51,6 +51,7 @@ import { gatewayRoutes } from "./gateway.ts";
 import { gatewayCardRoutes } from "./gateway-card.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
+import { healthRoutes } from "./health.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { instanceResetRoutes } from "./instance-reset.ts";
@@ -85,6 +86,7 @@ import { statsRoutes } from "./stats.ts";
 import { subscriptionRoutes } from "./subscriptions.ts";
 import { uiActionRoutes } from "./ui-action.ts";
 import { updateRoutes } from "./updates.ts";
+import { usagePricing } from "./usage-pricing.ts";
 import {
   vmAccountRoutes,
   vmMachineRoutes,
@@ -181,6 +183,12 @@ const peopleRoutes = ({ db, runs, vault, dataDir }: ApiDeps) =>
     .route("/", peopleCardRoutes(db, vault, dataDir))
     .route("/", followUpRoutes(db, runs, vault));
 
+/** The workspace health and figures (D-288, D-050). */
+const monitoringRoutes = (db: Database) =>
+  new Hono<SessionEnv>()
+    .route("/", healthRoutes(db))
+    .route("/", statsRoutes(db));
+
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
@@ -204,18 +212,6 @@ const presenceOf = (deps: ApiDeps) =>
     deps.computers,
     deps.reviewing,
   );
-
-function usagePricing(
-  deps: Pick<ApiDeps, "pricing" | "dataDir"> & { logger?: Logger | undefined },
-): Pricing {
-  return (
-    deps.pricing ??
-    createPricing({
-      dataDir: deps.dataDir,
-      ...(deps.logger && { logger: deps.logger }),
-    })
-  );
-}
 
 /** Notes and files of each library, and the background reader of new files. */
 function libraryRoutesOf(deps: ApiDeps & { logger?: Logger | undefined }) {
@@ -293,7 +289,7 @@ export function apiRoutes(
     .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
-    .route("/", statsRoutes(db))
+    .route("/", monitoringRoutes(db))
     .route("/", limitRoutes(db, usagePricing(deps)));
   mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);
