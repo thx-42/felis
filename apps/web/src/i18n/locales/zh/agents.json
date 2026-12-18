@@ -85,6 +85,12 @@
     "instructions": {
       "label": "指令"
     },
+    "memory": {
+      "label": "记忆"
+    },
+    "library": {
+      "label": "库"
+    },
     "appearance": {
       "label": "外观"
     },

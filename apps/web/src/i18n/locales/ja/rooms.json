@@ -449,6 +449,9 @@
   },
   "notes": {
     "searchLabel": "全文検索",
+    "scopes": "ノート",
+    "ownSpace": "マイスペース",
+    "agents": "エージェント",
     "searchPlaceholder": "すべてのノートを検索…",
     "searchEmpty": "一致するノートはありません。",
     "treeLabel": "ノートツリー",

@@ -5,7 +5,12 @@ import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { NoteEditor } from "./note-editor.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
-import { useRemoveNote, useRenameNote, useSaveNote } from "./queries.ts";
+import {
+  type LibraryScope,
+  useRemoveNote,
+  useRenameNote,
+  useSaveNote,
+} from "./queries.ts";
 
 const small = "btn-sm";
 type Mode = "view" | "edit" | "rename" | "delete";
@@ -172,7 +177,7 @@ function ViewActions({
 
 /** What a human does with a note: edit, rename or delete it. */
 function NoteActions({
-  workspaceId,
+  scope,
   path,
   mode,
   onMode,
@@ -180,7 +185,7 @@ function NoteActions({
   onOpen,
   onRemoved,
 }: {
-  workspaceId: string;
+  scope: LibraryScope;
   path: string;
   mode: Mode;
   onMode: (mode: Mode) => void;
@@ -188,8 +193,8 @@ function NoteActions({
   onOpen: (path: string) => void;
   onRemoved: () => void;
 }) {
-  const rename = useRenameNote(workspaceId);
-  const remove = useRemoveNote(workspaceId);
+  const rename = useRenameNote(scope);
+  const remove = useRemoveNote(scope);
   const submitRename = async (to: string): Promise<boolean> => {
     try {
       await rename.mutateAsync({ from: path, to });
@@ -234,19 +239,19 @@ function NoteActions({
 
 /** The centre column: the note, its editor, and the human's actions. */
 export function NoteView({
-  workspaceId,
+  scope,
   note,
   onOpen,
   onCreate,
   onRemoved,
 }: {
-  workspaceId: string;
+  scope: LibraryScope;
   note: Note;
   onOpen: (path: string) => void;
   onCreate: (target: string) => void;
   onRemoved: () => void;
 }) {
-  const save = useSaveNote(workspaceId);
+  const save = useSaveNote(scope);
   // A note just created is empty: it opens ready to be written.
   const [mode, setMode] = useState<Mode>(note.body === "" ? "edit" : "view");
   const [draft, setDraft] = useState(note.body);
@@ -264,7 +269,7 @@ export function NoteView({
       </header>
       <div className="mb-6 flex justify-end">
         <NoteActions
-          workspaceId={workspaceId}
+          scope={scope}
           path={note.path}
           mode={mode}
           onMode={setMode}

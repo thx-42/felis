@@ -9,6 +9,8 @@ export const agentTabs = [
   "profile",
   "model",
   "instructions",
+  "memory",
+  "library",
   "appearance",
   "computer",
   "tools",
@@ -20,7 +22,14 @@ export type AgentTab = z.infer<typeof agentTabSchema>;
 /** The page's search: which tab is open. */
 export const agentSearchSchema = z.object({
   tab: agentTabSchema.optional().catch(undefined),
+  note: z.string().optional().catch(undefined),
 });
+
+/** Personal agents alone have a memory and a library of their own. */
+export function visibleAgentTabs(personal: boolean): readonly AgentTab[] {
+  if (personal) return agentTabs;
+  return agentTabs.filter((tab) => tab !== "memory" && tab !== "library");
+}
 
 function TabLink({
   agentId,
@@ -60,7 +69,9 @@ export function AgentSettingsSidebar({
   tab: AgentTab;
 }) {
   const { t } = useTranslation("agents");
-  const header = useAgent(agentId).data?.file.header;
+  const detail = useAgent(agentId).data;
+  const header = detail?.file.header;
+  const tabs = visibleAgentTabs(detail?.personal !== undefined);
   return (
     <nav
       aria-label={t("tabs.settingsLabel")}
@@ -76,7 +87,7 @@ export function AgentSettingsSidebar({
         </div>
       </header>
       <div className="flex flex-col gap-1 p-2">
-        {agentTabs.map((entry) => (
+        {tabs.map((entry) => (
           <TabLink
             key={entry}
             agentId={agentId}
@@ -98,12 +109,14 @@ export function AgentTabStrip({
   tab: AgentTab;
 }) {
   const { t } = useTranslation("agents");
+  const personal = useAgent(agentId).data?.personal !== undefined;
+  const tabs = visibleAgentTabs(personal);
   return (
     <nav
       aria-label={t("tabs.label")}
       className="flex gap-1 overflow-x-auto border-b border-line pb-2 md:hidden"
     >
-      {agentTabs.map((entry) => (
+      {tabs.map((entry) => (
         <TabLink
           key={entry}
           agentId={agentId}

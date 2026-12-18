@@ -59,9 +59,9 @@ import { placeTransition } from "./shell/place-transition.ts";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
-  const { tab } = agentDetailRoute.useSearch();
+  const { tab, note } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
-  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} />;
+  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} note={note} />;
 }
 
 function ThreadRoute() {
@@ -83,12 +83,13 @@ function AgentTalksRoute() {
 
 function LibraryRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { tab, note, skill, q } = libraryRoute.useSearch();
+  const { tab, note, agent, skill, q } = libraryRoute.useSearch();
   return workspaceId === undefined ? null : (
     <LibraryPage
       workspaceId={workspaceId}
       tab={tab ?? "notes"}
       note={note}
+      agent={agent}
       skill={skill}
       q={q}
     />
