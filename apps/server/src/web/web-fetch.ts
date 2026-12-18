@@ -150,12 +150,23 @@ function mediaTypeOf(header: string | null): string {
   return type === undefined || type === "" ? "unknown" : type;
 }
 
+const isJsonType = (type: string) =>
+  type === "application/json" || type.endsWith("+json");
+
 function isTextType(type: string): boolean {
   return (
-    type.startsWith("text/") ||
-    type === "application/json" ||
-    type === "application/xml"
+    type.startsWith("text/") || isJsonType(type) || type === "application/xml"
   );
+}
+
+/** JSON without its indentation: the model reads fewer tokens for the same data. */
+function compactJson(body: string): string {
+  try {
+    return JSON.stringify(JSON.parse(body));
+  } catch {
+    // Not valid JSON despite its type: the model gets it as sent.
+    return body;
+  }
 }
 
 function isSupportedType(type: string): boolean {
@@ -181,6 +192,9 @@ function render(
 ): { title: string | undefined; markdown: string } {
   if (contentType === "text/html" || contentType === "application/xhtml+xml") {
     return htmlToMarkdown(body, url);
+  }
+  if (isJsonType(contentType)) {
+    return { title: undefined, markdown: compactJson(body) };
   }
   if (isTextType(contentType)) return { title: undefined, markdown: body };
   throw unsupportedType(contentType);

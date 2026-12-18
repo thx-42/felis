@@ -1,3 +1,6 @@
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import {
   defaultLocale,
   dockerStatusSchema,
@@ -58,6 +61,39 @@ test("the first account lists the machines, starting with Ce serveur", async () 
       reservedMemoryBytes: 2_147_483_648,
     },
   ]);
+});
+
+test("on the Mac app, the linked Mac is named as the computer this server runs on", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "felis-host-"));
+  const linkFile = join(dir, "link.json");
+  const app = await createSignedInApp({ hostLinkFile: linkFile });
+  const read = async () =>
+    machinesSchema.parse(
+      await (await app.browser.get("/api/instance/machines")).json(),
+    ).hostDeviceId;
+  try {
+    expect(await read()).toBeNull();
+    const now = new Date();
+    app.db
+      .insert(machine)
+      .values({
+        id: "mac-1",
+        name: "Teos-MacBook-Air",
+        kind: "device",
+        state: "online",
+        updatedAt: now,
+        createdAt: now,
+      })
+      .run();
+    const link = { origin: "http://localhost:1", machineId: "mac-1" };
+    await writeFile(linkFile, JSON.stringify(link));
+    expect(await read()).toBe("mac-1");
+    await writeFile(linkFile, JSON.stringify({ ...link, machineId: "gone" }));
+    expect(await read()).toBeNull();
+  } finally {
+    await app.cleanup();
+    await rm(dir, { recursive: true, force: true });
+  }
 });
 
 test("anyone signed in learns whether Docker answers on this server", async () => {

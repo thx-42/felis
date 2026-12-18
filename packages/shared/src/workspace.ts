@@ -51,6 +51,12 @@ export const answerWorkspaceCardSchema = z.discriminatedUnion("choice", [
   z.strictObject({ choice: z.literal("decline") }),
 ]);
 
+/** What the browser says when it opens one's own space: its time zone. */
+export const openSpaceSchema = z.strictObject({
+  // An unknown zone is not worth a failure: the space falls back on another.
+  timezone: z.string().refine(isTimeZone).optional().catch(undefined),
+});
+
 /** The order a human gives their workspaces in the rail. */
 export const workspaceOrderSchema = z.strictObject({
   workspaceIds: z.array(z.string().min(1)).max(500),

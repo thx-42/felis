@@ -1,5 +1,6 @@
 import type { AgentHeader } from "@felis/shared";
 import { actsForOwner } from "../agents/personal-guard.ts";
+import { isOwnPrivateThread } from "../agents/seat.ts";
 import { gatewayOfThread } from "../gateway/thread-context.ts";
 import { goalOfThread } from "../goals/goal-rows.ts";
 import { diagnosingUser } from "../health/diagnose-tool.ts";
@@ -33,5 +34,7 @@ export function toolsOfRun(
     manages: actsForOwner(db, job)
       ? managingTools(db, job.workspaceId, job.agentMemberId)
       : undefined,
+    // The library refuses its tools there anyway: none is offered.
+    privateDm: isOwnPrivateThread(db, job.threadId),
   };
 }

@@ -25,7 +25,7 @@ export const contextPieceKinds = [
 export const contextPieceKindSchema = z.enum(contextPieceKinds);
 export type ContextPieceKind = z.infer<typeof contextPieceKindSchema>;
 
-/** A part of the instructions, recorded with each traced step. */
+/** A part of the instructions or of `<felis-context>`, recorded with each traced step. */
 export const contextPieceSchema = z.object({
   kind: contextPieceKindSchema,
   text: z.string(),
@@ -66,6 +66,8 @@ export const devtoolsEntrySchema = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("CONTEXT"),
     piece: contextPieceKindSchema,
+    /** In the system prompt, else in `<felis-context>`; absent in older traces. */
+    inSystem: z.boolean().optional(),
   }),
   z.object({ ...base, type: z.literal("USER"), author: z.string() }),
   z.object({ ...base, type: z.literal("AGENT"), author: z.string() }),

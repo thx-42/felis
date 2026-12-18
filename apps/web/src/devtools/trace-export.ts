@@ -236,7 +236,13 @@ function pointBlock(
     entry.type === "REQUEST" && entry.prefixHash
       ? t("export.prefixHash", { hash: entry.prefixHash })
       : "",
-    entry.type === "CONTEXT" ? t("export.contextInSystem") : "",
+    // Older traces had every piece in SYSTEM.
+    entry.type === "CONTEXT" && entry.inSystem === false
+      ? t("export.contextInMessages")
+      : "",
+    entry.type === "CONTEXT" && entry.inSystem !== false
+      ? t("export.contextInSystem")
+      : "",
   ]
     .filter(Boolean)
     .join("  ");
@@ -248,7 +254,12 @@ function pointBlock(
   if (entry.content) {
     const lines = entry.content.split("\n").map((line) => `  | ${line}`);
     block += `${lines.join("\n")}\n`;
-  } else if (entry.raw !== null && entry.raw !== undefined) {
+  } else if (
+    // A request's raw response repeats its THINK and CALL entries.
+    entry.type !== "REQUEST" &&
+    entry.raw !== null &&
+    entry.raw !== undefined
+  ) {
     block += `  | ${JSON.stringify(entry.raw)}\n`;
   }
   return block;
@@ -280,14 +291,4 @@ export function exportJson(
       ? trace.entries
       : trace.entries.slice(0, Math.max(0, options.upTo + 1));
   return JSON.stringify({ ...trace, entries }, null, 2);
-}
-
-export function exportFileName(title: string, format: ExportFormat): string {
-  const slug = oneLine(title)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return `felis-devtools-${slug || "conversation"}.${format}`;
 }

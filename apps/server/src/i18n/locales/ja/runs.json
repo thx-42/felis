@@ -330,6 +330,7 @@
     "uiData": "バインディング {\"@path\": \"/field\"} が読み取る初期データです",
     "uiTooLarge": "インターフェースが大きすぎます。小さくしてください。",
     "uiRefused": "インターフェースが拒否されたため、何も表示されていません。修正して `show_ui` をもう一度呼び出してください。\n{{problem}}",
+    "htmlRefused": "ページは拒否され、何も表示されません。修正して `show_html` をもう一度呼び出してください。\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "人間が自分の画面で見る、あなたのコンピューターのブラウザです。ページを読むには `browser_snapshot` を使用してください。",
     "findTools": "キーワードで MCP サーバーのツールを検索します（多すぎて一覧表示できません）。ツールの名前、説明、引数を返します。",
@@ -465,7 +466,7 @@
     "workflowGraph": "ワークフローのグラフ（JSONオブジェクトまたはJSON文字列：nodes、edges、comments、groups）。指示のルールに従うこと",
     "webSearch": "コンピューターなしでウェブを検索します。見つかったページ（タイトル、アドレス、抜粋）を返します。ニュースや学習後に変わった可能性のある情報に。その後 web_fetch でページを読みます。",
     "webQuery": "探している内容（数語または質問）。",
-    "webFetch": "公開ウェブページをコンピューターなしで読み、Markdown で返します。フォーム入力や JavaScript の実行はしません。それにはコンピューターを使ってください。",
+    "webFetch": "公開ウェブページをコンピューターなしで読み、Markdown で返します。フォーム入力や JavaScript の実行はしません。それにはコンピューターを使ってください。API の場合は、URL で必要なフィールドだけを指定してください。",
     "webUrl": "ページの完全なアドレス（http または https）。",
     "proposeGateway": "人間にメッセージアプリ（Telegram、Discord、Slack）から話しかけられるよう提案する：メッセージの下のカードが手順を案内する。そこで返事をするのはあなた自身。ボットのトークンは人間がカードに自分で入力する：会話の中では絶対に求めない。",
     "gateway": {
@@ -486,7 +487,7 @@
       "button": "Button：action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}。クリックすると、イベントとそのコンテキストが人からのメッセージとしてあなたに送られます。`show_ui` の直後にターンを終えてください。"
     },
     "showHtml": {
-      "intro": "`show_html`：`show_ui` では表現できない場合のみ使います（グラフ、アニメーション、図解、ミニゲーム、電卓、または明示的なHTMLページの依頼）。<body> の内容を <style> と <script> とともに渡します。フレームは隔離されており、ネットワーク・ストレージ・Cookie は使えません。https://cdn.jsdelivr.net のスクリプトとスタイル（Chart.js、D3 など）のみ読み込めます。必ずテーマの CSS 変数（--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text）を使ってください。",
+      "intro": "`show_html`：`show_ui` では表現できない場合のみ使います（グラフ、アニメーション、図解、ミニゲーム、電卓、または明示的なHTMLページの依頼）。<body> の内容を <style> と <script> とともに渡します。フレームは隔離されており、ネットワーク・ストレージ・Cookie は使えません。https://cdn.jsdelivr.net のスクリプトとスタイル（Chart.js、D3 など）のみ読み込めます。必ずテーマの CSS 変数（--bg、--surface、--sunken、--ink、--muted、--line、--accent、--accent-ink、--ok、--warn、--danger、--font-text）を使ってください。コードは呼び出しに直接書き、思考の中で HTML や CSS の完全な下書きを作らないでください。",
       "send": "ページ内で `felis.send(text)` を呼ぶと、人からのメッセージとしてテキストがあなたに送られます（最大2,000文字、1秒に1回まで）。回答を期待する場合は `show_html` の直後にターンを終えてください。"
     },
     "birth": {
@@ -512,7 +513,8 @@
       "workspaceDeclined": "（拒否）",
       "htmlSent_one": "{{shown}} {{count}}件のメッセージを送信しました。",
       "htmlSent_other": "{{shown}} {{count}}件のメッセージを送信しました。",
-      "ui": "[felis] このメッセージの下にインターフェースを表示しました{{title}}（{{components}}個のコンポーネント）。",
+      "ui": "[felis] このメッセージの下にインターフェースを表示しました{{title}}（{{components}}個のコンポーネント）。{{texts}}",
+      "uiTexts": "表示したテキスト：\n{{texts}}",
       "uiAnswer": "{{shown}} 人間はそこから「{{action}}」を送信しました。",
       "mcp": "MCPサーバー「{{title}}」の追加を提案しました（{{state}}）。",
       "workflow": "ワークフローを提案しました（下書き {{id}}）。このIDで `read_workflow` を実行すると、人間が承認したかどうかがわかります。",

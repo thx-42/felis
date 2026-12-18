@@ -1,6 +1,7 @@
 import {
   createWorkspaceSchema,
   type Me,
+  openSpaceSchema,
   workspaceIdentitySchema,
   workspaceLookSchema,
   workspaceOrderSchema,
@@ -41,9 +42,10 @@ export function workspaceRoutes(db: Database, dataDir: string) {
       orderWorkspaces(db, context.var.userId, workspaceIds);
       return context.json(me(db, context.var.userId));
     })
-    .post("/me/space", (context) =>
-      context.json(ensureSpace(db, context.var.userId)),
-    )
+    .post("/me/space", jsonBody(openSpaceSchema), (context) => {
+      const { timezone } = context.req.valid("json");
+      return context.json(ensureSpace(db, context.var.userId, timezone));
+    })
     .post("/workspaces", jsonBody(createWorkspaceSchema), (context) => {
       const { takeSpaceProviders, ...input } = context.req.valid("json");
       const created = createSharedWorkspace(

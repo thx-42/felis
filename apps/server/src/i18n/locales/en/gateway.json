@@ -20,28 +20,28 @@
     "alreadyLinked": "This account is already linked to a member of this workspace."
   },
   "commands": {
-    "newCreated": "New conversation opened. Write your next message here.",
+    "newCreated": "New conversation with {{agent}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
     "stopped": "I stopped the current reply.",
-    "nothingRunning": "Nothing is running right now: there is nothing to stop.",
-    "agentSwitched": "{{handle}} will answer in this conversation from now on.",
+    "nothingRunning": "No reply in progress in this thread.",
+    "agentSwitched": "{{agent}} will answer your next message.\nModel: {{model}}",
     "agentNotFound": "I cannot find an agent named “{{handle}}” in this workspace. Use /agent with a valid handle.",
-    "status": "{{agent}} · {{state}} · {{url}}",
+    "status": "{{agent}} · {{state}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
     "state": {
-      "idle": "idle",
+      "idle": "ready",
       "running": "responding",
       "waiting": "waiting for your answer"
     },
     "unknownCommand": "Unknown command. Send /help to see the available commands.",
-    "help": "Commands: /new (new conversation), /stop (stop the reply), /agent <handle> (switch agent), /status (what it is doing).",
-    "helpSlack": "Commands: /new (new conversation), /stop (stop the reply), /agent <handle> (switch agent), /felis-status (what it is doing).",
     "descriptions": {
       "new": "New conversation",
       "stop": "Stop the current reply",
       "agent": "Switch agent",
       "agentHandle": "Agent handle",
-      "status": "What the agent is doing",
+      "status": "Show agent, model and activity",
       "help": "Show available commands"
-    }
+    },
+    "unavailable": "unavailable",
+    "agentUsage": "/agent <handle>"
   },
   "approval": {
     "prompt": "The agent asks for your approval:\n{{summary}}",

@@ -175,6 +175,8 @@ export type ToolsOf = {
   gateway?: boolean | undefined;
   /** A personal agent working for an owner who may repair felis (D-288). */
   diagnose?: boolean | undefined;
+  /** A personal agent's private talk with its human: no library there. */
+  privateDm?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -191,6 +193,7 @@ export function toolsFor({
   manages,
   gateway,
   diagnose,
+  privateDm,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
@@ -213,7 +216,7 @@ export function toolsFor({
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
     ...(diagnose ? diagnoseToolSpecs(locale) : {}),
-    ...libraryToolSpecs(locale),
+    ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
     ...artifactToolSpecs(locale),

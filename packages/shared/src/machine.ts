@@ -40,6 +40,8 @@ export const dockerStatusSchema = z.object({ available: z.boolean() });
 
 export const machinesSchema = z.object({
   machines: z.array(machineSchema),
+  /** The paired computer this server runs on (the Mac app): shown with « Ce serveur » as one (D-289). */
+  hostDeviceId: z.string().nullable(),
 });
 
 /** A code an administrator shows to a computer, and when it stops working (D-174). */

@@ -2,7 +2,7 @@ import type { Project } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { useSidebar } from "../app-views/queries.ts";
 import { cn } from "../lib/cn.ts";
-import { machineName } from "../projects/machine-name.ts";
+import { useMachineNames } from "../projects/machine-name.ts";
 import { CrewCard, FortnightCards } from "../projects/overview/bars-cards.tsx";
 import { CalendarCard } from "../projects/overview/calendar-card.tsx";
 import { MachineSection } from "../projects/overview/machine-section.tsx";
@@ -43,6 +43,7 @@ export function ProjectOverview({
 }) {
   const { t } = useTranslation("projects");
   const machines = useMachines().data ?? [];
+  const machineNames = useMachineNames();
   const sessions = useProjectSessions(workspaceId, project.id).data ?? [];
   const activity = useProjectActivity(workspaceId, project.id);
   const members = useSidebar(workspaceId).data?.members ?? [];
@@ -66,8 +67,11 @@ export function ProjectOverview({
           />
         </div>
         <p className="mono t3 text-[12.5px]">
-          {machineName(machines, project.machineId, t("machine.local"))} ·{" "}
-          {t(`source.${project.source.kind}`)} · <SizeLine project={project} />
+          {machineNames.line(
+            machines.find((machine) => machine.id === project.machineId),
+          )}{" "}
+          · {t(`source.${project.source.kind}`)} ·{" "}
+          <SizeLine project={project} />
         </p>
       </header>
       <MachineSection workspaceId={workspaceId} project={project} />

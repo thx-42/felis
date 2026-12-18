@@ -5,12 +5,8 @@ import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
-import {
-  type ExportFormat,
-  exportFileName,
-  exportJson,
-  exportText,
-} from "./trace-export.ts";
+import { type ExportFormat, exportJson, exportText } from "./trace-export.ts";
+import { exportFileName } from "./trace-file-name.ts";
 
 const txtIcon =
   "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6";

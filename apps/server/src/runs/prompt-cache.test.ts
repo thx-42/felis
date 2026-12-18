@@ -9,6 +9,7 @@ import { afterEach, expect, test } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { member, thread } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { addMemory } from "../memory/memory-store.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -112,6 +113,11 @@ test("system instructions stay byte-identical across runs when memory or thread 
   });
 
   expect(second.instructions).toBe(first.instructions);
+  // The fixed memory guide is cached with the system, not resent each turn.
+  const guide = translate("fr", "runs:memory.guide");
+  expect(second.instructions).toContain(guide);
+  expect(note1).not.toContain(guide);
+  expect(note2).not.toContain(guide);
   expect(second.instructions).not.toContain("<memory-");
   expect(second.instructions).not.toContain("Météo hebdo");
   const lastContent = String(second.messages.at(-1)?.content ?? "");
@@ -187,4 +193,22 @@ test("tools are sorted deterministically, draft_workflow is compact, ask_choices
   expect(specs.browser__browser_navigate?.description).not.toContain(
     "browser_snapshot",
   );
+});
+
+test("a personal agent's private talk offers no library tools", () => {
+  const of = {
+    header: baseHeader,
+    computersOnline: false,
+    locale: "fr" as const,
+  };
+  expect(Object.keys(toolsFor(of))).toContain("search_library");
+  const inPrivate = Object.keys(toolsFor({ ...of, privateDm: true }));
+  for (const name of [
+    "search_library",
+    "read_note",
+    "write_note",
+    "delete_note",
+  ]) {
+    expect(inPrivate).not.toContain(name);
+  }
 });

@@ -20,28 +20,28 @@
     "alreadyLinked": "Dieses Konto ist bereits mit einem Mitglied dieses Workspace verknüpft."
   },
   "commands": {
-    "newCreated": "Neue Unterhaltung geöffnet. Schreibe deine nächste Nachricht hier.",
+    "newCreated": "Neue Unterhaltung mit {{agent}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
     "stopped": "Ich habe die laufende Antwort gestoppt.",
-    "nothingRunning": "Gerade läuft nichts: es gibt nichts zu stoppen.",
-    "agentSwitched": "{{handle}} antwortet ab jetzt in dieser Unterhaltung.",
+    "nothingRunning": "In dieser Unterhaltung läuft keine Antwort.",
+    "agentSwitched": "{{agent}} antwortet auf deine nächste Nachricht.\nModell: {{model}}",
     "agentNotFound": "Ich finde keinen Agenten namens „{{handle}}“ in diesem Workspace. Nutze /agent mit einem gültigen Handle.",
-    "status": "{{agent}} · {{state}} · {{url}}",
+    "status": "{{agent}} · {{state}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
     "state": {
       "idle": "bereit",
       "running": "antwortet",
       "waiting": "wartet auf deine Antwort"
     },
     "unknownCommand": "Unbekannter Befehl. Sende /help, um die verfügbaren Befehle zu sehen.",
-    "help": "Befehle: /new (neue Unterhaltung), /stop (Antwort stoppen), /agent <Handle> (Agent wechseln), /status (was er gerade tut).",
-    "helpSlack": "Befehle: /new (neue Unterhaltung), /stop (Antwort stoppen), /agent <Handle> (Agent wechseln), /felis-status (was er gerade tut).",
     "descriptions": {
       "new": "Neue Unterhaltung",
       "stop": "Laufende Antwort stoppen",
       "agent": "Agent wechseln",
       "agentHandle": "Handle des Agenten",
-      "status": "Was der Agent gerade tut",
+      "status": "Agent, Modell und Aktivität anzeigen",
       "help": "Verfügbare Befehle anzeigen"
-    }
+    },
+    "unavailable": "nicht verfügbar",
+    "agentUsage": "/agent <Handle>"
   },
   "approval": {
     "prompt": "Der Agent bittet um deine Zustimmung:\n{{summary}}",
