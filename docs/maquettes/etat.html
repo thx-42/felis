@@ -76,12 +76,15 @@ button{font:inherit}
 .hd .sub{flex-basis:100%;color:var(--ink-2);margin-top:-4px}
 .back{display:none}
 .pm{display:grid;place-items:center;flex:none;font-weight:700;letter-spacing:-.03em;color:var(--g);background:color-mix(in oklab,var(--g) 17%,#161618)}
-.sum{display:flex;align-items:center;gap:18px;padding:20px 22px;flex-wrap:wrap}
-.sum>*{position:relative}.sum .txt{flex:1;min-width:240px;display:flex;flex-direction:column;gap:4px}
-.sum .big{font-size:24px;font-weight:600;letter-spacing:-.02em}
-.sum .ring{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in oklab,var(--danger) 16%,#141416);color:var(--danger)}
-.sum .ring .ic{width:24px;height:24px}
-.counts{display:flex;gap:14px;font-size:13px;color:var(--ink-2)}.counts span{display:inline-flex;align-items:center;gap:6px}
+.pane>.fade{z-index:0}.pane>.in{position:relative;z-index:1}
+.hero2{display:flex;align-items:center;gap:16px}
+.hero2 .ring{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;background:color-mix(in oklab,var(--m) 16%,#141416);color:var(--m)}
+.hero2 .ring .ic{width:24px;height:24px}
+.hero2 .txt{display:flex;flex-direction:column;gap:4px}
+.hero2 .big{font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
+.counts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.counts .chip{height:30px;padding:0 12px;font-size:13px;background:rgb(20 20 23/.7)}
+.counts .btn{margin-left:auto}
 .grp{display:flex;flex-direction:column;gap:8px}
 .grp .sec{display:flex;align-items:center;gap:10px}.grp .sec h2{font-size:14px;font-weight:600}
 .list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
@@ -129,14 +132,14 @@ button{font:inherit}
 @container (max-width:900px){.side{display:none}.cols{grid-template-columns:1fr}}
 @container (max-width:700px){
  .rail{display:none}.back{display:inline-flex;margin-left:-8px}
- .in{padding:16px 16px 60px;gap:20px}.feed{padding:16px}.detail{padding-left:14px}
+ .in{padding:16px 16px 60px;gap:20px}.hd .lbl,.hd .when{display:none}.hero2 .big{font-size:23px}.hero2 .ring{width:44px;height:44px;border-radius:13px}.counts .btn{margin-left:0;width:100%;justify-content:center;height:44px}.feed{padding:16px}.detail{padding-left:14px}
 .popov{left:12px;right:12px;bottom:auto;top:64px;width:auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="mock"><span>Écran</span><div class="seg" id="views" role="group" aria-label="Écran"></div><span>Format</span><div class="seg" id="sizes" role="group" aria-label="Format"></div><span class="t3">Données d’exemple</span></div>
+<div class="mock"><span>Écran</span><div class="seg" id="views" role="group" aria-label="Écran"></div><span>État</span><div class="seg" id="moods" role="group" aria-label="État"></div><span>Format</span><div class="seg" id="sizes" role="group" aria-label="Format"></div><span class="t3">Données d’exemple</span></div>
 <div id="app"></div>
 <script>
 {
@@ -183,19 +186,25 @@ const G=[
   {id:'pc2',m:'▢',c:'#7b93ff',n:'Navigateur léger',d:'Endormi, se réveille quand un agent en a besoin',st:'off',w:'depuis 3 h'},
   {id:'web',m:'T',c:'#7dd3fc',n:'Recherche web',d:'Tavily, puis Exa',st:'ok',w:'il y a 20 min'}]]
 ];
-const ALL=G.flatMap(([,r])=>r),BAD=ALL.filter(x=>x.st==='err'),MEH=ALL.filter(x=>x.st==='warn');
-const S={view:'rail',phone:false,pop:true,open:'wa',steps:true,setup:1};
+const ALL=G.flatMap(([,r])=>r);
+/* l’état global de la maquette : erreurs, avertissements seulement, ou tout bon */
+const eff=x=>x.st==='off'?'off':S.mood==='err'?x.st:S.mood==='warn'?(x.st==='err'?'ok':x.st):'ok';
+const cnt=st=>ALL.filter(x=>eff(x)===st).length;
+const MOOD={err:['#f87171',n=>`${n} choses ne marchent plus`],warn:['#fbbf24',n=>`${n} choses à surveiller`],ok:['#4ade80',()=>'Tout fonctionne']};
+let BAD=[],MEH=[];
+const S={mood:'err',view:'rail',phone:false,pop:true,open:'wa',steps:true,setup:1};
 const dot=st=>`<span class="dot ${st==='ok'?'':st}" title="${{ok:'Fonctionne',warn:'À surveiller',err:'En panne',off:'Endormi'}[st]}"></span>`;
 
 /* ---------- barre de gauche ---------- */
+const alertBtn=(st='')=>S.mood==='ok'?'':`<button class="alert ${S.mood==='warn'?'warn':''}" data-a="pop" ${st} aria-label="${(S.mood==='err'?BAD:MEH).length} problèmes">${ic(I.warn)}<span class="n">${(S.mood==='err'?BAD:MEH).length}</span></button>`;
 const rail=()=>`<nav class="rail" aria-label="Workspaces"><span class="ws" style="--g:#9fd3b8">${ic(I.chat)}</span><hr>
  <span class="ws on" style="--g:#7b93ff">M</span><span class="ws" style="--g:#f2a65a">A</span><span class="ws" style="--g:#a6a6ae;font-size:22px;font-weight:400">+</span>
  <span class="sp"></span>
- <button class="alert" data-a="pop" aria-expanded="${S.pop&&S.view==='rail'}" aria-label="${BAD.length} problèmes" title="${BAD.length} problèmes, ${MEH.length} à surveiller">${ic(I.warn)}<span class="n">${BAD.length}</span></button>
+ ${alertBtn()}
  <span class="me-av">${leo}<span class="dot"></span></span></nav>`;
 const popov=()=>`<div class="pop popov" role="dialog" aria-label="Problèmes">
- <div class="hd2"><b style="font-size:15px">${BAD.length} choses ne marchent plus</b><span class="sp"></span><button class="icon-btn" data-a="pop" aria-label="Fermer">${ic(I.x)}</button></div>
- ${BAD.map(x=>`<button class="prob" data-a="goto" data-v="${x.id}">${pm(x.m,x.c,30)}<span class="txt"><b>${x.n}</b><span>${x.why.split(':')[0].split('.')[0]}.</span></span>${dot('err')}</button>`).join('')}
+ <div class="hd2"><b style="font-size:15px">${S.mood==='err'?`${BAD.length} choses ne marchent plus`:`${MEH.length} choses à surveiller`}</b><span class="sp"></span><button class="icon-btn" data-a="pop" aria-label="Fermer">${ic(I.x)}</button></div>
+ ${(S.mood==='err'?BAD:MEH).map(x=>`<button class="prob" data-a="goto" data-v="${x.id}">${pm(x.m,x.c,30)}<span class="txt"><b>${x.n}</b><span>${x.why.split(':')[0].split('.')[0]}.</span></span>${dot(eff(x))}</button>`).join('')}
  <div class="end"><button class="btn btn-sm" data-a="view" data-v="page">Voir l’état de tout</button><span class="sp"></span><button class="btn btn-sm btn-accent" data-a="view" data-v="chat">${ada.replace('class="av','style="width:18px;height:18px" class="av')}Demander à Ada</button></div></div>`;
 
 /* ---------- un salon derrière ---------- */
@@ -227,18 +236,19 @@ const chat=()=>`<div class="main"><div class="top">${ada.replace('class="av','st
 
 /* ---------- page État ---------- */
 const LBL={ok:'Fonctionne',warn:'À surveiller',err:'En panne',off:'Endormi'};
-const row=x=>{const open=S.open===x.id&&x.why;return`<div class="srow ${x.st==='err'?'bad':x.st==='warn'?'meh':''} ${open?'open':''}">
- <button class="li" data-a="${x.why?'open':'noop'}" data-v="${x.id}" ${x.why?`aria-expanded="${!!open}"`:''}>${pm(x.m,x.c,32)}<span class="txt"><b>${x.n}</b><span>${x.d}</span><span class="stl">${dot(x.st)}<b>${LBL[x.st]}</b>· ${x.w}</span></span>${x.why?`<span class="chev">${ic(I.chev)}</span>`:''}</button>
+const row=x=>{const st=eff(x),has=x.why&&(st==='err'||st==='warn');const open=S.open===x.id&&has;return`<div class="srow ${st==='err'?'bad':st==='warn'?'meh':''} ${open?'open':''}">
+ <button class="li" data-a="${has?'open':'noop'}" data-v="${x.id}" ${has?`aria-expanded="${!!open}"`:''}>${pm(x.m,x.c,32)}<span class="txt"><b>${x.n}</b><span>${x.d}</span><span class="stl">${dot(st)}<b>${LBL[st]}</b>· ${st==='ok'&&x.st!=='ok'?'il y a 1 min':x.w}</span></span>${has?`<span class="chev">${ic(I.chev)}</span>`:''}</button>
  ${open?`<div class="detail"><div class="ident"><div class="nm">${pm(x.m,x.c,40)}<b>${x.n}</b></div><div class="facts">${x.f.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('')}</div></div>
- <span class="prob-h">${x.st==='err'?'Le problème':'À surveiller'}</span><p class="why">${x.why}</p><div class="log">${x.log.map(([t,l])=>`<div class="ck"><span class="t3 mono xs">${t}</span><span>${l}</span></div>`).join('')}</div>
+ <span class="prob-h">${st==='err'?'Le problème':'À surveiller'}</span><p class="why">${x.why}</p><div class="log">${x.log.map(([t,l])=>`<div class="ck"><span class="t3 mono xs">${t}</span><span>${l}</span></div>`).join('')}</div>
  <div class="acts">${x.acts.map(([l,p])=>`<button class="btn btn-sm ${p?'btn-accent':''}">${l}</button>`).join('')}<button class="btn btn-sm" data-a="view" data-v="chat">${ic(I.chat)}Demander à Ada</button></div></div>`:''}</div>`};
-const page=()=>`<div class="pane"><div class="in">
- <div class="hd"><button class="icon-btn back" aria-label="Retour">${ic(I.back)}</button><h1 class="h1">État de felis</h1><span class="sp"></span><span class="t3 s">Vérifié à 10:41</span><button class="btn btn-sm">${ic(I.refresh)}Tout revérifier</button>
- <p class="sub">Tout ce qui fait marcher tes agents, et ce qui coince. Cette page marche même quand les modèles sont en panne.</p></div>
- <div class="card sum">${fade('#f87171','fade-right','o-10')}<span class="ring">${ic(I.warn)}</span><span class="txt"><span class="big">${BAD.length} choses ne marchent plus</span><span class="counts"><span>${dot('err')}${BAD.length} en panne</span><span>${dot('warn')}${MEH.length} à surveiller</span><span>${dot('ok')}${ALL.filter(x=>x.st==='ok').length} fonctionnent</span></span></span><button class="btn btn-accent" data-a="view" data-v="chat">${ic(I.chat)}Demander à Ada pourquoi</button></div>
- <div class="cols">${[G.slice(0,2),G.slice(2)].map(col=>`<div style="display:flex;flex-direction:column;gap:22px">${col.map(([t,rows])=>`<div class="grp"><div class="sec"><h2>${t}</h2><span class="t3 s">${rows.filter(r=>r.st==='err').length?`${rows.filter(r=>r.st==='err').length} en panne`:rows.length}</span></div><div class="list">${[...rows].sort((a,b)=>'ewoz'.indexOf(a.st[0])-'ewoz'.indexOf(b.st[0])).map(row).join('')}</div></div>`).join('')}</div>`).join('')}</div>
- <p class="t3 s">Tu vois ce que tu peux réparer : l’instance si tu l’administres, le reste si tu gères le workspace. Les messages d’erreur ne montrent jamais une clé ni un mot de passe.</p>
-</div></div>`;
+const page=()=>{const [c,title]=MOOD[S.mood];const n=S.mood==='err'?cnt('err'):cnt('warn');
+ return`<div class="pane"><div class="fade fade-down long o-25" style="--fade:${c}"></div><div class="in">
+ <div class="hd"><button class="icon-btn back" aria-label="Retour">${ic(I.back)}</button><h1 class="h1">État de felis</h1><span class="sp"></span><button class="btn btn-sm" aria-label="Tout revérifier">${ic(I.refresh)}<span class="lbl">Tout revérifier</span></button></div>
+ <div class="hero2" style="--m:${c}"><span class="ring">${ic(S.mood==='ok'?I.ok:I.warn)}</span><span class="txt"><span class="big">${title(n)}</span><span class="t2 s">Vérifié à 10:41</span></span></div>
+ <div class="counts">${cnt('err')?`<span class="chip">${dot('err')}${cnt('err')} en panne</span>`:''}${cnt('warn')?`<span class="chip">${dot('warn')}${cnt('warn')} à surveiller</span>`:''}<span class="chip">${dot('ok')}${cnt('ok')} fonctionnent</span>${S.mood==='ok'?'':`<button class="btn btn-accent" data-a="view" data-v="chat">${ic(I.chat)}Demander à Ada pourquoi</button>`}</div>
+ <div class="cols">${[G.slice(0,2),G.slice(2)].map(col=>`<div style="display:flex;flex-direction:column;gap:22px">${col.map(([t,rows])=>{const e=rows.filter(r=>eff(r)==='err').length;return`<div class="grp"><div class="sec"><h2>${t}</h2><span class="t3 s">${e?`${e} en panne`:rows.length}</span></div><div class="list">${[...rows].sort((a,b)=>'ewoz'.indexOf(eff(a)[0])-'ewoz'.indexOf(eff(b)[0])).map(row).join('')}</div></div>`}).join('')}</div>`).join('')}</div>
+ <p class="t3 s">Cette page marche même quand les modèles sont en panne. Tu vois ce que tu peux réparer : l’instance si tu l’administres, le reste si tu gères le workspace. Les messages d’erreur ne montrent jamais une clé ni un mot de passe.</p>
+</div></div>`};
 
 /* ---------- configurer une connexion par le chat ---------- */
 const msgL=(t,h)=>`<div class="msg">${leo}<div class="bd"><span class="who"><b>Léo</b><span class="t3 xs">${h}</span></span><p>${t}</p></div></div>`;
@@ -259,6 +269,8 @@ const setupChat=()=>{const k=S.setup;return`<div class="main"><div class="top">$
 
 /* ---------- rendu ---------- */
 const render=()=>{
+ BAD=ALL.filter(x=>eff(x)==='err');MEH=ALL.filter(x=>eff(x)==='warn');
+ $('#moods').innerHTML=[['err','Erreurs'],['warn','Avertissements'],['ok','Tout bon']].map(([v,l])=>`<button class="${S.mood===v?'on':''}" data-a="mood" data-v="${v}">${l}</button>`).join('');
  $('#views').innerHTML=[['rail','Alerte'],['page','Page État'],['chat','Demander pourquoi'],['setup','Configurer par le chat']].map(([v,l])=>`<button class="${S.view===v?'on':''}" data-a="view" data-v="${v}">${l}</button>`).join('');
  $('#sizes').innerHTML=[[false,'Ordinateur'],[true,'Téléphone']].map(([v,l])=>`<button class="${S.phone===v?'on':''}" data-a="size" data-v="${v}">${l}</button>`).join('');
  let body;
@@ -270,7 +282,7 @@ const render=()=>{
  $('#app').innerHTML=S.phone?`<div class="stage"><div class="phone">${frame}</div></div>`:frame;
 };
 /* téléphone : pas de barre de gauche, l’alerte est un bandeau en haut */
-const phoneHome=()=>`<div class="main"><div class="top"><b>Maison</b><span class="sp"></span><button class="alert" data-a="pop" style="width:34px;height:34px;border-radius:11px" aria-label="${BAD.length} problèmes">${ic(I.warn)}<span class="n">${BAD.length}</span></button>${leo.replace('class="av','style="width:30px;height:30px" class="av')}</div><div class="feed">${['général','design','veille','dev'].map(n=>`<div class="nav-item" style="height:44px">${ic(I.hash)}${n}</div>`).join('')}</div></div>`;
+const phoneHome=()=>`<div class="main"><div class="top"><b>Maison</b><span class="sp"></span>${alertBtn('style="width:34px;height:34px;border-radius:11px"')}${leo.replace('class="av','style="width:30px;height:30px" class="av')}</div><div class="feed">${['général','design','veille','dev'].map(n=>`<div class="nav-item" style="height:44px">${ic(I.hash)}${n}</div>`).join('')}</div></div>`;
 
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
  if(a==='view'){S.view=v;S.pop=false}
@@ -280,6 +292,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t
  else if(a==='open')S.open=S.open===v?null:v;
  else if(a==='steps')S.steps=!S.steps;
  else if(a==='setup')S.setup=+v;
+ else if(a==='mood'){S.mood=v;S.open=v==='warn'?'mac':v==='err'?'wa':null;if(v==='ok')S.pop=false}
  else return;
  render()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pop){S.pop=false;render()}});
