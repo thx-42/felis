@@ -10,7 +10,8 @@ import { errorText } from "./errors.ts";
 import { ClaudeSetup } from "./subscription-connection.tsx";
 import { useConnectChatgpt } from "./subscription-queries.ts";
 
-type Kind = "key" | "chatgpt" | "claude";
+export type AddProviderKind = "key" | "chatgpt" | "claude";
+type Kind = AddProviderKind;
 
 const kinds: { id: Kind; brand: Brand | null }[] = [
   { id: "key", brand: null },
@@ -54,14 +55,16 @@ function Codex({
 export function AddProvider({
   workspaceId,
   providers,
+  initialKind,
   onClose,
 }: {
   workspaceId: string;
   providers: Provider[];
+  initialKind?: AddProviderKind | undefined;
   onClose: () => void;
 }) {
   const { t } = useTranslation("settings");
-  const [kind, setKind] = useState<Kind>("key");
+  const [kind, setKind] = useState<Kind>(initialKind ?? "key");
   const has = (preset: string) =>
     providers.some((entry) => entry.preset === preset);
   const open = kinds.filter((entry) => entry.id === "key" || !has(entry.id));

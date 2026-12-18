@@ -180,11 +180,25 @@
     "modelsAvailable_many": "{{count}} modèles disponibles.",
     "modelsAvailable_other": "{{count}} modèles disponibles.",
     "actions": "Actions de {{name}}",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "Abonnement",
+    "error": "En erreur",
+    "close": "Fermer",
+    "thisMonth": "Ce mois",
+    "apiValue": "≈ {{value}} en prix API",
+    "apiValuePaid": "≈ {{value}} en prix API, pour {{price}} payés",
+    "paidOnly": "pour {{price}} payés",
+    "capHint": "plafond {{value}}",
+    "noCap": "sans plafond",
+    "limits": "Limites",
+    "limitsKeyHint": "Pour une clé, les prix servent au calcul si le modèle n’a pas de tarif public.",
+    "limitsSubscriptionHint": "Le plafond s’ajoute aux limites de l’abonnement.",
+    "readOnly": "Seuls les propriétaires du workspace peuvent modifier ces limites.",
+    "noUsage": "La consommation de ce compte n’est pas encore connue."
   },
   "providersPage": {
     "add": "+ Ajouter",
-    "empty": "Aucun fournisseur : « + Ajouter » pour commencer.",
+    "empty": "Aucun compte : ajoute une clé ou un abonnement pour commencer.",
     "cap": "Plafond",
     "usage": "Consommation du mois",
     "models": "Modèles"
@@ -569,7 +583,8 @@
     "none": "Aucun",
     "invalid": "Saisis un nombre positif (un nombre entier de jetons), ou laisse vide.",
     "save": "Enregistrer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "monthlyPrice": "Prix par mois ($)"
   },
   "vm": {
     "title": "Machines",
@@ -624,10 +639,15 @@
       "asleep": "En sommeil · après {{hours}} h sans projet allumé",
       "total": "Total",
       "empty": "Aucune heure de machine ce mois-ci."
+    },
+    "addHints": {
+      "hetzner": "Serveurs en Europe",
+      "digitalocean": "Serveurs simples à lancer",
+      "boat": "Une VM par projet"
     }
   },
   "loans": {
-    "title": "Comptes personnels",
+    "title": "Prêtés par des membres",
     "mineAlone": "Ton compte, pour toi seul : les autres utilisent le leur.",
     "mineShared": "Ton compte, partagé avec ce workspace.",
     "theirsAlone": "Compte de {{name}}, réservé : tu utilises le tien.",
@@ -655,7 +675,9 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "Obtenir une clé",
+    "deleteNamed": "Supprimer {{name}}"
   },
   "providerTabs": {
     "usage": "Consommation",
@@ -736,5 +758,10 @@
     "prices": "Prix API : tarifs publics de chaque modèle, mis à jour tout seuls. Pour un abonnement, c’est ce que les mêmes jetons auraient coûté à l’usage.",
     "heroValue_many": "≈ {{cost}} en prix API · {{count}} tâches",
     "heroRuns_many": "{{count}} tâches"
+  },
+  "accounts": {
+    "connected": "Connectés",
+    "add": "Ajouter un compte",
+    "addHint": "Une clé API, ou un abonnement que tu as déjà."
   }
 }

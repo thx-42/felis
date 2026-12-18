@@ -179,11 +179,25 @@
     "modelsAvailable_one": "{{count}}個のモデルが利用できます。",
     "modelsAvailable_other": "{{count}}個のモデルが利用できます。",
     "actions": "{{name}}の操作",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "サブスクリプション",
+    "error": "エラー",
+    "close": "閉じる",
+    "thisMonth": "今月",
+    "apiValue": "API価格で ≈ {{value}}",
+    "apiValuePaid": "API価格で ≈ {{value}}（支払い {{price}}）",
+    "paidOnly": "支払い {{price}}",
+    "capHint": "上限 {{value}}",
+    "noCap": "上限なし",
+    "limits": "上限",
+    "limitsKeyHint": "キーの場合、モデルに公開料金がないときの計算に価格が使われます。",
+    "limitsSubscriptionHint": "上限はサブスクリプションの制限に追加されます。",
+    "readOnly": "これらの制限はワークスペースのオーナーのみ変更できます。",
+    "noUsage": "このアカウントの使用量はまだ分かりません。"
   },
   "providersPage": {
     "add": "+ 追加",
-    "empty": "プロバイダーはまだありません。「+ 追加」から始めてください。",
+    "empty": "アカウントがありません：キーまたはサブスクリプションを追加して始めてください。",
     "cap": "上限",
     "usage": "今月",
     "models": "モデル"
@@ -567,7 +581,8 @@
     "none": "なし",
     "invalid": "正の数（トークンの整数）を入力するか、空欄のままにしてください。",
     "save": "保存",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "monthlyPrice": "月額料金（$）"
   },
   "vm": {
     "title": "マシン",
@@ -622,10 +637,15 @@
       "asleep": "スリープ中 · プロジェクト未稼働で {{hours}} 時間経過",
       "total": "合計",
       "empty": "今月のマシン稼働時間はありません。"
+    },
+    "addHints": {
+      "hetzner": "ヨーロッパのサーバー",
+      "digitalocean": "手軽に始められるサーバー",
+      "boat": "プロジェクトごとに 1 台の VM"
     }
   },
   "loans": {
-    "title": "個人アカウント",
+    "title": "メンバーからの貸出",
     "mineAlone": "あなた専用のアカウント：他の人は自分のものを使います。",
     "mineShared": "このワークスペースと共有しているあなたのアカウント。",
     "theirsAlone": "{{name}} 専用のアカウント：あなたは自分のものを使います。",
@@ -653,7 +673,9 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "キーを取得",
+    "deleteNamed": "{{name}}を削除"
   },
   "providerTabs": {
     "usage": "使用量",
@@ -728,5 +750,10 @@
     },
     "empty": "アカウントがまだありません。「アカウント」で追加してください。",
     "prices": "API価格：各モデルの公開料金（自動更新）。サブスクリプションの場合は、同じトークンを従量課金で使った場合の金額です。"
+  },
+  "accounts": {
+    "connected": "接続済み",
+    "add": "アカウントを追加",
+    "addHint": "APIキー、またはすでに持っているサブスクリプション。"
   }
 }

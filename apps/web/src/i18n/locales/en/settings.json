@@ -179,11 +179,25 @@
     "modelsAvailable_one": "{{count}} model available.",
     "modelsAvailable_other": "{{count}} models available.",
     "actions": "{{name}} actions",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "Subscription",
+    "error": "Error",
+    "close": "Close",
+    "thisMonth": "This month",
+    "apiValue": "≈ {{value}} at API prices",
+    "apiValuePaid": "≈ {{value}} at API prices, for {{price}} paid",
+    "paidOnly": "for {{price}} paid",
+    "capHint": "cap {{value}}",
+    "noCap": "no cap",
+    "limits": "Limits",
+    "limitsKeyHint": "For a key, prices are used for estimates when a model has no public rate.",
+    "limitsSubscriptionHint": "The cap comes on top of the subscription limits.",
+    "readOnly": "Only workspace owners can change these limits.",
+    "noUsage": "This account's usage is not known yet."
   },
   "providersPage": {
     "add": "+ Add",
-    "empty": "No provider yet: use “+ Add” to start.",
+    "empty": "No account yet: add a key or a subscription to start.",
     "cap": "Cap",
     "usage": "This month",
     "models": "Models"
@@ -567,7 +581,8 @@
     "none": "None",
     "invalid": "Enter a positive number (a whole number of tokens), or leave empty.",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "monthlyPrice": "Monthly price ($)"
   },
   "vm": {
     "title": "Machines",
@@ -622,10 +637,15 @@
       "asleep": "Asleep · after {{hours}} h with no project on",
       "total": "Total",
       "empty": "No machine hours this month."
+    },
+    "addHints": {
+      "hetzner": "Servers in Europe",
+      "digitalocean": "Simple servers to launch",
+      "boat": "One VM per project"
     }
   },
   "loans": {
-    "title": "Personal accounts",
+    "title": "Lent by members",
     "mineAlone": "Your account, for you alone: others use theirs.",
     "mineShared": "Your account, shared with this workspace.",
     "theirsAlone": "{{name}}'s account, reserved: you use yours.",
@@ -653,7 +673,9 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "Get a key",
+    "deleteNamed": "Remove {{name}}"
   },
   "providerTabs": {
     "usage": "Usage",
@@ -731,5 +753,10 @@
     },
     "empty": "No account yet: add one in Accounts.",
     "prices": "API prices: each model’s public rates, kept up to date. For a subscription, it is what the same tokens would have cost pay-as-you-go."
+  },
+  "accounts": {
+    "connected": "Connected",
+    "add": "Add an account",
+    "addHint": "An API key, or a subscription you already have."
   }
 }

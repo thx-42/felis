@@ -179,11 +179,25 @@
     "modelsAvailable_one": "{{count}} Modell verfügbar.",
     "modelsAvailable_other": "{{count}} Modelle verfügbar.",
     "actions": "Aktionen für {{name}}",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "Abo",
+    "error": "Fehler",
+    "close": "Schließen",
+    "thisMonth": "Dieser Monat",
+    "apiValue": "≈ {{value}} zu API-Preisen",
+    "apiValuePaid": "≈ {{value}} zu API-Preisen, für {{price}} gezahlt",
+    "paidOnly": "für {{price}} gezahlt",
+    "capHint": "Limit {{value}}",
+    "noCap": "kein Limit",
+    "limits": "Limits",
+    "limitsKeyHint": "Für einen Schlüssel dienen die Preise zur Berechnung, wenn ein Modell keinen öffentlichen Tarif hat.",
+    "limitsSubscriptionHint": "Das Limit kommt zu den Limits des Abos hinzu.",
+    "readOnly": "Nur Workspace-Inhaber können diese Limits ändern.",
+    "noUsage": "Die Nutzung dieses Kontos ist noch unbekannt."
   },
   "providersPage": {
     "add": "+ Hinzufügen",
-    "empty": "Noch kein Anbieter: Klicke auf „+ Hinzufügen“, um zu starten.",
+    "empty": "Noch kein Konto: Füge einen Schlüssel oder ein Abo hinzu, um zu starten.",
     "cap": "Limit",
     "usage": "Dieser Monat",
     "models": "Modelle"
@@ -567,7 +581,8 @@
     "none": "Keins",
     "invalid": "Gib eine positive ganze Zahl (in Tokens) ein oder lass das Feld leer.",
     "save": "Speichern",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "monthlyPrice": "Monatspreis ($)"
   },
   "vm": {
     "title": "Maschinen",
@@ -622,10 +637,15 @@
       "asleep": "Im Ruhezustand · nach {{hours}} h ohne aktives Projekt",
       "total": "Gesamt",
       "empty": "Keine Maschinenstunden in diesem Monat."
+    },
+    "addHints": {
+      "hetzner": "Server in Europa",
+      "digitalocean": "Einfach zu startende Server",
+      "boat": "Eine VM pro Projekt"
     }
   },
   "loans": {
-    "title": "Persönliche Konten",
+    "title": "Von Mitgliedern geliehen",
     "mineAlone": "Dein Konto, nur für dich: andere nutzen ihr eigenes.",
     "mineShared": "Dein Konto, mit diesem Workspace geteilt.",
     "theirsAlone": "Konto von {{name}}, reserviert: du nutzt deines.",
@@ -653,7 +673,9 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "Schlüssel holen",
+    "deleteNamed": "{{name}} entfernen"
   },
   "providerTabs": {
     "usage": "Verbrauch",
@@ -731,5 +753,10 @@
     },
     "empty": "Noch kein Konto: füge eines unter Konten hinzu.",
     "prices": "API-Preise: die öffentlichen Tarife jedes Modells, automatisch aktuell. Bei einem Abo ist es das, was dieselben Tokens nach Verbrauch gekostet hätten."
+  },
+  "accounts": {
+    "connected": "Verbundene",
+    "add": "Konto hinzufügen",
+    "addHint": "Ein API-Schlüssel oder ein Abo, das du schon hast."
   }
 }
