@@ -10,6 +10,7 @@ export function AppShell({
   members,
   membersLabel,
   tabBar,
+  banner,
 }: {
   rail: ReactNode;
   /** Without it, the rail stays and the page takes the rest (the IDE). */
@@ -21,10 +22,13 @@ export function AppShell({
   /** What the right column holds, when it is not the member list. */
   membersLabel?: string;
   tabBar?: ReactNode;
+  /** Across the top on a phone only, where the rail is hidden. */
+  banner?: ReactNode;
 }) {
   const { t } = useTranslation("shell");
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
+      {banner === undefined ? null : <div className="md:hidden">{banner}</div>}
       <div
         className={cn(
           "flex min-h-0 flex-1 flex-col md:grid",
