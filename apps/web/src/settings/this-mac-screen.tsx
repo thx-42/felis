@@ -9,7 +9,8 @@ import { useTranslation } from "react-i18next";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
-import { RowIcon, Section } from "./section.tsx";
+import { GroupHead } from "./kit.tsx";
+import { RowIcon } from "./section.tsx";
 
 type PermissionKind = keyof ThisMac["permissions"];
 
@@ -98,14 +99,14 @@ function PermissionRow({
   onOpen: () => void;
 }) {
   return (
-    <div className="flex min-h-[54px] items-center gap-3 border-line border-t px-3.5 first:border-t-0">
+    <li className="flex min-h-[54px] items-center gap-3 px-3.5 py-2.5">
       <RowIcon>{icon}</RowIcon>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="font-semibold text-sm">{label}</span>
         <span className="text-ink-3 text-xs">{hint}</span>
       </div>
       <PermissionState permission={permission} onOpen={onOpen} />
-    </div>
+    </li>
   );
 }
 
@@ -126,13 +127,14 @@ function PermissionsSection({
       .catch(() => setError(t("mac.permissions.openFailed")));
   };
   return (
-    <Section title={t("mac.permissions.title")}>
+    <section className="flex flex-col">
+      <GroupHead title={t("mac.permissions.title")} />
       {error === null ? null : (
-        <p role="alert" className="text-danger text-sm">
+        <p role="alert" className="mb-2 text-danger text-sm">
           {error}
         </p>
       )}
-      <div className="card overflow-hidden p-0">
+      <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
         {permissionRows.map((row) => (
           <PermissionRow
             key={row.kind}
@@ -143,8 +145,8 @@ function PermissionsSection({
             onOpen={() => open(row.kind)}
           />
         ))}
-      </div>
-    </Section>
+      </ul>
+    </section>
   );
 }
 
@@ -213,7 +215,7 @@ function sessionTitle(session: ScreenSession): string {
 function ScreenSessionRow({ session }: { session: ScreenSession }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex min-h-[54px] items-center gap-3 border-line border-t px-3.5">
+    <li className="flex min-h-[54px] items-center gap-3 px-3.5 py-2.5">
       <RowIcon>
         <path d="M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 20c1.5-4 4.5-6 8-6s6.5 2 8 6" />
       </RowIcon>
@@ -231,7 +233,7 @@ function ScreenSessionRow({ session }: { session: ScreenSession }) {
       >
         {t(`mac.screen.status.${session.outcome}`)}
       </span>
-    </div>
+    </li>
   );
 }
 
@@ -239,9 +241,10 @@ function ScreenSessionRow({ session }: { session: ScreenSession }) {
 function ScreenSessionsSection({ sessions }: { sessions: ScreenSession[] }) {
   const { t } = useTranslation("settings");
   return (
-    <Section title={t("mac.screen.title")}>
-      <div className="card overflow-hidden p-0">
-        <div className="flex min-h-[54px] items-center gap-3 px-3.5">
+    <section className="flex flex-col">
+      <GroupHead title={t("mac.screen.title")} />
+      <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+        <li className="flex min-h-[54px] items-center gap-3 px-3.5 py-2.5">
           <RowIcon>
             <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
           </RowIcon>
@@ -253,11 +256,9 @@ function ScreenSessionsSection({ sessions }: { sessions: ScreenSession[] }) {
               {t("mac.screen.consentHint")}
             </span>
           </div>
-        </div>
+        </li>
         {sessions.length === 0 ? (
-          <p className="t3 border-line border-t px-3.5 py-3 text-sm">
-            {t("mac.screen.empty")}
-          </p>
+          <li className="t3 px-3.5 py-3 text-sm">{t("mac.screen.empty")}</li>
         ) : (
           sessions.map((session) => (
             <ScreenSessionRow
@@ -266,8 +267,8 @@ function ScreenSessionsSection({ sessions }: { sessions: ScreenSession[] }) {
             />
           ))
         )}
-      </div>
-    </Section>
+      </ul>
+    </section>
   );
 }
 
@@ -280,7 +281,7 @@ export function ThisMacScreen({
   bridge: FelisDesktop;
 }) {
   return (
-    <div className="grid gap-x-7 gap-y-6 xl:grid-cols-2">
+    <div className="flex flex-col gap-6">
       <PermissionsSection bridge={bridge} permissions={mac.permissions} />
       <ScreenSessionsSection sessions={mac.screenSessions} />
     </div>

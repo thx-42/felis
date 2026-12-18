@@ -294,7 +294,13 @@
     "calendars": "接続済み：{{names}}。",
     "hookUrl": "アドレス：{{url}}",
     "hookOnce": "今すぐコピーしてください。このシークレットは二度と表示されません。",
-    "connected": "接続済みのセンサー"
+    "connected": "接続済みのセンサー",
+    "addHints": {
+      "gmail": "IMAPなしでGoogle経由",
+      "imap": "アプリパスワードで",
+      "caldav": "GoogleカレンダーまたはCalDAV",
+      "webhook": "呼び出すアドレス"
+    }
   },
   "messages": {
     "title": "メッセージ",
@@ -441,6 +447,12 @@
       "valid": "このコードは 10 分間、1 回のみ有効です。",
       "joined": "{{name}} が接続されました。マシンの一覧に表示されます。",
       "modes": "Docker を使用すると、プロジェクトはその中で分離されて実行されます。Docker を使用しない場合、プロジェクトはコンピューターのフォルダー内で直接動作します（分離されません）。各セッションは Supervised モードで開始されます。"
+    },
+    "addHints": {
+      "device": "貼り付けるコマンド",
+      "ssh": "Docker を使う",
+      "boat": "プロジェクトごとに1台のVM",
+      "provider": "Hetzner、DigitalOcean…"
     }
   },
   "mac": {

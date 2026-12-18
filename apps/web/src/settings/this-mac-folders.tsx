@@ -11,8 +11,12 @@ import { useTranslation } from "react-i18next";
 import { projectNameOf } from "../desktop/bridge.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
 import { errorText } from "./errors.ts";
-import { RowIcon, Section } from "./section.tsx";
+import { GroupHead } from "./kit.tsx";
+import { RowIcon } from "./section.tsx";
+
+const dropIcon = "M12 4v10M8 10l4 4 4-4M4 19h16";
 
 type FolderInput = {
   mac: ThisMac & { machineId: string };
@@ -130,7 +134,7 @@ function FolderRow({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex min-h-[54px] flex-wrap items-center gap-2.5 border-line border-t px-3.5 first:border-t-0">
+    <li className="flex min-h-[54px] flex-wrap items-center gap-2.5 px-3.5 py-2.5">
       <RowIcon>
         <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
       </RowIcon>
@@ -148,7 +152,7 @@ function FolderRow({
       <Button size="sm" variant="ghost" onClick={onForget}>
         {t("mac.folders.remove")}
       </Button>
-    </div>
+    </li>
   );
 }
 
@@ -170,8 +174,9 @@ function DropZone({
       onClick={() => void onPick()}
       onDragOver={(event) => event.preventDefault()}
       onDrop={onDrop}
-      className="flex min-h-[54px] w-full items-center justify-center gap-2 border-line border-t border-dashed px-4 text-ink-3 text-sm"
+      className="flex min-h-[54px] w-full items-center justify-center gap-2 rounded-lg border border-line-2 border-dashed px-4 text-ink-3 text-sm hover:bg-surface"
     >
+      <LineIcon d={dropIcon} className="size-4" />
       {label}
     </button>
   );
@@ -182,20 +187,21 @@ export function ThisMacFolders(input: FolderInput) {
   const { t } = useTranslation("settings");
   const { error, busy, pick, drop, show, forget } = useFolderActions(input);
   return (
-    <Section
-      title={t("mac.folders.title")}
-      action={
-        <Button size="sm" variant="ghost" onClick={pick} disabled={busy}>
-          {t("mac.folders.open")}
-        </Button>
-      }
-    >
+    <section className="flex flex-col">
+      <GroupHead
+        title={t("mac.folders.title")}
+        action={
+          <Button size="sm" variant="ghost" onClick={pick} disabled={busy}>
+            {t("mac.folders.open")}
+          </Button>
+        }
+      />
       {error === null ? null : (
-        <p role="alert" className="text-danger text-sm">
+        <p role="alert" className="mb-2 text-danger text-sm">
           {error}
         </p>
       )}
-      <div className="card overflow-hidden p-0">
+      <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
         {input.mac.folders.map((folder) => (
           <FolderRow
             key={folder.projectId}
@@ -206,8 +212,10 @@ export function ThisMacFolders(input: FolderInput) {
           />
         ))}
         {input.mac.folders.length === 0 ? (
-          <p className="t3 px-3.5 py-3 text-sm">{t("mac.folders.empty")}</p>
+          <li className="t3 px-3.5 py-3 text-sm">{t("mac.folders.empty")}</li>
         ) : null}
+      </ul>
+      <div className="mt-2.5">
         <DropZone
           label={t("mac.folders.drop")}
           busy={busy}
@@ -215,6 +223,6 @@ export function ThisMacFolders(input: FolderInput) {
           onPick={pick}
         />
       </div>
-    </Section>
+    </section>
   );
 }

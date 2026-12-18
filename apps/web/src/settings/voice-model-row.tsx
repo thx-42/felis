@@ -62,7 +62,10 @@ export function ModelControls({
   if (state.state === "installed") {
     return (
       <div className="flex items-center gap-2">
-        <span className="chip text-ok">{t("voice.model.installed")}</span>
+        <span className="chip text-ok">
+          <i aria-hidden="true" className="dot" />
+          {t("voice.model.installed")}
+        </span>
         <Button size="sm" variant="ghost" onClick={onRemove} disabled={busy}>
           {t("voice.model.remove")}
         </Button>
@@ -111,8 +114,8 @@ export function EngineRow({
   return (
     <div
       className={cn(
-        "flex flex-col gap-2 rounded-[10px] border px-3.5 py-3",
-        chosen ? "border-accent" : "border-line",
+        "flex flex-col gap-2 border-line border-t px-3.5 py-3 first:border-t-0",
+        chosen && "bg-hover",
       )}
     >
       <div className="flex flex-wrap items-center gap-3">
@@ -123,6 +126,7 @@ export function EngineRow({
             checked={chosen}
             disabled={disabled}
             onChange={onChoose}
+            className="accent-accent"
           />
           <span className="flex min-w-0 flex-col">
             <span className="font-medium">{name}</span>

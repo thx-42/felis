@@ -294,7 +294,13 @@
     "calendars": "已连接：{{names}}。",
     "hookUrl": "地址：{{url}}",
     "hookOnce": "请立即复制：该密钥不会再显示。",
-    "connected": "已连接的传感器"
+    "connected": "已连接的传感器",
+    "addHints": {
+      "gmail": "无需 IMAP，通过 Google",
+      "imap": "使用应用专用密码",
+      "caldav": "Google 日历或 CalDAV",
+      "webhook": "供调用的地址"
+    }
   },
   "messages": {
     "title": "消息",
@@ -441,6 +447,12 @@
       "valid": "该代码有效期为 10 分钟，仅可使用一次。",
       "joined": "{{name}} 已连接，并显示在机器列表中。",
       "modes": "使用 Docker 时，项目在其中隔离运行。不使用 Docker 时，项目会直接在电脑的某个文件夹中运行（未隔离）：每个会话均以监督模式启动。"
+    },
+    "addHints": {
+      "device": "一条待粘贴的命令",
+      "ssh": "使用 Docker",
+      "boat": "每个项目一台虚拟机",
+      "provider": "Hetzner、DigitalOcean…"
     }
   },
   "mac": {

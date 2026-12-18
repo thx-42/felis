@@ -18,10 +18,10 @@ export function ChannelRow({
   // Data is never taken back to an older version: the next stable is awaited.
   const waits = channel === "stable" && channelOf(current) === "nightly";
   return (
-    <div className="card flex min-h-[60px] flex-wrap items-center gap-3.5 px-[18px] py-3.5 text-sm">
+    <div className="flex min-h-[54px] flex-wrap items-center gap-3.5 border-line border-t px-3.5 py-2.5 text-sm first:border-t-0">
       <span className="min-w-0 flex-[1_1_220px]">
         <span className="block font-medium">{label}</span>
-        <span className="text-ink-2">
+        <span className="t3 text-[13px]">
           {waits ? t("page.channelWaits") : t(`page.channelHint.${channel}`)}
         </span>
       </span>

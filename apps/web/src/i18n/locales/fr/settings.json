@@ -296,7 +296,13 @@
     "calendars": "Connexion réussie : {{names}}.",
     "hookUrl": "Adresse : {{url}}",
     "hookOnce": "À copier maintenant : le secret ne sera plus affiché.",
-    "connected": "Capteurs branchés"
+    "connected": "Capteurs branchés",
+    "addHints": {
+      "gmail": "Sans IMAP, par Google",
+      "imap": "Avec un mot de passe d’application",
+      "caldav": "Google Agenda ou CalDAV",
+      "webhook": "Une adresse à appeler"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -444,6 +450,12 @@
       "valid": "Code valable 10 minutes, utilisable une seule fois.",
       "joined": "{{name}} est connecté. Il apparaît dans la liste des machines.",
       "modes": "Avec Docker, les projets y tournent isolés. Sans Docker, ils agissent directement dans un dossier de l’ordinateur (non isolé) : chaque session y démarre en mode Supervisé."
+    },
+    "addHints": {
+      "device": "Une commande à coller",
+      "ssh": "Avec Docker",
+      "boat": "Une VM par projet",
+      "provider": "Hetzner, DigitalOcean…"
     }
   },
   "mac": {

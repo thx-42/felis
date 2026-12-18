@@ -294,7 +294,13 @@
     "calendars": "Connected: {{names}}.",
     "hookUrl": "Address: {{url}}",
     "hookOnce": "Copy it now: the secret will not be shown again.",
-    "connected": "Connected sensors"
+    "connected": "Connected sensors",
+    "addHints": {
+      "gmail": "Without IMAP, via Google",
+      "imap": "With an app password",
+      "caldav": "Google Calendar or CalDAV",
+      "webhook": "An address to call"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -441,6 +447,12 @@
       "valid": "The code works for 10 minutes, once.",
       "joined": "{{name}} is connected. It shows in the list of machines.",
       "modes": "With Docker, projects run isolated there. Without Docker they act directly in a folder of the computer (not isolated): each session starts in Supervised mode."
+    },
+    "addHints": {
+      "device": "A command to paste",
+      "ssh": "With Docker",
+      "boat": "One VM per project",
+      "provider": "Hetzner, DigitalOcean…"
     }
   },
   "mac": {

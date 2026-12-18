@@ -21,6 +21,7 @@ import {
 } from "../projects/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { ResetSection } from "../updates/reset-instance.tsx";
+import { Badge, CardTop, SetCard } from "./kit.tsx";
 import { ThisMacFolders } from "./this-mac-folders.tsx";
 import { OpenAtLoginRow } from "./this-mac-login.tsx";
 import { ThisMacScreen } from "./this-mac-screen.tsx";
@@ -48,25 +49,30 @@ function MacCard({ mac }: { mac: ThisMac }) {
           ? "err"
           : "off";
   return (
-    <article className="card flex flex-wrap items-center gap-5 px-[22px] py-5">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h3 className="h2">{mac.computerName}</h3>
-        <p className="text-ink-3 text-sm">
-          {t("mac.appVersion", { version: mac.appVersion })}
-        </p>
-        <p className="t3 text-sm">
-          {t("mac.system", {
-            version: `${mac.system.platform === "linux" ? "Linux" : "macOS"} ${mac.system.version}`,
-            arch: mac.system.arch,
-            memory,
-          })}
-        </p>
-      </div>
-      <span className="flex items-center gap-2 text-sm">
-        <i className={cn("dot", dot)} />
-        {t(`mac.node.${mac.node}`)}
-      </span>
-    </article>
+    <SetCard tint="var(--accent)" className="min-h-0">
+      <CardTop
+        face={
+          <Badge color="var(--accent)" size={48}>
+            F
+          </Badge>
+        }
+        title={mac.computerName}
+        subtitle={t("mac.appVersion", { version: mac.appVersion })}
+        aside={
+          <span className="chip">
+            <i aria-hidden="true" className={cn("dot", dot)} />
+            {t(`mac.node.${mac.node}`)}
+          </span>
+        }
+      />
+      <p className="relative t3 text-[13px]">
+        {t("mac.system", {
+          version: `${mac.system.platform === "linux" ? "Linux" : "macOS"} ${mac.system.version}`,
+          arch: mac.system.arch,
+          memory,
+        })}
+      </p>
+    </SetCard>
   );
 }
 
@@ -81,42 +87,38 @@ function LinkCard({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="card flex flex-col items-start gap-3 px-[22px] py-5">
-      <p className="t3 text-sm">{t("mac.link.explanation")}</p>
-      <Button onClick={onLink} disabled={linking}>
-        {linking ? t("mac.link.linking") : t("mac.link.button")}
-      </Button>
+    <SetCard tint="var(--accent)" className="min-h-0 gap-3">
+      <p className="relative t3 text-sm">{t("mac.link.explanation")}</p>
+      <div className="relative">
+        <Button onClick={onLink} disabled={linking}>
+          {linking ? t("mac.link.linking") : t("mac.link.button")}
+        </Button>
+      </div>
       {error === null ? null : (
-        <p role="alert" className="text-danger text-sm">
+        <p role="alert" className="relative text-danger text-sm">
           {error}
         </p>
       )}
-    </div>
+    </SetCard>
   );
 }
 
-function ThisMacContent({
-  mac,
-  bridge,
-  workspaceId,
-  createProject,
-  deleteProject,
-  startProject,
-  onOpenProject,
-  onChanged,
-}: ThisMacPanelProps & {
+type PanelContentProps = ThisMacPanelProps & {
   mac: ThisMac;
   bridge: FelisDesktop;
   onChanged: (mac: ThisMac) => void;
-}) {
+};
+
+function useLinkAction(
+  bridge: FelisDesktop,
+  onChanged: (mac: ThisMac) => void,
+) {
   const { t } = useTranslation("settings");
   const [linking, setLinking] = useState(false);
-  const [linkError, setLinkError] = useState<string | null>(null);
-  const machineId = mac.machineId;
-
+  const [error, setError] = useState<string | null>(null);
   const link = async () => {
     setLinking(true);
-    setLinkError(null);
+    setError(null);
     try {
       onChanged(await bridge.link());
     } catch (failure) {
@@ -124,7 +126,7 @@ function ThisMacContent({
         failure instanceof Error
           ? desktopErrorCodeSchema.safeParse(failure.message)
           : null;
-      setLinkError(
+      setError(
         code?.success && code.data === "not-admin"
           ? t("mac.link.notAdmin")
           : t("mac.link.failed"),
@@ -133,30 +135,55 @@ function ThisMacContent({
       setLinking(false);
     }
   };
+  return { linking, linkError: error, link };
+}
 
+function LinkedContent(props: PanelContentProps & { machineId: string }) {
+  const { mac, bridge, machineId, onChanged } = props;
+  const twoColumns = mac.system.platform !== "linux";
   return (
-    <div className="flex flex-col gap-6">
+    <div
+      className={cn(
+        "grid grid-cols-1 items-start gap-x-7 gap-y-6",
+        twoColumns && "xl:grid-cols-2",
+      )}
+    >
+      <div className="flex flex-col gap-6">
+        <ThisMacFolders
+          mac={{ ...mac, machineId }}
+          workspaceId={props.workspaceId}
+          bridge={bridge}
+          createProject={props.createProject}
+          deleteProject={props.deleteProject}
+          startProject={props.startProject}
+          onChanged={onChanged}
+          onOpenProject={props.onOpenProject}
+        />
+        <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
+      </div>
+      {mac.system.platform === "linux" ? null : (
+        <ThisMacScreen mac={mac} bridge={bridge} />
+      )}
+    </div>
+  );
+}
+
+function ThisMacContent(props: PanelContentProps) {
+  const { t } = useTranslation("settings");
+  const { mac, bridge, onChanged } = props;
+  const { linking, linkError, link } = useLinkAction(bridge, onChanged);
+  const machineId = mac.machineId;
+  return (
+    <div className="flex flex-col gap-7">
       <p className="-mt-3 text-sm text-ink-2">{t("mac.folders.intro")}</p>
       <MacCard mac={mac} />
-      <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
       {machineId === null ? (
-        <LinkCard linking={linking} error={linkError} onLink={link} />
+        <div className="flex max-w-[760px] flex-col gap-3.5">
+          <OpenAtLoginRow mac={mac} bridge={bridge} onChanged={onChanged} />
+          <LinkCard linking={linking} error={linkError} onLink={link} />
+        </div>
       ) : (
-        <>
-          <ThisMacFolders
-            mac={{ ...mac, machineId }}
-            workspaceId={workspaceId}
-            bridge={bridge}
-            createProject={createProject}
-            deleteProject={deleteProject}
-            startProject={startProject}
-            onChanged={onChanged}
-            onOpenProject={onOpenProject}
-          />
-          {mac.system.platform !== "linux" && (
-            <ThisMacScreen mac={mac} bridge={bridge} />
-          )}
-        </>
+        <LinkedContent {...props} machineId={machineId} />
       )}
       <ResetSection />
     </div>

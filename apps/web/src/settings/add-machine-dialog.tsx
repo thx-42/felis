@@ -217,8 +217,14 @@ function SshMachineDialog({
 }
 
 /** « Ajouter une machine »: an SSH server, boat.dev or another provider. */
-export function AddMachineDialog({ onClose }: { onClose: () => void }) {
-  const [kind, setKind] = useState<MachineKind>("ssh");
+export function AddMachineDialog({
+  onClose,
+  initialKind = "ssh",
+}: {
+  onClose: () => void;
+  initialKind?: MachineKind | undefined;
+}) {
+  const [kind, setKind] = useState<MachineKind>(() => initialKind);
   const tabs = <MachineKindTabs value={kind} onChange={setKind} />;
   if (kind === "device") {
     return <DeviceMachineDialog tabs={tabs} onClose={onClose} />;

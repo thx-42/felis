@@ -297,7 +297,13 @@
     "hookUrl": "Dirección: {{url}}",
     "hookOnce": "Cópiala ahora: el secreto no se volverá a mostrar.",
     "connected": "Sensores conectados",
-    "messages_many": "Conectado: {{count}} mensajes en el buzón."
+    "messages_many": "Conectado: {{count}} mensajes en el buzón.",
+    "addHints": {
+      "gmail": "Sin IMAP, por Google",
+      "imap": "Con una contraseña de aplicación",
+      "caldav": "Google Calendar o CalDAV",
+      "webhook": "Una dirección a la que llamar"
+    }
   },
   "messages": {
     "title": "Mensajes",
@@ -446,6 +452,12 @@
       "valid": "El código funciona durante 10 minutos, una sola vez.",
       "joined": "{{name}} está conectado. Aparece en la lista de máquinas.",
       "modes": "Con Docker, los proyectos se ejecutan allí de forma aislada. Sin Docker, actúan directamente en una carpeta del equipo (sin aislamiento): cada sesión se inicia en modo Supervisado."
+    },
+    "addHints": {
+      "device": "Un comando para pegar",
+      "ssh": "Con Docker",
+      "boat": "Una VM por proyecto",
+      "provider": "Hetzner, DigitalOcean…"
     }
   },
   "mac": {

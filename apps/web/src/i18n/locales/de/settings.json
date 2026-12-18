@@ -294,7 +294,13 @@
     "calendars": "Verbunden: {{names}}.",
     "hookUrl": "Adresse: {{url}}",
     "hookOnce": "Kopiere es jetzt: Das Secret wird nicht erneut angezeigt.",
-    "connected": "Verbundene Sensoren"
+    "connected": "Verbundene Sensoren",
+    "addHints": {
+      "gmail": "Ohne IMAP, über Google",
+      "imap": "Mit einem App-Passwort",
+      "caldav": "Google Kalender oder CalDAV",
+      "webhook": "Eine aufzurufende Adresse"
+    }
   },
   "messages": {
     "title": "Nachrichten",
@@ -441,6 +447,12 @@
       "valid": "Der Code ist einmalig 10 Minuten gültig.",
       "joined": "{{name}} ist verbunden. Die Maschine erscheint in der Liste der Maschinen.",
       "modes": "Mit Docker laufen Projekte dort isoliert. Ohne Docker arbeiten sie direkt in einem Ordner des Computers (nicht isoliert): Jede Sitzung startet im überwachten Modus."
+    },
+    "addHints": {
+      "device": "Ein Befehl zum Einfügen",
+      "ssh": "Mit Docker",
+      "boat": "Eine VM pro Projekt",
+      "provider": "Hetzner, DigitalOcean…"
     }
   },
   "mac": {
