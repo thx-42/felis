@@ -358,6 +358,14 @@
       "day": "Day"
     },
     "more": "+{{count}} more",
+    "automations": {
+      "toggle": "Automations",
+      "count_one": "{{count}} automation",
+      "count_many": "{{count}} automations",
+      "count_other": "{{count}} automations",
+      "detailTitle": "Automations on {{date}}",
+      "close": "Close"
+    },
     "kinds": {
       "event": "Calendar",
       "routine": "Routine",
@@ -468,6 +476,7 @@
     "modifiedBy": "modified by @{{name}} on {{date}}",
     "modified": "modified on {{date}}",
     "edit": "Edit",
+    "moreActions": "More actions: rename, delete",
     "save": "Save",
     "rename": "Rename",
     "renamePath": "New path",
@@ -478,6 +487,9 @@
     "noBacklinks": "No backlinks yet.",
     "graph": "Link graph",
     "graphLabel": "{{title}} and its neighbours",
+    "links_one": "{{count}} link",
+    "links_many": "{{count}} links",
+    "links_other": "{{count}} links",
     "openNote": "Open {{title}}",
     "createNote": "Create {{title}}",
     "newName": "Name",
@@ -514,7 +526,8 @@
       "notes": "Notes",
       "memory": "Memory",
       "skills": "Skills",
-      "sessions": "Sessions"
+      "sessions": "Sessions",
+      "vault": "Vault"
     },
     "skills": {
       "listLabel": "Skills list",

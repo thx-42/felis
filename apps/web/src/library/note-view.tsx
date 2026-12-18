@@ -3,6 +3,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { NoteHeaderActions } from "./note-actions.tsx";
 import { NoteEditor } from "./note-editor.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
 import {
@@ -25,7 +26,7 @@ function Byline({ note }: { note: Note }) {
   const { t, i18n } = useTranslation("rooms");
   const date = dateOf(note.updatedAt, i18n.language);
   return (
-    <p className="t3 mb-7 text-[12.5px]">
+    <p className="t3 text-[12.5px]">
       {note.modifiedBy === null
         ? t("notes.modified", { date })
         : t("notes.modifiedBy", { name: note.modifiedBy, date })}
@@ -137,104 +138,30 @@ function DeleteConfirm({
   );
 }
 
-function ViewActions({
-  onEdit,
-  onRename,
-  onDelete,
-}: {
-  onEdit: () => void;
-  onRename: () => void;
-  onDelete: () => void;
-}) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <Button variant="secondary" className={small} onClick={onEdit}>
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-        </svg>
-        {t("notes.edit")}
-      </Button>
-      <Button variant="ghost" className={small} onClick={onRename}>
-        {t("notes.rename")}
-      </Button>
-      <Button variant="ghost" className={small} onClick={onDelete}>
-        {t("notes.delete")}
-      </Button>
-    </div>
-  );
+function useNoteMode(note: Note) {
+  // A note just created is empty: it opens ready to be written.
+  const [mode, setMode] = useState<Mode>(note.body === "" ? "edit" : "view");
+  const [draft, setDraft] = useState(note.body);
+  const startEdit = () => {
+    setDraft(note.body);
+    setMode("edit");
+  };
+  return { mode, setMode, draft, setDraft, startEdit };
 }
 
-/** What a human does with a note: edit, rename or delete it. */
-function NoteActions({
-  scope,
-  path,
-  mode,
-  onMode,
-  onEdit,
-  onOpen,
-  onRemoved,
-}: {
-  scope: LibraryScope;
-  path: string;
-  mode: Mode;
-  onMode: (mode: Mode) => void;
-  onEdit: () => void;
-  onOpen: (path: string) => void;
-  onRemoved: () => void;
-}) {
-  const rename = useRenameNote(scope);
-  const remove = useRemoveNote(scope);
-  const submitRename = async (to: string): Promise<boolean> => {
-    try {
-      await rename.mutateAsync({ from: path, to });
-      onOpen(to);
-      return true;
-    } catch {
-      return false;
-    }
-  };
-  if (mode === "view") {
-    return (
-      <ViewActions
-        onEdit={onEdit}
-        onRename={() => onMode("rename")}
-        onDelete={() => onMode("delete")}
-      />
-    );
+async function submitRename(
+  from: string,
+  to: string,
+  change: ReturnType<typeof useRenameNote>,
+  onOpen: (path: string) => void,
+): Promise<boolean> {
+  try {
+    await change.mutateAsync({ from, to });
+    onOpen(to);
+    return true;
+  } catch {
+    return false;
   }
-  if (mode === "rename") {
-    return (
-      <RenameForm
-        initial={path}
-        busy={rename.isPending}
-        error={rename.error}
-        onSubmit={submitRename}
-        onCancel={() => onMode("view")}
-      />
-    );
-  }
-  if (mode === "delete") {
-    return (
-      <DeleteConfirm
-        busy={remove.isPending}
-        error={remove.error}
-        onConfirm={() => remove.mutate(path, { onSuccess: onRemoved })}
-        onCancel={() => onMode("view")}
-      />
-    );
-  }
-  return null;
 }
 
 /** The centre column: the note, its editor, and the human's actions. */
@@ -252,32 +179,49 @@ export function NoteView({
   onRemoved: () => void;
 }) {
   const save = useSaveNote(scope);
-  // A note just created is empty: it opens ready to be written.
-  const [mode, setMode] = useState<Mode>(note.body === "" ? "edit" : "view");
-  const [draft, setDraft] = useState(note.body);
-  const startEdit = () => {
-    setDraft(note.body);
-    setMode("edit");
-  };
+  const rename = useRenameNote(scope);
+  const remove = useRemoveNote(scope);
+  const { mode, setMode, draft, setDraft, startEdit } = useNoteMode(note);
   return (
-    <article className="mx-auto flex min-h-full w-full max-w-[720px] flex-col px-10 pt-11 pb-10">
-      <header>
-        <h2 className="mb-1.5 text-[32px] leading-tight font-semibold tracking-tight">
+    <article className="mx-auto flex min-h-full w-full max-w-[720px] flex-col px-4 py-5 md:p-10">
+      <header className="mb-5">
+        <h2 className="mb-1.5 text-2xl md:text-[34px] wrap-anywhere leading-tight font-semibold tracking-[-0.02em]">
           {note.title}
         </h2>
         <Byline note={note} />
       </header>
-      <div className="mb-6 flex justify-end">
-        <NoteActions
+      {mode === "rename" ? (
+        <div className="mb-6 max-w-md">
+          <RenameForm
+            initial={note.path}
+            busy={rename.isPending}
+            error={rename.error}
+            onSubmit={(to) => submitRename(note.path, to, rename, onOpen)}
+            onCancel={() => setMode("view")}
+          />
+        </div>
+      ) : null}
+      {mode === "delete" ? (
+        <div className="mb-6 max-w-md">
+          <DeleteConfirm
+            busy={remove.isPending}
+            error={remove.error}
+            onConfirm={() => remove.mutate(note.path, { onSuccess: onRemoved })}
+            onCancel={() => setMode("view")}
+          />
+        </div>
+      ) : null}
+      {mode === "view" ? (
+        <NoteHeaderActions
           scope={scope}
-          path={note.path}
-          mode={mode}
-          onMode={setMode}
+          note={note}
           onEdit={startEdit}
+          onRename={() => setMode("rename")}
+          onDelete={() => setMode("delete")}
           onOpen={onOpen}
-          onRemoved={onRemoved}
+          onCreate={onCreate}
         />
-      </div>
+      ) : null}
       {mode === "edit" ? (
         <NoteEditor
           draft={draft}

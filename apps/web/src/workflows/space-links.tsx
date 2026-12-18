@@ -14,12 +14,27 @@ export const spaces = [
   { key: "library", to: "/w/$workspaceId/library" },
   { key: "agenda", to: "/w/$workspaceId/agenda" },
   { key: "workflows", to: "/w/$workspaceId/workflows" },
-  // Kept as a space until the vault moves into the library (slice 31, T7).
-  { key: "safe", to: "/w/$workspaceId/safe" },
   { key: "org", to: "/w/$workspaceId/org" },
   { key: "code", to: "/w/$workspaceId/code" },
   { key: "artifacts", to: "/w/$workspaceId/artifacts" },
 ] as const satisfies readonly { key: SpaceKey; to: string }[];
+
+/** The vault lives in the library; kept here when the library is hidden. */
+const vaultSpace = { key: "safe", to: "/w/$workspaceId/safe" } as const;
+
+type SpaceEntry = (typeof spaces)[number] | typeof vaultSpace;
+
+/** The spaces shown: the offered ones not hidden, plus the vault fallback. */
+export function visibleSpaces(
+  only: readonly SpaceKey[] | undefined,
+  hidden: readonly string[],
+): readonly SpaceEntry[] {
+  const offered = spaces.filter((space) => only?.includes(space.key) ?? true);
+  const shown = offered.filter((space) => !hidden.includes(space.key));
+  const hideLibrary = hidden.includes("library");
+  const offersLibrary = only === undefined || only.includes("library");
+  return hideLibrary && offersLibrary ? [...shown, vaultSpace] : shown;
+}
 
 /** The workspace's spaces above its rooms; « ⋯ » hides or pins each. */
 export function SpaceLinks({
@@ -49,30 +64,28 @@ export function SpaceLinks({
         <SpacePins keys={offered.map((space) => space.key)} />
       </div>
       <nav aria-label={heading} className="grid grid-cols-2 gap-x-0.5 gap-y-px">
-        {offered
-          .filter((space) => !hidden.includes(space.key))
-          .map((space) => (
-            <Link
-              key={space.key}
-              to={space.to}
-              params={{ workspaceId }}
-              data-tour={space.key === "org" ? "team" : undefined}
-              aria-current={
-                pathname === space.to.replace("$workspaceId", workspaceId) ||
-                (space.key === "org" &&
-                  pathname === `/w/${workspaceId}/agent-talks`)
-                  ? "page"
-                  : undefined
-              }
-              className={sideLinkClass}
-            >
-              <SpaceIcon space={space.key} />
-              <span className="truncate">{t(`spaces.${space.key}`)}</span>
-              {space.key === "tasks" ? (
-                <GoalsWaiting workspaceId={workspaceId} className="ml-auto" />
-              ) : null}
-            </Link>
-          ))}
+        {visibleSpaces(only, hidden).map((space) => (
+          <Link
+            key={space.key}
+            to={space.to}
+            params={{ workspaceId }}
+            data-tour={space.key === "org" ? "team" : undefined}
+            aria-current={
+              pathname === space.to.replace("$workspaceId", workspaceId) ||
+              (space.key === "org" &&
+                pathname === `/w/${workspaceId}/agent-talks`)
+                ? "page"
+                : undefined
+            }
+            className={sideLinkClass}
+          >
+            <SpaceIcon space={space.key} />
+            <span className="truncate">{t(`spaces.${space.key}`)}</span>
+            {space.key === "tasks" ? (
+              <GoalsWaiting workspaceId={workspaceId} className="ml-auto" />
+            ) : null}
+          </Link>
+        ))}
       </nav>
     </section>
   );

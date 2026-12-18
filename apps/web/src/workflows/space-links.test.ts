@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ownSpaces } from "../space/own-spaces.ts";
-import { spaces } from "./space-links.tsx";
+import { spaces, visibleSpaces } from "./space-links.tsx";
 
 test("private and shared spaces keep the same order, then workspace tools", () => {
   const keys = spaces.map((space) => space.key);
@@ -8,6 +8,18 @@ test("private and shared spaces keep the same order, then workspace tools", () =
   const shared = keys.filter((key) => own.has(key));
   expect(shared).toEqual([...ownSpaces]);
   expect(keys.slice(shared.length)).toEqual(["org", "code", "artifacts"]);
-  // The vault stays reachable until it moves into the library (slice 31, T7).
-  expect(shared).toContain("safe");
+  expect(keys).not.toContain("safe");
+});
+
+test("the vault stays reachable when the library is hidden", () => {
+  const shown = (hidden: string[]) =>
+    visibleSpaces(undefined, hidden).map((space) => space.key);
+  expect(shown([])).not.toContain("safe");
+  expect(shown(["library"])).toContain("safe");
+  expect(
+    visibleSpaces(["library"], ["library"]).map((space) => space.key),
+  ).toEqual(["safe"]);
+  expect(
+    visibleSpaces(["library"], []).map((space) => space.key),
+  ).not.toContain("safe");
 });

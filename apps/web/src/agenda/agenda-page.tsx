@@ -1,8 +1,11 @@
+import type { AgendaItem } from "@felis/shared";
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { type AutomationDetail, AutomationsDialog } from "./automations.tsx";
 import { EventDialog, type EventTarget } from "./event-dialog.tsx";
 import { MonthGrid } from "./month-grid.tsx";
 import { useAgenda, useEvents } from "./queries.ts";
@@ -12,17 +15,21 @@ import { TimeGrid } from "./time-grid.tsx";
 function Toolbar({
   title,
   view,
+  showAutomations,
   onView,
   onStep,
   onToday,
   onAdd,
+  onShowAutomations,
 }: {
   title: string;
   view: View;
+  showAutomations: boolean;
   onView: (view: View) => void;
   onStep: (step: number) => void;
   onToday: () => void;
   onAdd: () => void;
+  onShowAutomations: (show: boolean) => void;
 }) {
   const { t } = useTranslation("rooms");
   const chevron = "size-4";
@@ -73,6 +80,19 @@ function Toolbar({
         </Button>
       </div>
       <span className="flex-1" />
+      <button
+        type="button"
+        role="switch"
+        aria-checked={showAutomations}
+        onClick={() => onShowAutomations(!showAutomations)}
+        className="flex items-center gap-2 text-[13px] text-ink-2 max-md:min-h-[var(--touch)]"
+      >
+        <span
+          aria-hidden="true"
+          className={cn("switch", showAutomations && "on")}
+        />
+        {t("agenda.automations.toggle")}
+      </button>
       <fieldset aria-label={t("agenda.views.label")} className="seg">
         {views.map((name) => (
           <Button
@@ -120,12 +140,62 @@ function viewTitle(
   });
 }
 
+function AgendaGrid({
+  view,
+  columns,
+  month,
+  now,
+  showAutomations,
+  onAdd,
+  onOpen,
+  onPickDay,
+  onAutomations,
+}: {
+  view: View;
+  columns: { day: Date; items: AgendaItem[] }[];
+  month: number;
+  now: Date;
+  showAutomations: boolean;
+  onAdd: (day: Date, hour?: number) => void;
+  onOpen: (eventId: string) => void;
+  onPickDay: (day: Date) => void;
+  onAutomations: (day: Date, items: AgendaItem[]) => void;
+}) {
+  if (view === "month") {
+    return (
+      <MonthGrid
+        columns={columns}
+        month={month}
+        now={now}
+        showAutomations={showAutomations}
+        onAdd={(day) => onAdd(day)}
+        onOpen={onOpen}
+        onPickDay={onPickDay}
+        onAutomations={onAutomations}
+      />
+    );
+  }
+  return (
+    <TimeGrid
+      columns={columns}
+      now={now}
+      showAutomations={showAutomations}
+      onAdd={(day, hour) => onAdd(day, hour)}
+      onOpen={onOpen}
+      onPickDay={view === "week" ? onPickDay : undefined}
+      onAutomations={onAutomations}
+    />
+  );
+}
+
 /** Your calendar, routines, visits, reminders and what ran, by month, week or day. */
 export function AgendaPage({ workspaceId }: { workspaceId: string }) {
   const { t, i18n } = useTranslation("rooms");
   const [view, setView] = useState<View>("week");
   const [cursor, setCursor] = useState(() => new Date());
   const [target, setTarget] = useState<EventTarget>();
+  const [showAutomations, setShowAutomations] = useState(false);
+  const [automations, setAutomations] = useState<AutomationDetail>();
   const events = useEvents(workspaceId).data?.events ?? [];
   const { days, start, end } = rangeOf(view, cursor);
   const agenda = useAgenda(workspaceId, start, end);
@@ -140,39 +210,45 @@ export function AgendaPage({ workspaceId }: { workspaceId: string }) {
     setCursor(day);
     setView("day");
   };
+  const openAutomations = (day: Date, items: AgendaItem[]) => {
+    setAutomations({ day, items });
+  };
+  const addEvent = (day: Date, hour?: number) => {
+    setTarget(hour === undefined ? { day } : { day, hour });
+  };
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-hidden p-6">
       <Toolbar
         title={title}
         view={view}
+        showAutomations={showAutomations}
         onView={setView}
         onStep={(step) => setCursor(shiftCursor(view, cursor, step))}
         onToday={() => setCursor(new Date())}
         onAdd={() => setTarget({ day: cursor >= now ? cursor : now })}
+        onShowAutomations={setShowAutomations}
       />
       {agenda.error ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(agenda.error)}
         </p>
       ) : null}
-      {view === "month" ? (
-        <MonthGrid
-          columns={columns}
-          month={cursor.getMonth()}
-          now={now}
-          onAdd={(day) => setTarget({ day })}
-          onOpen={open}
-          onPickDay={pickDay}
-        />
-      ) : (
-        <TimeGrid
-          columns={columns}
-          now={now}
-          onAdd={(day, hour) => setTarget({ day, hour })}
-          onOpen={open}
-          onPickDay={view === "week" ? pickDay : undefined}
-        />
-      )}
+      <AgendaGrid
+        view={view}
+        columns={columns}
+        month={cursor.getMonth()}
+        now={now}
+        showAutomations={showAutomations}
+        onAdd={addEvent}
+        onOpen={open}
+        onPickDay={pickDay}
+        onAutomations={openAutomations}
+      />
+      <AutomationsDialog
+        detail={automations}
+        onClose={() => setAutomations(undefined)}
+        onOpen={open}
+      />
       {target === undefined ? null : (
         <EventDialog
           workspaceId={workspaceId}

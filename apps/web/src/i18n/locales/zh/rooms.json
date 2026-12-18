@@ -358,6 +358,14 @@
       "day": "日"
     },
     "more": "+{{count}} 项",
+    "automations": {
+      "toggle": "自动化",
+      "count_one": "{{count}} 项自动化",
+      "count_many": "{{count}} 项自动化",
+      "count_other": "{{count}} 项自动化",
+      "detailTitle": "{{date}} 的自动化",
+      "close": "关闭"
+    },
     "kinds": {
       "event": "日历",
       "routine": "例行",
@@ -468,6 +476,7 @@
     "modifiedBy": "由 @{{name}} 于 {{date}} 修改",
     "modified": "于 {{date}} 修改",
     "edit": "编辑",
+    "moreActions": "更多操作：重命名、删除",
     "save": "保存",
     "rename": "重命名",
     "renamePath": "新路径",
@@ -478,6 +487,9 @@
     "noBacklinks": "暂无反向链接。",
     "graph": "链接图",
     "graphLabel": "{{title}} 及其相邻节点",
+    "links_one": "{{count}} 个链接",
+    "links_many": "{{count}} 个链接",
+    "links_other": "{{count}} 个链接",
     "openNote": "打开 {{title}}",
     "createNote": "创建 {{title}}",
     "newName": "名称",
@@ -514,7 +526,8 @@
       "notes": "笔记",
       "memory": "记忆",
       "skills": "技能",
-      "sessions": "会话"
+      "sessions": "会话",
+      "vault": "保险库"
     },
     "skills": {
       "listLabel": "技能列表",
