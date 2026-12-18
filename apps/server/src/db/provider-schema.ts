@@ -32,6 +32,8 @@ export const provider = sqliteTable("provider", {
   /** Dollars per million tokens, for an estimate only; null when unknown. */
   inputPricePerMillion: real("input_price_per_million"),
   outputPricePerMillion: real("output_price_per_million"),
+  /** What a subscription costs a month, in dollars, to weigh it against its API value. */
+  monthlyPrice: real("monthly_price"),
 });
 
 /**

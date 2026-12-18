@@ -74,6 +74,7 @@ export function providerUsage(
     monthlyTokenCap: row.monthlyTokenCap,
     inputPricePerMillion: row.inputPricePerMillion,
     outputPricePerMillion: row.outputPricePerMillion,
+    monthlyPrice: row.monthlyPrice,
     ...monthTokens(db, row.id, now),
   };
 }
