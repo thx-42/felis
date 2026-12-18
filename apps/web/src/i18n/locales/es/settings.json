@@ -144,7 +144,7 @@
   "addProvider": {
     "title": "Añadir un proveedor",
     "close": "Cerrar",
-    "addKey": "Añadir una clave de API",
+    "cancel": "Cancelar",
     "kinds": {
       "key": {
         "title": "Clave de API",

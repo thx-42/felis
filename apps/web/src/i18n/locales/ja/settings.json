@@ -143,7 +143,7 @@
   "addProvider": {
     "title": "プロバイダーを追加",
     "close": "閉じる",
-    "addKey": "APIキーを追加",
+    "cancel": "キャンセル",
     "kinds": {
       "key": {
         "title": "APIキー",
