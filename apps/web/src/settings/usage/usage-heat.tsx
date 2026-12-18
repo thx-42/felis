@@ -80,8 +80,13 @@ export function UsageNotes({
         when: new Date(top.start).toLocaleDateString(
           currentLocale(),
           report.range === "year"
-            ? { month: "long" }
-            : { weekday: "long", day: "numeric", month: "long" },
+            ? { month: "long", timeZone: report.timezone }
+            : {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+                timeZone: report.timezone,
+              },
         ),
         tokens: tokensText(top.tokens),
       }),

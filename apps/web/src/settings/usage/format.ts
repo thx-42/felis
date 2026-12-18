@@ -27,9 +27,16 @@ export function seriesColor(index: number): string {
 }
 
 /** A date at the start of a bucket: "18 déc." for a day, "déc." for a month. */
-export function bucketText(start: string, monthly: boolean): string {
+/** A bucket's day or month, read on the workspace's clock like the report. */
+export function bucketText(
+  start: string,
+  monthly: boolean,
+  timeZone: string,
+): string {
   return new Date(start).toLocaleDateString(
     currentLocale(),
-    monthly ? { month: "short" } : { day: "numeric", month: "short" },
+    monthly
+      ? { month: "short", timeZone }
+      : { day: "numeric", month: "short", timeZone },
   );
 }

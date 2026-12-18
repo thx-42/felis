@@ -7,7 +7,7 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { provider, providerSideUsage, run } from "../db/schema.ts";
 import type { ModelPrice, Pricing } from "./pricing.ts";
-import { monthStart } from "./token-cap.ts";
+import { addDays, type Civil, dayStart, wallOf } from "./usage-clock.ts";
 
 export type ProviderRow = typeof provider.$inferSelect;
 
@@ -18,6 +18,7 @@ export type RangeInfo = {
   kind: "day" | "month";
   previousFrom: Date;
   months: number;
+  timezone: string;
 };
 
 export type RunRow = {
@@ -84,43 +85,43 @@ export type State = {
   heat: number[][];
 };
 
-function addDays(start: Date, days: number): Date {
-  return new Date(
-    start.getFullYear(),
-    start.getMonth(),
-    start.getDate() + days,
-  );
-}
-
-export function periodOf(range: UsageRange, now: Date): RangeInfo {
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let from: Date;
-  let buckets: Date[];
-  let kind: "day" | "month";
+/** The period of a range, its buckets and its days read in the workspace's time zone. */
+export function periodOf(
+  range: UsageRange,
+  now: Date,
+  timezone: string,
+): RangeInfo {
+  const today = wallOf(now, timezone);
+  let days: Civil[];
+  let kind: "day" | "month" = "day";
   let months: number;
   if (range === "7d" || range === "30d") {
-    const days = range === "7d" ? 7 : 30;
-    from = addDays(today, 1 - days);
-    buckets = Array.from({ length: days }, (_, index) => addDays(from, index));
-    kind = "day";
-    months = days / 30;
+    const count = range === "7d" ? 7 : 30;
+    days = Array.from({ length: count }, (_, index) =>
+      addDays(today, index + 1 - count),
+    );
+    months = count / 30;
   } else if (range === "month") {
-    from = monthStart(now);
-    buckets = [];
-    for (let day = from; day <= today; day = addDays(day, 1)) {
-      buckets.push(day);
-    }
-    kind = "day";
+    days = Array.from({ length: today.day }, (_, index) => ({
+      year: today.year,
+      month: today.month,
+      day: index + 1,
+    }));
     months = 1;
   } else {
-    from = new Date(now.getFullYear(), now.getMonth() - 11, 1);
-    buckets = Array.from(
-      { length: 12 },
-      (_, index) => new Date(from.getFullYear(), from.getMonth() + index, 1),
-    );
+    days = Array.from({ length: 12 }, (_, index) => {
+      const first = new Date(Date.UTC(today.year, today.month - 11 + index, 1));
+      return {
+        year: first.getUTCFullYear(),
+        month: first.getUTCMonth(),
+        day: 1,
+      };
+    });
     kind = "month";
     months = 12;
   }
+  const buckets = days.map((day) => dayStart(day, timezone));
+  const from = buckets[0] ?? now;
   const duration = now.getTime() - from.getTime();
   return {
     from,
@@ -129,12 +130,15 @@ export function periodOf(range: UsageRange, now: Date): RangeInfo {
     kind,
     previousFrom: new Date(from.getTime() - duration),
     months,
+    timezone,
   };
 }
 
-export function bucketKey(date: Date, kind: "day" | "month"): string {
-  const month = `${date.getFullYear()}-${date.getMonth()}`;
-  return kind === "month" ? month : `${month}-${date.getDate()}`;
+/** The bucket an instant falls in: its day, or its month, on the workspace's clock. */
+export function bucketKey(at: Date, info: RangeInfo): string {
+  const wall = wallOf(at, info.timezone);
+  const month = `${wall.year}-${wall.month}`;
+  return info.kind === "month" ? month : `${month}-${wall.day}`;
 }
 
 export function usageTokens(usageJson: Record<string, unknown> | null): {

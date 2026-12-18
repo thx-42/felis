@@ -6,7 +6,9 @@ import {
 import { and, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { member, provider } from "../db/schema.ts";
+import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import type { Pricing } from "./pricing.ts";
+import { wallOf } from "./usage-clock.ts";
 import {
   addValue,
   bucketKey,
@@ -56,19 +58,15 @@ function newState(info: RangeInfo, pricing: Pricing): State {
     subAgents: { tokens: 0, cost: { total: 0, priced: false } },
     buckets,
     bucketIndex: new Map(
-      buckets.map((bucket, index) => [
-        bucketKey(bucket.start, info.kind),
-        index,
-      ]),
+      buckets.map((bucket, index) => [bucketKey(bucket.start, info), index]),
     ),
     heat: Array.from({ length: 7 }, () => Array<number>(24).fill(0)),
   };
 }
 
-function addHeat(heat: number[][], at: Date, tokens: number): void {
-  const weekday = (at.getDay() + 6) % 7;
-  const hour = at.getHours();
-  const row = heat[weekday];
+function addHeat(state: State, at: Date, tokens: number): void {
+  const { weekday, hour } = wallOf(at, state.info.timezone);
+  const row = state.heat[weekday];
   if (row) row[hour] = (row[hour] ?? 0) + tokens;
 }
 
@@ -80,7 +78,7 @@ function addToBucket(
   cost: number | null,
 ): void {
   if (tokens === 0) return;
-  const index = state.bucketIndex.get(bucketKey(at, state.info.kind));
+  const index = state.bucketIndex.get(bucketKey(at, state.info));
   if (index === undefined) return;
   const bucket = state.buckets[index];
   if (!bucket) return;
@@ -137,7 +135,7 @@ function addRun(state: State, row: RunRow, source: ProviderRow): void {
   }));
   person.tokens += tokens;
   addValue(person.cost, cost);
-  addHeat(state.heat, row.startedAt, tokens);
+  addHeat(state, row.startedAt, tokens);
 }
 
 function addSide(state: State, row: SideRow, source: ProviderRow): void {
@@ -201,7 +199,7 @@ export function usageReport(
   pricing: Pricing,
   now = new Date(),
 ): UsageReport {
-  const info = periodOf(range, now);
+  const info = periodOf(range, now, workspaceTimezone(db, workspaceId));
   const providers = accountsOf(db, workspaceId);
   const byId = new Map(providers.map((row) => [row.id, row]));
   const runs = selectRuns(db, workspaceId, info.previousFrom, now);
@@ -226,6 +224,7 @@ export function usageReport(
   }
   return usageReportSchema.parse({
     range,
+    timezone: info.timezone,
     from: info.from.toISOString(),
     to: info.to.toISOString(),
     totals: {

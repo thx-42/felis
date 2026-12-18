@@ -34,7 +34,9 @@ export function chartSeries(
 
 export function bucketLabels(report: UsageReport): string[] {
   const monthly = report.range === "year";
-  return report.buckets.map((bucket) => bucketText(bucket.start, monthly));
+  return report.buckets.map((bucket) =>
+    bucketText(bucket.start, monthly, report.timezone),
+  );
 }
 
 /** Tokens of each bucket, all providers together. */

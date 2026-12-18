@@ -5,6 +5,8 @@ export const usageRangeSchema = z.enum(["7d", "30d", "month", "year"]);
 
 export const usageReportSchema = z.object({
   range: usageRangeSchema,
+  /** The workspace's time zone: days, months and the heatmap's hours are read on its clock. */
+  timezone: z.string(),
   from: z.iso.datetime(),
   to: z.iso.datetime(),
   /** Tokens and API value of the whole period. cost is null when no model has a price. */
