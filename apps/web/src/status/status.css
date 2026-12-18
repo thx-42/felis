@@ -59,3 +59,21 @@
 .status-row.meh {
   background: color-mix(in oklab, var(--warn) 4%, var(--surface));
 }
+
+.status-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 1px solid color-mix(in oklab, var(--danger) 35%, var(--line));
+  background: color-mix(in oklab, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.status-banner.warn {
+  border-bottom-color: color-mix(in oklab, var(--warn) 35%, var(--line));
+  background: color-mix(in oklab, var(--warn) 12%, var(--surface));
+  color: var(--warn);
+}

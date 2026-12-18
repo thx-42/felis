@@ -16,6 +16,7 @@ import { act, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { StatusAlert } from "./status-alert.tsx";
+import { StatusBanner } from "./status-banner.tsx";
 import { StatusPage } from "./status-page.tsx";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -62,12 +63,15 @@ function stubFetch(report: HealthReport) {
   return fetchMock;
 }
 
-async function show(node: ReactNode): Promise<HTMLElement> {
+async function show(
+  node: ReactNode,
+  path = "/w/ws1/status",
+): Promise<HTMLElement> {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   const router = createRouter({
-    history: createMemoryHistory({ initialEntries: ["/w/ws1/status"] }),
+    history: createMemoryHistory({ initialEntries: [path] }),
     routeTree: createRootRoute({
       component: () => (
         <QueryClientProvider client={client}>{node}</QueryClientProvider>
@@ -186,4 +190,29 @@ test("the rail alert turns amber when there are only warnings", async () => {
   expect(root.textContent).toContain("Le dernier essai a échoué.");
   expect(root.textContent).toContain("Voir l’état de tout");
   expect(root.textContent).toContain("Demander à Ada");
+});
+
+test("the phone banner leads to the status page when something is broken", async () => {
+  const broken: HealthItem = {
+    id: "gateway:g1",
+    group: "gateway",
+    kind: "whatsapp",
+    name: "WhatsApp",
+    status: "err",
+    code: "GATEWAY_ERROR",
+    since: Date.now() - 60_000,
+    facts: [],
+    recent: [],
+  };
+  stubFetch({ checkedAt: Date.now(), items: [broken, okItem] });
+  const root = await show(<StatusBanner workspaceId="ws1" />, "/w/ws1");
+  await waitFor(() => root.querySelector("a.status-banner") !== null);
+  const banner = root.querySelector<HTMLAnchorElement>("a.status-banner");
+  expect(banner?.getAttribute("data-tone")).toBe("err");
+  expect(banner?.classList.contains("warn")).toBe(false);
+  expect(banner?.textContent).toContain("1 chose ne marche plus");
+  expect(banner?.getAttribute("href")).toBe("/w/ws1/status");
+  const onPage = await show(<StatusBanner workspaceId="ws1" />);
+  await act(async () => undefined);
+  expect(onPage.querySelector("a.status-banner")).toBeNull();
 });
