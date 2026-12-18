@@ -11,6 +11,7 @@ import {
   chunkText,
   connectionConfig,
   logFailure,
+  normalizeGatewayFile,
   requiredString,
 } from "./shared.ts";
 
@@ -93,6 +94,10 @@ export function createImessagePhotonAdapter(
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
         await active.sendMessage(message.externalChatId, chunk);
       }
+    },
+    async sendFile(target, file) {
+      const active = requirePort(state);
+      await active.sendFile(target.externalChatId, normalizeGatewayFile(file));
     },
   };
 }

@@ -18,6 +18,7 @@ import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
+import { createPricing, type Pricing } from "../providers/pricing.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
@@ -133,6 +134,8 @@ export type ApiDeps = {
   reset?: InstanceReset | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */
   devtools?: { version: string; live: LiveHub } | undefined;
+  /** Public model prices for the usage report; tests pass one without network. */
+  pricing?: Pricing | undefined;
 };
 
 /** Providers, ChatGPT, subscriptions and web search keys (D-275). */
@@ -176,6 +179,18 @@ function mountOptional(
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
   if (gateway) routes.route("/", gatewayRoutes(gateway));
   return routes;
+}
+
+function usagePricing(
+  deps: Pick<ApiDeps, "pricing" | "dataDir"> & { logger?: Logger | undefined },
+): Pricing {
+  return (
+    deps.pricing ??
+    createPricing({
+      dataDir: deps.dataDir,
+      ...(deps.logger && { logger: deps.logger }),
+    })
+  );
 }
 
 /** Everything under /api that needs a signed-in user. */
@@ -239,7 +254,7 @@ export function apiRoutes(
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
-    .route("/", limitRoutes(db));
+    .route("/", limitRoutes(db, usagePricing(deps)));
   mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);
 }

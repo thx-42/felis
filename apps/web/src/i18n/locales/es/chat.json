@@ -169,6 +169,7 @@
     "imageBroken": "{{alt}} (imagen no encontrada)"
   },
   "messageFrame": {
+    "openProfile": "Ver el perfil de {{name}}",
     "runTokens": " · {{input}} tokens de entrada, {{output}} de salida",
     "unknownMember": "Miembro desconocido",
     "agentBadge": "AGENTE"

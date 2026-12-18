@@ -38,7 +38,9 @@
       "agentHandle": "智能体标识",
       "status": "查看智能体、模型和当前状态",
       "help": "查看可用命令",
-      "limits": "查看供应商限额"
+      "limits": "查看供应商限额",
+      "sessions": "查看会话列表",
+      "resume": "恢复会话"
     },
     "unavailable": "不可用",
     "agentUsage": "/agent <标识>",
@@ -55,7 +57,11 @@
       "total": "总计",
       "cap": "上限"
     },
-    "left": "剩余 {{amount}}"
+    "left": "剩余 {{amount}}",
+    "sessionNumber": "会话编号",
+    "sessionList": "🗂 会话 · ✅ 当前\n发送 /resume 2 恢复会话 2。",
+    "sessionMissing": "找不到会话。请发送 /sessions，再发送 /resume 加编号。",
+    "resumed": "↩️ 会话 {{number}} · {{title}}"
   },
   "approval": {
     "prompt": "智能体请求你的批准：\n{{summary}}",
@@ -97,5 +103,16 @@
     "proposeProfile": "🔧 正在准备提案…",
     "screen": "🔧 正在使用屏幕…",
     "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} 已上线，可以继续聊天。",
+    "offline": "🌙 {{name}} 即将离线。回来时我会通知你。"
+  },
+  "files": {
+    "description": "将电脑上的文件或图片发送到当前会话。请使用文件路径，不要传入网址或编码内容。",
+    "summary": "将 {{path}} 发送到当前会话",
+    "sent": "已发送文件 · {{name}}",
+    "unavailable": "无法发送，请检查连接和文件。",
+    "tooLarge": "文件超过 20 MiB，请缩小文件。"
   }
 }

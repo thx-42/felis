@@ -6,25 +6,18 @@ import {
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { readAgentFile } from "../agents/agent-store.ts";
-import { markRead } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
-import {
-  agent,
-  channel,
-  gatewayChat,
-  member,
-  message,
-  run,
-  thread,
-} from "../db/schema.ts";
+import { agent, channel, gatewayChat, member, run } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { createLimitsReader } from "../panel/limits.ts";
 import { limitsReply } from "./limits.ts";
+import { listSessions, newConversation, resumeSession } from "./sessions.ts";
 import type { GatewayConnectionRow, GatewayRuns } from "./types.ts";
 
 export type GatewayCommand =
   | { kind: "new" }
+  | { kind: "sessions" }
+  | { kind: "resume"; number: number }
   | { kind: "stop" }
   | { kind: "agent"; handle: string }
   | { kind: "status" }
@@ -94,7 +87,9 @@ function helpReply({ locale, connection }: GatewayCommandInput): string {
       const usage =
         name === "agent"
           ? translate(locale, "gateway:commands.agentUsage")
-          : command;
+          : name === "resume"
+            ? "/resume <id>"
+            : command;
       return `${usage} — ${translate(locale, `gateway:commands.descriptions.${name}`)}`;
     })
     .join("\n");
@@ -118,40 +113,6 @@ function agentMemberOf(
       ),
     )
     .get()?.id;
-}
-
-function newConversation(
-  db: Database,
-  chat: typeof gatewayChat.$inferSelect,
-  memberId: string,
-  locale: Locale,
-): string {
-  const total = db
-    .select({ id: thread.id })
-    .from(thread)
-    .where(eq(thread.channelId, chat.channelId))
-    .all().length;
-  const threadId = newId();
-  const now = new Date();
-  db.transaction((tx) => {
-    tx.insert(thread)
-      .values({
-        id: threadId,
-        channelId: chat.channelId,
-        title: translate(locale, "chat:threads.newThreadTitle", {
-          number: total + 1,
-        }),
-        isMain: false,
-        createdByMemberId: memberId,
-        createdAt: now,
-      })
-      .run();
-    tx.update(gatewayChat)
-      .set({ threadId, updatedAt: now })
-      .where(eq(gatewayChat.id, chat.id))
-      .run();
-  });
-  return threadId;
 }
 
 async function stopReply(
@@ -253,17 +214,12 @@ export async function executeCommand(
   const { db } = deps;
   const { locale, command } = input;
   switch (command.kind) {
+    case "sessions":
+      return listSessions(db, input);
+    case "resume":
+      return resumeSession(db, input, command.number);
     case "new": {
-      if (input.connection.network === "telegram" && !input.chat.isGroup) {
-        const last = db
-          .select({ id: message.id })
-          .from(message)
-          .where(eq(message.threadId, input.chat.threadId))
-          .orderBy(desc(message.id))
-          .get();
-        if (last) markRead(db, input.userId, input.chat.threadId, last.id);
-      }
-      const threadId = newConversation(db, input.chat, input.memberId, locale);
+      const threadId = newConversation(db, input);
       return translate(locale, "gateway:commands.newCreated", {
         ...(await responder(
           deps,

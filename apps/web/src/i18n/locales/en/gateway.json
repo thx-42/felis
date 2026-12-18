@@ -310,7 +310,9 @@
         "agent": "Switch agent",
         "status": "What the agent is doing",
         "help": "Show available commands",
-        "limits": "View provider limits"
+        "limits": "View provider limits",
+        "sessions": "List sessions",
+        "resume": "Resume a session"
       }
     }
   },

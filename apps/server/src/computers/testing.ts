@@ -46,9 +46,9 @@ export function folderComputers(root: string): ComputerAccess & {
         durationMs,
       };
     },
-    async readFile(agentId, { path, maxBytes }) {
+    async readFile(agentId, { path, maxBytes, encoding }) {
       const bytes = await readFile(inside(agentId, path));
-      const content = bytes.subarray(0, maxBytes).toString();
+      const content = bytes.subarray(0, maxBytes).toString(encoding ?? "utf8");
       return { content, truncated: bytes.length > maxBytes };
     },
     async writeFile(agentId, { path, content }) {

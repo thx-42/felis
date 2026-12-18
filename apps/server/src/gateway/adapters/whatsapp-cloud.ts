@@ -9,12 +9,14 @@ import type {
 import {
   chunkText,
   connectionConfig,
+  normalizeGatewayFile,
   parseJsonBody,
   readOptionalSecret,
   requiredString,
   safeEqual,
   unixSecondsToMs,
 } from "./shared.ts";
+import { sendCloudFile, WHATSAPP_GRAPH_URL } from "./whatsapp-cloud-media.ts";
 
 export {
   createWhatsAppAgentAdapter,
@@ -22,7 +24,6 @@ export {
 } from "./whatsapp-agent.ts";
 
 const MAX_MESSAGE_LENGTH = 4000;
-const GRAPH_URL = "https://graph.facebook.com/v21.0";
 
 export type WhatsAppCloudDeps = {
   fetch?: typeof fetch | undefined;
@@ -189,7 +190,7 @@ async function postCloudText(
 ): Promise<void> {
   const accessToken = context.resolveSecret("accessToken");
   const response = await doFetch(
-    `${GRAPH_URL}/${encodeURIComponent(settings.phoneNumberId)}/messages`,
+    `${WHATSAPP_GRAPH_URL}/${encodeURIComponent(settings.phoneNumberId)}/messages`,
     {
       method: "POST",
       headers: {
@@ -237,6 +238,16 @@ export function createWhatsAppCloudAdapter(
           doFetch,
         );
       }
+    },
+    async sendFile(target, file) {
+      const settings = requireCloudSettings(state);
+      await sendCloudFile(
+        context,
+        settings.phoneNumberId,
+        target.externalChatId,
+        normalizeGatewayFile(file),
+        doFetch,
+      );
     },
     async handleWebhook(request) {
       requireCloudSettings(state);

@@ -121,3 +121,70 @@ export async function cloudOutboundCase(): Promise<void> {
     text: { body: "Réponse" },
   });
 }
+
+export async function cloudFileCase(): Promise<void> {
+  const made = await createTestContext(cloudOptions);
+  const calls: { url: string; init: RequestInit | undefined }[] = [];
+  const fetchImpl: typeof fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input.toString();
+    calls.push({ url, init });
+    if (url.endsWith("/media")) return Response.json({ id: "media-1" });
+    return Response.json({ messages: [{ id: "wamid.out" }] });
+  };
+  const adapter = createWhatsAppCloudAdapter(made.context, {
+    fetch: fetchImpl,
+  });
+  await adapter.start();
+  await adapter.sendFile?.(
+    { externalChatId: "33612345678" },
+    {
+      name: "../../facture.pdf",
+      mimeType: "application/pdf",
+      bytes: Buffer.from("PDF"),
+    },
+  );
+  expect(calls.map((call) => call.url)).toEqual([
+    "https://graph.facebook.com/v21.0/123456/media",
+    "https://graph.facebook.com/v21.0/123456/messages",
+  ]);
+  expect(new Headers(calls[0]?.init?.headers).get("authorization")).toBe(
+    "Bearer EA-token",
+  );
+  const form = calls[0]?.init?.body as FormData;
+  expect(form.get("messaging_product")).toBe("whatsapp");
+  const upload = form.get("file");
+  expect(typeof upload).not.toBe("string");
+  if (typeof upload !== "string" && upload) {
+    expect(upload.name).toBe("facture.pdf");
+    expect(await upload.text()).toBe("PDF");
+  }
+  expect(JSON.parse(String(calls[1]?.init?.body))).toEqual({
+    messaging_product: "whatsapp",
+    recipient_type: "individual",
+    to: "33612345678",
+    type: "document",
+    document: { id: "media-1", filename: "facture.pdf" },
+  });
+  await adapter.sendFile?.(
+    { externalChatId: "33612345678" },
+    { name: "cat.png", mimeType: "image/png", bytes: Buffer.from("png") },
+  );
+  expect(JSON.parse(String(calls[3]?.init?.body))).toMatchObject({
+    type: "image",
+    image: { id: "media-1" },
+  });
+}
+
+export async function cloudFileFailureCase(): Promise<void> {
+  const made = await createTestContext(cloudOptions);
+  const adapter = createWhatsAppCloudAdapter(made.context, {
+    fetch: async () => new Response(null, { status: 500 }),
+  });
+  await adapter.start();
+  await expect(
+    adapter.sendFile?.(
+      { externalChatId: "33612345678" },
+      { name: "a.pdf", mimeType: "application/pdf", bytes: Buffer.from("x") },
+    ),
+  ).rejects.toMatchObject({ code: "GATEWAY_SEND_FAILED" });
+}

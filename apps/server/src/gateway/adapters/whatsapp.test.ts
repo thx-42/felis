@@ -6,11 +6,15 @@ import {
 } from "./cases/whatsapp-agent.ts";
 import {
   baileysBrowserCase,
+  baileysDocumentCase,
+  baileysFileCase,
   baileysMessagesCase,
   baileysPhonePairingCase,
   baileysQrCase,
 } from "./cases/whatsapp-baileys.ts";
 import {
+  cloudFileCase,
+  cloudFileFailureCase,
   cloudInboundCase,
   cloudOutboundCase,
   cloudVerifyCase,
@@ -22,10 +26,14 @@ afterEach(cleanupTestContexts);
 test("baileys: phone pairing code and auth directory", baileysPhonePairingCase);
 test("baileys: QR code and connected auth states", baileysQrCase);
 test("baileys: DM and group mapping, send and typing", baileysMessagesCase);
+test("baileys: sendFile uses the native document send", baileysFileCase);
 test("baileys: socket config announces felis", baileysBrowserCase);
+test("baileys: native file sends a document payload", baileysDocumentCase);
 test("cloud: verifies the webhook challenge", cloudVerifyCase);
 test("cloud: checks the HMAC signature and reads messages", cloudInboundCase);
 test("cloud: sends text through the Graph API", cloudOutboundCase);
+test("cloud: uploads media and sends a document", cloudFileCase);
+test("cloud: reports a failed media upload", cloudFileFailureCase);
 test("agent beta: resolves its key and refuses sends", agentBetaCase);
 test("agent beta: checks the Bearer key and reads events", agentWebhookCase);
 test("agent beta: sends once an endpoint is injected", agentEndpointCase);

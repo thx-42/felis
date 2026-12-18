@@ -60,6 +60,7 @@ export function imessageAck(
   db.update(gatewayOutbox)
     .set({
       status: ack.status,
+      attachmentsJson: [],
       error: ack.status === "failed" ? (ack.error ?? null) : null,
       sentAt: ack.status === "sent" ? new Date() : null,
     })

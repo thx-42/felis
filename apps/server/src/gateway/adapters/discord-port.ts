@@ -1,10 +1,7 @@
 import {
-  ActionRowBuilder,
   ApplicationCommandOptionType,
   type ApplicationCommandStringOptionData,
-  ButtonBuilder,
   type ButtonInteraction,
-  ButtonStyle,
   type ChatInputApplicationCommandData,
   type ChatInputCommandInteraction,
   Client,
@@ -15,7 +12,13 @@ import {
   MessageFlags,
   Partials,
 } from "discord.js";
-import { AppError } from "../../errors.ts";
+import type { GatewayFile } from "../types.ts";
+import {
+  sendFile,
+  sendMessage,
+  sendTyping,
+  unavailable,
+} from "./discord-send.ts";
 
 export type DiscordInboundUpdate = {
   messageId: string;
@@ -87,6 +90,7 @@ export type DiscordPort = {
     text: string,
     buttons?: DiscordButton[],
   ): Promise<void>;
+  sendFile(channelId: string, file: GatewayFile): Promise<void>;
   sendTyping(channelId: string): Promise<void>;
 };
 
@@ -96,10 +100,6 @@ type DiscordHandlers = {
   command?: ((update: DiscordCommandUpdate) => void) | undefined;
   error?: ((error: unknown) => void) | undefined;
 };
-
-function unavailable(): AppError {
-  return new AppError("GATEWAY_CHANNEL_UNAVAILABLE", "common:errors.internal");
-}
 
 function messageUpdate(message: Message): DiscordInboundUpdate {
   const channel = message.channel;
@@ -154,7 +154,10 @@ function commandInteractionUpdate(
   return {
     interactionId: interaction.id,
     commandName: interaction.commandName,
-    handle: interaction.options.getString("handle") ?? undefined,
+    handle:
+      interaction.options.getString(
+        interaction.commandName === "resume" ? "id" : "handle",
+      ) ?? undefined,
     chatId,
     threadId,
     guildId: interaction.guildId ?? null,
@@ -183,46 +186,6 @@ function registerHandlers(client: Client, handlers: DiscordHandlers): void {
   client.on(Events.Error, (error) => {
     handlers.error?.(error);
   });
-}
-
-function buttonRow(buttons: DiscordButton[]): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    ...buttons.map((button) =>
-      new ButtonBuilder()
-        .setCustomId(button.customId)
-        .setLabel(button.label)
-        .setStyle(
-          button.style === "primary"
-            ? ButtonStyle.Primary
-            : ButtonStyle.Secondary,
-        ),
-    ),
-  );
-}
-
-async function sendableChannel(client: Client, channelId: string) {
-  const channel = await client.channels.fetch(channelId);
-  if (!channel?.isSendable()) throw unavailable();
-  return channel;
-}
-
-async function sendMessage(
-  client: Client,
-  channelId: string,
-  text: string,
-  buttons?: DiscordButton[],
-): Promise<void> {
-  const channel = await sendableChannel(client, channelId);
-  if (!buttons || buttons.length === 0) {
-    await channel.send({ content: text });
-    return;
-  }
-  await channel.send({ content: text, components: [buttonRow(buttons)] });
-}
-
-async function sendTyping(client: Client, channelId: string): Promise<void> {
-  const channel = await sendableChannel(client, channelId);
-  await channel.sendTyping();
 }
 
 function optionData(
@@ -295,6 +258,7 @@ export function createDefaultDiscordPort(): DiscordPort {
     getBotUserId: () => client.user?.id,
     sendMessage: (channelId, text, buttons) =>
       sendMessage(client, channelId, text, buttons),
+    sendFile: (channelId, file) => sendFile(client, channelId, file),
     sendTyping: (channelId) => sendTyping(client, channelId),
   };
 }

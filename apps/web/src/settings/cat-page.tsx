@@ -38,8 +38,7 @@ function Studio({ profile }: { profile: Profile }) {
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div>
-        <h2 className="text-xl font-semibold">{t("cat.title")}</h2>
-        <p className="text-sm text-ink-3">
+        <p className="-mt-3 text-sm text-ink-2">
           {t(profile.avatarUrl === null ? "cat.hint" : "cat.photoHint")}
         </p>
       </div>

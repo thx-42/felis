@@ -91,7 +91,10 @@ export type GatewayAdapterContext = {
 };
 
 /** One messaging network's adapter. */
+export type GatewayFile = { name: string; mimeType: string; bytes: Buffer };
+
 export type GatewayAdapter = {
+  sendFile?(target: GatewayTarget, file: GatewayFile): Promise<void>;
   readonly supportsButtons: boolean;
   start(): Promise<void>;
   stop(): Promise<void>;
@@ -141,6 +144,7 @@ export type GatewayMemberNotice = {
 };
 
 export type GatewayService = {
+  sendFile(job: GatewayTurnJob, file: GatewayFile): Promise<void>;
   registerAdapter(
     network: GatewayNetwork,
     factory: GatewayAdapterFactory,

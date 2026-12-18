@@ -54,6 +54,7 @@ export * from "./spawner-result.ts";
 export * from "./subscription.ts";
 export * from "./tool.ts";
 export * from "./update.ts";
+export * from "./usage-report.ts";
 export * from "./vm.ts";
 export * from "./web-search.ts";
 export * from "./workflow.ts";

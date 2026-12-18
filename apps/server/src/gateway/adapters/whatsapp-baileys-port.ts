@@ -14,6 +14,8 @@ export const BAILEYS_BROWSER: WABrowserDescription = [
   "1.0",
 ];
 
+import type { GatewayFile } from "../types.ts";
+
 export type BaileysConnectionUpdate = {
   connection?: "open" | "connecting" | "close" | undefined;
   qr?: string | undefined;
@@ -56,6 +58,7 @@ export type BaileysSocketLike = {
   onMessagesUpsert(handler: (messages: BaileysRawMessage[]) => void): void;
   requestPairingCode(phoneNumber: string): Promise<string>;
   sendMessage(jid: string, text: string): Promise<void>;
+  sendFile(jid: string, file: GatewayFile): Promise<void>;
   sendPresenceUpdate(type: "composing", jid?: string): Promise<void>;
   end(): Promise<void>;
 };
@@ -68,6 +71,7 @@ export type BaileysPort = {
   onError(handler: (error: unknown) => void): void;
   requestPairingCode(phoneNumber: string): Promise<string>;
   sendMessage(jid: string, text: string): Promise<void>;
+  sendFile(jid: string, file: GatewayFile): Promise<void>;
   sendTyping(jid: string): Promise<void>;
   stop(): Promise<void>;
 };
@@ -94,7 +98,7 @@ function statusCodeOf(error: unknown): number | undefined {
   return typeof output?.statusCode === "number" ? output.statusCode : undefined;
 }
 
-function wrapSocket(socket: WASocket): BaileysSocketLike {
+export function wrapSocket(socket: WASocket): BaileysSocketLike {
   return {
     getBotJid: () => socket.user?.id,
     onConnectionUpdate(handler) {
@@ -121,6 +125,20 @@ function wrapSocket(socket: WASocket): BaileysSocketLike {
     requestPairingCode: (phoneNumber) => socket.requestPairingCode(phoneNumber),
     async sendMessage(jid, text) {
       await socket.sendMessage(jid, { text });
+    },
+    async sendFile(jid, file) {
+      if (file.mimeType === "image/png" || file.mimeType === "image/jpeg") {
+        await socket.sendMessage(jid, {
+          image: file.bytes,
+          mimetype: file.mimeType,
+        });
+        return;
+      }
+      await socket.sendMessage(jid, {
+        document: file.bytes,
+        mimetype: file.mimeType,
+        fileName: file.name,
+      });
     },
     async sendPresenceUpdate(type, jid) {
       await socket.sendPresenceUpdate(type, jid);
@@ -167,6 +185,7 @@ export async function createBaileysPort(
     },
     requestPairingCode: (phoneNumber) => socket.requestPairingCode(phoneNumber),
     sendMessage: (jid, text) => socket.sendMessage(jid, text),
+    sendFile: (jid, file) => socket.sendFile(jid, file),
     sendTyping: (jid) => socket.sendPresenceUpdate("composing", jid),
     stop: () => socket.end(),
   };

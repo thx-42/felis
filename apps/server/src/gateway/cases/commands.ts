@@ -83,7 +83,16 @@ export async function commandsInfoCase(): Promise<void> {
     lastSent(s)
       ?.split("\n")
       .map((line) => line.split(" ")[0]),
-  ).toEqual(["/new", "/stop", "/agent", "/status", "/limits", "/help"]);
+  ).toEqual([
+    "/new",
+    "/sessions",
+    "/resume",
+    "/stop",
+    "/agent",
+    "/status",
+    "/limits",
+    "/help",
+  ]);
   await send(s, connection.id, { bodyText: "/agent" });
   expect(lastSent(s)).toBe(fr("gateway:commands.agentUsage"));
   await send(s, connection.id, { bodyText: "/status" });

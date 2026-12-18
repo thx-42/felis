@@ -7,6 +7,7 @@ import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
+import { useProfileOpener } from "./mentions.tsx";
 
 function timeOf(iso: string): string | undefined {
   if (iso.length === 0) return undefined;
@@ -35,19 +36,34 @@ export function Byline({
   member,
   run,
   at,
+  onOpenProfile,
 }: {
   member: SidebarMember | undefined;
   run?: Run | undefined;
   at?: string | undefined;
+  /** Given by a frame that also opens the profile from the avatar. */
+  onOpenProfile?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("chat");
+  const own = useProfileOpener(member);
+  const onOpen = onOpenProfile ?? own.onOpen;
   const agent = member?.kind === "agent";
   const time = at === undefined ? undefined : timeOf(at);
+  const name = member?.displayName ?? t("messageFrame.unknownMember");
   return (
     <header className="flex min-h-[22px] flex-wrap items-center gap-2">
-      <strong className="text-sm font-semibold text-ink">
-        {member?.displayName ?? t("messageFrame.unknownMember")}
-      </strong>
+      {onOpen === undefined ? (
+        <strong className="text-sm font-semibold text-ink">{name}</strong>
+      ) : (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="text-sm font-semibold text-ink hover:underline"
+        >
+          {name}
+        </button>
+      )}
+      {own.card}
       {agent ? (
         <Badge variant="agent" size="tag" className="-ml-0.5">
           {t("messageFrame.agentBadge")}
@@ -97,7 +113,9 @@ export function MessageFrame({
   title?: string | undefined;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("chat");
   const mood = useRunMood(run);
+  const profile = useProfileOpener(member);
   if (continued && above === undefined) {
     return (
       <article
@@ -123,9 +141,33 @@ export function MessageFrame({
       title={title}
     >
       {above === undefined ? null : <div className="col-span-2">{above}</div>}
-      <MemberAvatar member={member} size={32} writing={writing} mood={mood} />
+      {profile.onOpen === undefined ? (
+        <MemberAvatar member={member} size={32} writing={writing} mood={mood} />
+      ) : (
+        <button
+          type="button"
+          onClick={profile.onOpen}
+          aria-label={t("messageFrame.openProfile", {
+            name: member?.displayName,
+          })}
+          className="self-start rounded-md"
+        >
+          <MemberAvatar
+            member={member}
+            size={32}
+            writing={writing}
+            mood={mood}
+          />
+        </button>
+      )}
+      {profile.card}
       <div className="min-w-0 [&>header+*]:mt-0.5">
-        <Byline member={member} run={run} at={at} />
+        <Byline
+          member={member}
+          run={run}
+          at={at}
+          onOpenProfile={profile.onOpen}
+        />
         {children}
       </div>
     </article>

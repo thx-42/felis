@@ -243,3 +243,20 @@ export const imessageBridgeAckSchema = z.strictObject({
   externalMessageId: z.string().max(200).nullable().optional(),
 });
 export type ImessageBridgeAck = z.infer<typeof imessageBridgeAckSchema>;
+
+export const INLINE_FILE_PREFIX = "data:application/octet-stream;base64,";
+
+/** Keeps only a plain filename: no directory, controls or reserved characters. */
+export function safeAttachmentName(name: string): string {
+  const base = name.replace(/\\/g, "/").split("/").pop() ?? "";
+  const cleaned = [...base]
+    .filter((char) => {
+      const code = char.codePointAt(0) ?? 0;
+      return code >= 32 && code !== 127;
+    })
+    .join("")
+    .replace(/[:*?"<>|]/g, "_")
+    .replace(/^[.\s]+|[.\s]+$/g, "")
+    .slice(0, 120);
+  return cleaned.length > 0 ? cleaned : "attachment";
+}

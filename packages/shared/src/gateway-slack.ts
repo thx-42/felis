@@ -1,6 +1,8 @@
 /** The Gateway's text commands; their names stay English identifiers. */
 export const gatewayCommandNames = [
   "new",
+  "sessions",
+  "resume",
   "stop",
   "agent",
   "status",
@@ -12,6 +14,8 @@ export type GatewayCommandName = (typeof gatewayCommandNames)[number];
 /** Native Slack slash command for each Gateway command. `/status` is reserved by Slack. */
 export const gatewaySlackCommands: Record<GatewayCommandName, string> = {
   new: "/new",
+  sessions: "/sessions",
+  resume: "/resume",
   stop: "/stop",
   agent: "/agent",
   status: "/felis-status",
@@ -44,6 +48,7 @@ const slackBotEvents = [
 
 const slackUsageHints: Partial<Record<GatewayCommandName, string>> = {
   agent: "/agent <handle>",
+  resume: "/resume <id>",
 };
 
 function slashCommandLines(

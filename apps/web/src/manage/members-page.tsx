@@ -154,14 +154,20 @@ export function MembersPage({
   return (
     <SettingsPane title={t("sections.members")} onBack={onBack}>
       <div className="flex flex-wrap items-center gap-2.5">
-        <Input
-          type="search"
-          aria-label={t("members.search")}
-          placeholder={t("members.search")}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          className="w-80 max-w-full"
-        />
+        <span className="relative min-w-0 flex-1 sm:max-w-[320px]">
+          <LineIcon
+            d={icons.search}
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
+          />
+          <Input
+            type="search"
+            aria-label={t("members.search")}
+            placeholder={t("members.search")}
+            value={text}
+            onChange={(event) => setText(event.target.value)}
+            className="pl-9"
+          />
+        </span>
         <fieldset aria-label={t("members.filter")} className="seg">
           {kinds.map((one) => (
             <button

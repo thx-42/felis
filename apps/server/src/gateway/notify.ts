@@ -8,7 +8,11 @@ import {
   gatewayPreference,
   member,
 } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { chatOfThread } from "./conversation.ts";
+import type { RuntimeDeps } from "./runtime-base.ts";
+import { sendToChat } from "./send.ts";
 import type { GatewayAdapter } from "./types.ts";
 
 export type NotifyDeps = {
@@ -108,4 +112,50 @@ export async function notifyMember(
   if (!adapter) return;
   const body = `${notice.title}\n${notice.body}\n${deps.origin}${notice.url}`;
   await adapter.send({ ...chat, bodyText: body });
+}
+
+/** One private destination per paired member, never a public channel. */
+export async function announcePresence(
+  deps: RuntimeDeps,
+  connectionId: string,
+  adapter: GatewayAdapter,
+  online: boolean,
+): Promise<void> {
+  const { db, logger } = deps;
+  const connection = db
+    .select()
+    .from(gatewayConnection)
+    .where(eq(gatewayConnection.id, connectionId))
+    .get();
+  if (!connection) return;
+  const locale = workspaceLocale(db, connection.workspaceId);
+  const body = translate(
+    locale,
+    online ? "gateway:presence.online" : "gateway:presence.offline",
+    { name: connection.name },
+  );
+  const links = db
+    .select()
+    .from(gatewayLink)
+    .where(eq(gatewayLink.connectionId, connectionId))
+    .all();
+  await Promise.all(
+    links.map(async (link) => {
+      if (
+        connection.ownerMemberId &&
+        connection.ownerMemberId !== link.memberId
+      )
+        return;
+      const chat = linkedDmChat(db, connectionId, link.memberId);
+      if (!chat) return;
+      try {
+        await sendToChat(adapter, chat, body);
+      } catch (error) {
+        logger.warn(
+          { err: error, connectionId },
+          "Gateway presence delivery failed",
+        );
+      }
+    }),
+  );
 }

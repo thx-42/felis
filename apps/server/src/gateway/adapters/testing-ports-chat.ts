@@ -1,3 +1,4 @@
+import type { GatewayFile } from "../types.ts";
 import type {
   DiscordButton,
   DiscordCommand,
@@ -12,6 +13,7 @@ import type {
   SlackEventUpdate,
   SlackPort,
   SlackPostApproval,
+  SlackPostFile,
   SlackPostMessage,
 } from "./slack-port.ts";
 import type { TelegramText } from "./telegram-markdown.ts";
@@ -36,6 +38,12 @@ type TelegramFakeState = {
     threadId?: string | undefined;
   }[];
   edits: { chatId: string; messageId: string; text: string }[];
+  files: {
+    chatId: string;
+    file: GatewayFile;
+    kind: "photo" | "document";
+    threadId?: string | undefined;
+  }[];
   nextMessageId: number;
   actions: {
     chatId: string;
@@ -112,6 +120,9 @@ function telegramPort(
     async sendChatAction(chatId, action, threadId) {
       state.actions.push({ chatId, action, threadId });
     },
+    async sendFile(chatId, file, kind, threadId) {
+      state.files.push({ chatId, file, kind, threadId });
+    },
     async answerCallbackQuery(id) {
       state.answered.push(id);
     },
@@ -126,6 +137,7 @@ export function fakeTelegram(
     sent: [],
     drafts: [],
     edits: [],
+    files: [],
     nextMessageId: 0,
     actions: [],
     buttonsSent: [],
@@ -137,6 +149,7 @@ export function fakeTelegram(
     sent: state.sent,
     drafts: state.drafts,
     edits: state.edits,
+    files: state.files,
     actions: state.actions,
     buttonsSent: state.buttonsSent,
     answered: state.answered,
@@ -173,6 +186,7 @@ export function fakeDiscord(botUserId = "bot-1") {
       text: string;
       buttons?: DiscordButton[] | undefined;
     }[],
+    files: [] as { channelId: string; file: GatewayFile }[],
     typing: [] as string[],
     destroyed: false,
     port: {
@@ -205,6 +219,9 @@ export function fakeDiscord(botUserId = "bot-1") {
       ): Promise<void> {
         fake.sent.push({ channelId, text, buttons });
       },
+      async sendFile(channelId: string, file: GatewayFile): Promise<void> {
+        fake.files.push({ channelId, file });
+      },
       async sendTyping(channelId: string): Promise<void> {
         fake.typing.push(channelId);
       },
@@ -235,6 +252,7 @@ export function fakeSlack(botUserId = "UBOT") {
     stopped: false,
     sent: [] as SlackPostMessage[],
     approvals: [] as SlackPostApproval[],
+    files: [] as SlackPostFile[],
     port: {
       onEvent(handler: (update: SlackEventUpdate) => void) {
         onEvent = handler;
@@ -260,6 +278,9 @@ export function fakeSlack(botUserId = "UBOT") {
       },
       async postApproval(prompt: SlackPostApproval): Promise<void> {
         fake.approvals.push(prompt);
+      },
+      async postFile(post: SlackPostFile): Promise<void> {
+        fake.files.push(post);
       },
     } satisfies SlackPort,
     emitEvent(update: SlackEventUpdate) {

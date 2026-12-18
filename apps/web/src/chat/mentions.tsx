@@ -145,6 +145,21 @@ export function MentionButton({ handle }: { handle: string }) {
   );
 }
 
+/** A member's profile card, opened from their face or name in a message. */
+export function useProfileOpener(member: SidebarMember | undefined) {
+  const known = useContext(MentionsContext);
+  const [open, setOpen] = useState(false);
+  const card =
+    open && member ? (
+      <ProfileCard
+        member={member}
+        {...(known ? { workspaceId: known.workspaceId } : {})}
+        onClose={() => setOpen(false)}
+      />
+    ) : null;
+  return { onOpen: member ? () => setOpen(true) : undefined, card };
+}
+
 /** A group named in a message, in its colour. */
 function GroupMention({ id }: { id: string }) {
   const group = useContext(MentionsContext)?.groups?.find((g) => g.id === id);

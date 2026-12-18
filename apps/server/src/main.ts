@@ -159,6 +159,7 @@ try {
     namesSessions: true,
     onTurn: hooks.onTurn(notices),
     onProgress: hooks.onProgress(),
+    sendGatewayFile: hooks.sendFile,
     onRunEnded: (agentMemberId) => {
       spawner?.computers.turnEnded(agentMemberId);
       projectAgents?.turnEnded(agentMemberId);

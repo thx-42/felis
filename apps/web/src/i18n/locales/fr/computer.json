@@ -63,7 +63,8 @@
     "add": "Ajouter",
     "empty": "Aucun ordinateur pour l’instant.",
     "number": "Ordinateur {{number}}",
-    "nobody": "Aucun agent ne peut s’en servir."
+    "nobody": "Aucun agent ne peut s’en servir.",
+    "addHint": "Un bureau et un navigateur pour tes agents"
   },
   "dialog": {
     "new": "Nouvel ordinateur",

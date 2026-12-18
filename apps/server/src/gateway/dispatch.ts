@@ -26,6 +26,7 @@ export { notifyMember } from "./notify.ts";
 export { onTurn } from "./turn.ts";
 
 export type GatewayDispatchDeps = GatewayCommandDeps & {
+  dataDir: string;
   adapterFor(connectionId: string): GatewayAdapter | undefined;
   progress: ProgressState;
 };
@@ -66,6 +67,7 @@ async function pairingStep(
     );
     return true;
   }
+  ensureGatewayChat(deps.db, connection, result, msg, locale);
   const name =
     (connection.agentMemberId && handleOf(deps.db, connection.agentMemberId)) ||
     connection.name;

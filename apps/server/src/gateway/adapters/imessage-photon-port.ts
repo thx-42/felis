@@ -1,5 +1,6 @@
 import {
   type AnyPlatformDef,
+  attachment,
   type Message,
   type PlatformProviderConfig,
   type Space,
@@ -8,6 +9,7 @@ import {
 import { imessage as sdkImessage } from "@spectrum-ts/imessage";
 import { z } from "zod";
 import { AppError } from "../../errors.ts";
+import type { GatewayFile } from "../types.ts";
 
 const STARTUP_TIMEOUT_MS = 15_000;
 
@@ -30,6 +32,7 @@ export type ImessagePhotonPort = {
   start(onMessage: (update: ImessagePhotonInbound) => void): Promise<void>;
   stop(): Promise<void>;
   sendMessage(chatId: string, text: string): Promise<void>;
+  sendFile(chatId: string, file: GatewayFile): Promise<void>;
 };
 
 /**
@@ -95,6 +98,7 @@ async function consumeMessages(
 
 type Running = {
   send(chatId: string, text: string): Promise<void>;
+  sendFile(chatId: string, file: GatewayFile): Promise<void>;
   stop(): Promise<void>;
 };
 
@@ -117,12 +121,22 @@ export function createDefaultImessagePhotonPort(
       });
       const platform = imessage(app);
       const spaces = new Map<string, Space>();
-      const send = async (chatId: string, text: string) => {
+      const spaceFor = async (chatId: string) => {
         const space = spaces.get(chatId) ?? (await platform.space.get(chatId));
         spaces.set(chatId, space);
-        await app.send(space, text);
+        return space;
       };
-      running = { send, stop: () => app.stop() };
+      const send = async (chatId: string, text: string) => {
+        await app.send(await spaceFor(chatId), text);
+      };
+      const sendFile = async (chatId: string, file: GatewayFile) => {
+        const content = attachment(file.bytes, {
+          name: file.name,
+          mimeType: file.mimeType,
+        });
+        await app.send(await spaceFor(chatId), content);
+      };
+      running = { send, sendFile, stop: () => app.stop() };
       void consumeMessages(
         app.messages,
         (space) => spaces.set(space.id, space),
@@ -140,6 +154,12 @@ export function createDefaultImessagePhotonPort(
         throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
       }
       await running.send(chatId, text);
+    },
+    async sendFile(chatId, file) {
+      if (!running) {
+        throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+      }
+      await running.sendFile(chatId, file);
     },
   };
 }

@@ -53,13 +53,20 @@ export function resetText(iso: string, now = new Date()): string {
 }
 
 /** One usage window: its name and share used, a bar, its reset time. */
-export function QuotaBar({ window }: { window: QuotaWindow }) {
+export function QuotaBar({
+  window,
+  label,
+}: {
+  window: QuotaWindow;
+  /** The service's own name for the window, when it gives one. */
+  label?: string | undefined;
+}) {
   const high = window.usedPercent >= 80;
   const tint = high ? "bg-warn" : "bg-accent";
   return (
     <div className="flex flex-col gap-1">
       <div className="flex justify-between gap-2 text-sm">
-        <span className="t2">{quotaLabel(window)}</span>
+        <span className="t2">{label ?? quotaLabel(window)}</span>
         <span className="num">
           {i18n.t("settings:quotaBar.percent", { value: window.usedPercent })}
         </span>

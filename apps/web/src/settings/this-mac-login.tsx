@@ -2,6 +2,10 @@ import type { FelisDesktop, ThisMac } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { LineIcon } from "../ui/line-icon.tsx";
+import { SetCard } from "./kit.tsx";
+
+const boltIcon = "M13 2 4 14h6l-1 8 9-12h-6z";
 
 /** « Ouvrir felis à l'ouverture de session », for agents that work all day (D-202). */
 export function OpenAtLoginRow({
@@ -20,11 +24,17 @@ export function OpenAtLoginRow({
     bridge.setOpenAtLogin(on).then(onChanged, () => setFailed(true));
   };
   return (
-    <div className="card flex flex-col gap-1 px-[22px] py-4">
-      <label className="flex items-center gap-3 text-sm">
-        <span className="flex flex-1 flex-col gap-0.5">
-          <span>{t("mac.login.title")}</span>
-          <span className="t3">{t("mac.login.hint")}</span>
+    <SetCard tint="var(--accent)" className="min-h-0">
+      <label className="relative flex items-center gap-3.5 text-sm">
+        <span
+          aria-hidden="true"
+          className="grid size-9 flex-none place-items-center rounded-sm bg-raised text-accent"
+        >
+          <LineIcon d={boltIcon} className="size-[18px]" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="font-semibold">{t("mac.login.title")}</span>
+          <span className="t3 text-[13px]">{t("mac.login.hint")}</span>
         </span>
         <input
           type="checkbox"
@@ -44,10 +54,10 @@ export function OpenAtLoginRow({
         />
       </label>
       {failed ? (
-        <p role="alert" className="text-danger text-sm">
+        <p role="alert" className="relative text-danger text-sm">
           {t("mac.login.failed")}
         </p>
       ) : null}
-    </div>
+    </SetCard>
   );
 }

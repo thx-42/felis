@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
+import { icons } from "../../manage/icons.ts";
 import { errorText } from "../errors.ts";
-import { Section } from "../section.tsx";
+import { cardGrid, EmptyState, GroupHead } from "../kit.tsx";
 import { useMcpAccess, useMcpServers } from "./queries.ts";
 import { ServerCard } from "./server-card.tsx";
 
@@ -10,9 +11,14 @@ export function ConnectedServers({ workspaceId }: { workspaceId: string }) {
   const servers = useMcpServers(workspaceId);
   const access = useMcpAccess(workspaceId);
   const error = servers.error ?? access.error;
+  const list = servers.data;
   return (
-    <Section title={t("servers.title")}>
-      <div className="flex flex-col gap-1">
+    <section className="flex flex-col">
+      <GroupHead
+        title={t("servers.title")}
+        meta={list === undefined ? undefined : list.length}
+      />
+      <div className="mb-3 flex flex-col gap-1">
         {error ? (
           <p role="alert" className="text-sm text-danger">
             {errorText(error)}
@@ -21,20 +27,22 @@ export function ConnectedServers({ workspaceId }: { workspaceId: string }) {
         {servers.isPending ? (
           <p className="text-sm text-ink-3">{t("common:loading")}</p>
         ) : null}
-        {servers.data?.length === 0 ? (
-          <p className="text-sm text-ink-3">{t("servers.empty")}</p>
+        {list?.length === 0 ? (
+          <EmptyState icon={icons.mcp} text={t("servers.empty")} />
         ) : null}
       </div>
-      <div className="flex flex-col gap-3">
-        {servers.data?.map((server) => (
-          <ServerCard
-            key={server.id}
-            workspaceId={workspaceId}
-            server={server}
-            agents={access.data ?? []}
-          />
-        ))}
-      </div>
-    </Section>
+      {list === undefined || list.length === 0 ? null : (
+        <div className={cardGrid}>
+          {list.map((server) => (
+            <ServerCard
+              key={server.id}
+              workspaceId={workspaceId}
+              server={server}
+              agents={access.data ?? []}
+            />
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

@@ -96,6 +96,8 @@ export async function discordCommandsCase(): Promise<void> {
   expect(fake.commands).toHaveLength(1);
   expect(fake.commands[0]?.map((command) => command.name)).toEqual([
     "new",
+    "sessions",
+    "resume",
     "stop",
     "agent",
     "status",
@@ -171,4 +173,36 @@ export async function discordInteractionCase(): Promise<void> {
     externalUserId: "u-1",
   });
   expect(deferred).toBe(1);
+}
+
+export async function discordFileCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "discord",
+    secrets: { botToken: "dc-token" },
+  });
+  const fake = fakeDiscord();
+  const adapter = createDiscordAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  if (!adapter.sendFile) throw new Error("discord adapter cannot send files");
+  const image = {
+    name: "photo.png",
+    mimeType: "image/png",
+    bytes: Buffer.from("png-bytes"),
+  };
+  await adapter.sendFile(
+    { externalChatId: "ch-1", externalThreadId: "th-1" },
+    image,
+  );
+  const document = {
+    name: "report.pdf",
+    mimeType: "application/pdf",
+    bytes: Buffer.from("pdf-bytes"),
+  };
+  await adapter.sendFile({ externalChatId: "ch-1" }, document);
+  expect(fake.files).toEqual([
+    { channelId: "th-1", file: image },
+    { channelId: "ch-1", file: document },
+  ]);
 }

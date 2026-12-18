@@ -10,6 +10,7 @@ import {
   chunkText,
   connectionConfig,
   logFailure,
+  normalizeGatewayFile,
   requiredString,
 } from "./shared.ts";
 import {
@@ -235,6 +236,10 @@ export function createWhatsAppBaileysAdapter(
       for (const chunk of chunkText(message.bodyText, MAX_MESSAGE_LENGTH)) {
         await active.sendMessage(message.externalChatId, chunk);
       }
+    },
+    async sendFile(target, file) {
+      const active = requirePort(state);
+      await active.sendFile(target.externalChatId, normalizeGatewayFile(file));
     },
     async sendTyping(target) {
       const active = state.port;

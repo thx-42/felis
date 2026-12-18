@@ -38,7 +38,9 @@
       "agentHandle": "エージェントのハンドル",
       "status": "エージェント、モデル、応答状況を表示",
       "help": "利用できるコマンドを表示",
-      "limits": "プロバイダーの上限を表示"
+      "limits": "プロバイダーの上限を表示",
+      "sessions": "セッション一覧",
+      "resume": "セッションを再開"
     },
     "unavailable": "取得できません",
     "agentUsage": "/agent <ハンドル>",
@@ -55,7 +57,11 @@
       "total": "合計",
       "cap": "上限"
     },
-    "left": "残り {{amount}}"
+    "left": "残り {{amount}}",
+    "sessionNumber": "セッション番号",
+    "sessionList": "🗂 セッション · ✅ 使用中\nセッション2を再開するには /resume 2 を送信してください。",
+    "sessionMissing": "セッションがありません。/sessions を送信し、/resume に番号を付けてください。",
+    "resumed": "↩️ セッション {{number}} · {{title}}"
   },
   "approval": {
     "prompt": "エージェントが承認を求めています：\n{{summary}}",
@@ -97,5 +103,16 @@
     "proposeProfile": "🔧 提案を準備中…",
     "screen": "🔧 画面を操作中…",
     "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} がオンラインです。会話を続けられます。",
+    "offline": "🌙 {{name}} がオフラインになります。戻ったらお知らせします。"
+  },
+  "files": {
+    "description": "自分のコンピューターのファイルや画像をこの会話に送信します。URL やエンコードした内容ではなくパスを指定してください。",
+    "summary": "{{path}} をこの会話に送信",
+    "sent": "送信済み · {{name}}",
+    "unavailable": "送信できません。接続とファイルを確認してください。",
+    "tooLarge": "20 MiB を超えています。ファイルを小さくしてください。"
   }
 }

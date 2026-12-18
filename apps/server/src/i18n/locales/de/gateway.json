@@ -38,7 +38,9 @@
       "agentHandle": "Handle des Agenten",
       "status": "Agent, Modell und Aktivität anzeigen",
       "help": "Verfügbare Befehle anzeigen",
-      "limits": "Anbieterlimits anzeigen"
+      "limits": "Anbieterlimits anzeigen",
+      "sessions": "Sitzungen anzeigen",
+      "resume": "Sitzung fortsetzen"
     },
     "unavailable": "nicht verfügbar",
     "agentUsage": "/agent <Handle>",
@@ -55,7 +57,11 @@
       "total": "Gesamt",
       "cap": "Obergrenze"
     },
-    "left": "{{amount}} übrig"
+    "left": "{{amount}} übrig",
+    "sessionNumber": "Sitzungsnummer",
+    "sessionList": "🗂 Sitzungen · ✅ aktiv\nMit /resume 2 setzt du Sitzung 2 fort.",
+    "sessionMissing": "Sitzung nicht gefunden. Sende /sessions und dann /resume mit der Nummer.",
+    "resumed": "↩️ Sitzung {{number}} · {{title}}"
   },
   "approval": {
     "prompt": "Der Agent bittet um deine Zustimmung:\n{{summary}}",
@@ -97,5 +103,16 @@
     "proposeProfile": "🔧 Bereitet einen Vorschlag vor…",
     "screen": "🔧 Benutzt seinen Bildschirm…",
     "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} ist online. Du kannst weiterschreiben.",
+    "offline": "🌙 {{name}} geht offline. Ich melde mich, wenn ich zurück bin."
+  },
+  "files": {
+    "description": "Sende eine Datei oder ein Bild von deinem Computer in diesen Chat. Verwende den Pfad ohne URL oder kodierte Inhalte.",
+    "summary": "{{path}} in diesen Chat senden",
+    "sent": "Datei gesendet · {{name}}",
+    "unavailable": "Senden fehlgeschlagen. Prüfe Verbindung und Datei.",
+    "tooLarge": "Die Datei ist größer als 20 MiB. Verkleinere sie."
   }
 }

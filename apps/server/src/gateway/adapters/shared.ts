@@ -2,10 +2,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import {
   type GatewayConnectionConfig,
   gatewayConnectionConfigSchema,
+  safeAttachmentName,
 } from "@felis/shared";
 import type { Logger } from "pino";
 import { AppError } from "../../errors.ts";
-import type { GatewayAdapterContext } from "../types.ts";
+import type { GatewayAdapterContext, GatewayFile } from "../types.ts";
 
 /** Splits text into chunks without ever cutting a surrogate pair. */
 export function chunkText(text: string, max: number): string[] {
@@ -107,6 +108,12 @@ export function requiredString(
     });
   }
   return value;
+}
+
+/** Normalizes a file before it leaves through a network adapter. */
+export function normalizeGatewayFile(file: GatewayFile): GatewayFile {
+  const mimeType = file.mimeType.trim() || "application/octet-stream";
+  return { name: safeAttachmentName(file.name), mimeType, bytes: file.bytes };
 }
 
 /** An empty thread id means "no thread" everywhere in the Gateway. */

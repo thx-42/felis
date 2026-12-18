@@ -24,7 +24,8 @@
     "locale": "智能体的语言",
     "timezone": "时区",
     "nameless": "工作区需要一个名称。",
-    "noPhoto": "请选择一张照片或其他图标。"
+    "noPhoto": "请选择一张照片或其他图标。",
+    "identity": "工作区"
   },
   "members": {
     "search": "搜索名称或角色",

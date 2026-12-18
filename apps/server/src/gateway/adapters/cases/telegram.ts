@@ -60,6 +60,8 @@ export async function telegramCommandsCase(): Promise<void> {
     languageCode: undefined,
     commands: [
       { command: "new", description: "Nouvelle conversation" },
+      { command: "sessions" },
+      { command: "resume" },
       { command: "stop" },
       { command: "agent" },
       { command: "status" },
@@ -206,6 +208,39 @@ export async function telegramStreamingEditCase(): Promise<void> {
   } finally {
     vi.useRealTimers();
   }
+}
+
+export async function telegramFileCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "telegram",
+    secrets: { botToken: "tg-token" },
+  });
+  const fake = fakeTelegram();
+  const adapter = createTelegramAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  if (!adapter.sendFile) throw new Error("telegram adapter cannot send files");
+  const image = {
+    name: "photo.png",
+    mimeType: "image/png",
+    bytes: Buffer.from("png-bytes"),
+  };
+  await adapter.sendFile(
+    { externalChatId: "-1001", externalThreadId: "77" },
+    image,
+  );
+  const document = {
+    name: "report.pdf",
+    mimeType: "application/pdf",
+    bytes: Buffer.from("pdf-bytes"),
+  };
+  await adapter.sendFile({ externalChatId: "-1001" }, document);
+  expect(fake.files).toEqual([
+    { chatId: "-1001", file: image, kind: "photo", threadId: "77" },
+    { chatId: "-1001", file: document, kind: "document", threadId: undefined },
+  ]);
+  expect(fake.sent).toEqual([]);
 }
 
 export async function telegramStreamingGroupCase(): Promise<void> {

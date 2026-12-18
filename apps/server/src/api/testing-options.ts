@@ -13,6 +13,7 @@ import type { McpAccessDeps } from "../mcp/agent-access.ts";
 import type { Preview } from "../preview/preview.ts";
 import type { GitAccess } from "../projects/git-access.ts";
 import type { ClaudeAccess } from "../providers/claude/access.ts";
+import type { Pricing } from "../providers/pricing.ts";
 import type { ModelFactory, ModelTimeout } from "../runs/model.ts";
 import type { UpdateSource } from "../updates/source.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -65,6 +66,8 @@ export type AppOptions = {
   }) => GatewayService;
   /** Where the server logs, to read what it wrote. */
   logger?: pino.Logger;
+  /** Public model prices for the usage report; without it no test touches the network. */
+  pricing?: Pricing;
   /** A nightly's version: records model calls and serves the devtools (D-276). */
   nightly?: string;
   /** The Mac app's link of the Mac this server runs on (D-289). */

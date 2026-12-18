@@ -50,6 +50,9 @@ export type Job = {
 };
 
 export type ExecuteDeps = {
+  sendGatewayFile?:
+    | import("../gateway/types.ts").GatewayService["sendFile"]
+    | undefined;
   db: Database;
   computers?: ComputerAccess | undefined;
   projects?: ProjectAgents | undefined;

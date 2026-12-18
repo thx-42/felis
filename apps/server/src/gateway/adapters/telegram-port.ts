@@ -1,4 +1,5 @@
-import { Bot, InlineKeyboard } from "grammy";
+import { Bot, InlineKeyboard, InputFile } from "grammy";
+import type { GatewayFile } from "../types.ts";
 import type { TelegramText } from "./telegram-markdown.ts";
 
 export type TelegramInboundUpdate = {
@@ -29,6 +30,8 @@ export type TelegramButton = { text: string; data: string };
 export type TelegramCommand = { command: string; description: string };
 
 export type TelegramLanguageCode = "fr" | "en" | "es" | "de" | "ja" | "zh";
+
+export type TelegramFileKind = "photo" | "document";
 
 export type TelegramPort = {
   init?: () => Promise<string | undefined>;
@@ -68,6 +71,12 @@ export type TelegramPort = {
   sendChatAction(
     chatId: string,
     action: "typing",
+    threadId?: string,
+  ): Promise<void>;
+  sendFile(
+    chatId: string,
+    file: GatewayFile,
+    kind: TelegramFileKind,
     threadId?: string,
   ): Promise<void>;
   answerCallbackQuery(id: string): Promise<void>;
@@ -199,6 +208,15 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
     },
     async sendChatAction(chatId, action, threadId) {
       await bot.api.sendChatAction(chatId, action, threadOptions(threadId));
+    },
+    async sendFile(chatId, file, kind, threadId) {
+      const upload = new InputFile(file.bytes, file.name);
+      const options = threadOptions(threadId) ?? {};
+      if (kind === "photo") {
+        await bot.api.sendPhoto(chatId, upload, options);
+        return;
+      }
+      await bot.api.sendDocument(chatId, upload, options);
     },
     async answerCallbackQuery(id) {
       await bot.api.answerCallbackQuery(id);

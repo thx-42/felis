@@ -24,7 +24,8 @@
     "locale": "Agents’ language",
     "timezone": "Time zone",
     "nameless": "The workspace needs a name.",
-    "noPhoto": "Choose a photo, or another icon."
+    "noPhoto": "Choose a photo, or another icon.",
+    "identity": "Workspace"
   },
   "members": {
     "search": "Search a name or a role",

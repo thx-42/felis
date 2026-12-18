@@ -13,6 +13,8 @@ import {
 } from "matrix-js-sdk";
 import { AppError } from "../../errors.ts";
 import { assertEgressAllowed } from "../../net/egress.ts";
+import type { GatewayFile } from "../types.ts";
+import { type MatrixFileKind, sendMatrixFile } from "./matrix-file.ts";
 
 export type MatrixPortInput = {
   homeserverUrl: string;
@@ -42,6 +44,12 @@ export type MatrixPort = {
   start(): Promise<void>;
   stop(): void;
   sendMessage(roomId: string, body: string, threadId?: string): Promise<void>;
+  sendFile(
+    roomId: string,
+    file: GatewayFile,
+    kind: MatrixFileKind,
+    threadId?: string,
+  ): Promise<void>;
   sendTyping(roomId: string): Promise<void>;
 };
 
@@ -220,6 +228,13 @@ export function createDefaultMatrixPort(input: MatrixPortInput): MatrixPort {
         return;
       }
       await active.sendMessage(roomId, content);
+    },
+    async sendFile(roomId, file, kind, threadId) {
+      const active = client;
+      if (!active) {
+        throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+      }
+      await sendMatrixFile(active, roomId, file, kind, threadId);
     },
     async sendTyping(roomId) {
       const active = client;

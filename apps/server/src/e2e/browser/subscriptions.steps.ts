@@ -18,9 +18,10 @@ import type { World } from "./world.ts";
 /** Slice 3, journey 1: ChatGPT connected with a code, quotas shown. */
 export async function connectsChatgpt(world: World): Promise<void> {
   const { page } = world;
-  await openWorkspaceSettings(world, "Fournisseurs");
-  await button(page, "+ Ajouter").first().click();
-  await page.getByRole("button", { name: /Codex/ }).click();
+  // Providers open on their usage; accounts are added from their own tab.
+  await openWorkspaceSettings(world, "Fournisseurs", "Consommation");
+  await page.getByRole("link", { name: "Comptes", exact: true }).click();
+  await page.getByRole("button", { name: /^Codex/ }).click();
   await button(page, "Se connecter").click();
   await sees(page, "K7QF-2M9D");
   await shot(page, "t3-01-code");
@@ -61,4 +62,19 @@ export async function answersOnChatgpt(world: World): Promise<void> {
     .waitFor();
   await shot(page, "t3-04-agent-profile");
   await button(page, "Agents").click();
+}
+
+/** Tranche 29: what the providers were used for, ranked, after the answers above. */
+export async function showsTheUsage(world: World): Promise<void> {
+  const { page } = world;
+  await openWorkspaceSettings(world, "Fournisseurs", "Consommation");
+  await sees(page, "Modèles les plus utilisés");
+  await sees(page, "Par agent");
+  await page.locator("canvas").first().waitFor();
+  await shot(page, "t29-01-usage");
+  const desktop = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot(page, "t29-02-usage-phone");
+  if (desktop) await page.setViewportSize(desktop);
+  await closeSettings(page);
 }

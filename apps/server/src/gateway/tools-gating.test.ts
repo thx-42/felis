@@ -121,6 +121,7 @@ test("gateway runs omit interactive, handover, Mac and vault tools, keeping the 
   ];
   for (const name of omitted) expect(names).not.toContain(name);
   const kept = [
+    "send_file",
     "ask_user",
     "bash",
     "read_file",
@@ -136,6 +137,7 @@ test("gateway runs omit interactive, handover, Mac and vault tools, keeping the 
   ];
   for (const name of kept) expect(names).toContain(name);
   const normal = Object.keys(toolsFor({ ...common, gateway: false }));
+  expect(normal).not.toContain("send_file");
   for (const name of [
     "show_ui",
     "show_html",

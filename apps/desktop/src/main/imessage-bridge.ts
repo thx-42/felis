@@ -12,6 +12,11 @@ import {
   imessageBridgeOutboxItemSchema as outboxSchema,
 } from "@felis/shared";
 import { z } from "zod";
+import {
+  type BridgeFile,
+  decodeInlineFile,
+  sendImessageFile,
+} from "./imessage-files.ts";
 import { logger } from "./log.ts";
 
 const run = promisify(execFile);
@@ -164,12 +169,17 @@ export async function sendImessage(
 
 export type FetchFn = (input: string, init?: RequestInit) => Promise<Response>;
 export type BridgeSend = (recipient: string, text: string) => Promise<void>;
+export type BridgeSendFile = (
+  recipient: string,
+  file: BridgeFile,
+) => Promise<void>;
 
 type LoopState = {
   url: (path: string) => string;
   headers: Record<string, string>;
   doFetch: FetchFn;
   send: BridgeSend;
+  sendFile: BridgeSendFile;
   read: ReadRows;
   dbPath: string;
   since: number;
@@ -202,7 +212,16 @@ async function deliverOutbox(
 ): Promise<void> {
   let ack: ImessageBridgeAck;
   try {
-    await state.send(item.externalChatId, item.bodyText);
+    const files = item.attachments.flatMap((attachment) => {
+      const file = decodeInlineFile(attachment);
+      return file ? [file] : [];
+    });
+    if (item.bodyText.trim() !== "" || files.length === 0) {
+      await state.send(item.externalChatId, item.bodyText);
+    }
+    for (const file of files) {
+      await state.sendFile(item.externalChatId, file);
+    }
     ack = { id: item.id, status: "sent" };
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
@@ -243,6 +262,7 @@ export function createImessageBridgeLoop(config: {
   pollIntervalMs?: number;
   readRows?: ReadRows;
   send?: BridgeSend;
+  sendFile?: BridgeSendFile;
   fetch?: FetchFn;
 }) {
   const base = `/gateway/imessage/${encodeURIComponent(config.connectionId)}`;
@@ -254,6 +274,7 @@ export function createImessageBridgeLoop(config: {
     },
     doFetch: config.fetch ?? fetch,
     send: config.send ?? ((to, text) => sendImessage(to, text)),
+    sendFile: config.sendFile ?? ((to, file) => sendImessageFile(to, file)),
     read: config.readRows ?? readMessageRowsFromSqlite,
     dbPath: config.dbPath ?? chatDbPath(),
     since: config.sinceRowId ?? 0,

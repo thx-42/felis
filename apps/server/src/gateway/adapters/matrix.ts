@@ -1,5 +1,6 @@
 import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
+import { outboundFileKind } from "./file-kind.ts";
 import {
   createDefaultMatrixPort,
   type MatrixInboundUpdate,
@@ -131,6 +132,15 @@ export function createMatrixAdapter(
       const active = state.port;
       if (!active) return;
       await active.sendTyping(target.externalChatId);
+    },
+    async sendFile(target, file) {
+      const active = requireMatrixPort(state);
+      await active.sendFile(
+        target.externalChatId,
+        file,
+        outboundFileKind(file) === "image" ? "image" : "file",
+        threadIdOf(target.externalThreadId),
+      );
     },
   };
 }

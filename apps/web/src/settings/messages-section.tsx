@@ -3,21 +3,30 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { readDelivery, writeDelivery } from "../chat/send-prefs.ts";
 import { cn } from "../lib/cn.ts";
-import { Section } from "./section.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
+import { GroupHead } from "./kit.tsx";
 
 const deliveries: readonly Delivery[] = ["now", "later"];
+const chatIcon = "M4 5h16v11H9l-5 4z";
 
 /** What happens to a message sent while an agent works, on this device. */
 export function MessagesSection() {
   const { t } = useTranslation("settings");
   const [delivery, setDelivery] = useState<Delivery>(() => readDelivery());
   return (
-    <Section title={t("messages.title")}>
-      <div className="card flex min-h-14 flex-wrap items-center gap-3 p-1.5 pl-4">
-        <h3 className="min-w-0 flex-1 basis-60 font-medium">
-          {t("messages.deliveryLabel")}
-        </h3>
-        <div className="seg">
+    <section className="flex flex-col">
+      <GroupHead title={t("messages.title")} />
+      <div className="card card-pad flex flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <LineIcon
+            d={chatIcon}
+            className="mt-0.5 size-5 flex-none text-ink-2"
+          />
+          <b className="leading-snug font-semibold">
+            {t("messages.deliveryLabel")}
+          </b>
+        </div>
+        <div className="seg self-start">
           {deliveries.map((option) => (
             <button
               key={option}
@@ -34,6 +43,6 @@ export function MessagesSection() {
           ))}
         </div>
       </div>
-    </Section>
+    </section>
   );
 }

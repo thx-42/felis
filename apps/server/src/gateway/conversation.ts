@@ -7,10 +7,10 @@ import { translate } from "../i18n/i18n.ts";
 import type { GatewayConnectionRow, GatewayInboundMessage } from "./types.ts";
 
 export type GatewayChatRow = typeof gatewayChat.$inferSelect;
-export type LinkedMember = { memberId: string; userId: string };
+export type LinkedMember = { memberId: string };
 type Db = Pick<Database, "select" | "insert" | "update">;
 
-function insertThread(
+export function insertThread(
   db: Db,
   input: {
     channelId: string;

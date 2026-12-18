@@ -310,7 +310,9 @@
         "agent": "Cambiar de agente",
         "status": "Qué está haciendo el agente",
         "help": "Ver los comandos disponibles",
-        "limits": "Ver límites de los proveedores"
+        "limits": "Ver límites de los proveedores",
+        "sessions": "Ver sesiones",
+        "resume": "Retomar una sesión"
       }
     }
   },

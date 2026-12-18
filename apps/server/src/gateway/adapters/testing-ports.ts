@@ -1,3 +1,5 @@
+import type { GatewayFile } from "../types.ts";
+import type { MatrixFileKind } from "./matrix-file.ts";
 import type { MatrixInboundUpdate, MatrixPort } from "./matrix-port.ts";
 import type {
   BaileysConnectionUpdate,
@@ -20,6 +22,12 @@ export function fakeMatrix(userId = "@felis:example.org") {
     sent: [] as {
       roomId: string;
       body: string;
+      threadId?: string | undefined;
+    }[],
+    files: [] as {
+      roomId: string;
+      file: GatewayFile;
+      kind: MatrixFileKind;
       threadId?: string | undefined;
     }[],
     typing: [] as string[],
@@ -46,6 +54,14 @@ export function fakeMatrix(userId = "@felis:example.org") {
       ): Promise<void> {
         fake.sent.push({ roomId, body, threadId });
       },
+      async sendFile(
+        roomId: string,
+        file: GatewayFile,
+        kind: MatrixFileKind,
+        threadId?: string,
+      ): Promise<void> {
+        fake.files.push({ roomId, file, kind, threadId });
+      },
       async sendTyping(roomId: string): Promise<void> {
         fake.typing.push(roomId);
       },
@@ -69,6 +85,7 @@ export function fakeBaileys(
   const fake = {
     pairingRequests: [] as string[],
     sent: [] as { jid: string; text: string }[],
+    sentFiles: [] as { jid: string; file: GatewayFile }[],
     typing: [] as string[],
     stopped: false,
     port: {
@@ -88,6 +105,9 @@ export function fakeBaileys(
       },
       async sendMessage(jid: string, text: string): Promise<void> {
         fake.sent.push({ jid, text });
+      },
+      async sendFile(jid: string, file: GatewayFile): Promise<void> {
+        fake.sentFiles.push({ jid, file });
       },
       async sendTyping(jid: string): Promise<void> {
         fake.typing.push(jid);

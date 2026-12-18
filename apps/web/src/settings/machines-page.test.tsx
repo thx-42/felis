@@ -91,13 +91,17 @@ async function show(hostDeviceId: string | null): Promise<HTMLElement> {
   });
   await vi.waitFor(async () => {
     await act(async () => undefined);
-    expect(root.querySelectorAll("article").length).toBeGreaterThan(0);
+    expect(root.textContent).toContain("29.9.2");
   });
   return root;
 }
 
 const titles = (root: HTMLElement) =>
-  [...root.querySelectorAll("article h3")].map((title) => title.textContent);
+  ["Ce Mac", "Ce serveur", "Teos-MacBook-Air"].filter((name) =>
+    [...root.querySelectorAll("strong")].some(
+      (title) => title.textContent === name,
+    ),
+  );
 
 test("on the Mac app, the server's Docker and the linked Mac are one card, Ce Mac", async () => {
   const root = await show("mac-1");

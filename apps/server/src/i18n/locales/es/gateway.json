@@ -38,7 +38,9 @@
       "agentHandle": "Identificador del agente",
       "status": "Ver agente, modelo y actividad",
       "help": "Ver los comandos disponibles",
-      "limits": "Ver límites de los proveedores"
+      "limits": "Ver límites de los proveedores",
+      "sessions": "Ver sesiones",
+      "resume": "Retomar una sesión"
     },
     "unavailable": "no disponible",
     "agentUsage": "/agent <identificador>",
@@ -55,7 +57,11 @@
       "total": "Total",
       "cap": "Tope"
     },
-    "left": "Quedan {{amount}}"
+    "left": "Quedan {{amount}}",
+    "sessionNumber": "Número de sesión",
+    "sessionList": "🗂 Sesiones · ✅ activa\nEnvía /resume 2 para retomar la sesión 2.",
+    "sessionMissing": "Sesión no encontrada. Envía /sessions y luego /resume seguido del número.",
+    "resumed": "↩️ Sesión {{number}} · {{title}}"
   },
   "approval": {
     "prompt": "El agente pide tu aprobación:\n{{summary}}",
@@ -97,5 +103,16 @@
     "proposeProfile": "🔧 Preparando una propuesta…",
     "screen": "🔧 Usando su pantalla…",
     "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} está en línea. Puedes seguir conversando.",
+    "offline": "🌙 {{name}} se desconecta. Te avisaré cuando vuelva."
+  },
+  "files": {
+    "description": "Envía un archivo o imagen de tu ordenador a esta conversación. Usa su ruta, sin URL ni contenido codificado.",
+    "summary": "Enviar {{path}} a esta conversación",
+    "sent": "Archivo enviado · {{name}}",
+    "unavailable": "No se pudo enviar. Comprueba la conexión y el archivo.",
+    "tooLarge": "El archivo supera los 20 MiB. Reduce su tamaño."
   }
 }

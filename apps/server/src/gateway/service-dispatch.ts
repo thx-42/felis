@@ -4,6 +4,7 @@ import {
   notifyMember as runNotifyMember,
   onTurn as runOnTurn,
 } from "./dispatch.ts";
+import { deliverFile } from "./files.ts";
 import { deliverProgress } from "./progress.ts";
 import type { GatewayRuntime } from "./runtime.ts";
 import { requireConnection } from "./runtime-base.ts";
@@ -11,6 +12,7 @@ import type { GatewayService } from "./types.ts";
 
 type DispatchApi = Pick<
   GatewayService,
+  | "sendFile"
   | "handleInbound"
   | "handleApprovalAction"
   | "onTurn"
@@ -21,6 +23,9 @@ type DispatchApi = Pick<
 export function dispatchApi(runtime: GatewayRuntime): DispatchApi {
   const { db } = runtime.dispatchDeps;
   return {
+    sendFile(job, file) {
+      return deliverFile(runtime.dispatchDeps, job, file);
+    },
     async handleInbound(connectionId, message) {
       const connection = requireConnection(db, connectionId);
       const adapter = runtime.adapters.get(connectionId);

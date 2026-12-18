@@ -310,7 +310,9 @@
         "agent": "Agent wechseln",
         "status": "Was der Agent gerade tut",
         "help": "Verfügbare Befehle anzeigen",
-        "limits": "Anbieterlimits anzeigen"
+        "limits": "Anbieterlimits anzeigen",
+        "sessions": "Sitzungen anzeigen",
+        "resume": "Sitzung fortsetzen"
       }
     }
   },

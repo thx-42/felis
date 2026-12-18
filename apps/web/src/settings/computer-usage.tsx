@@ -17,6 +17,8 @@ import {
   type Period,
 } from "../computer/usage-model.ts";
 import { cn } from "../lib/cn.ts";
+import { icons } from "../manage/icons.ts";
+import { EmptyState, GroupHead } from "./kit.tsx";
 
 const metrics: Metric[] = ["time", "memory", "cpu"];
 const valueText = (metric: Metric, total: AgentTotal) =>
@@ -140,24 +142,26 @@ export function ComputerUsageSection({
   const [period, setPeriod] = useState<Period>("week");
   if (usage === undefined || agents.length === 0) return null;
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <h2 className="h2 mr-auto">{t("usage.title")}</h2>
-        {usage.entries.length === 0 ? null : (
-          <>
-            <Segments
-              label={t("usage.metric")}
-              values={metrics}
-              value={metric}
-              text={(one) => t(`usage.${one}`)}
-              onChange={setMetric}
-            />
-            <PeriodChoice value={period} onChange={setPeriod} />
-          </>
-        )}
-      </div>
+    <section className="flex flex-col gap-2">
+      <GroupHead
+        title={t("usage.title")}
+        action={
+          usage.entries.length === 0 ? undefined : (
+            <div className="flex flex-wrap items-center gap-3">
+              <Segments
+                label={t("usage.metric")}
+                values={metrics}
+                value={metric}
+                text={(one) => t(`usage.${one}`)}
+                onChange={setMetric}
+              />
+              <PeriodChoice value={period} onChange={setPeriod} />
+            </div>
+          )
+        }
+      />
       {usage.entries.length === 0 ? (
-        <p className="t3 text-sm">{t("usage.empty")}</p>
+        <EmptyState icon={icons.computers} text={t("usage.empty")} />
       ) : (
         <Board usage={usage} agents={agents} metric={metric} period={period} />
       )}

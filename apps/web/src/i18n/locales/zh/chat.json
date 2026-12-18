@@ -167,6 +167,7 @@
     "imageBroken": "{{alt}}（图片未找到）"
   },
   "messageFrame": {
+    "openProfile": "查看 {{name}} 的资料",
     "runTokens": " · {{input}} 个输入 token，{{output}} 个输出",
     "unknownMember": "未知成员",
     "agentBadge": "智能体"

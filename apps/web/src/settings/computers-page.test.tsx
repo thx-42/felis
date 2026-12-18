@@ -49,6 +49,7 @@ function show(overrides: Partial<WorkspaceComputer>): string {
         computers={[computer]}
         agents={agents}
         onOpen={() => undefined}
+        onAdd={() => undefined}
       />
     </QueryClientProvider>,
   );
@@ -65,6 +66,7 @@ test("says what each agent of a computer is doing", () => {
   expect(html).toContain("Navigateur");
   expect(html).toMatch(/Dort depuis 2\sh/);
   expect(html).toContain("Endormir");
+  expect(html).toContain("Nouvel ordinateur");
 });
 
 test("a sleeping computer offers to wake it, if an agent may use it", () => {

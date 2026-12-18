@@ -1,6 +1,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import type { WASocket } from "@whiskeysockets/baileys";
 import { expect } from "vitest";
 import { createTestContext, tick } from "../testing.ts";
 import { fakeBaileys } from "../testing-ports.ts";
@@ -8,6 +9,7 @@ import { createWhatsAppBaileysAdapter } from "../whatsapp-baileys.ts";
 import {
   type BaileysSocketLike,
   createBaileysPort,
+  wrapSocket,
 } from "../whatsapp-baileys-port.ts";
 
 export async function baileysPhonePairingCase(): Promise<void> {
@@ -143,6 +145,33 @@ export async function baileysMessagesCase(): Promise<void> {
   expect(fake.stopped).toBe(true);
 }
 
+export async function baileysFileCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "whatsapp",
+    mode: "phone",
+    config: { phoneNumber: "+33612345678" },
+  });
+  const fake = fakeBaileys({ registered: true });
+  const adapter = createWhatsAppBaileysAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  const file = {
+    name: "../rapport.pdf",
+    mimeType: "application/pdf",
+    bytes: Buffer.from("PDF"),
+  };
+  const target = { externalChatId: "33612345678@s.whatsapp.net" };
+  await adapter.sendFile?.(target, file);
+  expect(fake.sentFiles).toEqual([
+    { jid: target.externalChatId, file: { ...file, name: "rapport.pdf" } },
+  ]);
+  await adapter.stop();
+  await expect(adapter.sendFile?.(target, file)).rejects.toMatchObject({
+    code: "GATEWAY_NOT_STARTED",
+  });
+}
+
 export async function baileysBrowserCase(): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), "felis-baileys-"));
   try {
@@ -155,6 +184,7 @@ export async function baileysBrowserCase(): Promise<void> {
         return "CODE";
       },
       async sendMessage() {},
+      async sendFile() {},
       async sendPresenceUpdate() {},
       async end() {},
     };
@@ -170,4 +200,37 @@ export async function baileysBrowserCase(): Promise<void> {
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
+}
+
+export async function baileysDocumentCase(): Promise<void> {
+  const sent: unknown[] = [];
+  const socket = {
+    user: { id: "bot@s.whatsapp.net" },
+    ev: { on() {} },
+    async requestPairingCode() {
+      return "CODE";
+    },
+    async sendMessage(jid: string, content: unknown) {
+      sent.push({ jid, content });
+    },
+    async sendPresenceUpdate() {},
+    async end() {},
+  };
+  const wrapped = wrapSocket(socket as unknown as WASocket);
+  const file = {
+    name: "rapport.pdf",
+    mimeType: "application/pdf",
+    bytes: Buffer.from("PDF"),
+  };
+  await wrapped.sendFile("33612345678@s.whatsapp.net", file);
+  expect(sent).toEqual([
+    {
+      jid: "33612345678@s.whatsapp.net",
+      content: {
+        document: file.bytes,
+        mimetype: file.mimeType,
+        fileName: file.name,
+      },
+    },
+  ]);
 }

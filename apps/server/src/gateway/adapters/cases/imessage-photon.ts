@@ -1,4 +1,5 @@
 import { expect } from "vitest";
+import type { GatewayFile } from "../../types.ts";
 import { createImessageAdapter } from "../imessage.ts";
 import type {
   ImessagePhotonInbound,
@@ -14,6 +15,7 @@ function fakeImessagePhoton() {
     started: false,
     stopped: false,
     sent: [] as { chatId: string; text: string }[],
+    sentFiles: [] as { chatId: string; file: GatewayFile }[],
     port: {
       onError(handler: (error: unknown) => void) {
         onError = handler;
@@ -27,6 +29,9 @@ function fakeImessagePhoton() {
       },
       async sendMessage(chatId: string, text: string) {
         fake.sent.push({ chatId, text });
+      },
+      async sendFile(chatId: string, file: GatewayFile) {
+        fake.sentFiles.push({ chatId, file });
       },
     } satisfies ImessagePhotonPort,
     emitMessage(update: ImessagePhotonInbound) {
@@ -116,10 +121,22 @@ export async function imessagePhotonSendStopCase(): Promise<void> {
   ]);
   expect(fake.sent.map((one) => one.text.length)).toEqual([4000, 4000, 1000]);
   expect(fake.sent.map((one) => one.text).join("")).toBe(long);
+  const file = {
+    name: "../photo.png",
+    mimeType: "image/png",
+    bytes: Buffer.from("PNG"),
+  };
+  await adapter.sendFile?.({ externalChatId: "chat-1" }, file);
+  expect(fake.sentFiles).toEqual([
+    { chatId: "chat-1", file: { ...file, name: "photo.png" } },
+  ]);
   await adapter.stop();
   expect(fake.stopped).toBe(true);
   await expect(
     adapter.send({ externalChatId: "chat-1", bodyText: "Après" }),
+  ).rejects.toMatchObject({ code: "GATEWAY_NOT_STARTED" });
+  await expect(
+    adapter.sendFile?.({ externalChatId: "chat-1" }, file),
   ).rejects.toMatchObject({ code: "GATEWAY_NOT_STARTED" });
 }
 

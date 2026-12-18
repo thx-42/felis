@@ -11,6 +11,7 @@ export type AgentAction =
   | "skill.read"
   | "skill.write"
   | "self.edit"
+  | "computer.send"
   | "computer.read"
   | "computer.write"
   | "computer.exec"

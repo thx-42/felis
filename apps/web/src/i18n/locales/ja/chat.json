@@ -167,6 +167,7 @@
     "imageBroken": "{{alt}}（画像が見つかりません）"
   },
   "messageFrame": {
+    "openProfile": "{{name}} のプロフィールを見る",
     "runTokens": " · 入力{{input}}トークン、出力{{output}}",
     "unknownMember": "不明なメンバー",
     "agentBadge": "AGENT"

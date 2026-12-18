@@ -7,6 +7,7 @@ import {
   button,
   closeSettings,
   openAgentPage,
+  openWorkspaceSettings,
   picks,
   sees,
   shot,
@@ -17,7 +18,7 @@ import type { World } from "./world.ts";
 const token = "secret-1";
 
 async function openMcp(world: World): Promise<void> {
-  await world.page.goto(`${world.server.origin}/settings?section=mcp`);
+  await openWorkspaceSettings(world, "Outils (MCP)");
   await sees(world.page, "Serveurs connectés");
 }
 

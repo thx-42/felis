@@ -17,8 +17,16 @@ export async function imessageCase(): Promise<void> {
     bodyText: "Bonjour",
     attachments: [{ url: "https://felis.test/a", name: "a" }],
   });
+  await adapter.sendFile?.(
+    { externalChatId: "chat-1" },
+    {
+      name: "../../photo.png",
+      mimeType: "image/png",
+      bytes: Buffer.from("PNG"),
+    },
+  );
   const rows = made.db.select().from(gatewayOutbox).all();
-  expect(rows).toHaveLength(1);
+  expect(rows).toHaveLength(2);
   expect(rows[0]).toMatchObject({
     connectionId: made.context.connection.id,
     externalChatId: "chat-1",
@@ -26,5 +34,19 @@ export async function imessageCase(): Promise<void> {
     status: "pending",
     attachmentsJson: [{ url: "https://felis.test/a", name: "a" }],
   });
+  expect(rows[1]).toMatchObject({
+    connectionId: made.context.connection.id,
+    externalChatId: "chat-1",
+    bodyText: "",
+    status: "pending",
+    attachmentsJson: [
+      {
+        url: `data:application/octet-stream;base64,${Buffer.from("PNG").toString("base64")}`,
+        name: "photo.png",
+        mimeType: "image/png",
+      },
+    ],
+  });
   expect(rows[0]?.createdAt).toBeInstanceOf(Date);
+  expect(rows[1]?.createdAt).toBeInstanceOf(Date);
 }

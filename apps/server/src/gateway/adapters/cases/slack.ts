@@ -154,3 +154,35 @@ export async function slackApprovalCase(): Promise<void> {
     ["gw_deny", "tc-9"],
   ]);
 }
+
+export async function slackFileCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "slack",
+    secrets: { botToken: "xoxb-test", appToken: "xapp-test" },
+  });
+  const fake = fakeSlack("UBOT");
+  const adapter = createSlackAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  if (!adapter.sendFile) throw new Error("slack adapter cannot send files");
+  const image = {
+    name: "photo.png",
+    mimeType: "image/png",
+    bytes: Buffer.from("png-bytes"),
+  };
+  await adapter.sendFile(
+    { externalChatId: "C1", externalThreadId: "100.0" },
+    image,
+  );
+  const document = {
+    name: "report.pdf",
+    mimeType: "application/pdf",
+    bytes: Buffer.from("pdf-bytes"),
+  };
+  await adapter.sendFile({ externalChatId: "C1" }, document);
+  expect(fake.files).toEqual([
+    { channelId: "C1", file: image, threadTs: "100.0" },
+    { channelId: "C1", file: document, threadTs: undefined },
+  ]);
+}

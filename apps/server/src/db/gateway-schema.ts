@@ -196,3 +196,18 @@ export const gatewayOutbox = sqliteTable(
     ),
   ],
 );
+
+/** Only sessions explicitly opened in this external conversation can be resumed. */
+export const gatewaySession = sqliteTable(
+  "gateway_session",
+  {
+    threadId: text("thread_id")
+      .primaryKey()
+      .references(() => thread.id, { onDelete: "cascade" }),
+    chatId: text("chat_id")
+      .notNull()
+      .references(() => gatewayChat.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+  },
+  (t) => [uniqueIndex("gateway_session_number").on(t.chatId, t.number)],
+);

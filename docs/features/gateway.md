@@ -38,7 +38,7 @@ iMessage natif via l’app Mac (`apps/desktop`).
 ## Tâches
 
 1. **Schémas partagés & base** : `packages/shared/src/gateway.ts`, tables `gateway_*` et migration
-   SQL `0095_gateway.sql`.
+   SQL `0096_gateway.sql`.
 2. **Cœur Gateway & filtrage des runs** : `apps/server/src/gateway/` (types, store, pairing,
    dispatch, commandes slash, approbations, lien avec `runs` et `agent-notices`), filtrage d’outils
    dans `runs/tools.ts` + `runs/tools-of-run.ts` + `runs/prompt.ts`.
@@ -68,3 +68,31 @@ déclenchent ni notification dans felis ni pastille de messages non lus.
 En privé, `/limits` affiche les comptes de modèles accessibles au membre relié, comme le
 panneau de felis. Selon le fournisseur, la réponse indique la part du quota consommée par
 période, le solde restant ou l’absence de données. Les groupes ne reçoivent aucun quota.
+
+## Présence et reprise
+
+Au démarrage puis avant un arrêt normal, chaque connexion prévient les membres reliés dans
+leur dernière conversation privée. Un groupe ne reçoit pas ces annonces. Une coupure brutale
+empêche l’envoi du message de départ.
+
+- `/new` ouvre une session sans effacer la précédente.
+- `/sessions` liste les numéros et les titres de cette conversation. La coche indique la session active.
+- `/resume 2` reprend la session 2 avec son historique. Le prochain message rejoint ce fil.
+
+Chaque conversation externe, y compris chaque fil de groupe, a sa propre liste. Lors de la
+mise à jour, seule la session encore reliée peut être identifiée avec certitude. Les anciennes
+sessions restent consultables dans felis.
+
+## Fichiers et images
+
+Un agent disposant d’un ordinateur peut appeler `send_file` avec le chemin du fichier dans
+son ordinateur. La destination est imposée par la conversation active. Les mêmes règles
+d’autorisation que pour les modifications de l’ordinateur s’appliquent. Un fichier peut peser
+jusqu’à 20 Mio, sous réserve des limites du réseau.
+
+Telegram, Discord, Slack, Matrix, WhatsApp (numéro, QR ou Cloud) et iMessage (Mac ou Photon)
+acceptent les pièces jointes. Le pont Mac doit être à jour. Pour Slack, réappliquer le manifeste
+et réinstaller l’application pour accorder `files:write` et enregistrer les nouvelles commandes.
+Si un adaptateur ne prend en charge que le texte, Gateway propose un lien vers le fichier
+protégé par les droits du fil. Le mode Agent WhatsApp bêta reste tributaire de la disponibilité
+de son API d’envoi.

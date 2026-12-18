@@ -38,7 +38,9 @@
       "agentHandle": "Agent handle",
       "status": "Show agent, model and activity",
       "help": "Show available commands",
-      "limits": "View provider limits"
+      "limits": "View provider limits",
+      "sessions": "List sessions",
+      "resume": "Resume a session"
     },
     "unavailable": "unavailable",
     "agentUsage": "/agent <handle>",
@@ -55,7 +57,11 @@
       "total": "Total",
       "cap": "Cap"
     },
-    "left": "{{amount}} left"
+    "left": "{{amount}} left",
+    "sessionNumber": "Session number",
+    "sessionList": "🗂 Sessions · ✅ active\nSend /resume 2 to resume session 2.",
+    "sessionMissing": "Session not found. Send /sessions, then /resume followed by the number.",
+    "resumed": "↩️ Session {{number}} · {{title}}"
   },
   "approval": {
     "prompt": "The agent asks for your approval:\n{{summary}}",
@@ -97,5 +103,16 @@
     "proposeProfile": "🔧 Preparing a proposal…",
     "screen": "🔧 Using its screen…",
     "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} is online. You can continue chatting.",
+    "offline": "🌙 {{name}} is going offline. I’ll let you know when I’m back."
+  },
+  "files": {
+    "description": "Send a file or image from your computer to this conversation. Use its path, without URLs or encoded content.",
+    "summary": "Send {{path}} to this conversation",
+    "sent": "File sent · {{name}}",
+    "unavailable": "Unable to send. Check the connection and file.",
+    "tooLarge": "File exceeds 20 MiB. Reduce its size."
   }
 }

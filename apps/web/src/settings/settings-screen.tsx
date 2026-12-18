@@ -1,18 +1,27 @@
-import { Link, useRouter, useSearch } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { desktopBridge } from "../desktop/bridge.ts";
-import { cn } from "../lib/cn.ts";
+import {
+  SettingsFrame,
+  SettingsPane,
+  SubTabs,
+  subTabClass,
+  TabFace,
+  tabClass,
+} from "../manage/frame.tsx";
+import type { icons } from "../manage/icons.ts";
 import { useMe, useProviders } from "../onboarding/queries.ts";
 import { useSpace } from "../space/queries.ts";
-import { CloseIcon } from "../ui/close-icon.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
 import { OwnGatewayPage } from "./gateway/own-gateway-page.tsx";
 import { MachinesPage } from "./machines-page.tsx";
 import { useMachineList } from "./machines-queries.ts";
+import { McpPage } from "./mcp/mcp-page.tsx";
+import { type ProviderTab, providerTabs } from "./provider-tabs.ts";
 import { ProvidersPage } from "./providers-page.tsx";
-import { pageBeforeSettings } from "./return-to.ts";
 import { SensorsPage } from "./sensors-page.tsx";
 import {
   menuSection,
@@ -24,9 +33,12 @@ import { ThisMacPage } from "./this-mac-page.tsx";
 import { UpdatesPage } from "./updates-page.tsx";
 import { VoicePage } from "./voice-page.tsx";
 
+type MenuEntry = (typeof settingsSections)[number];
+type MenuIcon = Extract<MenuEntry["id"], keyof typeof icons>;
+
 /** Whether a page of the menu concerns this person, in this window. */
 function isShown(
-  entry: (typeof settingsSections)[number],
+  entry: MenuEntry,
   {
     isAdmin,
     inDesktop,
@@ -48,23 +60,58 @@ function useOwnProviders(): boolean {
   return own.length > 0 || (me.isSuccess && me.data.workspaces.length === 0);
 }
 
-/** What one's own space uses, apart from any workspace. */
-function OwnSpacePage({ section }: { section: "providers" | "sensors" }) {
+/** Who these settings belong to, above the tabs. */
+function Head() {
   const { t } = useTranslation("settings");
-  const space = useSpace();
-  if (space === undefined) return null;
-  const Page = section === "providers" ? ProvidersPage : SensorsPage;
+  const profile = useMe().data?.user;
+  if (profile === undefined) return null;
   return (
-    <div className="flex flex-col gap-6">
-      <h2 className="h1">{t(`sections.${section}`)}</h2>
-      <Page workspaceId={space.id} />
+    <div className="relative flex items-center gap-3 px-2.5 pb-4">
+      <span className="grid size-10 flex-none place-items-center overflow-hidden rounded-full bg-raised">
+        {profile.avatarUrl === null ? (
+          <CatAvatar
+            seed={profile.handle}
+            kind="human"
+            size={34}
+            appearance={profile.appearance}
+            still
+          />
+        ) : (
+          <img src={profile.avatarUrl} alt="" className="size-full" />
+        )}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="eyebrow">{t("screen.title")}</span>
+        <strong className="truncate text-[17px] font-semibold tracking-[-0.01em]">
+          {profile.displayName}
+        </strong>
+      </span>
     </div>
   );
 }
 
-function SettingsNav({ current }: { current: SettingsSection }) {
+function ProviderParts({ tab }: { tab: ProviderTab }) {
   const { t } = useTranslation("settings");
-  const page = menuSection(current);
+  return (
+    <SubTabs>
+      {providerTabs.map((part) => (
+        <Link
+          key={part}
+          to="/settings"
+          search={{ section: "providers", tab: part }}
+          replace
+          aria-current={part === tab ? "page" : undefined}
+          className={subTabClass}
+        >
+          {t(`providerTabs.${part}`)}
+        </Link>
+      ))}
+    </SubTabs>
+  );
+}
+
+function Tabs({ page, tab }: { page: SettingsSection; tab: ProviderTab }) {
+  const { t } = useTranslation("settings");
   // The instance group is for administrators: hidden while loading or refused.
   const isAdmin = Array.isArray(useMachineList().data);
   // The Mac app sets the bridge; the rest of the app group shows in a browser too.
@@ -74,104 +121,120 @@ function SettingsNav({ current }: { current: SettingsSection }) {
     isShown(entry, { isAdmin, inDesktop, ownProviders }),
   );
   const groups = [...new Set(sections.map((entry) => entry.group))];
+  return groups.map((group) => (
+    <div key={group} className="relative flex flex-col gap-0.5 pb-2">
+      <h2 className="eyebrow px-2.5 pt-3 pb-1">{t(`groups.${group}`)}</h2>
+      {sections
+        .filter((entry) => entry.group === group)
+        .map((entry) => (
+          <div key={entry.id} className="contents">
+            <Link
+              to="/settings"
+              search={{ section: entry.id }}
+              // Sections do not stack in history: closing goes back out.
+              replace
+              aria-current={entry.id === page ? "page" : undefined}
+              className={tabClass}
+            >
+              <TabFace
+                icon={entry.id as MenuIcon}
+                label={t(`sections.${entry.id}`)}
+              />
+            </Link>
+            {entry.id === "providers" && page === "providers" ? (
+              <ProviderParts tab={tab} />
+            ) : null}
+          </div>
+        ))}
+    </div>
+  ));
+}
+
+/** What one's own space uses, apart from any workspace. */
+function OwnSpace({
+  section,
+  tab,
+  onBack,
+}: {
+  section: "providers" | "sensors" | "mcp";
+  tab: ProviderTab;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation("settings");
+  const space = useSpace();
+  if (space === undefined) return null;
+  if (section === "providers")
+    return (
+      <ProvidersPage
+        workspaceId={space.id}
+        tab={tab}
+        personal
+        onBack={onBack}
+      />
+    );
   return (
-    <nav
-      aria-label={t("screen.navLabel")}
-      className="flex gap-1 overflow-x-auto border-b border-line bg-panel p-2 md:flex-col md:gap-5 md:overflow-y-auto md:border-r md:border-b-0 md:px-3.5 md:py-7"
-    >
-      {groups.map((group) => (
-        <div key={group} className="flex gap-0.5 md:flex-col">
-          <h2 className="eyebrow hidden min-w-0 items-center gap-2 px-2.5 pb-2 md:flex">
-            {t(`groups.${group}`)}
-          </h2>
-          {sections
-            .filter((entry) => entry.group === group)
-            .map((entry) => (
-              <Link
-                key={entry.id}
-                to="/settings"
-                search={{ section: entry.id }}
-                // Sections do not stack in history: closing goes back out.
-                replace
-                aria-current={entry.id === page ? "page" : undefined}
-                className={cn(
-                  "nav-item whitespace-nowrap max-md:min-h-[var(--touch)]",
-                  entry.id === page && "on",
-                )}
-              >
-                {t(`sections.${entry.id}`)}
-              </Link>
-            ))}
-        </div>
-      ))}
-    </nav>
+    <SettingsPane title={t(`sections.${section}`)} onBack={onBack}>
+      {section === "mcp" ? (
+        <McpPage workspaceId={space.id} />
+      ) : (
+        <SensorsPage workspaceId={space.id} />
+      )}
+    </SettingsPane>
   );
 }
 
-/** The mockup's settings: their own full screen, closed with "Close" or Escape. */
+const appPages: Partial<Record<SettingsSection, () => ReactNode>> = {
+  machines: MachinesPage,
+  mac: ThisMacPage,
+  voice: VoicePage,
+  updates: UpdatesPage,
+  chat: CatPage,
+};
+
+function Page({
+  section,
+  tab,
+  onBack,
+}: {
+  section: SettingsSection;
+  tab: ProviderTab;
+  onBack: () => void;
+}) {
+  const { t } = useTranslation("settings");
+  if (section === "providers" || section === "sensors" || section === "mcp")
+    return <OwnSpace section={section} tab={tab} onBack={onBack} />;
+  if (section === "gateway") return <OwnGatewayPage />;
+  const App = appPages[section];
+  const title = t(`sections.${App ? section : menuSection(section)}`);
+  return (
+    <SettingsPane title={title} onBack={onBack}>
+      {App ? <App /> : <AccountPage section={section} />}
+    </SettingsPane>
+  );
+}
+
+/** One's own settings, in the same frame as a workspace's: tabs, then the page. */
 export function SettingsScreen() {
-  const { t } = useTranslation(["settings", "shell"]);
+  const { t } = useTranslation("settings");
   // A workspace's page is redirected before this screen is drawn.
   const search = useSearch({ from: "/app/settings" });
-  const { section = "profile" } = meSearchSchema.parse(search);
-  const router = useRouter();
-  // History is not trusted: a refused leave can leave it pointing here.
-  const close = () => router.history.push(pageBeforeSettings());
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      // Escape in a dialog (the search) closes the dialog, not the settings.
-      const inDialog =
-        event.target instanceof Element &&
-        event.target.closest('dialog, [role="dialog"]') !== null;
-      if (event.key === "Escape" && !inDialog) {
-        router.history.push(pageBeforeSettings());
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  const { section, tab = "usage" } = meSearchSchema.parse(search);
+  const navigate = useNavigate();
+  const current = section ?? "profile";
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
-      <SettingsNav current={section} />
-      <div className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <h1 className="sr-only">{t("screen.title")}</h1>
-        <button
-          type="button"
-          onClick={close}
-          aria-label={t("screen.closeLabel")}
-          title={t("screen.closeTitle")}
-          className="icon-btn absolute right-5 top-5 z-10 w-auto gap-2 px-2 max-md:right-3 max-md:top-2 max-md:min-h-[var(--touch)] max-md:min-w-[var(--touch)]"
-        >
-          <CloseIcon />
-          <span className="kbd max-md:hidden">{t("shell:search.escape")}</span>
-        </button>
-        <div
-          className={cn(
-            "mx-auto flex w-full flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4",
-            section === "chat" || section === "gateway"
-              ? "max-w-7xl"
-              : "max-w-[760px]",
-          )}
-        >
-          {section === "providers" || section === "sensors" ? (
-            <OwnSpacePage section={section} />
-          ) : section === "gateway" ? (
-            <OwnGatewayPage />
-          ) : section === "machines" ? (
-            <MachinesPage />
-          ) : section === "mac" ? (
-            <ThisMacPage />
-          ) : section === "voice" ? (
-            <VoicePage />
-          ) : section === "updates" ? (
-            <UpdatesPage />
-          ) : section === "chat" ? (
-            <CatPage />
-          ) : (
-            <AccountPage section={section} />
-          )}
-        </div>
-      </div>
-    </div>
+    <SettingsFrame
+      label={t("screen.navLabel")}
+      open={section !== undefined}
+      head={<Head />}
+      tabs={<Tabs page={menuSection(current)} tab={tab} />}
+    >
+      <Page
+        section={current}
+        tab={tab}
+        onBack={() =>
+          void navigate({ to: "/settings", search: {}, replace: true })
+        }
+      />
+    </SettingsFrame>
   );
 }

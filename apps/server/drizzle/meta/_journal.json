@@ -670,8 +670,15 @@
     {
       "idx": 95,
       "version": "6",
-      "when": 1797542507800,
-      "tag": "0095_gateway",
+      "when": 1797553007237,
+      "tag": "0095_subscription_price",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "6",
+      "when": 1797609290534,
+      "tag": "0096_gateway",
       "breakpoints": true
     }
   ]

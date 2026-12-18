@@ -6,7 +6,8 @@
       "light": "Light",
       "dark": "Dark"
     },
-    "language": "Language"
+    "language": "Language",
+    "themeLabel": "Theme"
   },
   "notifications": {
     "title": "Notifications",
@@ -14,9 +15,6 @@
     "unsupported": "This browser cannot receive notifications. On iPhone, first add Felis to the Home Screen (Share › Add to Home Screen), then open it from there.",
     "blocked": "Notifications are blocked for Felis in the browser settings.",
     "refused": "Notifications were not allowed."
-  },
-  "account": {
-    "chatLink": "My cat"
   },
   "profile": {
     "title": "Profile",
@@ -35,7 +33,8 @@
       "taken": "@{{handle}} is already taken.",
       "changed": "Older messages mentioning you keep the old @."
     },
-    "invalid": "Check your nickname and handle before saving."
+    "invalid": "Check your nickname and handle before saving.",
+    "editCat": "Edit my cat"
   },
   "cat": {
     "title": "My cat",
@@ -51,6 +50,7 @@
     "providers": "Providers",
     "sensors": "Sensors",
     "gateway": "Gateway",
+    "mcp": "Tools (MCP)",
     "machines": "Server and machines",
     "mac": "This computer",
     "voice": "Voice",
@@ -91,13 +91,16 @@
       "remove": "Delete",
       "creating": "Creating…",
       "add": "Add a passkey",
-      "hint": "Optional: a passkey confirms your sign-in after the password."
+      "hint": "Optional: a passkey confirms your sign-in after the password.",
+      "cardHint": "Optional, after your password",
+      "count_one": "{{count}} passkey",
+      "count_other": "{{count}} passkeys"
     },
     "sessions": {
       "title": "Open sessions",
       "loadFailed": "Could not load your sessions.",
       "revokeFailed": "Could not close the session. Try again.",
-      "current": "this session",
+      "current": "this device",
       "close": "Close"
     }
   },
@@ -107,11 +110,13 @@
     "changed": "Password changed. Other sessions are closed.",
     "change": "Change password",
     "accountLoadFailed": "Could not load the account state.",
-    "changeFailed": "The password was not changed."
+    "changeFailed": "The password was not changed.",
+    "active": "Active"
   },
   "twoFactor": {
-    "title": "Two-factor authentication (TOTP)",
-    "enabled": "enabled",
+    "title": "Two-factor authentication",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
     "disable": "Disable two-factor authentication",
     "enable": "Set up two-factor authentication",
     "enroll": {
@@ -140,7 +145,7 @@
   "addProvider": {
     "title": "Add a provider",
     "close": "Close",
-    "addKey": "Add an API key",
+    "cancel": "Cancel",
     "kinds": {
       "key": {
         "title": "API key",
@@ -180,11 +185,25 @@
     "modelsAvailable_one": "{{count}} model available.",
     "modelsAvailable_other": "{{count}} models available.",
     "actions": "{{name}} actions",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "Subscription",
+    "error": "Error",
+    "close": "Close",
+    "thisMonth": "This month",
+    "apiValue": "≈ {{value}} at API prices",
+    "apiValuePaid": "≈ {{value}} at API prices, for {{price}} paid",
+    "paidOnly": "for {{price}} paid",
+    "capHint": "cap {{value}}",
+    "noCap": "no cap",
+    "limits": "Limits",
+    "limitsKeyHint": "For a key, prices are used for estimates when a model has no public rate.",
+    "limitsSubscriptionHint": "The cap comes on top of the subscription limits.",
+    "readOnly": "Only workspace owners can change these limits.",
+    "noUsage": "This account's usage is not known yet."
   },
   "providersPage": {
     "add": "+ Add",
-    "empty": "No provider yet: use “+ Add” to start.",
+    "empty": "No account yet: add a key or a subscription to start.",
     "cap": "Cap",
     "usage": "This month",
     "models": "Models"
@@ -274,7 +293,13 @@
     "calendars": "Connected: {{names}}.",
     "hookUrl": "Address: {{url}}",
     "hookOnce": "Copy it now: the secret will not be shown again.",
-    "connected": "Connected sensors"
+    "connected": "Connected sensors",
+    "addHints": {
+      "gmail": "Without IMAP, via Google",
+      "imap": "With an app password",
+      "caldav": "Google Calendar or CalDAV",
+      "webhook": "An address to call"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -421,6 +446,12 @@
       "valid": "The code works for 10 minutes, once.",
       "joined": "{{name}} is connected. It shows in the list of machines.",
       "modes": "With Docker, projects run isolated there. Without Docker they act directly in a folder of the computer (not isolated): each session starts in Supervised mode."
+    },
+    "addHints": {
+      "device": "A command to paste",
+      "ssh": "With Docker",
+      "boat": "One VM per project",
+      "provider": "Hetzner, DigitalOcean…"
     }
   },
   "mac": {
@@ -568,7 +599,8 @@
     "none": "None",
     "invalid": "Enter a positive number (a whole number of tokens), or leave empty.",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "monthlyPrice": "Monthly price ($)"
   },
   "vm": {
     "title": "Machines",
@@ -623,10 +655,15 @@
       "asleep": "Asleep · after {{hours}} h with no project on",
       "total": "Total",
       "empty": "No machine hours this month."
+    },
+    "addHints": {
+      "hetzner": "Servers in Europe",
+      "digitalocean": "Simple servers to launch",
+      "boat": "One VM per project"
     }
   },
   "loans": {
-    "title": "Personal accounts",
+    "title": "Lent by members",
     "mineAlone": "Your account, for you alone: others use theirs.",
     "mineShared": "Your account, shared with this workspace.",
     "theirsAlone": "{{name}}'s account, reserved: you use yours.",
@@ -654,6 +691,90 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "Get a key",
+    "deleteNamed": "Remove {{name}}"
+  },
+  "providerTabs": {
+    "usage": "Usage",
+    "accounts": "Accounts",
+    "machines": "Machines",
+    "search": "Web search"
+  },
+  "usage": {
+    "total": "Total",
+    "metric": "Measure",
+    "metrics": {
+      "tokens": "Tokens",
+      "cost": "API price"
+    },
+    "range": "Period",
+    "ranges": {
+      "7d": "7 days",
+      "30d": "30 days",
+      "month": "This month",
+      "year": "12 months"
+    },
+    "periods": {
+      "7d": "The last 7 days",
+      "30d": "The last 30 days",
+      "month": "This month, up to today",
+      "year": "The last 12 months"
+    },
+    "tokens": "tokens",
+    "heroValue_one": "≈ {{cost}} at API prices · {{count}} task",
+    "heroValue_other": "≈ {{cost}} at API prices · {{count}} tasks",
+    "heroRuns_one": "{{count}} task",
+    "heroRuns_other": "{{count}} tasks",
+    "chartLabel": {
+      "tokens": "Tokens per day and provider",
+      "cost": "API price per day and provider"
+    },
+    "tiles": {
+      "tokens": "Tokens",
+      "up": "+{{value}}% on the period before",
+      "down": "−{{value}}% on the period before",
+      "noBefore": "Nothing in the period before",
+      "value": "Value at API prices",
+      "valueHint": "What these tokens would cost pay-as-you-go",
+      "valueUnknown": "No known price for these models",
+      "paid": "Paid",
+      "paidHint_one": "{{count}} subscription and the API keys",
+      "paidHint_other": "{{count}} subscriptions and the API keys",
+      "paidUnknown": "Enter your subscriptions’ price in Accounts",
+      "saved": "Saved",
+      "savedHint": "Your subscriptions are worth {{ratio}}× their price",
+      "savedUnknown": "Shown once your subscriptions have a price"
+    },
+    "equivalent": "equiv.",
+    "nothing": "Nothing in this period.",
+    "gone": "Former member",
+    "models": "Most used models",
+    "agents": "By agent",
+    "people": "By person",
+    "subAgents": "Sub-agents",
+    "subAgentsHint": "delegations",
+    "initiatives": "Agents’ initiatives",
+    "initiativesHint": "unprompted",
+    "heat": "When they work",
+    "heatHint": "tokens per hour, over the period",
+    "heatCell": "{{day}} {{hour}}:00: {{tokens}} tokens",
+    "hour": "{{hour}}:00",
+    "notes": {
+      "title": "Worth noting",
+      "peak": "Peak on {{when}}: {{tokens}} tokens",
+      "peakBody": "Mostly on {{provider}}.",
+      "dearest": "{{model}} weighs the most: {{cost}}",
+      "dearestBody": "At API prices, over the period.",
+      "initiatives": "{{share}}% of tokens come from the agents themselves",
+      "initiativesBody": "Tasks started without anyone asking."
+    },
+    "empty": "No account yet: add one in Accounts.",
+    "prices": "API prices: each model’s public rates, kept up to date. For a subscription, it is what the same tokens would have cost pay-as-you-go."
+  },
+  "accounts": {
+    "connected": "Connected",
+    "add": "Add an account",
+    "addHint": "An API key, or a subscription you already have."
   }
 }

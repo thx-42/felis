@@ -6,12 +6,20 @@ import { useMe } from "../onboarding/queries.ts";
 import { ComputersPage } from "../settings/computers-page.tsx";
 import { GatewayPage } from "../settings/gateway/gateway-page.tsx";
 import { McpPage } from "../settings/mcp/mcp-page.tsx";
+import { providerTabs } from "../settings/provider-tabs.ts";
 import { ProvidersPage } from "../settings/providers-page.tsx";
 import { ResourcesPage } from "../settings/resources-page.tsx";
 import { SensorsPage } from "../settings/sensors-page.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 import { wovenClass } from "../ui/woven.ts";
-import { SettingsFrame, SettingsPane, TabFace, tabClass } from "./frame.tsx";
+import {
+  SettingsFrame,
+  SettingsPane,
+  SubTabs,
+  subTabClass,
+  TabFace,
+  tabClass,
+} from "./frame.tsx";
 import { MembersPage } from "./members-page.tsx";
 import { type People, usePeople } from "./queries.ts";
 import { RolesPage } from "./roles-page.tsx";
@@ -26,7 +34,6 @@ import {
 const tools: Partial<
   Record<WorkspaceSection, (props: { workspaceId: string }) => ReactNode>
 > = {
-  providers: ProvidersPage,
   mcp: McpPage,
   sensors: SensorsPage,
   resources: ResourcesPage,
@@ -49,6 +56,29 @@ function Head({ workspace }: { workspace: Workspace }) {
         </strong>
       </span>
     </div>
+  );
+}
+
+/** The parts of the providers' page, while it is open. */
+function ProviderTabs({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("settings");
+  const { tab = "usage" } = useSearch({ from: "/app/w/$workspaceId/settings" });
+  return (
+    <SubTabs>
+      {providerTabs.map((part) => (
+        <Link
+          key={part}
+          to="/w/$workspaceId/settings"
+          params={{ workspaceId }}
+          search={{ section: "providers", tab: part }}
+          replace
+          aria-current={part === tab ? "page" : undefined}
+          className={subTabClass}
+        >
+          {t(`providerTabs.${part}`)}
+        </Link>
+      ))}
+    </SubTabs>
   );
 }
 
@@ -78,6 +108,9 @@ function Tabs({
       >
         <TabFace icon={section} label={t(`sections.${section}`)} />
       </Link>
+      {section === "providers" && current === "providers" ? (
+        <ProviderTabs workspaceId={workspaceId} />
+      ) : null}
     </div>
   ));
 }
@@ -92,7 +125,7 @@ function Page({
   section: WorkspaceSection;
 }) {
   const { t } = useTranslation("manage");
-  const { role } = useSearch({ from: "/app/w/$workspaceId/settings" });
+  const { role, tab } = useSearch({ from: "/app/w/$workspaceId/settings" });
   const navigate = useNavigate();
   const go = (search: { section?: WorkspaceSection; role?: string }) =>
     void navigate({
@@ -133,6 +166,15 @@ function Page({
   if (section === "gateway") {
     return (
       <GatewayPage workspaceId={workspace.id} people={people} onBack={onBack} />
+    );
+  }
+  if (section === "providers") {
+    return (
+      <ProvidersPage
+        workspaceId={workspace.id}
+        tab={tab ?? "usage"}
+        onBack={onBack}
+      />
     );
   }
   const Tool = tools[section];

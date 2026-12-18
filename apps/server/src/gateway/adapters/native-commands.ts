@@ -20,10 +20,6 @@ function description(locale: Locale, name: GatewayCommandName): string {
   return translate(locale, `gateway:commands.descriptions.${name}`);
 }
 
-function agentHandleDescription(locale: Locale): string {
-  return translate(locale, "gateway:commands.descriptions.agentHandle");
-}
-
 function discordLocalizations(
   text: (locale: Locale) => string,
 ): Record<string, string> {
@@ -35,11 +31,18 @@ function discordLocalizations(
   return localizations;
 }
 
-function agentOption(): DiscordCommandOption {
+function argument(name: "agent" | "resume"): DiscordCommandOption {
+  const label = (locale: Locale) =>
+    translate(
+      locale,
+      name === "agent"
+        ? "gateway:commands.descriptions.agentHandle"
+        : "gateway:commands.sessionNumber",
+    );
   return {
-    name: "handle",
-    description: agentHandleDescription("en"),
-    descriptionLocalizations: discordLocalizations(agentHandleDescription),
+    name: name === "agent" ? "handle" : "id",
+    description: label("en"),
+    descriptionLocalizations: discordLocalizations(label),
     type: "string",
     required: true,
   };
@@ -59,6 +62,7 @@ export function discordCommands(): DiscordCommand[] {
     descriptionLocalizations: discordLocalizations((locale) =>
       description(locale, name),
     ),
-    options: name === "agent" ? [agentOption()] : undefined,
+    options:
+      name === "agent" || name === "resume" ? [argument(name)] : undefined,
   }));
 }

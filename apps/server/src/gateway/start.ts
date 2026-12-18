@@ -36,6 +36,10 @@ export type NoticeSink = {
 export function createGatewayHooks(logger?: Logger) {
   let gateway: GatewayService | undefined;
   return {
+    sendFile(...args: Parameters<GatewayService["sendFile"]>) {
+      if (!gateway) throw new Error("Gateway not started");
+      return gateway.sendFile(...args);
+    },
     attach(started: StartedGateway): void {
       gateway = started.gateway;
     },

@@ -280,5 +280,17 @@ export function createDefaultSlackPort(
         ...threadOption(prompt.threadTs),
       });
     },
+    async postFile(post) {
+      const upload = {
+        channel_id: post.channelId,
+        filename: post.file.name,
+        file: post.file.bytes,
+      };
+      if (post.threadTs !== undefined && post.threadTs.length > 0) {
+        await web.filesUploadV2({ ...upload, thread_ts: post.threadTs });
+        return;
+      }
+      await web.filesUploadV2(upload);
+    },
   };
 }

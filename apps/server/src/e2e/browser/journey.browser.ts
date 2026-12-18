@@ -67,6 +67,16 @@ function mcpSteps(world: () => World): void {
     mcp.acceptsAProposedServer(world()));
 }
 
+/** Tranche 3: ChatGPT through Codex; tranche 29: what the providers were used for. */
+function subscriptionSteps(world: () => World): void {
+  test("slice 3, 1. ChatGPT connected with a code", () =>
+    subscriptions.connectsChatgpt(world()));
+  test("slice 3, 3-4. an agent answers through Codex", () =>
+    subscriptions.answersOnChatgpt(world()));
+  test("slice 29. the providers' usage, by model, agent and person", () =>
+    subscriptions.showsTheUsage(world()));
+}
+
 /** Tranche 6: memory the agents write, the library's notes. */
 function memorySteps(world: () => World): void {
   test("slice 6, 1-3. remembered, shown in chat and in the Memory tab", () =>
@@ -209,10 +219,7 @@ describe("slice 1 in a real browser", () => {
 
   additionSteps(() => world);
   mcpSteps(() => world);
-  test("slice 3, 1. ChatGPT connected with a code", () =>
-    subscriptions.connectsChatgpt(world));
-  test("slice 3, 3-4. an agent answers through Codex", () =>
-    subscriptions.answersOnChatgpt(world));
+  subscriptionSteps(() => world);
 
   settingsSteps(() => world);
   proactiveSteps(() => world);

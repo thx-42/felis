@@ -14,7 +14,7 @@ import { i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
-import { Section } from "./section.tsx";
+import { Badge, CardFoot, CardTop, SetCard } from "./kit.tsx";
 
 export const securityStateKey = ["security-state"];
 
@@ -81,8 +81,16 @@ export function PasswordSettings() {
   }
 
   return (
-    <Section title={t("password.title")}>
-      <form onSubmit={submit} className="card card-pad flex flex-col gap-3">
+    <SetCard tint="var(--ok)" className="sm:col-span-2 xl:col-span-2">
+      <CardTop
+        face={
+          <Badge color="var(--ink-3)" size={40}>
+            ••
+          </Badge>
+        }
+        title={t("password.title")}
+      />
+      <form onSubmit={submit} className="relative flex flex-col gap-3">
         <PasswordInput
           id="settings-current-password"
           label={t("password.current")}
@@ -105,12 +113,21 @@ export function PasswordSettings() {
             {message.text}
           </p>
         )}
-        <div>
-          <Button type="submit" variant="secondary" disabled={save.isPending}>
+        <div className="flex justify-end">
+          <Button
+            type="submit"
+            variant="secondary"
+            size="sm"
+            disabled={save.isPending}
+          >
             {t("password.change")}
           </Button>
         </div>
       </form>
-    </Section>
+      <CardFoot>
+        <i className="dot" />
+        <span>{t("password.active")}</span>
+      </CardFoot>
+    </SetCard>
   );
 }

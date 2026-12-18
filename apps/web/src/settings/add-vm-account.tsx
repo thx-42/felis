@@ -1,4 +1,8 @@
-import { type VmAccount, vmProviderKindSchema } from "@felis/shared";
+import {
+  type VmAccount,
+  type VmProviderKind,
+  vmProviderKindSchema,
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
@@ -103,15 +107,17 @@ function DefaultsStep({
 /** Adds an account at a VM provider, then asks for its default region and size. */
 export function AddVmAccountDialog({
   workspaceId,
+  initialKind = "hetzner",
   onClose,
 }: {
   workspaceId: string;
+  initialKind?: VmProviderKind | undefined;
   onClose: () => void;
 }) {
   const { t } = useTranslation("settings");
   const add = useAddVmAccount(workspaceId);
   const [form, setForm] = useState<VmAccountForm>({
-    kind: "hetzner",
+    kind: initialKind,
     name: "",
     apiKeyRef: "",
   });

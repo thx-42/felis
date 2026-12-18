@@ -55,6 +55,7 @@ function link(
     monthlyTokenCap: null,
     inputPricePerMillion: null,
     outputPricePerMillion: null,
+    monthlyPrice: null,
   };
   db.insert(provider).values(row).run();
   return row;

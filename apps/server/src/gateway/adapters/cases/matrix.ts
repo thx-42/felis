@@ -113,3 +113,39 @@ export async function matrixThreadSendCase(): Promise<void> {
   await adapter.stop();
   expect(fake.stopped).toBe(true);
 }
+
+export async function matrixFileCase(): Promise<void> {
+  const made = await createTestContext({
+    network: "matrix",
+    config: {
+      homeserverUrl: "https://matrix.example.org",
+      matrixUserId: "@felis:example.org",
+    },
+    secrets: { accessToken: "matrix-token" },
+  });
+  const fake = fakeMatrix("@felis:example.org");
+  const adapter = createMatrixAdapter(made.context, {
+    createPort: () => fake.port,
+  });
+  await adapter.start();
+  if (!adapter.sendFile) throw new Error("matrix adapter cannot send files");
+  const image = {
+    name: "photo.png",
+    mimeType: "image/png",
+    bytes: Buffer.from("png-bytes"),
+  };
+  await adapter.sendFile(
+    { externalChatId: "!room:x", externalThreadId: "$thread" },
+    image,
+  );
+  const document = {
+    name: "report.pdf",
+    mimeType: "application/pdf",
+    bytes: Buffer.from("pdf-bytes"),
+  };
+  await adapter.sendFile({ externalChatId: "!room:x" }, document);
+  expect(fake.files).toEqual([
+    { roomId: "!room:x", file: image, kind: "image", threadId: "$thread" },
+    { roomId: "!room:x", file: document, kind: "file", threadId: undefined },
+  ]);
+}

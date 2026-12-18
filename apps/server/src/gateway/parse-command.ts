@@ -44,6 +44,13 @@ export function parseCommand(text: string): GatewayCommand | undefined {
   const token = (trimmed.split(/\s+/)[0] ?? "").replace(/@.*$/, "");
   const rest = trimmed.slice((trimmed.split(/\s+/)[0] ?? "").length).trim();
   switch (token.toLowerCase()) {
+    case "/sessions":
+      return { kind: "sessions" };
+    case "/resume":
+      return {
+        kind: "resume",
+        number: /^[1-9]\d*$/.test(rest) ? Number(rest) : 0,
+      };
     case "/new":
       return { kind: "new" };
     case "/stop":

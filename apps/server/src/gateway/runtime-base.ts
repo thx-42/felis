@@ -119,6 +119,7 @@ export function createRuntimeState(deps: RuntimeDeps): RuntimeState {
       db: deps.db,
       runs: deps.runs,
       origin: deps.origin,
+      dataDir: deps.dataDir,
       logger: deps.logger,
       adapterFor: (id) => adapters.get(id),
       progress: createProgressState(),

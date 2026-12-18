@@ -202,5 +202,12 @@ export function createDiscordAdapter(
         threadIdOf(target.externalThreadId) ?? target.externalChatId,
       );
     },
+    async sendFile(target, file) {
+      const active = requireDiscordPort(state);
+      await active.sendFile(
+        threadIdOf(target.externalThreadId) ?? target.externalChatId,
+        file,
+      );
+    },
   };
 }

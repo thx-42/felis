@@ -198,6 +198,8 @@ test("parses a connection and the settings overview", () => {
 
 const descriptions = {
   new: "New conversation",
+  sessions: "List sessions",
+  resume: "Resume session",
   stop: "Stop the reply",
   agent: "Switch agent",
   status: "What it is doing",
@@ -229,6 +231,8 @@ test("builds a Slack manifest with Socket Mode and the needed bot scopes", () =>
   expect(manifest).toContain("  slash_commands:");
   for (const command of [
     "/new",
+    "/sessions",
+    "/resume",
     "/stop",
     "/agent",
     "/felis-status",

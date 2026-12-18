@@ -211,5 +211,13 @@ export function createSlackAdapter(
         threadTs: threadIdOf(prompt.externalThreadId),
       });
     },
+    async sendFile(target, file) {
+      const active = requireSlackPort(state);
+      await active.postFile({
+        channelId: target.externalChatId,
+        file,
+        threadTs: threadIdOf(target.externalThreadId),
+      });
+    },
   };
 }

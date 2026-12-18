@@ -1,6 +1,7 @@
 import { locales } from "@felis/shared";
 import { AppError } from "../../errors.ts";
 import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
+import { outboundFileKind } from "./file-kind.ts";
 import { telegramCommands } from "./native-commands.ts";
 import {
   catchAndLog,
@@ -207,6 +208,15 @@ export function createTelegramAdapter(
     },
     async finishStream(message) {
       await streams.finish(requireTelegramPort(state), message);
+    },
+    async sendFile(target, file) {
+      const active = requireTelegramPort(state);
+      await active.sendFile(
+        target.externalChatId,
+        file,
+        outboundFileKind(file) === "image" ? "photo" : "document",
+        threadIdOf(target.externalThreadId),
+      );
     },
   };
 }

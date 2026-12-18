@@ -7,6 +7,7 @@ import {
   handleInbound,
 } from "./dispatch.ts";
 import { imessageAck, imessageInbound, imessageOutbox } from "./imessage.ts";
+import { announcePresence } from "./notify.ts";
 import {
   type ActiveRef,
   createRuntimeState,
@@ -130,6 +131,7 @@ async function doStartConnection(
     }
     state.adapters.set(connectionId, adapter);
     updateStatus(db, connectionId, { status: "connected", lastError: null });
+    await announcePresence(state.deps, connectionId, adapter, true);
   } catch (error) {
     updateStatus(db, connectionId, {
       status: "error",
@@ -160,6 +162,7 @@ async function stopConnection(
   const adapter = state.adapters.get(connectionId);
   if (adapter) {
     try {
+      await announcePresence(state.deps, connectionId, adapter, false);
       await adapter.stop();
     } catch (error) {
       logger.warn({ err: error, connectionId }, "Gateway adapter stop failed");

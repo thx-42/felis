@@ -13,6 +13,7 @@ export async function agentBetaCase(): Promise<void> {
   const adapter = createWhatsAppAgentAdapter(made.context);
   await adapter.start();
   expect(made.resolvedSecrets).toContain("apiKey");
+  expect(adapter.sendFile).toBeUndefined();
   await expect(
     adapter.send({ externalChatId: "33612345678", bodyText: "Bonjour" }),
   ).rejects.toMatchObject({
