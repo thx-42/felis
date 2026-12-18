@@ -128,7 +128,7 @@ function ProviderSetup({
       <Button
         variant="secondary"
         size="sm"
-        className="self-end"
+        className="w-full sm:w-auto sm:self-end"
         disabled={!ready}
         onClick={onContinue}
       >

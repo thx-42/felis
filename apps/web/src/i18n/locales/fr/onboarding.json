@@ -25,11 +25,7 @@
         "text": "Il te suit, toi seul lui parles"
       }
     },
-    "steps": {
-      "model": "Choisir le modèle",
-      "talk": "Il se présente",
-      "accept": "Tu valides"
-    },
+    "next": "Ensuite : il se présente, puis tu valides.",
     "cancel": "Annuler"
   },
   "tour": {

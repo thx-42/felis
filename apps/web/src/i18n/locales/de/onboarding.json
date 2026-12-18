@@ -25,11 +25,7 @@
         "text": "Er folgt dir, nur du sprichst mit ihm"
       }
     },
-    "steps": {
-      "model": "Wähle das Modell",
-      "talk": "Er stellt sich vor",
-      "accept": "Du stimmst zu"
-    },
+    "next": "Danach stellt er sich vor, und du stimmst zu.",
     "cancel": "Abbrechen"
   },
   "tour": {

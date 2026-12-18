@@ -21,29 +21,37 @@ export function GoalEnd({
   const action = useGoalAction(workspaceId, goal.id);
   const root = rootPart(goal);
   if (root.status !== "done" && root.status !== "stopped") return null;
+  const done = root.status === "done";
   return (
-    <section className="card mx-4 mt-4 flex max-h-[45%] flex-none flex-col gap-3 overflow-y-auto p-4 text-sm">
-      <p className="flex items-center gap-2 font-semibold">
-        <span
-          className={root.status === "done" ? "dot" : "dot off"}
-          aria-hidden="true"
-        />
-        {root.status === "done"
-          ? t("doneIn", { count: goal.turnsUsed })
-          : t("state.stopped")}
-      </p>
-      {root.status === "done" && root.report !== null ? (
-        <Markdown text={root.report} />
-      ) : null}
-      {goal.mayManage ? (
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start"
-          onClick={() => setAsking(true)}
-        >
-          {t("reopen")}
-        </Button>
+    <section
+      aria-label={done ? t("report") : t("state.stopped")}
+      className="card mx-4 mt-4 flex max-h-[55%] flex-none flex-col overflow-hidden text-sm"
+    >
+      <header className="flex flex-none flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line px-4 py-3">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <span className={done ? "dot" : "dot off"} aria-hidden="true" />
+          {done ? t("report") : t("state.stopped")}
+        </h2>
+        {done ? (
+          <span className="t3 num text-xs">
+            {t("doneIn", { count: goal.turnsUsed })}
+          </span>
+        ) : null}
+        {goal.mayManage ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="ml-auto"
+            onClick={() => setAsking(true)}
+          >
+            {t("reopen")}
+          </Button>
+        ) : null}
+      </header>
+      {done && root.report !== null ? (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <Markdown text={root.report} className="text-[15px] leading-[1.7]" />
+        </div>
       ) : null}
       {asking ? (
         <FormDialog
