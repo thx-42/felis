@@ -50,6 +50,7 @@
     "chat": "My cat",
     "providers": "Providers",
     "sensors": "Sensors",
+    "gateway": "Gateway",
     "machines": "Server and machines",
     "mac": "This computer",
     "voice": "Voice",

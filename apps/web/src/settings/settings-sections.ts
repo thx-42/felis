@@ -10,6 +10,7 @@ export const settingsSections = [
   { id: "preferences", group: "account" },
   { id: "providers", group: "own" },
   { id: "sensors", group: "own" },
+  { id: "gateway", group: "own" },
   { id: "machines", group: "instance" },
   { id: "mac", group: "app" },
   { id: "voice", group: "app" },

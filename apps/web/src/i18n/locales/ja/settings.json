@@ -50,6 +50,7 @@
     "chat": "うちの猫",
     "providers": "プロバイダー",
     "sensors": "センサー",
+    "gateway": "Gateway",
     "machines": "サーバーとマシン",
     "mac": "このコンピューター",
     "voice": "音声",

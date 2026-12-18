@@ -8,6 +8,7 @@ import { useSpace } from "../space/queries.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
+import { OwnGatewayPage } from "./gateway/own-gateway-page.tsx";
 import { MachinesPage } from "./machines-page.tsx";
 import { useMachineList } from "./machines-queries.ts";
 import { ProvidersPage } from "./providers-page.tsx";
@@ -147,11 +148,15 @@ export function SettingsScreen() {
         <div
           className={cn(
             "mx-auto flex w-full flex-1 flex-col px-6 pb-10 pt-14 max-md:px-4",
-            section === "chat" ? "max-w-7xl" : "max-w-[760px]",
+            section === "chat" || section === "gateway"
+              ? "max-w-7xl"
+              : "max-w-[760px]",
           )}
         >
           {section === "providers" || section === "sensors" ? (
             <OwnSpacePage section={section} />
+          ) : section === "gateway" ? (
+            <OwnGatewayPage />
           ) : section === "machines" ? (
             <MachinesPage />
           ) : section === "mac" ? (

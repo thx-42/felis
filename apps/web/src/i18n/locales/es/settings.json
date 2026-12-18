@@ -50,6 +50,7 @@
     "chat": "Mi gato",
     "providers": "Proveedores",
     "sensors": "Sensores",
+    "gateway": "Gateway",
     "machines": "Servidor y máquinas",
     "mac": "Este equipo",
     "voice": "Voz",
