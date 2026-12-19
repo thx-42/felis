@@ -79,7 +79,7 @@ export function ThreadActions({
           />
         </>
       )}
-      <SideSwitch />
+      <SideSwitch dm={members === undefined} />
       <SessionActions
         workspaceId={workspaceId}
         threadId={threadId}

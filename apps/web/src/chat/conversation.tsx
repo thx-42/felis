@@ -274,7 +274,7 @@ function ConversationBody({
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header
         hidden={headless}
-        className="@container flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:px-5"
+        className="flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:px-5"
       >
         {back}
         <ThreadTitle
