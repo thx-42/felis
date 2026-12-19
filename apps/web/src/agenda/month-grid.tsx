@@ -1,7 +1,9 @@
 import type { AgendaItem } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
+import { AutomationsButton } from "./automations.tsx";
 import { ItemChip } from "./item-chip.tsx";
+import { countAutomations, splitAutomations } from "./range.ts";
 
 const visible = 3;
 
@@ -10,22 +12,27 @@ export function MonthGrid({
   columns,
   month,
   now,
+  showAutomations,
   onAdd,
   onOpen,
   onPickDay,
+  onAutomations,
 }: {
   columns: { day: Date; items: AgendaItem[] }[];
   /** 0-11: the month shown, the other days are greyed. */
   month: number;
   now: Date;
+  /** Show every routine, heartbeat and run instead of the day's count. */
+  showAutomations: boolean;
   onAdd: (day: Date) => void;
   onOpen: (eventId: string) => void;
   onPickDay: (day: Date) => void;
+  onAutomations: (day: Date, items: AgendaItem[]) => void;
 }) {
   const { t, i18n } = useTranslation("rooms");
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto border-t border-line">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto">
       <div className="grid grid-cols-7 border-b border-line">
         {columns.slice(0, 7).map(({ day }) => (
           <h2 key={day.getDay()} className="eyebrow py-2 text-center">
@@ -36,6 +43,9 @@ export function MonthGrid({
       <div className="grid min-h-0 flex-1 auto-rows-fr grid-cols-7">
         {columns.map(({ day, items }) => {
           const today = day.toDateString() === now.toDateString();
+          const { shown, automations } = splitAutomations(items);
+          const count = countAutomations(automations);
+          const chips = showAutomations ? items : shown;
           return (
             <section
               key={day.toISOString()}
@@ -74,7 +84,7 @@ export function MonthGrid({
                   </button>
                 ) : null}
               </header>
-              {items.slice(0, visible).map((item) => (
+              {chips.slice(0, visible).map((item) => (
                 <ItemChip
                   key={`${item.kind}-${item.ref}-${item.start}`}
                   item={item}
@@ -83,14 +93,21 @@ export function MonthGrid({
                   className="truncate whitespace-nowrap"
                 />
               ))}
-              {items.length > visible ? (
+              {chips.length > visible ? (
                 <button
                   type="button"
                   className="t3 num rounded-sm px-1 text-left text-[11.5px] hover:bg-hover hover:text-ink"
                   onClick={() => onPickDay(day)}
                 >
-                  {t("agenda.more", { count: items.length - visible })}
+                  {t("agenda.more", { count: chips.length - visible })}
                 </button>
+              ) : null}
+              {!showAutomations ? (
+                <AutomationsButton
+                  count={count}
+                  className="mt-auto md:self-start md:min-w-11"
+                  onClick={() => onAutomations(day, automations)}
+                />
               ) : null}
             </section>
           );

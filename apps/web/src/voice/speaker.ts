@@ -7,6 +7,8 @@ import type { VoiceSettings } from "./voice-settings.ts";
 
 /** What is being read now: one at a time, the next replaces it. */
 let current: { stop: () => void } | undefined;
+/** Counts the readings, to tell the one that is on from an older one. */
+let turn = 0;
 
 /** Whether the chosen reader can work here: the Mac's own need the Mac app. */
 export function canReadAloud(settings: VoiceSettings): boolean {
@@ -48,27 +50,37 @@ function playSamples(
 
 /**
  * Reads a text aloud with the chosen reader (D-197, D-200), replacing what
- * was being read; onEnd(true) when it could not.
+ * was being read; onEnd(true) when it could not. Returns a stop for this
+ * reading alone: it does nothing once another has replaced it.
  */
 export function speak(
   text: string,
   settings: VoiceSettings,
   onEnd: (failed: boolean) => void = () => undefined,
-): void {
+): () => void {
   stopSpeaking();
+  const mine = ++turn;
+  const stop = () => {
+    if (turn === mine) stopSpeaking();
+  };
   let ended = false;
   const finish = (failed: boolean) => {
     if (ended) return;
     ended = true;
-    current = undefined;
+    if (turn === mine) current = undefined;
     onEnd(failed);
   };
   const reading = settings.reading;
   const cut = text.slice(0, maxSpokenChars);
   if (reading.kind === "mac") {
-    current = { stop: () => stopMacVoice() };
+    current = {
+      stop: () => {
+        stopMacVoice();
+        finish(false);
+      },
+    };
     speakWithMac(cut, reading.voiceURI, settings.rate, () => finish(false));
-    return;
+    return stop;
   }
   const stopped = { yes: false };
   current = {
@@ -100,6 +112,7 @@ export function speak(
           );
         });
   fetched.catch(() => finish(true));
+  return stop;
 }
 
 export function stopSpeaking(): void {

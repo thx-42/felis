@@ -1,11 +1,13 @@
 import type { AgentSummary } from "@felis/shared";
-import { Navigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { MySpace } from "../space/my-space.tsx";
+import { useSpace } from "../space/queries.ts";
+import { DmMenu } from "./dm-menu.tsx";
 import { DmRow } from "./dm-row.tsx";
 import { useDms } from "./queries.ts";
+import { Today } from "./today.tsx";
 
 function agentMap(agents: readonly AgentSummary[]): Map<string, AgentSummary> {
   return new Map(agents.map((agent) => [agent.id, agent]));
@@ -24,12 +26,9 @@ export function MessagesPage() {
     ]),
   );
 
-  // On a computer the column already lists the conversations: the home
-  // behind the logo is the agents'.
-  if (window.matchMedia("(min-width: 768px)").matches) {
-    return <Navigate to="/agents" replace />;
-  }
-
+  const own = useSpace()?.id;
+  if (own && window.matchMedia("(min-width: 768px)").matches)
+    return <Today workspaceId={own} />;
   return (
     <section className="flex flex-1 flex-col gap-4 px-3 py-4">
       <MySpace />
@@ -45,16 +44,19 @@ export function MessagesPage() {
       ) : (
         <ul className="flex flex-col gap-0.5">
           {dms.data.dms.map((dm) => {
+            const agent = byId.get(dm.agentId);
             const workspaceLabel = workspaceName.get(dm.workspaceId);
             return (
               <li key={dm.channelId}>
-                <DmRow
-                  dm={dm}
-                  agent={byId.get(dm.agentId)}
-                  {...(workspaceLabel === undefined
-                    ? {}
-                    : { workspaceName: workspaceLabel })}
-                />
+                <DmMenu dm={dm} name={agent?.name ?? t("agentFallback")}>
+                  <DmRow
+                    dm={dm}
+                    agent={agent}
+                    {...(workspaceLabel === undefined
+                      ? {}
+                      : { workspaceName: workspaceLabel })}
+                  />
+                </DmMenu>
               </li>
             );
           })}

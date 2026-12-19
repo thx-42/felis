@@ -101,10 +101,11 @@ function creationRoutes(db: Database) {
       "/agents/:id/artifact-threads",
       jsonBody(newMakingThreadSchema),
       (context) => {
-        const { title } = context.req.valid("json");
+        const { title, workspaceId } = context.req.valid("json");
         const agentId = context.req.param("id");
         const { userId } = context.var;
-        return context.json(newMakingThread(db, userId, agentId, title), 201);
+        const made = newMakingThread(db, userId, agentId, title, workspaceId);
+        return context.json(made, 201);
       },
     )
     .post("/threads/:id/designs", jsonBody(newDesignSchema), (context) => {

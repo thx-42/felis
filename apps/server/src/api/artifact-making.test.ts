@@ -3,6 +3,7 @@
 import { existsSync } from "node:fs";
 import {
   artifactListSchema,
+  createAgentResponseSchema,
   dmResponseSchema,
   dmsSchema,
   messagesSchema,
@@ -10,6 +11,7 @@ import {
   threadProjectSchema,
   threadSchema,
   uploadsSchema,
+  workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { agentReaches } from "../artifacts/access.ts";
@@ -97,6 +99,42 @@ test("the conversation goes with the last artifact made in it, a private chat st
   expect(await read(`/api/threads/${dm.threadId}/messages`)).toMatchObject({
     messages: [],
   });
+});
+
+test("one's own agent makes an artifact in the space it was asked from", async () => {
+  server = await createSignedInApp({
+    modelFactory: () => sequenceModel([{ text: "Oui." }]).model,
+  });
+  const { ws } = await workspaceWithMoka(server);
+  const { browser } = server;
+  const read = async (path: string) => (await browser.get(path)).json();
+  const born = await browser.post(`/api/workspaces/${ws}/agents`, {
+    personal: true,
+    handle: "nestor",
+    name: "Nestor",
+    description: "",
+    appearance: { hue: 10, pattern: "solid" },
+    provider: "deepseek",
+    model: "deepseek-chat",
+    body: "Tu es Nestor.",
+  });
+  const agentId = createAgentResponseSchema.parse(await born.json()).id;
+  const own = workspaceSchema.parse(
+    await (await browser.post("/api/me/space", {})).json(),
+  );
+  const opened = await browser.post(`/api/agents/${agentId}/artifact-threads`, {
+    title: "Budget",
+    workspaceId: own.id,
+  });
+  const { id } = threadSchema.parse(await opened.json());
+  await browser.post(`/api/threads/${id}/designs`, {
+    title: "Budget",
+    format: "square",
+  });
+  const listed = async (space: string) =>
+    artifactListSchema.parse(await read(`/api/workspaces/${space}/artifacts`));
+  expect((await listed(own.id)).artifacts).toMatchObject([{ threadId: id }]);
+  expect((await listed(ws)).artifacts).toEqual([]);
 });
 
 /** The human's message asked again, rewritten: where it goes on. */

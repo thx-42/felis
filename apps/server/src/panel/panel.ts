@@ -81,17 +81,22 @@ function about(faces: Faces, { row, seat }: Found) {
 }
 
 /** What the agent asked: the card to tick, else its last words. */
-function question(db: Database, threadId: string) {
+function question(db: Database, row: Row) {
+  // The run's own last words: others may have written since.
   const last = db
     .select()
     .from(message)
-    .where(eq(message.threadId, threadId))
+    .where(and(eq(message.threadId, row.threadId), eq(message.runId, row.id)))
     .orderBy(desc(message.id))
     .get();
-  if (last === undefined) return undefined;
+  if (last === undefined || last.hidden) return undefined;
   const card = readCard(last.card);
   const asked = card && "question" in card ? card.question : last.bodyMd;
-  return { question: asked.slice(0, 500), at: last.createdAt };
+  return {
+    card: card?.kind === "choices" ? card : undefined,
+    question: asked.slice(0, 500),
+    at: last.createdAt,
+  };
 }
 
 /** What waits for this reader: each call to decide, or the question asked. */
@@ -121,10 +126,18 @@ function needsOf(
       call,
     }));
   }
-  const asked = question(db, row.threadId);
+  const asked = question(db, row);
   if (asked === undefined) return [];
   const at = asked.at.toISOString();
-  return [{ ...base, kind: "question", at, question: asked.question }];
+  return [
+    {
+      ...base,
+      kind: "question",
+      at,
+      card: asked.card,
+      question: asked.question,
+    },
+  ];
 }
 
 /**
@@ -149,11 +162,18 @@ function openCard(db: Database, faces: Faces, found: Found, userId: string) {
     .orderBy(desc(message.id))
     .get();
   const card = last ? readCard(last.card) : null;
-  if (last?.runId !== row.id || card?.kind !== "choices" || card.dismissed) {
+  if (
+    last?.hidden ||
+    last?.runId !== row.id ||
+    card?.kind !== "choices" ||
+    card.dismissed
+  ) {
     return [];
   }
   const at = last.createdAt.toISOString();
-  return [{ ...base, kind: "question" as const, at, question: card.question }];
+  return [
+    { ...base, kind: "question" as const, at, card, question: card.question },
+  ];
 }
 
 async function nextPlanned(db: Database, seats: Seat[]) {

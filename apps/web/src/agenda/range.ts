@@ -56,6 +56,33 @@ export function splitSeries(items: readonly AgendaItem[]) {
   };
 }
 
+/** What runs by itself: routines, heartbeats and runs, folded per day (D-134). */
+const automationKinds: ReadonlySet<AgendaItem["kind"]> = new Set([
+  "routine",
+  "heartbeat",
+  "run",
+]);
+
+export function isAutomation(item: AgendaItem): boolean {
+  return automationKinds.has(item.kind);
+}
+
+/** The real events on one side, the automations kept aside on the other. */
+export function splitAutomations(items: readonly AgendaItem[]) {
+  return {
+    shown: items.filter((item) => !isAutomation(item)),
+    automations: items.filter(isAutomation),
+  };
+}
+
+/** How many times the automations ran, folded series counted whole. */
+export function countAutomations(items: readonly AgendaItem[]): number {
+  return items.reduce(
+    (total, item) => total + (isAutomation(item) ? item.count : 0),
+    0,
+  );
+}
+
 /**
  * The instants an item covers on one day, clipped to that day. A point (no
  * end, or an empty span) keeps its start, so an item spanning several days

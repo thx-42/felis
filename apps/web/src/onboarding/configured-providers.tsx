@@ -28,13 +28,14 @@ function Row({
   onOpen: (() => void) | undefined;
   children?: React.ReactNode;
 }) {
+  const { t } = useTranslation("onboarding");
   const { brand, label } = providerBrand(provider.preset);
   const named = [provider.preset, label].includes(provider.name);
   const head = (
     <>
       <span
         aria-hidden="true"
-        className="mono grid size-9 flex-none place-items-center rounded-[9px] bg-raised text-base"
+        className="mono grid size-10 flex-none place-items-center rounded-[10px] bg-raised text-base"
       >
         {brand === null ? "{}" : <BrandLogo brand={brand} />}
       </span>
@@ -42,19 +43,38 @@ function Row({
         <span className="block truncate text-sm font-semibold">
           {named ? label : `${label} · ${provider.name}`}
         </span>
-        <span className="t3 block truncate text-xs">{state}</span>
+        <span className="t3 block truncate text-[13px]">{state}</span>
       </span>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-2 flex-none rounded-full",
-          tone === "ok" ? "bg-ok" : tone === "wait" ? "bg-warn" : "bg-line-2",
-        )}
-      />
+      {tone === "ok" ? (
+        <span className="flex flex-none items-center gap-1.5 text-[13px] text-ok">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+          {t("providers.state.ready")}
+        </span>
+      ) : (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "size-2 flex-none rounded-full",
+            tone === "wait" ? "bg-warn" : "bg-line-2",
+          )}
+        />
+      )}
     </>
   );
   return (
-    <li className="flex flex-col gap-3 rounded-md border border-line bg-panel p-3">
+    <li className="flex flex-col gap-3 rounded-xl border border-line-2 bg-panel p-3.5">
       {onOpen === undefined ? (
         <>
           <div className="flex items-center gap-3">{head}</div>
@@ -64,7 +84,7 @@ function Row({
         <button
           type="button"
           onClick={onOpen}
-          className="flex cursor-pointer items-center gap-3 text-left"
+          className="flex w-full cursor-pointer items-center gap-3 text-left"
         >
           {head}
         </button>
@@ -161,8 +181,11 @@ export function ConfiguredProviders({
   const { t } = useTranslation("onboarding");
   if (providers.length === 0) return null;
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="eyebrow">{t("providers.existing")}</h2>
+    <section
+      aria-label={t("providers.existing")}
+      className="flex flex-col gap-2"
+    >
+      <h2 className="sr-only">{t("providers.existing")}</h2>
       <ul className="flex flex-col gap-2">
         {providers.map((provider) =>
           provider.preset === "chatgpt" ? (

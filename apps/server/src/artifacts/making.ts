@@ -22,8 +22,10 @@ export function newMakingThread(
   userId: string,
   agentId: string,
   title: string,
+  /** Another space than the agent's home: a personal agent has a seat there. */
+  workspaceId?: string,
 ): Thread {
-  const { threadId } = openDm(db, userId, agentId);
+  const { threadId } = openDm(db, userId, agentId, workspaceId);
   return insertThread(db, threadId, {
     memberId: threadWriter(db, userId, threadId).id,
     title,

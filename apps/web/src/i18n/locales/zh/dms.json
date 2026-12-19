@@ -1,4 +1,20 @@
 {
+  "waiting_one": "{{count}} 项待处理请求",
+  "waiting_other": "{{count}} 项待处理请求",
+  "today": "今天",
+  "now": "当前",
+  "history": "最近 7 天",
+  "replies": "回复和提及",
+  "actions": {
+    "write_note": "已保存笔记",
+    "create_artifact": "已创建作品",
+    "finish_goal": "已结束目标",
+    "write_file": "已写入文件",
+    "edit_file": "已修改文件",
+    "bash": "已执行命令",
+    "read_file": "已读取文件"
+  },
+  "work": "智能体动态",
   "mute": "静音",
   "unmute": "取消静音",
   "unread_one": "{{count}} 条未读消息",
@@ -12,6 +28,7 @@
     "loadError": "无法加载私信。",
     "empty": "还没有私信。打开智能体的页面即可给它留言。"
   },
+  "conversations": "对话",
   "openError": "无法打开该私信。",
   "agentFallback": "智能体",
   "space": {

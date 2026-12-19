@@ -26,6 +26,7 @@ Une ligne par tranche. Seule la tranche en cours est détaillée (`tranches/<n>.
 | 17 | **Code tout-en-un** à la T3 Code, à distance : espace Code, agent ou modèle seul, revue et points de retour, intégration tâches, bibliothèque, skills, gabarits, design ; de partout ; « Mon ordinateur » | 🟦 maquette |
 | 21 | **Goals** : un agent ou une équipe travaille jusqu'à ce qu'un résultat soit atteint ; le chef répartit, les agents s'accordent entre eux | 🟨 à valider |
 | 23 | **Mises à jour intégrées** : un bouton dans felis met à jour l'instance et l'app Mac, avec sauvegarde et retour en arrière | 🟦 maquette |
+| … | **Application iPhone** (demandée par Teo, 2026-12-19) : Felis dans une enveloppe native, pour retirer la barre d'iOS au-dessus du clavier (impossible depuis le web) et de meilleures notifications. Demande Xcode et, pour la distribuer, un compte développeur Apple payant | ⬜ |
 | … | Dans l'ordre choisi par Teo : plusieurs humains et @mentions · auto-amélioration · voix · app Mac, mini-apps iPhone | ⬜ |
 
 La maquette `docs/maquettes/vision.html` (publiée : https://claude.ai/artifact/6nrGRb1T6eA6Mou2AYNhJm) esquisse les écrans des tranches suivantes (tâches,

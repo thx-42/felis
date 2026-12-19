@@ -1,10 +1,12 @@
 import {
   accountLimitsSchema,
+  activitySchema,
   panelQuerySchema,
   panelSchema,
 } from "@felis/shared";
 import { Hono } from "hono";
 import { AppError } from "../errors.ts";
+import { activity } from "../panel/activity.ts";
 import { createLimitsReader, type LimitsDeps } from "../panel/limits.ts";
 import { readPanel } from "../panel/panel.ts";
 import type { SessionEnv } from "./session.ts";
@@ -13,6 +15,9 @@ import type { SessionEnv } from "./session.ts";
 export function panelRoutes(deps: LimitsDeps) {
   const limitsOf = createLimitsReader(deps);
   return new Hono<SessionEnv>()
+    .get("/panel/activity", async (c) =>
+      c.json(activitySchema.parse(await activity(deps.db, c.var.userId))),
+    )
     .get("/panel", async (context) => {
       const query = panelQuerySchema.safeParse(context.req.query());
       if (!query.success) {

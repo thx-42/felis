@@ -168,9 +168,11 @@ export function SessionInbox({
   return (
     <nav
       aria-label={t("code.inbox")}
-      className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto bg-panel p-2"
+      className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto bg-(--sidebar) p-2"
     >
-      <h2 className="eyebrow px-1 pt-1">{t("title")}</h2>
+      <h2 className="flex min-h-12 items-center border-b border-line px-2 text-base font-semibold">
+        {t("title")}
+      </h2>
       {projects.map((project) => (
         <ProjectGroup
           key={project.id}

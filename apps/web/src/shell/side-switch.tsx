@@ -1,40 +1,36 @@
-import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
 import {
   openFinder,
   toggleAgents,
   useSideView,
 } from "../sessions/side-view.ts";
+import { Glyph } from "./glyphs.tsx";
 
-const key =
-  "flex h-8 flex-none items-center rounded-sm border border-line bg-raised px-3 text-[13px] text-ink-2 hover:bg-hover hover:text-ink";
-
-/** Beside the search: the conversation's sessions, and who is in it. */
 export function SideSwitch() {
   const { t } = useTranslation("shell");
   const { agents } = useSideView();
-  const path = useRouterState({ select: (state) => state.location.pathname });
-  // Only a conversation has sessions and members.
-  if (!/^\/w\/[^/]+\/t\//.test(path)) return null;
   return (
-    <>
+    <div className="hidden items-center gap-1 md:flex">
       <button
         type="button"
+        className="icon-btn"
+        title={t("side.sessions")}
+        aria-label={t("side.sessions")}
         aria-haspopup="dialog"
         onClick={() => openFinder()}
-        className={key}
       >
-        {t("side.sessions")}
+        <Glyph name="history" className="size-5" />
       </button>
       <button
         type="button"
+        className="icon-btn hidden aria-pressed:bg-hover lg:flex"
+        title={t("side.agents")}
+        aria-label={t("side.agents")}
         aria-pressed={agents}
         onClick={toggleAgents}
-        className={cn(key, agents && "border-accent text-ink")}
       >
-        {t("side.agents")}
+        <Glyph name="agents" className="size-5" />
       </button>
-    </>
+    </div>
   );
 }

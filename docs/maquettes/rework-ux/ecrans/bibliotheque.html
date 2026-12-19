@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap"><link rel="stylesheet" href="../ds/felis-ds.css"><link rel="stylesheet" href="../ds/rework.css"><style>body{margin:0}</style></head><body><div>
+
+<div style="width: 1440px; height: 900px; position: relative; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; color: #ededef; background: #0b0b0d">
+<div class="app">
+<header class="top">
+<a href="#" class="tab on"><i class="ic i-book s16"></i><span>Maison ›</span><b>Bibliothèque</b></a>
+<button class="ib" aria-label="Nouvel onglet" style="width: 30px; height: 30px"><i class="ic i-plus s16"></i></button>
+<div class="search"><i class="ic i-search s16"></i>Rechercher<span class="kbd">⌘K</span></div>
+</header>
+<div class="body">
+
+
+<div style="width: 312px; height: 856px; display: flex; background: #111113; color: #ededef; font-family: Geist, Inter, system-ui, sans-serif; font-size: 14px; position: relative">
+<nav class="rail" aria-label="Workspaces">
+<a href="messages.html" class="w dm" aria-label="Messages privés"><i class="ic i-chat"></i></a>
+<span style="width: 28px; height: 1px; background: #25252a"></span>
+<a href="#" class="w on" style="background: linear-gradient(160deg, #7b93ff, #3346b8)" aria-label="Maison">M</a>
+<a href="#" class="w" style="background: linear-gradient(160deg, #34d399, #0f766e)" aria-label="Boulot">B<span class="badge">1</span></a>
+<a href="#" class="w add" aria-label="Nouveau workspace"><i class="ic i-plus"></i></a>
+<span class="sp"></span>
+<a href="#" class="ib" aria-label="Paramètres"><i class="ic i-gear s20"></i></a>
+<a href="#" class="me human" aria-label="Mon profil">T<i></i></a>
+</nav>
+<div class="side" style="background: #111113">
+<div class="ws">
+<div class="fade fade-right o-25" style="--fade: #7b93ff"></div>
+<b>Maison</b><i class="ic i-down s16" style="color: #85858e"></i>
+<button class="ib" aria-label="Créer : salon, agent, goal"><i class="ic i-plus"></i></button>
+</div>
+<nav class="grid8" aria-label="Espaces">
+<a href="messages.html" class=""><i class="ic i-summary s16"></i>Aujourd’hui</a>
+<a href="goal.html" class=""><i class="ic i-tasks s16"></i>Tâches</a>
+<a href="bibliotheque.html" class="on"><i class="ic i-book s16"></i>Bibliothèque</a>
+<a href="agenda.html" class=""><i class="ic i-calendar s16"></i>Agenda</a>
+<a href="#" class=""><i class="ic i-flow s16"></i>Workflows</a>
+<a href="#" class=""><i class="ic i-team s16"></i>Équipe</a>
+<a href="code.html" class=""><i class="ic i-code s16"></i>Code</a>
+<a href="#" class=""><i class="ic i-layers s16"></i>Artefacts</a>
+</nav>
+<p class="lab">Salons<button class="ib" aria-label="Nouveau salon"><i class="ic i-plus s16"></i></button></p>
+<nav class="list" aria-label="Salons">
+<a href="#" class=""><i class="ic i-hash s16" style="color: #85858e"></i>général</a><a href="#" class=" unread"><i class="ic i-hash s16" style="color: #85858e"></i>voyages<span class="dot" style="background:#ededef"></span></a><a href="#" class=""><i class="ic i-hash s16" style="color: #85858e"></i>factures</a>
+</nav>
+
+</div>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div class="hd" style="padding: 0 16px 0 20px; gap: 14px">
+<h1 style="font-size: 18px">Bibliothèque</h1>
+<div class="seg"><button class="on">Notes</button><button>Mémoire</button><button>Skills</button><button>Sessions</button><button><i class="ic i-vault s16"></i>Coffre</button></div>
+<span class="sp"></span>
+<button class="btn btn-sm btn-ghost"><i class="ic i-link s16"></i>1 lien</button>
+<button class="btn btn-sm"><i class="ic i-pencil s16"></i>Modifier</button>
+<button class="ib" aria-label="Plus d'actions : renommer, supprimer"><i class="ic i-more"></i></button>
+</div>
+<div style="flex: 1; min-height: 0; display: flex">
+<div style="width: 248px; flex: none; border-right: 1px solid #25252a; display: flex; flex-direction: column; gap: 8px; padding: 12px 10px">
+<div style="display: flex; gap: 6px">
+<div class="input" style="flex: 1; height: 34px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: #85858e; padding: 0 10px"><i class="ic i-search s16"></i>Rechercher</div>
+<button class="ib" aria-label="Nouvelle note" style="border: 1px solid #34343a"><i class="ic i-plus s16"></i></button>
+</div>
+<nav style="display: flex; flex-direction: column; gap: 1px; padding-top: 4px" aria-label="Notes">
+<a href="#" class="nav-item" style="font-size: 13px"><i class="ic i-down s16"></i>Voyages<span style="margin-left: auto; font-size: 12px; color: #85858e">3</span></a>
+<a href="#" class="nav-item on" style="font-size: 13px; padding-left: 34px">Thaïlande</a>
+<a href="#" class="nav-item" style="font-size: 13px; padding-left: 34px">Bangkok</a>
+<a href="#" class="nav-item" style="font-size: 13px; padding-left: 34px">Corée</a>
+<a href="#" class="nav-item" style="font-size: 13px"><i class="ic i-right s16"></i>Papiers<span style="margin-left: auto; font-size: 12px; color: #85858e">5</span></a>
+</nav>
+</div>
+<main class="main">
+<article style="max-width: 720px; width: 100%; margin: 0 auto; padding: 40px 40px; display: flex; flex-direction: column; gap: 14px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 600; letter-spacing: -0.02em">Thaïlande</h1>
+<p style="font-size: 13px; color: #85858e">Voyages · modifiée par Minou le 18 décembre</p>
+<p style="font-size: 15.5px; line-height: 1.7; color: #d8d8dc">Arrivée à <a href="#" style="color: #9fb0ff; border-bottom: 1px dashed #7b93ff">Bangkok</a> vendredi. Deux nuits sur place, puis le train de nuit vers Chiang Mai.</p>
+</article>
+</main>
+</div>
+</div>
+</div>
+</div>
+
+
+
+</div>
+</div></body></html>

@@ -40,31 +40,31 @@ export function UnsavedBar({
   if (!dirty) return null;
   const nudged = nudges > 0;
   return (
-    <div className="pointer-events-none sticky bottom-4 z-20 mt-auto flex justify-center px-2 pt-6">
+    <div className="pointer-events-none sticky bottom-2 z-20 mt-auto flex justify-center px-2 pt-6 md:bottom-4">
       <div
         key={nudges}
         role="status"
         className={cn(
-          "pointer-events-auto flex w-full max-w-3xl flex-wrap items-center gap-3 rounded-sm border px-4 py-3 shadow-soft",
-          nudged
-            ? "animate-[nudge_300ms] border-danger bg-danger text-accent-ink"
-            : "border-line bg-ink text-bg",
+          "pointer-events-auto flex w-full max-w-3xl flex-col gap-2 rounded-lg border bg-raised p-3 text-ink shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:px-4",
+          nudged ? "animate-[nudge_300ms] border-danger" : "border-line-2",
         )}
       >
-        <p className="flex-1 text-sm font-semibold">
+        <p
+          className={cn(
+            "flex-1 text-center text-sm font-medium sm:text-left",
+            (nudged || error !== undefined) && "text-danger",
+          )}
+        >
           {error ?? t(nudged ? "unsaved.nudge" : "unsaved.notice")}
         </p>
-        <Button
-          variant="ghost"
-          className="text-inherit underline"
-          onClick={onReset}
-          disabled={saving}
-        >
-          {t("unsaved.reset")}
-        </Button>
-        <Button onClick={onSave} disabled={saving || blocked}>
-          {t(saving ? "unsaved.saving" : "unsaved.save")}
-        </Button>
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2 sm:flex">
+          <Button variant="ghost" onClick={onReset} disabled={saving}>
+            {t("unsaved.reset")}
+          </Button>
+          <Button onClick={onSave} disabled={saving || blocked}>
+            {t(saving ? "unsaved.saving" : "unsaved.save")}
+          </Button>
+        </div>
       </div>
     </div>
   );
