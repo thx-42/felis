@@ -218,10 +218,9 @@ export function ThreadView({
   threadId: string;
 }) {
   const { t } = useTranslation("rooms");
-  const sidebar = useSidebar(workspaceId);
+  const { data } = useSidebar(workspaceId);
   const dms = useDms();
   const agents = useAgents();
-  const data = sidebar.data;
   const room = roomOf(data, threadId);
   const thread = room?.threads.find((entry) => entry.id === threadId);
   const dm = dms.data?.dms.find((entry) =>
@@ -236,13 +235,13 @@ export function ThreadView({
   const temporary = Boolean(thread?.temporary ?? dmThread?.temporary);
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
+  const people = participants(room, present, dm?.agentId);
   const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
   const summary = useSummaryOf(workspaceId, channelId, threadId);
 
-  if (loaded && room === undefined && dm === undefined) {
+  if (loaded && room === undefined && dm === undefined)
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
-  }
 
   const back = <BackLink workspaceId={workspaceId} dm={dm !== undefined} />;
   return (
@@ -258,7 +257,7 @@ export function ThreadView({
           full={full === true}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
-          {...participants(room, present, dm?.agentId)}
+          {...people}
           rights={roomRights(room)}
           temporary={temporary}
           workspaceId={workspaceId}
@@ -275,6 +274,7 @@ export function ThreadView({
               workspaceId={workspaceId}
               threadId={threadId}
               channelId={channelId}
+              agent={dm ? people.responder : undefined}
               members={room === undefined ? undefined : present}
               sessions={!temporary && room?.mayWrite !== false}
             />

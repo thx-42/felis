@@ -14,14 +14,13 @@ export function SessionActions({
   workspaceId,
   threadId,
   writes,
-  onMembers,
+  extra,
 }: {
   workspaceId: string;
   threadId: string;
   /** Opening a session or summing this one up: not where one only reads. */
   writes: boolean;
-  /** Shows who is in the room, from the phone's menu. */
-  onMembers?: (() => void) | undefined;
+  extra: MenuEntry[];
 }) {
   const { t } = useTranslation("chat");
   const summarize = useSummarize(workspaceId, threadId);
@@ -30,14 +29,12 @@ export function SessionActions({
     mutationFn: async () => enter((await newThread(threadId)).id),
   });
   const failure = summarize.error ?? fresh.error;
-  if (!writes && onMembers === undefined) return null;
+  if (!writes && extra.length === 0) return null;
   const summarizeLabel = summarize.isPending
     ? t("sessions.summarizing")
     : t("sessions.summarize");
   const entries: MenuEntry[] = [
-    ...(onMembers === undefined
-      ? []
-      : [{ label: t("conversation.members"), onSelect: onMembers }]),
+    ...extra,
     ...(writes
       ? [
           {

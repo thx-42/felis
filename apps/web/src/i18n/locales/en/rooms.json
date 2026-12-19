@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "Actions for {{name}}",
+    "editAgent": "Edit agent",
     "dm": "Direct message",
     "screen": "Show its screen",
     "profile": "View profile",

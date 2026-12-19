@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "{{name}} 的操作",
+    "editAgent": "编辑智能体",
     "dm": "私信",
     "screen": "查看其屏幕",
     "profile": "查看资料",

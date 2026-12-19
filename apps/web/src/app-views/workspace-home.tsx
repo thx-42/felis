@@ -71,7 +71,7 @@ export function WorkspaceHome({ workspaceId }: { workspaceId: string }) {
         />
         <span className="flex-1" />
         {/* Above the tab bar, whatever the length of the list. */}
-        <div className="sticky bottom-[calc(3.5rem+env(safe-area-inset-bottom))] bg-bg">
+        <div className="sticky bottom-[var(--dock-clearance)] bg-bg">
           <div className="flex justify-center pt-1">
             <NightlyMark />
           </div>

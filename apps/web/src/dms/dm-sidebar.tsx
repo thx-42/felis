@@ -3,7 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
-import { RightClickMenu } from "../app-views/menu.tsx";
+import { ButtonMenu, RightClickMenu } from "../app-views/menu.tsx";
 import { setMuted } from "../app-views/room-api.ts";
 import { AgentCat } from "../avatar/cat-avatar.tsx";
 import { useNewAgent } from "../birth/new-agent.tsx";
@@ -69,12 +69,23 @@ function Row({
   tourAnchor: boolean;
 }) {
   const { agent, dm } = entry;
-  const { t } = useTranslation("dms");
+  const { t } = useTranslation(["dms", "rooms"]);
   const queryClient = useQueryClient();
   const { error, sendDm } = useDmSender(agent.workspaceId, () => undefined);
   const main = dm?.threads[0];
   const target = main && dm ? latestSession(dm.threads, main.id) : undefined;
   const active = dm?.threads.some((thread) => thread.id === threadId) ?? false;
+  const entries = dm
+    ? [
+        {
+          label: t(dm.muted ? "unmute" : "mute"),
+          onSelect: () =>
+            void setMuted(dm.channelId, !dm.muted).then(() =>
+              queryClient.invalidateQueries({ queryKey: ["dms"] }),
+            ),
+        },
+      ]
+    : [];
   const face = (
     <Face
       preview={main?.preview}
@@ -95,34 +106,38 @@ function Row({
           {face}
         </button>
       ) : (
-        <RightClickMenu
-          entries={[
-            {
-              label: t(dm.muted ? "unmute" : "mute"),
-              onSelect: () =>
-                void setMuted(dm.channelId, !dm.muted).then(() =>
-                  queryClient.invalidateQueries({ queryKey: ["dms"] }),
-                ),
-            },
-          ]}
-        >
-          <Link
-            to="/w/$workspaceId/t/$threadId"
-            params={{
-              workspaceId: dm.workspaceId,
-              threadId: target ?? main.id,
-            }}
-            data-tour={tourAnchor ? "dm" : undefined}
-            aria-current={active ? "page" : undefined}
-            className={cn(rowClass, active && "on", dm.muted && "opacity-60")}
-          >
-            {face}
-            {dm.muted ? (
-              <span aria-hidden>🔕</span>
-            ) : (
-              <UnreadBadge count={dm.unread} />
-            )}
-          </Link>
+        <RightClickMenu entries={entries}>
+          <div className="flex items-center">
+            <Link
+              to="/w/$workspaceId/t/$threadId"
+              params={{
+                workspaceId: dm.workspaceId,
+                threadId: target ?? main.id,
+              }}
+              data-tour={tourAnchor ? "dm" : undefined}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                rowClass,
+                "min-w-0 flex-1",
+                active && "on",
+                dm.muted && "opacity-60",
+              )}
+            >
+              {face}
+              {dm.muted ? (
+                <span aria-hidden>🔕</span>
+              ) : (
+                <UnreadBadge count={dm.unread} />
+              )}
+            </Link>
+            <ButtonMenu
+              entries={entries}
+              label={t("rooms:memberRow.actions", { name: agent.name })}
+              className="icon-btn size-[var(--touch)] flex-none md:pointer-fine:hidden"
+            >
+              ⋯
+            </ButtonMenu>
+          </div>
         </RightClickMenu>
       )}
       {error === undefined ? null : (

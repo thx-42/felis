@@ -252,17 +252,30 @@ export async function worksOnAPhone(world: World): Promise<void> {
       await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
       if (label === "Messages") {
-        await fingerSized(page, "Minou");
         if (process.env.FELIS_SHOTS)
           process.stdout.write(
             `Mobile messages visible: ${Math.round(performance.now() - start)} ms\n`,
           );
       }
       await shot(page, `13-phone-${label}`);
+      if (label === "Messages") await phoneProfile(page);
     }
   } finally {
     await context.close();
   }
+}
+
+async function phoneProfile(page: Page) {
+  await tapThread(page, "Minou");
+  const more = page.getByRole("button", { name: "Actions de la conversation" });
+  await more.tap();
+  await page.getByRole("menuitem", { name: "Voir le profil" }).tap();
+  const profile = page.getByRole("dialog", { name: /Profil de Minou/ });
+  await profile.getByRole("button", { name: "Fermer", exact: true }).tap();
+  await more.tap();
+  await page.getByRole("menuitem", { name: "Modifier l’agent" }).tap();
+  await page.waitForURL(/\/agents\//);
+  await page.goto(new URL("/messages", page.url()).href);
 }
 
 async function captureDraft(page: Page) {

@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
@@ -57,6 +57,9 @@ function MeIcon() {
   );
 }
 
+const tabClass =
+  "relative flex h-14 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium text-ink-2 transition-colors hover:bg-hover aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent";
+
 const TABS: readonly {
   to: "/" | "/messages" | "/settings";
   label: "rooms" | "messages" | "me";
@@ -74,6 +77,7 @@ export function TabBar({
   messagesUnread?: number;
   workspaceId?: string | undefined;
 }) {
+  const pathname = useLocation({ select: (location) => location.pathname });
   const own = useSpace()?.id;
   const target = workspaceId ?? own;
 
@@ -81,7 +85,7 @@ export function TabBar({
   return (
     <nav
       aria-label={t("tabs.label")}
-      className="grid auto-cols-fr grid-flow-col border-t border-line bg-panel"
+      className="grid auto-cols-fr grid-flow-col rounded-full border border-line-2 bg-surface/90 p-1 shadow-[0_6px_24px_rgba(0,0,0,0.18)] backdrop-blur-xl"
     >
       {TABS.map((tab) => (
         <Fragment key={tab.to}>
@@ -89,7 +93,7 @@ export function TabBar({
             <Link
               to="/w/$workspaceId/tasks"
               params={{ workspaceId: target }}
-              className="relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-3 aria-[current=page]:text-ink"
+              className={tabClass}
             >
               <Glyph name="tasks" className="size-6" />
               {t("rooms:spaces.tasks")}
@@ -101,11 +105,13 @@ export function TabBar({
           ) : null}
           <Link
             to={tab.to}
-            className="relative flex h-14 flex-col items-center justify-center gap-1 text-[11px] font-medium text-ink-3 transition-colors hover:text-ink"
-            activeProps={{
-              className: "text-ink",
-              "aria-current": "page",
-            }}
+            className={tabClass}
+            activeOptions={{ exact: tab.to === "/" }}
+            aria-current={
+              tab.to === "/" && pathname === `/w/${workspaceId}`
+                ? "page"
+                : undefined
+            }
           >
             {tab.icon}
             {tab.to === "/messages" ? (

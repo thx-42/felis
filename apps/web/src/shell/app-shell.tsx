@@ -47,8 +47,7 @@ export function AppShell({
         <div
           className={cn(
             "flex min-h-0 flex-1 flex-col overflow-y-auto",
-            tabBar !== undefined &&
-              "pb-[calc(3.5rem+env(safe-area-inset-bottom))] md:pb-0",
+            tabBar !== undefined && "pb-[var(--dock-clearance)] md:pb-0",
           )}
         >
           {main}
@@ -63,7 +62,7 @@ export function AppShell({
         )}
       </div>
       {tabBar === undefined ? null : (
-        <div className="fixed inset-x-0 bottom-0 z-10 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="fixed inset-x-3 bottom-[var(--dock-bottom)] z-10 mx-auto max-w-[390px] md:hidden">
           {tabBar}
         </div>
       )}

@@ -14,7 +14,7 @@ import { WorkingIcon } from "./working-icon.tsx";
 export const linkClass =
   "flex min-h-[var(--touch)] min-w-0 items-center gap-2 rounded-sm px-1 py-2 text-sm font-medium text-ink-2 no-underline hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-8 md:gap-2 md:px-2.5 md:py-0";
 export const dotsClass =
-  "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+  "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:pointer-fine:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
 
 function RoomName({
   workspaceId,
@@ -128,7 +128,7 @@ export function RoomRow({
               name: room.name ?? t("unnamed"),
             })}
             entries={entries}
-            className={`${dotsClass} max-md:not-focus-visible:sr-only`}
+            className={dotsClass}
           >
             ⋯
           </ButtonMenu>

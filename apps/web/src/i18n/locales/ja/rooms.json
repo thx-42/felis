@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "{{name}} の操作",
+    "editAgent": "エージェントを編集",
     "dm": "ダイレクトメッセージ",
     "screen": "画面を表示",
     "profile": "プロフィールを表示",

@@ -8,6 +8,8 @@
 
 /* Aliases keep the Tailwind theme keys from shadowing the source tokens in tokens.css. */
 :root {
+  --dock-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  --dock-clearance: calc(var(--dock-bottom) + 4.75rem);
   --token-text-xs: var(--text-xs);
   --token-text-sm: var(--text-sm);
   --token-text-md: var(--text-md);

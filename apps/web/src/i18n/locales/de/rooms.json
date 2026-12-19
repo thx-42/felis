@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "Aktionen für {{name}}",
+    "editAgent": "Agent bearbeiten",
     "dm": "Direktnachricht",
     "screen": "Bildschirm anzeigen",
     "profile": "Profil ansehen",

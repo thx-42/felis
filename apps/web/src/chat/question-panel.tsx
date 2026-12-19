@@ -163,7 +163,7 @@ export function QuestionPanel({
         {onSkip === undefined ? null : (
           <>
             <ButtonMenu
-              label={t("sessions.more")}
+              label={t("question.label")}
               className="icon-btn size-[var(--touch)] flex-none text-ink-3 md:hidden"
               entries={[
                 { label: t("composer.skip"), onSelect: () => void onSkip() },
