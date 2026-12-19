@@ -140,7 +140,7 @@ export function MessageFrame({
     return (
       <article
         id={anchor}
-        className="group relative ml-12 min-w-0 md:pr-8"
+        className="group relative ml-14 min-w-0 md:pr-8"
         title={title}
       >
         {body}
@@ -154,7 +154,14 @@ export function MessageFrame({
       title={title}
     >
       {profile.onOpen === undefined ? (
-        <MemberAvatar member={member} size={36} writing={writing} mood={mood} />
+        <div className="self-start">
+          <MemberAvatar
+            member={member}
+            size={44}
+            writing={writing}
+            mood={mood}
+          />
+        </div>
       ) : (
         <button
           type="button"
@@ -166,7 +173,7 @@ export function MessageFrame({
         >
           <MemberAvatar
             member={member}
-            size={36}
+            size={44}
             writing={writing}
             mood={mood}
           />
