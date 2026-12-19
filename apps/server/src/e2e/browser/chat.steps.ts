@@ -262,9 +262,7 @@ export async function answersFromToday({ page, fake }: World) {
     await today.waitForURL("**/w/*/today");
     const option = today.getByRole("radio", { name: "Train direct" });
     await option.waitFor();
-    await today.evaluate(
-      "document.fonts.ready.then(()=>document.activeViewTransition?.finished)",
-    );
+    await today.evaluate("document.fonts.ready");
     await today
       .getByText(
         "J’ai comparé les trajets depuis l’aéroport et retenu le train direct.",

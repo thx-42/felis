@@ -195,38 +195,3 @@ kbd {
   font: 500 11px / 1.6 var(--font-code);
   white-space: nowrap;
 }
-
-/* From a workspace to another (place-transition.ts): the page slides into place
-   and the ring slides along the rail to the tile just opened. */
-::view-transition {
-  /* The page stays clickable during the slide. */
-  pointer-events: none;
-}
-::view-transition-group(*),
-::view-transition-old(*),
-::view-transition-new(*) {
-  animation-duration: 150ms;
-  animation-timing-function: var(--ease);
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) {
-    animation: none;
-    visibility: hidden;
-  }
-  ::view-transition-new(root) {
-    animation: enter-place 150ms var(--ease);
-  }
-}
-@keyframes enter-place {
-  from {
-    transform: translateX(16px);
-  }
-}

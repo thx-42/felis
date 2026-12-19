@@ -59,7 +59,6 @@ import {
   messagesRoute,
   todayRoute,
 } from "./shell/list-routes.tsx";
-import { placeTransition } from "./shell/place-transition.ts";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
@@ -287,7 +286,6 @@ const routeTree = rootRoute.addChildren([
 
 export const router = createRouter({
   routeTree,
-  defaultViewTransition: placeTransition(queryClient),
   defaultErrorComponent: RouteErrorScreen,
   defaultNotFoundComponent: NotFoundScreen,
 });
