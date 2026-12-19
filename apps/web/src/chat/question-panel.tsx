@@ -6,6 +6,7 @@ import type {
 } from "@felis/shared";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { ButtonMenu } from "../app-views/menu.tsx";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
@@ -160,16 +161,28 @@ export function QuestionPanel({
       <div className="flex items-start gap-3">
         <h2 className="mr-auto text-md font-semibold">{card.question}</h2>
         {onSkip === undefined ? null : (
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={t("composer.skip")}
-            title={t("composer.skipTitle")}
-            onClick={() => void onSkip()}
-          >
-            {t("question.skip")}
-          </Button>
+          <>
+            <ButtonMenu
+              label={t("sessions.more")}
+              className="icon-btn size-[var(--touch)] flex-none text-ink-3 md:hidden"
+              entries={[
+                { label: t("composer.skip"), onSelect: () => void onSkip() },
+              ]}
+            >
+              <span aria-hidden="true">⋯</span>
+            </ButtonMenu>
+            <Button
+              className="max-md:hidden"
+              type="button"
+              variant="ghost"
+              size="sm"
+              aria-label={t("composer.skip")}
+              title={t("composer.skipTitle")}
+              onClick={() => void onSkip()}
+            >
+              {t("question.skip")}
+            </Button>
+          </>
         )}
       </div>
       {card.options.length === 0 ? null : (
