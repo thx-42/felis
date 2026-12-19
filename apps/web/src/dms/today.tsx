@@ -23,6 +23,7 @@ function Updates({
   entries: News;
   history?: boolean;
 }) {
+  const { i18n } = useTranslation();
   return entries.map((item) => (
     <Link
       className={row}
@@ -43,7 +44,7 @@ function Updates({
         </p>
       </div>
       <time className="num text-xs text-ink-3" dateTime={item.at}>
-        {new Date(item.at).toLocaleString([], {
+        {new Date(item.at).toLocaleString(i18n.language, {
           ...(history && { day: "numeric", month: "short" }),
           hour: "2-digit",
           minute: "2-digit",
@@ -227,7 +228,7 @@ function AgentWork({ groups }: { groups: Map<string, News> }) {
                   </span>
                 </span>
                 <time className="num text-xs text-ink-3" dateTime={item.at}>
-                  {new Date(item.at).toLocaleTimeString([], {
+                  {new Date(item.at).toLocaleTimeString(i18n.language, {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}

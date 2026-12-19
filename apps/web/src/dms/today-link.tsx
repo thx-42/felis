@@ -1,13 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { usePanel } from "../panel/queries.ts";
+import { useNeedsBySpace } from "../panel/needs-badge.tsx";
 import { TodayIcon } from "../workflows/space-icon.tsx";
 
 export function TodayLink({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["dms", "panel"]);
-  const needs =
-    usePanel().data?.needs.filter((need) => need.workspaceId === workspaceId)
-      .length ?? 0;
+  const needs = useNeedsBySpace()[workspaceId] ?? 0;
   return (
     <Link
       to="/w/$workspaceId/today"
