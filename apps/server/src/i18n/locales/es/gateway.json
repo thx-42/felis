@@ -19,12 +19,12 @@
     "alreadyLinked": "Esta cuenta ya está vinculada a un miembro de este workspace."
   },
   "commands": {
-    "newCreated": "✨ Nueva conversación con {{agent}}\nModelo: {{model}}\n\nAbrir en felis\n{{url}}",
+    "newCreated": "✨ Nueva sesión {{number}} con {{agent}}\nModelo: {{model}}\nRazonamiento: {{effort}}",
     "stopped": "⏹️ He detenido la respuesta en curso.",
     "nothingRunning": "No hay ninguna respuesta en curso en este hilo.",
-    "agentSwitched": "🐾 {{agent}} responderá a tu próximo mensaje.\nModelo: {{model}}",
+    "agentSwitched": "🐾 {{agent}} responderá a tu próximo mensaje.\nModelo: {{model}}\nRazonamiento: {{effort}}",
     "agentNotFound": "No encuentro ningún agente llamado «{{handle}}» en este workspace. Usa /agent con un identificador válido.",
-    "status": "📍 {{agent}} · {{state}}\nModelo: {{model}}\n\nAbrir en felis\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModelo: {{model}}\nRazonamiento: {{effort}}",
     "state": {
       "idle": "listo para responder",
       "running": "respondiendo",
@@ -61,7 +61,15 @@
     "sessionNumber": "Número de sesión",
     "sessionList": "🗂 Sesiones · ✅ activa\nEnvía /resume 2 para retomar la sesión 2.",
     "sessionMissing": "Sesión no encontrada. Envía /sessions y luego /resume seguido del número.",
-    "resumed": "↩️ Sesión {{number}} · {{title}}"
+    "resumed": "↩️ Sesión {{number}} · {{title}}",
+    "effort": {
+      "default": "predeterminado",
+      "auto": "automático",
+      "low": "bajo",
+      "medium": "medio",
+      "high": "alto",
+      "xhigh": "muy alto"
+    }
   },
   "approval": {
     "prompt": "El agente pide tu aprobación:\n{{summary}}",
@@ -74,7 +82,6 @@
   },
   "links": {
     "artifactCreated": "{{title}} — abrir en felis: {{url}}",
-    "openInFelis": "Abrir en felis: {{url}}",
     "handoverRedirect": "Tomar el control del ordenador no está disponible desde esta mensajería: abre la conversación en felis para hacerlo en el ordenador del agente: {{url}}",
     "vaultRedirect": "Desbloquear la caja fuerte no está disponible desde esta mensajería: abre felis para desbloquearla: {{url}}"
   },

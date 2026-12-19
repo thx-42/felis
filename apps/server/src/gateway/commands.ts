@@ -29,7 +29,6 @@ export type GatewayCommandDeps = {
   db: Database;
   runs: GatewayRuns;
   limitsOf: ReturnType<typeof createLimitsReader>;
-  origin: string;
   logger: Logger;
 };
 
@@ -63,17 +62,28 @@ async function responder(
         ),
       )
       .get();
-  if (!row) return { agent: unavailable, model: activeModel || unavailable };
-  if (activeModel) return { agent: row.handle, model: activeModel };
+  const fallback = {
+    agent: row ? row.handle : unavailable,
+    model: activeModel || unavailable,
+    effort: unavailable,
+  };
+  if (!row) return fallback;
   try {
     const { header } = await readAgentFile(row.filePath);
-    return { agent: row.handle, model: header.model };
+    return {
+      agent: row.handle,
+      model: activeModel || header.model,
+      effort: translate(
+        locale,
+        `gateway:commands.effort.${header.effort ?? "default"}`,
+      ),
+    };
   } catch {
     deps.logger.warn(
       { memberId },
       "Cannot read agent configuration for Gateway command",
     );
-    return { agent: row.handle, model: unavailable };
+    return fallback;
   }
 }
 
@@ -189,7 +199,6 @@ async function statusReply(
     )
     .orderBy(desc(run.id))
     .get();
-  const url = `${deps.origin}/w/${connection.workspaceId}/t/${chat.threadId}`;
   const state =
     current?.status === "running" || current?.status === "waiting"
       ? current.status
@@ -202,7 +211,6 @@ async function statusReply(
       current?.model,
     )),
     state: translate(locale, `gateway:commands.state.${state}`),
-    url,
   });
 }
 
@@ -219,14 +227,14 @@ export async function executeCommand(
     case "resume":
       return resumeSession(db, input, command.number);
     case "new": {
-      const threadId = newConversation(db, input);
+      const number = newConversation(db, input);
       return translate(locale, "gateway:commands.newCreated", {
         ...(await responder(
           deps,
           input,
           input.chat.overrideAgentMemberId ?? input.connection.agentMemberId,
         )),
-        url: `${deps.origin}/w/${input.connection.workspaceId}/t/${threadId}`,
+        number,
       });
     }
     case "stop":

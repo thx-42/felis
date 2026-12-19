@@ -13,7 +13,6 @@ import {
   lastSent,
   send,
   startedChat,
-  testOrigin,
 } from "../testing.ts";
 
 async function commandScene() {
@@ -32,6 +31,7 @@ async function commandScene() {
           name: handle,
           provider: "deepseek",
           model: handle === "moka" ? "deepseek-chat" : "deepseek-reasoner",
+          effort: handle === "nox" ? "high" : undefined,
           description: "",
           appearance: { hue: 240, pattern: "solid" },
         },
@@ -96,13 +96,12 @@ export async function commandsInfoCase(): Promise<void> {
   await send(s, connection.id, { bodyText: "/agent" });
   expect(lastSent(s)).toBe(fr("gateway:commands.agentUsage"));
   await send(s, connection.id, { bodyText: "/status" });
-  const url = `${testOrigin}/w/${s.ids.ws}/t/${chat.threadId}`;
   expect(lastSent(s)).toBe(
     fr("gateway:commands.status", {
       agent: "moka",
       model: "deepseek-chat",
+      effort: fr("gateway:commands.effort.default"),
       state: fr("gateway:commands.state.idle"),
-      url,
     }),
   );
   await send(s, connection.id, { bodyText: "/agent nox" });
@@ -110,6 +109,7 @@ export async function commandsInfoCase(): Promise<void> {
     fr("gateway:commands.agentSwitched", {
       agent: "nox",
       model: "deepseek-reasoner",
+      effort: fr("gateway:commands.effort.high"),
     }),
   );
   const switched = s.db
@@ -144,22 +144,23 @@ export async function commandsThreadCase(): Promise<void> {
     .get();
   expect(moved?.threadId).not.toBe(chat.threadId);
   if (!moved) throw new Error("chat missing");
-  const url = `${testOrigin}/w/${s.ids.ws}/t/${moved.threadId}`;
   expect(lastSent(s)).toBe(
     fr("gateway:commands.newCreated", {
+      number: 2,
       agent: "nox",
       model: "deepseek-reasoner",
-      url,
+      effort: fr("gateway:commands.effort.high"),
     }),
   );
+  expect(lastSent(s)).not.toMatch(/https?:|{{/);
   addRun(s, { id: "r-stop", threadId: moved.threadId });
   await send(s, connection.id, { bodyText: "/status@felis" });
   expect(lastSent(s)).toBe(
     fr("gateway:commands.status", {
       agent: "moka",
       model: "m",
+      effort: fr("gateway:commands.effort.default"),
       state: fr("gateway:commands.state.waiting"),
-      url,
     }),
   );
   await send(s, connection.id, { bodyText: "/stop" });

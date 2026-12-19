@@ -19,12 +19,12 @@
     "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace."
   },
   "commands": {
-    "newCreated": "✨ Nouvelle conversation avec {{agent}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
+    "newCreated": "✨ Nouvelle session {{number}} avec {{agent}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
     "stopped": "⏹️ J’ai arrêté la réponse en cours.",
     "nothingRunning": "Aucune réponse en cours dans ce fil.",
-    "agentSwitched": "🐾 {{agent}} répondra à ton prochain message.\nModèle : {{model}}",
+    "agentSwitched": "🐾 {{agent}} répondra à ton prochain message.\nModèle : {{model}}\nRaisonnement : {{effort}}",
     "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans ce workspace. Utilise /agent avec un identifiant valide.",
-    "status": "📍 {{agent}} · {{state}}\nModèle : {{model}}\n\nOuvrir dans felis\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
     "state": {
       "idle": "prêt à répondre",
       "running": "en train de répondre",
@@ -61,7 +61,15 @@
     "sessionNumber": "Numéro de session",
     "sessionList": "🗂 Sessions · ✅ active\nEnvoie /resume 2 pour reprendre la session 2.",
     "sessionMissing": "Session introuvable. Envoie /sessions puis /resume suivi du numéro.",
-    "resumed": "↩️ Session {{number}} · {{title}}"
+    "resumed": "↩️ Session {{number}} · {{title}}",
+    "effort": {
+      "default": "par défaut",
+      "auto": "automatique",
+      "low": "faible",
+      "medium": "moyen",
+      "high": "élevé",
+      "xhigh": "très élevé"
+    }
   },
   "approval": {
     "prompt": "L’agent demande ton accord :\n{{summary}}",
@@ -74,7 +82,6 @@
   },
   "links": {
     "artifactCreated": "{{title}} — à ouvrir dans felis : {{url}}",
-    "openInFelis": "Ouvrir dans felis : {{url}}",
     "handoverRedirect": "La prise en main n’est pas disponible depuis cette messagerie : ouvre la conversation dans felis pour la faire sur l’ordinateur de l’agent : {{url}}",
     "vaultRedirect": "Le déverrouillage du coffre n’est pas disponible depuis cette messagerie : ouvre felis pour le déverrouiller : {{url}}"
   },

@@ -26,6 +26,7 @@ export { notifyMember } from "./notify.ts";
 export { onTurn } from "./turn.ts";
 
 export type GatewayDispatchDeps = GatewayCommandDeps & {
+  origin: string;
   dataDir: string;
   adapterFor(connectionId: string): GatewayAdapter | undefined;
   progress: ProgressState;

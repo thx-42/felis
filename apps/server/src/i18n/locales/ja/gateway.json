@@ -19,12 +19,12 @@
     "alreadyLinked": "このアカウントはすでにこのワークスペースのメンバーに連携されています。"
   },
   "commands": {
-    "newCreated": "✨ {{agent}} との新しい会話\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
+    "newCreated": "✨ {{agent}} との新しいセッション {{number}}\nモデル：{{model}}\n推論レベル：{{effort}}",
     "stopped": "⏹️ 進行中の応答を停止しました。",
     "nothingRunning": "このスレッドで進行中の応答はありません。",
-    "agentSwitched": "🐾 次のメッセージには {{agent}} が応答します。\nモデル：{{model}}",
+    "agentSwitched": "🐾 次のメッセージには {{agent}} が応答します。\nモデル：{{model}}\n推論レベル：{{effort}}",
     "agentNotFound": "このワークスペースに「{{handle}}」というエージェントは見つかりません。有効なハンドルで /agent を使ってください。",
-    "status": "📍 {{agent}} · {{state}}\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nモデル：{{model}}\n推論レベル：{{effort}}",
     "state": {
       "idle": "待機中",
       "running": "応答中",
@@ -61,7 +61,15 @@
     "sessionNumber": "セッション番号",
     "sessionList": "🗂 セッション · ✅ 使用中\nセッション2を再開するには /resume 2 を送信してください。",
     "sessionMissing": "セッションがありません。/sessions を送信し、/resume に番号を付けてください。",
-    "resumed": "↩️ セッション {{number}} · {{title}}"
+    "resumed": "↩️ セッション {{number}} · {{title}}",
+    "effort": {
+      "default": "既定",
+      "auto": "自動",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "非常に高い"
+    }
   },
   "approval": {
     "prompt": "エージェントが承認を求めています：\n{{summary}}",
@@ -74,7 +82,6 @@
   },
   "links": {
     "artifactCreated": "{{title}} — felis で開く：{{url}}",
-    "openInFelis": "felis で開く：{{url}}",
     "handoverRedirect": "このメッセージサービスからはコンピューターの操作を引き継げません。エージェントのコンピューターで行うには felis で会話を開いてください：{{url}}",
     "vaultRedirect": "このメッセージサービスからは金庫を解錠できません。解錠するには felis を開いてください：{{url}}"
   },

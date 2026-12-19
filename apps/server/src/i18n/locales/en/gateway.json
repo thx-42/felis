@@ -19,12 +19,12 @@
     "alreadyLinked": "This account is already linked to a member of this workspace."
   },
   "commands": {
-    "newCreated": "✨ New conversation with {{agent}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
+    "newCreated": "✨ New session {{number}} with {{agent}}\nModel: {{model}}\nReasoning: {{effort}}",
     "stopped": "⏹️ I stopped the current reply.",
     "nothingRunning": "No reply in progress in this thread.",
-    "agentSwitched": "🐾 {{agent}} will answer your next message.\nModel: {{model}}",
+    "agentSwitched": "🐾 {{agent}} will answer your next message.\nModel: {{model}}\nReasoning: {{effort}}",
     "agentNotFound": "I cannot find an agent named “{{handle}}” in this workspace. Use /agent with a valid handle.",
-    "status": "📍 {{agent}} · {{state}}\nModel: {{model}}\n\nOpen in felis\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModel: {{model}}\nReasoning: {{effort}}",
     "state": {
       "idle": "ready",
       "running": "responding",
@@ -61,7 +61,15 @@
     "sessionNumber": "Session number",
     "sessionList": "🗂 Sessions · ✅ active\nSend /resume 2 to resume session 2.",
     "sessionMissing": "Session not found. Send /sessions, then /resume followed by the number.",
-    "resumed": "↩️ Session {{number}} · {{title}}"
+    "resumed": "↩️ Session {{number}} · {{title}}",
+    "effort": {
+      "default": "default",
+      "auto": "automatic",
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "very high"
+    }
   },
   "approval": {
     "prompt": "The agent asks for your approval:\n{{summary}}",
@@ -74,7 +82,6 @@
   },
   "links": {
     "artifactCreated": "{{title}} — open in felis: {{url}}",
-    "openInFelis": "Open in felis: {{url}}",
     "handoverRedirect": "Taking over the computer is not available from this messaging app: open the conversation in felis to do it on the agent's computer: {{url}}",
     "vaultRedirect": "Unlocking the vault is not available from this messaging app: open felis to unlock it: {{url}}"
   },

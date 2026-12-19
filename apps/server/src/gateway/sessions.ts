@@ -61,7 +61,7 @@ function activate(db: Database, input: GatewayCommandInput, threadId: string) {
 export function newConversation(
   db: Database,
   input: GatewayCommandInput,
-): string {
+): number {
   return db.transaction((tx) => {
     const number = (sessions(tx, input).at(-1)?.number ?? 0) + 1;
     const threadId = insertThread(tx, {
@@ -75,7 +75,7 @@ export function newConversation(
       .values({ chatId: input.chat.id, threadId, number })
       .run();
     activate(tx, input, threadId);
-    return threadId;
+    return number;
   });
 }
 

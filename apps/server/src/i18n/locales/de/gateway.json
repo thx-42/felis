@@ -19,12 +19,12 @@
     "alreadyLinked": "Dieses Konto ist bereits mit einem Mitglied dieses Workspace verknüpft."
   },
   "commands": {
-    "newCreated": "✨ Neue Unterhaltung mit {{agent}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
+    "newCreated": "✨ Neue Sitzung {{number}} mit {{agent}}\nModell: {{model}}\nDenkaufwand: {{effort}}",
     "stopped": "⏹️ Ich habe die laufende Antwort gestoppt.",
     "nothingRunning": "In dieser Unterhaltung läuft keine Antwort.",
-    "agentSwitched": "🐾 {{agent}} antwortet auf deine nächste Nachricht.\nModell: {{model}}",
+    "agentSwitched": "🐾 {{agent}} antwortet auf deine nächste Nachricht.\nModell: {{model}}\nDenkaufwand: {{effort}}",
     "agentNotFound": "Ich finde keinen Agenten namens „{{handle}}“ in diesem Workspace. Nutze /agent mit einem gültigen Handle.",
-    "status": "📍 {{agent}} · {{state}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\nModell: {{model}}\nDenkaufwand: {{effort}}",
     "state": {
       "idle": "bereit",
       "running": "antwortet",
@@ -61,7 +61,15 @@
     "sessionNumber": "Sitzungsnummer",
     "sessionList": "🗂 Sitzungen · ✅ aktiv\nMit /resume 2 setzt du Sitzung 2 fort.",
     "sessionMissing": "Sitzung nicht gefunden. Sende /sessions und dann /resume mit der Nummer.",
-    "resumed": "↩️ Sitzung {{number}} · {{title}}"
+    "resumed": "↩️ Sitzung {{number}} · {{title}}",
+    "effort": {
+      "default": "Standard",
+      "auto": "automatisch",
+      "low": "gering",
+      "medium": "mittel",
+      "high": "hoch",
+      "xhigh": "sehr hoch"
+    }
   },
   "approval": {
     "prompt": "Der Agent bittet um deine Zustimmung:\n{{summary}}",
@@ -74,7 +82,6 @@
   },
   "links": {
     "artifactCreated": "{{title}} — in felis öffnen: {{url}}",
-    "openInFelis": "In felis öffnen: {{url}}",
     "handoverRedirect": "Die Übernahme des Computers ist aus diesem Messaging-Dienst nicht verfügbar: öffne die Unterhaltung in felis, um sie auf dem Computer des Agenten zu übernehmen: {{url}}",
     "vaultRedirect": "Das Entsperren des Tresors ist aus diesem Messaging-Dienst nicht verfügbar: öffne felis, um ihn zu entsperren: {{url}}"
   },

@@ -19,12 +19,12 @@
     "alreadyLinked": "此账号已关联到该工作区的一名成员。"
   },
   "commands": {
-    "newCreated": "✨ 与 {{agent}} 的新对话\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
+    "newCreated": "✨ 与 {{agent}} 的新会话 {{number}}\n模型：{{model}}\n推理强度：{{effort}}",
     "stopped": "⏹️ 我已停止当前回复。",
     "nothingRunning": "此对话中没有正在进行的回复。",
-    "agentSwitched": "🐾 下一条消息将由 {{agent}} 回复。\n模型：{{model}}",
+    "agentSwitched": "🐾 下一条消息将由 {{agent}} 回复。\n模型：{{model}}\n推理强度：{{effort}}",
     "agentNotFound": "在此工作区中找不到名为“{{handle}}”的智能体。请用 /agent 加上有效的标识。",
-    "status": "📍 {{agent}} · {{state}}\n模型：{{model}}\n\n在 felis 中打开\n{{url}}",
+    "status": "📍 {{agent}} · {{state}}\n模型：{{model}}\n推理强度：{{effort}}",
     "state": {
       "idle": "就绪",
       "running": "正在回复",
@@ -61,7 +61,15 @@
     "sessionNumber": "会话编号",
     "sessionList": "🗂 会话 · ✅ 当前\n发送 /resume 2 恢复会话 2。",
     "sessionMissing": "找不到会话。请发送 /sessions，再发送 /resume 加编号。",
-    "resumed": "↩️ 会话 {{number}} · {{title}}"
+    "resumed": "↩️ 会话 {{number}} · {{title}}",
+    "effort": {
+      "default": "默认",
+      "auto": "自动",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "极高"
+    }
   },
   "approval": {
     "prompt": "智能体请求你的批准：\n{{summary}}",
@@ -74,7 +82,6 @@
   },
   "links": {
     "artifactCreated": "{{title}} — 在 felis 中打开：{{url}}",
-    "openInFelis": "在 felis 中打开：{{url}}",
     "handoverRedirect": "无法从此消息平台接管电脑：请在 felis 中打开对话，在智能体的电脑上操作：{{url}}",
     "vaultRedirect": "无法从此消息平台解锁保险库：请打开 felis 解锁：{{url}}"
   },
