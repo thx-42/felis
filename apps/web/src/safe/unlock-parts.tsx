@@ -25,7 +25,7 @@ export function Steps({ step }: { step: 1 | 2 }) {
 
 export function LockIcon() {
   return (
-    <span className="grid size-24 flex-none place-items-center rounded-xl border border-accent/20 bg-accent/10 text-accent">
+    <span className="glow grid size-24 flex-none place-items-center rounded-xl border-accent/35 bg-surface bg-radial-[120%_90%_at_50%_0%] from-accent/40 via-accent/15 via-45% to-bg text-accent shadow-xl shadow-accent/25 inset-shadow-[0_1px_0_var(--accent)]">
       <svg
         width="44"
         height="44"
