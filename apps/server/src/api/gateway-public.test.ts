@@ -1,6 +1,7 @@
 import {
   type GatewayConnection,
   gatewayConnectionSchema,
+  gatewayOverviewSchema,
   gatewayPairingSchema,
   imessageBridgeOutboxItemSchema,
 } from "@felis/shared";
@@ -211,4 +212,32 @@ test("a Mac lists only its own iMessage connections", async () => {
     server.app.request("/gateway/imessage", { headers: { authorization } });
   expect((await list("Bearer nope")).status).toBe(401);
   expect(await (await list(`Bearer ${token}`)).json()).toEqual([connection.id]);
+});
+
+test("the Mac reports missing Full Disk Access on its connection", async () => {
+  const { ws, connection } = await bridgeConnections();
+  const report = (diskAccess: boolean) =>
+    server.app.request(`/gateway/imessage/${connection.id}/status`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ diskAccess }),
+    });
+  const read = async () =>
+    gatewayOverviewSchema
+      .parse(
+        await (
+          await server.browser.get(`/api/workspaces/${ws}/gateway`)
+        ).json(),
+      )
+      .connections.find((row) => row.id === connection.id);
+  expect((await report(false)).status).toBe(200);
+  expect(await read()).toMatchObject({
+    status: "error",
+    lastError: "gateway:errors.imessageDiskAccess",
+  });
+  await report(true);
+  expect(await read()).toMatchObject({ status: "connected", lastError: null });
 });

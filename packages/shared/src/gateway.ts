@@ -244,6 +244,15 @@ export const imessageBridgeAckSchema = z.strictObject({
 });
 export type ImessageBridgeAck = z.infer<typeof imessageBridgeAckSchema>;
 
+/** Whether the Mac bridge can read the Messages database (Full Disk Access). */
+export const imessageBridgeStatusSchema = z.strictObject({
+  diskAccess: z.boolean(),
+});
+export type ImessageBridgeStatus = z.infer<typeof imessageBridgeStatusSchema>;
+
+/** Stored as the connection's error, translated by the settings page. */
+export const IMESSAGE_DISK_ACCESS_ERROR = "gateway:errors.imessageDiskAccess";
+
 export const INLINE_FILE_PREFIX = "data:application/octet-stream;base64,";
 
 /** Keeps only a plain filename: no directory, controls or reserved characters. */

@@ -324,5 +324,9 @@
     "done": "できました。{{agent}} が {{network}} であなたを認識しました。",
     "fallbackBot": "ボット",
     "fallbackNumber": "この番号"
+  },
+  "errors": {
+    "imessageDiskAccess": "felis はこの Mac のメッセージを読み取れません",
+    "imessageDiskAccessHint": "リンクした Mac で「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」を開き、felis をオンにしてからアプリを再起動してください。その間に届いたメッセージは後で届きます。"
   }
 }

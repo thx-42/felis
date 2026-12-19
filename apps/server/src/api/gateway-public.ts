@@ -3,6 +3,7 @@ import {
   type ImessageBridgeIncoming,
   imessageBridgeAckSchema,
   imessageBridgeIncomingSchema,
+  imessageBridgeStatusSchema,
 } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
 import { type Context, Hono } from "hono";
@@ -10,6 +11,7 @@ import { bodyLimit } from "hono/body-limit";
 import type { Database } from "../db/database.ts";
 import { gatewayConnection, machine } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { imessageStatus } from "../gateway/imessage.ts";
 import type { GatewayService } from "../gateway/types.ts";
 import { maxWebhookBytes } from "./hooks.ts";
 import { jsonBody } from "./validate.ts";
@@ -151,6 +153,18 @@ export function gatewayPublicRoutes(deps: GatewayPublicDeps) {
     )
     .get("/gateway/imessage/:id/outbox", (context) =>
       context.json(deps.gateway.pollImessageOutbox(connectionId(context))),
+    )
+    .post(
+      "/gateway/imessage/:id/status",
+      jsonBody(imessageBridgeStatusSchema),
+      (context) => {
+        imessageStatus(
+          deps.db,
+          connectionId(context),
+          context.req.valid("json"),
+        );
+        return context.json({ ok: true });
+      },
     )
     .post(
       "/gateway/imessage/:id/ack",

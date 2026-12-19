@@ -1,12 +1,14 @@
 import {
+  IMESSAGE_DISK_ACCESS_ERROR,
   type ImessageBridgeAck,
   type ImessageBridgeOutboxItem,
+  type ImessageBridgeStatus,
   imessageBridgeAckSchema,
   imessageBridgeIncomingSchema,
 } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { gatewayOutbox } from "../db/schema.ts";
+import { gatewayConnection, gatewayOutbox } from "../db/schema.ts";
 import type { GatewayInboundMessage } from "./types.ts";
 
 /** Turns a Mac bridge payload into the common inbound message shape. */
@@ -70,5 +72,25 @@ export function imessageAck(
         eq(gatewayOutbox.connectionId, connectionId),
       ),
     )
+    .run();
+}
+
+/** The Mac says whether it can read Messages: shown on the connection. */
+export function imessageStatus(
+  db: Database,
+  connectionId: string,
+  input: ImessageBridgeStatus,
+): void {
+  db.update(gatewayConnection)
+    .set(
+      input.diskAccess
+        ? { status: "connected", lastError: null, updatedAt: new Date() }
+        : {
+            status: "error",
+            lastError: IMESSAGE_DISK_ACCESS_ERROR,
+            updatedAt: new Date(),
+          },
+    )
+    .where(eq(gatewayConnection.id, connectionId))
     .run();
 }

@@ -237,3 +237,28 @@ test("runs a tick: posts incoming, sends outbox and acknowledges both results", 
     error: "Messages is not responding",
   });
 });
+
+test("tells the instance once when Full Disk Access is missing, then when it is back", async () => {
+  const requests: RecordedRequest[] = [];
+  let denied = true;
+  const loop = createImessageBridgeLoop({
+    origin: "https://felis.test",
+    connectionId: "conn-1",
+    machineToken: "tok-123",
+    readRows: async () => {
+      if (denied) throw new Error("Error: authorization denied");
+      return [];
+    },
+    fetch: recordingFetch(requests, []),
+  });
+  await loop.run();
+  await loop.run();
+  denied = false;
+  await loop.run();
+  await loop.run();
+  const statuses = requests.filter((r) => r.url.endsWith("/status"));
+  expect(statuses.map((r) => r.body)).toEqual([
+    { diskAccess: false },
+    { diskAccess: true },
+  ]);
+});

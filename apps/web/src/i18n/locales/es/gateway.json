@@ -324,5 +324,9 @@
     "done": "Hecho. {{agent}} te reconoce en {{network}}.",
     "fallbackBot": "tu bot",
     "fallbackNumber": "este número"
+  },
+  "errors": {
+    "imessageDiskAccess": "felis no puede leer Mensajes en este Mac",
+    "imessageDiskAccessHint": "En el Mac vinculado, abre Ajustes del Sistema › Privacidad y seguridad › Acceso total al disco, activa felis y reinicia la app. Los mensajes recibidos mientras tanto llegarán después."
   }
 }

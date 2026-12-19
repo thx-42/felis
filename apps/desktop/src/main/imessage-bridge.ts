@@ -138,6 +138,8 @@ type LoopState = {
   dbPath: string;
   since: number;
   onCursor: (rowId: number) => void;
+  /** Last Full Disk Access state told to the instance. */
+  diskAccess: boolean | undefined;
   timer: ReturnType<typeof setInterval> | undefined;
   running: boolean;
 };
@@ -150,7 +152,7 @@ function ensureOk(response: Response, path: string): void {
 
 async function postBridge(
   state: LoopState,
-  path: "incoming" | "ack",
+  path: "incoming" | "ack" | "status",
   body: unknown,
 ): Promise<void> {
   const response = await state.doFetch(state.url(path), {
@@ -202,12 +204,28 @@ async function tickBridge(state: LoopState): Promise<void> {
   for (const item of outbox) await deliverOutbox(state, item);
 }
 
+/** macOS refuses chat.db to an app without Full Disk Access. */
+const deniedDiskAccess = (error: unknown) =>
+  error instanceof Error && /authorization denied/i.test(error.message);
+
+async function reportDiskAccess(state: LoopState, diskAccess: boolean) {
+  if (state.diskAccess === diskAccess) return;
+  await postBridge(state, "status", { diskAccess });
+  state.diskAccess = diskAccess;
+}
+
 async function runBridge(state: LoopState): Promise<void> {
   if (state.running) return;
   state.running = true;
-  await tickBridge(state).catch((error: unknown) => {
-    logger.warn({ err: error }, "iMessage bridge tick failed");
-  });
+  await tickBridge(state)
+    .then(() => reportDiskAccess(state, true))
+    .catch(async (error: unknown) => {
+      if (deniedDiskAccess(error)) await reportDiskAccess(state, false);
+      else logger.warn({ err: error }, "iMessage bridge tick failed");
+    })
+    .catch((error: unknown) => {
+      logger.warn({ err: error }, "iMessage bridge status failed");
+    });
   state.running = false;
 }
 
@@ -238,6 +256,7 @@ export function createImessageBridgeLoop(config: {
     dbPath: config.dbPath ?? chatDbPath(),
     since: config.sinceRowId ?? 0,
     onCursor: config.onCursor ?? (() => {}),
+    diskAccess: undefined,
     timer: undefined,
     running: false,
   };
@@ -255,5 +274,7 @@ export function createImessageBridgeLoop(config: {
       state.timer = undefined;
     },
     tick: () => tickBridge(state),
+    /** One tick that also reports Full Disk Access, as the timer runs it. */
+    run: () => runBridge(state),
   };
 }

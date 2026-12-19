@@ -25,7 +25,14 @@ import { DetailPanels } from "./detail-panels.tsx";
 import { WhoCanTalk } from "./detail-people.tsx";
 import { ProgressFields } from "./detail-progress.tsx";
 import { glyphs } from "./glyphs.ts";
-import { agentsOf, humansOf, ownerNameOf, statusLabel } from "./helpers.ts";
+import {
+  agentsOf,
+  humansOf,
+  lastErrorText,
+  needsDiskAccess,
+  ownerNameOf,
+  statusLabel,
+} from "./helpers.ts";
 import { NetworkBadge } from "./network-badge.tsx";
 
 function DownBanner({
@@ -36,18 +43,25 @@ function DownBanner({
   onReconnect: () => void;
 }) {
   const { t } = useTranslation("gateway");
+  const diskAccess = needsDiskAccess(connection);
   return (
     <div className="flex flex-wrap items-center gap-3.5 rounded-2xl border border-warn/40 bg-warn/5 px-4 py-3.5">
       <LineIcon d={glyphs.warn} className="size-5 flex-none text-warn" />
       <span className="flex min-w-[200px] flex-1 flex-col">
         <strong className="font-semibold">
-          {connection.lastError ?? t("detail.downTitle")}
+          {lastErrorText(connection) ?? t("detail.downTitle")}
         </strong>
-        <span className="text-[13px] text-ink-2">{t("detail.downHint")}</span>
+        <span className="text-[13px] text-ink-2">
+          {diskAccess
+            ? t("errors.imessageDiskAccessHint")
+            : t("detail.downHint")}
+        </span>
       </span>
-      <Button size="sm" variant="secondary" onClick={onReconnect}>
-        {t("status.reconnect")}
-      </Button>
+      {diskAccess ? null : (
+        <Button size="sm" variant="secondary" onClick={onReconnect}>
+          {t("status.reconnect")}
+        </Button>
+      )}
     </div>
   );
 }

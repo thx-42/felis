@@ -324,5 +324,9 @@
     "done": "All set. {{agent}} recognises you on {{network}}.",
     "fallbackBot": "your bot",
     "fallbackNumber": "this number"
+  },
+  "errors": {
+    "imessageDiskAccess": "felis can't read Messages on this Mac",
+    "imessageDiskAccessHint": "On the linked Mac, open System Settings › Privacy & Security › Full Disk Access, turn on felis, then restart the app. Messages received meanwhile will come through afterwards."
   }
 }

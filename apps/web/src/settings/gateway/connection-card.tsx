@@ -14,6 +14,7 @@ import {
   agentNameOf,
   connectionAria,
   connectionSubtitle,
+  lastErrorText,
   linkOf,
   networkName,
   ownerNameOf,
@@ -77,7 +78,7 @@ function ErrorLine({
     <>
       <i aria-hidden="true" className={cn("dot", statusDot.error)} />
       <span className={cn("min-w-0 flex-1 truncate", className)}>
-        {connection.lastError ?? t("status.error")}
+        {lastErrorText(connection) ?? t("status.error")}
       </span>
     </>
   );

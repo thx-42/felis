@@ -4,6 +4,7 @@ import {
   type GatewayNetwork,
   type GatewayOverview,
   type GatewayStatus,
+  IMESSAGE_DISK_ACCESS_ERROR,
   type ImessageMode,
   type SidebarMember,
   type WhatsAppMode,
@@ -61,6 +62,17 @@ export const statusDot: Record<GatewayStatus, string> = {
   beta_pending: "warn",
   disconnected: "off",
 };
+
+/** The Mac bridge cannot read Messages: Full Disk Access is missing. */
+export const needsDiskAccess = (connection: GatewayConnection) =>
+  connection.lastError === IMESSAGE_DISK_ACCESS_ERROR;
+
+/** The connection's last error, translated when the server stored a key. */
+export function lastErrorText(connection: GatewayConnection): string | null {
+  return needsDiskAccess(connection)
+    ? i18n.t("gateway:errors.imessageDiskAccess")
+    : connection.lastError;
+}
 
 export function statusLabel(status: GatewayStatus): string {
   return i18n.t(`gateway:status.${status}`);
