@@ -17,6 +17,7 @@ import { Link } from "@tanstack/react-router";
 import { type CSSProperties, type MouseEvent, useRef, useState } from "react";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { cn } from "../lib/cn.ts";
+import { NeedsBadge } from "../panel/needs-badge.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 import type { RailWorkspace, WorkspaceOpener } from "./rail.tsx";
 import { moveId, orderByIds, useWorkspaceOrder } from "./workspace-order.ts";
@@ -50,6 +51,7 @@ type TileProps = {
   workspace: RailWorkspace;
   active: boolean;
   unread: number;
+  needs: number;
   opener: WorkspaceOpener | undefined;
   tourAnchor: boolean;
 };
@@ -59,6 +61,7 @@ function WorkspaceTile({
   workspace,
   active,
   unread,
+  needs,
   opener,
   tourAnchor,
 }: TileProps) {
@@ -118,6 +121,9 @@ function WorkspaceTile({
         <span className="absolute -right-0.5 -top-0.5">
           <UnreadBadge count={unread} />
         </span>
+        <span className="absolute bottom-0 right-0">
+          <NeedsBadge count={needs} />
+        </span>
       </Link>
       <span
         aria-hidden="true"
@@ -137,11 +143,13 @@ export function RailWorkspaces({
   workspaces,
   activeWorkspaceId,
   unreadByWorkspace,
+  needsByWorkspace,
   opener,
 }: {
   workspaces: readonly RailWorkspace[];
   activeWorkspaceId: string | undefined;
   unreadByWorkspace: Readonly<Record<string, number>>;
+  needsByWorkspace: Readonly<Record<string, number>>;
   opener: WorkspaceOpener | undefined;
 }) {
   // A click still opens a workspace: a drag starts past a few pixels.
@@ -180,6 +188,7 @@ export function RailWorkspaces({
             workspace={workspace}
             active={workspace.id === activeWorkspaceId}
             unread={unreadByWorkspace[workspace.id] ?? 0}
+            needs={needsByWorkspace[workspace.id] ?? 0}
             opener={opener}
             tourAnchor={index === 0}
           />

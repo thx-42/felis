@@ -6,6 +6,7 @@ import { cn } from "../lib/cn.ts";
 import { icons } from "../manage/icons.ts";
 import { usePeople } from "../manage/queries.ts";
 import { sectionsFor } from "../manage/workspace-sections.ts";
+import { NeedsBadge, useNeedsBySpace } from "../panel/needs-badge.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 
@@ -47,9 +48,11 @@ function Badge({ workspace }: { workspace: Workspace }) {
 function WorkspaceItem({
   workspace,
   active,
+  needs,
 }: {
   workspace: Workspace;
   active: boolean;
+  needs: number;
 }) {
   return (
     <DropdownMenu.Item asChild>
@@ -60,6 +63,7 @@ function WorkspaceItem({
         className={cn(itemClass, active ? "bg-hover text-ink" : "text-ink-2")}
       >
         <span className="min-w-0 flex-1 truncate">{workspace.name}</span>
+        <NeedsBadge count={needs} />
         {active ? (
           <LineIcon
             d="M5 12.5l4.5 4.5L19 7.5"
@@ -101,7 +105,14 @@ export function WorkspaceMenu({
   const canSettings =
     people !== undefined && sectionsFor(people.book, people.self).length > 0;
   const current = workspaces.find((workspace) => workspace.id === workspaceId);
+  const needs = useNeedsBySpace();
   if (current === undefined) return null;
+  // On the closed chooser: what waits in the spaces not on screen.
+  const elsewhere = workspaces.reduce(
+    (total, entry) =>
+      entry.id === workspaceId ? total : total + (needs[entry.id] ?? 0),
+    0,
+  );
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
@@ -112,6 +123,7 @@ export function WorkspaceMenu({
         <span className="min-w-0 truncate text-[17px] font-semibold text-ink">
           {current.name}
         </span>
+        <NeedsBadge count={elsewhere} />
         <ChevronDown />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
@@ -125,6 +137,7 @@ export function WorkspaceMenu({
               key={workspace.id}
               workspace={workspace}
               active={workspace.id === workspaceId}
+              needs={needs[workspace.id] ?? 0}
             />
           ))}
           {canSettings ? (

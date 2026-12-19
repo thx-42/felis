@@ -6,6 +6,7 @@ import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
 import { icons } from "../manage/icons.ts";
+import { NeedsBadge } from "../panel/needs-badge.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
 import {
   RailWorkspaces,
@@ -32,7 +33,14 @@ export type WorkspaceOpener = {
 const messagesIcon =
   "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z";
 
-function MessagesLink({ current }: { current: boolean }) {
+function MessagesLink({
+  current,
+  needs,
+}: {
+  current: boolean;
+  /** Waiting in one's own space, which this column opens. */
+  needs: number;
+}) {
   const { t } = useTranslation("shell");
   const label = t("rail.messages");
   return (
@@ -49,6 +57,9 @@ function MessagesLink({ current }: { current: boolean }) {
       )}
     >
       <LineIcon d={messagesIcon} />
+      <span className="absolute -bottom-1 -right-1">
+        <NeedsBadge count={needs} />
+      </span>
     </Link>
   );
 }
@@ -59,6 +70,8 @@ export function Rail({
   inMessages = false,
   unreadByWorkspace = {},
   unreadAgents = [],
+  needsByWorkspace = {},
+  ownNeeds = 0,
   opener,
   update,
   account,
@@ -69,6 +82,8 @@ export function Rail({
   inMessages?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
+  needsByWorkspace?: Readonly<Record<string, number>>;
+  ownNeeds?: number;
   /** Without it, a tile is a plain link. */
   opener?: WorkspaceOpener;
   /** The version to install, where no sidebar shows it. */
@@ -82,7 +97,7 @@ export function Rail({
       aria-label={t("rail.workspaces")}
       className="flex h-full w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-(--sidebar) py-3"
     >
-      <MessagesLink current={inMessages} />
+      <MessagesLink current={inMessages} needs={ownNeeds} />
       <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
       <UnreadStack entries={unreadAgents} />
       {unreadAgents.length === 0 ? null : (
@@ -92,6 +107,7 @@ export function Rail({
         workspaces={workspaces}
         activeWorkspaceId={activeWorkspaceId}
         unreadByWorkspace={unreadByWorkspace}
+        needsByWorkspace={needsByWorkspace}
         opener={opener}
       />
       <AddWorkspace

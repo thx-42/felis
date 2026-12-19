@@ -3,6 +3,7 @@ import { Fragment, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { GoalsWaiting } from "../goals/goals-waiting.tsx";
+import { NeedsBadge } from "../panel/needs-badge.tsx";
 import { useSpace } from "../space/queries.ts";
 import { Glyph } from "./glyphs.tsx";
 
@@ -72,9 +73,12 @@ const TABS: readonly {
 
 export function TabBar({
   messagesUnread = 0,
+  ownNeeds = 0,
   workspaceId,
 }: {
   messagesUnread?: number;
+  /** Waiting in one's own space, reached through the messages. */
+  ownNeeds?: number;
   workspaceId?: string | undefined;
 }) {
   const pathname = useLocation({ select: (location) => location.pathname });
@@ -117,6 +121,11 @@ export function TabBar({
             {tab.to === "/messages" ? (
               <span className="absolute right-2 top-1">
                 <UnreadBadge count={messagesUnread} />
+              </span>
+            ) : null}
+            {tab.to === "/messages" ? (
+              <span className="absolute left-2 top-1">
+                <NeedsBadge count={ownNeeds} />
               </span>
             ) : null}
             {t(`tabs.${tab.label}`)}
