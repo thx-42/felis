@@ -10,6 +10,8 @@ import { SpacePins } from "./space-pins.tsx";
 
 export type { SpaceKey } from "./space-icon.tsx";
 
+const vaultSpace = { key: "safe", to: "/w/$workspaceId/safe" } as const;
+
 /** Private and shared spaces first, in the same order; workspace tools follow. */
 export const spaces = [
   { key: "tasks", to: "/w/$workspaceId/tasks" },
@@ -19,12 +21,10 @@ export const spaces = [
   { key: "org", to: "/w/$workspaceId/org" },
   { key: "code", to: "/w/$workspaceId/code" },
   { key: "artifacts", to: "/w/$workspaceId/artifacts" },
+  vaultSpace,
 ] as const satisfies readonly { key: SpaceKey; to: string }[];
 
-/** The vault lives in the library; kept here when the library is hidden. */
-const vaultSpace = { key: "safe", to: "/w/$workspaceId/safe" } as const;
-
-type SpaceEntry = (typeof spaces)[number] | typeof vaultSpace;
+type SpaceEntry = (typeof spaces)[number];
 
 /** The spaces shown: the offered ones not hidden, plus the vault fallback. */
 export function visibleSpaces(
@@ -35,7 +35,12 @@ export function visibleSpaces(
   const shown = offered.filter((space) => !hidden.includes(space.key));
   const hideLibrary = hidden.includes("library");
   const offersLibrary = only === undefined || only.includes("library");
-  return hideLibrary && offersLibrary ? [...shown, vaultSpace] : shown;
+  return hideLibrary &&
+    offersLibrary &&
+    only !== undefined &&
+    !only.includes("safe")
+    ? [...shown, vaultSpace]
+    : shown;
 }
 
 /** The phone home's four tiles; every other space stays in « Plus ». */
@@ -167,12 +172,7 @@ function SpaceGrid({
         </div>
       ) : null}
       <nav aria-label={heading} className="grid grid-cols-2 gap-x-0.5 gap-y-px">
-        {withToday && (
-          <TodayLink
-            workspaceId={workspaceId}
-            compact={visible.length % 2 === 1}
-          />
-        )}
+        {withToday && <TodayLink workspaceId={workspaceId} />}
         {visible.map((space) => (
           <GridLink
             key={space.key}
