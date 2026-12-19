@@ -11,14 +11,15 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Ou réponds avec tes mots…",
+    "explain": "Expliquer mon refus",
     "refusalPlaceholder": "Ou explique pourquoi tu refuses…",
     "send": "Envoyer",
     "uploading": "Envoi du fichier…",
     "steerHint": {
-      "now": "Ton message orientera l’agent dès sa prochaine étape ·",
-      "later": "Ton message sera lu à la fin de sa tâche ·"
+      "now": "Message lu à la prochaine étape ·",
+      "later": "Message lu en fin de tâche ·"
     },
-    "steerSettings": "Changer dans Paramètres",
+    "steerSettings": "Modifier",
     "attach": "Joindre un fichier",
     "attachTitle": "Joindre un fichier (20 Mo max)",
     "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",
@@ -130,12 +131,13 @@
     "screen": "est en train d’utiliser son écran"
   },
   "approval": {
+    "anyway": "Autoriser quand même",
     "label": "Demande d’approbation",
     "ask": {
       "bash": "{{name}} demande à lancer une commande",
       "read_file": "{{name}} demande à lire un fichier",
       "write_file": "{{name}} demande à écrire un fichier",
-      "mcp": "{{name}} demande à utiliser un outil",
+      "mcp": "{{name}} demande à utiliser {{tool}}",
       "edit_file": "{{name}} demande à modifier un fichier",
       "python": "{{name}} demande à exécuter du Python",
       "lsp": "{{name}} demande à analyser du code",
@@ -153,16 +155,20 @@
     "deny": "Refuser",
     "alwaysTool": "Toujours autoriser cet outil",
     "serverAsks": "Le service demande aussi ta confirmation :",
+    "parameters": "Voir les paramètres",
     "guardDoubts": "Le garde a un doute :"
   },
   "conversation": {
     "readOnly": "Tu peux lire ce salon, pas y écrire.",
     "actionFailed": "L’action a échoué. Vérifie ta connexion puis réessaie.",
+    "responder": "{{name}} te répond ici",
     "composerLabel": "Écrire à {{title}}",
     "agentFallback": "L’agent",
     "loading": "Chargement des messages…",
     "retry": "Réessayer",
-    "messagesLabel": "Messages de {{title}}"
+    "messagesLabel": "Messages de {{title}}",
+    "members": "Membres",
+    "closeMembers": "Fermer les membres"
   },
   "markdown": {
     "imageFallback": "Image",
@@ -295,7 +301,7 @@
     "new": "Une nouvelle session ; son nom peut suivre",
     "temp": "Un fil temporaire, effacé quand tu le quittes",
     "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
-    "goal": "Un goal : l’agent y travaille jusqu’à ce qu’il soit atteint",
+    "goal": "Un objectif : l’agent y travaille jusqu’à ce qu’il soit atteint",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)",
     "devtools": "Analyser cette conversation : contexte, outils, requêtes",
@@ -322,6 +328,7 @@
     "cancel": "Ne plus répondre",
     "cancelTitle": "Ne plus répondre (Échap)",
     "jump": "Aller au message de {{name}}",
+    "quote": "en réponse à {{name}} · « {{text}} »",
     "gone": "Message d’origine supprimé"
   },
   "pending": {

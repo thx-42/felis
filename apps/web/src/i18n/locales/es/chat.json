@@ -11,14 +11,15 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "O responde con tus propias palabras…",
+    "explain": "Explicar mi rechazo",
     "refusalPlaceholder": "O explica por qué te niegas…",
     "send": "Enviar",
     "uploading": "Subiendo el archivo…",
     "steerHint": {
-      "now": "Tu mensaje guiará al agente en su siguiente paso ·",
-      "later": "Tu mensaje se leerá cuando termine su tarea ·"
+      "now": "Se leerá en el siguiente paso ·",
+      "later": "Se leerá al terminar la tarea ·"
     },
-    "steerSettings": "Cambiar en Ajustes",
+    "steerSettings": "Cambiar",
     "attach": "Adjuntar un archivo",
     "attachTitle": "Adjuntar un archivo (20 MB máx.)",
     "skipHint": "Hay una pregunta esperando. Pulsa Escape para omitirla: el agente lo sabrá.",
@@ -130,12 +131,13 @@
     "waiting_many": "{{names}} están esperando tu respuesta"
   },
   "approval": {
+    "anyway": "Permitir de todos modos",
     "label": "Solicitud de aprobación",
     "ask": {
       "bash": "{{name}} pide ejecutar un comando",
       "read_file": "{{name}} pide leer un archivo",
       "write_file": "{{name}} pide escribir un archivo",
-      "mcp": "{{name}} pide usar una herramienta",
+      "mcp": "{{name}} pide usar {{tool}}",
       "edit_file": "{{name}} pide editar un archivo",
       "python": "{{name}} pide ejecutar Python",
       "lsp": "{{name}} pide analizar código",
@@ -153,16 +155,20 @@
     "deny": "Denegar",
     "alwaysTool": "Permitir siempre esta herramienta",
     "serverAsks": "El servicio también te pide que confirmes:",
+    "parameters": "Ver parámetros",
     "guardDoubts": "El guardián tiene una duda:"
   },
   "conversation": {
     "readOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "actionFailed": "La acción falló. Comprueba tu conexión e inténtalo de nuevo.",
+    "responder": "{{name}} te responde aquí",
     "composerLabel": "Escribe a {{title}}",
     "agentFallback": "El agente",
     "loading": "Cargando mensajes…",
     "retry": "Inténtalo de nuevo",
-    "messagesLabel": "Mensajes de {{title}}"
+    "messagesLabel": "Mensajes de {{title}}",
+    "members": "Miembros",
+    "closeMembers": "Cerrar miembros"
   },
   "markdown": {
     "imageFallback": "Imagen",
@@ -323,6 +329,7 @@
     "cancel": "Dejar de responder",
     "cancelTitle": "Dejar de responder (Esc)",
     "jump": "Ir al mensaje de {{name}}",
+    "quote": "en respuesta a {{name}} · «{{text}}»",
     "gone": "Mensaje original eliminado"
   },
   "pending": {

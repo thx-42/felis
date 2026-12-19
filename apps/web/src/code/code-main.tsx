@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ProjectsPage } from "../projects/projects-page.tsx";
 import { NewSession } from "./new-session.tsx";
 import { ProjectChat } from "./project-chat.tsx";
@@ -11,10 +12,14 @@ export function CodeMain({
   workspaceId,
   target,
   nav,
+  tools,
+  onFold,
 }: {
   workspaceId: string;
   target: Target | undefined;
   nav: CodeNav;
+  tools?: ReactNode | undefined;
+  onFold?: (() => void) | undefined;
 }) {
   if (target === undefined) return <ProjectsPage workspaceId={workspaceId} />;
   if (target.view === "overview") {
@@ -24,16 +29,19 @@ export function CodeMain({
         workspaceId={workspaceId}
         project={target.project}
         nav={nav}
+        tools={tools}
+        onFold={onFold}
       />
     );
   }
   if (target.view === "new") {
     return (
       <NewSession
-        key={`${target.project.id}:${target.cardId ?? ""}`}
+        key={`${target.project.id}:${target.cardId ?? target.starter ?? ""}`}
         workspaceId={workspaceId}
         project={target.project}
         cardId={target.cardId}
+        starter={target.starter}
         onCreated={nav.onOpen}
       />
     );

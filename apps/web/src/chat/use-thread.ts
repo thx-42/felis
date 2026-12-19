@@ -143,7 +143,7 @@ function useQuestion(threadId: string) {
   };
 }
 
-function useThreadActions(threadId: string) {
+export function useThreadActions(threadId: string) {
   const queryClient = useQueryClient();
 
   async function post(

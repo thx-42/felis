@@ -11,6 +11,7 @@
 
   /* Ground: near-black, layered greys. */
   --bg: light-dark(#f6f6f7, #0b0b0d);
+  --sidebar: light-dark(#e7e7eb, #08080a);
   --panel: light-dark(#eeeef0, #111113);
   --surface: light-dark(#ffffff, #161618);
   --raised: light-dark(#f2f2f4, #1d1d20);

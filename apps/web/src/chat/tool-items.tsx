@@ -11,18 +11,13 @@ import { ToolLine } from "./tool-line.tsx";
 
 export type ThreadItem = {
   at: string;
+  /** When it was written, for the items whose `at` only says where they sort. */
+  time?: string;
   key: string;
-  /** The turn it belongs to; a human's message has none. */
-  runId: string | null;
   /** Who it is from, as a member id. */
   author: string | undefined;
-  /** A line of one tool call. */
-  line?: boolean;
-  /**
-   * `continued` when the same turn is just above, `afterLine` when what is
-   * just above is one of its tool lines.
-   */
-  render: (continued: boolean, afterLine: boolean) => ReactNode;
+  /** `continued` when the same author is just above. */
+  render: (continued: boolean) => ReactNode;
 };
 
 /** One tool call of a turn, as a line under its agent. */
@@ -37,16 +32,13 @@ function toolItem(
   return {
     at: call.startedAt,
     key: `tool-${call.id}`,
-    runId: call.runId,
     author: run?.agentMemberId,
-    line: true,
-    render: (continued, afterLine) => (
+    render: (continued) => (
       <MessageFrame
         member={member}
         run={run}
         at={call.startedAt}
         continued={continued}
-        tight={afterLine}
       >
         {artifactPublishTools.includes(call.toolName) ? (
           <ArtifactCallCard call={call} />

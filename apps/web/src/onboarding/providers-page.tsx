@@ -21,12 +21,14 @@ function ProviderChooser({
   choice,
   onChoice,
   onOpen,
+  onAdded,
 }: {
   workspaceId: string;
   providers: Provider[];
   choice: Choice;
   onChoice: (choice: Choice) => void;
   onOpen: (providerId: string) => void;
+  onAdded: () => void;
 }) {
   const own = providers.filter((entry) => !entry.lent);
   const subscription = (preset: Choice) =>
@@ -56,15 +58,10 @@ function ProviderChooser({
           key={choice}
           workspaceId={workspaceId}
           preset={choice}
-          onAdded={onOpen}
+          onAdded={onAdded}
+          submitVariant="secondary"
         />
       )}
-      <ConfiguredProviders
-        workspaceId={workspaceId}
-        providers={own}
-        onOpen={onOpen}
-      />
-      <LentAccounts workspaceId={workspaceId} />
     </>
   );
 }
@@ -76,6 +73,64 @@ function useReady(providers: Provider[]): boolean {
   return (
     providers.some((entry) => entry.preset !== "chatgpt") ||
     status.data?.state === "connected"
+  );
+}
+
+function BackToProviders({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <Button variant="ghost" size="sm" className="self-start" onClick={onClick}>
+      <span aria-hidden="true">←</span>
+      {t("providers.back")}
+    </Button>
+  );
+}
+
+function ProviderList({
+  workspaceId,
+  providers,
+  onOpen,
+}: {
+  workspaceId: string;
+  providers: Provider[];
+  onOpen: (providerId: string) => void;
+}) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <>
+      <p className="t2 text-sm">{t("providers.linkedHint")}</p>
+      <ConfiguredProviders
+        workspaceId={workspaceId}
+        providers={providers}
+        onOpen={onOpen}
+      />
+    </>
+  );
+}
+
+function AddAnother({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="-mt-1 self-start"
+      onClick={onClick}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      {t("providers.addAnother")}
+    </Button>
   );
 }
 
@@ -92,32 +147,45 @@ function ProviderSetup({
   const providers = useProviders(workspaceId);
   const [choice, setChoice] = useState<Choice>("opencode-go");
   const existing = providers.data ?? [];
+  const own = existing.filter((entry) => !entry.lent);
   const [openId, setOpenId] = useState<string>();
+  const [adding, setAdding] = useState(false);
   const open = existing.find((entry) => entry.id === openId);
   const ready = useReady(existing);
+  const showingList = open === undefined && own.length > 0 && !adding;
+  const backTo = () => {
+    setOpenId(undefined);
+    setAdding(false);
+  };
+  const openDetail = (providerId: string) => {
+    setOpenId(providerId);
+    setAdding(false);
+  };
 
   return (
     <OnboardingLayout step={step} title={t("providers.titleOwned")} wide>
-      {open === undefined ? (
-        <ProviderChooser
+      {open !== undefined ? (
+        <>
+          <BackToProviders onClick={backTo} />
+          <ConfiguredProviders workspaceId={workspaceId} providers={[open]} />
+        </>
+      ) : showingList ? (
+        <ProviderList
           workspaceId={workspaceId}
-          providers={existing}
-          choice={choice}
-          onChoice={setChoice}
-          onOpen={setOpenId}
+          providers={own}
+          onOpen={openDetail}
         />
       ) : (
         <>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-start"
-            onClick={() => setOpenId(undefined)}
-          >
-            <span aria-hidden="true">←</span>
-            {t("providers.back")}
-          </Button>
-          <ConfiguredProviders workspaceId={workspaceId} providers={[open]} />
+          {own.length > 0 ? <BackToProviders onClick={backTo} /> : null}
+          <ProviderChooser
+            workspaceId={workspaceId}
+            providers={existing}
+            choice={choice}
+            onChoice={setChoice}
+            onOpen={openDetail}
+            onAdded={backTo}
+          />
         </>
       )}
       {providers.isError ? (
@@ -125,27 +193,16 @@ function ProviderSetup({
           {t("providers.loadFailed")}
         </p>
       ) : null}
+      {open === undefined ? <LentAccounts workspaceId={workspaceId} /> : null}
+      {showingList ? <AddAnother onClick={() => setAdding(true)} /> : null}
       <Button
-        variant="secondary"
-        size="sm"
-        className="self-end"
+        variant="accent"
+        size="lg"
+        className="w-full"
         disabled={!ready}
         onClick={onContinue}
       >
         {t("providers.continue")}
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
       </Button>
     </OnboardingLayout>
   );

@@ -84,7 +84,9 @@
   },
   "power": {
     "start": "Allumer",
-    "stop": "Éteindre"
+    "stop": "Éteindre",
+    "offTitle": "Le projet dort",
+    "offText": "Allume-le pour voir le processeur, la mémoire et le disque en direct. Une nouvelle session l’allume aussi."
   },
   "menu": {
     "label": "Actions du projet",
@@ -455,6 +457,24 @@
       "upload": "Image ou fichier…",
       "recent": "Modifiés récemment",
       "remove": "Retirer {{name}}"
+    },
+    "sessions": {
+      "title": "Sessions",
+      "empty": "aucune pour l’instant"
+    },
+    "starters": {
+      "bug": {
+        "title": "Corriger un bug",
+        "text": "Décris-le, l’agent cherche et teste"
+      },
+      "feature": {
+        "title": "Ajouter une fonctionnalité",
+        "text": "Avec une branche et une PR"
+      },
+      "explore": {
+        "title": "Explorer le code",
+        "text": "Comprendre avant de toucher"
+      }
     }
   },
   "newHint": "Dépôt Git ou dossier vide",
@@ -534,6 +554,7 @@
     "removed": "Retirées",
     "crew": "Qui travaille",
     "sessions": "Sessions",
-    "sessionsOpen": "En cours"
+    "sessionsOpen": "En cours",
+    "emptyLine": "L’activité (messages, lignes, tours, jetons) apparaîtra ici après la première session."
   }
 }
