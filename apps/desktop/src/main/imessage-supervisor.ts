@@ -7,6 +7,7 @@ import {
   chatDbPath,
   createImessageBridgeLoop,
   type FetchFn,
+  type ReadRows,
 } from "./imessage-bridge.ts";
 import { logger } from "./log.ts";
 import { macFiles } from "./mac-link.ts";
@@ -51,10 +52,18 @@ export class ImessageSupervisor {
   readonly #loops = new Map<string, Loop>();
   readonly #doFetch: FetchFn;
   readonly #latest: () => Promise<number>;
+  readonly #readRows: ReadRows | undefined;
   #timer: NodeJS.Timeout | undefined;
   #syncing = false;
 
-  constructor(deps: { fetch?: FetchFn; latest?: () => Promise<number> } = {}) {
+  constructor(
+    deps: {
+      fetch?: FetchFn;
+      latest?: () => Promise<number>;
+      readRows?: ReadRows;
+    } = {},
+  ) {
+    this.#readRows = deps.readRows;
     this.#doFetch = deps.fetch ?? fetch;
     this.#latest = deps.latest ?? (() => latestRowId(chatDbPath()));
   }
@@ -109,6 +118,7 @@ export class ImessageSupervisor {
         machineToken: token,
         sinceRowId: since,
         fetch: this.#doFetch,
+        ...(this.#readRows ? { readRows: this.#readRows } : {}),
         onCursor: (row) =>
           void writeFile(cursorFile(dir, id), String(row)).catch(
             (error: unknown) =>

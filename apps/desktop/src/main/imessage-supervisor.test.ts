@@ -14,6 +14,7 @@ test("bridges the listed connections and starts after existing history", async (
   const seen: string[] = [];
   const supervisor = new ImessageSupervisor({
     latest: async () => 41,
+    readRows: async () => [],
     fetch: async (url, init) => {
       seen.push(`${url} ${new Headers(init?.headers).get("authorization")}`);
       return Response.json(url.endsWith("/gateway/imessage") ? listed : []);
