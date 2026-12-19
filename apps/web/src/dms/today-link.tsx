@@ -3,13 +3,15 @@ import { useTranslation } from "react-i18next";
 import { usePanel } from "../panel/queries.ts";
 import { TodayIcon } from "../workflows/space-icon.tsx";
 
-export function TodayLink() {
+export function TodayLink({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["dms", "panel"]);
-  const needs = usePanel().data?.needs.length ?? 0;
+  const needs =
+    usePanel().data?.needs.filter((need) => need.workspaceId === workspaceId)
+      .length ?? 0;
   return (
     <Link
-      to="/messages"
-      hash="today"
+      to="/w/$workspaceId/today"
+      params={{ workspaceId }}
       className="col-span-2 mb-1 flex min-h-12 items-center gap-2 rounded-lg bg-accent/10 px-3 text-sm font-semibold text-ink no-underline hover:bg-accent/15 aria-current:bg-accent/20 md:min-h-10"
     >
       <span className="text-accent">

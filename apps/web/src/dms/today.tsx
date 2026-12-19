@@ -7,7 +7,6 @@ import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { Composer } from "../chat/composer.tsx";
 import { useThreadActions } from "../chat/use-thread.ts";
 import { api } from "../lib/api.ts";
-import { useMe } from "../onboarding/queries.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
 import { topicSummary } from "./topic-summary.ts";
@@ -24,8 +23,6 @@ function Updates({
   entries: News;
   history?: boolean;
 }) {
-  const { t } = useTranslation("dms");
-  const spaces = useMe().data?.workspaces;
   return entries.map((item) => (
     <Link
       className={row}
@@ -39,10 +36,7 @@ function Updates({
           <strong className="text-sm text-ink">
             {item.author.displayName}
           </strong>{" "}
-          ·{" "}
-          {spaces?.find((s) => s.id === item.workspaceId)?.name ??
-            t("page.title")}{" "}
-          / {item.title}
+          · {item.title}
         </div>
         <p className="line-clamp-2 text-sm whitespace-pre-line text-ink-2 wrap-anywhere">
           {item.excerpt}
@@ -91,8 +85,7 @@ function Summary({ panel }: { panel: Panel }) {
 }
 
 function Pending({ panel }: { panel: Panel }) {
-  const { t } = useTranslation(["panel", "dms"]);
-  const spaces = useMe().data?.workspaces;
+  const { t } = useTranslation("panel");
   const [selected, select] = useState<string>();
   const active =
     panel.needs.find((n) => n.runId === selected) ??
@@ -124,9 +117,7 @@ function Pending({ panel }: { panel: Panel }) {
                   threadId: need.threadId,
                 }}
               >
-                <b>{need.agent.name}</b> ·{" "}
-                {spaces?.find((s) => s.id === need.workspaceId)?.name ??
-                  t("dms:page.title")}
+                <b>{need.agent.name}</b>
                 {!expanded && (
                   <p className="line-clamp-2 wrap-anywhere text-ink-2">
                     {need.kind === "question"
@@ -171,10 +162,7 @@ function Pending({ panel }: { panel: Panel }) {
         >
           <Face agent={item.agent} />
           <span className="truncate text-sm">
-            {item.agent.name} ·{" "}
-            {spaces?.find((s) => s.id === item.workspaceId)?.name ??
-              t("dms:page.title")}{" "}
-            / {item.title}
+            {item.agent.name} · {item.title}
           </span>
         </Link>
       ))}
@@ -212,7 +200,6 @@ function AgentWork({ groups }: { groups: Map<string, News> }) {
   const sentences = new Intl.Segmenter(i18n.language, {
     granularity: "sentence",
   });
-  const spaces = useMe().data?.workspaces;
   return Array.from(groups, ([id, messages]) => {
     const first = messages[0];
     if (!first) return null;
@@ -234,13 +221,7 @@ function AgentWork({ groups }: { groups: Map<string, News> }) {
                 }}
               >
                 <span className="min-w-0 flex-1 py-1 text-ink-2 wrap-anywhere">
-                  <span className="text-xs text-ink-3">
-                    {
-                      spaces?.find((space) => space.id === item.workspaceId)
-                        ?.name
-                    }{" "}
-                    / {item.title}
-                  </span>
+                  <span className="text-xs text-ink-3">{item.title}</span>
                   <span className="line-clamp-2">
                     {summarizeTopic(messages, item, sentences, t)}
                   </span>
@@ -259,10 +240,29 @@ function AgentWork({ groups }: { groups: Map<string, News> }) {
   });
 }
 
-export function Today() {
+const inSpace = <T extends { workspaceId: string }>(
+  list: readonly T[],
+  workspaceId: string,
+) => list.filter((entry) => entry.workspaceId === workspaceId);
+
+/** The panel cut down to one space. */
+function useSpacePanel(workspaceId: string) {
+  const panel = usePanel();
+  return {
+    ...panel,
+    data: panel.data && {
+      ...panel.data,
+      needs: inSpace(panel.data.needs, workspaceId),
+      working: inSpace(panel.data.working, workspaceId),
+    },
+  };
+}
+
+/** What waits and what was done in one space, and nowhere else. */
+export function Today({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation(["dms", "panel", "common", "shell"]);
   const [history, setHistory] = useState(false);
-  const panel = usePanel();
+  const panel = useSpacePanel(workspaceId);
   const news = useQuery({
     queryKey: ["panel", "activity"],
     queryFn: () => api("/api/panel/activity", activitySchema),
@@ -270,10 +270,10 @@ export function Today() {
   });
   const day = new Date().setHours(0, 0, 0, 0);
   const pending = new Set(panel.data?.needs.map((need) => need.runId));
-  const entries =
-    news.data?.filter(
-      (item) => Date.parse(item.at) >= day && !pending.has(item.runId ?? ""),
-    ) ?? [];
+  const past = inSpace(news.data ?? [], workspaceId);
+  const entries = past.filter(
+    (item) => Date.parse(item.at) >= day && !pending.has(item.runId ?? ""),
+  );
   const replies = newest(
     entries.filter((item) => item.direct),
     (item) => item.threadId,
@@ -292,15 +292,15 @@ export function Today() {
       </div>
       {!history && panel.data && <Summary panel={panel.data} />}
       <div className="mt-4 flex gap-5 border-b border-line px-2">
-        {[false, true].map((past) => (
+        {[false, true].map((older) => (
           <button
             type="button"
             className="min-h-11 border-b-2 border-transparent text-sm text-ink-2 aria-pressed:border-ink aria-pressed:text-ink"
-            key={String(past)}
-            aria-pressed={history === past}
-            onClick={() => setHistory(past)}
+            key={String(older)}
+            aria-pressed={history === older}
+            onClick={() => setHistory(older)}
           >
-            {past ? t("history") : t("now")}
+            {older ? t("history") : t("now")}
           </button>
         ))}
       </div>
@@ -308,11 +308,11 @@ export function Today() {
         <p role="alert" className={heading}>
           {t("page.loadError")}
         </p>
-      ) : news.isPending || panel.isPending ? (
+      ) : news.isPending || !panel.data ? (
         <p className={heading}>{t("common:loading")}</p>
       ) : history ? (
-        news.data.length ? (
-          <Updates entries={news.data} history />
+        past.length ? (
+          <Updates entries={past} history />
         ) : (
           <p className={heading}>{t("panel:calm")}</p>
         )

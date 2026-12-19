@@ -257,9 +257,9 @@ export async function answersFromToday({ page, fake }: World) {
   await page.getByRole("heading", { name: question }).waitFor();
   const today = await page.context().newPage();
   try {
-    await today.goto(page.url());
-    await today.getByRole("link", { name: /Aujourd’hui.*1/ }).click();
-    await today.waitForURL("**/messages#today");
+    // The question belongs to this conversation's space, and so does its Today.
+    await today.goto(page.url().replace(/\/t\/[^/]+.*$/, "/today"));
+    await today.waitForURL("**/w/*/today");
     const option = today.getByRole("radio", { name: "Train direct" });
     await option.waitFor();
     await today.evaluate(

@@ -1,9 +1,9 @@
 import type { AgentSummary } from "@felis/shared";
-import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { MySpace } from "../space/my-space.tsx";
+import { useSpace } from "../space/queries.ts";
 import { DmMenu } from "./dm-menu.tsx";
 import { DmRow } from "./dm-row.tsx";
 import { useDms } from "./queries.ts";
@@ -26,11 +26,9 @@ export function MessagesPage() {
     ]),
   );
 
-  const today = useRouterState({
-    select: (state) => state.location.hash === "today",
-  });
-  if (today || window.matchMedia("(min-width: 768px)").matches)
-    return <Today />;
+  const own = useSpace()?.id;
+  if (own && window.matchMedia("(min-width: 768px)").matches)
+    return <Today workspaceId={own} />;
   return (
     <section className="flex flex-1 flex-col gap-4 px-3 py-4">
       <MySpace />

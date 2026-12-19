@@ -50,7 +50,12 @@ export async function busyToday(world: World) {
     );
     await page.getByRole("heading", { name: question }).waitFor();
   }
-  await page.goto(`${server.origin}/messages#today`);
+  await page.goto(`${server.origin}/messages`);
+  await page
+    .getByRole("link", { name: /Aujourd’hui/ })
+    .first()
+    .click();
+  await page.waitForURL("**/w/*/today");
   await page
     .getByText("Quel budget par nuit pour les trois chambres ?")
     .first()

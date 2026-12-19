@@ -52,7 +52,7 @@ export function RoomsView({
           aria-label={t("navLabel")}
           className="flex flex-col gap-[18px] px-3 pb-4 pt-1.5"
         >
-          <TodayLink />
+          <TodayLink workspaceId={workspaceId} />
           <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
           <SpaceLinks workspaceId={workspaceId} withToday={false} phoneHome />
         </nav>

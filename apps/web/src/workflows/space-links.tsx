@@ -167,7 +167,7 @@ function SpaceGrid({
         </div>
       ) : null}
       <nav aria-label={heading} className="grid grid-cols-2 gap-x-0.5 gap-y-px">
-        {withToday && <TodayLink />}
+        {withToday && <TodayLink workspaceId={workspaceId} />}
         {visible.map((space) => (
           <GridLink
             key={space.key}
