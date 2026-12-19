@@ -25,8 +25,7 @@ function agentsOf(members: readonly SidebarMember[]): Agent[] {
       member.kind === "agent" &&
       member.agentId !== undefined &&
       !member.nascent &&
-      !member.theirs &&
-      !member.away,
+      !member.theirs,
   );
 }
 

@@ -13,6 +13,7 @@ import {
   write,
 } from "./actions.ts";
 import { addDevice, replaceDevice } from "./passkey.ts";
+import { phoneProfile } from "./phone-profile.steps.ts";
 import { PASSWORD, type World, watch } from "./world.ts";
 
 export async function editsTheProfile(world: World): Promise<void> {
@@ -223,33 +224,66 @@ export async function worksOnAPhone(world: World): Promise<void> {
     });
     await tabs.waitFor();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    const general = page.getByRole("link", { name: "général", exact: true });
+    await general.locator("time").waitFor();
+    expect(await general.textContent()).toContain("Minou");
     await shot(page, "11-phone-rooms");
     await tapThread(page, "général");
-    await page
-      .getByRole("button", { name: "Actions de la conversation" })
-      .tap();
-    await page.getByRole("menuitem", { name: "Sessions" }).tap();
+    await page.getByRole("button", { name: "Sessions", exact: true }).tap();
     await page.getByRole("option", { name: /Prépare la Corée/ }).tap();
     // Both sessions have the same field: the chosen one must be there first.
     await answered(page, "Cap sur Séoul.");
+    const bar = page.locator('[data-tour="composer"]');
+    expect((await bar.boundingBox())?.height).toBeLessThanOrEqual(96);
     await shot(page, "11-bis-phone-session");
     world.fake.queue({ chunks: ["Bien reçu sur le téléphone."] });
     await write(page, "Depuis le téléphone.");
     await answered(page, "Bien reçu sur le téléphone.");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await shot(page, "12-phone-conversation");
+    await captureDraft(page);
     await page
       .getByRole("link", { name: /Salons/ })
       .locator("visible=true")
       .tap();
     for (const label of ["Messages", "Moi"]) {
-      await tabs.getByRole("link", { name: label }).tap();
+      const tab = tabs.getByRole("link", { name: label });
+      const start = performance.now();
+      await tab.tap();
       await page.getByRole("heading", { level: 1 }).waitFor();
       expect(await overflow(page)).toBeLessThanOrEqual(0);
-      if (label === "Messages") await fingerSized(page, "Minou");
+      if (label === "Messages") {
+        if (process.env.FELIS_SHOTS)
+          process.stdout.write(
+            `Mobile messages visible: ${Math.round(performance.now() - start)} ms\n`,
+          );
+      }
       await shot(page, `13-phone-${label}`);
+      if (label === "Messages")
+        await phoneProfile(page, await fingerSized(page, "Minou"));
     }
   } finally {
     await context.close();
   }
+}
+
+async function captureDraft(page: Page) {
+  const input = page.getByRole("textbox", { name: /^Écrire à / });
+  await input.fill("Et pour le retour ?");
+  const send = page.getByRole("button", { name: "Envoyer", exact: true });
+  await expect.poll(() => send.isEnabled()).toBe(true);
+  expect((await send.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  const field = await input.boundingBox();
+  const arrow = await send.boundingBox();
+  if (!field || !arrow) throw new Error("Missing composer controls");
+  expect(field.y + field.height).toBeLessThanOrEqual(arrow.y);
+  await shot(page, "phone-draft");
+  await input.fill(
+    "Et pour le retour ?\nJe préfère partir dimanche.\nTu peux regarder les trains ?",
+  );
+  await expect
+    .poll(async () => (await input.boundingBox())?.height)
+    .toBeGreaterThan(48);
+  await shot(page, "phone-lines");
+  await input.fill("");
 }

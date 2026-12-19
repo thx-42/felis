@@ -4,7 +4,6 @@ import { cn } from "../lib/cn.ts";
 import { CloseIcon } from "../ui/close-icon.tsx";
 import { Glyph } from "./glyphs.tsx";
 import { shortcutLabel } from "./shortcut.ts";
-import { SideSwitch } from "./side-switch.tsx";
 import { useTabFace } from "./tab-label.tsx";
 import { type Tab, tabNameLength } from "./tabs-model.ts";
 import { useTabs } from "./use-tabs.tsx";
@@ -81,8 +80,10 @@ function TabItem({
           title={t("tabStrip.close")}
           onClick={() => close(tab.id)}
           className={cn(
-            "mr-1 grid size-6 flex-none place-items-center rounded-xs text-ink-3 hover:bg-line-2 hover:text-ink focus-visible:opacity-100",
-            active ? "opacity-100" : "opacity-0 group-hover:opacity-100",
+            "mr-0.5 grid size-8 flex-none place-items-center rounded-xs text-ink-3 hover:bg-line-2 hover:text-ink focus-visible:opacity-100",
+            active
+              ? "opacity-100"
+              : "opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100",
           )}
         >
           <CloseIcon size={14} />
@@ -167,13 +168,12 @@ export function TabStrip({ onSearch }: { onSearch: () => void }) {
       <button
         type="button"
         onClick={onSearch}
-        className="ml-auto flex h-8 min-w-72 flex-none items-center gap-2 rounded-sm border border-line bg-raised px-3 text-[13px] text-ink-3 hover:bg-hover"
+        className="ml-auto flex h-8 w-44 lg:w-72 flex-none items-center gap-2 rounded-sm border border-line bg-raised px-3 text-[13px] text-ink-3 hover:bg-hover"
       >
         <Glyph name="search" />
         {t("search.open")}
         <kbd className="ml-auto">{shortcutLabel("K")}</kbd>
       </button>
-      <SideSwitch />
     </div>
   );
 }

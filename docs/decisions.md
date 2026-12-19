@@ -4234,3 +4234,25 @@ dossiers). Choix d'UX de Teo : une seule ligne.
 - **Graphiques** : les aires empilées sont remplies en dithering ordonné (Bayer 4×4, pixels de 2 px) sur un canvas,
   pas en dégradé (choix de Teo). Les couleurs des séries, `--series-1..4`, ont été vérifiées en clair et en sombre.
   Dans le thème clair, le contraste est faible : le détail chiffré, toujours affiché à côté du graphique, compense.
+
+## D-291 — Activité personnelle et liens de résultat (tranche 31)
+
+« Aujourd’hui » réutilise le panneau pour les demandes en attente et les travaux en cours.
+Les questions à choix ou à réponse libre utilisent le champ de saisie du fil directement dans
+« Aujourd’hui ». Le serveur vérifie les droits à l’envoi dans le fil d’origine. Les demandes
+d’autorisation et les choix d’apparence s’ouvrent dans le fil pour conserver leur contexte.
+Pour les nouvelles, `GET /api/panel/activity` examine les 200 derniers messages candidats
+par espace sur sept jours, puis vérifie la lecture de chaque fil. Ce plafond peut omettre
+des messages plus anciens dans un espace chargé. Le début du jour suit l’heure du lecteur.
+
+La vue retient la dernière réponse ou mention par conversation et deux sujets par agent
+pour le reste de son activité. Chaque sujet ouvre son propre fil. Après contrôle des accès,
+le serveur ne transmet pour le résumé que les catégories connues des actions terminées
+avec succès, sans argument ni résultat d’outil. Le client cite une phrase du dernier extrait
+visible (240 caractères au plus), accompagnée de deux catégories au maximum pour le sujet.
+Cette synthèse locale n’appelle aucun modèle. Une action réussie ne garantit pas que la tâche
+est terminée. Les demandes en attente ne sont affichées qu’une fois et l’historique garde le détail.
+
+Le bilan d’objectif garde le rapport complet. Faute de liste de livrables dans les données,
+les raccourcis reprennent les liens Markdown HTTP et HTTPS du rapport. L’effort est exprimé
+en tours, seule mesure disponible sur la fiche.

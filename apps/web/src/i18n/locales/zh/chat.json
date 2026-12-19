@@ -11,14 +11,15 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "或用自己的话回答…",
+    "explain": "说明拒绝原因",
     "refusalPlaceholder": "或说明你拒绝的理由…",
     "send": "发送",
     "uploading": "正在上传文件…",
     "steerHint": {
-      "now": "你的消息将在下一步引导智能体 ·",
-      "later": "你的消息将在任务完成后读取 ·"
+      "now": "下一步读取消息 ·",
+      "later": "任务结束时读取消息 ·"
     },
-    "steerSettings": "在设置中更改",
+    "steerSettings": "更改",
     "attach": "附加文件",
     "attachTitle": "附加文件（最大 20 MB）",
     "skipHint": "有一个问题在等待。按 Escape 跳过：智能体将会知道。",
@@ -128,12 +129,13 @@
     "screen": "正在使用屏幕"
   },
   "approval": {
+    "anyway": "仍然允许",
     "label": "审批请求",
     "ask": {
       "bash": "{{name}} 请求运行命令",
       "read_file": "{{name}} 请求读取文件",
       "write_file": "{{name}} 请求写入文件",
-      "mcp": "{{name}} 请求使用工具",
+      "mcp": "{{name}} 请求使用 {{tool}}",
       "edit_file": "{{name}} 请求编辑文件",
       "python": "{{name}} 请求运行 Python",
       "lsp": "{{name}} 请求分析代码",
@@ -151,16 +153,20 @@
     "deny": "拒绝",
     "alwaysTool": "始终允许此工具",
     "serverAsks": "服务还要求你确认：",
+    "parameters": "查看参数",
     "guardDoubts": "守卫有疑虑："
   },
   "conversation": {
     "readOnly": "你可以阅读此房间，但不能在其中发言。",
     "actionFailed": "操作失败。请检查网络连接后重试。",
+    "responder": "{{name}} 会在这里回复你",
     "composerLabel": "写给 {{title}}",
     "agentFallback": "该智能体",
     "loading": "正在加载消息…",
     "retry": "重试",
-    "messagesLabel": "来自 {{title}} 的消息"
+    "messagesLabel": "来自 {{title}} 的消息",
+    "members": "成员",
+    "closeMembers": "关闭成员"
   },
   "markdown": {
     "imageFallback": "图片",
@@ -320,6 +326,7 @@
     "cancel": "停止回复",
     "cancelTitle": "停止回复 (Esc)",
     "jump": "跳转到 {{name}} 的消息",
+    "quote": "回复 {{name}} · “{{text}}”",
     "gone": "原消息已删除"
   },
   "pending": {

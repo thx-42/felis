@@ -2,9 +2,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
+import { Glyph } from "../shell/glyphs.tsx";
 import { Button } from "../ui/button.tsx";
 import { useSummarize } from "./queries.ts";
-import { openFinder } from "./side-view.ts";
 
 /**
  * In a conversation's header: sum it up, or start the next one. A phone has no
@@ -13,15 +13,14 @@ import { openFinder } from "./side-view.ts";
 export function SessionActions({
   workspaceId,
   threadId,
-  finder,
   writes,
+  extra,
 }: {
   workspaceId: string;
   threadId: string;
-  /** Whether it has sessions to look through. */
-  finder: boolean;
   /** Opening a session or summing this one up: not where one only reads. */
   writes: boolean;
+  extra: MenuEntry[];
 }) {
   const { t } = useTranslation("chat");
   const summarize = useSummarize(workspaceId, threadId);
@@ -30,14 +29,12 @@ export function SessionActions({
     mutationFn: async () => enter((await newThread(threadId)).id),
   });
   const failure = summarize.error ?? fresh.error;
-  if (!finder && !writes) return null;
+  if (!writes && extra.length === 0) return null;
   const summarizeLabel = summarize.isPending
     ? t("sessions.summarizing")
     : t("sessions.summarize");
   const entries: MenuEntry[] = [
-    ...(finder
-      ? [{ label: t("sessions.title"), onSelect: () => openFinder() }]
-      : []),
+    ...extra,
     ...(writes
       ? [
           {
@@ -63,25 +60,36 @@ export function SessionActions({
       <span className="flex md:hidden">
         <ButtonMenu
           label={t("sessions.more")}
-          className="icon-btn size-[var(--touch)]"
+          className="icon-btn size-[var(--touch)] flex-none"
           entries={entries}
         >
-          <span aria-hidden="true">···</span>
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className="size-5"
+            fill="currentColor"
+          >
+            <circle cx="5" cy="12" r="1.4" />
+            <circle cx="12" cy="12" r="1.4" />
+            <circle cx="19" cy="12" r="1.4" />
+          </svg>
         </ButtonMenu>
       </span>
       {writes ? (
         <span className="flex items-center gap-2.5 max-md:hidden">
           <Button
             size="sm"
-            variant="secondary"
+            variant="ghost"
+            title={summarizeLabel}
+            aria-label={summarizeLabel}
             disabled={summarize.isPending}
             onClick={() => summarize.mutate()}
           >
-            {summarizeLabel}
+            <Glyph name="summary" className="size-5" />
           </Button>
           <Button
             size="sm"
-            variant="accent"
+            variant="ghost"
             disabled={fresh.isPending}
             onClick={() => fresh.mutate()}
           >

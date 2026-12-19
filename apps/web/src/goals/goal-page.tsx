@@ -9,6 +9,7 @@ import { errorText } from "../settings/errors.ts";
 import { Criteria, TurnsBar } from "./goal-bits.tsx";
 import { GoalCardView } from "./goal-card.tsx";
 import { GoalDeals } from "./goal-deals.tsx";
+import { GoalDone } from "./goal-done.tsx";
 import { GoalEnd } from "./goal-end.tsx";
 import { GoneAgents } from "./goal-gone.tsx";
 import { GoalHeader } from "./goal-header.tsx";
@@ -140,31 +141,43 @@ function Launched({
           {errorText(action.error)}
         </p>
       ) : null}
-      <Band goal={goal} />
-      <Held goal={goal} />
-      <GoneAgents
-        goal={goal}
-        members={members}
-        groups={groups}
-        action={action}
-      />
-      <Columns>
-        {{
-          team: <GoalTeam goal={goal} members={members} groups={groups} />,
-          talk: (
-            <>
-              <GoalEnd workspaceId={workspaceId} goal={goal} />
-              <GoalTalk
-                workspaceId={workspaceId}
-                goal={goal}
-                members={members}
-                action={action}
-              />
-            </>
-          ),
-          deals: <GoalDeals goal={goal} members={members} />,
-        }}
-      </Columns>
+      {rootPart(goal).status === "done" ? (
+        <GoalDone
+          workspaceId={workspaceId}
+          goal={goal}
+          members={members}
+          groups={groups}
+          action={action}
+        />
+      ) : (
+        <>
+          <Band goal={goal} />
+          <Held goal={goal} />
+          <GoneAgents
+            goal={goal}
+            members={members}
+            groups={groups}
+            action={action}
+          />
+          <Columns>
+            {{
+              team: <GoalTeam goal={goal} members={members} groups={groups} />,
+              talk: (
+                <>
+                  <GoalEnd workspaceId={workspaceId} goal={goal} />
+                  <GoalTalk
+                    workspaceId={workspaceId}
+                    goal={goal}
+                    members={members}
+                    action={action}
+                  />
+                </>
+              ),
+              deals: <GoalDeals goal={goal} members={members} />,
+            }}
+          </Columns>
+        </>
+      )}
     </div>
   );
 }

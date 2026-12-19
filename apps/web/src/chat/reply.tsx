@@ -1,7 +1,9 @@
 import type { Message, SidebarMember } from "@felis/shared";
 import { createContext, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
+
+const replyIcon = "M10 7L5 12l5 5M5 12h9a5 5 0 0 1 5 5v1";
 
 /** Where a right click may pick the message to answer, as on Discord. */
 export const ReplyContext = createContext<
@@ -48,20 +50,20 @@ export function ReplyQuote({ replyToId }: { replyToId: string }) {
     (entry) => entry.id === answered?.authorMemberId,
   );
   if (answered === undefined) {
-    return <p className="t3 ml-11 text-xs">{t("reply.gone")}</p>;
+    return <p className="t3 text-[13px]">{t("reply.gone")}</p>;
   }
+  const name = author?.displayName ?? t("messageFrame.unknownMember");
   return (
     <button
       type="button"
       onClick={() => jumpTo(replyToId)}
-      aria-label={t("reply.jump", { name: author?.displayName ?? "" })}
-      className="t3 ml-4 flex min-w-0 max-w-full items-center gap-2 rounded-sm bg-raised px-2.5 py-1 text-left text-xs hover:text-ink"
+      aria-label={t("reply.jump", { name })}
+      className="t3 flex min-w-0 max-w-full items-center gap-1.5 text-left text-[13px] hover:text-ink"
     >
-      <MemberAvatar member={author} size={16} />
-      <strong className="flex-none font-semibold text-ink">
-        {author?.displayName ?? t("messageFrame.unknownMember")}
-      </strong>
-      <span className="truncate">{excerpt(answered.bodyMd)}</span>
+      <LineIcon d={replyIcon} className="size-4 flex-none" />
+      <span className="truncate">
+        {t("reply.quote", { name, text: excerpt(answered.bodyMd) })}
+      </span>
     </button>
   );
 }

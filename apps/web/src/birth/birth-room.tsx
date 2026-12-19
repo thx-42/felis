@@ -21,12 +21,36 @@ import {
 
 const fallback = agentAppearanceSchema.parse({ hue: 45, pattern: "solid" });
 
+function usePreviewToggle(member: SidebarMember | undefined) {
+  const { t } = useTranslation("birth");
+  const [open, setOpen] = useState(false);
+  const toggle = member && (
+    <button
+      type="button"
+      className="icon-btn size-[var(--touch)] flex-none md:hidden"
+      aria-label={t("preview")}
+      aria-expanded={open}
+      onClick={() => setOpen(!open)}
+    >
+      <CatAvatar
+        seed={member.handle}
+        kind="agent"
+        appearance={member.appearance ?? fallback}
+        size={30}
+      />
+    </button>
+  );
+  return { open, toggle };
+}
+
 function Preview({
+  open,
   member,
   state,
   onApplied,
   onDiscarded,
 }: {
+  open: boolean;
   member: SidebarMember;
   state: ThreadState | undefined;
   onApplied: () => void;
@@ -44,7 +68,7 @@ function Preview({
   return (
     <aside
       aria-label={t("preview")}
-      className="order-first flex max-h-[45dvh] flex-none flex-col gap-4 overflow-y-auto border-b border-line bg-panel p-3 md:order-last md:max-h-none md:w-[440px] md:border-b-0 md:border-l md:p-7"
+      className={`${open ? "flex" : "hidden"} md:flex order-first max-h-[45dvh] flex-none flex-col gap-4 overflow-y-auto border-b border-line bg-panel p-3 md:order-last md:max-h-none md:w-[440px] md:border-b-0 md:border-l md:p-7`}
     >
       <div className="card overflow-hidden shadow-[var(--shadow-pop)]">
         <div className="banner hidden h-[130px] md:block">
@@ -137,6 +161,7 @@ function FirstBirth({
   onDiscarded: () => void;
 }) {
   const { t } = useTranslation("birth");
+  const { open, toggle } = usePreviewToggle(member);
   const stay = () => undefined;
   return (
     <Conversation
@@ -149,7 +174,8 @@ function FirstBirth({
       headless
       around={(column, state) => (
         <>
-          <header className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5">
+          <header className="flex h-14 flex-none items-center gap-1 border-b border-line px-2 md:gap-2.5 md:px-5">
+            {toggle}
             <h1 className="mr-auto truncate text-sm font-semibold">
               {t("title")}
             </h1>
@@ -161,6 +187,7 @@ function FirstBirth({
             {column}
             <WorkspaceWatch state={state} onAnswered={onBorn} />
             <Preview
+              open={open}
               member={member}
               state={state}
               onApplied={stay}
@@ -190,6 +217,7 @@ export function BirthRoom({
 }) {
   const { t } = useTranslation("birth");
   const { members, member } = useBornAgent(workspaceId, threadId);
+  const { open, toggle } = usePreviewToggle(member);
   if (member === undefined) {
     return <p className="t3 p-6 text-center text-sm">{t("arriving")}</p>;
   }
@@ -213,8 +241,10 @@ export function BirthRoom({
       members={members}
       onApplied={onBorn}
       skippable={false}
+      actions={toggle}
       aside={(state) => (
         <Preview
+          open={open}
           member={member}
           state={state}
           onApplied={onBorn}

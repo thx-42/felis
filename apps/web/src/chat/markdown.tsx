@@ -1,6 +1,7 @@
 import { type ComponentProps, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Streamdown } from "streamdown";
+import { cn } from "../lib/cn.ts";
 import { markdownRehypePlugins } from "./markdown-plugins.ts";
 import {
   linkMentions,
@@ -40,16 +41,23 @@ const markdownComponents = { img: MarkdownImage, a: MarkdownLink };
 export function Markdown({
   text,
   streaming = false,
+  className,
 }: {
   text: string;
   streaming?: boolean;
+  className?: string;
 }) {
   const members = useMembers();
   const groups = useGroups();
   const cards = useCards();
   const projects = useProjects();
   return (
-    <div className="streamdown min-w-0 break-words text-[14.5px] leading-[1.6]">
+    <div
+      className={cn(
+        "streamdown min-w-0 break-words text-[14.5px] leading-[1.6]",
+        className,
+      )}
+    >
       <Streamdown
         rehypePlugins={markdownRehypePlugins}
         mode={streaming ? "streaming" : "static"}

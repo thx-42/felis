@@ -18,12 +18,35 @@ const icons = {
 
 export type SpaceKey = keyof typeof icons;
 
-export function SpaceIcon({ space }: { space: SpaceKey }) {
+export function TodayIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
       aria-hidden="true"
-      className="size-[17px] flex-none"
+      className="size-4 flex-none"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.7}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 6h16M4 12h11M4 18h14" />
+    </svg>
+  );
+}
+
+export function SpaceIcon({
+  space,
+  className = "size-4",
+}: {
+  space: SpaceKey;
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`${className} flex-none`}
       fill="none"
       stroke="currentColor"
       strokeWidth={1.7}
@@ -31,6 +54,25 @@ export function SpaceIcon({ space }: { space: SpaceKey }) {
       strokeLinejoin="round"
     >
       <path d={icons[space]} />
+    </svg>
+  );
+}
+
+export function MoreIcon({ className = "size-4" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`${className} flex-none`}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="5" cy="12" r="1" />
+      <circle cx="12" cy="12" r="1" />
+      <circle cx="19" cy="12" r="1" />
     </svg>
   );
 }
