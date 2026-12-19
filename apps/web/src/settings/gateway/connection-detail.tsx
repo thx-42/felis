@@ -1,8 +1,4 @@
-import type {
-  GatewayConnection,
-  GatewayOverview,
-  UpdateGatewayConnection,
-} from "@felis/shared";
+import type { GatewayConnection, GatewayOverview } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsPane } from "../../manage/frame.tsx";
@@ -108,24 +104,18 @@ function useConnectionEditor({
   const agents = agentsOf(people);
   const humans = humansOf(people);
   const initialAgent = connection.agentMemberId ?? agents[0]?.id ?? "";
-  const [name, setName] = useState(connection.name);
   const [agentId, setAgentId] = useState(initialAgent);
   const [saved, setSaved] = useState(false);
   const save = useUpdateGatewayConnection(workspaceId);
   const live = useUpdateGatewayConnection(workspaceId);
   const remove = useDeleteGatewayConnection(workspaceId);
   const unlink = useUnlinkGatewayMember(workspaceId);
-  const trimmed = name.trim();
-  const nameChanged = trimmed !== connection.name && trimmed !== "";
-  const agentChanged = agentId !== "" && agentId !== initialAgent;
-  const dirty = nameChanged || agentChanged;
+  const dirty = agentId !== "" && agentId !== initialAgent;
   const failure = save.error ?? live.error ?? remove.error ?? unlink.error;
 
   function onSave() {
-    const input: UpdateGatewayConnection = {};
-    if (nameChanged) input.name = trimmed;
-    if (agentChanged) input.agentMemberId = agentId;
-    if (Object.keys(input).length === 0) return;
+    if (!dirty) return;
+    const input = { agentMemberId: agentId };
     save.mutate(
       { id: connection.id, input },
       { onSuccess: () => setSaved(true) },
@@ -136,11 +126,6 @@ function useConnectionEditor({
     agents,
     humans,
     initialAgent,
-    name,
-    setName: (value: string) => {
-      setName(value);
-      setSaved(false);
-    },
     agentId,
     setAgentId: (value: string) => {
       setAgentId(value);
@@ -179,10 +164,7 @@ function ConnectionColumns({
     <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <div className="flex min-w-0 flex-col gap-5">
         <IdentityFields
-          connection={connection}
           agents={editor.agents}
-          name={editor.name}
-          setName={editor.setName}
           agentId={editor.agentId}
           setAgentId={editor.setAgentId}
           dirty={editor.dirty}
@@ -234,7 +216,7 @@ function ConnectionColumns({
   );
 }
 
-/** One connection: its name, answering agent, groups, people and capabilities. */
+/** One connection: its answering agent, groups, people and capabilities. */
 export function ConnectionDetail({
   workspaceId,
   connection,

@@ -29,17 +29,20 @@ export function networkName(network: GatewayNetwork): string {
 
 /** "Telegram, Dev" when several connections share a network; "Telegram" otherwise. */
 export function connectionLabel(
-  connection: Pick<GatewayConnection, "network" | "name">,
+  connection: Pick<GatewayConnection, "network" | "name" | "accountLabel">,
   all: readonly Pick<GatewayConnection, "network">[],
 ): string {
   const name = networkName(connection.network);
   const same = all.filter((one) => one.network === connection.network);
-  return same.length > 1 ? `${name}, ${connection.name}` : name;
+  if (same.length < 2) return name;
+  return [name, connection.name, connection.accountLabel]
+    .filter(Boolean)
+    .join(", ");
 }
 
 /** A card's accessible name, which always tells its connection apart. */
 export function connectionAria(
-  connection: Pick<GatewayConnection, "network" | "name">,
+  connection: Pick<GatewayConnection, "network" | "name" | "accountLabel">,
   all: readonly Pick<GatewayConnection, "network">[],
 ): string {
   const label = connectionLabel(connection, all);

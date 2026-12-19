@@ -2,7 +2,7 @@ import type { Locale } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { channel, gatewayChat, thread } from "../db/schema.ts";
+import { agent, channel, gatewayChat, member, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import type { GatewayConnectionRow, GatewayInboundMessage } from "./types.ts";
 
@@ -255,4 +255,20 @@ export function chatOfThread(
     .from(gatewayChat)
     .where(eq(gatewayChat.threadId, threadId))
     .get();
+}
+
+export function connectionAgentName(
+  db: Database,
+  connection: GatewayConnectionRow,
+): string {
+  const memberId = connection.agentMemberId;
+  if (!memberId) return connection.name;
+  return (
+    db
+      .select({ handle: agent.handle })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      .where(eq(member.id, memberId))
+      .get()?.handle ?? connection.name
+  );
 }

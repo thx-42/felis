@@ -11,7 +11,6 @@ import { Button } from "../../ui/button.tsx";
 import { LineIcon } from "../../ui/line-icon.tsx";
 import { glyphs } from "./glyphs.ts";
 import {
-  agentNameOf,
   connectionAria,
   connectionSubtitle,
   lastErrorText,
@@ -86,11 +85,9 @@ function ErrorLine({
 
 function FooterActivity({
   connection,
-  people,
   agent,
 }: {
   connection: GatewayConnection;
-  people: People;
   agent: SidebarMember | undefined;
 }) {
   const { t } = useTranslation("gateway");
@@ -102,7 +99,7 @@ function FooterActivity({
       />
       <AgentAvatar agent={agent} />
       <span className="min-w-0 truncate">
-        {t("status.answers", { name: agentNameOf(connection, people) })}
+        {t(`status.${connection.status}`)}
       </span>
       <span className="flex-1" />
       <span className="whitespace-nowrap">
@@ -150,11 +147,7 @@ export function AdminConnectionCard({
               </Button>
             </>
           ) : (
-            <FooterActivity
-              connection={connection}
-              people={people}
-              agent={agent}
-            />
+            <FooterActivity connection={connection} agent={agent} />
           )}
         </div>
       </div>
@@ -240,11 +233,7 @@ export function PersonalConnectionCard({
           {connection.status === "error" ? (
             <ErrorLine connection={connection} />
           ) : (
-            <FooterActivity
-              connection={connection}
-              people={people}
-              agent={agent}
-            />
+            <FooterActivity connection={connection} agent={agent} />
           )}
         </div>
       </div>

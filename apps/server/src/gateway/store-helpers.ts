@@ -69,13 +69,13 @@ export function connectionRow(
 }
 
 /** A member that must be an agent of this workspace, and not retired. */
-export function assertAgentMember(
+export function requireAgentHandle(
   db: Database,
   workspaceId: string,
   memberId: string,
-): void {
+): string {
   const row = db
-    .select({ id: member.id, retiredAt: agent.retiredAt })
+    .select({ handle: agent.handle, retiredAt: agent.retiredAt })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(and(eq(member.id, memberId), eq(member.workspaceId, workspaceId)))
@@ -83,6 +83,7 @@ export function assertAgentMember(
   if (!row || row.retiredAt !== null) {
     throw new AppError("NOT_FOUND", "gateway:errors.agentNotFound");
   }
+  return row.handle;
 }
 
 export function resolvedMode(

@@ -1,5 +1,4 @@
 import {
-  type GatewayConnection,
   type GatewayGroupPolicy,
   gatewayGroupPolicies,
   type SidebarMember,
@@ -11,13 +10,9 @@ import { Button } from "../../ui/button.tsx";
 import { LineIcon } from "../../ui/line-icon.tsx";
 import { Select } from "../../ui/select.tsx";
 import { glyphs } from "./glyphs.ts";
-import { networkName } from "./helpers.ts";
 
 export function IdentityFields({
-  connection,
   agents,
-  name,
-  setName,
   agentId,
   setAgentId,
   dirty,
@@ -25,10 +20,7 @@ export function IdentityFields({
   saving,
   onSave,
 }: {
-  connection: GatewayConnection;
   agents: readonly SidebarMember[];
-  name: string;
-  setName: (value: string) => void;
   agentId: string;
   setAgentId: (value: string) => void;
   dirty: boolean;
@@ -39,18 +31,6 @@ export function IdentityFields({
   const { t } = useTranslation("gateway");
   return (
     <>
-      <label className="field">
-        <span className="label">{t("detail.nameLabel")}</span>
-        <input
-          className="input text-[15px]"
-          maxLength={40}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-        />
-        <span className="t3 text-[13px]">
-          {t("detail.nameHint", { network: networkName(connection.network) })}
-        </span>
-      </label>
       <div className="field">
         <span className="label">{t("detail.agentLabel")}</span>
         <Select
@@ -67,12 +47,7 @@ export function IdentityFields({
       </div>
       {dirty ? (
         <div>
-          <Button
-            size="sm"
-            variant="accent"
-            disabled={saving || name.trim() === ""}
-            onClick={onSave}
-          >
+          <Button size="sm" variant="accent" disabled={saving} onClick={onSave}>
             {t("detail.save")}
           </Button>
         </div>

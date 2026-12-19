@@ -13,7 +13,6 @@ import {
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
-  assertAgentMember,
   assertWorkspaceMachine,
   type ConnectionRow,
   connectionRow,
@@ -21,6 +20,7 @@ import {
   managesWorkspace,
   removeObsoleteSecrets,
   removeSecrets,
+  requireAgentHandle,
   resolvedMode,
   selfMember,
   toConnection,
@@ -83,7 +83,7 @@ export function createConnection(
   const personal = input.network === "whatsapp" && mode === "agent";
   if (!personal && !canManage) forbidden();
   if (personal) assertPersonalLimit(db, workspaceId, self.id);
-  assertAgentMember(db, workspaceId, input.agentMemberId);
+  const handle = requireAgentHandle(db, workspaceId, input.agentMemberId);
   assertWorkspaceMachine(db, workspaceId, input.config?.machineId);
   const id = newId();
   const now = new Date();
@@ -101,7 +101,7 @@ export function createConnection(
       workspaceId,
       network: input.network,
       mode,
-      name: input.name,
+      name: input.name ?? handle,
       agentMemberId: input.agentMemberId,
       ownerMemberId: personal ? self.id : null,
       groupPolicy: personal ? "never" : (input.groupPolicy ?? "mention"),
@@ -130,14 +130,12 @@ export function updateConnection(
   const self = selfMember(db, workspaceId, userId);
   const row = connectionRow(db, workspaceId, connectionId);
   const { canManage } = mayManage(db, workspaceId, row, self.id);
-  if (input.agentMemberId !== undefined) {
-    assertAgentMember(db, workspaceId, input.agentMemberId);
-  }
   const changes: Partial<typeof gatewayConnection.$inferInsert> = {
     updatedAt: new Date(),
   };
   if (input.name !== undefined) changes.name = input.name;
   if (input.agentMemberId !== undefined) {
+    changes.name = requireAgentHandle(db, workspaceId, input.agentMemberId);
     changes.agentMemberId = input.agentMemberId;
   }
   if (input.groupPolicy !== undefined && row.ownerMemberId === null) {

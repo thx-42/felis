@@ -69,7 +69,6 @@ export function WizardLayout({
   form,
   patch,
   agents,
-  sameNetworkCount,
   needs,
   steps,
   index,
@@ -90,7 +89,6 @@ export function WizardLayout({
   form: WizardForm;
   patch: WizardPatch;
   agents: readonly SidebarMember[];
-  sameNetworkCount: number;
   needs: readonly string[];
   steps: readonly WizardStep[];
   index: number;
@@ -114,7 +112,6 @@ export function WizardLayout({
           form={form}
           patch={patch}
           agents={agents}
-          sameNetworkCount={sameNetworkCount}
           needs={needs}
         />
         <div className="flex min-h-0 flex-col">

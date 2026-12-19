@@ -39,7 +39,6 @@ export function ConnectWizard({
       form={flow.form}
       patch={flow.patch}
       agents={flow.agents}
-      sameNetworkCount={flow.sameNetworkCount}
       needs={flow.needs}
       steps={flow.steps}
       index={flow.stepIndex}

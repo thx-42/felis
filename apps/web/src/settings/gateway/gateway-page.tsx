@@ -8,7 +8,7 @@ import { useGatewayOverview } from "./api.ts";
 import { ConnectWizard } from "./connect-wizard.tsx";
 import { ConnectionDetail } from "./connection-detail.tsx";
 import { GatewayOverviewView } from "./gateway-overview.tsx";
-import { reconnectRequest } from "./helpers.ts";
+import { agentNameOf, reconnectRequest } from "./helpers.ts";
 import { PairingDialog } from "./pairing-dialog.tsx";
 import type { WizardRequest } from "./types.ts";
 
@@ -73,7 +73,13 @@ export function GatewayPage({
 }) {
   const { t } = useTranslation(["gateway", "common"]);
   const query = useGatewayOverview(workspaceId);
-  const overview = query.data;
+  const overview = query.data && {
+    ...query.data,
+    connections: query.data.connections.map((connection) => ({
+      ...connection,
+      name: agentNameOf(connection, people),
+    })),
+  };
   const [selectedId, setSelectedId] = useState<string>();
   const [wizard, setWizard] = useState<WizardRequest>();
   const [pairing, setPairing] = useState<GatewayConnection>();

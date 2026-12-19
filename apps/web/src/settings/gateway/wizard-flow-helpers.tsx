@@ -162,10 +162,7 @@ export function useWizardSteps(
   const { request, people, overview, workspaceId } = props;
   const { form, patch } = formState;
   const network = request.network;
-  const agentName =
-    people.nameOf(form.agentMemberId) ||
-    form.name.trim() ||
-    networkName(network);
+  const agentName = people.nameOf(form.agentMemberId) || networkName(network);
   const steps = composeSteps({
     t,
     workspaceId,
@@ -223,7 +220,7 @@ export function wizardView(
   stepsData: StepsData,
   primary: () => void,
 ) {
-  const { request, overview } = props;
+  const { request } = props;
   const { form, patch, agents } = formState;
   const { steps, isAgentBeta, agentName } = stepsData;
   const { stepIndex, finished, error } = phase;
@@ -255,9 +252,6 @@ export function wizardView(
     ),
     primary,
     onBack: () => phase.setStepIndex(Math.max(0, stepIndex - 1)),
-    sameNetworkCount: overview.connections.filter(
-      (one) => one.network === network,
-    ).length,
     needs: [
       t(`networks.${network}.need.need1`),
       t(`networks.${network}.need.need2`),

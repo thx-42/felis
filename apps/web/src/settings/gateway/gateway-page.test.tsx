@@ -187,8 +187,9 @@ test("an admin sees every connection, opens one, and may add any network", async
   await waitFor(
     () => root.textContent?.includes("Ajouter une connexion") ?? false,
   );
-  expect(root.textContent).toContain("Maison");
-  expect(root.textContent).toContain("Dev");
+  expect(root.textContent).not.toContain("Maison");
+  expect(root.textContent).toContain("Ada");
+  expect(root.textContent).not.toContain("Dev");
   expect(root.textContent).toContain("2 connectées");
   expect(root.textContent).toContain("4 conversations");
   expect(root.textContent).toContain("Téléphone déconnecté");
@@ -206,7 +207,9 @@ test("an admin sees every connection, opens one, and may add any network", async
   expect(root.textContent).toContain("Un bot sur un serveur");
   await act(async () => {
     root
-      .querySelector<HTMLButtonElement>('button[aria-label="Telegram, Maison"]')
+      .querySelector<HTMLButtonElement>(
+        'button[aria-label="Telegram, Ada, @maison_bot"]',
+      )
       ?.click();
   });
   await waitFor(() => root.textContent?.includes("Qui répond") ?? false);
@@ -226,7 +229,7 @@ test("a member sees the WhatsApp Agent beta card and no admin add grid", async (
   );
   expect(root.textContent).toContain("Relier");
   expect(root.textContent).toContain("Pas encore relié");
-  expect(root.textContent).toContain("Mon agent");
+  expect(root.textContent).toContain("Ada");
   expect(root.textContent).not.toContain("Ajouter une connexion");
   await act(async () => {
     button(root, "Ajouter").click();

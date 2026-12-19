@@ -2,11 +2,12 @@ import type { Locale } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
-import { agent, gatewayChat, member, toolCall } from "../db/schema.ts";
+import { gatewayChat, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { executeCommand, type GatewayCommandDeps } from "./commands.ts";
 import {
+  connectionAgentName,
   ensureGatewayChat,
   rememberInbound,
   syncRespondingAgent,
@@ -15,6 +16,7 @@ import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
 import type { ProgressState } from "./progress.ts";
 import { sendTo, sendToChat } from "./send.ts";
+
 import type {
   GatewayAdapter,
   GatewayApprovalAction,
@@ -34,15 +36,6 @@ export type GatewayDispatchDeps = GatewayCommandDeps & {
 
 type ChatRow = typeof gatewayChat.$inferSelect;
 type Linked = { memberId: string; userId: string };
-
-function handleOf(db: Database, memberId: string): string | undefined {
-  return db
-    .select({ handle: agent.handle })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, memberId))
-    .get()?.handle;
-}
 
 async function pairingStep(
   deps: GatewayDispatchDeps,
@@ -69,9 +62,7 @@ async function pairingStep(
     return true;
   }
   ensureGatewayChat(deps.db, connection, result, msg, locale);
-  const name =
-    (connection.agentMemberId && handleOf(deps.db, connection.agentMemberId)) ||
-    connection.name;
+  const name = connectionAgentName(deps.db, connection);
   await sendTo(
     adapter,
     msg,

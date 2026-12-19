@@ -23,7 +23,6 @@ export type WizardRequest = {
 };
 
 export type WizardForm = {
-  name: string;
   agentMemberId: string;
   waMode: WhatsAppMode;
   imMode: ImessageMode;

@@ -10,9 +10,10 @@ import {
 } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { chatOfThread } from "./conversation.ts";
+import { chatOfThread, connectionAgentName } from "./conversation.ts";
 import type { RuntimeDeps } from "./runtime-base.ts";
 import { sendToChat } from "./send.ts";
+
 import type { GatewayAdapter } from "./types.ts";
 
 export type NotifyDeps = {
@@ -133,7 +134,7 @@ export async function announcePresence(
   const body = translate(
     locale,
     online ? "gateway:presence.online" : "gateway:presence.offline",
-    { name: connection.name },
+    { name: connectionAgentName(db, connection) },
   );
   const links = db
     .select()

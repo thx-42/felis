@@ -180,7 +180,7 @@ export type GatewaySecrets = z.infer<typeof gatewaySecretsSchema>;
 export const createGatewayConnectionSchema = z.strictObject({
   network: gatewayNetworkSchema,
   mode: gatewayModeSchema.optional(),
-  name: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(40).optional(),
   agentMemberId: z.string().min(1),
   groupPolicy: gatewayGroupPolicySchema.optional(),
   config: gatewayConnectionConfigSchema.optional(),

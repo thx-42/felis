@@ -43,7 +43,6 @@ export function initialForm(
     overview.macMachines[0]?.id ??
     "";
   return {
-    name: connection?.name ?? "",
     agentMemberId: connection?.agentMemberId ?? agents[0]?.id ?? "",
     waMode: initialMode(
       request,
@@ -75,7 +74,6 @@ function whatsappCreate(form: WizardForm): CreateGatewayConnection {
   const base = {
     network: "whatsapp" as const,
     mode: form.waMode,
-    name: form.name.trim(),
     agentMemberId: form.agentMemberId,
   };
   if (form.waMode === "phone") {
@@ -110,7 +108,6 @@ export function buildCreateInput(
   if (network === "whatsapp") return whatsappCreate(form);
   const base = {
     network,
-    name: form.name.trim(),
     agentMemberId: form.agentMemberId,
   };
   if (network === "telegram" || network === "discord") {
@@ -119,7 +116,6 @@ export function buildCreateInput(
   if (network === "slack") {
     return {
       ...base,
-      config: { slackAppName: form.name.trim() },
       ...withSecrets(
         secretsOf({ botToken: form.botToken, appToken: form.appToken }),
       ),
@@ -253,7 +249,7 @@ export function stepReady(
   network: GatewayNetwork,
 ): boolean {
   if (reconnect === undefined) {
-    if (form.name.trim() === "" || form.agentMemberId === "") return false;
+    if (form.agentMemberId === "") return false;
   }
   switch (stepId) {
     case "token":

@@ -110,18 +110,7 @@ test("the iMessage wizard offers the Mac and Photon methods", async () => {
   await act(async () => {
     button(root, "Avec Photon").click();
   });
-  const nameInput = root.querySelector<HTMLInputElement>(
-    "#gateway-wizard-name",
-  );
-  expect(nameInput).not.toBeNull();
-  await act(async () => {
-    const setter = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      "value",
-    )?.set;
-    setter?.call(nameInput, "Perso");
-    nameInput?.dispatchEvent(new Event("input", { bubbles: true }));
-  });
+  expect(root.querySelector("#gateway-wizard-name")).toBeNull();
   await act(async () => {
     button(root, "Continuer").click();
   });

@@ -46,6 +46,20 @@ test("session numbers survive restarts and are scoped to one external chat", asy
   expect(lastSent(s)).toBe(fr("gateway:commands.sessionMissing"));
 });
 
+test("a connection follows its assigned agent without a custom name", async () => {
+  const { service, ids } = await createScene();
+  const connection = service.createConnection(ids.ws, ids.ownerUserId, {
+    network: "telegram",
+    agentMemberId: ids.mokaMemberId,
+  });
+  expect(connection.name).toBe("moka");
+  expect(
+    service.updateConnection(ids.ws, ids.ownerUserId, connection.id, {
+      agentMemberId: ids.noxMemberId,
+    }).name,
+  ).toBe("nox");
+});
+
 test.each([
   [{}, []],
   [{ announceStart: true }, ["online"]],
@@ -73,7 +87,7 @@ test.each([
     expect(s.fake.sent.map((m) => [m.externalChatId, m.bodyText])).toEqual(
       events.map((event) => [
         "chat-1",
-        fr(`gateway:presence.${event}`, { name: connection.name }),
+        fr(`gateway:presence.${event}`, { name: "moka" }),
       ]),
     );
   },

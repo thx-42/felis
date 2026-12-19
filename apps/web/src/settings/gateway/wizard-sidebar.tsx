@@ -5,7 +5,6 @@ import type {
 } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../../avatar/member-avatar.tsx";
-import { Input } from "../../ui/input.tsx";
 import { LineIcon } from "../../ui/line-icon.tsx";
 import { Select } from "../../ui/select.tsx";
 import { glyphs } from "./glyphs.ts";
@@ -19,7 +18,6 @@ export function WizardSidebar({
   form,
   patch,
   agents,
-  sameNetworkCount,
   needs,
 }: {
   network: GatewayNetwork;
@@ -27,7 +25,6 @@ export function WizardSidebar({
   form: WizardForm;
   patch: WizardPatch;
   agents: readonly SidebarMember[];
-  sameNetworkCount: number;
   needs: readonly string[];
 }) {
   const { t } = useTranslation("gateway");
@@ -71,37 +68,19 @@ export function WizardSidebar({
             <strong className="text-sm font-semibold">{reconnect.name}</strong>
           </div>
         ) : (
-          <>
-            <div className="field">
-              <label className="label" htmlFor="gateway-wizard-name">
-                {t("wizard.nameLabel")}
-              </label>
-              <Input
-                id="gateway-wizard-name"
-                maxLength={40}
-                value={form.name}
-                placeholder={
-                  sameNetworkCount > 0
-                    ? t("wizard.namePlaceholderNext")
-                    : t("wizard.namePlaceholderFirst")
-                }
-                onChange={(event) => patch({ name: event.target.value })}
-              />
-            </div>
-            <div className="field">
-              <span className="label">{t("wizard.agentLabel")}</span>
-              <Select
-                label={t("wizard.agentLabel")}
-                value={form.agentMemberId}
-                options={agents.map((agent) => ({
-                  id: agent.id,
-                  label: agent.displayName,
-                  icon: <MemberAvatar member={agent} size={22} />,
-                }))}
-                onChange={(agentMemberId) => patch({ agentMemberId })}
-              />
-            </div>
-          </>
+          <div className="field">
+            <span className="label">{t("wizard.agentLabel")}</span>
+            <Select
+              label={t("wizard.agentLabel")}
+              value={form.agentMemberId}
+              options={agents.map((agent) => ({
+                id: agent.id,
+                label: agent.displayName,
+                icon: <MemberAvatar member={agent} size={22} />,
+              }))}
+              onChange={(agentMemberId) => patch({ agentMemberId })}
+            />
+          </div>
         )}
       </div>
     </aside>

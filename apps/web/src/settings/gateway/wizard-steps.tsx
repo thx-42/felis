@@ -103,10 +103,7 @@ export function slackSteps(ctx: StepContext): WizardStep[] {
       t(`steps.slack.commands.${name}`),
     ]),
   ) as Record<(typeof gatewayCommandNames)[number], string>;
-  const manifest = gatewaySlackManifest(
-    descriptions,
-    form.name.trim() || undefined,
-  );
+  const manifest = gatewaySlackManifest(descriptions, ctx.agentName);
   return [
     {
       id: "create",
