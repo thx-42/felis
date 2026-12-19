@@ -76,17 +76,20 @@ export function SessionActions({
         </ButtonMenu>
       </span>
       {writes ? (
-        <span className="flex items-center gap-2.5 max-md:hidden">
-          <Button
-            size="sm"
-            variant="ghost"
+        <span className="flex flex-none items-center gap-1 max-md:hidden">
+          <button
+            type="button"
+            className="icon-btn size-8 flex-none gap-1 @3xl:h-11 @3xl:w-20 @3xl:flex-col @3xl:text-xs disabled:opacity-50"
             title={summarizeLabel}
             aria-label={summarizeLabel}
             disabled={summarize.isPending}
             onClick={() => summarize.mutate()}
           >
             <Glyph name="summary" className="size-5" />
-          </Button>
+            <span className="hidden max-w-full truncate @3xl:block">
+              {summarizeLabel}
+            </span>
+          </button>
           <Button
             size="sm"
             variant="ghost"

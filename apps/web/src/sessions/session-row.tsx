@@ -25,10 +25,12 @@ export function SessionOrigin({ origin }: { origin: SessionOriginInfo }) {
       role="img"
       aria-label={label}
       title={label}
-      className="flex flex-none items-center gap-1 text-xs text-ink-3"
+      className="flex min-w-0 max-w-48 items-center gap-1 text-xs text-ink-3"
     >
       <NetworkBadge network={origin.network} size={16} />
-      <span aria-hidden="true">{origin.connectionName}</span>
+      <span className="truncate" aria-hidden="true">
+        {origin.connectionName}
+      </span>
     </span>
   );
 }

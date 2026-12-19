@@ -3,7 +3,9 @@ import { cn } from "../lib/cn.ts";
 /** Line icons for tabs and search results, 24×24 at 1.7 (D-147). */
 const shapes = {
   history: "M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2",
-  summary: "M4 6h16M4 12h12M4 18h8",
+  summary: "M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h5",
+  people:
+    "M10 4a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M3 20v-2a7 5 0 0 1 14 0v2M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14q3 1 3 5",
   room: "M9.5 4l-2 16M16.5 4l-2 16M4.5 9h16M3.5 15h16",
   messages:
     "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z",

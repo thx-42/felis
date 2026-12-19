@@ -2,6 +2,7 @@ import {
   gatewayConnectionSchema,
   gatewayPairingSchema,
   sessionsSchema,
+  threadStateSchema,
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
@@ -17,6 +18,13 @@ import {
 let server: TestServer;
 
 afterEach(() => server?.cleanup());
+
+async function originOf(threadId: string | undefined) {
+  const response = await server.browser.get(
+    `/api/threads/${threadId}/messages`,
+  );
+  return threadStateSchema.parse(await response.json()).sessionOrigin;
+}
 
 async function listed(ws: string) {
   const response = await server.browser.get(`/api/workspaces/${ws}/sessions`);
@@ -77,6 +85,10 @@ test("a messaging conversation is listed as its own session with its origin", as
     isMain: false,
     origin: { network: "telegram", connectionName: "Maison" },
   });
+  expect(await originOf(chat?.threadId)).toEqual({
+    network: "telegram",
+    connectionName: "Maison",
+  });
   const main = server.db
     .select()
     .from(thread)
@@ -93,5 +105,6 @@ test("a messaging conversation is listed as its own session with its origin", as
   const ordinary = (await listed(ws)).find(
     (entry) => entry.threadId === main?.id,
   );
+  expect(await originOf(main?.id)).toBeNull();
   expect(ordinary).toMatchObject({ isMain: true, origin: null });
 });

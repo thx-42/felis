@@ -12,6 +12,7 @@ import { ApiError } from "../lib/api.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { useProjects } from "../projects/queries.ts";
+import { SessionOrigin } from "../sessions/session-row.tsx";
 import { Button } from "../ui/button.tsx";
 import { ComposerArea } from "./composer-area.tsx";
 import { MentionsProvider } from "./mentions.tsx";
@@ -170,15 +171,26 @@ export function Conversation(props: ComponentProps<typeof ConversationBody>) {
   );
 }
 
-function ThreadTitle({ title, subtitle }: { title: string; subtitle: string }) {
+function ThreadTitle({
+  title,
+  subtitle,
+  origin,
+}: {
+  title: string;
+  subtitle: string;
+  origin: ThreadState["sessionOrigin"];
+}) {
   return (
-    <div className="mr-auto flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-2.5">
+    <div className="mr-auto flex min-w-0 flex-col">
       <h1 className="truncate text-[15px] leading-tight font-semibold">
         {title}
       </h1>
-      {subtitle === "" ? null : (
-        <p className="truncate text-xs text-ink-3 md:text-[13px]">{subtitle}</p>
-      )}
+      {origin || subtitle ? (
+        <div className="flex min-w-0 items-center gap-2 text-xs text-ink-3">
+          {origin ? <SessionOrigin origin={origin} /> : null}
+          <span className="truncate">{subtitle}</span>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -262,10 +274,14 @@ function ConversationBody({
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header
         hidden={headless}
-        className="flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:gap-2.5 md:px-5"
+        className="@container flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:px-5"
       >
         {back}
-        <ThreadTitle title={title} subtitle={subtitle} />
+        <ThreadTitle
+          title={title}
+          subtitle={subtitle}
+          origin={state?.sessionOrigin}
+        />
         {actions}
       </header>
       {temporary ? <TemporaryNote /> : null}
