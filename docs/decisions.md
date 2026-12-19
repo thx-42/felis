@@ -2990,8 +2990,14 @@ Une session est un fil, à plat : plus de « créer un fil » sous un message, s
 lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
 à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
 titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
-« Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
-colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
+Le bouton « Résumer » et `/summary` demandent confirmation avant de solliciter l’agent sans outil,
+sur le compte du demandeur. Il faut six nouveaux messages visibles contenant du texte dans ce fil.
+Le serveur conserve la date du résumé réussi et l’identifiant du dernier message lu au départ de
+la requête. Les messages arrivés entre-temps comptent pour le prochain résumé. Pour les résumés
+antérieurs à la migration 0098, le compteur repart à la mise à jour et la date reste inconnue.
+Le résumé ne modifie pas le contexte envoyé au modèle.
+
+Une session ouverte sans nom prend
 celui de ses premiers mots.
 
 ## D-216 : sessions nommées, commandes et recherche reliée
