@@ -1,6 +1,7 @@
 import { type Note, notePathSchema } from "@felis/shared";
 import { type FormEvent, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import { MentionButton } from "../chat/mentions.tsx";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { NoteHeaderActions } from "./note-actions.tsx";
@@ -30,9 +31,16 @@ function Byline({ note }: { note: Note }) {
       {note.path.includes("/") && (
         <span>{note.path.slice(0, note.path.lastIndexOf("/"))} · </span>
       )}
-      {note.modifiedBy === null
-        ? t("notes.modified", { date })
-        : t("notes.modifiedBy", { name: note.modifiedBy, date })}
+      {note.modifiedBy === null ? (
+        t("notes.modified", { date })
+      ) : (
+        <Trans
+          t={t}
+          i18nKey="notes.modifiedBy"
+          values={{ date }}
+          components={{ author: <MentionButton handle={note.modifiedBy} /> }}
+        />
+      )}
     </p>
   );
 }

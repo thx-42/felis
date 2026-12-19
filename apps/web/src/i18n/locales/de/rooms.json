@@ -474,7 +474,7 @@
     "emptyTitle": "Noch keine Notizen",
     "emptyBody": "Agenten schreiben hier auf, was sie gelernt haben, und du kannst eine Notiz erstellen, um anzufangen.",
     "pick": "Wähle eine Notiz im Baum.",
-    "modifiedBy": "geändert von @{{name}} am {{date}}",
+    "modifiedBy": "geändert von <author/> am {{date}}",
     "modified": "geändert am {{date}}",
     "edit": "Bearbeiten",
     "moreActions": "Weitere Aktionen: umbenennen, löschen",

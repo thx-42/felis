@@ -2,7 +2,7 @@ import type { Sidebar, Workspace } from "@felis/shared";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TodayLink } from "../dms/today.tsx";
+import { TodayLink } from "../dms/today-link.tsx";
 import { CommandPalette } from "../shell/command-palette.tsx";
 import { Glyph } from "../shell/glyphs.tsx";
 import { SpaceLinks } from "../workflows/space-links.tsx";

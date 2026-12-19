@@ -28,20 +28,20 @@ function DescribedOptions({
   onPick: (picked: string[]) => void;
 }) {
   return (
-    <fieldset className="flex max-h-64 flex-col overflow-y-auto rounded-md border border-line">
+    <fieldset className="flex max-h-64 flex-col gap-1 overflow-y-auto">
       <legend className="sr-only">{card.question}</legend>
       {card.options.map((option, index) => {
         const detail = card.details?.[index];
         return (
           <label
             key={option}
-            className="flex cursor-pointer items-start gap-3 border-b border-line px-3 py-2 last:border-b-0 hover:bg-hover has-checked:bg-hover"
+            className="flex cursor-pointer min-h-11 shrink-0 items-center gap-3 rounded-lg bg-raised px-3 py-2 hover:bg-hover has-checked:bg-accent/15 has-checked:text-accent"
           >
             <input
               type={card.multiple ? "checkbox" : "radio"}
               checked={picked.includes(option)}
               onChange={() => onPick(toggled(picked, option, card.multiple))}
-              className="mt-1 accent-accent"
+              className="size-4 shrink-0 accent-accent"
             />
             <span className="flex min-w-0 flex-col">
               <span className="text-sm font-semibold">{option}</span>
@@ -66,7 +66,7 @@ function Options({
   picked: string[];
   onPick: (picked: string[]) => void;
 }) {
-  if (card.details !== undefined && card.looks === undefined) {
+  if (card.looks === undefined) {
     return <DescribedOptions card={card} picked={picked} onPick={onPick} />;
   }
   return (

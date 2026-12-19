@@ -474,7 +474,7 @@
     "emptyTitle": "No notes yet",
     "emptyBody": "Agents write what they learn here, and you can create a note to get started.",
     "pick": "Pick a note in the tree.",
-    "modifiedBy": "modified by @{{name}} on {{date}}",
+    "modifiedBy": "modified by <author/> on {{date}}",
     "modified": "modified on {{date}}",
     "edit": "Edit",
     "moreActions": "More actions: rename, delete",

@@ -99,6 +99,9 @@ export async function reachesAGoal(world: World): Promise<void> {
   await sees(page, "Objectif atteint en 2 tours");
   await sees(page, "Jardin · 105 € par nuit");
   expect(await page.getByRole("img", { name: "Rempli" }).count()).toBe(2);
+  expect(
+    await page.getByRole("link", { name: "Comparatif des hôtels" }).count(),
+  ).toBe(1);
   await shot(page, "63-goal-page-done");
 
   await checkCompletedGoal(page);

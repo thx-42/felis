@@ -80,7 +80,7 @@ export function Rail({
   return (
     <nav
       aria-label={t("rail.workspaces")}
-      className="flex h-full w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-panel py-3"
+      className="flex h-full w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-(--sidebar) py-3"
     >
       <MessagesLink current={inMessages} />
       <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />

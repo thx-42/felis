@@ -34,7 +34,7 @@ export function Approval({
   return (
     <section
       aria-label={t("approval.label")}
-      className="card mb-1 grid gap-3 border-warn/30 p-3 md:p-4"
+      className="mb-1 grid gap-3 rounded-lg border border-line-2 bg-surface p-3 md:p-5"
     >
       <p className="flex items-center gap-2 text-sm font-semibold">
         <span className="dot warn" aria-hidden="true" />
@@ -44,15 +44,17 @@ export function Approval({
       </p>
 
       {call.guard === undefined ? null : (
-        <div className="grid gap-1 rounded-sm bg-warn/10 p-3 text-sm text-warn">
+        <div className="grid gap-1 rounded-lg bg-warn/10 p-3 text-sm text-warn">
           <p className="font-semibold">{t("approval.guardDoubts")}</p>
           <p className="t3 max-h-32 overflow-auto whitespace-pre-wrap">
             {call.guard}
           </p>
         </div>
       )}
-      <ToolTitle view={toolView(call)} />
-      <ToolArguments call={call} />
+      <div className="grid min-w-0 gap-2">
+        <ToolTitle view={toolView(call)} />
+        <ToolArguments call={call} />
+      </div>
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">
           <p>{t("approval.serverAsks")}</p>
@@ -70,7 +72,7 @@ export function Approval({
           {t(call.guard === undefined ? "approval.allow" : "approval.anyway")}
         </Button>
         <Button
-          variant={call.guard === undefined ? "ghost" : "primary"}
+          variant={call.guard === undefined ? "secondary" : "primary"}
           disabled={busy}
           onClick={() => void decide("deny")}
         >

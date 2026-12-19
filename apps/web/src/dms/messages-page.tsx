@@ -6,7 +6,7 @@ import { useMe } from "../onboarding/queries.ts";
 import { MySpace } from "../space/my-space.tsx";
 import { DmRow } from "./dm-row.tsx";
 import { useDms } from "./queries.ts";
-import { Today, TodayLink } from "./today.tsx";
+import { Today } from "./today.tsx";
 
 function agentMap(agents: readonly AgentSummary[]): Map<string, AgentSummary> {
   return new Map(agents.map((agent) => [agent.id, agent]));
@@ -32,7 +32,6 @@ export function MessagesPage() {
     return <Today />;
   return (
     <section className="flex flex-1 flex-col gap-4 px-3 py-4">
-      <TodayLink />
       <MySpace />
       <h1 className="h1 px-2">{t("page.title")}</h1>
       {dms.isPending ? (

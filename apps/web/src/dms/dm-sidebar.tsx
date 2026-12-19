@@ -147,7 +147,7 @@ export function DmSidebar({ threadId }: { threadId: string | undefined }) {
     agents.find((agent) => agent.personal) ?? entries[0]?.agent
   )?.id;
   return (
-    <div className="flex flex-col bg-panel">
+    <div className="flex flex-col bg-(--sidebar)">
       <header className="flex h-14 flex-none items-center gap-1 border-b border-line pl-3.5 pr-2.5">
         <h2 className="min-w-0 flex-1 truncate text-[15px] font-semibold tracking-[-0.01em]">
           {t("rooms:spaces.mine")}

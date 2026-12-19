@@ -34,7 +34,7 @@ function Toolbar({
   const { t } = useTranslation("rooms");
   const chevron = "size-4";
   return (
-    <header className="flex flex-wrap items-center gap-3.5 border-b border-line pb-4">
+    <header className="flex flex-wrap items-center gap-3.5 pb-4">
       <h1 className="h1">{title}</h1>
       <div className="flex items-center gap-0.5">
         <Button

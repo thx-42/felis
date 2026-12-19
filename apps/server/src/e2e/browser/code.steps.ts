@@ -59,6 +59,10 @@ async function createsTheProject(world: World): Promise<void> {
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");
   await button(dialog, "Créer").click();
   await dialog.waitFor({ state: "detached" });
+  await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
+  await page.getByRole("heading", { name: "Le projet dort" }).waitFor();
+  await shot(page, "code-asleep");
+  await page.goBack();
   await button(page, "Allumer").click();
   await sees(page, "Allumé");
   await shot(page, "80-code-projects");

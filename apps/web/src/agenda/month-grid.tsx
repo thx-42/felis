@@ -32,7 +32,7 @@ export function MonthGrid({
   const { t, i18n } = useTranslation("rooms");
   const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-auto border-t border-line">
+    <div className="flex min-h-0 flex-1 flex-col overflow-auto">
       <div className="grid grid-cols-7 border-b border-line">
         {columns.slice(0, 7).map(({ day }) => (
           <h2 key={day.getDay()} className="eyebrow py-2 text-center">

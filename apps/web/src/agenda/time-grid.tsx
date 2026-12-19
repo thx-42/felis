@@ -197,10 +197,7 @@ export function TimeGrid({
   }, [first, columns.length]);
   const template = `3.5rem repeat(${columns.length}, minmax(0, 1fr))`;
   return (
-    <div
-      ref={scroller}
-      className="min-h-0 flex-1 overflow-auto border-t border-line"
-    >
+    <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
       <div
         className="sticky top-0 z-20 grid border-b border-line bg-bg"
         style={{ gridTemplateColumns: template }}

@@ -237,7 +237,7 @@ export async function writesWhileWorkingAndReplies(
   await shot(page, "07-reply");
 }
 
-export async function answersFromToday({ page, fake, server }: World) {
+export async function answersFromToday({ page, fake }: World) {
   const question = "Quel trajet dois-je préparer ?";
   fake.queue(
     {
@@ -253,7 +253,9 @@ export async function answersFromToday({ page, fake, server }: World) {
   await page.getByRole("heading", { name: question }).waitFor();
   const today = await page.context().newPage();
   try {
-    await today.goto(`${server.origin}/messages#today`);
+    await today.goto(page.url());
+    await today.getByRole("link", { name: /Aujourd’hui.*1/ }).click();
+    await today.waitForURL("**/messages#today");
     const option = today.getByRole("radio", { name: "Train direct" });
     await option.waitFor();
     await today.evaluate(

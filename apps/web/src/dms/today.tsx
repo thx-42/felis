@@ -10,32 +10,11 @@ import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
-import { TodayIcon } from "../workflows/space-icon.tsx";
 
 type News = z.infer<typeof activitySchema>;
 const row =
   "flex min-h-12 items-start gap-3 rounded-md px-2 py-3 hover:bg-hover";
 const heading = "mt-7 mb-2 px-2 text-sm font-semibold text-ink";
-
-export function TodayLink() {
-  const { t } = useTranslation(["dms", "panel"]);
-  const needs = usePanel().data?.needs.length ?? 0;
-  return (
-    <Link
-      to="/messages"
-      hash="today"
-      className="flex min-h-12 items-center gap-3 border-b border-line px-1.5 py-2.5 text-sm font-semibold text-ink no-underline hover:bg-hover"
-    >
-      <TodayIcon />
-      <span>{t("dms:today")}</span>
-      {needs > 0 ? (
-        <span className="ml-auto text-xs font-medium text-warn">
-          {t("panel:forYou")} · {needs}
-        </span>
-      ) : null}
-    </Link>
-  );
-}
 
 function Updates({
   entries,
@@ -88,6 +67,7 @@ function Answer({ need }: { need: Extract<Need, { kind: "question" }> }) {
   const cache = useQueryClient();
   return (
     <Composer
+      embedded
       label={need.agent.name}
       choices={need.card}
       draftKey={`today:${need.runId}`}
@@ -133,7 +113,7 @@ function Pending({ panel }: { panel: Panel }) {
         return (
           <div
             key={need.kind === "approval" ? need.call.id : need.runId}
-            className="mb-3 rounded-xl border border-line bg-surface"
+            className="mb-3 rounded-xl border border-line bg-surface p-1 focus-within:border-accent/60"
           >
             <div className={row}>
               <Face agent={need.agent} />

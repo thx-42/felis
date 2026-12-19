@@ -474,7 +474,7 @@
     "emptyTitle": "Aucune note pour l’instant",
     "emptyBody": "Les agents écrivent ici ce qu’ils apprennent, et tu peux créer une note pour commencer.",
     "pick": "Choisis une note dans l’arbre.",
-    "modifiedBy": "modifié par @{{name}} le {{date}}",
+    "modifiedBy": "modifié par <author/> le {{date}}",
     "modified": "modifié le {{date}}",
     "edit": "Modifier",
     "moreActions": "Plus d’actions : renommer, supprimer",

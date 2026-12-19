@@ -75,7 +75,7 @@ function Deliverable({ label, href }: { label: string; href: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex items-center gap-2.5 rounded-xl border border-line-2 bg-raised px-3.5 py-2.5 text-sm hover:bg-hover"
+      className="flex items-center gap-2.5 rounded-md border border-line-2 bg-surface px-3.5 py-2.5 text-sm hover:bg-hover"
     >
       <span className="text-accent">
         <LinkIcon />
@@ -83,6 +83,16 @@ function Deliverable({ label, href }: { label: string; href: string }) {
       <span className="font-medium [overflow-wrap:anywhere]">{label}</span>
     </a>
   );
+}
+
+/** A final standalone link already has its own button below the report. */
+function reportBody(report: string, links: ReturnType<typeof deliverablesOf>) {
+  const text = report.trimEnd();
+  const start = text.lastIndexOf("\n") + 1;
+  const last = text.slice(start);
+  return links.some(({ label, href }) => last === `[${label}](${href})`)
+    ? text.slice(0, start).trimEnd()
+    : report;
 }
 
 function ResultCard({
@@ -97,6 +107,7 @@ function ResultCard({
   const { t } = useTranslation("goals");
   const root = rootPart(goal);
   const links = report === null ? [] : deliverablesOf(report);
+  const body = reportBody(report ?? "", links);
   return (
     <section
       aria-label={t("report")}
@@ -128,9 +139,9 @@ function ResultCard({
           </div>
           <ReopenButton workspaceId={workspaceId} goal={goal} />
         </header>
-        {report === null ? null : (
+        {!body ? null : (
           <Markdown
-            text={report}
+            text={body}
             className="text-[15.5px] leading-[1.7] text-ink-2"
           />
         )}

@@ -24,10 +24,23 @@ export function ReopenButton({
     <>
       <Button
         variant="secondary"
-        size="sm"
+        size="md"
         {...(className === undefined ? {} : { className })}
         onClick={() => setAsking(true)}
       >
+        <svg
+          aria-hidden="true"
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M4 10a8 8 0 1 1 2 8M4 4v6h6" />
+        </svg>
         {t("reopen")}
       </Button>
       {asking ? (

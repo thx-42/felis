@@ -474,7 +474,7 @@
     "emptyTitle": "还没有笔记",
     "emptyBody": "Agent 会在这里记录所学内容，你也可以创建一条笔记开始。",
     "pick": "在树中选择一条笔记。",
-    "modifiedBy": "由 @{{name}} 于 {{date}} 修改",
+    "modifiedBy": "由 <author/> 于 {{date}} 修改",
     "modified": "于 {{date}} 修改",
     "edit": "编辑",
     "moreActions": "更多操作：重命名、删除",

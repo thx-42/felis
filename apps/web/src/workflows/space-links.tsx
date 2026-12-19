@@ -1,10 +1,11 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { TodayLink } from "../dms/today-link.tsx";
 import { GoalsWaiting } from "../goals/goals-waiting.tsx";
 import { sideHeadingClass, sideLinkClass } from "../ui/woven.ts";
 import { useHiddenSpaces } from "./hidden-spaces.ts";
 import { PhoneMore, PhoneTile } from "./phone-space-tiles.tsx";
-import { SpaceIcon, type SpaceKey, TodayIcon } from "./space-icon.tsx";
+import { SpaceIcon, type SpaceKey } from "./space-icon.tsx";
 import { SpacePins } from "./space-pins.tsx";
 
 export type { SpaceKey } from "./space-icon.tsx";
@@ -154,7 +155,6 @@ function SpaceGrid({
   withHeading: boolean;
   pathname: string;
 }) {
-  const { t } = useTranslation("dms");
   return (
     <section
       data-tour={offered.length === spaces.length ? "tools" : undefined}
@@ -167,17 +167,7 @@ function SpaceGrid({
         </div>
       ) : null}
       <nav aria-label={heading} className="grid grid-cols-2 gap-x-0.5 gap-y-px">
-        {withToday ? (
-          <Link
-            to="/messages"
-            hash="today"
-            aria-current={pathname === "/messages" ? "page" : undefined}
-            className={sideLinkClass}
-          >
-            <TodayIcon />
-            <span className="truncate">{t("today")}</span>
-          </Link>
-        ) : null}
+        {withToday && <TodayLink />}
         {visible.map((space) => (
           <GridLink
             key={space.key}

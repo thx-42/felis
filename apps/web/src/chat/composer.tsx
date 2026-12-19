@@ -55,6 +55,7 @@ function formHandlers(
 }
 
 type ComposerProps = {
+  embedded?: boolean;
   label: string;
   /** The question waiting for an answer, if the agent offered some. */
   choices?: ChoicesCard | undefined;
@@ -90,7 +91,20 @@ type ComposerProps = {
   hint?: ReactNode;
 };
 
+function formStyle(embedded: boolean | undefined) {
+  return embedded
+    ? "flex min-w-0 flex-col gap-1 px-2 pb-2"
+    : "mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-2.5 pt-1 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-6 md:pb-5";
+}
+
+function boxStyle(embedded: boolean | undefined) {
+  return embedded
+    ? "relative"
+    : "relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1 transition-colors focus-within:border-accent/60 md:p-1.5";
+}
+
 export function Composer({
+  embedded,
   label,
   choices,
   asker,
@@ -127,10 +141,7 @@ export function Composer({
   });
   const handlers = formHandlers(submit, attach, onAttach);
   return (
-    <form
-      className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-2.5 pt-1 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-6 md:pb-5"
-      {...handlers}
-    >
+    <form className={formStyle(embedded)} {...handlers}>
       <ComposerAbove
         draft={draft}
         approval={approval}
@@ -138,10 +149,7 @@ export function Composer({
         panel={flow.panel}
       />
       {activity}
-      <div
-        data-tour="composer"
-        className="relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1 transition-colors focus-within:border-accent/60 md:p-1.5"
-      >
+      <div data-tour="composer" className={boxStyle(embedded)}>
         {mention.menu}
         {choices === undefined || approval ? null : (
           <QuestionPanel

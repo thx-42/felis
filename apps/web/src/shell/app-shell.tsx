@@ -37,7 +37,7 @@ export function AppShell({
       >
         <div className="hidden min-h-0 md:block">{rail}</div>
         {sidebar === undefined ? null : (
-          <div className="hidden min-h-0 flex-col border-r border-line bg-panel md:flex">
+          <div className="hidden min-h-0 flex-col border-r border-line bg-(--sidebar) md:flex">
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               {sidebar}
             </div>

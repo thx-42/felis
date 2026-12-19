@@ -22,7 +22,7 @@ export function WorkspaceSidebar({
   const { t } = useTranslation("rooms");
   return (
     <div
-      className="flex min-h-full flex-col bg-panel"
+      className="flex min-h-full flex-col bg-(--sidebar)"
       style={
         workspaceColor ? ({ "--ws": workspaceColor } as CSSProperties) : {}
       }

@@ -474,7 +474,7 @@
     "emptyTitle": "ノートはまだありません",
     "emptyBody": "エージェントは学んだことをここに書き込みます。ノートを作成して始めることもできます。",
     "pick": "ツリーからノートを選択してください。",
-    "modifiedBy": "@{{name}} が {{date}} に変更",
+    "modifiedBy": "<author/> が {{date}} に変更",
     "modified": "{{date}} に変更",
     "edit": "編集",
     "moreActions": "その他の操作：名前を変更、削除",

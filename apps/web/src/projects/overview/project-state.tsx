@@ -51,8 +51,8 @@ export function ProjectStateCard({
       >
         <PowerIcon />
       </span>
-      <div className="relative flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="text-[17px] font-semibold">
+      <div className="relative flex min-w-[min(100%,12rem)] flex-1 flex-col gap-1">
+        <h2 className="text-xl font-semibold tracking-tight md:text-2xl">
           {archived
             ? t("state.archived")
             : transitional
