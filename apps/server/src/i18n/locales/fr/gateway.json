@@ -122,14 +122,5 @@
     "sent": "Fichier envoyé · {{name}}",
     "unavailable": "Envoi impossible. Vérifie la connexion et le fichier.",
     "tooLarge": "Le fichier dépasse 20 Mio. Réduis sa taille."
-  },
-  "guest": {
-    "link": "Ce compte Telegram n’est pas lié. Dans felis, ouvre Paramètres › Gateway, choisis Telegram puis « Relier mon compte ». Sans compte felis, demande un code invité à la personne qui gère le bot. Envoie le code ici en privé.",
-    "welcome": "Accès invité · Tu peux discuter ici par écrit, sans accès aux outils, aux secrets ni aux conversations de felis. Envoie /new pour repartir de zéro.",
-    "invalid": "Ce code invité ne peut pas être utilisé ici. Demande une nouvelle invitation en privé.",
-    "wait": "Patiente un instant avant de renvoyer un message.",
-    "failed": "Je ne peux pas répondre pour le moment. Réessaie plus tard.",
-    "provider": "Pour inviter une personne, choisis un agent utilisant une clé API propre à cet espace de travail. Les abonnements et comptes empruntés ne sont pas disponibles en mode invité.",
-    "prompt": "Tu es {{name}}. Réponds dans la langue de la personne, en texte simple. Cette discussion privée en mode invité est isolée. Tu n’as ni outils, ni accès aux données de felis."
   }
 }

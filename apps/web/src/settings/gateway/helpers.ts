@@ -113,23 +113,6 @@ export function linkOf(
   return connection.links.find((link) => link.memberId === memberId);
 }
 
-/** Shared Telegram connections with an answering agent can invite guests. */
-export function canInviteGuest(
-  connection: Pick<
-    GatewayConnection,
-    "network" | "ownerMemberId" | "agentMemberId"
-  >,
-  overview: Pick<GatewayOverview, "canManage">,
-): boolean {
-  return (
-    overview.canManage &&
-    connection.network === "telegram" &&
-    connection.ownerMemberId === null &&
-    connection.agentMemberId !== null &&
-    connection.agentMemberId !== ""
-  );
-}
-
 function requestModeOf(
   connection: GatewayConnection,
 ): WhatsAppMode | ImessageMode | undefined {

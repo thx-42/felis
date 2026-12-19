@@ -122,14 +122,5 @@
     "sent": "Datei gesendet · {{name}}",
     "unavailable": "Senden fehlgeschlagen. Prüfe Verbindung und Datei.",
     "tooLarge": "Die Datei ist größer als 20 MiB. Verkleinere sie."
-  },
-  "guest": {
-    "link": "Dieses Telegram-Konto ist nicht verknüpft. Öffne in felis Einstellungen › Gateway, wähle Telegram und verknüpfe dein Konto. Ohne felis-Konto bitte die Bot-Verwaltung um einen Gastcode. Sende ihn hier privat.",
-    "welcome": "Gastzugang · Nur Textchat, ohne Zugriff auf Werkzeuge, Geheimnisse oder Gespräche in felis. Mit /new beginnst du von vorn.",
-    "invalid": "Dieser Gastcode ist hier ungültig. Bitte privat um eine neue Einladung.",
-    "wait": "Bitte warte einen Moment vor der nächsten Nachricht.",
-    "failed": "Ich kann gerade nicht antworten. Versuche es später erneut.",
-    "provider": "Wähle einen Agenten mit einem eigenen API-Schlüssel dieses Arbeitsbereichs. Gäste können keine Abos oder geliehenen Konten nutzen.",
-    "prompt": "Du bist {{name}}. Antworte in Klartext in der Sprache deines Gegenübers. Dieser private Gastchat ist isoliert. Du hast keine Werkzeuge und keinen Zugriff auf Daten in felis."
   }
 }

@@ -12,7 +12,6 @@ import type {
   GatewayService,
 } from "../gateway/types.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
-import type { ModelFactory } from "../runs/model.ts";
 import { createSignedInApp, testOrigin } from "./testing.ts";
 
 export type TestServer = Awaited<ReturnType<typeof createSignedInApp>>;
@@ -35,10 +34,7 @@ const echoWebhook = async (request: Request): Promise<Response> =>
  * A machine token, when given, is the only one the Mac bridge accepts.
  */
 export async function createGatewayApp(
-  options: {
-    modelFactory?: ModelFactory;
-    machine?: { token: string; machineId: string };
-  } = {},
+  options: { machine?: { token: string; machineId: string } } = {},
 ): Promise<GatewayApp> {
   const fakes = new Map<string, FakeAdapter>();
   const adapters = new Map<string, GatewayAdapter>();
@@ -63,7 +59,6 @@ export async function createGatewayApp(
     gateway: ({ db, vault, dataDir }) =>
       createGatewayService({
         db,
-        modelFactory: options.modelFactory,
         vault,
         dataDir,
         origin: testOrigin,

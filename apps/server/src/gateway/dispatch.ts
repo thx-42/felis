@@ -12,7 +12,6 @@ import {
   rememberInbound,
   syncRespondingAgent,
 } from "./conversation.ts";
-import type { createGuestChat } from "./guest-chat.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
 import type { ProgressState } from "./progress.ts";
@@ -33,7 +32,6 @@ export type GatewayDispatchDeps = GatewayCommandDeps & {
   dataDir: string;
   adapterFor(connectionId: string): GatewayAdapter | undefined;
   progress: ProgressState;
-  guestChat: ReturnType<typeof createGuestChat>;
 };
 
 type ChatRow = typeof gatewayChat.$inferSelect;
@@ -183,12 +181,7 @@ export async function handleInbound(
   const locale = workspaceLocale(deps.db, connection.workspaceId);
   if (await pairingStep(deps, connection, adapter, msg, locale)) return;
   const linked = resolveAccess(deps.db, connection, msg);
-  if (!linked) return deps.guestChat({ connection, adapter, msg, locale });
-  if (/^G-[A-F0-9]{24}$/i.test(msg.bodyText.trim())) {
-    if (!msg.isGroup)
-      await sendTo(adapter, msg, translate(locale, "gateway:guest.invalid"));
-    return;
-  }
+  if (!linked) return;
   if (!groupAllowed(connection, msg)) return;
   const chat = ensureGatewayChat(deps.db, connection, linked, msg, locale);
   if (!chat) return;

@@ -243,30 +243,6 @@ export function gatewayRoutes(
       "/workspaces/:workspaceId/gateway/connections/:id/whatsapp-auth",
       (context) => whatsappAuth(gateway, context),
     )
-    .post(
-      "/workspaces/:workspaceId/gateway/connections/:id/guests",
-      async (context) =>
-        context.json(
-          await gateway.inviteGuest(
-            workspaceOf(context),
-            context.get("userId"),
-            param(context, "id"),
-          ),
-          201,
-        ),
-    )
-    .delete(
-      "/workspaces/:workspaceId/gateway/connections/:id/guests/:guestId",
-      (context) => {
-        gateway.revokeGuest(
-          workspaceOf(context),
-          context.get("userId"),
-          param(context, "id"),
-          param(context, "guestId"),
-        );
-        return context.json({ ok: true });
-      },
-    )
     .post("/workspaces/:workspaceId/gateway/connections/:id/pair", (context) =>
       pair(gateway, context),
     )

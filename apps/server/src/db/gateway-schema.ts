@@ -211,24 +211,3 @@ export const gatewaySession = sqliteTable(
   },
   (t) => [uniqueIndex("gateway_session_number").on(t.chatId, t.number)],
 );
-
-/** A pending invitation becomes one private Telegram identity, never a workspace member. */
-export const gatewayGuest = sqliteTable(
-  "gateway_guest",
-  {
-    id: text("id").primaryKey(),
-    connectionId: text("connection_id")
-      .notNull()
-      .references(() => gatewayConnection.id, { onDelete: "cascade" }),
-    agentMemberId: text("agent_member_id")
-      .notNull()
-      .references(() => member.id, { onDelete: "cascade" }),
-    codeHash: text("code_hash").unique(),
-    expiresAt: at("expires_at").notNull(),
-    externalUserId: text("external_user_id"),
-    externalLabel: text("external_label").notNull().default(""),
-  },
-  (t) => [
-    uniqueIndex("gateway_guest_identity").on(t.connectionId, t.externalUserId),
-  ],
-);

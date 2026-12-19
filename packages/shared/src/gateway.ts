@@ -147,9 +147,6 @@ export const gatewayConnectionSchema = z.object({
   hasSecret: z.boolean(),
   secretName: z.string().nullable(),
   conversationCount: z.number().int().nonnegative(),
-  guests: z
-    .array(z.object({ id: z.string(), externalLabel: z.string() }))
-    .optional(),
   links: z.array(gatewayLinkSchema),
   createdAt: z.number(),
   updatedAt: z.number(),

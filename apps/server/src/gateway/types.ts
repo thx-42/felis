@@ -191,17 +191,6 @@ export type GatewayService = {
     userId: string,
     connectionId: string | null,
   ): void;
-  inviteGuest(
-    workspaceId: string,
-    userId: string,
-    connectionId: string,
-  ): Promise<GatewayPairing>;
-  revokeGuest(
-    workspaceId: string,
-    userId: string,
-    connectionId: string,
-    id: string,
-  ): void;
   createPairingCode(
     workspaceId: string,
     userId: string,

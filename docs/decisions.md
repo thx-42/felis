@@ -4164,9 +4164,7 @@ appairage par code, commandes slash, boutons d’accord natifs.
   agents le préviennent.
 - **Refus par défaut.** Une identité externe ne parle à un agent qu’une fois reliée à un membre,
   par un code à usage unique (10 min) que le membre envoie lui-même depuis ce compte. Les actions
-  passent par `authorize()` avec les droits de ce membre. Sur Telegram, les inconnus reçoivent en privé les instructions de liaison, au plus une fois par minute. Les groupes restent silencieux.
-- **Invités Telegram sans compte.** Les gestionnaires du workspace peuvent inviter en privé une personne par code distinct, aléatoire, haché et à usage unique (10 min). Un agent personnel exige aussi son propriétaire dans son espace d’origine. Chaque invitation lie une identité Telegram au bot et à cet agent, sans créer de membre. La révocation, le changement d’agent ou le remplacement du jeton suppriment cet accès.
-- **Discussion invitée.** Seuls le nom et le modèle de l’agent sont repris. Aucun outil, historique felis, consigne privée, secret ou droit du propriétaire. La clé API doit appartenir à l’espace, sans prêt ni CLI d’abonnement. La consommation compte dans son plafond. Une réponse à la fois, six par minute et par invité, six derniers échanges en mémoire, oubliés après 30 minutes d’inactivité, au redémarrage ou sur /new.
+  passent par `authorize()` avec les droits de ce membre. Les inconnus ne reçoivent rien.
 - **Jetons au coffre** (`gateway-<messagerie>`), jamais dans le contexte d’un modèle.
 - **Outils hors de felis** : tout reste disponible sauf l’interface générative (remplacée par
   des questions en texte), la prise en main de l’ordinateur, le canevas de design et le
