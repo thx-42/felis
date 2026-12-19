@@ -11,7 +11,7 @@ import { useDms } from "../dms/queries.ts";
 import type { LibraryScope } from "../library/queries.ts";
 import { useSessions } from "../sessions/queries.ts";
 import { SessionRecap } from "../sessions/session-actions.tsx";
-import { participants, presentIn, roomOf, roomRights } from "./present.ts";
+import { nameableIn, presentIn, roomOf, roomRights } from "./present.ts";
 import { useSidebar, useThreadProject } from "./queries.ts";
 import { useTemporaryThread } from "./temporary.ts";
 import { ThreadActions } from "./thread-actions.tsx";
@@ -72,9 +72,7 @@ function AgentConversation({
   present: SidebarMember[];
   rights: ThreadRights | undefined;
   temporary: boolean;
-  responder: SidebarMember | undefined;
   lead?: ReactNode;
-  back: ReactNode;
   actions?: ReactNode;
   noteScope?: LibraryScope | undefined;
 }) {
@@ -199,17 +197,6 @@ function useSummaryOf(
   return sessions?.find((entry) => entry.threadId === threadId)?.summary;
 }
 
-/** While the thread loads: already the way back, where the header will be. */
-function ThreadLoading({ back }: { back: ReactNode }) {
-  const { t } = useTranslation("rooms");
-  return (
-    <div className="flex h-14 items-center gap-1 px-2 text-sm text-ink-2">
-      {back}
-      {t("thread.loading")}
-    </div>
-  );
-}
-
 export function ThreadView({
   workspaceId,
   threadId,
@@ -218,9 +205,10 @@ export function ThreadView({
   threadId: string;
 }) {
   const { t } = useTranslation("rooms");
-  const { data } = useSidebar(workspaceId);
+  const sidebar = useSidebar(workspaceId);
   const dms = useDms();
   const agents = useAgents();
+  const data = sidebar.data;
   const room = roomOf(data, threadId);
   const thread = room?.threads.find((entry) => entry.id === threadId);
   const dm = dms.data?.dms.find((entry) =>
@@ -235,35 +223,39 @@ export function ThreadView({
   const temporary = Boolean(thread?.temporary ?? dmThread?.temporary);
   useTemporaryThread(workspaceId, threadId, temporary);
   const present = presentIn(room, data?.members ?? []);
-  const people = participants(room, present, dm?.agentId);
   const loaded = data !== undefined && dms.data !== undefined;
   const channelId = dm?.channelId ?? room?.id;
   const summary = useSummaryOf(workspaceId, channelId, threadId);
+  const noteScope = noteScopeOf(dmAgent, workspaceId);
 
-  if (loaded && room === undefined && dm === undefined)
+  if (loaded && room === undefined && dm === undefined) {
     return <ThreadElsewhere workspaceId={workspaceId} threadId={threadId} />;
+  }
 
-  const back = <BackLink workspaceId={workspaceId} dm={dm !== undefined} />;
   return (
     <div className="flex min-h-0 flex-1 flex-col">
+      <div className="border-b border-line px-4 py-2 md:hidden">
+        <BackLink workspaceId={workspaceId} dm={dm !== undefined} />
+      </div>
       {loaded === false || (room === undefined && dm === undefined) ? (
-        <ThreadLoading back={back} />
+        <p className="px-4 py-8 text-center text-sm text-ink-2">
+          {t("thread.loading")}
+        </p>
       ) : (
         <AgentConversation
           key={threadId}
-          back={back}
           screen={screen}
           artifact={artifact}
           full={full === true}
           subtitle={subtitle}
           agents={screenAgents(dmAgent, present)}
-          {...people}
+          present={nameableIn(room, data?.members ?? [])}
           rights={roomRights(room)}
           temporary={temporary}
           workspaceId={workspaceId}
           threadId={threadId}
           title={title}
-          noteScope={noteScopeOf(dmAgent, workspaceId)}
+          noteScope={noteScope}
           to={
             room ? `# ${room.name ?? t("unnamed")}` : (dmAgent?.name ?? title)
           }
@@ -274,7 +266,6 @@ export function ThreadView({
               workspaceId={workspaceId}
               threadId={threadId}
               channelId={channelId}
-              agent={dm ? people.responder : undefined}
               members={room === undefined ? undefined : present}
               sessions={!temporary && room?.mayWrite !== false}
             />

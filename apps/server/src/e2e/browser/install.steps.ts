@@ -49,6 +49,9 @@ export async function testsAProvider(world: World): Promise<void> {
   await button(page, "Tester et enregistrer").click();
   await sees(page, /1 modèle\b/);
   await shot(page, "02-provider");
+  // Its card took the list's place; the list is one step back.
+  await button(page, "Retour aux fournisseurs").click();
+  await page.getByRole("option", { name: /Compatible OpenAI/ }).waitFor();
   await button(page, "Continuer").click();
   await page.waitForURL(/\/agent$/);
 }
@@ -110,11 +113,4 @@ export async function arrivesInGeneral(world: World): Promise<void> {
   await answered(page, "Bonjour, je suis Minou.");
   expect(page.url()).toMatch(/\/w\/[^/]+\/t\//);
   await shot(page, "04-arrival");
-  const size = page.viewportSize();
-  if (size && process.env.FELIS_SHOTS) {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await answered(page, "Bonjour, je suis Minou.");
-    await shot(page, "phone-first");
-    await page.setViewportSize(size);
-  }
 }

@@ -8,7 +8,6 @@ import { z } from "zod";
 import { CodeSpace } from "./code-space.tsx";
 
 const searchSchema = z.object({
-  starter: z.enum(["bug", "feature", "explore"]).optional().catch(undefined),
   project: z.string().optional().catch(undefined),
   session: z.string().optional().catch(undefined),
   view: z.enum(["chat", "new"]).optional().catch(undefined),
@@ -18,7 +17,7 @@ const searchSchema = z.object({
 
 function CodeRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { project, session, view, card, starter } = useSearch({
+  const { project, session, view, card } = useSearch({
     strict: false,
   }) as z.infer<typeof searchSchema>;
   if (workspaceId === undefined) return null;
@@ -29,7 +28,6 @@ function CodeRoute() {
       sessionId={session}
       view={view}
       cardId={card}
-      starter={starter}
     />
   );
 }

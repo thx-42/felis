@@ -1,20 +1,4 @@
 {
-  "waiting_one": "{{count}} 件のリクエスト",
-  "waiting_other": "{{count}} 件のリクエスト",
-  "today": "今日",
-  "now": "現在",
-  "history": "履歴・7日間",
-  "replies": "返信とメンション",
-  "actions": {
-    "write_note": "ノートを保存",
-    "create_artifact": "成果物を作成",
-    "finish_goal": "目標を終了",
-    "write_file": "ファイルを書き込み",
-    "edit_file": "ファイルを編集",
-    "bash": "コマンドを実行",
-    "read_file": "ファイルを確認"
-  },
-  "work": "エージェントの活動",
   "mute": "ミュート",
   "unmute": "ミュート解除",
   "unread_one": "{{count}}件の未読メッセージ",
@@ -28,7 +12,6 @@
     "loadError": "プライベートメッセージを読み込めませんでした。",
     "empty": "プライベートメッセージはまだありません。エージェントのページを開いてメッセージを送信してください。"
   },
-  "conversations": "会話",
   "openError": "プライベートメッセージを開けませんでした。",
   "agentFallback": "エージェント",
   "space": {

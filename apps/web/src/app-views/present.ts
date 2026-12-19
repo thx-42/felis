@@ -29,7 +29,7 @@ export function presentIn(
 }
 
 /** Whom to name there: an agent that may only read would never answer. */
-function nameableIn(
+export function nameableIn(
   room: SidebarRoom | undefined,
   members: readonly SidebarMember[],
 ): SidebarMember[] {
@@ -44,18 +44,4 @@ export function roomRights(
   room: SidebarRoom | undefined,
 ): ThreadRights | undefined {
   return room && { write: room.mayWrite, moderate: room.mayManage };
-}
-
-export function participants(
-  room: SidebarRoom | undefined,
-  members: SidebarMember[],
-  agentId?: string,
-) {
-  const present = nameableIn(room, members);
-  const responder = present.find((member) =>
-    room
-      ? member.id === room.principalAgentMemberId
-      : agentId !== undefined && member.agentId === agentId,
-  );
-  return { present, responder };
 }

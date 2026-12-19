@@ -157,12 +157,10 @@ function RunCat({
 }
 
 export function ActivityLine({
-  approvalRunId,
   runs,
   members,
   onCancel,
 }: {
-  approvalRunId?: string | undefined;
   runs: readonly Run[];
   members: readonly SidebarMember[];
   onCancel: (runId: string) => Promise<void>;
@@ -180,23 +178,6 @@ export function ActivityLine({
     ),
   ];
   const waitingComputers = useWaitingForComputer(agentIds);
-  if (
-    !active.length &&
-    waiting.length === 1 &&
-    approvalRunId &&
-    waiting[0]?.id === approvalRunId
-  ) {
-    return (
-      <Button
-        variant="ghost"
-        size="sm"
-        className="self-end text-danger"
-        onClick={() => void onCancel(approvalRunId)}
-      >
-        {t("activity.stopTask")}
-      </Button>
-    );
-  }
   if (active.length === 0) {
     return waiting.length === 0 ? null : (
       <WaitingLine runs={waiting} members={members} onCancel={onCancel} />

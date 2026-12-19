@@ -4,7 +4,7 @@ import { ComposerMirror } from "./composer-mirror.tsx";
 import { splitMentions } from "./mentions.tsx";
 import type { useDraft } from "./use-draft.ts";
 
-const type = "px-1.5 text-base md:pointer-fine:text-[14.5px] leading-6";
+const type = "px-1.5 pb-2 text-[14.5px] leading-normal";
 
 /** Grows the field with its text where `field-sizing` is not supported. */
 function useGrowth(field: RefObject<HTMLTextAreaElement | null>) {
@@ -56,7 +56,7 @@ export function ComposerField({
         onPaste={(event) => attach([...event.clipboardData.files])}
         aria-label={label}
         placeholder={placeholder}
-        className={`${type} field-sizing-content placeholder-shown:field-sizing-fixed block max-h-[min(30dvh,15rem)] md:max-h-60 min-h-6 placeholder-shown:truncate w-full resize-none bg-transparent caret-ink outline-none placeholder:text-ink-3 ${named ? "text-transparent" : "text-ink"}`}
+        className={`${type} field-sizing-content placeholder-shown:field-sizing-fixed block max-h-60 min-h-[26px] w-full resize-none bg-transparent caret-ink outline-none placeholder:text-ink-3 ${named ? "text-transparent" : "text-ink"}`}
       />
       {named ? (
         <ComposerMirror field={field} parts={parts} className={type} />

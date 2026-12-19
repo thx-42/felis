@@ -24,7 +24,7 @@
     "timezone": "Fuseau horaire",
     "nameless": "Le workspace a besoin d’un nom.",
     "noPhoto": "Choisis une photo, ou une autre icône.",
-    "identity": "Espace de travail"
+    "identity": "Workspace"
   },
   "members": {
     "search": "Chercher un nom ou un rôle",

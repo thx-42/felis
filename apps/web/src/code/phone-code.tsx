@@ -45,8 +45,8 @@ export function PhoneCode({
       nav.onChat(next);
       setShown("chat");
     },
-    onNew: (next, cardId, starter) => {
-      nav.onNew(next, cardId, starter);
+    onNew: (next, cardId) => {
+      nav.onNew(next, cardId);
       setShown("chat");
     },
   };

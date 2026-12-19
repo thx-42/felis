@@ -1,14 +1,14 @@
 import type { Sidebar, Workspace } from "@felis/shared";
+import { useNavigate } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { TodayLink } from "../dms/today-link.tsx";
-import { CommandPalette } from "../shell/command-palette.tsx";
-import { Glyph } from "../shell/glyphs.tsx";
+import { WorkspaceSettingsButton } from "../manage/settings-link.tsx";
+import { Select } from "../ui/select.tsx";
 import { SpaceLinks } from "../workflows/space-links.tsx";
+import { AddWorkspace } from "./add-workspace.tsx";
 import { CreateMenu } from "./create-menu.tsx";
+import { MembersList } from "./members-list.tsx";
 import { RoomGroups } from "./room-groups.tsx";
-import { WorkspaceMenu } from "./workspace-menu.tsx";
 
 export function RoomsView({
   workspaces,
@@ -19,43 +19,48 @@ export function RoomsView({
   workspaceId: string;
   sidebar: Sidebar | undefined;
 }) {
-  const [search, setSearch] = useState(false);
-  const { t } = useTranslation(["rooms", "shell"]);
+  const navigate = useNavigate();
+  const { t } = useTranslation("rooms");
   const color = workspaces.find(
     (workspace) => workspace.id === workspaceId,
   )?.color;
   return (
     <div className="flex flex-1 flex-col">
-      <header
-        className="relative flex h-[60px] flex-none items-center gap-1 overflow-hidden pl-3 pr-1.5"
+      <div
+        className="ws-tint flex items-end gap-2 border-b border-line px-4 py-4"
         style={color === undefined ? {} : ({ "--ws": color } as CSSProperties)}
       >
-        <span aria-hidden="true" className="fade fade-right o-25" />
-        <WorkspaceMenu workspaces={workspaces} workspaceId={workspaceId} />
-        <button
-          type="button"
-          className="icon-btn relative !size-[var(--touch)] flex-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-          aria-label={t("shell:search.open")}
-          onClick={() => setSearch(true)}
-        >
-          <Glyph name="search" className="size-5" />
-        </button>
-        <CreateMenu
-          withWorkspace
+        <div className="eyebrow flex min-w-0 flex-1 flex-col gap-1">
+          {t("workspacePicker.label")}
+          <Select
+            label={t("workspacePicker.label")}
+            value={workspaceId}
+            options={workspaces.map((workspace) => ({
+              id: workspace.id,
+              label: workspace.name,
+            }))}
+            onChange={(id) =>
+              navigate({ to: "/w/$workspaceId", params: { workspaceId: id } })
+            }
+            className="text-md font-semibold"
+          />
+        </div>
+        <WorkspaceSettingsButton
           workspaceId={workspaceId}
-          className="relative !size-[var(--touch)] flex-none"
+          className="icon-btn !size-[var(--touch)] flex-none"
         />
-        <CommandPalette open={search} onClose={() => setSearch(false)} />
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-        <nav
-          aria-label={t("navLabel")}
-          className="flex flex-col gap-[18px] px-3 pb-4 pt-1.5"
-        >
-          <TodayLink workspaceId={workspaceId} />
-          <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
-          <SpaceLinks workspaceId={workspaceId} withToday={false} phoneHome />
-        </nav>
+        <CreateMenu workspaceId={workspaceId} />
+        <AddWorkspace className="icon-btn !size-[var(--touch)] flex-none text-accent" />
+      </div>
+      <nav aria-label={t("navLabel")} className="flex flex-col gap-4 px-3 pt-4">
+        <SpaceLinks workspaceId={workspaceId} />
+        <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
+      </nav>
+      <div className="px-3 pb-4">
+        <MembersList
+          members={sidebar?.members ?? []}
+          workspaceId={workspaceId}
+        />
       </div>
     </div>
   );

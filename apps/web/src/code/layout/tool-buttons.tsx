@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { ButtonMenu } from "../../app-views/menu.tsx";
+import { cn } from "../../lib/cn.ts";
 import {
   leaves,
   type PaneKind,
@@ -7,26 +7,7 @@ import {
   toolKinds,
 } from "./pane-tree.ts";
 
-function GlobeIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M3.5 12h17M12 3.5c2.6 2.4 4 5.2 4 8.5s-1.4 6.1-4 8.5c-2.6-2.4-4-5.2-4-8.5s1.4-6.1 4-8.5z" />
-    </svg>
-  );
-}
-
-/** « Ouvrir »: the tools of the project, each shown or hidden in one click. */
+/** Browser, VS Code, terminal, VM: each opens its pane, or closes it. */
 export function ToolButtons({
   tree,
   onTool,
@@ -37,20 +18,22 @@ export function ToolButtons({
   const { t } = useTranslation("projects");
   const open = new Set(leaves(tree).map((leaf) => leaf.kind));
   return (
-    <ButtonMenu
-      label={t("open")}
-      className="btn btn-sm"
-      entries={toolKinds.map((kind) => ({
-        label: t(`code.layout.kind.${kind}`),
-        current: open.has(kind),
-        onSelect: () => onTool(kind),
-      }))}
+    <div
+      role="toolbar"
+      aria-label={t("code.layout.tools")}
+      className="flex gap-1.5"
     >
-      <GlobeIcon />
-      <span>{t("open")}</span>
-      <span aria-hidden="true" className="text-ink-3">
-        ▾
-      </span>
-    </ButtonMenu>
+      {toolKinds.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          aria-pressed={open.has(kind)}
+          className={cn("btn btn-sm", open.has(kind) && "bg-raised")}
+          onClick={() => onTool(kind)}
+        >
+          {t(`code.layout.kind.${kind}`)}
+        </button>
+      ))}
+    </div>
   );
 }

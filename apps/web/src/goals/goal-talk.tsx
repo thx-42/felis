@@ -49,34 +49,23 @@ export function GoalTalk({
   goal,
   members,
   action,
-  embedded = false,
 }: {
   workspaceId: string;
   goal: GoalDetail;
   members: readonly SidebarMember[];
   action: Action;
-  /** Inside a column that scrolls as a whole, after the result. */
-  embedded?: boolean;
 }) {
   const { t } = useTranslation("goals");
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const asking = goal.parts.filter((part) => part.asks);
   return (
     <>
-      {embedded ? null : (
-        <h2 className="h2 flex-none px-5 pt-5 pb-2 max-md:hidden">
-          {t("talk")}
-        </h2>
-      )}
+      <h2 className="h2 flex-none px-5 pt-5 pb-2 max-md:hidden">{t("talk")}</h2>
       <section
         ref={scrollRef}
         onScroll={onScroll}
         aria-label={t("talk")}
-        className={
-          embedded
-            ? "flex flex-col gap-4"
-            : "min-h-0 flex-1 overflow-y-auto px-5 py-3"
-        }
+        className="min-h-0 flex-1 overflow-y-auto px-5 py-3"
       >
         <div ref={contentRef} className="flex flex-col gap-4">
           {goal.messages.length === 0 ? (

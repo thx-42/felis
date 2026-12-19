@@ -1,7 +1,6 @@
 import type { Sidebar, SidebarRoom } from "@felis/shared";
 import { Link, useParams } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { PreviewTime } from "../dms/preview-time.tsx";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { lastSeen } from "../sessions/last-seen.ts";
 import { latestSession } from "../sessions/latest.ts";
@@ -12,9 +11,9 @@ import { type Actions, roomEntries } from "./room-entries.ts";
 import { WorkingIcon } from "./working-icon.tsx";
 
 export const linkClass =
-  "flex min-h-[var(--touch)] min-w-0 items-center gap-2 rounded-sm px-1 py-2 text-sm font-medium text-ink-2 no-underline hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-8 md:gap-2 md:px-2.5 md:py-0";
+  "flex min-h-[var(--touch)] min-w-0 items-center gap-2 rounded-sm px-2.5 text-sm font-medium text-ink-2 no-underline hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:min-h-8";
 export const dotsClass =
-  "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:pointer-fine:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+  "grid size-[var(--touch)] flex-none place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
 
 function RoomName({
   workspaceId,
@@ -27,7 +26,6 @@ function RoomName({
 }) {
   const { t } = useTranslation("rooms");
   const { threadId: open } = useParams({ strict: false });
-  const author = members.find((m) => m.id === room.previewAuthor)?.displayName;
   const here =
     open === room.mainThreadId || room.threads.some(({ id }) => id === open);
   const unread = room.threads.reduce(
@@ -46,34 +44,17 @@ function RoomName({
         ),
       }}
       draggable={false}
-      aria-label={room.name ?? t("unnamed")}
-      className={`${linkClass} flex-1 max-md:min-h-[60px] max-md:gap-3 ${here ? "bg-hover !text-ink" : ""} ${unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}
+      className={`${linkClass} flex-1 ${here ? "bg-hover !text-ink" : ""} ${unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}
       activeProps={{ className: "bg-hover !text-ink" }}
       {...(here && { "aria-current": "page" as const, "data-here": "" })}
     >
       <span
         aria-hidden="true"
-        className="grid size-10 flex-none place-items-center rounded-xl bg-raised text-[15px] text-ink-2 md:block md:size-auto md:w-[17px] md:rounded-none md:bg-transparent md:text-center md:text-ink-3"
+        className="w-[17px] text-center text-[15px] text-ink-3"
       >
         #
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 md:block">
-        <span className="block truncate max-md:text-[15px] max-md:font-semibold">
-          {room.name ?? t("unnamed")}
-        </span>
-        {room.preview && (
-          <span
-            aria-hidden="true"
-            className={`block truncate text-[13px] leading-tight font-normal md:hidden ${unread > 0 && !room.muted ? "text-ink-2" : "text-ink-3"}`}
-          >
-            {author && <b className="font-medium">{author} · </b>}
-            {room.preview}
-          </span>
-        )}
-      </span>
-      <span className="md:hidden">
-        <PreviewTime at={room.previewAt} />
-      </span>
+      <span className="truncate">{room.name ?? t("unnamed")}</span>
       {room.muted ? (
         <span
           role="img"
@@ -84,6 +65,7 @@ function RoomName({
           🔕
         </span>
       ) : null}
+      <span className="flex-1" />
       <WorkingIcon ids={room.working} members={members} />
       {room.muted ? null : <UnreadBadge count={unread} />}
     </Link>

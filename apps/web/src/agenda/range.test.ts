@@ -1,13 +1,6 @@
 import type { AgendaItem } from "@felis/shared";
 import { expect, test } from "vitest";
-import {
-  countAutomations,
-  itemsByDay,
-  layoutDay,
-  rangeOf,
-  shiftCursor,
-  splitAutomations,
-} from "./range.ts";
+import { itemsByDay, layoutDay, rangeOf, shiftCursor } from "./range.ts";
 
 const at = (date: Date, title: string, minutes?: number): AgendaItem => ({
   kind: "routine",
@@ -92,18 +85,4 @@ test("overlapping items share the width, others keep it whole", () => {
     [0, 1],
   ]);
   expect(placed[2]).toMatchObject({ top: 720, height: 30 });
-});
-
-test("automations step aside while the real events keep their chips", () => {
-  const day = new Date(2026, 11, 11);
-  const run = { ...at(day, "Surveillance"), count: 72 };
-  const event: AgendaItem = { ...at(day, "Revue"), kind: "planned" };
-  const heart: AgendaItem = { ...at(day, "Pixel"), kind: "heartbeat" };
-  const result = splitAutomations([run, event, heart]);
-  expect(result.shown).toEqual([event]);
-  expect(result.automations.map((item) => item.kind)).toEqual([
-    "routine",
-    "heartbeat",
-  ]);
-  expect(countAutomations([run, event, heart])).toBe(73);
 });

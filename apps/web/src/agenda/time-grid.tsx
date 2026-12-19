@@ -2,14 +2,8 @@ import type { AgendaItem } from "@felis/shared";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { AutomationsButton } from "./automations.tsx";
 import { ItemChip } from "./item-chip.tsx";
-import {
-  countAutomations,
-  layoutDay,
-  splitAutomations,
-  splitSeries,
-} from "./range.ts";
+import { layoutDay, splitSeries } from "./range.ts";
 
 /** Pixels per hour. */
 const hourHeight = 52;
@@ -100,18 +94,14 @@ function DayHead({
   day,
   series,
   today,
-  automationCount,
   onOpen,
   onPickDay,
-  onAutomations,
 }: {
   day: Date;
   series: AgendaItem[];
   today: boolean;
-  automationCount: number;
   onOpen: (eventId: string) => void;
   onPickDay: ((day: Date) => void) | undefined;
-  onAutomations: () => void;
 }) {
   const { t, i18n } = useTranslation("rooms");
   const name = day.toLocaleDateString(i18n.language, {
@@ -155,11 +145,6 @@ function DayHead({
           ))}
         </ul>
       ) : null}
-      <AutomationsButton
-        count={automationCount}
-        className="mx-auto"
-        onClick={onAutomations}
-      />
     </div>
   );
 }
@@ -168,21 +153,16 @@ function DayHead({
 export function TimeGrid({
   columns,
   now,
-  showAutomations,
   onAdd,
   onOpen,
   onPickDay,
-  onAutomations,
 }: {
   columns: Column[];
   now: Date;
-  /** Show every routine, heartbeat and run instead of the day's count. */
-  showAutomations: boolean;
   onAdd: (day: Date, hour: number) => void;
   onOpen: (eventId: string) => void;
   /** Absent when the view already is a single day. */
   onPickDay: ((day: Date) => void) | undefined;
-  onAutomations: (day: Date, items: AgendaItem[]) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const first = columns[0]?.day.getTime();
@@ -197,30 +177,25 @@ export function TimeGrid({
   }, [first, columns.length]);
   const template = `3.5rem repeat(${columns.length}, minmax(0, 1fr))`;
   return (
-    <div ref={scroller} className="min-h-0 flex-1 overflow-auto">
+    <div
+      ref={scroller}
+      className="min-h-0 flex-1 overflow-auto border-t border-line"
+    >
       <div
         className="sticky top-0 z-20 grid border-b border-line bg-bg"
         style={{ gridTemplateColumns: template }}
       >
         <div />
-        {columns.map(({ day, items }) => {
-          const { shown, automations } = splitAutomations(items);
-          const displayed = showAutomations ? items : shown;
-          return (
-            <DayHead
-              key={day.toISOString()}
-              day={day}
-              series={splitSeries(displayed).series}
-              today={day.toDateString() === now.toDateString()}
-              automationCount={
-                showAutomations ? 0 : countAutomations(automations)
-              }
-              onOpen={onOpen}
-              onPickDay={onPickDay}
-              onAutomations={() => onAutomations(day, automations)}
-            />
-          );
-        })}
+        {columns.map(({ day, items }) => (
+          <DayHead
+            key={day.toISOString()}
+            day={day}
+            series={splitSeries(items).series}
+            today={day.toDateString() === now.toDateString()}
+            onOpen={onOpen}
+            onPickDay={onPickDay}
+          />
+        ))}
       </div>
       <div className="grid" style={{ gridTemplateColumns: template }}>
         <div className="relative" style={{ height: hourHeight * 24 }}>
@@ -234,21 +209,16 @@ export function TimeGrid({
             </span>
           ))}
         </div>
-        {columns.map(({ day, items }) => {
-          const displayed = showAutomations
-            ? items
-            : splitAutomations(items).shown;
-          return (
-            <DayBody
-              key={day.toISOString()}
-              day={day}
-              items={displayed}
-              now={now}
-              onAdd={onAdd}
-              onOpen={onOpen}
-            />
-          );
-        })}
+        {columns.map(({ day, items }) => (
+          <DayBody
+            key={day.toISOString()}
+            day={day}
+            items={items}
+            now={now}
+            onAdd={onAdd}
+            onOpen={onOpen}
+          />
+        ))}
       </div>
     </div>
   );

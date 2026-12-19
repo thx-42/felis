@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { useState } from "react";
 import {
   Group,
@@ -31,16 +30,12 @@ export function CodePanels({
   inboxPanel,
   layout,
   nav,
-  tools,
-  onFold,
 }: {
   workspaceId: string;
   target: Target | undefined;
   inboxPanel: ReturnType<typeof usePanelRef>;
   layout: PaneLayout;
   nav: CodeNav;
-  tools?: ReactNode | undefined;
-  onFold?: (() => void) | undefined;
 }) {
   const [inbox] = useState(createComposerInbox);
   const saved = useDefaultLayout({
@@ -72,13 +67,7 @@ export function CodePanels({
         <Separator className={handle} />
         <Panel id="session" minSize="25">
           {grid === undefined ? (
-            <CodeMain
-              workspaceId={workspaceId}
-              target={target}
-              nav={nav}
-              tools={tools}
-              onFold={onFold}
-            />
+            <CodeMain workspaceId={workspaceId} target={target} nav={nav} />
           ) : (
             <PaneGrid
               layout={layout}

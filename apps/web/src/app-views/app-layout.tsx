@@ -13,7 +13,6 @@ import { useDms } from "../dms/queries.ts";
 import { totalUnread, unreadByWorkspace } from "../dms/unread.ts";
 import { unreadAgentStack } from "../dms/unread-stack.tsx";
 import { useMe } from "../onboarding/queries.ts";
-import { useNeedsBySpace } from "../panel/needs-badge.tsx";
 import { usePresenceBeat } from "../presence/queries.ts";
 import { AgentsColumn } from "../sessions/agents-column.tsx";
 import { useRememberSession } from "../sessions/last-seen.ts";
@@ -192,53 +191,6 @@ const bringsItsColumn = /^\/w\/[^/]+\/(code|artifacts\/[^/]+)$/;
 const usePageSearch = () =>
   useRouterState({ select: (state) => state.matches.at(-1)?.search ?? {} });
 
-type Dms = Parameters<typeof unreadByWorkspace>[0];
-
-/** What waits in one's own space, which the private messages lead to. */
-function useOwnNeeds(): number {
-  return useNeedsBySpace()[useSpace()?.id ?? ""] ?? 0;
-}
-
-function LayoutRail(props: {
-  workspaces: ReturnType<typeof railWorkspace>[];
-  dms: Dms;
-  inMessages: boolean;
-  activeWorkspaceId: string | undefined;
-  /** The page has no column of ours to show an update in. */
-  ownColumn: boolean;
-}) {
-  const agents = useAgents();
-  return (
-    <Rail
-      workspaces={props.workspaces}
-      opener={useOpenWorkspace()}
-      needsByWorkspace={useNeedsBySpace()}
-      ownNeeds={useOwnNeeds()}
-      inMessages={props.inMessages}
-      account={<UserPanel />}
-      update={
-        <>
-          <NightlyMark />
-          {props.ownColumn ? <UpdateButton narrow /> : null}
-        </>
-      }
-      unreadByWorkspace={useUnread(props.dms)}
-      unreadAgents={unreadAgentStack(props.dms, agents.data?.agents ?? [])}
-      activeWorkspaceId={props.activeWorkspaceId}
-    />
-  );
-}
-
-function LayoutTabBar(props: { workspaceId: string | undefined; dms: Dms }) {
-  return (
-    <TabBar
-      workspaceId={props.workspaceId}
-      messagesUnread={totalUnread(props.dms)}
-      ownNeeds={useOwnNeeds()}
-    />
-  );
-}
-
 /** Rail, sidebar, page and members: every page but the settings. */
 function LayoutShell({ pathname }: { pathname: string }) {
   const { agents: agentsShown } = useSideView();
@@ -247,12 +199,14 @@ function LayoutShell({ pathname }: { pathname: string }) {
   const { dms, workspaceId, messages } = where;
   const me = useMe();
   const sidebar = useSidebar(where.urlWorkspace);
+  const agents = useAgents();
   const search = usePageSearch();
   const mine = me.data?.workspaces ?? [];
   const workspace = mine.find((entry) => entry.id === workspaceId);
   const workspaces = mine.map(railWorkspace);
   useWorkspaceMemory(sidebar.data, where.threadId, workspaces);
   useWorkspaceAccent(workspace?.color);
+  const isThread = /\/t\//.test(pathname);
   const ownColumn = bringsItsColumn.test(pathname);
   // An open artifact takes the right column's place (D-121).
   const right =
@@ -262,12 +216,20 @@ function LayoutShell({ pathname }: { pathname: string }) {
   return (
     <AppShell
       rail={
-        <LayoutRail
+        <Rail
           workspaces={workspaces}
-          dms={dms}
+          opener={useOpenWorkspace()}
           inMessages={messages && pathname !== "/agents"}
+          account={<UserPanel />}
+          update={
+            <>
+              <NightlyMark />
+              {ownColumn ? <UpdateButton narrow /> : null}
+            </>
+          }
+          unreadByWorkspace={useUnread(dms)}
+          unreadAgents={unreadAgentStack(dms, agents.data?.agents ?? [])}
           activeWorkspaceId={workspaceId}
-          ownColumn={ownColumn}
         />
       }
       {...(ownColumn
@@ -299,9 +261,7 @@ function LayoutShell({ pathname }: { pathname: string }) {
             membersLabel: t("side.agents"),
           })}
       tabBar={
-        pathname.includes("/t/") ? undefined : (
-          <LayoutTabBar workspaceId={workspaceId} dms={dms} />
-        )
+        isThread ? undefined : <TabBar messagesUnread={totalUnread(dms)} />
       }
     />
   );

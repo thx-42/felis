@@ -1,12 +1,6 @@
 {
   "layout": {
-    "step": "Paso {{step}} de 4",
-    "steps": {
-      "account": "Cuenta",
-      "provider": "Proveedor",
-      "agent": "Agente",
-      "workspace": "Workspace"
-    }
+    "step": "Paso {{step}} de 4"
   },
   "workspace": {
     "localeLabel": "Idioma",
@@ -31,7 +25,11 @@
         "text": "Te acompaña, solo tú hablas con él"
       }
     },
-    "next": "Después se presenta y tú aceptas.",
+    "steps": {
+      "model": "Elige el modelo",
+      "talk": "Se presenta",
+      "accept": "Tú aceptas"
+    },
     "cancel": "Cancelar"
   },
   "tour": {
@@ -106,11 +104,8 @@
       "disconnected": "Desconectado",
       "models_one": "{{count}} modelo",
       "models_other": "{{count}} modelos",
-      "models_many": "{{count}} modelos",
-      "ready": "Listo"
-    },
-    "linkedHint": "Tu proveedor está conectado. Podrás añadir otros más tarde.",
-    "addAnother": "Añadir otro proveedor"
+      "models_many": "{{count}} modelos"
+    }
   },
   "form": {
     "invalidWorkspace": "Comprueba el nombre, el icono, el idioma y la zona horaria, e inténtalo de nuevo.",
