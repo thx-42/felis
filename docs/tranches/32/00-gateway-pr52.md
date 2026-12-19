@@ -24,6 +24,10 @@ vers `dev` : https://github.com/thx-42/felis/pull/52
   remis pour toutes les messageries (fa428ff1).
 - `pnpm test:browser` : 81/81. Transport Photon vérifié en réel (messages reçus, échos envoyés).
 
+## Fusion
+
+Fusionnée dans `dev` le 2026-12-19 (merge commit 882d4bcb), branche et worktree supprimés.
+
 ## Reste
 
 1. Teo essaie l’app de test : `.worktrees/tranche-28/apps/desktop`, lancée avec
@@ -31,9 +35,7 @@ vers `dev` : https://github.com/thx-42/felis/pull/52
    après `VITE_FELIS_VERSION=dev pnpm --filter @felis/web run build && node scripts/build.ts`.
    La base de test contient une table `gateway_guest` orpheline (migration annulée) : sans effet.
 2. Pont iMessage par Messages jamais essayé en réel.
-3. Accord de Teo, CI verte, fusion dans `dev` (merge commit).
-4. Après fusion : supprimer `~/Library/Application Support/felis-tranche-28`, le worktree et la
-   branche ; supprimer le projet Photon de test ou régénérer son secret (passé en clair dans un
+3. Supprimer `~/Library/Application Support/felis-tranche-28` quand Teo n’en a plus besoin ; supprimer le projet Photon de test ou régénérer son secret (passé en clair dans un
    fil).
 
 ## Démarrer

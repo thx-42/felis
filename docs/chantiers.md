@@ -19,7 +19,7 @@ Phrase à donner au nouveau fil : « Reprends le chantier <nom> de `docs/chantie
 
 | # | Chantier | Plan | Dépend de | État |
 |---|---|---|---|---|
-| A | Gateway (tranche 28), PR #52 | `docs/tranches/32/00-gateway-pr52.md` | — | Prête ; attend l’essai et l’accord de Teo pour fusionner |
+| A | Gateway (tranche 28), PR #52 | `docs/tranches/32/00-gateway-pr52.md` | — | Fusionnée dans `dev` le 2026-12-19 (882d4bcb) ; reste le ménage (base de test, projet Photon) |
 | B | Installation pnpm hors ligne | `docs/tranches/32/00-pnpm-allow-builds.md` | — | À faire (petit) |
 | 1 | Membres sans compte, liaison par code, création de compte plus tard | `docs/tranches/32/01-membres.md` | A | À faire |
 | 2 | Journal des actions des agents | `docs/tranches/32/02-journal.md` | — | À faire (peut partir avant 1) |
@@ -34,8 +34,7 @@ Pas plus de deux chantiers en parallèle sur la machine (8 Go, un seul `pnpm che
 
 ## Références communes
 
-- Décision de fond : D-293 dans `docs/decisions.md` (branche `tranche-28` tant que #52 n’est pas
-  fusionnée).
+- Décision de fond : D-293 dans `docs/decisions.md`.
 - Tranche : `docs/tranches/32.md`.
 - Maquette : `docs/maquettes/personnes-permissions.html`,
   https://claude.ai/artifact/7vSeDgZbHJWFVn4Y1x2gns (écrans : Membres, Ajouter une personne,
