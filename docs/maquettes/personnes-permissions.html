@@ -92,6 +92,25 @@ button{font:inherit;color:inherit}
 .where b{font-weight:500;font-size:14px}.where span{font-size:12px;color:var(--ink-3);font-family:var(--mono)}
 .foot{display:flex;gap:10px;justify-content:flex-end}
 
+/* fiche */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.col{display:flex;flex-direction:column;gap:18px}
+.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+.fact{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.v2{display:flex;flex-direction:column}.v2 b{font-weight:500}.v2 span{font-size:12px}
+.aut{color:#b7c4ff;font-size:12px}
+.li.doc{cursor:pointer;min-height:52px}.li.doc:hover,.li.doc.on{background:var(--hover)}
+@media(max-width:900px){.two,.rgrid{grid-template-columns:1fr}}
+
+.graph{width:100%;height:auto;display:block}
+.ge{stroke:var(--line-2);stroke-width:1.2}
+.gp{fill:var(--raised);stroke:#4ade80;stroke-width:1.6}
+.gd{fill:var(--raised);stroke:#7b93ff;stroke-width:1.6}
+.gc{fill:var(--accent);stroke:#b7c4ff;stroke-width:2}
+.gt{fill:var(--ink-2);font-size:12px;font-family:var(--font)}.gb{fill:var(--ink);font-weight:600;font-size:13px}
+.gl{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}.gl i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--raised)}
+.gl .lp{border-radius:99px;border:1.6px solid #4ade80}.gl .ld{border-radius:3px;border:1.6px solid #7b93ff}
+
 /* téléphones */
 .stage{flex:1;overflow:auto;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px;background:#08080a;flex-wrap:wrap}
 .phwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -153,6 +172,27 @@ const EXAMPLES = {
     ask: "Envoie mon avis d’imposition à mon comptable, jean@cabinet-durand.fr",
     file: "Avis d’imposition 2026.pdf", to: "jean@cabinet-durand.fr",
     stranger: "Salut, c’est qui ?",
+    card: {
+      who: "Maman", full: "Martine Durand", av: "M",
+      names: [["Teo et Hugo", "Maman"], ["Papa", "Martine"], ["les extérieurs", "Mme Martine Durand"]],
+      facts: [
+        ["Née le", "14 mars 1968", "Teo"],
+        ["Adresse", "12 rue des Lilas, 44000 Nantes", "Paperasse, d’après l’avis d’imposition"],
+        ["Téléphone", "+33 6 21 43 65 87", "WhatsApp"],
+        ["E-mail", "martine.durand@orange.fr", "Paperasse, d’après un échange"],
+        ["Liens", "Mère de Teo et Hugo · épouse de Papa", "Teo"],
+        ["Comptable", "Jean Durand, cabinet Durand", "Paperasse, à vérifier"],
+      ],
+      docs: [
+        ["Avis d’imposition 2026.pdf", "Avis d’imposition", "2026", "Maman, Papa"],
+        ["Carte d’identité.jpg", "Pièce d’identité", "expire en 2031", "Maman"],
+        ["Attestation CAF – mars.pdf", "Attestation", "2026", "Maman"],
+        ["Facture EDF – février.pdf", "Facture", "2026", "Maman, Papa"],
+        ["Lettre à la mutuelle.docx", "Courrier", "créé par Paperasse", "Maman"],
+      ],
+      kin: ["Papa", "Teo", "Hugo"],
+      visible: "Toi et les admins. Hugo et Léa ne voient pas cette fiche. Maman peut demander à Paperasse ce qu’il sait d’elle, et le corriger.",
+    },
   },
   entreprise: {
     label: "Entreprise",
@@ -177,6 +217,27 @@ const EXAMPLES = {
     ask: "Pouvez-vous envoyer notre bilan 2026 à notre banque, pro@banque-ouest.fr ?",
     file: "Bilan 2026 – SARL Dupont.pdf", to: "pro@banque-ouest.fr",
     stranger: "Bonjour, je voudrais un devis",
+    card: {
+      who: "SARL Dupont", full: "SARL Dupont – Boulangerie", av: "D",
+      names: [["le cabinet", "Dupont"], ["son gérant", "votre société"], ["les extérieurs", "SARL Dupont"]],
+      facts: [
+        ["SIREN", "812 345 678", "Paperasse, d’après le Kbis"],
+        ["Gérant", "Alain Dupont", "Sofia"],
+        ["Adresse", "4 place du Marché, 35000 Rennes", "Accueil, d’après le Kbis"],
+        ["Téléphone", "+33 6 55 44 33 22", "WhatsApp"],
+        ["Clôture", "31 décembre", "Accueil, d’après le bilan"],
+        ["Dossier suivi par", "Sofia", "Julien"],
+      ],
+      docs: [
+        ["Bilan 2026 – SARL Dupont.pdf", "Bilan", "2026", "SARL Dupont"],
+        ["Kbis.pdf", "Kbis", "moins de 3 mois", "SARL Dupont"],
+        ["Lettre de mission.pdf", "Contrat", "signé", "SARL Dupont"],
+        ["Relevés BNP – T4.pdf", "Relevé bancaire", "2026", "SARL Dupont"],
+        ["Relance TVA.docx", "Courrier", "créé par Accueil", "SARL Dupont"],
+      ],
+      kin: ["Alain Dupont", "Sofia"],
+      visible: "Les associés et Sofia, qui suit le dossier. Les autres clients ne voient jamais cette fiche. SARL Dupont peut demander à Accueil ce qu’il sait d’elle.",
+    },
   },
 };
 
@@ -193,6 +254,12 @@ const PERMS = [
     ["send", "Envoyer un document à quelqu’un d’extérieur", "Par e-mail ou par message"],
     ["delete", "Supprimer un document", ""],
   ]],
+  ["Organisation", [
+    ["calendar", "Calendrier", "Voir ses rendez-vous et en ajouter"],
+    ["mailread", "Lire ses e-mails", "Seulement une boîte que la personne a reliée"],
+    ["mailsend", "Envoyer un e-mail en son nom", "Depuis sa propre boîte"],
+    ["remind", "Rappels", "Lui rappeler une échéance par sa messagerie"],
+  ]],
   ["Actions", [
     ["web", "Chercher sur le web", ""],
     ["computer", "Utiliser l’ordinateur des agents", "Remplir un site, télécharger une facture…"],
@@ -206,12 +273,12 @@ const PERMS = [
 
 const DEFAULTS = {
   own: {}, // le propriétaire a tout
-  admin: { talk: "y", others: "y", scope: "all", create: "y", receive: "y", send: "y", delete: "y", web: "y", computer: "y", pay: "a", vault: "a", manage: "y" },
-  member: { talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
-  reader: { talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
+  admin: { calendar: "y", mailread: "y", mailsend: "y", remind: "y", talk: "y", others: "y", scope: "all", create: "y", receive: "y", send: "y", delete: "y", web: "y", computer: "y", pay: "a", vault: "a", manage: "y" },
+  member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
+  reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
 
-const state = { screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
+const state = { doc: 0,  mode: "first", votes: [], screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
 const X = () => EXAMPLES[state.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -242,7 +309,7 @@ function membersScreen() {
         <span>${p.acc ? "Compte felis" : "Sans compte"} · relié par</span>
         <div class="pf">${p.pf.map((f) => `<span class="pfb">${f}</span>`).join("")}</div></div>
       ${rolechip(p.role)}
-      <button class="icon-btn" aria-label="Plus d’options pour ${h(p.n)}">⋯</button>
+      ${p.n === x.card.who ? `<button class="btn btn-ghost btn-sm" data-screen="card">Fiche</button>` : `<button class="btn btn-ghost btn-sm">Fiche</button>`}
     </div>`).join("");
   return `${tabs("members")}<section class="pane"><div class="in">
     <div class="hd"><div class="txt"><h1 class="h2">Membres</h1>
@@ -301,7 +368,7 @@ function seesFor() {
   const no = PERMS.flatMap(([, rows]) => rows).filter(([k, , , kind]) => kind !== "select" && p[k] === "n").length;
   return `<div class="card2 sees"><h3>Ce que ${h(x.agent)} fera pour ${h(person.n)}</h3><ul>
     <li><span class="k">✓</span><span>${p.scope === "mine" ? "Retrouver ses propres documents" : "Retrouver les documents partagés"}</span></li>
-    ${line("create", "Créer et modifier des documents")}${line("receive", "Lui envoyer des documents")}${line("send", "Envoyer un document à l’extérieur")}${line("delete", "Supprimer un document")}${line("computer", "Utiliser l’ordinateur")}${line("pay", "Payer ou acheter")}${line("vault", "Utiliser les identifiants du coffre")}
+    ${line("create", "Créer et modifier des documents")}${line("receive", "Lui envoyer des documents")}${line("send", "Envoyer un document à l’extérieur")}${line("delete", "Supprimer un document")}${line("calendar", "Gérer son calendrier")}${line("mailsend", "Envoyer des e-mails en son nom")}${line("remind", "Lui envoyer des rappels")}${line("computer", "Utiliser l’ordinateur")}${line("pay", "Payer ou acheter")}${line("vault", "Utiliser les identifiants du coffre")}
   </ul><p class="s t3">Et ${no} chose${no > 1 ? "s" : ""} qu’il refusera poliment.</p></div>`;
 }
 
@@ -320,8 +387,12 @@ function rolesScreen() {
         ${state.role === "own" ? `<p class="lock">${icon.lock} Le propriétaire peut tout faire. Ce rôle ne se modifie pas.</p>` : ""}
         <div class="list"><div class="grp" style="padding-top:12px;display:flex"><span class="sp">Ce que les agents peuvent faire pour eux</span></div>${groups}</div>
         ${state.role === "own" ? "" : `<div class="card2"><h3>Qui accorde les demandes « avec accord »</h3>
-          <p class="s t2">Ceux qui ont la permission de trancher reçoivent la demande dans leur messagerie et dans felis. Le premier qui répond décide.</p>
+          <p class="s t2">Ceux qui ont la permission de trancher reçoivent la demande dans leur messagerie et dans felis.</p>
           ${approvers.map(([k, q]) => `<div class="chk"><span class="bx on">${icon.check}</span>${rolechip(k)}<span class="t3 s">${x.people.filter((p) => p.role === k).map((p) => h(p.n)).join(", ") || "personne pour l’instant"}</span></div>`).join("")}
+          <div class="opts" role="radiogroup" aria-label="Comment on décide">
+            <button class="opt" role="radio" aria-checked="${state.mode === "first"}" data-mode="first"><span class="rad"></span><span class="txt"><b>Le premier qui répond décide</b><span>Le plus rapide, pour le quotidien</span></span></button>
+            <button class="opt" role="radio" aria-checked="${state.mode === "all"}" data-mode="all"><span class="rad"></span><span class="txt"><b>D’un commun accord</b><span>Tous doivent accepter ; un seul refus suffit à dire non</span></span></button>
+          </div>
         </div>`}
         ${seesFor()}
       </div>
@@ -336,18 +407,25 @@ function phone(title, sub, avatar, bubbles, cap) {
 
 function approvalScreen() {
   const x = X();
+  const second = x.people.find((p) => p.role === "admin" && p.n !== x.approver)?.n ?? x.people.find((p) => p.role === "own" && p.n !== x.approver)?.n ?? "Hugo";
   const done = state.approved;
+  const tally = state.mode === "all" && !done ? `<div class="note">D’un commun accord : ${state.votes.length} sur 2 ont accepté${state.votes.length ? ` (${state.votes.join(", ")})` : ""}.</div>` : "";
   const askerChat = `<div class="bub me">${h(x.ask)}</div>
     <div class="bub it">Je l’ai trouvé : « ${h(x.file)} ».\nEnvoyer un document à quelqu’un d’extérieur demande l’accord de ${h(x.approver)} ou d’un autre ${h(x.roles.admin.n.toLowerCase())}. Je te préviens dès que c’est fait.</div>
     ${done === "y" ? `<div class="bub it">C’est envoyé à ${h(x.to)} ✅</div>` : ""}
     ${done === "n" ? `<div class="bub it">${h(x.approver)} n’a pas accepté l’envoi. Tu peux lui en parler directement.</div>` : ""}`;
   const approverChat = `<div class="bub it">🔐 <b>${h(x.asker)}</b> demande d’envoyer « ${h(x.file)} » à <b>${h(x.to)}</b>, qui est extérieur.
-      <div class="acts"><button data-approve="y" ${done ? "disabled" : ""}>Autoriser</button><button data-approve="n" ${done ? "disabled" : ""}>Refuser</button></div></div>
-    ${done ? `<div class="note">${done === "y" ? "Tu as autorisé. C’est envoyé." : "Tu as refusé."}</div>` : ""}`;
-  return `<div class="stage">
+      <div class="acts"><button data-approve="y" ${done || state.votes.includes(x.approver) ? "disabled" : ""}>Autoriser</button><button data-approve="n" ${done ? "disabled" : ""}>Refuser</button></div></div>
+    ${tally}
+    ${done ? `<div class="note">${done === "y" ? (state.mode === "all" ? `${h(second)} et toi avez accepté. C’est envoyé.` : "Tu as autorisé. C’est envoyé.") : "Tu as refusé."}</div>` : ""}
+    ${state.mode === "all" && !done && state.votes.length === 1 ? `<button class="btn btn-ghost btn-sm" data-approve="other">Simuler l’accord de ${h(second)}</button>` : ""}`;
+  return `<div class="stage" style="flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start">
+    <div class="seg"><button class="btn btn-ghost btn-sm" aria-pressed="${state.mode === "first"}" data-mode="first">Le premier qui répond décide</button><button class="btn btn-ghost btn-sm" aria-pressed="${state.mode === "all"}" data-mode="all">D’un commun accord</button></div>
+    <div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center">
     ${phone(x.agent, `${x.asker} · WhatsApp`, x.agent[0], askerChat, `${h(x.asker)} (${h(x.roles[x.people.find((p) => p.n === x.asker).role].n)}, sans compte) demande depuis WhatsApp.`)}
     ${phone(x.agent, `${x.approver} · Telegram`, x.agent[0], approverChat, `${h(x.approver)} peut trancher : la demande arrive dans sa messagerie. Clique sur Autoriser ou Refuser.`)}
-    ${done ? `<button class="btn btn-ghost btn-sm" style="align-self:center" data-approve="reset">Recommencer</button>` : ""}
+    </div>
+    ${done ? `<button class="btn btn-ghost btn-sm" data-approve="reset">Recommencer</button>` : ""}
   </div>`;
 }
 
@@ -363,7 +441,71 @@ function strangerScreen() {
   </div>`;
 }
 
-const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["stranger", "Inconnu et code"]];
+/* Graphe des liens, comme dans la bibliothèque : un nœud au centre, ses voisins autour.
+   Personnes en ronds, documents en carrés. */
+function graph(center, centerKind, nodes, w = 440, hgt = 260) {
+  const cx = w / 2, cy = hgt / 2;
+  const shape = (x, y, kind, r, on) => kind === "person"
+    ? `<circle cx="${x}" cy="${y}" r="${r}" class="${on ? "gc" : "gp"}"/>`
+    : `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="4" class="${on ? "gc" : "gd"}"/>`;
+  const placed = nodes.map((n, i) => {
+    const a = (Math.PI * 2 * i) / nodes.length - Math.PI / 2;
+    const x = cx + Math.cos(a) * (w / 2 - 125), y = cy + Math.sin(a) * (hgt / 2 - 34);
+    const anchor = Math.abs(x - cx) < 8 ? "middle" : x < cx ? "end" : "start";
+    const lx = anchor === "middle" ? x : x + (x < cx ? -12 : 12);
+    const ly = anchor === "middle" ? y + (y < cy ? -14 : 20) : y + 4;
+    const label = n.label.length > 17 ? `${n.label.slice(0, 16)}…` : n.label;
+    return { x, y, n, lx, ly, anchor, label };
+  });
+  return `<svg class="graph" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Liens de ${h(center)}">
+    ${placed.map((q) => `<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}" class="ge"/>`).join("")}
+    ${placed.map((q) => `${shape(q.x, q.y, q.n.kind, 7, false)}<text x="${q.lx}" y="${q.ly}" text-anchor="${q.anchor}" class="gt">${h(q.label)}</text>`).join("")}
+    ${shape(cx, cy, centerKind, 11, true)}<text x="${cx}" y="${cy + 28}" text-anchor="middle" class="gt gb">${h(center)}</text>
+  </svg>
+  <div class="gl"><span><i class="lp"></i>Personne</span><span><i class="ld"></i>Document</span></div>`;
+}
+
+function cardScreen() {
+  const x = X();
+  const c = x.card;
+  const d = c.docs[state.doc];
+  const who = (src) => /^(Paperasse|Accueil)/.test(src) ? `<span class="aut">✦ ${h(src)}</span>` : `<span class="t3">${h(src)}</span>`;
+  return `${tabs("members")}<section class="pane"><div class="in">
+    <div class="hd"><span class="avt" style="width:52px;height:52px;font-size:20px">${h(c.av)}</span>
+      <div class="txt"><h1 class="h2">${h(c.full)}</h1><p>${rolechip(x.people.find((p) => p.n === c.who)?.role ?? "member")} · sans compte · ${x.people.find((p) => p.n === c.who)?.pf.join(", ")}</p></div>
+      <button class="btn btn-ghost btn-sm" data-go="members">Retour aux membres</button></div>
+    <div class="two">
+      <div class="col">
+        <div class="card2"><h3>Liens</h3>
+          <p class="s t2">Le même graphe que dans la bibliothèque : ${h(c.who)} au centre, ses proches et ses documents autour.</p>
+          ${graph(c.who, "person", [...c.kin.map((k) => ({ label: k, kind: "person" })), ...c.docs.map((q) => ({ label: q[0].replace(/\.[a-z]+$/, ""), kind: "doc" }))])}</div>
+        <div class="card2"><h3>Comment ${h(x.agent)} l’appelle</h3>
+          <p class="s t2">Selon à qui il parle.</p>
+          ${c.names.map(([to, n]) => `<div class="kv"><span class="t3">Avec ${h(to)}</span><b>${h(n)}</b></div>`).join("")}</div>
+        <div class="card2"><h3>Ce qu’on sait</h3>
+          <p class="s t2">${h(x.agent)} complète la fiche tout seul et dit d’où vient chaque information. Tu peux tout corriger.</p>
+          ${c.facts.map(([k, v, src]) => `<div class="fact"><span class="t3 k2">${h(k)}</span><span class="v2"><b>${h(v)}</b>${who(src)}</span>${/vérifier/.test(src) ? `<button class="btn btn-ghost btn-sm">Confirmer</button>` : ""}</div>`).join("")}
+          <button class="btn btn-ghost btn-sm" style="align-self:flex-start">${icon.plus} Ajouter une information</button></div>
+        <p class="s t3">${icon.lock} Visible par : ${h(c.visible)}</p>
+      </div>
+      <div class="col">
+        <div class="card2"><h3>Documents liés</h3>
+          <p class="s t2">Dans la bibliothèque. ${h(x.agent)} relie chaque document à ses personnes et lui donne un type, dès qu’il arrive.</p>
+          <div class="pf">${[...new Set(c.docs.map((q) => q[1]))].map((t) => `<span class="pfb">${h(t)}</span>`).join("")}</div>
+          <div class="list">${c.docs.map(([n, t, y], i) => `<button class="li doc ${i === state.doc ? "on" : ""}" data-doc="${i}"><span class="avt ag" style="width:32px;height:32px;font-size:12px">${h(n.split(".").pop().toUpperCase())}</span><span class="txt"><b>${h(n)}</b><span>${h(t)} · ${h(y)}</span></span></button>`).join("")}</div>
+        </div>
+        <div class="card2"><h3>${h(d[0])}</h3>
+          <div class="kv"><span class="t3">Type</span><b>${h(d[1])}</b></div>
+          <div class="kv"><span class="t3">Personnes</span><b>${h(d[3])}</b></div>
+          <div class="kv"><span class="t3">Détail</span><b>${h(d[2])}</b></div>
+          ${graph(d[0].replace(/\.[a-z]+$/, ""), "doc", d[3].split(", ").map((n) => ({ label: n, kind: "person" })), 380, 170)}
+          <p class="s"><span class="aut">✦ Classé par ${h(x.agent)}</span> <span class="t3">· Modifier</span></p></div>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["card", "Fiche"], ["stranger", "Inconnu et code"]];
 
 function render() {
   seg(document.getElementById("screens"), SCREENS, state.add ? "add" : state.screen, (k) => {
@@ -373,13 +515,14 @@ function render() {
   });
   seg(document.getElementById("examples"), Object.entries(EXAMPLES).map(([k, e]) => [k, e.label]), state.ex, (k) => { state.ex = k; state.approved = null; if (state.add) state.add = { step: state.add.step, name: X().newName, role: X().newRole }; render(); });
   const app = document.getElementById("app");
-  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, stranger: strangerScreen }[state.screen]();
+  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, card: cardScreen, stranger: strangerScreen }[state.screen]();
 }
 
 document.getElementById("app").addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
-  if (t.dataset.go === "members" || t.dataset.go === "roles") { state.screen = t.dataset.go; state.add = null; }
+  if (t.dataset.screen) state.screen = t.dataset.screen;
+  else if (t.dataset.go === "members" || t.dataset.go === "roles") { state.screen = t.dataset.go; state.add = null; }
   else if (t.dataset.act === "add") state.add = { step: 1, name: X().newName, role: X().newRole };
   else if (t.dataset.act === "close") state.add = null;
   else if (t.dataset.act === "next") { state.add.name = document.getElementById("nm").value || X().newName; state.add.step = 2; }
@@ -387,7 +530,18 @@ document.getElementById("app").addEventListener("click", (e) => {
   else if (t.dataset.role) state.add.role = t.dataset.role;
   else if (t.dataset.rolePick) state.role = t.dataset.rolePick;
   else if (t.dataset.perm && t.dataset.v) state.perms[state.role][t.dataset.perm] = t.dataset.v;
-  else if (t.dataset.approve) state.approved = t.dataset.approve === "reset" ? null : t.dataset.approve;
+  else if (t.dataset.doc) state.doc = Number(t.dataset.doc);
+  else if (t.dataset.mode) { state.mode = t.dataset.mode; state.approved = null; state.votes = []; }
+  else if (t.dataset.approve) {
+    const v = t.dataset.approve;
+    if (v === "reset") { state.approved = null; state.votes = []; }
+    else if (v === "n") state.approved = "n";
+    else if (state.mode === "first") state.approved = "y";
+    else {
+      state.votes.push(v === "other" ? "l’autre" : X().approver);
+      if (state.votes.length >= 2) state.approved = "y";
+    }
+  }
   else return;
   render();
 });
