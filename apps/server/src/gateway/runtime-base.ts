@@ -5,7 +5,9 @@ import type { Database } from "../db/database.ts";
 import { gatewayConnection } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { createLimitsReader, type LimitsDeps } from "../panel/limits.ts";
+import type { ModelFactory } from "../runs/model.ts";
 import type { GatewayDispatchDeps } from "./dispatch.ts";
+import { createGuestChat } from "./guest-chat.ts";
 import { createProgressState } from "./progress.ts";
 import type { Vault } from "./store-helpers.ts";
 import type {
@@ -23,6 +25,7 @@ export type RuntimeDeps = {
   dataDir: string;
   origin: string;
   runs: GatewayRuns;
+  modelFactory?: ModelFactory | undefined;
   factories?:
     | Partial<Record<GatewayConnectionRow["network"], GatewayAdapterFactory>>
     | undefined;
@@ -123,6 +126,7 @@ export function createRuntimeState(deps: RuntimeDeps): RuntimeState {
       logger: deps.logger,
       adapterFor: (id) => adapters.get(id),
       progress: createProgressState(),
+      guestChat: createGuestChat(deps),
       limitsOf: createLimitsReader(deps),
     },
   };

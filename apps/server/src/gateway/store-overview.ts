@@ -1,8 +1,9 @@
 import type { GatewayOverview } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
   gatewayConnection,
+  gatewayGuest,
   gatewayLink,
   gatewayPreference,
   member,
@@ -57,6 +58,24 @@ export function getOverview(
   const connections = visible.map((row) =>
     toConnection(db, row, { allLinks: canManage, selfMemberId: self.id }),
   );
+  if (canManage) {
+    for (const connection of connections) {
+      if (connection.network !== "telegram") continue;
+      connection.guests = db
+        .select({
+          id: gatewayGuest.id,
+          externalLabel: gatewayGuest.externalLabel,
+        })
+        .from(gatewayGuest)
+        .where(
+          and(
+            eq(gatewayGuest.connectionId, connection.id),
+            isNotNull(gatewayGuest.externalUserId),
+          ),
+        )
+        .all();
+    }
+  }
   const preference = db
     .select({ connectionId: gatewayPreference.connectionId })
     .from(gatewayPreference)

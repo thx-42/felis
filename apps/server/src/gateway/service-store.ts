@@ -1,3 +1,4 @@
+import { inviteGuest, revokeGuest } from "./guests.ts";
 import {
   createPairingCode,
   resolveLinkedMember,
@@ -22,6 +23,8 @@ type StoreApi = Pick<
   | "deleteConnection"
   | "unlinkMember"
   | "setPreference"
+  | "inviteGuest"
+  | "revokeGuest"
   | "createPairingCode"
   | "tryConsumePairing"
   | "resolveLinkedMember"
@@ -65,6 +68,8 @@ export function storeApi(deps: RuntimeDeps, runtime: GatewayRuntime): StoreApi {
     setPreference(workspaceId, userId, connectionId) {
       setPreference(db, workspaceId, userId, connectionId);
     },
+    inviteGuest: (...args) => inviteGuest(db, ...args),
+    revokeGuest: (...args) => revokeGuest(db, ...args),
     createPairingCode(workspaceId, userId, connectionId) {
       return createPairingCode(db, workspaceId, userId, connectionId);
     },

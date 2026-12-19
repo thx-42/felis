@@ -192,6 +192,7 @@ function ConnectionColumns({
               }
             />
             <WhoCanTalk
+              workspaceId={workspaceId}
               connection={connection}
               overview={overview}
               humans={editor.humans}

@@ -3,11 +3,16 @@ import type { GatewayPairing } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { gatewayLink, gatewayPairing, member } from "../db/schema.ts";
+import {
+  gatewayGuest,
+  gatewayLink,
+  gatewayPairing,
+  member,
+} from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { connectionRow, selfMember } from "./store-helpers.ts";
 
-const codeLifetimeMs = 10 * 60_000;
+export const codeLifetimeMs = 10 * 60_000;
 const attemptWindowMs = 5 * 60_000;
 const maxAttemptsPerWindow = 10;
 const pairingAttempts = new Map<string, number[]>();
@@ -48,7 +53,7 @@ function normalizeCode(text: string): string {
   return text.trim().toUpperCase();
 }
 
-function hashCode(code: string): string {
+export function hashCode(code: string): string {
   return createHash("sha256").update(code, "utf8").digest("hex");
 }
 
@@ -109,6 +114,14 @@ function upsertLink(
     now: Date;
   },
 ): void {
+  db.delete(gatewayGuest)
+    .where(
+      and(
+        eq(gatewayGuest.connectionId, input.connectionId),
+        eq(gatewayGuest.externalUserId, input.externalUserId),
+      ),
+    )
+    .run();
   db.delete(gatewayLink)
     .where(
       and(
@@ -141,7 +154,7 @@ export function tryConsumePairing(
   text: string,
 ): PairingResult {
   const normalized = normalizeCode(text);
-  if (!normalized) return { status: "none" };
+  if (!/^[A-Z]{3}-[A-Z2-9]{4}$/.test(normalized)) return { status: "none" };
   if (!admitPairingAttempt(connectionId, externalUserId, Date.now())) {
     return { status: "none" };
   }

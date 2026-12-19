@@ -152,36 +152,36 @@ export function ensureGatewayChat(
 ): GatewayChatRow | undefined {
   const externalThreadId = msg.externalThreadId ?? "";
   return db.transaction((tx) => {
-    const existing = tx
-      .select({ chat: gatewayChat, isMain: thread.isMain })
-      .from(gatewayChat)
-      .innerJoin(thread, eq(thread.id, gatewayChat.threadId))
-      .where(
-        and(
-          eq(gatewayChat.connectionId, connection.id),
-          eq(gatewayChat.externalChatId, msg.externalChatId),
-          eq(gatewayChat.externalThreadId, externalThreadId),
-        ),
-      )
-      .get();
+    const existing = mappedChat(
+      tx,
+      connection.id,
+      msg.externalChatId,
+      externalThreadId,
+    );
     if (existing) {
       const { chat, isMain } = existing;
-      if (chat.isGroup || !isMain) return chat;
-      // Older connections used the main DM. Leave its history in place.
-      const now = new Date();
-      const threadId = insertThread(tx, {
-        channelId: chat.channelId,
-        title: chat.title,
-        isMain: false,
-        memberId: linked.memberId,
-        now,
-      });
-      return tx
-        .update(gatewayChat)
-        .set({ threadId, updatedAt: now })
-        .where(eq(gatewayChat.id, chat.id))
-        .returning()
-        .get();
+      if (chat.isGroup !== (msg.isGroup === true)) return undefined;
+      if (!chat.isGroup && existing.dmMemberId !== linked.memberId) {
+        // A re-paired external account must never inherit another member's DM.
+        tx.delete(gatewayChat).where(eq(gatewayChat.id, chat.id)).run();
+      } else {
+        if (chat.isGroup || !isMain) return chat;
+        // Older connections used the main DM. Leave its history in place.
+        const now = new Date();
+        const threadId = insertThread(tx, {
+          channelId: chat.channelId,
+          title: chat.title,
+          isMain: false,
+          memberId: linked.memberId,
+          now,
+        });
+        return tx
+          .update(gatewayChat)
+          .set({ threadId, updatedAt: now })
+          .where(eq(gatewayChat.id, chat.id))
+          .returning()
+          .get();
+      }
     }
     const agentMemberId = connection.agentMemberId;
     if (!agentMemberId) return undefined;
@@ -271,4 +271,29 @@ export function connectionAgentName(
       .where(eq(member.id, memberId))
       .get()?.handle ?? connection.name
   );
+}
+
+function mappedChat(
+  tx: Db,
+  connectionId: string,
+  chatId: string,
+  externalThreadId: string,
+) {
+  return tx
+    .select({
+      chat: gatewayChat,
+      isMain: thread.isMain,
+      dmMemberId: channel.dmMemberId,
+    })
+    .from(gatewayChat)
+    .innerJoin(thread, eq(thread.id, gatewayChat.threadId))
+    .innerJoin(channel, eq(channel.id, gatewayChat.channelId))
+    .where(
+      and(
+        eq(gatewayChat.connectionId, connectionId),
+        eq(gatewayChat.externalChatId, chatId),
+        eq(gatewayChat.externalThreadId, externalThreadId),
+      ),
+    )
+    .get();
 }

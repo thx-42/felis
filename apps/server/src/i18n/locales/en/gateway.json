@@ -122,5 +122,14 @@
     "sent": "File sent · {{name}}",
     "unavailable": "Unable to send. Check the connection and file.",
     "tooLarge": "File exceeds 20 MiB. Reduce its size."
+  },
+  "guest": {
+    "link": "This Telegram account is not linked. In felis, open Settings › Gateway, select Telegram and link your account. Without a felis account, ask the bot manager for a guest code. Send the code here privately.",
+    "welcome": "Guest access · Text chat only. No access to tools, secrets or felis conversations. Send /new to start over.",
+    "invalid": "This guest code cannot be used here. Ask privately for a new invitation.",
+    "wait": "Please wait a moment before sending another message.",
+    "failed": "I cannot reply right now. Try again later.",
+    "provider": "Invitations require an agent using this workspace’s own API key. Subscriptions and borrowed accounts are unavailable to guests.",
+    "prompt": "You are {{name}}. Answer in plain text in the user’s language. This private guest chat is isolated. You have no tools or access to felis data."
   }
 }

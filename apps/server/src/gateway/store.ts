@@ -8,6 +8,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import {
   gatewayConnection,
+  gatewayGuest,
   gatewayLink,
   gatewayPreference,
 } from "../db/schema.ts";
@@ -161,12 +162,22 @@ export function updateConnection(
     };
     changes.secretRefsJson = nextRefs;
   }
-  const updated = db
-    .update(gatewayConnection)
-    .set(changes)
-    .where(eq(gatewayConnection.id, connectionId))
-    .returning()
-    .get();
+  const updated = db.transaction((tx) => {
+    if (
+      (changes.agentMemberId && changes.agentMemberId !== row.agentMemberId) ||
+      input.secrets?.botToken
+    ) {
+      tx.delete(gatewayGuest)
+        .where(eq(gatewayGuest.connectionId, connectionId))
+        .run();
+    }
+    return tx
+      .update(gatewayConnection)
+      .set(changes)
+      .where(eq(gatewayConnection.id, connectionId))
+      .returning()
+      .get();
+  });
   if (!updated) {
     throw new AppError("NOT_FOUND", "gateway:errors.connectionNotFound");
   }

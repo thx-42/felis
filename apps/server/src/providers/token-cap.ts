@@ -105,6 +105,15 @@ export function requireTurnAllowed(
     .where(eq(run.id, runId))
     .get();
   if (started?.providerId !== "") return;
+  requireBudget(db, row, now);
+}
+
+export function requireBudget(
+  db: Database,
+  row: ProviderRow,
+  now = new Date(),
+): void {
+  if (row.monthlyTokenCap === null) return;
   const used = monthTokens(db, row.id, now);
   if (used.inputTokens + used.outputTokens < row.monthlyTokenCap) return;
   throw new AppError("PROVIDER_TOKEN_CAP", "runs:errors.tokenCap", {

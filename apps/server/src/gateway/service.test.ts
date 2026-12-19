@@ -30,7 +30,7 @@ import { cleanupScenes } from "./testing.ts";
 afterEach(cleanupScenes);
 
 test(
-  "default-deny: unlinked senders get nothing and a paused connection is silent",
+  "default-deny: unlinked Telegram users get only pairing guidance and a paused connection is silent",
   defaultDenyCase,
 );
 test(

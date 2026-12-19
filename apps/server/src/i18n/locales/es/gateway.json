@@ -122,5 +122,14 @@
     "sent": "Archivo enviado · {{name}}",
     "unavailable": "No se pudo enviar. Comprueba la conexión y el archivo.",
     "tooLarge": "El archivo supera los 20 MiB. Reduce su tamaño."
+  },
+  "guest": {
+    "link": "Esta cuenta de Telegram no está vinculada. En felis, abre Ajustes › Gateway, elige Telegram y vincula tu cuenta. Si no tienes cuenta de felis, pide un código de invitado al responsable del bot. Envíalo aquí por privado.",
+    "welcome": "Acceso de invitado · Solo chat de texto, sin herramientas, secretos ni conversaciones de felis. Envía /new para empezar de nuevo.",
+    "invalid": "No puedes usar este código aquí. Pide otra invitación por privado.",
+    "wait": "Espera un momento antes de enviar otro mensaje.",
+    "failed": "No puedo responder ahora. Inténtalo más tarde.",
+    "provider": "Usa un agente con una clave API de este espacio de trabajo. Los invitados no pueden usar suscripciones ni cuentas prestadas.",
+    "prompt": "Eres {{name}}. Responde en texto plano en el idioma de la persona. Este chat de invitado está aislado, sin herramientas ni acceso a datos de felis."
   }
 }

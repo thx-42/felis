@@ -13,6 +13,7 @@ import {
   createScene,
   fr,
   lastSent,
+  pair,
   send,
   startedChat,
 } from "./testing.ts";
@@ -191,4 +192,29 @@ test("platform-only memories stay on their platform while general ones travel", 
   expect(recalledIn(s.db, chat.threadId)(discordOnly)).toBe(true);
   expect(recalledIn(s.db, "other-felis-thread")(discordOnly)).toBe(false);
   expect(recalledIn(s.db, "other-felis-thread")(general)).toBe(true);
+});
+
+test("two members use the same agent without sharing DMs, including after re-pairing", async () => {
+  const s = await createScene();
+  const { connection, chat } = await startedChat(s);
+  pair(s, connection.id, s.ids.leaUserId, "lea");
+  await send(s, connection.id, {
+    externalUserId: "lea",
+    externalChatId: "second",
+    bodyText: "Lea",
+  });
+  const chats = s.db.select().from(gatewayChat).all();
+  expect(new Set(chats.map((row) => row.channelId)).size).toBe(2);
+  expect(
+    s.service.resolveLinkedMember(connection.id, "ext-owner")?.memberId,
+  ).toBe(s.ids.ownerMemberId);
+  pair(s, connection.id, s.ids.leaUserId, "ext-owner");
+  await send(s, connection.id, { bodyText: "After" });
+  const after = s.db
+    .select()
+    .from(message)
+    .where(eq(message.bodyMd, "After"))
+    .get();
+  expect(after?.authorMemberId).toBe(s.ids.leaMemberId);
+  expect(after?.threadId).not.toBe(chat.threadId);
 });

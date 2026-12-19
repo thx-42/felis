@@ -117,6 +117,36 @@ export function useCreatePairingCode(workspaceId: string) {
   });
 }
 
+export function useInviteGatewayGuest(workspaceId: string) {
+  return useMutation({
+    mutationFn: (connectionId: string) =>
+      api(
+        `${connectionPath(workspaceId, connectionId)}/guests`,
+        gatewayPairingSchema,
+        { method: "POST", body: {} },
+      ),
+  });
+}
+
+export function useRevokeGatewayGuest(workspaceId: string) {
+  const refresh = useRefreshGateway(workspaceId);
+  return useMutation({
+    mutationFn: ({
+      connectionId,
+      guestId,
+    }: {
+      connectionId: string;
+      guestId: string;
+    }) =>
+      api(
+        `${connectionPath(workspaceId, connectionId)}/guests/${encodeURIComponent(guestId)}`,
+        okSchema,
+        { method: "DELETE" },
+      ),
+    onSuccess: refresh,
+  });
+}
+
 export function useUnlinkGatewayMember(workspaceId: string) {
   const refresh = useRefreshGateway(workspaceId);
   return useMutation({
