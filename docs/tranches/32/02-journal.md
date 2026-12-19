@@ -5,7 +5,7 @@ partir avant la PR 1 (la colonne « pour qui » accepte tout membre). Les PR sui
 
 ## But (ce que Teo voit)
 
-Paramètres du workspace › Journal (écran « Journal » de la maquette) : chaque action d’agent, la
+Paramètres du workspace › Journal (écran « Journal » de la maquette, filtres par type et par agent, détail dépliable) : chaque action d’agent, la
 plus récente en haut. Filtres : type (Outil, Commande, Agenda, Bibliothèque, Fiche, Envoi, Refus),
 agent, personne, période. Une ligne dit quoi, quel agent, pour qui, ce qui l’a permis (rôle,
 accord de quelqu’un, confiance) ; dépliée, l’avant et l’après. Export. Le journal ne se modifie

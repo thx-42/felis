@@ -5,7 +5,7 @@ l’orchestrateur la fait lui-même.
 
 ## But (ce que Teo voit)
 
-Écran « Accord » de la maquette. Une personne demande une action « Avec accord » depuis sa
+Carte dans Aujourd’hui et écran « Messageries » de la maquette (pas d’écran à part). Une personne demande une action « Avec accord » depuis sa
 messagerie ; l’agent lui dit qu’il demande l’accord. Ceux qui peuvent trancher reçoivent la
 demande **dans leur messagerie** (boutons Autoriser / Refuser) **et dans felis** (Aujourd’hui). Le
 rôle choisit le mode : **le premier qui répond décide**, ou **d’un commun accord** (tous

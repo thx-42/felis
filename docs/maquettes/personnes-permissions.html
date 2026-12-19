@@ -3,740 +3,558 @@
 <head>
 <meta charset="utf-8">
 <title>Maquette : personnes et permissions</title>
-<meta name="claude:search" content="Maquette interactive de felis : des personnes sans compte reliées depuis n’importe quelle messagerie (Telegram, WhatsApp, iMessage, Discord, Matrix, Slack), des rôles qui disent ce qu’un agent peut faire pour chacun (oui, avec accord, non), et les accords demandés dans la messagerie à ceux qui peuvent trancher. Exemple famille et exemple entreprise. Interface sombre. Données d’exemple.">
+<meta name="claude:search" content="Maquette interactive de felis, version simplifiée : les questions de l’agent arrivent dans Aujourd’hui (accord, qui est qui, que faire d’un document), les membres et leurs rôles se règlent par des phrases claires, chaque personne a une fiche, un journal liste ce que font les agents, et les personnes sans compte se relient par un code depuis leur messagerie. Exemple famille et exemple entreprise. Interface sombre. Données d’exemple.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="v1.1/ds/felis-ds.css">
 <style>
 *{min-width:0;box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px}
 p,h1,h2,h3{margin:0}
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn-accent{color:#0b0b0d}
 .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.s{font-size:13px}.sp{flex:1}.t3{color:var(--ink-3)}.t2{color:var(--ink-2)}
-.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
-.mock>*{flex:none}
-.seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
-#app{flex:1;min-height:0;display:flex}
+.t2{color:var(--ink-2)}.t3{color:var(--ink-3)}.s{font-size:13px}.sp{flex:1}
 
-/* paramètres du workspace */
-.tabs{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:2px}
-.tabs .who{padding:0 10px 16px;display:flex;align-items:center;gap:10px}
-.tabs .who b{font-size:16px;font-weight:600}
-.wsi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:#b7c4ff;font-weight:600}
-.tabs .nav-item{height:36px;border:0;background:none;width:100%;text-align:left;cursor:pointer}
-.tabs .nav-item.on,.tabs .nav-item:hover{background:var(--hover)}
-.tabs .overline{padding:14px 10px 4px}
-.pane{flex:1;overflow:auto}
-.in{max-width:1040px;margin:0 auto;padding:40px 40px 100px;display:flex;flex-direction:column;gap:24px}
-.hd{display:flex;align-items:flex-start;gap:12px}
-.hd .txt{flex:1;display:flex;flex-direction:column;gap:6px}
+/* bandeau de la maquette (hors app) */
+.mock{flex:none;display:flex;align-items:center;gap:14px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock>*{flex:none}
+.mock .seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+
+/* cadre de l'app */
+.top{flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 8px;border-bottom:1px solid var(--line)}
+.tab{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:8px;background:var(--surface);font-size:13px;min-width:220px}
+.search{margin-left:auto;width:290px;height:30px;border-radius:8px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--ink-3);font-size:13px}
+#app{flex:1;min-height:0;display:flex}
+.rail{width:64px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.rail .b{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2)}
+.rail .b.on{background:var(--surface);outline:1px solid var(--line-2);color:var(--ink)}
+.rail .ws{background:#2f6f63;color:#fff;font-weight:600;font-size:18px}
+.rail .me{background:#4b5bd6;color:#fff;font-weight:600;border-radius:99px;width:36px;height:36px}
+.side{width:248px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 8px;gap:2px}
+.side .hdr{display:flex;align-items:center;padding:4px 8px 14px;font-weight:600;font-size:16px}
+.side .it{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;border-radius:10px;background:none;text-align:left;color:var(--ink-2);width:100%;font-size:14px}
+.side .it.on{background:var(--surface);color:var(--ink);font-weight:500}
+.side .it:hover{background:var(--hover)}
+.side .ov{font-size:12px;color:var(--ink-3);padding:14px 10px 6px}
+.side .badge{margin-left:auto;font-size:12px;padding:1px 7px;border-radius:99px;background:color-mix(in oklab,var(--warn) 22%,transparent);color:var(--warn)}
+.main{flex:1;overflow:auto}
+.col{max-width:780px;margin:0 auto;padding:44px 32px 120px;display:flex;flex-direction:column;gap:22px}
+.wide{max-width:1120px}
+.hd{display:flex;align-items:flex-start;gap:16px}
+.hd .tx{flex:1;display:flex;flex-direction:column;gap:6px}
+.hd h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
 .hd p{color:var(--ink-2);max-width:620px}
+.btn-accent{color:#0b0b0d}
+
+/* avatars */
+.av{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;background:var(--raised);color:#fff}
+.cat{width:34px;height:34px;border-radius:10px;flex:none;background:var(--surface) url(rework-ux/ds/cat.png) center/26px no-repeat;border:1px solid var(--line)}
+
+/* cartes d'Aujourd'hui */
+.sec{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.sec .dot{width:8px;height:8px;border-radius:99px;background:var(--warn)}
+.q{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.q .who{display:flex;align-items:center;gap:10px;font-size:14px}
+.q .who b{font-weight:600}
+.q h3{font-size:17px;font-weight:600;line-height:1.4}
+.q h3 em{font-style:normal;color:#b7c4ff}
+.q .why{font-size:13px;color:var(--ink-3)}
+.q .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q .done{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ok)}
+.todo{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.todo label{display:flex;align-items:center;gap:12px;padding:11px 14px;font-size:14px;cursor:pointer}
+.todo label+label{border-top:1px solid var(--line)}
+.todo input{accent-color:var(--accent);width:16px;height:16px}
+.todo .k{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.snip{display:flex;gap:12px;align-items:center;background:var(--raised);border-radius:10px;padding:10px 12px;font-size:13px}
+.doc{width:30px;height:38px;border-radius:5px;background:#f2f2f4;flex:none;position:relative}
+.doc::after{content:"";position:absolute;inset:8px 6px auto;height:14px;background:repeating-linear-gradient(#c9c9cf 0 2px,transparent 2px 5px)}
+.snip mark{background:color-mix(in oklab,var(--warn) 28%,transparent);color:var(--ink);padding:0 3px;border-radius:3px}
 
 /* listes */
 .list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
-.li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;text-align:left}
+.li{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:0;background:none;text-align:left}
+button.li:hover{background:var(--hover)}
 .li+.li{border-top:1px solid var(--line)}
-.li .txt{flex:1;display:flex;flex-direction:column;gap:2px}.li b{font-weight:500}
-.li .txt span{font-size:13px;color:var(--ink-3)}
-.pf{display:flex;gap:4px;flex-wrap:wrap}
-.pfb{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--raised);color:var(--ink-2);border:1px solid var(--line)}
-.rolec{font-size:12px;padding:3px 9px;border-radius:99px;color:var(--g);background:color-mix(in oklab,var(--g) 16%,transparent);white-space:nowrap}
-.noacc{font-size:12px;color:var(--ink-3)}
-.avt{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:var(--raised);font-weight:600;flex:none;font-size:14px}
-.avt.ag{border-radius:10px;background:var(--accent-soft);color:#b7c4ff}
+.li .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.li b{font-weight:500}
+.li .tx span{font-size:13px;color:var(--ink-3)}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--raised);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.chip.r{border:0;color:var(--g);background:color-mix(in oklab,var(--g) 16%,transparent)}
+.apps{display:flex;gap:4px}
+.app{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--raised);color:var(--ink-2)}
+.nocc{font-size:12px;color:var(--ink-3)}
 
-/* rôle */
-.rgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
-.rl{display:flex;flex-direction:column;gap:2px}
-.rl button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:0;border-radius:var(--r-sm);background:none;text-align:left;cursor:pointer}
-.rl button.on,.rl button:hover{background:var(--hover)}
-.rl .txt{flex:1;display:flex;flex-direction:column}.rl .txt span{font-size:12px;color:var(--ink-3)}
-.cdot{width:10px;height:10px;border-radius:99px;background:var(--g);flex:none}
-.grp{font-size:13px;color:var(--ink-3);padding:14px 14px 6px;background:var(--panel)}
-.pr{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 10px 8px 14px;border-top:1px solid var(--line)}
-.pr .txt{flex:1;display:flex;flex-direction:column;gap:2px}.pr b{font-weight:500}.pr .txt span{font-size:13px;color:var(--ink-3)}
-.tri{display:flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;flex:none}
-.tri button{border:0;background:none;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--ink-2)}
-.tri button+button{border-left:1px solid var(--line-2)}
-.tri button[aria-pressed=true].y{background:color-mix(in oklab,var(--ok) 18%,transparent);color:var(--ok)}
-.tri button[aria-pressed=true].a{background:color-mix(in oklab,var(--warn) 18%,transparent);color:var(--warn)}
-.tri button[aria-pressed=true].n{background:var(--hover);color:var(--ink)}
-.pr select{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;color:var(--ink)}
-.lock{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
-.card2{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px}
-.card2 h3{font-size:14px;font-weight:600}
-.chk{display:flex;align-items:center;gap:10px;font-size:14px}
-.bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none}
-.bx.on{background:var(--accent);border-color:var(--accent);color:#0b0b0d}.bx .ic{width:13px;stroke-width:2.6}
-.sees ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14px}
-.sees li{display:flex;gap:8px;align-items:baseline}.sees .k{width:16px;flex:none;text-align:center}
-
-/* dialogue d’ajout */
-.overlay{position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;z-index:30}
-.dlg{width:min(560px,calc(100% - 32px));border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--shadow-pop);padding:24px;display:flex;flex-direction:column;gap:18px}
-.dlg h2{font-size:18px;font-weight:600}
-.field2{display:flex;flex-direction:column;gap:6px}.field2 label{font-size:13px;color:var(--ink-2)}
-.inp{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink)}
-.opts{display:flex;flex-direction:column;gap:8px}
-.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:left}
-.opt[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}
-.opt .txt{flex:1;display:flex;flex-direction:column}.opt .txt span{font-size:13px;color:var(--ink-2)}
-.rad{width:18px;height:18px;border-radius:99px;border:1.5px solid var(--line-2);flex:none}.opt[aria-checked=true] .rad{border:5px solid var(--accent)}
-.code{font-family:var(--mono);font-size:34px;letter-spacing:.12em;text-align:center;padding:18px;border-radius:var(--r);background:var(--raised);border:1px dashed var(--line-2)}
-.where{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.where div{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
-.where b{font-weight:500;font-size:14px}.where span{font-size:12px;color:var(--ink-3);font-family:var(--mono)}
-.foot{display:flex;gap:10px;justify-content:flex-end}
+/* rôles */
+.split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.roles{display:flex;flex-direction:column;gap:2px}
+.roles button{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left}
+.roles button.on,.roles button:hover{background:var(--hover)}
+.roles .n{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.cdot{width:9px;height:9px;border-radius:99px;background:var(--g);flex:none}
+.grp{font-size:13px;color:var(--ink-3);font-weight:500;padding:16px 16px 8px}
+.pr{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 12px 8px 16px;border-top:1px solid var(--line)}
+.pr .tx{flex:1;font-size:15px}
+.ch{display:flex;background:var(--raised);border-radius:10px;padding:3px;gap:2px;flex:none}
+.ch button{border:0;background:none;padding:5px 12px;border-radius:7px;font-size:13px;color:var(--ink-3)}
+.ch button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.ch button[aria-pressed=true].y{color:var(--ok)}
+.ch button[aria-pressed=true].a{color:var(--warn)}
+.who-dec{display:flex;align-items:center;gap:12px;padding:16px;border-top:1px solid var(--line);background:var(--panel);font-size:14px}
+select{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;color:var(--ink)}
+.allyes{padding:28px;text-align:center;color:var(--ink-2);line-height:1.6}
 
 /* fiche */
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
-.col{display:flex;flex-direction:column;gap:18px}
-.kv{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
-.fact{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
-.v2{display:flex;flex-direction:column}.v2 b{font-weight:500}.v2 span{font-size:12px}
-.aut{color:#b7c4ff;font-size:12px}
-.li.doc{cursor:pointer;min-height:52px}.li.doc:hover,.li.doc.on{background:var(--hover)}
-@media(max-width:900px){.two,.rgrid{grid-template-columns:1fr}}
+.person{display:flex;align-items:center;gap:18px}
+.person .av{width:64px;height:64px;font-size:24px}
+.person h1{font-size:28px;font-weight:600}
+.person .sub{display:flex;gap:8px;align-items:center;color:var(--ink-2);margin-top:4px;flex-wrap:wrap}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:0 0 10px;color:var(--ink-3);font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.facts .li{min-height:52px}
+.facts .k{width:130px;flex:none;color:var(--ink-3);font-size:14px}
+.facts .v{flex:1}
+.facts .src{font-size:12px;color:var(--ink-3)}
+.aka{font-size:13px;color:var(--ink-3)}
+.side-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:12px}
+.side-card h3{font-size:14px;font-weight:600}
+.side-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.side-card li span{display:block;font-size:12px;color:var(--ink-3)}
+.dtype{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:#b7c4ff}
 
-.graph{width:100%;height:auto;display:block}
-.ge{stroke:var(--line-2);stroke-width:1.2}
-.gp{fill:var(--raised);stroke:#4ade80;stroke-width:1.6}
-.gd{fill:var(--raised);stroke:#7b93ff;stroke-width:1.6}
-.gc{fill:var(--accent);stroke:#b7c4ff;stroke-width:2}
-.gt{fill:var(--ink-2);font-size:12px;font-family:var(--font)}.gb{fill:var(--ink);font-weight:600;font-size:13px}
-.gl{display:flex;gap:14px;font-size:12px;color:var(--ink-3)}.gl i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;background:var(--raised)}
-.gl .lp{border-radius:99px;border:1.6px solid #4ade80}.gl .ld{border-radius:3px;border:1.6px solid #7b93ff}
+/* journal */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--ink-2)}
+.filters button[aria-pressed=true]{background:var(--hover);color:var(--ink);border-color:var(--line-2)}
+.day{font-size:13px;color:var(--ink-3);font-weight:500;margin-top:4px}
+.ev{display:flex;gap:14px;align-items:flex-start;padding:12px 16px;width:100%;border:0;background:none;text-align:left}
+.ev+.ev{border-top:1px solid var(--line)}
+.ev .tm{width:44px;flex:none;color:var(--ink-3);font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums}
+.ev .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.ev .meta{font-size:12px;color:var(--ink-3)}
+.ev pre{margin:6px 0 0;font:12px/1.5 var(--mono);background:var(--raised);border-radius:8px;padding:10px 12px;color:var(--ink-2);white-space:pre-wrap}
+.kind{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--raised);color:var(--ink-2);flex:none;margin-top:2px;width:86px;text-align:center}
+.kind.no{color:var(--danger)}
 
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.step{display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:14px}.step span{font-size:13px;color:var(--ink-2)}
-.mrow{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}.mrow .txt{flex:1;display:flex;flex-direction:column}.mrow b{font-weight:500}.mrow .txt span{font-size:12px;color:var(--ink-3)}
-.cbar{width:120px;height:6px;border-radius:99px;background:var(--raised);overflow:hidden;flex:none}.cbar i{display:block;height:100%}
-.today{border-color:color-mix(in oklab,var(--warn) 45%,var(--line))}
-.col .phwrap{align-items:flex-start}.col .phone{height:360px;width:100%;max-width:360px}
-@media(max-width:900px){.steps{grid-template-columns:1fr}}
+/* messageries */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:12px}
+.pcol h2{font-size:16px;font-weight:600}
+.pcol p{font-size:13px;color:var(--ink-2);min-height:36px}
+.ph{border:1px solid var(--line-2);border-radius:28px;background:#0e0e10;padding:14px;height:460px;display:flex;flex-direction:column;gap:10px}
+.ph .pbar{display:flex;align-items:center;gap:10px;padding:4px 6px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.ph .pbar span{font-size:12px;color:var(--ink-3)}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4}
+.bub.in{background:var(--raised);align-self:flex-start;border-bottom-left-radius:5px}
+.bub.out{background:#2b5bd6;align-self:flex-end;border-bottom-right-radius:5px}
+.bub.code{font:600 20px/1 var(--mono);letter-spacing:.2em}
+.signup{border:1px solid var(--line-2);border-radius:20px;background:var(--panel);padding:24px;height:460px;display:flex;flex-direction:column;gap:14px}
+.signup h3{font-size:18px;font-weight:600}
+.otp{display:flex;gap:8px}
+.otp span{width:46px;height:54px;border-radius:10px;border:1px solid var(--line-2);background:var(--raised);display:grid;place-items:center;font:600 22px var(--mono)}
+.found{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
 
-.cf{font-size:12px;flex:none}
-.act{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
-.act .txt{flex:1;display:flex;flex-direction:column}.act b{font-weight:500}.act .txt span{font-size:13px;color:var(--ink-2)}
-.st{font-size:12px;padding:3px 9px;border-radius:99px;background:color-mix(in oklab,var(--ok) 16%,transparent);color:var(--ok);white-space:nowrap}
-.st.wait{background:color-mix(in oklab,var(--warn) 16%,transparent);color:var(--warn)}
-.mbody{white-space:pre-line;font-size:14px;line-height:1.5;padding:12px;border-radius:10px;background:var(--raised);color:var(--ink-2)}
-
-.fk{cursor:pointer}.fk.on{background:var(--accent-soft);color:#b7c4ff;border-color:var(--accent)}
-.lg+.lg{border-top:1px solid var(--line)}
-.lg summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none}.lg summary::-webkit-details-marker{display:none}
-.lg summary:hover{background:var(--hover)}.lg .txt{flex:1;display:flex;flex-direction:column}.lg b{font-weight:500}.lg .txt span{font-size:13px;color:var(--ink-3)}
-.lg .mbody{margin:0 14px 12px 120px}
-.tm{width:42px;flex:none}
-.kd{font-size:12px;padding:2px 8px;border-radius:6px;width:92px;text-align:center;flex:none;background:var(--raised);color:var(--ink-2)}
-.k-Refus{color:var(--danger)}.k-Envoi{color:var(--warn)}.k-Agenda,.k-Bibliothèque,.k-Fiche{color:#b7c4ff}
-
-.acct{width:400px;display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel)}
-
-/* téléphones */
-.stage{flex:1;overflow:auto;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px;background:#08080a;flex-wrap:wrap}
-.phwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
-.phwrap>.cap{font-size:13px;color:var(--ink-3);max-width:340px;text-align:center}
-.phone{width:340px;height:640px;border:1px solid var(--line-2);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:#0e0e10}
-.pht{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
-.pht .txt{display:flex;flex-direction:column}.pht b{font-weight:600;font-size:15px}.pht span{font-size:12px;color:var(--ink-3)}
-.chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
-.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4;white-space:pre-line}
-.bub.me{align-self:flex-end;background:var(--accent-strong);color:#fff;border-bottom-right-radius:6px}
-.bub.it{align-self:flex-start;background:var(--raised);border-bottom-left-radius:6px}
-.bub .acts{display:flex;gap:6px;margin-top:8px}
-.bub .acts button{flex:1;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:7px;font-size:13px;cursor:pointer}
-.bub .acts button:hover{background:var(--hover)}
-.bub .acts button:disabled{opacity:.4;cursor:default}
-.inbar{margin:10px;padding:10px 14px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-3);font-size:14px}
-.note{font-size:12px;color:var(--ink-3);text-align:center;padding:4px}
+/* dialogue */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;z-index:30}
+.dlg{width:min(520px,calc(100% - 32px));border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--shadow-pop);padding:24px;display:flex;flex-direction:column;gap:16px}
+.dlg h2{font-size:20px;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
+.fld input,.fld select{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink)}
+.bigcode{font:600 40px/1 var(--mono);letter-spacing:.25em;text-align:center;padding:18px;border-radius:12px;background:var(--raised)}
+.row-end{display:flex;justify-content:flex-end;gap:8px}
 </style>
 </head>
 <body>
 <div class="mock">
   <b style="color:var(--ink-2)">Maquette</b>
-  <span>Écran</span>
-  <div class="seg" id="screens"></div>
-  <span>Exemple</span>
-  <div class="seg" id="examples"></div>
+  <span>Écran</span><div class="seg" id="screens"></div>
+  <span>Exemple</span><div class="seg" id="examples"></div>
+</div>
+<div class="top">
+  <div class="tab"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span id="tabname"></span></div>
+  <span class="t3">+</span>
+  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>Rechercher</div>
 </div>
 <div id="app"></div>
-
+<div id="dialog"></div>
 <script>
-const icon = {
-  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
-  plus: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
-  lock: '<svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
-};
-
-/* Deux exemples : la même mécanique pour une famille et pour une entreprise. */
-const EXAMPLES = {
+const EX = {
   famille: {
-    label: "Famille",
-    ws: "Famille", wsi: "F",
-    agent: "Paperasse", handle: "@paperasse_bot",
-    where: [["Telegram", "@paperasse_bot"], ["WhatsApp", "+33 6 12 34 56 78"], ["iMessage", "paperasse@icloud.com"], ["Discord", "Paperasse#felis"]],
-    people: [
-      { n: "Teo", role: "own", acc: true, pf: ["Telegram"] },
-      { n: "Maman", role: "member", acc: false, pf: ["WhatsApp"] },
-      { n: "Papa", role: "member", acc: false, pf: ["WhatsApp", "iMessage"] },
-      { n: "Hugo", role: "member", acc: true, pf: ["Telegram"] },
-      { n: "Léa", role: "reader", acc: false, pf: ["iMessage"] },
-    ],
+    ws: "Maison", agent: "Minou",
     roles: {
-      own: { n: "Propriétaire", g: "#7b93ff", d: "Peut tout faire", fixed: true },
-      admin: { n: "Admin", g: "#c084fc", d: "Gère le workspace" },
-      member: { n: "Famille", g: "#4ade80", d: "Demande et crée des documents" },
-      reader: { n: "Lecture seule", g: "#fbbf24", d: "Pose des questions, reçoit des documents" },
+      own: { n: "Propriétaire", g: "#7b93ff" }, admin: { n: "Admin", g: "#c084fc" },
+      member: { n: "Famille", g: "#4ade80" }, reader: { n: "Lecture seule", g: "#fbbf24" },
     },
-    newName: "Mamie", newRole: "member",
-    asker: "Maman", approver: "Teo",
-    ask: "Envoie mon avis d’imposition à mon comptable, jean@cabinet-durand.fr",
-    file: "Avis d’imposition 2026.pdf", to: "jean@cabinet-durand.fr",
-    stranger: "Salut, c’est qui ?",
-    log: [
-      ["22:41", "Paperasse", "Maman", "Envoi", "E-mail à pieces@caf44.fr, avec « Attestation de loyer 2026.pdf »", "Accordé par Teo", "Avant : brouillon\nAprès : envoyé à 22:41"],
-      ["22:38", "Paperasse", "Maman", "Agenda", "Ajout : 31 janvier, « Pièce à envoyer à la CAF »", "Autorisé par le rôle Famille", "Avant : (rien)\nAprès : 31 janvier, toute la journée, calendrier de Maman"],
-      ["22:38", "Paperasse", "Maman", "Fiche", "Fiche de Maman : adresse ajoutée", "Sûr à 97 %", "Avant : (vide)\nAprès : 12 rue des Lilas, 44000 Nantes\nSource : Avis d’imposition 2026.pdf"],
-      ["22:37", "Paperasse", "Maman", "Bibliothèque", "« Courrier CAF – pièce manquante.pdf » classé : Courrier, Maman", "Autorisé par le rôle Famille", "Avant : non classé\nAprès : type Courrier, personne Maman"],
-      ["22:20", "Paperasse", "Hugo", "Commande", "pdftotext releve.pdf -", "Autorisé par le rôle Famille", "Sortie : 214 lignes · durée 0,4 s"],
-      ["22:12", "Paperasse", "Teo", "Outil", "web_search « délai réponse CAF pièce manquante »", "Autorisé", "3 résultats"],
-      ["21:58", "Paperasse", "Papa", "Refus", "Supprimer « Facture EDF – février.pdf »", "Refusé par Teo", "Rien n’a changé"],
+    members: [
+      { id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi", role: "own", apps: ["App felis", "Telegram"], acc: true },
+      { id: "lea", name: "Léa Martin", ini: "L", col: "#b3527a", rel: "Ta compagne", role: "admin", apps: ["Telegram"], acc: false },
+      { id: "jules", name: "Jules Badou", ini: "J", col: "#3e8f6e", rel: "Ton fils", role: "member", apps: ["WhatsApp"], acc: false },
+      { id: "josette", name: "Josette Badou", ini: "J", col: "#8a6d3b", rel: "Ta grand-mère", role: "reader", apps: ["iMessage"], acc: false },
     ],
-    next: {
-      doc: "Courrier CAF – pièce manquante.pdf", from: "CAF de Loire-Atlantique", person: "Maman",
-      facts: [["Pour", "Maman (Martine Durand)", 99], ["Demande", "Attestation de loyer 2026", 96], ["À fournir avant", "31 janvier", 98], ["Adresse de réponse", "pieces@caf44.fr", 88]],
-      cal: "31 janvier · Pièce à envoyer à la CAF", calWho: "calendrier de Maman",
-      remind: "Le 24 janvier, par WhatsApp, si ce n’est pas fait",
-      mail: { to: "pieces@caf44.fr", subject: "Dossier 1234567 – attestation de loyer", body: "Bonjour,\n\nSuite à votre courrier, vous trouverez ci-joint l’attestation de loyer 2026 demandée.\n\nCordialement,\nMartine Durand", att: "Attestation de loyer 2026.pdf" },
-      mailRule: "Envoyer un e-mail au nom de Maman : avec accord (rôle Famille).",
-    },
-    match: {
-      me: "Teo", full: "Teo Babou",
-      seen: [["BABOU Teo", 99, "Avis d’imposition 2026"], ["Teo B.", 97, "Mail de la mutuelle"], ["teo babou", 99, "Facture Free"], ["Theo BABOU", 93, "Attestation d’assurance"]],
-      doubt: { name: "Theo BADOU", doc: "Relevé de compte – Crédit Agricole.pdf", score: 64, why: "Même prénom, adresse identique, une lettre de différence dans le nom", important: true },
-      low: { name: "T. Babou-Lemaire", doc: "Invitation mariage.pdf", score: 31 },
-    },
+    approval: { from: "Jules", ask: "envoyer <em>Attestation de stage</em> à son lycée, secretariat@lycee-jean-moulin.fr", why: "Dans le rôle Famille, un document envoyé hors de la maison demande un accord. Léa a reçu la même question sur Telegram." },
+    match: { doc: "Facture EDF décembre", raw: "BABOU Teo", target: "toi", line: "Titulaire du contrat : <mark>BABOU Teo</mark>, 12 rue des Lilas", why: "Le nom ressemble au tien et l’adresse est la tienne, mais l’orthographe diffère." },
+    next: { doc: "Bail appartement", items: [
+      ["Ajouter « Fin du préavis » le 30 juin à l’agenda commun", "Agenda"],
+      ["Rappeler à Teo et Léa de payer le loyer le 5 de chaque mois", "Rappel"],
+      ["Préparer un e-mail à l’agence pour fixer l’état des lieux", "Brouillon"],
+    ] },
     card: {
-      who: "Maman", full: "Martine Durand", av: "M",
-      names: [["Teo et Hugo", "Maman"], ["Papa", "Martine"], ["les extérieurs", "Mme Martine Durand"]],
-      facts: [
-        ["Née le", "14 mars 1968", "Teo"],
-        ["Adresse", "12 rue des Lilas, 44000 Nantes", "Paperasse, d’après l’avis d’imposition"],
-        ["Téléphone", "+33 6 21 43 65 87", "WhatsApp"],
-        ["E-mail", "martine.durand@orange.fr", "Paperasse, d’après un échange"],
-        ["Liens", "Mère de Teo et Hugo · épouse de Papa", "Teo"],
-        ["Comptable", "Jean Durand, cabinet Durand", "Paperasse, à vérifier"],
-      ],
-      docs: [
-        ["Avis d’imposition 2026.pdf", "Avis d’imposition", "2026", "Maman, Papa"],
-        ["Carte d’identité.jpg", "Pièce d’identité", "expire en 2031", "Maman"],
-        ["Attestation CAF – mars.pdf", "Attestation", "2026", "Maman"],
-        ["Facture EDF – février.pdf", "Facture", "2026", "Maman, Papa"],
-        ["Lettre à la mutuelle.docx", "Courrier", "créé par Paperasse", "Maman"],
-      ],
-      kin: ["Papa", "Teo", "Hugo"],
-      aliases: [["DURAND Martine", "sûr"], ["M. Durand", "sûr"], ["Martine D.", "sûr"], ["Mme DURANT", "probable"]],
-      visible: "Maman et les admins, qui peuvent la modifier. Hugo et Léa ne la voient pas. Sans compte, Maman la consulte et la corrige en le demandant à Paperasse.",
+      id: "lea",
+      aka: "Léa M., MARTIN Léa, « ma chérie » (dans les messages de Teo)",
+      facts: [["Anniversaire", "14 mars", "Dit par Teo"], ["Téléphone", "06 12 34 56 78", "Telegram"], ["Adresse", "12 rue des Lilas, Lyon", "Bail appartement"], ["Allergie", "Arachides", "Ordonnance du 3 février"], ["Travail", "Infirmière, CHU de Lyon", "Dit par Léa"]],
+      docs: [["Bail appartement", "Contrat", "Signé par Léa et Teo"], ["Ordonnance du 3 février", "Santé", "Léa est la patiente"], ["Billets Lyon – Kyoto", "Voyage", "Léa est passagère"]],
+      learned: [["Elle part à Kyoto du 2 au 16 avril", "Billets Lyon – Kyoto, hier"], ["Elle préfère « Léa » à « Léonie »", "Message de Léa, lundi"]],
+      links: [["Teo", "compagnon"], ["Jules", "fils"], ["Josette", "belle-famille"], ["Bail", "doc"], ["Ordonnance", "doc"]],
     },
+    log: [
+      ["Aujourd’hui", [
+        ["14:02", "Agenda", "A ajouté « Dentiste de Jules » le 8 janvier à 17 h", "Demandé par Léa sur Telegram", null],
+        ["13:40", "Fiche", "A complété la fiche de Léa : allergie aux arachides", "D’après « Ordonnance du 3 février »", "Avant : —\nAprès : Allergie : arachides"],
+        ["11:15", "Refusé", "N’a pas envoyé « Attestation de stage » au lycée de Jules", "Léa a refusé sur Telegram", null],
+        ["09:30", "Commande", "A lancé une commande sur l’ordinateur Maison", "Pour ranger les photos de Noël", "$ mkdir -p ~/Photos/2026-noel && mv ~/Downloads/IMG_* ~/Photos/2026-noel/\n148 fichiers déplacés"],
+      ]],
+      ["Hier", [
+        ["20:12", "E-mail", "A envoyé un e-mail à l’école Jean-Moulin", "Accepté par Teo", "Objet : Absence de Jules vendredi"],
+        ["18:05", "Bibliothèque", "A rangé « Bail appartement » dans Logement", "Ajouté par Teo", null],
+      ]],
+    ],
+    stranger: { name: "Josette", app: "iMessage", code: "4821" },
   },
   entreprise: {
-    label: "Entreprise",
-    ws: "Cabinet Martin", wsi: "CM",
-    agent: "Accueil", handle: "+33 1 84 00 12 34",
-    where: [["WhatsApp", "+33 1 84 00 12 34"], ["Slack", "#accueil"], ["Telegram", "@cabinet_martin_bot"], ["Matrix", "@accueil:martin.fr"]],
-    people: [
-      { n: "Claire Martin", role: "own", acc: true, pf: ["Slack"] },
-      { n: "Julien", role: "admin", acc: true, pf: ["Slack"] },
-      { n: "Sofia", role: "member", acc: true, pf: ["Slack", "WhatsApp"] },
-      { n: "SARL Dupont", role: "reader", acc: false, pf: ["WhatsApp"] },
-      { n: "M. Benali", role: "reader", acc: false, pf: ["Telegram"] },
-    ],
+    ws: "Atelier Badou", agent: "Nova",
     roles: {
-      own: { n: "Propriétaire", g: "#7b93ff", d: "Peut tout faire", fixed: true },
-      admin: { n: "Associé", g: "#c084fc", d: "Gère le cabinet et tranche les accords" },
-      member: { n: "Collaborateur", g: "#4ade80", d: "Travaille sur tous les dossiers" },
-      reader: { n: "Client", g: "#fbbf24", d: "Ne voit que ses propres dossiers" },
+      own: { n: "Propriétaire", g: "#7b93ff" }, admin: { n: "Associé", g: "#c084fc" },
+      member: { n: "Collaborateur", g: "#4ade80" }, reader: { n: "Client", g: "#fbbf24" },
     },
-    newName: "Garage Leroy", newRole: "reader",
-    asker: "SARL Dupont", approver: "Julien",
-    ask: "Pouvez-vous envoyer notre bilan 2026 à notre banque, pro@banque-ouest.fr ?",
-    file: "Bilan 2026 – SARL Dupont.pdf", to: "pro@banque-ouest.fr",
-    stranger: "Bonjour, je voudrais un devis",
-    log: [
-      ["10:14", "Accueil", "Sofia", "Envoi", "E-mail à alain.dupont@boulangerie-dupont.fr : échéance URSSAF", "Accordé par Julien", "Avant : brouillon\nAprès : envoyé à 10:14"],
-      ["10:09", "Accueil", "SARL Dupont", "Agenda", "Ajout : 15 février, « Échéance URSSAF – SARL Dupont »", "Autorisé par le rôle Client", "Avant : (rien)\nAprès : 15 février, calendrier du cabinet et de Sofia"],
-      ["10:09", "Accueil", "SARL Dupont", "Bibliothèque", "« Avis URSSAF – T4.pdf » classé : Avis, SARL Dupont", "Autorisé", "Avant : non classé\nAprès : type Avis, client SARL Dupont"],
-      ["09:52", "Accueil", "Julien", "Fiche", "Fiche de SARL Dupont : gérant modifié", "Modifié par Julien", "Avant : Alain Dupond\nAprès : Alain Dupont"],
-      ["09:40", "Accueil", "Sofia", "Commande", "python3 rapprochement.py releves_T4.csv", "Autorisé par le rôle Collaborateur", "Sortie : 1 284 lignes · durée 2,1 s"],
-      ["09:31", "Accueil", "M. Benali", "Refus", "Voir les documents de SARL Dupont", "Refusé : rôle Client, seulement ses dossiers", "Rien n’a été montré"],
+    members: [
+      { id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi · gérant", role: "own", apps: ["App felis", "Slack"], acc: true },
+      { id: "sarah", name: "Sarah Lemoine", ini: "S", col: "#b3527a", rel: "Comptable", role: "admin", apps: ["App felis", "Slack"], acc: true },
+      { id: "marc", name: "Marc Diallo", ini: "M", col: "#3e8f6e", rel: "Commercial", role: "member", apps: ["WhatsApp"], acc: false },
+      { id: "durand", name: "Claire Durand", ini: "C", col: "#8a6d3b", rel: "Cliente, Durand SA", role: "reader", apps: ["WhatsApp"], acc: false },
     ],
-    next: {
-      doc: "Avis URSSAF – T4.pdf", from: "URSSAF Bretagne", person: "SARL Dupont",
-      facts: [["Pour", "SARL Dupont (SIREN 812 345 678)", 99], ["Montant", "4 812 €", 97], ["Échéance", "15 février", 99], ["Pièces à demander", "Relevés bancaires de janvier", 74]],
-      cal: "15 février · Échéance URSSAF – SARL Dupont", calWho: "calendrier du cabinet et de Sofia",
-      remind: "Le 8 février, à Sofia et au client",
-      mail: { to: "alain.dupont@boulangerie-dupont.fr", subject: "Échéance URSSAF du 15 février", body: "Bonjour Monsieur Dupont,\n\nVotre échéance URSSAF de 4 812 € tombe le 15 février. Pourriez-vous nous envoyer vos relevés bancaires de janvier ?\n\nBien cordialement,\nCabinet Martin", att: "Avis URSSAF – T4.pdf" },
-      mailRule: "Envoyer un e-mail à un client : avec accord (rôle Collaborateur).",
-    },
-    match: {
-      me: "SARL Dupont", full: "SARL Dupont – Boulangerie",
-      seen: [["DUPONT SARL", 99, "Bilan 2026"], ["Boulangerie Dupont", 96, "Facture Métro"], ["SARL DUPONT (812 345 678)", 99, "Kbis"], ["Sarl Dupont", 98, "Relance TVA"]],
-      doubt: { name: "Dupond & fils", doc: "Avis URSSAF – T4.pdf", score: 58, why: "Nom proche, mais pas de SIREN sur le document", important: true },
-      low: { name: "Dupont Immobilier", doc: "Quittance de loyer.pdf", score: 22 },
-    },
+    approval: { from: "Marc", ask: "envoyer le devis n° 2026-118 à <em>Durand SA</em> avec 15 % de remise", why: "Dans le rôle Collaborateur, un document envoyé à l’extérieur demande un accord. Sarah a reçu la même question sur Slack." },
+    match: { doc: "Contrat de prestation Durand SA", raw: "Mme C. DURAND", target: "Claire Durand", line: "Représentée par <mark>Mme C. DURAND</mark>, directrice générale", why: "Ça ressemble à Claire Durand, mais il y a peut-être d’autres Durand chez ce client." },
+    next: { doc: "Contrat de prestation Durand SA", items: [
+      ["Ajouter « Livraison du lot 1 » le 15 mars à l’agenda de l’équipe", "Agenda"],
+      ["Rappeler à Sarah d’envoyer la facture d’acompte le 1er février", "Rappel"],
+      ["Préparer un e-mail à Claire Durand pour confirmer le planning", "Brouillon"],
+    ] },
     card: {
-      who: "SARL Dupont", full: "SARL Dupont – Boulangerie", av: "D",
-      names: [["le cabinet", "Dupont"], ["son gérant", "votre société"], ["les extérieurs", "SARL Dupont"]],
-      facts: [
-        ["SIREN", "812 345 678", "Paperasse, d’après le Kbis"],
-        ["Gérant", "Alain Dupont", "Sofia"],
-        ["Adresse", "4 place du Marché, 35000 Rennes", "Accueil, d’après le Kbis"],
-        ["Téléphone", "+33 6 55 44 33 22", "WhatsApp"],
-        ["Clôture", "31 décembre", "Accueil, d’après le bilan"],
-        ["Dossier suivi par", "Sofia", "Julien"],
-      ],
-      docs: [
-        ["Bilan 2026 – SARL Dupont.pdf", "Bilan", "2026", "SARL Dupont"],
-        ["Kbis.pdf", "Kbis", "moins de 3 mois", "SARL Dupont"],
-        ["Lettre de mission.pdf", "Contrat", "signé", "SARL Dupont"],
-        ["Relevés BNP – T4.pdf", "Relevé bancaire", "2026", "SARL Dupont"],
-        ["Relance TVA.docx", "Courrier", "créé par Accueil", "SARL Dupont"],
-      ],
-      kin: ["Alain Dupont", "Sofia"],
-      aliases: [["DUPONT SARL", "sûr"], ["Boulangerie Dupont", "sûr"], ["SIREN 812 345 678", "sûr"], ["Dupond & fils", "probable"]],
-      visible: "SARL Dupont et les associés, qui peuvent la modifier, et Sofia, qui suit le dossier. Les autres clients ne la voient jamais.",
+      id: "durand",
+      aka: "Mme C. DURAND, Claire D., « la cliente de Lyon »",
+      facts: [["Entreprise", "Durand SA, directrice générale", "Contrat de prestation"], ["Téléphone", "06 98 76 54 32", "WhatsApp"], ["E-mail", "c.durand@durand-sa.fr", "Dit par Teo"], ["Préférence", "Préfère être appelée le matin", "Dit par Marc"]],
+      docs: [["Contrat de prestation Durand SA", "Contrat", "Elle signe pour Durand SA"], ["Devis n° 2026-118", "Devis", "Destinataire"], ["Compte rendu réunion 12/12", "Réunion", "Participante"]],
+      learned: [["Le lot 1 doit être livré le 15 mars", "Contrat de prestation, hier"], ["Elle a validé le planning par WhatsApp", "Message de Claire, lundi"]],
+      links: [["Teo", "fournisseur"], ["Marc", "suit le dossier"], ["Durand SA", "entreprise"], ["Contrat", "doc"], ["Devis 118", "doc"]],
     },
+    log: [
+      ["Aujourd’hui", [
+        ["14:02", "Agenda", "A ajouté « Livraison du lot 1 » le 15 mars", "D’après « Contrat de prestation Durand SA »", null],
+        ["13:40", "Fiche", "A complété la fiche de Claire Durand : préfère être appelée le matin", "Dit par Marc sur WhatsApp", "Avant : —\nAprès : Préférence : appel le matin"],
+        ["11:15", "Refusé", "N’a pas envoyé le devis 2026-118 avec 15 % de remise", "Sarah a refusé sur Slack", null],
+        ["09:30", "Commande", "A lancé une commande sur l’ordinateur Atelier", "Pour exporter les factures du trimestre", "$ felis-export invoices --from 2026-10-01 --to 2026-12-31\n42 factures exportées dans Compta/T4"],
+      ]],
+      ["Hier", [
+        ["20:12", "E-mail", "A envoyé la relance de paiement à Garnier & fils", "Accepté par Teo", "Objet : Facture 2026-097 en attente"],
+        ["18:05", "Bibliothèque", "A rangé « Contrat de prestation Durand SA » dans Clients", "Ajouté par Sarah", null],
+      ]],
+    ],
+    stranger: { name: "Claire", app: "WhatsApp", code: "7310" },
   },
 };
-
-/* Ce que l'agent peut faire pour une personne : oui (y), avec accord (a), non (n). */
 const PERMS = [
-  ["Parler", [
-    ["talk", "Parler aux agents du workspace", "Depuis felis ou une messagerie reliée"],
-    ["others", "Voir les conversations des autres", "Chaque personne a sa propre conversation"],
-  ]],
-  ["Documents", [
-    ["scope", "Documents accessibles", "Ce que l’agent peut lire et retrouver pour cette personne", "select"],
-    ["create", "Créer et modifier des documents", "Lettres, formulaires, tableaux…"],
-    ["receive", "Recevoir un document dans sa messagerie", ""],
-    ["send", "Envoyer un document à quelqu’un d’extérieur", "Par e-mail ou par message"],
-    ["delete", "Supprimer un document", ""],
-  ]],
-  ["Organisation", [
-    ["calendar", "Calendrier", "Voir ses rendez-vous et en ajouter"],
-    ["mailread", "Lire ses e-mails", "Seulement une boîte que la personne a reliée"],
-    ["mailsend", "Envoyer un e-mail en son nom", "Depuis sa propre boîte"],
-    ["remind", "Rappels", "Lui rappeler une échéance par sa messagerie"],
-  ]],
-  ["Actions", [
-    ["web", "Chercher sur le web", ""],
-    ["computer", "Utiliser l’ordinateur des agents", "Remplir un site, télécharger une facture…"],
-    ["pay", "Payer ou acheter", "Toujours avec accord au minimum"],
-    ["vault", "Utiliser les identifiants du coffre", "Mots de passe et clés de l’espace"],
-  ]],
-  ["Workspace", [
-    ["manage", "Gérer les membres, les rôles et les agents", ""],
-  ]],
+  ["Parler", [["talk", "Discuter avec {a}"], ["others", "Voir les conversations des autres"]]],
+  ["Documents", [["scope", "Lire les documents", "scope"], ["create", "Créer et modifier des documents"], ["receive", "Recevoir un document sur sa messagerie"], ["send", "Envoyer un document à quelqu’un d’extérieur"], ["delete", "Supprimer un document"]]],
+  ["Agenda, e-mails et rappels", [["calendar", "Voir son agenda et y ajouter des rendez-vous"], ["mailread", "Lire ses e-mails"], ["mailsend", "Envoyer un e-mail en son nom"], ["remind", "Lui envoyer des rappels"]]],
+  ["Actions", [["web", "Chercher sur internet"], ["computer", "Utiliser l’ordinateur des agents"], ["pay", "Payer ou acheter", "pay"], ["vault", "Utiliser les mots de passe du coffre"]]],
+  ["Workspace", [["manage", "Gérer les personnes, les rôles et les agents"]]],
 ];
-
-const DEFAULTS = {
-  own: {}, // le propriétaire a tout
+const DEF = {
   admin: { calendar: "y", mailread: "y", mailsend: "y", remind: "y", talk: "y", others: "y", scope: "all", create: "y", receive: "y", send: "y", delete: "y", web: "y", computer: "y", pay: "a", vault: "a", manage: "y" },
   member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
-
-const state = { claimed: false,  kind: "Tout",  mail: null,  answer: null,  doc: 0,  mode: "first", votes: [], screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
-const X = () => EXAMPLES[state.ex];
+const S = { ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
+const X = () => EX[S.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const I = {
+  today: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>',
+  tasks: '<svg class="ic" viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg>',
+  lib: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4l5 16"/></svg>',
+  cal: '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  chat: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>',
+  gear: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
+  people: '<svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>',
+  shield: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg>',
+  log: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  plug: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  plus: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+};
+const member = (id) => X().members.find((m) => m.id === id) ?? X().members[1];
+const first = (m) => m.name.split(" ")[0];
+const av = (m, size) => `<span class="av" style="background:${m.col}${size ? `;width:${size}px;height:${size}px;font-size:12px` : ""}">${h(m.ini)}</span>`;
+const roleChip = (k) => { const r = X().roles[k]; return `<span class="chip r" style="--g:${r.g}">${h(r.n)}</span>`; };
 
-function seg(el, items, current, onPick) {
-  el.innerHTML = items.map(([k, l]) => `<button class="btn btn-ghost btn-sm" aria-pressed="${k === current}" data-k="${k}">${l}</button>`).join("");
-  el.onclick = (e) => { const b = e.target.closest("button"); if (b) onPick(b.dataset.k); };
-}
-
-function tabs(on) {
-  const x = X();
-  const item = (k, l) => `<button class="nav-item ${k === on ? "on" : ""}" data-go="${k}">${l}</button>`;
-  return `<nav class="tabs">
-    <div class="who"><span class="wsi">${x.wsi}</span><b>${h(x.ws)}</b></div>
-    <div class="overline">Workspace</div>
-    ${item("general", "Général")}${item("members", "Membres")}${item("roles", "Rôles")}${item("log", "Journal")}
-    <div class="overline">Agents</div>
-    ${item("gateway", "Gateway")}${item("providers", "Fournisseurs")}${item("computers", "Ordinateurs")}
+function appSide() {
+  return `<nav class="side"><div class="hdr">${h(X().ws)}</div>
+    <button class="it ${S.screen === "today" ? "on" : ""}" data-go="today">${I.today}Aujourd’hui<span class="badge">3</span></button>
+    <button class="it">${I.tasks}Tâches</button><button class="it">${I.lib}Bibliothèque</button>
+    <button class="it">${I.cal}Agenda</button>
+    <button class="it ${S.screen === "card" ? "on" : ""}" data-go="members">${I.people}Personnes</button>
+    <div class="ov">Conversations</div>
+    <button class="it"><span class="cat" style="width:26px;height:26px;background-size:20px"></span>${h(X().agent)}</button>
+    ${X().members.slice(1, 3).map((m) => `<button class="it">${av(m, 26)}${h(first(m))}</button>`).join("")}
   </nav>`;
 }
+function setSide() {
+  const it = (k, ic, t) => `<button class="it ${S.screen === k ? "on" : ""}" data-go="${k}">${ic}${t}</button>`;
+  return `<nav class="side"><div class="hdr">Paramètres · ${h(X().ws)}</div>
+    <button class="it">${I.gear}Général</button>
+    ${it("members", I.people, "Personnes")}${it("roles", I.shield, "Rôles")}
+    <button class="it">${I.plug}Messageries</button>
+    ${it("log", I.log, "Journal")}
+  </nav>`;
+}
+function rail(settings) {
+  return `<div class="rail"><button class="b ${settings ? "" : "on"}" data-go="today">${I.chat}</button>
+    <button class="b ws">${h(X().ws[0])}</button><span class="sp"></span>
+    <button class="b ${settings ? "on" : ""}" data-go="members">${I.gear}</button><span class="b me">T</span></div>`;
+}
 
-function rolechip(k) { const r = X().roles[k]; return `<span class="rolec" style="--g:${r.g}">${h(r.n)}</span>`; }
+/* ---------- Aujourd'hui ---------- */
+const qWho = (extra) => `<div class="who"><span class="cat"></span><b>${h(X().agent)}</b><span class="t3">· ${h(X().ws)} · ${extra}</span></div>`;
+const doneLine = (t) => `<div class="done">${I.check}${t}</div>`;
+function approvalCard() {
+  const a = X().approval;
+  const ans = S.answered.approval;
+  const other = first(X().members[1]);
+  return `<div class="q">${qWho("demande de " + h(a.from))}
+    <h3>${h(a.from)} me demande d’${a.ask}. Je l’envoie ?</h3>
+    <p class="why">${h(a.why)} La première réponse compte ; l’autre verra qui a décidé.</p>
+    ${ans ? doneLine(`Tu as ${ans === "y" ? "accepté" : "refusé"}. ${h(a.from)} et ${h(other)} sont prévenus.`)
+      : `<div class="acts"><button class="btn btn-accent" data-ans="approval:y">Oui, vas-y</button><button class="btn" data-ans="approval:n">Non</button></div>`}
+  </div>`;
+}
+function matchCard() {
+  const m = X().match;
+  const ans = S.answered.match;
+  return `<div class="q">${qWho("en lisant un document")}
+    <h3>Dans <em>${h(m.doc)}</em>, « ${h(m.raw)} », c’est ${h(m.target)} ?</h3>
+    <div class="snip"><span class="doc"></span><span>${m.line}</span></div>
+    <p class="why">${h(m.why)}</p>
+    ${ans ? doneLine(ans === "y" ? `Noté. Le document est lié à la fiche de ${h(m.target)}.` : "Noté. Je ne relie pas ce document.")
+      : `<div class="acts"><button class="btn btn-accent" data-ans="match:y">Oui</button><button class="btn" data-ans="match:n">Non, quelqu’un d’autre</button></div>`}
+  </div>`;
+}
+function nextCard() {
+  const n = X().next;
+  const ans = S.answered.next;
+  const n2 = S.todo.filter(Boolean).length;
+  return `<div class="q">${qWho("document ajouté")}
+    <h3>J’ai lu <em>${h(n.doc)}</em>. Je m’occupe de la suite ?</h3>
+    ${ans === "y" ? doneLine(`C’est fait (${n2} action${n2 > 1 ? "s" : ""}). Le brouillon d’e-mail t’attend dans la conversation.`)
+      : ans === "n" ? doneLine("D’accord, je te le reproposerai demain.")
+      : `<div class="todo">${n.items.map(([t, k], i) => `<label><input type="checkbox" data-todo="${i}" ${S.todo[i] ? "checked" : ""}>${h(t)}<span class="k">${k}</span></label>`).join("")}</div>
+      <div class="acts"><button class="btn btn-accent" data-ans="next:y">Faire ce qui est coché</button><button class="btn" data-ans="next:n">Plus tard</button></div>`}
+  </div>`;
+}
+function todayScreen() {
+  return `<div class="col"><div class="hd"><div class="tx"><h1>Aujourd’hui</h1><p class="t3">3 questions de ${h(X().agent)}</p></div></div>
+    <div class="sec"><span class="dot"></span>Pour toi</div>
+    ${approvalCard()}${matchCard()}${nextCard()}
+  </div>`;
+}
 
+/* ---------- Personnes ---------- */
 function membersScreen() {
   const x = X();
-  const rows = x.people.map((p) => `<div class="li">
-      <span class="avt">${h(p.n[0])}</span>
-      <div class="txt"><b>${h(p.n)}</b>
-        <span>${p.acc ? "Compte felis" : "Sans compte"} · relié par</span>
-        <div class="pf">${p.pf.map((f) => `<span class="pfb">${f}</span>`).join("")}</div></div>
-      ${rolechip(p.role)}
-      ${p.n === x.card.who ? `<button class="btn btn-ghost btn-sm" data-screen="card">Fiche</button>` : `<button class="btn btn-ghost btn-sm">Fiche</button>`}
-    </div>`).join("");
-  return `${tabs("members")}<section class="pane"><div class="in">
-    <div class="hd"><div class="txt"><h1 class="h2">Membres</h1>
-      <p>Une personne n’a pas besoin de compte felis : elle parle aux agents depuis sa messagerie. Son rôle décide de ce que les agents peuvent faire pour elle.</p></div>
-      <button class="btn btn-accent" data-act="add">${icon.plus} Ajouter une personne</button></div>
-    <div class="list">${rows}</div>
-    <div class="overline">Agents</div>
-    <div class="list"><div class="li"><span class="avt ag">${h(x.agent[0])}</span>
-      <div class="txt"><b>${h(x.agent)}</b><span>Agent du workspace · joignable sur ${x.where.map((w) => w[0]).join(", ")}</span></div>
-      <span class="noacc">Agit pour chacun avec les droits de la personne</span></div></div>
-  </div></section>${state.add ? addDialog() : ""}`;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Personnes</h1>
+    <p>Tous ceux qui parlent à ${h(x.agent)}, avec ou sans compte felis. Leur rôle dit ce que ${h(x.agent)} peut faire pour eux.</p></div>
+    <button class="btn btn-accent" data-add>${I.plus}Ajouter une personne</button></div>
+    <div class="list">${x.members.map((m) => `<button class="li" data-person="${m.id}">${av(m)}
+      <span class="tx"><b>${h(m.name)}</b><span>${h(m.rel)}</span></span>
+      <span class="apps">${m.apps.map((a) => `<span class="app">${h(a)}</span>`).join("")}</span>
+      ${m.acc ? "" : `<span class="nocc">Pas de compte</span>`}
+      ${roleChip(m.role)}</button>`).join("")}</div>
+  </div>`;
 }
-
 function addDialog() {
+  if (!S.add) return "";
   const x = X();
-  if (state.add.step === 1) {
-    const opt = (k) => { const r = x.roles[k]; return `<button class="opt" role="radio" aria-checked="${state.add.role === k}" data-role="${k}"><span class="rad"></span><span class="cdot" style="--g:${r.g}"></span><span class="txt"><b>${h(r.n)}</b><span>${h(r.d)}</span></span></button>`; };
-    return `<div class="overlay"><div class="dlg" role="dialog" aria-label="Ajouter une personne">
-      <h2>Ajouter une personne</h2>
-      <div class="field2"><label for="nm">Comment l’appeler</label><input id="nm" class="inp" value="${h(state.add.name)}"></div>
-      <div class="field2"><label>Rôle</label><div class="opts" role="radiogroup">${["member", "reader", "admin"].map(opt).join("")}</div></div>
-      <p class="s t3">Pas besoin de compte felis. Elle pourra en créer un plus tard si elle veut.</p>
-      <div class="foot"><button class="btn btn-ghost" data-act="close">Annuler</button><button class="btn btn-accent" data-act="next">Créer le code</button></div>
-    </div></div>`;
-  }
-  return `<div class="overlay"><div class="dlg" role="dialog" aria-label="Code pour ${h(state.add.name)}">
-    <h2>Code pour ${h(state.add.name)}</h2>
-    <p class="t2">Envoie-lui ce code. Elle l’envoie à <b>${h(x.agent)}</b> depuis la messagerie de son choix, et c’est fait.</p>
-    <div class="code">MAM-7K2Q</div>
-    <div class="where">${x.where.map(([n, a]) => `<div><b>${n}</b><span>${h(a)}</span></div>`).join("")}</div>
-    <p class="s t3">Valable 10 minutes, une seule fois. Rôle : ${h(x.roles[state.add.role].n)}.</p>
-    <div class="foot"><button class="btn btn-ghost" data-act="copy">Copier l’invitation</button><button class="btn btn-accent" data-act="close">Terminé</button></div>
-  </div></div>`;
+  const name = S.add.name || x.stranger.name;
+  const body = S.add.step === 1
+    ? `<h2>Ajouter une personne</h2>
+      <label class="fld">Nom<input id="nm" value="${h(S.add.name)}" placeholder="${h(x.stranger.name)}"></label>
+      <label class="fld">Rôle<select>${Object.entries(x.roles).filter(([k]) => k !== "own").map(([k, r]) => `<option value="${k}">${h(r.n)}</option>`).join("")}</select></label>
+      <p class="t3 s">Pas besoin de compte felis : la personne parle à ${h(x.agent)} depuis sa messagerie.</p>
+      <div class="row-end"><button class="btn" data-close>Annuler</button><button class="btn btn-accent" data-step>Continuer</button></div>`
+    : `<h2>Envoie ce code à ${h(name)}</h2>
+      <div class="bigcode">${x.stranger.code}</div>
+      <p class="t2">${h(name)} écrit ce code à ${h(x.agent)} sur Telegram, WhatsApp, iMessage ou toute autre messagerie reliée. C’est tout. Le code marche 24 heures.</p>
+      <div class="row-end"><button class="btn">Copier un message prêt à envoyer</button><button class="btn btn-accent" data-close>Terminé</button></div>`;
+  return `<div class="overlay"><div class="dlg">${body}</div></div>`;
 }
 
-function permRow(k, label, hint, kind) {
-  const p = state.perms[state.role];
-  const own = state.role === "own";
-  if (kind === "select") {
-    const v = own ? "all" : p[k];
-    return `<div class="pr"><div class="txt"><b>${label}</b><span>${hint}</span></div>
-      <select data-perm="${k}" ${own ? "disabled" : ""}><option value="all" ${v === "all" ? "selected" : ""}>Tous les documents partagés</option><option value="mine" ${v === "mine" ? "selected" : ""}>Seulement les siens</option></select></div>`;
-  }
-  const v = own ? "y" : p[k];
-  const b = (val, l) => `<button class="${val}" aria-pressed="${v === val}" data-perm="${k}" data-v="${val}" ${own || (k === "pay" && val === "y") ? "disabled" : ""}>${l}</button>`;
-  return `<div class="pr"><div class="txt"><b>${label}</b>${hint ? `<span>${hint}</span>` : ""}</div>
-    <div class="tri" role="group" aria-label="${label}">${b("y", "Oui")}${b("a", "Avec accord")}${b("n", "Non")}</div></div>`;
+/* ---------- Rôles ---------- */
+function permLines(x) {
+  if (S.role === "own") return `<div class="allyes">Le propriétaire peut tout demander à ${h(x.agent)}. Ce rôle ne se modifie pas.</div>`;
+  return PERMS.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([k, t, kind]) => {
+    const v = S.perms[S.role][k];
+    const b = (val, cls, txt) => `<button class="${cls}" aria-pressed="${v === val}" data-perm="${k}:${val}">${txt}</button>`;
+    const ch = kind === "scope" ? b("all", "y", "Tous les partagés") + b("mine", "", "Seulement les siens")
+      : kind === "pay" ? b("a", "a", "Demander") + b("n", "", "Non")
+      : b("y", "y", "Oui") + b("a", "a", "Demander") + b("n", "", "Non");
+    return `<div class="pr"><span class="tx">${h(t.replace("{a}", x.agent))}</span><div class="ch">${ch}</div></div>`;
+  }).join("")).join("") + `<div class="who-dec">Quand il faut demander :<select data-dec>
+      <option value="first" ${S.dec === "first" ? "selected" : ""}>la première personne qui répond décide</option>
+      <option value="all" ${S.dec === "all" ? "selected" : ""}>tout le monde doit être d’accord (un seul refus suffit)</option></select></div>`;
 }
-
-function seesFor() {
-  const x = X();
-  const p = state.perms[state.role];
-  const person = x.people.find((q) => q.role === state.role);
-  if (!person || state.role === "own") return "";
-  const line = (k, txt) => p[k] === "n" ? "" : `<li><span class="k">${p[k] === "y" ? "✓" : "🔐"}</span><span>${txt}${p[k] === "a" ? " <span class=t3>(avec accord)</span>" : ""}</span></li>`;
-  const no = PERMS.flatMap(([, rows]) => rows).filter(([k, , , kind]) => kind !== "select" && p[k] === "n").length;
-  return `<div class="card2 sees"><h3>Ce que ${h(x.agent)} fera pour ${h(person.n)}</h3><ul>
-    <li><span class="k">✓</span><span>${p.scope === "mine" ? "Retrouver ses propres documents" : "Retrouver les documents partagés"}</span></li>
-    ${line("create", "Créer et modifier des documents")}${line("receive", "Lui envoyer des documents")}${line("send", "Envoyer un document à l’extérieur")}${line("delete", "Supprimer un document")}${line("calendar", "Gérer son calendrier")}${line("mailsend", "Envoyer des e-mails en son nom")}${line("remind", "Lui envoyer des rappels")}${line("computer", "Utiliser l’ordinateur")}${line("pay", "Payer ou acheter")}${line("vault", "Utiliser les identifiants du coffre")}
-  </ul><p class="s t3">Et ${no} chose${no > 1 ? "s" : ""} qu’il refusera poliment.</p></div>`;
-}
-
 function rolesScreen() {
   const x = X();
-  const r = x.roles[state.role];
-  const list = Object.entries(x.roles).map(([k, q]) => `<button class="${k === state.role ? "on" : ""}" data-role-pick="${k}"><span class="cdot" style="--g:${q.g}"></span><span class="txt"><b>${h(q.n)}</b><span>${((n) => `${n} personne${n > 1 ? "s" : ""}`)(x.people.filter((p) => p.role === k).length)}</span></span>${q.fixed ? `<span class="lock">${icon.lock}</span>` : ""}</button>`).join("");
-  const groups = PERMS.map(([g, rows]) => `<div class="grp">${g}</div>${rows.map(([k, l, hint, kind]) => permRow(k, l, hint, kind)).join("")}`).join("");
-  const approvers = Object.entries(x.roles).filter(([k]) => k === "own" || k === "admin");
-  return `${tabs("roles")}<section class="pane"><div class="in">
-    <div class="hd"><div class="txt"><h1 class="h2">Rôles</h1><p>Un agent qui agit pour quelqu’un ne fait jamais plus que ce que cette personne a le droit de faire.</p></div></div>
-    <div class="rgrid">
-      <div class="rl">${list}<button class="t3">${icon.plus}<span class="txt"><b>Nouveau rôle</b></span></button></div>
-      <div style="display:flex;flex-direction:column;gap:18px">
-        <div class="hd"><span class="cdot" style="--g:${r.g};width:14px;height:14px;margin-top:6px"></span><div class="txt"><h2 class="h2" style="font-size:20px">${h(r.n)}</h2><p>${h(r.d)}</p></div></div>
-        ${state.role === "own" ? `<p class="lock">${icon.lock} Le propriétaire peut tout faire. Ce rôle ne se modifie pas.</p>` : ""}
-        <div class="list"><div class="grp" style="padding-top:12px;display:flex"><span class="sp">Ce que les agents peuvent faire pour eux</span></div>${groups}</div>
-        ${state.role === "own" ? "" : `<div class="card2"><h3>Qui accorde les demandes « avec accord »</h3>
-          <p class="s t2">Ceux qui ont la permission de trancher reçoivent la demande dans leur messagerie et dans felis.</p>
-          ${approvers.map(([k, q]) => `<div class="chk"><span class="bx on">${icon.check}</span>${rolechip(k)}<span class="t3 s">${x.people.filter((p) => p.role === k).map((p) => h(p.n)).join(", ") || "personne pour l’instant"}</span></div>`).join("")}
-          <div class="opts" role="radiogroup" aria-label="Comment on décide">
-            <button class="opt" role="radio" aria-checked="${state.mode === "first"}" data-mode="first"><span class="rad"></span><span class="txt"><b>Le premier qui répond décide</b><span>Le plus rapide, pour le quotidien</span></span></button>
-            <button class="opt" role="radio" aria-checked="${state.mode === "all"}" data-mode="all"><span class="rad"></span><span class="txt"><b>D’un commun accord</b><span>Tous doivent accepter ; un seul refus suffit à dire non</span></span></button>
-          </div>
-        </div>`}
-        ${seesFor()}
-      </div>
-    </div>
-  </div></section>`;
-}
-
-function phone(title, sub, avatar, bubbles, cap) {
-  return `<div class="phwrap"><div class="phone"><div class="pht"><span class="avt ag" style="width:32px;height:32px">${h(avatar)}</span><div class="txt"><b>${h(title)}</b><span>${h(sub)}</span></div></div>
-    <div class="chat">${bubbles}</div><div class="inbar">Message</div></div><div class="cap">${cap}</div></div>`;
-}
-
-function approvalScreen() {
-  const x = X();
-  const second = x.people.find((p) => p.role === "admin" && p.n !== x.approver)?.n ?? x.people.find((p) => p.role === "own" && p.n !== x.approver)?.n ?? "Hugo";
-  const done = state.approved;
-  const tally = state.mode === "all" && !done ? `<div class="note">D’un commun accord : ${state.votes.length} sur 2 ont accepté${state.votes.length ? ` (${state.votes.join(", ")})` : ""}.</div>` : "";
-  const askerChat = `<div class="bub me">${h(x.ask)}</div>
-    <div class="bub it">Je l’ai trouvé : « ${h(x.file)} ».\nEnvoyer un document à quelqu’un d’extérieur demande l’accord de ${h(x.approver)} ou d’un autre ${h(x.roles.admin.n.toLowerCase())}. Je te préviens dès que c’est fait.</div>
-    ${done === "y" ? `<div class="bub it">C’est envoyé à ${h(x.to)} ✅</div>` : ""}
-    ${done === "n" ? `<div class="bub it">${h(x.approver)} n’a pas accepté l’envoi. Tu peux lui en parler directement.</div>` : ""}`;
-  const approverChat = `<div class="bub it">🔐 <b>${h(x.asker)}</b> demande d’envoyer « ${h(x.file)} » à <b>${h(x.to)}</b>, qui est extérieur.
-      <div class="acts"><button data-approve="y" ${done || state.votes.includes(x.approver) ? "disabled" : ""}>Autoriser</button><button data-approve="n" ${done ? "disabled" : ""}>Refuser</button></div></div>
-    ${tally}
-    ${done ? `<div class="note">${done === "y" ? (state.mode === "all" ? `${h(second)} et toi avez accepté. C’est envoyé.` : "Tu as autorisé. C’est envoyé.") : "Tu as refusé."}</div>` : ""}
-    ${state.mode === "all" && !done && state.votes.length === 1 ? `<button class="btn btn-ghost btn-sm" data-approve="other">Simuler l’accord de ${h(second)}</button>` : ""}`;
-  return `<div class="stage" style="flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start">
-    <div class="seg"><button class="btn btn-ghost btn-sm" aria-pressed="${state.mode === "first"}" data-mode="first">Le premier qui répond décide</button><button class="btn btn-ghost btn-sm" aria-pressed="${state.mode === "all"}" data-mode="all">D’un commun accord</button></div>
-    <div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center">
-    ${phone(x.agent, `${x.asker} · WhatsApp`, x.agent[0], askerChat, `${h(x.asker)} (${h(x.roles[x.people.find((p) => p.n === x.asker).role].n)}, sans compte) demande depuis WhatsApp.`)}
-    ${phone(x.agent, `${x.approver} · Telegram`, x.agent[0], approverChat, `${h(x.approver)} peut trancher : la demande arrive dans sa messagerie. Clique sur Autoriser ou Refuser.`)}
-    </div>
-    ${done ? `<button class="btn btn-ghost btn-sm" data-approve="reset">Recommencer</button>` : ""}
+  const keys = Object.keys(x.roles);
+  if (!S.role || !x.roles[S.role]) S.role = keys[2];
+  const r = x.roles[S.role];
+  const count = (k) => x.members.filter((m) => m.role === k).length;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Rôles</h1>
+    <p>Ce que ${h(x.agent)} fait quand quelqu’un le lui demande. « Demander » : ${h(x.agent)} pose d’abord la question à ceux qui peuvent gérer le workspace, dans l’app et sur leur messagerie.</p></div>
+    <button class="btn">${I.plus}Nouveau rôle</button></div>
+    <div class="split"><div class="roles">${keys.map((k) => `<button class="${k === S.role ? "on" : ""}" data-role="${k}" style="--g:${x.roles[k].g}"><span class="cdot"></span>${h(x.roles[k].n)}<span class="n">${count(k)}</span></button>`).join("")}</div>
+    <div class="list"><div class="grp" style="font-size:15px;color:var(--ink)">Pour le rôle ${h(r.n)}, ${h(x.agent)} peut…</div>${permLines(x)}</div></div>
   </div>`;
 }
 
-function strangerScreen() {
-  const x = X();
-  const chat = `<div class="bub me">${h(x.stranger)}</div>
-    <div class="bub it">Je ne reconnais pas encore ce compte. Pour parler à ${h(x.agent)}, demande à quelqu’un de « ${h(x.ws)} » de t’ajouter, puis envoie-moi ici le code qu’il te donnera.</div>
-    <div class="bub me">Allô ?</div><div class="note">Pas d’autre réponse avant une heure. Dans un groupe, l’agent ne répond rien.</div>`;
-  const linked = `<div class="bub me">MAM-7K2Q</div><div class="bub it">✅ C’est fait : ${h(x.agent)} te reconnaît sur ce compte. Tu peux lui parler ici.</div>`;
-  return `<div class="stage">
-    ${phone(x.agent, "Inconnu · WhatsApp", x.agent[0], chat, "Quelqu’un qui n’a pas été ajouté reçoit une seule explication, en privé.")}
-    ${phone(x.agent, `${x.newName} · Telegram`, x.agent[0], linked, "Une personne ajoutée envoie son code, depuis n’importe quelle messagerie reliée.")}
-  </div>`;
-}
-
-/* Graphe des liens, comme dans la bibliothèque : un nœud au centre, ses voisins autour.
-   Personnes en ronds, documents en carrés. */
-function graph(center, centerKind, nodes, w = 440, hgt = 260) {
-  const cx = w / 2, cy = hgt / 2;
-  const shape = (x, y, kind, r, on) => kind === "person"
-    ? `<circle cx="${x}" cy="${y}" r="${r}" class="${on ? "gc" : "gp"}"/>`
-    : `<rect x="${x - r}" y="${y - r}" width="${r * 2}" height="${r * 2}" rx="4" class="${on ? "gc" : "gd"}"/>`;
-  const placed = nodes.map((n, i) => {
-    const a = (Math.PI * 2 * i) / nodes.length - Math.PI / 2;
-    const x = cx + Math.cos(a) * (w / 2 - 125), y = cy + Math.sin(a) * (hgt / 2 - 34);
-    const anchor = Math.abs(x - cx) < 8 ? "middle" : x < cx ? "end" : "start";
-    const lx = anchor === "middle" ? x : x + (x < cx ? -12 : 12);
-    const ly = anchor === "middle" ? y + (y < cy ? -14 : 20) : y + 4;
-    const label = n.label.length > 17 ? `${n.label.slice(0, 16)}…` : n.label;
-    return { x, y, n, lx, ly, anchor, label };
+/* ---------- Fiche ---------- */
+function graph() {
+  const c = X().card;
+  const m = member(S.person);
+  const W = 380, H = 320, cx = W / 2, cy = H / 2 - 8, R = 112;
+  const nodes = c.links.map(([n, rel], i) => {
+    const a = (i / c.links.length) * Math.PI * 2 - Math.PI / 2;
+    return { n, rel, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R };
   });
-  return `<svg class="graph" viewBox="0 0 ${w} ${hgt}" role="img" aria-label="Liens de ${h(center)}">
-    ${placed.map((q) => `<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}" class="ge"/>`).join("")}
-    ${placed.map((q) => `${shape(q.x, q.y, q.n.kind, 7, false)}<text x="${q.lx}" y="${q.ly}" text-anchor="${q.anchor}" class="gt">${h(q.label)}</text>`).join("")}
-    ${shape(cx, cy, centerKind, 11, true)}<text x="${cx}" y="${cy + 28}" text-anchor="middle" class="gt gb">${h(center)}</text>
-  </svg>
-  <div class="gl"><span><i class="lp"></i>Personne</span><span><i class="ld"></i>Document</span></div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto">
+    ${nodes.map((p) => `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#34343a"/>`).join("")}
+    <circle cx="${cx}" cy="${cy}" r="24" fill="${m.col}"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-weight="600" font-size="15">${h(m.ini)}</text>
+    ${nodes.map((p) => {
+      const doc = p.rel === "doc";
+      return `<g>${doc ? `<rect x="${p.x - 9}" y="${p.y - 11}" width="18" height="22" rx="3" fill="#1d1d20" stroke="#7b93ff"/>` : `<circle cx="${p.x}" cy="${p.y}" r="11" fill="#1d1d20" stroke="#5a5a62"/>`}
+      <text x="${p.x}" y="${p.y + 27}" text-anchor="middle" fill="#ededef" font-size="12">${h(p.n)}</text>
+      ${doc ? "" : `<text x="${p.x}" y="${p.y + 41}" text-anchor="middle" fill="#85858e" font-size="11">${h(p.rel)}</text>`}</g>`;
+    }).join("")}</svg>`;
 }
-
+function cardBody(x, c, m) {
+  if (m.id !== c.id) return `<div class="side-card" style="max-width:560px"><h3>Pas encore grand-chose</h3><p class="t2 s">${h(x.agent)} complétera la fiche de ${h(first(m))} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.</p><button class="btn" style="align-self:flex-start">Ajouter une info</button></div>`;
+  if (S.tab === "docs") return `<div class="list">${c.docs.map(([n, t, r]) => `<div class="li"><span class="doc"></span><span class="tx"><b>${h(n)}</b><span>${h(r)}</span></span><span class="dtype">${h(t)}</span></div>`).join("")}</div>`;
+  if (S.tab === "links") return `<div class="two"><div class="list" style="padding:16px">${graph()}</div>
+    <div class="side-card"><h3>À quoi sert ce graphe</h3><p class="t2 s">Les personnes et les documents liés à ${h(first(m))}. ${h(x.agent)} s’en sert pour savoir qui prévenir et quoi relire.</p></div></div>`;
+  return `<div class="two"><div style="display:flex;flex-direction:column;gap:10px">
+      <div class="list facts">${c.facts.map(([k, v, s]) => `<div class="li"><span class="k">${h(k)}</span><span class="v">${h(v)}</span><span class="src">${h(s)}</span></div>`).join("")}</div>
+      <p class="aka">Aussi appelée : ${h(c.aka)}</p></div>
+    <div class="side-card"><h3>${h(x.agent)} a appris récemment</h3><ul>${c.learned.map(([t, s]) => `<li>${h(t)}<span>${h(s)}</span></li>`).join("")}</ul>
+      <p class="t3 s">Une info fausse ? Corrige-la : ${h(x.agent)} ne la remettra pas.</p></div></div>`;
+}
 function cardScreen() {
   const x = X();
   const c = x.card;
-  const d = c.docs[state.doc];
-  const who = (src) => /^(Paperasse|Accueil)/.test(src) ? `<span class="aut">✦ ${h(src)}</span>` : `<span class="t3">${h(src)}</span>`;
-  return `${tabs("members")}<section class="pane"><div class="in">
-    <div class="hd"><span class="avt" style="width:52px;height:52px;font-size:20px">${h(c.av)}</span>
-      <div class="txt"><h1 class="h2">${h(c.full)}</h1><p>${rolechip(x.people.find((p) => p.n === c.who)?.role ?? "member")} · sans compte · ${x.people.find((p) => p.n === c.who)?.pf.join(", ")}</p></div>
-      <button class="btn btn-ghost btn-sm" data-go="members">Retour aux membres</button></div>
-    <div class="two">
-      <div class="col">
-        <div class="card2"><h3>Liens</h3>
-          <p class="s t2">Le même graphe que dans la bibliothèque : ${h(c.who)} au centre, ses proches et ses documents autour.</p>
-          ${graph(c.who, "person", [...c.kin.map((k) => ({ label: k, kind: "person" })), ...c.docs.map((q) => ({ label: q[0].replace(/\.[a-z]+$/, ""), kind: "doc" }))])}</div>
-        <div class="card2"><h3>Comment ${h(x.agent)} l’appelle</h3>
-          <p class="s t2">Selon à qui il parle.</p>
-          ${c.names.map(([to, n]) => `<div class="kv"><span class="t3">Avec ${h(to)}</span><b>${h(n)}</b></div>`).join("")}</div>
-        <div class="card2"><h3>Aussi appelée</h3>
-          <p class="s t2">Les noms trouvés dans les documents et les messages, rapprochés par ${h(x.agent)}.</p>
-          <div class="pf">${c.aliases.map(([n, c2]) => `<span class="pfb" style="${c2 === "probable" ? "border-color:var(--warn);color:var(--warn)" : ""}">${h(n)}${c2 === "probable" ? " · à confirmer" : ""}</span>`).join("")}</div></div>
-        <div class="card2"><h3>Ce qu’on sait</h3>
-          <p class="s t2">Quand il est sûr, ${h(x.agent)} ajoute l’information tout seul et dit d’où elle vient. Sinon, il demande d’abord. Chacun peut corriger sa propre fiche, et les admins toutes.</p>
-          ${c.facts.map(([k, v, src]) => `<div class="fact"><span class="t3 k2">${h(k)}</span><span class="v2"><b>${h(v)}</b>${who(src)}</span>${/vérifier/.test(src) ? `<button class="btn btn-ghost btn-sm">Confirmer</button>` : ""}</div>`).join("")}
-          <button class="btn btn-ghost btn-sm" style="align-self:flex-start">${icon.plus} Ajouter une information</button></div>
-        <p class="s t3">${icon.lock} Visible par : ${h(c.visible)}</p>
-      </div>
-      <div class="col">
-        <div class="card2"><h3>Documents liés</h3>
-          <p class="s t2">Dans la bibliothèque. ${h(x.agent)} relie chaque document à ses personnes et lui donne un type, dès qu’il arrive.</p>
-          <div class="pf">${[...new Set(c.docs.map((q) => q[1]))].map((t) => `<span class="pfb">${h(t)}</span>`).join("")}</div>
-          <div class="list">${c.docs.map(([n, t, y], i) => `<button class="li doc ${i === state.doc ? "on" : ""}" data-doc="${i}"><span class="avt ag" style="width:32px;height:32px;font-size:12px">${h(n.split(".").pop().toUpperCase())}</span><span class="txt"><b>${h(n)}</b><span>${h(t)} · ${h(y)}</span></span></button>`).join("")}</div>
-        </div>
-        <div class="card2"><h3>${h(d[0])}</h3>
-          <div class="kv"><span class="t3">Type</span><b>${h(d[1])}</b></div>
-          <div class="kv"><span class="t3">Personnes</span><b>${h(d[3])}</b></div>
-          <div class="kv"><span class="t3">Détail</span><b>${h(d[2])}</b></div>
-          ${graph(d[0].replace(/\.[a-z]+$/, ""), "doc", d[3].split(", ").map((n) => ({ label: n, kind: "person" })), 380, 170)}
-          <p class="s"><span class="aut">✦ Classé par ${h(x.agent)}</span> <span class="t3">· Modifier</span></p></div>
-      </div>
-    </div>
-  </div></section>`;
-}
-
-function matchScreen() {
-  const x = X();
-  const m = x.match;
-  const bar = (v) => `<span class="cbar"><i style="width:${v}%;background:${v >= 90 ? "var(--ok)" : v >= 50 ? "var(--warn)" : "var(--ink-3)"}"></i></span><span class="s t3" style="width:40px;text-align:right">${v} %</span>`;
-  const ans = state.answer;
-  return `${tabs("members")}<section class="pane"><div class="in">
-    <div class="hd"><div class="txt"><h1 class="h2">Qui est qui</h1>
-      <p>Quand un document arrive, ${h(x.agent)} lit les noms et les rapproche des fiches : majuscules, accents, ordre, initiales et fautes de frappe. Il dit à quel point il est sûr.</p></div></div>
-    <div class="steps">
-      <div class="step"><b style="color:var(--ok)">90 % et plus</b><span>Relié tout seul, le nom est ajouté à la fiche</span></div>
-      <div class="step"><b style="color:var(--warn)">De 50 à 90 %</b><span>Il demande, dans Aujourd’hui ; par message si le document est important</span></div>
-      <div class="step"><b>Moins de 50 %</b><span>Il propose une nouvelle fiche</span></div>
-    </div>
-    <div class="two">
-      <div class="col">
-        <div class="card2"><h3>Reconnus comme ${h(m.full)}</h3>
-          ${m.seen.map(([n, v, d]) => `<div class="mrow"><span class="txt"><b>${h(n)}</b><span>${h(d)}</span></span>${bar(v)}</div>`).join("")}
-          <p class="s"><span class="aut">✦ Relié par ${h(x.agent)}</span> <span class="t3">· chaque nom reste annulable depuis la fiche</span></p></div>
-        <div class="card2"><h3>Pas assez sûr</h3>
-          <div class="mrow"><span class="txt"><b>${h(m.doubt.name)}</b><span>${h(m.doubt.doc)}</span></span>${bar(m.doubt.score)}</div>
-          <p class="s t2">${h(m.doubt.why)}.</p>
-          <div class="mrow"><span class="txt"><b>${h(m.low.name)}</b><span>${h(m.low.doc)}</span></span>${bar(m.low.score)}</div>
-          <p class="s t2">Trop différent : ${h(x.agent)} propose de créer une fiche « ${h(m.low.name)} ».</p></div>
-        <p class="s t3">Pour un doute sur quelqu’un d’autre, la question va à la personne et aux admins. Le premier qui répond tranche ; chez l’autre, la question se ferme et indique qui a répondu.</p>
-      </div>
-      <div class="col">
-        <div class="card2 today"><span class="overline" style="padding:0">Aujourd’hui · à trancher</span>
-          <h3>« ${h(m.doubt.name)} », c’est ${h(m.me === "Teo" ? "toi" : m.me)} ?</h3>
-          <p class="s t2">Sur <b>${h(m.doubt.doc)}</b>. ${h(m.doubt.why)}. ${h(x.agent)} est sûr à ${m.doubt.score} %.</p>
-          ${ans ? `<p class="s"><span class="aut">✦ ${ans === "y" ? `Relié à ${h(m.full)}. « ${h(m.doubt.name)} » est ajouté à sa fiche.` : ans === "n" ? "Noté : ce n’est pas la même personne. Une nouvelle fiche est proposée." : "Laissé de côté pour l’instant."}</span></p>` : `<div class="foot" style="justify-content:flex-start">
-            <button class="btn btn-accent btn-sm" data-answer="y">Oui, c’est ${h(m.me === "Teo" ? "moi" : "elle")}</button>
-            <button class="btn btn-ghost btn-sm" data-answer="n">Non, quelqu’un d’autre</button>
-            <button class="btn btn-ghost btn-sm" data-answer="later">Plus tard</button></div>`}
-        </div>
-        ${m.doubt.important ? phone(x.agent, `${x.approver} · Telegram`, x.agent[0], `<div class="bub it">📄 J’ai reçu « ${h(m.doubt.doc)} », au nom de <b>${h(m.doubt.name)}</b>. C’est ${h(m.me === "Teo" ? "toi" : m.me)} ? Je préfère te demander : c’est un document important.
-          <div class="acts"><button data-answer="y" ${ans ? "disabled" : ""}>Oui</button><button data-answer="n" ${ans ? "disabled" : ""}>Non</button></div></div>${ans ? `<div class="note">Réponse enregistrée, la question disparaît aussi d’Aujourd’hui.</div>` : ""}`, "Document important : la même question arrive aussi par message. Répondre d’un côté répond partout.") : ""}
-      </div>
-    </div>
-  </div></section>`;
-}
-
-function nextScreen() {
-  const x = X();
-  const n = x.next;
-  const conf = (v) => `<span class="cf" style="color:${v >= 90 ? "var(--ok)" : "var(--warn)"}">${v} %</span>`;
-  const sent = state.mail;
-  return `${tabs("members")}<section class="pane"><div class="in">
-    <div class="hd"><div class="txt"><h1 class="h2">Suites d’un document</h1>
-      <p>Quand un document arrive, ${h(x.agent)} en tire les informations utiles et propose la suite : le calendrier, un rappel, un e-mail déjà rédigé. Il fait seul ce que les droits permettent et ce dont il est sûr, il propose le reste.</p></div></div>
-    <div class="two">
-      <div class="col">
-        <div class="card2"><span class="overline" style="padding:0">Reçu à l’instant</span><h3>${h(n.doc)}</h3><p class="s t3">De ${h(n.from)} · classé pour ${h(n.person)}</p>
-          ${n.facts.map(([k, v, c]) => `<div class="fact"><span class="t3 k2">${h(k)}</span><span class="v2"><b>${h(v)}</b></span>${conf(c)}</div>`).join("")}
-          <p class="s t2">Une information en orange sera vérifiée avant d’être utilisée.</p></div>
-      </div>
-      <div class="col">
-        <div class="act done"><span class="st">✓ Fait</span><div class="txt"><b>Ajouté au ${h(n.calWho)}</b><span>${h(n.cal)}</span></div><button class="btn btn-ghost btn-sm">Annuler</button></div>
-        <div class="act done"><span class="st">✓ Fait</span><div class="txt"><b>Rappel prévu</b><span>${h(n.remind)}</span></div><button class="btn btn-ghost btn-sm">Changer</button></div>
-        <div class="card2 mail"><div style="display:flex;align-items:center;gap:8px"><span class="st ${sent ? "" : "wait"}">${sent === "sent" ? "✓ Envoyé" : sent === "asked" ? "🔐 En attente d’accord" : "Proposé"}</span><b>E-mail prêt à partir</b></div>
-          <div class="kv"><span class="t3">À</span><b>${h(n.mail.to)}</b></div>
-          <div class="kv"><span class="t3">Objet</span><b>${h(n.mail.subject)}</b></div>
-          <div class="mbody">${h(n.mail.body)}</div>
-          <div class="pf"><span class="pfb">📎 ${h(n.mail.att)}</span></div>
-          <p class="s t3">${h(n.mailRule)}</p>
-          ${sent ? (sent === "asked" ? `<p class="s"><span class="aut">✦ Demande envoyée à ceux qui peuvent trancher.</span> <button class="btn btn-ghost btn-sm" data-mail="sent">Simuler l’accord</button></p>` : `<p class="s"><span class="aut">✦ Envoyé, et rangé dans la fiche de ${h(n.person)}.</span></p>`) : `<div class="foot" style="justify-content:flex-start"><button class="btn btn-accent btn-sm" data-mail="asked">Envoyer</button><button class="btn btn-ghost btn-sm">Modifier</button><button class="btn btn-ghost btn-sm" data-mail="">Ne pas envoyer</button></div>`}
-        </div>
-        <p class="s t3">Ces propositions arrivent dans Aujourd’hui et dans la messagerie de ${h(n.person)}.</p>
-      </div>
-    </div>
-  </div></section>`;
-}
-
-const LOG_KINDS = ["Tout", "Outil", "Commande", "Agenda", "Bibliothèque", "Fiche", "Envoi", "Refus"];
-function logScreen() {
-  const x = X();
-  const rows = x.log.filter((r) => state.kind === "Tout" || r[3] === state.kind);
-  return `${tabs("log")}<section class="pane"><div class="in">
-    <div class="hd"><div class="txt"><h1 class="h2">Journal</h1>
-      <p>Tout ce que font les agents : outils, commandes, et chaque changement dans felis (agenda, bibliothèque, fiches). Pour qui l’agent agissait, ce qui l’a permis, et l’avant et l’après. Le journal ne se modifie pas.</p></div>
-      <button class="btn btn-ghost btn-sm">Exporter</button></div>
-    <div class="pf">${LOG_KINDS.map((k) => `<button class="pfb fk ${k === state.kind ? "on" : ""}" data-kind="${k}">${k}</button>`).join("")}
-      <span class="sp"></span><span class="pfb">Agent : tous</span><span class="pfb">Personne : toutes</span><span class="pfb">Aujourd’hui</span></div>
-    <div class="list">${rows.map((r, i) => `<details class="lg"><summary><span class="t3 s tm">${r[0]}</span><span class="kd k-${r[3]}">${r[3]}</span><span class="txt"><b>${h(r[4])}</b><span>${h(r[1])} pour ${h(r[2])} · ${h(r[5])}</span></span></summary><div class="mbody">${h(r[6])}</div></details>`).join("") || `<p class="s t3" style="padding:16px">Rien de ce type aujourd’hui.</p>`}</div>
-    <p class="s t3">Les secrets n’apparaissent jamais : une clé ou un mot de passe s’affiche « {{vault:…}} ». Chacun voit ce qui le concerne ; les admins voient tout.</p>
-  </div></section>`;
-}
-
-function claimScreen() {
-  const x = X();
-  const who = x.people.find((p) => !p.acc && p.role !== "own" && p.n !== x.card.who) ?? x.people[2];
-  const done = state.claimed;
-  const pf = who.pf[0];
-  return `<div class="stage" style="flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start">
-    <div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start">
-    <div class="phwrap"><div class="acct">
-      <div class="overline" style="padding:0">Paramètres du compte · ${h(who.n)}</div>
-      <h2 class="h2" style="font-size:19px">Tu parlais déjà à ${h(x.agent)} ?</h2>
-      <p class="s t2">Si tu écrivais à ${h(x.agent)} depuis une messagerie avant d’avoir un compte, relie-les : tu retrouves ta fiche, tes rôles, tes conversations et tes documents.</p>
-      ${done ? `<div class="act done"><span class="st">✓ Relié</span><div class="txt"><b>Profil de ${h(who.n)} dans « ${h(x.ws)} »</b><span>Fiche, rôle ${h(x.roles[who.role].n)}, conversations et documents sont maintenant sur ce compte</span></div></div>` : `<div class="code" style="font-size:28px">FLS-4H8M</div>
-      <p class="s t3">Envoie ce code à ${h(x.agent)} depuis la messagerie que tu utilisais (${h(who.pf.join(", "))}). Valable 10 minutes, une seule fois.</p>`}
-    </div><div class="cap">Dans felis, sur le nouveau compte de ${h(who.n)}.</div></div>
-    ${phone(x.agent, `${who.n} · ${pf}`, x.agent[0], `<div class="bub it">Bonjour ${h(who.n)} !</div>${done ? `<div class="bub me">FLS-4H8M</div><div class="bub it">✅ C’est fait : ce compte ${pf} est maintenant relié à ton compte felis. Rien ne change ici, tu peux continuer à m’écrire.</div>` : `<div class="note">Clique pour envoyer le code</div><button class="btn btn-accent btn-sm" style="align-self:flex-end" data-claim="1">Envoyer FLS-4H8M</button>`}`, `${h(who.n)} envoie le code depuis ${pf} : c’est la preuve que ce profil est bien le sien.`)}
-    </div>
-    <p class="s t3" style="max-width:640px;text-align:center">Un admin peut aussi le faire depuis la fiche, pour quelqu’un qui a déjà un compte : « Relier à un compte felis ». La personne doit accepter depuis son compte.</p>
-    ${done ? `<button class="btn btn-ghost btn-sm" data-claim="">Recommencer</button>` : ""}
+  const m = member(S.person);
+  const tab = (k, t) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`;
+  return `<div class="col wide"><button class="btn btn-ghost" data-go="members" style="align-self:flex-start">${I.back}Personnes</button>
+    <div class="person">${av(m)}<div style="flex:1"><h1>${h(m.name)}</h1>
+      <div class="sub"><span>${h(m.rel)}</span>${roleChip(m.role)}${m.acc ? "" : `<span class="nocc">Pas encore de compte felis</span>`}</div></div>
+      <button class="btn">Modifier</button></div>
+    ${m.id === c.id ? `<div class="tabs">${tab("info", "Infos")}${tab("docs", `Documents · ${c.docs.length}`)}${tab("links", "Liens")}</div>` : ""}
+    ${cardBody(x, c, m)}
   </div>`;
 }
 
-const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["card", "Fiche"], ["match", "Qui est qui"], ["next", "Suites"], ["log", "Journal"], ["claim", "Créer son compte"], ["stranger", "Inconnu et code"]];
-
-function render() {
-  seg(document.getElementById("screens"), SCREENS, state.add ? "add" : state.screen, (k) => {
-    if (k === "add") { state.screen = "members"; state.add = { step: 1, name: X().newName, role: X().newRole }; }
-    else { state.screen = k; state.add = null; }
-    render();
-  });
-  seg(document.getElementById("examples"), Object.entries(EXAMPLES).map(([k, e]) => [k, e.label]), state.ex, (k) => { state.ex = k; state.approved = null; if (state.add) state.add = { step: state.add.step, name: X().newName, role: X().newRole }; render(); });
-  const app = document.getElementById("app");
-  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, card: cardScreen, match: matchScreen, next: nextScreen, log: logScreen, claim: claimScreen, stranger: strangerScreen }[state.screen]();
+/* ---------- Journal ---------- */
+function logScreen() {
+  const x = X();
+  const kinds = ["Tout", "Agenda", "E-mail", "Bibliothèque", "Fiche", "Commande", "Refusé"];
+  let n = 0;
+  const days = x.log.map(([d, evs]) => {
+    const shown = evs.filter((e) => S.filter === "Tout" || e[1] === S.filter);
+    if (!shown.length) return "";
+    return `<div class="day">${d}</div><div class="list">${shown.map(([t, k, what, why, det]) => {
+      const id = `e${n++}`;
+      return `<button class="ev" data-open="${id}"><span class="tm">${t}</span><span class="kind ${k === "Refusé" ? "no" : ""}">${k}</span>
+        <span class="tx"><span>${h(x.agent)} ${h(what.charAt(0).toLowerCase() + what.slice(1))}</span><span class="meta">${h(why)}${det ? " · voir le détail" : ""}</span>
+        ${det && S.open === id ? `<pre>${h(det)}</pre>` : ""}</span></button>`;
+    }).join("")}</div>`;
+  }).join("");
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Journal</h1>
+    <p>Tout ce que font les agents de ${h(x.ws)} : ce qu’ils ajoutent, envoient, modifient ou lancent, et ce qu’on leur a refusé. Rien ne s’efface.</p></div>
+    <select><option>Tous les agents</option><option>${h(x.agent)}</option></select></div>
+    <div class="filters">${kinds.map((k) => `<button aria-pressed="${S.filter === k}" data-filter="${k}">${k}</button>`).join("")}</div>
+    ${days || `<p class="t3">Rien pour ce filtre.</p>`}
+  </div>`;
 }
 
-document.getElementById("app").addEventListener("click", (e) => {
-  const t = e.target.closest("button");
+/* ---------- Messageries ---------- */
+function messagingScreen() {
+  const x = X();
+  const s = x.stranger;
+  const a = x.approval;
+  const late = x.members[3];
+  const phone = (sub, bubbles) => `<div class="ph"><div class="pbar"><span class="cat" style="width:28px;height:28px;background-size:20px"></span><div><b>${h(x.agent)}</b><br><span>${h(sub)}</span></div></div>${bubbles}</div>`;
+  const b = (k, t) => `<div class="bub ${k}">${t}</div>`;
+  return `<div class="col wide" style="max-width:1200px"><div class="hd"><div class="tx"><h1>Sur les messageries</h1>
+    <p>Ce que voient les personnes qui n’ouvrent jamais felis.</p></div></div>
+    <div class="phones">
+      <div class="pcol"><h2>1. ${h(s.name)} arrive</h2><p>Elle écrit à ${h(x.agent)} sur ${h(s.app)} avec le code qu’on lui a envoyé.</p>
+        ${phone(s.app, b("out", "Bonjour") + b("in", `Bonjour ! Je ne vous connais pas encore. Si on vous a donné un code pour ${h(x.ws)}, envoyez-le-moi ici.`) + b("out code", s.code) + b("in", `C’est noté, ${h(s.name)}. Vous pouvez me parler ici quand vous voulez.`))}</div>
+      <div class="pcol"><h2>2. ${h(first(x.members[1]))} répond à une demande</h2><p>La même question arrive dans Aujourd’hui et sur la messagerie des admins.</p>
+        ${phone(S.ex === "famille" ? "Telegram" : "Slack", b("in", `${h(a.from)} me demande d’${a.ask.replace(/<\/?em>/g, "")}. Je l’envoie ?`) + b("out", "non, pas cette fois") + b("in", `Compris, je ne l’envoie pas. Je préviens ${h(a.from)}, et Teo verra que tu as répondu.`))}</div>
+      <div class="pcol"><h2>3. ${h(first(late))} crée un compte plus tard</h2><p>Elle retrouve sa fiche, son rôle et ses conversations.</p>
+        <div class="signup"><h3>Tu parlais déjà à un agent felis ?</h3>
+          <p class="t2 s">Écris « mon compte » à ${h(x.agent)} sur ta messagerie : il te donne un code à entrer ici.</p>
+          <div class="otp">${"5093".split("").map((d) => `<span>${d}</span>`).join("")}</div>
+          <div class="found">${av(late)}<div style="flex:1"><b>${h(late.name)}</b><div class="t3 s">${h(x.ws)} · ${h(x.roles[late.role].n)} · ${h(late.apps[0])}</div></div>${I.check}</div>
+          <span class="sp"></span><button class="btn btn-accent btn-lg">C’est moi, relier mon compte</button>
+          <button class="btn btn-ghost">Ce n’est pas moi</button></div></div>
+    </div></div>`;
+}
+
+/* ---------- rendu ---------- */
+const SCREENS = [["today", "Aujourd’hui"], ["members", "Personnes"], ["card", "Fiche"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
+function render() {
+  const set = ["members", "roles", "log"].includes(S.screen);
+  const body = { today: todayScreen, members: membersScreen, card: cardScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
+  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: member(S.person).name, msg: "Messageries" }[S.screen];
+  document.getElementById("tabname").textContent = `${X().ws} › ${name}`;
+  document.getElementById("app").innerHTML = S.screen === "msg" ? `<main class="main">${body}</main>` : `${rail(set)}${set ? setSide() : appSide()}<main class="main">${body}</main>`;
+  document.getElementById("dialog").innerHTML = addDialog();
+  const seg = (id, items, cur, key) => { document.getElementById(id).innerHTML = items.map(([k, t]) => `<button aria-pressed="${k === cur}" data-${key}="${k}">${t}</button>`).join(""); };
+  seg("screens", SCREENS, S.screen, "go");
+  seg("examples", [["famille", "Famille"], ["entreprise", "Entreprise"]], S.ex, "ex");
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button,[data-todo]");
   if (!t) return;
-  if (t.dataset.screen) state.screen = t.dataset.screen;
-  else if (t.dataset.go === "members" || t.dataset.go === "roles" || t.dataset.go === "log") { state.screen = t.dataset.go; state.add = null; }
-  else if (t.dataset.act === "add") state.add = { step: 1, name: X().newName, role: X().newRole };
-  else if (t.dataset.act === "close") state.add = null;
-  else if (t.dataset.act === "next") { state.add.name = document.getElementById("nm").value || X().newName; state.add.step = 2; }
-  else if (t.dataset.act === "copy") { t.textContent = "Copié"; return; }
-  else if (t.dataset.role) state.add.role = t.dataset.role;
-  else if (t.dataset.rolePick) state.role = t.dataset.rolePick;
-  else if (t.dataset.perm && t.dataset.v) state.perms[state.role][t.dataset.perm] = t.dataset.v;
-  else if (t.dataset.claim !== undefined) state.claimed = t.dataset.claim === "1";
-  else if (t.dataset.kind) state.kind = t.dataset.kind;
-  else if (t.dataset.mail !== undefined) state.mail = t.dataset.mail || null;
-  else if (t.dataset.answer) state.answer = t.dataset.answer;
-  else if (t.dataset.doc) state.doc = Number(t.dataset.doc);
-  else if (t.dataset.mode) { state.mode = t.dataset.mode; state.approved = null; state.votes = []; }
-  else if (t.dataset.approve) {
-    const v = t.dataset.approve;
-    if (v === "reset") { state.approved = null; state.votes = []; }
-    else if (v === "n") state.approved = "n";
-    else if (state.mode === "first") state.approved = "y";
-    else {
-      state.votes.push(v === "other" ? "l’autre" : X().approver);
-      if (state.votes.length >= 2) state.approved = "y";
-    }
-  }
+  const d = t.dataset;
+  if (d.todo !== undefined) { S.todo[+d.todo] = t.checked; return; }
+  if (d.go) { S.screen = d.go; S.open = null; }
+  else if (d.ex) { S.ex = d.ex; S.role = null; S.answered = {}; S.person = X().card.id; }
+  else if (d.ans) { const [k, v] = d.ans.split(":"); S.answered[k] = v; }
+  else if (d.person) { S.person = d.person; S.screen = "card"; S.tab = "info"; }
+  else if (d.role) S.role = d.role;
+  else if (d.perm) { const [k, v] = d.perm.split(":"); S.perms[S.role][k] = v; }
+  else if (d.tab) S.tab = d.tab;
+  else if (d.filter) { S.filter = d.filter; S.open = null; }
+  else if (d.open) S.open = S.open === d.open ? null : d.open;
+  else if (d.add !== undefined) S.add = { step: 1, name: "" };
+  else if (d.step !== undefined) S.add = { step: 2, name: document.getElementById("nm").value.trim() };
+  else if (d.close !== undefined) S.add = null;
   else return;
   render();
 });
-document.getElementById("app").addEventListener("change", (e) => {
-  const s = e.target.closest("select[data-perm]");
-  if (s) { state.perms[state.role][s.dataset.perm] = s.value; render(); }
-});
+document.addEventListener("change", (e) => { if (e.target.matches("[data-dec]")) S.dec = e.target.value; });
 render();
 </script>
 </body>

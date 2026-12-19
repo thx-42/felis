@@ -5,7 +5,7 @@ bon candidat à déléguer (fonction pure, tests en tableau).
 
 ## But (ce que Teo voit)
 
-Écran « Qui est qui » de la maquette. « BABOU Teo », « Teo B. », « teo babou », « Theo BABOU »
+Carte « …, c’est toi ? » dans Aujourd’hui (pas d’écran à part, les seuils ne s’affichent pas). « BABOU Teo », « Teo B. », « teo babou », « Theo BABOU »
 sont reconnus comme Teo Babou. Chaque rapprochement a une confiance :
 - **90 % et plus** : relié seul, le nom s’ajoute à « Aussi appelé » sur la fiche.
 - **De 50 à 90 %** : question dans Aujourd’hui (« « Theo BADOU », c’est toi ? ») avec la raison

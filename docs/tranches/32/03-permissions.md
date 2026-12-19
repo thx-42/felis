@@ -5,10 +5,10 @@ permissions) : l’orchestrateur la fait lui-même.
 
 ## But (ce que Teo voit)
 
-Paramètres du workspace › Rôles › un rôle (écran « Rôle » de la maquette) : « Ce que les agents
+Paramètres du workspace › Rôles › un rôle (écran « Rôles » de la maquette ; à l’écran, « Avec accord » se dit « Demander ») : « Ce que les agents
 peuvent faire pour eux », chaque ligne en **Oui / Avec accord / Non**, groupée : Parler, Documents,
 Organisation, Actions, Workspace. Documents accessibles : « tous les documents partagés » ou
-« seulement les siens ». Un résumé « Ce que <agent> fera pour <personne> ». Propriétaire : tout,
+« seulement les siens ». Propriétaire : tout,
 non modifiable. Rôles proposés à la création : Famille / Lecture seule / Admin et Associé /
 Collaborateur / Client (valeurs dans `DEFAULTS` de la maquette).
 

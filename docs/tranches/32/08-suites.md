@@ -5,7 +5,7 @@ secrets (jetons) : l’orchestrateur fait cette partie.
 
 ## But (ce que Teo voit)
 
-Écran « Suites » de la maquette. Un document arrive (« Courrier CAF – pièce manquante ») :
+Carte « Je m’occupe de la suite ? » dans Aujourd’hui (pas d’écran à part), avec une case par action. Un document arrive (« Courrier CAF – pièce manquante ») :
 l’agent en tire les informations avec leur confiance (pour qui, quoi, échéance, adresse de
 réponse), puis :
 - **ajoute l’échéance au calendrier** de la personne : fait seul si la permission `calendar` est

@@ -5,7 +5,7 @@ schéma et routes par l’orchestrateur, écrans délégables (consignes locales
 
 ## But (ce que Teo voit)
 
-Écran « Fiche » de la maquette, ouvert depuis Membres (bouton « Fiche ») :
+Écran « Fiche » de la maquette, ouvert en cliquant une personne dans Paramètres › Personnes ou dans la barre latérale ; onglets Infos, Documents, Liens :
 - **Comment l’agent l’appelle, selon à qui il parle** (« Maman » avec Teo et Hugo, « Martine »
   avec Papa, « Mme Martine Durand » avec les extérieurs).
 - **Aussi appelé(e)** : noms reconnus (PR 7 les remplit), ceux à confirmer en orange.
