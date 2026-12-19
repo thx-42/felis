@@ -14,7 +14,7 @@ export function DmRow({
   agent: AgentSummary | undefined;
   workspaceName?: string;
 }) {
-  const { t } = useTranslation("dms");
+  const { t } = useTranslation(["dms", "rooms"]);
   const thread = dm.threads[0];
   if (thread === undefined) return null;
   const name = agent?.name ?? t("agentFallback");
@@ -22,7 +22,7 @@ export function DmRow({
     <Link
       to="/w/$workspaceId/t/$threadId"
       params={{ workspaceId: dm.workspaceId, threadId: thread.id }}
-      className="row min-h-[var(--touch)] gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-md:min-h-[60px]"
+      className="row min-w-0 flex-1 min-h-[var(--touch)] gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent max-md:min-h-[60px]"
     >
       <CatAvatar
         seed={agent?.handle ?? name}
@@ -47,7 +47,13 @@ export function DmRow({
           </span>
         )}
       </span>
-      <UnreadBadge count={dm.unread} />
+      {dm.muted ? (
+        <span aria-label={t("rooms:muted")} role="img">
+          🔕
+        </span>
+      ) : (
+        <UnreadBadge count={dm.unread} />
+      )}
     </Link>
   );
 }

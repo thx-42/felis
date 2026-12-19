@@ -13,6 +13,7 @@ import {
   write,
 } from "./actions.ts";
 import { addDevice, replaceDevice } from "./passkey.ts";
+import { phoneProfile } from "./phone-profile.steps.ts";
 import { PASSWORD, type World, watch } from "./world.ts";
 
 export async function editsTheProfile(world: World): Promise<void> {
@@ -258,24 +259,12 @@ export async function worksOnAPhone(world: World): Promise<void> {
           );
       }
       await shot(page, `13-phone-${label}`);
-      if (label === "Messages") await phoneProfile(page);
+      if (label === "Messages")
+        await phoneProfile(page, await fingerSized(page, "Minou"));
     }
   } finally {
     await context.close();
   }
-}
-
-async function phoneProfile(page: Page) {
-  await tapThread(page, "Minou");
-  const more = page.getByRole("button", { name: "Actions de la conversation" });
-  await more.tap();
-  await page.getByRole("menuitem", { name: "Voir le profil" }).tap();
-  const profile = page.getByRole("dialog", { name: /Profil de Minou/ });
-  await profile.getByRole("button", { name: "Fermer", exact: true }).tap();
-  await more.tap();
-  await page.getByRole("menuitem", { name: "Modifier l’agent" }).tap();
-  await page.waitForURL(/\/agents\//);
-  await page.goto(new URL("/messages", page.url()).href);
 }
 
 async function captureDraft(page: Page) {

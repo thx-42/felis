@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useAgents } from "../agents/queries.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { MySpace } from "../space/my-space.tsx";
+import { DmMenu } from "./dm-menu.tsx";
 import { DmRow } from "./dm-row.tsx";
 import { useDms } from "./queries.ts";
 import { Today } from "./today.tsx";
@@ -45,16 +46,19 @@ export function MessagesPage() {
       ) : (
         <ul className="flex flex-col gap-0.5">
           {dms.data.dms.map((dm) => {
+            const agent = byId.get(dm.agentId);
             const workspaceLabel = workspaceName.get(dm.workspaceId);
             return (
               <li key={dm.channelId}>
-                <DmRow
-                  dm={dm}
-                  agent={byId.get(dm.agentId)}
-                  {...(workspaceLabel === undefined
-                    ? {}
-                    : { workspaceName: workspaceLabel })}
-                />
+                <DmMenu dm={dm} name={agent?.name ?? t("agentFallback")}>
+                  <DmRow
+                    dm={dm}
+                    agent={agent}
+                    {...(workspaceLabel === undefined
+                      ? {}
+                      : { workspaceName: workspaceLabel })}
+                  />
+                </DmMenu>
               </li>
             );
           })}
