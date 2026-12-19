@@ -391,6 +391,7 @@
     "memoryConfidence": "Pour inferred : sure, likely ou guess.",
     "memoryDays": "Pour temporary : dans combien de jours il expire.",
     "memoryPinned": "Toujours charger ce souvenir.",
+    "memoryPlatformOnly": "Vrai si cette règle ou préférence ne s’applique qu’à la plateforme actuelle (ex. mise en forme sur Discord ou Telegram). Faux ou omis pour un fait général.",
     "searchLibrary": "Cherche dans la bibliothèque, le second cerveau du workspace (notes Markdown liées). Requête vide : liste toutes les notes.",
     "libraryQuery": "Mots à chercher ; vide pour tout lister.",
     "readNote": "Lit une note et ses rétroliens.",
@@ -590,6 +591,8 @@
       "guess": "déduit, hypothèse"
     },
     "until": "jusqu’au {{date}}",
+    "platformOnly": "{{platform}} uniquement",
+    "fromPlatform": "depuis {{platform}}",
     "private": "Conversation privée avec ton humain : tu es son agent personnel, hors de tout workspace. Tout ce que tu retiens ici est à toi (portée own) et te suit partout ; les outils de bibliothèque lisent et écrivent ta propre bibliothèque personnelle (indépendante des workspaces). La mémoire globale d’un workspace n’y est pas.",
     "scope": "Portée : own pour ta mission et ta façon de travailler ; person pour les préférences et faits propres à la personne qui te parle ; shared seulement pour un fait durable sur un humain utile à tous les agents (prénom, ville de résidence confirmée, allergie).",
     "person": "Ce que tu sais de la personne qui te parle (visible d’elle seule dans tes réponses) :",

@@ -1,0 +1,127 @@
+{
+  "errors": {
+    "connectionNotFound": "This Gateway connection does not exist or has been deleted.",
+    "forbidden": "Only workspace administrators manage Gateway connections. You can still link your own account or manage your personal WhatsApp Agent.",
+    "agentNotFound": "The agent chosen to answer does not exist in this workspace: pick another one.",
+    "invalidSecrets": "Tokens must be given as at most 5 keys, each with a non-empty value of at most 4096 characters.",
+    "invalidMode": "This mode is not available for this messaging network.",
+    "whatsappAgentLimit": "Your WhatsApp account can have at most 5 agents: remove one in WhatsApp before adding another.",
+    "pairingExpired": "This pairing code has expired: generate a new one in felis (valid for 10 minutes).",
+    "pairingNotFound": "This pairing code does not exist or has already been used. Generate a new one in felis.",
+    "machineNotFound": "The Mac chosen for iMessage is not responding: check that it is on and that the felis app is open there.",
+    "unsupportedNetwork": "This messaging network is not supported by felis.",
+    "bridgeAuthFailed": "The iMessage bridge rejected authentication: check the Mac's token in felis.",
+    "webhookSignatureInvalid": "The webhook signature is invalid: check the webhook secret in Meta and in felis.",
+    "betaAdapterPending": "The adapter for this WhatsApp Agent is waiting for Meta's documentation: use another WhatsApp method in the meantime."
+  },
+  "pairing": {
+    "confirmed": "✅ Done: {{name}} recognizes you on this account. You can talk to them here.",
+    "alreadyLinked": "This account is already linked to a member of this workspace.",
+    "howToLink": "I don't recognize this account yet. To talk to {{name}}, ask someone in the workspace to add you, then send me here the code they give you from Settings › Gateway."
+  },
+  "commands": {
+    "newCreated": "✨ New session {{number}} with {{agent}}\nModel: {{model}}\nReasoning: {{effort}}",
+    "stopped": "⏹️ I stopped the current reply.",
+    "nothingRunning": "No reply in progress in this thread.",
+    "agentSwitched": "🐾 {{agent}} will answer your next message.\nModel: {{model}}\nReasoning: {{effort}}",
+    "agentNotFound": "I cannot find an agent named “{{handle}}” in this workspace. Use /agent with a valid handle.",
+    "status": "📍 {{agent}} · {{state}}\nModel: {{model}}\nReasoning: {{effort}}",
+    "state": {
+      "idle": "ready",
+      "running": "responding",
+      "waiting": "waiting for your answer"
+    },
+    "unknownCommand": "Unknown command. Send /help to see the available commands.",
+    "descriptions": {
+      "new": "New conversation",
+      "stop": "Stop the current reply",
+      "agent": "Switch agent",
+      "agentHandle": "Agent handle",
+      "status": "Show agent, model and activity",
+      "help": "Show available commands",
+      "limits": "View provider limits",
+      "sessions": "List sessions",
+      "resume": "Resume a session"
+    },
+    "unavailable": "unavailable",
+    "agentUsage": "/agent <handle>",
+    "account": "📊 {{name}}",
+    "privateLimits": "Send /limits privately to see your quotas.",
+    "noProviders": "No model providers available.",
+    "used": "{{period}} · {{percent}}% used",
+    "noQuota": "Quota unavailable",
+    "period": {
+      "fiveHours": "5 hours",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "total": "Total",
+      "cap": "Cap"
+    },
+    "left": "{{amount}} left",
+    "sessionNumber": "Session number",
+    "sessionList": "🗂 Sessions · ✅ active\nSend /resume 2 to resume session 2.",
+    "sessionMissing": "Session not found. Send /sessions, then /resume followed by the number.",
+    "resumed": "↩️ Session {{number}} · {{title}}",
+    "effort": {
+      "default": "default",
+      "auto": "automatic",
+      "low": "low",
+      "medium": "medium",
+      "high": "high",
+      "xhigh": "very high"
+    }
+  },
+  "approval": {
+    "prompt": "The agent asks for your approval:\n{{summary}}",
+    "allow": "Allow",
+    "deny": "Deny",
+    "replyHint": "Reply “yes” to allow or “no” to deny.",
+    "decidedAllow": "Allowed.",
+    "decidedDeny": "Denied.",
+    "nonePending": "No approval request is waiting for an answer."
+  },
+  "links": {
+    "artifactCreated": "{{title}} — open in felis: {{url}}",
+    "handoverRedirect": "Taking over the computer is not available from this messaging app: open the conversation in felis to do it on the agent's computer: {{url}}",
+    "vaultRedirect": "Unlocking the vault is not available from this messaging app: open felis to unlock it: {{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "You are replying on the external messaging platform {{network}} through the connection “{{connectionName}}” (origin: {{origin}}, workspace: {{workspaceId}}). The human does not see felis's interface: generative UI, computer handover and vault unlocking are unavailable here. Ask your questions in plain text and wait for their answer. You can create artifacts normally and share direct felis links; do not promise buttons or interfaces this platform does not have."
+  },
+  "tools": {
+    "bash": "🔧 Running a command…",
+    "readFile": "🔧 Reading a file…",
+    "writeFile": "🔧 Writing a file…",
+    "editFile": "🔧 Editing a file…",
+    "python": "🔧 Running Python…",
+    "lsp": "🔧 Analysing code…",
+    "delegate": "🔧 Waiting for its sub-agent…",
+    "skill": "🔧 Reading a skill…",
+    "findTools": "🔧 Searching for a tool…",
+    "proposeMcp": "🔧 Preparing an access…",
+    "webSearch": "🔧 Searching the web…",
+    "webFetch": "🔧 Reading a web page…",
+    "memory": "🔧 Using its memory…",
+    "searchLibrary": "🔧 Searching the library…",
+    "showUi": "🔧 Polishing an interface…",
+    "showHtml": "🔧 Building a page…",
+    "askUser": "🔧 Preparing a question…",
+    "askChoices": "🔧 Preparing a question…",
+    "proposeProfile": "🔧 Preparing a proposal…",
+    "screen": "🔧 Using its screen…",
+    "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} is online. You can continue chatting.",
+    "offline": "🌙 {{name}} is going offline. I’ll let you know when I’m back."
+  },
+  "files": {
+    "description": "Send a file or image to this conversation: from your computer (path), from a public URL (url), or generated text (content + name).",
+    "descriptionNoComputer": "Send a file or image to this conversation: from a public URL (url), or generated text (content + name).",
+    "summary": "Send {{path}} to this conversation",
+    "sent": "File sent · {{name}}",
+    "unavailable": "Unable to send. Check the connection and file.",
+    "tooLarge": "File exceeds 20 MiB. Reduce its size."
+  }
+}

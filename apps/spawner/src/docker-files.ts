@@ -78,7 +78,7 @@ export async function execIn(
 /** Reads at most `maxBytes` of a file; a missing or unreadable file is an error. */
 export async function readFileIn(
   context: FilesContext,
-  input: { path: string; maxBytes: number },
+  input: { path: string; maxBytes: number; encoding?: "base64" | undefined },
 ): Promise<SpawnerResult<"file.read">> {
   const outcome = await runCommand(context.docker, {
     container: context.container,
@@ -96,7 +96,9 @@ export async function readFileIn(
   const truncated =
     outcome.stdout.bytes.length > input.maxBytes || outcome.stdout.truncated;
   return {
-    content: outcome.stdout.bytes.subarray(0, input.maxBytes).toString("utf8"),
+    content: outcome.stdout.bytes
+      .subarray(0, input.maxBytes)
+      .toString(input.encoding ?? "utf8"),
     truncated,
   };
 }

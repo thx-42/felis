@@ -463,7 +463,8 @@
       "dm": "Private Nachrichten"
     },
     "current": "offen",
-    "more": "Aktionen der Unterhaltung"
+    "more": "Aktionen der Unterhaltung",
+    "origin": "Von {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "Neuer Agent: {{name}}",

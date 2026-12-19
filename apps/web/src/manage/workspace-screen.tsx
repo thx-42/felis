@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useMe } from "../onboarding/queries.ts";
 import { ComputersPage } from "../settings/computers-page.tsx";
+import { GatewayPage } from "../settings/gateway/gateway-page.tsx";
 import { McpPage } from "../settings/mcp/mcp-page.tsx";
 import { providerTabs } from "../settings/provider-tabs.ts";
 import { ProvidersPage } from "../settings/providers-page.tsx";
@@ -161,6 +162,11 @@ function Page({
   }
   if (section === "computers") {
     return <ComputersPage workspaceId={workspace.id} onBack={onBack} />;
+  }
+  if (section === "gateway") {
+    return (
+      <GatewayPage workspaceId={workspace.id} people={people} onBack={onBack} />
+    );
   }
   if (section === "providers") {
     return (

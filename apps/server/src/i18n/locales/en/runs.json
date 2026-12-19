@@ -391,6 +391,7 @@
     "memoryConfidence": "For inferred: sure, likely or guess.",
     "memoryDays": "For temporary: in how many days it expires.",
     "memoryPinned": "Always load this memory.",
+    "memoryPlatformOnly": "True when this rule or preference only applies on the current platform (e.g. formatting on Discord or Telegram). False or omit for general facts.",
     "searchLibrary": "Searches the library, the workspace's second brain (linked Markdown notes). Empty query: lists every note.",
     "libraryQuery": "Words to search; empty to list everything.",
     "readNote": "Reads a note and its backlinks.",
@@ -589,6 +590,8 @@
       "guess": "deduced, guess"
     },
     "until": "until {{date}}",
+    "platformOnly": "{{platform}} only",
+    "fromPlatform": "from {{platform}}",
     "private": "Private conversation with your human: you are their personal agent, outside any workspace. Whatever you remember here is yours (own scope) and follows you everywhere; library tools read and write your own personal library (independent of workspaces). Workspace shared memory is not available here.",
     "scope": "Scope: own for your mission and how you work; person for preferences and facts specific to the person speaking to you; shared only for a lasting fact about a human that all agents need (first name, confirmed home city, allergy).",
     "person": "What you know of the person speaking to you (only they get it in your answers):",

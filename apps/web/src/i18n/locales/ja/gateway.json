@@ -1,0 +1,330 @@
+{
+  "title": "ゲートウェイ",
+  "subtitle": "メッセージアプリからエージェントと話せます。やり取りはすべて felis にも表示されます。",
+  "back": "戻る",
+  "beta": "ベータ",
+  "notify": {
+    "title": "エージェントからの通知場所",
+    "hint": "リマインダー、あなたが必要なゴール、エージェントが自分で見つけたこと。",
+    "felisOnly": "felis のみ",
+    "ariaLabel": "通知先"
+  },
+  "sections": {
+    "connections": "接続",
+    "addConnection": "接続を追加",
+    "addConnectionHint": "メッセージアプリごとに複数可能：エージェントごとに1つのボット、チームごとに1つのサーバー。",
+    "connectedCount_one": "{{count}} 件接続済み",
+    "connectedCount_many": "{{count}} 件接続済み",
+    "connectedCount_other": "{{count}} 件接続済み"
+  },
+  "status": {
+    "connected": "接続済み",
+    "connecting": "接続中…",
+    "disconnected": "切断",
+    "error": "障害発生",
+    "beta_pending": "Meta の対応待ち",
+    "downMember": "障害発生、{{name}} に連絡済み",
+    "linkedAs": "連携済み：{{label}}",
+    "notLinked": "未連携",
+    "conversations_one": "{{count}} 件の会話",
+    "conversations_many": "{{count}} 件の会話",
+    "conversations_other": "{{count}} 件の会話",
+    "reconnect": "再接続",
+    "linkAccount": "連携"
+  },
+  "memberWhatsAppAgent": {
+    "title": "WhatsApp にエージェントを",
+    "hint": "WhatsApp はエージェントをテスト中です。設定で作成すると felis が応答させます。あなた専用。",
+    "add": "追加"
+  },
+  "networks": {
+    "telegram": {
+      "name": "Telegram",
+      "hint": "ボットを2分で",
+      "caps": {
+        "cap1": "音声メッセージを文字起こし",
+        "cap2": "写真とファイルを双方向で",
+        "cap3": "承認リクエストの下にボタン"
+      },
+      "need": {
+        "need1": "Telegram アカウント",
+        "need2": "2分"
+      }
+    },
+    "discord": {
+      "name": "Discord",
+      "hint": "サーバー上のボット",
+      "caps": {
+        "cap1": "ダイレクトメッセージとチャンネル",
+        "cap2": "スレッド：1スレッドが1会話",
+        "cap3": "承認リクエストの下にボタン"
+      },
+      "need": {
+        "need1": "ボットを追加できる Discord サーバー",
+        "need2": "5分"
+      }
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "hint": "電話番号1つ",
+      "caps": {
+        "cap1": "音声メッセージを文字起こし",
+        "cap2": "写真とファイルを双方向で",
+        "cap3": "承認リクエスト：「はい」か「いいえ」で回答"
+      },
+      "need": {
+        "need1": "WhatsApp の入った番号と、手元のスマートフォン",
+        "need2": "できればあなたの番号とは別の番号"
+      }
+    },
+    "imessage": {
+      "name": "iMessage",
+      "hint": "felis アプリのある Mac",
+      "caps": {
+        "cap1": "写真とファイルを双方向で",
+        "cap2": "Mac は電源を入れたままにする必要があります",
+        "cap3": "承認リクエスト：「はい」か「いいえ」で回答"
+      },
+      "need": {
+        "need1": "felis アプリを入れた Mac（常時起動）",
+        "need2": "Messages に Apple ID でサインイン（できれば専用のもの）"
+      }
+    },
+    "matrix": {
+      "name": "Matrix",
+      "hint": "あなたのサーバー上のアカウント",
+      "caps": {
+        "cap1": "エンドツーエンド暗号化ルーム",
+        "cap2": "スレッド",
+        "cap3": "承認リクエストの下にボタン"
+      },
+      "need": {
+        "need1": "エージェント用の Matrix アカウント",
+        "need2": "サーバーのアドレス"
+      }
+    },
+    "slack": {
+      "name": "Slack",
+      "hint": "Slack ワークスペース内のアプリ",
+      "caps": {
+        "cap1": "ダイレクトメッセージとチャンネル",
+        "cap2": "スレッド：1スレッドが1会話",
+        "cap3": "承認リクエストの下にボタン"
+      },
+      "need": {
+        "need1": "Slack ワークスペースにアプリを追加する権限",
+        "need2": "felis をインターネットから到達可能にする必要はありません"
+      }
+    }
+  },
+  "detail": {
+    "active": "有効",
+    "pauseTitle": "一時停止",
+    "downTitle": "接続が中断されました",
+    "downHint": "この間のメッセージは失われます。番号を再接続して再開してください。",
+    "agentLabel": "応答するエージェント",
+    "agentHint": "felis と同じように、いつでも別のエージェントに頼めます。",
+    "principalSuffix": "（メインエージェント）",
+    "groupsLabel": "グループでの動作",
+    "groups": {
+      "mention": "メンションされたとき",
+      "all": "すべてのメッセージ",
+      "never": "しない"
+    },
+    "announceStartTitle": "起動時のメッセージ",
+    "announceStartHint": "接続の開始時に連携済みのメンバーに個別に通知します。",
+    "announceStopTitle": "停止時のメッセージ",
+    "announceStopHint": "接続の停止前に連携済みのメンバーに個別に通知します。",
+    "toolNoticesTitle": "ツール使用中のメッセージ",
+    "toolNoticesHint": "エージェントがツールを使い始めたときに短いメッセージを送ります（例：「ウェブを検索中…」）。",
+    "streamingTitle": "回答をリアルタイムで書く",
+    "streamingHint": "Telegram では回答をまとめて送るのではなく、書かれた分から順に表示します。",
+    "whoCanTalk": "話せる相手",
+    "linkMyAccount": "自分のアカウントを連携",
+    "notLinkedYet": "未連携",
+    "unlink": "{{name}} を解除",
+    "whoHint": "各自が felis から自分のアカウントを連携します。知らない人には応答しません。",
+    "youSuffix": "（あなた）",
+    "whatsappAgentNoteTitle": "WhatsApp エージェント（ベータ）",
+    "whatsappAgentNote": "{{owner}} だけがその WhatsApp で話せます。グループは不可で、このスレッドはエンドツーエンド暗号化されていないため Meta が読めます。",
+    "fromNetwork": "{{network}} から",
+    "yesTools": "すべてのツール、メモリ、コンピューター",
+    "yesToolsHint": "felis と同じ権限",
+    "yesArtifacts": "アーティファクト",
+    "yesArtifactsHint": "作成して felis で開くリンクを送ります",
+    "noInteractive": "対話型インターフェース",
+    "noInteractiveHint": "フォームや選択肢はテキストの質問になります",
+    "noHandover": "コンピューターの引き継ぎ",
+    "noHandoverHint": "リンクから felis でエージェントのコンピューターを開けます",
+    "noDesign": "デザインキャンバス",
+    "noDesignHint": "エージェントがデザインを作成し、felis へのリンクを送ります",
+    "noVault": "金庫",
+    "noVaultHint": "解除は常に felis で行います",
+    "commandsTitle": "コマンド",
+    "cmdNew": "新しい会話",
+    "cmdStop": "応答を停止",
+    "cmdAgent": "エージェントを変更",
+    "cmdStatus": "現在の動作",
+    "accountLabel": "アカウント",
+    "tokenLabel": "トークン",
+    "inVault": "金庫内",
+    "replace": "置き換え",
+    "sinceLabel": "開始日",
+    "delete": "削除",
+    "deleteConfirm": "{{name}} の接続を削除しますか？",
+    "save": "保存",
+    "saved": "保存済み"
+  },
+  "wizard": {
+    "newTitle": "新しい接続",
+    "reconnectTitle": "再接続",
+    "youNeed": "必要なもの",
+    "connectionLabel": "接続",
+    "agentLabel": "応答するエージェント",
+    "back": "戻る",
+    "cancel": "キャンセル",
+    "continue": "続ける",
+    "sentCode": "コードを送信しました",
+    "connect": "接続",
+    "done": "完了",
+    "reconnectDone": "できました",
+    "connectedDone": "{{network}} に接続しました。{{agent}} がさっそく返信します。",
+    "reconnectedDone": "{{name}} を再接続しました。",
+    "whatsappAgentDone": "{{agent}} があなたの WhatsApp にいます。メッセージを送ると返信します。",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "vaultNote": "金庫に {{name}} として保存されています。エージェントには決して表示されません。",
+    "vaultNoteGeneric": "金庫に保存されています。エージェントには決して表示されません。"
+  },
+  "steps": {
+    "telegram": {
+      "createTitle": "ボットを作成",
+      "createBody": "Telegram で @BotFather を開き、/newbot を送って名前を選びます。トークンがもらえます。",
+      "openBotFather": "@BotFather を開く",
+      "tokenTitle": "トークンを貼り付け",
+      "tokenLabel": "ボットのトークン",
+      "tokenPlaceholder": "123456789:AA…"
+    },
+    "discord": {
+      "createTitle": "アプリケーションを作成",
+      "createBody": "Discord デベロッパーポータルでアプリケーションを作成し、Bot を開いて Message Content Intent を有効にします。",
+      "openPortal": "ポータルを開く",
+      "tokenTitle": "トークンを貼り付け",
+      "tokenLabel": "ボットのトークン",
+      "tokenPlaceholder": "MTE…",
+      "inviteTitle": "サーバーに招待",
+      "inviteBody": "リンクは必要な権限だけを求めます：メッセージの読み書き、スレッド作成、ファイル添付。",
+      "inviteButton": "ボットを招待"
+    },
+    "whatsapp": {
+      "methodTitle": "方法",
+      "methodAria": "接続方法",
+      "methods": {
+        "phone": "番号で接続",
+        "agent": "WhatsApp エージェント · ベータ",
+        "qr": "QR コード",
+        "cloud": "WhatsApp Business"
+      },
+      "phoneLabel": "電話番号",
+      "phoneHint": "エージェントが使う番号。Meta アカウントも公開アドレスも不要です。",
+      "phoneWarn": "自動返信する番号は WhatsApp にブロックされることがあります。専用の番号を使ってください。",
+      "qrIntro": "次のステップでスマートフォンを使って QR コードを読み取ります。",
+      "cloudIntro": "Meta アカウント経由の公式な方法です。felis がインターネットから到達可能である必要があります。",
+      "agentIntro": "WhatsApp はエージェントをテスト中です。エージェントは名前と写真付きの会話としてあなたの WhatsApp に表示されます。公式で、専用番号もブロックのリスクもありません。",
+      "agentLimitSolo": "あなただけが話せます。グループでは使えません。",
+      "agentLimitE2ee": "このスレッドはエンドツーエンド暗号化されていません：Meta が読めます。",
+      "agentLimitMax": "WhatsApp アカウントごとに最大5エージェント。",
+      "agentCreateTitle": "WhatsApp でエージェントを作成",
+      "agentCopyPhoto": "その写真",
+      "agentStep1": "WhatsApp で設定、次にエージェント。",
+      "agentStep2": "エージェントを作成：名前を {{agent}} にして写真を設定します。",
+      "agentStep3": "その会話で API キーを表示 を選び、コピーします。",
+      "agentNotVisible": "「エージェント」が見つかりませんか？ベータがまだアカウントに届いていません：別の方法を選んでください。",
+      "agentKeyTitle": "キーを貼り付け",
+      "agentKeyLabel": "エージェントの API キー",
+      "agentKeyPlaceholder": "WhatsApp からコピーしたキーを貼り付け",
+      "codeStepTitle": "このコードを WhatsApp に入力",
+      "codeStep1": "この番号のスマートフォンで WhatsApp を開くと、felis を接続する通知が表示されます。",
+      "codeStep2": "表示されない場合：設定、リンク済みの端末、端末をリンク、次に電話番号でリンク。",
+      "codeStep3": "このコードを入力します。",
+      "waitingWhatsApp": "WhatsApp からの応答を待っています",
+      "valid3Min": "有効期限3分",
+      "qrStepTitle": "QR コードを読み取る",
+      "qrStep1": "スマートフォンで WhatsApp を開きます。",
+      "qrStep2": "設定、次にリンク済みの端末。",
+      "qrStep3": "端末をリンク を選び、このコードにカメラを向けます。",
+      "cloudStepTitle": "Business アカウントを連携",
+      "cloudPhoneIdLabel": "電話番号 ID",
+      "cloudTokenLabel": "アクセストークン",
+      "cloudAppSecretLabel": "アプリシークレット",
+      "cloudVerifyTokenLabel": "Webhook 検証トークン",
+      "cloudWebhookLabel": "Meta に伝えるアドレス",
+      "cloudWebhookHint": "felis の Webhook アドレス：{{url}}"
+    },
+    "imessage": {
+      "methodTitle": "方法",
+      "methodAria": "接続方法",
+      "methods": {
+        "mac": "Mac を使う",
+        "photon": "Photon を使う"
+      },
+      "photonTitle": "Photon プロジェクトを連携",
+      "photonIntro": "ホスティングサービスなので Mac は不要です。相手がまず Photon が提供する番号にメッセージを送る必要があります。共有回線では 1 対 1 の会話のみです。",
+      "photonProjectIdLabel": "プロジェクト ID",
+      "photonProjectSecretLabel": "プロジェクトのシークレット",
+      "photonPortal": "プロジェクト ID とシークレットは app.photon.codes にあります。",
+      "photonOpen": "app.photon.codes を開く",
+      "macTitle": "Mac を選択",
+      "macEmpty": "連携された Mac はまだありません。Mac で felis アプリを開き、このインスタンスに連携してください。",
+      "macOnline": "オンライン",
+      "macOffline": "オフライン",
+      "authTitle": "この Mac で felis を許可",
+      "messagesConnected": "Messages にサインイン済み",
+      "fullDiskAccess": "メッセージを読むためのフルディスクアクセス",
+      "openSettings": "設定を開く",
+      "automationMessages": "返信するための Messages の制御",
+      "macNote": "Mac アプリが画面共有と同じように案内します。すべてこの Mac 内に残ります。"
+    },
+    "matrix": {
+      "accountTitle": "エージェントのアカウント",
+      "serverLabel": "サーバー",
+      "userLabel": "ユーザー名",
+      "passwordLabel": "パスワード",
+      "e2eeTitle": "暗号化",
+      "e2eeLabel": "エンドツーエンド暗号化",
+      "e2eeHint": "felis がエージェントの鍵を保管します。セッションの確認は一度だけです。"
+    },
+    "slack": {
+      "createTitle": "アプリを作成",
+      "createBody": "felis がすべて用意します：「マニフェストから」アプリを作成し、これを貼り付けます。",
+      "copyManifest": "マニフェストをコピー",
+      "openSlack": "Slack を開く",
+      "tokensTitle": "2つのトークンを貼り付け",
+      "botTokenLabel": "ボットのトークン",
+      "appTokenLabel": "アプリのトークン",
+      "commands": {
+        "new": "新しい会話",
+        "stop": "進行中の応答を停止",
+        "agent": "エージェントを変更",
+        "status": "エージェントの実行状況",
+        "help": "利用できるコマンドを表示",
+        "limits": "プロバイダーの上限を表示",
+        "sessions": "セッション一覧",
+        "resume": "セッションを再開"
+      }
+    }
+  },
+  "pairing": {
+    "title": "アカウントを {{label}} に連携",
+    "prompt": "あなたのアカウントから、{{who}} にこのコードをダイレクトメッセージで送ってください：",
+    "waiting": "メッセージを待っています",
+    "valid10Min": "有効期限10分",
+    "done": "できました。{{agent}} が {{network}} であなたを認識しました。",
+    "fallbackBot": "ボット",
+    "fallbackNumber": "この番号"
+  },
+  "errors": {
+    "imessageDiskAccess": "felis はこの Mac のメッセージを読み取れません",
+    "imessageDiskAccessHint": "リンクした Mac で「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」を開き、felis をオンにしてからアプリを再起動してください。その間に届いたメッセージは後で届きます。"
+  }
+}

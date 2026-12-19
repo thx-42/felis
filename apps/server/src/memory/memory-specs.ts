@@ -28,6 +28,10 @@ export const memorySpecs = perLocale((locale: Locale) => {
       .describe(say("runs:tools.memoryConfidence")),
     expiresInDays: days.optional().describe(say("runs:tools.memoryDays")),
     pinned: z.boolean().optional().describe(say("runs:tools.memoryPinned")),
+    platformOnly: z
+      .boolean()
+      .optional()
+      .describe(say("runs:tools.memoryPlatformOnly")),
   };
   return {
     remember: {
@@ -47,6 +51,7 @@ export const memorySpecs = perLocale((locale: Locale) => {
         confidence: fields.confidence,
         expiresInDays: fields.expiresInDays,
         pinned: fields.pinned,
+        platformOnly: fields.platformOnly,
       }),
     },
     forget_memory: {

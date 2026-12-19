@@ -13,6 +13,7 @@ import { openDatabase } from "./db/database.ts";
 import { nightlyDevtools } from "./devtools/nightly.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
+import { createGatewayHooks, startGateway } from "./gateway/start.ts";
 import { translate } from "./i18n/i18n.ts";
 import { assertAddressFree } from "./instance/address.ts";
 import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
@@ -59,7 +60,6 @@ const logger = createLogger({ registry });
 try {
   const env = parseEnv(process.env);
   const { listen, dataDir, origin, trustProxy, vaultKey, webDir } = env;
-  const { mcpRegistryUrl } = env;
   // Before the database and the schedulers: a second instance must not touch them.
   await assertAddressFree(listen);
   await resetIfAsked(dataDir, logger);
@@ -102,15 +102,9 @@ try {
   const projectAgents =
     spawner && createProjectAgents({ db, links: spawner.links, gitAccess });
   // Each installed SSH machine keeps a reverse tunnel to this server's HTTP port.
-  const tunnels =
-    spawner === undefined
-      ? undefined
-      : createMachineTunnels({
-          db,
-          vault,
-          serverPort: listen.port,
-          logger,
-        });
+  const tunnels = spawner
+    ? createMachineTunnels({ db, vault, serverPort: listen.port, logger })
+    : undefined;
   const machineInstall =
     spawner === undefined || tunnels === undefined
       ? undefined
@@ -143,9 +137,11 @@ try {
       ),
     },
   });
+  const hooks = createGatewayHooks(logger);
   const notices = createAgentNotices({
     db,
     pusher: createPusher({ db, vapid, logger }),
+    onNotice: hooks.onNotice,
   });
   const { hold, updates } = prepareUpdates({
     db,
@@ -161,7 +157,9 @@ try {
     devtools: devtools.recorder,
     held: hold.held,
     namesSessions: true,
-    onTurn: notices.onTurn,
+    onTurn: hooks.onTurn(notices),
+    onProgress: hooks.onProgress(),
+    sendGatewayFile: hooks.sendFile,
     onRunEnded: (agentMemberId) => {
       spawner?.computers.turnEnded(agentMemberId);
       projectAgents?.turnEnded(agentMemberId);
@@ -178,22 +176,16 @@ try {
     codex,
     dataDir,
   });
+  const services = { db, vault, codex, logger, dataDir, runs };
+  const started = startGateway({ ...services, origin });
+  hooks.attach(started);
   hold.onRelease(() => runs.goals.pump());
   const workflows = createWorkflowService({
-    db,
-    vault,
+    ...services,
     registry,
     modelFactory: apiKeyModel,
-    dataDir,
-    codex,
     computers: spawner?.computers.access,
-    runs,
-    logger,
     onPosted: notices.spoke,
-  });
-  stopOnSignals(() => {
-    workflows.shutdown();
-    close();
   });
   const wakes = createWakes({
     db,
@@ -221,14 +213,17 @@ try {
   await sweepTemporary(db, runs);
   runs.recover();
   workflows.recover();
-  if (mcpRegistryUrl) {
-    startRegistrySync(db, { baseUrl: mcpRegistryUrl, logger });
+  if (env.mcpRegistryUrl) {
+    startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
   watchAbandoned(db, runs, logger);
   if (!setup.isInstalled()) {
     await announceSetup(db, origin, env.setupTokenFile, logger);
   }
   updates.start();
+  void started.start().catch((error) => {
+    logger.warn({ err: error }, "Gateway startup failed");
+  });
   if (tunnels) startMachineTunnels(tunnels, db);
   const server = serve(
     {
@@ -259,6 +254,7 @@ try {
           artifactKey,
           preview: spawner?.preview,
           updates,
+          gateway: started.gateway,
           reset: nightlyReset(env, { db, logger, links: spawner?.links }),
           devtools: devtools.api,
         },
@@ -281,6 +277,7 @@ try {
       () => tunnels?.stop(),
       () => codex.stopAll(),
       () => mcp.close(),
+      () => started.stop(),
     ],
     close,
     logger,

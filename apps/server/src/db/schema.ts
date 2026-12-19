@@ -41,7 +41,6 @@ export const handle = sqliteTable(
     ),
   ],
 );
-
 export const workspace = sqliteTable("workspace", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -59,7 +58,6 @@ export const workspace = sqliteTable("workspace", {
     .references(() => user.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 });
-
 export const agent = sqliteTable(
   "agent",
   {
@@ -93,7 +91,6 @@ export const agent = sqliteTable(
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
-
 export const member = sqliteTable(
   "member",
   {
@@ -118,7 +115,6 @@ export const member = sqliteTable(
     uniqueIndex("member_workspace_agent_unique").on(t.workspaceId, t.agentId),
   ],
 );
-
 export const thread = sqliteTable(
   "thread",
   {
@@ -284,6 +280,7 @@ export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export * from "./computer-schema.ts";
 export * from "./devtools-schema.ts";
+export * from "./gateway-schema.ts";
 export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";

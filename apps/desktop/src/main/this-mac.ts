@@ -14,6 +14,7 @@ import { ChosenFolders } from "./chosen-folders.ts";
 import { hostReplyTo } from "./host/host-requests.ts";
 import type { HostScreen } from "./host/host-screen.ts";
 import type { PermissionGuide } from "./host/permission-guide.ts";
+import { ImessageSupervisor } from "./imessage-supervisor.ts";
 import { opensAtLogin, setOpenAtLogin } from "./login.ts";
 import {
   LinkError,
@@ -36,6 +37,8 @@ export class ThisMacController {
   readonly #page: WebContents;
   readonly #signed: () => Signed | undefined;
   readonly #node: NodeService;
+  /** iMessage through this Mac's Messages app (D-257), only on macOS. */
+  readonly #imessage = new ImessageSupervisor();
   readonly #screen: HostScreen;
   readonly #guide: PermissionGuide;
   #localOrigin: string | undefined;
@@ -66,12 +69,13 @@ export class ThisMacController {
    */
   async open(origin: string, linkItself = false): Promise<void> {
     this.#node.stop();
+    this.#imessage.stop();
     this.#localOrigin = linkItself ? origin : undefined;
     const dir = this.#dir(origin);
     this.#folders = new ChosenFolders(macFiles(dir).folders);
     const link = await loadLink(dir);
     this.#machineId = link?.machineId ?? null;
-    if (link !== undefined) this.#node.start(origin, dir);
+    if (link !== undefined) this.#startServices(origin, dir);
     else if (linkItself) await this.#link();
   }
 
@@ -80,9 +84,15 @@ export class ThisMacController {
     return (await this.#folders?.list())?.length ?? 0;
   }
 
+  #startServices(origin: string, dir: string): void {
+    this.#node.start(origin, dir);
+    if (process.platform === "darwin") this.#imessage.start(origin, dir);
+  }
+
   close(): void {
     this.#guide.close();
     this.#node.stop();
+    this.#imessage.stop();
     this.#folders = undefined;
     this.#machineId = null;
   }
@@ -149,7 +159,7 @@ export class ThisMacController {
       computerName: computerName(),
     });
     this.#machineId = link.machineId;
-    this.#node.start(signed.origin, dir);
+    this.#startServices(signed.origin, dir);
     return this.#changed();
   }
 

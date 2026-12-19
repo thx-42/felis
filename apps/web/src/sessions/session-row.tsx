@@ -1,13 +1,37 @@
-import type { Session } from "@felis/shared";
+import type {
+  Session,
+  SessionOrigin as SessionOriginInfo,
+} from "@felis/shared";
 import { Command } from "cmdk";
 import { useTranslation } from "react-i18next";
 import type { RoomDialogRequest } from "../app-views/room-dialog.tsx";
+import { NetworkBadge } from "../settings/gateway/network-badge.tsx";
 import { whenSaid } from "./session-list.tsx";
 
 const actions = {
   rename: "M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4",
   delete: "M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12",
 };
+
+/** Where a conversation came from: its network's icon and connection name. */
+export function SessionOrigin({ origin }: { origin: SessionOriginInfo }) {
+  const { t } = useTranslation(["chat", "gateway"]);
+  const label = t("sessions.origin", {
+    network: t(`gateway:networks.${origin.network}.name`),
+    name: origin.connectionName,
+  });
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className="flex flex-none items-center gap-1 text-xs text-ink-3"
+    >
+      <NetworkBadge network={origin.network} size={16} />
+      <span aria-hidden="true">{origin.connectionName}</span>
+    </span>
+  );
+}
 
 /** One session of the window: its name, what it came to, and its two actions. */
 export function SessionRow({
@@ -38,6 +62,7 @@ export function SessionRow({
           <span className="truncate text-sm font-semibold text-ink">
             {session.title}
           </span>
+          {session.origin ? <SessionOrigin origin={session.origin} /> : null}
           {current ? (
             <span className="chip flex-none">{t("sessions.current")}</span>
           ) : null}

@@ -30,6 +30,7 @@ import { appendEvent, reportActivity, runText } from "./journal.ts";
 import { type McpRunTool, offeredTools } from "./mcp-catalog.ts";
 import { type ModelFactory, type ModelTimeout, modelTimeout } from "./model.ts";
 import type { Peers, RunNotices } from "./peers.ts";
+import { emitProgress, type OnRunProgress } from "./progress.ts";
 import type { ProjectAgents } from "./project-actions.ts";
 import { runFileOf } from "./responder.ts";
 import { callModel, collect } from "./step-stream.ts";
@@ -49,6 +50,9 @@ export type Job = {
 };
 
 export type ExecuteDeps = {
+  sendGatewayFile?:
+    | import("../gateway/types.ts").GatewayService["sendFile"]
+    | undefined;
   db: Database;
   computers?: ComputerAccess | undefined;
   projects?: ProjectAgents | undefined;
@@ -62,6 +66,8 @@ export type ExecuteDeps = {
   codex?: CodexPool | undefined;
   wakeups: Wakeups;
   notify(workspaceId: string): void;
+  /** Follows an answering agent's text and tool activity (Gateway). */
+  onProgress?: OnRunProgress | undefined;
   peers?: Peers | undefined;
   notices?: RunNotices | undefined;
   goals?: GoalEngine | undefined;
@@ -149,14 +155,16 @@ export function createTextWriter(deps: ExecuteDeps, job: Job, prior = "") {
   const trailing = prior.endsWith("\n\n") ? 2 : prior.endsWith("\n") ? 1 : 0;
   function flush(): void {
     if (!pending) return;
+    const delta = pending;
     appendEvent(deps.db, job.workspaceId, "run.text", {
       runId: job.runId,
       threadId: job.threadId,
-      delta: pending,
+      delta,
     });
     pending = "";
     writtenAt = Date.now();
     deps.notify(job.workspaceId);
+    emitProgress(deps, job, { type: "run.text", delta });
   }
   return {
     push(delta: string): void {

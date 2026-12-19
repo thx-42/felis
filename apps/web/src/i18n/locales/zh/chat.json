@@ -463,7 +463,8 @@
       "dm": "私信"
     },
     "current": "当前",
-    "more": "对话操作"
+    "more": "对话操作",
+    "origin": "来自 {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "新智能体：{{name}}",

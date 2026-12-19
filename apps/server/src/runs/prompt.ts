@@ -20,6 +20,7 @@ import {
   workspace,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { gatewayOfThread, gatewayPromptOf } from "../gateway/thread-context.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import type { JoinedImage } from "./images.ts";
@@ -38,7 +39,7 @@ export function threadContext(db: Database, threadId: string) {
   if (!row) throw new AppError("NOT_FOUND", "chat:errors.threadNotFound");
   /** The artifact whose own conversation this is (D-245). */
   const about = artifactOfThread(db, threadId);
-  return { ...row, about };
+  return { ...row, about, gateway: gatewayOfThread(db, threadId) };
 }
 
 export function memberHandles(db: Database, workspaceId: string) {
@@ -107,7 +108,8 @@ export function instructions(
     translate(locale, "runs:prompt.handles"),
     translate(locale, "runs:prompt.contextBlock"),
     translate(locale, "runs:prompt.narration"),
-    toolGuide(file, locale),
+    gatewayPromptOf(context.gateway, locale, space.id),
+    !context.gateway && toolGuide(file, locale),
     skillCatalog(skills, locale),
     note,
   ]

@@ -49,6 +49,7 @@
     "chat": "我的猫",
     "providers": "提供商",
     "sensors": "传感器",
+    "gateway": "Gateway",
     "mcp": "工具（MCP）",
     "machines": "服务器与机器",
     "mac": "这台设备",

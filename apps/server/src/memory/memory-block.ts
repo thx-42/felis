@@ -83,6 +83,15 @@ export function line(row: MemoryRow, locale: Locale): string {
           date: row.expiresAt.toISOString().slice(0, 10),
         })
       : "",
+    row.platform && row.platformOnly
+      ? translate(locale, "runs:memory.platformOnly", {
+          platform: row.platform,
+        })
+      : row.platform && row.platform !== "felis"
+        ? translate(locale, "runs:memory.fromPlatform", {
+            platform: row.platform,
+          })
+        : "",
   ].filter(Boolean);
   const safe = row.text.replaceAll("<", "‹").replaceAll(">", "›");
   return `- [${row.id}] (${marks.join(", ")}) ${safe}`;
