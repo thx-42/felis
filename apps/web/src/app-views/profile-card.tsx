@@ -73,7 +73,10 @@ type ContentProps = {
   onClose: () => void;
 };
 
-/** Name with its tag, role and handle beside the avatar, as on Discord. */
+/**
+ * Whose agent it is, then the name with its tag, role and handle beside the
+ * avatar.
+ */
 function Identity({
   member,
   status,
@@ -87,6 +90,7 @@ function Identity({
   const isAgent = member.kind === "agent";
   return (
     <div className="flex min-w-0 flex-1 flex-col items-center gap-1 md:items-start md:pt-3">
+      <OwnerLine member={member} owner={owner} onOwner={onOwner} />
       <h2 className="h2 flex items-center gap-2 text-xl">
         {member.displayName}
         <Badge variant={isAgent ? "agent" : "human"} size="tag">
@@ -104,7 +108,6 @@ function Identity({
         <span className="mono">@{member.handle}</span>
         {isAgent && workspaceName !== undefined ? ` · ${workspaceName}` : null}
       </p>
-      <OwnerLine member={member} owner={owner} onOwner={onOwner} />
       {status === undefined ? null : (
         <p className="t2 flex items-center gap-2 text-sm">
           <span aria-hidden="true" className={cn("dot", dotClass[status])} />

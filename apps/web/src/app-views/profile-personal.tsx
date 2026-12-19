@@ -4,7 +4,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { MemberMention } from "../avatar/member-mention.tsx";
 import { useSidebar } from "./queries.ts";
 
-/** Whose agent it is, under its handle: their mention opens their profile. */
+/** Whose agent it is, above its name: their mention opens their profile. */
 export function OwnerLine({
   member,
   owner,
