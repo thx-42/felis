@@ -62,7 +62,10 @@ export function AppShell({
         )}
       </div>
       {tabBar === undefined ? null : (
-        <div className="fixed inset-x-3 bottom-[var(--dock-bottom)] z-10 mx-auto max-w-[390px] md:hidden">
+        <div
+          data-dock
+          className="fixed inset-x-3 bottom-[var(--dock-bottom)] z-10 mx-auto max-w-[390px] md:hidden"
+        >
           {tabBar}
         </div>
       )}

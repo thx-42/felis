@@ -106,6 +106,31 @@ body {
   }
 }
 
+/* While the on-screen keyboard is up, the dock would sit over the content. */
+@media (pointer: coarse) {
+  :root:has(
+    :is(
+        textarea,
+        [contenteditable="true"],
+        input:not(
+          [type="checkbox"],
+          [type="radio"],
+          [type="range"],
+          [type="color"],
+          [type="file"],
+          [type="submit"],
+          [type="button"]
+        )
+      ):focus
+  ) {
+    --dock-clearance: 0px;
+
+    [data-dock] {
+      display: none;
+    }
+  }
+}
+
 ::selection {
   background: var(--accent-soft);
 }
