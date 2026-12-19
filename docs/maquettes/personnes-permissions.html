@@ -126,6 +126,17 @@ button{font:inherit;color:inherit}
 .st.wait{background:color-mix(in oklab,var(--warn) 16%,transparent);color:var(--warn)}
 .mbody{white-space:pre-line;font-size:14px;line-height:1.5;padding:12px;border-radius:10px;background:var(--raised);color:var(--ink-2)}
 
+.fk{cursor:pointer}.fk.on{background:var(--accent-soft);color:#b7c4ff;border-color:var(--accent)}
+.lg+.lg{border-top:1px solid var(--line)}
+.lg summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none}.lg summary::-webkit-details-marker{display:none}
+.lg summary:hover{background:var(--hover)}.lg .txt{flex:1;display:flex;flex-direction:column}.lg b{font-weight:500}.lg .txt span{font-size:13px;color:var(--ink-3)}
+.lg .mbody{margin:0 14px 12px 120px}
+.tm{width:42px;flex:none}
+.kd{font-size:12px;padding:2px 8px;border-radius:6px;width:92px;text-align:center;flex:none;background:var(--raised);color:var(--ink-2)}
+.k-Refus{color:var(--danger)}.k-Envoi{color:var(--warn)}.k-Agenda,.k-Bibliothèque,.k-Fiche{color:#b7c4ff}
+
+.acct{width:400px;display:flex;flex-direction:column;gap:14px;padding:22px;border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel)}
+
 /* téléphones */
 .stage{flex:1;overflow:auto;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px;background:#08080a;flex-wrap:wrap}
 .phwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -187,6 +198,15 @@ const EXAMPLES = {
     ask: "Envoie mon avis d’imposition à mon comptable, jean@cabinet-durand.fr",
     file: "Avis d’imposition 2026.pdf", to: "jean@cabinet-durand.fr",
     stranger: "Salut, c’est qui ?",
+    log: [
+      ["22:41", "Paperasse", "Maman", "Envoi", "E-mail à pieces@caf44.fr, avec « Attestation de loyer 2026.pdf »", "Accordé par Teo", "Avant : brouillon\nAprès : envoyé à 22:41"],
+      ["22:38", "Paperasse", "Maman", "Agenda", "Ajout : 31 janvier, « Pièce à envoyer à la CAF »", "Autorisé par le rôle Famille", "Avant : (rien)\nAprès : 31 janvier, toute la journée, calendrier de Maman"],
+      ["22:38", "Paperasse", "Maman", "Fiche", "Fiche de Maman : adresse ajoutée", "Sûr à 97 %", "Avant : (vide)\nAprès : 12 rue des Lilas, 44000 Nantes\nSource : Avis d’imposition 2026.pdf"],
+      ["22:37", "Paperasse", "Maman", "Bibliothèque", "« Courrier CAF – pièce manquante.pdf » classé : Courrier, Maman", "Autorisé par le rôle Famille", "Avant : non classé\nAprès : type Courrier, personne Maman"],
+      ["22:20", "Paperasse", "Hugo", "Commande", "pdftotext releve.pdf -", "Autorisé par le rôle Famille", "Sortie : 214 lignes · durée 0,4 s"],
+      ["22:12", "Paperasse", "Teo", "Outil", "web_search « délai réponse CAF pièce manquante »", "Autorisé", "3 résultats"],
+      ["21:58", "Paperasse", "Papa", "Refus", "Supprimer « Facture EDF – février.pdf »", "Refusé par Teo", "Rien n’a changé"],
+    ],
     next: {
       doc: "Courrier CAF – pièce manquante.pdf", from: "CAF de Loire-Atlantique", person: "Maman",
       facts: [["Pour", "Maman (Martine Durand)", 99], ["Demande", "Attestation de loyer 2026", 96], ["À fournir avant", "31 janvier", 98], ["Adresse de réponse", "pieces@caf44.fr", 88]],
@@ -247,6 +267,14 @@ const EXAMPLES = {
     ask: "Pouvez-vous envoyer notre bilan 2026 à notre banque, pro@banque-ouest.fr ?",
     file: "Bilan 2026 – SARL Dupont.pdf", to: "pro@banque-ouest.fr",
     stranger: "Bonjour, je voudrais un devis",
+    log: [
+      ["10:14", "Accueil", "Sofia", "Envoi", "E-mail à alain.dupont@boulangerie-dupont.fr : échéance URSSAF", "Accordé par Julien", "Avant : brouillon\nAprès : envoyé à 10:14"],
+      ["10:09", "Accueil", "SARL Dupont", "Agenda", "Ajout : 15 février, « Échéance URSSAF – SARL Dupont »", "Autorisé par le rôle Client", "Avant : (rien)\nAprès : 15 février, calendrier du cabinet et de Sofia"],
+      ["10:09", "Accueil", "SARL Dupont", "Bibliothèque", "« Avis URSSAF – T4.pdf » classé : Avis, SARL Dupont", "Autorisé", "Avant : non classé\nAprès : type Avis, client SARL Dupont"],
+      ["09:52", "Accueil", "Julien", "Fiche", "Fiche de SARL Dupont : gérant modifié", "Modifié par Julien", "Avant : Alain Dupond\nAprès : Alain Dupont"],
+      ["09:40", "Accueil", "Sofia", "Commande", "python3 rapprochement.py releves_T4.csv", "Autorisé par le rôle Collaborateur", "Sortie : 1 284 lignes · durée 2,1 s"],
+      ["09:31", "Accueil", "M. Benali", "Refus", "Voir les documents de SARL Dupont", "Refusé : rôle Client, seulement ses dossiers", "Rien n’a été montré"],
+    ],
     next: {
       doc: "Avis URSSAF – T4.pdf", from: "URSSAF Bretagne", person: "SARL Dupont",
       facts: [["Pour", "SARL Dupont (SIREN 812 345 678)", 99], ["Montant", "4 812 €", 97], ["Échéance", "15 février", 99], ["Pièces à demander", "Relevés bancaires de janvier", 74]],
@@ -323,7 +351,7 @@ const DEFAULTS = {
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
 
-const state = { mail: null,  answer: null,  doc: 0,  mode: "first", votes: [], screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
+const state = { claimed: false,  kind: "Tout",  mail: null,  answer: null,  doc: 0,  mode: "first", votes: [], screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
 const X = () => EXAMPLES[state.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -338,7 +366,7 @@ function tabs(on) {
   return `<nav class="tabs">
     <div class="who"><span class="wsi">${x.wsi}</span><b>${h(x.ws)}</b></div>
     <div class="overline">Workspace</div>
-    ${item("general", "Général")}${item("members", "Membres")}${item("roles", "Rôles")}
+    ${item("general", "Général")}${item("members", "Membres")}${item("roles", "Rôles")}${item("log", "Journal")}
     <div class="overline">Agents</div>
     ${item("gateway", "Gateway")}${item("providers", "Fournisseurs")}${item("computers", "Ordinateurs")}
   </nav>`;
@@ -625,7 +653,43 @@ function nextScreen() {
   </div></section>`;
 }
 
-const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["card", "Fiche"], ["match", "Qui est qui"], ["next", "Suites"], ["stranger", "Inconnu et code"]];
+const LOG_KINDS = ["Tout", "Outil", "Commande", "Agenda", "Bibliothèque", "Fiche", "Envoi", "Refus"];
+function logScreen() {
+  const x = X();
+  const rows = x.log.filter((r) => state.kind === "Tout" || r[3] === state.kind);
+  return `${tabs("log")}<section class="pane"><div class="in">
+    <div class="hd"><div class="txt"><h1 class="h2">Journal</h1>
+      <p>Tout ce que font les agents : outils, commandes, et chaque changement dans felis (agenda, bibliothèque, fiches). Pour qui l’agent agissait, ce qui l’a permis, et l’avant et l’après. Le journal ne se modifie pas.</p></div>
+      <button class="btn btn-ghost btn-sm">Exporter</button></div>
+    <div class="pf">${LOG_KINDS.map((k) => `<button class="pfb fk ${k === state.kind ? "on" : ""}" data-kind="${k}">${k}</button>`).join("")}
+      <span class="sp"></span><span class="pfb">Agent : tous</span><span class="pfb">Personne : toutes</span><span class="pfb">Aujourd’hui</span></div>
+    <div class="list">${rows.map((r, i) => `<details class="lg"><summary><span class="t3 s tm">${r[0]}</span><span class="kd k-${r[3]}">${r[3]}</span><span class="txt"><b>${h(r[4])}</b><span>${h(r[1])} pour ${h(r[2])} · ${h(r[5])}</span></span></summary><div class="mbody">${h(r[6])}</div></details>`).join("") || `<p class="s t3" style="padding:16px">Rien de ce type aujourd’hui.</p>`}</div>
+    <p class="s t3">Les secrets n’apparaissent jamais : une clé ou un mot de passe s’affiche « {{vault:…}} ». Chacun voit ce qui le concerne ; les admins voient tout.</p>
+  </div></section>`;
+}
+
+function claimScreen() {
+  const x = X();
+  const who = x.people.find((p) => !p.acc && p.role !== "own" && p.n !== x.card.who) ?? x.people[2];
+  const done = state.claimed;
+  const pf = who.pf[0];
+  return `<div class="stage" style="flex-direction:column;flex-wrap:nowrap;align-items:center;justify-content:flex-start">
+    <div style="display:flex;gap:40px;flex-wrap:wrap;justify-content:center;align-items:flex-start">
+    <div class="phwrap"><div class="acct">
+      <div class="overline" style="padding:0">Paramètres du compte · ${h(who.n)}</div>
+      <h2 class="h2" style="font-size:19px">Tu parlais déjà à ${h(x.agent)} ?</h2>
+      <p class="s t2">Si tu écrivais à ${h(x.agent)} depuis une messagerie avant d’avoir un compte, relie-les : tu retrouves ta fiche, tes rôles, tes conversations et tes documents.</p>
+      ${done ? `<div class="act done"><span class="st">✓ Relié</span><div class="txt"><b>Profil de ${h(who.n)} dans « ${h(x.ws)} »</b><span>Fiche, rôle ${h(x.roles[who.role].n)}, conversations et documents sont maintenant sur ce compte</span></div></div>` : `<div class="code" style="font-size:28px">FLS-4H8M</div>
+      <p class="s t3">Envoie ce code à ${h(x.agent)} depuis la messagerie que tu utilisais (${h(who.pf.join(", "))}). Valable 10 minutes, une seule fois.</p>`}
+    </div><div class="cap">Dans felis, sur le nouveau compte de ${h(who.n)}.</div></div>
+    ${phone(x.agent, `${who.n} · ${pf}`, x.agent[0], `<div class="bub it">Bonjour ${h(who.n)} !</div>${done ? `<div class="bub me">FLS-4H8M</div><div class="bub it">✅ C’est fait : ce compte ${pf} est maintenant relié à ton compte felis. Rien ne change ici, tu peux continuer à m’écrire.</div>` : `<div class="note">Clique pour envoyer le code</div><button class="btn btn-accent btn-sm" style="align-self:flex-end" data-claim="1">Envoyer FLS-4H8M</button>`}`, `${h(who.n)} envoie le code depuis ${pf} : c’est la preuve que ce profil est bien le sien.`)}
+    </div>
+    <p class="s t3" style="max-width:640px;text-align:center">Un admin peut aussi le faire depuis la fiche, pour quelqu’un qui a déjà un compte : « Relier à un compte felis ». La personne doit accepter depuis son compte.</p>
+    ${done ? `<button class="btn btn-ghost btn-sm" data-claim="">Recommencer</button>` : ""}
+  </div>`;
+}
+
+const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["card", "Fiche"], ["match", "Qui est qui"], ["next", "Suites"], ["log", "Journal"], ["claim", "Créer son compte"], ["stranger", "Inconnu et code"]];
 
 function render() {
   seg(document.getElementById("screens"), SCREENS, state.add ? "add" : state.screen, (k) => {
@@ -635,14 +699,14 @@ function render() {
   });
   seg(document.getElementById("examples"), Object.entries(EXAMPLES).map(([k, e]) => [k, e.label]), state.ex, (k) => { state.ex = k; state.approved = null; if (state.add) state.add = { step: state.add.step, name: X().newName, role: X().newRole }; render(); });
   const app = document.getElementById("app");
-  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, card: cardScreen, match: matchScreen, next: nextScreen, stranger: strangerScreen }[state.screen]();
+  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, card: cardScreen, match: matchScreen, next: nextScreen, log: logScreen, claim: claimScreen, stranger: strangerScreen }[state.screen]();
 }
 
 document.getElementById("app").addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.dataset.screen) state.screen = t.dataset.screen;
-  else if (t.dataset.go === "members" || t.dataset.go === "roles") { state.screen = t.dataset.go; state.add = null; }
+  else if (t.dataset.go === "members" || t.dataset.go === "roles" || t.dataset.go === "log") { state.screen = t.dataset.go; state.add = null; }
   else if (t.dataset.act === "add") state.add = { step: 1, name: X().newName, role: X().newRole };
   else if (t.dataset.act === "close") state.add = null;
   else if (t.dataset.act === "next") { state.add.name = document.getElementById("nm").value || X().newName; state.add.step = 2; }
@@ -650,6 +714,8 @@ document.getElementById("app").addEventListener("click", (e) => {
   else if (t.dataset.role) state.add.role = t.dataset.role;
   else if (t.dataset.rolePick) state.role = t.dataset.rolePick;
   else if (t.dataset.perm && t.dataset.v) state.perms[state.role][t.dataset.perm] = t.dataset.v;
+  else if (t.dataset.claim !== undefined) state.claimed = t.dataset.claim === "1";
+  else if (t.dataset.kind) state.kind = t.dataset.kind;
   else if (t.dataset.mail !== undefined) state.mail = t.dataset.mail || null;
   else if (t.dataset.answer) state.answer = t.dataset.answer;
   else if (t.dataset.doc) state.doc = Number(t.dataset.doc);
