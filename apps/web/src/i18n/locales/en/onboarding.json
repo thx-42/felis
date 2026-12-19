@@ -1,12 +1,6 @@
 {
   "layout": {
-    "step": "Step {{step}} of 4",
-    "steps": {
-      "account": "Account",
-      "provider": "Provider",
-      "agent": "Agent",
-      "workspace": "Workspace"
-    }
+    "step": "Step {{step}} of 4"
   },
   "workspace": {
     "localeLabel": "Language",
@@ -31,7 +25,11 @@
         "text": "It follows you, only you talk to it"
       }
     },
-    "next": "Next: it introduces itself, then you accept.",
+    "steps": {
+      "model": "Choose the model",
+      "talk": "It introduces itself",
+      "accept": "You accept"
+    },
     "cancel": "Cancel"
   },
   "tour": {
@@ -105,11 +103,8 @@
       "waiting": "Waiting for the code below",
       "disconnected": "Disconnected",
       "models_one": "{{count}} model",
-      "models_other": "{{count}} models",
-      "ready": "Ready"
-    },
-    "linkedHint": "Your provider is connected. You can add more later.",
-    "addAnother": "Add another provider"
+      "models_other": "{{count}} models"
+    }
   },
   "form": {
     "invalidWorkspace": "Check the name, the icon, the language and the time zone, then try again.",

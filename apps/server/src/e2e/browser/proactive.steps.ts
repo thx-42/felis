@@ -181,17 +181,10 @@ export async function organizesTheAgents(world: World): Promise<void> {
   await page.getByRole("link", { name: "Entre agents", exact: true }).click();
   await sees(page, /Aucun échange entre agents/);
   await page.getByRole("link", { name: "Agenda", exact: true }).click();
-  await page.getByRole("switch", { name: "Automatismes" }).waitFor();
-  const automations = page
-    .getByRole("button", { name: /automatismes?$/ })
-    .first();
-  await automations.click();
   await page
     .getByTitle(/Surveillance du disque/)
     .first()
     .waitFor();
-  await page.keyboard.press("Escape");
-  await automations.waitFor();
   await shot(page, "54-agenda");
   await writesAnEvent(world);
 }

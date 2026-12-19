@@ -19,7 +19,7 @@ function Framed({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   return (
-    <div className="flex h-dvh flex-col bg-bg pt-[env(safe-area-inset-top)] text-ink">
+    <div className="flex h-dvh flex-col bg-bg text-ink">
       <TabStrip onSearch={() => setSearching(true)} />
       <DockerBanner />
       <DesktopIntegrationBanner />

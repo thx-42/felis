@@ -67,8 +67,8 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await sees(page, hello);
 
   await page.goto(`${origin}/w/${home}`);
-  await button(page, "Nouvel espace de travail").click();
-  const dialog = page.getByRole("dialog", { name: "Nouvel espace de travail" });
+  await button(page, "Nouveau workspace").click();
+  const dialog = page.getByRole("dialog", { name: "Nouveau workspace" });
   await dialog.getByLabel("Nom du workspace").fill("Bureau");
   await shot(page, "t9-new-workspace");
   await dialog.getByRole("button", { name: "Créer" }).click();

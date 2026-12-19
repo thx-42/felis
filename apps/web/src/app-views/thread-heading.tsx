@@ -36,36 +36,14 @@ export function BackLink({
   dm: boolean;
 }) {
   const { t } = useTranslation("rooms");
-  const className = "icon-btn size-[var(--touch)] flex-none md:hidden";
-  const arrow = (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <path d="M15 6l-6 6 6 6" />
-    </svg>
-  );
+  const className = "text-sm font-semibold text-accent";
   return dm ? (
-    <Link
-      to="/messages"
-      className={className}
-      aria-label={t("thread.messages")}
-    >
-      {arrow}
+    <Link to="/messages" className={className}>
+      {t("thread.messages")}
     </Link>
   ) : (
-    <Link
-      to="/w/$workspaceId"
-      params={{ workspaceId }}
-      className={className}
-      aria-label={t("thread.rooms")}
-    >
-      {arrow}
+    <Link to="/w/$workspaceId" params={{ workspaceId }} className={className}>
+      {t("thread.rooms")}
     </Link>
   );
 }

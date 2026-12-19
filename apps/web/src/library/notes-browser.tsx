@@ -1,6 +1,8 @@
+import type { Note } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
+import { NoteAside } from "./note-aside.tsx";
 import { MissingNotePrompt } from "./note-create.tsx";
 import { NoteShelf } from "./note-shelf.tsx";
 import { NoteView } from "./note-view.tsx";
@@ -105,8 +107,8 @@ function SearchField({
 }) {
   const { t } = useTranslation("rooms");
   return (
-    <div className="relative w-full min-w-0 flex-1">
-      <span className="t3 pointer-events-none absolute top-[9.5px] left-[10px] flex">
+    <div className="relative min-w-0 flex-1">
+      <span className="t3 pointer-events-none absolute top-[11px] left-[11px] flex">
         <svg
           width="15"
           height="15"
@@ -123,7 +125,7 @@ function SearchField({
       </span>
       <input
         type="search"
-        className="input h-[34px] pl-[34px] text-[13px]"
+        className="input h-9 pl-[34px]"
         aria-label={t("notes.searchLabel")}
         placeholder={t("notes.searchPlaceholder")}
         value={query}
@@ -135,6 +137,23 @@ function SearchField({
         </p>
       ) : null}
     </div>
+  );
+}
+
+function AsideSlot({
+  scope,
+  note,
+  onOpen,
+  onCreate,
+}: {
+  scope: LibraryScope;
+  note: Note | undefined;
+  onOpen: (path: string) => void;
+  onCreate: (target: string) => void;
+}) {
+  if (note === undefined) return null;
+  return (
+    <NoteAside scope={scope} note={note} onOpen={onOpen} onCreate={onCreate} />
   );
 }
 
@@ -250,12 +269,18 @@ function BrowseContent({
             onRemoved={() => go(undefined)}
           />
         </div>
+        <AsideSlot
+          scope={scope}
+          note={detail.data}
+          onOpen={go}
+          onCreate={setPendingCreate}
+        />
       </div>
     </div>
   );
 }
 
-/** The notes browser: tree, search, rendered note and its folded links. */
+/** The notes browser: tree, search, rendered note, backlinks and link graph. */
 export function NotesBrowser({
   scope,
   note,

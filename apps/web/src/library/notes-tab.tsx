@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { MentionsProvider } from "../chat/mentions.tsx";
 import { cn } from "../lib/cn.ts";
 import { useSpace } from "../space/queries.ts";
 import { NotesBrowser } from "./notes-browser.tsx";
@@ -73,7 +72,7 @@ function ScopeList({
   return (
     <nav
       aria-label={t("notes.scopes")}
-      className="flex max-h-[45vh] w-full flex-none flex-col gap-px overflow-y-auto border-b border-line bg-(--sidebar) px-3 py-4 md:max-h-none md:w-[244px] md:border-r md:border-b-0"
+      className="flex max-h-[45vh] w-full flex-none flex-col gap-px overflow-y-auto border-b border-line bg-panel px-3 py-4 md:max-h-none md:w-[244px] md:border-r md:border-b-0"
     >
       <ScopeButton
         selected={current === undefined}
@@ -107,7 +106,7 @@ export function NotesTab({
   agent?: string | undefined;
 }) {
   const own = useSpace()?.id === workspaceId;
-  const sidebar = useSidebar(workspaceId);
+  const sidebar = useSidebar(own ? workspaceId : undefined);
   const members = sidebar.data?.members ?? [];
   const agents = own ? personalAgents(members) : [];
   const current = agents.find((member) => member.agentId === agent);
@@ -118,16 +117,14 @@ export function NotesTab({
     : workspaceId;
   const { pick, open } = useOpenNote(workspaceId, activeAgentId);
   const browser = (
-    <MentionsProvider value={{ members, workspaceId }}>
-      <NotesBrowser
-        key={
-          activeAgentId ? `agent:${activeAgentId}` : `workspace:${workspaceId}`
-        }
-        scope={scope}
-        note={note}
-        onOpen={open}
-      />
-    </MentionsProvider>
+    <NotesBrowser
+      key={
+        activeAgentId ? `agent:${activeAgentId}` : `workspace:${workspaceId}`
+      }
+      scope={scope}
+      note={note}
+      onOpen={open}
+    />
   );
   if (!own) return browser;
   return (

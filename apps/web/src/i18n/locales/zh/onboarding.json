@@ -1,12 +1,6 @@
 {
   "layout": {
-    "step": "第 {{step}} 步，共 4 步",
-    "steps": {
-      "account": "账户",
-      "provider": "服务商",
-      "agent": "智能体",
-      "workspace": "工作区"
-    }
+    "step": "第 {{step}} 步，共 4 步"
   },
   "workspace": {
     "localeLabel": "语言",
@@ -31,7 +25,11 @@
         "text": "它跟着你，只有你能和它对话"
       }
     },
-    "next": "接着它会自我介绍，然后由你确认。",
+    "steps": {
+      "model": "选择模型",
+      "talk": "它自我介绍",
+      "accept": "你接受"
+    },
     "cancel": "取消"
   },
   "tour": {
@@ -105,11 +103,8 @@
       "waiting": "等待下方的验证码",
       "disconnected": "未连接",
       "models_one": "{{count}} 个模型",
-      "models_other": "{{count}} 个模型",
-      "ready": "就绪"
-    },
-    "linkedHint": "你的服务商已连接，之后可以再添加其他服务商。",
-    "addAnother": "添加其他服务商"
+      "models_other": "{{count}} 个模型"
+    }
   },
   "form": {
     "invalidWorkspace": "请检查名称、图标、语言和时区，然后重试。",

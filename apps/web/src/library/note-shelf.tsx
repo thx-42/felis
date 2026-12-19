@@ -37,12 +37,9 @@ function TreeList({
         node.kind === "folder" ? (
           <li key={`folder:${node.path}`}>
             <details open>
-              <summary className="row min-h-8 max-md:min-h-11 cursor-pointer gap-2 px-2 py-1 font-medium text-[13.5px]">
+              <summary className="row min-h-8 cursor-pointer gap-2 px-2 py-1 font-medium text-[13.5px]">
                 <span className="t3 inline-flex">{chevron}</span>
-                <span className="truncate">{node.name}</span>
-                <span className="num ml-auto text-xs text-ink-3">
-                  {node.children.length}
-                </span>
+                {node.name}
               </summary>
               <TreeList
                 nodes={node.children}
@@ -134,12 +131,12 @@ export function NoteShelf({
     return done;
   };
   return (
-    <aside className="flex max-h-[45vh] w-full flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-(--sidebar) px-3 py-4 md:max-h-none md:w-[248px] md:border-r md:border-b-0">
-      <div className="flex w-full gap-1.5">
+    <aside className="flex max-h-[45vh] w-full flex-none flex-col gap-3 overflow-y-auto border-b border-line bg-panel px-3 py-4 md:max-h-none md:w-64 md:border-r md:border-b-0">
+      <div className="flex gap-2">
         {search}
         <button
           type="button"
-          className="icon-btn size-[34px] flex-none border border-line-2"
+          className="icon-btn size-9 flex-none border border-line-2"
           aria-label={t("notes.new")}
           title={t("notes.new")}
           onClick={() => setCreating(true)}

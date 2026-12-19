@@ -11,15 +11,14 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "またはご自身の言葉で回答…",
-    "explain": "拒否する理由を説明",
     "refusalPlaceholder": "または拒否する理由を説明…",
     "send": "送信",
     "uploading": "ファイルをアップロード中…",
     "steerHint": {
-      "now": "次のステップで読みます ·",
-      "later": "タスク完了時に読みます ·"
+      "now": "メッセージは次のステップからエージェントに反映されます ·",
+      "later": "メッセージはタスク完了後に読まれます ·"
     },
-    "steerSettings": "変更",
+    "steerSettings": "設定で変更",
     "attach": "ファイルを添付",
     "attachTitle": "ファイルを添付（最大20 MB）",
     "skipHint": "質問が届いています。Escapeキーでスキップできます。エージェントに伝わります。",
@@ -129,13 +128,12 @@
     "screen": "は画面を操作しています"
   },
   "approval": {
-    "anyway": "それでも許可",
     "label": "承認リクエスト",
     "ask": {
       "bash": "{{name}}がコマンドの実行を求めています",
       "read_file": "{{name}}がファイルの読み取りを求めています",
       "write_file": "{{name}}がファイルの書き込みを求めています",
-      "mcp": "{{name}} が {{tool}} の使用を求めています",
+      "mcp": "{{name}}がツールの使用を求めています",
       "edit_file": "{{name}}がファイルの編集を求めています",
       "python": "{{name}}がPythonの実行を求めています",
       "lsp": "{{name}}がコードの分析を求めています",
@@ -153,20 +151,16 @@
     "deny": "拒否",
     "alwaysTool": "このツールを常に許可",
     "serverAsks": "サービスからも次の確認を求められています:",
-    "parameters": "パラメーターを表示",
     "guardDoubts": "ガードが疑っています："
   },
   "conversation": {
     "readOnly": "このルームは読めますが、書き込めません。",
     "actionFailed": "アクションに失敗しました。接続を確認して、もう一度お試しください。",
-    "responder": "{{name}} がここで返信します",
     "composerLabel": "{{title}}に書き込む",
     "agentFallback": "エージェント",
     "loading": "メッセージを読み込み中…",
     "retry": "もう一度試す",
-    "messagesLabel": "{{title}}からのメッセージ",
-    "members": "メンバー",
-    "closeMembers": "メンバーを閉じる"
+    "messagesLabel": "{{title}}からのメッセージ"
   },
   "markdown": {
     "imageFallback": "画像",
@@ -326,7 +320,6 @@
     "cancel": "返信をやめる",
     "cancelTitle": "返信をやめる（Esc）",
     "jump": "{{name}}のメッセージへ移動",
-    "quote": "{{name}} への返信 · 「{{text}}」",
     "gone": "元のメッセージは削除されました"
   },
   "pending": {

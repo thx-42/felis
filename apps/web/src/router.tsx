@@ -54,11 +54,7 @@ import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { panelRoute } from "./panel/route.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
-import {
-  agentsListRoute,
-  messagesRoute,
-  todayRoute,
-} from "./shell/list-routes.tsx";
+import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
 import { placeTransition } from "./shell/place-transition.ts";
 
 function AgentDetailRoute() {
@@ -270,7 +266,6 @@ const routeTree = rootRoute.addChildren([
     codeRoute(appRoute),
     safeRoute,
     messagesRoute(appRoute),
-    todayRoute(appRoute),
     agentsListRoute(appRoute),
     agentDetailRoute,
     settingsRoute,

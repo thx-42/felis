@@ -30,9 +30,7 @@ export async function acceptsAWorkspace(world: World): Promise<void> {
   await page.getByRole("tab", { name: "Chat" }).click();
   await shot(page, "02c-face-cat");
   await page.getByRole("tab", { name: "Image" }).click();
-  await page
-    .locator('input[type="file"]')
-    .setInputFiles(await photo(page, "M"));
+  await page.locator('input[type="file"]').setInputFiles(await photo(page));
   await button(page, "Valider").click();
   await button(page, "Choisir").click();
   await page.locator("img[src^='blob:']").waitFor();
@@ -44,9 +42,9 @@ export async function acceptsAWorkspace(world: World): Promise<void> {
 const tourTexts = [
   /Je te fais faire le tour/,
   /notre conversation privée/,
-  /Voici Maison, ton espace de travail/,
+  /Voici Maison, ton workspace/,
   /Les salons/,
-  /Donne un objectif/,
+  /Donne un goal/,
   /L’équipe/,
   /Les paramètres :/,
   /je connais Felis par cœur/,

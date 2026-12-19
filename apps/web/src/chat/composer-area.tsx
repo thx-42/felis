@@ -85,7 +85,6 @@ export function ComposerArea({
     setInsight(command);
   }
   const pending = state.toolCalls.find((call) => call.status === "pending");
-  const activity = { runs: state.runs, members, onCancel: cancel };
   const run = state.runs.find((entry) => entry.id === pending?.runId);
   const agent = members.find((member) => member.id === run?.agentMemberId);
   return (
@@ -136,7 +135,9 @@ export function ComposerArea({
         onTemporary={onTemporary}
         onSession={onSession}
         tools={tools}
-        activity={<ActivityLine {...activity} approvalRunId={pending?.runId} />}
+        activity={
+          <ActivityLine runs={state.runs} members={members} onCancel={cancel} />
+        }
         hint={<SteerHint state={state} />}
       />
     </>

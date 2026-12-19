@@ -1,12 +1,6 @@
 {
   "layout": {
-    "step": "ステップ {{step}} / 4",
-    "steps": {
-      "account": "アカウント",
-      "provider": "プロバイダー",
-      "agent": "エージェント",
-      "workspace": "ワークスペース"
-    }
+    "step": "ステップ {{step}} / 4"
   },
   "workspace": {
     "localeLabel": "言語",
@@ -31,7 +25,11 @@
         "text": "あなたに寄り添い、話しかけられるのはあなただけです"
       }
     },
-    "next": "次に自己紹介をして、きみが同意します。",
+    "steps": {
+      "model": "モデルを選択",
+      "talk": "自己紹介をします",
+      "accept": "同意する"
+    },
     "cancel": "キャンセル"
   },
   "tour": {
@@ -105,11 +103,8 @@
       "waiting": "下のコードの入力待ち",
       "disconnected": "未接続",
       "models_one": "{{count}} モデル",
-      "models_other": "{{count}} モデル",
-      "ready": "準備完了"
-    },
-    "linkedHint": "プロバイダーは接続済みです。あとから追加できます。",
-    "addAnother": "別のプロバイダーを追加"
+      "models_other": "{{count}} モデル"
+    }
   },
   "form": {
     "invalidWorkspace": "名前、アイコン、言語、タイムゾーンを確認して、もう一度お試しください。",

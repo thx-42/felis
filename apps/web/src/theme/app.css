@@ -8,8 +8,6 @@
 
 /* Aliases keep the Tailwind theme keys from shadowing the source tokens in tokens.css. */
 :root {
-  --dock-bottom: max(0.75rem, env(safe-area-inset-bottom));
-  --dock-clearance: calc(var(--dock-bottom) + 4.75rem);
   --token-text-xs: var(--text-xs);
   --token-text-sm: var(--text-sm);
   --token-text-md: var(--text-md);
@@ -82,55 +80,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-@media (pointer: coarse), (max-width: 767px) {
-  html,
-  body {
-    overscroll-behavior-y: none;
-    touch-action: manipulation;
-  }
-
-  /* Prevent iOS focus zoom without disabling pinch zoom. */
-  input:not(
-    [type="checkbox"],
-    [type="radio"],
-    [type="range"],
-    [type="color"],
-    [type="file"],
-    [type="submit"],
-    [type="button"]
-  ),
-  textarea,
-  select,
-  [contenteditable="true"] {
-    font-size: max(16px, 1em);
-  }
-}
-
-/* While the on-screen keyboard is up, the dock would sit over the content. */
-@media (pointer: coarse) {
-  :root:has(
-    :is(
-        textarea,
-        [contenteditable="true"],
-        input:not(
-          [type="checkbox"],
-          [type="radio"],
-          [type="range"],
-          [type="color"],
-          [type="file"],
-          [type="submit"],
-          [type="button"]
-        )
-      ):focus
-  ) {
-    --dock-clearance: 0px;
-
-    [data-dock] {
-      display: none;
-    }
-  }
-}
-
 ::selection {
   background: var(--accent-soft);
 }
@@ -196,16 +145,16 @@ kbd {
   white-space: nowrap;
 }
 
-/* From a workspace to another (place-transition.ts): the page slides into place
-   and the ring slides along the rail to the tile just opened. */
+/* From a workspace to another (place-transition.ts): the page fades into the next
+   in place, and the ring slides along the rail to the tile just opened. */
 ::view-transition {
-  /* The page stays clickable during the slide. */
+  /* The page stays clickable while it fades. */
   pointer-events: none;
 }
 ::view-transition-group(*),
 ::view-transition-old(*),
 ::view-transition-new(*) {
-  animation-duration: 150ms;
+  animation-duration: 240ms;
   animation-timing-function: var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -213,20 +162,5 @@ kbd {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root) {
-    animation: none;
-    visibility: hidden;
-  }
-  ::view-transition-new(root) {
-    animation: enter-place 150ms var(--ease);
-  }
-}
-@keyframes enter-place {
-  from {
-    transform: translateX(16px);
   }
 }

@@ -17,16 +17,10 @@ const tabs = (page: Page) =>
   page.getByRole("tablist", { name: "Onglets ouverts" }).getByRole("tab");
 
 async function search(page: Page, text: string): Promise<void> {
-  const start = performance.now();
   await page.keyboard.press("ControlOrMeta+k");
   const input = page.getByPlaceholder(
     "Rechercher partout : sessions, projets, tâches, agenda…",
   );
-  await input.waitFor();
-  if (process.env.FELIS_SHOTS)
-    process.stdout.write(
-      `Search visible: ${Math.round(performance.now() - start)} ms\n`,
-    );
   await input.fill(text);
 }
 

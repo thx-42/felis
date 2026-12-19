@@ -61,8 +61,6 @@
     }
   },
   "memberRow": {
-    "actions": "Actions de {{name}}",
-    "editAgent": "Modifier l’agent",
     "dm": "Message privé",
     "screen": "Voir son écran",
     "profile": "Voir le profil",
@@ -110,13 +108,12 @@
     "library": "Bibliothèque",
     "safe": "Coffre-fort",
     "artifacts": "Artefacts",
-    "workspace": "Espace de travail",
+    "workspace": "Workspace",
     "mine": "Mon espace",
     "pins": "Afficher ou masquer des espaces",
     "pinsHint": "Épinglés dans la barre :",
     "pinned": "épinglé",
     "hidden": "masqué",
-    "more": "Plus",
     "code": "Code"
   },
   "board": {
@@ -251,7 +248,7 @@
     "actions": "Actions du salon {{name}}"
   },
   "workspacePicker": {
-    "label": "Espace de travail"
+    "label": "Workspace"
   },
   "heading": {
     "dm": "Message privé",
@@ -296,7 +293,7 @@
     "every": "Toutes les (minutes)",
     "from": "De",
     "to": "À",
-    "launchGoals": "Lance ses objectifs sans demander",
+    "launchGoals": "Lance ses goals sans demander",
     "save": "Enregistrer",
     "saved": "Enregistré",
     "history": "Historique des changements",
@@ -361,14 +358,6 @@
       "day": "Jour"
     },
     "more": "+{{count}} de plus",
-    "automations": {
-      "toggle": "Automatismes",
-      "count_one": "{{count}} automatisme",
-      "count_many": "{{count}} automatismes",
-      "count_other": "{{count}} automatismes",
-      "detailTitle": "Automatismes du {{date}}",
-      "close": "Fermer"
-    },
     "kinds": {
       "event": "Calendrier",
       "routine": "Routine",
@@ -463,7 +452,7 @@
     "scopes": "Notes",
     "ownSpace": "Mon espace",
     "agents": "Agents",
-    "searchPlaceholder": "Rechercher…",
+    "searchPlaceholder": "Rechercher dans toutes les notes…",
     "searchEmpty": "Aucune note ne correspond.",
     "treeLabel": "Arbre des notes",
     "new": "Nouvelle note",
@@ -476,10 +465,9 @@
     "emptyTitle": "Aucune note pour l’instant",
     "emptyBody": "Les agents écrivent ici ce qu’ils apprennent, et tu peux créer une note pour commencer.",
     "pick": "Choisis une note dans l’arbre.",
-    "modifiedBy": "modifié par <author/> le {{date}}",
+    "modifiedBy": "modifié par @{{name}} le {{date}}",
     "modified": "modifié le {{date}}",
     "edit": "Modifier",
-    "moreActions": "Plus d’actions : renommer, supprimer",
     "save": "Enregistrer",
     "rename": "Renommer",
     "renamePath": "Nouveau chemin",
@@ -490,9 +478,6 @@
     "noBacklinks": "Aucun rétrolien pour l’instant.",
     "graph": "Graphe de liens",
     "graphLabel": "{{title}} et ses voisins",
-    "links_one": "{{count}} lien",
-    "links_many": "{{count}} liens",
-    "links_other": "{{count}} liens",
     "openNote": "Ouvrir {{title}}",
     "createNote": "Créer {{title}}",
     "newName": "Nom",
@@ -529,8 +514,7 @@
       "notes": "Notes",
       "memory": "Mémoire",
       "skills": "Skills",
-      "sessions": "Sessions",
-      "vault": "Coffre"
+      "sessions": "Sessions"
     },
     "skills": {
       "listLabel": "Liste des skills",

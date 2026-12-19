@@ -9,7 +9,7 @@ import {
 import { PlusIcon } from "../ui/plus-icon.tsx";
 import { FormDialog } from "./form-dialog.tsx";
 
-export function NewWorkspaceDialog({ onClose }: { onClose: () => void }) {
+function NewWorkspaceDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation("shell");
   const navigate = useNavigate();
   const agents = useAgents();

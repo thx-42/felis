@@ -1,11 +1,7 @@
 import { type Node, type NodeProps, useViewport } from "@xyflow/react";
 import { type MouseEvent, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ButtonMenu,
-  type MenuEntry,
-  RightClickMenu,
-} from "../app-views/menu.tsx";
+import { type MenuEntry, RightClickMenu } from "../app-views/menu.tsx";
 import { cn } from "../lib/cn.ts";
 import { tellBoard } from "./design-bridge.ts";
 import type { DesignComment } from "./design-queries.ts";
@@ -107,15 +103,6 @@ function Strip({ data }: { data: BoardData }) {
       >
         {data.title}
       </small>
-      {data.moveTo ? (
-        <ButtonMenu
-          label={t("design.pageMove")}
-          entries={data.moveTo}
-          className="nodrag icon-btn size-[3.67em] flex-none text-[1em] md:pointer-fine:hidden"
-        >
-          ⋯
-        </ButtonMenu>
-      ) : null}
       {data.editable ? (
         <button
           type="button"

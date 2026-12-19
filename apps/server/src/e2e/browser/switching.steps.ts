@@ -81,7 +81,7 @@ export async function switchesWithoutFlicker(world: World): Promise<void> {
   const { page } = world;
   const tile = (name: string) =>
     page
-      .getByRole("navigation", { name: "Espaces de travail" })
+      .getByRole("navigation", { name: "Workspaces" })
       .getByRole("link", { name, exact: true });
   const shows = (text: string) =>
     conversation(page).getByText(text, { exact: true }).waitFor();

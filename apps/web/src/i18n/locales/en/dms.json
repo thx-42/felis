@@ -1,20 +1,4 @@
 {
-  "waiting_one": "{{count}} pending request",
-  "waiting_other": "{{count}} pending requests",
-  "today": "Today",
-  "now": "Now",
-  "history": "History · 7 days",
-  "replies": "Replies and mentions",
-  "actions": {
-    "write_note": "Note saved",
-    "create_artifact": "Artifact created",
-    "finish_goal": "Goal closed",
-    "write_file": "File written",
-    "edit_file": "File edited",
-    "bash": "Command run",
-    "read_file": "File read"
-  },
-  "work": "Agent activity",
   "mute": "Mute",
   "unmute": "Unmute",
   "unread_one": "{{count}} unread message",
@@ -28,7 +12,6 @@
     "loadError": "The private messages could not be loaded.",
     "empty": "No private messages yet. Open an agent’s page to write to it."
   },
-  "conversations": "Conversations",
   "openError": "The private message could not be opened.",
   "agentFallback": "Agent",
   "space": {

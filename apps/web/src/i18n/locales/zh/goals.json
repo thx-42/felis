@@ -110,8 +110,5 @@
   "empty": {
     "title": "给他们目标，而不是任务",
     "text": "一个智能体或整个团队会一直做到成功为止。只有需要你做决定时才会打扰你。"
-  },
-  "effort": "投入",
-  "turnsOf_one": "{{used}} / {{max}} 回合",
-  "turnsOf_other": "{{used}} / {{max}} 回合"
+  }
 }

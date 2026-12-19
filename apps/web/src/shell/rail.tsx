@@ -6,13 +6,8 @@ import { AddWorkspace } from "../app-views/add-workspace.tsx";
 import { type UnreadAgentEntry, UnreadStack } from "../dms/unread-stack.tsx";
 import { cn } from "../lib/cn.ts";
 import { icons } from "../manage/icons.ts";
-import { NeedsBadge } from "../panel/needs-badge.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
-import {
-  RailWorkspaces,
-  tileActiveClass,
-  tileClass,
-} from "./rail-workspaces.tsx";
+import { RailWorkspaces, tileClass } from "./rail-workspaces.tsx";
 
 export type RailWorkspace = {
   id: string;
@@ -33,14 +28,7 @@ export type WorkspaceOpener = {
 const messagesIcon =
   "M5 5.5h14a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H5a1.5 1.5 0 0 1-1.5-1.5V7A1.5 1.5 0 0 1 5 5.5z";
 
-function MessagesLink({
-  current,
-  needs,
-}: {
-  current: boolean;
-  /** Waiting in one's own space, which this column opens. */
-  needs: number;
-}) {
+function MessagesLink({ current }: { current: boolean }) {
   const { t } = useTranslation("shell");
   const label = t("rail.messages");
   return (
@@ -52,14 +40,11 @@ function MessagesLink({
       aria-current={current ? "page" : undefined}
       className={cn(
         tileClass,
-        "bg-raised text-ink-2 hover:bg-hover hover:text-ink",
-        current && cn(tileActiveClass, "text-ink"),
+        "text-ink-2 hover:bg-hover hover:text-ink",
+        current && "bg-hover text-ink",
       )}
     >
       <LineIcon d={messagesIcon} />
-      <span className="absolute -bottom-1 -right-1">
-        <NeedsBadge count={needs} />
-      </span>
     </Link>
   );
 }
@@ -70,8 +55,6 @@ export function Rail({
   inMessages = false,
   unreadByWorkspace = {},
   unreadAgents = [],
-  needsByWorkspace = {},
-  ownNeeds = 0,
   opener,
   update,
   account,
@@ -82,8 +65,6 @@ export function Rail({
   inMessages?: boolean;
   unreadByWorkspace?: Readonly<Record<string, number>>;
   unreadAgents?: readonly UnreadAgentEntry[];
-  needsByWorkspace?: Readonly<Record<string, number>>;
-  ownNeeds?: number;
   /** Without it, a tile is a plain link. */
   opener?: WorkspaceOpener;
   /** The version to install, where no sidebar shows it. */
@@ -95,19 +76,18 @@ export function Rail({
   return (
     <nav
       aria-label={t("rail.workspaces")}
-      className="flex h-full w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-(--sidebar) py-3"
+      className="flex h-full flex-col items-center gap-2.5 border-r border-line bg-panel py-3.5"
     >
-      <MessagesLink current={inMessages} needs={ownNeeds} />
-      <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
+      <MessagesLink current={inMessages} />
+      <span aria-hidden="true" className="my-0.5 h-px w-6 bg-line" />
       <UnreadStack entries={unreadAgents} />
       {unreadAgents.length === 0 ? null : (
-        <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
+        <span aria-hidden="true" className="my-0.5 h-px w-6 bg-line" />
       )}
       <RailWorkspaces
         workspaces={workspaces}
         activeWorkspaceId={activeWorkspaceId}
         unreadByWorkspace={unreadByWorkspace}
-        needsByWorkspace={needsByWorkspace}
         opener={opener}
       />
       <AddWorkspace

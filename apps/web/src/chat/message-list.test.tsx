@@ -2,7 +2,6 @@ import type { Run, SidebarMember } from "@felis/shared";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import { MessageList } from "./message-list.tsx";
-import { ReplyContext } from "./reply.tsx";
 
 function run(patch: Partial<Run>): Run {
   return {
@@ -26,25 +25,6 @@ const partial = {
   card: null,
   mentions: { members: [], files: [], artifacts: [], cards: [], skills: [] },
   createdAt: "2026-12-04T10:00:01.000Z",
-};
-
-const teo: SidebarMember = {
-  id: "h1",
-  kind: "human",
-  handle: "teo",
-  displayName: "Teo",
-};
-const lina: SidebarMember = {
-  id: "h2",
-  kind: "human",
-  handle: "lina",
-  displayName: "Lina",
-};
-const moka: SidebarMember = {
-  id: "a1",
-  kind: "agent",
-  handle: "moka",
-  displayName: "Moka",
 };
 
 function render(runs: Run[]) {
@@ -138,12 +118,18 @@ test("heads an agent’s actions with its name, apart from the human", () => {
     startedAt: "2026-12-04T10:00:00.500Z",
     endedAt: null,
   };
+  const moka = {
+    id: "a1",
+    kind: "agent" as const,
+    displayName: "Moka",
+    handle: "moka",
+  };
   const html = renderToStaticMarkup(
     <MessageList
       messages={[{ ...asked, bodyMd: "Liste mes fichiers" }, partial]}
       runs={[run({ status: "done" })]}
       toolCalls={[call]}
-      members={[moka]}
+      members={[moka as SidebarMember]}
       onRetry={async () => undefined}
     />,
   );
@@ -197,91 +183,4 @@ test("shows a sub-agent’s actions inside its delegation’s line", () => {
   expect(html.indexOf("Modification de fichier")).toBeLessThan(
     html.indexOf("Rapport"),
   );
-});
-
-test("groups consecutive messages by author and only surfaces mine", () => {
-  const say = (
-    id: string,
-    authorMemberId: string,
-    bodyMd: string,
-    second: number,
-  ) => ({
-    ...partial,
-    id,
-    authorMemberId,
-    bodyMd,
-    runId: null,
-    createdAt: `2026-12-04T10:00:0${second}.000Z`,
-  });
-  const html = renderToStaticMarkup(
-    <MessageList
-      selfMemberId="h1"
-      messages={[
-        say("m1", "h1", "Raconte.", 1),
-        say("m2", "h1", "Et ajoute un titre.", 2),
-        say("m3", "a1", "Première partie.", 3),
-        say("m4", "a1", "Bien reçu.", 4),
-        say("m5", "h2", "Salut.", 5),
-      ]}
-      runs={[]}
-      members={[teo, lina, moka]}
-      onRetry={async () => undefined}
-    />,
-  );
-  // One surface for my whole group, none for another human or the agent.
-  expect(html.match(/bg-surface/g)).toHaveLength(1);
-  // One heading per author group: one profile face, one agent badge.
-  expect(html.split("Voir le profil de Teo")).toHaveLength(2);
-  expect(html.split("Voir le profil de Lina")).toHaveLength(2);
-  expect(html.split("AGENT")).toHaveLength(2);
-  expect(html.indexOf("Et ajoute un titre.")).toBeLessThan(
-    html.indexOf("Première partie."),
-  );
-});
-
-test("keeps the model in the byline for hover", () => {
-  const html = render([run({ status: "done" })]);
-  expect(html).toContain("Demo");
-  expect(html).toContain("group-hover:inline-flex");
-});
-
-test("quotes the answered message with a link to it", () => {
-  const answered = {
-    ...partial,
-    id: "m0",
-    authorMemberId: "a1",
-    bodyMd: "Bien reçu, j’ajoute un titre.",
-    runId: null,
-    createdAt: "2026-12-04T10:00:00.000Z",
-  };
-  const reply = {
-    ...answered,
-    id: "m1",
-    authorMemberId: "h1",
-    bodyMd: "Plus court ?",
-    replyToId: "m0",
-    createdAt: "2026-12-04T10:00:01.000Z",
-  };
-  const html = renderToStaticMarkup(
-    <ReplyContext.Provider
-      value={{
-        onReply: () => undefined,
-        messages: [answered, reply],
-        members: [teo, moka],
-      }}
-    >
-      <MessageList
-        selfMemberId="h1"
-        messages={[answered, reply]}
-        runs={[]}
-        members={[teo, moka]}
-        onRetry={async () => undefined}
-      />
-    </ReplyContext.Provider>,
-  );
-  expect(html).toContain("Aller au message de Moka");
-  expect(html).toContain(
-    "en réponse à Moka · « Bien reçu, j’ajoute un titre. »",
-  );
-  expect(html).toContain("Plus court ?");
 });

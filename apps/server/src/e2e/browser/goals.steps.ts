@@ -3,14 +3,6 @@ import { answered, button, gone, sees, shot, write } from "./actions.ts";
 import { openPixel } from "./memory.steps.ts";
 import type { World } from "./world.ts";
 
-const report = [
-  "À Hongdae, le Jardin offre le meilleur compromis entre calme et proximité du métro.",
-  "- Jardin · 105 € par nuit",
-  "- Atelier · 92 € par nuit",
-  "- Rivière · 128 € par nuit",
-  "",
-  "[Comparatif des hôtels](https://example.test/hongdae)",
-].join("\n");
 const title = "Comparer trois hôtels";
 /** Only in what an agent is sent while it works on a goal. */
 const atWork = "Tu diriges ce goal";
@@ -59,7 +51,7 @@ export async function reachesAGoal(world: World): Promise<void> {
     {
       chunks: [],
       for: atWork,
-      tool: { name: "finish_goal", input: { report } },
+      tool: { name: "finish_goal", input: { report: "Les trois sont là." } },
     },
     { chunks: ["Rendu."], for: atWork },
     {
@@ -69,9 +61,7 @@ export async function reachesAGoal(world: World): Promise<void> {
   );
   await write(page, "/goal comparer trois hôtels à Séoul");
   await answered(page, "À toi de le lancer.");
-  const card = page
-    .getByRole("region", { name: "Objectif", exact: true })
-    .last();
+  const card = page.getByRole("region", { name: "Goal", exact: true }).last();
   await card.getByText("Attend ton accord").waitFor();
   await card.getByText("Un prix pour chacun").waitFor();
   await button(card, "10").click();
@@ -84,9 +74,7 @@ export async function reachesAGoal(world: World): Promise<void> {
 
   // The sidebar counts it, and the Goals page puts it first.
   await page.goto(server.origin);
-  await page
-    .getByRole("link", { name: /^Tâches.*1 objectif a besoin/ })
-    .click();
+  await page.getByRole("link", { name: /^Tâches.*1 goal a besoin/ }).click();
   const needs = page.getByRole("region", { name: "Besoin de toi" });
   await needs.getByText("Quel quartier ?").waitFor();
   await shot(page, "61-goals-needs");
@@ -96,23 +84,16 @@ export async function reachesAGoal(world: World): Promise<void> {
   await page.getByRole("tab", { name: new RegExp(title) }).waitFor();
   await shot(page, "62-goal-page-asks");
   await button(ask, "Hongdae").click();
-  await sees(page, "Objectif atteint en 2 tours");
-  await sees(page, "Jardin · 105 € par nuit");
+  await sees(page, "Goal atteint en 2 tours");
+  await sees(page, "Les trois sont là.");
   expect(await page.getByRole("img", { name: "Rempli" }).count()).toBe(2);
-  expect(
-    await page.getByRole("link", { name: "Comparatif des hôtels" }).count(),
-  ).toBe(1);
   await shot(page, "63-goal-page-done");
 
-  await checkCompletedGoal(page);
-}
-
-async function checkCompletedGoal(page: World["page"]) {
-  await page.getByRole("link", { name: "Retour aux objectifs" }).click();
+  await page.getByRole("link", { name: "Retour aux goals" }).click();
   const ended = page.getByRole("region", { name: "Terminés" });
   await ended.getByRole("link", { name: title }).waitFor();
-  await button(page, "Nouvel objectif").click();
-  await page.getByRole("dialog", { name: "Nouvel objectif" }).waitFor();
+  await button(page, "Nouveau goal").click();
+  await page.getByRole("dialog", { name: "Nouveau goal" }).waitFor();
   await shot(page, "64-goal-dialog");
   await button(page, "Annuler").click();
 }
@@ -132,12 +113,12 @@ export async function makesACardAGoal(world: World): Promise<void> {
   await page.getByRole("link", { name: "To-do", exact: true }).click();
   const tile = button(page, "Ouvrir la carte « Préparer le TDAC »");
   await tile.click();
-  await button(page, "En faire un objectif").click();
-  const dialog = page.getByRole("dialog", { name: "En faire un objectif" });
+  await button(page, "En faire un goal").click();
+  const dialog = page.getByRole("dialog", { name: "En faire un goal" });
   await dialog.getByLabel("Critère 1", { exact: true }).fill("Le vol est pris");
   await shot(page, "65-card-to-goal");
   await button(dialog, "Lancer").click();
-  await sees(page, "Passé dans les objectifs");
+  await sees(page, "Passé dans les goals");
   await gone(tile);
   await shot(page, "66-todo-without-it");
   await page.getByRole("link", { name: "Voir", exact: true }).click();

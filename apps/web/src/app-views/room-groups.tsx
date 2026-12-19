@@ -4,7 +4,6 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNewAgent } from "../birth/new-agent.tsx";
-import { PlusIcon } from "../ui/plus-icon.tsx";
 import { sideHeadingClass } from "../ui/woven.ts";
 import { temporaryThread, useEnterThread } from "./branch-api.ts";
 import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
@@ -119,21 +118,9 @@ export function RoomGroups({
   return (
     <RightClickMenu entries={blank}>
       <div data-tour="rooms" className="flex-1">
-        <div
-          className="flex min-h-[var(--touch)] items-center gap-1 md:min-h-7"
-          {...top}
-        >
-          <h3 className={`${headingClass} block`}>{t("groups.title")}</h3>
-          <button
-            type="button"
-            aria-label={t("newRoom.title")}
-            title={t("newRoom.title")}
-            onClick={() => setRequest({ kind: "room", categoryId: null })}
-            className="grid size-[var(--touch)] flex-none place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-6"
-          >
-            <PlusIcon className="size-4" />
-          </button>
-        </div>
+        <h3 className={`${headingClass} block`} {...top}>
+          {t("groups.title")}
+        </h3>
         {sidebar === undefined ? (
           <p className="mt-3 px-2 text-sm text-ink-3">{t("common:loading")}</p>
         ) : (

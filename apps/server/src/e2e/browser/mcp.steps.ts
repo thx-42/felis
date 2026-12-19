@@ -115,10 +115,6 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await echo.getByRole("button", { name: "1 outil" }).click();
   await echo.getByRole("button", { name: /^Permission de echo/ }).waitFor();
   await shot(page, "t4-05-access");
-  await picks(echo, "Permission de echo", /^Demander/);
-  await echo
-    .getByRole("button", { name: "Permission de echo : Demander" })
-    .waitFor();
   await closeSettings(page);
 
   await page.goto(world.server.origin);
@@ -130,24 +126,6 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
     { chunks: ["L’écho répond."] },
   );
   await write(page, "Essaie l’écho.");
-  await button(page, "Autoriser").waitFor();
-  const explanation = page.getByPlaceholder("Ou explique pourquoi tu refuses…");
-  expect(await explanation.isVisible()).toBe(false);
-  await page
-    .getByText("Minou Chef demande à utiliser Echo", { exact: true })
-    .waitFor();
-  await shot(page, "approval");
-  const viewport = page.viewportSize();
-  if (viewport) {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await shot(page, "phone-approval");
-    await page.setViewportSize(viewport);
-  }
-  await page.getByText("Voir les paramètres", { exact: true }).click();
-  await page.getByText("coucou", { exact: true }).first().waitFor();
-  await page.getByText("Expliquer mon refus", { exact: true }).click();
-  await explanation.waitFor();
-  await button(page, "Autoriser").click();
   await answered(page, "L’écho répond.");
   expect(fake.calls.at(-1)?.body).toContain("coucou");
   const line = page.locator("summary", { hasText: "Utilise" }).last();

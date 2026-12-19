@@ -135,12 +135,6 @@ test("a question waits in the panel, then the run is done", async () => {
   expect(waiting.working).toEqual([]);
 
   await say(threadId, "CSV.");
-  const activity = await server.browser.get("/api/panel/activity");
-  expect(await activity.json()).toEqual(
-    expect.arrayContaining([
-      expect.objectContaining({ threadId, excerpt: "Je choisis Markdown." }),
-    ]),
-  );
   const after = await panel();
   expect(after.needs).toEqual([]);
   expect(after.done).toMatchObject([{ threadId, failed: false }]);
@@ -166,13 +160,6 @@ test("a call to approve can be decided from what the panel says", async () => {
   );
   expect(decided.status).toBe(200);
   await server.runs.idle();
-  const activity = await (
-    await server.browser.get("/api/panel/activity")
-  ).json();
-  expect(activity).toContainEqual(
-    expect.objectContaining({ threadId, actions: ["bash"] }),
-  );
-  expect(JSON.stringify(activity)).not.toContain("echo salut");
   expect((await panel()).needs).toEqual([]);
 });
 
@@ -183,9 +170,6 @@ test("another account sees nothing of a workspace it is not in", async () => {
   await say(threadId, "Demande.");
   // The reader is taken out of the workspace.
   server.db.delete(member).where(isNotNull(member.userId)).run();
-  expect(
-    await (await server.browser.get("/api/panel/activity")).json(),
-  ).toEqual([]);
   expect(await panel()).toEqual({
     needs: [],
     working: [],
@@ -212,12 +196,7 @@ test("a card of choices left open waits in the panel until it is passed", async 
   ]);
   await say(threadId, "Propose-moi une boisson.");
   expect((await panel(new Date(Date.now() + 60_000))).needs).toMatchObject([
-    {
-      kind: "question",
-      threadId,
-      question: "Thé ?",
-      card: { options: ["Oui", "Non"] },
-    },
+    { kind: "question", threadId, question: "Thé ?" },
   ]);
   await server.browser.post(`/api/threads/${threadId}/skip-question`, {});
   await server.runs.idle();

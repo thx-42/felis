@@ -5,46 +5,31 @@ import { LanguageSwitch } from "../i18n/language-switch.tsx";
 import { cn } from "../lib/cn.ts";
 import { Card } from "../ui/card.tsx";
 
-const steps = ["account", "provider", "agent", "workspace"] as const;
+const steps = [1, 2, 3, 4] as const;
 
-/** The named step bar of the first run: where it stands, and what comes next. */
+/** Four small segments and "n/4": where the first run stands. */
 export function Steps({ step }: { step: number }) {
   const { t } = useTranslation("onboarding");
-  const current = steps[step - 1];
   return (
     <div
       role="img"
-      aria-label={
-        current === undefined
-          ? t("layout.step", { step })
-          : `${t("layout.step", { step })} · ${t(`layout.steps.${current}`)}`
-      }
-      className="flex-none"
+      aria-label={t("layout.step", { step })}
+      className="flex items-center gap-3"
     >
-      <div className="grid grid-cols-4 gap-1.5" aria-hidden="true">
-        {steps.map((name, index) => (
+      <div className="flex flex-1 gap-1.5" aria-hidden="true">
+        {steps.map((index) => (
           <span
-            key={name}
+            key={index}
             className={cn(
-              "h-1 rounded-full bg-line-2",
-              index < step && "bg-accent",
+              "h-[3px] flex-1 rounded-full bg-line-2",
+              index <= step && "bg-accent",
             )}
           />
         ))}
       </div>
-      <div className="mt-2 grid grid-cols-4 gap-1.5 text-xs" aria-hidden="true">
-        {steps.map((name, index) => (
-          <span
-            key={name}
-            className={cn(
-              "truncate",
-              index === step - 1 ? "font-semibold text-ink" : "t3",
-            )}
-          >
-            {t(`layout.steps.${name}`)}
-          </span>
-        ))}
-      </div>
+      <span className="num t2 text-xs" aria-hidden="true">
+        {step}/{steps.length}
+      </span>
     </div>
   );
 }
@@ -64,12 +49,12 @@ export function OnboardingLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="relative flex min-h-dvh justify-center overflow-x-hidden bg-bg px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sm:items-center sm:px-6 sm:py-8">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-bg p-4 text-ink">
       <AuthBackdrop />
-      <LanguageSwitch className="absolute top-[max(1rem,env(safe-area-inset-top))] right-4 z-10" />
+      <LanguageSwitch className="absolute right-4 top-4 z-10" />
       <div
         className={cn(
-          "relative my-auto flex w-full flex-col gap-4 sm:gap-5",
+          "relative flex w-full flex-col gap-5 py-4",
           wide === "xl"
             ? "max-w-[760px]"
             : wide
@@ -78,7 +63,7 @@ export function OnboardingLayout({
         )}
       >
         <AuthBrand />
-        <Card className="flex flex-col gap-4 p-5 shadow-[var(--shadow-pop)] sm:gap-5 sm:p-6">
+        <Card className="flex flex-col gap-5 p-6 shadow-[var(--shadow-pop)]">
           {step === undefined ? null : <Steps step={step} />}
           <h1 className="h1">{title}</h1>
           {children}

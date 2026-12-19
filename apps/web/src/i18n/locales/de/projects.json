@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "Starten",
-    "stop": "Stoppen",
-    "offTitle": "Das Projekt schläft",
-    "offText": "Starte es, um Prozessor, Speicher und Festplatte live zu sehen. Eine neue Sitzung startet es auch."
+    "stop": "Stoppen"
   },
   "menu": {
     "label": "Projektaktionen",
@@ -455,24 +453,6 @@
       "upload": "Bild oder Datei …",
       "recent": "Zuletzt geändert",
       "remove": "{{name}} entfernen"
-    },
-    "sessions": {
-      "title": "Sitzungen",
-      "empty": "noch keine"
-    },
-    "starters": {
-      "bug": {
-        "title": "Einen Fehler beheben",
-        "text": "Beschreibe ihn, der Agent sucht und testet"
-      },
-      "feature": {
-        "title": "Eine Funktion hinzufügen",
-        "text": "Mit einem Branch und einer PR"
-      },
-      "explore": {
-        "title": "Den Code erkunden",
-        "text": "Verstehen, bevor du anfasst"
-      }
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",
@@ -552,7 +532,6 @@
     "removed": "Entfernt",
     "crew": "Wer arbeitet",
     "sessions": "Sitzungen",
-    "sessionsOpen": "Offen",
-    "emptyLine": "Aktivität (Nachrichten, Zeilen, Turns, Tokens) erscheint hier nach der ersten Sitzung."
+    "sessionsOpen": "Offen"
   }
 }

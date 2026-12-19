@@ -7,7 +7,6 @@ import type {
 } from "@felis/shared";
 import { Fragment, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
 import { useAutoRead } from "../voice/use-auto-read.ts";
 import { proseWithout } from "./asked.ts";
 import { MessageFiles } from "./attachments.tsx";
@@ -171,6 +170,7 @@ function threadItems(
       // Not read yet: it waits under what the agent is writing.
       at: message.pending === undefined ? message.createdAt : "99999",
       key: `message-${message.id}`,
+      runId: message.runId,
       author: message.authorMemberId,
       render: (continued: boolean) => (
         <MessageRow
@@ -193,6 +193,7 @@ function threadItems(
           ? "9999"
           : run.startedAt,
       key: `run-${run.id}`,
+      runId: run.id,
       author: run.agentMemberId,
       render: (continued: boolean) => (
         <RunMessage
@@ -207,28 +208,21 @@ function threadItems(
   ].sort((left, right) => left.at.localeCompare(right.at));
 }
 
-type Group = { key: string; author: string | undefined; items: ThreadItem[] };
-
-/** Consecutive messages of one author sit in the same group. */
-function byAuthor(items: readonly ThreadItem[]): Group[] {
-  const groups: Group[] = [];
-  for (const item of items) {
-    const last = groups.at(-1);
-    if (
-      last !== undefined &&
-      item.author !== undefined &&
-      last.author === item.author
-    ) {
-      last.items.push(item);
-      continue;
-    }
-    groups.push({ key: item.key, author: item.author, items: [item] });
-  }
-  return groups;
+/** One item, told what of its turn sits just above it. */
+function stacked(item: ThreadItem, above: ThreadItem | undefined) {
+  // A human's answer is filed under the turn it resumes: it keeps its name.
+  const continued =
+    item.runId !== null &&
+    above?.runId === item.runId &&
+    above.author === item.author;
+  return (
+    <Fragment key={item.key}>
+      {item.render(continued, continued && above?.line === true)}
+    </Fragment>
+  );
 }
 
 export function MessageList({
-  selfMemberId,
   messages,
   runs,
   toolCalls = [],
@@ -236,7 +230,6 @@ export function MessageList({
   onRetry,
   cards = noCards,
 }: {
-  selfMemberId?: string | undefined;
   messages: readonly Message[];
   runs: readonly Run[];
   toolCalls?: readonly ToolCall[];
@@ -258,7 +251,6 @@ export function MessageList({
     () => threadItems(shown, runs, toolCalls, membersById, onRetry, cards),
     [shown, runs, toolCalls, membersById, onRetry, cards],
   );
-  const groups = useMemo(() => byAuthor(items), [items]);
   if (items.length === 0) {
     return (
       <p className="px-4 py-8 text-center text-sm text-ink-3">
@@ -268,23 +260,8 @@ export function MessageList({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-1 px-3 py-3 md:gap-2 md:px-6 md:py-4">
-      {groups.map((group, index) => (
-        <div
-          key={group.key}
-          className={cn(
-            "flex flex-col gap-1",
-            index === 0 ? "mt-0" : "mt-2 md:mt-1.5",
-            group.author !== undefined &&
-              group.author === selfMemberId &&
-              "-mx-3 rounded-md bg-surface px-3 py-2.5 max-md:-mx-1 md:w-fit md:max-w-[90%] md:min-w-56",
-          )}
-        >
-          {group.items.map((item, index) => (
-            <Fragment key={item.key}>{item.render(index > 0)}</Fragment>
-          ))}
-        </div>
-      ))}
+    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-2 px-6 py-4">
+      {items.map((item, index) => stacked(item, items[index - 1]))}
     </div>
   );
 }

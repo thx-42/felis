@@ -65,13 +65,10 @@ export function ProviderForm({
   workspaceId,
   preset,
   onAdded,
-  submitVariant = "accent",
 }: {
   workspaceId: string;
   preset: ApiKeyPreset;
   onAdded: (providerId: string) => void;
-  /** The first run gives the single blue key to « Continuer ». */
-  submitVariant?: "accent" | "secondary";
 }) {
   const { t } = useTranslation("onboarding");
   const [baseUrl, setBaseUrl] = useState("");
@@ -129,7 +126,7 @@ export function ProviderForm({
         )}
         <Button
           type="submit"
-          variant={submitVariant}
+          variant="accent"
           size="lg"
           className="w-full"
           disabled={mutation.isPending || apiKey.trim() === ""}
