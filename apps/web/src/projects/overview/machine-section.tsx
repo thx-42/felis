@@ -101,7 +101,7 @@ export function MachineSection({
     (points) => points.at(-1)?.value,
   );
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-4 rounded-lg border border-line bg-surface p-4 md:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[17px] font-semibold">{t("env.title")}</h2>
         <RangePicker range={range} setRange={setRange} />

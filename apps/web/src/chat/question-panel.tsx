@@ -35,14 +35,23 @@ function DescribedOptions({
         return (
           <label
             key={option}
-            className="flex cursor-pointer min-h-11 shrink-0 items-center gap-3 rounded-lg bg-raised px-3 py-2 hover:bg-hover has-checked:bg-accent/15 has-checked:text-accent"
+            className="relative flex cursor-pointer min-h-11 shrink-0 items-center gap-3 rounded-md px-3 py-2 hover:bg-hover has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-accent has-checked:bg-accent/15 has-checked:text-accent"
           >
             <input
               type={card.multiple ? "checkbox" : "radio"}
               checked={picked.includes(option)}
               onChange={() => onPick(toggled(picked, option, card.multiple))}
-              className="size-4 shrink-0 accent-accent"
+              className="peer absolute inset-0 size-full cursor-pointer opacity-0"
             />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "grid size-6 shrink-0 place-items-center border border-line-2 text-xs text-ink-2 peer-checked:bg-accent peer-checked:text-bg",
+                card.multiple ? "rounded-xs" : "rounded-full",
+              )}
+            >
+              {picked.includes(option) ? "✓" : index + 1}
+            </span>
             <span className="flex min-w-0 flex-col">
               <span className="text-sm font-semibold">{option}</span>
               {detail ? <span className="t3 text-xs">{detail}</span> : null}

@@ -11,6 +11,7 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "O responde con tus propias palabras…",
+    "explain": "Explicar mi rechazo",
     "refusalPlaceholder": "O explica por qué te niegas…",
     "send": "Enviar",
     "uploading": "Subiendo el archivo…",
@@ -154,6 +155,7 @@
     "deny": "Denegar",
     "alwaysTool": "Permitir siempre esta herramienta",
     "serverAsks": "El servicio también te pide que confirmes:",
+    "parameters": "Ver parámetros",
     "guardDoubts": "El guardián tiene una duda:"
   },
   "conversation": {

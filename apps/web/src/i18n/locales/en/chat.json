@@ -11,6 +11,7 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Or answer in your own words…",
+    "explain": "Explain my refusal",
     "refusalPlaceholder": "Or explain why you refuse…",
     "send": "Send",
     "uploading": "Uploading the file…",
@@ -152,6 +153,7 @@
     "deny": "Deny",
     "alwaysTool": "Always allow this tool",
     "serverAsks": "The service also asks you to confirm:",
+    "parameters": "View parameters",
     "guardDoubts": "The guard has a doubt:"
   },
   "conversation": {

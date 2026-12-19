@@ -79,7 +79,7 @@ function SendButton({ ready }: { ready: boolean }) {
       size="icon"
       aria-label={t("composer.send")}
       disabled={!ready}
-      className="ml-auto rounded-md md:size-9 md:rounded-[10px]"
+      className="ml-auto rounded-md disabled:border-transparent disabled:bg-raised md:size-9 md:rounded-[10px]"
     >
       <svg
         viewBox="0 0 24 24"

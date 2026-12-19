@@ -277,7 +277,7 @@ export function MessageList({
             index === 0 ? "mt-0" : "mt-2 md:mt-1.5",
             group.author !== undefined &&
               group.author === selfMemberId &&
-              "-mx-3 rounded-md bg-surface px-3 py-2.5 max-md:-mx-1",
+              "-mx-3 rounded-md bg-surface px-3 py-2.5 max-md:-mx-1 md:w-fit md:max-w-[90%] md:min-w-56",
           )}
         >
           {group.items.map((item, index) => (

@@ -11,6 +11,7 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Oder antworte in eigenen Worten…",
+    "explain": "Ablehnung begründen",
     "refusalPlaceholder": "Oder erkläre, warum du ablehnst…",
     "send": "Senden",
     "uploading": "Datei wird hochgeladen…",
@@ -152,6 +153,7 @@
     "deny": "Ablehnen",
     "alwaysTool": "Dieses Tool immer erlauben",
     "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:",
+    "parameters": "Parameter anzeigen",
     "guardDoubts": "Der Wächter hat Zweifel:"
   },
   "conversation": {

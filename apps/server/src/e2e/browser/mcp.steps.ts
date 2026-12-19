@@ -131,6 +131,8 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   );
   await write(page, "Essaie l’écho.");
   await button(page, "Autoriser").waitFor();
+  const explanation = page.getByPlaceholder("Ou explique pourquoi tu refuses…");
+  expect(await explanation.isVisible()).toBe(false);
   await shot(page, "approval");
   const viewport = page.viewportSize();
   if (viewport) {
@@ -138,6 +140,10 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
     await shot(page, "phone-approval");
     await page.setViewportSize(viewport);
   }
+  await page.getByText("Voir les paramètres", { exact: true }).click();
+  await page.getByText("coucou", { exact: true }).first().waitFor();
+  await page.getByText("Expliquer mon refus", { exact: true }).click();
+  await explanation.waitFor();
   await button(page, "Autoriser").click();
   await answered(page, "L’écho répond.");
   expect(fake.calls.at(-1)?.body).toContain("coucou");

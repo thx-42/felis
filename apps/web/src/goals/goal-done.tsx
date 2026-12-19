@@ -75,7 +75,7 @@ function Deliverable({ label, href }: { label: string; href: string }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="flex items-center gap-2.5 rounded-md border border-line-2 bg-surface px-3.5 py-2.5 text-sm hover:bg-hover"
+      className="flex items-center gap-2.5 min-h-11 rounded-md border border-line-2 bg-raised px-3.5 py-2.5 text-sm hover:border-accent/60 hover:bg-hover"
     >
       <span className="text-accent">
         <LinkIcon />
@@ -108,6 +108,7 @@ function ResultCard({
   const root = rootPart(goal);
   const links = report === null ? [] : deliverablesOf(report);
   const body = reportBody(report ?? "", links);
+  const title = /^#{1,2} +([^\n]+)\n+/.exec(body);
   return (
     <section
       aria-label={t("report")}
@@ -118,7 +119,7 @@ function ResultCard({
       }}
     >
       <span
-        className="fade fade-down o-25 [--fade:var(--ok)]"
+        className="fade fade-down o-10 [--fade:var(--ok)]"
         aria-hidden="true"
       />
       <div className="relative flex flex-col gap-5 p-5 md:p-7">
@@ -134,14 +135,14 @@ function ResultCard({
               {t("doneIn", { count: goal.turnsUsed })}
             </p>
             <h2 className="mt-0.5 text-[22px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] md:text-[24px]">
-              {root.title}
+              {title?.[1] ?? root.title}
             </h2>
           </div>
           <ReopenButton workspaceId={workspaceId} goal={goal} />
         </header>
         {!body ? null : (
           <Markdown
-            text={body}
+            text={title ? body.slice(title[0].length) : body}
             className="text-[15.5px] leading-[1.7] text-ink-2"
           />
         )}

@@ -11,6 +11,7 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "或用自己的话回答…",
+    "explain": "说明拒绝原因",
     "refusalPlaceholder": "或说明你拒绝的理由…",
     "send": "发送",
     "uploading": "正在上传文件…",
@@ -152,6 +153,7 @@
     "deny": "拒绝",
     "alwaysTool": "始终允许此工具",
     "serverAsks": "服务还要求你确认：",
+    "parameters": "查看参数",
     "guardDoubts": "守卫有疑虑："
   },
   "conversation": {

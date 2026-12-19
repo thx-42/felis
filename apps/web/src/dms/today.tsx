@@ -19,11 +19,9 @@ const heading = "mt-7 mb-2 px-2 text-sm font-semibold text-ink";
 function Updates({
   entries,
   history = false,
-  work,
 }: {
   entries: News;
   history?: boolean;
-  work?: Map<string, string>;
 }) {
   const { t } = useTranslation("dms");
   const spaces = useMe().data?.workspaces;
@@ -45,8 +43,8 @@ function Updates({
             t("page.title")}{" "}
           / {item.title}
         </div>
-        <p className="line-clamp-2 text-sm text-ink-2 wrap-anywhere">
-          {work?.get(item.id) ?? item.excerpt}
+        <p className="line-clamp-2 text-sm whitespace-pre-line text-ink-2 wrap-anywhere">
+          {item.excerpt}
         </p>
       </div>
       <time className="num text-xs text-ink-3" dateTime={item.at}>
@@ -103,7 +101,7 @@ function Pending({ panel }: { panel: Panel }) {
       {panel.needs.length > 0 && (
         <h2 className={heading}>
           <span className="dot warn inline-block" aria-hidden="true" />{" "}
-          {t("forYou")} · {panel.needs.length}
+          {t("forYou")}
         </h2>
       )}
       {panel.needs.map((need) => {
@@ -113,7 +111,7 @@ function Pending({ panel }: { panel: Panel }) {
         return (
           <div
             key={need.kind === "approval" ? need.call.id : need.runId}
-            className="mb-3 rounded-xl border border-line bg-surface p-1 focus-within:border-accent/60"
+            className="mb-3 rounded-lg border border-line bg-surface/60 p-1 focus-within:border-accent/60"
           >
             <div className={row}>
               <Face agent={need.agent} />
@@ -194,26 +192,50 @@ function newest(entries: News, key: (entry: News[number]) => string) {
   });
 }
 
-function useWork(entries: News) {
-  const { t } = useTranslation("projects");
-  const groups = Map.groupBy(
-    entries.filter((item) => item.author.kind === "agent" && !item.direct),
-    (item) => item.author.agentId ?? item.author.id,
-  );
-  const latest: News = [];
-  const work = new Map<string, string>();
-  for (const messages of groups.values()) {
+function AgentWork({ groups }: { groups: Map<string, News> }) {
+  const spaces = useMe().data?.workspaces;
+  return Array.from(groups, ([id, messages]) => {
     const first = messages[0];
-    if (!first) continue;
-    latest.push(first);
-    const topics = [...new Set(messages.map((m) => m.title))];
-    const activity = t("activity.messages", { count: messages.length });
-    work.set(
-      first.id,
-      [activity, ...topics.slice(1, 3), first.excerpt].join(" · "),
+    if (!first) return null;
+    return (
+      <section key={id} className="flex items-start gap-3 px-2 py-3">
+        <MemberAvatar member={first.author} size={34} />
+        <div className="min-w-0 flex-1">
+          <h3 className="text-sm font-semibold">{first.author.displayName}</h3>
+          {newest(messages, (m) => m.threadId)
+            .slice(0, 2)
+            .map((item) => (
+              <Link
+                key={item.id}
+                className="flex min-h-11 items-center gap-2 rounded-md text-sm no-underline hover:bg-hover md:min-h-9"
+                to="/w/$workspaceId/t/$threadId"
+                params={{
+                  workspaceId: item.workspaceId,
+                  threadId: item.threadId,
+                }}
+              >
+                <span className="min-w-0 flex-1 line-clamp-2 text-ink-2 wrap-anywhere">
+                  <span className="text-xs text-ink-3">
+                    {
+                      spaces?.find((space) => space.id === item.workspaceId)
+                        ?.name
+                    }{" "}
+                    / {item.title} ·{" "}
+                  </span>
+                  {item.excerpt.replace(/\s+/g, " ").trim()}
+                </span>
+                <time className="num text-xs text-ink-3" dateTime={item.at}>
+                  {new Date(item.at).toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
+                </time>
+              </Link>
+            ))}
+        </div>
+      </section>
     );
-  }
-  return { latest, work };
+  });
 }
 
 export function Today() {
@@ -235,12 +257,15 @@ export function Today() {
     entries.filter((item) => item.direct),
     (item) => item.threadId,
   );
-  const { latest, work } = useWork(entries);
+  const groups = Map.groupBy(
+    entries.filter((item) => item.author.kind === "agent" && !item.direct),
+    (item) => item.author.agentId ?? item.author.id,
+  );
   return (
     <section className="mx-auto w-full max-w-3xl px-3 py-5 md:px-8 md:py-10">
       <div className="flex items-center justify-between px-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("today")}</h1>
-        <Link to="/agents" className="btn btn-ghost btn-sm text-ink-3">
+        <Link to="/agents" className="btn btn-ghost max-md:min-h-11 text-ink-2">
           {t("shell:side.agents")}
         </Link>
       </div>
@@ -279,14 +304,14 @@ export function Today() {
               <Updates entries={replies} />
             </>
           )}
-          {latest.length > 0 && (
+          {groups.size > 0 && (
             <>
               <h2 className={heading}>{t("work")}</h2>
-              <Updates entries={latest} work={work} />
+              <AgentWork groups={groups} />
             </>
           )}
           {!replies.length &&
-            !latest.length &&
+            !groups.size &&
             !panel.data.needs.length &&
             !panel.data.working.length && (
               <p className={heading}>{t("panel:calm")}</p>

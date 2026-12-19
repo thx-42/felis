@@ -36,7 +36,7 @@ export function PhoneTile({
       aria-current={space.here ? "page" : undefined}
       className={`${tileClass} no-underline aria-[current=page]:bg-hover aria-[current=page]:text-ink`}
     >
-      <SpaceIcon space={space.key} className="size-[18px]" />
+      <SpaceIcon space={space.key} className="size-5" />
       <span className="max-w-full truncate">{t(`spaces.${space.key}`)}</span>
     </Link>
   );
@@ -57,7 +57,7 @@ export function PhoneMore({
         title={t("spaces.more")}
         className={`${tileClass} data-[state=open]:bg-hover data-[state=open]:text-ink`}
       >
-        <MoreIcon className="size-[18px]" />
+        <MoreIcon className="size-5" />
         <span className="max-w-full truncate">{t("spaces.more")}</span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

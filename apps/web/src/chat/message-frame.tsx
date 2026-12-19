@@ -65,12 +65,12 @@ export function Byline({
       )}
       {own.card}
       {agent ? (
-        <Badge variant="agent" size="tag" className="-ml-0.5">
+        <Badge variant="agent" size="tag" className="-ml-0.5 opacity-80">
           {t("messageFrame.agentBadge")}
         </Badge>
       ) : null}
       {time === undefined ? null : (
-        <time className="num text-[13px] font-normal text-ink-3" dateTime={at}>
+        <time className="num text-xs font-normal text-ink-3" dateTime={at}>
           {time}
         </time>
       )}

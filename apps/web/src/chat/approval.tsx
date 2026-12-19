@@ -69,7 +69,18 @@ export function Approval({
       )}
       <div className="grid min-w-0 gap-2">
         <ToolTitle view={toolView(call)} />
-        <ToolArguments call={call} />
+        {isMcpToolName(call.toolName) &&
+        !call.guard &&
+        Object.keys(call.input ?? {}).length ? (
+          <details className="text-sm text-ink-2">
+            <summary className="cursor-pointer py-2">
+              {t("approval.parameters")}
+            </summary>
+            <ToolArguments call={call} />
+          </details>
+        ) : (
+          <ToolArguments call={call} />
+        )}
       </div>
       {call.confirmation === undefined ? null : (
         <div className="grid gap-1 text-sm">

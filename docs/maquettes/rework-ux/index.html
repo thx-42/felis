@@ -24,7 +24,7 @@ img{width:100%;height:auto}
 <header><strong>felis / maquettes</strong><nav><button>Téléphone</button><button>Ordinateur</button></nav>
 <select aria-label="Écran"></select></header>
 <main>
-<figure><figcaption><select aria-label="Référence"><option>Maquette</option><option>Avant</option></select><a target="_blank">Ouvrir ↗</a></figcaption><div class="frame"><img hidden alt="Avant la refonte"><iframe title="Maquette"></iframe></div></figure>
+<figure><figcaption><select aria-label="Référence"><option>Maquette</option><option>Avant la refonte</option><option>Version précédente</option></select><a target="_blank">Ouvrir ↗</a></figcaption><div class="frame"><img hidden alt="Avant la refonte"><iframe title="Maquette"></iframe></div></figure>
 <figure><figcaption>Application <a target="_blank">Ouvrir ↗</a></figcaption><div class="frame"><img alt="Capture de l’application"></div></figure>
 </main>
 <script>
@@ -64,14 +64,18 @@ function show(){
  const w=device?1440:390;
  for(const el of [before,after]) el.style.maxWidth=w+'px';
  after.hidden=!actual;
- if(actual) after.querySelector('a').href=capture.src='apres/'+actual+'.jpg?v=31-6';
+ if(actual) after.querySelector('a').href=capture.src='apres/'+actual+'.jpg?v=31-7';
  version.options[1].disabled=!shot;
- if(!shot)version.selectedIndex=0;
- frame.hidden=version.selectedIndex===1;
+ version.options[2].disabled=!actual;
+ if(version.selectedOptions[0].disabled)version.selectedIndex=0;
+ frame.hidden=version.selectedIndex!==0;
  before.querySelector('img').hidden=!frame.hidden;
  frame.parentElement.style.height='auto';
  if(frame.hidden){
-  before.querySelector('a').href=before.querySelector('img').src='avant/'+shot+'.jpg';
+  const previous=version.selectedIndex===2;
+  const image=before.querySelector('img');
+  image.alt=version.value;
+  before.querySelector('a').href=image.src=(previous?'precedent/'+actual:'avant/'+shot)+'.jpg';
   return;
  }
  frame.width=w;frame.height=device?(page==='autorisation'?460:900):844;frame.title=title;

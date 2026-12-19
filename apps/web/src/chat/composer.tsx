@@ -4,7 +4,12 @@ import type {
   SidebarMember,
   Upload,
 } from "@felis/shared";
-import type { KeyboardEvent, ReactNode, RefObject } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  type RefObject,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { i18n } from "../i18n/i18n.ts";
 import { useDictation } from "../voice/use-dictation.ts";
@@ -100,7 +105,35 @@ function formStyle(embedded: boolean | undefined) {
 function boxStyle(embedded: boolean | undefined) {
   return embedded
     ? "relative"
-    : "relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1.5 transition-colors focus-within:border-accent/60";
+    : "relative [[data-collapsed=true]+&]:hidden rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1.5 md:p-2.5 transition-colors focus-within:border-accent/60";
+}
+
+function RefusalToggle({
+  children,
+  ready,
+}: {
+  children: ReactNode;
+  ready: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const { t } = useTranslation("chat");
+  return (
+    <div
+      data-collapsed={!open && !ready}
+      className="flex flex-wrap items-center justify-between gap-1"
+    >
+      <button
+        type="button"
+        hidden={ready}
+        aria-expanded={open}
+        className="min-h-11 px-2 text-sm text-ink-2 hover:text-ink"
+        onClick={() => setOpen(!open)}
+      >
+        {t("composer.explain")}
+      </button>
+      {children}
+    </div>
+  );
 }
 
 export function Composer({
@@ -148,7 +181,11 @@ export function Composer({
         skip={choices ? undefined : onSkip}
         panel={flow.panel}
       />
-      {activity}
+      {approval ? (
+        <RefusalToggle ready={draft.ready}>{activity}</RefusalToggle>
+      ) : (
+        activity
+      )}
       <div data-tour="composer" className={boxStyle(embedded)}>
         {mention.menu}
         {choices === undefined || approval ? null : (

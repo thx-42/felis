@@ -50,6 +50,7 @@ function useActionError() {
 }
 
 function ThreadBody({
+  write,
   responder,
   state,
   error,
@@ -58,6 +59,7 @@ function ThreadBody({
   runAction,
   cards,
 }: {
+  write: boolean;
   responder: SidebarMember | undefined;
   state: ThreadState | undefined;
   error: Error | null;
@@ -67,6 +69,8 @@ function ThreadBody({
   cards: CardActions;
 }) {
   const { t } = useTranslation("chat");
+  const docked =
+    write && state?.toolCalls.find((call) => call.status === "pending");
   if (
     responder &&
     state?.origin === null &&
@@ -90,7 +94,11 @@ function ThreadBody({
           selfMemberId={state.selfMemberId}
           messages={state.messages}
           runs={state.runs}
-          toolCalls={state.toolCalls}
+          toolCalls={
+            docked
+              ? state.toolCalls.filter((call) => call !== docked)
+              : state.toolCalls
+          }
           members={members}
           onRetry={(runId) => runAction(() => thread.retry(runId))}
           cards={cardActions(state, cards, (outcome) =>
@@ -249,6 +257,7 @@ function ConversationBody({
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
   const replying = useReplying(members);
+  const shared = { write: rights.write, state, members, thread, runAction };
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header
@@ -279,12 +288,9 @@ function ConversationBody({
             onReply={replying.onReply}
           >
             <ThreadBody
+              {...shared}
               responder={rights.write ? responder : undefined}
-              state={state}
               error={thread.error}
-              members={members}
-              thread={thread}
-              runAction={runAction}
               cards={{ onApplied, workspaceId }}
             />
           </ThreadContexts>
@@ -296,12 +302,8 @@ function ConversationBody({
         </p>
       )}
       <WritingArea
-        write={rights.write}
-        state={state}
-        members={members}
+        {...shared}
         title={to}
-        thread={thread}
-        runAction={runAction}
         onAttach={skippable && !temporary ? upload : undefined}
         suggest={source}
         tools={composerTools}
