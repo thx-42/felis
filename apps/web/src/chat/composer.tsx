@@ -120,13 +120,13 @@ function RefusalToggle({
   return (
     <div
       data-collapsed={!open && !ready}
-      className="flex flex-wrap items-center justify-between gap-1"
+      className="flex flex-wrap items-center justify-between gap-1 rounded-md bg-surface/60 px-1"
     >
       <button
         type="button"
         hidden={ready}
         aria-expanded={open}
-        className="min-h-11 px-2 text-sm text-ink-2 hover:text-ink"
+        className="min-h-11 rounded-sm px-2 text-[13px] text-ink-2 hover:bg-hover hover:text-ink"
         onClick={() => setOpen(!open)}
       >
         {t("composer.explain")}

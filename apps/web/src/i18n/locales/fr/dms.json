@@ -6,6 +6,15 @@
   "now": "À suivre",
   "history": "Historique · 7 jours",
   "replies": "Réponses et mentions",
+  "actions": {
+    "write_note": "Note enregistrée",
+    "create_artifact": "Artefact créé",
+    "finish_goal": "Objectif clôturé",
+    "write_file": "Fichier écrit",
+    "edit_file": "Fichier modifié",
+    "bash": "Commande exécutée",
+    "read_file": "Fichier consulté"
+  },
   "work": "Travail des agents",
   "mute": "Mettre en sourdine",
   "unmute": "Réactiver le son",

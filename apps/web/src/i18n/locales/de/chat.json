@@ -135,7 +135,7 @@
       "bash": "{{name}} möchte einen Befehl ausführen",
       "read_file": "{{name}} möchte eine Datei lesen",
       "write_file": "{{name}} möchte eine Datei schreiben",
-      "mcp": "{{name}} möchte ein Tool verwenden",
+      "mcp": "{{name}} möchte {{tool}} verwenden",
       "edit_file": "{{name}} möchte eine Datei bearbeiten",
       "python": "{{name}} möchte Python ausführen",
       "lsp": "{{name}} möchte Code analysieren",

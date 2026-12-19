@@ -4245,10 +4245,13 @@ Pour les nouvelles, `GET /api/panel/activity` examine les 200 derniers messages 
 par espace sur sept jours, puis vérifie la lecture de chaque fil. Ce plafond peut omettre
 des messages plus anciens dans un espace chargé. Le début du jour suit l’heure du lecteur.
 
-La vue retient la dernière réponse ou mention par conversation et le dernier autre message
-par agent, avec le nombre de messages et les sujets abordés. Les demandes en attente
-ne sont affichées qu’une fois. L’historique conserve le détail accessible. Les extraits de 240 caractères au plus
-ne nécessitent aucun appel à un modèle. Ils peuvent décrire une étape intermédiaire.
+La vue retient la dernière réponse ou mention par conversation et deux sujets par agent
+pour le reste de son activité. Chaque sujet ouvre son propre fil. Après contrôle des accès,
+le serveur ne transmet pour le résumé que les catégories connues des actions terminées
+avec succès, sans argument ni résultat d’outil. Le client cite une phrase du dernier extrait
+visible (240 caractères au plus), accompagnée de deux catégories au maximum pour le sujet.
+Cette synthèse locale n’appelle aucun modèle. Une action réussie ne garantit pas que la tâche
+est terminée. Les demandes en attente ne sont affichées qu’une fois et l’historique garde le détail.
 
 Le bilan d’objectif garde le rapport complet. Faute de liste de livrables dans les données,
 les raccourcis reprennent les liens Markdown HTTP et HTTPS du rapport. L’effort est exprimé

@@ -133,6 +133,9 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await button(page, "Autoriser").waitFor();
   const explanation = page.getByPlaceholder("Ou explique pourquoi tu refuses…");
   expect(await explanation.isVisible()).toBe(false);
+  await page
+    .getByText("Minou Chef demande à utiliser Echo", { exact: true })
+    .waitFor();
   await shot(page, "approval");
   const viewport = page.viewportSize();
   if (viewport) {

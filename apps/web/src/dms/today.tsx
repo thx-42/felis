@@ -10,6 +10,7 @@ import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
+import { topicSummary } from "./topic-summary.ts";
 
 type News = z.infer<typeof activitySchema>;
 const row =
@@ -192,7 +193,25 @@ function newest(entries: News, key: (entry: News[number]) => string) {
   });
 }
 
+function summarizeTopic(
+  messages: News,
+  item: News[number],
+  sentences: Intl.Segmenter,
+  t: ReturnType<typeof useTranslation<"dms">>["t"],
+) {
+  const topic = messages.filter((m) => m.threadId === item.threadId);
+  const actions = [...new Set(topic.flatMap((m) => m.actions ?? []))]
+    .slice(0, 2)
+    .map((action) => t(`actions.${action}`));
+  const result = topicSummary(item.excerpt, sentences);
+  return [...actions, result].join(" · ");
+}
+
 function AgentWork({ groups }: { groups: Map<string, News> }) {
+  const { t, i18n } = useTranslation("dms");
+  const sentences = new Intl.Segmenter(i18n.language, {
+    granularity: "sentence",
+  });
   const spaces = useMe().data?.workspaces;
   return Array.from(groups, ([id, messages]) => {
     const first = messages[0];
@@ -214,15 +233,17 @@ function AgentWork({ groups }: { groups: Map<string, News> }) {
                   threadId: item.threadId,
                 }}
               >
-                <span className="min-w-0 flex-1 line-clamp-2 text-ink-2 wrap-anywhere">
+                <span className="min-w-0 flex-1 py-1 text-ink-2 wrap-anywhere">
                   <span className="text-xs text-ink-3">
                     {
                       spaces?.find((space) => space.id === item.workspaceId)
                         ?.name
                     }{" "}
-                    / {item.title} ·{" "}
+                    / {item.title}
                   </span>
-                  {item.excerpt.replace(/\s+/g, " ").trim()}
+                  <span className="line-clamp-2">
+                    {summarizeTopic(messages, item, sentences, t)}
+                  </span>
                 </span>
                 <time className="num text-xs text-ink-3" dateTime={item.at}>
                   {new Date(item.at).toLocaleTimeString([], {

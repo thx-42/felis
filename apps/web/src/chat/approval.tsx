@@ -9,8 +9,15 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { ToolArguments } from "./tool-arguments.tsx";
-import { ToolTitle } from "./tool-title.tsx";
 import { toolView } from "./tool-view.ts";
+
+function toolLabel(call: ToolCall) {
+  const view = toolView(call);
+  const provider = view.provider?.title;
+  return provider && provider.toLowerCase() !== view.name.toLowerCase()
+    ? `${provider} · ${view.name}`
+    : view.name;
+}
 
 /** A call waiting for a human, docked on the input that can say why not. */
 export function Approval({
@@ -52,11 +59,11 @@ export function Approval({
           : "border-warn/45 bg-warn/5",
       )}
     >
-      <p className="flex items-center gap-2 text-sm font-semibold">
+      <p className="flex items-center gap-2 text-sm font-semibold wrap-anywhere">
         <span className="dot warn" aria-hidden="true" />
         {isComputerToolName(call.toolName)
           ? t(`approval.ask.${call.toolName}`, { name: agentName })
-          : t("approval.ask.mcp", { name: agentName })}
+          : t("approval.ask.mcp", { name: agentName, tool: toolLabel(call) })}
       </p>
 
       {call.guard === undefined ? null : (
@@ -68,12 +75,11 @@ export function Approval({
         </div>
       )}
       <div className="grid min-w-0 gap-2">
-        <ToolTitle view={toolView(call)} />
         {isMcpToolName(call.toolName) &&
         !call.guard &&
         Object.keys(call.input ?? {}).length ? (
           <details className="text-sm text-ink-2">
-            <summary className="cursor-pointer py-2">
+            <summary className="cursor-pointer py-2 hover:text-ink max-md:min-h-11">
               {t("approval.parameters")}
             </summary>
             <ToolArguments call={call} />
@@ -105,7 +111,7 @@ export function Approval({
         {/* A doubt of the guard is judged each time: "always" is not offered. */}
         {call.guard === undefined ? (
           <Button
-            className="md:ml-auto max-md:w-full text-ink-2"
+            className="md:ml-auto max-md:w-full text-ink-2 hover:text-ink"
             variant="ghost"
             size="sm"
             disabled={busy}

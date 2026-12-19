@@ -101,6 +101,16 @@ export const accountLimitsSchema = z.object({
 export type LimitWindow = z.infer<typeof limitWindowSchema>;
 export type AccountLimit = z.infer<typeof accountLimitSchema>;
 
+export const activityActionSchema = z.enum([
+  "write_note",
+  "create_artifact",
+  "finish_goal",
+  "write_file",
+  "edit_file",
+  "bash",
+  "read_file",
+]);
+
 export const activitySchema = z.array(
   z.object({
     id: z.string(),
@@ -109,6 +119,7 @@ export const activitySchema = z.array(
     title: z.string(),
     author: sidebarMemberSchema,
     excerpt: z.string(),
+    actions: z.array(activityActionSchema).optional(),
     runId: z.string().nullable(),
     direct: z.boolean(),
     at: z.iso.datetime(),

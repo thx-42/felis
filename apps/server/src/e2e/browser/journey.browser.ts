@@ -3,6 +3,7 @@ import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
 import { usesAnAppWithAServer } from "./app-server.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
+import { busyToday } from "./busy-today.steps.ts";
 import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
 import { managesAComputer } from "./computers.steps.ts";
@@ -230,6 +231,8 @@ describe("slice 1 in a real browser", () => {
   codeSteps(() => world);
   test("slice 24. a computer added, woken, renamed, deleted", () =>
     managesAComputer(world));
+  test("Today groups concurrent requests across conversations", () =>
+    busyToday(world));
   test("slice 23. an update found, waited for, then installed", () =>
     updates.updatesTheInstance(world));
   test("slice 23. a failed update, tried again on a phone", () =>

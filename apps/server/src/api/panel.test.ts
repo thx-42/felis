@@ -166,6 +166,13 @@ test("a call to approve can be decided from what the panel says", async () => {
   );
   expect(decided.status).toBe(200);
   await server.runs.idle();
+  const activity = await (
+    await server.browser.get("/api/panel/activity")
+  ).json();
+  expect(activity).toContainEqual(
+    expect.objectContaining({ threadId, actions: ["bash"] }),
+  );
+  expect(JSON.stringify(activity)).not.toContain("echo salut");
   expect((await panel()).needs).toEqual([]);
 });
 

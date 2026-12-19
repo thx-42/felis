@@ -1,10 +1,11 @@
-import { and, desc, eq, gte, isNull, ne } from "drizzle-orm";
+import { activityActionSchema, type z } from "@felis/shared";
+import { and, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { memberRows } from "../api/sidebar-members.ts";
 import { readsThread } from "../chat/access.ts";
 import { readMentions } from "../chat/mentions.ts";
 import type { Database } from "../db/database.ts";
-import { channel, member, message, thread } from "../db/schema.ts";
+import { channel, member, message, thread, toolCall } from "../db/schema.ts";
 
 const parent = alias(message, "parent");
 
@@ -76,9 +77,46 @@ async function forSeat(
   });
 }
 
+/** Only public action categories, never arguments or tool output. */
+function completedActions(db: Database, ids: string[]) {
+  const actions = new Map<string, Set<z.infer<typeof activityActionSchema>>>();
+  if (!ids.length) return actions;
+  const rows = db
+    .selectDistinct({ id: toolCall.runId, name: toolCall.toolName })
+    .from(toolCall)
+    .where(
+      and(
+        inArray(toolCall.runId, ids),
+        eq(toolCall.status, "done"),
+        isNull(toolCall.parentId),
+      ),
+    )
+    .all();
+  for (const { id, name } of rows) {
+    const action = activityActionSchema.safeParse(name);
+    if (!action.success) continue;
+    const set =
+      actions.get(id) ?? new Set<z.infer<typeof activityActionSchema>>();
+    set.add(action.data);
+    actions.set(id, set);
+  }
+  return actions;
+}
+
 export async function activity(db: Database, userId: string) {
   const seats = db.select().from(member).where(eq(member.userId, userId)).all();
   const since = new Date(Date.now() - 7 * 86400000);
   const rows = await Promise.all(seats.map((seat) => forSeat(db, seat, since)));
-  return rows.flat().sort((a, b) => b.at.localeCompare(a.at));
+  return rows
+    .flatMap((entries) => {
+      const actions = completedActions(
+        db,
+        entries.flatMap((item) => (item.runId ? [item.runId] : [])),
+      );
+      return entries.map((item) => ({
+        ...item,
+        actions: item.runId ? Array.from(actions.get(item.runId) ?? []) : [],
+      }));
+    })
+    .sort((a, b) => b.at.localeCompare(a.at));
 }

@@ -5,6 +5,15 @@
   "now": "Now",
   "history": "History · 7 days",
   "replies": "Replies and mentions",
+  "actions": {
+    "write_note": "Note saved",
+    "create_artifact": "Artifact created",
+    "finish_goal": "Goal closed",
+    "write_file": "File written",
+    "edit_file": "File edited",
+    "bash": "Command run",
+    "read_file": "File read"
+  },
   "work": "Agent activity",
   "mute": "Mute",
   "unmute": "Unmute",

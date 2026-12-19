@@ -107,7 +107,11 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   // Rewriting forks: the new version is answered in a thread of its own.
   await onMessage(page, "Prépare le Japon.", "Modifier");
   await page.getByLabel("Modifier le message").fill("Prépare la Corée.");
-  fake.queue({ chunks: ["Cap sur Séoul."] });
+  fake.queue({
+    chunks: [
+      "Cap sur Séoul. J’ai comparé les trajets depuis l’aéroport et retenu le train direct.",
+    ],
+  });
   await button(page, "Envoyer dans un fil").click();
   await answered(page, "Cap sur Séoul.");
   await shot(page, "05-bis-fork");
@@ -261,6 +265,12 @@ export async function answersFromToday({ page, fake }: World) {
     await today.evaluate(
       "document.fonts.ready.then(()=>document.activeViewTransition?.finished)",
     );
+    await today
+      .getByText(
+        "J’ai comparé les trajets depuis l’aéroport et retenu le train direct.",
+        { exact: true },
+      )
+      .waitFor();
     await shot(today, "today");
     await today.setViewportSize({ width: 390, height: 844 });
     await option.waitFor();

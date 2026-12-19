@@ -6,6 +6,15 @@
   "now": "Ahora",
   "history": "Historial · 7 días",
   "replies": "Respuestas y menciones",
+  "actions": {
+    "write_note": "Nota guardada",
+    "create_artifact": "Artefacto creado",
+    "finish_goal": "Objetivo cerrado",
+    "write_file": "Archivo escrito",
+    "edit_file": "Archivo editado",
+    "bash": "Comando ejecutado",
+    "read_file": "Archivo leído"
+  },
   "work": "Actividad de los agentes",
   "mute": "Silenciar",
   "unmute": "Activar sonido",

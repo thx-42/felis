@@ -135,7 +135,7 @@
       "bash": "{{name}} 请求运行命令",
       "read_file": "{{name}} 请求读取文件",
       "write_file": "{{name}} 请求写入文件",
-      "mcp": "{{name}} 请求使用工具",
+      "mcp": "{{name}} 请求使用 {{tool}}",
       "edit_file": "{{name}} 请求编辑文件",
       "python": "{{name}} 请求运行 Python",
       "lsp": "{{name}} 请求分析代码",
