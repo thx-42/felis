@@ -37,9 +37,12 @@ function TreeList({
         node.kind === "folder" ? (
           <li key={`folder:${node.path}`}>
             <details open>
-              <summary className="row min-h-8 cursor-pointer gap-2 px-2 py-1 font-medium text-[13.5px]">
+              <summary className="row min-h-8 max-md:min-h-11 cursor-pointer gap-2 px-2 py-1 font-medium text-[13.5px]">
                 <span className="t3 inline-flex">{chevron}</span>
-                {node.name}
+                <span className="truncate">{node.name}</span>
+                <span className="num ml-auto text-xs text-ink-3">
+                  {node.children.length}
+                </span>
               </summary>
               <TreeList
                 nodes={node.children}

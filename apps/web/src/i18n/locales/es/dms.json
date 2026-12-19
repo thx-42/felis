@@ -1,4 +1,7 @@
 {
+  "waiting_one": "{{count}} solicitud pendiente",
+  "waiting_many": "{{count}} solicitudes pendientes",
+  "waiting_other": "{{count}} solicitudes pendientes",
   "today": "Hoy",
   "now": "Ahora",
   "history": "Historial · 7 días",
@@ -17,6 +20,7 @@
     "loadError": "No se pudieron cargar los mensajes privados.",
     "empty": "Aún no hay mensajes privados. Abre la página de un agente para escribirle."
   },
+  "conversations": "Conversaciones",
   "openError": "No se pudo abrir el mensaje privado.",
   "agentFallback": "Agente",
   "space": {

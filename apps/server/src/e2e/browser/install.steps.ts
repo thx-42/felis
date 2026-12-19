@@ -110,4 +110,11 @@ export async function arrivesInGeneral(world: World): Promise<void> {
   await answered(page, "Bonjour, je suis Minou.");
   expect(page.url()).toMatch(/\/w\/[^/]+\/t\//);
   await shot(page, "04-arrival");
+  const size = page.viewportSize();
+  if (size && process.env.FELIS_SHOTS) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await answered(page, "Bonjour, je suis Minou.");
+    await shot(page, "phone-first");
+    await page.setViewportSize(size);
+  }
 }

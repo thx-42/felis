@@ -1,4 +1,6 @@
 {
+  "waiting_one": "{{count}} 件のリクエスト",
+  "waiting_other": "{{count}} 件のリクエスト",
   "today": "今日",
   "now": "現在",
   "history": "履歴・7日間",
@@ -17,6 +19,7 @@
     "loadError": "プライベートメッセージを読み込めませんでした。",
     "empty": "プライベートメッセージはまだありません。エージェントのページを開いてメッセージを送信してください。"
   },
+  "conversations": "会話",
   "openError": "プライベートメッセージを開けませんでした。",
   "agentFallback": "エージェント",
   "space": {

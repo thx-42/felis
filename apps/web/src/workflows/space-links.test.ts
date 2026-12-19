@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { ownSpaces } from "../space/own-spaces.ts";
-import { spaces, visibleSpaces } from "./space-links.tsx";
+import { phoneTiles, spaces, visibleSpaces } from "./space-links.tsx";
 
 test("private and shared spaces keep the same order, then workspace tools", () => {
   const keys = spaces.map((space) => space.key);
@@ -22,4 +22,24 @@ test("the vault stays reachable when the library is hidden", () => {
   expect(
     visibleSpaces(["library"], []).map((space) => space.key),
   ).not.toContain("safe");
+});
+
+test("phone shortcuts keep all other destinations in More", () => {
+  const { tiles, rest } = phoneTiles(visibleSpaces(undefined, []));
+  expect(tiles.map((item) => item.key)).toEqual([
+    "agenda",
+    "library",
+    "artifacts",
+  ]);
+  expect(rest.map((item) => item.key)).toEqual([
+    "tasks",
+    "workflows",
+    "org",
+    "code",
+  ]);
+  expect(
+    phoneTiles(visibleSpaces(undefined, ["library"])).tiles.map(
+      (item) => item.key,
+    ),
+  ).toContain("safe");
 });

@@ -1,4 +1,6 @@
 {
+  "waiting_one": "{{count}} pending request",
+  "waiting_other": "{{count}} pending requests",
   "today": "Today",
   "now": "Now",
   "history": "History · 7 days",
@@ -17,6 +19,7 @@
     "loadError": "The private messages could not be loaded.",
     "empty": "No private messages yet. Open an agent’s page to write to it."
   },
+  "conversations": "Conversations",
   "openError": "The private message could not be opened.",
   "agentFallback": "Agent",
   "space": {

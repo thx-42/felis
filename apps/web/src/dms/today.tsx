@@ -1,9 +1,11 @@
 import { activitySchema, type Panel, type z } from "@felis/shared";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
+import { Composer } from "../chat/composer.tsx";
+import { useThreadActions } from "../chat/use-thread.ts";
 import { api } from "../lib/api.ts";
 import { useMe } from "../onboarding/queries.ts";
 import { Face } from "../panel/face.tsx";
@@ -13,7 +15,7 @@ import { TodayIcon } from "../workflows/space-icon.tsx";
 type News = z.infer<typeof activitySchema>;
 const row =
   "flex min-h-12 items-start gap-3 rounded-md px-2 py-3 hover:bg-hover";
-const heading = "mt-6 mb-1 px-2 text-sm font-medium text-ink-2";
+const heading = "mt-7 mb-2 px-2 text-sm font-semibold text-ink";
 
 export function TodayLink() {
   const { t } = useTranslation(["dms", "panel"]);
@@ -38,9 +40,11 @@ export function TodayLink() {
 function Updates({
   entries,
   history = false,
+  work,
 }: {
   entries: News;
   history?: boolean;
+  work?: Map<string, string>;
 }) {
   const { t } = useTranslation("dms");
   const spaces = useMe().data?.workspaces;
@@ -63,7 +67,7 @@ function Updates({
           / {item.title}
         </div>
         <p className="line-clamp-2 text-sm text-ink-2 wrap-anywhere">
-          {item.excerpt}
+          {work?.get(item.id) ?? item.excerpt}
         </p>
       </div>
       <time className="num text-xs text-ink-3" dateTime={item.at}>
@@ -77,39 +81,107 @@ function Updates({
   ));
 }
 
+type Need = Panel["needs"][number];
+
+function Answer({ need }: { need: Extract<Need, { kind: "question" }> }) {
+  const { post } = useThreadActions(need.threadId);
+  const cache = useQueryClient();
+  return (
+    <Composer
+      label={need.agent.name}
+      choices={need.card}
+      draftKey={`today:${need.runId}`}
+      onSend={async (body, mentions, options) => {
+        await post(body, mentions, options);
+        await cache.invalidateQueries({ queryKey: ["panel"] });
+      }}
+    />
+  );
+}
+
+function Summary({ panel }: { panel: Panel }) {
+  const { t } = useTranslation(["dms", "panel"]);
+  const count = new Set(panel.working.map((item) => item.agent.memberId)).size;
+  const parts = [
+    panel.needs.length ? t("waiting", { count: panel.needs.length }) : null,
+    count ? t("panel:atWork", { count }) : null,
+  ].filter(Boolean);
+  return parts.length ? (
+    <p className="mt-1 px-2 text-sm text-ink-2">{parts.join(" · ")}</p>
+  ) : null;
+}
+
 function Pending({ panel }: { panel: Panel }) {
   const { t } = useTranslation(["panel", "dms"]);
   const spaces = useMe().data?.workspaces;
+  const [selected, select] = useState<string>();
+  const active =
+    panel.needs.find((n) => n.runId === selected) ??
+    panel.needs.find((n) => n.kind === "question" && n.card && !n.card.looks);
   return (
     <>
       {panel.needs.length > 0 && (
         <h2 className={heading}>
+          <span className="dot warn inline-block" aria-hidden="true" />{" "}
           {t("forYou")} · {panel.needs.length}
         </h2>
       )}
-      {panel.needs.map((need) => (
-        <Link
-          key={need.kind === "approval" ? need.call.id : need.runId}
-          className={row}
-          to="/w/$workspaceId/t/$threadId"
-          params={{ workspaceId: need.workspaceId, threadId: need.threadId }}
-        >
-          <Face agent={need.agent} />
-          <div className="min-w-0 flex-1 text-sm">
-            <b>{need.agent.name}</b> ·{" "}
-            {spaces?.find((s) => s.id === need.workspaceId)?.name ??
-              t("dms:page.title")}
-            <p className="line-clamp-2 wrap-anywhere text-ink-2">
-              {need.kind === "question"
-                ? need.question
-                : t("approval", { name: need.agent.name })}
-            </p>
+      {panel.needs.map((need) => {
+        const inline =
+          need.kind === "question" && need.card && !need.card.looks;
+        const expanded = inline && active === need;
+        return (
+          <div
+            key={need.kind === "approval" ? need.call.id : need.runId}
+            className="mb-3 rounded-xl border border-line bg-surface"
+          >
+            <div className={row}>
+              <Face agent={need.agent} />
+              <Link
+                className="min-w-0 flex-1 text-sm hover:underline"
+                to="/w/$workspaceId/t/$threadId"
+                params={{
+                  workspaceId: need.workspaceId,
+                  threadId: need.threadId,
+                }}
+              >
+                <b>{need.agent.name}</b> ·{" "}
+                {spaces?.find((s) => s.id === need.workspaceId)?.name ??
+                  t("dms:page.title")}
+                {!expanded && (
+                  <p className="line-clamp-2 wrap-anywhere text-ink-2">
+                    {need.kind === "question"
+                      ? need.question
+                      : t("approval", { name: need.agent.name })}
+                  </p>
+                )}
+              </Link>
+              {inline && !expanded && (
+                <button
+                  type="button"
+                  className="btn min-h-11"
+                  onClick={() => select(need.runId)}
+                >
+                  {t("answer")}
+                </button>
+              )}
+              {!inline && (
+                <Link
+                  className="btn min-h-11"
+                  to="/w/$workspaceId/t/$threadId"
+                  params={{
+                    workspaceId: need.workspaceId,
+                    threadId: need.threadId,
+                  }}
+                >
+                  {t("see")}
+                </Link>
+              )}
+            </div>
+            {expanded && <Answer need={need} />}
           </div>
-          <span className="self-center text-sm font-medium text-warn">
-            {need.kind === "question" ? t("answer") : t("see")}
-          </span>
-        </Link>
-      ))}
+        );
+      })}
       {panel.working.length > 0 && <h2 className={heading}>{t("working")}</h2>}
       {panel.working.map((item) => (
         <Link
@@ -142,6 +214,28 @@ function newest(entries: News, key: (entry: News[number]) => string) {
   });
 }
 
+function useWork(entries: News) {
+  const { t } = useTranslation("projects");
+  const groups = Map.groupBy(
+    entries.filter((item) => item.author.kind === "agent" && !item.direct),
+    (item) => item.author.agentId ?? item.author.id,
+  );
+  const latest: News = [];
+  const work = new Map<string, string>();
+  for (const messages of groups.values()) {
+    const first = messages[0];
+    if (!first) continue;
+    latest.push(first);
+    const topics = [...new Set(messages.map((m) => m.title))];
+    const activity = t("activity.messages", { count: messages.length });
+    work.set(
+      first.id,
+      [activity, ...topics.slice(1, 3), first.excerpt].join(" · "),
+    );
+  }
+  return { latest, work };
+}
+
 export function Today() {
   const { t } = useTranslation(["dms", "panel", "common", "shell"]);
   const [history, setHistory] = useState(false);
@@ -152,23 +246,25 @@ export function Today() {
     refetchInterval: 30000,
   });
   const day = new Date().setHours(0, 0, 0, 0);
-  const entries = news.data?.filter((item) => Date.parse(item.at) >= day) ?? [];
+  const pending = new Set(panel.data?.needs.map((need) => need.runId));
+  const entries =
+    news.data?.filter(
+      (item) => Date.parse(item.at) >= day && !pending.has(item.runId ?? ""),
+    ) ?? [];
   const replies = newest(
     entries.filter((item) => item.direct),
     (item) => item.threadId,
   );
-  const latest = newest(
-    entries.filter((item) => !item.direct && item.author.kind === "agent"),
-    (item) => item.author.agentId ?? item.author.id,
-  );
+  const { latest, work } = useWork(entries);
   return (
-    <section className="mx-auto w-full max-w-2xl px-3 py-5 md:px-8 md:py-10">
+    <section className="mx-auto w-full max-w-3xl px-3 py-5 md:px-8 md:py-10">
       <div className="flex items-center justify-between px-2">
         <h1 className="text-2xl font-semibold tracking-tight">{t("today")}</h1>
         <Link to="/agents" className="btn btn-ghost btn-sm text-ink-3">
           {t("shell:side.agents")}
         </Link>
       </div>
+      {!history && panel.data && <Summary panel={panel.data} />}
       <div className="mt-4 flex gap-5 border-b border-line px-2">
         {[false, true].map((past) => (
           <button
@@ -206,7 +302,7 @@ export function Today() {
           {latest.length > 0 && (
             <>
               <h2 className={heading}>{t("work")}</h2>
-              <Updates entries={latest} />
+              <Updates entries={latest} work={work} />
             </>
           )}
           {!replies.length &&

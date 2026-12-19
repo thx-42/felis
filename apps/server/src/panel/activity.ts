@@ -68,6 +68,7 @@ async function forSeat(
         title: t.isMain && c.name ? c.name : t.title,
         author,
         excerpt: m.bodyMd.slice(0, 240),
+        runId: m.runId,
         direct,
         at: m.createdAt.toISOString(),
       },

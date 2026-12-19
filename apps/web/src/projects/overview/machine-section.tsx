@@ -97,85 +97,105 @@ export function MachineSection({
   const cpu = series(samples, (s) => s.cpuPercent);
   const memory = series(samples, (s) => s.memoryBytes);
   const disk = series(samples, (s) => s.diskUsedBytes);
-  const last = (points: Point[]) => points[points.length - 1]?.value;
-  const cpuNow = last(cpu);
-  const memoryNow = last(memory);
-  const diskNow = last(disk);
+  const [cpuNow, memoryNow, diskNow] = [cpu, memory, disk].map(
+    (points) => points.at(-1)?.value,
+  );
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-[17px] font-semibold">{t("env.title")}</h2>
-        <div className="seg">
-          {ranges.map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={range === value}
-              className={cn(range === value && "on")}
-              onClick={() => setRange(value)}
-            >
-              {t(`env.range.${value}`)}
-            </button>
-          ))}
-        </div>
+        <RangePicker range={range} setRange={setRange} />
       </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5">
-        <Card title={t("env.cpu")}>
-          <Figure
-            value={cpuNow === undefined ? undefined : `${Math.round(cpuNow)} %`}
-            unit={t("env.ofCpus", { count: project.cpus })}
-            running={running}
-          />
-          {cpu.length > 1 ? (
-            <AreaChart
-              points={cpu}
-              max={100}
-              color={chartColor.accent}
-              format={(v) => `${Math.round(v)} %`}
-              {...ends(cpu)}
+      {running && !samples.length ? (
+        <p className="t3 text-sm" role="status">
+          {t("state.starting")}
+        </p>
+      ) : (
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5">
+          <Card title={t("env.cpu")}>
+            <Figure
+              value={
+                cpuNow === undefined ? undefined : `${Math.round(cpuNow)} %`
+              }
+              unit={t("env.ofCpus", { count: project.cpus })}
+              running={running}
             />
-          ) : null}
-        </Card>
-        <Card title={t("env.memory")}>
-          <Figure
-            value={memoryNow === undefined ? undefined : gb(memoryNow)}
-            unit={t("env.ofGb", { gb: gb(project.memoryBytes) })}
-            running={running}
-          />
-          {memory.length > 1 ? (
-            <AreaChart
-              points={memory}
-              max={project.memoryBytes}
-              color={chartColor.accent}
-              format={(v) => `${gb(v)} ${t("units.gbShort")}`}
-              {...ends(memory)}
-            />
-          ) : null}
-        </Card>
-        <Card title={t("env.disk")}>
-          {diskNow === undefined ? (
-            <Figure value={undefined} unit="" running={running} />
-          ) : (
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Donut
-                used={diskNow}
-                total={project.diskBytes}
-                centre={`${Math.round((diskNow / project.diskBytes) * 100)} %`}
-                caption={t("env.ofGb", { gb: gb(project.diskBytes) })}
-                say={t("env.diskSay", {
-                  used: gb(diskNow),
-                  total: gb(project.diskBytes),
-                })}
+            {cpu.length > 1 ? (
+              <AreaChart
+                points={cpu}
+                max={100}
+                color={chartColor.accent}
+                format={(v) => `${Math.round(v)} %`}
+                {...ends(cpu)}
               />
-              <p className="t2 text-[13px]">
-                {t("env.diskFree", {
-                  free: gb(Math.max(0, project.diskBytes - diskNow)),
-                })}
-              </p>
-            </div>
-          )}
-        </Card>
-      </div>
+            ) : null}
+          </Card>
+          <Card title={t("env.memory")}>
+            <Figure
+              value={memoryNow === undefined ? undefined : gb(memoryNow)}
+              unit={t("env.ofGb", { gb: gb(project.memoryBytes) })}
+              running={running}
+            />
+            {memory.length > 1 ? (
+              <AreaChart
+                points={memory}
+                max={project.memoryBytes}
+                color={chartColor.accent}
+                format={(v) => `${gb(v)} ${t("units.gbShort")}`}
+                {...ends(memory)}
+              />
+            ) : null}
+          </Card>
+          <Card title={t("env.disk")}>
+            {diskNow === undefined ? (
+              <Figure value={undefined} unit="" running={running} />
+            ) : (
+              <div className="flex flex-wrap items-center gap-4 pt-2">
+                <Donut
+                  used={diskNow}
+                  total={project.diskBytes}
+                  centre={`${Math.round((diskNow / project.diskBytes) * 100)} %`}
+                  caption={t("env.ofGb", { gb: gb(project.diskBytes) })}
+                  say={t("env.diskSay", {
+                    used: gb(diskNow),
+                    total: gb(project.diskBytes),
+                  })}
+                />
+                <p className="t2 text-[13px]">
+                  {t("env.diskFree", {
+                    free: gb(Math.max(0, project.diskBytes - diskNow)),
+                  })}
+                </p>
+              </div>
+            )}
+          </Card>
+        </div>
+      )}
     </section>
+  );
+}
+
+function RangePicker({
+  range,
+  setRange,
+}: {
+  range: ProjectSampleRange;
+  setRange: (value: ProjectSampleRange) => void;
+}) {
+  const { t } = useTranslation("projects");
+  return (
+    <div className="seg">
+      {ranges.map((value) => (
+        <button
+          key={value}
+          type="button"
+          aria-pressed={range === value}
+          className={cn(range === value && "on")}
+          onClick={() => setRange(value)}
+        >
+          {t(`env.range.${value}`)}
+        </button>
+      ))}
+    </div>
   );
 }

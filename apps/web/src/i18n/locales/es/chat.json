@@ -164,7 +164,9 @@
     "agentFallback": "El agente",
     "loading": "Cargando mensajes…",
     "retry": "Inténtalo de nuevo",
-    "messagesLabel": "Mensajes de {{title}}"
+    "messagesLabel": "Mensajes de {{title}}",
+    "members": "Miembros",
+    "closeMembers": "Cerrar miembros"
   },
   "markdown": {
     "imageFallback": "Imagen",

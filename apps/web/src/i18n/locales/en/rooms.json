@@ -114,6 +114,7 @@
     "pinsHint": "Pinned in the sidebar:",
     "pinned": "pinned",
     "hidden": "hidden",
+    "more": "More",
     "code": "Code"
   },
   "board": {
@@ -460,7 +461,7 @@
     "scopes": "Notes",
     "ownSpace": "My space",
     "agents": "Agents",
-    "searchPlaceholder": "Search every note…",
+    "searchPlaceholder": "Search…",
     "searchEmpty": "No matching note.",
     "treeLabel": "Notes tree",
     "new": "New note",

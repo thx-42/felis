@@ -162,7 +162,9 @@
     "agentFallback": "The agent",
     "loading": "Loading messages…",
     "retry": "Try again",
-    "messagesLabel": "Messages from {{title}}"
+    "messagesLabel": "Messages from {{title}}",
+    "members": "Members",
+    "closeMembers": "Close members"
   },
   "markdown": {
     "imageFallback": "Image",

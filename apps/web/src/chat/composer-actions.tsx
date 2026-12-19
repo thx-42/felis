@@ -64,12 +64,12 @@ function SendButton({ ready }: { ready: boolean }) {
   const { t } = useTranslation("chat");
   return (
     <Button
-      variant="accent"
+      variant={ready ? "accent" : "secondary"}
       type="submit"
       size="icon"
       aria-label={t("composer.send")}
       disabled={!ready}
-      className="rounded-[10px] md:size-9"
+      className="rounded-[12px] md:size-9 md:rounded-[10px]"
     >
       <svg
         viewBox="0 0 24 24"

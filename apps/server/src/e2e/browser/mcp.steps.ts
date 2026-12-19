@@ -115,6 +115,10 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await echo.getByRole("button", { name: "1 outil" }).click();
   await echo.getByRole("button", { name: /^Permission de echo/ }).waitFor();
   await shot(page, "t4-05-access");
+  await picks(echo, "Permission de echo", /^Demander/);
+  await echo
+    .getByRole("button", { name: "Permission de echo : Demander" })
+    .waitFor();
   await closeSettings(page);
 
   await page.goto(world.server.origin);
@@ -126,6 +130,9 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
     { chunks: ["L’écho répond."] },
   );
   await write(page, "Essaie l’écho.");
+  await button(page, "Autoriser").waitFor();
+  await shot(page, "approval");
+  await button(page, "Autoriser").click();
   await answered(page, "L’écho répond.");
   expect(fake.calls.at(-1)?.body).toContain("coucou");
   const line = page.locator("summary", { hasText: "Utilise" }).last();

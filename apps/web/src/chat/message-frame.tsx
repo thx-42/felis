@@ -140,7 +140,7 @@ export function MessageFrame({
     return (
       <article
         id={anchor}
-        className="group relative ml-12 min-w-0 pr-12 md:pr-8"
+        className="group relative ml-12 min-w-0 md:pr-8"
         title={title}
       >
         {body}
@@ -150,7 +150,7 @@ export function MessageFrame({
   return (
     <article
       id={anchor}
-      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 pr-12 md:pr-8"
+      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 md:pr-8"
       title={title}
     >
       {profile.onOpen === undefined ? (

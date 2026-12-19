@@ -39,7 +39,7 @@ test("shows the workspaces and marks only the active one", async () => {
   // One way to the private messages: no second button for the agents.
   expect(html).not.toContain('href="/agents"');
   // The "+" comes after the last workspace.
-  expect(html.indexOf('aria-label="Nouveau workspace"')).toBeGreaterThan(
+  expect(html.indexOf('aria-label="Nouvel espace de travail"')).toBeGreaterThan(
     html.indexOf('aria-label="Boulot"'),
   );
   expect(html).toMatch(/aria-label="Boulot"[^>]*aria-current="page"/);

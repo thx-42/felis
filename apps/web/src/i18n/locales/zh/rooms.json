@@ -114,6 +114,7 @@
     "pinsHint": "已固定在侧边栏：",
     "pinned": "已固定",
     "hidden": "已隐藏",
+    "more": "更多",
     "code": "代码"
   },
   "board": {
@@ -460,7 +461,7 @@
     "scopes": "笔记",
     "ownSpace": "我的空间",
     "agents": "智能体",
-    "searchPlaceholder": "搜索所有笔记…",
+    "searchPlaceholder": "搜索…",
     "searchEmpty": "没有匹配的笔记。",
     "treeLabel": "笔记树",
     "new": "新建笔记",

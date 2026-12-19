@@ -114,6 +114,7 @@
     "pinsHint": "In der Seitenleiste angeheftet:",
     "pinned": "angeheftet",
     "hidden": "ausgeblendet",
+    "more": "Mehr",
     "code": "Code"
   },
   "board": {
@@ -460,7 +461,7 @@
     "scopes": "Notizen",
     "ownSpace": "Mein Bereich",
     "agents": "Agenten",
-    "searchPlaceholder": "Alle Notizen durchsuchen…",
+    "searchPlaceholder": "Suchen…",
     "searchEmpty": "Keine passende Notiz.",
     "treeLabel": "Notizbaum",
     "new": "Neue Notiz",

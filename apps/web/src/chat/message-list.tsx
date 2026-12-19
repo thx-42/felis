@@ -268,12 +268,13 @@ export function MessageList({
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-2 px-3 py-3 md:px-6 md:py-4">
-      {groups.map((group) => (
+    <div className="mx-auto flex w-full max-w-[808px] flex-col gap-1 px-3 py-3 md:gap-2 md:px-6 md:py-4">
+      {groups.map((group, index) => (
         <div
           key={group.key}
           className={cn(
-            "mt-1.5 flex flex-col gap-1 first:mt-0",
+            "flex flex-col gap-1",
+            index === 0 ? "mt-0" : "mt-2 md:mt-1.5",
             group.author !== undefined &&
               group.author === selfMemberId &&
               "-mx-3 rounded-md bg-surface px-3 py-2.5 max-md:-mx-1",

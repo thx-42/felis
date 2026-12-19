@@ -114,6 +114,7 @@
     "pinsHint": "Fijados en la barra lateral:",
     "pinned": "fijados",
     "hidden": "ocultos",
+    "more": "Más",
     "code": "Código"
   },
   "board": {
@@ -460,7 +461,7 @@
     "scopes": "Notas",
     "ownSpace": "Mi espacio",
     "agents": "Agentes",
-    "searchPlaceholder": "Busca en todas las notas…",
+    "searchPlaceholder": "Buscar…",
     "searchEmpty": "Ninguna nota coincide.",
     "treeLabel": "Árbol de notas",
     "new": "Nueva nota",

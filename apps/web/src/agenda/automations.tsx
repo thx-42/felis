@@ -29,15 +29,18 @@ export function AutomationsButton({
   return (
     <button
       type="button"
-      title={t("agenda.automations.count", { count })}
+      aria-label={t("agenda.automations.count", { count })}
       className={cn(
-        "flex items-center gap-1.5 rounded-sm px-1 py-0.5 text-left text-[11px] text-ink-3 hover:bg-hover hover:text-ink",
+        "flex min-h-8 max-md:min-h-11 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left text-xs text-ink-2 hover:bg-hover hover:text-ink",
         className,
       )}
       onClick={onClick}
     >
       <LineIcon d={flowPath} className="size-3 flex-none" />
-      {t("agenda.automations.count", { count })}
+      <span className="max-lg:hidden">
+        {t("agenda.automations.count", { count })}
+      </span>
+      <span className="lg:hidden">{count}</span>
     </button>
   );
 }
@@ -84,7 +87,10 @@ export function AutomationsDialog({
                     {t("agenda.automations.detailTitle", { date })}
                   </Dialog.Title>
                   <p className="t3 mt-1 text-xs">
-                    {t("agenda.automations.count", { count })}
+                    <span className="max-lg:hidden">
+                      {t("agenda.automations.count", { count })}
+                    </span>
+                    <span className="lg:hidden">{count}</span>
                   </p>
                 </div>
                 <Dialog.Close asChild>

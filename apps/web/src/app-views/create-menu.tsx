@@ -10,9 +10,11 @@ import { RoomDialog, type RoomDialogRequest } from "./room-dialog.tsx";
 export function CreateMenu({
   workspaceId,
   withWorkspace = false,
+  className = "icon-btn relative",
 }: {
   workspaceId: string;
   withWorkspace?: boolean;
+  className?: string;
 }) {
   const { t } = useTranslation(["rooms", "shell"]);
   const [request, setRequest] = useState<RoomDialogRequest>();
@@ -42,7 +44,7 @@ export function CreateMenu({
       <ButtonMenu
         label={t("createMenu.label")}
         entries={entries}
-        className="icon-btn relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className={`${className} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent`}
       >
         <PlusIcon />
       </ButtonMenu>

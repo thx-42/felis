@@ -162,7 +162,9 @@
     "agentFallback": "エージェント",
     "loading": "メッセージを読み込み中…",
     "retry": "もう一度試す",
-    "messagesLabel": "{{title}}からのメッセージ"
+    "messagesLabel": "{{title}}からのメッセージ",
+    "members": "メンバー",
+    "closeMembers": "メンバーを閉じる"
   },
   "markdown": {
     "imageFallback": "画像",

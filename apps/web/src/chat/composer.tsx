@@ -128,7 +128,7 @@ export function Composer({
   const handlers = formHandlers(submit, attach, onAttach);
   return (
     <form
-      className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-3 pb-[calc(8px+env(safe-area-inset-bottom))] pt-1 md:px-6 md:pb-5"
+      className="mx-auto flex w-full max-w-[808px] flex-none flex-col gap-1 px-2.5 pt-1 pb-[calc(12px+env(safe-area-inset-bottom))] md:px-6 md:pb-5"
       {...handlers}
     >
       <ComposerAbove

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { choicesCardSchema } from "./card.ts";
 import { providerPresetSchema } from "./provider.ts";
 import { sidebarMemberSchema } from "./sidebar.ts";
 import { toolCallSchema } from "./tool.ts";
@@ -32,6 +33,7 @@ export const panelNeedSchema = z.discriminatedUnion("kind", [
     kind: z.literal("question"),
     at: z.iso.datetime(),
     question: z.string(),
+    card: choicesCardSchema.optional(),
   }),
 ]);
 
@@ -107,6 +109,7 @@ export const activitySchema = z.array(
     title: z.string(),
     author: sidebarMemberSchema,
     excerpt: z.string(),
+    runId: z.string().nullable(),
     direct: z.boolean(),
     at: z.iso.datetime(),
   }),

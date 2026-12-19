@@ -5,7 +5,7 @@
       "account": "Compte",
       "provider": "Fournisseur",
       "agent": "Agent",
-      "workspace": "Workspace"
+      "workspace": "Espace de travail"
     }
   },
   "workspace": {
@@ -45,10 +45,10 @@
     "done": "Terminer",
     "intro": "Je te fais faire le tour ? Une minute, et tu peux arrêter quand tu veux.",
     "dm": "Ici, c’est notre conversation privée. Je n’y travaille que pour toi, et je me souviens de ce que tu me dis.",
-    "workspace": "Voici {{workspace}}, ton workspace. Tu y entres d’un clic.",
-    "add-workspace": "Quand tu voudras travailler à plusieurs, crée un workspace ici. Ou demande-le-moi.",
+    "workspace": "Voici {{workspace}}, ton espace de travail. Tu y entres d’un clic.",
+    "add-workspace": "Quand tu voudras travailler à plusieurs, crée un espace de travail ici. Ou demande-le-moi.",
     "rooms": "Les salons : on y parle à plusieurs, humains et agents. Mentionne un agent avec @ pour qu’il s’en charge.",
-    "tools": "Donne un goal : les agents le découpent en tâches et avancent seuls. L’agenda et la bibliothèque gardent le reste.",
+    "tools": "Donne un objectif : les agents le découpent en tâches et avancent seuls. L’agenda et la bibliothèque gardent le reste.",
     "team": "L’équipe : crée d’autres agents, donne-leur des rôles et un chef.",
     "workspace-settings": "Les paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils, capteurs.",
     "account": "Tes paramètres : fournisseurs d’IA, ordinateurs pour tes agents, outils.",

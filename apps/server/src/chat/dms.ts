@@ -141,7 +141,7 @@ function threadSummaries(
         id: row.id,
         title: row.title,
         main: row.main,
-        ...(row.main && !row.temporary && { preview: lastPreview(db, row.id) }),
+        ...(row.main && !row.temporary && lastPreview(db, row.id)),
         ...(row.temporary && { temporary: true }),
         // A temporary thread never calls anyone back to it.
         unread: row.temporary ? 0 : unreadCount(db, row.id, userMemberId),

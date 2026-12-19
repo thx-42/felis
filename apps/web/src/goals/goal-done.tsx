@@ -239,16 +239,18 @@ export function GoalDone({
           goal={goal}
           report={root.report}
         />
-        <section className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold text-ink-2">{t("talk")}</h3>
-          <GoalTalk
-            workspaceId={workspaceId}
-            goal={goal}
-            members={members}
-            action={action}
-            embedded
-          />
-        </section>
+        {(goal.messages.length > 0 || goal.parts.some((part) => part.asks)) && (
+          <section className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold text-ink-2">{t("talk")}</h3>
+            <GoalTalk
+              workspaceId={workspaceId}
+              goal={goal}
+              members={members}
+              action={action}
+              embedded
+            />
+          </section>
+        )}
       </div>
       <DoneAside goal={goal} members={members} groups={groups} />
     </div>

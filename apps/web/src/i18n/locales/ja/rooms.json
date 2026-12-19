@@ -114,6 +114,7 @@
     "pinsHint": "サイドバーにピン留め：",
     "pinned": "ピン留め済み",
     "hidden": "非表示",
+    "more": "その他",
     "code": "コード"
   },
   "board": {
@@ -460,7 +461,7 @@
     "scopes": "ノート",
     "ownSpace": "マイスペース",
     "agents": "エージェント",
-    "searchPlaceholder": "すべてのノートを検索…",
+    "searchPlaceholder": "検索…",
     "searchEmpty": "一致するノートはありません。",
     "treeLabel": "ノートツリー",
     "new": "新しいノート",

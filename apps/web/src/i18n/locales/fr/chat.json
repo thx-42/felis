@@ -164,7 +164,9 @@
     "agentFallback": "L’agent",
     "loading": "Chargement des messages…",
     "retry": "Réessayer",
-    "messagesLabel": "Messages de {{title}}"
+    "messagesLabel": "Messages de {{title}}",
+    "members": "Membres",
+    "closeMembers": "Fermer les membres"
   },
   "markdown": {
     "imageFallback": "Image",
@@ -297,7 +299,7 @@
     "new": "Une nouvelle session ; son nom peut suivre",
     "temp": "Un fil temporaire, effacé quand tu le quittes",
     "plan": "Un plan d’abord : l’agent n’agit qu’une fois lancé",
-    "goal": "Un goal : l’agent y travaille jusqu’à ce qu’il soit atteint",
+    "goal": "Un objectif : l’agent y travaille jusqu’à ce qu’il soit atteint",
     "usage": "Quotas et jetons de l’agent (vu par toi seul)",
     "stats": "Les chiffres de ce fil (vu par toi seul)",
     "devtools": "Analyser cette conversation : contexte, outils, requêtes",

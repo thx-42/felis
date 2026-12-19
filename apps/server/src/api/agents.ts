@@ -153,7 +153,7 @@ function roomRows(
         name: room.name,
         description: room.description,
         mainThreadId: main.id,
-        preview: lastPreview(db, main.id),
+        ...lastPreview(db, main.id),
         memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
         ...roomPeople(db, room, reader),
         principalAgentMemberId: roomAnswerer(db, room),

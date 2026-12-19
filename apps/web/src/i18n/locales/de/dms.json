@@ -1,4 +1,6 @@
 {
+  "waiting_one": "{{count}} offene Anfrage",
+  "waiting_other": "{{count}} offene Anfragen",
   "today": "Heute",
   "now": "Aktuell",
   "history": "Verlauf · 7 Tage",
@@ -17,6 +19,7 @@
     "loadError": "Die privaten Nachrichten konnten nicht geladen werden.",
     "empty": "Noch keine privaten Nachrichten. Öffne die Seite eines Agenten, um ihm zu schreiben."
   },
+  "conversations": "Unterhaltungen",
   "openError": "Die private Nachricht konnte nicht geöffnet werden.",
   "agentFallback": "Agent",
   "space": {

@@ -1,4 +1,7 @@
 {
+  "waiting_one": "{{count}} demande en attente",
+  "waiting_many": "{{count}} demandes en attente",
+  "waiting_other": "{{count}} demandes en attente",
   "today": "Aujourd’hui",
   "now": "À suivre",
   "history": "Historique · 7 jours",
@@ -18,13 +21,14 @@
     "loadError": "Les messages privés n’ont pas pu être chargés.",
     "empty": "Aucun message privé pour l’instant. Ouvre la fiche d’un agent pour lui écrire."
   },
+  "conversations": "Conversations",
   "openError": "Le message privé n’a pas pu être ouvert.",
   "agentFallback": "Agent",
   "space": {
     "profile": "Profil",
     "about": "À propos",
     "model": "Modèle",
-    "workspace": "Workspace",
+    "workspace": "Espace de travail",
     "screen": "Voir son écran",
     "settings": "Réglages de l’agent",
     "personal": "Personnel",

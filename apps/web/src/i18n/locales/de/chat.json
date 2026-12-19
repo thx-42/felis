@@ -162,7 +162,9 @@
     "agentFallback": "Der Agent",
     "loading": "Nachrichten werden geladen…",
     "retry": "Erneut versuchen",
-    "messagesLabel": "Nachrichten von {{title}}"
+    "messagesLabel": "Nachrichten von {{title}}",
+    "members": "Mitglieder",
+    "closeMembers": "Mitglieder schließen"
   },
   "markdown": {
     "imageFallback": "Bild",

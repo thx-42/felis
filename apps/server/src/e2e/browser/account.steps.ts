@@ -223,12 +223,12 @@ export async function worksOnAPhone(world: World): Promise<void> {
     });
     await tabs.waitFor();
     expect(await overflow(page)).toBeLessThanOrEqual(0);
+    const general = page.getByRole("link", { name: "général", exact: true });
+    await general.locator("time").waitFor();
+    expect(await general.textContent()).toContain("Minou");
     await shot(page, "11-phone-rooms");
     await tapThread(page, "général");
-    await page
-      .getByRole("button", { name: "Actions de la conversation" })
-      .tap();
-    await page.getByRole("menuitem", { name: "Sessions" }).tap();
+    await page.getByRole("button", { name: "Sessions", exact: true }).tap();
     await page.getByRole("option", { name: /Prépare la Corée/ }).tap();
     // Both sessions have the same field: the chosen one must be there first.
     await answered(page, "Cap sur Séoul.");
@@ -240,6 +240,7 @@ export async function worksOnAPhone(world: World): Promise<void> {
     await answered(page, "Bien reçu sur le téléphone.");
     expect(await overflow(page)).toBeLessThanOrEqual(0);
     await shot(page, "12-phone-conversation");
+    await captureDraft(page);
     await page
       .getByRole("link", { name: /Salons/ })
       .locator("visible=true")
@@ -262,4 +263,14 @@ export async function worksOnAPhone(world: World): Promise<void> {
   } finally {
     await context.close();
   }
+}
+
+async function captureDraft(page: Page) {
+  const input = page.getByRole("textbox", { name: /^Écrire à / });
+  await input.fill("Et pour le retour ?");
+  const send = page.getByRole("button", { name: "Envoyer", exact: true });
+  await expect.poll(() => send.isEnabled()).toBe(true);
+  expect((await send.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  await shot(page, "phone-draft");
+  await input.fill("");
 }

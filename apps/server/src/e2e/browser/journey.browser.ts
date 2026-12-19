@@ -204,6 +204,8 @@ describe("slice 1 in a real browser", () => {
     chat.keepsThreadsApart(world));
   test("10 bis. Agents space and private threads", () =>
     chat.opensPrivateThreads(world));
+  test("a choice on Today answers the original conversation", () =>
+    chat.answersFromToday(world));
   test("10 ter. unread avatar in the rail", () =>
     chat.stacksUnreadAnswers(world));
   test("11. editing the agent", () => chat.editsTheAgent(world));

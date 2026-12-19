@@ -162,7 +162,9 @@
     "agentFallback": "该智能体",
     "loading": "正在加载消息…",
     "retry": "重试",
-    "messagesLabel": "来自 {{title}} 的消息"
+    "messagesLabel": "来自 {{title}} 的消息",
+    "members": "成员",
+    "closeMembers": "关闭成员"
   },
   "markdown": {
     "imageFallback": "图片",

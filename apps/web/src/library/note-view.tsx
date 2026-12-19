@@ -27,6 +27,9 @@ function Byline({ note }: { note: Note }) {
   const date = dateOf(note.updatedAt, i18n.language);
   return (
     <p className="t3 text-[12.5px]">
+      {note.path.includes("/") && (
+        <span>{note.path.slice(0, note.path.lastIndexOf("/"))} · </span>
+      )}
       {note.modifiedBy === null
         ? t("notes.modified", { date })
         : t("notes.modifiedBy", { name: note.modifiedBy, date })}

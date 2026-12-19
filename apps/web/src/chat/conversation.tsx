@@ -165,7 +165,9 @@ export function Conversation(props: ComponentProps<typeof ConversationBody>) {
 function ThreadTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
     <div className="mr-auto flex min-w-0 flex-col md:flex-row md:items-baseline md:gap-2.5">
-      <h1 className="truncate text-sm font-semibold">{title}</h1>
+      <h1 className="truncate text-[15px] leading-tight font-semibold">
+        {title}
+      </h1>
       {subtitle === "" ? null : (
         <p className="truncate text-xs text-ink-3 md:text-[13px]">{subtitle}</p>
       )}
@@ -251,7 +253,7 @@ function ConversationBody({
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header
         hidden={headless}
-        className="flex h-14 flex-none items-center gap-1 border-b border-line px-2 md:gap-2.5 md:px-5"
+        className="flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:gap-2.5 md:px-5"
       >
         {back}
         <ThreadTitle title={title} subtitle={subtitle} />

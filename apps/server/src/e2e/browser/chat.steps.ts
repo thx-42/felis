@@ -236,3 +236,39 @@ export async function writesWhileWorkingAndReplies(
     .waitFor();
   await shot(page, "07-reply");
 }
+
+export async function answersFromToday({ page, fake, server }: World) {
+  const question = "Quel trajet dois-je préparer ?";
+  fake.queue(
+    {
+      chunks: [],
+      tool: {
+        name: "ask_user",
+        input: { question, options: ["Train direct", "Avec une escale"] },
+      },
+    },
+    { chunks: ["Je prépare le trajet direct."] },
+  );
+  await write(page, "Compare les trajets.");
+  await page.getByRole("heading", { name: question }).waitFor();
+  const today = await page.context().newPage();
+  try {
+    await today.goto(`${server.origin}/messages#today`);
+    const option = today.getByRole("radio", { name: "Train direct" });
+    await option.waitFor();
+    await today.evaluate(
+      "document.fonts.ready.then(()=>document.activeViewTransition?.finished)",
+    );
+    await shot(today, "today");
+    await today.setViewportSize({ width: 390, height: 844 });
+    await option.waitFor();
+    await shot(today, "phone-today");
+    await option.check();
+    await button(today, "Envoyer").click();
+    await gone(option);
+    await answered(page, "Je prépare le trajet direct.");
+  } finally {
+    await today.close();
+    await page.bringToFront();
+  }
+}

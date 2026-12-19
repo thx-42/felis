@@ -1,4 +1,6 @@
 {
+  "waiting_one": "{{count}} 项待处理请求",
+  "waiting_other": "{{count}} 项待处理请求",
   "today": "今天",
   "now": "当前",
   "history": "最近 7 天",
@@ -17,6 +19,7 @@
     "loadError": "无法加载私信。",
     "empty": "还没有私信。打开智能体的页面即可给它留言。"
   },
+  "conversations": "对话",
   "openError": "无法打开该私信。",
   "agentFallback": "智能体",
   "space": {

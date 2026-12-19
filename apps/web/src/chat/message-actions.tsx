@@ -5,6 +5,7 @@ import {
   type MouseEvent,
   type ReactNode,
   useContext,
+  useEffect,
   useState,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -20,7 +21,10 @@ import {
   RightClickMenu,
 } from "../app-views/menu.tsx";
 import { Button } from "../ui/button.tsx";
+import { plainText } from "../voice/read-aloud.ts";
 import { SpeakButton } from "../voice/speak-button.tsx";
+import { canReadAloud, speak, stopSpeaking } from "../voice/speaker.ts";
+import { loadVoiceSettings } from "../voice/voice-settings.ts";
 import { ReplyContext } from "./reply.tsx";
 
 /** In this conversation: writing, and removing what others wrote. */
@@ -41,7 +45,7 @@ export const MessageActionsContext = createContext<
 type Place = NonNullable<React.ContextType<typeof MessageActionsContext>>;
 
 const dotsClass =
-  "grid size-[var(--touch)] place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100 md:data-[state=open]:opacity-100";
+  "grid size-[var(--touch)] place-items-center rounded-sm text-ink-3 hover:bg-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent md:size-7";
 
 function keepNativeMenu(event: MouseEvent): void {
   const [target] = event.nativeEvent.composedPath();
@@ -121,6 +125,42 @@ function useActions(place: Place) {
   return { branch, removal };
 }
 
+function useReadAloud(markdown: string): MenuEntry | undefined {
+  const { t } = useTranslation("chat");
+  const [reading, setReading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  useEffect(
+    () => () => {
+      if (reading) stopSpeaking();
+    },
+    [reading],
+  );
+  if (!canReadAloud(loadVoiceSettings()) || markdown.trim() === "") {
+    return undefined;
+  }
+  const label = reading
+    ? t("readAloud.stop")
+    : failed
+      ? t("readAloud.failed")
+      : t("readAloud.read");
+  return {
+    label,
+    onSelect: () => {
+      if (reading) {
+        stopSpeaking();
+        setReading(false);
+        return;
+      }
+      setReading(true);
+      setFailed(false);
+      speak(plainText(markdown), loadVoiceSettings(), (failure) => {
+        setReading(false);
+        setFailed(failure);
+      });
+    },
+  };
+}
+
 function Menu({
   place,
   message,
@@ -133,6 +173,7 @@ function Menu({
   const { t } = useTranslation("chat");
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const readEntry = useReadAloud(message.bodyMd);
   const { branch, removal } = useActions(place);
   const own = message.authorMemberId === place.selfMemberId;
   const mine: MenuEntry[] = [
@@ -153,6 +194,7 @@ function Menu({
         ]
       : []),
     ...(own && place.rights.write ? mine : []),
+    ...(readEntry === undefined ? [] : [readEntry]),
     ...(own || place.rights.moderate
       ? [
           {
@@ -178,7 +220,8 @@ function Menu({
           {/* Fields, links and selected text keep the browser's own menu. */}
           {/* biome-ignore lint/a11y/noStaticElementInteractions: only filters the right click; the "⋯" button is the accessible way */}
           <div onContextMenu={keepNativeMenu}>{children(editor)}</div>
-          <div className="absolute -top-1 right-0 flex">
+          {/* Quiet until hovered or focused: a long press opens the same menu on touch. */}
+          <div className="pointer-events-none absolute -top-1 right-0 flex opacity-0 focus-within:pointer-events-auto focus-within:opacity-100 md:group-hover:pointer-events-auto md:group-hover:opacity-100">
             {own ? null : (
               <SpeakButton markdown={message.bodyMd} className={dotsClass} />
             )}

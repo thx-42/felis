@@ -205,7 +205,12 @@ test("a card of choices left open waits in the panel until it is passed", async 
   ]);
   await say(threadId, "Propose-moi une boisson.");
   expect((await panel(new Date(Date.now() + 60_000))).needs).toMatchObject([
-    { kind: "question", threadId, question: "Thé ?" },
+    {
+      kind: "question",
+      threadId,
+      question: "Thé ?",
+      card: { options: ["Oui", "Non"] },
+    },
   ]);
   await server.browser.post(`/api/threads/${threadId}/skip-question`, {});
   await server.runs.idle();
