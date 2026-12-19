@@ -1,25 +1,48 @@
 import { activityActionSchema, type z } from "@felis/shared";
-import { and, desc, eq, gte, inArray, isNull, ne } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  ne,
+  or,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { memberRows } from "../api/sidebar-members.ts";
-import { readsThread } from "../chat/access.ts";
+import { inChannel } from "../chat/access.ts";
 import { readMentions } from "../chat/mentions.ts";
 import type { Database } from "../db/database.ts";
 import { channel, member, message, thread, toolCall } from "../db/schema.ts";
 
 const parent = alias(message, "parent");
 
-async function forSeat(
+/**
+ * The latest messages this seat may read and could care about. Both are asked
+ * of the database, so that what others write elsewhere never fills the limit.
+ */
+function latestFor(
   db: Database,
   seat: typeof member.$inferSelect,
   since: Date,
 ) {
   const { workspaceId, id } = seat;
-  const rows = db
+  const readable = db
+    .select()
+    .from(channel)
+    .where(eq(channel.workspaceId, workspaceId))
+    .all()
+    .filter((room) => inChannel(db, room, id))
+    .map((room) => room.id);
+  return db
     .select({ channel, thread, message, replyTo: parent.authorMemberId })
     .from(channel)
     .innerJoin(thread, eq(thread.channelId, channel.id))
     .innerJoin(message, eq(message.threadId, thread.id))
+    .innerJoin(member, eq(member.id, message.authorMemberId))
     .leftJoin(
       parent,
       and(
@@ -30,7 +53,7 @@ async function forSeat(
     )
     .where(
       and(
-        eq(channel.workspaceId, workspaceId),
+        inArray(channel.id, readable),
         eq(thread.temporary, false),
         eq(thread.hidden, false),
         isNull(thread.workflowRunId),
@@ -39,28 +62,38 @@ async function forSeat(
         ne(message.authorMemberId, id),
         ne(message.bodyMd, ""),
         gte(message.createdAt, since),
+        or(
+          isNotNull(member.agentId),
+          eq(channel.kind, "dm"),
+          eq(parent.authorMemberId, id),
+          like(message.mentions, `%"${id}"%`),
+        ),
       ),
     )
     .orderBy(desc(message.id))
     .limit(200)
     .all();
+}
+
+async function forSeat(
+  db: Database,
+  seat: typeof member.$inferSelect,
+  since: Date,
+) {
+  const { workspaceId, id } = seat;
+  const rows = latestFor(db, seat, since);
   if (!rows.length) return [];
   const authors = new Map(
     (await memberRows(db, workspaceId, id)).map((m) => [m.id, m]),
   );
-  const allowed = new Map<string, boolean>();
   return rows.flatMap((row) => {
     const { message: m, thread: t, channel: c } = row;
     const author = authors.get(m.authorMemberId);
     if (!author || author.retired) return [];
-    const visible = allowed.get(t.id) ?? readsThread(db, row, id);
-    allowed.set(t.id, visible);
-    if (!visible) return [];
     const direct =
       c.kind === "dm" ||
       row.replyTo === id ||
       readMentions(m.mentions).members.includes(id);
-    if (!direct && author.kind !== "agent") return [];
     return [
       {
         id: m.id,

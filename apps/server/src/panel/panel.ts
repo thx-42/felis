@@ -82,14 +82,14 @@ function about(faces: Faces, { row, seat }: Found) {
 
 /** What the agent asked: the card to tick, else its last words. */
 function question(db: Database, row: Row) {
+  // The run's own last words: others may have written since.
   const last = db
     .select()
     .from(message)
-    .where(eq(message.threadId, row.threadId))
+    .where(and(eq(message.threadId, row.threadId), eq(message.runId, row.id)))
     .orderBy(desc(message.id))
     .get();
-  if (last === undefined || last.hidden || last.runId !== row.id)
-    return undefined;
+  if (last === undefined || last.hidden) return undefined;
   const card = readCard(last.card);
   const asked = card && "question" in card ? card.question : last.bodyMd;
   return {
