@@ -16,10 +16,10 @@
     "send": "Send",
     "uploading": "Uploading the file…",
     "steerHint": {
-      "now": "Your message will steer the agent at its next step ·",
-      "later": "Your message will be read when its task is done ·"
+      "now": "Read at the next step ·",
+      "later": "Read when the task ends ·"
     },
-    "steerSettings": "Change in Settings",
+    "steerSettings": "Change",
     "attach": "Attach a file",
     "attachTitle": "Attach a file (20 MB max)",
     "skipHint": "A question is waiting. Press Escape to skip it: the agent will know.",

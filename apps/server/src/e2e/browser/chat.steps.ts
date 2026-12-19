@@ -218,7 +218,7 @@ export async function writesWhileWorkingAndReplies(
   );
   await write(page, "Raconte une histoire.");
   await answered(page, "Première partie");
-  await sees(page, "Ton message orientera l’agent dès sa prochaine étape");
+  await sees(page, "Message lu à la prochaine étape");
   await write(page, "Et ajoute un titre.");
   await sees(page, "Pas encore lu : il le lira à sa prochaine étape.");
   await shot(page, "07-pending-message");

@@ -16,10 +16,10 @@
     "send": "Senden",
     "uploading": "Datei wird hochgeladen…",
     "steerHint": {
-      "now": "Deine Nachricht lenkt den Agenten ab dem nächsten Schritt ·",
-      "later": "Deine Nachricht wird nach Abschluss der Aufgabe gelesen ·"
+      "now": "Lesen beim nächsten Schritt ·",
+      "later": "Lesen nach Aufgabenende ·"
     },
-    "steerSettings": "In Einstellungen ändern",
+    "steerSettings": "Ändern",
     "attach": "Datei anhängen",
     "attachTitle": "Datei anhängen (max. 20 MB)",
     "skipHint": "Eine Frage wartet. Drücke Escape, um sie zu überspringen: der Agent bekommt das mit.",

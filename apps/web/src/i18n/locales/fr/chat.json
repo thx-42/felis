@@ -16,10 +16,10 @@
     "send": "Envoyer",
     "uploading": "Envoi du fichier…",
     "steerHint": {
-      "now": "Ton message orientera l’agent dès sa prochaine étape ·",
-      "later": "Ton message sera lu à la fin de sa tâche ·"
+      "now": "Message lu à la prochaine étape ·",
+      "later": "Message lu en fin de tâche ·"
     },
-    "steerSettings": "Changer dans Paramètres",
+    "steerSettings": "Modifier",
     "attach": "Joindre un fichier",
     "attachTitle": "Joindre un fichier (20 Mo max)",
     "skipHint": "Une question t’attend. Échap pour la passer : l’agent le saura.",

@@ -16,10 +16,10 @@
     "send": "Enviar",
     "uploading": "Subiendo el archivo…",
     "steerHint": {
-      "now": "Tu mensaje guiará al agente en su siguiente paso ·",
-      "later": "Tu mensaje se leerá cuando termine su tarea ·"
+      "now": "Se leerá en el siguiente paso ·",
+      "later": "Se leerá al terminar la tarea ·"
     },
-    "steerSettings": "Cambiar en Ajustes",
+    "steerSettings": "Cambiar",
     "attach": "Adjuntar un archivo",
     "attachTitle": "Adjuntar un archivo (20 MB máx.)",
     "skipHint": "Hay una pregunta esperando. Pulsa Escape para omitirla: el agente lo sabrá.",
