@@ -30,6 +30,9 @@
   --on-workspace: #0b0b0d;
   --accent-soft: light-dark(rgb(74 99 230 / 0.12), rgb(123 147 255 / 0.14));
   --navy: light-dark(#e4e9ff, #0f1a3d);
+  --steel-edge: #818a9b;
+  --steel-mid: #c6cedb;
+  --steel-shine: #f5f7fc;
   --human: light-dark(#2f6e73, #6cc3c8);
   --human-soft: light-dark(#d3e6e4, #12302f);
   --ok: light-dark(#16a34a, #4ade80);

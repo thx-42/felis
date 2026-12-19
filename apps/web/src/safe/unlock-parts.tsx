@@ -34,11 +34,11 @@ export function LockIcon() {
     >
       <defs>
         <linearGradient id={`${id}-steel`}>
-          <stop stopColor="#818a9b" />
-          <stop offset=".18" stopColor="#f5f7fc" />
-          <stop offset=".55" stopColor="#c6cedb" />
-          <stop offset=".86" stopColor="#fafbff" />
-          <stop offset="1" stopColor="#8992a2" />
+          <stop stopColor="var(--steel-edge)" />
+          <stop offset=".18" stopColor="var(--steel-shine)" />
+          <stop offset=".55" stopColor="var(--steel-mid)" />
+          <stop offset=".86" stopColor="var(--steel-shine)" />
+          <stop offset="1" stopColor="var(--steel-edge)" />
         </linearGradient>
         <linearGradient id={`${id}-enamel`} x2="0" y2="1">
           <stop stopColor="white" stopOpacity=".32" />
