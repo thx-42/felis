@@ -3,10 +3,12 @@ import {
   sessionSummarySchema,
   sessionsSchema,
   threadSchema,
+  threadStateSchema,
   workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { nameSession } from "../chat/auto-title.ts";
+import { postMessage } from "../chat/post-message.ts";
 import { newId } from "../db/id.ts";
 import { provider } from "../db/schema.ts";
 import type { ModelFactory } from "../runs/model.ts";
@@ -90,13 +92,38 @@ test("a session takes its name from its first words and is found again", async (
   ]);
   expect(await list("?q=introuvable")).toEqual([]);
 
-  const response = await server.browser.post(
-    `/api/threads/${opened.id}/summary`,
-    {},
-  );
+  const path = `/api/threads/${opened.id}`;
+  const state = async () =>
+    threadStateSchema.parse(
+      await (await server.browser.get(`${path}/messages`)).json(),
+    );
+  const summarize = () => server.browser.post(`${path}/summary`, {});
+  const authorMemberId = (await state()).selfMemberId;
+  const add = (bodyMd: string, hidden = false) =>
+    postMessage(server.db, {
+      threadId: opened.id,
+      authorMemberId,
+      bodyMd,
+      hidden,
+    });
+  add("invisible", true);
+  add("   ");
+  for (let i = 0; i < 3; i++) add("Suite");
+  expect((await summarize()).status).toBe(409);
+  const last = add("Fin");
+  const response = await summarize();
+  expect(await state()).toMatchObject({
+    summarizedAt: expect.any(String),
+    summarizedThrough: last.id,
+  });
+  expect((await summarize()).status).toBe(409);
   expect(sessionSummarySchema.parse(await response.json()).title).toBe(
     "Voyage au Japon",
   );
+  for (let i = 0; i < 5; i++) add("Encore");
+  expect((await summarize()).status).toBe(409);
+  add("Dernier point");
+  expect((await summarize()).status).toBe(200);
   expect(await list("?q=12 avril")).toMatchObject([
     { title: "Voyage au Japon", summary: "Départ le 12 avril." },
   ]);

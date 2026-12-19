@@ -37,3 +37,19 @@ export const sessionSummarySchema = z.object({
 export type Session = z.infer<typeof sessionSchema>;
 export type SessionOrigin = z.infer<typeof sessionOriginSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
+
+export const summaryMinimum = 6;
+
+export function newSummaryMessages(
+  messages: readonly {
+    id: string;
+    hidden?: boolean | undefined;
+    bodyMd: string;
+  }[],
+  through?: string | null,
+) {
+  return messages.filter(
+    (row) =>
+      !row.hidden && row.bodyMd.trim() !== "" && (!through || row.id > through),
+  ).length;
+}

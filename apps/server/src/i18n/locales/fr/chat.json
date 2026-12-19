@@ -29,6 +29,8 @@
     "cardMentionInvalid": "Cette carte n’existe plus dans ce workspace : retire-la du message et renvoie.",
     "projectMentionInvalid": "Ce projet n’existe plus dans ce workspace : retire-le du message et renvoie.",
     "nothingToSummarize": "Rien à résumer ici : écris d’abord quelques messages à un agent.",
+    "summaryTooSoon": "Attends au moins {{minimum}} nouveaux messages avant de demander un résumé.",
+    "summaryBusy": "Un résumé est déjà en cours.",
     "roomReadOnly": "Tu peux lire ce salon, pas y écrire.",
     "deleteManagersOnly": "Seuls ceux qui gèrent ce salon peuvent supprimer ce que d’autres y ont écrit.",
     "roomNoFiles": "Tu ne peux pas envoyer de fichiers dans ce salon.",

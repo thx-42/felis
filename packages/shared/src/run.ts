@@ -37,6 +37,8 @@ export const threadStateSchema = messagesSchema.extend({
   selfMemberId: z.string(),
   /** The message a thread was opened under, if it still exists. */
   origin: messagesSchema.shape.messages.element.nullable(),
+  summarizedAt: z.iso.datetime().nullish(),
+  summarizedThrough: z.string().nullish(),
   sessionOrigin: sessionOriginSchema.nullish(),
   runs: z.array(runSchema),
   toolCalls: z.array(toolCallSchema),

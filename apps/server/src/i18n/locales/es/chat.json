@@ -29,6 +29,8 @@
     "cardMentionInvalid": "Esta tarjeta ya no existe en este espacio de trabajo: quítala del mensaje y vuelve a enviarlo.",
     "projectMentionInvalid": "Este proyecto ya no existe en este espacio de trabajo: quítalo del mensaje y vuelve a enviarlo.",
     "nothingToSummarize": "Nada que resumir aquí: escribe primero unos mensajes a un agente.",
+    "summaryTooSoon": "Espera al menos {{minimum}} mensajes nuevos antes de pedir un resumen.",
+    "summaryBusy": "Ya hay un resumen en curso.",
     "roomReadOnly": "Puedes leer esta sala, pero no escribir en ella.",
     "deleteManagersOnly": "Solo quienes gestionan esta sala pueden eliminar lo que otros han escrito en ella.",
     "roomNoFiles": "No puedes enviar archivos en esta sala.",
