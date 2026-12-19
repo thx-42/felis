@@ -16,7 +16,8 @@
   },
   "pairing": {
     "confirmed": "✅ 完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
-    "alreadyLinked": "此账号已关联到该工作区的一名成员。"
+    "alreadyLinked": "此账号已关联到该工作区的一名成员。",
+    "howToLink": "我还不认识这个账号。要和 {{name}} 交谈，请让工作区里的人添加你，然后把对方在 设置 › Gateway 中给你的代码发到这里。"
   },
   "commands": {
     "newCreated": "✨ 与 {{agent}} 的新会话 {{number}}\n模型：{{model}}\n推理强度：{{effort}}",

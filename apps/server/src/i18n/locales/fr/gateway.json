@@ -16,7 +16,8 @@
   },
   "pairing": {
     "confirmed": "✅ C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
-    "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace."
+    "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace.",
+    "howToLink": "Je ne reconnais pas encore ce compte. Pour parler à {{name}}, demande à quelqu’un de l’espace de travail de t’ajouter, puis envoie-moi ici le code qu’il te donnera depuis Paramètres › Gateway."
   },
   "commands": {
     "newCreated": "✨ Nouvelle session {{number}} avec {{agent}}\nModèle : {{model}}\nRaisonnement : {{effort}}",

@@ -26,7 +26,15 @@ export async function defaultDenyCase(): Promise<void> {
   const stranger = { externalUserId: "stranger", externalLabel: "Inconnu" };
   await send(s, connection.id, { ...stranger, bodyText: "Bonjour" });
   await send(s, connection.id, { ...stranger, bodyText: "/help" });
-  expect(s.fake.sent).toEqual([]);
+  await send(s, connection.id, {
+    externalUserId: "other",
+    isGroup: true,
+    bodyText: "Salut",
+  });
+  // One private hint for the stranger, whatever they send; nothing in groups.
+  expect(s.fake.sent.map((m) => m.bodyText)).toEqual([
+    fr("gateway:pairing.howToLink", { name: "moka" }),
+  ]);
   expect(s.calls.respond).toEqual([]);
   expect(s.db.select().from(gatewayChat).all()).toEqual([]);
   pair(s, connection.id, s.ids.ownerUserId);
