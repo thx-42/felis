@@ -6,7 +6,10 @@ import { useUpdateGatewayConnection } from "./api.ts";
 import { withConfig } from "./helpers.ts";
 
 export type ProgressChange = Partial<
-  Pick<GatewayConnectionConfig, "toolNotices" | "streaming">
+  Pick<
+    GatewayConnectionConfig,
+    "toolNotices" | "streaming" | "announceStart" | "announceStop"
+  >
 >;
 
 function ToggleField({
@@ -35,7 +38,6 @@ function ToggleField({
   );
 }
 
-/** Live progress settings: tool notices everywhere, streaming on Telegram. */
 export function ProgressFields({
   workspaceId,
   connection,
@@ -59,6 +61,20 @@ export function ProgressFields({
           {errorText(live.error)}
         </p>
       ) : null}
+      <ToggleField
+        title={t("detail.announceStartTitle")}
+        hint={t("detail.announceStartHint")}
+        on={connection.config.announceStart === true}
+        disabled={disabled}
+        onChange={(announceStart) => toggle({ announceStart })}
+      />
+      <ToggleField
+        title={t("detail.announceStopTitle")}
+        hint={t("detail.announceStopHint")}
+        on={connection.config.announceStop === true}
+        disabled={disabled}
+        onChange={(announceStop) => toggle({ announceStop })}
+      />
       <ToggleField
         title={t("detail.toolNoticesTitle")}
         hint={t("detail.toolNoticesHint")}

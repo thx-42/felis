@@ -134,6 +134,10 @@
       "all": "Bei jeder Nachricht",
       "never": "Nie"
     },
+    "announceStartTitle": "Nachricht beim Start",
+    "announceStartHint": "Verknüpfte Mitglieder beim Start der Verbindung per Direktnachricht informieren.",
+    "announceStopTitle": "Nachricht beim Beenden",
+    "announceStopHint": "Verknüpfte Mitglieder vor dem Beenden der Verbindung per Direktnachricht informieren.",
     "toolNoticesTitle": "Nachrichten während der Werkzeugnutzung",
     "toolNoticesHint": "Sendet eine kurze Nachricht, wenn der Agent ein Werkzeug verwendet, zum Beispiel „Websuche…“.",
     "streamingTitle": "Antwort live schreiben",

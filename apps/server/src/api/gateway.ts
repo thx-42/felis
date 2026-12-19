@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import {
   type CreateGatewayConnection,
   createGatewayConnectionSchema,
@@ -111,6 +112,17 @@ async function create(
   return context.json(fresh(gateway, workspaceId, userId, created), 201);
 }
 
+// These settings are read at delivery time. Restarting would itself send announcements.
+function adapterConfig({
+  announceStart,
+  announceStop,
+  streaming,
+  toolNotices,
+  ...config
+}: GatewayConnection["config"]) {
+  return config;
+}
+
 async function update(
   gateway: GatewayService,
   context: GatewayContext,
@@ -126,7 +138,10 @@ async function update(
     !updated.paused &&
     (before.paused ||
       input.secrets !== undefined ||
-      input.config !== undefined);
+      !isDeepStrictEqual(
+        adapterConfig(before.config),
+        adapterConfig(updated.config),
+      ));
   if (restarted) await attempt(() => gateway.reconnectConnection(id));
   return context.json(fresh(gateway, workspaceId, userId, updated));
 }

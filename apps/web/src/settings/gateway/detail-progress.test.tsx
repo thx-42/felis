@@ -181,3 +181,23 @@ test("streaming switch is Telegram only and keeps the rest of the config", async
   );
   expect(switchOf(whatsapp, label)).toBeNull();
 });
+
+test("startup and shutdown messages can be toggled independently outside Telegram", async () => {
+  const patches: { config?: GatewayConnection["config"] }[] = [];
+  stubPatch(patches);
+  const root = await show(connection("discord", { announceStop: true }));
+  const start = "Message au démarrage";
+  await waitFor(() => switchOf(root, start) !== null);
+  expect(switchOf(root, start)?.getAttribute("aria-checked")).toBe("false");
+  expect(
+    switchOf(root, "Message à l’arrêt")?.getAttribute("aria-checked"),
+  ).toBe("true");
+  await act(async () => {
+    switchOf(root, start)?.click();
+  });
+  await waitFor(() => patches.length === 1);
+  expect(patches[0]?.config).toEqual({
+    announceStart: true,
+    announceStop: true,
+  });
+});

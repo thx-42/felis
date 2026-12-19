@@ -134,6 +134,10 @@
       "all": "On every message",
       "never": "Never"
     },
+    "announceStartTitle": "Startup message",
+    "announceStartHint": "Send linked members a private message when the connection starts.",
+    "announceStopTitle": "Shutdown message",
+    "announceStopHint": "Send linked members a private message before the connection stops.",
     "toolNoticesTitle": "Messages while using tools",
     "toolNoticesHint": "Sends a short message when the agent starts using a tool, for example “Searching the web…”.",
     "streamingTitle": "Write the reply live",

@@ -69,6 +69,24 @@ test("an admin creates a Telegram connection and never sees its token", async ()
   expect(fake.starts()).toBe(1);
 });
 
+test("presence preferences are saved without cycling the adapter", async () => {
+  const { base, connection, fake } = await adminConnection();
+  const config = {
+    ...connection.config,
+    announceStart: true,
+    announceStop: false,
+  };
+  const response = await send(
+    server.browser,
+    `${base}/connections/${connection.id}`,
+    "PATCH",
+    { config },
+  );
+  expect((await connectionOf(response)).config).toEqual(config);
+  expect(fake.stops()).toBe(0);
+  expect(fake.starts()).toBe(1);
+});
+
 test("pausing stops the adapter, and a new token starts it again", async () => {
   const { ws, base, connection, fake } = await adminConnection();
   const path = `${base}/connections/${connection.id}`;

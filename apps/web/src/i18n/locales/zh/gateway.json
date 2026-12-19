@@ -134,6 +134,10 @@
       "all": "每条消息都回复",
       "never": "从不"
     },
+    "announceStartTitle": "启动消息",
+    "announceStartHint": "连接启动时，私信通知已关联的成员。",
+    "announceStopTitle": "停止消息",
+    "announceStopHint": "连接停止前，私信通知已关联的成员。",
     "toolNoticesTitle": "使用工具时的消息",
     "toolNoticesHint": "智能体开始使用工具时发送一条简短消息，例如“正在搜索网络…”。",
     "streamingTitle": "实时写入回复",

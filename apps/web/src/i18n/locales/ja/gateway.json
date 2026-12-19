@@ -134,6 +134,10 @@
       "all": "すべてのメッセージ",
       "never": "しない"
     },
+    "announceStartTitle": "起動時のメッセージ",
+    "announceStartHint": "接続の開始時に連携済みのメンバーに個別に通知します。",
+    "announceStopTitle": "停止時のメッセージ",
+    "announceStopHint": "接続の停止前に連携済みのメンバーに個別に通知します。",
     "toolNoticesTitle": "ツール使用中のメッセージ",
     "toolNoticesHint": "エージェントがツールを使い始めたときに短いメッセージを送ります（例：「ウェブを検索中…」）。",
     "streamingTitle": "回答をリアルタイムで書く",

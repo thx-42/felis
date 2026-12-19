@@ -127,7 +127,8 @@ export async function announcePresence(
     .from(gatewayConnection)
     .where(eq(gatewayConnection.id, connectionId))
     .get();
-  if (!connection) return;
+  if (!connection?.configJson[online ? "announceStart" : "announceStop"])
+    return;
   const locale = workspaceLocale(db, connection.workspaceId);
   const body = translate(
     locale,

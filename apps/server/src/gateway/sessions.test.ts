@@ -46,25 +46,38 @@ test("session numbers survive restarts and are scoped to one external chat", asy
   expect(lastSent(s)).toBe(fr("gateway:commands.sessionMissing"));
 });
 
-test("presence is sent once per transition to paired private chats only", async () => {
-  const s = await createScene();
-  const { connection } = await startedChat(s);
-  await send(s, connection.id, {
-    bodyText: "Hello",
-    externalChatId: "group",
-    isGroup: true,
-    mentionedBot: true,
-  });
-  s.fake.sent.length = 0;
-  await s.service.stopAll();
-  await s.service.stopAll();
-  await s.service.startAll();
-  await s.service.startAll();
-  expect(s.fake.sent.map((m) => [m.externalChatId, m.bodyText])).toEqual([
-    ["chat-1", fr("gateway:presence.offline", { name: connection.name })],
-    ["chat-1", fr("gateway:presence.online", { name: connection.name })],
-  ]);
-});
+test.each([
+  [{}, []],
+  [{ announceStart: true }, ["online"]],
+  [{ announceStop: true }, ["offline"]],
+  [{ announceStart: true, announceStop: true }, ["offline", "online"]],
+] as const)(
+  "presence reaches private chats once per enabled transition: %j",
+  async (config, events) => {
+    const s = await createScene();
+    const { connection } = await startedChat(s);
+    await send(s, connection.id, {
+      bodyText: "Hello",
+      externalChatId: "group",
+      isGroup: true,
+      mentionedBot: true,
+    });
+    s.service.updateConnection(s.ids.ws, s.ids.ownerUserId, connection.id, {
+      config,
+    });
+    s.fake.sent.length = 0;
+    await s.service.stopAll();
+    await s.service.stopAll();
+    await s.service.startAll();
+    await s.service.startAll();
+    expect(s.fake.sent.map((m) => [m.externalChatId, m.bodyText])).toEqual(
+      events.map((event) => [
+        "chat-1",
+        fr(`gateway:presence.${event}`, { name: connection.name }),
+      ]),
+    );
+  },
+);
 
 test("a binary attachment follows the active chat and cannot target a previous session", async () => {
   const s = await createScene();

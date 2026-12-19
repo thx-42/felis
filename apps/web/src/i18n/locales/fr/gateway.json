@@ -134,6 +134,10 @@
       "all": "À chaque message",
       "never": "Jamais"
     },
+    "announceStartTitle": "Message au démarrage",
+    "announceStartHint": "Prévenir les membres liés en privé quand la connexion démarre.",
+    "announceStopTitle": "Message à l’arrêt",
+    "announceStopHint": "Prévenir les membres liés en privé avant que la connexion s’arrête.",
     "toolNoticesTitle": "Messages pendant l’utilisation des outils",
     "toolNoticesHint": "Envoie un court message quand l’agent commence à utiliser un outil, par exemple « Recherche sur le web… ».",
     "streamingTitle": "Écrire la réponse en direct",
