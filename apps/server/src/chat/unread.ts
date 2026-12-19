@@ -3,29 +3,26 @@ import type { Database } from "../db/database.ts";
 import {
   channelMute,
   gatewayChat,
-  gatewayConnection,
+  gatewaySession,
   message,
   readMarker,
   run,
 } from "../db/schema.ts";
 
-/** Private Telegram replies already reach the member in Telegram. */
-export function isTelegramDm(db: Database, threadId: string): boolean {
-  return !!db
+/** Gateway replies already reach people in their own messaging app. */
+export function isGatewayThread(db: Database, threadId: string): boolean {
+  const current = db
     .select({ id: gatewayChat.id })
     .from(gatewayChat)
-    .innerJoin(
-      gatewayConnection,
-      eq(gatewayConnection.id, gatewayChat.connectionId),
-    )
-    .where(
-      and(
-        eq(gatewayChat.threadId, threadId),
-        eq(gatewayChat.isGroup, false),
-        eq(gatewayConnection.network, "telegram"),
-      ),
-    )
+    .where(eq(gatewayChat.threadId, threadId))
     .get();
+  // An earlier session of the same chat, left behind by /new.
+  const earlier = db
+    .select({ id: gatewaySession.threadId })
+    .from(gatewaySession)
+    .where(eq(gatewaySession.threadId, threadId))
+    .get();
+  return current !== undefined || earlier !== undefined;
 }
 
 /**
@@ -38,7 +35,7 @@ export function unreadCount(
   threadId: string,
   memberId: string,
 ): number {
-  if (isTelegramDm(db, threadId)) return 0;
+  if (isGatewayThread(db, threadId)) return 0;
   const marker = db
     .select({ id: readMarker.lastReadMessageId })
     .from(readMarker)

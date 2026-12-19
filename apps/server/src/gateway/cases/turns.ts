@@ -1,7 +1,8 @@
+import { eq } from "drizzle-orm";
 import { expect } from "vitest";
 import { postMessage } from "../../chat/post-message.ts";
 import { unreadCount } from "../../chat/unread.ts";
-import { artifact } from "../../db/schema.ts";
+import { artifact, gatewayChat, gatewayConnection } from "../../db/schema.ts";
 import { createAgentNotices } from "../../push/agent-notices.ts";
 import {
   addCall,
@@ -66,6 +67,24 @@ export async function approvalsCase(): Promise<void> {
   expect(s.calls.respond).toHaveLength(1);
 }
 
+/** Any network, group or not, earlier session or not: no app alert for anyone. */
+function expectNoAlertAnywhere(
+  s: Awaited<ReturnType<typeof createScene>>,
+  chat: { id: string; threadId: string; connectionId: string },
+): void {
+  s.db
+    .update(gatewayConnection)
+    .set({ network: "discord" })
+    .where(eq(gatewayConnection.id, chat.connectionId))
+    .run();
+  s.db
+    .update(gatewayChat)
+    .set({ isGroup: true })
+    .where(eq(gatewayChat.id, chat.id))
+    .run();
+  expect(unreadCount(s.db, chat.threadId, s.ids.leaMemberId)).toBe(0);
+}
+
 export async function doneTurnCase(): Promise<void> {
   const s = await createScene();
   const { chat } = await startedChat(s);
@@ -125,6 +144,7 @@ export async function doneTurnCase(): Promise<void> {
   expect(s.fake.sent.at(-1)?.externalChatId).toBe("chat-1");
   await send(s, chat.connectionId, { bodyText: "/new" });
   expect(unreadCount(s.db, chat.threadId, s.ids.ownerMemberId)).toBe(0);
+  expectNoAlertAnywhere(s, chat);
 }
 
 export async function waitingApprovalCase(): Promise<void> {
