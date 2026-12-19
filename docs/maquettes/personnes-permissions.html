@@ -67,11 +67,28 @@ button{font:inherit;color:inherit;cursor:pointer}
 .todo label{display:flex;align-items:center;gap:12px;padding:11px 14px;font-size:14px;cursor:pointer}
 .todo label+label{border-top:1px solid var(--line)}
 .todo input{accent-color:var(--accent);width:16px;height:16px}
-.todo .k{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.todo .k{white-space:nowrap;margin-left:auto;font-size:12px;color:var(--ink-3)}
 .snip{display:flex;gap:12px;align-items:center;background:var(--raised);border-radius:10px;padding:10px 12px;font-size:13px}
 .doc{width:30px;height:38px;border-radius:5px;background:#f2f2f4;flex:none;position:relative}
 .doc::after{content:"";position:absolute;inset:8px 6px auto;height:14px;background:repeating-linear-gradient(#c9c9cf 0 2px,transparent 2px 5px)}
 .snip mark{background:color-mix(in oklab,var(--warn) 28%,transparent);color:var(--ink);padding:0 3px;border-radius:3px}
+
+.reply{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.reply input{flex:1;background:none;border:0;font:inherit;font-size:14px;color:var(--ink);outline:none}
+.reply input::placeholder{color:var(--ink-3)}
+.reply button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line-2);background:var(--raised);display:grid;place-items:center;color:var(--ink-2)}
+.said{align-self:flex-end;background:#2b5bd6;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;max-width:80%}
+.pdf{display:flex;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.pdf .doc{width:24px;height:30px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.step{display:flex;flex-direction:column;gap:10px}
+.step h2{font-size:16px;font-weight:600}
+.step>p{font-size:13px;color:var(--ink-2)}
+.chatbox{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:12px}
+.chatbox .agent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}
+.routine{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:14px 16px}
+.routine .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.routine .tx span{font-size:13px;color:var(--ink-3)}
 
 /* listes */
 .list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
@@ -194,6 +211,7 @@ const EX = {
       { id: "lea", name: "Léa Martin", ini: "L", col: "#b3527a", rel: "Ta compagne", role: "admin", apps: ["Telegram"], acc: false },
       { id: "jules", name: "Jules Badou", ini: "J", col: "#3e8f6e", rel: "Ton fils", role: "member", apps: ["WhatsApp"], acc: false },
       { id: "josette", name: "Josette Badou", ini: "J", col: "#8a6d3b", rel: "Ta grand-mère", role: "reader", apps: ["iMessage"], acc: false },
+      { id: "paul", name: "Paul Girard", ini: "P", col: "#5a6b8c", rel: "Locataire du studio", role: "reader", apps: ["WhatsApp"], acc: false },
     ],
     approval: { from: "Jules", ask: "envoyer <em>Attestation de stage</em> à son lycée, secretariat@lycee-jean-moulin.fr", why: "Dans le rôle Famille, un document envoyé hors de la maison demande un accord. Léa a reçu la même question sur Telegram." },
     match: { doc: "Facture EDF décembre", raw: "BABOU Teo", target: "toi", line: "Titulaire du contrat : <mark>BABOU Teo</mark>, 12 rue des Lilas", why: "Le nom ressemble au tien et l’adresse est la tienne, mais l’orthographe diffère." },
@@ -223,6 +241,7 @@ const EX = {
       ]],
     ],
     stranger: { name: "Josette", app: "iMessage", code: "4821" },
+    rent: { tenant: "Paul Girard", place: "studio de la rue Victor-Hugo", amount: "650 €", detail: "550 € de loyer et 100 € de charges", email: "paul.girard@gmail.com", bank: "ta banque", template: "Modèle de quittance", file: "Quittance janvier 2027.pdf", what: "quittance", change: ["les charges passent à 110 € à partir de mars", "Noté : à partir de mars, la quittance sera de 660 € (550 € + 110 €)."] },
   },
   entreprise: {
     ws: "Atelier Badou", agent: "Nova",
@@ -235,6 +254,7 @@ const EX = {
       { id: "sarah", name: "Sarah Lemoine", ini: "S", col: "#b3527a", rel: "Comptable", role: "admin", apps: ["App felis", "Slack"], acc: true },
       { id: "marc", name: "Marc Diallo", ini: "M", col: "#3e8f6e", rel: "Commercial", role: "member", apps: ["WhatsApp"], acc: false },
       { id: "durand", name: "Claire Durand", ini: "C", col: "#8a6d3b", rel: "Cliente, Durand SA", role: "reader", apps: ["WhatsApp"], acc: false },
+      { id: "hugo", name: "Hugo Petit", ini: "H", col: "#5a6b8c", rel: "Locataire du bureau, Studio Lumen", role: "reader", apps: ["Slack"], acc: false },
     ],
     approval: { from: "Marc", ask: "envoyer le devis n° 2026-118 à <em>Durand SA</em> avec 15 % de remise", why: "Dans le rôle Collaborateur, un document envoyé à l’extérieur demande un accord. Sarah a reçu la même question sur Slack." },
     match: { doc: "Contrat de prestation Durand SA", raw: "Mme C. DURAND", target: "Claire Durand", line: "Représentée par <mark>Mme C. DURAND</mark>, directrice générale", why: "Ça ressemble à Claire Durand, mais il y a peut-être d’autres Durand chez ce client." },
@@ -264,6 +284,7 @@ const EX = {
       ]],
     ],
     stranger: { name: "Claire", app: "WhatsApp", code: "7310" },
+    rent: { tenant: "Hugo Petit", place: "bureau du 2e étage", amount: "900 €", detail: "750 € de loyer et 150 € de charges", email: "hugo@studio-lumen.fr", bank: "Qonto", template: "Modèle de quittance bureau", file: "Quittance janvier 2027 – Studio Lumen.pdf", what: "quittance", change: ["mets Sarah en copie à chaque fois", "Noté : Sarah sera en copie de chaque quittance."] },
   },
 };
 const PERMS = [
@@ -278,7 +299,7 @@ const DEF = {
   member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
-const S = { ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
+const S = { texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
 const X = () => EX[S.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const I = {
@@ -303,7 +324,7 @@ const roleChip = (k) => { const r = X().roles[k]; return `<span class="chip r" s
 
 function appSide() {
   return `<nav class="side"><div class="hdr">${h(X().ws)}</div>
-    <button class="it ${S.screen === "today" ? "on" : ""}" data-go="today">${I.today}Aujourd’hui<span class="badge">3</span></button>
+    <button class="it ${S.screen === "today" ? "on" : ""}" data-go="today">${I.today}Aujourd’hui<span class="badge">4</span></button>
     <button class="it">${I.tasks}Tâches</button><button class="it">${I.lib}Bibliothèque</button>
     <button class="it">${I.cal}Agenda</button>
     <button class="it ${S.screen === "card" ? "on" : ""}" data-go="members">${I.people}Personnes</button>
@@ -330,6 +351,8 @@ function rail(settings) {
 /* ---------- Aujourd'hui ---------- */
 const qWho = (extra) => `<div class="who"><span class="cat"></span><b>${h(X().agent)}</b><span class="t3">· ${h(X().ws)} · ${extra}</span></div>`;
 const doneLine = (t) => `<div class="done">${I.check}${t}</div>`;
+const reply = (k) => `<form class="reply" data-reply="${k}"><input placeholder="Ou réponds avec tes mots…"><button aria-label="Envoyer">↑</button></form>`;
+const saidLine = (k) => `<div class="said">${h(S.texts[k])}</div>${doneLine(`${h(X().agent)} a bien compris et s’en occupe.`)}`;
 function approvalCard() {
   const a = X().approval;
   const ans = S.answered.approval;
@@ -337,8 +360,8 @@ function approvalCard() {
   return `<div class="q">${qWho("demande de " + h(a.from))}
     <h3>${h(a.from)} me demande d’${a.ask}. Je l’envoie ?</h3>
     <p class="why">${h(a.why)} La première réponse compte ; l’autre verra qui a décidé.</p>
-    ${ans ? doneLine(`Tu as ${ans === "y" ? "accepté" : "refusé"}. ${h(a.from)} et ${h(other)} sont prévenus.`)
-      : `<div class="acts"><button class="btn btn-accent" data-ans="approval:y">Oui, vas-y</button><button class="btn" data-ans="approval:n">Non</button></div>`}
+    ${ans === "t" ? saidLine("approval") : ans ? doneLine(`Tu as ${ans === "y" ? "accepté" : "refusé"}. ${h(a.from)} et ${h(other)} sont prévenus.`)
+      : `<div class="acts"><button class="btn btn-accent" data-ans="approval:y">Oui, vas-y</button><button class="btn" data-ans="approval:n">Non</button></div>${reply("approval")}`}
   </div>`;
 }
 function matchCard() {
@@ -348,8 +371,8 @@ function matchCard() {
     <h3>Dans <em>${h(m.doc)}</em>, « ${h(m.raw)} », c’est ${h(m.target)} ?</h3>
     <div class="snip"><span class="doc"></span><span>${m.line}</span></div>
     <p class="why">${h(m.why)}</p>
-    ${ans ? doneLine(ans === "y" ? `Noté. Le document est lié à la fiche de ${h(m.target)}.` : "Noté. Je ne relie pas ce document.")
-      : `<div class="acts"><button class="btn btn-accent" data-ans="match:y">Oui</button><button class="btn" data-ans="match:n">Non, quelqu’un d’autre</button></div>`}
+    ${ans === "t" ? saidLine("match") : ans ? doneLine(ans === "y" ? `Noté. Le document est lié à la fiche de ${h(m.target)}.` : "Noté. Je ne relie pas ce document.")
+      : `<div class="acts"><button class="btn btn-accent" data-ans="match:y">Oui</button><button class="btn" data-ans="match:n">Non, quelqu’un d’autre</button></div>${reply("match")}`}
   </div>`;
 }
 function nextCard() {
@@ -358,16 +381,68 @@ function nextCard() {
   const n2 = S.todo.filter(Boolean).length;
   return `<div class="q">${qWho("document ajouté")}
     <h3>J’ai lu <em>${h(n.doc)}</em>. Je m’occupe de la suite ?</h3>
-    ${ans === "y" ? doneLine(`C’est fait (${n2} action${n2 > 1 ? "s" : ""}). Le brouillon d’e-mail t’attend dans la conversation.`)
+    ${ans === "t" ? saidLine("next") : ans === "y" ? doneLine(`C’est fait (${n2} action${n2 > 1 ? "s" : ""}). Le brouillon d’e-mail t’attend dans la conversation.`)
       : ans === "n" ? doneLine("D’accord, je te le reproposerai demain.")
       : `<div class="todo">${n.items.map(([t, k], i) => `<label><input type="checkbox" data-todo="${i}" ${S.todo[i] ? "checked" : ""}>${h(t)}<span class="k">${k}</span></label>`).join("")}</div>
-      <div class="acts"><button class="btn btn-accent" data-ans="next:y">Faire ce qui est coché</button><button class="btn" data-ans="next:n">Plus tard</button></div>`}
+      <div class="acts"><button class="btn btn-accent" data-ans="next:y">Faire ce qui est coché</button><button class="btn" data-ans="next:n">Plus tard</button></div>${reply("next")}`}
+  </div>`;
+}
+function rentCard() {
+  const r = X().rent;
+  const ans = S.answered.rent;
+  return `<div class="q">${qWho(`${r.what}s de ${h(r.tenant)}`)}
+    <h3>On est le 1er : le loyer de ${h(r.tenant)} (${r.amount}) est attendu.</h3>
+    <p class="why">Je regarde tes e-mails de ${h(r.bank)} et je te préviens dès que le virement arrive. Tu peux aussi me dire qu’il est payé.</p>
+    ${ans === "t" ? `<div class="said">${h(S.texts.rent)}</div>${doneLine(`Envoyé : ${h(r.file)} à ${h(r.tenant)} (${h(r.email)}).`)}`
+      : ans ? doneLine(ans === "y" ? `Noté. Je prépare la ${r.what} et je te demande avant de l’envoyer.` : "D’accord, je te redemande dans 3 jours.")
+      : `<div class="acts"><button class="btn btn-accent" data-ans="rent:y">C’est payé</button><button class="btn" data-ans="rent:n">Pas encore</button></div>${reply("rent")}`}
   </div>`;
 }
 function todayScreen() {
-  return `<div class="col"><div class="hd"><div class="tx"><h1>Aujourd’hui</h1><p class="t3">3 questions de ${h(X().agent)}</p></div></div>
+  return `<div class="col"><div class="hd"><div class="tx"><h1>Aujourd’hui</h1><p class="t3">4 questions de ${h(X().agent)}</p></div></div>
     <div class="sec"><span class="dot"></span>Pour toi</div>
-    ${approvalCard()}${matchCard()}${nextCard()}
+    ${rentCard()}${approvalCard()}${matchCard()}${nextCard()}
+  </div>`;
+}
+
+/* ---------- Quittances ---------- */
+function rentScreen() {
+  const x = X();
+  const r = x.rent;
+  const pdf = `<div class="pdf"><span class="doc"></span><div style="flex:1"><b>${h(r.file)}</b><div class="t3 s">${r.amount} · ${h(r.detail)}</div></div></div>`;
+  const tick = (t, k) => `<label><input type="checkbox" checked>${t}<span class="k">${k}</span></label>`;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Exemple : les quittances de loyer</h1>
+    <p>Tu donnes le modèle une fois. Ensuite ${h(x.agent)} y pense chaque mois, et « envoie la quittance stp » suffit.</p></div></div>
+    <div class="steps">
+      <div class="step"><h2>1. Tu ajoutes le modèle à la bibliothèque</h2><p>${h(x.agent)} lit le modèle, reconnaît le locataire et propose de s’en occuper. Tu peux corriger en écrivant.</p>
+        <div class="q">${qWho("document ajouté")}
+          <h3>J’ai lu <em>${h(r.template)}</em>. Je m’occupe des quittances de ${h(r.tenant)} chaque mois ?</h3>
+          <div class="todo">${tick(`Te rappeler le loyer (${r.amount}) le 1er de chaque mois`, "Rappel")}${tick(`Te prévenir quand je vois le virement dans les e-mails de ${h(r.bank)}`, "E-mails")}${tick(`Remplir la quittance et l’envoyer à ${h(r.email)} quand c’est payé`, "Envoi")}</div>
+          <div class="said">${h(r.change[0])}</div>
+          <div class="chatbox" style="padding:12px"><div class="agent"><span class="cat" style="width:26px;height:26px;background-size:20px"></span><span>${h(r.change[1])}</span></div></div>
+          <div class="acts"><button class="btn btn-accent">Mettre en place</button><button class="btn">Non merci</button></div>
+        </div></div>
+      <div class="step"><h2>2. Le 1er du mois</h2><p>Une carte dans Aujourd’hui et un message sur ta messagerie.</p>
+        <div class="q">${qWho(`${r.what}s de ${h(r.tenant)}`)}
+          <h3>On est le 1er : le loyer de ${h(r.tenant)} (${r.amount}) est attendu.</h3>
+          <p class="why">Je te préviens dès que je vois le virement. Tu peux aussi me dire qu’il est payé.</p>
+          <div class="acts"><button class="btn btn-accent">C’est payé</button><button class="btn">Pas encore</button></div>${reply("demo1")}
+        </div></div>
+      <div class="step"><h2>3. Le virement arrive</h2><p>${h(x.agent)} a préparé la quittance du mois ; il attend ton feu vert.</p>
+        <div class="q">${qWho(`${r.what}s de ${h(r.tenant)}`)}
+          <h3>Le virement de ${h(r.tenant)} (${r.amount}) est arrivé hier. J’envoie la quittance de janvier ?</h3>
+          ${pdf}
+          <p class="why">À ${h(r.email)}, depuis ta boîte e-mail.</p>
+          <div class="acts"><button class="btn btn-accent">Envoyer</button><button class="btn">Modifier</button><button class="btn">Pas maintenant</button></div>${reply("demo2")}
+        </div></div>
+      <div class="step"><h2>4. Ou tu le dis simplement</h2><p>Dans felis ou sur ta messagerie, sans préciser à qui ni quel modèle : ${h(x.agent)} le sait par la fiche de ${h(r.tenant.split(" ")[0])} et le modèle lié.</p>
+        <div class="chatbox"><div class="said">envoie la quittance stp</div>
+          <div class="agent"><span class="cat" style="width:26px;height:26px;background-size:20px"></span><div style="display:flex;flex-direction:column;gap:8px;flex:1"><span>C’est envoyé à ${h(r.tenant)} (${h(r.email)}) :</span>${pdf}</div></div></div>
+      </div>
+    </div>
+    <div class="step"><h2>Où retrouver cette habitude</h2><p>Dans la fiche de ${h(r.tenant)} et dans Workflows. Chaque envoi va au journal.</p>
+      <div class="routine"><span class="cat"></span><div class="tx"><b>Quittances de ${h(r.tenant)}</b><span>Chaque 1er du mois · ${h(r.place)} · ${r.amount} · dernière envoyée le 3 janvier</span></div>
+        <button class="btn">Modifier</button><button class="btn btn-ghost">Arrêter</button></div></div>
   </div>`;
 }
 
@@ -522,11 +597,11 @@ function messagingScreen() {
 }
 
 /* ---------- rendu ---------- */
-const SCREENS = [["today", "Aujourd’hui"], ["members", "Personnes"], ["card", "Fiche"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
+const SCREENS = [["today", "Aujourd’hui"], ["rent", "Quittances"], ["members", "Personnes"], ["card", "Fiche"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
 function render() {
   const set = ["members", "roles", "log"].includes(S.screen);
-  const body = { today: todayScreen, members: membersScreen, card: cardScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
-  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: member(S.person).name, msg: "Messageries" }[S.screen];
+  const body = { today: todayScreen, members: membersScreen, card: cardScreen, rent: rentScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
+  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: member(S.person).name, rent: "Quittances", msg: "Messageries" }[S.screen];
   document.getElementById("tabname").textContent = `${X().ws} › ${name}`;
   document.getElementById("app").innerHTML = S.screen === "msg" ? `<main class="main">${body}</main>` : `${rail(set)}${set ? setSide() : appSide()}<main class="main">${body}</main>`;
   document.getElementById("dialog").innerHTML = addDialog();
@@ -552,6 +627,15 @@ document.addEventListener("click", (e) => {
   else if (d.step !== undefined) S.add = { step: 2, name: document.getElementById("nm").value.trim() };
   else if (d.close !== undefined) S.add = null;
   else return;
+  render();
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target.closest("[data-reply]");
+  const v = f?.querySelector("input").value.trim();
+  if (!v) return;
+  S.texts[f.dataset.reply] = v;
+  S.answered[f.dataset.reply] = "t";
   render();
 });
 document.addEventListener("change", (e) => { if (e.target.matches("[data-dec]")) S.dec = e.target.value; });
