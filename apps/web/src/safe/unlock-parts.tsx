@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
@@ -24,22 +25,53 @@ export function Steps({ step }: { step: 1 | 2 }) {
 }
 
 export function LockIcon() {
+  const id = useId();
   return (
-    <span className="glow grid size-24 flex-none place-items-center rounded-xl border-accent/35 bg-surface bg-radial-[120%_90%_at_50%_0%] from-accent/40 via-accent/15 via-45% to-bg text-accent shadow-xl shadow-accent/25 inset-shadow-[0_1px_0_var(--accent)]">
-      <svg
-        width="44"
-        height="44"
-        viewBox="0 0 24 24"
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 80 88"
+      className="h-[88px] w-20 flex-none text-accent drop-shadow-lg"
+    >
+      <defs>
+        <linearGradient id={`${id}-steel`}>
+          <stop stopColor="#818a9b" />
+          <stop offset=".18" stopColor="#f5f7fc" />
+          <stop offset=".55" stopColor="#c6cedb" />
+          <stop offset=".86" stopColor="#fafbff" />
+          <stop offset="1" stopColor="#8992a2" />
+        </linearGradient>
+        <linearGradient id={`${id}-enamel`} x2="0" y2="1">
+          <stop stopColor="white" stopOpacity=".32" />
+          <stop offset=".48" stopColor="white" stopOpacity="0" />
+          <stop offset="1" stopColor="black" stopOpacity=".2" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M21 39V26a19 19 0 0 1 38 0v13"
         fill="none"
-        stroke="currentColor"
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1z" />
-      </svg>
-    </span>
+        stroke={`url(#${id}-steel)`}
+        strokeWidth="9"
+      />
+      <rect x="8" y="33" width="64" height="50" rx="14" fill="currentColor" />
+      <rect
+        x="8"
+        y="33"
+        width="64"
+        height="50"
+        rx="14"
+        fill={`url(#${id}-enamel)`}
+      />
+      <path
+        d="M10 47a12 12 0 0 1 12-12h36a12 12 0 0 1 12 12"
+        fill="none"
+        stroke="white"
+        strokeOpacity=".4"
+      />
+      <path
+        d="M37 59a6 6 0 1 1 6 0l1 8a1 1 0 0 1-1 1h-6a1 1 0 0 1-1-1z"
+        fill="var(--accent-ink)"
+      />
+    </svg>
   );
 }
 
@@ -56,7 +88,7 @@ export function Panel({
     <div className="relative grid flex-1 place-items-center overflow-auto bg-bg p-8">
       <span
         aria-hidden="true"
-        className="fade fade-radial o-15 left-[calc(50%-240px)] top-[calc(50%-330px)] [--fade:var(--accent)]"
+        className="fade fade-radial opacity-[0.07] left-[calc(50%-240px)] top-[calc(50%-330px)] [--fade:var(--accent)]"
       />
       {onBack ? (
         <Button
