@@ -17,3 +17,8 @@ test("report shortcuts only open web links", () => {
     ),
   ).toEqual([]);
 });
+
+test("an address with parentheses is kept whole", () => {
+  const href = "https://example.test/wiki/Ada_(language)";
+  expect(deliverablesOf(`[Ada](${href}).`)).toEqual([{ label: "Ada", href }]);
+});

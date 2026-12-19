@@ -12,7 +12,9 @@ import { GoalTeam } from "./goal-team.tsx";
 
 type Action = ReturnType<typeof useGoalAction>;
 
-const linkPattern = /(?<!!)\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+/** A Markdown link; its address may hold one level of parentheses. */
+const linkPattern =
+  /(?<!!)\[([^\]]+)\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g;
 
 /** The links a report holds: its deliverables, one click away. */
 export function deliverablesOf(
