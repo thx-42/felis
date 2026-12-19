@@ -70,6 +70,22 @@ function assertBridge(deps: GatewayPublicDeps, context: Context): void {
   }
 }
 
+/** The iMessage connections a Mac has to bridge: its own, not paused. */
+function bridgeConnectionIds(deps: GatewayPublicDeps, context: Context) {
+  const token = bearer(context);
+  const machineId = token ? deps.machineOfToken?.(token) : undefined;
+  if (!machineId) {
+    throw new AppError("UNAUTHORIZED", "gateway:errors.bridgeAuthFailed");
+  }
+  return deps.db
+    .select()
+    .from(gatewayConnection)
+    .where(eq(gatewayConnection.network, "imessage"))
+    .all()
+    .filter((row) => row.configJson.machineId === machineId && !row.paused)
+    .map((row) => row.id);
+}
+
 async function incoming(
   deps: GatewayPublicDeps,
   context: Context,
@@ -119,6 +135,9 @@ export function gatewayPublicRoutes(deps: GatewayPublicDeps) {
     await next();
   });
   return routes
+    .get("/gateway/imessage", (context) =>
+      context.json(bridgeConnectionIds(deps, context)),
+    )
     .get("/gateway/whatsapp/:id", (context) =>
       deps.gateway.handleWebhook(connectionId(context), context.req.raw),
     )

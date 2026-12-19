@@ -204,3 +204,11 @@ test("the Mac bridge hands its outbox out and takes the acks", async () => {
   });
   expect(invalid.status).toBe(400);
 });
+
+test("a Mac lists only its own iMessage connections", async () => {
+  const { connection } = await bridgeConnections();
+  const list = (authorization: string) =>
+    server.app.request("/gateway/imessage", { headers: { authorization } });
+  expect((await list("Bearer nope")).status).toBe(401);
+  expect(await (await list(`Bearer ${token}`)).json()).toEqual([connection.id]);
+});

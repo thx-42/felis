@@ -5,7 +5,6 @@ import { join } from "node:path";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import {
   appleDateToUnixMs,
-  checkImessageAccess,
   createImessageBridgeLoop,
   pollMessagesDb,
   sendImessage,
@@ -47,33 +46,6 @@ test("converts Apple nanosecond dates to Unix milliseconds", () => {
   expect(appleDateToUnixMs(Number(appleNs))).toBe(unixSeconds * 1000);
   expect(appleDateToUnixMs(appleNs)).toBe(unixSeconds * 1000);
   expect(appleDateToUnixMs("not-a-date")).toBe(0);
-});
-
-test("checks chat.db access and the Messages account on macOS only", async () => {
-  expect(await checkImessageAccess({ platform: "linux" })).toEqual({
-    supported: false,
-    fullDiskAccess: false,
-    messagesAccount: null,
-  });
-  let accountReads = 0;
-  const readAccount = async () => {
-    accountReads += 1;
-    return "ada@icloud.com";
-  };
-  const dbPath = join(dir, "chat.db");
-  expect(
-    await checkImessageAccess({ platform: "darwin", dbPath, readAccount }),
-  ).toEqual({ supported: true, fullDiskAccess: false, messagesAccount: null });
-  expect(accountReads).toBe(0);
-  await writeFile(dbPath, "");
-  expect(
-    await checkImessageAccess({ platform: "darwin", dbPath, readAccount }),
-  ).toEqual({
-    supported: true,
-    fullDiskAccess: true,
-    messagesAccount: "ada@icloud.com",
-  });
-  expect(accountReads).toBe(1);
 });
 
 test("reads new incoming messages from a real Messages database", async () => {

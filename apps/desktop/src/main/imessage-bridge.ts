@@ -1,5 +1,4 @@
 import { execFile } from "node:child_process";
-import { open } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
@@ -32,53 +31,8 @@ export class ImessageBridgeError extends Error {
   name = "ImessageBridgeError";
 }
 
-export type ImessageAccess = {
-  supported: boolean;
-  fullDiskAccess: boolean;
-  messagesAccount: string | null;
-};
-const chatDbPath = () => join(homedir(), "Library", "Messages", "chat.db");
-
-async function canReadFile(path: string): Promise<boolean> {
-  const file = await open(path, "r").catch((error: unknown) => {
-    logger.warn({ err: error }, "Messages database is not readable");
-    return null;
-  });
-  await file?.close();
-  return file !== null;
-}
-
-const accountsScript =
-  'tell application "Messages"\n  set ids to {}\n  repeat with a in accounts\n    set end of ids to (id of a as text)\n  end repeat\n  return ids\nend tell';
-
-async function readMessagesAccount(): Promise<string | null> {
-  try {
-    const { stdout } = await run("osascript", ["-e", accountsScript], {
-      timeout: 5000,
-    });
-    const first = stdout.trim().split(",")[0]?.trim() ?? "";
-    return first.replace(/^[^:@\s]+:/, "").trim() || null;
-  } catch (error) {
-    logger.warn({ err: error }, "could not read the Messages account");
-    return null;
-  }
-}
-
-export async function checkImessageAccess(
-  deps: {
-    platform?: NodeJS.Platform;
-    dbPath?: string;
-    readAccount?: () => Promise<string | null>;
-  } = {},
-): Promise<ImessageAccess> {
-  if ((deps.platform ?? process.platform) !== "darwin") {
-    return { supported: false, fullDiskAccess: false, messagesAccount: null };
-  }
-  const fullDiskAccess = await canReadFile(deps.dbPath ?? chatDbPath());
-  const readAccount = deps.readAccount ?? readMessagesAccount;
-  const messagesAccount = fullDiskAccess ? await readAccount() : null;
-  return { supported: true, fullDiskAccess, messagesAccount };
-}
+export const chatDbPath = () =>
+  join(homedir(), "Library", "Messages", "chat.db");
 
 export type ReadRows = (db: string, since: number) => Promise<unknown[]>;
 
@@ -183,6 +137,7 @@ type LoopState = {
   read: ReadRows;
   dbPath: string;
   since: number;
+  onCursor: (rowId: number) => void;
   timer: ReturnType<typeof setInterval> | undefined;
   running: boolean;
 };
@@ -235,7 +190,10 @@ async function tickBridge(state: LoopState): Promise<void> {
   for (const message of polled.messages) {
     await postBridge(state, "incoming", message);
   }
-  state.since = polled.lastRowId;
+  if (polled.lastRowId !== state.since) {
+    state.since = polled.lastRowId;
+    state.onCursor(state.since);
+  }
   const response = await state.doFetch(state.url("outbox"), {
     headers: state.headers,
   });
@@ -259,6 +217,7 @@ export function createImessageBridgeLoop(config: {
   machineToken: string;
   dbPath?: string;
   sinceRowId?: number;
+  onCursor?: (rowId: number) => void;
   pollIntervalMs?: number;
   readRows?: ReadRows;
   send?: BridgeSend;
@@ -278,6 +237,7 @@ export function createImessageBridgeLoop(config: {
     read: config.readRows ?? readMessageRowsFromSqlite,
     dbPath: config.dbPath ?? chatDbPath(),
     since: config.sinceRowId ?? 0,
+    onCursor: config.onCursor ?? (() => {}),
     timer: undefined,
     running: false,
   };
