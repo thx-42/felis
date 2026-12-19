@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : personnes et permissions</title>
+<meta name="claude:search" content="Maquette interactive de felis : des personnes sans compte reliées depuis n’importe quelle messagerie (Telegram, WhatsApp, iMessage, Discord, Matrix, Slack), des rôles qui disent ce qu’un agent peut faire pour chacun (oui, avec accord, non), et les accords demandés dans la messagerie à ceux qui peuvent trancher. Exemple famille et exemple entreprise. Interface sombre. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0;box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font)}
+p,h1,h2,h3{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn-accent{color:#0b0b0d}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.s{font-size:13px}.sp{flex:1}.t3{color:var(--ink-3)}.t2{color:var(--ink-2)}
+.mock{flex:none;display:flex;align-items:center;gap:12px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock>*{flex:none}
+.seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+#app{flex:1;min-height:0;display:flex}
+
+/* paramètres du workspace */
+.tabs{width:250px;flex:none;background:var(--panel);border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:2px}
+.tabs .who{padding:0 10px 16px;display:flex;align-items:center;gap:10px}
+.tabs .who b{font-size:16px;font-weight:600}
+.wsi{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:#b7c4ff;font-weight:600}
+.tabs .nav-item{height:36px;border:0;background:none;width:100%;text-align:left;cursor:pointer}
+.tabs .nav-item.on,.tabs .nav-item:hover{background:var(--hover)}
+.tabs .overline{padding:14px 10px 4px}
+.pane{flex:1;overflow:auto}
+.in{max-width:1040px;margin:0 auto;padding:40px 40px 100px;display:flex;flex-direction:column;gap:24px}
+.hd{display:flex;align-items:flex-start;gap:12px}
+.hd .txt{flex:1;display:flex;flex-direction:column;gap:6px}
+.hd p{color:var(--ink-2);max-width:620px}
+
+/* listes */
+.list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;background:none;text-align:left}
+.li+.li{border-top:1px solid var(--line)}
+.li .txt{flex:1;display:flex;flex-direction:column;gap:2px}.li b{font-weight:500}
+.li .txt span{font-size:13px;color:var(--ink-3)}
+.pf{display:flex;gap:4px;flex-wrap:wrap}
+.pfb{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--raised);color:var(--ink-2);border:1px solid var(--line)}
+.rolec{font-size:12px;padding:3px 9px;border-radius:99px;color:var(--g);background:color-mix(in oklab,var(--g) 16%,transparent);white-space:nowrap}
+.noacc{font-size:12px;color:var(--ink-3)}
+.avt{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;background:var(--raised);font-weight:600;flex:none;font-size:14px}
+.avt.ag{border-radius:10px;background:var(--accent-soft);color:#b7c4ff}
+
+/* rôle */
+.rgrid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;align-items:start}
+.rl{display:flex;flex-direction:column;gap:2px}
+.rl button{display:flex;align-items:center;gap:10px;min-height:46px;padding:6px 10px;border:0;border-radius:var(--r-sm);background:none;text-align:left;cursor:pointer}
+.rl button.on,.rl button:hover{background:var(--hover)}
+.rl .txt{flex:1;display:flex;flex-direction:column}.rl .txt span{font-size:12px;color:var(--ink-3)}
+.cdot{width:10px;height:10px;border-radius:99px;background:var(--g);flex:none}
+.grp{font-size:13px;color:var(--ink-3);padding:14px 14px 6px;background:var(--panel)}
+.pr{display:flex;align-items:center;gap:14px;min-height:58px;padding:8px 10px 8px 14px;border-top:1px solid var(--line)}
+.pr .txt{flex:1;display:flex;flex-direction:column;gap:2px}.pr b{font-weight:500}.pr .txt span{font-size:13px;color:var(--ink-3)}
+.tri{display:flex;border:1px solid var(--line-2);border-radius:10px;overflow:hidden;flex:none}
+.tri button{border:0;background:none;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--ink-2)}
+.tri button+button{border-left:1px solid var(--line-2)}
+.tri button[aria-pressed=true].y{background:color-mix(in oklab,var(--ok) 18%,transparent);color:var(--ok)}
+.tri button[aria-pressed=true].a{background:color-mix(in oklab,var(--warn) 18%,transparent);color:var(--warn)}
+.tri button[aria-pressed=true].n{background:var(--hover);color:var(--ink)}
+.pr select{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;color:var(--ink)}
+.lock{font-size:12px;color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.card2{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:10px}
+.card2 h3{font-size:14px;font-weight:600}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px}
+.bx{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;flex:none}
+.bx.on{background:var(--accent);border-color:var(--accent);color:#0b0b0d}.bx .ic{width:13px;stroke-width:2.6}
+.sees ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.sees li{display:flex;gap:8px;align-items:baseline}.sees .k{width:16px;flex:none;text-align:center}
+
+/* dialogue d’ajout */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;z-index:30}
+.dlg{width:min(560px,calc(100% - 32px));border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--shadow-pop);padding:24px;display:flex;flex-direction:column;gap:18px}
+.dlg h2{font-size:18px;font-weight:600}
+.field2{display:flex;flex-direction:column;gap:6px}.field2 label{font-size:13px;color:var(--ink-2)}
+.inp{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--surface);cursor:pointer;text-align:left}
+.opt[aria-checked=true]{border-color:var(--accent);background:var(--accent-soft)}
+.opt .txt{flex:1;display:flex;flex-direction:column}.opt .txt span{font-size:13px;color:var(--ink-2)}
+.rad{width:18px;height:18px;border-radius:99px;border:1.5px solid var(--line-2);flex:none}.opt[aria-checked=true] .rad{border:5px solid var(--accent)}
+.code{font-family:var(--mono);font-size:34px;letter-spacing:.12em;text-align:center;padding:18px;border-radius:var(--r);background:var(--raised);border:1px dashed var(--line-2)}
+.where{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.where div{display:flex;flex-direction:column;padding:10px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.where b{font-weight:500;font-size:14px}.where span{font-size:12px;color:var(--ink-3);font-family:var(--mono)}
+.foot{display:flex;gap:10px;justify-content:flex-end}
+
+/* téléphones */
+.stage{flex:1;overflow:auto;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px;background:#08080a;flex-wrap:wrap}
+.phwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
+.phwrap>.cap{font-size:13px;color:var(--ink-3);max-width:340px;text-align:center}
+.phone{width:340px;height:640px;border:1px solid var(--line-2);border-radius:34px;overflow:hidden;display:flex;flex-direction:column;background:#0e0e10}
+.pht{display:flex;align-items:center;gap:10px;padding:16px 16px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.pht .txt{display:flex;flex-direction:column}.pht b{font-weight:600;font-size:15px}.pht span{font-size:12px;color:var(--ink-3)}
+.chat{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4;white-space:pre-line}
+.bub.me{align-self:flex-end;background:var(--accent-strong);color:#fff;border-bottom-right-radius:6px}
+.bub.it{align-self:flex-start;background:var(--raised);border-bottom-left-radius:6px}
+.bub .acts{display:flex;gap:6px;margin-top:8px}
+.bub .acts button{flex:1;border:1px solid var(--line-2);background:var(--surface);border-radius:10px;padding:7px;font-size:13px;cursor:pointer}
+.bub .acts button:hover{background:var(--hover)}
+.bub .acts button:disabled{opacity:.4;cursor:default}
+.inbar{margin:10px;padding:10px 14px;border-radius:99px;border:1px solid var(--line-2);color:var(--ink-3);font-size:14px}
+.note{font-size:12px;color:var(--ink-3);text-align:center;padding:4px}
+</style>
+</head>
+<body>
+<div class="mock">
+  <b style="color:var(--ink-2)">Maquette</b>
+  <span>Écran</span>
+  <div class="seg" id="screens"></div>
+  <span>Exemple</span>
+  <div class="seg" id="examples"></div>
+</div>
+<div id="app"></div>
+
+<script>
+const icon = {
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  plus: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  lock: '<svg class="ic" viewBox="0 0 24 24" style="width:13px;height:13px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>',
+};
+
+/* Deux exemples : la même mécanique pour une famille et pour une entreprise. */
+const EXAMPLES = {
+  famille: {
+    label: "Famille",
+    ws: "Famille", wsi: "F",
+    agent: "Paperasse", handle: "@paperasse_bot",
+    where: [["Telegram", "@paperasse_bot"], ["WhatsApp", "+33 6 12 34 56 78"], ["iMessage", "paperasse@icloud.com"], ["Discord", "Paperasse#felis"]],
+    people: [
+      { n: "Teo", role: "own", acc: true, pf: ["Telegram"] },
+      { n: "Maman", role: "member", acc: false, pf: ["WhatsApp"] },
+      { n: "Papa", role: "member", acc: false, pf: ["WhatsApp", "iMessage"] },
+      { n: "Hugo", role: "member", acc: true, pf: ["Telegram"] },
+      { n: "Léa", role: "reader", acc: false, pf: ["iMessage"] },
+    ],
+    roles: {
+      own: { n: "Propriétaire", g: "#7b93ff", d: "Peut tout faire", fixed: true },
+      admin: { n: "Admin", g: "#c084fc", d: "Gère le workspace" },
+      member: { n: "Famille", g: "#4ade80", d: "Demande et crée des documents" },
+      reader: { n: "Lecture seule", g: "#fbbf24", d: "Pose des questions, reçoit des documents" },
+    },
+    newName: "Mamie", newRole: "member",
+    asker: "Maman", approver: "Teo",
+    ask: "Envoie mon avis d’imposition à mon comptable, jean@cabinet-durand.fr",
+    file: "Avis d’imposition 2026.pdf", to: "jean@cabinet-durand.fr",
+    stranger: "Salut, c’est qui ?",
+  },
+  entreprise: {
+    label: "Entreprise",
+    ws: "Cabinet Martin", wsi: "CM",
+    agent: "Accueil", handle: "+33 1 84 00 12 34",
+    where: [["WhatsApp", "+33 1 84 00 12 34"], ["Slack", "#accueil"], ["Telegram", "@cabinet_martin_bot"], ["Matrix", "@accueil:martin.fr"]],
+    people: [
+      { n: "Claire Martin", role: "own", acc: true, pf: ["Slack"] },
+      { n: "Julien", role: "admin", acc: true, pf: ["Slack"] },
+      { n: "Sofia", role: "member", acc: true, pf: ["Slack", "WhatsApp"] },
+      { n: "SARL Dupont", role: "reader", acc: false, pf: ["WhatsApp"] },
+      { n: "M. Benali", role: "reader", acc: false, pf: ["Telegram"] },
+    ],
+    roles: {
+      own: { n: "Propriétaire", g: "#7b93ff", d: "Peut tout faire", fixed: true },
+      admin: { n: "Associé", g: "#c084fc", d: "Gère le cabinet et tranche les accords" },
+      member: { n: "Collaborateur", g: "#4ade80", d: "Travaille sur tous les dossiers" },
+      reader: { n: "Client", g: "#fbbf24", d: "Ne voit que ses propres dossiers" },
+    },
+    newName: "Garage Leroy", newRole: "reader",
+    asker: "SARL Dupont", approver: "Julien",
+    ask: "Pouvez-vous envoyer notre bilan 2026 à notre banque, pro@banque-ouest.fr ?",
+    file: "Bilan 2026 – SARL Dupont.pdf", to: "pro@banque-ouest.fr",
+    stranger: "Bonjour, je voudrais un devis",
+  },
+};
+
+/* Ce que l'agent peut faire pour une personne : oui (y), avec accord (a), non (n). */
+const PERMS = [
+  ["Parler", [
+    ["talk", "Parler aux agents du workspace", "Depuis felis ou une messagerie reliée"],
+    ["others", "Voir les conversations des autres", "Chaque personne a sa propre conversation"],
+  ]],
+  ["Documents", [
+    ["scope", "Documents accessibles", "Ce que l’agent peut lire et retrouver pour cette personne", "select"],
+    ["create", "Créer et modifier des documents", "Lettres, formulaires, tableaux…"],
+    ["receive", "Recevoir un document dans sa messagerie", ""],
+    ["send", "Envoyer un document à quelqu’un d’extérieur", "Par e-mail ou par message"],
+    ["delete", "Supprimer un document", ""],
+  ]],
+  ["Actions", [
+    ["web", "Chercher sur le web", ""],
+    ["computer", "Utiliser l’ordinateur des agents", "Remplir un site, télécharger une facture…"],
+    ["pay", "Payer ou acheter", "Toujours avec accord au minimum"],
+    ["vault", "Utiliser les identifiants du coffre", "Mots de passe et clés de l’espace"],
+  ]],
+  ["Workspace", [
+    ["manage", "Gérer les membres, les rôles et les agents", ""],
+  ]],
+];
+
+const DEFAULTS = {
+  own: {}, // le propriétaire a tout
+  admin: { talk: "y", others: "y", scope: "all", create: "y", receive: "y", send: "y", delete: "y", web: "y", computer: "y", pay: "a", vault: "a", manage: "y" },
+  member: { talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
+  reader: { talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
+};
+
+const state = { screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
+const X = () => EXAMPLES[state.ex];
+const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function seg(el, items, current, onPick) {
+  el.innerHTML = items.map(([k, l]) => `<button class="btn btn-ghost btn-sm" aria-pressed="${k === current}" data-k="${k}">${l}</button>`).join("");
+  el.onclick = (e) => { const b = e.target.closest("button"); if (b) onPick(b.dataset.k); };
+}
+
+function tabs(on) {
+  const x = X();
+  const item = (k, l) => `<button class="nav-item ${k === on ? "on" : ""}" data-go="${k}">${l}</button>`;
+  return `<nav class="tabs">
+    <div class="who"><span class="wsi">${x.wsi}</span><b>${h(x.ws)}</b></div>
+    <div class="overline">Workspace</div>
+    ${item("general", "Général")}${item("members", "Membres")}${item("roles", "Rôles")}
+    <div class="overline">Agents</div>
+    ${item("gateway", "Gateway")}${item("providers", "Fournisseurs")}${item("computers", "Ordinateurs")}
+  </nav>`;
+}
+
+function rolechip(k) { const r = X().roles[k]; return `<span class="rolec" style="--g:${r.g}">${h(r.n)}</span>`; }
+
+function membersScreen() {
+  const x = X();
+  const rows = x.people.map((p) => `<div class="li">
+      <span class="avt">${h(p.n[0])}</span>
+      <div class="txt"><b>${h(p.n)}</b>
+        <span>${p.acc ? "Compte felis" : "Sans compte"} · relié par</span>
+        <div class="pf">${p.pf.map((f) => `<span class="pfb">${f}</span>`).join("")}</div></div>
+      ${rolechip(p.role)}
+      <button class="icon-btn" aria-label="Plus d’options pour ${h(p.n)}">⋯</button>
+    </div>`).join("");
+  return `${tabs("members")}<section class="pane"><div class="in">
+    <div class="hd"><div class="txt"><h1 class="h2">Membres</h1>
+      <p>Une personne n’a pas besoin de compte felis : elle parle aux agents depuis sa messagerie. Son rôle décide de ce que les agents peuvent faire pour elle.</p></div>
+      <button class="btn btn-accent" data-act="add">${icon.plus} Ajouter une personne</button></div>
+    <div class="list">${rows}</div>
+    <div class="overline">Agents</div>
+    <div class="list"><div class="li"><span class="avt ag">${h(x.agent[0])}</span>
+      <div class="txt"><b>${h(x.agent)}</b><span>Agent du workspace · joignable sur ${x.where.map((w) => w[0]).join(", ")}</span></div>
+      <span class="noacc">Agit pour chacun avec les droits de la personne</span></div></div>
+  </div></section>${state.add ? addDialog() : ""}`;
+}
+
+function addDialog() {
+  const x = X();
+  if (state.add.step === 1) {
+    const opt = (k) => { const r = x.roles[k]; return `<button class="opt" role="radio" aria-checked="${state.add.role === k}" data-role="${k}"><span class="rad"></span><span class="cdot" style="--g:${r.g}"></span><span class="txt"><b>${h(r.n)}</b><span>${h(r.d)}</span></span></button>`; };
+    return `<div class="overlay"><div class="dlg" role="dialog" aria-label="Ajouter une personne">
+      <h2>Ajouter une personne</h2>
+      <div class="field2"><label for="nm">Comment l’appeler</label><input id="nm" class="inp" value="${h(state.add.name)}"></div>
+      <div class="field2"><label>Rôle</label><div class="opts" role="radiogroup">${["member", "reader", "admin"].map(opt).join("")}</div></div>
+      <p class="s t3">Pas besoin de compte felis. Elle pourra en créer un plus tard si elle veut.</p>
+      <div class="foot"><button class="btn btn-ghost" data-act="close">Annuler</button><button class="btn btn-accent" data-act="next">Créer le code</button></div>
+    </div></div>`;
+  }
+  return `<div class="overlay"><div class="dlg" role="dialog" aria-label="Code pour ${h(state.add.name)}">
+    <h2>Code pour ${h(state.add.name)}</h2>
+    <p class="t2">Envoie-lui ce code. Elle l’envoie à <b>${h(x.agent)}</b> depuis la messagerie de son choix, et c’est fait.</p>
+    <div class="code">MAM-7K2Q</div>
+    <div class="where">${x.where.map(([n, a]) => `<div><b>${n}</b><span>${h(a)}</span></div>`).join("")}</div>
+    <p class="s t3">Valable 10 minutes, une seule fois. Rôle : ${h(x.roles[state.add.role].n)}.</p>
+    <div class="foot"><button class="btn btn-ghost" data-act="copy">Copier l’invitation</button><button class="btn btn-accent" data-act="close">Terminé</button></div>
+  </div></div>`;
+}
+
+function permRow(k, label, hint, kind) {
+  const p = state.perms[state.role];
+  const own = state.role === "own";
+  if (kind === "select") {
+    const v = own ? "all" : p[k];
+    return `<div class="pr"><div class="txt"><b>${label}</b><span>${hint}</span></div>
+      <select data-perm="${k}" ${own ? "disabled" : ""}><option value="all" ${v === "all" ? "selected" : ""}>Tous les documents partagés</option><option value="mine" ${v === "mine" ? "selected" : ""}>Seulement les siens</option></select></div>`;
+  }
+  const v = own ? "y" : p[k];
+  const b = (val, l) => `<button class="${val}" aria-pressed="${v === val}" data-perm="${k}" data-v="${val}" ${own || (k === "pay" && val === "y") ? "disabled" : ""}>${l}</button>`;
+  return `<div class="pr"><div class="txt"><b>${label}</b>${hint ? `<span>${hint}</span>` : ""}</div>
+    <div class="tri" role="group" aria-label="${label}">${b("y", "Oui")}${b("a", "Avec accord")}${b("n", "Non")}</div></div>`;
+}
+
+function seesFor() {
+  const x = X();
+  const p = state.perms[state.role];
+  const person = x.people.find((q) => q.role === state.role);
+  if (!person || state.role === "own") return "";
+  const line = (k, txt) => p[k] === "n" ? "" : `<li><span class="k">${p[k] === "y" ? "✓" : "🔐"}</span><span>${txt}${p[k] === "a" ? " <span class=t3>(avec accord)</span>" : ""}</span></li>`;
+  const no = PERMS.flatMap(([, rows]) => rows).filter(([k, , , kind]) => kind !== "select" && p[k] === "n").length;
+  return `<div class="card2 sees"><h3>Ce que ${h(x.agent)} fera pour ${h(person.n)}</h3><ul>
+    <li><span class="k">✓</span><span>${p.scope === "mine" ? "Retrouver ses propres documents" : "Retrouver les documents partagés"}</span></li>
+    ${line("create", "Créer et modifier des documents")}${line("receive", "Lui envoyer des documents")}${line("send", "Envoyer un document à l’extérieur")}${line("delete", "Supprimer un document")}${line("computer", "Utiliser l’ordinateur")}${line("pay", "Payer ou acheter")}${line("vault", "Utiliser les identifiants du coffre")}
+  </ul><p class="s t3">Et ${no} chose${no > 1 ? "s" : ""} qu’il refusera poliment.</p></div>`;
+}
+
+function rolesScreen() {
+  const x = X();
+  const r = x.roles[state.role];
+  const list = Object.entries(x.roles).map(([k, q]) => `<button class="${k === state.role ? "on" : ""}" data-role-pick="${k}"><span class="cdot" style="--g:${q.g}"></span><span class="txt"><b>${h(q.n)}</b><span>${((n) => `${n} personne${n > 1 ? "s" : ""}`)(x.people.filter((p) => p.role === k).length)}</span></span>${q.fixed ? `<span class="lock">${icon.lock}</span>` : ""}</button>`).join("");
+  const groups = PERMS.map(([g, rows]) => `<div class="grp">${g}</div>${rows.map(([k, l, hint, kind]) => permRow(k, l, hint, kind)).join("")}`).join("");
+  const approvers = Object.entries(x.roles).filter(([k]) => k === "own" || k === "admin");
+  return `${tabs("roles")}<section class="pane"><div class="in">
+    <div class="hd"><div class="txt"><h1 class="h2">Rôles</h1><p>Un agent qui agit pour quelqu’un ne fait jamais plus que ce que cette personne a le droit de faire.</p></div></div>
+    <div class="rgrid">
+      <div class="rl">${list}<button class="t3">${icon.plus}<span class="txt"><b>Nouveau rôle</b></span></button></div>
+      <div style="display:flex;flex-direction:column;gap:18px">
+        <div class="hd"><span class="cdot" style="--g:${r.g};width:14px;height:14px;margin-top:6px"></span><div class="txt"><h2 class="h2" style="font-size:20px">${h(r.n)}</h2><p>${h(r.d)}</p></div></div>
+        ${state.role === "own" ? `<p class="lock">${icon.lock} Le propriétaire peut tout faire. Ce rôle ne se modifie pas.</p>` : ""}
+        <div class="list"><div class="grp" style="padding-top:12px;display:flex"><span class="sp">Ce que les agents peuvent faire pour eux</span></div>${groups}</div>
+        ${state.role === "own" ? "" : `<div class="card2"><h3>Qui accorde les demandes « avec accord »</h3>
+          <p class="s t2">Ceux qui ont la permission de trancher reçoivent la demande dans leur messagerie et dans felis. Le premier qui répond décide.</p>
+          ${approvers.map(([k, q]) => `<div class="chk"><span class="bx on">${icon.check}</span>${rolechip(k)}<span class="t3 s">${x.people.filter((p) => p.role === k).map((p) => h(p.n)).join(", ") || "personne pour l’instant"}</span></div>`).join("")}
+        </div>`}
+        ${seesFor()}
+      </div>
+    </div>
+  </div></section>`;
+}
+
+function phone(title, sub, avatar, bubbles, cap) {
+  return `<div class="phwrap"><div class="phone"><div class="pht"><span class="avt ag" style="width:32px;height:32px">${h(avatar)}</span><div class="txt"><b>${h(title)}</b><span>${h(sub)}</span></div></div>
+    <div class="chat">${bubbles}</div><div class="inbar">Message</div></div><div class="cap">${cap}</div></div>`;
+}
+
+function approvalScreen() {
+  const x = X();
+  const done = state.approved;
+  const askerChat = `<div class="bub me">${h(x.ask)}</div>
+    <div class="bub it">Je l’ai trouvé : « ${h(x.file)} ».\nEnvoyer un document à quelqu’un d’extérieur demande l’accord de ${h(x.approver)} ou d’un autre ${h(x.roles.admin.n.toLowerCase())}. Je te préviens dès que c’est fait.</div>
+    ${done === "y" ? `<div class="bub it">C’est envoyé à ${h(x.to)} ✅</div>` : ""}
+    ${done === "n" ? `<div class="bub it">${h(x.approver)} n’a pas accepté l’envoi. Tu peux lui en parler directement.</div>` : ""}`;
+  const approverChat = `<div class="bub it">🔐 <b>${h(x.asker)}</b> demande d’envoyer « ${h(x.file)} » à <b>${h(x.to)}</b>, qui est extérieur.
+      <div class="acts"><button data-approve="y" ${done ? "disabled" : ""}>Autoriser</button><button data-approve="n" ${done ? "disabled" : ""}>Refuser</button></div></div>
+    ${done ? `<div class="note">${done === "y" ? "Tu as autorisé. C’est envoyé." : "Tu as refusé."}</div>` : ""}`;
+  return `<div class="stage">
+    ${phone(x.agent, `${x.asker} · WhatsApp`, x.agent[0], askerChat, `${h(x.asker)} (${h(x.roles[x.people.find((p) => p.n === x.asker).role].n)}, sans compte) demande depuis WhatsApp.`)}
+    ${phone(x.agent, `${x.approver} · Telegram`, x.agent[0], approverChat, `${h(x.approver)} peut trancher : la demande arrive dans sa messagerie. Clique sur Autoriser ou Refuser.`)}
+    ${done ? `<button class="btn btn-ghost btn-sm" style="align-self:center" data-approve="reset">Recommencer</button>` : ""}
+  </div>`;
+}
+
+function strangerScreen() {
+  const x = X();
+  const chat = `<div class="bub me">${h(x.stranger)}</div>
+    <div class="bub it">Je ne reconnais pas encore ce compte. Pour parler à ${h(x.agent)}, demande à quelqu’un de « ${h(x.ws)} » de t’ajouter, puis envoie-moi ici le code qu’il te donnera.</div>
+    <div class="bub me">Allô ?</div><div class="note">Pas d’autre réponse avant une heure. Dans un groupe, l’agent ne répond rien.</div>`;
+  const linked = `<div class="bub me">MAM-7K2Q</div><div class="bub it">✅ C’est fait : ${h(x.agent)} te reconnaît sur ce compte. Tu peux lui parler ici.</div>`;
+  return `<div class="stage">
+    ${phone(x.agent, "Inconnu · WhatsApp", x.agent[0], chat, "Quelqu’un qui n’a pas été ajouté reçoit une seule explication, en privé.")}
+    ${phone(x.agent, `${x.newName} · Telegram`, x.agent[0], linked, "Une personne ajoutée envoie son code, depuis n’importe quelle messagerie reliée.")}
+  </div>`;
+}
+
+const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["stranger", "Inconnu et code"]];
+
+function render() {
+  seg(document.getElementById("screens"), SCREENS, state.add ? "add" : state.screen, (k) => {
+    if (k === "add") { state.screen = "members"; state.add = { step: 1, name: X().newName, role: X().newRole }; }
+    else { state.screen = k; state.add = null; }
+    render();
+  });
+  seg(document.getElementById("examples"), Object.entries(EXAMPLES).map(([k, e]) => [k, e.label]), state.ex, (k) => { state.ex = k; state.approved = null; if (state.add) state.add = { step: state.add.step, name: X().newName, role: X().newRole }; render(); });
+  const app = document.getElementById("app");
+  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, stranger: strangerScreen }[state.screen]();
+}
+
+document.getElementById("app").addEventListener("click", (e) => {
+  const t = e.target.closest("button");
+  if (!t) return;
+  if (t.dataset.go === "members" || t.dataset.go === "roles") { state.screen = t.dataset.go; state.add = null; }
+  else if (t.dataset.act === "add") state.add = { step: 1, name: X().newName, role: X().newRole };
+  else if (t.dataset.act === "close") state.add = null;
+  else if (t.dataset.act === "next") { state.add.name = document.getElementById("nm").value || X().newName; state.add.step = 2; }
+  else if (t.dataset.act === "copy") { t.textContent = "Copié"; return; }
+  else if (t.dataset.role) state.add.role = t.dataset.role;
+  else if (t.dataset.rolePick) state.role = t.dataset.rolePick;
+  else if (t.dataset.perm && t.dataset.v) state.perms[state.role][t.dataset.perm] = t.dataset.v;
+  else if (t.dataset.approve) state.approved = t.dataset.approve === "reset" ? null : t.dataset.approve;
+  else return;
+  render();
+});
+document.getElementById("app").addEventListener("change", (e) => {
+  const s = e.target.closest("select[data-perm]");
+  if (s) { state.perms[state.role][s.dataset.perm] = s.value; render(); }
+});
+render();
+</script>
+</body>
+</html>
