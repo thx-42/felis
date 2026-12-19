@@ -170,6 +170,7 @@ function threadItems(
     ...messages.map((message) => ({
       // Not read yet: it waits under what the agent is writing.
       at: message.pending === undefined ? message.createdAt : "99999",
+      time: message.createdAt,
       key: `message-${message.id}`,
       author: message.authorMemberId,
       render: (continued: boolean) => (
@@ -192,6 +193,7 @@ function threadItems(
         run.status === "running" || run.startedAt.length === 0
           ? "9999"
           : run.startedAt,
+      time: run.startedAt,
       key: `run-${run.id}`,
       author: run.agentMemberId,
       render: (continued: boolean) => (
@@ -209,16 +211,25 @@ function threadItems(
 
 type Group = { key: string; author: string | undefined; items: ThreadItem[] };
 
-/** Consecutive messages of one author sit in the same group. */
+/** Past this silence, the same author gets a new heading and its time. */
+const groupGapMs = 5 * 60_000;
+
+function sameGroup(last: Group, item: ThreadItem): boolean {
+  if (item.author === undefined || last.author !== item.author) return false;
+  const previous = last.items.at(-1);
+  if (previous === undefined) return false;
+  const gap =
+    Date.parse(item.time ?? item.at) - Date.parse(previous.time ?? previous.at);
+  // A missing time (a run not started yet) never splits.
+  return !(gap > groupGapMs);
+}
+
+/** Messages of one author written close together sit in the same group. */
 function byAuthor(items: readonly ThreadItem[]): Group[] {
   const groups: Group[] = [];
   for (const item of items) {
     const last = groups.at(-1);
-    if (
-      last !== undefined &&
-      item.author !== undefined &&
-      last.author === item.author
-    ) {
+    if (last !== undefined && sameGroup(last, item)) {
       last.items.push(item);
       continue;
     }

@@ -11,6 +11,8 @@ import { ToolLine } from "./tool-line.tsx";
 
 export type ThreadItem = {
   at: string;
+  /** When it was written, for the items whose `at` only says where they sort. */
+  time?: string;
   key: string;
   /** Who it is from, as a member id. */
   author: string | undefined;
