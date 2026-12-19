@@ -16,6 +16,7 @@ import { useMe, useProviders } from "../onboarding/queries.ts";
 import { useSpace } from "../space/queries.ts";
 import { AccountPage } from "./account-page.tsx";
 import { CatPage } from "./cat-page.tsx";
+import { OwnGatewayPage } from "./gateway/own-gateway-page.tsx";
 import { MachinesPage } from "./machines-page.tsx";
 import { useMachineList } from "./machines-queries.ts";
 import { McpPage } from "./mcp/mcp-page.tsx";
@@ -202,6 +203,7 @@ function Page({
   const { t } = useTranslation("settings");
   if (section === "providers" || section === "sensors" || section === "mcp")
     return <OwnSpace section={section} tab={tab} onBack={onBack} />;
+  if (section === "gateway") return <OwnGatewayPage />;
   const App = appPages[section];
   const title = t(`sections.${App ? section : menuSection(section)}`);
   return (

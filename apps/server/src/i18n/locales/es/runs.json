@@ -391,6 +391,7 @@
     "memoryConfidence": "Para inferred: sure, likely o guess.",
     "memoryDays": "Para temporary: en cuántos días caduca.",
     "memoryPinned": "Carga siempre esta memoria.",
+    "memoryPlatformOnly": "Verdadero si esta regla o preferencia solo se aplica en la plataforma actual (p. ej. formato en Discord o Telegram). Falso u omitido para hechos generales.",
     "searchLibrary": "Busca en la biblioteca, el segundo cerebro del espacio de trabajo (notas Markdown enlazadas). Consulta vacía: lista todas las notas.",
     "libraryQuery": "Palabras que buscar; vacío para listarlo todo.",
     "readNote": "Lee una nota y sus enlaces entrantes.",
@@ -591,6 +592,8 @@
       "guess": "deducida, conjetura"
     },
     "until": "hasta {{date}}",
+    "platformOnly": "solo {{platform}}",
+    "fromPlatform": "desde {{platform}}",
     "private": "Conversación privada con tu humano: eres su agente personal, fuera de cualquier espacio de trabajo. Lo que recuerdes aquí es tuyo (ámbito own) y te acompaña a todas partes; las herramientas de biblioteca leen y escriben en tu propia biblioteca personal (independiente de los espacios de trabajo). La memoria compartida de un espacio de trabajo no está disponible aquí.",
     "scope": "Alcance: own para tu misión y tu forma de trabajar; person para preferencias y hechos propios de la persona que te habla; shared solo para un hecho duradero sobre un humano útil para todos los agentes (nombre, ciudad de residencia confirmada, alergia).",
     "person": "Lo que sabes de la persona que te habla (solo ella lo recibe en tus respuestas):",

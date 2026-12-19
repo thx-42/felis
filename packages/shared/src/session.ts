@@ -1,4 +1,11 @@
 import { z } from "zod";
+import { gatewayNetworkSchema } from "./gateway.ts";
+
+/** The messaging connection a conversation came from, when not started in felis. */
+export const sessionOriginSchema = z.object({
+  network: gatewayNetworkSchema,
+  connectionName: z.string(),
+});
 
 /** One conversation of a room or of a private chat, to find it again. */
 export const sessionSchema = z.object({
@@ -11,6 +18,8 @@ export const sessionSchema = z.object({
   title: z.string(),
   /** The conversation of the room or private chat itself, not one opened later. */
   isMain: z.boolean(),
+  /** Where it comes from when a messaging app carries it. */
+  origin: sessionOriginSchema.nullable().optional(),
   /** What it came to, once someone asked for it. */
   summary: z.string().nullable(),
   /** A line of it: the matching one when searched, else the latest. */
@@ -26,4 +35,5 @@ export const sessionSummarySchema = z.object({
 });
 
 export type Session = z.infer<typeof sessionSchema>;
+export type SessionOrigin = z.infer<typeof sessionOriginSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;

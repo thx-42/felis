@@ -35,6 +35,8 @@ const exceptions: Record<string, string> = {
     "LICENSE-EXCEPTION.md (AGPL section 7)",
   // Turndown's DOM: both licenses are permissive and both apply (D-275).
   "@mixmark-io/domino": "BSD-2-Clause AND MIT",
+  // Photon's protobuf runtime: both licenses are permissive and both apply (D-286).
+  "@bufbuild/protobuf": "Apache-2.0 AND BSD-3-Clause",
 };
 
 const listing = z.record(

@@ -174,53 +174,61 @@ function testVault(db: Database) {
   };
 }
 
-/** A real server on a temporary database, with the first account signed in. */
-export async function createSignedInApp({
-  modelFactory = () => scriptedModel(["Bonjour !"]),
-  modelTimeout,
-  computers,
-  computerService,
-  links,
-  pairDevice,
-  preview,
-  updateSource,
-  reset,
-  machineInstall,
-  claude,
-  mac,
-  codexCommand,
-  mcpComputers,
-  gitAccess,
-  logger,
-  mount,
-  nightly,
-  // What stands in for outside services: Google, the web search services.
-  ...outside
-}: AppOptions = {}) {
-  const database = await createTestDatabase();
-  const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
-  const { db } = database;
-  const { setup, auth } = testAuth(db);
-  const { devicePairing, mountAll } = pairingOf(pairDevice, mount, auth, db);
+/** The vault, services, clients and Gateway a test server runs on its database. */
+function testStack(options: AppOptions, db: Database, dataDir: string) {
   const { registry, vault } = testVault(db);
-  const codex = testCodex(dataDir, codexCommand);
-  const mcp = testMcp({ db, vault, registry, computers: mcpComputers });
-  const { git, projectAgents } = projectsOf(db, vault, links, gitAccess);
+  const gateway = options.gateway?.({ db, vault, dataDir });
+  const codex = testCodex(dataDir, options.codexCommand);
+  const mcp = testMcp({ db, vault, registry, computers: options.mcpComputers });
+  const { git, projectAgents } = projectsOf(
+    db,
+    vault,
+    options.links,
+    options.gitAccess,
+  );
+  const modelFactory =
+    options.modelFactory ?? (() => scriptedModel(["Bonjour !"]));
   const services = testServices({
     db,
     vault,
     mcp,
     registry,
     modelFactory,
-    modelTimeout,
-    computers,
+    modelTimeout: options.modelTimeout,
+    computers: options.computers,
     projects: projectAgents,
     codex,
     dataDir,
-    ...(mac && { mac }),
-    nightly,
-    updateSource,
+    ...(options.mac && { mac: options.mac }),
+    nightly: options.nightly,
+    updateSource: options.updateSource,
   });
+  return {
+    vault,
+    gateway,
+    codex,
+    mcp,
+    git,
+    projectAgents,
+    modelFactory,
+    services,
+  };
+}
+
+/** A real server on a temporary database, with the first account signed in. */
+export async function createSignedInApp(options: AppOptions = {}) {
+  const { logger, mount, preview, reset, ...stackOptions } = options;
+  const database = await createTestDatabase();
+  const dataDir = await mkdtemp(join(tmpdir(), "felis-data-"));
+  const { db } = database;
+  const { setup, auth } = testAuth(db);
+  const { devicePairing, mountAll } = pairingOf(
+    options.pairDevice,
+    mount,
+    auth,
+    db,
+  );
+  const stack = testStack(stackOptions, db, dataDir);
   const app = createApp({
     auth,
     ...(logger && { logger }),
@@ -232,20 +240,23 @@ export async function createSignedInApp({
       db,
       origin: testOrigin,
       dataDir,
-      vault,
-      computers: computerService?.(db),
-      ...services,
-      mcp,
-      links,
-      gitAccess: git,
-      projectAgents,
-      machineInstall,
+      vault: stack.vault,
+      computers: options.computerService?.(db),
+      ...stack.services,
+      mcp: stack.mcp,
+      links: options.links,
+      gitAccess: stack.git,
+      projectAgents: stack.projectAgents,
+      machineInstall: options.machineInstall,
+      hostLinkFile: options.hostLinkFile,
       pairing: devicePairing?.pairing,
-      claude,
+      gateway: stack.gateway,
+      claude: options.claude,
       vapid: await testVapid(dataDir, testOrigin),
-      modelFactory,
+      modelFactory: stack.modelFactory,
       artifactKey: randomBytes(32),
-      ...outside,
+      googleFetch: options.googleFetch,
+      webSearchKeyCheck: options.webSearchKeyCheck,
       preview,
       reset: reset?.({ db, dataDir }),
     },
@@ -256,9 +267,17 @@ export async function createSignedInApp({
     db,
     ...browsers,
     dataDir,
-    vault,
-    ...services,
-    projectAgents,
-    cleanup: () => cleanupServer(database, dataDir, services.runs, mcp, codex),
+    vault: stack.vault,
+    gateway: stack.gateway,
+    ...stack.services,
+    projectAgents: stack.projectAgents,
+    cleanup: () =>
+      cleanupServer(
+        database,
+        dataDir,
+        stack.services.runs,
+        stack.mcp,
+        stack.codex,
+      ),
   };
 }

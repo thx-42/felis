@@ -6,6 +6,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { LiveHub } from "../devtools/live.ts";
+import type { GatewayService } from "../gateway/types.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
@@ -43,6 +44,7 @@ import { computerRightRoutes } from "./computer-rights.ts";
 import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { gatewayRoutes } from "./gateway.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
@@ -96,8 +98,10 @@ export type ApiDeps = {
   runs: RunService;
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
-  /** The links of the machines, for a project's power. */
-  links?: Pick<MachineLinks, "of"> | undefined;
+  /** The links of the machines, for a project's power and the Mac bridge. */
+  links?:
+    | (Pick<MachineLinks, "of"> & Partial<Pick<MachineLinks, "machineOfToken">>)
+    | undefined;
   /** Git credentials asked by projects' containers (D-154). */
   gitAccess?: GitAccess | undefined;
   /** Agents at work in projects: their writes, for the IDE (D-141). */
@@ -124,6 +128,8 @@ export type ApiDeps = {
   preview?: Preview | undefined;
   /** felis's own updates (D-237). */
   updates?: Updates | undefined;
+  /** The messaging connections of a workspace (D-285). */
+  gateway?: GatewayService | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */
@@ -162,15 +168,16 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs));
 
-/** Pairing, updates and reset: only for a server that can do them (D-174, D-237). */
+/** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset, devtools }: ApiDeps,
+  { db, pairing, updates, reset, devtools, gateway }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
   if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
+  if (gateway) routes.route("/", gatewayRoutes(gateway));
   return routes;
 }
 

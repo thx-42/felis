@@ -49,6 +49,7 @@
     "chat": "Mon chat",
     "providers": "Fournisseurs",
     "sensors": "Capteurs",
+    "gateway": "Gateway",
     "mcp": "Outils (MCP)",
     "machines": "Serveur et machines",
     "mac": "Cet ordinateur",

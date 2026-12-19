@@ -14,6 +14,7 @@
     "roles": "角色",
     "providers": "提供商",
     "computers": "电脑",
+    "gateway": "网关",
     "mcp": "工具（MCP）",
     "sensors": "传感器",
     "resources": "资源"

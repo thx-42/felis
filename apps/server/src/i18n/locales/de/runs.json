@@ -391,6 +391,7 @@
     "memoryConfidence": "Für inferred: sure, likely oder guess.",
     "memoryDays": "Für temporary: in wie vielen Tagen sie abläuft.",
     "memoryPinned": "Diese Erinnerung immer laden.",
+    "memoryPlatformOnly": "Wahr, wenn diese Regel oder Vorliebe nur auf der aktuellen Plattform gilt (z. B. Formatierung auf Discord oder Telegram). Falsch oder weglassen für allgemeine Fakten.",
     "searchLibrary": "Durchsucht die Bibliothek, das zweite Gehirn des Workspace (verknüpfte Markdown-Notizen). Leere Abfrage: listet jede Notiz auf.",
     "libraryQuery": "Wörter zum Suchen; leer, um alles aufzulisten.",
     "readNote": "Liest eine Notiz und ihre Backlinks.",
@@ -589,6 +590,8 @@
       "guess": "abgeleitet, vermutet"
     },
     "until": "bis {{date}}",
+    "platformOnly": "nur {{platform}}",
+    "fromPlatform": "von {{platform}}",
     "private": "Privates Gespräch mit deinem Menschen: Du bist der persönliche Agent deines Menschen, außerhalb jedes Workspace. Was du hier erinnerst, gehört dir (eigener Scope) und folgt dir überallhin; die Bibliotheks-Tools lesen und schreiben deine eigene persönliche Bibliothek (unabhängig von Workspaces). Das geteilte Gedächtnis eines Workspace ist hier nicht verfügbar.",
     "scope": "Bereich: own für deine Aufgabe und Arbeitsweise; person für Vorlieben und Fakten zur Person, die mit dir spricht; shared nur für dauerhafte Fakten über einen Menschen, die alle Agenten brauchen (Vorname, bestätigter Wohnort, Allergie).",
     "person": "Was du über die Person weißt, die mit dir spricht (nur sie erhält es in deinen Antworten):",

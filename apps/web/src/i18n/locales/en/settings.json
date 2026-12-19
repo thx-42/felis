@@ -49,6 +49,7 @@
     "chat": "My cat",
     "providers": "Providers",
     "sensors": "Sensors",
+    "gateway": "Gateway",
     "mcp": "Tools (MCP)",
     "machines": "Server and machines",
     "mac": "This computer",

@@ -1,0 +1,119 @@
+{
+  "errors": {
+    "connectionNotFound": "この Gateway 接続は存在しないか、削除されました。",
+    "forbidden": "Gateway 接続を管理できるのはワークスペースの管理者だけです。自分のアカウントの連携や個人用の WhatsApp エージェントの管理は引き続きできます。",
+    "agentNotFound": "応答するエージェントがこのワークスペースに存在しません。別のエージェントを選んでください。",
+    "invalidSecrets": "トークンは最大 5 個のキーで指定し、各値は空でない 4096 文字以内にしてください。",
+    "invalidMode": "このモードはこのメッセージサービスでは利用できません。",
+    "whatsappAgentLimit": "WhatsApp アカウントに追加できるエージェントは最大 5 個です。追加する前に WhatsApp で 1 つ削除してください。",
+    "pairingExpired": "このペアリングコードは期限切れです。felis で新しいコードを発行してください（有効期限 10 分）。",
+    "pairingNotFound": "このペアリングコードは存在しないか、すでに使用されています。felis で新しいコードを発行してください。",
+    "machineNotFound": "iMessage 用に選んだ Mac が応答しません。電源が入っていて felis アプリが開いているか確認してください。",
+    "unsupportedNetwork": "このメッセージサービスは felis でサポートされていません。",
+    "bridgeAuthFailed": "iMessage ブリッジが認証を拒否しました。felis で Mac のトークンを確認してください。",
+    "webhookSignatureInvalid": "Webhook の署名が正しくありません。Meta と felis の Webhook シークレットを確認してください。",
+    "betaAdapterPending": "この WhatsApp エージェントのアダプターは Meta のドキュメント公開待ちです。それまで別の WhatsApp 方式を使ってください。"
+  },
+  "pairing": {
+    "confirmed": "✅ 完了しました。このアカウントで {{name}} があなたを認識しました。ここで話しかけられます。",
+    "alreadyLinked": "このアカウントはすでにこのワークスペースのメンバーに連携されています。"
+  },
+  "commands": {
+    "newCreated": "✨ {{agent}} との新しい会話\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
+    "stopped": "⏹️ 進行中の応答を停止しました。",
+    "nothingRunning": "このスレッドで進行中の応答はありません。",
+    "agentSwitched": "🐾 次のメッセージには {{agent}} が応答します。\nモデル：{{model}}",
+    "agentNotFound": "このワークスペースに「{{handle}}」というエージェントは見つかりません。有効なハンドルで /agent を使ってください。",
+    "status": "📍 {{agent}} · {{state}}\nモデル：{{model}}\n\nfelis で開く\n{{url}}",
+    "state": {
+      "idle": "待機中",
+      "running": "応答中",
+      "waiting": "返答待ち"
+    },
+    "unknownCommand": "不明なコマンドです。利用できるコマンドは /help で確認してください。",
+    "descriptions": {
+      "new": "新しい会話",
+      "stop": "進行中の応答を停止",
+      "agent": "エージェントを変更",
+      "agentHandle": "エージェントのハンドル",
+      "status": "エージェント、モデル、応答状況を表示",
+      "help": "利用できるコマンドを表示",
+      "limits": "プロバイダーの上限を表示",
+      "sessions": "セッション一覧",
+      "resume": "セッションを再開"
+    },
+    "unavailable": "取得できません",
+    "agentUsage": "/agent <ハンドル>",
+    "account": "📊 {{name}}",
+    "privateLimits": "利用枠を確認するには個別チャットで /limits を送信してください。",
+    "noProviders": "利用できるモデルプロバイダーはありません。",
+    "used": "{{period}} · {{percent}}% 使用済み",
+    "noQuota": "利用枠を取得できません",
+    "period": {
+      "fiveHours": "5時間",
+      "day": "日",
+      "week": "週",
+      "month": "月",
+      "total": "合計",
+      "cap": "上限"
+    },
+    "left": "残り {{amount}}",
+    "sessionNumber": "セッション番号",
+    "sessionList": "🗂 セッション · ✅ 使用中\nセッション2を再開するには /resume 2 を送信してください。",
+    "sessionMissing": "セッションがありません。/sessions を送信し、/resume に番号を付けてください。",
+    "resumed": "↩️ セッション {{number}} · {{title}}"
+  },
+  "approval": {
+    "prompt": "エージェントが承認を求めています：\n{{summary}}",
+    "allow": "許可",
+    "deny": "拒否",
+    "replyHint": "許可するには「はい」、拒否するには「いいえ」と返信してください。",
+    "decidedAllow": "許可しました。",
+    "decidedDeny": "拒否しました。",
+    "nonePending": "応答待ちの承認依頼はありません。"
+  },
+  "links": {
+    "artifactCreated": "{{title}} — felis で開く：{{url}}",
+    "openInFelis": "felis で開く：{{url}}",
+    "handoverRedirect": "このメッセージサービスからはコンピューターの操作を引き継げません。エージェントのコンピューターで行うには felis で会話を開いてください：{{url}}",
+    "vaultRedirect": "このメッセージサービスからは金庫を解錠できません。解錠するには felis を開いてください：{{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "あなたは外部メッセージサービス {{network}} の接続「{{connectionName}}」を通じて応答しています（起点：{{origin}}、ワークスペース：{{workspaceId}}）。相手には felis の画面が見えていません。ここでは生成 UI、コンピューターの引き継ぎ、金庫の解錠は利用できません。質問はプレーンテキストで尋ね、返事を待ってください。アーティファクトは通常どおり作成でき、felis への直接リンクを共有できます。このプラットフォームにないボタンや画面を約束しないでください。"
+  },
+  "tools": {
+    "bash": "🔧 コマンドを実行中…",
+    "readFile": "🔧 ファイルを読み取り中…",
+    "writeFile": "🔧 ファイルを書き込み中…",
+    "editFile": "🔧 ファイルを編集中…",
+    "python": "🔧 Pythonを実行中…",
+    "lsp": "🔧 コードを解析中…",
+    "delegate": "🔧 サブエージェントを待機中…",
+    "skill": "🔧 スキルを読み込み中…",
+    "findTools": "🔧 ツールを検索中…",
+    "proposeMcp": "🔧 アクセスを準備中…",
+    "webSearch": "🔧 ウェブを検索中…",
+    "webFetch": "🔧 ウェブページを読み込み中…",
+    "memory": "🔧 メモリを使用中…",
+    "searchLibrary": "🔧 ライブラリを検索中…",
+    "showUi": "🔧 インターフェースを仕上げ中…",
+    "showHtml": "🔧 ページを作成中…",
+    "askUser": "🔧 質問を準備中…",
+    "askChoices": "🔧 質問を準備中…",
+    "proposeProfile": "🔧 提案を準備中…",
+    "screen": "🔧 画面を操作中…",
+    "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} がオンラインです。会話を続けられます。",
+    "offline": "🌙 {{name}} がオフラインになります。戻ったらお知らせします。"
+  },
+  "files": {
+    "description": "ファイルや画像をこの会話に送信します：コンピューターから（path）、公開 URL から（url）、または生成したテキスト（content + name）。",
+    "descriptionNoComputer": "ファイルや画像をこの会話に送信します：公開 URL から（url）、または生成したテキスト（content + name）。",
+    "summary": "{{path}} をこの会話に送信",
+    "sent": "送信済み · {{name}}",
+    "unavailable": "送信できません。接続とファイルを確認してください。",
+    "tooLarge": "20 MiB を超えています。ファイルを小さくしてください。"
+  }
+}

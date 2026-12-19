@@ -3,6 +3,7 @@ import { computerSeatSchema } from "./computer-seat.ts";
 import { hostInputSchema, hostSessionId } from "./host-screen.ts";
 import { localeSchema } from "./locale.ts";
 import { signedManifestSchema } from "./update.ts";
+import { uploadMaxBytes } from "./upload.ts";
 
 /** Where a computer stands, as Docker sees it. */
 export const computerStateSchema = z.enum([
@@ -145,11 +146,12 @@ export const spawnerRequestSchema = z.discriminatedUnion("type", [
     timeoutMs: z.number().int().min(1000).max(600_000),
   }),
   requestOf("file.read", {
+    encoding: z.literal("base64").optional(),
     computerId,
     seat: computerSeatSchema,
     path: computerPath,
-    maxBytes: z.number().int().min(1).max(1_000_000),
-  }),
+    maxBytes: z.number().int().min(1).max(uploadMaxBytes),
+  }).refine((file) => file.encoding === "base64" || file.maxBytes <= 1_000_000),
   requestOf("file.write", {
     computerId,
     seat: computerSeatSchema,

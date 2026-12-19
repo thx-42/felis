@@ -11,6 +11,7 @@ export const settingsSections = [
   { id: "preferences", group: "account" },
   { id: "providers", group: "own" },
   { id: "sensors", group: "own" },
+  { id: "gateway", group: "own" },
   { id: "mcp", group: "own" },
   { id: "machines", group: "instance" },
   { id: "mac", group: "app" },

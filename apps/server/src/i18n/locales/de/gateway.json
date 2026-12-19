@@ -1,0 +1,119 @@
+{
+  "errors": {
+    "connectionNotFound": "Diese Gateway-Verbindung existiert nicht oder wurde gelöscht.",
+    "forbidden": "Nur Workspace-Administratoren verwalten Gateway-Verbindungen. Du kannst weiterhin dein Konto verknüpfen oder deinen persönlichen WhatsApp-Agenten verwalten.",
+    "agentNotFound": "Der gewählte Agent für Antworten existiert in diesem Workspace nicht: wähle einen anderen.",
+    "invalidSecrets": "Tokens müssen als höchstens 5 Schlüssel angegeben werden, jeder mit einem nicht leeren Wert von höchstens 4096 Zeichen.",
+    "invalidMode": "Dieser Modus ist für diesen Messaging-Dienst nicht verfügbar.",
+    "whatsappAgentLimit": "Dein WhatsApp-Konto kann höchstens 5 Agenten haben: entferne einen in WhatsApp, bevor du einen weiteren hinzufügst.",
+    "pairingExpired": "Dieser Kopplungscode ist abgelaufen: erstelle in felis einen neuen (10 Minuten gültig).",
+    "pairingNotFound": "Dieser Kopplungscode existiert nicht oder wurde bereits verwendet. Erstelle in felis einen neuen.",
+    "machineNotFound": "Der für iMessage gewählte Mac antwortet nicht: prüfe, ob er eingeschaltet ist und die felis-App dort geöffnet ist.",
+    "unsupportedNetwork": "Dieser Messaging-Dienst wird von felis nicht unterstützt.",
+    "bridgeAuthFailed": "Die iMessage-Brücke hat die Authentifizierung abgelehnt: prüfe das Token des Macs in felis.",
+    "webhookSignatureInvalid": "Die Webhook-Signatur ist ungültig: prüfe das Webhook-Geheimnis in Meta und in felis.",
+    "betaAdapterPending": "Der Adapter für diesen WhatsApp-Agenten wartet auf Metas Dokumentation: nutze bis dahin eine andere WhatsApp-Methode."
+  },
+  "pairing": {
+    "confirmed": "✅ Fertig: {{name}} erkennt dich auf diesem Konto. Du kannst hier mit ihm sprechen.",
+    "alreadyLinked": "Dieses Konto ist bereits mit einem Mitglied dieses Workspace verknüpft."
+  },
+  "commands": {
+    "newCreated": "✨ Neue Unterhaltung mit {{agent}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
+    "stopped": "⏹️ Ich habe die laufende Antwort gestoppt.",
+    "nothingRunning": "In dieser Unterhaltung läuft keine Antwort.",
+    "agentSwitched": "🐾 {{agent}} antwortet auf deine nächste Nachricht.\nModell: {{model}}",
+    "agentNotFound": "Ich finde keinen Agenten namens „{{handle}}“ in diesem Workspace. Nutze /agent mit einem gültigen Handle.",
+    "status": "📍 {{agent}} · {{state}}\nModell: {{model}}\n\nIn felis öffnen\n{{url}}",
+    "state": {
+      "idle": "bereit",
+      "running": "antwortet",
+      "waiting": "wartet auf deine Antwort"
+    },
+    "unknownCommand": "Unbekannter Befehl. Sende /help, um die verfügbaren Befehle zu sehen.",
+    "descriptions": {
+      "new": "Neue Unterhaltung",
+      "stop": "Laufende Antwort stoppen",
+      "agent": "Agent wechseln",
+      "agentHandle": "Handle des Agenten",
+      "status": "Agent, Modell und Aktivität anzeigen",
+      "help": "Verfügbare Befehle anzeigen",
+      "limits": "Anbieterlimits anzeigen",
+      "sessions": "Sitzungen anzeigen",
+      "resume": "Sitzung fortsetzen"
+    },
+    "unavailable": "nicht verfügbar",
+    "agentUsage": "/agent <Handle>",
+    "account": "📊 {{name}}",
+    "privateLimits": "Sende /limits im Privatchat, um deine Kontingente zu sehen.",
+    "noProviders": "Keine Modellanbieter verfügbar.",
+    "used": "{{period}} · {{percent}} % verbraucht",
+    "noQuota": "Kontingent nicht verfügbar",
+    "period": {
+      "fiveHours": "5 Stunden",
+      "day": "Tag",
+      "week": "Woche",
+      "month": "Monat",
+      "total": "Gesamt",
+      "cap": "Obergrenze"
+    },
+    "left": "{{amount}} übrig",
+    "sessionNumber": "Sitzungsnummer",
+    "sessionList": "🗂 Sitzungen · ✅ aktiv\nMit /resume 2 setzt du Sitzung 2 fort.",
+    "sessionMissing": "Sitzung nicht gefunden. Sende /sessions und dann /resume mit der Nummer.",
+    "resumed": "↩️ Sitzung {{number}} · {{title}}"
+  },
+  "approval": {
+    "prompt": "Der Agent bittet um deine Zustimmung:\n{{summary}}",
+    "allow": "Erlauben",
+    "deny": "Ablehnen",
+    "replyHint": "Antworte „ja“, um zu erlauben, oder „nein“, um abzulehnen.",
+    "decidedAllow": "Erlaubt.",
+    "decidedDeny": "Abgelehnt.",
+    "nonePending": "Keine Zustimmungsanfrage wartet auf eine Antwort."
+  },
+  "links": {
+    "artifactCreated": "{{title}} — in felis öffnen: {{url}}",
+    "openInFelis": "In felis öffnen: {{url}}",
+    "handoverRedirect": "Die Übernahme des Computers ist aus diesem Messaging-Dienst nicht verfügbar: öffne die Unterhaltung in felis, um sie auf dem Computer des Agenten zu übernehmen: {{url}}",
+    "vaultRedirect": "Das Entsperren des Tresors ist aus diesem Messaging-Dienst nicht verfügbar: öffne felis, um ihn zu entsperren: {{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "Du antwortest auf dem externen Messaging-Dienst {{network}} über die Verbindung „{{connectionName}}“ (Herkunft: {{origin}}, Workspace: {{workspaceId}}). Die Person sieht felis' Oberfläche nicht: generative Oberfläche, Computerübernahme und das Entsperren des Tresors sind hier nicht verfügbar. Stelle deine Fragen in Klartext und warte auf die Antwort. Du kannst wie gewohnt Artefakte erstellen und direkte felis-Links teilen; versprich keine Schaltflächen oder Oberflächen, die es auf dieser Plattform nicht gibt."
+  },
+  "tools": {
+    "bash": "🔧 Führt einen Befehl aus…",
+    "readFile": "🔧 Liest eine Datei…",
+    "writeFile": "🔧 Schreibt eine Datei…",
+    "editFile": "🔧 Bearbeitet eine Datei…",
+    "python": "🔧 Führt Python aus…",
+    "lsp": "🔧 Analysiert Code…",
+    "delegate": "🔧 Wartet auf seinen Sub-Agenten…",
+    "skill": "🔧 Liest einen Skill…",
+    "findTools": "🔧 Sucht ein Tool…",
+    "proposeMcp": "🔧 Bereitet einen Zugang vor…",
+    "webSearch": "🔧 Durchsucht das Web…",
+    "webFetch": "🔧 Liest eine Webseite…",
+    "memory": "🔧 Nutzt sein Gedächtnis…",
+    "searchLibrary": "🔧 Durchsucht die Bibliothek…",
+    "showUi": "🔧 Feilt an einer Oberfläche…",
+    "showHtml": "🔧 Baut eine Seite…",
+    "askUser": "🔧 Bereitet eine Frage vor…",
+    "askChoices": "🔧 Bereitet eine Frage vor…",
+    "proposeProfile": "🔧 Bereitet einen Vorschlag vor…",
+    "screen": "🔧 Benutzt seinen Bildschirm…",
+    "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} ist online. Du kannst weiterschreiben.",
+    "offline": "🌙 {{name}} geht offline. Ich melde mich, wenn ich zurück bin."
+  },
+  "files": {
+    "description": "Sende eine Datei oder ein Bild in diesen Chat: von deinem Computer (path), von einer öffentlichen URL (url) oder als erzeugten Text (content + name).",
+    "descriptionNoComputer": "Sende eine Datei oder ein Bild in diesen Chat: von einer öffentlichen URL (url) oder als erzeugten Text (content + name).",
+    "summary": "{{path}} in diesen Chat senden",
+    "sent": "Datei gesendet · {{name}}",
+    "unavailable": "Senden fehlgeschlagen. Prüfe Verbindung und Datei.",
+    "tooLarge": "Die Datei ist größer als 20 MiB. Verkleinere sie."
+  }
+}
