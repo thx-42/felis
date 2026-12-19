@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
 import {
   CastCat,
   type CastHandle,
@@ -16,23 +15,16 @@ function Header({
   name,
   face,
   agent,
-  own,
   children,
 }: {
   name: string;
   face: ReactNode;
   agent: boolean;
-  own?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation("chat");
   return (
-    <div
-      className={cn(
-        "grid grid-cols-[auto_minmax(0,1fr)] gap-x-3",
-        own ? "-mx-3 rounded-lg bg-surface px-3 py-2" : "py-2",
-      )}
-    >
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-2">
       {face}
       <div className="min-w-0">
         <div className="flex min-h-[22px] flex-wrap items-center gap-2">
@@ -79,7 +71,7 @@ export function RoomPreview() {
         </span>
       </div>
       <div className="flex flex-col px-5 pt-2">
-        <Header name={viewer.name} face={viewer.face(32)} agent={false} own>
+        <Header name={viewer.name} face={viewer.face(32)} agent={false}>
           <Mention handle="ada" /> {t("workspaceCard.demo.ask")}
         </Header>
         <Header

@@ -31,7 +31,7 @@ export function RunMessage({
       writing={streaming}
     >
       {text.length === 0 ? null : (
-        <Markdown text={text} streaming={streaming} />
+        <Markdown text={text} streaming={streaming} className="text-[15.5px]" />
       )}
       <RunNotice
         run={run}
