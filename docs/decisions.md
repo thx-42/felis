@@ -4325,3 +4325,24 @@ est terminée. Les demandes en attente ne sont affichées qu’une fois et l’h
 Le bilan d’objectif garde le rapport complet. Faute de liste de livrables dans les données,
 les raccourcis reprennent les liens Markdown HTTP et HTTPS du rapport. L’effort est exprimé
 en tours, seule mesure disponible sur la fiche.
+
+## D-293 — Personnes et permissions : membres sans compte, droits par rôle (2026-12-19)
+
+Les invités Telegram (code distinct, discussion sans outils) sont retirés de la tranche 28 :
+ils formaient un second système à côté des membres, des rôles et d’`authorize()`.
+
+- **Une personne est un membre**, même sans compte felis. Un membre sans compte n’a ni mot de
+  passe ni passkey : il existe par les comptes de messagerie reliés, sur n’importe quelle
+  plateforme de la Gateway, avec le code à usage unique déjà en place. Il peut réclamer un vrai
+  compte plus tard (choix de Teo).
+- **Règle unique** : un agent qui agit pour une personne ne fait jamais plus que ce que cette
+  personne a le droit de faire. `authorize()` croise les droits de l’agent et ceux du demandeur.
+- **Les droits viennent des rôles** du workspace (D-244, rôles façon Discord ; D-228, droits des salons), avec des rôles
+  prêts à l’emploi pour les cas courants.
+- **Accords** : une action sensible demandée par une personne part à ceux qui ont la permission
+  de trancher, par leur messagerie ou dans felis (choix de Teo).
+- **Agents personnels** : jamais partagés. On partage un agent de workspace (choix de Teo).
+- **Inconnus** : en privé, une explication pour se relier, au plus une fois par heure et par
+  compte ; rien dans les groupes.
+- Travail prévu dans une tranche dédiée, maquette d’abord. Cible : usage personnel (famille) et
+  professionnel (équipe, clients).
