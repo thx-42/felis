@@ -4238,13 +4238,16 @@ dossiers). Choix d'UX de Teo : une seule ligne.
 ## D-291 — Activité personnelle et liens de résultat (tranche 31)
 
 « Aujourd’hui » réutilise le panneau pour les demandes en attente et les travaux en cours.
-La réponse se fait dans la conversation d’origine, avec les contrôles d’accès existants.
+Les questions à choix ou à réponse libre utilisent le champ de saisie du fil directement dans
+« Aujourd’hui ». Le serveur vérifie les droits à l’envoi dans le fil d’origine. Les demandes
+d’autorisation et les choix d’apparence s’ouvrent dans le fil pour conserver leur contexte.
 Pour les nouvelles, `GET /api/panel/activity` examine les 200 derniers messages candidats
 par espace sur sept jours, puis vérifie la lecture de chaque fil. Ce plafond peut omettre
 des messages plus anciens dans un espace chargé. Le début du jour suit l’heure du lecteur.
 
 La vue retient la dernière réponse ou mention par conversation et le dernier autre message
-par agent. L’historique conserve le détail accessible. Les extraits de 240 caractères au plus
+par agent, avec le nombre de messages et les sujets abordés. Les demandes en attente
+ne sont affichées qu’une fois. L’historique conserve le détail accessible. Les extraits de 240 caractères au plus
 ne nécessitent aucun appel à un modèle. Ils peuvent décrire une étape intermédiaire.
 
 Le bilan d’objectif garde le rapport complet. Faute de liste de livrables dans les données,
