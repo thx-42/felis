@@ -9,6 +9,18 @@ import { queryClient } from "./lib/query-client.ts";
 import { router } from "./router.tsx";
 import { applyThemeChoice, readThemeChoice } from "./theme/theme.ts";
 
+// iOS can still magnify a focused field at 16px. Safari keeps pinch zoom
+// available with this limit, unlike browsers on other platforms.
+if (
+  CSS.supports("-webkit-touch-callout", "none") &&
+  navigator.maxTouchPoints > 0
+) {
+  const viewport = document.querySelector<HTMLMetaElement>(
+    'meta[name="viewport"]',
+  );
+  if (viewport) viewport.content += ", maximum-scale=1";
+}
+
 applyThemeChoice(
   readThemeChoice(localStorage),
   document.documentElement,

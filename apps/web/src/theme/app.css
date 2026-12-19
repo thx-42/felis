@@ -84,6 +84,7 @@ body {
   html,
   body {
     overscroll-behavior-y: none;
+    touch-action: manipulation;
   }
 
   /* Prevent iOS focus zoom without disabling pinch zoom. */
