@@ -2,9 +2,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { newThread, useEnterThread } from "../app-views/branch-api.ts";
 import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
-import { Glyph } from "../shell/glyphs.tsx";
 import { Button } from "../ui/button.tsx";
 import { useSummarize } from "./queries.ts";
+import { SessionButton } from "./session-button.tsx";
 
 /**
  * In a conversation's header: sum it up, or start the next one. A phone has no
@@ -76,17 +76,14 @@ export function SessionActions({
         </ButtonMenu>
       </span>
       {writes ? (
-        <span className="flex items-center gap-2.5 max-md:hidden">
-          <Button
-            size="sm"
-            variant="ghost"
-            title={summarizeLabel}
+        <span className="flex flex-none items-center gap-1 max-md:hidden">
+          <SessionButton
+            icon="summary"
+            hint={summarize.isPending ? summarizeLabel : t("commands.summary")}
             aria-label={summarizeLabel}
             disabled={summarize.isPending}
             onClick={() => summarize.mutate()}
-          >
-            <Glyph name="summary" className="size-5" />
-          </Button>
+          />
           <Button
             size="sm"
             variant="ghost"

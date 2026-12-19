@@ -70,7 +70,7 @@ export function ThreadActions({
             aria-haspopup="dialog"
             onClick={() => openFinder()}
           >
-            <Glyph name="history" className="size-5" />
+            <Glyph name="search" className="size-5" />
           </button>
           <SessionFinder
             workspaceId={workspaceId}
@@ -79,7 +79,7 @@ export function ThreadActions({
           />
         </>
       )}
-      <SideSwitch />
+      <SideSwitch dm={members === undefined} />
       <SessionActions
         workspaceId={workspaceId}
         threadId={threadId}

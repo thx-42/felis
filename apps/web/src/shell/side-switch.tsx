@@ -1,36 +1,34 @@
 import { useTranslation } from "react-i18next";
+import { SessionButton } from "../sessions/session-button.tsx";
 import {
   openFinder,
   toggleAgents,
   useSideView,
 } from "../sessions/side-view.ts";
-import { Glyph } from "./glyphs.tsx";
 
-export function SideSwitch() {
-  const { t } = useTranslation("shell");
+export function SideSwitch({ dm }: { dm: boolean }) {
+  const { t } = useTranslation(["shell", "chat"]);
   const { agents } = useSideView();
+  const hint = dm
+    ? t(agents ? "side.hideProfile" : "side.showProfile")
+    : t(agents ? "side.hideMembers" : "side.showMembers");
   return (
-    <div className="hidden items-center gap-1 md:flex">
-      <button
-        type="button"
-        className="icon-btn"
-        title={t("side.sessions")}
+    <div className="hidden flex-none items-center gap-1 md:flex">
+      <SessionButton
+        icon="search"
+        hint={t("chat:sessions.search")}
         aria-label={t("side.sessions")}
         aria-haspopup="dialog"
         onClick={() => openFinder()}
-      >
-        <Glyph name="history" className="size-5" />
-      </button>
-      <button
-        type="button"
-        className="icon-btn hidden aria-pressed:bg-hover lg:flex"
-        title={t("side.agents")}
+      />
+      <SessionButton
+        icon={dm ? "profile" : "people"}
+        className="hidden lg:flex"
+        hint={hint}
         aria-label={t("side.agents")}
         aria-pressed={agents}
         onClick={toggleAgents}
-      >
-        <Glyph name="agents" className="size-5" />
-      </button>
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { messagesSchema } from "./chat.ts";
+import { sessionOriginSchema } from "./session.ts";
 import { toolCallSchema } from "./tool.ts";
 
 export const runStatusSchema = z.enum([
@@ -36,6 +37,7 @@ export const threadStateSchema = messagesSchema.extend({
   selfMemberId: z.string(),
   /** The message a thread was opened under, if it still exists. */
   origin: messagesSchema.shape.messages.element.nullable(),
+  sessionOrigin: sessionOriginSchema.nullish(),
   runs: z.array(runSchema),
   toolCalls: z.array(toolCallSchema),
   /** Subscribe to the workspace events after this sequence number. */

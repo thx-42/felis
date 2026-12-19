@@ -86,7 +86,11 @@
   "side": {
     "label": "Panneau",
     "sessions": "Sessions",
-    "agents": "Agents"
+    "agents": "Agents",
+    "showProfile": "Afficher le profil de l’agent",
+    "hideProfile": "Masquer le profil de l’agent",
+    "showMembers": "Afficher les membres du salon",
+    "hideMembers": "Masquer les membres du salon"
   },
   "dockerMissing": "Docker est absent ou arrêté sur cette machine : les computers des agents et certains projets ne marcheront pas tant qu’il n’est pas lancé.",
   "desktopIntegration": {

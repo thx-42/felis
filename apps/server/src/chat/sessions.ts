@@ -49,7 +49,7 @@ function candidates(db: Database, workspaceId: string, channelId?: string) {
   );
 }
 
-function originOf(
+export function sessionOriginOf(
   db: Database,
   threadId: string,
 ): NonNullable<Session["origin"]> | null {
@@ -127,7 +127,7 @@ function described(
     agentId: dm ? agentOf(db, place.channel.principalAgentMemberId) : null,
     title,
     isMain: place.thread.isMain,
-    origin: originOf(db, place.thread.id),
+    origin: sessionOriginOf(db, place.thread.id),
     summary,
     excerpt: found ? around(found, query) : excerpt(last?.body ?? ""),
     lastAt: (last?.at ?? place.thread.createdAt).toISOString(),

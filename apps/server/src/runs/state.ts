@@ -1,5 +1,6 @@
 import { type Run, runUsageSchema, type ThreadState } from "@felis/shared";
 import { asc, eq } from "drizzle-orm";
+import { sessionOriginOf } from "../chat/sessions.ts";
 import { listMessages } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
 import { run } from "../db/schema.ts";
@@ -52,6 +53,7 @@ export function threadState(
   const listed = listMessages(db, userId, threadId);
   return {
     ...listed,
+    sessionOrigin: sessionOriginOf(db, threadId),
     runs: threadRuns(db, threadId),
     toolCalls: threadToolCalls(db, threadId),
     cursor: lastSeq(db, threadContext(db, threadId).workspace.id),

@@ -86,7 +86,11 @@
   "side": {
     "label": "侧栏",
     "sessions": "会话",
-    "agents": "智能体"
+    "agents": "智能体",
+    "showProfile": "显示智能体资料",
+    "hideProfile": "隐藏智能体资料",
+    "showMembers": "显示房间成员",
+    "hideMembers": "隐藏房间成员"
   },
   "dockerMissing": "此机器上没有 Docker 或未运行：在启动之前，智能体的电脑和部分项目将无法使用。",
   "desktopIntegration": {
