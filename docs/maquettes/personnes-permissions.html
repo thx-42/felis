@@ -119,6 +119,13 @@ button{font:inherit;color:inherit}
 .col .phwrap{align-items:flex-start}.col .phone{height:360px;width:100%;max-width:360px}
 @media(max-width:900px){.steps{grid-template-columns:1fr}}
 
+.cf{font-size:12px;flex:none}
+.act{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+.act .txt{flex:1;display:flex;flex-direction:column}.act b{font-weight:500}.act .txt span{font-size:13px;color:var(--ink-2)}
+.st{font-size:12px;padding:3px 9px;border-radius:99px;background:color-mix(in oklab,var(--ok) 16%,transparent);color:var(--ok);white-space:nowrap}
+.st.wait{background:color-mix(in oklab,var(--warn) 16%,transparent);color:var(--warn)}
+.mbody{white-space:pre-line;font-size:14px;line-height:1.5;padding:12px;border-radius:10px;background:var(--raised);color:var(--ink-2)}
+
 /* téléphones */
 .stage{flex:1;overflow:auto;display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:32px;background:#08080a;flex-wrap:wrap}
 .phwrap{display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -180,6 +187,14 @@ const EXAMPLES = {
     ask: "Envoie mon avis d’imposition à mon comptable, jean@cabinet-durand.fr",
     file: "Avis d’imposition 2026.pdf", to: "jean@cabinet-durand.fr",
     stranger: "Salut, c’est qui ?",
+    next: {
+      doc: "Courrier CAF – pièce manquante.pdf", from: "CAF de Loire-Atlantique", person: "Maman",
+      facts: [["Pour", "Maman (Martine Durand)", 99], ["Demande", "Attestation de loyer 2026", 96], ["À fournir avant", "31 janvier", 98], ["Adresse de réponse", "pieces@caf44.fr", 88]],
+      cal: "31 janvier · Pièce à envoyer à la CAF", calWho: "calendrier de Maman",
+      remind: "Le 24 janvier, par WhatsApp, si ce n’est pas fait",
+      mail: { to: "pieces@caf44.fr", subject: "Dossier 1234567 – attestation de loyer", body: "Bonjour,\n\nSuite à votre courrier, vous trouverez ci-joint l’attestation de loyer 2026 demandée.\n\nCordialement,\nMartine Durand", att: "Attestation de loyer 2026.pdf" },
+      mailRule: "Envoyer un e-mail au nom de Maman : avec accord (rôle Famille).",
+    },
     match: {
       me: "Teo", full: "Teo Babou",
       seen: [["BABOU Teo", 99, "Avis d’imposition 2026"], ["Teo B.", 97, "Mail de la mutuelle"], ["teo babou", 99, "Facture Free"], ["Theo BABOU", 93, "Attestation d’assurance"]],
@@ -206,7 +221,7 @@ const EXAMPLES = {
       ],
       kin: ["Papa", "Teo", "Hugo"],
       aliases: [["DURAND Martine", "sûr"], ["M. Durand", "sûr"], ["Martine D.", "sûr"], ["Mme DURANT", "probable"]],
-      visible: "Toi et les admins. Hugo et Léa ne voient pas cette fiche. Maman peut demander à Paperasse ce qu’il sait d’elle, et le corriger.",
+      visible: "Maman et les admins, qui peuvent la modifier. Hugo et Léa ne la voient pas. Sans compte, Maman la consulte et la corrige en le demandant à Paperasse.",
     },
   },
   entreprise: {
@@ -232,6 +247,14 @@ const EXAMPLES = {
     ask: "Pouvez-vous envoyer notre bilan 2026 à notre banque, pro@banque-ouest.fr ?",
     file: "Bilan 2026 – SARL Dupont.pdf", to: "pro@banque-ouest.fr",
     stranger: "Bonjour, je voudrais un devis",
+    next: {
+      doc: "Avis URSSAF – T4.pdf", from: "URSSAF Bretagne", person: "SARL Dupont",
+      facts: [["Pour", "SARL Dupont (SIREN 812 345 678)", 99], ["Montant", "4 812 €", 97], ["Échéance", "15 février", 99], ["Pièces à demander", "Relevés bancaires de janvier", 74]],
+      cal: "15 février · Échéance URSSAF – SARL Dupont", calWho: "calendrier du cabinet et de Sofia",
+      remind: "Le 8 février, à Sofia et au client",
+      mail: { to: "alain.dupont@boulangerie-dupont.fr", subject: "Échéance URSSAF du 15 février", body: "Bonjour Monsieur Dupont,\n\nVotre échéance URSSAF de 4 812 € tombe le 15 février. Pourriez-vous nous envoyer vos relevés bancaires de janvier ?\n\nBien cordialement,\nCabinet Martin", att: "Avis URSSAF – T4.pdf" },
+      mailRule: "Envoyer un e-mail à un client : avec accord (rôle Collaborateur).",
+    },
     match: {
       me: "SARL Dupont", full: "SARL Dupont – Boulangerie",
       seen: [["DUPONT SARL", 99, "Bilan 2026"], ["Boulangerie Dupont", 96, "Facture Métro"], ["SARL DUPONT (812 345 678)", 99, "Kbis"], ["Sarl Dupont", 98, "Relance TVA"]],
@@ -258,7 +281,7 @@ const EXAMPLES = {
       ],
       kin: ["Alain Dupont", "Sofia"],
       aliases: [["DUPONT SARL", "sûr"], ["Boulangerie Dupont", "sûr"], ["SIREN 812 345 678", "sûr"], ["Dupond & fils", "probable"]],
-      visible: "Les associés et Sofia, qui suit le dossier. Les autres clients ne voient jamais cette fiche. SARL Dupont peut demander à Accueil ce qu’il sait d’elle.",
+      visible: "SARL Dupont et les associés, qui peuvent la modifier, et Sofia, qui suit le dossier. Les autres clients ne la voient jamais.",
     },
   },
 };
@@ -300,7 +323,7 @@ const DEFAULTS = {
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
 
-const state = { answer: null,  doc: 0,  mode: "first", votes: [], screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
+const state = { mail: null,  answer: null,  doc: 0,  mode: "first", votes: [], screen: "members", ex: "famille", role: "member", add: null, approved: null, perms: structuredClone(DEFAULTS) };
 const X = () => EXAMPLES[state.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -508,7 +531,7 @@ function cardScreen() {
           <p class="s t2">Les noms trouvés dans les documents et les messages, rapprochés par ${h(x.agent)}.</p>
           <div class="pf">${c.aliases.map(([n, c2]) => `<span class="pfb" style="${c2 === "probable" ? "border-color:var(--warn);color:var(--warn)" : ""}">${h(n)}${c2 === "probable" ? " · à confirmer" : ""}</span>`).join("")}</div></div>
         <div class="card2"><h3>Ce qu’on sait</h3>
-          <p class="s t2">${h(x.agent)} complète la fiche tout seul et dit d’où vient chaque information. Tu peux tout corriger.</p>
+          <p class="s t2">Quand il est sûr, ${h(x.agent)} ajoute l’information tout seul et dit d’où elle vient. Sinon, il demande d’abord. Chacun peut corriger sa propre fiche, et les admins toutes.</p>
           ${c.facts.map(([k, v, src]) => `<div class="fact"><span class="t3 k2">${h(k)}</span><span class="v2"><b>${h(v)}</b>${who(src)}</span>${/vérifier/.test(src) ? `<button class="btn btn-ghost btn-sm">Confirmer</button>` : ""}</div>`).join("")}
           <button class="btn btn-ghost btn-sm" style="align-self:flex-start">${icon.plus} Ajouter une information</button></div>
         <p class="s t3">${icon.lock} Visible par : ${h(c.visible)}</p>
@@ -570,7 +593,38 @@ function matchScreen() {
   </div></section>`;
 }
 
-const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["card", "Fiche"], ["match", "Qui est qui"], ["stranger", "Inconnu et code"]];
+function nextScreen() {
+  const x = X();
+  const n = x.next;
+  const conf = (v) => `<span class="cf" style="color:${v >= 90 ? "var(--ok)" : "var(--warn)"}">${v} %</span>`;
+  const sent = state.mail;
+  return `${tabs("members")}<section class="pane"><div class="in">
+    <div class="hd"><div class="txt"><h1 class="h2">Suites d’un document</h1>
+      <p>Quand un document arrive, ${h(x.agent)} en tire les informations utiles et propose la suite : le calendrier, un rappel, un e-mail déjà rédigé. Il fait seul ce que les droits permettent et ce dont il est sûr, il propose le reste.</p></div></div>
+    <div class="two">
+      <div class="col">
+        <div class="card2"><span class="overline" style="padding:0">Reçu à l’instant</span><h3>${h(n.doc)}</h3><p class="s t3">De ${h(n.from)} · classé pour ${h(n.person)}</p>
+          ${n.facts.map(([k, v, c]) => `<div class="fact"><span class="t3 k2">${h(k)}</span><span class="v2"><b>${h(v)}</b></span>${conf(c)}</div>`).join("")}
+          <p class="s t2">Une information en orange sera vérifiée avant d’être utilisée.</p></div>
+      </div>
+      <div class="col">
+        <div class="act done"><span class="st">✓ Fait</span><div class="txt"><b>Ajouté au ${h(n.calWho)}</b><span>${h(n.cal)}</span></div><button class="btn btn-ghost btn-sm">Annuler</button></div>
+        <div class="act done"><span class="st">✓ Fait</span><div class="txt"><b>Rappel prévu</b><span>${h(n.remind)}</span></div><button class="btn btn-ghost btn-sm">Changer</button></div>
+        <div class="card2 mail"><div style="display:flex;align-items:center;gap:8px"><span class="st ${sent ? "" : "wait"}">${sent === "sent" ? "✓ Envoyé" : sent === "asked" ? "🔐 En attente d’accord" : "Proposé"}</span><b>E-mail prêt à partir</b></div>
+          <div class="kv"><span class="t3">À</span><b>${h(n.mail.to)}</b></div>
+          <div class="kv"><span class="t3">Objet</span><b>${h(n.mail.subject)}</b></div>
+          <div class="mbody">${h(n.mail.body)}</div>
+          <div class="pf"><span class="pfb">📎 ${h(n.mail.att)}</span></div>
+          <p class="s t3">${h(n.mailRule)}</p>
+          ${sent ? (sent === "asked" ? `<p class="s"><span class="aut">✦ Demande envoyée à ceux qui peuvent trancher.</span> <button class="btn btn-ghost btn-sm" data-mail="sent">Simuler l’accord</button></p>` : `<p class="s"><span class="aut">✦ Envoyé, et rangé dans la fiche de ${h(n.person)}.</span></p>`) : `<div class="foot" style="justify-content:flex-start"><button class="btn btn-accent btn-sm" data-mail="asked">Envoyer</button><button class="btn btn-ghost btn-sm">Modifier</button><button class="btn btn-ghost btn-sm" data-mail="">Ne pas envoyer</button></div>`}
+        </div>
+        <p class="s t3">Ces propositions arrivent dans Aujourd’hui et dans la messagerie de ${h(n.person)}.</p>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+const SCREENS = [["members", "Membres"], ["add", "Ajouter une personne"], ["roles", "Rôle"], ["approval", "Accord"], ["card", "Fiche"], ["match", "Qui est qui"], ["next", "Suites"], ["stranger", "Inconnu et code"]];
 
 function render() {
   seg(document.getElementById("screens"), SCREENS, state.add ? "add" : state.screen, (k) => {
@@ -580,7 +634,7 @@ function render() {
   });
   seg(document.getElementById("examples"), Object.entries(EXAMPLES).map(([k, e]) => [k, e.label]), state.ex, (k) => { state.ex = k; state.approved = null; if (state.add) state.add = { step: state.add.step, name: X().newName, role: X().newRole }; render(); });
   const app = document.getElementById("app");
-  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, card: cardScreen, match: matchScreen, stranger: strangerScreen }[state.screen]();
+  app.innerHTML = { members: membersScreen, roles: rolesScreen, approval: approvalScreen, card: cardScreen, match: matchScreen, next: nextScreen, stranger: strangerScreen }[state.screen]();
 }
 
 document.getElementById("app").addEventListener("click", (e) => {
@@ -595,6 +649,7 @@ document.getElementById("app").addEventListener("click", (e) => {
   else if (t.dataset.role) state.add.role = t.dataset.role;
   else if (t.dataset.rolePick) state.role = t.dataset.rolePick;
   else if (t.dataset.perm && t.dataset.v) state.perms[state.role][t.dataset.perm] = t.dataset.v;
+  else if (t.dataset.mail !== undefined) state.mail = t.dataset.mail || null;
   else if (t.dataset.answer) state.answer = t.dataset.answer;
   else if (t.dataset.doc) state.doc = Number(t.dataset.doc);
   else if (t.dataset.mode) { state.mode = t.dataset.mode; state.approved = null; state.votes = []; }
