@@ -80,6 +80,29 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+@media (pointer: coarse), (max-width: 767px) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  /* Prevent iOS focus zoom without disabling pinch zoom. */
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="color"],
+    [type="file"],
+    [type="submit"],
+    [type="button"]
+  ),
+  textarea,
+  select,
+  [contenteditable="true"] {
+    font-size: max(16px, 1em);
+  }
+}
+
 ::selection {
   background: var(--accent-soft);
 }
