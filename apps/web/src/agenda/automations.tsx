@@ -30,17 +30,15 @@ export function AutomationsButton({
     <button
       type="button"
       aria-label={t("agenda.automations.count", { count })}
+      title={t("agenda.automations.count", { count })}
       className={cn(
-        "flex min-h-8 max-md:min-h-11 items-center gap-1.5 rounded-sm px-1 py-0.5 text-left text-xs text-ink-2 hover:bg-hover hover:text-ink",
+        "flex min-h-8 max-md:min-h-11 items-center justify-center gap-1 rounded-sm px-1 py-0.5 text-xs tabular-nums text-ink-3 hover:bg-hover hover:text-ink",
         className,
       )}
       onClick={onClick}
     >
       <LineIcon d={flowPath} className="size-3 flex-none" />
-      <span className="max-lg:hidden">
-        {t("agenda.automations.count", { count })}
-      </span>
-      <span className="lg:hidden">{count}</span>
+      <span>{count}</span>
     </button>
   );
 }

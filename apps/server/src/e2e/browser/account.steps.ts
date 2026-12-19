@@ -233,7 +233,7 @@ export async function worksOnAPhone(world: World): Promise<void> {
     // Both sessions have the same field: the chosen one must be there first.
     await answered(page, "Cap sur Séoul.");
     const bar = page.locator('[data-tour="composer"]');
-    expect((await bar.boundingBox())?.height).toBeLessThanOrEqual(60);
+    expect((await bar.boundingBox())?.height).toBeLessThanOrEqual(96);
     await shot(page, "11-bis-phone-session");
     world.fake.queue({ chunks: ["Bien reçu sur le téléphone."] });
     await write(page, "Depuis le téléphone.");
@@ -271,6 +271,17 @@ async function captureDraft(page: Page) {
   const send = page.getByRole("button", { name: "Envoyer", exact: true });
   await expect.poll(() => send.isEnabled()).toBe(true);
   expect((await send.boundingBox())?.width).toBeGreaterThanOrEqual(44);
+  const field = await input.boundingBox();
+  const arrow = await send.boundingBox();
+  if (!field || !arrow) throw new Error("Missing composer controls");
+  expect(field.y + field.height).toBeLessThanOrEqual(arrow.y);
   await shot(page, "phone-draft");
+  await input.fill(
+    "Et pour le retour ?\nJe préfère partir dimanche.\nTu peux regarder les trains ?",
+  );
+  await expect
+    .poll(async () => (await input.boundingBox())?.height)
+    .toBeGreaterThan(48);
+  await shot(page, "phone-lines");
   await input.fill("");
 }

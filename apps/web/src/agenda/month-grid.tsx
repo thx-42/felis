@@ -105,7 +105,7 @@ export function MonthGrid({
               {!showAutomations ? (
                 <AutomationsButton
                   count={count}
-                  className="mt-auto"
+                  className="mt-auto md:self-start md:min-w-11"
                   onClick={() => onAutomations(day, automations)}
                 />
               ) : null}

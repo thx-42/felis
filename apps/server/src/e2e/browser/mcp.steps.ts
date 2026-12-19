@@ -132,6 +132,12 @@ export async function lendsAServerToTheAgent(world: World): Promise<void> {
   await write(page, "Essaie l’écho.");
   await button(page, "Autoriser").waitFor();
   await shot(page, "approval");
+  const viewport = page.viewportSize();
+  if (viewport) {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(page, "phone-approval");
+    await page.setViewportSize(viewport);
+  }
   await button(page, "Autoriser").click();
   await answered(page, "L’écho répond.");
   expect(fake.calls.at(-1)?.body).toContain("coucou");

@@ -100,7 +100,7 @@ function formStyle(embedded: boolean | undefined) {
 function boxStyle(embedded: boolean | undefined) {
   return embedded
     ? "relative"
-    : "relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1 transition-colors focus-within:border-accent/60 md:p-1.5";
+    : "relative rounded-lg border border-line-2 bg-surface [[data-strip]+&]:rounded-t-none p-1.5 transition-colors focus-within:border-accent/60";
 }
 
 export function Composer({

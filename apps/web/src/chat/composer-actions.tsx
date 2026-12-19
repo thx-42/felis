@@ -28,11 +28,21 @@ export function ComposerActions({
       )}
       <div className="flex flex-wrap items-end gap-1">
         {onAttach ? <AttachButton onPick={attach} /> : null}
-        <div className="min-w-0 flex-1 py-2.5 md:py-1.5">{children}</div>
+        <div
+          className={
+            onAttach
+              ? "min-w-0 flex-1 max-md:order-first max-md:basis-full max-md:px-1.5 max-md:pt-1.5 md:py-1.5"
+              : "min-w-0 flex-1 py-2.5 md:py-1.5"
+          }
+        >
+          {children}
+        </div>
         <div
           className={
             dictation.state === "idle"
-              ? "flex items-center gap-1"
+              ? onAttach
+                ? "flex min-w-0 flex-1 items-center gap-1 md:flex-none"
+                : "flex items-center gap-1"
               : "flex w-full items-center justify-end gap-1"
           }
         >
@@ -69,12 +79,12 @@ function SendButton({ ready }: { ready: boolean }) {
       size="icon"
       aria-label={t("composer.send")}
       disabled={!ready}
-      className="rounded-[12px] md:size-9 md:rounded-[10px]"
+      className="ml-auto rounded-md md:size-9 md:rounded-[10px]"
     >
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="size-4"
+        className="size-5 md:size-4"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}
