@@ -68,7 +68,7 @@ export function NoteMarkdown({
     a: (props) => <NoteAnchor {...props} onOpen={onOpen} onCreate={onCreate} />,
   };
   return (
-    <div className="streamdown min-w-0 text-[15px] leading-[1.75] text-ink-2">
+    <div className="streamdown min-w-0 text-[15.5px] leading-[1.7] text-ink-2">
       <Streamdown
         rehypePlugins={markdownRehypePlugins}
         mode="static"

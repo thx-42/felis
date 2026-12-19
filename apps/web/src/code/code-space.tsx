@@ -10,7 +10,7 @@ import { ToolButtons } from "./layout/tool-buttons.tsx";
 import { usePaneLayout } from "./layout/use-pane-layout.ts";
 import { PhoneCode } from "./phone-code.tsx";
 import { useProjectSessions } from "./sessions-queries.ts";
-import type { CodeNav, Target } from "./target.ts";
+import type { CodeNav, Starter, Target } from "./target.ts";
 import { useWide } from "./use-wide.ts";
 
 type Search = {
@@ -18,6 +18,7 @@ type Search = {
   session?: string;
   view?: "chat" | "new";
   card?: string;
+  starter?: Starter | undefined;
 };
 
 /** The project asked for, and what of it. */
@@ -30,7 +31,13 @@ function useTarget(workspaceId: string, search: Search): Target | undefined {
   if (session) return { view: "session", project, session };
   if (search.view === "new") {
     const card = search.card === undefined ? {} : { cardId: search.card };
-    return { view: "new", project, session: undefined, ...card };
+    return {
+      view: "new",
+      project,
+      session: undefined,
+      ...card,
+      starter: search.starter,
+    };
   }
   if (search.view === "chat") {
     return { view: "chat", project, session: undefined };
@@ -78,10 +85,11 @@ function useCodeNav(workspaceId: string): CodeNav {
       go({ project: next.projectId, session: next.id }),
     onProject: (project) => go({ project: project.id }),
     onChat: (project) => go({ project: project.id, view: "chat" }),
-    onNew: (project, cardId) =>
+    onNew: (project, cardId, starter) =>
       go({
         project: project.id,
         view: "new",
+        starter,
         ...(cardId === undefined ? {} : { card: cardId }),
       }),
   };
@@ -104,24 +112,28 @@ function CodeFrame({
   const layout = usePaneLayout(projectId);
   useFoldShortcut(inboxPanel);
   const project = target?.project;
+  const overview = target?.view === "overview";
   const openTool = (kind: PaneKind) => {
     // From the project's page there is no pane yet: go to its conversation first.
     if (project !== undefined && target?.view === "overview")
       nav.onChat(project);
     layout.tool(kind);
   };
+  const tools =
+    project === undefined || !wide ? undefined : (
+      <ToolButtons tree={layout.tree} onTool={openTool} />
+    );
+  const onFold = () => toggle(inboxPanel);
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
-      <CodeBar
-        workspaceId={workspaceId}
-        folds={wide}
-        onFoldInbox={() => toggle(inboxPanel)}
-        tools={
-          project === undefined || !wide ? null : (
-            <ToolButtons tree={layout.tree} onTool={openTool} />
-          )
-        }
-      />
+      {overview ? null : (
+        <CodeBar
+          workspaceId={workspaceId}
+          folds={wide}
+          onFoldInbox={onFold}
+          tools={tools ?? null}
+        />
+      )}
       {wide ? (
         <CodePanels
           workspaceId={workspaceId}
@@ -129,6 +141,8 @@ function CodeFrame({
           inboxPanel={inboxPanel}
           layout={layout}
           nav={nav}
+          tools={overview ? tools : undefined}
+          onFold={overview ? onFold : undefined}
         />
       ) : (
         <PhoneCode workspaceId={workspaceId} target={target} nav={nav} />
@@ -149,14 +163,17 @@ export function CodeSpace({
   sessionId,
   view,
   cardId,
+  starter,
 }: {
   workspaceId: string;
   projectId: string | undefined;
   sessionId: string | undefined;
   view: "chat" | "new" | undefined;
   cardId: string | undefined;
+  starter?: Starter | undefined;
 }) {
   const target = useTarget(workspaceId, {
+    starter,
     ...(projectId === undefined ? {} : { project: projectId }),
     ...(sessionId === undefined ? {} : { session: sessionId }),
     ...(view === undefined ? {} : { view }),

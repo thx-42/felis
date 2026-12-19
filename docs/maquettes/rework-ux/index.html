@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Felis · Avant et après</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1700px;padding:16px;background:#09090b;color:#eeeef0;font:14px system-ui;color-scheme:dark}
+header,nav,figcaption{display:flex;align-items:center;gap:12px}
+header{flex-wrap:wrap;border-bottom:1px solid #28282d;padding-bottom:14px}
+strong{font-size:18px;letter-spacing:-.04em;margin-right:auto}
+button,select{font:inherit;background:#1a1a1e;border:0;border-radius:9px;padding:0 12px;height:44px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#34343b}
+main{display:flex;justify-content:center;gap:24px;margin:auto}
+figure{margin:0;min-width:0;flex:1}
+figcaption{height:48px;color:#aaaab5}
+a{margin-left:auto;color:#b5c3ff;text-decoration:none}
+.frame{overflow:hidden;border-radius:12px;outline:1px solid #303036}
+iframe,img{border:none;display:block;transform-origin:top left}
+img{width:100%;height:auto}
+[hidden]{display:none}
+@media(max-width:760px){header{gap:8px}select{width:100%}main{flex-direction:column-reverse;align-items:center;gap:0}figure{width:100%;flex:auto}}
+</style>
+<header><strong>felis / maquettes</strong><nav><button>Téléphone</button><button>Ordinateur</button></nav>
+<select aria-label="Écran"></select></header>
+<main>
+<figure><figcaption><select aria-label="Référence"><option>Maquette</option><option>Avant la refonte</option><option>Version précédente</option></select><a target="_blank">Ouvrir ↗</a></figcaption><div class="frame"><img hidden alt="Avant la refonte"><iframe title="Maquette"></iframe></div></figure>
+<figure><figcaption>Application <a target="_blank">Ouvrir ↗</a></figcaption><div class="frame"><img alt="Capture de l’application"></div></figure>
+</main>
+<script>
+const groups=[
+ [
+  ['Conversation','phonechat','12-phone-conversation'],
+  ['Conversation · saisie','phonechat','12-phone-conversation','phone-draft'],
+  ['Conversation · trois lignes','phonechat','12-phone-conversation','phone-lines'],
+  ['Autorisation','autorisation',null,'phone-approval'],
+  ['Accueil','phoneaccueil','11-phone-rooms'],
+  ['Premier message','phonevide'],
+  ['Aujourd’hui','messages'],
+  ['Aujourd’hui · plusieurs demandes','messages',null,'phone-busy-today']
+ ],
+ [
+  ['Aujourd’hui','messages','06-agents'],
+  ['Premier message','salonvide','04-arrival'],
+  ['Conversation','conversation','07-reply'],
+  ['Bibliothèque','bibliotheque','72-library-note'],
+  ['Première prise en main','fournisseur','02-provider'],
+  ['Agenda','agenda','57-agenda-month'],
+  ['Projet · éteint','code','81-code-space','code-asleep'],
+  ['Projet · allumé','code','81-code-space'],
+  ['Objectif atteint','goal','63-goal-page-done'],
+  ['Autorisation','autorisation'],
+  ['Autorisation · avertissement simulé','autorisation',null,'guard'],
+  ['Aujourd’hui · plusieurs demandes','messages',null,'busy-today'],
+  ['Espace actif','conversation',null,'busy-rooms'],
+  ['Principes','principes']
+ ]
+];
+const select=document.querySelector('select'),frame=document.querySelector('iframe');
+const [before,after]=document.querySelectorAll('figure'),buttons=document.querySelectorAll('button');
+const version=before.querySelector('select'),capture=after.querySelector('img');
+version.onchange=show;
+let device=0;
+function show(){
+ const [title,page,shot,variant]=groups[device][select.selectedIndex];
+ const actual=variant||({messages:device?'today':'phone-today',phonevide:'phone-first',autorisation:'approval',code:'80b-code-overview'})[page]||shot;
+ const w=device?1440:390;
+ for(const el of [before,after]) el.style.maxWidth=w+'px';
+ after.hidden=!actual;
+ if(actual) after.querySelector('a').href=capture.src='apres/'+actual+'.jpg?v=31-8';
+ version.options[1].disabled=!shot;
+ version.options[2].disabled=!actual||actual.includes("busy-");
+ if(version.selectedOptions[0].disabled)version.selectedIndex=0;
+ frame.hidden=version.selectedIndex!==0;
+ before.querySelector('img').hidden=!frame.hidden;
+ frame.parentElement.style.height='auto';
+ if(frame.hidden){
+  const previous=version.selectedIndex===2;
+  const image=before.querySelector('img');
+  image.alt=version.value;
+  before.querySelector('a').href=image.src=(previous?'precedent/'+actual:'avant/'+shot)+'.jpg';
+  return;
+ }
+ frame.width=w;frame.height=device?(page==='autorisation'?460:900):844;frame.title=title;
+ before.querySelector('a').href=frame.src='ecrans/'+page+'.html';
+ resize();
+}
+function resize(){
+ if(frame.hidden) return;
+ const scale=before.clientWidth/frame.width;
+ frame.style.transform='scale('+scale+')';
+ frame.parentElement.style.height=frame.height*scale+'px';
+}
+function switchTo(i){
+ device=i;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+ select.replaceChildren(...groups[i].map(([label])=>new Option(label)));
+ show();
+}
+buttons.forEach((b,i)=>b.onclick=()=>switchTo(i));
+select.onchange=show;
+new ResizeObserver(resize).observe(before);
+switchTo(0);
+</script>
+</html>

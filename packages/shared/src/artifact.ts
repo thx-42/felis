@@ -263,6 +263,8 @@ export const artifactConversationSchema = z.object({
 
 export const newMakingThreadSchema = z.strictObject({
   title: lineSchema(1, artifactLimits.titleLength),
+  /** Where it is made; the agent's home when not said. */
+  workspaceId: z.string().min(1).optional(),
 });
 
 export const newDesignSchema = z.strictObject({

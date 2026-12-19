@@ -84,7 +84,9 @@
   },
   "power": {
     "start": "启动",
-    "stop": "停止"
+    "stop": "停止",
+    "offTitle": "项目正在休眠",
+    "offText": "启动后即可实时查看处理器、内存和磁盘。新建会话也会启动它。"
   },
   "menu": {
     "label": "项目操作",
@@ -453,6 +455,24 @@
       "upload": "图片或文件…",
       "recent": "最近修改",
       "remove": "移除 {{name}}"
+    },
+    "sessions": {
+      "title": "会话",
+      "empty": "暂无"
+    },
+    "starters": {
+      "bug": {
+        "title": "修复问题",
+        "text": "描述它，智能体会查找并测试"
+      },
+      "feature": {
+        "title": "添加功能",
+        "text": "带分支和 PR"
+      },
+      "explore": {
+        "title": "探索代码",
+        "text": "先理解再修改"
+      }
     }
   },
   "newHint": "Git 仓库或空文件夹",
@@ -527,6 +547,7 @@
     "removed": "删除",
     "crew": "谁在工作",
     "sessions": "会话",
-    "sessionsOpen": "进行中"
+    "sessionsOpen": "进行中",
+    "emptyLine": "活动（消息、代码行、回合、令牌）将在第一次会话后显示在这里。"
   }
 }

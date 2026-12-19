@@ -1,4 +1,20 @@
 {
+  "waiting_one": "{{count}} offene Anfrage",
+  "waiting_other": "{{count}} offene Anfragen",
+  "today": "Heute",
+  "now": "Aktuell",
+  "history": "Verlauf · 7 Tage",
+  "replies": "Antworten und Erwähnungen",
+  "actions": {
+    "write_note": "Notiz gespeichert",
+    "create_artifact": "Artefakt erstellt",
+    "finish_goal": "Ziel abgeschlossen",
+    "write_file": "Datei geschrieben",
+    "edit_file": "Datei bearbeitet",
+    "bash": "Befehl ausgeführt",
+    "read_file": "Datei gelesen"
+  },
+  "work": "Agentenaktivität",
   "mute": "Stummschalten",
   "unmute": "Stummschaltung aufheben",
   "unread_one": "{{count}} ungelesene Nachricht",
@@ -12,6 +28,7 @@
     "loadError": "Die privaten Nachrichten konnten nicht geladen werden.",
     "empty": "Noch keine privaten Nachrichten. Öffne die Seite eines Agenten, um ihm zu schreiben."
   },
+  "conversations": "Unterhaltungen",
   "openError": "Die private Nachricht konnte nicht geöffnet werden.",
   "agentFallback": "Agent",
   "space": {

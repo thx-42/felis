@@ -17,7 +17,8 @@ async function shownKey(page: Page): Promise<string> {
 export async function opensTheVault(world: World): Promise<string> {
   const { page } = world;
   await page.goto(world.server.origin);
-  await page.getByRole("link", { name: "Coffre-fort", exact: true }).click();
+  await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
+  await page.getByRole("link", { name: "Coffre", exact: true }).click();
   await sees(page, "Coffre-fort verrouillé");
   await page.locator("#safe-password").fill(PASSWORD);
   await button(page, "Continuer").click();

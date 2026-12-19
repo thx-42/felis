@@ -17,15 +17,15 @@ const inThread = (threadId: string, path: string) =>
   `/api/threads/${encodeURIComponent(threadId)}/${path}`;
 
 /** A conversation to make an artifact in, kept for a second try (D-241). */
-function useMakingThread() {
+function useMakingThread(workspaceId: string) {
   const opened = useRef<{ key: string; threadId: string } | null>(null);
   return async (agentId: string, title: string) => {
-    const key = `${agentId}:${title}`;
+    const key = `${workspaceId}:${agentId}:${title}`;
     if (opened.current?.key !== key) {
       const thread = await api(
         `/api/agents/${encodeURIComponent(agentId)}/artifact-threads`,
         threadSchema,
-        { body: { title } },
+        { body: { title, workspaceId } },
       );
       opened.current = { key, threadId: thread.id };
     }
@@ -68,7 +68,7 @@ export function askText(kind: ArtifactKind, text: string): string {
 
 /** Asks an agent for an app or a design, then goes to the page it is made on. */
 export function useAskForArtifact(workspaceId: string) {
-  const makingThread = useMakingThread();
+  const makingThread = useMakingThread(workspaceId);
   const enter = useEnterMaking(workspaceId);
   return useMutation({
     mutationFn: async (asked: {
@@ -90,7 +90,7 @@ export function useAskForArtifact(workspaceId: string) {
 
 /** Opens an empty design in the editor, its conversation beside it (D-236). */
 export function useBlankDesign(workspaceId: string) {
-  const makingThread = useMakingThread();
+  const makingThread = useMakingThread(workspaceId);
   const enter = useEnterMaking(workspaceId);
   return useMutation({
     mutationFn: async (input: {

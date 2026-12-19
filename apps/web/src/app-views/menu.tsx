@@ -1,6 +1,12 @@
 import * as ContextMenu from "@radix-ui/react-context-menu";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
-import type { ComponentType, ReactElement, ReactNode } from "react";
+import {
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+  useCallback,
+  useState,
+} from "react";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 
@@ -56,13 +62,16 @@ type Kit = {
   Sub: ComponentType<{ children?: ReactNode }>;
   SubTrigger: Slot;
   SubContent: Slot;
-  Portal: ComponentType<{ children?: ReactNode }>;
+  Portal: ComponentType<{
+    children?: ReactNode;
+    container: HTMLElement | null;
+  }>;
 };
 
 const contentClass =
   "pop z-30 max-h-[min(340px,calc(100dvh-1rem))] min-w-52 max-w-72 overflow-y-auto p-1 text-ink";
 const itemClass =
-  "flex h-8 cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
+  "flex h-8 max-md:min-h-[var(--touch)] pointer-coarse:min-h-[var(--touch)] cursor-pointer select-none items-center justify-between gap-3 rounded-sm px-2.5 text-[13px] outline-none data-[highlighted]:bg-hover data-[disabled]:cursor-default data-[disabled]:text-ink-3";
 
 function Check({ kit, entry }: { kit: Kit; entry: CheckEntry }) {
   const { checked, disabled = false } = entry;
@@ -93,7 +102,24 @@ function Check({ kit, entry }: { kit: Kit; entry: CheckEntry }) {
   );
 }
 
-function Entries({ kit, entries }: { kit: Kit; entries: MenuEntry[] }) {
+// A portal outside a native modal dialog would be inert, including submenus.
+function useMenuHost() {
+  const [host, setHost] = useState<HTMLDialogElement | null>(null);
+  const trigger = useCallback((node: HTMLElement | null) => {
+    if (node) setHost(node.closest("dialog"));
+  }, []);
+  return { host, trigger };
+}
+
+function Entries({
+  kit,
+  entries,
+  host,
+}: {
+  kit: Kit;
+  entries: MenuEntry[];
+  host: HTMLElement | null;
+}) {
   return entries.map((entry) =>
     "separator" in entry ? (
       <hr key={entry.separator} className="my-1 border-line" />
@@ -105,9 +131,9 @@ function Entries({ kit, entries }: { kit: Kit; entries: MenuEntry[] }) {
           {entry.label}
           <span aria-hidden="true">›</span>
         </kit.SubTrigger>
-        <kit.Portal>
+        <kit.Portal container={host}>
           <kit.SubContent className={contentClass}>
-            <Entries kit={kit} entries={entry.entries} />
+            <Entries host={host} kit={kit} entries={entry.entries} />
           </kit.SubContent>
         </kit.Portal>
       </kit.Sub>
@@ -144,22 +170,24 @@ export function ButtonMenu({
   className: string;
   children: ReactNode;
 }) {
+  const { host, trigger } = useMenuHost();
   return (
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
+        ref={trigger}
         aria-label={label}
         title={label}
         className={className}
       >
         {children}
       </DropdownMenu.Trigger>
-      <DropdownMenu.Portal>
+      <DropdownMenu.Portal container={host}>
         <DropdownMenu.Content
           align="end"
           sideOffset={4}
           className={contentClass}
         >
-          <Entries kit={DropdownMenu} entries={entries} />
+          <Entries host={host} kit={DropdownMenu} entries={entries} />
         </DropdownMenu.Content>
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
@@ -174,12 +202,15 @@ export function RightClickMenu({
   entries: MenuEntry[];
   children: ReactElement;
 }) {
+  const { host, trigger } = useMenuHost();
   return (
     <ContextMenu.Root modal={false}>
-      <ContextMenu.Trigger asChild>{children}</ContextMenu.Trigger>
-      <ContextMenu.Portal>
+      <ContextMenu.Trigger ref={trigger} asChild>
+        {children}
+      </ContextMenu.Trigger>
+      <ContextMenu.Portal container={host}>
         <ContextMenu.Content className={contentClass}>
-          <Entries kit={ContextMenu} entries={entries} />
+          <Entries host={host} kit={ContextMenu} entries={entries} />
         </ContextMenu.Content>
       </ContextMenu.Portal>
     </ContextMenu.Root>

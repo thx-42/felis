@@ -1,4 +1,4 @@
-export function PlusIcon() {
+export function PlusIcon({ className = "size-5" }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -6,7 +6,7 @@ export function PlusIcon() {
       stroke="currentColor"
       strokeWidth={1.7}
       strokeLinecap="round"
-      className="size-5"
+      className={className}
       aria-hidden="true"
     >
       <path d="M12 5v14M5 12h14" />
