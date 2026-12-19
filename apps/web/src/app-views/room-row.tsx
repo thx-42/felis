@@ -46,7 +46,6 @@ function RoomName({
         ),
       }}
       draggable={false}
-      aria-label={room.name ?? t("unnamed")}
       className={`${linkClass} flex-1 max-md:min-h-[60px] max-md:gap-3 ${here ? "bg-hover !text-ink" : ""} ${unread > 0 && !room.muted ? "font-semibold text-ink" : ""} ${room.muted ? "opacity-60" : ""}`}
       activeProps={{ className: "bg-hover !text-ink" }}
       {...(here && { "aria-current": "page" as const, "data-here": "" })}
