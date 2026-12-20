@@ -133,7 +133,7 @@ type HumanMember = {
 };
 
 /** A card for every human member of the workspace, created on first need. */
-function ensureMemberCards(actor: CardActor): void {
+export function ensureMemberCards(actor: CardActor): void {
   const { db, workspaceId } = actor;
   const existing = new Set(
     db

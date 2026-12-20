@@ -4571,3 +4571,25 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   questions ouvertes suivent la fiche fusionnée et sont reposées à ceux qui peuvent y répondre ;
   une question ne se lit et ne se tranche qu'avec les droits du moment ; le contexte d'un run ne
   donne le nom privé d'un participant que si celui pour qui l'agent travaille voit sa fiche.
+
+## D-301 — Documents liés aux personnes (2026-12-21, tranche 32, PR 6)
+
+- L'en-tête de la note compagnon d'un document porte `people` (ids de fiches), `added_by` (le
+  membre qui l'a ajouté) et `classified_by` (l'agent qui l'a lu). La lecture relève aussi les
+  **parties** (émetteur, agence, médecin, client…) : chacune est rapprochée d'une fiche par son nom
+  ou un alias normalisé (casse, accents, ponctuation, ordre des mots, formes juridiques ignorés),
+  seulement parmi les fiches lues par les admins seuls ou par celui qui a ajouté le document ;
+  sinon une fiche « À vérifier » est créée, sans question. Ses données deviennent des faits sourcés
+  non confirmés (confiance 80). Le vrai rapprochement par score viendra avec la PR 7.
+- **Graphe** : les nœuds ont un `id` et un `kind` (note, document, personne `person:<id>`) ; le
+  graphe d'une fiche montre ses documents et ses proches (fiches qui partagent un document).
+- **« Seulement les siens »** (D-297) devient un filtre dans les outils de la bibliothèque : l'agent
+  qui travaille pour une telle personne ne voit aucune note et seulement les documents qu'elle a
+  ajoutés ou qui sont liés à sa fiche ; `authorize()` laisse passer `library.read` et le filtre
+  s'applique document par document (`library/doc-scope.ts`).
+- **Classement à l'arrivée** : seul un fichier envoyé par un membre à son agent personnel, dans
+  leur conversation privée, est rangé tout seul (dans la bibliothèque de cet agent, lié à la fiche
+  de l'expéditeur). La bibliothèque du workspace est lue par tous les membres : un fichier envoyé
+  ailleurs y entre seulement à la main. Les fichiers de la Gateway et les pièces jointes d'e-mails
+  ne sont pas encore conservés par felis (seulement leurs métadonnées) : leur classement attend
+  qu'ils le soient.

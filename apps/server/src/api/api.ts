@@ -279,7 +279,7 @@ export function apiRoutes(
     .route("/", artifactProblemRoutes(db, runs))
     .route("/", artifactEditRoutes(db))
     .route("/", agentChangeRoutes(db, vault, dataDir))
-    .route("/", fileRoutes(db, dataDir))
+    .route("/", fileRoutes(db, dataDir, vault, deps.logger))
     .route("/", questionRoutes(runs))
     .route("/", computerRoutes(db, deps.vault, deps.computers))
     .route("/", workspaceComputerRoutes(db, deps.vault, deps.computers))
