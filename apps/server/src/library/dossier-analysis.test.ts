@@ -198,6 +198,7 @@ test("reconstructs the five-year dossier with duplicate proof and exact balance"
   ]);
   expect(metricRows(report)).toEqual([
     ["2022-04-01", "2022-04-30", 1, 0, 1, null, null],
+    ["2022-09-01", "2022-09-30", 1, 0, 1, null, null],
     ["2023-05-01", "2023-05-31", 1, 0, 1, null, null],
     ["2025-02-01", "2025-02-28", 1, 0, 1, null, null],
   ]);

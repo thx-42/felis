@@ -1,4 +1,5 @@
 import type { DossierEntry, DossierReport } from "@felis/shared";
+import { splitCycles } from "./dossier-allocation.ts";
 import { dedupeConfirmed } from "./dossier-facts.ts";
 import {
   ambiguousCycle,
@@ -87,19 +88,23 @@ export function cycleCohorts(
 ) {
   const cycles: Cycle[] = [];
   for (const dossier of dossiers) {
-    const { canonical: events } = dedupeConfirmed(
+    const { canonical } = dedupeConfirmed(
       dossier.events.filter((e) => e.date <= today),
     );
-    const invoice = events.find((e) => e.kind === "invoice");
-    if (!invoice) continue;
-    const anchor =
-      events.find((e) => e.kind === "received")?.date ?? invoice.date;
-    if (
-      (period.from && anchor < period.from) ||
-      (period.to && anchor > period.to)
-    )
-      continue;
-    cycles.push({ id: dossier.id, events, anchor });
+    const split = splitCycles(canonical);
+    for (const events of split) {
+      const invoice = events.find((e) => e.kind === "invoice");
+      if (!invoice) continue;
+      const anchor =
+        events.find((e) => e.kind === "received")?.date ?? invoice.date;
+      if (
+        (period.from && anchor < period.from) ||
+        (period.to && anchor > period.to)
+      )
+        continue;
+      const id = split.length > 1 ? `${dossier.id}#${invoice.id}` : dossier.id;
+      cycles.push({ id, events, anchor });
+    }
   }
   const { splitAt } = period;
   return {

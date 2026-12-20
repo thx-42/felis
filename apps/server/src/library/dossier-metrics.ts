@@ -1,4 +1,5 @@
 import type { DossierEntry, DossierReport } from "@felis/shared";
+import { splitCycles } from "./dossier-allocation.ts";
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DAY_MS = 86_400_000;
@@ -137,8 +138,10 @@ export function dossierMetrics(
 ): DossierReport["metrics"] {
   dayNumber(today);
   const buckets = new Map<string, Bucket>();
-  for (const dossier of dossiers) {
-    const events = dossier.events.filter((event) => event.date <= today);
+  const cycles = dossiers.flatMap((dossier) =>
+    splitCycles(dossier.events.filter((event) => event.date <= today)),
+  );
+  for (const events of cycles) {
     const invoices = events
       .filter((event) => event.kind === "invoice")
       .map((event) => event.date)

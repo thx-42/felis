@@ -4886,3 +4886,16 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
 - Les entrées automatiques (scanner, mail, salons) n'ont pas de déposant : leurs anomalies
   nouvelles vont, après chaque relève, aux gestionnaires de l'espace (propriétaire et rôles
   avec le droit « espace »), choix de Teo. Un simple membre n'en reçoit pas.
+
+## D-319 — Répartir les règlements entre les factures d'un dossier (tranche 32)
+
+- Un dossier à plusieurs factures (ou à plusieurs règlements) donne un cycle par facture au
+  lieu d'être exclu des délais. Un règlement va d'abord à la facture ouverte de même montant
+  et de même devise, sinon aux plus anciennes factures ouvertes, dans l'ordre. Une facture
+  est réglée à la date du règlement qui la solde ; partiellement payée, elle reste ouverte.
+- Les étapes (réception, dossier complet, demande, validation) ne sont réparties que s'il y
+  en a exactement une par facture, appariées par date ; sinon elles restent inconnues et le
+  cycle compte comme incomplet. Pas de devinette.
+- Un règlement sans montant, dans une autre devise ou supérieur à ce qui reste dû laisse le
+  dossier entier, exclu des délais comme avant (D-317). Les avoirs n'entrent pas dans la
+  répartition : ils restent dans le solde du dossier.

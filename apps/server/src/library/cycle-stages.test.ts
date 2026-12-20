@@ -3,7 +3,7 @@ import { expect, test } from "vitest";
 import { cycleCohorts } from "./cycle-stages.ts";
 import { dossierReport } from "./dossier-analysis.ts";
 
-test("multiple bills cannot prove a single cycle and unsafe totals never reach the user", () => {
+test("each bill is its own cycle, unpaired steps stay unknown and unsafe totals never reach the user", () => {
   const date = "2026-02-01";
   const steps = [
     "invoice",
@@ -31,8 +31,8 @@ test("multiple bills cannot prove a single cycle and unsafe totals never reach t
   expect(report.dossiers).toHaveLength(1);
   expect(report.dossiers[0]?.balances).toEqual([]);
   expect(report.anomalies.map((a) => a.kind)).toContain("amountOverflow");
-  expect(report.metrics[0]).toMatchObject({ missing: 1, medianDays: null });
+  expect(report.metrics[0]).toMatchObject({ missing: 2, medianDays: null });
   expect(cycleCohorts(report.dossiers, {}, date).comparison).toMatchObject({
-    stages: Array(4).fill({ missing: 1, measured: 0 }),
+    stages: Array(4).fill({ missing: 2, measured: 0 }),
   });
 });
