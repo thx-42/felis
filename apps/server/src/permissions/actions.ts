@@ -33,6 +33,8 @@ export type AgentAction =
   | "memory.write"
   | "library.read"
   | "library.write"
+  /** Deleting a note: what a role may keep for a yes (D-297). */
+  | "library.delete"
   | "board.read"
   | "room.read"
   | "room.write"

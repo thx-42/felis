@@ -67,7 +67,9 @@
     "patchMismatch": "En {{path}}, no se encontraron tal cual estas líneas del parche:\n{{lines}}\nNo se cambió ningún archivo. Vuelve a leer el archivo y copia el contexto exactamente.",
     "patchUnreadable": "{{path}} es demasiado grande o no es texto: no se cambió ningún archivo; cámbialo de otra forma.",
     "patchRemove": "Los archivos están escritos, pero el borrado falló: {{output}}",
-    "httpNodeBlocked": "La dirección {{url}} de un nodo HTTP apunta a un servidor local, privado o reservado: usa una dirección pública y vuelve a ejecutar el flujo de trabajo."
+    "httpNodeBlocked": "La dirección {{url}} de un nodo HTTP apunta a un servidor local, privado o reservado: usa una dirección pública y vuelve a ejecutar el flujo de trabajo.",
+    "talkRefused": "Tu rol no te permite hablar con este agente. Pide al propietario del workspace que cambie tu rol.",
+    "roleDecidesOwner": "Esta solicitud espera el visto bueno del propietario del workspace: solo él puede decidirla."
   },
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",
@@ -289,7 +291,9 @@
       "threadBusy": "Este hilo ya tiene una ejecución activa.",
       "offer": "Podría avanzar este hilo por mi cuenta y volver contigo cuando esté hecho, sin que tengas que recordármelo: basta con pasar mi revisión por inactividad a activa.",
       "offerOpen": "Queda pendiente «{{open}}». Podría encargarme por mi cuenta y volver contigo cuando esté hecho, sin que tengas que recordármelo: basta con pasar mi revisión por inactividad a activa."
-    }
+    },
+    "refusedByRole": "Rechazado: el rol de la persona para quien trabajas no permite esta acción. No lo intentes de nuevo; díselo simplemente: un admin del workspace puede cambiar su rol.",
+    "roleNeedsYes": "No hecho: para la persona que lo pide, esta acción necesita antes el visto bueno del propietario del workspace. No lo intentes de nuevo; dile que el propietario debe hacerlo o cambiar su rol."
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",

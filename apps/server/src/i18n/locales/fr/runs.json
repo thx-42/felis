@@ -67,7 +67,9 @@
     "patchMismatch": "Dans {{path}}, ces lignes du correctif n’ont pas été trouvées telles quelles :\n{{lines}}\nAucun fichier n’a été changé. Relis le fichier et recopie le contexte exactement.",
     "patchUnreadable": "{{path}} est trop gros ou n’est pas du texte : aucun fichier n’a été changé ; modifie-le autrement.",
     "patchRemove": "Les fichiers sont écrits, mais la suppression a échoué : {{output}}",
-    "httpNodeBlocked": "L’adresse {{url}} d’un nœud HTTP mène à un serveur local, privé ou réservé : choisis une adresse publique, puis relance le workflow."
+    "httpNodeBlocked": "L’adresse {{url}} d’un nœud HTTP mène à un serveur local, privé ou réservé : choisis une adresse publique, puis relance le workflow.",
+    "talkRefused": "Ton rôle ne te permet pas de parler à cet agent. Demande au propriétaire du workspace de changer ton rôle.",
+    "roleDecidesOwner": "Cette demande attend l’accord du propriétaire du workspace : seul lui peut la trancher."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -289,7 +291,9 @@
       "threadBusy": "Ce fil a déjà un run en cours.",
       "offer": "Je pourrais faire avancer ce fil seul et revenir vers toi quand c’est fait, sans que tu aies à me relancer : il suffit de passer ma revue d’inactivité en mode actif.",
       "offerOpen": "Il reste « {{open}} ». Je pourrais m’en occuper seul et revenir vers toi quand c’est fait, sans que tu aies à me relancer : il suffit de passer ma revue d’inactivité en mode actif."
-    }
+    },
+    "refusedByRole": "Refusé : le rôle de la personne pour qui tu travailles ne permet pas cette action. Ne réessaie pas ; dis-le-lui simplement : un admin du workspace peut changer son rôle.",
+    "roleNeedsYes": "Pas fait : pour la personne qui demande, cette action demande d’abord l’accord du propriétaire du workspace. Ne réessaie pas ; dis-lui que le propriétaire doit le faire ou changer son rôle."
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",

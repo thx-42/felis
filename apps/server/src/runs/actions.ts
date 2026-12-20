@@ -5,29 +5,25 @@ import {
 } from "@felis/shared";
 import { seatFileFor } from "../agents/personal-guard.ts";
 import { AppError } from "../errors.ts";
-import { fileAction, fileSummary, sendComputerFile } from "../gateway/files.ts";
+import { sendComputerFile } from "../gateway/files.ts";
 import { gateDanger } from "../guard/danger-gate.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isMacTool, runMacTool } from "../mac/mac-tools.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
-import { authorize, type Verdict } from "../permissions/authorize.ts";
+import { roleNote } from "../permissions/requester.ts";
 import { gateSecrets } from "../secrets/secret-gate.ts";
+import { plan } from "./action-plan.ts";
 import {
-  computerToolActions,
   isComputerTool,
   runComputerTool,
-  summarize,
   type ToolOutcome,
 } from "./computer-tools.ts";
 import { runDelegation } from "./delegate/run.ts";
-import { delegateInput } from "./delegate/spec.ts";
 import type { ExecuteDeps, Job, ToolRequest } from "./execute.ts";
-import { mcpCallVerdict, resolveMcpCall } from "./mcp-catalog.ts";
 import { runMcpTool } from "./mcp-run.ts";
-import { planning } from "./plan.ts";
-import { performProjectCall, planProjectCall } from "./project-actions.ts";
-import { isProjectTool, projectToolActions } from "./project-inputs.ts";
+import { performProjectCall } from "./project-actions.ts";
+import { isProjectTool } from "./project-inputs.ts";
 import {
   awaitConfirmation,
   completeCall,
@@ -46,122 +42,6 @@ export function runsAction(name: string): boolean {
     isMcpToolName(name) ||
     name === delegateToolName
   );
-}
-
-type Planned = {
-  toolName: string;
-  input: unknown;
-  summary: string;
-  verdict: Verdict;
-  /** An action that can do harm if an outside text asked for it (D-227). */
-  risky: boolean;
-};
-
-const summaryLimit = 200;
-
-/** What a call is, and authorize()'s verdict; undefined for no such tool. */
-function plan(
-  deps: ExecuteDeps,
-  job: Job,
-  header: AgentHeader,
-  call: ToolRequest,
-): Planned | undefined {
-  const isPlanning = planning(deps.db, job.threadId);
-  const { toolName, input } = call;
-  if (toolName === delegateToolName) {
-    const parsed = delegateInput.safeParse(input);
-    if (!parsed.success) return undefined;
-    const verdict = authorize({
-      actorMemberId: job.agentMemberId,
-      targetMemberId: job.agentMemberId,
-      action: "task.delegate",
-      powers: deps.computers ? header : undefined,
-      delegate: parsed.data.provider,
-      planning: isPlanning,
-    });
-    return {
-      toolName,
-      input,
-      summary: parsed.data.task,
-      verdict,
-      risky: true,
-    };
-  }
-  if (toolName === "send_file" || isComputerTool(toolName)) {
-    const action =
-      toolName === "send_file"
-        ? fileAction(input)
-        : computerToolActions[toolName];
-    const verdict = authorize({
-      actorMemberId: job.agentMemberId,
-      targetMemberId: job.agentMemberId,
-      action,
-      powers: deps.computers ? header : undefined,
-      planning: isPlanning,
-    });
-    return {
-      toolName,
-      input,
-      summary:
-        toolName === "send_file"
-          ? fileSummary(input, workspaceLocale(deps.db, job.workspaceId))
-          : summarize(toolName, input),
-      verdict,
-      risky: action !== "computer.read" && action !== "message.post",
-    };
-  }
-  if (isMacTool(toolName)) {
-    const verdict = authorize({
-      actorMemberId: job.agentMemberId,
-      targetMemberId: job.agentMemberId,
-      action: "computer.host",
-      powers: deps.mac ? header : undefined,
-      planning: isPlanning,
-    });
-    return { toolName, input, summary: toolName, verdict, risky: true };
-  }
-  if (isProjectTool(toolName)) {
-    const planned = planProjectCall(deps, job, {
-      header,
-      call: { toolName, input },
-      planning: isPlanning,
-    });
-    return (
-      planned && {
-        toolName,
-        input,
-        ...planned,
-        risky: projectToolActions[toolName] !== "project.read",
-      }
-    );
-  }
-  return planMcp(deps, job, header, call);
-}
-
-/** A call to a server's tool: read-only ones are not dangerous. */
-function planMcp(
-  deps: ExecuteDeps,
-  job: Job,
-  header: AgentHeader,
-  call: ToolRequest,
-): Planned | undefined {
-  const isPlanning = planning(deps.db, job.threadId);
-  const resolved = resolveMcpCall(deps.db, { ...job, header }, call);
-  if (!resolved) return undefined;
-  const { found, args } = resolved;
-  const verdict = mcpCallVerdict(found, {
-    agentMemberId: job.agentMemberId,
-    header,
-    planning: isPlanning,
-  });
-  const text = Object.keys(args).length === 0 ? "" : JSON.stringify(args);
-  return {
-    toolName: found.name,
-    input: args,
-    summary: text.slice(0, summaryLimit),
-    verdict,
-    risky: !found.tool.readOnly,
-  };
 }
 
 /** The run's stop signal, and the delegation a sub-agent calls from. */
@@ -188,6 +68,8 @@ export async function actOnCall(
     secured.verdict === "allow" && secured.guard === undefined
       ? await gateDanger(deps, job, planned)
       : secured;
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const note = roleNote(locale, planned.asked, guarded.verdict);
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
@@ -195,6 +77,8 @@ export async function actOnCall(
     parentId: within.parentId,
     ...planned,
     ...guarded,
+    askFrom: note.askFrom,
+    refusal: guarded.refusal ?? note.refusal,
   });
   toolTouched(deps, job, row.id);
   if (guarded.verdict === "allow") {

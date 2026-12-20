@@ -3,6 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { gatewayChat, toolCall } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { accountRequestReply, isAccountRequest } from "../people/claim.ts";
@@ -113,11 +114,18 @@ async function decideAndReply(
   allow: boolean,
   locale: Locale,
 ): Promise<void> {
-  await deps.runs.decide({
-    userId,
-    toolCallId,
-    decision: { decision: allow ? "allow" : "deny" },
-  });
+  try {
+    await deps.runs.decide({
+      userId,
+      toolCallId,
+      decision: { decision: allow ? "allow" : "deny" },
+    });
+  } catch (error) {
+    // Not theirs to decide (a role's yes is the owner's, D-297): say why.
+    if (!(error instanceof AppError)) throw error;
+    await sendToChat(adapter, chat, error.messageIn(locale));
+    return;
+  }
   const body = translate(
     locale,
     allow ? "gateway:approval.decidedAllow" : "gateway:approval.decidedDeny",

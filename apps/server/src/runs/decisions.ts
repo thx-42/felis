@@ -16,6 +16,8 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
+import { forRequester } from "../permissions/requester.ts";
+import { ownsWorkspace, requesterOf } from "../roles/requester-of.ts";
 import { assertMayChangeAgent, assertUnlocked } from "../roles/role-guard.ts";
 import { execute } from "./actions.ts";
 import type { ExecuteDeps } from "./execute.ts";
@@ -172,11 +174,19 @@ export async function decide(
   const job = jobOf(db, row.runId);
   threadWriter(db, input.userId, job.threadId);
   assertMaySteer(db, row.runId, input.userId);
-  const { decision, reason } = input.decision;
-  const allow = decision !== "deny";
   if (row.status !== "pending") {
     throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
   }
+  // A role's yes: the workspace's owner gives it, once, never the asker (D-297).
+  const forRole = row.askFrom === "role";
+  if (forRole && !ownsWorkspace(db, job.workspaceId, input.userId)) {
+    throw new AppError("FORBIDDEN", "runs:errors.roleDecidesOwner");
+  }
+  const { reason } = input.decision;
+  const asked = input.decision.decision;
+  const decision = forRole && asked === "always" ? "allow" : asked;
+  const allow = decision !== "deny";
+  const requester = requesterOf(db, job);
   const targets =
     decision === "always"
       ? await grantAlways(db, { userId: input.userId, job, row })
@@ -192,12 +202,15 @@ export async function decide(
       throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }
     if (decided && decision !== "deny") {
-      const asked = confirmationOf(target);
-      await execute(deps, job, target.id, {
-        toolName: target.toolName,
-        input: target.inputJson,
-        answer: asked && confirmationAnswer(asked, decision),
-      });
+      const confirm = confirmationOf(target);
+      // What it starts (a sub-agent's calls) still works for the requester.
+      await forRequester(requester, () =>
+        execute(deps, job, target.id, {
+          toolName: target.toolName,
+          input: target.inputJson,
+          answer: confirm && confirmationAnswer(confirm, decision),
+        }),
+      );
     } else if (decided) {
       toolTouched(deps, job, target.id);
     }
