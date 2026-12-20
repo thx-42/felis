@@ -533,7 +533,8 @@
       "memory": "Memoria",
       "skills": "Habilidades",
       "sessions": "Sesiones",
-      "vault": "Bóveda"
+      "vault": "Bóveda",
+      "dossiers": "Expedientes"
     },
     "files": {
       "add": "Añadir archivos",
@@ -803,6 +804,86 @@
       "linkCount_one": "{{count}} vínculo",
       "linkCount_many": "{{count}} vínculos",
       "linkCount_other": "{{count}} vínculos"
+    },
+    "dossiers": {
+      "filterLabel": "Filtrar expedientes",
+      "filterPlaceholder": "Buscar un emisor, una referencia, un extracto…",
+      "shown": "{{shown}} de {{total}} expedientes",
+      "listLabel": "Lista de expedientes",
+      "empty": "Todavía no hay expedientes. Los documentos analizados y sus eventos aparecerán aquí.",
+      "noMatch": "Ningún expediente coincide con este filtro.",
+      "detailLabel": "Expediente {{issuer}} · {{reference}}",
+      "timeline": "Cronología",
+      "noEvents": "Ningún evento.",
+      "confidence": "Confianza {{confidence}} %",
+      "confirmed": "Confirmado",
+      "unconfirmed": "Por revisar",
+      "openSource": "Abrir {{name}}",
+      "importedSource": "Fuente importada · {{name}}",
+      "kinds": {
+        "quote": "Presupuesto",
+        "contract": "Contrato",
+        "amendment": "Adenda",
+        "invoice": "Factura",
+        "credit": "Abono",
+        "payment": "Pago",
+        "received": "Recibido",
+        "complete": "Expediente completo",
+        "requested": "Validación solicitada",
+        "approved": "Validación obtenida",
+        "rework": "Devuelto",
+        "delivery": "Entrega"
+      },
+      "balances": {
+        "title": "Saldos",
+        "invoiced": "Facturado",
+        "credited": "Abonado",
+        "paid": "Pagado",
+        "balance": "Pendiente de pago"
+      },
+      "metrics": {
+        "title": "Métricas mensuales",
+        "empty": "Ningún ciclo facturado en el periodo.",
+        "month": "Mes",
+        "count": "Ciclos",
+        "open": "Abiertos",
+        "missing": "Incompletos",
+        "median": "Mediana",
+        "p90": "Percentil 90"
+      },
+      "daysUnit": "d",
+      "anomalyKinds": {
+        "missingCurrency": "Importe sin moneda",
+        "amountOverflow": "Total demasiado grande para calcularlo con exactitud",
+        "missingAmount": "Falta el importe",
+        "mixedCurrencies": "Monedas mezcladas",
+        "negativeBalance": "Saldo negativo",
+        "creditExceedsInvoiced": "Abono mayor que lo facturado",
+        "futureDate": "Fecha futura",
+        "missingReceipt": "Recepción sin prueba",
+        "paymentBeforeInvoice": "Pago antes de factura",
+        "circuitOutOfOrder": "Pasos desordenados",
+        "incompleteCircuit": "Circuito incompleto",
+        "duplicate": "Posible duplicado"
+      },
+      "anomalies": {
+        "title": "Anomalías",
+        "empty": "No se detectaron anomalías.",
+        "evidenceCount": "Pruebas: {{value}}"
+      },
+      "actions": {
+        "confirm": "Confirmar",
+        "reject": "Rechazar",
+        "correct": "Corregir",
+        "date": "Fecha",
+        "amount": "Importe",
+        "issuer": "Emisor",
+        "reference": "Referencia",
+        "currency": "Moneda",
+        "invalid": "Revisa la fecha, el importe y la moneda.",
+        "save": "Guardar",
+        "cancel": "Cancelar"
+      }
     }
   },
   "face": {

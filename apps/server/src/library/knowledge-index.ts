@@ -8,6 +8,7 @@ import {
   documentEntities,
 } from "../db/schema.ts";
 import { entities, named } from "../documents/entities.ts";
+import { indexTerms } from "../documents/lookup.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import type { StoredDocument } from "./document-note.ts";
 
@@ -37,6 +38,7 @@ export function indexEntities(
       set: { entities: values },
     })
     .run();
+  indexTerms(db, libraryKey, doc.path, values);
 }
 
 export type Indexed = {

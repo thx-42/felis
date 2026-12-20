@@ -12,6 +12,7 @@ import { errorText } from "../settings/errors.ts";
 import { SetCard } from "../settings/kit.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
+import { WorkspaceIntake } from "./workspace-intake.tsx";
 
 const pixels = Array.from({ length: 16 }, (_, index) => index);
 
@@ -168,33 +169,36 @@ export function WorkspaceIngest({ workspaceId }: { workspaceId: string }) {
   }, [left, mutate]);
   const error = readAll.error ?? rebuild.error;
   return (
-    <SetCard className="min-h-0 gap-3 p-5">
-      <span className="label">{t("general.ingest.title")}</span>
-      <p className="t3 text-[13px]">
-        {t("general.ingest.hint")}. {t("general.ingest.cost")}
-      </p>
-      <div className="flex flex-wrap items-center gap-3">
-        {left > 0 ? (
-          <Reading left={left} />
-        ) : (
-          <Button
-            size="sm"
-            disabled={readAll.isPending || rebuild.isPending}
-            onClick={() => readAll.mutate()}
-          >
-            {t("general.ingest.run")}
-          </Button>
-        )}
-        {left === 0 && rebuild.isSuccess ? (
-          <span className="t3 text-[13px]">{t("general.ingest.done")}</span>
-        ) : null}
-        {error ? (
-          <span role="alert" className="text-xs text-danger">
-            {errorText(error)}
-          </span>
-        ) : null}
-      </div>
-      <ConfidenceField workspaceId={workspaceId} />
-    </SetCard>
+    <>
+      <SetCard className="min-h-0 gap-3 p-5">
+        <span className="label">{t("general.ingest.title")}</span>
+        <p className="t3 text-[13px]">
+          {t("general.ingest.hint")}. {t("general.ingest.cost")}
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          {left > 0 ? (
+            <Reading left={left} />
+          ) : (
+            <Button
+              size="sm"
+              disabled={readAll.isPending || rebuild.isPending}
+              onClick={() => readAll.mutate()}
+            >
+              {t("general.ingest.run")}
+            </Button>
+          )}
+          {left === 0 && rebuild.isSuccess ? (
+            <span className="t3 text-[13px]">{t("general.ingest.done")}</span>
+          ) : null}
+          {error ? (
+            <span role="alert" className="text-xs text-danger">
+              {errorText(error)}
+            </span>
+          ) : null}
+        </div>
+        <ConfidenceField workspaceId={workspaceId} />
+      </SetCard>
+      <WorkspaceIntake workspaceId={workspaceId} />
+    </>
   );
 }

@@ -1,14 +1,12 @@
 import type { Entity } from "@felis/shared";
-import type { Database } from "../db/database.ts";
-import { indexDocument } from "../library/document-index.ts";
-import type { StoredDocument } from "../library/document-note.ts";
-import { listStoredDocuments } from "../library/document-people.ts";
+import { storedDocumentOf } from "../library/document-note.ts";
 import { memberLabel } from "../library/document-view.ts";
 import { entityKey } from "../library/knowledge.ts";
-import { indexedCards, indexedFiles } from "../library/knowledge-index.ts";
-import { libraryKey } from "../library/note-file.ts";
+import { indexedCards } from "../library/knowledge-index.ts";
+import { libraryKey, readNoteContent } from "../library/note-file.ts";
 import { viewerOf } from "../people/card-access.ts";
 import { fold } from "./entities.ts";
+import { relatedFiles } from "./lookup.ts";
 import type { ReadingAgent } from "./reading-queue.ts";
 
 // The new file has raw text but no model-extracted names or references yet.
@@ -23,22 +21,16 @@ function matchingEntity(keys: Set<string>, text: string) {
   };
 }
 
-function contextFiles(db: Database, workspace: string, docs: StoredDocument[]) {
-  let files = indexedFiles(db, workspace);
-  const missing = docs.filter((doc) => !files.has(doc.path));
-  for (const doc of missing) indexDocument(db, workspace, doc);
-  if (missing.length) files = indexedFiles(db, workspace);
-  return files;
-}
-
 export async function readingContext(input: Parameters<ReadingAgent>[0]) {
   const { db, target, path, dataDir } = input;
   if (typeof target !== "string" && target.kind === "agent") return "";
   const workspace = libraryKey(target);
-  const docs = await listStoredDocuments({ db, dataDir }, target);
-  const addedBy = docs.find((doc) => doc.path === path)?.addedBy;
+  const { addedBy } = storedDocumentOf(
+    path,
+    await readNoteContent(dataDir, target, path),
+  );
   if (!addedBy) return "";
-  const files = contextFiles(db, workspace, docs);
+  const files = relatedFiles(db, workspace, path, input.text);
   const keys = new Set(files.get(path)?.map(entityKey));
   const matches = matchingEntity(keys, input.text);
   const cards = indexedCards(
@@ -61,10 +53,8 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
       Number(b.uploader) - Number(a.uploader) ||
       b.matches.length - a.matches.length,
   );
-  const visible = new Set(docs.map((doc) => doc.path));
   files.delete(path);
   const related = [...files].flatMap(([file, items]) => {
-    if (!visible.has(file)) return [];
     const parties = items
       .filter((v) => v.kind === "name" || v.kind === "company")
       .slice(0, 4)

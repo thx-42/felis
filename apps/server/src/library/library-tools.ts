@@ -2,7 +2,6 @@ import { type Locale, notePathSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { type ActivityWhere, recordAgentChange } from "../activity/record.ts";
-import { isOwnPrivateThread, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -18,9 +17,11 @@ import {
 } from "./doc-scope.ts";
 import { listDocuments, searchDocuments } from "./document-store.ts";
 import { documentToolNames, documentToolSpecs } from "./document-tools.ts";
+import { dossierNames, dossierSpecs, dossierTool } from "./dossier-tools.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
 import { type LibraryTarget, readNoteBody } from "./note-file.ts";
+import { libraryTargetOf } from "./tool-target.ts";
 import { trashNote } from "./trash.ts";
 
 export const libraryToolNames = [
@@ -29,6 +30,7 @@ export const libraryToolNames = [
   "write_note",
   "delete_note",
   ...documentToolNames,
+  ...dossierNames,
 ];
 
 const librarySpecs = perLocale((locale: Locale) => {
@@ -64,7 +66,11 @@ const librarySpecs = perLocale((locale: Locale) => {
 });
 
 export function libraryToolSpecs(locale: Locale) {
-  return { ...librarySpecs[locale], ...documentToolSpecs(locale) };
+  return {
+    ...librarySpecs[locale],
+    ...documentToolSpecs(locale),
+    ...dossierSpecs(locale),
+  };
 }
 
 type Where = ActivityWhere & {
@@ -74,28 +80,14 @@ type Where = ActivityWhere & {
 type Answer = { text: string; failed: boolean };
 type Ready = Where & { dataDir: string; locale: Locale; target: LibraryTarget };
 
-/**
- * In its private conversation, a personal agent uses its own library (D-290);
- * in any workspace room, it uses only that workspace's library.
- */
-export function libraryTargetOf(where: {
-  db: Database;
-  workspaceId: string;
-  agentMemberId: string;
-  threadId?: string | undefined;
-}): LibraryTarget {
-  if (!where.threadId || !isOwnPrivateThread(where.db, where.threadId)) {
-    return where.workspaceId;
-  }
-  const seat = seatOf(where.db, where.agentMemberId);
-  return seat?.ownerUserId
-    ? { kind: "agent", id: seat.agentId }
-    : where.workspaceId;
-}
+export { libraryTargetOf } from "./tool-target.ts";
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
 const actions: Record<string, LibraryAction> = {
+  ...Object.fromEntries(
+    dossierNames.map((name) => [name, "library.read" as const]),
+  ),
   search_library: "library.read",
   read_note: "library.read",
   write_note: "library.write",
@@ -264,7 +256,9 @@ export async function libraryTool(
 ): Promise<Answer> {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const action = actions[name];
-  const handler = handlers[name];
+  const handler = dossierNames.some((n) => n === name)
+    ? (ready: Ready, value: unknown) => dossierTool(ready, name, value)
+    : handlers[name];
   const isDocument = (documentToolNames as readonly string[]).includes(name);
   const run: ((ready: Ready, value: unknown) => Promise<Answer>) | undefined =
     isDocument

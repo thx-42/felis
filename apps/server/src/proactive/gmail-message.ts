@@ -9,7 +9,13 @@ type Part = {
   mimeType?: string | undefined;
   filename?: string | undefined;
   headers?: Header[] | undefined;
-  body?: { data?: string | undefined; size?: number | undefined } | undefined;
+  body?:
+    | {
+        attachmentId?: string | undefined;
+        data?: string | undefined;
+        size?: number | undefined;
+      }
+    | undefined;
   parts?: Part[] | undefined;
 };
 
@@ -19,7 +25,11 @@ const partSchema: z.ZodType<Part> = z.lazy(() =>
     filename: z.string().optional(),
     headers: z.array(headerSchema).optional(),
     body: z
-      .object({ data: z.string().optional(), size: z.number().optional() })
+      .object({
+        attachmentId: z.string().min(1).optional(),
+        data: z.string().optional(),
+        size: z.number().nonnegative().optional(),
+      })
       .optional(),
     parts: z.array(partSchema).optional(),
   }),
@@ -87,15 +97,32 @@ function mailText(payload: Part | undefined): string {
   return text.slice(0, maxTextLength);
 }
 
-function attachmentsOf(payload: Part | undefined): MailAttachment[] {
+type AttachmentReader = (id: string) => Promise<Uint8Array | undefined>;
+function attachmentsOf(
+  payload: Part | undefined,
+  read?: AttachmentReader,
+): MailAttachment[] {
   const attachments: MailAttachment[] = [];
   const walk = (part: Part): void => {
     if (part.filename) {
-      attachments.push({
-        filename: part.filename,
-        contentType: part.mimeType ?? "application/octet-stream",
-        size: part.body?.size ?? 0,
-      });
+      attachments.push(
+        Object.defineProperty(
+          {
+            filename: part.filename,
+            contentType: part.mimeType ?? "application/octet-stream",
+            size: part.body?.size ?? 0,
+          },
+          "read",
+          {
+            value: async () =>
+              part.body?.data
+                ? Buffer.from(part.body.data, "base64url")
+                : part.body?.attachmentId
+                  ? read?.(part.body.attachmentId)
+                  : undefined,
+          },
+        ),
+      );
     }
     for (const child of part.parts ?? []) {
       walk(child);
@@ -108,7 +135,7 @@ function attachmentsOf(payload: Part | undefined): MailAttachment[] {
 }
 
 /** One Gmail message as the sensor's common mail shape. */
-export function toMail(message: GmailMessage): Mail {
+export function toMail(message: GmailMessage, read?: AttachmentReader): Mail {
   const headers = message.payload?.headers ?? [];
   return {
     // Gmail has no IMAP UID.
@@ -119,6 +146,6 @@ export function toMail(message: GmailMessage): Mail {
     subject: headerValue(headers, "subject"),
     date: isoDate(headers),
     text: mailText(message.payload),
-    attachments: attachmentsOf(message.payload),
+    attachments: attachmentsOf(message.payload, read),
   };
 }

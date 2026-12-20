@@ -533,7 +533,8 @@
       "memory": "Memory",
       "skills": "Skills",
       "sessions": "Sessions",
-      "vault": "Vault"
+      "vault": "Vault",
+      "dossiers": "Dossiers"
     },
     "files": {
       "add": "Add files",
@@ -797,6 +798,86 @@
       "linkCount_one": "{{count}} link",
       "linkCount_many": "{{count}} links",
       "linkCount_other": "{{count}} links"
+    },
+    "dossiers": {
+      "filterLabel": "Filter dossiers",
+      "filterPlaceholder": "Search an issuer, a reference, an excerpt…",
+      "shown": "{{shown}} of {{total}} dossiers",
+      "listLabel": "Dossier list",
+      "empty": "No dossier yet. Analysed documents and their events will appear here.",
+      "noMatch": "No dossier matches this filter.",
+      "detailLabel": "Dossier {{issuer}} · {{reference}}",
+      "timeline": "Timeline",
+      "noEvents": "No event.",
+      "confidence": "Confidence {{confidence}}%",
+      "confirmed": "Confirmed",
+      "unconfirmed": "To review",
+      "openSource": "Open {{name}}",
+      "importedSource": "Imported source · {{name}}",
+      "kinds": {
+        "quote": "Quote",
+        "contract": "Contract",
+        "amendment": "Amendment",
+        "invoice": "Invoice",
+        "credit": "Credit note",
+        "payment": "Payment",
+        "received": "Received",
+        "complete": "Dossier complete",
+        "requested": "Approval requested",
+        "approved": "Approval granted",
+        "rework": "Returned",
+        "delivery": "Delivery"
+      },
+      "balances": {
+        "title": "Balances",
+        "invoiced": "Invoiced",
+        "credited": "Credited",
+        "paid": "Paid",
+        "balance": "Balance due"
+      },
+      "metrics": {
+        "title": "Monthly metrics",
+        "empty": "No invoiced cycle in this period.",
+        "month": "Month",
+        "count": "Cycles",
+        "open": "Open",
+        "missing": "Incomplete",
+        "median": "Median",
+        "p90": "90th percentile"
+      },
+      "daysUnit": "d",
+      "anomalyKinds": {
+        "missingCurrency": "Amount without currency",
+        "amountOverflow": "Total exceeds exact calculation range",
+        "missingAmount": "Missing amount",
+        "mixedCurrencies": "Mixed currencies",
+        "negativeBalance": "Negative balance",
+        "creditExceedsInvoiced": "Credit exceeds invoiced amount",
+        "futureDate": "Future date",
+        "missingReceipt": "Receipt not proven",
+        "paymentBeforeInvoice": "Payment before invoice",
+        "circuitOutOfOrder": "Steps out of order",
+        "incompleteCircuit": "Incomplete circuit",
+        "duplicate": "Likely duplicate"
+      },
+      "anomalies": {
+        "title": "Anomalies",
+        "empty": "No anomaly detected.",
+        "evidenceCount": "Evidence: {{value}}"
+      },
+      "actions": {
+        "confirm": "Confirm",
+        "reject": "Reject",
+        "correct": "Correct",
+        "date": "Date",
+        "amount": "Amount",
+        "issuer": "Issuer",
+        "reference": "Reference",
+        "currency": "Currency",
+        "invalid": "Check the date, amount and currency.",
+        "save": "Save",
+        "cancel": "Cancel"
+      }
     }
   },
   "face": {

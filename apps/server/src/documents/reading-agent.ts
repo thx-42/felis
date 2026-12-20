@@ -6,6 +6,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
+import { authorize } from "../permissions/authorize.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { readingContext } from "./reading-context.ts";
 import {
@@ -56,6 +57,14 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
   return async (input) => {
     const seat = readerSeat(deps.db, input.target);
     if (seat === null) return null;
+    if (
+      authorize({
+        action: "library.read",
+        actorMemberId: seat.memberId,
+        targetMemberId: seat.memberId,
+      }) !== "allow"
+    )
+      return null;
     const locale = workspaceLocale(deps.db, seat.workspaceId);
     const raw = await askWithoutTools(deps, {
       workspaceId: seat.workspaceId,
@@ -65,7 +74,9 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
         translate(locale, "library:model.message", {
           name: input.name,
           text: input.text,
-          context: await readingContext(input),
+          context: input.path.startsWith("sources/")
+            ? ""
+            : await readingContext(input),
         }),
       ),
       schema: documentReadingSchema,

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   addDocumentNoteSchema,
   type DocumentDetail,
@@ -161,6 +162,7 @@ export async function addDocument(
       .values({
         libraryKey: scope,
         path: created.path,
+        fingerprint: createHash("sha256").update(file.bytes).digest("hex"),
         status: "pending",
         text: null,
         method: null,

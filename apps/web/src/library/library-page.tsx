@@ -6,6 +6,7 @@ import { cn } from "../lib/cn.ts";
 import { MemoryTab } from "../memory/memory-tab.tsx";
 import { SessionsTab } from "../sessions/sessions-tab.tsx";
 import { SpaceIcon } from "../workflows/space-icon.tsx";
+import { DossiersTab } from "./dossiers-tab.tsx";
 import { FilesTab } from "./files-tab.tsx";
 import { HeaderSlotProvider } from "./library-header.tsx";
 import { LinksTab } from "./links-tab.tsx";
@@ -16,6 +17,7 @@ const tabs = [
   "notes",
   "files",
   "links",
+  "dossiers",
   "memory",
   "skills",
   "sessions",
@@ -117,6 +119,8 @@ export function LibraryPage({
           <SkillsTab workspaceId={workspaceId} skill={skill} />
         ) : tab === "links" ? (
           <LinksTab workspaceId={workspaceId} />
+        ) : tab === "dossiers" ? (
+          <DossiersTab workspaceId={workspaceId} />
         ) : tab === "files" ? (
           <FilesTab workspaceId={workspaceId} file={file} />
         ) : (

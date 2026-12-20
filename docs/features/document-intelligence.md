@@ -208,3 +208,33 @@ une fois la suppression, la confidentialité et la reprise vérifiées sur ce pa
 - **Conditions bloquantes.** Aucune fuite entre périmètres, aucun double comptage dans le
   jeu de référence, aucun écrasement de correction humaine et aucune action externe sans droit.
   Rejouer ces cas après chaque changement de lecteur ou de modèle.
+
+## Premier parcours disponible sur la branche
+
+1. Dans la bibliothèque d’un espace de test, importer des textes portant la même référence
+   et le même fournisseur. Par exemple « Maison Indigo DEV-987 facture 2021-05-01 TTC
+   5000,00 EUR », puis « Maison Indigo DEV-987 avoir 2026-03-10 500,00 EUR » et
+   « Maison Indigo DEV-987 règlement 2026-04-04 2000,00 EUR ». Un lecteur configuré est
+   nécessaire. Dans Dossiers, contrôler les extraits et confirmer les propositions en attente.
+   Le solde attendu est de 2 500 €. Retirer l’avoir doit le ramener à 3 000 €.
+2. Demander « Compare les délais de réception, de validation et de règlement des factures
+   avant et après le 1er avril. Combien de dossiers sont incomplets ? Cite les pièces. »
+   Les outils `query_events`, `dossier_timeline`, `cycle_metrics` et `list_anomalies` travaillent
+   en lecture seule. `knownAt` restitue les informations connues en fin de journée UTC, dans la limite des sources encore accessibles. `splitAt` compare par date de réception. Trois mouvements financiers
+   seuls ne donnent pas la date d’une validation interne.
+3. Dans les paramètres généraux, choisir une source de test. Utiliser uniquement des données
+   partageables avec tout l’espace. Le mode important conserve les mails avec pièce lisible ou
+   objet reconnu. Seuls les nouveaux relevés du capteur et les messages humains visibles du
+   salon sélectionné sont collectés. Le scanner attend un fichier stable dans le dossier
+   indiqué. La relève automatique peut entraîner des frais de modèle, y compris plusieurs
+   appels pour une longue pièce. Une pause pendant la relève peut laisser passer des mails.
+
+### Périmètre restant
+
+L’analyse s’appuie sur les références explicites. Le rapprochement de références différentes,
+l’affectation des règlements entre factures, 
+la séparation des scans, la reprise des anciens mails, le repêchage des ignorés, les pièces
+jointes des salons et les connecteurs métier restent à développer. Le plafond par source ne
+remplace pas un budget monétaire. Les comparaisons sont disponibles sur demande. Le suivi
+automatique d’une expérience, les alertes programmées et la mesure de précision sur un corpus
+réel restent à valider séparément.

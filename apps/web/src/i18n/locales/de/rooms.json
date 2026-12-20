@@ -533,7 +533,8 @@
       "memory": "Gedächtnis",
       "skills": "Skills",
       "sessions": "Sitzungen",
-      "vault": "Tresor"
+      "vault": "Tresor",
+      "dossiers": "Vorgänge"
     },
     "files": {
       "add": "Dateien hinzufügen",
@@ -797,6 +798,86 @@
       "linkCount_one": "{{count}} Verknüpfung",
       "linkCount_many": "{{count}} Verknüpfungen",
       "linkCount_other": "{{count}} Verknüpfungen"
+    },
+    "dossiers": {
+      "filterLabel": "Vorgänge filtern",
+      "filterPlaceholder": "Aussteller, Referenz oder Auszug suchen…",
+      "shown": "{{shown}} von {{total}} Vorgängen",
+      "listLabel": "Liste der Vorgänge",
+      "empty": "Noch keine Vorgänge. Analysierte Dokumente und ihre Ereignisse erscheinen hier.",
+      "noMatch": "Kein Vorgang passt zu diesem Filter.",
+      "detailLabel": "Vorgang {{issuer}} · {{reference}}",
+      "timeline": "Zeitleiste",
+      "noEvents": "Kein Ereignis.",
+      "confidence": "Vertrauen {{confidence}} %",
+      "confirmed": "Bestätigt",
+      "unconfirmed": "Zu prüfen",
+      "openSource": "{{name}} öffnen",
+      "importedSource": "Importierte Quelle · {{name}}",
+      "kinds": {
+        "quote": "Angebot",
+        "contract": "Vertrag",
+        "amendment": "Nachtrag",
+        "invoice": "Rechnung",
+        "credit": "Gutschrift",
+        "payment": "Zahlung",
+        "received": "Erhalten",
+        "complete": "Vorgang vollständig",
+        "requested": "Freigabe angefragt",
+        "approved": "Freigabe erhalten",
+        "rework": "Zurückgewiesen",
+        "delivery": "Lieferung"
+      },
+      "balances": {
+        "title": "Salden",
+        "invoiced": "Berechnet",
+        "credited": "Gutgeschrieben",
+        "paid": "Bezahlt",
+        "balance": "Offener Betrag"
+      },
+      "metrics": {
+        "title": "Monatliche Kennzahlen",
+        "empty": "Kein Rechnungszyklus in diesem Zeitraum.",
+        "month": "Monat",
+        "count": "Zyklen",
+        "open": "Offen",
+        "missing": "Unvollständig",
+        "median": "Median",
+        "p90": "90. Perzentil"
+      },
+      "daysUnit": "T",
+      "anomalyKinds": {
+        "missingCurrency": "Betrag ohne Währung",
+        "amountOverflow": "Summe zu groß für eine exakte Berechnung",
+        "missingAmount": "Fehlender Betrag",
+        "mixedCurrencies": "Gemischte Währungen",
+        "negativeBalance": "Negativer Saldo",
+        "creditExceedsInvoiced": "Gutschrift übersteigt Berechnetes",
+        "futureDate": "Datum in der Zukunft",
+        "missingReceipt": "Eingang nicht belegt",
+        "paymentBeforeInvoice": "Zahlung vor Rechnung",
+        "circuitOutOfOrder": "Schritte in falscher Reihenfolge",
+        "incompleteCircuit": "Unvollständiger Ablauf",
+        "duplicate": "Wahrscheinliches Duplikat"
+      },
+      "anomalies": {
+        "title": "Auffälligkeiten",
+        "empty": "Keine Auffälligkeiten erkannt.",
+        "evidenceCount": "Belege: {{value}}"
+      },
+      "actions": {
+        "confirm": "Bestätigen",
+        "reject": "Ablehnen",
+        "correct": "Korrigieren",
+        "date": "Datum",
+        "amount": "Betrag",
+        "issuer": "Aussteller",
+        "reference": "Referenz",
+        "currency": "Währung",
+        "invalid": "Prüfe Datum, Betrag und Währung.",
+        "save": "Speichern",
+        "cancel": "Abbrechen"
+      }
     }
   },
   "face": {

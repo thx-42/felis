@@ -46,6 +46,8 @@ export const documentText = sqliteTable(
     libraryKey: text("library_key").notNull(),
     /** The file's path in the library, under `documents/`. */
     path: text("path").notNull(),
+    fingerprint: text("fingerprint"),
+    revision: integer("revision").notNull().default(0),
     status: text("status", { enum: ["pending", "read", "failed"] }).notNull(),
     text: text("text"),
     method: text("method", { enum: documentReadMethods }),
@@ -58,6 +60,7 @@ export const documentText = sqliteTable(
   },
   (t) => [
     primaryKey({ columns: [t.libraryKey, t.path] }),
+    index("document_fingerprint").on(t.libraryKey, t.fingerprint),
     index("document_text_status").on(t.status),
   ],
 );
@@ -99,6 +102,28 @@ export const documentRelation = sqliteTable(
     }),
   },
   (t) => [
+    foreignKey({
+      columns: [t.libraryKey, t.path],
+      foreignColumns: [documentText.libraryKey, documentText.path],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const dossierEvent = sqliteTable(
+  "dossier_event",
+  {
+    id: text("id").primaryKey(),
+    libraryKey: text("library_key").notNull(),
+    path: text("path").notNull(),
+    payload: text("payload", { mode: "json" }).notNull(),
+    confirmed: integer("confirmed", { mode: "boolean" }).notNull(),
+    decidedBy: text("decided_by"),
+    decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+    decision: text("decision", { enum: ["confirm", "reject", "correct"] }),
+    observedAt: integer("observed_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [
+    index("dossier_source").on(t.libraryKey, t.path),
     foreignKey({
       columns: [t.libraryKey, t.path],
       foreignColumns: [documentText.libraryKey, documentText.path],

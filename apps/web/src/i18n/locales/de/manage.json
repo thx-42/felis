@@ -41,7 +41,44 @@
       "confidenceInvalid": "Gib eine ganze Zahl von 1 bis 100 ein.",
       "reading_one": "Lesen · noch {{count}} Datei",
       "reading_many": "Lesen · noch {{count}} Dateien",
-      "reading_other": "Lesen · noch {{count}} Dateien"
+      "reading_other": "Lesen · noch {{count}} Dateien",
+      "intake": {
+        "label": "Bibliothekseingang",
+        "title": "Eingang",
+        "warning": "Neue importierte Elemente werden vom kostenpflichtigen Modell analysiert. Die entstehenden Ereignisse sind für den ganzen Workspace sichtbar.",
+        "save": "Eingang speichern",
+        "saved": "Eingang gespeichert",
+        "stats": {
+          "imported": "Importiert",
+          "pending": "Ausstehend",
+          "failed": "Fehlgeschlagen"
+        },
+        "scanner": "Ordner scannen",
+        "scannerHint": "Dateien in diesem Ordner werden gelesen und der Bibliothek hinzugefügt.",
+        "directory": "Überwachter Ordner",
+        "directoryHint": "Von felis auf dem Server festgelegter Ordner.",
+        "mail": "E-Mail",
+        "sensor": "E-Mail-Sensor",
+        "noSensor": "Kein Sensor",
+        "noSensorHint": "Verbinde einen Gmail- oder IMAP-Sensor unter Einstellungen › Sensoren, um E-Mails zu importieren.",
+        "mailMode": "E-Mail-Filter",
+        "mailModes": {
+          "off": "Aus",
+          "important": "Wichtig",
+          "all": "Alle"
+        },
+        "importantHint": "„Wichtig“ behält Nachrichten mit lesbarem Anhang oder einem Fachbegriff (Rechnung, Angebot, Vertrag, Frist, Zahlung…).",
+        "room": "Öffentlicher Raum",
+        "noRoom": "Kein Raum",
+        "roomHint": "Neue Nachrichten in diesem öffentlichen Raum werden als Quellen importiert.",
+        "paused": "Pausieren",
+        "pausedHint": "Die Sammlung stoppt, ohne etwas zu löschen; bereits importierte Elemente bleiben in der Bibliothek.",
+        "dailyLimit": "Quellen pro Tag",
+        "dailyLimitHint": "Höchstzahl der pro Tag importierten und analysierten Quellen (1 bis 500).",
+        "disconnectWarning": "Das Trennen einer Quelle entfernt die bereits von ihr importierten Belege.",
+        "invalidLimit": "Gib eine ganze Zahl von 1 bis 500 ein.",
+        "missingSensor": "Wähle einen E-Mail-Sensor, um E-Mails zu aktivieren."
+      }
     }
   },
   "members": {

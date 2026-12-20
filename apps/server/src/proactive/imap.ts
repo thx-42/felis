@@ -4,6 +4,7 @@ import { simpleParser } from "mailparser";
 import { AppError } from "../errors.ts";
 
 export type MailAttachment = {
+  read?: () => Promise<Uint8Array | undefined>;
   filename: string;
   contentType: string;
   size: number;
@@ -129,11 +130,17 @@ async function parseMail(uid: number, source: Buffer): Promise<Mail> {
     subject: parsed.subject ?? "",
     date: parsed.date ? parsed.date.toISOString() : null,
     text: (parsed.text ?? "").slice(0, maxTextLength),
-    attachments: parsed.attachments.map((attachment) => ({
-      filename: attachment.filename ?? "",
-      contentType: attachment.contentType,
-      size: attachment.size,
-    })),
+    attachments: parsed.attachments.map((attachment) =>
+      Object.defineProperty(
+        {
+          filename: attachment.filename ?? "",
+          contentType: attachment.contentType,
+          size: attachment.size,
+        },
+        "read",
+        { value: async () => attachment.content },
+      ),
+    ),
   };
 }
 

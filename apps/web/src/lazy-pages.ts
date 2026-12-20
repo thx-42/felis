@@ -9,7 +9,15 @@ export const workflowsSearchSchema = z.object({
 });
 export const librarySearchSchema = z.object({
   tab: z
-    .enum(["notes", "files", "links", "memory", "skills", "sessions"])
+    .enum([
+      "notes",
+      "files",
+      "links",
+      "dossiers",
+      "memory",
+      "skills",
+      "sessions",
+    ])
     .optional()
     .catch(undefined),
   note: z.string().optional().catch(undefined),

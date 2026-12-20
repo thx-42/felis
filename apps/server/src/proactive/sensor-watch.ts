@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { sensor } from "../db/schema.ts";
+import { ingestMail } from "../documents/intake.ts";
 import type { createVault } from "../vault/vault.ts";
 import { listEvents } from "./caldav.ts";
 import {
@@ -185,6 +186,7 @@ async function checkSensor(
     recordSensorFailure(deps, row, now, error, "sensor check failed");
     return;
   }
+  await ingestMail(deps, row, result.mails);
   const starts = deps.db.transaction(() => {
     const begun = beginRuns(deps, row, result.mails);
     deps.db

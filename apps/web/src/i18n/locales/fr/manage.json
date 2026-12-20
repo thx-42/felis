@@ -41,7 +41,44 @@
       "confidenceInvalid": "Choisis un nombre entier entre 1 et 100.",
       "reading_one": "Lecture · {{count}} fichier restant",
       "reading_many": "Lecture · {{count}} fichiers restants",
-      "reading_other": "Lecture · {{count}} fichiers restants"
+      "reading_other": "Lecture · {{count}} fichiers restants",
+      "intake": {
+        "label": "Entrées de la bibliothèque",
+        "title": "Entrées",
+        "warning": "Les nouveaux éléments importés seront analysés par le modèle payant. Les événements qui en sortent sont accessibles à tout l’espace de travail.",
+        "save": "Enregistrer les entrées",
+        "saved": "Entrées enregistrées",
+        "stats": {
+          "imported": "Importés",
+          "pending": "En attente",
+          "failed": "Échecs"
+        },
+        "scanner": "Scanner un dossier",
+        "scannerHint": "Les fichiers déposés dans ce dossier sont lus et rattachés à la bibliothèque.",
+        "directory": "Dossier surveillé",
+        "directoryHint": "Répertoire imposé par felis, sur le serveur.",
+        "mail": "Mail",
+        "sensor": "Capteur mail",
+        "noSensor": "Aucun capteur",
+        "noSensorHint": "Relie un capteur Gmail ou IMAP dans Paramètres › Capteurs pour importer des mails.",
+        "mailMode": "Filtre des mails",
+        "mailModes": {
+          "off": "Désactivé",
+          "important": "Important",
+          "all": "Tout"
+        },
+        "importantHint": "« Important » garde les messages avec une pièce jointe lisible ou un mot clé métier (facture, devis, contrat, échéance, paiement…).",
+        "room": "Salon public",
+        "noRoom": "Aucun salon",
+        "roomHint": "Les nouveaux messages de ce salon public sont importés comme sources.",
+        "paused": "Mettre en pause",
+        "pausedHint": "La collecte s’arrête sans rien supprimer ; les éléments déjà importés restent dans la bibliothèque.",
+        "dailyLimit": "Sources par jour",
+        "dailyLimitHint": "Nombre maximum de sources importées et analysées chaque jour (1 à 500).",
+        "disconnectWarning": "Déconnecter une source retire les preuves déjà importées par cette source.",
+        "invalidLimit": "Choisis un nombre entier entre 1 et 500.",
+        "missingSensor": "Choisis un capteur mail pour activer les mails."
+      }
     }
   },
   "members": {

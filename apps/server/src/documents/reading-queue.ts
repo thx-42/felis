@@ -1,11 +1,7 @@
+import { createHash } from "node:crypto";
 import type { DocumentProblem } from "@felis/shared";
-import {
-  type DocumentParty,
-  documentDataSchema,
-  documentPartySchema,
-} from "@felis/shared";
 import type { Logger } from "pino";
-import { z } from "zod";
+
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import {
@@ -24,48 +20,11 @@ import type { LibraryTarget } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
 import { finishBatch } from "./reading-findings.ts";
 import { type ReadingJob, readingLine } from "./reading-line.ts";
-import { relationSchema } from "./relations.ts";
 
-/** What the reading agent returns for a file: checked before writing the note. */
-export const documentReadingSchema = z.object({
-  /** A short readable title for the file's sheet (« Devis salle de bains »). */
-  title: z.string().min(1).max(120).nullable().default(null),
-  type: z.string().min(1).max(80),
-  date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable(),
-  summary: z.string().min(1).max(1000),
-  data: z.array(documentDataSchema).max(50),
-  relations: z.array(relationSchema).max(20).default([]),
-  parties: z.array(documentPartySchema).max(10),
-  followUp: z
-    .object({
-      title: z.string().min(1).max(200),
-      due: z.iso.date().nullable(),
-      dueConfidence: z.number().int().min(0).max(100),
-      replyTo: z.email().nullable(),
-      replyConfidence: z.number().int().min(0).max(100),
-      /** What the agent must ask before it can take it on; null when it can. */
-      question: z.string().min(1).max(300).nullable().default(null),
-    })
-    .nullable(),
-});
-export type DocumentReading = z.infer<typeof documentReadingSchema>;
+import { readParts } from "./reading-parts.ts";
+import type { ReadingAgent } from "./reading-types.ts";
 
-export type ReadingOutcome = {
-  reading: DocumentReading;
-  readerMemberId: string;
-};
-
-export type ReadingAgent = (input: {
-  db: Database;
-  dataDir: string;
-  target: LibraryTarget;
-  path: string;
-  name: string;
-  text: string;
-}) => Promise<ReadingOutcome | null>;
+export * from "./reading-types.ts";
 
 type ReadingLogger = Pick<Logger, "warn" | "error">;
 const silentLogger: ReadingLogger = {
@@ -119,14 +78,14 @@ export function idle(): Promise<void> {
   });
 }
 
-function runtimeFor(job: Job): Configured | undefined {
-  return configured !== undefined && configured.db === job.deps.db
+export function readingRuntime(db: Database): Configured | undefined {
+  return configured !== undefined && configured.db === db
     ? configured
     : undefined;
 }
 
 function loggerOf(job: Job): ReadingLogger {
-  return runtimeFor(job)?.logger ?? silentLogger;
+  return readingRuntime(job.deps.db)?.logger ?? silentLogger;
 }
 
 async function extractJob(file: DocumentFile): Promise<Extracted | null> {
@@ -143,22 +102,21 @@ async function readAgentNote(
   name: string,
   text: string,
 ): Promise<DocumentProblem | null> {
-  const runtime = runtimeFor(job);
+  const runtime = readingRuntime(job.deps.db);
   if (text.trim() === "") return "noText";
   if (!runtime) return "noReader";
   setDocumentStage(job.deps, job.target, job.path, "analysis");
   try {
-    const outcome = await runtime.reader({
+    const outcome = await readParts(runtime.reader, {
       db: job.deps.db,
       dataDir: job.deps.dataDir,
       target: job.target,
       path: job.path,
       name,
-      text: runtime.masker.mask(text).slice(0, 20_000),
+      text: runtime.masker.mask(text),
     });
     if (!outcome) return "noReader";
-    const parsed = documentReadingSchema.parse(outcome.reading);
-    const parties: DocumentParty[] = parsed.parties;
+    const parsed = outcome.reading;
     const document = await applyDocumentReading(
       job.deps,
       job.target,
@@ -169,7 +127,9 @@ async function readAgentNote(
         date: parsed.date,
         summary: parsed.summary.trim(),
         data: parsed.data,
-        parties,
+        parties: parsed.parties,
+        events: parsed.events,
+        text: runtime.masker.mask(text),
         relations: parsed.relations,
         followUp: parsed.followUp,
         readerMemberId: outcome.readerMemberId,
@@ -202,7 +162,8 @@ async function processJob(job: Job): Promise<void> {
     return;
   }
   // A restart during the agent's reading keeps the text: only that step runs.
-  const stored = storedExtraction(job.deps, job.target, job.path);
+  const fingerprint = createHash("sha256").update(file.bytes).digest("hex");
+  const stored = storedExtraction(job.deps, job.target, job.path, fingerprint);
   if (!stored) setDocumentStage(job.deps, job.target, job.path, "text");
   const extracted = stored ?? (await extractOrFail(job, file));
   if (!extracted) return;
@@ -213,6 +174,7 @@ async function processJob(job: Job): Promise<void> {
         job.target,
         job.path,
         extracted,
+        fingerprint,
       );
     } catch (error) {
       logger.error(
@@ -293,6 +255,12 @@ export function enqueueReading(
   path: string,
   addedBy?: string | null,
 ): void {
-  queue.push({ deps, target, path, addedBy });
+  const job = { deps, target, path, addedBy };
+  const next =
+    addedBy === undefined
+      ? -1
+      : queue.findIndex((item) => item.addedBy === undefined);
+  if (next < 0) queue.push(job);
+  else queue.splice(next, 0, job);
   ensureDrain();
 }

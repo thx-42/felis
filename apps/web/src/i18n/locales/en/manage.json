@@ -41,7 +41,44 @@
       "confidenceInvalid": "Enter a whole number from 1 to 100.",
       "reading_one": "Reading · {{count}} file left",
       "reading_many": "Reading · {{count}} files left",
-      "reading_other": "Reading · {{count}} files left"
+      "reading_other": "Reading · {{count}} files left",
+      "intake": {
+        "label": "Library intake",
+        "title": "Intake",
+        "warning": "New imported items will be analysed by the paid model. The resulting events are visible to the whole workspace.",
+        "save": "Save intake",
+        "saved": "Intake saved",
+        "stats": {
+          "imported": "Imported",
+          "pending": "Pending",
+          "failed": "Failed"
+        },
+        "scanner": "Scan a folder",
+        "scannerHint": "Files dropped into this folder are read and added to the library.",
+        "directory": "Watched folder",
+        "directoryHint": "Folder set by felis, on the server.",
+        "mail": "Mail",
+        "sensor": "Mail sensor",
+        "noSensor": "No sensor",
+        "noSensorHint": "Connect a Gmail or IMAP sensor in Settings › Sensors to import mail.",
+        "mailMode": "Mail filter",
+        "mailModes": {
+          "off": "Off",
+          "important": "Important",
+          "all": "All"
+        },
+        "importantHint": "“Important” keeps messages with a readable attachment or a business keyword (invoice, quote, contract, deadline, payment…).",
+        "room": "Public room",
+        "noRoom": "No room",
+        "roomHint": "New messages in this public room are imported as sources.",
+        "paused": "Pause",
+        "pausedHint": "Collection stops without deleting anything; already imported items stay in the library.",
+        "dailyLimit": "Sources per day",
+        "dailyLimitHint": "Maximum number of sources imported and analysed each day (1 to 500).",
+        "disconnectWarning": "Disconnecting a source removes the proofs it already imported.",
+        "invalidLimit": "Enter a whole number from 1 to 500.",
+        "missingSensor": "Choose a mail sensor to enable mail."
+      }
     }
   },
   "members": {

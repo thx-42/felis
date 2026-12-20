@@ -41,7 +41,44 @@
       "confidenceInvalid": "1から100までの整数を入力してください。",
       "reading_one": "読み取り中 · 残り{{count}}件",
       "reading_many": "読み取り中 · 残り{{count}}件",
-      "reading_other": "読み取り中 · 残り{{count}}件"
+      "reading_other": "読み取り中 · 残り{{count}}件",
+      "intake": {
+        "label": "ライブラリの取り込み",
+        "title": "取り込み",
+        "warning": "新しく取り込まれた項目は有料モデルで分析されます。生成された出来事はワークスペース全体に公開されます。",
+        "save": "取り込みを保存",
+        "saved": "取り込みを保存しました",
+        "stats": {
+          "imported": "取り込み済み",
+          "pending": "待機中",
+          "failed": "失敗"
+        },
+        "scanner": "フォルダをスキャン",
+        "scannerHint": "このフォルダに置かれたファイルは読み取られ、ライブラリに追加されます。",
+        "directory": "監視フォルダ",
+        "directoryHint": "felis がサーバー上に設定するフォルダです。",
+        "mail": "メール",
+        "sensor": "メールセンサー",
+        "noSensor": "センサーなし",
+        "noSensorHint": "メールを取り込むには、設定 › センサーで Gmail または IMAP センサーを接続してください。",
+        "mailMode": "メールのフィルター",
+        "mailModes": {
+          "off": "オフ",
+          "important": "重要",
+          "all": "すべて"
+        },
+        "importantHint": "「重要」は、読める添付ファイルまたは業務キーワード（請求書、見積書、契約、期限、支払い…）を含むメッセージを残します。",
+        "room": "公開ルーム",
+        "noRoom": "ルームなし",
+        "roomHint": "この公開ルームの新しいメッセージはソースとして取り込まれます。",
+        "paused": "一時停止",
+        "pausedHint": "収集を止めても何も削除されません。取り込み済みの項目はライブラリに残ります。",
+        "dailyLimit": "1日のソース数",
+        "dailyLimitHint": "1日に取り込んで分析するソースの最大数（1〜500）。",
+        "disconnectWarning": "ソースを切断すると、そのソースが取り込んだ証拠は削除されます。",
+        "invalidLimit": "1から500までの整数を入力してください。",
+        "missingSensor": "メールを有効にするにはメールセンサーを選んでください。"
+      }
     }
   },
   "members": {

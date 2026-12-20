@@ -1,0 +1,193 @@
+import { createHash } from "node:crypto";
+import { and, eq, gte, isNull, sql } from "drizzle-orm";
+import type { Logger } from "pino";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { intakeSource } from "../db/intake.ts";
+import { channel, documentText, message, thread } from "../db/schema.ts";
+import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
+import { publicRoom, settings } from "../library/intake-settings.ts";
+import type { Mail } from "../proactive/imap.ts";
+import { extractText, readableMediaType } from "./extract.ts";
+
+export function keepText(
+  db: Database,
+  id: string,
+  origin: string,
+  externalId: string,
+  label: string,
+  text: string,
+  fingerprint?: string,
+) {
+  if (!text.trim()) return;
+  const hash = fingerprint ?? createHash("sha256").update(text).digest("hex");
+  const path = `sources/${newId()}/${label.replaceAll(/[\\/\p{Cc}]/gu, "_").slice(0, 120)}`;
+  const createdAt = new Date();
+  db.transaction(() => {
+    const saved = db
+      .insert(intakeSource)
+      .values({
+        workspaceId: id,
+        origin,
+        externalId,
+        path,
+        label,
+        fingerprint: hash,
+        createdAt,
+      })
+      .onConflictDoNothing()
+      .run();
+    if (!saved.changes) return;
+    db.insert(documentText)
+      .values({
+        libraryKey: `feed:${id}`,
+        path,
+        status: "pending",
+        stage: "queued",
+        text,
+        fingerprint: hash,
+        addedAt: createdAt,
+      })
+      .run();
+  });
+}
+
+export function collectRoom(db: Database, id: string) {
+  const row = settings(db, id);
+  if (!row?.config.roomId || row.config.paused) return;
+  const room = row.config.roomId;
+  const rows = db
+    .select({
+      id: message.id,
+      body: message.bodyMd,
+      date: message.createdAt,
+      name: channel.name,
+    })
+    .from(message)
+    .innerJoin(thread, eq(thread.id, message.threadId))
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .where(
+      and(
+        eq(channel.workspaceId, id),
+        eq(channel.id, room),
+        publicRoom,
+        eq(thread.hidden, false),
+        eq(thread.temporary, false),
+        eq(message.hidden, false),
+        isNull(message.runId),
+        gte(message.createdAt, row.enabledAt),
+        sql`length(trim(${message.bodyMd}))>0 AND NOT EXISTS (SELECT 1 FROM intake_source s WHERE s.workspace_id=${id} AND s.origin=${`room:${room}`} AND s.external_id=${message.id})`,
+      ),
+    )
+    .orderBy(message.createdAt)
+    .limit(30)
+    .all();
+  for (const item of rows)
+    keepText(
+      db,
+      id,
+      `room:${room}`,
+      item.id,
+      item.name ?? room,
+      `${item.date.toISOString()}\n${item.body}`,
+    );
+}
+
+export async function collectMail(
+  db: Database,
+  id: string,
+  sensorId: string,
+  mails: Mail[],
+) {
+  const cfg = settings(db, id)?.config;
+  if (!cfg || cfg.sensorId !== sensorId || cfg.mail === "off" || cfg.paused)
+    return;
+  const origin = `mail:${sensorId}`;
+  for (const mail of mails) {
+    const parts = mail.attachments.filter(
+      (a) =>
+        a.size <= MAX_DOCUMENT_BYTES &&
+        readableMediaType(a.contentType, a.filename),
+    );
+    if (
+      cfg.mail === "important" &&
+      !parts.length &&
+      !/\b(invoice|facture|devis|contrat|échéance|paiement|acuerdo|rechnung|contract|payment)\b|請求|发票/iu.test(
+        mail.subject,
+      )
+    )
+      continue;
+    const body = [
+      mail.from,
+      mail.subject,
+      mail.date,
+      mail.text.split(/^>/m)[0],
+    ].join("\n");
+    const key =
+      mail.messageId ?? createHash("sha256").update(body).digest("hex");
+    keepText(db, id, origin, key, mail.subject, body);
+    for (const [index, part] of parts.entries()) {
+      const externalId = JSON.stringify([key, index]);
+      if (known(db, id, origin, externalId)) continue;
+      const bytes = await part.read?.();
+      if (!bytes || bytes.length > MAX_DOCUMENT_BYTES) continue;
+      const extracted = await extractText({
+        bytes,
+        mediaType: part.contentType,
+        name: part.filename,
+      });
+      const current = settings(db, id)?.config;
+      if (
+        !current ||
+        current.paused ||
+        current.sensorId !== sensorId ||
+        current.mail === "off"
+      )
+        return;
+      if (extracted)
+        keepText(
+          db,
+          id,
+          origin,
+          externalId,
+          part.filename,
+          extracted.text,
+          createHash("sha256").update(bytes).digest("hex"),
+        );
+    }
+  }
+}
+
+export async function ingestMail(
+  deps: { db: Database; logger: Pick<Logger, "warn"> },
+  row: { workspaceId: string; id: string },
+  mails: Mail[],
+) {
+  for (const mail of mails) {
+    try {
+      await collectMail(deps.db, row.workspaceId, row.id, [mail]);
+    } catch (error) {
+      deps.logger.warn(
+        {
+          sensorId: row.id,
+          error: error instanceof Error ? error.name : "unknown",
+        },
+        "mail intake failed",
+      );
+    }
+  }
+}
+
+function known(db: Database, id: string, origin: string, externalId: string) {
+  return !!db
+    .select({ path: intakeSource.path })
+    .from(intakeSource)
+    .where(
+      and(
+        eq(intakeSource.workspaceId, id),
+        eq(intakeSource.origin, origin),
+        eq(intakeSource.externalId, externalId),
+      ),
+    )
+    .get();
+}

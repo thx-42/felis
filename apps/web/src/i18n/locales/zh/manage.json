@@ -41,7 +41,44 @@
       "confidenceInvalid": "请输入 1 到 100 之间的整数。",
       "reading_one": "读取中 · 剩余 {{count}} 个文件",
       "reading_many": "读取中 · 剩余 {{count}} 个文件",
-      "reading_other": "读取中 · 剩余 {{count}} 个文件"
+      "reading_other": "读取中 · 剩余 {{count}} 个文件",
+      "intake": {
+        "label": "资料库接入",
+        "title": "接入",
+        "warning": "新导入的内容将由付费模型分析，产生的事件将对整个工作区可见。",
+        "save": "保存接入设置",
+        "saved": "接入设置已保存",
+        "stats": {
+          "imported": "已导入",
+          "pending": "待处理",
+          "failed": "失败"
+        },
+        "scanner": "扫描文件夹",
+        "scannerHint": "放入此文件夹的文件会被读取并加入资料库。",
+        "directory": "监视文件夹",
+        "directoryHint": "由 felis 在服务器上指定的文件夹。",
+        "mail": "邮件",
+        "sensor": "邮件传感器",
+        "noSensor": "无传感器",
+        "noSensorHint": "请在 设置 › 传感器 中连接 Gmail 或 IMAP 传感器以导入邮件。",
+        "mailMode": "邮件筛选",
+        "mailModes": {
+          "off": "关闭",
+          "important": "重要",
+          "all": "全部"
+        },
+        "importantHint": "“重要”会保留带可读附件或包含业务关键词（发票、报价、合同、期限、付款…）的邮件。",
+        "room": "公开频道",
+        "noRoom": "无频道",
+        "roomHint": "此公开频道中的新消息会作为来源导入。",
+        "paused": "暂停",
+        "pausedHint": "暂停采集不会删除任何内容；已导入的内容仍保留在资料库中。",
+        "dailyLimit": "每日来源数",
+        "dailyLimitHint": "每天导入并分析的最大来源数（1 到 500）。",
+        "disconnectWarning": "断开来源会移除该来源已导入的证据。",
+        "invalidLimit": "请输入 1 到 500 之间的整数。",
+        "missingSensor": "请选择邮件传感器以启用邮件。"
+      }
     }
   },
   "members": {

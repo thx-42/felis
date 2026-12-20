@@ -4845,3 +4845,22 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   indices et doit justifier ses rapprochements. La confiance est son estimation.
 - Les règles de rapprochement d’identité, les indices de foyer calculés sans modèle et les
   autorisations d’action restent indépendants de ce seuil.
+
+## D-317 — Dossiers, preuves et délais des factures fournisseurs
+
+- Une arrivée alimente SQLite. L’index inversé retrouve les pièces candidates sans rouvrir
+  toute la bibliothèque. Une lecture longue avance par blocs de 20 000 caractères avec 500
+  caractères communs. Une interruption conserve les blocs réussis tant que le texte reste
+  identique. Un nouveau dépôt passe avant les relectures en attente.
+- Le lecteur sans outils propose des événements. Le serveur vérifie la citation, le tiers,
+  la référence, la date et, pour les mouvements financiers, le montant et la devise. Le seuil
+  D-316 s’applique ensuite. La correction garde la preuve et l’auteur de la décision. Les
+  décisions survivent à la relecture de la même proposition.
+- Le dossier se calcule à la consultation par émetteur et référence, après filtrage des droits.
+  Les soldes en unités monétaires mineures restent séparés par devise. Les indicateurs partent
+  de la réception ou à défaut de la facture. Une date de coupure compare deux groupes sans
+  tronquer leur suivi. Une fin non observée ne permet pas de désigner un responsable.
+- Les sources sont volontaires et partagées dans l’espace. Le gestionnaire choisit un capteur
+  mail, un salon public et/ou le dossier scanner. La pause garde les données, la déconnexion
+  retire les contributions de la source. Un agent limité à ses propres pièces ne les reçoit
+  jamais. Le plafond quotidien compte les sources traitées en UTC, pas les appels du modèle.

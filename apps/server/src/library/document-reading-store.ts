@@ -4,6 +4,7 @@ import type {
   DocumentProblem,
   DocumentReadMethod,
   DocumentStage,
+  DossierEvent,
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
@@ -24,6 +25,7 @@ import {
   type StoredParty,
   storedDocumentOf,
 } from "./document-note.ts";
+import { recordEvents } from "./dossier-store.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
@@ -48,6 +50,8 @@ export type AppliedReading = {
   summary: string;
   data: DocumentData[];
   relations: Relation[];
+  events: DossierEvent[];
+  text: string;
   parties: DocumentParty[];
   followUp: ReadingFollowUp | null;
   readerMemberId: string;
@@ -63,6 +67,7 @@ export function completeDocumentExtraction(
   target: LibraryTarget,
   path: string,
   extracted: ExtractedDocument,
+  fingerprint: string,
 ): Promise<void> {
   const scope = libraryKey(target);
   return changingLibrary(deps.dataDir, target, async () => {
@@ -70,6 +75,7 @@ export function completeDocumentExtraction(
     deps.db
       .update(documentText)
       .set({
+        fingerprint,
         text: extracted.text,
         method: extracted.method,
         pages: extracted.pages,
@@ -97,6 +103,7 @@ export function storedExtraction(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
+  fingerprint: string,
 ): ExtractedDocument | null {
   const row = deps.db
     .select()
@@ -108,7 +115,12 @@ export function storedExtraction(
       ),
     )
     .get();
-  if (row?.text == null || row.method == null) return null;
+  if (
+    row?.text == null ||
+    row.method == null ||
+    row.fingerprint !== fingerprint
+  )
+    return null;
   return { text: row.text, method: row.method, pages: row.pages };
 }
 
@@ -238,6 +250,13 @@ export function applyDocumentReading(
     );
     const updated = storedDocumentOf(path, { ...content, header });
     indexDocument(deps.db, target, updated);
+    recordEvents(
+      deps.db,
+      libraryKey(target),
+      path,
+      reading.events,
+      reading.text,
+    );
     const addedBy = stored.addedBy;
     if (reading.followUp !== null && addedBy !== null) {
       recordFollowUpForReading(deps, target, path, {

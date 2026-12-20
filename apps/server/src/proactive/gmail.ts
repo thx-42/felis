@@ -216,7 +216,23 @@ async function readMails(
   const mails: Mail[] = [];
   for (const id of ids) {
     const message = await readMessage(fetcher, token, id);
-    if (message) mails.push(toMail(message));
+    if (message)
+      mails.push(
+        toMail(message, async (attachment) => {
+          const response = await send(
+            fetcher,
+            `${gmailApiUrl}/messages/${encodeURIComponent(id)}/attachments/${encodeURIComponent(attachment)}`,
+            token,
+          );
+          if (response.status === 404) return;
+          ensureOk(response);
+          const { data } = await readJson(
+            response,
+            z.object({ data: z.string().max(35_000_000) }),
+          );
+          return Buffer.from(data, "base64url");
+        }),
+      );
   }
   return mails;
 }

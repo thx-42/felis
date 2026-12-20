@@ -533,7 +533,8 @@
       "memory": "记忆",
       "skills": "技能",
       "sessions": "会话",
-      "vault": "保险库"
+      "vault": "保险库",
+      "dossiers": "案卷"
     },
     "files": {
       "add": "添加文件",
@@ -795,6 +796,86 @@
       "linkCount_one": "{{count}} 个关联",
       "linkCount_many": "{{count}} 个关联",
       "linkCount_other": "{{count}} 个关联"
+    },
+    "dossiers": {
+      "filterLabel": "筛选案卷",
+      "filterPlaceholder": "搜索开票方、编号、摘录…",
+      "shown": "共 {{total}} 个案卷，显示 {{shown}} 个",
+      "listLabel": "案卷列表",
+      "empty": "还没有案卷。已分析的文件及其事件会显示在这里。",
+      "noMatch": "没有案卷符合此筛选。",
+      "detailLabel": "案卷 {{issuer}} · {{reference}}",
+      "timeline": "时间线",
+      "noEvents": "没有事件。",
+      "confidence": "置信度 {{confidence}} %",
+      "confirmed": "已确认",
+      "unconfirmed": "待核对",
+      "openSource": "打开 {{name}}",
+      "importedSource": "导入来源 · {{name}}",
+      "kinds": {
+        "quote": "报价单",
+        "contract": "合同",
+        "amendment": "补充协议",
+        "invoice": "发票",
+        "credit": "贷项单",
+        "payment": "付款",
+        "received": "已收到",
+        "complete": "案卷完整",
+        "requested": "已申请审批",
+        "approved": "已获批准",
+        "rework": "退回",
+        "delivery": "交付"
+      },
+      "balances": {
+        "title": "余额",
+        "invoiced": "已开票",
+        "credited": "已抵扣",
+        "paid": "已付款",
+        "balance": "应付余额"
+      },
+      "metrics": {
+        "title": "月度指标",
+        "empty": "该期间没有开票周期。",
+        "month": "月份",
+        "count": "周期",
+        "open": "进行中",
+        "missing": "不完整",
+        "median": "中位数",
+        "p90": "第90百分位"
+      },
+      "daysUnit": "天",
+      "anomalyKinds": {
+        "missingCurrency": "金额缺少币种",
+        "amountOverflow": "总额超出精确计算范围",
+        "missingAmount": "缺少金额",
+        "mixedCurrencies": "币种混杂",
+        "negativeBalance": "负余额",
+        "creditExceedsInvoiced": "贷项超过已开票金额",
+        "futureDate": "未来日期",
+        "missingReceipt": "缺少接收证明",
+        "paymentBeforeInvoice": "付款早于开票",
+        "circuitOutOfOrder": "步骤顺序错误",
+        "incompleteCircuit": "流程不完整",
+        "duplicate": "疑似重复"
+      },
+      "anomalies": {
+        "title": "异常",
+        "empty": "未检测到异常。",
+        "evidenceCount": "证据：{{value}}"
+      },
+      "actions": {
+        "confirm": "确认",
+        "reject": "拒绝",
+        "correct": "更正",
+        "date": "日期",
+        "amount": "金额",
+        "issuer": "签发方",
+        "reference": "参考编号",
+        "currency": "币种",
+        "invalid": "请检查日期、金额和币种。",
+        "save": "保存",
+        "cancel": "取消"
+      }
     }
   },
   "face": {
