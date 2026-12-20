@@ -1,6 +1,7 @@
 import { mkdir, rename } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { changingLibrary } from "./library-lock.ts";
+import { assertNotDocuments } from "./note-errors.ts";
 import {
   type LibraryTarget,
   libraryRoot,
@@ -18,6 +19,7 @@ export function trashNote(
   path: string,
   now = new Date(),
 ): Promise<void> {
+  assertNotDocuments(path);
   return changingLibrary(dataDir, target, async () => {
     // Fails first if the note is missing or leads outside the library.
     await readNoteContent(dataDir, target, path);

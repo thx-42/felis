@@ -1,0 +1,97 @@
+import { and, asc, eq, isNull } from "drizzle-orm";
+import type { Logger } from "pino";
+import type { Database } from "../db/database.ts";
+import { agent, member } from "../db/schema.ts";
+import { translate } from "../i18n/i18n.ts";
+import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { ensureDocumentTables } from "../library/document-index.ts";
+import type { LibraryTarget } from "../library/note-file.ts";
+import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
+import {
+  configureReading,
+  documentReadingSchema,
+  type ReadingAgent,
+  resumePendingReadings,
+} from "./reading-queue.ts";
+
+type Seat = { memberId: string; workspaceId: string };
+
+/** A personal agent reads its own library; a workspace, its oldest own agent. */
+function readerSeat(db: Database, target: LibraryTarget): Seat | null {
+  const scope =
+    typeof target === "string"
+      ? ({ kind: "workspace", id: target } as const)
+      : target;
+  if (scope.kind === "agent") {
+    const row = db
+      .select({ memberId: member.id, workspaceId: agent.workspaceId })
+      .from(member)
+      .innerJoin(agent, eq(agent.id, member.agentId))
+      .where(
+        and(
+          eq(member.agentId, scope.id),
+          eq(member.workspaceId, agent.workspaceId),
+          isNull(agent.retiredAt),
+        ),
+      )
+      .get();
+    return row ?? null;
+  }
+  const row = db
+    .select({ memberId: member.id, workspaceId: member.workspaceId })
+    .from(member)
+    .innerJoin(agent, eq(agent.id, member.agentId))
+    .where(
+      and(
+        eq(member.workspaceId, scope.id),
+        eq(agent.workspaceId, scope.id),
+        isNull(agent.retiredAt),
+      ),
+    )
+    .orderBy(asc(agent.id))
+    .get();
+  return row ?? null;
+}
+
+/** Asks an agent's model, without tools, to describe a file from its text. */
+export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
+  return async (input) => {
+    const seat = readerSeat(deps.db, input.target);
+    if (seat === null) return null;
+    const locale = workspaceLocale(deps.db, seat.workspaceId);
+    const raw = await askWithoutTools(deps, {
+      workspaceId: seat.workspaceId,
+      agentMemberId: seat.memberId,
+      instructions: translate(locale, "library:model.instructions"),
+      message: translate(locale, "library:model.message", {
+        name: input.name,
+        text: input.text.slice(0, 20_000),
+      }),
+      schema: documentReadingSchema,
+      locale,
+      signal: AbortSignal.timeout(120_000),
+    });
+    const parsed = documentReadingSchema.parse(raw);
+    return {
+      ...parsed,
+      type: parsed.type.trim(),
+      summary: parsed.summary.trim(),
+    };
+  };
+}
+
+/** At server startup: create the file index, register the reader, resume pending files. */
+export function startDocumentReading(
+  deps: ToollessDeps & {
+    dataDir: string;
+    logger?: Pick<Logger, "warn" | "error"> | undefined;
+  },
+): void {
+  ensureDocumentTables(deps.db);
+  configureReading(deps.db, createReadingAgent(deps), deps.logger);
+  void resumePendingReadings({ db: deps.db, dataDir: deps.dataDir }).catch(
+    (error: unknown) => {
+      deps.logger?.error({ err: error }, "document reading resume failed");
+    },
+  );
+}

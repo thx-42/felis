@@ -10,6 +10,7 @@ import fr_common from "./locales/fr/common.json" with { type: "json" };
 import fr_computers from "./locales/fr/computers.json" with { type: "json" };
 import fr_gateway from "./locales/fr/gateway.json" with { type: "json" };
 import fr_goals from "./locales/fr/goals.json" with { type: "json" };
+import fr_library from "./locales/fr/library.json" with { type: "json" };
 import fr_machines from "./locales/fr/machines.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
 import fr_projects from "./locales/fr/projects.json" with { type: "json" };
@@ -45,6 +46,7 @@ const fr = {
   computers: fr_computers,
   gateway: fr_gateway,
   goals: fr_goals,
+  library: fr_library,
   machines: fr_machines,
   mcp: fr_mcp,
   projects: fr_projects,

@@ -300,7 +300,7 @@ export { readMarker } from "./read-schema.ts";
 export * from "./room-schema.ts";
 export * from "./safe-schema.ts";
 export * from "./skill-schema.ts";
-export { upload } from "./upload-schema.ts";
+export { documentText, upload } from "./upload-schema.ts";
 export * from "./vault-schema.ts";
 export * from "./web-search-schema.ts";
 export * from "./workflow-schema.ts";

@@ -527,10 +527,48 @@
     "tabsLabel": "ライブラリの内容",
     "tabs": {
       "notes": "ノート",
+      "files": "ファイル",
       "memory": "メモリ",
       "skills": "スキル",
       "sessions": "セッション",
       "vault": "保管庫"
+    },
+    "files": {
+      "add": "ファイルを追加",
+      "adding": "追加中…",
+      "addNoteLabel": "このファイルにメモを追加",
+      "addNotePlaceholder": "メモを追加…",
+      "addNoteSubmit": "追加",
+      "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
+      "failed": "このファイルを読み取れませんでした。",
+      "foundIn": "{{where}}で見つかりました：",
+      "noResults": "「{{query}}」について書かれたファイルはありません。",
+      "notesHint": "エージェントはこのファイルを見つけるたびにこれらのメモを読み直し、何か学んだことがあればメモを追加します。",
+      "pending": "読み取り中…",
+      "places": {
+        "name": "ファイル名",
+        "data": "データ",
+        "notes": "メモ",
+        "text": "本文"
+      },
+      "preview": "{{name}}のプレビュー",
+      "read": {
+        "docx": "文書のテキスト",
+        "ocr": "文字認識で読み取り",
+        "pdfText_one": "PDFのテキスト · {{count}} ページ",
+        "pdfText_many": "PDFのテキスト · {{count}} ページ",
+        "pdfText_other": "PDFのテキスト · {{count}} ページ",
+        "plain": "テキスト"
+      },
+      "relevant": "エージェントが拾ったこと",
+      "searchLabel": "ファイルを検索",
+      "searchPlaceholder": "内容やメモを検索…",
+      "tabs": {
+        "notes": "メモ · {{count}}",
+        "summary": "要約",
+        "text": "読み取ったテキスト"
+      },
+      "tabsLabel": "ファイル情報"
     },
     "skills": {
       "listLabel": "スキル一覧",

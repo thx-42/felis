@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "documentUnreadable": "无法读取此文件：它可能已损坏或受保护。请尝试将其重新导出为 PDF。",
+    "documentTooLarge": "文件超过 {{limit}} MB。请选择更小的文件。",
+    "documentInvalidPath": "文件路径“{{path}}”无效。请使用“documents/”下的路径，例如“documents/invoice.pdf”。",
+    "documentInvalidName": "文件名“{{name}}”无效。请重命名后重新发送。",
+    "documentNotFound": "在 library 中找不到文件“{{path}}”。请检查路径或重新发送。",
+    "documentOutsideLibrary": "路径“{{path}}”超出了 library。请使用“documents/”下的路径。",
+    "documentNoteInvalid": "文件“{{path}}”的笔记无效。请填写作者并写 1 到 4000 个字符。",
+    "documentReadFailed": "无法读取文件“{{path}}”。请检查文件是否存在以及 Felis 是否有读取权限。",
+    "documentWriteFailed": "无法保存文件“{{path}}”。请检查文件夹的写权限和可用磁盘空间。"
+  },
+  "model": {
+    "instructions": "你正在读取添加到工作区 library 的文件。请只根据它的文本描述：用一两个词说明类型（发票、合同、通知、信件等）；如果出现文件本身的日期，用 YYYY-MM-DD 格式（否则为 null）；最多两句话的摘要；以及值得记住的重要信息（金额、日期、到期日、保修、编号等）及其在文件中的位置。不要编造：文本中没有的信息不要添加。",
+    "message": "文件“{{name}}”：\n\n{{text}}"
+  }
+}

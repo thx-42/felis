@@ -173,7 +173,26 @@
       "backlinks": "链接到这里的笔记：{{back}}",
       "written": "笔记已写入：{{path}}",
       "deleted": "笔记已移至回收站：{{path}}",
-      "privateHere": "笔记库属于某个工作区：无法从你的私人对话中访问。"
+      "privateHere": "笔记库属于某个工作区：无法从你的私人对话中访问。",
+      "where": {
+        "name": "名称",
+        "data": "数据",
+        "notes": "笔记",
+        "text": "文本"
+      },
+      "document": {
+        "heading": "文件：{{path}}",
+        "pending": "该文件尚未读取。",
+        "failed": "无法读取该文件。",
+        "summary": "摘要：{{summary}}",
+        "data": "记下的数据：\n{{data}}",
+        "dataItem": "- {{key}}：{{value}}（{{where}}）",
+        "notes": "笔记：\n{{notes}}",
+        "noteItem": "- {{by}}（{{at}}）：{{body}}",
+        "text": "文本，第 {{page}} 块，共 {{total}} 块：\n{{text}}",
+        "noText": "该文件没有读取到文本。",
+        "noted": "已向文件添加笔记：{{path}}"
+      }
     },
     "board": {
       "invalid": "调用被拒绝。请修正后再次调用该工具：\n{{issues}}",
@@ -409,7 +428,7 @@
     "memoryDays": "用于 temporary：多少天后过期。",
     "memoryPinned": "始终加载此记忆。",
     "memoryPlatformOnly": "仅在当前平台生效的规则或偏好（例如 Discord 或 Telegram 上的格式要求）设为 true；通用事实设为 false 或省略。",
-    "searchLibrary": "搜索 library，即工作区的第二大脑（互链的 Markdown 笔记）。查询为空时：列出所有笔记。",
+    "searchLibrary": "搜索 library，即工作区的第二大脑（互链的 Markdown 笔记和已添加的文件）。查询为空时：列出所有笔记和所有文件。",
     "libraryQuery": "要搜索的词；留空则列出全部。",
     "readNote": "读取一条笔记及其反向链接。",
     "writeNote": "在 library 中写入笔记：长篇、结构化的知识（表格、文件、日志）。用 [[Title]] 链接笔记。该调用会显示在对话中。",
@@ -479,7 +498,12 @@
     "proposeIdleReviewMode": "目标模式：active、discreet 或 off。",
     "listRecentSessions": "列出你最近的对话及其摘要和未完成事项。",
     "readThread": "读取你有权访问的对话线程中的最新消息。",
-    "resumeThread": "直接恢复一个待处理的线程以自主继续任务（仅主动模式）。"
+    "resumeThread": "直接恢复一个待处理的线程以自主继续任务（仅主动模式）。",
+    "readDocument": "读取 library 中的文件：其摘要、记下的数据、笔记和文本，每 8,000 个字符为一块。",
+    "documentPath": "library 文件的路径，例如“documents/invoice.pdf”，由 search_library 给出。",
+    "documentPage": "要读取的文本块编号，从 1 开始（每块 8,000 个字符）。",
+    "documentNote": "给 library 的文件添加一条署名的笔记。把你学到的与该文件相关的任何事实连同出处记下来，以便再次找到并记住。该调用会显示在对话中。",
+    "documentNoteBody": "要添加到文件的笔记，写几句话即可。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",

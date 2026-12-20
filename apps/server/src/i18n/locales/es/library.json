@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "documentUnreadable": "No se ha podido leer este archivo: puede estar dañado o protegido. Intenta exportarlo de nuevo como PDF.",
+    "documentTooLarge": "El archivo supera los {{limit}} MB. Elige un archivo más pequeño.",
+    "documentInvalidPath": "La ruta de archivo «{{path}}» no es válida. Usa una ruta dentro de «documents/», por ejemplo «documents/factura.pdf».",
+    "documentInvalidName": "El nombre de archivo «{{name}}» no es válido. Cámbialo y vuelve a enviarlo.",
+    "documentNotFound": "No se encontró el archivo «{{path}}» en la biblioteca. Comprueba su ruta o vuelve a enviarlo.",
+    "documentOutsideLibrary": "La ruta «{{path}}» sale de la biblioteca. Usa una ruta dentro de «documents/».",
+    "documentNoteInvalid": "La nota del archivo «{{path}}» no es válida. Escribe de 1 a 4000 caracteres con un autor.",
+    "documentReadFailed": "No se ha podido leer el archivo «{{path}}». Comprueba que existe y que Felis tiene permiso de lectura.",
+    "documentWriteFailed": "No se ha podido guardar el archivo «{{path}}». Comprueba los permisos de escritura de la carpeta y el espacio libre en disco."
+  },
+  "model": {
+    "instructions": "Estás leyendo un archivo añadido a la biblioteca del espacio de trabajo. Descríbelo solo a partir de su texto: su tipo en una o dos palabras (factura, contrato, aviso, carta…), su propia fecha con formato AAAA-MM-DD si aparece (si no, null), un resumen de dos frases como máximo y los datos importantes que conviene recordar (importe, fecha, vencimiento, garantía, número…) con el lugar donde aparecen en el archivo. No inventes nada: si un dato no está en el texto, no lo incluyas.",
+    "message": "Archivo «{{name}}»:\n\n{{text}}"
+  }
+}

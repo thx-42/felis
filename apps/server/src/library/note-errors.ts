@@ -12,7 +12,8 @@ export type NoteErrorKey =
   | "noteTooLarge"
   | "noteOutsideLibrary"
   | "noteListFailed"
-  | "noteDeleteFailed";
+  | "noteDeleteFailed"
+  | "noteInDocuments";
 
 export function invalid(
   key: NoteErrorKey,
@@ -45,4 +46,14 @@ export function exists(path: string, cause?: unknown): AppError {
 
 export function isNotFound(error: unknown): boolean {
   return error instanceof Error && "code" in error && error.code === "ENOENT";
+}
+
+/**
+ * `documents/` holds the library's files and their companion notes (D-300):
+ * a note written, moved or deleted there would break a file.
+ */
+export function assertNotDocuments(path: string): void {
+  if (path === "documents" || path.startsWith("documents/")) {
+    throw invalid("noteInDocuments", { path });
+  }
 }

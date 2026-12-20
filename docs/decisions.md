@@ -4481,3 +4481,30 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   propriétaire) ne la refuse pas, le run continue d'attendre. Un « Demander » sur une délégation
   vaut refus (elle ne peut pas démarrer après coup). Élargir `manage` (création d'un rôle comprise)
   demande le droit workspace.
+
+## D-300 — Fichiers lus, notés et retrouvés (2026-12-20, tranche 32, PR 9)
+
+- **Lecture du texte** : `unpdf` 3.1.0 (MIT, pdf.js sans navigateur), `mammoth` 1.13.1 (BSD-2,
+  `.docx`), `tesseract.js` 7.0.0 (Apache-2.0) avec `@tesseract.js-data/fra` et `eng` : la
+  reconnaissance de texte marche hors ligne, aucune image ne sort de la machine. Poids ajouté à
+  l'image `felis` : environ 75 Mo (cœur WebAssembly de Tesseract 43 Mo, langues 20 Mo, le reste
+  quelques Mo) ; l'image reste sous l'objectif de 300 Mo à surveiller.
+- **Rangement** : `documents/<nom>` + note compagnon `documents/<nom>.md` (en-tête `file`,
+  `media_type`, `type`, `date`, `source`, `summary`, `data`, `read` ; corps : les notes signées).
+  L'onglet Notes ignore `documents/`. Texte lu dans `document_text` (migration `0103`).
+- **File de lecture** : un fichier à la fois dans tout le serveur, reprise des fichiers en attente
+  au démarrage. Puis une **lecture par l'agent** sans outil (`askWithoutTools`, texte tronqué à
+  20 000 caractères) : un appel court au fournisseur du workspace par fichier ajouté. Agent
+  lecteur : l'agent personnel pour sa bibliothèque, sinon le plus ancien agent actif du workspace.
+- **Index** : tables `document_fts` et `document_meta` créées au démarrage (comme `library_fts`),
+  nettoyées par déclencheurs. Priorité nom > données > notes > texte, puis BM25.
+- **Fichier brut** : affiché dans la page seulement pour les images (sans SVG), les PDF et le
+  texte ; un texte est toujours servi en `text/plain` et tout sauf le PDF porte
+  `Content-Security-Policy: sandbox` : un HTML envoyé ne s'exécute jamais sous l'origine de felis.
+- Outils `document_read` (`library.read`) et `document_note` (`library.write`, au journal).
+- Après revue Codex : `documents/` est réservé (écrire, renommer, supprimer une note y est refusé ;
+  une note qui s'y trouvait avant cette version n'apparaît plus dans l'onglet Notes) ; aucun octet
+  n'est écrit à travers un lien symbolique sortant ; un fichier reste « en lecture » jusqu'à la fin
+  de la lecture par l'agent, et un redémarrage ne relance que cette étape ; une note ne peut pas
+  imiter l'en-tête d'une autre ; fichiers bruts en `no-store` ; un fichier dont la note a disparu
+  sort de l'index.

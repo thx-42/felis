@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "documentUnreadable": "This file could not be read: it may be damaged or protected. Try exporting it again as a PDF.",
+    "documentTooLarge": "The file is larger than {{limit}} MB. Choose a smaller file.",
+    "documentInvalidPath": "The file path “{{path}}” is invalid. Use a path under “documents/”, for example “documents/invoice.pdf”.",
+    "documentInvalidName": "The file name “{{name}}” is invalid. Rename it and send it again.",
+    "documentNotFound": "The file “{{path}}” was not found in the library. Check its path or send it again.",
+    "documentOutsideLibrary": "The path “{{path}}” leaves the library. Use a path under “documents/”.",
+    "documentNoteInvalid": "The note on file “{{path}}” is invalid. Write 1 to 4,000 characters with an author.",
+    "documentReadFailed": "The file “{{path}}” could not be read. Check that it exists and that Felis has read permission.",
+    "documentWriteFailed": "The file “{{path}}” could not be saved. Check the folder's write permission and free disk space."
+  },
+  "model": {
+    "instructions": "You are reading a file added to the workspace library. Describe it only from its text: its type in one or two words (invoice, contract, notice, letter…), its own date as YYYY-MM-DD if it appears (otherwise null), a summary of at most two sentences, and the important facts to keep (amount, date, due date, warranty, number…) with where they appear in the file. Do not invent anything: if a fact is not in the text, leave it out.",
+    "message": "File “{{name}}”:\n\n{{text}}"
+  }
+}

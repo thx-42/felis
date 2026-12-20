@@ -1,0 +1,68 @@
+import { join } from "node:path";
+import { simulateReadableStream } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
+
+export const fixtures = join(import.meta.dirname, "../documents/testing");
+
+export const usage = {
+  inputTokens: {
+    total: 12,
+    noCache: 12,
+    cacheRead: undefined,
+    cacheWrite: undefined,
+  },
+  outputTokens: { total: 3, text: 3, reasoning: undefined },
+};
+
+export type Reading = {
+  type: string;
+  date: string | null;
+  summary: string;
+  data: { key: string; value: string; where: string }[];
+};
+
+/** The model both chats (Moka's introduction) and reads library files. */
+export function readingModel(reply: Reading) {
+  return new MockLanguageModelV4({
+    doGenerate: async () => ({
+      content: [{ type: "text", text: JSON.stringify(reply) }],
+      finishReason: { unified: "stop", raw: "stop" },
+      usage,
+      warnings: [],
+    }),
+    doStream: async () => ({
+      stream: simulateReadableStream({
+        chunks: [
+          { type: "text-start" as const, id: "t" },
+          { type: "text-delta" as const, id: "t", delta: "Salut." },
+          { type: "text-end" as const, id: "t" },
+          {
+            type: "finish" as const,
+            finishReason: { unified: "stop" as const, raw: "stop" },
+            usage,
+          },
+        ],
+        initialDelayInMs: null,
+        chunkDelayInMs: null,
+      }),
+    }),
+  });
+}
+
+type BrowserLike = {
+  get(path: string, init?: RequestInit): Promise<Response>;
+};
+
+export function upload(
+  browser: BrowserLike,
+  base: string,
+  fileName: string,
+  type: string,
+  bytes: Uint8Array,
+): Promise<Response> {
+  const form = new FormData();
+  form.append("file", new File([new Uint8Array(bytes)], fileName, { type }));
+  return browser.get(`${base}/documents`, { method: "POST", body: form });
+}
+
+export const pathQuery = (path: string) => `path=${encodeURIComponent(path)}`;

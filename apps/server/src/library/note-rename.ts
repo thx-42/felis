@@ -1,5 +1,6 @@
 import { lstat } from "node:fs/promises";
 import { changingLibrary } from "./library-lock.ts";
+import { assertNotDocuments } from "./note-errors.ts";
 import {
   deleteNoteFile,
   exists,
@@ -66,6 +67,8 @@ export function renameNote(
   from: string,
   to: string,
 ): Promise<void> {
+  assertNotDocuments(from);
+  assertNotDocuments(to);
   return changingLibrary(dataDir, target, () =>
     rename(dataDir, target, from, to),
   );

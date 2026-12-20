@@ -6,17 +6,20 @@ import { cn } from "../lib/cn.ts";
 import { MemoryTab } from "../memory/memory-tab.tsx";
 import { SessionsTab } from "../sessions/sessions-tab.tsx";
 import { SpaceIcon } from "../workflows/space-icon.tsx";
+import { FilesTab } from "./files-tab.tsx";
 import { HeaderSlotProvider } from "./library-header.tsx";
 import { NotesTab } from "./notes-tab.tsx";
 import { SkillsTab } from "./skills-tab.tsx";
 
-const tabs = ["notes", "memory", "skills", "sessions"] as const;
+const tabs = ["notes", "files", "memory", "skills", "sessions"] as const;
 export type LibraryTab = (typeof tabs)[number];
 
-/** `tab`: notes, memory, skills or sessions; `note`/`skill`: what is open. */
+/** `tab`: notes, files, memory, skills or sessions; `note`/`file`/`skill`: what is open. */
 export const librarySearchSchema = z.object({
   tab: z.enum(tabs).optional().catch(undefined),
   note: z.string().optional().catch(undefined),
+  /** The open file of the Files tab. */
+  file: z.string().optional().catch(undefined),
   /** Which personal agent's library or memory is open in one's own space. */
   agent: z.string().optional().catch(undefined),
   skill: z.string().optional().catch(undefined),
@@ -52,6 +55,7 @@ export function LibraryPage({
   workspaceId,
   tab,
   note,
+  file,
   agent,
   skill,
   q,
@@ -59,6 +63,7 @@ export function LibraryPage({
   workspaceId: string;
   tab: LibraryTab;
   note: string | undefined;
+  file?: string | undefined;
   agent?: string | undefined;
   skill: string | undefined;
   q?: string | undefined;
@@ -102,6 +107,8 @@ export function LibraryPage({
           <MemoryTab workspaceId={workspaceId} />
         ) : tab === "skills" ? (
           <SkillsTab workspaceId={workspaceId} skill={skill} />
+        ) : tab === "files" ? (
+          <FilesTab workspaceId={workspaceId} file={file} />
         ) : (
           <NotesTab workspaceId={workspaceId} note={note} agent={agent} />
         )}

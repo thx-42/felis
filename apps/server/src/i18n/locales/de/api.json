@@ -90,7 +90,9 @@
     "claimTooManyTries": "Zu viele Versuche. Warte zehn Minuten und fordere dann einen neuen Code an, indem du dem Agenten „mein Konto“ schreibst.",
     "claimExpired": "Dieser Code ist abgelaufen. Schreib dem Agenten erneut „mein Konto“, um einen neuen zu bekommen.",
     "claimUnknown": "Dieser Code passt zu niemandem. Prüfe die sechs Ziffern oder fordere einen neuen an, indem du dem Agenten „mein Konto“ schreibst.",
-    "claimAlreadyMember": "Dein Konto ist bereits in diesem Workspace und kann daher nicht auch diese Person werden. Bitte einen Admin, eines der beiden zu entfernen."
+    "claimAlreadyMember": "Dein Konto ist bereits in diesem Workspace und kann daher nicht auch diese Person werden. Bitte einen Admin, eines der beiden zu entfernen.",
+    "documentPath": "Ungültiger Dateipfad. Beispiel: „documents/rechnung.pdf“.",
+    "documentMissingFile": "Wähle eine Datei zum Hinzufügen."
   },
   "board": {
     "defaultName": "Allgemein",

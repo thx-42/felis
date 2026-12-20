@@ -527,10 +527,48 @@
     "tabsLabel": "库内容",
     "tabs": {
       "notes": "笔记",
+      "files": "文件",
       "memory": "记忆",
       "skills": "技能",
       "sessions": "会话",
       "vault": "保险库"
+    },
+    "files": {
+      "add": "添加文件",
+      "adding": "添加中…",
+      "addNoteLabel": "为此文件添加备注",
+      "addNotePlaceholder": "添加备注…",
+      "addNoteSubmit": "添加",
+      "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
+      "failed": "无法读取此文件。",
+      "foundIn": "在{{where}}中找到：",
+      "noResults": "没有文件提到「{{query}}」。",
+      "notesHint": "智能体每次找到这个文件时都会重读这些备注，并在了解到相关内容时添加备注。",
+      "pending": "正在读取…",
+      "places": {
+        "name": "文件名",
+        "data": "数据",
+        "notes": "备注",
+        "text": "文本"
+      },
+      "preview": "{{name}} 的预览",
+      "read": {
+        "docx": "文档文本",
+        "ocr": "通过文字识别读取",
+        "pdfText_one": "PDF 文本 · {{count}} 页",
+        "pdfText_many": "PDF 文本 · {{count}} 页",
+        "pdfText_other": "PDF 文本 · {{count}} 页",
+        "plain": "文本"
+      },
+      "relevant": "智能体注意到的事项",
+      "searchLabel": "搜索文件",
+      "searchPlaceholder": "搜索内容、备注…",
+      "tabs": {
+        "notes": "备注 · {{count}}",
+        "summary": "摘要",
+        "text": "读取的文本"
+      },
+      "tabsLabel": "文件信息"
     },
     "skills": {
       "listLabel": "技能列表",

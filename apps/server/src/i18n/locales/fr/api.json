@@ -90,7 +90,9 @@
     "claimTooManyTries": "Trop d’essais. Attends dix minutes, puis demande un nouveau code en écrivant « mon compte » à l’agent.",
     "claimExpired": "Ce code a expiré. Écris de nouveau « mon compte » à l’agent pour en recevoir un autre.",
     "claimUnknown": "Ce code ne correspond à personne. Vérifie les six chiffres ou demande-en un nouveau en écrivant « mon compte » à l’agent.",
-    "claimAlreadyMember": "Ton compte fait déjà partie de ce workspace : il ne peut pas aussi devenir cette personne. Demande à un admin de retirer l’un des deux."
+    "claimAlreadyMember": "Ton compte fait déjà partie de ce workspace : il ne peut pas aussi devenir cette personne. Demande à un admin de retirer l’un des deux.",
+    "documentPath": "Chemin de fichier invalide. Exemple : « documents/facture.pdf ».",
+    "documentMissingFile": "Choisis un fichier à ajouter."
   },
   "board": {
     "defaultName": "Général",

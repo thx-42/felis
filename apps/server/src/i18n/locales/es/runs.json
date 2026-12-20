@@ -173,7 +173,26 @@
       "backlinks": "Notas que enlazan aquí: {{back}}",
       "written": "Nota escrita: {{path}}",
       "deleted": "Nota movida a la papelera: {{path}}",
-      "privateHere": "La biblioteca pertenece a un espacio de trabajo: no es accesible desde tu conversación privada."
+      "privateHere": "La biblioteca pertenece a un espacio de trabajo: no es accesible desde tu conversación privada.",
+      "where": {
+        "name": "nombre",
+        "data": "datos",
+        "notes": "nota",
+        "text": "texto"
+      },
+      "document": {
+        "heading": "Archivo: {{path}}",
+        "pending": "El archivo aún no se ha leído.",
+        "failed": "No se ha podido leer el archivo.",
+        "summary": "Resumen: {{summary}}",
+        "data": "Datos anotados:\n{{data}}",
+        "dataItem": "- {{key}}: {{value}} ({{where}})",
+        "notes": "Notas:\n{{notes}}",
+        "noteItem": "- {{by}} ({{at}}): {{body}}",
+        "text": "Texto, bloque {{page}} de {{total}}:\n{{text}}",
+        "noText": "No se ha leído texto de este archivo.",
+        "noted": "Nota añadida al archivo: {{path}}"
+      }
     },
     "board": {
       "invalid": "Llamada rechazada. Corrige lo siguiente y vuelve a llamar a la herramienta:\n{{issues}}",
@@ -409,7 +428,7 @@
     "memoryDays": "Para temporary: en cuántos días caduca.",
     "memoryPinned": "Carga siempre esta memoria.",
     "memoryPlatformOnly": "Verdadero si esta regla o preferencia solo se aplica en la plataforma actual (p. ej. formato en Discord o Telegram). Falso u omitido para hechos generales.",
-    "searchLibrary": "Busca en la biblioteca, el segundo cerebro del espacio de trabajo (notas Markdown enlazadas). Consulta vacía: lista todas las notas.",
+    "searchLibrary": "Busca en la biblioteca, el segundo cerebro del espacio de trabajo (notas Markdown enlazadas y archivos añadidos). Consulta vacía: lista todas las notas y todos los archivos.",
     "libraryQuery": "Palabras que buscar; vacío para listarlo todo.",
     "readNote": "Lee una nota y sus enlaces entrantes.",
     "writeNote": "Escribe una nota en la biblioteca: conocimiento largo y estructurado (fichas, archivos, diario). Enlaza notas con [[Title]]. La llamada aparece en la conversación.",
@@ -480,7 +499,12 @@
     "proposeIdleReviewMode": "Modo deseado: active, discreet u off.",
     "listRecentSessions": "Lista tus conversaciones recientes con su resumen y puntos pendientes.",
     "readThread": "Lee los últimos mensajes de un hilo al que tienes acceso.",
-    "resumeThread": "Retoma directamente un hilo pendiente para continuar de forma autónoma (solo en modo activo)."
+    "resumeThread": "Retoma directamente un hilo pendiente para continuar de forma autónoma (solo en modo activo).",
+    "readDocument": "Lee un archivo de la biblioteca: su resumen, los datos anotados, sus notas y su texto, en bloques de 8000 caracteres.",
+    "documentPath": "Ruta de un archivo de la biblioteca, por ejemplo «documents/factura.pdf», dada por search_library.",
+    "documentPage": "Bloque de texto que leer, desde 1 (8000 caracteres por bloque).",
+    "documentNote": "Añade una nota firmada a un archivo de la biblioteca. Anota todo dato aprendido que se relacione con el archivo, con su fuente, para encontrarlo de nuevo y no olvidarlo. La llamada aparece en la conversación.",
+    "documentNoteBody": "La nota que añadir al archivo, en unas pocas frases."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

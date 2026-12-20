@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "documentUnreadable": "Ce fichier n’a pas pu être lu : il est peut-être abîmé ou protégé. Essaie de l’exporter à nouveau en PDF.",
+    "documentTooLarge": "Le fichier dépasse {{limit}} Mo. Choisis un fichier plus petit.",
+    "documentInvalidPath": "Le chemin de fichier « {{path}} » est invalide. Utilise un chemin sous « documents/ », par exemple « documents/facture.pdf ».",
+    "documentInvalidName": "Le nom de fichier « {{name}} » est invalide. Renomme-le puis renvoie-le.",
+    "documentNotFound": "Le fichier « {{path}} » est introuvable dans la bibliothèque. Vérifie son chemin ou envoie-le de nouveau.",
+    "documentOutsideLibrary": "Le chemin « {{path}} » sort de la bibliothèque. Utilise un chemin sous « documents/ ».",
+    "documentNoteInvalid": "La note du fichier « {{path}} » est invalide. Écris de 1 à 4 000 caractères avec un auteur.",
+    "documentReadFailed": "Impossible de lire le fichier « {{path}} ». Vérifie qu’il existe et que Felis a les droits de lecture.",
+    "documentWriteFailed": "Impossible d’enregistrer le fichier « {{path}} ». Vérifie les droits d’écriture du dossier et l’espace disque disponible."
+  },
+  "model": {
+    "instructions": "Tu lis un fichier ajouté à la bibliothèque du workspace. Décris-le uniquement à partir de son texte : son type en un ou deux mots (facture, contrat, avis, courrier…), sa date propre au format AAAA-MM-JJ si elle apparaît (sinon null), un résumé de deux phrases au plus, et les données importantes à retenir (montant, date, échéance, garantie, numéro…) avec l’endroit où elles se trouvent dans le fichier. N’invente rien : si une information n’est pas dans le texte, ne l’ajoute pas.",
+    "message": "Fichier « {{name}} » :\n\n{{text}}"
+  }
+}

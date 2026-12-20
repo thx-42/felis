@@ -527,10 +527,48 @@
     "tabsLabel": "Contenido de la biblioteca",
     "tabs": {
       "notes": "Notas",
+      "files": "Archivos",
       "memory": "Memoria",
       "skills": "Habilidades",
       "sessions": "Sesiones",
       "vault": "Bóveda"
+    },
+    "files": {
+      "add": "Añadir archivos",
+      "adding": "Añadiendo…",
+      "addNoteLabel": "Añadir una nota sobre este archivo",
+      "addNotePlaceholder": "Añadir una nota…",
+      "addNoteSubmit": "Añadir",
+      "empty": "Aún no hay archivos. Añade un PDF, una foto o un documento: el agente lo lee y lo vuelve a encontrar por su contenido.",
+      "failed": "No se ha podido leer este archivo.",
+      "foundIn": "Encontrado en {{where}}:",
+      "noResults": "Ningún archivo habla de «{{query}}».",
+      "notesHint": "El agente relee estas notas cada vez que vuelve a encontrar este archivo, y añade otras cuando aprende algo sobre él.",
+      "pending": "Leyendo…",
+      "places": {
+        "name": "el nombre",
+        "data": "los datos",
+        "notes": "una nota",
+        "text": "el texto"
+      },
+      "preview": "Vista previa de {{name}}",
+      "read": {
+        "docx": "Texto del documento",
+        "ocr": "Leído por reconocimiento de texto",
+        "pdfText_one": "Texto del PDF · {{count}} página",
+        "pdfText_many": "Texto del PDF · {{count}} páginas",
+        "pdfText_other": "Texto del PDF · {{count}} páginas",
+        "plain": "Texto"
+      },
+      "relevant": "Lo que el agente ha destacado",
+      "searchLabel": "Buscar en los archivos",
+      "searchPlaceholder": "Buscar en el contenido, las notas…",
+      "tabs": {
+        "notes": "Notas · {{count}}",
+        "summary": "Resumen",
+        "text": "Texto leído"
+      },
+      "tabsLabel": "Información del archivo"
     },
     "skills": {
       "listLabel": "Lista de habilidades",
