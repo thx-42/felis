@@ -4735,3 +4735,13 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - Le navigateur charge **d3-force** (ISC, types via `@types/d3-force`) uniquement
   à l’ouverture du graphe. Le calcul des positions reste local, les points sont des
   boutons accessibles au clavier, les arêtes sont tracées en SVG.
+
+## D-310 — Lire les tableurs, présentations, courriels et pages HTML (tranche 32)
+
+- **officeparser** (MIT, types inclus) extrait les feuilles XLSX, ODS et CSV en
+  séparant les cellules par des tabulations et les rangées par des sauts de ligne.
+  Le même module lit le texte ODT, PPTX et HTML sans exécuter le contenu.
+- **mailparser** (MIT, déjà utilisé pour IMAP) décode les messages EML. On indexe
+  les en-têtes principaux, le corps texte et les noms des pièces jointes.
+  Le lecteur importe chaque module à la demande. Les méthodes de lecture utilisent
+  la colonne texte existante.

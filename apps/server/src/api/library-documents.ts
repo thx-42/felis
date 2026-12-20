@@ -12,6 +12,7 @@ import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { discoveries } from "../library/discoveries.ts";
 import { documentPathSchema } from "../library/document-files.ts";
 import { setDocumentPeople } from "../library/document-people.ts";
 import { retryReading } from "../library/document-progress.ts";
@@ -239,11 +240,10 @@ function mountDocuments(
   resolve: ResolveAccess,
   masker: Masker,
 ) {
-  const route = new Hono<SessionEnv>()
+  return new Hono<SessionEnv>()
     .route("/", mountDocumentReads(db, dataDir, prefix, resolve))
     .route("/", mountDocumentPeople(db, dataDir, prefix, resolve, masker))
     .route("/", mountDocumentWrites(db, dataDir, prefix, resolve));
-  return route;
 }
 
 export function libraryDocumentRoutes(
@@ -251,43 +251,40 @@ export function libraryDocumentRoutes(
   dataDir: string,
   masker: Masker,
 ) {
+  const workspace = workspaceTarget(db);
+  const personal = personalAgentTarget(db);
+  const prefix = "/workspaces/:ws/library";
+  const agentPrefix = "/agents/:id/library";
   return new Hono<SessionEnv>()
-    .on(
-      ["GET", "POST"],
-      "/workspaces/:ws/library/knowledge",
-      async (context) => {
-        const { workspaceId, viewer } = workspaceTarget(db)(context);
-        const path =
-          context.req.query("path") === undefined ? undefined : pathOf(context);
-        return context.json(
-          await knowledge(
-            { db, dataDir },
-            workspaceId,
-            viewer,
-            path,
-            context.req.method === "POST",
-          ),
-        );
-      },
-    )
-    .route(
-      "/",
-      mountDocuments(
-        db,
-        dataDir,
-        "/workspaces/:ws/library",
-        workspaceTarget(db),
-        masker,
-      ),
-    )
-    .route(
-      "/",
-      mountDocuments(
-        db,
-        dataDir,
-        "/agents/:id/library",
-        personalAgentTarget(db),
-        masker,
-      ),
-    );
+    .get(`${prefix}/discoveries`, async (context) => {
+      const access = workspace(context);
+      return context.json(await discoveries({ db, dataDir }, access));
+    })
+    .post(`${prefix}/documents/retry-all`, async (context) => {
+      const { workspaceId, viewer } = workspace(context);
+      const deps = { db, dataDir };
+      const docs = await listDocuments(deps, workspaceId, { viewer });
+      let count = 0;
+      for (const doc of docs) {
+        if (retryReading(deps, workspaceId, doc.path, true)) count++;
+      }
+      return context.json({ count }, 202);
+    })
+    .on(["GET", "POST"], `${prefix}/knowledge`, async (context) => {
+      const { workspaceId, viewer, memberId } = workspace(context);
+      const path =
+        context.req.query("path") === undefined ? undefined : pathOf(context);
+      return context.json(
+        await knowledge(
+          { db, dataDir },
+          workspaceId,
+          viewer,
+          memberId,
+          path,
+          context.req.method === "POST",
+        ),
+      );
+    })
+    .route("/", mountDocuments(db, dataDir, prefix, workspace, masker))
+    .route("/", mountDocuments(db, dataDir, agentPrefix, personal, masker));
 }

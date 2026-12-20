@@ -631,6 +631,11 @@
         "method": {
           "pdfText": "PDF のテキスト",
           "ocr": "文字認識（スキャンや写真）",
+          "spreadsheet": "表計算シートの内容",
+          "email": "メールの内容",
+          "html": "HTML のテキスト",
+          "odt": "OpenDocument のテキスト",
+          "pptx": "プレゼンテーションのテキスト",
           "docx": "Word 文書のテキスト",
           "plain": "ファイルのテキスト"
         },

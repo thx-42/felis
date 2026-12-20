@@ -1,4 +1,8 @@
-import { documentProblems, documentStages } from "@felis/shared";
+import {
+  documentProblems,
+  documentReadMethods,
+  documentStages,
+} from "@felis/shared";
 import {
   foreignKey,
   index,
@@ -44,7 +48,7 @@ export const documentText = sqliteTable(
     path: text("path").notNull(),
     status: text("status", { enum: ["pending", "read", "failed"] }).notNull(),
     text: text("text"),
-    method: text("method", { enum: ["pdf-text", "ocr", "docx", "plain"] }),
+    method: text("method", { enum: documentReadMethods }),
     pages: integer("pages").notNull().default(0),
     /** Where its reading is (D-305). */
     stage: text("stage", { enum: documentStages }).notNull().default("queued"),

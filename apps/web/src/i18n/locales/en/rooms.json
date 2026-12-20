@@ -631,6 +631,11 @@
         "method": {
           "pdfText": "the PDF’s text",
           "ocr": "text recognition (scan or photo)",
+          "spreadsheet": "the spreadsheet cells",
+          "email": "the email",
+          "html": "the HTML text",
+          "odt": "the OpenDocument text",
+          "pptx": "the presentation text",
           "docx": "the Word document’s text",
           "plain": "the file’s text"
         },

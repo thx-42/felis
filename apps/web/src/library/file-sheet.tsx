@@ -27,6 +27,11 @@ const readKeys = {
   "pdf-text": "library.files.sheet.method.pdfText",
   ocr: "library.files.sheet.method.ocr",
   docx: "library.files.sheet.method.docx",
+  spreadsheet: "library.files.sheet.method.spreadsheet",
+  email: "library.files.sheet.method.email",
+  html: "library.files.sheet.method.html",
+  odt: "library.files.sheet.method.odt",
+  pptx: "library.files.sheet.method.pptx",
   plain: "library.files.sheet.method.plain",
 } as const;
 

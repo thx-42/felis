@@ -633,6 +633,11 @@
         "method": {
           "pdfText": "el texto del PDF",
           "ocr": "reconocimiento de texto (escaneo o foto)",
+          "spreadsheet": "las celdas de la hoja de cálculo",
+          "email": "el correo electrónico",
+          "html": "el texto HTML",
+          "odt": "el texto de OpenDocument",
+          "pptx": "el texto de la presentación",
           "docx": "el texto del documento Word",
           "plain": "el texto del archivo"
         },

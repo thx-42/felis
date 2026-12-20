@@ -1,7 +1,14 @@
 import { knowledgeSchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { expect, test } from "vitest";
-import { cardFact, documentEntities, personQuestion } from "../db/schema.ts";
+import {
+  cardFact,
+  documentEntities,
+  documentText,
+  personQuestion,
+} from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
+import { send } from "./people-testing.ts";
 import {
   allCards,
   invoice,
@@ -19,10 +26,14 @@ function reader({
   return async (name: string, file: string, relations: unknown[] = []) => {
     const reply = {
       ...invoice([
-        party(name, "person", [
-          { key: "Adresse", value: address, where: "p. 1" },
-        ]),
+        {
+          ...party(name, "person", [
+            { key: "Adresse", value: address, where: "p. 1" },
+          ]),
+          role: "Client",
+        },
       ]),
+      data: [{ key: "Amount", value: "42 EUR", where: "p. 1" }],
       relations,
     };
     setReply(reply);
@@ -33,7 +44,7 @@ function reader({
   };
 }
 test("the Martin household is linked, kinship is asked and private cards stay hidden", async () => {
-  const scene = await readerScene("Léo Martin");
+  const scene = await readerScene("Zora Martin");
   const { server, base, leaBrowser, leaMemberId, prompt, cardsBase } = scene;
   const read = reader(scene);
   try {
@@ -51,15 +62,13 @@ test("the Martin household is linked, kinship is asked and private cards stay hi
     ]);
     expect(prompt()).toContain("M. MARTIN Paul");
     expect(prompt()).toContain(leo.id);
+    const selfId = await memberAddress(scene);
     const url = `${base}/knowledge`;
     const graph = knowledgeSchema.parse(
       await (await leaBrowser.get(url)).json(),
     );
-    expect(
-      graph.edges.some(
-        (e) => e.kind === "household" && (e.from === leo.id || e.to === leo.id),
-      ),
-    ).toBe(true);
+
+    checkGraph(graph, selfId);
     checkProposals(server, leo.id, leaMemberId);
     const before = prompt();
     server.db.delete(documentEntities).run();
@@ -141,4 +150,81 @@ async function retry(
       .all()
       .some((f) => f.key.includes("Foyer")),
   ).toBe(false);
+}
+
+function checkGraph(
+  graph: ReturnType<typeof knowledgeSchema.parse>,
+  id: string,
+) {
+  expect(graph.nodes.find((node) => node.self)?.id).toBe(id);
+  expect(graph.nodes.some((node) => node.id.startsWith("money:"))).toBe(false);
+  expect(graph.edges).toContainEqual(
+    expect.objectContaining({
+      kind: "party",
+      label: "Client",
+      confirmed: true,
+    }),
+  );
+  expect(graph.edges).toContainEqual(
+    expect.objectContaining({ kind: "relation", confirmed: false }),
+  );
+  const people = new Set(
+    graph.nodes.filter((node) => node.kind === "person").map((node) => node.id),
+  );
+  expect(
+    graph.edges.some(
+      (edge) =>
+        edge.kind === "household" &&
+        !edge.confirmed &&
+        people.has(edge.from) &&
+        people.has(edge.to),
+    ),
+  ).toBe(true);
+}
+
+test("queues the whole library for another reading", async () => {
+  const { server, base, upload, setReply, prompt } = await readerScene();
+  try {
+    await upload(server.browser, "one.txt", "First");
+    await upload(server.browser, "two.txt", "Second");
+    await upload(server.browser, "busy.txt", "Busy");
+    await idle();
+    server.db
+      .update(documentText)
+      .set({ stage: "analysis", status: "pending" })
+      .where(eq(documentText.path, "documents/busy.txt"))
+      .run();
+    server.db
+      .update(documentText)
+      .set({ stage: "failed", status: "failed", text: null })
+      .where(eq(documentText.path, "documents/two.txt"))
+      .run();
+    setReply(invoice([]));
+    const response = await server.browser.get(`${base}/documents/retry-all`, {
+      method: "POST",
+    });
+    expect(response.status).toBe(202);
+    expect(await response.json()).toEqual({ count: 2 });
+    await idle();
+    expect(prompt()).toContain("First");
+    expect(prompt()).toContain("Second");
+  } finally {
+    await idle();
+    await server.cleanup();
+  }
+});
+
+async function memberAddress({ server, cardsBase, leaMemberId }: ReaderScene) {
+  const self = (await allCards(server, cardsBase)).find(
+    (c) => c.memberId === leaMemberId,
+  );
+  if (!self) throw Error("missing member");
+  const response = await send(
+    server.browser,
+    `${cardsBase}/${self.id}/facts`,
+    "POST",
+    { key: "Address", value: address, source: "Member", confidence: 95 },
+  );
+  expect(response.status).toBe(200);
+  return self.id;
 }

@@ -4,7 +4,12 @@ import { cardFact, documentRelation } from "../db/schema.ts";
 
 import type { CardViewer } from "../people/card-access.ts";
 import { indexDocument } from "./document-index.ts";
-import { type DocumentDeps, listStoredDocuments } from "./document-people.ts";
+import {
+  type DocumentDeps,
+  documentPeopleOf,
+  listStoredDocuments,
+} from "./document-people.ts";
+import { partiesOf } from "./document-view.ts";
 import { type Indexed, indexedCards, indexedFiles } from "./knowledge-index.ts";
 import { changingLibrary } from "./library-lock.ts";
 
@@ -35,6 +40,7 @@ function connect(
   const first = mentions[0];
   if (!first || mentions.length < 2) return;
   const { kind, label } = first.item;
+  if (["money", "date", "name", "company"].includes(kind)) return;
   graph.nodes.push({ id, kind: "value", label });
   const center = path ? mentions.find((m) => m.node.id === path) : undefined;
   if (path && !center) return;
@@ -43,6 +49,8 @@ function connect(
       from: node.id,
       to: id,
       kind,
+      label: null,
+      confirmed: true,
       evidence: item.label,
       sources: [item.source],
       confidence: 100,
@@ -56,21 +64,29 @@ function connect(
         from: other.node.id,
         to: node.id,
         kind: household ? "household" : kind,
+        label: null,
+        confirmed: !household,
         evidence: label,
         sources: [other.item.source, item.source],
-        confidence: household
-          ? 85
-          : kind === "name" || kind === "company"
-            ? 70
-            : 100,
+        confidence: household ? 85 : 100,
       });
     }
   }
 }
 
-function graphOf(nodes: Indexed[], edges: Knowledge["edges"], path?: string) {
+function graphOf(
+  nodes: Indexed[],
+  edges: Knowledge["edges"],
+  memberId: string,
+  path?: string,
+) {
   const graph: Knowledge = {
-    nodes: nodes.map(({ id, label, kind }) => ({ id, label, kind })),
+    nodes: nodes.map((node) => ({
+      id: node.id,
+      label: node.label,
+      kind: node.kind,
+      ...(node.memberId === memberId ? { self: true as const } : {}),
+    })),
     edges,
   };
   const groups = new Map<string, Mention[]>();
@@ -95,6 +111,7 @@ export function knowledge(
   deps: DocumentDeps,
   workspace: string,
   viewer: CardViewer,
+  memberId: string,
   path: string | undefined,
   rebuild: boolean,
 ) {
@@ -112,12 +129,15 @@ export function knowledge(
         indexDocument(deps.db, workspace, doc);
         changed = true;
       }
-      for (const id of doc.people)
-        if (visible.has(id))
+      const people = documentPeopleOf(deps.db, workspace, doc.people, viewer);
+      for (const { cardId: id, role } of partiesOf(doc, people))
+        if (id && visible.has(id))
           edges.push({
             from: doc.path,
             to: id,
             kind: "party",
+            label: role,
+            confirmed: true,
             evidence: doc.name,
             sources: [doc.path],
             confidence: 100,
@@ -131,7 +151,7 @@ export function knowledge(
         kind: "file",
         values: current.get(doc.path) ?? [],
       });
-    const graph = graphOf(nodes, edges, path);
+    const graph = graphOf(nodes, edges, memberId, path);
     if (path) {
       graph.edges = graph.edges.filter((e) => e.from === path || e.to === path);
       const ids = new Set(graph.edges.flatMap((e) => [e.from, e.to]));
@@ -160,6 +180,8 @@ function relationEdges(
         from: source,
         to: fact.cardId,
         kind: "relation",
+        label: null,
+        confirmed: fact.confirmed,
         evidence: `${fact.key} — ${fact.value}`,
         sources: [source, fact.id],
         confidence: fact.confidence,

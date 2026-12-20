@@ -631,6 +631,11 @@
         "method": {
           "pdfText": "PDF 文本",
           "ocr": "文字识别（扫描件或照片）",
+          "spreadsheet": "电子表格内容",
+          "email": "电子邮件内容",
+          "html": "HTML 文本",
+          "odt": "OpenDocument 文本",
+          "pptx": "演示文稿文本",
           "docx": "Word 文档文本",
           "plain": "文件文本"
         },

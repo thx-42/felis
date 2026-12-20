@@ -31,7 +31,8 @@ export function retryReading(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
-): void {
+  skipBusy = false,
+): boolean {
   const scope = libraryKey(target);
   const where = and(
     eq(documentText.libraryKey, scope),
@@ -48,6 +49,7 @@ export function retryReading(
     row.stage !== "textOnly" &&
     row.stage !== "done"
   ) {
+    if (skipBusy) return false;
     throw new AppError("INVALID_REQUEST", "library:errors.documentBusy", {
       params: { path },
     });
@@ -58,4 +60,5 @@ export function retryReading(
     .where(where)
     .run();
   enqueueReading(deps, target, path);
+  return true;
 }

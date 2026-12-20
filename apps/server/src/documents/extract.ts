@@ -1,3 +1,4 @@
+import type { DocumentReadMethod } from "@felis/shared";
 import mammoth from "mammoth";
 import {
   extractImages,
@@ -8,13 +9,13 @@ import type { PDFDocumentProxy } from "unpdf/pdfjs";
 import { AppError } from "../errors.ts";
 import { recognize } from "./ocr.ts";
 
-export type ReadMethod = "pdf-text" | "ocr" | "docx" | "plain";
+export type ReadMethod = DocumentReadMethod;
 export type Extracted = { text: string; method: ReadMethod; pages: number };
 
 const DOCX_MEDIA_TYPE =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const IMAGE_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const PLAIN_EXTENSIONS = [".md", ".txt", ".csv"];
+const PLAIN_EXTENSIONS = [".md", ".txt"];
 const MIN_PAGE_TEXT_CHARS = 20;
 
 function normalizeMediaType(mediaType: string): string {
@@ -33,6 +34,62 @@ function isPlain(mediaType: string, lowerName: string): boolean {
   );
 }
 
+const formats = {
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ods: "application/vnd.oasis.opendocument.spreadsheet",
+  csv: "text/csv",
+  odt: "application/vnd.oasis.opendocument.text",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  html: "text/html",
+  eml: "message/rfc822",
+} as const;
+type Format = keyof typeof formats;
+function formatOf(type: string, name: string) {
+  if (name.endsWith(".htm") || type === "application/xhtml+xml") return "html";
+  return (Object.keys(formats) as Format[]).find(
+    (key) => formats[key] === type || name.endsWith(`.${key}`),
+  );
+}
+
+async function extractFormat(
+  bytes: Uint8Array,
+  fileType: Format,
+): Promise<Extracted> {
+  const buffer = Buffer.from(bytes);
+  if (fileType === "eml") {
+    const { simpleParser } = await import("mailparser");
+    const mail = await simpleParser(buffer);
+    const to = [mail.to]
+      .flat()
+      .map((address) => address?.text)
+      .join(", ");
+    const text = [
+      `From: ${mail.from?.text ?? ""}`,
+      `To: ${to}`,
+      `Date: ${mail.date?.toISOString() ?? ""}`,
+      `Subject: ${mail.subject ?? ""}`,
+      "",
+      mail.text,
+      ...mail.attachments.map((item) => item.filename),
+    ].join("\n");
+    return { text, method: "email", pages: 1 };
+  }
+  const { parseOffice } = await import("officeparser");
+  const doc = await parseOffice(buffer, { fileType });
+  const method =
+    fileType === "xlsx" || fileType === "ods" || fileType === "csv"
+      ? "spreadsheet"
+      : fileType;
+  return {
+    text: (await doc.to("text")).value,
+    method,
+    pages:
+      method === "spreadsheet" || method === "pptx"
+        ? Math.max(1, doc.content.length)
+        : 1,
+  };
+}
+
 export function readableMediaType(mediaType: string, name: string): boolean {
   const type = normalizeMediaType(mediaType);
   const lowerName = name.toLowerCase();
@@ -40,6 +97,7 @@ export function readableMediaType(mediaType: string, name: string): boolean {
     type === "application/pdf" ||
     IMAGE_MEDIA_TYPES.has(type) ||
     isDocx(type, lowerName) ||
+    !!formatOf(type, lowerName) ||
     isPlain(type, lowerName)
   );
 }
@@ -139,6 +197,8 @@ export async function extractText(input: {
   if (isDocx(type, lowerName)) {
     return unreadable(extractDocx(input.bytes));
   }
+  const format = formatOf(type, lowerName);
+  if (format) return unreadable(extractFormat(input.bytes, format));
   if (isPlain(type, lowerName)) {
     const text = new TextDecoder("utf-8").decode(input.bytes);
     return { text, method: "plain", pages: 1 };

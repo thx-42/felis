@@ -10,7 +10,7 @@ import { isPeopleAdmin } from "./card-access.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
 
-const factPayloadSchema = z.object({
+export const factPayloadSchema = z.object({
   key: z.string().min(1).max(100),
   value: z.string().min(1).max(2_000),
   source: z.string().min(1).max(300),

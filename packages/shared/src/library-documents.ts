@@ -9,6 +9,11 @@ export const documentReadMethods = [
   "pdf-text",
   "ocr",
   "docx",
+  "spreadsheet",
+  "email",
+  "html",
+  "odt",
+  "pptx",
   "plain",
 ] as const;
 export const documentReadMethodSchema = z.enum(documentReadMethods);
