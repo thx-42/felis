@@ -20,9 +20,9 @@ Phrase à donner au nouveau fil : « Reprends le chantier <nom> de `docs/chantie
 | # | Chantier | Plan | Dépend de | État |
 |---|---|---|---|---|
 | A | Gateway (tranche 28), PR #52 | `docs/tranches/32/00-gateway-pr52.md` | — | Fusionnée dans `dev` le 2026-12-19 (882d4bcb) ; reste le ménage (base de test, projet Photon) |
-| B | Installation pnpm hors ligne | `docs/tranches/32/00-pnpm-allow-builds.md` | — | PR #94 vers `dev`, en attente de l’accord de Teo |
-| 1 | Membres sans compte, liaison par code, création de compte plus tard | `docs/tranches/32/01-membres.md` | A | À faire |
-| 2 | Journal des actions des agents | `docs/tranches/32/02-journal.md` | — | Fait (D-295), PR `feat/agent-activity-log` vers `dev`, à essayer par Teo |
+| B | Installation pnpm hors ligne | `docs/tranches/32/00-pnpm-allow-builds.md` | — | Fusionnée dans `dev` (#94, 572e1639) |
+| 1 | Membres sans compte, liaison par code, création de compte plus tard | `docs/tranches/32/01-membres.md` | A | Fait (D-296), PR `feat/people-members` vers `dev`, à essayer par Teo |
+| 2 | Journal des actions des agents | `docs/tranches/32/02-journal.md` | — | Fusionnée dans `dev` (#95, d78cb7bc), D-295 |
 | 3 | Permissions « pour eux » par rôle | `docs/tranches/32/03-permissions.md` | 1 | À faire |
 | 4 | Accords routés, premier qui répond ou commun accord | `docs/tranches/32/04-accords.md` | 1, 3 | À faire |
 | 5 | Fiches de personnes | `docs/tranches/32/05-fiches.md` | 1, 2 | À faire |
