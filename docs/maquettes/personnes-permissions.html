@@ -253,11 +253,11 @@ const EX = {
       member: { n: "Famille", g: "#4ade80" }, reader: { n: "Lecture seule", g: "#fbbf24" },
     },
     members: [
-      { id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi", role: "own", apps: ["App felis", "Telegram"], acc: true },
-      { id: "lea", name: "Léa Martin", ini: "L", col: "#b3527a", rel: "Ta compagne", role: "admin", apps: ["Telegram"], acc: false },
-      { id: "jules", name: "Jules Badou", ini: "J", col: "#3e8f6e", rel: "Ton fils", role: "member", apps: ["WhatsApp"], acc: false },
-      { id: "josette", name: "Josette Badou", ini: "J", col: "#8a6d3b", rel: "Ta grand-mère", role: "reader", apps: ["iMessage"], acc: false },
-      { id: "paul", name: "Paul Girard", ini: "P", col: "#5a6b8c", rel: "Locataire du studio", role: "reader", apps: ["WhatsApp"], acc: false },
+      { circle: "family", id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi", role: "own", apps: ["App felis", "Telegram"], acc: true },
+      { circle: "family", id: "lea", name: "Léa Martin", ini: "L", col: "#b3527a", rel: "Ta compagne", role: "admin", apps: ["Telegram"], acc: false },
+      { circle: "family", id: "jules", name: "Jules Badou", ini: "J", col: "#3e8f6e", rel: "Ton fils", role: "member", apps: ["WhatsApp"], acc: false },
+      { circle: "family", id: "josette", name: "Josette Badou", ini: "J", col: "#8a6d3b", rel: "Ta grand-mère", role: "reader", apps: ["iMessage"], acc: false },
+      { circle: "rent", id: "paul", name: "Paul Girard", ini: "P", col: "#5a6b8c", rel: "Locataire du studio", role: "reader", apps: ["WhatsApp"], acc: false },
     ],
     approval: { from: "Jules", ask: "envoyer <em>Attestation de stage</em> à son lycée, secretariat@lycee-jean-moulin.fr", why: "Dans le rôle Famille, un document envoyé hors de la maison demande un accord. Léa a reçu la même question sur Telegram." },
     match: { doc: "Facture EDF décembre", raw: "BABOU Teo", target: "toi", line: "Titulaire du contrat : <mark>BABOU Teo</mark>, 12 rue des Lilas", why: "Le nom ressemble au tien et l’adresse est la tienne, mais l’orthographe diffère." },
@@ -314,22 +314,23 @@ const EX = {
         text: "Dr Hélène MOREL, médecin généraliste\nMme MARTIN Léa\nAllergie connue : arachides\nCétirizine 10 mg, 1 cp le soir pendant 1 mois" },
     ],
     entities: [
-      { id: "dupont", name: "Dupont Chauffage", ini: "DC", col: "#9a5b2e", kind: "company", sub: "Entreprise · chauffagiste", provisional: true, origin: "Facture chaudière.jpg",
+      { circle: "home", id: "dupont", name: "Dupont Chauffage", ini: "DC", col: "#9a5b2e", kind: "company", sub: "Entreprise · chauffagiste", provisional: true, origin: "Facture chaudière.jpg",
         facts: [["Adresse", "8 rue Paul-Bert, 69003 Lyon", "Facture chaudière"], ["Activité", "Chauffage et plomberie", "Facture chaudière"], ["Contact", "Karim, technicien", "Note de Teo"], ["Dernière fois", "14 nov. 2026, 186,40 €", "Facture chaudière"]],
         docs: [["Facture chaudière.jpg", "Facture", "Émetteur"]],
         notes: [["Pièce garantie jusqu’au 14/11/2028 : les rappeler en premier en cas de panne.", "Minou, d’après la facture"]],
         links: [["Teo", "client"], ["Karim", "technicien"], ["Facture", "doc"]] },
-      { id: "bellecour", name: "Bellecour Immobilier", ini: "BI", col: "#3d6b8f", kind: "company", sub: "Entreprise · agence immobilière", origin: "Bail appartement.pdf",
+      { circle: "rent", id: "bellecour", name: "Bellecour Immobilier", ini: "BI", col: "#3d6b8f", kind: "company", sub: "Entreprise · agence immobilière", origin: "Bail appartement.pdf",
         facts: [["Adresse", "21 place Bellecour, Lyon", "Bail, p. 1"], ["E-mail", "gestion@bellecour-immo.fr", "Bail, p. 1"], ["Rôle", "Gère le logement du 12 rue des Lilas", "Bail"]],
         docs: [["Bail appartement.pdf", "Contrat", "Mandataire du propriétaire"]],
         notes: [["Pour l’état des lieux, demander Mme Roux.", "Léa, le 20 juin 2025"]],
         links: [["Teo", "locataire"], ["Léa", "locataire"], ["Bail", "doc"]] },
-      { id: "morel", name: "Dr Hélène Morel", ini: "HM", col: "#6b5a8f", kind: "person", sub: "Personne · médecin généraliste", provisional: true, origin: "Ordonnance du 3 février.pdf", private: "Visible par Léa et les admins",
+      { circle: "health", id: "morel", name: "Dr Hélène Morel", ini: "HM", col: "#6b5a8f", kind: "person", sub: "Personne · médecin généraliste", provisional: true, origin: "Ordonnance du 3 février.pdf", private: "Visible par Léa et les admins",
         facts: [["Métier", "Médecin généraliste", "Ordonnance"], ["Cabinet", "15 cours Gambetta, Lyon", "Ordonnance"]],
         docs: [["Ordonnance du 3 février.pdf", "Santé", "Prescriptrice"]],
         notes: [],
         links: [["Léa", "patiente"], ["Ordonnance", "doc"]] },
     ],
+    circles: [["family", "Famille"], ["rent", "Location du studio"], ["home", "Maison et artisans"], ["health", "Santé"]],
     hint: "« garantie », « Karim » ou « préavis »",
     stranger: { name: "Josette", app: "iMessage", code: "4821" },
     rent: { tenant: "Paul Girard", place: "studio de la rue Victor-Hugo", amount: "650 €", detail: "550 € de loyer et 100 € de charges", email: "paul.girard@gmail.com", bank: "ta banque", template: "Modèle de quittance", file: "Quittance janvier 2027.pdf", what: "quittance", change: ["les charges passent à 110 € à partir de mars", "Noté : à partir de mars, la quittance sera de 660 € (550 € + 110 €)."] },
@@ -341,11 +342,11 @@ const EX = {
       member: { n: "Collaborateur", g: "#4ade80" }, reader: { n: "Client", g: "#fbbf24" },
     },
     members: [
-      { id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi · gérant", role: "own", apps: ["App felis", "Slack"], acc: true },
-      { id: "sarah", name: "Sarah Lemoine", ini: "S", col: "#b3527a", rel: "Comptable", role: "admin", apps: ["App felis", "Slack"], acc: true },
-      { id: "marc", name: "Marc Diallo", ini: "M", col: "#3e8f6e", rel: "Commercial", role: "member", apps: ["WhatsApp"], acc: false },
-      { id: "durand", name: "Claire Durand", ini: "C", col: "#8a6d3b", rel: "Cliente, Durand SA", role: "reader", apps: ["WhatsApp"], acc: false },
-      { id: "hugo", name: "Hugo Petit", ini: "H", col: "#5a6b8c", rel: "Locataire du bureau, Studio Lumen", role: "reader", apps: ["Slack"], acc: false },
+      { circle: "team", id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi · gérant", role: "own", apps: ["App felis", "Slack"], acc: true },
+      { circle: "team", id: "sarah", name: "Sarah Lemoine", ini: "S", col: "#b3527a", rel: "Comptable", role: "admin", apps: ["App felis", "Slack"], acc: true },
+      { circle: "team", id: "marc", name: "Marc Diallo", ini: "M", col: "#3e8f6e", rel: "Commercial", role: "member", apps: ["WhatsApp"], acc: false },
+      { circle: "clients", id: "durand", name: "Claire Durand", ini: "C", col: "#8a6d3b", rel: "Cliente, Durand SA", role: "reader", apps: ["WhatsApp"], acc: false },
+      { circle: "tenants", id: "hugo", name: "Hugo Petit", ini: "H", col: "#5a6b8c", rel: "Locataire du bureau, Studio Lumen", role: "reader", apps: ["Slack"], acc: false },
     ],
     approval: { from: "Marc", ask: "envoyer le devis n° 2026-118 à <em>Durand SA</em> avec 15 % de remise", why: "Dans le rôle Collaborateur, un document envoyé à l’extérieur demande un accord. Sarah a reçu la même question sur Slack." },
     match: { doc: "Contrat de prestation Durand SA", raw: "Mme C. DURAND", target: "Claire Durand", line: "Représentée par <mark>Mme C. DURAND</mark>, directrice générale", why: "Ça ressemble à Claire Durand, mais il y a peut-être d’autres Durand chez ce client." },
@@ -396,22 +397,23 @@ const EX = {
         text: "QUITTANCE DE LOYER\nLocataire : Studio Lumen, M. Hugo Petit\nLocal : bureau 2e étage\nLoyer : 750 € HT\nCharges : 150 € HT\nPour la période de [mois], payée le [date]." },
     ],
     entities: [
-      { id: "papeterie", name: "Papeterie Centrale", ini: "PC", col: "#9a5b2e", kind: "company", sub: "Entreprise · fournitures de bureau", provisional: true, origin: "Ticket fournitures.jpg",
+      { circle: "suppliers", id: "papeterie", name: "Papeterie Centrale", ini: "PC", col: "#9a5b2e", kind: "company", sub: "Entreprise · fournitures de bureau", provisional: true, origin: "Ticket fournitures.jpg",
         facts: [["Activité", "Fournitures de bureau", "Ticket fournitures"], ["Dernier achat", "9 déc. 2026, 64,90 €", "Ticket fournitures"]],
         docs: [["Ticket fournitures.jpg", "Dépense", "Vendeur"]],
         notes: [],
         links: [["Marc", "acheteur"], ["Ticket", "doc"]] },
-      { id: "durandsa", name: "Durand SA", ini: "DS", col: "#3d6b8f", kind: "company", sub: "Entreprise · cliente", origin: "Contrat de prestation Durand SA.pdf",
+      { circle: "clients", id: "durandsa", name: "Durand SA", ini: "DS", col: "#3d6b8f", kind: "company", sub: "Entreprise · cliente", origin: "Contrat de prestation Durand SA.pdf",
         facts: [["SIREN", "512 345 678", "Contrat, p. 1"], ["Siège", "Villeurbanne", "Contrat, p. 1"], ["Contact", "Claire Durand, directrice générale", "Contrat, p. 9"], ["En cours", "Refonte du site, 18 000 € HT", "Contrat, p. 3"]],
         docs: [["Contrat de prestation Durand SA.pdf", "Contrat", "Cliente"], ["Devis n° 2026-118", "Devis", "Destinataire"]],
         notes: [["Paiement à 45 jours fin de mois.", "Sarah, le 3 décembre"]],
         links: [["Claire", "directrice"], ["Teo", "fournisseur"], ["Contrat", "doc"], ["Devis", "doc"]] },
-      { id: "lumen", name: "Studio Lumen", ini: "SL", col: "#6b5a8f", kind: "company", sub: "Entreprise · locataire du bureau", origin: "Modèle de quittance bureau.docx",
+      { circle: "tenants", id: "lumen", name: "Studio Lumen", ini: "SL", col: "#6b5a8f", kind: "company", sub: "Entreprise · locataire du bureau", origin: "Modèle de quittance bureau.docx",
         facts: [["Activité", "Studio photo", "Dit par Teo"], ["Gérant", "Hugo Petit", "Modèle de quittance"], ["Local", "Bureau du 2e étage, 900 €", "Modèle de quittance"]],
         docs: [["Modèle de quittance bureau.docx", "Modèle", "Locataire"]],
         notes: [],
         links: [["Hugo", "gérant"], ["Teo", "bailleur"], ["Quittance", "doc"]] },
     ],
+    circles: [["team", "Équipe"], ["clients", "Clients"], ["tenants", "Locataires"], ["suppliers", "Fournisseurs"]],
     hint: "« pénalité », « mardi » ou « TVA »",
     stranger: { name: "Claire", app: "WhatsApp", code: "7310" },
     rent: { tenant: "Hugo Petit", place: "bureau du 2e étage", amount: "900 €", detail: "750 € de loyer et 150 € de charges", email: "hugo@studio-lumen.fr", bank: "Qonto", template: "Modèle de quittance bureau", file: "Quittance janvier 2027 – Studio Lumen.pdf", what: "quittance", change: ["mets Sarah en copie à chaque fois", "Noté : Sarah sera en copie de chaque quittance."] },
@@ -429,7 +431,7 @@ const DEF = {
   member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
-const S = { kind: "all", confirmed: {}, file: 0, q: "", ftab: "sum", newNotes: {}, texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
+const S = { circle: "all", confirmed: {}, file: 0, q: "", ftab: "sum", newNotes: {}, texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
 const X = () => EX[S.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const I = {
@@ -638,11 +640,11 @@ function membersScreen() {
   return `<div class="col wide"><div class="hd"><div class="tx"><h1>Membres</h1>
     <p>Ceux qui parlent à ${h(x.agent)}, avec ou sans compte felis. Leur rôle dit ce que ${h(x.agent)} peut faire pour eux. Les autres personnes et les entreprises sont dans Personnes.</p></div>
     <button class="btn btn-accent" data-add>${I.plus}Ajouter une personne</button></div>
-    <div class="list">${x.members.map((m) => `<button class="li" data-person="${m.id}">${av(m)}
+    ${byCircle(x.members, (m) => `<button class="li" data-person="${m.id}">${av(m)}
       <span class="tx"><b>${h(m.name)}</b><span>${h(m.rel)}</span></span>
       <span class="apps">${m.apps.map((a) => `<span class="app">${h(a)}</span>`).join("")}</span>
       ${m.acc ? "" : `<span class="nocc">Pas de compte</span>`}
-      ${roleChip(m.role)}</button>`).join("")}</div>
+      ${roleChip(m.role)}</button>`)}
   </div>`;
 }
 function addDialog() {
@@ -699,20 +701,27 @@ function profile(id) {
   const c = x.card.id === m.id ? x.card : { facts: [], docs: [], notes: [], learned: [], links: [], aka: null };
   return { ...m, ...c, kind: "member", sub: m.rel };
 }
-const KINDS = [["all", "Tout"], ["member", "Membres"], ["person", "Personnes"], ["company", "Entreprises"]];
+const circleName = (k) => (X().circles.find(([c]) => c === k) ?? [k, k])[1];
+function byCircle(items, row) {
+  return X().circles.map(([k, n]) => {
+    const g = items.filter((p) => p.circle === k);
+    return g.length ? `<div class="day" style="display:flex;gap:8px;align-items:center">${h(n)}<span class="t3" style="font-weight:400">${g.length}</span></div><div class="list">${g.map(row).join("")}</div>` : "";
+  }).join("");
+}
 function peopleScreen() {
   const x = X();
   const all = [...x.members.map((m) => profile(m.id)), ...x.entities.map((e) => profile(e.id))];
-  const shown = all.filter((p) => S.kind === "all" || p.kind === S.kind);
-  const fresh = x.entities.filter((e) => e.provisional).length;
-  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Personnes</h1>
-    <p>Une fiche pour chaque personne et chaque entreprise que ${h(x.agent)} connaît : les membres, et tous ceux qu’il a trouvés dans les documents. ${fresh} fiche${fresh > 1 ? "s" : ""} à vérifier.</p></div>
-    <button class="btn">${I.plus}Nouvelle fiche</button></div>
-    <div class="filters">${KINDS.map(([k, t]) => `<button aria-pressed="${S.kind === k}" data-kind="${k}">${t}</button>`).join("")}</div>
-    <div class="list">${shown.map((p) => `<button class="li" data-person="${p.id}">${av(p)}
+  const shown = S.circle === "all" ? all : all.filter((p) => p.circle === S.circle);
+  const fresh = x.entities.filter((e) => e.provisional && !S.confirmed[e.id]).length;
+  const row = (p) => `<button class="li" data-person="${p.id}">${av(p)}
       <span class="tx"><b>${h(p.name)}</b><span>${h(p.sub)}</span></span>
-      ${p.kind === "member" ? roleChip(p.role) : `<span class="nocc">${p.docs.length} document${p.docs.length > 1 ? "s" : ""}</span>${p.provisional ? `<span class="chip" style="color:var(--warn)">À vérifier</span>` : ""}`}
-      </button>`).join("")}</div>
+      ${p.kind === "member" ? roleChip(p.role) : `<span class="nocc">${p.kind === "company" ? "Entreprise" : "Personne"} · ${p.docs.length} document${p.docs.length > 1 ? "s" : ""}</span>${p.provisional && !S.confirmed[p.id] ? `<span class="chip" style="color:var(--warn)">À vérifier</span>` : ""}`}
+      </button>`;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Personnes</h1>
+    <p>Une fiche pour chaque personne et chaque entreprise que ${h(x.agent)} connaît, rangées par cercle. ${h(x.agent)} range chaque nouvelle fiche dans le bon cercle ; tu peux la déplacer. ${fresh} fiche${fresh > 1 ? "s" : ""} à vérifier.</p></div>
+    <button class="btn">${I.plus}Nouveau cercle</button><button class="btn">${I.plus}Nouvelle fiche</button></div>
+    <div class="filters"><button aria-pressed="${S.circle === "all"}" data-circle="all">Tous les cercles</button>${x.circles.map(([k, n]) => `<button aria-pressed="${S.circle === k}" data-circle="${k}">${h(n)}</button>`).join("")}</div>
+    ${byCircle(shown, row)}
   </div>`;
 }
 function graph(p) {
@@ -751,9 +760,10 @@ function cardBody(x, p) {
       : `<div class="side-card"><h3>D’où vient cette fiche</h3><p class="t2 s">${h(x.agent)} l’a créée en lisant « ${h(p.origin)} ». Elle n’est liée à aucun compte : ${p.kind === "company" ? "c’est une entreprise que" : "c’est une personne que"} ${h(x.agent)} a rencontrée dans les documents.</p></div>`}</div>`;
 }
 function cardHead(x, p) {
-  if (p.kind === "member") return `<div class="sub"><span>${h(p.rel)}</span>${roleChip(p.role)}${p.acc ? "" : `<span class="nocc">Pas encore de compte felis</span>`}</div>`;
+  const circle = `<button class="chip" title="Changer de cercle">${h(circleName(p.circle))} ▾</button>`;
+  if (p.kind === "member") return `<div class="sub"><span>${h(p.rel)}</span>${circle}${roleChip(p.role)}${p.acc ? "" : `<span class="nocc">Pas encore de compte felis</span>`}</div>`;
   const confirmed = S.confirmed[p.id] || !p.provisional;
-  return `<div class="sub"><span>${h(p.sub)}</span>${confirmed ? "" : `<span class="chip" style="color:var(--warn)">À vérifier</span>`}${p.private ? `<span class="nocc">${h(p.private)}</span>` : ""}</div>
+  return `<div class="sub"><span>${h(p.sub)}</span>${circle}${confirmed ? "" : `<span class="chip" style="color:var(--warn)">À vérifier</span>`}${p.private ? `<span class="nocc">${h(p.private)}</span>` : ""}</div>
     <div class="t3 s" style="margin-top:6px">Ajoutée par ${h(x.agent)} d’après « ${h(p.origin)} »${S.confirmed[p.id] ? " · vérifiée par toi" : ""}</div>`;
 }
 function cardActions(p) {
@@ -842,14 +852,14 @@ document.addEventListener("click", (e) => {
   const d = t.dataset;
   if (d.todo !== undefined) { S.todo[+d.todo] = t.checked; return; }
   if (d.go) { S.screen = d.go; S.open = null; }
-  else if (d.ex) { S.ex = d.ex; S.role = null; S.answered = {}; S.person = X().card.id; S.file = 0; S.q = ""; }
+  else if (d.ex) { S.ex = d.ex; S.role = null; S.answered = {}; S.person = X().card.id; S.file = 0; S.q = ""; S.circle = "all"; }
   else if (d.ans) { const [k, v] = d.ans.split(":"); S.answered[k] = v; }
   else if (d.person) { S.person = d.person; S.screen = "card"; S.tab = "info"; }
   else if (d.role) S.role = d.role;
   else if (d.perm) { const [k, v] = d.perm.split(":"); S.perms[S.role][k] = v; }
   else if (d.tab) S.tab = d.tab;
   else if (d.file) { S.file = +d.file; }
-  else if (d.kind) S.kind = d.kind;
+  else if (d.circle) S.circle = d.circle;
   else if (d.confirm) S.confirmed[d.confirm] = true;
   else if (d.gofile) { const i = X().files.findIndex((f) => f.name === d.gofile); if (i >= 0) { S.file = i; S.q = ""; S.screen = "files"; S.ftab = "sum"; } }
   else if (d.ftab) S.ftab = d.ftab;

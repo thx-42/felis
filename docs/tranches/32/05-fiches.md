@@ -14,6 +14,11 @@ ceux qui parlent à l’agent, avec leur rôle. Fiche : onglets Infos, Documents
   seul sont marquées « À vérifier » avec leur origine (« Ajoutée par Minou d’après « Facture
   chaudière.jpg » ») ; actions : C’est bon, Fusionner avec…, Supprimer, et pour une personne
   « Inviter à parler à <agent> » (elle devient membre, par code, PR 1, et garde sa fiche).
+- **Cercles** : les fiches sont rangées par cercle (Famille, Location du studio, Maison et
+  artisans, Santé ; Équipe, Clients, Locataires, Fournisseurs), dans Personnes comme dans
+  Paramètres › Membres : un locataire n’est pas listé avec la famille. L’agent range chaque
+  nouvelle fiche dans un cercle existant ou en propose un nouveau ; un humain la déplace (puce du
+  cercle sur la fiche) et crée ou renomme les cercles. Un seul cercle par fiche.
 - **Notes** sur toute fiche, de l’agent et des humains, signées et datées. L’agent les relit
   chaque fois qu’il est question de la fiche et en ajoute quand il apprend quelque chose.
 - **Comment l’agent l’appelle, selon à qui il parle** (« Maman » avec Teo et Hugo, « Martine »
@@ -45,6 +50,12 @@ ceux qui parlent à l’agent, avec leur rôle. Fiche : onglets Infos, Documents
   `card_note` (`id`, `cardId`, `text`, `authorMemberId`, `at`), en ajout seul (une correction est
   une nouvelle note). La fiche d’un membre est créée avec lui ; inviter une entité « personne »
   la relie au nouveau membre (`memberId`), sans copier.
+- **Cercles** : table `circle` (`id`, `workspaceId`, `name`, `position`, `createdBy`) et colonne
+  `card.circleId` (non nulle ; un cercle « Autres » par défaut). Cercles proposés à la création
+  du workspace selon son usage (famille ou entreprise), dans le catalogue i18n. L’agent choisit
+  le cercle par sortie structurée à la création d’une fiche (outil `card.create`) ; déplacer une
+  fiche ou gérer les cercles demande `manage`. Les cercles ne donnent aucun droit : les
+  permissions restent celles du rôle (PR 3).
 - **Fusion** : `mergeCards(from, into)` déplace faits, noms, notes et liens, garde l’ancien nom
   dans « Aussi appelé », journalisée ; jamais deux fiches membres fusionnées.
 - **Visibilité d’une entité** : celle des documents qui l’ont fait naître (une fiche née d’un
