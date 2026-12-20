@@ -4,6 +4,7 @@ import {
   type DocumentDetail,
   documentDetailSchema,
   documentListSchema,
+  setDocumentPeopleSchema,
   z,
 } from "@felis/shared";
 import {
@@ -96,6 +97,25 @@ export function useAddDocuments(scope: LibraryScope) {
       return added;
     },
     onSettled: () => invalidateDocuments(queryClient, scope),
+  });
+}
+
+/** Replaces the cards linked to a document, then refreshes the views. */
+export function useSetDocumentPeople(scope: LibraryScope, path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (people: readonly string[]) =>
+      api(`${base(scope)}/documents/people`, documentDetailSchema, {
+        method: "PUT",
+        body: setDocumentPeopleSchema.parse({ path, people: [...people] }),
+      }),
+    onSuccess: async (detail) => {
+      queryClient.setQueryData(
+        [...documentsKey(scope), "detail", path],
+        detail,
+      );
+      await invalidateDocuments(queryClient, scope);
+    },
   });
 }
 

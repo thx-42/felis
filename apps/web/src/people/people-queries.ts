@@ -5,6 +5,7 @@ import {
   circleInputSchema,
   circleSchema,
   createPersonCardSchema,
+  libraryGraphSchema,
   mergePersonCardsSchema,
   personCardDetailSchema,
   personCardListSchema,
@@ -63,6 +64,15 @@ export function usePersonCard(workspaceId: string, cardId: string | undefined) {
     queryFn: () =>
       api(cardUrl(workspaceId, cardId ?? ""), personCardDetailSchema),
     enabled: cardId !== undefined && cardId !== "",
+  });
+}
+
+/** One card's documents and relatives, around the card. */
+export function useCardGraph(workspaceId: string, cardId: string) {
+  return useQuery({
+    queryKey: [...cardKey(workspaceId, cardId), "graph"],
+    queryFn: () =>
+      api(`${cardUrl(workspaceId, cardId)}/graph`, libraryGraphSchema),
   });
 }
 

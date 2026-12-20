@@ -38,7 +38,9 @@
     "tabs": {
       "info": "Datos",
       "notes": "Notas · {{count}}",
-      "names": "Cómo llamarle"
+      "names": "Cómo llamarle",
+      "documents": "Documentos · {{count}}",
+      "links": "Vínculos"
     },
     "emptyTitle": "Aún no hay mucho",
     "emptyBody": "El agente completará la ficha de {{name}} a partir de las conversaciones y los documentos. También puedes escribirla tú.",
@@ -63,7 +65,13 @@
     "roleLabel": "Rol {{id}}",
     "nameValue": "Cómo llamarle",
     "namePlaceholder": "Nombre que usar",
-    "nameSave": "Guardar"
+    "nameSave": "Guardar",
+    "documentsAll": "Todos",
+    "documentTypes": "Tipos de documento",
+    "documentUntyped": "Documento",
+    "linksTitle": "Para qué sirve este gráfico",
+    "linksHint": "Las personas, empresas y documentos vinculados a {{name}}. El agente lo usa para saber a quién avisar y qué releer.",
+    "linksGraphLabel": "{{name}} y sus vínculos"
   },
   "dialogs": {
     "newCircleTitle": "Nuevo círculo",

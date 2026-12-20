@@ -520,7 +520,8 @@
         "code": "コード",
         "link": "リンク"
       }
-    }
+    },
+    "openPerson": "{{name}} のカードを開く"
   },
   "library": {
     "title": "ライブラリ",
@@ -568,7 +569,15 @@
         "summary": "要約",
         "text": "読み取ったテキスト"
       },
-      "tabsLabel": "ファイル情報"
+      "tabsLabel": "ファイル情報",
+      "people": "人と企業",
+      "peopleNone": "まだ誰も登録されていません。",
+      "peopleEdit": "編集",
+      "peopleEditTitle": "{{name}} の人と企業",
+      "peoplePick": "この書類に結びつくカード",
+      "peopleSave": "保存",
+      "peopleDialogEmpty": "このワークスペースにカードはありません。",
+      "classifiedBy": "✦ {{name}} が分類"
     },
     "skills": {
       "listLabel": "スキル一覧",

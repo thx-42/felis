@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { DocumentPeople } from "./document-people.tsx";
 import { useAddDocumentNote } from "./document-queries.ts";
 import { documentDate, documentMeta } from "./file-format.ts";
 import { FileStatusNotice } from "./file-status.tsx";
@@ -201,7 +202,10 @@ export function FileInfo({
       </div>
       <div className="flex flex-col gap-3">
         {tab === "summary" ? (
-          <SummaryTab doc={doc} query={query} />
+          <>
+            <SummaryTab doc={doc} query={query} />
+            <DocumentPeople scope={scope} doc={doc} />
+          </>
         ) : tab === "notes" ? (
           <NotesTab scope={scope} doc={doc} query={query} />
         ) : (

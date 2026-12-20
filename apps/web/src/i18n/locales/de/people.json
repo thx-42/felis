@@ -37,7 +37,9 @@
     "tabs": {
       "info": "Infos",
       "notes": "Notizen · {{count}}",
-      "names": "Wie der Agent sie anspricht"
+      "names": "Wie der Agent sie anspricht",
+      "documents": "Dokumente · {{count}}",
+      "links": "Verknüpfungen"
     },
     "emptyTitle": "Noch nicht viel",
     "emptyBody": "Der Agent ergänzt die Karte von {{name}} mit der Zeit aus Gesprächen und Dokumenten. Du kannst sie auch selbst schreiben.",
@@ -62,7 +64,13 @@
     "roleLabel": "Rolle {{id}}",
     "nameValue": "Wie der Agent sie anspricht",
     "namePlaceholder": "Zu verwendender Name",
-    "nameSave": "Speichern"
+    "nameSave": "Speichern",
+    "documentsAll": "Alle",
+    "documentTypes": "Dokumenttypen",
+    "documentUntyped": "Dokument",
+    "linksTitle": "Wozu dieser Graph dient",
+    "linksHint": "Die Personen, Unternehmen und Dokumente, die mit {{name}} verbunden sind. Der Agent nutzt ihn, um zu wissen, wen er benachrichtigt und was er nachliest.",
+    "linksGraphLabel": "{{name}} und ihre Verknüpfungen"
   },
   "dialogs": {
     "newCircleTitle": "Neuer Kreis",

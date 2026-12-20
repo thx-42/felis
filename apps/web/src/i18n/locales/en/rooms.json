@@ -520,7 +520,8 @@
         "code": "Code",
         "link": "Link"
       }
-    }
+    },
+    "openPerson": "Open the card of {{name}}"
   },
   "library": {
     "title": "Library",
@@ -568,7 +569,15 @@
         "summary": "Summary",
         "text": "Read text"
       },
-      "tabsLabel": "File information"
+      "tabsLabel": "File information",
+      "people": "People and companies",
+      "peopleNone": "No one linked yet.",
+      "peopleEdit": "Edit",
+      "peopleEditTitle": "People and companies of {{name}}",
+      "peoplePick": "Cards linked to this document",
+      "peopleSave": "Save",
+      "peopleDialogEmpty": "No cards in this workspace.",
+      "classifiedBy": "✦ Classified by {{name}}"
     },
     "skills": {
       "listLabel": "Skills list",

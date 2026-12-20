@@ -520,7 +520,8 @@
         "code": "代码",
         "link": "链接"
       }
-    }
+    },
+    "openPerson": "打开 {{name}} 的卡片"
   },
   "library": {
     "title": "库",
@@ -568,7 +569,15 @@
         "summary": "摘要",
         "text": "读取的文本"
       },
-      "tabsLabel": "文件信息"
+      "tabsLabel": "文件信息",
+      "people": "人员与公司",
+      "peopleNone": "尚未关联任何人。",
+      "peopleEdit": "修改",
+      "peopleEditTitle": "{{name}} 的人员与公司",
+      "peoplePick": "与此文档关联的卡片",
+      "peopleSave": "保存",
+      "peopleDialogEmpty": "此工作区没有卡片。",
+      "classifiedBy": "✦ 由 {{name}} 分类"
     },
     "skills": {
       "listLabel": "技能列表",

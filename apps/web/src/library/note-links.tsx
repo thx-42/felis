@@ -40,6 +40,12 @@ export function NoteLinks({
   const [open, setOpen] = useState(false);
   const graph = useNoteGraph(scope, note.path);
   const count = noteLinkCount(note);
+  const workspaceId =
+    typeof scope === "string"
+      ? scope
+      : scope.kind === "workspace"
+        ? scope.id
+        : undefined;
   const openNote = (path: string) => {
     setOpen(false);
     onOpen(path);
@@ -97,6 +103,7 @@ export function NoteLinks({
               <LinkGraph
                 graph={graph.data}
                 currentPath={note.path}
+                workspaceId={workspaceId}
                 onOpen={openNote}
                 onCreate={createNote}
               />

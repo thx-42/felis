@@ -520,7 +520,8 @@
         "code": "Code",
         "link": "Lien"
       }
-    }
+    },
+    "openPerson": "Ouvrir la fiche de {{name}}"
   },
   "library": {
     "title": "Bibliothèque",
@@ -568,7 +569,15 @@
         "summary": "Résumé",
         "text": "Texte lu"
       },
-      "tabsLabel": "Informations du fichier"
+      "tabsLabel": "Informations du fichier",
+      "people": "Personnes et entreprises",
+      "peopleNone": "Aucune personne liée pour l’instant.",
+      "peopleEdit": "Modifier",
+      "peopleEditTitle": "Personnes et entreprises de {{name}}",
+      "peoplePick": "Fiches liées à ce document",
+      "peopleSave": "Enregistrer",
+      "peopleDialogEmpty": "Aucune fiche dans cet espace de travail.",
+      "classifiedBy": "✦ Classé par {{name}}"
     },
     "skills": {
       "listLabel": "Liste des skills",
