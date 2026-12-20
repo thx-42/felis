@@ -92,7 +92,12 @@
     "claimUnknown": "This code matches no one. Check the six digits or ask for a new one by writing “my account” to the agent.",
     "claimAlreadyMember": "Your account is already in this workspace, so it can’t also become this person. Ask an admin to remove one of the two.",
     "documentPath": "Invalid file path. Example: “documents/invoice.pdf”.",
-    "documentMissingFile": "Choose a file to add."
+    "documentMissingFile": "Choose a file to add.",
+    "cardCircleUnknown": "This circle does not exist in this workspace. Reload the page.",
+    "cardMemberNotDeletable": "A member's card cannot be deleted: it goes with the member.",
+    "cardMergeSame": "A card cannot be merged with itself. Choose another card.",
+    "cardMergeMembers": "Two members' cards cannot be merged: keep one card per member.",
+    "cardQuestionAnswered": "This question already has an answer: the first answer settles it for everyone."
   },
   "board": {
     "defaultName": "General",
@@ -114,5 +119,9 @@
         "description": "Checked and finished."
       }
     }
+  },
+  "people": {
+    "defaultCircle": "Others",
+    "factQuestion": "Should this fact about {{name}} be kept? {{key}}: {{value}} (source: {{source}}, confidence {{confidence}}%)"
   }
 }

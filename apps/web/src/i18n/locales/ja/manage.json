@@ -281,7 +281,8 @@
       "library": "ライブラリ",
       "memory": "メモリ",
       "denied": "拒否",
-      "approval": "承認"
+      "approval": "承認",
+      "people": "人物"
     },
     "kindLabel": "種類",
     "all": "すべて",
@@ -331,7 +332,18 @@
       "approvalNo": "「いいえ」を受け取りました：{{summary}}",
       "approvalAllowed": "承認されました：{{summary}}",
       "approvalRefused": "拒否されました：{{summary}}",
-      "approvalExpired": "期限内に回答がありませんでした：{{summary}}"
+      "approvalExpired": "期限内に回答がありませんでした：{{summary}}",
+      "cardCreated": "カード「{{name}}」を作成しました",
+      "cardUpdated": "カード「{{name}}」を変更しました",
+      "cardDeleted": "カード「{{name}}」を削除しました",
+      "cardMerged": "「{{from}}」を「{{name}}」に統合しました",
+      "factAdded": "「{{name}}」に事実を追加しました",
+      "noteAdded": "「{{name}}」にメモを追加しました",
+      "nameSet": "「{{name}}」の呼び方を選びました（{{audience}}）",
+      "circleCreated": "サークル「{{name}}」を作成しました",
+      "circleRenamed": "サークル「{{from}}」を「{{name}}」に改名しました",
+      "questionAsked": "「{{name}}」について質問しました",
+      "questionAnswered": "「{{name}}」についての質問に回答しました"
     }
   }
 }

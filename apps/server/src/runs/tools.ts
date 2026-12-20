@@ -28,6 +28,7 @@ import {
 import { isMacTool, macToolSpecs } from "../mac/mac-tools.ts";
 import { proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
+import { peopleToolNames, peopleToolSpecs } from "../people/card-tools.ts";
 import { eventToolSpecs } from "../proactive/event-tools.ts";
 import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
 import {
@@ -232,6 +233,7 @@ export function toolsFor({
     ...webToolSpecs(locale),
     ...(gatewayRun ? {} : secretToolSpecs(locale)),
     ...(privateDm ? {} : libraryToolSpecs(locale)),
+    ...(privateDm ? {} : peopleToolSpecs(locale)),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
     ...(inReview ? sessionToolSpecs[locale] : {}),
@@ -266,6 +268,7 @@ export function runsInLoop(name: string): boolean {
     ...webToolNames,
     secretToolName,
     ...libraryToolNames,
+    ...peopleToolNames,
     ...boardToolNames,
     ...roomToolNames,
     ...sessionToolNames,

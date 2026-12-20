@@ -317,7 +317,16 @@
     "roleNeedsYes": "No hecho: para la persona que lo pide, esta acción necesita antes el visto bueno del propietario del workspace. No lo intentes de nuevo; dile que el propietario debe hacerlo o cambiar su rol.",
     "roleAskExpired": "nadie respondió en {{days}} días",
     "roleNobodyDecides": "Rechazado: el rol de la persona pide un visto bueno, pero nadie más que ella gestiona el workspace para darlo. Explícaselo: el propietario del workspace debe hacerlo él mismo o cambiar su rol.",
-    "roleNoDeciderLeft": "ya nadie puede decidir esta solicitud"
+    "roleNoDeciderLeft": "ya nadie puede decidir esta solicitud",
+    "people": {
+      "nothing": "Ninguna ficha coincide con «{{query}}».",
+      "cardNotFound": "Ninguna ficha con id {{id}} te es visible.",
+      "factAdded": "Dato añadido a la ficha {{name}}: {{key}} = {{value}}.",
+      "questionAsked": "El dato no es lo bastante seguro: se ha hecho una pregunta a {{name}} y a los administradores: {{question}}",
+      "noteAdded": "Nota añadida a la ficha {{name}}.",
+      "peopleHere": "Personas de esta conversación y cómo llamarlas aquí:\n{{people}}",
+      "personHere": "- {{person}}: llama a esta persona «{{call}}» aquí"
+    }
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
@@ -509,7 +518,18 @@
     "documentPath": "Ruta de un archivo de la biblioteca, por ejemplo «documents/factura.pdf», dada por search_library.",
     "documentPage": "Bloque de texto que leer, desde 1 (8000 caracteres por bloque).",
     "documentNote": "Añade una nota firmada a un archivo de la biblioteca. Anota todo dato aprendido que se relacione con el archivo, con su fuente, para encontrarlo de nuevo y no olvidarlo. La llamada aparece en la conversación.",
-    "documentNoteBody": "La nota que añadir al archivo, en unas pocas frases."
+    "documentNoteBody": "La nota que añadir al archivo, en unas pocas frases.",
+    "peopleSearch": "Busca en las fichas de personas y empresas del espacio de trabajo (nombres, otros nombres, datos, notas). Devuelve las fichas que coinciden, con su id.",
+    "peopleRead": "Lee una ficha de persona o empresa: nombre, círculo, datos con fuente, notas, otros nombres y nombres según el interlocutor.",
+    "peopleAddFact": "Añade un dato con fuente a una ficha. Con confianza 90 o más se escribe; por debajo, hace una pregunta a la persona y a los administradores. Da siempre la fuente y la confianza.",
+    "peopleNote": "Añade una nota a la ficha de una persona o empresa. Anota todo dato que aprendas sobre la persona, con su fuente si la conoces: la nota se releerá más tarde.",
+    "peopleQuery": "Palabras que buscar en las fichas",
+    "peopleCardId": "Id de la ficha, dado por people_search o la lista de personas",
+    "peopleFactKey": "Clave corta del dato (por ejemplo «oficio», «dirección»)",
+    "peopleFactValue": "Valor del dato",
+    "peopleFactSource": "De dónde viene este dato: documento, mensaje o persona",
+    "peopleFactConfidence": "Confianza de 0 a 100: 90 o más escribe el dato, por debajo hace una pregunta",
+    "peopleNoteBody": "Texto de la nota"
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

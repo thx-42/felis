@@ -4560,3 +4560,9 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **`authorize()`** : `card.read` est sans danger (la visibilité filtre) ; `card.write` est refusé
   en planification et relève de la ligne « Créer » du rôle.
 - Les cercles rangent, ils ne donnent aucun droit.
+- **API** sous `/api/workspaces/:ws/people-cards` (`/people` garde l'invitation d'une personne sans
+  compte, PR 1). Un fait sous 90 % de confiance ne s'écrit pas : il devient une question à la
+  personne et aux admins (202). Un membre voit et complète sa fiche ; déplacer de cercle, gérer les
+  cercles, fusionner et supprimer sont réservés aux admins. Une ligne « Personnes de cette
+  conversation et comment les appeler ici » entre dans le contexte dynamique du run (jamais dans le
+  prompt système).

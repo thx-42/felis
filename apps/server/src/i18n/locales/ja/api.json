@@ -92,7 +92,12 @@
     "claimUnknown": "このコードに該当する人はいません。6 桁を確認するか、エージェントに「アカウント」と送って新しいコードを受け取ってください。",
     "claimAlreadyMember": "あなたのアカウントはすでにこのワークスペースにあるため、この人物になることはできません。どちらか一方を外すよう管理者に頼んでください。",
     "documentPath": "ファイルパスが無効です（例: 「documents/invoice.pdf」）。",
-    "documentMissingFile": "追加するファイルを選んでください。"
+    "documentMissingFile": "追加するファイルを選んでください。",
+    "cardCircleUnknown": "このワークスペースにそのサークルはありません。ページを再読み込みしてください。",
+    "cardMemberNotDeletable": "メンバーのカードは削除できません。メンバーに付随します。",
+    "cardMergeSame": "カードを自分自身と統合することはできません。別のカードを選んでください。",
+    "cardMergeMembers": "2つのメンバーのカードは統合できません。メンバーごとに1枚のカードを残してください。",
+    "cardQuestionAnswered": "この質問にはすでに回答があります。最初の回答が全員に適用されます。"
   },
   "board": {
     "defaultName": "一般",
@@ -114,5 +119,9 @@
         "description": "確認済みで完了しています。"
       }
     }
+  },
+  "people": {
+    "defaultCircle": "その他",
+    "factQuestion": "{{name}}についてこの事実を記録しますか？ {{key}}：{{value}}（出典：{{source}}、信頼度 {{confidence}} %）"
   }
 }

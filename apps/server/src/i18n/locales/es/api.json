@@ -92,7 +92,12 @@
     "claimUnknown": "Este código no corresponde a nadie. Revisa los seis dígitos o pide uno nuevo escribiendo «mi cuenta» al agente.",
     "claimAlreadyMember": "Tu cuenta ya forma parte de este workspace, así que no puede convertirse también en esta persona. Pide a un admin que retire a uno de los dos.",
     "documentPath": "Ruta de archivo no válida. Ejemplo: «documents/factura.pdf».",
-    "documentMissingFile": "Elige un archivo para añadir."
+    "documentMissingFile": "Elige un archivo para añadir.",
+    "cardCircleUnknown": "Este círculo no existe en este espacio de trabajo. Recarga la página.",
+    "cardMemberNotDeletable": "La ficha de un miembro no se puede borrar: va con el miembro.",
+    "cardMergeSame": "No se puede fusionar una ficha consigo misma. Elige otra ficha.",
+    "cardMergeMembers": "Dos fichas de miembros no se fusionan: conserva una sola ficha por miembro.",
+    "cardQuestionAnswered": "Esta pregunta ya tiene respuesta: la primera respuesta vale para todos."
   },
   "board": {
     "defaultName": "General",
@@ -114,5 +119,9 @@
         "description": "Revisado y terminado."
       }
     }
+  },
+  "people": {
+    "defaultCircle": "Otros",
+    "factQuestion": "¿Hay que guardar este dato sobre {{name}}? {{key}}: {{value}} (fuente: {{source}}, confianza {{confidence}} %)"
   }
 }

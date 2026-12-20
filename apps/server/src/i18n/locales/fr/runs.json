@@ -317,7 +317,16 @@
     "roleNeedsYes": "Pas fait : pour la personne qui demande, cette action demande d’abord l’accord du propriétaire du workspace. Ne réessaie pas ; dis-lui que le propriétaire doit le faire ou changer son rôle.",
     "roleAskExpired": "personne n’a répondu en {{days}} jours",
     "roleNobodyDecides": "Refusé : le rôle de la personne demande un accord, mais personne d’autre qu’elle ne gère le workspace pour le donner. Explique-le-lui : le propriétaire du workspace doit le faire lui-même ou changer son rôle.",
-    "roleNoDeciderLeft": "plus personne ne peut trancher cette demande"
+    "roleNoDeciderLeft": "plus personne ne peut trancher cette demande",
+    "people": {
+      "nothing": "Aucune fiche ne correspond à « {{query}} ».",
+      "cardNotFound": "Aucune fiche d’id {{id}} ne t’est visible.",
+      "factAdded": "Fait ajouté à la fiche {{name}} : {{key}} = {{value}}.",
+      "questionAsked": "Le fait n’est pas assez sûr : question posée à {{name}} et aux admins : {{question}}",
+      "noteAdded": "Note ajoutée à la fiche {{name}}.",
+      "peopleHere": "Personnes de cette conversation et comment les appeler ici :\n{{people}}",
+      "personHere": "- {{person}} : appelle cette personne « {{call}} » ici"
+    }
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
@@ -508,7 +517,18 @@
     "documentPath": "Chemin d’un fichier de la bibliothèque, par exemple « documents/facture.pdf », donné par search_library.",
     "documentPage": "Bloc du texte à lire, à partir de 1 (8 000 caractères par bloc).",
     "documentNote": "Ajoute une note signée à un fichier de la bibliothèque. Note tout fait appris qui se rapporte au fichier, avec sa source, pour le retrouver et ne pas l’oublier. L’appel est visible dans la conversation.",
-    "documentNoteBody": "La note à ajouter au fichier, en quelques phrases."
+    "documentNoteBody": "La note à ajouter au fichier, en quelques phrases.",
+    "peopleSearch": "Cherche dans les fiches de personnes et d’entreprises du workspace (noms, autres noms, faits, notes). Rend les fiches qui correspondent, avec leur id.",
+    "peopleRead": "Lit une fiche de personne ou d’entreprise : nom, cercle, faits sourcés, notes, autres noms et noms selon l’interlocuteur.",
+    "peopleAddFact": "Ajoute un fait sourcé sur une fiche. À 90 de confiance et plus, le fait est écrit ; en dessous, il pose une question à la personne et aux admins. Donne toujours la source et la confiance.",
+    "peopleNote": "Ajoute une note sur la fiche d’une personne ou d’une entreprise. Note tout fait appris sur la personne, avec sa source si tu la connais : la note sera relue plus tard.",
+    "peopleQuery": "Mots à chercher dans les fiches",
+    "peopleCardId": "Id de la fiche, donné par people_search ou la liste des personnes",
+    "peopleFactKey": "Clé courte du fait (par exemple « métier », « adresse »)",
+    "peopleFactValue": "Valeur du fait",
+    "peopleFactSource": "D’où vient ce fait : document, message ou personne",
+    "peopleFactConfidence": "Confiance de 0 à 100 : 90 et plus écrit le fait, en dessous pose une question",
+    "peopleNoteBody": "Texte de la note"
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

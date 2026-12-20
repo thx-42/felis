@@ -317,7 +317,16 @@
     "roleNeedsYes": "Not done: for the person asking, this action first needs the workspace owner's yes. Do not try again; tell them the owner has to do it or change their role.",
     "roleAskExpired": "nobody answered within {{days}} days",
     "roleNobodyDecides": "Refused: the person's role needs a yes, but nobody other than them manages the workspace to give it. Tell them: the workspace owner must do it themselves or change their role.",
-    "roleNoDeciderLeft": "nobody may decide this request any more"
+    "roleNoDeciderLeft": "nobody may decide this request any more",
+    "people": {
+      "nothing": "No card matches “{{query}}”.",
+      "cardNotFound": "No card with id {{id}} is visible to you.",
+      "factAdded": "Fact added to card {{name}}: {{key}} = {{value}}.",
+      "questionAsked": "The fact is not sure enough: a question was asked to {{name}} and the admins: {{question}}",
+      "noteAdded": "Note added to card {{name}}.",
+      "peopleHere": "People in this conversation and how to call them here:\n{{people}}",
+      "personHere": "- {{person}}: call this person “{{call}}” here"
+    }
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
@@ -508,7 +517,18 @@
     "documentPath": "Path of a library file, for example “documents/invoice.pdf”, given by search_library.",
     "documentPage": "Text block to read, starting at 1 (8,000 characters per block).",
     "documentNote": "Adds a signed note to a library file. Note every fact you learn that relates to the file, with its source, so you can find it again and not forget it. The call shows in the conversation.",
-    "documentNoteBody": "The note to add to the file, in a few sentences."
+    "documentNoteBody": "The note to add to the file, in a few sentences.",
+    "peopleSearch": "Search the workspace's cards of people and companies (names, other names, facts, notes). Returns matching cards with their id.",
+    "peopleRead": "Read a person's or company's card: name, circle, sourced facts, notes, other names and names by audience.",
+    "peopleAddFact": "Add a sourced fact to a card. At confidence 90 and above it is written; below, it asks the person and the admins a question. Always give the source and the confidence.",
+    "peopleNote": "Add a note to a person's or company's card. Note every fact you learn about the person, with its source if you know it: the note will be read again later.",
+    "peopleQuery": "Words to search for in cards",
+    "peopleCardId": "Card id, given by people_search or the people list",
+    "peopleFactKey": "Short key of the fact (for example “job”, “address”)",
+    "peopleFactValue": "Value of the fact",
+    "peopleFactSource": "Where this fact comes from: document, message or person",
+    "peopleFactConfidence": "Confidence from 0 to 100: 90 and above writes the fact, below asks a question",
+    "peopleNoteBody": "Text of the note"
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

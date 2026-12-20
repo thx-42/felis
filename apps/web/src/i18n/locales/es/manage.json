@@ -283,7 +283,8 @@
       "library": "Biblioteca",
       "memory": "Memoria",
       "denied": "Denegado",
-      "approval": "Aprobaciones"
+      "approval": "Aprobaciones",
+      "people": "Personas"
     },
     "kindLabel": "Tipo",
     "all": "Todo",
@@ -333,7 +334,18 @@
       "approvalNo": "recibió un «no» para: {{summary}}",
       "approvalAllowed": "obtuvo la aprobación para: {{summary}}",
       "approvalRefused": "fue rechazado: {{summary}}",
-      "approvalExpired": "no recibió respuesta a tiempo para: {{summary}}"
+      "approvalExpired": "no recibió respuesta a tiempo para: {{summary}}",
+      "cardCreated": "creó la ficha «{{name}}»",
+      "cardUpdated": "modificó la ficha «{{name}}»",
+      "cardDeleted": "borró la ficha «{{name}}»",
+      "cardMerged": "fusionó «{{from}}» en «{{name}}»",
+      "factAdded": "añadió un dato sobre «{{name}}»",
+      "noteAdded": "añadió una nota sobre «{{name}}»",
+      "nameSet": "eligió cómo llamar a «{{name}}» ({{audience}})",
+      "circleCreated": "creó el círculo «{{name}}»",
+      "circleRenamed": "renombró el círculo «{{from}}» a «{{name}}»",
+      "questionAsked": "hizo una pregunta sobre «{{name}}»",
+      "questionAnswered": "respondió a una pregunta sobre «{{name}}»"
     }
   }
 }

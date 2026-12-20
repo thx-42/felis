@@ -281,7 +281,8 @@
       "library": "资料库",
       "memory": "记忆",
       "denied": "已拒绝",
-      "approval": "审批"
+      "approval": "审批",
+      "people": "人物"
     },
     "kindLabel": "类型",
     "all": "全部",
@@ -331,7 +332,18 @@
       "approvalNo": "收到“拒绝”：{{summary}}",
       "approvalAllowed": "已获批准：{{summary}}",
       "approvalRefused": "被拒绝：{{summary}}",
-      "approvalExpired": "未及时获得答复：{{summary}}"
+      "approvalExpired": "未及时获得答复：{{summary}}",
+      "cardCreated": "创建了卡片“{{name}}”",
+      "cardUpdated": "修改了卡片“{{name}}”",
+      "cardDeleted": "删除了卡片“{{name}}”",
+      "cardMerged": "把“{{from}}”合并到“{{name}}”",
+      "factAdded": "在“{{name}}”上添加了一条信息",
+      "noteAdded": "在“{{name}}”上添加了一条笔记",
+      "nameSet": "选择了如何称呼“{{name}}”（{{audience}}）",
+      "circleCreated": "创建了圈子“{{name}}”",
+      "circleRenamed": "把圈子“{{from}}”改名为“{{name}}”",
+      "questionAsked": "就“{{name}}”提出了问题",
+      "questionAnswered": "回答了关于“{{name}}”的问题"
     }
   }
 }

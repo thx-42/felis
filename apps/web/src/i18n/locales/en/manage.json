@@ -281,7 +281,8 @@
       "library": "Library",
       "memory": "Memory",
       "denied": "Denied",
-      "approval": "Approvals"
+      "approval": "Approvals",
+      "people": "People"
     },
     "kindLabel": "Type",
     "all": "All",
@@ -331,7 +332,18 @@
       "approvalNo": "got a “no” for: {{summary}}",
       "approvalAllowed": "was allowed: {{summary}}",
       "approvalRefused": "was refused: {{summary}}",
-      "approvalExpired": "got no answer in time for: {{summary}}"
+      "approvalExpired": "got no answer in time for: {{summary}}",
+      "cardCreated": "created card “{{name}}”",
+      "cardUpdated": "updated card “{{name}}”",
+      "cardDeleted": "deleted card “{{name}}”",
+      "cardMerged": "merged “{{from}}” into “{{name}}”",
+      "factAdded": "added a fact on “{{name}}”",
+      "noteAdded": "added a note on “{{name}}”",
+      "nameSet": "chose what to call “{{name}}” ({{audience}})",
+      "circleCreated": "created circle “{{name}}”",
+      "circleRenamed": "renamed circle “{{from}}” to “{{name}}”",
+      "questionAsked": "asked a question about “{{name}}”",
+      "questionAnswered": "answered a question about “{{name}}”"
     }
   }
 }
