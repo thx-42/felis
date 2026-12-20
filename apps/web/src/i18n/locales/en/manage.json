@@ -349,7 +349,9 @@
       "documentPeopleSet": "changed the people of document “{{name}}”",
       "mailSent": "sent “{{subject}}” to {{to}}",
       "followUpDecided": "took care of the follow-up for “{{title}}”",
-      "followUpDismissed": "set aside the follow-up for “{{title}}”"
+      "followUpDismissed": "set aside the follow-up for “{{title}}”",
+      "documentKeptPrivate": "kept « {{name}} » privately",
+      "documentKeptShared": "put « {{name}} » in the shared library"
     }
   }
 }

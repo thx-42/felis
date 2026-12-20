@@ -1,4 +1,5 @@
 import { type AgentHeader, delegateToolName } from "@felis/shared";
+import { keepFileToolName } from "../documents/keep-file.ts";
 import { fileAction, fileSummary } from "../gateway/files.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isMacTool } from "../mac/mac-tools.ts";
@@ -56,6 +57,30 @@ function planDelegate(
   };
 }
 
+/**
+ * Keeping a file asks the requester's « create » line, like writing a note
+ * (D-304); a mail always waits for a human yes (D-303).
+ */
+function planLibraryOrMail(
+  deps: ExecuteDeps,
+  job: Job,
+  call: ToolRequest,
+  isPlanning: boolean,
+): Planned {
+  const { toolName, input } = call;
+  const keep = toolName === keepFileToolName;
+  const action = keep ? "library.write" : "mail.send";
+  const verdict = authorize({
+    actorMemberId: job.agentMemberId,
+    targetMemberId: job.agentMemberId,
+    action,
+    planning: isPlanning,
+  });
+  const locale = workspaceLocale(deps.db, job.workspaceId);
+  const summary = keep ? toolName : mailSummary(input, locale);
+  return { toolName, input, summary, verdict, risky: !keep, asked: { action } };
+}
+
 /** What a call is, and authorize()'s verdict; undefined for no such tool. */
 export function plan(
   deps: ExecuteDeps,
@@ -92,17 +117,8 @@ export function plan(
       asked: { action },
     };
   }
-  if (toolName === mailToolName) {
-    const verdict = authorize({
-      actorMemberId: job.agentMemberId,
-      targetMemberId: job.agentMemberId,
-      action: "mail.send",
-      planning: isPlanning,
-    });
-    const locale = workspaceLocale(deps.db, job.workspaceId);
-    const summary = mailSummary(input, locale);
-    const asked = { action: "mail.send" };
-    return { toolName, input, summary, verdict, risky: true, asked };
+  if (toolName === keepFileToolName || toolName === mailToolName) {
+    return planLibraryOrMail(deps, job, call, isPlanning);
   }
   if (isMacTool(toolName)) {
     const verdict = authorize({

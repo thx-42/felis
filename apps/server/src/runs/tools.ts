@@ -14,6 +14,7 @@ import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
 import { roomToolSpecs } from "../chat/room-tool-specs.ts";
 import { roomToolNames } from "../chat/room-tools.ts";
+import { keepFileToolName, keepFileToolSpec } from "../documents/keep-file.ts";
 import { fileInput, fileInputNoComputer } from "../gateway/files.ts";
 import {
   goalTeamToolNames,
@@ -221,6 +222,7 @@ export function toolsFor({
         }
       : {}),
     ...(gatewayRun ? {} : mailToolSpec(locale)),
+    ...keepFileToolSpec(locale),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
     ...(header.computer === true && mac && !gatewayRun
@@ -284,6 +286,7 @@ export function runsInLoop(name: string): boolean {
   return (
     name === "send_file" ||
     name === mailToolName ||
+    name === keepFileToolName ||
     inLoop.includes(name) ||
     isComputerTool(name) ||
     isMacTool(name) ||

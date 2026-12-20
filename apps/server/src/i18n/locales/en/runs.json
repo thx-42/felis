@@ -332,7 +332,14 @@
       "noAccount": "No mail account can send: add a Gmail account, or a sending server (SMTP) to an IMAP account, in ⚙ › Sensors.",
       "noFile": "This document cannot be attached: check its path with search_library.",
       "sent": "E-mail sent to {{to}}."
-    }
+    },
+    "keepFile": {
+      "notFound": "No file « {{name}} » sent by a person in this conversation. Use the file's exact name.",
+      "noPrivate": "This person has no personal agent: no private library for this file. Leave it in the conversation, or ask them whether it may go to the shared library.",
+      "private": "« {{name}} » is kept in their private library ({{path}}): it will be read and filed.",
+      "shared": "« {{name}} » is kept in the workspace's shared library ({{path}}): it will be read and filed."
+    },
+    "fileReadText": "{{head}}, text read:\n```\n{{text}}\n```"
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
@@ -539,7 +546,10 @@
     "mailTo": "Recipient's address.",
     "mailSubject": "Subject of the e-mail.",
     "mailBody": "Text of the e-mail, ready to go.",
-    "mailAttachments": "Paths of library documents to attach (documents/…)."
+    "mailAttachments": "Paths of library documents to attach (documents/…).",
+    "keepFile": "Keeps a file sent in this conversation (photo, PDF, document) in a library, where it is read and filed. Keep only what is worth finding later (papers, invoices, contracts, letters, certificates…), not a photo sent to ask a question. By default it stays private to the person who sent it. Share it only if they said so; if it would help others (a document about several people of the workspace), ask them first whether it may be shared.",
+    "keepFileName": "The exact file name, as it appears in the conversation.",
+    "keepFileShared": "true for the workspace's shared library, only if the person asked or agreed; false (default) for their private library."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

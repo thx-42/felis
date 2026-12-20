@@ -332,7 +332,14 @@
       "noAccount": "Kein Mailkonto kann senden: Füge unter ⚙ › Sensoren ein Gmail-Konto oder einem IMAP-Konto einen Postausgangsserver (SMTP) hinzu.",
       "noFile": "Dieses Dokument kann nicht angehängt werden: Prüfe seinen Pfad mit search_library.",
       "sent": "E-Mail an {{to}} gesendet."
-    }
+    },
+    "keepFile": {
+      "notFound": "Keine Datei « {{name}} », die eine Person in diesem Gespräch gesendet hat. Nutze den genauen Dateinamen.",
+      "noPrivate": "Diese Person hat keinen persönlichen Agenten: keine private Bibliothek für diese Datei. Lass sie im Gespräch, oder frag, ob sie in die gemeinsame Bibliothek darf.",
+      "private": "« {{name}} » ist in ihrer privaten Bibliothek ({{path}}): Sie wird gelesen und eingeordnet.",
+      "shared": "« {{name}} » ist in der gemeinsamen Bibliothek des Workspace ({{path}}): Sie wird gelesen und eingeordnet."
+    },
+    "fileReadText": "{{head}}, gelesener Text:\n```\n{{text}}\n```"
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -539,7 +546,10 @@
     "mailTo": "Adresse des Empfängers.",
     "mailSubject": "Betreff der E-Mail.",
     "mailBody": "Text der E-Mail, versandfertig.",
-    "mailAttachments": "Pfade von Dokumenten der Bibliothek zum Anhängen (documents/…)."
+    "mailAttachments": "Pfade von Dokumenten der Bibliothek zum Anhängen (documents/…).",
+    "keepFile": "Bewahrt eine in diesem Gespräch gesendete Datei (Foto, PDF, Dokument) in einer Bibliothek auf, wo sie gelesen und eingeordnet wird. Behalte nur, was sich später wiederzufinden lohnt (Papiere, Rechnungen, Verträge, Briefe, Bescheinigungen…), kein Foto, das für eine Frage gesendet wurde. Standardmäßig bleibt sie privat für die Person, die sie gesendet hat. Teile sie nur, wenn die Person es gesagt hat; wäre sie für andere nützlich (ein Dokument über mehrere Personen des Workspace), frag zuerst, ob sie geteilt werden darf.",
+    "keepFileName": "Der genaue Dateiname, wie er im Gespräch erscheint.",
+    "keepFileShared": "true für die gemeinsame Bibliothek des Workspace, nur wenn die Person es verlangt oder zugestimmt hat; false (Standard) für ihre private Bibliothek."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

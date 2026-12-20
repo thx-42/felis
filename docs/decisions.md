@@ -4631,3 +4631,23 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Dépendances** : `nodemailer` (MIT-0, la référence de l'envoi d'e-mails en Node, déjà présente
   par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
   SMTP local.
+
+## D-304 — Fichiers reçus : l'agent décide de les garder, privés par défaut (2026-12-21, tranche 32)
+
+Demande de Teo : envoyer des documents depuis une messagerie ; l'agent juge s'ils valent d'être
+gardés (pas une photo envoyée pour une question) ; un papier qui ne concerne que soi reste privé,
+sauf si on le dit ou si l'agent demande et qu'on accepte.
+
+- **Gateway** : une messagerie donne les fichiers d'un message (`files` de
+  `GatewayInboundMessage`, téléchargés seulement après l'accès vérifié, 20 Mo et 10 fichiers au
+  plus) ; ils deviennent des fichiers de la conversation comme dans felis. Un message fait
+  seulement d'une photo passe aussi.
+- **Plus de rangement automatique** (remplace celui de D-301) : l'outil `keep_file` (action
+  `library.write`, ligne « Créer » du demandeur) garde un fichier envoyé par une personne dans la
+  conversation. Par défaut dans la bibliothèque **privée** de l'agent personnel de l'expéditeur ;
+  dans la bibliothèque commune du workspace (`shared: true`) seulement si la personne l'a dit ou
+  accepté, l'agent lui demandant d'abord si c'est utile à d'autres. Une personne sans agent
+  personnel (sans compte) n'a pas de bibliothèque privée : le fichier reste dans la conversation
+  ou va en commun avec son accord.
+- **Lecture par l'agent** : le texte d'un PDF ou d'un Word envoyé lui est donné (avant, seulement
+  « non lisible »), pour qu'il sache ce que c'est.

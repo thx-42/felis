@@ -332,7 +332,14 @@
       "noAccount": "Ninguna cuenta de correo puede enviar: añade una cuenta de Gmail, o un servidor de salida (SMTP) a una cuenta IMAP, en ⚙ › Sensores.",
       "noFile": "Este documento no se puede adjuntar: comprueba su ruta con search_library.",
       "sent": "Correo enviado a {{to}}."
-    }
+    },
+    "keepFile": {
+      "notFound": "No hay ningún archivo « {{name}} » enviado por una persona en esta conversación. Usa el nombre exacto del archivo.",
+      "noPrivate": "Esta persona no tiene agente personal: no hay biblioteca privada para este archivo. Déjalo en la conversación, o pregúntale si puede ir a la biblioteca común.",
+      "private": "« {{name}} » se guarda en su biblioteca privada ({{path}}): se leerá y clasificará.",
+      "shared": "« {{name}} » se guarda en la biblioteca común del workspace ({{path}}): se leerá y clasificará."
+    },
+    "fileReadText": "{{head}}, texto leído:\n```\n{{text}}\n```"
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
@@ -540,7 +547,10 @@
     "mailTo": "Dirección del destinatario.",
     "mailSubject": "Asunto del correo.",
     "mailBody": "Texto del correo, listo para enviar.",
-    "mailAttachments": "Rutas de documentos de la biblioteca para adjuntar (documents/…)."
+    "mailAttachments": "Rutas de documentos de la biblioteca para adjuntar (documents/…).",
+    "keepFile": "Guarda un archivo enviado en esta conversación (foto, PDF, documento) en una biblioteca, donde se lee y clasifica. Guarda solo lo que merece encontrarse más tarde (papeles, facturas, contratos, cartas, certificados…), no una foto enviada para hacer una pregunta. Por defecto queda privado para la persona que lo envió. Compártelo solo si lo dijo; si sería útil para otros (un documento sobre varias personas del workspace), pregúntale antes si puede compartirse.",
+    "keepFileName": "El nombre exacto del archivo, tal como aparece en la conversación.",
+    "keepFileShared": "true para la biblioteca común del workspace, solo si la persona lo pidió o aceptó; false (por defecto) para su biblioteca privada."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

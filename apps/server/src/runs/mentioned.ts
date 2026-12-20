@@ -7,6 +7,7 @@ import { readMentions } from "../chat/mentions.ts";
 import { projectsText } from "../chat/project-thread.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
+import { extractText, readableMediaType } from "../documents/extract.ts";
 import { AppError } from "../errors.ts";
 import { noteOutside } from "../guard/outside-notes.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -44,6 +45,29 @@ function size(
       });
 }
 
+/** A PDF or Word file's text, so the agent can tell what it is (D-304). */
+async function documentText(
+  dataDir: string,
+  row: ReturnType<typeof uploadRows>[number],
+  head: string,
+  locale: ReturnType<typeof workspaceLocale>,
+): Promise<string> {
+  const extracted = readableMediaType(row.mediaType, row.name)
+    ? await extractText({
+        bytes: new Uint8Array(await readFile(uploadPath(dataDir, row))),
+        mediaType: row.mediaType,
+        name: row.name,
+      })
+    : null;
+  if (extracted === null || extracted.text.trim() === "") {
+    return translate(locale, "runs:model.fileNotReadable", { head });
+  }
+  return translate(locale, "runs:model.fileReadText", {
+    head,
+    text: extracted.text.slice(0, textMax),
+  });
+}
+
 async function filesText(where: Where & { dataDir: string }, ids: string[]) {
   const parts: string[] = [];
   const locale = workspaceLocale(where.db, where.workspaceId);
@@ -58,7 +82,7 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
       continue;
     }
     if (!textual.test(row.mediaType)) {
-      parts.push(translate(locale, "runs:model.fileNotReadable", { head }));
+      parts.push(await documentText(where.dataDir, row, head, locale));
       continue;
     }
     const text = (await readFile(uploadPath(where.dataDir, row), "utf8")).slice(

@@ -332,7 +332,14 @@
       "noAccount": "没有可以发信的邮箱账户：请在 ⚙ › Sensors 中添加 Gmail 账户，或为 IMAP 账户添加发信服务器（SMTP）。",
       "noFile": "无法附加此文档：请用 search_library 检查其路径。",
       "sent": "邮件已发送给 {{to}}。"
-    }
+    },
+    "keepFile": {
+      "notFound": "本对话中没有由人发送的文件 « {{name}} »。请使用确切的文件名。",
+      "noPrivate": "此人没有个人智能体：没有可存放此文件的私人资料库。请把它留在对话中，或问对方能否放入共享资料库。",
+      "private": "« {{name}} » 已保存到其私人资料库（{{path}}）：将被读取并归类。",
+      "shared": "« {{name}} » 已保存到工作区共享资料库（{{path}}）：将被读取并归类。"
+    },
+    "fileReadText": "{{head}}，读取的文本：\n```\n{{text}}\n```"
   },
   "tools": {
     "askChoices": "提出一个带有可勾选答案的问题，显示在你的消息下方。 问题会单独显示在一个框里：不要在正文里重复。",
@@ -539,7 +546,10 @@
     "mailTo": "收件人地址。",
     "mailSubject": "邮件主题。",
     "mailBody": "可直接发送的邮件正文。",
-    "mailAttachments": "要附加的资料库文档路径 (documents/…)。"
+    "mailAttachments": "要附加的资料库文档路径 (documents/…)。",
+    "keepFile": "将本对话中发送的文件（照片、PDF、文档）保存到资料库，在那里读取并归类。只保存日后值得查找的内容（证件、发票、合同、信件、证明等），不保存为提问而发的照片。默认仅对发送者本人私有。只有对方说了才共享；如果对他人有用（涉及工作区多人的文档），先问对方是否可以共享。",
+    "keepFileName": "文件的确切名称，与对话中显示的一致。",
+    "keepFileShared": "true 表示工作区共享资料库，仅在对方要求或同意时使用；false（默认）表示其私人资料库。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",

@@ -332,7 +332,14 @@
       "noAccount": "Aucun compte de messagerie ne peut envoyer : ajoute un compte Gmail, ou un serveur d'envoi (SMTP) à un compte IMAP, dans ⚙ › Capteurs.",
       "noFile": "Ce document ne peut pas être joint : vérifie son chemin avec search_library.",
       "sent": "E-mail envoyé à {{to}}."
-    }
+    },
+    "keepFile": {
+      "notFound": "Aucun fichier « {{name}} » envoyé par une personne dans cette conversation. Reprends le nom exact du fichier.",
+      "noPrivate": "Cette personne n’a pas d’agent personnel : pas de bibliothèque privée pour ce fichier. Laisse-le dans la conversation, ou demande-lui s’il peut aller dans la bibliothèque commune.",
+      "private": "« {{name}} » est gardé dans sa bibliothèque privée ({{path}}) : il va être lu et classé.",
+      "shared": "« {{name}} » est gardé dans la bibliothèque commune du workspace ({{path}}) : il va être lu et classé."
+    },
+    "fileReadText": "{{head}}, texte lu :\n```\n{{text}}\n```"
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
@@ -539,7 +546,10 @@
     "mailTo": "Adresse du destinataire.",
     "mailSubject": "Objet de l'e-mail.",
     "mailBody": "Texte de l'e-mail, prêt à partir.",
-    "mailAttachments": "Chemins de documents de la bibliothèque à joindre (documents/…)."
+    "mailAttachments": "Chemins de documents de la bibliothèque à joindre (documents/…).",
+    "keepFile": "Garde un fichier envoyé dans cette conversation (photo, PDF, document) dans une bibliothèque, où il est lu et classé. Garde seulement ce qui vaut la peine d’être retrouvé plus tard (papiers, factures, contrats, courriers, attestations…), pas une photo envoyée pour poser une question. Par défaut il reste privé à la personne qui l’a envoyé. Ne le mets en commun que si elle l’a dit ; si c’est utile à d’autres (un document qui concerne plusieurs personnes du workspace), demande-lui d’abord s’il peut être en commun.",
+    "keepFileName": "Le nom exact du fichier, comme il apparaît dans la conversation.",
+    "keepFileShared": "true pour la bibliothèque commune du workspace, seulement si la personne l’a demandé ou accepté ; false (par défaut) pour sa bibliothèque privée."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

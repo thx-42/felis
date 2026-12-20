@@ -5,6 +5,7 @@ import {
 } from "@felis/shared";
 import { seatFileFor } from "../agents/personal-guard.ts";
 import { noDeciderFor } from "../approvals/votes.ts";
+import { keepFileToolName, performKeepFile } from "../documents/keep-file.ts";
 import { AppError } from "../errors.ts";
 import { sendComputerFile } from "../gateway/files.ts";
 import { gateDanger } from "../guard/danger-gate.ts";
@@ -40,6 +41,7 @@ export function runsAction(name: string): boolean {
   return (
     name === "send_file" ||
     name === mailToolName ||
+    name === keepFileToolName ||
     isComputerTool(name) ||
     isProjectTool(name) ||
     isMacTool(name) ||
@@ -148,6 +150,9 @@ async function perform(
   if (toolName === "send_file")
     return sendComputerFile(deps, job, input, locale);
   if (toolName === mailToolName) return performMail(deps, job, input, locale);
+  if (toolName === keepFileToolName) {
+    return performKeepFile(deps, job, input, locale);
+  }
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
   }
