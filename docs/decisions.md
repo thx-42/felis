@@ -2990,12 +2990,17 @@ Une session est un fil, à plat : plus de « créer un fil » sous un message, s
 lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
 à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
 titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
-Le bouton « Résumer » et `/summary` demandent confirmation avant de solliciter l’agent sans outil,
+Le bouton « Compacter » et `/summary` demandent confirmation avant de solliciter l’agent sans outil,
 sur le compte du demandeur. Il faut six nouveaux messages visibles contenant du texte dans ce fil.
 Le serveur conserve la date du résumé réussi et l’identifiant du dernier message lu au départ de
 la requête. Les messages arrivés entre-temps comptent pour le prochain résumé. Pour les résumés
 antérieurs à la migration 0098, le compteur repart à la mise à jour et la date reste inconnue.
-Le résumé ne modifie pas le contexte envoyé au modèle.
+Une compaction réussie remplace les échanges couverts par leur synthèse dans les prochains
+appels au modèle. L’historique affiché et la recherche restent complets. Les pièces jointes et
+mentions anciennes ne sont plus injectées. Les sessions CLI repartent de la synthèse. Au-delà
+de 40 000 caractères, chaque bloc enrichit la synthèse précédente avant la sauvegarde atomique.
+Les anciens résumés sans date ne remplacent jamais le contexte. Un run actif ou en attente
+bloque la compaction.
 
 Une session ouverte sans nom prend
 celui de ses premiers mots.

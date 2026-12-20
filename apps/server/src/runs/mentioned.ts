@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Mentions } from "@felis/shared";
 import { artifactsText } from "../artifacts/artifact-mention.ts";
 import { cardsText } from "../board/card-mention.ts";
-import { contextMessages } from "../chat/lineage.ts";
+import { modelHistory } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
 import { projectsText } from "../chat/project-thread.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
@@ -196,7 +196,7 @@ export async function mentionedExtras(
   threadId: string,
 ): Promise<Map<string, string>> {
   const extras = new Map<string, string>();
-  const rows = contextMessages(where.db, threadId);
+  const rows = modelHistory(where.db, threadId).rows;
   for (const row of rows) {
     const mentions = readMentions(row.mentions);
     const named =

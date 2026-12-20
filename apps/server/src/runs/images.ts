@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { contextMessages } from "../chat/lineage.ts";
+import { modelHistory } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
@@ -38,7 +38,7 @@ export async function joinedImages(
   const { dataDir } = where;
   if (dataDir === undefined) return found;
   const wanted: { messageId: string; ids: string[] }[] = [];
-  for (const row of contextMessages(where.db, threadId)) {
+  for (const row of modelHistory(where.db, threadId).rows) {
     const { files } = readMentions(row.mentions);
     if (files.length > 0) wanted.push({ messageId: row.id, ids: files });
   }

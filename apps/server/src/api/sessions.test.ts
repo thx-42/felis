@@ -7,10 +7,12 @@ import {
   workspaceSchema,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
+import { readSeatFile } from "../agents/seat.ts";
 import { nameSession } from "../chat/auto-title.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { newId } from "../db/id.ts";
-import { provider } from "../db/schema.ts";
+import { cliSession, provider, run } from "../db/schema.ts";
+import { cliPrompt } from "../runs/cli-prompt.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { sequenceModel } from "../runs/testing.ts";
 import { createSignedInApp } from "./testing.ts";
@@ -72,7 +74,7 @@ async function setUp(
         )
       ).json(),
     ).sessions;
-  return { threadId: created.threadId ?? "", list, modelFactory };
+  return { threadId: created.threadId ?? "", list, modelFactory, script };
 }
 
 test("a session takes its name from its first words and is found again", async () => {
@@ -127,6 +129,83 @@ test("a session takes its name from its first words and is found again", async (
   expect(await list("?q=12 avril")).toMatchObject([
     { title: "Voyage au Japon", summary: "Départ le 12 avril." },
   ]);
+});
+
+test("compaction replaces history in model calls but keeps it in the conversation", async () => {
+  const { threadId, script } = await setUp();
+  const path = `/api/threads/${threadId}`;
+  const state = async () =>
+    threadStateSchema.parse(
+      await (await server.browser.get(`${path}/messages`)).json(),
+    );
+  const authorMemberId = (await state()).selfMemberId;
+  const add = (bodyMd: string) =>
+    postMessage(server.db, { threadId, authorMemberId, bodyMd });
+  const compact = () => server.browser.post(`${path}/summary`, {});
+  add("old-first-unique");
+  for (let i = 0; i < 5; i++) add("x".repeat(9000));
+  add("old-last-unique");
+  const before = (await state()).messages;
+  const calls = script.guardPrompts.length;
+  expect((await compact()).status).toBe(200);
+  const chunks = script.guardPrompts.slice(calls);
+  expect(chunks[0]).toContain("old-first-unique");
+  expect(chunks.at(-1)).toContain("old-last-unique");
+  expect(chunks.at(-1)).toContain("Départ le 12 avril.");
+  expect((await state()).messages).toEqual(before);
+  await server.browser.post(`${path}/messages`, { bodyMd: "next-turn-unique" });
+  await server.runs.idle();
+  const prompt = script.prompts.at(-1);
+  expect(prompt).toContain("Départ le 12 avril.");
+  expect(prompt).toContain("next-turn-unique");
+  expect(prompt).not.toContain("old-first-unique");
+  expect(prompt).not.toContain("old-last-unique");
+  for (let i = 0; i < 6; i++) add("second-batch");
+  expect((await compact()).status).toBe(200);
+  expect(script.guardPrompts.at(-1)).toContain("Départ le 12 avril.");
+  expect(script.guardPrompts.at(-1)).toContain("second-batch");
+  expect(script.guardPrompts.at(-1)).not.toContain("old-last-unique");
+});
+
+test("the CLI starts fresh from the summary without replaying the old session", async () => {
+  const { threadId } = await setUp();
+  const first = server.db.select().from(run).get();
+  if (!first) throw new Error("Missing opening run");
+  const { agentMemberId, providerId } = first;
+  server.db
+    .insert(cliSession)
+    .values({
+      threadId,
+      agentMemberId,
+      providerId,
+      sessionId: "old",
+      toolsKey: "tools",
+    })
+    .run();
+  const path = `/api/threads/${threadId}`;
+  const { selfMemberId } = threadStateSchema.parse(
+    await (await server.browser.get(`${path}/messages`)).json(),
+  );
+  const say = (bodyMd: string) =>
+    postMessage(server.db, { threadId, authorMemberId: selfMemberId, bodyMd });
+  for (let i = 0; i < 6; i++) say("old-cli-history");
+  expect((await server.browser.post(`${path}/summary`, {})).status).toBe(200);
+  expect(server.db.select().from(cliSession).all()).toEqual([]);
+  const next = say("next-cli-turn");
+  const input = {
+    threadId,
+    agentMemberId,
+    runId: newId(),
+    file: await readSeatFile(server.db, agentMemberId),
+  };
+  const prompt = cliPrompt(server.db, { ...input, seen: null });
+  expect(prompt.text).toContain("Départ le 12 avril.");
+  expect(prompt.text).toContain("next-cli-turn");
+  expect(prompt.text).not.toContain("old-cli-history");
+  say("another-turn");
+  expect(cliPrompt(server.db, { ...input, seen: next.id }).text).not.toContain(
+    "Départ le 12 avril.",
+  );
 });
 
 test("a session is named by its agent after the first exchange, once", async () => {
