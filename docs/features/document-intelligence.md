@@ -231,7 +231,8 @@ une fois la suppression, la confidentialité et la reprise vérifiées sur ce pa
 
 ### Périmètre restant
 
-L’analyse s’appuie sur les références explicites. Le rapprochement de références différentes,
+L’analyse s’appuie sur les références explicites, rapprochées malgré leur écriture (D-320).
+Les références vraiment différentes d’un même dossier,
 la séparation des scans, la reprise des anciens mails, le repêchage des ignorés, les pièces
 jointes des salons et les connecteurs métier restent à développer. Le plafond par source ne
 remplace pas un budget monétaire. Les comparaisons sont disponibles sur demande. Les anomalies nouvelles sont signalées une

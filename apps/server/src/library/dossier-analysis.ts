@@ -1,5 +1,6 @@
 import type { DossierEntry, DossierReport } from "@felis/shared";
 import { dedupeConfirmed } from "./dossier-facts.ts";
+import { issuerKey, referenceKey } from "./dossier-keys.ts";
 import { dossierMetrics, type MeasuredDossier } from "./dossier-metrics.ts";
 
 type Balance = DossierReport["dossiers"][number]["balances"][number];
@@ -31,11 +32,10 @@ function dossierIdOf(issuer: string, reference: string): string {
 function groupEntries(entries: readonly DossierEntry[]): Grouped[] {
   const groups = new Map<string, Grouped>();
   entries.forEach((entry, index) => {
-    const key = JSON.stringify(
-      [entry.issuer, entry.reference].map((v) =>
-        v.normalize("NFC").toLowerCase().replace(/\s+/gu, " "),
-      ),
-    );
+    const key = JSON.stringify([
+      issuerKey(entry.issuer),
+      referenceKey(entry.reference),
+    ]);
     let group = groups.get(key);
     if (!group) {
       group = { issuer: entry.issuer, reference: entry.reference, entries: [] };

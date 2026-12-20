@@ -4899,3 +4899,14 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
 - Un règlement sans montant, dans une autre devise ou supérieur à ce qui reste dû laisse le
   dossier entier, exclu des délais comme avant (D-317). Les avoirs n'entrent pas dans la
   répartition : ils restent dans le solde du dossier.
+
+## D-320 — Une référence ou un émetteur écrit autrement reste le même dossier (tranche 32)
+
+- Les dossiers se regroupent sur une clé normalisée : sans accents ni casse ni ponctuation.
+  La référence perd ses espaces et un « N° », « Réf. » ou « Numéro » en tête (« N° DEV 987 »,
+  « dev987 » et « DEV-987 » ne font qu'un). L'émetteur perd sa forme juridique (SARL, SAS,
+  EURL, GmbH…).
+- Les filtres des outils de l'agent (`query_events`…) utilisent la même clé.
+- Pas de rapprochement approximatif au-delà (« DEV-987 » et « DEV-988 » restent distincts,
+  un préfixe différent aussi) : une erreur de regroupement fausserait les soldes, alors
+  qu'un dossier coupé en deux se voit et se corrige.

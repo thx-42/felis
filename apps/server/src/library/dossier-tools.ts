@@ -6,6 +6,7 @@ import { docScopeNow } from "./doc-scope.ts";
 import { today } from "./document-note.ts";
 import type { DocumentToolReady } from "./document-tools.ts";
 import { dossierReport } from "./dossier-analysis.ts";
+import { issuerKey, referenceKey } from "./dossier-keys.ts";
 import { dossierMetrics } from "./dossier-metrics.ts";
 import { visibleEvents } from "./dossier-store.ts";
 
@@ -54,9 +55,9 @@ export async function dossierTool(
         ((!filter.eventId || filter.eventId === e.id) &&
           (!filter.kind || filter.kind === e.kind))) &&
       (!filter.reference ||
-        e.reference.toLowerCase() === filter.reference.toLowerCase()) &&
+        referenceKey(e.reference) === referenceKey(filter.reference)) &&
       (!filter.issuer ||
-        e.issuer.toLowerCase().includes(filter.issuer.toLowerCase())) &&
+        issuerKey(e.issuer).includes(issuerKey(filter.issuer))) &&
       (name === "cycle_metrics" ||
         ((!filter.from || e.date >= filter.from) &&
           (!filter.to || e.date <= filter.to))),
