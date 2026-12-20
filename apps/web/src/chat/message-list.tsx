@@ -39,7 +39,7 @@ function Body({ message }: { message: Message }) {
     message.card?.kind === "choices"
       ? proseWithout(message.bodyMd, message.card.question)
       : message.bodyMd;
-  return text ? <Markdown text={text} /> : null;
+  return text ? <Markdown text={text} className="text-[15.5px]" /> : null;
 }
 
 const MessageRow = memo(function MessageRow({
@@ -239,7 +239,6 @@ function byAuthor(items: readonly ThreadItem[]): Group[] {
 }
 
 export function MessageList({
-  selfMemberId,
   messages,
   runs,
   toolCalls = [],
@@ -247,7 +246,6 @@ export function MessageList({
   onRetry,
   cards = noCards,
 }: {
-  selfMemberId?: string | undefined;
   messages: readonly Message[];
   runs: readonly Run[];
   toolCalls?: readonly ToolCall[];
@@ -286,9 +284,6 @@ export function MessageList({
           className={cn(
             "flex flex-col gap-1",
             index === 0 ? "mt-0" : "mt-2 md:mt-1.5",
-            group.author !== undefined &&
-              group.author === selfMemberId &&
-              "-mx-3 rounded-md bg-surface px-3 py-2.5 max-md:-mx-1 md:w-fit md:max-w-[90%] md:min-w-56",
           )}
         >
           {group.items.map((item, index) => (

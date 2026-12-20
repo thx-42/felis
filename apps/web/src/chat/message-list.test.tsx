@@ -199,7 +199,7 @@ test("shows a sub-agent’s actions inside its delegation’s line", () => {
   );
 });
 
-test("groups consecutive messages by author and only surfaces mine", () => {
+test("groups consecutive messages by author without a separate background for humans", () => {
   const say = (
     id: string,
     authorMemberId: string,
@@ -215,7 +215,6 @@ test("groups consecutive messages by author and only surfaces mine", () => {
   });
   const html = renderToStaticMarkup(
     <MessageList
-      selfMemberId="h1"
       messages={[
         say("m1", "h1", "Raconte.", 1),
         say("m2", "h1", "Et ajoute un titre.", 2),
@@ -228,8 +227,7 @@ test("groups consecutive messages by author and only surfaces mine", () => {
       onRetry={async () => undefined}
     />,
   );
-  // One surface for my whole group, none for another human or the agent.
-  expect(html.match(/bg-surface/g)).toHaveLength(1);
+  expect(html).not.toContain("bg-surface");
   // One heading per author group: one profile face, one agent badge.
   expect(html.split("Voir le profil de Teo")).toHaveLength(2);
   expect(html.split("Voir le profil de Lina")).toHaveLength(2);
@@ -271,7 +269,6 @@ test("quotes the answered message with a link to it", () => {
       }}
     >
       <MessageList
-        selfMemberId="h1"
         messages={[answered, reply]}
         runs={[]}
         members={[teo, moka]}
