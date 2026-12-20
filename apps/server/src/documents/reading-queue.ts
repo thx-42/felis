@@ -4,12 +4,10 @@ import {
   documentDataSchema,
   documentPartySchema,
 } from "@felis/shared";
-import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import { z } from "zod";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import { documentText } from "../db/schema.ts";
 import {
   type DocumentFile,
   readDocumentFile,
@@ -271,30 +269,4 @@ export function enqueueReading(
 ): void {
   queue.push({ deps, target, path });
   ensureDrain();
-}
-
-const uuidSchema = z.uuid();
-
-function targetOfKey(key: string): LibraryTarget | null {
-  if (key.startsWith("agent:")) {
-    const id = key.slice("agent:".length);
-    return uuidSchema.safeParse(id).success ? { kind: "agent", id } : null;
-  }
-  return uuidSchema.safeParse(key).success ? key : null;
-}
-
-/** At server startup: files left pending by a previous run are read again. */
-export async function resumePendingReadings(deps: {
-  db: Database;
-  dataDir: string;
-}): Promise<void> {
-  const rows = deps.db
-    .select({ libraryKey: documentText.libraryKey, path: documentText.path })
-    .from(documentText)
-    .where(eq(documentText.status, "pending"))
-    .all();
-  for (const row of rows) {
-    const target = targetOfKey(row.libraryKey);
-    if (target !== null) enqueueReading(deps, target, row.path);
-  }
 }

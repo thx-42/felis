@@ -325,3 +325,20 @@ export function searchDocuments(
   const rows = z.array(searchRowSchema).parse(raw);
   return rankedSummaries(sqlite, scope, rows, expression, orExpression);
 }
+
+/**
+ * Files marked read whose agent reading never happened (no type noted): left by a
+ * server where no agent could read them, before D-305 told the two apart.
+ */
+export function unanalyzedDocuments(
+  db: Database,
+): { libraryKey: string; path: string }[] {
+  return sqliteOf(db)
+    .prepare(
+      `SELECT t.library_key AS libraryKey, t.path AS path
+         FROM document_text t
+         JOIN document_meta m ON m.library_key = t.library_key AND m.path = t.path
+        WHERE t.stage = 'done' AND m.kind IS NULL`,
+    )
+    .all() as { libraryKey: string; path: string }[];
+}

@@ -1,4 +1,9 @@
-import { documentDetailSchema, documentListSchema } from "@felis/shared";
+import {
+  createAgentResponseSchema,
+  documentDetailSchema,
+  documentListSchema,
+  workspaceSchema,
+} from "@felis/shared";
 import { MockLanguageModelV4 } from "ai/test";
 import { afterAll, afterEach, expect, test } from "vitest";
 import { closeOcr } from "../documents/ocr.ts";
@@ -107,4 +112,47 @@ test("a damaged file is listed as failed, files waiting show their place", async
     position: null,
   });
   expect(byName.get("b.txt")).toMatchObject({ stage: "done", position: null });
+});
+
+test("a workspace without its own agent has its files read by a member's personal agent", async () => {
+  server = await createSignedInApp({
+    modelFactory: () => readingModel(reading),
+  });
+  const { ws: home } = await workspaceWithMoka(server);
+  const created = await server.browser.post(`/api/workspaces/${home}/agents`, {
+    personal: true,
+    handle: "pixel",
+    name: "Pixel",
+    description: "",
+    appearance: { hue: 10, pattern: "solid" },
+    provider: "deepseek",
+    model: "deepseek-chat",
+    body: "Tu es Pixel.",
+  });
+  createAgentResponseSchema.parse(await created.json());
+  const office = workspaceSchema.parse(
+    await (
+      await server.browser.post("/api/workspaces", {
+        name: "Bureau",
+        icon: "B",
+        locale: "fr",
+        timezone: "Europe/Paris",
+      })
+    ).json(),
+  ).id;
+  const base = `/api/workspaces/${office}/library`;
+  await upload(server.browser, base, "courses.txt", "text/plain", text("Pain"));
+  await idle();
+  const read = documentDetailSchema.parse(
+    await (
+      await server.browser.get(
+        `${base}/documents/one?${pathQuery("documents/courses.txt")}`,
+      )
+    ).json(),
+  );
+  expect(read).toMatchObject({
+    stage: "done",
+    summary: "Une liste de courses.",
+    classifiedBy: "Pixel",
+  });
 });

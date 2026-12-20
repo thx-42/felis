@@ -4653,3 +4653,7 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   photo ; un PDF ou un Word n'a qu'une tuile avec son extension : rendre la première page
   demanderait un moteur de rendu de PDF (canvas) côté serveur ou navigateur, trop lourd pour ce
   gain.
+- **Qui lit** : un workspace sans agent à lui (cas courant depuis l'agent personnel, tranche 26)
+  fait lire ses fichiers par le plus ancien agent qui y travaille, souvent l'agent personnel d'un
+  membre ; avant, la lecture s'arrêtait sans rien dire. Au démarrage, les fichiers qu'aucun agent
+  n'a pu analyser (`textOnly`/`noReader`, ou marqués lus sans type) repartent dans la file.

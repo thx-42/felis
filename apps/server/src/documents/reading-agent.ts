@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
@@ -11,12 +11,15 @@ import {
   configureReading,
   documentReadingSchema,
   type ReadingAgent,
-  resumePendingReadings,
 } from "./reading-queue.ts";
+import { resumePendingReadings } from "./reading-resume.ts";
 
 type Seat = { memberId: string; workspaceId: string };
 
-/** A personal agent reads its own library; a workspace, its oldest own agent. */
+/**
+ * A personal agent reads its own library; a workspace, its oldest own agent, or
+ * else the oldest agent working in it (a member's personal agent, D-305).
+ */
 function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   const scope =
     typeof target === "string"
@@ -41,14 +44,8 @@ function readerSeat(db: Database, target: LibraryTarget): Seat | null {
     .select({ memberId: member.id, workspaceId: member.workspaceId })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(
-      and(
-        eq(member.workspaceId, scope.id),
-        eq(agent.workspaceId, scope.id),
-        isNull(agent.retiredAt),
-      ),
-    )
-    .orderBy(asc(agent.id))
+    .where(and(eq(member.workspaceId, scope.id), isNull(agent.retiredAt)))
+    .orderBy(desc(sql`${agent.workspaceId} = ${scope.id}`), asc(agent.id))
     .get();
   return row ?? null;
 }
