@@ -4766,3 +4766,40 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   repasse tous les fichiers au lecteur.
 - Le panneau ne porte pas le nom de l'agent lecteur (« Merlin » dans la maquette) : l'API ne
   le donne pas, il s'intitule « Remarqué dans tes fichiers ».
+
+## D-312 — Vérifier les informations du lecteur et ranger les foyers (tranche 32)
+
+- Un membre qui peut compléter une fiche peut décider chacun de ses faits en attente.
+  La confirmation conserve la source. Le refus supprime le fait et sa relation par cascade.
+  La table `rejected_fact` mémorise, par fiche, la clé et la valeur normalisées (Unicode NFKC,
+  casse et espaces). Les refus de questions de fait suivent la même règle. La fusion des fiches
+  conserve ces refus. Une valeur différente peut encore être proposée.
+- Le lecteur regroupe les personnes citées ensemble à la même adresse. Pour un couple nommé
+  « M. et Mme X », il cherche aussi les personnes du même nom à cette adresse parmi les fiches
+  visibles du déposant. Seules les fiches du cercle par défaut peuvent bouger. Le lecteur signe
+  et journalise le classement. Un cercle peut révéler une adresse, donc le graphe ne renvoie
+  que les cercles des fiches affichées.
+- La carte `findings` est une carte de message ordinaire, envoyée par `postMessage` dans le
+  tête-à-tête avec le lecteur. Elle contient au plus vingt faits ou questions visibles et
+  décidables, avec leur source. Les décisions mettent à jour toutes les copies de la carte
+  dans la transaction du fait ou de la question. Pour tout accepter ou refuser, le client
+  applique la même opération à chaque entrée en attente. Chaque droit est revérifié.
+- La file en mémoire regroupe les lectures par bibliothèque, déposant et lecteur. Elle publie
+  une seule carte quand le déposant n'a plus de fichier en attente. Les bibliothèques
+  personnelles sont exclues. Après un redémarrage ou sur demande, `verify_findings` retrouve
+  les propositions encore ouvertes dans les fiches et les fichiers lus par cet agent.
+
+## D-313 — Vérifier une info d'un clic, et pouvoir se reprendre (tranche 32)
+
+- Vrai / Faux sont deux petites touches carrées dans le style du bouton d'envoi (✓ en touche
+  principale, ✕ en touche simple), partout où une info reste à vérifier : carte « À vérifier »
+  du chat, onglet Sources d'une fiche, mini-fiche de la carte des liens.
+- Un choix attend **5 secondes** avant d'être envoyé, avec « Annuler » à la place des touches.
+  Quitter l'écran envoie ce qui attendait. Pas d'annulation côté serveur à construire : un rejet
+  envoyé reste un rejet (le fait est retiré et ne revient pas à la relecture, D-312).
+- La fiche d'une personne perd la ligne « Ajoutée par … d'après « chemin » » : l'onglet
+  **Sources** regroupe chaque info sous le fichier (ou l'origine) qui l'a apportée.
+- La carte des liens propose deux vues : **Liens** (positions libres, valeurs partagées) et
+  **Cercles** (chaque fiche attirée vers son cercle, une zone nommée par cercle, sans les valeurs).
+  La mini-fiche se limite au nom, au cercle, au nombre de liens, à trois infos et à un lien vers
+  la fiche ou le fichier.

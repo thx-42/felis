@@ -1,9 +1,11 @@
 import type { AddPersonCardFact } from "@felis/shared";
 import { newId } from "../db/id.ts";
 import { cardFact } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import { askFact } from "./card-questions.ts";
 import type { CardRow, FactRow, QuestionRow } from "./card-rows.ts";
+import { rejected } from "./fact-review.ts";
 
 export type AddFactResult =
   | { kind: "fact"; row: FactRow }
@@ -18,6 +20,8 @@ export function addFact(
   cardRow: CardRow,
   input: AddPersonCardFact,
 ): AddFactResult {
+  if (actor.agent && rejected(actor.db, cardRow.id, input.key, input.value))
+    throw new AppError("ALREADY_DECIDED", "api:errors.cardQuestionAnswered");
   if (input.confidence < 90) {
     return { kind: "question", row: askFact(actor, cardRow, input) };
   }

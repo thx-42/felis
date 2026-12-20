@@ -338,6 +338,8 @@
       "cardUpdated": "änderte die Karte „{{name}}“",
       "cardDeleted": "löschte die Karte „{{name}}“",
       "cardMerged": "führte „{{from}}“ mit „{{name}}“ zusammen",
+      "factConfirmed": "hat eine Angabe zu „{{name}}“ bestätigt",
+      "factRejected": "hat eine Angabe zu „{{name}}“ abgelehnt",
       "factAdded": "fügte eine Angabe zu „{{name}}“ hinzu",
       "noteAdded": "fügte eine Notiz zu „{{name}}“ hinzu",
       "nameSet": "legte fest, wie „{{name}}“ genannt wird ({{audience}})",

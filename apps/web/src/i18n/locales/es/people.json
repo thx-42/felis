@@ -11,7 +11,6 @@
   "loading": "Cargando…",
   "empty": "Aún no hay fichas.",
   "emptyCircle": "No hay fichas en este círculo.",
-  "verify": "Por comprobar",
   "kinds": {
     "member": "Miembro",
     "person": "Persona",
@@ -26,7 +25,6 @@
     "back": "Personas",
     "circle": "Círculo",
     "addedBy": "Añadida por {{name}}",
-    "addedByDoc": "Añadida por {{name}} según «{{doc}}»",
     "someone": "alguien",
     "me": "mí",
     "actionsLabel": "Acciones para {{name}}",
@@ -40,7 +38,8 @@
       "notes": "Notas · {{count}}",
       "names": "Cómo llamarle",
       "documents": "Documentos · {{count}}",
-      "links": "Vínculos"
+      "links": "Vínculos",
+      "sources": "Fuentes · {{count}}"
     },
     "emptyTitle": "Aún no hay mucho",
     "emptyBody": "El agente completará la ficha de {{name}} a partir de las conversaciones y los documentos. También puedes escribirla tú.",
@@ -116,5 +115,22 @@
     "dismiss": "No hace falta",
     "replyPlaceholder": "O responde con tus palabras…",
     "send": "Enviar"
-  }
+  },
+  "sources": {
+    "empty": "Aún no hay fuentes.",
+    "open": "Abrir",
+    "sure": "Seguro"
+  },
+  "check": {
+    "true": "Verdadero",
+    "false": "Falso",
+    "falseRemoved": "Falso · quitado",
+    "undo": "Deshacer",
+    "markTrue": "{{name}}: verdadero",
+    "markFalse": "{{name}}: falso",
+    "title": "Por comprobar",
+    "left": "Por comprobar · {{left}} de {{total}}",
+    "allTrue": "Todo es cierto"
+  },
+  "verify": "Por comprobar"
 }

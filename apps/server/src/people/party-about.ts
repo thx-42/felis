@@ -8,6 +8,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow } from "./card-rows.ts";
 import { askFact } from "./fact-question.ts";
+import { rejected } from "./fact-review.ts";
 
 const askedKeySchema = z.object({ key: z.string() });
 
@@ -70,7 +71,11 @@ export function notePartyAbout(
   if (about === null) return;
   const locale = workspaceLocale(actor.db, actor.workspaceId);
   const key = translate(locale, "api:people.about.key");
-  if (alreadyKnownOrAsked(actor, cardRow.id, key)) return;
+  if (
+    rejected(actor.db, cardRow.id, key, about.text) ||
+    alreadyKnownOrAsked(actor, cardRow.id, key)
+  )
+    return;
   const origin = about.fromKnowledge
     ? translate(locale, "api:people.about.fromKnowledge")
     : source.name;

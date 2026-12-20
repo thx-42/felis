@@ -7,9 +7,21 @@ import { LinksView } from "./links-view.tsx";
 
 const link = { label: null, confirmed: true, sources: [], confidence: 100 };
 const graph: Knowledge = {
+  circles: [{ id: "home", name: "Foyer Martin" }],
   nodes: [
-    { id: "leo", label: "Léo Martin", kind: "person", self: true },
-    { id: "parents", label: "M. et Mme Martin", kind: "person" },
+    {
+      id: "leo",
+      label: "Léo Martin",
+      kind: "person",
+      self: true,
+      circleId: "home",
+    },
+    {
+      id: "parents",
+      label: "M. et Mme Martin",
+      kind: "person",
+      circleId: "home",
+    },
     { id: "home", label: "12 rue des Lilas 77000", kind: "value" },
     { id: "documents/devis.pdf", label: "Devis toiture", kind: "file" },
     { id: "documents/bulletin.pdf", label: "Bulletin de notes", kind: "file" },
@@ -136,10 +148,22 @@ test("choosing a person lights its links and opens its card with sources", async
     () => root.textContent?.includes("12 rue des Lilas, 77000 Melun") === true,
   );
   const card = root.querySelector('section[aria-label="M. et Mme Martin"]');
-  expect(card?.textContent).toContain("devis.pdf");
-  expect(card?.textContent).toContain("Client");
+  expect(card?.textContent).toContain("Foyer Martin · 2 liens");
+  expect(card?.textContent).not.toContain("devis.pdf");
   expect(label(root, "Bulletin de notes")?.className).toContain("opacity-20");
   expect(label(root, "Devis toiture")?.className).not.toContain("opacity-20");
+});
+
+test("the circles view gathers a circle's people in one named zone", async () => {
+  stub();
+  const root = await show(<LinksView workspaceId="ws" />);
+  await waitFor(() => !!label(root, "Léo Martin"));
+  const tab = [
+    ...root.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+  ].find((b) => b.textContent === "Cercles");
+  await act(async () => tab?.click());
+  await waitFor(() => root.textContent?.includes("Foyer Martin2") === true);
+  expect(label(root, "12 rue des Lilas")).toBeUndefined();
 });
 
 test("answering a question sends it and refreshes the map", async () => {

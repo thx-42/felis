@@ -799,7 +799,15 @@
       "readAllHint": "Vuelve a poner todos los archivos en lectura: el modelo los relee con sus últimas instrucciones",
       "readAllDone_one": "{{count}} archivo vuelve a leerse",
       "readAllDone_many": "{{count}} archivos vuelven a leerse",
-      "readAllDone_other": "{{count}} archivos vuelven a leerse"
+      "readAllDone_other": "{{count}} archivos vuelven a leerse",
+      "views": {
+        "links": "Vínculos",
+        "circles": "Círculos"
+      },
+      "viewLabel": "Vista",
+      "linkCount_one": "{{count}} vínculo",
+      "linkCount_many": "{{count}} vínculos",
+      "linkCount_other": "{{count}} vínculos"
     }
   },
   "face": {

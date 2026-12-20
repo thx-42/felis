@@ -170,7 +170,7 @@ export async function addDocument(
       })
       .run();
     indexDocument(deps.db, target, stored);
-    enqueueReading(deps, target, created.path);
+    enqueueReading(deps, target, created.path, stored.addedBy);
     return detailOf(deps, target, stored);
   });
 }

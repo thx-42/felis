@@ -15,13 +15,7 @@ import { addFact } from "./card-facts.ts";
 import type { CardActor } from "./card-log.ts";
 import { addNote } from "./card-notes.ts";
 import { type CardRow, cardDetail } from "./card-rows.ts";
-
-export const peopleToolNames = [
-  "people_search",
-  "people_read",
-  "people_add_fact",
-  "people_note",
-];
+import { verifyFindings } from "./findings.ts";
 
 const specs = perLocale((locale: Locale) => {
   const say = (key: TextKey) => translate(locale, key);
@@ -93,25 +87,31 @@ const specs = perLocale((locale: Locale) => {
 });
 
 export function peopleToolSpecs(locale: Locale) {
-  return specs[locale];
+  return {
+    ...specs[locale],
+    verify_findings: {
+      description: translate(locale, "runs:tools.verifyFindings"),
+      inputSchema: z.strictObject({}),
+    },
+  };
 }
 
-type Where = ActivityWhere & { threadId?: string | undefined };
+type Where = ActivityWhere & {
+  dataDir?: string | undefined;
+  threadId?: string | undefined;
+};
 type Answer = { text: string; failed: boolean };
 type Ready = Where & { locale: Locale };
-type ToolName =
-  | "people_search"
-  | "people_read"
-  | "people_add_fact"
-  | "people_note";
-
+type ToolName = keyof ReturnType<typeof peopleToolSpecs>;
 const actions: Record<ToolName, "card.read" | "card.write"> = {
+  verify_findings: "card.read",
   people_search: "card.read",
   people_read: "card.read",
   people_add_fact: "card.write",
   people_note: "card.write",
 };
 
+export const peopleToolNames = Object.keys(actions);
 const ok = (text: string): Answer => ({ text, failed: false });
 const fail = (
   locale: Locale,
@@ -242,14 +242,28 @@ function note(where: Ready, raw: unknown): Answer {
   );
 }
 
-const handlers: Record<ToolName, (where: Ready, raw: unknown) => Answer> = {
+const handlers: Record<
+  ToolName,
+  (where: Ready, raw: unknown) => Answer | Promise<Answer>
+> = {
+  verify_findings: async (where, raw) => {
+    peopleToolSpecs(where.locale).verify_findings.inputSchema.parse(raw);
+    return ok(
+      translate(
+        where.locale,
+        (await verifyFindings(where))
+          ? "runs:tools.findingsPosted"
+          : "runs:tools.noFindings",
+      ),
+    );
+  },
   people_search: search,
   people_read: read,
   people_add_fact: addFactTool,
   people_note: note,
 };
 
-/** The four people tools: each call shows in the conversation (D-092). */
+/** The people tools: each call shows in the conversation (D-092). */
 export async function peopleTool(
   where: Where,
   name: string,
@@ -272,7 +286,7 @@ export async function peopleTool(
     };
   }
   try {
-    return handler({ ...where, locale }, input);
+    return await handler({ ...where, locale }, input);
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     return { text: error.messageIn(locale), failed: true };

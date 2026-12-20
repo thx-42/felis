@@ -122,6 +122,7 @@
     }
   },
   "people": {
+    "household": "Hogar · {{address}}",
     "defaultCircle": "Otros",
     "factQuestion": "¿Hay que guardar este dato sobre {{name}}? {{key}}: {{value}} (fuente: {{source}}, confianza {{confidence}} %)",
     "matchQuestion": "«{{name}}», ¿es {{card}}? ({{reasons}})",

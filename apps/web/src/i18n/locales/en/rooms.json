@@ -793,7 +793,15 @@
       "readAllHint": "Puts every file back in the reading line: the model reads them again with its latest instructions",
       "readAllDone_one": "{{count}} file back in the reading line",
       "readAllDone_many": "{{count}} files back in the reading line",
-      "readAllDone_other": "{{count}} files back in the reading line"
+      "readAllDone_other": "{{count}} files back in the reading line",
+      "views": {
+        "links": "Links",
+        "circles": "Circles"
+      },
+      "viewLabel": "View",
+      "linkCount_one": "{{count}} link",
+      "linkCount_many": "{{count}} links",
+      "linkCount_other": "{{count}} links"
     }
   },
   "face": {

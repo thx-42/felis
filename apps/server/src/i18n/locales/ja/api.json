@@ -122,6 +122,7 @@
     }
   },
   "people": {
+    "household": "世帯 · {{address}}",
     "defaultCircle": "その他",
     "factQuestion": "{{name}}についてこの事実を記録しますか？ {{key}}：{{value}}（出典：{{source}}、信頼度 {{confidence}} %）",
     "matchQuestion": "「{{name}}」は {{card}} ですか？（{{reasons}}）",

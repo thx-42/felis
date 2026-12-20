@@ -338,6 +338,8 @@
       "cardUpdated": "カード「{{name}}」を変更しました",
       "cardDeleted": "カード「{{name}}」を削除しました",
       "cardMerged": "「{{from}}」を「{{name}}」に統合しました",
+      "factConfirmed": "「{{name}}」の情報を確認しました",
+      "factRejected": "「{{name}}」の情報を却下しました",
       "factAdded": "「{{name}}」に事実を追加しました",
       "noteAdded": "「{{name}}」にメモを追加しました",
       "nameSet": "「{{name}}」の呼び方を選びました（{{audience}}）",

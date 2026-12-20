@@ -20,6 +20,7 @@ export const matchPayloadSchema = z.object({
     addedBy: z.string().nullable(),
   }),
   party: documentPartySchema,
+  confidence: z.number().int().min(0).max(100).optional(),
 });
 export type MatchPayload = z.infer<typeof matchPayloadSchema>;
 

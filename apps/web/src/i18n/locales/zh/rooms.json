@@ -791,7 +791,15 @@
       "readAllHint": "将所有文件重新放入读取队列：模型会按最新指令重新读取",
       "readAllDone_one": "{{count}} 个文件将重新读取",
       "readAllDone_many": "{{count}} 个文件将重新读取",
-      "readAllDone_other": "{{count}} 个文件将重新读取"
+      "readAllDone_other": "{{count}} 个文件将重新读取",
+      "views": {
+        "links": "关联",
+        "circles": "圈子"
+      },
+      "viewLabel": "视图",
+      "linkCount_one": "{{count}} 个关联",
+      "linkCount_many": "{{count}} 个关联",
+      "linkCount_other": "{{count}} 个关联"
     }
   },
   "face": {

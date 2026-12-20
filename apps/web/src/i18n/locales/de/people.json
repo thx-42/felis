@@ -10,7 +10,6 @@
   "loading": "Lädt…",
   "empty": "Noch keine Karten.",
   "emptyCircle": "Keine Karten in diesem Kreis.",
-  "verify": "Zu prüfen",
   "kinds": {
     "member": "Mitglied",
     "person": "Person",
@@ -25,7 +24,6 @@
     "back": "Personen",
     "circle": "Kreis",
     "addedBy": "Hinzugefügt von {{name}}",
-    "addedByDoc": "Hinzugefügt von {{name}} aus „{{doc}}“",
     "someone": "jemandem",
     "me": "mir",
     "actionsLabel": "Aktionen für {{name}}",
@@ -39,7 +37,8 @@
       "notes": "Notizen · {{count}}",
       "names": "Wie der Agent sie anspricht",
       "documents": "Dokumente · {{count}}",
-      "links": "Verknüpfungen"
+      "links": "Verknüpfungen",
+      "sources": "Quellen · {{count}}"
     },
     "emptyTitle": "Noch nicht viel",
     "emptyBody": "Der Agent ergänzt die Karte von {{name}} mit der Zeit aus Gesprächen und Dokumenten. Du kannst sie auch selbst schreiben.",
@@ -115,5 +114,22 @@
     "dismiss": "Nicht nötig",
     "replyPlaceholder": "Oder antworte mit eigenen Worten…",
     "send": "Senden"
-  }
+  },
+  "sources": {
+    "empty": "Noch keine Quelle.",
+    "open": "Öffnen",
+    "sure": "Sicher"
+  },
+  "check": {
+    "true": "Stimmt",
+    "false": "Falsch",
+    "falseRemoved": "Falsch · entfernt",
+    "undo": "Rückgängig",
+    "markTrue": "{{name}}: stimmt",
+    "markFalse": "{{name}}: falsch",
+    "title": "Zu prüfen",
+    "left": "Zu prüfen · {{left}} von {{total}}",
+    "allTrue": "Alles stimmt"
+  },
+  "verify": "Zu prüfen"
 }

@@ -1,8 +1,8 @@
 import { type Entity, type Knowledge, knowledgeSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { cardFact, documentRelation } from "../db/schema.ts";
-
 import type { CardViewer } from "../people/card-access.ts";
+import { listCircles } from "../people/card-store.ts";
 import { indexDocument } from "./document-index.ts";
 import {
   type DocumentDeps,
@@ -81,8 +81,10 @@ function graphOf(
   path?: string,
 ) {
   const graph: Knowledge = {
+    circles: [],
     nodes: nodes.map((node) => ({
       id: node.id,
+      circleId: node.circleId,
       label: node.label,
       kind: node.kind,
       ...(node.memberId === memberId ? { self: true as const } : {}),
@@ -157,6 +159,10 @@ export function knowledge(
       const ids = new Set(graph.edges.flatMap((e) => [e.from, e.to]));
       graph.nodes = graph.nodes.filter((n) => ids.has(n.id) || n.id === path);
     }
+    const used = new Set(graph.nodes.map((n) => n.circleId));
+    graph.circles = listCircles(deps.db, workspace)
+      .filter((c) => used.has(c.id))
+      .map(({ id, name }) => ({ id, name }));
     return knowledgeSchema.parse(graph);
   });
 }

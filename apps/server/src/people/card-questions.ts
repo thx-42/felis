@@ -7,7 +7,7 @@ import { AppError } from "../errors.ts";
 import { type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { StoredDocument } from "../library/document-note.ts";
-import { isPeopleAdmin } from "./card-access.ts";
+import { isPeopleAdmin, maySeeCard } from "./card-access.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import {
   type CardRow,
@@ -15,7 +15,13 @@ import {
   type QuestionRow,
   toQuestion,
 } from "./card-rows.ts";
-import { recipientsFor, writeFactFromAnswer } from "./fact-question.ts";
+import {
+  factPayloadSchema,
+  recipientsFor,
+  writeFactFromAnswer,
+} from "./fact-question.ts";
+import { rememberRejection } from "./fact-review.ts";
+import { settleFinding } from "./finding-state.ts";
 import {
   applyMatchAnswer,
   linkMatchDocument,
@@ -78,6 +84,7 @@ export function askMatch(
     file: MatchPayload["file"];
     party: DocumentParty;
     reasons: readonly MatchReason[];
+    confidence: number;
   },
 ): QuestionRow {
   const payload: MatchPayload = {
@@ -85,6 +92,7 @@ export function askMatch(
     path: input.path,
     file: input.file,
     party: input.party,
+    confidence: input.confidence,
   };
   const existing = openMatchQuestion(
     actor.db,
@@ -109,7 +117,14 @@ export function askMatch(
     kind: "match",
     payload,
     question,
-    recipientIds: recipientsFor(actor.db, actor.workspaceId, cardRow),
+    recipientIds: [
+      ...new Set([
+        ...recipientsFor(actor.db, actor.workspaceId, cardRow),
+        ...(cardRow.ownerMemberId === input.file.addedBy && input.file.addedBy
+          ? [input.file.addedBy]
+          : []),
+      ]),
+    ],
     answer: null,
     answeredByMemberId: null,
     askedByMemberId: actor.memberId,
@@ -129,9 +144,9 @@ export function askMatch(
 
 /**
  * Rights can change after a question is asked: a recipient answers only while
- * they would still be asked (their own card, or a current admin).
+ * they still have access to the card.
  */
-function stillRecipient(
+export function stillRecipient(
   db: Database,
   workspaceId: string,
   memberId: string,
@@ -140,7 +155,7 @@ function stillRecipient(
   if (isPeopleAdmin(db, workspaceId, memberId)) return true;
   if (row.cardId === null) return false;
   const cardRow = cardInWorkspace(db, workspaceId, row.cardId);
-  return cardRow.kind === "member" && cardRow.memberId === memberId;
+  return maySeeCard({ memberId }, cardRow);
 }
 
 /** The open questions this member is a recipient of. */
@@ -221,6 +236,13 @@ function settleAnswer(
     if (answer === "yes" && row.kind === "fact" && cardRow) {
       writeFactFromAnswer(actor, row, cardRow, now);
     }
+    if (answer === "no" && row.kind === "fact" && cardRow)
+      rememberRejection(
+        actor.db,
+        cardRow.id,
+        factPayloadSchema.parse(row.payload),
+      );
+    settleFinding(actor.db, row.id, answer === "yes");
     const link = applyMatchAnswer(
       actor,
       row,

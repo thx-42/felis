@@ -793,7 +793,15 @@
       "readAllHint": "Remet tous les fichiers en lecture : le modèle les relit avec ses dernières consignes",
       "readAllDone_one": "{{count}} fichier remis en lecture",
       "readAllDone_many": "{{count}} fichiers remis en lecture",
-      "readAllDone_other": "{{count}} fichiers remis en lecture"
+      "readAllDone_other": "{{count}} fichiers remis en lecture",
+      "views": {
+        "links": "Liens",
+        "circles": "Cercles"
+      },
+      "viewLabel": "Affichage",
+      "linkCount_one": "{{count}} lien",
+      "linkCount_many": "{{count}} liens",
+      "linkCount_other": "{{count}} liens"
     }
   },
   "face": {

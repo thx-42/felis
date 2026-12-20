@@ -12,6 +12,7 @@ import { maySeeCard, viewerOf } from "../people/card-access.ts";
 import { writeCardFact } from "../people/card-facts.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { askFact } from "../people/fact-question.ts";
+import { rejected } from "../people/fact-review.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
 
 export const relationSchema = z.object({
@@ -45,7 +46,6 @@ function retireProposals(actor: CardActor, path: string) {
         )
         .run();
   }
-  db.delete(documentRelation).where(where).run();
 }
 
 export function noteRelations(
@@ -74,7 +74,11 @@ export function noteRelations(
       sourceDocPath: doc.path,
       confidence: item.confidence,
     };
-    if (alreadyKnownOrAsked(actor, row.id, key)) continue;
+    if (
+      rejected(actor.db, row.id, key, input.value) ||
+      alreadyKnownOrAsked(actor, row.id, key)
+    )
+      continue;
     const proposal =
       item.confidence < 80
         ? {

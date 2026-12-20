@@ -15,6 +15,7 @@ import { CardInfos } from "./card-infos.tsx";
 import { CardLinks } from "./card-links.tsx";
 import { CardNames } from "./card-names.tsx";
 import { CardNotes } from "./card-notes.tsx";
+import { CardSources } from "./card-sources.tsx";
 import { peopleErrorText } from "./people-errors.ts";
 import { usePeopleLookup } from "./people-lookup.ts";
 import {
@@ -23,7 +24,7 @@ import {
   useUpdateCard,
 } from "./people-queries.ts";
 
-type CardTab = "info" | "documents" | "notes" | "names" | "links";
+type CardTab = "info" | "sources" | "documents" | "notes" | "names" | "links";
 type Dialog = "merge" | "rename" | "delete";
 
 const backPath = "M15 6l-6 6 6 6";
@@ -32,16 +33,26 @@ function CardTabs({
   tab,
   notes,
   documents,
+  sources,
   onTab,
 }: {
   tab: CardTab;
   notes: number;
   documents: number;
+  sources: number;
   onTab: (tab: CardTab) => void;
 }) {
   const { t } = useTranslation("people");
   const entries: readonly { id: CardTab; label: string }[] = [
     { id: "info", label: t("card.tabs.info") },
+    ...(sources > 0
+      ? [
+          {
+            id: "sources" as const,
+            label: t("card.tabs.sources", { count: sources }),
+          },
+        ]
+      : []),
     ...(documents > 0
       ? [
           {
@@ -151,6 +162,9 @@ function CardTabBody({
   card: PersonCardDetail;
   lookup: ReturnType<typeof usePeopleLookup>;
 }) {
+  if (tab === "sources") {
+    return <CardSources workspaceId={workspaceId} card={card} />;
+  }
   if (tab === "documents") {
     return <CardDocuments workspaceId={workspaceId} card={card} />;
   }
@@ -164,6 +178,14 @@ function CardTabBody({
     return <CardNames workspaceId={workspaceId} card={card} lookup={lookup} />;
   }
   return <CardInfos workspaceId={workspaceId} card={card} lookup={lookup} />;
+}
+
+/** Falls back to Infos when the chosen tab has nothing to show. */
+function shownTab(tab: CardTab, card: PersonCardDetail | undefined): CardTab {
+  const documents = (card?.documents.length ?? 0) > 0;
+  if (!documents && (tab === "documents" || tab === "links")) return "info";
+  if (tab === "sources" && !card?.facts.length) return "info";
+  return tab;
 }
 
 /** One card: its head, actions, and the Infos, Documents, Notes, names and Liens tabs. */
@@ -185,9 +207,7 @@ export function PersonCard({
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const backSearch = circle ? { circle } : {};
   const card = detail.data;
-  const hasDocuments = (card?.documents.length ?? 0) > 0;
-  const activeTab =
-    !hasDocuments && (tab === "documents" || tab === "links") ? "info" : tab;
+  const activeTab = shownTab(tab, card);
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
       <Link
@@ -228,6 +248,7 @@ export function PersonCard({
             tab={activeTab}
             notes={card.notes.length}
             documents={card.documents.length}
+            sources={card.facts.length}
             onTab={setTab}
           />
           <CardTabBody

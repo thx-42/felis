@@ -791,7 +791,15 @@
       "readAllHint": "すべてのファイルを読み取り待ちに戻し、モデルが最新の指示で読み直します",
       "readAllDone_one": "{{count}}件のファイルを読み直します",
       "readAllDone_many": "{{count}}件のファイルを読み直します",
-      "readAllDone_other": "{{count}}件のファイルを読み直します"
+      "readAllDone_other": "{{count}}件のファイルを読み直します",
+      "views": {
+        "links": "つながり",
+        "circles": "サークル"
+      },
+      "viewLabel": "表示",
+      "linkCount_one": "{{count}}件のつながり",
+      "linkCount_many": "{{count}}件のつながり",
+      "linkCount_other": "{{count}}件のつながり"
     }
   },
   "face": {

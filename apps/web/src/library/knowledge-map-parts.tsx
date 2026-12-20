@@ -1,3 +1,4 @@
+import type { Knowledge } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import type { Link, Placed } from "./knowledge-layout.ts";
@@ -139,4 +140,40 @@ export function Legend() {
       </span>
     </div>
   );
+}
+
+/** In the circles view: one rounded zone per circle around its cards. */
+export function Zones({
+  circles,
+  points,
+}: {
+  circles: Knowledge["circles"];
+  points: Placed[];
+}) {
+  return circles.map((circle) => {
+    const inside = points.filter((p) => p.circleId === circle.id);
+    if (!inside.length) return null;
+    const xs = inside.map((p) => p.x);
+    const ys = inside.map((p) => p.y);
+    const left = Math.min(...xs) - 80;
+    const top = Math.min(...ys) - 80;
+    return (
+      <div
+        key={circle.id}
+        className="pointer-events-none absolute overflow-hidden rounded-[28px] border border-line-2 bg-surface/55"
+        style={{
+          left,
+          top,
+          width: Math.max(...xs) + 80 - left,
+          height: Math.max(...ys) + 70 - top,
+        }}
+      >
+        <span className="fade fade-radial o-15 -left-32 -top-64 [--fade:var(--accent)]" />
+        <span className="relative flex items-center gap-2 px-5 pt-3.5 font-semibold">
+          {circle.name}
+          <span className="chip num">{inside.length}</span>
+        </span>
+      </div>
+    );
+  });
 }

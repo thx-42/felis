@@ -7,6 +7,7 @@ import { isPeopleAdmin } from "./card-access.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow } from "./card-rows.ts";
 import { ensureDefaultCircle } from "./card-store.ts";
+import { rejected } from "./fact-review.ts";
 
 export type CardMatch = { id: string; name: string };
 
@@ -38,7 +39,11 @@ export function addPartyFacts(
   source: { name: string; path: string; at: Date },
 ): void {
   for (const item of data) {
-    if (!factMissing(db, cardId, item.key, item.value)) continue;
+    if (
+      rejected(db, cardId, item.key, item.value) ||
+      !factMissing(db, cardId, item.key, item.value)
+    )
+      continue;
     db.insert(cardFact)
       .values({
         id: newId(),

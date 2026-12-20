@@ -20,9 +20,11 @@ export const entitySchema = z.object({
 });
 export type Entity = z.infer<typeof entitySchema>;
 export const knowledgeSchema = z.object({
+  circles: z.array(z.object({ id: z.string(), name: z.string() })),
   nodes: z.array(
     z.object({
       id: z.string(),
+      circleId: z.string().optional(),
       self: z.literal(true).optional(),
       kind: z.enum(["file", "person", "company", "value"]),
       label: z.string(),
@@ -85,3 +87,25 @@ export const discoveriesSchema = z.array(
   ]),
 );
 export type Discovery = z.infer<typeof discoveriesSchema>[number];
+
+export const findingsCardSchema = z.object({
+  kind: z.literal("findings"),
+  items: z
+    .array(
+      z.object({
+        kind: z.enum(["fact", "question"]),
+        id: z.string(),
+        cardId: z.string(),
+        name: z.string(),
+        key: z.string(),
+        value: z.string(),
+        confidence: z.number().int().min(0).max(100).nullable(),
+        path: z.string().nullable(),
+        documentTitle: z.string().nullable(),
+        status: z.enum(["pending", "confirmed", "rejected"]),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+export type FindingsCard = z.infer<typeof findingsCardSchema>;

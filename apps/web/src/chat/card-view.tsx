@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
+import { FindingsCardView } from "./findings-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
 import { IdleReviewCardView } from "./idle-review-card.tsx";
@@ -71,6 +72,21 @@ function ProfileProposal({
   );
 }
 
+function Findings({
+  card,
+  workspaceId,
+  onApplied,
+}: CardContext & { card: Extract<Card, { kind: "findings" }> }) {
+  if (workspaceId === undefined) return null;
+  return (
+    <FindingsCardView
+      card={card}
+      workspaceId={workspaceId}
+      onApplied={onApplied}
+    />
+  );
+}
+
 export function CardView({
   card,
   context,
@@ -78,6 +94,7 @@ export function CardView({
   card: Card;
   context: CardContext;
 }) {
+  if (card.kind === "findings") return <Findings card={card} {...context} />;
   // The answers sit on the input: the message only shows the question.
   if (card.kind === "choices") return <QuestionBlock card={card} />;
   // The reason is the message's own text: the card is the screen and answers.

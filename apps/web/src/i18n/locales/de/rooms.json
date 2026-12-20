@@ -793,7 +793,15 @@
       "readAllHint": "Stellt alle Dateien wieder in die Lesewarteschlange: das Modell liest sie mit seinen neuesten Anweisungen",
       "readAllDone_one": "{{count}} Datei wird neu gelesen",
       "readAllDone_many": "{{count}} Dateien werden neu gelesen",
-      "readAllDone_other": "{{count}} Dateien werden neu gelesen"
+      "readAllDone_other": "{{count}} Dateien werden neu gelesen",
+      "views": {
+        "links": "Verknüpfungen",
+        "circles": "Kreise"
+      },
+      "viewLabel": "Ansicht",
+      "linkCount_one": "{{count}} Verknüpfung",
+      "linkCount_many": "{{count}} Verknüpfungen",
+      "linkCount_other": "{{count}} Verknüpfungen"
     }
   },
   "face": {

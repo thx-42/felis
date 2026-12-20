@@ -22,6 +22,7 @@ import {
 } from "../library/document-reading-store.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
+import { finishBatch } from "./reading-findings.ts";
 import { type ReadingJob, readingLine } from "./reading-line.ts";
 import { relationSchema } from "./relations.ts";
 
@@ -158,18 +159,25 @@ async function readAgentNote(
     if (!outcome) return "noReader";
     const parsed = documentReadingSchema.parse(outcome.reading);
     const parties: DocumentParty[] = parsed.parties;
-    await applyDocumentReading(job.deps, job.target, job.path, {
-      title: parsed.title?.trim() || null,
-      type: parsed.type.trim(),
-      date: parsed.date,
-      summary: parsed.summary.trim(),
-      data: parsed.data,
-      parties,
-      relations: parsed.relations,
-      followUp: parsed.followUp,
-      readerMemberId: outcome.readerMemberId,
-      masker: runtime.masker,
-    });
+    const document = await applyDocumentReading(
+      job.deps,
+      job.target,
+      job.path,
+      {
+        title: parsed.title?.trim() || null,
+        type: parsed.type.trim(),
+        date: parsed.date,
+        summary: parsed.summary.trim(),
+        data: parsed.data,
+        parties,
+        relations: parsed.relations,
+        followUp: parsed.followUp,
+        readerMemberId: outcome.readerMemberId,
+        masker: runtime.masker,
+      },
+    );
+    if (typeof job.target === "string" || job.target.kind === "workspace")
+      job.document = document;
     return null;
   } catch (error) {
     runtime.logger.warn(
@@ -241,6 +249,7 @@ async function extractOrFail(
 }
 
 async function drain(): Promise<void> {
+  const batch: Job[] = [];
   for (;;) {
     const job = queue.shift();
     if (!job) return;
@@ -250,6 +259,14 @@ async function drain(): Promise<void> {
       loggerOf(job).error(
         { err: error, path: job.path },
         "document reading job failed",
+      );
+    }
+    try {
+      finishBatch(batch, job);
+    } catch (error) {
+      loggerOf(job).error(
+        { err: error, path: job.path },
+        "document findings could not be posted",
       );
     }
   }
@@ -274,7 +291,8 @@ export function enqueueReading(
   deps: { db: Database; dataDir: string },
   target: LibraryTarget,
   path: string,
+  addedBy?: string | null,
 ): void {
-  queue.push({ deps, target, path });
+  queue.push({ deps, target, path, addedBy });
   ensureDrain();
 }

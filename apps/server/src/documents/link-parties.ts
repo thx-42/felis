@@ -24,6 +24,7 @@ import {
   createPartyCard,
 } from "../people/party-card.ts";
 
+import { couple, groupHouseholds } from "./households.ts";
 import { noteRelations, type Relation } from "./relations.ts";
 
 export { normalizedPartyName };
@@ -68,6 +69,7 @@ function bestCandidate(
   name: string,
   party: DocumentParty,
   candidates: readonly PartyCandidate[],
+  linked: CardMatch[],
 ):
   | {
       candidate: PartyCandidate;
@@ -87,6 +89,14 @@ function bestCandidate(
       { name, data: party.data },
       { names: candidate.names, facts: candidate.facts },
     );
+    if (
+      !company &&
+      result.score < 90 &&
+      result.reasons.includes("sameAddress") &&
+      (linked.some((item) => item.id === candidate.row.id) ||
+        couple(name) !== couple(candidate.row.name))
+    )
+      continue;
     if (best === undefined || result.score > best.score) {
       runnerUp = best?.score ?? 0;
       best = { candidate, ...result };
@@ -138,7 +148,7 @@ function linkParty(
   const { db, path, document } = state;
   const name = party.name.trim();
   if (name === "") return;
-  const best = bestCandidate(name, party, state.candidates);
+  const best = bestCandidate(name, party, state.candidates, state.linked);
   const about = {
     name: document.name,
     path,
@@ -169,6 +179,7 @@ function linkParty(
       file: { name: document.name, addedBy: document.addedBy },
       party,
       reasons: best.reasons,
+      confidence: best.score,
     });
     return;
   }
@@ -241,6 +252,12 @@ export function linkDocumentParties(input: {
       at,
     };
     for (const party of parties) linkParty(actor, state, party);
+    groupHouseholds(
+      actor,
+      document.addedBy,
+      state.candidates.map((c) => c.row),
+      new Set(state.linked.map((c) => c.id)),
+    );
     noteRelations(
       actor,
       document,
@@ -248,10 +265,9 @@ export function linkDocumentParties(input: {
         parties.some((p) => p.name === r.party),
       ),
     );
-    const people = [...document.people];
-    for (const one of state.linked) {
-      if (!people.includes(one.id)) people.push(one.id);
-    }
+    const people = [
+      ...new Set([...document.people, ...state.linked.map((one) => one.id)]),
+    ];
     const names = state.linked.map((one) => one.name);
     // The log says what the document says, not which card it matched: a
     // matched card's own name may be one the uploader cannot see.

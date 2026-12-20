@@ -44,6 +44,7 @@ export type Indexed = {
   label: string;
   kind: "file" | "person" | "company";
   values: Entity[];
+  circleId?: string;
   memberId?: string | null;
 };
 
@@ -92,6 +93,7 @@ export function indexedCards(
         label: row.name,
         kind: row.kind === "company" ? "company" : "person",
         values,
+        circleId: row.circleId,
         memberId: row.memberId,
       };
     });

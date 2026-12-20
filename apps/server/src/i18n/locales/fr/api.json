@@ -122,6 +122,7 @@
     }
   },
   "people": {
+    "household": "Foyer · {{address}}",
     "defaultCircle": "Autres",
     "factQuestion": "Faut-il retenir ce fait sur {{name}} ? {{key}} : {{value}} (source : {{source}}, confiance {{confidence}} %)",
     "matchQuestion": "« {{name}} », c'est {{card}} ? ({{reasons}})",

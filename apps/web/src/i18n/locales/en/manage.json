@@ -338,6 +338,8 @@
       "cardUpdated": "updated card “{{name}}”",
       "cardDeleted": "deleted card “{{name}}”",
       "cardMerged": "merged “{{from}}” into “{{name}}”",
+      "factConfirmed": "confirmed a fact about “{{name}}”",
+      "factRejected": "rejected a fact about “{{name}}”",
       "factAdded": "added a fact on “{{name}}”",
       "noteAdded": "added a note on “{{name}}”",
       "nameSet": "chose what to call “{{name}}” ({{audience}})",

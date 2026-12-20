@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { DiscoveriesPanel } from "./discoveries-panel.tsx";
+import type { MapView } from "./knowledge-layout.ts";
 import { type Family, families } from "./knowledge-point.tsx";
 import { useKnowledge } from "./knowledge-queries.ts";
 
@@ -58,6 +59,36 @@ function Filters({
   );
 }
 
+function ViewSwitch({
+  view,
+  onView,
+}: {
+  view: MapView;
+  onView: (view: MapView) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div
+      role="tablist"
+      aria-label={t("library.links.viewLabel")}
+      className="seg absolute left-1/2 top-4 z-10 -translate-x-1/2 max-md:top-[118px]"
+    >
+      {(["links", "circles"] as const).map((entry) => (
+        <button
+          key={entry}
+          type="button"
+          role="tab"
+          aria-selected={view === entry}
+          className={view === entry ? "on" : ""}
+          onClick={() => onView(entry)}
+        >
+          {t(`library.links.views.${entry}`)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The map of links, over the whole library or around one file (`path`). */
 export function LinksView({
   workspaceId,
@@ -71,6 +102,7 @@ export function LinksView({
   const [focus, setFocus] = useState(path ?? "");
   const [search, setSearch] = useState("");
   const [shown, setShown] = useState<Set<Family>>(new Set(families));
+  const [view, setView] = useState<MapView>("links");
   const toggle = (family: Family) => {
     const next = new Set(shown);
     if (next.has(family)) next.delete(family);
@@ -97,10 +129,12 @@ export function LinksView({
           onFocus={setFocus}
           shown={shown}
           query={search}
+          view={view}
         />
       </Suspense>
       {path ? null : (
         <>
+          <ViewSwitch view={view} onView={setView} />
           <Filters
             counts={familyCounts(graph)}
             shown={shown}

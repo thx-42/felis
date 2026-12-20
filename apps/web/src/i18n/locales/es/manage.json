@@ -340,6 +340,8 @@
       "cardUpdated": "modificó la ficha «{{name}}»",
       "cardDeleted": "borró la ficha «{{name}}»",
       "cardMerged": "fusionó «{{from}}» en «{{name}}»",
+      "factConfirmed": "confirmó un dato sobre «{{name}}»",
+      "factRejected": "rechazó un dato sobre «{{name}}»",
       "factAdded": "añadió un dato sobre «{{name}}»",
       "noteAdded": "añadió una nota sobre «{{name}}»",
       "nameSet": "eligió cómo llamar a «{{name}}» ({{audience}})",

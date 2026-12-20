@@ -10,7 +10,6 @@
   "loading": "加载中…",
   "empty": "还没有卡片。",
   "emptyCircle": "这个圈子里没有卡片。",
-  "verify": "待确认",
   "kinds": {
     "member": "成员",
     "person": "个人",
@@ -25,7 +24,6 @@
     "back": "人物",
     "circle": "圈子",
     "addedBy": "由 {{name}} 添加",
-    "addedByDoc": "由 {{name}} 根据《{{doc}}》添加",
     "someone": "某人",
     "me": "我",
     "actionsLabel": "{{name}} 的操作",
@@ -39,7 +37,8 @@
       "notes": "笔记 · {{count}}",
       "names": "如何称呼",
       "documents": "文档 · {{count}}",
-      "links": "关联"
+      "links": "关联",
+      "sources": "来源 · {{count}}"
     },
     "emptyTitle": "还没有什么内容",
     "emptyBody": "智能体会在对话和文档中逐渐补充 {{name}} 的卡片。你也可以自己填写。",
@@ -115,5 +114,22 @@
     "dismiss": "不需要",
     "replyPlaceholder": "或用你自己的话回复…",
     "send": "发送"
-  }
+  },
+  "sources": {
+    "empty": "暂无来源。",
+    "open": "打开",
+    "sure": "确定"
+  },
+  "check": {
+    "true": "正确",
+    "false": "错误",
+    "falseRemoved": "错误 · 已移除",
+    "undo": "撤销",
+    "markTrue": "{{name}}：正确",
+    "markFalse": "{{name}}：错误",
+    "title": "待核实",
+    "left": "待核实 · {{left}}/{{total}}",
+    "allTrue": "全部正确"
+  },
+  "verify": "待确认"
 }

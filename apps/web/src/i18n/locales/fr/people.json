@@ -11,7 +11,6 @@
   "loading": "Chargement…",
   "empty": "Aucune fiche pour l’instant.",
   "emptyCircle": "Aucune fiche dans ce cercle.",
-  "verify": "À vérifier",
   "kinds": {
     "member": "Membre",
     "person": "Personne",
@@ -26,7 +25,6 @@
     "back": "Personnes",
     "circle": "Cercle",
     "addedBy": "Ajoutée par {{name}}",
-    "addedByDoc": "Ajoutée par {{name}} d’après « {{doc}} »",
     "someone": "quelqu’un",
     "me": "moi",
     "actionsLabel": "Actions pour {{name}}",
@@ -40,7 +38,8 @@
       "notes": "Notes · {{count}}",
       "names": "Comment l’appeler",
       "documents": "Documents · {{count}}",
-      "links": "Liens"
+      "links": "Liens",
+      "sources": "Sources · {{count}}"
     },
     "emptyTitle": "Pas encore grand-chose",
     "emptyBody": "L’agent complétera la fiche de {{name}} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.",
@@ -116,5 +115,22 @@
     "dismiss": "Pas besoin",
     "replyPlaceholder": "Ou réponds avec tes mots…",
     "send": "Envoyer"
-  }
+  },
+  "sources": {
+    "empty": "Aucune source pour l’instant.",
+    "open": "Ouvrir",
+    "sure": "Sûr"
+  },
+  "check": {
+    "true": "Vrai",
+    "false": "Faux",
+    "falseRemoved": "Faux · retiré",
+    "undo": "Annuler",
+    "markTrue": "{{name}} : vrai",
+    "markFalse": "{{name}} : faux",
+    "title": "À vérifier",
+    "left": "À vérifier · {{left}} sur {{total}}",
+    "allTrue": "Tout est vrai"
+  },
+  "verify": "À vérifier"
 }

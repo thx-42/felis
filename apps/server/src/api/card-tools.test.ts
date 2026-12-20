@@ -1,9 +1,14 @@
 // The agent tools on people's cards: facts, notes, search, and the people
 // line in a run's dynamic context (D-299).
-import { dmResponseSchema, personCardListSchema, z } from "@felis/shared";
+import {
+  dmResponseSchema,
+  findingsCardSchema,
+  personCardListSchema,
+  z,
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { activityEntry, member } from "../db/schema.ts";
+import { activityEntry, member, message } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { sequenceModel } from "../runs/testing.ts";
 import { detailOf, type PeopleServer, peopleBase } from "./people-testing.ts";
@@ -46,6 +51,7 @@ test("an agent's note is found by people_search and people are in context", asyn
       },
     },
     { tool: { name: "people_search", input: { query: "mère" } } },
+    { tool: { name: "verify_findings", input: {} } },
     { text: "C’est noté." },
   ]);
   await server.browser.post(`/api/threads/${dm.threadId}/messages`, {
@@ -55,6 +61,7 @@ test("an agent's note is found by people_search and people are in context", asyn
   expect(script.prompts[0]).toContain(
     "Personnes de cette conversation et comment les appeler ici",
   );
+  checkPosted(dm.threadId);
   const lastPrompt = script.prompts.at(-1) ?? "";
   expect(lastPrompt).toContain(teoCard.id);
   expect(lastPrompt).toContain("mère");
@@ -85,4 +92,19 @@ function summariesOf(agentMemberId: string): string[] {
     .array(z.object({ summaryKey: z.string() }))
     .parse(logged)
     .map((line) => line.summaryKey);
+}
+
+function checkPosted(threadId: string) {
+  expect(
+    server.db
+      .select()
+      .from(message)
+      .where(eq(message.threadId, threadId))
+      .all()
+      .some(
+        (m) =>
+          findingsCardSchema.safeParse(m.card).data?.items[0]?.value ===
+          "ingénieur",
+      ),
+  ).toBe(true);
 }

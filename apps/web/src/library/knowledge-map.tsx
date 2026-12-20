@@ -6,10 +6,11 @@ import {
   fold,
   type Link,
   layout,
+  type MapView,
   neighborhood,
   type Placed,
 } from "./knowledge-layout.ts";
-import { Edges, Legend, ZoomControls } from "./knowledge-map-parts.tsx";
+import { Edges, Legend, Zones, ZoomControls } from "./knowledge-map-parts.tsx";
 import { type Family, familyOf, KnowledgePoint } from "./knowledge-point.tsx";
 import { PointCard } from "./knowledge-point-card.tsx";
 
@@ -20,6 +21,7 @@ type Props = {
   onFocus: (id: string) => void;
   shown: Set<Family>;
   query: string;
+  view: MapView;
 };
 
 /** Which points stay lit: around the chosen one, or those the search finds. */
@@ -100,12 +102,12 @@ function useZoom(
   const by = (factor: number) => {
     if (box.current) select(box.current).call(zoomer.scaleBy, factor);
   };
-  return { view, fit, by };
+  return { transform: view, fit, by };
 }
 
 export default function KnowledgeMap(props: Props) {
-  const { graph, focus, onFocus, shown, query } = props;
-  const all = useMemo(() => layout(graph), [graph]);
+  const { graph, focus, onFocus, shown, query, view } = props;
+  const all = useMemo(() => layout(graph, view), [graph, view]);
   const points = all.filter((p) => shown.has(familyOf(p.shape)));
   const ids = new Set(points.map((p) => p.id));
   const byId = new Map(points.map((p) => [p.id, p]));
@@ -113,10 +115,12 @@ export default function KnowledgeMap(props: Props) {
   const lit = litPoints(edges, points, focus, query);
   const homes = households(points, edges);
   const box = useRef<HTMLDivElement>(null);
-  const { view, fit, by } = useZoom(box, all);
+  const { transform, fit, by } = useZoom(box, all);
   useBlur(box, onFocus);
   const chosen = byId.get(focus);
-  const [cardX, cardY] = chosen ? view.apply([chosen.x, chosen.y]) : [0, 0];
+  const [cardX, cardY] = chosen
+    ? transform.apply([chosen.x, chosen.y])
+    : [0, 0];
   return (
     <div
       ref={box}
@@ -125,10 +129,14 @@ export default function KnowledgeMap(props: Props) {
       <div
         className="absolute left-0 top-0 origin-top-left"
         style={{
-          transform: `translate(${view.x}px,${view.y}px) scale(${view.k})`,
+          transform: `translate(${transform.x}px,${transform.y}px) scale(${transform.k})`,
         }}
       >
-        <Halos homes={homes} byId={byId} />
+        {view === "circles" ? (
+          <Zones circles={graph.circles} points={points} />
+        ) : (
+          <Halos homes={homes} byId={byId} />
+        )}
         <Edges edges={edges} byId={byId} focus={focus} lit={lit} />
         {points.map((p) => (
           <KnowledgePoint
@@ -146,7 +154,6 @@ export default function KnowledgeMap(props: Props) {
           workspaceId={props.workspaceId}
           point={chosen}
           graph={graph}
-          placed={all}
           x={cardX}
           y={cardY}
           onFocus={onFocus}

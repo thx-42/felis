@@ -5,6 +5,8 @@ import {
   forceLink,
   forceManyBody,
   forceSimulation,
+  forceX,
+  forceY,
 } from "d3-force";
 
 export type Point = Knowledge["nodes"][number];
@@ -28,9 +30,35 @@ function shapeOf(point: Point, edges: Link[]): Shape {
   return edge?.kind ?? "reference";
 }
 
-/** Places the points once: a value point pulls what shares it close. */
-export function layout(graph: Knowledge): Placed[] {
-  const nodes = graph.nodes.map((node) => ({
+export type MapView = "links" | "circles";
+
+/** Where each circle gathers its cards, on a ring around the middle. */
+function circleCenters(graph: Knowledge) {
+  const used = graph.circles.filter((c) =>
+    graph.nodes.some((n) => n.circleId === c.id),
+  );
+  const radius = used.length > 1 ? 150 * used.length : 0;
+  return new Map(
+    used.map((c, index) => {
+      const angle = (2 * Math.PI * index) / used.length;
+      return [
+        c.id,
+        { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius },
+      ];
+    }),
+  );
+}
+
+/**
+ * Places the points once. By links, a value point pulls what shares it close;
+ * by circles, each card is drawn towards its circle and shared values are left out.
+ */
+export function layout(graph: Knowledge, view: MapView = "links"): Placed[] {
+  const kept =
+    view === "circles"
+      ? graph.nodes.filter((n) => n.kind !== "value")
+      : graph.nodes;
+  const nodes = kept.map((node) => ({
     ...node,
     shape: shapeOf(node, graph.edges),
     x: Number.NaN,
@@ -40,8 +68,24 @@ export function layout(graph: Knowledge): Placed[] {
   const edges = graph.edges
     .filter((e) => ids.has(e.from) && ids.has(e.to))
     .map((e) => ({ source: e.from, target: e.to, kind: e.kind }));
+  const centers = circleCenters(graph);
+  const center = (n: Point) =>
+    n.circleId ? centers.get(n.circleId) : undefined;
+  const pull = view === "circles" ? 0.3 : 0;
   forceSimulation(nodes)
     .stop()
+    .force(
+      "circleX",
+      forceX<(typeof nodes)[number]>((n) => center(n)?.x ?? 0).strength((n) =>
+        center(n) ? pull : 0,
+      ),
+    )
+    .force(
+      "circleY",
+      forceY<(typeof nodes)[number]>((n) => center(n)?.y ?? 0).strength((n) =>
+        center(n) ? pull : 0,
+      ),
+    )
     .force(
       "links",
       forceLink<(typeof nodes)[number], (typeof edges)[number]>(edges)

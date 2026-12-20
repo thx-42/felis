@@ -20,6 +20,7 @@ import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
   companionContent,
   parseDocumentNotes,
+  type StoredDocument,
   type StoredParty,
   storedDocumentOf,
 } from "./document-note.ts";
@@ -86,11 +87,8 @@ export function completeDocumentExtraction(
       path,
       companionContent(header, notes),
     );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    const updated = storedDocumentOf(path, { ...content, header });
+    indexDocument(deps.db, target, updated);
   });
 }
 
@@ -206,7 +204,7 @@ export function applyDocumentReading(
   target: LibraryTarget,
   path: string,
   reading: AppliedReading,
-): Promise<void> {
+): Promise<StoredDocument> {
   return changingLibrary(deps.dataDir, target, async () => {
     ensureDocumentTables(deps.db);
     const content = await readNoteContent(deps.dataDir, target, path);
@@ -238,11 +236,8 @@ export function applyDocumentReading(
       path,
       companionContent(header, stored.notes),
     );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    const updated = storedDocumentOf(path, { ...content, header });
+    indexDocument(deps.db, target, updated);
     const addedBy = stored.addedBy;
     if (reading.followUp !== null && addedBy !== null) {
       recordFollowUpForReading(deps, target, path, {
@@ -252,5 +247,6 @@ export function applyDocumentReading(
         masker: reading.masker,
       });
     }
+    return updated;
   });
 }
