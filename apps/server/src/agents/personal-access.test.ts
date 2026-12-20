@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { afterEach, expect, test, vi } from "vitest";
 import { createSignedInApp } from "../api/testing.ts";
 import { newId } from "../db/id.ts";
-import { agent, member, memory, user } from "../db/schema.ts";
+import { agent, channel, member, memory, user } from "../db/schema.ts";
+import { insertThread } from "../gateway/conversation.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
@@ -82,6 +83,41 @@ test("a personal agent acts for its owner alone, and for nobody outside its own 
   expect(actsForOwner(server.db, run(salon, "stranger"))).toBe(false);
   expect(actsForOwner(server.db, run(salon, null))).toBe(false);
   expect(actsForOwner(server.db, run(own, null))).toBe(true);
+});
+
+test("a person without an account in a private conversation with it is a stranger, not its owner", async () => {
+  const { pixel, moka } = await setUp();
+  const person = newId();
+  server.db
+    .insert(member)
+    .values({
+      id: person,
+      workspaceId: moka.workspaceId,
+      displayName: "Josette",
+      role: "member",
+    })
+    .run();
+  const channelId = newId();
+  server.db
+    .insert(channel)
+    .values({
+      id: channelId,
+      workspaceId: moka.workspaceId,
+      kind: "dm",
+      principalAgentMemberId: pixel,
+      dmMemberId: person,
+    })
+    .run();
+  const thread = insertThread(server.db, {
+    channelId,
+    title: "Telegram",
+    isMain: true,
+    memberId: person,
+    now: new Date(),
+  });
+  expect(
+    actsForOwner(server.db, createJob(server.db, thread, pixel, null)),
+  ).toBe(false);
 });
 
 test("a stranger's run gets a visitor's file: no computer, whatever the file says", async () => {
