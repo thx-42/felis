@@ -8,6 +8,12 @@ export const addPersonSchema = z.strictObject({
 });
 export type AddPerson = z.infer<typeof addPersonSchema>;
 
+/** Connecting a card to the agents: the role, when the person becomes a member. */
+export const connectCardSchema = z.strictObject({
+  roleId: z.string().max(64).nullable(),
+});
+export type ConnectCard = z.infer<typeof connectCardSchema>;
+
 /** Where the person can write to reach the workspace's agents. */
 export const personReachSchema = z.object({
   network: z.enum(gatewayNetworks),

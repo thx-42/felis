@@ -29,7 +29,7 @@ function reachOf(db: Database, workspaceId: string) {
     .all();
 }
 
-function codeFor(db: Database, workspaceId: string, memberId: string) {
+export function codeFor(db: Database, workspaceId: string, memberId: string) {
   const { code, expiresAt } = createMemberCode(db, {
     workspaceId,
     memberId,
@@ -50,16 +50,7 @@ function codeFor(db: Database, workspaceId: string, memberId: string) {
 export function addPerson(asker: Asker, input: AddPerson): PersonCode {
   const { db, workspaceId } = asker;
   const self = requireRight(db, asker.userId, workspaceId, "workspace");
-  const id = newId();
-  db.insert(member)
-    .values({
-      id,
-      workspaceId,
-      displayName: input.name,
-      role: "member",
-      joinedAt: new Date(),
-    })
-    .run();
+  const id = insertPerson(db, workspaceId, input.name);
   if (input.roleId !== null) {
     try {
       giveRole({ db, workspaceId, memberId: self.id }, id, input.roleId);
@@ -70,6 +61,25 @@ export function addPerson(asker: Asker, input: AddPerson): PersonCode {
     }
   }
   return codeFor(db, workspaceId, id);
+}
+
+/** A member without an account, by name only; its id. */
+export function insertPerson(
+  db: Database,
+  workspaceId: string,
+  name: string,
+): string {
+  const id = newId();
+  db.insert(member)
+    .values({
+      id,
+      workspaceId,
+      displayName: name,
+      role: "member",
+      joinedAt: new Date(),
+    })
+    .run();
+  return id;
 }
 
 /** A fresh code for a person still without an account; the last one stops. */

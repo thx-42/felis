@@ -98,7 +98,10 @@
     "cardMergeSame": "不能把卡片与自身合并。请选择另一张卡片。",
     "cardMergeMembers": "两张成员卡片不能合并：每位成员只保留一张卡片。",
     "cardMergeReaders": "这两张卡片的可读者不同：合并会让原本看不到的人看到信息。请合并所有者相同的卡片。",
-    "cardQuestionAnswered": "这个问题已有回答：第一个回答对所有人生效。"
+    "cardQuestionAnswered": "这个问题已有回答：第一个回答对所有人生效。",
+    "cardHasAccount": "此人已有 felis 账户：请用账户登录，而不是代码。",
+    "cardNotPerson": "只有个人卡片可以连接到智能体，公司卡片不行。",
+    "cardConnectPrivate": "这张卡片是某位成员的私人卡片：连接会让此人看到其笔记。请在 设置 › 成员 中添加此人。"
   },
   "board": {
     "defaultName": "通用",
