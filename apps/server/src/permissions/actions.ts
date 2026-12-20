@@ -35,6 +35,9 @@ export type AgentAction =
   | "library.write"
   /** Deleting a note: what a role may keep for a yes (D-297). */
   | "library.delete"
+  /** People's cards: read what one may see, write facts and notes (D-299). */
+  | "card.read"
+  | "card.write"
   | "board.read"
   | "room.read"
   | "room.write"

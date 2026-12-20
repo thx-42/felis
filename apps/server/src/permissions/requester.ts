@@ -15,6 +15,7 @@ type Line = Exclude<keyof ForThem, "talk" | "docScope" | "decide">;
 const lineOf: Partial<Record<AgentAction, Line>> = {
   "session.read": "others",
   "library.write": "create",
+  "card.write": "create",
   "artifact.write": "create",
   "skill.write": "create",
   "computer.send": "receive",

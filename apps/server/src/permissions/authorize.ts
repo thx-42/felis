@@ -88,6 +88,7 @@ const harmless: readonly string[] = [
   "event.delete",
   "memory.read",
   "library.read",
+  "card.read",
   "board.read",
   "room.read",
   "session.read",
@@ -281,6 +282,7 @@ function agentVerdict(request: PermissionRequest): Verdict {
     action === "memory.write" ||
     action === "library.write" ||
     action === "library.delete" ||
+    action === "card.write" ||
     action === "board.write" ||
     action === "room.write" ||
     action === "artifact.write" ||

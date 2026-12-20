@@ -4543,3 +4543,20 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   à un décideur ; une demande du rôle ne coupe plus l'avis des autres demandes du même tour.
   Limite connue : en mode « tous », si un décideur perd son droit après que les autres ont dit oui,
   la demande attend le vote suivant ou son expiration.
+
+
+## D-299 — Fiches de personnes et cercles (2026-12-20, tranche 32, PR 5)
+
+- **Tables** (migration `0105_people_cards`) : `circle`, `card` (membre, personne, entreprise ;
+  `member_id` unique), `card_fact` (source et confiance obligatoires), `card_alias` (« Aussi
+  appelé »), `card_name` (comment l'appeler selon l'audience), `card_note` (ajout seul),
+  `person_question` (première réponse qui tranche ; `kind` ne vaut que `fact` jusqu'aux PR 7 et 8).
+  Les schémas d'API s'appellent `personCard…` (les cartes du tableau ont déjà `card…`).
+- **Visibilité** (`people/card-access.ts`) : le propriétaire et ceux dont un rôle gère le workspace
+  (« admins », même règle que D-298) voient tout ; un membre voit sa propre fiche et les fiches
+  nées de ses données (`card.owner_member_id`) ; personne d'autre. Une fiche cachée répond 404.
+  Un agent voit comme la personne pour qui il travaille (D-297) ; sans demandeur (workflow, agent
+  personnel), il voit tout, comme pour le reste.
+- **`authorize()`** : `card.read` est sans danger (la visibilité filtre) ; `card.write` est refusé
+  en planification et relève de la ligne « Créer » du rôle.
+- Les cercles rangent, ils ne donnent aucun droit.
