@@ -7,6 +7,7 @@ import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { MarkdownEditor } from "./markdown-editor.tsx";
 import { NoteMarkdown } from "./note-markdown.tsx";
+import { SkillAssistant } from "./skill-assistant.tsx";
 import { useDeleteSkill, useSaveSkill, useSkill } from "./skill-queries.ts";
 
 const labelClass = "label flex flex-col gap-1";
@@ -218,16 +219,25 @@ function SkillEditorFields({
   };
 
   return (
-    <SkillEditorForm
-      creating={name === null}
-      draft={draft}
-      error={error}
-      busy={save.isPending || remove.isPending}
-      onChange={(change) => setDraft((current) => ({ ...current, ...change }))}
-      onSave={() => void submit()}
-      onCancel={() => onClose()}
-      onDelete={name === null ? undefined : () => void destroy()}
-    />
+    <>
+      {name === null && !draft.name && !draft.body && !draft.description ? (
+        <SkillAssistant workspaceId={workspaceId} />
+      ) : null}
+      <div className="peer-open:hidden">
+        <SkillEditorForm
+          creating={name === null}
+          draft={draft}
+          error={error}
+          busy={save.isPending || remove.isPending}
+          onChange={(change) =>
+            setDraft((current) => ({ ...current, ...change }))
+          }
+          onSave={() => void submit()}
+          onCancel={() => onClose()}
+          onDelete={name === null ? undefined : () => void destroy()}
+        />
+      </div>
+    </>
   );
 }
 
