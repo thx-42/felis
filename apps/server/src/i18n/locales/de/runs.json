@@ -317,7 +317,16 @@
     "roleNeedsYes": "Nicht erledigt: Für die anfragende Person braucht diese Aktion zuerst die Zustimmung des Workspace-Eigentümers. Versuche es nicht erneut; sag ihr, dass der Eigentümer es tun oder ihre Rolle ändern muss.",
     "roleAskExpired": "niemand hat innerhalb von {{days}} Tagen geantwortet",
     "roleNobodyDecides": "Abgelehnt: Die Rolle der Person verlangt eine Zustimmung, aber außer ihr verwaltet niemand den Workspace, um sie zu geben. Erkläre es ihr: Der Eigentümer des Workspace muss es selbst tun oder ihre Rolle ändern.",
-    "roleNoDeciderLeft": "niemand kann diese Anfrage mehr entscheiden"
+    "roleNoDeciderLeft": "niemand kann diese Anfrage mehr entscheiden",
+    "people": {
+      "nothing": "Keine Karte passt zu „{{query}}“.",
+      "cardNotFound": "Keine Karte mit der Id {{id}} ist für dich sichtbar.",
+      "factAdded": "Angabe zur Karte {{name}} hinzugefügt: {{key}} = {{value}}.",
+      "questionAsked": "Die Angabe ist nicht sicher genug: Frage an {{name}} und die Admins gestellt: {{question}}",
+      "noteAdded": "Notiz zur Karte {{name}} hinzugefügt.",
+      "peopleHere": "Personen in diesem Gespräch und wie du sie hier nennst:\n{{people}}",
+      "personHere": "- {{person}}: nenne diese Person hier „{{call}}“"
+    }
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -508,7 +517,18 @@
     "documentPath": "Pfad einer Datei der Bibliothek, zum Beispiel „documents/rechnung.pdf“, wie von search_library geliefert.",
     "documentPage": "Textblock zum Lesen, beginnt bei 1 (8.000 Zeichen pro Block).",
     "documentNote": "Fügt einer Datei der Bibliothek eine signierte Notiz hinzu. Notiere jeden gelernten Fakt, der zur Datei gehört, mit seiner Quelle, damit du die Datei wiederfindest und nichts vergisst. Der Aufruf erscheint in der Unterhaltung.",
-    "documentNoteBody": "Die Notiz, die der Datei hinzugefügt wird, in wenigen Sätzen."
+    "documentNoteBody": "Die Notiz, die der Datei hinzugefügt wird, in wenigen Sätzen.",
+    "peopleSearch": "Durchsuche die Karten von Personen und Firmen im Workspace (Namen, andere Namen, Angaben, Notizen). Gibt passende Karten mit ihrer Id zurück.",
+    "peopleRead": "Liest die Karte einer Person oder Firma: Name, Kreis, belegte Angaben, Notizen, andere Namen und Namen je nach Gegenüber.",
+    "peopleAddFact": "Fügt einer Karte eine belegte Angabe hinzu. Ab Vertrauen 90 wird sie geschrieben; darunter stellt es der Person und den Admins eine Frage. Gib immer Quelle und Vertrauen an.",
+    "peopleNote": "Fügt eine Notiz zur Karte einer Person oder Firma hinzu. Notiere alles, was du über die Person lernst, mit Quelle, wenn du sie kennst: Die Notiz wird später wieder gelesen.",
+    "peopleQuery": "Wörter, nach denen in Karten gesucht wird",
+    "peopleCardId": "Id der Karte, aus people_search oder der Personenliste",
+    "peopleFactKey": "Kurzer Schlüssel der Angabe (zum Beispiel „Beruf“, „Adresse“)",
+    "peopleFactValue": "Wert der Angabe",
+    "peopleFactSource": "Woher diese Angabe stammt: Dokument, Nachricht oder Person",
+    "peopleFactConfidence": "Vertrauen von 0 bis 100: ab 90 wird die Angabe geschrieben, darunter wird eine Frage gestellt",
+    "peopleNoteBody": "Text der Notiz"
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

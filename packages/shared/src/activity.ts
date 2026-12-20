@@ -13,6 +13,8 @@ export const activityKinds = [
   "denied",
   /** A vote on an ask, its outcome, or its expiry (D-298). */
   "approval",
+  /** People's cards: facts, notes, names, circles and merges (D-299). */
+  "people",
 ] as const;
 
 export const activityKindSchema = z.enum(activityKinds);

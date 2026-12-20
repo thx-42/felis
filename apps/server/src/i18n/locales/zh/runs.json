@@ -317,7 +317,16 @@
     "roleNeedsYes": "未执行：对于提出请求的人，此操作需要先获得工作区所有者的同意。不要重试；告诉对方需要由所有者来做或更改其角色。",
     "roleAskExpired": "{{days}} 天内无人回复",
     "roleNobodyDecides": "已拒绝：此人的角色需要同意，但除他之外没有人管理工作区来给予同意。请告诉对方：工作区所有者需要亲自执行，或更改其角色。",
-    "roleNoDeciderLeft": "已没有人可以决定此请求"
+    "roleNoDeciderLeft": "已没有人可以决定此请求",
+    "people": {
+      "nothing": "没有与“{{query}}”匹配的卡片。",
+      "cardNotFound": "你无法看到 ID 为 {{id}} 的卡片。",
+      "factAdded": "已向卡片 {{name}} 添加信息：{{key}} = {{value}}。",
+      "questionAsked": "信息不够确定：已向 {{name}} 和管理员提问：{{question}}",
+      "noteAdded": "已向卡片 {{name}} 添加笔记。",
+      "peopleHere": "本次对话中的人物以及在这里如何称呼他们：\n{{people}}",
+      "personHere": "- {{person}}：在这里称此人为“{{call}}”"
+    }
   },
   "tools": {
     "askChoices": "提出一个带有可勾选答案的问题，显示在你的消息下方。 问题会单独显示在一个框里：不要在正文里重复。",
@@ -508,7 +517,18 @@
     "documentPath": "library 文件的路径，例如“documents/invoice.pdf”，由 search_library 给出。",
     "documentPage": "要读取的文本块编号，从 1 开始（每块 8,000 个字符）。",
     "documentNote": "给 library 的文件添加一条署名的笔记。把你学到的与该文件相关的任何事实连同出处记下来，以便再次找到并记住。该调用会显示在对话中。",
-    "documentNoteBody": "要添加到文件的笔记，写几句话即可。"
+    "documentNoteBody": "要添加到文件的笔记，写几句话即可。",
+    "peopleSearch": "在工作区的人物和公司卡片中搜索（姓名、别名、信息、笔记）。返回匹配的卡片及其 ID。",
+    "peopleRead": "读取人物或公司卡片：姓名、圈子、带来源的信息、笔记、别名以及按对象称呼的名字。",
+    "peopleAddFact": "向卡片添加带来源的信息。可信度 90 及以上会写入；低于则向本人和管理员提问。务必给出处和可信度。",
+    "peopleNote": "向人物或公司卡片添加笔记。把了解到的关于此人的一切信息记下来，知道来源就写上：之后会重新查看笔记。",
+    "peopleQuery": "要在卡片中搜索的词",
+    "peopleCardId": "卡片 ID，来自 people_search 或人物列表",
+    "peopleFactKey": "信息的简短键（例如“职业”“地址”）",
+    "peopleFactValue": "信息的值",
+    "peopleFactSource": "这条信息的来源：文档、消息或人物",
+    "peopleFactConfidence": "可信度 0 到 100：90 及以上写入信息，低于则提问",
+    "peopleNoteBody": "笔记正文"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",

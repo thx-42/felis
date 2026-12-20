@@ -4543,3 +4543,31 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   à un décideur ; une demande du rôle ne coupe plus l'avis des autres demandes du même tour.
   Limite connue : en mode « tous », si un décideur perd son droit après que les autres ont dit oui,
   la demande attend le vote suivant ou son expiration.
+
+
+## D-299 — Fiches de personnes et cercles (2026-12-20, tranche 32, PR 5)
+
+- **Tables** (migration `0105_people_cards`) : `circle`, `card` (membre, personne, entreprise ;
+  `member_id` unique), `card_fact` (source et confiance obligatoires), `card_alias` (« Aussi
+  appelé »), `card_name` (comment l'appeler selon l'audience), `card_note` (ajout seul),
+  `person_question` (première réponse qui tranche ; `kind` ne vaut que `fact` jusqu'aux PR 7 et 8).
+  Les schémas d'API s'appellent `personCard…` (les cartes du tableau ont déjà `card…`).
+- **Visibilité** (`people/card-access.ts`) : le propriétaire et ceux dont un rôle gère le workspace
+  (« admins », même règle que D-298) voient tout ; un membre voit sa propre fiche et les fiches
+  nées de ses données (`card.owner_member_id`) ; personne d'autre. Une fiche cachée répond 404.
+  Un agent voit comme la personne pour qui il travaille (D-297) ; sans demandeur (workflow, agent
+  personnel), il voit tout, comme pour le reste.
+- **`authorize()`** : `card.read` est sans danger (la visibilité filtre) ; `card.write` est refusé
+  en planification et relève de la ligne « Créer » du rôle.
+- Les cercles rangent, ils ne donnent aucun droit.
+- **API** sous `/api/workspaces/:ws/people-cards` (`/people` garde l'invitation d'une personne sans
+  compte, PR 1). Un fait sous 90 % de confiance ne s'écrit pas : il devient une question à la
+  personne et aux admins (202). Un membre voit et complète sa fiche ; déplacer de cercle, gérer les
+  cercles, fusionner et supprimer sont réservés aux admins. Une ligne « Personnes de cette
+  conversation et comment les appeler ici » entre dans le contexte dynamique du run (jamais dans le
+  prompt système).
+- **Après revue** : une fusion ne montre jamais la fiche d'un membre à un autre membre (chaque côté
+  est lu par les seuls admins ou déjà par le lecteur de la fiche fusionnée ; sinon 400) ; les
+  questions ouvertes suivent la fiche fusionnée et sont reposées à ceux qui peuvent y répondre ;
+  une question ne se lit et ne se tranche qu'avec les droits du moment ; le contexte d'un run ne
+  donne le nom privé d'un participant que si celui pour qui l'agent travaille voit sa fiche.

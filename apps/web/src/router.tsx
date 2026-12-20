@@ -52,6 +52,7 @@ import {
 } from "./manage/routes.tsx";
 import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { panelRoute } from "./panel/route.tsx";
+import { peopleRoute } from "./people/routes.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
 import {
@@ -264,6 +265,7 @@ const routeTree = rootRoute.addChildren([
     boardRoute,
     goalRoute,
     libraryRoute,
+    peopleRoute(appRoute),
     artifactsRoute(appRoute),
     makingRoute(appRoute),
     ...projectsRoute(appRoute),

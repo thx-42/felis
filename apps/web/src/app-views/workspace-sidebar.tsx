@@ -1,8 +1,11 @@
 import type { Sidebar } from "@felis/shared";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
+import { cn } from "../lib/cn.ts";
 import { WorkspaceSettingsButton } from "../manage/settings-link.tsx";
-import { wovenClass } from "../ui/woven.ts";
+import { Glyph } from "../shell/glyphs.tsx";
+import { sideLinkClass, wovenClass } from "../ui/woven.ts";
 import { SpaceLinks } from "../workflows/space-links.tsx";
 import { CreateMenu } from "./create-menu.tsx";
 import { RoomGroups } from "./room-groups.tsx";
@@ -19,7 +22,11 @@ export function WorkspaceSidebar({
   workspaceColor?: string | undefined;
   sidebar: Sidebar | undefined;
 }) {
-  const { t } = useTranslation("rooms");
+  const { t } = useTranslation(["rooms", "people"]);
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const peopleHere = pathname === `/w/${workspaceId}/people`;
   return (
     <div
       className="flex min-h-full flex-col bg-(--sidebar)"
@@ -41,6 +48,15 @@ export function WorkspaceSidebar({
         className="flex flex-1 flex-col gap-4 px-2 py-3"
       >
         <SpaceLinks workspaceId={workspaceId} />
+        <Link
+          to="/w/$workspaceId/people"
+          params={{ workspaceId }}
+          aria-current={peopleHere ? "page" : undefined}
+          className={cn(sideLinkClass, "px-2.5")}
+        >
+          <Glyph name="people" />
+          <span className="truncate">{t("people:title")}</span>
+        </Link>
         <RoomGroups workspaceId={workspaceId} sidebar={sidebar} />
       </nav>
     </div>

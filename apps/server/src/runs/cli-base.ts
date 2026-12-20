@@ -3,6 +3,7 @@ import { rosterNote } from "../agents/roster.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
+import { peopleNote } from "../people/card-context.ts";
 import { workspaceSkills } from "../skills/use-skill.ts";
 import { interruptedNote } from "./cli-prompt.ts";
 import { computerNote } from "./computer-note.ts";
@@ -42,7 +43,9 @@ export async function cliBase(
     ]
       .filter(Boolean)
       .join("\n"),
-    note: interruptedNote(deps.db, job),
+    note: [interruptedNote(deps.db, job), peopleNote(deps.db, job, locale)]
+      .filter(Boolean)
+      .join("\n"),
     skills: await workspaceSkills({ ...deps, ...job }),
     extras: await mentionedExtras({ ...deps, ...job }, job.threadId),
     images: await joinedImages(deps, job.threadId),

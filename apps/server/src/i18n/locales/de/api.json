@@ -92,7 +92,13 @@
     "claimUnknown": "Dieser Code passt zu niemandem. Prüfe die sechs Ziffern oder fordere einen neuen an, indem du dem Agenten „mein Konto“ schreibst.",
     "claimAlreadyMember": "Dein Konto ist bereits in diesem Workspace und kann daher nicht auch diese Person werden. Bitte einen Admin, eines der beiden zu entfernen.",
     "documentPath": "Ungültiger Dateipfad. Beispiel: „documents/rechnung.pdf“.",
-    "documentMissingFile": "Wähle eine Datei zum Hinzufügen."
+    "documentMissingFile": "Wähle eine Datei zum Hinzufügen.",
+    "cardCircleUnknown": "Dieser Kreis existiert in diesem Workspace nicht. Lade die Seite neu.",
+    "cardMemberNotDeletable": "Die Karte eines Mitglieds kann nicht gelöscht werden: Sie gehört zum Mitglied.",
+    "cardMergeSame": "Eine Karte lässt sich nicht mit sich selbst zusammenführen. Wähle eine andere Karte.",
+    "cardMergeMembers": "Zwei Karten von Mitgliedern lassen sich nicht zusammenführen: Behalte eine Karte pro Mitglied.",
+    "cardMergeReaders": "Diese zwei Karten lesen nicht dieselben Personen: Die Zusammenführung würde jemandem Informationen zeigen, die er nicht sehen konnte. Führe Karten mit demselben Besitzer zusammen.",
+    "cardQuestionAnswered": "Diese Frage wurde bereits beantwortet: Die erste Antwort gilt für alle."
   },
   "board": {
     "defaultName": "Allgemein",
@@ -114,5 +120,9 @@
         "description": "Geprüft und abgeschlossen."
       }
     }
+  },
+  "people": {
+    "defaultCircle": "Andere",
+    "factQuestion": "Soll diese Angabe über {{name}} gespeichert werden? {{key}}: {{value}} (Quelle: {{source}}, Vertrauen {{confidence}} %)"
   }
 }

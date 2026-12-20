@@ -92,7 +92,13 @@
     "claimUnknown": "该验证码不对应任何人。请检查六位数字，或向智能体发送“我的账户”获取新的验证码。",
     "claimAlreadyMember": "你的账户已经在这个工作区中，因此不能同时成为此人。请让管理员移除其中一个。",
     "documentPath": "文件路径无效。例如：“documents/invoice.pdf”。",
-    "documentMissingFile": "请选择要添加的文件。"
+    "documentMissingFile": "请选择要添加的文件。",
+    "cardCircleUnknown": "此工作区中没有这个圈子。请刷新页面。",
+    "cardMemberNotDeletable": "成员的卡片不能删除：它随成员存在。",
+    "cardMergeSame": "不能把卡片与自身合并。请选择另一张卡片。",
+    "cardMergeMembers": "两张成员卡片不能合并：每位成员只保留一张卡片。",
+    "cardMergeReaders": "这两张卡片的可读者不同：合并会让原本看不到的人看到信息。请合并所有者相同的卡片。",
+    "cardQuestionAnswered": "这个问题已有回答：第一个回答对所有人生效。"
   },
   "board": {
     "defaultName": "通用",
@@ -114,5 +120,9 @@
         "description": "已检查并完成。"
       }
     }
+  },
+  "people": {
+    "defaultCircle": "其他",
+    "factQuestion": "要记下关于{{name}}的这条信息吗？{{key}}：{{value}}（来源：{{source}}，可信度 {{confidence}} %）"
   }
 }

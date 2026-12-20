@@ -6,6 +6,7 @@ import { contextPieces } from "../devtools/pieces.ts";
 import { AppError } from "../errors.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { memoryBlock } from "../memory/memory-note.ts";
+import { peopleNote } from "../people/card-context.ts";
 import { skillCatalog, workspaceSkills } from "../skills/use-skill.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import { computerNote } from "./computer-note.ts";
@@ -156,6 +157,7 @@ async function runContext(deps: ExecuteDeps, job: Job, signal: AbortSignal) {
   ]);
   const note = [
     threadTitleNote(deps.db, job.threadId, locale),
+    peopleNote(deps.db, job, locale),
     ...pieces.map((piece) => piece.text),
   ]
     .filter(Boolean)

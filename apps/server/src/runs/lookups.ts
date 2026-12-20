@@ -25,6 +25,7 @@ import {
   memoryTool,
   memoryToolNames,
 } from "../memory/memory-tools.ts";
+import { peopleTool, peopleToolNames } from "../people/card-tools.ts";
 import { eventTool, eventToolNames } from "../proactive/event-tools.ts";
 import { moveOutputTool } from "../proactive/move-output-tool.ts";
 import { sessionTool, sessionToolNames } from "../proactive/session-tools.ts";
@@ -71,6 +72,7 @@ export function isLookup(name: string): boolean {
     ...webToolNames,
     secretToolName,
     ...libraryToolNames,
+    ...peopleToolNames,
     ...boardToolNames,
     ...roomToolNames,
     ...sessionToolNames,
@@ -128,52 +130,45 @@ function runSessionTool(where: Where, call: ToolRequest) {
   );
 }
 
+// The call's row, so what it changes in felis is logged against it.
 async function answer(
   { deps, job, offered }: Where,
   call: ToolRequest,
   locale: Locale,
   toolCallId: string,
 ) {
-  if (call.toolName === findToolsName) {
+  const name = call.toolName;
+  if (name === findToolsName)
     return { text: findTools(offered, call.input, locale), failed: false };
-  }
-  // The call's row, so what it changes in felis is logged against it.
   const where = { ...deps, ...job, toolCallId };
-  if (call.toolName === "list_skills") return listSkillsTool(where);
-  if (call.toolName === "write_skill") return writeSkillTool(where, call.input);
-  if (call.toolName === "list_workflows") return listWorkflowsTool(where);
-  if (call.toolName === "read_workflow") {
-    return readWorkflowTool(where, call.input);
-  }
+  if (name === "list_skills") return listSkillsTool(where);
+  if (name === "write_skill") return writeSkillTool(where, call.input);
+  if (name === "list_workflows") return listWorkflowsTool(where);
+  if (name === "read_workflow") return readWorkflowTool(where, call.input);
   // Offered or not, a stranger's run of a personal agent does neither.
-  const managing =
-    chiefToolNames.includes(call.toolName) || call.toolName === roleToolName;
+  const managing = chiefToolNames.includes(name) || name === roleToolName;
   if (managing && !actsForOwner(deps.db, job)) {
     return {
       text: translate(locale, "runs:model.refusedByRule"),
       failed: true,
     };
   }
-  if (call.toolName === roleToolName) return roleTool(where, call.input);
-  if (call.toolName === "create_agent")
-    return createAgentTool(where, call.input);
-  if (call.toolName === "update_agent")
-    return updateAgentTool(where, call.input);
-  if (call.toolName === "retire_agent")
-    return retireAgentTool(where, call.input);
-  if (call.toolName === "schedule_wakeup") return wakeupTool(where, call.input);
-  if (eventToolNames.includes(call.toolName)) {
-    return eventTool(where, call.toolName, call.input);
+  if (name === roleToolName) return roleTool(where, call.input);
+  if (name === "create_agent") return createAgentTool(where, call.input);
+  if (name === "update_agent") return updateAgentTool(where, call.input);
+  if (name === "retire_agent") return retireAgentTool(where, call.input);
+  if (name === "schedule_wakeup") return wakeupTool(where, call.input);
+  if (eventToolNames.includes(name)) {
+    return eventTool(where, name, call.input);
   }
-  if (call.toolName === editSelfToolName) {
-    return editSelfTool(where, call.input);
-  }
-  if (call.toolName === secretToolName) return listSecretsTool(where);
-  if (libraryToolNames.includes(call.toolName)) {
-    return libraryTool(where, call.toolName, call.input);
-  }
-  if (boardToolNames.includes(call.toolName)) {
-    const done = boardTool(where, call.toolName, call.input);
+  if (name === editSelfToolName) return editSelfTool(where, call.input);
+  if (name === secretToolName) return listSecretsTool(where);
+  if (libraryToolNames.includes(name))
+    return libraryTool(where, name, call.input);
+  if (peopleToolNames.includes(name))
+    return peopleTool(where, name, call.input);
+  if (boardToolNames.includes(name)) {
+    const done = boardTool(where, name, call.input);
     if (done.added && done.cardId) {
       scheduleCardWakes(deps.db, {
         workspaceId: job.workspaceId,
@@ -185,31 +180,31 @@ async function answer(
     }
     return { text: done.text, failed: done.failed };
   }
-  if (isGoalTool(call.toolName)) {
-    return goalTool(where, call.toolName, call.input);
+  if (isGoalTool(name)) {
+    return goalTool(where, name, call.input);
   }
-  if (roomToolNames.includes(call.toolName)) {
-    return roomTool(where, call.toolName, call.input);
+  if (roomToolNames.includes(name)) {
+    return roomTool(where, name, call.input);
   }
-  if ((sessionToolNames as readonly string[]).includes(call.toolName)) {
+  if ((sessionToolNames as readonly string[]).includes(name)) {
     return runSessionTool({ deps, job, offered }, call);
   }
-  if (artifactToolNames.includes(call.toolName)) {
-    return artifactTool(where, call.toolName, call.input);
+  if (artifactToolNames.includes(name)) {
+    return artifactTool(where, name, call.input);
   }
-  if (webToolNames.includes(call.toolName)) {
-    return webTool(where, call.toolName, call.input);
+  if (webToolNames.includes(name)) {
+    return webTool(where, name, call.input);
   }
-  if (memoryToolNames.includes(call.toolName)) {
-    return memoryTool(where, call.toolName, call.input);
+  if (memoryToolNames.includes(name)) {
+    return memoryTool(where, name, call.input);
   }
-  if (call.toolName === "move_workflow_output") {
+  if (name === "move_workflow_output") {
     return moveOutputTool(where, call.input);
   }
-  if (call.toolName === "message_agent") {
+  if (name === "message_agent") {
     return messageAgentTool(where, call.input);
   }
-  if (call.toolName === "draft_workflow") {
+  if (name === "draft_workflow") {
     return draftWorkflowTool(where, call.input);
   }
   return useSkill(where, call.input);

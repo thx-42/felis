@@ -281,7 +281,8 @@
       "library": "Bibliothek",
       "memory": "Gedächtnis",
       "denied": "Verweigert",
-      "approval": "Zustimmungen"
+      "approval": "Zustimmungen",
+      "people": "Personen"
     },
     "kindLabel": "Typ",
     "all": "Alle",
@@ -331,7 +332,18 @@
       "approvalNo": "hat ein „Nein“ erhalten für: {{summary}}",
       "approvalAllowed": "hat die Zustimmung erhalten für: {{summary}}",
       "approvalRefused": "wurde abgelehnt: {{summary}}",
-      "approvalExpired": "hat keine rechtzeitige Antwort erhalten für: {{summary}}"
+      "approvalExpired": "hat keine rechtzeitige Antwort erhalten für: {{summary}}",
+      "cardCreated": "erstellte die Karte „{{name}}“",
+      "cardUpdated": "änderte die Karte „{{name}}“",
+      "cardDeleted": "löschte die Karte „{{name}}“",
+      "cardMerged": "führte „{{from}}“ mit „{{name}}“ zusammen",
+      "factAdded": "fügte eine Angabe zu „{{name}}“ hinzu",
+      "noteAdded": "fügte eine Notiz zu „{{name}}“ hinzu",
+      "nameSet": "legte fest, wie „{{name}}“ genannt wird ({{audience}})",
+      "circleCreated": "erstellte den Kreis „{{name}}“",
+      "circleRenamed": "benannte den Kreis „{{from}}“ in „{{name}}“ um",
+      "questionAsked": "stellte eine Frage zu „{{name}}“",
+      "questionAnswered": "beantwortete eine Frage zu „{{name}}“"
     }
   }
 }
