@@ -529,6 +529,7 @@
     "tabs": {
       "notes": "Notizen",
       "files": "Dateien",
+      "links": "Verknüpfungen",
       "memory": "Gedächtnis",
       "skills": "Skills",
       "sessions": "Sitzungen",
@@ -731,8 +732,6 @@
       }
     },
     "knowledge": {
-      "graph": "Bibliotheksgraph",
-      "rebuild": "Verbindungen neu erstellen",
       "empty": "Keine Verbindungen",
       "address": "Gleiche Adresse",
       "phone": "Gleiche Telefonnummer",
@@ -745,10 +744,56 @@
       "date": "Gleiches Datum",
       "household": "Vermutlich gleicher Haushalt",
       "party": "Genannte Partei",
-      "file": "Datei",
-      "person": "Person",
-      "value": "Wert",
       "relation": "Vermutete Beziehung"
+    },
+    "links": {
+      "guess": "{{text}}? {{confidence}} %",
+      "household": "Haushalt · {{label}}",
+      "zoom": "Zoom",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "fit": "Alles zeigen",
+      "sure": "Sicher",
+      "toConfirm": "Zu bestätigen",
+      "factGuess": "Zu bestätigen · {{source}}",
+      "you": "Du",
+      "close": "Schließen",
+      "openFile": "Datei öffnen",
+      "openCard": "Karte öffnen",
+      "family": {
+        "person": "Person",
+        "company": "Unternehmen",
+        "file": "Datei",
+        "value": "Gemeinsamer Wert"
+      },
+      "families": {
+        "person": "Personen",
+        "company": "Unternehmen",
+        "file": "Dateien",
+        "value": "Adressen, Telefone…"
+      },
+      "question": "{{party}}: {{relation}} von {{name}}?",
+      "confidence": "Sicherheit {{confidence}} %",
+      "yes": "Ja",
+      "no": "Nein",
+      "deadline": "{{title}} · bis {{date}}",
+      "taskAdded": "Aufgabe angelegt",
+      "conflict": {
+        "phone": "Zwei verschiedene Telefonnummern für {{name}}",
+        "email": "Zwei verschiedene E-Mails für {{name}}",
+        "address": "Zwei verschiedene Adressen für {{name}}"
+      },
+      "noticed": "In deinen Dateien bemerkt",
+      "search": "Auf der Karte suchen",
+      "searchHint": "Eine Person, eine Adresse, eine Datei…",
+      "stats": "Dateien {{files}} · Karten {{cards}} · Verknüpfungen {{links}}",
+      "rebuild": "Neu berechnen",
+      "rebuildHint": "Berechnet alle Verknüpfungen aus dem bereits Gelesenen neu, ohne das Modell aufzurufen",
+      "readAll": "Alles neu lesen",
+      "readAllHint": "Stellt alle Dateien wieder in die Lesewarteschlange: das Modell liest sie mit seinen neuesten Anweisungen",
+      "readAllDone_one": "{{count}} Datei wird neu gelesen",
+      "readAllDone_many": "{{count}} Dateien werden neu gelesen",
+      "readAllDone_other": "{{count}} Dateien werden neu gelesen"
     }
   },
   "face": {

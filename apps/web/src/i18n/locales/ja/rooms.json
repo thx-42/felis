@@ -529,6 +529,7 @@
     "tabs": {
       "notes": "ノート",
       "files": "ファイル",
+      "links": "つながり",
       "memory": "メモリ",
       "skills": "スキル",
       "sessions": "セッション",
@@ -729,8 +730,6 @@
       }
     },
     "knowledge": {
-      "graph": "ライブラリのグラフ",
-      "rebuild": "リンクを再構築",
       "empty": "リンクなし",
       "address": "同じ住所",
       "phone": "同じ電話番号",
@@ -743,10 +742,56 @@
       "date": "同日",
       "household": "同一世帯の可能性",
       "party": "記載された当事者",
-      "file": "ファイル",
-      "person": "人物",
-      "value": "値",
       "relation": "推定される関係"
+    },
+    "links": {
+      "guess": "{{text}}？ {{confidence}}%",
+      "household": "世帯 · {{label}}",
+      "zoom": "ズーム",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "fit": "全体を表示",
+      "sure": "確実",
+      "toConfirm": "要確認",
+      "factGuess": "要確認 · {{source}}",
+      "you": "あなた",
+      "close": "閉じる",
+      "openFile": "ファイルを開く",
+      "openCard": "カードを開く",
+      "family": {
+        "person": "人物",
+        "company": "会社",
+        "file": "ファイル",
+        "value": "共通の値"
+      },
+      "families": {
+        "person": "人物",
+        "company": "会社",
+        "file": "ファイル",
+        "value": "住所・電話…"
+      },
+      "question": "{{party}}：{{name}}の{{relation}}？",
+      "confidence": "確度 {{confidence}}%",
+      "yes": "はい",
+      "no": "いいえ",
+      "deadline": "{{title}} · {{date}}まで",
+      "taskAdded": "タスクを追加済み",
+      "conflict": {
+        "phone": "{{name}}に異なる電話番号が2つあります",
+        "email": "{{name}}に異なるメールが2つあります",
+        "address": "{{name}}に異なる住所が2つあります"
+      },
+      "noticed": "ファイルから気づいたこと",
+      "search": "マップを検索",
+      "searchHint": "人物、住所、ファイル…",
+      "stats": "ファイル {{files}} · カード {{cards}} · つながり {{links}}",
+      "rebuild": "再計算",
+      "rebuildHint": "読み取り済みの内容からすべてのつながりを再計算します（モデルは呼びません）",
+      "readAll": "すべて読み直す",
+      "readAllHint": "すべてのファイルを読み取り待ちに戻し、モデルが最新の指示で読み直します",
+      "readAllDone_one": "{{count}}件のファイルを読み直します",
+      "readAllDone_many": "{{count}}件のファイルを読み直します",
+      "readAllDone_other": "{{count}}件のファイルを読み直します"
     }
   },
   "face": {

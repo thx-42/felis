@@ -529,6 +529,7 @@
     "tabs": {
       "notes": "Notes",
       "files": "Fichiers",
+      "links": "Liens",
       "memory": "Mémoire",
       "skills": "Skills",
       "sessions": "Sessions",
@@ -731,8 +732,6 @@
       }
     },
     "knowledge": {
-      "graph": "Graphe de la bibliothèque",
-      "rebuild": "Reconstruire les liens",
       "empty": "Aucun lien trouvé",
       "address": "Même adresse",
       "phone": "Même téléphone",
@@ -745,10 +744,56 @@
       "date": "Même date",
       "household": "Foyer probable",
       "party": "Partie citée",
-      "file": "Fichier",
-      "person": "Personne",
-      "value": "Valeur",
       "relation": "Relation proposée"
+    },
+    "links": {
+      "guess": "{{text}} ? {{confidence}} %",
+      "household": "Foyer · {{label}}",
+      "zoom": "Zoom",
+      "zoomIn": "Zoomer",
+      "zoomOut": "Dézoomer",
+      "fit": "Tout voir",
+      "sure": "Sûr",
+      "toConfirm": "À confirmer",
+      "factGuess": "À confirmer · {{source}}",
+      "you": "Toi",
+      "close": "Fermer",
+      "openFile": "Ouvrir le fichier",
+      "openCard": "Ouvrir la fiche",
+      "family": {
+        "person": "Personne",
+        "company": "Entreprise",
+        "file": "Fichier",
+        "value": "Valeur partagée"
+      },
+      "families": {
+        "person": "Personnes",
+        "company": "Entreprises",
+        "file": "Fichiers",
+        "value": "Adresses, téléphones…"
+      },
+      "question": "{{party}} : {{relation}} de {{name}} ?",
+      "confidence": "Confiance {{confidence}} %",
+      "yes": "Oui",
+      "no": "Non",
+      "deadline": "{{title}} · avant le {{date}}",
+      "taskAdded": "Tâche ajoutée",
+      "conflict": {
+        "phone": "Deux téléphones différents pour {{name}}",
+        "email": "Deux e-mails différents pour {{name}}",
+        "address": "Deux adresses différentes pour {{name}}"
+      },
+      "noticed": "Remarqué dans tes fichiers",
+      "search": "Chercher sur la carte",
+      "searchHint": "Une personne, une adresse, un fichier…",
+      "stats": "Fichiers {{files}} · Fiches {{cards}} · Liens {{links}}",
+      "rebuild": "Recalculer",
+      "rebuildHint": "Recalcule tous les liens à partir de ce qui est déjà lu, sans appel au modèle",
+      "readAll": "Tout relire",
+      "readAllHint": "Remet tous les fichiers en lecture : le modèle les relit avec ses dernières consignes",
+      "readAllDone_one": "{{count}} fichier remis en lecture",
+      "readAllDone_many": "{{count}} fichiers remis en lecture",
+      "readAllDone_other": "{{count}} fichiers remis en lecture"
     }
   },
   "face": {

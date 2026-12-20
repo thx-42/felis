@@ -529,6 +529,7 @@
     "tabs": {
       "notes": "笔记",
       "files": "文件",
+      "links": "关联",
       "memory": "记忆",
       "skills": "技能",
       "sessions": "会话",
@@ -729,8 +730,6 @@
       }
     },
     "knowledge": {
-      "graph": "资料库关系图",
-      "rebuild": "重建关联",
       "empty": "未找到关联",
       "address": "相同地址",
       "phone": "相同电话",
@@ -743,10 +742,56 @@
       "date": "相同日期",
       "household": "可能同住",
       "party": "所列当事人",
-      "file": "文件",
-      "person": "人物",
-      "value": "数值",
       "relation": "推测关系"
+    },
+    "links": {
+      "guess": "{{text}}？{{confidence}}%",
+      "household": "家庭 · {{label}}",
+      "zoom": "缩放",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "fit": "显示全部",
+      "sure": "确定",
+      "toConfirm": "待确认",
+      "factGuess": "待确认 · {{source}}",
+      "you": "你",
+      "close": "关闭",
+      "openFile": "打开文件",
+      "openCard": "打开卡片",
+      "family": {
+        "person": "人物",
+        "company": "公司",
+        "file": "文件",
+        "value": "共同值"
+      },
+      "families": {
+        "person": "人物",
+        "company": "公司",
+        "file": "文件",
+        "value": "地址、电话…"
+      },
+      "question": "{{party}}：{{name}}的{{relation}}？",
+      "confidence": "置信度 {{confidence}}%",
+      "yes": "是",
+      "no": "否",
+      "deadline": "{{title}} · {{date}}前",
+      "taskAdded": "已添加任务",
+      "conflict": {
+        "phone": "{{name}}有两个不同的电话",
+        "email": "{{name}}有两个不同的邮箱",
+        "address": "{{name}}有两个不同的地址"
+      },
+      "noticed": "从你的文件中发现",
+      "search": "在地图中搜索",
+      "searchHint": "人物、地址、文件…",
+      "stats": "文件 {{files}} · 卡片 {{cards}} · 关联 {{links}}",
+      "rebuild": "重新计算",
+      "rebuildHint": "根据已读取的内容重新计算所有关联，不调用模型",
+      "readAll": "全部重新读取",
+      "readAllHint": "将所有文件重新放入读取队列：模型会按最新指令重新读取",
+      "readAllDone_one": "{{count}} 个文件将重新读取",
+      "readAllDone_many": "{{count}} 个文件将重新读取",
+      "readAllDone_other": "{{count}} 个文件将重新读取"
     }
   },
   "face": {

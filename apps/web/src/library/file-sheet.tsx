@@ -21,7 +21,7 @@ import {
   SheetTitle,
 } from "./file-sheet-parts.tsx";
 import { Highlight } from "./highlight.tsx";
-import { KnowledgePanel } from "./knowledge-panel.tsx";
+import { LinksView } from "./links-view.tsx";
 
 const readKeys = {
   "pdf-text": "library.files.sheet.method.pdfText",
@@ -289,7 +289,9 @@ function SheetBody({
           />
         ) : null}
         {tab === "links" ? (
-          <KnowledgePanel workspaceId={workspaceId} path={doc.path} />
+          <div className="relative flex h-[60vh] min-h-[360px] flex-col overflow-hidden rounded-lg border border-line">
+            <LinksView workspaceId={workspaceId} path={doc.path} />
+          </div>
         ) : null}
         {tab === "comments" ? <SheetComments scope={scope} doc={doc} /> : null}
         {tab === "file" ? (

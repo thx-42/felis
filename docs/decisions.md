@@ -4745,3 +4745,24 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   les en-têtes principaux, le corps texte et les noms des pièces jointes.
   Le lecteur importe chaque module à la demande. Les méthodes de lecture utilisent
   la colonne texte existante.
+
+## D-311 — La carte des liens en plein écran (tranche 32)
+
+- La bibliothèque gagne un onglet « Liens » : la carte occupe tout l'espace, recherche et
+  filtres par famille (personnes, entreprises, fichiers, valeurs partagées) en haut à gauche,
+  zoom en bas à droite, légende en bas à gauche, « Remarqué dans tes fichiers » à droite
+  (bas de l'écran sur téléphone). L'onglet « Liens » d'un fichier montre la même carte, limitée
+  à son voisinage. L'ancien nuage dans la liste des fichiers disparaît.
+- Chaque famille a sa forme (toi avec un anneau, personnes rondes, entreprises carrées,
+  fichiers en page, valeurs en pastille) et son nom toujours écrit. Trait plein : lien sûr ;
+  pointillé jaune : lien déduit, avec sa confiance. Une adresse partagée par une personne
+  devient un foyer, entouré d'un halo en dithering.
+- Les positions sont calculées une fois par **d3-force** ; le déplacement et le zoom (souris,
+  molette, pincement) passent par **d3-zoom** et **d3-selection** (ISC, même famille). Les
+  traits gardent leur épaisseur quel que soit le zoom.
+- Choisir un point grise le reste et ouvre sa fiche par-dessus : faits (clé à gauche, valeur à
+  droite, source dessous, en jaune s'ils sont à confirmer), liens voisins cliquables, ouverture
+  de la fiche ou du fichier. « Recalculer » reconstruit les liens sans modèle, « Tout relire »
+  repasse tous les fichiers au lecteur.
+- Le panneau ne porte pas le nom de l'agent lecteur (« Merlin » dans la maquette) : l'API ne
+  le donne pas, il s'intitule « Remarqué dans tes fichiers ».

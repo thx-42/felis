@@ -529,6 +529,7 @@
     "tabs": {
       "notes": "Notes",
       "files": "Files",
+      "links": "Links",
       "memory": "Memory",
       "skills": "Skills",
       "sessions": "Sessions",
@@ -731,8 +732,6 @@
       }
     },
     "knowledge": {
-      "graph": "Library graph",
-      "rebuild": "Rebuild links",
       "empty": "No links found",
       "address": "Same address",
       "phone": "Same phone",
@@ -745,10 +744,56 @@
       "date": "Same date",
       "household": "Likely household",
       "party": "Named party",
-      "file": "File",
-      "person": "Person",
-      "value": "Value",
       "relation": "Proposed relation"
+    },
+    "links": {
+      "guess": "{{text}}? {{confidence}}%",
+      "household": "Household · {{label}}",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Show all",
+      "sure": "Sure",
+      "toConfirm": "To confirm",
+      "factGuess": "To confirm · {{source}}",
+      "you": "You",
+      "close": "Close",
+      "openFile": "Open the file",
+      "openCard": "Open the card",
+      "family": {
+        "person": "Person",
+        "company": "Company",
+        "file": "File",
+        "value": "Shared value"
+      },
+      "families": {
+        "person": "People",
+        "company": "Companies",
+        "file": "Files",
+        "value": "Addresses, phones…"
+      },
+      "question": "{{party}}: {{relation}} of {{name}}?",
+      "confidence": "Confidence {{confidence}}%",
+      "yes": "Yes",
+      "no": "No",
+      "deadline": "{{title}} · by {{date}}",
+      "taskAdded": "Task added",
+      "conflict": {
+        "phone": "Two different phone numbers for {{name}}",
+        "email": "Two different e-mails for {{name}}",
+        "address": "Two different addresses for {{name}}"
+      },
+      "noticed": "Noticed in your files",
+      "search": "Search the map",
+      "searchHint": "A person, an address, a file…",
+      "stats": "Files {{files}} · Cards {{cards}} · Links {{links}}",
+      "rebuild": "Recompute",
+      "rebuildHint": "Recomputes every link from what was already read, without calling the model",
+      "readAll": "Read all again",
+      "readAllHint": "Puts every file back in the reading line: the model reads them again with its latest instructions",
+      "readAllDone_one": "{{count}} file back in the reading line",
+      "readAllDone_many": "{{count}} files back in the reading line",
+      "readAllDone_other": "{{count}} files back in the reading line"
     }
   },
   "face": {
