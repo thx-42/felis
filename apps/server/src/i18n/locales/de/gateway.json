@@ -1,5 +1,6 @@
 {
   "errors": {
+    "discordOffline": "Discord-Verbindung fehlgeschlagen. Prüfe das Bot-Token und aktiviere Message Content Intent im Discord-Portal. Versuche es erneut.",
     "connectionNotFound": "Diese Gateway-Verbindung existiert nicht oder wurde gelöscht.",
     "forbidden": "Nur Workspace-Administratoren verwalten Gateway-Verbindungen. Du kannst weiterhin dein Konto verknüpfen oder deinen persönlichen WhatsApp-Agenten verwalten.",
     "agentNotFound": "Der gewählte Agent für Antworten existiert in diesem Workspace nicht: wähle einen anderen.",
@@ -20,6 +21,8 @@
     "howToLink": "Hallo! Ich kenne dich noch nicht. Wenn dir jemand einen Code gegeben hat, um mit {{name}} zu sprechen, schick ihn mir hier."
   },
   "commands": {
+    "here": "Ich antworte hier verknüpften Konten auch ohne Erwähnung.",
+    "unhere": "Hier gilt wieder die übliche Antwortregel.",
     "newCreated": "✨ Neue Sitzung {{number}} mit {{agent}}\nModell: {{model}}\nDenkaufwand: {{effort}}",
     "stopped": "⏹️ Ich habe die laufende Antwort gestoppt.",
     "nothingRunning": "In dieser Unterhaltung läuft keine Antwort.",
@@ -33,6 +36,8 @@
     },
     "unknownCommand": "Unbekannter Befehl. Sende /help, um die verfügbaren Befehle zu sehen.",
     "descriptions": {
+      "here": "Hier ohne Erwähnung antworten",
+      "unhere": "Hier die übliche Antwortregel wiederherstellen",
       "new": "Neue Unterhaltung",
       "stop": "Laufende Antwort stoppen",
       "agent": "Agent wechseln",

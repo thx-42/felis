@@ -324,6 +324,7 @@
     "fallbackNumber": "ce numéro"
   },
   "errors": {
+    "discordOffline": "Connexion Discord impossible. Vérifie le jeton du bot et active Message Content Intent dans le portail Discord, puis réessaie.",
     "imessageDiskAccess": "felis ne peut pas lire Messages sur ce Mac",
     "imessageDiskAccessHint": "Sur le Mac relié, ouvre Réglages Système › Confidentialité et sécurité › Accès complet au disque, active felis, puis relance l'app. Les messages reçus entre-temps arriveront ensuite."
   }

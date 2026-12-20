@@ -1,3 +1,4 @@
+import { i18n } from "../../i18n/i18n.ts";
 import type {
   WizardFlowProps,
   WizardForm,
@@ -73,12 +74,22 @@ export async function primaryStep(
       network === "whatsapp" &&
       step.id === "method" &&
       (form.waMode === "phone" || form.waMode === "qr");
-    if ((enteringAuth || next?.id === "link") && created === undefined) {
+    if (network === "discord" && next?.id === "link") {
+      const connection = created
+        ? await mutations.update.mutateAsync({
+            id: created.id,
+            input: buildUpdateInput(form, created),
+          })
+        : await mutations.create.mutateAsync(buildCreateInput(network, form));
+      setCreated(connection);
+      if (connection.status !== "connected") {
+        setStepIndex(steps.findIndex((item) => item.id === "token"));
+        throw new Error(i18n.t("gateway:errors.discordOffline"));
+      }
+    } else if ((enteringAuth || next?.id === "link") && created === undefined) {
       setCreated(
         await mutations.create.mutateAsync(buildCreateInput(network, form)),
       );
-      setStepIndex(stepIndex + 1);
-      return;
     }
     if (next) setStepIndex(stepIndex + 1);
   } catch (caught) {

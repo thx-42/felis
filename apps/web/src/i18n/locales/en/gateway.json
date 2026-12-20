@@ -324,6 +324,7 @@
     "fallbackNumber": "this number"
   },
   "errors": {
+    "discordOffline": "Discord connection failed. Check the bot token and enable Message Content Intent in the Discord portal, then retry.",
     "imessageDiskAccess": "felis can't read Messages on this Mac",
     "imessageDiskAccessHint": "On the linked Mac, open System Settings › Privacy & Security › Full Disk Access, turn on felis, then restart the app. Messages received meanwhile will come through afterwards."
   }

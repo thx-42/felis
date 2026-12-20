@@ -58,6 +58,12 @@ export function createPairingCode(
   ) {
     throw new AppError("FORBIDDEN", "gateway:errors.forbidden");
   }
+  if (
+    connection.network === "discord" &&
+    (connection.paused || connection.status !== "connected")
+  ) {
+    throw new AppError("INVALID_REQUEST", "gateway:errors.discordOffline");
+  }
   const prefix = randomChars(3, prefixAlphabet);
   const suffix = randomChars(4, codeAlphabet);
   const code = `${prefix}-${suffix}`;

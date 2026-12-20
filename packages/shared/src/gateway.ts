@@ -69,6 +69,7 @@ const httpUrlSchema = z
 
 /** Non-secret connection settings; tokens live in the vault, never here. */
 export const gatewayConnectionConfigSchema = z.strictObject({
+  discordReplyChannels: z.array(z.string().regex(/^\d{1,20}$/)).optional(),
   phoneNumber: z.string().trim().min(1).max(40).optional(),
   homeserverUrl: httpUrlSchema.optional(),
   matrixUserId: z.string().trim().min(1).max(200).optional(),

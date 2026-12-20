@@ -324,6 +324,7 @@
     "fallbackNumber": "この番号"
   },
   "errors": {
+    "discordOffline": "Discord に接続できません。ボットのトークンを確認し、Discord ポータルで Message Content Intent を有効にして再試行してください。",
     "imessageDiskAccess": "felis はこの Mac のメッセージを読み取れません",
     "imessageDiskAccessHint": "リンクした Mac で「システム設定」›「プライバシーとセキュリティ」›「フルディスクアクセス」を開き、felis をオンにしてからアプリを再起動してください。その間に届いたメッセージは後で届きます。"
   }
