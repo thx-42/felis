@@ -154,7 +154,7 @@ test("an image is read by OCR and found by its text and a note", async () => {
   expect(noted.notes).toEqual([
     expect.objectContaining({
       body: "Le technicien s’appelle Karim.",
-      by: "teo",
+      by: "Teo",
     }),
   ]);
   expect(noted.noteCount).toBe(1);
@@ -219,7 +219,7 @@ test("an agent searches files, reads one and adds a signed note in the log", asy
   expect(detail.notes).toEqual([
     expect.objectContaining({
       body: "Le plombier s’appelle Karim.",
-      by: "moka",
+      by: "Moka",
     }),
   ]);
   const found = documentListSchema.parse(

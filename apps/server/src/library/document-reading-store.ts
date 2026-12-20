@@ -19,6 +19,7 @@ import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
   companionContent,
   parseDocumentNotes,
+  type StoredParty,
   storedDocumentOf,
 } from "./document-note.ts";
 import { changingLibrary } from "./library-lock.ts";
@@ -39,6 +40,7 @@ export type ExtractedDocument = {
 };
 
 export type AppliedReading = {
+  title: string | null;
   type: string;
   date: string | null;
   summary: string;
@@ -186,6 +188,15 @@ export function markDocumentFailed(
   });
 }
 
+function partyHeaderOf(party: DocumentParty): StoredParty {
+  return {
+    name: party.name.trim(),
+    kind: party.kind,
+    role: party.role,
+    about: party.about?.text ?? null,
+  };
+}
+
 /** Writes what the reading agent noted into the companion note header. */
 export function applyDocumentReading(
   deps: DocumentDeps,
@@ -208,6 +219,9 @@ export function applyDocumentReading(
     });
     const header: Record<string, unknown> = {
       ...content.header,
+      // A title a human gave stays theirs.
+      title: stored.titleByHuman ? stored.title : reading.title,
+      parties: reading.parties.map(partyHeaderOf),
       type: reading.type,
       date: reading.date ?? content.header.date,
       summary: reading.summary,

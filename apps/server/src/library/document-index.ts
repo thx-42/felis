@@ -103,6 +103,8 @@ export function indexDocument(
     .map((item) => `${item.key} ${item.value} ${item.where}`)
     .join("\n");
   const notesText = doc.notes.map((note) => note.body).join("\n\n");
+  // Found by its readable title as well as its file name.
+  const nameText = [doc.title, doc.name].filter(Boolean).join("\n");
   const text = row?.text ?? "";
   sqlite.transaction(() => {
     sqlite
@@ -114,7 +116,7 @@ export function indexDocument(
            (library_key, path, name, data, notes, text)
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(scope, doc.path, doc.name, dataText, notesText, text);
+      .run(scope, doc.path, nameText, dataText, notesText, text);
     sqlite
       .prepare(
         `INSERT INTO document_meta
@@ -243,6 +245,8 @@ function summaryOf(
     hit,
     people: [],
     classifiedBy: null,
+    title: null,
+    addedBy: null,
   };
 }
 

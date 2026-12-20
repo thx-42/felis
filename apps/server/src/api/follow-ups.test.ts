@@ -3,7 +3,15 @@
 import { followUpSchema, z } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { activityEntry, message, plannedEvent } from "../db/schema.ts";
+import {
+  activityEntry,
+  boardCard,
+  cardAssignee,
+  followUp as followUpTable,
+  message,
+  plannedEvent,
+  schedule,
+} from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
 import { send } from "./people-testing.ts";
 import {
@@ -62,21 +70,41 @@ function eventsOf(server: ReaderScene["server"], ws: string) {
     .all();
 }
 
-test("a sure due date adds the follow-up and its agenda entry; a doubtful one only proposes", async () => {
+/** The follow-up became the reading agent's own card, woken three days before. */
+function expectAgentTask(server: ReaderScene["server"], title: string) {
+  const row = server.db.select().from(followUpTable).get();
+  expect(row).toMatchObject({ status: "done", question: null });
+  const card = server.db
+    .select()
+    .from(boardCard)
+    .where(eq(boardCard.id, row?.cardId ?? ""))
+    .get();
+  expect(card?.title).toBe(title);
+  expect(card?.descriptionMd).toContain("documents/courrier-caf.txt");
+  const assigned = server.db
+    .select()
+    .from(cardAssignee)
+    .where(eq(cardAssignee.cardId, card?.id ?? ""))
+    .all();
+  expect(assigned.map((one) => one.memberId)).toEqual([row?.agentMemberId]);
+  const wake = server.db
+    .select()
+    .from(schedule)
+    .where(eq(schedule.kind, "card"))
+    .get();
+  expect(wake?.refId).toBe(row?.agentMemberId);
+  expect(wake?.nextAt).toEqual(new Date("2099-01-12T08:00:00.000Z"));
+}
+
+/** A follow-up the agent cannot take on alone: it asks first. */
+const asking = (overrides: Partial<Reply> = {}) =>
+  followUp({ question: "Tu veux que je réponde par mail ?", ...overrides });
+
+test("a sure follow-up becomes the agent's own task, woken three days before, with its agenda entry", async () => {
   scene = await readScene(followUp());
   const { server, ws, humanId } = scene;
-  const listed = await listFollowUps(server, ws);
-  expect(listed).toHaveLength(1);
-  expect(listed[0]).toMatchObject({
-    title: "Répondre à la CAF",
-    status: "proposed",
-    document: { path: "documents/courrier-caf.txt", name: "courrier-caf.txt" },
-    dueDate: "2099-01-15",
-    dueConfidence: 95,
-    replyTo: "caf@example.test",
-    replyConfidence: 95,
-    done: { calendar: "alone", reminder: false, mail: false },
-  });
+  expect(await listFollowUps(server, ws)).toHaveLength(0);
+  expectAgentTask(server, "Répondre à la CAF");
   const events = eventsOf(server, ws);
   expect(events).toHaveLength(1);
   expect(events[0]).toMatchObject({
@@ -124,8 +152,17 @@ test("a sure due date adds the follow-up and its agenda entry; a doubtful one on
   expect(eventsOf(server, ws)).toHaveLength(1);
 });
 
+test("a follow-up the agent must ask about stays in Today with its question", async () => {
+  scene = await readScene(asking({ title: "Payer la MSA" }));
+  const listed = await listFollowUps(scene.server, scene.ws);
+  expect(listed).toMatchObject([
+    { title: "Payer la MSA", question: "Tu veux que je réponde par mail ?" },
+  ]);
+  expect(scene.server.db.select().from(boardCard).all()).toHaveLength(0);
+});
+
 test("deciding creates the day-before reminder and a mail request to the agent; another person gets 404", async () => {
-  scene = await readScene(followUp());
+  scene = await readScene(asking());
   const { server, ws, humanId, leaBrowser } = scene;
   const id = (await listFollowUps(server, ws))[0]?.id;
   if (!id) throw new Error("missing follow-up");
@@ -185,7 +222,7 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
 });
 
 test("a reminder already past is refused and the card stays to answer", async () => {
-  scene = await readScene(followUp({ due: "2020-01-15" }));
+  scene = await readScene(asking({ due: "2020-01-15" }));
   const { server, ws } = scene;
   const listed = await listFollowUps(server, ws);
   expect(listed[0]?.done.calendar).toBeNull();

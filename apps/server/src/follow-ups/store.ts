@@ -15,6 +15,7 @@ import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { createFollowUpEvent, documentNameOf } from "./events.ts";
+import { canTakeOn, takeOnFollowUp } from "./task.ts";
 import { localTime } from "./times.ts";
 
 export type FollowUpRow = typeof followUp.$inferSelect;
@@ -25,6 +26,7 @@ export type ReadingFollowUp = {
   dueConfidence: number;
   replyTo: string | null;
   replyConfidence: number;
+  question: string | null;
 };
 
 const storedDoneSchema = z.object({
@@ -51,6 +53,7 @@ export function toFollowUpView(row: FollowUpRow): FollowUp {
     dueConfidence: row.dueConfidence,
     replyTo: row.replyTo,
     replyConfidence: row.replyConfidence,
+    question: row.question,
     done: {
       calendar: done.calendar ?? null,
       reminder: done.reminder === true,
@@ -118,8 +121,9 @@ function maybeAddCalendarAlone(
 }
 
 /**
- * After a document was read: proposes its follow-up to the human who added it,
- * and adds a sure deadline to their agenda when their roles allow it (D-303).
+ * After a document was read: the reading agent takes its follow-up on when it
+ * is sure of it, else proposes it to the human who added it; a sure deadline
+ * goes to their agenda when their roles allow it (D-303, D-307).
  */
 export function recordFollowUpForReading(
   deps: { db: Database; dataDir: string },
@@ -167,6 +171,8 @@ export function recordFollowUpForReading(
     dueConfidence: input.followUp.dueConfidence,
     replyTo: input.followUp.replyTo,
     replyConfidence: input.followUp.replyConfidence,
+    question: input.followUp.question?.trim() || null,
+    cardId: null,
     status: "proposed",
     done: {},
     createdAt: new Date(),
@@ -174,4 +180,7 @@ export function recordFollowUpForReading(
   };
   deps.db.insert(followUp).values(row).run();
   maybeAddCalendarAlone(deps.db, row, input.masker);
+  // Sure of what to do: the agent takes it on; else Today asks first (D-307).
+  if (canTakeOn(row))
+    takeOnFollowUp(deps.db, findFollowUp(deps.db, row.id) ?? row);
 }

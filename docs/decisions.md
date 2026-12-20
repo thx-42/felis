@@ -4673,3 +4673,27 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   pas redemandé.
 - Le doute sur le genre lui-même ne fait pas encore l'objet d'une question (il faudrait une
   nouvelle sorte de question) : à voir à l'usage.
+
+## D-307 — La fiche d'un fichier et la suite prise en charge par l'agent (2026-12-21)
+
+- **Titre lisible** : l'agent qui lit le fichier propose un titre court (« Devis salle de
+  bains ») ; la fiche l'affiche à la place du nom du fichier, qui reste en petit dans « À propos
+  du fichier ». Un humain peut le renommer (`POST …/documents/title`) ; une relecture garde alors
+  son titre (`title_by_human` dans l'en-tête de la note compagnon). La recherche trouve aussi le
+  titre.
+- **Infos rangées** : chaque donnée lue porte un thème (`group`) et l'agent marque les deux ou
+  trois chiffres qui comptent (`highlight`), montrés en grand en haut de la fiche. Chaque partie
+  a son rôle dans le fichier (`role` : émetteur, client…) et sa phrase « ce que c'est »
+  (D-306), gardés dans l'en-tête (`parties`).
+- **Commentaires** : les notes d'un fichier deviennent ses commentaires ; la fiche dit si un
+  agent les a écrits (son identifiant correspond à un agent du workspace). Les agents les lisent
+  déjà quand ils ouvrent le fichier (outil `document_read`) et en écrivent avec `document_note`.
+- **Suite d'un fichier** : quand l'agent est sûr de ce qu'il faut faire (pas de question à
+  poser, échéance absente ou connue avec une confiance d'au moins 80), il la prend en charge
+  seul : une carte à son nom dans la première colonne du premier tableau du workspace, et un
+  réveil trois jours avant l'échéance à 9 h (aucun réveil sans échéance). Sinon, il demande
+  d'abord dans Aujourd'hui, avec sa question (`question`, colonne ajoutée à `follow_up`) ;
+  l'ajout sûr à l'agenda (D-303) ne change pas.
+- **Écran Fichiers** : la disposition en colonnes disparaît ; il reste la liste et la grille, et
+  la fiche s'ouvre en pleine page. Les filtres (personne, type, date, ajouté par) se font dans le
+  navigateur sur la liste déjà chargée : pas de nouvelle route.

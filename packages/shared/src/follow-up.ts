@@ -23,6 +23,8 @@ export const followUpSchema = z.object({
   dueConfidence: z.int().min(0).max(100),
   replyTo: z.email().nullable(),
   replyConfidence: z.int().min(0).max(100),
+  /** What the agent asks before it takes the follow-up on (D-307). */
+  question: z.string().nullable(),
   done: followUpDoneSchema,
 });
 export type FollowUp = z.infer<typeof followUpSchema>;

@@ -23,6 +23,10 @@ export const documentDataSchema = z.object({
   key: z.string().max(80),
   value: z.string().max(500),
   where: z.string().max(80),
+  /** The theme it belongs to on the file's sheet (« Argent », « Conditions »…). */
+  group: z.string().max(40).nullable().default(null),
+  /** One of the few figures the sheet shows big at the top. */
+  highlight: z.boolean().default(false),
 });
 export type DocumentData = z.infer<typeof documentDataSchema>;
 
@@ -51,6 +55,8 @@ export const documentPartySchema = z.object({
   name: z.string().min(1).max(200),
   kind: z.enum(["person", "company"]),
   data: z.array(documentDataSchema).max(10),
+  /** Its part in this file: issuer, client, subcontractor… */
+  role: z.string().max(40).nullable().default(null),
   // Readings and questions stored before D-306 have none.
   about: partyAboutSchema.nullable().default(null),
 });
@@ -103,7 +109,12 @@ export type DocumentHit = z.infer<typeof documentHitSchema>;
 export const documentSummarySchema = z.object({
   /** Its path in the library, under `documents/`. */
   path: z.string(),
+  /** The file's own name, as it was added. */
   name: z.string(),
+  /** A readable title, from the reading agent or renamed by a human; null before. */
+  title: z.string().nullable(),
+  /** Who added it: a member's name; null when unknown. */
+  addedBy: z.string().nullable(),
   mediaType: z.string(),
   /** The kind the agent gave it: invoice, contract… null before it read it. */
   type: z.string().nullable(),
@@ -126,10 +137,44 @@ export const documentListSchema = z.object({
   documents: z.array(documentSummarySchema),
 });
 
+/** A party as the file's sheet shows it: its part here and what it is. */
+export const documentPartyViewSchema = z.object({
+  name: z.string(),
+  kind: z.enum(["person", "company"]),
+  role: z.string().nullable(),
+  about: z.string().nullable(),
+  /** The card it was linked to, when the viewer may see it. */
+  cardId: z.string().nullable(),
+});
+export type DocumentPartyView = z.infer<typeof documentPartyViewSchema>;
+
+/** A comment, and whether an agent wrote it. */
+export const documentCommentSchema = documentNoteSchema.extend({
+  agent: z.boolean(),
+});
+export type DocumentComment = z.infer<typeof documentCommentSchema>;
+
+/**
+ * What comes next for the file: a task the agent took on its own, or a
+ * question to the human before it does (D-307).
+ */
+export const documentNextSchema = z.object({
+  title: z.string(),
+  due: z.string().nullable(),
+  state: z.enum(["task", "question", "done", "dismissed"]),
+  question: z.string().nullable(),
+  /** The agent's card on the To-do board, once it has one. */
+  cardId: z.string().nullable(),
+  followUpId: z.string(),
+});
+export type DocumentNext = z.infer<typeof documentNextSchema>;
+
 export const documentDetailSchema = documentSummarySchema.extend({
   summary: z.string().nullable(),
   data: z.array(documentDataSchema),
-  notes: z.array(documentNoteSchema),
+  notes: z.array(documentCommentSchema),
+  parties: z.array(documentPartyViewSchema),
+  next: documentNextSchema.nullable(),
   /** The text the search reads; null until read. */
   text: z.string().nullable(),
   read: documentReadMethodSchema.nullable(),
@@ -147,3 +192,9 @@ export const setDocumentPeopleSchema = z.strictObject({
   people: z.array(z.string().min(1).max(100)).max(200),
 });
 export type SetDocumentPeople = z.infer<typeof setDocumentPeopleSchema>;
+
+export const renameDocumentSchema = z.strictObject({
+  path: z.string().min(1).max(807),
+  title: z.string().trim().min(1).max(120),
+});
+export type RenameDocument = z.infer<typeof renameDocumentSchema>;

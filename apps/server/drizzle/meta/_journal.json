@@ -757,6 +757,13 @@
       "when": 1797778585000,
       "tag": "0107_document_stages",
       "breakpoints": true
+    },
+    {
+      "idx": 108,
+      "version": "6",
+      "when": 1797783123559,
+      "tag": "0108_follow_up_task",
+      "breakpoints": true
     }
   ]
 }

@@ -3,6 +3,7 @@ import {
   type DocumentSummary,
   documentDetailSchema,
   documentListSchema,
+  renameDocumentSchema,
   setDocumentPeopleSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
@@ -14,6 +15,7 @@ import { AppError } from "../errors.ts";
 import { documentPathSchema } from "../library/document-files.ts";
 import { setDocumentPeople } from "../library/document-people.ts";
 import { retryReading } from "../library/document-progress.ts";
+import { renameDocument } from "../library/document-rename.ts";
 import {
   addDocument,
   listDocuments,
@@ -192,6 +194,22 @@ function mountDocumentWrites(
       retryReading({ db, dataDir }, access.target, path);
       return context.body(null, 202);
     })
+    .post(
+      `${prefix}/documents/title`,
+      jsonBody(renameDocumentSchema),
+      async (context) => {
+        const access = resolve(context);
+        const input = context.req.valid("json");
+        const doc = await renameDocument(
+          { db, dataDir },
+          access.target,
+          input.path,
+          input.title,
+          { viewer: access.viewer },
+        );
+        return context.json(documentDetailSchema.parse(doc));
+      },
+    )
     .post(
       `${prefix}/documents/notes`,
       jsonBody(addDocumentNoteSchema),

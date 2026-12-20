@@ -26,6 +26,8 @@ import { type ReadingJob, readingLine } from "./reading-line.ts";
 
 /** What the reading agent returns for a file: checked before writing the note. */
 export const documentReadingSchema = z.object({
+  /** A short readable title for the file's sheet (« Devis salle de bains »). */
+  title: z.string().min(1).max(120).nullable().default(null),
   type: z.string().min(1).max(80),
   date: z
     .string()
@@ -41,6 +43,8 @@ export const documentReadingSchema = z.object({
       dueConfidence: z.number().int().min(0).max(100),
       replyTo: z.email().nullable(),
       replyConfidence: z.number().int().min(0).max(100),
+      /** What the agent must ask before it can take it on; null when it can. */
+      question: z.string().min(1).max(300).nullable().default(null),
     })
     .nullable(),
 });
@@ -153,6 +157,7 @@ async function readAgentNote(
     const parsed = documentReadingSchema.parse(outcome.reading);
     const parties: DocumentParty[] = parsed.parties;
     await applyDocumentReading(job.deps, job.target, job.path, {
+      title: parsed.title?.trim() || null,
       type: parsed.type.trim(),
       date: parsed.date,
       summary: parsed.summary.trim(),

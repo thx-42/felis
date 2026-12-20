@@ -33,6 +33,7 @@ import {
 } from "./document-people.ts";
 import { progressOf } from "./document-progress.ts";
 import type { DocumentDeps } from "./document-reading-store.ts";
+import { commentsOf, memberLabel, nextOf, partiesOf } from "./document-view.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
@@ -89,24 +90,36 @@ async function detailOf(
       ),
     )
     .get();
+  const people = documentPeopleOf(deps.db, workspaceId, stored.people, viewer);
   return documentDetailSchema.parse({
-    path: stored.path,
-    name: stored.name,
-    mediaType: stored.mediaType,
-    type: stored.type,
-    date: stored.date,
+    ...(await summaryFields(deps.db, stored)),
     status: row?.status ?? "pending",
     ...progressOf(target, stored.path, row),
-    noteCount: stored.notes.length,
     summary: stored.summary,
     data: stored.data,
-    notes: stored.notes,
+    notes: await commentsOf(deps.db, workspaceId, stored.notes),
+    parties: partiesOf(stored, people),
+    next: nextOf(deps.db, scope, stored.path),
     text: row?.text ?? null,
     read: row?.method ?? null,
     pages: row?.pages ?? 0,
-    people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
-    classifiedBy: await classifiedByName(deps.db, stored.classifiedBy),
+    people,
   });
+}
+
+/** What a summary says of the stored file itself, names resolved. */
+async function summaryFields(db: DocumentDeps["db"], stored: StoredDocument) {
+  return {
+    path: stored.path,
+    name: stored.name,
+    title: stored.title,
+    addedBy: await memberLabel(db, stored.addedBy),
+    mediaType: stored.mediaType,
+    type: stored.type,
+    date: stored.date,
+    noteCount: stored.notes.length,
+    classifiedBy: await classifiedByName(db, stored.classifiedBy),
+  };
 }
 
 export async function addDocument(
@@ -225,14 +238,6 @@ export async function listDocuments(
   const scope = libraryKey(target);
   const workspaceId = workspaceOfLibrary(deps.db, target);
   const viewer = options.viewer ?? "all";
-  const agentNames = new Map<string, string | null>();
-  const nameOf = async (memberId: string | null) => {
-    if (memberId === null) return null;
-    if (!agentNames.has(memberId)) {
-      agentNames.set(memberId, await classifiedByName(deps.db, memberId));
-    }
-    return agentNames.get(memberId) ?? null;
-  };
   const rows = deps.db
     .select({
       path: documentText.path,
@@ -259,16 +264,10 @@ export async function listDocuments(
     }
     summaries.push(
       documentSummarySchema.parse({
-        path: stored.path,
-        name: stored.name,
-        mediaType: stored.mediaType,
-        type: stored.type,
-        date: stored.date,
+        ...(await summaryFields(deps.db, stored)),
         status: row.status,
         ...progressOf(target, stored.path, row),
-        noteCount: stored.notes.length,
         people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
-        classifiedBy: await nameOf(stored.classifiedBy),
       }),
     );
   }

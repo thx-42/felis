@@ -8,6 +8,7 @@ import {
   documentPeopleOf,
   workspaceOfLibrary,
 } from "./document-people.ts";
+import { memberLabel } from "./document-view.ts";
 import { type LibraryTarget, readNoteContent } from "./note-file.ts";
 
 /** Adds people, their visibility and the classifier's name to search hits. */
@@ -42,6 +43,8 @@ export async function enrichDocumentSummaries(
     }
     enriched.push({
       ...item,
+      title: stored.title,
+      addedBy: await memberLabel(deps.db, stored.addedBy),
       people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
       classifiedBy: name,
     });

@@ -32,6 +32,10 @@ export const followUp = sqliteTable(
     dueConfidence: integer("due_confidence").notNull(),
     replyTo: text("reply_to"),
     replyConfidence: integer("reply_confidence").notNull(),
+    /** What the agent needs to know before it takes the task on (D-307). */
+    question: text("question"),
+    /** The agent's own card on the To-do board, once it took it on. */
+    cardId: text("card_id"),
     status: text("status", {
       enum: ["proposed", "done", "dismissed"],
     }).notNull(),

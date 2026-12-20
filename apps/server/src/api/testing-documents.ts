@@ -14,10 +14,19 @@ export const usage = {
   outputTokens: { total: 3, text: 3, reasoning: undefined },
 };
 
+type ReadingData = {
+  key: string;
+  value: string;
+  where: string;
+  group?: string | null;
+  highlight?: boolean;
+};
+
 export type ReadingParty = {
   name: string;
   kind: "person" | "company";
-  data: { key: string; value: string; where: string }[];
+  role?: string | null;
+  data: ReadingData[];
   about?: { text: string; fromKnowledge: boolean; confidence: number } | null;
 };
 
@@ -27,13 +36,15 @@ export type ReadingFollowUp = {
   dueConfidence: number;
   replyTo: string | null;
   replyConfidence: number;
+  question?: string | null;
 };
 
 export type Reading = {
+  title?: string | null;
   type: string;
   date: string | null;
   summary: string;
-  data: { key: string; value: string; where: string }[];
+  data: ReadingData[];
   parties: ReadingParty[];
   followUp: ReadingFollowUp | null;
 };
