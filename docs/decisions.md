@@ -4815,3 +4815,17 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - Aucun agent ne peut la déclencher : c'est une route de session HTTP, et aucun outil d'agent
   n'appelle `retryReading` (seules les routes de `library-documents.ts` le font). Ne pas en
   ajouter un.
+
+## D-315 — Une info sûre à 100 % est validée sans demander (tranche 32)
+
+Demande de Teo : quand l'agent est sûr à 100 %, il ne pose pas la question, il valide.
+
+- Un fait écrit par un agent avec une confiance de 100 (`writeCardFact`, outil
+  `people_fact`, liens déduits d'un document) est enregistré `confirmed: true` : il
+  n'apparaît plus dans la carte « À vérifier ». De 90 à 99, il reste écrit mais à vérifier ;
+  sous 90, c'est une question. La consigne de l'outil le dit au modèle.
+- Même règle pour « Ce que c'est » d'une partie (`notePartyAbout`).
+- Les données lues dans un document (adresse, SIREN…) gardent leur confiance fixe de 80 :
+  le doute porte sur la fiche à laquelle on les rattache, pas sur la lecture.
+- Les faits déjà en attente ne sont pas modifiés (pas de migration) : le changement vaut
+  pour les prochaines lectures.

@@ -18,7 +18,7 @@ afterEach(async () => {
   await scene?.server.cleanup();
 });
 
-test("a well-known body is described on its card, a guess is asked to the uploader", async () => {
+test("a well-known body is described on its card, a sure one is confirmed, a guess is asked to the uploader", async () => {
   scene = await readerScene();
   const { server, cardsBase, setReply, upload, leaBrowser, leaMemberId } =
     scene;
@@ -40,6 +40,10 @@ test("a well-known body is described on its card, a guess is asked to the upload
           confidence: 40,
         },
       },
+      {
+        ...party("Banque Plume", "company"),
+        about: { text: "Banque", fromKnowledge: false, confidence: 100 },
+      },
     ]),
   );
   await upload(leaBrowser, "appel-msa.txt", "MSA, appel de cotisations.");
@@ -47,7 +51,12 @@ test("a well-known body is described on its card, a guess is asked to the upload
   const cards = await allCards(server, cardsBase);
   const msa = cards.find((one) => one.name === "MSA");
   const kervalec = cards.find((one) => one.name === "Kervalec");
-  if (!msa || !kervalec) throw new Error("missing cards");
+  const bank = cards.find((one) => one.name === "Banque Plume");
+  if (!msa || !kervalec || !bank) throw new Error("missing cards");
+  // Sure at 100: written as confirmed, never asked (D-315).
+  expect((await detailOf(server, `${cardsBase}/${bank.id}`)).facts).toEqual([
+    expect.objectContaining({ value: "Banque", confirmed: true }),
+  ]);
   expect((await detailOf(server, `${cardsBase}/${msa.id}`)).facts).toEqual([
     expect.objectContaining({
       key: "Ce que c’est",

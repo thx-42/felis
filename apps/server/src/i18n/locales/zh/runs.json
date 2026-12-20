@@ -537,7 +537,7 @@
     "peopleFactKey": "信息的简短键（例如“职业”“地址”）",
     "peopleFactValue": "信息的值",
     "peopleFactSource": "这条信息的来源：文档、消息或人物",
-    "peopleFactConfidence": "可信度 0 到 100：90 及以上写入信息，低于则提问",
+    "peopleFactConfidence": "可信度 0 到 100：100 直接写入并确认，90 到 99 写入待核实，低于则提问",
     "peopleNoteBody": "笔记正文",
     "mailSend": "从 workspace 的邮箱账户发送邮件。发出前会有人阅读并同意。",
     "mailTo": "收件人地址。",

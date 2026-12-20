@@ -537,7 +537,7 @@
     "peopleFactKey": "Short key of the fact (for example “job”, “address”)",
     "peopleFactValue": "Value of the fact",
     "peopleFactSource": "Where this fact comes from: document, message or person",
-    "peopleFactConfidence": "Confidence from 0 to 100: 90 and above writes the fact, below asks a question",
+    "peopleFactConfidence": "Confidence from 0 to 100: 100 writes the fact as confirmed, 90 to 99 writes it to be checked, below asks a question",
     "peopleNoteBody": "Text of the note",
     "mailSend": "Sends an e-mail from the workspace's mail account. Someone reads the e-mail and says yes before it leaves.",
     "mailTo": "Recipient's address.",

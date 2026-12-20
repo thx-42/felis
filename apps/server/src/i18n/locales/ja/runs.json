@@ -537,7 +537,7 @@
     "peopleFactKey": "事実の短いキー（例：「職業」「住所」）",
     "peopleFactValue": "事実の値",
     "peopleFactSource": "この事実の出典：文書、メッセージ、または人物",
-    "peopleFactConfidence": "信頼度 0〜100：90 以上は事実を書き込み、それ未満は質問になります",
+    "peopleFactConfidence": "信頼度 0〜100：100 は確認済みとして書き込み、90〜99 は要確認として書き込み、それ未満は質問になります",
     "peopleNoteBody": "メモの本文",
     "mailSend": "workspace のメールアカウントからメールを送信します。送信前に誰かがメールを読んで承認します。",
     "mailTo": "宛先アドレス。",

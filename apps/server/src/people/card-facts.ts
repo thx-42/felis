@@ -12,8 +12,9 @@ export type AddFactResult =
   | { kind: "question"; row: QuestionRow };
 
 /**
- * A fact that is sure (90 and above) is written; a human's fact is confirmed.
- * Below that, nothing is written: a question goes to the person and admins.
+ * A fact that is sure (90 and above) is written; a human's fact, or an
+ * agent's at 100, is confirmed without asking (D-315). Below 90, nothing is
+ * written: a question goes to the person and admins.
  */
 export function addFact(
   actor: CardActor,
@@ -33,7 +34,7 @@ export function writeCardFact(
   cardRow: CardRow,
   input: AddPersonCardFact,
 ): Extract<AddFactResult, { kind: "fact" }> {
-  const confirmed = actor.agent === undefined;
+  const confirmed = actor.agent === undefined || input.confidence >= 100;
   const row: FactRow = {
     id: newId(),
     cardId: cardRow.id,

@@ -538,7 +538,7 @@
     "peopleFactKey": "Clave corta del dato (por ejemplo «oficio», «dirección»)",
     "peopleFactValue": "Valor del dato",
     "peopleFactSource": "De dónde viene este dato: documento, mensaje o persona",
-    "peopleFactConfidence": "Confianza de 0 a 100: 90 o más escribe el dato, por debajo hace una pregunta",
+    "peopleFactConfidence": "Confianza de 0 a 100: 100 escribe el dato ya validado, de 90 a 99 lo escribe para revisar, por debajo hace una pregunta",
     "peopleNoteBody": "Texto de la nota",
     "mailSend": "Envía un correo desde la cuenta de correo del workspace. Alguien lee el correo y dice que sí antes de que salga.",
     "mailTo": "Dirección del destinatario.",

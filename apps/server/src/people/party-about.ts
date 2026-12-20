@@ -58,7 +58,7 @@ export function humanUploader(
 
 /**
  * Notes on a card what the party is. Read in the document, or known well
- * enough by the model, it is written (unconfirmed); a guess is asked to the
+ * enough by the model, it is written (unconfirmed below 100); a guess is asked to the
  * one who brought the document and the admins.
  */
 export function notePartyAbout(
@@ -98,7 +98,8 @@ export function notePartyAbout(
       ...input,
       addedByMemberId: null,
       addedAt: source.at,
-      confirmed: false,
+      // Sure at 100: nothing to ask (D-315).
+      confirmed: about.confidence >= 100,
     })
     .run();
 }

@@ -537,7 +537,7 @@
     "peopleFactKey": "Clé courte du fait (par exemple « métier », « adresse »)",
     "peopleFactValue": "Valeur du fait",
     "peopleFactSource": "D’où vient ce fait : document, message ou personne",
-    "peopleFactConfidence": "Confiance de 0 à 100 : 90 et plus écrit le fait, en dessous pose une question",
+    "peopleFactConfidence": "Confiance de 0 à 100 : 100 écrit le fait déjà validé, 90 à 99 l’écrit à vérifier, en dessous pose une question",
     "peopleNoteBody": "Texte de la note",
     "mailSend": "Envoie un e-mail depuis le compte de messagerie du workspace. Quelqu'un relit l'e-mail et dit oui avant qu'il parte.",
     "mailTo": "Adresse du destinataire.",

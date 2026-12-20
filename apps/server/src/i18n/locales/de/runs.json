@@ -537,7 +537,7 @@
     "peopleFactKey": "Kurzer Schlüssel der Angabe (zum Beispiel „Beruf“, „Adresse“)",
     "peopleFactValue": "Wert der Angabe",
     "peopleFactSource": "Woher diese Angabe stammt: Dokument, Nachricht oder Person",
-    "peopleFactConfidence": "Vertrauen von 0 bis 100: ab 90 wird die Angabe geschrieben, darunter wird eine Frage gestellt",
+    "peopleFactConfidence": "Vertrauen von 0 bis 100: 100 schreibt die Angabe bestätigt, 90 bis 99 schreibt sie zur Prüfung, darunter wird eine Frage gestellt",
     "peopleNoteBody": "Text der Notiz",
     "mailSend": "Sendet eine E-Mail vom Mailkonto des Workspace. Jemand liest die E-Mail und sagt Ja, bevor sie rausgeht.",
     "mailTo": "Adresse des Empfängers.",
