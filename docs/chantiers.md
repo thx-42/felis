@@ -26,7 +26,8 @@ Phrase à donner au nouveau fil : « Reprends le chantier <nom> de `docs/chantie
 | 3 | Permissions « pour eux » par rôle | `docs/tranches/32/03-permissions.md` | 1 | À faire |
 | 4 | Accords routés, premier qui répond ou commun accord | `docs/tranches/32/04-accords.md` | 1, 3 | À faire |
 | 5 | Fiches de personnes | `docs/tranches/32/05-fiches.md` | 1, 2 | À faire |
-| 6 | Documents liés aux personnes, graphe | `docs/tranches/32/06-bibliotheque.md` | 5 | À faire |
+| 9 | Fichiers : contenu lu (PDF, OCR), notes, recherche, onglet Fichiers | `docs/tranches/32/09-fichiers.md` | 2 | À faire (peut partir avant 1) |
+| 6 | Documents liés aux personnes, graphe | `docs/tranches/32/06-bibliotheque.md` | 5, 9 | À faire |
 | 7 | Qui est qui : rapprochement des noms | `docs/tranches/32/07-qui-est-qui.md` | 5, 6 | À faire |
 | 8 | Suites d’un document : calendrier, rappels, e-mails, modèles et habitudes (quittances) | `docs/tranches/32/08-suites.md` | 3, 4, 6 | À faire |
 

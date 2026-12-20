@@ -90,6 +90,52 @@ button{font:inherit;color:inherit;cursor:pointer}
 .routine .tx{flex:1;display:flex;flex-direction:column;gap:3px}
 .routine .tx span{font-size:13px;color:var(--ink-3)}
 
+/* fichiers */
+.lib{display:flex;flex-direction:column;height:100%}
+.libhd{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.libhd b{font-size:18px}
+.ltabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.ltabs span{padding:5px 12px;border-radius:7px;font-size:14px;color:var(--ink-2)}
+.ltabs span.on{background:var(--hover);color:var(--ink)}
+.fgrid{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) 400px}
+.fgrid>*{overflow:auto;min-height:0}
+.flist{border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.fsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:0 10px;height:38px}
+.fsearch input{flex:1;background:none;border:0;outline:none;font:inherit;font-size:14px;color:var(--ink)}
+.fi{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;border:0;background:none;text-align:left;width:100%}
+.fi:hover,.fi.on{background:var(--hover)}
+.fi .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.fi b{font-weight:500;font-size:14px}
+.fi .m{font-size:12px;color:var(--ink-3)}
+.fi .hit{font-size:12px;color:var(--ink-2);line-height:1.45}
+.fi .hit mark,.page mark,.ftext mark{background:color-mix(in oklab,var(--warn) 35%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.fprev{background:#09090b;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px}
+.page{width:min(560px,100%);background:#f4f4f2;color:#1b1b1f;border-radius:4px;padding:44px 48px;font:14px/1.6 Georgia,serif;box-shadow:0 20px 50px -20px rgb(0 0 0/.8)}
+.page.photo{transform:rotate(-1.2deg);background:#ebe7df;font-family:"Courier New",monospace;font-size:13px}
+.page h4{font:600 18px var(--font);margin:0 0 14px}
+.page p{margin:0 0 10px}
+.prevbar{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink-3);width:min(560px,100%)}
+.finfo{border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px}
+.finfo h2{font-size:18px;font-weight:600;line-height:1.3}
+.read{font-size:12px;color:var(--ink-3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv div{display:flex;gap:10px;padding:9px 12px;font-size:14px;align-items:baseline}
+.kv div+div{border-top:1px solid var(--line)}
+.kv .k{width:110px;flex:none;color:var(--ink-3);font-size:13px}
+.kv .v{flex:1}
+.kv .pg{font-size:11px;color:var(--ink-3)}
+.lbl{font-size:12px;color:var(--ink-3);font-weight:500;margin-bottom:-6px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:13px;background:var(--surface)}
+.note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;background:var(--surface)}
+.note .by{font-size:12px;color:var(--ink-3);margin-top:4px}
+.addnote{display:flex;gap:8px}
+.addnote input{flex:1;background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}
+.ftext{font:12.5px/1.6 var(--mono);color:var(--ink-2);white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.linkrow{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 0}
+.linkrow+.linkrow{border-top:1px solid var(--line)}
+.linkrow .kind{width:auto;margin:0}
+
 /* listes */
 .list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
 .li{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:0;background:none;text-align:left}
@@ -240,6 +286,33 @@ const EX = {
         ["18:05", "Bibliothèque", "A rangé « Bail appartement » dans Logement", "Ajouté par Teo", null],
       ]],
     ],
+    files: [
+      { name: "Facture chaudière.jpg", type: "Facture", date: "14 nov. 2026", people: ["teo"], read: "Photo lue par reconnaissance de texte", photo: true,
+        sum: "Réparation de la chaudière par Dupont Chauffage : thermocouple remplacé, 186,40 €. Garantie pièce de 2 ans.",
+        data: [["Entreprise", "Dupont Chauffage", "en-tête"], ["Montant", "186,40 € TTC", "bas de page"], ["Date", "14 novembre 2026", "en-tête"], ["Garantie", "2 ans, jusqu’au 14/11/2028", "ligne 6"]],
+        notes: [["Si la chaudière retombe en panne avant le 14/11/2028, la pièce est garantie : rappeler Dupont Chauffage avant d’appeler quelqu’un d’autre.", "Minou, en lisant la facture"], ["Le technicien s’appelle Karim, très bien.", "Teo, le 15 novembre"]],
+        links: [["Agenda", "Entretien annuel de la chaudière, 14 nov. 2027"]],
+        text: "DUPONT CHAUFFAGE\n8 rue Paul-Bert, 69003 Lyon\nFACTURE N° 2026-1142 du 14/11/2026\nClient : M. BABOU Teo, 12 rue des Lilas\nIntervention : chaudière gaz, panne d’allumage\nRemplacement du thermocouple (garantie pièce 2 ans)\nMain-d’œuvre 1 h : 95,00 €\nPièce : 60,33 €\nTotal TTC : 186,40 €" },
+      { name: "Bail appartement.pdf", type: "Contrat", date: "1 juil. 2025", people: ["teo", "lea"], read: "Texte du PDF · 12 pages",
+        sum: "Bail du 12 rue des Lilas signé par Teo et Léa avec Bellecour Immobilier, pour 3 ans à partir du 1er juillet 2025.",
+        data: [["Loyer", "1 150 € par mois", "p. 2"], ["Charges", "120 € par mois", "p. 2"], ["Début", "1er juillet 2025", "p. 1"], ["Préavis", "3 mois (1 mois si mutation)", "p. 8"], ["Agence", "Bellecour Immobilier", "p. 1"]],
+        notes: [["Le préavis tombe à 1 mois en cas de mutation professionnelle (article 8).", "Minou, en lisant le bail"], ["Dépôt de garantie versé par virement le 28 juin 2025.", "Teo, le 2 juillet 2025"]],
+        links: [["Agenda", "Fin du préavis possible, 30 juin"], ["Rappel", "Loyer le 5 de chaque mois"]],
+        text: "CONTRAT DE LOCATION\nEntre Bellecour Immobilier, mandataire, et M. Teo BABOU et Mme Léa MARTIN\nLogement : 12 rue des Lilas, 69003 Lyon, 3 pièces\nDurée : 3 ans à compter du 1er juillet 2025\nLoyer mensuel : 1 150 €, charges : 120 €\nArticle 8 : préavis de trois mois, réduit à un mois en cas de mutation." },
+      { name: "Modèle de quittance.docx", type: "Modèle", date: "3 janv. 2027", people: ["paul"], read: "Texte du document",
+        sum: "Modèle de quittance pour le studio de la rue Victor-Hugo, loué à Paul Girard. Minou le remplit chaque mois.",
+        data: [["À remplir", "mois, date de paiement", "repéré"], ["Loyer", "550 €", "ligne 4"], ["Charges", "100 €", "ligne 5"], ["Locataire", "Paul Girard", "ligne 2"]],
+        notes: [["Les charges passent à 110 € à partir de mars.", "Teo, en répondant dans Aujourd’hui"]],
+        links: [["Habitude", "Quittances de Paul Girard, chaque 1er du mois"], ["E-mail", "Quittance janvier 2027 envoyée le 3 janvier"]],
+        text: "QUITTANCE DE LOYER\nLocataire : Paul Girard\nLogement : studio, 4 rue Victor-Hugo, Lyon\nLoyer : 550 €\nCharges : 100 €\nPour la période de [mois], payée le [date]." },
+      { name: "Ordonnance du 3 février.pdf", type: "Santé", date: "3 févr. 2026", people: ["lea"], read: "Scan lu par reconnaissance de texte", private: "Visible par Léa et les admins",
+        sum: "Ordonnance du Dr Morel pour Léa : antihistaminique pendant 1 mois. Mentionne une allergie aux arachides.",
+        data: [["Médecin", "Dr Hélène Morel", "en-tête"], ["Patiente", "Léa Martin", "en-tête"], ["Allergie", "Arachides", "ligne 3"]],
+        notes: [["J’ai ajouté l’allergie aux arachides à la fiche de Léa.", "Minou, le 3 février"]],
+        links: [["Fiche", "Léa Martin : allergie aux arachides"]],
+        text: "Dr Hélène MOREL, médecin généraliste\nMme MARTIN Léa\nAllergie connue : arachides\nCétirizine 10 mg, 1 cp le soir pendant 1 mois" },
+    ],
+    hint: "« garantie », « Karim » ou « préavis »",
     stranger: { name: "Josette", app: "iMessage", code: "4821" },
     rent: { tenant: "Paul Girard", place: "studio de la rue Victor-Hugo", amount: "650 €", detail: "550 € de loyer et 100 € de charges", email: "paul.girard@gmail.com", bank: "ta banque", template: "Modèle de quittance", file: "Quittance janvier 2027.pdf", what: "quittance", change: ["les charges passent à 110 € à partir de mars", "Noté : à partir de mars, la quittance sera de 660 € (550 € + 110 €)."] },
   },
@@ -283,6 +356,27 @@ const EX = {
         ["18:05", "Bibliothèque", "A rangé « Contrat de prestation Durand SA » dans Clients", "Ajouté par Sarah", null],
       ]],
     ],
+    files: [
+      { name: "Ticket fournitures.jpg", type: "Dépense", date: "9 déc. 2026", people: ["marc"], read: "Photo lue par reconnaissance de texte", photo: true,
+        sum: "Achat de fournitures de bureau par Marc : 64,90 € TTC, à rembourser sur la note de frais de décembre.",
+        data: [["Magasin", "Papeterie Centrale", "en-tête"], ["Montant", "64,90 € TTC (TVA 10,82 €)", "bas"], ["Date", "9 décembre 2026", "en-tête"], ["Payé par", "Marc Diallo (carte perso)", "déduit"]],
+        notes: [["À rembourser à Marc avec la note de frais de décembre.", "Nova, en lisant le ticket"], ["Validé, à payer avec les salaires.", "Sarah, le 10 décembre"]],
+        links: [["Rappel", "Notes de frais à payer, 28 décembre"]],
+        text: "PAPETERIE CENTRALE\n09/12/2026 14:32\nRAMETTE A4 x5 ........ 27,50\nCLASSEURS x6 ......... 22,80\nSTYLOS GEL x10 ....... 14,60\nTOTAL TTC ............ 64,90\ndont TVA 20% ......... 10,82\nCB **** 4417" },
+      { name: "Contrat de prestation Durand SA.pdf", type: "Contrat", date: "2 déc. 2026", people: ["durand", "teo"], read: "Texte du PDF · 9 pages",
+        sum: "Contrat entre l’Atelier Badou et Durand SA : refonte du site en deux lots, 18 000 € HT, lot 1 livré le 15 mars.",
+        data: [["Montant", "18 000 € HT", "p. 3"], ["Lot 1", "livraison le 15 mars 2027", "p. 4"], ["Acompte", "30 % à la signature", "p. 5"], ["Signataire", "Claire Durand, directrice générale", "p. 9"]],
+        notes: [["Pénalité de 1 % par semaine de retard sur le lot 1 (article 7).", "Nova, en lisant le contrat"], ["Claire préfère les points le mardi matin.", "Marc, le 5 décembre"]],
+        links: [["Agenda", "Livraison du lot 1, 15 mars"], ["Rappel", "Facture d’acompte, 1er février"]],
+        text: "CONTRAT DE PRESTATION\nEntre ATELIER BADOU et DURAND SA, représentée par Mme C. DURAND\nObjet : refonte du site, lots 1 et 2\nPrix : 18 000 € HT, acompte de 30 %\nArticle 7 : pénalité de 1 % par semaine de retard." },
+      { name: "Modèle de quittance bureau.docx", type: "Modèle", date: "3 janv. 2027", people: ["hugo"], read: "Texte du document",
+        sum: "Modèle de quittance pour le bureau du 2e étage sous-loué à Studio Lumen. Nova le remplit chaque mois.",
+        data: [["À remplir", "mois, date de paiement", "repéré"], ["Loyer", "750 € HT", "ligne 4"], ["Charges", "150 € HT", "ligne 5"], ["Locataire", "Studio Lumen (Hugo Petit)", "ligne 2"]],
+        notes: [["Mettre Sarah en copie de chaque quittance.", "Teo, en répondant dans Aujourd’hui"]],
+        links: [["Habitude", "Quittances de Hugo Petit, chaque 1er du mois"]],
+        text: "QUITTANCE DE LOYER\nLocataire : Studio Lumen, M. Hugo Petit\nLocal : bureau 2e étage\nLoyer : 750 € HT\nCharges : 150 € HT\nPour la période de [mois], payée le [date]." },
+    ],
+    hint: "« pénalité », « mardi » ou « TVA »",
     stranger: { name: "Claire", app: "WhatsApp", code: "7310" },
     rent: { tenant: "Hugo Petit", place: "bureau du 2e étage", amount: "900 €", detail: "750 € de loyer et 150 € de charges", email: "hugo@studio-lumen.fr", bank: "Qonto", template: "Modèle de quittance bureau", file: "Quittance janvier 2027 – Studio Lumen.pdf", what: "quittance", change: ["mets Sarah en copie à chaque fois", "Noté : Sarah sera en copie de chaque quittance."] },
   },
@@ -299,7 +393,7 @@ const DEF = {
   member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
-const S = { texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
+const S = { file: 0, q: "", ftab: "sum", newNotes: {}, texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
 const X = () => EX[S.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const I = {
@@ -325,7 +419,7 @@ const roleChip = (k) => { const r = X().roles[k]; return `<span class="chip r" s
 function appSide() {
   return `<nav class="side"><div class="hdr">${h(X().ws)}</div>
     <button class="it ${S.screen === "today" ? "on" : ""}" data-go="today">${I.today}Aujourd’hui<span class="badge">4</span></button>
-    <button class="it">${I.tasks}Tâches</button><button class="it">${I.lib}Bibliothèque</button>
+    <button class="it">${I.tasks}Tâches</button><button class="it ${S.screen === "files" ? "on" : ""}" data-go="files">${I.lib}Bibliothèque</button>
     <button class="it">${I.cal}Agenda</button>
     <button class="it ${S.screen === "card" ? "on" : ""}" data-go="members">${I.people}Personnes</button>
     <div class="ov">Conversations</div>
@@ -403,6 +497,61 @@ function todayScreen() {
     <div class="sec"><span class="dot"></span>Pour toi</div>
     ${rentCard()}${approvalCard()}${matchCard()}${nextCard()}
   </div>`;
+}
+
+/* ---------- Fichiers ---------- */
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const mark = (t, q) => q ? h(t).replace(new RegExp(esc(h(q)), "gi"), (m) => `<mark>${m}</mark>`) : h(t);
+function fileHit(f, q) {
+  if (!q) return null;
+  const l = q.toLowerCase();
+  const cut = (t) => { const i = t.toLowerCase().indexOf(l); return (i > 30 ? "…" : "") + t.slice(Math.max(0, i - 30), i + l.length + 50); };
+  const line = f.text.split("\n").find((t) => t.toLowerCase().includes(l));
+  if (line) return ["le texte", cut(line)];
+  const n = f.notes.find(([t]) => t.toLowerCase().includes(l));
+  if (n) return ["une note", cut(n[0])];
+  const d = f.data.find(([k, v]) => `${k} ${v}`.toLowerCase().includes(l));
+  if (d) return ["les données", `${d[0]} : ${d[1]}`];
+  const p = f.people.map(member).find((m) => m.name.toLowerCase().includes(l));
+  if (p) return ["les personnes", p.name];
+  if (f.name.toLowerCase().includes(l) || f.type.toLowerCase().includes(l)) return ["le nom", f.name];
+  return false;
+}
+function filesScreen() {
+  const x = X();
+  const shown = x.files.map((f, i) => [f, i, fileHit(f, S.q)]).filter(([, , hit]) => hit !== false);
+  if (!shown.some(([, i]) => i === S.file) && shown.length) S.file = shown[0][1];
+  const f = x.files[S.file];
+  const list = shown.map(([g, i, hit]) => `<button class="fi ${i === S.file ? "on" : ""}" data-file="${i}"><span class="doc"></span><span class="tx"><b>${h(g.name)}</b>
+      <span class="m">${h(g.type)} · ${h(g.date)} · ${g.people.map((id) => h(first(member(id)))).join(", ")}</span>
+      ${hit ? `<span class="hit">Trouvé dans ${hit[0]} : ${mark(hit[1], S.q)}</span>` : ""}</span></button>`).join("") || `<p class="t3 s" style="padding:10px">Aucun fichier ne parle de « ${h(S.q)} ».</p>`;
+  const lines = f.text.split("\n");
+  const preview = `<div class="prevbar"><span class="sp"></span><span>${h(f.read)}</span></div>
+    <div class="page ${f.photo ? "photo" : ""}"><h4>${mark(lines[0], S.q)}</h4>${lines.slice(1).map((t) => `<p>${mark(t, S.q)}</p>`).join("")}</div>`;
+  const tab = (k, t) => `<button class="${S.ftab === k ? "on" : ""}" data-ftab="${k}">${t}</button>`;
+  const notes = [...f.notes, ...(S.newNotes[f.name] ?? []).map((t) => [t, "Toi, à l’instant"])];
+  const sum = `<p class="t2" style="line-height:1.55">${h(f.sum)}</p>
+    <div class="lbl">Ce que ${h(x.agent)} a relevé</div>
+    <div class="kv">${f.data.map(([k, v, pg]) => `<div><span class="k">${h(k)}</span><span class="v">${mark(v, S.q)}</span><span class="pg">${h(pg)}</span></div>`).join("")}</div>
+    <div class="lbl">Personnes</div>
+    <div class="pchips">${f.people.map((id) => { const m = member(id); return `<button class="pchip" data-person="${m.id}">${av(m, 22)}${h(m.name)}</button>`; }).join("")}</div>
+    <div class="lbl">Lié à</div>
+    <div>${f.links.map(([k, t]) => `<div class="linkrow"><span class="kind">${h(k)}</span>${h(t)}</div>`).join("")}</div>`;
+  const notesTab = `${notes.map(([t, by]) => `<div class="note">${mark(t, S.q)}<div class="by">${h(by)}</div></div>`).join("")}
+    <form class="addnote" data-note="${h(f.name)}"><input placeholder="Ajouter une note…"><button class="btn">Ajouter</button></form>
+    <p class="t3 s">${h(x.agent)} relit ces notes à chaque fois qu’il retrouve ce fichier, et en ajoute quand il apprend quelque chose dessus.</p>`;
+  const textTab = `<p class="read">${h(f.read)} · c’est ce texte que la recherche parcourt</p><div class="ftext">${mark(f.text, S.q)}</div>`;
+  return `<div class="lib"><div class="libhd"><b>Bibliothèque</b><div class="ltabs"><span>Notes</span><span class="on">Fichiers</span><span>Mémoire</span><span>Skills</span></div>
+      <span class="sp"></span><button class="btn">${I.plus}Ajouter des fichiers</button></div>
+    <div class="fgrid">
+      <div class="flist"><label class="fsearch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="fq" value="${h(S.q)}" placeholder="Chercher dans le contenu, les notes…"></label>
+        <p class="t3 s" style="padding:0 4px">Essaie ${X().hint}.</p>${list}</div>
+      <div class="fprev">${preview}</div>
+      <div class="finfo"><h2>${h(f.name)}</h2>
+        <div class="read"><span class="dtype">${h(f.type)}</span>${h(f.date)}${f.private ? ` · ${h(f.private)}` : ""}</div>
+        <div class="tabs">${tab("sum", "Résumé")}${tab("notes", `Notes · ${notes.length}`)}${tab("text", "Texte lu")}</div>
+        ${S.ftab === "notes" ? notesTab : S.ftab === "text" ? textTab : sum}</div>
+    </div></div>`;
 }
 
 /* ---------- Quittances ---------- */
@@ -597,11 +746,11 @@ function messagingScreen() {
 }
 
 /* ---------- rendu ---------- */
-const SCREENS = [["today", "Aujourd’hui"], ["rent", "Quittances"], ["members", "Personnes"], ["card", "Fiche"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
+const SCREENS = [["today", "Aujourd’hui"], ["files", "Fichiers"], ["rent", "Quittances"], ["members", "Personnes"], ["card", "Fiche"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
 function render() {
   const set = ["members", "roles", "log"].includes(S.screen);
-  const body = { today: todayScreen, members: membersScreen, card: cardScreen, rent: rentScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
-  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: member(S.person).name, rent: "Quittances", msg: "Messageries" }[S.screen];
+  const body = { today: todayScreen, members: membersScreen, card: cardScreen, files: filesScreen, rent: rentScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
+  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: member(S.person).name, rent: "Quittances", files: "Bibliothèque", msg: "Messageries" }[S.screen];
   document.getElementById("tabname").textContent = `${X().ws} › ${name}`;
   document.getElementById("app").innerHTML = S.screen === "msg" ? `<main class="main">${body}</main>` : `${rail(set)}${set ? setSide() : appSide()}<main class="main">${body}</main>`;
   document.getElementById("dialog").innerHTML = addDialog();
@@ -615,12 +764,14 @@ document.addEventListener("click", (e) => {
   const d = t.dataset;
   if (d.todo !== undefined) { S.todo[+d.todo] = t.checked; return; }
   if (d.go) { S.screen = d.go; S.open = null; }
-  else if (d.ex) { S.ex = d.ex; S.role = null; S.answered = {}; S.person = X().card.id; }
+  else if (d.ex) { S.ex = d.ex; S.role = null; S.answered = {}; S.person = X().card.id; S.file = 0; S.q = ""; }
   else if (d.ans) { const [k, v] = d.ans.split(":"); S.answered[k] = v; }
   else if (d.person) { S.person = d.person; S.screen = "card"; S.tab = "info"; }
   else if (d.role) S.role = d.role;
   else if (d.perm) { const [k, v] = d.perm.split(":"); S.perms[S.role][k] = v; }
   else if (d.tab) S.tab = d.tab;
+  else if (d.file) { S.file = +d.file; }
+  else if (d.ftab) S.ftab = d.ftab;
   else if (d.filter) { S.filter = d.filter; S.open = null; }
   else if (d.open) S.open = S.open === d.open ? null : d.open;
   else if (d.add !== undefined) S.add = { step: 1, name: "" };
@@ -631,12 +782,23 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
+  const nf = e.target.closest("[data-note]");
+  if (nf) { const v = nf.querySelector("input").value.trim(); if (v) (S.newNotes[nf.dataset.note] ??= []).push(v); render(); return; }
   const f = e.target.closest("[data-reply]");
   const v = f?.querySelector("input").value.trim();
   if (!v) return;
   S.texts[f.dataset.reply] = v;
   S.answered[f.dataset.reply] = "t";
   render();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "fq") return;
+  S.q = e.target.value;
+  const pos = e.target.selectionStart;
+  render();
+  const el = document.getElementById("fq");
+  el.focus();
+  el.setSelectionRange(pos, pos);
 });
 document.addEventListener("change", (e) => { if (e.target.matches("[data-dec]")) S.dec = e.target.value; });
 render();

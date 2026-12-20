@@ -1,6 +1,6 @@
 # PR 6 : documents liés aux personnes, graphe des liens
 
-Branche `feat/people-library-links` depuis `dev` après la PR 5.
+Branche `feat/people-library-links` depuis `dev` après les PR 5 et 9 (la PR 9 crée les fichiers de la bibliothèque, leur note compagnon, l’extraction du texte et l’onglet Fichiers ; celle-ci y ajoute les personnes et le classement).
 
 ## But (ce que Teo voit)
 
@@ -23,13 +23,12 @@ Branche `feat/people-library-links` depuis `dev` après la PR 5.
 
 ## Conception (tranchée)
 
-- **Un document de la bibliothèque** = le fichier, rangé sous `documents/`, plus une note
-  compagnon Markdown dont l’en-tête porte `type`, `people` (ids de membres), `date` et la source.
+- **Un document de la bibliothèque** = le fichier sous `documents/` et sa note compagnon (créés
+  par la PR 9) ; cette PR ajoute `people` (ids de membres) à l’en-tête.
   Le graphe et la recherche existants fonctionnent donc sans nouveau moteur.
 - **Personnes dans le graphe** : nœuds virtuels `person:<memberId>` (non éditables comme notes),
   `LibraryGraph` gagne `kind: "note" | "document" | "person"`.
-- **Classement à l’arrivée** : une tâche d’agent par fichier reçu : extraction de texte (outil
-  existant ou `pdftotext` sur l’ordinateur de l’agent), type et personnes par sortie structurée
+- **Classement à l’arrivée** : la lecture de la PR 9 (texte, type, données) gagne les personnes par sortie structurée
   (zod), rapprochement des noms par la PR 7 ; tant que la PR 7 n’est pas là, seulement les
   personnes du fil.
 - **Types** : vocabulaire ouvert, avec une liste suggérée dans le catalogue i18n.
