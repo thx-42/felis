@@ -21,7 +21,7 @@ import { base, type LibraryScope, scopeKey } from "./queries.ts";
 
 const activeStages = new Set<DocumentStage>(["queued", "text", "analysis"]);
 
-function isReading(stage: DocumentStage): boolean {
+export function isReading(stage: DocumentStage): boolean {
   return activeStages.has(stage);
 }
 

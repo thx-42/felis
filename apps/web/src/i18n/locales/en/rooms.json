@@ -789,11 +789,8 @@
       "stats": "Files {{files}} · Cards {{cards}} · Links {{links}}",
       "rebuild": "Recompute",
       "rebuildHint": "Recomputes every link from what was already read, without calling the model",
-      "readAll": "Read all again",
-      "readAllHint": "Puts every file back in the reading line: the model reads them again with its latest instructions",
-      "readAllDone_one": "{{count}} file back in the reading line",
-      "readAllDone_many": "{{count}} files back in the reading line",
-      "readAllDone_other": "{{count}} files back in the reading line",
+      "readAll": "Run the ingestion again",
+      "readAllHint": "Reads every file again with the latest instructions, then recomputes the links",
       "views": {
         "links": "Links",
         "circles": "Circles"
@@ -801,7 +798,10 @@
       "viewLabel": "View",
       "linkCount_one": "{{count}} link",
       "linkCount_many": "{{count}} links",
-      "linkCount_other": "{{count}} links"
+      "linkCount_other": "{{count}} links",
+      "ingesting_one": "Reading · {{count}} file left",
+      "ingesting_many": "Reading · {{count}} files left",
+      "ingesting_other": "Reading · {{count}} files left"
     }
   },
   "face": {

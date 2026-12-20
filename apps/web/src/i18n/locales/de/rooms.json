@@ -789,11 +789,8 @@
       "stats": "Dateien {{files}} · Karten {{cards}} · Verknüpfungen {{links}}",
       "rebuild": "Neu berechnen",
       "rebuildHint": "Berechnet alle Verknüpfungen aus dem bereits Gelesenen neu, ohne das Modell aufzurufen",
-      "readAll": "Alles neu lesen",
-      "readAllHint": "Stellt alle Dateien wieder in die Lesewarteschlange: das Modell liest sie mit seinen neuesten Anweisungen",
-      "readAllDone_one": "{{count}} Datei wird neu gelesen",
-      "readAllDone_many": "{{count}} Dateien werden neu gelesen",
-      "readAllDone_other": "{{count}} Dateien werden neu gelesen",
+      "readAll": "Erfassung neu starten",
+      "readAllHint": "Liest alle Dateien mit den neuesten Anweisungen neu und berechnet dann die Verknüpfungen",
       "views": {
         "links": "Verknüpfungen",
         "circles": "Kreise"
@@ -801,7 +798,10 @@
       "viewLabel": "Ansicht",
       "linkCount_one": "{{count}} Verknüpfung",
       "linkCount_many": "{{count}} Verknüpfungen",
-      "linkCount_other": "{{count}} Verknüpfungen"
+      "linkCount_other": "{{count}} Verknüpfungen",
+      "ingesting_one": "Lesen · noch {{count}} Datei",
+      "ingesting_many": "Lesen · noch {{count}} Dateien",
+      "ingesting_other": "Lesen · noch {{count}} Dateien"
     }
   },
   "face": {

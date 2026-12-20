@@ -83,6 +83,14 @@ export function PointMark({
   );
 }
 
+/** Half a mark's height: the mark, not the mark and its name, sits where links meet. */
+function markHalf(shape: Shape) {
+  const family = familyOf(shape);
+  if (family === "file") return 15;
+  if (family === "value") return 13;
+  return 20;
+}
+
 /** One point of the map: its mark, and its name always written under it. */
 export function KnowledgePoint({
   point,
@@ -106,10 +114,10 @@ export function KnowledgePoint({
       title={point.label}
       onClick={onSelect}
       className={cn(
-        "absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1.5 transition-opacity duration-200",
+        "absolute flex -translate-x-1/2 flex-col items-center gap-1.5 transition-opacity duration-200",
         dim && "opacity-20",
       )}
-      style={{ left: point.x, top: point.y }}
+      style={{ left: point.x, top: point.y - markHalf(point.shape) }}
     >
       {value ? (
         <span

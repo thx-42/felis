@@ -795,11 +795,8 @@
       "stats": "Archivos {{files}} · Fichas {{cards}} · Vínculos {{links}}",
       "rebuild": "Recalcular",
       "rebuildHint": "Recalcula todos los vínculos a partir de lo ya leído, sin llamar al modelo",
-      "readAll": "Releer todo",
-      "readAllHint": "Vuelve a poner todos los archivos en lectura: el modelo los relee con sus últimas instrucciones",
-      "readAllDone_one": "{{count}} archivo vuelve a leerse",
-      "readAllDone_many": "{{count}} archivos vuelven a leerse",
-      "readAllDone_other": "{{count}} archivos vuelven a leerse",
+      "readAll": "Volver a ingerir",
+      "readAllHint": "Vuelve a leer todos los archivos con las últimas instrucciones y recalcula los vínculos",
       "views": {
         "links": "Vínculos",
         "circles": "Círculos"
@@ -807,7 +804,10 @@
       "viewLabel": "Vista",
       "linkCount_one": "{{count}} vínculo",
       "linkCount_many": "{{count}} vínculos",
-      "linkCount_other": "{{count}} vínculos"
+      "linkCount_other": "{{count}} vínculos",
+      "ingesting_one": "Leyendo · queda {{count}} archivo",
+      "ingesting_many": "Leyendo · quedan {{count}} archivos",
+      "ingesting_other": "Leyendo · quedan {{count}} archivos"
     }
   },
   "face": {
