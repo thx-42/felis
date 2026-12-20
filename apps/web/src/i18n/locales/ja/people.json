@@ -37,7 +37,9 @@
     "tabs": {
       "info": "情報",
       "notes": "ノート · {{count}}",
-      "names": "呼び方"
+      "names": "呼び方",
+      "documents": "書類 · {{count}}",
+      "links": "つながり"
     },
     "emptyTitle": "まだほとんどありません",
     "emptyBody": "エージェントが会話や書類に合わせて {{name}} のカードを書き足していきます。あなたが書くこともできます。",
@@ -62,7 +64,13 @@
     "roleLabel": "ロール {{id}}",
     "nameValue": "呼び方",
     "namePlaceholder": "使う名前",
-    "nameSave": "保存"
+    "nameSave": "保存",
+    "documentsAll": "すべて",
+    "documentTypes": "書類の種類",
+    "documentUntyped": "書類",
+    "linksTitle": "このグラフの役割",
+    "linksHint": "{{name}} に結びつく人・企業・書類です。エージェントは誰に知らせ、何を読み直すべきかを知るために使います。",
+    "linksGraphLabel": "{{name}} とつながり"
   },
   "dialogs": {
     "newCircleTitle": "新しいサークル",

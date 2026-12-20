@@ -5,6 +5,7 @@ import {
   circleInputSchema,
   circleSchema,
   createPersonCardSchema,
+  libraryGraphSchema,
   mergePersonCardsSchema,
   personCardDetailSchema,
   personCardListSchema,
@@ -17,6 +18,7 @@ import { type Context, Hono } from "hono";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { AppError } from "../errors.ts";
+import { cardGraph } from "../library/document-graph.ts";
 import { viewerOf } from "../people/card-access.ts";
 import { addFact } from "../people/card-facts.ts";
 import type { CardActor } from "../people/card-log.ts";
@@ -25,7 +27,7 @@ import { setCardName } from "../people/card-names.ts";
 import { addNote } from "../people/card-notes.ts";
 import { answerQuestion, listQuestions } from "../people/card-questions.ts";
 import {
-  cardDetail,
+  cardDetailWithDocuments,
   toCircle,
   toQuestion,
   visibleCard,
@@ -48,6 +50,7 @@ type Handler = (
   context: Context<SessionEnv>,
   db: Database,
   masker: Masker,
+  dataDir: string,
 ) => Response | Promise<Response>;
 
 function bodyOf<T>(context: Context<SessionEnv>): T {
@@ -61,10 +64,21 @@ function param(context: Context<SessionEnv>, name: string): string {
   return value;
 }
 
-function sessionOf(db: Database, masker: Masker, context: Context<SessionEnv>) {
+function sessionOf(
+  db: Database,
+  masker: Masker,
+  context: Context<SessionEnv>,
+  dataDir: string,
+) {
   const workspaceId = param(context, "ws");
   const member = requireMember(db, context.var.userId, workspaceId);
-  const actor: CardActor = { db, workspaceId, memberId: member.id, masker };
+  const actor: CardActor = {
+    db,
+    workspaceId,
+    memberId: member.id,
+    masker,
+    dataDir,
+  };
   return {
     actor,
     workspaceId,
@@ -72,8 +86,13 @@ function sessionOf(db: Database, masker: Masker, context: Context<SessionEnv>) {
   };
 }
 
-function visibleOf(db: Database, context: Context<SessionEnv>, masker: Masker) {
-  const session = sessionOf(db, masker, context);
+function visibleOf(
+  db: Database,
+  context: Context<SessionEnv>,
+  masker: Masker,
+  dataDir: string,
+) {
+  const session = sessionOf(db, masker, context, dataDir);
   const row = visibleCard(
     db,
     session.viewer,
@@ -83,27 +102,32 @@ function visibleOf(db: Database, context: Context<SessionEnv>, masker: Masker) {
   return { ...session, row };
 }
 
-const listCardsRoute: Handler = (context, db, masker) => {
-  const { actor, viewer } = sessionOf(db, masker, context);
+const listCardsRoute: Handler = (context, db, masker, dataDir) => {
+  const { actor, viewer } = sessionOf(db, masker, context, dataDir);
   return context.json(personCardListSchema.parse(listCards(actor, viewer)));
 };
 
-const createCardRoute: Handler = (context, db, masker) => {
-  const { actor } = sessionOf(db, masker, context);
+const createCardRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor } = sessionOf(db, masker, context, dataDir);
   const body = bodyOf<z.infer<typeof createPersonCardSchema>>(context);
   const row = createEntity(actor, body);
-  return context.json(personCardDetailSchema.parse(cardDetail(db, row)), 201);
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, row),
+    ),
+    201,
+  );
 };
 
-const getCirclesRoute: Handler = (context, db, masker) => {
-  const { actor, workspaceId } = sessionOf(db, masker, context);
+const getCirclesRoute: Handler = (context, db, masker, dataDir) => {
+  const { actor, workspaceId } = sessionOf(db, masker, context, dataDir);
   ensureDefaultCircle(actor);
   const circles = listCircles(db, workspaceId).map(toCircle);
   return context.json(z.array(circleSchema).parse(circles));
 };
 
-const createCircleRoute: Handler = (context, db, masker) => {
-  const { actor } = sessionOf(db, masker, context);
+const createCircleRoute: Handler = (context, db, masker, dataDir) => {
+  const { actor } = sessionOf(db, masker, context, dataDir);
   const { name } = bodyOf<z.infer<typeof circleInputSchema>>(context);
   return context.json(
     circleSchema.parse(toCircle(createCircle(actor, name))),
@@ -111,47 +135,55 @@ const createCircleRoute: Handler = (context, db, masker) => {
   );
 };
 
-const renameCircleRoute: Handler = (context, db, masker) => {
-  const { actor } = sessionOf(db, masker, context);
+const renameCircleRoute: Handler = (context, db, masker, dataDir) => {
+  const { actor } = sessionOf(db, masker, context, dataDir);
   const { name } = bodyOf<z.infer<typeof circleInputSchema>>(context);
   const row = renameCircle(actor, param(context, "circleId"), name);
   return context.json(circleSchema.parse(toCircle(row)));
 };
 
-const getQuestionsRoute: Handler = (context, db, masker) => {
-  const { actor, workspaceId } = sessionOf(db, masker, context);
+const getQuestionsRoute: Handler = (context, db, masker, dataDir) => {
+  const { actor, workspaceId } = sessionOf(db, masker, context, dataDir);
   const questions = listQuestions(db, workspaceId, actor.memberId);
   return context.json(z.array(personQuestionSchema).parse(questions));
 };
 
-const answerQuestionRoute: Handler = (context, db, masker) => {
-  const { actor } = sessionOf(db, masker, context);
+const answerQuestionRoute: Handler = (context, db, masker, dataDir) => {
+  const { actor } = sessionOf(db, masker, context, dataDir);
   const { answer } =
     bodyOf<z.infer<typeof answerPersonQuestionSchema>>(context);
   const question = answerQuestion(actor, param(context, "qid"), answer);
   return context.json(personQuestionSchema.parse(question));
 };
 
-const getCardRoute: Handler = (context, db, masker) => {
-  const { row } = visibleOf(db, context, masker);
-  return context.json(personCardDetailSchema.parse(cardDetail(db, row)));
+const getCardRoute: Handler = async (context, db, masker, dataDir) => {
+  const { row } = visibleOf(db, context, masker, dataDir);
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, row),
+    ),
+  );
 };
 
-const updateCardRoute: Handler = (context, db, masker) => {
-  const { actor, row } = visibleOf(db, context, masker);
+const updateCardRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor, row } = visibleOf(db, context, masker, dataDir);
   const input = bodyOf<z.infer<typeof updatePersonCardSchema>>(context);
   const updated = updateCard(actor, row, input);
-  return context.json(personCardDetailSchema.parse(cardDetail(db, updated)));
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, updated),
+    ),
+  );
 };
 
-const deleteCardRoute: Handler = (context, db, masker) => {
-  const { actor, row } = visibleOf(db, context, masker);
-  deleteEntity(actor, row);
+const deleteCardRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor, row } = visibleOf(db, context, masker, dataDir);
+  await deleteEntity(actor, row);
   return context.body(null, 204);
 };
 
-const addFactRoute: Handler = (context, db, masker) => {
-  const { actor, row } = visibleOf(db, context, masker);
+const addFactRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor, row } = visibleOf(db, context, masker, dataDir);
   const input = bodyOf<z.infer<typeof addPersonCardFactSchema>>(context);
   const result = addFact(actor, row, input);
   if (result.kind === "question") {
@@ -160,34 +192,60 @@ const addFactRoute: Handler = (context, db, masker) => {
       202,
     );
   }
-  return context.json(personCardDetailSchema.parse(cardDetail(db, row)));
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, row),
+    ),
+  );
 };
 
-const addNoteRoute: Handler = (context, db, masker) => {
-  const { actor, row } = visibleOf(db, context, masker);
+const addNoteRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor, row } = visibleOf(db, context, masker, dataDir);
   const { body } = bodyOf<z.infer<typeof addPersonCardNoteSchema>>(context);
   addNote(actor, row, body);
-  return context.json(personCardDetailSchema.parse(cardDetail(db, row)));
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, row),
+    ),
+  );
 };
 
-const setNameRoute: Handler = (context, db, masker) => {
-  const { actor, row } = visibleOf(db, context, masker);
+const setNameRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor, row } = visibleOf(db, context, masker, dataDir);
   const input = bodyOf<z.infer<typeof setPersonCardNameSchema>>(context);
   setCardName(actor, row, input);
-  return context.json(personCardDetailSchema.parse(cardDetail(db, row)));
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, row),
+    ),
+  );
 };
 
-const mergeRoute: Handler = (context, db, masker) => {
-  const { actor, row } = visibleOf(db, context, masker);
+const mergeRoute: Handler = async (context, db, masker, dataDir) => {
+  const { actor, row } = visibleOf(db, context, masker, dataDir);
   const { into } = bodyOf<z.infer<typeof mergePersonCardsSchema>>(context);
-  const updated = mergeCards(actor, row, into);
-  return context.json(personCardDetailSchema.parse(cardDetail(db, updated)));
+  const updated = await mergeCards(actor, row, into);
+  return context.json(
+    personCardDetailSchema.parse(
+      await cardDetailWithDocuments({ db, dataDir }, updated),
+    ),
+  );
+};
+
+const graphRoute: Handler = async (context, db, masker, dataDir) => {
+  const { workspaceId, viewer, row } = visibleOf(db, context, masker, dataDir);
+  const graph = await cardGraph({ db, dataDir }, workspaceId, viewer, row);
+  return context.json(libraryGraphSchema.parse(graph));
 };
 
 /** People's cards and circles (D-299): members see theirs, admins all. */
-export function peopleCardRoutes(db: Database, masker: Masker) {
+export function peopleCardRoutes(
+  db: Database,
+  masker: Masker,
+  dataDir: string,
+) {
   const route = (handler: Handler) => (context: Context<SessionEnv>) =>
-    handler(context, db, masker);
+    handler(context, db, masker, dataDir);
   return new Hono<SessionEnv>()
     .get(base, route(listCardsRoute))
     .post(base, jsonBody(createPersonCardSchema), route(createCardRoute))
@@ -208,6 +266,7 @@ export function peopleCardRoutes(db: Database, masker: Masker) {
       jsonBody(answerPersonQuestionSchema),
       route(answerQuestionRoute),
     )
+    .get(`${base}/:id/graph`, route(graphRoute))
     .get(`${base}/:id`, route(getCardRoute))
     .patch(
       `${base}/:id`,

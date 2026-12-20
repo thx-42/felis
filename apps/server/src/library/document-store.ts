@@ -11,6 +11,7 @@ import { z } from "zod";
 import { documentText } from "../db/schema.ts";
 import { enqueueReading } from "../documents/reading-queue.ts";
 import { AppError } from "../errors.ts";
+import type { CardViewer } from "../people/card-access.ts";
 import { documentNotFound, invalidDocument } from "./document-errors.ts";
 import {
   assertDocumentPath,
@@ -25,6 +26,11 @@ import {
   storedDocumentOf,
   today,
 } from "./document-note.ts";
+import {
+  classifiedByName,
+  documentPeopleOf,
+  workspaceOfLibrary,
+} from "./document-people.ts";
 import type { DocumentDeps } from "./document-reading-store.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
@@ -57,12 +63,14 @@ async function storedOf(
   }
 }
 
-function detailOf(
+async function detailOf(
   deps: DocumentDeps,
   target: LibraryTarget,
   stored: StoredDocument,
-): DocumentDetail {
+  viewer: CardViewer = "all",
+): Promise<DocumentDetail> {
   const scope = libraryKey(target);
+  const workspaceId = workspaceOfLibrary(deps.db, target);
   const row = deps.db
     .select({
       status: documentText.status,
@@ -92,6 +100,8 @@ function detailOf(
     text: row?.text ?? null,
     read: row?.method ?? null,
     pages: row?.pages ?? 0,
+    people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
+    classifiedBy: await classifiedByName(deps.db, stored.classifiedBy),
   });
 }
 
@@ -103,6 +113,8 @@ export async function addDocument(
     mediaType: string;
     bytes: Uint8Array;
     source: "upload" | "conversation" | "messaging" | "email";
+    addedBy: string | null;
+    people?: string[];
   },
 ): Promise<DocumentDetail> {
   assertDocumentSize(file.bytes);
@@ -120,6 +132,9 @@ export async function addDocument(
         summary: null,
         data: [],
         read: null,
+        people: file.people ?? [],
+        added_by: file.addedBy,
+        classified_by: null,
       }),
     });
     const content = await readNoteContent(deps.dataDir, target, created.path);
@@ -147,10 +162,11 @@ export async function readDocument(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
+  options: { viewer?: CardViewer } = {},
 ): Promise<DocumentDetail> {
   const safePath = assertDocumentPath(path);
   const stored = await storedOf(deps, target, safePath);
-  return detailOf(deps, target, stored);
+  return detailOf(deps, target, stored, options.viewer ?? "all");
 }
 
 export async function noteDocument(
@@ -158,6 +174,7 @@ export async function noteDocument(
   target: LibraryTarget,
   path: string,
   note: { body: string; by: string },
+  options: { viewer?: CardViewer } = {},
 ): Promise<DocumentDetail> {
   const safePath = assertDocumentPath(path);
   const body = addDocumentNoteSchema.safeParse({ body: note.body });
@@ -192,7 +209,7 @@ export async function noteDocument(
     );
     const updated: StoredDocument = { ...stored, notes };
     indexDocument(deps.db, target, updated);
-    return detailOf(deps, target, updated);
+    return detailOf(deps, target, updated, options.viewer ?? "all");
   });
 }
 
@@ -201,8 +218,19 @@ type ListRow = { path: string; status: string };
 export async function listDocuments(
   deps: DocumentDeps,
   target: LibraryTarget,
+  options: { viewer?: CardViewer } = {},
 ): Promise<DocumentSummary[]> {
   const scope = libraryKey(target);
+  const workspaceId = workspaceOfLibrary(deps.db, target);
+  const viewer = options.viewer ?? "all";
+  const agentNames = new Map<string, string | null>();
+  const nameOf = async (memberId: string | null) => {
+    if (memberId === null) return null;
+    if (!agentNames.has(memberId)) {
+      agentNames.set(memberId, await classifiedByName(deps.db, memberId));
+    }
+    return agentNames.get(memberId) ?? null;
+  };
   const rows: ListRow[] = deps.db
     .select({ path: documentText.path, status: documentText.status })
     .from(documentText)
@@ -231,6 +259,8 @@ export async function listDocuments(
         date: stored.date,
         status: row.status,
         noteCount: stored.notes.length,
+        people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
+        classifiedBy: await nameOf(stored.classifiedBy),
       }),
     );
   }

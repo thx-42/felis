@@ -8,10 +8,11 @@
     "documentOutsideLibrary": "La ruta «{{path}}» sale de la biblioteca. Usa una ruta dentro de «documents/».",
     "documentNoteInvalid": "La nota del archivo «{{path}}» no es válida. Escribe de 1 a 4000 caracteres con un autor.",
     "documentReadFailed": "No se ha podido leer el archivo «{{path}}». Comprueba que existe y que Felis tiene permiso de lectura.",
-    "documentWriteFailed": "No se ha podido guardar el archivo «{{path}}». Comprueba los permisos de escritura de la carpeta y el espacio libre en disco."
+    "documentWriteFailed": "No se ha podido guardar el archivo «{{path}}». Comprueba los permisos de escritura de la carpeta y el espacio libre en disco.",
+    "documentPeopleInvalid": "La persona o empresa elegida para el archivo «{{path}}» no existe o no puedes verla. Elige una ficha visible de este espacio de trabajo."
   },
   "model": {
-    "instructions": "Estás leyendo un archivo añadido a la biblioteca del espacio de trabajo. Descríbelo solo a partir de su texto: su tipo en una o dos palabras (factura, contrato, aviso, carta…), su propia fecha con formato AAAA-MM-DD si aparece (si no, null), un resumen de dos frases como máximo y los datos importantes que conviene recordar (importe, fecha, vencimiento, garantía, número…) con el lugar donde aparecen en el archivo. No inventes nada: si un dato no está en el texto, no lo incluyas.",
-    "message": "Archivo «{{name}}»:\n\n{{text}}"
+    "instructions": "Estás leyendo un archivo añadido a la biblioteca del espacio de trabajo. Descríbelo solo a partir de su texto: su tipo en una o dos palabras (factura, contrato, aviso, carta…), su propia fecha con formato AAAA-MM-DD si aparece (si no, null), un resumen de dos frases como máximo, los datos importantes que conviene recordar (importe, fecha, vencimiento, garantía, número…) con el lugar donde aparecen en el archivo, y las partes que intervienen (emisor de una factura, agencia de un alquiler, médico de una receta, empresa cliente de un contrato…) con su nombre, su tipo (person o company) y sus datos útiles (dirección, SIREN, teléfono…). No inventes nada: si un dato no está en el texto, no lo incluyas. Usa una lista vacía para parties si no hay ninguna.",
+    "message": "Archivo «{{name}}»:\n\n{{text}}\n\nSeñala también las partes nombradas en el texto."
   }
 }

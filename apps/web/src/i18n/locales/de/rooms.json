@@ -520,7 +520,8 @@
         "code": "Code",
         "link": "Link"
       }
-    }
+    },
+    "openPerson": "Karte von {{name}} öffnen"
   },
   "library": {
     "title": "Bibliothek",
@@ -568,7 +569,15 @@
         "summary": "Zusammenfassung",
         "text": "Gelesener Text"
       },
-      "tabsLabel": "Dateiinformationen"
+      "tabsLabel": "Dateiinformationen",
+      "people": "Personen und Unternehmen",
+      "peopleNone": "Noch niemand verknüpft.",
+      "peopleEdit": "Bearbeiten",
+      "peopleEditTitle": "Personen und Unternehmen von {{name}}",
+      "peoplePick": "Mit diesem Dokument verknüpfte Karten",
+      "peopleSave": "Speichern",
+      "peopleDialogEmpty": "Keine Karten in diesem Arbeitsbereich.",
+      "classifiedBy": "✦ Klassifiziert von {{name}}"
     },
     "skills": {
       "listLabel": "Skill-Liste",

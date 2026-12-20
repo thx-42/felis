@@ -193,25 +193,38 @@ export async function noteGraph(
   path: string,
 ): Promise<LibraryGraph> {
   const note = await readNote(dataDir, target, path);
-  const nodes = new Map<string, { path: string | null; title: string }>();
+  type Node = {
+    id: string;
+    path: string | null;
+    title: string;
+    kind: "note";
+  };
+  const nodes = new Map<string, Node>();
   const edges = new Map<string, { from: string; to: string }>();
-  const addNode = (node: { path: string | null; title: string }) => {
-    nodes.set(node.path ?? `missing:${node.title.toLowerCase()}`, node);
+  const addNode = (node: Node) => {
+    nodes.set(node.id, node);
   };
   const addEdge = (from: string, to: string) => {
     edges.set(`${from}\u0000${to}`, { from, to });
   };
-  addNode({ path: note.path, title: note.title });
+  addNode({
+    id: note.title,
+    path: note.path,
+    title: note.title,
+    kind: "note",
+  });
   for (const link of note.links) {
-    const node = {
-      path: link.path,
-      title: link.path === null ? link.target : titleOf(link.path),
-    };
-    addNode(node);
-    addEdge(note.title, node.title);
+    const title = link.path === null ? link.target : titleOf(link.path);
+    addNode({ id: title, path: link.path, title, kind: "note" });
+    addEdge(note.title, title);
   }
   for (const backlink of note.backlinks) {
-    addNode({ path: backlink.path, title: backlink.title });
+    addNode({
+      id: backlink.title,
+      path: backlink.path,
+      title: backlink.title,
+      kind: "note",
+    });
     addEdge(backlink.title, note.title);
   }
   return { nodes: [...nodes.values()], edges: [...edges.values()] };

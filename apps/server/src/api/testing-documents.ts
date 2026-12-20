@@ -14,11 +14,18 @@ export const usage = {
   outputTokens: { total: 3, text: 3, reasoning: undefined },
 };
 
+export type ReadingParty = {
+  name: string;
+  kind: "person" | "company";
+  data: { key: string; value: string; where: string }[];
+};
+
 export type Reading = {
   type: string;
   date: string | null;
   summary: string;
   data: { key: string; value: string; where: string }[];
+  parties: ReadingParty[];
 };
 
 /** The model both chats (Moka's introduction) and reads library files. */

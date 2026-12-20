@@ -1,7 +1,12 @@
-import { documentDataSchema } from "@felis/shared";
+import {
+  type DocumentParty,
+  documentDataSchema,
+  documentPartySchema,
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import { z } from "zod";
+import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
 import {
@@ -27,8 +32,14 @@ export const documentReadingSchema = z.object({
     .nullable(),
   summary: z.string().min(1).max(1000),
   data: z.array(documentDataSchema).max(50),
+  parties: z.array(documentPartySchema).max(10),
 });
 export type DocumentReading = z.infer<typeof documentReadingSchema>;
+
+export type ReadingOutcome = {
+  reading: DocumentReading;
+  readerMemberId: string;
+};
 
 export type ReadingAgent = (input: {
   db: Database;
@@ -37,7 +48,7 @@ export type ReadingAgent = (input: {
   path: string;
   name: string;
   text: string;
-}) => Promise<DocumentReading | null>;
+}) => Promise<ReadingOutcome | null>;
 
 type ReadingLogger = Pick<Logger, "warn" | "error">;
 const silentLogger: ReadingLogger = {
@@ -49,7 +60,10 @@ type Configured = {
   db: Database;
   reader: ReadingAgent;
   logger: ReadingLogger;
+  masker: Masker;
 };
+
+const identityMasker: Masker = { mask: (text) => text };
 
 let configured: Configured | undefined;
 
@@ -58,11 +72,17 @@ export function configureReading(
   db: Database,
   reader: ReadingAgent | undefined,
   logger?: ReadingLogger,
+  masker?: Masker,
 ): void {
   configured =
     reader === undefined
       ? undefined
-      : { db, reader, logger: logger ?? silentLogger };
+      : {
+          db,
+          reader,
+          logger: logger ?? silentLogger,
+          masker: masker ?? identityMasker,
+        };
 }
 
 type Job = {
@@ -109,7 +129,7 @@ async function readAgentNote(job: Job, name: string, text: string) {
   const runtime = runtimeFor(job);
   if (!runtime || text.trim() === "") return;
   try {
-    const reading = await runtime.reader({
+    const outcome = await runtime.reader({
       db: job.deps.db,
       dataDir: job.deps.dataDir,
       target: job.target,
@@ -117,13 +137,17 @@ async function readAgentNote(job: Job, name: string, text: string) {
       name,
       text: text.slice(0, 20_000),
     });
-    if (reading) {
-      const parsed = documentReadingSchema.parse(reading);
+    if (outcome) {
+      const parsed = documentReadingSchema.parse(outcome.reading);
+      const parties: DocumentParty[] = parsed.parties;
       await applyDocumentReading(job.deps, job.target, job.path, {
         type: parsed.type.trim(),
         date: parsed.date,
         summary: parsed.summary.trim(),
         data: parsed.data,
+        parties,
+        readerMemberId: outcome.readerMemberId,
+        masker: runtime.masker,
       });
     }
   } catch (error) {

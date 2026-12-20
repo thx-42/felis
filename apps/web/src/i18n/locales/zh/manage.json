@@ -343,7 +343,9 @@
       "circleCreated": "创建了圈子“{{name}}”",
       "circleRenamed": "把圈子“{{from}}”改名为“{{name}}”",
       "questionAsked": "就“{{name}}”提出了问题",
-      "questionAnswered": "回答了关于“{{name}}”的问题"
+      "questionAnswered": "回答了关于“{{name}}”的问题",
+      "documentClassified": "已归类文件“{{name}}”：{{people}}",
+      "documentPeopleSet": "更改了文件“{{name}}”的相关人员"
     }
   }
 }

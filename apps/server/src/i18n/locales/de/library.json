@@ -8,10 +8,11 @@
     "documentOutsideLibrary": "Der Pfad „{{path}}“ verlässt die Bibliothek. Verwende einen Pfad unter „documents/“.",
     "documentNoteInvalid": "Die Notiz zur Datei „{{path}}“ ist ungültig. Schreibe 1 bis 4.000 Zeichen mit einem Autor.",
     "documentReadFailed": "Die Datei „{{path}}“ konnte nicht gelesen werden. Prüfe, ob sie existiert und Felis Leserechte hat.",
-    "documentWriteFailed": "Die Datei „{{path}}“ konnte nicht gespeichert werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz."
+    "documentWriteFailed": "Die Datei „{{path}}“ konnte nicht gespeichert werden. Prüfe die Schreibrechte des Ordners und den freien Speicherplatz.",
+    "documentPeopleInvalid": "Die für die Datei „{{path}}“ gewählte Person oder Firma wurde nicht gefunden oder ist für dich nicht sichtbar. Wähle eine sichtbare Karte dieses Workspace."
   },
   "model": {
-    "instructions": "Du liest eine Datei, die der Bibliothek des Workspace hinzugefügt wurde. Beschreibe sie ausschließlich anhand ihres Textes: ihre Art in ein bis zwei Wörtern (Rechnung, Vertrag, Bescheid, Brief…), ihr eigenes Datum im Format JJJJ-MM-TT, falls es erscheint (sonst null), eine Zusammenfassung von höchstens zwei Sätzen und die wichtigen Fakten zum Merken (Betrag, Datum, Fälligkeit, Garantie, Nummer…) mit der Stelle, an der sie in der Datei stehen. Erfinde nichts: Wenn eine Angabe nicht im Text steht, lass sie weg.",
-    "message": "Datei „{{name}}“:\n\n{{text}}"
+    "instructions": "Du liest eine Datei, die der Bibliothek des Workspace hinzugefügt wurde. Beschreibe sie ausschließlich anhand ihres Textes: ihre Art in ein bis zwei Wörtern (Rechnung, Vertrag, Bescheid, Brief…), ihr eigenes Datum im Format JJJJ-MM-TT, falls es erscheint (sonst null), eine Zusammenfassung von höchstens zwei Sätzen, die wichtigen Fakten zum Merken (Betrag, Datum, Fälligkeit, Garantie, Nummer…) mit der Stelle, an der sie in der Datei stehen, und die beteiligten Parteien (Aussteller einer Rechnung, Vermittler eines Mietvertrags, Arzt einer Verordnung, Kundenunternehmen eines Vertrags…) mit jeweils Name, Art (person oder company) und nützlichen Angaben (Adresse, SIREN, Telefon…). Erfinde nichts: Wenn eine Angabe nicht im Text steht, lass sie weg. Verwende eine leere Liste für parties, wenn es keine gibt.",
+    "message": "Datei „{{name}}“:\n\n{{text}}\n\nBenenne auch die im Text genannten Parteien."
   }
 }

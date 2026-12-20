@@ -227,6 +227,8 @@ function summaryOf(
     status: row.status,
     noteCount: row.note_count,
     hit,
+    people: [],
+    classifiedBy: null,
   };
 }
 
@@ -248,7 +250,7 @@ const searchQuery = `SELECT document_fts.path AS path,
    AND document_meta.path = document_fts.path
   WHERE document_fts MATCH ? AND document_fts.library_key = ?
   ORDER BY score
-  LIMIT 50`;
+  LIMIT ?`;
 
 const priorities: Record<DocumentHitPlace, number> = {
   name: 0,
@@ -282,11 +284,15 @@ function rankedSummaries(
     .map((entry) => entry.summary);
 }
 
-/** Finds files by name, noted data, notes or read text in one library only. */
+/**
+ * Finds files by name, noted data, notes or read text in one library only.
+ * A caller that filters the hits afterwards asks for more of them.
+ */
 export function searchDocuments(
   db: Database,
   target: LibraryTarget,
   query: string,
+  limit = 50,
 ): DocumentSummary[] {
   ensureDocumentTables(db);
   const terms = queryTerms(query);
@@ -297,10 +303,10 @@ export function searchDocuments(
   const orExpression = matchExpression(terms, "OR");
   const select = sqlite.prepare(searchQuery);
   let expression = andExpression;
-  let raw = select.all(andExpression, scope);
+  let raw = select.all(andExpression, scope, limit);
   if (raw.length === 0 && terms.length > 1) {
     expression = orExpression;
-    raw = select.all(orExpression, scope);
+    raw = select.all(orExpression, scope, limit);
   }
   const rows = z.array(searchRowSchema).parse(raw);
   return rankedSummaries(sqlite, scope, rows, expression, orExpression);

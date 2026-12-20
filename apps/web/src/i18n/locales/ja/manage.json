@@ -343,7 +343,9 @@
       "circleCreated": "サークル「{{name}}」を作成しました",
       "circleRenamed": "サークル「{{from}}」を「{{name}}」に改名しました",
       "questionAsked": "「{{name}}」について質問しました",
-      "questionAnswered": "「{{name}}」についての質問に回答しました"
+      "questionAnswered": "「{{name}}」についての質問に回答しました",
+      "documentClassified": "文書「{{name}}」を分類しました：{{people}}",
+      "documentPeopleSet": "文書「{{name}}」の関係者を変更しました"
     }
   }
 }

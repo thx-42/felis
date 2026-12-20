@@ -38,7 +38,9 @@
     "tabs": {
       "info": "Infos",
       "notes": "Notes · {{count}}",
-      "names": "Comment l’appeler"
+      "names": "Comment l’appeler",
+      "documents": "Documents · {{count}}",
+      "links": "Liens"
     },
     "emptyTitle": "Pas encore grand-chose",
     "emptyBody": "L’agent complétera la fiche de {{name}} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.",
@@ -63,7 +65,13 @@
     "roleLabel": "Rôle {{id}}",
     "nameValue": "Comment l’appeler",
     "namePlaceholder": "Nom à utiliser",
-    "nameSave": "Enregistrer"
+    "nameSave": "Enregistrer",
+    "documentsAll": "Tous",
+    "documentTypes": "Types de document",
+    "documentUntyped": "Document",
+    "linksTitle": "À quoi sert ce graphe",
+    "linksHint": "Les personnes, entreprises et documents liés à {{name}}. L’agent s’en sert pour savoir qui prévenir et quoi relire.",
+    "linksGraphLabel": "{{name}} et ses liens"
   },
   "dialogs": {
     "newCircleTitle": "Nouveau cercle",

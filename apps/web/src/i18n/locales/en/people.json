@@ -37,7 +37,9 @@
     "tabs": {
       "info": "Info",
       "notes": "Notes · {{count}}",
-      "names": "What to call them"
+      "names": "What to call them",
+      "documents": "Documents · {{count}}",
+      "links": "Links"
     },
     "emptyTitle": "Not much here yet",
     "emptyBody": "The agent will fill in {{name}}’s card as conversations and documents come in. You can also write it yourself.",
@@ -62,7 +64,13 @@
     "roleLabel": "Role {{id}}",
     "nameValue": "What to call them",
     "namePlaceholder": "Name to use",
-    "nameSave": "Save"
+    "nameSave": "Save",
+    "documentsAll": "All",
+    "documentTypes": "Document types",
+    "documentUntyped": "Document",
+    "linksTitle": "What this graph is for",
+    "linksHint": "The people, companies and documents linked to {{name}}. The agent uses it to know whom to alert and what to reread.",
+    "linksGraphLabel": "{{name}} and their links"
   },
   "dialogs": {
     "newCircleTitle": "New circle",

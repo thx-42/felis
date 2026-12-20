@@ -37,7 +37,9 @@
     "tabs": {
       "info": "信息",
       "notes": "笔记 · {{count}}",
-      "names": "如何称呼"
+      "names": "如何称呼",
+      "documents": "文档 · {{count}}",
+      "links": "关联"
     },
     "emptyTitle": "还没有什么内容",
     "emptyBody": "智能体会在对话和文档中逐渐补充 {{name}} 的卡片。你也可以自己填写。",
@@ -62,7 +64,13 @@
     "roleLabel": "角色 {{id}}",
     "nameValue": "如何称呼",
     "namePlaceholder": "要使用的名字",
-    "nameSave": "保存"
+    "nameSave": "保存",
+    "documentsAll": "全部",
+    "documentTypes": "文档类型",
+    "documentUntyped": "文档",
+    "linksTitle": "此图有什么用",
+    "linksHint": "与 {{name}} 关联的人员、公司和文档。智能体用它来判断该通知谁、该重读什么。",
+    "linksGraphLabel": "{{name}} 及其关联"
   },
   "dialogs": {
     "newCircleTitle": "新圈子",

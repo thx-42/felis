@@ -343,7 +343,9 @@
       "circleCreated": "created circle “{{name}}”",
       "circleRenamed": "renamed circle “{{from}}” to “{{name}}”",
       "questionAsked": "asked a question about “{{name}}”",
-      "questionAnswered": "answered a question about “{{name}}”"
+      "questionAnswered": "answered a question about “{{name}}”",
+      "documentClassified": "classified the document “{{name}}”: {{people}}",
+      "documentPeopleSet": "changed the people of document “{{name}}”"
     }
   }
 }

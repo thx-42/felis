@@ -8,10 +8,11 @@
     "documentOutsideLibrary": "The path “{{path}}” leaves the library. Use a path under “documents/”.",
     "documentNoteInvalid": "The note on file “{{path}}” is invalid. Write 1 to 4,000 characters with an author.",
     "documentReadFailed": "The file “{{path}}” could not be read. Check that it exists and that Felis has read permission.",
-    "documentWriteFailed": "The file “{{path}}” could not be saved. Check the folder's write permission and free disk space."
+    "documentWriteFailed": "The file “{{path}}” could not be saved. Check the folder's write permission and free disk space.",
+    "documentPeopleInvalid": "The person or company chosen for file “{{path}}” was not found or you cannot see it. Choose a visible card of this workspace."
   },
   "model": {
-    "instructions": "You are reading a file added to the workspace library. Describe it only from its text: its type in one or two words (invoice, contract, notice, letter…), its own date as YYYY-MM-DD if it appears (otherwise null), a summary of at most two sentences, and the important facts to keep (amount, date, due date, warranty, number…) with where they appear in the file. Do not invent anything: if a fact is not in the text, leave it out.",
-    "message": "File “{{name}}”:\n\n{{text}}"
+    "instructions": "You are reading a file added to the workspace library. Describe it only from its text: its type in one or two words (invoice, contract, notice, letter…), its own date as YYYY-MM-DD if it appears (otherwise null), a summary of at most two sentences, the important facts to keep (amount, date, due date, warranty, number…) with where they appear in the file, and the parties it involves (issuer of an invoice, agency of a lease, doctor on a prescription, client company on a contract…) with each one's name, kind (person or company) and useful data (address, SIREN, phone…). Do not invent anything: if a fact is not in the text, leave it out. Use an empty list for parties when there are none.",
+    "message": "File “{{name}}”:\n\n{{text}}\n\nAlso pick out the parties named in the text."
   }
 }

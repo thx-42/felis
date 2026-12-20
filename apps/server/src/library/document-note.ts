@@ -23,6 +23,12 @@ export type StoredDocument = {
   summary: string | null;
   data: DocumentData[];
   read: DocumentReadMethod | null;
+  /** Card ids linked to the document. */
+  people: string[];
+  /** The member who added the file, if known. */
+  addedBy: string | null;
+  /** The agent member that read and classified it. */
+  classifiedBy: string | null;
   notes: DocumentNote[];
   header: Record<string, unknown>;
 };
@@ -36,6 +42,9 @@ const headerSchema = z.object({
   summary: z.string().nullable().optional(),
   data: z.array(documentDataSchema).optional(),
   read: documentReadMethodSchema.nullable().optional(),
+  people: z.array(z.string()).optional(),
+  added_by: z.string().nullable().optional(),
+  classified_by: z.string().nullable().optional(),
 });
 
 const noteHeading = "## Note — ";
@@ -114,6 +123,9 @@ export function storedDocumentOf(
     summary: header.summary ?? null,
     data: header.data ?? [],
     read: header.read ?? null,
+    people: header.people ?? [],
+    addedBy: header.added_by ?? null,
+    classifiedBy: header.classified_by ?? null,
     notes: parseDocumentNotes(content.body),
     header: content.header,
   };

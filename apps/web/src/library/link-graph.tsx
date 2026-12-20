@@ -1,4 +1,5 @@
 import type { LibraryGraph } from "@felis/shared";
+import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { newHref, noteHref } from "./wiki-markdown.ts";
 
@@ -72,7 +73,7 @@ function placeNodes(
   neighbours.forEach((node, index) => {
     const point = neighbourPosition(index, neighbours.length);
     placed.push({
-      key: node.path ?? `missing:${index}`,
+      key: `${node.id}:${index}`,
       node,
       center: false,
       x: point.x,
@@ -84,24 +85,119 @@ function placeNodes(
   return placed;
 }
 
-function Dot({ entry }: { entry: Placed }) {
-  return (
-    <>
-      <circle
-        cx={entry.x}
-        cy={entry.y}
-        r={entry.radius}
-        className="fill-accent"
+function Shape({ entry }: { entry: Placed }) {
+  const { node, x, y, radius } = entry;
+  if (node.kind === "document") {
+    const w = entry.center ? 11 : 8;
+    const h = entry.center ? 14 : 10;
+    return (
+      <rect
+        x={x - w / 2}
+        y={y - h / 2}
+        width={w}
+        height={h}
+        rx={1.5}
+        className="fill-surface stroke-accent"
+        strokeWidth={1.3}
       />
-      <text
-        x={entry.labelX}
-        y={entry.labelY}
-        textAnchor={entry.anchor}
-        className="fill-ink text-[10px]"
-      >
-        {labelWidth(entry.node.title)}
-      </text>
+    );
+  }
+  return (
+    <circle
+      cx={x}
+      cy={y}
+      r={radius}
+      className={
+        node.kind === "person" ? "fill-surface stroke-line-2" : "fill-accent"
+      }
+      strokeWidth={node.kind === "person" ? 1.2 : undefined}
+    />
+  );
+}
+
+function NodeLabel({ entry }: { entry: Placed }) {
+  return (
+    <text
+      x={entry.labelX}
+      y={entry.labelY}
+      textAnchor={entry.anchor}
+      className="fill-ink text-[10px]"
+    >
+      {labelWidth(entry.node.title)}
+    </text>
+  );
+}
+
+function cardIdOf(node: GraphNode): string {
+  return node.id.startsWith("person:")
+    ? node.id.slice("person:".length)
+    : node.id;
+}
+
+function personHref(workspaceId: string, node: GraphNode): string {
+  return `/w/${encodeURIComponent(workspaceId)}/people?card=${encodeURIComponent(cardIdOf(node))}`;
+}
+
+function PersonNode({
+  entry,
+  workspaceId,
+  onActivate,
+}: {
+  entry: Placed;
+  workspaceId: string | undefined;
+  onActivate: (node: GraphNode) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  const node = entry.node;
+  const body = (
+    <>
+      <title>{node.title}</title>
+      <Shape entry={entry} />
+      <NodeLabel entry={entry} />
     </>
+  );
+  if (workspaceId === undefined) return <g>{body}</g>;
+  return (
+    <a
+      href={personHref(workspaceId, node)}
+      aria-label={t("notes.openPerson", { name: node.title })}
+      className="cursor-pointer"
+      onClick={(event) => {
+        event.preventDefault();
+        onActivate(node);
+      }}
+    >
+      {body}
+    </a>
+  );
+}
+
+function LeafNode({
+  entry,
+  onActivate,
+}: {
+  entry: Placed;
+  onActivate: (node: GraphNode) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  const node = entry.node;
+  return (
+    <a
+      href={node.path === null ? newHref(node.title) : noteHref(node.path)}
+      aria-label={t(
+        node.path === null ? "notes.createNote" : "notes.openNote",
+        { title: node.title },
+      )}
+      className="cursor-pointer"
+      onClick={(event) => {
+        event.preventDefault();
+        onActivate(node);
+      }}
+    >
+      <title>{node.title}</title>
+      <Shape entry={entry} />
+      <NodeLabel entry={entry} />
+    </a>
   );
 }
 
@@ -109,20 +205,32 @@ function Dot({ entry }: { entry: Placed }) {
 export function LinkGraph({
   graph,
   currentPath,
+  workspaceId,
   onOpen,
   onCreate,
 }: {
   graph: LibraryGraph;
   currentPath: string;
+  workspaceId?: string | undefined;
   onOpen: (path: string) => void;
   onCreate: (target: string) => void;
 }) {
   const { t } = useTranslation("rooms");
+  const navigate = useNavigate();
   const placed = placeNodes(graph.nodes, currentPath);
   const center = placed.find((entry) => entry.center);
   const neighbours = placed.filter((entry) => !entry.center);
   const title = center?.node.title ?? "";
   const activate = (node: GraphNode) => {
+    if (node.kind === "person") {
+      if (workspaceId === undefined) return;
+      void navigate({
+        to: "/w/$workspaceId/people",
+        params: { workspaceId },
+        search: { card: cardIdOf(node) },
+      });
+      return;
+    }
     if (node.path === null) onCreate(node.title);
     else onOpen(node.path);
   };
@@ -146,31 +254,22 @@ export function LinkGraph({
       {center === undefined ? null : (
         <g>
           <title>{center.node.title}</title>
-          <Dot entry={center} />
+          <Shape entry={center} />
+          <NodeLabel entry={center} />
         </g>
       )}
-      {neighbours.map((entry) => (
-        <a
-          key={entry.key}
-          href={
-            entry.node.path === null
-              ? newHref(entry.node.title)
-              : noteHref(entry.node.path)
-          }
-          aria-label={t(
-            entry.node.path === null ? "notes.createNote" : "notes.openNote",
-            { title: entry.node.title },
-          )}
-          className="cursor-pointer"
-          onClick={(event) => {
-            event.preventDefault();
-            activate(entry.node);
-          }}
-        >
-          <title>{entry.node.title}</title>
-          <Dot entry={entry} />
-        </a>
-      ))}
+      {neighbours.map((entry) =>
+        entry.node.kind === "person" ? (
+          <PersonNode
+            key={entry.key}
+            entry={entry}
+            workspaceId={workspaceId}
+            onActivate={activate}
+          />
+        ) : (
+          <LeafNode key={entry.key} entry={entry} onActivate={activate} />
+        ),
+      )}
     </svg>
   );
 }

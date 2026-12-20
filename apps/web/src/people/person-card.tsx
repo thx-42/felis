@@ -9,8 +9,10 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
 import { DeleteDialog, MergeDialog, RenameDialog } from "./card-dialogs.tsx";
+import { CardDocuments } from "./card-documents.tsx";
 import { CardHeader } from "./card-header.tsx";
 import { CardInfos } from "./card-infos.tsx";
+import { CardLinks } from "./card-links.tsx";
 import { CardNames } from "./card-names.tsx";
 import { CardNotes } from "./card-notes.tsx";
 import { peopleErrorText } from "./people-errors.ts";
@@ -21,7 +23,7 @@ import {
   useUpdateCard,
 } from "./people-queries.ts";
 
-type CardTab = "info" | "notes" | "names";
+type CardTab = "info" | "documents" | "notes" | "names" | "links";
 type Dialog = "merge" | "rename" | "delete";
 
 const backPath = "M15 6l-6 6 6 6";
@@ -29,17 +31,30 @@ const backPath = "M15 6l-6 6 6 6";
 function CardTabs({
   tab,
   notes,
+  documents,
   onTab,
 }: {
   tab: CardTab;
   notes: number;
+  documents: number;
   onTab: (tab: CardTab) => void;
 }) {
   const { t } = useTranslation("people");
   const entries: readonly { id: CardTab; label: string }[] = [
     { id: "info", label: t("card.tabs.info") },
+    ...(documents > 0
+      ? [
+          {
+            id: "documents" as const,
+            label: t("card.tabs.documents", { count: documents }),
+          },
+        ]
+      : []),
     { id: "notes", label: t("card.tabs.notes", { count: notes }) },
     { id: "names", label: t("card.tabs.names") },
+    ...(documents > 0
+      ? [{ id: "links" as const, label: t("card.tabs.links") }]
+      : []),
   ];
   return (
     <div
@@ -125,7 +140,33 @@ function CardDialogs({
   return null;
 }
 
-/** One card: its head, actions, and the Infos, Notes and names tabs. */
+function CardTabBody({
+  tab,
+  workspaceId,
+  card,
+  lookup,
+}: {
+  tab: CardTab;
+  workspaceId: string;
+  card: PersonCardDetail;
+  lookup: ReturnType<typeof usePeopleLookup>;
+}) {
+  if (tab === "documents") {
+    return <CardDocuments workspaceId={workspaceId} card={card} />;
+  }
+  if (tab === "links") {
+    return <CardLinks workspaceId={workspaceId} card={card} />;
+  }
+  if (tab === "notes") {
+    return <CardNotes workspaceId={workspaceId} card={card} lookup={lookup} />;
+  }
+  if (tab === "names") {
+    return <CardNames workspaceId={workspaceId} card={card} lookup={lookup} />;
+  }
+  return <CardInfos workspaceId={workspaceId} card={card} lookup={lookup} />;
+}
+
+/** One card: its head, actions, and the Infos, Documents, Notes, names and Liens tabs. */
 export function PersonCard({
   workspaceId,
   cardId,
@@ -144,6 +185,9 @@ export function PersonCard({
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const backSearch = circle ? { circle } : {};
   const card = detail.data;
+  const hasDocuments = (card?.documents.length ?? 0) > 0;
+  const activeTab =
+    !hasDocuments && (tab === "documents" || tab === "links") ? "info" : tab;
   return (
     <div className="mx-auto flex w-full max-w-[1120px] flex-col gap-5 px-4 py-6 md:px-8 md:py-10">
       <Link
@@ -180,14 +224,18 @@ export function PersonCard({
               {peopleErrorText(update.error, t)}
             </p>
           ) : null}
-          <CardTabs tab={tab} notes={card.notes.length} onTab={setTab} />
-          {tab === "info" ? (
-            <CardInfos workspaceId={workspaceId} card={card} lookup={lookup} />
-          ) : tab === "notes" ? (
-            <CardNotes workspaceId={workspaceId} card={card} lookup={lookup} />
-          ) : (
-            <CardNames workspaceId={workspaceId} card={card} lookup={lookup} />
-          )}
+          <CardTabs
+            tab={activeTab}
+            notes={card.notes.length}
+            documents={card.documents.length}
+            onTab={setTab}
+          />
+          <CardTabBody
+            tab={activeTab}
+            workspaceId={workspaceId}
+            card={card}
+            lookup={lookup}
+          />
           <CardDialogs
             workspaceId={workspaceId}
             card={card}

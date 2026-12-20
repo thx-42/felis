@@ -9,6 +9,8 @@ import {
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
+import type { Logger } from "pino";
+import type { Masker } from "../activity/record.ts";
 import { mayAnswer, maySteer } from "../agents/personal-guard.ts";
 import { checkArtifacts } from "../artifacts/artifact-mention.ts";
 import { artifactOver } from "../artifacts/chat-thread.ts";
@@ -26,6 +28,7 @@ import { markRead, threadMember, threadWriter } from "../chat/threads.ts";
 import { checkUploads } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
+import { fileSentUploads } from "../documents/file-on-arrival.ts";
 import { AppError } from "../errors.ts";
 import { waitingRun } from "../runs/decisions.ts";
 import { sendNow, workingRun } from "../runs/held.ts";
@@ -127,7 +130,34 @@ async function received(
   return postHumanMessage(db, runs, sent);
 }
 
-export function chatRoutes(db: Database, runs: RunService) {
+type Arrival = { dataDir: string; vault: Masker; logger?: Logger | undefined };
+
+/** Posts a message, then files the uploads it sends (D-301). */
+async function postAndFile(
+  db: Database,
+  runs: RunService,
+  arrival: Arrival,
+  input: PostMessage & { userId: string; threadId: string },
+): Promise<Message> {
+  const posted = await received(db, runs, input);
+  await fileSentUploads(
+    {
+      db,
+      dataDir: arrival.dataDir,
+      masker: arrival.vault,
+      logger: arrival.logger,
+    },
+    {
+      threadId: input.threadId,
+      messageId: posted.id,
+      authorMemberId: posted.authorMemberId,
+    },
+    input.mentions?.files ?? [],
+  );
+  return posted;
+}
+
+export function chatRoutes(db: Database, runs: RunService, arrival: Arrival) {
   return new Hono<SessionEnv>()
     .get("/threads/:id/messages", (context) =>
       context.json(
@@ -135,7 +165,7 @@ export function chatRoutes(db: Database, runs: RunService) {
       ),
     )
     .post("/threads/:id/messages", jsonBody(postMessageSchema), async (c) => {
-      const posted = await received(db, runs, {
+      const posted = await postAndFile(db, runs, arrival, {
         userId: c.var.userId,
         threadId: c.req.param("id"),
         ...c.req.valid("json"),
