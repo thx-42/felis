@@ -12,6 +12,7 @@ import { nameSession } from "../chat/auto-title.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { newId } from "../db/id.ts";
 import { cliSession, provider, run } from "../db/schema.ts";
+import { pricingFrom } from "../providers/pricing.ts";
 import { cliPrompt } from "../runs/cli-prompt.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import { sequenceModel } from "../runs/testing.ts";
@@ -23,6 +24,7 @@ afterEach(() => server.cleanup());
 
 async function setUp(
   read: object = { title: "Voyage au Japon", summary: "Départ le 12 avril." },
+  context = 128_000,
 ) {
   // The summary is read without a stream: the model's second argument.
   const script = sequenceModel(
@@ -30,7 +32,12 @@ async function setUp(
     read,
   );
   const modelFactory = () => script.model;
-  server = await createSignedInApp({ modelFactory });
+  server = await createSignedInApp({
+    modelFactory,
+    pricing: pricingFrom({
+      deepseek: { models: { "deepseek-chat": { limit: { context } } } },
+    }),
+  });
   const workspaceId = workspaceSchema.parse(
     await (
       await server.browser.post("/api/workspaces", {
@@ -252,3 +259,41 @@ test("a session is named by its agent after the first exchange, once", async () 
   expect(await list("?q=kyoto")).toMatchObject([{ title: "Vols pour Kyoto" }]);
   expect(sent).toEqual([{ "x-opencode-session": expect.any(String) }]);
 });
+
+test.each([
+  [100_000, 45_000, false],
+  [100_000, 45_000, true],
+  [1_000_000, 400_000, false],
+])(
+  "compacts only prior messages at the threshold for a %i token window (threshold %i, failure %s)",
+  async (context, threshold, failure) => {
+    const read = failure ? { title: "", summary: "" } : undefined;
+    const { threadId, script } = await setUp(read, context);
+    const path = `/api/threads/${threadId}/messages`;
+    async function send(contextTokens: number, bodyMd: string) {
+      server.db
+        .update(run)
+        .set({ usageJson: { inputTokens: 900_000, contextTokens } })
+        .run();
+      await server.browser.post(path, { bodyMd });
+      await server.runs.idle();
+    }
+    await send(0, "old-history".repeat(800));
+    await send(threshold - 1, "still below");
+    expect(script.guardPrompts).toHaveLength(0);
+    expect(script.prompts.at(-1)).toContain("old-history");
+    await send(threshold, "new request");
+    expect(script.guardPrompts).toHaveLength(1);
+    expect(script.guardPrompts[0]).toContain("still below");
+    expect(script.guardPrompts[0]).not.toContain("new request");
+    expect(script.prompts.at(-1)).toContain("new request");
+    if (failure) {
+      expect(script.prompts.at(-1)).toContain("old-history");
+      return;
+    }
+    expect(script.prompts.at(-1)).toContain("Départ le 12 avril.");
+    expect(script.prompts.at(-1)).not.toContain("old-history");
+    await send(threshold, "short follow-up");
+    expect(script.guardPrompts).toHaveLength(1);
+  },
+);

@@ -62,6 +62,7 @@ export async function followClaude(
   locale: Locale = defaultLocale,
 ): Promise<RunUsage> {
   let wrote = false;
+  let contextTokens: number | undefined;
   let rejected: SDKRateLimitInfo | undefined;
   let refusal: string | undefined;
   for await (const message of messages) {
@@ -88,10 +89,18 @@ export async function followClaude(
       handlers.rateLimit(message.rate_limit_info);
       if (message.rate_limit_info.status === "rejected")
         rejected = message.rate_limit_info;
-    } else if (message.type === "assistant" && message.error) {
-      refusal = message.error;
+    } else if (message.type === "assistant") {
+      if (message.error) refusal = message.error;
+      const usage = message.message?.usage;
+      if (usage)
+        contextTokens =
+          usage.input_tokens +
+          (usage.cache_read_input_tokens ?? 0) +
+          (usage.cache_creation_input_tokens ?? 0) +
+          usage.output_tokens;
     } else if (message.type === "result") {
       const usage = usageOf(message);
+      if (contextTokens !== undefined) usage.contextTokens = contextTokens;
       handlers.usage?.(usage);
       if (rejected || refusal === "rate_limit")
         throw quotaError(rejected, timeZone, locale);

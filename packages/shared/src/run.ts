@@ -14,6 +14,7 @@ export const runStatusSchema = z.enum([
 ]);
 
 export const runUsageSchema = z.object({
+  contextTokens: z.number().nonnegative().optional(),
   inputTokens: z.number().optional(),
   outputTokens: z.number().optional(),
 });

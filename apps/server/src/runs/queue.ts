@@ -1,4 +1,4 @@
-import type { ExecuteDeps } from "./execute.ts";
+import type { ExecuteDeps, Job } from "./execute.ts";
 import type { RunServiceDeps } from "./job.ts";
 import { type Line, newJob } from "./queue-drive.ts";
 import {
@@ -26,9 +26,13 @@ export function createRunQueue(deps: RunServiceDeps, execution: ExecuteDeps) {
       undefined,
     );
 
-  const respond = (threadId: string, named: string[] = []): void => {
+  const respond = (
+    threadId: string,
+    named: string[] = [],
+    posted?: Job["posted"],
+  ): void => {
     enqueue(state, threadId, named);
-    next(state, threadId);
+    next(state, threadId, posted);
   };
 
   return {

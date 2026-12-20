@@ -100,16 +100,22 @@ export function start(
   thread: string,
   agent: string,
   requester?: string | null,
+  posted?: Job["posted"],
 ): string {
   const job = newJob(state.deps.db, state.followUps, [
     thread,
     agent,
     requester,
   ]);
+  if (posted) job.posted = posted;
   return launch(state, job, undefined);
 }
 
-export function next(state: QueueState, threadId: string): void {
+export function next(
+  state: QueueState,
+  threadId: string,
+  posted?: Job["posted"],
+): void {
   if (state.active.has(threadId)) return;
   const queued = takePending(state, threadId);
   if (queued) {
@@ -124,7 +130,7 @@ export function next(state: QueueState, threadId: string): void {
     return;
   }
   const agent = takeFirst(state.deps.db, state.followUps, threadId);
-  if (agent !== undefined) start(state, threadId, agent);
+  if (agent !== undefined) start(state, threadId, agent, undefined, posted);
 }
 
 /** Continues a waiting run (with its answer); true if it now holds the thread. */

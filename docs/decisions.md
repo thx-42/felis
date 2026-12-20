@@ -3001,7 +3001,15 @@ mentions anciennes ne sont plus injectées. Les sessions CLI repartent de la syn
 du volume de chaque bloc, en gardant les petits reliquats tels quels. Les synthèses sont
 concaténées dans l’ordre sans réécrire celles déjà enregistrées. La sauvegarde est atomique.
 Les anciens résumés sans date ne remplacent jamais le contexte. Un run actif ou en attente
-bloque la compaction.
+bloque la compaction manuelle.
+
+À la prochaine demande humaine après un arrêt, avant de répondre, l’agent compacte les
+échanges antérieurs dès 45 % de la fenêtre annoncée par models.dev, avec un plafond de
+400 000 tokens (également utilisé si la fenêtre est inconnue). On mesure le dernier appel
+du même agent et modèle, sans cumuler les étapes facturées. Sans mesure, on estime un token
+pour quatre caractères, synthèses comprises. Le minimum de 8 000 caractères reste applicable.
+La demande reste intacte, le titre aussi. Cette opération consomme des tokens sur le compte
+du demandeur. En cas d’échec, la réponse utilise l’historique d’origine.
 
 Une session ouverte sans nom prend
 celui de ses premiers mots.

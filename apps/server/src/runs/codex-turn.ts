@@ -107,7 +107,11 @@ type Ended = z.infer<typeof completed>["turn"];
 /** Collects the turn's text and usage until Codex says it is over. */
 function follow(hooks: CodexHooks, link: CodexLink, threadId: string) {
   const { writer } = hooks;
-  const usage = { inputTokens: 0, outputTokens: 0 };
+  const usage: {
+    inputTokens: number;
+    outputTokens: number;
+    contextTokens?: number;
+  } = { inputTokens: 0, outputTokens: 0 };
   let lastItem: string | undefined;
   let lastError: string | undefined;
   let unlisten: () => void = () => undefined;
@@ -126,6 +130,7 @@ function follow(hooks: CodexHooks, link: CodexLink, threadId: string) {
           writer.push(part.delta);
         } else if (method === "thread/tokenUsage/updated") {
           const { last } = usageUpdate.parse(params).tokenUsage;
+          usage.contextTokens = last.inputTokens + last.outputTokens;
           usage.inputTokens += last.inputTokens;
           usage.outputTokens += last.outputTokens;
           hooks.usage?.({ ...usage });

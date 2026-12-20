@@ -4,7 +4,7 @@ import {
   sessionSummarySchema,
   summaryMinimum,
 } from "@felis/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { cliSession, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -24,22 +24,20 @@ import { threadWriter } from "./threads.ts";
 const readMax = 40_000;
 const active = new Set<string>();
 
-/**
- * Asks the conversation's agent what it came to, without any tool, and keeps
- * the answer with it. Only on request: it spends the account's tokens.
- */
+type Trigger = { runId: string; agentMemberId: string; messageId: string };
 export async function summarizeSession(
   deps: ToollessDeps,
   userId: string,
   threadId: string,
   signal: AbortSignal,
+  trigger?: Trigger,
 ): Promise<SessionSummary> {
   const { workspaceId } = threadWriter(deps.db, userId, threadId);
   if (active.has(threadId))
     throw new AppError("SUMMARY_BUSY", "chat:errors.summaryBusy");
   active.add(threadId);
   try {
-    return await generate(deps, userId, workspaceId, threadId, signal);
+    return await generate(deps, userId, workspaceId, threadId, signal, trigger);
   } finally {
     active.delete(threadId);
   }
@@ -51,12 +49,17 @@ async function generate(
   workspaceId: string,
   threadId: string,
   signal: AbortSignal,
+  trigger?: Trigger,
 ) {
   const place = threadPlace(deps.db, threadId);
-  const agentMemberId = place && roomAnswerer(deps.db, place.channel);
+  const agentMemberId =
+    trigger?.agentMemberId ?? (place && roomAnswerer(deps.db, place.channel));
   const handles = memberHandles(deps.db, workspaceId);
-  requireIdle(deps, threadId);
-  const { rows: messages, recap } = modelHistory(deps.db, threadId);
+  requireIdle(deps, threadId, trigger?.runId);
+  const { rows, recap } = modelHistory(deps.db, threadId);
+  const messages = trigger
+    ? rows.filter((row) => row.id < trigger.messageId)
+    : rows;
   const own = messages.filter((row) => row.threadId === threadId);
   if (
     newSummaryCharacters(own, place?.thread.summarizedThrough) < summaryMinimum
@@ -85,7 +88,7 @@ async function generate(
     lines,
     recap?.text,
   );
-  requireIdle(deps, threadId);
+  requireIdle(deps, threadId, trigger?.runId);
   threadWriter(deps.db, userId, threadId);
   const title = answer.title.trim().slice(0, 60) || place.thread.title;
   const summary = answer.summary;
@@ -95,7 +98,7 @@ async function generate(
         summary,
         summarizedAt: new Date(),
         summarizedThrough: own.at(-1)?.id,
-        ...(!place.thread.isMain && { title, titled: true }),
+        ...(!trigger && !place.thread.isMain && { title, titled: true }),
       })
       .where(eq(thread.id, threadId))
       .run();
@@ -109,7 +112,7 @@ function nothingToSummarize() {
   return new AppError("NOTHING_TO_SUMMARIZE", "chat:errors.nothingToSummarize");
 }
 
-function requireIdle({ db }: ToollessDeps, threadId: string) {
+function requireIdle({ db }: ToollessDeps, threadId: string, owner?: string) {
   if (
     db
       .select({ id: run.id })
@@ -117,6 +120,7 @@ function requireIdle({ db }: ToollessDeps, threadId: string) {
       .where(
         and(
           eq(run.threadId, threadId),
+          owner ? ne(run.id, owner) : undefined,
           inArray(run.status, ["running", "waiting"]),
         ),
       )
