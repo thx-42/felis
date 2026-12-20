@@ -113,7 +113,8 @@ function messageUpdate(message: Message): DiscordInboundUpdate {
     authorId: message.author.id,
     authorIsBot: message.author.bot,
     authorLabel: message.author.globalName ?? message.author.username,
-    content: message.content,
+    // Mentions read as @names, not as <@id> codes the agent cannot place.
+    content: message.cleanContent,
     mentionedUserIds: Array.from(message.mentions.users.keys()),
     createdTimestamp: message.createdTimestamp,
   };

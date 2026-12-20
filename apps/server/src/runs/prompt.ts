@@ -11,19 +11,14 @@ import { allowedIn } from "../chat/access.ts";
 import { readCard } from "../chat/card.ts";
 import { modelHistory } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
-import {
-  agent,
-  channel,
-  member,
-  thread,
-  user,
-  workspace,
-} from "../db/schema.ts";
+import { channel, thread, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { gatewayOfThread, gatewayPromptOf } from "../gateway/thread-context.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import type { JoinedImage } from "./images.ts";
+
+import { type Handles, memberHandles } from "./member-handles.ts";
 import {
   attachContext,
   compactedContext,
@@ -45,27 +40,6 @@ export function threadContext(db: Database, threadId: string) {
   const about = artifactOfThread(db, threadId);
   return { ...row, about, gateway: gatewayOfThread(db, threadId) };
 }
-
-export function memberHandles(db: Database, workspaceId: string) {
-  const rows = db
-    .select({ id: member.id, human: user.handle, bot: agent.handle })
-    .from(member)
-    .leftJoin(user, eq(user.id, member.userId))
-    .leftJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.workspaceId, workspaceId))
-    .all();
-  return new Map(
-    rows.map((row) => [
-      row.id,
-      {
-        handle: row.human ?? row.bot ?? "inconnu",
-        kind: row.human ? "humain" : "agent",
-      },
-    ]),
-  );
-}
-
-export type Handles = ReturnType<typeof memberHandles>;
 
 export function instructions(
   context: ReturnType<typeof threadContext>,

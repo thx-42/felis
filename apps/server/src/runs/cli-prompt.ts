@@ -9,9 +9,9 @@ import type { Database } from "../db/database.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { JoinedImage } from "./images.ts";
+import { memberHandles } from "./member-handles.ts";
 import {
   instructions,
-  memberHandles,
   type TranscriptLine,
   threadContext,
   transcript,

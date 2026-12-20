@@ -7,7 +7,7 @@ import { roomAnswerer } from "../chat/room-members.ts";
 import { agent, member, message, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { memberHandles } from "../runs/prompt.ts";
+import { memberHandles } from "../runs/member-handles.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import {
   busyThreads,

@@ -4,7 +4,7 @@ import { maySteer } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { message, run } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
-import { memberHandles } from "./prompt.ts";
+import { memberHandles } from "./member-handles.ts";
 
 type Row = typeof message.$inferSelect;
 
