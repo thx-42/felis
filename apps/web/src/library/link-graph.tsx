@@ -72,7 +72,7 @@ function placeNodes(
   neighbours.forEach((node, index) => {
     const point = neighbourPosition(index, neighbours.length);
     placed.push({
-      key: node.path ?? `missing:${index}`,
+      key: `${node.id}:${index}`,
       node,
       center: false,
       x: point.x,
@@ -123,6 +123,7 @@ export function LinkGraph({
   const neighbours = placed.filter((entry) => !entry.center);
   const title = center?.node.title ?? "";
   const activate = (node: GraphNode) => {
+    if (node.kind === "person") return;
     if (node.path === null) onCreate(node.title);
     else onOpen(node.path);
   };
@@ -149,28 +150,35 @@ export function LinkGraph({
           <Dot entry={center} />
         </g>
       )}
-      {neighbours.map((entry) => (
-        <a
-          key={entry.key}
-          href={
-            entry.node.path === null
-              ? newHref(entry.node.title)
-              : noteHref(entry.node.path)
-          }
-          aria-label={t(
-            entry.node.path === null ? "notes.createNote" : "notes.openNote",
-            { title: entry.node.title },
-          )}
-          className="cursor-pointer"
-          onClick={(event) => {
-            event.preventDefault();
-            activate(entry.node);
-          }}
-        >
-          <title>{entry.node.title}</title>
-          <Dot entry={entry} />
-        </a>
-      ))}
+      {neighbours.map((entry) =>
+        entry.node.kind === "person" ? (
+          <g key={entry.key}>
+            <title>{entry.node.title}</title>
+            <Dot entry={entry} />
+          </g>
+        ) : (
+          <a
+            key={entry.key}
+            href={
+              entry.node.path === null
+                ? newHref(entry.node.title)
+                : noteHref(entry.node.path)
+            }
+            aria-label={t(
+              entry.node.path === null ? "notes.createNote" : "notes.openNote",
+              { title: entry.node.title },
+            )}
+            className="cursor-pointer"
+            onClick={(event) => {
+              event.preventDefault();
+              activate(entry.node);
+            }}
+          >
+            <title>{entry.node.title}</title>
+            <Dot entry={entry} />
+          </a>
+        ),
+      )}
     </svg>
   );
 }

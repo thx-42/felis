@@ -343,7 +343,9 @@
       "circleCreated": "erstellte den Kreis „{{name}}“",
       "circleRenamed": "benannte den Kreis „{{from}}“ in „{{name}}“ um",
       "questionAsked": "stellte eine Frage zu „{{name}}“",
-      "questionAnswered": "beantwortete eine Frage zu „{{name}}“"
+      "questionAnswered": "beantwortete eine Frage zu „{{name}}“",
+      "documentClassified": "hat das Dokument „{{name}}“ eingeordnet: {{people}}",
+      "documentPeopleSet": "hat die Personen des Dokuments „{{name}}“ geändert"
     }
   }
 }

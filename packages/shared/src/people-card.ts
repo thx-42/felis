@@ -61,11 +61,21 @@ export const personCardSummarySchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
+/** A workspace library document linked to a card. */
+export const personCardDocumentSchema = z.object({
+  path: z.string(),
+  name: z.string(),
+  type: z.string().nullable(),
+  date: z.string(),
+});
+export type PersonCardDocument = z.infer<typeof personCardDocumentSchema>;
+
 export const personCardDetailSchema = personCardSummarySchema.extend({
   facts: z.array(personCardFactSchema),
   notes: z.array(personCardNoteSchema),
   names: z.array(personCardNameSchema),
   aliases: z.array(personCardAliasSchema),
+  documents: z.array(personCardDocumentSchema),
 });
 
 export const personCardListSchema = z.object({

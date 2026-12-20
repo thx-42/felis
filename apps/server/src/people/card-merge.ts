@@ -9,6 +9,7 @@ import {
   personQuestion,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { replaceCardInDocuments } from "../library/document-people.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import { requirePeopleAdmin } from "./card-policy.ts";
 import { recipientsFor } from "./card-questions.ts";
@@ -96,7 +97,7 @@ function moveAliases(
 }
 
 /** The one non-admin who reads a card: its member, else its owner. */
-function readerOf(row: CardRow): string | null {
+export function readerOf(row: CardRow): string | null {
   return row.kind === "member" ? row.memberId : row.ownerMemberId;
 }
 
@@ -141,11 +142,11 @@ function reaskQuestions(db: Database, into: CardRow): void {
  * old name stays as a confirmed alias, and `from` is deleted. Two members'
  * cards are never merged.
  */
-export function mergeCards(
+export async function mergeCards(
   actor: CardActor,
   from: CardRow,
   intoId: string,
-): CardRow {
+): Promise<CardRow> {
   requirePeopleAdmin(actor.db, actor.workspaceId, actor.memberId);
   const { db, workspaceId } = actor;
   const into = cardInWorkspace(db, workspaceId, intoId);
@@ -156,7 +157,7 @@ export function mergeCards(
     throw new AppError("INVALID_REQUEST", "api:errors.cardMergeMembers");
   }
   assertSameReaders(from, into);
-  return db.transaction(() => {
+  const updated = db.transaction(() => {
     moveNotes(db, from.id, into.id);
     moveNames(db, from.id, into.id);
     moveAliases(db, from.id, into.id, from.name);
@@ -168,15 +169,24 @@ export function mergeCards(
         .where(eq(card.id, into.id))
         .run();
     }
-    const updated = cardInWorkspace(db, workspaceId, into.id);
-    reaskQuestions(db, updated);
+    const merged = cardInWorkspace(db, workspaceId, into.id);
+    reaskQuestions(db, merged);
     logCardChange(actor, {
-      objectId: updated.id,
+      objectId: merged.id,
       summaryKey: "cardMerged",
-      summaryParams: { from: from.name, name: updated.name },
+      summaryParams: { from: from.name, name: merged.name },
       before: { from: toSummary(from), into: toSummary(into) },
-      after: toSummary(updated),
+      after: toSummary(merged),
     });
-    return updated;
+    return merged;
   });
+  if (actor.dataDir !== undefined) {
+    await replaceCardInDocuments(
+      { db, dataDir: actor.dataDir },
+      workspaceId,
+      from.id,
+      into.id,
+    );
+  }
+  return updated;
 }

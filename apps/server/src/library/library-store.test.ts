@@ -204,10 +204,10 @@ test("builds a graph with targets, missing targets and backlinks", async () => {
   const graph = await noteGraph(dataDir, workspaceId, "A");
   expect(graph.nodes).toEqual(
     expect.arrayContaining([
-      { path: "A", title: "A" },
-      { path: "B", title: "B" },
-      { path: null, title: "Absente" },
-      { path: "C", title: "C" },
+      { id: "A", path: "A", title: "A", kind: "note" },
+      { id: "B", path: "B", title: "B", kind: "note" },
+      { id: "Absente", path: null, title: "Absente", kind: "note" },
+      { id: "C", path: "C", title: "C", kind: "note" },
     ]),
   );
   expect(graph.edges).toEqual(

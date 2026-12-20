@@ -32,6 +32,8 @@ const summary: DocumentSummary = {
   date: "2026-03-02",
   status: "read",
   noteCount: 0,
+  people: [],
+  classifiedBy: null,
 };
 
 const detail: DocumentDetail = {

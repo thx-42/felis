@@ -168,14 +168,14 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", goalRoutes(deps));
 
 /** Where each agent stands, its teams, everyone's roles and what agents did (D-131, D-244, D-295). */
-const peopleRoutes = ({ db, runs, vault }: ApiDeps) =>
+const peopleRoutes = ({ db, runs, vault, dataDir }: ApiDeps) =>
   new Hono<SessionEnv>()
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs))
     .route("/", activityRoutes(db, vault))
     .route("/", peopleMemberRoutes(db))
-    .route("/", peopleCardRoutes(db, vault));
+    .route("/", peopleCardRoutes(db, vault, dataDir));
 
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
@@ -222,7 +222,7 @@ function libraryRoutesOf(deps: ApiDeps & { logger?: Logger | undefined }) {
   });
   return new Hono<SessionEnv>()
     .route("/", libraryRoutes(deps.db, deps.dataDir))
-    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir));
+    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir, deps.vault));
 }
 
 /** Everything under /api that needs a signed-in user. */

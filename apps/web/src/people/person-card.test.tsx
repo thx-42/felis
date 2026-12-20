@@ -58,6 +58,7 @@ const memberDetail: PersonCardDetail = {
   notes: [],
   names: [],
   aliases: [],
+  documents: [],
 };
 
 const entityDetail: PersonCardDetail = {
@@ -74,6 +75,7 @@ const entityDetail: PersonCardDetail = {
   notes: [],
   names: [],
   aliases: [],
+  documents: [],
 };
 
 const summaries = [memberDetail, entityDetail].map((card) => ({

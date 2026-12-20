@@ -8,10 +8,11 @@
     "documentOutsideLibrary": "Le chemin « {{path}} » sort de la bibliothèque. Utilise un chemin sous « documents/ ».",
     "documentNoteInvalid": "La note du fichier « {{path}} » est invalide. Écris de 1 à 4 000 caractères avec un auteur.",
     "documentReadFailed": "Impossible de lire le fichier « {{path}} ». Vérifie qu’il existe et que Felis a les droits de lecture.",
-    "documentWriteFailed": "Impossible d’enregistrer le fichier « {{path}} ». Vérifie les droits d’écriture du dossier et l’espace disque disponible."
+    "documentWriteFailed": "Impossible d’enregistrer le fichier « {{path}} ». Vérifie les droits d’écriture du dossier et l’espace disque disponible.",
+    "documentPeopleInvalid": "La personne ou l’entreprise choisie pour le fichier « {{path}} » est introuvable ou tu ne peux pas la voir. Choisis une fiche visible de ce workspace."
   },
   "model": {
-    "instructions": "Tu lis un fichier ajouté à la bibliothèque du workspace. Décris-le uniquement à partir de son texte : son type en un ou deux mots (facture, contrat, avis, courrier…), sa date propre au format AAAA-MM-JJ si elle apparaît (sinon null), un résumé de deux phrases au plus, et les données importantes à retenir (montant, date, échéance, garantie, numéro…) avec l’endroit où elles se trouvent dans le fichier. N’invente rien : si une information n’est pas dans le texte, ne l’ajoute pas.",
-    "message": "Fichier « {{name}} » :\n\n{{text}}"
+    "instructions": "Tu lis un fichier ajouté à la bibliothèque du workspace. Décris-le uniquement à partir de son texte : son type en un ou deux mots (facture, contrat, avis, courrier…), sa date propre au format AAAA-MM-JJ si elle apparaît (sinon null), un résumé de deux phrases au plus, les données importantes à retenir (montant, date, échéance, garantie, numéro…) avec l’endroit où elles se trouvent dans le fichier, et les parties qu’il met en cause (émetteur d’une facture, agence d’un bail, médecin d’une ordonnance, entreprise cliente d’un contrat…) avec pour chacune son nom, son genre (person ou company) et ses données utiles (adresse, SIREN, téléphone…). N’invente rien : si une information n’est pas dans le texte, ne l’ajoute pas. Mets une liste vide pour parties s’il n’y en a pas.",
+    "message": "Fichier « {{name}} » :\n\n{{text}}\n\nRelève aussi les parties nommées dans le texte."
   }
 }

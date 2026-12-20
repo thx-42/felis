@@ -227,6 +227,8 @@ function summaryOf(
     status: row.status,
     noteCount: row.note_count,
     hit,
+    people: [],
+    classifiedBy: null,
   };
 }
 

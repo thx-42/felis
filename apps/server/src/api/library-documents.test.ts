@@ -27,12 +27,17 @@ import {
 } from "./testing-documents.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
-
+const noteReading: Reading = {
+  type: "Note",
+  date: null,
+  summary: "Un fichier texte.",
+  data: [],
+  parties: [],
+};
 afterEach(async () => {
   await idle();
   await server.cleanup();
 });
-
 afterAll(async () => {
   await closeOcr();
 });
@@ -53,13 +58,13 @@ async function setUp(reply: Reading) {
     },
   };
 }
-
 test("a PDF is read, summed up by the agent and found by page 2", async () => {
   const reply: Reading = {
     type: "Contrat",
     date: "2026-03-02",
     summary: "Un contrat de garantie pour la chaudière.",
     data: [{ key: "Garantie", value: "Deux ans", where: "p. 2" }],
+    parties: [],
   };
   const { base, upload: send } = await setUp(reply);
   const bytes = await readFile(join(fixtures, "two-pages.pdf"));
@@ -108,13 +113,13 @@ test("a PDF is read, summed up by the agent and found by page 2", async () => {
   expect(rawResponse.headers.get("content-disposition")).toContain("inline");
   expect(await rawResponse.text()).toContain("guarantee piece 2");
 });
-
 test("an image is read by OCR and found by its text and a note", async () => {
   const reply: Reading = {
     type: "Reçu",
     date: "2026-03-03",
     summary: "Un ticket de caisse.",
     data: [],
+    parties: [],
   };
   const { base, upload: send } = await setUp(reply);
   const bytes = await readFile(join(fixtures, "receipt.png"));
@@ -162,13 +167,13 @@ test("an image is read by OCR and found by its text and a note", async () => {
     hit: { where: "notes" },
   });
 }, 30_000);
-
 test("an agent searches files, reads one and adds a signed note in the log", async () => {
   const reply: Reading = {
     type: "Contrat",
     date: "2026-03-02",
     summary: "Un contrat de garantie pour la chaudière.",
     data: [{ key: "Garantie", value: "Deux ans", where: "p. 2" }],
+    parties: [],
   };
   const { agentId, base, setModel, upload: send } = await setUp(reply);
   const bytes = await readFile(join(fixtures, "two-pages.pdf"));
@@ -231,20 +236,8 @@ test("an agent searches files, reads one and adds a signed note in the log", asy
     .all();
   expect(logged.some((entry) => entry.summaryKey === "noteWritten")).toBe(true);
 });
-
-test("a file of another workspace is never found and escaping paths are refused", async () => {
-  const reply: Reading = {
-    type: "Note",
-    date: null,
-    summary: "Un fichier texte.",
-    data: [],
-  };
-  const { base, ws, upload: send } = await setUp(reply);
-  await send(
-    "secret.txt",
-    "text/plain",
-    new TextEncoder().encode("mot unique zébulon secret"),
-  );
+test("a page sent as a file never runs in felis' origin", async () => {
+  const { base, upload: send } = await setUp(noteReading);
   const page = documentDetailSchema.parse(
     await (
       await send(
@@ -255,12 +248,20 @@ test("a file of another workspace is never found and escaping paths are refused"
     ).json(),
   );
   await idle();
-  // A page sent as a file never runs in felis' origin.
   const raw = await server.browser.get(
     `${base}/documents/file?${pathQuery(page.path)}`,
   );
   expect(raw.headers.get("content-type")).toBe("text/plain; charset=utf-8");
   expect(raw.headers.get("content-security-policy")).toContain("sandbox");
+});
+test("a file of another workspace is never found and escaping paths are refused", async () => {
+  const { base, ws, upload: send } = await setUp(noteReading);
+  await send(
+    "secret.txt",
+    "text/plain",
+    new TextEncoder().encode("mot unique zébulon secret"),
+  );
+  await idle();
   const otherId = workspaceSchema.parse(
     await (
       await server.browser.post("/api/workspaces", {

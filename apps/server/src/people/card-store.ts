@@ -11,6 +11,7 @@ import { card, circle, member, user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { removeCardFromDocuments } from "../library/document-people.ts";
 import { type CardViewer, isPeopleAdmin, maySeeCard } from "./card-access.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import { requirePeopleAdmin } from "./card-policy.ts";
@@ -273,7 +274,10 @@ export function updateCard(
 }
 
 /** Only an entity goes; a member's card follows its member. */
-export function deleteEntity(actor: CardActor, row: CardRow): void {
+export async function deleteEntity(
+  actor: CardActor,
+  row: CardRow,
+): Promise<void> {
   requirePeopleAdmin(actor.db, actor.workspaceId, actor.memberId);
   if (row.kind === "member" || row.memberId !== null) {
     throw new AppError("FORBIDDEN", "api:errors.cardMemberNotDeletable");
@@ -285,4 +289,11 @@ export function deleteEntity(actor: CardActor, row: CardRow): void {
     summaryParams: { name: row.name },
     before: { name: row.name, kind: row.kind },
   });
+  if (actor.dataDir !== undefined) {
+    await removeCardFromDocuments(
+      { db: actor.db, dataDir: actor.dataDir },
+      actor.workspaceId,
+      row.id,
+    );
+  }
 }

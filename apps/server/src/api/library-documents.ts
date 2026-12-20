@@ -1,22 +1,18 @@
 import {
   addDocumentNoteSchema,
+  type DocumentSummary,
   documentDetailSchema,
   documentListSchema,
+  setDocumentPeopleSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
-import { bodyLimit } from "hono/body-limit";
-import { mediaTypeOf } from "../chat/uploads.ts";
+import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { translate } from "../i18n/i18n.ts";
-import { requestLocale } from "../i18n/request-locale.ts";
-import {
-  MAX_DOCUMENT_BYTES,
-  MAX_DOCUMENT_MB,
-} from "../library/document-errors.ts";
 import { documentPathSchema } from "../library/document-files.ts";
+import { setDocumentPeople } from "../library/document-people.ts";
 import {
   addDocument,
   listDocuments,
@@ -25,45 +21,50 @@ import {
   readDocumentFile,
   searchDocuments,
 } from "../library/document-store.ts";
+import { enrichDocumentSummaries } from "../library/document-summaries.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
+import { type CardViewer, viewerOf } from "../people/card-access.ts";
+import {
+  documentHeaders,
+  sharedFile,
+  uploadLimit,
+} from "./library-document-files.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
 type LibraryContext = Context<SessionEnv>;
-type ResolveTarget = (context: LibraryContext) => LibraryTarget;
+type LibraryAccess = {
+  target: LibraryTarget;
+  workspaceId: string;
+  memberId: string;
+  viewer: CardViewer;
+};
+type ResolveAccess = (context: LibraryContext) => LibraryAccess;
 
-const uploadLimit = bodyLimit({
-  maxSize: MAX_DOCUMENT_BYTES + 1024 * 1024,
-  onError: (context) =>
-    context.json(
-      {
-        code: "DOCUMENT_TOO_LARGE",
-        message: translate(
-          requestLocale(context),
-          "library:errors.documentTooLarge",
-          {
-            limit: MAX_DOCUMENT_MB,
-          },
-        ),
-      },
-      413,
-    ),
-});
-
-function workspaceTarget(db: Database): ResolveTarget {
+function workspaceTarget(db: Database): ResolveAccess {
   return (context) => {
     const workspaceId = context.req.param("ws") ?? "";
-    requireMember(db, context.var.userId, workspaceId);
-    return workspaceId;
+    const member = requireMember(db, context.var.userId, workspaceId);
+    return {
+      target: workspaceId,
+      workspaceId,
+      memberId: member.id,
+      viewer: viewerOf(db, workspaceId, member.id),
+    };
   };
 }
 
-function personalAgentTarget(db: Database): ResolveTarget {
+function personalAgentTarget(db: Database): ResolveAccess {
   return (context) => {
     const agentId = context.req.param("id") ?? "";
     const home = personalHome(db, context.var.userId, agentId);
-    return { kind: "agent", id: home.agentId };
+    return {
+      target: { kind: "agent", id: home.agentId },
+      workspaceId: home.homeWorkspaceId,
+      memberId: home.ownerMemberId,
+      viewer: viewerOf(db, home.homeWorkspaceId, home.ownerMemberId),
+    };
   };
 }
 
@@ -79,97 +80,104 @@ const handleOf = (db: Database, userId: string) =>
   db.select({ handle: user.handle }).from(user).where(eq(user.id, userId)).get()
     ?.handle ?? "human";
 
-async function sharedFile(
-  context: LibraryContext,
-): Promise<{ name: string; mediaType: string; bytes: Uint8Array }> {
-  let form: FormData;
-  try {
-    form = await context.req.formData();
-  } catch (cause) {
-    throw new AppError("INVALID_REQUEST", "api:errors.documentMissingFile", {
-      cause,
-    });
-  }
-  const entry = form.get("file");
-  if (entry === null || typeof entry === "string") {
-    throw new AppError("INVALID_REQUEST", "api:errors.documentMissingFile");
-  }
-  const bytes = new Uint8Array(await entry.arrayBuffer());
-  const mediaType = await mediaTypeOf(bytes, entry.type);
-  return { name: entry.name.trim() || "document", mediaType, bytes };
-}
-
-/** Shown in the page: pictures, PDF and plain text; anything else is downloaded. */
-const shownInline = new Set([
-  "image/png",
-  "image/jpeg",
-  "image/gif",
-  "image/webp",
-  "application/pdf",
-]);
-
-function documentHeaders(
-  mediaType: string,
-  name: string,
-): Record<string, string> {
-  // Text is never served as what it claims (HTML would run in felis' origin).
-  const text = mediaType.startsWith("text/") || mediaType.endsWith("json");
-  const type = text ? "text/plain; charset=utf-8" : mediaType;
-  const kind = text || shownInline.has(mediaType) ? "inline" : "attachment";
-  return {
-    "content-type": type,
-    "content-disposition": `${kind}; filename*=UTF-8''${encodeURIComponent(name)}`,
-    "x-content-type-options": "nosniff",
-    // The browser's PDF viewer does not open in a sandbox; nothing else needs more.
-    ...(mediaType !== "application/pdf" && {
-      "content-security-policy": "sandbox; default-src 'none'",
-    }),
-    // A file one may no longer see must not stay in the browser's cache.
-    "cache-control": "private, no-store",
-  };
-}
-
-/** The Files tab of a workspace library and a personal agent's library (D-290). */
-function mountDocuments(
+/** Lists, searches, reads a file and serves its raw bytes. */
+function mountDocumentReads(
   db: Database,
   dataDir: string,
   prefix: string,
-  resolve: ResolveTarget,
+  resolve: ResolveAccess,
 ) {
   return new Hono<SessionEnv>()
     .get(`${prefix}/documents`, async (context) => {
-      const target = resolve(context);
+      const access = resolve(context);
       const query = (context.req.query("q") ?? "").slice(0, 200).trim();
-      const documents =
-        query === ""
-          ? await listDocuments({ db, dataDir }, target)
-          : searchDocuments(db, target, query);
+      let documents: DocumentSummary[];
+      if (query === "") {
+        documents = await listDocuments({ db, dataDir }, access.target, {
+          viewer: access.viewer,
+        });
+      } else {
+        const hits = searchDocuments(db, access.target, query);
+        documents = await enrichDocumentSummaries(
+          { db, dataDir },
+          access.target,
+          hits,
+          { viewer: access.viewer },
+        );
+      }
       return context.json(documentListSchema.parse({ documents }));
     })
     .get(`${prefix}/documents/one`, async (context) => {
-      const target = resolve(context);
-      const doc = await readDocument({ db, dataDir }, target, pathOf(context));
+      const access = resolve(context);
+      const doc = await readDocument(
+        { db, dataDir },
+        access.target,
+        pathOf(context),
+        { viewer: access.viewer },
+      );
       return context.json(documentDetailSchema.parse(doc));
     })
     .get(`${prefix}/documents/file`, async (context) => {
-      const target = resolve(context);
+      const access = resolve(context);
       const file = await readDocumentFile(
         { db, dataDir },
-        target,
+        access.target,
         pathOf(context),
       );
       return new Response(new Uint8Array(file.bytes), {
         headers: documentHeaders(file.mediaType, file.name),
       });
-    })
+    });
+}
+
+/** A human fixes the people of a document by hand. */
+function mountDocumentPeople(
+  db: Database,
+  dataDir: string,
+  prefix: string,
+  resolve: ResolveAccess,
+  masker: Masker,
+) {
+  return new Hono<SessionEnv>().put(
+    `${prefix}/documents/people`,
+    jsonBody(setDocumentPeopleSchema),
+    async (context) => {
+      const access = resolve(context);
+      const body = context.req.valid("json");
+      await setDocumentPeople(
+        { db, dataDir },
+        access.target,
+        { path: body.path, people: body.people },
+        { viewer: access.viewer, memberId: access.memberId, masker },
+      );
+      const doc = await readDocument(
+        { db, dataDir },
+        access.target,
+        body.path,
+        { viewer: access.viewer },
+      );
+      return context.json(documentDetailSchema.parse(doc));
+    },
+  );
+}
+
+/** Uploads a file and adds a signed note to one. */
+function mountDocumentWrites(
+  db: Database,
+  dataDir: string,
+  prefix: string,
+  resolve: ResolveAccess,
+) {
+  return new Hono<SessionEnv>()
     .post(`${prefix}/documents`, uploadLimit, async (context) => {
-      const target = resolve(context);
+      const access = resolve(context);
       const file = await sharedFile(context);
-      const doc = await addDocument({ db, dataDir }, target, {
+      const doc = await addDocument({ db, dataDir }, access.target, {
         name: file.name,
         mediaType: file.mediaType,
         bytes: file.bytes,
         source: "upload",
+        addedBy: access.memberId,
       });
       return context.json(documentDetailSchema.parse(doc), 201);
     })
@@ -177,22 +185,42 @@ function mountDocuments(
       `${prefix}/documents/notes`,
       jsonBody(addDocumentNoteSchema),
       async (context) => {
-        const target = resolve(context);
+        const access = resolve(context);
         const doc = await noteDocument(
           { db, dataDir },
-          target,
+          access.target,
           pathOf(context),
           {
             body: context.req.valid("json").body,
             by: handleOf(db, context.var.userId),
           },
+          { viewer: access.viewer },
         );
         return context.json(documentDetailSchema.parse(doc));
       },
     );
 }
 
-export function libraryDocumentRoutes(db: Database, dataDir: string) {
+/** The Files tab of a workspace library and a personal agent's library (D-290). */
+function mountDocuments(
+  db: Database,
+  dataDir: string,
+  prefix: string,
+  resolve: ResolveAccess,
+  masker: Masker,
+) {
+  const route = new Hono<SessionEnv>()
+    .route("/", mountDocumentReads(db, dataDir, prefix, resolve))
+    .route("/", mountDocumentPeople(db, dataDir, prefix, resolve, masker))
+    .route("/", mountDocumentWrites(db, dataDir, prefix, resolve));
+  return route;
+}
+
+export function libraryDocumentRoutes(
+  db: Database,
+  dataDir: string,
+  masker: Masker,
+) {
   return new Hono<SessionEnv>()
     .route(
       "/",
@@ -201,6 +229,7 @@ export function libraryDocumentRoutes(db: Database, dataDir: string) {
         dataDir,
         "/workspaces/:ws/library",
         workspaceTarget(db),
+        masker,
       ),
     )
     .route(
@@ -210,6 +239,7 @@ export function libraryDocumentRoutes(db: Database, dataDir: string) {
         dataDir,
         "/agents/:id/library",
         personalAgentTarget(db),
+        masker,
       ),
     );
 }

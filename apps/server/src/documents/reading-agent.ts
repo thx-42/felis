@@ -73,9 +73,12 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
     });
     const parsed = documentReadingSchema.parse(raw);
     return {
-      ...parsed,
-      type: parsed.type.trim(),
-      summary: parsed.summary.trim(),
+      reading: {
+        ...parsed,
+        type: parsed.type.trim(),
+        summary: parsed.summary.trim(),
+      },
+      readerMemberId: seat.memberId,
     };
   };
 }
@@ -88,7 +91,7 @@ export function startDocumentReading(
   },
 ): void {
   ensureDocumentTables(deps.db);
-  configureReading(deps.db, createReadingAgent(deps), deps.logger);
+  configureReading(deps.db, createReadingAgent(deps), deps.logger, deps.vault);
   void resumePendingReadings({ db: deps.db, dataDir: deps.dataDir }).catch(
     (error: unknown) => {
       deps.logger?.error({ err: error }, "document reading resume failed");

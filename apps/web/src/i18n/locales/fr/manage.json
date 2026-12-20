@@ -343,7 +343,9 @@
       "circleCreated": "a créé le cercle « {{name}} »",
       "circleRenamed": "a renommé le cercle « {{from}} » en « {{name}} »",
       "questionAsked": "a posé une question sur « {{name}} »",
-      "questionAnswered": "a répondu à une question sur « {{name}} »"
+      "questionAnswered": "a répondu à une question sur « {{name}} »",
+      "documentClassified": "a classé le document « {{name}} » : {{people}}",
+      "documentPeopleSet": "a modifié les personnes du document « {{name}} »"
     }
   }
 }

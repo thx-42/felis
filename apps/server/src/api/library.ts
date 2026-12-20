@@ -11,6 +11,8 @@ import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { documentGraph } from "../library/document-graph.ts";
+import { workspaceOfLibrary } from "../library/document-people.ts";
 import { searchNotes } from "../library/library-index.ts";
 import {
   listNotes,
@@ -22,6 +24,7 @@ import type { LibraryTarget } from "../library/note-file.ts";
 import { renameNote } from "../library/note-rename.ts";
 import { trashNote } from "../library/trash.ts";
 import { personalHome } from "../memory/personal-memory.ts";
+import { viewerOf } from "../people/card-access.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -96,10 +99,22 @@ function readRoutes(
     })
     .get(`${prefix}/graph`, async (context) => {
       const target = resolve(context);
+      const path = pathOf(context);
+      if (path.startsWith("documents/")) {
+        const workspaceId = workspaceOfLibrary(db, target);
+        const memberId =
+          typeof target === "object" && target.kind === "agent"
+            ? personalHome(db, context.var.userId, target.id).ownerMemberId
+            : requireMember(db, context.var.userId, workspaceId).id;
+        const viewer = viewerOf(db, workspaceId, memberId);
+        return context.json(
+          libraryGraphSchema.parse(
+            await documentGraph({ db, dataDir }, target, path, viewer),
+          ),
+        );
+      }
       return context.json(
-        libraryGraphSchema.parse(
-          await noteGraph(dataDir, target, pathOf(context)),
-        ),
+        libraryGraphSchema.parse(await noteGraph(dataDir, target, path)),
       );
     });
 }

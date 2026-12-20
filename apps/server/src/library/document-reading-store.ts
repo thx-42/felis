@@ -1,7 +1,13 @@
-import type { DocumentData, DocumentReadMethod } from "@felis/shared";
+import type {
+  DocumentData,
+  DocumentParty,
+  DocumentReadMethod,
+} from "@felis/shared";
 import { and, eq } from "drizzle-orm";
+import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
+import { linkDocumentParties } from "../documents/link-parties.ts";
 import { AppError } from "../errors.ts";
 import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
@@ -31,6 +37,9 @@ export type AppliedReading = {
   date: string | null;
   summary: string;
   data: DocumentData[];
+  parties: DocumentParty[];
+  readerMemberId: string;
+  masker: Masker;
 };
 
 /**
@@ -156,12 +165,23 @@ export function applyDocumentReading(
     ensureDocumentTables(deps.db);
     const content = await readNoteContent(deps.dataDir, target, path);
     const stored = storedDocumentOf(path, content);
+    const linked = linkDocumentParties({
+      db: deps.db,
+      target,
+      path,
+      document: stored,
+      parties: reading.parties,
+      readerMemberId: reading.readerMemberId,
+      masker: reading.masker,
+    });
     const header: Record<string, unknown> = {
       ...content.header,
       type: reading.type,
       date: reading.date ?? content.header.date,
       summary: reading.summary,
       data: reading.data,
+      people: linked.people,
+      classified_by: reading.readerMemberId,
     };
     await writeNoteContent(
       libraryRoot(deps.dataDir, target),

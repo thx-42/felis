@@ -1,0 +1,117 @@
+import { documentDetailSchema, personCardListSchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
+import { newId } from "../db/id.ts";
+import { member, user } from "../db/schema.ts";
+import { workspaceWithMoka } from "../proactive/testing.ts";
+import type { PeopleBrowser, PeopleServer } from "./people-testing.ts";
+import { createSignedInApp } from "./testing.ts";
+import {
+  pathQuery,
+  type Reading,
+  readingModel,
+  upload,
+} from "./testing-documents.ts";
+
+export type ReaderScene = {
+  server: PeopleServer;
+  ws: string;
+  agentId: string;
+  humanId: string;
+  leaBrowser: PeopleBrowser;
+  leaMemberId: string;
+  base: string;
+  cardsBase: string;
+  setReply: (reply: Reading) => void;
+  upload: (
+    browser: PeopleBrowser,
+    name: string,
+    text: string,
+  ) => Promise<Response>;
+};
+
+export function party(
+  name: string,
+  kind: "person" | "company",
+  data: { key: string; value: string; where: string }[] = [],
+) {
+  return { name, kind, data };
+}
+
+export function invoice(
+  parties: Reading["parties"],
+  date = "2026-11-03",
+): Reading {
+  return {
+    type: "Facture",
+    date,
+    summary: "Une facture fournisseur.",
+    data: [],
+    parties,
+  };
+}
+
+export async function readerScene(): Promise<ReaderScene> {
+  let current = readingModel(invoice([]));
+  const server = await createSignedInApp({ modelFactory: () => current });
+  const { ws, agentId, humanId } = await workspaceWithMoka(server);
+  const leaBrowser = await server.signInSecondAccount("lea", "Léa");
+  const leaAccount = server.db
+    .select()
+    .from(user)
+    .where(eq(user.handle, "lea"))
+    .get();
+  if (!leaAccount) throw new Error("missing account");
+  const leaMemberId = newId();
+  server.db
+    .insert(member)
+    .values({
+      id: leaMemberId,
+      workspaceId: ws,
+      userId: leaAccount.id,
+      role: "member",
+      joinedAt: new Date(),
+    })
+    .run();
+  const base = `/api/workspaces/${ws}/library`;
+  const cardsBase = `/api/workspaces/${ws}/people-cards`;
+  return {
+    server,
+    ws,
+    agentId,
+    humanId,
+    leaBrowser,
+    leaMemberId,
+    base,
+    cardsBase,
+    setReply(reply) {
+      current = readingModel(reply);
+    },
+    upload(browser, name, text) {
+      return upload(
+        browser,
+        base,
+        name,
+        "text/plain",
+        new TextEncoder().encode(text),
+      );
+    },
+  };
+}
+
+export async function docDetail(
+  server: PeopleServer,
+  base: string,
+  path: string,
+) {
+  return documentDetailSchema.parse(
+    await (
+      await server.browser.get(`${base}/documents/one?${pathQuery(path)}`)
+    ).json(),
+  );
+}
+
+export async function allCards(server: PeopleServer, base: string) {
+  return personCardListSchema.parse(
+    await (await server.browser.get(base)).json(),
+  ).cards;
+}

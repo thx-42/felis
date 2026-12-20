@@ -2,6 +2,7 @@ import {
   type Circle,
   circleSchema,
   type PersonCardDetail,
+  type PersonCardDocument,
   type PersonCardFact,
   type PersonCardSummary,
   type PersonQuestion,
@@ -24,6 +25,7 @@ import {
   type personQuestion,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { documentsOfCard } from "../library/document-people.ts";
 import { type CardViewer, maySeeCard } from "./card-access.ts";
 
 export type CardRow = typeof card.$inferSelect;
@@ -90,7 +92,11 @@ export function toQuestion(row: QuestionRow): PersonQuestion {
 }
 
 /** The whole card: its facts, notes, names by audience and other names. */
-export function cardDetail(db: Database, row: CardRow): PersonCardDetail {
+export function cardDetail(
+  db: Database,
+  row: CardRow,
+  documents: PersonCardDocument[] = [],
+): PersonCardDetail {
   const facts = db
     .select()
     .from(cardFact)
@@ -127,7 +133,17 @@ export function cardDetail(db: Database, row: CardRow): PersonCardDetail {
       name: one.name,
       confirmed: one.confirmed,
     })),
+    documents,
   });
+}
+
+/** The card with the workspace library documents linked to it. */
+export async function cardDetailWithDocuments(
+  deps: { db: Database; dataDir: string },
+  row: CardRow,
+): Promise<PersonCardDetail> {
+  const documents = await documentsOfCard(deps, row.workspaceId, row.id);
+  return cardDetail(deps.db, row, documents);
 }
 
 export function cardInWorkspace(

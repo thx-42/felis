@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { personCardKindSchema } from "./people-card.ts";
 
 /**
  * The files of a library: read once (PDF text, OCR, docx), summed up by the
@@ -34,6 +35,22 @@ export const documentNoteSchema = z.object({
 });
 export type DocumentNote = z.infer<typeof documentNoteSchema>;
 
+/** A party the reading agent picked out of a file (issuer, agency, doctor…). */
+export const documentPartySchema = z.object({
+  name: z.string().min(1).max(200),
+  kind: z.enum(["person", "company"]),
+  data: z.array(documentDataSchema).max(10),
+});
+export type DocumentParty = z.infer<typeof documentPartySchema>;
+
+/** A card linked to a document, as the human reader may see it. */
+export const documentPersonSchema = z.object({
+  cardId: z.string(),
+  name: z.string(),
+  kind: personCardKindSchema,
+});
+export type DocumentPerson = z.infer<typeof documentPersonSchema>;
+
 /** Where a search found a file, and the words around the match. */
 export const documentHitPlaces = ["name", "data", "notes", "text"] as const;
 export const documentHitSchema = z.object({
@@ -54,6 +71,9 @@ export const documentSummarySchema = z.object({
   status: documentStatusSchema,
   noteCount: z.number().int().nonnegative(),
   hit: documentHitSchema.optional(),
+  people: z.array(documentPersonSchema),
+  /** The agent that read and classified it; null before. */
+  classifiedBy: z.string().nullable(),
 });
 export type DocumentSummary = z.infer<typeof documentSummarySchema>;
 
@@ -76,3 +96,9 @@ export const addDocumentNoteSchema = z.strictObject({
   body: z.string().trim().min(1).max(4000),
 });
 export type AddDocumentNote = z.infer<typeof addDocumentNoteSchema>;
+
+export const setDocumentPeopleSchema = z.strictObject({
+  path: z.string().min(1).max(807),
+  people: z.array(z.string().min(1).max(100)).max(200),
+});
+export type SetDocumentPeople = z.infer<typeof setDocumentPeopleSchema>;

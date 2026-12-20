@@ -17,6 +17,8 @@ export type CardActor = {
   agent?:
     | { runId?: string | undefined; toolCallId?: string | undefined }
     | undefined;
+  /** The data folder, when document headers must follow a card. */
+  dataDir?: string | undefined;
 };
 
 export type CardLogEntry = {
