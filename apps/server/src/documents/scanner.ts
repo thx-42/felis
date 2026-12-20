@@ -2,13 +2,14 @@ import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import { mkdir, open, readdir, realpath } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
-import { and, eq } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import { intakeSource } from "../db/intake.ts";
 import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
 import type { DocumentDeps } from "../library/document-reading-store.ts";
 import { scannerDirectory, settings } from "../library/intake-settings.ts";
 import { extractText, readableMediaType } from "./extract.ts";
 import { keepText } from "./intake.ts";
+import { splitScan } from "./scan-split.ts";
 
 const media: Record<string, string> = {
   ".pdf": "application/pdf",
@@ -72,7 +73,10 @@ export async function collectScanner(
         and(
           eq(intakeSource.workspaceId, id),
           eq(intakeSource.origin, "scanner"),
-          eq(intakeSource.externalId, hash),
+          or(
+            eq(intakeSource.externalId, hash),
+            sql`${intakeSource.externalId} LIKE ${`${hash}#%`}`,
+          ),
         ),
       )
       .get();
@@ -80,7 +84,13 @@ export async function collectScanner(
     const extracted = await extractText({ name: entry.name, mediaType, bytes });
     const config = settings(db, id)?.config;
     if (!config?.scanner || config.paused) return;
-    if (extracted)
+    const parts = splitScan(extracted?.pageTexts ?? []);
+    if (parts.length > 1)
+      for (const part of parts) {
+        const label = `${entry.name} · ${part.from}–${part.to}`;
+        keepText(db, id, "scanner", `${hash}#${part.from}`, label, part.text);
+      }
+    else if (extracted)
       keepText(db, id, "scanner", hash, entry.name, extracted.text, hash);
     if (--remaining === 0) break;
   }

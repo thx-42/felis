@@ -10,7 +10,13 @@ import { AppError } from "../errors.ts";
 import { recognize } from "./ocr.ts";
 
 export type ReadMethod = DocumentReadMethod;
-export type Extracted = { text: string; method: ReadMethod; pages: number };
+export type Extracted = {
+  text: string;
+  method: ReadMethod;
+  pages: number;
+  /** Each page's text, for a PDF: a scanned batch is cut on them. */
+  pageTexts?: string[];
+};
 
 const DOCX_MEDIA_TYPE =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
@@ -164,6 +170,7 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
       text: pages.join("\n\n"),
       method: usedOcr ? "ocr" : "pdf-text",
       pages: totalPages,
+      pageTexts: pages,
     };
   } finally {
     await doc.loadingTask.destroy();

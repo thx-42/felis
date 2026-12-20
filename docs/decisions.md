@@ -4948,3 +4948,19 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   du plus récent sans doublon. Pause ou mails coupés : la reprise attend sans avancer.
 - Repêcher les mails ignorés avant revient à passer en « Tout » avec une date : pas de
   bouton à part.
+
+## D-324 — Un lot scanné est découpé en documents, sans modèle (tranche 32)
+
+- Un PDF déposé dans le dossier du scanner est coupé page par page selon deux signes que les
+  scanners et les pièces portent déjà : une page blanche est une feuille de séparation (elle
+  est retirée), et une page numérotée 1 (« Page 1/3 », « page 1 of 2 », « Seite 1 von 4 »,
+  « 1/3 ページ », « 第1页 »…) commence un nouveau document. Toute autre page suit la
+  précédente. Sans aucun de ces signes, le fichier reste entier, comme avant.
+- Pas d'appel au modèle pour couper : ce serait un coût par lot et une erreur de plus à
+  rattraper. Une coupure ratée ne fausse pas les dossiers, qui sont déjà séparés par
+  référence (D-320) ; elle ne change que la fiche de la source.
+- Chaque morceau est une source à part (`<empreinte>#<première page>`), nommée
+  « lot.pdf · 2–3 » : il a sa propre lecture, ses propres preuves et compte une fois dans le
+  quota du jour. Le fichier entier reste reconnu par son empreinte et n'est pas relu.
+- Corriger une coupure à la main (aperçu des pages) demanderait un écran : à décider sur
+  maquette si Teo le veut.
