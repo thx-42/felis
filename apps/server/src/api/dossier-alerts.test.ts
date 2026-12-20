@@ -1,7 +1,10 @@
 import type { DossierEvent } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
-import { message } from "../db/schema.ts";
+import { dossierAlert, member, message } from "../db/schema.ts";
+import { keepText } from "../documents/intake.ts";
+import { intakeTick } from "../documents/intake-watch.ts";
 import { idle } from "../documents/reading-queue.ts";
+import { intakeView, updateIntake } from "../library/intake-settings.ts";
 import {
   invoice,
   type ReaderScene,
@@ -65,4 +68,25 @@ test("a dossier anomaly is told once to who brought the file, a new one is told 
     expect.any(String),
     "J’ai repéré 2 anomalies dans tes dossiers :\n- Paiement avant facture — Maison Indigo DEV-987\n- Circuit incomplet — Maison Indigo DEV-987",
   ]);
+});
+
+test("anomalies of pieces nobody brought go to the workspace's managers only", async () => {
+  scene = await readerScene();
+  const { server, ws, leaMemberId } = scene;
+  const { db } = server;
+  updateIntake(server, ws, { ...intakeView(server, ws).config, scanner: true });
+  keepText(db, ws, "scanner", "scan-a", "a.txt", bill.evidence);
+  reply(bill);
+  await intakeTick(server, ws);
+  const owners = db
+    .select({ id: member.id, role: member.role })
+    .from(member)
+    .all()
+    .filter((m) => m.role === "owner")
+    .map((m) => m.id);
+  const told = db.select().from(dossierAlert).all();
+  expect(told.length).toBeGreaterThan(0);
+  expect(told.every((row) => owners.includes(row.memberId))).toBe(true);
+  expect(told.some((row) => row.memberId === leaMemberId)).toBe(false);
+  expect(alerts()).toHaveLength(1);
 });

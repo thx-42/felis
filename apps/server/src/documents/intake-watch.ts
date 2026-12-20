@@ -6,6 +6,7 @@ import type { DocumentDeps } from "../library/document-reading-store.ts";
 import { priorObservations, recordEvents } from "../library/dossier-store.ts";
 import { settings } from "../library/intake-settings.ts";
 import { collectRoom } from "./intake.ts";
+import { alertManagers } from "./intake-alerts.ts";
 import { readParts } from "./reading-parts.ts";
 import { idle, readingRuntime } from "./reading-queue.ts";
 import { collectScanner } from "./scanner.ts";
@@ -43,6 +44,22 @@ export async function intakeTick(deps: DocumentDeps, id: string) {
   if (!runtime) return;
   const key = `feed:${id}`;
   const rows = pending(db, key, current.dailyLimit);
+  try {
+    await readRows(deps, id, rows);
+  } finally {
+    if (rows.length) await alertManagers(deps, id);
+  }
+}
+
+async function readRows(
+  deps: DocumentDeps,
+  id: string,
+  rows: ReturnType<typeof pending>,
+) {
+  const { db } = deps;
+  const runtime = readingRuntime(db);
+  if (!runtime) return;
+  const key = `feed:${id}`;
   for (const row of rows) {
     await idle();
     if (!row.text || settings(db, id)?.config.paused !== false) return;

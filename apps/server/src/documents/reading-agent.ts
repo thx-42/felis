@@ -23,7 +23,7 @@ type Seat = { memberId: string; workspaceId: string };
  * A personal agent reads its own library; a workspace, its oldest own agent, or
  * else the oldest agent working in it (a member's personal agent, D-305).
  */
-function readerSeat(db: Database, target: LibraryTarget): Seat | null {
+export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   const scope =
     typeof target === "string"
       ? ({ kind: "workspace", id: target } as const)

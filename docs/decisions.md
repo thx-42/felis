@@ -4884,5 +4884,5 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
 - L'agent doit avoir `card.read`, `library.read` et `message.post` (`authorize()`), comme pour
   la carte « À vérifier ». Les bibliothèques d'agent ne sont pas concernées.
 - Les entrées automatiques (scanner, mail, salons) n'ont pas de déposant : leurs anomalies
-  restent visibles dans l'onglet Dossiers, sans message. À décider avec Teo : à qui les
-  signaler (gestionnaires de l'espace ?).
+  nouvelles vont, après chaque relève, aux gestionnaires de l'espace (propriétaire et rôles
+  avec le droit « espace »), choix de Teo. Un simple membre n'en reçoit pas.
