@@ -107,7 +107,7 @@ export async function runClaude(
   answer: string | undefined,
 ): Promise<LoopEnd> {
   if (!deps.dataDir) throw new AppError("NO_CLAUDE", "runs:errors.noClaude");
-  const { file, source, mcp } = await startRun(deps, job);
+  const { file, source, mcp } = await startRun(deps, job, signal);
   const turn: CliTurn = { job, header: file.header, mcp: mcp.offered, signal };
   const toolsKey = Object.keys(claudeTurnTools(deps, turn)).join(",");
   const session = sessionOf(deps.db, job, { providerId: source.id, toolsKey });

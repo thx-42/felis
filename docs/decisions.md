@@ -2990,8 +2990,28 @@ Une session est un fil, à plat : plus de « créer un fil » sous un message, s
 lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
 à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
 titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
-« Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
-colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
+Le bouton « Compacter » et `/summary` demandent confirmation avant de solliciter l’agent sans outil,
+sur le compte du demandeur. Il faut 8 000 caractères de nouveau texte visible dans ce fil, quel que soit le nombre de messages.
+Le serveur conserve la date du résumé réussi et l’identifiant du dernier message lu au départ de
+la requête. Les messages arrivés entre-temps comptent pour le prochain résumé. Pour les résumés
+antérieurs à la migration 0098, le compteur repart à la mise à jour et la date reste inconnue.
+Une compaction réussie remplace les échanges couverts par leur synthèse dans les prochains
+appels au modèle. L’historique affiché et la recherche restent complets. Les pièces jointes et
+mentions anciennes ne sont plus injectées. Les sessions CLI repartent de la synthèse. Le texte est découpé par messages en blocs de 40 000 caractères au plus. On vise un quart
+du volume de chaque bloc, en gardant les petits reliquats tels quels. Les synthèses sont
+concaténées dans l’ordre sans réécrire celles déjà enregistrées. La sauvegarde est atomique.
+Les anciens résumés sans date ne remplacent jamais le contexte. Un run actif ou en attente
+bloque la compaction manuelle.
+
+À la prochaine demande humaine après un arrêt, avant de répondre, l’agent compacte les
+échanges antérieurs dès 45 % de la fenêtre annoncée par models.dev, avec un plafond de
+400 000 tokens (également utilisé si la fenêtre est inconnue). On mesure le dernier appel
+du même agent et modèle, sans cumuler les étapes facturées. Sans mesure, on estime un token
+pour quatre caractères, synthèses comprises. Le minimum de 8 000 caractères reste applicable.
+La demande reste intacte, le titre aussi. Cette opération consomme des tokens sur le compte
+du demandeur. En cas d’échec, la réponse utilise l’historique d’origine.
+
+Une session ouverte sans nom prend
 celui de ses premiers mots.
 
 ## D-216 : sessions nommées, commandes et recherche reliée

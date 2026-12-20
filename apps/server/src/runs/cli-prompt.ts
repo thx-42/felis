@@ -16,6 +16,7 @@ import {
   threadContext,
   transcript,
 } from "./prompt.ts";
+import { compactedContext } from "./prompt-context.ts";
 import { runCalls } from "./tool-calls.ts";
 import { openingLine } from "./tool-guide.ts";
 
@@ -103,6 +104,8 @@ export function cliPrompt(
   const locale = toLocale(context.workspace.locale);
   const lines = transcript(db, input, handles, locale);
   const seen = input.seen;
+  // Keep the summary outside the size-limited replay of subsequent turns.
+  const summary = compactedContext(context.thread, locale);
   // A new session reads the thread up to the agent's last answer as a recap.
   const cut =
     seen === null ? lines.findLastIndex((l) => l.role === "assistant") + 1 : 0;
@@ -113,6 +116,7 @@ export function cliPrompt(
       (line) => line.role === "user" && (seen === null || line.id > seen),
     );
   const parts = [
+    seen === null ? summary : undefined,
     recap(earlier, locale),
     fresh.map((line) => line.content).join("\n\n"),
     input.note ?? "",
@@ -136,7 +140,10 @@ export function cliPrompt(
       input.instructionNote,
     ),
     text,
-    seen: lines.at(-1)?.id ?? seen,
+    seen:
+      lines.at(-1)?.id ??
+      seen ??
+      (summary ? context.thread.summarizedThrough : null),
     images: fresh.flatMap((line) => line.images ?? []),
   };
 }

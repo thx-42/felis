@@ -307,7 +307,7 @@
     "devtools": "Analizar esta conversación: contexto, herramientas, peticiones",
     "clear": "Empezar de cero en una sesión nueva",
     "sessions": "Buscar entre las sesiones",
-    "summary": "Resumir esta sesión",
+    "summary": "Compactar el contexto",
     "rename": "Renombrar esta sesión: el nombre sigue"
   },
   "workflowCard": {
@@ -450,8 +450,11 @@
     "nameNeeded": "Indica un nombre: /rename seguido del nuevo nombre.",
     "new": "Nueva sesión",
     "search": "Buscar en las sesiones",
-    "summarize": "Resumir",
-    "summarizing": "Resumiendo…",
+    "summarize": "Compactar",
+    "summarizing": "Compactando…",
+    "summaryProgress": "Texto nuevo: {{current}} / {{minimum}} caracteres",
+    "lastSummary": "Última compactación el {{date}}",
+    "confirmSummary": "¿Condensar los nuevos intercambios conservando los resúmenes anteriores? El historial sigue visible. Esta operación consume tokens.",
     "recap": "Resumen",
     "none": "Ninguna sesión.",
     "all": "Ver todas en la Biblioteca",

@@ -38,11 +38,12 @@ export function useSummarize(workspaceId: string, threadId: string) {
       }),
     onSuccess: () =>
       Promise.all(
-        ["sessions", "sidebar", "dms"].map((key) =>
-          queryClient.invalidateQueries({
-            queryKey: key === "dms" ? [key] : [key, workspaceId],
-          }),
-        ),
+        [
+          ["sessions", workspaceId],
+          ["sidebar", workspaceId],
+          ["dms"],
+          ["thread", threadId],
+        ].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
       ),
   });
 }

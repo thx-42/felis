@@ -9,6 +9,7 @@ import type { ModelMessage } from "ai";
 import { and, eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import { homeOf } from "../agents/seat.ts";
+import { autoCompact } from "../chat/auto-compact.ts";
 import type { ComputerAccess } from "../computers/access.ts";
 import type { Database } from "../db/database.ts";
 import { provider, run } from "../db/schema.ts";
@@ -21,6 +22,7 @@ import type { McpAccess, McpUnreachable } from "../mcp/agent-access.ts";
 import { accountFor, speakerIn } from "../providers/account.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
 import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
+import type { Pricing } from "../providers/pricing.ts";
 import { requireTurnAllowed } from "../providers/token-cap.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { createVault } from "../vault/vault.ts";
@@ -39,6 +41,7 @@ import { toolsOfRun } from "./tools-of-run.ts";
 import type { Wakeups } from "./wakeups.ts";
 
 export type Job = {
+  posted?: { messageId: string; userId: string };
   runId: string;
   threadId: string;
   workspaceId: string;
@@ -50,6 +53,7 @@ export type Job = {
 };
 
 export type ExecuteDeps = {
+  pricing?: Pricing | undefined;
   sendGatewayFile?:
     | import("../gateway/types.ts").GatewayService["sendFile"]
     | undefined;
@@ -80,7 +84,11 @@ export type ExecuteDeps = {
 const flushMs = 80;
 
 /** Reads the agent file at each run (edits apply to the next answer); records its provider and model. */
-export async function startRun(deps: ExecuteDeps, job: Job) {
+export async function startRun(
+  deps: ExecuteDeps,
+  job: Job,
+  signal: AbortSignal,
+) {
   const { db } = deps;
   const file = await runFileOf(db, job);
   const { provider: providerName, model: modelId } = file.header;
@@ -113,6 +121,7 @@ export async function startRun(deps: ExecuteDeps, job: Job) {
     model: modelId,
   });
   deps.notify(workspaceId);
+  if (job.posted) await autoCompact(deps, job, signal, modelId, named.preset);
   return { file, source, mcp: await mcpOf(deps, job, file.header) };
 }
 
@@ -133,8 +142,12 @@ async function mcpOf(
 }
 
 /** An API-key run: the agent and the AI SDK model it talks to. */
-export async function prepare(deps: ExecuteDeps, job: Job) {
-  const { file, source, mcp } = await startRun(deps, job);
+export async function prepare(
+  deps: ExecuteDeps,
+  job: Job,
+  signal: AbortSignal,
+) {
+  const { file, source, mcp } = await startRun(deps, job, signal);
   const preset = apiKeyPresetSchema.parse(source.preset);
   const model = deps.modelFactory({
     providerName: source.name,

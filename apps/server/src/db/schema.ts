@@ -125,6 +125,8 @@ export const thread = sqliteTable(
     title: text("title").notNull(),
     /** What the conversation came to, once asked for (D-215). */
     summary: text("summary"),
+    summarizedAt: integer("summarized_at", { mode: "timestamp_ms" }),
+    summarizedThrough: text("summarized_through"),
     /** Its title was chosen, by a person or from what was said (D-216). */
     titled: integer("titled", { mode: "boolean" }).notNull().default(false),
     /** The channel's own conversation; every other row is a thread of it. */

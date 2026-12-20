@@ -1,4 +1,4 @@
-import type { AgentAppearance, FixedEffort } from "@felis/shared";
+import type { AgentAppearance, FixedEffort, RunUsage } from "@felis/shared";
 import {
   type ModelMessage,
   streamText,
@@ -83,4 +83,22 @@ export async function collect(
     throw new AppError("MODEL_BAD_TOOL_CALL", "runs:errors.badToolCall");
   }
   return step;
+}
+
+export function addUsage(
+  total: RunUsage | undefined,
+  more: RunUsage | undefined,
+): RunUsage | undefined {
+  if (!more) return total;
+  const sum = (a?: number, b?: number) =>
+    a === undefined && b === undefined ? undefined : (a ?? 0) + (b ?? 0);
+  const input = sum(total?.inputTokens, more.inputTokens);
+  const output = sum(total?.outputTokens, more.outputTokens);
+  return {
+    ...(more.inputTokens !== undefined && {
+      contextTokens: more.inputTokens + (more.outputTokens ?? 0),
+    }),
+    ...(input !== undefined && { inputTokens: input }),
+    ...(output !== undefined && { outputTokens: output }),
+  };
 }

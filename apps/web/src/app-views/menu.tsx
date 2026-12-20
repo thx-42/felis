@@ -22,6 +22,7 @@ export type MenuEntry =
       current?: boolean;
       /** A tooltip: why it cannot be chosen. */
       title?: string | undefined;
+      hint?: string;
     }
   | { label: string; entries: MenuEntry[] }
   /** A line between two groups, under its own key. */
@@ -140,13 +141,24 @@ function Entries({
     ) : (
       <kit.Item
         key={entry.id ?? entry.label}
-        className={cn(itemClass, entry.danger && "text-danger")}
+        className={cn(
+          itemClass,
+          entry.hint && "h-auto py-2",
+          entry.danger && "text-danger",
+        )}
         disabled={entry.disabled ?? false}
         onSelect={entry.onSelect}
         title={entry.title}
         aria-current={entry.current}
       >
-        <span className="truncate">{entry.label}</span>
+        {entry.hint ? (
+          <span className="flex max-w-60 flex-col gap-1">
+            {entry.label}
+            <small className="text-xs text-ink-3">{entry.hint}</small>
+          </span>
+        ) : (
+          <span className="truncate">{entry.label}</span>
+        )}
         {entry.current ? (
           <LineIcon
             d="M5 12.5l4.5 4.5L19 7.5"

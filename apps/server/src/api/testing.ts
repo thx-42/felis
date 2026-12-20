@@ -189,6 +189,7 @@ function testStack(options: AppOptions, db: Database, dataDir: string) {
   const modelFactory =
     options.modelFactory ?? (() => scriptedModel(["Bonjour !"]));
   const services = testServices({
+    pricing: options.pricing,
     db,
     vault,
     mcp,

@@ -305,7 +305,7 @@
     "devtools": "分析此会话：上下文、工具、请求",
     "clear": "在新会话中重新开始",
     "sessions": "搜索会话",
-    "summary": "总结此会话",
+    "summary": "压缩上下文",
     "rename": "重命名此会话：后面写名称"
   },
   "workflowCard": {
@@ -447,8 +447,11 @@
     "nameNeeded": "请提供名称：/rename 后面加上新名称。",
     "new": "新会话",
     "search": "搜索会话",
-    "summarize": "总结",
-    "summarizing": "总结中…",
+    "summarize": "压缩",
+    "summarizing": "正在压缩…",
+    "summaryProgress": "新文本：{{current}} / {{minimum}} 个字符",
+    "lastSummary": "上次压缩：{{date}}",
+    "confirmSummary": "保留此前的摘要并压缩新的交流？历史记录仍然可见。此操作会消耗令牌。",
     "recap": "摘要",
     "none": "没有会话。",
     "all": "在资料库中查看全部",

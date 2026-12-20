@@ -191,7 +191,7 @@ function humanAnswers(execution: ExecuteDeps, queue: Queue) {
       const answered =
         posted !== undefined &&
         answerWaiting(db, { threadId, ...posted }, queue.resume);
-      if (!answered) queue.respond(threadId, agents);
+      if (!answered) queue.respond(threadId, agents, posted);
     },
     /** A message the working agent reads now: only the others it names wait. */
     steer(threadId: string, agents: string[]): void {

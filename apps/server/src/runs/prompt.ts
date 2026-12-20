@@ -9,7 +9,7 @@ import { eq } from "drizzle-orm";
 import { artifactOfThread } from "../artifacts/chat-thread.ts";
 import { allowedIn } from "../chat/access.ts";
 import { readCard } from "../chat/card.ts";
-import { contextMessages } from "../chat/lineage.ts";
+import { modelHistory } from "../chat/lineage.ts";
 import type { Database } from "../db/database.ts";
 import {
   agent,
@@ -24,7 +24,11 @@ import { gatewayOfThread, gatewayPromptOf } from "../gateway/thread-context.ts";
 import { translate } from "../i18n/i18n.ts";
 import { skillCatalog } from "../skills/use-skill.ts";
 import type { JoinedImage } from "./images.ts";
-import { attachContext, formatStamp } from "./prompt-context.ts";
+import {
+  attachContext,
+  compactedContext,
+  formatStamp,
+} from "./prompt-context.ts";
 import { requestNote } from "./request-note.ts";
 import { cardAsText, openingLine, toolGuide } from "./tool-guide.ts";
 
@@ -131,7 +135,7 @@ export type TranscriptLine = {
   images?: JoinedImage[] | undefined;
 };
 
-type ThreadRow = ReturnType<typeof contextMessages>[number];
+type ThreadRow = ReturnType<typeof modelHistory>["rows"][number];
 
 /**
  * Places messages that were held until a run finished after that run's own
@@ -179,7 +183,7 @@ export function transcript(
   timezone = "UTC",
 ): TranscriptLine[] {
   const { threadId, agentMemberId, runId } = input;
-  const rows = contextMessages(db, threadId);
+  const { rows } = modelHistory(db, threadId);
   const byId = new Map(rows.map((row) => [row.id, row]));
   const authorOf = (memberId: string) =>
     handles.get(memberId)?.handle ??
@@ -247,7 +251,7 @@ function history(
 }
 
 /**
- * The whole thread is sent (compaction comes in a later slice), then the run's
+ * The compacted history is followed by the run's
  * own steps. Messages of the run itself (its posts, the answers it got) are
  * already in its steps.
  */
@@ -268,13 +272,8 @@ export function buildPrompt(
   const context = threadContext(db, input.threadId);
   const handles = memberHandles(db, context.workspace.id);
   const locale = toLocale(context.workspace.locale);
-  const messages = history(
-    db,
-    input,
-    handles,
-    locale,
-    context.workspace.timezone,
-  );
+  const { timezone } = context.workspace;
+  const messages = history(db, input, handles, locale, timezone);
   const last = messages.at(-1);
   if (input.steps.length === 0) {
     if (!last) {
@@ -290,9 +289,9 @@ export function buildPrompt(
     }
   }
   attachContext(messages, input.note);
-  if (input.steps.length > 0) {
-    messages.push(...input.steps);
-  }
+  const recap = compactedContext(context.thread, locale);
+  if (recap) messages.unshift({ role: "user", content: recap });
+  messages.push(...input.steps);
   return {
     instructions: instructions(
       context,

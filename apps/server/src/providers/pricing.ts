@@ -4,7 +4,10 @@ import type { Logger } from "pino";
 import { z } from "zod";
 
 export type ModelPrice = { input: number; output: number }; // $ per million tokens
-export type Pricing = { priceOf(model: string): ModelPrice | null };
+export type Pricing = {
+  priceOf(model: string): ModelPrice | null;
+  contextOf(model: string, provider?: string): number | null;
+};
 
 const modelsUrl = "https://models.dev/api.json";
 const cacheName = "models-dev.json";
@@ -15,8 +18,13 @@ const priceSchema = z.object({
   output: z.number().nonnegative(),
 });
 
+const contextSchema = z.object({
+  context: z.number().int().positive(),
+});
+
 const modelSchema = z.looseObject({
-  cost: priceSchema.nullish(),
+  cost: z.unknown().optional(),
+  limit: z.unknown().optional(),
 });
 
 const providerSchema = z.looseObject({
@@ -25,14 +33,38 @@ const providerSchema = z.looseObject({
 
 const catalogSchema = z.record(z.string(), z.unknown());
 
-function pricingOf(prices: Map<string, ModelPrice>): Pricing {
+type Contexts = {
+  all: Map<string, number>;
+  byProvider: Map<string, Map<string, number>>;
+};
+
+function lookup<T>(values: Map<string, T>, model: string): T | null {
+  const exact = values.get(model.toLowerCase());
+  if (exact !== undefined) return exact;
+  const slash = model.lastIndexOf("/");
+  if (slash < 0) return null;
+  return values.get(model.slice(slash + 1).toLowerCase()) ?? null;
+}
+
+function pricingOf(
+  prices: Map<string, ModelPrice>,
+  contexts: Contexts,
+): Pricing {
   return {
     priceOf(model) {
-      const exact = prices.get(model.toLowerCase());
-      if (exact) return exact;
-      const slash = model.lastIndexOf("/");
-      if (slash < 0) return null;
-      return prices.get(model.slice(slash + 1).toLowerCase()) ?? null;
+      return lookup(prices, model);
+    },
+    contextOf(model, provider) {
+      if (provider !== undefined) {
+        const providerContexts = contexts.byProvider.get(
+          provider.toLowerCase(),
+        );
+        if (providerContexts) {
+          const found = lookup(providerContexts, model);
+          if (found !== null) return found;
+        }
+      }
+      return lookup(contexts.all, model);
     },
   };
 }
@@ -40,21 +72,29 @@ function pricingOf(prices: Map<string, ModelPrice>): Pricing {
 /** Builds a Pricing from a models.dev api.json body already parsed (for tests and the cache). */
 export function pricingFrom(catalog: unknown): Pricing {
   const prices = new Map<string, ModelPrice>();
+  const contexts: Contexts = { all: new Map(), byProvider: new Map() };
   const parsed = catalogSchema.safeParse(catalog);
-  if (!parsed.success) return pricingOf(prices);
-  for (const providerEntry of Object.values(parsed.data)) {
+  if (!parsed.success) return pricingOf(prices, contexts);
+  for (const [providerId, providerEntry] of Object.entries(parsed.data)) {
     const source = providerSchema.safeParse(providerEntry);
     if (!source.success) continue;
+    const providerContexts = new Map<string, number>();
     for (const [modelId, modelEntry] of Object.entries(source.data.models)) {
       const model = modelSchema.safeParse(modelEntry);
-      if (!model.success || !model.data.cost) continue;
+      if (!model.success) continue;
       const key = modelId.toLowerCase();
-      if (prices.has(key)) continue;
-      const { input, output } = model.data.cost;
-      prices.set(key, { input, output });
+      const price = priceSchema.safeParse(model.data.cost);
+      if (price.success && !prices.has(key)) prices.set(key, price.data);
+      const limit = contextSchema.safeParse(model.data.limit);
+      if (!limit.success) continue;
+      providerContexts.set(key, limit.data.context);
+      if (!contexts.all.has(key)) contexts.all.set(key, limit.data.context);
+    }
+    if (providerContexts.size > 0) {
+      contexts.byProvider.set(providerId.toLowerCase(), providerContexts);
     }
   }
-  return pricingOf(prices);
+  return pricingOf(prices, contexts);
 }
 
 async function readCache(
@@ -141,13 +181,20 @@ export function createPricing(options: {
       },
     });
   refresh();
+  const ensureFresh = () => {
+    if (now().getTime() - checkedAt > cacheMaxAgeMs) {
+      checkedAt = now().getTime();
+      refresh();
+    }
+  };
   return {
     priceOf(model) {
-      if (now().getTime() - checkedAt > cacheMaxAgeMs) {
-        checkedAt = now().getTime();
-        refresh();
-      }
+      ensureFresh();
       return current.priceOf(model);
+    },
+    contextOf(model, provider) {
+      ensureFresh();
+      return current.contextOf(model, provider);
     },
   };
 }

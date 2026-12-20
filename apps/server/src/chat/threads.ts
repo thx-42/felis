@@ -61,7 +61,10 @@ export function listMessages(
   db: Database,
   userId: string,
   threadId: string,
-): Pick<ThreadState, "messages" | "selfMemberId" | "origin"> {
+): Pick<
+  ThreadState,
+  "messages" | "selfMemberId" | "origin" | "summarizedAt" | "summarizedThrough"
+> {
   const self = threadMember(db, userId, threadId);
   const messages = db
     .select()
@@ -80,6 +83,8 @@ export function listMessages(
       : undefined;
   return {
     messages,
+    summarizedAt: row?.summarizedAt?.toISOString() ?? null,
+    summarizedThrough: row?.summarizedThrough ?? null,
     selfMemberId: self.id,
     origin: origin ? toMessage(origin) : null,
   };

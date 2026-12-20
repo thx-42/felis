@@ -305,7 +305,7 @@
     "devtools": "この会話を調べる：コンテキスト、ツール、リクエスト",
     "clear": "新しいセッションでやり直す",
     "sessions": "セッションを検索",
-    "summary": "このセッションを要約",
+    "summary": "コンテキストを圧縮",
     "rename": "このセッションの名前を変更：名前を続ける"
   },
   "workflowCard": {
@@ -447,8 +447,11 @@
     "nameNeeded": "名前を指定してください：/rename に続けて新しい名前を入力します。",
     "new": "新しいセッション",
     "search": "セッションを検索",
-    "summarize": "要約",
-    "summarizing": "要約中…",
+    "summarize": "圧縮",
+    "summarizing": "圧縮中…",
+    "summaryProgress": "新しいテキスト：{{current}} / {{minimum}} 文字",
+    "lastSummary": "前回の圧縮：{{date}}",
+    "confirmSummary": "これまでの要約を保ったまま、新しいやり取りを圧縮しますか？履歴は引き続き表示されます。この操作はトークンを消費します。",
     "recap": "要約",
     "none": "セッションはありません。",
     "all": "ライブラリですべて表示",

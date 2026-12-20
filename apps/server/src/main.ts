@@ -42,6 +42,7 @@ import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
 import { createProjectAgents } from "./projects/project-agents.ts";
 import { createCodexPool } from "./providers/codex/pool.ts";
+import { createPricing } from "./providers/pricing.ts";
 import { createAgentNotices } from "./push/agent-notices.ts";
 import { createPusher } from "./push/pusher.ts";
 import { loadVapid } from "./push/vapid.ts";
@@ -153,7 +154,15 @@ try {
     logger,
   });
   const devtools = nightlyDevtools(env.version, db, logger);
+  const shared = {
+    db,
+    vault,
+    codex,
+    dataDir,
+    pricing: createPricing({ dataDir, logger }),
+  };
   const runs = createRunService({
+    ...shared,
     devtools: devtools.recorder,
     held: hold.held,
     namesSessions: true,
@@ -165,16 +174,12 @@ try {
       projectAgents?.turnEnded(agentMemberId);
     },
     notices,
-    db,
-    vault,
     mcp,
     registry,
     logger,
     modelFactory: apiKeyModel,
     ...spawner?.forRuns,
     projects: projectAgents,
-    codex,
-    dataDir,
   });
   const services = { db, vault, codex, logger, dataDir, runs };
   const started = startGateway({ ...services, origin });
@@ -233,11 +238,9 @@ try {
         trustProxy,
         ...(webDir && { webDir }),
         api: {
+          ...shared,
           auth,
-          db,
           origin,
-          dataDir,
-          vault,
           runs,
           workflows,
           mcp,
@@ -248,7 +251,6 @@ try {
           machineInstall,
           hostLinkFile: env.hostLinkFile,
           pairing: spawner?.pairing,
-          codex,
           vapid,
           modelFactory: apiKeyModel,
           artifactKey,

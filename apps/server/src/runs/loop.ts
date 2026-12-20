@@ -37,6 +37,7 @@ import { threadTitleNote } from "./prompt-context.ts";
 import { type Screen, withScreen } from "./screen-view.ts";
 import { stepCap } from "./step-cap.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
+import { addUsage } from "./step-stream.ts";
 import { callsByModelId, runCalls } from "./tool-calls.ts";
 
 export type LoopEnd =
@@ -44,21 +45,6 @@ export type LoopEnd =
   | { status: "waiting" };
 
 type Prepared = Awaited<ReturnType<typeof prepare>>;
-
-function addUsage(
-  total: RunUsage | undefined,
-  more: RunUsage | undefined,
-): RunUsage | undefined {
-  if (!more) return total;
-  const sum = (a?: number, b?: number) =>
-    a === undefined && b === undefined ? undefined : (a ?? 0) + (b ?? 0);
-  const input = sum(total?.inputTokens, more.inputTokens);
-  const output = sum(total?.outputTokens, more.outputTokens);
-  return {
-    ...(input !== undefined && { inputTokens: input }),
-    ...(output !== undefined && { outputTokens: output }),
-  };
-}
 
 /** Records, authorizes and runs the calls of a step that act. */
 async function actOn(
@@ -143,8 +129,8 @@ function steered(
 }
 
 /** What every step of the run reads: tools, skills, notes, joined files. */
-async function runContext(deps: ExecuteDeps, job: Job) {
-  const prepared = await prepare(deps, job);
+async function runContext(deps: ExecuteDeps, job: Job, signal: AbortSignal) {
+  const prepared = await prepare(deps, job, signal);
   const skills = await workspaceSkills({ ...deps, ...job });
   const locale = workspaceLocale(deps.db, job.workspaceId);
   const roster = await rosterNote(deps.db, job, locale);
@@ -221,7 +207,7 @@ async function runSteps(
   signal: AbortSignal,
   answer?: string,
 ): Promise<LoopEnd> {
-  const context = await runContext(deps, job);
+  const context = await runContext(deps, job, signal);
   const { prepared, skills, locale, note, extras, images, screen } = context;
   let steps = loadSteps(deps.db, job.runId);
   let usage: RunUsage | undefined = loadUsage(deps.db, job.runId);
