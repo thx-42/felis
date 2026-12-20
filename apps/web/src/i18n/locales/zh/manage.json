@@ -78,7 +78,11 @@
         "dailyLimitHint": "每天导入并分析的最大来源数（1 到 500）。",
         "disconnectWarning": "断开来源会移除该来源已导入的证据。",
         "invalidLimit": "请输入 1 到 500 之间的整数。",
-        "missingSensor": "请选择邮件传感器以启用邮件。"
+        "missingSensor": "请选择邮件传感器以启用邮件。",
+        "mailSince": "从此日期起取回旧邮件",
+        "mailSinceHint": "留空则只读取新邮件。旧邮件按从新到旧分批重新读取，不会启动任何工作流，并计入每日来源数。选择“全部”时，之前跳过的邮件也会取回。",
+        "backfillRunning_other": "正在取回：已查看 {{count}} 封邮件",
+        "backfillDone_other": "取回完成：已查看 {{count}} 封邮件"
       }
     }
   },

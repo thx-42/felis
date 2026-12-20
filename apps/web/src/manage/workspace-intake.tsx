@@ -11,6 +11,7 @@ import { SetCard } from "../settings/kit.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
+import { MailSinceField } from "./intake-backfill.tsx";
 import { RetryIntake, useIntake, useSaveIntake } from "./intake-queries.tsx";
 import { Switch } from "./parts.tsx";
 
@@ -110,11 +111,13 @@ function MailMode({
 function MailFields({
   draft,
   sensors,
+  backfill,
   pending,
   update,
 }: {
   draft: Intake;
   sensors: IntakeView["sensors"];
+  backfill: IntakeView["backfill"];
   pending: boolean;
   update: Update;
 }) {
@@ -149,6 +152,14 @@ function MailFields({
       </div>
       <MailMode value={draft.mail} pending={pending} onChange={chooseMode} />
       <p className="t3 text-xs">{t("general.ingest.intake.importantHint")}</p>
+      {draft.mail === "off" ? null : (
+        <MailSinceField
+          value={draft.mailSince}
+          backfill={backfill}
+          pending={pending}
+          onChange={(mailSince) => update({ mailSince })}
+        />
+      )}
       {sensors.length === 0 ? (
         <p className="t3 text-xs">{t("general.ingest.intake.noSensorHint")}</p>
       ) : null}
@@ -314,6 +325,7 @@ function IntakeForm({ view, save }: { view: IntakeView; save: SaveIntake }) {
         <MailFields
           draft={draft}
           sensors={view.sensors}
+          backfill={view.backfill}
           pending={save.isPending}
           update={update}
         />

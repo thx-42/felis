@@ -78,7 +78,13 @@
         "dailyLimitHint": "Maximum number of sources imported and analysed each day (1 to 500).",
         "disconnectWarning": "Disconnecting a source removes the proofs it already imported.",
         "invalidLimit": "Enter a whole number from 1 to 500.",
-        "missingSensor": "Choose a mail sensor to enable mail."
+        "missingSensor": "Choose a mail sensor to enable mail.",
+        "mailSince": "Take back older mails from",
+        "mailSinceHint": "Leave empty to read new mails only. Older mails are read again in batches, newest first, without starting any workflow, and count toward the sources per day. With “All”, mails skipped before are taken back too.",
+        "backfillRunning_one": "Taking back: {{count}} mail gone through",
+        "backfillRunning_other": "Taking back: {{count}} mails gone through",
+        "backfillDone_one": "Taken back: {{count}} mail gone through",
+        "backfillDone_other": "Taken back: {{count}} mails gone through"
       }
     }
   },

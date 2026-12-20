@@ -33,6 +33,7 @@ const config: Intake = {
   roomId: "22222222-2222-4222-8222-222222222222",
   paused: false,
   dailyLimit: 20,
+  mailSince: null,
 };
 
 const view = {
@@ -42,6 +43,7 @@ const view = {
     { id: "11111111-1111-4111-8111-111111111111", name: "Boîte contact" },
   ],
   directory: "/data/workspaces/ws1/scanner",
+  backfill: null,
   imported: 12,
   pending: 2,
   failed: 1,
@@ -201,6 +203,7 @@ test("saves scanner, mail filter, pause and quota with PUT and shows the new sta
       roomId: config.roomId,
       paused: true,
       dailyLimit: 35,
+      mailSince: null,
     },
   });
   await waitFor(
@@ -266,4 +269,23 @@ test("shows the server's error when saving intake fails", async () => {
     () => root.textContent?.includes("Capteur introuvable.") ?? false,
   );
   expect(root.textContent).not.toContain("Entrées enregistrées");
+});
+
+test("shows how far older mails were taken back for the chosen day", async () => {
+  const resumed = {
+    ...view,
+    config: { ...config, mailSince: "2025-01-01" },
+    backfill: { since: "2025-01-01", seen: 42, done: false },
+  };
+  stub(
+    () => json(resumed),
+    () => json(resumed),
+  );
+  const root = await show();
+  await waitFor(
+    () =>
+      root.querySelector<HTMLInputElement>("#intake-mail-since")?.value ===
+      "2025-01-01",
+  );
+  expect(root.textContent).toContain("Reprise en cours : 42 mails parcourus");
 });

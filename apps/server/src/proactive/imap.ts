@@ -30,6 +30,15 @@ export type ImapConnection = Omit<
   "password" | "kind" | "everyMinutes"
 > & { password: string };
 
+/** The connection of an IMAP sensor, its password taken from the vault. */
+export function imapConnection(
+  config: ImapSensorConfig,
+  password: string,
+): ImapConnection {
+  const { host, port, secure, user, mailbox } = config;
+  return { host, port, secure, user, password, mailbox };
+}
+
 const defaultMax = 20;
 const maxTextLength = 100_000;
 /** Raw message cap before parsing, so a giant attachment cannot exhaust memory. */
@@ -67,7 +76,15 @@ export type MailClient = {
   logout(): Promise<void>;
 };
 
-function createClient(connection: ImapConnection): MailClient {
+/** A client that can also search by date, to take back older mails. */
+export type SearchClient = MailClient & {
+  search(
+    query: { since: Date },
+    options: { uid: true },
+  ): Promise<number[] | false | undefined>;
+};
+
+export function createClient(connection: ImapConnection): SearchClient {
   return new ImapFlow({
     host: connection.host,
     port: connection.port,
@@ -84,7 +101,7 @@ function createClient(connection: ImapConnection): MailClient {
   });
 }
 
-function unreachable(host: string, cause: unknown): AppError {
+export function unreachable(host: string, cause: unknown): AppError {
   return new AppError("IMAP_UNREACHABLE", "common:errors.imapUnreachable", {
     params: { host },
     cause,
@@ -181,7 +198,7 @@ async function sourceOf(
   return undefined;
 }
 
-async function readOne(
+export async function readOne(
   client: MailClient,
   meta: MessageMeta,
 ): Promise<Mail | null> {
@@ -210,7 +227,7 @@ async function readNewMails(
   return { mails, lastUid: last };
 }
 
-async function openMailbox(
+export async function openMailbox(
   client: MailClient,
   connection: ImapConnection,
 ): Promise<MailboxInfo> {

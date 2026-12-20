@@ -78,7 +78,15 @@
         "dailyLimitHint": "Número máximo de fuentes importadas y analizadas cada día (1 a 500).",
         "disconnectWarning": "Desconectar una fuente retira las pruebas que ya había importado.",
         "invalidLimit": "Escribe un número entero entre 1 y 500.",
-        "missingSensor": "Elige un sensor de correo para activar el correo."
+        "missingSensor": "Elige un sensor de correo para activar el correo.",
+        "mailSince": "Recuperar correos antiguos desde el",
+        "mailSinceHint": "Déjalo vacío para leer solo los correos nuevos. Los antiguos se vuelven a leer por lotes, del más reciente al más antiguo, sin lanzar ningún flujo, y cuentan en las fuentes por día. Con «Todo», también se recuperan los correos ignorados antes.",
+        "backfillRunning_one": "Recuperación en curso: {{count}} correo revisado",
+        "backfillRunning_many": "Recuperación en curso: {{count}} correos revisados",
+        "backfillRunning_other": "Recuperación en curso: {{count}} correos revisados",
+        "backfillDone_one": "Recuperación terminada: {{count}} correo revisado",
+        "backfillDone_many": "Recuperación terminada: {{count}} correos revisados",
+        "backfillDone_other": "Recuperación terminada: {{count}} correos revisados"
       }
     }
   },

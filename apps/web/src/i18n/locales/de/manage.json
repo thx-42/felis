@@ -78,7 +78,13 @@
         "dailyLimitHint": "Höchstzahl der pro Tag importierten und analysierten Quellen (1 bis 500).",
         "disconnectWarning": "Das Trennen einer Quelle entfernt die bereits von ihr importierten Belege.",
         "invalidLimit": "Gib eine ganze Zahl von 1 bis 500 ein.",
-        "missingSensor": "Wähle einen E-Mail-Sensor, um E-Mails zu aktivieren."
+        "missingSensor": "Wähle einen E-Mail-Sensor, um E-Mails zu aktivieren.",
+        "mailSince": "Ältere Mails übernehmen ab",
+        "mailSinceHint": "Leer lassen, um nur neue Mails zu lesen. Ältere Mails werden stapelweise erneut gelesen, die neuesten zuerst, ohne einen Workflow zu starten, und zählen zu den Quellen pro Tag. Mit „Alle“ werden auch zuvor übergangene Mails übernommen.",
+        "backfillRunning_one": "Übernahme läuft: {{count}} Mail durchgesehen",
+        "backfillRunning_other": "Übernahme läuft: {{count}} Mails durchgesehen",
+        "backfillDone_one": "Übernahme abgeschlossen: {{count}} Mail durchgesehen",
+        "backfillDone_other": "Übernahme abgeschlossen: {{count}} Mails durchgesehen"
       }
     }
   },

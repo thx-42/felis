@@ -56,13 +56,13 @@ function googleRefused(): AppError {
   return new AppError("GOOGLE_REFUSED", "api:errors.googleRefused");
 }
 
-function ensureOk(response: Response): void {
+export function ensureOk(response: Response): void {
   if (!response.ok) {
     throw unreachable(new Error(`Gmail answered HTTP ${response.status}.`));
   }
 }
 
-async function readJson<T>(
+export async function readJson<T>(
   response: Response,
   schema: z.ZodType<T>,
 ): Promise<T> {
@@ -79,7 +79,7 @@ async function readJson<T>(
   return parsed.data;
 }
 
-async function send(
+export async function send(
   fetcher: Fetcher,
   url: string,
   token: string,
@@ -208,7 +208,7 @@ async function readMessage(
   return await readJson(response, messageSchema);
 }
 
-async function readMails(
+export async function readMails(
   fetcher: Fetcher,
   token: string,
   ids: string[],

@@ -33,3 +33,15 @@ export const intakeSource = sqliteTable(
     uniqueIndex("intake_path").on(t.workspaceId, t.path),
   ],
 );
+
+/** How far the taking back of older mails went, for the mailbox chosen. */
+export const intakeBackfill = sqliteTable("intake_backfill", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => intake.workspaceId, { onDelete: "cascade" }),
+  sensorId: text("sensor_id").notNull(),
+  since: text("since").notNull(),
+  cursor: text("cursor"),
+  seen: integer("seen").notNull().default(0),
+  doneAt: integer("done_at", { mode: "timestamp_ms" }),
+});

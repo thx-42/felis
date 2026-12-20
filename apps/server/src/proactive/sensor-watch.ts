@@ -4,6 +4,7 @@ import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { sensor } from "../db/schema.ts";
 import { ingestMail } from "../documents/intake.ts";
+import { backfillMail } from "../documents/mail-backfill.ts";
 import type { createVault } from "../vault/vault.ts";
 import { listEvents } from "./caldav.ts";
 import {
@@ -13,12 +14,14 @@ import {
   isCaldav,
 } from "./calendar-watch.ts";
 import { fetchNewGmail } from "./gmail.ts";
+import type { fetchOldGmail } from "./gmail-backfill.ts";
 import {
   fetchNewMail,
-  type ImapConnection,
   type ImapState,
+  imapConnection,
   type Mail,
 } from "./imap.ts";
+import type { fetchOldMail } from "./imap-backfill.ts";
 import {
   errorCode,
   isSensorDue,
@@ -42,6 +45,10 @@ export type SensorWatchDeps = {
   fetchMail?: typeof fetchNewMail;
   /** The Gmail reader; tests replace it. */
   fetchGmail?: typeof fetchNewGmail;
+  /** The older-IMAP reader; tests replace it. */
+  fetchOldMail?: typeof fetchOldMail;
+  /** The older-Gmail reader; tests replace it. */
+  fetchOldGmail?: typeof fetchOldGmail;
   /** The CalDAV reader; tests replace it. */
   listCalendar?: typeof listEvents;
   /** Per-sensor deadline; defaults to 30 seconds. */
@@ -74,20 +81,6 @@ function isMail(row: SensorRow): row is MailRow {
   return row.config.kind === "imap" || row.config.kind === "gmail";
 }
 
-function connectionOf(
-  config: ImapSensorConfig,
-  password: string,
-): ImapConnection {
-  return {
-    host: config.host,
-    port: config.port,
-    secure: config.secure,
-    user: config.user,
-    password,
-    mailbox: config.mailbox,
-  };
-}
-
 /** What a mail sensor read, and the state to keep for its next check. */
 type MailRead = { state: Record<string, string>; mails: Mail[] };
 
@@ -98,7 +91,7 @@ async function readImap(
   const fetchMail = deps.fetchMail ?? fetchNewMail;
   const password = deps.vault.resolve(row.workspaceId, row.config.password);
   const result = await fetchMail(
-    connectionOf(row.config, password),
+    imapConnection(row.config, password),
     imapStateOf(row.state),
   );
   return { state: storedState(result.state), mails: result.mails };
@@ -197,6 +190,7 @@ async function checkSensor(
     return begun;
   });
   for (const start of starts) start();
+  await backfillMail(deps, row);
 }
 
 function logFailure(

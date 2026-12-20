@@ -78,7 +78,15 @@
         "dailyLimitHint": "Nombre maximum de sources importées et analysées chaque jour (1 à 500).",
         "disconnectWarning": "Déconnecter une source retire les preuves déjà importées par cette source.",
         "invalidLimit": "Choisis un nombre entier entre 1 et 500.",
-        "missingSensor": "Choisis un capteur mail pour activer les mails."
+        "missingSensor": "Choisis un capteur mail pour activer les mails.",
+        "mailSince": "Reprendre les anciens mails depuis le",
+        "mailSinceHint": "Laisse vide pour ne lire que les nouveaux mails. Les anciens sont relus par lots, du plus récent au plus ancien, sans lancer de workflow, et comptent dans les sources par jour. Avec « Tout », les mails ignorés avant sont repris aussi.",
+        "backfillRunning_one": "Reprise en cours : {{count}} mail parcouru",
+        "backfillRunning_many": "Reprise en cours : {{count}} mails parcourus",
+        "backfillRunning_other": "Reprise en cours : {{count}} mails parcourus",
+        "backfillDone_one": "Reprise terminée : {{count}} mail parcouru",
+        "backfillDone_many": "Reprise terminée : {{count}} mails parcourus",
+        "backfillDone_other": "Reprise terminée : {{count}} mails parcourus"
       }
     }
   },

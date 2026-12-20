@@ -4932,3 +4932,19 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   fichier retire aussi la pièce et ce qui en a été déduit.
 - Lecture des plus récents d'abord (30 messages à fichiers par relève) : un vieux fichier
   illisible ne bloque jamais les suivants.
+
+## D-323 — Reprendre les anciens mails depuis une date (tranche 32)
+
+- Réglage `mailSince` (jour, facultatif) dans les entrées de l'espace, visible seulement quand
+  les mails sont activés. Vide : comme avant, seuls les nouveaux mails entrent.
+- La reprise tourne avec la relève du capteur choisi, par lots de 10, du plus récent au plus
+  ancien : IMAP par `SEARCH SINCE` puis les UID sous le curseur ; Gmail par
+  `messages?labelIds=INBOX&q=after:` et son jeton de page. Le curseur, le nombre de mails
+  parcourus et la fin sont gardés dans `intake_backfill` (migration 0115).
+- Les mails repris passent par le même tri (« Important » ou « Tout ») et le même quota
+  quotidien de lecture ; ils ne lancent **jamais** de workflow : ils sont passés, personne
+  ne les attend. Un mail déjà gardé est reconnu par son Message-ID et pas repris deux fois.
+- Changer de date ou de capteur recommence la reprise ; un changement d'UIDVALIDITY repart
+  du plus récent sans doublon. Pause ou mails coupés : la reprise attend sans avancer.
+- Repêcher les mails ignorés avant revient à passer en « Tout » avec une date : pas de
+  bouton à part.
