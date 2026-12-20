@@ -4,7 +4,20 @@ import {
   type ActivityQuery,
   activityKindSchema,
 } from "@felis/shared";
-import { and, desc, eq, gte, inArray, or, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  ne,
+  notInArray,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import type { Database } from "../db/database.ts";
 import {
@@ -62,6 +75,38 @@ function ownAgentMembers(db: Database, reader: Reader): string[] {
 
 const requester = alias(member, "requester");
 const decider = alias(member, "decider");
+const dmHuman = alias(member, "dm_human");
+
+/**
+ * A human's private conversation stays theirs, here as in the chat (D-121):
+ * not even an admin reads another member's DM through the log. Needs the
+ * query to join `channel` and `dmHuman` (left join on `channel.dmMemberId`).
+ */
+function notOthersPrivate(reader: Reader) {
+  return or(
+    ne(channel.kind, "dm"),
+    isNull(dmHuman.userId),
+    eq(dmHuman.id, reader.memberId),
+  );
+}
+
+/** Tool calls made in another member's private conversation. */
+function othersPrivateCalls(db: Database, reader: Reader) {
+  return db
+    .select({ id: toolCall.id })
+    .from(toolCall)
+    .innerJoin(thread, eq(thread.id, toolCall.threadId))
+    .innerJoin(channel, eq(channel.id, thread.channelId))
+    .innerJoin(dmHuman, eq(dmHuman.id, channel.dmMemberId))
+    .where(
+      and(
+        eq(channel.workspaceId, reader.workspaceId),
+        eq(channel.kind, "dm"),
+        isNotNull(dmHuman.userId),
+        ne(dmHuman.id, reader.memberId),
+      ),
+    );
+}
 
 function toolKindSql(): SQL<ActivityKind> {
   return sql<ActivityKind>`case when ${toolCall.status} = 'denied' or ${toolCall.verdict} = 'deny' then 'denied' when ${inArray(toolCall.toolName, commandTools)} then 'command' else 'tool' end`;
@@ -77,6 +122,7 @@ function toolConditions(
   const kind = toolKindSql();
   return and(
     eq(channel.workspaceId, reader.workspaceId),
+    notOthersPrivate(reader),
     // A call that changed something in felis shows as that change.
     sql`not exists (select 1 from ${activityEntry} where ${activityEntry.toolCallId} = ${toolCall.id})`,
     query.kind ? sql`${kind} = ${query.kind}` : undefined,
@@ -122,6 +168,7 @@ function toolItems(
     .innerJoin(run, eq(run.id, toolCall.runId))
     .innerJoin(thread, eq(thread.id, toolCall.threadId))
     .innerJoin(channel, eq(channel.id, thread.channelId))
+    .leftJoin(dmHuman, eq(dmHuman.id, channel.dmMemberId))
     .leftJoin(
       requester,
       and(
@@ -181,6 +228,10 @@ function entryItems(
     .where(
       and(
         eq(e.workspaceId, reader.workspaceId),
+        or(
+          isNull(e.toolCallId),
+          notInArray(e.toolCallId, othersPrivateCalls(db, reader)),
+        ),
         query.kind ? eq(e.kind, query.kind) : undefined,
         query.agent ? eq(e.agentMemberId, query.agent) : undefined,
         query.person ? eq(e.forMemberId, query.person) : undefined,

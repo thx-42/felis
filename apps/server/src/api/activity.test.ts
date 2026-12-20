@@ -3,6 +3,7 @@ import { activityPageSchema, dmResponseSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { recordChange } from "../activity/record.ts";
+import { openDmAt } from "../chat/dms.ts";
 import { activityEntry, member, user } from "../db/schema.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
 import { eventTool } from "../proactive/event-tools.ts";
@@ -18,6 +19,7 @@ let ws: string;
 let me: { id: string; userId: string };
 let moka: string;
 let dm: string;
+let agentId: string;
 const lea = { id: "lea-seat", userId: "lea" };
 
 beforeEach(async () => {
@@ -26,6 +28,7 @@ beforeEach(async () => {
   });
   const made = await workspaceWithMoka(server);
   ws = made.ws;
+  agentId = made.agentId;
   const seat = server.db
     .select()
     .from(member)
@@ -201,4 +204,45 @@ test("nothing can change or delete a line of the log", async () => {
   expect(() =>
     server.db.update(activityEntry).set({ summaryKey: "forged" }).run(),
   ).toThrow(/append-only/);
+});
+
+test("not even an admin reads another member's private conversation", async () => {
+  const leaDm = openDmAt(server.db, lea.userId, agentId, ws).threadId;
+  const leaRun = createJob(server.db, leaDm, moka, lea.userId);
+  const call = (callId: string, toolName: string, summary: string) =>
+    recordCall(server.db, {
+      runId: leaRun.runId,
+      threadId: leaDm,
+      callId,
+      toolName,
+      input: { path: summary },
+      summary,
+      verdict: "allow",
+    });
+  const remembered = call("c2", "remember", "remember");
+  const where = { db: server.db, registry: server.vault, ...leaRun };
+  memoryTool(
+    { ...where, threadId: leaDm, toolCallId: remembered.id },
+    "remember",
+    {
+      text: "Léa cherche un autre travail",
+      type: "permanent",
+      scope: "shared",
+    },
+  );
+  call("c3", "read_note", "journal.md");
+  const mine = createJob(server.db, dm, moka, me.userId);
+  recordCall(server.db, {
+    runId: mine.runId,
+    threadId: dm,
+    callId: "c4",
+    toolName: "bash",
+    input: {},
+    summary: "ls",
+    verdict: "allow",
+  });
+  const body = JSON.stringify((await read()).items);
+  expect(body).toContain("ls");
+  expect(body).not.toContain("journal.md");
+  expect(body).not.toContain("autre travail");
 });

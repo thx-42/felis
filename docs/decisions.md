@@ -4399,6 +4399,8 @@ Conception du plan `docs/tranches/32/02-journal.md` ; choix pris en route :
 - **Visibilité** : admin = propriétaire ou rôle avec le droit `workspace` ; il voit tout. Un membre
   voit ce qui a été fait pour lui et ce qu'ont fait ses agents personnels. L'onglet Journal est
   ouvert à tout membre, le serveur filtre.
+  Exception, pour tous, admins compris : une conversation privée d'un autre humain (DM, D-121)
+  ne se lit pas par le journal, ni ses appels d'outils ni les changements qu'ils ont faits.
 - **Secrets** : `recordChange` masque chaque chaîne (registre des secrets) avant l'écriture ; la
   lecture masque encore les entrées et résultats des appels d'outils. Le coffre expose pour cela
   `vault.mask()`, en lecture seule. Avant/après d'une note : 4 000 premiers caractères.
