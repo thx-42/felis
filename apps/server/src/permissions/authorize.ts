@@ -99,6 +99,7 @@ const harmless: readonly string[] = [
 
 /** Actions that change the agent's computer. */
 const changing: readonly string[] = [
+  "computer.send",
   "computer.write",
   "computer.exec",
 ] satisfies AgentAction[];

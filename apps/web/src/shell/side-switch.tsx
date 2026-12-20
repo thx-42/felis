@@ -1,40 +1,34 @@
-import { useRouterState } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { SessionButton } from "../sessions/session-button.tsx";
 import {
   openFinder,
   toggleAgents,
   useSideView,
 } from "../sessions/side-view.ts";
 
-const key =
-  "flex h-8 flex-none items-center rounded-sm border border-line bg-raised px-3 text-[13px] text-ink-2 hover:bg-hover hover:text-ink";
-
-/** Beside the search: the conversation's sessions, and who is in it. */
-export function SideSwitch() {
-  const { t } = useTranslation("shell");
+export function SideSwitch({ dm }: { dm: boolean }) {
+  const { t } = useTranslation(["shell", "chat"]);
   const { agents } = useSideView();
-  const path = useRouterState({ select: (state) => state.location.pathname });
-  // Only a conversation has sessions and members.
-  if (!/^\/w\/[^/]+\/t\//.test(path)) return null;
+  const hint = dm
+    ? t(agents ? "side.hideProfile" : "side.showProfile")
+    : t(agents ? "side.hideMembers" : "side.showMembers");
   return (
-    <>
-      <button
-        type="button"
+    <div className="hidden flex-none items-center gap-1 md:flex">
+      <SessionButton
+        icon="search"
+        hint={t("chat:sessions.search")}
+        aria-label={t("side.sessions")}
         aria-haspopup="dialog"
         onClick={() => openFinder()}
-        className={key}
-      >
-        {t("side.sessions")}
-      </button>
-      <button
-        type="button"
+      />
+      <SessionButton
+        icon={dm ? "profile" : "people"}
+        className="hidden lg:flex"
+        hint={hint}
+        aria-label={t("side.agents")}
         aria-pressed={agents}
         onClick={toggleAgents}
-        className={cn(key, agents && "border-accent text-ink")}
-      >
-        {t("side.agents")}
-      </button>
-    </>
+      />
+    </div>
   );
 }

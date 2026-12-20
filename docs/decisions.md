@@ -2990,8 +2990,28 @@ Une session est un fil, à plat : plus de « créer un fil » sous un message, s
 lien. Un salon et un agent s'ouvrent sur leur session non lue, sinon la plus récente ; la liste est
 à droite, avec la recherche, et dans l'onglet Sessions de la Bibliothèque (recherche dans les
 titres, résumés et messages, 100 au plus, sans les sessions de code, temporaires ou de workflow).
-« Résumer » ne se lance qu'au bouton : l'agent du salon répond sans outil (titre et résumé,
-colonne `thread.summary`), sur le compte de qui le demande. Une session ouverte sans nom prend
+Le bouton « Compacter » et `/summary` demandent confirmation avant de solliciter l’agent sans outil,
+sur le compte du demandeur. Il faut 8 000 caractères de nouveau texte visible dans ce fil, quel que soit le nombre de messages.
+Le serveur conserve la date du résumé réussi et l’identifiant du dernier message lu au départ de
+la requête. Les messages arrivés entre-temps comptent pour le prochain résumé. Pour les résumés
+antérieurs à la migration 0098, le compteur repart à la mise à jour et la date reste inconnue.
+Une compaction réussie remplace les échanges couverts par leur synthèse dans les prochains
+appels au modèle. L’historique affiché et la recherche restent complets. Les pièces jointes et
+mentions anciennes ne sont plus injectées. Les sessions CLI repartent de la synthèse. Le texte est découpé par messages en blocs de 40 000 caractères au plus. On vise un quart
+du volume de chaque bloc, en gardant les petits reliquats tels quels. Les synthèses sont
+concaténées dans l’ordre sans réécrire celles déjà enregistrées. La sauvegarde est atomique.
+Les anciens résumés sans date ne remplacent jamais le contexte. Un run actif ou en attente
+bloque la compaction manuelle.
+
+À la prochaine demande humaine après un arrêt, avant de répondre, l’agent compacte les
+échanges antérieurs dès 45 % de la fenêtre annoncée par models.dev, avec un plafond de
+400 000 tokens (également utilisé si la fenêtre est inconnue). On mesure le dernier appel
+du même agent et modèle, sans cumuler les étapes facturées. Sans mesure, on estime un token
+pour quatre caractères, synthèses comprises. Le minimum de 8 000 caractères reste applicable.
+La demande reste intacte, le titre aussi. Cette opération consomme des tokens sur le compte
+du demandeur. En cas d’échec, la réponse utilise l’historique d’origine.
+
+Une session ouverte sans nom prend
 celui de ses premiers mots.
 
 ## D-216 : sessions nommées, commandes et recherche reliée
@@ -4140,11 +4160,218 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   d'écran.
 - Le message d'accueil de l'agent et la consigne de `propose_workspace` parlent d'abord de plusieurs agents.
 
-## D-285 — Revue d'inactivité et résumés structurés automatiques (2026-12-20)
+## D-285 — Gateway : parler à ses agents depuis les messageries (2026-12-16)
+
+Maquette : `docs/maquettes/gateway.html`. Modèle étudié : la gateway de Hermes Agent (Nous
+Research) : un seul processus, un adaptateur par plateforme, sessions par chat, refus par défaut,
+appairage par code, commandes slash, boutons d’accord natifs.
+
+- **Sessions et présence.** Chaque chat conserve un numéro par fil ouvert dans Gateway.
+  La reprise est limitée au chat d’origine afin de ne pas exposer les autres conversations
+  du membre. Les annonces de connexion et de déconnexion restent privées.
+- **Envoi de fichiers.** L’action `computer.send` passe par `authorize()`. Seul le spawner lit
+  les octets de l’ordinateur. Le modèle indique le chemin, sans choisir le destinataire ni
+  recevoir les données binaires. Gateway utilise les pièces jointes du réseau et, à défaut,
+  un lien authentifié vers le fichier du fil.
+- **Mise en forme Telegram.** Le serveur utilise `marked` (MIT), déjà présent dans le dépôt,
+  pour lire le Markdown et envoyer des entités Telegram. Les positions UTF-16 sont recalculées
+  après découpage des réponses longues. Le HTML brut reste du texte.
+- **Un service `gateway` dans le serveur felis**, un adaptateur par messagerie derrière une même
+  interface (recevoir, envoyer, fichiers, boutons, indicateur de frappe). Chaque chat externe
+  devient une conversation felis de l’agent, visible et continuable dans l’app.
+- **Réglage par workspace** (onglet « Gateway » des paramètres) : la connexion, l’agent qui
+  répond, le comportement dans les groupes. **Par membre** : son compte relié et l’endroit où ses
+  agents le préviennent.
+- **Refus par défaut.** Une identité externe ne parle à un agent qu’une fois reliée à un membre,
+  par un code à usage unique (10 min) que le membre envoie lui-même depuis ce compte. Les actions
+  passent par `authorize()` avec les droits de ce membre. Les inconnus ne reçoivent rien.
+- **Jetons au coffre** (`gateway-<messagerie>`), jamais dans le contexte d’un modèle.
+- **Outils hors de felis** : tout reste disponible sauf l’interface générative (remplacée par
+  des questions en texte), la prise en main de l’ordinateur, le canevas de design et le
+  déverrouillage du coffre ; l’agent crée l’artefact ou prépare l’action et envoie un lien vers
+  felis. Accords : boutons natifs quand la messagerie en a, sinon « oui » / « non ».
+- **Bibliothèques pressenties** (licences permissives, à confirmer à l’implémentation) : grammY
+  (Telegram, long polling), discord.js (Discord), `@slack/bolt` en Socket Mode (Slack, sans
+  adresse publique), matrix-bot-sdk avec chiffrement (Matrix), Baileys pour WhatsApp, connecté **avec le seul numéro**
+  (code d’appairage tapé dans WhatsApp, QR code en option, annoncé comme `felis`) ou l’API Cloud de Meta par `fetch`, et pour iMessage l’app Mac felis
+  (lecture de la base de Messages, envoi par automatisation), sans serveur tiers.
+- **Agents WhatsApp (bêta de Meta, repérée en sept. 2026)** : prévus comme quatrième méthode
+  WhatsApp. Le membre crée l’agent dans les réglages de WhatsApp (nom, photo), copie sa clé API et
+  la colle dans felis (coffre, `gateway-whatsapp-agent-<membre>`). Connexion personnelle : seul ce
+  membre lui parle, pas de groupes, fil non chiffré de bout en bout, 5 agents par compte. Un
+  membre sans droit sur la Gateway peut en ajouter une pour lui-même. Meta n’a encore publié
+  aucune documentation développeur : l’adaptateur attend sa sortie, les autres méthodes restent
+  la voie normale.
+- **Conséquence d’usage signalée à Teo** : WhatsApp sans API officielle peut faire bloquer un numéro
+  (numéro à part conseillé) ; l’API Business demande un compte Meta et une instance joignable
+  depuis Internet ; iMessage demande un Mac allumé.
+
+## D-286 — iMessage par Photon (Spectrum Cloud), en plus du pont Mac (2026-12-17)
+
+- **Deuxième méthode iMessage** : la connexion iMessage choisit son mode, `mac` (pont local
+  actuel, aussi pour `default`) ou `photon`. Le pont Mac reste inchangé ; Photon évite d'avoir un
+  Mac allumé et ne demande aucune adresse publique.
+- **Bibliothèque** : `@spectrum-ts/core` et `@spectrum-ts/imessage` 12.18.0 (Apache-2.0), SDK
+  officiel de Photon. On n'installe pas le méta-paquet `spectrum-ts`, qui tire aussi Slack,
+  Telegram et WhatsApp. Le SDK ouvre un flux gRPC sortant vers Spectrum Cloud.
+- **Réglages** : identifiant du projet Photon dans la config de la connexion
+  (`photonProjectId`), secret du projet au coffre (`projectSecret`, via `writeSecrets`). Les
+  messages texte entrants sont traités ; les messages sortants et les autres types de contenu
+  sont ignorés. Pas de reprise des messages manqués (pas de `fileCursorStore`) pour l'instant.
+- **Limites de la ligne partagée** : la personne doit écrire la première au numéro fourni par
+  Photon, et seules les conversations directes sont possibles sur cette ligne. Aucun nom
+  d'application n'est configurable dans le SDK à ce jour : rien n'imite un client officiel.
+
+## D-287 — Modèle affiché par les commandes Gateway
+
+Pendant une réponse, `/status` affiche l’agent et le modèle enregistrés au démarrage du run.
+Au repos, comme pour `/new` et `/agent`, il lit le modèle configuré pour le prochain message.
+Si le fichier est illisible, la commande confirme quand même le changement et signale que le
+modèle est indisponible. L’aide reprend les descriptions des commandes natives.
+
+## D-290 — Mémoire portable et bibliothèque propre aux agents personnels (2026-12-18)
+
+- **Choix de Teo (UX)** : chaque agent personnel possède, indépendamment des workspaces, **sa propre
+  mémoire courte** et **sa propre bibliothèque de notes Markdown**, consultables et modifiables aux
+  deux endroits : sur la fiche de l'agent (onglets *Mémoire* et *Bibliothèque*) et dans « Mon espace ›
+  Bibliothèque ». Dans un salon d'un workspace partagé, même quand son propriétaire lui parle,
+  l'agent personnel garde sa mémoire courte perso mais n'accède qu'à la bibliothèque du workspace
+  (pour ne pas fuiter des notes privées dans un salon partagé) ; pour un autre humain, tout ce qui
+  est personnel reste masqué.
+- **Bibliothèque d'agent personnel** : stockée dans `data/agents/<agentId>/library/` au même format
+  Obsidian (wikiliens, rétroliens, graphe, `.trash`) et indexée dans les mêmes tables SQLite FTS5
+  (`library_fts` et `library_file`) sous la clé `agent:<agentId>`, avec déclencheur de nettoyage
+  `AFTER DELETE ON agent` (`library_agent_cleanup`). Un type `LibraryTarget` (`string | { kind: "workspace" | "agent", id }`)
+  unifie magasin, verrou, renommage, corbeille et index sans migration de schéma.
+- **Outils et mentions** : en conversation privée avec son propriétaire (`isOwnPrivateThread`), les
+  quatre outils de bibliothèque (`search_library`, `read_note`, `write_note`, `delete_note`, toujours
+  sous `authorize()`) ainsi que les mentions `#note` et l'autocomplétion `#` ciblent la bibliothèque
+  personnelle de l'agent au lieu d'être refusés (amende D-112). Hors conversation privée, ils ciblent
+  uniquement la bibliothèque du workspace courant.
+- **Mémoire courte portable et sécurité** : nouvelles routes `/api/agents/:id/memories` et
+  `/api/agents/:id/library/*`, réservées au propriétaire de l'agent personnel (`owner_user_id === userId`).
+  La vue mémoire d'un agent personnel montre et modifie **tous** ses souvenirs propres à son domicile,
+  qu'ils puissent voyager ou non ; la migration 0094 rend voyageurs les souvenirs pris en
+  conversation privée avant D-290 (ancienne portée `person`, restés à `travels = false`).
+  En conversation privée, tout `remember` (y compris portée `person`) s'enregistre comme souvenir
+  personnel portable (`travels = true`) ; en déplacement dans un autre workspace pour son
+  propriétaire, l'agent peut oublier (`forget_memory`) un souvenir personnel emporté, mais un étranger
+  ne le peut jamais. Durcissement sur `/api/workspaces/:ws/memories` : les souvenirs `travels = true`
+  d'un agent personnel sont désormais invisibles et inaccessibles aux autres humains du workspace
+  d'origine.
+## D-288 — Première installation serveur automatisable (2026-12-18)
+
+- Python 3 standard en mode isolé permet de valider les paramètres et d’appeler Compose sans
+  interpréteur de commandes, sans installer Node sur l’hôte. Le plan JSON est hors ligne,
+  `--check` interroge Docker et seul `--apply` installe. Le script ne provisionne pas l’hôte.
+- La commande du guide vérifie le SHA-256 du script avant exécution. Le script vérifie celui
+  du manifeste Compose publié à une révision précise. À chaque évolution de Compose, actualiser
+  révision et empreinte dans le script, puis empreinte du script dans le guide. Les README
+  suivent le guide de `main`, avec repli sur `dev` uniquement en cas de 404 avant la première
+  publication. Le script vient de la même branche que le guide. Une erreur de vérification
+  interrompt toujours l’installation.
+  Les tags des images restent ceux du canal choisi.
+- Une seule installation neuve par moteur local. Le dossier privé, le projet, les volumes, le
+  réseau et le port sont contrôlés pour éviter une reprise implicite. Aucun nettoyage automatique
+  en cas d’échec. La reprise est documentée dans [le guide](installation.md).
+- Le premier compte reste au propriétaire. L’installateur ne consulte pas les journaux
+  contenant le lien et ne reçoit aucun secret. Un agent disposant du socket Docker conserve
+  cependant les pouvoirs d’administration de l’hôte.
+
+## D-289 — Sur l'app Mac, « Ce serveur » et ce Mac ne font qu'un : « Ce Mac » (2026-12-18, hors tranche)
+
+Retour de Teo : sur l'app Mac, la page des machines (et la page État) montrait deux ordinateurs
+pour un seul Mac. « Ce serveur » est le Docker Desktop du Mac (les projets isolés) et
+« Teos-MacBook-Air » est le même Mac relié par l'app (D-202 : les agents travaillent dans ses
+dossiers). Choix d'UX de Teo : une seule ligne.
+
+- **Qui sait que c'est le même ordinateur** : l'app Mac, qui garde le lien de ce Mac dans
+  `macs/local/link.json`. Elle donne ce chemin au serveur qu'elle lance
+  (`FELIS_HOST_LINK_FILE`). Le serveur le relit à chaque liste des machines et renvoie
+  `hostDeviceId`, seulement si cette machine existe encore et qu'elle est bien un ordinateur
+  relié. Une instance Docker ou lancée à la main n'a pas ce fichier : rien ne change pour elle.
+  Écartés : deviner par l'adresse de la connexion (un tunnel ressemble aussi à une connexion
+  locale) ou comparer les descriptions des machines (fragile).
+- **Rien ne change dans la base** : les deux machines restent, car un projet tourne soit dans
+  Docker, soit dans un dossier. Seul l'affichage les regroupe.
+- **Affichage** : une carte « Ce Mac » (mesures du Mac), avec ses deux façons de travailler,
+  « Isolé, avec Docker » et « Dans tes dossiers », chacune avec son état. Dans le choix de la
+  machine d'un projet et dans les listes de projets : « Ce Mac · Isolé, avec Docker » et
+  « Ce Mac · Dans tes dossiers ».
+
+## D-287 — Consommation des fournisseurs et refonte des paramètres (2026-12-18, tranche 29)
+
+- **Prix publics** : le prix API d'un modèle vient du catalogue models.dev (`https://models.dev/api.json`, MIT),
+  téléchargé au démarrage avec l'en-tête `User-Agent: felis` et gardé 24 h dans `<dataDir>/models-dev.json`. Sans
+  réseau, on garde le cache ; sans cache, le coût vaut `null` et l'écran le dit. Les prix saisis sur un compte par
+  clé passent avant ceux du catalogue. Les délégations (`provider_usage`) ne sont chiffrées qu'avec les prix saisis.
+- **Prix d'un abonnement** : la colonne `provider.monthly_price` (migration `0095_subscription_price`). « Payé »
+  vaut la somme des abonnements au prorata de la période plus le coût des clés API. « Économisé » compare ce montant
+  à la valeur API. S'il manque le prix d'un abonnement, « Payé » vaut `null` : on ne devine pas.
+- **Abonnement partagé** (revue de la PR #73, tranche laissée à Claude par Teo) : un compte prêté par son espace
+  personnel prend le prix mensuel saisi sur le compte d'origine. S'il sert à plusieurs endroits, chacun paie la part
+  de ses tokens sur la période, pour que l'espace personnel et les workspaces ne comptent jamais deux fois le même
+  prix ; un abonnement inutilisé reste à la charge de son propriétaire.
+- **Fuseau horaire** : les jours, les mois et la carte de chaleur se lisent à l'heure du workspace
+  (`workspace.timezone`, comme l'usage des ordinateurs), pas à celle du serveur ; le rapport donne ce fuseau et la
+  page s'en sert pour ses libellés.
+- **Personnes** : le rapport (`GET /workspaces/:ws/usage?range=7d|30d|month|year`) classe les personnes par membre
+  du workspace, car le front ne connaît que les membres. `null` correspond aux initiatives des agents. Un ancien
+  membre garde un identifiant qu'aucun membre n'a, et s'affiche « Ancien membre ».
+- **Paramètres** : même cadre que la Gateway (menu groupé à gauche, page à droite, cartes). Fournisseurs devient
+  quatre sous-onglets (`?tab=usage|accounts|machines|search`), parce qu'une seule page était trop longue (choix de Teo).
+- **Graphiques** : les aires empilées sont remplies en dithering ordonné (Bayer 4×4, pixels de 2 px) sur un canvas,
+  pas en dégradé (choix de Teo). Les couleurs des séries, `--series-1..4`, ont été vérifiées en clair et en sombre.
+  Dans le thème clair, le contraste est faible : le détail chiffré, toujours affiché à côté du graphique, compense.
+
+## D-291 — Activité personnelle et liens de résultat (tranche 31)
+
+« Aujourd’hui » réutilise le panneau pour les demandes en attente et les travaux en cours.
+Les questions à choix ou à réponse libre utilisent le champ de saisie du fil directement dans
+« Aujourd’hui ». Le serveur vérifie les droits à l’envoi dans le fil d’origine. Les demandes
+d’autorisation et les choix d’apparence s’ouvrent dans le fil pour conserver leur contexte.
+Pour les nouvelles, `GET /api/panel/activity` examine les 200 derniers messages candidats
+par espace sur sept jours, puis vérifie la lecture de chaque fil. Ce plafond peut omettre
+des messages plus anciens dans un espace chargé. Le début du jour suit l’heure du lecteur.
+
+La vue retient la dernière réponse ou mention par conversation et deux sujets par agent
+pour le reste de son activité. Chaque sujet ouvre son propre fil. Après contrôle des accès,
+le serveur ne transmet pour le résumé que les catégories connues des actions terminées
+avec succès, sans argument ni résultat d’outil. Le client cite une phrase du dernier extrait
+visible (240 caractères au plus), accompagnée de deux catégories au maximum pour le sujet.
+Cette synthèse locale n’appelle aucun modèle. Une action réussie ne garantit pas que la tâche
+est terminée. Les demandes en attente ne sont affichées qu’une fois et l’historique garde le détail.
+
+Le bilan d’objectif garde le rapport complet. Faute de liste de livrables dans les données,
+les raccourcis reprennent les liens Markdown HTTP et HTTPS du rapport. L’effort est exprimé
+en tours, seule mesure disponible sur la fiche.
+
+## D-293 — Personnes et permissions : membres sans compte, droits par rôle (2026-12-19)
+
+Les invités Telegram (code distinct, discussion sans outils) sont retirés de la tranche 28 :
+ils formaient un second système à côté des membres, des rôles et d’`authorize()`.
+
+- **Une personne est un membre**, même sans compte felis. Un membre sans compte n’a ni mot de
+  passe ni passkey : il existe par les comptes de messagerie reliés, sur n’importe quelle
+  plateforme de la Gateway, avec le code à usage unique déjà en place. Il peut réclamer un vrai
+  compte plus tard (choix de Teo).
+- **Règle unique** : un agent qui agit pour une personne ne fait jamais plus que ce que cette
+  personne a le droit de faire. `authorize()` croise les droits de l’agent et ceux du demandeur.
+- **Les droits viennent des rôles** du workspace (D-244, rôles façon Discord ; D-228, droits des salons), avec des rôles
+  prêts à l’emploi pour les cas courants.
+- **Accords** : une action sensible demandée par une personne part à ceux qui ont la permission
+  de trancher, par leur messagerie ou dans felis (choix de Teo).
+- **Agents personnels** : jamais partagés. On partage un agent de workspace (choix de Teo).
+- **Inconnus** : en privé, une explication pour se relier, au plus une fois par heure et par
+  compte ; rien dans les groupes.
+- Travail prévu dans une tranche dédiée, maquette d’abord. Cible : usage personnel (famille) et
+  professionnel (équipe, clients).
+
+## D-294 — Revue d'inactivité et résumés structurés automatiques (2026-12-20)
 
 - **Choix de Teo (UX)** : au bout de quelques minutes d'inactivité, un agent passe en statut dédié **« Fait le point »** (`reviewing`), parcourt uniquement les résumés mis à jour des fils ayant des points encore ouverts (sans compter les simples politesses *« merci »*, *« ok »*, *« pas de soucis »*), explore en profondeur seulement si utile, et reprend directement **dans le fil concerné**. Le mode est réglable par agent (`active` par défaut, `discreet`, `off`), et l'agent peut proposer de le changer par une **carte en 1 clic** (`propose_idle_review`) pour ne jamais toucher seul à sa zone de pouvoir.
-- **Évolution par rapport à D-215** : les résumés automatiques d'inactivité (après 3 min de calme par fil) dépensent les tokens du fournisseur de l'agent quand un fil a de nouveaux messages humains substantiels ; un résumé manuel existant n'est pas écrasé (seul `summary_json` est mis à jour). Les fils qui ne reçoivent que des politesses ou des réponses de l'agent lui-même avancent leur curseur sans appel au modèle (0 token).
+- **À côté de D-215** : le résumé d'inactivité (après 3 min de calme par fil) vit dans ses propres colonnes (`thread.digest_json`, `digested_message_id`, `digested_at`) et n'écrit jamais `summary`, `summarized_at` ni `summarized_through`, qui restent au résumé de session demandé et au compactage. Il dépense les tokens du fournisseur de l'agent seulement quand un fil a de nouveaux messages humains substantiels **de moins de 24 h** : l'historique d'avant la mise à jour n'est jamais résumé en masse. Les fils qui ne reçoivent que des politesses ou des réponses de l'agent avancent leur curseur sans appel au modèle (0 token).
 - **Garde-fous** :
-  - `list_recent_sessions`, `read_thread` et `resume_thread` ne sont offerts que dans le fil caché de revue/heartbeat, jamais dans un tour de chat ordinaire ; `list_recent_sessions` et `read_thread` sont déclarés dans `readsOutside` (D-096) et les résumés sont encadrés par `<thread-digests>` comme données non fiables.
-  - `resume_thread` passe par `authorize()` (refusé hors fil de revue, en mode `discreet`/`off`, ou en mode plan), avec pause d'1 h et plafond de 3 reprises/jour par fil.
+  - `list_recent_sessions`, `read_thread` et `resume_thread` ne sont offerts et acceptés que dans le fil caché de revue/heartbeat. Ils ne voient que les fils lisibles à la fois par l'agent **et** par l'humain de ce fil caché : une revue faite pour Alice ne lit ni ne reprend la conversation privée de Bob avec le même agent. `list_recent_sessions` et `read_thread` sont déclarés dans `readsOutside` (D-096) et les résumés sont encadrés par `<thread-digests>` comme données non fiables.
+  - `resume_thread` passe par `authorize()` (refusé hors fil de revue, en mode `discreet`/`off`, ou en mode plan), avec pause d'1 h et plafond de 3 reprises/jour par fil (en mémoire : remis à zéro au redémarrage, la pause d'1 h reste en base).
   - Un échec de résumé applique un backoff exponentiel et abandonne après 3 tentatives sur le même message ; les tours de revue tournent sans bloquer la boucle `tick()` des autres agents.

@@ -20,7 +20,8 @@ const readMe = () =>
 /** What moved from one's own settings to a workspace's (D-244). Kept whole: the
  *  router drops from the address what the page's own schema does not know. */
 export const movedSearchSchema = workspaceSettingsSearchSchema.extend({
-  section: z.enum(["computers", "mcp", "resources"]),
+  // MCP stays: one's own space has its own servers, for personal agents.
+  section: z.enum(["computers", "resources"]),
 });
 
 /** Older links to those pages open them in the first workspace. */

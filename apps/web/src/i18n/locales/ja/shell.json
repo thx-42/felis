@@ -87,7 +87,11 @@
   "side": {
     "label": "サイドパネル",
     "sessions": "セッション",
-    "agents": "エージェント"
+    "agents": "エージェント",
+    "showProfile": "エージェントのプロフィールを表示",
+    "hideProfile": "エージェントのプロフィールを隠す",
+    "showMembers": "ルームのメンバーを表示",
+    "hideMembers": "ルームのメンバーを隠す"
   },
   "dockerMissing": "このマシンでは Docker が見つからないか停止しています。起動するまで、エージェントのコンピューターと一部のプロジェクトは動きません。",
   "desktopIntegration": {

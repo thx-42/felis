@@ -30,45 +30,6 @@ function useBirth(workspaceId: string, onBorn: (threadId: string) => unknown) {
   });
 }
 
-const steps = ["model", "talk", "accept"] as const;
-
-/** What happens between now and the agent's first day, in three short steps. */
-function Steps() {
-  const { t } = useTranslation("onboarding");
-  return (
-    <ol className="flex items-center gap-2.5 rounded-md border border-line bg-panel px-3.5 py-3">
-      {steps.map((step, index) => (
-        <li key={step} className="contents">
-          {index === 0 ? null : (
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.7"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="t3 flex-none"
-            >
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          )}
-          <span className="flex flex-1 items-center gap-2">
-            <span className="num grid size-[22px] flex-none place-items-center rounded-full border border-line-2 bg-raised text-[11px]">
-              {index + 1}
-            </span>
-            <span className="t2 text-xs leading-tight">
-              {t(`agent.steps.${step}`)}
-            </span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
 /** All an agent needs before it can talk: whose it is, and what it thinks with. */
 export function AgentSetup({
   workspaceId,
@@ -93,8 +54,8 @@ export function AgentSetup({
   const body = birthSchema.safeParse(choice);
   const error = failureText(birth.error);
   return (
-    <div className="flex flex-col gap-5">
-      <Steps />
+    <div className="flex flex-col gap-4 sm:gap-5">
+      <p className="t3 text-[13px]">{t("agent.next")}</p>
       {personalOnly ? null : (
         <KindChoice
           personal={choice.personal}
@@ -114,17 +75,21 @@ export function AgentSetup({
           {error}
         </p>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        {onCancel === undefined ? (
-          <span />
-        ) : (
-          <Button variant="ghost" size="lg" onClick={onCancel}>
+      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {onCancel === undefined ? null : (
+          <Button
+            variant="ghost"
+            size="lg"
+            className="w-full sm:mr-auto sm:w-auto"
+            onClick={onCancel}
+          >
             {t("agent.cancel")}
           </Button>
         )}
         <Button
           variant="accent"
           size="lg"
+          className="w-full sm:w-auto"
           disabled={!body.success || birth.isPending}
           onClick={() => body.success && birth.mutate(body.data)}
         >

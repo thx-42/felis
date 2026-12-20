@@ -11,14 +11,15 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "或用自己的话回答…",
+    "explain": "说明拒绝原因",
     "refusalPlaceholder": "或说明你拒绝的理由…",
     "send": "发送",
     "uploading": "正在上传文件…",
     "steerHint": {
-      "now": "你的消息将在下一步引导智能体 ·",
-      "later": "你的消息将在任务完成后读取 ·"
+      "now": "下一步读取消息 ·",
+      "later": "任务结束时读取消息 ·"
     },
-    "steerSettings": "在设置中更改",
+    "steerSettings": "更改",
     "attach": "附加文件",
     "attachTitle": "附加文件（最大 20 MB）",
     "skipHint": "有一个问题在等待。按 Escape 跳过：智能体将会知道。",
@@ -131,12 +132,13 @@
     "resumingThread": "正在恢复待处理的线程"
   },
   "approval": {
+    "anyway": "仍然允许",
     "label": "审批请求",
     "ask": {
       "bash": "{{name}} 请求运行命令",
       "read_file": "{{name}} 请求读取文件",
       "write_file": "{{name}} 请求写入文件",
-      "mcp": "{{name}} 请求使用工具",
+      "mcp": "{{name}} 请求使用 {{tool}}",
       "edit_file": "{{name}} 请求编辑文件",
       "python": "{{name}} 请求运行 Python",
       "lsp": "{{name}} 请求分析代码",
@@ -154,22 +156,27 @@
     "deny": "拒绝",
     "alwaysTool": "始终允许此工具",
     "serverAsks": "服务还要求你确认：",
+    "parameters": "查看参数",
     "guardDoubts": "守卫有疑虑："
   },
   "conversation": {
     "readOnly": "你可以阅读此房间，但不能在其中发言。",
     "actionFailed": "操作失败。请检查网络连接后重试。",
+    "responder": "{{name}} 会在这里回复你",
     "composerLabel": "写给 {{title}}",
     "agentFallback": "该智能体",
     "loading": "正在加载消息…",
     "retry": "重试",
-    "messagesLabel": "来自 {{title}} 的消息"
+    "messagesLabel": "来自 {{title}} 的消息",
+    "members": "成员",
+    "closeMembers": "关闭成员"
   },
   "markdown": {
     "imageFallback": "图片",
     "imageBroken": "{{alt}}（图片未找到）"
   },
   "messageFrame": {
+    "openProfile": "查看 {{name}} 的资料",
     "runTokens": " · {{input}} 个输入 token，{{output}} 个输出",
     "unknownMember": "未知成员",
     "agentBadge": "智能体"
@@ -301,7 +308,7 @@
     "devtools": "分析此会话：上下文、工具、请求",
     "clear": "在新会话中重新开始",
     "sessions": "搜索会话",
-    "summary": "总结此会话",
+    "summary": "压缩上下文",
     "rename": "重命名此会话：后面写名称"
   },
   "workflowCard": {
@@ -322,6 +329,7 @@
     "cancel": "停止回复",
     "cancelTitle": "停止回复 (Esc)",
     "jump": "跳转到 {{name}} 的消息",
+    "quote": "回复 {{name}} · “{{text}}”",
     "gone": "原消息已删除"
   },
   "pending": {
@@ -442,8 +450,11 @@
     "nameNeeded": "请提供名称：/rename 后面加上新名称。",
     "new": "新会话",
     "search": "搜索会话",
-    "summarize": "总结",
-    "summarizing": "总结中…",
+    "summarize": "压缩",
+    "summarizing": "正在压缩…",
+    "summaryProgress": "新文本：{{current}} / {{minimum}} 个字符",
+    "lastSummary": "上次压缩：{{date}}",
+    "confirmSummary": "保留此前的摘要并压缩新的交流？历史记录仍然可见。此操作会消耗令牌。",
     "recap": "摘要",
     "none": "没有会话。",
     "all": "在资料库中查看全部",
@@ -458,7 +469,8 @@
       "dm": "私信"
     },
     "current": "当前",
-    "more": "对话操作"
+    "more": "对话操作",
+    "origin": "来自 {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "新智能体：{{name}}",

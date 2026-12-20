@@ -2,9 +2,20 @@ import { expect, test } from "vitest";
 import { placeTarget } from "./place-target.ts";
 
 test("an account place opens its settings section", () => {
+  expect(placeTarget("account.sensors", undefined)).toEqual({
+    to: "/settings",
+    search: { section: "sensors" },
+  });
+});
+
+test("the providers place opens their accounts, where one adds one", () => {
   expect(placeTarget("account.providers", undefined)).toEqual({
     to: "/settings",
-    search: { section: "providers" },
+    search: { section: "providers", tab: "accounts" },
+  });
+  expect(placeTarget("workspace.providers", "w1")).toEqual({
+    to: "/w/w1/settings",
+    search: { section: "providers", tab: "accounts" },
   });
 });
 

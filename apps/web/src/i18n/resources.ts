@@ -9,6 +9,7 @@ import fr_common from "./locales/fr/common.json" with { type: "json" };
 import fr_computer from "./locales/fr/computer.json" with { type: "json" };
 import fr_devtools from "./locales/fr/devtools.json" with { type: "json" };
 import fr_dms from "./locales/fr/dms.json" with { type: "json" };
+import fr_gateway from "./locales/fr/gateway.json" with { type: "json" };
 import fr_goals from "./locales/fr/goals.json" with { type: "json" };
 import fr_manage from "./locales/fr/manage.json" with { type: "json" };
 import fr_mcp from "./locales/fr/mcp.json" with { type: "json" };
@@ -63,6 +64,7 @@ const fr = {
   computer: fr_computer,
   devtools: fr_devtools,
   dms: fr_dms,
+  gateway: fr_gateway,
   goals: fr_goals,
   manage: fr_manage,
   mcp: fr_mcp,

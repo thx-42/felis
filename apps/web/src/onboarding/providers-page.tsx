@@ -1,152 +1,18 @@
-import {
-  type ApiKeyPreset,
-  type CreateProvider,
-  type Provider,
-  type ProviderPreset,
-  providerSchema,
-} from "@felis/shared";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Provider } from "@felis/shared";
 import { useNavigate, useParams } from "@tanstack/react-router";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ApiError, api } from "../lib/api.ts";
 import { LentAccounts } from "../settings/lent-accounts.tsx";
 import { ClaudeSetup } from "../settings/subscription-connection.tsx";
 import { useSubscriptionStatus } from "../settings/subscription-queries.ts";
 import { useSpace } from "../space/queries.ts";
 import { Button } from "../ui/button.tsx";
-import { Input } from "../ui/input.tsx";
 import { ChatgptConnect } from "./chatgpt-connect.tsx";
 import { ConfiguredProviders } from "./configured-providers.tsx";
-import { buildProviderBody } from "./form.ts";
 import { OnboardingLayout } from "./onboarding-layout.tsx";
+import { ProviderForm } from "./provider-form.tsx";
 import { type Choice, ProviderPicker } from "./provider-picker.tsx";
 import { useProviders } from "./queries.ts";
-
-const fieldClass = "field label";
-
-function ProviderFields({
-  preset,
-  baseUrl,
-  apiKey,
-  onBaseUrl,
-  onApiKey,
-}: {
-  preset: ProviderPreset;
-  baseUrl: string;
-  apiKey: string;
-  onBaseUrl: (value: string) => void;
-  onApiKey: (value: string) => void;
-}) {
-  const { t } = useTranslation("onboarding");
-  return (
-    <>
-      {preset === "openai-compatible" ? (
-        <label htmlFor="provider-base-url" className={fieldClass}>
-          {t("providers.baseUrlLabel")}
-          <Input
-            id="provider-base-url"
-            type="url"
-            value={baseUrl}
-            onChange={(event) => onBaseUrl(event.target.value)}
-            placeholder={t("providers.baseUrlPlaceholder")}
-            autoComplete="off"
-          />
-        </label>
-      ) : null}
-      <label htmlFor="provider-key" className={fieldClass}>
-        {t("providers.apiKeyLabel")}
-        <Input
-          id="provider-key"
-          type="password"
-          value={apiKey}
-          onChange={(event) => onApiKey(event.target.value)}
-          autoComplete="off"
-          spellCheck={false}
-          maxLength={500}
-          className="mono"
-        />
-      </label>
-    </>
-  );
-}
-
-function ProviderForm({
-  workspaceId,
-  preset,
-  onAdded,
-}: {
-  workspaceId: string;
-  preset: ApiKeyPreset;
-  onAdded: (providerId: string) => void;
-}) {
-  const { t } = useTranslation("onboarding");
-  const [baseUrl, setBaseUrl] = useState("");
-  const [apiKey, setApiKey] = useState("");
-  const [error, setError] = useState<string>();
-  const queryClient = useQueryClient();
-  const mutation = useMutation({
-    mutationFn: (body: CreateProvider) =>
-      api(
-        `/api/workspaces/${encodeURIComponent(workspaceId)}/providers`,
-        providerSchema,
-        { body },
-      ),
-    onSuccess: async (provider) => {
-      setApiKey("");
-      setError(undefined);
-      await queryClient.invalidateQueries({
-        queryKey: ["providers", workspaceId],
-      });
-      onAdded(provider.id);
-    },
-  });
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(undefined);
-    try {
-      await mutation.mutateAsync(
-        buildProviderBody({ preset, baseUrl, apiKey }),
-      );
-    } catch (failure) {
-      setError(
-        failure instanceof ApiError
-          ? failure.message
-          : failure instanceof Error
-            ? failure.message
-            : t("providers.testFailed"),
-      );
-    }
-  }
-
-  return (
-    <form onSubmit={submit} className="flex flex-col gap-4">
-      <div className="flex flex-col gap-3 rounded-md border border-line bg-panel p-3.5">
-        <ProviderFields
-          preset={preset}
-          baseUrl={baseUrl}
-          apiKey={apiKey}
-          onBaseUrl={setBaseUrl}
-          onApiKey={setApiKey}
-        />
-        {error === undefined ? null : (
-          <p role="alert" className="text-sm text-danger">
-            {error}
-          </p>
-        )}
-        <Button
-          type="submit"
-          variant="accent"
-          size="lg"
-          className="w-full"
-          disabled={mutation.isPending || apiKey.trim() === ""}
-        >
-          {mutation.isPending ? t("providers.testing") : t("providers.submit")}
-        </Button>
-      </div>
-    </form>
-  );
-}
 
 /** The list to pick from, then what that choice needs to be added. */
 function ProviderChooser({
@@ -155,12 +21,14 @@ function ProviderChooser({
   choice,
   onChoice,
   onOpen,
+  onAdded,
 }: {
   workspaceId: string;
   providers: Provider[];
   choice: Choice;
   onChoice: (choice: Choice) => void;
   onOpen: (providerId: string) => void;
+  onAdded: () => void;
 }) {
   const own = providers.filter((entry) => !entry.lent);
   const subscription = (preset: Choice) =>
@@ -190,15 +58,10 @@ function ProviderChooser({
           key={choice}
           workspaceId={workspaceId}
           preset={choice}
-          onAdded={onOpen}
+          onAdded={onAdded}
+          submitVariant="secondary"
         />
       )}
-      <ConfiguredProviders
-        workspaceId={workspaceId}
-        providers={own}
-        onOpen={onOpen}
-      />
-      <LentAccounts workspaceId={workspaceId} />
     </>
   );
 }
@@ -210,6 +73,64 @@ function useReady(providers: Provider[]): boolean {
   return (
     providers.some((entry) => entry.preset !== "chatgpt") ||
     status.data?.state === "connected"
+  );
+}
+
+function BackToProviders({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <Button variant="ghost" size="sm" className="self-start" onClick={onClick}>
+      <span aria-hidden="true">←</span>
+      {t("providers.back")}
+    </Button>
+  );
+}
+
+function ProviderList({
+  workspaceId,
+  providers,
+  onOpen,
+}: {
+  workspaceId: string;
+  providers: Provider[];
+  onOpen: (providerId: string) => void;
+}) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <>
+      <p className="t2 text-sm">{t("providers.linkedHint")}</p>
+      <ConfiguredProviders
+        workspaceId={workspaceId}
+        providers={providers}
+        onOpen={onOpen}
+      />
+    </>
+  );
+}
+
+function AddAnother({ onClick }: { onClick: () => void }) {
+  const { t } = useTranslation("onboarding");
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="-mt-1 self-start"
+      onClick={onClick}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      {t("providers.addAnother")}
+    </Button>
   );
 }
 
@@ -226,32 +147,45 @@ function ProviderSetup({
   const providers = useProviders(workspaceId);
   const [choice, setChoice] = useState<Choice>("opencode-go");
   const existing = providers.data ?? [];
+  const own = existing.filter((entry) => !entry.lent);
   const [openId, setOpenId] = useState<string>();
+  const [adding, setAdding] = useState(false);
   const open = existing.find((entry) => entry.id === openId);
   const ready = useReady(existing);
+  const showingList = open === undefined && own.length > 0 && !adding;
+  const backTo = () => {
+    setOpenId(undefined);
+    setAdding(false);
+  };
+  const openDetail = (providerId: string) => {
+    setOpenId(providerId);
+    setAdding(false);
+  };
 
   return (
     <OnboardingLayout step={step} title={t("providers.titleOwned")} wide>
-      {open === undefined ? (
-        <ProviderChooser
+      {open !== undefined ? (
+        <>
+          <BackToProviders onClick={backTo} />
+          <ConfiguredProviders workspaceId={workspaceId} providers={[open]} />
+        </>
+      ) : showingList ? (
+        <ProviderList
           workspaceId={workspaceId}
-          providers={existing}
-          choice={choice}
-          onChoice={setChoice}
-          onOpen={setOpenId}
+          providers={own}
+          onOpen={openDetail}
         />
       ) : (
         <>
-          <Button
-            variant="ghost"
-            size="sm"
-            className="self-start"
-            onClick={() => setOpenId(undefined)}
-          >
-            <span aria-hidden="true">←</span>
-            {t("providers.back")}
-          </Button>
-          <ConfiguredProviders workspaceId={workspaceId} providers={[open]} />
+          {own.length > 0 ? <BackToProviders onClick={backTo} /> : null}
+          <ProviderChooser
+            workspaceId={workspaceId}
+            providers={existing}
+            choice={choice}
+            onChoice={setChoice}
+            onOpen={openDetail}
+            onAdded={backTo}
+          />
         </>
       )}
       {providers.isError ? (
@@ -259,27 +193,16 @@ function ProviderSetup({
           {t("providers.loadFailed")}
         </p>
       ) : null}
+      {open === undefined ? <LentAccounts workspaceId={workspaceId} /> : null}
+      {showingList ? <AddAnother onClick={() => setAdding(true)} /> : null}
       <Button
-        variant="secondary"
-        size="sm"
-        className="self-end"
+        variant="accent"
+        size="lg"
+        className="w-full"
         disabled={!ready}
         onClick={onContinue}
       >
         {t("providers.continue")}
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.7"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M5 12h14M13 6l6 6-6 6" />
-        </svg>
       </Button>
     </OnboardingLayout>
   );

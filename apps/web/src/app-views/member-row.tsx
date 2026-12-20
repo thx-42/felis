@@ -7,7 +7,7 @@ import { useDmSender } from "../dms/use-dm-sender.ts";
 import { useRoleMenu } from "../manage/role-menu.tsx";
 import { useStatusLabel, WithStatus } from "../presence/status-dot.tsx";
 import { Badge } from "../ui/badge.tsx";
-import { type MenuEntry, RightClickMenu } from "./menu.tsx";
+import { ButtonMenu, type MenuEntry, RightClickMenu } from "./menu.tsx";
 
 type Props = {
   member: SidebarMember;
@@ -19,7 +19,7 @@ type Props = {
 };
 
 const rowClass =
-  "row w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
+  "row min-w-0 flex-1 w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 function RowButton({
   member,
@@ -93,13 +93,22 @@ function AgentRow(props: Props & { agentId: string }) {
   return (
     <li>
       <RightClickMenu entries={entries}>
-        <div>
+        <div className="flex items-center">
           <RowButton
             member={member}
             status={status}
             onSelect={onSelect}
             chief={chief}
           />
+          {entries.length > 1 ? (
+            <ButtonMenu
+              entries={entries}
+              label={t("memberRow.actions", { name: member.displayName })}
+              className="icon-btn size-[var(--touch)] flex-none md:pointer-fine:hidden"
+            >
+              ⋯
+            </ButtonMenu>
+          ) : null}
         </div>
       </RightClickMenu>
       {error === undefined ? null : (
@@ -123,8 +132,17 @@ function HumanRow(props: Props) {
   return (
     <li>
       <RightClickMenu entries={entries}>
-        <div>
+        <div className="flex items-center">
           <RowButton member={member} status={status} onSelect={onSelect} />
+          {entries.length > 1 ? (
+            <ButtonMenu
+              entries={entries}
+              label={t("memberRow.actions", { name: member.displayName })}
+              className="icon-btn size-[var(--touch)] flex-none md:pointer-fine:hidden"
+            >
+              ⋯
+            </ButtonMenu>
+          ) : null}
         </div>
       </RightClickMenu>
     </li>

@@ -69,10 +69,22 @@ export async function shot(page: Page, name: string): Promise<void> {
 }
 
 /** A real PNG, to feed the photo inputs. */
-export async function photo(page: Page) {
-  const buffer = await page.screenshot({
-    clip: { x: 0, y: 0, width: 300, height: 200 },
-  });
+export async function photo(page: Page, initial = "T") {
+  const png = await page.evaluate<string>(`((letter) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Missing canvas context");
+    ctx.fillStyle = letter === "M" ? "#406e69" : "#495caa";
+    ctx.fillRect(0, 0, 192, 192);
+    ctx.font = "bold 100px system-ui";
+    ctx.fillStyle = "white";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(letter, 96, 98);
+    return canvas.toDataURL();
+  })(${JSON.stringify(initial)})`);
+  const buffer = Buffer.from(png.slice(png.indexOf(",") + 1), "base64");
   return { name: "photo.png", mimeType: "image/png", buffer };
 }
 
@@ -82,10 +94,11 @@ export async function saveChanges(page: Page): Promise<void> {
   await gone(page.getByText("Tu as des modifications non enregistrées."));
 }
 
-/** From a conversation, the gear beside the workspace's name, then a page. */
+/** From a conversation, the gear beside the workspace's name, then a page (titled `heading` when it differs). */
 export async function openWorkspaceSettings(
   world: { page: Page; server: { origin: string } },
   section: string,
+  heading = section,
 ): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
@@ -93,7 +106,7 @@ export async function openWorkspaceSettings(
     .getByRole("link", { name: "Paramètres du workspace", exact: true })
     .click();
   await page.getByRole("link", { name: section, exact: true }).click();
-  await page.getByRole("heading", { name: section, level: 1 }).waitFor();
+  await page.getByRole("heading", { name: heading, level: 1 }).waitFor();
 }
 
 const inSettings = (url: URL) => url.pathname.endsWith("/settings");
@@ -117,9 +130,13 @@ export async function closeSettings(page: Page): Promise<void> {
 /** The logo opens the private messages: on a computer, the agents' home. */
 export async function openAgentsSpace(page: Page): Promise<void> {
   await page
-    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("navigation", { name: "Espaces de travail" })
     .getByRole("link", { name: "Messages privés", exact: true })
     .click();
+  await page.getByRole("heading", { name: "Aujourd’hui" }).waitFor();
+  await page.evaluate("document.activeViewTransition?.finished");
+
+  await page.getByRole("link", { name: "Agents", exact: true }).click();
   await page.waitForURL(/\/agents$/);
   // The address moves before the page does.
   await page.getByLabel("Rechercher un agent").waitFor();
@@ -128,7 +145,7 @@ export async function openAgentsSpace(page: Page): Promise<void> {
 /** Back from the private messages into the workspace, by the rail. */
 export async function openWorkspace(page: Page): Promise<void> {
   await page
-    .getByRole("navigation", { name: "Workspaces" })
+    .getByRole("navigation", { name: "Espaces de travail" })
     .getByRole("link", { name: "Maison", exact: true })
     .click();
 }

@@ -14,6 +14,7 @@
     "roles": "Roles",
     "providers": "Proveedores",
     "computers": "Ordenadores",
+    "gateway": "Gateway",
     "mcp": "Herramientas (MCP)",
     "sensors": "Sensores",
     "resources": "Recursos"
@@ -23,7 +24,8 @@
     "locale": "Idioma de los agentes",
     "timezone": "Zona horaria",
     "nameless": "El espacio de trabajo necesita un nombre.",
-    "noPhoto": "Elige una foto u otro icono."
+    "noPhoto": "Elige una foto u otro icono.",
+    "identity": "Espacio de trabajo"
   },
   "members": {
     "search": "Buscar un nombre o un rol",

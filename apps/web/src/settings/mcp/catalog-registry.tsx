@@ -2,6 +2,7 @@ import type { RegistryDraft, RegistryEntry } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../ui/button.tsx";
 import { errorText } from "../errors.ts";
+import { GroupHead, SetCard } from "../kit.tsx";
 import { useRegistry, useRegistryDraft } from "./catalog-queries.ts";
 
 type Unit = Intl.RelativeTimeFormatUnit;
@@ -74,33 +75,28 @@ export function RegistrySection({
   const draft = useRegistryDraft(workspaceId);
   const sync = syncedLabel(registry.data?.syncedAt ?? null, i18n.language);
   const error = registry.error ?? draft.error;
+  const meta = (
+    <>
+      <a
+        className="underline"
+        href="https://registry.modelcontextprotocol.io/"
+        target="_blank"
+        rel="noreferrer"
+      >
+        registry.modelcontextprotocol.io
+      </a>{" "}
+      · {sync ? t("catalog.synced", { when: sync }) : t("catalog.neverSynced")}
+    </>
+  );
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h4 className="font-sans text-lg font-medium">
-          {t("catalog.registry")}
-        </h4>
-        <small className="text-ink-3">
-          <a
-            className="underline"
-            href="https://registry.modelcontextprotocol.io/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            registry.modelcontextprotocol.io
-          </a>{" "}
-          ·{" "}
-          {sync
-            ? t("catalog.synced", { when: sync })
-            : t("catalog.neverSynced")}
-        </small>
-      </div>
+    <section className="flex flex-col">
+      <GroupHead title={t("catalog.registry")} meta={meta} />
       {error ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(error)}
         </p>
       ) : null}
-      <div className="overflow-x-auto">
+      <SetCard className="min-h-0 gap-0 overflow-x-auto p-0">
         <table className="w-full text-sm">
           <thead>
             <tr className="text-left text-ink-3">
@@ -123,11 +119,11 @@ export function RegistrySection({
             ))}
           </tbody>
         </table>
-      </div>
+      </SetCard>
       {registry.data && registry.data.entries.length === 0 ? (
-        <p className="text-sm text-ink-3">{t("catalog.empty")}</p>
+        <p className="mt-2 text-sm text-ink-3">{t("catalog.empty")}</p>
       ) : null}
-      <p className="text-sm text-ink-3">{t("catalog.unverifiedNote")}</p>
+      <p className="mt-2 text-sm text-ink-3">{t("catalog.unverifiedNote")}</p>
     </section>
   );
 }

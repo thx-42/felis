@@ -107,7 +107,11 @@ export async function keepsThreadsApart(world: World): Promise<void> {
   // Rewriting forks: the new version is answered in a thread of its own.
   await onMessage(page, "Prépare le Japon.", "Modifier");
   await page.getByLabel("Modifier le message").fill("Prépare la Corée.");
-  fake.queue({ chunks: ["Cap sur Séoul."] });
+  fake.queue({
+    chunks: [
+      "Cap sur Séoul. J’ai comparé les trajets depuis l’aéroport et retenu le train direct.",
+    ],
+  });
   await button(page, "Envoyer dans un fil").click();
   await answered(page, "Cap sur Séoul.");
   await shot(page, "05-bis-fork");
@@ -203,7 +207,7 @@ export async function recoversFromARestart(world: World): Promise<void> {
   await answered(page, "Cette fois c’est fini.");
 }
 
-/** Written while Minou works, a message waits; its button hurries it. A right click answers. */
+/** Written while Minou works, a message reaches it at its next step. A right click answers. */
 export async function writesWhileWorkingAndReplies(
   world: World,
 ): Promise<void> {
@@ -214,11 +218,10 @@ export async function writesWhileWorkingAndReplies(
   );
   await write(page, "Raconte une histoire.");
   await answered(page, "Première partie");
+  await sees(page, "Message lu à la prochaine étape");
   await write(page, "Et ajoute un titre.");
-  await sees(page, "En attente : il le lira à la fin de sa tâche.");
-  await shot(page, "07-pending-message");
-  await button(page, "Envoyer maintenant").click();
   await sees(page, "Pas encore lu : il le lira à sa prochaine étape.");
+  await shot(page, "07-pending-message");
   fake.release();
   await answered(page, "Bien reçu, j’ajoute un titre.");
   await gone(
@@ -236,4 +239,48 @@ export async function writesWhileWorkingAndReplies(
     .getByRole("button", { name: "Aller au message de Minou" })
     .waitFor();
   await shot(page, "07-reply");
+}
+
+export async function answersFromToday({ page, fake }: World) {
+  const question = "Quel trajet dois-je préparer ?";
+  fake.queue(
+    {
+      chunks: [],
+      tool: {
+        name: "ask_user",
+        input: { question, options: ["Train direct", "Avec une escale"] },
+      },
+    },
+    { chunks: ["Je prépare le trajet direct."] },
+  );
+  await write(page, "Compare les trajets.");
+  await page.getByRole("heading", { name: question }).waitFor();
+  const today = await page.context().newPage();
+  try {
+    // The question belongs to this conversation's space, and so does its Today.
+    await today.goto(page.url().replace(/\/t\/[^/]+.*$/, "/today"));
+    await today.waitForURL("**/w/*/today");
+    const option = today.getByRole("radio", { name: "Train direct" });
+    await option.waitFor();
+    await today.evaluate(
+      "document.fonts.ready.then(()=>document.activeViewTransition?.finished)",
+    );
+    await today
+      .getByText(
+        "J’ai comparé les trajets depuis l’aéroport et retenu le train direct.",
+        { exact: true },
+      )
+      .waitFor();
+    await shot(today, "today");
+    await today.setViewportSize({ width: 390, height: 844 });
+    await option.waitFor();
+    await shot(today, "phone-today");
+    await option.check();
+    await button(today, "Envoyer").click();
+    await gone(option);
+    await answered(page, "Je prépare le trajet direct.");
+  } finally {
+    await today.close();
+    await page.bringToFront();
+  }
 }

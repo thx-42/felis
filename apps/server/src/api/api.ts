@@ -6,6 +6,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { LiveHub } from "../devtools/live.ts";
+import type { GatewayService } from "../gateway/types.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
 import type { MachineLinks } from "../machines/machine-links.ts";
@@ -17,6 +18,7 @@ import type { GitAccess } from "../projects/git-access.ts";
 import type { ProjectAgents } from "../projects/project-agents.ts";
 import { type ClaudeAccess, claudeAccess } from "../providers/claude/access.ts";
 import type { CodexPool } from "../providers/codex/pool.ts";
+import { createPricing, type Pricing } from "../providers/pricing.ts";
 import type { ModelFactory } from "../runs/model.ts";
 import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
@@ -42,6 +44,7 @@ import { computerRightRoutes } from "./computer-rights.ts";
 import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { gatewayRoutes } from "./gateway.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
 import { hierarchyRoutes } from "./hierarchy.ts";
@@ -96,14 +99,18 @@ export type ApiDeps = {
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
   reviewing?: (() => ReadonlySet<string>) | undefined;
-  /** The links of the machines, for a project's power. */
-  links?: Pick<MachineLinks, "of"> | undefined;
+  /** The links of the machines, for a project's power and the Mac bridge. */
+  links?:
+    | (Pick<MachineLinks, "of"> & Partial<Pick<MachineLinks, "machineOfToken">>)
+    | undefined;
   /** Git credentials asked by projects' containers (D-154). */
   gitAccess?: GitAccess | undefined;
   /** Agents at work in projects: their writes, for the IDE (D-141). */
   projectAgents?: ProjectAgents | undefined;
   /** Installing felis-node on an SSH machine: token, tunnel and bundle. */
   machineInstall?: MachineInstallDeps | undefined;
+  /** The Mac app's link of the Mac this server runs on (D-289). */
+  hostLinkFile?: string | undefined;
   /** A computer pairs itself by exchanging an administrator's code (D-174). */
   pairing?: Pick<DevicePairing, "open"> | undefined;
   claude?: ClaudeAccess | undefined;
@@ -122,10 +129,14 @@ export type ApiDeps = {
   preview?: Preview | undefined;
   /** felis's own updates (D-237). */
   updates?: Updates | undefined;
+  /** The messaging connections of a workspace (D-285). */
+  gateway?: GatewayService | undefined;
   /** Erasing the whole instance: nightlies only. */
   reset?: InstanceReset | undefined;
   /** A nightly's version: it alone serves the devtools (D-276). */
   devtools?: { version: string; live: LiveHub } | undefined;
+  /** Public model prices for the usage report; tests pass one without network. */
+  pricing?: Pricing | undefined;
 };
 
 /** Providers, ChatGPT, subscriptions and web search keys (D-275). */
@@ -158,15 +169,16 @@ const peopleRoutes = ({ db, runs }: ApiDeps) =>
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs));
 
-/** Pairing, updates and reset: only for a server that can do them (D-174, D-237). */
+/** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(
   routes: Hono<SessionEnv>,
-  { db, pairing, updates, reset, devtools }: ApiDeps,
+  { db, pairing, updates, reset, devtools, gateway }: ApiDeps,
 ) {
   if (updates) routes.route("/", updateRoutes(db, updates));
   if (reset) routes.route("/", instanceResetRoutes(db, reset));
   if (devtools) routes.route("/", devtoolsRoutes(db, devtools));
   if (pairing) routes.route("/", machinePairingRoutes(db, pairing));
+  if (gateway) routes.route("/", gatewayRoutes(gateway));
   return routes;
 }
 
@@ -177,6 +189,18 @@ const presenceOf = (deps: ApiDeps) =>
     deps.computers,
     deps.reviewing,
   );
+
+function usagePricing(
+  deps: Pick<ApiDeps, "pricing" | "dataDir"> & { logger?: Logger | undefined },
+): Pricing {
+  return (
+    deps.pricing ??
+    createPricing({
+      dataDir: deps.dataDir,
+      ...(deps.logger && { logger: deps.logger }),
+    })
+  );
+}
 
 /** Everything under /api that needs a signed-in user. */
 export function apiRoutes(
@@ -203,7 +227,7 @@ export function apiRoutes(
     .route("/", mcpRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", mcpCardRoutes({ db, vault, runs, mcp: deps.mcp }))
     .route("/", identityRoutes(db, dataDir, runs))
-    .route("/", machineRoutes(db, vault, deps.logger, deps.machineInstall))
+    .route("/", machineRoutes(db, vault, deps.logger, deps))
     .route("/", vmMachineRoutes(db, vault, deps.logger, deps.machineInstall))
     .route("/", vmAccountRoutes(db, vault, deps.machineInstall))
     .route("/", vmUsageRoutes(db))
@@ -239,7 +263,7 @@ export function apiRoutes(
     .route("/", computerRightRoutes(db, deps.vault, deps.computers))
     .route("/", runRoutes(db, runs))
     .route("/", statsRoutes(db))
-    .route("/", limitRoutes(db));
+    .route("/", limitRoutes(db, usagePricing(deps)));
   mountProviders(routes, deps, deps.claude ?? claudeAccess);
   return mountOptional(routes, deps);
 }

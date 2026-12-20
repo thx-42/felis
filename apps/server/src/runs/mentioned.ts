@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Mentions } from "@felis/shared";
 import { artifactsText } from "../artifacts/artifact-mention.ts";
 import { cardsText } from "../board/card-mention.ts";
-import { contextMessages } from "../chat/lineage.ts";
+import { modelHistory } from "../chat/lineage.ts";
 import { readMentions } from "../chat/mentions.ts";
 import { projectsText } from "../chat/project-thread.ts";
 import { uploadPath, uploadRows } from "../chat/uploads.ts";
@@ -11,6 +11,7 @@ import { AppError } from "../errors.ts";
 import { noteOutside } from "../guard/outside-notes.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { libraryTargetOf } from "../library/library-tools.ts";
 import { readNoteBody } from "../library/note-file.ts";
 import { isBuiltinSkill, readBuiltinSkill } from "../skills/builtin-skills.ts";
 import { recordUse } from "../skills/skill-history.ts";
@@ -129,12 +130,17 @@ async function skillsText(
 /** A note's text is cut here: it is a reference for the turn, not the whole library. */
 const noteMax = 20_000;
 
-async function notesText(where: Where & { dataDir: string }, paths: string[]) {
+async function notesText(
+  where: Where & { dataDir: string },
+  paths: string[],
+  threadId: string,
+) {
   const parts: string[] = [];
   const locale = workspaceLocale(where.db, where.workspaceId);
+  const target = libraryTargetOf({ ...where, threadId });
   for (const path of paths) {
     try {
-      const body = await readNoteBody(where.dataDir, where.workspaceId, path);
+      const body = await readNoteBody(where.dataDir, target, path);
       parts.push(
         translate(locale, "runs:model.noteGiven", {
           path,
@@ -158,7 +164,8 @@ async function notesText(where: Where & { dataDir: string }, paths: string[]) {
 async function extraFor(
   where: Where,
   mentions: Mentions,
-  threadId: string | undefined,
+  threadId: string,
+  recordSkill: boolean,
 ) {
   const { dataDir } = where;
   const parts = [
@@ -170,8 +177,12 @@ async function extraFor(
     ...projectsText(where, mentions.projects ?? []),
     ...(dataDir === undefined
       ? []
-      : await notesText({ ...where, dataDir }, mentions.notes ?? [])),
-    ...(await skillsText(where, mentions.skills, threadId)),
+      : await notesText({ ...where, dataDir }, mentions.notes ?? [], threadId)),
+    ...(await skillsText(
+      where,
+      mentions.skills,
+      recordSkill ? threadId : undefined,
+    )),
   ];
   return parts.join("\n\n");
 }
@@ -185,7 +196,7 @@ export async function mentionedExtras(
   threadId: string,
 ): Promise<Map<string, string>> {
   const extras = new Map<string, string>();
-  const rows = contextMessages(where.db, threadId);
+  const rows = modelHistory(where.db, threadId).rows;
   for (const row of rows) {
     const mentions = readMentions(row.mentions);
     const named =
@@ -198,11 +209,7 @@ export async function mentionedExtras(
     if (named === 0) continue;
     extras.set(
       row.id,
-      await extraFor(
-        where,
-        mentions,
-        row === rows.at(-1) ? threadId : undefined,
-      ),
+      await extraFor(where, mentions, threadId, row === rows.at(-1)),
     );
   }
   noteOutside(

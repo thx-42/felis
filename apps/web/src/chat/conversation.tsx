@@ -5,11 +5,14 @@ import type {
 } from "@felis/shared";
 import { type ComponentProps, type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { useCardIndex } from "../board/board-queries.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { ApiError } from "../lib/api.ts";
+import type { LibraryScope } from "../library/queries.ts";
 import { useOrg } from "../org/org-queries.ts";
 import { useProjects } from "../projects/queries.ts";
+import { SessionOrigin } from "../sessions/session-row.tsx";
 import { Button } from "../ui/button.tsx";
 import { ComposerArea } from "./composer-area.tsx";
 import { MentionsProvider } from "./mentions.tsx";
@@ -48,6 +51,8 @@ function useActionError() {
 }
 
 function ThreadBody({
+  write,
+  responder,
   state,
   error,
   members,
@@ -55,6 +60,8 @@ function ThreadBody({
   runAction,
   cards,
 }: {
+  write: boolean;
+  responder: SidebarMember | undefined;
   state: ThreadState | undefined;
   error: Error | null;
   members: readonly SidebarMember[];
@@ -63,6 +70,21 @@ function ThreadBody({
   cards: CardActions;
 }) {
   const { t } = useTranslation("chat");
+  const docked =
+    write && state?.toolCalls.find((call) => call.status === "pending");
+  if (
+    responder &&
+    state?.origin === null &&
+    !state.messages.length &&
+    !state.runs.length
+  ) {
+    return (
+      <div className="mx-auto flex max-w-[808px] items-center gap-2 px-4 py-5 text-sm text-ink-2 md:px-6">
+        <MemberAvatar member={responder} size={28} />
+        {t("conversation.responder", { name: responder.displayName })}
+      </div>
+    );
+  }
   if (state !== undefined) {
     return (
       <>
@@ -70,9 +92,14 @@ function ThreadBody({
           <ThreadOrigin message={state.origin} members={members} />
         )}
         <MessageList
+          selfMemberId={state.selfMemberId}
           messages={state.messages}
           runs={state.runs}
-          toolCalls={state.toolCalls}
+          toolCalls={
+            docked
+              ? state.toolCalls.filter((call) => call !== docked)
+              : state.toolCalls
+          }
           members={members}
           onRetry={(runId) => runAction(() => thread.retry(runId))}
           cards={cardActions(state, cards, (outcome) =>
@@ -144,6 +171,30 @@ export function Conversation(props: ComponentProps<typeof ConversationBody>) {
   );
 }
 
+function ThreadTitle({
+  title,
+  subtitle,
+  origin,
+}: {
+  title: string;
+  subtitle: string;
+  origin: ThreadState["sessionOrigin"];
+}) {
+  return (
+    <div className="mr-auto flex min-w-0 flex-col">
+      <h1 className="truncate text-[15px] leading-tight font-semibold">
+        {title}
+      </h1>
+      {origin || subtitle ? (
+        <div className="flex min-w-0 items-center gap-2 text-xs text-ink-3">
+          {origin ? <SessionOrigin origin={origin} /> : null}
+          <span className="truncate">{subtitle}</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function ConversationBody({
   workspaceId,
   threadId,
@@ -152,17 +203,20 @@ function ConversationBody({
   subtitle = "",
   members,
   present = members,
+  responder,
   temporary = false,
   rights = allRights,
   aside,
   lead,
   around,
+  back,
   actions,
   onApplied = () => undefined,
   skippable = true,
   headless = false,
   composerTools,
   onNewSession,
+  noteScope,
 }: {
   workspaceId: string;
   threadId: string;
@@ -174,6 +228,7 @@ function ConversationBody({
   members: SidebarMember[];
   /** Who is in this channel, offered by @; everyone by default. */
   present?: SidebarMember[];
+  responder?: SidebarMember | undefined;
   /** What the reader may do here; everything outside rooms (D-230). */
   rights?: ThreadRights | undefined;
   /** No file and no message menu: nothing of it may stay. */
@@ -184,6 +239,8 @@ function ConversationBody({
   aside?: (state: ThreadState | undefined) => ReactNode;
   /** What holds the messages instead of the page: a window over the app. */
   around?: (column: ReactNode, state: ThreadState | undefined) => ReactNode;
+  /** At the start of the header, on a phone: the way back to the list. */
+  back?: ReactNode;
   /** Buttons at the end of the header. */
   actions?: ReactNode;
   onApplied?: () => void;
@@ -195,12 +252,15 @@ function ConversationBody({
   composerTools?: ReactNode;
   /** `/new` opens this instead of a thread, as in a code session (D-184). */
   onNewSession?: () => Promise<void>;
+  /** A personal agent's private conversation reads its own library. */
+  noteScope?: LibraryScope | undefined;
 }) {
   const { t } = useTranslation("chat");
   const thread = useThread(workspaceId, threadId);
   // Files are not offered during an agent's birth.
   const upload = useUploadFile(workspaceId, threadId);
-  const { files, source } = useSuggestSource(workspaceId, present);
+  const { files, source } = useSuggestSource(workspaceId, present, noteScope);
+
   const state = thread.state;
   const opening = useOpeningFor(workspaceId, threadId, {
     skippable,
@@ -209,18 +269,19 @@ function ConversationBody({
   const { scrollRef, contentRef, onScroll } = usePinnedScroll();
   const { actionError, runAction } = useActionError();
   const replying = useReplying(members);
+  const shared = { write: rights.write, state, members, thread, runAction };
   const column = (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-bg">
       <header
         hidden={headless}
-        className="flex h-14 flex-none items-center gap-2.5 border-b border-line px-5"
+        className="flex h-14 flex-none items-center gap-1 border-b border-line px-1 md:px-5"
       >
-        <div className="mr-auto flex min-w-0 items-baseline gap-2.5">
-          <h1 className="truncate text-sm font-semibold">{title}</h1>
-          {subtitle === "" ? null : (
-            <p className="truncate text-[13px] text-ink-3">{subtitle}</p>
-          )}
-        </div>
+        {back}
+        <ThreadTitle
+          title={title}
+          subtitle={subtitle}
+          origin={state?.sessionOrigin}
+        />
         {actions}
       </header>
       {temporary ? <TemporaryNote /> : null}
@@ -228,9 +289,9 @@ function ConversationBody({
         ref={scrollRef}
         onScroll={onScroll}
         aria-label={t("conversation.messagesLabel", { title })}
-        className="min-h-0 flex-1 overflow-y-auto"
+        className="flex min-h-0 flex-1 flex-col overflow-y-auto"
       >
-        <div ref={contentRef}>
+        <div ref={contentRef} className="mt-auto">
           {lead}
           <ThreadContexts
             files={files}
@@ -243,11 +304,9 @@ function ConversationBody({
             onReply={replying.onReply}
           >
             <ThreadBody
-              state={state}
+              {...shared}
+              responder={rights.write ? responder : undefined}
               error={thread.error}
-              members={members}
-              thread={thread}
-              runAction={runAction}
               cards={{ onApplied, workspaceId }}
             />
           </ThreadContexts>
@@ -259,12 +318,8 @@ function ConversationBody({
         </p>
       )}
       <WritingArea
-        write={rights.write}
-        state={state}
-        members={members}
+        {...shared}
         title={to}
-        thread={thread}
-        runAction={runAction}
         onAttach={skippable && !temporary ? upload : undefined}
         suggest={source}
         tools={composerTools}

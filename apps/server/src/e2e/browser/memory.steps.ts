@@ -79,6 +79,10 @@ export async function keepsNotes(world: World): Promise<void> {
   await page.getByRole("link", { name: "Bibliothèque", exact: true }).click();
   await page.getByText("Thaïlande", { exact: true }).first().click();
   await page.getByRole("link", { name: "Bangkok" }).first().waitFor();
+  await page
+    .getByRole("button", { name: /@pixel/i })
+    .first()
+    .waitFor();
   await shot(page, "72-library-note");
 
   // A new note: its name and folder in a popup, then the Markdown tool.

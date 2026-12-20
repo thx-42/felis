@@ -11,14 +11,15 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Oder antworte in eigenen Worten…",
+    "explain": "Ablehnung begründen",
     "refusalPlaceholder": "Oder erkläre, warum du ablehnst…",
     "send": "Senden",
     "uploading": "Datei wird hochgeladen…",
     "steerHint": {
-      "now": "Deine Nachricht lenkt den Agenten ab dem nächsten Schritt ·",
-      "later": "Deine Nachricht wird nach Abschluss der Aufgabe gelesen ·"
+      "now": "Lesen beim nächsten Schritt ·",
+      "later": "Lesen nach Aufgabenende ·"
     },
-    "steerSettings": "In Einstellungen ändern",
+    "steerSettings": "Ändern",
     "attach": "Datei anhängen",
     "attachTitle": "Datei anhängen (max. 20 MB)",
     "skipHint": "Eine Frage wartet. Drücke Escape, um sie zu überspringen: der Agent bekommt das mit.",
@@ -131,12 +132,13 @@
     "resumingThread": "setzt einen offenen Thread fort"
   },
   "approval": {
+    "anyway": "Trotzdem erlauben",
     "label": "Genehmigungsanfrage",
     "ask": {
       "bash": "{{name}} möchte einen Befehl ausführen",
       "read_file": "{{name}} möchte eine Datei lesen",
       "write_file": "{{name}} möchte eine Datei schreiben",
-      "mcp": "{{name}} möchte ein Tool verwenden",
+      "mcp": "{{name}} möchte {{tool}} verwenden",
       "edit_file": "{{name}} möchte eine Datei bearbeiten",
       "python": "{{name}} möchte Python ausführen",
       "lsp": "{{name}} möchte Code analysieren",
@@ -154,22 +156,27 @@
     "deny": "Ablehnen",
     "alwaysTool": "Dieses Tool immer erlauben",
     "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:",
+    "parameters": "Parameter anzeigen",
     "guardDoubts": "Der Wächter hat Zweifel:"
   },
   "conversation": {
     "readOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",
     "actionFailed": "Die Aktion ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.",
+    "responder": "{{name}} antwortet hier",
     "composerLabel": "An {{title}} schreiben",
     "agentFallback": "Der Agent",
     "loading": "Nachrichten werden geladen…",
     "retry": "Erneut versuchen",
-    "messagesLabel": "Nachrichten von {{title}}"
+    "messagesLabel": "Nachrichten von {{title}}",
+    "members": "Mitglieder",
+    "closeMembers": "Mitglieder schließen"
   },
   "markdown": {
     "imageFallback": "Bild",
     "imageBroken": "{{alt}} (Bild nicht gefunden)"
   },
   "messageFrame": {
+    "openProfile": "Profil von {{name}} ansehen",
     "runTokens": " · {{input}} Eingabe-Tokens, {{output}} Ausgabe",
     "unknownMember": "Unbekanntes Mitglied",
     "agentBadge": "AGENT"
@@ -301,7 +308,7 @@
     "devtools": "Diese Unterhaltung analysieren: Kontext, Werkzeuge, Anfragen",
     "clear": "In einer neuen Sitzung neu beginnen",
     "sessions": "Sitzungen durchsuchen",
-    "summary": "Diese Sitzung zusammenfassen",
+    "summary": "Kontext verdichten",
     "rename": "Diese Sitzung umbenennen: der Name folgt"
   },
   "workflowCard": {
@@ -322,6 +329,7 @@
     "cancel": "Antworten beenden",
     "cancelTitle": "Antworten beenden (Esc)",
     "jump": "Zur Nachricht von {{name}} springen",
+    "quote": "Antwort an {{name}} · „{{text}}“",
     "gone": "Ursprüngliche Nachricht gelöscht"
   },
   "pending": {
@@ -442,8 +450,11 @@
     "nameNeeded": "Gib einen Namen an: /rename gefolgt vom neuen Namen.",
     "new": "Neue Sitzung",
     "search": "Sitzungen durchsuchen",
-    "summarize": "Zusammenfassen",
-    "summarizing": "Wird zusammengefasst…",
+    "summarize": "Verdichten",
+    "summarizing": "Wird verdichtet…",
+    "summaryProgress": "Neuer Text: {{current}} / {{minimum}} Zeichen",
+    "lastSummary": "Zuletzt verdichtet am {{date}}",
+    "confirmSummary": "Die neuen Nachrichten verdichten und dabei die bisherigen Zusammenfassungen behalten? Der Verlauf bleibt sichtbar. Diese Aktion verbraucht Tokens.",
     "recap": "Zusammenfassung",
     "none": "Keine Sitzung.",
     "all": "Alle in der Bibliothek ansehen",
@@ -458,7 +469,8 @@
       "dm": "Private Nachrichten"
     },
     "current": "offen",
-    "more": "Aktionen der Unterhaltung"
+    "more": "Aktionen der Unterhaltung",
+    "origin": "Von {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "Neuer Agent: {{name}}",

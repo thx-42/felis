@@ -87,7 +87,7 @@ function listRecent(where: SessionToolWhere, raw: unknown): Answer {
     })
     .filter(({ place }) => {
       if (!onlyOpen) return true;
-      const digest = place.thread.summaryJson;
+      const digest = place.thread.digest;
       return Boolean(
         digest && (digest.open.length > 0 || digest.canContinueAlone),
       );
@@ -102,11 +102,12 @@ function listRecent(where: SessionToolWhere, raw: unknown): Answer {
     };
   }
   const lines = rows.map(({ place, lastAt }) => {
-    const digest = place.thread.summaryJson;
+    const digest = place.thread.digest;
     const parts = [
       `[${place.thread.id}] ${place.thread.title} (${lastAt.toISOString()})`,
     ];
-    if (place.thread.summary) parts.push(`  summary: ${place.thread.summary}`);
+    const summary = digest?.summary ?? place.thread.summary;
+    if (summary) parts.push(`  summary: ${summary}`);
     if (digest?.open.length) parts.push(`  open: ${digest.open.join(" | ")}`);
     if (digest?.canContinueAlone) parts.push("  canContinueAlone: true");
     return parts.join("\n");

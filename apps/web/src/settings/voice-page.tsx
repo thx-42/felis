@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { desktopBridge } from "../desktop/bridge.ts";
 import { currentLocale } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
+import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { Button } from "../ui/button.tsx";
 import { speak } from "../voice/speaker.ts";
@@ -12,7 +13,7 @@ import {
   useVoiceSettings,
   type VoiceSettings,
 } from "../voice/voice-settings.ts";
-import { Section } from "./section.tsx";
+import { GroupHead } from "./kit.tsx";
 import { useVoiceModels, type VoiceModelsControl } from "./use-voice-models.ts";
 import { DictationCard } from "./voice-dictation.tsx";
 import { ReadingEngines } from "./voice-reading.tsx";
@@ -34,8 +35,8 @@ function ReadingOptions({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <div className="flex flex-col border-line border-t">
-      <label className="flex items-center gap-3 py-3 text-sm">
+    <div className="flex flex-col gap-3 text-sm">
+      <label className="flex items-center gap-3">
         <span className="flex-1">{t("voice.listen.auto")}</span>
         <input
           type="checkbox"
@@ -54,9 +55,9 @@ function ReadingOptions({
           )}
         />
       </label>
-      <div className="flex items-center gap-3 py-3 text-sm">
+      <div className="flex flex-wrap items-center gap-3">
         <span className="flex-1">{t("voice.listen.speed")}</span>
-        <div className="seg">
+        <fieldset className="seg" aria-label={t("voice.listen.speed")}>
           {readAloudRates.map((rate) => (
             <button
               key={rate}
@@ -68,7 +69,7 @@ function ReadingOptions({
               {rateLabel(rate)}×
             </button>
           ))}
-        </div>
+        </fieldset>
       </div>
     </div>
   );
@@ -89,33 +90,36 @@ function ListenCard({
   // In a browser without a provider, nothing can read aloud yet.
   const usable = control !== undefined || sources.length > 0;
   return (
-    <Section title={t("voice.listen.title")}>
-      <div className="card flex flex-col gap-2.5 px-[22px] py-5">
-        <ReadingEngines
-          control={control}
-          sources={sources}
-          engine={settings.reading}
-          choose={(reading: ReadingEngine) => update({ reading })}
-        />
+    <section className="flex flex-col">
+      <GroupHead title={t("voice.listen.title")} />
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+          <ReadingEngines
+            control={control}
+            sources={sources}
+            engine={settings.reading}
+            choose={(reading: ReadingEngine) => update({ reading })}
+          />
+        </div>
         {usable ? (
-          <>
+          <div className="card flex flex-col gap-4 p-4">
             <div>
               <Button
                 size="sm"
-                variant="ghost"
+                variant="secondary"
                 onClick={() => speak(t("voice.listen.sampleText"), settings)}
               >
                 {t("voice.listen.sample")}
               </Button>
             </div>
             <ReadingOptions settings={settings} update={update} />
-          </>
+          </div>
         ) : null}
         {control !== undefined && settings.reading.kind === "mac" ? (
           <p className="t3 text-sm">{t("voice.listen.voicesHelp")}</p>
         ) : null}
       </div>
-    </Section>
+    </section>
   );
 }
 
@@ -159,7 +163,6 @@ function Privacy({
 
 /** Settings › Voice: who listens and who reads aloud (D-197, D-200). */
 export function VoicePage() {
-  const { t } = useTranslation("settings");
   const bridge = desktopBridge();
   const models = useVoiceModels(bridge);
   const control = bridge === undefined ? undefined : models;
@@ -169,21 +172,20 @@ export function VoicePage() {
   const [settings, update] = useVoiceSettings();
   return (
     <div className="flex flex-col gap-7">
-      <div className="flex flex-col gap-1">
-        <h2 className="h1">{t("sections.voice")}</h2>
+      <div className={columnsClass}>
+        <DictationCard
+          control={control}
+          sources={sources}
+          engine={settings.dictation}
+          choose={(dictation: DictationEngine) => update({ dictation })}
+        />
+        <ListenCard
+          control={control}
+          sources={sources}
+          settings={settings}
+          update={update}
+        />
       </div>
-      <DictationCard
-        control={control}
-        sources={sources}
-        engine={settings.dictation}
-        choose={(dictation: DictationEngine) => update({ dictation })}
-      />
-      <ListenCard
-        control={control}
-        sources={sources}
-        settings={settings}
-        update={update}
-      />
       <Privacy
         settings={settings}
         sources={sources}

@@ -62,7 +62,8 @@
     "add": "Add",
     "empty": "No computer yet.",
     "number": "Computer {{number}}",
-    "nobody": "No agent can use it."
+    "nobody": "No agent can use it.",
+    "addHint": "A desktop and a browser for your agents"
   },
   "dialog": {
     "new": "New computer",

@@ -6,6 +6,7 @@ export const idleReviewModeSchema = z.enum(idleReviewModes);
 
 /** Structured state extracted from a quiet conversation. */
 export const idleDigestSchema = z.object({
+  summary: z.string().max(2000),
   done: z.array(z.string().max(200)).max(6),
   open: z.array(z.string().max(200)).max(6),
   canContinueAlone: z.boolean(),

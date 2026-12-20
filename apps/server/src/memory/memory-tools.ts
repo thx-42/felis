@@ -1,21 +1,17 @@
-import {
-  type Locale,
-  memoryConfidenceSchema,
-  memoryTextSchema,
-  memoryTypeSchema,
-  type SaveMemory,
-} from "@felis/shared";
+import type { Locale, SaveMemory } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
 import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
-import { isOwnPrivateThread } from "../agents/seat.ts";
+import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
-import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
+import { AppError } from "../errors.ts";
+import { type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
 import { budgeted, budgets, line } from "./memory-block.ts";
+import { memorySpecs } from "./memory-specs.ts";
 import {
   addMemory,
   broughtMemories,
@@ -30,63 +26,9 @@ import {
   searchMemories,
   updateMemory,
 } from "./memory-store.ts";
+import { findTravellingMemory } from "./personal-memory.ts";
 
-export const memoryToolNames = [
-  "remember",
-  "update_memory",
-  "forget_memory",
-  "search_memory",
-];
-
-const scope = z.enum(["shared", "own", "person"]);
-/** An agent notes short: a human may write longer ones in the app. */
-const shortText = memoryTextSchema.max(160);
-const days = z.int().min(1).max(730);
-
-const memorySpecs = perLocale((locale: Locale) => {
-  const say = (key: TextKey) => translate(locale, key);
-  const fields = {
-    type: memoryTypeSchema.describe(say("runs:tools.memoryType")),
-    confidence: memoryConfidenceSchema
-      .optional()
-      .describe(say("runs:tools.memoryConfidence")),
-    expiresInDays: days.optional().describe(say("runs:tools.memoryDays")),
-    pinned: z.boolean().optional().describe(say("runs:tools.memoryPinned")),
-  };
-  return {
-    remember: {
-      description: say("runs:tools.remember"),
-      inputSchema: z.object({
-        text: shortText.describe(say("runs:tools.memoryText")),
-        scope: scope.describe(say("runs:tools.memoryScope")),
-        ...fields,
-      }),
-    },
-    update_memory: {
-      description: say("runs:tools.updateMemory"),
-      inputSchema: z.object({
-        id: z.string().min(1).max(64),
-        text: shortText.optional(),
-        type: fields.type.optional(),
-        confidence: fields.confidence,
-        expiresInDays: fields.expiresInDays,
-        pinned: fields.pinned,
-      }),
-    },
-    forget_memory: {
-      description: say("runs:tools.forgetMemory"),
-      inputSchema: z.object({ id: z.string().min(1).max(64) }),
-    },
-    search_memory: {
-      description: say("runs:tools.searchMemory"),
-      inputSchema: z.object({ query: z.string().trim().min(1).max(200) }),
-    },
-  };
-});
-
-export function memoryToolSpecs(locale: Locale) {
-  return memorySpecs[locale];
-}
+export { memoryToolNames, memoryToolSpecs } from "./memory-specs.ts";
 
 type Where = {
   db: Database;
@@ -159,13 +101,14 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
   if (input.type === "temporary" && !input.expiresInDays) {
     return say(locale, "runs:model.memory.needsDays", {}, true);
   }
-  const about = input.scope === "person" ? who(where) : null;
-  if (input.scope === "person" && about === null) {
+  const inPrivate = isOwnPrivateThread(where.db, where.threadId);
+  // A private conversation has no shared memory and only its owner speaks:
+  // everything remembered there is the personal agent's own portable memory.
+  const about = !inPrivate && input.scope === "person" ? who(where) : null;
+  if (!inPrivate && input.scope === "person" && about === null) {
     return say(locale, "runs:model.memory.noPerson", {}, true);
   }
-  // A private conversation has no shared memory: what is kept there is own.
-  const kept =
-    input.scope === "shared" && isOwnPrivateThread(where.db, where.threadId);
+  const kept = inPrivate && input.scope !== "own";
   const own = kept || input.scope !== "shared";
   const data: SaveMemory = {
     ownerMemberId: own ? where.agentMemberId : null,
@@ -174,6 +117,7 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
     pinned: input.pinned ?? false,
     text: input.text,
     expiresAt: input.expiresInDays ? inDays(input.expiresInDays) : null,
+    platformOnly: input.platformOnly ?? false,
   };
   const roomId =
     about === null ? closedRoomOf(where.db, where.threadId) : undefined;
@@ -222,6 +166,7 @@ function changed(where: Where, locale: Locale, raw: unknown): Answer {
     pinned: input.pinned ?? row.pinned,
     text: input.text ?? row.text,
     expiresAt: type === "temporary" ? expiresAt : null,
+    platformOnly: input.platformOnly ?? row.platformOnly,
   });
   if (!isOwnPrivateThread(where.db, where.threadId)) keepHome(where.db, row.id);
   return say(locale, "runs:model.memory.updated", {
@@ -232,12 +177,24 @@ function changed(where: Where, locale: Locale, raw: unknown): Answer {
 
 function forgotten(where: Where, locale: Locale, raw: unknown): Answer {
   const { id } = memorySpecs[locale].forget_memory.inputSchema.parse(raw);
-  const row = memoryIn(where.db, where.workspaceId, id);
-  if (!reachable(where, row)) {
-    return say(locale, "runs:model.memory.notYours", {}, true);
+  const local = findMemory(where.db, where.workspaceId, id);
+  if (local) {
+    if (!reachable(where, local)) {
+      return say(locale, "runs:model.memory.notYours", {}, true);
+    }
+    forgetMemory(where.db, where.workspaceId, id);
+    return say(locale, "runs:model.memory.forgotten", { text: local.text });
   }
-  forgetMemory(where.db, where.workspaceId, id);
-  return say(locale, "runs:model.memory.forgotten", { text: row.text });
+  // When away working for its owner, a personal agent may still forget one of its own travelling notes.
+  const home = !forStranger(where)
+    ? homeMemberOf(where.db, where.agentMemberId)
+    : undefined;
+  const carried = home ? findTravellingMemory(where.db, home, id) : undefined;
+  if (!carried) {
+    throw new AppError("MEMORY_NOT_FOUND", "api:errors.memoryNotFound");
+  }
+  forgetMemory(where.db, carried.workspaceId, id);
+  return say(locale, "runs:model.memory.forgotten", { text: carried.text });
 }
 
 function found(where: Where, locale: Locale, raw: unknown): Answer {

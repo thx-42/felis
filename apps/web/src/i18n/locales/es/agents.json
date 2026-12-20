@@ -87,6 +87,12 @@
     "instructions": {
       "label": "Instrucciones"
     },
+    "memory": {
+      "label": "Memoria"
+    },
+    "library": {
+      "label": "Biblioteca"
+    },
     "appearance": {
       "label": "Apariencia"
     },

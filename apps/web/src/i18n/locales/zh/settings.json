@@ -6,7 +6,8 @@
       "light": "浅色",
       "dark": "深色"
     },
-    "language": "语言"
+    "language": "语言",
+    "themeLabel": "主题"
   },
   "notifications": {
     "title": "通知",
@@ -14,9 +15,6 @@
     "unsupported": "此浏览器无法接收通知。在 iPhone 上，请先将 Felis 添加到主屏幕（分享 › 添加到主屏幕），然后从主屏幕打开。",
     "blocked": "浏览器设置中已阻止 Felis 的通知。",
     "refused": "未允许通知。"
-  },
-  "account": {
-    "chatLink": "我的猫"
   },
   "profile": {
     "title": "个人资料",
@@ -35,7 +33,8 @@
       "taken": "@{{handle}} 已被占用。",
       "changed": "较早提及你的消息仍会保留旧的 @。"
     },
-    "invalid": "保存前请检查昵称和用户名。"
+    "invalid": "保存前请检查昵称和用户名。",
+    "editCat": "编辑我的猫"
   },
   "cat": {
     "title": "我的猫",
@@ -50,6 +49,8 @@
     "chat": "我的猫",
     "providers": "提供商",
     "sensors": "传感器",
+    "gateway": "Gateway",
+    "mcp": "工具（MCP）",
     "machines": "服务器与机器",
     "mac": "这台设备",
     "voice": "语音",
@@ -90,13 +91,16 @@
       "remove": "删除",
       "creating": "正在创建…",
       "add": "添加 passkey",
-      "hint": "可选：输入密码后，用 passkey 确认登录。"
+      "hint": "可选：输入密码后，用 passkey 确认登录。",
+      "cardHint": "可选，在密码之后",
+      "count_one": "{{count}} 个 passkey",
+      "count_other": "{{count}} 个 passkey"
     },
     "sessions": {
       "title": "已打开的会话",
       "loadFailed": "无法加载你的会话。",
       "revokeFailed": "无法关闭该会话。请重试。",
-      "current": "此会话",
+      "current": "此设备",
       "close": "关闭"
     }
   },
@@ -106,11 +110,13 @@
     "changed": "密码已更改。其他会话已关闭。",
     "change": "更改密码",
     "accountLoadFailed": "无法加载账户状态。",
-    "changeFailed": "密码未更改。"
+    "changeFailed": "密码未更改。",
+    "active": "已启用"
   },
   "twoFactor": {
-    "title": "双重验证（TOTP）",
+    "title": "双重验证",
     "enabled": "已启用",
+    "disabled": "已关闭",
     "disable": "关闭双重验证",
     "enable": "设置双重验证",
     "enroll": {
@@ -139,7 +145,7 @@
   "addProvider": {
     "title": "添加提供商",
     "close": "关闭",
-    "addKey": "添加 API 密钥",
+    "cancel": "取消",
     "kinds": {
       "key": {
         "title": "API 密钥",
@@ -179,11 +185,25 @@
     "modelsAvailable_one": "{{count}} 个模型可用。",
     "modelsAvailable_other": "{{count}} 个模型可用。",
     "actions": "{{name}} 的操作",
-    "statusEmail": "{{status}} · {{email}}"
+    "statusEmail": "{{status}} · {{email}}",
+    "subscription": "订阅",
+    "error": "错误",
+    "close": "关闭",
+    "thisMonth": "本月",
+    "apiValue": "按 API 价格约 {{value}}",
+    "apiValuePaid": "按 API 价格约 {{value}}，已付 {{price}}",
+    "paidOnly": "已付 {{price}}",
+    "capHint": "上限 {{value}}",
+    "noCap": "无上限",
+    "limits": "限制",
+    "limitsKeyHint": "对于密钥，当模型没有公开价格时用这些价格估算。",
+    "limitsSubscriptionHint": "上限是在订阅限额之外的额外限制。",
+    "readOnly": "只有工作区所有者可以修改这些限制。",
+    "noUsage": "尚不知道该账户的使用情况。"
   },
   "providersPage": {
     "add": "+ 添加",
-    "empty": "还没有提供商：使用“+ 添加”开始。",
+    "empty": "还没有账户：添加一个密钥或订阅即可开始。",
     "cap": "上限",
     "usage": "本月",
     "models": "模型"
@@ -273,7 +293,13 @@
     "calendars": "已连接：{{names}}。",
     "hookUrl": "地址：{{url}}",
     "hookOnce": "请立即复制：该密钥不会再显示。",
-    "connected": "已连接的传感器"
+    "connected": "已连接的传感器",
+    "addHints": {
+      "gmail": "无需 IMAP，通过 Google",
+      "imap": "使用应用专用密码",
+      "caldav": "Google 日历或 CalDAV",
+      "webhook": "供调用的地址"
+    }
   },
   "messages": {
     "title": "消息",
@@ -420,6 +446,12 @@
       "valid": "该代码有效期为 10 分钟，仅可使用一次。",
       "joined": "{{name}} 已连接，并显示在机器列表中。",
       "modes": "使用 Docker 时，项目在其中隔离运行。不使用 Docker 时，项目会直接在电脑的某个文件夹中运行（未隔离）：每个会话均以监督模式启动。"
+    },
+    "addHints": {
+      "device": "一条待粘贴的命令",
+      "ssh": "使用 Docker",
+      "boat": "每个项目一台虚拟机",
+      "provider": "Hetzner、DigitalOcean…"
     }
   },
   "mac": {
@@ -567,7 +599,8 @@
     "none": "无",
     "invalid": "请输入正数（整数 tokens），或留空。",
     "save": "保存",
-    "cancel": "取消"
+    "cancel": "取消",
+    "monthlyPrice": "每月价格（$）"
   },
   "vm": {
     "title": "机器",
@@ -622,10 +655,15 @@
       "asleep": "休眠中 · 无项目运行 {{hours}} 小时后",
       "total": "合计",
       "empty": "本月没有机器使用小时。"
+    },
+    "addHints": {
+      "hetzner": "欧洲服务器",
+      "digitalocean": "简单易用的服务器",
+      "boat": "每个项目一台虚拟机"
     }
   },
   "loans": {
-    "title": "个人账户",
+    "title": "成员借出",
     "mineAlone": "你的账户，仅你使用：其他人用自己的。",
     "mineShared": "你的账户，与此工作区共享。",
     "theirsAlone": "{{name}} 的账户，仅本人使用：你用自己的。",
@@ -653,6 +691,87 @@
       "firecrawl": "Firecrawl",
       "parallel": "Parallel",
       "tinyfish": "TinyFish"
-    }
+    },
+    "obtain": "获取密钥",
+    "deleteNamed": "删除 {{name}}"
+  },
+  "providerTabs": {
+    "usage": "用量",
+    "accounts": "账户",
+    "machines": "机器",
+    "search": "网页搜索"
+  },
+  "usage": {
+    "total": "合计",
+    "metric": "度量",
+    "metrics": {
+      "tokens": "令牌",
+      "cost": "API 价格"
+    },
+    "range": "时间段",
+    "ranges": {
+      "7d": "7 天",
+      "30d": "30 天",
+      "month": "本月",
+      "year": "12 个月"
+    },
+    "periods": {
+      "7d": "最近 7 天",
+      "30d": "最近 30 天",
+      "month": "本月至今",
+      "year": "最近 12 个月"
+    },
+    "tokens": "令牌",
+    "heroValue_other": "按 API 价格约 {{cost}} · {{count}} 个任务",
+    "heroRuns_other": "{{count}} 个任务",
+    "chartLabel": {
+      "tokens": "每天各提供商的令牌",
+      "cost": "每天各提供商的 API 价格"
+    },
+    "tiles": {
+      "tokens": "令牌",
+      "up": "较上一时段 +{{value}}%",
+      "down": "较上一时段 −{{value}}%",
+      "noBefore": "上一时段没有用量",
+      "value": "按 API 价格的价值",
+      "valueHint": "按量付费时这些令牌的费用",
+      "valueUnknown": "这些模型没有已知价格",
+      "paid": "已支付",
+      "paidHint_other": "{{count}} 个订阅和 API 密钥",
+      "paidUnknown": "请在“账户”中填写订阅价格",
+      "saved": "节省",
+      "savedHint": "你的订阅价值是其价格的 {{ratio}} 倍",
+      "savedUnknown": "填写订阅价格后显示"
+    },
+    "equivalent": "等值",
+    "nothing": "这段时间没有用量。",
+    "gone": "前成员",
+    "models": "最常用的模型",
+    "agents": "按智能体",
+    "people": "按人员",
+    "subAgents": "子智能体",
+    "subAgentsHint": "委派",
+    "initiatives": "智能体的主动任务",
+    "initiativesHint": "无人要求",
+    "heat": "工作时段",
+    "heatHint": "该时段内每小时的令牌",
+    "heatCell": "{{day}} {{hour}} 时：{{tokens}} 令牌",
+    "hour": "{{hour}} 时",
+    "notes": {
+      "title": "值得注意",
+      "peak": "{{when}} 达到峰值：{{tokens}} 令牌",
+      "peakBody": "主要来自 {{provider}}。",
+      "dearest": "{{model}} 占比最大：{{cost}}",
+      "dearestBody": "按该时段的 API 价格计算。",
+      "initiatives": "{{share}}% 的令牌来自智能体自身",
+      "initiativesBody": "无人要求而启动的任务。"
+    },
+    "empty": "还没有账户：请在“账户”中添加。",
+    "prices": "API 价格：各模型的公开价格，自动更新。对于订阅，是同样的令牌按量付费时的费用。"
+  },
+  "accounts": {
+    "connected": "已连接",
+    "add": "添加账户",
+    "addHint": "一个 API 密钥，或你已有的订阅。"
   }
 }

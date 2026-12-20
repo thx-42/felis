@@ -1,6 +1,29 @@
 import { and, count, countDistinct, eq, gt, isNull, ne } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { channelMute, message, readMarker, run } from "../db/schema.ts";
+import {
+  channelMute,
+  gatewayChat,
+  gatewaySession,
+  message,
+  readMarker,
+  run,
+} from "../db/schema.ts";
+
+/** Gateway replies already reach people in their own messaging app. */
+export function isGatewayThread(db: Database, threadId: string): boolean {
+  const current = db
+    .select({ id: gatewayChat.id })
+    .from(gatewayChat)
+    .where(eq(gatewayChat.threadId, threadId))
+    .get();
+  // An earlier session of the same chat, left behind by /new.
+  const earlier = db
+    .select({ id: gatewaySession.threadId })
+    .from(gatewaySession)
+    .where(eq(gatewaySession.threadId, threadId))
+    .get();
+  return current !== undefined || earlier !== undefined;
+}
 
 /**
  * What a member has not read in a thread (D-130): each message that did not
@@ -12,6 +35,7 @@ export function unreadCount(
   threadId: string,
   memberId: string,
 ): number {
+  if (isGatewayThread(db, threadId)) return 0;
   const marker = db
     .select({ id: readMarker.lastReadMessageId })
     .from(readMarker)

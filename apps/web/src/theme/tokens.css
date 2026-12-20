@@ -11,6 +11,7 @@
 
   /* Ground: near-black, layered greys. */
   --bg: light-dark(#f6f6f7, #0b0b0d);
+  --sidebar: light-dark(#e7e7eb, #08080a);
   --panel: light-dark(#eeeef0, #111113);
   --surface: light-dark(#ffffff, #161618);
   --raised: light-dark(#f2f2f4, #1d1d20);
@@ -29,11 +30,21 @@
   --on-workspace: #0b0b0d;
   --accent-soft: light-dark(rgb(74 99 230 / 0.12), rgb(123 147 255 / 0.14));
   --navy: light-dark(#e4e9ff, #0f1a3d);
+  --steel-edge: #818a9b;
+  --steel-mid: #c6cedb;
+  --steel-shine: #f5f7fc;
   --human: light-dark(#2f6e73, #6cc3c8);
   --human-soft: light-dark(#d3e6e4, #12302f);
   --ok: light-dark(#16a34a, #4ade80);
   --warn: light-dark(#b45309, #fbbf24);
   --danger: light-dark(#dc2626, #f87171);
+
+  /* Providers in the usage charts, in this order (checked for colour blindness, D-287). */
+  --series-1: light-dark(#4a63e6, #7b93ff);
+  --series-2: light-dark(#f47230, #e76624);
+  --series-3: light-dark(#00b894, #00a888);
+  --series-4: light-dark(#f2a600, #d28e05);
+  --series-other: light-dark(#9a9aa3, #6b6b74);
 
   /* Devtools context categories and entry types (D-276). */
   --c-system: light-dark(#52525b, #9a9aa3);

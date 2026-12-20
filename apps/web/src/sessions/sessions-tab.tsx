@@ -6,6 +6,7 @@ import { cn } from "../lib/cn.ts";
 import { Input } from "../ui/input.tsx";
 import { useSessions } from "./queries.ts";
 import { whenSaid } from "./session-list.tsx";
+import { SessionOrigin } from "./session-row.tsx";
 
 const kinds = ["all", "room", "dm"] as const;
 
@@ -67,9 +68,14 @@ export function SessionsTab({
               params={{ workspaceId, threadId: session.threadId }}
               className="flex h-full flex-col gap-2 p-4 no-underline hover:bg-hover"
             >
-              <span className="flex items-baseline justify-between gap-2">
-                <span className="truncate font-semibold text-ink">
-                  {session.title}
+              <span className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate font-semibold text-ink">
+                    {session.title}
+                  </span>
+                  {session.origin ? (
+                    <SessionOrigin origin={session.origin} />
+                  ) : null}
                 </span>
                 <span className="t3 flex-none text-xs">
                   {whenSaid(session.lastAt)}

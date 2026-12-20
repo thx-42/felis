@@ -4,10 +4,10 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { parseAgentFile } from "../agents/agent-file.ts";
 import { roomAnswerer } from "../chat/room-members.ts";
-import { formatTranscript } from "../chat/summarize.ts";
 import { agent, member, message, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { memberHandles } from "../runs/prompt.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import {
   busyThreads,
@@ -20,6 +20,7 @@ const defaultThreadIdleMs = 3 * 60_000;
 const defaultMaxPerTick = 3;
 const maxFailuresPerMessage = 3;
 const baseBackoffMs = 2 * 60_000;
+const transcriptMax = 40_000;
 
 export type IdleSummaryDeps = ToollessDeps & {
   logger: Pick<Logger, "warn" | "error">;
@@ -67,6 +68,7 @@ function threadMessages(db: IdleSummaryDeps["db"], threadId: string) {
   return db
     .select({
       id: message.id,
+      authorMemberId: message.authorMemberId,
       bodyMd: message.bodyMd,
       card: message.card,
       userId: member.userId,
@@ -79,12 +81,30 @@ function threadMessages(db: IdleSummaryDeps["db"], threadId: string) {
     .filter((row) => row.bodyMd.trim() !== "");
 }
 
+type ThreadMessage = ReturnType<typeof threadMessages>[number];
+
+/** The end of the conversation, as the model reads it. */
+function transcriptOf(
+  db: IdleSummaryDeps["db"],
+  workspaceId: string,
+  msgs: readonly ThreadMessage[],
+): string {
+  const handles = memberHandles(db, workspaceId);
+  return msgs
+    .map(
+      (m) =>
+        `@${handles.get(m.authorMemberId)?.handle ?? "unknown"}: ${m.bodyMd}`,
+    )
+    .join("\n\n")
+    .slice(-transcriptMax);
+}
+
 function hasNewHumanMessage(
   msgs: readonly { id: string; userId: string | null }[],
-  summarizedMessageId: string | null,
+  digestedMessageId: string | null,
 ): boolean {
-  if (summarizedMessageId === null) return true;
-  const idx = msgs.findIndex((m) => m.id === summarizedMessageId);
+  if (digestedMessageId === null) return true;
+  const idx = msgs.findIndex((m) => m.id === digestedMessageId);
   const newer = idx === -1 ? msgs : msgs.slice(idx + 1);
   return newer.some((m) => m.userId !== null);
 }
@@ -102,61 +122,48 @@ function recordFailure(
   return count >= maxFailuresPerMessage;
 }
 
+const clip = (items: string[]) =>
+  items
+    .map((item) => item.trim().slice(0, 200))
+    .filter(Boolean)
+    .slice(0, 6);
+
+/** Asks the agent for a digest; never touches the session summary (D-215). */
 async function summarizeOne(
   deps: IdleSummaryDeps,
-  input: {
-    workspaceId: string;
-    threadId: string;
-    isMain: boolean;
-    titled: boolean;
-    currentTitle: string;
-    hasManualSummary: boolean;
-    agentMemberId: string;
-    lastMessageId: string;
-    now: Date;
-  },
+  place: ReturnType<typeof candidateThreads>[number],
+  input: { agentMemberId: string; msgs: readonly ThreadMessage[]; now: Date },
 ): Promise<void> {
-  const transcript = formatTranscript(
-    deps.db,
-    input.workspaceId,
-    input.threadId,
-  );
-  if (!transcript) return;
-  const locale = workspaceLocale(deps.db, input.workspaceId);
+  const { workspaceId } = place.channel;
+  const locale = workspaceLocale(deps.db, workspaceId);
   const answer = idleSummarySchema.parse(
     await askWithoutTools(deps, {
-      workspaceId: input.workspaceId,
+      workspaceId,
       agentMemberId: input.agentMemberId,
       instructions: translate(locale, "runs:model.idleReview.summarize"),
-      message: transcript,
+      message: transcriptOf(deps.db, workspaceId, input.msgs),
       schema: idleSummarySchema,
       locale,
       signal: AbortSignal.timeout(90_000),
     }),
   );
-  const title = answer.title.trim().slice(0, 60) || input.currentTitle;
-  const summary = answer.summary.trim().slice(0, 2000);
+  const title = answer.title.trim().slice(0, 60);
   const digest: IdleDigest = {
-    done: answer.done
-      .map((i) => i.trim().slice(0, 200))
-      .filter(Boolean)
-      .slice(0, 6),
-    open: answer.open
-      .map((i) => i.trim().slice(0, 200))
-      .filter(Boolean)
-      .slice(0, 6),
+    summary: answer.summary.trim().slice(0, 2000),
+    done: clip(answer.done),
+    open: clip(answer.open),
     canContinueAlone: answer.canContinueAlone,
   };
+  const t = place.thread;
   deps.db
     .update(thread)
     .set({
-      ...(!input.hasManualSummary && { summary }),
-      summaryJson: digest,
-      summarizedMessageId: input.lastMessageId,
-      summarizedAt: input.now,
-      ...(!input.isMain && !input.titled && { title, titled: true }),
+      digest,
+      digestedMessageId: input.msgs.at(-1)?.id ?? null,
+      digestedAt: input.now,
+      ...(!t.isMain && !t.titled && title && { title, titled: true }),
     })
-    .where(eq(thread.id, input.threadId))
+    .where(eq(thread.id, t.id))
     .run();
 }
 
@@ -171,7 +178,7 @@ async function processThread(
   },
 ): Promise<boolean> {
   const latest = latestVisibleMessage(deps.db, place.thread.id);
-  if (!latest || place.thread.summarizedMessageId === latest.id) return false;
+  if (!latest || place.thread.digestedMessageId === latest.id) return false;
   if (state.now.getTime() - latest.createdAt.getTime() < state.threadIdleMs) {
     return false;
   }
@@ -185,7 +192,7 @@ async function processThread(
   }
   const msgs = threadMessages(deps.db, place.thread.id);
   const last = msgs.at(-1);
-  if (!last || place.thread.summarizedMessageId === last.id) return false;
+  if (!last || place.thread.digestedMessageId === last.id) return false;
   const lite = msgs.map((m) => ({
     id: m.id,
     bodyMd: m.bodyMd,
@@ -193,29 +200,18 @@ async function processThread(
     isHuman: m.userId !== null,
   }));
   if (
-    !hasNewHumanMessage(msgs, place.thread.summarizedMessageId) ||
-    onlyPhaticUpdates(lite, place.thread.summarizedMessageId)
+    !hasNewHumanMessage(msgs, place.thread.digestedMessageId) ||
+    onlyPhaticUpdates(lite, place.thread.digestedMessageId)
   ) {
     deps.db
       .update(thread)
-      .set({ summarizedMessageId: last.id })
+      .set({ digestedMessageId: last.id })
       .where(eq(thread.id, place.thread.id))
       .run();
     return false;
   }
   try {
-    await summarizeOne(deps, {
-      workspaceId: place.channel.workspaceId,
-      threadId: place.thread.id,
-      isMain: place.thread.isMain,
-      titled: place.thread.titled,
-      currentTitle: place.thread.title,
-      hasManualSummary:
-        place.thread.summary !== null && place.thread.summaryJson === null,
-      agentMemberId,
-      lastMessageId: last.id,
-      now: state.now,
-    });
+    await summarizeOne(deps, place, { agentMemberId, msgs, now: state.now });
     state.failures.delete(place.thread.id);
     return true;
   } catch (err) {
@@ -232,7 +228,7 @@ async function processThread(
     if (giveUp) {
       deps.db
         .update(thread)
-        .set({ summarizedMessageId: last.id })
+        .set({ digestedMessageId: last.id })
         .where(eq(thread.id, place.thread.id))
         .run();
     }

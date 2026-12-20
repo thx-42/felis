@@ -55,9 +55,7 @@ function SourceChoice(props: {
 }) {
   const { t } = useTranslation("settings");
   return (
-    // biome-ignore lint/a11y/useSemanticElements: the two-button choice is a group, not a fieldset
-    <div
-      role="group"
+    <fieldset
       aria-label={t("sensors.calendarSource")}
       className="seg self-start"
     >
@@ -72,7 +70,7 @@ function SourceChoice(props: {
           {t(`sensors.sources.${entry}`)}
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }
 
@@ -208,12 +206,14 @@ export function SensorForm({
   workspaceId,
   saving,
   onSave,
+  initialKind,
 }: {
   workspaceId: string;
   saving: boolean;
   onSave: (data: SaveSensor) => void;
+  initialKind?: Kind | undefined;
 }) {
-  const [kind, setKind] = useState<Kind>("gmail");
+  const [kind, setKind] = useState<Kind>(() => initialKind ?? "gmail");
   const [source, setSource] = useState<CalendarSource>("caldav");
   const [values, setValues] = useState<Values>({
     name: "",

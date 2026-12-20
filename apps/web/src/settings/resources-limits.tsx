@@ -4,22 +4,20 @@ import { useTranslation } from "react-i18next";
 import { currentLocale } from "../i18n/i18n.ts";
 import { Button } from "../ui/button.tsx";
 import { errorText } from "./errors.ts";
+import { Gauge, GroupHead, SetCard } from "./kit.tsx";
 import { LimitField } from "./limit-field.tsx";
 import { fieldText, parseGigabytes, parseWhole } from "./limits-model.ts";
 import { useSetWorkspaceLimits } from "./limits-queries.ts";
-import { gigabytes } from "./resources-model.ts";
-import { Section } from "./section.tsx";
+import { gigabytes, percent } from "./resources-model.ts";
+import { hoursText } from "./vm-hours-model.ts";
 
 const gibibyte = 1024 ** 3;
 
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="row flex h-9 items-center justify-between rounded-sm px-2.5">
-      <span className="t2">{label}</span>
-      <span className="num">{value}</span>
-    </div>
-  );
-}
+export type ResourceUsage = {
+  cpus: number;
+  memoryBytes: number;
+  vmHours: number | undefined;
+};
 
 function LimitsForm({
   workspaceId,
@@ -104,30 +102,116 @@ function LimitsForm({
   );
 }
 
+function CpuGauge({ limit, used }: { limit: number | null; used: number }) {
+  const { t } = useTranslation("settings");
+  const figure =
+    limit === null
+      ? t("resources.cores", { count: used })
+      : `${t("resources.cores", { count: used })} / ${t("resources.cores", { count: limit })}`;
+  return (
+    <Gauge
+      label={t("resources.tiles.cpus")}
+      hint={limit === null ? t("resources.limits.none") : undefined}
+      figure={figure}
+      ratio={limit === null ? 0 : percent(used, limit) / 100}
+    />
+  );
+}
+
+function MemoryGauge({ limit, used }: { limit: number | null; used: number }) {
+  const { t } = useTranslation("settings");
+  const locale = currentLocale();
+  const gb = (bytes: number) =>
+    t("resources.gb", { value: gigabytes(bytes, locale) });
+  const figure = limit === null ? gb(used) : `${gb(used)} / ${gb(limit)}`;
+  return (
+    <Gauge
+      label={t("resources.tiles.memory")}
+      hint={limit === null ? t("resources.limits.none") : undefined}
+      figure={figure}
+      ratio={limit === null ? 0 : percent(used, limit) / 100}
+    />
+  );
+}
+
+function VmGauge({
+  limit,
+  used,
+}: {
+  limit: number | null | undefined;
+  used: number | undefined;
+}) {
+  const { t } = useTranslation("settings");
+  const locale = currentLocale();
+  const none = t("resources.limits.none");
+  const limitText =
+    limit === null || limit === undefined
+      ? null
+      : t("resources.limits.vmHoursValue", { value: limit });
+  const usedText =
+    used === undefined
+      ? null
+      : t("resources.hours", { value: hoursText(used, locale) });
+  const figure =
+    limitText === null
+      ? (usedText ?? none)
+      : usedText === null
+        ? limitText
+        : `${usedText} / ${limitText}`;
+  const ratio =
+    used === undefined || limit === null || limit === undefined
+      ? 0
+      : percent(used, limit) / 100;
+  return (
+    <Gauge
+      label={t("resources.limits.vmHoursField")}
+      hint={limitText === null && usedText !== null ? none : undefined}
+      figure={figure}
+      ratio={ratio}
+    />
+  );
+}
+
+function LimitsGauges({
+  view,
+  usage,
+}: {
+  view: WorkspaceLimitsView;
+  usage: ResourceUsage;
+}) {
+  return (
+    <SetCard className="min-h-0 gap-4 p-4">
+      <CpuGauge limit={view.limits.cpus} used={usage.cpus} />
+      <MemoryGauge limit={view.limits.memoryBytes} used={usage.memoryBytes} />
+      <VmGauge limit={view.limits.vmHours} used={usage.vmHours} />
+    </SetCard>
+  );
+}
+
 /** The workspace's limits, as the board's « Limites » card, with their editor. */
 export function ResourceLimits({
   workspaceId,
   view,
+  usage,
 }: {
   workspaceId: string;
   view: WorkspaceLimitsView;
+  usage: ResourceUsage;
 }) {
   const { t } = useTranslation("settings");
-  const locale = currentLocale();
   const [editing, setEditing] = useState(false);
-  const { cpus, memoryBytes, vmHours } = view.limits;
-  const none = t("resources.limits.none");
   return (
-    <Section
-      title={t("resources.limits.title")}
-      action={
-        view.canEdit && !editing ? (
-          <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
-            {t("resources.limits.edit")}
-          </Button>
-        ) : null
-      }
-    >
+    <section className="flex min-w-0 flex-col">
+      <GroupHead
+        title={t("resources.limits.title")}
+        action={
+          view.canEdit && !editing ? (
+            <Button variant="ghost" size="sm" onClick={() => setEditing(true)}>
+              {t("resources.limits.edit")}
+            </Button>
+          ) : null
+        }
+      />
       {editing ? (
         <LimitsForm
           workspaceId={workspaceId}
@@ -135,29 +219,8 @@ export function ResourceLimits({
           onDone={() => setEditing(false)}
         />
       ) : (
-        <div className="card grid grid-cols-3 gap-x-3 p-1.5">
-          <Row
-            label={t("resources.tiles.cpus")}
-            value={cpus === null ? none : t("resources.cores", { count: cpus })}
-          />
-          <Row
-            label={t("resources.tiles.memory")}
-            value={
-              memoryBytes === null
-                ? none
-                : t("resources.gb", { value: gigabytes(memoryBytes, locale) })
-            }
-          />
-          <Row
-            label={t("resources.limits.vmHoursField")}
-            value={
-              vmHours === null || vmHours === undefined
-                ? none
-                : t("resources.limits.vmHoursValue", { value: vmHours })
-            }
-          />
-        </div>
+        <LimitsGauges view={view} usage={usage} />
       )}
-    </Section>
+    </section>
   );
 }

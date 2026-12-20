@@ -1,0 +1,127 @@
+{
+  "errors": {
+    "connectionNotFound": "Cette connexion Gateway n’existe pas ou a été supprimée.",
+    "forbidden": "Seuls les administrateurs du workspace gèrent les connexions Gateway. Tu peux seulement relier ton compte ou gérer ton Agent WhatsApp personnel.",
+    "agentNotFound": "L’agent choisi pour répondre n’existe pas dans ce workspace : choisis-en un autre.",
+    "invalidSecrets": "Les jetons doivent être au format : au plus 5 clés, chacune avec une valeur non vide de 4096 caractères au plus.",
+    "invalidMode": "Ce mode n’est pas disponible pour cette messagerie.",
+    "whatsappAgentLimit": "Ton compte WhatsApp peut avoir au plus 5 agents : supprime-en un dans WhatsApp avant d’en ajouter un autre.",
+    "pairingExpired": "Ce code d’appairage a expiré : génère-en un nouveau dans felis (valable 10 minutes).",
+    "pairingNotFound": "Ce code d’appairage n’existe pas ou a déjà été utilisé. Génère-en un nouveau dans felis.",
+    "machineNotFound": "Le Mac choisi pour iMessage ne répond plus : vérifie qu’il est allumé et que l’app felis y est ouverte.",
+    "unsupportedNetwork": "Cette messagerie n’est pas prise en charge par felis.",
+    "bridgeAuthFailed": "Le pont iMessage a refusé l’authentification : vérifie le jeton du Mac dans felis.",
+    "webhookSignatureInvalid": "La signature du webhook est invalide : vérifie le secret du webhook dans Meta et dans felis.",
+    "betaAdapterPending": "L’adaptateur de cet Agent WhatsApp est en attente de la documentation de Meta : utilise une autre méthode WhatsApp en attendant."
+  },
+  "pairing": {
+    "confirmed": "✅ C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
+    "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace.",
+    "howToLink": "Je ne reconnais pas encore ce compte. Pour parler à {{name}}, demande à quelqu’un de l’espace de travail de t’ajouter, puis envoie-moi ici le code qu’il te donnera depuis Paramètres › Gateway."
+  },
+  "commands": {
+    "newCreated": "✨ Nouvelle session {{number}} avec {{agent}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
+    "stopped": "⏹️ J’ai arrêté la réponse en cours.",
+    "nothingRunning": "Aucune réponse en cours dans ce fil.",
+    "agentSwitched": "🐾 {{agent}} répondra à ton prochain message.\nModèle : {{model}}\nRaisonnement : {{effort}}",
+    "agentNotFound": "Je ne trouve pas d’agent « {{handle}} » dans ce workspace. Utilise /agent avec un identifiant valide.",
+    "status": "📍 {{agent}} · {{state}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
+    "state": {
+      "idle": "prêt à répondre",
+      "running": "en train de répondre",
+      "waiting": "attend ta réponse"
+    },
+    "unknownCommand": "Commande inconnue. Envoie /help pour voir les commandes disponibles.",
+    "descriptions": {
+      "new": "Nouvelle conversation",
+      "stop": "Arrêter la réponse en cours",
+      "agent": "Changer d’agent",
+      "agentHandle": "Identifiant de l’agent",
+      "status": "Agent, modèle et activité du fil",
+      "help": "Voir les commandes disponibles",
+      "limits": "Voir les limites des fournisseurs",
+      "sessions": "Lister les sessions",
+      "resume": "Reprendre une session"
+    },
+    "unavailable": "indisponible",
+    "agentUsage": "/agent <identifiant>",
+    "account": "📊 {{name}}",
+    "privateLimits": "Envoie /limits en privé pour voir tes quotas.",
+    "noProviders": "Aucun fournisseur de modèles accessible.",
+    "used": "{{period}} · {{percent}} % utilisés",
+    "noQuota": "Quota indisponible",
+    "period": {
+      "fiveHours": "5 heures",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "total": "Total",
+      "cap": "Plafond"
+    },
+    "left": "{{amount}} restants",
+    "sessionNumber": "Numéro de session",
+    "sessionList": "🗂 Sessions · ✅ active\nEnvoie /resume 2 pour reprendre la session 2.",
+    "sessionMissing": "Session introuvable. Envoie /sessions puis /resume suivi du numéro.",
+    "resumed": "↩️ Session {{number}} · {{title}}",
+    "effort": {
+      "default": "par défaut",
+      "auto": "automatique",
+      "low": "faible",
+      "medium": "moyen",
+      "high": "élevé",
+      "xhigh": "très élevé"
+    }
+  },
+  "approval": {
+    "prompt": "L’agent demande ton accord :\n{{summary}}",
+    "allow": "Autoriser",
+    "deny": "Refuser",
+    "replyHint": "Réponds « oui » pour autoriser ou « non » pour refuser.",
+    "decidedAllow": "Autorisé.",
+    "decidedDeny": "Refusé.",
+    "nonePending": "Aucune demande d’accord n’attend de réponse."
+  },
+  "links": {
+    "artifactCreated": "{{title}} — à ouvrir dans felis : {{url}}",
+    "handoverRedirect": "La prise en main n’est pas disponible depuis cette messagerie : ouvre la conversation dans felis pour la faire sur l’ordinateur de l’agent : {{url}}",
+    "vaultRedirect": "Le déverrouillage du coffre n’est pas disponible depuis cette messagerie : ouvre felis pour le déverrouiller : {{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "Tu réponds sur la messagerie externe {{network}} via la connexion « {{connectionName}} » (origine : {{origin}}, workspace : {{workspaceId}}). L’humain ne voit pas l’interface de felis : l’interface générative, la prise en main de l’ordinateur et le déverrouillage du coffre sont indisponibles ici. Pose tes questions en texte clair et attends sa réponse. Tu peux créer des artefacts normalement et partager des liens directs vers felis ; ne promets pas de boutons ni d’interfaces qui n’existent pas sur cette plateforme."
+  },
+  "tools": {
+    "bash": "🔧 Lance une commande…",
+    "readFile": "🔧 Lit un fichier…",
+    "writeFile": "🔧 Écrit un fichier…",
+    "editFile": "🔧 Modifie un fichier…",
+    "python": "🔧 Exécute du Python…",
+    "lsp": "🔧 Analyse du code…",
+    "delegate": "🔧 Attend son sous-agent…",
+    "skill": "🔧 Consulte une skill…",
+    "findTools": "🔧 Cherche un outil…",
+    "proposeMcp": "🔧 Prépare un accès…",
+    "webSearch": "🔧 Recherche sur le web…",
+    "webFetch": "🔧 Lit une page web…",
+    "memory": "🔧 Utilise sa mémoire…",
+    "searchLibrary": "🔧 Cherche dans la bibliothèque…",
+    "showUi": "🔧 Peaufine une interface…",
+    "showHtml": "🔧 Crée une page…",
+    "askUser": "🔧 Prépare une question…",
+    "askChoices": "🔧 Prépare une question…",
+    "proposeProfile": "🔧 Prépare une proposition…",
+    "screen": "🔧 Utilise son écran…",
+    "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} est en ligne. Tu peux reprendre la conversation.",
+    "offline": "🌙 {{name}} se déconnecte. Je te préviendrai à mon retour."
+  },
+  "files": {
+    "description": "Envoie un fichier ou une image dans cette conversation : depuis ton ordinateur (path), depuis une URL publique (url), ou un texte généré (content + name).",
+    "descriptionNoComputer": "Envoie un fichier ou une image dans cette conversation : depuis une URL publique (url), ou un texte généré (content + name).",
+    "summary": "Envoyer {{path}} dans cette conversation",
+    "sent": "Fichier envoyé · {{name}}",
+    "unavailable": "Envoi impossible. Vérifie la connexion et le fichier.",
+    "tooLarge": "Le fichier dépasse 20 Mio. Réduis sa taille."
+  }
+}

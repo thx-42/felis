@@ -5,34 +5,58 @@ import { Button } from "../ui/button.tsx";
 import { DictateButton } from "../voice/dictate-button.tsx";
 import type { useDictation } from "../voice/use-dictation.ts";
 
-/** Under the field: attach, dictate, send. */
+/** Keep session controls on their own row. */
 export function ComposerActions({
   attach,
   onAttach,
   dictation,
   ready,
+  children,
   tools,
 }: {
   attach: (files: File[]) => void;
   onAttach: ((file: File) => Promise<Upload>) | undefined;
   dictation: ReturnType<typeof useDictation>;
   ready: boolean;
+  children: ReactNode;
   tools: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-1.5">
-      {onAttach ? <AttachButton onPick={attach} /> : null}
-      {tools}
-      <span className="flex-1" />
-      {dictation.available ? (
-        <DictateButton
-          state={dictation.state}
-          seconds={dictation.seconds}
-          onToggle={dictation.toggle}
-        />
-      ) : null}
-      <SendButton ready={ready} />
-    </div>
+    <>
+      {tools && (
+        <div className="flex items-center gap-2 px-2 py-1">{tools}</div>
+      )}
+      <div className="flex flex-wrap items-end gap-1">
+        {onAttach ? <AttachButton onPick={attach} /> : null}
+        <div
+          className={
+            onAttach
+              ? "min-w-0 flex-1 max-md:order-first max-md:basis-full max-md:px-1.5 max-md:pt-1.5 md:py-1.5"
+              : "min-w-0 flex-1 py-2.5 md:py-1.5"
+          }
+        >
+          {children}
+        </div>
+        <div
+          className={
+            dictation.state === "idle"
+              ? onAttach
+                ? "flex min-w-0 flex-1 items-center gap-1 md:flex-none"
+                : "flex items-center gap-1"
+              : "flex w-full items-center justify-end gap-1"
+          }
+        >
+          {dictation.available ? (
+            <DictateButton
+              state={dictation.state}
+              seconds={dictation.seconds}
+              onToggle={dictation.toggle}
+            />
+          ) : null}
+          <SendButton ready={ready} />
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -45,21 +69,22 @@ export function DictationError({ message }: { message: string | undefined }) {
   );
 }
 
-/** The arrow that sends, a light key. */
+/** The arrow that sends, accented once a message is ready. */
 function SendButton({ ready }: { ready: boolean }) {
   const { t } = useTranslation("chat");
   return (
     <Button
+      variant={ready ? "accent" : "secondary"}
       type="submit"
       size="icon"
       aria-label={t("composer.send")}
       disabled={!ready}
-      className="rounded-[10px] md:size-9"
+      className="ml-auto rounded-md disabled:border-transparent disabled:bg-raised md:size-9 md:rounded-[10px]"
     >
       <svg
         viewBox="0 0 24 24"
         aria-hidden="true"
-        className="size-4"
+        className="size-5 md:size-4"
         fill="none"
         stroke="currentColor"
         strokeWidth={2}

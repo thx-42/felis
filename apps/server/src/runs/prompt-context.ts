@@ -70,3 +70,12 @@ export function attachContext(
   }
   messages.push({ role: "user", content: block });
 }
+
+export function compactedContext(
+  row: typeof thread.$inferSelect,
+  locale: Locale,
+) {
+  return row.summarizedAt && row.summarizedThrough && row.summary
+    ? `${translate(locale, "chat:sessions.context")}\n${row.summary}`
+    : undefined;
+}

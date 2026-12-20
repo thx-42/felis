@@ -22,6 +22,10 @@
   "sizeLine": "{{cpus}} CPU · {{memory}} · {{disk}} GB",
   "machine": {
     "local": "Dieser Server",
+    "host": "Dieser Mac",
+    "hostDocker": "Isoliert, mit Docker",
+    "hostFolders": "In deinen Ordnern",
+    "hostLine": "{{name}} · {{kind}}",
     "kind": {
       "local": "Lokal",
       "ssh": "SSH",
@@ -80,7 +84,9 @@
   },
   "power": {
     "start": "Starten",
-    "stop": "Stoppen"
+    "stop": "Stoppen",
+    "offTitle": "Das Projekt schläft",
+    "offText": "Starte es, um Prozessor, Speicher und Festplatte live zu sehen. Eine neue Sitzung startet es auch."
   },
   "menu": {
     "label": "Projektaktionen",
@@ -449,6 +455,24 @@
       "upload": "Bild oder Datei …",
       "recent": "Zuletzt geändert",
       "remove": "{{name}} entfernen"
+    },
+    "sessions": {
+      "title": "Sitzungen",
+      "empty": "noch keine"
+    },
+    "starters": {
+      "bug": {
+        "title": "Einen Fehler beheben",
+        "text": "Beschreibe ihn, der Agent sucht und testet"
+      },
+      "feature": {
+        "title": "Eine Funktion hinzufügen",
+        "text": "Mit einem Branch und einer PR"
+      },
+      "explore": {
+        "title": "Den Code erkunden",
+        "text": "Verstehen, bevor du anfasst"
+      }
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",
@@ -528,6 +552,7 @@
     "removed": "Entfernt",
     "crew": "Wer arbeitet",
     "sessions": "Sitzungen",
-    "sessionsOpen": "Offen"
+    "sessionsOpen": "Offen",
+    "emptyLine": "Aktivität (Nachrichten, Zeilen, Turns, Tokens) erscheint hier nach der ersten Sitzung."
   }
 }

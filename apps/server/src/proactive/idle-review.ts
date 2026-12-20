@@ -58,7 +58,7 @@ function dueOpenThreads(deps: IdleReviewDeps, entry: AgentEntry, now: Date) {
   const since = state?.lastReviewedAt?.getTime() ?? 0;
   const cooldown = deps.resumeCooldownMs ?? defaultResumeCooldownMs;
   return places.filter(({ thread: t }) => {
-    if (!t.summarizedAt || t.summarizedAt.getTime() <= since) return false;
+    if (!t.digestedAt || t.digestedAt.getTime() <= since) return false;
     if (
       state?.lastResumedThreadId === t.id &&
       state.lastResumedAt &&
@@ -66,7 +66,7 @@ function dueOpenThreads(deps: IdleReviewDeps, entry: AgentEntry, now: Date) {
     ) {
       return false;
     }
-    const digest = t.summaryJson;
+    const digest = t.digest;
     return Boolean(
       digest && (digest.open.length > 0 || digest.canContinueAlone),
     );

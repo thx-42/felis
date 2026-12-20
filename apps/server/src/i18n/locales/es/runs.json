@@ -330,6 +330,7 @@
     "uiData": "Datos iniciales, leídos por los bindings {\"@path\": \"/field\"}",
     "uiTooLarge": "Interfaz demasiado grande: hazla más pequeña.",
     "uiRefused": "Interfaz rechazada, no se muestra nada. Corrígela y vuelve a llamar a `show_ui`.\n{{problem}}",
+    "htmlRefused": "Página rechazada, no se muestra nada. Corrígelo y vuelve a llamar a `show_html`.\n{{problem}}",
     "mcpFrom": "[{{server}}]",
     "browserHint": "El navegador de tu computadora, que la persona ve en su pantalla: para leer una página, usa `browser_snapshot`.",
     "findTools": "Busca, por palabras clave, las herramientas de tus servidores MCP (demasiadas para listarlas). Devuelve su nombre, descripción y argumentos.",
@@ -401,6 +402,7 @@
     "memoryConfidence": "Para inferred: sure, likely o guess.",
     "memoryDays": "Para temporary: en cuántos días caduca.",
     "memoryPinned": "Carga siempre esta memoria.",
+    "memoryPlatformOnly": "Verdadero si esta regla o preferencia solo se aplica en la plataforma actual (p. ej. formato en Discord o Telegram). Falso u omitido para hechos generales.",
     "searchLibrary": "Busca en la biblioteca, el segundo cerebro del espacio de trabajo (notas Markdown enlazadas). Consulta vacía: lista todas las notas.",
     "libraryQuery": "Palabras que buscar; vacío para listarlo todo.",
     "readNote": "Lee una nota y sus enlaces entrantes.",
@@ -466,7 +468,7 @@
     "workflowGraph": "Grafo del workflow (objeto JSON o cadena JSON: nodes, edges, comments, groups) conforme a las reglas de tus instrucciones",
     "webSearch": "Busca en internet, sin ordenador. Devuelve las páginas encontradas (título, dirección, extracto). Para la actualidad o lo que haya podido cambiar desde tu entrenamiento. Después, lee una página con web_fetch.",
     "webQuery": "Lo que buscas, en pocas palabras o una pregunta.",
-    "webFetch": "Lee una página web pública, sin ordenador, y la devuelve en Markdown. No rellena formularios ni ejecuta JavaScript: para eso, usa el ordenador.",
+    "webFetch": "Lee una página web pública, sin ordenador, y la devuelve en Markdown. No rellena formularios ni ejecuta JavaScript: para eso, usa el ordenador. Para una API, pide en la URL solo los campos útiles.",
     "webUrl": "La dirección completa de la página (http o https).",
     "proposeIdleReview": "Propón cambiar tu modo de revisión por inactividad (activo, discreto o desactivado). La persona debe hacer clic en Aplicar.",
     "proposeIdleReviewMode": "Modo deseado: active, discreet u off.",
@@ -485,7 +487,7 @@
       "button": "Button: action = {\"event\": {\"name\": \"send\", \"context\": {\"name\": {\"@path\": \"/name\"}}}}. Al hacer clic, te envía el evento y su contexto como un mensaje de la persona: termina tu turno justo después de `show_ui`."
     },
     "showHtml": {
-      "intro": "`show_html`: solo cuando `show_ui` no baste (gráfico, animación, diagrama, minijuego, calculadora o petición explícita de página HTML). Da el contenido de <body> con <style> y <script>. El marco está aislado: sin red, sin almacenamiento ni cookies; solo cargan scripts y estilos de https://cdn.jsdelivr.net (Chart.js, D3…). Usa siempre las variables CSS del tema: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text.",
+      "intro": "`show_html`: solo cuando `show_ui` no baste (gráfico, animación, diagrama, minijuego, calculadora o petición explícita de página HTML). Da el contenido de <body> con <style> y <script>. El marco está aislado: sin red, sin almacenamiento ni cookies; solo cargan scripts y estilos de https://cdn.jsdelivr.net (Chart.js, D3…). Usa siempre las variables CSS del tema: --bg, --surface, --sunken, --ink, --muted, --line, --accent, --accent-ink, --ok, --warn, --danger, --font-text. Escribe el código directamente en la llamada, sin redactar antes un borrador completo del HTML o del CSS en tu razonamiento.",
       "send": "En la página, `felis.send(text)` te envía un texto como mensaje de la persona (2.000 caracteres como máximo, un envío por segundo): termina tu turno justo después de `show_html` si esperas una respuesta."
     },
     "birth": {
@@ -511,7 +513,8 @@
       "workspaceDeclined": " (rechazado)",
       "htmlSent_one": "{{shown}} Envió {{count}} mensaje.",
       "htmlSent_other": "{{shown}} Envió {{count}} mensajes.",
-      "ui": "[felis] Interfaz mostrada bajo este mensaje{{title}} ({{components}} componentes).",
+      "ui": "[felis] Interfaz mostrada bajo este mensaje{{title}} ({{components}} componentes).{{texts}}",
+      "uiTexts": "Texto mostrado:\n{{texts}}",
       "uiAnswer": "{{shown}} La persona envió “{{action}}” desde ella.",
       "mcp": "Propuse añadir el servidor MCP “{{title}}” ({{state}}).",
       "workflow": "Propusiste un flujo de trabajo (borrador {{id}}). `read_workflow` con este id indica si la persona lo aceptó.",
@@ -606,7 +609,9 @@
       "guess": "deducida, conjetura"
     },
     "until": "hasta {{date}}",
-    "private": "Conversación privada con tu humano: eres su agente personal, fuera de cualquier espacio de trabajo. Lo que recuerdes aquí es tuyo (ámbito own) y te acompaña a todas partes; la memoria compartida y la biblioteca no están disponibles.",
+    "platformOnly": "solo {{platform}}",
+    "fromPlatform": "desde {{platform}}",
+    "private": "Conversación privada con tu humano: eres su agente personal, fuera de cualquier espacio de trabajo. Lo que recuerdes aquí es tuyo (ámbito own) y te acompaña a todas partes; las herramientas de biblioteca leen y escriben en tu propia biblioteca personal (independiente de los espacios de trabajo). La memoria compartida de un espacio de trabajo no está disponible aquí.",
     "scope": "Alcance: own para tu misión y tu forma de trabajar; person para preferencias y hechos propios de la persona que te habla; shared solo para un hecho duradero sobre un humano útil para todos los agentes (nombre, ciudad de residencia confirmada, alergia).",
     "person": "Lo que sabes de la persona que te habla (solo ella lo recibe en tus respuestas):",
     "tidy": "Tu memoria ya tiene muchos recuerdos: antes de terminar este turno, tómate un momento para ordenarla. Borra con `forget_memory` lo caducado, falso o que no te concierne, fusiona duplicados y corrige con `update_memory` lo que ha cambiado.",

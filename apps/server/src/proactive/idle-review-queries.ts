@@ -134,9 +134,10 @@ export function formatDigestList(
 ): string {
   const body = places
     .map(({ thread: t }) => {
-      const digest = t.summaryJson;
+      const digest = t.digest;
       const lines = [`- [${t.id}] ${t.title}`];
-      if (t.summary) lines.push(`  Summary: ${t.summary}`);
+      const summary = digest?.summary ?? t.summary;
+      if (summary) lines.push(`  Summary: ${summary}`);
       if (digest?.done.length) lines.push(`  Done: ${digest.done.join("; ")}`);
       if (digest?.open.length) lines.push(`  Open: ${digest.open.join("; ")}`);
       if (digest?.canContinueAlone) lines.push("  Can continue alone: yes");

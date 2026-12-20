@@ -1,7 +1,7 @@
 import type { Profile } from "@felis/shared";
-import { Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AppearanceSection } from "./appearance-section.tsx";
@@ -19,7 +19,7 @@ import {
 /** One part of a page; the anchor of the older links (#appearance, #notifications…). */
 function Section(props: { id: SettingsSection; children: ReactNode }) {
   return (
-    <div id={props.id} className="scroll-mt-4">
+    <div id={props.id} className="min-w-0 scroll-mt-4">
       {props.children}
     </div>
   );
@@ -33,7 +33,6 @@ function PageSections({
   page: SettingsSection;
   draft: ReturnType<typeof useProfileDraft>;
 }) {
-  const { t } = useTranslation("settings");
   if (page === "security") {
     return (
       <Section id="security">
@@ -43,33 +42,25 @@ function PageSections({
   }
   if (page === "preferences") {
     return (
-      <>
+      <div className={columnsClass}>
         <Section id="appearance">
           <AppearanceSection />
         </Section>
-        <Section id="notifications">
-          <NotificationsSection />
-        </Section>
-        <Section id="messages">
-          <MessagesSection />
-        </Section>
-      </>
+        <div className="flex min-w-0 flex-col gap-7">
+          <Section id="notifications">
+            <NotificationsSection />
+          </Section>
+          <Section id="messages">
+            <MessagesSection />
+          </Section>
+        </div>
+      </div>
     );
   }
   return (
-    <>
-      <Section id="profile">
-        <ProfileSection draft={draft} />
-      </Section>
-      <Link
-        to="/settings"
-        search={{ section: "chat" }}
-        replace
-        className="btn self-start"
-      >
-        {t("account.chatLink")}
-      </Link>
-    </>
+    <Section id="profile">
+      <ProfileSection draft={draft} />
+    </Section>
   );
 }
 
@@ -103,12 +94,12 @@ function Account({
 
 /** "My account", as in the mockup: cards two by two, saved from the bar. */
 export function AccountPage({ section }: { section: SettingsSection }) {
-  const { t } = useTranslation(["settings", "common"]);
+  const { t } = useTranslation("common");
   const profile = useMe().data?.user;
   useEffect(() => {
     document.getElementById(section)?.scrollIntoView({ block: "start" });
   }, [section]);
   if (profile === undefined)
-    return <p className="text-sm text-ink-3">{t("common:loading")}</p>;
+    return <p className="text-sm text-ink-3">{t("loading")}</p>;
   return <Account key={profile.id} profile={profile} section={section} />;
 }

@@ -171,6 +171,7 @@ function buildStartBody(input: {
  * It exists from its first message on, which also names it.
  */
 export function NewSession({
+  starter,
   workspaceId,
   project,
   cardId,
@@ -179,6 +180,7 @@ export function NewSession({
   workspaceId: string;
   project: Project;
   cardId: string | undefined;
+  starter?: import("./target.ts").Starter | undefined;
   onCreated: (session: ProjectSession) => void;
 }) {
   const { t } = useTranslation("projects");
@@ -190,12 +192,13 @@ export function NewSession({
     project.id,
   );
   const { typed, setTyped, clear } = useSavedDraft(
-    `${project.id}:${cardId ?? ""}`,
+    `${project.id}:${cardId ?? starter ?? ""}`,
   );
   const { branch, setBranch, files, setFiles, who, setWho, responder } =
     useChoices();
   const start = useStartSession(workspaceId, project.id);
-  const text = typed ?? card?.title ?? "";
+  const prefix = starter ? `${t(`code.starters.${starter}.title`)} — ` : "";
+  const text = typed ?? card?.title ?? prefix;
   const ready =
     project.state === "running" &&
     agentMemberId !== undefined &&

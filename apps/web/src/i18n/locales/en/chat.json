@@ -11,14 +11,15 @@
   "composer": {
     "placeholder": "{{label}}…",
     "replyPlaceholder": "Or answer in your own words…",
+    "explain": "Explain my refusal",
     "refusalPlaceholder": "Or explain why you refuse…",
     "send": "Send",
     "uploading": "Uploading the file…",
     "steerHint": {
-      "now": "Your message will steer the agent at its next step ·",
-      "later": "Your message will be read when its task is done ·"
+      "now": "Read at the next step ·",
+      "later": "Read when the task ends ·"
     },
-    "steerSettings": "Change in Settings",
+    "steerSettings": "Change",
     "attach": "Attach a file",
     "attachTitle": "Attach a file (20 MB max)",
     "skipHint": "A question is waiting. Press Escape to skip it: the agent will know.",
@@ -131,12 +132,13 @@
     "resumingThread": "is resuming a pending thread"
   },
   "approval": {
+    "anyway": "Allow anyway",
     "label": "Approval request",
     "ask": {
       "bash": "{{name}} asks to run a command",
       "read_file": "{{name}} asks to read a file",
       "write_file": "{{name}} asks to write a file",
-      "mcp": "{{name}} asks to use a tool",
+      "mcp": "{{name}} asks to use {{tool}}",
       "edit_file": "{{name}} asks to edit a file",
       "python": "{{name}} asks to run Python",
       "lsp": "{{name}} asks to analyse code",
@@ -154,22 +156,27 @@
     "deny": "Deny",
     "alwaysTool": "Always allow this tool",
     "serverAsks": "The service also asks you to confirm:",
+    "parameters": "View parameters",
     "guardDoubts": "The guard has a doubt:"
   },
   "conversation": {
     "readOnly": "You can read this room, not write in it.",
     "actionFailed": "The action failed. Check your connection and try again.",
+    "responder": "{{name}} replies here",
     "composerLabel": "Write to {{title}}",
     "agentFallback": "The agent",
     "loading": "Loading messages…",
     "retry": "Try again",
-    "messagesLabel": "Messages from {{title}}"
+    "messagesLabel": "Messages from {{title}}",
+    "members": "Members",
+    "closeMembers": "Close members"
   },
   "markdown": {
     "imageFallback": "Image",
     "imageBroken": "{{alt}} (image not found)"
   },
   "messageFrame": {
+    "openProfile": "See {{name}}'s profile",
     "runTokens": " · {{input}} input tokens, {{output}} output",
     "unknownMember": "Unknown member",
     "agentBadge": "AGENT"
@@ -301,7 +308,7 @@
     "devtools": "Inspect this conversation: context, tools, requests",
     "clear": "Start over in a new session",
     "sessions": "Search the sessions",
-    "summary": "Summarize this session",
+    "summary": "Compact the context",
     "rename": "Rename this session: the name follows"
   },
   "workflowCard": {
@@ -322,6 +329,7 @@
     "cancel": "Stop replying",
     "cancelTitle": "Stop replying (Esc)",
     "jump": "Go to {{name}}’s message",
+    "quote": "in reply to {{name}} · “{{text}}”",
     "gone": "Original message deleted"
   },
   "pending": {
@@ -442,8 +450,11 @@
     "nameNeeded": "Give a name: /rename followed by the new name.",
     "new": "New session",
     "search": "Search sessions",
-    "summarize": "Summarize",
-    "summarizing": "Summarizing…",
+    "summarize": "Compact",
+    "summarizing": "Compacting…",
+    "summaryProgress": "New text: {{current}} / {{minimum}} characters",
+    "lastSummary": "Last compacted on {{date}}",
+    "confirmSummary": "Condense the new exchanges while keeping previous summaries? The history stays visible. This operation uses tokens.",
     "recap": "Summary",
     "none": "No session.",
     "all": "See all in the Library",
@@ -458,7 +469,8 @@
       "dm": "Private messages"
     },
     "current": "open",
-    "more": "Conversation actions"
+    "more": "Conversation actions",
+    "origin": "From {{network}} · {{name}}"
   },
   "agentCard": {
     "title": "New agent: {{name}}",

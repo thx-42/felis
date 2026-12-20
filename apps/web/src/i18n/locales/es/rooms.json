@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "Acciones de {{name}}",
+    "editAgent": "Editar agente",
     "dm": "Mensaje directo",
     "screen": "Mostrar su pantalla",
     "profile": "Ver perfil",
@@ -114,6 +116,7 @@
     "pinsHint": "Fijados en la barra lateral:",
     "pinned": "fijados",
     "hidden": "ocultos",
+    "more": "Más",
     "code": "Código"
   },
   "board": {
@@ -358,6 +361,14 @@
       "day": "Día"
     },
     "more": "+{{count}} más",
+    "automations": {
+      "toggle": "Automatismos",
+      "count_one": "{{count}} automatismo",
+      "count_many": "{{count}} automatismos",
+      "count_other": "{{count}} automatismos",
+      "detailTitle": "Automatismos del {{date}}",
+      "close": "Cerrar"
+    },
     "kinds": {
       "event": "Calendario",
       "routine": "Rutina",
@@ -449,7 +460,10 @@
   },
   "notes": {
     "searchLabel": "Búsqueda de texto completo",
-    "searchPlaceholder": "Busca en todas las notas…",
+    "scopes": "Notas",
+    "ownSpace": "Mi espacio",
+    "agents": "Agentes",
+    "searchPlaceholder": "Buscar…",
     "searchEmpty": "Ninguna nota coincide.",
     "treeLabel": "Árbol de notas",
     "new": "Nueva nota",
@@ -462,9 +476,10 @@
     "emptyTitle": "Aún no hay notas",
     "emptyBody": "Los agentes escriben aquí lo que aprenden, y tú puedes crear una nota para empezar.",
     "pick": "Elige una nota en el árbol.",
-    "modifiedBy": "modificada por @{{name}} el {{date}}",
+    "modifiedBy": "modificada por <author/> el {{date}}",
     "modified": "modificada el {{date}}",
     "edit": "Editar",
+    "moreActions": "Más acciones: renombrar, eliminar",
     "save": "Guardar",
     "rename": "Renombrar",
     "renamePath": "Nueva ruta",
@@ -475,6 +490,9 @@
     "noBacklinks": "Aún no hay enlaces entrantes.",
     "graph": "Grafo de enlaces",
     "graphLabel": "{{title}} y sus vecinos",
+    "links_one": "{{count}} enlace",
+    "links_many": "{{count}} enlaces",
+    "links_other": "{{count}} enlaces",
     "openNote": "Abrir {{title}}",
     "createNote": "Crear {{title}}",
     "newName": "Nombre",
@@ -511,7 +529,8 @@
       "notes": "Notas",
       "memory": "Memoria",
       "skills": "Habilidades",
-      "sessions": "Sesiones"
+      "sessions": "Sesiones",
+      "vault": "Bóveda"
     },
     "skills": {
       "listLabel": "Lista de habilidades",

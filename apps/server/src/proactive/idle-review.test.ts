@@ -119,8 +119,9 @@ test("summarizes quiet threads, ignores phatic and agent-only follow-ups, sets r
     .from(thread)
     .where(eq(thread.id, dm.threadId))
     .get();
-  expect(row?.summary).toContain("Prepared release notes");
-  expect(row?.summaryJson?.open).toEqual(["Run final smoke test"]);
+  expect(row?.digest?.summary).toContain("Prepared release notes");
+  expect(row?.summary).toBeNull();
+  expect(row?.digest?.open).toEqual(["Run final smoke test"]);
   expect(observedStatuses).toEqual(["reviewing"]);
   const afterFirst = counts();
   expect(afterFirst.reviewCalls).toBe(1);
@@ -155,11 +156,11 @@ test("summarizes quiet threads, ignores phatic and agent-only follow-ups, sets r
   await reviewer.idle();
   expect(counts()).toEqual(afterFirst);
   const after = server.db
-    .select({ summarizedMessageId: thread.summarizedMessageId })
+    .select({ digestedMessageId: thread.digestedMessageId })
     .from(thread)
     .where(eq(thread.id, dm.threadId))
     .get();
-  expect(after?.summarizedMessageId).toBe(m3.id);
+  expect(after?.digestedMessageId).toBe(m3.id);
 });
 
 test("backs off and gives up after 3 failed summaries, and does not block tick on a waiting review", async () => {

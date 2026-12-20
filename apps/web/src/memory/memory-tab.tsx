@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useAgents } from "../agents/queries.ts";
 import { stillHere } from "../app-views/present.ts";
 import { useSidebar } from "../app-views/queries.ts";
 import { MemberAvatar } from "../avatar/member-avatar.tsx";
 import { cn } from "../lib/cn.ts";
+import { useSpace } from "../space/queries.ts";
 import { MemoryList } from "./memory-list.tsx";
 
 function ScopeButton(props: {
@@ -29,10 +31,23 @@ function ScopeButton(props: {
 /** The workspace's memories: the shared one and each agent's. */
 export function MemoryTab({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation("rooms");
+  const own = useSpace()?.id === workspaceId;
   const members = useSidebar(workspaceId).data?.members ?? [];
   const agents = stillHere(members).filter((member) => member.kind === "agent");
   const [owner, setOwner] = useState<string | null>(null);
   const current = agents.find((member) => member.id === owner);
+  const allAgents = useAgents().data?.agents ?? [];
+  const personalAgentId = own ? current?.agentId : undefined;
+  const homeWorkspaceId = allAgents.find(
+    (agent) => agent.id === personalAgentId,
+  )?.workspaceId;
+  const homeMembers =
+    useSidebar(personalAgentId === undefined ? undefined : homeWorkspaceId).data
+      ?.members ?? members;
+  const listWorkspaceId =
+    personalAgentId === undefined
+      ? workspaceId
+      : (homeWorkspaceId ?? workspaceId);
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">
       <nav
@@ -56,9 +71,10 @@ export function MemoryTab({ workspaceId }: { workspaceId: string }) {
       </nav>
       <MemoryList
         key={owner ?? "shared"}
-        workspaceId={workspaceId}
+        workspaceId={listWorkspaceId}
+        agentId={personalAgentId}
         owner={owner}
-        members={members}
+        members={homeMembers}
         title={
           owner === null
             ? t("memory.shared")

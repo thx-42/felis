@@ -7,6 +7,7 @@ import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { cn } from "../lib/cn.ts";
 import { ModelLabel } from "../models/model-label.tsx";
 import { Badge } from "../ui/badge.tsx";
+import { useProfileOpener } from "./mentions.tsx";
 
 function timeOf(iso: string): string | undefined {
   if (iso.length === 0) return undefined;
@@ -35,41 +36,60 @@ export function Byline({
   member,
   run,
   at,
+  onOpenProfile,
 }: {
   member: SidebarMember | undefined;
   run?: Run | undefined;
   at?: string | undefined;
+  /** Given by a frame that also opens the profile from the avatar. */
+  onOpenProfile?: (() => void) | undefined;
 }) {
   const { t } = useTranslation("chat");
+  const own = useProfileOpener(member);
+  const onOpen = onOpenProfile ?? own.onOpen;
   const agent = member?.kind === "agent";
   const time = at === undefined ? undefined : timeOf(at);
+  const name = member?.displayName ?? t("messageFrame.unknownMember");
   return (
-    <header className="flex min-h-[22px] flex-wrap items-center gap-2">
-      <strong className="text-sm font-semibold text-ink">
-        {member?.displayName ?? t("messageFrame.unknownMember")}
-      </strong>
+    <header className="flex min-h-[22px] flex-wrap items-baseline gap-2 text-[13px] text-ink-3">
+      {onOpen === undefined ? (
+        <strong className="text-sm font-semibold text-ink">{name}</strong>
+      ) : (
+        <button
+          type="button"
+          onClick={onOpen}
+          className="text-sm font-semibold text-ink hover:underline"
+        >
+          {name}
+        </button>
+      )}
+      {own.card}
       {agent ? (
-        <Badge variant="agent" size="tag" className="-ml-0.5">
+        <Badge variant="agent" size="tag" className="-ml-0.5 opacity-80">
           {t("messageFrame.agentBadge")}
         </Badge>
       ) : null}
-      {run === undefined ? null : (
-        <span className="text-xs text-ink-3" title={runTitle(run)}>
-          <ModelLabel model={run.model} />
-        </span>
-      )}
       {time === undefined ? null : (
         <time className="num text-xs font-normal text-ink-3" dateTime={at}>
           {time}
         </time>
+      )}
+      {run === undefined ? null : (
+        <span
+          className="hidden items-center gap-1 text-xs text-ink-3 group-focus-within:inline-flex group-hover:inline-flex"
+          title={runTitle(run)}
+        >
+          <span aria-hidden="true">·</span>
+          <ModelLabel model={run.model} />
+        </span>
       )}
     </header>
   );
 }
 
 /**
- * One thing a member put in the thread. Their name and avatar head it, unless
- * it continues the same turn as what is just above.
+ * One thing a member put in the thread. Their name and avatar head their
+ * group, unless it continues what is just above.
  */
 export function MessageFrame({
   member,
@@ -77,13 +97,12 @@ export function MessageFrame({
   at,
   continued,
   writing = false,
-  tight = false,
   title,
   above,
   anchor,
   children,
 }: {
-  /** Over the whole message: the one it answers, as on Discord. */
+  /** Over the message: the one it answers, as on Discord. */
   above?: ReactNode;
   /** Its id in the page, so a reply can lead to it. */
   anchor?: string | undefined;
@@ -92,42 +111,76 @@ export function MessageFrame({
   at?: string | undefined;
   continued: boolean;
   writing?: boolean;
-  /** A line continuing a line: they stack with hardly any space. */
-  tight?: boolean;
   title?: string | undefined;
   children: ReactNode;
 }) {
+  const { t } = useTranslation("chat");
   const mood = useRunMood(run);
-  if (continued && above === undefined) {
+  const profile = useProfileOpener(member);
+  const body = (
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-1",
+        continued ? undefined : "pt-0.5",
+      )}
+    >
+      {continued ? null : (
+        <Byline
+          member={member}
+          run={run}
+          at={at}
+          onOpenProfile={profile.onOpen}
+        />
+      )}
+      {above}
+      {children}
+    </div>
+  );
+  if (continued) {
     return (
       <article
         id={anchor}
-        className={cn(
-          "group relative ml-11 min-w-0 pr-12 md:pr-8",
-          tight ? "-mt-4" : "-mt-2",
-        )}
+        className="group relative ml-14 min-w-0 md:pr-8"
         title={title}
       >
-        {children}
+        {body}
       </article>
     );
   }
   return (
     <article
       id={anchor}
-      className={cn(
-        "group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 py-2 pr-12 md:pr-8",
-        // What people wrote stands apart from what agents write.
-        member?.kind === "human" && "-mx-3 rounded-lg bg-surface px-3 py-3",
-      )}
+      className="group relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 md:pr-8"
       title={title}
     >
-      {above === undefined ? null : <div className="col-span-2">{above}</div>}
-      <MemberAvatar member={member} size={32} writing={writing} mood={mood} />
-      <div className="min-w-0 [&>header+*]:mt-0.5">
-        <Byline member={member} run={run} at={at} />
-        {children}
-      </div>
+      {profile.onOpen === undefined ? (
+        <div className="self-start">
+          <MemberAvatar
+            member={member}
+            size={44}
+            writing={writing}
+            mood={mood}
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={profile.onOpen}
+          aria-label={t("messageFrame.openProfile", {
+            name: member?.displayName,
+          })}
+          className="self-start rounded-md"
+        >
+          <MemberAvatar
+            member={member}
+            size={44}
+            writing={writing}
+            mood={mood}
+          />
+        </button>
+      )}
+      {profile.card}
+      {body}
     </article>
   );
 }

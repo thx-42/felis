@@ -43,7 +43,7 @@ function isText(bytes: Uint8Array): boolean {
 }
 
 /** The bytes decide: a declared type is only trusted for plain text. */
-async function mediaTypeOf(bytes: Uint8Array, declared: string) {
+export async function mediaTypeOf(bytes: Uint8Array, declared: string) {
   const detected = await fileTypeFromBuffer(bytes);
   if (detected) return detected.mime;
   if (!isText(bytes)) return "application/octet-stream";
@@ -78,6 +78,20 @@ export async function saveUpload(
   },
 ): Promise<Upload> {
   const sender = threadMember(db, input.userId, input.threadId);
+  return storeUpload(db, dataDir, sender, input);
+}
+
+export async function storeUpload(
+  db: Database,
+  dataDir: string,
+  sender: { id: string; workspaceId: string },
+  input: {
+    threadId: string;
+    name: string;
+    contentType: string;
+    bytes: Uint8Array;
+  },
+): Promise<Upload> {
   const room = threadPlace(db, input.threadId)?.channel;
   if (room && !rightsOf(db, room, sender.id).upload) {
     throw new AppError("ROOM_FORBIDDEN", "chat:errors.roomNoFiles");

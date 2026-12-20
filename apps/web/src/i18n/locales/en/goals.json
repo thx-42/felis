@@ -110,5 +110,8 @@
   "empty": {
     "title": "Give them a goal, not a task",
     "text": "An agent, or a whole team, works on it until it succeeds. You are only interrupted when a choice is yours to make."
-  }
+  },
+  "effort": "Effort",
+  "turnsOf_one": "{{used}} of {{max}} turn",
+  "turnsOf_other": "{{used}} of {{max}} turns"
 }

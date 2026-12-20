@@ -7,10 +7,11 @@ import { ScreenPanel } from "../computer/screen-panel.tsx";
 import { SettingsPane } from "../manage/frame.tsx";
 import { Button } from "../ui/button.tsx";
 import { PlusIcon } from "../ui/plus-icon.tsx";
-import { ComputerCard } from "./computer-card.tsx";
+import { ComputerCard, ComputerFace } from "./computer-card.tsx";
 import { ComputerDialog } from "./computer-dialog.tsx";
 import { ComputerUsageSection } from "./computer-usage.tsx";
 import { errorText } from "./errors.ts";
+import { AddTile, cardGrid } from "./kit.tsx";
 
 type Open =
   | { kind: "screen"; computerId: string; agentId: string }
@@ -22,29 +23,42 @@ export function ComputersList({
   computers,
   agents,
   onOpen,
+  onAdd,
 }: {
   computers: readonly WorkspaceComputer[];
   agents: ReadonlyMap<string, AgentSummary>;
   onOpen: (open: Open) => void;
+  onAdd: () => void;
 }) {
   const { t } = useTranslation("computer");
-  if (computers.length === 0) {
-    return <p className="t3 text-sm">{t("computers.empty")}</p>;
-  }
   return (
-    <ul className="grid gap-4 md:grid-cols-2">
-      {computers.map((computer) => (
-        <ComputerCard
-          key={computer.id}
-          computer={computer}
-          agents={agents}
-          onScreen={(agentId) =>
-            onOpen({ kind: "screen", computerId: computer.id, agentId })
-          }
-          onConfigure={() => onOpen({ kind: "configure", computer })}
-        />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      {computers.length === 0 ? (
+        <p className="t3 text-sm">{t("computers.empty")}</p>
+      ) : null}
+      <ul className={cardGrid}>
+        {computers.map((computer) => (
+          <li key={computer.id} className="grid">
+            <ComputerCard
+              computer={computer}
+              agents={agents}
+              onScreen={(agentId) =>
+                onOpen({ kind: "screen", computerId: computer.id, agentId })
+              }
+              onConfigure={() => onOpen({ kind: "configure", computer })}
+            />
+          </li>
+        ))}
+        <li className="grid">
+          <AddTile
+            face={<ComputerFace />}
+            title={t("dialog.new")}
+            hint={t("computers.addHint")}
+            onAdd={onAdd}
+          />
+        </li>
+      </ul>
+    </div>
   );
 }
 
@@ -97,6 +111,7 @@ export function ComputersPage({
             computers={data.computers}
             agents={new Map(agents.map((agent) => [agent.id, agent]))}
             onOpen={setOpen}
+            onAdd={() => setOpen({ kind: "add" })}
           />
           <ComputerUsageSection workspaceId={workspaceId} agents={agents} />
         </>

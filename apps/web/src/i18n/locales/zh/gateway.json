@@ -1,0 +1,330 @@
+{
+  "title": "网关",
+  "subtitle": "从你的消息应用与智能体对话。每次交流也会出现在 felis 中。",
+  "back": "返回",
+  "beta": "测试版",
+  "notify": {
+    "title": "智能体在哪里通知你",
+    "hint": "提醒、需要你的目标，以及它们自己发现的事情。",
+    "felisOnly": "仅 felis",
+    "ariaLabel": "通知位置"
+  },
+  "sections": {
+    "connections": "连接",
+    "addConnection": "添加连接",
+    "addConnectionHint": "每个应用可以添加多个：每个智能体一个机器人，每个团队一个服务器。",
+    "connectedCount_one": "已连接 {{count}} 个",
+    "connectedCount_many": "已连接 {{count}} 个",
+    "connectedCount_other": "已连接 {{count}} 个"
+  },
+  "status": {
+    "connected": "已连接",
+    "connecting": "连接中…",
+    "disconnected": "已断开",
+    "error": "故障",
+    "beta_pending": "等待 Meta",
+    "downMember": "故障，已通知 {{name}}",
+    "linkedAs": "已关联：{{label}}",
+    "notLinked": "尚未关联",
+    "conversations_one": "{{count}} 个对话",
+    "conversations_many": "{{count}} 个对话",
+    "conversations_other": "{{count}} 个对话",
+    "reconnect": "重新连接",
+    "linkAccount": "关联"
+  },
+  "memberWhatsAppAgent": {
+    "title": "在你的 WhatsApp 里放一个智能体",
+    "hint": "WhatsApp 正在测试智能体：你可以在它的设置中创建一个，felis 会让它回复。只属于你。",
+    "add": "添加"
+  },
+  "networks": {
+    "telegram": {
+      "name": "Telegram",
+      "hint": "两分钟配好一个机器人",
+      "caps": {
+        "cap1": "语音消息，自动转写",
+        "cap2": "照片和文件，双向发送",
+        "cap3": "审批请求下方带按钮"
+      },
+      "need": {
+        "need1": "一个 Telegram 账号",
+        "need2": "两分钟"
+      }
+    },
+    "discord": {
+      "name": "Discord",
+      "hint": "服务器上的一个机器人",
+      "caps": {
+        "cap1": "私信和频道",
+        "cap2": "帖子：一个帖子对应一个对话",
+        "cap3": "审批请求下方带按钮"
+      },
+      "need": {
+        "need1": "一个可以添加机器人的 Discord 服务器",
+        "need2": "五分钟"
+      }
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "hint": "一个电话号码",
+      "caps": {
+        "cap1": "语音消息，自动转写",
+        "cap2": "照片和文件，双向发送",
+        "cap3": "审批请求：回复“是”或“否”"
+      },
+      "need": {
+        "need1": "一个开通 WhatsApp 的号码，以及手边的手机",
+        "need2": "最好用另一个号码，而不是你自己的"
+      }
+    },
+    "imessage": {
+      "name": "iMessage",
+      "hint": "一台装有 felis 应用的 Mac",
+      "caps": {
+        "cap1": "照片和文件，双向发送",
+        "cap2": "Mac 必须保持开机",
+        "cap3": "审批请求：回复“是”或“否”"
+      },
+      "need": {
+        "need1": "一台装有 felis 应用且始终开机的 Mac",
+        "need2": "Messages 登录了 Apple ID，最好使用专用 ID"
+      }
+    },
+    "matrix": {
+      "name": "Matrix",
+      "hint": "你服务器上的一个账号",
+      "caps": {
+        "cap1": "端到端加密房间",
+        "cap2": "帖子",
+        "cap3": "审批请求下方带按钮"
+      },
+      "need": {
+        "need1": "一个供智能体使用的 Matrix 账号",
+        "need2": "你服务器的地址"
+      }
+    },
+    "slack": {
+      "name": "Slack",
+      "hint": "Slack 工作区里的一个应用",
+      "caps": {
+        "cap1": "私信和频道",
+        "cap2": "帖子：一个帖子对应一个对话",
+        "cap3": "审批请求下方带按钮"
+      },
+      "need": {
+        "need1": "有权向你的 Slack 工作区添加应用",
+        "need2": "无需 felis 可从互联网访问"
+      }
+    }
+  },
+  "detail": {
+    "active": "启用",
+    "pauseTitle": "暂停",
+    "downTitle": "连接已中断",
+    "downHint": "此期间收到的消息会丢失。重新连接该号码以继续。",
+    "agentLabel": "谁来回复",
+    "agentHint": "它随时可以请其他智能体帮忙，和在 felis 里一样。",
+    "principalSuffix": "（主智能体）",
+    "groupsLabel": "在群组中",
+    "groups": {
+      "mention": "被提及时",
+      "all": "每条消息都回复",
+      "never": "从不"
+    },
+    "announceStartTitle": "启动消息",
+    "announceStartHint": "连接启动时，私信通知已关联的成员。",
+    "announceStopTitle": "停止消息",
+    "announceStopHint": "连接停止前，私信通知已关联的成员。",
+    "toolNoticesTitle": "使用工具时的消息",
+    "toolNoticesHint": "智能体开始使用工具时发送一条简短消息，例如“正在搜索网络…”。",
+    "streamingTitle": "实时写入回复",
+    "streamingHint": "Telegram 会在回复生成时逐步显示，而不是一次性发送。",
+    "whoCanTalk": "谁可以和它说话",
+    "linkMyAccount": "关联我的账号",
+    "notLinkedYet": "尚未关联",
+    "unlink": "解除关联 {{name}}",
+    "whoHint": "每个人在 felis 中关联自己的账号。陌生人的消息不会得到回复。",
+    "youSuffix": "（你）",
+    "whatsappAgentNoteTitle": "WhatsApp 智能体，测试版",
+    "whatsappAgentNote": "只有 {{owner}} 能在其 WhatsApp 中与它对话。不支持群组，且此对话未端到端加密：Meta 可以读取。",
+    "fromNetwork": "来自 {{network}}",
+    "yesTools": "它的所有工具、记忆和电脑",
+    "yesToolsHint": "与 felis 中相同的权限",
+    "yesArtifacts": "产物",
+    "yesArtifactsHint": "它会创建产物并发送链接，让你在 felis 中打开",
+    "noInteractive": "交互式界面",
+    "noInteractiveHint": "表单和选项会变成文字问题",
+    "noHandover": "接管电脑",
+    "noHandoverHint": "通过链接在 felis 中打开智能体的电脑",
+    "noDesign": "设计画布",
+    "noDesignHint": "智能体创建设计并发送 felis 链接",
+    "noVault": "保险库",
+    "noVaultHint": "解锁始终在 felis 中进行",
+    "commandsTitle": "命令",
+    "cmdNew": "新对话",
+    "cmdStop": "停止回复",
+    "cmdAgent": "切换智能体",
+    "cmdStatus": "当前状态",
+    "accountLabel": "账号",
+    "tokenLabel": "令牌",
+    "inVault": "在保险库中",
+    "replace": "替换",
+    "sinceLabel": "开始于",
+    "delete": "删除",
+    "deleteConfirm": "删除 {{name}} 的连接？",
+    "save": "保存",
+    "saved": "已保存"
+  },
+  "wizard": {
+    "newTitle": "新连接",
+    "reconnectTitle": "重新连接",
+    "youNeed": "你需要",
+    "connectionLabel": "连接",
+    "agentLabel": "谁来回复",
+    "back": "返回",
+    "cancel": "取消",
+    "continue": "继续",
+    "sentCode": "我已发送代码",
+    "connect": "连接",
+    "done": "完成",
+    "reconnectDone": "完成了",
+    "connectedDone": "{{network}} 已连接。{{agent}} 已经在那里回复你。",
+    "reconnectedDone": "{{name}} 已重新连接。",
+    "whatsappAgentDone": "{{agent}} 已在你的 WhatsApp 中。给它发消息，它会回复。",
+    "copy": "复制",
+    "copied": "已复制",
+    "vaultNote": "已保存在保险库中，名称为 {{name}}。从不向智能体展示。",
+    "vaultNoteGeneric": "已保存在保险库中。从不向智能体展示。"
+  },
+  "steps": {
+    "telegram": {
+      "createTitle": "创建机器人",
+      "createBody": "在 Telegram 中打开 @BotFather，发送 /newbot 并选择名称。它会给你一个令牌。",
+      "openBotFather": "打开 @BotFather",
+      "tokenTitle": "粘贴令牌",
+      "tokenLabel": "机器人令牌",
+      "tokenPlaceholder": "123456789:AA…"
+    },
+    "discord": {
+      "createTitle": "创建应用",
+      "createBody": "在 Discord 开发者门户创建应用，打开 Bot 并启用 Message Content Intent。",
+      "openPortal": "打开门户",
+      "tokenTitle": "粘贴令牌",
+      "tokenLabel": "机器人令牌",
+      "tokenPlaceholder": "MTE…",
+      "inviteTitle": "邀请它到你的服务器",
+      "inviteBody": "链接只请求必需权限：读写消息、创建帖子、添加文件。",
+      "inviteButton": "邀请机器人"
+    },
+    "whatsapp": {
+      "methodTitle": "方式",
+      "methodAria": "连接方式",
+      "methods": {
+        "phone": "使用号码",
+        "agent": "WhatsApp 智能体 · 测试版",
+        "qr": "二维码",
+        "cloud": "WhatsApp Business"
+      },
+      "phoneLabel": "电话号码",
+      "phoneHint": "智能体将使用的号码。无需 Meta 账号，也无需公网地址。",
+      "phoneWarn": "WhatsApp 可能会封禁自动回复的号码。请使用单独的号码。",
+      "qrIntro": "在下一步用手机扫描二维码。",
+      "cloudIntro": "通过 Meta 账号的官方方式。需要 felis 可从互联网访问。",
+      "agentIntro": "WhatsApp 正在测试智能体：智能体会以带名称和头像的对话出现在你的 WhatsApp 中。官方方式，无需单独号码，也没有封禁风险。",
+      "agentLimitSolo": "只有你能给它发消息，不能在群组中使用。",
+      "agentLimitE2ee": "此对话未端到端加密：Meta 可以读取。",
+      "agentLimitMax": "每个 WhatsApp 账号最多 5 个智能体。",
+      "agentCreateTitle": "在 WhatsApp 中创建智能体",
+      "agentCopyPhoto": "它的头像",
+      "agentStep1": "在 WhatsApp 中打开设置，然后选择智能体。",
+      "agentStep2": "创建智能体：命名为 {{agent}} 并设置头像。",
+      "agentStep3": "在它的对话中选择查看 API 密钥，然后复制。",
+      "agentNotVisible": "看不到“智能体”？测试版尚未覆盖你的账号：请选择其他方式。",
+      "agentKeyTitle": "粘贴密钥",
+      "agentKeyLabel": "智能体 API 密钥",
+      "agentKeyPlaceholder": "粘贴从 WhatsApp 复制的密钥",
+      "codeStepTitle": "在 WhatsApp 中输入此代码",
+      "codeStep1": "在这个号码的手机上打开 WhatsApp：通知会提示连接 felis。",
+      "codeStep2": "如果没有：设置、已关联的设备、关联设备，然后选择使用电话号码关联。",
+      "codeStep3": "输入此代码。",
+      "waitingWhatsApp": "等待 WhatsApp",
+      "valid3Min": "3 分钟内有效",
+      "qrStepTitle": "扫描二维码",
+      "qrStep1": "在手机上打开 WhatsApp。",
+      "qrStep2": "设置，然后已关联的设备。",
+      "qrStep3": "关联设备，然后对准此二维码。",
+      "cloudStepTitle": "关联 Business 账号",
+      "cloudPhoneIdLabel": "电话号码 ID",
+      "cloudTokenLabel": "访问令牌",
+      "cloudAppSecretLabel": "应用密钥",
+      "cloudVerifyTokenLabel": "Webhook 验证令牌",
+      "cloudWebhookLabel": "提供给 Meta 的地址",
+      "cloudWebhookHint": "felis 的 webhook 地址：{{url}}"
+    },
+    "imessage": {
+      "methodTitle": "方式",
+      "methodAria": "连接方式",
+      "methods": {
+        "mac": "使用你的 Mac",
+        "photon": "使用 Photon"
+      },
+      "photonTitle": "关联你的 Photon 项目",
+      "photonIntro": "托管服务：无需 Mac。对方必须先给 Photon 提供的号码发消息。共享线路仅支持一对一对话。",
+      "photonProjectIdLabel": "项目 ID",
+      "photonProjectSecretLabel": "项目密钥",
+      "photonPortal": "项目 ID 和项目密钥可在 app.photon.codes 找到。",
+      "photonOpen": "打开 app.photon.codes",
+      "macTitle": "选择 Mac",
+      "macEmpty": "尚未关联 Mac。请在 Mac 上打开 felis 应用并将其关联到此实例。",
+      "macOnline": "在线",
+      "macOffline": "离线",
+      "authTitle": "在此 Mac 上允许 felis",
+      "messagesConnected": "Messages 已登录",
+      "fullDiskAccess": "完全磁盘访问权限，用于读取消息",
+      "openSettings": "打开设置",
+      "automationMessages": "控制 Messages，用于回复",
+      "macNote": "Mac 应用会像屏幕权限一样引导你。一切都在此 Mac 上进行。"
+    },
+    "matrix": {
+      "accountTitle": "智能体的账号",
+      "serverLabel": "服务器",
+      "userLabel": "用户名",
+      "passwordLabel": "密码",
+      "e2eeTitle": "加密",
+      "e2eeLabel": "端到端加密",
+      "e2eeHint": "felis 保管智能体的密钥；你只需验证一次会话。"
+    },
+    "slack": {
+      "createTitle": "创建应用",
+      "createBody": "felis 已准备好一切：选择“从清单创建”应用并粘贴此内容。",
+      "copyManifest": "复制清单",
+      "openSlack": "打开 Slack",
+      "tokensTitle": "粘贴两个令牌",
+      "botTokenLabel": "机器人令牌",
+      "appTokenLabel": "应用令牌",
+      "commands": {
+        "new": "新对话",
+        "stop": "停止当前回复",
+        "agent": "切换智能体",
+        "status": "智能体正在做什么",
+        "help": "查看可用命令",
+        "limits": "查看供应商限额",
+        "sessions": "查看会话列表",
+        "resume": "恢复会话"
+      }
+    }
+  },
+  "pairing": {
+    "title": "将你的账号关联到 {{label}}",
+    "prompt": "从你的账号向 {{who}} 发送私信，内容为此代码：",
+    "waiting": "等待消息",
+    "valid10Min": "10 分钟内有效",
+    "done": "完成了。{{agent}} 已在 {{network}} 上认出你。",
+    "fallbackBot": "机器人",
+    "fallbackNumber": "此号码"
+  },
+  "errors": {
+    "imessageDiskAccess": "felis 无法读取这台 Mac 上的信息",
+    "imessageDiskAccessHint": "在已关联的 Mac 上，打开“系统设置”›“隐私与安全性”›“完全磁盘访问权限”，启用 felis，然后重启应用。期间收到的信息之后会送达。"
+  }
+}

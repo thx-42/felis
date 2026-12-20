@@ -27,6 +27,8 @@ export const providerLimitsSchema = z.object({
   monthlyTokenCap: z.int().positive().nullable(),
   inputPricePerMillion: priceSchema,
   outputPricePerMillion: priceSchema,
+  /** What a subscription costs a month, in dollars; null when unknown. */
+  monthlyPrice: priceSchema.optional(),
 });
 
 /** A provider's tokens this calendar month, against its cap. */

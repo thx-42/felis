@@ -67,14 +67,15 @@ async function takesAPersonalAgentAlong(world: World): Promise<void> {
   await sees(page, hello);
 
   await page.goto(`${origin}/w/${home}`);
-  await button(page, "Nouveau workspace").click();
-  const dialog = page.getByRole("dialog", { name: "Nouveau workspace" });
+  await button(page, "Nouvel espace de travail").click();
+  const dialog = page.getByRole("dialog", { name: "Nouvel espace de travail" });
   await dialog.getByLabel("Nom du workspace").fill("Bureau");
   await shot(page, "t9-new-workspace");
   await dialog.getByRole("button", { name: "Créer" }).click();
-  await page.waitForURL(/\/welcome\/[^/]+\/providers/);
-  const other = new URL(page.url()).pathname.split("/")[2] ?? "";
-  await page.goto(`${origin}/w/${other}`);
+  await page.waitForURL(
+    (url) =>
+      url.pathname.startsWith("/w/") && url.pathname.split("/")[2] !== home,
+  );
   await opensItsCard(page);
   const card = page.getByRole("dialog", { name: /Nouvel agent/ });
   await card.getByText("Personnel", { exact: true }).waitFor();

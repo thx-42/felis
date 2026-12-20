@@ -32,7 +32,6 @@ export const handle = sqliteTable(
     ),
   ],
 );
-
 export const workspace = sqliteTable("workspace", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -50,7 +49,6 @@ export const workspace = sqliteTable("workspace", {
     .references(() => user.id, { onDelete: "cascade" }),
   createdAt: createdAt(),
 });
-
 export const agent = sqliteTable(
   "agent",
   {
@@ -84,7 +82,6 @@ export const agent = sqliteTable(
   },
   (t) => [uniqueIndex("agent_handle_unique").on(t.handle)],
 );
-
 export const member = sqliteTable(
   "member",
   {
@@ -109,7 +106,6 @@ export const member = sqliteTable(
     uniqueIndex("member_workspace_agent_unique").on(t.workspaceId, t.agentId),
   ],
 );
-
 export const thread = sqliteTable(
   "thread",
   {
@@ -118,10 +114,15 @@ export const thread = sqliteTable(
       .notNull()
       .references(() => channel.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
+    /** What the conversation came to, once asked for (D-215). */
     summary: text("summary"),
-    summaryJson: text("summary_json", { mode: "json" }).$type<IdleDigest>(),
-    summarizedMessageId: text("summarized_message_id"),
     summarizedAt: integer("summarized_at", { mode: "timestamp_ms" }),
+    summarizedThrough: text("summarized_through"),
+    /** What an idle pass found in the quiet conversation (D-285). */
+    digest: text("digest_json", { mode: "json" }).$type<IdleDigest>(),
+    /** The last message an idle pass looked at, digested or skipped. */
+    digestedMessageId: text("digested_message_id"),
+    digestedAt: integer("digested_at", { mode: "timestamp_ms" }),
     /** Its title was chosen, by a person or from what was said (D-216). */
     titled: integer("titled", { mode: "boolean" }).notNull().default(false),
     /** The channel's own conversation; every other row is a thread of it. */
@@ -277,6 +278,7 @@ export * from "./board-schema.ts";
 export { calendarEntry, calendarFire } from "./calendar-schema.ts";
 export * from "./computer-schema.ts";
 export * from "./devtools-schema.ts";
+export * from "./gateway-schema.ts";
 export * from "./goal-schema.ts";
 export * from "./limit-schema.ts";
 export * from "./machine-schema.ts";

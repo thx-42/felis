@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : personnes et permissions</title>
+<meta name="claude:search" content="Maquette interactive de felis, version simplifiée : les questions de l’agent arrivent dans Aujourd’hui (accord, qui est qui, que faire d’un document), les membres et leurs rôles se règlent par des phrases claires, chaque personne a une fiche, un journal liste ce que font les agents, et les personnes sans compte se relient par un code depuis leur messagerie. Exemple famille et exemple entreprise. Interface sombre. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0;box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px}
+p,h1,h2,h3{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.t2{color:var(--ink-2)}.t3{color:var(--ink-3)}.s{font-size:13px}.sp{flex:1}
+
+/* bandeau de la maquette (hors app) */
+.mock{flex:none;display:flex;align-items:center;gap:14px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);overflow-x:auto;white-space:nowrap}
+.mock>*{flex:none}
+.mock .seg button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+
+/* cadre de l'app */
+.top{flex:none;height:44px;display:flex;align-items:center;gap:10px;padding:0 8px;border-bottom:1px solid var(--line)}
+.tab{display:flex;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:8px;background:var(--surface);font-size:13px;min-width:220px}
+.search{margin-left:auto;width:290px;height:30px;border-radius:8px;background:var(--surface);border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px;color:var(--ink-3);font-size:13px}
+#app{flex:1;min-height:0;display:flex}
+.rail{width:64px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px;padding:10px 0}
+.rail .b{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:0;background:none;color:var(--ink-2)}
+.rail .b.on{background:var(--surface);outline:1px solid var(--line-2);color:var(--ink)}
+.rail .ws{background:#2f6f63;color:#fff;font-weight:600;font-size:18px}
+.rail .me{background:#4b5bd6;color:#fff;font-weight:600;border-radius:99px;width:36px;height:36px}
+.side{width:248px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 8px;gap:2px}
+.side .hdr{display:flex;align-items:center;padding:4px 8px 14px;font-weight:600;font-size:16px}
+.side .it{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border:0;border-radius:10px;background:none;text-align:left;color:var(--ink-2);width:100%;font-size:14px}
+.side .it.on{background:var(--surface);color:var(--ink);font-weight:500}
+.side .it:hover{background:var(--hover)}
+.side .ov{font-size:12px;color:var(--ink-3);padding:14px 10px 6px}
+.side .badge{margin-left:auto;font-size:12px;padding:1px 7px;border-radius:99px;background:color-mix(in oklab,var(--warn) 22%,transparent);color:var(--warn)}
+.main{flex:1;overflow:auto}
+.col{max-width:780px;margin:0 auto;padding:44px 32px 120px;display:flex;flex-direction:column;gap:22px}
+.wide{max-width:1120px}
+.hd{display:flex;align-items:flex-start;gap:16px}
+.hd .tx{flex:1;display:flex;flex-direction:column;gap:6px}
+.hd h1{font-size:28px;font-weight:600;letter-spacing:-.01em}
+.hd p{color:var(--ink-2);max-width:620px}
+.btn-accent{color:#0b0b0d}
+
+/* avatars */
+.av{width:36px;height:36px;border-radius:99px;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;background:var(--raised);color:#fff}
+.cat{width:34px;height:34px;border-radius:10px;flex:none;background:var(--surface) url(rework-ux/ds/cat.png) center/26px no-repeat;border:1px solid var(--line)}
+
+/* cartes d'Aujourd'hui */
+.sec{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.sec .dot{width:8px;height:8px;border-radius:99px;background:var(--warn)}
+.q{border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--surface);padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.q .who{display:flex;align-items:center;gap:10px;font-size:14px}
+.q .who b{font-weight:600}
+.q h3{font-size:17px;font-weight:600;line-height:1.4}
+.q h3 em{font-style:normal;color:#b7c4ff}
+.q .why{font-size:13px;color:var(--ink-3)}
+.q .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.q .done{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ok)}
+.todo{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.todo label{display:flex;align-items:center;gap:12px;padding:11px 14px;font-size:14px;cursor:pointer}
+.todo label+label{border-top:1px solid var(--line)}
+.todo input{accent-color:var(--accent);width:16px;height:16px}
+.todo .k{white-space:nowrap;margin-left:auto;font-size:12px;color:var(--ink-3)}
+.snip{display:flex;gap:12px;align-items:center;background:var(--raised);border-radius:10px;padding:10px 12px;font-size:13px}
+.doc{width:30px;height:38px;border-radius:5px;background:#f2f2f4;flex:none;position:relative}
+.doc::after{content:"";position:absolute;inset:8px 6px auto;height:14px;background:repeating-linear-gradient(#c9c9cf 0 2px,transparent 2px 5px)}
+.snip mark{background:color-mix(in oklab,var(--warn) 28%,transparent);color:var(--ink);padding:0 3px;border-radius:3px}
+
+.reply{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.reply input{flex:1;background:none;border:0;font:inherit;font-size:14px;color:var(--ink);outline:none}
+.reply input::placeholder{color:var(--ink-3)}
+.reply button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line-2);background:var(--raised);display:grid;place-items:center;color:var(--ink-2)}
+.said{align-self:flex-end;background:#2b5bd6;border-radius:14px 14px 4px 14px;padding:8px 12px;font-size:14px;max-width:80%}
+.pdf{display:flex;align-items:center;gap:10px;background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.pdf .doc{width:24px;height:30px}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;align-items:start}
+.step{display:flex;flex-direction:column;gap:10px}
+.step h2{font-size:16px;font-weight:600}
+.step>p{font-size:13px;color:var(--ink-2)}
+.chatbox{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:12px}
+.chatbox .agent{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5}
+.routine{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:14px 16px}
+.routine .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.routine .tx span{font-size:13px;color:var(--ink-3)}
+
+/* fichiers */
+.lib{display:flex;flex-direction:column;height:100%}
+.libhd{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.libhd b{font-size:18px}
+.ltabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.ltabs span{padding:5px 12px;border-radius:7px;font-size:14px;color:var(--ink-2)}
+.ltabs span.on{background:var(--hover);color:var(--ink)}
+.fgrid{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) 400px}
+.fgrid>*{overflow:auto;min-height:0}
+.flist{border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:10px}
+.fsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:0 10px;height:38px}
+.fsearch input{flex:1;background:none;border:0;outline:none;font:inherit;font-size:14px;color:var(--ink)}
+.fi{display:flex;gap:12px;align-items:flex-start;padding:10px;border-radius:10px;border:0;background:none;text-align:left;width:100%}
+.fi:hover,.fi.on{background:var(--hover)}
+.fi .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.fi b{font-weight:500;font-size:14px}
+.fi .m{font-size:12px;color:var(--ink-3)}
+.fi .hit{font-size:12px;color:var(--ink-2);line-height:1.45}
+.fi .hit mark,.page mark,.ftext mark{background:color-mix(in oklab,var(--warn) 35%,transparent);color:inherit;border-radius:3px;padding:0 2px}
+.fprev{background:#09090b;display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px}
+.page{width:min(560px,100%);background:#f4f4f2;color:#1b1b1f;border-radius:4px;padding:44px 48px;font:14px/1.6 Georgia,serif;box-shadow:0 20px 50px -20px rgb(0 0 0/.8)}
+.page.photo{transform:rotate(-1.2deg);background:#ebe7df;font-family:"Courier New",monospace;font-size:13px}
+.page h4{font:600 18px var(--font);margin:0 0 14px}
+.page p{margin:0 0 10px}
+.prevbar{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--ink-3);width:min(560px,100%)}
+.finfo{border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px}
+.finfo h2{font-size:18px;font-weight:600;line-height:1.3}
+.read{font-size:12px;color:var(--ink-3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv div{display:flex;gap:10px;padding:9px 12px;font-size:14px;align-items:baseline}
+.kv div+div{border-top:1px solid var(--line)}
+.kv .k{width:110px;flex:none;color:var(--ink-3);font-size:13px}
+.kv .v{flex:1}
+.kv .pg{font-size:11px;color:var(--ink-3)}
+.lbl{font-size:12px;color:var(--ink-3);font-weight:500;margin-bottom:-6px}
+.pchips{display:flex;gap:6px;flex-wrap:wrap}
+.pchip{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:3px 10px 3px 3px;font-size:13px;background:var(--surface)}
+.note{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5;background:var(--surface)}
+.note .by{font-size:12px;color:var(--ink-3);margin-top:4px}
+.addnote{display:flex;gap:8px}
+.addnote input{flex:1;background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}
+.ftext{font:12.5px/1.6 var(--mono);color:var(--ink-2);white-space:pre-wrap;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.linkrow{display:flex;gap:10px;align-items:center;font-size:14px;padding:8px 0}
+.linkrow+.linkrow{border-top:1px solid var(--line)}
+.linkrow .kind{width:auto;margin:0}
+
+/* listes */
+.list{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.li{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:10px 16px;border:0;background:none;text-align:left}
+button.li:hover{background:var(--hover)}
+.li+.li{border-top:1px solid var(--line)}
+.li .tx{flex:1;display:flex;flex-direction:column;gap:2px}
+.li b{font-weight:500}
+.li .tx span{font-size:13px;color:var(--ink-3)}
+.chip{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--raised);border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.chip.r{border:0;color:var(--g);background:color-mix(in oklab,var(--g) 16%,transparent)}
+.apps{display:flex;gap:4px}
+.app{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--raised);color:var(--ink-2)}
+.nocc{font-size:12px;color:var(--ink-3)}
+
+/* rôles */
+.split{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:start}
+.roles{display:flex;flex-direction:column;gap:2px}
+.roles button{display:flex;align-items:center;gap:10px;height:42px;padding:0 12px;border:0;border-radius:10px;background:none;text-align:left}
+.roles button.on,.roles button:hover{background:var(--hover)}
+.roles .n{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.cdot{width:9px;height:9px;border-radius:99px;background:var(--g);flex:none}
+.grp{font-size:13px;color:var(--ink-3);font-weight:500;padding:16px 16px 8px}
+.pr{display:flex;align-items:center;gap:14px;min-height:54px;padding:8px 12px 8px 16px;border-top:1px solid var(--line)}
+.pr .tx{flex:1;font-size:15px}
+.ch{display:flex;background:var(--raised);border-radius:10px;padding:3px;gap:2px;flex:none}
+.ch button{border:0;background:none;padding:5px 12px;border-radius:7px;font-size:13px;color:var(--ink-3)}
+.ch button[aria-pressed=true]{background:var(--hover);color:var(--ink)}
+.ch button[aria-pressed=true].y{color:var(--ok)}
+.ch button[aria-pressed=true].a{color:var(--warn)}
+.who-dec{display:flex;align-items:center;gap:12px;padding:16px;border-top:1px solid var(--line);background:var(--panel);font-size:14px}
+select{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;color:var(--ink)}
+.allyes{padding:28px;text-align:center;color:var(--ink-2);line-height:1.6}
+
+/* fiche */
+.person{display:flex;align-items:center;gap:18px}
+.person .av{width:64px;height:64px;font-size:24px}
+.person h1{font-size:28px;font-weight:600}
+.person .sub{display:flex;gap:8px;align-items:center;color:var(--ink-2);margin-top:4px;flex-wrap:wrap}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:0 0 10px;color:var(--ink-3);font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.facts .li{min-height:52px}
+.facts .k{width:130px;flex:none;color:var(--ink-3);font-size:14px}
+.facts .v{flex:1}
+.facts .src{font-size:12px;color:var(--ink-3)}
+.aka{font-size:13px;color:var(--ink-3)}
+.side-card{border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);padding:16px;display:flex;flex-direction:column;gap:12px}
+.side-card h3{font-size:14px;font-weight:600}
+.side-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.side-card li span{display:block;font-size:12px;color:var(--ink-3)}
+.dtype{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--accent-soft);color:#b7c4ff}
+
+/* journal */
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:none;border-radius:99px;padding:5px 12px;font-size:13px;color:var(--ink-2)}
+.filters button[aria-pressed=true]{background:var(--hover);color:var(--ink);border-color:var(--line-2)}
+.day{font-size:13px;color:var(--ink-3);font-weight:500;margin-top:4px}
+.ev{display:flex;gap:14px;align-items:flex-start;padding:12px 16px;width:100%;border:0;background:none;text-align:left}
+.ev+.ev{border-top:1px solid var(--line)}
+.ev .tm{width:44px;flex:none;color:var(--ink-3);font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums}
+.ev .tx{flex:1;display:flex;flex-direction:column;gap:4px}
+.ev .meta{font-size:12px;color:var(--ink-3)}
+.ev pre{margin:6px 0 0;font:12px/1.5 var(--mono);background:var(--raised);border-radius:8px;padding:10px 12px;color:var(--ink-2);white-space:pre-wrap}
+.kind{font-size:11px;padding:2px 7px;border-radius:6px;background:var(--raised);color:var(--ink-2);flex:none;margin-top:2px;width:86px;text-align:center}
+.kind.no{color:var(--danger)}
+
+/* messageries */
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;align-items:start}
+.pcol{display:flex;flex-direction:column;gap:12px}
+.pcol h2{font-size:16px;font-weight:600}
+.pcol p{font-size:13px;color:var(--ink-2);min-height:36px}
+.ph{border:1px solid var(--line-2);border-radius:28px;background:#0e0e10;padding:14px;height:460px;display:flex;flex-direction:column;gap:10px}
+.ph .pbar{display:flex;align-items:center;gap:10px;padding:4px 6px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.ph .pbar span{font-size:12px;color:var(--ink-3)}
+.bub{max-width:82%;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4}
+.bub.in{background:var(--raised);align-self:flex-start;border-bottom-left-radius:5px}
+.bub.out{background:#2b5bd6;align-self:flex-end;border-bottom-right-radius:5px}
+.bub.code{font:600 20px/1 var(--mono);letter-spacing:.2em}
+.signup{border:1px solid var(--line-2);border-radius:20px;background:var(--panel);padding:24px;height:460px;display:flex;flex-direction:column;gap:14px}
+.signup h3{font-size:18px;font-weight:600}
+.otp{display:flex;gap:8px}
+.otp span{width:46px;height:54px;border-radius:10px;border:1px solid var(--line-2);background:var(--raised);display:grid;place-items:center;font:600 22px var(--mono)}
+.found{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--surface)}
+
+/* dialogue */
+.overlay{position:fixed;inset:0;background:rgb(0 0 0/.6);display:grid;place-items:center;z-index:30}
+.dlg{width:min(520px,calc(100% - 32px));border:1px solid var(--line-2);border-radius:var(--r-lg);background:var(--panel);box-shadow:var(--shadow-pop);padding:24px;display:flex;flex-direction:column;gap:16px}
+.dlg h2{font-size:20px;font-weight:600}
+.fld{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-2)}
+.fld input,.fld select{background:var(--raised);border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;color:var(--ink)}
+.bigcode{font:600 40px/1 var(--mono);letter-spacing:.25em;text-align:center;padding:18px;border-radius:12px;background:var(--raised)}
+.row-end{display:flex;justify-content:flex-end;gap:8px}
+</style>
+</head>
+<body>
+<div class="mock">
+  <b style="color:var(--ink-2)">Maquette</b>
+  <span>Écran</span><div class="seg" id="screens"></div>
+  <span>Exemple</span><div class="seg" id="examples"></div>
+</div>
+<div class="top">
+  <div class="tab"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg><span id="tabname"></span></div>
+  <span class="t3">+</span>
+  <div class="search"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg>Rechercher</div>
+</div>
+<div id="app"></div>
+<div id="dialog"></div>
+<script>
+const EX = {
+  famille: {
+    ws: "Maison", agent: "Minou",
+    roles: {
+      own: { n: "Propriétaire", g: "#7b93ff" }, admin: { n: "Admin", g: "#c084fc" },
+      member: { n: "Famille", g: "#4ade80" }, reader: { n: "Lecture seule", g: "#fbbf24" },
+    },
+    members: [
+      { circle: "family", id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi", role: "own", apps: ["App felis", "Telegram"], acc: true },
+      { circle: "family", id: "lea", name: "Léa Martin", ini: "L", col: "#b3527a", rel: "Ta compagne", role: "admin", apps: ["Telegram"], acc: false },
+      { circle: "family", id: "jules", name: "Jules Badou", ini: "J", col: "#3e8f6e", rel: "Ton fils", role: "member", apps: ["WhatsApp"], acc: false },
+      { circle: "family", id: "josette", name: "Josette Badou", ini: "J", col: "#8a6d3b", rel: "Ta grand-mère", role: "reader", apps: ["iMessage"], acc: false },
+      { circle: "rent", id: "paul", name: "Paul Girard", ini: "P", col: "#5a6b8c", rel: "Locataire du studio", role: "reader", apps: ["WhatsApp"], acc: false },
+    ],
+    approval: { from: "Jules", ask: "envoyer <em>Attestation de stage</em> à son lycée, secretariat@lycee-jean-moulin.fr", why: "Dans le rôle Famille, un document envoyé hors de la maison demande un accord. Léa a reçu la même question sur Telegram." },
+    match: { doc: "Facture EDF décembre", raw: "BABOU Teo", target: "toi", line: "Titulaire du contrat : <mark>BABOU Teo</mark>, 12 rue des Lilas", why: "Le nom ressemble au tien et l’adresse est la tienne, mais l’orthographe diffère." },
+    next: { doc: "Bail appartement", items: [
+      ["Ajouter « Fin du préavis » le 30 juin à l’agenda commun", "Agenda"],
+      ["Rappeler à Teo et Léa de payer le loyer le 5 de chaque mois", "Rappel"],
+      ["Préparer un e-mail à l’agence pour fixer l’état des lieux", "Brouillon"],
+    ] },
+    card: {
+      id: "lea",
+      aka: "Léa M., MARTIN Léa, « ma chérie » (dans les messages de Teo)",
+      facts: [["Anniversaire", "14 mars", "Dit par Teo"], ["Téléphone", "06 12 34 56 78", "Telegram"], ["Adresse", "12 rue des Lilas, Lyon", "Bail appartement"], ["Allergie", "Arachides", "Ordonnance du 3 février"], ["Travail", "Infirmière, CHU de Lyon", "Dit par Léa"]],
+      docs: [["Bail appartement", "Contrat", "Signé par Léa et Teo"], ["Ordonnance du 3 février", "Santé", "Léa est la patiente"], ["Billets Lyon – Kyoto", "Voyage", "Léa est passagère"]],
+      notes: [["Préfère qu’on lui écrive après 18 h, elle travaille de jour.", "Teo, le 4 janvier"]],
+      learned: [["Elle part à Kyoto du 2 au 16 avril", "Billets Lyon – Kyoto, hier"], ["Elle préfère « Léa » à « Léonie »", "Message de Léa, lundi"]],
+      links: [["Teo", "compagnon"], ["Jules", "fils"], ["Josette", "belle-famille"], ["Bail", "doc"], ["Ordonnance", "doc"]],
+    },
+    log: [
+      ["Aujourd’hui", [
+        ["14:02", "Agenda", "A ajouté « Dentiste de Jules » le 8 janvier à 17 h", "Demandé par Léa sur Telegram", null],
+        ["13:40", "Fiche", "A complété la fiche de Léa : allergie aux arachides", "D’après « Ordonnance du 3 février »", "Avant : —\nAprès : Allergie : arachides"],
+        ["11:15", "Refusé", "N’a pas envoyé « Attestation de stage » au lycée de Jules", "Léa a refusé sur Telegram", null],
+        ["09:30", "Commande", "A lancé une commande sur l’ordinateur Maison", "Pour ranger les photos de Noël", "$ mkdir -p ~/Photos/2026-noel && mv ~/Downloads/IMG_* ~/Photos/2026-noel/\n148 fichiers déplacés"],
+      ]],
+      ["Hier", [
+        ["20:12", "E-mail", "A envoyé un e-mail à l’école Jean-Moulin", "Accepté par Teo", "Objet : Absence de Jules vendredi"],
+        ["18:05", "Bibliothèque", "A rangé « Bail appartement » dans Logement", "Ajouté par Teo", null],
+      ]],
+    ],
+    files: [
+      { name: "Facture chaudière.jpg", type: "Facture", date: "14 nov. 2026", people: ["teo"], ents: ["dupont"], read: "Photo lue par reconnaissance de texte", photo: true,
+        sum: "Réparation de la chaudière par Dupont Chauffage : thermocouple remplacé, 186,40 €. Garantie pièce de 2 ans.",
+        data: [["Entreprise", "Dupont Chauffage", "en-tête"], ["Montant", "186,40 € TTC", "bas de page"], ["Date", "14 novembre 2026", "en-tête"], ["Garantie", "2 ans, jusqu’au 14/11/2028", "ligne 6"]],
+        notes: [["Si la chaudière retombe en panne avant le 14/11/2028, la pièce est garantie : rappeler Dupont Chauffage avant d’appeler quelqu’un d’autre.", "Minou, en lisant la facture"], ["Le technicien s’appelle Karim, très bien.", "Teo, le 15 novembre"]],
+        links: [["Agenda", "Entretien annuel de la chaudière, 14 nov. 2027"]],
+        text: "DUPONT CHAUFFAGE\n8 rue Paul-Bert, 69003 Lyon\nFACTURE N° 2026-1142 du 14/11/2026\nClient : M. BABOU Teo, 12 rue des Lilas\nIntervention : chaudière gaz, panne d’allumage\nRemplacement du thermocouple (garantie pièce 2 ans)\nMain-d’œuvre 1 h : 95,00 €\nPièce : 60,33 €\nTotal TTC : 186,40 €" },
+      { name: "Bail appartement.pdf", type: "Contrat", date: "1 juil. 2025", people: ["teo", "lea"], ents: ["bellecour"], read: "Texte du PDF · 12 pages",
+        sum: "Bail du 12 rue des Lilas signé par Teo et Léa avec Bellecour Immobilier, pour 3 ans à partir du 1er juillet 2025.",
+        data: [["Loyer", "1 150 € par mois", "p. 2"], ["Charges", "120 € par mois", "p. 2"], ["Début", "1er juillet 2025", "p. 1"], ["Préavis", "3 mois (1 mois si mutation)", "p. 8"], ["Agence", "Bellecour Immobilier", "p. 1"]],
+        notes: [["Le préavis tombe à 1 mois en cas de mutation professionnelle (article 8).", "Minou, en lisant le bail"], ["Dépôt de garantie versé par virement le 28 juin 2025.", "Teo, le 2 juillet 2025"]],
+        links: [["Agenda", "Fin du préavis possible, 30 juin"], ["Rappel", "Loyer le 5 de chaque mois"]],
+        text: "CONTRAT DE LOCATION\nEntre Bellecour Immobilier, mandataire, et M. Teo BABOU et Mme Léa MARTIN\nLogement : 12 rue des Lilas, 69003 Lyon, 3 pièces\nDurée : 3 ans à compter du 1er juillet 2025\nLoyer mensuel : 1 150 €, charges : 120 €\nArticle 8 : préavis de trois mois, réduit à un mois en cas de mutation." },
+      { name: "Modèle de quittance.docx", type: "Modèle", date: "3 janv. 2027", people: ["paul"], ents: [], read: "Texte du document",
+        sum: "Modèle de quittance pour le studio de la rue Victor-Hugo, loué à Paul Girard. Minou le remplit chaque mois.",
+        data: [["À remplir", "mois, date de paiement", "repéré"], ["Loyer", "550 €", "ligne 4"], ["Charges", "100 €", "ligne 5"], ["Locataire", "Paul Girard", "ligne 2"]],
+        notes: [["Les charges passent à 110 € à partir de mars.", "Teo, en répondant dans Aujourd’hui"]],
+        links: [["Habitude", "Quittances de Paul Girard, chaque 1er du mois"], ["E-mail", "Quittance janvier 2027 envoyée le 3 janvier"]],
+        text: "QUITTANCE DE LOYER\nLocataire : Paul Girard\nLogement : studio, 4 rue Victor-Hugo, Lyon\nLoyer : 550 €\nCharges : 100 €\nPour la période de [mois], payée le [date]." },
+      { name: "Ordonnance du 3 février.pdf", type: "Santé", date: "3 févr. 2026", people: ["lea"], ents: ["morel"], read: "Scan lu par reconnaissance de texte", private: "Visible par Léa et les admins",
+        sum: "Ordonnance du Dr Morel pour Léa : antihistaminique pendant 1 mois. Mentionne une allergie aux arachides.",
+        data: [["Médecin", "Dr Hélène Morel", "en-tête"], ["Patiente", "Léa Martin", "en-tête"], ["Allergie", "Arachides", "ligne 3"]],
+        notes: [["J’ai ajouté l’allergie aux arachides à la fiche de Léa.", "Minou, le 3 février"]],
+        links: [["Fiche", "Léa Martin : allergie aux arachides"]],
+        text: "Dr Hélène MOREL, médecin généraliste\nMme MARTIN Léa\nAllergie connue : arachides\nCétirizine 10 mg, 1 cp le soir pendant 1 mois" },
+    ],
+    entities: [
+      { circle: "home", id: "dupont", name: "Dupont Chauffage", ini: "DC", col: "#9a5b2e", kind: "company", sub: "Entreprise · chauffagiste", provisional: true, origin: "Facture chaudière.jpg",
+        facts: [["Adresse", "8 rue Paul-Bert, 69003 Lyon", "Facture chaudière"], ["Activité", "Chauffage et plomberie", "Facture chaudière"], ["Contact", "Karim, technicien", "Note de Teo"], ["Dernière fois", "14 nov. 2026, 186,40 €", "Facture chaudière"]],
+        docs: [["Facture chaudière.jpg", "Facture", "Émetteur"]],
+        notes: [["Pièce garantie jusqu’au 14/11/2028 : les rappeler en premier en cas de panne.", "Minou, d’après la facture"]],
+        links: [["Teo", "client"], ["Karim", "technicien"], ["Facture", "doc"]] },
+      { circle: "rent", id: "bellecour", name: "Bellecour Immobilier", ini: "BI", col: "#3d6b8f", kind: "company", sub: "Entreprise · agence immobilière", origin: "Bail appartement.pdf",
+        facts: [["Adresse", "21 place Bellecour, Lyon", "Bail, p. 1"], ["E-mail", "gestion@bellecour-immo.fr", "Bail, p. 1"], ["Rôle", "Gère le logement du 12 rue des Lilas", "Bail"]],
+        docs: [["Bail appartement.pdf", "Contrat", "Mandataire du propriétaire"]],
+        notes: [["Pour l’état des lieux, demander Mme Roux.", "Léa, le 20 juin 2025"]],
+        links: [["Teo", "locataire"], ["Léa", "locataire"], ["Bail", "doc"]] },
+      { circle: "health", id: "morel", name: "Dr Hélène Morel", ini: "HM", col: "#6b5a8f", kind: "person", sub: "Personne · médecin généraliste", provisional: true, origin: "Ordonnance du 3 février.pdf", private: "Visible par Léa et les admins",
+        facts: [["Métier", "Médecin généraliste", "Ordonnance"], ["Cabinet", "15 cours Gambetta, Lyon", "Ordonnance"]],
+        docs: [["Ordonnance du 3 février.pdf", "Santé", "Prescriptrice"]],
+        notes: [],
+        links: [["Léa", "patiente"], ["Ordonnance", "doc"]] },
+    ],
+    circles: [["family", "Famille"], ["rent", "Location du studio"], ["home", "Maison et artisans"], ["health", "Santé"]],
+    hint: "« garantie », « Karim » ou « préavis »",
+    stranger: { name: "Josette", app: "iMessage", code: "4821" },
+    rent: { tenant: "Paul Girard", place: "studio de la rue Victor-Hugo", amount: "650 €", detail: "550 € de loyer et 100 € de charges", email: "paul.girard@gmail.com", bank: "ta banque", template: "Modèle de quittance", file: "Quittance janvier 2027.pdf", what: "quittance", change: ["les charges passent à 110 € à partir de mars", "Noté : à partir de mars, la quittance sera de 660 € (550 € + 110 €)."] },
+  },
+  entreprise: {
+    ws: "Atelier Badou", agent: "Nova",
+    roles: {
+      own: { n: "Propriétaire", g: "#7b93ff" }, admin: { n: "Associé", g: "#c084fc" },
+      member: { n: "Collaborateur", g: "#4ade80" }, reader: { n: "Client", g: "#fbbf24" },
+    },
+    members: [
+      { circle: "team", id: "teo", name: "Teo Badou", ini: "T", col: "#4b5bd6", rel: "Toi · gérant", role: "own", apps: ["App felis", "Slack"], acc: true },
+      { circle: "team", id: "sarah", name: "Sarah Lemoine", ini: "S", col: "#b3527a", rel: "Comptable", role: "admin", apps: ["App felis", "Slack"], acc: true },
+      { circle: "team", id: "marc", name: "Marc Diallo", ini: "M", col: "#3e8f6e", rel: "Commercial", role: "member", apps: ["WhatsApp"], acc: false },
+      { circle: "clients", id: "durand", name: "Claire Durand", ini: "C", col: "#8a6d3b", rel: "Cliente, Durand SA", role: "reader", apps: ["WhatsApp"], acc: false },
+      { circle: "tenants", id: "hugo", name: "Hugo Petit", ini: "H", col: "#5a6b8c", rel: "Locataire du bureau, Studio Lumen", role: "reader", apps: ["Slack"], acc: false },
+    ],
+    approval: { from: "Marc", ask: "envoyer le devis n° 2026-118 à <em>Durand SA</em> avec 15 % de remise", why: "Dans le rôle Collaborateur, un document envoyé à l’extérieur demande un accord. Sarah a reçu la même question sur Slack." },
+    match: { doc: "Contrat de prestation Durand SA", raw: "Mme C. DURAND", target: "Claire Durand", line: "Représentée par <mark>Mme C. DURAND</mark>, directrice générale", why: "Ça ressemble à Claire Durand, mais il y a peut-être d’autres Durand chez ce client." },
+    next: { doc: "Contrat de prestation Durand SA", items: [
+      ["Ajouter « Livraison du lot 1 » le 15 mars à l’agenda de l’équipe", "Agenda"],
+      ["Rappeler à Sarah d’envoyer la facture d’acompte le 1er février", "Rappel"],
+      ["Préparer un e-mail à Claire Durand pour confirmer le planning", "Brouillon"],
+    ] },
+    card: {
+      id: "durand",
+      aka: "Mme C. DURAND, Claire D., « la cliente de Lyon »",
+      facts: [["Entreprise", "Durand SA, directrice générale", "Contrat de prestation"], ["Téléphone", "06 98 76 54 32", "WhatsApp"], ["E-mail", "c.durand@durand-sa.fr", "Dit par Teo"], ["Préférence", "Préfère être appelée le matin", "Dit par Marc"]],
+      docs: [["Contrat de prestation Durand SA", "Contrat", "Elle signe pour Durand SA"], ["Devis n° 2026-118", "Devis", "Destinataire"], ["Compte rendu réunion 12/12", "Réunion", "Participante"]],
+      notes: [["Préfère les points le mardi matin.", "Marc, le 5 décembre"]],
+      learned: [["Le lot 1 doit être livré le 15 mars", "Contrat de prestation, hier"], ["Elle a validé le planning par WhatsApp", "Message de Claire, lundi"]],
+      links: [["Teo", "fournisseur"], ["Marc", "suit le dossier"], ["Durand SA", "entreprise"], ["Contrat", "doc"], ["Devis 118", "doc"]],
+    },
+    log: [
+      ["Aujourd’hui", [
+        ["14:02", "Agenda", "A ajouté « Livraison du lot 1 » le 15 mars", "D’après « Contrat de prestation Durand SA »", null],
+        ["13:40", "Fiche", "A complété la fiche de Claire Durand : préfère être appelée le matin", "Dit par Marc sur WhatsApp", "Avant : —\nAprès : Préférence : appel le matin"],
+        ["11:15", "Refusé", "N’a pas envoyé le devis 2026-118 avec 15 % de remise", "Sarah a refusé sur Slack", null],
+        ["09:30", "Commande", "A lancé une commande sur l’ordinateur Atelier", "Pour exporter les factures du trimestre", "$ felis-export invoices --from 2026-10-01 --to 2026-12-31\n42 factures exportées dans Compta/T4"],
+      ]],
+      ["Hier", [
+        ["20:12", "E-mail", "A envoyé la relance de paiement à Garnier & fils", "Accepté par Teo", "Objet : Facture 2026-097 en attente"],
+        ["18:05", "Bibliothèque", "A rangé « Contrat de prestation Durand SA » dans Clients", "Ajouté par Sarah", null],
+      ]],
+    ],
+    files: [
+      { name: "Ticket fournitures.jpg", type: "Dépense", date: "9 déc. 2026", people: ["marc"], ents: ["papeterie"], read: "Photo lue par reconnaissance de texte", photo: true,
+        sum: "Achat de fournitures de bureau par Marc : 64,90 € TTC, à rembourser sur la note de frais de décembre.",
+        data: [["Magasin", "Papeterie Centrale", "en-tête"], ["Montant", "64,90 € TTC (TVA 10,82 €)", "bas"], ["Date", "9 décembre 2026", "en-tête"], ["Payé par", "Marc Diallo (carte perso)", "déduit"]],
+        notes: [["À rembourser à Marc avec la note de frais de décembre.", "Nova, en lisant le ticket"], ["Validé, à payer avec les salaires.", "Sarah, le 10 décembre"]],
+        links: [["Rappel", "Notes de frais à payer, 28 décembre"]],
+        text: "PAPETERIE CENTRALE\n09/12/2026 14:32\nRAMETTE A4 x5 ........ 27,50\nCLASSEURS x6 ......... 22,80\nSTYLOS GEL x10 ....... 14,60\nTOTAL TTC ............ 64,90\ndont TVA 20% ......... 10,82\nCB **** 4417" },
+      { name: "Contrat de prestation Durand SA.pdf", type: "Contrat", date: "2 déc. 2026", people: ["durand", "teo"], ents: ["durandsa"], read: "Texte du PDF · 9 pages",
+        sum: "Contrat entre l’Atelier Badou et Durand SA : refonte du site en deux lots, 18 000 € HT, lot 1 livré le 15 mars.",
+        data: [["Montant", "18 000 € HT", "p. 3"], ["Lot 1", "livraison le 15 mars 2027", "p. 4"], ["Acompte", "30 % à la signature", "p. 5"], ["Signataire", "Claire Durand, directrice générale", "p. 9"]],
+        notes: [["Pénalité de 1 % par semaine de retard sur le lot 1 (article 7).", "Nova, en lisant le contrat"], ["Claire préfère les points le mardi matin.", "Marc, le 5 décembre"]],
+        links: [["Agenda", "Livraison du lot 1, 15 mars"], ["Rappel", "Facture d’acompte, 1er février"]],
+        text: "CONTRAT DE PRESTATION\nEntre ATELIER BADOU et DURAND SA, représentée par Mme C. DURAND\nObjet : refonte du site, lots 1 et 2\nPrix : 18 000 € HT, acompte de 30 %\nArticle 7 : pénalité de 1 % par semaine de retard." },
+      { name: "Modèle de quittance bureau.docx", type: "Modèle", date: "3 janv. 2027", people: ["hugo"], ents: ["lumen"], read: "Texte du document",
+        sum: "Modèle de quittance pour le bureau du 2e étage sous-loué à Studio Lumen. Nova le remplit chaque mois.",
+        data: [["À remplir", "mois, date de paiement", "repéré"], ["Loyer", "750 € HT", "ligne 4"], ["Charges", "150 € HT", "ligne 5"], ["Locataire", "Studio Lumen (Hugo Petit)", "ligne 2"]],
+        notes: [["Mettre Sarah en copie de chaque quittance.", "Teo, en répondant dans Aujourd’hui"]],
+        links: [["Habitude", "Quittances de Hugo Petit, chaque 1er du mois"]],
+        text: "QUITTANCE DE LOYER\nLocataire : Studio Lumen, M. Hugo Petit\nLocal : bureau 2e étage\nLoyer : 750 € HT\nCharges : 150 € HT\nPour la période de [mois], payée le [date]." },
+    ],
+    entities: [
+      { circle: "suppliers", id: "papeterie", name: "Papeterie Centrale", ini: "PC", col: "#9a5b2e", kind: "company", sub: "Entreprise · fournitures de bureau", provisional: true, origin: "Ticket fournitures.jpg",
+        facts: [["Activité", "Fournitures de bureau", "Ticket fournitures"], ["Dernier achat", "9 déc. 2026, 64,90 €", "Ticket fournitures"]],
+        docs: [["Ticket fournitures.jpg", "Dépense", "Vendeur"]],
+        notes: [],
+        links: [["Marc", "acheteur"], ["Ticket", "doc"]] },
+      { circle: "clients", id: "durandsa", name: "Durand SA", ini: "DS", col: "#3d6b8f", kind: "company", sub: "Entreprise · cliente", origin: "Contrat de prestation Durand SA.pdf",
+        facts: [["SIREN", "512 345 678", "Contrat, p. 1"], ["Siège", "Villeurbanne", "Contrat, p. 1"], ["Contact", "Claire Durand, directrice générale", "Contrat, p. 9"], ["En cours", "Refonte du site, 18 000 € HT", "Contrat, p. 3"]],
+        docs: [["Contrat de prestation Durand SA.pdf", "Contrat", "Cliente"], ["Devis n° 2026-118", "Devis", "Destinataire"]],
+        notes: [["Paiement à 45 jours fin de mois.", "Sarah, le 3 décembre"]],
+        links: [["Claire", "directrice"], ["Teo", "fournisseur"], ["Contrat", "doc"], ["Devis", "doc"]] },
+      { circle: "tenants", id: "lumen", name: "Studio Lumen", ini: "SL", col: "#6b5a8f", kind: "company", sub: "Entreprise · locataire du bureau", origin: "Modèle de quittance bureau.docx",
+        facts: [["Activité", "Studio photo", "Dit par Teo"], ["Gérant", "Hugo Petit", "Modèle de quittance"], ["Local", "Bureau du 2e étage, 900 €", "Modèle de quittance"]],
+        docs: [["Modèle de quittance bureau.docx", "Modèle", "Locataire"]],
+        notes: [],
+        links: [["Hugo", "gérant"], ["Teo", "bailleur"], ["Quittance", "doc"]] },
+    ],
+    circles: [["team", "Équipe"], ["clients", "Clients"], ["tenants", "Locataires"], ["suppliers", "Fournisseurs"]],
+    hint: "« pénalité », « mardi » ou « TVA »",
+    stranger: { name: "Claire", app: "WhatsApp", code: "7310" },
+    rent: { tenant: "Hugo Petit", place: "bureau du 2e étage", amount: "900 €", detail: "750 € de loyer et 150 € de charges", email: "hugo@studio-lumen.fr", bank: "Qonto", template: "Modèle de quittance bureau", file: "Quittance janvier 2027 – Studio Lumen.pdf", what: "quittance", change: ["mets Sarah en copie à chaque fois", "Noté : Sarah sera en copie de chaque quittance."] },
+  },
+};
+const PERMS = [
+  ["Parler", [["talk", "Discuter avec {a}"], ["others", "Voir les conversations des autres"]]],
+  ["Documents", [["scope", "Lire les documents", "scope"], ["create", "Créer et modifier des documents"], ["receive", "Recevoir un document sur sa messagerie"], ["send", "Envoyer un document à quelqu’un d’extérieur"], ["delete", "Supprimer un document"]]],
+  ["Agenda, e-mails et rappels", [["calendar", "Voir son agenda et y ajouter des rendez-vous"], ["mailread", "Lire ses e-mails"], ["mailsend", "Envoyer un e-mail en son nom"], ["remind", "Lui envoyer des rappels"]]],
+  ["Actions", [["web", "Chercher sur internet"], ["computer", "Utiliser l’ordinateur des agents"], ["pay", "Payer ou acheter", "pay"], ["vault", "Utiliser les mots de passe du coffre"]]],
+  ["Workspace", [["manage", "Gérer les personnes, les rôles et les agents"]]],
+];
+const DEF = {
+  admin: { calendar: "y", mailread: "y", mailsend: "y", remind: "y", talk: "y", others: "y", scope: "all", create: "y", receive: "y", send: "y", delete: "y", web: "y", computer: "y", pay: "a", vault: "a", manage: "y" },
+  member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
+  reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
+};
+const S = { circle: "all", confirmed: {}, file: 0, q: "", ftab: "sum", newNotes: {}, texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
+const X = () => EX[S.ex];
+const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const I = {
+  today: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>',
+  tasks: '<svg class="ic" viewBox="0 0 24 24"><path d="M8 7h11M8 12h11M8 17h11M4 7h.01M4 12h.01M4 17h.01"/></svg>',
+  lib: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 4v16M9 4v16M13 4l5 16"/></svg>',
+  cal: '<svg class="ic" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
+  chat: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>',
+  gear: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>',
+  people: '<svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4.5a3.5 3.5 0 010 7M21 20c0-2.6-1.6-4.8-4-5.6"/></svg>',
+  shield: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/></svg>',
+  log: '<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>',
+  plug: '<svg class="ic" viewBox="0 0 24 24"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4"/></svg>',
+  check: '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',
+  plus: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
+};
+const member = (id) => X().members.find((m) => m.id === id) ?? X().members[1];
+const first = (m) => m.name.split(" ")[0];
+const who = (id) => X().entities.find((e) => e.id === id) ?? member(id);
+const av = (m, size) => `<span class="av" style="background:${m.col}${m.kind === "company" ? ";border-radius:28%" : ""}${size ? `;width:${size}px;height:${size}px;font-size:${size < 30 ? 10 : 12}px` : ""}">${h(m.ini)}</span>`;
+const roleChip = (k) => { const r = X().roles[k]; return `<span class="chip r" style="--g:${r.g}">${h(r.n)}</span>`; };
+
+function appSide() {
+  return `<nav class="side"><div class="hdr">${h(X().ws)}</div>
+    <button class="it ${S.screen === "today" ? "on" : ""}" data-go="today">${I.today}Aujourd’hui<span class="badge">4</span></button>
+    <button class="it">${I.tasks}Tâches</button><button class="it ${S.screen === "files" ? "on" : ""}" data-go="files">${I.lib}Bibliothèque</button>
+    <button class="it">${I.cal}Agenda</button>
+    <button class="it ${S.screen === "card" || S.screen === "people" ? "on" : ""}" data-go="people">${I.people}Personnes</button>
+    <div class="ov">Conversations</div>
+    <button class="it"><span class="cat" style="width:26px;height:26px;background-size:20px"></span>${h(X().agent)}</button>
+    ${X().members.slice(1, 3).map((m) => `<button class="it">${av(m, 26)}${h(first(m))}</button>`).join("")}
+  </nav>`;
+}
+function setSide() {
+  const it = (k, ic, t) => `<button class="it ${S.screen === k ? "on" : ""}" data-go="${k}">${ic}${t}</button>`;
+  return `<nav class="side"><div class="hdr">Paramètres · ${h(X().ws)}</div>
+    <button class="it">${I.gear}Général</button>
+    ${it("members", I.people, "Membres")}${it("roles", I.shield, "Rôles")}
+    <button class="it">${I.plug}Messageries</button>
+    ${it("log", I.log, "Journal")}
+  </nav>`;
+}
+function rail(settings) {
+  return `<div class="rail"><button class="b ${settings ? "" : "on"}" data-go="today">${I.chat}</button>
+    <button class="b ws">${h(X().ws[0])}</button><span class="sp"></span>
+    <button class="b ${settings ? "on" : ""}" data-go="members">${I.gear}</button><span class="b me">T</span></div>`;
+}
+
+/* ---------- Aujourd'hui ---------- */
+const qWho = (extra) => `<div class="who"><span class="cat"></span><b>${h(X().agent)}</b><span class="t3">· ${h(X().ws)} · ${extra}</span></div>`;
+const doneLine = (t) => `<div class="done">${I.check}${t}</div>`;
+const reply = (k) => `<form class="reply" data-reply="${k}"><input placeholder="Ou réponds avec tes mots…"><button aria-label="Envoyer">↑</button></form>`;
+const saidLine = (k) => `<div class="said">${h(S.texts[k])}</div>${doneLine(`${h(X().agent)} a bien compris et s’en occupe.`)}`;
+function approvalCard() {
+  const a = X().approval;
+  const ans = S.answered.approval;
+  const other = first(X().members[1]);
+  return `<div class="q">${qWho("demande de " + h(a.from))}
+    <h3>${h(a.from)} me demande d’${a.ask}. Je l’envoie ?</h3>
+    <p class="why">${h(a.why)} La première réponse compte ; l’autre verra qui a décidé.</p>
+    ${ans === "t" ? saidLine("approval") : ans ? doneLine(`Tu as ${ans === "y" ? "accepté" : "refusé"}. ${h(a.from)} et ${h(other)} sont prévenus.`)
+      : `<div class="acts"><button class="btn btn-accent" data-ans="approval:y">Oui, vas-y</button><button class="btn" data-ans="approval:n">Non</button></div>${reply("approval")}`}
+  </div>`;
+}
+function matchCard() {
+  const m = X().match;
+  const ans = S.answered.match;
+  return `<div class="q">${qWho("en lisant un document")}
+    <h3>Dans <em>${h(m.doc)}</em>, « ${h(m.raw)} », c’est ${h(m.target)} ?</h3>
+    <div class="snip"><span class="doc"></span><span>${m.line}</span></div>
+    <p class="why">${h(m.why)}</p>
+    ${ans === "t" ? saidLine("match") : ans ? doneLine(ans === "y" ? `Noté. Le document est lié à la fiche de ${h(m.target)}.` : "Noté. Je ne relie pas ce document.")
+      : `<div class="acts"><button class="btn btn-accent" data-ans="match:y">Oui</button><button class="btn" data-ans="match:n">Non, quelqu’un d’autre</button></div>${reply("match")}`}
+  </div>`;
+}
+function nextCard() {
+  const n = X().next;
+  const ans = S.answered.next;
+  const n2 = S.todo.filter(Boolean).length;
+  return `<div class="q">${qWho("document ajouté")}
+    <h3>J’ai lu <em>${h(n.doc)}</em>. Je m’occupe de la suite ?</h3>
+    ${ans === "t" ? saidLine("next") : ans === "y" ? doneLine(`C’est fait (${n2} action${n2 > 1 ? "s" : ""}). Le brouillon d’e-mail t’attend dans la conversation.`)
+      : ans === "n" ? doneLine("D’accord, je te le reproposerai demain.")
+      : `<div class="todo">${n.items.map(([t, k], i) => `<label><input type="checkbox" data-todo="${i}" ${S.todo[i] ? "checked" : ""}>${h(t)}<span class="k">${k}</span></label>`).join("")}</div>
+      <div class="acts"><button class="btn btn-accent" data-ans="next:y">Faire ce qui est coché</button><button class="btn" data-ans="next:n">Plus tard</button></div>${reply("next")}`}
+  </div>`;
+}
+function rentCard() {
+  const r = X().rent;
+  const ans = S.answered.rent;
+  return `<div class="q">${qWho(`${r.what}s de ${h(r.tenant)}`)}
+    <h3>On est le 1er : le loyer de ${h(r.tenant)} (${r.amount}) est attendu.</h3>
+    <p class="why">Je regarde tes e-mails de ${h(r.bank)} et je te préviens dès que le virement arrive. Tu peux aussi me dire qu’il est payé.</p>
+    ${ans === "t" ? `<div class="said">${h(S.texts.rent)}</div>${doneLine(`Envoyé : ${h(r.file)} à ${h(r.tenant)} (${h(r.email)}).`)}`
+      : ans ? doneLine(ans === "y" ? `Noté. Je prépare la ${r.what} et je te demande avant de l’envoyer.` : "D’accord, je te redemande dans 3 jours.")
+      : `<div class="acts"><button class="btn btn-accent" data-ans="rent:y">C’est payé</button><button class="btn" data-ans="rent:n">Pas encore</button></div>${reply("rent")}`}
+  </div>`;
+}
+function todayScreen() {
+  return `<div class="col"><div class="hd"><div class="tx"><h1>Aujourd’hui</h1><p class="t3">4 questions de ${h(X().agent)}</p></div></div>
+    <div class="sec"><span class="dot"></span>Pour toi</div>
+    ${rentCard()}${approvalCard()}${matchCard()}${nextCard()}
+  </div>`;
+}
+
+/* ---------- Fichiers ---------- */
+const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const mark = (t, q) => q ? h(t).replace(new RegExp(esc(h(q)), "gi"), (m) => `<mark>${m}</mark>`) : h(t);
+function fileHit(f, q) {
+  if (!q) return null;
+  const l = q.toLowerCase();
+  const cut = (t) => { const i = t.toLowerCase().indexOf(l); return (i > 30 ? "…" : "") + t.slice(Math.max(0, i - 30), i + l.length + 50); };
+  const line = f.text.split("\n").find((t) => t.toLowerCase().includes(l));
+  if (line) return ["le texte", cut(line)];
+  const n = f.notes.find(([t]) => t.toLowerCase().includes(l));
+  if (n) return ["une note", cut(n[0])];
+  const d = f.data.find(([k, v]) => `${k} ${v}`.toLowerCase().includes(l));
+  if (d) return ["les données", `${d[0]} : ${d[1]}`];
+  const p = [...f.people, ...f.ents].map(who).find((m) => m.name.toLowerCase().includes(l));
+  if (p) return ["les personnes", p.name];
+  if (f.name.toLowerCase().includes(l) || f.type.toLowerCase().includes(l)) return ["le nom", f.name];
+  return false;
+}
+function filesScreen() {
+  const x = X();
+  const shown = x.files.map((f, i) => [f, i, fileHit(f, S.q)]).filter(([, , hit]) => hit !== false);
+  if (!shown.some(([, i]) => i === S.file) && shown.length) S.file = shown[0][1];
+  const f = x.files[S.file];
+  const list = shown.map(([g, i, hit]) => `<button class="fi ${i === S.file ? "on" : ""}" data-file="${i}"><span class="doc"></span><span class="tx"><b>${h(g.name)}</b>
+      <span class="m">${h(g.type)} · ${h(g.date)} · ${g.people.map((id) => h(first(member(id)))).join(", ")}</span>
+      ${hit ? `<span class="hit">Trouvé dans ${hit[0]} : ${mark(hit[1], S.q)}</span>` : ""}</span></button>`).join("") || `<p class="t3 s" style="padding:10px">Aucun fichier ne parle de « ${h(S.q)} ».</p>`;
+  const lines = f.text.split("\n");
+  const preview = `<div class="prevbar"><span class="sp"></span><span>${h(f.read)}</span></div>
+    <div class="page ${f.photo ? "photo" : ""}"><h4>${mark(lines[0], S.q)}</h4>${lines.slice(1).map((t) => `<p>${mark(t, S.q)}</p>`).join("")}</div>`;
+  const tab = (k, t) => `<button class="${S.ftab === k ? "on" : ""}" data-ftab="${k}">${t}</button>`;
+  const notes = [...f.notes, ...(S.newNotes[f.name] ?? []).map((t) => [t, "Toi, à l’instant"])];
+  const sum = `<p class="t2" style="line-height:1.55">${h(f.sum)}</p>
+    <div class="lbl">Ce que ${h(x.agent)} a relevé</div>
+    <div class="kv">${f.data.map(([k, v, pg]) => `<div><span class="k">${h(k)}</span><span class="v">${mark(v, S.q)}</span><span class="pg">${h(pg)}</span></div>`).join("")}</div>
+    <div class="lbl">Personnes et entreprises</div>
+    <div class="pchips">${[...f.people, ...f.ents].map((id) => { const m = who(id); return `<button class="pchip" data-person="${m.id}">${av(m, 22)}${h(m.name)}${m.provisional ? ` <span class="t3">· à vérifier</span>` : ""}</button>`; }).join("")}</div>
+    <div class="lbl">Lié à</div>
+    <div>${f.links.map(([k, t]) => `<div class="linkrow"><span class="kind">${h(k)}</span>${h(t)}</div>`).join("")}</div>`;
+  const notesTab = `${notes.map(([t, by]) => `<div class="note">${mark(t, S.q)}<div class="by">${h(by)}</div></div>`).join("")}
+    <form class="addnote" data-note="${h(f.name)}"><input placeholder="Ajouter une note…"><button class="btn">Ajouter</button></form>
+    <p class="t3 s">${h(x.agent)} relit ces notes à chaque fois qu’il retrouve ce fichier, et en ajoute quand il apprend quelque chose dessus.</p>`;
+  const textTab = `<p class="read">${h(f.read)} · c’est ce texte que la recherche parcourt</p><div class="ftext">${mark(f.text, S.q)}</div>`;
+  return `<div class="lib"><div class="libhd"><b>Bibliothèque</b><div class="ltabs"><span>Notes</span><span class="on">Fichiers</span><span>Mémoire</span><span>Skills</span></div>
+      <span class="sp"></span><button class="btn">${I.plus}Ajouter des fichiers</button></div>
+    <div class="fgrid">
+      <div class="flist"><label class="fsearch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="fq" value="${h(S.q)}" placeholder="Chercher dans le contenu, les notes…"></label>
+        <p class="t3 s" style="padding:0 4px">Essaie ${X().hint}.</p>${list}</div>
+      <div class="fprev">${preview}</div>
+      <div class="finfo"><h2>${h(f.name)}</h2>
+        <div class="read"><span class="dtype">${h(f.type)}</span>${h(f.date)}${f.private ? ` · ${h(f.private)}` : ""}</div>
+        <div class="tabs">${tab("sum", "Résumé")}${tab("notes", `Notes · ${notes.length}`)}${tab("text", "Texte lu")}</div>
+        ${S.ftab === "notes" ? notesTab : S.ftab === "text" ? textTab : sum}</div>
+    </div></div>`;
+}
+
+/* ---------- Quittances ---------- */
+function rentScreen() {
+  const x = X();
+  const r = x.rent;
+  const pdf = `<div class="pdf"><span class="doc"></span><div style="flex:1"><b>${h(r.file)}</b><div class="t3 s">${r.amount} · ${h(r.detail)}</div></div></div>`;
+  const tick = (t, k) => `<label><input type="checkbox" checked>${t}<span class="k">${k}</span></label>`;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Exemple : les quittances de loyer</h1>
+    <p>Tu donnes le modèle une fois. Ensuite ${h(x.agent)} y pense chaque mois, et « envoie la quittance stp » suffit.</p></div></div>
+    <div class="steps">
+      <div class="step"><h2>1. Tu ajoutes le modèle à la bibliothèque</h2><p>${h(x.agent)} lit le modèle, reconnaît le locataire et propose de s’en occuper. Tu peux corriger en écrivant.</p>
+        <div class="q">${qWho("document ajouté")}
+          <h3>J’ai lu <em>${h(r.template)}</em>. Je m’occupe des quittances de ${h(r.tenant)} chaque mois ?</h3>
+          <div class="todo">${tick(`Te rappeler le loyer (${r.amount}) le 1er de chaque mois`, "Rappel")}${tick(`Te prévenir quand je vois le virement dans les e-mails de ${h(r.bank)}`, "E-mails")}${tick(`Remplir la quittance et l’envoyer à ${h(r.email)} quand c’est payé`, "Envoi")}</div>
+          <div class="said">${h(r.change[0])}</div>
+          <div class="chatbox" style="padding:12px"><div class="agent"><span class="cat" style="width:26px;height:26px;background-size:20px"></span><span>${h(r.change[1])}</span></div></div>
+          <div class="acts"><button class="btn btn-accent">Mettre en place</button><button class="btn">Non merci</button></div>
+        </div></div>
+      <div class="step"><h2>2. Le 1er du mois</h2><p>Une carte dans Aujourd’hui et un message sur ta messagerie.</p>
+        <div class="q">${qWho(`${r.what}s de ${h(r.tenant)}`)}
+          <h3>On est le 1er : le loyer de ${h(r.tenant)} (${r.amount}) est attendu.</h3>
+          <p class="why">Je te préviens dès que je vois le virement. Tu peux aussi me dire qu’il est payé.</p>
+          <div class="acts"><button class="btn btn-accent">C’est payé</button><button class="btn">Pas encore</button></div>${reply("demo1")}
+        </div></div>
+      <div class="step"><h2>3. Le virement arrive</h2><p>${h(x.agent)} a préparé la quittance du mois ; il attend ton feu vert.</p>
+        <div class="q">${qWho(`${r.what}s de ${h(r.tenant)}`)}
+          <h3>Le virement de ${h(r.tenant)} (${r.amount}) est arrivé hier. J’envoie la quittance de janvier ?</h3>
+          ${pdf}
+          <p class="why">À ${h(r.email)}, depuis ta boîte e-mail.</p>
+          <div class="acts"><button class="btn btn-accent">Envoyer</button><button class="btn">Modifier</button><button class="btn">Pas maintenant</button></div>${reply("demo2")}
+        </div></div>
+      <div class="step"><h2>4. Ou tu le dis simplement</h2><p>Dans felis ou sur ta messagerie, sans préciser à qui ni quel modèle : ${h(x.agent)} le sait par la fiche de ${h(r.tenant.split(" ")[0])} et le modèle lié.</p>
+        <div class="chatbox"><div class="said">envoie la quittance stp</div>
+          <div class="agent"><span class="cat" style="width:26px;height:26px;background-size:20px"></span><div style="display:flex;flex-direction:column;gap:8px;flex:1"><span>C’est envoyé à ${h(r.tenant)} (${h(r.email)}) :</span>${pdf}</div></div></div>
+      </div>
+    </div>
+    <div class="step"><h2>Où retrouver cette habitude</h2><p>Dans la fiche de ${h(r.tenant)} et dans Workflows. Chaque envoi va au journal.</p>
+      <div class="routine"><span class="cat"></span><div class="tx"><b>Quittances de ${h(r.tenant)}</b><span>Chaque 1er du mois · ${h(r.place)} · ${r.amount} · dernière envoyée le 3 janvier</span></div>
+        <button class="btn">Modifier</button><button class="btn btn-ghost">Arrêter</button></div></div>
+  </div>`;
+}
+
+/* ---------- Personnes ---------- */
+function membersScreen() {
+  const x = X();
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Membres</h1>
+    <p>Ceux qui parlent à ${h(x.agent)}, avec ou sans compte felis. Leur rôle dit ce que ${h(x.agent)} peut faire pour eux. Les autres personnes et les entreprises sont dans Personnes.</p></div>
+    <button class="btn btn-accent" data-add>${I.plus}Ajouter une personne</button></div>
+    ${byCircle(x.members, (m) => `<button class="li" data-person="${m.id}">${av(m)}
+      <span class="tx"><b>${h(m.name)}</b><span>${h(m.rel)}</span></span>
+      <span class="apps">${m.apps.map((a) => `<span class="app">${h(a)}</span>`).join("")}</span>
+      ${m.acc ? "" : `<span class="nocc">Pas de compte</span>`}
+      ${roleChip(m.role)}</button>`)}
+  </div>`;
+}
+function addDialog() {
+  if (!S.add) return "";
+  const x = X();
+  const name = S.add.name || x.stranger.name;
+  const body = S.add.step === 1
+    ? `<h2>Ajouter une personne</h2>
+      <label class="fld">Nom<input id="nm" value="${h(S.add.name)}" placeholder="${h(x.stranger.name)}"></label>
+      <label class="fld">Rôle<select>${Object.entries(x.roles).filter(([k]) => k !== "own").map(([k, r]) => `<option value="${k}">${h(r.n)}</option>`).join("")}</select></label>
+      <p class="t3 s">Pas besoin de compte felis : la personne parle à ${h(x.agent)} depuis sa messagerie.</p>
+      <div class="row-end"><button class="btn" data-close>Annuler</button><button class="btn btn-accent" data-step>Continuer</button></div>`
+    : `<h2>Envoie ce code à ${h(name)}</h2>
+      <div class="bigcode">${x.stranger.code}</div>
+      <p class="t2">${h(name)} écrit ce code à ${h(x.agent)} sur Telegram, WhatsApp, iMessage ou toute autre messagerie reliée. C’est tout. Le code marche 24 heures.</p>
+      <div class="row-end"><button class="btn">Copier un message prêt à envoyer</button><button class="btn btn-accent" data-close>Terminé</button></div>`;
+  return `<div class="overlay"><div class="dlg">${body}</div></div>`;
+}
+
+/* ---------- Rôles ---------- */
+function permLines(x) {
+  if (S.role === "own") return `<div class="allyes">Le propriétaire peut tout demander à ${h(x.agent)}. Ce rôle ne se modifie pas.</div>`;
+  return PERMS.map(([g, items]) => `<div class="grp">${g}</div>` + items.map(([k, t, kind]) => {
+    const v = S.perms[S.role][k];
+    const b = (val, cls, txt) => `<button class="${cls}" aria-pressed="${v === val}" data-perm="${k}:${val}">${txt}</button>`;
+    const ch = kind === "scope" ? b("all", "y", "Tous les partagés") + b("mine", "", "Seulement les siens")
+      : kind === "pay" ? b("a", "a", "Demander") + b("n", "", "Non")
+      : b("y", "y", "Oui") + b("a", "a", "Demander") + b("n", "", "Non");
+    return `<div class="pr"><span class="tx">${h(t.replace("{a}", x.agent))}</span><div class="ch">${ch}</div></div>`;
+  }).join("")).join("") + `<div class="who-dec">Quand il faut demander :<select data-dec>
+      <option value="first" ${S.dec === "first" ? "selected" : ""}>la première personne qui répond décide</option>
+      <option value="all" ${S.dec === "all" ? "selected" : ""}>tout le monde doit être d’accord (un seul refus suffit)</option></select></div>`;
+}
+function rolesScreen() {
+  const x = X();
+  const keys = Object.keys(x.roles);
+  if (!S.role || !x.roles[S.role]) S.role = keys[2];
+  const r = x.roles[S.role];
+  const count = (k) => x.members.filter((m) => m.role === k).length;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Rôles</h1>
+    <p>Ce que ${h(x.agent)} fait quand quelqu’un le lui demande. « Demander » : ${h(x.agent)} pose d’abord la question à ceux qui peuvent gérer le workspace, dans l’app et sur leur messagerie.</p></div>
+    <button class="btn">${I.plus}Nouveau rôle</button></div>
+    <div class="split"><div class="roles">${keys.map((k) => `<button class="${k === S.role ? "on" : ""}" data-role="${k}" style="--g:${x.roles[k].g}"><span class="cdot"></span>${h(x.roles[k].n)}<span class="n">${count(k)}</span></button>`).join("")}</div>
+    <div class="list"><div class="grp" style="font-size:15px;color:var(--ink)">Pour le rôle ${h(r.n)}, ${h(x.agent)} peut…</div>${permLines(x)}</div></div>
+  </div>`;
+}
+
+/* ---------- Personnes (carnet) et fiches ---------- */
+function profile(id) {
+  const x = X();
+  const e = x.entities.find((v) => v.id === id);
+  if (e) return { ...e, aka: null, learned: [] };
+  const m = member(id);
+  const c = x.card.id === m.id ? x.card : { facts: [], docs: [], notes: [], learned: [], links: [], aka: null };
+  return { ...m, ...c, kind: "member", sub: m.rel };
+}
+const circleName = (k) => (X().circles.find(([c]) => c === k) ?? [k, k])[1];
+function byCircle(items, row) {
+  return X().circles.map(([k, n]) => {
+    const g = items.filter((p) => p.circle === k);
+    return g.length ? `<div class="day" style="display:flex;gap:8px;align-items:center">${h(n)}<span class="t3" style="font-weight:400">${g.length}</span></div><div class="list">${g.map(row).join("")}</div>` : "";
+  }).join("");
+}
+function peopleScreen() {
+  const x = X();
+  const all = [...x.members.map((m) => profile(m.id)), ...x.entities.map((e) => profile(e.id))];
+  const shown = S.circle === "all" ? all : all.filter((p) => p.circle === S.circle);
+  const fresh = x.entities.filter((e) => e.provisional && !S.confirmed[e.id]).length;
+  const row = (p) => `<button class="li" data-person="${p.id}">${av(p)}
+      <span class="tx"><b>${h(p.name)}</b><span>${h(p.sub)}</span></span>
+      ${p.kind === "member" ? roleChip(p.role) : `<span class="nocc">${p.kind === "company" ? "Entreprise" : "Personne"} · ${p.docs.length} document${p.docs.length > 1 ? "s" : ""}</span>${p.provisional && !S.confirmed[p.id] ? `<span class="chip" style="color:var(--warn)">À vérifier</span>` : ""}`}
+      </button>`;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Personnes</h1>
+    <p>Une fiche pour chaque personne et chaque entreprise que ${h(x.agent)} connaît, rangées par cercle. ${h(x.agent)} range chaque nouvelle fiche dans le bon cercle ; tu peux la déplacer. ${fresh} fiche${fresh > 1 ? "s" : ""} à vérifier.</p></div>
+    <button class="btn">${I.plus}Nouveau cercle</button><button class="btn">${I.plus}Nouvelle fiche</button></div>
+    <div class="filters"><button aria-pressed="${S.circle === "all"}" data-circle="all">Tous les cercles</button>${x.circles.map(([k, n]) => `<button aria-pressed="${S.circle === k}" data-circle="${k}">${h(n)}</button>`).join("")}</div>
+    ${byCircle(shown, row)}
+  </div>`;
+}
+function graph(p) {
+  const W = 380, H = 320, cx = W / 2, cy = H / 2 - 8, R = 112;
+  const nodes = p.links.map(([n, rel], i) => {
+    const a = (i / p.links.length) * Math.PI * 2 - Math.PI / 2;
+    return { n, rel, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R };
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto">
+    ${nodes.map((q) => `<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}" stroke="#34343a"/>`).join("")}
+    ${p.kind === "company" ? `<rect x="${cx - 24}" y="${cy - 24}" width="48" height="48" rx="13" fill="${p.col}"/>` : `<circle cx="${cx}" cy="${cy}" r="24" fill="${p.col}"/>`}
+    <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-weight="600" font-size="14">${h(p.ini)}</text>
+    ${nodes.map((q) => {
+      const doc = q.rel === "doc";
+      return `<g>${doc ? `<rect x="${q.x - 9}" y="${q.y - 11}" width="18" height="22" rx="3" fill="#1d1d20" stroke="#7b93ff"/>` : `<circle cx="${q.x}" cy="${q.y}" r="11" fill="#1d1d20" stroke="#5a5a62"/>`}
+      <text x="${q.x}" y="${q.y + 27}" text-anchor="middle" fill="#ededef" font-size="12">${h(q.n)}</text>
+      ${doc ? "" : `<text x="${q.x}" y="${q.y + 41}" text-anchor="middle" fill="#85858e" font-size="11">${h(q.rel)}</text>`}</g>`;
+    }).join("")}</svg>`;
+}
+function cardBody(x, p) {
+  if (!p.facts.length && !p.docs.length) return `<div class="side-card" style="max-width:560px"><h3>Pas encore grand-chose</h3><p class="t2 s">${h(x.agent)} complétera la fiche de ${h(first(p))} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.</p><button class="btn" style="align-self:flex-start">Ajouter une info</button></div>`;
+  if (S.tab === "docs") return `<div class="list">${p.docs.map(([n, t, r]) => `<button class="li" data-gofile="${h(n)}"><span class="doc"></span><span class="tx"><b>${h(n)}</b><span>${h(r)}</span></span><span class="dtype">${h(t)}</span></button>`).join("")}</div>`;
+  if (S.tab === "notes") {
+    const notes = [...p.notes, ...(S.newNotes[p.id] ?? []).map((t) => [t, "Toi, à l’instant"])];
+    return `<div style="display:flex;flex-direction:column;gap:10px;max-width:720px">${notes.map(([t, by]) => `<div class="note">${h(t)}<div class="by">${h(by)}</div></div>`).join("") || `<p class="t3 s">Aucune note pour l’instant.</p>`}
+      <form class="addnote" data-note="${p.id}"><input placeholder="Ajouter une note sur ${h(p.name)}…"><button class="btn">Ajouter</button></form>
+      <p class="t3 s">${h(x.agent)} relit ces notes chaque fois qu’il est question de ${h(p.name)}, et en ajoute quand il apprend quelque chose.</p></div>`;
+  }
+  if (S.tab === "links") return `<div class="two"><div class="list" style="padding:16px">${graph(p)}</div>
+    <div class="side-card"><h3>À quoi sert ce graphe</h3><p class="t2 s">Les personnes, entreprises et documents liés à ${h(p.name)}. ${h(x.agent)} s’en sert pour savoir qui prévenir et quoi relire.</p></div></div>`;
+  return `<div class="two"><div style="display:flex;flex-direction:column;gap:10px">
+      <div class="list facts">${p.facts.map(([k, v, src]) => `<div class="li"><span class="k">${h(k)}</span><span class="v">${h(v)}</span><span class="src">${h(src)}</span></div>`).join("")}</div>
+      ${p.aka ? `<p class="aka">Aussi appelée : ${h(p.aka)}</p>` : ""}</div>
+    ${p.learned.length ? `<div class="side-card"><h3>${h(x.agent)} a appris récemment</h3><ul>${p.learned.map(([t, src]) => `<li>${h(t)}<span>${h(src)}</span></li>`).join("")}</ul>
+      <p class="t3 s">Une info fausse ? Corrige-la : ${h(x.agent)} ne la remettra pas.</p></div>`
+      : `<div class="side-card"><h3>D’où vient cette fiche</h3><p class="t2 s">${h(x.agent)} l’a créée en lisant « ${h(p.origin)} ». Elle n’est liée à aucun compte : ${p.kind === "company" ? "c’est une entreprise que" : "c’est une personne que"} ${h(x.agent)} a rencontrée dans les documents.</p></div>`}</div>`;
+}
+function cardHead(x, p) {
+  const circle = `<button class="chip" title="Changer de cercle">${h(circleName(p.circle))} ▾</button>`;
+  if (p.kind === "member") return `<div class="sub"><span>${h(p.rel)}</span>${circle}${roleChip(p.role)}${p.acc ? "" : `<span class="nocc">Pas encore de compte felis</span>`}</div>`;
+  const confirmed = S.confirmed[p.id] || !p.provisional;
+  return `<div class="sub"><span>${h(p.sub)}</span>${circle}${confirmed ? "" : `<span class="chip" style="color:var(--warn)">À vérifier</span>`}${p.private ? `<span class="nocc">${h(p.private)}</span>` : ""}</div>
+    <div class="t3 s" style="margin-top:6px">Ajoutée par ${h(x.agent)} d’après « ${h(p.origin)} »${S.confirmed[p.id] ? " · vérifiée par toi" : ""}</div>`;
+}
+function cardActions(p) {
+  if (p.kind === "member") return `<button class="btn">Modifier</button>`;
+  const fresh = p.provisional && !S.confirmed[p.id];
+  return `${fresh ? `<button class="btn btn-accent" data-confirm="${p.id}">C’est bon</button>` : ""}<button class="btn">Fusionner avec…</button>
+    ${p.kind === "person" ? `<button class="btn">Inviter à parler à ${h(X().agent)}</button>` : ""}<button class="btn btn-ghost">Supprimer</button>`;
+}
+function cardScreen() {
+  const x = X();
+  const p = profile(S.person);
+  const nn = p.notes.length + (S.newNotes[p.id]?.length ?? 0);
+  const tab = (k, t) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`;
+  return `<div class="col wide"><button class="btn btn-ghost" data-go="people" style="align-self:flex-start">${I.back}Personnes</button>
+    <div class="person">${av(p)}<div style="flex:1"><h1>${h(p.name)}</h1>${cardHead(x, p)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${cardActions(p)}</div></div>
+    ${p.facts.length || p.docs.length ? `<div class="tabs">${tab("info", "Infos")}${tab("docs", `Documents · ${p.docs.length}`)}${tab("notes", `Notes · ${nn}`)}${tab("links", "Liens")}</div>` : ""}
+    ${cardBody(x, p)}
+  </div>`;
+}
+
+/* ---------- Journal ---------- */
+function logScreen() {
+  const x = X();
+  const kinds = ["Tout", "Agenda", "E-mail", "Bibliothèque", "Fiche", "Commande", "Refusé"];
+  let n = 0;
+  const days = x.log.map(([d, evs]) => {
+    const shown = evs.filter((e) => S.filter === "Tout" || e[1] === S.filter);
+    if (!shown.length) return "";
+    return `<div class="day">${d}</div><div class="list">${shown.map(([t, k, what, why, det]) => {
+      const id = `e${n++}`;
+      return `<button class="ev" data-open="${id}"><span class="tm">${t}</span><span class="kind ${k === "Refusé" ? "no" : ""}">${k}</span>
+        <span class="tx"><span>${h(x.agent)} ${h(what.charAt(0).toLowerCase() + what.slice(1))}</span><span class="meta">${h(why)}${det ? " · voir le détail" : ""}</span>
+        ${det && S.open === id ? `<pre>${h(det)}</pre>` : ""}</span></button>`;
+    }).join("")}</div>`;
+  }).join("");
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Journal</h1>
+    <p>Tout ce que font les agents de ${h(x.ws)} : ce qu’ils ajoutent, envoient, modifient ou lancent, et ce qu’on leur a refusé. Rien ne s’efface.</p></div>
+    <select><option>Tous les agents</option><option>${h(x.agent)}</option></select></div>
+    <div class="filters">${kinds.map((k) => `<button aria-pressed="${S.filter === k}" data-filter="${k}">${k}</button>`).join("")}</div>
+    ${days || `<p class="t3">Rien pour ce filtre.</p>`}
+  </div>`;
+}
+
+/* ---------- Messageries ---------- */
+function messagingScreen() {
+  const x = X();
+  const s = x.stranger;
+  const a = x.approval;
+  const late = x.members[3];
+  const phone = (sub, bubbles) => `<div class="ph"><div class="pbar"><span class="cat" style="width:28px;height:28px;background-size:20px"></span><div><b>${h(x.agent)}</b><br><span>${h(sub)}</span></div></div>${bubbles}</div>`;
+  const b = (k, t) => `<div class="bub ${k}">${t}</div>`;
+  return `<div class="col wide" style="max-width:1200px"><div class="hd"><div class="tx"><h1>Sur les messageries</h1>
+    <p>Ce que voient les personnes qui n’ouvrent jamais felis.</p></div></div>
+    <div class="phones">
+      <div class="pcol"><h2>1. ${h(s.name)} arrive</h2><p>Elle écrit à ${h(x.agent)} sur ${h(s.app)} avec le code qu’on lui a envoyé.</p>
+        ${phone(s.app, b("out", "Bonjour") + b("in", `Bonjour ! Je ne vous connais pas encore. Si on vous a donné un code pour ${h(x.ws)}, envoyez-le-moi ici.`) + b("out code", s.code) + b("in", `C’est noté, ${h(s.name)}. Vous pouvez me parler ici quand vous voulez.`))}</div>
+      <div class="pcol"><h2>2. ${h(first(x.members[1]))} répond à une demande</h2><p>La même question arrive dans Aujourd’hui et sur la messagerie des admins.</p>
+        ${phone(S.ex === "famille" ? "Telegram" : "Slack", b("in", `${h(a.from)} me demande d’${a.ask.replace(/<\/?em>/g, "")}. Je l’envoie ?`) + b("out", "non, pas cette fois") + b("in", `Compris, je ne l’envoie pas. Je préviens ${h(a.from)}, et Teo verra que tu as répondu.`))}</div>
+      <div class="pcol"><h2>3. ${h(first(late))} crée un compte plus tard</h2><p>Elle retrouve sa fiche, son rôle et ses conversations.</p>
+        <div class="signup"><h3>Tu parlais déjà à un agent felis ?</h3>
+          <p class="t2 s">Écris « mon compte » à ${h(x.agent)} sur ta messagerie : il te donne un code à entrer ici.</p>
+          <div class="otp">${"5093".split("").map((d) => `<span>${d}</span>`).join("")}</div>
+          <div class="found">${av(late)}<div style="flex:1"><b>${h(late.name)}</b><div class="t3 s">${h(x.ws)} · ${h(x.roles[late.role].n)} · ${h(late.apps[0])}</div></div>${I.check}</div>
+          <span class="sp"></span><button class="btn btn-accent btn-lg">C’est moi, relier mon compte</button>
+          <button class="btn btn-ghost">Ce n’est pas moi</button></div></div>
+    </div></div>`;
+}
+
+/* ---------- rendu ---------- */
+const SCREENS = [["today", "Aujourd’hui"], ["files", "Fichiers"], ["people", "Personnes"], ["card", "Fiche"], ["rent", "Quittances"], ["members", "Membres"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
+function render() {
+  const set = ["members", "roles", "log"].includes(S.screen);
+  const body = { today: todayScreen, members: membersScreen, card: cardScreen, people: peopleScreen, files: filesScreen, rent: rentScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
+  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: profile(S.person).name, rent: "Quittances", files: "Bibliothèque", people: "Personnes", msg: "Messageries" }[S.screen];
+  document.getElementById("tabname").textContent = `${X().ws} › ${name}`;
+  document.getElementById("app").innerHTML = S.screen === "msg" ? `<main class="main">${body}</main>` : `${rail(set)}${set ? setSide() : appSide()}<main class="main">${body}</main>`;
+  document.getElementById("dialog").innerHTML = addDialog();
+  const seg = (id, items, cur, key) => { document.getElementById(id).innerHTML = items.map(([k, t]) => `<button aria-pressed="${k === cur}" data-${key}="${k}">${t}</button>`).join(""); };
+  seg("screens", SCREENS, S.screen, "go");
+  seg("examples", [["famille", "Famille"], ["entreprise", "Entreprise"]], S.ex, "ex");
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button,[data-todo]");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.todo !== undefined) { S.todo[+d.todo] = t.checked; return; }
+  if (d.go) { S.screen = d.go; S.open = null; }
+  else if (d.ex) { S.ex = d.ex; S.role = null; S.answered = {}; S.person = X().card.id; S.file = 0; S.q = ""; S.circle = "all"; }
+  else if (d.ans) { const [k, v] = d.ans.split(":"); S.answered[k] = v; }
+  else if (d.person) { S.person = d.person; S.screen = "card"; S.tab = "info"; }
+  else if (d.role) S.role = d.role;
+  else if (d.perm) { const [k, v] = d.perm.split(":"); S.perms[S.role][k] = v; }
+  else if (d.tab) S.tab = d.tab;
+  else if (d.file) { S.file = +d.file; }
+  else if (d.circle) S.circle = d.circle;
+  else if (d.confirm) S.confirmed[d.confirm] = true;
+  else if (d.gofile) { const i = X().files.findIndex((f) => f.name === d.gofile); if (i >= 0) { S.file = i; S.q = ""; S.screen = "files"; S.ftab = "sum"; } }
+  else if (d.ftab) S.ftab = d.ftab;
+  else if (d.filter) { S.filter = d.filter; S.open = null; }
+  else if (d.open) S.open = S.open === d.open ? null : d.open;
+  else if (d.add !== undefined) S.add = { step: 1, name: "" };
+  else if (d.step !== undefined) S.add = { step: 2, name: document.getElementById("nm").value.trim() };
+  else if (d.close !== undefined) S.add = null;
+  else return;
+  render();
+});
+document.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const nf = e.target.closest("[data-note]");
+  if (nf) { const v = nf.querySelector("input").value.trim(); if (v) (S.newNotes[nf.dataset.note] ??= []).push(v); render(); return; }
+  const f = e.target.closest("[data-reply]");
+  const v = f?.querySelector("input").value.trim();
+  if (!v) return;
+  S.texts[f.dataset.reply] = v;
+  S.answered[f.dataset.reply] = "t";
+  render();
+});
+document.addEventListener("input", (e) => {
+  if (e.target.id !== "fq") return;
+  S.q = e.target.value;
+  const pos = e.target.selectionStart;
+  render();
+  const el = document.getElementById("fq");
+  el.focus();
+  el.setSelectionRange(pos, pos);
+});
+document.addEventListener("change", (e) => { if (e.target.matches("[data-dec]")) S.dec = e.target.value; });
+render();
+</script>
+</body>
+</html>

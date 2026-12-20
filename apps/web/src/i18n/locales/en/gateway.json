@@ -1,0 +1,330 @@
+{
+  "title": "Gateway",
+  "subtitle": "Talk to your agents from your messaging apps. Every exchange also shows up in felis.",
+  "back": "Back",
+  "beta": "Beta",
+  "notify": {
+    "title": "Where your agents notify you",
+    "hint": "Reminders, goals that need you, what they come across on their own.",
+    "felisOnly": "felis only",
+    "ariaLabel": "Where to notify you"
+  },
+  "sections": {
+    "connections": "Connections",
+    "addConnection": "Add a connection",
+    "addConnectionHint": "As many as you like per app: one bot per agent, one server per team.",
+    "connectedCount_one": "{{count}} connected",
+    "connectedCount_many": "{{count}} connected",
+    "connectedCount_other": "{{count}} connected"
+  },
+  "status": {
+    "connected": "Connected",
+    "connecting": "Connecting…",
+    "disconnected": "Disconnected",
+    "error": "Down",
+    "beta_pending": "Waiting for Meta",
+    "downMember": "Down, {{name}} has been notified",
+    "linkedAs": "Linked: {{label}}",
+    "notLinked": "Not linked yet",
+    "conversations_one": "{{count}} conversation",
+    "conversations_many": "{{count}} conversations",
+    "conversations_other": "{{count}} conversations",
+    "reconnect": "Reconnect",
+    "linkAccount": "Link"
+  },
+  "memberWhatsAppAgent": {
+    "title": "An agent in your WhatsApp",
+    "hint": "WhatsApp is testing agents: create one in its settings and felis makes it answer. Just for you.",
+    "add": "Add"
+  },
+  "networks": {
+    "telegram": {
+      "name": "Telegram",
+      "hint": "A bot, in two minutes",
+      "caps": {
+        "cap1": "Voice messages, transcribed",
+        "cap2": "Photos and files, both ways",
+        "cap3": "Buttons under approval requests"
+      },
+      "need": {
+        "need1": "A Telegram account",
+        "need2": "Two minutes"
+      }
+    },
+    "discord": {
+      "name": "Discord",
+      "hint": "A bot on a server",
+      "caps": {
+        "cap1": "Direct messages and channels",
+        "cap2": "Threads: one thread, one conversation",
+        "cap3": "Buttons under approval requests"
+      },
+      "need": {
+        "need1": "A Discord server where you can add a bot",
+        "need2": "Five minutes"
+      }
+    },
+    "whatsapp": {
+      "name": "WhatsApp",
+      "hint": "A phone number",
+      "caps": {
+        "cap1": "Voice messages, transcribed",
+        "cap2": "Photos and files, both ways",
+        "cap3": "Approval requests: reply “yes” or “no”"
+      },
+      "need": {
+        "need1": "A number with WhatsApp, and its phone within reach",
+        "need2": "Ideally a separate number, not yours"
+      }
+    },
+    "imessage": {
+      "name": "iMessage",
+      "hint": "A Mac with the felis app",
+      "caps": {
+        "cap1": "Photos and files, both ways",
+        "cap2": "The Mac must stay on",
+        "cap3": "Approval requests: reply “yes” or “no”"
+      },
+      "need": {
+        "need1": "A Mac with the felis app, always on",
+        "need2": "Messages signed in to an Apple ID, ideally a separate one"
+      }
+    },
+    "matrix": {
+      "name": "Matrix",
+      "hint": "An account on your server",
+      "caps": {
+        "cap1": "End-to-end encrypted rooms",
+        "cap2": "Threads",
+        "cap3": "Buttons under approval requests"
+      },
+      "need": {
+        "need1": "A Matrix account for the agent",
+        "need2": "Your server’s address"
+      }
+    },
+    "slack": {
+      "name": "Slack",
+      "hint": "An app in a Slack workspace",
+      "caps": {
+        "cap1": "Direct messages and channels",
+        "cap2": "Threads: one thread, one conversation",
+        "cap3": "Buttons under approval requests"
+      },
+      "need": {
+        "need1": "Permission to add an app to your Slack workspace",
+        "need2": "No need for felis to be reachable from the internet"
+      }
+    }
+  },
+  "detail": {
+    "active": "Active",
+    "pauseTitle": "Pause",
+    "downTitle": "Connection interrupted",
+    "downHint": "Messages received in the meantime are lost. Reconnect the number to resume.",
+    "agentLabel": "Who answers",
+    "agentHint": "It can always ask another agent, as in felis.",
+    "principalSuffix": "(main agent)",
+    "groupsLabel": "In groups",
+    "groups": {
+      "mention": "When mentioned",
+      "all": "On every message",
+      "never": "Never"
+    },
+    "announceStartTitle": "Startup message",
+    "announceStartHint": "Send linked members a private message when the connection starts.",
+    "announceStopTitle": "Shutdown message",
+    "announceStopHint": "Send linked members a private message before the connection stops.",
+    "toolNoticesTitle": "Messages while using tools",
+    "toolNoticesHint": "Sends a short message when the agent starts using a tool, for example “Searching the web…”.",
+    "streamingTitle": "Write the reply live",
+    "streamingHint": "Telegram shows the reply as it is written instead of sending it all at once.",
+    "whoCanTalk": "Who can talk to it",
+    "linkMyAccount": "Link my account",
+    "notLinkedYet": "Not linked yet",
+    "unlink": "Unlink {{name}}",
+    "whoHint": "Everyone links their own account from felis. Strangers get no reply.",
+    "youSuffix": "(you)",
+    "whatsappAgentNoteTitle": "WhatsApp agent, in beta",
+    "whatsappAgentNote": "Only {{owner}} talks to it, in their WhatsApp. No groups, and WhatsApp does not encrypt this thread end to end: Meta can read it.",
+    "fromNetwork": "From {{network}}",
+    "yesTools": "All its tools, memory and computer",
+    "yesToolsHint": "The same permissions as in felis",
+    "yesArtifacts": "Artifacts",
+    "yesArtifactsHint": "It creates them and sends you the link to open them in felis",
+    "noInteractive": "Interactive interfaces",
+    "noInteractiveHint": "Forms and choices become text questions",
+    "noHandover": "Computer handover",
+    "noHandoverHint": "A link opens the agent’s computer in felis",
+    "noDesign": "Design canvas",
+    "noDesignHint": "The agent creates the design and sends you a link to felis",
+    "noVault": "Vault",
+    "noVaultHint": "Unlocking always happens in felis",
+    "commandsTitle": "Commands",
+    "cmdNew": "new conversation",
+    "cmdStop": "stops the answer",
+    "cmdAgent": "switch agent",
+    "cmdStatus": "what it is doing",
+    "accountLabel": "Account",
+    "tokenLabel": "Token",
+    "inVault": "In the vault",
+    "replace": "Replace",
+    "sinceLabel": "Since",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the connection for {{name}}?",
+    "save": "Save",
+    "saved": "Saved"
+  },
+  "wizard": {
+    "newTitle": "New connection",
+    "reconnectTitle": "Reconnect",
+    "youNeed": "You need",
+    "connectionLabel": "Connection",
+    "agentLabel": "Who will answer",
+    "back": "Back",
+    "cancel": "Cancel",
+    "continue": "Continue",
+    "sentCode": "I sent the code",
+    "connect": "Connect",
+    "done": "Done",
+    "reconnectDone": "All set",
+    "connectedDone": "{{network}} is connected. {{agent}} is already answering you there.",
+    "reconnectedDone": "{{name}} is reconnected.",
+    "whatsappAgentDone": "{{agent}} is in your WhatsApp. Message it and it will answer.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "vaultNote": "Stored in the vault as {{name}}. Never shown to an agent.",
+    "vaultNoteGeneric": "Stored in the vault. Never shown to an agent."
+  },
+  "steps": {
+    "telegram": {
+      "createTitle": "Create the bot",
+      "createBody": "In Telegram, open @BotFather, send /newbot and pick a name. It gives you a token.",
+      "openBotFather": "Open @BotFather",
+      "tokenTitle": "Paste the token",
+      "tokenLabel": "Bot token",
+      "tokenPlaceholder": "123456789:AA…"
+    },
+    "discord": {
+      "createTitle": "Create the application",
+      "createBody": "In the Discord developer portal, create an application, open Bot and turn on Message Content Intent.",
+      "openPortal": "Open the portal",
+      "tokenTitle": "Paste the token",
+      "tokenLabel": "Bot token",
+      "tokenPlaceholder": "MTE…",
+      "inviteTitle": "Invite it to your server",
+      "inviteBody": "The link asks only for the permissions it needs: read and send messages, create threads, attach files.",
+      "inviteButton": "Invite the bot"
+    },
+    "whatsapp": {
+      "methodTitle": "How",
+      "methodAria": "Method",
+      "methods": {
+        "phone": "With the number",
+        "agent": "WhatsApp agent · beta",
+        "qr": "QR code",
+        "cloud": "WhatsApp Business"
+      },
+      "phoneLabel": "Phone number",
+      "phoneHint": "The number the agent will use. No Meta account, no public address.",
+      "phoneWarn": "WhatsApp may block a number that replies automatically. Use a separate number.",
+      "qrIntro": "You scan a QR code with the phone, in the next step.",
+      "cloudIntro": "Official, through a Meta account. Requires felis to be reachable from the internet.",
+      "agentIntro": "WhatsApp is testing agents: the agent appears as a conversation in your WhatsApp, with its name and photo. Official, with no separate number and no risk of a block.",
+      "agentLimitSolo": "Only you talk to it, not in groups.",
+      "agentLimitE2ee": "This thread is not end-to-end encrypted: Meta can read it.",
+      "agentLimitMax": "Up to 5 agents per WhatsApp account.",
+      "agentCreateTitle": "Create the agent in WhatsApp",
+      "agentCopyPhoto": "Its photo",
+      "agentStep1": "In WhatsApp, Settings, then Agents.",
+      "agentStep2": "Create an agent: name it {{agent}} and set its photo.",
+      "agentStep3": "In its conversation, View API key, then copy it.",
+      "agentNotVisible": "Don’t see “Agents”? The beta hasn’t reached your account yet: pick another method.",
+      "agentKeyTitle": "Paste the key",
+      "agentKeyLabel": "Agent API key",
+      "agentKeyPlaceholder": "Paste the key copied from WhatsApp",
+      "codeStepTitle": "Enter this code in WhatsApp",
+      "codeStep1": "On this number’s phone, open WhatsApp: a notification offers to connect felis.",
+      "codeStep2": "Otherwise: Settings, Linked devices, Link a device, then Link with phone number.",
+      "codeStep3": "Type this code.",
+      "waitingWhatsApp": "Waiting for WhatsApp",
+      "valid3Min": "Valid for 3 min",
+      "qrStepTitle": "Scan the QR code",
+      "qrStep1": "On the phone, open WhatsApp.",
+      "qrStep2": "Settings, then Linked devices.",
+      "qrStep3": "Link a device, then point it at this code.",
+      "cloudStepTitle": "Connect the Business account",
+      "cloudPhoneIdLabel": "Phone number ID",
+      "cloudTokenLabel": "Access token",
+      "cloudAppSecretLabel": "App secret",
+      "cloudVerifyTokenLabel": "Webhook verify token",
+      "cloudWebhookLabel": "Address to give Meta",
+      "cloudWebhookHint": "The felis webhook address: {{url}}"
+    },
+    "imessage": {
+      "methodTitle": "How",
+      "methodAria": "Method",
+      "methods": {
+        "mac": "With your Mac",
+        "photon": "With Photon"
+      },
+      "photonTitle": "Connect your Photon project",
+      "photonIntro": "Hosted service: no Mac needed. The other person has to message the number provided by Photon first. Direct conversations only on the shared line.",
+      "photonProjectIdLabel": "Project ID",
+      "photonProjectSecretLabel": "Project secret",
+      "photonPortal": "Your project ID and project secret are on app.photon.codes.",
+      "photonOpen": "Open app.photon.codes",
+      "macTitle": "Choose the Mac",
+      "macEmpty": "No Mac is linked yet. Open the felis app on a Mac and link it to this instance.",
+      "macOnline": "Online",
+      "macOffline": "Offline",
+      "authTitle": "Allow felis on this Mac",
+      "messagesConnected": "Messages is signed in",
+      "fullDiskAccess": "Full Disk Access, to read messages",
+      "openSettings": "Open Settings",
+      "automationMessages": "Messages control, to reply",
+      "macNote": "The Mac app guides you as it does for the screen. Everything stays on this Mac."
+    },
+    "matrix": {
+      "accountTitle": "The agent’s account",
+      "serverLabel": "Server",
+      "userLabel": "Username",
+      "passwordLabel": "Password",
+      "e2eeTitle": "Encryption",
+      "e2eeLabel": "End-to-end encryption",
+      "e2eeHint": "felis keeps the agent’s keys; you verify its session once."
+    },
+    "slack": {
+      "createTitle": "Create the app",
+      "createBody": "felis prepares everything: create the app “from a manifest” and paste this.",
+      "copyManifest": "Copy the manifest",
+      "openSlack": "Open Slack",
+      "tokensTitle": "Paste the two tokens",
+      "botTokenLabel": "Bot token",
+      "appTokenLabel": "App token",
+      "commands": {
+        "new": "New conversation",
+        "stop": "Stop the current reply",
+        "agent": "Switch agent",
+        "status": "What the agent is doing",
+        "help": "Show available commands",
+        "limits": "View provider limits",
+        "sessions": "List sessions",
+        "resume": "Resume a session"
+      }
+    }
+  },
+  "pairing": {
+    "title": "Link your account to {{label}}",
+    "prompt": "Send this code to {{who}} in a private message, from your account:",
+    "waiting": "Waiting for the message",
+    "valid10Min": "Valid for 10 min",
+    "done": "All set. {{agent}} recognises you on {{network}}.",
+    "fallbackBot": "your bot",
+    "fallbackNumber": "this number"
+  },
+  "errors": {
+    "imessageDiskAccess": "felis can't read Messages on this Mac",
+    "imessageDiskAccessHint": "On the linked Mac, open System Settings › Privacy & Security › Full Disk Access, turn on felis, then restart the app. Messages received meanwhile will come through afterwards."
+  }
+}

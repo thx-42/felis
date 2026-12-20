@@ -14,6 +14,7 @@ import { artifactToolNames } from "../artifacts/artifact-tools.ts";
 import { boardToolNames, boardToolSpecs } from "../board/board-tools.ts";
 import { roomToolSpecs } from "../chat/room-tool-specs.ts";
 import { roomToolNames } from "../chat/room-tools.ts";
+import { fileInput, fileInputNoComputer } from "../gateway/files.ts";
 import {
   goalTeamToolNames,
   goalToolNames,
@@ -59,6 +60,7 @@ import {
 import { allComputerSpecs } from "./computer-specs.ts";
 import { isComputerTool } from "./computer-tools.ts";
 import { delegateSpecs } from "./delegate/spec.ts";
+import { withoutGatewayTools } from "./gateway-tools.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
@@ -173,6 +175,10 @@ export type ToolsOf = {
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
   inReview?: boolean | undefined; // hidden heartbeat / idle-review thread
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
+  /** The thread is a Gateway chat: no cards, handover, Mac or vault tools. */
+  gateway?: boolean | undefined;
+  /** A personal agent's private talk with its human: no library there. */
+  privateDm?: boolean | undefined;
 };
 
 /** The tools an agent gets: its computer's only when it has one. */
@@ -188,26 +194,44 @@ export function toolsFor({
   goal,
   inReview,
   manages,
+  gateway,
+  privateDm,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
+  const gatewayRun = gateway === true;
   const all: Record<string, ToolSpec> = {
-    ...toolsByLocale[locale],
-    ...(inReview ? {} : proposeIdleReviewByLocale[locale]),
+    ...withoutGatewayTools(toolsByLocale[locale], gatewayRun),
+    ...(inReview || gatewayRun ? {} : proposeIdleReviewByLocale[locale]),
     ...(header.nascent ? birthAskByLocale[locale] : {}),
     ...(withComputer ? allComputerSpecs(locale) : {}),
+    ...(gatewayRun
+      ? {
+          send_file: {
+            description: translate(
+              locale,
+              withComputer
+                ? "gateway:files.description"
+                : "gateway:files.descriptionNoComputer",
+            ),
+            inputSchema: withComputer ? fileInput : fileInputNoComputer,
+          },
+        }
+      : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
-    ...(withComputer ? handoverSpecs(locale) : {}),
-    ...(header.computer === true && mac ? macToolSpecs(locale) : {}),
+    ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
+    ...(header.computer === true && mac && !gatewayRun
+      ? macToolSpecs(locale)
+      : {}),
     ...(projects ? projectToolSpecs(locale) : {}),
-    ...(spawner ? proposeProjectSpecs(locale) : {}),
+    ...(spawner && !gatewayRun ? proposeProjectSpecs(locale) : {}),
     ...mcpSpecs(mcp, locale),
     ...(manages?.agents ? chiefSpecs(locale) : {}),
     ...(manages?.roles ? roleToolSpecs(locale) : {}),
     ...memoryToolSpecs(locale),
     ...webToolSpecs(locale),
-    ...secretToolSpecs(locale),
-    ...libraryToolSpecs(locale),
+    ...(gatewayRun ? {} : secretToolSpecs(locale)),
+    ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
     ...(inReview ? sessionToolSpecs[locale] : {}),
@@ -253,6 +277,7 @@ export function runsInLoop(name: string): boolean {
     ...projectToolNames,
   ];
   return (
+    name === "send_file" ||
     inLoop.includes(name) ||
     isComputerTool(name) ||
     isMacTool(name) ||

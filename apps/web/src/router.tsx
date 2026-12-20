@@ -54,14 +54,18 @@ import { onboardingRoutes } from "./onboarding/routes.tsx";
 import { panelRoute } from "./panel/route.tsx";
 import { projectsRoute } from "./projects/routes.tsx";
 import { meSearchSchema } from "./settings/settings-sections.ts";
-import { agentsListRoute, messagesRoute } from "./shell/list-routes.tsx";
+import {
+  agentsListRoute,
+  messagesRoute,
+  todayRoute,
+} from "./shell/list-routes.tsx";
 import { placeTransition } from "./shell/place-transition.ts";
 
 function AgentDetailRoute() {
   const { agentId } = useParams({ strict: false });
-  const { tab } = agentDetailRoute.useSearch();
+  const { tab, note } = agentDetailRoute.useSearch();
   if (agentId === undefined) return null;
-  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} />;
+  return <AgentEditPage agentId={agentId} tab={tab ?? "profile"} note={note} />;
 }
 
 function ThreadRoute() {
@@ -83,12 +87,13 @@ function AgentTalksRoute() {
 
 function LibraryRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { tab, note, skill, q } = libraryRoute.useSearch();
+  const { tab, note, agent, skill, q } = libraryRoute.useSearch();
   return workspaceId === undefined ? null : (
     <LibraryPage
       workspaceId={workspaceId}
       tab={tab ?? "notes"}
       note={note}
+      agent={agent}
       skill={skill}
       q={q}
     />
@@ -265,6 +270,7 @@ const routeTree = rootRoute.addChildren([
     codeRoute(appRoute),
     safeRoute,
     messagesRoute(appRoute),
+    todayRoute(appRoute),
     agentsListRoute(appRoute),
     agentDetailRoute,
     settingsRoute,

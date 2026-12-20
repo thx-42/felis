@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "{{name}} の操作",
+    "editAgent": "エージェントを編集",
     "dm": "ダイレクトメッセージ",
     "screen": "画面を表示",
     "profile": "プロフィールを表示",
@@ -114,6 +116,7 @@
     "pinsHint": "サイドバーにピン留め：",
     "pinned": "ピン留め済み",
     "hidden": "非表示",
+    "more": "その他",
     "code": "コード"
   },
   "board": {
@@ -358,6 +361,14 @@
       "day": "日"
     },
     "more": "他 {{count}} 件",
+    "automations": {
+      "toggle": "自動化",
+      "count_one": "自動化 {{count}} 件",
+      "count_many": "自動化 {{count}} 件",
+      "count_other": "自動化 {{count}} 件",
+      "detailTitle": "{{date}} の自動化",
+      "close": "閉じる"
+    },
     "kinds": {
       "event": "カレンダー",
       "routine": "ルーティン",
@@ -449,7 +460,10 @@
   },
   "notes": {
     "searchLabel": "全文検索",
-    "searchPlaceholder": "すべてのノートを検索…",
+    "scopes": "ノート",
+    "ownSpace": "マイスペース",
+    "agents": "エージェント",
+    "searchPlaceholder": "検索…",
     "searchEmpty": "一致するノートはありません。",
     "treeLabel": "ノートツリー",
     "new": "新しいノート",
@@ -462,9 +476,10 @@
     "emptyTitle": "ノートはまだありません",
     "emptyBody": "エージェントは学んだことをここに書き込みます。ノートを作成して始めることもできます。",
     "pick": "ツリーからノートを選択してください。",
-    "modifiedBy": "@{{name}} が {{date}} に変更",
+    "modifiedBy": "<author/> が {{date}} に変更",
     "modified": "{{date}} に変更",
     "edit": "編集",
+    "moreActions": "その他の操作：名前を変更、削除",
     "save": "保存",
     "rename": "名前を変更",
     "renamePath": "新しいパス",
@@ -475,6 +490,9 @@
     "noBacklinks": "バックリンクはまだありません。",
     "graph": "リンクグラフ",
     "graphLabel": "{{title}} とその隣接ノート",
+    "links_one": "{{count}} 件のリンク",
+    "links_many": "{{count}} 件のリンク",
+    "links_other": "{{count}} 件のリンク",
     "openNote": "{{title}} を開く",
     "createNote": "{{title}} を作成",
     "newName": "名前",
@@ -511,7 +529,8 @@
       "notes": "ノート",
       "memory": "メモリ",
       "skills": "スキル",
-      "sessions": "セッション"
+      "sessions": "セッション",
+      "vault": "保管庫"
     },
     "skills": {
       "listLabel": "スキル一覧",

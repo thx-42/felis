@@ -1,7 +1,7 @@
 import type { SensorConfig } from "@felis/shared";
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { workspace } from "./schema.ts";
+import { member, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -84,7 +84,9 @@ export const sensor = sqliteTable("sensor", {
 export const idleReviewState = sqliteTable(
   "idle_review_state",
   {
-    agentMemberId: text("agent_member_id").primaryKey(),
+    agentMemberId: text("agent_member_id")
+      .primaryKey()
+      .references(() => member.id, { onDelete: "cascade" }),
     workspaceId: text("workspace_id")
       .notNull()
       .references(() => workspace.id, { onDelete: "cascade" }),

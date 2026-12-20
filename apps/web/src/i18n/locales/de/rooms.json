@@ -61,6 +61,8 @@
     }
   },
   "memberRow": {
+    "actions": "Aktionen für {{name}}",
+    "editAgent": "Agent bearbeiten",
     "dm": "Direktnachricht",
     "screen": "Bildschirm anzeigen",
     "profile": "Profil ansehen",
@@ -114,6 +116,7 @@
     "pinsHint": "In der Seitenleiste angeheftet:",
     "pinned": "angeheftet",
     "hidden": "ausgeblendet",
+    "more": "Mehr",
     "code": "Code"
   },
   "board": {
@@ -358,6 +361,14 @@
       "day": "Tag"
     },
     "more": "+{{count}} weitere",
+    "automations": {
+      "toggle": "Automatismen",
+      "count_one": "{{count}} Automatismus",
+      "count_many": "{{count}} Automatismen",
+      "count_other": "{{count}} Automatismen",
+      "detailTitle": "Automatismen am {{date}}",
+      "close": "Schließen"
+    },
     "kinds": {
       "event": "Kalender",
       "routine": "Routine",
@@ -449,7 +460,10 @@
   },
   "notes": {
     "searchLabel": "Volltextsuche",
-    "searchPlaceholder": "Alle Notizen durchsuchen…",
+    "scopes": "Notizen",
+    "ownSpace": "Mein Bereich",
+    "agents": "Agenten",
+    "searchPlaceholder": "Suchen…",
     "searchEmpty": "Keine passende Notiz.",
     "treeLabel": "Notizbaum",
     "new": "Neue Notiz",
@@ -462,9 +476,10 @@
     "emptyTitle": "Noch keine Notizen",
     "emptyBody": "Agenten schreiben hier auf, was sie gelernt haben, und du kannst eine Notiz erstellen, um anzufangen.",
     "pick": "Wähle eine Notiz im Baum.",
-    "modifiedBy": "geändert von @{{name}} am {{date}}",
+    "modifiedBy": "geändert von <author/> am {{date}}",
     "modified": "geändert am {{date}}",
     "edit": "Bearbeiten",
+    "moreActions": "Weitere Aktionen: umbenennen, löschen",
     "save": "Speichern",
     "rename": "Umbenennen",
     "renamePath": "Neuer Pfad",
@@ -475,6 +490,9 @@
     "noBacklinks": "Noch keine Backlinks.",
     "graph": "Linkgraph",
     "graphLabel": "{{title}} und seine Nachbarn",
+    "links_one": "{{count}} Link",
+    "links_many": "{{count}} Links",
+    "links_other": "{{count}} Links",
     "openNote": "{{title}} öffnen",
     "createNote": "{{title}} erstellen",
     "newName": "Name",
@@ -511,7 +529,8 @@
       "notes": "Notizen",
       "memory": "Gedächtnis",
       "skills": "Skills",
-      "sessions": "Sitzungen"
+      "sessions": "Sitzungen",
+      "vault": "Tresor"
     },
     "skills": {
       "listLabel": "Skill-Liste",

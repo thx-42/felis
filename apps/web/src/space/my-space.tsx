@@ -4,7 +4,7 @@ import { ownSpaces } from "./own-spaces.ts";
 import { useSpace } from "./queries.ts";
 
 /** What is one's alone, outside every workspace. */
-export function MySpace() {
+export function MySpace({ withHeading = true }: { withHeading?: boolean }) {
   const { t } = useTranslation("rooms");
   const space = useSpace();
   if (space === undefined) return null;
@@ -14,6 +14,7 @@ export function MySpace() {
         workspaceId={space.id}
         title={t("spaces.mine")}
         only={ownSpaces}
+        withHeading={withHeading}
       />
     </div>
   );

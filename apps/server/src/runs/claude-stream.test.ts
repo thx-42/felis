@@ -59,6 +59,17 @@ test("streams the text, keeps the session and returns the usage", async () => {
       text("."),
       start,
       text("Fini."),
+      {
+        type: "assistant",
+        message: {
+          usage: {
+            input_tokens: 2,
+            cache_read_input_tokens: 10,
+            cache_creation_input_tokens: 3,
+            output_tokens: 1,
+          },
+        },
+      },
       limit({
         rateLimitType: "five_hour",
         utilization: 0.62,
@@ -71,7 +82,11 @@ test("streams the text, keeps the session and returns the usage", async () => {
   );
   expect(seen.text).toBe("Je regarde.\n\nFini.");
   expect(seen.session).toBe("s-1");
-  expect(usage).toEqual({ inputTokens: 12, outputTokens: 5 });
+  expect(usage).toEqual({
+    inputTokens: 12,
+    outputTokens: 5,
+    contextTokens: 16,
+  });
   expect(seen.limits).toHaveLength(1);
 });
 

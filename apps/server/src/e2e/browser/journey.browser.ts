@@ -3,6 +3,7 @@ import * as account from "./account.steps.ts";
 import * as additions from "./additions.steps.ts";
 import { usesAnAppWithAServer } from "./app-server.steps.ts";
 import * as artifacts from "./artifacts.steps.ts";
+import { busyToday } from "./busy-today.steps.ts";
 import * as chat from "./chat.steps.ts";
 import { codeSteps } from "./code.steps.ts";
 import { managesAComputer } from "./computers.steps.ts";
@@ -65,6 +66,16 @@ function mcpSteps(world: () => World): void {
     mcp.lendsAServerToTheAgent(world()));
   test("slice 4: accepts a server the agent proposes", () =>
     mcp.acceptsAProposedServer(world()));
+}
+
+/** Tranche 3: ChatGPT through Codex; tranche 29: what the providers were used for. */
+function subscriptionSteps(world: () => World): void {
+  test("slice 3, 1. ChatGPT connected with a code", () =>
+    subscriptions.connectsChatgpt(world()));
+  test("slice 3, 3-4. an agent answers through Codex", () =>
+    subscriptions.answersOnChatgpt(world()));
+  test("slice 29. the providers' usage, by model, agent and person", () =>
+    subscriptions.showsTheUsage(world()));
 }
 
 /** Tranche 6: memory the agents write, the library's notes. */
@@ -194,6 +205,8 @@ describe("slice 1 in a real browser", () => {
     chat.keepsThreadsApart(world));
   test("10 bis. Agents space and private threads", () =>
     chat.opensPrivateThreads(world));
+  test("a choice on Today answers the original conversation", () =>
+    chat.answersFromToday(world));
   test("10 ter. unread avatar in the rail", () =>
     chat.stacksUnreadAnswers(world));
   test("11. editing the agent", () => chat.editsTheAgent(world));
@@ -209,10 +222,7 @@ describe("slice 1 in a real browser", () => {
 
   additionSteps(() => world);
   mcpSteps(() => world);
-  test("slice 3, 1. ChatGPT connected with a code", () =>
-    subscriptions.connectsChatgpt(world));
-  test("slice 3, 3-4. an agent answers through Codex", () =>
-    subscriptions.answersOnChatgpt(world));
+  subscriptionSteps(() => world);
 
   settingsSteps(() => world);
   proactiveSteps(() => world);
@@ -221,6 +231,8 @@ describe("slice 1 in a real browser", () => {
   codeSteps(() => world);
   test("slice 24. a computer added, woken, renamed, deleted", () =>
     managesAComputer(world));
+  test("Today groups concurrent requests across conversations", () =>
+    busyToday(world));
   test("slice 23. an update found, waited for, then installed", () =>
     updates.updatesTheInstance(world));
   test("slice 23. a failed update, tried again on a phone", () =>

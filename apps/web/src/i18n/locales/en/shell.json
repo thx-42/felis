@@ -87,7 +87,11 @@
   "side": {
     "label": "Side panel",
     "sessions": "Sessions",
-    "agents": "Agents"
+    "agents": "Agents",
+    "showProfile": "Show agent profile",
+    "hideProfile": "Hide agent profile",
+    "showMembers": "Show room members",
+    "hideMembers": "Hide room members"
   },
   "dockerMissing": "Docker is missing or not running on this machine: the agents' computers and some projects will not work until it is started.",
   "desktopIntegration": {

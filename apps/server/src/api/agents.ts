@@ -19,6 +19,7 @@ import {
 import { removeAgent } from "../agents/remove-agent.ts";
 import { placesOf } from "../agents/work-places.ts";
 import { inChannel, readsThread } from "../chat/access.ts";
+import { lastPreview } from "../chat/preview.ts";
 import { listRoomCategories } from "../chat/room-categories.ts";
 import { isRoom } from "../chat/room-kind.ts";
 import { roomAnswerer, roomMemberIds } from "../chat/room-members.ts";
@@ -154,6 +155,7 @@ function roomRows(
         name: room.name,
         description: room.description,
         mainThreadId: main.id,
+        ...lastPreview(db, main.id),
         memberIds: room.restricted ? roomMemberIds(db, room.id) : null,
         ...roomPeople(db, room, reader),
         principalAgentMemberId: roomAnswerer(db, room),

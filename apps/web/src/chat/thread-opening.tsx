@@ -7,8 +7,8 @@ import {
   useEnterThread,
 } from "../app-views/branch-api.ts";
 import { ApiError, apiVoid } from "../lib/api.ts";
-import { useSummarize } from "../sessions/queries.ts";
 import { openFinder } from "../sessions/side-view.ts";
+import { useSummaryAction } from "../sessions/summary-action.ts";
 import type { SessionCommand } from "./mention-trigger.ts";
 
 export function TemporaryNote() {
@@ -32,11 +32,11 @@ export const noOpening = {
 /** `/sessions`, `/summary` and `/rename`, from this conversation. */
 function useSessionCommands(workspaceId: string, threadId: string) {
   const { t } = useTranslation("chat");
-  const summarize = useSummarize(workspaceId, threadId);
+  const summarize = useSummaryAction(workspaceId, threadId);
   const queryClient = useQueryClient();
   return async ({ name, arg }: SessionCommand) => {
     if (name === "summary") {
-      await summarize.mutateAsync();
+      await summarize.command();
       return;
     }
     if (name === "rename") {

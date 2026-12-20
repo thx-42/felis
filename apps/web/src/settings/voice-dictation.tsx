@@ -6,7 +6,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { ProvidersLink } from "../manage/settings-link.tsx";
 import type { VoiceSource } from "../voice/voice-api.ts";
-import { Section } from "./section.tsx";
+import { GroupHead } from "./kit.tsx";
 import type { VoiceModelsControl } from "./use-voice-models.ts";
 import {
   EngineRow,
@@ -104,7 +104,7 @@ function ShortcutRow() {
   const { t } = useTranslation("settings");
   const key = t("voice.dictate.shortcutKey");
   return (
-    <div className="flex flex-col gap-1 border-line border-t pt-3">
+    <div className="flex flex-col gap-1 rounded-lg border border-line bg-surface px-3.5 py-3">
       <div className="flex items-center gap-3 text-sm">
         <span className="flex-1">{t("voice.dictate.shortcut")}</span>
         <span className="kbd">{key}</span>
@@ -140,28 +140,35 @@ export function DictationCard({
 }) {
   const { t } = useTranslation("settings");
   return (
-    <Section title={t("voice.dictate.title")}>
-      <div className="card flex flex-col gap-2.5 px-[22px] py-5">
-        {control === undefined
-          ? null
-          : localDictationModelSchema.options.map((model) => (
-              <LocalRow
-                key={model}
-                model={model}
-                control={control}
-                engine={engine}
-                choose={choose}
-              />
-            ))}
-        {sources.map((source) => (
-          <ApiRow
-            key={source.providerId}
-            source={source}
-            engine={engine}
-            choose={choose}
-          />
-        ))}
-        {sources.length === 0 ? <AddProviderHint /> : null}
+    <section className="flex flex-col">
+      <GroupHead title={t("voice.dictate.title")} />
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col overflow-hidden rounded-lg border border-line bg-surface">
+          {control === undefined
+            ? null
+            : localDictationModelSchema.options.map((model) => (
+                <LocalRow
+                  key={model}
+                  model={model}
+                  control={control}
+                  engine={engine}
+                  choose={choose}
+                />
+              ))}
+          {sources.map((source) => (
+            <ApiRow
+              key={source.providerId}
+              source={source}
+              engine={engine}
+              choose={choose}
+            />
+          ))}
+          {sources.length === 0 ? (
+            <div className="border-line border-t px-3.5 py-3 first:border-t-0">
+              <AddProviderHint />
+            </div>
+          ) : null}
+        </div>
         {control?.error ? (
           <p role="alert" className="text-danger text-sm">
             {control.error}
@@ -169,6 +176,6 @@ export function DictationCard({
         ) : null}
         {control === undefined ? null : <ShortcutRow />}
       </div>
-    </Section>
+    </section>
   );
 }

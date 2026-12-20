@@ -156,7 +156,7 @@ export async function runCodex(
   if (!pool) {
     throw new AppError("NO_CODEX", "runs:errors.noCodex");
   }
-  const { file, source, mcp } = await startRun(deps, job);
+  const { file, source, mcp } = await startRun(deps, job, signal);
   const link = await pool.acquire(source.id, signal);
   try {
     const opened = await openThread(deps, job, link, {

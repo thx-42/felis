@@ -14,6 +14,7 @@
     "roles": "ロール",
     "providers": "プロバイダー",
     "computers": "コンピューター",
+    "gateway": "ゲートウェイ",
     "mcp": "ツール（MCP）",
     "sensors": "センサー",
     "resources": "リソース"
@@ -23,7 +24,8 @@
     "locale": "エージェントの言語",
     "timezone": "タイムゾーン",
     "nameless": "ワークスペースには名前が必要です。",
-    "noPhoto": "写真か、ほかのアイコンを選んでください。"
+    "noPhoto": "写真か、ほかのアイコンを選んでください。",
+    "identity": "ワークスペース"
   },
   "members": {
     "search": "名前またはロールを検索",

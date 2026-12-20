@@ -7,29 +7,19 @@ import {
   readThemeChoice,
   type ThemeChoice,
 } from "../theme/theme.ts";
-import { Section } from "./section.tsx";
+import { GroupHead } from "./kit.tsx";
 
 const themes: readonly ThemeChoice[] = ["system", "light", "dark"];
-
-function LanguagePicker() {
-  const { t } = useTranslation("settings");
-  return (
-    <div className="card flex min-h-14 items-center gap-3 p-1.5 pl-4">
-      <h3 className="flex-1 font-medium">{t("appearance.language")}</h3>
-      <LanguageSwitch />
-    </div>
-  );
-}
 
 /** A miniature of the screen in a theme: the tokens are read inside its own data-theme. */
 function Mini({ theme }: { theme: "light" | "dark" }) {
   return (
     <span
       data-theme={theme}
-      className="flex h-full flex-1 gap-2 bg-bg p-2.5"
+      className="flex h-full min-w-0 flex-1 gap-2 bg-bg p-2"
       aria-hidden="true"
     >
-      <span className="h-full w-5 rounded-xs bg-raised" />
+      <span className="h-full w-[28%] min-w-3 rounded-xs bg-raised" />
       <span className="flex flex-1 flex-col gap-1.5">
         <span className="h-2 w-3/5 rounded-[4px] bg-ink opacity-80" />
         <span className="h-2 w-2/5 rounded-[4px] bg-ink opacity-35" />
@@ -54,13 +44,16 @@ function ThemeTile({
       type="button"
       aria-pressed={selected}
       onClick={onChoose}
-      className="flex flex-col gap-2 text-ink"
+      className={cn(
+        "flex flex-col gap-2 rounded-md border p-2 text-left font-medium",
+        selected
+          ? "border-accent bg-accent-soft text-ink"
+          : "border-line-2 bg-surface text-ink-2 hover:bg-hover",
+      )}
     >
       <span
-        className={cn(
-          "flex h-24 w-full overflow-hidden rounded-md border-2",
-          selected ? "border-accent" : "border-line-2",
-        )}
+        className="flex h-[62px] overflow-hidden rounded-sm border border-line"
+        aria-hidden="true"
       >
         {option === "system" ? (
           <>
@@ -71,7 +64,7 @@ function ThemeTile({
           <Mini theme={option} />
         )}
       </span>
-      <span className={cn("text-center font-medium", !selected && "t2")}>
+      <span className="px-0.5 text-[13px]">
         {t(`appearance.theme.${option}`)}
       </span>
     </button>
@@ -90,10 +83,13 @@ export function AppearanceSection() {
   }
 
   return (
-    <div className="flex flex-col gap-7">
-      <h2 className="h1 px-1">{t("sections.preferences")}</h2>
-      <Section title={t("appearance.title")}>
-        <div className="grid grid-cols-3 gap-3.5">
+    <section className="flex flex-col">
+      <GroupHead title={t("appearance.title")} />
+      <div className="card card-pad flex flex-col gap-5">
+        <fieldset
+          className="m-0 grid grid-cols-1 gap-2.5 border-0 p-0 sm:grid-cols-3"
+          aria-label={t("appearance.themeLabel")}
+        >
           {themes.map((option) => (
             <ThemeTile
               key={option}
@@ -102,9 +98,12 @@ export function AppearanceSection() {
               onChoose={() => choose(option)}
             />
           ))}
+        </fieldset>
+        <div className="field">
+          <span className="label">{t("appearance.language")}</span>
+          <LanguageSwitch className="w-full" />
         </div>
-        <LanguagePicker />
-      </Section>
-    </div>
+      </div>
+    </section>
   );
 }

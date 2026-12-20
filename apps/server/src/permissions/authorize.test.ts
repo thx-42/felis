@@ -25,6 +25,24 @@ test("keeps the computer closed to an agent without one", () => {
   );
 });
 
+test("sending a file follows computer permissions and is blocked during planning", () => {
+  expect(authorize({ ...self, action: "computer.send" })).toBe("deny");
+  expect(authorize({ ...self, action: "computer.send", powers: asking })).toBe(
+    "ask",
+  );
+  expect(
+    authorize({
+      ...self,
+      action: "computer.send",
+      powers: full,
+      planning: true,
+    }),
+  ).toBe("deny");
+  expect(authorize({ ...self, action: "computer.send", powers: full })).toBe(
+    "allow",
+  );
+});
+
 test("opens the computer in full access, and asks when set to", () => {
   expect(authorize({ ...self, action: "computer.exec", powers: full })).toBe(
     "allow",

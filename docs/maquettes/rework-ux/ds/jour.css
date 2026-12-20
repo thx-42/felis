@@ -1,0 +1,35 @@
+.day{flex:1;overflow:auto;padding:clamp(20px,4vw,60px) 5%}
+.day article{max-width:740px;margin:auto}
+.day h1{font-size:30px;font-weight:600;letter-spacing:-.04em}
+.day .intro{color:#aaaab4;margin:6px 0 28px;font-size:16px}
+.day nav{display:flex;gap:24px;border-bottom:1px solid #27272c}
+.day nav a{padding:12px 0;color:#9797a2;font-weight:500}
+.day article:not(:has(#past:target)) a[href="#now"],.day article:has(#past:target) a[href="#past"]{color:white;border-bottom:2px solid}
+#past:not(:target),#past:target + section{display:none}
+#past p{margin:12px 0}
+.day h2{margin:28px 0 6px;color:#ababba;font-size:13px;font-weight:500}
+.day h2 span{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fbbf24;margin-right:8px}
+.person{display:flex;gap:12px;align-items:flex-start;color:#9999a4;font-size:13px;padding:11px 0}
+.person img{width:34px;background:#24242a;border-radius:11px}
+.person b,.person p{font-size:14px;color:#ededf0}
+.person p{margin-top:3px;line-height:1.45;color:#c5c5ce}
+.person time{margin-left:auto;font-size:12px}
+.question{margin-left:46px;background:#161619;border:1px solid #303036;border-radius:14px;padding:8px}
+.question strong{display:block;padding:10px;font-weight:550}
+.question button,.question input{background:none;color:inherit;border:0;text-align:left;padding:0 10px;height:44px;font:inherit;width:100%;border-radius:8px}
+.question button:hover{background:#242429}
+.question small{color:#aaaab3;margin-left:10px;font-size:13px}
+.question form{display:flex;border-top:1px solid #2b2b30}
+.question form button{width:44px;text-align:center}
+@media(max-width:760px){.app .rail,.app .side,.app .top{display:none}.question{margin:0}.day h1{font-size:25px}}
+.day{padding-block:clamp(16px,3vh,28px)}
+.day .intro{margin-bottom:14px}
+.day h2{margin-top:20px}
+.day .person{padding-block:9px}
+.day .pixel img{filter:hue-rotate(235deg)}
+.day .back{display:none}
+@media(max-width:760px){
+.day .back{display:flex;align-items:center;gap:4px;height:44px;color:#b1b1bd}
+.day{padding-top:0}
+.day h2{margin-top:16px}
+}

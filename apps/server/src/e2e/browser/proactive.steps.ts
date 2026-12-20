@@ -181,10 +181,17 @@ export async function organizesTheAgents(world: World): Promise<void> {
   await page.getByRole("link", { name: "Entre agents", exact: true }).click();
   await sees(page, /Aucun échange entre agents/);
   await page.getByRole("link", { name: "Agenda", exact: true }).click();
+  await page.getByRole("switch", { name: "Automatismes" }).waitFor();
+  const automations = page
+    .getByRole("button", { name: /automatismes?$/ })
+    .first();
+  await automations.click();
   await page
     .getByTitle(/Surveillance du disque/)
     .first()
     .waitFor();
+  await page.keyboard.press("Escape");
+  await automations.waitFor();
   await shot(page, "54-agenda");
   await writesAnEvent(world);
 }
@@ -219,13 +226,15 @@ async function writesAnEvent(world: World): Promise<void> {
 export async function addsASensor(world: World): Promise<void> {
   const { page } = world;
   await openWorkspaceSettings(world, "Capteurs");
-  const kind = page.getByRole("button", { name: /^Type/ }).first();
+  // Each kind has its tile; the webhook's opens the form on that kind.
+  await page
+    .getByRole("button", { name: /^Webhook/ })
+    .first()
+    .click();
   await page
     .getByLabel("Nom", { exact: true })
     .first()
     .fill("Formulaire du site");
-  await kind.click();
-  await page.getByRole("menuitemradio", { name: /webhook/i }).click();
   await button(page, "Ajouter").first().click();
   await sees(page, "À copier maintenant : le secret ne sera plus affiché.");
   await sees(page, "Formulaire du site");

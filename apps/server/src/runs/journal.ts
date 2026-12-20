@@ -1,8 +1,14 @@
 import { type WorkspaceEvent, workspaceEventSchema } from "@felis/shared";
 import { and, asc, desc, eq, gt, inArray, max } from "drizzle-orm";
+import type { Logger } from "pino";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { event } from "../db/schema.ts";
+import {
+  emitProgress,
+  type OnRunProgress,
+  type RunProgressJob,
+} from "./progress.ts";
 
 type Payload<T> = Extract<WorkspaceEvent, { type: T }>["payload"];
 
@@ -70,13 +76,19 @@ export function runText(db: Database, runId: string): string {
 
 /** What a running agent is doing: the tool it uses, or null when thinking. */
 export function reportActivity(
-  deps: { db: Database; notify: (workspaceId: string) => void },
-  job: { runId: string; threadId: string; workspaceId: string },
+  deps: {
+    db: Database;
+    notify: (workspaceId: string) => void;
+    onProgress?: OnRunProgress | undefined;
+    logger?: Logger | undefined;
+  },
+  job: RunProgressJob,
   tool: string | null,
 ): void {
   const { runId, threadId, workspaceId } = job;
   appendEvent(deps.db, workspaceId, "run.activity", { runId, threadId, tool });
   deps.notify(workspaceId);
+  emitProgress(deps, job, { type: "run.activity", tool });
 }
 
 const activityPayload = z.object({ tool: z.string().nullable() });

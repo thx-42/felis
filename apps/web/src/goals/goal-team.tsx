@@ -71,10 +71,13 @@ export function GoalTeam({
   goal,
   members,
   groups,
+  showTitle = true,
 }: {
   goal: GoalDetail;
   members: readonly SidebarMember[];
   groups: readonly OrgGroup[];
+  /** The ended goal's page already names its column. */
+  showTitle?: boolean;
 }) {
   const { t } = useTranslation("goals");
   const root = rootPart(goal);
@@ -84,7 +87,7 @@ export function GoalTeam({
   const state = partState(root);
   return (
     <div className="flex flex-col gap-3.5">
-      <h2 className="h2">{group?.name ?? t("team")}</h2>
+      {showTitle ? <h2 className="h2">{group?.name ?? t("team")}</h2> : null}
       <div className="flex flex-col gap-1.5">
         <span className="flex items-center gap-2 text-sm font-semibold">
           <MemberAvatar member={chief} size={22} />

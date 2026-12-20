@@ -180,6 +180,7 @@
     "requestTokens": "in {{input}} (Cache {{cache}}) / out {{output}}",
     "context": "ctx {{tokens}} ({{percent}})",
     "prefixHash": "Präfix {{hash}}",
-    "contextInSystem": "Teilblock in SYSTEM enthalten, nicht doppelt gesendet"
+    "contextInSystem": "Teilblock in SYSTEM enthalten, nicht doppelt gesendet",
+    "contextInMessages": "Teilblock in <felis-context> enthalten, einmal gezählt"
   }
 }

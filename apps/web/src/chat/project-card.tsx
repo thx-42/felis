@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { fieldClass } from "../app-views/form-dialog.tsx";
 import { api } from "../lib/api.ts";
 import { Choice } from "../projects/form-parts.tsx";
+import { useMachineNames } from "../projects/machine-name.ts";
 import {
   idleChoices,
   localMachineId,
@@ -77,13 +78,14 @@ function MachineSelect({
   onChange: (id: string) => void;
 }) {
   const { t } = useTranslation("projects");
+  const names = useMachineNames();
   return (
     <Select
       label={t("form.machine")}
       value={value}
       options={choices.map((machine) => ({
         id: machine.id,
-        label: machine.kind === "local" ? t("machine.local") : machine.name,
+        label: names.line(machine),
         disabled: !machine.online,
       }))}
       onChange={onChange}

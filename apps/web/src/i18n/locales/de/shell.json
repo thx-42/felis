@@ -87,7 +87,11 @@
   "side": {
     "label": "Seitenleiste",
     "sessions": "Sitzungen",
-    "agents": "Agenten"
+    "agents": "Agenten",
+    "showProfile": "Agentenprofil anzeigen",
+    "hideProfile": "Agentenprofil ausblenden",
+    "showMembers": "Raummitglieder anzeigen",
+    "hideMembers": "Raummitglieder ausblenden"
   },
   "dockerMissing": "Docker fehlt oder läuft nicht auf diesem Rechner: Die Computer der Agenten und einige Projekte funktionieren erst, wenn es gestartet ist.",
   "desktopIntegration": {

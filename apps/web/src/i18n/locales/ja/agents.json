@@ -85,6 +85,12 @@
     "instructions": {
       "label": "指示"
     },
+    "memory": {
+      "label": "メモリ"
+    },
+    "library": {
+      "label": "ライブラリ"
+    },
     "appearance": {
       "label": "外観"
     },

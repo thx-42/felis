@@ -4,11 +4,12 @@ import { Trans, useTranslation } from "react-i18next";
 import { renderSVG } from "uqr";
 import { authClient } from "../auth/client.ts";
 import { PasswordInput } from "../auth/password-fields.tsx";
+import { cn } from "../lib/cn.ts";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { errorText } from "./errors.ts";
+import { Badge, CardFoot, CardTop, SetCard } from "./kit.tsx";
 import { authError, securityStateKey } from "./password-security.tsx";
-import { Section } from "./section.tsx";
 
 export type Enrollment = { totpURI: string; backupCodes: string[] };
 
@@ -165,18 +166,19 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
   };
 
   return (
-    <Section
-      title={t("twoFactor.title")}
-      action={
-        enabled ? (
-          <span className="chip accent">
-            <i className="dot size-1.5" />
-            {t("twoFactor.enabled")}
-          </span>
-        ) : null
-      }
+    <SetCard
+      tint={enabled ? "var(--ok)" : undefined}
+      className="sm:col-span-2 xl:col-span-2"
     >
-      <div className="card card-pad flex flex-col gap-3">
+      <CardTop
+        face={
+          <Badge color={enabled ? "var(--ok)" : "var(--ink-3)"} size={40}>
+            2FA
+          </Badge>
+        }
+        title={t("twoFactor.title")}
+      />
+      <div className="relative flex flex-col gap-3">
         {enabled ? (
           <PasswordGate
             action="disable"
@@ -195,6 +197,10 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
           <Enroll enrollment={enrollment} onDone={refresh} />
         )}
       </div>
-    </Section>
+      <CardFoot>
+        <i className={cn("dot", !enabled && "off")} />
+        <span>{t(enabled ? "twoFactor.enabled" : "twoFactor.disabled")}</span>
+      </CardFoot>
+    </SetCard>
   );
 }

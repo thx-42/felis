@@ -10,6 +10,10 @@ import { ApiError } from "../lib/api.ts";
 import { Button } from "../ui/button.tsx";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { AgentIdentity } from "./agent-identity.tsx";
+import {
+  PersonalLibraryPanel,
+  PersonalMemoryPanel,
+} from "./agent-personal-panels.tsx";
 import { TabPanel } from "./agent-tab-panels.tsx";
 import { type AgentTab, AgentTabStrip } from "./agent-tabs.tsx";
 import { type AgentForm, buildUpdateInput } from "./form.ts";
@@ -123,12 +127,52 @@ function AgentBanner({ agentId, hue }: { agentId: string; hue: number }) {
   );
 }
 
+function AgentContent({
+  detail,
+  form,
+  update,
+  tab,
+  note,
+}: {
+  detail: AgentDetail;
+  form: AgentForm;
+  update: (patch: Partial<AgentForm>) => void;
+  tab: AgentTab;
+  note: string | undefined;
+}) {
+  if (tab === "memory" && detail.personal !== undefined) {
+    return <PersonalMemoryPanel key={detail.id} detail={detail} />;
+  }
+  if (tab === "library" && detail.personal !== undefined) {
+    return (
+      <PersonalLibraryPanel key={detail.id} agentId={detail.id} note={note} />
+    );
+  }
+  if (tab === "appearance") {
+    return (
+      <CatStudio
+        seed={detail.file.header.handle}
+        kind="agent"
+        appearance={form.appearance}
+        onChange={(appearance) => update({ appearance })}
+      />
+    );
+  }
+  return (
+    <div className="max-w-3xl">
+      <TabPanel tab={tab} detail={detail} form={form} update={update} />
+    </div>
+  );
+}
+
 function AgentEditForm({
   detail,
   tab,
+  note,
 }: {
   detail: AgentDetail;
   tab: AgentTab;
+  note: string | undefined;
 }) {
   const [form, setForm] = useState<AgentForm>(() => initialForm(detail));
   const [error, setError] = useState<string>();
@@ -157,6 +201,10 @@ function AgentEditForm({
     }
   }
 
+  const shownTab =
+    (tab === "memory" || tab === "library") && detail.personal === undefined
+      ? "profile"
+      : tab;
   return (
     <section className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-7 p-4 lg:p-8">
       <div className="flex flex-col">
@@ -169,19 +217,14 @@ function AgentEditForm({
           />
         </div>
       </div>
-      <AgentTabStrip agentId={detail.id} tab={tab} />
-      {tab === "appearance" ? (
-        <CatStudio
-          seed={detail.file.header.handle}
-          kind="agent"
-          appearance={form.appearance}
-          onChange={(appearance) => update({ appearance })}
-        />
-      ) : (
-        <div className="max-w-3xl">
-          <TabPanel tab={tab} detail={detail} form={form} update={update} />
-        </div>
-      )}
+      <AgentTabStrip agentId={detail.id} tab={shownTab} />
+      <AgentContent
+        detail={detail}
+        form={form}
+        update={update}
+        tab={shownTab}
+        note={note}
+      />
       <UnsavedBar
         dirty={dirty}
         saving={mutation.isPending}
@@ -201,9 +244,11 @@ function AgentEditForm({
 export function AgentEditPage({
   agentId,
   tab,
+  note,
 }: {
   agentId: string;
   tab: AgentTab;
+  note?: string | undefined;
 }) {
   const query = useAgent(agentId);
   const { t } = useTranslation(["agents", "common"]);
@@ -217,5 +262,5 @@ export function AgentEditPage({
       </p>
     );
   }
-  return <AgentEditForm detail={query.data} tab={tab} />;
+  return <AgentEditForm detail={query.data} tab={tab} note={note} />;
 }

@@ -3,7 +3,14 @@ import { and, asc, eq, isNull } from "drizzle-orm";
 import { retired } from "../agents/retired.ts";
 import { requireMember } from "../api/session.ts";
 import type { Database } from "../db/database.ts";
-import { channel, member, message, thread } from "../db/schema.ts";
+import {
+  channel,
+  gatewayChat,
+  gatewayConnection,
+  member,
+  message,
+  thread,
+} from "../db/schema.ts";
 import { readsThread } from "./access.ts";
 
 const excerptMax = 140;
@@ -40,6 +47,25 @@ function candidates(db: Database, workspaceId: string, channelId?: string) {
       )
       .all()
   );
+}
+
+export function sessionOriginOf(
+  db: Database,
+  threadId: string,
+): NonNullable<Session["origin"]> | null {
+  const row = db
+    .select({
+      network: gatewayConnection.network,
+      connectionName: gatewayConnection.name,
+    })
+    .from(gatewayChat)
+    .innerJoin(
+      gatewayConnection,
+      eq(gatewayConnection.id, gatewayChat.connectionId),
+    )
+    .where(eq(gatewayChat.threadId, threadId))
+    .get();
+  return row ?? null;
 }
 
 function agentOf(db: Database, memberId: string | null): string | null {
@@ -101,6 +127,7 @@ function described(
     agentId: dm ? agentOf(db, place.channel.principalAgentMemberId) : null,
     title,
     isMain: place.thread.isMain,
+    origin: sessionOriginOf(db, place.thread.id),
     summary,
     excerpt: found ? around(found, query) : excerpt(last?.body ?? ""),
     lastAt: (last?.at ?? place.thread.createdAt).toISOString(),

@@ -14,6 +14,7 @@
     "roles": "Rôles",
     "providers": "Fournisseurs",
     "computers": "Ordinateurs",
+    "gateway": "Gateway",
     "mcp": "Outils (MCP)",
     "sensors": "Capteurs",
     "resources": "Ressources"
@@ -23,7 +24,8 @@
     "locale": "Langue des agents",
     "timezone": "Fuseau horaire",
     "nameless": "Le workspace a besoin d’un nom.",
-    "noPhoto": "Choisis une photo, ou une autre icône."
+    "noPhoto": "Choisis une photo, ou une autre icône.",
+    "identity": "Espace de travail"
   },
   "members": {
     "search": "Chercher un nom ou un rôle",

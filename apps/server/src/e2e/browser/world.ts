@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -68,6 +68,16 @@ async function buildWeb(outDir: string): Promise<void> {
   );
 }
 
+/** Model prices as models.dev gives them: a fresh cache, so the server never downloads them. */
+async function seedModelPrices(dataDir: string): Promise<void> {
+  await mkdir(dataDir, { recursive: true });
+  const prices = {
+    openai: { models: { "gpt-6.2-sol": { cost: { input: 2, output: 8 } } } },
+    demo: { models: { demo: { cost: { input: 1, output: 4 } } } },
+  };
+  await writeFile(join(dataDir, "models-dev.json"), JSON.stringify(prices));
+}
+
 export async function createWorld(): Promise<World> {
   const base = await mkdtemp(join(tmpdir(), "felis-browser-"));
   const dataDir = join(base, "data");
@@ -77,7 +87,7 @@ export async function createWorld(): Promise<World> {
     // ChatGPT is played by the fake app-server: no account is used.
     FELIS_CODEX_COMMAND: JSON.stringify([process.execPath, fakeCodex]),
   };
-  await buildWeb(webDir);
+  await Promise.all([buildWeb(webDir), seedModelPrices(dataDir)]);
   const mcpRegistry = await startFakeRegistry();
   const fake = await createFakeProvider();
   env.FELIS_MCP_REGISTRY_URL = mcpRegistry.url;

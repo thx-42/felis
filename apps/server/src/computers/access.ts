@@ -8,7 +8,7 @@ export type ComputerAccess = {
   ): Promise<SpawnerResult<"exec">>;
   readFile(
     agentId: string,
-    input: { path: string; maxBytes: number },
+    input: { path: string; maxBytes: number; encoding?: "base64" },
   ): Promise<SpawnerResult<"file.read">>;
   writeFile(
     agentId: string,

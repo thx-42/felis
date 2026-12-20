@@ -7,9 +7,8 @@ import { ConnectedServers } from "./connected-servers.tsx";
 /** What the authorization page's return said. */
 function Outcome() {
   const { t } = useTranslation("mcp");
-  const { result, server = "" } = useSearch({
-    from: "/app/w/$workspaceId/settings",
-  });
+  // In a workspace's settings or in one's own: both know these two.
+  const { result, server = "" } = useSearch({ strict: false });
   if (!result) return null;
   return (
     <p
@@ -27,7 +26,7 @@ function Outcome() {
 /** "MCP": the workspace's servers and who may use them. */
 export function McpPage({ workspaceId }: { workspaceId: string }) {
   return (
-    <div className="flex max-w-[760px] flex-col gap-7">
+    <div className="flex flex-col gap-7">
       <Outcome />
       <ConnectedServers workspaceId={workspaceId} />
       <AddServer workspaceId={workspaceId} />

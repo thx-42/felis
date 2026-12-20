@@ -6,6 +6,9 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { member, memory } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { platformOfThread, recalledIn } from "./memory-platform.ts";
+
+export { recalledIn };
 
 export type MemoryRow = typeof memory.$inferSelect;
 
@@ -19,15 +22,6 @@ export function closedRoomOf(
 ): string | undefined {
   const room = threadId ? threadPlace(db, threadId)?.channel : undefined;
   return room && isClosed(room) ? room.id : undefined;
-}
-
-/** Whether a memory may be recalled in this conversation. */
-export function recalledIn(
-  db: Database,
-  threadId: string | undefined,
-): (row: MemoryRow) => boolean {
-  const here = threadId ? threadPlace(db, threadId)?.channel.id : undefined;
-  return (row) => row.roomId === null || row.roomId === here;
 }
 
 /** One scope: an agent's own memory, or the shared one (null). */
@@ -176,6 +170,10 @@ export function addMemory(
     sourceThreadId: input.sourceThreadId ?? null,
     roomId: input.roomId ?? null,
     sourceMessageId: input.sourceMessageId ?? null,
+    platform: input.sourceThreadId
+      ? platformOfThread(db, input.sourceThreadId)
+      : null,
+    platformOnly: data.platformOnly ?? false,
     createdAt: now,
     updatedAt: now,
   };
@@ -190,9 +188,13 @@ export function updateMemory(
   data: SaveMemory,
   now = new Date(),
 ): MemoryRow {
-  memoryIn(db, workspaceId, id);
+  const existing = memoryIn(db, workspaceId, id);
   db.update(memory)
-    .set({ ...checked(db, workspaceId, data), updatedAt: now })
+    .set({
+      ...checked(db, workspaceId, data),
+      platformOnly: data.platformOnly ?? existing.platformOnly,
+      updatedAt: now,
+    })
     .where(eq(memory.id, id))
     .run();
   return memoryIn(db, workspaceId, id);

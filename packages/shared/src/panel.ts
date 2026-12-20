@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { choicesCardSchema } from "./card.ts";
 import { providerPresetSchema } from "./provider.ts";
+import { sidebarMemberSchema } from "./sidebar.ts";
 import { toolCallSchema } from "./tool.ts";
 
 /** What the Mac's menu-bar panel shows, across every workspace of the reader. */
@@ -31,6 +33,7 @@ export const panelNeedSchema = z.discriminatedUnion("kind", [
     kind: z.literal("question"),
     at: z.iso.datetime(),
     question: z.string(),
+    card: choicesCardSchema.optional(),
   }),
 ]);
 
@@ -97,3 +100,28 @@ export const accountLimitsSchema = z.object({
 
 export type LimitWindow = z.infer<typeof limitWindowSchema>;
 export type AccountLimit = z.infer<typeof accountLimitSchema>;
+
+export const activityActionSchema = z.enum([
+  "write_note",
+  "create_artifact",
+  "finish_goal",
+  "write_file",
+  "edit_file",
+  "bash",
+  "read_file",
+]);
+
+export const activitySchema = z.array(
+  z.object({
+    id: z.string(),
+    threadId: z.string(),
+    workspaceId: z.string(),
+    title: z.string(),
+    author: sidebarMemberSchema,
+    excerpt: z.string(),
+    actions: z.array(activityActionSchema).optional(),
+    runId: z.string().nullable(),
+    direct: z.boolean(),
+    at: z.iso.datetime(),
+  }),
+);

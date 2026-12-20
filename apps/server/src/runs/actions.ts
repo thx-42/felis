@@ -5,6 +5,7 @@ import {
 } from "@felis/shared";
 import { seatFileFor } from "../agents/personal-guard.ts";
 import { AppError } from "../errors.ts";
+import { fileAction, fileSummary, sendComputerFile } from "../gateway/files.ts";
 import { gateDanger } from "../guard/danger-gate.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -38,6 +39,7 @@ import { toolTouched } from "./touched.ts";
 /** Calls that act: on the agent's computer, or through an MCP server. */
 export function runsAction(name: string): boolean {
   return (
+    name === "send_file" ||
     isComputerTool(name) ||
     isProjectTool(name) ||
     isMacTool(name) ||
@@ -85,8 +87,11 @@ function plan(
       risky: true,
     };
   }
-  if (isComputerTool(toolName)) {
-    const action = computerToolActions[toolName];
+  if (toolName === "send_file" || isComputerTool(toolName)) {
+    const action =
+      toolName === "send_file"
+        ? fileAction(input)
+        : computerToolActions[toolName];
     const verdict = authorize({
       actorMemberId: job.agentMemberId,
       targetMemberId: job.agentMemberId,
@@ -97,9 +102,12 @@ function plan(
     return {
       toolName,
       input,
-      summary: summarize(toolName, input),
+      summary:
+        toolName === "send_file"
+          ? fileSummary(input, workspaceLocale(deps.db, job.workspaceId))
+          : summarize(toolName, input),
       verdict,
-      risky: action !== "computer.read",
+      risky: action !== "computer.read" && action !== "message.post",
     };
   }
   if (isMacTool(toolName)) {
@@ -231,6 +239,8 @@ async function perform(
   if (isProjectTool(toolName)) {
     return performProjectCall(deps, job, { toolName, input }, locale);
   }
+  if (toolName === "send_file")
+    return sendComputerFile(deps, job, input, locale);
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
   }

@@ -1,0 +1,127 @@
+{
+  "errors": {
+    "connectionNotFound": "此 Gateway 连接不存在或已被删除。",
+    "forbidden": "只有工作区管理员可以管理 Gateway 连接。你仍然可以关联自己的账号或管理你的个人 WhatsApp 智能体。",
+    "agentNotFound": "所选负责回复的智能体在此工作区中不存在：请另选一个。",
+    "invalidSecrets": "令牌必须是最多 5 个键，每个键的值非空且不超过 4096 个字符。",
+    "invalidMode": "此模式不适用于该消息平台。",
+    "whatsappAgentLimit": "你的 WhatsApp 账号最多可有 5 个智能体：请先在 WhatsApp 中删除一个再添加。",
+    "pairingExpired": "此配对码已过期：请在 felis 中生成新码（有效期 10 分钟）。",
+    "pairingNotFound": "此配对码不存在或已被使用。请在 felis 中生成新码。",
+    "machineNotFound": "为 iMessage 选择的 Mac 没有响应：请确认它已开机且 felis 应用已打开。",
+    "unsupportedNetwork": "felis 不支持此消息平台。",
+    "bridgeAuthFailed": "iMessage 桥接认证被拒绝：请在 felis 中检查该 Mac 的令牌。",
+    "webhookSignatureInvalid": "Webhook 签名无效：请在 Meta 和 felis 中检查 Webhook 密钥。",
+    "betaAdapterPending": "此 WhatsApp 智能体的适配器正在等待 Meta 的文档：请暂时使用其他 WhatsApp 方式。"
+  },
+  "pairing": {
+    "confirmed": "✅ 完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
+    "alreadyLinked": "此账号已关联到该工作区的一名成员。",
+    "howToLink": "我还不认识这个账号。要和 {{name}} 交谈，请让工作区里的人添加你，然后把对方在 设置 › Gateway 中给你的代码发到这里。"
+  },
+  "commands": {
+    "newCreated": "✨ 与 {{agent}} 的新会话 {{number}}\n模型：{{model}}\n推理强度：{{effort}}",
+    "stopped": "⏹️ 我已停止当前回复。",
+    "nothingRunning": "此对话中没有正在进行的回复。",
+    "agentSwitched": "🐾 下一条消息将由 {{agent}} 回复。\n模型：{{model}}\n推理强度：{{effort}}",
+    "agentNotFound": "在此工作区中找不到名为“{{handle}}”的智能体。请用 /agent 加上有效的标识。",
+    "status": "📍 {{agent}} · {{state}}\n模型：{{model}}\n推理强度：{{effort}}",
+    "state": {
+      "idle": "就绪",
+      "running": "正在回复",
+      "waiting": "等待你的回复"
+    },
+    "unknownCommand": "未知命令。发送 /help 查看可用命令。",
+    "descriptions": {
+      "new": "新对话",
+      "stop": "停止当前回复",
+      "agent": "切换智能体",
+      "agentHandle": "智能体标识",
+      "status": "查看智能体、模型和当前状态",
+      "help": "查看可用命令",
+      "limits": "查看供应商限额",
+      "sessions": "查看会话列表",
+      "resume": "恢复会话"
+    },
+    "unavailable": "不可用",
+    "agentUsage": "/agent <标识>",
+    "account": "📊 {{name}}",
+    "privateLimits": "请私聊发送 /limits 查看你的配额。",
+    "noProviders": "没有可用的模型供应商。",
+    "used": "{{period}} · 已使用 {{percent}}%",
+    "noQuota": "无法获取配额",
+    "period": {
+      "fiveHours": "5 小时",
+      "day": "天",
+      "week": "周",
+      "month": "月",
+      "total": "总计",
+      "cap": "上限"
+    },
+    "left": "剩余 {{amount}}",
+    "sessionNumber": "会话编号",
+    "sessionList": "🗂 会话 · ✅ 当前\n发送 /resume 2 恢复会话 2。",
+    "sessionMissing": "找不到会话。请发送 /sessions，再发送 /resume 加编号。",
+    "resumed": "↩️ 会话 {{number}} · {{title}}",
+    "effort": {
+      "default": "默认",
+      "auto": "自动",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "极高"
+    }
+  },
+  "approval": {
+    "prompt": "智能体请求你的批准：\n{{summary}}",
+    "allow": "允许",
+    "deny": "拒绝",
+    "replyHint": "回复“是”以允许，或回复“否”以拒绝。",
+    "decidedAllow": "已允许。",
+    "decidedDeny": "已拒绝。",
+    "nonePending": "没有等待回复的批准请求。"
+  },
+  "links": {
+    "artifactCreated": "{{title}} — 在 felis 中打开：{{url}}",
+    "handoverRedirect": "无法从此消息平台接管电脑：请在 felis 中打开对话，在智能体的电脑上操作：{{url}}",
+    "vaultRedirect": "无法从此消息平台解锁保险库：请打开 felis 解锁：{{url}}"
+  },
+  "prompt": {
+    "gatewayContext": "你正在通过连接“{{connectionName}}”在外部消息平台 {{network}} 上回复（来源：{{origin}}，工作区：{{workspaceId}}）。对方看不到 felis 的界面：这里无法使用生成式界面、接管电脑和解锁保险库。请用纯文本提问并等待对方回答。你可以照常创建产物并分享 felis 的直接链接；不要承诺此平台没有的按钮或界面。"
+  },
+  "tools": {
+    "bash": "🔧 正在运行命令…",
+    "readFile": "🔧 正在读取文件…",
+    "writeFile": "🔧 正在写入文件…",
+    "editFile": "🔧 正在编辑文件…",
+    "python": "🔧 正在运行 Python…",
+    "lsp": "🔧 正在分析代码…",
+    "delegate": "🔧 正在等待其子智能体…",
+    "skill": "🔧 正在读取技能…",
+    "findTools": "🔧 正在查找工具…",
+    "proposeMcp": "🔧 正在准备一项访问授权…",
+    "webSearch": "🔧 正在搜索网络…",
+    "webFetch": "🔧 正在读取网页…",
+    "memory": "🔧 正在使用记忆…",
+    "searchLibrary": "🔧 正在搜索资料库…",
+    "showUi": "🔧 正在打磨界面…",
+    "showHtml": "🔧 正在构建页面…",
+    "askUser": "🔧 正在准备问题…",
+    "askChoices": "🔧 正在准备问题…",
+    "proposeProfile": "🔧 正在准备提案…",
+    "screen": "🔧 正在使用屏幕…",
+    "other": "🔧 {{tool}}…"
+  },
+  "presence": {
+    "online": "🟢 {{name}} 已上线，可以继续聊天。",
+    "offline": "🌙 {{name}} 即将离线。回来时我会通知你。"
+  },
+  "files": {
+    "description": "将文件或图片发送到当前会话：来自电脑（path）、来自公开网址（url）或生成的文本（content + name）。",
+    "descriptionNoComputer": "将文件或图片发送到当前会话：来自公开网址（url）或生成的文本（content + name）。",
+    "summary": "将 {{path}} 发送到当前会话",
+    "sent": "已发送文件 · {{name}}",
+    "unavailable": "无法发送，请检查连接和文件。",
+    "tooLarge": "文件超过 20 MiB，请缩小文件。"
+  }
+}
