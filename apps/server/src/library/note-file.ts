@@ -66,6 +66,13 @@ export function libraryKey(target: LibraryTarget): string {
   return scope.kind === "agent" ? `agent:${scope.id}` : scope.id;
 }
 
+/** The library a stored key (`<workspace>`, `agent:<id>`) points to. */
+export function targetOfLibraryKey(key: string): LibraryTarget {
+  return key.startsWith("agent:")
+    ? { kind: "agent", id: key.slice("agent:".length) }
+    : { kind: "workspace", id: key };
+}
+
 export function libraryRoot(dataDir: string, target: LibraryTarget): string {
   const scope = parsedTarget(target);
   return scope.kind === "agent"

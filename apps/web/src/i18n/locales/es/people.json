@@ -102,6 +102,7 @@
     "title": "¿Lo apunto?",
     "yes": "Sí",
     "no": "No",
-    "alreadyAnswered": "Ya respondido"
+    "alreadyAnswered": "Ya respondido",
+    "matchTitle": "¿Es la misma persona?"
   }
 }

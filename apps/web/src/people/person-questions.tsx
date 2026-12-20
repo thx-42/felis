@@ -30,7 +30,11 @@ function QuestionCard({
   return (
     <div className="mb-3 flex flex-col gap-3 rounded-lg border border-line-2 bg-surface p-4">
       <h3 className="text-[15px] leading-snug font-semibold">
-        {t("questions.title")}
+        {t(
+          question.kind === "match"
+            ? "questions.matchTitle"
+            : "questions.title",
+        )}
       </h3>
       <p className="text-sm text-ink-2 wrap-anywhere">{question.question}</p>
       {error === null ? null : (

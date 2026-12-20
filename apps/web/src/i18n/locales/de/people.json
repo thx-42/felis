@@ -101,6 +101,7 @@
     "title": "Soll ich mir das merken?",
     "yes": "Ja",
     "no": "Nein",
-    "alreadyAnswered": "Schon beantwortet"
+    "alreadyAnswered": "Schon beantwortet",
+    "matchTitle": "Ist das dieselbe Person?"
   }
 }
