@@ -31,6 +31,8 @@ export type GatewayInboundMessage = {
   bodyText: string;
   isGroup?: boolean | undefined;
   mentionedBot?: boolean | undefined;
+  /** The account this connection speaks as: `<@id>` mentions of it name the agent. */
+  botExternalId?: string | undefined;
   attachments?: GatewayAttachment[] | undefined;
   sentAt?: number | undefined;
 };

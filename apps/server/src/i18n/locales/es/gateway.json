@@ -133,5 +133,8 @@
     "welcome": "Anotado, {{name}}. Puedes hablarme aquí cuando quieras.",
     "claimCode": "Tu código: {{code}}. Introdúcelo en felis, en los ajustes de tu cuenta, en los próximos 10 minutos.",
     "alreadyAccount": "Esta cuenta de mensajería ya está vinculada a una cuenta de felis."
+  },
+  "mentions": {
+    "unlinked": "(persona no vinculada a felis)"
   }
 }

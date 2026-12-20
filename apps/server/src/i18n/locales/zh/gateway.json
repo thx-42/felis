@@ -133,5 +133,8 @@
     "welcome": "好的，{{name}}。你可以随时在这里和我聊天。",
     "claimCode": "你的验证码：{{code}}。请在 10 分钟内在 felis 的账户设置中输入。",
     "alreadyAccount": "这个通讯账号已经关联了一个 felis 账户。"
+  },
+  "mentions": {
+    "unlinked": "（未关联 felis 的人）"
   }
 }

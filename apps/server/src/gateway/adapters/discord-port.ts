@@ -19,6 +19,7 @@ import {
   sendTyping,
   unavailable,
 } from "./discord-send.ts";
+import { discordText } from "./discord-text.ts";
 
 export type DiscordInboundUpdate = {
   messageId: string;
@@ -113,8 +114,15 @@ function messageUpdate(message: Message): DiscordInboundUpdate {
     authorId: message.author.id,
     authorIsBot: message.author.bot,
     authorLabel: message.author.globalName ?? message.author.username,
-    // Mentions read as @names, not as <@id> codes the agent cannot place.
-    content: message.cleanContent,
+    content: discordText(message.content, {
+      channels: new Map(
+        message.mentions.channels.map((channel, id) => [
+          id,
+          "name" in channel && channel.name ? channel.name : id,
+        ]),
+      ),
+      roles: new Map(message.mentions.roles.map((role, id) => [id, role.name])),
+    }),
     mentionedUserIds: Array.from(message.mentions.users.keys()),
     createdTimestamp: message.createdTimestamp,
   };
