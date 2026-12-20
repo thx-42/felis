@@ -253,7 +253,7 @@ export function authorize(request: PermissionRequest): Verdict {
     return request.planning === true ? "deny" : "allow";
   }
   if (action === "mcp.call") return mcpVerdict(request);
-  // Remembering, writing notes, the board or skills changes what agents read: not while planning.
+  // Resuming a thread alone: only from a review thread, in active mode (D-294).
   if (action === "session.resume") {
     const allowed =
       request.idleReview?.inReview === true &&
@@ -261,6 +261,7 @@ export function authorize(request: PermissionRequest): Verdict {
       request.planning !== true;
     return allowed ? "allow" : "deny";
   }
+  // Remembering, writing notes, the board or skills changes what agents read: not while planning.
   if (
     action === "memory.write" ||
     action === "library.write" ||

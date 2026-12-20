@@ -118,7 +118,7 @@ export const thread = sqliteTable(
     summary: text("summary"),
     summarizedAt: integer("summarized_at", { mode: "timestamp_ms" }),
     summarizedThrough: text("summarized_through"),
-    /** What an idle pass found in the quiet conversation (D-285). */
+    /** What an idle pass found in the quiet conversation (D-294). */
     digest: text("digest_json", { mode: "json" }).$type<IdleDigest>(),
     /** The last message an idle pass looked at, digested or skipped. */
     digestedMessageId: text("digested_message_id"),
