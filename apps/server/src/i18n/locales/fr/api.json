@@ -85,7 +85,8 @@
     "pageNotFound": "Page introuvable.",
     "badFileName": "Le nom du fichier est invalide. Renvoie-le avec un nom lisible.",
     "webSearchKeyExists": "Ce service de recherche a déjà une clé dans ce workspace. Supprime-la d’abord pour en mettre une autre.",
-    "webSearchKeyInvalid": "{{provider}} a refusé cette clé. Vérifie-la sur le site du service, puis réessaie."
+    "webSearchKeyInvalid": "{{provider}} a refusé cette clé. Vérifie-la sur le site du service, puis réessaie.",
+    "activityCursor": "Cette page du journal n’est plus valable. Recharge le journal."
   },
   "board": {
     "defaultName": "Général",

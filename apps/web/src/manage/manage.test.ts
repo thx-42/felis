@@ -118,11 +118,12 @@ test("the members are found by name or role, the highest first", () => {
   expect(ids("agent", "camille")).toEqual([]);
 });
 
-test("the settings show only the pages one's roles open, and Gateway for all", () => {
+test("the settings show only the pages one's roles open, Gateway and the log for all", () => {
   const { book } = as("camille", roles);
-  expect(sectionsFor(book, "camille")).toEqual(["members", "roles", "gateway"]);
-  expect(sectionsFor(book, "milo")).toEqual(["gateway"]);
-  expect(sectionsFor(book, "leo")).toHaveLength(9);
+  const forAll = ["gateway", "activity"];
+  expect(sectionsFor(book, "camille")).toEqual(["members", "roles", ...forAll]);
+  expect(sectionsFor(book, "milo")).toEqual(forAll);
+  expect(sectionsFor(book, "leo")).toHaveLength(10);
 });
 
 test("closing a room keeps its answering team and oneself inside", () => {

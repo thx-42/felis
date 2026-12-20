@@ -22,6 +22,7 @@ import { memoryTool } from "../memory/memory-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { roleTool } from "../roles/role-tools.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { writeSkillTool } from "../skills/write-skill.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -114,6 +115,7 @@ async function scene() {
   });
   const where = {
     db: server.db,
+    registry: createSecretRegistry(),
     workspaceId: ws,
     agentMemberId: moka,
     threadId: dm.threadId,

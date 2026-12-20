@@ -17,7 +17,8 @@
     "gateway": "Gateway",
     "mcp": "Outils (MCP)",
     "sensors": "Capteurs",
-    "resources": "Ressources"
+    "resources": "Ressources",
+    "activity": "Journal"
   },
   "general": {
     "face": "Photo et couleur",
@@ -198,6 +199,62 @@
     "agent": {
       "name": "Tous les agents",
       "hint": "Réglage d’avant les rôles"
+    }
+  },
+  "activity": {
+    "intro": "Tout ce que font les agents de ce workspace : ce qu’ils ajoutent, envoient, modifient ou lancent, et ce qu’on leur a refusé. Rien ne s’efface.",
+    "kind": {
+      "tool": "Outil",
+      "command": "Commande",
+      "calendar": "Agenda",
+      "library": "Bibliothèque",
+      "memory": "Mémoire",
+      "denied": "Refusé"
+    },
+    "kindLabel": "Type",
+    "all": "Tout",
+    "allAgents": "Tous les agents",
+    "allPeople": "Toutes les personnes",
+    "agentLabel": "Agent",
+    "personLabel": "Personne",
+    "periodLabel": "Période",
+    "period": {
+      "all": "Toute la période",
+      "day": "Dernières 24 heures",
+      "week": "7 derniers jours",
+      "month": "30 derniers jours"
+    },
+    "today": "Aujourd’hui",
+    "yesterday": "Hier",
+    "for": "pour {{name}}",
+    "noRequest": "sans demande",
+    "seeDetail": "voir le détail",
+    "before": "Avant : {{value}}",
+    "after": "Après : {{value}}",
+    "empty": "Rien pour ce filtre.",
+    "loadMore": "Afficher plus",
+    "exportCsv": "Exporter en CSV",
+    "exportJson": "Exporter en JSON",
+    "someone": "Quelqu’un",
+    "allowed": {
+      "rule": "Ses propres droits",
+      "role": "Rôle {{role}}",
+      "approval": "Accepté par {{name}}",
+      "confidence": "Sûr à {{value}} %",
+      "refused": "Refusé par {{name}}"
+    },
+    "summary": {
+      "tool": "a utilisé {{tool}}",
+      "command": "a lancé une commande : {{command}}",
+      "denied": "n’a pas pu utiliser {{tool}} (refusé)",
+      "calendarCreated": "a ajouté « {{title}} » à l’agenda",
+      "calendarDeleted": "a retiré « {{title}} » de l’agenda",
+      "noteWritten": "a écrit la note {{path}}",
+      "noteAppended": "a complété la note {{path}}",
+      "noteDeleted": "a supprimé la note {{path}}",
+      "memorySaved": "a retenu « {{text}} »",
+      "memoryUpdated": "a mis à jour « {{text}} »",
+      "memoryForgotten": "a oublié « {{text}} »"
     }
   }
 }

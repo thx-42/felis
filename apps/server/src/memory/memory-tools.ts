@@ -1,6 +1,7 @@
 import type { Locale, SaveMemory } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
+import { type ActivityWhere, recordAgentChange } from "../activity/record.ts";
 import { actsForOwner, requesterOf } from "../agents/personal-guard.ts";
 import { homeMemberOf, isOwnPrivateThread } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
@@ -30,13 +31,7 @@ import { findTravellingMemory } from "./personal-memory.ts";
 
 export { memoryToolNames, memoryToolSpecs } from "./memory-specs.ts";
 
-type Where = {
-  db: Database;
-  workspaceId: string;
-  agentMemberId: string;
-  threadId: string;
-  runId?: string | undefined;
-};
+type Where = ActivityWhere & { threadId: string };
 type Answer = { text: string; failed: boolean };
 
 const say = (
@@ -93,6 +88,25 @@ function source(db: Database, threadId: string) {
     .get()?.id;
 }
 
+/** One line of the log for a memory the agent saved, changed or forgot. */
+function logMemory(
+  where: Where,
+  id: string,
+  key: "memorySaved" | "memoryUpdated" | "memoryForgotten",
+  change: { before?: string; after?: string },
+) {
+  recordAgentChange(where, {
+    kind: "memory",
+    objectType: "memory",
+    objectId: id,
+    summaryKey: key,
+    summaryParams: {
+      text: (change.after ?? change.before ?? "").slice(0, 200),
+    },
+    ...change,
+  });
+}
+
 const inDays = (count: number) =>
   new Date(Date.now() + count * 86_400_000).toISOString();
 
@@ -133,6 +147,7 @@ function remember(where: Where, locale: Locale, raw: unknown): Answer {
     },
     data,
   );
+  logMemory(where, row.id, "memorySaved", { after: row.text });
   const key = roomId
     ? "runs:model.memory.addedRoom"
     : kept
@@ -169,6 +184,10 @@ function changed(where: Where, locale: Locale, raw: unknown): Answer {
     platformOnly: input.platformOnly ?? row.platformOnly,
   });
   if (!isOwnPrivateThread(where.db, where.threadId)) keepHome(where.db, row.id);
+  logMemory(where, row.id, "memoryUpdated", {
+    before: row.text,
+    after: next.text,
+  });
   return say(locale, "runs:model.memory.updated", {
     before: row.text,
     after: next.text,
@@ -183,6 +202,7 @@ function forgotten(where: Where, locale: Locale, raw: unknown): Answer {
       return say(locale, "runs:model.memory.notYours", {}, true);
     }
     forgetMemory(where.db, where.workspaceId, id);
+    logMemory(where, id, "memoryForgotten", { before: local.text });
     return say(locale, "runs:model.memory.forgotten", { text: local.text });
   }
   // When away working for its owner, a personal agent may still forget one of its own travelling notes.
@@ -194,6 +214,7 @@ function forgotten(where: Where, locale: Locale, raw: unknown): Answer {
     throw new AppError("MEMORY_NOT_FOUND", "api:errors.memoryNotFound");
   }
   forgetMemory(where.db, carried.workspaceId, id);
+  logMemory(where, id, "memoryForgotten", { before: carried.text });
   return say(locale, "runs:model.memory.forgotten", { text: carried.text });
 }
 

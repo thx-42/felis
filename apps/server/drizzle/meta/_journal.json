@@ -694,6 +694,13 @@
       "when": 1797721887915,
       "tag": "0098_session_summary_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "6",
+      "when": 1797728280963,
+      "tag": "0099_agent_activity",
+      "breakpoints": true
     }
   ]
 }

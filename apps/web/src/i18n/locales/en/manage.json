@@ -17,7 +17,8 @@
     "gateway": "Gateway",
     "mcp": "Tools (MCP)",
     "sensors": "Sensors",
-    "resources": "Resources"
+    "resources": "Resources",
+    "activity": "Activity log"
   },
   "general": {
     "face": "Photo and colour",
@@ -198,6 +199,62 @@
     "agent": {
       "name": "All agents",
       "hint": "Set before roles existed"
+    }
+  },
+  "activity": {
+    "intro": "Everything the agents of this workspace do: what they add, send, change or run, and what they were refused. Nothing is ever erased.",
+    "kind": {
+      "tool": "Tool",
+      "command": "Command",
+      "calendar": "Calendar",
+      "library": "Library",
+      "memory": "Memory",
+      "denied": "Denied"
+    },
+    "kindLabel": "Type",
+    "all": "All",
+    "allAgents": "All agents",
+    "allPeople": "All people",
+    "agentLabel": "Agent",
+    "personLabel": "Person",
+    "periodLabel": "Period",
+    "period": {
+      "all": "All time",
+      "day": "Last 24 hours",
+      "week": "Last 7 days",
+      "month": "Last 30 days"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "for": "for {{name}}",
+    "noRequest": "no request",
+    "seeDetail": "see details",
+    "before": "Before: {{value}}",
+    "after": "After: {{value}}",
+    "empty": "Nothing for this filter.",
+    "loadMore": "Show more",
+    "exportCsv": "Export as CSV",
+    "exportJson": "Export as JSON",
+    "someone": "Someone",
+    "allowed": {
+      "rule": "Its own rights",
+      "role": "Role {{role}}",
+      "approval": "Approved by {{name}}",
+      "confidence": "{{value}}% sure",
+      "refused": "Refused by {{name}}"
+    },
+    "summary": {
+      "tool": "used {{tool}}",
+      "command": "ran a command: {{command}}",
+      "denied": "could not use {{tool}} (denied)",
+      "calendarCreated": "added “{{title}}” to the calendar",
+      "calendarDeleted": "removed “{{title}}” from the calendar",
+      "noteWritten": "wrote the note {{path}}",
+      "noteAppended": "added to the note {{path}}",
+      "noteDeleted": "deleted the note {{path}}",
+      "memorySaved": "remembered “{{text}}”",
+      "memoryUpdated": "updated “{{text}}”",
+      "memoryForgotten": "forgot “{{text}}”"
     }
   }
 }

@@ -276,6 +276,7 @@ export const event = sqliteTable(
   ],
 );
 
+export * from "./activity-schema.ts";
 export * from "./agent-change-schema.ts";
 export * from "./artifact-schema.ts";
 export * from "./board-schema.ts";

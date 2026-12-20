@@ -17,7 +17,8 @@
     "gateway": "ゲートウェイ",
     "mcp": "ツール（MCP）",
     "sensors": "センサー",
-    "resources": "リソース"
+    "resources": "リソース",
+    "activity": "アクティビティ"
   },
   "general": {
     "face": "写真と色",
@@ -198,6 +199,62 @@
     "agent": {
       "name": "すべてのエージェント",
       "hint": "ロール導入前の設定"
+    }
+  },
+  "activity": {
+    "intro": "このワークスペースのエージェントが行うすべてのこと：追加、送信、変更、実行した内容と、拒否された内容。何も消去されません。",
+    "kind": {
+      "tool": "ツール",
+      "command": "コマンド",
+      "calendar": "カレンダー",
+      "library": "ライブラリ",
+      "memory": "メモリ",
+      "denied": "拒否"
+    },
+    "kindLabel": "種類",
+    "all": "すべて",
+    "allAgents": "すべてのエージェント",
+    "allPeople": "すべてのメンバー",
+    "agentLabel": "エージェント",
+    "personLabel": "メンバー",
+    "periodLabel": "期間",
+    "period": {
+      "all": "全期間",
+      "day": "過去24時間",
+      "week": "過去7日間",
+      "month": "過去30日間"
+    },
+    "today": "今日",
+    "yesterday": "昨日",
+    "for": "{{name}} のために",
+    "noRequest": "依頼なし",
+    "seeDetail": "詳細を見る",
+    "before": "変更前：{{value}}",
+    "after": "変更後：{{value}}",
+    "empty": "このフィルターに一致するものはありません。",
+    "loadMore": "もっと表示",
+    "exportCsv": "CSV でエクスポート",
+    "exportJson": "JSON でエクスポート",
+    "someone": "誰か",
+    "allowed": {
+      "rule": "自身の権限",
+      "role": "ロール {{role}}",
+      "approval": "{{name}} が承認",
+      "confidence": "確信度 {{value}} %",
+      "refused": "{{name}} が拒否"
+    },
+    "summary": {
+      "tool": "{{tool}} を使用しました",
+      "command": "コマンドを実行しました：{{command}}",
+      "denied": "{{tool}} を使用できませんでした（拒否）",
+      "calendarCreated": "「{{title}}」をカレンダーに追加しました",
+      "calendarDeleted": "「{{title}}」をカレンダーから削除しました",
+      "noteWritten": "ノート {{path}} を書きました",
+      "noteAppended": "ノート {{path}} に追記しました",
+      "noteDeleted": "ノート {{path}} を削除しました",
+      "memorySaved": "「{{text}}」を覚えました",
+      "memoryUpdated": "「{{text}}」を更新しました",
+      "memoryForgotten": "「{{text}}」を忘れました"
     }
   }
 }

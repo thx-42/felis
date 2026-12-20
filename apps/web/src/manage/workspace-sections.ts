@@ -14,6 +14,8 @@ export const workspaceSections = [
   { id: "mcp", right: "workspace" },
   { id: "sensors", right: "workspace" },
   { id: "resources", right: "workspace" },
+  // Every member may read what the agents did, at least what concerns them.
+  { id: "activity", right: null },
 ] as const;
 
 export type WorkspaceSection = (typeof workspaceSections)[number]["id"];

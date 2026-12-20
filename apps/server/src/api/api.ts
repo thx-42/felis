@@ -24,6 +24,7 @@ import type { RunService } from "../runs/service.ts";
 import type { Unlocks } from "../safe/unlocks.ts";
 import type { Updates } from "../updates/service.ts";
 import type { createVault } from "../vault/vault.ts";
+import { activityRoutes } from "./activity.ts";
 import { agendaRoutes } from "./agenda.ts";
 import { agentBannerRoutes } from "./agent-banner.ts";
 import { agentChangeRoutes } from "./agent-changes.ts";
@@ -161,12 +162,13 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", boardRoutes(deps.db, deps.runs))
     .route("/", goalRoutes(deps));
 
-/** Where each agent stands, its teams, and everyone's roles (D-131, D-244). */
-const peopleRoutes = ({ db, runs }: ApiDeps) =>
+/** Where each agent stands, its teams, everyone's roles and what agents did (D-131, D-244, D-294). */
+const peopleRoutes = ({ db, runs, vault }: ApiDeps) =>
   new Hono<SessionEnv>()
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
-    .route("/", roleRoutes(db, runs));
+    .route("/", roleRoutes(db, runs))
+    .route("/", activityRoutes(db, vault));
 
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(

@@ -68,6 +68,7 @@ export const healthSchema = z.object({
 });
 
 export type Health = z.infer<typeof healthSchema>;
+export * from "./activity.ts";
 export * from "./desktop.ts";
 export * from "./devtools.ts";
 export * from "./devtools-live.ts";

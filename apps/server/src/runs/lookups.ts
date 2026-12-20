@@ -112,11 +112,13 @@ async function answer(
   { deps, job, offered }: Where,
   call: ToolRequest,
   locale: Locale,
+  toolCallId: string,
 ) {
   if (call.toolName === findToolsName) {
     return { text: findTools(offered, call.input, locale), failed: false };
   }
-  const where = { ...deps, ...job };
+  // The call's row, so what it changes in felis is logged against it.
+  const where = { ...deps, ...job, toolCallId };
   if (call.toolName === "list_skills") return listSkillsTool(where);
   if (call.toolName === "write_skill") return writeSkillTool(where, call.input);
   if (call.toolName === "list_workflows") return listWorkflowsTool(where);
@@ -217,7 +219,7 @@ export async function runLookup(
   });
   toolTouched(deps, job, row.id);
   try {
-    const result = await answer(where, call, locale);
+    const result = await answer(where, call, locale, row.id);
     const { text, failed } = result;
     const shown =
       "display" in result && typeof result.display === "string"

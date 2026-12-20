@@ -16,6 +16,7 @@ import { member } from "../db/schema.ts";
 import { libraryTool } from "../library/library-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -144,6 +145,7 @@ test("library tools use the personal library in private DM and workspace library
   const away = memberIn(pixelId, other);
   const inDm = {
     db: server.db,
+    registry: createSecretRegistry(),
     dataDir: server.dataDir,
     workspaceId: home,
     agentMemberId: atHome,
@@ -167,6 +169,7 @@ test("library tools use the personal library in private DM and workspace library
   );
   const inRoom = {
     db: server.db,
+    registry: createSecretRegistry(),
     dataDir: server.dataDir,
     workspaceId: other,
     agentMemberId: away,

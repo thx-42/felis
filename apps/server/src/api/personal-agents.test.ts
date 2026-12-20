@@ -18,6 +18,7 @@ import { addMemory } from "../memory/memory-store.ts";
 import { memoryTool } from "../memory/memory-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -183,6 +184,7 @@ test("brought memories stay live and fit the search budget", async () => {
   const answer = memoryTool(
     {
       db: server.db,
+      registry: createSecretRegistry(),
       workspaceId: before,
       agentMemberId: away,
       threadId: "missing",
@@ -204,6 +206,7 @@ test("keeps as its own what it saves as shared from its private conversation", a
   const answer = memoryTool(
     {
       db: server.db,
+      registry: createSecretRegistry(),
       workspaceId: home,
       agentMemberId: memberIn(id, home),
       threadId,

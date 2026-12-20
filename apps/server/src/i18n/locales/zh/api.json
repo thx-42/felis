@@ -85,7 +85,8 @@
     "pageNotFound": "找不到页面。",
     "badFileName": "文件名无效。请用可读的文件名重新发送文件。",
     "webSearchKeyExists": "此搜索服务在该工作区已有密钥。请先删除它再设置新的。",
-    "webSearchKeyInvalid": "{{provider}} 拒绝了此密钥。请在该服务的网站上检查后重试。"
+    "webSearchKeyInvalid": "{{provider}} 拒绝了此密钥。请在该服务的网站上检查后重试。",
+    "activityCursor": "此日志页面已失效。请重新加载日志。"
   },
   "board": {
     "defaultName": "通用",

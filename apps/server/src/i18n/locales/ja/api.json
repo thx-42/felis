@@ -85,7 +85,8 @@
     "pageNotFound": "ページが見つかりません。",
     "badFileName": "ファイル名が無効です。読みやすい名前でもう一度送信してください。",
     "webSearchKeyExists": "この検索サービスにはこのワークスペースで既にキーがあります。別のキーを設定するには先に削除してください。",
-    "webSearchKeyInvalid": "{{provider}} がこのキーを拒否しました。サービスのサイトで確認してから、もう一度お試しください。"
+    "webSearchKeyInvalid": "{{provider}} がこのキーを拒否しました。サービスのサイトで確認してから、もう一度お試しください。",
+    "activityCursor": "このログのページは無効になりました。ログを再読み込みしてください。"
   },
   "board": {
     "defaultName": "一般",

@@ -12,6 +12,7 @@ import { ResourcesPage } from "../settings/resources-page.tsx";
 import { SensorsPage } from "../settings/sensors-page.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 import { wovenClass } from "../ui/woven.ts";
+import { ActivityPage } from "./activity-page.tsx";
 import {
   SettingsFrame,
   SettingsPane,
@@ -166,6 +167,15 @@ function Page({
   if (section === "gateway") {
     return (
       <GatewayPage workspaceId={workspace.id} people={people} onBack={onBack} />
+    );
+  }
+  if (section === "activity") {
+    return (
+      <ActivityPage
+        workspaceId={workspace.id}
+        people={people}
+        onBack={onBack}
+      />
     );
   }
   if (section === "providers") {

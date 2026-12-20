@@ -112,7 +112,7 @@ export function createEvent(
   author: Author,
   input: EventInput,
   now = new Date(),
-): void {
+): string {
   assertAhead(input, now);
   const row = {
     ...valuesOf(db, author, input),
@@ -123,6 +123,7 @@ export function createEvent(
   };
   db.insert(plannedEvent).values(row).run();
   reschedule(db, row, now);
+  return row.id;
 }
 
 export function updateEvent(

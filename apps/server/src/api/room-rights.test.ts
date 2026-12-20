@@ -21,13 +21,12 @@ import { runMessageNode } from "../proactive/nodes/message-node.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { listWorkflowsTool } from "../proactive/workflow-tools.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
 let script: ReturnType<typeof sequenceModel>;
-let ws: string;
-let me: string;
-let moka: string;
+let ws: string, me: string, moka: string;
 let room: { id: string; threadId: string };
 let open: { id: string; threadId: string };
 
@@ -100,6 +99,7 @@ const post = (threadId: string, bodyMd: string, authorMemberId: string) =>
 const remove = (path: string) => server.browser.get(path, { method: "DELETE" });
 const mokaAt = (threadId: string) => ({
   db: server.db,
+  registry: createSecretRegistry(),
   workspaceId: ws,
   agentMemberId: moka,
   threadId,

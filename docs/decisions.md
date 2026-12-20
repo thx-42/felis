@@ -4366,3 +4366,33 @@ ils formaient un second système à côté des membres, des rôles et d’`autho
   compte ; rien dans les groupes.
 - Travail prévu dans une tranche dédiée, maquette d’abord. Cible : usage personnel (famille) et
   professionnel (équipe, clients).
+
+## D-294 — Journal des actions des agents (2026-12-20, tranche 32, PR 2)
+
+Conception du plan `docs/tranches/32/02-journal.md` ; choix pris en route :
+
+- **Deux sources, une vue.** Les appels d'outils restent dans `tool_call` (pas de copie) ; les
+  changements dans felis vont dans `activity_entry`. La vue fusionne les deux par date, 50 lignes
+  par page, curseur opaque (date et identifiant préfixé `tool:` ou `change:`). Un appel d'outil qui
+  a écrit une entrée n'apparaît qu'une fois, sous la forme du changement.
+- **Ajout seul garanti par la base** : un déclencheur SQLite refuse tout `UPDATE` de
+  `activity_entry`. Pas de déclencheur sur `DELETE`, pour que la suppression d'un workspace
+  emporte encore ses lignes. Aucune route n'écrit, ne modifie ni ne supprime (test).
+- **Types de cette PR** : Outil, Commande (`bash`, `python`), Refusé, Agenda, Bibliothèque et
+  **Mémoire** (ajouté : les souvenirs que l'agent retient, modifie ou oublie sont des changements
+  dans felis). Fiche et Envoi arriveront avec leurs PR.
+- **« Ce qui l'a permis »** : type structuré `{type: rule | role | approval | confidence}`. `rule`
+  (ajouté) = les propres droits de l'agent, ce que disent tous les changements de cette PR ;
+  `approval` = le membre qui a répondu à la carte d'accord (`tool_call.decided_by`), affiché
+  « Refusé par » sur une ligne refusée.
+- **Demandeur** : `run.requester_user_id` (D-226) ramené au membre du workspace.
+- **Visibilité** : admin = propriétaire ou rôle avec le droit `workspace` ; il voit tout. Un membre
+  voit ce qui a été fait pour lui et ce qu'ont fait ses agents personnels. L'onglet Journal est
+  ouvert à tout membre, le serveur filtre.
+- **Secrets** : `recordChange` masque chaque chaîne (registre des secrets) avant l'écriture ; la
+  lecture masque encore les entrées et résultats des appels d'outils. Le coffre expose pour cela
+  `vault.mask()`, en lecture seule. Avant/après d'une note : 4 000 premiers caractères.
+- **Filtre de période** : 24 h, 7 jours, 30 jours ou tout.
+- **Export** : `GET …/activity/export?format=csv|json`, 10 000 lignes au plus, avec les filtres
+  de la vue. CSV écrit par **`csv-stringify`** (MIT, projet `csv` d'Adaltas, très utilisé) plutôt
+  qu'un échappement maison.

@@ -17,7 +17,8 @@
     "gateway": "Gateway",
     "mcp": "Tools (MCP)",
     "sensors": "Sensoren",
-    "resources": "Ressourcen"
+    "resources": "Ressourcen",
+    "activity": "Protokoll"
   },
   "general": {
     "face": "Foto und Farbe",
@@ -198,6 +199,62 @@
     "agent": {
       "name": "Alle Agenten",
       "hint": "Einstellung aus der Zeit vor den Rollen"
+    }
+  },
+  "activity": {
+    "intro": "Alles, was die Agenten dieses Workspace tun: was sie hinzufügen, senden, ändern oder starten, und was ihnen verweigert wurde. Nichts wird je gelöscht.",
+    "kind": {
+      "tool": "Werkzeug",
+      "command": "Befehl",
+      "calendar": "Kalender",
+      "library": "Bibliothek",
+      "memory": "Gedächtnis",
+      "denied": "Verweigert"
+    },
+    "kindLabel": "Typ",
+    "all": "Alle",
+    "allAgents": "Alle Agenten",
+    "allPeople": "Alle Personen",
+    "agentLabel": "Agent",
+    "personLabel": "Person",
+    "periodLabel": "Zeitraum",
+    "period": {
+      "all": "Gesamter Zeitraum",
+      "day": "Letzte 24 Stunden",
+      "week": "Letzte 7 Tage",
+      "month": "Letzte 30 Tage"
+    },
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "for": "für {{name}}",
+    "noRequest": "ohne Anfrage",
+    "seeDetail": "Details anzeigen",
+    "before": "Vorher: {{value}}",
+    "after": "Nachher: {{value}}",
+    "empty": "Nichts für diesen Filter.",
+    "loadMore": "Mehr anzeigen",
+    "exportCsv": "Als CSV exportieren",
+    "exportJson": "Als JSON exportieren",
+    "someone": "Jemand",
+    "allowed": {
+      "rule": "Eigene Rechte",
+      "role": "Rolle {{role}}",
+      "approval": "Genehmigt von {{name}}",
+      "confidence": "Zu {{value}} % sicher",
+      "refused": "Abgelehnt von {{name}}"
+    },
+    "summary": {
+      "tool": "hat {{tool}} verwendet",
+      "command": "hat einen Befehl ausgeführt: {{command}}",
+      "denied": "konnte {{tool}} nicht verwenden (verweigert)",
+      "calendarCreated": "hat „{{title}}“ zum Kalender hinzugefügt",
+      "calendarDeleted": "hat „{{title}}“ aus dem Kalender entfernt",
+      "noteWritten": "hat die Notiz {{path}} geschrieben",
+      "noteAppended": "hat die Notiz {{path}} ergänzt",
+      "noteDeleted": "hat die Notiz {{path}} gelöscht",
+      "memorySaved": "hat sich „{{text}}“ gemerkt",
+      "memoryUpdated": "hat „{{text}}“ aktualisiert",
+      "memoryForgotten": "hat „{{text}}“ vergessen"
     }
   }
 }

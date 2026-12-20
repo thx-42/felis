@@ -85,7 +85,8 @@
     "pageNotFound": "Page not found.",
     "badFileName": "The file name is invalid. Send the file again with a readable name.",
     "webSearchKeyExists": "This search service already has a key in this workspace. Remove it first to set another.",
-    "webSearchKeyInvalid": "{{provider}} refused this key. Check it on the service's site, then try again."
+    "webSearchKeyInvalid": "{{provider}} refused this key. Check it on the service's site, then try again.",
+    "activityCursor": "This page of the log is no longer valid. Reload the log."
   },
   "board": {
     "defaultName": "General",

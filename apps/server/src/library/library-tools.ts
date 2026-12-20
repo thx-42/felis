@@ -1,6 +1,7 @@
 import { type Locale, notePathSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { type ActivityWhere, recordAgentChange } from "../activity/record.ts";
 import { isOwnPrivateThread, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
@@ -11,7 +12,7 @@ import { authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
-import type { LibraryTarget } from "./note-file.ts";
+import { type LibraryTarget, readNoteBody } from "./note-file.ts";
 import { trashNote } from "./trash.ts";
 
 export const libraryToolNames = [
@@ -57,11 +58,8 @@ export function libraryToolSpecs(locale: Locale) {
   return librarySpecs[locale];
 }
 
-type Where = {
-  db: Database;
+type Where = ActivityWhere & {
   dataDir?: string | undefined;
-  workspaceId: string;
-  agentMemberId: string;
   threadId?: string | undefined;
 };
 type Answer = { text: string; failed: boolean };
@@ -139,10 +137,25 @@ async function read(where: Ready, raw: unknown): Promise<Answer> {
   );
 }
 
+/** The log keeps the start of a note: enough to see what changed. */
+const logged = (body: string) => body.slice(0, 4000);
+
+async function bodyBefore(where: Ready, path: string) {
+  try {
+    return logged(await readNoteBody(where.dataDir, where.target, path));
+  } catch (error) {
+    if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") {
+      return null;
+    }
+    throw error;
+  }
+}
+
 async function write(where: Ready, raw: unknown): Promise<Answer> {
   const { path, content, mode } =
     librarySpecs[where.locale].write_note.inputSchema.parse(raw);
   const by = handleOf(where.db, where.agentMemberId);
+  const before = mode === "append" ? null : await bodyBefore(where, path);
   if (mode === "append") {
     await appendNote(where.dataDir, where.target, { path, content, by });
   } else {
@@ -152,13 +165,31 @@ async function write(where: Ready, raw: unknown): Promise<Answer> {
       by,
     });
   }
+  recordAgentChange(where, {
+    kind: "library",
+    objectType: "note",
+    objectId: path,
+    summaryKey: mode === "append" ? "noteAppended" : "noteWritten",
+    summaryParams: { path },
+    before,
+    after: logged(content),
+  });
   return ok(translate(where.locale, "runs:model.library.written", { path }));
 }
 
 async function remove(where: Ready, raw: unknown): Promise<Answer> {
   const { path } =
     librarySpecs[where.locale].delete_note.inputSchema.parse(raw);
+  const before = await bodyBefore(where, path);
   await trashNote(where.dataDir, where.target, path);
+  recordAgentChange(where, {
+    kind: "library",
+    objectType: "note",
+    objectId: path,
+    summaryKey: "noteDeleted",
+    summaryParams: { path },
+    before,
+  });
   return ok(translate(where.locale, "runs:model.library.deleted", { path }));
 }
 
