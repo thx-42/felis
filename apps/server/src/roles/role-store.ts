@@ -2,6 +2,7 @@ import {
   type CreateGroup,
   type CreateRole,
   editsRole,
+  forThemOfPreset,
   hasRight,
   isOwner,
   type MoveRole,
@@ -21,6 +22,7 @@ import { AppError } from "../errors.ts";
 import { createGroup, deleteGroup, updateGroup } from "../org/org-groups.ts";
 import { setPlace } from "../org/org-store.ts";
 import { readRoleBook } from "./role-book.ts";
+import { forThemToSet } from "./role-for-them.ts";
 import { becomePlainRole, becomeTeam } from "./role-team.ts";
 
 /** Who acts on the roles of a workspace: a member, human or agent. */
@@ -107,7 +109,7 @@ export function createRole(actor: Actor, input: CreateRole): string {
       color: input.color,
     });
     db.update(agentGroup)
-      .set({ team: false })
+      .set({ team: false, forThem: forThemOfPreset(input.preset ?? "family") })
       .where(eq(agentGroup.id, id))
       .run();
     for (const target of new Set(input.memberIds)) giveRole(actor, target, id);
@@ -158,7 +160,7 @@ function rightsToSet(
 
 function changeRole(actor: Actor, roleId: string, input: UpdateRole): void {
   const { db, workspaceId, memberId } = actor;
-  const { locked: _, team, rights, chiefMay, ...look } = input;
+  const { locked: _, team, rights, chiefMay, forThem, ...look } = input;
   const { book, role } = editable(actor, roleId);
   if (chiefMay && !hasRight(book, memberId, "agents")) {
     throw new AppError("FORBIDDEN", "api:errors.roleRightNotHeld");
@@ -171,6 +173,7 @@ function changeRole(actor: Actor, roleId: string, input: UpdateRole): void {
     ...(chiefMay?.create && { chiefCreates: chiefMay.create }),
     ...(chiefMay?.update && { chiefUpdates: chiefMay.update }),
     ...(chiefMay?.delete && { chiefDeletes: chiefMay.delete }),
+    ...(forThem && { forThem: forThemToSet(book, memberId, role, forThem) }),
   };
   if (Object.keys(values).length === 0) return;
   db.update(agentGroup).set(values).where(eq(agentGroup.id, roleId)).run();

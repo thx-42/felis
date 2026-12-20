@@ -41,6 +41,8 @@ export const agentGroup = sqliteTable(
     chiefCreates: chiefPower("chief_creates"),
     chiefUpdates: chiefPower("chief_updates"),
     chiefDeletes: chiefPower("chief_deletes"),
+    /** What the agents may do for its members; null: the default (D-297). */
+    forThem: text("for_them", { mode: "json" }).$type<unknown>(),
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [uniqueIndex("agent_group_workspace_name").on(t.workspaceId, t.name)],

@@ -1,4 +1,9 @@
-import type { Role, RoleBook } from "@felis/shared";
+import {
+  defaultForThem,
+  forThemSchema,
+  type Role,
+  type RoleBook,
+} from "@felis/shared";
 import { and, asc, eq, isNotNull, isNull, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import {
@@ -29,6 +34,8 @@ const toRole = (row: Row, memberIds: string[]): Role => ({
     update: row.chiefUpdates,
     delete: row.chiefDeletes,
   },
+  // Saved before roles said anything, or no longer valid: the default.
+  forThem: forThemSchema.safeParse(row.forThem).data ?? defaultForThem,
   memberIds,
 });
 
