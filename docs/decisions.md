@@ -4605,3 +4605,12 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 
 - **Dépendance** : `fastest-levenshtein` (MIT, très utilisée, typée) pour la distance d'édition
   dans le rapprochement des noms (`people/name-match.ts`), sans appel à un modèle.
+- **Après revue** : une orthographe proche ne relie jamais seule. Seul le même nom (casse, accents,
+  ordre des mots, formes juridiques mis à part) ou un indice fort (même e-mail valide, même SIREN
+  valide dans un champ SIREN/SIRET) atteint 90 ; « Theo BABOU » ou « Teo B. » posent donc la
+  question. Une entreprise ne se rapproche que d'une entreprise, une personne que d'une personne ;
+  deux fiches aussi probables l'une que l'autre : on demande. La question garde l'identité du
+  fichier (nom, qui l'a ajouté) : un autre fichier au même chemin la rend caduque. « Non » garde
+  les données lues sur la nouvelle fiche. Reste à faire : prévenir aussi par message pour un
+  document important (identité, impôts, banque, santé) ; aujourd'hui la question n'apparaît que
+  dans Aujourd'hui.

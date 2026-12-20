@@ -8,7 +8,7 @@ import {
 const teo: MatchCandidate = { names: ["Teo Babou"], facts: [] };
 const dupont: MatchCandidate = {
   names: ["Dupont Chauffage"],
-  facts: [{ key: "SIREN", value: "123456789" }],
+  facts: [{ key: "SIREN", value: "732829320" }],
 };
 
 const cases: {
@@ -34,13 +34,15 @@ const cases: {
     title: "Theo BABOU",
     input: { name: "Theo BABOU", data: [] },
     candidate: teo,
-    min: 90,
+    min: 50,
+    max: 89,
   },
   {
     title: "Teo B.",
     input: { name: "Teo B.", data: [] },
     candidate: teo,
-    min: 90,
+    min: 50,
+    max: 89,
   },
   {
     title: "Theo BADOU",
@@ -67,7 +69,7 @@ const cases: {
     title: "DUPONT SARL with same SIREN",
     input: {
       name: "DUPONT SARL",
-      data: [{ key: "SIREN", value: "123 456 789" }],
+      data: [{ key: "SIREN", value: "732 829 320" }],
     },
     candidate: dupont,
     min: 90,
@@ -77,6 +79,43 @@ const cases: {
     input: { name: "DUPONT CHAUFFAGE SARL", data: [] },
     candidate: dupont,
     min: 99,
+  },
+  {
+    title: "Joan Dupont is not Jean Dupont by itself",
+    input: { name: "Joan Dupont", data: [] },
+    candidate: { names: ["Jean Dupont"], facts: [] },
+    min: 0,
+    max: 89,
+  },
+  {
+    title: "J. D. is not Jean Dupont by itself",
+    input: { name: "J. D.", data: [] },
+    candidate: { names: ["Jean Dupont"], facts: [] },
+    min: 0,
+    max: 89,
+  },
+  {
+    title: "an unknown e-mail is no clue",
+    input: { name: "Paul Roux", data: [{ key: "email", value: "inconnu" }] },
+    candidate: {
+      names: ["Marie Curie"],
+      facts: [{ key: "email", value: "inconnu" }],
+    },
+    min: 0,
+    max: 49,
+  },
+  {
+    title: "a contract number is no SIREN",
+    input: {
+      name: "Paul Roux",
+      data: [{ key: "contrat", value: "732829320" }],
+    },
+    candidate: {
+      names: ["Marie Curie"],
+      facts: [{ key: "contrat", value: "732829320" }],
+    },
+    min: 0,
+    max: 49,
   },
 ];
 

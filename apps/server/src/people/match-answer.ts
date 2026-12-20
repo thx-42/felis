@@ -14,6 +14,11 @@ import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
 export const matchPayloadSchema = z.object({
   libraryKey: z.string().min(1),
   path: z.string().min(1),
+  /** Which file it was: a later file at the same path is another one. */
+  file: z.object({
+    name: z.string(),
+    addedBy: z.string().nullable(),
+  }),
   party: documentPartySchema,
 });
 export type MatchPayload = z.infer<typeof matchPayloadSchema>;
@@ -27,7 +32,11 @@ export async function readMatchDocument(
   const target = targetOfLibraryKey(payload.libraryKey);
   try {
     const content = await readNoteContent(actor.dataDir, target, payload.path);
-    return storedDocumentOf(payload.path, content);
+    const stored = storedDocumentOf(payload.path, content);
+    const same =
+      stored.name === payload.file.name &&
+      stored.addedBy === payload.file.addedBy;
+    return same ? stored : null;
   } catch (error) {
     if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") {
       return null;
@@ -63,6 +72,12 @@ function applyMatchNo(
     owner: document.addedBy,
     originDocPath: payload.path,
     readerMemberId: document.classifiedBy ?? actor.memberId,
+    at: now,
+  });
+  // What the document said about them stays, as for any new card.
+  addPartyFacts(actor.db, created.id, payload.party.data, {
+    name: document.name,
+    path: payload.path,
     at: now,
   });
   return created.id;

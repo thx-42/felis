@@ -75,14 +75,23 @@ function bestCandidate(
   let best:
     | { candidate: PartyCandidate; score: number; reasons: MatchReason[] }
     | undefined;
+  let runnerUp = 0;
+  // A company is never a person's card, nor the other way round.
+  const company = party.kind === "company";
   for (const candidate of candidates) {
+    if ((candidate.row.kind === "company") !== company) continue;
     const result = matchScore(
       { name, data: party.data },
       { names: candidate.names, facts: candidate.facts },
     );
     if (best === undefined || result.score > best.score) {
+      runnerUp = best?.score ?? 0;
       best = { candidate, ...result };
-    }
+    } else runnerUp = Math.max(runnerUp, result.score);
+  }
+  // Two cards as likely: none is linked alone, someone is asked (D-302).
+  if (best && best.score >= 90 && runnerUp >= 90) {
+    return { ...best, score: 89 };
   }
   return best;
 }
@@ -147,6 +156,7 @@ function linkParty(
       name,
       libraryKey: state.library,
       path,
+      file: { name: document.name, addedBy: document.addedBy },
       party,
       reasons: best.reasons,
     });

@@ -75,6 +75,7 @@ export function askMatch(
     name: string;
     libraryKey: string;
     path: string;
+    file: MatchPayload["file"];
     party: DocumentParty;
     reasons: readonly MatchReason[];
   },
@@ -82,6 +83,7 @@ export function askMatch(
   const payload: MatchPayload = {
     libraryKey: input.libraryKey,
     path: input.path,
+    file: input.file,
     party: input.party,
   };
   const existing = openMatchQuestion(

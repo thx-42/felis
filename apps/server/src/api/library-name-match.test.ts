@@ -1,6 +1,11 @@
 // Name matching links obvious parties, asks about the doubtful ones, and
 // applies the answer to the document and the card (D-302).
-import { documentDetailSchema, personQuestionSchema, z } from "@felis/shared";
+import {
+  documentDetailSchema,
+  personCardDetailSchema,
+  personQuestionSchema,
+  z,
+} from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { idle } from "../documents/reading-queue.ts";
 import { detailOf, send } from "./people-testing.ts";
@@ -101,7 +106,13 @@ test("no on a match question creates a provisional card linked to the document",
   scene = await readerScene();
   const { server, base, cardsBase, setReply, upload } = scene;
   await createCard("person", "Teo Babou");
-  setReply(invoice([party("Theo BADOU", "person")]));
+  setReply(
+    invoice([
+      party("Theo BADOU", "person", [
+        { key: "adresse", value: "3 rue des Lilas", where: "p. 1" },
+      ]),
+    ]),
+  );
   const response = await upload(
     server.browser,
     "contrat-2.txt",
@@ -128,6 +139,10 @@ test("no on a match question creates a provisional card linked to the document",
     originDocPath: added.path,
   });
   if (!created) throw new Error("missing card");
+  const detail = personCardDetailSchema.parse(
+    await (await server.browser.get(`${cardsBase}/${created.id}`)).json(),
+  );
+  expect(detail.facts.map((one) => one.value)).toContain("3 rue des Lilas");
   expect((await docDetail(server, base, added.path)).people).toEqual([
     { cardId: created.id, name: "Theo BADOU", kind: "person" },
   ]);
@@ -167,13 +182,13 @@ test("the same SIREN links a company even when the name differs", async () => {
     server.browser,
     `${cardsBase}/${dupont.id}/facts`,
     "POST",
-    { key: "SIREN", value: "123456789", source: "Registre", confidence: 95 },
+    { key: "SIREN", value: "732829320", source: "Registre", confidence: 95 },
   );
   expect(fact.status).toBe(200);
   setReply(
     invoice([
       party("DUPONT SARL", "company", [
-        { key: "SIREN", value: "123 456 789", where: "p. 1" },
+        { key: "SIREN", value: "732 829 320", where: "p. 1" },
       ]),
     ]),
   );

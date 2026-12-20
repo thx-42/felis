@@ -135,6 +135,20 @@ function scoreName(input: string, candidate: string): MatchResult {
   return { score, reasons: [...reasons] };
 }
 
+/** SIREN numbers carry a Luhn check digit. */
+function luhn(digits: string): boolean {
+  let sum = 0;
+  for (let i = 0; i < digits.length; i += 1) {
+    let digit = Number(digits[digits.length - 1 - i]);
+    if (i % 2 === 1) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+  }
+  return sum % 10 === 0;
+}
+
 type ClueKind = "email" | "phone" | "siren" | "address";
 
 function clueKind(key: string, value: string): [ClueKind, string] | null {
@@ -144,14 +158,7 @@ function clueKind(key: string, value: string): [ClueKind, string] | null {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "");
   const trimmed = value.trim();
-  if (
-    name.includes("email") ||
-    name.includes("mail") ||
-    name.includes("courriel")
-  ) {
-    const email = trimmed.toLowerCase();
-    return email === "" ? null : ["email", email];
-  }
+  // Only a real address counts: "inconnu" in an e-mail field is no clue.
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
     return ["email", trimmed.toLowerCase()];
   }
@@ -159,16 +166,13 @@ function clueKind(key: string, value: string): [ClueKind, string] | null {
     const digits = trimmed.replace(/\D/g, "");
     return digits.length >= 6 ? ["phone", digits] : null;
   }
+  // A SIREN only from a field named so, and valid: a contract number is not.
   if (/siren|siret/.test(name)) {
     const digits = trimmed.replace(/\D/g, "");
-    return digits.length >= 9 ? ["siren", digits] : null;
-  }
-  const digits = trimmed.replace(/\D/g, "");
-  if (
-    /^\d[\d\s.-]*$/.test(trimmed) &&
-    (digits.length === 9 || digits.length === 14)
-  ) {
-    return ["siren", digits];
+    const siren = digits.slice(0, 9);
+    return (digits.length === 9 || digits.length === 14) && luhn(siren)
+      ? ["siren", siren]
+      : null;
   }
   if (
     /adresse|address|domicile|siege|localisation|location|rue|street/.test(name)
@@ -225,6 +229,9 @@ export function matchScore(
   if (siren) reasons.push("sameSiren");
   if (phone) reasons.push("samePhone");
   if (address) reasons.push("sameAddress");
+  // A near spelling alone never links by itself: two people can be one
+  // letter apart. Only the same name, or a strong clue, reaches 90 (D-302).
+  if (best.score < 100) score = Math.min(score, 89);
   if (email || siren) score = Math.max(score, 95);
   if (phone) score = Math.max(score, 75);
   if (address) score = Math.max(score, 60);
