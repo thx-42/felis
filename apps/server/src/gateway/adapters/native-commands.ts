@@ -16,7 +16,10 @@ const discordLocales: Partial<Record<Locale, string>> = {
   zh: "zh-CN",
 };
 
-function description(locale: Locale, name: GatewayCommandName): string {
+function description(
+  locale: Locale,
+  name: GatewayCommandName | "here" | "unhere",
+): string {
   return translate(locale, `gateway:commands.descriptions.${name}`);
 }
 
@@ -56,7 +59,7 @@ export function telegramCommands(locale: Locale): TelegramCommand[] {
 }
 
 export function discordCommands(): DiscordCommand[] {
-  return gatewayCommandNames.map((name) => ({
+  return ([...gatewayCommandNames, "here", "unhere"] as const).map((name) => ({
     name,
     description: description("en", name),
     descriptionLocalizations: discordLocalizations((locale) =>

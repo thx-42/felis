@@ -103,6 +103,8 @@ export async function discordCommandsCase(): Promise<void> {
     "status",
     "limits",
     "help",
+    "here",
+    "unhere",
   ]);
   const agent = fake.commands[0]?.find((command) => command.name === "agent");
   expect(agent).toMatchObject({

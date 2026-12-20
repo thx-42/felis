@@ -1,5 +1,6 @@
 {
   "errors": {
+    "discordOffline": "Connexion Discord impossible. Vérifie le jeton du bot et active Message Content Intent dans le portail Discord, puis réessaie.",
     "connectionNotFound": "Cette connexion Gateway n’existe pas ou a été supprimée.",
     "forbidden": "Seuls les administrateurs du workspace gèrent les connexions Gateway. Tu peux seulement relier ton compte ou gérer ton Agent WhatsApp personnel.",
     "agentNotFound": "L’agent choisi pour répondre n’existe pas dans ce workspace : choisis-en un autre.",
@@ -20,6 +21,8 @@
     "howToLink": "Bonjour ! Je ne vous connais pas encore. Si on vous a donné un code pour parler à {{name}}, envoyez-le-moi ici."
   },
   "commands": {
+    "here": "Je répondrai ici aux comptes liés, même sans mention.",
+    "unhere": "La règle de réponse habituelle s’applique de nouveau ici.",
     "newCreated": "✨ Nouvelle session {{number}} avec {{agent}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
     "stopped": "⏹️ J’ai arrêté la réponse en cours.",
     "nothingRunning": "Aucune réponse en cours dans ce fil.",
@@ -33,6 +36,8 @@
     },
     "unknownCommand": "Commande inconnue. Envoie /help pour voir les commandes disponibles.",
     "descriptions": {
+      "here": "Répondre ici sans mention",
+      "unhere": "Rétablir la règle de réponse habituelle ici",
       "new": "Nouvelle conversation",
       "stop": "Arrêter la réponse en cours",
       "agent": "Changer d’agent",

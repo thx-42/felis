@@ -318,12 +318,14 @@
     "title": "Vincular tu cuenta a {{label}}",
     "prompt": "Envía este código a {{who}} en un mensaje privado, desde tu cuenta:",
     "waiting": "Esperando el mensaje",
-    "valid10Min": "Válido 10 min",
+    "validFor": "Válido {{clock}}",
+    "expired": "Este código ha caducado. Vuelve a iniciar la vinculación para obtener otro.",
     "done": "Hecho. {{agent}} te reconoce en {{network}}.",
     "fallbackBot": "tu bot",
     "fallbackNumber": "este número"
   },
   "errors": {
+    "discordOffline": "No se pudo conectar a Discord. Comprueba el token del bot y activa Message Content Intent en el portal de Discord. Vuelve a intentarlo.",
     "imessageDiskAccess": "felis no puede leer Mensajes en este Mac",
     "imessageDiskAccessHint": "En el Mac vinculado, abre Ajustes del Sistema › Privacidad y seguridad › Acceso total al disco, activa felis y reinicia la app. Los mensajes recibidos mientras tanto llegarán después."
   }

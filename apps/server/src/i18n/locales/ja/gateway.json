@@ -1,5 +1,6 @@
 {
   "errors": {
+    "discordOffline": "Discord に接続できません。ボットのトークンを確認し、Discord ポータルで Message Content Intent を有効にして再試行してください。",
     "connectionNotFound": "この Gateway 接続は存在しないか、削除されました。",
     "forbidden": "Gateway 接続を管理できるのはワークスペースの管理者だけです。自分のアカウントの連携や個人用の WhatsApp エージェントの管理は引き続きできます。",
     "agentNotFound": "応答するエージェントがこのワークスペースに存在しません。別のエージェントを選んでください。",
@@ -20,6 +21,8 @@
     "howToLink": "こんにちは！まだあなたを知りません。{{name}} と話すためのコードを受け取っている場合は、ここに送ってください。"
   },
   "commands": {
+    "here": "ここでは連携済みのアカウントにメンションなしでも返信します。",
+    "unhere": "通常の返信ルールに戻しました。",
     "newCreated": "✨ {{agent}} との新しいセッション {{number}}\nモデル：{{model}}\n推論レベル：{{effort}}",
     "stopped": "⏹️ 進行中の応答を停止しました。",
     "nothingRunning": "このスレッドで進行中の応答はありません。",
@@ -33,6 +36,8 @@
     },
     "unknownCommand": "不明なコマンドです。利用できるコマンドは /help で確認してください。",
     "descriptions": {
+      "here": "ここでメンションなしで返信する",
+      "unhere": "ここの返信ルールを元に戻す",
       "new": "新しい会話",
       "stop": "進行中の応答を停止",
       "agent": "エージェントを変更",

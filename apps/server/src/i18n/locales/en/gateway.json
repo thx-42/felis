@@ -1,5 +1,6 @@
 {
   "errors": {
+    "discordOffline": "Discord connection failed. Check the bot token and enable Message Content Intent in the Discord portal, then retry.",
     "connectionNotFound": "This Gateway connection does not exist or has been deleted.",
     "forbidden": "Only workspace administrators manage Gateway connections. You can still link your own account or manage your personal WhatsApp Agent.",
     "agentNotFound": "The agent chosen to answer does not exist in this workspace: pick another one.",
@@ -20,6 +21,8 @@
     "howToLink": "Hello! I don’t know you yet. If someone gave you a code to talk to {{name}}, send it to me here."
   },
   "commands": {
+    "here": "I’ll reply to linked accounts here even without a mention.",
+    "unhere": "The usual reply policy applies here again.",
     "newCreated": "✨ New session {{number}} with {{agent}}\nModel: {{model}}\nReasoning: {{effort}}",
     "stopped": "⏹️ I stopped the current reply.",
     "nothingRunning": "No reply in progress in this thread.",
@@ -33,6 +36,8 @@
     },
     "unknownCommand": "Unknown command. Send /help to see the available commands.",
     "descriptions": {
+      "here": "Reply here without a mention",
+      "unhere": "Restore the usual reply policy here",
       "new": "New conversation",
       "stop": "Stop the current reply",
       "agent": "Switch agent",

@@ -7,6 +7,7 @@ import {
 } from "./cases/commands.ts";
 import {
   defaultDenyCase,
+  discordChannelsCase,
   dmSessionCase,
   groupPoliciesCase,
   legacyDmCase,
@@ -40,6 +41,10 @@ test(
 test("limits lists accessible providers in private chats only", limitsCase);
 test("pairing codes are hashed, single-use, and expire", pairingCodeCase);
 test("pairing in felis links the account and confirms", pairingInboundCase);
+test(
+  "Discord requires a connection and scopes automatic replies to the selected channel",
+  discordChannelsCase,
+);
 test("group policies allow mentions, all messages, or none", groupPoliciesCase);
 test("slash commands report status, switch agents, and help", commandsInfoCase);
 test(

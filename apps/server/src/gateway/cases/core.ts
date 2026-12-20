@@ -258,3 +258,27 @@ export async function dmSessionCase(): Promise<void> {
     title: "Famille",
   });
 }
+
+export async function discordChannelsCase(): Promise<void> {
+  const s = await createScene();
+  const { id } = addTelegram(s, { network: "discord" });
+  expect(() => pair(s, id, s.ids.ownerUserId)).toThrow(
+    fr("gateway:errors.discordOffline"),
+  );
+  await s.service.startConnection(id);
+  pair(s, id, s.ids.ownerUserId);
+  pair(s, id, s.ids.leaUserId, "lea");
+  const group = { externalChatId: "123", isGroup: true };
+  await send(s, id, { ...group, bodyText: "/here", externalUserId: "lea" });
+  await send(s, id, group);
+  expect(s.calls.respond).toHaveLength(0);
+  await send(s, id, { ...group, bodyText: "/here" });
+  await send(s, id, group);
+  await send(s, id, { ...group, externalThreadId: "456" });
+  expect(s.calls.respond).toHaveLength(1);
+  await send(s, id, { ...group, bodyText: "/unhere" });
+  await send(s, id, group);
+  expect(s.calls.respond).toHaveLength(1);
+  await send(s, id);
+  expect(s.calls.respond).toHaveLength(2);
+}

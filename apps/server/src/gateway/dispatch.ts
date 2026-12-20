@@ -14,6 +14,7 @@ import {
   rememberInbound,
   syncRespondingAgent,
 } from "./conversation.ts";
+import { configureDiscord, groupAllowed } from "./group-policy.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
 import type { ProgressState } from "./progress.ts";
@@ -85,16 +86,6 @@ function resolveAccess(
   if (!linked) return undefined;
   if (connection.ownerMemberId === null) return linked;
   return linked.memberId === connection.ownerMemberId ? linked : undefined;
-}
-
-function groupAllowed(
-  connection: GatewayConnectionRow,
-  msg: GatewayInboundMessage,
-): boolean {
-  if (msg.isGroup !== true) return true;
-  if (connection.groupPolicy === "never") return false;
-  if (connection.groupPolicy === "mention") return msg.mentionedBot === true;
-  return true;
 }
 
 function pendingAsk(db: Database, threadId: string) {
@@ -208,6 +199,8 @@ export async function handleInbound(
     await sendTo(adapter, msg, accountRequestReply(deps.db, linked, locale));
     return;
   }
+  const reply = configureDiscord(deps.db, connection, msg, linked, locale);
+  if (reply) return sendTo(adapter, msg, reply);
   if (!groupAllowed(connection, msg)) return;
   const chat = ensureGatewayChat(deps.db, connection, linked, msg, locale);
   if (!chat) return;

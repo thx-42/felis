@@ -318,12 +318,14 @@
     "title": "Link your account to {{label}}",
     "prompt": "Send this code to {{who}} in a private message, from your account:",
     "waiting": "Waiting for the message",
-    "valid10Min": "Valid for 10 min",
+    "validFor": "Valid for {{clock}}",
+    "expired": "This code has expired. Start linking again to get a new one.",
     "done": "All set. {{agent}} recognises you on {{network}}.",
     "fallbackBot": "your bot",
     "fallbackNumber": "this number"
   },
   "errors": {
+    "discordOffline": "Discord connection failed. Check the bot token and enable Message Content Intent in the Discord portal, then retry.",
     "imessageDiskAccess": "felis can't read Messages on this Mac",
     "imessageDiskAccessHint": "On the linked Mac, open System Settings › Privacy & Security › Full Disk Access, turn on felis, then restart the app. Messages received meanwhile will come through afterwards."
   }

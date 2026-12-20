@@ -1,5 +1,6 @@
 {
   "errors": {
+    "discordOffline": "无法连接 Discord。请检查机器人令牌并在 Discord 门户中启用 Message Content Intent，然后重试。",
     "connectionNotFound": "此 Gateway 连接不存在或已被删除。",
     "forbidden": "只有工作区管理员可以管理 Gateway 连接。你仍然可以关联自己的账号或管理你的个人 WhatsApp 智能体。",
     "agentNotFound": "所选负责回复的智能体在此工作区中不存在：请另选一个。",
@@ -20,6 +21,8 @@
     "howToLink": "你好！我还不认识你。如果有人给了你和 {{name}} 聊天的验证码，请在这里发给我。"
   },
   "commands": {
+    "here": "我会在这里回复已关联的账号，无需提及我。",
+    "unhere": "已恢复此处的默认回复规则。",
     "newCreated": "✨ 与 {{agent}} 的新会话 {{number}}\n模型：{{model}}\n推理强度：{{effort}}",
     "stopped": "⏹️ 我已停止当前回复。",
     "nothingRunning": "此对话中没有正在进行的回复。",
@@ -33,6 +36,8 @@
     },
     "unknownCommand": "未知命令。发送 /help 查看可用命令。",
     "descriptions": {
+      "here": "在此处无需提及即可回复",
+      "unhere": "恢复此处的默认回复规则",
       "new": "新对话",
       "stop": "停止当前回复",
       "agent": "切换智能体",

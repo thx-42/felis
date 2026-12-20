@@ -318,12 +318,14 @@
     "title": "将你的账号关联到 {{label}}",
     "prompt": "从你的账号向 {{who}} 发送私信，内容为此代码：",
     "waiting": "等待消息",
-    "valid10Min": "10 分钟内有效",
+    "validFor": "剩余 {{clock}}",
+    "expired": "此代码已过期。请重新开始关联以获取新代码。",
     "done": "完成了。{{agent}} 已在 {{network}} 上认出你。",
     "fallbackBot": "机器人",
     "fallbackNumber": "此号码"
   },
   "errors": {
+    "discordOffline": "无法连接 Discord。请检查机器人令牌并在 Discord 门户中启用 Message Content Intent，然后重试。",
     "imessageDiskAccess": "felis 无法读取这台 Mac 上的信息",
     "imessageDiskAccessHint": "在已关联的 Mac 上，打开“系统设置”›“隐私与安全性”›“完全磁盘访问权限”，启用 felis，然后重启应用。期间收到的信息之后会送达。"
   }

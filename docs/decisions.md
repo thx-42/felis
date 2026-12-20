@@ -4185,6 +4185,11 @@ appairage par code, commandes slash, boutons d’accord natifs.
 - **Refus par défaut.** Une identité externe ne parle à un agent qu’une fois reliée à un membre,
   par un code à usage unique (10 min) que le membre envoie lui-même depuis ce compte. Les actions
   passent par `authorize()` avec les droits de ce membre. Les inconnus ne reçoivent rien.
+- **Discord** : la liaison attend la connexion effective du bot. Les comptes liés peuvent
+  lui écrire en privé. Avec la règle par mention, un gestionnaire du workspace peut activer
+  les réponses sans mention dans le salon ou le fil courant (`/here`) et retirer cette exception
+  (`/unhere`). Les identifiants sont conservés dans la configuration de la connexion. La règle
+  « jamais » reste prioritaire.
 - **Jetons au coffre** (`gateway-<messagerie>`), jamais dans le contexte d’un modèle.
 - **Outils hors de felis** : tout reste disponible sauf l’interface générative (remplacée par
   des questions en texte), la prise en main de l’ordinateur, le canevas de design et le

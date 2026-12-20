@@ -3,12 +3,12 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import type { People } from "../../manage/queries.ts";
 import { Button } from "../../ui/button.tsx";
-import { errorText } from "../errors.ts";
 import { useCreatePairingCode } from "./api.ts";
 import { connectionLabel, networkName, pairingWho } from "./helpers.ts";
 import { GatewayDialog } from "./modal.tsx";
 import { NetworkBadge } from "./network-badge.tsx";
-import { CodeBlock, SuccessNote, Waiting } from "./wizard-parts.tsx";
+import { PairingLink } from "./pairing-code.tsx";
+import { SuccessNote } from "./wizard-parts.tsx";
 
 export function PairingDialog({
   workspaceId,
@@ -55,25 +55,12 @@ export function PairingDialog({
               })}
             </SuccessNote>
           ) : (
-            <>
-              <p className="text-sm text-ink-2">
-                {t("pairing.prompt", {
-                  who: pairingWho(connection, overview, t),
-                })}
-              </p>
-              {pair.data ? <CodeBlock code={pair.data.code} /> : null}
-              {pair.error ? (
-                <p role="alert" className="text-sm text-danger">
-                  {errorText(pair.error)}
-                </p>
-              ) : null}
-              {pair.isPending || pair.data ? (
-                <Waiting
-                  label={t("pairing.waiting")}
-                  hint={pair.data ? t("pairing.valid10Min") : undefined}
-                />
-              ) : null}
-            </>
+            <PairingLink
+              pairing={pair.data}
+              pending={pair.isPending}
+              error={pair.error}
+              who={pairingWho(connection, overview, t)}
+            />
           )}
         </div>
         <footer className="flex justify-end gap-2 border-line border-t px-5 py-3.5">
