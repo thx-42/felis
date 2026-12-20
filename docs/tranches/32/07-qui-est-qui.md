@@ -12,6 +12,9 @@ sont reconnus comme Teo Babou. Chaque rapprochement a une confiance :
   (« même prénom, adresse identique, une lettre de différence ») ; **aussi par message** si le
   document est important (identité, impôts, banque, santé, juridique).
 - **Moins de 50 %** : nouvelle fiche proposée.
+- Les **entités** (personnes et entreprises sans compte, PR 5 et 6) passent par le même
+  rapprochement : « DUPONT CHAUFFAGE SARL » et « Dupont Chauffage » sont la même fiche. Pour une
+  entité sous 90 %, pas de question : fiche « À vérifier » (fusion possible depuis la fiche).
 - Seuils fixes (validés par Teo). Doute sur quelqu’un : question à la personne et aux admins, la
   première réponse tranche, l’autre voit qui a répondu (infrastructure de la PR 5).
 

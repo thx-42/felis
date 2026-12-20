@@ -28,6 +28,12 @@ Branche `feat/people-library-links` depuis `dev` après les PR 5 et 9 (la PR 9 c
   Le graphe et la recherche existants fonctionnent donc sans nouveau moteur.
 - **Personnes dans le graphe** : nœuds virtuels `person:<memberId>` (non éditables comme notes),
   `LibraryGraph` gagne `kind: "note" | "document" | "person"`.
+- **Entités tirées des documents** : la lecture d’un fichier relève aussi ses **parties** (émetteur
+  d’une facture, agence d’un bail, médecin d’une ordonnance, entreprise cliente d’un contrat),
+  chacune `person` ou `company`. Rapprochée d’une fiche existante (PR 7) : liée. Sinon : fiche
+  créée « À vérifier » (`status: provisional`, `originDocPath`), sans question (la liste « À
+  vérifier » en tient lieu). Les données relevées (adresse, SIREN, contact) deviennent des faits
+  sourcés de la fiche. L’onglet Fichiers montre « Personnes et entreprises » sous le résumé.
 - **Classement à l’arrivée** : la lecture de la PR 9 (texte, type, données) gagne les personnes par sortie structurée
   (zod), rapprochement des noms par la PR 7 ; tant que la PR 7 n’est pas là, seulement les
   personnes du fil.
@@ -38,5 +44,7 @@ Branche `feat/people-library-links` depuis `dev` après les PR 5 et 9 (la PR 9 c
 ## Tests
 
 - Un PDF reçu dans un fil Gateway devient un document typé lié à la personne du fil.
+- Une facture d’une entreprise inconnue crée une fiche « À vérifier » avec l’adresse relevée ; une
+  seconde facture de la même entreprise se lie à cette fiche au lieu d’en créer une autre.
 - Une personne « seulement les siens » ne retrouve pas le document d’une autre.
 - Le graphe d’une fiche renvoie ses documents et ses proches ; celui d’un document, ses personnes.

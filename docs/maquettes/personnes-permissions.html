@@ -271,6 +271,7 @@ const EX = {
       aka: "Léa M., MARTIN Léa, « ma chérie » (dans les messages de Teo)",
       facts: [["Anniversaire", "14 mars", "Dit par Teo"], ["Téléphone", "06 12 34 56 78", "Telegram"], ["Adresse", "12 rue des Lilas, Lyon", "Bail appartement"], ["Allergie", "Arachides", "Ordonnance du 3 février"], ["Travail", "Infirmière, CHU de Lyon", "Dit par Léa"]],
       docs: [["Bail appartement", "Contrat", "Signé par Léa et Teo"], ["Ordonnance du 3 février", "Santé", "Léa est la patiente"], ["Billets Lyon – Kyoto", "Voyage", "Léa est passagère"]],
+      notes: [["Préfère qu’on lui écrive après 18 h, elle travaille de jour.", "Teo, le 4 janvier"]],
       learned: [["Elle part à Kyoto du 2 au 16 avril", "Billets Lyon – Kyoto, hier"], ["Elle préfère « Léa » à « Léonie »", "Message de Léa, lundi"]],
       links: [["Teo", "compagnon"], ["Jules", "fils"], ["Josette", "belle-famille"], ["Bail", "doc"], ["Ordonnance", "doc"]],
     },
@@ -287,30 +288,47 @@ const EX = {
       ]],
     ],
     files: [
-      { name: "Facture chaudière.jpg", type: "Facture", date: "14 nov. 2026", people: ["teo"], read: "Photo lue par reconnaissance de texte", photo: true,
+      { name: "Facture chaudière.jpg", type: "Facture", date: "14 nov. 2026", people: ["teo"], ents: ["dupont"], read: "Photo lue par reconnaissance de texte", photo: true,
         sum: "Réparation de la chaudière par Dupont Chauffage : thermocouple remplacé, 186,40 €. Garantie pièce de 2 ans.",
         data: [["Entreprise", "Dupont Chauffage", "en-tête"], ["Montant", "186,40 € TTC", "bas de page"], ["Date", "14 novembre 2026", "en-tête"], ["Garantie", "2 ans, jusqu’au 14/11/2028", "ligne 6"]],
         notes: [["Si la chaudière retombe en panne avant le 14/11/2028, la pièce est garantie : rappeler Dupont Chauffage avant d’appeler quelqu’un d’autre.", "Minou, en lisant la facture"], ["Le technicien s’appelle Karim, très bien.", "Teo, le 15 novembre"]],
         links: [["Agenda", "Entretien annuel de la chaudière, 14 nov. 2027"]],
         text: "DUPONT CHAUFFAGE\n8 rue Paul-Bert, 69003 Lyon\nFACTURE N° 2026-1142 du 14/11/2026\nClient : M. BABOU Teo, 12 rue des Lilas\nIntervention : chaudière gaz, panne d’allumage\nRemplacement du thermocouple (garantie pièce 2 ans)\nMain-d’œuvre 1 h : 95,00 €\nPièce : 60,33 €\nTotal TTC : 186,40 €" },
-      { name: "Bail appartement.pdf", type: "Contrat", date: "1 juil. 2025", people: ["teo", "lea"], read: "Texte du PDF · 12 pages",
+      { name: "Bail appartement.pdf", type: "Contrat", date: "1 juil. 2025", people: ["teo", "lea"], ents: ["bellecour"], read: "Texte du PDF · 12 pages",
         sum: "Bail du 12 rue des Lilas signé par Teo et Léa avec Bellecour Immobilier, pour 3 ans à partir du 1er juillet 2025.",
         data: [["Loyer", "1 150 € par mois", "p. 2"], ["Charges", "120 € par mois", "p. 2"], ["Début", "1er juillet 2025", "p. 1"], ["Préavis", "3 mois (1 mois si mutation)", "p. 8"], ["Agence", "Bellecour Immobilier", "p. 1"]],
         notes: [["Le préavis tombe à 1 mois en cas de mutation professionnelle (article 8).", "Minou, en lisant le bail"], ["Dépôt de garantie versé par virement le 28 juin 2025.", "Teo, le 2 juillet 2025"]],
         links: [["Agenda", "Fin du préavis possible, 30 juin"], ["Rappel", "Loyer le 5 de chaque mois"]],
         text: "CONTRAT DE LOCATION\nEntre Bellecour Immobilier, mandataire, et M. Teo BABOU et Mme Léa MARTIN\nLogement : 12 rue des Lilas, 69003 Lyon, 3 pièces\nDurée : 3 ans à compter du 1er juillet 2025\nLoyer mensuel : 1 150 €, charges : 120 €\nArticle 8 : préavis de trois mois, réduit à un mois en cas de mutation." },
-      { name: "Modèle de quittance.docx", type: "Modèle", date: "3 janv. 2027", people: ["paul"], read: "Texte du document",
+      { name: "Modèle de quittance.docx", type: "Modèle", date: "3 janv. 2027", people: ["paul"], ents: [], read: "Texte du document",
         sum: "Modèle de quittance pour le studio de la rue Victor-Hugo, loué à Paul Girard. Minou le remplit chaque mois.",
         data: [["À remplir", "mois, date de paiement", "repéré"], ["Loyer", "550 €", "ligne 4"], ["Charges", "100 €", "ligne 5"], ["Locataire", "Paul Girard", "ligne 2"]],
         notes: [["Les charges passent à 110 € à partir de mars.", "Teo, en répondant dans Aujourd’hui"]],
         links: [["Habitude", "Quittances de Paul Girard, chaque 1er du mois"], ["E-mail", "Quittance janvier 2027 envoyée le 3 janvier"]],
         text: "QUITTANCE DE LOYER\nLocataire : Paul Girard\nLogement : studio, 4 rue Victor-Hugo, Lyon\nLoyer : 550 €\nCharges : 100 €\nPour la période de [mois], payée le [date]." },
-      { name: "Ordonnance du 3 février.pdf", type: "Santé", date: "3 févr. 2026", people: ["lea"], read: "Scan lu par reconnaissance de texte", private: "Visible par Léa et les admins",
+      { name: "Ordonnance du 3 février.pdf", type: "Santé", date: "3 févr. 2026", people: ["lea"], ents: ["morel"], read: "Scan lu par reconnaissance de texte", private: "Visible par Léa et les admins",
         sum: "Ordonnance du Dr Morel pour Léa : antihistaminique pendant 1 mois. Mentionne une allergie aux arachides.",
         data: [["Médecin", "Dr Hélène Morel", "en-tête"], ["Patiente", "Léa Martin", "en-tête"], ["Allergie", "Arachides", "ligne 3"]],
         notes: [["J’ai ajouté l’allergie aux arachides à la fiche de Léa.", "Minou, le 3 février"]],
         links: [["Fiche", "Léa Martin : allergie aux arachides"]],
         text: "Dr Hélène MOREL, médecin généraliste\nMme MARTIN Léa\nAllergie connue : arachides\nCétirizine 10 mg, 1 cp le soir pendant 1 mois" },
+    ],
+    entities: [
+      { id: "dupont", name: "Dupont Chauffage", ini: "DC", col: "#9a5b2e", kind: "company", sub: "Entreprise · chauffagiste", provisional: true, origin: "Facture chaudière.jpg",
+        facts: [["Adresse", "8 rue Paul-Bert, 69003 Lyon", "Facture chaudière"], ["Activité", "Chauffage et plomberie", "Facture chaudière"], ["Contact", "Karim, technicien", "Note de Teo"], ["Dernière fois", "14 nov. 2026, 186,40 €", "Facture chaudière"]],
+        docs: [["Facture chaudière.jpg", "Facture", "Émetteur"]],
+        notes: [["Pièce garantie jusqu’au 14/11/2028 : les rappeler en premier en cas de panne.", "Minou, d’après la facture"]],
+        links: [["Teo", "client"], ["Karim", "technicien"], ["Facture", "doc"]] },
+      { id: "bellecour", name: "Bellecour Immobilier", ini: "BI", col: "#3d6b8f", kind: "company", sub: "Entreprise · agence immobilière", origin: "Bail appartement.pdf",
+        facts: [["Adresse", "21 place Bellecour, Lyon", "Bail, p. 1"], ["E-mail", "gestion@bellecour-immo.fr", "Bail, p. 1"], ["Rôle", "Gère le logement du 12 rue des Lilas", "Bail"]],
+        docs: [["Bail appartement.pdf", "Contrat", "Mandataire du propriétaire"]],
+        notes: [["Pour l’état des lieux, demander Mme Roux.", "Léa, le 20 juin 2025"]],
+        links: [["Teo", "locataire"], ["Léa", "locataire"], ["Bail", "doc"]] },
+      { id: "morel", name: "Dr Hélène Morel", ini: "HM", col: "#6b5a8f", kind: "person", sub: "Personne · médecin généraliste", provisional: true, origin: "Ordonnance du 3 février.pdf", private: "Visible par Léa et les admins",
+        facts: [["Métier", "Médecin généraliste", "Ordonnance"], ["Cabinet", "15 cours Gambetta, Lyon", "Ordonnance"]],
+        docs: [["Ordonnance du 3 février.pdf", "Santé", "Prescriptrice"]],
+        notes: [],
+        links: [["Léa", "patiente"], ["Ordonnance", "doc"]] },
     ],
     hint: "« garantie », « Karim » ou « préavis »",
     stranger: { name: "Josette", app: "iMessage", code: "4821" },
@@ -341,6 +359,7 @@ const EX = {
       aka: "Mme C. DURAND, Claire D., « la cliente de Lyon »",
       facts: [["Entreprise", "Durand SA, directrice générale", "Contrat de prestation"], ["Téléphone", "06 98 76 54 32", "WhatsApp"], ["E-mail", "c.durand@durand-sa.fr", "Dit par Teo"], ["Préférence", "Préfère être appelée le matin", "Dit par Marc"]],
       docs: [["Contrat de prestation Durand SA", "Contrat", "Elle signe pour Durand SA"], ["Devis n° 2026-118", "Devis", "Destinataire"], ["Compte rendu réunion 12/12", "Réunion", "Participante"]],
+      notes: [["Préfère les points le mardi matin.", "Marc, le 5 décembre"]],
       learned: [["Le lot 1 doit être livré le 15 mars", "Contrat de prestation, hier"], ["Elle a validé le planning par WhatsApp", "Message de Claire, lundi"]],
       links: [["Teo", "fournisseur"], ["Marc", "suit le dossier"], ["Durand SA", "entreprise"], ["Contrat", "doc"], ["Devis 118", "doc"]],
     },
@@ -357,24 +376,41 @@ const EX = {
       ]],
     ],
     files: [
-      { name: "Ticket fournitures.jpg", type: "Dépense", date: "9 déc. 2026", people: ["marc"], read: "Photo lue par reconnaissance de texte", photo: true,
+      { name: "Ticket fournitures.jpg", type: "Dépense", date: "9 déc. 2026", people: ["marc"], ents: ["papeterie"], read: "Photo lue par reconnaissance de texte", photo: true,
         sum: "Achat de fournitures de bureau par Marc : 64,90 € TTC, à rembourser sur la note de frais de décembre.",
         data: [["Magasin", "Papeterie Centrale", "en-tête"], ["Montant", "64,90 € TTC (TVA 10,82 €)", "bas"], ["Date", "9 décembre 2026", "en-tête"], ["Payé par", "Marc Diallo (carte perso)", "déduit"]],
         notes: [["À rembourser à Marc avec la note de frais de décembre.", "Nova, en lisant le ticket"], ["Validé, à payer avec les salaires.", "Sarah, le 10 décembre"]],
         links: [["Rappel", "Notes de frais à payer, 28 décembre"]],
         text: "PAPETERIE CENTRALE\n09/12/2026 14:32\nRAMETTE A4 x5 ........ 27,50\nCLASSEURS x6 ......... 22,80\nSTYLOS GEL x10 ....... 14,60\nTOTAL TTC ............ 64,90\ndont TVA 20% ......... 10,82\nCB **** 4417" },
-      { name: "Contrat de prestation Durand SA.pdf", type: "Contrat", date: "2 déc. 2026", people: ["durand", "teo"], read: "Texte du PDF · 9 pages",
+      { name: "Contrat de prestation Durand SA.pdf", type: "Contrat", date: "2 déc. 2026", people: ["durand", "teo"], ents: ["durandsa"], read: "Texte du PDF · 9 pages",
         sum: "Contrat entre l’Atelier Badou et Durand SA : refonte du site en deux lots, 18 000 € HT, lot 1 livré le 15 mars.",
         data: [["Montant", "18 000 € HT", "p. 3"], ["Lot 1", "livraison le 15 mars 2027", "p. 4"], ["Acompte", "30 % à la signature", "p. 5"], ["Signataire", "Claire Durand, directrice générale", "p. 9"]],
         notes: [["Pénalité de 1 % par semaine de retard sur le lot 1 (article 7).", "Nova, en lisant le contrat"], ["Claire préfère les points le mardi matin.", "Marc, le 5 décembre"]],
         links: [["Agenda", "Livraison du lot 1, 15 mars"], ["Rappel", "Facture d’acompte, 1er février"]],
         text: "CONTRAT DE PRESTATION\nEntre ATELIER BADOU et DURAND SA, représentée par Mme C. DURAND\nObjet : refonte du site, lots 1 et 2\nPrix : 18 000 € HT, acompte de 30 %\nArticle 7 : pénalité de 1 % par semaine de retard." },
-      { name: "Modèle de quittance bureau.docx", type: "Modèle", date: "3 janv. 2027", people: ["hugo"], read: "Texte du document",
+      { name: "Modèle de quittance bureau.docx", type: "Modèle", date: "3 janv. 2027", people: ["hugo"], ents: ["lumen"], read: "Texte du document",
         sum: "Modèle de quittance pour le bureau du 2e étage sous-loué à Studio Lumen. Nova le remplit chaque mois.",
         data: [["À remplir", "mois, date de paiement", "repéré"], ["Loyer", "750 € HT", "ligne 4"], ["Charges", "150 € HT", "ligne 5"], ["Locataire", "Studio Lumen (Hugo Petit)", "ligne 2"]],
         notes: [["Mettre Sarah en copie de chaque quittance.", "Teo, en répondant dans Aujourd’hui"]],
         links: [["Habitude", "Quittances de Hugo Petit, chaque 1er du mois"]],
         text: "QUITTANCE DE LOYER\nLocataire : Studio Lumen, M. Hugo Petit\nLocal : bureau 2e étage\nLoyer : 750 € HT\nCharges : 150 € HT\nPour la période de [mois], payée le [date]." },
+    ],
+    entities: [
+      { id: "papeterie", name: "Papeterie Centrale", ini: "PC", col: "#9a5b2e", kind: "company", sub: "Entreprise · fournitures de bureau", provisional: true, origin: "Ticket fournitures.jpg",
+        facts: [["Activité", "Fournitures de bureau", "Ticket fournitures"], ["Dernier achat", "9 déc. 2026, 64,90 €", "Ticket fournitures"]],
+        docs: [["Ticket fournitures.jpg", "Dépense", "Vendeur"]],
+        notes: [],
+        links: [["Marc", "acheteur"], ["Ticket", "doc"]] },
+      { id: "durandsa", name: "Durand SA", ini: "DS", col: "#3d6b8f", kind: "company", sub: "Entreprise · cliente", origin: "Contrat de prestation Durand SA.pdf",
+        facts: [["SIREN", "512 345 678", "Contrat, p. 1"], ["Siège", "Villeurbanne", "Contrat, p. 1"], ["Contact", "Claire Durand, directrice générale", "Contrat, p. 9"], ["En cours", "Refonte du site, 18 000 € HT", "Contrat, p. 3"]],
+        docs: [["Contrat de prestation Durand SA.pdf", "Contrat", "Cliente"], ["Devis n° 2026-118", "Devis", "Destinataire"]],
+        notes: [["Paiement à 45 jours fin de mois.", "Sarah, le 3 décembre"]],
+        links: [["Claire", "directrice"], ["Teo", "fournisseur"], ["Contrat", "doc"], ["Devis", "doc"]] },
+      { id: "lumen", name: "Studio Lumen", ini: "SL", col: "#6b5a8f", kind: "company", sub: "Entreprise · locataire du bureau", origin: "Modèle de quittance bureau.docx",
+        facts: [["Activité", "Studio photo", "Dit par Teo"], ["Gérant", "Hugo Petit", "Modèle de quittance"], ["Local", "Bureau du 2e étage, 900 €", "Modèle de quittance"]],
+        docs: [["Modèle de quittance bureau.docx", "Modèle", "Locataire"]],
+        notes: [],
+        links: [["Hugo", "gérant"], ["Teo", "bailleur"], ["Quittance", "doc"]] },
     ],
     hint: "« pénalité », « mardi » ou « TVA »",
     stranger: { name: "Claire", app: "WhatsApp", code: "7310" },
@@ -393,7 +429,7 @@ const DEF = {
   member: { calendar: "y", mailread: "y", mailsend: "a", remind: "y", talk: "y", others: "n", scope: "all", create: "y", receive: "y", send: "a", delete: "a", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
   reader: { calendar: "n", mailread: "n", mailsend: "n", remind: "y", talk: "y", others: "n", scope: "mine", create: "n", receive: "y", send: "n", delete: "n", web: "y", computer: "n", pay: "n", vault: "n", manage: "n" },
 };
-const S = { file: 0, q: "", ftab: "sum", newNotes: {}, texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
+const S = { kind: "all", confirmed: {}, file: 0, q: "", ftab: "sum", newNotes: {}, texts: {}, ex: "famille", screen: "today", role: null, perms: structuredClone(DEF), dec: "first", answered: {}, todo: [true, true, true], tab: "info", filter: "Tout", open: null, person: "lea", add: null };
 const X = () => EX[S.ex];
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const I = {
@@ -413,7 +449,8 @@ const I = {
 };
 const member = (id) => X().members.find((m) => m.id === id) ?? X().members[1];
 const first = (m) => m.name.split(" ")[0];
-const av = (m, size) => `<span class="av" style="background:${m.col}${size ? `;width:${size}px;height:${size}px;font-size:12px` : ""}">${h(m.ini)}</span>`;
+const who = (id) => X().entities.find((e) => e.id === id) ?? member(id);
+const av = (m, size) => `<span class="av" style="background:${m.col}${m.kind === "company" ? ";border-radius:28%" : ""}${size ? `;width:${size}px;height:${size}px;font-size:${size < 30 ? 10 : 12}px` : ""}">${h(m.ini)}</span>`;
 const roleChip = (k) => { const r = X().roles[k]; return `<span class="chip r" style="--g:${r.g}">${h(r.n)}</span>`; };
 
 function appSide() {
@@ -421,7 +458,7 @@ function appSide() {
     <button class="it ${S.screen === "today" ? "on" : ""}" data-go="today">${I.today}Aujourd’hui<span class="badge">4</span></button>
     <button class="it">${I.tasks}Tâches</button><button class="it ${S.screen === "files" ? "on" : ""}" data-go="files">${I.lib}Bibliothèque</button>
     <button class="it">${I.cal}Agenda</button>
-    <button class="it ${S.screen === "card" ? "on" : ""}" data-go="members">${I.people}Personnes</button>
+    <button class="it ${S.screen === "card" || S.screen === "people" ? "on" : ""}" data-go="people">${I.people}Personnes</button>
     <div class="ov">Conversations</div>
     <button class="it"><span class="cat" style="width:26px;height:26px;background-size:20px"></span>${h(X().agent)}</button>
     ${X().members.slice(1, 3).map((m) => `<button class="it">${av(m, 26)}${h(first(m))}</button>`).join("")}
@@ -431,7 +468,7 @@ function setSide() {
   const it = (k, ic, t) => `<button class="it ${S.screen === k ? "on" : ""}" data-go="${k}">${ic}${t}</button>`;
   return `<nav class="side"><div class="hdr">Paramètres · ${h(X().ws)}</div>
     <button class="it">${I.gear}Général</button>
-    ${it("members", I.people, "Personnes")}${it("roles", I.shield, "Rôles")}
+    ${it("members", I.people, "Membres")}${it("roles", I.shield, "Rôles")}
     <button class="it">${I.plug}Messageries</button>
     ${it("log", I.log, "Journal")}
   </nav>`;
@@ -512,7 +549,7 @@ function fileHit(f, q) {
   if (n) return ["une note", cut(n[0])];
   const d = f.data.find(([k, v]) => `${k} ${v}`.toLowerCase().includes(l));
   if (d) return ["les données", `${d[0]} : ${d[1]}`];
-  const p = f.people.map(member).find((m) => m.name.toLowerCase().includes(l));
+  const p = [...f.people, ...f.ents].map(who).find((m) => m.name.toLowerCase().includes(l));
   if (p) return ["les personnes", p.name];
   if (f.name.toLowerCase().includes(l) || f.type.toLowerCase().includes(l)) return ["le nom", f.name];
   return false;
@@ -533,8 +570,8 @@ function filesScreen() {
   const sum = `<p class="t2" style="line-height:1.55">${h(f.sum)}</p>
     <div class="lbl">Ce que ${h(x.agent)} a relevé</div>
     <div class="kv">${f.data.map(([k, v, pg]) => `<div><span class="k">${h(k)}</span><span class="v">${mark(v, S.q)}</span><span class="pg">${h(pg)}</span></div>`).join("")}</div>
-    <div class="lbl">Personnes</div>
-    <div class="pchips">${f.people.map((id) => { const m = member(id); return `<button class="pchip" data-person="${m.id}">${av(m, 22)}${h(m.name)}</button>`; }).join("")}</div>
+    <div class="lbl">Personnes et entreprises</div>
+    <div class="pchips">${[...f.people, ...f.ents].map((id) => { const m = who(id); return `<button class="pchip" data-person="${m.id}">${av(m, 22)}${h(m.name)}${m.provisional ? ` <span class="t3">· à vérifier</span>` : ""}</button>`; }).join("")}</div>
     <div class="lbl">Lié à</div>
     <div>${f.links.map(([k, t]) => `<div class="linkrow"><span class="kind">${h(k)}</span>${h(t)}</div>`).join("")}</div>`;
   const notesTab = `${notes.map(([t, by]) => `<div class="note">${mark(t, S.q)}<div class="by">${h(by)}</div></div>`).join("")}
@@ -598,8 +635,8 @@ function rentScreen() {
 /* ---------- Personnes ---------- */
 function membersScreen() {
   const x = X();
-  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Personnes</h1>
-    <p>Tous ceux qui parlent à ${h(x.agent)}, avec ou sans compte felis. Leur rôle dit ce que ${h(x.agent)} peut faire pour eux.</p></div>
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Membres</h1>
+    <p>Ceux qui parlent à ${h(x.agent)}, avec ou sans compte felis. Leur rôle dit ce que ${h(x.agent)} peut faire pour eux. Les autres personnes et les entreprises sont dans Personnes.</p></div>
     <button class="btn btn-accent" data-add>${I.plus}Ajouter une personne</button></div>
     <div class="list">${x.members.map((m) => `<button class="li" data-person="${m.id}">${av(m)}
       <span class="tx"><b>${h(m.name)}</b><span>${h(m.rel)}</span></span>
@@ -653,47 +690,88 @@ function rolesScreen() {
   </div>`;
 }
 
-/* ---------- Fiche ---------- */
-function graph() {
-  const c = X().card;
-  const m = member(S.person);
+/* ---------- Personnes (carnet) et fiches ---------- */
+function profile(id) {
+  const x = X();
+  const e = x.entities.find((v) => v.id === id);
+  if (e) return { ...e, aka: null, learned: [] };
+  const m = member(id);
+  const c = x.card.id === m.id ? x.card : { facts: [], docs: [], notes: [], learned: [], links: [], aka: null };
+  return { ...m, ...c, kind: "member", sub: m.rel };
+}
+const KINDS = [["all", "Tout"], ["member", "Membres"], ["person", "Personnes"], ["company", "Entreprises"]];
+function peopleScreen() {
+  const x = X();
+  const all = [...x.members.map((m) => profile(m.id)), ...x.entities.map((e) => profile(e.id))];
+  const shown = all.filter((p) => S.kind === "all" || p.kind === S.kind);
+  const fresh = x.entities.filter((e) => e.provisional).length;
+  return `<div class="col wide"><div class="hd"><div class="tx"><h1>Personnes</h1>
+    <p>Une fiche pour chaque personne et chaque entreprise que ${h(x.agent)} connaît : les membres, et tous ceux qu’il a trouvés dans les documents. ${fresh} fiche${fresh > 1 ? "s" : ""} à vérifier.</p></div>
+    <button class="btn">${I.plus}Nouvelle fiche</button></div>
+    <div class="filters">${KINDS.map(([k, t]) => `<button aria-pressed="${S.kind === k}" data-kind="${k}">${t}</button>`).join("")}</div>
+    <div class="list">${shown.map((p) => `<button class="li" data-person="${p.id}">${av(p)}
+      <span class="tx"><b>${h(p.name)}</b><span>${h(p.sub)}</span></span>
+      ${p.kind === "member" ? roleChip(p.role) : `<span class="nocc">${p.docs.length} document${p.docs.length > 1 ? "s" : ""}</span>${p.provisional ? `<span class="chip" style="color:var(--warn)">À vérifier</span>` : ""}`}
+      </button>`).join("")}</div>
+  </div>`;
+}
+function graph(p) {
   const W = 380, H = 320, cx = W / 2, cy = H / 2 - 8, R = 112;
-  const nodes = c.links.map(([n, rel], i) => {
-    const a = (i / c.links.length) * Math.PI * 2 - Math.PI / 2;
+  const nodes = p.links.map(([n, rel], i) => {
+    const a = (i / p.links.length) * Math.PI * 2 - Math.PI / 2;
     return { n, rel, x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R };
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto">
-    ${nodes.map((p) => `<line x1="${cx}" y1="${cy}" x2="${p.x}" y2="${p.y}" stroke="#34343a"/>`).join("")}
-    <circle cx="${cx}" cy="${cy}" r="24" fill="${m.col}"/><text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-weight="600" font-size="15">${h(m.ini)}</text>
-    ${nodes.map((p) => {
-      const doc = p.rel === "doc";
-      return `<g>${doc ? `<rect x="${p.x - 9}" y="${p.y - 11}" width="18" height="22" rx="3" fill="#1d1d20" stroke="#7b93ff"/>` : `<circle cx="${p.x}" cy="${p.y}" r="11" fill="#1d1d20" stroke="#5a5a62"/>`}
-      <text x="${p.x}" y="${p.y + 27}" text-anchor="middle" fill="#ededef" font-size="12">${h(p.n)}</text>
-      ${doc ? "" : `<text x="${p.x}" y="${p.y + 41}" text-anchor="middle" fill="#85858e" font-size="11">${h(p.rel)}</text>`}</g>`;
+    ${nodes.map((q) => `<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}" stroke="#34343a"/>`).join("")}
+    ${p.kind === "company" ? `<rect x="${cx - 24}" y="${cy - 24}" width="48" height="48" rx="13" fill="${p.col}"/>` : `<circle cx="${cx}" cy="${cy}" r="24" fill="${p.col}"/>`}
+    <text x="${cx}" y="${cy + 5}" text-anchor="middle" fill="#fff" font-weight="600" font-size="14">${h(p.ini)}</text>
+    ${nodes.map((q) => {
+      const doc = q.rel === "doc";
+      return `<g>${doc ? `<rect x="${q.x - 9}" y="${q.y - 11}" width="18" height="22" rx="3" fill="#1d1d20" stroke="#7b93ff"/>` : `<circle cx="${q.x}" cy="${q.y}" r="11" fill="#1d1d20" stroke="#5a5a62"/>`}
+      <text x="${q.x}" y="${q.y + 27}" text-anchor="middle" fill="#ededef" font-size="12">${h(q.n)}</text>
+      ${doc ? "" : `<text x="${q.x}" y="${q.y + 41}" text-anchor="middle" fill="#85858e" font-size="11">${h(q.rel)}</text>`}</g>`;
     }).join("")}</svg>`;
 }
-function cardBody(x, c, m) {
-  if (m.id !== c.id) return `<div class="side-card" style="max-width:560px"><h3>Pas encore grand-chose</h3><p class="t2 s">${h(x.agent)} complétera la fiche de ${h(first(m))} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.</p><button class="btn" style="align-self:flex-start">Ajouter une info</button></div>`;
-  if (S.tab === "docs") return `<div class="list">${c.docs.map(([n, t, r]) => `<div class="li"><span class="doc"></span><span class="tx"><b>${h(n)}</b><span>${h(r)}</span></span><span class="dtype">${h(t)}</span></div>`).join("")}</div>`;
-  if (S.tab === "links") return `<div class="two"><div class="list" style="padding:16px">${graph()}</div>
-    <div class="side-card"><h3>À quoi sert ce graphe</h3><p class="t2 s">Les personnes et les documents liés à ${h(first(m))}. ${h(x.agent)} s’en sert pour savoir qui prévenir et quoi relire.</p></div></div>`;
+function cardBody(x, p) {
+  if (!p.facts.length && !p.docs.length) return `<div class="side-card" style="max-width:560px"><h3>Pas encore grand-chose</h3><p class="t2 s">${h(x.agent)} complétera la fiche de ${h(first(p))} au fil des conversations et des documents. Tu peux aussi l’écrire toi-même.</p><button class="btn" style="align-self:flex-start">Ajouter une info</button></div>`;
+  if (S.tab === "docs") return `<div class="list">${p.docs.map(([n, t, r]) => `<button class="li" data-gofile="${h(n)}"><span class="doc"></span><span class="tx"><b>${h(n)}</b><span>${h(r)}</span></span><span class="dtype">${h(t)}</span></button>`).join("")}</div>`;
+  if (S.tab === "notes") {
+    const notes = [...p.notes, ...(S.newNotes[p.id] ?? []).map((t) => [t, "Toi, à l’instant"])];
+    return `<div style="display:flex;flex-direction:column;gap:10px;max-width:720px">${notes.map(([t, by]) => `<div class="note">${h(t)}<div class="by">${h(by)}</div></div>`).join("") || `<p class="t3 s">Aucune note pour l’instant.</p>`}
+      <form class="addnote" data-note="${p.id}"><input placeholder="Ajouter une note sur ${h(p.name)}…"><button class="btn">Ajouter</button></form>
+      <p class="t3 s">${h(x.agent)} relit ces notes chaque fois qu’il est question de ${h(p.name)}, et en ajoute quand il apprend quelque chose.</p></div>`;
+  }
+  if (S.tab === "links") return `<div class="two"><div class="list" style="padding:16px">${graph(p)}</div>
+    <div class="side-card"><h3>À quoi sert ce graphe</h3><p class="t2 s">Les personnes, entreprises et documents liés à ${h(p.name)}. ${h(x.agent)} s’en sert pour savoir qui prévenir et quoi relire.</p></div></div>`;
   return `<div class="two"><div style="display:flex;flex-direction:column;gap:10px">
-      <div class="list facts">${c.facts.map(([k, v, s]) => `<div class="li"><span class="k">${h(k)}</span><span class="v">${h(v)}</span><span class="src">${h(s)}</span></div>`).join("")}</div>
-      <p class="aka">Aussi appelée : ${h(c.aka)}</p></div>
-    <div class="side-card"><h3>${h(x.agent)} a appris récemment</h3><ul>${c.learned.map(([t, s]) => `<li>${h(t)}<span>${h(s)}</span></li>`).join("")}</ul>
-      <p class="t3 s">Une info fausse ? Corrige-la : ${h(x.agent)} ne la remettra pas.</p></div></div>`;
+      <div class="list facts">${p.facts.map(([k, v, src]) => `<div class="li"><span class="k">${h(k)}</span><span class="v">${h(v)}</span><span class="src">${h(src)}</span></div>`).join("")}</div>
+      ${p.aka ? `<p class="aka">Aussi appelée : ${h(p.aka)}</p>` : ""}</div>
+    ${p.learned.length ? `<div class="side-card"><h3>${h(x.agent)} a appris récemment</h3><ul>${p.learned.map(([t, src]) => `<li>${h(t)}<span>${h(src)}</span></li>`).join("")}</ul>
+      <p class="t3 s">Une info fausse ? Corrige-la : ${h(x.agent)} ne la remettra pas.</p></div>`
+      : `<div class="side-card"><h3>D’où vient cette fiche</h3><p class="t2 s">${h(x.agent)} l’a créée en lisant « ${h(p.origin)} ». Elle n’est liée à aucun compte : ${p.kind === "company" ? "c’est une entreprise que" : "c’est une personne que"} ${h(x.agent)} a rencontrée dans les documents.</p></div>`}</div>`;
+}
+function cardHead(x, p) {
+  if (p.kind === "member") return `<div class="sub"><span>${h(p.rel)}</span>${roleChip(p.role)}${p.acc ? "" : `<span class="nocc">Pas encore de compte felis</span>`}</div>`;
+  const confirmed = S.confirmed[p.id] || !p.provisional;
+  return `<div class="sub"><span>${h(p.sub)}</span>${confirmed ? "" : `<span class="chip" style="color:var(--warn)">À vérifier</span>`}${p.private ? `<span class="nocc">${h(p.private)}</span>` : ""}</div>
+    <div class="t3 s" style="margin-top:6px">Ajoutée par ${h(x.agent)} d’après « ${h(p.origin)} »${S.confirmed[p.id] ? " · vérifiée par toi" : ""}</div>`;
+}
+function cardActions(p) {
+  if (p.kind === "member") return `<button class="btn">Modifier</button>`;
+  const fresh = p.provisional && !S.confirmed[p.id];
+  return `${fresh ? `<button class="btn btn-accent" data-confirm="${p.id}">C’est bon</button>` : ""}<button class="btn">Fusionner avec…</button>
+    ${p.kind === "person" ? `<button class="btn">Inviter à parler à ${h(X().agent)}</button>` : ""}<button class="btn btn-ghost">Supprimer</button>`;
 }
 function cardScreen() {
   const x = X();
-  const c = x.card;
-  const m = member(S.person);
+  const p = profile(S.person);
+  const nn = p.notes.length + (S.newNotes[p.id]?.length ?? 0);
   const tab = (k, t) => `<button class="${S.tab === k ? "on" : ""}" data-tab="${k}">${t}</button>`;
-  return `<div class="col wide"><button class="btn btn-ghost" data-go="members" style="align-self:flex-start">${I.back}Personnes</button>
-    <div class="person">${av(m)}<div style="flex:1"><h1>${h(m.name)}</h1>
-      <div class="sub"><span>${h(m.rel)}</span>${roleChip(m.role)}${m.acc ? "" : `<span class="nocc">Pas encore de compte felis</span>`}</div></div>
-      <button class="btn">Modifier</button></div>
-    ${m.id === c.id ? `<div class="tabs">${tab("info", "Infos")}${tab("docs", `Documents · ${c.docs.length}`)}${tab("links", "Liens")}</div>` : ""}
-    ${cardBody(x, c, m)}
+  return `<div class="col wide"><button class="btn btn-ghost" data-go="people" style="align-self:flex-start">${I.back}Personnes</button>
+    <div class="person">${av(p)}<div style="flex:1"><h1>${h(p.name)}</h1>${cardHead(x, p)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">${cardActions(p)}</div></div>
+    ${p.facts.length || p.docs.length ? `<div class="tabs">${tab("info", "Infos")}${tab("docs", `Documents · ${p.docs.length}`)}${tab("notes", `Notes · ${nn}`)}${tab("links", "Liens")}</div>` : ""}
+    ${cardBody(x, p)}
   </div>`;
 }
 
@@ -746,11 +824,11 @@ function messagingScreen() {
 }
 
 /* ---------- rendu ---------- */
-const SCREENS = [["today", "Aujourd’hui"], ["files", "Fichiers"], ["rent", "Quittances"], ["members", "Personnes"], ["card", "Fiche"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
+const SCREENS = [["today", "Aujourd’hui"], ["files", "Fichiers"], ["people", "Personnes"], ["card", "Fiche"], ["rent", "Quittances"], ["members", "Membres"], ["roles", "Rôles"], ["log", "Journal"], ["msg", "Messageries"]];
 function render() {
   const set = ["members", "roles", "log"].includes(S.screen);
-  const body = { today: todayScreen, members: membersScreen, card: cardScreen, files: filesScreen, rent: rentScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
-  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: member(S.person).name, rent: "Quittances", files: "Bibliothèque", msg: "Messageries" }[S.screen];
+  const body = { today: todayScreen, members: membersScreen, card: cardScreen, people: peopleScreen, files: filesScreen, rent: rentScreen, roles: rolesScreen, log: logScreen, msg: messagingScreen }[S.screen]();
+  const name = { today: "Aujourd’hui", members: "Paramètres", roles: "Paramètres", log: "Paramètres", card: profile(S.person).name, rent: "Quittances", files: "Bibliothèque", people: "Personnes", msg: "Messageries" }[S.screen];
   document.getElementById("tabname").textContent = `${X().ws} › ${name}`;
   document.getElementById("app").innerHTML = S.screen === "msg" ? `<main class="main">${body}</main>` : `${rail(set)}${set ? setSide() : appSide()}<main class="main">${body}</main>`;
   document.getElementById("dialog").innerHTML = addDialog();
@@ -771,6 +849,9 @@ document.addEventListener("click", (e) => {
   else if (d.perm) { const [k, v] = d.perm.split(":"); S.perms[S.role][k] = v; }
   else if (d.tab) S.tab = d.tab;
   else if (d.file) { S.file = +d.file; }
+  else if (d.kind) S.kind = d.kind;
+  else if (d.confirm) S.confirmed[d.confirm] = true;
+  else if (d.gofile) { const i = X().files.findIndex((f) => f.name === d.gofile); if (i >= 0) { S.file = i; S.q = ""; S.screen = "files"; S.ftab = "sum"; } }
   else if (d.ftab) S.ftab = d.ftab;
   else if (d.filter) { S.filter = d.filter; S.open = null; }
   else if (d.open) S.open = S.open === d.open ? null : d.open;

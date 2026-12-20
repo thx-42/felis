@@ -7,7 +7,7 @@ l’orchestrateur la fait lui-même, pas de délégation seule à DeepSeek.
 ## But (ce que Teo voit)
 
 - Paramètres du workspace › Membres : les personnes sans compte apparaissent avec les messageries
-  par lesquelles elles sont reliées et leur rôle (écran « Personnes » de la maquette : Paramètres › Personnes).
+  par lesquelles elles sont reliées et leur rôle (écran « Membres » de la maquette : Paramètres › Membres).
 - « Ajouter une personne » : nom, rôle, puis un code à usage unique (10 min) qu’elle envoie à
   l’agent depuis **n’importe quelle** messagerie reliée au workspace. La fenêtre liste où joindre
   l’agent (messagerie et identifiant de chaque connexion). Écran « Ajouter une personne ».
