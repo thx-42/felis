@@ -98,6 +98,42 @@
       "hint": "查看并更改其设置，包括私密房间"
     }
   },
+  "forThem": {
+    "title": "智能体能为他们做什么",
+    "askHint": "“询问”：智能体会先询问工作区所有者。",
+    "answer": {
+      "yes": "是",
+      "ask": "询问",
+      "no": "否"
+    },
+    "scope": {
+      "all": "所有共享文档",
+      "mine": "仅自己的"
+    },
+    "group": {
+      "talk": "交流",
+      "documents": "文档",
+      "organisation": "日历、邮件和提醒",
+      "actions": "操作",
+      "workspace": "工作区"
+    },
+    "talk": "与智能体交谈",
+    "others": "查看他人的对话",
+    "docScope": "阅读文档",
+    "create": "创建和修改文档",
+    "receive": "在其消息应用中接收文档",
+    "send": "向外部人员发送文档",
+    "delete": "删除文档",
+    "calendar": "查看日历并添加日程",
+    "mailread": "阅读其邮件",
+    "mailsend": "以其名义发送邮件",
+    "remind": "向其发送提醒",
+    "web": "在网上搜索",
+    "computer": "使用智能体的电脑",
+    "pay": "付款或购买",
+    "vault": "使用保险库中的密码",
+    "manage": "管理人员、角色和智能体"
+  },
   "team": {
     "title": "团队",
     "is": "此角色是一个团队",
@@ -150,7 +186,16 @@
   },
   "newRole": {
     "title": "新角色",
-    "submit": "创建角色"
+    "submit": "创建角色",
+    "preset": "模板",
+    "presets": {
+      "family": "家庭",
+      "readOnly": "只读",
+      "admin": "管理员",
+      "partner": "合作伙伴",
+      "collaborator": "协作者",
+      "client": "客户"
+    }
   },
   "deleteRole": {
     "title": "删除角色“{{name}}”？",

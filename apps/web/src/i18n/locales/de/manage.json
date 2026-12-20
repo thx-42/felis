@@ -98,6 +98,42 @@
       "hint": "Sie sehen und einstellen, auch private"
     }
   },
+  "forThem": {
+    "title": "Was Agenten für sie tun dürfen",
+    "askHint": "„Fragen“: Der Agent fragt zuerst den Inhaber des Workspace.",
+    "answer": {
+      "yes": "Ja",
+      "ask": "Fragen",
+      "no": "Nein"
+    },
+    "scope": {
+      "all": "Alle geteilten",
+      "mine": "Nur die eigenen"
+    },
+    "group": {
+      "talk": "Sprechen",
+      "documents": "Dokumente",
+      "organisation": "Kalender, E-Mails und Erinnerungen",
+      "actions": "Aktionen",
+      "workspace": "Workspace"
+    },
+    "talk": "Mit den Agenten sprechen",
+    "others": "Die Unterhaltungen anderer sehen",
+    "docScope": "Dokumente lesen",
+    "create": "Dokumente erstellen und bearbeiten",
+    "receive": "Ein Dokument auf seinem Messenger empfangen",
+    "send": "Ein Dokument an jemanden außerhalb senden",
+    "delete": "Ein Dokument löschen",
+    "calendar": "Den eigenen Kalender sehen und Termine hinzufügen",
+    "mailread": "Eigene E-Mails lesen",
+    "mailsend": "Eine E-Mail in seinem Namen senden",
+    "remind": "Ihm Erinnerungen senden",
+    "web": "Im Internet suchen",
+    "computer": "Den Computer der Agenten verwenden",
+    "pay": "Bezahlen oder kaufen",
+    "vault": "Die Passwörter des Tresors verwenden",
+    "manage": "Personen, Rollen und Agenten verwalten"
+  },
   "team": {
     "title": "Team",
     "is": "Diese Rolle ist ein Team",
@@ -150,7 +186,16 @@
   },
   "newRole": {
     "title": "Neue Rolle",
-    "submit": "Rolle erstellen"
+    "submit": "Rolle erstellen",
+    "preset": "Vorlage",
+    "presets": {
+      "family": "Familie",
+      "readOnly": "Nur Lesen",
+      "admin": "Admin",
+      "partner": "Partner",
+      "collaborator": "Mitarbeiter",
+      "client": "Kunde"
+    }
   },
   "deleteRole": {
     "title": "Rolle „{{name}}“ löschen?",

@@ -99,6 +99,42 @@
       "hint": "Verlas y cambiar sus ajustes, incluso las privadas"
     }
   },
+  "forThem": {
+    "title": "Lo que los agentes pueden hacer por ellos",
+    "askHint": "«Preguntar»: el agente primero pregunta al propietario del espacio de trabajo.",
+    "answer": {
+      "yes": "Sí",
+      "ask": "Preguntar",
+      "no": "No"
+    },
+    "scope": {
+      "all": "Todos los compartidos",
+      "mine": "Solo los suyos"
+    },
+    "group": {
+      "talk": "Hablar",
+      "documents": "Documentos",
+      "organisation": "Agenda, correos y recordatorios",
+      "actions": "Acciones",
+      "workspace": "Espacio de trabajo"
+    },
+    "talk": "Hablar con los agentes",
+    "others": "Ver las conversaciones de los demás",
+    "docScope": "Leer los documentos",
+    "create": "Crear y modificar documentos",
+    "receive": "Recibir un documento en su mensajería",
+    "send": "Enviar un documento a alguien de fuera",
+    "delete": "Eliminar un documento",
+    "calendar": "Ver su agenda y añadir citas",
+    "mailread": "Leer sus correos",
+    "mailsend": "Enviar un correo en su nombre",
+    "remind": "Enviarle recordatorios",
+    "web": "Buscar en internet",
+    "computer": "Usar el ordenador de los agentes",
+    "pay": "Pagar o comprar",
+    "vault": "Usar las contraseñas de la caja fuerte",
+    "manage": "Gestionar las personas, los roles y los agentes"
+  },
   "team": {
     "title": "Equipo",
     "is": "Este rol es un equipo",
@@ -151,7 +187,16 @@
   },
   "newRole": {
     "title": "Nuevo rol",
-    "submit": "Crear el rol"
+    "submit": "Crear el rol",
+    "preset": "Plantilla",
+    "presets": {
+      "family": "Familia",
+      "readOnly": "Solo lectura",
+      "admin": "Admin",
+      "partner": "Socio",
+      "collaborator": "Colaborador",
+      "client": "Cliente"
+    }
   },
   "deleteRole": {
     "title": "¿Eliminar el rol «{{name}}»?",
