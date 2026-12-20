@@ -1,6 +1,11 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
-import { agent, member, workspace } from "./schema.ts";
+import { agent, member, toolCall, workspace } from "./schema.ts";
 
 const at = (name: string) => integer(name, { mode: "timestamp_ms" });
 
@@ -33,3 +38,22 @@ export const agentChange = sqliteTable("agent_change", {
   createdAt: at("created_at").notNull(),
   decidedAt: at("decided_at"),
 });
+
+/**
+ * One answer to an ask a role wanted a yes for (D-298): the first closes it,
+ * or all must say yes and one no is enough. One per member and call.
+ */
+export const approvalVote = sqliteTable(
+  "approval_vote",
+  {
+    toolCallId: text("tool_call_id")
+      .notNull()
+      .references(() => toolCall.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    decision: text("decision", { enum: ["allow", "deny"] }).notNull(),
+    at: at("at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.toolCallId, t.memberId] })],
+);

@@ -20,4 +20,6 @@ export type RunNotices = {
   guardBlocked(job: Job, reason: string): void;
   /** A goal needs them, or is reached (D-232). */
   goal?(goalId: string, what: GoalNotice): void;
+  /** A role's ask was decided: the others who could decide hear by whom (D-298). */
+  approvalClosed?(toolCallId: string, byUserId: string, allow: boolean): void;
 };

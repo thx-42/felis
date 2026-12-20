@@ -1,6 +1,7 @@
 import type { ToolCall } from "@felis/shared";
 import { defaultLocale, delegateToolName } from "@felis/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
+import { roleStateOf } from "../approvals/role-state.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { run, toolCall } from "../db/schema.ts";
@@ -261,6 +262,7 @@ export function threadToolCalls(db: Database, threadId: string): ToolCall[] {
     }),
     ...(row.status === "pending" &&
       row.guardReason !== null && { guard: row.guardReason }),
+    ...(row.askFrom === "role" && { role: roleStateOf(db, row) }),
     exitCode: row.exitCode,
     startedAt: row.startedAt.toISOString(),
     endedAt: row.endedAt?.toISOString() ?? null,

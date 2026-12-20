@@ -8,6 +8,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { accountRequestReply, isAccountRequest } from "../people/claim.ts";
 import { personName } from "../people/members.ts";
+import { decideAndReply } from "./approval-reply.ts";
 import { executeCommand, type GatewayCommandDeps } from "./commands.ts";
 import {
   connectionAgentName,
@@ -103,34 +104,6 @@ function pendingAsk(db: Database, threadId: string) {
     )
     .orderBy(desc(toolCall.id))
     .get();
-}
-
-async function decideAndReply(
-  deps: GatewayDispatchDeps,
-  adapter: GatewayAdapter,
-  chat: ChatRow,
-  userId: string,
-  toolCallId: string,
-  allow: boolean,
-  locale: Locale,
-): Promise<void> {
-  try {
-    await deps.runs.decide({
-      userId,
-      toolCallId,
-      decision: { decision: allow ? "allow" : "deny" },
-    });
-  } catch (error) {
-    // Not theirs to decide (a role's yes is the owner's, D-297): say why.
-    if (!(error instanceof AppError)) throw error;
-    await sendToChat(adapter, chat, error.messageIn(locale));
-    return;
-  }
-  const body = translate(
-    locale,
-    allow ? "gateway:approval.decidedAllow" : "gateway:approval.decidedDeny",
-  );
-  await sendToChat(adapter, chat, body);
 }
 
 async function sendTyping(

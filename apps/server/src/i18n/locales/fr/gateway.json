@@ -84,7 +84,9 @@
     "replyHint": "Réponds « oui » pour autoriser ou « non » pour refuser.",
     "decidedAllow": "Autorisé.",
     "decidedDeny": "Refusé.",
-    "nonePending": "Aucune demande d’accord n’attend de réponse."
+    "nonePending": "Aucune demande d’accord n’attend de réponse.",
+    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent le workspace pour :\n{{summary}}\nJe continue dès qu’ils ont répondu.",
+    "counted": "Ta réponse est notée : {{yes}} sur {{of}} ont accepté."
   },
   "links": {
     "artifactCreated": "{{title}} — à ouvrir dans felis : {{url}}",

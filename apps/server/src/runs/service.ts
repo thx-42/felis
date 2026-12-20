@@ -1,6 +1,7 @@
 import { delegateToolName, subscriptionPresetSchema } from "@felis/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { retired } from "../agents/retired.ts";
+import { expireRoleAsks } from "../approvals/expiry.ts";
 import { writersIn } from "../chat/access.ts";
 import { provider, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -199,6 +200,8 @@ function humanAnswers(execution: ExecuteDeps, queue: Queue) {
     },
     decide: (input: Parameters<typeof decide>[1]) =>
       decide(execution, input, queue.resume),
+    /** Refuses the role asks left unanswered too long (D-298). */
+    expireAsks: (now?: number) => expireRoleAsks(execution, queue.resume, now),
     async skip(input: { threadId: string; userId: string }): Promise<void> {
       notify(await skipQuestion(db, input, queue.resume));
     },

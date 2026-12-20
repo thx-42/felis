@@ -11,6 +11,8 @@ export const activityKinds = [
   "library",
   "memory",
   "denied",
+  /** A vote on an ask, its outcome, or its expiry (D-298). */
+  "approval",
 ] as const;
 
 export const activityKindSchema = z.enum(activityKinds);

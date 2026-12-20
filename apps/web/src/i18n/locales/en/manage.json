@@ -275,7 +275,8 @@
       "calendar": "Calendar",
       "library": "Library",
       "memory": "Memory",
-      "denied": "Denied"
+      "denied": "Denied",
+      "approval": "Approvals"
     },
     "kindLabel": "Type",
     "all": "All",
@@ -320,7 +321,12 @@
       "noteDeleted": "deleted the note {{path}}",
       "memorySaved": "remembered “{{text}}”",
       "memoryUpdated": "updated “{{text}}”",
-      "memoryForgotten": "forgot “{{text}}”"
+      "memoryForgotten": "forgot “{{text}}”",
+      "approvalYes": "got a “yes” for: {{summary}}",
+      "approvalNo": "got a “no” for: {{summary}}",
+      "approvalAllowed": "was allowed: {{summary}}",
+      "approvalRefused": "was refused: {{summary}}",
+      "approvalExpired": "got no answer in time for: {{summary}}"
     }
   }
 }

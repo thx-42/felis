@@ -82,6 +82,18 @@ export const toolCallSchema = z.object({
   confirmation: z.string().optional(),
   /** Why the guard doubted this call, so the human decides knowing it (D-227). */
   guard: z.string().optional(),
+  /**
+   * A pending ask the asker's role wanted a yes for (D-298): the members who
+   * decide it, those who answered, and how many said yes.
+   */
+  role: z
+    .object({
+      mode: z.enum(["first", "all"]),
+      deciders: z.array(z.string()),
+      voted: z.array(z.string()),
+      yes: z.number().int(),
+    })
+    .optional(),
   startedAt: z.iso.datetime(),
   endedAt: z.iso.datetime().nullable(),
 });

@@ -275,7 +275,8 @@
       "calendar": "Agenda",
       "library": "Bibliothèque",
       "memory": "Mémoire",
-      "denied": "Refusé"
+      "denied": "Refusé",
+      "approval": "Accords"
     },
     "kindLabel": "Type",
     "all": "Tout",
@@ -320,7 +321,12 @@
       "noteDeleted": "a supprimé la note {{path}}",
       "memorySaved": "a retenu « {{text}} »",
       "memoryUpdated": "a mis à jour « {{text}} »",
-      "memoryForgotten": "a oublié « {{text}} »"
+      "memoryForgotten": "a oublié « {{text}} »",
+      "approvalYes": "a reçu un « oui » pour : {{summary}}",
+      "approvalNo": "a reçu un « non » pour : {{summary}}",
+      "approvalAllowed": "a obtenu l’accord pour : {{summary}}",
+      "approvalRefused": "s’est vu refuser : {{summary}}",
+      "approvalExpired": "n’a pas eu de réponse à temps pour : {{summary}}"
     }
   }
 }

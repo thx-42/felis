@@ -13,6 +13,7 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "../runs/execute.ts";
+import { approvalSender } from "./approval-notices.ts";
 import { goalSender } from "./goal-notice.ts";
 import type { PushNotice } from "./pusher.ts";
 
@@ -196,6 +197,7 @@ function send(
 export function createAgentNotices(deps: NoticeDeps) {
   const { db } = deps;
   const { goal, goalAsks } = goalSender(db, deps.pusher);
+  const { roleAsks, approvalClosed } = approvalSender(deps);
   const notify = (
     userId: string | undefined,
     threadId: string,
@@ -243,12 +245,15 @@ export function createAgentNotices(deps: NoticeDeps) {
     spoke,
     guardBlocked,
     goal,
+    approvalClosed,
     onTurn(job: Job, status: "done" | "waiting"): void {
       if (status === "done") {
         spoke(job.threadId, job.agentMemberId);
         return;
       }
       if (goalAsks(job)) return;
+      // A role's ask waits for those who decide it, not for its asker (D-298).
+      if (roleAsks(job.runId)) return;
       const place = placeOf(db, job.threadId);
       if (!place || place.hidden || place.workflowRunId) return;
       const locale = workspaceLocale(db, job.workspaceId);

@@ -4,6 +4,7 @@ import {
   isMcpToolName,
 } from "@felis/shared";
 import { seatFileFor } from "../agents/personal-guard.ts";
+import { noDeciderFor } from "../approvals/votes.ts";
 import { AppError } from "../errors.ts";
 import { sendComputerFile } from "../gateway/files.ts";
 import { gateDanger } from "../guard/danger-gate.ts";
@@ -84,6 +85,8 @@ async function actFor(
       : secured;
   const locale = workspaceLocale(deps.db, job.workspaceId);
   const note = roleNote(locale, planned.asked, guarded.verdict);
+  // A role's ask nobody may decide is refused at once, and says why (D-298).
+  const alone = note.askFrom === "role" && noDeciderFor(deps.db, job);
   const row = recordCall(deps.db, {
     runId: job.runId,
     threadId: job.threadId,
@@ -91,8 +94,11 @@ async function actFor(
     parentId: within.parentId,
     ...planned,
     ...guarded,
-    askFrom: note.askFrom,
-    refusal: guarded.refusal ?? note.refusal,
+    ...(alone && { verdict: "deny" as const }),
+    askFrom: alone ? undefined : note.askFrom,
+    refusal: alone
+      ? translate(locale, "runs:model.roleNobodyDecides")
+      : (guarded.refusal ?? note.refusal),
   });
   toolTouched(deps, job, row.id);
   if (guarded.verdict === "allow") {

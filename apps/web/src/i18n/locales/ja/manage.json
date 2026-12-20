@@ -275,7 +275,8 @@
       "calendar": "カレンダー",
       "library": "ライブラリ",
       "memory": "メモリ",
-      "denied": "拒否"
+      "denied": "拒否",
+      "approval": "承認"
     },
     "kindLabel": "種類",
     "all": "すべて",
@@ -320,7 +321,12 @@
       "noteDeleted": "ノート {{path}} を削除しました",
       "memorySaved": "「{{text}}」を覚えました",
       "memoryUpdated": "「{{text}}」を更新しました",
-      "memoryForgotten": "「{{text}}」を忘れました"
+      "memoryForgotten": "「{{text}}」を忘れました",
+      "approvalYes": "「はい」を受け取りました：{{summary}}",
+      "approvalNo": "「いいえ」を受け取りました：{{summary}}",
+      "approvalAllowed": "承認されました：{{summary}}",
+      "approvalRefused": "拒否されました：{{summary}}",
+      "approvalExpired": "期限内に回答がありませんでした：{{summary}}"
     }
   }
 }

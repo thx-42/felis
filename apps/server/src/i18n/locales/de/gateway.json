@@ -84,7 +84,9 @@
     "replyHint": "Antworte „ja“, um zu erlauben, oder „nein“, um abzulehnen.",
     "decidedAllow": "Erlaubt.",
     "decidedDeny": "Abgelehnt.",
-    "nonePending": "Keine Zustimmungsanfrage wartet auf eine Antwort."
+    "nonePending": "Keine Zustimmungsanfrage wartet auf eine Antwort.",
+    "roleAsked": "Ich habe die Verwalter des Workspace um Zustimmung gebeten für:\n{{summary}}\nIch mache weiter, sobald sie geantwortet haben.",
+    "counted": "Deine Antwort ist notiert: {{yes}} von {{of}} haben zugestimmt."
   },
   "links": {
     "artifactCreated": "{{title}} — in felis öffnen: {{url}}",

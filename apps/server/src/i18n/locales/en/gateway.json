@@ -84,7 +84,9 @@
     "replyHint": "Reply “yes” to allow or “no” to deny.",
     "decidedAllow": "Allowed.",
     "decidedDeny": "Denied.",
-    "nonePending": "No approval request is waiting for an answer."
+    "nonePending": "No approval request is waiting for an answer.",
+    "roleAsked": "I asked those who manage the workspace for a yes to:\n{{summary}}\nI will go on as soon as they answer.",
+    "counted": "Your answer is noted: {{yes}} of {{of}} said yes."
   },
   "links": {
     "artifactCreated": "{{title}} — open in felis: {{url}}",

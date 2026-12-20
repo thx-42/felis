@@ -275,7 +275,8 @@
       "calendar": "Kalender",
       "library": "Bibliothek",
       "memory": "Gedächtnis",
-      "denied": "Verweigert"
+      "denied": "Verweigert",
+      "approval": "Zustimmungen"
     },
     "kindLabel": "Typ",
     "all": "Alle",
@@ -320,7 +321,12 @@
       "noteDeleted": "hat die Notiz {{path}} gelöscht",
       "memorySaved": "hat sich „{{text}}“ gemerkt",
       "memoryUpdated": "hat „{{text}}“ aktualisiert",
-      "memoryForgotten": "hat „{{text}}“ vergessen"
+      "memoryForgotten": "hat „{{text}}“ vergessen",
+      "approvalYes": "hat ein „Ja“ erhalten für: {{summary}}",
+      "approvalNo": "hat ein „Nein“ erhalten für: {{summary}}",
+      "approvalAllowed": "hat die Zustimmung erhalten für: {{summary}}",
+      "approvalRefused": "wurde abgelehnt: {{summary}}",
+      "approvalExpired": "hat keine rechtzeitige Antwort erhalten für: {{summary}}"
     }
   }
 }

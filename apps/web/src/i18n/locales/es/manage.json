@@ -277,7 +277,8 @@
       "calendar": "Agenda",
       "library": "Biblioteca",
       "memory": "Memoria",
-      "denied": "Denegado"
+      "denied": "Denegado",
+      "approval": "Aprobaciones"
     },
     "kindLabel": "Tipo",
     "all": "Todo",
@@ -322,7 +323,12 @@
       "noteDeleted": "eliminó la nota {{path}}",
       "memorySaved": "recordó «{{text}}»",
       "memoryUpdated": "actualizó «{{text}}»",
-      "memoryForgotten": "olvidó «{{text}}»"
+      "memoryForgotten": "olvidó «{{text}}»",
+      "approvalYes": "recibió un «sí» para: {{summary}}",
+      "approvalNo": "recibió un «no» para: {{summary}}",
+      "approvalAllowed": "obtuvo la aprobación para: {{summary}}",
+      "approvalRefused": "fue rechazado: {{summary}}",
+      "approvalExpired": "no recibió respuesta a tiempo para: {{summary}}"
     }
   }
 }

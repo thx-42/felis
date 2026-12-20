@@ -84,7 +84,9 @@
     "replyHint": "Responde «sí» para permitir o «no» para denegar.",
     "decidedAllow": "Permitido.",
     "decidedDeny": "Denegado.",
-    "nonePending": "No hay ninguna solicitud de aprobación esperando respuesta."
+    "nonePending": "No hay ninguna solicitud de aprobación esperando respuesta.",
+    "roleAsked": "He pedido el visto bueno de quienes gestionan el workspace para:\n{{summary}}\nSigo en cuanto respondan.",
+    "counted": "Tu respuesta está anotada: {{yes}} de {{of}} han aceptado."
   },
   "links": {
     "artifactCreated": "{{title}} — abrir en felis: {{url}}",
