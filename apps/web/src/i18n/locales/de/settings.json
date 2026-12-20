@@ -308,6 +308,12 @@
       "imap": "Mit einem App-Passwort",
       "caldav": "Google Kalender oder CalDAV",
       "webhook": "Eine aufzurufende Adresse"
+    },
+    "smtp": {
+      "title": "Versand (SMTP)",
+      "host": "SMTP-Server",
+      "port": "Port",
+      "secure": "Verschlüsselte Verbindung"
     }
   },
   "messages": {

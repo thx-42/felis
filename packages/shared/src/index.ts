@@ -16,6 +16,7 @@ export * from "./chat.ts";
 export * from "./computer.ts";
 export * from "./computer-seat.ts";
 export * from "./computer-settings.ts";
+export * from "./follow-up.ts";
 export * from "./for-them.ts";
 export * from "./gateway.ts";
 export * from "./git-path.ts";

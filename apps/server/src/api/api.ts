@@ -46,6 +46,7 @@ import { computerRightRoutes } from "./computer-rights.ts";
 import { devtoolsRoutes } from "./devtools.ts";
 import { eventRoutes } from "./events.ts";
 import { fileRoutes } from "./files.ts";
+import { followUpRoutes } from "./follow-ups.ts";
 import { gatewayRoutes } from "./gateway.ts";
 import { goalRoutes } from "./goals.ts";
 import { googleCalendarRoutes } from "./google-calendar.ts";
@@ -175,7 +176,8 @@ const peopleRoutes = ({ db, runs, vault, dataDir }: ApiDeps) =>
     .route("/", roleRoutes(db, runs))
     .route("/", activityRoutes(db, vault))
     .route("/", peopleMemberRoutes(db))
-    .route("/", peopleCardRoutes(db, vault, dataDir));
+    .route("/", peopleCardRoutes(db, vault, dataDir))
+    .route("/", followUpRoutes(db, runs, vault));
 
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(

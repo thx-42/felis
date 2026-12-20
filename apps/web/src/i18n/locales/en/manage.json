@@ -347,7 +347,9 @@
       "questionAnswered": "answered a question about “{{name}}”",
       "documentClassified": "classified the document “{{name}}”: {{people}}",
       "documentPeopleSet": "changed the people of document “{{name}}”",
-      "mailSent": "sent “{{subject}}” to {{to}}"
+      "mailSent": "sent “{{subject}}” to {{to}}",
+      "followUpDecided": "took care of the follow-up for “{{title}}”",
+      "followUpDismissed": "set aside the follow-up for “{{title}}”"
     }
   }
 }

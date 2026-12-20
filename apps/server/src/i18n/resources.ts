@@ -8,6 +8,7 @@ import fr_auth from "./locales/fr/auth.json" with { type: "json" };
 import fr_chat from "./locales/fr/chat.json" with { type: "json" };
 import fr_common from "./locales/fr/common.json" with { type: "json" };
 import fr_computers from "./locales/fr/computers.json" with { type: "json" };
+import fr_followups from "./locales/fr/followups.json" with { type: "json" };
 import fr_gateway from "./locales/fr/gateway.json" with { type: "json" };
 import fr_goals from "./locales/fr/goals.json" with { type: "json" };
 import fr_library from "./locales/fr/library.json" with { type: "json" };
@@ -44,6 +45,7 @@ const fr = {
   auth: fr_auth,
   chat: fr_chat,
   computers: fr_computers,
+  followups: fr_followups,
   gateway: fr_gateway,
   goals: fr_goals,
   library: fr_library,

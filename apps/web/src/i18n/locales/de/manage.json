@@ -347,7 +347,9 @@
       "questionAnswered": "beantwortete eine Frage zu „{{name}}“",
       "documentClassified": "hat das Dokument „{{name}}“ eingeordnet: {{people}}",
       "documentPeopleSet": "hat die Personen des Dokuments „{{name}}“ geändert",
-      "mailSent": "hat „{{subject}}“ an {{to}} gesendet"
+      "mailSent": "hat „{{subject}}“ an {{to}} gesendet",
+      "followUpDecided": "hat die Nachbereitung zu „{{title}}“ übernommen",
+      "followUpDismissed": "hat die Nachbereitung zu „{{title}}“ beiseitegelegt"
     }
   }
 }

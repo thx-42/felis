@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "alreadyDecided": "Diese Nachbereitung wurde bereits entschieden.",
+    "noAccount": "Diese Person hat kein felis-Konto: felis kann ihr nicht schreiben. Gib ihr ein Konto oder antworte auf anderem Wege.",
+    "noDueDate": "Diese Nachbereitung hat kein Fälligkeitsdatum.",
+    "noReplyTo": "Diese Nachbereitung hat keine Antwortadresse."
+  },
+  "event": {
+    "dueDescription": "Fälligkeit des Dokuments „{{document}}“: {{title}}.",
+    "reminderTitle": "Erinnerung: {{title}}",
+    "reminderDescription": "Erinnerung: Das Dokument „{{document}}“ ist morgen fällig: {{title}}. Sag der Person in ihrer Unterhaltung Bescheid."
+  },
+  "message": {
+    "mail": "Entwirf eine Antwort an {{replyTo}} zum Dokument „{{path}}“ und sende sie mit mail_send (füge das Dokument bei, falls nützlich). Den Versand bestätige ich.",
+    "mailCheck": "Entwirf eine Antwort zum Dokument „{{path}}“, die mit mail_send gesendet werden soll (füge das Dokument bei, falls nützlich). Die Adresse {{replyTo}} ist nur zu {{confidence}} % sicher: Prüfe sie zuerst mit mir in dieser Unterhaltung. Den Versand bestätige ich."
+  }
+}

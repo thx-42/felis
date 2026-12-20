@@ -9,11 +9,13 @@ import { Field, GoogleCalendarFields } from "./google-calendar-fields.tsx";
 import {
   type GoogleService,
   type ManualKind,
+  type TextKey,
   toGoogle,
   toSave,
   type Values,
 } from "./sensor-values.ts";
 import { useStartGoogle } from "./sensors-queries.ts";
+import { SmtpFields } from "./smtp-fields.tsx";
 
 type Kind = SaveSensor["config"]["kind"];
 const kinds = [
@@ -74,10 +76,15 @@ function SourceChoice(props: {
   );
 }
 
-function Credentials(props: {
-  values: Values;
-  set: (key: keyof Values) => (value: string) => void;
-}) {
+type SetField = (key: TextKey) => (value: string) => void;
+
+function putField(values: Values, key: TextKey, value: string): Values {
+  const next = { ...values };
+  next[key] = value;
+  return next;
+}
+
+function Credentials(props: { values: Values; set: SetField }) {
   const { t } = useTranslation("settings");
   return (
     <>
@@ -99,7 +106,8 @@ function Credentials(props: {
 function ManualFields(props: {
   kind: ManualKind;
   values: Values;
-  set: (key: keyof Values) => (value: string) => void;
+  set: SetField;
+  setSecure: (value: boolean) => void;
 }) {
   const { t } = useTranslation("settings");
   return (
@@ -127,6 +135,13 @@ function ManualFields(props: {
           </small>
         </>
       )}
+      {props.kind === "imap" ? (
+        <SmtpFields
+          values={props.values}
+          set={props.set}
+          setSecure={props.setSecure}
+        />
+      ) : null}
     </>
   );
 }
@@ -141,7 +156,8 @@ function SensorBody(props: {
   error: unknown;
   setKind: (kind: Kind) => void;
   setSource: (source: CalendarSource) => void;
-  set: (key: keyof Values) => (value: string) => void;
+  set: SetField;
+  setSecure: (value: boolean) => void;
 }) {
   const { t } = useTranslation("settings");
   const isGoogle =
@@ -179,6 +195,7 @@ function SensorBody(props: {
             kind={props.kind === "gmail" ? "imap" : props.kind}
             values={props.values}
             set={props.set}
+            setSecure={props.setSecure}
           />
           <div>
             <Button
@@ -224,11 +241,16 @@ export function SensorForm({
     calendar: "",
     clientId: "",
     clientSecret: "",
+    smtpHost: "",
+    smtpPort: "465",
+    smtpSecure: true,
   });
   const service: GoogleService = kind === "gmail" ? "gmail" : "calendar";
   const google = useStartGoogle(workspaceId, service);
-  const set = (key: keyof Values) => (value: string) =>
-    setValues({ ...values, [key]: value });
+  const set: SetField = (key) => (value) =>
+    setValues((current) => putField(current, key, value));
+  const setSecure = (value: boolean) =>
+    setValues((current) => ({ ...current, smtpSecure: value }));
   const startGoogle = () =>
     google.mutate(toGoogle(values, service), {
       onSuccess: ({ url }) => window.location.assign(url),
@@ -251,6 +273,7 @@ export function SensorForm({
         setKind={setKind}
         setSource={setSource}
         set={set}
+        setSecure={setSecure}
       />
     </form>
   );

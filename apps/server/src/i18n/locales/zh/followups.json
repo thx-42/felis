@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "alreadyDecided": "此跟进已作出决定。",
+    "noAccount": "此人没有 felis 账户：felis 无法给他们写信。请为其添加账户或换一种方式回复。",
+    "noDueDate": "此跟进没有截止日期。",
+    "noReplyTo": "此跟进没有回复地址。"
+  },
+  "event": {
+    "dueDescription": "文件“{{document}}”的截止日期：{{title}}。",
+    "reminderTitle": "提醒：{{title}}",
+    "reminderDescription": "提醒：文件“{{document}}”明天到期：{{title}}。请在对话中通知本人。"
+  },
+  "message": {
+    "mail": "就文件“{{path}}”起草一封给 {{replyTo}} 的回复，并用 mail_send 发送（如有用请附上该文件）。发送前会经我同意。",
+    "mailCheck": "就文件“{{path}}”起草一封准备用 mail_send 发送的回复（如有用请附上该文件）。地址 {{replyTo}} 的可信度只有 {{confidence}} %：请先在此对话中与我核实。发送前会经我同意。"
+  }
+}

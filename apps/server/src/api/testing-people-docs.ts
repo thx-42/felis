@@ -40,6 +40,7 @@ export function party(
 export function invoice(
   parties: Reading["parties"],
   date = "2026-11-03",
+  followUp: Reading["followUp"] = null,
 ): Reading {
   return {
     type: "Facture",
@@ -47,6 +48,7 @@ export function invoice(
     summary: "Une facture fournisseur.",
     data: [],
     parties,
+    followUp,
   };
 }
 

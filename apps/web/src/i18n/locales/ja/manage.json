@@ -347,7 +347,9 @@
       "questionAnswered": "「{{name}}」についての質問に回答しました",
       "documentClassified": "文書「{{name}}」を分類しました：{{people}}",
       "documentPeopleSet": "文書「{{name}}」の関係者を変更しました",
-      "mailSent": "「{{subject}}」を {{to}} に送信しました"
+      "mailSent": "「{{subject}}」を {{to}} に送信しました",
+      "followUpDecided": "「{{title}}」の続きを引き受けた",
+      "followUpDismissed": "「{{title}}」の続きを保留にした"
     }
   }
 }

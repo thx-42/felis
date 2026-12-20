@@ -310,6 +310,12 @@
       "imap": "Avec un mot de passe d’application",
       "caldav": "Google Agenda ou CalDAV",
       "webhook": "Une adresse à appeler"
+    },
+    "smtp": {
+      "title": "Envoi (SMTP)",
+      "host": "Serveur SMTP",
+      "port": "Port",
+      "secure": "Connexion chiffrée"
     }
   },
   "messages": {

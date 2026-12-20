@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "alreadyDecided": "This follow-up has already been decided.",
+    "noAccount": "This person has no felis account: felis cannot write to them. Add an account for them or answer another way.",
+    "noDueDate": "This follow-up has no due date.",
+    "noReplyTo": "This follow-up has no reply address."
+  },
+  "event": {
+    "dueDescription": "Due date of the document “{{document}}”: {{title}}.",
+    "reminderTitle": "Reminder: {{title}}",
+    "reminderDescription": "Reminder: the document “{{document}}” is due tomorrow: {{title}}. Let the person know in their conversation."
+  },
+  "message": {
+    "mail": "Draft a reply to {{replyTo}} about the document “{{path}}” and send it with mail_send (attach the document if useful). I will approve the sending.",
+    "mailCheck": "Draft a reply about the document “{{path}}” to send with mail_send (attach the document if useful). The address {{replyTo}} is only {{confidence}}% certain: check it with me in this conversation first. I will approve the sending."
+  }
+}

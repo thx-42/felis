@@ -33,6 +33,18 @@ export const documentReadingSchema = z.object({
   summary: z.string().min(1).max(1000),
   data: z.array(documentDataSchema).max(50),
   parties: z.array(documentPartySchema).max(10),
+  followUp: z
+    .object({
+      title: z.string().min(1).max(200),
+      due: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/)
+        .nullable(),
+      dueConfidence: z.number().int().min(0).max(100),
+      replyTo: z.email().nullable(),
+      replyConfidence: z.number().int().min(0).max(100),
+    })
+    .nullable(),
 });
 export type DocumentReading = z.infer<typeof documentReadingSchema>;
 
@@ -146,6 +158,7 @@ async function readAgentNote(job: Job, name: string, text: string) {
         summary: parsed.summary.trim(),
         data: parsed.data,
         parties,
+        followUp: parsed.followUp,
         readerMemberId: outcome.readerMemberId,
         masker: runtime.masker,
       });

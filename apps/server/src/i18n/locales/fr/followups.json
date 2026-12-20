@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "alreadyDecided": "Cette suite a déjà été tranchée.",
+    "noAccount": "Cette personne n’a pas de compte felis : impossible de lui écrire. Ajoute-lui un compte ou réponds par un autre moyen.",
+    "noDueDate": "Cette suite n’a pas d’échéance.",
+    "noReplyTo": "Cette suite n’a pas d’adresse de réponse."
+  },
+  "event": {
+    "dueDescription": "Échéance du document « {{document}} » : {{title}}.",
+    "reminderTitle": "Rappel : {{title}}",
+    "reminderDescription": "Rappel : le document « {{document}} » arrive à échéance demain : {{title}}. Préviens la personne dans sa conversation."
+  },
+  "message": {
+    "mail": "Prépare une réponse à {{replyTo}} au sujet du document « {{path}} » et envoie-la avec mail_send (joins le document s’il est utile). L’envoi passera par mon accord.",
+    "mailCheck": "Prépare une réponse au sujet du document « {{path}} » à envoyer avec mail_send (joins le document s’il est utile). L’adresse {{replyTo}} n’est sûre qu’à {{confidence}} % : vérifie-la d’abord avec moi dans cette conversation. L’envoi passera par mon accord."
+  }
+}
