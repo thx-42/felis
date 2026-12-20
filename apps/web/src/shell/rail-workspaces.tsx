@@ -100,9 +100,7 @@ function WorkspaceTile({
         className={cn(
           tileClass,
           "overflow-hidden bg-raised hover:bg-hover",
-          // Named on the current tile, so its ring slides to the next (app.css).
-          active &&
-            cn(tileActiveClass, "[view-transition-name:workspace-mark]"),
+          active && tileActiveClass,
         )}
       >
         <span

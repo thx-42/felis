@@ -18,7 +18,6 @@ export async function busyToday(world: World) {
     .getByRole("link", { name: "général", exact: true })
     .first()
     .waitFor();
-  await page.evaluate("document.activeViewTransition?.finished");
   await shot(page, "busy-rooms");
   for (const [index, question] of [
     "Quel budget par nuit pour les trois chambres ?",

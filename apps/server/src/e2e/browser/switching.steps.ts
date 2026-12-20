@@ -44,7 +44,7 @@ const film = `(() => {
 
 /** What changed on screen since the last call, frame after frame. */
 async function scenes(page: Page) {
-  // Every request and every fade has had its time.
+  // Every request has had its time.
   await page.waitForTimeout(700);
   const frames = z
     .array(sceneSchema)
@@ -98,11 +98,6 @@ export async function switchesWithoutFlicker(world: World): Promise<void> {
 
   await tile("Bureau").click();
   await shows("Bureau 20");
-  expect(
-    await page.evaluate(
-      "document.getAnimations().map(({ effect }) => effect.pseudoElement)",
-    ),
-  ).toContain("::view-transition-new(root)");
   expect(await scenes(page)).toHaveLength(2);
 
   // Again and again on the same tile: nothing moves, nothing is built again.
