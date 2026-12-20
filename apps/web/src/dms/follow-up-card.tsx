@@ -137,6 +137,9 @@ function FollowUpHeader({
         {t("followUps.title")}
       </h3>
       <p className="text-sm font-medium wrap-anywhere">{followUp.title}</p>
+      {followUp.question ? (
+        <p className="text-sm wrap-anywhere">{followUp.question}</p>
+      ) : null}
       <p className="text-xs text-ink-3">
         {t("followUps.document")}{" "}
         <Link

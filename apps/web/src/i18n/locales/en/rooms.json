@@ -537,25 +537,13 @@
     "files": {
       "add": "Add files",
       "adding": "Adding…",
-      "addNoteLabel": "Add a note on this file",
-      "addNotePlaceholder": "Add a note…",
-      "addNoteSubmit": "Add",
       "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
-      "foundIn": "Found in {{where}}:",
       "layout": {
         "label": "Layout",
-        "columns": "Columns",
         "list": "List",
         "grid": "Grid"
       },
       "noResults": "No file mentions “{{query}}”.",
-      "notesHint": "The agent rereads these notes every time it finds this file, and adds to them when it learns something about it.",
-      "places": {
-        "name": "the name",
-        "data": "the data",
-        "notes": "a note",
-        "text": "the text"
-      },
       "preview": "Preview of {{name}}",
       "problem": {
         "unreadableType": "This file type cannot be read yet. Add it as a PDF, image or Word document.",
@@ -565,19 +553,10 @@
         "noReader": "No agent could read it. Check that a model is configured, then retry.",
         "agentFailed": "The agent could not read it (model unavailable?). Retry reading."
       },
-      "read": {
-        "docx": "Document text",
-        "ocr": "Read by text recognition",
-        "pdfText_one": "PDF text · {{count}} page",
-        "pdfText_many": "PDF text · {{count}} pages",
-        "pdfText_other": "PDF text · {{count}} pages",
-        "plain": "Text"
-      },
-      "relevant": "What the agent noted",
       "retry": "Retry",
       "retrying": "Retrying…",
       "searchLabel": "Search files",
-      "searchPlaceholder": "Search the content, the notes…",
+      "searchPlaceholder": "Look for something: an amount, a date, a name…",
       "stage": {
         "queued": "Waiting",
         "queuedAt": "Waiting · no. {{position}}",
@@ -592,27 +571,79 @@
         "text": "Reading the text",
         "analysis": "Agent analysis"
       },
-      "table": {
-        "name": "Name",
-        "type": "Type",
-        "date": "Date",
-        "classifiedBy": "Classified by",
-        "stage": "Status"
-      },
-      "tabs": {
-        "notes": "Notes · {{count}}",
-        "summary": "Summary",
-        "text": "Read text"
-      },
-      "tabsLabel": "File information",
-      "people": "People and companies",
       "peopleNone": "No one linked yet.",
       "peopleEdit": "Edit",
-      "peopleEditTitle": "People and companies of {{name}}",
       "peoplePick": "Cards linked to this document",
       "peopleSave": "Save",
       "peopleDialogEmpty": "No cards in this workspace.",
-      "classifiedBy": "✦ Classified by {{name}}"
+      "title": "Files",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "all_one": "{{count}} file",
+      "all_other": "{{count}} files",
+      "filters": {
+        "label": "Filters",
+        "person": "Person",
+        "type": "Type",
+        "date": "Date",
+        "addedBy": "Added by",
+        "find": "Search…",
+        "none": "Nothing to pick.",
+        "clear": "Clear all",
+        "empty": "No file matches these filters.",
+        "dates": {
+          "month": "This month",
+          "quarter": "Last 3 months",
+          "year": "This year",
+          "older": "Over a year ago"
+        }
+      },
+      "answer": {
+        "by": "{{name}} found",
+        "found": "Found",
+        "open": "Open “{{name}}”"
+      },
+      "attention": {
+        "question": "A question before taking it on",
+        "reading_one": "{{count}} file being read",
+        "reading_other": "{{count}} files being read"
+      },
+      "comments": {
+        "count_one": "{{count}} comment",
+        "count_other": "{{count}} comments",
+        "title": "Comments",
+        "label": "Comment on this file",
+        "placeholder": "Comment…",
+        "send": "Send",
+        "hint": "Agents read these comments again whenever they find the file, and write some when they learn something about it."
+      },
+      "sheet": {
+        "rename": "Rename the sheet",
+        "save": "Save",
+        "cancel": "Cancel",
+        "readBy": "What {{name}} read in the file",
+        "read": "What was read in the file",
+        "other": "Other",
+        "parties": "Who it concerns",
+        "due": "Before {{date}}",
+        "inTasks": "In {{name}}’s tasks",
+        "showText": "See the read text",
+        "method": {
+          "pdfText": "the PDF’s text",
+          "ocr": "text recognition (scan or photo)",
+          "docx": "the Word document’s text",
+          "plain": "the file’s text"
+        },
+        "about": {
+          "title": "About the file",
+          "file": "File name",
+          "pages": "Pages",
+          "addedBy": "Added by",
+          "readBy": "Read by",
+          "method": "Read from"
+        }
+      },
+      "peopleEditTitle": "People and companies of {{name}}"
     },
     "skills": {
       "listLabel": "Skills list",

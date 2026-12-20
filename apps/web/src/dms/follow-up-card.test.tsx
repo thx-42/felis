@@ -37,6 +37,7 @@ const proposed: FollowUp = {
   dueDate: "2027-01-15",
   dueConfidence: 95,
   replyTo: "caf@example.test",
+  question: null,
   replyConfidence: 85,
   done: { calendar: null, reminder: false, mail: false },
 };

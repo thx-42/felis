@@ -5,6 +5,7 @@ import {
   type DocumentStage,
   documentDetailSchema,
   documentListSchema,
+  renameDocumentSchema,
   setDocumentPeopleSchema,
   z,
 } from "@felis/shared";
@@ -153,5 +154,24 @@ export function useAddDocumentNote(scope: LibraryScope, path: string) {
         },
       ),
     onSettled: () => invalidateDocuments(queryClient, scope),
+  });
+}
+
+/** Gives the file's sheet a readable title; the file keeps its own name. */
+export function useRenameDocument(scope: LibraryScope, path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (title: string) =>
+      api(`${base(scope)}/documents/title`, documentDetailSchema, {
+        method: "POST",
+        body: renameDocumentSchema.parse({ path, title }),
+      }),
+    onSuccess: async (detail) => {
+      queryClient.setQueryData(
+        [...documentsKey(scope), "detail", path],
+        detail,
+      );
+      await invalidateDocuments(queryClient, scope);
+    },
   });
 }

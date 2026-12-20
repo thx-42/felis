@@ -537,25 +537,13 @@
     "files": {
       "add": "Ajouter des fichiers",
       "adding": "Ajout…",
-      "addNoteLabel": "Ajouter une note sur ce fichier",
-      "addNotePlaceholder": "Ajouter une note…",
-      "addNoteSubmit": "Ajouter",
       "empty": "Aucun fichier pour l’instant. Ajoute un PDF, une photo ou un document : l’agent le lit et le retrouve ensuite par son contenu.",
-      "foundIn": "Trouvé dans {{where}} :",
       "layout": {
         "label": "Disposition",
-        "columns": "Colonnes",
         "list": "Liste",
         "grid": "Grille"
       },
       "noResults": "Aucun fichier ne parle de « {{query}} ».",
-      "notesHint": "L’agent relit ces notes à chaque fois qu’il retrouve ce fichier, et en ajoute quand il apprend quelque chose dessus.",
-      "places": {
-        "name": "le nom",
-        "data": "les données",
-        "notes": "une note",
-        "text": "le texte"
-      },
       "preview": "Aperçu de {{name}}",
       "problem": {
         "unreadableType": "Ce type de fichier ne se lit pas encore. Ajoutez-le en PDF, image ou Word.",
@@ -565,19 +553,10 @@
         "noReader": "Aucun agent n’a pu le lire. Vérifiez qu’un modèle est configuré, puis relancez.",
         "agentFailed": "L’agent n’a pas réussi à le lire (modèle indisponible ?). Relancez la lecture."
       },
-      "read": {
-        "docx": "Texte du document",
-        "ocr": "Lu par reconnaissance de texte",
-        "pdfText_one": "Texte du PDF · {{count}} page",
-        "pdfText_many": "Texte du PDF · {{count}} pages",
-        "pdfText_other": "Texte du PDF · {{count}} pages",
-        "plain": "Texte"
-      },
-      "relevant": "Ce que l’agent a relevé",
       "retry": "Relire",
       "retrying": "Relance…",
       "searchLabel": "Chercher dans les fichiers",
-      "searchPlaceholder": "Chercher dans le contenu, les notes…",
+      "searchPlaceholder": "Cherche une info : un montant, une date, un nom…",
       "stage": {
         "queued": "En attente",
         "queuedAt": "En attente · n° {{position}}",
@@ -592,27 +571,79 @@
         "text": "Lecture du texte",
         "analysis": "Analyse par l’agent"
       },
-      "table": {
-        "name": "Nom",
-        "type": "Type",
-        "date": "Date",
-        "classifiedBy": "Classé par",
-        "stage": "État"
-      },
-      "tabs": {
-        "notes": "Notes · {{count}}",
-        "summary": "Résumé",
-        "text": "Texte lu"
-      },
-      "tabsLabel": "Informations du fichier",
-      "people": "Personnes et entreprises",
       "peopleNone": "Aucune personne liée pour l’instant.",
       "peopleEdit": "Modifier",
-      "peopleEditTitle": "Personnes et entreprises de {{name}}",
       "peoplePick": "Fiches liées à ce document",
       "peopleSave": "Enregistrer",
       "peopleDialogEmpty": "Aucune fiche dans cet espace de travail.",
-      "classifiedBy": "✦ Classé par {{name}}"
+      "title": "Fichiers",
+      "results_one": "{{count}} résultat",
+      "results_other": "{{count}} résultats",
+      "all_one": "{{count}} fichier",
+      "all_other": "{{count}} fichiers",
+      "filters": {
+        "label": "Filtres",
+        "person": "Personne",
+        "type": "Type",
+        "date": "Date",
+        "addedBy": "Ajouté par",
+        "find": "Chercher…",
+        "none": "Rien à choisir.",
+        "clear": "Tout effacer",
+        "empty": "Aucun fichier avec ces filtres.",
+        "dates": {
+          "month": "Ce mois-ci",
+          "quarter": "3 derniers mois",
+          "year": "Cette année",
+          "older": "Plus d’un an"
+        }
+      },
+      "answer": {
+        "by": "{{name}} a trouvé",
+        "found": "Trouvé",
+        "open": "Ouvrir « {{name}} »"
+      },
+      "attention": {
+        "question": "Une question avant de s’en occuper",
+        "reading_one": "{{count}} fichier en cours de lecture",
+        "reading_other": "{{count}} fichiers en cours de lecture"
+      },
+      "comments": {
+        "count_one": "{{count}} commentaire",
+        "count_other": "{{count}} commentaires",
+        "title": "Commentaires",
+        "label": "Commenter ce fichier",
+        "placeholder": "Commenter…",
+        "send": "Envoyer",
+        "hint": "Les agents relisent ces commentaires quand ils retrouvent le fichier, et en écrivent quand ils apprennent quelque chose dessus."
+      },
+      "sheet": {
+        "rename": "Renommer la fiche",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "readBy": "Ce que {{name}} a lu dans le fichier",
+        "read": "Ce qui a été lu dans le fichier",
+        "other": "Autres",
+        "parties": "Qui est concerné",
+        "due": "Avant le {{date}}",
+        "inTasks": "Dans les tâches de {{name}}",
+        "showText": "Voir le texte lu",
+        "method": {
+          "pdfText": "le texte du PDF",
+          "ocr": "une reconnaissance de texte (scan ou photo)",
+          "docx": "le texte du document Word",
+          "plain": "le texte du fichier"
+        },
+        "about": {
+          "title": "À propos du fichier",
+          "file": "Nom du fichier",
+          "pages": "Pages",
+          "addedBy": "Ajouté par",
+          "readBy": "Lu par",
+          "method": "Lu depuis"
+        }
+      },
+      "peopleEditTitle": "Personnes et entreprises de {{name}}"
     },
     "skills": {
       "listLabel": "Liste des skills",

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { z } from "zod";
 
-/** The three ways the Files tab can show the library (D-305). */
-export const filesLayouts = ["columns", "list", "grid"] as const;
+/** The two ways the Files tab can show the library (D-305, D-307). */
+export const filesLayouts = ["list", "grid"] as const;
 export const filesLayoutSchema = z.enum(filesLayouts);
 export type FilesLayout = z.infer<typeof filesLayoutSchema>;
 
@@ -11,9 +11,9 @@ const storageKey = "felis.library.filesLayout";
 function readLayout(): FilesLayout {
   try {
     const saved = filesLayoutSchema.safeParse(localStorage.getItem(storageKey));
-    return saved.success ? saved.data : "columns";
+    return saved.success ? saved.data : "list";
   } catch {
-    return "columns";
+    return "list";
   }
 }
 

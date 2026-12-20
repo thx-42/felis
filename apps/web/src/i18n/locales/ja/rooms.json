@@ -537,25 +537,13 @@
     "files": {
       "add": "ファイルを追加",
       "adding": "追加中…",
-      "addNoteLabel": "このファイルにメモを追加",
-      "addNotePlaceholder": "メモを追加…",
-      "addNoteSubmit": "追加",
       "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
-      "foundIn": "{{where}}で見つかりました：",
       "layout": {
         "label": "レイアウト",
-        "columns": "列",
         "list": "リスト",
         "grid": "グリッド"
       },
       "noResults": "「{{query}}」について書かれたファイルはありません。",
-      "notesHint": "エージェントはこのファイルを見つけるたびにこれらのメモを読み直し、何か学んだことがあればメモを追加します。",
-      "places": {
-        "name": "ファイル名",
-        "data": "データ",
-        "notes": "メモ",
-        "text": "本文"
-      },
       "preview": "{{name}}のプレビュー",
       "problem": {
         "unreadableType": "この種類のファイルはまだ読み取れません。PDF、画像、または Word として追加してください。",
@@ -565,19 +553,10 @@
         "noReader": "どのエージェントも読み取れませんでした。モデルが設定されているか確認してから、やり直してください。",
         "agentFailed": "エージェントが読み取れませんでした（モデルが利用できない可能性があります）。読み取りをやり直してください。"
       },
-      "read": {
-        "docx": "文書のテキスト",
-        "ocr": "文字認識で読み取り",
-        "pdfText_one": "PDFのテキスト · {{count}} ページ",
-        "pdfText_many": "PDFのテキスト · {{count}} ページ",
-        "pdfText_other": "PDFのテキスト · {{count}} ページ",
-        "plain": "テキスト"
-      },
-      "relevant": "エージェントが拾ったこと",
       "retry": "読み直す",
       "retrying": "読み直し中…",
       "searchLabel": "ファイルを検索",
-      "searchPlaceholder": "内容やメモを検索…",
+      "searchPlaceholder": "金額、日付、名前などを探す…",
       "stage": {
         "queued": "待機中",
         "queuedAt": "待機中 · {{position}} 番目",
@@ -592,27 +571,79 @@
         "text": "テキストの読み取り",
         "analysis": "エージェントによる分析"
       },
-      "table": {
-        "name": "名前",
-        "type": "種類",
-        "date": "日付",
-        "classifiedBy": "分類",
-        "stage": "状態"
-      },
-      "tabs": {
-        "notes": "メモ · {{count}}",
-        "summary": "要約",
-        "text": "読み取ったテキスト"
-      },
-      "tabsLabel": "ファイル情報",
-      "people": "人と企業",
       "peopleNone": "まだ誰も登録されていません。",
       "peopleEdit": "編集",
-      "peopleEditTitle": "{{name}} の人と企業",
       "peoplePick": "この書類に結びつくカード",
       "peopleSave": "保存",
       "peopleDialogEmpty": "このワークスペースにカードはありません。",
-      "classifiedBy": "✦ {{name}} が分類"
+      "title": "ファイル",
+      "results_one": "{{count}} 件",
+      "results_other": "{{count}} 件",
+      "all_one": "{{count}} ファイル",
+      "all_other": "{{count}} ファイル",
+      "filters": {
+        "label": "絞り込み",
+        "person": "人",
+        "type": "種類",
+        "date": "日付",
+        "addedBy": "追加した人",
+        "find": "検索…",
+        "none": "選べる項目がありません。",
+        "clear": "すべて解除",
+        "empty": "この条件に合うファイルはありません。",
+        "dates": {
+          "month": "今月",
+          "quarter": "過去3か月",
+          "year": "今年",
+          "older": "1年以上前"
+        }
+      },
+      "answer": {
+        "by": "{{name}} が見つけました",
+        "found": "見つかりました",
+        "open": "「{{name}}」を開く"
+      },
+      "attention": {
+        "question": "対応する前の質問",
+        "reading_one": "{{count}} ファイルを読んでいます",
+        "reading_other": "{{count}} ファイルを読んでいます"
+      },
+      "comments": {
+        "count_one": "コメント {{count}} 件",
+        "count_other": "コメント {{count}} 件",
+        "title": "コメント",
+        "label": "このファイルにコメント",
+        "placeholder": "コメント…",
+        "send": "送信",
+        "hint": "エージェントはファイルを見つけるたびにこれらのコメントを読み直し、新しく分かったことがあれば書き込みます。"
+      },
+      "sheet": {
+        "rename": "シートの名前を変更",
+        "save": "保存",
+        "cancel": "キャンセル",
+        "readBy": "{{name}} がファイルから読み取ったこと",
+        "read": "ファイルから読み取ったこと",
+        "other": "その他",
+        "parties": "関係者",
+        "due": "{{date}} まで",
+        "inTasks": "{{name}} のタスクにあります",
+        "showText": "読み取ったテキストを見る",
+        "method": {
+          "pdfText": "PDF のテキスト",
+          "ocr": "文字認識（スキャンや写真）",
+          "docx": "Word 文書のテキスト",
+          "plain": "ファイルのテキスト"
+        },
+        "about": {
+          "title": "ファイルについて",
+          "file": "ファイル名",
+          "pages": "ページ",
+          "addedBy": "追加した人",
+          "readBy": "読んだエージェント",
+          "method": "読み取り元"
+        }
+      },
+      "peopleEditTitle": "{{name}} の人と企業"
     },
     "skills": {
       "listLabel": "スキル一覧",

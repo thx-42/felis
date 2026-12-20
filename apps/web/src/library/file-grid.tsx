@@ -1,8 +1,9 @@
 import type { DocumentSummary } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { documentFileUrl } from "./document-queries.ts";
-import { documentMeta } from "./file-format.ts";
+import { titleOf } from "./file-filters.ts";
 import { StageChip } from "./file-progress.tsx";
+import { fileLine } from "./file-rows.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 function fileExtension(doc: DocumentSummary): string {
@@ -31,7 +32,7 @@ function Vignette({
         <img
           loading="lazy"
           src={documentFileUrl(scope, doc.path)}
-          alt={doc.name}
+          alt={titleOf(doc)}
           className="h-[120px] w-full object-cover"
         />
       </div>
@@ -48,7 +49,7 @@ function Vignette({
   );
 }
 
-/** The Grid layout: cards with a small thumbnail, opened in Columns. */
+/** The Grid layout: cards with a small thumbnail, opening the file's sheet. */
 export function FileGrid({
   scope,
   documents,
@@ -66,13 +67,13 @@ export function FileGrid({
           key={doc.path}
           type="button"
           onClick={() => onOpen(doc.path)}
-          className="flex w-full min-w-0 flex-col overflow-hidden rounded-md border border-line bg-surface text-left shadow-soft transition-colors hover:bg-hover"
+          className="card flex w-full min-w-0 flex-col overflow-hidden text-left transition-colors hover:bg-hover"
         >
           <Vignette scope={scope} doc={doc} />
           <span className="flex min-w-0 flex-col gap-1 p-2.5">
-            <span className="truncate text-sm font-medium">{doc.name}</span>
+            <span className="truncate text-sm font-medium">{titleOf(doc)}</span>
             <span className="t3 truncate text-xs">
-              {documentMeta(doc, i18n.language)}
+              {fileLine(doc, i18n.language)}
             </span>
             <StageChip stage={doc.stage} position={doc.position} />
           </span>
