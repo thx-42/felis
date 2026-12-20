@@ -10,6 +10,7 @@ import { createSignedInApp } from "../api/testing.ts";
 import { member, memory } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { type ScriptedStep, sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { memoryBlock } from "./memory-note.ts";
 import { addMemory } from "./memory-store.ts";
 import { memoryTool } from "./memory-tools.ts";
@@ -151,7 +152,13 @@ test("expired memories stay out of search_memory", async () => {
     expiresAt: "2099-01-01T00:00:00.000Z",
   });
   const answer = memoryTool(
-    { db: server.db, workspaceId: ws, agentMemberId: mokaId, threadId: "" },
+    {
+      db: server.db,
+      registry: createSecretRegistry(),
+      workspaceId: ws,
+      agentMemberId: mokaId,
+      threadId: "",
+    },
     "search_memory",
     { query: "zébulon" },
   );
@@ -242,14 +249,26 @@ test("search_memory matches multi-word synonym queries and accents, and memoryBl
     expiresAt: null,
   });
   const synonymHit = memoryTool(
-    { db: server.db, workspaceId: ws, agentMemberId: mokaId, threadId: "" },
+    {
+      db: server.db,
+      registry: createSecretRegistry(),
+      workspaceId: ws,
+      agentMemberId: mokaId,
+      threadId: "",
+    },
     "search_memory",
     { query: "ville localisation habite" },
   );
   expect(synonymHit.failed).toBe(false);
   expect(synonymHit.text).toContain("Coulommiers");
   const accentHit = memoryTool(
-    { db: server.db, workspaceId: ws, agentMemberId: mokaId, threadId: "" },
+    {
+      db: server.db,
+      registry: createSecretRegistry(),
+      workspaceId: ws,
+      agentMemberId: mokaId,
+      threadId: "",
+    },
     "search_memory",
     { query: "meteo" },
   );

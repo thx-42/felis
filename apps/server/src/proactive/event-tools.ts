@@ -1,6 +1,7 @@
 import { eventInputSchema, type Locale } from "@felis/shared";
 import { and, desc, eq, isNotNull } from "drizzle-orm";
 import { z } from "zod";
+import { type ActivityWhere, recordAgentChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -16,12 +17,7 @@ import {
 
 export const eventToolNames = ["list_events", "create_event", "delete_event"];
 
-type Where = {
-  db: Database;
-  workspaceId: string;
-  agentMemberId: string;
-  threadId: string;
-};
+type Where = ActivityWhere & { threadId: string };
 type Ready = Where & { locale: Locale };
 type Answer = { text: string; failed: boolean };
 
@@ -124,11 +120,19 @@ function create(where: Ready, raw: unknown): Answer {
       failed: true,
     };
   }
-  createEvent(
+  const id = createEvent(
     where.db,
     { workspaceId: where.workspaceId, memberId: by },
     event.data,
   );
+  recordAgentChange(where, {
+    kind: "calendar",
+    objectType: "event",
+    objectId: id,
+    summaryKey: "calendarCreated",
+    summaryParams: { title: event.data.title },
+    after: input.data,
+  });
   return {
     text: translate(where.locale, "runs:model.event.created", {
       title: event.data.title,
@@ -150,6 +154,20 @@ function remove(where: Ready, raw: unknown): Answer {
     throw new AppError("FORBIDDEN", "runs:model.event.notYours");
   }
   deleteEvent(where.db, row.id);
+  recordAgentChange(where, {
+    kind: "calendar",
+    objectType: "event",
+    objectId: row.id,
+    summaryKey: "calendarDeleted",
+    summaryParams: { title: row.title },
+    before: {
+      title: row.title,
+      description: row.description,
+      start: row.startsAt.toISOString(),
+      end: row.endsAt.toISOString(),
+      repeat: row.repeat,
+    },
+  });
   return {
     text: translate(where.locale, "runs:model.event.deleted", {
       title: row.title,

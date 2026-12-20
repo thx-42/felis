@@ -112,6 +112,10 @@ export function createVault({
       for (const secret of secrets(value)) registry.add(secret);
       return value;
     },
+    /** Hides every secret value already seen, for what is shown back (D-295). */
+    mask(text: string): string {
+      return registry.mask(text);
+    },
     remove(workspaceId: string, name: string): void {
       formatVaultRef(name);
       db.delete(vaultSecret).where(secretLocation(workspaceId, name)).run();

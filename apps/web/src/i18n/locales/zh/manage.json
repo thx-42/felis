@@ -17,7 +17,8 @@
     "gateway": "网关",
     "mcp": "工具（MCP）",
     "sensors": "传感器",
-    "resources": "资源"
+    "resources": "资源",
+    "activity": "活动日志"
   },
   "general": {
     "face": "照片和颜色",
@@ -198,6 +199,62 @@
     "agent": {
       "name": "所有智能体",
       "hint": "角色出现之前的设置"
+    }
+  },
+  "activity": {
+    "intro": "此工作区中代理所做的一切：添加、发送、修改或运行了什么，以及被拒绝的操作。所有记录都不会被删除。",
+    "kind": {
+      "tool": "工具",
+      "command": "命令",
+      "calendar": "日历",
+      "library": "资料库",
+      "memory": "记忆",
+      "denied": "已拒绝"
+    },
+    "kindLabel": "类型",
+    "all": "全部",
+    "allAgents": "所有代理",
+    "allPeople": "所有成员",
+    "agentLabel": "代理",
+    "personLabel": "成员",
+    "periodLabel": "时间范围",
+    "period": {
+      "all": "全部时间",
+      "day": "最近 24 小时",
+      "week": "最近 7 天",
+      "month": "最近 30 天"
+    },
+    "today": "今天",
+    "yesterday": "昨天",
+    "for": "为 {{name}}",
+    "noRequest": "无请求",
+    "seeDetail": "查看详情",
+    "before": "之前：{{value}}",
+    "after": "之后：{{value}}",
+    "empty": "此筛选条件下没有内容。",
+    "loadMore": "显示更多",
+    "exportCsv": "导出为 CSV",
+    "exportJson": "导出为 JSON",
+    "someone": "有人",
+    "allowed": {
+      "rule": "自身权限",
+      "role": "角色 {{role}}",
+      "approval": "{{name}} 批准",
+      "confidence": "确信度 {{value}} %",
+      "refused": "{{name}} 已拒绝"
+    },
+    "summary": {
+      "tool": "使用了 {{tool}}",
+      "command": "运行了命令：{{command}}",
+      "denied": "无法使用 {{tool}}（已拒绝）",
+      "calendarCreated": "在日历中添加了「{{title}}」",
+      "calendarDeleted": "从日历中删除了「{{title}}」",
+      "noteWritten": "写入了笔记 {{path}}",
+      "noteAppended": "补充了笔记 {{path}}",
+      "noteDeleted": "删除了笔记 {{path}}",
+      "memorySaved": "记住了「{{text}}」",
+      "memoryUpdated": "更新了「{{text}}」",
+      "memoryForgotten": "忘记了「{{text}}」"
     }
   }
 }

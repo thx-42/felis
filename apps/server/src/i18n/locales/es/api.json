@@ -85,7 +85,8 @@
     "pageNotFound": "Página no encontrada.",
     "badFileName": "El nombre del archivo no es válido. Vuelve a enviar el archivo con un nombre legible.",
     "webSearchKeyExists": "Este servicio de búsqueda ya tiene una clave en este workspace. Elimínala primero para poner otra.",
-    "webSearchKeyInvalid": "{{provider}} rechazó esta clave. Compruébala en el sitio del servicio y vuelve a intentarlo."
+    "webSearchKeyInvalid": "{{provider}} rechazó esta clave. Compruébala en el sitio del servicio y vuelve a intentarlo.",
+    "activityCursor": "Esta página del registro ya no es válida. Vuelve a cargar el registro."
   },
   "board": {
     "defaultName": "General",

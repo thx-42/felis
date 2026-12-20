@@ -13,6 +13,7 @@ export const icons = {
   mcp: "M14.5 6.5a4 4 0 0 0 5 5L11 20a2.1 2.1 0 0 1-3-3z",
   sensors: "M7.5 7.5a6.4 6.4 0 0 0 0 9M16.5 7.5a6.4 6.4 0 0 1 0 9M12 12h.01",
   resources: "M5 20v-6M12 20V5M19 20v-9",
+  activity: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2",
   principal: "M5 20V5l4 4h6l4-4v15zM9.5 14h.01M14.5 14h.01",
   access: "M6 21V4h12v17M3 21h18M14.5 12.5h.01",
   permissions: "M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6zM9 12l2 2 4-4",

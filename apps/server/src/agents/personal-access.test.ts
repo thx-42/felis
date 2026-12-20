@@ -11,6 +11,7 @@ import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createJob } from "../runs/job.ts";
 import type { Peers } from "../runs/peers.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { messageAgentTool } from "./message-agent.ts";
 import { actsForOwner, mayAnswer, seatFileFor } from "./personal-guard.ts";
@@ -117,6 +118,7 @@ test("an agent cannot relay a stranger to a personal agent: the requester follow
   const peers: Peers = { busy: () => false, work };
   const where = {
     db: server.db,
+    registry: createSecretRegistry(),
     workspaceId: moka.workspaceId,
     agentMemberId: moka.id,
     runId: asked.runId,
@@ -147,6 +149,7 @@ test("what an agent knows of one person is read only when that person speaks", a
   const answer = memoryTool(
     {
       db: server.db,
+      registry: createSecretRegistry(),
       workspaceId: moka.workspaceId,
       agentMemberId: moka.id,
       threadId: salon,
@@ -189,7 +192,7 @@ test("a personal agent's private note stays out of search and context for a stra
     .run();
   const seen = (threadId: string, requester: string) => {
     const run = createJob(server.db, threadId, pixel, requester);
-    const where = { db: server.db, ...run };
+    const where = { db: server.db, registry: createSecretRegistry(), ...run };
     return [
       memoryTool(where, "search_memory", { query: "portail" }).text,
       memoryBlock(server.db, where, "fr"),

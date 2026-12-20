@@ -6,6 +6,7 @@ import { createSignedInApp } from "../api/testing.ts";
 import { member, user } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { eventTool } from "./event-tools.ts";
 import { createEvent, eventsOf, findEvent } from "./planned-events.ts";
 import { workspaceWithMoka } from "./testing.ts";
@@ -46,6 +47,7 @@ async function setUp() {
   );
   const where = {
     db: server.db,
+    registry: createSecretRegistry(),
     workspaceId: ws,
     agentMemberId: mokaId,
     threadId: dm.threadId,

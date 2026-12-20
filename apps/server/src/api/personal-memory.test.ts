@@ -16,6 +16,7 @@ import { memoryTool } from "../memory/memory-tools.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createJob } from "../runs/job.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { createSecretRegistry } from "../secret-registry.ts";
 import { createSignedInApp } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -100,6 +101,7 @@ test("personal memory API works independently of workspaces and travels for owne
   const dmRun = createJob(server.db, dmThreadId, atHome, ownerId);
   const where = {
     db: server.db,
+    registry: createSecretRegistry(),
     workspaceId: home,
     agentMemberId: atHome,
     threadId: dmThreadId,
@@ -164,33 +166,21 @@ test("owner run may forget a brought memory away from home, stranger cannot", as
   const ownerRun = createJob(server.db, roomThread, away, ownerId);
   const strangerRun = createJob(server.db, roomThread, away, "stranger");
 
-  expect(() =>
+  const forget = (runId: string) =>
     memoryTool(
       {
         db: server.db,
+        registry: createSecretRegistry(),
         workspaceId: other,
         agentMemberId: away,
         threadId: roomThread,
-        runId: strangerRun.runId,
+        runId,
       },
       "forget_memory",
       { id: created.id },
-    ),
-  ).toThrow();
-
-  expect(
-    memoryTool(
-      {
-        db: server.db,
-        workspaceId: other,
-        agentMemberId: away,
-        threadId: roomThread,
-        runId: ownerRun.runId,
-      },
-      "forget_memory",
-      { id: created.id },
-    ).failed,
-  ).toBe(false);
+    );
+  expect(() => forget(strangerRun.runId)).toThrow();
+  expect(forget(ownerRun.runId).failed).toBe(false);
 
   const after = memoriesSchema.parse(
     await (await server.browser.get(base)).json(),

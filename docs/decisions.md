@@ -4376,3 +4376,35 @@ ils formaient un second système à côté des membres, des rôles et d’`autho
   - `list_recent_sessions`, `read_thread` et `resume_thread` ne sont offerts et acceptés que dans le fil caché de revue/heartbeat. Ils ne voient que les fils lisibles à la fois par l'agent **et** par l'humain de ce fil caché : une revue faite pour Alice ne lit ni ne reprend la conversation privée de Bob avec le même agent. `list_recent_sessions` et `read_thread` sont déclarés dans `readsOutside` (D-096) et les résumés sont encadrés par `<thread-digests>` comme données non fiables.
   - `resume_thread` passe par `authorize()` (refusé hors fil de revue, en mode `discreet`/`off`, ou en mode plan), avec pause d'1 h et plafond de 3 reprises/jour par fil (en mémoire : remis à zéro au redémarrage, la pause d'1 h reste en base).
   - Un échec de résumé applique un backoff exponentiel et abandonne après 3 tentatives sur le même message ; les tours de revue tournent sans bloquer la boucle `tick()` des autres agents.
+
+## D-295 — Journal des actions des agents (2026-12-20, tranche 32, PR 2)
+
+Conception du plan `docs/tranches/32/02-journal.md` ; choix pris en route :
+
+- **Deux sources, une vue.** Les appels d'outils restent dans `tool_call` (pas de copie) ; les
+  changements dans felis vont dans `activity_entry`. La vue fusionne les deux par date, 50 lignes
+  par page, curseur opaque (date et identifiant préfixé `tool:` ou `change:`). Un appel d'outil qui
+  a écrit une entrée n'apparaît qu'une fois, sous la forme du changement.
+- **Ajout seul garanti par la base** : un déclencheur SQLite refuse tout `UPDATE` de
+  `activity_entry`. Pas de déclencheur sur `DELETE`, pour que la suppression d'un workspace
+  emporte encore ses lignes. Aucune route n'écrit, ne modifie ni ne supprime (test).
+- **Types de cette PR** : Outil, Commande (`bash`, `python`), Refusé, Agenda, Bibliothèque et
+  **Mémoire** (ajouté : les souvenirs que l'agent retient, modifie ou oublie sont des changements
+  dans felis). Fiche et Envoi arriveront avec leurs PR.
+- **« Ce qui l'a permis »** : type structuré `{type: rule | role | approval | confidence}`. `rule`
+  (ajouté) = les propres droits de l'agent, ce que disent tous les changements de cette PR ;
+  `approval` = le membre qui a répondu à la carte d'accord (`tool_call.decided_by`), affiché
+  « Refusé par » sur une ligne refusée.
+- **Demandeur** : `run.requester_user_id` (D-226) ramené au membre du workspace.
+- **Visibilité** : admin = propriétaire ou rôle avec le droit `workspace` ; il voit tout. Un membre
+  voit ce qui a été fait pour lui et ce qu'ont fait ses agents personnels. L'onglet Journal est
+  ouvert à tout membre, le serveur filtre.
+  Exception, pour tous, admins compris : une conversation privée d'un autre humain (DM, D-121)
+  ne se lit pas par le journal, ni ses appels d'outils ni les changements qu'ils ont faits.
+- **Secrets** : `recordChange` masque chaque chaîne (registre des secrets) avant l'écriture ; la
+  lecture masque encore les entrées et résultats des appels d'outils. Le coffre expose pour cela
+  `vault.mask()`, en lecture seule. Avant/après d'une note : 4 000 premiers caractères.
+- **Filtre de période** : 24 h, 7 jours, 30 jours ou tout.
+- **Export** : `GET …/activity/export?format=csv|json`, 10 000 lignes au plus, avec les filtres
+  de la vue. CSV écrit par **`csv-stringify`** (MIT, projet `csv` d'Adaltas, très utilisé) plutôt
+  qu'un échappement maison.
