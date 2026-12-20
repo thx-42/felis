@@ -47,7 +47,10 @@
     "vapidFileUnreadable": "The Web Push key file \"{{path}}\" cannot be read. Restore it from a backup, or delete it to generate a new one.",
     "vapidKeyFailed": "The Web Push keys cannot be prepared. Check that Node provides WebCrypto.",
     "pushEndpointRefused": "The push subscription address points to a local, private or reserved server: notifications cannot be sent there.",
-    "noteInDocuments": "The “documents” folder is kept for the library's files and their notes. Choose another path than “{{path}}”, or add a note to the file from the Files tab."
+    "noteInDocuments": "The “documents” folder is kept for the library's files and their notes. Choose another path than “{{path}}”, or add a note to the file from the Files tab.",
+    "mailSendFailed": "Could not send the e-mail through {{host}}: check the account's sending server in ⚙ › Sensors, or retry in a moment.",
+    "mailNoSmtp": "The account {{user}} cannot send yet: add its sending server (SMTP) in ⚙ › Sensors.",
+    "gmailNoSend": "Gmail refuses to send from {{user}}: sign the account in again from ⚙ › Sensors to allow sending."
   },
   "env": {
     "FELIS_CODEX_COMMAND": "as JSON, an array of strings (reserved for tests; leave it empty)",

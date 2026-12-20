@@ -20,6 +20,7 @@ const lineOf: Partial<Record<AgentAction, Line>> = {
   "skill.write": "create",
   "computer.send": "receive",
   "library.delete": "delete",
+  "mail.send": "mailsend",
   "event.read": "calendar",
   "event.create": "calendar",
   "event.delete": "calendar",

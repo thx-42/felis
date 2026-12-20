@@ -4600,3 +4600,20 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   loin avant de garder 50 résultats ; corriger les personnes d'un document laisse les liens qu'on
   ne voit pas ; un fichier se range quand le message qui l'envoie part, pas quand on le choisit
   dans le brouillon, et une seule fois.
+
+## D-303 — Suites d'un document : envoyer des e-mails (2026-12-21, tranche 32, PR 8)
+
+- **Outil `mail_send`** (action `mail.send` dans `authorize()`) : l'agent envoie un e-mail depuis
+  le premier compte de messagerie du workspace qui sait envoyer. Une personne relit toujours
+  l'e-mail et dit oui avant qu'il parte, quel que soit le réglage de l'agent ; la ligne « Envoyer
+  des e-mails » (`mailsend`) du rôle de la personne pour qui l'agent travaille peut en plus le
+  refuser ou faire décider ceux qui gèrent le workspace (D-298). Les pièces jointes sont des
+  documents de la bibliothèque, avec le filtre « seulement les siens » (D-301). Chaque envoi va au
+  journal (sorte « E-mail »), sans aucun secret.
+- **Comptes** : un compte IMAP envoie par son serveur SMTP (nouveau champ facultatif `smtp` du
+  capteur, même identifiant et mot de passe, résolus du coffre au moment de l'envoi seulement) ;
+  un compte Gmail par l'API Gmail : la connexion Google demande désormais aussi le droit d'envoi
+  (`gmail.send`). Un compte connecté avant doit être reconnecté pour envoyer (message clair).
+- **Dépendances** : `nodemailer` (MIT-0, la référence de l'envoi d'e-mails en Node, déjà présente
+  par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
+  SMTP local.

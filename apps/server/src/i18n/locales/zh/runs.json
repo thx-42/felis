@@ -326,6 +326,12 @@
       "noteAdded": "已向卡片 {{name}} 添加笔记。",
       "peopleHere": "本次对话中的人物以及在这里如何称呼他们：\n{{people}}",
       "personHere": "- {{person}}：在这里称此人为“{{call}}”"
+    },
+    "mail": {
+      "summary": "将「{{subject}}」发送给 {{to}}（附件：{{files}}）",
+      "noAccount": "没有可以发信的邮箱账户：请在 ⚙ › Sensors 中添加 Gmail 账户，或为 IMAP 账户添加发信服务器（SMTP）。",
+      "noFile": "无法附加此文档：请用 search_library 检查其路径。",
+      "sent": "邮件已发送给 {{to}}。"
     }
   },
   "tools": {
@@ -528,7 +534,12 @@
     "peopleFactValue": "信息的值",
     "peopleFactSource": "这条信息的来源：文档、消息或人物",
     "peopleFactConfidence": "可信度 0 到 100：90 及以上写入信息，低于则提问",
-    "peopleNoteBody": "笔记正文"
+    "peopleNoteBody": "笔记正文",
+    "mailSend": "从 workspace 的邮箱账户发送邮件。发出前会有人阅读并同意。",
+    "mailTo": "收件人地址。",
+    "mailSubject": "邮件主题。",
+    "mailBody": "可直接发送的邮件正文。",
+    "mailAttachments": "要附加的资料库文档路径 (documents/…)。"
   },
   "guide": {
     "cards": "你的展示工具。一条消息只能携带一张卡片（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place` 或 `propose_workspace`）：每轮只展示一张。`ask_choices`：提出一个带有可勾选答案的问题；每次调用只问一个问题，写在 `question` 中，不要在正文中重复。",

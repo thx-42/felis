@@ -326,6 +326,12 @@
       "noteAdded": "Note added to card {{name}}.",
       "peopleHere": "People in this conversation and how to call them here:\n{{people}}",
       "personHere": "- {{person}}: call this person “{{call}}” here"
+    },
+    "mail": {
+      "summary": "Send “{{subject}}” to {{to}} (attachments: {{files}})",
+      "noAccount": "No mail account can send: add a Gmail account, or a sending server (SMTP) to an IMAP account, in ⚙ › Sensors.",
+      "noFile": "This document cannot be attached: check its path with search_library.",
+      "sent": "E-mail sent to {{to}}."
     }
   },
   "tools": {
@@ -528,7 +534,12 @@
     "peopleFactValue": "Value of the fact",
     "peopleFactSource": "Where this fact comes from: document, message or person",
     "peopleFactConfidence": "Confidence from 0 to 100: 90 and above writes the fact, below asks a question",
-    "peopleNoteBody": "Text of the note"
+    "peopleNoteBody": "Text of the note",
+    "mailSend": "Sends an e-mail from the workspace's mail account. Someone reads the e-mail and says yes before it leaves.",
+    "mailTo": "Recipient's address.",
+    "mailSubject": "Subject of the e-mail.",
+    "mailBody": "Text of the e-mail, ready to go.",
+    "mailAttachments": "Paths of library documents to attach (documents/…)."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

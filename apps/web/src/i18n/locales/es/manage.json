@@ -284,7 +284,8 @@
       "memory": "Memoria",
       "denied": "Denegado",
       "approval": "Aprobaciones",
-      "people": "Personas"
+      "people": "Personas",
+      "mail": "Correo"
     },
     "kindLabel": "Tipo",
     "all": "Todo",
@@ -347,7 +348,8 @@
       "questionAsked": "hizo una pregunta sobre «{{name}}»",
       "questionAnswered": "respondió a una pregunta sobre «{{name}}»",
       "documentClassified": "ha clasificado el documento «{{name}}»: {{people}}",
-      "documentPeopleSet": "ha cambiado las personas del documento «{{name}}»"
+      "documentPeopleSet": "ha cambiado las personas del documento «{{name}}»",
+      "mailSent": "envió «{{subject}}» a {{to}}"
     }
   }
 }

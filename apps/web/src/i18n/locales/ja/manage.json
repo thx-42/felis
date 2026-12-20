@@ -282,7 +282,8 @@
       "memory": "メモリ",
       "denied": "拒否",
       "approval": "承認",
-      "people": "人物"
+      "people": "人物",
+      "mail": "メール"
     },
     "kindLabel": "種類",
     "all": "すべて",
@@ -345,7 +346,8 @@
       "questionAsked": "「{{name}}」について質問しました",
       "questionAnswered": "「{{name}}」についての質問に回答しました",
       "documentClassified": "文書「{{name}}」を分類しました：{{people}}",
-      "documentPeopleSet": "文書「{{name}}」の関係者を変更しました"
+      "documentPeopleSet": "文書「{{name}}」の関係者を変更しました",
+      "mailSent": "「{{subject}}」を {{to}} に送信しました"
     }
   }
 }

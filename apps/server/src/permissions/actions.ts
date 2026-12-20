@@ -32,6 +32,8 @@ export type AgentAction =
   | "memory.read"
   | "memory.write"
   | "library.read"
+  /** Sending an e-mail from the workspace's account: a human always says yes (D-303). */
+  | "mail.send"
   | "library.write"
   /** Deleting a note: what a role may keep for a yes (D-297). */
   | "library.delete"

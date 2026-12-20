@@ -17,6 +17,14 @@ export const imapSensorConfigSchema = z.strictObject({
   password: vaultReference,
   mailbox: z.string().trim().min(1).max(200).default("INBOX"),
   everyMinutes: everyMinutes.default(5),
+  /** Where the agent sends from this account (D-303); none: it only reads. */
+  smtp: z
+    .strictObject({
+      host: z.string().trim().min(1).max(253),
+      port: z.int().min(1).max(65_535).default(465),
+      secure: z.boolean().default(true),
+    })
+    .optional(),
 });
 
 export const caldavSensorConfigSchema = z.strictObject({

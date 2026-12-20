@@ -169,7 +169,7 @@ test("a member without the workspace right cannot connect a Google account", asy
   expect(back.status).toBe(403);
 });
 
-test("signs in to Gmail with the read-only scope and keeps only references", async () => {
+test("signs in to Gmail to read and send, and keeps only references", async () => {
   asked.length = 0;
   server = await createSignedInApp({
     googleFetch: google({ access_token: "ya29.a", refresh_token: "1//gm" }),
@@ -196,7 +196,7 @@ test("signs in to Gmail with the read-only scope and keeps only references", asy
   const { url } = googleCalendarStartedSchema.parse(await started.json());
   const parsed = new URL(url);
   expect(parsed.searchParams.get("scope")).toBe(
-    "https://www.googleapis.com/auth/gmail.readonly",
+    "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send",
   );
   const state = parsed.searchParams.get("state") ?? "";
   await server.browser.get(

@@ -282,7 +282,8 @@
       "memory": "记忆",
       "denied": "已拒绝",
       "approval": "审批",
-      "people": "人物"
+      "people": "人物",
+      "mail": "邮件"
     },
     "kindLabel": "类型",
     "all": "全部",
@@ -345,7 +346,8 @@
       "questionAsked": "就“{{name}}”提出了问题",
       "questionAnswered": "回答了关于“{{name}}”的问题",
       "documentClassified": "已归类文件“{{name}}”：{{people}}",
-      "documentPeopleSet": "更改了文件“{{name}}”的相关人员"
+      "documentPeopleSet": "更改了文件“{{name}}”的相关人员",
+      "mailSent": "已将「{{subject}}」发送给 {{to}}"
     }
   }
 }

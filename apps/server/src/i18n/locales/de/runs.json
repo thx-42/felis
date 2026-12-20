@@ -326,6 +326,12 @@
       "noteAdded": "Notiz zur Karte {{name}} hinzugefügt.",
       "peopleHere": "Personen in diesem Gespräch und wie du sie hier nennst:\n{{people}}",
       "personHere": "- {{person}}: nenne diese Person hier „{{call}}“"
+    },
+    "mail": {
+      "summary": "„{{subject}}“ an {{to}} senden (Anhänge: {{files}})",
+      "noAccount": "Kein Mailkonto kann senden: Füge unter ⚙ › Sensoren ein Gmail-Konto oder einem IMAP-Konto einen Postausgangsserver (SMTP) hinzu.",
+      "noFile": "Dieses Dokument kann nicht angehängt werden: Prüfe seinen Pfad mit search_library.",
+      "sent": "E-Mail an {{to}} gesendet."
     }
   },
   "tools": {
@@ -528,7 +534,12 @@
     "peopleFactValue": "Wert der Angabe",
     "peopleFactSource": "Woher diese Angabe stammt: Dokument, Nachricht oder Person",
     "peopleFactConfidence": "Vertrauen von 0 bis 100: ab 90 wird die Angabe geschrieben, darunter wird eine Frage gestellt",
-    "peopleNoteBody": "Text der Notiz"
+    "peopleNoteBody": "Text der Notiz",
+    "mailSend": "Sendet eine E-Mail vom Mailkonto des Workspace. Jemand liest die E-Mail und sagt Ja, bevor sie rausgeht.",
+    "mailTo": "Adresse des Empfängers.",
+    "mailSubject": "Betreff der E-Mail.",
+    "mailBody": "Text der E-Mail, versandfertig.",
+    "mailAttachments": "Pfade von Dokumenten der Bibliothek zum Anhängen (documents/…)."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

@@ -326,6 +326,12 @@
       "noteAdded": "Note ajoutée à la fiche {{name}}.",
       "peopleHere": "Personnes de cette conversation et comment les appeler ici :\n{{people}}",
       "personHere": "- {{person}} : appelle cette personne « {{call}} » ici"
+    },
+    "mail": {
+      "summary": "Envoyer « {{subject}} » à {{to}} (pièces jointes : {{files}})",
+      "noAccount": "Aucun compte de messagerie ne peut envoyer : ajoute un compte Gmail, ou un serveur d'envoi (SMTP) à un compte IMAP, dans ⚙ › Capteurs.",
+      "noFile": "Ce document ne peut pas être joint : vérifie son chemin avec search_library.",
+      "sent": "E-mail envoyé à {{to}}."
     }
   },
   "tools": {
@@ -528,7 +534,12 @@
     "peopleFactValue": "Valeur du fait",
     "peopleFactSource": "D’où vient ce fait : document, message ou personne",
     "peopleFactConfidence": "Confiance de 0 à 100 : 90 et plus écrit le fait, en dessous pose une question",
-    "peopleNoteBody": "Texte de la note"
+    "peopleNoteBody": "Texte de la note",
+    "mailSend": "Envoie un e-mail depuis le compte de messagerie du workspace. Quelqu'un relit l'e-mail et dit oui avant qu'il parte.",
+    "mailTo": "Adresse du destinataire.",
+    "mailSubject": "Objet de l'e-mail.",
+    "mailBody": "Texte de l'e-mail, prêt à partir.",
+    "mailAttachments": "Chemins de documents de la bibliothèque à joindre (documents/…)."
   },
   "guide": {
     "cards": "Tes outils d’affichage. Un message ne porte qu’une carte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` ou `propose_workspace`) : n’en montre qu’une par tour. `ask_choices` : pose une question avec des réponses à cocher ; une seule question par appel, écrite dans `question` sans la répéter dans ton texte.",

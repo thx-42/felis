@@ -15,6 +15,8 @@ export const activityKinds = [
   "approval",
   /** People's cards: facts, notes, names, circles and merges (D-299). */
   "people",
+  /** An e-mail sent from a workspace account (D-303). */
+  "mail",
 ] as const;
 
 export const activityKindSchema = z.enum(activityKinds);
