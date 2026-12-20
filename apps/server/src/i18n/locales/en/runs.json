@@ -276,7 +276,18 @@
       "invalid": "Call refused. Fix it and call the tool again:\n{{issues}}"
     },
     "roleGiven": "{{who}} now holds the role {{role}}.",
-    "roleTaken": "{{who}} no longer holds the role {{role}}."
+    "roleTaken": "{{who}} no longer holds the role {{role}}.",
+    "invalidToolInput": "Invalid tool input.",
+    "idleReview": {
+      "summarize": "Summarize this conversation factually and concisely. Ignore short pleasantries or acknowledgements (thanks, ok, no worries, emojis) unless they answer a direct question. Fill `done` (what was completed or decided), `open` (what remains pending, unfinished or promised — empty if nothing), and `canContinueAlone` (true only if the agent can usefully move forward without more input from the human).",
+      "askActive": "You are doing an idle review (active mode). Here are only the recently updated threads that still have open items:\n\n{{digests}}\n\nUse `read_thread` only on threads worth checking in depth. If you can usefully continue a thread alone without needing more info, call `resume_thread` to continue directly in that thread. Otherwise organize quietly (memory, library, tasks) or answer exactly {{nothing}}.",
+      "askDiscreet": "You are doing an idle review (discreet mode). Here are only the recently updated threads that still have open items:\n\n{{digests}}\n\nUse `read_thread` only if needed. In discreet mode, do not call `resume_thread` and do not interrupt the human: organize silently (memory, library, board cards) if useful, then answer exactly {{nothing}}.",
+      "resumePrompt": "Continuing from your idle review: pick up this thread autonomously. Review note: {{note}}",
+      "resumed": "Resumed work in thread “{{title}}”.",
+      "noSessions": "No recent conversations found.",
+      "emptyThread": "This thread has no messages.",
+      "threadBusy": "This thread already has an active run."
+    }
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",
@@ -455,7 +466,12 @@
     "webSearch": "Searches the web, without a computer. Returns the pages found (title, address, excerpt). For news or anything that may have changed since your training. Then read a page with web_fetch.",
     "webQuery": "What you are looking for, in a few words or a question.",
     "webFetch": "Reads a public web page, without a computer, and returns it as Markdown. It fills no form and runs no JavaScript: use the computer for that.",
-    "webUrl": "The page's full address (http or https)."
+    "webUrl": "The page's full address (http or https).",
+    "proposeIdleReview": "Propose changing your idle-review mode (active, discreet or off). The human must click Apply: never say it is done before that.",
+    "proposeIdleReviewMode": "Target mode: active (continues directly in the thread), discreet (organizes silently) or off (disabled).",
+    "listRecentSessions": "Lists your recent conversations with their summary and remaining open items.",
+    "readThread": "Reads the recent messages of a conversation thread you can access.",
+    "resumeThread": "Resumes a pending thread directly to continue a task autonomously (active mode only)."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",
@@ -500,7 +516,8 @@
       "workflow": "You proposed a workflow (draft {{id}}). `read_workflow` with this id tells whether the human accepted it.",
       "handover": "[You handed your computer over to the human: {{reason}}]",
       "project": "I proposed the project “{{name}}” ({{state}}).",
-      "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}})."
+      "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}}).",
+      "idleReview": "Idle-review proposal ({{mode}}): {{state}}."
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
     "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",

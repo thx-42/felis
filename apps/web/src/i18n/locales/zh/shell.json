@@ -81,7 +81,8 @@
       "idle": "空闲",
       "dnd": "请勿打扰（静音通知）",
       "invisible": "隐身"
-    }
+    },
+    "reviewing": "复盘中"
   },
   "side": {
     "label": "侧栏",

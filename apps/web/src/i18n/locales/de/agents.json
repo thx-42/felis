@@ -132,5 +132,18 @@
     "rooms_one": "Er leitet {{rooms}}: Wähle in den Einstellungen des Raums einen anderen Agenten, sonst antwortet dort niemand.",
     "rooms_other": "Er leitet {{rooms}}: Wähle in den Einstellungen jedes Raums einen anderen Agenten, sonst antwortet dort niemand.",
     "undo": "Du kannst es rückgängig machen: Seite „Team“, „Änderungsverlauf“, „Rückgängig“."
+  },
+  "idleReview": {
+    "label": "Inaktivitätsprüfung",
+    "modes": {
+      "active": "Aktiv",
+      "discreet": "Diskret",
+      "off": "Aus"
+    },
+    "hints": {
+      "active": "Prüft offene Threads nach ruhiger Zeit und arbeitet direkt im jeweiligen Thread weiter.",
+      "discreet": "Organisiert still im Hintergrund (Speicher, Bibliothek, Aufgaben), ohne zu posten.",
+      "off": "Keine automatische Prüfung bei Inaktivität."
+    }
   }
 }

@@ -81,7 +81,8 @@
       "idle": "Inactif",
       "dnd": "Ne pas déranger (coupe les notifications)",
       "invisible": "Invisible"
-    }
+    },
+    "reviewing": "Fait le point"
   },
   "side": {
     "label": "Panneau",

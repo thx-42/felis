@@ -10,6 +10,7 @@ type Deps = {
   db: Database;
   presence: Presence;
   computers?: Computers | undefined;
+  reviewing?: (() => ReadonlySet<string>) | undefined;
 };
 
 /** What an agent is doing, most telling first. */
@@ -24,6 +25,7 @@ function activity(
     runs.has(`${memberId} waiting`) ||
     (leases?.lineOf(workspaceId).includes(memberId) ?? false);
   if (waits) return "waiting";
+  if (deps.reviewing?.().has(memberId)) return "reviewing";
   if (leases?.heldBy(memberId) !== undefined) return "computing";
   return runs.has(`${memberId} running`) ? "working" : "online";
 }

@@ -125,7 +125,10 @@
     "python": "is running Python",
     "lsp": "is analysing code",
     "delegate": "is waiting for its sub-agent",
-    "screen": "is using its screen"
+    "screen": "is using its screen",
+    "proposeIdleReview": "is proposing an idle-review setting",
+    "reviewingSessions": "is reviewing recent conversations",
+    "resumingThread": "is resuming a pending thread"
   },
   "approval": {
     "label": "Approval request",
@@ -503,5 +506,12 @@
     "in": "in:",
     "noWorkspace": "Create a workspace first.",
     "open": "Open {{name}}"
+  },
+  "idleReviewCard": {
+    "title": "Switch idle review to {{mode}}",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "applied": "Idle review switched to {{mode}}.",
+    "failed": "Could not apply this setting."
   }
 }

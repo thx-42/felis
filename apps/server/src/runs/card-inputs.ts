@@ -6,6 +6,7 @@ import {
   effortSchema,
   handleSchema,
   htmlMaxLength,
+  idleReviewModeSchema,
   type Locale,
   placeSchema,
 } from "@felis/shared";
@@ -86,6 +87,15 @@ export function buildProposeAgentInput(locale: Locale) {
     computer: z.boolean().describe(say("computer")),
     access: z.enum(["ask", "full"]).describe(say("access")),
     reason: z.string().max(280).optional(),
+  });
+}
+
+export function buildProposeIdleReviewInput(locale: Locale) {
+  return z.object({
+    mode: idleReviewModeSchema.describe(
+      translate(locale, "runs:tools.proposeIdleReviewMode"),
+    ),
+    reason: z.string().trim().max(240).optional(),
   });
 }
 

@@ -1,6 +1,7 @@
 import {
   type AgentDetail,
   type AgentSummary,
+  applyIdleReviewSchema,
   createAgentSchema,
   type Sidebar,
   type SidebarRoom,
@@ -9,6 +10,7 @@ import {
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
+import { applyIdleReview } from "../agents/apply-idle-review.ts";
 import {
   createAgent,
   loadAgentForUser,
@@ -241,6 +243,20 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
           context.req.valid("json"),
         ),
       ),
+    )
+    .post(
+      "/agents/:id/idle-review",
+      jsonBody(applyIdleReviewSchema),
+      async (context) => {
+        const detail = await applyIdleReview(
+          db,
+          context.var.userId,
+          context.req.param("id"),
+          context.req.valid("json"),
+        );
+        runs.signals.notify(detail.workspaceId);
+        return context.json(detail);
+      },
     )
     .delete("/agents/:id", async (context) => {
       await removeAgent(

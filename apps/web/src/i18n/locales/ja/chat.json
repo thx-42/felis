@@ -125,7 +125,10 @@
     "python": "Pythonを実行しています",
     "lsp": "コードを解析しています",
     "delegate": "サブエージェントを待っています",
-    "screen": "は画面を操作しています"
+    "screen": "は画面を操作しています",
+    "proposeIdleReview": "アイドル時レビュー設定を提案しています",
+    "reviewingSessions": "最近の会話を確認しています",
+    "resumingThread": "未完了のスレッドを再開しています"
   },
   "approval": {
     "label": "承認リクエスト",
@@ -503,5 +506,12 @@
     "in": "ワークスペース：",
     "noWorkspace": "まずワークスペースを作成してください。",
     "open": "{{name}} を開く"
+  },
+  "idleReviewCard": {
+    "title": "アイドル時レビューを「{{mode}}」に変更",
+    "apply": "適用",
+    "applying": "適用中…",
+    "applied": "アイドル時レビューを「{{mode}}」に変更しました。",
+    "failed": "設定を適用できませんでした。"
   }
 }

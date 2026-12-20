@@ -8,6 +8,7 @@ import { DelegatesSettings } from "./delegates-settings.tsx";
 import { DeleteAgent } from "./delete-agent.tsx";
 import { EffortPicker } from "./effort-picker.tsx";
 import type { AgentForm } from "./form.ts";
+import { IdleReviewPicker } from "./idle-review-picker.tsx";
 import { ModelPicker } from "./model-picker.tsx";
 import { PersonalSettings } from "./personal-settings.tsx";
 
@@ -43,6 +44,10 @@ function ProfilePanel({ detail, form, update }: FieldsProps) {
         value={form.description}
         onChange={(description) => update({ description })}
         maxLength={120}
+      />
+      <IdleReviewPicker
+        value={form.idleReview}
+        onChange={(idleReview) => update({ idleReview })}
       />
       <PersonalSettings detail={detail} />
       <DeleteAgent detail={detail} />

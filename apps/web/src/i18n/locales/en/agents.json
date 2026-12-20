@@ -132,5 +132,18 @@
     "rooms_one": "It leads {{rooms}}: choose another agent in the room’s settings, or nobody will answer there.",
     "rooms_other": "It leads {{rooms}}: choose another agent in each room’s settings, or nobody will answer there.",
     "undo": "You can go back: “Team” page, “Change history”, “Undo”."
+  },
+  "idleReview": {
+    "label": "Idle review",
+    "modes": {
+      "active": "Active",
+      "discreet": "Discreet",
+      "off": "Off"
+    },
+    "hints": {
+      "active": "Reviews open threads after quiet time and continues directly in the relevant thread.",
+      "discreet": "Organizes silently (memory, library, tasks) without posting in your threads.",
+      "off": "No automatic review while idle."
+    }
   }
 }

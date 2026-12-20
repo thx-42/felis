@@ -30,13 +30,7 @@ import { computerProcess } from "./mcp/computer-process.ts";
 import { ensureBrowsers } from "./mcp/grants.ts";
 import { startRegistrySync } from "./mcp/registry.ts";
 import { moveReportsToSeats } from "./org/seat-places.ts";
-import {
-  createWakes,
-  heartbeatReader,
-  syncHeartbeats,
-} from "./proactive/agent-wakes.ts";
-import { createScheduler } from "./proactive/scheduler.ts";
-import { createSensorWatch } from "./proactive/sensor-watch.ts";
+import { startProactive } from "./proactive/start.ts";
 import { createWorkflowService } from "./proactive/workflows.ts";
 import { createGitAccess, type GitAccess } from "./projects/git-access.ts";
 import { createProjectAgents } from "./projects/project-agents.ts";
@@ -195,28 +189,21 @@ try {
     workflows.shutdown();
     close();
   });
-  const wakes = createWakes({
-    db,
-    logger,
-    runs,
-    notify: runs.signals.notify,
-    onPosted: notices.spoke,
-  });
   await moveReportsToSeats(db, logger);
   await moveChiefPowersToTeams(db, logger);
   await seatCurrentAgents(db, logger);
-  syncHeartbeats(db, logger, new Date());
-  createScheduler({
+  const proactive = startProactive({
     db,
+    vault,
+    modelFactory: apiKeyModel,
+    dataDir,
+    codex,
     logger,
-    onDue: async (due) => {
-      if (due.kind === "workflow") await workflows.onDue(due);
-      else void wakes.onDue(due);
-    },
-    heartbeatOf: heartbeatReader(db, logger),
+    runs,
+    workflows,
+    onPosted: notices.spoke,
     held: hold.held,
-  }).start();
-  createSensorWatch({ db, vault, workflows, logger }).start();
+  });
   // No temporary thread survives a restart.
   await sweepTemporary(db, runs);
   runs.recover();
@@ -247,6 +234,7 @@ try {
           workflows,
           mcp,
           computers: spawner?.computers,
+          reviewing: proactive.reviewing,
           links: spawner?.links,
           gitAccess,
           projectAgents,
@@ -275,6 +263,7 @@ try {
   shutdown = serverShutdown({
     server,
     stops: [
+      () => proactive.stop(),
       () => workflows.shutdown(),
       () => stopWatching?.(),
       () => tunnels?.stop(),

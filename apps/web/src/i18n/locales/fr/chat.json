@@ -127,7 +127,10 @@
     "python": "exécute du Python",
     "lsp": "analyse du code",
     "delegate": "attend son sous-agent",
-    "screen": "est en train d’utiliser son écran"
+    "screen": "est en train d’utiliser son écran",
+    "proposeIdleReview": "propose de régler sa revue d’inactivité",
+    "reviewingSessions": "fait le point sur les discussions récentes",
+    "resumingThread": "reprend un fil en suspens"
   },
   "approval": {
     "label": "Demande d’approbation",
@@ -505,5 +508,12 @@
     "in": "dans :",
     "noWorkspace": "Crée d’abord un workspace.",
     "open": "Ouvrir {{name}}"
+  },
+  "idleReviewCard": {
+    "title": "Passer la revue d’inactivité en mode {{mode}}",
+    "apply": "Appliquer",
+    "applying": "Application…",
+    "applied": "Revue d’inactivité passée en mode {{mode}}.",
+    "failed": "Impossible d’appliquer ce réglage."
   }
 }

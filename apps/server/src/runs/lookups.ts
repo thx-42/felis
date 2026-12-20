@@ -27,6 +27,7 @@ import {
 } from "../memory/memory-tools.ts";
 import { eventTool, eventToolNames } from "../proactive/event-tools.ts";
 import { moveOutputTool } from "../proactive/move-output-tool.ts";
+import { sessionTool, sessionToolNames } from "../proactive/session-tools.ts";
 import { wakeupTool } from "../proactive/wakeup-tool.ts";
 import {
   draftWorkflowTool,
@@ -72,6 +73,7 @@ export function isLookup(name: string): boolean {
     ...libraryToolNames,
     ...boardToolNames,
     ...roomToolNames,
+    ...sessionToolNames,
     ...artifactToolNames,
     ...goalToolNames,
     ...goalTeamToolNames,
@@ -107,6 +109,20 @@ function summaryOf(input: unknown): string {
 }
 
 type Where = { deps: ExecuteDeps; job: Job; offered: McpRunTool[] };
+
+function runSessionTool(where: Where, call: ToolRequest) {
+  return sessionTool(
+    {
+      ...where.deps,
+      ...where.job,
+      resumeThread: (threadId, agentMemberId) => {
+        void where.deps.peers?.work(threadId, agentMemberId);
+      },
+    },
+    call.toolName,
+    call.input,
+  );
+}
 
 async function answer(
   { deps, job, offered }: Where,
@@ -168,6 +184,9 @@ async function answer(
   }
   if (roomToolNames.includes(call.toolName)) {
     return roomTool(where, call.toolName, call.input);
+  }
+  if ((sessionToolNames as readonly string[]).includes(call.toolName)) {
+    return runSessionTool({ deps, job, offered }, call);
   }
   if (artifactToolNames.includes(call.toolName)) {
     return artifactTool(where, call.toolName, call.input);

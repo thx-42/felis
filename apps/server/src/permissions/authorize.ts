@@ -59,6 +59,7 @@ export type PermissionRequest = {
 const harmless: readonly string[] = [
   "choices.ask",
   "profile.propose",
+  "idle_review.propose",
   "agent.propose",
   "mcp.propose",
   "project.propose",
@@ -79,6 +80,7 @@ const harmless: readonly string[] = [
   "library.read",
   "board.read",
   "room.read",
+  "session.read",
   "artifact.read",
   "message.post",
   // Names, uses and sites of the logins, never a value (D-096).
@@ -251,7 +253,8 @@ export function authorize(request: PermissionRequest): Verdict {
     action === "room.write" ||
     action === "artifact.write" ||
     action === "skill.write" ||
-    action === "self.edit"
+    action === "self.edit" ||
+    action === "session.resume"
   ) {
     return request.planning === true ? "deny" : "allow";
   }

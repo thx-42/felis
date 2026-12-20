@@ -276,7 +276,18 @@
       "invalid": "Llamada rechazada. Corrígela y vuelve a llamar a la herramienta:\n{{issues}}"
     },
     "roleGiven": "{{who}} tiene ahora el rol {{role}}.",
-    "roleTaken": "{{who}} ya no tiene el rol {{role}}."
+    "roleTaken": "{{who}} ya no tiene el rol {{role}}.",
+    "invalidToolInput": "Parámetros de herramienta no válidos.",
+    "idleReview": {
+      "summarize": "Resume esta conversación de forma breve y factual. Ignora cortesías breves (gracias, vale, emojis) salvo si responden a una pregunta. Completa `done`, `open` y `canContinueAlone`.",
+      "askActive": "Estás en revisión por inactividad (modo activo). Hilos recientes con puntos pendientes:\n\n{{digests}}\n\nUsa `read_thread` solo si hace falta y `resume_thread` si puedes avanzar solo en un hilo; si no, responde exactamente {{nothing}}.",
+      "askDiscreet": "Estás en revisión por inactividad (modo discreto). Hilos recientes con puntos pendientes:\n\n{{digests}}\n\nOrganiza en silencio si es útil sin interrumpir y responde exactamente {{nothing}}.",
+      "resumePrompt": "Continuación tras tu revisión por inactividad. Nota: {{note}}",
+      "resumed": "Trabajo retomado en el hilo «{{title}}».",
+      "noSessions": "No hay conversaciones recientes.",
+      "emptyThread": "Este hilo no tiene mensajes.",
+      "threadBusy": "Este hilo ya tiene una ejecución activa."
+    }
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",
@@ -456,7 +467,12 @@
     "webSearch": "Busca en internet, sin ordenador. Devuelve las páginas encontradas (título, dirección, extracto). Para la actualidad o lo que haya podido cambiar desde tu entrenamiento. Después, lee una página con web_fetch.",
     "webQuery": "Lo que buscas, en pocas palabras o una pregunta.",
     "webFetch": "Lee una página web pública, sin ordenador, y la devuelve en Markdown. No rellena formularios ni ejecuta JavaScript: para eso, usa el ordenador.",
-    "webUrl": "La dirección completa de la página (http o https)."
+    "webUrl": "La dirección completa de la página (http o https).",
+    "proposeIdleReview": "Propón cambiar tu modo de revisión por inactividad (activo, discreto o desactivado). La persona debe hacer clic en Aplicar.",
+    "proposeIdleReviewMode": "Modo deseado: active, discreet u off.",
+    "listRecentSessions": "Lista tus conversaciones recientes con su resumen y puntos pendientes.",
+    "readThread": "Lee los últimos mensajes de un hilo al que tienes acceso.",
+    "resumeThread": "Retoma directamente un hilo pendiente para continuar de forma autónoma (solo en modo activo)."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",
@@ -502,7 +518,8 @@
       "handover": "[Le cediste tu equipo a la persona: {{reason}}]",
       "project": "Propuse el proyecto “{{name}}” ({{state}}).",
       "agent": "Propongo crear el agente {{name}} (@{{handle}}) ({{state}}).",
-      "htmlSent_many": "{{shown}} Envió {{count}} mensajes."
+      "htmlSent_many": "{{shown}} Envió {{count}} mensajes.",
+      "idleReview": "Propuesta de revisión por inactividad ({{mode}}): {{state}}."
     },
     "proposeMcp": "`propose_mcp_server`: cuando necesites acceso a un servicio (correo, repositorios, notas, pagos…) o te pidan añadir un servidor MCP. Prepara todo tú mismo. Nunca pidas una clave, un token ni una contraseña en la conversación: la persona los escribe en la tarjeta. Cuando acepte, recibirás el estado del servidor: guíala hasta que funcione y luego muéstrale para qué sirve con una primera prueba.",
     "workflows": "Flujos de trabajo: automatizaciones basadas en nodos que se ejecutan sin ti (un desencadenador y luego scripts, lecturas, condiciones, agentes y salidas). Cuando te pidan uno, o cuando una tarea repetitiva sea adecuada para uno, diséñalo por completo: `list_workflows` y `read_workflow` para ver qué existe y los ids de sensores y salas, `draft_workflow` para escribir el grafo completo y luego `propose_workflow` con el id del borrador. Nada se ejecuta hasta que la persona haga clic en «Aceptar»: nunca digas que está activo. Reglas: un solo desencadenador; un nodo lee lo que dejó un nodo anterior con `{{ node_id.field }}`; un correo, un webhook o un calendario solo van a un nodo de cuarentena, que extrae los campos indicados; recoge con un script (bash, http, read_file, mcp) y deja que un nodo agente juzgue; un nodo agente con maySkip puede no decir nada y su rama se detiene en silencio; tras un if, cada enlace tiene rama yes o no. Los secretos se escriben `{{vault:name}}`. Un nodo http escribe su https://host completo: un valor `{{ }}` solo rellena la ruta o la consulta. Explica tus elecciones en comentarios y agrupa los pasos de una fase en grupos; omite las posiciones, se calculan. Campos que deja cada nodo: {{outputs}}; la cuarentena añade los suyos.",

@@ -125,7 +125,10 @@
     "python": "führt Python aus",
     "lsp": "analysiert Code",
     "delegate": "wartet auf seinen Sub-Agenten",
-    "screen": "benutzt seinen Bildschirm"
+    "screen": "benutzt seinen Bildschirm",
+    "proposeIdleReview": "schlägt eine Einstellung für die Inaktivitätsprüfung vor",
+    "reviewingSessions": "prüft aktuelle Gespräche",
+    "resumingThread": "setzt einen offenen Thread fort"
   },
   "approval": {
     "label": "Genehmigungsanfrage",
@@ -503,5 +506,12 @@
     "in": "in:",
     "noWorkspace": "Erstelle zuerst einen Workspace.",
     "open": "{{name}} öffnen"
+  },
+  "idleReviewCard": {
+    "title": "Inaktivitätsprüfung auf {{mode}} umstellen",
+    "apply": "Anwenden",
+    "applying": "Wird angewendet…",
+    "applied": "Inaktivitätsprüfung auf {{mode}} umgestellt.",
+    "failed": "Einstellung konnte nicht angewendet werden."
   }
 }

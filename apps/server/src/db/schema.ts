@@ -1,4 +1,4 @@
-import type { AgentAppearance } from "@felis/shared";
+import type { AgentAppearance, IdleDigest } from "@felis/shared";
 import { sql } from "drizzle-orm";
 import {
   check,
@@ -11,16 +11,7 @@ import {
 import { user } from "./auth-schema.ts";
 import { channel } from "./room-schema.ts";
 
-export {
-  account,
-  deviceCode,
-  passkey,
-  session,
-  setupToken,
-  twoFactor,
-  user,
-  verification,
-} from "./auth-schema.ts";
+export * from "./auth-schema.ts";
 export { cliSession } from "./cli-schema.ts";
 export { presenceChoice } from "./presence-schema.ts";
 
@@ -127,8 +118,10 @@ export const thread = sqliteTable(
       .notNull()
       .references(() => channel.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    /** What the conversation came to, once asked for (D-215). */
     summary: text("summary"),
+    summaryJson: text("summary_json", { mode: "json" }).$type<IdleDigest>(),
+    summarizedMessageId: text("summarized_message_id"),
+    summarizedAt: integer("summarized_at", { mode: "timestamp_ms" }),
     /** Its title was chosen, by a person or from what was said (D-216). */
     titled: integer("titled", { mode: "boolean" }).notNull().default(false),
     /** The channel's own conversation; every other row is a thread of it. */

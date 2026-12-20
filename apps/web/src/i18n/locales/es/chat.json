@@ -127,7 +127,10 @@
     "delegate": "está esperando a su subagente",
     "screen": "está usando su pantalla",
     "others_many": "{{first}}, {{second}} y {{count}} más están activos…",
-    "waiting_many": "{{names}} están esperando tu respuesta"
+    "waiting_many": "{{names}} están esperando tu respuesta",
+    "proposeIdleReview": "propone ajustar su revisión por inactividad",
+    "reviewingSessions": "revisa las conversaciones recientes",
+    "resumingThread": "retoma un hilo pendiente"
   },
   "approval": {
     "label": "Solicitud de aprobación",
@@ -506,5 +509,12 @@
     "in": "en:",
     "noWorkspace": "Crea primero un espacio de trabajo.",
     "open": "Abrir {{name}}"
+  },
+  "idleReviewCard": {
+    "title": "Cambiar la revisión por inactividad a {{mode}}",
+    "apply": "Aplicar",
+    "applying": "Aplicando…",
+    "applied": "Revisión por inactividad cambiada a {{mode}}.",
+    "failed": "No se pudo aplicar este ajuste."
   }
 }

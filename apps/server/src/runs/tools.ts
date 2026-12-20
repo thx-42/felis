@@ -29,6 +29,10 @@ import { proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { eventToolSpecs } from "../proactive/event-tools.ts";
 import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
+import {
+  sessionToolNames,
+  sessionToolSpecs,
+} from "../proactive/session-tools.ts";
 import { wakeupInputFor } from "../proactive/wakeup-tool.ts";
 import {
   draftWorkflowInputFor,
@@ -46,6 +50,7 @@ import {
   buildAskInput,
   buildAskUserInput,
   buildProposeAgentInput,
+  buildProposeIdleReviewInput,
   buildProposeInput,
   buildProposeWorkspaceInput,
   buildShowHtmlInput,
@@ -77,6 +82,10 @@ function buildTools(locale: Locale) {
     propose_profile: {
       description: translate(locale, "runs:tools.proposeProfile"),
       inputSchema: buildProposeInput(locale),
+    },
+    propose_idle_review: {
+      description: translate(locale, "runs:tools.proposeIdleReview"),
+      inputSchema: buildProposeIdleReviewInput(locale),
     },
     propose_agent: {
       description: translate(locale, "runs:tools.proposeAgent.tool"),
@@ -196,6 +205,7 @@ export function toolsFor({
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
+    ...sessionToolSpecs[locale],
     ...artifactToolSpecs(locale),
     ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
@@ -229,6 +239,7 @@ export function runsInLoop(name: string): boolean {
     ...libraryToolNames,
     ...boardToolNames,
     ...roomToolNames,
+    ...sessionToolNames,
     ...artifactToolNames,
     ...goalToolNames,
     ...goalTeamToolNames,

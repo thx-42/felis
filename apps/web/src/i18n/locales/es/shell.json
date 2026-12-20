@@ -81,7 +81,8 @@
       "idle": "Ausente",
       "dnd": "No molestar (silencia las notificaciones)",
       "invisible": "Invisible"
-    }
+    },
+    "reviewing": "Revisando"
   },
   "side": {
     "label": "Panel",

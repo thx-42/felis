@@ -2,6 +2,7 @@ import type {
   AgentAppearance,
   Effort,
   FixedEffort,
+  IdleReviewMode,
   UpdateAgent,
 } from "@felis/shared";
 
@@ -14,6 +15,7 @@ export type AgentForm = {
   /** "" keeps the model's default. */
   effort: Effort | "";
   effortMax: FixedEffort;
+  idleReview: IdleReviewMode;
   body: string;
   appearance: AgentAppearance;
 };

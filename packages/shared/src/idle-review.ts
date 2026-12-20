@@ -1,0 +1,41 @@
+import { z } from "zod";
+
+/** How an agent behaves when left idle with recent threads. */
+export const idleReviewModes = ["active", "discreet", "off"] as const;
+export const idleReviewModeSchema = z.enum(idleReviewModes);
+
+/** Structured state extracted from a quiet conversation. */
+export const idleDigestSchema = z.object({
+  done: z.array(z.string().max(200)).max(6),
+  open: z.array(z.string().max(200)).max(6),
+  canContinueAlone: z.boolean(),
+});
+
+/** Auto-summary of a quiet thread: human-readable summary plus open items. */
+export const idleSummarySchema = z.object({
+  title: z.string(),
+  summary: z.string(),
+  done: z.array(z.string()).max(6),
+  open: z.array(z.string()).max(6),
+  canContinueAlone: z.boolean(),
+});
+
+/** One-click proposal card to change an agent's idle-review mode. */
+export const idleReviewCardSchema = z.object({
+  kind: z.literal("idle_review"),
+  mode: idleReviewModeSchema,
+  reason: z.string().max(240).optional(),
+  applied: z.boolean(),
+});
+
+/** Payload sent by a human clicking Apply on an idle-review proposal card. */
+export const applyIdleReviewSchema = z.strictObject({
+  mode: idleReviewModeSchema,
+  messageId: z.string().min(1).optional(),
+});
+
+export type IdleReviewMode = z.infer<typeof idleReviewModeSchema>;
+export type IdleDigest = z.infer<typeof idleDigestSchema>;
+export type IdleSummary = z.infer<typeof idleSummarySchema>;
+export type IdleReviewCard = z.infer<typeof idleReviewCardSchema>;
+export type ApplyIdleReview = z.infer<typeof applyIdleReviewSchema>;

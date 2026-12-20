@@ -188,6 +188,7 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
     title: _title,
     effort: _effort,
     effortMax: _effortMax,
+    idleReview: _idleReview,
     ...header
   } = current.header;
   return {
@@ -197,6 +198,9 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
       ...(input.effort ? { effort: input.effort } : {}),
       ...(input.effort === "auto" && input.effortMax
         ? { effortMax: input.effortMax }
+        : {}),
+      ...(input.idleReview && input.idleReview !== "active"
+        ? { idleReview: input.idleReview }
         : {}),
       name: input.name,
       description: input.description,

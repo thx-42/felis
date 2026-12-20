@@ -79,3 +79,18 @@ export const sensor = sqliteTable("sensor", {
   checkedAt: at("checked_at"),
   createdAt: at("created_at").notNull(),
 });
+
+/** Tracks each agent's last idle-review pass so nothing loops across restarts. */
+export const idleReviewState = sqliteTable(
+  "idle_review_state",
+  {
+    agentMemberId: text("agent_member_id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    lastReviewedAt: at("last_reviewed_at"),
+    lastResumedThreadId: text("last_resumed_thread_id"),
+    lastResumedAt: at("last_resumed_at"),
+  },
+  (t) => [index("idle_review_state_workspace").on(t.workspaceId)],
+);

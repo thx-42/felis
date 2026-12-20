@@ -116,6 +116,7 @@ export function cardAsText(card: Card, locale: Locale): string {
       ),
     });
   }
+  if (card.kind === "idle_review") return idleReviewAsText(card, locale);
   return translate(locale, "runs:guide.card.profile", {
     name: card.name,
     handle: card.handle,
@@ -123,6 +124,20 @@ export function cardAsText(card: Card, locale: Locale): string {
       locale,
       card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
     ),
+  });
+}
+
+function idleReviewAsText(
+  card: Extract<Card, { kind: "idle_review" }>,
+  locale: Locale,
+): string {
+  const state = translate(
+    locale,
+    card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+  );
+  return translate(locale, "runs:guide.card.idleReview", {
+    mode: card.mode,
+    state,
   });
 }
 

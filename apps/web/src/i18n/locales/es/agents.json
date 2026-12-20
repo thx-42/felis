@@ -135,5 +135,18 @@
     "rooms_many": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
     "rooms_other": "Dirige {{rooms}}: elige otro agente en los ajustes de cada sala o nadie responderá allí.",
     "undo": "Puedes dar marcha atrás: página «Equipo», «Historial de cambios», «Deshacer»."
+  },
+  "idleReview": {
+    "label": "Revisión por inactividad",
+    "modes": {
+      "active": "Activo",
+      "discreet": "Discreto",
+      "off": "Desactivado"
+    },
+    "hints": {
+      "active": "Revisa hilos pendientes tras un rato sin actividad y continúa en el hilo.",
+      "discreet": "Se organiza en silencio (memoria, biblioteca, tareas) sin escribir en tus hilos.",
+      "off": "Sin revisión automática durante la inactividad."
+    }
   }
 }
