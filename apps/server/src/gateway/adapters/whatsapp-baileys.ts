@@ -1,10 +1,6 @@
 import { join } from "node:path";
 import { AppError } from "../../errors.ts";
-import type {
-  GatewayAdapter,
-  GatewayAdapterContext,
-  GatewayInboundMessage,
-} from "../types.ts";
+import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import {
   catchAndLog,
   chunkText,
@@ -13,6 +9,7 @@ import {
   normalizeGatewayFile,
   requiredString,
 } from "./shared.ts";
+import { inboundOf } from "./whatsapp-baileys-inbound.ts";
 import {
   type BaileysConnectionUpdate,
   type BaileysPort,
@@ -46,64 +43,16 @@ function requirePort(state: BaileysState): BaileysPort {
   return state.port;
 }
 
-function bodyOf(raw: BaileysRawMessage): string {
-  const content = raw.message;
-  return content?.conversation ?? content?.extendedTextMessage?.text ?? "";
-}
-
-function sentAtOf(raw: BaileysRawMessage): number | undefined {
-  const stamp = raw.messageTimestamp;
-  if (stamp === null || stamp === undefined) return undefined;
-  const num = typeof stamp === "number" ? stamp : Number(stamp.toString());
-  return Number.isFinite(num) ? num * 1000 : undefined;
-}
-
-function bareJid(jid: string): string {
-  return jid.replace(/:[^@]+(?=@)/, "");
-}
-
-function isBotMentioned(
-  raw: BaileysRawMessage,
-  botJid: string | undefined,
-): boolean {
-  if (!botJid) return false;
-  const target = bareJid(botJid);
-  const mentioned =
-    raw.message?.extendedTextMessage?.contextInfo?.mentionedJid ?? [];
-  return mentioned.some((jid) => bareJid(jid) === target);
-}
-
-function inboundOf(
-  raw: BaileysRawMessage,
-  botJid: string | undefined,
-): GatewayInboundMessage | undefined {
-  const key = raw.key;
-  if (!key || key.fromMe === true) return undefined;
-  const remoteJid = key.remoteJid;
-  if (!remoteJid || remoteJid === "status@broadcast") return undefined;
-  const body = bodyOf(raw);
-  if (body.trim().length === 0) return undefined;
-  const isGroup = remoteJid.endsWith("@g.us");
-  return {
-    externalMessageId: key.id ?? "",
-    externalChatId: remoteJid,
-    externalUserId: key.participant ?? remoteJid,
-    externalLabel: raw.pushName ?? undefined,
-    bodyText: body,
-    isGroup,
-    mentionedBot: !isGroup || isBotMentioned(raw, botJid),
-    sentAt: sentAtOf(raw),
-  };
-}
-
 async function handleMessages(
   context: GatewayAdapterContext,
   state: BaileysState,
   messages: BaileysRawMessage[],
 ): Promise<void> {
-  const botJid = state.port?.getBotJid?.();
+  const port = state.port;
+  if (!port) return;
+  const botJid = port.getBotJid?.();
   for (const raw of messages) {
-    const message = inboundOf(raw, botJid);
+    const message = inboundOf(raw, botJid, port);
     if (message) await context.callbacks.onMessage(message);
   }
 }

@@ -1,6 +1,8 @@
 import { SocketModeClient } from "@slack/socket-mode";
 import { WebClient } from "@slack/web-api";
 import { z } from "zod";
+import { AppError } from "../../errors.ts";
+import { eventUpdateOf, slackEventEnvelopeSchema } from "./slack-events.ts";
 import type {
   SlackActionUpdate,
   SlackCommandUpdate,
@@ -14,26 +16,6 @@ type SlackHandlers = {
   command?: ((update: SlackCommandUpdate) => void) | undefined;
   error?: ((error: unknown) => void) | undefined;
 };
-
-const slackEventSchema = z.object({
-  type: z.string(),
-  channel: z.string(),
-  user: z.string().optional(),
-  text: z.string().optional(),
-  ts: z.string(),
-  thread_ts: z.string().optional(),
-  channel_type: z.string().optional(),
-  bot_id: z.string().optional(),
-  subtype: z.string().optional(),
-  username: z.string().optional(),
-});
-
-const slackEventEnvelopeSchema = z.object({
-  ack: z
-    .custom<() => Promise<unknown>>((value) => typeof value === "function")
-    .optional(),
-  body: z.object({ event: slackEventSchema }),
-});
 
 const slackActionItemSchema = z.object({
   action_id: z.string(),
@@ -82,28 +64,9 @@ const slackCommandEnvelopeSchema = z.object({
   body: slackCommandSchema,
 });
 
-type SlackEvent = z.infer<typeof slackEventSchema>;
 type SlackActionItem = z.infer<typeof slackActionItemSchema>;
 type SlackActionBody = z.infer<typeof slackActionSchema>;
 type SlackCommandBody = z.infer<typeof slackCommandSchema>;
-
-function eventUpdateOf(
-  kind: SlackEventUpdate["kind"],
-  event: SlackEvent,
-): SlackEventUpdate {
-  return {
-    kind,
-    channelId: event.channel,
-    channelType: event.channel_type,
-    userId: event.user,
-    userLabel: event.username,
-    text: event.text ?? "",
-    ts: event.ts,
-    threadTs: event.thread_ts,
-    botId: event.bot_id,
-    subtype: event.subtype,
-  };
-}
 
 function actionUpdateOf(
   body: SlackActionBody,
@@ -217,6 +180,41 @@ function threadOption(
     : {};
 }
 
+function isSlackFileUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url);
+    return (
+      parsed.protocol === "https:" &&
+      (parsed.hostname === "files.slack.com" ||
+        parsed.hostname.endsWith(".slack.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+async function downloadSlackFile(
+  botToken: string,
+  url: string,
+): Promise<Uint8Array> {
+  // The bot token only ever goes to Slack's own file servers.
+  if (!isSlackFileUrl(url)) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error("Slack file URL is not on files.slack.com"),
+    });
+  }
+  const response = await fetch(url, {
+    headers: { authorization: `Bearer ${botToken}` },
+    redirect: "error",
+  });
+  if (!response.ok) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error(`Slack file download responded ${response.status}`),
+    });
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
 export function createDefaultSlackPort(
   botToken: string,
   appToken: string,
@@ -291,6 +289,9 @@ export function createDefaultSlackPort(
         return;
       }
       await web.filesUploadV2(upload);
+    },
+    async downloadFile(url) {
+      return downloadSlackFile(botToken, url);
     },
   };
 }

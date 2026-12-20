@@ -2,11 +2,9 @@ import {
   ClientEvent,
   ContentHelpers,
   createClient,
-  EventType,
   type MatrixClient,
   type MatrixEvent,
   MatrixEventEvent,
-  RelationType,
   type Room,
   RoomEvent,
   SyncState,
@@ -14,7 +12,21 @@ import {
 import { AppError } from "../../errors.ts";
 import { assertEgressAllowed } from "../../net/egress.ts";
 import type { GatewayFile } from "../types.ts";
-import { type MatrixFileKind, sendMatrixFile } from "./matrix-file.ts";
+import {
+  downloadMatrixFile,
+  type MatrixEncryptedFile,
+  type MatrixFileKind,
+  sendMatrixFile,
+} from "./matrix-file.ts";
+import { timelineUpdateOf } from "./matrix-inbound.ts";
+
+export type MatrixInboundFile = {
+  name: string;
+  mimeType?: string | undefined;
+  size?: number | undefined;
+  url: string;
+  encryptedFile?: MatrixEncryptedFile | undefined;
+};
 
 export type MatrixPortInput = {
   homeserverUrl: string;
@@ -35,6 +47,7 @@ export type MatrixInboundUpdate = {
   joinedMembers: number;
   mentions: string[];
   threadId?: string | undefined;
+  files?: MatrixInboundFile[] | undefined;
 };
 
 export type MatrixPort = {
@@ -51,6 +64,10 @@ export type MatrixPort = {
     threadId?: string,
   ): Promise<void>;
   sendTyping(roomId: string): Promise<void>;
+  downloadFile(
+    url: string,
+    encryptedFile?: MatrixEncryptedFile,
+  ): Promise<Uint8Array>;
 };
 
 type MatrixHandlers = {
@@ -127,35 +144,6 @@ async function connectMatrix(input: MatrixPortInput): Promise<MatrixClient> {
     throw appError("Matrix needs an access token or a password");
   }
   return loginClient(input);
-}
-
-function timelineUpdateOf(
-  event: MatrixEvent,
-  room: Room,
-): MatrixInboundUpdate | undefined {
-  if (event.getType() !== EventType.RoomMessage) return undefined;
-  const eventId = event.getId();
-  const senderId = event.getSender();
-  if (!eventId || !senderId) return undefined;
-  const content = event.getContent();
-  const body = typeof content.body === "string" ? content.body : "";
-  if (body.trim().length === 0) return undefined;
-  const relation = content["m.relates_to"];
-  const threadId =
-    relation?.rel_type === RelationType.Thread ? relation.event_id : undefined;
-  const member = room.getMember(senderId);
-  return {
-    eventId,
-    roomId: room.roomId,
-    roomTitle: room.name || undefined,
-    senderId,
-    senderLabel: member?.name || undefined,
-    body,
-    ts: event.getTs(),
-    joinedMembers: room.getJoinedMemberCount(),
-    mentions: content["m.mentions"]?.user_ids ?? [],
-    threadId,
-  };
 }
 
 function emitTimelineEvent(
@@ -240,6 +228,13 @@ export function createDefaultMatrixPort(input: MatrixPortInput): MatrixPort {
       const active = client;
       if (!active) return;
       await active.sendTyping(roomId, true, 20_000);
+    },
+    async downloadFile(url, encryptedFile) {
+      const active = client;
+      if (!active) {
+        throw new AppError("GATEWAY_NOT_STARTED", "common:errors.internal");
+      }
+      return downloadMatrixFile(active, url, encryptedFile);
     },
   };
 }

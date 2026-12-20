@@ -1,5 +1,12 @@
 import type { GatewayFile } from "../types.ts";
 
+export type SlackInboundFile = {
+  name: string;
+  mimeType?: string | undefined;
+  size?: number | undefined;
+  url: string;
+};
+
 export type SlackEventUpdate = {
   kind: "app_mention" | "message";
   channelId: string;
@@ -11,6 +18,7 @@ export type SlackEventUpdate = {
   threadTs?: string | undefined;
   botId?: string | undefined;
   subtype?: string | undefined;
+  files?: SlackInboundFile[] | undefined;
 };
 
 export type SlackActionUpdate = {
@@ -69,6 +77,7 @@ export type SlackPort = {
   postMessage(message: SlackPostMessage): Promise<void>;
   postApproval(prompt: SlackPostApproval): Promise<void>;
   postFile(post: SlackPostFile): Promise<void>;
+  downloadFile(url: string): Promise<Uint8Array>;
 };
 
 export { createDefaultSlackPort } from "./slack-socket.ts";

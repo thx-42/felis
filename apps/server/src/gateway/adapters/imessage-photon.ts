@@ -46,7 +46,8 @@ async function handleMessage(
   context: GatewayAdapterContext,
   update: ImessagePhotonInbound,
 ): Promise<void> {
-  if (update.bodyText.trim().length === 0) return;
+  const files = update.files ?? [];
+  if (update.bodyText.trim().length === 0 && files.length === 0) return;
   await context.callbacks.onMessage({
     externalMessageId: update.messageId,
     externalChatId: update.chatId,
@@ -56,6 +57,16 @@ async function handleMessage(
     isGroup: update.isGroup,
     mentionedBot: !update.isGroup,
     sentAt: update.sentAt,
+    ...(files.length === 0
+      ? {}
+      : {
+          files: files.map((file) => ({
+            name: file.name,
+            mimeType: file.mimeType,
+            size: file.size,
+            download: () => file.read(),
+          })),
+        }),
   });
 }
 

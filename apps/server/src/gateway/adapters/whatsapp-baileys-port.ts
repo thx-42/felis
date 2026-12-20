@@ -1,9 +1,11 @@
 import {
   type AuthenticationState,
   DisconnectReason,
+  downloadMediaMessage,
   makeWASocket,
   useMultiFileAuthState,
   type WABrowserDescription,
+  type WAMessage,
   type WASocket,
 } from "@whiskeysockets/baileys";
 
@@ -20,6 +22,20 @@ export type BaileysConnectionUpdate = {
   connection?: "open" | "connecting" | "close" | undefined;
   qr?: string | undefined;
   loggedOut?: boolean | undefined;
+};
+
+type BaileysLength =
+  | number
+  | string
+  | { toString(): string }
+  | null
+  | undefined;
+
+type BaileysMediaMessage = {
+  caption?: string | null;
+  mimetype?: string | null;
+  fileName?: string | null;
+  fileLength?: BaileysLength;
 };
 
 export type BaileysRawMessage = {
@@ -39,6 +55,10 @@ export type BaileysRawMessage = {
           text?: string | null;
           contextInfo?: { mentionedJid?: string[] | null } | null;
         } | null;
+        imageMessage?: BaileysMediaMessage | null;
+        documentMessage?: BaileysMediaMessage | null;
+        audioMessage?: BaileysMediaMessage | null;
+        videoMessage?: BaileysMediaMessage | null;
       }
     | null
     | undefined;
@@ -73,6 +93,7 @@ export type BaileysPort = {
   sendMessage(jid: string, text: string): Promise<void>;
   sendFile(jid: string, file: GatewayFile): Promise<void>;
   sendTyping(jid: string): Promise<void>;
+  downloadMedia(raw: BaileysRawMessage): Promise<Uint8Array>;
   stop(): Promise<void>;
 };
 
@@ -187,6 +208,14 @@ export async function createBaileysPort(
     sendMessage: (jid, text) => socket.sendMessage(jid, text),
     sendFile: (jid, file) => socket.sendFile(jid, file),
     sendTyping: (jid) => socket.sendPresenceUpdate("composing", jid),
+    async downloadMedia(raw) {
+      const buffer = await downloadMediaMessage(
+        raw as unknown as WAMessage,
+        "buffer",
+        {},
+      );
+      return new Uint8Array(buffer);
+    },
     stop: () => socket.end(),
   };
 }

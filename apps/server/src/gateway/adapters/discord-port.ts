@@ -14,12 +14,20 @@ import {
 } from "discord.js";
 import type { GatewayFile } from "../types.ts";
 import {
+  downloadDiscordFile,
   sendFile,
   sendMessage,
   sendTyping,
   unavailable,
 } from "./discord-send.ts";
 import { discordText } from "./discord-text.ts";
+
+export type DiscordInboundAttachment = {
+  name: string;
+  mimeType?: string | undefined;
+  size?: number | undefined;
+  url: string;
+};
 
 export type DiscordInboundUpdate = {
   messageId: string;
@@ -33,6 +41,7 @@ export type DiscordInboundUpdate = {
   content: string;
   mentionedUserIds: string[];
   createdTimestamp: number;
+  attachments?: DiscordInboundAttachment[] | undefined;
 };
 
 export type DiscordInteractionUpdate = {
@@ -93,6 +102,7 @@ export type DiscordPort = {
   ): Promise<void>;
   sendFile(channelId: string, file: GatewayFile): Promise<void>;
   sendTyping(channelId: string): Promise<void>;
+  downloadFile(url: string): Promise<Uint8Array>;
 };
 
 type DiscordHandlers = {
@@ -125,6 +135,12 @@ function messageUpdate(message: Message): DiscordInboundUpdate {
     }),
     mentionedUserIds: Array.from(message.mentions.users.keys()),
     createdTimestamp: message.createdTimestamp,
+    attachments: message.attachments.map((attachment) => ({
+      name: attachment.name,
+      mimeType: attachment.contentType ?? undefined,
+      size: attachment.size,
+      url: attachment.url,
+    })),
   };
 }
 
@@ -269,5 +285,6 @@ export function createDefaultDiscordPort(): DiscordPort {
       sendMessage(client, channelId, text, buttons),
     sendFile: (channelId, file) => sendFile(client, channelId, file),
     sendTyping: (channelId) => sendTyping(client, channelId),
+    downloadFile: downloadDiscordFile,
   };
 }

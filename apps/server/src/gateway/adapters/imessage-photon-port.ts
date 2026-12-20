@@ -1,6 +1,7 @@
 import {
   type AnyPlatformDef,
   attachment,
+  type Content,
   type Message,
   type PlatformProviderConfig,
   type Space,
@@ -13,6 +14,13 @@ import type { GatewayFile } from "../types.ts";
 
 const STARTUP_TIMEOUT_MS = 15_000;
 
+export type ImessagePhotonInboundFile = {
+  name: string;
+  mimeType?: string | undefined;
+  size?: number | undefined;
+  read: () => Promise<Uint8Array>;
+};
+
 export type ImessagePhotonInbound = {
   messageId: string;
   chatId: string;
@@ -20,6 +28,7 @@ export type ImessagePhotonInbound = {
   senderId: string;
   bodyText: string;
   sentAt?: number | undefined;
+  files?: ImessagePhotonInboundFile[] | undefined;
 };
 
 export type ImessagePhotonPortInput = {
@@ -56,15 +65,78 @@ function providerConfig(): PlatformProviderConfig<AnyPlatformDef> {
   return imessage.config() as PlatformProviderConfig<AnyPlatformDef>;
 }
 
+type PhotonParts = {
+  texts: string[];
+  files: ImessagePhotonInboundFile[];
+};
+
+function photonFile(
+  name: string | undefined,
+  mimeType: string,
+  size: number | undefined,
+  read: () => Promise<Buffer>,
+  fallbackName: string,
+): ImessagePhotonInboundFile {
+  return {
+    name: name ?? fallbackName,
+    mimeType,
+    size,
+    read: async () => new Uint8Array(await read()),
+  };
+}
+
+function collectPhotonParts(
+  content: Content,
+  messageId: string,
+  parts: PhotonParts,
+): void {
+  if (content.type === "text") {
+    if (content.text.trim().length > 0) parts.texts.push(content.text);
+    return;
+  }
+  if (content.type === "attachment") {
+    parts.files.push(
+      photonFile(
+        content.name,
+        content.mimeType,
+        content.size,
+        content.read,
+        `attachment-${messageId}`,
+      ),
+    );
+    return;
+  }
+  if (content.type === "voice") {
+    parts.files.push(
+      photonFile(
+        content.name,
+        content.mimeType,
+        content.size,
+        content.read,
+        `voice-${messageId}`,
+      ),
+    );
+    return;
+  }
+  if (content.type === "group") {
+    for (const item of content.items) {
+      collectPhotonParts(item.content, messageId, parts);
+    }
+  }
+}
+
 function inboundOf(
   space: Space,
   message: Message,
 ): ImessagePhotonInbound | undefined {
   if (message.direction !== "inbound") return undefined;
-  if (message.content.type !== "text") return undefined;
-  if (message.content.text.trim().length === 0) return undefined;
   const senderId = message.sender?.id ?? "";
   if (senderId.length === 0) return undefined;
+  const parts: PhotonParts = { texts: [], files: [] };
+  collectPhotonParts(message.content, message.id, parts);
+  const bodyText = parts.texts.join("\n");
+  if (bodyText.trim().length === 0 && parts.files.length === 0)
+    return undefined;
   const info = imessageSpaceSchema.safeParse(space);
   const isGroup = info.success && info.data.type === "group";
   const sentAt = message.timestamp.getTime();
@@ -73,8 +145,9 @@ function inboundOf(
     chatId: space.id,
     isGroup,
     senderId,
-    bodyText: message.content.text,
+    bodyText,
     ...(Number.isFinite(sentAt) ? { sentAt } : {}),
+    ...(parts.files.length === 0 ? {} : { files: parts.files }),
   };
 }
 

@@ -59,7 +59,9 @@ async function handleMatrixMessage(
 ): Promise<void> {
   if (state.userId !== undefined && update.senderId === state.userId) return;
   if (update.ts < state.startedAt) return;
-  if (update.body.trim().length === 0) return;
+  const files = update.files ?? [];
+  if (update.body.trim().length === 0 && files.length === 0) return;
+  const port = requireMatrixPort(state);
   const isGroup = update.joinedMembers > 2;
   const mentioned =
     state.userId !== undefined &&
@@ -76,6 +78,16 @@ async function handleMatrixMessage(
     isGroup,
     mentionedBot: !isGroup || mentioned,
     sentAt: update.ts,
+    ...(files.length === 0
+      ? {}
+      : {
+          files: files.map((file) => ({
+            name: file.name,
+            mimeType: file.mimeType,
+            size: file.size,
+            download: () => port.downloadFile(file.url, file.encryptedFile),
+          })),
+        }),
   });
 }
 

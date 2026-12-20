@@ -52,8 +52,10 @@ async function handleMessage(
   update: TelegramInboundUpdate,
 ): Promise<void> {
   if (update.fromIsBot || update.chatType === "channel") return;
+  const files = update.files ?? [];
   const body = update.text ?? update.caption ?? "";
-  if (body.trim().length === 0) return;
+  if (body.trim().length === 0 && files.length === 0) return;
+  const port = requireTelegramPort(state);
   const isGroup =
     update.chatType === "group" || update.chatType === "supergroup";
   await context.callbacks.onMessage({
@@ -66,6 +68,16 @@ async function handleMessage(
     bodyText: body,
     isGroup,
     mentionedBot: !isGroup || isMentioned(body, state.botUsername),
+    ...(files.length === 0
+      ? {}
+      : {
+          files: files.map((file) => ({
+            name: file.name,
+            mimeType: file.mimeType,
+            size: file.size,
+            download: () => port.downloadFile(file.fileId),
+          })),
+        }),
   });
 }
 
