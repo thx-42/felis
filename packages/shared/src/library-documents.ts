@@ -1,0 +1,78 @@
+import { z } from "zod";
+
+/**
+ * The files of a library: read once (PDF text, OCR, docx), summed up by the
+ * agent, annotated by agents and humans, found again by what they say.
+ */
+export const documentReadMethods = [
+  "pdf-text",
+  "ocr",
+  "docx",
+  "plain",
+] as const;
+export const documentReadMethodSchema = z.enum(documentReadMethods);
+export type DocumentReadMethod = z.infer<typeof documentReadMethodSchema>;
+
+/** Waiting to be read, read, or unreadable (damaged, protected, unknown kind). */
+export const documentStatuses = ["pending", "read", "failed"] as const;
+export const documentStatusSchema = z.enum(documentStatuses);
+
+/** One thing the agent noted in the file, and where it is in it. */
+export const documentDataSchema = z.object({
+  key: z.string().max(80),
+  value: z.string().max(500),
+  where: z.string().max(80),
+});
+export type DocumentData = z.infer<typeof documentDataSchema>;
+
+export const documentNoteSchema = z.object({
+  body: z.string(),
+  /** Who wrote it: a member's name, agent or human. */
+  by: z.string(),
+  /** ISO date. */
+  at: z.string(),
+});
+export type DocumentNote = z.infer<typeof documentNoteSchema>;
+
+/** Where a search found a file, and the words around the match. */
+export const documentHitPlaces = ["name", "data", "notes", "text"] as const;
+export const documentHitSchema = z.object({
+  where: z.enum(documentHitPlaces),
+  snippet: z.string(),
+});
+export type DocumentHit = z.infer<typeof documentHitSchema>;
+
+export const documentSummarySchema = z.object({
+  /** Its path in the library, under `documents/`. */
+  path: z.string(),
+  name: z.string(),
+  mediaType: z.string(),
+  /** The kind the agent gave it: invoice, contract… null before it read it. */
+  type: z.string().nullable(),
+  /** The file's own date, as the agent read it; else the day it was added. */
+  date: z.string(),
+  status: documentStatusSchema,
+  noteCount: z.number().int().nonnegative(),
+  hit: documentHitSchema.optional(),
+});
+export type DocumentSummary = z.infer<typeof documentSummarySchema>;
+
+export const documentListSchema = z.object({
+  documents: z.array(documentSummarySchema),
+});
+
+export const documentDetailSchema = documentSummarySchema.extend({
+  summary: z.string().nullable(),
+  data: z.array(documentDataSchema),
+  notes: z.array(documentNoteSchema),
+  /** The text the search reads; null until read. */
+  text: z.string().nullable(),
+  read: documentReadMethodSchema.nullable(),
+  pages: z.number().int().nonnegative(),
+});
+export type DocumentDetail = z.infer<typeof documentDetailSchema>;
+
+export const addDocumentNoteSchema = z.strictObject({
+  body: z.string().trim().min(1).max(4000),
+});
+export type AddDocumentNote = z.infer<typeof addDocumentNoteSchema>;

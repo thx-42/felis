@@ -23,6 +23,7 @@ export * from "./goal.ts";
 export * from "./goal-state.ts";
 export * from "./idle-review.ts";
 export * from "./library.ts";
+export * from "./library-documents.ts";
 export * from "./limits.ts";
 export * from "./locale.ts";
 export * from "./machine.ts";
