@@ -26,7 +26,17 @@
     "timezone": "Zeitzone",
     "nameless": "Der Workspace braucht einen Namen.",
     "noPhoto": "Wähle ein Foto oder ein anderes Symbol.",
-    "identity": "Workspace"
+    "identity": "Workspace",
+    "ingest": {
+      "title": "Bibliothek",
+      "run": "Erfassung neu starten",
+      "hint": "Liest alle Dateien mit den neuesten Anweisungen neu und berechnet dann die Verknüpfungen",
+      "cost": "Nur selten nötig, etwa nach einem Update: Das Modell liest jede Datei neu, was Guthaben kostet. Kein Agent kann das starten.",
+      "done": "Verknüpfungen neu berechnet",
+      "reading_one": "Lesen · noch {{count}} Datei",
+      "reading_many": "Lesen · noch {{count}} Dateien",
+      "reading_other": "Lesen · noch {{count}} Dateien"
+    }
   },
   "members": {
     "search": "Name oder Rolle suchen",

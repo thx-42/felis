@@ -26,7 +26,17 @@
     "timezone": "Fuseau horaire",
     "nameless": "Le workspace a besoin d’un nom.",
     "noPhoto": "Choisis une photo, ou une autre icône.",
-    "identity": "Espace de travail"
+    "identity": "Espace de travail",
+    "ingest": {
+      "title": "Bibliothèque",
+      "run": "Relancer l’ingestion",
+      "hint": "Relit tous les fichiers avec les dernières consignes, puis recalcule les liens",
+      "cost": "À faire rarement, par exemple après une mise à jour : chaque fichier est relu par le modèle, ce qui coûte des crédits. Aucun agent ne peut le lancer.",
+      "done": "Liens recalculés",
+      "reading_one": "Lecture · {{count}} fichier restant",
+      "reading_many": "Lecture · {{count}} fichiers restants",
+      "reading_other": "Lecture · {{count}} fichiers restants"
+    }
   },
   "members": {
     "search": "Chercher un nom ou un rôle",

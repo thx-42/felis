@@ -26,7 +26,17 @@
     "timezone": "Time zone",
     "nameless": "The workspace needs a name.",
     "noPhoto": "Choose a photo, or another icon.",
-    "identity": "Workspace"
+    "identity": "Workspace",
+    "ingest": {
+      "title": "Library",
+      "run": "Run the ingestion again",
+      "hint": "Reads every file again with the latest instructions, then recomputes the links",
+      "cost": "Do it rarely, for instance after an update: the model reads every file again, which costs credits. No agent can start it.",
+      "done": "Links recomputed",
+      "reading_one": "Reading · {{count}} file left",
+      "reading_many": "Reading · {{count}} files left",
+      "reading_other": "Reading · {{count}} files left"
+    }
   },
   "members": {
     "search": "Search a name or a role",

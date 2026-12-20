@@ -182,8 +182,9 @@ function checkGraph(
   ).toBe(true);
 }
 
-test("queues the whole library for another reading", async () => {
-  const { server, base, upload, setReply, prompt } = await readerScene();
+test("queues the whole library for another reading, for those who manage the workspace only", async () => {
+  const { server, base, upload, setReply, prompt, leaBrowser } =
+    await readerScene();
   try {
     await upload(server.browser, "one.txt", "First");
     await upload(server.browser, "two.txt", "Second");
@@ -200,9 +201,10 @@ test("queues the whole library for another reading", async () => {
       .where(eq(documentText.path, "documents/two.txt"))
       .run();
     setReply(invoice([]));
-    const response = await server.browser.get(`${base}/documents/retry-all`, {
-      method: "POST",
-    });
+    const url = `${base}/documents/retry-all`;
+    const refused = await leaBrowser.get(url, { method: "POST" });
+    expect(refused.status).toBe(403);
+    const response = await server.browser.get(url, { method: "POST" });
     expect(response.status).toBe(202);
     expect(await response.json()).toEqual({ count: 2 });
     await idle();

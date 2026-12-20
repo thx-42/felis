@@ -4803,3 +4803,15 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   **Cercles** (chaque fiche attirée vers son cercle, une zone nommée par cercle, sans les valeurs).
   La mini-fiche se limite au nom, au cercle, au nombre de liens, à trois infos et à un lien vers
   la fiche ou le fichier.
+
+## D-314 — Relancer l'ingestion depuis les paramètres de l'espace (tranche 32)
+
+- « Relancer l'ingestion » (relire tous les fichiers de la bibliothèque, puis recalculer les
+  liens) quitte l'en-tête de l'onglet Liens pour **Paramètres de l'espace → Général** : c'est une
+  opération rare, qui coûte des crédits de modèle. L'onglet Liens garde « Recalculer », qui ne
+  relit rien et n'appelle aucun modèle.
+- La route `POST /workspaces/:ws/library/documents/retry-all` demande le droit **espace**
+  (`requireRight(…, "workspace")`, comme la page Général) : un simple membre reçoit 403.
+- Aucun agent ne peut la déclencher : c'est une route de session HTTP, et aucun outil d'agent
+  n'appelle `retryReading` (seules les routes de `library-documents.ts` le font). Ne pas en
+  ajouter un.

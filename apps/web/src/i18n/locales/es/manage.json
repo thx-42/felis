@@ -26,7 +26,17 @@
     "timezone": "Zona horaria",
     "nameless": "El espacio de trabajo necesita un nombre.",
     "noPhoto": "Elige una foto u otro icono.",
-    "identity": "Espacio de trabajo"
+    "identity": "Espacio de trabajo",
+    "ingest": {
+      "title": "Biblioteca",
+      "run": "Volver a ingerir",
+      "hint": "Vuelve a leer todos los archivos con las últimas instrucciones y recalcula los vínculos",
+      "cost": "Hazlo pocas veces, por ejemplo tras una actualización: el modelo vuelve a leer cada archivo, lo que gasta créditos. Ningún agente puede lanzarlo.",
+      "done": "Vínculos recalculados",
+      "reading_one": "Leyendo · queda {{count}} archivo",
+      "reading_many": "Leyendo · quedan {{count}} archivos",
+      "reading_other": "Leyendo · quedan {{count}} archivos"
+    }
   },
   "members": {
     "search": "Buscar un nombre o un rol",

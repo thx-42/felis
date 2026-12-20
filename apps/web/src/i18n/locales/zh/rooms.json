@@ -787,8 +787,6 @@
       "stats": "文件 {{files}} · 卡片 {{cards}} · 关联 {{links}}",
       "rebuild": "重新计算",
       "rebuildHint": "根据已读取的内容重新计算所有关联，不调用模型",
-      "readAll": "重新导入",
-      "readAllHint": "按最新指令重新读取所有文件，然后重新计算关联",
       "views": {
         "links": "关联",
         "circles": "圈子"
@@ -796,10 +794,7 @@
       "viewLabel": "视图",
       "linkCount_one": "{{count}} 个关联",
       "linkCount_many": "{{count}} 个关联",
-      "linkCount_other": "{{count}} 个关联",
-      "ingesting_one": "读取中 · 剩余 {{count}} 个文件",
-      "ingesting_many": "读取中 · 剩余 {{count}} 个文件",
-      "ingesting_other": "读取中 · 剩余 {{count}} 个文件"
+      "linkCount_other": "{{count}} 个关联"
     }
   },
   "face": {

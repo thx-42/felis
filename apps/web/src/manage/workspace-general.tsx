@@ -25,6 +25,7 @@ import { Select } from "../ui/select.tsx";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
 import { WorkspaceFace } from "../ui/workspace-face.tsx";
 import { columnsClass, SettingsPane } from "./frame.tsx";
+import { WorkspaceIngest } from "./workspace-ingest.tsx";
 
 const zones = timeZones();
 
@@ -186,6 +187,7 @@ export function WorkspaceGeneral({
           </div>
         </SetCard>
       </div>
+      <WorkspaceIngest workspaceId={workspace.id} />
       <UnsavedBar
         dirty={draft.dirty}
         saving={save.isPending}

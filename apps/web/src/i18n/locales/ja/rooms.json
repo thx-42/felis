@@ -787,8 +787,6 @@
       "stats": "ファイル {{files}} · カード {{cards}} · つながり {{links}}",
       "rebuild": "再計算",
       "rebuildHint": "読み取り済みの内容からすべてのつながりを再計算します（モデルは呼びません）",
-      "readAll": "取り込みをやり直す",
-      "readAllHint": "最新の指示ですべてのファイルを読み直し、つながりを再計算します",
       "views": {
         "links": "つながり",
         "circles": "サークル"
@@ -796,10 +794,7 @@
       "viewLabel": "表示",
       "linkCount_one": "{{count}}件のつながり",
       "linkCount_many": "{{count}}件のつながり",
-      "linkCount_other": "{{count}}件のつながり",
-      "ingesting_one": "読み取り中 · 残り{{count}}件",
-      "ingesting_many": "読み取り中 · 残り{{count}}件",
-      "ingesting_other": "読み取り中 · 残り{{count}}件"
+      "linkCount_other": "{{count}}件のつながり"
     }
   },
   "face": {

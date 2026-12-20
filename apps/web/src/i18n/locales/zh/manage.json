@@ -26,7 +26,17 @@
     "timezone": "时区",
     "nameless": "工作区需要一个名称。",
     "noPhoto": "请选择一张照片或其他图标。",
-    "identity": "工作区"
+    "identity": "工作区",
+    "ingest": {
+      "title": "资料库",
+      "run": "重新导入",
+      "hint": "按最新指令重新读取所有文件，然后重新计算关联",
+      "cost": "很少需要，例如更新之后：模型会重新读取每个文件，会消耗额度。任何智能体都无法启动它。",
+      "done": "关联已重新计算",
+      "reading_one": "读取中 · 剩余 {{count}} 个文件",
+      "reading_many": "读取中 · 剩余 {{count}} 个文件",
+      "reading_other": "读取中 · 剩余 {{count}} 个文件"
+    }
   },
   "members": {
     "search": "搜索名称或角色",

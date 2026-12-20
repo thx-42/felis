@@ -30,6 +30,7 @@ import { knowledge } from "../library/knowledge.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { type CardViewer, viewerOf } from "../people/card-access.ts";
+import { requireRight } from "../roles/role-guard.ts";
 import {
   documentHeaders,
   sharedFile,
@@ -255,36 +256,40 @@ export function libraryDocumentRoutes(
   const personal = personalAgentTarget(db);
   const prefix = "/workspaces/:ws/library";
   const agentPrefix = "/agents/:id/library";
-  return new Hono<SessionEnv>()
-    .get(`${prefix}/discoveries`, async (context) => {
-      const access = workspace(context);
-      return context.json(await discoveries({ db, dataDir }, access));
-    })
-    .post(`${prefix}/documents/retry-all`, async (context) => {
-      const { workspaceId, viewer } = workspace(context);
-      const deps = { db, dataDir };
-      const docs = await listDocuments(deps, workspaceId, { viewer });
-      let count = 0;
-      for (const doc of docs) {
-        if (retryReading(deps, workspaceId, doc.path, true)) count++;
-      }
-      return context.json({ count }, 202);
-    })
-    .on(["GET", "POST"], `${prefix}/knowledge`, async (context) => {
-      const { workspaceId, viewer, memberId } = workspace(context);
-      const path =
-        context.req.query("path") === undefined ? undefined : pathOf(context);
-      return context.json(
-        await knowledge(
-          { db, dataDir },
-          workspaceId,
-          viewer,
-          memberId,
-          path,
-          context.req.method === "POST",
-        ),
-      );
-    })
-    .route("/", mountDocuments(db, dataDir, prefix, workspace, masker))
-    .route("/", mountDocuments(db, dataDir, agentPrefix, personal, masker));
+  return (
+    new Hono<SessionEnv>()
+      .get(`${prefix}/discoveries`, async (context) => {
+        const access = workspace(context);
+        return context.json(await discoveries({ db, dataDir }, access));
+      })
+      // Costly and rare: from the workspace's settings, never from an agent (D-314).
+      .post(`${prefix}/documents/retry-all`, async (context) => {
+        const { workspaceId, viewer } = workspace(context);
+        requireRight(db, context.var.userId, workspaceId, "workspace");
+        const deps = { db, dataDir };
+        const docs = await listDocuments(deps, workspaceId, { viewer });
+        let count = 0;
+        for (const doc of docs) {
+          if (retryReading(deps, workspaceId, doc.path, true)) count++;
+        }
+        return context.json({ count }, 202);
+      })
+      .on(["GET", "POST"], `${prefix}/knowledge`, async (context) => {
+        const { workspaceId, viewer, memberId } = workspace(context);
+        const path =
+          context.req.query("path") === undefined ? undefined : pathOf(context);
+        return context.json(
+          await knowledge(
+            { db, dataDir },
+            workspaceId,
+            viewer,
+            memberId,
+            path,
+            context.req.method === "POST",
+          ),
+        );
+      })
+      .route("/", mountDocuments(db, dataDir, prefix, workspace, masker))
+      .route("/", mountDocuments(db, dataDir, agentPrefix, personal, masker))
+  );
 }
