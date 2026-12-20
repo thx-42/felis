@@ -1,4 +1,4 @@
-import type { Locale } from "@felis/shared";
+import { dossierEventSchema, type Locale } from "@felis/shared";
 import { z } from "zod";
 import { translate } from "../i18n/i18n.ts";
 import { cycleCohorts } from "./cycle-stages.ts";
@@ -16,6 +16,8 @@ export const dossierNames = [
   "list_anomalies",
 ] as const;
 const filters = z.object({
+  eventId: z.string().max(100).optional(),
+  kind: dossierEventSchema.shape.kind.optional(),
   reference: z.string().trim().min(1).max(200).optional(),
   issuer: z.string().trim().min(1).max(200).optional(),
   from: z.iso.date().optional(),
@@ -48,6 +50,9 @@ export async function dossierTool(
     await visibleEvents(where, docScopeNow(), filter.knownAt)
   ).filter(
     (e) =>
+      (name !== "query_events" ||
+        ((!filter.eventId || filter.eventId === e.id) &&
+          (!filter.kind || filter.kind === e.kind))) &&
       (!filter.reference ||
         e.reference.toLowerCase() === filter.reference.toLowerCase()) &&
       (!filter.issuer ||

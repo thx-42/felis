@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
@@ -66,17 +67,24 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
     )
       return null;
     const locale = workspaceLocale(deps.db, seat.workspaceId);
+    const external = input.path.startsWith("sources/");
+    const nonce = randomBytes(8).toString("hex");
+    const guard = external
+      ? translate(locale, "runs:model.quarantine.instructions", { nonce })
+      : "";
     const raw = await askWithoutTools(deps, {
       workspaceId: seat.workspaceId,
       agentMemberId: seat.memberId,
-      instructions: translate(locale, "library:model.instructions"),
+      instructions: [guard, translate(locale, "library:model.instructions")]
+        .filter(Boolean)
+        .join("\n"),
       message: deps.vault.mask(
         translate(locale, "library:model.message", {
-          name: input.name,
-          text: input.text,
-          context: input.path.startsWith("sources/")
-            ? ""
-            : await readingContext(input),
+          name: external ? "" : input.name,
+          text: external
+            ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
+            : input.text,
+          context: external ? "" : await readingContext(input),
         }),
       ),
       schema: documentReadingSchema,

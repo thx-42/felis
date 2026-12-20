@@ -43,6 +43,7 @@
       "reading_many": "Reading · {{count}} files left",
       "reading_other": "Reading · {{count}} files left",
       "intake": {
+        "retry": "Retry failed readings",
         "label": "Library intake",
         "title": "Intake",
         "warning": "New imported items will be analysed by the paid model. The resulting events are visible to the whole workspace.",

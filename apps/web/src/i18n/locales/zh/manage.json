@@ -43,6 +43,7 @@
       "reading_many": "读取中 · 剩余 {{count}} 个文件",
       "reading_other": "读取中 · 剩余 {{count}} 个文件",
       "intake": {
+        "retry": "重试失败的读取",
         "label": "资料库接入",
         "title": "接入",
         "warning": "新导入的内容将由付费模型分析，产生的事件将对整个工作区可见。",

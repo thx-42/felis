@@ -232,7 +232,7 @@ une fois la suppression, la confidentialité et la reprise vérifiées sur ce pa
 ### Périmètre restant
 
 L’analyse s’appuie sur les références explicites. Le rapprochement de références différentes,
-l’affectation des règlements entre factures, 
+l’affectation des règlements entre factures,
 la séparation des scans, la reprise des anciens mails, le repêchage des ignorés, les pièces
 jointes des salons et les connecteurs métier restent à développer. Le plafond par source ne
 remplace pas un budget monétaire. Les comparaisons sont disponibles sur demande. Le suivi

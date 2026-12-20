@@ -1,8 +1,8 @@
 import { intakeSchema, libraryConfidenceSchema } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Database } from "../db/database.ts";
-import { workspace } from "../db/schema.ts";
+import { documentText, workspace } from "../db/schema.ts";
 import { intakeView, updateIntake } from "../library/intake-settings.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { requireRight } from "../roles/role-guard.ts";
@@ -16,6 +16,20 @@ export function confidenceRoutes(db: Database, dataDir: string) {
     .get(intake, (c) => {
       const id = c.req.param("ws");
       requireRight(db, c.var.userId, id, "workspace");
+      return c.json(intakeView({ db, dataDir }, id));
+    })
+    .post(`${intake}/retry`, (c) => {
+      const id = c.req.param("ws");
+      requireRight(db, c.var.userId, id, "workspace");
+      db.update(documentText)
+        .set({ status: "pending", stage: "queued", problem: null })
+        .where(
+          and(
+            eq(documentText.libraryKey, `feed:${id}`),
+            eq(documentText.status, "failed"),
+          ),
+        )
+        .run();
       return c.json(intakeView({ db, dataDir }, id));
     })
     .put(intake, jsonBody(intakeSchema), (c) => {

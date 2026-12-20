@@ -4864,3 +4864,10 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   mail, un salon public et/ou le dossier scanner. La pause garde les données, la déconnexion
   retire les contributions de la source. Un agent limité à ses propres pièces ne les reçoit
   jamais. Le plafond quotidien compte les sources traitées en UTC, pas les appels du modèle.
+- Les connecteurs isolent le contenu externe par les balises de quarantaine à usage unique.
+  Deux sources automatiques de même empreinte et de texte identique réutilisent l’extraction
+  dans le même espace. La déconnexion de l’une n’efface pas l’autre. Seul un gestionnaire peut
+  remettre les lectures en échec dans la file. La date de consultation historique porte sur
+  les observations et corrections enregistrées en fin de journée UTC. Le retrait d’une source
+  efface aussi son historique. Plusieurs factures ou règlements sans affectation explicite
+  excluent le dossier des durées mesurées.

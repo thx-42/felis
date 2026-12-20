@@ -47,7 +47,7 @@ function checked(input: DossierEvent, text: string) {
   const price = digits ? `${grouped}[.,]${fraction}` : grouped;
   const currency = input.currency === "EUR" ? "(?:EUR|€)" : input.currency;
   return new RegExp(`(?:^|[^0-9.,-])${price} ?${currency}(?![a-z])`, "i").test(
-    proof,
+    proof.replace(/(?<=\d) (?=\d{3}(?: |[.,]))/gu, ""),
   );
 }
 
@@ -130,7 +130,7 @@ export async function visibleEvents(
   const source = knownAt
     ? sql`(SELECT * FROM (
     SELECT *,row_number() OVER (PARTITION BY id ORDER BY seq DESC) AS position
-    FROM dossier_history WHERE library_key IN (${visible}) AND recorded_at<=${Date.parse(knownAt + "T23:59:59.999Z")}
+    FROM dossier_history WHERE library_key IN (${visible}) AND recorded_at<=${Date.parse(`${knownAt}T23:59:59.999Z`)}
   ) WHERE position=1)`
     : sql`dossier_event`;
   const rows = where.db.all<{
@@ -166,4 +166,22 @@ export async function visibleEvents(
     });
   }
   return entries;
+}
+
+// Reuse only raw observations on identical feed text. Reviews belong to their own source.
+export function priorObservations(
+  db: Database,
+  key: string,
+  row: typeof documentText.$inferSelect,
+) {
+  if (!row.fingerprint) return;
+  const match = db.get<{ path: string }>(sql`SELECT path FROM document_text
+ WHERE library_key=${key} AND fingerprint=${row.fingerprint} AND status='read' AND revision>0 AND text=${row.text} LIMIT 1`);
+  if (!match) return;
+  return db
+    .all<{ payload: string }>(sql`SELECT payload FROM (
+ SELECT payload, decision, row_number() OVER (PARTITION BY id ORDER BY seq DESC) AS position
+ FROM dossier_history WHERE library_key=${key} AND path=${match.path} AND decision IS NULL
+ ) WHERE position=1`)
+    .map((r) => dossierEventSchema.parse(JSON.parse(r.payload)));
 }

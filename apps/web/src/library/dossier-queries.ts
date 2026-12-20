@@ -17,6 +17,7 @@ export type DossierReview =
 export function useDossiers(workspaceId: string) {
   return useQuery({
     queryKey: dossiersKey(workspaceId),
+    refetchInterval: 60000,
     queryFn: () => api(`${base(workspaceId)}/dossiers`, dossierReportSchema),
   });
 }

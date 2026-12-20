@@ -1,45 +1,22 @@
 import {
   type Intake,
   intakeSchema,
-  intakeViewSchema,
+  type intakeViewSchema,
   type z,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { api } from "../lib/api.ts";
-import { base } from "../library/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { SetCard } from "../settings/kit.tsx";
 import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { Select } from "../ui/select.tsx";
+import { RetryIntake, useIntake, useSaveIntake } from "./intake-queries.tsx";
 import { Switch } from "./parts.tsx";
 
 type IntakeView = z.infer<typeof intakeViewSchema>;
 type SaveIntake = ReturnType<typeof useSaveIntake>;
 type Update = (patch: Partial<Intake>) => void;
-
-const intakeKey = (workspaceId: string) => ["library", workspaceId, "intake"];
-
-function useIntake(workspaceId: string) {
-  return useQuery({
-    queryKey: intakeKey(workspaceId),
-    queryFn: () => api(`${base(workspaceId)}/intake`, intakeViewSchema),
-  });
-}
-
-function useSaveIntake(workspaceId: string) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationFn: (config: Intake) =>
-      api(`${base(workspaceId)}/intake`, intakeViewSchema, {
-        method: "PUT",
-        body: intakeSchema.parse(config),
-      }),
-    onSuccess: (view) => client.setQueryData(intakeKey(workspaceId), view),
-  });
-}
 
 function IntakeStats({ view }: { view: IntakeView }) {
   const { t } = useTranslation("manage");
@@ -395,6 +372,7 @@ export function WorkspaceIntake({ workspaceId }: { workspaceId: string }) {
           {errorText(query.error)}
         </span>
       ) : null}
+      {query.data?.failed ? <RetryIntake workspaceId={workspaceId} /> : null}
       {query.data ? (
         <IntakeForm key={workspaceId} view={query.data} save={save} />
       ) : null}

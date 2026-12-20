@@ -15,7 +15,7 @@ import {
   sensor,
   thread,
 } from "../db/schema.ts";
-import { collectMail } from "../documents/intake.ts";
+import { collectMail, keepText } from "../documents/intake.ts";
 import { intakeTick } from "../documents/intake-watch.ts";
 import { idle } from "../documents/reading-queue.ts";
 import { intakeView, updateIntake } from "../library/intake-settings.ts";
@@ -205,4 +205,50 @@ test("Gmail retains the attachment handle for ingestion without exposing it in w
   );
   expect(JSON.stringify(mail)).not.toContain("opaque");
   expect(await mail.attachments[0]?.read?.()).toEqual(Buffer.from("opaque"));
+});
+
+test("an identical scan and attachment share the extraction but survive separate disconnections", async () => {
+  scene = await readerScene();
+  const { server, ws } = scene;
+  const { db } = server;
+  const config = { ...intakeView(server, ws).config, scanner: true };
+  updateIntake(server, ws, config);
+  keepText(db, ws, "scanner", "scan-a", "a.txt", bill.evidence);
+  reply(bill);
+  await intakeTick(server, ws);
+  const prompt = scene.prompt();
+  expect(prompt).toContain("<external-content-");
+  keepText(db, ws, "mail:backup", "part", "b.txt", bill.evidence);
+  await intakeTick(server, ws);
+  expect(scene.prompt()).toBe(prompt);
+  expect(intakeView(server, ws).imported).toBe(2);
+  expect((await report()).dossiers[0]?.balances[0]?.balance).toBe(500000);
+  updateIntake(server, ws, config);
+  expect(intakeView(server, ws).imported).toBe(1);
+  expect((await report()).dossiers[0]?.balances[0]?.balance).toBe(500000);
+});
+
+test("only managers can retry failed sources and retries keep their quota usage", async () => {
+  scene = await readerScene();
+  const { server, base, leaBrowser, ws } = scene;
+  const { db } = server;
+  updateIntake(server, ws, {
+    ...intakeView(server, ws).config,
+    scanner: true,
+    dailyLimit: 1,
+  });
+  keepText(db, ws, "scanner", "bad", "bad.txt", bill.evidence);
+  db.update(documentText)
+    .set({ stage: "failed", status: "failed", readAt: new Date() })
+    .run();
+  const url = `${base}/intake/retry`;
+  expect((await send(leaBrowser, url, "POST")).status).toBe(403);
+  expect(intakeView(server, ws).failed).toBe(1);
+  expect((await send(server.browser, url, "POST")).status).toBe(200);
+  await intakeTick(server, ws);
+  expect(intakeView(server, ws)).toMatchObject({
+    pending: 1,
+    failed: 0,
+    imported: 0,
+  });
 });

@@ -3,7 +3,7 @@ import type { Logger } from "pino";
 import { intake } from "../db/intake.ts";
 import { documentText } from "../db/schema.ts";
 import type { DocumentDeps } from "../library/document-reading-store.ts";
-import { recordEvents } from "../library/dossier-store.ts";
+import { priorObservations, recordEvents } from "../library/dossier-store.ts";
 import { settings } from "../library/intake-settings.ts";
 import { collectRoom } from "./intake.ts";
 import { readParts } from "./reading-parts.ts";
@@ -57,14 +57,18 @@ export async function intakeTick(deps: DocumentDeps, id: string) {
       continue;
     try {
       const text = runtime.masker.mask(row.text);
-      const result = await readParts(runtime.reader, {
-        ...deps,
-        target: id,
-        path: row.path,
-        name: row.path.split("/").at(-1) ?? row.path,
-        text,
-      });
-      if (!result) {
+      const events =
+        priorObservations(db, key, row) ??
+        (
+          await readParts(runtime.reader, {
+            ...deps,
+            target: id,
+            path: row.path,
+            name: row.path.split("/").at(-1) ?? row.path,
+            text,
+          })
+        )?.reading.events;
+      if (!events) {
         db.update(documentText).set({ stage: "queued" }).where(source).run();
         return;
       }
@@ -77,7 +81,7 @@ export async function intakeTick(deps: DocumentDeps, id: string) {
             .run().changes
         )
           return;
-        recordEvents(db, key, row.path, result.reading.events, text);
+        recordEvents(db, key, row.path, events, text);
       });
     } catch (error) {
       db.update(documentText)

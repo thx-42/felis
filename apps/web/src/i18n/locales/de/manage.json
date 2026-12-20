@@ -43,6 +43,7 @@
       "reading_many": "Lesen · noch {{count}} Dateien",
       "reading_other": "Lesen · noch {{count}} Dateien",
       "intake": {
+        "retry": "Fehlgeschlagene Lesevorgänge wiederholen",
         "label": "Bibliothekseingang",
         "title": "Eingang",
         "warning": "Neue importierte Elemente werden vom kostenpflichtigen Modell analysiert. Die entstehenden Ereignisse sind für den ganzen Workspace sichtbar.",

@@ -43,6 +43,7 @@
       "reading_many": "Leyendo · quedan {{count}} archivos",
       "reading_other": "Leyendo · quedan {{count}} archivos",
       "intake": {
+        "retry": "Reintentar las lecturas fallidas",
         "label": "Entradas de la biblioteca",
         "title": "Entradas",
         "warning": "Los nuevos elementos importados se analizarán con el modelo de pago. Los eventos resultantes son visibles para todo el espacio de trabajo.",
