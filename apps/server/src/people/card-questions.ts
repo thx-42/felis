@@ -1,12 +1,12 @@
-import type { AddPersonCardFact, PersonQuestion } from "@felis/shared";
+import type { DocumentParty, PersonQuestion } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
-import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { cardFact, member, personQuestion } from "../db/schema.ts";
+import { personQuestion } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { translate } from "../i18n/i18n.ts";
+import { type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import type { StoredDocument } from "../library/document-note.ts";
 import { isPeopleAdmin } from "./card-access.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import {
@@ -15,66 +15,98 @@ import {
   type QuestionRow,
   toQuestion,
 } from "./card-rows.ts";
+import { recipientsFor, writeFactFromAnswer } from "./fact-question.ts";
+import {
+  applyMatchAnswer,
+  linkMatchDocument,
+  type MatchPayload,
+  matchPayloadSchema,
+  readMatchDocument,
+} from "./match-answer.ts";
+import type { MatchReason } from "./name-match.ts";
 
-const factPayloadSchema = z.object({
-  key: z.string().min(1).max(100),
-  value: z.string().min(1).max(2_000),
-  source: z.string().min(1).max(300),
-  sourceDocPath: z.string().max(500).nullable(),
-  confidence: z.number().int().min(0).max(100),
-  addedByMemberId: z.string().nullable(),
-});
-type FactPayload = z.infer<typeof factPayloadSchema>;
+export { askFact, recipientsFor } from "./fact-question.ts";
 
-/** The person's own card if they are a human member, and every admin. */
-export function recipientsFor(
+const reasonKeys: Record<MatchReason, TextKey> = {
+  sameName: "api:people.reasons.sameName",
+  wordOrder: "api:people.reasons.wordOrder",
+  initial: "api:people.reasons.initial",
+  oneLetter: "api:people.reasons.oneLetter",
+  sameEmail: "api:people.reasons.sameEmail",
+  samePhone: "api:people.reasons.samePhone",
+  sameSiren: "api:people.reasons.sameSiren",
+  sameAddress: "api:people.reasons.sameAddress",
+};
+
+function openMatchQuestion(
   db: Database,
   workspaceId: string,
-  cardRow: CardRow,
-): string[] {
-  const humans = db
-    .select({ id: member.id })
-    .from(member)
-    .where(and(eq(member.workspaceId, workspaceId), isNull(member.agentId)))
-    .all()
-    .map((row) => row.id);
-  const person =
-    cardRow.kind === "member" &&
-    cardRow.memberId !== null &&
-    humans.includes(cardRow.memberId)
-      ? [cardRow.memberId]
-      : [];
-  const admins = humans.filter((id) => isPeopleAdmin(db, workspaceId, id));
-  return [...new Set([...person, ...admins])];
+  cardId: string,
+  payload: MatchPayload,
+): QuestionRow | undefined {
+  const rows = db
+    .select()
+    .from(personQuestion)
+    .where(
+      and(
+        eq(personQuestion.workspaceId, workspaceId),
+        eq(personQuestion.cardId, cardId),
+        eq(personQuestion.kind, "match"),
+        isNull(personQuestion.answer),
+      ),
+    )
+    .all();
+  return rows.find((row) => {
+    const parsed = matchPayloadSchema.safeParse(row.payload);
+    return (
+      parsed.success &&
+      parsed.data.libraryKey === payload.libraryKey &&
+      parsed.data.path === payload.path &&
+      parsed.data.party.name === payload.party.name
+    );
+  });
 }
 
-/** A doubtful fact writes no fact: it becomes a question for the person and admins. */
-export function askFact(
+/** A doubtful name match writes no link: it asks the person and admins. */
+export function askMatch(
   actor: CardActor,
   cardRow: CardRow,
-  input: AddPersonCardFact,
+  input: {
+    name: string;
+    libraryKey: string;
+    path: string;
+    file: MatchPayload["file"];
+    party: DocumentParty;
+    reasons: readonly MatchReason[];
+  },
 ): QuestionRow {
-  const locale = workspaceLocale(actor.db, actor.workspaceId);
-  const payload: FactPayload = {
-    key: input.key,
-    value: input.value,
-    source: input.source,
-    sourceDocPath: input.sourceDocPath ?? null,
-    confidence: input.confidence,
-    addedByMemberId: actor.memberId,
+  const payload: MatchPayload = {
+    libraryKey: input.libraryKey,
+    path: input.path,
+    file: input.file,
+    party: input.party,
   };
-  const question = translate(locale, "api:people.factQuestion", {
-    name: cardRow.name,
-    key: input.key,
-    value: input.value,
-    source: input.source,
-    confidence: String(input.confidence),
+  const existing = openMatchQuestion(
+    actor.db,
+    actor.workspaceId,
+    cardRow.id,
+    payload,
+  );
+  if (existing) return existing;
+  const locale = workspaceLocale(actor.db, actor.workspaceId);
+  const reasons = input.reasons
+    .map((reason) => translate(locale, reasonKeys[reason]))
+    .join(", ");
+  const question = translate(locale, "api:people.matchQuestion", {
+    name: input.name,
+    card: cardRow.name,
+    reasons,
   });
   const row: QuestionRow = {
     id: newId(),
     workspaceId: actor.workspaceId,
     cardId: cardRow.id,
-    kind: "fact",
+    kind: "match",
     payload,
     question,
     recipientIds: recipientsFor(actor.db, actor.workspaceId, cardRow),
@@ -136,76 +168,45 @@ export function listQuestions(
     .map(toQuestion);
 }
 
-function writeFactFromAnswer(
-  actor: CardActor,
-  row: QuestionRow,
-  cardRow: CardRow,
-  now: Date,
-): void {
-  const payload = factPayloadSchema.parse(row.payload);
-  actor.db
-    .insert(cardFact)
-    .values({
-      id: newId(),
-      cardId: cardRow.id,
-      key: payload.key,
-      value: payload.value,
-      source: payload.source,
-      sourceDocPath: payload.sourceDocPath,
-      confidence: payload.confidence,
-      addedByMemberId: payload.addedByMemberId,
-      addedAt: now,
-      confirmed: true,
-    })
-    .run();
-  logCardChange(actor, {
-    objectId: cardRow.id,
-    summaryKey: "factAdded",
-    summaryParams: { name: cardRow.name },
-    after: {
-      key: payload.key,
-      value: payload.value,
-      source: payload.source,
-      confidence: payload.confidence,
-      confirmed: true,
-    },
-  });
+function openQuestion(actor: CardActor, questionId: string): QuestionRow {
+  const row = actor.db
+    .select()
+    .from(personQuestion)
+    .where(
+      and(
+        eq(personQuestion.id, questionId),
+        eq(personQuestion.workspaceId, actor.workspaceId),
+      ),
+    )
+    .get();
+  if (
+    !row?.recipientIds.includes(actor.memberId) ||
+    !stillRecipient(actor.db, actor.workspaceId, actor.memberId, row)
+  ) {
+    throw new AppError("NOT_FOUND", "api:errors.notFound");
+  }
+  if (row.answer !== null) {
+    throw new AppError("ALREADY_DECIDED", "api:errors.cardQuestionAnswered");
+  }
+  return row;
 }
 
-/** The first answer settles the question; a yes writes the confirmed fact. */
-export function answerQuestion(
+function settleAnswer(
   actor: CardActor,
   questionId: string,
   answer: "yes" | "no",
-): PersonQuestion {
+  options: {
+    now: Date;
+    payload: MatchPayload | null;
+    document: StoredDocument | null;
+  },
+): { row: QuestionRow; link: string | null } {
+  const { now, payload, document } = options;
   return actor.db.transaction(() => {
-    const row = actor.db
-      .select()
-      .from(personQuestion)
-      .where(
-        and(
-          eq(personQuestion.id, questionId),
-          eq(personQuestion.workspaceId, actor.workspaceId),
-        ),
-      )
-      .get();
-    if (
-      !row?.recipientIds.includes(actor.memberId) ||
-      !stillRecipient(actor.db, actor.workspaceId, actor.memberId, row)
-    ) {
-      throw new AppError("NOT_FOUND", "api:errors.notFound");
-    }
-    if (row.answer !== null) {
-      throw new AppError("ALREADY_DECIDED", "api:errors.cardQuestionAnswered");
-    }
-    const now = new Date();
+    const row = openQuestion(actor, questionId);
     const updated = actor.db
       .update(personQuestion)
-      .set({
-        answer,
-        answeredByMemberId: actor.memberId,
-        answeredAt: now,
-      })
+      .set({ answer, answeredByMemberId: actor.memberId, answeredAt: now })
       .where(
         and(eq(personQuestion.id, questionId), isNull(personQuestion.answer)),
       )
@@ -220,6 +221,15 @@ export function answerQuestion(
     if (answer === "yes" && row.kind === "fact" && cardRow) {
       writeFactFromAnswer(actor, row, cardRow, now);
     }
+    const link = applyMatchAnswer(
+      actor,
+      row,
+      cardRow,
+      answer,
+      now,
+      payload,
+      document,
+    );
     logCardChange(actor, {
       objectType: "personQuestion",
       objectId: row.id,
@@ -228,11 +238,31 @@ export function answerQuestion(
       before: { answer: null },
       after: { answer },
     });
-    return toQuestion({
-      ...row,
-      answer,
-      answeredByMemberId: actor.memberId,
-      answeredAt: now,
-    });
+    return { row, link };
+  });
+}
+
+/** The first answer settles the question; it applies the fact or match too. */
+export async function answerQuestion(
+  actor: CardActor,
+  questionId: string,
+  answer: "yes" | "no",
+): Promise<PersonQuestion> {
+  const checked = openQuestion(actor, questionId);
+  const payload =
+    checked.kind === "match" ? matchPayloadSchema.parse(checked.payload) : null;
+  const document = await readMatchDocument(actor, payload);
+  const now = new Date();
+  const settled = settleAnswer(actor, questionId, answer, {
+    now,
+    payload,
+    document,
+  });
+  await linkMatchDocument(actor, payload, settled.link);
+  return toQuestion({
+    ...settled.row,
+    answer,
+    answeredByMemberId: actor.memberId,
+    answeredAt: now,
   });
 }

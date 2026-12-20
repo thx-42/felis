@@ -101,6 +101,7 @@
     "title": "Should I note this?",
     "yes": "Yes",
     "no": "No",
-    "alreadyAnswered": "Already answered"
+    "alreadyAnswered": "Already answered",
+    "matchTitle": "Is this the same person?"
   }
 }

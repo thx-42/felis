@@ -1,60 +1,41 @@
 import type { DocumentParty } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import { newId } from "../db/id.ts";
 import { card, cardAlias, cardFact } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
-import { isPeopleAdmin } from "../people/card-access.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { readerOf } from "../people/card-merge.ts";
-import { ensureDefaultCircle } from "../people/card-store.ts";
+import { askMatch } from "../people/card-questions.ts";
+import type { CardRow } from "../people/card-rows.ts";
+import {
+  type MatchReason,
+  matchScore,
+  normalizedPartyName,
+} from "../people/name-match.ts";
+import {
+  addCardAlias,
+  addPartyFacts,
+  type CardMatch,
+  createPartyCard,
+} from "../people/party-card.ts";
 
-const legalForms = new Set([
-  "sa",
-  "sas",
-  "sasu",
-  "sarl",
-  "sarls",
-  "eurl",
-  "sci",
-  "snc",
-  "selarl",
-  "sela",
-  "sem",
-  "scp",
-  "scs",
-  "sca",
-  "gie",
-]);
+export { normalizedPartyName };
 
-/**
- * Case, accents, punctuation, word order and company legal forms are ignored
- * when matching a party with a card's name or alias.
- */
-export function normalizedPartyName(value: string): string {
-  const words = value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  const kept = words.filter((word) => !legalForms.has(word));
-  return [...(kept.length > 0 ? kept : words)].sort().join(" ");
-}
+type PartyCandidate = {
+  row: CardRow;
+  names: string[];
+  facts: { key: string; value: string }[];
+};
 
-type CardMatch = { id: string; name: string };
-
-function matchableNames(
+function partyCandidates(
   db: Database,
   workspaceId: string,
   owner: string | null,
-): Map<string, string> {
+): PartyCandidate[] {
   const rows = db
     .select()
     .from(card)
@@ -65,112 +46,146 @@ function matchableNames(
       const reader = readerOf(row);
       return reader === null || reader === owner;
     });
-  const byName = new Map<string, string>();
-  const add = (name: string, id: string) => {
-    const key = normalizedPartyName(name);
-    if (key !== "" && !byName.has(key)) byName.set(key, id);
-  };
-  for (const row of rows) {
-    add(row.name, row.id);
+  return rows.map((row) => {
     const aliases = db
       .select({ name: cardAlias.name })
       .from(cardAlias)
       .where(eq(cardAlias.cardId, row.id))
       .all();
-    for (const alias of aliases) add(alias.name, row.id);
-  }
-  return byName;
-}
-
-function factMissing(
-  db: Database,
-  cardId: string,
-  key: string,
-  value: string,
-): boolean {
-  return (
-    db
-      .select({ id: cardFact.id })
+    const facts = db
+      .select({ key: cardFact.key, value: cardFact.value })
       .from(cardFact)
-      .where(
-        and(
-          eq(cardFact.cardId, cardId),
-          eq(cardFact.key, key),
-          eq(cardFact.value, value),
-        ),
-      )
-      .get() === undefined
-  );
+      .where(eq(cardFact.cardId, row.id))
+      .all();
+    return { row, names: [row.name, ...aliases.map((one) => one.name)], facts };
+  });
 }
 
-function addPartyFacts(
+function bestCandidate(
+  name: string,
+  party: DocumentParty,
+  candidates: readonly PartyCandidate[],
+):
+  | {
+      candidate: PartyCandidate;
+      score: number;
+      reasons: MatchReason[];
+    }
+  | undefined {
+  let best:
+    | { candidate: PartyCandidate; score: number; reasons: MatchReason[] }
+    | undefined;
+  let runnerUp = 0;
+  // A company is never a person's card, nor the other way round.
+  const company = party.kind === "company";
+  for (const candidate of candidates) {
+    if ((candidate.row.kind === "company") !== company) continue;
+    const result = matchScore(
+      { name, data: party.data },
+      { names: candidate.names, facts: candidate.facts },
+    );
+    if (best === undefined || result.score > best.score) {
+      runnerUp = best?.score ?? 0;
+      best = { candidate, ...result };
+    } else runnerUp = Math.max(runnerUp, result.score);
+  }
+  // Two cards as likely: none is linked alone, someone is asked (D-302).
+  if (best && best.score >= 90 && runnerUp >= 90) {
+    return { ...best, score: 89 };
+  }
+  return best;
+}
+
+function linkKnownCard(
   db: Database,
-  cardId: string,
+  candidate: PartyCandidate,
+  name: string,
   party: DocumentParty,
   source: { name: string; path: string; at: Date },
 ): void {
+  if (!candidate.names.includes(name)) {
+    addCardAlias(db, candidate.row.id, name, false);
+    candidate.names.push(name);
+  }
+  addPartyFacts(db, candidate.row.id, party.data, source);
   for (const item of party.data) {
-    if (!factMissing(db, cardId, item.key, item.value)) continue;
-    db.insert(cardFact)
-      .values({
-        id: newId(),
-        cardId,
-        key: item.key,
-        value: item.value,
-        source: source.name,
-        sourceDocPath: source.path,
-        confidence: 80,
-        addedByMemberId: null,
-        addedAt: source.at,
-        confirmed: false,
-      })
-      .run();
+    const known = candidate.facts.some(
+      (fact) => fact.key === item.key && fact.value === item.value,
+    );
+    if (!known) candidate.facts.push({ key: item.key, value: item.value });
   }
 }
 
-function createPartyCard(
-  db: Database,
-  actor: CardActor,
-  party: DocumentParty,
-  input: {
-    name: string;
-    owner: string | null;
-    originDocPath: string;
-    readerMemberId: string;
-    at: Date;
-  },
-): CardMatch {
-  const circle = ensureDefaultCircle(actor);
-  const ownerMemberId =
-    input.owner !== null && !isPeopleAdmin(db, actor.workspaceId, input.owner)
-      ? input.owner
-      : null;
-  const row = {
-    id: newId(),
-    workspaceId: actor.workspaceId,
-    kind: party.kind,
-    memberId: null,
-    circleId: circle.id,
-    name: input.name,
-    status: "provisional" as const,
-    ownerMemberId,
-    originDocPath: input.originDocPath,
-    createdByMemberId: input.readerMemberId,
-    createdAt: input.at,
-  };
-  db.insert(card).values(row).run();
-  return { id: row.id, name: row.name };
-}
+type LinkState = {
+  db: Database;
+  path: string;
+  document: StoredDocument;
+  readerMemberId: string;
+  library: string;
+  candidates: PartyCandidate[];
+  linked: CardMatch[];
+  at: Date;
+};
 
-function cardNames(db: Database, workspaceId: string): Map<string, string> {
-  return new Map(
-    db
-      .select({ id: card.id, name: card.name })
-      .from(card)
-      .where(eq(card.workspaceId, workspaceId))
-      .all()
-      .map((row) => [row.id, row.name] as const),
-  );
+function linkParty(
+  actor: CardActor,
+  state: LinkState,
+  party: DocumentParty,
+): void {
+  const { db, path, document } = state;
+  const name = party.name.trim();
+  if (name === "") return;
+  const best = bestCandidate(name, party, state.candidates);
+  if (best && best.score >= 90) {
+    linkKnownCard(db, best.candidate, name, party, {
+      name: document.name,
+      path,
+      at: state.at,
+    });
+    const match = {
+      id: best.candidate.row.id,
+      name: best.candidate.row.name,
+    };
+    if (!state.linked.some((one) => one.id === match.id)) {
+      state.linked.push(match);
+    }
+    return;
+  }
+  if (best && best.score >= 50 && party.kind === "person") {
+    askMatch(actor, best.candidate.row, {
+      name,
+      libraryKey: state.library,
+      path,
+      file: { name: document.name, addedBy: document.addedBy },
+      party,
+      reasons: best.reasons,
+    });
+    return;
+  }
+  const row = createPartyCard(db, actor, party, {
+    name,
+    owner: document.addedBy,
+    originDocPath: path,
+    readerMemberId: state.readerMemberId,
+    at: state.at,
+  });
+  const match = { id: row.id, name: row.name };
+  state.candidates.push({
+    row,
+    names: [row.name],
+    facts: party.data.map((item) => ({
+      key: item.key,
+      value: item.value,
+    })),
+  });
+  addPartyFacts(db, match.id, party.data, {
+    name: document.name,
+    path,
+    at: state.at,
+  });
+  if (!state.linked.some((one) => one.id === match.id)) {
+    state.linked.push(match);
+  }
 }
 
 export type LinkedDocument = {
@@ -203,41 +218,22 @@ export function linkDocumentParties(input: {
       memberId: readerMemberId,
       masker: input.masker,
     };
-    const byName = matchableNames(db, workspaceId, document.addedBy);
-    const namesById = cardNames(db, workspaceId);
-    const linked: CardMatch[] = [];
-    for (const party of parties) {
-      const name = party.name.trim();
-      if (name === "") continue;
-      let match: CardMatch | undefined;
-      const key = normalizedPartyName(name);
-      const foundId = key === "" ? undefined : byName.get(key);
-      if (foundId !== undefined) {
-        match = { id: foundId, name: namesById.get(foundId) ?? name };
-      } else {
-        const created = createPartyCard(db, actor, party, {
-          name,
-          owner: document.addedBy,
-          originDocPath: path,
-          readerMemberId,
-          at,
-        });
-        match = created;
-        namesById.set(created.id, created.name);
-        if (key !== "" && !byName.has(key)) byName.set(key, created.id);
-      }
-      if (!linked.some((one) => one.id === match.id)) linked.push(match);
-      addPartyFacts(db, match.id, party, {
-        name: document.name,
-        path,
-        at,
-      });
-    }
+    const state: LinkState = {
+      db,
+      path,
+      document,
+      readerMemberId,
+      library: libraryKey(target),
+      candidates: partyCandidates(db, workspaceId, document.addedBy),
+      linked: [],
+      at,
+    };
+    for (const party of parties) linkParty(actor, state, party);
     const people = [...document.people];
-    for (const one of linked) {
+    for (const one of state.linked) {
       if (!people.includes(one.id)) people.push(one.id);
     }
-    const names = linked.map((one) => one.name);
+    const names = state.linked.map((one) => one.name);
     // The log says what the document says, not which card it matched: a
     // matched card's own name may be one the uploader cannot see.
     const said = parties.map((party) => party.name.trim()).filter(Boolean);

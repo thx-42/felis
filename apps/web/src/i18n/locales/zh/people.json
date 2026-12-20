@@ -101,6 +101,7 @@
     "title": "要记下这个吗？",
     "yes": "是",
     "no": "否",
-    "alreadyAnswered": "已回答"
+    "alreadyAnswered": "已回答",
+    "matchTitle": "是同一个人吗？"
   }
 }

@@ -101,6 +101,7 @@
     "title": "これを記録しますか？",
     "yes": "はい",
     "no": "いいえ",
-    "alreadyAnswered": "回答済み"
+    "alreadyAnswered": "回答済み",
+    "matchTitle": "同じ人物ですか？"
   }
 }
