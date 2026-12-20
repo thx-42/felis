@@ -35,7 +35,7 @@ export function FacePicker({
         className="group relative grid size-[62px] place-items-center rounded-lg bg-raised text-2xl font-semibold hover:bg-hover"
         style={{ boxShadow: `inset 0 0 0 1.5px ${face.color}` }}
       >
-        <span className="absolute inset-0 overflow-hidden rounded-lg">
+        <span className="absolute inset-0 grid place-items-center overflow-hidden rounded-lg">
           <WorkspaceFace
             workspace={{ name, ...lookOf(face), avatarUrl: photo && url }}
           />
