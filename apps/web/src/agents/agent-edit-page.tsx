@@ -43,7 +43,7 @@ function initialForm(detail: AgentDetail): AgentForm {
     appearance: header.appearance,
     effort: header.effort ?? "",
     effortMax: header.effortMax ?? "high",
-    idleReview: header.idleReview ?? "active",
+    idleReview: header.idleReview ?? "discreet",
   };
 }
 

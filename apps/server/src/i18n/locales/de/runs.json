@@ -286,7 +286,9 @@
       "resumed": "Arbeit im Thread „{{title}}“ fortgesetzt.",
       "noSessions": "Keine aktuellen Gespräche gefunden.",
       "emptyThread": "Dieser Thread enthält keine Nachrichten.",
-      "threadBusy": "In diesem Thread läuft bereits eine Aufgabe."
+      "threadBusy": "In diesem Thread läuft bereits eine Aufgabe.",
+      "offer": "Ich könnte diesen Thread selbst voranbringen und mich melden, wenn es erledigt ist, ohne dass du mich erinnern musst: stell meine Inaktivitätsprüfung einfach auf Aktiv.",
+      "offerOpen": "„{{open}}“ ist noch offen. Ich könnte mich selbst darum kümmern und mich melden, wenn es erledigt ist, ohne dass du mich erinnern musst: stell meine Inaktivitätsprüfung einfach auf Aktiv."
     }
   },
   "tools": {
@@ -520,7 +522,8 @@
       "handover": "[Du hast deinen Computer an den Menschen übergeben: {{reason}}]",
       "project": "Ich habe das Projekt „{{name}}“ vorgeschlagen ({{state}}).",
       "agent": "Ich schlage vor, den Agenten {{name}} (@{{handle}}) zu erstellen ({{state}}).",
-      "idleReview": "Vorschlag für Inaktivitätsprüfung ({{mode}}): {{state}}."
+      "idleReview": "Vorschlag für Inaktivitätsprüfung ({{mode}}): {{state}}.",
+      "declined": "abgelehnt"
     },
     "proposeMcp": "`propose_mcp_server`: wenn du Zugang zu einem Dienst brauchst (Mail, Repositories, Notizen, Zahlungen…) oder gebeten wirst, einen MCP-Server hinzuzufügen. Bereite alles selbst vor. Frage niemals im Gespräch nach einem Schlüssel, Token oder Passwort: Der Mensch tippt sie auf der Karte ein. Sobald er akzeptiert, erhältst du den Status des Servers: Führe ihn, bis es funktioniert, und zeige dann mit einem ersten Versuch, wofür er gut ist.",
     "workflows": "Workflows: knotenbasierte Automatisierungen, die ohne dich laufen (ein Auslöser, dann Skripte, Lesevorgänge, Bedingungen, Agenten, Ausgaben). Wenn du um einen gebeten wirst oder eine wiederkehrende Aufgabe dazu passt, entwirf ihn ganz: `list_workflows` und `read_workflow`, um zu sehen, was existiert, und die IDs von Sensoren und Räumen, `draft_workflow`, um den vollständigen Graphen zu schreiben, dann `propose_workflow` mit der ID des Entwurfs. Nichts läuft, bevor der Mensch auf „Akzeptieren“ klickt: Sage nie, dass er aktiv ist. Regeln: ein einziger Auslöser; ein Knoten liest, was ein früherer Knoten hinterlassen hat, mit `{{ node_id.field }}`; eine Mail, ein Webhook oder ein Kalender geht nur an einen Quarantäne-Knoten, der die genannten Felder extrahiert; sammle mit einem Skript (bash, http, read_file, mcp) und lass einen Agenten-Knoten urteilen; ein Agenten-Knoten mit maySkip darf nichts sagen, und sein Zweig endet still; nach einem if hat jeder Link den Zweig yes oder no. Secrets schreibt man als `{{vault:name}}`. Ein http-Knoten schreibt seinen https://host vollständig aus: Ein `{{ }}`-Wert füllt nur den Pfad oder die Query. Erkläre deine Entscheidungen in Kommentaren und fasse die Schritte einer Phase in Gruppen zusammen; lass Positionen weg, sie werden berechnet. Felder, die jeder Knoten hinterlässt: {{outputs}}; Quarantäne fügt eigene Felder hinzu.",

@@ -151,7 +151,7 @@
     },
     "hints": {
       "active": "Revisa hilos pendientes tras un rato sin actividad y continúa en el hilo.",
-      "discreet": "Se organiza en silencio (memoria, biblioteca, tareas) sin escribir en tus hilos.",
+      "discreet": "Se organiza entre bastidores (memoria, biblioteca, tareas) sin retomar tus hilos solo. A veces te propone el modo activo cuando podría avanzar sin ti.",
       "off": "Sin revisión automática durante la inactividad."
     }
   }

@@ -524,6 +524,11 @@
     "apply": "適用",
     "applying": "適用中…",
     "applied": "アイドル時レビューを「{{mode}}」に変更しました。",
-    "failed": "設定を適用できませんでした。"
+    "failed": "設定を適用できませんでした。",
+    "activate": "有効にする",
+    "decline": "いいえ",
+    "stopOffers": "今後表示しない",
+    "declinedOnce": "提案を却下しました。",
+    "declinedForever": "今後はこの提案をしません。"
   }
 }

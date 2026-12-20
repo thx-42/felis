@@ -93,6 +93,10 @@ export const idleReviewState = sqliteTable(
     lastReviewedAt: at("last_reviewed_at"),
     lastResumedThreadId: text("last_resumed_thread_id"),
     lastResumedAt: at("last_resumed_at"),
+    /** When the review last offered the active mode in a thread. */
+    offeredAt: at("offered_at"),
+    /** A human clicked "Don't offer again". */
+    offersStoppedAt: at("offers_stopped_at"),
   },
   (t) => [index("idle_review_state_workspace").on(t.workspaceId)],
 );

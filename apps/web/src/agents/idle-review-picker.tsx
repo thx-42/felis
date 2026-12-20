@@ -23,7 +23,7 @@ export function IdleReviewPicker({
     <div className="flex flex-col gap-1.5">
       <Select
         label={t("idleReview.label")}
-        placeholder={t("idleReview.modes.active")}
+        placeholder={t("idleReview.modes.discreet")}
         value={value}
         options={options}
         onChange={(id) => onChange(idleReviewModeSchema.parse(id))}

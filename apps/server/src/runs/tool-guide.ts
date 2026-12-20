@@ -135,7 +135,11 @@ function idleReviewAsText(
 ): string {
   const state = translate(
     locale,
-    card.applied ? "runs:guide.card.applied" : "runs:guide.card.pending",
+    card.applied
+      ? "runs:guide.card.applied"
+      : card.declined
+        ? "runs:guide.card.declined"
+        : "runs:guide.card.pending",
   );
   return translate(locale, "runs:guide.card.idleReview", {
     mode: card.mode,

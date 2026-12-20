@@ -524,6 +524,11 @@
     "apply": "Anwenden",
     "applying": "Wird angewendet…",
     "applied": "Inaktivitätsprüfung auf {{mode}} umgestellt.",
-    "failed": "Einstellung konnte nicht angewendet werden."
+    "failed": "Einstellung konnte nicht angewendet werden.",
+    "activate": "Aktivieren",
+    "decline": "Nein",
+    "stopOffers": "Nicht mehr vorschlagen",
+    "declinedOnce": "Vorschlag abgelehnt.",
+    "declinedForever": "Ich schlage das nicht mehr vor."
   }
 }

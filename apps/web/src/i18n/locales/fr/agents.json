@@ -149,7 +149,7 @@
     },
     "hints": {
       "active": "Relit les fils en suspens après un temps calme et continue seul dans le fil concerné.",
-      "discreet": "S’organise en coulisses (mémoire, bibliothèque, tâches) sans poster dans tes fils.",
+      "discreet": "S’organise en coulisses (mémoire, bibliothèque, tâches) sans reprendre tes fils seul. Te propose parfois le mode actif quand il pourrait avancer sans toi.",
       "off": "Aucune revue automatique pendant les temps d’inactivité."
     }
   }

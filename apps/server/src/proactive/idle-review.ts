@@ -6,6 +6,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
 import { hiddenThread } from "./hidden-thread.ts";
+import { offerActiveMode } from "./idle-offer.ts";
 import {
   type AgentEntry,
   activeAgents,
@@ -34,6 +35,8 @@ export type IdleReviewDeps = ToollessDeps & {
     work(threadId: string, agentMemberId: string): Promise<string>;
   };
   notify(workspaceId: string): void;
+  /** Pushes a message the agent wrote to the people of its thread. */
+  onPosted?: ((threadId: string, agentMemberId: string) => void) | undefined;
   held?: () => boolean;
   everyMs?: number;
   threadIdleMs?: number;
@@ -97,6 +100,10 @@ function startAgentReview(
   if (!target) return;
 
   markReviewed(deps.db, entry.workspaceId, entry.memberId, now);
+  if (mode === "discreet") {
+    const offeredIn = offerActiveMode(deps.db, entry, target.threads, now);
+    if (offeredIn) deps.onPosted?.(offeredIn, entry.memberId);
+  }
   reviewingAgents.add(entry.memberId);
   deps.notify(entry.workspaceId);
 

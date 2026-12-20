@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a2b7230c-9448-41cb-8f56-1028efd773ab",
+  "id": "3dc0fac3-8b0c-45c3-b1f5-abe0c054c59f",
   "prevId": "cf338505-ff23-4056-99c0-aaf47789172c",
   "tables": {
     "agent": {
@@ -6715,6 +6715,20 @@
         },
         "last_resumed_at": {
           "name": "last_resumed_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "offered_at": {
+          "name": "offered_at",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "offers_stopped_at": {
+          "name": "offers_stopped_at",
           "type": "integer",
           "primaryKey": false,
           "notNull": false,

@@ -526,6 +526,11 @@
     "apply": "Appliquer",
     "applying": "Application…",
     "applied": "Revue d’inactivité passée en mode {{mode}}.",
-    "failed": "Impossible d’appliquer ce réglage."
+    "failed": "Impossible d’appliquer ce réglage.",
+    "activate": "Activer",
+    "decline": "Non",
+    "stopOffers": "Ne plus proposer",
+    "declinedOnce": "Proposition refusée.",
+    "declinedForever": "Je ne te le proposerai plus."
   }
 }

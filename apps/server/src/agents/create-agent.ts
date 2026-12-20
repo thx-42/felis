@@ -201,7 +201,7 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
       ...(input.effort === "auto" && input.effortMax
         ? { effortMax: input.effortMax }
         : {}),
-      ...(nextIdleReview && nextIdleReview !== "active"
+      ...(nextIdleReview && nextIdleReview !== "discreet"
         ? { idleReview: nextIdleReview }
         : {}),
       name: input.name,

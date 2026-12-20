@@ -4,6 +4,8 @@ CREATE TABLE `idle_review_state` (
 	`last_reviewed_at` integer,
 	`last_resumed_thread_id` text,
 	`last_resumed_at` integer,
+	`offered_at` integer,
+	`offers_stopped_at` integer,
 	FOREIGN KEY (`agent_member_id`) REFERENCES `member`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`workspace_id`) REFERENCES `workspace`(`id`) ON UPDATE no action ON DELETE cascade
 );

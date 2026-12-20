@@ -26,6 +26,10 @@ async function setup() {
   const dm = dmResponseSchema.parse(
     await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
   );
+  // Resuming needs the active mode; discreet is the default.
+  await server.browser.post(`/api/agents/${agentId}/idle-review`, {
+    mode: "active",
+  });
   return {
     ws,
     agentId,

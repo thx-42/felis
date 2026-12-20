@@ -148,7 +148,7 @@
     },
     "hints": {
       "active": "Reviews open threads after quiet time and continues directly in the relevant thread.",
-      "discreet": "Organizes silently (memory, library, tasks) without posting in your threads.",
+      "discreet": "Organizes behind the scenes (memory, library, tasks) without resuming your threads alone. Sometimes offers the active mode when it could move forward without you.",
       "off": "No automatic review while idle."
     }
   }

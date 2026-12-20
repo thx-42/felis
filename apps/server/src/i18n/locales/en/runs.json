@@ -286,7 +286,9 @@
       "resumed": "Resumed work in thread “{{title}}”.",
       "noSessions": "No recent conversations found.",
       "emptyThread": "This thread has no messages.",
-      "threadBusy": "This thread already has an active run."
+      "threadBusy": "This thread already has an active run.",
+      "offer": "I could move this thread forward on my own and come back to you when it’s done, without you having to nudge me: just switch my idle review to active.",
+      "offerOpen": "“{{open}}” is still pending. I could take care of it on my own and come back to you when it’s done, without you having to nudge me: just switch my idle review to active."
     }
   },
   "tools": {
@@ -520,7 +522,8 @@
       "handover": "[You handed your computer over to the human: {{reason}}]",
       "project": "I proposed the project “{{name}}” ({{state}}).",
       "agent": "I propose creating the agent {{name}} (@{{handle}}) ({{state}}).",
-      "idleReview": "Idle-review proposal ({{mode}}): {{state}}."
+      "idleReview": "Idle-review proposal ({{mode}}): {{state}}.",
+      "declined": "declined"
     },
     "proposeMcp": "`propose_mcp_server`: when you need access to a service (mail, repositories, notes, payments…) or are asked to add an MCP server. Prepare everything yourself. Never ask for a key, token or password in the conversation: the human types them on the card. Once they accept, you receive the server’s state: guide them until it works, then show what it is for with a first try.",
     "workflows": "Workflows: node-based automations that run without you (a trigger, then scripts, reads, conditions, agents, outputs). When asked for one, or when a repeated task suits one, design it whole: `list_workflows` and `read_workflow` to see what exists and the ids of sensors and rooms, `draft_workflow` to write the full graph, then `propose_workflow` with the draft's id. Nothing runs before the human clicks \"Accept\": never say it is active. Rules: a single trigger; a node reads what an earlier node left with `{{ node_id.field }}`; a mail, a webhook or a calendar only goes to a quarantine node, which extracts the named fields; collect with a script (bash, http, read_file, mcp) and let an agent node judge; an agent node with maySkip may say nothing, and its branch stops silently; after an if, each link has branch yes or no. Secrets are written `{{vault:name}}`. An http node spells out its https://host in full: a `{{ }}` value only fills the path or the query. Explain your choices in comments and gather the steps of one phase in groups; leave positions out, they are computed. Fields each node leaves: {{outputs}}; quarantine adds its own fields.",

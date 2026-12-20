@@ -2,12 +2,13 @@ import type {
   AgentDetail,
   AgentFile,
   ApplyIdleReview,
+  DeclineIdleReview,
   IdleReviewCard,
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { readCard } from "../chat/card.ts";
 import type { Database } from "../db/database.ts";
-import { agent, member, message } from "../db/schema.ts";
+import { agent, idleReviewState, member, message } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { readAgentFile, writeAgentFile } from "./agent-store.ts";
 import { loadAgentToChange } from "./create-agent.ts";
@@ -45,7 +46,7 @@ function proposalOf(
     )
     .get();
   const card = row ? readCard(row.card) : null;
-  if (card?.kind !== "idle_review" || card.applied) {
+  if (card?.kind !== "idle_review" || card.applied || card.declined) {
     throw new AppError("NOT_FOUND", "agents:errors.profileProposalGone");
   }
   return card;
@@ -68,7 +69,7 @@ async function change(
   const file: AgentFile = {
     header: {
       ...header,
-      ...(input.mode !== "active" ? { idleReview: input.mode } : {}),
+      ...(input.mode !== "discreet" ? { idleReview: input.mode } : {}),
     },
     body: current.body,
   };
@@ -97,4 +98,39 @@ export function applyIdleReview(
     if (changing.get(agentId) === settled) changing.delete(agentId);
   });
   return done;
+}
+
+/**
+ * A human's "No" on a proposal card. Only "Don't offer again" stops the
+ * idle review from offering the active mode later (D-294).
+ */
+export function declineIdleReview(
+  db: Database,
+  userId: string,
+  agentId: string,
+  input: DeclineIdleReview,
+): { workspaceId: string } {
+  const row = loadAgentToChange(db, userId, agentId);
+  const proposal = proposalOf(db, row.id, input.messageId);
+  const forever = input.forever === true;
+  db.transaction((tx) => {
+    tx.update(message)
+      .set({ card: { ...proposal, declined: forever ? "forever" : "once" } })
+      .where(eq(message.id, input.messageId))
+      .run();
+    if (!forever) return;
+    const now = new Date();
+    tx.insert(idleReviewState)
+      .values({
+        agentMemberId: memberIdOf(tx, row.id),
+        workspaceId: row.workspaceId,
+        offersStoppedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: idleReviewState.agentMemberId,
+        set: { offersStoppedAt: now },
+      })
+      .run();
+  });
+  return { workspaceId: row.workspaceId };
 }

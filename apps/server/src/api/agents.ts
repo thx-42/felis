@@ -1,7 +1,6 @@
 import {
   type AgentDetail,
   type AgentSummary,
-  applyIdleReviewSchema,
   createAgentSchema,
   type Sidebar,
   type SidebarRoom,
@@ -10,7 +9,6 @@ import {
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { readAgentFile } from "../agents/agent-store.ts";
-import { applyIdleReview } from "../agents/apply-idle-review.ts";
 import {
   createAgent,
   loadAgentForUser,
@@ -32,6 +30,7 @@ import { toAvatarUrl } from "../profile/avatar.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
+import { idleReviewRoutes } from "./idle-review.ts";
 import { personalAgentRoutes } from "./personal-agents.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
@@ -226,6 +225,7 @@ export async function agentDetail(
 export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
   return new Hono<SessionEnv>()
     .route("/", personalAgentRoutes(db))
+    .route("/", idleReviewRoutes(db, runs))
     .get("/agents", async (context) =>
       context.json({
         agents: await listAgents(db, context.var.userId),
@@ -245,20 +245,6 @@ export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
           context.req.valid("json"),
         ),
       ),
-    )
-    .post(
-      "/agents/:id/idle-review",
-      jsonBody(applyIdleReviewSchema),
-      async (context) => {
-        const detail = await applyIdleReview(
-          db,
-          context.var.userId,
-          context.req.param("id"),
-          context.req.valid("json"),
-        );
-        runs.signals.notify(detail.workspaceId);
-        return context.json(detail);
-      },
     )
     .delete("/agents/:id", async (context) => {
       await removeAgent(

@@ -527,6 +527,11 @@
     "apply": "Aplicar",
     "applying": "Aplicando…",
     "applied": "Revisión por inactividad cambiada a {{mode}}.",
-    "failed": "No se pudo aplicar este ajuste."
+    "failed": "No se pudo aplicar este ajuste.",
+    "activate": "Activar",
+    "decline": "No",
+    "stopOffers": "No volver a proponer",
+    "declinedOnce": "Propuesta rechazada.",
+    "declinedForever": "No te lo volveré a proponer."
   }
 }

@@ -41,7 +41,7 @@ export type FailureEntry = {
   retryAfterMs: number;
 };
 
-/** Reads the agent's configured idleReview mode; defaults to "active". */
+/** Reads the agent's configured idleReview mode; defaults to "discreet". */
 export function agentIdleReviewMode(
   db: IdleSummaryDeps["db"],
   agentMemberId: string,
@@ -56,7 +56,7 @@ export function agentIdleReviewMode(
   if (!row) return "off";
   try {
     const { header } = parseAgentFile(readFileSync(row.filePath, "utf8"));
-    return header.idleReview ?? "active";
+    return header.idleReview ?? "discreet";
   } catch (err) {
     logger?.warn(
       { err, agentMemberId },

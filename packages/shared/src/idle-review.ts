@@ -27,6 +27,10 @@ export const idleReviewCardSchema = z.object({
   mode: idleReviewModeSchema,
   reason: z.string().max(240).optional(),
   applied: z.boolean(),
+  /** Offered by the idle review itself, not asked for by the human. */
+  offer: z.boolean().optional(),
+  /** "No" for now, or never offer it again. */
+  declined: z.enum(["once", "forever"]).optional(),
 });
 
 /** Payload sent by a human clicking Apply on an idle-review proposal card. */
@@ -35,8 +39,15 @@ export const applyIdleReviewSchema = z.strictObject({
   messageId: z.string().min(1).optional(),
 });
 
+/** A human saying no to an idle-review proposal card. */
+export const declineIdleReviewSchema = z.strictObject({
+  messageId: z.string().min(1),
+  forever: z.boolean().optional(),
+});
+
 export type IdleReviewMode = z.infer<typeof idleReviewModeSchema>;
 export type IdleDigest = z.infer<typeof idleDigestSchema>;
 export type IdleSummary = z.infer<typeof idleSummarySchema>;
 export type IdleReviewCard = z.infer<typeof idleReviewCardSchema>;
 export type ApplyIdleReview = z.infer<typeof applyIdleReviewSchema>;
+export type DeclineIdleReview = z.infer<typeof declineIdleReviewSchema>;

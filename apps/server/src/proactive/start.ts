@@ -54,6 +54,7 @@ export function startProactive(deps: ProactiveStartDeps) {
     logger,
     runs,
     notify: runs.signals.notify,
+    onPosted: deps.onPosted,
     held: deps.held,
   });
   idleReviewer.start();

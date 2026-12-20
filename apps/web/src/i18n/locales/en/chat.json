@@ -524,6 +524,11 @@
     "apply": "Apply",
     "applying": "Applying…",
     "applied": "Idle review switched to {{mode}}.",
-    "failed": "Could not apply this setting."
+    "failed": "Could not apply this setting.",
+    "activate": "Turn on",
+    "decline": "No",
+    "stopOffers": "Don’t offer again",
+    "declinedOnce": "Proposal declined.",
+    "declinedForever": "I won’t offer this again."
   }
 }
