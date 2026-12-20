@@ -173,7 +173,26 @@
       "backlinks": "Notizen, die hierher verlinken: {{back}}",
       "written": "Notiz geschrieben: {{path}}",
       "deleted": "Notiz in den Papierkorb verschoben: {{path}}",
-      "privateHere": "Die Bibliothek gehört zu einem Workspace: Aus deiner privaten Unterhaltung ist sie nicht erreichbar."
+      "privateHere": "Die Bibliothek gehört zu einem Workspace: Aus deiner privaten Unterhaltung ist sie nicht erreichbar.",
+      "where": {
+        "name": "Name",
+        "data": "Daten",
+        "notes": "Notiz",
+        "text": "Text"
+      },
+      "document": {
+        "heading": "Datei: {{path}}",
+        "pending": "Die Datei wurde noch nicht gelesen.",
+        "failed": "Die Datei konnte nicht gelesen werden.",
+        "summary": "Zusammenfassung: {{summary}}",
+        "data": "Festgehaltene Angaben:\n{{data}}",
+        "dataItem": "- {{key}}: {{value}} ({{where}})",
+        "notes": "Notizen:\n{{notes}}",
+        "noteItem": "- {{by}} ({{at}}): {{body}}",
+        "text": "Text, Block {{page}} von {{total}}:\n{{text}}",
+        "noText": "Für diese Datei wurde kein Text gelesen.",
+        "noted": "Notiz zur Datei hinzugefügt: {{path}}"
+      }
     },
     "board": {
       "invalid": "Aufruf abgelehnt. Korrigiere es, dann rufe das Tool erneut auf:\n{{issues}}",
@@ -409,7 +428,7 @@
     "memoryDays": "Für temporary: in wie vielen Tagen sie abläuft.",
     "memoryPinned": "Diese Erinnerung immer laden.",
     "memoryPlatformOnly": "Wahr, wenn diese Regel oder Vorliebe nur auf der aktuellen Plattform gilt (z. B. Formatierung auf Discord oder Telegram). Falsch oder weglassen für allgemeine Fakten.",
-    "searchLibrary": "Durchsucht die Bibliothek, das zweite Gehirn des Workspace (verknüpfte Markdown-Notizen). Leere Abfrage: listet jede Notiz auf.",
+    "searchLibrary": "Durchsucht die Bibliothek, das zweite Gehirn des Workspace (verknüpfte Markdown-Notizen und hinzugefügte Dateien). Leere Abfrage: listet jede Notiz und jede Datei auf.",
     "libraryQuery": "Wörter zum Suchen; leer, um alles aufzulisten.",
     "readNote": "Liest eine Notiz und ihre Backlinks.",
     "writeNote": "Schreibt eine Notiz in die Bibliothek: langes, strukturiertes Wissen (Tabellen, Dateien, Journal). Verknüpfe Notizen mit [[Titel]]. Der Aufruf erscheint in der Unterhaltung.",
@@ -479,7 +498,12 @@
     "proposeIdleReviewMode": "Zielmodus: active, discreet oder off.",
     "listRecentSessions": "Listet deine letzten Gespräche mit Zusammenfassung und offenen Punkten auf.",
     "readThread": "Liest die letzten Nachrichten eines zugänglichen Threads.",
-    "resumeThread": "Setzt einen offenen Thread direkt fort, um selbstständig weiterzuarbeiten (nur im aktiven Modus)."
+    "resumeThread": "Setzt einen offenen Thread direkt fort, um selbstständig weiterzuarbeiten (nur im aktiven Modus).",
+    "readDocument": "Liest eine Datei der Bibliothek: ihre Zusammenfassung, festgehaltene Angaben, Notizen und ihren Text in Blöcken von 8.000 Zeichen.",
+    "documentPath": "Pfad einer Datei der Bibliothek, zum Beispiel „documents/rechnung.pdf“, wie von search_library geliefert.",
+    "documentPage": "Textblock zum Lesen, beginnt bei 1 (8.000 Zeichen pro Block).",
+    "documentNote": "Fügt einer Datei der Bibliothek eine signierte Notiz hinzu. Notiere jeden gelernten Fakt, der zur Datei gehört, mit seiner Quelle, damit du die Datei wiederfindest und nichts vergisst. Der Aufruf erscheint in der Unterhaltung.",
+    "documentNoteBody": "Die Notiz, die der Datei hinzugefügt wird, in wenigen Sätzen."
   },
   "guide": {
     "cards": "Deine Anzeige-Werkzeuge. Eine Nachricht enthält nur eine Karte (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` oder `propose_workspace`): zeige nur eine pro Turn. `ask_choices`: stelle eine Frage mit Antworten zum Ankreuzen; eine einzige Frage pro Aufruf, geschrieben in `question`, ohne sie in deinem Text zu wiederholen.",

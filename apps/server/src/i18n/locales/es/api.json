@@ -90,7 +90,9 @@
     "claimTooManyTries": "Demasiados intentos. Espera diez minutos y pide un código nuevo escribiendo «mi cuenta» al agente.",
     "claimExpired": "Este código ha caducado. Escribe de nuevo «mi cuenta» al agente para recibir otro.",
     "claimUnknown": "Este código no corresponde a nadie. Revisa los seis dígitos o pide uno nuevo escribiendo «mi cuenta» al agente.",
-    "claimAlreadyMember": "Tu cuenta ya forma parte de este workspace, así que no puede convertirse también en esta persona. Pide a un admin que retire a uno de los dos."
+    "claimAlreadyMember": "Tu cuenta ya forma parte de este workspace, así que no puede convertirse también en esta persona. Pide a un admin que retire a uno de los dos.",
+    "documentPath": "Ruta de archivo no válida. Ejemplo: «documents/factura.pdf».",
+    "documentMissingFile": "Elige un archivo para añadir."
   },
   "board": {
     "defaultName": "General",

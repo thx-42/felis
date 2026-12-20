@@ -90,7 +90,9 @@
     "claimTooManyTries": "Too many tries. Wait ten minutes, then ask for a new code by writing “my account” to the agent.",
     "claimExpired": "This code has expired. Write “my account” to the agent again to get another one.",
     "claimUnknown": "This code matches no one. Check the six digits or ask for a new one by writing “my account” to the agent.",
-    "claimAlreadyMember": "Your account is already in this workspace, so it can’t also become this person. Ask an admin to remove one of the two."
+    "claimAlreadyMember": "Your account is already in this workspace, so it can’t also become this person. Ask an admin to remove one of the two.",
+    "documentPath": "Invalid file path. Example: “documents/invoice.pdf”.",
+    "documentMissingFile": "Choose a file to add."
   },
   "board": {
     "defaultName": "General",

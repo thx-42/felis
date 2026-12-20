@@ -173,7 +173,26 @@
       "backlinks": "Notes linking here: {{back}}",
       "written": "Note written: {{path}}",
       "deleted": "Note moved to the trash: {{path}}",
-      "privateHere": "The library belongs to a workspace: it cannot be reached from your private conversation."
+      "privateHere": "The library belongs to a workspace: it cannot be reached from your private conversation.",
+      "where": {
+        "name": "name",
+        "data": "data",
+        "notes": "note",
+        "text": "text"
+      },
+      "document": {
+        "heading": "File: {{path}}",
+        "pending": "The file has not been read yet.",
+        "failed": "The file could not be read.",
+        "summary": "Summary: {{summary}}",
+        "data": "Noted facts:\n{{data}}",
+        "dataItem": "- {{key}}: {{value}} ({{where}})",
+        "notes": "Notes:\n{{notes}}",
+        "noteItem": "- {{by}} ({{at}}): {{body}}",
+        "text": "Text, block {{page}} of {{total}}:\n{{text}}",
+        "noText": "No text read for this file.",
+        "noted": "Note added to the file: {{path}}"
+      }
     },
     "board": {
       "invalid": "Call refused. Fix it, then call the tool again:\n{{issues}}",
@@ -409,7 +428,7 @@
     "memoryDays": "For temporary: in how many days it expires.",
     "memoryPinned": "Always load this memory.",
     "memoryPlatformOnly": "True when this rule or preference only applies on the current platform (e.g. formatting on Discord or Telegram). False or omit for general facts.",
-    "searchLibrary": "Searches the library, the workspace's second brain (linked Markdown notes). Empty query: lists every note.",
+    "searchLibrary": "Searches the library, the workspace's second brain (linked Markdown notes and added files). Empty query: lists every note and every file.",
     "libraryQuery": "Words to search; empty to list everything.",
     "readNote": "Reads a note and its backlinks.",
     "writeNote": "Writes a note in the library: long, structured knowledge (sheets, files, journal). Link notes with [[Title]]. The call shows in the conversation.",
@@ -479,7 +498,12 @@
     "proposeIdleReviewMode": "Target mode: active (continues directly in the thread), discreet (organizes silently) or off (disabled).",
     "listRecentSessions": "Lists your recent conversations with their summary and remaining open items.",
     "readThread": "Reads the recent messages of a conversation thread you can access.",
-    "resumeThread": "Resumes a pending thread directly to continue a task autonomously (active mode only)."
+    "resumeThread": "Resumes a pending thread directly to continue a task autonomously (active mode only).",
+    "readDocument": "Reads a library file: its summary, noted facts, notes and text, in blocks of 8,000 characters.",
+    "documentPath": "Path of a library file, for example “documents/invoice.pdf”, given by search_library.",
+    "documentPage": "Text block to read, starting at 1 (8,000 characters per block).",
+    "documentNote": "Adds a signed note to a library file. Note every fact you learn that relates to the file, with its source, so you can find it again and not forget it. The call shows in the conversation.",
+    "documentNoteBody": "The note to add to the file, in a few sentences."
   },
   "guide": {
     "cards": "Your display tools. A message carries only one card (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` or `propose_workspace`): show only one per turn. `ask_choices`: ask a question with answers to tick; a single question per call, written in `question` without repeating it in your text.",

@@ -6,6 +6,7 @@ import type { Auth } from "../auth/auth.ts";
 import type { Computers } from "../computers/service.ts";
 import type { Database } from "../db/database.ts";
 import type { LiveHub } from "../devtools/live.ts";
+import { startDocumentReading } from "../documents/reading-agent.ts";
 import type { GatewayService } from "../gateway/types.ts";
 import type { InstanceReset } from "../instance/reset.ts";
 import type { DevicePairing } from "../machines/device-pairing.ts";
@@ -52,6 +53,7 @@ import { hierarchyRoutes } from "./hierarchy.ts";
 import { identityRoutes } from "./identity.ts";
 import { instanceResetRoutes } from "./instance-reset.ts";
 import { libraryRoutes } from "./library.ts";
+import { libraryDocumentRoutes } from "./library-documents.ts";
 import { limitRoutes } from "./limits.ts";
 import { machinePairingRoutes } from "./machine-pairing-routes.ts";
 import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
@@ -206,6 +208,21 @@ function usagePricing(
   );
 }
 
+/** Notes and files of each library, and the background reader of new files. */
+function libraryRoutesOf(deps: ApiDeps & { logger?: Logger | undefined }) {
+  startDocumentReading({
+    db: deps.db,
+    dataDir: deps.dataDir,
+    vault: deps.vault,
+    modelFactory: deps.modelFactory,
+    codex: deps.codex,
+    logger: deps.logger,
+  });
+  return new Hono<SessionEnv>()
+    .route("/", libraryRoutes(deps.db, deps.dataDir))
+    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir));
+}
+
 /** Everything under /api that needs a signed-in user. */
 export function apiRoutes(
   deps: ApiDeps & { unlocks: Unlocks; logger?: Logger },
@@ -254,7 +271,7 @@ export function apiRoutes(
     .route("/", panelRoutes(deps))
     .route("/", eventRoutes(db))
     .route("/", memoryRoutes(db))
-    .route("/", libraryRoutes(db, dataDir))
+    .route("/", libraryRoutesOf(deps))
     .route("/", artifactRoutes(db, deps.artifactKey, dataDir, runs))
     .route("/", artifactCommentRoutes(db, runs))
     .route("/", artifactProblemRoutes(db, runs))

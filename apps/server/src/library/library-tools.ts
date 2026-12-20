@@ -11,6 +11,12 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { refusalText } from "../permissions/requester.ts";
 import { planningIn } from "../runs/plan.ts";
+import { listDocuments, searchDocuments } from "./document-store.ts";
+import {
+  documentToolNames,
+  documentToolSpecs,
+  runDocumentTool,
+} from "./document-tools.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
 import { type LibraryTarget, readNoteBody } from "./note-file.ts";
@@ -21,6 +27,7 @@ export const libraryToolNames = [
   "read_note",
   "write_note",
   "delete_note",
+  ...documentToolNames,
 ];
 
 const librarySpecs = perLocale((locale: Locale) => {
@@ -56,7 +63,7 @@ const librarySpecs = perLocale((locale: Locale) => {
 });
 
 export function libraryToolSpecs(locale: Locale) {
-  return librarySpecs[locale];
+  return { ...librarySpecs[locale], ...documentToolSpecs(locale) };
 }
 
 type Where = ActivityWhere & {
@@ -92,6 +99,8 @@ const actions: Record<string, LibraryAction> = {
   read_note: "library.read",
   write_note: "library.write",
   delete_note: "library.delete",
+  document_read: "library.read",
+  document_note: "library.write",
 };
 
 function handleOf(db: Database, memberId: string): string {
@@ -105,18 +114,40 @@ function handleOf(db: Database, memberId: string): string {
   );
 }
 
-/** No query lists the notes; a query finds them by their words. */
+/** No query lists the notes and files; a query finds them by their words. */
 async function search(where: Ready, raw: unknown): Promise<Answer> {
   const { query } =
     librarySpecs[where.locale].search_library.inputSchema.parse(raw);
-  const found =
-    query.trim() === ""
-      ? (await listNotes(where.dataDir, where.target)).map(
-          (note) => `- ${note.path}`,
-        )
-      : (await searchNotes(where.db, where.dataDir, where.target, query)).map(
-          (hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`,
-        );
+  const found: string[] = [];
+  if (query.trim() === "") {
+    const notes = await listNotes(where.dataDir, where.target);
+    const docs = await listDocuments(
+      { db: where.db, dataDir: where.dataDir },
+      where.target,
+    );
+    found.push(
+      ...notes.map((note) => `- ${note.path}`),
+      ...docs.map((doc) => `- ${doc.path}`),
+    );
+  } else {
+    const notes = await searchNotes(
+      where.db,
+      where.dataDir,
+      where.target,
+      query,
+    );
+    found.push(
+      ...notes.map(
+        (hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`,
+      ),
+    );
+    for (const doc of searchDocuments(where.db, where.target, query)) {
+      const whereKey = `runs:model.library.where.${doc.hit?.where ?? "name"}`;
+      const label = translate(where.locale, whereKey as TextKey);
+      const snippet = (doc.hit?.snippet ?? "").replace(/\s+/g, " ");
+      found.push(`- ${doc.path} (${label}) : ${snippet}`);
+    }
+  }
   return ok(
     found.length > 0
       ? found.slice(0, 200).join("\n")
@@ -215,6 +246,11 @@ export async function libraryTool(
   const locale = workspaceLocale(where.db, where.workspaceId);
   const action = actions[name];
   const handler = handlers[name];
+  const isDocument = (documentToolNames as readonly string[]).includes(name);
+  const run: ((ready: Ready, value: unknown) => Promise<Answer>) | undefined =
+    isDocument
+      ? (ready, value) => runDocumentTool(ready, name, value)
+      : handler;
   const verdict =
     action &&
     authorize({
@@ -223,7 +259,7 @@ export async function libraryTool(
       action,
       planning: planningIn(where.db, where.threadId),
     });
-  if (verdict !== "allow" || !handler || !where.dataDir) {
+  if (verdict !== "allow" || !run || !where.dataDir) {
     return {
       text: refusalText(locale, { action: action ?? "library.read" }),
       failed: true,
@@ -231,7 +267,7 @@ export async function libraryTool(
   }
   const target = libraryTargetOf(where);
   try {
-    return await handler(
+    return await run(
       { ...where, dataDir: where.dataDir, locale, target },
       input,
     );
