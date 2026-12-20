@@ -1,0 +1,110 @@
+import type { DocumentData, DocumentParty } from "@felis/shared";
+import { and, eq } from "drizzle-orm";
+import type { Database } from "../db/database.ts";
+import { newId } from "../db/id.ts";
+import { card, cardAlias, cardFact } from "../db/schema.ts";
+import { isPeopleAdmin } from "./card-access.ts";
+import type { CardActor } from "./card-log.ts";
+import type { CardRow } from "./card-rows.ts";
+import { ensureDefaultCircle } from "./card-store.ts";
+
+export type CardMatch = { id: string; name: string };
+
+export function factMissing(
+  db: Database,
+  cardId: string,
+  key: string,
+  value: string,
+): boolean {
+  return (
+    db
+      .select({ id: cardFact.id })
+      .from(cardFact)
+      .where(
+        and(
+          eq(cardFact.cardId, cardId),
+          eq(cardFact.key, key),
+          eq(cardFact.value, value),
+        ),
+      )
+      .get() === undefined
+  );
+}
+
+export function addPartyFacts(
+  db: Database,
+  cardId: string,
+  data: readonly DocumentData[],
+  source: { name: string; path: string; at: Date },
+): void {
+  for (const item of data) {
+    if (!factMissing(db, cardId, item.key, item.value)) continue;
+    db.insert(cardFact)
+      .values({
+        id: newId(),
+        cardId,
+        key: item.key,
+        value: item.value,
+        source: source.name,
+        sourceDocPath: source.path,
+        confidence: 80,
+        addedByMemberId: null,
+        addedAt: source.at,
+        confirmed: false,
+      })
+      .run();
+  }
+}
+
+export function addCardAlias(
+  db: Database,
+  cardId: string,
+  name: string,
+  confirmed: boolean,
+): void {
+  const insert = db.insert(cardAlias).values({ cardId, name, confirmed });
+  if (confirmed) {
+    insert
+      .onConflictDoUpdate({
+        target: [cardAlias.cardId, cardAlias.name],
+        set: { confirmed: true },
+      })
+      .run();
+    return;
+  }
+  insert.onConflictDoNothing().run();
+}
+
+export function createPartyCard(
+  db: Database,
+  actor: CardActor,
+  party: Pick<DocumentParty, "kind">,
+  input: {
+    name: string;
+    owner: string | null;
+    originDocPath: string;
+    readerMemberId: string;
+    at: Date;
+  },
+): CardRow {
+  const circle = ensureDefaultCircle(actor);
+  const ownerMemberId =
+    input.owner !== null && !isPeopleAdmin(db, actor.workspaceId, input.owner)
+      ? input.owner
+      : null;
+  const row: CardRow = {
+    id: newId(),
+    workspaceId: actor.workspaceId,
+    kind: party.kind,
+    memberId: null,
+    circleId: circle.id,
+    name: input.name,
+    status: "provisional",
+    ownerMemberId,
+    originDocPath: input.originDocPath,
+    createdByMemberId: input.readerMemberId,
+    createdAt: input.at,
+  };
+  db.insert(card).values(row).run();
+  return row;
+}

@@ -4600,3 +4600,8 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   loin avant de garder 50 résultats ; corriger les personnes d'un document laisse les liens qu'on
   ne voit pas ; un fichier se range quand le message qui l'envoie part, pas quand on le choisit
   dans le brouillon, et une seule fois.
+
+## D-302 — Qui est qui (2026-12-21, tranche 32, PR 7)
+
+- **Dépendance** : `fastest-levenshtein` (MIT, très utilisée, typée) pour la distance d'édition
+  dans le rapprochement des noms (`people/name-match.ts`), sans appel à un modèle.

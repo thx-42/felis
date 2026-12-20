@@ -123,6 +123,17 @@
   },
   "people": {
     "defaultCircle": "Others",
-    "factQuestion": "Should this fact about {{name}} be kept? {{key}}: {{value}} (source: {{source}}, confidence {{confidence}}%)"
+    "factQuestion": "Should this fact about {{name}} be kept? {{key}}: {{value}} (source: {{source}}, confidence {{confidence}}%)",
+    "matchQuestion": "“{{name}}”, is that {{card}}? ({{reasons}})",
+    "reasons": {
+      "sameName": "same name",
+      "wordOrder": "same name, different word order",
+      "initial": "initial",
+      "oneLetter": "one letter apart",
+      "sameEmail": "same email",
+      "samePhone": "same phone",
+      "sameSiren": "same SIREN",
+      "sameAddress": "same address"
+    }
   }
 }

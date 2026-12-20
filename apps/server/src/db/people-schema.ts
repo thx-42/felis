@@ -121,8 +121,8 @@ export const personQuestion = sqliteTable(
     id: text("id").primaryKey(),
     workspaceId: workspaceRef(),
     cardId: text("card_id").references(() => card.id, { onDelete: "cascade" }),
-    kind: text("kind", { enum: ["fact"] }).notNull(),
-    /** What the answer applies: for "fact", the fact to write. */
+    kind: text("kind", { enum: ["fact", "match"] }).notNull(),
+    /** What the answer applies: for "fact", the fact to write; for "match", the party to link. */
     payload: text("payload", { mode: "json" }).notNull(),
     question: text("question").notNull(),
     recipientIds: text("recipient_ids", { mode: "json" })

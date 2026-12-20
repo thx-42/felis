@@ -123,6 +123,17 @@
   },
   "people": {
     "defaultCircle": "其他",
-    "factQuestion": "要记下关于{{name}}的这条信息吗？{{key}}：{{value}}（来源：{{source}}，可信度 {{confidence}} %）"
+    "factQuestion": "要记下关于{{name}}的这条信息吗？{{key}}：{{value}}（来源：{{source}}，可信度 {{confidence}} %）",
+    "matchQuestion": "“{{name}}”是{{card}}吗？（{{reasons}}）",
+    "reasons": {
+      "sameName": "同名",
+      "wordOrder": "同名，词序不同",
+      "initial": "首字母",
+      "oneLetter": "仅一字之差",
+      "sameEmail": "同一邮箱",
+      "samePhone": "同一电话",
+      "sameSiren": "同一 SIREN",
+      "sameAddress": "同一地址"
+    }
   }
 }

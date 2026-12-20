@@ -27,6 +27,7 @@ afterEach(() => {
 const question: PersonQuestion = {
   id: "q1",
   cardId: "card-lea",
+  kind: "fact",
   question:
     "Faut-il retenir ce fait sur Léa ? Anniversaire : 12 mai (source : saisie, confiance 70 %)",
   answer: null,
@@ -43,7 +44,11 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
-function stubFetch(calls: Call[], conflict: boolean): void {
+function stubFetch(
+  calls: Call[],
+  conflict: boolean,
+  shown: PersonQuestion = question,
+): void {
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: string, init?: RequestInit) => {
@@ -57,7 +62,7 @@ function stubFetch(calls: Call[], conflict: boolean): void {
       }
       if (path === "/api/panel/activity") return json([]);
       if (path === "/api/workspaces/w1/people-cards/questions") {
-        return json([question]);
+        return json([shown]);
       }
       if (path.endsWith("/questions/q1/answer")) {
         if (conflict) {
@@ -70,7 +75,7 @@ function stubFetch(calls: Call[], conflict: boolean): void {
           );
         }
         return json({
-          ...question,
+          ...shown,
           answer: (body as { answer: "yes" | "no" }).answer,
           answeredByMemberId: "m1",
         });
@@ -80,8 +85,12 @@ function stubFetch(calls: Call[], conflict: boolean): void {
   );
 }
 
-async function show(calls: Call[], conflict = false): Promise<HTMLElement> {
-  stubFetch(calls, conflict);
+async function show(
+  calls: Call[],
+  conflict = false,
+  shown: PersonQuestion = question,
+): Promise<HTMLElement> {
+  stubFetch(calls, conflict, shown);
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
@@ -139,6 +148,20 @@ test("a question card in Today sends yes to the answer route", async () => {
   );
   expect(answer?.method).toBe("POST");
   expect(answer?.body).toEqual({ answer: "yes" });
+});
+
+test("a match question shows its own title", async () => {
+  const calls: Call[] = [];
+  const matchQuestion: PersonQuestion = {
+    ...question,
+    kind: "match",
+    question: "« Theo BADOU », c'est Teo Babou ? (une lettre de différence)",
+  };
+  const root = await show(calls, false, matchQuestion);
+  await waitFor(
+    () => root.textContent?.includes("C'est la même personne ?") ?? false,
+  );
+  expect(root.textContent).not.toContain("Je note ça ?");
 });
 
 test("a 409 answer says it was already answered", async () => {

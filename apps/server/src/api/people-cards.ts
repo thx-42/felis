@@ -148,11 +148,11 @@ const getQuestionsRoute: Handler = (context, db, masker, dataDir) => {
   return context.json(z.array(personQuestionSchema).parse(questions));
 };
 
-const answerQuestionRoute: Handler = (context, db, masker, dataDir) => {
+const answerQuestionRoute: Handler = async (context, db, masker, dataDir) => {
   const { actor } = sessionOf(db, masker, context, dataDir);
   const { answer } =
     bodyOf<z.infer<typeof answerPersonQuestionSchema>>(context);
-  const question = answerQuestion(actor, param(context, "qid"), answer);
+  const question = await answerQuestion(actor, param(context, "qid"), answer);
   return context.json(personQuestionSchema.parse(question));
 };
 

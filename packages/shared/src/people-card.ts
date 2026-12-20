@@ -122,6 +122,7 @@ export const circleInputSchema = z.strictObject({ name: nameSchema });
 export const personQuestionSchema = z.object({
   id: z.string(),
   cardId: z.string().nullable(),
+  kind: z.enum(["fact", "match"]),
   question: z.string(),
   answer: z.enum(["yes", "no"]).nullable(),
   answeredByMemberId: z.string().nullable(),

@@ -123,6 +123,17 @@
   },
   "people": {
     "defaultCircle": "その他",
-    "factQuestion": "{{name}}についてこの事実を記録しますか？ {{key}}：{{value}}（出典：{{source}}、信頼度 {{confidence}} %）"
+    "factQuestion": "{{name}}についてこの事実を記録しますか？ {{key}}：{{value}}（出典：{{source}}、信頼度 {{confidence}} %）",
+    "matchQuestion": "「{{name}}」は {{card}} ですか？（{{reasons}}）",
+    "reasons": {
+      "sameName": "同じ名前",
+      "wordOrder": "同じ名前（語順が違う）",
+      "initial": "イニシャル",
+      "oneLetter": "1文字違い",
+      "sameEmail": "同じメール",
+      "samePhone": "同じ電話",
+      "sameSiren": "同じ SIREN",
+      "sameAddress": "同じ住所"
+    }
   }
 }

@@ -123,6 +123,17 @@
   },
   "people": {
     "defaultCircle": "Autres",
-    "factQuestion": "Faut-il retenir ce fait sur {{name}} ? {{key}} : {{value}} (source : {{source}}, confiance {{confidence}} %)"
+    "factQuestion": "Faut-il retenir ce fait sur {{name}} ? {{key}} : {{value}} (source : {{source}}, confiance {{confidence}} %)",
+    "matchQuestion": "« {{name}} », c'est {{card}} ? ({{reasons}})",
+    "reasons": {
+      "sameName": "même nom",
+      "wordOrder": "même nom, ordre des mots différent",
+      "initial": "initiale",
+      "oneLetter": "une lettre de différence",
+      "sameEmail": "même e-mail",
+      "samePhone": "même téléphone",
+      "sameSiren": "même SIREN",
+      "sameAddress": "même adresse"
+    }
   }
 }

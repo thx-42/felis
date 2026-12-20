@@ -102,6 +102,7 @@
     "title": "Je note ça ?",
     "yes": "Oui",
     "no": "Non",
-    "alreadyAnswered": "Déjà répondu"
+    "alreadyAnswered": "Déjà répondu",
+    "matchTitle": "C'est la même personne ?"
   }
 }

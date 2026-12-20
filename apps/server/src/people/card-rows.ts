@@ -84,6 +84,7 @@ export function toQuestion(row: QuestionRow): PersonQuestion {
   return personQuestionSchema.parse({
     id: row.id,
     cardId: row.cardId,
+    kind: row.kind,
     question: row.question,
     answer: row.answer,
     answeredByMemberId: row.answeredByMemberId,
