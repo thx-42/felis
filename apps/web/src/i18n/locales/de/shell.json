@@ -81,7 +81,8 @@
       "idle": "Abwesend",
       "dnd": "Bitte nicht stören (schaltet Benachrichtigungen stumm)",
       "invisible": "Unsichtbar"
-    }
+    },
+    "reviewing": "Prüft"
   },
   "side": {
     "label": "Seitenleiste",

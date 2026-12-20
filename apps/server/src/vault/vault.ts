@@ -112,7 +112,7 @@ export function createVault({
       for (const secret of secrets(value)) registry.add(secret);
       return value;
     },
-    /** Hides every secret value already seen, for what is shown back (D-294). */
+    /** Hides every secret value already seen, for what is shown back (D-295). */
     mask(text: string): string {
       return registry.mask(text);
     },

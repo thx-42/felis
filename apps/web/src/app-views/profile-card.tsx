@@ -51,6 +51,7 @@ const dotClass: Record<MemberStatus, string> = {
   working: "busy",
   computing: "busy",
   waiting: "warn",
+  reviewing: "busy",
 };
 
 type ContentProps = {

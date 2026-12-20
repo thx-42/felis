@@ -99,6 +99,7 @@ export type ApiDeps = {
   runs: RunService;
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
+  reviewing?: (() => ReadonlySet<string>) | undefined;
   /** The links of the machines, for a project's power and the Mac bridge. */
   links?:
     | (Pick<MachineLinks, "of"> & Partial<Pick<MachineLinks, "machineOfToken">>)
@@ -162,7 +163,7 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", boardRoutes(deps.db, deps.runs))
     .route("/", goalRoutes(deps));
 
-/** Where each agent stands, its teams, everyone's roles and what agents did (D-131, D-244, D-294). */
+/** Where each agent stands, its teams, everyone's roles and what agents did (D-131, D-244, D-295). */
 const peopleRoutes = ({ db, runs, vault }: ApiDeps) =>
   new Hono<SessionEnv>()
     .route("/", hierarchyRoutes(db))
@@ -182,6 +183,14 @@ function mountOptional(
   if (gateway) routes.route("/", gatewayRoutes(gateway));
   return routes;
 }
+
+const presenceOf = (deps: ApiDeps) =>
+  presenceRoutes(
+    deps.db,
+    createPresence(deps.db),
+    deps.computers,
+    deps.reviewing,
+  );
 
 function usagePricing(
   deps: Pick<ApiDeps, "pricing" | "dataDir"> & { logger?: Logger | undefined },
@@ -207,7 +216,7 @@ export function apiRoutes(
     .route("/", workspaceCardRoutes({ db }))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
-    .route("/", presenceRoutes(db, createPresence(db), deps.computers))
+    .route("/", presenceOf(deps))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", agentBannerRoutes(db, dataDir))
     .route("/", skillRoutes(db, dataDir))

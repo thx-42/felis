@@ -9,6 +9,7 @@ const busy: ReadonlySet<MemberStatus> = new Set([
   "working",
   "computing",
   "waiting",
+  "reviewing",
 ]);
 
 function Line({

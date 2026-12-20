@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { idleReviewModeSchema } from "./idle-review.ts";
 import { agentMcpSchema } from "./mcp.ts";
 
 export const handleSchema = z.string().regex(/^[a-z][a-z0-9_]{1,31}$/);
@@ -83,6 +84,8 @@ export const agentHeaderSchema = z.strictObject({
   delegates: agentDelegatesSchema.optional(),
   /** Power zone: wakes on its own at this rhythm. */
   heartbeat: agentHeartbeatSchema.optional(),
+  /** Power zone: reviews quiet threads when left idle; discreet when absent. */
+  idleReview: idleReviewModeSchema.optional(),
   /** Power zone: the handle of the agent or human it answers to. */
   reportsTo: handleSchema.optional(),
   /** Power zone: a human it may reach directly when it is urgent. */

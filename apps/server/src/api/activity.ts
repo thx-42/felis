@@ -91,7 +91,7 @@ function csvOf(items: ActivityItem[]): string {
 }
 
 /**
- * The activity log of a workspace (D-294): read and exported, never changed.
+ * The activity log of a workspace (D-295): read and exported, never changed.
  * No route writes, rewrites or deletes a line.
  */
 export function activityRoutes(db: Database, masker: Masker) {

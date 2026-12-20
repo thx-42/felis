@@ -2,6 +2,7 @@
 export type AgentAction =
   | "choices.ask"
   | "profile.propose"
+  | "idle_review.propose"
   | "mcp.propose"
   | "project.propose"
   | "ui.show"
@@ -35,6 +36,8 @@ export type AgentAction =
   | "board.read"
   | "room.read"
   | "room.write"
+  | "session.read"
+  | "session.resume"
   | "board.write"
   | "board.assign"
   | "artifact.read"

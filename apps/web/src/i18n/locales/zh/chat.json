@@ -126,7 +126,10 @@
     "python": "正在运行 Python",
     "lsp": "正在分析代码",
     "delegate": "正在等待其子智能体",
-    "screen": "正在使用屏幕"
+    "screen": "正在使用屏幕",
+    "proposeIdleReview": "正在提议调整空闲复盘模式",
+    "reviewingSessions": "正在复盘最近的对话",
+    "resumingThread": "正在恢复待处理的线程"
   },
   "approval": {
     "anyway": "仍然允许",
@@ -515,5 +518,17 @@
     "in": "工作区：",
     "noWorkspace": "请先创建一个工作区。",
     "open": "打开 {{name}}"
+  },
+  "idleReviewCard": {
+    "title": "将空闲复盘切换为「{{mode}}」",
+    "apply": "应用",
+    "applying": "应用中…",
+    "applied": "空闲复盘已切换为「{{mode}}」。",
+    "failed": "无法应用此设置。",
+    "activate": "开启",
+    "decline": "不要",
+    "stopOffers": "不再提议",
+    "declinedOnce": "已拒绝该提议。",
+    "declinedForever": "我不会再提议这个了。"
   }
 }

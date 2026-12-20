@@ -188,8 +188,11 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
     title: _title,
     effort: _effort,
     effortMax: _effortMax,
+    idleReview: prevIdleReview,
     ...header
   } = current.header;
+  const nextIdleReview =
+    input.idleReview !== undefined ? input.idleReview : prevIdleReview;
   return {
     header: {
       ...header,
@@ -197,6 +200,9 @@ function updatedFile(current: AgentFile, input: UpdateAgent): AgentFile {
       ...(input.effort ? { effort: input.effort } : {}),
       ...(input.effort === "auto" && input.effortMax
         ? { effortMax: input.effortMax }
+        : {}),
+      ...(nextIdleReview && nextIdleReview !== "discreet"
+        ? { idleReview: nextIdleReview }
         : {}),
       name: input.name,
       description: input.description,

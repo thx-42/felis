@@ -20,6 +20,7 @@ export * from "./gateway.ts";
 export * from "./git-path.ts";
 export * from "./goal.ts";
 export * from "./goal-state.ts";
+export * from "./idle-review.ts";
 export * from "./library.ts";
 export * from "./limits.ts";
 export * from "./locale.ts";

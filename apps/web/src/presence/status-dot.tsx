@@ -12,6 +12,7 @@ const colors: Record<MemberStatus, string> = {
   working: "bg-accent",
   computing: "bg-accent-strong",
   waiting: "bg-warn",
+  reviewing: "bg-accent",
 };
 
 export function StatusDot({

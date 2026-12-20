@@ -139,5 +139,18 @@
     "rooms_many": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
     "rooms_other": "Il anime {{rooms}} : choisis-y un autre agent dans les réglages de chaque salon, sinon personne n’y répondra.",
     "undo": "Tu peux revenir en arrière : page Équipe, « Historique des changements », « Annuler »."
+  },
+  "idleReview": {
+    "label": "Revue d’inactivité",
+    "modes": {
+      "active": "Actif",
+      "discreet": "Discret",
+      "off": "Désactivé"
+    },
+    "hints": {
+      "active": "Relit les fils en suspens après un temps calme et continue seul dans le fil concerné.",
+      "discreet": "S’organise en coulisses (mémoire, bibliothèque, tâches) sans reprendre tes fils seul. Te propose parfois le mode actif quand il pourrait avancer sans toi.",
+      "off": "Aucune revue automatique pendant les temps d’inactivité."
+    }
   }
 }

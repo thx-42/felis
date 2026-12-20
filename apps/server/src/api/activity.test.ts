@@ -1,4 +1,4 @@
-// The activity log: what agents did, for whom, and never a secret (D-294).
+// The activity log: what agents did, for whom, and never a secret (D-295).
 import { activityPageSchema, dmResponseSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";

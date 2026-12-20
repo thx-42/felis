@@ -5,6 +5,7 @@ import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
+import { IdleReviewCardView } from "./idle-review-card.tsx";
 import { McpCardView } from "./mcp-card.tsx";
 import { PlaceCardView } from "./place-card.tsx";
 import { ProjectCardView } from "./project-card.tsx";
@@ -132,6 +133,16 @@ export function CardView({
   }
   if (card.kind === "workspace") {
     return <WorkspaceCardView card={card} messageId={context.messageId} />;
+  }
+  if (card.kind === "idle_review") {
+    return (
+      <IdleReviewCardView
+        card={card}
+        agentId={context.agentId}
+        messageId={context.messageId}
+        onApplied={context.onApplied}
+      />
+    );
   }
   return <ProfileProposal card={card} context={context} />;
 }
