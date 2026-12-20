@@ -183,3 +183,16 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
     forMemberId: humanId,
   });
 });
+
+test("a reminder already past is refused and the card stays to answer", async () => {
+  scene = await readScene(followUp({ due: "2020-01-15" }));
+  const { server, ws } = scene;
+  const listed = await listFollowUps(server, ws);
+  expect(listed[0]?.done.calendar).toBeNull();
+  const path = `/api/follow-ups/${listed[0]?.id}/decide`;
+  const body = { calendar: false, reminder: true, mail: false };
+  const refused = await send(server.browser, path, "POST", body);
+  expect(refused.status).toBe(400);
+  expect(await listFollowUps(server, ws)).toHaveLength(1);
+  expect(eventsOf(server, ws)).toHaveLength(0);
+});

@@ -43,6 +43,8 @@ async function sendSmtp(
     host: config.smtp.host,
     port: config.smtp.port,
     secure: config.smtp.secure,
+    // Without implicit TLS, STARTTLS is required: the password never goes in clear.
+    requireTLS: !config.smtp.secure,
     auth: { user: config.user, pass: resolve(config.password) },
     connectionTimeout: timeoutMs,
     greetingTimeout: timeoutMs,

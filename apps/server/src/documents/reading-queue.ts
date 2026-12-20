@@ -36,10 +36,7 @@ export const documentReadingSchema = z.object({
   followUp: z
     .object({
       title: z.string().min(1).max(200),
-      due: z
-        .string()
-        .regex(/^\d{4}-\d{2}-\d{2}$/)
-        .nullable(),
+      due: z.iso.date().nullable(),
       dueConfidence: z.number().int().min(0).max(100),
       replyTo: z.email().nullable(),
       replyConfidence: z.number().int().min(0).max(100),

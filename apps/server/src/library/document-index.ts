@@ -61,7 +61,7 @@ export function ensureDocumentTables(db: Database): void {
   prepared.add(db);
 }
 
-/** A file gone from the library is gone from its search too. */
+/** A file gone from the library is gone from its search and follow-ups too. */
 export function forgetDocument(
   db: Database,
   target: LibraryTarget,
@@ -75,6 +75,10 @@ export function forgetDocument(
       .prepare(`DELETE FROM ${table} WHERE library_key = ? AND path = ?`)
       .run(scope, path);
   }
+  // Its proposed follow-up goes too: a new file at the same path gets its own.
+  sqlite
+    .prepare("DELETE FROM follow_up WHERE library_key = ? AND doc_path = ?")
+    .run(scope, path);
 }
 
 function textRowOf(db: Database, scope: string, path: string) {

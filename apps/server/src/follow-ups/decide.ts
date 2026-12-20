@@ -163,17 +163,25 @@ export function decideFollowUp(
   const chosen = input.calendar || input.reminder || input.mail || hasText;
   const status = chosen ? "done" : "dismissed";
   const now = new Date();
-  // Claim the card first, so a second click cannot add the events twice.
-  const claimed = deps.db
-    .update(followUp)
-    .set({ status, decidedAt: now })
-    .where(and(eq(followUp.id, row.id), eq(followUp.status, "proposed")))
-    .run();
-  if (claimed.changes !== 1) {
-    throw new AppError("ALREADY_DECIDED", "followups:errors.alreadyDecided");
-  }
-  const done = applyChoices(deps, row, actor, input, text);
-  deps.db.update(followUp).set({ done }).where(eq(followUp.id, row.id)).run();
+  // One transaction: a second click finds the card taken, and an event that
+  // cannot be added (already past) leaves the card as it was.
+  const done = deps.db.transaction(() => {
+    const claimed = deps.db
+      .update(followUp)
+      .set({ status, decidedAt: now })
+      .where(and(eq(followUp.id, row.id), eq(followUp.status, "proposed")))
+      .run();
+    if (claimed.changes !== 1) {
+      throw new AppError("ALREADY_DECIDED", "followups:errors.alreadyDecided");
+    }
+    const applied = applyChoices(deps, row, actor, input, text);
+    deps.db
+      .update(followUp)
+      .set({ done: applied })
+      .where(eq(followUp.id, row.id))
+      .run();
+    return applied;
+  });
   const next: FollowUpRow = { ...row, status, done, decidedAt: now };
   logDecision(deps, next, actor.id, hasText ? text : undefined);
   return toFollowUpView(next);

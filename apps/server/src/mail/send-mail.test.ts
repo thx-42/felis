@@ -43,6 +43,14 @@ test("an IMAP account sends through its SMTP server, with the attachment", async
   ]);
 });
 
+test("a server without TLS never receives the password", async () => {
+  const { port, logins } = await smtpServer({ starttls: false });
+  await expect(sendMail(imap(port), () => "pw", mail)).rejects.toMatchObject({
+    code: "MAIL_SEND_FAILED",
+  });
+  expect(logins).toEqual([]);
+});
+
 test("an account without a sending server says how to add one", async () => {
   await expect(sendMail(imap(null), () => "pw", mail)).rejects.toMatchObject({
     code: "MAIL_CANNOT_SEND",

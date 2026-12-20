@@ -145,8 +145,15 @@ export function recordFollowUpForReading(
   const followed = deps.db
     .select({ id: followUp.id })
     .from(followUp)
-    .where(and(eq(followUp.libraryKey, scope), eq(followUp.docPath, path)))
+    .where(
+      and(
+        eq(followUp.libraryKey, scope),
+        eq(followUp.docPath, path),
+        eq(followUp.status, "proposed"),
+      ),
+    )
     .get();
+  // One open card per file; a new reading after a decision proposes again.
   if (followed) return;
   const row: FollowUpRow = {
     id: newId(),

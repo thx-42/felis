@@ -1,5 +1,36 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { SMTPServer } from "smtp-server";
+
+/** A one-day certificate for localhost, trusted by this test process only. */
+function localhostCertificate(): { key: string; cert: string } {
+  const dir = mkdtempSync(join(tmpdir(), "felis-smtp-"));
+  try {
+    const key = join(dir, "key.pem");
+    const cert = join(dir, "cert.pem");
+    execFileSync(
+      "openssl",
+      [
+        ...["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1"],
+        ...["-keyout", key, "-out", cert, "-subj", "/CN=localhost"],
+        ...["-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"],
+      ],
+      { stdio: "ignore" },
+    );
+    const pair = {
+      key: readFileSync(key, "utf8"),
+      cert: readFileSync(cert, "utf8"),
+    };
+    setDefaultCACertificates([...getCACertificates("default"), pair.cert]);
+    return pair;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
 
 let server: SMTPServer | undefined;
 
@@ -12,22 +43,26 @@ export async function stopSmtp(): Promise<void> {
 }
 
 /**
- * A real SMTP server on a free local port: it accepts teo@example.test with
+ * A real SMTP server on a free local port, with STARTTLS: it accepts teo@example.test with
  * the password "pw" and hands over the first message it receives.
  */
-export async function smtpServer(): Promise<{
+export async function smtpServer(options = { starttls: true }): Promise<{
   port: number;
   received: Promise<string>;
+  logins: string[];
 }> {
+  const logins: string[] = [];
   let deliver: (raw: string) => void = () => undefined;
   const received = new Promise<string>((done) => {
     deliver = done;
   });
   server = new SMTPServer({
     secure: false,
-    allowInsecureAuth: true,
-    disabledCommands: ["STARTTLS"],
+    ...(options.starttls
+      ? localhostCertificate()
+      : { disabledCommands: ["STARTTLS"], allowInsecureAuth: true }),
     onAuth(auth, _session, callback) {
+      logins.push(auth.username ?? "");
       if (auth.username === "teo@example.test" && auth.password === "pw") {
         callback(null, { user: auth.username });
       } else callback(new Error("bad login"));
@@ -43,5 +78,5 @@ export async function smtpServer(): Promise<{
   });
   await new Promise<void>((done) => server?.listen(0, "127.0.0.1", done));
   const address = server.server.address() as AddressInfo;
-  return { port: address.port, received };
+  return { port: address.port, received, logins };
 }
