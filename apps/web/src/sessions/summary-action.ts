@@ -1,4 +1,4 @@
-import { newSummaryMessages, summaryMinimum } from "@felis/shared";
+import { newSummaryCharacters, summaryMinimum } from "@felis/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { threadQuery } from "../chat/thread-query.ts";
@@ -10,7 +10,7 @@ export function useSummaryAction(workspaceId: string, threadId: string) {
   const { t } = useTranslation("chat");
   const summarize = useSummarize(workspaceId, threadId);
   const { data } = useQuery({ ...threadQuery(threadId), enabled: false });
-  const current = newSummaryMessages(
+  const current = newSummaryCharacters(
     data?.messages ?? [],
     data?.summarizedThrough,
   );

@@ -78,7 +78,8 @@ async function setUp(
 }
 
 test("a session takes its name from its first words and is found again", async () => {
-  const { threadId, list } = await setUp();
+  const read = { title: "Voyage au Japon", summary: "Départ le 12 avril." };
+  const { threadId, list } = await setUp(read);
   const opened = threadSchema.parse(
     await (
       await server.browser.post(`/api/threads/${threadId}/new`, {})
@@ -108,11 +109,11 @@ test("a session takes its name from its first words and is found again", async (
       bodyMd,
       hidden,
     });
-  add("invisible", true);
+  add("invisible".repeat(1000), true);
   add("   ");
-  for (let i = 0; i < 3; i++) add("Suite");
+  for (let i = 0; i < 50; i++) add("Suite");
   expect((await summarize()).status).toBe(409);
-  const last = add("Fin");
+  const last = add("Fin".repeat(2700));
   const response = await summarize();
   expect(await state()).toMatchObject({
     summarizedAt: expect.any(String),
@@ -122,17 +123,22 @@ test("a session takes its name from its first words and is found again", async (
   expect(sessionSummarySchema.parse(await response.json()).title).toBe(
     "Voyage au Japon",
   );
-  for (let i = 0; i < 5; i++) add("Encore");
+  add("a".repeat(7999));
   expect((await summarize()).status).toBe(409);
-  add("Dernier point");
+  add("b");
+  read.summary = "Hôtel réservé.";
   expect((await summarize()).status).toBe(200);
   expect(await list("?q=12 avril")).toMatchObject([
-    { title: "Voyage au Japon", summary: "Départ le 12 avril." },
+    {
+      title: "Voyage au Japon",
+      summary: "Départ le 12 avril.\n\nHôtel réservé.",
+    },
   ]);
 });
 
 test("compaction replaces history in model calls but keeps it in the conversation", async () => {
-  const { threadId, script } = await setUp();
+  const read = { title: "Voyage", summary: "Départ le 12 avril." };
+  const { threadId, script } = await setUp(read);
   const path = `/api/threads/${threadId}`;
   const state = async () =>
     threadStateSchema.parse(
@@ -151,7 +157,7 @@ test("compaction replaces history in model calls but keeps it in the conversatio
   const chunks = script.guardPrompts.slice(calls);
   expect(chunks[0]).toContain("old-first-unique");
   expect(chunks.at(-1)).toContain("old-last-unique");
-  expect(chunks.at(-1)).toContain("Départ le 12 avril.");
+  expect(chunks.at(-1)).not.toContain("Départ le 12 avril.");
   expect((await state()).messages).toEqual(before);
   await server.browser.post(`${path}/messages`, { bodyMd: "next-turn-unique" });
   await server.runs.idle();
@@ -160,11 +166,20 @@ test("compaction replaces history in model calls but keeps it in the conversatio
   expect(prompt).toContain("next-turn-unique");
   expect(prompt).not.toContain("old-first-unique");
   expect(prompt).not.toContain("old-last-unique");
-  for (let i = 0; i < 6; i++) add("second-batch");
-  expect((await compact()).status).toBe(200);
-  expect(script.guardPrompts.at(-1)).toContain("Départ le 12 avril.");
+  for (let i = 0; i < 50; i++) add("OK");
+  expect((await compact()).status).toBe(409);
+  add("second-batch".repeat(700));
+  read.summary = "Retour le 25 avril.";
+  const next = await compact();
+  expect(sessionSummarySchema.parse(await next.json()).summary).toBe(
+    "Départ le 12 avril.\n\nDépart le 12 avril.\n\nRetour le 25 avril.",
+  );
   expect(script.guardPrompts.at(-1)).toContain("second-batch");
   expect(script.guardPrompts.at(-1)).not.toContain("old-last-unique");
+  await server.browser.post(`${path}/messages`, { bodyMd: "Suite ?" });
+  await server.runs.idle();
+  expect(script.prompts.at(-1)).toContain("Départ le 12 avril.");
+  expect(script.prompts.at(-1)).toContain("Retour le 25 avril.");
 });
 
 test("the CLI starts fresh from the summary without replaying the old session", async () => {
@@ -188,7 +203,7 @@ test("the CLI starts fresh from the summary without replaying the old session", 
   );
   const say = (bodyMd: string) =>
     postMessage(server.db, { threadId, authorMemberId: selfMemberId, bodyMd });
-  for (let i = 0; i < 6; i++) say("old-cli-history");
+  say("old-cli-history".repeat(600));
   expect((await server.browser.post(`${path}/summary`, {})).status).toBe(200);
   expect(server.db.select().from(cliSession).all()).toEqual([]);
   const next = say("next-cli-turn");

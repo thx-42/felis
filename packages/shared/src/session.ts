@@ -38,9 +38,9 @@ export type Session = z.infer<typeof sessionSchema>;
 export type SessionOrigin = z.infer<typeof sessionOriginSchema>;
 export type SessionSummary = z.infer<typeof sessionSummarySchema>;
 
-export const summaryMinimum = 6;
+export const summaryMinimum = 8_000;
 
-export function newSummaryMessages(
+export function newSummaryCharacters(
   messages: readonly {
     id: string;
     hidden?: boolean | undefined;
@@ -48,8 +48,10 @@ export function newSummaryMessages(
   }[],
   through?: string | null,
 ) {
-  return messages.filter(
-    (row) =>
-      !row.hidden && row.bodyMd.trim() !== "" && (!through || row.id > through),
-  ).length;
+  let size = 0;
+  for (const row of messages) {
+    if (!row.hidden && (!through || row.id > through))
+      size += row.bodyMd.trim().length;
+  }
+  return size;
 }

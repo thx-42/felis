@@ -1,5 +1,5 @@
 import {
-  newSummaryMessages,
+  newSummaryCharacters,
   type SessionSummary,
   sessionSummarySchema,
   summaryMinimum,
@@ -59,17 +59,16 @@ async function generate(
   const { rows: messages, recap } = modelHistory(deps.db, threadId);
   const own = messages.filter((row) => row.threadId === threadId);
   if (
-    newSummaryMessages(own, place?.thread.summarizedThrough) < summaryMinimum
+    newSummaryCharacters(own, place?.thread.summarizedThrough) < summaryMinimum
   ) {
     throw new AppError("SUMMARY_TOO_SOON", "chat:errors.summaryTooSoon", {
       params: { minimum: summaryMinimum },
     });
   }
-  const text = messages
+  const lines = messages
     .filter((row) => !row.hidden && row.bodyMd.trim() !== "")
-    .map((row) => `@${handles.get(row.authorMemberId)?.handle}: ${row.bodyMd}`)
-    .join("\n\n");
-  if (!place || !agentMemberId || !text) {
+    .map((row) => `@${handles.get(row.authorMemberId)?.handle}: ${row.bodyMd}`);
+  if (!place || !agentMemberId || !lines.length) {
     throw nothingToSummarize();
   }
   const locale = workspaceLocale(deps.db, workspaceId);
@@ -79,12 +78,11 @@ async function generate(
       workspaceId,
       agentMemberId,
       userId,
-      instructions: translate(locale, "chat:sessions.summarize"),
       schema: sessionSummarySchema,
       locale,
       signal: AbortSignal.any([signal, AbortSignal.timeout(120_000)]),
     },
-    text,
+    lines,
     recap?.text,
   );
   requireIdle(deps, threadId);
@@ -128,23 +126,49 @@ function requireIdle({ db }: ToollessDeps, threadId: string) {
   }
 }
 
+/** Keep messages together where possible, including the final short replies. */
+function* blocks(lines: string[]) {
+  let block = "";
+  for (const line of lines) {
+    if (block && block.length + line.length + 2 > readMax) {
+      yield block;
+      block = "";
+    }
+    block += (block ? "\n\n" : "") + line;
+    while (block.length > readMax) {
+      yield block.slice(0, readMax);
+      block = block.slice(readMax);
+    }
+  }
+  if (block) yield block;
+}
+
 async function compact(
   deps: ToollessDeps,
-  ask: Omit<ToollessAsk, "message">,
-  text: string,
-  previous = "",
+  ask: Omit<ToollessAsk, "message" | "instructions">,
+  lines: string[],
+  previous?: string,
 ) {
-  let answer = { title: "", summary: previous };
-  for (let offset = 0; offset < text.length; offset += readMax) {
-    const part = text.slice(offset, offset + readMax);
-    const message = answer.summary
-      ? `${translate(ask.locale, "chat:sessions.context")}\n${answer.summary}\n\n${part}`
-      : part;
-    answer = sessionSummarySchema.parse(
-      await askWithoutTools(deps, { ...ask, message }),
+  const parts = previous ? [previous] : [];
+  let title = "";
+  for (const message of blocks(lines)) {
+    // A small remainder costs less to keep verbatim than to summarize again.
+    if (message.length < 1000) {
+      parts.push(message);
+      continue;
+    }
+    const limit = Math.ceil(message.length / 4);
+    const instructions = translate(ask.locale, "chat:sessions.summarize", {
+      limit,
+    });
+    const answer = sessionSummarySchema.parse(
+      await askWithoutTools(deps, { ...ask, instructions, message }),
     );
-    answer.summary = answer.summary.trim().slice(0, 2000);
-    if (!answer.summary) throw nothingToSummarize();
+    const condensed = answer.summary.trim();
+    if (!condensed || condensed.length >= message.length)
+      throw nothingToSummarize();
+    parts.push(condensed);
+    title ||= answer.title;
   }
-  return answer;
+  return { title, summary: parts.join("\n\n") };
 }
