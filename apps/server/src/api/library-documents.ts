@@ -124,7 +124,8 @@ function documentHeaders(
     ...(mediaType !== "application/pdf" && {
       "content-security-policy": "sandbox; default-src 'none'",
     }),
-    "cache-control": "private, max-age=3600",
+    // A file one may no longer see must not stay in the browser's cache.
+    "cache-control": "private, no-store",
   };
 }
 

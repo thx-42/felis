@@ -33,7 +33,10 @@ export type AppliedReading = {
   data: DocumentData[];
 };
 
-/** Marks the text as read, records it and writes the method in the companion note. */
+/**
+ * Records the text and writes the method in the companion note; the file
+ * stays pending until the agent read it too, so a restart resumes that step.
+ */
 export function completeDocumentExtraction(
   deps: DocumentDeps,
   target: LibraryTarget,
@@ -46,7 +49,6 @@ export function completeDocumentExtraction(
     deps.db
       .update(documentText)
       .set({
-        status: "read",
         text: extracted.text,
         method: extracted.method,
         pages: extracted.pages,
@@ -70,6 +72,44 @@ export function completeDocumentExtraction(
       storedDocumentOf(path, { ...content, header }),
     );
   });
+}
+
+/** The text a previous run already extracted, if any. */
+export function storedExtraction(
+  deps: DocumentDeps,
+  target: LibraryTarget,
+  path: string,
+): ExtractedDocument | null {
+  const row = deps.db
+    .select()
+    .from(documentText)
+    .where(
+      and(
+        eq(documentText.libraryKey, libraryKey(target)),
+        eq(documentText.path, path),
+      ),
+    )
+    .get();
+  if (row?.text == null || row.method == null) return null;
+  return { text: row.text, method: row.method, pages: row.pages };
+}
+
+/** The file is fully read: its text, and what the agent noted of it. */
+export function markDocumentRead(
+  deps: DocumentDeps,
+  target: LibraryTarget,
+  path: string,
+): void {
+  deps.db
+    .update(documentText)
+    .set({ status: "read" })
+    .where(
+      and(
+        eq(documentText.libraryKey, libraryKey(target)),
+        eq(documentText.path, path),
+      ),
+    )
+    .run();
 }
 
 /** Marks an unreadable file as failed; its name and notes stay searchable. */

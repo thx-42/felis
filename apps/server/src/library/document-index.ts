@@ -61,6 +61,22 @@ export function ensureDocumentTables(db: Database): void {
   prepared.add(db);
 }
 
+/** A file gone from the library is gone from its search too. */
+export function forgetDocument(
+  db: Database,
+  target: LibraryTarget,
+  path: string,
+): void {
+  ensureDocumentTables(db);
+  const scope = libraryKey(target);
+  const sqlite = sqliteOf(db);
+  for (const table of ["document_fts", "document_meta", "document_text"]) {
+    sqlite
+      .prepare(`DELETE FROM ${table} WHERE library_key = ? AND path = ?`)
+      .run(scope, path);
+  }
+}
+
 function textRowOf(db: Database, scope: string, path: string) {
   return db
     .select({ status: documentText.status, text: documentText.text })

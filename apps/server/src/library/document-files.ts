@@ -23,7 +23,11 @@ import {
   serializeNoteContent,
   writeNoteContent,
 } from "./note-file.ts";
-import { errorCode, isOutside } from "./note-publish.ts";
+import {
+  assertNoEscapingSymlinks,
+  errorCode,
+  isOutside,
+} from "./note-publish.ts";
 
 const forbiddenCharacters = /[\\/:*?"<>|#^[\]]/g;
 
@@ -64,7 +68,8 @@ export function sanitizeDocumentName(raw: string): string {
   const withoutDots = last.replace(/^\.+/, "");
   const { stem, extension } = splitExtension(cleanText(withoutDots));
   const suffix = extension ? `.${extension.slice(0, 16)}` : "";
-  const room = Math.max(1, 100 - suffix.length);
+  // Room is kept for the "-NNN" a second file of the same name gets.
+  const room = Math.max(1, 96 - suffix.length);
   const safeStem =
     cleanText(stem).replace(/^\.+/, "").slice(0, room).trim() || "document";
   const name = `${safeStem}${suffix}`;
@@ -134,6 +139,8 @@ export async function createDocumentFile(
     if (!(await pathIsFree(root, name))) continue;
     const path = `documents/${name}`;
     const rawPath = join(directory, name);
+    // A link under the library must not carry the bytes out of it.
+    await assertNoEscapingSymlinks(root, rawPath);
     try {
       await writeFile(rawPath, input.bytes, { flag: "wx" });
     } catch (cause) {

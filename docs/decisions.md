@@ -4502,3 +4502,9 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   texte ; un texte est toujours servi en `text/plain` et tout sauf le PDF porte
   `Content-Security-Policy: sandbox` : un HTML envoyé ne s'exécute jamais sous l'origine de felis.
 - Outils `document_read` (`library.read`) et `document_note` (`library.write`, au journal).
+- Après revue Codex : `documents/` est réservé (écrire, renommer, supprimer une note y est refusé ;
+  une note qui s'y trouvait avant cette version n'apparaît plus dans l'onglet Notes) ; aucun octet
+  n'est écrit à travers un lien symbolique sortant ; un fichier reste « en lecture » jusqu'à la fin
+  de la lecture par l'agent, et un redémarrage ne relance que cette étape ; une note ne peut pas
+  imiter l'en-tête d'une autre ; fichiers bruts en `no-store` ; un fichier dont la note a disparu
+  sort de l'index.

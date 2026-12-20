@@ -18,7 +18,7 @@ import {
   createDocumentFile,
   readDocumentFile as readRawDocumentFile,
 } from "./document-files.ts";
-import { indexDocument } from "./document-index.ts";
+import { forgetDocument, indexDocument } from "./document-index.ts";
 import {
   companionContent,
   type StoredDocument,
@@ -216,6 +216,8 @@ export async function listDocuments(
       stored = await storedOf(deps, target, row.path);
     } catch (error) {
       if (error instanceof AppError && error.code === "DOCUMENT_NOT_FOUND") {
+        // Its note was removed outside felis: its text must not be found.
+        forgetDocument(deps.db, target, row.path);
         continue;
       }
       throw error;

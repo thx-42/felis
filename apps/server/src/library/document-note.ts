@@ -39,12 +39,27 @@ const headerSchema = z.object({
 });
 
 const noteHeading = "## Note — ";
+/** A line of a note's body that looks like a heading, escaped or not. */
+const headingLike = /^\\*## Note — /;
+
+/** A body never forges another note: its heading-like lines get one more backslash. */
+const escapeBody = (body: string) =>
+  body
+    .split("\n")
+    .map((line) => (headingLike.test(line) ? `\\${line}` : line))
+    .join("\n");
+
+const unescapeLine = (line: string) =>
+  line.startsWith("\\") && headingLike.test(line) ? line.slice(1) : line;
 
 /** Each note is one readable Markdown block with its author and date. */
 export function serializeDocumentNotes(notes: readonly DocumentNote[]): string {
   if (notes.length === 0) return "";
   return `${notes
-    .map((note) => `${noteHeading}${note.by} — ${note.at}\n\n${note.body}`)
+    .map(
+      (note) =>
+        `${noteHeading}${note.by} — ${note.at}\n\n${escapeBody(note.body)}`,
+    )
     .join("\n\n")}\n`;
 }
 
@@ -63,7 +78,7 @@ export function parseDocumentNotes(body: string): DocumentNote[] {
   };
   for (const line of lines) {
     if (!line.startsWith(noteHeading)) {
-      if (current) current.lines.push(line);
+      if (current) current.lines.push(unescapeLine(line));
       continue;
     }
     flush();

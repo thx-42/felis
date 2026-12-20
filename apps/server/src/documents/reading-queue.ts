@@ -12,6 +12,8 @@ import {
   applyDocumentReading,
   completeDocumentExtraction,
   markDocumentFailed,
+  markDocumentRead,
+  storedExtraction,
 } from "../library/document-reading-store.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
@@ -145,30 +147,50 @@ async function processJob(job: Job): Promise<void> {
     await markDocumentFailed(job.deps, job.target, job.path);
     return;
   }
+  // A restart during the agent's reading keeps the text: only that step runs.
+  const stored = storedExtraction(job.deps, job.target, job.path);
+  const extracted = stored ?? (await extractOrFail(job, file));
+  if (!extracted) return;
+  if (!stored) {
+    try {
+      await completeDocumentExtraction(
+        job.deps,
+        job.target,
+        job.path,
+        extracted,
+      );
+    } catch (error) {
+      logger.error(
+        { err: error, path: job.path },
+        "document text could not be stored",
+      );
+      await markDocumentFailed(job.deps, job.target, job.path);
+      return;
+    }
+  }
+  await readAgentNote(job, file.name, extracted.text);
+  markDocumentRead(job.deps, job.target, job.path);
+}
+
+/** The file's text, or null once it is marked failed. */
+async function extractOrFail(
+  job: Job,
+  file: DocumentFile,
+): Promise<Extracted | null> {
+  const logger = loggerOf(job);
   let extracted: Extracted | null;
   try {
     extracted = await extractJob(file);
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
     await markDocumentFailed(job.deps, job.target, job.path);
-    return;
+    return null;
   }
   if (extracted === null) {
     logger.warn({ path: job.path }, "document type is not readable");
     await markDocumentFailed(job.deps, job.target, job.path);
-    return;
   }
-  try {
-    await completeDocumentExtraction(job.deps, job.target, job.path, extracted);
-  } catch (error) {
-    logger.error(
-      { err: error, path: job.path },
-      "document text could not be stored",
-    );
-    await markDocumentFailed(job.deps, job.target, job.path);
-    return;
-  }
-  await readAgentNote(job, file.name, extracted.text);
+  return extracted;
 }
 
 async function drain(): Promise<void> {
