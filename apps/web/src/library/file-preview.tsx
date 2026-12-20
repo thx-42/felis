@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { documentFileUrl } from "./document-queries.ts";
 import { ReadingSteps } from "./file-progress.tsx";
 import { Highlight } from "./highlight.tsx";
+import { PdfPages } from "./pdf-pages.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 function isPdf(doc: DocumentDetail): boolean {
@@ -54,12 +55,8 @@ export function FilePreview({
   }
   if (isPdf(doc)) {
     return (
-      <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 bg-panel p-7">
-        <iframe
-          src={src}
-          title={t("library.files.preview", { name: doc.name })}
-          className="h-[70vh] w-full max-w-[560px] rounded-sm border border-line bg-surface"
-        />
+      <div className="bg-panel p-4">
+        <PdfPages url={src} name={doc.name} />
       </div>
     );
   }

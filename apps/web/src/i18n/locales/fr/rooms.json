@@ -643,7 +643,21 @@
           "method": "Lu depuis"
         },
         "readAgain": "Relire le fichier",
-        "readAgainHint": "L’agent relit le fichier et réécrit ce qu’il en a noté."
+        "readAgainHint": "L’agent relit le fichier et réécrit ce qu’il en a noté.",
+        "tabs": {
+          "label": "Parties de la fiche",
+          "summary": "Résumé",
+          "read": "Infos lues",
+          "people_one": "Personnes · {{count}}",
+          "people_other": "Personnes · {{count}}",
+          "comments_one": "Commentaires · {{count}}",
+          "comments_other": "Commentaires · {{count}}",
+          "file": "Fichier"
+        },
+        "pdfLoading": "Ouverture du PDF…",
+        "pdfFailed": "Le PDF ne s’affiche pas ici. Ouvrez-le avec le lien ci-dessous.",
+        "pdfMore": "Les {{count}} premières pages sur {{total}} sont affichées.",
+        "openFile": "Ouvrir le fichier d’origine"
       },
       "peopleEditTitle": "Personnes et entreprises de {{name}}"
     },

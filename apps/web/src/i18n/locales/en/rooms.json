@@ -643,7 +643,21 @@
           "method": "Read from"
         },
         "readAgain": "Read the file again",
-        "readAgainHint": "The agent reads the file again and rewrites what it noted."
+        "readAgainHint": "The agent reads the file again and rewrites what it noted.",
+        "tabs": {
+          "label": "Parts of the sheet",
+          "summary": "Summary",
+          "read": "What was read",
+          "people_one": "People · {{count}}",
+          "people_other": "People · {{count}}",
+          "comments_one": "Comments · {{count}}",
+          "comments_other": "Comments · {{count}}",
+          "file": "File"
+        },
+        "pdfLoading": "Opening the PDF…",
+        "pdfFailed": "The PDF can’t be shown here. Open it with the link below.",
+        "pdfMore": "Showing the first {{count}} of {{total}} pages.",
+        "openFile": "Open the original file"
       },
       "peopleEditTitle": "People and companies of {{name}}"
     },

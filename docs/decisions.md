@@ -4697,3 +4697,16 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Écran Fichiers** : la disposition en colonnes disparaît ; il reste la liste et la grille, et
   la fiche s'ouvre en pleine page. Les filtres (personne, type, date, ajouté par) se font dans le
   navigateur sur la liste déjà chargée : pas de nouvelle route.
+
+## D-308 — Aperçu des PDF par pdf.js, onglets de la fiche, échéances calculées (2026-12-21)
+
+- **pdf.js** (`pdfjs-dist`, Apache-2.0, Mozilla) dessine les pages d'un PDF dans la fiche : l'app
+  Mac (Electron sans lecteur PDF) n'affichait qu'une page blanche dans l'`iframe`. Chargé à la
+  demande (le code n'entre pas dans le premier téléchargement), au plus 20 pages, avec un lien
+  vers le fichier d'origine.
+- **Onglets de la fiche** : Résumé (résumé, suite, chiffres clés), Infos lues, Personnes,
+  Commentaires, Fichier (aperçu, à propos, texte lu, relire).
+- **Échéances calculées** : la consigne de lecture demande au modèle de calculer une date
+  butoir à partir d'une date d'émission et d'un délai écrits dans le fichier, de dire dans
+  `where` comment il l'a obtenue (champ porté à 120 caractères) et de la prendre comme échéance
+  de la suite quand les deux sont clairs.

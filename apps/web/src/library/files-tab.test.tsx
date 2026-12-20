@@ -143,15 +143,24 @@ test("the sheet shows its title, key figures by theme, each party's part and an 
     () => root.textContent?.includes("Devis salle de bains") ?? false,
   );
   expect(root.querySelector(".glow")?.textContent).toContain("4 820 €");
-  expect(root.textContent).toContain("Ce que Moka a lu dans le fichier");
-  expect(root.textContent).toContain("Argent");
-  expect(root.textContent).toContain("Le devis");
-  expect(root.textContent).toContain("Émetteur");
-  expect(root.textContent).toContain("Entreprise du bâtiment");
   expect(root.textContent).toContain("Répondre à MK BAT");
   expect(root.textContent).toContain("Dans les tâches de Moka");
-  expect(root.textContent).toContain("MK BAT DEVIS N°2026-68.pdf");
+  const tab = async (name: string, shows: string) => {
+    const button = [
+      ...root.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
+    ].find((one) => one.textContent?.startsWith(name));
+    await act(async () => button?.click());
+    expect(root.querySelector('[role="tabpanel"]')?.textContent).toContain(
+      shows,
+    );
+  };
+  await tab("Infos lues", "Ce que Moka a lu dans le fichier");
+  expect(root.textContent).toContain("Le devis");
+  await tab("Personnes", "Émetteur");
+  expect(root.textContent).toContain("Entreprise du bâtiment");
+  await tab("Commentaires", "Il manque la peinture.");
   expect(root.querySelector(".av-cat svg")).not.toBeNull();
+  await tab("Fichier", "MK BAT DEVIS N°2026-68.pdf");
 
   await act(async () =>
     root

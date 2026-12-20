@@ -643,7 +643,21 @@
           "method": "Gelesen aus"
         },
         "readAgain": "Datei erneut lesen",
-        "readAgainHint": "Der Agent liest die Datei erneut und schreibt neu, was er notiert hat."
+        "readAgainHint": "Der Agent liest die Datei erneut und schreibt neu, was er notiert hat.",
+        "tabs": {
+          "label": "Teile des Blatts",
+          "summary": "Überblick",
+          "read": "Gelesenes",
+          "people_one": "Personen · {{count}}",
+          "people_other": "Personen · {{count}}",
+          "comments_one": "Kommentare · {{count}}",
+          "comments_other": "Kommentare · {{count}}",
+          "file": "Datei"
+        },
+        "pdfLoading": "PDF wird geöffnet…",
+        "pdfFailed": "Das PDF lässt sich hier nicht anzeigen. Öffne es über den Link unten.",
+        "pdfMore": "Die ersten {{count}} von {{total}} Seiten werden angezeigt.",
+        "openFile": "Originaldatei öffnen"
       },
       "peopleEditTitle": "Personen und Unternehmen von {{name}}"
     },

@@ -645,7 +645,23 @@
           "method": "Leído desde"
         },
         "readAgain": "Volver a leer el archivo",
-        "readAgainHint": "El agente vuelve a leer el archivo y reescribe lo que anotó."
+        "readAgainHint": "El agente vuelve a leer el archivo y reescribe lo que anotó.",
+        "tabs": {
+          "label": "Partes de la ficha",
+          "summary": "Resumen",
+          "read": "Lo leído",
+          "people_one": "Personas · {{count}}",
+          "people_many": "Personas · {{count}}",
+          "people_other": "Personas · {{count}}",
+          "comments_one": "Comentarios · {{count}}",
+          "comments_many": "Comentarios · {{count}}",
+          "comments_other": "Comentarios · {{count}}",
+          "file": "Archivo"
+        },
+        "pdfLoading": "Abriendo el PDF…",
+        "pdfFailed": "El PDF no se puede mostrar aquí. Ábrelo con el enlace de abajo.",
+        "pdfMore": "Se muestran las primeras {{count}} de {{total}} páginas.",
+        "openFile": "Abrir el archivo original"
       },
       "peopleEditTitle": "Personas y empresas de {{name}}",
       "results_many": "{{count}} resultados",

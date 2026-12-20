@@ -1,8 +1,10 @@
 import type { DocumentDetail } from "@felis/shared";
+import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FollowUpCard } from "../dms/follow-up-card.tsx";
 import { useFollowUps } from "../dms/follow-up-queries.ts";
+import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
@@ -159,6 +161,80 @@ function About({
   );
 }
 
+const sheetTabs = ["summary", "read", "people", "comments", "file"] as const;
+type SheetTab = (typeof sheetTabs)[number];
+
+function tabLabel(tab: SheetTab, doc: DocumentDetail, t: TFunction<"rooms">) {
+  if (tab === "people")
+    return t("library.files.sheet.tabs.people", { count: doc.parties.length });
+  if (tab === "comments")
+    return t("library.files.sheet.tabs.comments", { count: doc.notes.length });
+  return t(`library.files.sheet.tabs.${tab}`);
+}
+
+function SheetTabs({
+  doc,
+  tab,
+  onTab,
+}: {
+  doc: DocumentDetail;
+  tab: SheetTab;
+  onTab: (next: SheetTab) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  return (
+    <div
+      role="tablist"
+      aria-label={t("library.files.sheet.tabs.label")}
+      className="seg max-w-full self-start overflow-x-auto"
+    >
+      {sheetTabs.map((entry) => (
+        <button
+          key={entry}
+          type="button"
+          role="tab"
+          aria-selected={entry === tab}
+          onClick={() => onTab(entry)}
+          className={cn("whitespace-nowrap", entry === tab && "on")}
+        >
+          {tabLabel(entry, doc, t)}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function FileTab({
+  scope,
+  doc,
+  query,
+}: {
+  scope: string;
+  doc: DocumentDetail;
+  query: string;
+}) {
+  const [showText, setShowText] = useState(false);
+  return (
+    <div className="flex flex-col gap-5">
+      {doc.status === "read" ? (
+        <div className="card overflow-hidden">
+          <FilePreview scope={scope} doc={doc} query={query} />
+        </div>
+      ) : null}
+      <About
+        scope={scope}
+        doc={doc}
+        onText={() => setShowText((shown) => !shown)}
+      />
+      {showText && doc.text !== null ? (
+        <div className="mono max-h-[60vh] overflow-y-auto rounded-md border border-line bg-surface p-3 text-[12.5px] leading-[1.6] text-ink-2 whitespace-pre-wrap">
+          <Highlight text={doc.text} query={query} />
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function SheetBody({
   workspaceId,
   doc,
@@ -170,54 +246,47 @@ function SheetBody({
 }) {
   const { i18n } = useTranslation("rooms");
   const [editing, setEditing] = useState(false);
-  const [showText, setShowText] = useState(false);
+  const [tab, setTab] = useState<SheetTab>("summary");
   const scope = workspaceId;
   const line = [doc.parties[0]?.name, documentDate(doc.date, i18n.language)]
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="relative mx-auto -mt-20 flex w-full max-w-[1100px] gap-8 px-4 pb-12 max-lg:flex-col md:px-8">
-      <div className="flex min-w-0 flex-1 flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <SheetTitle scope={scope} doc={doc} />
-          <div className="t2 flex flex-wrap items-center gap-2 text-sm">
-            {doc.type ? <span className="chip">{doc.type}</span> : null}
-            {line}
-          </div>
+    <div className="relative mx-auto -mt-20 flex w-full max-w-[880px] flex-col gap-5 px-4 pb-12 md:px-8">
+      <div className="flex flex-col gap-2">
+        <SheetTitle scope={scope} doc={doc} />
+        <div className="t2 flex flex-wrap items-center gap-2 text-sm">
+          {doc.type ? <span className="chip">{doc.type}</span> : null}
+          {line}
         </div>
-        {doc.stage !== "done" ? <ReadingSteps scope={scope} doc={doc} /> : null}
-        {doc.summary ? (
-          <p className="m-0 text-[17px] leading-relaxed text-ink">
-            <Highlight text={doc.summary} query={query} />
-          </p>
-        ) : null}
-        <NextStep workspaceId={workspaceId} doc={doc} />
-        <KeyFigures data={doc.data} />
-        <ReadFacts doc={doc} query={query} />
-        <SheetParties
-          workspaceId={workspaceId}
-          doc={doc}
-          onEdit={() => setEditing(true)}
-        />
-        <SheetComments scope={scope} doc={doc} />
       </div>
-      <aside className="flex w-full flex-none flex-col gap-5 lg:w-[320px]">
-        {doc.status === "read" ? (
-          <div className="card overflow-hidden">
-            <FilePreview scope={scope} doc={doc} query={query} />
-          </div>
+      {doc.stage !== "done" ? <ReadingSteps scope={scope} doc={doc} /> : null}
+      <SheetTabs doc={doc} tab={tab} onTab={setTab} />
+      <div role="tabpanel" className="flex flex-col gap-6">
+        {tab === "summary" ? (
+          <>
+            {doc.summary ? (
+              <p className="m-0 text-[17px] leading-relaxed text-ink">
+                <Highlight text={doc.summary} query={query} />
+              </p>
+            ) : null}
+            <NextStep workspaceId={workspaceId} doc={doc} />
+            <KeyFigures data={doc.data} />
+          </>
         ) : null}
-        <About
-          scope={scope}
-          doc={doc}
-          onText={() => setShowText((shown) => !shown)}
-        />
-        {showText && doc.text !== null ? (
-          <div className="mono max-h-[60vh] overflow-y-auto rounded-md border border-line bg-surface p-3 text-[12.5px] leading-[1.6] text-ink-2 whitespace-pre-wrap">
-            <Highlight text={doc.text} query={query} />
-          </div>
+        {tab === "read" ? <ReadFacts doc={doc} query={query} /> : null}
+        {tab === "people" ? (
+          <SheetParties
+            workspaceId={workspaceId}
+            doc={doc}
+            onEdit={() => setEditing(true)}
+          />
         ) : null}
-      </aside>
+        {tab === "comments" ? <SheetComments scope={scope} doc={doc} /> : null}
+        {tab === "file" ? (
+          <FileTab scope={scope} doc={doc} query={query} />
+        ) : null}
+      </div>
       {editing ? (
         <DocumentPeopleDialog
           workspaceId={workspaceId}

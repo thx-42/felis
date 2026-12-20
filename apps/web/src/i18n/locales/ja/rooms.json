@@ -643,7 +643,19 @@
           "method": "読み取り元"
         },
         "readAgain": "ファイルを読み直す",
-        "readAgainHint": "エージェントがファイルを読み直し、記録した内容を書き直します。"
+        "readAgainHint": "エージェントがファイルを読み直し、記録した内容を書き直します。",
+        "tabs": {
+          "label": "シートの項目",
+          "summary": "概要",
+          "read": "読み取った情報",
+          "people_other": "関係者 · {{count}}",
+          "comments_other": "コメント · {{count}}",
+          "file": "ファイル"
+        },
+        "pdfLoading": "PDF を開いています…",
+        "pdfFailed": "ここでは PDF を表示できません。下のリンクから開いてください。",
+        "pdfMore": "{{total}} ページ中、最初の {{count}} ページを表示しています。",
+        "openFile": "元のファイルを開く"
       },
       "peopleEditTitle": "{{name}} の人と企業"
     },

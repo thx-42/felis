@@ -643,7 +643,19 @@
           "method": "读取自"
         },
         "readAgain": "重新读取文件",
-        "readAgainHint": "智能体重新读取文件，并重写记下的内容。"
+        "readAgainHint": "智能体重新读取文件，并重写记下的内容。",
+        "tabs": {
+          "label": "卡片各部分",
+          "summary": "概要",
+          "read": "读到的信息",
+          "people_other": "相关人员 · {{count}}",
+          "comments_other": "评论 · {{count}}",
+          "file": "文件"
+        },
+        "pdfLoading": "正在打开 PDF…",
+        "pdfFailed": "此处无法显示该 PDF。请用下面的链接打开。",
+        "pdfMore": "显示 {{total}} 页中的前 {{count}} 页。",
+        "openFile": "打开原始文件"
       },
       "peopleEditTitle": "{{name}} 的人员与公司"
     },

@@ -22,7 +22,7 @@ export const documentStatusSchema = z.enum(documentStatuses);
 export const documentDataSchema = z.object({
   key: z.string().max(80),
   value: z.string().max(500),
-  where: z.string().max(80),
+  where: z.string().max(120),
   /** The theme it belongs to on the file's sheet (« Argent », « Conditions »…). */
   group: z.string().max(40).nullable().default(null),
   /** One of the few figures the sheet shows big at the top. */
