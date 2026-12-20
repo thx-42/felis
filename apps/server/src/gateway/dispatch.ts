@@ -5,6 +5,8 @@ import type { Database } from "../db/database.ts";
 import { gatewayChat, toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { accountRequestReply, isAccountRequest } from "../people/claim.ts";
+import { personName } from "../people/members.ts";
 import { executeCommand, type GatewayCommandDeps } from "./commands.ts";
 import {
   connectionAgentName,
@@ -35,7 +37,7 @@ export type GatewayDispatchDeps = GatewayCommandDeps & {
 };
 
 type ChatRow = typeof gatewayChat.$inferSelect;
-type Linked = { memberId: string; userId: string };
+type Linked = { memberId: string; userId: string | null };
 
 async function pairingStep(
   deps: GatewayDispatchDeps,
@@ -62,11 +64,14 @@ async function pairingStep(
     return true;
   }
   ensureGatewayChat(deps.db, connection, result, msg, locale);
+  const person = personName(deps.db, result.memberId);
   const name = connectionAgentName(deps.db, connection);
   await sendTo(
     adapter,
     msg,
-    translate(locale, "gateway:pairing.confirmed", { name }),
+    person === undefined
+      ? translate(locale, "gateway:pairing.confirmed", { name })
+      : translate(locale, "gateway:people.welcome", { name: person }),
   );
   return true;
 }
@@ -111,13 +116,13 @@ async function decideAndReply(
   deps: GatewayDispatchDeps,
   adapter: GatewayAdapter,
   chat: ChatRow,
-  linked: Linked,
+  userId: string,
   toolCallId: string,
   allow: boolean,
   locale: Locale,
 ): Promise<void> {
   await deps.runs.decide({
-    userId: linked.userId,
+    userId,
     toolCallId,
     decision: { decision: allow ? "allow" : "deny" },
   });
@@ -164,9 +169,13 @@ async function postAndRespond(
   });
   deps.runs.signals.notify(connection.workspaceId);
   await sendTyping(deps, adapter, msg);
+  // A person without an account starts a run like anyone; answering a
+  // waiting one, or deciding, needs an account until approvals are routed.
   deps.runs.respond(
     chat.threadId,
-    { messageId: posted.id, bodyMd: posted.bodyMd, userId: linked.userId },
+    linked.userId === null
+      ? undefined
+      : { messageId: posted.id, bodyMd: posted.bodyMd, userId: linked.userId },
     [answering],
   );
 }
@@ -195,18 +204,22 @@ export async function handleInbound(
     }
     return;
   }
+  if (msg.isGroup !== true && isAccountRequest(msg.bodyText)) {
+    await sendTo(adapter, msg, accountRequestReply(deps.db, linked, locale));
+    return;
+  }
   if (!groupAllowed(connection, msg)) return;
   const chat = ensureGatewayChat(deps.db, connection, linked, msg, locale);
   if (!chat) return;
   rememberInbound(deps.db, chat, msg, new Date());
   const pending = pendingAsk(deps.db, chat.threadId);
   const verdict = parseApprovalReply(msg.bodyText);
-  if (pending && verdict !== undefined) {
+  if (pending && verdict !== undefined && linked.userId !== null) {
     await decideAndReply(
       deps,
       adapter,
       chat,
-      linked,
+      linked.userId,
       pending.id,
       verdict,
       locale,
@@ -241,7 +254,7 @@ export async function handleApprovalAction(
     connection.id,
     action.externalUserId,
   );
-  if (!linked) return;
+  if (!linked?.userId) return;
   if (
     connection.ownerMemberId !== null &&
     linked.memberId !== connection.ownerMemberId
@@ -278,7 +291,7 @@ export async function handleApprovalAction(
     deps,
     adapter,
     chat,
-    linked,
+    linked.userId,
     pending.id,
     action.allow,
     locale,

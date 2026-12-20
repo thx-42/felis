@@ -86,7 +86,11 @@
     "badFileName": "The file name is invalid. Send the file again with a readable name.",
     "webSearchKeyExists": "This search service already has a key in this workspace. Remove it first to set another.",
     "webSearchKeyInvalid": "{{provider}} refused this key. Check it on the service's site, then try again.",
-    "activityCursor": "This page of the log is no longer valid. Reload the log."
+    "activityCursor": "This page of the log is no longer valid. Reload the log.",
+    "claimTooManyTries": "Too many tries. Wait ten minutes, then ask for a new code by writing “my account” to the agent.",
+    "claimExpired": "This code has expired. Write “my account” to the agent again to get another one.",
+    "claimUnknown": "This code matches no one. Check the six digits or ask for a new one by writing “my account” to the agent.",
+    "claimAlreadyMember": "Your account is already in this workspace, so it can’t also become this person. Ask an admin to remove one of the two."
   },
   "board": {
     "defaultName": "General",

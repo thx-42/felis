@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { columnsClass } from "../manage/frame.tsx";
 import { useMe } from "../onboarding/queries.ts";
 import { UnsavedBar } from "../ui/unsaved-bar.tsx";
+import { AccountClaimSection } from "./account-claim.tsx";
 import { AppearanceSection } from "./appearance-section.tsx";
 import { MessagesSection } from "./messages-section.tsx";
 import { NotificationsSection } from "./notifications-section.tsx";
@@ -58,9 +59,12 @@ function PageSections({
     );
   }
   return (
-    <Section id="profile">
-      <ProfileSection draft={draft} />
-    </Section>
+    <>
+      <Section id="profile">
+        <ProfileSection draft={draft} />
+      </Section>
+      <AccountClaimSection />
+    </>
   );
 }
 

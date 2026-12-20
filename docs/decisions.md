@@ -4408,3 +4408,33 @@ Conception du plan `docs/tranches/32/02-journal.md` ; choix pris en route :
 - **Export** : `GET …/activity/export?format=csv|json`, 10 000 lignes au plus, avec les filtres
   de la vue. CSV écrit par **`csv-stringify`** (MIT, projet `csv` d'Adaltas, très utilisé) plutôt
   qu'un échappement maison.
+
+## D-296 — Personnes sans compte (2026-12-20, tranche 32, PR 1)
+
+Conception du plan `docs/tranches/32/01-membres.md` (D-293) ; choix pris en route, d'après la
+maquette `docs/maquettes/personnes-permissions.html` :
+
+- **Membre sans compte** : `member.display_name`, ni `user_id` ni `agent_id`. La contrainte
+  `member_single_identity` devient : au plus une identité, et une identité **ou** un nom.
+  Migration `0101_people_members` (reconstruction de la table `member`).
+- **Ajouter une personne** demande le droit `workspace`. Le rôle choisi est donné tout de suite.
+- **Code de liaison** : 24 h comme la maquette (le plan disait 10 min), mais au format
+  `ABC-1234` du jumelage (D-285) et non 4 chiffres, trop faciles à deviner. Usage unique ;
+  valable sur **toute** connexion partagée du workspace (`owner_member_id` nul). « Nouveau code »
+  annule le précédent et sert à relier une deuxième messagerie au même membre. Table
+  `member_code` (rangée dans `gateway-schema.ts`), code haché, comme les codes de jumelage.
+- **Se faire un compte** (suit la maquette, plus récente que le plan) : la personne écrit
+  « mon compte » à l'agent en privé, reçoit un code à **6 chiffres** valable 10 min, le tape
+  dans les réglages de son compte felis, voit l'aperçu (nom, workspace, rôles, messageries) puis
+  « C'est moi ». Le membre garde son nom, ses rôles et sa date d'arrivée ; `member.user_id` est
+  rempli. 5 essais par 10 min et par compte ; refusé (409) si le compte est déjà membre du
+  workspace. La proposition par l'admin depuis la fiche viendra avec la PR 5.
+- **Demandeur d'un run** : `run.requester_member_id` s'ajoute à `requester_user_id` (rempli par
+  la migration). `speakerIn` ne saute plus les humains sans compte : avant, dans un groupe, la
+  demande d'une personne sans compte était attribuée à l'humain précédent. Le journal (D-295)
+  filtre désormais sur le membre.
+- **Limites jusqu'à la PR 4** : une personne sans compte ne décide pas les cartes d'accord, ne
+  répond pas à un run en attente et ne déclenche pas le compactage automatique ; `/limits` lui
+  répond « indisponible ».
+- **Affichage** : poignée vide pour un membre sans compte ; la liste des membres montre « Pas de
+  compte » et ses messageries ; le menu de mention l'ignore.

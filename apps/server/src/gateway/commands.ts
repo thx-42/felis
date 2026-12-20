@@ -37,7 +37,8 @@ export type GatewayCommandInput = {
   chat: typeof gatewayChat.$inferSelect;
   locale: Locale;
   memberId: string;
-  userId: string;
+  /** None for a person without a felis account (D-296). */
+  userId: string | null;
   command: GatewayCommand;
 };
 
@@ -246,7 +247,9 @@ export async function executeCommand(
     case "limits":
       return input.chat.isGroup
         ? translate(locale, "gateway:commands.privateLimits")
-        : limitsReply(locale, await deps.limitsOf(input.userId));
+        : input.userId === null
+          ? translate(locale, "gateway:commands.unavailable")
+          : limitsReply(locale, await deps.limitsOf(input.userId));
     case "help":
       return helpReply(input);
     default:

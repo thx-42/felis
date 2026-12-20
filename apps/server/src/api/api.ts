@@ -61,6 +61,7 @@ import { memoryRoutes } from "./memory.ts";
 import { muteRoutes } from "./mute.ts";
 import { orgRoutes } from "./org.ts";
 import { panelRoutes } from "./panel.ts";
+import { peopleMemberRoutes } from "./people.ts";
 import { presenceRoutes } from "./presence.ts";
 import { profileRoutes } from "./profile.ts";
 import { projectRoutes } from "./projects.ts";
@@ -169,7 +170,8 @@ const peopleRoutes = ({ db, runs, vault }: ApiDeps) =>
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs))
-    .route("/", activityRoutes(db, vault));
+    .route("/", activityRoutes(db, vault))
+    .route("/", peopleMemberRoutes(db));
 
 /** Pairing, updates, reset, devtools and Gateway: only for a server that can do them (D-174, D-237, D-285). */
 function mountOptional(

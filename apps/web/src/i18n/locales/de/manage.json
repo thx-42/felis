@@ -40,7 +40,28 @@
     "leads": "{{role}}, Chef",
     "rolesOf": "Rollen von {{name}}",
     "actions": "Aktionen für {{name}}",
-    "also": "Auch {{roles}}"
+    "also": "Auch {{roles}}",
+    "noAccount": "Kein Konto",
+    "add": "Person hinzufügen",
+    "newCode": "Neuer Code"
+  },
+  "addPerson": {
+    "title": "Person hinzufügen",
+    "name": "Name",
+    "namePlaceholder": "Name der Person",
+    "role": "Rolle",
+    "noRole": "Keine Rolle",
+    "hint": "Kein felis-Konto nötig: Die Person spricht über ihre Messenger-App mit dem Agenten.",
+    "continue": "Weiter",
+    "codeTitle": "Sende diesen Code an {{name}}",
+    "reachHint": "{{name}} schickt diesen Code dem Agenten auf einem dieser Messenger:",
+    "noReach": "Mit dem Workspace ist kein Messenger verbunden: Verbinde zuerst einen unter Einstellungen › Gateway und fordere dann einen neuen Code an.",
+    "expiry": "Der Code gilt 24 Stunden.",
+    "copy": "Fertige Nachricht kopieren",
+    "copied": "Nachricht kopiert.",
+    "done": "Fertig",
+    "copyMessage": "Hallo {{name}}, um mit dem felis-Agenten zu sprechen, schick ihm diesen Code auf {{where}}: {{code}}",
+    "anywhere": "einem mit dem Workspace verbundenen Messenger"
   },
   "roles": {
     "new": "Neu",

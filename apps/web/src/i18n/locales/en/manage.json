@@ -40,7 +40,28 @@
     "leads": "{{role}}, chief",
     "rolesOf": "{{name}}’s roles",
     "actions": "Actions for {{name}}",
-    "also": "Also {{roles}}"
+    "also": "Also {{roles}}",
+    "noAccount": "No account",
+    "add": "Add a person",
+    "newCode": "New code"
+  },
+  "addPerson": {
+    "title": "Add a person",
+    "name": "Name",
+    "namePlaceholder": "The person’s name",
+    "role": "Role",
+    "noRole": "No role",
+    "hint": "No felis account needed: the person talks to the agent from their messaging app.",
+    "continue": "Continue",
+    "codeTitle": "Send this code to {{name}}",
+    "reachHint": "{{name}} sends this code to the agent on one of these messaging apps:",
+    "noReach": "No messaging app is linked to the workspace: link one in Settings › Gateway first, then ask for a new code.",
+    "expiry": "The code works for 24 hours.",
+    "copy": "Copy a ready-to-send message",
+    "copied": "Message copied.",
+    "done": "Done",
+    "copyMessage": "Hi {{name}}, to talk to the felis agent, send it this code on {{where}}: {{code}}",
+    "anywhere": "a messaging app linked to the workspace"
   },
   "roles": {
     "new": "New",

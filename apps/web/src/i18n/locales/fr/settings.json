@@ -78,6 +78,15 @@
     "confirm": "Valider",
     "cancel": "Annuler"
   },
+  "claim": {
+    "title": "Tu parlais déjà à un agent felis ?",
+    "hint": "Écris « mon compte » à l’agent sur ta messagerie : il te donne un code à entrer ici.",
+    "codeLabel": "Code à 6 chiffres",
+    "checking": "Vérification…",
+    "confirm": "C’est moi, relier mon compte",
+    "reject": "Ce n’est pas moi",
+    "done": "C’est fait : ton compte est relié à cette personne."
+  },
   "security": {
     "title": "Sécurité",
     "signOut": "Se déconnecter",

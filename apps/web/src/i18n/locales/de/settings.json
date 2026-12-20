@@ -78,6 +78,15 @@
     "confirm": "Bestätigen",
     "cancel": "Abbrechen"
   },
+  "claim": {
+    "title": "Hast du schon mit einem felis-Agenten gesprochen?",
+    "hint": "Schreib dem Agenten auf deinem Messenger „mein Konto“: Er gibt dir einen Code, den du hier eingibst.",
+    "codeLabel": "6-stelliger Code",
+    "checking": "Wird geprüft…",
+    "confirm": "Das bin ich, Konto verknüpfen",
+    "reject": "Das bin ich nicht",
+    "done": "Fertig: Dein Konto ist mit dieser Person verknüpft."
+  },
   "security": {
     "title": "Sicherheit",
     "signOut": "Abmelden",

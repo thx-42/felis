@@ -20,7 +20,7 @@ export function maskDeep(registry: Masker, value: unknown): unknown {
   return value;
 }
 
-/** The member, in this workspace, of the human a run works for (D-226). */
+/** The member, in this workspace, of the human a run works for (D-226, D-296). */
 export function requesterMemberOf(
   db: Database,
   runId: string | undefined,
@@ -34,7 +34,7 @@ export function requesterMemberOf(
       .innerJoin(
         member,
         and(
-          eq(member.userId, run.requesterUserId),
+          eq(member.id, run.requesterMemberId),
           eq(member.workspaceId, workspaceId),
         ),
       )

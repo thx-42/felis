@@ -8,6 +8,7 @@ import {
   handleSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { gatewayNetworks } from "./gateway.ts";
 import { idleReviewModeSchema } from "./idle-review.ts";
 import { lineSchema } from "./text.ts";
 import { workspaceSchema } from "./workspace.ts";
@@ -168,6 +169,10 @@ export const sidebarMemberSchema = z.object({
   nascent: z.boolean().optional(),
   /** A deleted agent: its messages still need its name and face (D-240). */
   retired: z.literal(true).optional(),
+  /** A person with no felis account, who talks only through messaging apps (D-296). */
+  noAccount: z.literal(true).optional(),
+  /** The messaging apps a human is linked through (Gateway). */
+  networks: z.array(z.enum(gatewayNetworks)).optional(),
   /** An agent that is one human's own, wherever they are. */
   personal: z.literal(true).optional(),
   /** A personal agent outside its home. */

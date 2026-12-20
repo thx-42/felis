@@ -17,7 +17,7 @@
   "pairing": {
     "confirmed": "✅ Hecho: {{name}} te reconoce en esta cuenta. Puedes hablarle aquí.",
     "alreadyLinked": "Esta cuenta ya está vinculada a un miembro de este workspace.",
-    "howToLink": "Todavía no reconozco esta cuenta. Para hablar con {{name}}, pide a alguien del espacio de trabajo que te añada y envíame aquí el código que te dé desde Ajustes › Gateway."
+    "howToLink": "¡Hola! Todavía no te conozco. Si alguien te dio un código para hablar con {{name}}, envíamelo aquí."
   },
   "commands": {
     "newCreated": "✨ Nueva sesión {{number}} con {{agent}}\nModelo: {{model}}\nRazonamiento: {{effort}}",
@@ -123,5 +123,10 @@
     "sent": "Archivo enviado · {{name}}",
     "unavailable": "No se pudo enviar. Comprueba la conexión y el archivo.",
     "tooLarge": "El archivo supera los 20 MiB. Reduce su tamaño."
+  },
+  "people": {
+    "welcome": "Anotado, {{name}}. Puedes hablarme aquí cuando quieras.",
+    "claimCode": "Tu código: {{code}}. Introdúcelo en felis, en los ajustes de tu cuenta, en los próximos 10 minutos.",
+    "alreadyAccount": "Esta cuenta de mensajería ya está vinculada a una cuenta de felis."
   }
 }

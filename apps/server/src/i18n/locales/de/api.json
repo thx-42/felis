@@ -86,7 +86,11 @@
     "badFileName": "Der Dateiname ist ungültig. Sende die Datei erneut mit einem lesbaren Namen.",
     "webSearchKeyExists": "Dieser Suchdienst hat in diesem Workspace bereits einen Schlüssel. Entferne ihn zuerst, um einen anderen festzulegen.",
     "webSearchKeyInvalid": "{{provider}} hat diesen Schlüssel abgelehnt. Prüfe ihn auf der Seite des Dienstes und versuche es erneut.",
-    "activityCursor": "Diese Seite des Protokolls ist nicht mehr gültig. Lade das Protokoll neu."
+    "activityCursor": "Diese Seite des Protokolls ist nicht mehr gültig. Lade das Protokoll neu.",
+    "claimTooManyTries": "Zu viele Versuche. Warte zehn Minuten und fordere dann einen neuen Code an, indem du dem Agenten „mein Konto“ schreibst.",
+    "claimExpired": "Dieser Code ist abgelaufen. Schreib dem Agenten erneut „mein Konto“, um einen neuen zu bekommen.",
+    "claimUnknown": "Dieser Code passt zu niemandem. Prüfe die sechs Ziffern oder fordere einen neuen an, indem du dem Agenten „mein Konto“ schreibst.",
+    "claimAlreadyMember": "Dein Konto ist bereits in diesem Workspace und kann daher nicht auch diese Person werden. Bitte einen Admin, eines der beiden zu entfernen."
   },
   "board": {
     "defaultName": "Allgemein",

@@ -40,7 +40,28 @@
     "leads": "{{role}}, chef",
     "rolesOf": "Rôles de {{name}}",
     "actions": "Actions pour {{name}}",
-    "also": "Aussi {{roles}}"
+    "also": "Aussi {{roles}}",
+    "noAccount": "Pas de compte",
+    "add": "Ajouter une personne",
+    "newCode": "Nouveau code"
+  },
+  "addPerson": {
+    "title": "Ajouter une personne",
+    "name": "Nom",
+    "namePlaceholder": "Nom de la personne",
+    "role": "Rôle",
+    "noRole": "Aucun rôle",
+    "hint": "Pas besoin de compte felis : la personne parle à l’agent depuis sa messagerie.",
+    "continue": "Continuer",
+    "codeTitle": "Envoie ce code à {{name}}",
+    "reachHint": "{{name}} écrit ce code à l’agent sur l’une de ces messageries :",
+    "noReach": "Aucune messagerie n’est reliée au workspace : relie d’abord une messagerie dans Paramètres › Gateway, puis demande un nouveau code.",
+    "expiry": "Le code marche 24 heures.",
+    "copy": "Copier un message prêt à envoyer",
+    "copied": "Message copié.",
+    "done": "Terminé",
+    "copyMessage": "Bonjour {{name}}, pour parler à l’agent felis, écris-lui ce code sur {{where}} : {{code}}",
+    "anywhere": "une messagerie reliée au workspace"
   },
   "roles": {
     "new": "Nouveau",

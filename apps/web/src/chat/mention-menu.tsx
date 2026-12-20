@@ -78,7 +78,7 @@ function groupItems(query: string, source: SuggestSource): Item[] {
 
 function memberItems(query: string, source: SuggestSource): Item[] {
   return stillHere(source.members)
-    .filter((m) => matches(query, m.handle, m.displayName))
+    .filter((m) => m.handle !== "" && matches(query, m.handle, m.displayName))
     .map((m) => {
       const token = `@${m.handle}`;
       const hint =

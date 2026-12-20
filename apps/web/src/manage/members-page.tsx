@@ -1,20 +1,25 @@
-import { isOwner, rankOf, rolesOf, type SidebarMember } from "@felis/shared";
-import { useNavigate } from "@tanstack/react-router";
+import {
+  hasRight,
+  type PersonCode,
+  rankOf,
+  rolesOf,
+  type SidebarMember,
+} from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
 import { ProfileCard } from "../app-views/profile-card.tsx";
-import { MemberAvatar } from "../avatar/member-avatar.tsx";
-import { useDmSender } from "../dms/use-dm-sender.ts";
 import { useStatuses } from "../presence/queries.ts";
 import { errorText } from "../settings/errors.ts";
+import { Button } from "../ui/button.tsx";
 import { Input } from "../ui/input.tsx";
 import { LineIcon } from "../ui/line-icon.tsx";
+import { PlusIcon } from "../ui/plus-icon.tsx";
+import { AddPersonDialog, PersonCodeDialog } from "./add-person-dialog.tsx";
 import { SettingsPane } from "./frame.tsx";
 import { icons } from "./icons.ts";
-import { LineText, lineClass, RoleDot, Rows } from "./parts.tsx";
-import { type People, useChangeRoles } from "./queries.ts";
-import { roleEntries } from "./role-menu.tsx";
+import { MemberLine } from "./member-line.tsx";
+import { Rows } from "./parts.tsx";
+import { type People, useChangeRoles, useNewPersonCode } from "./queries.ts";
 
 const kinds = ["all", "human", "agent"] as const;
 type Kind = (typeof kinds)[number];
@@ -40,97 +45,94 @@ export function membersFound(
     .sort((a, b) => rankOf(book, a.id) - rankOf(book, b.id));
 }
 
-type RowProps = {
-  workspaceId: string;
-  people: People;
-  member: SidebarMember;
-  change: ReturnType<typeof useChangeRoles>;
-  onProfile: () => void;
-};
-
-/** What one does with a member, besides their roles. */
-function useMemberEntries({
-  workspaceId,
-  people,
-  member,
-  onProfile,
-}: RowProps) {
-  const { t } = useTranslation("rooms");
-  const navigate = useNavigate();
-  const { error, sendDm } = useDmSender(workspaceId, () => undefined);
-  const { agentId } = member;
-  const profile = { label: t("memberRow.profile"), onSelect: onProfile };
-  const entries: MenuEntry[] =
-    agentId === undefined || member.theirs || member.id === people.self
-      ? [profile]
-      : [
-          profile,
-          { label: t("memberRow.dm"), onSelect: () => void sendDm(agentId) },
-          {
-            label: t("memberRow.settings"),
-            onSelect: () =>
-              void navigate({ to: "/agents/$agentId", params: { agentId } }),
-          },
-        ];
-  return { entries, error };
+function MemberFilters({
+  text,
+  onText,
+  kind,
+  onKind,
+}: {
+  text: string;
+  onText: (text: string) => void;
+  kind: Kind;
+  onKind: (kind: Kind) => void;
+}) {
+  const { t } = useTranslation("manage");
+  return (
+    <div className="flex flex-wrap items-center gap-2.5">
+      <span className="relative min-w-0 flex-1 sm:max-w-[320px]">
+        <LineIcon
+          d={icons.search}
+          className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
+        />
+        <Input
+          type="search"
+          aria-label={t("members.search")}
+          placeholder={t("members.search")}
+          value={text}
+          onChange={(event) => onText(event.target.value)}
+          className="pl-9"
+        />
+      </span>
+      <fieldset aria-label={t("members.filter")} className="seg">
+        {kinds.map((one) => (
+          <button
+            key={one}
+            type="button"
+            aria-pressed={kind === one}
+            className={kind === one ? "on" : ""}
+            onClick={() => onKind(one)}
+          >
+            {t(`members.kind.${one}`)}
+          </button>
+        ))}
+      </fieldset>
+    </div>
+  );
 }
 
-function MemberLine(props: RowProps) {
-  const { people, member, change } = props;
-  const { t } = useTranslation(["manage", "rooms"]);
-  const { book } = people;
-  const { entries, error } = useMemberEntries(props);
-  const roles = roleEntries(t, people, member, (roleId, held) =>
-    change.mutate({
-      kind: held ? "give" : "take",
-      roleId,
-      memberId: member.id,
-    }),
-  );
-  const kind = isOwner(book, member.id)
-    ? t("manage:roles.owner")
-    : t(member.kind === "agent" ? "rooms:org.agent" : "rooms:org.human");
-  const name = member.displayName;
+function AddPersonButton({ onAdd }: { onAdd: () => void }) {
+  const { t } = useTranslation("manage");
   return (
-    <li className={`${lineClass} flex-wrap`}>
-      <MemberAvatar member={member} size={32} />
-      <span className="w-36 flex-none max-md:w-auto max-md:flex-1">
-        <LineText name={name} hint={error ?? kind} />
-      </span>
-      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 max-md:order-last max-md:flex-none max-md:basis-full max-md:pl-11">
-        {rolesOf(book, member.id).map((role) => (
-          <span key={role.id} className="chip">
-            <RoleDot color={role.color} />
-            {role.team && role.chiefMemberId === member.id
-              ? t("manage:members.leads", { role: role.name })
-              : role.name}
-          </span>
-        ))}
-        {roles.some((entry) => !entry.disabled) ? (
-          <ButtonMenu
-            label={t("manage:members.rolesOf", { name })}
-            entries={roles}
-            className="chip cursor-pointer !px-1.5 hover:bg-hover hover:text-ink max-md:h-8 max-md:!px-2.5"
-          >
-            <LineIcon d={icons.plus} className="size-[13px]" />
-          </ButtonMenu>
-        ) : null}
-      </span>
-      <ButtonMenu
-        label={t("manage:members.actions", { name })}
-        entries={
-          roles.length > 0
-            ? [
-                ...entries,
-                { label: t("manage:sections.roles"), entries: roles },
-              ]
-            : entries
-        }
-        className="icon-btn max-md:size-[var(--touch)]"
-      >
-        <LineIcon d={icons.more} className="[stroke-width:2.6]" />
-      </ButtonMenu>
-    </li>
+    <Button size="sm" onClick={onAdd}>
+      <PlusIcon />
+      {t("members.add")}
+    </Button>
+  );
+}
+
+/** The add-person window, and the new code for a person without an account. */
+function MemberDialogs({
+  workspaceId,
+  roles,
+  adding,
+  fresh,
+  onCloseAdd,
+  onCloseFresh,
+}: {
+  workspaceId: string;
+  roles: People["book"]["roles"];
+  adding: boolean;
+  fresh: { name: string; code: PersonCode } | undefined;
+  onCloseAdd: () => void;
+  onCloseFresh: () => void;
+}) {
+  return (
+    <>
+      {adding ? (
+        <AddPersonDialog
+          workspaceId={workspaceId}
+          roles={roles}
+          onClose={onCloseAdd}
+        />
+      ) : null}
+      {fresh ? (
+        <PersonCodeDialog
+          name={fresh.name}
+          code={fresh.code}
+          onClose={onCloseFresh}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -148,43 +150,39 @@ export function MembersPage({
   const [text, setText] = useState("");
   const [kind, setKind] = useState<Kind>("all");
   const [shown, setShown] = useState<SidebarMember>();
+  const [adding, setAdding] = useState(false);
+  const [fresh, setFresh] = useState<{ name: string; code: PersonCode }>();
   const change = useChangeRoles(workspaceId);
+  const codeFor = useNewPersonCode(workspaceId);
+  const canAdd = hasRight(people.book, people.self, "workspace");
   const statuses = useStatuses(workspaceId);
   const found = membersFound(people, kind, text);
+  const newCode = (member: SidebarMember) =>
+    codeFor.mutate(member.id, {
+      onSuccess: (code) => setFresh({ name: member.displayName, code }),
+    });
   return (
-    <SettingsPane title={t("sections.members")} onBack={onBack}>
-      <div className="flex flex-wrap items-center gap-2.5">
-        <span className="relative min-w-0 flex-1 sm:max-w-[320px]">
-          <LineIcon
-            d={icons.search}
-            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3"
-          />
-          <Input
-            type="search"
-            aria-label={t("members.search")}
-            placeholder={t("members.search")}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            className="pl-9"
-          />
-        </span>
-        <fieldset aria-label={t("members.filter")} className="seg">
-          {kinds.map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={kind === one}
-              className={kind === one ? "on" : ""}
-              onClick={() => setKind(one)}
-            >
-              {t(`members.kind.${one}`)}
-            </button>
-          ))}
-        </fieldset>
-      </div>
+    <SettingsPane
+      title={t("sections.members")}
+      onBack={onBack}
+      actions={
+        canAdd ? <AddPersonButton onAdd={() => setAdding(true)} /> : null
+      }
+    >
+      <MemberFilters
+        text={text}
+        onText={setText}
+        kind={kind}
+        onKind={setKind}
+      />
       {change.error ? (
         <p role="alert" className="text-sm text-danger">
           {errorText(change.error)}
+        </p>
+      ) : null}
+      {codeFor.error ? (
+        <p role="alert" className="text-sm text-danger">
+          {errorText(codeFor.error)}
         </p>
       ) : null}
       {found.length === 0 ? (
@@ -199,6 +197,7 @@ export function MembersPage({
               member={member}
               change={change}
               onProfile={() => setShown(member)}
+              onNewCode={canAdd ? () => newCode(member) : undefined}
             />
           ))}
         </Rows>
@@ -211,6 +210,14 @@ export function MembersPage({
           onClose={() => setShown(undefined)}
         />
       ) : null}
+      <MemberDialogs
+        workspaceId={workspaceId}
+        roles={people.book.roles}
+        adding={adding}
+        fresh={fresh}
+        onCloseAdd={() => setAdding(false)}
+        onCloseFresh={() => setFresh(undefined)}
+      />
     </SettingsPane>
   );
 }
