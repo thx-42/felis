@@ -708,6 +708,13 @@
       "when": 1797729941099,
       "tag": "0100_agent_activity",
       "breakpoints": true
+    },
+    {
+      "idx": 101,
+      "version": "6",
+      "when": 1797730672138,
+      "tag": "0101_people_members",
+      "breakpoints": true
     }
   ]
 }

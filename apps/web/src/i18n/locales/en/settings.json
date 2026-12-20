@@ -78,6 +78,15 @@
     "confirm": "Confirm",
     "cancel": "Cancel"
   },
+  "claim": {
+    "title": "You already talked to a felis agent?",
+    "hint": "Write “my account” to the agent from your messaging app: it gives you a code to enter here.",
+    "codeLabel": "6-digit code",
+    "checking": "Checking…",
+    "confirm": "That’s me, link my account",
+    "reject": "That’s not me",
+    "done": "Done: your account is linked to this person."
+  },
   "security": {
     "title": "Security",
     "signOut": "Sign out",

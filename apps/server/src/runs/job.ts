@@ -1,9 +1,9 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { run } from "../db/schema.ts";
+import { member, run } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { speakerIn } from "../providers/account.ts";
+import { type Speaker, speakerMemberIn } from "../providers/account.ts";
 import type { SecretRegistry } from "../secret-registry.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { threadContext } from "./prompt.ts";
@@ -39,14 +39,15 @@ export function createJob(
 ): Job {
   const { workspace } = threadContext(db, threadId);
   const runId = newId();
+  const asked = requesterOf(db, workspace.id, threadId, requester);
   db.insert(run)
     .values({
       id: runId,
       threadId,
       agentMemberId: agent,
       status: "running",
-      requesterUserId:
-        requester === undefined ? (speakerIn(db, threadId) ?? null) : requester,
+      requesterUserId: asked.userId,
+      requesterMemberId: asked.memberId,
       // Both are filled in once the agent file has been read.
       providerId: "",
       model: "",
@@ -54,6 +55,30 @@ export function createJob(
     })
     .run();
   return { runId, threadId, workspaceId: workspace.id, agentMemberId: agent };
+}
+
+/** The human a new run works for, as an account and as a member (D-296). */
+function requesterOf(
+  db: Database,
+  workspaceId: string,
+  threadId: string,
+  requester: string | null | undefined,
+): Speaker {
+  if (requester === undefined) {
+    const speaker = speakerMemberIn(db, threadId);
+    if (!speaker) return { userId: null, memberId: null };
+    if (speaker.memberId || !speaker.userId) return speaker;
+    requester = speaker.userId;
+  }
+  if (requester === null) return { userId: null, memberId: null };
+  const seat = db
+    .select({ id: member.id })
+    .from(member)
+    .where(
+      and(eq(member.userId, requester), eq(member.workspaceId, workspaceId)),
+    )
+    .get();
+  return { userId: requester, memberId: seat?.id ?? null };
 }
 
 export function jobOf(db: Database, runId: string) {

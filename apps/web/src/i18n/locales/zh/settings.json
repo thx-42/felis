@@ -78,6 +78,15 @@
     "confirm": "确认",
     "cancel": "取消"
   },
+  "claim": {
+    "title": "你之前和 felis 智能体聊过吗？",
+    "hint": "在消息应用中向智能体发送“我的账户”：它会给你一个代码，在此处输入。",
+    "codeLabel": "6 位代码",
+    "checking": "正在检查…",
+    "confirm": "是我，关联我的账户",
+    "reject": "不是我",
+    "done": "完成：你的账户已与此人关联。"
+  },
   "security": {
     "title": "安全",
     "signOut": "退出登录",

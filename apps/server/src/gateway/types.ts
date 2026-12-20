@@ -205,7 +205,7 @@ export type GatewayService = {
   resolveLinkedMember(
     connectionId: string,
     externalUserId: string,
-  ): { memberId: string; userId: string } | undefined;
+  ): { memberId: string; userId: string | null } | undefined;
   handleInbound(
     connectionId: string,
     message: GatewayInboundMessage,

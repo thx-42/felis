@@ -40,7 +40,28 @@
     "leads": "{{role}}（チーフ）",
     "rolesOf": "{{name}}のロール",
     "actions": "{{name}}の操作",
-    "also": "ほかに {{roles}}"
+    "also": "ほかに {{roles}}",
+    "noAccount": "アカウントなし",
+    "add": "人を追加",
+    "newCode": "新しいコード"
+  },
+  "addPerson": {
+    "title": "人を追加",
+    "name": "名前",
+    "namePlaceholder": "相手の名前",
+    "role": "ロール",
+    "noRole": "ロールなし",
+    "hint": "felis アカウントは不要です。その人はメッセージアプリからエージェントに話しかけます。",
+    "continue": "進む",
+    "codeTitle": "このコードを{{name}}に送ってください",
+    "reachHint": "{{name}}は次のいずれかのメッセージアプリでエージェントにこのコードを送ります：",
+    "noReach": "ワークスペースにメッセージアプリが接続されていません。先に設定 › Gateway で接続してから、新しいコードを発行してください。",
+    "expiry": "コードは24時間有効です。",
+    "copy": "そのまま送れるメッセージをコピー",
+    "copied": "メッセージをコピーしました。",
+    "done": "完了",
+    "copyMessage": "{{name}}さん、felis のエージェントと話すには、{{where}}でこのコードを送ってください：{{code}}",
+    "anywhere": "ワークスペースに接続されたメッセージアプリ"
   },
   "roles": {
     "new": "新規",

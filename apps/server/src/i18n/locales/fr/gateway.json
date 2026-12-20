@@ -17,7 +17,7 @@
   "pairing": {
     "confirmed": "✅ C’est fait : {{name}} te reconnaît sur ce compte. Tu peux lui parler ici.",
     "alreadyLinked": "Ce compte est déjà relié à un membre de ce workspace.",
-    "howToLink": "Je ne reconnais pas encore ce compte. Pour parler à {{name}}, demande à quelqu’un de l’espace de travail de t’ajouter, puis envoie-moi ici le code qu’il te donnera depuis Paramètres › Gateway."
+    "howToLink": "Bonjour ! Je ne vous connais pas encore. Si on vous a donné un code pour parler à {{name}}, envoyez-le-moi ici."
   },
   "commands": {
     "newCreated": "✨ Nouvelle session {{number}} avec {{agent}}\nModèle : {{model}}\nRaisonnement : {{effort}}",
@@ -123,5 +123,10 @@
     "sent": "Fichier envoyé · {{name}}",
     "unavailable": "Envoi impossible. Vérifie la connexion et le fichier.",
     "tooLarge": "Le fichier dépasse 20 Mio. Réduis sa taille."
+  },
+  "people": {
+    "welcome": "C’est noté, {{name}}. Vous pouvez me parler ici quand vous voulez.",
+    "claimCode": "Votre code : {{code}}. Entrez-le dans felis, dans les paramètres de votre compte, dans les 10 minutes.",
+    "alreadyAccount": "Ce compte de messagerie est déjà relié à un compte felis."
   }
 }

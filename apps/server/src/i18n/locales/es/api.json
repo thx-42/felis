@@ -86,7 +86,11 @@
     "badFileName": "El nombre del archivo no es válido. Vuelve a enviar el archivo con un nombre legible.",
     "webSearchKeyExists": "Este servicio de búsqueda ya tiene una clave en este workspace. Elimínala primero para poner otra.",
     "webSearchKeyInvalid": "{{provider}} rechazó esta clave. Compruébala en el sitio del servicio y vuelve a intentarlo.",
-    "activityCursor": "Esta página del registro ya no es válida. Vuelve a cargar el registro."
+    "activityCursor": "Esta página del registro ya no es válida. Vuelve a cargar el registro.",
+    "claimTooManyTries": "Demasiados intentos. Espera diez minutos y pide un código nuevo escribiendo «mi cuenta» al agente.",
+    "claimExpired": "Este código ha caducado. Escribe de nuevo «mi cuenta» al agente para recibir otro.",
+    "claimUnknown": "Este código no corresponde a nadie. Revisa los seis dígitos o pide uno nuevo escribiendo «mi cuenta» al agente.",
+    "claimAlreadyMember": "Tu cuenta ya forma parte de este workspace, así que no puede convertirse también en esta persona. Pide a un admin que retire a uno de los dos."
   },
   "board": {
     "defaultName": "General",

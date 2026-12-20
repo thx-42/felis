@@ -86,7 +86,11 @@
     "badFileName": "Le nom du fichier est invalide. Renvoie-le avec un nom lisible.",
     "webSearchKeyExists": "Ce service de recherche a déjà une clé dans ce workspace. Supprime-la d’abord pour en mettre une autre.",
     "webSearchKeyInvalid": "{{provider}} a refusé cette clé. Vérifie-la sur le site du service, puis réessaie.",
-    "activityCursor": "Cette page du journal n’est plus valable. Recharge le journal."
+    "activityCursor": "Cette page du journal n’est plus valable. Recharge le journal.",
+    "claimTooManyTries": "Trop d’essais. Attends dix minutes, puis demande un nouveau code en écrivant « mon compte » à l’agent.",
+    "claimExpired": "Ce code a expiré. Écris de nouveau « mon compte » à l’agent pour en recevoir un autre.",
+    "claimUnknown": "Ce code ne correspond à personne. Vérifie les six chiffres ou demande-en un nouveau en écrivant « mon compte » à l’agent.",
+    "claimAlreadyMember": "Ton compte fait déjà partie de ce workspace : il ne peut pas aussi devenir cette personne. Demande à un admin de retirer l’un des deux."
   },
   "board": {
     "defaultName": "Général",

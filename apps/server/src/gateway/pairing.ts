@@ -1,10 +1,22 @@
-import { createHash, randomBytes } from "node:crypto";
 import type { GatewayPairing } from "@felis/shared";
 import { and, eq, isNull, or } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { gatewayLink, gatewayPairing, member } from "../db/schema.ts";
+import {
+  gatewayConnection,
+  gatewayLink,
+  gatewayPairing,
+  member,
+} from "../db/schema.ts";
 import { AppError } from "../errors.ts";
+import { consumeMemberCode, findMemberCode } from "../people/member-codes.ts";
+import {
+  codeAlphabet,
+  hashCode,
+  normalizeCode,
+  prefixAlphabet,
+  randomChars,
+} from "./code-text.ts";
 import { connectionRow, selfMember } from "./store-helpers.ts";
 
 const codeLifetimeMs = 10 * 60_000;
@@ -12,7 +24,7 @@ const attemptWindowMs = 5 * 60_000;
 const maxAttemptsPerWindow = 10;
 const pairingAttempts = new Map<string, number[]>();
 
-function admitPairingAttempt(
+export function admitPairingAttempt(
   connectionId: string,
   externalUserId: string,
   now: number,
@@ -26,31 +38,10 @@ function admitPairingAttempt(
   pairingAttempts.set(key, list);
   return true;
 }
-/** No 0, 1, I, L or O, which look alike when typed. */
-const codeAlphabet = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
-const prefixAlphabet = "ABCDEFGHJKMNPQRSTUVWXYZ";
-
 export type PairingResult =
   | { status: "linked"; memberId: string }
   | { status: "expired" }
   | { status: "none" };
-
-function randomChars(length: number, alphabet: string): string {
-  const bytes = randomBytes(length);
-  let out = "";
-  for (let index = 0; index < length; index += 1) {
-    out += alphabet.charAt((bytes[index] ?? 0) % alphabet.length);
-  }
-  return out;
-}
-
-function normalizeCode(text: string): string {
-  return text.trim().toUpperCase();
-}
-
-function hashCode(code: string): string {
-  return createHash("sha256").update(code, "utf8").digest("hex");
-}
 
 /** A 10-minute single-use code to link the caller's external account. */
 export function createPairingCode(
@@ -132,6 +123,74 @@ function upsertLink(
     .run();
 }
 
+type Claimable = {
+  memberId: string;
+  expiresAt: Date;
+  consume(tx: Pick<Database, "update">, now: Date): boolean;
+};
+
+/** A code made on this connection for oneself (D-285). */
+function connectionCode(
+  db: Database,
+  connectionId: string,
+  codeHash: string,
+): Claimable | undefined {
+  const found = db
+    .select()
+    .from(gatewayPairing)
+    .where(
+      and(
+        eq(gatewayPairing.connectionId, connectionId),
+        isNull(gatewayPairing.consumedAt),
+        eq(gatewayPairing.codeHash, codeHash),
+      ),
+    )
+    .get();
+  if (!found) return undefined;
+  return {
+    memberId: found.memberId,
+    expiresAt: found.expiresAt,
+    consume: (tx, now) =>
+      tx
+        .update(gatewayPairing)
+        .set({ consumedAt: now })
+        .where(
+          and(
+            eq(gatewayPairing.id, found.id),
+            isNull(gatewayPairing.consumedAt),
+          ),
+        )
+        .run().changes === 1,
+  };
+}
+
+/**
+ * A person's code made in the members' page: good on any connection of the
+ * workspace that is not someone's own (D-296).
+ */
+function personCode(
+  db: Database,
+  connectionId: string,
+  text: string,
+): Claimable | undefined {
+  const connection = db
+    .select()
+    .from(gatewayConnection)
+    .where(eq(gatewayConnection.id, connectionId))
+    .get();
+  if (!connection || connection.ownerMemberId !== null) return undefined;
+  const found = findMemberCode(db, "link", text, connection.workspaceId);
+  if (found === undefined) return undefined;
+  if (found === "expired") {
+    return { memberId: "", expiresAt: new Date(0), consume: () => false };
+  }
+  return {
+    memberId: found.memberId,
+    expiresAt: found.expiresAt,
+    consume: (tx, now) => consumeMemberCode(tx, found.id, now),
+  };
+}
+
 /** Consumes a pairing code sent by an external account; never reuses one. */
 export function tryConsumePairing(
   db: Database,
@@ -145,19 +204,9 @@ export function tryConsumePairing(
   if (!admitPairingAttempt(connectionId, externalUserId, Date.now())) {
     return { status: "none" };
   }
-  const codeHash = hashCode(normalized);
-  const rows = db
-    .select()
-    .from(gatewayPairing)
-    .where(
-      and(
-        eq(gatewayPairing.connectionId, connectionId),
-        isNull(gatewayPairing.consumedAt),
-        eq(gatewayPairing.codeHash, codeHash),
-      ),
-    )
-    .all();
-  const found = rows[0];
+  const found =
+    connectionCode(db, connectionId, hashCode(normalized)) ??
+    personCode(db, connectionId, normalized);
   if (!found) return { status: "none" };
   const now = new Date();
   if (found.expiresAt.getTime() <= now.getTime()) {
@@ -165,14 +214,7 @@ export function tryConsumePairing(
   }
   let linked = false;
   db.transaction((tx) => {
-    const changed = tx
-      .update(gatewayPairing)
-      .set({ consumedAt: now })
-      .where(
-        and(eq(gatewayPairing.id, found.id), isNull(gatewayPairing.consumedAt)),
-      )
-      .run();
-    if (changed.changes !== 1) return;
+    if (!found.consume(tx, now)) return;
     upsertLink(tx, {
       connectionId,
       memberId: found.memberId,
@@ -191,7 +233,7 @@ export function resolveLinkedMember(
   db: Database,
   connectionId: string,
   externalUserId: string,
-): { memberId: string; userId: string } | undefined {
+): { memberId: string; userId: string | null } | undefined {
   const row = db
     .select({ memberId: gatewayLink.memberId, userId: member.userId })
     .from(gatewayLink)
@@ -203,6 +245,6 @@ export function resolveLinkedMember(
       ),
     )
     .get();
-  if (!row?.userId) return undefined;
-  return { memberId: row.memberId, userId: row.userId };
+  // A person without a felis account talks through here only (D-296).
+  return row;
 }

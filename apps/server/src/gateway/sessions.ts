@@ -50,7 +50,7 @@ function activate(db: Database, input: GatewayCommandInput, threadId: string) {
       .where(eq(message.threadId, chat.threadId))
       .orderBy(desc(message.id))
       .get();
-    if (last) markRead(db, userId, chat.threadId, last.id);
+    if (last && userId !== null) markRead(db, userId, chat.threadId, last.id);
   }
   db.update(gatewayChat)
     .set({ threadId, updatedAt: new Date() })

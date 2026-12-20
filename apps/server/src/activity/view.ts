@@ -135,7 +135,7 @@ function toolConditions(
     reader.admin
       ? undefined
       : or(
-          eq(run.requesterUserId, reader.userId),
+          eq(run.requesterMemberId, reader.memberId),
           own.length ? inArray(run.agentMemberId, own) : sql`0`,
         ),
   );
@@ -172,7 +172,7 @@ function toolItems(
     .leftJoin(
       requester,
       and(
-        eq(requester.userId, run.requesterUserId),
+        eq(requester.id, run.requesterMemberId),
         eq(requester.workspaceId, reader.workspaceId),
       ),
     )

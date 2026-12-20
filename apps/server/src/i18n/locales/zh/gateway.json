@@ -17,7 +17,7 @@
   "pairing": {
     "confirmed": "✅ 完成：{{name}} 已在该账号上认出你。你可以在这里和它对话。",
     "alreadyLinked": "此账号已关联到该工作区的一名成员。",
-    "howToLink": "我还不认识这个账号。要和 {{name}} 交谈，请让工作区里的人添加你，然后把对方在 设置 › Gateway 中给你的代码发到这里。"
+    "howToLink": "你好！我还不认识你。如果有人给了你和 {{name}} 聊天的验证码，请在这里发给我。"
   },
   "commands": {
     "newCreated": "✨ 与 {{agent}} 的新会话 {{number}}\n模型：{{model}}\n推理强度：{{effort}}",
@@ -123,5 +123,10 @@
     "sent": "已发送文件 · {{name}}",
     "unavailable": "无法发送，请检查连接和文件。",
     "tooLarge": "文件超过 20 MiB，请缩小文件。"
+  },
+  "people": {
+    "welcome": "好的，{{name}}。你可以随时在这里和我聊天。",
+    "claimCode": "你的验证码：{{code}}。请在 10 分钟内在 felis 的账户设置中输入。",
+    "alreadyAccount": "这个通讯账号已经关联了一个 felis 账户。"
   }
 }

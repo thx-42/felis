@@ -1,6 +1,9 @@
 import {
+  type AddPerson,
+  addPersonSchema,
   type CreateRole,
   createRoleSchema,
+  personCodeSchema,
   type RoleBook,
   roleBookSchema,
   type SidebarMember,
@@ -16,6 +19,38 @@ import { useMe } from "../onboarding/queries.ts";
 const rolesKey = (workspaceId: string) => ["roles", workspaceId];
 const base = (workspaceId: string) =>
   `/api/workspaces/${encodeURIComponent(workspaceId)}/roles`;
+const peopleBase = (workspaceId: string) =>
+  `/api/workspaces/${encodeURIComponent(workspaceId)}/people`;
+
+/** A person without an account joins the workspace, with a code to send the agent. */
+export function useAddPerson(workspaceId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (person: AddPerson) =>
+      api(peopleBase(workspaceId), personCodeSchema, {
+        method: "POST",
+        body: addPersonSchema.parse(person),
+      }),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["sidebar", workspaceId] }),
+        queryClient.invalidateQueries({ queryKey: rolesKey(workspaceId) }),
+      ]);
+    },
+  });
+}
+
+/** A fresh code for someone still without an account: the last one stops working. */
+export function useNewPersonCode(workspaceId: string) {
+  return useMutation({
+    mutationFn: (memberId: string) =>
+      api(
+        `${peopleBase(workspaceId)}/${encodeURIComponent(memberId)}/code`,
+        personCodeSchema,
+        { method: "POST" },
+      ),
+  });
+}
 
 export function useRoleBook(workspaceId: string | undefined) {
   return useQuery({

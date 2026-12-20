@@ -33,22 +33,30 @@ export function ownerOf(db: Database, source: ProviderRow) {
     .get();
 }
 
+/** Who spoke: a member, and their account when they have one (D-296). */
+export type Speaker = { memberId: string | null; userId: string | null };
+
 /**
  * The human a thread is being answered for: whoever spoke last in what the
- * agent reads. Hidden asks are written in a member's name without anyone
- * typing them, so they do not count. Nobody when agents work on their own.
+ * agent reads, with or without a felis account. Hidden asks are written in a
+ * member's name without anyone typing them, so they do not count. Nobody when
+ * agents work on their own.
  */
-export function speakerIn(db: Database, threadId: string): string | undefined {
+export function speakerMemberIn(
+  db: Database,
+  threadId: string,
+): Speaker | undefined {
   // A goal works for whoever launched it, though nobody speaks there (D-232).
   const working = goalOfThread(db, threadId);
   if (working) {
-    return goalOf(db, working.rootId)?.requesterUserId ?? undefined;
+    const userId = goalOf(db, working.rootId)?.requesterUserId;
+    return userId ? { memberId: null, userId } : undefined;
   }
   const spoken = contextMessages(db, threadId).filter((entry) => !entry.hidden);
   if (spoken.length === 0) return undefined;
   const humans = new Map(
     db
-      .select({ id: member.id, userId: member.userId })
+      .select({ id: member.id, userId: member.userId, agentId: member.agentId })
       .from(member)
       .where(
         inArray(member.id, [
@@ -56,11 +64,23 @@ export function speakerIn(db: Database, threadId: string): string | undefined {
         ]),
       )
       .all()
-      .flatMap((row) => (row.userId ? [[row.id, row.userId] as const] : [])),
+      .flatMap((row) =>
+        row.agentId === null
+          ? [[row.id, { memberId: row.id, userId: row.userId }] as const]
+          : [],
+      ),
   );
   return spoken
     .map((entry) => humans.get(entry.authorMemberId))
-    .findLast((userId) => userId !== undefined);
+    .findLast((found) => found !== undefined);
+}
+
+/**
+ * The account of that human. A person without one is still the last to have
+ * spoken: the request is never put on whoever spoke before them.
+ */
+export function speakerIn(db: Database, threadId: string): string | undefined {
+  return speakerMemberIn(db, threadId)?.userId ?? undefined;
 }
 
 /** The speaker's own account of the same service, from their space. */

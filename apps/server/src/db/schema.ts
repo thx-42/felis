@@ -91,6 +91,8 @@ export const member = sqliteTable(
       .references(() => workspace.id, { onDelete: "cascade" }),
     userId: text("user_id").references(() => user.id, { onDelete: "cascade" }),
     agentId: text("agent_id"),
+    /** The name of a person with no felis account, who talks through the Gateway (D-296). */
+    displayName: text("display_name"),
     role: text("role").notNull(),
     /** Shown as « member since » on profile cards. */
     joinedAt: integer("joined_at", { mode: "timestamp_ms" }),
@@ -98,9 +100,10 @@ export const member = sqliteTable(
     position: integer("position"),
   },
   (t) => [
+    // An account, an agent, or a named person without an account (D-296).
     check(
       "member_single_identity",
-      sql`((${t.userId} IS NOT NULL) + (${t.agentId} IS NOT NULL)) = 1`,
+      sql`((${t.userId} IS NOT NULL) + (${t.agentId} IS NOT NULL)) <= 1 AND (${t.userId} IS NOT NULL OR ${t.agentId} IS NOT NULL OR ${t.displayName} IS NOT NULL)`,
     ),
     uniqueIndex("member_workspace_user_unique").on(t.workspaceId, t.userId),
     uniqueIndex("member_workspace_agent_unique").on(t.workspaceId, t.agentId),
@@ -182,6 +185,8 @@ export const run = sqliteTable(
       .default([]),
     /** The human this run works for; none when no human asked (D-226). */
     requesterUserId: text("requester_user_id"),
+    /** The same human as a member, even one without an account (D-296). */
+    requesterMemberId: text("requester_member_id"),
     /** How much of the run's text already went into messages. */
     postedChars: integer("posted_chars").notNull().default(0),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),

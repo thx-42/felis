@@ -211,3 +211,27 @@ export const gatewaySession = sqliteTable(
   },
   (t) => [uniqueIndex("gateway_session_number").on(t.chatId, t.number)],
 );
+
+/**
+ * A hashed one-time code about a member (D-296): `link` is sent from a
+ * messaging app to reach the agent as that person; `claim` is typed in felis
+ * by a signed-in human to make that person their account.
+ */
+export const memberCode = sqliteTable(
+  "member_code",
+  {
+    id: text("id").primaryKey(),
+    workspaceId: text("workspace_id")
+      .notNull()
+      .references(() => workspace.id, { onDelete: "cascade" }),
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    kind: text("kind", { enum: ["link", "claim"] }).notNull(),
+    codeHash: text("code_hash").notNull(),
+    expiresAt: at("expires_at").notNull(),
+    consumedAt: at("consumed_at"),
+    createdAt: at("created_at").notNull(),
+  },
+  (t) => [index("member_code_hash_index").on(t.kind, t.codeHash)],
+);

@@ -86,7 +86,11 @@
     "badFileName": "文件名无效。请用可读的文件名重新发送文件。",
     "webSearchKeyExists": "此搜索服务在该工作区已有密钥。请先删除它再设置新的。",
     "webSearchKeyInvalid": "{{provider}} 拒绝了此密钥。请在该服务的网站上检查后重试。",
-    "activityCursor": "此日志页面已失效。请重新加载日志。"
+    "activityCursor": "此日志页面已失效。请重新加载日志。",
+    "claimTooManyTries": "尝试次数过多。请等待十分钟，然后向智能体发送“我的账户”获取新验证码。",
+    "claimExpired": "该验证码已过期。请再次向智能体发送“我的账户”获取新的验证码。",
+    "claimUnknown": "该验证码不对应任何人。请检查六位数字，或向智能体发送“我的账户”获取新的验证码。",
+    "claimAlreadyMember": "你的账户已经在这个工作区中，因此不能同时成为此人。请让管理员移除其中一个。"
   },
   "board": {
     "defaultName": "通用",

@@ -40,7 +40,28 @@
     "leads": "{{role}}，负责人",
     "rolesOf": "{{name}}的角色",
     "actions": "对{{name}}的操作",
-    "also": "还有 {{roles}}"
+    "also": "还有 {{roles}}",
+    "noAccount": "无账户",
+    "add": "添加人员",
+    "newCode": "新代码"
+  },
+  "addPerson": {
+    "title": "添加人员",
+    "name": "姓名",
+    "namePlaceholder": "此人的姓名",
+    "role": "角色",
+    "noRole": "无角色",
+    "hint": "无需 felis 账户：此人通过自己的消息应用与智能体对话。",
+    "continue": "继续",
+    "codeTitle": "将此代码发送给{{name}}",
+    "reachHint": "{{name}}通过以下任一消息应用把此代码发给智能体：",
+    "noReach": "工作区尚未连接任何消息应用：请先在设置 › Gateway 中连接一个，然后获取新代码。",
+    "expiry": "代码有效期为 24 小时。",
+    "copy": "复制可直接发送的消息",
+    "copied": "消息已复制。",
+    "done": "完成",
+    "copyMessage": "{{name}}你好，要与 felis 智能体对话，请在{{where}}向它发送此代码：{{code}}",
+    "anywhere": "已连接到工作区的消息应用"
   },
   "roles": {
     "new": "新建",

@@ -1,5 +1,6 @@
 import type { AgentFile, AgentHeader } from "@felis/shared";
 import { and, eq, isNotNull, isNull } from "drizzle-orm";
+import { alias } from "drizzle-orm/sqlite-core";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { agent, channel, member, thread } from "../db/schema.ts";
@@ -117,6 +118,8 @@ export function homeMemberOf(db: Database, memberId: string) {
     .get()?.id;
 }
 
+const human = alias(member, "human");
+
 /**
  * The private conversation between a personal agent and its human: it belongs
  * to no workspace's knowledge, so what is learned there may travel.
@@ -132,6 +135,15 @@ export function isOwnPrivateThread(db: Database, threadId: string): boolean {
       and(
         eq(agent.id, member.agentId),
         eq(agent.workspaceId, channel.workspaceId),
+      ),
+    )
+    // The human in the conversation must be its owner: anyone else reaching
+    // the agent there, with or without an account, is a stranger (D-296).
+    .innerJoin(
+      human,
+      and(
+        eq(human.id, channel.dmMemberId),
+        eq(human.userId, agent.ownerUserId),
       ),
     )
     .where(
