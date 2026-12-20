@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { FollowUpCard } from "../dms/follow-up-card.tsx";
 import { useFollowUps } from "../dms/follow-up-queries.ts";
 import { cn } from "../lib/cn.ts";
+import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
@@ -155,7 +156,6 @@ function About({
             {t("library.files.sheet.showText")}
           </Button>
         )}
-        {doc.stage === "done" ? <ReadAgain scope={scope} doc={doc} /> : null}
       </div>
     </section>
   );
@@ -252,12 +252,17 @@ function SheetBody({
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="relative mx-auto -mt-20 flex w-full max-w-[880px] flex-col gap-5 px-4 pb-12 md:px-8">
+    <div className="relative mx-auto flex w-full max-w-[880px] flex-col gap-5 px-4 pt-2 pb-12 md:px-8">
       <div className="flex flex-col gap-2">
         <SheetTitle scope={scope} doc={doc} />
         <div className="t2 flex flex-wrap items-center gap-2 text-sm">
           {doc.type ? <span className="chip">{doc.type}</span> : null}
           {line}
+          {doc.stage === "done" ? (
+            <span className="ml-auto">
+              <ReadAgain scope={scope} doc={doc} />
+            </span>
+          ) : null}
         </div>
       </div>
       {doc.stage !== "done" ? <ReadingSteps scope={scope} doc={doc} /> : null}
@@ -313,18 +318,21 @@ export function FileSheet({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const detail = useDocument(workspaceId, path);
+  const color =
+    useMe().data?.workspaces.find((one) => one.id === workspaceId)?.color ??
+    "var(--accent)";
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="banner relative h-[150px] flex-none md:h-[180px]">
-        <span
-          aria-hidden="true"
-          className="fade fade-radial o-25 -top-72 -left-24 [--fade:var(--accent)]"
-        />
-        <span aria-hidden="true" className="fade fade-up" />
+      <div
+        className="relative h-16 flex-none"
+        style={{
+          background: `linear-gradient(180deg, color-mix(in srgb, ${color} 32%, transparent), transparent)`,
+        }}
+      >
         <Button
           variant="ghost"
           size="sm"
-          className="absolute top-3 left-3 bg-[rgb(0_0_0/0.3)]"
+          className="absolute top-3 left-3"
           onClick={onBack}
         >
           ← {t("library.files.title")}

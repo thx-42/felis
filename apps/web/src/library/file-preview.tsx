@@ -48,7 +48,7 @@ export function FilePreview({
         <img
           src={src}
           alt={doc.name}
-          className="max-w-full rounded-sm object-contain shadow-soft"
+          className="max-h-[70vh] max-w-full rounded-sm object-contain shadow-soft"
         />
       </div>
     );
@@ -56,7 +56,9 @@ export function FilePreview({
   if (isPdf(doc)) {
     return (
       <div className="bg-panel p-4">
-        <PdfPages url={src} name={doc.name} />
+        <div className="mx-auto w-full max-w-[560px]">
+          <PdfPages url={src} name={doc.name} />
+        </div>
       </div>
     );
   }

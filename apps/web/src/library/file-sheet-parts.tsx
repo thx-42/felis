@@ -147,15 +147,21 @@ export function ReadFacts({
               {items.map((item) => (
                 <div
                   key={`${item.key}:${item.value}:${item.where}`}
-                  className="flex items-baseline gap-3 px-4 py-[7px] max-sm:flex-wrap"
+                  className="flex items-start justify-between gap-4 px-4 py-2"
                 >
-                  <span className="t2 w-[170px] flex-none text-sm max-sm:w-full max-sm:text-[13px]">
+                  <span className="t2 min-w-0 flex-1 pt-px text-sm">
                     {item.key}
                   </span>
-                  <span className="min-w-0 flex-1 text-[15px] font-medium wrap-anywhere">
-                    <Highlight text={item.value} query={query} />
+                  <span className="flex min-w-0 max-w-[60%] flex-col items-end gap-0.5 text-right">
+                    <span className="text-[15px] font-medium wrap-anywhere">
+                      <Highlight text={item.value} query={query} />
+                    </span>
+                    {item.where ? (
+                      <span className="t3 text-xs wrap-anywhere">
+                        {item.where}
+                      </span>
+                    ) : null}
                   </span>
-                  <span className="t3 text-xs">{item.where}</span>
                 </div>
               ))}
               <div className="h-1.5" />
