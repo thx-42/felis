@@ -1,9 +1,17 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { card, cardAlias, cardFact, cardName, cardNote } from "../db/schema.ts";
+import {
+  card,
+  cardAlias,
+  cardFact,
+  cardName,
+  cardNote,
+  personQuestion,
+} from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import { requirePeopleAdmin } from "./card-policy.ts";
+import { recipientsFor } from "./card-questions.ts";
 import { type CardRow, cardInWorkspace, toSummary } from "./card-rows.ts";
 
 function moveNotes(db: Database, fromId: string, intoId: string): void {
@@ -87,6 +95,47 @@ function moveAliases(
     .run();
 }
 
+/** The one non-admin who reads a card: its member, else its owner. */
+function readerOf(row: CardRow): string | null {
+  return row.kind === "member" ? row.memberId : row.ownerMemberId;
+}
+
+/**
+ * A merge never shows one member's card to another member: each side is read
+ * by admins only, or by the merged card's reader already (D-299). Admin-only
+ * data is the admin's to share, by merging it.
+ */
+function assertSameReaders(from: CardRow, into: CardRow): void {
+  const merged =
+    into.memberId ?? (from.kind === "member" ? from.memberId : null);
+  const after = merged ?? into.ownerMemberId;
+  const shared = (row: CardRow) => {
+    const reader = readerOf(row);
+    return reader === null || reader === after;
+  };
+  if (!shared(from) || !shared(into)) {
+    throw new AppError("INVALID_REQUEST", "api:errors.cardMergeReaders");
+  }
+}
+
+/** Questions follow the card before `from` is deleted (they cascade). */
+function moveQuestions(db: Database, fromId: string, intoId: string): void {
+  db.update(personQuestion)
+    .set({ cardId: intoId })
+    .where(eq(personQuestion.cardId, fromId))
+    .run();
+}
+
+/** Open questions are asked again of whoever may answer them now. */
+function reaskQuestions(db: Database, into: CardRow): void {
+  db.update(personQuestion)
+    .set({ recipientIds: recipientsFor(db, into.workspaceId, into) })
+    .where(
+      and(eq(personQuestion.cardId, into.id), isNull(personQuestion.answer)),
+    )
+    .run();
+}
+
 /**
  * Merges `from` into `into`: facts, notes, names and other names follow, the
  * old name stays as a confirmed alias, and `from` is deleted. Two members'
@@ -106,10 +155,12 @@ export function mergeCards(
   if (from.kind === "member" && into.kind === "member") {
     throw new AppError("INVALID_REQUEST", "api:errors.cardMergeMembers");
   }
+  assertSameReaders(from, into);
   return db.transaction(() => {
     moveNotes(db, from.id, into.id);
     moveNames(db, from.id, into.id);
     moveAliases(db, from.id, into.id, from.name);
+    moveQuestions(db, from.id, into.id);
     db.delete(card).where(eq(card.id, from.id)).run();
     if (from.memberId !== null && into.memberId === null) {
       db.update(card)
@@ -118,6 +169,7 @@ export function mergeCards(
         .run();
     }
     const updated = cardInWorkspace(db, workspaceId, into.id);
+    reaskQuestions(db, updated);
     logCardChange(actor, {
       objectId: updated.id,
       summaryKey: "cardMerged",

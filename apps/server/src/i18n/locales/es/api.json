@@ -97,6 +97,7 @@
     "cardMemberNotDeletable": "La ficha de un miembro no se puede borrar: va con el miembro.",
     "cardMergeSame": "No se puede fusionar una ficha consigo misma. Elige otra ficha.",
     "cardMergeMembers": "Dos fichas de miembros no se fusionan: conserva una sola ficha por miembro.",
+    "cardMergeReaders": "Estas dos fichas no las leen las mismas personas: fusionarlas mostraría información a alguien que no podía verla. Fusiona fichas que tengan el mismo propietario.",
     "cardQuestionAnswered": "Esta pregunta ya tiene respuesta: la primera respuesta vale para todos."
   },
   "board": {

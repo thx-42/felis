@@ -97,6 +97,7 @@
     "cardMemberNotDeletable": "Une fiche de membre ne se supprime pas : elle suit le membre.",
     "cardMergeSame": "On ne fusionne pas une fiche avec elle-même : choisis une autre fiche.",
     "cardMergeMembers": "Deux fiches de membres ne se fusionnent pas : garde une seule fiche par membre.",
+    "cardMergeReaders": "Ces deux fiches ne sont pas lues par les mêmes personnes : la fusion montrerait des informations à quelqu’un qui ne les voyait pas. Fusionne des fiches qui ont le même propriétaire.",
     "cardQuestionAnswered": "Cette question a déjà reçu une réponse : la première tranche pour tout le monde."
   },
   "board": {

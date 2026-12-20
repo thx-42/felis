@@ -27,7 +27,7 @@ const factPayloadSchema = z.object({
 type FactPayload = z.infer<typeof factPayloadSchema>;
 
 /** The person's own card if they are a human member, and every admin. */
-function recipientsFor(
+export function recipientsFor(
   db: Database,
   workspaceId: string,
   cardRow: CardRow,
@@ -95,6 +95,22 @@ export function askFact(
   return row;
 }
 
+/**
+ * Rights can change after a question is asked: a recipient answers only while
+ * they would still be asked (their own card, or a current admin).
+ */
+function stillRecipient(
+  db: Database,
+  workspaceId: string,
+  memberId: string,
+  row: QuestionRow,
+): boolean {
+  if (isPeopleAdmin(db, workspaceId, memberId)) return true;
+  if (row.cardId === null) return false;
+  const cardRow = cardInWorkspace(db, workspaceId, row.cardId);
+  return cardRow.kind === "member" && cardRow.memberId === memberId;
+}
+
 /** The open questions this member is a recipient of. */
 export function listQuestions(
   db: Database,
@@ -112,7 +128,11 @@ export function listQuestions(
     )
     .orderBy(asc(personQuestion.createdAt), asc(personQuestion.id))
     .all()
-    .filter((row) => row.recipientIds.includes(memberId))
+    .filter(
+      (row) =>
+        row.recipientIds.includes(memberId) &&
+        stillRecipient(db, workspaceId, memberId, row),
+    )
     .map(toQuestion);
 }
 
@@ -169,7 +189,10 @@ export function answerQuestion(
         ),
       )
       .get();
-    if (!row?.recipientIds.includes(actor.memberId)) {
+    if (
+      !row?.recipientIds.includes(actor.memberId) ||
+      !stillRecipient(actor.db, actor.workspaceId, actor.memberId, row)
+    ) {
       throw new AppError("NOT_FOUND", "api:errors.notFound");
     }
     if (row.answer !== null) {

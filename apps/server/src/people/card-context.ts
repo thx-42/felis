@@ -5,6 +5,7 @@ import { allowedIn } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import { card, member, user } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
+import { maySeeCard, viewerOf } from "./card-access.ts";
 import { memberAudience, nameFor } from "./card-names.ts";
 
 type Job = {
@@ -41,8 +42,10 @@ export function peopleNote(db: Database, job: Job, locale: Locale): string {
   const requesterId = requesterMemberOf(db, job.runId, job.workspaceId);
   const audience =
     requesterId === null ? "external" : memberAudience(db, requesterId);
+  const viewer =
+    requesterId === null ? "all" : viewerOf(db, job.workspaceId, requesterId);
   const cards = db
-    .select({ id: card.id, memberId: card.memberId })
+    .select()
     .from(card)
     .where(
       and(
@@ -57,7 +60,9 @@ export function peopleNote(db: Database, job: Job, locale: Locale): string {
     .all();
   const cardOf = new Map<string, string>(
     cards.flatMap((one) =>
-      one.memberId ? ([[one.memberId, one.id]] as const) : [],
+      one.memberId && maySeeCard(viewer, one)
+        ? ([[one.memberId, one.id]] as const)
+        : [],
     ),
   );
   const lines = present.map((one) => {

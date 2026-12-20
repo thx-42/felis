@@ -152,3 +152,49 @@ test("a member card keeps its own card after an entity merge", async () => {
     entityCard.id,
   );
 });
+
+test("merge never hands a member's card to another member", async () => {
+  const scene = await peopleScene();
+  server = scene.server;
+  const { base, humanId, leaBrowser } = scene;
+  const created = await send(leaBrowser, base, "POST", {
+    kind: "company",
+    name: "Garage de Léa",
+  });
+  const leaEntity = z.object({ id: z.string() }).parse(await created.json());
+  const list = personCardListSchema.parse(
+    await (await server.browser.get(base)).json(),
+  );
+  const teoCard = list.cards.find((one) => one.memberId === humanId);
+  if (!teoCard) throw new Error("missing card");
+  const refused = await send(
+    server.browser,
+    `${base}/${leaEntity.id}/merge`,
+    "POST",
+    { into: teoCard.id },
+  );
+  expect(refused.status).toBe(400);
+  expect((await detailOf(server, `${base}/${leaEntity.id}`)).id).toBe(
+    leaEntity.id,
+  );
+});
+
+test("an open question follows the merged card", async () => {
+  const scene = await peopleScene();
+  server = scene.server;
+  const { base } = scene;
+  const from = await entity(base, "Plombier");
+  const into = await entity(base, "Plomberie Martin");
+  const asked = await send(server.browser, `${base}/${from.id}/facts`, "POST", {
+    key: "adresse",
+    value: "Lyon",
+    source: "Facture",
+    confidence: 60,
+  });
+  expect(asked.status).toBe(202);
+  await merge(from.id, into.id, base);
+  const open = z
+    .array(z.object({ cardId: z.string().nullable() }))
+    .parse(await (await server.browser.get(`${base}/questions`)).json());
+  expect(open).toEqual([expect.objectContaining({ cardId: into.id })]);
+});

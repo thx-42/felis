@@ -4566,3 +4566,8 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   cercles, fusionner et supprimer sont réservés aux admins. Une ligne « Personnes de cette
   conversation et comment les appeler ici » entre dans le contexte dynamique du run (jamais dans le
   prompt système).
+- **Après revue** : une fusion ne montre jamais la fiche d'un membre à un autre membre (chaque côté
+  est lu par les seuls admins ou déjà par le lecteur de la fiche fusionnée ; sinon 400) ; les
+  questions ouvertes suivent la fiche fusionnée et sont reposées à ceux qui peuvent y répondre ;
+  une question ne se lit et ne se tranche qu'avec les droits du moment ; le contexte d'un run ne
+  donne le nom privé d'un participant que si celui pour qui l'agent travaille voit sa fiche.
