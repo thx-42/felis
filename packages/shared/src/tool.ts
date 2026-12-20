@@ -89,6 +89,8 @@ export const toolCallSchema = z.object({
   role: z
     .object({
       mode: z.enum(["first", "all"]),
+      /** The member the agent works for, who asked. */
+      askerMemberId: z.string().nullable(),
       deciders: z.array(z.string()),
       voted: z.array(z.string()),
       yes: z.number().int(),

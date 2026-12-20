@@ -16,7 +16,8 @@ export function roleStateOf(
   if (row.askFrom !== "role" || row.status !== "pending") return undefined;
   const job = jobOf(db, row.runId);
   const forThem = requesterOf(db, job)?.forThem;
-  const deciders = approversOf(db, job.workspaceId, askerOf(db, row.id));
+  const askerMemberId = askerOf(db, row.id);
+  const deciders = approversOf(db, job.workspaceId, askerMemberId);
   const votes = db
     .select()
     .from(approvalVote)
@@ -25,6 +26,7 @@ export function roleStateOf(
     .filter((one) => deciders.includes(one.memberId));
   return {
     mode: forThem && forThem !== "owner" ? forThem.decide : "first",
+    askerMemberId,
     deciders,
     voted: votes.map((one) => one.memberId),
     yes: votes.filter((one) => one.decision === "allow").length,
