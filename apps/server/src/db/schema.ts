@@ -17,7 +17,6 @@ export { presenceChoice } from "./presence-schema.ts";
 
 const createdAt = () =>
   integer("created_at", { mode: "timestamp_ms" }).notNull();
-
 export const handle = sqliteTable(
   "handle",
   {
@@ -33,6 +32,7 @@ export const handle = sqliteTable(
   ],
 );
 export const workspace = sqliteTable("workspace", {
+  libraryConfidence: integer("library_confidence").notNull().default(85),
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   icon: text("icon").notNull(),

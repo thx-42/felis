@@ -31,6 +31,7 @@ import type { LibraryTarget } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { type CardViewer, viewerOf } from "../people/card-access.ts";
 import { requireRight } from "../roles/role-guard.ts";
+import { confidenceRoutes } from "./library-confidence.ts";
 import {
   documentHeaders,
   sharedFile,
@@ -258,6 +259,7 @@ export function libraryDocumentRoutes(
   const agentPrefix = "/agents/:id/library";
   return (
     new Hono<SessionEnv>()
+      .route("/", confidenceRoutes(db))
       .get(`${prefix}/discoveries`, async (context) => {
         const access = workspace(context);
         return context.json(await discoveries({ db, dataDir }, access));

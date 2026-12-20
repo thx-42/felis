@@ -4829,3 +4829,19 @@ Demande de Teo : quand l'agent est sûr à 100 %, il ne pose pas la question, il
   le doute porte sur la fiche à laquelle on les rattache, pas sur la lecture.
 - Les faits déjà en attente ne sont pas modifiés (pas de migration) : le changement vaut
   pour les prochaines lectures.
+
+## D-316 — Seuil de validation des informations et des liens (tranche 32)
+
+Le réglage de l’espace remplace le seuil fixe de D-315. Les gestionnaires le règlent de 1 à
+100 % dans Général › Bibliothèque. La migration 0111 fixe 85 % par défaut. Enregistrer ne
+relance aucune lecture et ne tranche pas les anciennes demandes.
+
+- Le lecteur estime séparément la confiance de chaque donnée attribuée à une partie. À partir
+  du seuil inclus, les nouveaux faits, descriptions et relations du modèle sont confirmés.
+  Sous le seuil, ils restent à vérifier. Sans score de lecture, une coordonnée garde la valeur
+  historique de 80 et reste à vérifier. Un refus humain reste prioritaire.
+- Dès la première lecture, les noms et références du texte peuvent retrouver les fichiers
+  et fiches du contexte. Une date ou un montant commun ne suffit pas. Le modèle reçoit les
+  indices et doit justifier ses rapprochements. La confiance est son estimation.
+- Les règles de rapprochement d’identité, les indices de foyer calculés sans modèle et les
+  autorisations d’action restent indépendants de ce seuil.

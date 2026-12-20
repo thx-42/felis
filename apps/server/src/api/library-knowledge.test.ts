@@ -230,3 +230,22 @@ async function memberAddress({ server, cardsBase, leaMemberId }: ReaderScene) {
   expect(response.status).toBe(200);
   return self.id;
 }
+
+test("the first reading already connects a reference to an earlier file", async () => {
+  const { server, setReply, upload, prompt } = await readerScene();
+  try {
+    setReply({
+      ...invoice([party("Maison Indigo", "company")]),
+      data: [{ key: "Référence", value: "DEV-9832", where: "p.1" }],
+    });
+    await upload(server.browser, "quote.txt", "Devis DEV-9832");
+    await idle();
+    setReply(invoice([]));
+    await upload(server.browser, "payment.txt", "Règlement dev 9832");
+    await idle();
+    expect(prompt()).toContain("quote.txt");
+    expect(prompt()).toContain("DEV-9832");
+  } finally {
+    await server.cleanup();
+  }
+});

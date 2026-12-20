@@ -214,7 +214,7 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
           cardId: id,
           relation: "Bailleur",
           evidence: "Bail",
-          confidence: 85,
+          confidence: 84,
         },
       ],
     };
@@ -234,6 +234,7 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
         )
       ).status,
     ).toBe(204);
+    for (const link of reply.relations) link.confidence = 100;
     const retry = await send(
       server.browser,
       `${base}/documents/retry?path=${encodeURIComponent(relation.path)}`,
@@ -246,6 +247,50 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
     );
     expect(graph.edges.some((edge) => edge.kind === "relation")).toBe(false);
     expect(cards(scene)).toHaveLength(2);
+  } finally {
+    await server.cleanup();
+  }
+});
+
+test("automatic links use the saved threshold and only doubtful facts reach chat", async () => {
+  const scene = await readerScene();
+  const { server, base, setReply, upload } = scene;
+  try {
+    const tenant = {
+      ...party("Lune Azur", "person"),
+      data: [{ ...address, confidence: 85 }],
+    };
+    setReply(invoice([tenant]));
+    await upload(server.browser, "rent.txt", "Quittance");
+    await idle();
+    const [fact] = server.db.select().from(cardFact).all();
+    expect(fact).toMatchObject({ confidence: 85, confirmed: true });
+    expect(cards(scene)).toEqual([]);
+    const url = `${base}/confidence`;
+    const saved = await send(server.browser, url, "PUT", { threshold: 75 });
+    expect(saved.status).toBe(200);
+
+    const owner = party("Maison Indigo", "company");
+    const link = { party: owner.name, cardId: fact?.cardId, evidence: "Bail" };
+    const reply = {
+      ...invoice([owner]),
+      relations: [
+        { ...link, relation: "Bailleur", confidence: 75 },
+        { ...link, relation: "Gestionnaire", confidence: 74 },
+      ],
+    };
+    setReply(reply);
+    await upload(server.browser, "lease.txt", "Bail");
+    await idle();
+    const graph = knowledgeSchema.parse(
+      await (await server.browser.get(`${base}/knowledge`)).json(),
+    );
+    expect(graph.edges.filter((e) => e.kind === "relation")).toMatchObject([
+      { confirmed: true, confidence: 75, to: fact?.cardId },
+    ]);
+    expect(cards(scene).flatMap((c) => c.items)).toMatchObject([
+      { key: expect.stringContaining("Gestionnaire") },
+    ]);
   } finally {
     await server.cleanup();
   }

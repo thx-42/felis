@@ -29,7 +29,7 @@ test("a well-known body is described on its card, a sure one is confirmed, a gue
         about: {
           text: "Caisse de sécurité sociale des agriculteurs",
           fromKnowledge: true,
-          confidence: 95,
+          confidence: 84,
         },
       },
       {
@@ -62,7 +62,7 @@ test("a well-known body is described on its card, a sure one is confirmed, a gue
       key: "Ce que c’est",
       value: "Caisse de sécurité sociale des agriculteurs",
       source: "Connaissances de l’agent",
-      confidence: 95,
+      confidence: 84,
       confirmed: false,
     }),
   ]);

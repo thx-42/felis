@@ -33,6 +33,12 @@
       "hint": "Relit tous les fichiers avec les dernières consignes, puis recalcule les liens",
       "cost": "À faire rarement, par exemple après une mise à jour : chaque fichier est relu par le modèle, ce qui coûte des crédits. Aucun agent ne peut le lancer.",
       "done": "Liens recalculés",
+      "confidence": "Seuil de validation automatique",
+      "confidenceHint": "À partir de ce seuil, les nouvelles informations et relations déduites par le modèle sont acceptées sans relecture. En dessous, une personne les vérifie.",
+      "confidenceUnit": "%",
+      "confidenceSave": "Enregistrer le seuil",
+      "confidenceSaved": "Seuil enregistré",
+      "confidenceInvalid": "Choisis un nombre entier entre 1 et 100.",
       "reading_one": "Lecture · {{count}} fichier restant",
       "reading_many": "Lecture · {{count}} fichiers restants",
       "reading_other": "Lecture · {{count}} fichiers restants"

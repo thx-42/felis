@@ -55,7 +55,7 @@ function applyMatchYes(
 ): void {
   const name = payload.party.name.trim();
   if (name !== cardRow.name) addCardAlias(actor.db, cardRow.id, name, true);
-  addPartyFacts(actor.db, cardRow.id, payload.party.data, {
+  addPartyFacts(actor.db, cardRow, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,
@@ -76,7 +76,7 @@ function applyMatchNo(
     at: now,
   });
   // What the document said about them stays, as for any new card.
-  addPartyFacts(actor.db, created.id, payload.party.data, {
+  addPartyFacts(actor.db, created, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,

@@ -120,7 +120,7 @@ function linkKnownCard(
     addCardAlias(db, candidate.row.id, name, false);
     candidate.names.push(name);
   }
-  addPartyFacts(db, candidate.row.id, party.data, source);
+  addPartyFacts(db, candidate.row, party.data, source);
   for (const item of party.data) {
     const known = candidate.facts.some(
       (fact) => fact.key === item.key && fact.value === item.value,
@@ -199,7 +199,7 @@ function linkParty(
       value: item.value,
     })),
   });
-  addPartyFacts(db, match.id, party.data, {
+  addPartyFacts(db, row, party.data, {
     name: document.name,
     path,
     at: state.at,

@@ -11,6 +11,7 @@ import type { StoredDocument } from "../library/document-note.ts";
 import { maySeeCard, viewerOf } from "../people/card-access.ts";
 import { writeCardFact } from "../people/card-facts.ts";
 import type { CardActor } from "../people/card-log.ts";
+import { libraryThreshold } from "../people/confidence.ts";
 import { askFact } from "../people/fact-question.ts";
 import { rejected } from "../people/fact-review.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
@@ -57,6 +58,7 @@ export function noteRelations(
   if (!doc.addedBy) return;
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
+  const threshold = libraryThreshold(actor.db, actor.workspaceId);
   for (const item of relations) {
     const row = actor.db
       .select()
@@ -80,7 +82,7 @@ export function noteRelations(
     )
       continue;
     const proposal =
-      item.confidence < 80
+      item.confidence < Math.min(80, threshold)
         ? {
             questionId: askFact(
               agent,
@@ -89,7 +91,7 @@ export function noteRelations(
               humanUploader(actor, doc.addedBy),
             ).id,
           }
-        : { factId: writeCardFact(agent, row, input).row.id };
+        : { factId: writeCardFact(agent, row, input, threshold).row.id };
     actor.db
       .insert(documentRelation)
       .values({

@@ -33,6 +33,12 @@
       "hint": "Vuelve a leer todos los archivos con las últimas instrucciones y recalcula los vínculos",
       "cost": "Hazlo pocas veces, por ejemplo tras una actualización: el modelo vuelve a leer cada archivo, lo que gasta créditos. Ningún agente puede lanzarlo.",
       "done": "Vínculos recalculados",
+      "confidence": "Umbral de validación automática",
+      "confidenceHint": "A partir de este umbral, las nuevas informaciones y relaciones deducidas por el modelo se aceptan sin revisión. Por debajo, una persona las verifica.",
+      "confidenceUnit": "%",
+      "confidenceSave": "Guardar umbral",
+      "confidenceSaved": "Umbral guardado",
+      "confidenceInvalid": "Escribe un número entero entre 1 y 100.",
       "reading_one": "Leyendo · queda {{count}} archivo",
       "reading_many": "Leyendo · quedan {{count}} archivos",
       "reading_other": "Leyendo · quedan {{count}} archivos"

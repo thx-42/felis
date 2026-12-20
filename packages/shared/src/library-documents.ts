@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { personCardKindSchema } from "./people-card.ts";
 
+export const libraryConfidenceSchema = z.object({
+  threshold: z.number().int().min(1).max(100),
+});
+
 /**
  * The files of a library: read once (PDF text, OCR, docx), summed up by the
  * agent, annotated by agents and humans, found again by what they say.
@@ -59,7 +63,13 @@ export type PartyAbout = z.infer<typeof partyAboutSchema>;
 export const documentPartySchema = z.object({
   name: z.string().min(1).max(200),
   kind: z.enum(["person", "company"]),
-  data: z.array(documentDataSchema).max(10),
+  data: z
+    .array(
+      documentDataSchema.extend({
+        confidence: z.number().int().min(0).max(100).optional(),
+      }),
+    )
+    .max(10),
   /** Its part in this file: issuer, client, subcontractor… */
   role: z.string().max(40).nullable().default(null),
   // Readings and questions stored before D-306 have none.

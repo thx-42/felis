@@ -1,4 +1,4 @@
-import type { DocumentData, DocumentParty } from "@felis/shared";
+import type { DocumentParty } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
@@ -7,6 +7,7 @@ import { isPeopleAdmin } from "./card-access.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow } from "./card-rows.ts";
 import { ensureDefaultCircle } from "./card-store.ts";
+import { libraryThreshold } from "./confidence.ts";
 import { rejected } from "./fact-review.ts";
 
 export type CardMatch = { id: string; name: string };
@@ -34,11 +35,14 @@ export function factMissing(
 
 export function addPartyFacts(
   db: Database,
-  cardId: string,
-  data: readonly DocumentData[],
+  { id: cardId, workspaceId }: CardRow,
+  data: DocumentParty["data"],
   source: { name: string; path: string; at: Date },
 ): void {
+  if (!data.length) return;
+  const threshold = libraryThreshold(db, workspaceId);
   for (const item of data) {
+    const confidence = item.confidence ?? 80;
     if (
       rejected(db, cardId, item.key, item.value) ||
       !factMissing(db, cardId, item.key, item.value)
@@ -52,10 +56,10 @@ export function addPartyFacts(
         value: item.value,
         source: source.name,
         sourceDocPath: source.path,
-        confidence: 80,
+        confidence,
         addedByMemberId: null,
         addedAt: source.at,
-        confirmed: false,
+        confirmed: item.confidence !== undefined && confidence >= threshold,
       })
       .run();
   }

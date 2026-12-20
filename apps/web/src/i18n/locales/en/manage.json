@@ -33,6 +33,12 @@
       "hint": "Reads every file again with the latest instructions, then recomputes the links",
       "cost": "Do it rarely, for instance after an update: the model reads every file again, which costs credits. No agent can start it.",
       "done": "Links recomputed",
+      "confidence": "Automatic validation threshold",
+      "confidenceHint": "From this threshold up, new facts and relations inferred by the model are accepted without review. Below it, a person checks them.",
+      "confidenceUnit": "%",
+      "confidenceSave": "Save threshold",
+      "confidenceSaved": "Threshold saved",
+      "confidenceInvalid": "Enter a whole number from 1 to 100.",
       "reading_one": "Reading · {{count}} file left",
       "reading_many": "Reading · {{count}} files left",
       "reading_other": "Reading · {{count}} files left"

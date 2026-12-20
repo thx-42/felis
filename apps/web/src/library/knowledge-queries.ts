@@ -1,4 +1,9 @@
-import { discoveriesSchema, knowledgeSchema, z } from "@felis/shared";
+import {
+  discoveriesSchema,
+  knowledgeSchema,
+  libraryConfidenceSchema,
+  z,
+} from "@felis/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 import { base } from "./queries.ts";
@@ -53,6 +58,34 @@ export function useReadAll(workspaceId: string) {
       ),
     onSuccess: () =>
       client.invalidateQueries({ queryKey: ["library", workspaceId] }),
+  });
+}
+
+const confidenceKey = (workspaceId: string) => [
+  "library",
+  workspaceId,
+  "confidence",
+];
+
+/** The score from which a deduced fact or link needs no human check. */
+export function useLibraryConfidence(workspaceId: string) {
+  return useQuery({
+    queryKey: confidenceKey(workspaceId),
+    queryFn: () =>
+      api(`${base(workspaceId)}/confidence`, libraryConfidenceSchema),
+  });
+}
+
+/** Saves the threshold on its own, without relaunching ingestion. */
+export function useSaveLibraryConfidence(workspaceId: string) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (threshold: number) =>
+      api(`${base(workspaceId)}/confidence`, libraryConfidenceSchema, {
+        method: "PUT",
+        body: { threshold },
+      }),
+    onSuccess: (data) => client.setQueryData(confidenceKey(workspaceId), data),
   });
 }
 

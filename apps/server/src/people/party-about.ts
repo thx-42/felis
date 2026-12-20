@@ -7,6 +7,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow } from "./card-rows.ts";
+import { libraryThreshold } from "./confidence.ts";
 import { askFact } from "./fact-question.ts";
 import { rejected } from "./fact-review.ts";
 
@@ -56,11 +57,7 @@ export function humanUploader(
   return row && row.agentId === null ? [addedBy] : [];
 }
 
-/**
- * Notes on a card what the party is. Read in the document, or known well
- * enough by the model, it is written (unconfirmed below 100); a guess is asked to the
- * one who brought the document and the admins.
- */
+/** Ask the uploader and admins about guesses based on outside knowledge. */
 export function notePartyAbout(
   actor: CardActor,
   cardRow: CardRow,
@@ -86,7 +83,11 @@ export function notePartyAbout(
     sourceDocPath: source.path,
     confidence: about.confidence,
   };
-  if (about.fromKnowledge && about.confidence < sureEnough) {
+  const threshold = libraryThreshold(actor.db, actor.workspaceId);
+  if (
+    about.fromKnowledge &&
+    about.confidence < Math.min(sureEnough, threshold)
+  ) {
     askFact(actor, cardRow, input, humanUploader(actor, source.addedBy));
     return;
   }
@@ -98,8 +99,7 @@ export function notePartyAbout(
       ...input,
       addedByMemberId: null,
       addedAt: source.at,
-      // Sure at 100: nothing to ask (D-315).
-      confirmed: about.confidence >= 100,
+      confirmed: about.confidence >= threshold,
     })
     .run();
 }

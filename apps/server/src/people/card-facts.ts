@@ -5,17 +5,13 @@ import { AppError } from "../errors.ts";
 import { type CardActor, logCardChange } from "./card-log.ts";
 import { askFact } from "./card-questions.ts";
 import type { CardRow, FactRow, QuestionRow } from "./card-rows.ts";
+import { libraryThreshold } from "./confidence.ts";
 import { rejected } from "./fact-review.ts";
 
 export type AddFactResult =
   | { kind: "fact"; row: FactRow }
   | { kind: "question"; row: QuestionRow };
 
-/**
- * A fact that is sure (90 and above) is written; a human's fact, or an
- * agent's at 100, is confirmed without asking (D-315). Below 90, nothing is
- * written: a question goes to the person and admins.
- */
 export function addFact(
   actor: CardActor,
   cardRow: CardRow,
@@ -23,18 +19,22 @@ export function addFact(
 ): AddFactResult {
   if (actor.agent && rejected(actor.db, cardRow.id, input.key, input.value))
     throw new AppError("ALREADY_DECIDED", "api:errors.cardQuestionAnswered");
-  if (input.confidence < 90) {
+  const threshold = actor.agent
+    ? libraryThreshold(actor.db, actor.workspaceId)
+    : 90;
+  if (input.confidence < Math.min(90, threshold)) {
     return { kind: "question", row: askFact(actor, cardRow, input) };
   }
-  return writeCardFact(actor, cardRow, input);
+  return writeCardFact(actor, cardRow, input, threshold);
 }
 
 export function writeCardFact(
   actor: CardActor,
   cardRow: CardRow,
   input: AddPersonCardFact,
+  threshold: number,
 ): Extract<AddFactResult, { kind: "fact" }> {
-  const confirmed = actor.agent === undefined || input.confidence >= 100;
+  const confirmed = actor.agent === undefined || input.confidence >= threshold;
   const row: FactRow = {
     id: newId(),
     cardId: cardRow.id,

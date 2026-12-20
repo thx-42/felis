@@ -33,6 +33,12 @@
       "hint": "按最新指令重新读取所有文件，然后重新计算关联",
       "cost": "很少需要，例如更新之后：模型会重新读取每个文件，会消耗额度。任何智能体都无法启动它。",
       "done": "关联已重新计算",
+      "confidence": "自动确认阈值",
+      "confidenceHint": "达到此阈值时，模型推断出的新信息和关系将直接采纳；低于此阈值时由人工核验。",
+      "confidenceUnit": "%",
+      "confidenceSave": "保存阈值",
+      "confidenceSaved": "阈值已保存",
+      "confidenceInvalid": "请输入 1 到 100 之间的整数。",
       "reading_one": "读取中 · 剩余 {{count}} 个文件",
       "reading_many": "读取中 · 剩余 {{count}} 个文件",
       "reading_other": "读取中 · 剩余 {{count}} 个文件"

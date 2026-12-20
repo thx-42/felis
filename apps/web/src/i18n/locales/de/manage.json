@@ -33,6 +33,12 @@
       "hint": "Liest alle Dateien mit den neuesten Anweisungen neu und berechnet dann die Verknüpfungen",
       "cost": "Nur selten nötig, etwa nach einem Update: Das Modell liest jede Datei neu, was Guthaben kostet. Kein Agent kann das starten.",
       "done": "Verknüpfungen neu berechnet",
+      "confidence": "Automatische Validierungsschwelle",
+      "confidenceHint": "Ab diesem Schwellenwert werden neue, vom Modell abgeleitete Informationen und Beziehungen ohne Prüfung übernommen. Darunter prüft sie eine Person.",
+      "confidenceUnit": "%",
+      "confidenceSave": "Schwelle speichern",
+      "confidenceSaved": "Schwelle gespeichert",
+      "confidenceInvalid": "Gib eine ganze Zahl von 1 bis 100 ein.",
       "reading_one": "Lesen · noch {{count}} Datei",
       "reading_many": "Lesen · noch {{count}} Dateien",
       "reading_other": "Lesen · noch {{count}} Dateien"

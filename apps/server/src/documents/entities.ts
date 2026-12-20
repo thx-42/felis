@@ -1,7 +1,7 @@
 import type { Entity } from "@felis/shared";
 import { normalizedPartyName } from "../people/name-match.ts";
 
-function fold(text: string) {
+export function fold(text: string) {
   return text
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
