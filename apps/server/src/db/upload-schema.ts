@@ -1,4 +1,10 @@
-import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+} from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { thread, workspace } from "./schema.ts";
 
@@ -20,4 +26,28 @@ export const upload = sqliteTable(
     createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull(),
   },
   (t) => [index("upload_workspace_index").on(t.workspaceId, t.createdAt)],
+);
+
+/**
+ * The text read from a file of a library (PDF text, OCR, docx), kept out of
+ * its companion note, which it would weigh down. `library_key` is the
+ * library's index key: a workspace's id, or `agent:<id>` (D-290).
+ */
+export const documentText = sqliteTable(
+  "document_text",
+  {
+    libraryKey: text("library_key").notNull(),
+    /** The file's path in the library, under `documents/`. */
+    path: text("path").notNull(),
+    status: text("status", { enum: ["pending", "read", "failed"] }).notNull(),
+    text: text("text"),
+    method: text("method", { enum: ["pdf-text", "ocr", "docx", "plain"] }),
+    pages: integer("pages").notNull().default(0),
+    addedAt: integer("added_at", { mode: "timestamp_ms" }).notNull(),
+    readAt: integer("read_at", { mode: "timestamp_ms" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.libraryKey, t.path] }),
+    index("document_text_status").on(t.status),
+  ],
 );
