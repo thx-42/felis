@@ -1,0 +1,71 @@
+// The agent says what a party is, from the file or what it knows (D-306).
+import { eq } from "drizzle-orm";
+import { afterEach, expect, test } from "vitest";
+import { personQuestion } from "../db/schema.ts";
+import { idle } from "../documents/reading-queue.ts";
+import { detailOf } from "./people-testing.ts";
+import {
+  allCards,
+  invoice,
+  party,
+  type ReaderScene,
+  readerScene,
+} from "./testing-people-docs.ts";
+
+let scene: ReaderScene;
+afterEach(async () => {
+  await idle();
+  await scene?.server.cleanup();
+});
+
+test("a well-known body is described on its card, a guess is asked to the uploader", async () => {
+  scene = await readerScene();
+  const { server, cardsBase, setReply, upload, leaBrowser, leaMemberId } =
+    scene;
+  setReply(
+    invoice([
+      {
+        ...party("MSA", "company"),
+        about: {
+          text: "Caisse de sécurité sociale des agriculteurs",
+          fromKnowledge: true,
+          confidence: 95,
+        },
+      },
+      {
+        ...party("Kervalec", "company"),
+        about: {
+          text: "Peut-être une entreprise de travaux",
+          fromKnowledge: true,
+          confidence: 40,
+        },
+      },
+    ]),
+  );
+  await upload(leaBrowser, "appel-msa.txt", "MSA, appel de cotisations.");
+  await idle();
+  const cards = await allCards(server, cardsBase);
+  const msa = cards.find((one) => one.name === "MSA");
+  const kervalec = cards.find((one) => one.name === "Kervalec");
+  if (!msa || !kervalec) throw new Error("missing cards");
+  expect((await detailOf(server, `${cardsBase}/${msa.id}`)).facts).toEqual([
+    expect.objectContaining({
+      key: "Ce que c’est",
+      value: "Caisse de sécurité sociale des agriculteurs",
+      source: "Connaissances de l’agent",
+      confidence: 95,
+      confirmed: false,
+    }),
+  ]);
+  expect((await detailOf(server, `${cardsBase}/${kervalec.id}`)).facts).toEqual(
+    [],
+  );
+  const asked = server.db
+    .select()
+    .from(personQuestion)
+    .where(eq(personQuestion.cardId, kervalec.id))
+    .all();
+  expect(asked).toHaveLength(1);
+  expect(asked[0]?.recipientIds).toContain(leaMemberId);
+  expect(asked[0]?.question).toContain("Peut-être une entreprise de travaux");
+});

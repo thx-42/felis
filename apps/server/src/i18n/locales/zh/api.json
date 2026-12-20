@@ -134,6 +134,10 @@
       "samePhone": "同一电话",
       "sameSiren": "同一 SIREN",
       "sameAddress": "同一地址"
+    },
+    "about": {
+      "key": "这是什么",
+      "fromKnowledge": "智能体自身的知识"
     }
   }
 }

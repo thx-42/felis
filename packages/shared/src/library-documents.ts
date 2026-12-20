@@ -36,10 +36,23 @@ export const documentNoteSchema = z.object({
 export type DocumentNote = z.infer<typeof documentNoteSchema>;
 
 /** A party the reading agent picked out of a file (issuer, agency, doctor…). */
+/**
+ * What a party is (« caisse de sécurité sociale agricole »), from the document
+ * or the model's own knowledge, and how sure the agent is (D-306).
+ */
+export const partyAboutSchema = z.object({
+  text: z.string().min(1).max(300),
+  fromKnowledge: z.boolean(),
+  confidence: z.number().int().min(0).max(100),
+});
+export type PartyAbout = z.infer<typeof partyAboutSchema>;
+
 export const documentPartySchema = z.object({
   name: z.string().min(1).max(200),
   kind: z.enum(["person", "company"]),
   data: z.array(documentDataSchema).max(10),
+  // Readings and questions stored before D-306 have none.
+  about: partyAboutSchema.nullable().default(null),
 });
 export type DocumentParty = z.infer<typeof documentPartySchema>;
 

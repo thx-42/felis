@@ -18,6 +18,7 @@ export type ReadingParty = {
   name: string;
   kind: "person" | "company";
   data: { key: string; value: string; where: string }[];
+  about?: { text: string; fromKnowledge: boolean; confidence: number } | null;
 };
 
 export type ReadingFollowUp = {

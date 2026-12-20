@@ -16,6 +16,7 @@ import {
   matchScore,
   normalizedPartyName,
 } from "../people/name-match.ts";
+import { notePartyAbout } from "../people/party-about.ts";
 import {
   addCardAlias,
   addPartyFacts,
@@ -136,12 +137,19 @@ function linkParty(
   const name = party.name.trim();
   if (name === "") return;
   const best = bestCandidate(name, party, state.candidates);
+  const about = {
+    name: document.name,
+    path,
+    addedBy: document.addedBy,
+    at: state.at,
+  };
   if (best && best.score >= 90) {
     linkKnownCard(db, best.candidate, name, party, {
       name: document.name,
       path,
       at: state.at,
     });
+    notePartyAbout(actor, best.candidate.row, party, about);
     const match = {
       id: best.candidate.row.id,
       name: best.candidate.row.name,
@@ -183,6 +191,7 @@ function linkParty(
     path,
     at: state.at,
   });
+  notePartyAbout(actor, row, party, about);
   if (!state.linked.some((one) => one.id === match.id)) {
     state.linked.push(match);
   }

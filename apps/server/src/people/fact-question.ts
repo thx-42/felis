@@ -42,11 +42,15 @@ export function recipientsFor(
   return [...new Set([...person, ...admins])];
 }
 
-/** A doubtful fact writes no fact: it becomes a question for the person and admins. */
+/**
+ * A doubtful fact writes no fact: it becomes a question for the person and
+ * admins, and whoever else knows (the one who brought the document, D-306).
+ */
 export function askFact(
   actor: CardActor,
   cardRow: CardRow,
   input: AddPersonCardFact,
+  alsoAsk: readonly string[] = [],
 ): QuestionRow {
   const locale = workspaceLocale(actor.db, actor.workspaceId);
   const payload: FactPayload = {
@@ -71,7 +75,12 @@ export function askFact(
     kind: "fact",
     payload,
     question,
-    recipientIds: recipientsFor(actor.db, actor.workspaceId, cardRow),
+    recipientIds: [
+      ...new Set([
+        ...recipientsFor(actor.db, actor.workspaceId, cardRow),
+        ...alsoAsk,
+      ]),
+    ],
     answer: null,
     answeredByMemberId: null,
     askedByMemberId: actor.memberId,

@@ -4657,3 +4657,19 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   fait lire ses fichiers par le plus ancien agent qui y travaille, souvent l'agent personnel d'un
   membre ; avant, la lecture s'arrêtait sans rien dire. Au démarrage, les fichiers qu'aucun agent
   n'a pu analyser (`textOnly`/`noReader`, ou marqués lus sans type) repartent dans la file.
+
+## D-306 — Ce qu'est une partie : le document, puis ce que sait le modèle (2026-12-21)
+
+- **Genre** (personne ou entreprise) : la consigne de lecture demande au modèle de le déduire de
+  tout indice (civilité, forme juridique, titre ou en-tête du fichier) et de ce qu'il sait d'un
+  organisme connu (MSA, CAF, URSSAF…).
+- **« Ce que c'est »** (`about` d'une partie) : une phrase, sa provenance (le texte, ou les
+  connaissances du modèle) et une confiance. C'est la seule réponse où le modèle peut s'appuyer
+  sur ce qu'il sait au lieu du seul texte.
+- **Sur la fiche** : lue dans le document, ou connue avec une confiance d'au moins 80, elle devient
+  un fait non confirmé (source : le fichier, ou « Connaissances de l'agent ») ; en dessous,
+  rien n'est écrit et la question part à celui qui a déposé le fichier, en plus des personnes
+  habituelles (la personne elle-même, les admins). Un fait déjà présent ou déjà demandé n'est
+  pas redemandé.
+- Le doute sur le genre lui-même ne fait pas encore l'objet d'une question (il faudrait une
+  nouvelle sorte de question) : à voir à l'usage.

@@ -134,6 +134,10 @@
       "samePhone": "mismo teléfono",
       "sameSiren": "mismo SIREN",
       "sameAddress": "misma dirección"
+    },
+    "about": {
+      "key": "Qué es",
+      "fromKnowledge": "Conocimientos del agente"
     }
   }
 }
