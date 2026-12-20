@@ -10,5 +10,9 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
-  "@jitsi/robotjs": set this to true or false
-  electron-winstaller: set this to true or false
+  # robotjs ships prebuilt binaries (prebuilds/, loaded by node-gyp-build)
+  "@jitsi/robotjs": false
+  # only selects a 7z binary for the Windows installer
+  electron-winstaller: false
+  # preinstall only checks the Node version
+  "@whiskeysockets/baileys": false
