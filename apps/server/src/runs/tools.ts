@@ -83,10 +83,6 @@ function buildTools(locale: Locale) {
       description: translate(locale, "runs:tools.proposeProfile"),
       inputSchema: buildProposeInput(locale),
     },
-    propose_idle_review: {
-      description: translate(locale, "runs:tools.proposeIdleReview"),
-      inputSchema: buildProposeIdleReviewInput(locale),
-    },
     propose_agent: {
       description: translate(locale, "runs:tools.proposeAgent.tool"),
       inputSchema: buildProposeAgentInput(locale),
@@ -154,6 +150,12 @@ const birthAskByLocale = perLocale((locale: Locale) => ({
     inputSchema: buildAskInput(locale, true),
   },
 }));
+const proposeIdleReviewByLocale = perLocale((locale: Locale) => ({
+  propose_idle_review: {
+    description: translate(locale, "runs:tools.proposeIdleReview"),
+    inputSchema: buildProposeIdleReviewInput(locale),
+  },
+}));
 
 export type ToolsOf = {
   header: AgentHeader;
@@ -169,6 +171,7 @@ export type ToolsOf = {
   spawner?: boolean | undefined;
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
+  inReview?: boolean | undefined; // hidden heartbeat / idle-review thread
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
 };
 
@@ -183,12 +186,14 @@ export function toolsFor({
   spawner,
   mac,
   goal,
+  inReview,
   manages,
 }: ToolsOf): Record<string, ToolSpec> {
   if (toolsOff) return {};
   const withComputer = header.computer === true && computersOnline;
   const all: Record<string, ToolSpec> = {
     ...toolsByLocale[locale],
+    ...(inReview ? {} : proposeIdleReviewByLocale[locale]),
     ...(header.nascent ? birthAskByLocale[locale] : {}),
     ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
@@ -205,7 +210,7 @@ export function toolsFor({
     ...libraryToolSpecs(locale),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
-    ...sessionToolSpecs[locale],
+    ...(inReview ? sessionToolSpecs[locale] : {}),
     ...artifactToolSpecs(locale),
     ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),

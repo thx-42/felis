@@ -1,19 +1,25 @@
 import { readFileSync } from "node:fs";
 import { type IdleDigest, idleSummarySchema } from "@felis/shared";
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { parseAgentFile } from "../agents/agent-file.ts";
 import { roomAnswerer } from "../chat/room-members.ts";
-import { agent, channel, member, message, run, thread } from "../db/schema.ts";
+import { formatTranscript } from "../chat/summarize.ts";
+import { agent, member, message, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { memberHandles } from "../runs/prompt.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
+import {
+  busyThreads,
+  candidateThreads,
+  latestVisibleMessage,
+} from "./idle-review-queries.ts";
 import { onlyPhaticUpdates } from "./phatic.ts";
 
-const readMax = 30_000;
 const defaultThreadIdleMs = 3 * 60_000;
 const defaultMaxPerTick = 3;
+const maxFailuresPerMessage = 3;
+const baseBackoffMs = 2 * 60_000;
 
 export type IdleSummaryDeps = ToollessDeps & {
   logger: Pick<Logger, "warn" | "error">;
@@ -23,12 +29,20 @@ export type IdleSummaryOptions = {
   now?: Date;
   threadIdleMs?: number;
   maxPerTick?: number;
+  failures?: Map<string, FailureEntry>;
+};
+
+export type FailureEntry = {
+  messageId: string;
+  count: number;
+  retryAfterMs: number;
 };
 
 /** Reads the agent's configured idleReview mode; defaults to "active". */
 export function agentIdleReviewMode(
   db: IdleSummaryDeps["db"],
   agentMemberId: string,
+  logger?: Pick<Logger, "warn" | "error">,
 ): "active" | "discreet" | "off" {
   const row = db
     .select({ filePath: agent.filePath })
@@ -40,36 +54,13 @@ export function agentIdleReviewMode(
   try {
     const { header } = parseAgentFile(readFileSync(row.filePath, "utf8"));
     return header.idleReview ?? "active";
-  } catch {
+  } catch (err) {
+    logger?.warn(
+      { err, agentMemberId },
+      "idle review disabled: agent file unreadable",
+    );
     return "off";
   }
-}
-
-function candidateThreads(db: IdleSummaryDeps["db"]) {
-  return db
-    .select({ thread, channel })
-    .from(thread)
-    .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(
-      and(
-        isNull(channel.projectId),
-        isNull(thread.workflowRunId),
-        eq(thread.hidden, false),
-        eq(thread.forArtifact, false),
-        eq(thread.forGoal, false),
-        eq(thread.temporary, false),
-      ),
-    )
-    .all();
-}
-
-function busyThreads(db: IdleSummaryDeps["db"]): Set<string> {
-  const rows = db
-    .selectDistinct({ threadId: run.threadId })
-    .from(run)
-    .where(inArray(run.status, ["running", "waiting"]))
-    .all();
-  return new Set(rows.map((row) => row.threadId));
 }
 
 function threadMessages(db: IdleSummaryDeps["db"], threadId: string) {
@@ -78,8 +69,6 @@ function threadMessages(db: IdleSummaryDeps["db"], threadId: string) {
       id: message.id,
       bodyMd: message.bodyMd,
       card: message.card,
-      authorMemberId: message.authorMemberId,
-      createdAt: message.createdAt,
       userId: member.userId,
     })
     .from(message)
@@ -90,6 +79,29 @@ function threadMessages(db: IdleSummaryDeps["db"], threadId: string) {
     .filter((row) => row.bodyMd.trim() !== "");
 }
 
+function hasNewHumanMessage(
+  msgs: readonly { id: string; userId: string | null }[],
+  summarizedMessageId: string | null,
+): boolean {
+  if (summarizedMessageId === null) return true;
+  const idx = msgs.findIndex((m) => m.id === summarizedMessageId);
+  const newer = idx === -1 ? msgs : msgs.slice(idx + 1);
+  return newer.some((m) => m.userId !== null);
+}
+
+function recordFailure(
+  failures: Map<string, FailureEntry>,
+  threadId: string,
+  messageId: string,
+  nowMs: number,
+): boolean {
+  const prev = failures.get(threadId);
+  const count = prev && prev.messageId === messageId ? prev.count + 1 : 1;
+  const retryAfterMs = nowMs + baseBackoffMs * 2 ** (count - 1);
+  failures.set(threadId, { messageId, count, retryAfterMs });
+  return count >= maxFailuresPerMessage;
+}
+
 async function summarizeOne(
   deps: IdleSummaryDeps,
   input: {
@@ -98,19 +110,25 @@ async function summarizeOne(
     isMain: boolean;
     titled: boolean;
     currentTitle: string;
+    hasManualSummary: boolean;
     agentMemberId: string;
     lastMessageId: string;
-    transcript: string;
     now: Date;
   },
 ): Promise<void> {
+  const transcript = formatTranscript(
+    deps.db,
+    input.workspaceId,
+    input.threadId,
+  );
+  if (!transcript) return;
   const locale = workspaceLocale(deps.db, input.workspaceId);
   const answer = idleSummarySchema.parse(
     await askWithoutTools(deps, {
       workspaceId: input.workspaceId,
       agentMemberId: input.agentMemberId,
       instructions: translate(locale, "runs:model.idleReview.summarize"),
-      message: input.transcript,
+      message: transcript,
       schema: idleSummarySchema,
       locale,
       signal: AbortSignal.timeout(90_000),
@@ -119,14 +137,20 @@ async function summarizeOne(
   const title = answer.title.trim().slice(0, 60) || input.currentTitle;
   const summary = answer.summary.trim().slice(0, 2000);
   const digest: IdleDigest = {
-    done: answer.done.map((item) => item.trim().slice(0, 200)).filter(Boolean),
-    open: answer.open.map((item) => item.trim().slice(0, 200)).filter(Boolean),
+    done: answer.done
+      .map((i) => i.trim().slice(0, 200))
+      .filter(Boolean)
+      .slice(0, 6),
+    open: answer.open
+      .map((i) => i.trim().slice(0, 200))
+      .filter(Boolean)
+      .slice(0, 6),
     canContinueAlone: answer.canContinueAlone,
   };
   deps.db
     .update(thread)
     .set({
-      summary,
+      ...(!input.hasManualSummary && { summary }),
       summaryJson: digest,
       summarizedMessageId: input.lastMessageId,
       summarizedAt: input.now,
@@ -136,9 +160,89 @@ async function summarizeOne(
     .run();
 }
 
+async function processThread(
+  deps: IdleSummaryDeps,
+  place: ReturnType<typeof candidateThreads>[number],
+  agentMemberId: string,
+  state: {
+    now: Date;
+    threadIdleMs: number;
+    failures: Map<string, FailureEntry>;
+  },
+): Promise<boolean> {
+  const latest = latestVisibleMessage(deps.db, place.thread.id);
+  if (!latest || place.thread.summarizedMessageId === latest.id) return false;
+  if (state.now.getTime() - latest.createdAt.getTime() < state.threadIdleMs) {
+    return false;
+  }
+  const failed = state.failures.get(place.thread.id);
+  if (
+    failed &&
+    failed.messageId === latest.id &&
+    state.now.getTime() < failed.retryAfterMs
+  ) {
+    return false;
+  }
+  const msgs = threadMessages(deps.db, place.thread.id);
+  const last = msgs.at(-1);
+  if (!last || place.thread.summarizedMessageId === last.id) return false;
+  const lite = msgs.map((m) => ({
+    id: m.id,
+    bodyMd: m.bodyMd,
+    card: m.card,
+    isHuman: m.userId !== null,
+  }));
+  if (
+    !hasNewHumanMessage(msgs, place.thread.summarizedMessageId) ||
+    onlyPhaticUpdates(lite, place.thread.summarizedMessageId)
+  ) {
+    deps.db
+      .update(thread)
+      .set({ summarizedMessageId: last.id })
+      .where(eq(thread.id, place.thread.id))
+      .run();
+    return false;
+  }
+  try {
+    await summarizeOne(deps, {
+      workspaceId: place.channel.workspaceId,
+      threadId: place.thread.id,
+      isMain: place.thread.isMain,
+      titled: place.thread.titled,
+      currentTitle: place.thread.title,
+      hasManualSummary:
+        place.thread.summary !== null && place.thread.summaryJson === null,
+      agentMemberId,
+      lastMessageId: last.id,
+      now: state.now,
+    });
+    state.failures.delete(place.thread.id);
+    return true;
+  } catch (err) {
+    const giveUp = recordFailure(
+      state.failures,
+      place.thread.id,
+      last.id,
+      state.now.getTime(),
+    );
+    deps.logger.warn(
+      { err, threadId: place.thread.id, giveUp },
+      "idle thread summary failed",
+    );
+    if (giveUp) {
+      deps.db
+        .update(thread)
+        .set({ summarizedMessageId: last.id })
+        .where(eq(thread.id, place.thread.id))
+        .run();
+    }
+    return false;
+  }
+}
+
 /**
  * Updates structured digests for threads that have gone quiet.
- * Skips pure phatic acknowledgements without spending tokens.
+ * Skips pure phatic acknowledgements and agent-only follow-ups (0 tokens).
  */
 export async function summarizeIdleThreads(
   deps: IdleSummaryDeps,
@@ -147,7 +251,9 @@ export async function summarizeIdleThreads(
   const now = options.now ?? new Date();
   const threadIdleMs = options.threadIdleMs ?? defaultThreadIdleMs;
   const maxPerTick = options.maxPerTick ?? defaultMaxPerTick;
+  const failures = options.failures ?? new Map<string, FailureEntry>();
   const busy = busyThreads(deps.db);
+  const modeCache = new Map<string, "active" | "discreet" | "off">();
   let summarized = 0;
 
   for (const place of candidateThreads(deps.db)) {
@@ -155,55 +261,19 @@ export async function summarizeIdleThreads(
     if (busy.has(place.thread.id)) continue;
     const agentMemberId = roomAnswerer(deps.db, place.channel);
     if (!agentMemberId) continue;
-    if (agentIdleReviewMode(deps.db, agentMemberId) === "off") continue;
-
-    const msgs = threadMessages(deps.db, place.thread.id);
-    const last = msgs.at(-1);
-    if (!last) continue;
-    if (place.thread.summarizedMessageId === last.id) continue;
-    if (now.getTime() - last.createdAt.getTime() < threadIdleMs) continue;
-
-    const lite = msgs.map((m) => ({
-      id: m.id,
-      bodyMd: m.bodyMd,
-      card: m.card,
-      isHuman: m.userId !== null,
-    }));
-    if (onlyPhaticUpdates(lite, place.thread.summarizedMessageId)) {
-      deps.db
-        .update(thread)
-        .set({ summarizedMessageId: last.id })
-        .where(eq(thread.id, place.thread.id))
-        .run();
-      continue;
-    }
-
-    const handles = memberHandles(deps.db, place.channel.workspaceId);
-    const transcript = msgs
-      .map(
-        (m) =>
-          `@${handles.get(m.authorMemberId)?.handle ?? "unknown"}: ${m.bodyMd}`,
-      )
-      .join("\n\n")
-      .slice(-readMax);
-    try {
-      await summarizeOne(deps, {
-        workspaceId: place.channel.workspaceId,
-        threadId: place.thread.id,
-        isMain: place.thread.isMain,
-        titled: place.thread.titled,
-        currentTitle: place.thread.title,
-        agentMemberId,
-        lastMessageId: last.id,
-        transcript,
+    const mode =
+      modeCache.get(agentMemberId) ??
+      agentIdleReviewMode(deps.db, agentMemberId, deps.logger);
+    modeCache.set(agentMemberId, mode);
+    if (mode === "off") continue;
+    if (
+      await processThread(deps, place, agentMemberId, {
         now,
-      });
+        threadIdleMs,
+        failures,
+      })
+    ) {
       summarized += 1;
-    } catch (err) {
-      deps.logger.warn(
-        { err, threadId: place.thread.id },
-        "idle thread summary failed",
-      );
     }
   }
   return summarized;

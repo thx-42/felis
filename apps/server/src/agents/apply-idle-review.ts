@@ -51,8 +51,9 @@ function proposalOf(
   return card;
 }
 
-/** Applies a human-approved idle-review mode change to an agent's file. */
-export async function applyIdleReview(
+const changing = new Map<string, Promise<unknown>>();
+
+async function change(
   db: Database,
   userId: string,
   agentId: string,
@@ -79,4 +80,21 @@ export async function applyIdleReview(
       .run();
   }
   return { id: row.id, workspaceId: row.workspaceId, file };
+}
+
+/** Applies a human-approved idle-review mode change to an agent's file. */
+export function applyIdleReview(
+  db: Database,
+  userId: string,
+  agentId: string,
+  input: ApplyIdleReview,
+): Promise<AgentDetail> {
+  const before = changing.get(agentId) ?? Promise.resolve();
+  const done = before.then(() => change(db, userId, agentId, input));
+  const settled = done.catch(() => undefined);
+  changing.set(agentId, settled);
+  void settled.then(() => {
+    if (changing.get(agentId) === settled) changing.delete(agentId);
+  });
+  return done;
 }

@@ -15,8 +15,8 @@ export const idleDigestSchema = z.object({
 export const idleSummarySchema = z.object({
   title: z.string(),
   summary: z.string(),
-  done: z.array(z.string()).max(6),
-  open: z.array(z.string()).max(6),
+  done: z.array(z.string()),
+  open: z.array(z.string()),
   canContinueAlone: z.boolean(),
 });
 

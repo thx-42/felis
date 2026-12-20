@@ -27,11 +27,16 @@ describe("phatic acknowledgement filter", () => {
     }
   });
 
-  it("does not treat substantive messages as phatic", () => {
+  it("does not treat substantive messages, numbers, or punctuation as phatic", () => {
     for (const text of [
       "Merci, peux-tu aussi vérifier le déploiement ?",
       "ok lance les tests sur la branche dev",
       "non, garde l'ancienne version du fichier",
+      "2",
+      "42",
+      "#1",
+      "?",
+      "...",
     ]) {
       expect(isPhaticAcknowledgement(text)).toBe(false);
     }

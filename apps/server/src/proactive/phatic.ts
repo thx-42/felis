@@ -1,5 +1,4 @@
-const emojiOnly =
-  /^(?:[\p{Extended_Pictographic}\p{Emoji_Component}\s]|\u200d|\ufe0f)+$/u;
+const emojiOnly = /^(?:[\p{Extended_Pictographic}\s]|\u200d|\ufe0f)+$/u;
 
 const phaticPhrases = new Set([
   // French
@@ -117,7 +116,7 @@ export function isPhaticAcknowledgement(text: string): boolean {
   if (trimmed.length > 48) return false;
   if (emojiOnly.test(trimmed)) return true;
   const cleaned = normalize(trimmed);
-  if (!cleaned) return true;
+  if (!cleaned) return false;
   return phaticPhrases.has(cleaned);
 }
 

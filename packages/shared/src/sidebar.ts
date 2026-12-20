@@ -24,7 +24,6 @@ export const createAgentSchema = z.strictObject({
   model: z.string().min(1),
   effort: effortSchema.optional(),
   effortMax: fixedEffortSchema.optional(),
-  idleReview: idleReviewModeSchema.optional(),
   body: z.string().max(20000),
 });
 

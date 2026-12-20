@@ -1,25 +1,17 @@
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
-import { readsThread, threadPlace } from "../chat/access.ts";
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { readsThread } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
-import {
-  channel,
-  idleReviewState,
-  member,
-  message,
-  run,
-  thread,
-} from "../db/schema.ts";
+import { channel, message, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
 import { memberHandles } from "../runs/prompt.ts";
-import { hiddenAsk } from "./hidden-ask.ts";
 import { agentIdleReviewMode } from "./idle-summary.ts";
+import { isReviewThread, readablePlace, resumeOne } from "./session-resume.ts";
 import {
   listSessionsInput,
   readThreadInput,
-  resumeThreadInput,
   sessionToolNames,
   sessionToolSpecs,
 } from "./session-tool-specs.ts";
@@ -33,6 +25,7 @@ export type SessionToolWhere = {
   workspaceId: string;
   agentMemberId: string;
   threadId?: string | undefined;
+  now?: Date | undefined;
   resumeThread?:
     | ((threadId: string, agentMemberId: string) => void)
     | undefined;
@@ -87,9 +80,9 @@ function listRecent(where: SessionToolWhere, raw: unknown): Answer {
         .where(
           and(eq(message.threadId, place.thread.id), eq(message.hidden, false)),
         )
-        .orderBy(asc(message.id))
-        .all()
-        .at(-1);
+        .orderBy(desc(message.id))
+        .limit(1)
+        .get();
       return { place, lastAt: last?.at ?? place.thread.createdAt };
     })
     .filter(({ place }) => {
@@ -121,19 +114,6 @@ function listRecent(where: SessionToolWhere, raw: unknown): Answer {
   return { text: lines.join("\n\n"), failed: false };
 }
 
-function readablePlace(where: SessionToolWhere, threadId: string) {
-  const place = threadPlace(where.db, threadId);
-  if (
-    !place ||
-    place.channel.workspaceId !== where.workspaceId ||
-    place.thread.hidden ||
-    !readsThread(where.db, place, where.agentMemberId)
-  ) {
-    return undefined;
-  }
-  return place;
-}
-
 function readOne(where: SessionToolWhere, raw: unknown): Answer {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const parsed = readThreadInput.safeParse(raw);
@@ -144,11 +124,12 @@ function readOne(where: SessionToolWhere, raw: unknown): Answer {
     };
   }
   const place = readablePlace(where, parsed.data.threadId);
-  if (!place)
+  if (!place) {
     return {
       text: translate(locale, "runs:model.refusedByRule"),
       failed: true,
     };
+  }
   const handles = memberHandles(where.db, where.workspaceId);
   const msgs = where.db
     .select({ authorMemberId: message.authorMemberId, bodyMd: message.bodyMd })
@@ -156,10 +137,11 @@ function readOne(where: SessionToolWhere, raw: unknown): Answer {
     .where(
       and(eq(message.threadId, place.thread.id), eq(message.hidden, false)),
     )
-    .orderBy(asc(message.id))
+    .orderBy(desc(message.id))
+    .limit(parsed.data.limit ?? 20)
     .all()
-    .filter((row) => row.bodyMd.trim() !== "")
-    .slice(-(parsed.data.limit ?? 20));
+    .reverse()
+    .filter((row) => row.bodyMd.trim() !== "");
   if (msgs.length === 0) {
     return {
       text: translate(locale, "runs:model.idleReview.emptyThread"),
@@ -176,96 +158,6 @@ function readOne(where: SessionToolWhere, raw: unknown): Answer {
   return { text, failed: false };
 }
 
-function recordResume(
-  db: Database,
-  workspaceId: string,
-  agentMemberId: string,
-  threadId: string,
-): void {
-  const now = new Date();
-  db.insert(idleReviewState)
-    .values({
-      agentMemberId,
-      workspaceId,
-      lastReviewedAt: now,
-      lastResumedThreadId: threadId,
-      lastResumedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: idleReviewState.agentMemberId,
-      set: { lastResumedThreadId: threadId, lastResumedAt: now },
-    })
-    .run();
-}
-
-function resumeOne(where: SessionToolWhere, raw: unknown): Answer {
-  const locale = workspaceLocale(where.db, where.workspaceId);
-  const parsed = resumeThreadInput.safeParse(raw);
-  if (!parsed.success) {
-    return {
-      text: translate(locale, "runs:model.invalidToolInput"),
-      failed: true,
-    };
-  }
-  const place = readablePlace(where, parsed.data.threadId);
-  if (
-    !place ||
-    agentIdleReviewMode(where.db, where.agentMemberId) !== "active"
-  ) {
-    return {
-      text: translate(locale, "runs:model.refusedByRule"),
-      failed: true,
-    };
-  }
-  const active = where.db
-    .select({ id: run.id })
-    .from(run)
-    .where(
-      and(
-        eq(run.threadId, place.thread.id),
-        inArray(run.status, ["running", "waiting"]),
-      ),
-    )
-    .get();
-  if (active) {
-    return {
-      text: translate(locale, "runs:model.idleReview.threadBusy"),
-      failed: true,
-    };
-  }
-  const lastHuman = where.db
-    .select({ memberId: member.id })
-    .from(message)
-    .innerJoin(member, eq(member.id, message.authorMemberId))
-    .where(
-      and(eq(message.threadId, place.thread.id), eq(message.hidden, false)),
-    )
-    .orderBy(asc(message.id))
-    .all()
-    .findLast((row) => row.memberId !== where.agentMemberId);
-  hiddenAsk(
-    where.db,
-    place.thread.id,
-    lastHuman?.memberId ?? where.agentMemberId,
-    translate(locale, "runs:model.idleReview.resumePrompt", {
-      note: parsed.data.note,
-    }),
-  );
-  recordResume(
-    where.db,
-    where.workspaceId,
-    where.agentMemberId,
-    place.thread.id,
-  );
-  where.resumeThread?.(place.thread.id, where.agentMemberId);
-  return {
-    text: translate(locale, "runs:model.idleReview.resumed", {
-      title: place.thread.title,
-    }),
-    failed: false,
-  };
-}
-
 /** Dispatches session inspection and idle-continuation tools through authorize(). */
 export function sessionTool(
   where: SessionToolWhere,
@@ -278,6 +170,12 @@ export function sessionTool(
     targetMemberId: where.agentMemberId,
     action,
     planning: planningIn(where.db, where.threadId),
+    ...(action === "session.resume" && {
+      idleReview: {
+        mode: agentIdleReviewMode(where.db, where.agentMemberId),
+        inReview: isReviewThread(where.db, where.threadId),
+      },
+    }),
   });
   if (verdict !== "allow") {
     const locale = workspaceLocale(where.db, where.workspaceId);

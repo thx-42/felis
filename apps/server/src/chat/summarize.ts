@@ -14,6 +14,23 @@ import { threadWriter } from "./threads.ts";
 /** What is read of a long conversation: its end matters most. */
 const readMax = 40_000;
 
+/** Builds a truncated transcript of a conversation for summarization. */
+export function formatTranscript(
+  db: ToollessDeps["db"],
+  workspaceId: string,
+  threadId: string,
+): string {
+  const handles = memberHandles(db, workspaceId);
+  return contextMessages(db, threadId)
+    .filter((row) => !row.hidden && row.bodyMd.trim() !== "")
+    .map(
+      (row) =>
+        `@${handles.get(row.authorMemberId)?.handle ?? "unknown"}: ${row.bodyMd}`,
+    )
+    .join("\n\n")
+    .slice(-readMax);
+}
+
 /**
  * Asks the conversation's agent what it came to, without any tool, and keeps
  * the answer with it. Only on request: it spends the account's tokens.
@@ -27,12 +44,7 @@ export async function summarizeSession(
   const { workspaceId } = threadWriter(deps.db, userId, threadId);
   const place = threadPlace(deps.db, threadId);
   const agentMemberId = place && roomAnswerer(deps.db, place.channel);
-  const handles = memberHandles(deps.db, workspaceId);
-  const text = contextMessages(deps.db, threadId)
-    .filter((row) => !row.hidden && row.bodyMd.trim() !== "")
-    .map((row) => `@${handles.get(row.authorMemberId)?.handle}: ${row.bodyMd}`)
-    .join("\n\n")
-    .slice(-readMax);
+  const text = formatTranscript(deps.db, workspaceId, threadId);
   if (!place || !agentMemberId || !text) {
     throw new AppError(
       "NOTHING_TO_SUMMARIZE",

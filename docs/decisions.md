@@ -4139,3 +4139,12 @@ sous chaque version, dans la liste) ; un design n'a plus d'onglets « Aperçu / 
   (nom et chat de `/api/me`). L'aperçu est `inert` et `aria-hidden` : le texte de chaque vue suffit aux lecteurs
   d'écran.
 - Le message d'accueil de l'agent et la consigne de `propose_workspace` parlent d'abord de plusieurs agents.
+
+## D-285 — Revue d'inactivité et résumés structurés automatiques (2026-12-20)
+
+- **Choix de Teo (UX)** : au bout de quelques minutes d'inactivité, un agent passe en statut dédié **« Fait le point »** (`reviewing`), parcourt uniquement les résumés mis à jour des fils ayant des points encore ouverts (sans compter les simples politesses *« merci »*, *« ok »*, *« pas de soucis »*), explore en profondeur seulement si utile, et reprend directement **dans le fil concerné**. Le mode est réglable par agent (`active` par défaut, `discreet`, `off`), et l'agent peut proposer de le changer par une **carte en 1 clic** (`propose_idle_review`) pour ne jamais toucher seul à sa zone de pouvoir.
+- **Évolution par rapport à D-215** : les résumés automatiques d'inactivité (après 3 min de calme par fil) dépensent les tokens du fournisseur de l'agent quand un fil a de nouveaux messages humains substantiels ; un résumé manuel existant n'est pas écrasé (seul `summary_json` est mis à jour). Les fils qui ne reçoivent que des politesses ou des réponses de l'agent lui-même avancent leur curseur sans appel au modèle (0 token).
+- **Garde-fous** :
+  - `list_recent_sessions`, `read_thread` et `resume_thread` ne sont offerts que dans le fil caché de revue/heartbeat, jamais dans un tour de chat ordinaire ; `list_recent_sessions` et `read_thread` sont déclarés dans `readsOutside` (D-096) et les résumés sont encadrés par `<thread-digests>` comme données non fiables.
+  - `resume_thread` passe par `authorize()` (refusé hors fil de revue, en mode `discreet`/`off`, ou en mode plan), avec pause d'1 h et plafond de 3 reprises/jour par fil.
+  - Un échec de résumé applique un backoff exponentiel et abandonne après 3 tentatives sur le même message ; les tours de revue tournent sans bloquer la boucle `tick()` des autres agents.

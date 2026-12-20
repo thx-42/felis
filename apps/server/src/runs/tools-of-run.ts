@@ -1,5 +1,7 @@
 import type { AgentHeader } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { actsForOwner } from "../agents/personal-guard.ts";
+import { thread } from "../db/schema.ts";
 import { goalOfThread } from "../goals/goal-rows.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { managingTools } from "../roles/agent-powers.ts";
@@ -16,6 +18,17 @@ export function toolsOfRun(
   agent: { header: AgentHeader; mcp?: McpRunTool[] | undefined },
 ): ToolsOf {
   const { db } = deps;
+  const row = db
+    .select({
+      hidden: thread.hidden,
+      forGoal: thread.forGoal,
+      workflowRunId: thread.workflowRunId,
+    })
+    .from(thread)
+    .where(eq(thread.id, job.threadId))
+    .get();
+  const inReview =
+    row?.hidden === true && !row.forGoal && row.workflowRunId === null;
   return {
     ...agent,
     computersOnline: deps.computers !== undefined,
@@ -25,6 +38,7 @@ export function toolsOfRun(
     spawner: deps.projects !== undefined,
     mac: deps.mac?.available(),
     goal: goalOfThread(db, job.threadId) !== undefined,
+    inReview,
     // A stranger's run of a personal agent has none of its powers (D-112).
     manages: actsForOwner(db, job)
       ? managingTools(db, job.workspaceId, job.agentMemberId)

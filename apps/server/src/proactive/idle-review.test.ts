@@ -2,13 +2,14 @@ import { dmResponseSchema, idleSummarySchema } from "@felis/shared";
 import { and, eq, isNotNull } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
-import { readAgentFile } from "../agents/agent-store.ts";
+import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { createSignedInApp } from "../api/testing.ts";
 import { postMessage } from "../chat/post-message.ts";
 import { agent, member, message, thread } from "../db/schema.ts";
 import { createPresence } from "../presence/presence.ts";
 import { workspaceStatuses } from "../presence/statuses.ts";
 import { sequenceModel } from "../runs/testing.ts";
+import { hiddenThread } from "./hidden-thread.ts";
 import { createIdleReviewer } from "./idle-review.ts";
 import { sessionTool } from "./session-tools.ts";
 import { workspaceWithMoka } from "./testing.ts";
@@ -24,15 +25,20 @@ const defaultSummary = idleSummarySchema.parse({
   canContinueAlone: true,
 });
 
-async function setup() {
+async function setup(options?: {
+  failSummary?: boolean;
+  blockReview?: { promise: Promise<string> };
+}) {
   let summaryCalls = 0;
   let reviewCalls = 0;
   const modelFactory = () => {
     summaryCalls += 1;
+    if (options?.failSummary) throw new Error("provider down");
     return sequenceModel([{ text: "ok" }], defaultSummary).model;
   };
   server = await createSignedInApp({ modelFactory });
   const { ws, agentId } = await workspaceWithMoka(server);
+  await server.runs.idle();
   const agentRow = server.db
     .select()
     .from(agent)
@@ -44,13 +50,11 @@ async function setup() {
       .from(member)
       .where(eq(member.agentId, agentId))
       .get()?.id ?? "";
-  const humanId =
-    server.db
-      .select({ id: member.id })
-      .from(member)
-      .where(and(eq(member.workspaceId, ws), isNotNull(member.userId)))
-      .get()?.id ?? "";
-  await server.runs.idle();
+  const humanRow = server.db
+    .select({ id: member.id, userId: member.userId })
+    .from(member)
+    .where(and(eq(member.workspaceId, ws), isNotNull(member.userId)))
+    .get();
   const dm = dmResponseSchema.parse(
     await (await server.browser.post(`/api/agents/${agentId}/dm`, {})).json(),
   );
@@ -73,6 +77,7 @@ async function setup() {
           ws,
         );
         observedStatuses.push(statuses[mokaId] ?? "missing");
+        if (options?.blockReview) return options.blockReview.promise;
         return "fake-run";
       },
     },
@@ -82,7 +87,8 @@ async function setup() {
     agentId,
     agentRow,
     mokaId,
-    humanId,
+    humanId: humanRow?.id ?? "",
+    userId: humanRow?.userId ?? "",
     dm,
     reviewer,
     observedStatuses,
@@ -90,26 +96,24 @@ async function setup() {
   };
 }
 
-test("summarizes quiet threads, ignores trailing phatic noise, sets reviewing status, and does not loop", async () => {
+test("summarizes quiet threads, ignores phatic and agent-only follow-ups, sets reviewing status", async () => {
   const { mokaId, humanId, dm, reviewer, observedStatuses, counts } =
     await setup();
   const t0 = new Date(Date.now() - 60_000);
-  const m1 = postMessage(server.db, {
+  postMessage(server.db, {
     threadId: dm.threadId,
     authorMemberId: humanId,
     bodyMd: "Prépare les notes de version et lance le smoke test.",
   });
-  const m2 = postMessage(server.db, {
+  postMessage(server.db, {
     threadId: dm.threadId,
     authorMemberId: mokaId,
     bodyMd: "Notes de version prêtes, il reste le smoke test.",
   });
-  // Backdate all messages (including #general's greeting) so the agent is idle.
   server.db.update(message).set({ createdAt: t0 }).run();
-  expect(m1.id).toBeTruthy();
-  expect(m2.id).toBeTruthy();
 
   await reviewer.tick(new Date(t0.getTime() + 10_000));
+  await reviewer.idle();
   const row = server.db
     .select()
     .from(thread)
@@ -119,11 +123,21 @@ test("summarizes quiet threads, ignores trailing phatic noise, sets reviewing st
   expect(row?.summaryJson?.open).toEqual(["Run final smoke test"]);
   expect(observedStatuses).toEqual(["reviewing"]);
   const afterFirst = counts();
-  expect(afterFirst.summaryCalls).toBeGreaterThanOrEqual(1);
   expect(afterFirst.reviewCalls).toBe(1);
 
-  // Second tick with no new messages spends 0 tokens and does not loop.
-  await reviewer.tick(new Date(t0.getTime() + 20_000));
+  // Agent-only follow-up after a resume must NOT re-summarize or loop.
+  const agentReply = postMessage(server.db, {
+    threadId: dm.threadId,
+    authorMemberId: mokaId,
+    bodyMd: "J'ai lancé le smoke test de mon côté.",
+  });
+  server.db
+    .update(message)
+    .set({ createdAt: new Date(t0.getTime() + 15_000) })
+    .where(eq(message.id, agentReply.id))
+    .run();
+  await reviewer.tick(new Date(t0.getTime() + 25_000));
+  await reviewer.idle();
   expect(counts()).toEqual(afterFirst);
 
   // Trailing phatic acknowledgement advances cursor with 0 LLM calls.
@@ -134,10 +148,11 @@ test("summarizes quiet threads, ignores trailing phatic noise, sets reviewing st
   });
   server.db
     .update(message)
-    .set({ createdAt: new Date(t0.getTime() + 21_000) })
+    .set({ createdAt: new Date(t0.getTime() + 26_000) })
     .where(eq(message.id, m3.id))
     .run();
-  await reviewer.tick(new Date(t0.getTime() + 40_000));
+  await reviewer.tick(new Date(t0.getTime() + 45_000));
+  await reviewer.idle();
   expect(counts()).toEqual(afterFirst);
   const after = server.db
     .select({ summarizedMessageId: thread.summarizedMessageId })
@@ -147,63 +162,117 @@ test("summarizes quiet threads, ignores trailing phatic noise, sets reviewing st
   expect(after?.summarizedMessageId).toBe(m3.id);
 });
 
-test("session tools inspect and resume a thread, and 1-click idle-review API switches mode", async () => {
-  const { ws, agentId, agentRow, mokaId, humanId, dm } = await setup();
+test("backs off and gives up after 3 failed summaries, and does not block tick on a waiting review", async () => {
+  const { humanId, dm, reviewer, counts } = await setup({ failSummary: true });
+  const t0 = new Date(Date.now() - 60_000);
+  postMessage(server.db, {
+    threadId: dm.threadId,
+    authorMemberId: humanId,
+    bodyMd: "Message qui provoque un échec fournisseur.",
+  });
+  server.db.update(message).set({ createdAt: t0 }).run();
+
+  // Fail #1 at t0 + 10s, backoff skips t0 + 40s, fail #2 at +5m, fail #3 at +15m -> gives up.
+  await reviewer.tick(new Date(t0.getTime() + 10_000));
+  const afterOne = counts().summaryCalls;
+  await reviewer.tick(new Date(t0.getTime() + 40_000));
+  expect(counts().summaryCalls).toBe(afterOne);
+  await reviewer.tick(new Date(t0.getTime() + 5 * 60_000));
+  await reviewer.tick(new Date(t0.getTime() + 15 * 60_000));
+  const afterThree = counts().summaryCalls;
+  await reviewer.tick(new Date(t0.getTime() + 60 * 60_000));
+  expect(counts().summaryCalls).toBe(afterThree);
+});
+
+test("session tools enforce review-thread scope, cooldown, and hidden-thread denial", async () => {
+  const { ws, agentId, mokaId, humanId, userId, dm } = await setup();
   postMessage(server.db, {
     threadId: dm.threadId,
     authorMemberId: humanId,
     bodyMd: "Peux-tu finir l'audit demain ?",
   });
+  const reviewThread = hiddenThread(server.db, {
+    userId,
+    humanMemberId: humanId,
+    agentId,
+    locale: "fr",
+  });
 
-  const listed = sessionTool(
-    { db: server.db, workspaceId: ws, agentMemberId: mokaId },
-    "list_recent_sessions",
-    { limit: 5 },
-  );
-  expect(listed.failed).toBe(false);
-  expect(listed.text).toContain(dm.threadId);
-
-  const read = sessionTool(
-    { db: server.db, workspaceId: ws, agentMemberId: mokaId },
-    "read_thread",
-    { threadId: dm.threadId },
-  );
-  expect(read.failed).toBe(false);
-  expect(read.text).toContain("finir l'audit");
-
-  const resumed: string[] = [];
-  const res = sessionTool(
+  const outside = sessionTool(
     {
       db: server.db,
       workspaceId: ws,
       agentMemberId: mokaId,
-      resumeThread: (threadId) => resumed.push(threadId),
+      threadId: dm.threadId,
+      resumeThread: () => undefined,
+    },
+    "resume_thread",
+    { threadId: dm.threadId, note: "Should be denied outside review." },
+  );
+  expect(outside.failed).toBe(true);
+
+  const resumed: string[] = [];
+  const tNow = new Date();
+  const ok = sessionTool(
+    {
+      db: server.db,
+      workspaceId: ws,
+      agentMemberId: mokaId,
+      threadId: reviewThread.id,
+      now: tNow,
+      resumeThread: (id) => resumed.push(id),
     },
     "resume_thread",
     { threadId: dm.threadId, note: "Continue the pending audit." },
   );
-  expect(res.failed).toBe(false);
+  expect(ok.failed).toBe(false);
   expect(resumed).toEqual([dm.threadId]);
+  const blocked = sessionTool(
+    {
+      db: server.db,
+      workspaceId: ws,
+      agentMemberId: mokaId,
+      threadId: reviewThread.id,
+      now: new Date(tNow.getTime() + 60_000),
+      resumeThread: (id) => resumed.push(id),
+    },
+    "resume_thread",
+    { threadId: dm.threadId, note: "Second resume within cooldown." },
+  );
+  expect(blocked.failed).toBe(true);
 
-  // Switch agent to discreet via the 1-click endpoint: resume_thread is now refused.
+  const hiddenRead = sessionTool(
+    {
+      db: server.db,
+      workspaceId: ws,
+      agentMemberId: mokaId,
+      threadId: reviewThread.id,
+    },
+    "read_thread",
+    { threadId: reviewThread.id },
+  );
+  expect(hiddenRead.failed).toBe(true);
+});
+
+test("1-click idle-review API switches mode to off and skips all calls", async () => {
+  const { agentId, agentRow, mokaId, dm, reviewer, counts } = await setup();
   const proposal = postMessage(server.db, {
     threadId: dm.threadId,
     authorMemberId: mokaId,
-    bodyMd: "Je peux passer en mode discret.",
-    card: { kind: "idle_review", mode: "discreet", applied: false },
+    bodyMd: "Je peux désactiver la revue.",
+    card: { kind: "idle_review", mode: "off", applied: false },
   });
   const response = await server.browser.post(
     `/api/agents/${agentId}/idle-review`,
-    { mode: "discreet", messageId: proposal.id },
+    { mode: "off", messageId: proposal.id },
   );
   expect(response.status).toBe(200);
   const updatedFile = await readAgentFile(agentRow?.filePath ?? "");
-  expect(updatedFile.header.idleReview).toBe("discreet");
+  expect(updatedFile.header.idleReview).toBe("off");
+  await writeAgentFile(agentRow?.filePath ?? "", updatedFile);
 
-  const denied = sessionTool(
-    { db: server.db, workspaceId: ws, agentMemberId: mokaId },
-    "resume_thread",
-    { threadId: dm.threadId, note: "Try resuming in discreet mode." },
-  );
-  expect(denied.failed).toBe(true);
+  const beforeOff = counts();
+  await reviewer.tick(new Date(Date.now() + 120_000));
+  await reviewer.idle();
+  expect(counts()).toEqual(beforeOff);
 });

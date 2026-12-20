@@ -1,4 +1,9 @@
-import type { AgentHeader, SessionMode, ToolPermission } from "@felis/shared";
+import type {
+  AgentHeader,
+  IdleReviewMode,
+  SessionMode,
+  ToolPermission,
+} from "@felis/shared";
 import type { Standing } from "../roles/agent-powers.ts";
 import type { AgentAction } from "./actions.ts";
 import { goalVerdict } from "./goal-verdict.ts";
@@ -53,6 +58,8 @@ export type PermissionRequest = {
    * leads a group, so anyone may suggest it a goal.
    */
   goal?: { launched?: boolean; leads?: boolean } | undefined;
+  /** For `session.resume`: active idle-review mode inside a hidden review thread. */
+  idleReview?: { mode: IdleReviewMode; inReview: boolean } | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -246,6 +253,13 @@ export function authorize(request: PermissionRequest): Verdict {
   }
   if (action === "mcp.call") return mcpVerdict(request);
   // Remembering, writing notes, the board or skills changes what agents read: not while planning.
+  if (action === "session.resume") {
+    const allowed =
+      request.idleReview?.inReview === true &&
+      request.idleReview.mode === "active" &&
+      request.planning !== true;
+    return allowed ? "allow" : "deny";
+  }
   if (
     action === "memory.write" ||
     action === "library.write" ||
@@ -253,8 +267,7 @@ export function authorize(request: PermissionRequest): Verdict {
     action === "room.write" ||
     action === "artifact.write" ||
     action === "skill.write" ||
-    action === "self.edit" ||
-    action === "session.resume"
+    action === "self.edit"
   ) {
     return request.planning === true ? "deny" : "allow";
   }

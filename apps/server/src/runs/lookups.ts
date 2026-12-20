@@ -116,7 +116,11 @@ function runSessionTool(where: Where, call: ToolRequest) {
       ...where.deps,
       ...where.job,
       resumeThread: (threadId, agentMemberId) => {
-        void where.deps.peers?.work(threadId, agentMemberId);
+        where.deps.peers
+          ?.work(threadId, agentMemberId)
+          .catch((err: unknown) => {
+            where.deps.logger?.error({ err, threadId }, "idle resume failed");
+          });
       },
     },
     call.toolName,
