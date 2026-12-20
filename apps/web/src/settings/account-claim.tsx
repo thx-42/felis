@@ -77,6 +77,10 @@ export function AccountClaimSection() {
       }),
     enabled: ready,
     retry: false,
+    // Each check counts toward the server's five tries: never check again by itself.
+    staleTime: Number.POSITIVE_INFINITY,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
   const claim = useMutation({
     mutationFn: (value: string) =>
