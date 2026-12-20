@@ -43,6 +43,11 @@ export const LibraryPage = lazy(() =>
     default: m.LibraryPage,
   })),
 );
+export const PeoplePage = lazy(() =>
+  import("./people/people-page.tsx").then((m) => ({
+    default: m.PeoplePage,
+  })),
+);
 export const TeamFrame = lazy(() =>
   import("./org/team-tabs.tsx").then((m) => ({ default: m.TeamFrame })),
 );

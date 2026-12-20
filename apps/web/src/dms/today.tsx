@@ -9,6 +9,7 @@ import { useThreadActions } from "../chat/use-thread.ts";
 import { api } from "../lib/api.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
+import { PersonQuestions } from "../people/person-questions.tsx";
 import { RoleApprovalCard } from "./role-approval-card.tsx";
 import { topicSummary } from "./topic-summary.ts";
 
@@ -326,6 +327,7 @@ export function Today({ workspaceId }: { workspaceId: string }) {
       ) : (
         <>
           <Pending panel={panel.data} />
+          <PersonQuestions workspaceId={workspaceId} />
           {replies.length > 0 && (
             <>
               <h2 className={heading}>{t("replies")}</h2>
