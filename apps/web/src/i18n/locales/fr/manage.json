@@ -282,7 +282,8 @@
       "memory": "Mémoire",
       "denied": "Refusé",
       "approval": "Accords",
-      "people": "Personnes"
+      "people": "Personnes",
+      "mail": "E-mail"
     },
     "kindLabel": "Type",
     "all": "Tout",
@@ -345,7 +346,10 @@
       "questionAsked": "a posé une question sur « {{name}} »",
       "questionAnswered": "a répondu à une question sur « {{name}} »",
       "documentClassified": "a classé le document « {{name}} » : {{people}}",
-      "documentPeopleSet": "a modifié les personnes du document « {{name}} »"
+      "documentPeopleSet": "a modifié les personnes du document « {{name}} »",
+      "mailSent": "a envoyé « {{subject}} » à {{to}}",
+      "followUpDecided": "a retenu la suite du document « {{title}} »",
+      "followUpDismissed": "a mis de côté la suite du document « {{title}} »"
     }
   }
 }

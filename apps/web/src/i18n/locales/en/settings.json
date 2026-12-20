@@ -308,6 +308,12 @@
       "imap": "With an app password",
       "caldav": "Google Calendar or CalDAV",
       "webhook": "An address to call"
+    },
+    "smtp": {
+      "title": "Sending (SMTP)",
+      "host": "SMTP server",
+      "port": "Port",
+      "secure": "Encrypted connection"
     }
   },
   "messages": {

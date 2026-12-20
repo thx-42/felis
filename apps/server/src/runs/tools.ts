@@ -26,6 +26,7 @@ import {
   libraryToolSpecs,
 } from "../library/library-tools.ts";
 import { isMacTool, macToolSpecs } from "../mac/mac-tools.ts";
+import { mailToolName, mailToolSpec } from "../mail/mail-tool.ts";
 import { proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { peopleToolNames, peopleToolSpecs } from "../people/card-tools.ts";
@@ -219,6 +220,7 @@ export function toolsFor({
           },
         }
       : {}),
+    ...(gatewayRun ? {} : mailToolSpec(locale)),
     ...(withComputer ? delegateSpecs(header, locale) : {}),
     ...(withComputer && !gatewayRun ? handoverSpecs(locale) : {}),
     ...(header.computer === true && mac && !gatewayRun
@@ -281,6 +283,7 @@ export function runsInLoop(name: string): boolean {
   ];
   return (
     name === "send_file" ||
+    name === mailToolName ||
     inLoop.includes(name) ||
     isComputerTool(name) ||
     isMacTool(name) ||

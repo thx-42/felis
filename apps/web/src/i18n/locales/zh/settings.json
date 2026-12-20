@@ -308,6 +308,12 @@
       "imap": "使用应用专用密码",
       "caldav": "Google 日历或 CalDAV",
       "webhook": "供调用的地址"
+    },
+    "smtp": {
+      "title": "发信 (SMTP)",
+      "host": "SMTP 服务器",
+      "port": "端口",
+      "secure": "加密连接"
     }
   },
   "messages": {

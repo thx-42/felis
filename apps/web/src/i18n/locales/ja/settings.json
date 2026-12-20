@@ -308,6 +308,12 @@
       "imap": "アプリパスワードで",
       "caldav": "GoogleカレンダーまたはCalDAV",
       "webhook": "呼び出すアドレス"
+    },
+    "smtp": {
+      "title": "送信 (SMTP)",
+      "host": "SMTP サーバー",
+      "port": "ポート",
+      "secure": "暗号化接続"
     }
   },
   "messages": {

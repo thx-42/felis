@@ -20,12 +20,21 @@ export type ReadingParty = {
   data: { key: string; value: string; where: string }[];
 };
 
+export type ReadingFollowUp = {
+  title: string;
+  due: string | null;
+  dueConfidence: number;
+  replyTo: string | null;
+  replyConfidence: number;
+};
+
 export type Reading = {
   type: string;
   date: string | null;
   summary: string;
   data: { key: string; value: string; where: string }[];
   parties: ReadingParty[];
+  followUp: ReadingFollowUp | null;
 };
 
 /** The model both chats (Moka's introduction) and reads library files. */

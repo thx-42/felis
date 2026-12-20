@@ -205,6 +205,8 @@ const statusByCode: Record<
   IMAP_UNREACHABLE: 502,
   GMAIL_UNREACHABLE: 502,
   GOOGLE_REFUSED: 502,
+  MAIL_SEND_FAILED: 502,
+  MAIL_CANNOT_SEND: 409,
 };
 
 /** Known errors become `{ code, message }`; anything else is logged. */

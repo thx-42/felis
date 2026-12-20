@@ -9,6 +9,10 @@ import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
 import { linkDocumentParties } from "../documents/link-parties.ts";
 import { AppError } from "../errors.ts";
+import {
+  type ReadingFollowUp,
+  recordFollowUpForReading,
+} from "../follow-ups/store.ts";
 import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
   companionContent,
@@ -38,6 +42,7 @@ export type AppliedReading = {
   summary: string;
   data: DocumentData[];
   parties: DocumentParty[];
+  followUp: ReadingFollowUp | null;
   readerMemberId: string;
   masker: Masker;
 };
@@ -193,5 +198,14 @@ export function applyDocumentReading(
       target,
       storedDocumentOf(path, { ...content, header }),
     );
+    const addedBy = stored.addedBy;
+    if (reading.followUp !== null && addedBy !== null) {
+      recordFollowUpForReading(deps, target, path, {
+        followUp: reading.followUp,
+        addedBy,
+        readerMemberId: reading.readerMemberId,
+        masker: reading.masker,
+      });
+    }
   });
 }

@@ -103,5 +103,17 @@
     "no": "否",
     "alreadyAnswered": "已回答",
     "matchTitle": "是同一个人吗？"
+  },
+  "followUps": {
+    "title": "要我来跟进吗？",
+    "document": "文件：",
+    "calendar": "把截止日期加入日历",
+    "reminder": "前一天提醒我",
+    "mail": "准备发给 {{address}} 的邮件回复",
+    "verify": "地址待核实",
+    "start": "开始吧",
+    "dismiss": "不需要",
+    "replyPlaceholder": "或用你自己的话回复…",
+    "send": "发送"
   }
 }

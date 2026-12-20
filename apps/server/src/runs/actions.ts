@@ -11,6 +11,7 @@ import { gateDanger } from "../guard/danger-gate.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isMacTool, runMacTool } from "../mac/mac-tools.ts";
+import { mailToolName, performMail } from "../mail/mail-tool.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { roleNote } from "../permissions/requester.ts";
 import { asRequesterOf } from "../roles/requester-of.ts";
@@ -38,6 +39,7 @@ import { toolTouched } from "./touched.ts";
 export function runsAction(name: string): boolean {
   return (
     name === "send_file" ||
+    name === mailToolName ||
     isComputerTool(name) ||
     isProjectTool(name) ||
     isMacTool(name) ||
@@ -145,6 +147,7 @@ async function perform(
   }
   if (toolName === "send_file")
     return sendComputerFile(deps, job, input, locale);
+  if (toolName === mailToolName) return performMail(deps, job, input, locale);
   if (!deps.computers || !isComputerTool(toolName)) {
     throw new AppError("NO_COMPUTER", "runs:errors.noComputer");
   }

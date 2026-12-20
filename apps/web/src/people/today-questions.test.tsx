@@ -64,6 +64,7 @@ function stubFetch(
       if (path === "/api/workspaces/w1/people-cards/questions") {
         return json([shown]);
       }
+      if (path === "/api/workspaces/w1/follow-ups") return json([]);
       if (path.endsWith("/questions/q1/answer")) {
         if (conflict) {
           return json(

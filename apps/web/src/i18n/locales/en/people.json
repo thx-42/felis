@@ -103,5 +103,17 @@
     "no": "No",
     "alreadyAnswered": "Already answered",
     "matchTitle": "Is this the same person?"
+  },
+  "followUps": {
+    "title": "Should I take care of the follow-up?",
+    "document": "Document:",
+    "calendar": "Add the deadline to the calendar",
+    "reminder": "Remind me the day before",
+    "mail": "Prepare an email reply to {{address}}",
+    "verify": "address to check",
+    "start": "Let’s go",
+    "dismiss": "No need",
+    "replyPlaceholder": "Or reply in your own words…",
+    "send": "Send"
   }
 }

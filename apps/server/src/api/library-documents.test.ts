@@ -1,4 +1,3 @@
-// Library files: read, noted and found again by their text, notes and summary.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -33,15 +32,13 @@ const noteReading: Reading = {
   summary: "Un fichier texte.",
   data: [],
   parties: [],
+  followUp: null,
 };
 afterEach(async () => {
   await idle();
   await server.cleanup();
 });
-afterAll(async () => {
-  await closeOcr();
-});
-
+afterAll(closeOcr);
 async function setUp(reply: Reading) {
   let current = readingModel(reply);
   server = await createSignedInApp({ modelFactory: () => current });
@@ -65,6 +62,7 @@ test("a PDF is read, summed up by the agent and found by page 2", async () => {
     summary: "Un contrat de garantie pour la chaudière.",
     data: [{ key: "Garantie", value: "Deux ans", where: "p. 2" }],
     parties: [],
+    followUp: null,
   };
   const { base, upload: send } = await setUp(reply);
   const bytes = await readFile(join(fixtures, "two-pages.pdf"));
@@ -120,6 +118,7 @@ test("an image is read by OCR and found by its text and a note", async () => {
     summary: "Un ticket de caisse.",
     data: [],
     parties: [],
+    followUp: null,
   };
   const { base, upload: send } = await setUp(reply);
   const bytes = await readFile(join(fixtures, "receipt.png"));
@@ -174,6 +173,7 @@ test("an agent searches files, reads one and adds a signed note in the log", asy
     summary: "Un contrat de garantie pour la chaudière.",
     data: [{ key: "Garantie", value: "Deux ans", where: "p. 2" }],
     parties: [],
+    followUp: null,
   };
   const { agentId, base, setModel, upload: send } = await setUp(reply);
   const bytes = await readFile(join(fixtures, "two-pages.pdf"));

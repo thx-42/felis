@@ -2,6 +2,7 @@ import { type AgentHeader, delegateToolName } from "@felis/shared";
 import { fileAction, fileSummary } from "../gateway/files.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isMacTool } from "../mac/mac-tools.ts";
+import { mailSummary, mailToolName } from "../mail/mail-tool.ts";
 import { authorize, type Verdict } from "../permissions/authorize.ts";
 import {
   computerToolActions,
@@ -90,6 +91,18 @@ export function plan(
       risky: action !== "computer.read" && action !== "message.post",
       asked: { action },
     };
+  }
+  if (toolName === mailToolName) {
+    const verdict = authorize({
+      actorMemberId: job.agentMemberId,
+      targetMemberId: job.agentMemberId,
+      action: "mail.send",
+      planning: isPlanning,
+    });
+    const locale = workspaceLocale(deps.db, job.workspaceId);
+    const summary = mailSummary(input, locale);
+    const asked = { action: "mail.send" };
+    return { toolName, input, summary, verdict, risky: true, asked };
   }
   if (isMacTool(toolName)) {
     const verdict = authorize({

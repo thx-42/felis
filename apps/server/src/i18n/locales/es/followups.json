@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "alreadyDecided": "Esta gestión ya se ha decidido.",
+    "noAccount": "Esta persona no tiene cuenta de felis: felis no puede escribirle. Añádele una cuenta o responde de otra forma.",
+    "noDueDate": "Esta gestión no tiene fecha límite.",
+    "noReplyTo": "Esta gestión no tiene dirección de respuesta."
+  },
+  "event": {
+    "dueDescription": "Vencimiento del documento «{{document}}»: {{title}}.",
+    "reminderTitle": "Recordatorio: {{title}}",
+    "reminderDescription": "Recordatorio: el documento «{{document}}» vence mañana: {{title}}. Avísale a la persona en su conversación."
+  },
+  "message": {
+    "mail": "Redacta una respuesta a {{replyTo}} sobre el documento «{{path}}» y envíala con mail_send (adjunta el documento si es útil). El envío pasará por mi aprobación.",
+    "mailCheck": "Redacta una respuesta sobre el documento «{{path}}» para enviarla con mail_send (adjunta el documento si es útil). La dirección {{replyTo}} solo es segura al {{confidence}} %: compruébala primero conmigo en esta conversación. El envío pasará por mi aprobación."
+  }
+}

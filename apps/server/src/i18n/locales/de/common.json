@@ -47,7 +47,10 @@
     "vapidFileUnreadable": "Die Web-Push-Schlüsseldatei „{{path}}“ kann nicht gelesen werden. Stelle sie aus einem Backup wieder her oder lösche sie, um einen neuen Schlüssel zu erzeugen.",
     "vapidKeyFailed": "Die Web-Push-Schlüssel können nicht vorbereitet werden. Prüfe, ob Node WebCrypto bereitstellt.",
     "pushEndpointRefused": "Die Abonnementadresse für Benachrichtigungen zeigt auf einen lokalen, privaten oder reservierten Server: Dorthin können keine Benachrichtigungen gesendet werden.",
-    "noteInDocuments": "Der Ordner „documents“ ist den Dateien der Bibliothek und ihren Notizen vorbehalten. Wähle einen anderen Pfad als „{{path}}“ oder füge der Datei im Tab „Dateien“ eine Notiz hinzu."
+    "noteInDocuments": "Der Ordner „documents“ ist den Dateien der Bibliothek und ihren Notizen vorbehalten. Wähle einen anderen Pfad als „{{path}}“ oder füge der Datei im Tab „Dateien“ eine Notiz hinzu.",
+    "mailSendFailed": "Die E-Mail konnte nicht über {{host}} gesendet werden: Prüfe den Postausgangsserver des Kontos unter ⚙ › Sensoren oder versuche es gleich noch einmal.",
+    "mailNoSmtp": "Das Konto {{user}} kann noch nicht senden: Füge seinen Postausgangsserver (SMTP) unter ⚙ › Sensoren hinzu.",
+    "gmailNoSend": "Gmail verweigert das Senden von {{user}}: Melde das Konto unter ⚙ › Sensoren erneut an, um das Senden zu erlauben."
   },
   "env": {
     "FELIS_CODEX_COMMAND": "als JSON, ein Array von Strings (nur für Tests reserviert; lass es leer)",

@@ -10,6 +10,7 @@ import { api } from "../lib/api.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
 import { PersonQuestions } from "../people/person-questions.tsx";
+import { FollowUps } from "./follow-up-card.tsx";
 import { RoleApprovalCard } from "./role-approval-card.tsx";
 import { topicSummary } from "./topic-summary.ts";
 
@@ -327,6 +328,7 @@ export function Today({ workspaceId }: { workspaceId: string }) {
       ) : (
         <>
           <Pending panel={panel.data} />
+          <FollowUps workspaceId={workspaceId} />
           <PersonQuestions workspaceId={workspaceId} />
           {replies.length > 0 && (
             <>

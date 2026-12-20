@@ -326,6 +326,12 @@
       "noteAdded": "Nota añadida a la ficha {{name}}.",
       "peopleHere": "Personas de esta conversación y cómo llamarlas aquí:\n{{people}}",
       "personHere": "- {{person}}: llama a esta persona «{{call}}» aquí"
+    },
+    "mail": {
+      "summary": "Enviar «{{subject}}» a {{to}} (adjuntos: {{files}})",
+      "noAccount": "Ninguna cuenta de correo puede enviar: añade una cuenta de Gmail, o un servidor de salida (SMTP) a una cuenta IMAP, en ⚙ › Sensores.",
+      "noFile": "Este documento no se puede adjuntar: comprueba su ruta con search_library.",
+      "sent": "Correo enviado a {{to}}."
     }
   },
   "tools": {
@@ -529,7 +535,12 @@
     "peopleFactValue": "Valor del dato",
     "peopleFactSource": "De dónde viene este dato: documento, mensaje o persona",
     "peopleFactConfidence": "Confianza de 0 a 100: 90 o más escribe el dato, por debajo hace una pregunta",
-    "peopleNoteBody": "Texto de la nota"
+    "peopleNoteBody": "Texto de la nota",
+    "mailSend": "Envía un correo desde la cuenta de correo del workspace. Alguien lee el correo y dice que sí antes de que salga.",
+    "mailTo": "Dirección del destinatario.",
+    "mailSubject": "Asunto del correo.",
+    "mailBody": "Texto del correo, listo para enviar.",
+    "mailAttachments": "Rutas de documentos de la biblioteca para adjuntar (documents/…)."
   },
   "guide": {
     "cards": "Tus herramientas de visualización. Un mensaje solo lleva una tarjeta (`ask_choices`, `propose_profile`, `show_ui`, `show_html`, `show_place` o `propose_workspace`): muestra solo una por turno. `ask_choices`: haz una pregunta con respuestas para marcar; una sola pregunta por llamada, escrita en `question` sin repetirla en tu texto.",

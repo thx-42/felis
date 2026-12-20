@@ -103,5 +103,17 @@
     "no": "Nein",
     "alreadyAnswered": "Schon beantwortet",
     "matchTitle": "Ist das dieselbe Person?"
+  },
+  "followUps": {
+    "title": "Soll ich mich um die Folgeschritte kümmern?",
+    "document": "Dokument:",
+    "calendar": "Fälligkeit zum Kalender hinzufügen",
+    "reminder": "Mich am Vortag erinnern",
+    "mail": "Eine E-Mail-Antwort an {{address}} vorbereiten",
+    "verify": "Adresse prüfen",
+    "start": "Los geht’s",
+    "dismiss": "Nicht nötig",
+    "replyPlaceholder": "Oder antworte mit eigenen Worten…",
+    "send": "Senden"
   }
 }

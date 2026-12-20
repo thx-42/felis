@@ -19,8 +19,10 @@ export const googleCaldavUrl =
 const authorizeUrl = "https://accounts.google.com/o/oauth2/v2/auth";
 const scopes = {
   calendar: "https://www.googleapis.com/auth/calendar",
-  // Read-only: a sensor watches the inbox, it never writes to it (D-130).
-  gmail: "https://www.googleapis.com/auth/gmail.readonly",
+  // A sensor only reads the inbox (D-130); sending is the mail_send tool,
+  // always after a human yes (D-303).
+  gmail:
+    "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.send",
 } as const;
 const pendingMs = 10 * 60_000;
 

@@ -103,5 +103,17 @@
     "no": "いいえ",
     "alreadyAnswered": "回答済み",
     "matchTitle": "同じ人物ですか？"
+  },
+  "followUps": {
+    "title": "続きは私が対応しましょうか？",
+    "document": "文書:",
+    "calendar": "期限をカレンダーに追加",
+    "reminder": "前日にリマインドする",
+    "mail": "{{address}} へのメール返信を準備",
+    "verify": "要確認のアドレス",
+    "start": "これで進める",
+    "dismiss": "不要",
+    "replyPlaceholder": "または自分の言葉で回答…",
+    "send": "送信"
   }
 }

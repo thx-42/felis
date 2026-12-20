@@ -104,5 +104,17 @@
     "no": "Non",
     "alreadyAnswered": "Déjà répondu",
     "matchTitle": "C'est la même personne ?"
+  },
+  "followUps": {
+    "title": "Je m’occupe de la suite ?",
+    "document": "Document :",
+    "calendar": "Ajouter l’échéance au calendrier",
+    "reminder": "Me le rappeler la veille",
+    "mail": "Préparer une réponse par e-mail à {{address}}",
+    "verify": "adresse à vérifier",
+    "start": "C’est parti",
+    "dismiss": "Pas besoin",
+    "replyPlaceholder": "Ou réponds avec tes mots…",
+    "send": "Envoyer"
   }
 }

@@ -311,6 +311,12 @@
       "imap": "Con una contraseña de aplicación",
       "caldav": "Google Calendar o CalDAV",
       "webhook": "Una dirección a la que llamar"
+    },
+    "smtp": {
+      "title": "Envío (SMTP)",
+      "host": "Servidor SMTP",
+      "port": "Puerto",
+      "secure": "Conexión cifrada"
     }
   },
   "messages": {

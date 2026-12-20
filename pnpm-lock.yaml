@@ -405,6 +405,9 @@ importers:
       node-ical:
         specifier: 0.27.7
         version: 0.27.7
+      nodemailer:
+        specifier: ^10.6.8
+        version: 10.6.8
       parse5:
         specifier: ^8.1.1
         version: 8.1.1
@@ -469,6 +472,12 @@ importers:
       '@types/better-sqlite3':
         specifier: ^9.6.0
         version: 9.6.0
+      '@types/nodemailer':
+        specifier: ^8.0.2
+        version: 8.0.2
+      '@types/smtp-server':
+        specifier: ^3.5.13
+        version: 3.5.13
       '@types/ssh2':
         specifier: ^1.15.6
         version: 1.15.6
@@ -484,6 +493,9 @@ importers:
       playwright:
         specifier: ^1.65.2
         version: 1.65.2
+      smtp-server:
+        specifier: ^3.22.1
+        version: 3.22.1
       ws:
         specifier: ^8.23.1
         version: 8.23.1
@@ -3091,6 +3103,9 @@ packages:
   '@types/node@26.6.11':
     resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
 
+  '@types/nodemailer@8.0.2':
+    resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
+
   '@types/novnc__novnc@1.7.0':
     resolution: {integrity: sha512-AvKDMuBFo+yBRIWIjSnTvrSPdTn6VeGuq1QEAepF9BqbQkLE+y/ltgRTiB/Gk2RRm3T+xikh0OKqhvYQIUh84A==}
 
@@ -3110,6 +3125,9 @@ packages:
 
   '@types/retry@0.12.5':
     resolution: {integrity: sha512-3xSjTp3v03X/lSQLkczaN9UIEwJMoMCA1+Nb5HfbJEQWogdeQIyVtTvxPXDQjZ5zws8rFQfVfRdz03ARihPJgw==}
+
+  '@types/smtp-server@3.5.13':
+    resolution: {integrity: sha512-S3rGl2KbViH+98/CgHipPIWgtAFnjxLsppxIRbgJHNuZL7Y+py+7kZjT7xS+wOmCxYTn4O7IqLqkvekg99MDVQ==}
 
   '@types/ssh2@1.15.6':
     resolution: {integrity: sha512-oGdxhBqcRTwSTKFm+9EiKzkNVYRLEFkcW44lhguvBalGJbWfGnDt/ezwSUZc+SF9m9bMc3VyklNAtp7zICjS5w==}
@@ -5370,6 +5388,10 @@ packages:
     resolution: {integrity: sha512-Dv3Q5hYfKOhVzrs6NeJDJm29wurE9pgoVLu7u/o7yvyRQxh1TFTVMPmBtgAZA7SS3SP2nC3RcwMf7vgxlyc21g==}
     engines: {node: '>=20.0.0'}
 
+  nodemailer@10.6.8:
+    resolution: {integrity: sha512-Z4WeCSM29G73P3h4ootS2M78AmFIqj5Th4mPT4oiJCZQr+UARQjS41qrqVGvdnt6roD341TXliqT0tuqD1Gg1A==}
+    engines: {node: '>=20.0.0'}
+
   nopt@9.0.0:
     resolution: {integrity: sha512-Zhq3a+yFKrYwSBluL4H9XP3m3y5uvQkB/09CwDruCiRmR/UJYnn9W4R48ry0uGC70aeTPKLynBtscP9efFFcPw==}
     engines: {node: ^20.17.0 || >=22.9.0}
@@ -6006,6 +6028,10 @@ packages:
   smart-buffer@4.2.0:
     resolution: {integrity: sha512-94hK0Hh8rPqQl2xXc3HsaBoOXKV20MToPkcXvwbISWLEs+64sBq5kFgn2kJDHb1Pry9yrP0dxrCI9RRci7RXKg==}
     engines: {node: '>= 6.0.0', npm: '>= 3.0.0'}
+
+  smtp-server@3.22.1:
+    resolution: {integrity: sha512-XvQOPQUqwRO7ASBNrNe59mkZMBI5FWmtYSQI0gfixihn8xcIUflAETjWYt4lRFnOR6yS3+64Yuf28BUuS388Ug==}
+    engines: {node: '>=20.0.0'}
 
   socks@2.8.11:
     resolution: {integrity: sha512-2H/uQ7+SNP0hK16RorTak0mWrFoqo4AnAVGSUl2dT07obgWdWt9grml+VDl1LklgUOPWM4Abo0u86Cvp8vFjYw==}
@@ -8893,6 +8919,10 @@ snapshots:
     dependencies:
       undici-types: 8.9.0
 
+  '@types/nodemailer@8.0.2':
+    dependencies:
+      '@types/node': 26.6.11
+
   '@types/novnc__novnc@1.7.0': {}
 
   '@types/react-dom@19.3.0(@types/react@19.3.3)':
@@ -8910,6 +8940,11 @@ snapshots:
   '@types/retry@0.12.0': {}
 
   '@types/retry@0.12.5': {}
+
+  '@types/smtp-server@3.5.13':
+    dependencies:
+      '@types/node': 26.6.11
+      '@types/nodemailer': 8.0.2
 
   '@types/ssh2@1.15.6':
     dependencies:
@@ -11368,6 +11403,8 @@ snapshots:
 
   nodemailer@10.6.3: {}
 
+  nodemailer@10.6.8: {}
+
   nopt@9.0.0:
     dependencies:
       abbrev: 4.0.0
@@ -12065,6 +12102,11 @@ snapshots:
       semver: 7.8.6
 
   smart-buffer@4.2.0: {}
+
+  smtp-server@3.22.1:
+    dependencies:
+      nodemailer: 10.6.8
+      punycode.js: 2.3.1
 
   socks@2.8.11:
     dependencies:

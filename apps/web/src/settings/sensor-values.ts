@@ -16,14 +16,18 @@ export type Values = Record<
   | "url"
   | "calendar"
   | "clientId"
-  | "clientSecret",
+  | "clientSecret"
+  | "smtpHost"
+  | "smtpPort",
   string
->;
+> & { smtpSecure: boolean };
+export type TextKey = Exclude<keyof Values, "smtpSecure">;
 
 export function toSave(kind: ManualKind, v: Values): SaveSensor {
   const name = v.name.trim();
   if (kind === "webhook") return { name, config: { kind } };
   if (kind === "imap") {
+    const smtpHost = v.smtpHost.trim();
     return {
       name,
       config: {
@@ -35,6 +39,15 @@ export function toSave(kind: ManualKind, v: Values): SaveSensor {
         password: v.password,
         mailbox: "INBOX",
         everyMinutes: 5,
+        ...(smtpHost
+          ? {
+              smtp: {
+                host: smtpHost,
+                port: Number(v.smtpPort.trim() || "465"),
+                secure: v.smtpSecure,
+              },
+            }
+          : {}),
       },
     };
   }

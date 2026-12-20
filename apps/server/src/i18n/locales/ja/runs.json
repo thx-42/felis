@@ -326,6 +326,12 @@
       "noteAdded": "カード {{name}} にメモを追加しました。",
       "peopleHere": "この会話にいる人々と、ここでの呼び方：\n{{people}}",
       "personHere": "- {{person}}：ここでは「{{call}}」と呼んでください"
+    },
+    "mail": {
+      "summary": "「{{subject}}」を {{to}} に送信 (添付: {{files}})",
+      "noAccount": "送信できるメールアカウントがありません。⚙ › センサーで Gmail アカウントを追加するか、IMAP アカウントに送信サーバー (SMTP) を追加してください。",
+      "noFile": "この文書は添付できません。search_library でパスを確認してください。",
+      "sent": "{{to}} にメールを送信しました。"
     }
   },
   "tools": {
@@ -528,7 +534,12 @@
     "peopleFactValue": "事実の値",
     "peopleFactSource": "この事実の出典：文書、メッセージ、または人物",
     "peopleFactConfidence": "信頼度 0〜100：90 以上は事実を書き込み、それ未満は質問になります",
-    "peopleNoteBody": "メモの本文"
+    "peopleNoteBody": "メモの本文",
+    "mailSend": "workspace のメールアカウントからメールを送信します。送信前に誰かがメールを読んで承認します。",
+    "mailTo": "宛先アドレス。",
+    "mailSubject": "メールの件名。",
+    "mailBody": "送信できる状態のメール本文。",
+    "mailAttachments": "添付するライブラリ文書のパス (documents/…)。"
   },
   "guide": {
     "cards": "表示用のツールです。1つのメッセージに入るカードは1枚だけです（`ask_choices`、`propose_profile`、`show_ui`、`show_html`、`show_place`、`propose_workspace`）：1ターンに1枚だけ表示してください。`ask_choices`：選択肢にチェックを入れて答えられる質問をします。1回の呼び出しにつき質問は1つだけにし、`question` に書き、本文で繰り返さないでください。",

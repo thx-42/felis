@@ -292,6 +292,8 @@ function agentVerdict(request: PermissionRequest): Verdict {
     return request.planning === true ? "deny" : "allow";
   }
   if (action === "task.delegate") return delegateVerdict(request);
+  // A mail leaves felis for good: someone reads it and says yes (D-303).
+  if (action === "mail.send") return request.planning === true ? "deny" : "ask";
   if (harmless.includes(action)) return "allow";
   if (!changing.includes(action)) return "deny";
   if (request.planning === true) return "deny";

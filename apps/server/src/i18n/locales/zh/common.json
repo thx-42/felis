@@ -47,7 +47,10 @@
     "vapidFileUnreadable": "无法读取 Web Push 密钥文件 \"{{path}}\"。请从备份中恢复它，或将其删除以生成新的密钥文件。",
     "vapidKeyFailed": "无法准备 Web Push 密钥。请确认 Node 提供 WebCrypto。",
     "pushEndpointRefused": "推送订阅地址指向本地、私有或保留的服务器：无法向该地址发送通知。",
-    "noteInDocuments": "“documents”文件夹专用于资料库的文件及其笔记。请选择“{{path}}”以外的路径，或在“文件”标签页中为文件添加笔记。"
+    "noteInDocuments": "“documents”文件夹专用于资料库的文件及其笔记。请选择“{{path}}”以外的路径，或在“文件”标签页中为文件添加笔记。",
+    "mailSendFailed": "无法通过 {{host}} 发送邮件：请在 ⚙ › Sensors 中检查该账户的发信服务器，或稍后重试。",
+    "mailNoSmtp": "账户 {{user}} 还不能发信：请在 ⚙ › Sensors 中添加其发信服务器（SMTP）。",
+    "gmailNoSend": "Gmail 拒绝从 {{user}} 发信：请从 ⚙ › Sensors 重新登录该账户以允许发信。"
   },
   "env": {
     "FELIS_CODEX_COMMAND": "设为 JSON 字符串数组（保留供测试使用；请留空）",

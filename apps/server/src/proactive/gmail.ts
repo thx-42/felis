@@ -16,7 +16,7 @@ export type GmailState = { historyId: string };
 
 type Fetcher = typeof fetch;
 
-const gmailApiUrl = "https://gmail.googleapis.com/gmail/v1/users/me";
+export const gmailApiUrl = "https://gmail.googleapis.com/gmail/v1/users/me";
 const defaultMax = 20;
 const timeoutMs = 30_000;
 
@@ -95,7 +95,7 @@ async function send(
 }
 
 /** Trades the refresh token for a short-lived access token. */
-async function accessToken(
+export async function accessToken(
   connection: GmailConnection,
   fetcher: Fetcher,
 ): Promise<string> {

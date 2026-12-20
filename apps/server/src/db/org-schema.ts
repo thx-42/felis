@@ -85,4 +85,5 @@ export const roleMember = sqliteTable(
 );
 
 // People cards belong with the organisation (D-299).
+export * from "./follow-up-schema.ts";
 export * from "./people-schema.ts";
