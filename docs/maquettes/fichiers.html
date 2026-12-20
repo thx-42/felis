@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquette : bibliothèque, fichiers</title>
+<meta name="claude:search" content="Maquette de l’onglet Fichiers de la bibliothèque de felis : trois dispositions (colonnes, liste, grille avec aperçus), l’état de lecture de chaque document (en attente, lecture du texte, analyse par l’agent, lu, à revoir), filtres par état, et sur la page d’un fichier les personnes et entreprises avec ce qu’elles sont, déduit par l’agent, ou une question quand il doute. Interface sombre. Données d’exemple.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v1.1/ds/felis-ds.css">
+<style>
+*{min-width:0;box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px}
+p,h1,h2,h3,h4{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.s{font-size:13px}.xs{font-size:12px}.sp{flex:1}
+
+.mock{flex:none;display:flex;align-items:center;gap:14px;padding:7px 14px;background:#050506;color:var(--ink-3);font-size:13px;border-bottom:1px dashed var(--line-2);white-space:nowrap;overflow-x:auto}
+
+.libhd{flex:none;display:flex;align-items:center;gap:16px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.libhd b{font-size:18px}
+.ltabs{display:flex;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.ltabs span{padding:5px 12px;border-radius:7px;font-size:14px;color:var(--ink-2)}
+.ltabs span.on{background:var(--hover);color:var(--ink)}
+
+/* barre d'outils : recherche, filtres d'état, disposition */
+.tools{flex:none;display:flex;align-items:center;gap:12px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.fsearch{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:0 10px;height:34px;width:300px;color:var(--ink-3)}
+.fsearch input{flex:1;background:none;border:0;outline:none;font:inherit;font-size:14px;color:var(--ink)}
+.filters{display:flex;gap:6px}
+.filters button{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:13px}
+.filters button.on{background:var(--hover);color:var(--ink);border-color:var(--line-2)}
+.filters .n{font:500 11px var(--mono);color:var(--ink-3)}
+
+#view{flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* état d'un document */
+.st{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);white-space:nowrap}
+.st.warn{color:var(--warn)}.st.err{color:var(--danger)}.st.ok{color:var(--ink-3)}
+.st .dot{width:7px;height:7px}
+
+/* --- Colonnes --- */
+.cols{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr) 400px}
+.cols>*{overflow:auto;min-height:0}
+.flist{border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:2px}
+.fi{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:10px;border:0;background:none;text-align:left;width:100%}
+.fi:hover,.fi.on{background:var(--hover)}
+.fi .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.fi b{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi .m{font-size:12px;color:var(--ink-3)}
+.mini{width:34px;height:42px;flex:none;border-radius:4px;overflow:hidden;position:relative}
+.fprev{background:#09090b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px}
+.page{width:min(520px,100%);background:#f4f4f2;color:#1b1b1f;border-radius:4px;padding:40px 44px;font:14px/1.6 Georgia,serif;box-shadow:0 20px 50px -20px rgb(0 0 0/.8)}
+.page h4{font:600 18px var(--font);margin:0 0 14px}
+.page p{margin:0 0 10px}
+.photo{width:min(420px,100%);aspect-ratio:3/4;border-radius:6px;box-shadow:0 20px 50px -20px rgb(0 0 0/.8)}
+.finfo{border-left:1px solid var(--line);padding:20px;display:flex;flex-direction:column;gap:16px}
+.finfo h2{font-size:18px;font-weight:600;line-height:1.3}
+.meta{font-size:12px;color:var(--ink-3);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dtype{font-size:12px;border:1px solid var(--line-2);border-radius:6px;padding:2px 7px;color:var(--ink-2)}
+.lbl{font-size:12px;color:var(--ink-3);font-weight:500;margin-bottom:-8px}
+.kv{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.kv div{display:flex;gap:10px;padding:9px 12px;font-size:14px;align-items:baseline}
+.kv div+div{border-top:1px solid var(--line)}
+.kv .k{width:110px;flex:none;color:var(--ink-3);font-size:13px}
+.kv .pg{font-size:11px;color:var(--ink-3);margin-left:auto}
+
+/* frise de lecture */
+.steps{display:flex;flex-direction:column;gap:12px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface)}
+.steps ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.steps li{flex:1;display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--ink-3)}
+.steps li i{height:4px;border-radius:99px;background:var(--line-2);display:block}
+.steps li.done i{background:var(--ok)}
+.steps li.now i{background:var(--accent)}
+.steps li.now.warn i{background:var(--warn)}
+.steps li.now.err i{background:var(--danger)}
+.steps li.done,.steps li.now{color:var(--ink-2)}
+.steps .why{font-size:14px;line-height:1.5}
+.steps .why.warn{color:var(--warn)}.steps .why.err{color:var(--danger)}
+
+/* personnes et entreprises */
+.party{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.party .ini{width:28px;height:28px;flex:none;border-radius:8px;background:var(--raised);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink-2)}
+.party.person .ini{border-radius:99px}
+.party .tx{flex:1;display:flex;flex-direction:column;gap:3px}
+.party b{font-weight:500;font-size:14px}
+.party .what{font-size:13px;color:var(--ink-2);line-height:1.45}
+.party .src{font-size:11px;color:var(--ink-3)}
+.party.ask{border-color:color-mix(in oklab,var(--warn) 45%,var(--line))}
+.party .q{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+
+/* --- Liste --- */
+.tablewrap{flex:1;min-height:0;overflow:auto;padding:6px 20px 20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:500;font-size:12px;color:var(--ink-3);padding:10px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:hover td{background:var(--hover);cursor:pointer}
+td .nm{display:flex;align-items:center;gap:10px}
+td .nm .mini{width:26px;height:32px}
+td.t3c{color:var(--ink-3);font-size:13px}
+.ppl{display:flex;gap:4px;flex-wrap:wrap}
+.ppl span{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--ink-2)}
+
+/* --- Grille --- */
+.gridwrap{flex:1;min-height:0;overflow:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.gc{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden;text-align:left;padding:0}
+.gc:hover{border-color:var(--line-2);background:var(--raised)}
+.thumb{height:170px;background:#0d0d10;display:flex;align-items:flex-end;justify-content:center;position:relative;overflow:hidden}
+.thumb .sheet{width:72%;height:88%;background:#f4f4f2;border-radius:3px 3px 0 0;padding:14px 12px;color:#1b1b1f;font:6.5px/1.5 Georgia,serif;overflow:hidden;box-shadow:0 10px 30px -10px rgb(0 0 0/.8)}
+.thumb .sheet h5{font:600 9px var(--font);margin:0 0 6px}
+.thumb .sheet p{margin:0 0 4px}
+.thumb .img{position:absolute;inset:0}
+.thumb .ext{position:absolute;left:8px;top:8px;font:500 10px var(--mono);background:rgb(0 0 0/.55);color:#ddd;border-radius:4px;padding:2px 5px}
+.thumb .badge{position:absolute;right:8px;top:8px;background:rgb(10 10 12/.8);backdrop-filter:blur(6px);border-radius:99px;padding:3px 8px}
+.thumb.wait .sheet,.thumb.wait .img{opacity:.45;filter:grayscale(.6)}
+.thumb .prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgb(255 255 255/.08)}
+.thumb .prog i{display:block;height:100%;background:var(--accent)}
+.gc .body{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+.gc b{font-weight:500;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gc .m{font-size:12px;color:var(--ink-3)}
+</style>
+</head>
+<body>
+<div class="mock">
+  <b style="color:var(--ink-2)">Maquette</b>
+  <span>Disposition, filtres et fichiers sont cliquables. Les documents d’exemple sont à différentes étapes de lecture.</span>
+</div>
+<div class="libhd"><b>Bibliothèque</b><div class="ltabs"><span>Notes</span><span class="on">Fichiers</span><span>Mémoire</span><span>Skills</span></div>
+  <span class="sp"></span><button class="btn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter des fichiers</button></div>
+<div class="tools" id="tools"></div>
+<div id="view"></div>
+<script>
+const h = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const AGENT = "Merlin";
+// stage : queued | text | analysis | done | textOnly | failed
+const FILES = [
+  { name: "Appel de cotisations MSA 2027.pdf", ext: "PDF", type: "Appel de cotisations", date: "15 déc. 2026", by: "Teo", stage: "analysis",
+    lines: ["MSA Armorique", "Appel de cotisations — 1er trimestre 2027", "Exploitant : M. Teo Babou", "Montant dû : 612,40 €", "À régler avant le 31 janvier 2027"],
+    data: [], parties: [] },
+  { name: "Quittance décembre 2026.pdf", ext: "PDF", type: "Quittance de loyer", date: "1 déc. 2026", by: "Teo", stage: "done",
+    sum: "Quittance du loyer de décembre pour l’appartement de la rue des Lilas, payé le 3 décembre.",
+    lines: ["Quittance de loyer", "Période : décembre 2026", "Loyer : 680,00 €", "Charges : 45,00 €", "Bailleur : Mme Claire Martin"],
+    data: [["Montant", "725,00 €", "p. 1"], ["Période", "décembre 2026", "p. 1"], ["Payé le", "3 déc. 2026", "p. 1"]],
+    parties: [
+      { name: "Claire Martin", kind: "person", what: "Ta propriétaire (bailleuse de l’appartement)", src: "d’après le document" },
+    ] },
+  { name: "Facture Dupont Chauffage.pdf", ext: "PDF", type: "Facture", date: "18 nov. 2026", by: "Léa", stage: "done",
+    sum: "Entretien annuel de la chaudière, garantie pièces deux ans.",
+    lines: ["DUPONT CHAUFFAGE SARL", "Facture n° F-2026-311", "Entretien chaudière gaz", "Total TTC : 132,00 €"],
+    data: [["Montant", "132,00 €", "p. 1"], ["Garantie", "Deux ans", "p. 2"]],
+    parties: [
+      { name: "Dupont Chauffage", kind: "company", what: "Chauffagiste, entretient ta chaudière", src: "d’après le document" },
+    ] },
+  { name: "Devis MK BAT 2026-68.pdf", ext: "PDF", type: "Devis", date: "12 déc. 2026", by: "Teo", stage: "done",
+    sum: "Devis de rénovation de la salle de bains, 4 820 € TTC, valable 30 jours.",
+    lines: ["MK BAT", "Devis N° 2026-68", "Rénovation salle de bains", "Total TTC : 4 820,00 €"],
+    data: [["Montant", "4 820,00 €", "p. 1"], ["Valable jusqu’au", "11 janv. 2027", "p. 1"]],
+    parties: [
+      { name: "MK BAT", kind: "company", what: "Entreprise du bâtiment (rénovation)", src: "d’après le document" },
+      { name: "Kervalec", kind: "company", ask: "Kervalec est cité comme sous-traitant. Tu sais ce que c’est ?", guess: "Peut-être une entreprise de plomberie" },
+    ] },
+  { name: "Devis MK BAT 2026-69.pdf", ext: "PDF", type: "", date: "12 déc. 2026", by: "Teo", stage: "text",
+    lines: ["MK BAT", "Devis N° 2026-69", "Peinture des chambres"], data: [], parties: [] },
+  { name: "Photo compteur.jpeg", ext: "JPG", type: "", date: "14 déc. 2026", by: "Teo", stage: "queued", pos: 1, photo: "linear-gradient(160deg,#3b4a5a,#1d2630 60%,#0f1419)", data: [], parties: [] },
+  { name: "Ticket de caisse.jpeg", ext: "JPG", type: "", date: "14 déc. 2026", by: "Léa", stage: "queued", pos: 2, photo: "linear-gradient(170deg,#e9e4d8,#cfc7b5)", data: [], parties: [] },
+  { name: "Attestation MSA.pdf", ext: "PDF", type: "Attestation", date: "2 oct. 2026", by: "Teo", stage: "done",
+    sum: "Attestation d’affiliation au régime agricole pour 2026.",
+    lines: ["MSA Armorique", "Attestation d’affiliation", "Année 2026"],
+    data: [["Année", "2026", "p. 1"]],
+    parties: [
+      { name: "MSA", kind: "company", what: "Mutualité sociale agricole : la sécurité sociale des agriculteurs et salariés agricoles", src: `connu de ${AGENT}` },
+    ] },
+  { name: "Note de l’assureur.txt", ext: "TXT", type: "", date: "9 déc. 2026", by: "Teo", stage: "textOnly", problem: "Le texte est lu, mais l’agent n’a pas pu l’analyser (modèle indisponible).",
+    lines: ["Bonjour,", "Suite à votre déclaration du 2 décembre…"], data: [], parties: [] },
+  { name: "Scan bail.pdf", ext: "PDF", type: "", date: "8 déc. 2026", by: "Léa", stage: "failed", problem: "Le fichier semble abîmé : il ne s’ouvre pas. Ajoute une autre copie, ou relance.",
+    lines: [], data: [], parties: [] },
+];
+const S = { layout: "columns", filter: "all", sel: 0, q: "" };
+const STAGES = {
+  queued: (f) => [`<span class="dot off"></span>En attente${f.pos ? ` · n° ${f.pos}` : ""}`, ""],
+  text: () => [`<span class="pix"><i></i><i></i><i></i><i></i></span><span class="shimmer">Lecture du texte</span>`, ""],
+  analysis: () => [`<span class="pix"><i></i><i></i><i></i><i></i></span><span class="shimmer">${AGENT} lit le document</span>`, ""],
+  done: () => [`<span class="dot"></span>Lu`, "ok"],
+  textOnly: () => [`<span class="dot warn"></span>À relire`, "warn"],
+  failed: () => [`<span class="dot err"></span>Illisible`, "err"],
+};
+const stage = (f) => { const [html, tone] = STAGES[f.stage](f); return `<span class="st ${tone}">${html}</span>`; };
+const GROUPS = { all: () => true, reading: (f) => ["queued", "text", "analysis"].includes(f.stage), done: (f) => f.stage === "done", review: (f) => ["textOnly", "failed"].includes(f.stage) };
+const shown = () => FILES.map((f, i) => [f, i]).filter(([f]) => GROUPS[S.filter](f) && (S.q === "" || `${f.name} ${f.type}`.toLowerCase().includes(S.q.toLowerCase())));
+
+function mini(f, cls = "mini") {
+  if (f.photo) return `<span class="${cls}" style="background:${f.photo}"></span>`;
+  if (!f.lines.length) return `<span class="${cls}" style="background:var(--raised);display:flex;align-items:center;justify-content:center;font:500 8px var(--mono);color:var(--ink-3)">${f.ext}</span>`;
+  return `<span class="${cls}" style="background:#f4f4f2;padding:5px 4px"><span style="display:block;height:2px;width:70%;background:#1b1b1f;margin-bottom:4px"></span>${"<span style='display:block;height:1.5px;background:#9a9aa0;margin-bottom:3px'></span>".repeat(5)}</span>`;
+}
+function tools() {
+  const count = (k) => FILES.filter(GROUPS[k]).length;
+  const filter = (k, t) => `<button class="${S.filter === k ? "on" : ""}" data-filter="${k}">${t} <span class="n">${count(k)}</span></button>`;
+  const lay = (k, t, path) => `<button class="${S.layout === k ? "on" : ""}" data-layout="${k}" title="${t}"><svg class="ic" viewBox="0 0 24 24">${path}</svg>${t}</button>`;
+  return `<label class="fsearch"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/></svg><input id="q" value="${h(S.q)}" placeholder="Chercher dans le contenu, les notes…"></label>
+    <div class="filters">${filter("all", "Tous")}${filter("reading", "En lecture")}${filter("review", "À revoir")}${filter("done", "Lus")}</div>
+    <span class="sp"></span>
+    <div class="seg">${lay("columns", "Colonnes", '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16"/>')}${lay("list", "Liste", '<path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>')}${lay("grid", "Grille", '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>')}</div>`;
+}
+
+function steps(f) {
+  const order = ["queued", "text", "analysis"];
+  const labels = ["En attente", "Lecture du texte", `Analyse par ${AGENT}`];
+  const at = f.stage === "textOnly" ? 2 : f.stage === "failed" ? 1 : order.indexOf(f.stage);
+  const tone = f.stage === "textOnly" ? "warn" : f.stage === "failed" ? "err" : "";
+  const li = labels.map((l, i) => `<li class="${i < at ? "done" : i === at ? `now ${tone}` : ""}"><i></i>${l}${i === 0 && f.pos ? ` · n° ${f.pos}` : ""}</li>`).join("");
+  const why = f.problem ? `<p class="why ${tone}">${h(f.problem)}</p><div><button class="btn btn-sm">Relire</button></div>`
+    : `<p class="t3 s">${f.stage === "queued" ? `${f.pos - 1 === 0 ? "C’est le prochain." : `${f.pos - 1} fichier avant lui.`} Un seul fichier est lu à la fois.` : f.stage === "text" ? "felis extrait le texte (reconnaissance des caractères pour un scan)." : `${AGENT} relève le type, la date, les montants et les personnes.`}</p>`;
+  return `<div class="steps"><ol>${li}</ol>${why}</div>`;
+}
+function party(p) {
+  const ini = p.name.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  if (p.ask) return `<div class="party ask ${p.kind}"><span class="ini">${ini}</span><span class="tx"><b>${h(p.name)}</b>
+      <span class="what">${h(p.ask)}</span><span class="src">${AGENT} pense : ${h(p.guess)}</span>
+      <span class="q"><button class="btn btn-sm">Oui, c’est ça</button><button class="btn btn-sm btn-ghost">Non, c’est…</button></span></span></div>`;
+  return `<div class="party ${p.kind}"><span class="ini">${ini}</span><span class="tx"><b>${h(p.name)}</b><span class="what">${h(p.what)}</span><span class="src">${p.kind === "person" ? "Personne" : "Entreprise ou organisme"} · ${h(p.src)}</span></span></div>`;
+}
+function preview(f) {
+  if (f.photo) return `<div class="photo" style="background:${f.photo}"></div>`;
+  if (!f.lines.length) return `<p class="t3 s">Aucun aperçu : le fichier ne s’ouvre pas.</p>`;
+  return `<div class="page"><h4>${h(f.lines[0])}</h4>${f.lines.slice(1).map((t) => `<p>${h(t)}</p>`).join("")}</div>`;
+}
+function info(f) {
+  const head = `<h2>${h(f.name)}</h2><div class="meta">${f.type ? `<span class="dtype">${h(f.type)}</span>` : ""}${h(f.date)} · ajouté par ${h(f.by)} ${stage(f)}</div>`;
+  if (f.stage !== "done") return `${head}${steps(f)}`;
+  return `${head}<p class="t2" style="line-height:1.55">${h(f.sum)}</p>
+    <div class="lbl">Ce que ${AGENT} a relevé</div>
+    <div class="kv">${f.data.map(([k, v, pg]) => `<div><span class="k">${h(k)}</span><span>${h(v)}</span><span class="pg">${h(pg)}</span></div>`).join("")}</div>
+    ${f.parties.length ? `<div class="lbl">Personnes et entreprises</div>${f.parties.map(party).join("")}` : ""}`;
+}
+function columns() {
+  const list = shown().map(([f, i]) => `<button class="fi ${i === S.sel ? "on" : ""}" data-sel="${i}">${mini(f)}<span class="tx"><b>${h(f.name)}</b>
+    <span class="m">${f.type ? `${h(f.type)} · ` : ""}${h(f.date)}</span>${stage(f)}</span></button>`).join("");
+  const f = FILES[S.sel];
+  return `<div class="cols"><div class="flist">${list}</div><div class="fprev">${preview(f)}</div><div class="finfo">${info(f)}</div></div>`;
+}
+function list() {
+  const rows = shown().map(([f, i]) => `<tr data-open="${i}"><td><span class="nm">${mini(f)}<span>${h(f.name)}</span></span></td>
+    <td class="t3c">${h(f.type || "—")}</td><td><span class="ppl">${f.parties.map((p) => `<span>${h(p.name)}</span>`).join("")}</span></td>
+    <td class="t3c">${h(f.date)}</td><td class="t3c">${h(f.by)}</td><td>${stage(f)}</td></tr>`).join("");
+  return `<div class="tablewrap"><table><thead><tr><th>Nom</th><th>Type</th><th>Personnes et entreprises</th><th>Date</th><th>Ajouté par</th><th>État</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function grid() {
+  const prog = { queued: 8, text: 40, analysis: 75 };
+  const cards = shown().map(([f, i]) => {
+    const sheet = f.photo ? `<span class="img" style="background:${f.photo}"></span>`
+      : f.lines.length ? `<div class="sheet"><h5>${h(f.lines[0])}</h5>${f.lines.slice(1).map((t) => `<p>${h(t)}</p>`).join("")}</div>`
+      : `<div class="sheet" style="display:flex;align-items:center;justify-content:center;font:500 14px var(--mono);color:#888">${f.ext}</div>`;
+    const busy = f.stage in prog;
+    return `<button class="gc" data-open="${i}"><div class="thumb ${f.stage === "queued" ? "wait" : ""}">${sheet}<span class="ext">${f.ext}</span>
+      ${f.stage === "done" ? "" : `<span class="badge">${stage(f)}</span>`}${busy ? `<span class="prog"><i style="width:${prog[f.stage]}%"></i></span>` : ""}</div>
+      <div class="body"><b>${h(f.name)}</b><span class="m">${f.type ? `${h(f.type)} · ` : ""}${h(f.date)}</span></div></button>`;
+  }).join("");
+  return `<div class="gridwrap"><div class="grid">${cards}</div></div>`;
+}
+function render() {
+  document.getElementById("tools").innerHTML = tools();
+  document.getElementById("view").innerHTML = S.layout === "list" ? list() : S.layout === "grid" ? grid() : columns();
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-layout],[data-filter],[data-sel],[data-open]");
+  if (!t) return;
+  if (t.dataset.layout) S.layout = t.dataset.layout;
+  if (t.dataset.filter) S.filter = t.dataset.filter;
+  if (t.dataset.sel) S.sel = +t.dataset.sel;
+  if (t.dataset.open) { S.sel = +t.dataset.open; S.layout = "columns"; }
+  render();
+});
+document.addEventListener("input", (e) => { if (e.target.id === "q") { S.q = e.target.value; render(); const q = document.getElementById("q"); q.focus(); q.setSelectionRange(S.q.length, S.q.length); } });
+render();
+</script>
+</body>
+</html>
