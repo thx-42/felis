@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { ownerOfMember } from "../agents/personal-guard.ts";
 import type { Database } from "../db/database.ts";
 import { member, run } from "../db/schema.ts";
-import type { Requester } from "../permissions/requester.ts";
+import { forRequester, type Requester } from "../permissions/requester.ts";
 import { readRoleBook } from "./role-book.ts";
 
 /**
@@ -45,4 +45,17 @@ export function ownsWorkspace(
     .where(and(eq(member.workspaceId, workspaceId), eq(member.userId, userId)))
     .get();
   return row?.role === "owner";
+}
+
+/**
+ * Runs `work` for the run's requester, read again from the database: a call
+ * that comes back through a shared process (a CLI, a sub-agent) never carries
+ * another run's requester (D-297).
+ */
+export function asRequesterOf<T>(
+  db: Database,
+  job: { runId: string; workspaceId: string; agentMemberId: string },
+  work: () => T,
+): T {
+  return forRequester(requesterOf(db, job), work);
 }

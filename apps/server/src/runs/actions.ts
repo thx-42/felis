@@ -12,6 +12,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isMacTool, runMacTool } from "../mac/mac-tools.ts";
 import type { McpAnswer, McpConfirmation } from "../mcp/confirmation.ts";
 import { roleNote } from "../permissions/requester.ts";
+import { asRequesterOf } from "../roles/requester-of.ts";
 import { gateSecrets } from "../secrets/secret-gate.ts";
 import { plan } from "./action-plan.ts";
 import {
@@ -51,7 +52,20 @@ type Within = { signal: AbortSignal; parentId?: string | undefined };
  * Records, authorizes and, when allowed, runs one action. Returns undefined
  * when the agent has no such tool.
  */
-export async function actOnCall(
+export function actOnCall(
+  deps: ExecuteDeps,
+  job: Job,
+  header: AgentHeader,
+  call: ToolRequest,
+  within: Within,
+) {
+  // Weighed for this run's requester, whatever context the call came from.
+  return asRequesterOf(deps.db, job, () =>
+    actFor(deps, job, header, call, within),
+  );
+}
+
+async function actFor(
   deps: ExecuteDeps,
   job: Job,
   header: AgentHeader,

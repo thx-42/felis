@@ -4475,3 +4475,9 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   agenda, web) ne sait pas attendre : un « Demander » du rôle y devient un refus que l'agent
   explique (« le propriétaire doit le faire ou changer ton rôle ») ; la PR 4 les fera attendre.
 - Donner « Gérer le workspace » à un rôle demande soi-même ce droit.
+- Après revue Codex : le demandeur est relu en base à chaque appel d'outil (`actOnCall`, appels
+  des CLI) : un processus Codex partagé ne peut pas porter le contexte d'un autre run. « Toujours »
+  ne répond jamais à une demande du rôle ; un message de la personne (ou de quiconque sauf le
+  propriétaire) ne la refuse pas, le run continue d'attendre. Un « Demander » sur une délégation
+  vaut refus (elle ne peut pas démarrer après coup). Élargir `manage` (création d'un rôle comprise)
+  demande le droit workspace.

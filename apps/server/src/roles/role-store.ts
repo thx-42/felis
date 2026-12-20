@@ -22,7 +22,7 @@ import { AppError } from "../errors.ts";
 import { createGroup, deleteGroup, updateGroup } from "../org/org-groups.ts";
 import { setPlace } from "../org/org-store.ts";
 import { readRoleBook } from "./role-book.ts";
-import { forThemToSet } from "./role-for-them.ts";
+import { assertMayLetManage, forThemToSet } from "./role-for-them.ts";
 import { becomePlainRole, becomeTeam } from "./role-team.ts";
 
 /** Who acts on the roles of a workspace: a member, human or agent. */
@@ -102,14 +102,17 @@ export function takeRole(actor: Actor, target: string, roleId: string): void {
 /** A new role, the lowest, with nothing but its members. */
 export function createRole(actor: Actor, input: CreateRole): string {
   const { db, workspaceId, memberId } = actor;
+  const forThem = forThemOfPreset(input.preset ?? "family");
   return db.transaction(() => {
-    assertRight(readRoleBook(db, workspaceId), memberId);
+    const book = readRoleBook(db, workspaceId);
+    assertRight(book, memberId);
+    assertMayLetManage(book, memberId, undefined, forThem);
     const { id } = createGroup(db, workspaceId, {
       name: input.name,
       color: input.color,
     });
     db.update(agentGroup)
-      .set({ team: false, forThem: forThemOfPreset(input.preset ?? "family") })
+      .set({ team: false, forThem })
       .where(eq(agentGroup.id, id))
       .run();
     for (const target of new Set(input.memberIds)) giveRole(actor, target, id);

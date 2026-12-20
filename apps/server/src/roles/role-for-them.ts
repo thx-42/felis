@@ -18,9 +18,21 @@ export function forThemToSet(
   change: { [Key in keyof ForThem]?: ForThem[Key] | undefined },
 ): ForThem {
   const next = forThemSchema.parse({ ...role.forThem, ...change });
-  const widens = next.manage !== "n" && role.forThem.manage === "n";
+  assertMayLetManage(book, memberId, role.forThem, next);
+  return next;
+}
+
+const strength = { n: 0, a: 1, y: 2 } as const;
+
+/** Any wider "manage" than before, a new role's included. */
+export function assertMayLetManage(
+  book: RoleBook,
+  memberId: string,
+  before: ForThem | undefined,
+  next: ForThem,
+): void {
+  const widens = strength[next.manage] > strength[before?.manage ?? "n"];
   if (widens && !hasRight(book, memberId, "workspace")) {
     throw new AppError("FORBIDDEN", "api:errors.roleRightNotHeld");
   }
-  return next;
 }

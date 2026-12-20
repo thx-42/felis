@@ -152,3 +152,48 @@ test("a member whose role says no to talking gets no answer", async () => {
   // Only the person's own message: the agent said nothing.
   expect(state.messages).toHaveLength(before + 1);
 });
+
+test("the asker's own words leave a role's ask to the owner", async () => {
+  const { threadId } = await scene([save, { text: "Fait." }], ["family"]);
+  await harness.say(threadId, "Enregistre le bail.");
+  await harness.say(threadId, "Laisse tomber, fais-le quand même.");
+  const state = await harness.state(threadId);
+  expect(state.toolCalls[0]?.status).toBe("pending");
+  expect(state.runs.at(-1)?.status).toBe("waiting");
+});
+
+test("letting agents manage the workspace takes that right oneself", async () => {
+  const { workspaceId } = await scene([{ text: "Salut." }], []);
+  const db = harness.db();
+  const owner = db.select().from(member).where(eq(member.role, "owner")).get();
+  const teo = db
+    .select()
+    .from(member)
+    .innerJoin(user, eq(user.id, member.userId))
+    .where(eq(user.handle, "teo"))
+    .get();
+  const asOwner = { db, workspaceId, memberId: owner?.id ?? "" };
+  const roles = createRole(asOwner, {
+    name: "Gestion",
+    color: "blue",
+    memberIds: [teo?.member.id ?? ""],
+  });
+  updateRole(asOwner, roles, { rights: { roles: true } });
+  const asTeo = { db, workspaceId, memberId: teo?.member.id ?? "" };
+  expect(() =>
+    createRole(asTeo, {
+      name: "Admins",
+      color: "red",
+      memberIds: [],
+      preset: "admin",
+    }),
+  ).toThrow(/droit/);
+  expect(() =>
+    createRole(asTeo, {
+      name: "Famille",
+      color: "green",
+      memberIds: [],
+      preset: "family",
+    }),
+  ).not.toThrow();
+});

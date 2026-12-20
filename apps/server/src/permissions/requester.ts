@@ -82,7 +82,10 @@ export function roleVerdict(asked: Asked): RoleVerdict {
     return asked.mcp?.readOnly === false ? verdictOf[forThem.send] : "allow";
   }
   const line = lineOf[asked.action as AgentAction];
-  return line ? verdictOf[forThem[line]] : "allow";
+  if (!line) return "allow";
+  const said = verdictOf[forThem[line]];
+  // A delegation cannot wait for a yes and start later: it needs the turn.
+  return asked.action === "task.delegate" && said === "ask" ? "deny" : said;
 }
 
 /** May the requester talk to the agent at all. */

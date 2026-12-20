@@ -3,6 +3,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { proposalRefusal } from "../mcp/proposal.ts";
 import { projectProposalRefusal } from "../projects/project-proposal.ts";
+import { asRequesterOf } from "../roles/requester-of.ts";
 import { actOnCall, runsAction } from "./actions.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import { handoverAsk, handoverToolName } from "./handover.ts";
@@ -115,9 +116,12 @@ export async function runCliTool(
   turn.signal.throwIfAborted();
   reportActivity(deps, turn.job, call.toolName);
   try {
-    const result = runsAction(call.toolName)
-      ? await act(deps, turn, call)
-      : { text: await dispatch(deps, turn, call) };
+    // A CLI's process is shared: its callback may carry another run's context.
+    const result = await asRequesterOf(deps.db, turn.job, async () =>
+      runsAction(call.toolName)
+        ? await act(deps, turn, call)
+        : { text: await dispatch(deps, turn, call) },
+    );
     return withSteers(deps, turn.job, result);
   } finally {
     reportActivity(deps, turn.job, null);

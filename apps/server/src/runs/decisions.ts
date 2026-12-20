@@ -81,7 +81,14 @@ export function answerWaiting(
     .set({ runId: waiting.id })
     .where(eq(message.id, input.messageId))
     .run();
-  const pending = pendingOf(db, waiting.id);
+  const all = pendingOf(db, waiting.id);
+  // A role's ask waits for the owner: nobody else's words refuse it (D-297).
+  const owner = ownsWorkspace(
+    db,
+    jobOf(db, waiting.id).workspaceId,
+    input.userId,
+  );
+  const pending = all.filter((row) => owner || row.askFrom !== "role");
   for (const row of pending) {
     decideCall(db, {
       id: row.id,
@@ -90,6 +97,7 @@ export function answerWaiting(
       reason: input.bodyMd,
     });
   }
+  if (pending.length < all.length) return true;
   resume(waiting.id, pending.length > 0 ? undefined : input.bodyMd);
   return true;
 }
@@ -145,7 +153,10 @@ async function grantAlways(
   const seat = seatOf(db, job.agentMemberId);
   if (!seat) throw new AppError("NOT_FOUND", "runs:errors.agentNotFound");
   assertMayChangeAgent(db, userId, seat.agentId);
-  const pending = pendingOf(db, job.runId);
+  // A role's ask is the owner's, one at a time: "always" never answers it.
+  const pending = pendingOf(db, job.runId).filter(
+    (other) => other.askFrom !== "role",
+  );
   if (isMcpToolName(row.toolName)) {
     await grantTool(db, job, row);
     return pending.filter((other) => other.toolName === row.toolName);
