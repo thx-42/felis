@@ -133,5 +133,8 @@
     "welcome": "Notiert, {{name}}. Du kannst mir hier jederzeit schreiben.",
     "claimCode": "Dein Code: {{code}}. Gib ihn innerhalb von 10 Minuten in felis in deinen Kontoeinstellungen ein.",
     "alreadyAccount": "Dieses Messenger-Konto ist bereits mit einem felis-Konto verknüpft."
+  },
+  "mentions": {
+    "unlinked": "(nicht mit felis verbundene Person)"
   }
 }

@@ -133,5 +133,8 @@
     "welcome": "C’est noté, {{name}}. Vous pouvez me parler ici quand vous voulez.",
     "claimCode": "Votre code : {{code}}. Entrez-le dans felis, dans les paramètres de votre compte, dans les 10 minutes.",
     "alreadyAccount": "Ce compte de messagerie est déjà relié à un compte felis."
+  },
+  "mentions": {
+    "unlinked": "(personne non reliée à felis)"
   }
 }

@@ -133,5 +133,8 @@
     "welcome": "{{name}} さん、登録しました。いつでもここで話しかけてください。",
     "claimCode": "コード：{{code}}。10 分以内に felis のアカウント設定で入力してください。",
     "alreadyAccount": "このメッセージアカウントはすでに felis アカウントに紐づいています。"
+  },
+  "mentions": {
+    "unlinked": "（felis に未連携の人）"
   }
 }

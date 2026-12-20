@@ -15,6 +15,7 @@ import {
   syncRespondingAgent,
 } from "./conversation.ts";
 import { configureDiscord, groupAllowed } from "./group-policy.ts";
+import { mentionsAsMembers } from "./mentions.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
 import type { ProgressState } from "./progress.ts";
@@ -25,7 +26,7 @@ import type {
   GatewayConnectionRow,
   GatewayInboundMessage,
 } from "./types.ts";
-import { shouldHintStranger } from "./unknown-hint.ts";
+import { hintStranger } from "./unknown-hint.ts";
 
 export { notifyMember } from "./notify.ts";
 export { onTurn } from "./turn.ts";
@@ -175,26 +176,22 @@ export async function handleInbound(
   deps: GatewayDispatchDeps,
   connection: GatewayConnectionRow,
   adapter: GatewayAdapter,
-  msg: GatewayInboundMessage,
+  raw: GatewayInboundMessage,
 ): Promise<void> {
   if (connection.paused) return;
   const locale = workspaceLocale(deps.db, connection.workspaceId);
-  if (await pairingStep(deps, connection, adapter, msg, locale)) return;
-  const linked = resolveAccess(deps.db, connection, msg);
-  if (!linked) {
-    if (
-      msg.isGroup !== true &&
-      shouldHintStranger(connection.id, msg.externalUserId, Date.now())
-    ) {
-      const name = connectionAgentName(deps.db, connection);
-      await sendTo(
-        adapter,
-        msg,
-        translate(locale, "gateway:pairing.howToLink", { name }),
-      );
-    }
-    return;
-  }
+  if (await pairingStep(deps, connection, adapter, raw, locale)) return;
+  const linked = resolveAccess(deps.db, connection, raw);
+  if (!linked) return hintStranger(deps.db, connection, adapter, raw, locale);
+  const msg = {
+    ...raw,
+    bodyText: mentionsAsMembers(
+      deps.db,
+      connection,
+      { text: raw.bodyText, botExternalId: raw.botExternalId },
+      locale,
+    ),
+  };
   if (msg.isGroup !== true && isAccountRequest(msg.bodyText)) {
     await sendTo(adapter, msg, accountRequestReply(deps.db, linked, locale));
     return;

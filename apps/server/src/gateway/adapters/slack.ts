@@ -9,6 +9,7 @@ import {
   type SlackEventUpdate,
   type SlackPort,
 } from "./slack-port.ts";
+import { slackText } from "./slack-text.ts";
 
 export type SlackDeps = {
   createPort?: (botToken: string, appToken: string) => SlackPort;
@@ -78,7 +79,8 @@ async function handleSlackEvent(
     externalThreadId: update.threadTs,
     externalUserId: update.userId,
     externalLabel: update.userLabel,
-    bodyText: update.text,
+    bodyText: slackText(update.text),
+    botExternalId: state.botUserId,
     isGroup,
     mentionedBot: mentioned,
   });

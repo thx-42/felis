@@ -133,5 +133,8 @@
     "welcome": "Got it, {{name}}. You can talk to me here whenever you like.",
     "claimCode": "Your code: {{code}}. Enter it in felis, in your account settings, within 10 minutes.",
     "alreadyAccount": "This messaging account is already linked to a felis account."
+  },
+  "mentions": {
+    "unlinked": "(someone not linked to felis)"
   }
 }

@@ -54,6 +54,7 @@ async function handleMessage(
     externalUserId: update.authorId,
     externalLabel: update.authorLabel,
     bodyText: update.content,
+    botExternalId: botUserId,
     isGroup,
     mentionedBot:
       !isGroup ||

@@ -51,6 +51,7 @@ export async function slackEventsCase(): Promise<void> {
     externalUserId: "U1",
     externalLabel: "Léo",
     bodyText: "<@UBOT> bonjour",
+    botExternalId: "UBOT",
     isGroup: true,
     mentionedBot: true,
   });

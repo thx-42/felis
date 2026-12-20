@@ -120,6 +120,25 @@ test("a person added with a code talks from Telegram, then WhatsApp, as one memb
   ).toEqual(["telegram", "whatsapp"]);
 });
 
+test("mentions name the linked member, never the name chosen on the messaging app", async () => {
+  const { ws, telegram } = await scene();
+  const added = await addJosette(ws);
+  gateway.tryConsumePairing(telegram.id, "tg-jo", "Josette", added.code);
+  await gateway.handleInbound(telegram.id, {
+    ...inbound("tg-jo", "<@BOT> c’est moi <@tg-jo>, pas <@tg-admin>"),
+    isGroup: false,
+    botExternalId: "BOT",
+  });
+  const said = server.db
+    .select({ body: message.bodyMd })
+    .from(message)
+    .where(eq(message.authorMemberId, added.memberId))
+    .get();
+  expect(said?.body).toBe(
+    "@moka c’est moi @Josette, pas @(personne non reliée à felis)",
+  );
+});
+
 test("an expired code is refused, and only an admin adds people", async () => {
   const { ws, telegram } = await scene();
   const added = await addJosette(ws);
