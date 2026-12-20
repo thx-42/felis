@@ -21,6 +21,14 @@ export function addFact(
   if (input.confidence < 90) {
     return { kind: "question", row: askFact(actor, cardRow, input) };
   }
+  return writeCardFact(actor, cardRow, input);
+}
+
+export function writeCardFact(
+  actor: CardActor,
+  cardRow: CardRow,
+  input: AddPersonCardFact,
+): Extract<AddFactResult, { kind: "fact" }> {
   const confirmed = actor.agent === undefined;
   const row: FactRow = {
     id: newId(),

@@ -21,6 +21,7 @@ export type ReaderScene = {
   leaMemberId: string;
   base: string;
   cardsBase: string;
+  prompt: () => string;
   setReply: (reply: Reading) => void;
   upload: (
     browser: PeopleBrowser,
@@ -52,11 +53,11 @@ export function invoice(
   };
 }
 
-export async function readerScene(): Promise<ReaderScene> {
+export async function readerScene(displayName = "Léa"): Promise<ReaderScene> {
   let current = readingModel(invoice([]));
   const server = await createSignedInApp({ modelFactory: () => current });
   const { ws, agentId, humanId } = await workspaceWithMoka(server);
-  const leaBrowser = await server.signInSecondAccount("lea", "Léa");
+  const leaBrowser = await server.signInSecondAccount("lea", displayName);
   const leaAccount = server.db
     .select()
     .from(user)
@@ -85,6 +86,8 @@ export async function readerScene(): Promise<ReaderScene> {
     leaMemberId,
     base,
     cardsBase,
+    prompt: () =>
+      JSON.stringify(current.doGenerateCalls.map((call) => call.prompt)),
     setReply(reply) {
       current = readingModel(reply);
     },

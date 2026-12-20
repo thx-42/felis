@@ -21,6 +21,7 @@ import {
   SheetTitle,
 } from "./file-sheet-parts.tsx";
 import { Highlight } from "./highlight.tsx";
+import { KnowledgePanel } from "./knowledge-panel.tsx";
 
 const readKeys = {
   "pdf-text": "library.files.sheet.method.pdfText",
@@ -109,15 +110,7 @@ function ReadAgain({ scope, doc }: { scope: string; doc: DocumentDetail }) {
   );
 }
 
-function About({
-  scope,
-  doc,
-  onText,
-}: {
-  scope: string;
-  doc: DocumentDetail;
-  onText: () => void;
-}) {
+function About({ doc, onText }: { doc: DocumentDetail; onText: () => void }) {
   const { t } = useTranslation("rooms");
   const rows: [string, string | null][] = [
     [t("library.files.sheet.about.file"), doc.name],
@@ -161,7 +154,14 @@ function About({
   );
 }
 
-const sheetTabs = ["summary", "read", "people", "comments", "file"] as const;
+const sheetTabs = [
+  "summary",
+  "read",
+  "people",
+  "links",
+  "comments",
+  "file",
+] as const;
 type SheetTab = (typeof sheetTabs)[number];
 
 function tabLabel(tab: SheetTab, doc: DocumentDetail, t: TFunction<"rooms">) {
@@ -221,11 +221,7 @@ function FileTab({
           <FilePreview scope={scope} doc={doc} query={query} />
         </div>
       ) : null}
-      <About
-        scope={scope}
-        doc={doc}
-        onText={() => setShowText((shown) => !shown)}
-      />
+      <About doc={doc} onText={() => setShowText((shown) => !shown)} />
       {showText && doc.text !== null ? (
         <div className="mono max-h-[60vh] overflow-y-auto rounded-md border border-line bg-surface p-3 text-[12.5px] leading-[1.6] text-ink-2 whitespace-pre-wrap">
           <Highlight text={doc.text} query={query} />
@@ -286,6 +282,9 @@ function SheetBody({
             doc={doc}
             onEdit={() => setEditing(true)}
           />
+        ) : null}
+        {tab === "links" ? (
+          <KnowledgePanel workspaceId={workspaceId} path={doc.path} />
         ) : null}
         {tab === "comments" ? <SheetComments scope={scope} doc={doc} /> : null}
         {tab === "file" ? (

@@ -650,7 +650,8 @@
           "read": "读到的信息",
           "people_other": "相关人员 · {{count}}",
           "comments_other": "评论 · {{count}}",
-          "file": "文件"
+          "file": "文件",
+          "links": "关联"
         },
         "pdfLoading": "正在打开 PDF…",
         "pdfFailed": "此处无法显示该 PDF。请用下面的链接打开。",
@@ -721,6 +722,26 @@
         "invalid": "保存前请检查名称和描述。",
         "deleteConfirm": "删除技能“{{name}}”？"
       }
+    },
+    "knowledge": {
+      "graph": "资料库关系图",
+      "rebuild": "重建关联",
+      "empty": "未找到关联",
+      "address": "相同地址",
+      "phone": "相同电话",
+      "email": "相同邮箱",
+      "identifier": "相同编号",
+      "name": "同名",
+      "company": "同一公司",
+      "reference": "相同参考号",
+      "money": "相同金额",
+      "date": "相同日期",
+      "household": "可能同住",
+      "party": "所列当事人",
+      "file": "文件",
+      "person": "人物",
+      "value": "数值",
+      "relation": "推测关系"
     }
   },
   "face": {

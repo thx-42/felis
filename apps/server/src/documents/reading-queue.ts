@@ -23,6 +23,7 @@ import {
 import type { LibraryTarget } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
 import { type ReadingJob, readingLine } from "./reading-line.ts";
+import { relationSchema } from "./relations.ts";
 
 /** What the reading agent returns for a file: checked before writing the note. */
 export const documentReadingSchema = z.object({
@@ -35,6 +36,7 @@ export const documentReadingSchema = z.object({
     .nullable(),
   summary: z.string().min(1).max(1000),
   data: z.array(documentDataSchema).max(50),
+  relations: z.array(relationSchema).max(20).default([]),
   parties: z.array(documentPartySchema).max(10),
   followUp: z
     .object({
@@ -151,7 +153,7 @@ async function readAgentNote(
       target: job.target,
       path: job.path,
       name,
-      text: text.slice(0, 20_000),
+      text: runtime.masker.mask(text).slice(0, 20_000),
     });
     if (!outcome) return "noReader";
     const parsed = documentReadingSchema.parse(outcome.reading);
@@ -163,6 +165,7 @@ async function readAgentNote(
       summary: parsed.summary.trim(),
       data: parsed.data,
       parties,
+      relations: parsed.relations,
       followUp: parsed.followUp,
       readerMemberId: outcome.readerMemberId,
       masker: runtime.masker,

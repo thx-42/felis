@@ -656,7 +656,8 @@
           "comments_one": "Comentarios · {{count}}",
           "comments_many": "Comentarios · {{count}}",
           "comments_other": "Comentarios · {{count}}",
-          "file": "Archivo"
+          "file": "Archivo",
+          "links": "Enlaces"
         },
         "pdfLoading": "Abriendo el PDF…",
         "pdfFailed": "El PDF no se puede mostrar aquí. Ábrelo con el enlace de abajo.",
@@ -729,6 +730,26 @@
         "invalid": "Revisa el nombre y la descripción antes de guardar.",
         "deleteConfirm": "¿Eliminar la skill «{{name}}»?"
       }
+    },
+    "knowledge": {
+      "graph": "Grafo de la biblioteca",
+      "rebuild": "Reconstruir enlaces",
+      "empty": "Sin enlaces",
+      "address": "Misma dirección",
+      "phone": "Mismo teléfono",
+      "email": "Mismo correo",
+      "identifier": "Mismo identificador",
+      "name": "Mismo nombre",
+      "company": "Misma empresa",
+      "reference": "Misma referencia",
+      "money": "Mismo importe",
+      "date": "Misma fecha",
+      "household": "Posible hogar común",
+      "party": "Parte citada",
+      "file": "Archivo",
+      "person": "Persona",
+      "value": "Valor",
+      "relation": "Relación propuesta"
     }
   },
   "face": {

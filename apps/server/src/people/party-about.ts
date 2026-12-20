@@ -14,7 +14,7 @@ const askedKeySchema = z.object({ key: z.string() });
 /** Below this, what the agent knows by itself is asked, not written (D-306). */
 const sureEnough = 80;
 
-function alreadyKnownOrAsked(
+export function alreadyKnownOrAsked(
   actor: CardActor,
   cardId: string,
   key: string,
@@ -40,7 +40,10 @@ function alreadyKnownOrAsked(
 }
 
 /** The uploader, when a human member: they likely know who this is. */
-function humanUploader(actor: CardActor, addedBy: string | null): string[] {
+export function humanUploader(
+  actor: CardActor,
+  addedBy: string | null,
+): string[] {
   if (addedBy === null) return [];
   const row = actor.db
     .select({ agentId: member.agentId })

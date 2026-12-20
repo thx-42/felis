@@ -24,6 +24,8 @@ import {
   createPartyCard,
 } from "../people/party-card.ts";
 
+import { noteRelations, type Relation } from "./relations.ts";
+
 export { normalizedPartyName };
 
 type PartyCandidate = {
@@ -208,6 +210,7 @@ export function linkDocumentParties(input: {
   target: LibraryTarget;
   path: string;
   document: StoredDocument;
+  relations?: Relation[];
   parties: readonly DocumentParty[];
   readerMemberId: string;
   masker: Masker;
@@ -238,6 +241,13 @@ export function linkDocumentParties(input: {
       at,
     };
     for (const party of parties) linkParty(actor, state, party);
+    noteRelations(
+      actor,
+      document,
+      (input.relations ?? []).filter((r) =>
+        parties.some((p) => p.name === r.party),
+      ),
+    );
     const people = [...document.people];
     for (const one of state.linked) {
       if (!people.includes(one.id)) people.push(one.id);

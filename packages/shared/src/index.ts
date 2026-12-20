@@ -79,6 +79,7 @@ export * from "./devtools.ts";
 export * from "./devtools-live.ts";
 export * from "./grapheme.ts";
 export * from "./host-screen.ts";
+export * from "./knowledge.ts";
 export * from "./memory.ts";
 export * from "./people.ts";
 export * from "./project-files.ts";

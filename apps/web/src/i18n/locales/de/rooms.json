@@ -652,7 +652,8 @@
           "people_other": "Personen · {{count}}",
           "comments_one": "Kommentare · {{count}}",
           "comments_other": "Kommentare · {{count}}",
-          "file": "Datei"
+          "file": "Datei",
+          "links": "Verbindungen"
         },
         "pdfLoading": "PDF wird geöffnet…",
         "pdfFailed": "Das PDF lässt sich hier nicht anzeigen. Öffne es über den Link unten.",
@@ -723,6 +724,26 @@
         "invalid": "Prüfe Name und Beschreibung vor dem Speichern.",
         "deleteConfirm": "Skill „{{name}}“ löschen?"
       }
+    },
+    "knowledge": {
+      "graph": "Bibliotheksgraph",
+      "rebuild": "Verbindungen neu erstellen",
+      "empty": "Keine Verbindungen",
+      "address": "Gleiche Adresse",
+      "phone": "Gleiche Telefonnummer",
+      "email": "Gleiche E-Mail",
+      "identifier": "Gleiche Kennung",
+      "name": "Gleicher Name",
+      "company": "Gleiche Firma",
+      "reference": "Gleiche Referenz",
+      "money": "Gleicher Betrag",
+      "date": "Gleiches Datum",
+      "household": "Vermutlich gleicher Haushalt",
+      "party": "Genannte Partei",
+      "file": "Datei",
+      "person": "Person",
+      "value": "Wert",
+      "relation": "Vermutete Beziehung"
     }
   },
   "face": {

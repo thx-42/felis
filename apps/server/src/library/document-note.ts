@@ -15,6 +15,7 @@ export type DocumentSource = "upload" | "conversation" | "messaging" | "email";
 const storedPartySchema = z.object({
   name: z.string(),
   kind: z.enum(["person", "company"]),
+  data: z.array(documentDataSchema).optional(),
   role: z.string().nullable(),
   about: z.string().nullable(),
 });

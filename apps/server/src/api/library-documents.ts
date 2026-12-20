@@ -25,6 +25,7 @@ import {
   searchDocuments,
 } from "../library/document-store.ts";
 import { enrichDocumentSummaries } from "../library/document-summaries.ts";
+import { knowledge } from "../library/knowledge.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { type CardViewer, viewerOf } from "../people/card-access.ts";
@@ -251,6 +252,24 @@ export function libraryDocumentRoutes(
   masker: Masker,
 ) {
   return new Hono<SessionEnv>()
+    .on(
+      ["GET", "POST"],
+      "/workspaces/:ws/library/knowledge",
+      async (context) => {
+        const { workspaceId, viewer } = workspaceTarget(db)(context);
+        const path =
+          context.req.query("path") === undefined ? undefined : pathOf(context);
+        return context.json(
+          await knowledge(
+            { db, dataDir },
+            workspaceId,
+            viewer,
+            path,
+            context.req.method === "POST",
+          ),
+        );
+      },
+    )
     .route(
       "/",
       mountDocuments(

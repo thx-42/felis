@@ -652,7 +652,8 @@
           "people_other": "People · {{count}}",
           "comments_one": "Comments · {{count}}",
           "comments_other": "Comments · {{count}}",
-          "file": "File"
+          "file": "File",
+          "links": "Links"
         },
         "pdfLoading": "Opening the PDF…",
         "pdfFailed": "The PDF can’t be shown here. Open it with the link below.",
@@ -723,6 +724,26 @@
         "invalid": "Check the name and description before saving.",
         "deleteConfirm": "Delete the skill “{{name}}”?"
       }
+    },
+    "knowledge": {
+      "graph": "Library graph",
+      "rebuild": "Rebuild links",
+      "empty": "No links found",
+      "address": "Same address",
+      "phone": "Same phone",
+      "email": "Same email",
+      "identifier": "Same identifier",
+      "name": "Same name",
+      "company": "Same company",
+      "reference": "Same reference",
+      "money": "Same amount",
+      "date": "Same date",
+      "household": "Likely household",
+      "party": "Named party",
+      "file": "File",
+      "person": "Person",
+      "value": "Value",
+      "relation": "Proposed relation"
     }
   },
   "face": {

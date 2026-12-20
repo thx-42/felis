@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
 import type { StoredDocument } from "./document-note.ts";
+import { indexEntities } from "./knowledge-index.ts";
 import { type LibraryTarget, libraryKey } from "./note-file.ts";
 
 type DatabaseWithClient = Database & { $client: BetterSqlite3.Database };
@@ -107,6 +108,7 @@ export function indexDocument(
   const nameText = [doc.title, doc.name].filter(Boolean).join("\n");
   const text = row?.text ?? "";
   sqlite.transaction(() => {
+    if (row) indexEntities(db, scope, doc, text);
     sqlite
       .prepare("DELETE FROM document_fts WHERE library_key = ? AND path = ?")
       .run(scope, doc.path);

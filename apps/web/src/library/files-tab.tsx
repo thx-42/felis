@@ -22,6 +22,7 @@ import {
   FilesBanner,
   LayoutSwitch,
 } from "./files-home-parts.tsx";
+import { KnowledgePanel } from "./knowledge-panel.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 const readingStages = new Set(["queued", "text", "analysis"]);
@@ -44,6 +45,7 @@ function FilesHome({
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const scope: LibraryScope = workspaceId;
+  const [graph, setGraph] = useState(false);
   const [layout, setLayout] = useFilesLayout();
   const documents = useDocuments(scope, query);
   const all = documents.data?.documents ?? [];
@@ -58,6 +60,15 @@ function FilesHome({
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <FilesBanner scope={scope} query={query} onQuery={onQuery} />
       <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5 px-3 pb-10 md:px-8">
+        <button
+          type="button"
+          className="chip self-start"
+          aria-expanded={graph}
+          onClick={() => setGraph(!graph)}
+        >
+          {t("library.knowledge.graph")}
+        </button>
+        {graph ? <KnowledgePanel workspaceId={workspaceId} /> : null}
         <FileFilterBar
           documents={all}
           filters={filters}

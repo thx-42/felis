@@ -1,5 +1,6 @@
 import { documentProblems, documentStages } from "@felis/shared";
 import {
+  foreignKey,
   index,
   integer,
   primaryKey,
@@ -7,6 +8,7 @@ import {
   text,
 } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
+import { card, cardFact, personQuestion } from "./people-schema.ts";
 import { thread, workspace } from "./schema.ts";
 
 /** A file sent in a conversation; its bytes live in data/workspaces/<ws>/files. */
@@ -53,5 +55,49 @@ export const documentText = sqliteTable(
   (t) => [
     primaryKey({ columns: [t.libraryKey, t.path] }),
     index("document_text_status").on(t.status),
+  ],
+);
+
+export const documentEntities = sqliteTable(
+  "document_entities",
+  {
+    libraryKey: text("library_key").notNull(),
+    path: text("path").notNull(),
+    entities: text("entities", { mode: "json" }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.libraryKey, t.path] }),
+    foreignKey({
+      columns: [t.libraryKey, t.path],
+      foreignColumns: [documentText.libraryKey, documentText.path],
+    }).onDelete("cascade"),
+  ],
+);
+
+export const cardEntities = sqliteTable("card_entities", {
+  cardId: text("card_id")
+    .primaryKey()
+    .references(() => card.id, { onDelete: "cascade" }),
+  entities: text("entities", { mode: "json" }).notNull(),
+});
+
+export const documentRelation = sqliteTable(
+  "document_relation",
+  {
+    id: text("id").primaryKey(),
+    libraryKey: text("library_key").notNull(),
+    path: text("path").notNull(),
+    factId: text("fact_id").references(() => cardFact.id, {
+      onDelete: "cascade",
+    }),
+    questionId: text("question_id").references(() => personQuestion.id, {
+      onDelete: "cascade",
+    }),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.libraryKey, t.path],
+      foreignColumns: [documentText.libraryKey, documentText.path],
+    }).onDelete("cascade"),
   ],
 );

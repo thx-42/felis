@@ -650,7 +650,8 @@
           "read": "読み取った情報",
           "people_other": "関係者 · {{count}}",
           "comments_other": "コメント · {{count}}",
-          "file": "ファイル"
+          "file": "ファイル",
+          "links": "リンク"
         },
         "pdfLoading": "PDF を開いています…",
         "pdfFailed": "ここでは PDF を表示できません。下のリンクから開いてください。",
@@ -721,6 +722,26 @@
         "invalid": "保存する前に名前と説明を確認してください。",
         "deleteConfirm": "スキル「{{name}}」を削除しますか？"
       }
+    },
+    "knowledge": {
+      "graph": "ライブラリのグラフ",
+      "rebuild": "リンクを再構築",
+      "empty": "リンクなし",
+      "address": "同じ住所",
+      "phone": "同じ電話番号",
+      "email": "同じメール",
+      "identifier": "同じ識別子",
+      "name": "同名",
+      "company": "同じ会社",
+      "reference": "同じ参照番号",
+      "money": "同額",
+      "date": "同日",
+      "household": "同一世帯の可能性",
+      "party": "記載された当事者",
+      "file": "ファイル",
+      "person": "人物",
+      "value": "値",
+      "relation": "推定される関係"
     }
   },
   "face": {

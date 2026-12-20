@@ -4710,3 +4710,28 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   butoir à partir d'une date d'émission et d'un délai écrits dans le fichier, de dire dans
   `where` comment il l'a obtenue (champ porté à 120 caractères) et de la prendre comme échéance
   de la suite quand les deux sont clairs.
+
+## D-309 — Recouper les lectures de la bibliothèque (tranche 32)
+
+- La migration 0109 conserve les occurrences normalisées et leur provenance dans
+  `document_entities` (bibliothèque et chemin) et `card_entities` (fiche). La note garde
+  aussi les données de chaque partie. Les déclencheurs SQLite invalident le cache des
+  fiches quand le nom ou les faits changent. La suppression des sources est en cascade.
+- L’API du workspace `GET /library/knowledge` filtre les fiches par `viewerOf` avant tout
+  regroupement. Une valeur partagée devient un point et relie ses sources. Une égalité
+  de valeur vaut 100 pour le rapprochement, un nom seul 70. Une adresse se compare sous une forme canonique
+  (numéro, type de voie, mots du nom sans articles ni répétition, code postal), le code
+  postal pouvant suivre jusqu’à 120 caractères plus loin, comme sur une facture. Même nom de famille et
+  même adresse suggèrent un foyer à 85, sans établir de filiation ni de propriété.
+  Le paramètre `path` limite le résultat au voisinage d’un fichier. Le POST reconstruit
+  les occurrences depuis le texte et les notes, sans appel au modèle.
+- Pour les fichiers du workspace, le lecteur reçoit jusqu’à 4 Kio de contexte masqué,
+  en privilégiant la personne qui dépose le fichier, les fiches visibles et les fichiers
+  qui partagent un indice. Le lecteur personnel ne reçoit aucune fiche. Une relation
+  proposée vise une partie du document et une fiche accessible. À partir de 80 elle
+  devient un fait non confirmé, en dessous une question à la personne qui a déposé le
+  fichier et aux destinataires habituels. `document_relation` suit les propositions
+  pour les remplacer à la relecture sans supprimer les réponses ou faits confirmés.
+- Le navigateur charge **d3-force** (ISC, types via `@types/d3-force`) uniquement
+  à l’ouverture du graphe. Le calcul des positions reste local, les points sont des
+  boutons accessibles au clavier, les arêtes sont tracées en SVG.

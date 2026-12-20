@@ -10,6 +10,7 @@ import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
 import { linkDocumentParties } from "../documents/link-parties.ts";
+import type { Relation } from "../documents/relations.ts";
 import { AppError } from "../errors.ts";
 import {
   type ReadingFollowUp,
@@ -45,6 +46,7 @@ export type AppliedReading = {
   date: string | null;
   summary: string;
   data: DocumentData[];
+  relations: Relation[];
   parties: DocumentParty[];
   followUp: ReadingFollowUp | null;
   readerMemberId: string;
@@ -191,6 +193,7 @@ export function markDocumentFailed(
 function partyHeaderOf(party: DocumentParty): StoredParty {
   return {
     name: party.name.trim(),
+    data: party.data,
     kind: party.kind,
     role: party.role,
     about: party.about?.text ?? null,
@@ -214,6 +217,7 @@ export function applyDocumentReading(
       path,
       document: stored,
       parties: reading.parties,
+      relations: reading.relations,
       readerMemberId: reading.readerMemberId,
       masker: reading.masker,
     });

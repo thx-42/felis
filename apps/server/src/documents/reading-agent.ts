@@ -7,6 +7,7 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
+import { readingContext } from "./reading-context.ts";
 import {
   configureReading,
   documentReadingSchema,
@@ -60,10 +61,13 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
       workspaceId: seat.workspaceId,
       agentMemberId: seat.memberId,
       instructions: translate(locale, "library:model.instructions"),
-      message: translate(locale, "library:model.message", {
-        name: input.name,
-        text: input.text.slice(0, 20_000),
-      }),
+      message: deps.vault.mask(
+        translate(locale, "library:model.message", {
+          name: input.name,
+          text: input.text,
+          context: await readingContext(input),
+        }),
+      ),
       schema: documentReadingSchema,
       locale,
       signal: AbortSignal.timeout(120_000),
