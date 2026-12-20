@@ -4921,3 +4921,14 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   explique ce parcours au modèle (six langues).
 - Si Teo veut voir les améliorations suivies à l'écran (liste, état, résultat), ce sera une
   table et un écran dédiés : à décider sur maquette.
+
+## D-322 — Les pièces jointes du salon suivi sont lues aussi (tranche 32)
+
+- Quand un salon public est choisi comme entrée, les fichiers lisibles envoyés dedans
+  (depuis ce choix) deviennent des sources, comme le texte des messages. Taille et formats :
+  les mêmes limites que la bibliothèque. Un fichier illisible ou disparu est passé.
+- Clé de la source : `<id du message>#<id du fichier>`. La migration 0114 refait les
+  déclencheurs : modifier, masquer ou supprimer le message, masquer le fil ou supprimer le
+  fichier retire aussi la pièce et ce qui en a été déduit.
+- Lecture des plus récents d'abord (30 messages à fichiers par relève) : un vieux fichier
+  illisible ne bloque jamais les suivants.

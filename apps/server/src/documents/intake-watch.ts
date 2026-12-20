@@ -9,6 +9,7 @@ import { collectRoom } from "./intake.ts";
 import { alertManagers } from "./intake-alerts.ts";
 import { readParts } from "./reading-parts.ts";
 import { idle, readingRuntime } from "./reading-queue.ts";
+import { collectRoomFiles } from "./room-files.ts";
 import { collectScanner } from "./scanner.ts";
 
 function pending(db: DocumentDeps["db"], key: string, limit: number) {
@@ -39,6 +40,7 @@ export async function intakeTick(deps: DocumentDeps, id: string) {
   const current = settings(db, id)?.config;
   if (!current || current.paused) return;
   collectRoom(db, id);
+  await collectRoomFiles(deps, id);
   if (current.scanner) await collectScanner(deps, id);
   const runtime = readingRuntime(db);
   if (!runtime) return;
