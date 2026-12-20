@@ -18,6 +18,7 @@ import { icons } from "./icons.ts";
 import { RoleBadge } from "./parts.tsx";
 import type { People, useChangeRoles } from "./queries.ts";
 import { RoleColors, RoleName } from "./role-fields.tsx";
+import { RoleForThem } from "./role-for-them.tsx";
 import { stepFor } from "./role-list.tsx";
 import { RoleMembers, RoleReach } from "./role-members.tsx";
 import { RoleRights, RoleTeam } from "./role-team.tsx";
@@ -230,6 +231,7 @@ export function RolePane({
             />
           </SetCard>
           <RoleRights {...parts} />
+          {role.team ? null : <RoleForThem {...parts} />}
           <RoleTeam {...parts} />
         </div>
         <div className="flex min-w-0 flex-col gap-5">

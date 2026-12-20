@@ -161,6 +161,7 @@ export const thread = sqliteTable(
   (t) => [index("thread_channel_index").on(t.channelId)],
 );
 
+type UsageJson = Record<string, unknown>;
 export const run = sqliteTable(
   "run",
   {
@@ -174,9 +175,7 @@ export const run = sqliteTable(
     }).notNull(),
     providerId: text("provider_id").notNull(),
     model: text("model").notNull(),
-    usageJson: text("usage_json", { mode: "json" }).$type<
-      Record<string, unknown>
-    >(),
+    usageJson: text("usage_json", { mode: "json" }).$type<UsageJson>(),
     error: text("error"),
     /** The run's own messages so far (AI SDK `ModelMessage[]`), to resume it. */
     stepsJson: text("steps_json", { mode: "json" })
@@ -228,6 +227,7 @@ export const toolCall = sqliteTable(
     /** An MCP server's own confirmation, while a human has to answer it. */
     confirmation: text("confirmation_json", { mode: "json" }).$type<unknown>(),
     guardReason: text("guard_reason"), // Why the guard doubted it (D-094).
+    askFrom: text("ask_from", { enum: ["role"] }), // A yes the asker's role wants (D-297).
     exitCode: integer("exit_code"),
     startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
     endedAt: integer("ended_at", { mode: "timestamp_ms" }),

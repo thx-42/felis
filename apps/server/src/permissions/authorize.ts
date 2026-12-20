@@ -7,6 +7,7 @@ import type {
 import type { Standing } from "../roles/agent-powers.ts";
 import type { AgentAction } from "./actions.ts";
 import { goalVerdict } from "./goal-verdict.ts";
+import { type Requester, roleVerdict } from "./requester.ts";
 
 export type { AgentAction } from "./actions.ts";
 
@@ -60,6 +61,8 @@ export type PermissionRequest = {
   goal?: { launched?: boolean; leads?: boolean } | undefined;
   /** For `session.resume`: active idle-review mode inside a hidden review thread. */
   idleReview?: { mode: IdleReviewMode; inReview: boolean } | undefined;
+  /** Who the agent works for; left out, the requester of the running turn. */
+  requester?: Requester | undefined;
 };
 
 /** Actions that change nothing: always allowed on oneself. */
@@ -211,13 +214,25 @@ function managerVerdict(request: PermissionRequest): Verdict {
   return standing.asChief === "ask" ? "ask" : "deny";
 }
 
+const strictness = { allow: 0, ask: 1, deny: 2 } as const;
+
 /**
  * The single permission check: every action of an agent goes through here.
- * An agent acts only on itself. Its computer, if it has one, is open to it in
+ * What the agent may do, crossed with what the roles of whoever it works for
+ * let it do for them: the stricter wins (D-297).
+ */
+export function authorize(request: PermissionRequest): Verdict {
+  const agent = agentVerdict(request);
+  const role = roleVerdict(request);
+  return strictness[role] > strictness[agent] ? role : agent;
+}
+
+/**
+ * What the agent itself may do. An agent acts only on itself. Its computer, if it has one, is open to it in
  * full access, or asks a human first when the agent is set to "ask". All the
  * rest is refused.
  */
-export function authorize(request: PermissionRequest): Verdict {
+function agentVerdict(request: PermissionRequest): Verdict {
   if (managing.includes(request.action)) return managerVerdict(request);
   if (request.action === "role.give") {
     const allowed = request.mayGiveRole === true && request.planning !== true;
@@ -265,6 +280,7 @@ export function authorize(request: PermissionRequest): Verdict {
   if (
     action === "memory.write" ||
     action === "library.write" ||
+    action === "library.delete" ||
     action === "board.write" ||
     action === "room.write" ||
     action === "artifact.write" ||

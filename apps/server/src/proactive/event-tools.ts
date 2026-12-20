@@ -8,6 +8,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { type AgentAction, authorize } from "../permissions/authorize.ts";
+import { refusalText } from "../permissions/requester.ts";
 import {
   createEvent,
   deleteEvent,
@@ -200,7 +201,7 @@ export function eventTool(where: Where, name: string, input: unknown): Answer {
   });
   if (verdict !== "allow" || !action || !handler) {
     return {
-      text: translate(locale, "runs:model.refusedByRule"),
+      text: refusalText(locale, { action: action ?? "event.read" }),
       failed: true,
     };
   }

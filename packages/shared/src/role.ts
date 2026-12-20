@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { forThemSchema, rolePresetSchema } from "./for-them.ts";
 import { groupColorSchema, groupNameSchema } from "./org.ts";
 
 /** What a role lets its members do in the whole workspace (D-244). */
@@ -36,6 +37,8 @@ export const roleSchema = z.object({
   chiefMemberId: z.string().nullable(),
   rights: roleRightsSchema,
   chiefMay: chiefMaySchema,
+  /** What the agents may do when one of its members asks (D-297). */
+  forThem: forThemSchema,
   memberIds: z.array(z.string()),
 });
 
@@ -55,6 +58,8 @@ export const createRoleSchema = z.strictObject({
   name: groupNameSchema,
   color: groupColorSchema,
   memberIds: z.array(z.string().min(1)).max(200).default([]),
+  /** What the agents may do for its members; left out, a family member's. */
+  preset: rolePresetSchema.optional(),
 });
 
 export const updateRoleSchema = z.strictObject({
@@ -66,6 +71,7 @@ export const updateRoleSchema = z.strictObject({
   /** One of the team's agents. */
   chiefMemberId: z.string().min(1).optional(),
   chiefMay: chiefMaySchema.partial().optional(),
+  forThem: forThemSchema.partial().optional(),
 });
 
 /** Just above another role, or last. */

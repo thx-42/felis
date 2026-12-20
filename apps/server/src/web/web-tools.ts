@@ -4,6 +4,7 @@ import { AppError } from "../errors.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { refusalText } from "../permissions/requester.ts";
 import type { WebResult } from "./search-providers.ts";
 import { fetchPage } from "./web-fetch.ts";
 import { searchWeb, type WebSearchDeps } from "./web-search.ts";
@@ -87,14 +88,15 @@ export async function webTool(
   input: unknown,
 ): Promise<Answer> {
   const locale = workspaceLocale(where.db, where.workspaceId);
+  const action = name === "web_search" ? "web.search" : "web.fetch";
   const verdict = authorize({
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
-    action: name === "web_search" ? "web.search" : "web.fetch",
+    action,
   });
   if (verdict !== "allow") {
     return {
-      text: translate(locale, "runs:model.refusedByRule"),
+      text: refusalText(locale, { action }),
       failed: true,
     };
   }

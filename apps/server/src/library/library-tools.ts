@@ -9,6 +9,7 @@ import { AppError } from "../errors.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { refusalText } from "../permissions/requester.ts";
 import { planningIn } from "../runs/plan.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
@@ -86,11 +87,11 @@ export function libraryTargetOf(where: {
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
-const actions: Record<string, "library.read" | "library.write"> = {
+const actions: Record<string, LibraryAction> = {
   search_library: "library.read",
   read_note: "library.read",
   write_note: "library.write",
-  delete_note: "library.write",
+  delete_note: "library.delete",
 };
 
 function handleOf(db: Database, memberId: string): string {
@@ -203,6 +204,8 @@ const handlers: Record<
   delete_note: remove,
 };
 
+type LibraryAction = "library.read" | "library.write" | "library.delete";
+
 /** The four library tools: each call shows in the conversation (D-092). */
 export async function libraryTool(
   where: Where,
@@ -222,7 +225,7 @@ export async function libraryTool(
     });
   if (verdict !== "allow" || !handler || !where.dataDir) {
     return {
-      text: translate(locale, "runs:model.refusedByRule"),
+      text: refusalText(locale, { action: action ?? "library.read" }),
       failed: true,
     };
   }

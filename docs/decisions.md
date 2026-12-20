@@ -4443,3 +4443,41 @@ maquette `docs/maquettes/personnes-permissions.html` :
   répond « indisponible ».
 - **Affichage** : poignée vide pour un membre sans compte ; la liste des membres montre « Pas de
   compte » et ses messageries ; le menu de mention l'ignore.
+
+## D-297 — Ce que les agents font pour chaque rôle (2026-12-20, tranche 32, PR 3)
+
+Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
+
+- **Stockage** : `agent_group.for_them` (JSON validé par `forThemSchema`, `packages/shared/src/for-them.ts`).
+  Un rôle sans valeur (créé avant) et un membre sans rôle valent « Famille » (`defaultForThem`).
+  Une équipe d'agents n'a pas de « pour eux ». Plusieurs rôles : le plus permissif, ligne par ligne.
+- **Rôles proposés** à la création : Famille, Lecture seule, Admin, Associé, Collaborateur, Client
+  (trois profils : admin, membre, lecteur, valeurs de la maquette).
+- **`talk`** ne vaut que Oui ou Non (comme `pay` ne vaut que Demander ou Non) : « demander pour
+  parler » n'a pas de sens tant que les accords ne sont pas routés. Non → le run s'arrête sur une
+  erreur expliquée, l'agent ne répond pas.
+- **Règle unique** : `authorize()` prend le plus strict entre le verdict de l'agent et celui du rôle.
+  Le demandeur vient du run (`run.requester_member_id`) par `AsyncLocalStorage` ouvert dans
+  `runAgent` (et autour d'une exécution après accord) : aucun des ~30 appels d'`authorize()` ne
+  peut l'oublier. Agents personnels, workflows et battements : pas de demandeur, rien ne change.
+  Le propriétaire du workspace : tout.
+- **Actions → lignes** (`permissions/requester.ts`) : `others` ← lire les conversations ; `create`
+  ← écrire une note, un artefact, un skill ; `receive` ← envoyer un fichier de l'ordinateur dans la
+  conversation ; `send` ← tout outil MCP qui n'est pas en lecture seule (il agit à l'extérieur) ;
+  `delete` ← supprimer une note (nouvelle action `library.delete`) ; `calendar` ← l'agenda ; `web`
+  ← recherche et lecture web ; `computer` ← ordinateur, écran du Mac, projets, délégation ;
+  `vault` ← liste des identifiants ; `manage` ← agents, rôles, workspace, propositions de serveurs.
+  `mailread`, `mailsend`, `remind`, `pay` : enregistrés, appliqués par la PR 8.
+- **`docScope: mine`** : jusqu'à la PR 6, aucune note de la bibliothèque n'est lue pour la personne.
+- **Accord demandé par le rôle** : l'appel garde `tool_call.ask_from = 'role'` (migration
+  `0102_role_for_them`). Seul le **propriétaire** du workspace le tranche, jamais la personne ;
+  « Toujours » vaut « une fois » (il ne change pas l'agent). Un outil interne (bibliothèque,
+  agenda, web) ne sait pas attendre : un « Demander » du rôle y devient un refus que l'agent
+  explique (« le propriétaire doit le faire ou changer ton rôle ») ; la PR 4 les fera attendre.
+- Donner « Gérer le workspace » à un rôle demande soi-même ce droit.
+- Après revue Codex : le demandeur est relu en base à chaque appel d'outil (`actOnCall`, appels
+  des CLI) : un processus Codex partagé ne peut pas porter le contexte d'un autre run. « Toujours »
+  ne répond jamais à une demande du rôle ; un message de la personne (ou de quiconque sauf le
+  propriétaire) ne la refuse pas, le run continue d'attendre. Un « Demander » sur une délégation
+  vaut refus (elle ne peut pas démarrer après coup). Élargir `manage` (création d'un rôle comprise)
+  demande le droit workspace.

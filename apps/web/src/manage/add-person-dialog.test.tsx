@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import type { Role } from "@felis/shared";
+import { defaultForThem, type Role } from "@felis/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
@@ -27,6 +27,7 @@ const role: Role = {
   chiefMemberId: null,
   rights: { workspace: false, agents: false, roles: false, rooms: false },
   chiefMay: { create: "no", update: "no", delete: "no" },
+  forThem: defaultForThem,
   memberIds: [],
 };
 

@@ -49,6 +49,8 @@ export function recordCall(
     refusal?: string | undefined;
     /** Why the hidden guard blocked the call (D-096). */
     guard?: string | undefined;
+    /** The asker's role wants a yes, and not the agent (D-297). */
+    askFrom?: "role" | undefined;
   },
 ): Row {
   const denied = input.verdict === "deny";
@@ -71,6 +73,7 @@ export function recordCall(
     displayText: denied && input.refusal !== undefined ? refusal : null,
     confirmation: null,
     guardReason: input.guard ?? null,
+    askFrom: input.verdict === "ask" ? (input.askFrom ?? null) : null,
     exitCode: null,
     startedAt: new Date(),
     endedAt: denied ? new Date() : null,

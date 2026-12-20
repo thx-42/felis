@@ -98,6 +98,42 @@
       "hint": "Les voir et changer leurs paramètres, même privés"
     }
   },
+  "forThem": {
+    "title": "Ce que les agents peuvent faire pour eux",
+    "askHint": "« Demander » : l’agent pose d’abord la question au propriétaire du workspace.",
+    "answer": {
+      "yes": "Oui",
+      "ask": "Demander",
+      "no": "Non"
+    },
+    "scope": {
+      "all": "Tous les partagés",
+      "mine": "Seulement les siens"
+    },
+    "group": {
+      "talk": "Parler",
+      "documents": "Documents",
+      "organisation": "Agenda, e-mails et rappels",
+      "actions": "Actions",
+      "workspace": "Workspace"
+    },
+    "talk": "Discuter avec les agents",
+    "others": "Voir les conversations des autres",
+    "docScope": "Lire les documents",
+    "create": "Créer et modifier des documents",
+    "receive": "Recevoir un document sur sa messagerie",
+    "send": "Envoyer un document à quelqu’un d’extérieur",
+    "delete": "Supprimer un document",
+    "calendar": "Voir son agenda et y ajouter des rendez-vous",
+    "mailread": "Lire ses e-mails",
+    "mailsend": "Envoyer un e-mail en son nom",
+    "remind": "Lui envoyer des rappels",
+    "web": "Chercher sur internet",
+    "computer": "Utiliser l’ordinateur des agents",
+    "pay": "Payer ou acheter",
+    "vault": "Utiliser les mots de passe du coffre",
+    "manage": "Gérer les personnes, les rôles et les agents"
+  },
   "team": {
     "title": "Équipe",
     "is": "Ce rôle est une équipe",
@@ -150,7 +186,16 @@
   },
   "newRole": {
     "title": "Nouveau rôle",
-    "submit": "Créer le rôle"
+    "submit": "Créer le rôle",
+    "preset": "Modèle",
+    "presets": {
+      "family": "Famille",
+      "readOnly": "Lecture seule",
+      "admin": "Admin",
+      "partner": "Associé",
+      "collaborator": "Collaborateur",
+      "client": "Client"
+    }
   },
   "deleteRole": {
     "title": "Supprimer le rôle « {{name}} » ?",

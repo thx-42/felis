@@ -98,6 +98,42 @@
       "hint": "See them and change their settings, even private ones"
     }
   },
+  "forThem": {
+    "title": "What agents may do for them",
+    "askHint": "“Ask”: the agent first asks the workspace owner.",
+    "answer": {
+      "yes": "Yes",
+      "ask": "Ask",
+      "no": "No"
+    },
+    "scope": {
+      "all": "All shared",
+      "mine": "Only their own"
+    },
+    "group": {
+      "talk": "Talk",
+      "documents": "Documents",
+      "organisation": "Calendar, emails and reminders",
+      "actions": "Actions",
+      "workspace": "Workspace"
+    },
+    "talk": "Talk to the agents",
+    "others": "See other people’s conversations",
+    "docScope": "Read documents",
+    "create": "Create and edit documents",
+    "receive": "Receive a document on their messaging app",
+    "send": "Send a document to someone outside",
+    "delete": "Delete a document",
+    "calendar": "See their calendar and add appointments",
+    "mailread": "Read their emails",
+    "mailsend": "Send an email in their name",
+    "remind": "Send them reminders",
+    "web": "Search the internet",
+    "computer": "Use the agents’ computer",
+    "pay": "Pay or buy",
+    "vault": "Use the vault’s passwords",
+    "manage": "Manage people, roles and agents"
+  },
   "team": {
     "title": "Team",
     "is": "This role is a team",
@@ -150,7 +186,16 @@
   },
   "newRole": {
     "title": "New role",
-    "submit": "Create the role"
+    "submit": "Create the role",
+    "preset": "Template",
+    "presets": {
+      "family": "Family",
+      "readOnly": "Read-only",
+      "admin": "Admin",
+      "partner": "Partner",
+      "collaborator": "Collaborator",
+      "client": "Client"
+    }
   },
   "deleteRole": {
     "title": "Delete the role “{{name}}”?",

@@ -13,6 +13,7 @@ import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { refusalText } from "../permissions/requester.ts";
 import { runText } from "../runs/journal.ts";
 import { planningIn } from "../runs/plan.ts";
 import { artifactModeIn } from "../runs/step-cap.ts";
@@ -235,15 +236,16 @@ export async function artifactTool(
 ): Promise<Answer> {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const handler = handlers[name];
+  const action = writing.includes(name) ? "artifact.write" : "artifact.read";
   const verdict = authorize({
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
-    action: writing.includes(name) ? "artifact.write" : "artifact.read",
+    action,
     planning: planningIn(where.db, where.threadId),
   });
   if (verdict !== "allow" || !handler) {
     return {
-      text: translate(locale, "runs:model.refusedByRule"),
+      text: refusalText(locale, { action }),
       failed: true,
     };
   }

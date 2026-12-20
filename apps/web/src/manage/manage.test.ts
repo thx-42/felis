@@ -1,8 +1,9 @@
-import type {
-  Role,
-  RoleRights,
-  RoomSettings,
-  SidebarMember,
+import {
+  defaultForThem,
+  type Role,
+  type RoleRights,
+  type RoomSettings,
+  type SidebarMember,
 } from "@felis/shared";
 import { expect, test } from "vitest";
 import { i18n } from "../i18n/i18n.ts";
@@ -35,6 +36,7 @@ const role = (
     ...rights,
   },
   chiefMay: { create: "ask", update: "ask", delete: "ask" },
+  forThem: defaultForThem,
   memberIds,
   ...team,
 });
