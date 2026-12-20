@@ -10,7 +10,7 @@ export function TodayLink({ workspaceId }: { workspaceId: string }) {
     <Link
       to="/w/$workspaceId/today"
       params={{ workspaceId }}
-      className="col-span-2 mb-1 flex min-h-12 items-center gap-2 rounded-lg bg-accent/10 px-3 text-sm font-semibold text-ink no-underline hover:bg-accent/15 aria-current:bg-accent/20 md:min-h-10"
+      className="col-span-2 mb-1 flex min-h-12 items-center gap-2 rounded-sm bg-accent/10 px-3 text-sm font-semibold text-ink no-underline hover:bg-accent/15 aria-current:bg-accent/20 md:min-h-10"
     >
       <span className="text-accent">
         <TodayIcon />
