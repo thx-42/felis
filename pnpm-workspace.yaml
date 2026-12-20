@@ -16,3 +16,5 @@ allowBuilds:
   electron-winstaller: false
   # preinstall only checks the Node version
   "@whiskeysockets/baileys": false
+  # postinstall only asks for Open Collective donations
+  tesseract.js: false

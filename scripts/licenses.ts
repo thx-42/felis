@@ -37,6 +37,10 @@ const exceptions: Record<string, string> = {
   "@mixmark-io/domino": "BSD-2-Clause AND MIT",
   // Photon's protobuf runtime: both licenses are permissive and both apply (D-286).
   "@bufbuild/protobuf": "Apache-2.0 AND BSD-3-Clause",
+  // Mammoth's transitive dependencies: permissive licenses not in the allowlist.
+  argparse: "PSF-2.0 (permissive; mammoth dependency)",
+  duck: "BSD-2-Clause (metadata says BSD; mammoth dependency)",
+  pako: "MIT AND Zlib (both permissive; mammoth dependency)",
 };
 
 const listing = z.record(
