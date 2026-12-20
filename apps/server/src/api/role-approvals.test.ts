@@ -4,7 +4,7 @@ import { activityPageSchema, panelSchema } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
-import { approvalVote, member, user } from "../db/schema.ts";
+import { approvalVote, member, toolCall, user } from "../db/schema.ts";
 import { startMcpHttpServer } from "../mcp/testing/http-server.ts";
 import { createRole, updateRole } from "../roles/role-store.ts";
 import { createMcpRunHarness, type McpRunHarness } from "./testing-mcp.ts";
@@ -99,6 +99,9 @@ test("the first who manages the workspace decides, and is in the log", async () 
     await (await max.get(`/api/panel?since=${since}`)).json(),
   );
   expect(panel.needs.map((need) => need.kind)).toEqual(["approval"]);
+  // A decider who may not read the conversation gets no argument of the action.
+  const seen = panel.needs[0];
+  expect(seen?.kind === "approval" && seen.call.input).toBeUndefined();
 
   expect((await vote(max, true)).status).toBe(200);
   await harness.idle();
@@ -177,4 +180,28 @@ test("an ask nobody answers for a week is refused, and the run goes on", async (
     ).json(),
   );
   expect(log.items.map((one) => one.summaryKey)).toEqual(["approvalExpired"]);
+});
+
+test("past a week, a vote is refused even before the sweep", async () => {
+  const { max, call, vote } = await scene();
+  harness
+    .db()
+    .update(toolCall)
+    .set({ startedAt: new Date(Date.now() - 8 * 86_400_000) })
+    .where(eq(toolCall.id, call?.id ?? ""))
+    .run();
+  expect((await vote(max, true)).status).toBe(409);
+});
+
+test("an ask nobody may decide any more is refused by the sweep", async () => {
+  const { threadId, maxSeat, workspaceId } = await scene();
+  const db = harness.db();
+  // Léa and Max leave the workspace: nobody decides Teo's ask.
+  db.delete(member).where(eq(member.id, maxSeat)).run();
+  db.delete(member)
+    .where(and(eq(member.workspaceId, workspaceId), eq(member.role, "owner")))
+    .run();
+  expect(harness.expireAsks(Date.now())).toBe(1);
+  await harness.idle();
+  expect((await harness.state(threadId)).toolCalls[0]?.status).toBe("denied");
 });

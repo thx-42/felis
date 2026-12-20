@@ -229,10 +229,13 @@ async function roleNeedsOf(db: Database, seats: Seat[]): Promise<PanelNeed[]> {
     );
     const who = faces.get(row.agentMemberId);
     if (!shown || !who) return [];
+    // A decider may not read the asker's conversation: no argument, no output.
+    const { input: _input, ...bare } = shown;
+    const safe = { ...bare, output: null };
     const where = { runId: row.id, threadId: row.threadId, agent: who };
     const at = shown.startedAt;
     const workspaceId = seat.workspaceId;
-    return [{ ...where, workspaceId, kind: "approval", at, call: shown }];
+    return [{ ...where, workspaceId, kind: "approval", at, call: safe }];
   });
 }
 

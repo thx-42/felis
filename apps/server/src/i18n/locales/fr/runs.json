@@ -70,7 +70,8 @@
     "httpNodeBlocked": "L’adresse {{url}} d’un nœud HTTP mène à un serveur local, privé ou réservé : choisis une adresse publique, puis relance le workflow.",
     "talkRefused": "Ton rôle ne te permet pas de parler à cet agent. Demande au propriétaire du workspace de changer ton rôle.",
     "roleDecidesOwner": "Cette demande attend l’accord de ceux qui gèrent le workspace : seuls eux peuvent la trancher.",
-    "alreadyVoted": "Tu as déjà donné ta réponse à cette demande."
+    "alreadyVoted": "Tu as déjà donné ta réponse à cette demande.",
+    "askExpired": "Cette demande a expiré : personne n’y a répondu en 7 jours, elle est refusée."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -315,7 +316,8 @@
     "refusedByRole": "Refusé : le rôle de la personne pour qui tu travailles ne permet pas cette action. Ne réessaie pas ; dis-le-lui simplement : un admin du workspace peut changer son rôle.",
     "roleNeedsYes": "Pas fait : pour la personne qui demande, cette action demande d’abord l’accord du propriétaire du workspace. Ne réessaie pas ; dis-lui que le propriétaire doit le faire ou changer son rôle.",
     "roleAskExpired": "personne n’a répondu en {{days}} jours",
-    "roleNobodyDecides": "Refusé : le rôle de la personne demande un accord, mais personne d’autre qu’elle ne gère le workspace pour le donner. Explique-le-lui : le propriétaire du workspace doit le faire lui-même ou changer son rôle."
+    "roleNobodyDecides": "Refusé : le rôle de la personne demande un accord, mais personne d’autre qu’elle ne gère le workspace pour le donner. Explique-le-lui : le propriétaire du workspace doit le faire lui-même ou changer son rôle.",
+    "roleNoDeciderLeft": "plus personne ne peut trancher cette demande"
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",

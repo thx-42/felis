@@ -4536,3 +4536,10 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   `approvalRefused`), `allowedBy: { type: "approval", memberId }`.
 - Les outils internes (bibliothèque, agenda, web) restent en refus expliqué sur « Demander » (D-297) :
   les faire attendre demande de rejouer l'outil après coup, pas prévu par leur boucle actuelle.
+- Après revue Codex : une demande du rôle ne se tranche que par un vote (aucun message dans le fil
+  ne la refuse) ; le vote, son journal et la clôture de l'appel sont une seule transaction ; un vote
+  au-delà de 7 jours est refusé avant même le balayage ; le balayage refuse aussi une demande dont
+  plus personne ne peut décider ; Aujourd'hui ne transmet ni les arguments ni la sortie d'un appel
+  à un décideur ; une demande du rôle ne coupe plus l'avis des autres demandes du même tour.
+  Limite connue : en mode « tous », si un décideur perd son droit après que les autres ont dit oui,
+  la demande attend le vote suivant ou son expiration.

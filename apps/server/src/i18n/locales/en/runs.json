@@ -70,7 +70,8 @@
     "httpNodeBlocked": "The HTTP node's address {{url}} points to a local, private or reserved server: use a public address, then run the workflow again.",
     "talkRefused": "Your role does not let you talk to this agent. Ask the workspace owner to change your role.",
     "roleDecidesOwner": "This request waits for a yes from those who manage the workspace: only they can decide it.",
-    "alreadyVoted": "You already answered this request."
+    "alreadyVoted": "You already answered this request.",
+    "askExpired": "This request has expired: nobody answered it within 7 days, so it is refused."
   },
   "model": {
     "skippedAnswer": "The human skipped your question without answering. Continue without their answer, or do it another way.",
@@ -315,7 +316,8 @@
     "refusedByRole": "Refused: the role of the person you work for does not allow this action. Do not try again; just tell them: a workspace admin can change their role.",
     "roleNeedsYes": "Not done: for the person asking, this action first needs the workspace owner's yes. Do not try again; tell them the owner has to do it or change their role.",
     "roleAskExpired": "nobody answered within {{days}} days",
-    "roleNobodyDecides": "Refused: the person's role needs a yes, but nobody other than them manages the workspace to give it. Tell them: the workspace owner must do it themselves or change their role."
+    "roleNobodyDecides": "Refused: the person's role needs a yes, but nobody other than them manages the workspace to give it. Tell them: the workspace owner must do it themselves or change their role.",
+    "roleNoDeciderLeft": "nobody may decide this request any more"
   },
   "tools": {
     "askChoices": "Ask a question with checkable answers, shown under your message. The question shows in a box of its own: do not repeat it in your text.",

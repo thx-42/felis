@@ -5,6 +5,7 @@ import type { toolCall } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { requesterOf } from "../roles/requester-of.ts";
 import type { ExecuteDeps } from "../runs/execute.ts";
+import { decideCall } from "../runs/tool-calls.ts";
 import {
   approversOf,
   askerOf,
@@ -19,7 +20,8 @@ type Job = { runId: string; workspaceId: string; agentMemberId: string };
 
 /**
  * One answer to an ask a role wanted a yes for (D-298), from someone who may
- * decide it, never its asker. The log keeps the vote, and what it closed.
+ * decide it, never its asker. The log keeps the vote, and what it closed;
+ * a closing vote also decides the call, in the same transaction.
  */
 export function voteForRole(
   deps: { db: Database; registry: Masker },
@@ -35,13 +37,6 @@ export function voteForRole(
   }
   const forThem = requesterOf(db, job)?.forThem;
   const mode = forThem && forThem !== "owner" ? forThem.decide : "first";
-  const tally = castVote(db, {
-    toolCallId: row.id,
-    memberId: seat,
-    allow,
-    mode,
-    approvers,
-  });
   const line = (summaryKey: string) =>
     recordChange(db, deps.registry, {
       workspaceId: job.workspaceId,
@@ -55,9 +50,24 @@ export function voteForRole(
       allowedBy: { type: "approval", memberId: seat },
       toolCallId: row.id,
     });
-  line(allow ? "approvalYes" : "approvalNo");
-  if (tally.closed) line(tally.allow ? "approvalAllowed" : "approvalRefused");
-  return tally;
+  // The vote, its log and what it closes are written at once, or not at all.
+  return db.transaction(() => {
+    const tally = castVote(db, {
+      toolCallId: row.id,
+      memberId: seat,
+      allow,
+      mode,
+      approvers,
+    });
+    line(allow ? "approvalYes" : "approvalNo");
+    if (!tally.closed) return tally;
+    line(tally.allow ? "approvalAllowed" : "approvalRefused");
+    const call = { id: row.id, allow: tally.allow, userId: input.userId };
+    if (!decideCall(db, call)) {
+      throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
+    }
+    return tally;
+  });
 }
 
 /**

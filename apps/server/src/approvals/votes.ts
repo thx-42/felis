@@ -33,6 +33,10 @@ export function askerOf(db: Database, toolCallId: string): string | null {
   );
 }
 
+/** How long a role's ask waits for an answer before it is refused (D-298). */
+export const roleAskDays = 7;
+export const dayMs = 86_400_000;
+
 /** Nobody may decide a role's ask in this run: it is refused at once. */
 export function noDeciderFor(
   db: Database,
@@ -54,17 +58,6 @@ export function seatOf(db: Database, workspaceId: string, userId: string) {
     .from(member)
     .where(and(eq(member.workspaceId, workspaceId), eq(member.userId, userId)))
     .get()?.id;
-}
-
-/** Whether this account may decide an ask of this asker's role. */
-export function mayDecideForRole(
-  db: Database,
-  workspaceId: string,
-  userId: string,
-  askerMemberId: string | null,
-): boolean {
-  const seat = seatOf(db, workspaceId, userId);
-  return !!seat && approversOf(db, workspaceId, askerMemberId).includes(seat);
 }
 
 /** A yes counted toward a role's ask that still needs others' (D-298). */
@@ -108,12 +101,16 @@ export function yesCount(
 export function castVote(db: Database, vote: Vote): Tally {
   return db.transaction(() => {
     const call = db
-      .select({ status: toolCall.status })
+      .select({ status: toolCall.status, startedAt: toolCall.startedAt })
       .from(toolCall)
       .where(eq(toolCall.id, vote.toolCallId))
       .get();
     if (call?.status !== "pending") {
       throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
+    }
+    // Past its week, an ask is no longer answered, even before the sweep.
+    if (call.startedAt.getTime() < Date.now() - roleAskDays * dayMs) {
+      throw new AppError("ALREADY_DECIDED", "runs:errors.askExpired");
     }
     const inserted = db
       .insert(approvalVote)

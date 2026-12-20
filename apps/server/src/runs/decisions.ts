@@ -9,7 +9,7 @@ import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { maySteer } from "../agents/personal-guard.ts";
 import { seatOf } from "../agents/seat.ts";
 import { answerForRole } from "../approvals/role-vote.ts";
-import { askerOf, type Counted, mayDecideForRole } from "../approvals/votes.ts";
+import type { Counted } from "../approvals/votes.ts";
 import { readCard } from "../chat/card.ts";
 import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -84,14 +84,8 @@ export function answerWaiting(
     .where(eq(message.id, input.messageId))
     .run();
   const all = pendingOf(db, waiting.id);
-  // A role's ask waits for those who decide it: the asker's words never
-  // refuse it (D-298); theirs refuse it, as a "no" would.
-  const { workspaceId } = jobOf(db, waiting.id);
-  const decides = (id: string) =>
-    mayDecideForRole(db, workspaceId, input.userId, askerOf(db, id));
-  const pending = all.filter(
-    (row) => row.askFrom !== "role" || decides(row.id),
-  );
+  // A role's ask is only decided by a vote (D-298): no message refuses it.
+  const pending = all.filter((row) => row.askFrom !== "role");
   for (const row of pending) {
     decideCall(db, {
       id: row.id,
@@ -208,12 +202,15 @@ export async function decide(
       ? await grantAlways(db, { userId: input.userId, job, row })
       : [row];
   for (const target of targets) {
-    const decided = decideCall(db, {
-      id: target.id,
-      allow,
-      userId: input.userId,
-      ...(reason !== undefined && { reason }),
-    });
+    // A role's ask was decided with the vote that closed it.
+    const decided =
+      forRole ||
+      decideCall(db, {
+        id: target.id,
+        allow,
+        userId: input.userId,
+        ...(reason !== undefined && { reason }),
+      });
     if (!decided && target.id === row.id) {
       throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }

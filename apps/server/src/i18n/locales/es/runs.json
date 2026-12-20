@@ -70,7 +70,8 @@
     "httpNodeBlocked": "La dirección {{url}} de un nodo HTTP apunta a un servidor local, privado o reservado: usa una dirección pública y vuelve a ejecutar el flujo de trabajo.",
     "talkRefused": "Tu rol no te permite hablar con este agente. Pide al propietario del workspace que cambie tu rol.",
     "roleDecidesOwner": "Esta solicitud espera el visto bueno de quienes gestionan el workspace: solo ellos pueden decidirla.",
-    "alreadyVoted": "Ya respondiste a esta solicitud."
+    "alreadyVoted": "Ya respondiste a esta solicitud.",
+    "askExpired": "Esta solicitud ha caducado: nadie respondió en 7 días, queda rechazada."
   },
   "model": {
     "skippedAnswer": "La persona omitió tu pregunta sin responder. Continúa sin su respuesta o hazlo de otra forma.",
@@ -315,7 +316,8 @@
     "refusedByRole": "Rechazado: el rol de la persona para quien trabajas no permite esta acción. No lo intentes de nuevo; díselo simplemente: un admin del workspace puede cambiar su rol.",
     "roleNeedsYes": "No hecho: para la persona que lo pide, esta acción necesita antes el visto bueno del propietario del workspace. No lo intentes de nuevo; dile que el propietario debe hacerlo o cambiar su rol.",
     "roleAskExpired": "nadie respondió en {{days}} días",
-    "roleNobodyDecides": "Rechazado: el rol de la persona pide un visto bueno, pero nadie más que ella gestiona el workspace para darlo. Explícaselo: el propietario del workspace debe hacerlo él mismo o cambiar su rol."
+    "roleNobodyDecides": "Rechazado: el rol de la persona pide un visto bueno, pero nadie más que ella gestiona el workspace para darlo. Explícaselo: el propietario del workspace debe hacerlo él mismo o cambiar su rol.",
+    "roleNoDeciderLeft": "ya nadie puede decidir esta solicitud"
   },
   "tools": {
     "askChoices": "Haz una pregunta con respuestas marcables, que se muestra bajo tu mensaje. La pregunta aparece en un recuadro aparte: no la repitas en tu texto.",

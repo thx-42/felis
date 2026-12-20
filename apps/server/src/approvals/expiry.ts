@@ -1,4 +1,4 @@
-import { and, eq, lt } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { recordChange } from "../activity/record.ts";
 import { toolCall } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -8,14 +8,11 @@ import type { ExecuteDeps } from "../runs/execute.ts";
 import { jobOf } from "../runs/job.ts";
 import { decideCall } from "../runs/tool-calls.ts";
 import { toolTouched } from "../runs/touched.ts";
-import { askerOf } from "./votes.ts";
-
-/** How long a role's ask waits for an answer before it is refused (D-298). */
-export const roleAskDays = 7;
-const dayMs = 86_400_000;
+import { askerOf, dayMs, noDeciderFor, roleAskDays } from "./votes.ts";
 
 /**
- * Refuses the role asks nobody answered in time, writes it in the log, and
+ * Refuses the role asks nobody answered in time, or nobody may decide any
+ * more, writes it in the log, and
  * lets their runs go on without them. Returns how many it refused.
  */
 export function expireRoleAsks(
@@ -24,24 +21,25 @@ export function expireRoleAsks(
   now = Date.now(),
 ): number {
   const { db } = deps;
-  const stale = db
+  const before = new Date(now - roleAskDays * dayMs);
+  const asks = db
     .select()
     .from(toolCall)
-    .where(
-      and(
-        eq(toolCall.status, "pending"),
-        eq(toolCall.askFrom, "role"),
-        lt(toolCall.startedAt, new Date(now - roleAskDays * dayMs)),
-      ),
-    )
+    .where(and(eq(toolCall.status, "pending"), eq(toolCall.askFrom, "role")))
     .all();
   const runs = new Set<string>();
-  for (const row of stale) {
+  let refusedCount = 0;
+  for (const row of asks) {
     const job = jobOf(db, row.runId);
+    const expired = row.startedAt < before;
+    // Nobody left to decide it (rights taken back): refused, not left a week.
+    const alone = !expired && noDeciderFor(db, job);
+    if (!expired && !alone) continue;
+    refusedCount += 1;
     const locale = workspaceLocale(db, job.workspaceId);
-    const reason = translate(locale, "runs:model.roleAskExpired", {
-      days: roleAskDays,
-    });
+    const reason = expired
+      ? translate(locale, "runs:model.roleAskExpired", { days: roleAskDays })
+      : translate(locale, "runs:model.roleNoDeciderLeft");
     const refused = { id: row.id, allow: false, userId: "", reason };
     if (!decideCall(db, refused)) continue;
     toolTouched(deps, job, row.id);
@@ -52,7 +50,7 @@ export function expireRoleAsks(
       kind: "approval",
       objectType: "toolCall",
       objectId: row.id,
-      summaryKey: "approvalExpired",
+      summaryKey: expired ? "approvalExpired" : "approvalRefused",
       summaryParams: { summary: row.summary },
       allowedBy: null,
       toolCallId: row.id,
@@ -63,5 +61,5 @@ export function expireRoleAsks(
   for (const runId of runs) {
     if (unfinishedOf(db, runId).length === 0) resume(runId);
   }
-  return stale.length;
+  return refusedCount;
 }
