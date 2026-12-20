@@ -541,11 +541,15 @@
       "addNotePlaceholder": "Ajouter une note…",
       "addNoteSubmit": "Ajouter",
       "empty": "Aucun fichier pour l’instant. Ajoute un PDF, une photo ou un document : l’agent le lit et le retrouve ensuite par son contenu.",
-      "failed": "Ce fichier n’a pas pu être lu.",
       "foundIn": "Trouvé dans {{where}} :",
+      "layout": {
+        "label": "Disposition",
+        "columns": "Colonnes",
+        "list": "Liste",
+        "grid": "Grille"
+      },
       "noResults": "Aucun fichier ne parle de « {{query}} ».",
       "notesHint": "L’agent relit ces notes à chaque fois qu’il retrouve ce fichier, et en ajoute quand il apprend quelque chose dessus.",
-      "pending": "Lecture en cours…",
       "places": {
         "name": "le nom",
         "data": "les données",
@@ -553,6 +557,14 @@
         "text": "le texte"
       },
       "preview": "Aperçu de {{name}}",
+      "problem": {
+        "unreadableType": "Ce type de fichier ne se lit pas encore. Ajoutez-le en PDF, image ou Word.",
+        "damaged": "Le fichier semble abîmé. Relancez la lecture ou ajoutez-en une autre copie.",
+        "missing": "Le fichier n’est plus sur le disque. Ajoutez-le de nouveau.",
+        "noText": "Aucun texte trouvé dans ce fichier.",
+        "noReader": "Aucun agent n’a pu le lire. Vérifiez qu’un modèle est configuré, puis relancez.",
+        "agentFailed": "L’agent n’a pas réussi à le lire (modèle indisponible ?). Relancez la lecture."
+      },
       "read": {
         "docx": "Texte du document",
         "ocr": "Lu par reconnaissance de texte",
@@ -562,8 +574,31 @@
         "plain": "Texte"
       },
       "relevant": "Ce que l’agent a relevé",
+      "retry": "Relire",
+      "retrying": "Relance…",
       "searchLabel": "Chercher dans les fichiers",
       "searchPlaceholder": "Chercher dans le contenu, les notes…",
+      "stage": {
+        "queued": "En attente",
+        "queuedAt": "En attente · n° {{position}}",
+        "text": "Lecture du texte…",
+        "analysis": "Analyse par l’agent…",
+        "done": "Lu",
+        "textOnly": "Texte lu, analyse manquante",
+        "failed": "Illisible"
+      },
+      "steps": {
+        "queued": "En attente",
+        "text": "Lecture du texte",
+        "analysis": "Analyse par l’agent"
+      },
+      "table": {
+        "name": "Nom",
+        "type": "Type",
+        "date": "Date",
+        "classifiedBy": "Classé par",
+        "stage": "État"
+      },
       "tabs": {
         "notes": "Notes · {{count}}",
         "summary": "Résumé",

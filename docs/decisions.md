@@ -4648,3 +4648,8 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Affichage** : la liste et la page d'un fichier interrogent le serveur tant qu'un document
   n'est pas fini (pas de canal temps réel dédié : la file est courte et lente, un rafraîchissement
   de quelques secondes suffit).
+- **Dispositions de l'onglet Fichiers** : Colonnes (la vue d'avant), Liste (tableau) et Grille
+  (vignettes), choix gardé dans le navigateur. Les vignettes montrent la vraie image pour une
+  photo ; un PDF ou un Word n'a qu'une tuile avec son extension : rendre la première page
+  demanderait un moteur de rendu de PDF (canvas) côté serveur ou navigateur, trop lourd pour ce
+  gain.

@@ -8,7 +8,7 @@ import { Button } from "../ui/button.tsx";
 import { DocumentPeople } from "./document-people.tsx";
 import { useAddDocumentNote } from "./document-queries.ts";
 import { documentDate, documentMeta } from "./file-format.ts";
-import { FileStatusNotice } from "./file-status.tsx";
+import { ReadingSteps } from "./file-progress.tsx";
 import { Highlight } from "./highlight.tsx";
 import type { LibraryScope } from "./queries.ts";
 
@@ -30,7 +30,7 @@ function ReadMethod({ doc }: { doc: DocumentDetail }) {
 
 function SummaryTab({ doc, query }: { doc: DocumentDetail; query: string }) {
   const { t } = useTranslation("rooms");
-  if (doc.status !== "read") return <FileStatusNotice status={doc.status} />;
+  if (doc.status !== "read") return null;
   return (
     <>
       {doc.summary ? (
@@ -137,7 +137,7 @@ function NotesTab({
 }
 
 function TextTab({ doc, query }: { doc: DocumentDetail; query: string }) {
-  if (doc.status !== "read") return <FileStatusNotice status={doc.status} />;
+  if (doc.status !== "read") return null;
   return (
     <div className="flex flex-col gap-2">
       <ReadMethod doc={doc} />
@@ -182,6 +182,9 @@ export function FileInfo({
         <h2 className="text-lg leading-tight font-semibold">{doc.name}</h2>
         <p className="t3 mt-1 text-xs">{documentMeta(doc, i18n.language)}</p>
       </div>
+      {doc.stage === "textOnly" || doc.stage === "failed" ? (
+        <ReadingSteps scope={scope} doc={doc} />
+      ) : null}
       <div
         role="tablist"
         aria-label={t("library.files.tabsLabel")}

@@ -541,11 +541,15 @@
       "addNotePlaceholder": "Notiz hinzufügen…",
       "addNoteSubmit": "Hinzufügen",
       "empty": "Noch keine Dateien. Füge ein PDF, ein Foto oder ein Dokument hinzu: Der Agent liest es und findet es später über seinen Inhalt wieder.",
-      "failed": "Diese Datei konnte nicht gelesen werden.",
       "foundIn": "Treffer – {{where}}:",
+      "layout": {
+        "label": "Ansicht",
+        "columns": "Spalten",
+        "list": "Liste",
+        "grid": "Raster"
+      },
       "noResults": "Keine Datei erwähnt „{{query}}“.",
       "notesHint": "Der Agent liest diese Notizen jedes Mal neu, wenn er diese Datei wiederfindet, und ergänzt sie, wenn er etwas darüber lernt.",
-      "pending": "Wird gelesen…",
       "places": {
         "name": "Name",
         "data": "Daten",
@@ -553,6 +557,14 @@
         "text": "Text"
       },
       "preview": "Vorschau von {{name}}",
+      "problem": {
+        "unreadableType": "Dieser Dateityp kann noch nicht gelesen werden. Füge ihn als PDF, Bild oder Word-Dokument hinzu.",
+        "damaged": "Die Datei scheint beschädigt zu sein. Starte das Lesen neu oder füge eine andere Kopie hinzu.",
+        "missing": "Die Datei ist nicht mehr auf der Festplatte. Füge sie erneut hinzu.",
+        "noText": "In dieser Datei wurde kein Text gefunden.",
+        "noReader": "Kein Agent konnte sie lesen. Prüfe, ob ein Modell konfiguriert ist, und starte dann neu.",
+        "agentFailed": "Der Agent konnte sie nicht lesen (Modell nicht verfügbar?). Starte das Lesen neu."
+      },
       "read": {
         "docx": "Text des Dokuments",
         "ocr": "Per Texterkennung gelesen",
@@ -562,8 +574,31 @@
         "plain": "Text"
       },
       "relevant": "Was der Agent erfasst hat",
+      "retry": "Erneut lesen",
+      "retrying": "Wird neu gelesen…",
       "searchLabel": "Dateien durchsuchen",
       "searchPlaceholder": "Inhalt, Notizen durchsuchen…",
+      "stage": {
+        "queued": "Wartet",
+        "queuedAt": "Wartet · Nr. {{position}}",
+        "text": "Text wird gelesen…",
+        "analysis": "Agent analysiert…",
+        "done": "Gelesen",
+        "textOnly": "Text gelesen, Analyse fehlt",
+        "failed": "Unlesbar"
+      },
+      "steps": {
+        "queued": "Wartet",
+        "text": "Text lesen",
+        "analysis": "Agent analysiert"
+      },
+      "table": {
+        "name": "Name",
+        "type": "Typ",
+        "date": "Datum",
+        "classifiedBy": "Eingeordnet von",
+        "stage": "Status"
+      },
       "tabs": {
         "notes": "Notizen · {{count}}",
         "summary": "Zusammenfassung",

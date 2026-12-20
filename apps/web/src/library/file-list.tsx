@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { documentMeta } from "./file-format.ts";
+import { StageChip } from "./file-progress.tsx";
 import { Highlight } from "./highlight.tsx";
 
 function FileRow({
@@ -40,12 +41,15 @@ function FileRow({
             </span>
           ) : null}
         </span>
+        <span className="pt-0.5">
+          <StageChip stage={doc.stage} position={doc.position} />
+        </span>
       </button>
     </li>
   );
 }
 
-function SearchField({
+export function SearchField({
   query,
   onQuery,
 }: {

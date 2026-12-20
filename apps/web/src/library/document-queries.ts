@@ -2,6 +2,7 @@ import {
   type AddDocumentNote,
   addDocumentNoteSchema,
   type DocumentDetail,
+  type DocumentStage,
   documentDetailSchema,
   documentListSchema,
   setDocumentPeopleSchema,
@@ -14,8 +15,14 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
-import { ApiError, api } from "../lib/api.ts";
+import { ApiError, api, apiVoid } from "../lib/api.ts";
 import { base, type LibraryScope, scopeKey } from "./queries.ts";
+
+const activeStages = new Set<DocumentStage>(["queued", "text", "analysis"]);
+
+function isReading(stage: DocumentStage): boolean {
+  return activeStages.has(stage);
+}
 
 const errorSchema = z.object({ code: z.string(), message: z.string() });
 const documentsKey = (scope: LibraryScope) =>
@@ -66,7 +73,7 @@ export function useDocuments(scope: LibraryScope, query: string) {
     queryKey: [...documentsKey(scope), "list", trimmed],
     queryFn: () => api(`${base(scope)}/documents${search}`, documentListSchema),
     refetchInterval: (state) =>
-      state.state.data?.documents.some((doc) => doc.status === "pending")
+      state.state.data?.documents.some((doc) => isReading(doc.stage))
         ? 3_000
         : false,
   });
@@ -83,7 +90,20 @@ export function useDocument(scope: LibraryScope, path: string | undefined) {
       ),
     enabled: path !== undefined && path !== "",
     refetchInterval: (state) =>
-      state.state.data?.status === "pending" ? 3_000 : false,
+      state.state.data && isReading(state.state.data.stage) ? 3_000 : false,
+  });
+}
+
+/** Asks the server to read a stopped file again, then refreshes its views. */
+export function useRetryDocument(scope: LibraryScope, path: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: () =>
+      apiVoid(
+        `${base(scope)}/documents/retry?path=${encodeURIComponent(path)}`,
+        { method: "POST" },
+      ),
+    onSettled: () => invalidateDocuments(queryClient, scope),
   });
 }
 

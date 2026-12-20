@@ -1,7 +1,7 @@
 import type { DocumentDetail } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { documentFileUrl } from "./document-queries.ts";
-import { FileStatusNotice } from "./file-status.tsx";
+import { ReadingSteps } from "./file-progress.tsx";
 import { Highlight } from "./highlight.tsx";
 import type { LibraryScope } from "./queries.ts";
 
@@ -34,7 +34,9 @@ export function FilePreview({
   if (doc.status !== "read") {
     return (
       <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 bg-panel p-7">
-        <FileStatusNotice status={doc.status} />
+        <div className="w-full max-w-[560px]">
+          <ReadingSteps scope={scope} doc={doc} />
+        </div>
       </div>
     );
   }

@@ -197,11 +197,14 @@ test("adding a note posts its body to the document notes route", async () => {
   });
 });
 
-test("a pending document says it is being read", async () => {
+test("a pending document says where it is in the reading", async () => {
   const pending: DocumentDetail = {
     ...summary,
     type: null,
     status: "pending",
+    stage: "queued",
+    problem: null,
+    position: 1,
     summary: null,
     data: [],
     notes: [],
@@ -217,6 +220,6 @@ test("a pending document says it is being read", async () => {
   });
   vi.stubGlobal("fetch", fetchMock);
   const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
-  await waitFor(() => root.textContent?.includes("Lecture en cours…") ?? false);
-  expect(root.textContent).toContain("Lecture en cours…");
+  await waitFor(() => root.textContent?.includes("En attente · n° 1") ?? false);
+  expect(root.textContent).toContain("En attente · n° 1");
 });

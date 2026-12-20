@@ -541,11 +541,15 @@
       "addNotePlaceholder": "Add a note…",
       "addNoteSubmit": "Add",
       "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
-      "failed": "This file could not be read.",
       "foundIn": "Found in {{where}}:",
+      "layout": {
+        "label": "Layout",
+        "columns": "Columns",
+        "list": "List",
+        "grid": "Grid"
+      },
       "noResults": "No file mentions “{{query}}”.",
       "notesHint": "The agent rereads these notes every time it finds this file, and adds to them when it learns something about it.",
-      "pending": "Reading…",
       "places": {
         "name": "the name",
         "data": "the data",
@@ -553,6 +557,14 @@
         "text": "the text"
       },
       "preview": "Preview of {{name}}",
+      "problem": {
+        "unreadableType": "This file type cannot be read yet. Add it as a PDF, image or Word document.",
+        "damaged": "The file seems damaged. Retry reading or add another copy.",
+        "missing": "The file is no longer on disk. Add it again.",
+        "noText": "No text found in this file.",
+        "noReader": "No agent could read it. Check that a model is configured, then retry.",
+        "agentFailed": "The agent could not read it (model unavailable?). Retry reading."
+      },
       "read": {
         "docx": "Document text",
         "ocr": "Read by text recognition",
@@ -562,8 +574,31 @@
         "plain": "Text"
       },
       "relevant": "What the agent noted",
+      "retry": "Retry",
+      "retrying": "Retrying…",
       "searchLabel": "Search files",
       "searchPlaceholder": "Search the content, the notes…",
+      "stage": {
+        "queued": "Waiting",
+        "queuedAt": "Waiting · no. {{position}}",
+        "text": "Reading the text…",
+        "analysis": "Agent analysis…",
+        "done": "Read",
+        "textOnly": "Text read, no analysis",
+        "failed": "Unreadable"
+      },
+      "steps": {
+        "queued": "Waiting",
+        "text": "Reading the text",
+        "analysis": "Agent analysis"
+      },
+      "table": {
+        "name": "Name",
+        "type": "Type",
+        "date": "Date",
+        "classifiedBy": "Classified by",
+        "stage": "Status"
+      },
       "tabs": {
         "notes": "Notes · {{count}}",
         "summary": "Summary",
