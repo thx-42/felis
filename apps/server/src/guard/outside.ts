@@ -24,6 +24,8 @@ export function readsOutside(name: string): boolean {
       "search_library",
       "read_artifact",
       "list_artifacts",
+      "list_recent_sessions",
+      "read_thread",
       "read_workflow",
       "list_workflows",
       "use_skill",

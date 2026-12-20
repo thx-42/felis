@@ -98,6 +98,7 @@ export type ApiDeps = {
   runs: RunService;
   mcp?: McpAccess | undefined;
   computers?: Computers | undefined;
+  reviewing?: (() => ReadonlySet<string>) | undefined;
   /** The links of the machines, for a project's power and the Mac bridge. */
   links?:
     | (Pick<MachineLinks, "of"> & Partial<Pick<MachineLinks, "machineOfToken">>)
@@ -181,6 +182,14 @@ function mountOptional(
   return routes;
 }
 
+const presenceOf = (deps: ApiDeps) =>
+  presenceRoutes(
+    deps.db,
+    createPresence(deps.db),
+    deps.computers,
+    deps.reviewing,
+  );
+
 function usagePricing(
   deps: Pick<ApiDeps, "pricing" | "dataDir"> & { logger?: Logger | undefined },
 ): Pricing {
@@ -205,7 +214,7 @@ export function apiRoutes(
     .route("/", workspaceCardRoutes({ db }))
     .route("/", profileRoutes(db, dataDir))
     .route("/", pushRoutes(db, deps.vapid))
-    .route("/", presenceRoutes(db, createPresence(db), deps.computers))
+    .route("/", presenceOf(deps))
     .route("/", agentRoutes(db, dataDir, runs))
     .route("/", agentBannerRoutes(db, dataDir))
     .route("/", skillRoutes(db, dataDir))

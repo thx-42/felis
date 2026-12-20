@@ -8,6 +8,7 @@ import {
   handleSchema,
 } from "./agent.ts";
 import { agentAppearanceSchema } from "./appearance.ts";
+import { idleReviewModeSchema } from "./idle-review.ts";
 import { lineSchema } from "./text.ts";
 import { workspaceSchema } from "./workspace.ts";
 
@@ -35,6 +36,7 @@ export const updateAgentSchema = z.strictObject({
   model: z.string().min(1),
   effort: effortSchema.optional(),
   effortMax: fixedEffortSchema.optional(),
+  idleReview: idleReviewModeSchema.optional(),
   body: z.string().max(20000),
 });
 

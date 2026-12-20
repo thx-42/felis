@@ -4,6 +4,7 @@ import { isOwnPrivateThread } from "../agents/seat.ts";
 import { gatewayOfThread } from "../gateway/thread-context.ts";
 import { goalOfThread } from "../goals/goal-rows.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
+import { isReviewThread } from "../proactive/session-resume.ts";
 import { managingTools } from "../roles/agent-powers.ts";
 import type { ExecuteDeps, Job } from "./execute.ts";
 import type { McpRunTool } from "./mcp-catalog.ts";
@@ -28,6 +29,7 @@ export function toolsOfRun(
     mac: deps.mac?.available(),
     goal: goalOfThread(db, job.threadId) !== undefined,
     gateway: gatewayOfThread(db, job.threadId) !== undefined,
+    inReview: isReviewThread(db, job.threadId),
     // A stranger's run of a personal agent has none of its powers (D-112).
     manages: actsForOwner(db, job)
       ? managingTools(db, job.workspaceId, job.agentMemberId)

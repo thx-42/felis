@@ -8,6 +8,7 @@ import {
 } from "./agent.ts";
 import { agentAppearanceSchema, appearanceChangeSchema } from "./appearance.ts";
 import { goalCardSchema } from "./goal.ts";
+import { idleReviewCardSchema } from "./idle-review.ts";
 import { mcpServerConfigSchema, mcpServerNameSchema } from "./mcp.ts";
 import { placeCardSchema } from "./place.ts";
 import {
@@ -262,6 +263,7 @@ export const cardSchema = z.discriminatedUnion("kind", [
   htmlCardSchema,
   handoverCardSchema,
   goalCardSchema,
+  idleReviewCardSchema,
   placeCardSchema,
   workspaceCardSchema,
 ]);

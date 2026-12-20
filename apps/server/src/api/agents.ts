@@ -30,6 +30,7 @@ import { toAvatarUrl } from "../profile/avatar.ts";
 import { requireRight } from "../roles/role-guard.ts";
 import type { RunService } from "../runs/service.ts";
 import { workingIn } from "../runs/working.ts";
+import { idleReviewRoutes } from "./idle-review.ts";
 import { personalAgentRoutes } from "./personal-agents.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { memberRows, sinceOf } from "./sidebar-members.ts";
@@ -224,6 +225,7 @@ export async function agentDetail(
 export function agentRoutes(db: Database, dataDir: string, runs: RunService) {
   return new Hono<SessionEnv>()
     .route("/", personalAgentRoutes(db))
+    .route("/", idleReviewRoutes(db, runs))
     .get("/agents", async (context) =>
       context.json({
         agents: await listAgents(db, context.var.userId),

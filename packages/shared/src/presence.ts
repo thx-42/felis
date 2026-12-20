@@ -20,6 +20,7 @@ export const memberStatusSchema = z.enum([
   "working",
   "computing",
   "waiting",
+  "reviewing",
 ]);
 
 /** An open page saying it is there, and whether its human touched it. */

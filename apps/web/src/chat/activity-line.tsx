@@ -68,6 +68,13 @@ function phrase(agent: ActiveAgent): string {
       return i18n.t("chat:activity.askChoices");
     case "propose_profile":
       return i18n.t("chat:activity.proposeProfile");
+    case "propose_idle_review":
+      return i18n.t("chat:activity.proposeIdleReview");
+    case "list_recent_sessions":
+    case "read_thread":
+      return i18n.t("chat:activity.reviewingSessions");
+    case "resume_thread":
+      return i18n.t("chat:activity.resumingThread");
     default:
       return i18n.t("chat:activity.otherTool", { tool: humanize(doing) });
   }

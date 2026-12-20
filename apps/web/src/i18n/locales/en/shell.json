@@ -81,7 +81,8 @@
       "idle": "Idle",
       "dnd": "Do not disturb (silences notifications)",
       "invisible": "Invisible"
-    }
+    },
+    "reviewing": "Reviewing"
   },
   "side": {
     "label": "Side panel",

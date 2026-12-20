@@ -30,6 +30,10 @@ import { proposeMcpInputs } from "../mcp/proposal.ts";
 import { memoryToolNames, memoryToolSpecs } from "../memory/memory-tools.ts";
 import { eventToolSpecs } from "../proactive/event-tools.ts";
 import { moveOutputInputFor } from "../proactive/move-output-tool.ts";
+import {
+  sessionToolNames,
+  sessionToolSpecs,
+} from "../proactive/session-tools.ts";
 import { wakeupInputFor } from "../proactive/wakeup-tool.ts";
 import {
   draftWorkflowInputFor,
@@ -47,6 +51,7 @@ import {
   buildAskInput,
   buildAskUserInput,
   buildProposeAgentInput,
+  buildProposeIdleReviewInput,
   buildProposeInput,
   buildProposeWorkspaceInput,
   buildShowHtmlInput,
@@ -147,6 +152,12 @@ const birthAskByLocale = perLocale((locale: Locale) => ({
     inputSchema: buildAskInput(locale, true),
   },
 }));
+const proposeIdleReviewByLocale = perLocale((locale: Locale) => ({
+  propose_idle_review: {
+    description: translate(locale, "runs:tools.proposeIdleReview"),
+    inputSchema: buildProposeIdleReviewInput(locale),
+  },
+}));
 
 export type ToolsOf = {
   header: AgentHeader;
@@ -162,6 +173,7 @@ export type ToolsOf = {
   spawner?: boolean | undefined;
   mac?: boolean | undefined; // a linked Mac can share its screen (D-198)
   goal?: boolean | undefined; // the run is a turn of a goal (D-232)
+  inReview?: boolean | undefined; // hidden heartbeat / idle-review thread
   manages?: { agents: boolean; roles: boolean } | undefined; // its roles (D-244)
   /** The thread is a Gateway chat: no cards, handover, Mac or vault tools. */
   gateway?: boolean | undefined;
@@ -180,6 +192,7 @@ export function toolsFor({
   spawner,
   mac,
   goal,
+  inReview,
   manages,
   gateway,
   privateDm,
@@ -189,6 +202,7 @@ export function toolsFor({
   const gatewayRun = gateway === true;
   const all: Record<string, ToolSpec> = {
     ...withoutGatewayTools(toolsByLocale[locale], gatewayRun),
+    ...(inReview || gatewayRun ? {} : proposeIdleReviewByLocale[locale]),
     ...(header.nascent ? birthAskByLocale[locale] : {}),
     ...(withComputer ? allComputerSpecs(locale) : {}),
     ...(gatewayRun
@@ -220,6 +234,7 @@ export function toolsFor({
     ...(privateDm ? {} : libraryToolSpecs(locale)),
     ...boardToolSpecs(locale),
     ...roomToolSpecs(locale),
+    ...(inReview ? sessionToolSpecs[locale] : {}),
     ...artifactToolSpecs(locale),
     ...goalToolSpecs(locale, goal === true),
     ...selfToolSpecs(locale),
@@ -253,6 +268,7 @@ export function runsInLoop(name: string): boolean {
     ...libraryToolNames,
     ...boardToolNames,
     ...roomToolNames,
+    ...sessionToolNames,
     ...artifactToolNames,
     ...goalToolNames,
     ...goalTeamToolNames,

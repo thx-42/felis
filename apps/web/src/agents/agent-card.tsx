@@ -28,6 +28,7 @@ const dotClasses: Record<MemberStatus, string> = {
   working: "dot busy",
   computing: "dot busy",
   waiting: "dot warn",
+  reviewing: "dot busy",
 };
 
 export type CardProps = {

@@ -15,6 +15,7 @@ export function presenceRoutes(
   db: Database,
   presence: Presence,
   computers: Computers | undefined,
+  reviewing?: (() => ReadonlySet<string>) | undefined,
 ) {
   const mine = (userId: string): MyPresence => ({
     choice: choiceOf(db, userId),
@@ -34,7 +35,7 @@ export function presenceRoutes(
     .get("/me/agent-statuses", async (context) =>
       context.json({
         statuses: await agentStatuses(
-          { db, presence, computers },
+          { db, presence, computers, reviewing },
           context.var.userId,
         ),
       }),
@@ -44,7 +45,7 @@ export function presenceRoutes(
       requireMember(db, context.var.userId, workspaceId);
       return context.json({
         statuses: await workspaceStatuses(
-          { db, presence, computers },
+          { db, presence, computers, reviewing },
           workspaceId,
         ),
       });

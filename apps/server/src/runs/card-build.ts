@@ -14,6 +14,7 @@ import { proposedProject } from "../projects/project-proposal.ts";
 import {
   buildAskInput,
   buildProposeAgentInput,
+  buildProposeIdleReviewInput,
   buildProposeInput,
   buildProposeWorkspaceInput,
   buildShowHtmlInput,
@@ -25,6 +26,7 @@ import { shownUi } from "./show-ui.ts";
 const cardToolNames = [
   "ask_choices",
   "propose_profile",
+  "propose_idle_review",
   "propose_agent",
   "propose_mcp_server",
   "show_ui",
@@ -39,6 +41,7 @@ type CardToolName = (typeof cardToolNames)[number];
 const actions: Record<CardToolName, AgentAction> = {
   ask_choices: "choices.ask",
   propose_profile: "profile.propose",
+  propose_idle_review: "idle_review.propose",
   propose_agent: "agent.propose",
   propose_mcp_server: "mcp.propose",
   show_ui: "ui.show",
@@ -56,6 +59,7 @@ export function isCardTool(name: string): boolean {
 
 const askInput = buildAskInput(defaultLocale);
 const proposeInput = buildProposeInput(defaultLocale);
+const proposeIdleReviewInput = buildProposeIdleReviewInput(defaultLocale);
 const proposeAgentInput = buildProposeAgentInput(defaultLocale);
 const showHtmlInput = buildShowHtmlInput(defaultLocale);
 const showPlaceInput = buildShowPlaceInput(defaultLocale);
@@ -102,6 +106,16 @@ export function plainCard(
   if (name === "propose_workspace") {
     const parsed = proposeWorkspaceInput.safeParse(input);
     return parsed.success ? { kind: "workspace", ...parsed.data } : undefined;
+  }
+  if (name === "propose_idle_review") {
+    const parsed = proposeIdleReviewInput.safeParse(input);
+    return parsed.success
+      ? cardSchema.parse({
+          kind: "idle_review",
+          ...parsed.data,
+          applied: false,
+        })
+      : undefined;
   }
   if (name === "ask_choices") {
     const parsed = askInput.safeParse(input);
