@@ -9,7 +9,7 @@ import type { AgentAction } from "./actions.ts";
  */
 export type Requester = { memberId: string; forThem: ForThem | "owner" };
 
-type Line = Exclude<keyof ForThem, "talk" | "docScope">;
+type Line = Exclude<keyof ForThem, "talk" | "docScope" | "decide">;
 
 /** The role line each action falls under; an action not here is not limited. */
 const lineOf: Partial<Record<AgentAction, Line>> = {

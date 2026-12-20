@@ -67,9 +67,9 @@ async function signedInBrowsers(
   const owner = setup.registerPassword(context, await fixtureHash);
   return {
     browser: await login(owner.userId),
-    async signInSecondAccount() {
+    async signInSecondAccount(handle = "lea", displayName = "Léa") {
       const userId = newId();
-      createRegistrant(db, { userId, handle: "lea", displayName: "Léa" });
+      createRegistrant(db, { userId, handle, displayName });
       return login(userId);
     },
   };

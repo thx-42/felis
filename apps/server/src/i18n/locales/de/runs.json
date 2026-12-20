@@ -69,7 +69,9 @@
     "patchRemove": "Die Dateien sind geschrieben, aber das Löschen ist fehlgeschlagen: {{output}}",
     "httpNodeBlocked": "Die Adresse {{url}} eines HTTP-Knotens zeigt auf einen lokalen, privaten oder reservierten Server: Verwende eine öffentliche Adresse und führe den Workflow dann erneut aus.",
     "talkRefused": "Deine Rolle erlaubt dir nicht, mit diesem Agenten zu sprechen. Bitte den Eigentümer des Workspace, deine Rolle zu ändern.",
-    "roleDecidesOwner": "Diese Anfrage wartet auf die Zustimmung des Workspace-Eigentümers: Nur er kann sie entscheiden."
+    "roleDecidesOwner": "Diese Anfrage wartet auf die Zustimmung derer, die den Workspace verwalten: Nur sie können sie entscheiden.",
+    "alreadyVoted": "Du hast diese Anfrage bereits beantwortet.",
+    "askExpired": "Diese Anfrage ist abgelaufen: Niemand hat innerhalb von 7 Tagen geantwortet, sie ist abgelehnt."
   },
   "model": {
     "skippedAnswer": "Der Mensch hat deine Frage übersprungen, ohne zu antworten. Mach ohne die Antwort weiter oder mach es auf andere Weise.",
@@ -312,7 +314,10 @@
       "offerOpen": "„{{open}}“ ist noch offen. Ich könnte mich selbst darum kümmern und mich melden, wenn es erledigt ist, ohne dass du mich erinnern musst: stell meine Inaktivitätsprüfung einfach auf Aktiv."
     },
     "refusedByRole": "Abgelehnt: Die Rolle der Person, für die du arbeitest, erlaubt diese Aktion nicht. Versuche es nicht erneut; sag es ihr einfach: Ein Admin des Workspace kann ihre Rolle ändern.",
-    "roleNeedsYes": "Nicht erledigt: Für die anfragende Person braucht diese Aktion zuerst die Zustimmung des Workspace-Eigentümers. Versuche es nicht erneut; sag ihr, dass der Eigentümer es tun oder ihre Rolle ändern muss."
+    "roleNeedsYes": "Nicht erledigt: Für die anfragende Person braucht diese Aktion zuerst die Zustimmung des Workspace-Eigentümers. Versuche es nicht erneut; sag ihr, dass der Eigentümer es tun oder ihre Rolle ändern muss.",
+    "roleAskExpired": "niemand hat innerhalb von {{days}} Tagen geantwortet",
+    "roleNobodyDecides": "Abgelehnt: Die Rolle der Person verlangt eine Zustimmung, aber außer ihr verwaltet niemand den Workspace, um sie zu geben. Erkläre es ihr: Der Eigentümer des Workspace muss es selbst tun oder ihre Rolle ändern.",
+    "roleNoDeciderLeft": "niemand kann diese Anfrage mehr entscheiden"
   },
   "tools": {
     "askChoices": "Stelle eine Frage mit auswählbaren Antworten, die unter deiner Nachricht angezeigt werden. Die Frage erscheint in einem eigenen Kasten: wiederhole sie nicht in deinem Text.",
@@ -617,7 +622,10 @@
     "waiting": "@{{handle}} wartet auf deine Genehmigung",
     "guardBlocked": "Der Guard hat einen von @{{handle}} angefragten Login blockiert",
     "allow": "Erlauben",
-    "deny": "Ablehnen"
+    "deny": "Ablehnen",
+    "roleAsks": "{{name}} wartet auf deine Zustimmung",
+    "approvalAllowed": "Entschieden von {{name}}: erlaubt",
+    "approvalRefused": "Entschieden von {{name}}: abgelehnt"
   },
   "memory": {
     "guide": "Dein Gedächtnis. Nutze `remember` für Dinge, die später helfen: permanent (bestätigte dauerhafte Vorliebe oder Tatsache), mentioned (beiläufig erwähnt), inferred (abgeleitet, mit confidence), temporary (zeitlich begrenzt, mit expiresInDays). Notiere Fakten wie gesagt, ohne zu verallgemeinern: „ich bin in X“ heißt nicht „wohnt in X“ (nutze temporary für 1 Tag, niemals permanent). Korrigiere mit `update_memory` statt Duplikate anzulegen; lösche mit `forget_memory`, wenn etwas falsch ist oder gewünscht wird. Speichere niemals Passwörter oder Geheimnisse. Ausführliches Wissen gehört in die Bibliothek (`search_library`, `write_note`, verknüpft mit [[Titel]]), nicht hierher. Behaupte nie, etwas gespeichert zu haben, ohne `remember` im selben Zug aufzurufen. Schreibe einen kurzen Satz ohne Namen oder @handle. Speichere nur, was künftige Antworten ändert, nie was sich aus dem Thread oder vorhandenen Erinnerungen ergibt. Packe niemals die Aufgabe eines anderen Agenten oder einmalige Details in dein eigenes Gedächtnis.",

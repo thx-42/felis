@@ -157,7 +157,10 @@
     "alwaysTool": "Dieses Tool immer erlauben",
     "serverAsks": "Der Dienst bittet dich außerdem zu bestätigen:",
     "parameters": "Parameter anzeigen",
-    "guardDoubts": "Der Wächter hat Zweifel:"
+    "guardDoubts": "Der Wächter hat Zweifel:",
+    "roleAsked": "Ich habe die Zustimmung der Personen angefordert, die den Workspace verwalten.",
+    "roleYes": "{{yes}} von {{total}} haben zugestimmt",
+    "roleNoted": "Deine Antwort ist notiert."
   },
   "conversation": {
     "readOnly": "Du kannst diesen Raum lesen, aber nicht darin schreiben.",

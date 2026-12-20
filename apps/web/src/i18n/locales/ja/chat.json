@@ -157,7 +157,10 @@
     "alwaysTool": "このツールを常に許可",
     "serverAsks": "サービスからも次の確認を求められています:",
     "parameters": "パラメーターを表示",
-    "guardDoubts": "ガードが疑っています："
+    "guardDoubts": "ガードが疑っています：",
+    "roleAsked": "ワークスペースを管理している人たちに承認を求めました。",
+    "roleYes": "{{total}}人中{{yes}}人が同意しました",
+    "roleNoted": "回答を記録しました。"
   },
   "conversation": {
     "readOnly": "このルームは読めますが、書き込めません。",

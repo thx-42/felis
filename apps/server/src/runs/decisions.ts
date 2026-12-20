@@ -8,6 +8,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { readAgentFile, writeAgentFile } from "../agents/agent-store.ts";
 import { maySteer } from "../agents/personal-guard.ts";
 import { seatOf } from "../agents/seat.ts";
+import { answerForRole } from "../approvals/role-vote.ts";
+import type { Counted } from "../approvals/votes.ts";
 import { readCard } from "../chat/card.ts";
 import { threadWriter } from "../chat/threads.ts";
 import type { Database } from "../db/database.ts";
@@ -17,7 +19,7 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { confirmationAnswer } from "../mcp/confirmation.ts";
 import { forRequester } from "../permissions/requester.ts";
-import { ownsWorkspace, requesterOf } from "../roles/requester-of.ts";
+import { requesterOf } from "../roles/requester-of.ts";
 import { assertMayChangeAgent, assertUnlocked } from "../roles/role-guard.ts";
 import { execute } from "./actions.ts";
 import type { ExecuteDeps } from "./execute.ts";
@@ -52,7 +54,7 @@ const pendingOf = (db: Database, runId: string) =>
  * resumes after them all. A call running on its own (a delegation waiting on
  * its sub-agent) does not hold it.
  */
-const unfinishedOf = (db: Database, runId: string) =>
+export const unfinishedOf = (db: Database, runId: string) =>
   runCalls(db, runId).filter(
     (row) =>
       row.status === "pending" ||
@@ -82,13 +84,8 @@ export function answerWaiting(
     .where(eq(message.id, input.messageId))
     .run();
   const all = pendingOf(db, waiting.id);
-  // A role's ask waits for the owner: nobody else's words refuse it (D-297).
-  const owner = ownsWorkspace(
-    db,
-    jobOf(db, waiting.id).workspaceId,
-    input.userId,
-  );
-  const pending = all.filter((row) => owner || row.askFrom !== "role");
+  // A role's ask is only decided by a vote (D-298): no message refuses it.
+  const pending = all.filter((row) => row.askFrom !== "role");
   for (const row of pending) {
     decideCall(db, {
       id: row.id,
@@ -178,24 +175,26 @@ export async function decide(
   deps: ExecuteDeps,
   input: { userId: string; toolCallId: string; decision: ToolDecision },
   resume: Resume,
-): Promise<void> {
+): Promise<Counted | undefined> {
   const { db } = deps;
   const row = callOf(db, input.toolCallId);
   if (!row) throw new AppError("NOT_FOUND", "runs:errors.actionNotFound");
   const job = jobOf(db, row.runId);
-  threadWriter(db, input.userId, job.threadId);
-  assertMaySteer(db, row.runId, input.userId);
   if (row.status !== "pending") {
     throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
   }
-  // A role's yes: the workspace's owner gives it, once, never the asker (D-297).
-  const forRole = row.askFrom === "role";
-  if (forRole && !ownsWorkspace(db, job.workspaceId, input.userId)) {
-    throw new AppError("FORBIDDEN", "runs:errors.roleDecidesOwner");
-  }
   const { reason } = input.decision;
   const asked = input.decision.decision;
-  const decision = forRole && asked === "always" ? "allow" : asked;
+  // A role's ask: those who may decide vote, wherever the thread is (D-298).
+  const forRole = row.askFrom === "role";
+  const roleSaid = forRole && answerForRole(deps, { ...input, row, job });
+  if (typeof roleSaid === "object") return roleSaid;
+  if (!forRole) {
+    threadWriter(db, input.userId, job.threadId);
+    assertMaySteer(db, row.runId, input.userId);
+  }
+  // "Always" never answers a role's ask: it would change the agent.
+  const decision = roleSaid || asked;
   const allow = decision !== "deny";
   const requester = requesterOf(db, job);
   const targets =
@@ -203,12 +202,15 @@ export async function decide(
       ? await grantAlways(db, { userId: input.userId, job, row })
       : [row];
   for (const target of targets) {
-    const decided = decideCall(db, {
-      id: target.id,
-      allow,
-      userId: input.userId,
-      ...(reason !== undefined && { reason }),
-    });
+    // A role's ask was decided with the vote that closed it.
+    const decided =
+      forRole ||
+      decideCall(db, {
+        id: target.id,
+        allow,
+        userId: input.userId,
+        ...(reason !== undefined && { reason }),
+      });
     if (!decided && target.id === row.id) {
       throw new AppError("ALREADY_DECIDED", "runs:errors.alreadyDecided");
     }
@@ -229,6 +231,7 @@ export async function decide(
   // Another approval of this turn may still be running its tool: the last
   // one to end resumes the run, once.
   if (unfinishedOf(db, row.runId).length === 0) resume(row.runId);
+  return undefined;
 }
 
 /** The question that ends a thread, and the run waiting on it, if any. */

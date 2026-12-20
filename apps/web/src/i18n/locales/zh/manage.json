@@ -132,7 +132,12 @@
     "computer": "使用智能体的电脑",
     "pay": "付款或购买",
     "vault": "使用保险库中的密码",
-    "manage": "管理人员、角色和智能体"
+    "manage": "管理人员、角色和智能体",
+    "decide": {
+      "label": "需要征得同意时：",
+      "first": "第一个回答的人决定",
+      "all": "所有人都必须同意（一人拒绝即可）"
+    }
   },
   "team": {
     "title": "团队",
@@ -275,7 +280,8 @@
       "calendar": "日历",
       "library": "资料库",
       "memory": "记忆",
-      "denied": "已拒绝"
+      "denied": "已拒绝",
+      "approval": "审批"
     },
     "kindLabel": "类型",
     "all": "全部",
@@ -320,7 +326,12 @@
       "noteDeleted": "删除了笔记 {{path}}",
       "memorySaved": "记住了「{{text}}」",
       "memoryUpdated": "更新了「{{text}}」",
-      "memoryForgotten": "忘记了「{{text}}」"
+      "memoryForgotten": "忘记了「{{text}}」",
+      "approvalYes": "收到“同意”：{{summary}}",
+      "approvalNo": "收到“拒绝”：{{summary}}",
+      "approvalAllowed": "已获批准：{{summary}}",
+      "approvalRefused": "被拒绝：{{summary}}",
+      "approvalExpired": "未及时获得答复：{{summary}}"
     }
   }
 }

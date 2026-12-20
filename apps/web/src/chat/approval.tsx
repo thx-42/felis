@@ -19,15 +19,127 @@ function toolLabel(call: ToolCall) {
     : view.name;
 }
 
+type Role = NonNullable<ToolCall["role"]>;
+type Decide = (decision: ToolDecision["decision"]) => Promise<void>;
+
+function RoleWaiting({ role }: { role: Role }) {
+  const { t } = useTranslation("chat");
+  return (
+    <div className="grid gap-1 border-t border-line pt-3 text-sm text-ink-2">
+      <p>{t("approval.roleAsked")}</p>
+      {role.mode === "all" ? (
+        <p>
+          {t("approval.roleYes", {
+            yes: role.yes,
+            total: role.deciders.length,
+          })}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function DecisionButtons({
+  call,
+  busy,
+  decide,
+  always,
+}: {
+  call: ToolCall;
+  busy: boolean;
+  decide: Decide;
+  always: boolean;
+}) {
+  const { t } = useTranslation("chat");
+  const deny = (
+    <Button
+      className="max-md:flex-1"
+      variant={call.guard === undefined ? "secondary" : "primary"}
+      disabled={busy}
+      onClick={() => void decide("deny")}
+    >
+      {t("approval.deny")}
+    </Button>
+  );
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+      {call.guard !== undefined && deny}
+      <Button
+        className="max-md:flex-1"
+        variant={call.guard === undefined ? "accent" : "secondary"}
+        disabled={busy}
+        onClick={() => void decide("allow")}
+      >
+        {t(call.guard === undefined ? "approval.allow" : "approval.anyway")}
+      </Button>
+      {call.guard === undefined && deny}
+
+      {/* A doubt of the guard is judged each time: "always" is not offered. */}
+      {always && call.guard === undefined ? (
+        <Button
+          className="md:ml-auto max-md:w-full text-ink-2 hover:text-ink"
+          variant="ghost"
+          size="sm"
+          disabled={busy}
+          onClick={() => void decide("always")}
+        >
+          {t(
+            isMcpToolName(call.toolName)
+              ? "approval.alwaysTool"
+              : "approval.always",
+          )}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+function ApprovalActions({
+  call,
+  selfMemberId,
+  busy,
+  decide,
+}: {
+  call: ToolCall;
+  selfMemberId: string;
+  busy: boolean;
+  decide: Decide;
+}) {
+  const { t } = useTranslation("chat");
+  const role = call.role;
+  if (role !== undefined) {
+    if (!role.deciders.includes(selfMemberId)) {
+      return <RoleWaiting role={role} />;
+    }
+    if (role.voted.includes(selfMemberId)) {
+      return (
+        <p className="border-t border-line pt-3 text-sm text-ok">
+          {t("approval.roleNoted")}
+        </p>
+      );
+    }
+  }
+  return (
+    <DecisionButtons
+      call={call}
+      busy={busy}
+      decide={decide}
+      always={role === undefined}
+    />
+  );
+}
+
 /** A call waiting for a human, docked on the input that can say why not. */
 export function Approval({
   call,
   agentName,
+  selfMemberId,
   onDecide,
 }: {
   call: ToolCall;
   agentName: string;
-  onDecide: (decision: ToolDecision["decision"]) => Promise<void>;
+  selfMemberId: string;
+  onDecide: Decide;
 }) {
   const { t } = useTranslation("chat");
   const [busy, setBusy] = useState(false);
@@ -39,16 +151,6 @@ export function Approval({
       setBusy(false);
     }
   }
-  const deny = (
-    <Button
-      className="max-md:flex-1"
-      variant={call.guard === undefined ? "secondary" : "primary"}
-      disabled={busy}
-      onClick={() => void decide("deny")}
-    >
-      {t("approval.deny")}
-    </Button>
-  );
   return (
     <section
       aria-label={t("approval.label")}
@@ -96,35 +198,12 @@ export function Approval({
           </p>
         </div>
       )}
-      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
-        {call.guard !== undefined && deny}
-        <Button
-          className="max-md:flex-1"
-          variant={call.guard === undefined ? "accent" : "secondary"}
-          disabled={busy}
-          onClick={() => void decide("allow")}
-        >
-          {t(call.guard === undefined ? "approval.allow" : "approval.anyway")}
-        </Button>
-        {call.guard === undefined && deny}
-
-        {/* A doubt of the guard is judged each time: "always" is not offered. */}
-        {call.guard === undefined ? (
-          <Button
-            className="md:ml-auto max-md:w-full text-ink-2 hover:text-ink"
-            variant="ghost"
-            size="sm"
-            disabled={busy}
-            onClick={() => void decide("always")}
-          >
-            {t(
-              isMcpToolName(call.toolName)
-                ? "approval.alwaysTool"
-                : "approval.always",
-            )}
-          </Button>
-        ) : null}
-      </div>
+      <ApprovalActions
+        call={call}
+        selfMemberId={selfMemberId}
+        busy={busy}
+        decide={decide}
+      />
     </section>
   );
 }

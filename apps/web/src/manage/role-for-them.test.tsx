@@ -91,9 +91,27 @@ test("choosing no on searching the web sends the change", () => {
   expect(onChange).toHaveBeenCalledWith({ forThem: { web: "n" } });
 });
 
+test("choosing everyone must agree sends decide all", () => {
+  const onChange = vi.fn();
+  const root = show(onChange);
+  const select = root.querySelector<HTMLSelectElement>("select");
+  expect(select).not.toBeNull();
+  if (select === null) return;
+  expect([...select.options].map((option) => option.textContent)).toEqual([
+    "la première personne qui répond décide",
+    "tout le monde doit être d’accord (un seul refus suffit)",
+  ]);
+  act(() => {
+    select.value = "all";
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  expect(onChange).toHaveBeenCalledWith({ forThem: { decide: "all" } });
+});
+
 test("disabled disables every choice", () => {
   const root = show(vi.fn(), true);
   const buttons = [...root.querySelectorAll<HTMLButtonElement>("button")];
   expect(buttons.length).toBeGreaterThan(0);
   expect(buttons.every((button) => button.disabled)).toBe(true);
+  expect(root.querySelector<HTMLSelectElement>("select")?.disabled).toBe(true);
 });

@@ -131,6 +131,7 @@ export function GoalAsk({
         <Approval
           call={pending}
           agentName={name}
+          selfMemberId={state.selfMemberId}
           onDecide={async (decision) =>
             run(() => thread.decide(pending.id, decision))
           }

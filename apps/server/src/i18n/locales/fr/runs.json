@@ -69,7 +69,9 @@
     "patchRemove": "Les fichiers sont écrits, mais la suppression a échoué : {{output}}",
     "httpNodeBlocked": "L’adresse {{url}} d’un nœud HTTP mène à un serveur local, privé ou réservé : choisis une adresse publique, puis relance le workflow.",
     "talkRefused": "Ton rôle ne te permet pas de parler à cet agent. Demande au propriétaire du workspace de changer ton rôle.",
-    "roleDecidesOwner": "Cette demande attend l’accord du propriétaire du workspace : seul lui peut la trancher."
+    "roleDecidesOwner": "Cette demande attend l’accord de ceux qui gèrent le workspace : seuls eux peuvent la trancher.",
+    "alreadyVoted": "Tu as déjà donné ta réponse à cette demande.",
+    "askExpired": "Cette demande a expiré : personne n’y a répondu en 7 jours, elle est refusée."
   },
   "model": {
     "skippedAnswer": "L’humain a passé ta question sans répondre. Continue sans sa réponse, ou fais autrement.",
@@ -312,7 +314,10 @@
       "offerOpen": "Il reste « {{open}} ». Je pourrais m’en occuper seul et revenir vers toi quand c’est fait, sans que tu aies à me relancer : il suffit de passer ma revue d’inactivité en mode actif."
     },
     "refusedByRole": "Refusé : le rôle de la personne pour qui tu travailles ne permet pas cette action. Ne réessaie pas ; dis-le-lui simplement : un admin du workspace peut changer son rôle.",
-    "roleNeedsYes": "Pas fait : pour la personne qui demande, cette action demande d’abord l’accord du propriétaire du workspace. Ne réessaie pas ; dis-lui que le propriétaire doit le faire ou changer son rôle."
+    "roleNeedsYes": "Pas fait : pour la personne qui demande, cette action demande d’abord l’accord du propriétaire du workspace. Ne réessaie pas ; dis-lui que le propriétaire doit le faire ou changer son rôle.",
+    "roleAskExpired": "personne n’a répondu en {{days}} jours",
+    "roleNobodyDecides": "Refusé : le rôle de la personne demande un accord, mais personne d’autre qu’elle ne gère le workspace pour le donner. Explique-le-lui : le propriétaire du workspace doit le faire lui-même ou changer son rôle.",
+    "roleNoDeciderLeft": "plus personne ne peut trancher cette demande"
   },
   "tools": {
     "askChoices": "Pose une question avec des réponses à cocher, affichées sous ton message. La question s’affiche dans un encadré à part : ne la répète pas dans ton texte.",
@@ -618,7 +623,10 @@
     "waiting": "@{{handle}} attend ton accord",
     "guardBlocked": "Le garde a bloqué un identifiant demandé par @{{handle}}",
     "allow": "Autoriser",
-    "deny": "Refuser"
+    "deny": "Refuser",
+    "roleAsks": "{{name}} attend ton accord",
+    "approvalAllowed": "Tranché par {{name}} : accepté",
+    "approvalRefused": "Tranché par {{name}} : refusé"
   },
   "memory": {
     "guide": "Ta mémoire. Retiens avec `remember` ce qui servira plus tard : permanent (fait ou préférence durable confirmé), mentioned (dit en passant), inferred (déduit, avec confidence), temporary (valable un temps, avec expiresInDays). Écris le fait tel qu’il a été dit, sans généraliser : « je suis à X » ne veut pas dire « j’habite à X » (utilise temporary 1 jour, jamais permanent). Corrige avec `update_memory` au lieu d’ajouter un doublon, efface avec `forget_memory` quand c’est faux ou qu’on te le demande. Ne retiens jamais de mot de passe ni de secret. Les longs savoirs vont dans la bibliothèque (`search_library`, `write_note`, liés par [[Titre]]), pas ici. Ne dis jamais que tu retiens quelque chose sans avoir appelé `remember` dans ce même tour. Écris chaque souvenir en une phrase courte sans nom ni @handle. Ne retiens que ce qui changera une réponse future, jamais ce qui se déduit du fil ou d’un souvenir déjà là. Ne mets jamais dans ta mémoire own la mission d’un autre agent ni un détail ponctuel.",

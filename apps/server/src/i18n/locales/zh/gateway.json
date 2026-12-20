@@ -84,7 +84,9 @@
     "replyHint": "回复“是”以允许，或回复“否”以拒绝。",
     "decidedAllow": "已允许。",
     "decidedDeny": "已拒绝。",
-    "nonePending": "没有等待回复的批准请求。"
+    "nonePending": "没有等待回复的批准请求。",
+    "roleAsked": "我已请求管理工作区的人同意：\n{{summary}}\n他们回复后我会继续。",
+    "counted": "已记录你的回复：{{of}} 人中有 {{yes}} 人同意。"
   },
   "links": {
     "artifactCreated": "{{title}} — 在 felis 中打开：{{url}}",

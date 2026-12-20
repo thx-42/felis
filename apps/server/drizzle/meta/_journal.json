@@ -729,6 +729,13 @@
       "when": 1797744940489,
       "tag": "0103_document_text",
       "breakpoints": true
+    },
+    {
+      "idx": 104,
+      "version": "6",
+      "when": 1797745087696,
+      "tag": "0104_approval_vote",
+      "breakpoints": true
     }
   ]
 }

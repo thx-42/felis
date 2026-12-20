@@ -84,7 +84,9 @@
     "replyHint": "許可するには「はい」、拒否するには「いいえ」と返信してください。",
     "decidedAllow": "許可しました。",
     "decidedDeny": "拒否しました。",
-    "nonePending": "応答待ちの承認依頼はありません。"
+    "nonePending": "応答待ちの承認依頼はありません。",
+    "roleAsked": "ワークスペースを管理する人に次の承認を依頼しました：\n{{summary}}\n回答があり次第続けます。",
+    "counted": "回答を記録しました：{{of}} 人中 {{yes}} 人が承認しました。"
   },
   "links": {
     "artifactCreated": "{{title}} — felis で開く：{{url}}",

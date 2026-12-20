@@ -69,7 +69,9 @@
     "patchRemove": "文件已写入，但删除失败：{{output}}",
     "httpNodeBlocked": "HTTP 节点的地址 {{url}} 指向本地、私有或保留的服务器：请使用公开地址，然后重新运行工作流。",
     "talkRefused": "你的角色不允许你与此代理交谈。请工作区所有者更改你的角色。",
-    "roleDecidesOwner": "此请求正在等待工作区所有者的同意：只有所有者可以决定。"
+    "roleDecidesOwner": "此请求正在等待管理工作区的人同意：只有他们可以决定。",
+    "alreadyVoted": "你已经回复过此请求。",
+    "askExpired": "此请求已过期：7 天内无人回复，已被拒绝。"
   },
   "model": {
     "skippedAnswer": "人类成员跳过了你的问题，未作回答。请在没有其回答的情况下继续，或换一种方式处理。",
@@ -312,7 +314,10 @@
       "offerOpen": "“{{open}}”还没完成。我可以自己处理，完成后再告诉你，不用你提醒：只需把我的空闲复盘切换为主动。"
     },
     "refusedByRole": "已拒绝：你所服务的人的角色不允许此操作。不要重试；直接告诉对方：工作区管理员可以更改其角色。",
-    "roleNeedsYes": "未执行：对于提出请求的人，此操作需要先获得工作区所有者的同意。不要重试；告诉对方需要由所有者来做或更改其角色。"
+    "roleNeedsYes": "未执行：对于提出请求的人，此操作需要先获得工作区所有者的同意。不要重试；告诉对方需要由所有者来做或更改其角色。",
+    "roleAskExpired": "{{days}} 天内无人回复",
+    "roleNobodyDecides": "已拒绝：此人的角色需要同意，但除他之外没有人管理工作区来给予同意。请告诉对方：工作区所有者需要亲自执行，或更改其角色。",
+    "roleNoDeciderLeft": "已没有人可以决定此请求"
   },
   "tools": {
     "askChoices": "提出一个带有可勾选答案的问题，显示在你的消息下方。 问题会单独显示在一个框里：不要在正文里重复。",
@@ -617,7 +622,10 @@
     "waiting": "@{{handle}} 正在等待你的批准",
     "guardBlocked": "防护机制拦截了 @{{handle}} 请求的登录",
     "allow": "允许",
-    "deny": "拒绝"
+    "deny": "拒绝",
+    "roleAsks": "{{name}} 正在等待你的同意",
+    "approvalAllowed": "由 {{name}} 决定：已允许",
+    "approvalRefused": "由 {{name}} 决定：已拒绝"
   },
   "memory": {
     "guide": "你的记忆。用 `remember` 记录以后有用的内容：permanent（已确认的持久偏好或事实）、mentioned（顺带提及）、inferred（推断，带 confidence）、temporary（临时有效，带 expiresInDays）。按原话记录，不要过度推断：“我在 X”不等于“住在 X”（用 1 天的 temporary，绝不用 permanent）。用 `update_memory` 更正而不是重复添加；有误或被要求时用 `forget_memory` 删除。绝不要记住密码或机密。长期知识放入知识库（`search_library`、`write_note`，用 [[标题]] 链接），不要放这里。本轮未调用 `remember` 时绝不要声称已记住。每条记忆用一句简短的话，不含姓名或 @handle。只记会影响未来回答的内容，不记当前对话或已有记忆可推出的内容。绝不要把其他智能体的任务或一次性细节写入 own 记忆。",

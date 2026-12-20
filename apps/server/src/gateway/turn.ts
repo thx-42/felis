@@ -133,6 +133,14 @@ async function sendApproval(
   pending: typeof toolCall.$inferSelect,
   locale: Locale,
 ): Promise<void> {
+  // A role's ask waits for those who manage the workspace, not the asker.
+  if (pending.askFrom === "role") {
+    const body = translate(locale, "gateway:approval.roleAsked", {
+      summary: pending.summary,
+    });
+    await sendToChat(adapter, chat, body);
+    return;
+  }
   const allowLabel = translate(locale, "gateway:approval.allow");
   const denyLabel = translate(locale, "gateway:approval.deny");
   if (adapter.supportsButtons && adapter.sendApproval) {

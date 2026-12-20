@@ -159,7 +159,10 @@
     "alwaysTool": "Toujours autoriser cet outil",
     "serverAsks": "Le service demande aussi ta confirmation :",
     "parameters": "Voir les paramètres",
-    "guardDoubts": "Le garde a un doute :"
+    "guardDoubts": "Le garde a un doute :",
+    "roleAsked": "J’ai demandé l’accord de ceux qui gèrent le workspace.",
+    "roleYes": "{{yes}} sur {{total}} ont accepté",
+    "roleNoted": "Ta réponse est notée."
   },
   "conversation": {
     "readOnly": "Tu peux lire ce salon, pas y écrire.",

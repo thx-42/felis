@@ -10,6 +10,7 @@ import { agent, member, message, run } from "../db/schema.ts";
 import { agendaItems } from "../proactive/agenda.ts";
 import { runDoing } from "../runs/journal.ts";
 import { threadToolCalls } from "../runs/tool-calls.ts";
+import { roleAsksFor } from "./role-needs.ts";
 
 /** How many finished runs the panel lists. */
 const keptDone = 5;
@@ -118,13 +119,16 @@ function needsOf(
   const pending = threadToolCalls(db, row.threadId).filter(
     (call: ToolCall) => call.runId === row.id && call.status === "pending",
   );
+  // A role's ask waits for its deciders, never for its asker (D-298).
   if (pending.length > 0) {
-    return pending.map((call) => ({
-      ...base,
-      kind: "approval",
-      at: call.startedAt,
-      call,
-    }));
+    return pending
+      .filter((call) => !call.role)
+      .map((call) => ({
+        ...base,
+        kind: "approval",
+        at: call.startedAt,
+        call,
+      }));
   }
   const asked = question(db, row);
   if (asked === undefined) return [];
@@ -211,6 +215,30 @@ function doneOf(faces: Faces, found: Found[]): Panel["done"] {
     .slice(0, keptDone);
 }
 
+/** The role asks the reader decides, wherever they were asked. */
+async function roleNeedsOf(db: Database, seats: Seat[]): Promise<PanelNeed[]> {
+  const asks = seats.flatMap((seat) =>
+    roleAsksFor(db, seat).map((ask) => ({ ...ask, seat })),
+  );
+  const faces = await facesOf(db, [
+    ...new Set(asks.map(({ row }) => row.agentMemberId)),
+  ]);
+  return asks.flatMap(({ call, row, seat }) => {
+    const shown = threadToolCalls(db, row.threadId).find(
+      (one) => one.id === call.id,
+    );
+    const who = faces.get(row.agentMemberId);
+    if (!shown || !who) return [];
+    // A decider may not read the asker's conversation: no argument, no output.
+    const { input: _input, ...bare } = shown;
+    const safe = { ...bare, output: null };
+    const where = { runId: row.id, threadId: row.threadId, agent: who };
+    const at = shown.startedAt;
+    const workspaceId = seat.workspaceId;
+    return [{ ...where, workspaceId, kind: "approval", at, call: safe }];
+  });
+}
+
 export async function readPanel(
   db: Database,
   userId: string,
@@ -242,7 +270,10 @@ export async function readPanel(
   const left = ended
     .filter(({ row }) => !counted.has(row.id))
     .flatMap((entry) => openCard(db, faces, entry, userId));
-  const needs = [...waiting, ...left].sort((a, b) => a.at.localeCompare(b.at));
+  const forRoles = await roleNeedsOf(db, seats);
+  const needs = [...waiting, ...left, ...forRoles].sort((a, b) =>
+    a.at.localeCompare(b.at),
+  );
   return {
     needs,
     working,

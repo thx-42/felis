@@ -205,6 +205,9 @@ try {
   await sweepTemporary(db, runs);
   runs.recover();
   workflows.recover();
+  // A role's ask nobody answers is refused after a week (D-298).
+  runs.expireAsks();
+  setInterval(() => runs.expireAsks(), 3_600_000).unref();
   if (env.mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }

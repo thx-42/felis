@@ -1,4 +1,4 @@
-import { and, desc, eq, isNotNull, max } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, max } from "drizzle-orm";
 import { writersIn } from "../chat/access.ts";
 import { isGatewayThread, isMuted } from "../chat/unread.ts";
 import type { Database } from "../db/database.ts";
@@ -13,6 +13,7 @@ import {
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { Job } from "../runs/execute.ts";
+import { approvalSender } from "./approval-notices.ts";
 import { goalSender } from "./goal-notice.ts";
 import type { PushNotice } from "./pusher.ts";
 
@@ -64,8 +65,8 @@ function userOf(db: Database, memberId: string | null): string | undefined {
  * The call a turn waits on, when it is one alone: two at once cannot be
  * answered by a button without saying which, so the app opens instead.
  */
-function pendingCall(db: Database, runId: string) {
-  const rows = db
+function pendingCalls(db: Database, runId: string) {
+  return db
     .select({ id: toolCall.id, summary: toolCall.summary })
     .from(toolCall)
     .where(
@@ -73,10 +74,16 @@ function pendingCall(db: Database, runId: string) {
         eq(toolCall.runId, runId),
         eq(toolCall.status, "pending"),
         eq(toolCall.verdict, "ask"),
+        isNull(toolCall.askFrom),
       ),
     )
     .limit(2)
     .all();
+}
+
+/** The one ask a notice can carry buttons for, if there is exactly one. */
+function pendingCall(db: Database, runId: string) {
+  const rows = pendingCalls(db, runId);
   return rows.length === 1 ? rows[0] : undefined;
 }
 
@@ -196,6 +203,7 @@ function send(
 export function createAgentNotices(deps: NoticeDeps) {
   const { db } = deps;
   const { goal, goalAsks } = goalSender(db, deps.pusher);
+  const { roleAsks, approvalClosed } = approvalSender(deps);
   const notify = (
     userId: string | undefined,
     threadId: string,
@@ -243,12 +251,16 @@ export function createAgentNotices(deps: NoticeDeps) {
     spoke,
     guardBlocked,
     goal,
+    approvalClosed,
     onTurn(job: Job, status: "done" | "waiting"): void {
       if (status === "done") {
         spoke(job.threadId, job.agentMemberId);
         return;
       }
       if (goalAsks(job)) return;
+      // A role's ask reaches its deciders (D-298); other asks, as before.
+      const own = pendingCalls(db, job.runId).length > 0;
+      if (roleAsks(job.runId) && !own) return;
       const place = placeOf(db, job.threadId);
       if (!place || place.hidden || place.workflowRunId) return;
       const locale = workspaceLocale(db, job.workspaceId);

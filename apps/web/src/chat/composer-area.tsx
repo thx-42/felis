@@ -121,6 +121,7 @@ export function ComposerArea({
             <Approval
               call={pending}
               agentName={agent?.displayName ?? t("conversation.agentFallback")}
+              selfMemberId={state.selfMemberId}
               onDecide={(decision) =>
                 runAction(() => thread.decide(pending.id, decision))
               }

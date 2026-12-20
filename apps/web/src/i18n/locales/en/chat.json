@@ -157,7 +157,10 @@
     "alwaysTool": "Always allow this tool",
     "serverAsks": "The service also asks you to confirm:",
     "parameters": "View parameters",
-    "guardDoubts": "The guard has a doubt:"
+    "guardDoubts": "The guard has a doubt:",
+    "roleAsked": "I’ve asked the workspace managers for approval.",
+    "roleYes": "{{yes}} of {{total}} have accepted",
+    "roleNoted": "Your answer is recorded."
   },
   "conversation": {
     "readOnly": "You can read this room, not write in it.",

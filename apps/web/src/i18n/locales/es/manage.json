@@ -133,7 +133,12 @@
     "computer": "Usar el ordenador de los agentes",
     "pay": "Pagar o comprar",
     "vault": "Usar las contraseñas de la caja fuerte",
-    "manage": "Gestionar las personas, los roles y los agentes"
+    "manage": "Gestionar las personas, los roles y los agentes",
+    "decide": {
+      "label": "Cuándo hay que pedir:",
+      "first": "la primera persona que responde decide",
+      "all": "todos deben estar de acuerdo (basta con un solo rechazo)"
+    }
   },
   "team": {
     "title": "Equipo",
@@ -277,7 +282,8 @@
       "calendar": "Agenda",
       "library": "Biblioteca",
       "memory": "Memoria",
-      "denied": "Denegado"
+      "denied": "Denegado",
+      "approval": "Aprobaciones"
     },
     "kindLabel": "Tipo",
     "all": "Todo",
@@ -322,7 +328,12 @@
       "noteDeleted": "eliminó la nota {{path}}",
       "memorySaved": "recordó «{{text}}»",
       "memoryUpdated": "actualizó «{{text}}»",
-      "memoryForgotten": "olvidó «{{text}}»"
+      "memoryForgotten": "olvidó «{{text}}»",
+      "approvalYes": "recibió un «sí» para: {{summary}}",
+      "approvalNo": "recibió un «no» para: {{summary}}",
+      "approvalAllowed": "obtuvo la aprobación para: {{summary}}",
+      "approvalRefused": "fue rechazado: {{summary}}",
+      "approvalExpired": "no recibió respuesta a tiempo para: {{summary}}"
     }
   }
 }

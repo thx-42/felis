@@ -132,7 +132,12 @@
     "computer": "Utiliser l’ordinateur des agents",
     "pay": "Payer ou acheter",
     "vault": "Utiliser les mots de passe du coffre",
-    "manage": "Gérer les personnes, les rôles et les agents"
+    "manage": "Gérer les personnes, les rôles et les agents",
+    "decide": {
+      "label": "Quand il faut demander :",
+      "first": "la première personne qui répond décide",
+      "all": "tout le monde doit être d’accord (un seul refus suffit)"
+    }
   },
   "team": {
     "title": "Équipe",
@@ -275,7 +280,8 @@
       "calendar": "Agenda",
       "library": "Bibliothèque",
       "memory": "Mémoire",
-      "denied": "Refusé"
+      "denied": "Refusé",
+      "approval": "Accords"
     },
     "kindLabel": "Type",
     "all": "Tout",
@@ -320,7 +326,12 @@
       "noteDeleted": "a supprimé la note {{path}}",
       "memorySaved": "a retenu « {{text}} »",
       "memoryUpdated": "a mis à jour « {{text}} »",
-      "memoryForgotten": "a oublié « {{text}} »"
+      "memoryForgotten": "a oublié « {{text}} »",
+      "approvalYes": "a reçu un « oui » pour : {{summary}}",
+      "approvalNo": "a reçu un « non » pour : {{summary}}",
+      "approvalAllowed": "a obtenu l’accord pour : {{summary}}",
+      "approvalRefused": "s’est vu refuser : {{summary}}",
+      "approvalExpired": "n’a pas eu de réponse à temps pour : {{summary}}"
     }
   }
 }

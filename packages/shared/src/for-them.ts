@@ -32,11 +32,16 @@ export const forThemSchema = z.strictObject({
   pay: z.enum(["a", "n"]),
   vault: answer,
   manage: answer,
+  /**
+   * Who decides an ask (D-298): the first who answers, or all who may decide
+   * (one no is enough). Saved before it existed: the first.
+   */
+  decide: z.enum(["first", "all"]).default("first"),
 });
 export type ForThem = z.infer<typeof forThemSchema>;
 
 /** The lines answered yes, ask or no, in the order the screen groups them. */
-export type ForThemLine = Exclude<keyof ForThem, "docScope">;
+export type ForThemLine = Exclude<keyof ForThem, "docScope" | "decide">;
 export const forThemGroups = [
   ["talk", ["talk", "others"]],
   ["documents", ["docScope", "create", "receive", "send", "delete"]],
@@ -62,6 +67,7 @@ const admin: ForThem = {
   pay: "a",
   vault: "a",
   manage: "y",
+  decide: "first",
 };
 const member: ForThem = {
   ...admin,
@@ -144,6 +150,8 @@ export function mergeForThem(list: readonly ForThem[]): ForThem {
       pay: wider(merged.pay, next.pay),
       vault: wider(merged.vault, next.vault),
       manage: wider(merged.manage, next.manage),
+      decide:
+        merged.decide === "first" || next.decide === "first" ? "first" : "all",
     }),
     first,
   );

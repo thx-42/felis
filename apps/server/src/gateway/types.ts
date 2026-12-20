@@ -126,7 +126,7 @@ export type GatewayRuns = {
     userId: string;
     toolCallId: string;
     decision: ToolDecision;
-  }): Promise<void>;
+  }): Promise<{ yes: number; of: number } | undefined>;
   stopThread(threadId: string): Promise<void>;
   runningIn(threadId: string): string | undefined;
   signals: { notify(workspaceId: string): void };

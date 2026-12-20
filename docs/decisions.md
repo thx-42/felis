@@ -4508,3 +4508,38 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   de la lecture par l'agent, et un redémarrage ne relance que cette étape ; une note ne peut pas
   imiter l'en-tête d'une autre ; fichiers bruts en `no-store` ; un fichier dont la note a disparu
   sort de l'index.
+
+## D-298 — Accords envoyés à ceux qui tranchent (2026-12-20, tranche 32, PR 4)
+
+- **Décideurs** d'une demande du rôle (`tool_call.ask_from = 'role'`) : le propriétaire du workspace
+  et les humains dont un rôle a le droit « Gérer le workspace », **jamais le demandeur**. Plus
+  simple que la liste de rôles décideurs du plan : un réglage de moins, la même chose dans les cas
+  de la maquette (propriétaire et admins). Aucun décideur → refus immédiat que l'agent explique.
+- **Mode** dans le JSON « pour eux » du rôle (`decide` : `first` | `all`, défaut `first`). Plusieurs
+  rôles : `first` l'emporte (le plus souple, comme les autres lignes).
+- **Votes** : table `approval_vote` (migration `0104_approval_vote`, clé `tool_call_id` +
+  `member_id`). Le vote et ce qu'il clôt s'écrivent dans une transaction ; l'exécution passe ensuite
+  par `decideCall`, qui ne réussit qu'une fois : deux réponses simultanées n'exécutent qu'une fois
+  (la seconde reçoit `ALREADY_DECIDED`).
+- **Où l'on tranche** : partout où l'on décide déjà (bouton dans felis, Aujourd'hui, notification).
+  Un décideur n'a pas besoin de lire la conversation du demandeur : Aujourd'hui (`/api/panel`)
+  lui montre les demandes qu'il n'a pas encore tranchées, avec l'état du vote (`toolCall.role` :
+  mode, décideurs, votants, nombre de oui). La personne qui demande ne reçoit pas de boutons : sa
+  messagerie lui dit « j'ai demandé l'accord… ».
+- **Livraison** : notification et messagerie reliée (`onNotice`) de chaque décideur, avec un lien
+  vers Aujourd'hui (pas de boutons dans leur messagerie : la demande n'est pas dans leur
+  conversation). Après clôture, les décideurs qui n'ont pas répondu reçoivent « Tranché par X ».
+  La personne l'apprend par la réponse de l'agent, qui reprend.
+- **Expiration** : 7 jours sans clôture → refus (« personne n'a répondu en 7 jours »), au
+  journal (`approvalExpired`), le run reprend. Balayage au démarrage puis toutes les heures.
+- Journal : chaque vote (`approvalYes` / `approvalNo`) et la clôture (`approvalAllowed` /
+  `approvalRefused`), `allowedBy: { type: "approval", memberId }`.
+- Les outils internes (bibliothèque, agenda, web) restent en refus expliqué sur « Demander » (D-297) :
+  les faire attendre demande de rejouer l'outil après coup, pas prévu par leur boucle actuelle.
+- Après revue Codex : une demande du rôle ne se tranche que par un vote (aucun message dans le fil
+  ne la refuse) ; le vote, son journal et la clôture de l'appel sont une seule transaction ; un vote
+  au-delà de 7 jours est refusé avant même le balayage ; le balayage refuse aussi une demande dont
+  plus personne ne peut décider ; Aujourd'hui ne transmet ni les arguments ni la sortie d'un appel
+  à un décideur ; une demande du rôle ne coupe plus l'avis des autres demandes du même tour.
+  Limite connue : en mode « tous », si un décideur perd son droit après que les autres ont dit oui,
+  la demande attend le vote suivant ou son expiration.
