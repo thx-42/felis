@@ -7,15 +7,21 @@ test("private and shared spaces keep the same order, then workspace tools", () =
   const own = new Set<string>(ownSpaces);
   const shared = keys.filter((key) => own.has(key));
   expect(shared).toEqual([...ownSpaces]);
-  expect(keys.slice(shared.length)).toEqual(["org", "code", "artifacts"]);
-  expect(keys).not.toContain("safe");
+  expect(keys.slice(shared.length)).toEqual([
+    "org",
+    "code",
+    "artifacts",
+    "safe",
+  ]);
+  expect(keys).toHaveLength(8);
 });
 
 test("the vault stays reachable when the library is hidden", () => {
   const shown = (hidden: string[]) =>
     visibleSpaces(undefined, hidden).map((space) => space.key);
-  expect(shown([])).not.toContain("safe");
-  expect(shown(["library"])).toContain("safe");
+  expect(shown([])).toContain("safe");
+  expect(shown(["safe"])).not.toContain("safe");
+  expect(shown(["library"]).filter((key) => key === "safe")).toHaveLength(1);
   expect(
     visibleSpaces(["library"], ["library"]).map((space) => space.key),
   ).toEqual(["safe"]);
@@ -36,6 +42,7 @@ test("phone shortcuts keep all other destinations in More", () => {
     "workflows",
     "org",
     "code",
+    "safe",
   ]);
   expect(
     phoneTiles(visibleSpaces(undefined, ["library"])).tiles.map(
