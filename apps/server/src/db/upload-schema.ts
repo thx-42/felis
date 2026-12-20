@@ -1,3 +1,4 @@
+import { documentProblems, documentStages } from "@felis/shared";
 import {
   index,
   integer,
@@ -43,6 +44,9 @@ export const documentText = sqliteTable(
     text: text("text"),
     method: text("method", { enum: ["pdf-text", "ocr", "docx", "plain"] }),
     pages: integer("pages").notNull().default(0),
+    /** Where its reading is (D-305). */
+    stage: text("stage", { enum: documentStages }).notNull().default("queued"),
+    problem: text("problem", { enum: documentProblems }),
     addedAt: integer("added_at", { mode: "timestamp_ms" }).notNull(),
     readAt: integer("read_at", { mode: "timestamp_ms" }),
   },

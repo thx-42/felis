@@ -13,6 +13,7 @@ import { user } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { documentPathSchema } from "../library/document-files.ts";
 import { setDocumentPeople } from "../library/document-people.ts";
+import { retryReading } from "../library/document-progress.ts";
 import {
   addDocument,
   listDocuments,
@@ -180,6 +181,16 @@ function mountDocumentWrites(
         addedBy: access.memberId,
       });
       return context.json(documentDetailSchema.parse(doc), 201);
+    })
+    .post(`${prefix}/documents/retry`, async (context) => {
+      const access = resolve(context);
+      const path = pathOf(context);
+      // Hidden from this reader: as if it did not exist.
+      await readDocument({ db, dataDir }, access.target, path, {
+        viewer: access.viewer,
+      });
+      retryReading({ db, dataDir }, access.target, path);
+      return context.body(null, 202);
     })
     .post(
       `${prefix}/documents/notes`,

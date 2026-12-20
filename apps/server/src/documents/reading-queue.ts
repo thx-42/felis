@@ -1,3 +1,4 @@
+import type { DocumentProblem } from "@felis/shared";
 import {
   type DocumentParty,
   documentDataSchema,
@@ -18,10 +19,12 @@ import {
   completeDocumentExtraction,
   markDocumentFailed,
   markDocumentRead,
+  setDocumentStage,
   storedExtraction,
 } from "../library/document-reading-store.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
+import { type ReadingJob, readingLine } from "./reading-line.ts";
 
 /** What the reading agent returns for a file: checked before writing the note. */
 export const documentReadingSchema = z.object({
@@ -94,13 +97,8 @@ export function configureReading(
         };
 }
 
-type Job = {
-  deps: { db: Database; dataDir: string };
-  target: LibraryTarget;
-  path: string;
-};
-
-const queue: Job[] = [];
+type Job = ReadingJob;
+const queue = readingLine;
 const waiters: Array<() => void> = [];
 let draining = false;
 
@@ -134,9 +132,16 @@ async function extractJob(file: DocumentFile): Promise<Extracted | null> {
   });
 }
 
-async function readAgentNote(job: Job, name: string, text: string) {
+/** The agent reads the text; what stopped it, if anything (D-305). */
+async function readAgentNote(
+  job: Job,
+  name: string,
+  text: string,
+): Promise<DocumentProblem | null> {
   const runtime = runtimeFor(job);
-  if (!runtime || text.trim() === "") return;
+  if (text.trim() === "") return "noText";
+  if (!runtime) return "noReader";
+  setDocumentStage(job.deps, job.target, job.path, "analysis");
   try {
     const outcome = await runtime.reader({
       db: job.deps.db,
@@ -146,25 +151,26 @@ async function readAgentNote(job: Job, name: string, text: string) {
       name,
       text: text.slice(0, 20_000),
     });
-    if (outcome) {
-      const parsed = documentReadingSchema.parse(outcome.reading);
-      const parties: DocumentParty[] = parsed.parties;
-      await applyDocumentReading(job.deps, job.target, job.path, {
-        type: parsed.type.trim(),
-        date: parsed.date,
-        summary: parsed.summary.trim(),
-        data: parsed.data,
-        parties,
-        followUp: parsed.followUp,
-        readerMemberId: outcome.readerMemberId,
-        masker: runtime.masker,
-      });
-    }
+    if (!outcome) return "noReader";
+    const parsed = documentReadingSchema.parse(outcome.reading);
+    const parties: DocumentParty[] = parsed.parties;
+    await applyDocumentReading(job.deps, job.target, job.path, {
+      type: parsed.type.trim(),
+      date: parsed.date,
+      summary: parsed.summary.trim(),
+      data: parsed.data,
+      parties,
+      followUp: parsed.followUp,
+      readerMemberId: outcome.readerMemberId,
+      masker: runtime.masker,
+    });
+    return null;
   } catch (error) {
     runtime.logger.warn(
       { err: error, path: job.path },
       "document reading by agent failed; keeping extracted text",
     );
+    return "agentFailed";
   }
 }
 
@@ -178,11 +184,12 @@ async function processJob(job: Job): Promise<void> {
       { err: error, path: job.path },
       "document file could not be opened for reading",
     );
-    await markDocumentFailed(job.deps, job.target, job.path);
+    await markDocumentFailed(job.deps, job.target, job.path, "missing");
     return;
   }
   // A restart during the agent's reading keeps the text: only that step runs.
   const stored = storedExtraction(job.deps, job.target, job.path);
+  if (!stored) setDocumentStage(job.deps, job.target, job.path, "text");
   const extracted = stored ?? (await extractOrFail(job, file));
   if (!extracted) return;
   if (!stored) {
@@ -198,12 +205,12 @@ async function processJob(job: Job): Promise<void> {
         { err: error, path: job.path },
         "document text could not be stored",
       );
-      await markDocumentFailed(job.deps, job.target, job.path);
+      await markDocumentFailed(job.deps, job.target, job.path, "damaged");
       return;
     }
   }
-  await readAgentNote(job, file.name, extracted.text);
-  markDocumentRead(job.deps, job.target, job.path);
+  const problem = await readAgentNote(job, file.name, extracted.text);
+  markDocumentRead(job.deps, job.target, job.path, problem);
 }
 
 /** The file's text, or null once it is marked failed. */
@@ -217,12 +224,12 @@ async function extractOrFail(
     extracted = await extractJob(file);
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
-    await markDocumentFailed(job.deps, job.target, job.path);
+    await markDocumentFailed(job.deps, job.target, job.path, "damaged");
     return null;
   }
   if (extracted === null) {
     logger.warn({ path: job.path }, "document type is not readable");
-    await markDocumentFailed(job.deps, job.target, job.path);
+    await markDocumentFailed(job.deps, job.target, job.path, "unreadableType");
   }
   return extracted;
 }

@@ -4631,3 +4631,20 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Dépendances** : `nodemailer` (MIT-0, la référence de l'envoi d'e-mails en Node, déjà présente
   par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
   SMTP local.
+
+## D-305 — Où en est la lecture d'un document (2026-12-21)
+
+- **Étapes** (`document_text.stage`, migration 0107) : `queued` (en attente, avec sa place dans la
+  file, calculée en mémoire et non stockée), `text` (lecture du texte ou OCR), `analysis`
+  (l'agent lit le document), `done`, `textOnly` (le texte est lu mais l'agent n'a pas fini) et
+  `failed`. L'ancien `status` reste pour la recherche et l'existant ; la migration remplit
+  l'étape à partir de lui.
+- **Raison d'un arrêt** (`problem`) : `unreadableType`, `damaged`, `missing` pour `failed` ;
+  `noText` (rien à lire), `noReader` (aucun agent pour lire) et `agentFailed` (le modèle a
+  échoué) pour `textOnly`. L'interface traduit chaque raison en une phrase qui dit quoi faire.
+- **Relire** : `POST …/documents/retry` relance un fichier `failed` ou `textOnly` (202) ; un
+  fichier en cours ou déjà lu est refusé (`documentBusy`). Le texte déjà extrait est gardé :
+  seule l'étape manquante repart.
+- **Affichage** : la liste et la page d'un fichier interrogent le serveur tant qu'un document
+  n'est pas fini (pas de canal temps réel dédié : la file est courte et lente, un rafraîchissement
+  de quelques secondes suffit).

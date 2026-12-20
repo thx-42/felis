@@ -52,6 +52,34 @@ export const documentPersonSchema = z.object({
 export type DocumentPerson = z.infer<typeof documentPersonSchema>;
 
 /** Where a search found a file, and the words around the match. */
+/**
+ * Where a file is in its reading: waiting its turn, its text being read
+ * (OCR for a scan), the agent reading it, done; or stopped with a problem
+ * (D-305).
+ */
+export const documentStages = [
+  "queued",
+  "text",
+  "analysis",
+  "done",
+  "textOnly",
+  "failed",
+] as const;
+export const documentStageSchema = z.enum(documentStages);
+export type DocumentStage = z.infer<typeof documentStageSchema>;
+
+/** Why a reading stopped short: the file, or the agent's part. */
+export const documentProblems = [
+  "unreadableType",
+  "damaged",
+  "missing",
+  "noText",
+  "noReader",
+  "agentFailed",
+] as const;
+export const documentProblemSchema = z.enum(documentProblems);
+export type DocumentProblem = z.infer<typeof documentProblemSchema>;
+
 export const documentHitPlaces = ["name", "data", "notes", "text"] as const;
 export const documentHitSchema = z.object({
   where: z.enum(documentHitPlaces),
@@ -69,6 +97,10 @@ export const documentSummarySchema = z.object({
   /** The file's own date, as the agent read it; else the day it was added. */
   date: z.string(),
   status: documentStatusSchema,
+  stage: documentStageSchema,
+  problem: documentProblemSchema.nullable(),
+  /** Its place in the reading queue (1 is next), while it waits. */
+  position: z.number().int().positive().nullable(),
   noteCount: z.number().int().nonnegative(),
   hit: documentHitSchema.optional(),
   people: z.array(documentPersonSchema),

@@ -31,6 +31,7 @@ import {
   documentPeopleOf,
   workspaceOfLibrary,
 } from "./document-people.ts";
+import { progressOf } from "./document-progress.ts";
 import type { DocumentDeps } from "./document-reading-store.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
@@ -74,6 +75,8 @@ async function detailOf(
   const row = deps.db
     .select({
       status: documentText.status,
+      stage: documentText.stage,
+      problem: documentText.problem,
       text: documentText.text,
       method: documentText.method,
       pages: documentText.pages,
@@ -93,6 +96,7 @@ async function detailOf(
     type: stored.type,
     date: stored.date,
     status: row?.status ?? "pending",
+    ...progressOf(target, stored.path, row),
     noteCount: stored.notes.length,
     summary: stored.summary,
     data: stored.data,
@@ -213,7 +217,6 @@ export async function noteDocument(
   });
 }
 
-type ListRow = { path: string; status: string };
 export async function listDocuments(
   deps: DocumentDeps,
   target: LibraryTarget,
@@ -230,8 +233,13 @@ export async function listDocuments(
     }
     return agentNames.get(memberId) ?? null;
   };
-  const rows: ListRow[] = deps.db
-    .select({ path: documentText.path, status: documentText.status })
+  const rows = deps.db
+    .select({
+      path: documentText.path,
+      status: documentText.status,
+      stage: documentText.stage,
+      problem: documentText.problem,
+    })
     .from(documentText)
     .where(eq(documentText.libraryKey, scope))
     .orderBy(asc(documentText.path))
@@ -257,6 +265,7 @@ export async function listDocuments(
         type: stored.type,
         date: stored.date,
         status: row.status,
+        ...progressOf(target, stored.path, row),
         noteCount: stored.notes.length,
         people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
         classifiedBy: await nameOf(stored.classifiedBy),
@@ -272,28 +281,4 @@ export async function readDocumentFile(
   path: string,
 ): Promise<{ bytes: Uint8Array; name: string; mediaType: string }> {
   return readRawDocumentFile(deps.dataDir, target, path);
-}
-
-export async function addCardToDocument(
-  deps: DocumentDeps,
-  target: LibraryTarget,
-  path: string,
-  cardId: string,
-): Promise<void> {
-  await changingLibrary(deps.dataDir, target, async () => {
-    let content: Awaited<ReturnType<typeof readNoteContent>>;
-    try {
-      content = await readNoteContent(deps.dataDir, target, path);
-    } catch (error) {
-      if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return;
-      throw error;
-    }
-    const stored = storedDocumentOf(path, content);
-    if (stored.people.includes(cardId)) return;
-    const header = { ...content.header, people: [...stored.people, cardId] };
-    const root = libraryRoot(deps.dataDir, target);
-    await writeNoteContent(root, path, companionContent(header, stored.notes));
-    const updated = storedDocumentOf(path, { ...content, header });
-    indexDocument(deps.db, target, updated);
-  });
 }

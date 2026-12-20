@@ -1,7 +1,9 @@
 import type {
   DocumentData,
   DocumentParty,
+  DocumentProblem,
   DocumentReadMethod,
+  DocumentStage,
 } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
@@ -113,10 +115,32 @@ export function markDocumentRead(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
+  problem: DocumentProblem | null = null,
 ): void {
+  setDocumentStage(deps, target, path, problem ? "textOnly" : "done", problem);
   deps.db
     .update(documentText)
     .set({ status: "read" })
+    .where(
+      and(
+        eq(documentText.libraryKey, libraryKey(target)),
+        eq(documentText.path, path),
+      ),
+    )
+    .run();
+}
+
+/** Where a file's reading is now, and why it stopped if it did (D-305). */
+export function setDocumentStage(
+  deps: Pick<DocumentDeps, "db">,
+  target: LibraryTarget,
+  path: string,
+  stage: DocumentStage,
+  problem: DocumentProblem | null = null,
+): void {
+  deps.db
+    .update(documentText)
+    .set({ stage, problem })
     .where(
       and(
         eq(documentText.libraryKey, libraryKey(target)),
@@ -131,6 +155,7 @@ export function markDocumentFailed(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
+  problem: DocumentProblem,
 ): Promise<void> {
   const scope = libraryKey(target);
   return changingLibrary(deps.dataDir, target, async () => {
@@ -139,6 +164,8 @@ export function markDocumentFailed(
       .update(documentText)
       .set({
         status: "failed",
+        stage: "failed",
+        problem,
         text: null,
         method: null,
         pages: 0,

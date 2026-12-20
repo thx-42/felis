@@ -218,6 +218,12 @@ function hitOf(
   return { where: "name", snippet: row.name_snippet.trim() };
 }
 
+const stageOfStatus = {
+  pending: "queued",
+  read: "done",
+  failed: "failed",
+} as const;
+
 function summaryOf(
   row: SearchRow,
   hit: { where: DocumentHitPlace; snippet: string },
@@ -229,6 +235,10 @@ function summaryOf(
     type: row.kind,
     date: row.date,
     status: row.status,
+    // A found file: its plain state is enough, the list shows the rest.
+    stage: stageOfStatus[row.status],
+    problem: null,
+    position: null,
     noteCount: row.note_count,
     hit,
     people: [],
