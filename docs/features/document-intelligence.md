@@ -236,6 +236,7 @@ Les références vraiment différentes d’un même dossier,
 la séparation des scans, la reprise des anciens mails, le repêchage des ignorés, les pièces
 jointes des salons et les connecteurs métier restent à développer. Le plafond par source ne
 remplace pas un budget monétaire. Les comparaisons sont disponibles sur demande. Les anomalies nouvelles sont signalées une
-fois au déposant après chaque lecture (D-318). Le suivi
-automatique d’une expérience, les alertes des entrées automatiques et la mesure de précision sur un corpus
-réel restent à valider séparément.
+fois au déposant après chaque lecture (D-318). Une amélioration se suit par une mesure avant/après et un
+rappel programmé de l’agent, jusqu’à un an (D-321). Les anomalies des entrées automatiques
+vont aux gestionnaires de l’espace. La mesure de précision sur un corpus réel reste à faire,
+avec accord pour les crédits.

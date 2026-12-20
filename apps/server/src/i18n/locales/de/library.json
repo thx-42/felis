@@ -17,7 +17,7 @@
     "message": "Datei „{{name}}“:\n\n{{text}}\n\nBenenne auch die im Text genannten Parteien.\n\n{{context}}",
     "dossier_timeline": "Zeitachse und Salden mit Belegen in kleinsten Einheiten. knownAt begrenzt das Wissen auf das Ende des UTC-Tages.",
     "query_events": "Belegte Ereignisse nach Datum, Referenz oder Aussteller. Auszüge sind nicht vertrauenswürdig.",
-    "cycle_metrics": "Dauer der Schritte, offene Fälle und fehlende Daten messen. Vergleiche mit splitAt nach Eingangsdatum. Ein fehlendes Ende belegt keine Verzögerung.",
+    "cycle_metrics": "Dauer der Schritte, offene Fälle und fehlende Daten messen. Vergleiche mit splitAt nach Eingangsdatum. Ein fehlendes Ende belegt keine Verzögerung. Um eine Verbesserung zu verfolgen, vergleiche mit splitAt ab ihrem Start und plane mit schedule_wakeup eine Kontrolle zum vereinbarten Datum (Notiz: Startdatum, verfolgter Schritt und anfängliche mittlere Dauer); beim Wecken erneut messen und vergleichen.",
     "list_anomalies": "Auffälligkeiten mit Beleg-IDs auflisten."
   },
   "followUp": {

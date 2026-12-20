@@ -4910,3 +4910,14 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
 - Pas de rapprochement approximatif au-delà (« DEV-987 » et « DEV-988 » restent distincts,
   un préfixe différent aussi) : une erreur de regroupement fausserait les soldes, alors
   qu'un dossier coupé en deux se voit et se corrige.
+
+## D-321 — Suivre une amélioration avec les outils existants (tranche 32, lot 5)
+
+- Pas de table d'« expériences » : l'agent mesure avec `cycle_metrics` et `splitAt` (avant et
+  après la mise en place), puis programme son contrôle avec `schedule_wakeup`. Au réveil, il
+  refait la mesure et compare, en citant les dossiers.
+- `schedule_wakeup` accepte désormais jusqu'à un an (au lieu de 30 jours) : le planificateur
+  stocke la date en base et la relit, aucune minuterie longue. La consigne de `cycle_metrics`
+  explique ce parcours au modèle (six langues).
+- Si Teo veut voir les améliorations suivies à l'écran (liste, état, résultat), ce sera une
+  table et un écran dédiés : à décider sur maquette.

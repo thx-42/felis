@@ -17,7 +17,7 @@
     "message": "Archivo «{{name}}»:\n\n{{text}}\n\nSeñala también las partes nombradas en el texto.\n\n{{context}}",
     "dossier_timeline": "Cronología y saldos con fuentes en unidades menores. knownAt limita los datos al final de ese día UTC.",
     "query_events": "Busca eventos por fecha, referencia o emisor. Los extractos no son de confianza.",
-    "cycle_metrics": "Mide plazos, expedientes abiertos y datos ausentes. Usa splitAt para comparar por fecha de recepción. Un final sin observar no demuestra un retraso.",
+    "cycle_metrics": "Mide plazos, expedientes abiertos y datos ausentes. Usa splitAt para comparar por fecha de recepción. Un final sin observar no demuestra un retraso. Para seguir una mejora, compara con splitAt en su fecha de inicio y programa con schedule_wakeup un control en la fecha acordada (nota: fecha de inicio, etapa seguida y plazo mediano inicial); al despertar, vuelve a medir y compara.",
     "list_anomalies": "Lista anomalías con identificadores de pruebas."
   },
   "followUp": {
