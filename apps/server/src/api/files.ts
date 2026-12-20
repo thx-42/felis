@@ -1,12 +1,8 @@
 import { uploadMaxBytes } from "@felis/shared";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import type { Logger } from "pino";
-import type { Masker } from "../activity/record.ts";
-import { threadMember } from "../chat/threads.ts";
 import { listUploads, readUpload, saveUpload } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
-import { fileOnArrival } from "../documents/file-on-arrival.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { requestLocale } from "../i18n/request-locale.ts";
@@ -41,35 +37,16 @@ function fileNameOf(header: string | undefined): string {
 }
 
 /** Files sent in conversations (T11). */
-export function fileRoutes(
-  db: Database,
-  dataDir: string,
-  masker: Masker,
-  logger?: Logger,
-) {
+export function fileRoutes(db: Database, dataDir: string) {
   return new Hono<SessionEnv>()
     .post("/threads/:id/files", sizeLimit, async (context) => {
-      const threadId = context.req.param("id");
-      const bytes = new Uint8Array(await context.req.arrayBuffer());
       const sent = await saveUpload(db, dataDir, {
         userId: context.var.userId,
-        threadId,
+        threadId: context.req.param("id"),
         name: fileNameOf(context.req.header("x-file-name")),
         contentType: context.req.header("content-type") ?? "",
-        bytes,
+        bytes: new Uint8Array(await context.req.arrayBuffer()),
       });
-      const sender = threadMember(db, context.var.userId, threadId);
-      await fileOnArrival(
-        { db, dataDir, masker, ...(logger && { logger }) },
-        {
-          threadId,
-          senderMemberId: sender.id,
-          workspaceId: sender.workspaceId,
-          name: sent.name,
-          mediaType: sent.mediaType,
-          bytes,
-        },
-      );
       return context.json(sent, 201);
     })
     .get("/workspaces/:ws/files", (context) =>

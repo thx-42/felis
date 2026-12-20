@@ -1,10 +1,12 @@
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { readFile } from "node:fs/promises";
+import { and, eq, inArray, isNull, like, ne } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Masker } from "../activity/record.ts";
 import { isOwnPrivateThread, seatOf } from "../agents/seat.ts";
 import { allowedIn, threadPlace } from "../chat/access.ts";
+import { uploadPath } from "../chat/uploads.ts";
 import type { Database } from "../db/database.ts";
-import { card, member } from "../db/schema.ts";
+import { card, member, message, upload } from "../db/schema.ts";
 import { addDocument } from "../library/document-store.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { ensureMemberCards } from "../people/card-store.ts";
@@ -70,10 +72,14 @@ function threadPeople(db: Database, file: Arrival, masker: Masker): string[] {
  * reading queue reads and classifies it (D-300). A failure never loses the
  * upload itself: it is logged (thrown only where nothing logs).
  */
-export async function fileOnArrival(
-  deps: { db: Database; dataDir: string; masker: Masker; logger?: Logger },
-  file: Arrival,
-): Promise<void> {
+type ArrivalDeps = {
+  db: Database;
+  dataDir: string;
+  masker: Masker;
+  logger?: Logger | undefined;
+};
+
+async function fileOnArrival(deps: ArrivalDeps, file: Arrival): Promise<void> {
   if (!readableMediaType(file.mediaType, file.name)) return;
   try {
     const target = arrivalTarget(deps.db, file);
@@ -92,5 +98,64 @@ export async function fileOnArrival(
       { err: error, threadId: file.threadId, name: file.name },
       "could not file a conversation upload in the library",
     );
+  }
+}
+
+/** Named in an earlier message of the thread: filed then, if at all. */
+function sentBefore(
+  db: Database,
+  threadId: string,
+  messageId: string,
+  uploadId: string,
+): boolean {
+  return (
+    db
+      .select({ id: message.id })
+      .from(message)
+      .where(
+        and(
+          eq(message.threadId, threadId),
+          ne(message.id, messageId),
+          like(message.mentions, `%"${uploadId}"%`),
+        ),
+      )
+      .get() !== undefined
+  );
+}
+
+/**
+ * Files the author's own uploads once a message sends them: a file picked
+ * then dropped from a draft is never filed nor read.
+ */
+export async function fileSentUploads(
+  deps: ArrivalDeps,
+  sent: { threadId: string; messageId: string; authorMemberId: string },
+  uploadIds: readonly string[],
+): Promise<void> {
+  const rows =
+    uploadIds.length === 0
+      ? []
+      : deps.db
+          .select()
+          .from(upload)
+          .where(
+            and(
+              inArray(upload.id, [...new Set(uploadIds)]),
+              eq(upload.threadId, sent.threadId),
+              eq(upload.memberId, sent.authorMemberId),
+            ),
+          )
+          .all();
+  for (const row of rows) {
+    if (row.memberId === null) continue;
+    if (sentBefore(deps.db, sent.threadId, sent.messageId, row.id)) continue;
+    await fileOnArrival(deps, {
+      threadId: sent.threadId,
+      senderMemberId: row.memberId,
+      workspaceId: row.workspaceId,
+      name: row.name,
+      mediaType: row.mediaType,
+      bytes: new Uint8Array(await readFile(uploadPath(deps.dataDir, row))),
+    });
   }
 }

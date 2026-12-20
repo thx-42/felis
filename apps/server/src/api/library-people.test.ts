@@ -201,4 +201,12 @@ test("PUT people refuses a card the reader cannot see", async () => {
     .all();
   expect(logs).toHaveLength(1);
   expect(logs[0]).toMatchObject({ kind: "library" });
+  // Léa cannot see Teo's card: clearing her links leaves his in place.
+  const cleared = await send(leaBrowser, `${base}/documents/people`, "PUT", {
+    path: added.path,
+    people: [],
+  });
+  expect(cleared.status).toBe(200);
+  const after = await docDetail(server, base, added.path);
+  expect(after.people.map((one) => one.cardId)).toEqual([hiddenCard.id]);
 });

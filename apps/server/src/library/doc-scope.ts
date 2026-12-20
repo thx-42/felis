@@ -57,8 +57,8 @@ export function isTheirs(
 }
 
 /**
- * May the agent open this document in this turn. A document that is not
- * there is left to the tool, which says so.
+ * May the agent open this document in this turn. A document whose companion
+ * note is gone belongs to nobody known, so a limited requester cannot open it.
  */
 export async function mayOpenDocument(
   where: { db: Database; dataDir: string; target: LibraryTarget },
@@ -79,8 +79,9 @@ export async function mayOpenDocument(
       storedDocumentOf(safePath, content).header,
     );
   } catch (error) {
+    // Whose it is cannot be told: it stays closed.
     if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") {
-      return true;
+      return false;
     }
     throw error;
   }

@@ -143,8 +143,18 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
         (hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`,
       ),
     );
-    for (const doc of searchDocuments(where.db, where.target, query)) {
+    // "Only theirs" filters after the search: it looks further, then keeps 50.
+    const hits = searchDocuments(
+      where.db,
+      where.target,
+      query,
+      allNotes ? 50 : 1000,
+    );
+    let kept = 0;
+    for (const doc of hits) {
+      if (kept >= 50) break;
       if (!(await mine(doc.path))) continue;
+      kept += 1;
       const whereKey = `runs:model.library.where.${doc.hit?.where ?? "name"}`;
       const label = translate(where.locale, whereKey as TextKey);
       const snippet = (doc.hit?.snippet ?? "").replace(/\s+/g, " ");

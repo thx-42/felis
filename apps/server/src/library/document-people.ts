@@ -8,9 +8,8 @@ import type {
 import { and, asc, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
-import { readAgentFile } from "../agents/agent-store.ts";
 import type { Database } from "../db/database.ts";
-import { agent, card, documentText, member } from "../db/schema.ts";
+import { agent, card, documentText } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import { assertDocumentPath } from "./document-files.ts";
@@ -70,29 +69,6 @@ export function documentPeopleOf(
     }
   }
   return people;
-}
-
-/** The reading agent's display name, from its member seat. */
-export async function classifiedByName(
-  db: Database,
-  memberId: string | null,
-): Promise<string | null> {
-  if (memberId === null) return null;
-  const row = db
-    .select({ filePath: agent.filePath, handle: agent.handle })
-    .from(member)
-    .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(eq(member.id, memberId))
-    .get();
-  if (!row) return null;
-  try {
-    return (await readAgentFile(row.filePath)).header.name;
-  } catch (error) {
-    if (error instanceof AppError && error.code === "AGENT_FILE_NOT_FOUND") {
-      return row.handle;
-    }
-    throw error;
-  }
 }
 
 async function documentPathsOf(
@@ -157,6 +133,15 @@ export async function documentsOfCard(
 }
 
 /** Manually fixes the people of a document: only cards the reader sees. */
+/** Links the reader cannot see are not theirs to remove: they stay. */
+const hiddenLinks = (db: Database, ids: string[], viewer: CardViewer) =>
+  ids.filter((id) => {
+    const row = db.select().from(card).where(eq(card.id, id)).get();
+    return row !== undefined && !maySeeCard(viewer, row);
+  });
+
+export { classifiedByName } from "./agent-name.ts";
+
 export async function setDocumentPeople(
   deps: DocumentDeps,
   target: LibraryTarget,
@@ -187,7 +172,11 @@ export async function setDocumentPeople(
     }
     const content = await readNoteContent(deps.dataDir, target, path);
     const stored = storedDocumentOf(path, content);
-    const header = { ...content.header, people };
+    const kept = hiddenLinks(deps.db, stored.people, context.viewer);
+    const header = {
+      ...content.header,
+      people: [...new Set([...kept, ...people])],
+    };
     await writeNoteContent(
       libraryRoot(deps.dataDir, target),
       path,

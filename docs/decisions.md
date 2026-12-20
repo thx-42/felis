@@ -4593,3 +4593,10 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   ailleurs y entre seulement à la main. Les fichiers de la Gateway et les pièces jointes d'e-mails
   ne sont pas encore conservés par felis (seulement leurs métadonnées) : leur classement attend
   qu'ils le soient.
+- **Après revue** : un document de bibliothèque personnelle ne nourrit aucune fiche (les admins
+  liraient ce que l'agent personnel a lu) ; le journal d'un classement cite les noms lus dans le
+  document, pas les fiches rapprochées, et n'est rattaché à personne ; un document dont la note
+  compagnon a disparu reste fermé pour « seulement les siens », et la recherche filtrée cherche plus
+  loin avant de garder 50 résultats ; corriger les personnes d'un document laisse les liens qu'on
+  ne voit pas ; un fichier se range quand le message qui l'envoie part, pas quand on le choisit
+  dans le brouillon, et une seule fois.

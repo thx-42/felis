@@ -162,6 +162,17 @@ function createPartyCard(
   return { id: row.id, name: row.name };
 }
 
+function cardNames(db: Database, workspaceId: string): Map<string, string> {
+  return new Map(
+    db
+      .select({ id: card.id, name: card.name })
+      .from(card)
+      .where(eq(card.workspaceId, workspaceId))
+      .all()
+      .map((row) => [row.id, row.name] as const),
+  );
+}
+
 export type LinkedDocument = {
   people: string[];
   names: string[];
@@ -178,6 +189,11 @@ export function linkDocumentParties(input: {
   masker: Masker;
 }): LinkedDocument {
   const { db, target, path, document, parties, readerMemberId } = input;
+  // A personal library is its owner's alone, and admins read every card: its
+  // documents never feed workspace cards (D-301).
+  if (typeof target !== "string" && target.kind === "agent") {
+    return { people: [...document.people], names: [] };
+  }
   const workspaceId = workspaceOfLibrary(db, target);
   const at = new Date();
   return db.transaction(() => {
@@ -188,14 +204,7 @@ export function linkDocumentParties(input: {
       masker: input.masker,
     };
     const byName = matchableNames(db, workspaceId, document.addedBy);
-    const namesById = new Map<string, string>();
-    for (const row of db
-      .select({ id: card.id, name: card.name })
-      .from(card)
-      .where(eq(card.workspaceId, workspaceId))
-      .all()) {
-      namesById.set(row.id, row.name);
-    }
+    const namesById = cardNames(db, workspaceId);
     const linked: CardMatch[] = [];
     for (const party of parties) {
       const name = party.name.trim();
@@ -229,16 +238,19 @@ export function linkDocumentParties(input: {
       if (!people.includes(one.id)) people.push(one.id);
     }
     const names = linked.map((one) => one.name);
+    // The log says what the document says, not which card it matched: a
+    // matched card's own name may be one the uploader cannot see.
+    const said = parties.map((party) => party.name.trim()).filter(Boolean);
     recordChange(db, input.masker, {
       workspaceId,
       kind: "library",
       objectType: "document",
       objectId: path,
       summaryKey: "documentClassified",
-      summaryParams: { name: document.name, people: names.join(", ") },
-      after: { people, cards: names },
+      summaryParams: { name: document.name, people: said.join(", ") },
+      after: { parties: said },
       agentMemberId: readerMemberId,
-      forMemberId: document.addedBy,
+      forMemberId: null,
       allowedBy: { type: "rule" },
     });
     return { people, names };
