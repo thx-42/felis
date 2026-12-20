@@ -4,8 +4,8 @@ import { message } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
+import { memberHandles } from "../runs/member-handles.ts";
 import { planningIn } from "../runs/plan.ts";
-import { memberHandles } from "../runs/prompt.ts";
 import { agentThreads } from "./idle-review-queries.ts";
 import { agentIdleReviewMode } from "./idle-summary.ts";
 import {

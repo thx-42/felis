@@ -9,7 +9,7 @@ import { cliSession, run, thread } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
-import { memberHandles } from "../runs/prompt.ts";
+import { memberHandles } from "../runs/member-handles.ts";
 import {
   askWithoutTools,
   type ToollessAsk,

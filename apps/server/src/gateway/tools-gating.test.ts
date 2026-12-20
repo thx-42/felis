@@ -9,7 +9,8 @@ import {
   thread,
 } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
-import { instructions, memberHandles, threadContext } from "../runs/prompt.ts";
+import { memberHandles } from "../runs/member-handles.ts";
+import { instructions, threadContext } from "../runs/prompt.ts";
 import { toolsFor } from "../runs/tools.ts";
 import { cleanupScenes, createScene, type Scene } from "./testing.ts";
 

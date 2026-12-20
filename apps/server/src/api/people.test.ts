@@ -11,6 +11,7 @@ import { afterEach, expect, test } from "vitest";
 import { member, memberCode, message, run } from "../db/schema.ts";
 import type { GatewayService } from "../gateway/types.ts";
 import { createJob } from "../runs/job.ts";
+import { memberHandles } from "../runs/member-handles.ts";
 import {
   addMember,
   createGatewayApp,
@@ -97,6 +98,11 @@ test("a person added with a code talks from Telegram, then WhatsApp, as one memb
     .where(eq(message.authorMemberId, added.memberId))
     .all();
   expect(said.map((one) => one.bodyMd)).toEqual(["Bonjour Moka"]);
+  // The agent reads her messages under her name, as a human.
+  expect(memberHandles(server.db, ws).get(added.memberId)).toEqual({
+    handle: "Josette",
+    kind: "humain",
+  });
   // The run that answers her is hers, though she has no account.
   const job = createJob(server.db, said[0]?.threadId ?? "", agentMemberId);
   expect(

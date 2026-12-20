@@ -11,7 +11,7 @@ import {
   user,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { memberHandles } from "../runs/prompt.ts";
+import { memberHandles } from "../runs/member-handles.ts";
 
 export type StepRow = typeof devtoolsStep.$inferSelect;
 export type ToolCallRow = typeof toolCall.$inferSelect;
