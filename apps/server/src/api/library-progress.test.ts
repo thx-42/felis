@@ -60,7 +60,7 @@ async function setUp() {
   };
 }
 
-test("a file the agent could not read keeps its text, then is read again on request", async () => {
+test("a file the agent could not read keeps its text, then is read again on request, like a read one", async () => {
   const { detail, retry, send, setModel } = await setUp();
   setModel(
     new MockLanguageModelV4({
@@ -83,6 +83,7 @@ test("a file the agent could not read keeps its text, then is read again on requ
     problem: null,
     summary: "Une liste de courses.",
   });
+  expect((await retry("documents/courses.txt")).status).toBe(202);
   expect((await retry("documents/courses.txt")).status).toBe(400);
 });
 

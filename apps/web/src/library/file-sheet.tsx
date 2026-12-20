@@ -6,7 +6,7 @@ import { useFollowUps } from "../dms/follow-up-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
-import { useDocument } from "./document-queries.ts";
+import { useDocument, useRetryDocument } from "./document-queries.ts";
 import { documentDate } from "./file-format.ts";
 import { FilePreview } from "./file-preview.tsx";
 import { ReadingSteps } from "./file-progress.tsx";
@@ -89,7 +89,32 @@ function NextStep({
   );
 }
 
-function About({ doc, onText }: { doc: DocumentDetail; onText: () => void }) {
+/** Reads a read file again: what the agent noted is written anew. */
+function ReadAgain({ scope, doc }: { scope: string; doc: DocumentDetail }) {
+  const { t } = useTranslation("rooms");
+  const retry = useRetryDocument(scope, doc.path);
+  return (
+    <Button
+      variant="ghost"
+      size="sm"
+      disabled={retry.isPending}
+      onClick={() => retry.mutate()}
+      title={t("library.files.sheet.readAgainHint")}
+    >
+      {t("library.files.sheet.readAgain")}
+    </Button>
+  );
+}
+
+function About({
+  scope,
+  doc,
+  onText,
+}: {
+  scope: string;
+  doc: DocumentDetail;
+  onText: () => void;
+}) {
   const { t } = useTranslation("rooms");
   const rows: [string, string | null][] = [
     [t("library.files.sheet.about.file"), doc.name],
@@ -122,16 +147,14 @@ function About({ doc, onText }: { doc: DocumentDetail; onText: () => void }) {
             </div>
           ))}
       </div>
-      {doc.text === null ? null : (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="self-start"
-          onClick={onText}
-        >
-          {t("library.files.sheet.showText")}
-        </Button>
-      )}
+      <div className="flex flex-wrap gap-2">
+        {doc.text === null ? null : (
+          <Button variant="ghost" size="sm" onClick={onText}>
+            {t("library.files.sheet.showText")}
+          </Button>
+        )}
+        {doc.stage === "done" ? <ReadAgain scope={scope} doc={doc} /> : null}
+      </div>
     </section>
   );
 }
@@ -184,7 +207,11 @@ function SheetBody({
             <FilePreview scope={scope} doc={doc} query={query} />
           </div>
         ) : null}
-        <About doc={doc} onText={() => setShowText((shown) => !shown)} />
+        <About
+          scope={scope}
+          doc={doc}
+          onText={() => setShowText((shown) => !shown)}
+        />
         {showText && doc.text !== null ? (
           <div className="mono max-h-[60vh] overflow-y-auto rounded-md border border-line bg-surface p-3 text-[12.5px] leading-[1.6] text-ink-2 whitespace-pre-wrap">
             <Highlight text={doc.text} query={query} />

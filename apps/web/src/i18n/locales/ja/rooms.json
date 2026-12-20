@@ -641,7 +641,9 @@
           "addedBy": "追加した人",
           "readBy": "読んだエージェント",
           "method": "読み取り元"
-        }
+        },
+        "readAgain": "ファイルを読み直す",
+        "readAgainHint": "エージェントがファイルを読み直し、記録した内容を書き直します。"
       },
       "peopleEditTitle": "{{name}} の人と企業"
     },

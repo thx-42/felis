@@ -641,7 +641,9 @@
           "addedBy": "添加者",
           "readBy": "读取者",
           "method": "读取自"
-        }
+        },
+        "readAgain": "重新读取文件",
+        "readAgainHint": "智能体重新读取文件，并重写记下的内容。"
       },
       "peopleEditTitle": "{{name}} 的人员与公司"
     },

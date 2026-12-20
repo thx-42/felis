@@ -641,7 +641,9 @@
           "addedBy": "Ajouté par",
           "readBy": "Lu par",
           "method": "Lu depuis"
-        }
+        },
+        "readAgain": "Relire le fichier",
+        "readAgainHint": "L’agent relit le fichier et réécrit ce qu’il en a noté."
       },
       "peopleEditTitle": "Personnes et entreprises de {{name}}"
     },

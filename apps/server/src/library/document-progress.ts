@@ -23,8 +23,9 @@ export function progressOf(
 }
 
 /**
- * Reads a stopped file again (D-305): its text if it could not be read, the
- * agent's part if only that failed. A file being read is left alone.
+ * Reads a file again (D-305): its text if it could not be read, the agent's
+ * part if only that failed, or all of it for a sheet read before D-307. A
+ * file being read is left alone.
  */
 export function retryReading(
   deps: DocumentDeps,
@@ -42,7 +43,11 @@ export function retryReading(
     .where(where)
     .get();
   if (!row) throw documentNotFound(path);
-  if (row.stage !== "failed" && row.stage !== "textOnly") {
+  if (
+    row.stage !== "failed" &&
+    row.stage !== "textOnly" &&
+    row.stage !== "done"
+  ) {
     throw new AppError("INVALID_REQUEST", "library:errors.documentBusy", {
       params: { path },
     });
