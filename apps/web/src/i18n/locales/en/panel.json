@@ -42,5 +42,14 @@
     "month": "Month",
     "total": "Total",
     "cap": "Cap"
+  },
+  "roleApproval": {
+    "ask": "{{name}} asks me for this: {{summary}}. Should I do it?",
+    "first": "The first answer counts; the others will see who decided.",
+    "all": "Everyone must agree: {{yes}} of {{total}} have accepted. A single refusal is enough.",
+    "allow": "Yes, go ahead",
+    "deny": "No",
+    "noted": "Your answer is recorded.",
+    "someone": "Someone"
   }
 }

@@ -132,7 +132,12 @@
     "computer": "Den Computer der Agenten verwenden",
     "pay": "Bezahlen oder kaufen",
     "vault": "Die Passwörter des Tresors verwenden",
-    "manage": "Personen, Rollen und Agenten verwalten"
+    "manage": "Personen, Rollen und Agenten verwalten",
+    "decide": {
+      "label": "Wenn eine Antwort nötig ist:",
+      "first": "Die erste Person, die antwortet, entscheidet",
+      "all": "Alle müssen zustimmen (ein einziges Nein genügt)"
+    }
   },
   "team": {
     "title": "Team",

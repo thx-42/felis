@@ -159,7 +159,10 @@
     "alwaysTool": "Permitir siempre esta herramienta",
     "serverAsks": "El servicio también te pide que confirmes:",
     "parameters": "Ver parámetros",
-    "guardDoubts": "El guardián tiene una duda:"
+    "guardDoubts": "El guardián tiene una duda:",
+    "roleAsked": "He pedido la aprobación de quienes gestionan el espacio de trabajo.",
+    "roleYes": "{{yes}} de {{total}} han aceptado",
+    "roleNoted": "Tu respuesta está anotada."
   },
   "conversation": {
     "readOnly": "Puedes leer esta sala, pero no escribir en ella.",

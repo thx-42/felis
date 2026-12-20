@@ -132,7 +132,12 @@
     "computer": "Use the agents’ computer",
     "pay": "Pay or buy",
     "vault": "Use the vault’s passwords",
-    "manage": "Manage people, roles and agents"
+    "manage": "Manage people, roles and agents",
+    "decide": {
+      "label": "When an answer is needed:",
+      "first": "the first person to answer decides",
+      "all": "everyone must agree (one refusal is enough)"
+    }
   },
   "team": {
     "title": "Team",

@@ -124,6 +124,27 @@ export function RoleForThem({ role, disabled, onChange }: Props) {
             </div>
           </div>
         ))}
+        <div className="flex flex-wrap items-center gap-3 px-3.5 py-3 text-sm text-ink-2">
+          <label className="min-w-0 flex-1" htmlFor={`role-decide-${role.id}`}>
+            {t("forThem.decide.label")}
+          </label>
+          <select
+            id={`role-decide-${role.id}`}
+            className="input min-h-9 flex-none"
+            value={role.forThem.decide}
+            disabled={disabled}
+            onChange={(event) =>
+              onChange({
+                forThem: {
+                  decide: event.target.value === "all" ? "all" : "first",
+                },
+              })
+            }
+          >
+            <option value="first">{t("forThem.decide.first")}</option>
+            <option value="all">{t("forThem.decide.all")}</option>
+          </select>
+        </div>
       </SetCard>
     </section>
   );

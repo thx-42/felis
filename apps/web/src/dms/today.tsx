@@ -9,6 +9,7 @@ import { useThreadActions } from "../chat/use-thread.ts";
 import { api } from "../lib/api.ts";
 import { Face } from "../panel/face.tsx";
 import { usePanel } from "../panel/queries.ts";
+import { RoleApprovalCard } from "./role-approval-card.tsx";
 import { topicSummary } from "./topic-summary.ts";
 
 type News = z.infer<typeof activitySchema>;
@@ -100,6 +101,11 @@ function Pending({ panel }: { panel: Panel }) {
         </h2>
       )}
       {panel.needs.map((need) => {
+        if (need.kind === "approval" && need.call.role) {
+          return (
+            <RoleApprovalCard key={need.call.id} need={need} className="mb-3" />
+          );
+        }
         const inline =
           need.kind === "question" && need.card && !need.card.looks;
         const expanded = inline && active === need;

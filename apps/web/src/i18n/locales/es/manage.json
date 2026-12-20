@@ -133,7 +133,12 @@
     "computer": "Usar el ordenador de los agentes",
     "pay": "Pagar o comprar",
     "vault": "Usar las contraseñas de la caja fuerte",
-    "manage": "Gestionar las personas, los roles y los agentes"
+    "manage": "Gestionar las personas, los roles y los agentes",
+    "decide": {
+      "label": "Cuándo hay que pedir:",
+      "first": "la primera persona que responde decide",
+      "all": "todos deben estar de acuerdo (basta con un solo rechazo)"
+    }
   },
   "team": {
     "title": "Equipo",

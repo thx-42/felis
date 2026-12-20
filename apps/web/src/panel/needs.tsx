@@ -1,6 +1,7 @@
 import type { PanelNeed } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { toolView } from "../chat/tool-view.ts";
+import { RoleApprovalCard } from "../dms/role-approval-card.tsx";
 import { Button } from "../ui/button.tsx";
 import { since } from "./clock.ts";
 import { Face } from "./face.tsx";
@@ -86,13 +87,22 @@ export function Needs({ needs }: { needs: PanelNeed[] }) {
       <h2 className="panel-heading">
         {t("forYou")} <span>{needs.length}</span>
       </h2>
-      {needs.map((need) =>
-        need.kind === "approval" ? (
+      {needs.map((need) => {
+        if (need.kind === "approval" && need.call.role) {
+          return (
+            <RoleApprovalCard
+              key={need.call.id}
+              need={need}
+              className="mx-2.5 my-1.5"
+            />
+          );
+        }
+        return need.kind === "approval" ? (
           <ApprovalNeed key={need.call.id} need={need} />
         ) : (
           <QuestionNeed key={need.runId} need={need} />
-        ),
-      )}
+        );
+      })}
     </section>
   );
 }
