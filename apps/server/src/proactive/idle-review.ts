@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { and, eq, gt, isNotNull } from "drizzle-orm";
 import type { Logger } from "pino";
-import { idleReviewState } from "../db/schema.ts";
+import { idleReviewState, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { ToollessDeps } from "../runs/toolless.ts";
@@ -42,35 +42,42 @@ export type IdleReviewDeps = ToollessDeps & {
 };
 
 function dueOpenThreads(deps: IdleReviewDeps, entry: AgentEntry, now: Date) {
-  const places = agentThreads(deps.db, entry.workspaceId, entry.memberId);
-  const lastAt = latestActivityAt(
-    deps.db,
-    places.map((p) => p.thread.id),
-  );
-  const idleMs = deps.agentIdleMs ?? defaultAgentIdleMs;
-  if (!lastAt || now.getTime() - lastAt.getTime() < idleMs) return [];
-
   const state = deps.db
     .select()
     .from(idleReviewState)
     .where(eq(idleReviewState.agentMemberId, entry.memberId))
     .get();
-  const since = state?.lastReviewedAt?.getTime() ?? 0;
+  // Cheap first: only threads digested since the last pass, in SQL.
+  const since = state?.lastReviewedAt ?? new Date(0);
   const cooldown = deps.resumeCooldownMs ?? defaultResumeCooldownMs;
-  return places.filter(({ thread: t }) => {
-    if (!t.digestedAt || t.digestedAt.getTime() <= since) return false;
-    if (
+  const due = agentThreads(
+    deps.db,
+    entry.workspaceId,
+    [entry.memberId],
+    and(isNotNull(thread.digest), gt(thread.digestedAt, since)),
+  ).filter(({ thread: t }) => {
+    const justResumed =
       state?.lastResumedThreadId === t.id &&
-      state.lastResumedAt &&
-      now.getTime() - state.lastResumedAt.getTime() < cooldown
-    ) {
-      return false;
-    }
+      state.lastResumedAt !== null &&
+      now.getTime() - state.lastResumedAt.getTime() < cooldown;
     const digest = t.digest;
-    return Boolean(
-      digest && (digest.open.length > 0 || digest.canContinueAlone),
+    return (
+      !justResumed &&
+      digest !== null &&
+      (digest.open.length > 0 || digest.canContinueAlone)
     );
   });
+  if (due.length === 0) return [];
+  const everyThread = agentThreads(deps.db, entry.workspaceId, [
+    entry.memberId,
+  ]);
+  const lastAt = latestActivityAt(
+    deps.db,
+    everyThread.map((p) => p.thread.id),
+  );
+  const idleMs = deps.agentIdleMs ?? defaultAgentIdleMs;
+  if (!lastAt || now.getTime() - lastAt.getTime() < idleMs) return [];
+  return due;
 }
 
 function startAgentReview(

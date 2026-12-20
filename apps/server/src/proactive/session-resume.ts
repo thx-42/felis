@@ -1,50 +1,53 @@
-import { and, asc, desc, eq, inArray, isNotNull } from "drizzle-orm";
-import { readsThread, threadPlace } from "../chat/access.ts";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { idleReviewState, member, message, run, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { hiddenAsk } from "./hidden-ask.ts";
+import { agentThreads } from "./idle-review-queries.ts";
 import { resumeThreadInput } from "./session-tool-specs.ts";
 import type { SessionToolWhere } from "./session-tools.ts";
+
+/** A session tool call made from a review thread, for its human. */
+export type SessionWhere = SessionToolWhere & { reviewer: string };
 
 const resumeCooldownMs = 60 * 60_000;
 const maxResumesPerDay = 3;
 const dailyResumes = new Map<string, { day: string; count: number }>();
 
-export function isReviewThread(
+/** The human a hidden review or heartbeat thread works for, if it is one. */
+export function reviewerOf(
   db: Database,
   threadId: string | undefined,
-): boolean {
-  if (!threadId) return false;
+): string | undefined {
+  if (!threadId) return undefined;
   const row = db
     .select({
       hidden: thread.hidden,
       forGoal: thread.forGoal,
       workflowRunId: thread.workflowRunId,
+      createdBy: thread.createdByMemberId,
     })
     .from(thread)
     .where(eq(thread.id, threadId))
     .get();
-  return row?.hidden === true && !row.forGoal && row.workflowRunId === null;
+  const review =
+    row?.hidden === true && !row.forGoal && row.workflowRunId === null;
+  return review ? row.createdBy : undefined;
 }
 
-export function readablePlace(where: SessionToolWhere, threadId: string) {
-  const place = threadPlace(where.db, threadId);
-  if (
-    !place ||
-    place.channel.workspaceId !== where.workspaceId ||
-    place.channel.projectId !== null ||
-    place.thread.workflowRunId !== null ||
-    place.thread.hidden ||
-    place.thread.forArtifact ||
-    place.thread.forGoal ||
-    place.thread.temporary ||
-    !readsThread(where.db, place, where.agentMemberId)
-  ) {
-    return undefined;
-  }
-  return place;
+export function isReviewThread(db: Database, threadId: string | undefined) {
+  return reviewerOf(db, threadId) !== undefined;
+}
+
+/** A thread both the agent and the review's human may read (D-294). */
+export function readablePlace(where: SessionWhere, threadId: string) {
+  return agentThreads(
+    where.db,
+    where.workspaceId,
+    [where.agentMemberId, where.reviewer],
+    eq(thread.id, threadId),
+  )[0];
 }
 
 function canResumeNow(
@@ -98,7 +101,7 @@ function recordResume(
     .run();
 }
 
-function humanAuthorIn(where: SessionToolWhere, threadId: string): string {
+function humanAuthorIn(where: SessionWhere, threadId: string): string {
   const human = where.db
     .select({ memberId: member.id })
     .from(message)
@@ -113,20 +116,11 @@ function humanAuthorIn(where: SessionToolWhere, threadId: string): string {
     .orderBy(desc(message.id))
     .limit(1)
     .get();
-  if (human) return human.memberId;
-  const fallback = where.db
-    .select({ id: member.id })
-    .from(member)
-    .where(
-      and(eq(member.workspaceId, where.workspaceId), isNotNull(member.userId)),
-    )
-    .orderBy(asc(member.id))
-    .limit(1)
-    .get();
-  return fallback?.id ?? where.agentMemberId;
+  // Never someone the thread does not involve: the review's human reads it.
+  return human?.memberId ?? where.reviewer;
 }
 
-export function resumeOne(where: SessionToolWhere, raw: unknown) {
+export function resumeOne(where: SessionWhere, raw: unknown) {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const parsed = resumeThreadInput.safeParse(raw);
   if (!parsed.success) {

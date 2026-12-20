@@ -89,7 +89,6 @@ const phaticPhrases = new Set([
   "vale",
   "de acuerdo",
   "perfecto",
-  "genial",
   "sin problema",
   "danke",
   "vielen dank",

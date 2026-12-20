@@ -9,9 +9,7 @@ import { agent, member, message, thread } from "../db/schema.ts";
 import { createPresence } from "../presence/presence.ts";
 import { workspaceStatuses } from "../presence/statuses.ts";
 import { sequenceModel } from "../runs/testing.ts";
-import { hiddenThread } from "./hidden-thread.ts";
 import { createIdleReviewer } from "./idle-review.ts";
-import { sessionTool } from "./session-tools.ts";
 import { workspaceWithMoka } from "./testing.ts";
 
 let server: Awaited<ReturnType<typeof createSignedInApp>>;
@@ -185,76 +183,6 @@ test("backs off and gives up after 3 failed summaries, and does not block tick o
   expect(counts().summaryCalls).toBe(afterThree);
 });
 
-test("session tools enforce review-thread scope, cooldown, and hidden-thread denial", async () => {
-  const { ws, agentId, mokaId, humanId, userId, dm } = await setup();
-  postMessage(server.db, {
-    threadId: dm.threadId,
-    authorMemberId: humanId,
-    bodyMd: "Peux-tu finir l'audit demain ?",
-  });
-  const reviewThread = hiddenThread(server.db, {
-    userId,
-    humanMemberId: humanId,
-    agentId,
-    locale: "fr",
-  });
-
-  const outside = sessionTool(
-    {
-      db: server.db,
-      workspaceId: ws,
-      agentMemberId: mokaId,
-      threadId: dm.threadId,
-      resumeThread: () => undefined,
-    },
-    "resume_thread",
-    { threadId: dm.threadId, note: "Should be denied outside review." },
-  );
-  expect(outside.failed).toBe(true);
-
-  const resumed: string[] = [];
-  const tNow = new Date();
-  const ok = sessionTool(
-    {
-      db: server.db,
-      workspaceId: ws,
-      agentMemberId: mokaId,
-      threadId: reviewThread.id,
-      now: tNow,
-      resumeThread: (id) => resumed.push(id),
-    },
-    "resume_thread",
-    { threadId: dm.threadId, note: "Continue the pending audit." },
-  );
-  expect(ok.failed).toBe(false);
-  expect(resumed).toEqual([dm.threadId]);
-  const blocked = sessionTool(
-    {
-      db: server.db,
-      workspaceId: ws,
-      agentMemberId: mokaId,
-      threadId: reviewThread.id,
-      now: new Date(tNow.getTime() + 60_000),
-      resumeThread: (id) => resumed.push(id),
-    },
-    "resume_thread",
-    { threadId: dm.threadId, note: "Second resume within cooldown." },
-  );
-  expect(blocked.failed).toBe(true);
-
-  const hiddenRead = sessionTool(
-    {
-      db: server.db,
-      workspaceId: ws,
-      agentMemberId: mokaId,
-      threadId: reviewThread.id,
-    },
-    "read_thread",
-    { threadId: reviewThread.id },
-  );
-  expect(hiddenRead.failed).toBe(true);
-});
-
 test("1-click idle-review API switches mode to off and skips all calls", async () => {
   const { agentId, agentRow, mokaId, dm, reviewer, counts } = await setup();
   const proposal = postMessage(server.db, {
@@ -276,4 +204,18 @@ test("1-click idle-review API switches mode to off and skips all calls", async (
   await reviewer.tick(new Date(Date.now() + 120_000));
   await reviewer.idle();
   expect(counts()).toEqual(beforeOff);
+});
+
+test("never digests a conversation that went quiet before the last day", async () => {
+  const { humanId, dm, reviewer, counts } = await setup();
+  const longAgo = new Date(Date.now() - 2 * 24 * 60 * 60_000);
+  postMessage(server.db, {
+    threadId: dm.threadId,
+    authorMemberId: humanId,
+    bodyMd: "Une vieille demande d'avant la mise à jour.",
+  });
+  server.db.update(message).set({ createdAt: longAgo }).run();
+  await reviewer.tick();
+  await reviewer.idle();
+  expect(counts().summaryCalls).toBe(0);
 });

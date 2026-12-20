@@ -1,4 +1,13 @@
-import { and, asc, desc, eq, inArray, isNotNull, isNull } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  type SQL,
+} from "drizzle-orm";
 import { readsThread } from "../chat/access.ts";
 import type { Database } from "../db/database.ts";
 import {
@@ -18,21 +27,23 @@ export type AgentEntry = {
   ownerUserId: string | null;
 };
 
+/** Conversations an idle pass may look at: none of a project, workflow, artifact or goal. */
+const reviewable = () =>
+  and(
+    isNull(channel.projectId),
+    isNull(thread.workflowRunId),
+    eq(thread.hidden, false),
+    eq(thread.forArtifact, false),
+    eq(thread.forGoal, false),
+    eq(thread.temporary, false),
+  );
+
 export function candidateThreads(db: Database) {
   return db
     .select({ thread, channel })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(
-      and(
-        isNull(channel.projectId),
-        isNull(thread.workflowRunId),
-        eq(thread.hidden, false),
-        eq(thread.forArtifact, false),
-        eq(thread.forGoal, false),
-        eq(thread.temporary, false),
-      ),
-    )
+    .where(reviewable())
     .all();
 }
 
@@ -90,28 +101,20 @@ export function isAgentBusy(db: Database, memberId: string): boolean {
   );
 }
 
+/** The workspace's reviewable threads that every one of `readers` may read. */
 export function agentThreads(
   db: Database,
   workspaceId: string,
-  memberId: string,
+  readers: readonly string[],
+  also?: SQL,
 ) {
   return db
     .select({ thread, channel })
     .from(thread)
     .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(
-      and(
-        eq(channel.workspaceId, workspaceId),
-        isNull(channel.projectId),
-        isNull(thread.workflowRunId),
-        eq(thread.hidden, false),
-        eq(thread.forArtifact, false),
-        eq(thread.forGoal, false),
-        eq(thread.temporary, false),
-      ),
-    )
+    .where(and(eq(channel.workspaceId, workspaceId), reviewable(), also))
     .all()
-    .filter((place) => readsThread(db, place, memberId));
+    .filter((place) => readers.every((id) => readsThread(db, place, id)));
 }
 
 export function latestActivityAt(

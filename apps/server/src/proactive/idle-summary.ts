@@ -21,6 +21,8 @@ const defaultMaxPerTick = 3;
 const maxFailuresPerMessage = 3;
 const baseBackoffMs = 2 * 60_000;
 const transcriptMax = 40_000;
+/** Older conversations are never digested: no paid backlog after an upgrade. */
+const maxQuietMs = 24 * 60 * 60_000;
 
 export type IdleSummaryDeps = ToollessDeps & {
   logger: Pick<Logger, "warn" | "error">;
@@ -179,9 +181,8 @@ async function processThread(
 ): Promise<boolean> {
   const latest = latestVisibleMessage(deps.db, place.thread.id);
   if (!latest || place.thread.digestedMessageId === latest.id) return false;
-  if (state.now.getTime() - latest.createdAt.getTime() < state.threadIdleMs) {
-    return false;
-  }
+  const quietMs = state.now.getTime() - latest.createdAt.getTime();
+  if (quietMs < state.threadIdleMs || quietMs > maxQuietMs) return false;
   const failed = state.failures.get(place.thread.id);
   if (
     failed &&

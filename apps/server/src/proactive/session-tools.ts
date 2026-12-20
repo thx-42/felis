@@ -1,14 +1,19 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
-import { readsThread } from "../chat/access.ts";
+import { and, desc, eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
-import { channel, message, thread } from "../db/schema.ts";
+import { message } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { planningIn } from "../runs/plan.ts";
 import { memberHandles } from "../runs/prompt.ts";
+import { agentThreads } from "./idle-review-queries.ts";
 import { agentIdleReviewMode } from "./idle-summary.ts";
-import { isReviewThread, readablePlace, resumeOne } from "./session-resume.ts";
+import {
+  readablePlace,
+  resumeOne,
+  reviewerOf,
+  type SessionWhere,
+} from "./session-resume.ts";
 import {
   listSessionsInput,
   readThreadInput,
@@ -33,31 +38,7 @@ export type SessionToolWhere = {
 
 type Answer = { text: string; failed: boolean };
 
-function accessibleThreads(
-  db: Database,
-  workspaceId: string,
-  memberId: string,
-) {
-  return db
-    .select({ thread, channel })
-    .from(thread)
-    .innerJoin(channel, eq(channel.id, thread.channelId))
-    .where(
-      and(
-        eq(channel.workspaceId, workspaceId),
-        isNull(channel.projectId),
-        isNull(thread.workflowRunId),
-        eq(thread.hidden, false),
-        eq(thread.forArtifact, false),
-        eq(thread.forGoal, false),
-        eq(thread.temporary, false),
-      ),
-    )
-    .all()
-    .filter((place) => readsThread(db, place, memberId));
-}
-
-function listRecent(where: SessionToolWhere, raw: unknown): Answer {
+function listRecent(where: SessionWhere, raw: unknown): Answer {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const parsed = listSessionsInput.safeParse(raw ?? {});
   if (!parsed.success) {
@@ -68,11 +49,10 @@ function listRecent(where: SessionToolWhere, raw: unknown): Answer {
   }
   const limit = parsed.data.limit ?? 10;
   const onlyOpen = parsed.data.onlyOpen === true;
-  const rows = accessibleThreads(
-    where.db,
-    where.workspaceId,
+  const rows = agentThreads(where.db, where.workspaceId, [
     where.agentMemberId,
-  )
+    where.reviewer,
+  ])
     .map((place) => {
       const last = where.db
         .select({ at: message.createdAt })
@@ -115,7 +95,7 @@ function listRecent(where: SessionToolWhere, raw: unknown): Answer {
   return { text: lines.join("\n\n"), failed: false };
 }
 
-function readOne(where: SessionToolWhere, raw: unknown): Answer {
+function readOne(where: SessionWhere, raw: unknown): Answer {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const parsed = readThreadInput.safeParse(raw);
   if (!parsed.success) {
@@ -166,6 +146,8 @@ export function sessionTool(
   raw: unknown,
 ): Answer {
   const action = name === "resume_thread" ? "session.resume" : "session.read";
+  // Only a hidden review thread works with sessions, for its own human.
+  const reviewer = reviewerOf(where.db, where.threadId);
   const verdict = authorize({
     actorMemberId: where.agentMemberId,
     targetMemberId: where.agentMemberId,
@@ -174,18 +156,19 @@ export function sessionTool(
     ...(action === "session.resume" && {
       idleReview: {
         mode: agentIdleReviewMode(where.db, where.agentMemberId),
-        inReview: isReviewThread(where.db, where.threadId),
+        inReview: reviewer !== undefined,
       },
     }),
   });
-  if (verdict !== "allow") {
+  if (verdict !== "allow" || reviewer === undefined) {
     const locale = workspaceLocale(where.db, where.workspaceId);
     return {
       text: translate(locale, "runs:model.refusedByRule"),
       failed: true,
     };
   }
-  if (name === "list_recent_sessions") return listRecent(where, raw);
-  if (name === "read_thread") return readOne(where, raw);
-  return resumeOne(where, raw);
+  const scoped = { ...where, reviewer };
+  if (name === "list_recent_sessions") return listRecent(scoped, raw);
+  if (name === "read_thread") return readOne(scoped, raw);
+  return resumeOne(scoped, raw);
 }
