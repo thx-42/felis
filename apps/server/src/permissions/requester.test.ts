@@ -57,11 +57,11 @@ test("the running turn's requester applies without being passed", () => {
   expect(verdict).toBe("deny");
 });
 
-test("only their own documents opens no note, and a read-only tool stays open", () => {
+test("only their own documents is a filter, and a read-only tool stays open", () => {
   const reader = asked(forThemKinds.reader);
   expect(
     authorize({ ...self, action: "library.read", requester: reader }),
-  ).toBe("deny");
+  ).toBe("allow");
   const mcp = { server: "s", tool: "t", readOnly: true };
   const powers = { mcp: [{ server: "s" }] };
   expect(

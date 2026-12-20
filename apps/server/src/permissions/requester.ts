@@ -75,10 +75,9 @@ export function roleVerdict(asked: Asked): RoleVerdict {
   const requester = asked.requester ?? currentRequester();
   if (!requester || requester.forThem === "owner") return "allow";
   const { forThem } = requester;
-  if (asked.action === "library.read") {
-    // Until documents are linked to people, "only theirs" opens no note.
-    return forThem.docScope === "all" ? "allow" : "deny";
-  }
+  // "Only theirs" is a filter, applied by the library tools (doc-scope.ts):
+  // the action itself is allowed, then each document is checked (D-297).
+  if (asked.action === "library.read") return "allow";
   if (asked.action === "mcp.call") {
     return asked.mcp?.readOnly === false ? verdictOf[forThem.send] : "allow";
   }

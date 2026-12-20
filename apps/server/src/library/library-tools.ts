@@ -11,12 +11,13 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { refusalText } from "../permissions/requester.ts";
 import { planningIn } from "../runs/plan.ts";
-import { listDocuments, searchDocuments } from "./document-store.ts";
 import {
-  documentToolNames,
-  documentToolSpecs,
-  runDocumentTool,
-} from "./document-tools.ts";
+  docScopeNow,
+  mayOpenDocument,
+  scopedDocumentTool,
+} from "./doc-scope.ts";
+import { listDocuments, searchDocuments } from "./document-store.ts";
+import { documentToolNames, documentToolSpecs } from "./document-tools.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
 import { type LibraryTarget, readNoteBody } from "./note-file.ts";
@@ -119,29 +120,31 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
   const { query } =
     librarySpecs[where.locale].search_library.inputSchema.parse(raw);
   const found: string[] = [];
+  const scope = docScopeNow();
+  // "Only theirs": notes belong to nobody, so only their documents show.
+  const allNotes = scope === "all";
+  const mine = (path: string) => mayOpenDocument(where, scope, path);
   if (query.trim() === "") {
-    const notes = await listNotes(where.dataDir, where.target);
+    const notes = allNotes ? await listNotes(where.dataDir, where.target) : [];
     const docs = await listDocuments(
       { db: where.db, dataDir: where.dataDir },
       where.target,
     );
-    found.push(
-      ...notes.map((note) => `- ${note.path}`),
-      ...docs.map((doc) => `- ${doc.path}`),
-    );
+    found.push(...notes.map((note) => `- ${note.path}`));
+    for (const doc of docs) {
+      if (await mine(doc.path)) found.push(`- ${doc.path}`);
+    }
   } else {
-    const notes = await searchNotes(
-      where.db,
-      where.dataDir,
-      where.target,
-      query,
-    );
+    const notes = allNotes
+      ? await searchNotes(where.db, where.dataDir, where.target, query)
+      : [];
     found.push(
       ...notes.map(
         (hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`,
       ),
     );
     for (const doc of searchDocuments(where.db, where.target, query)) {
+      if (!(await mine(doc.path))) continue;
       const whereKey = `runs:model.library.where.${doc.hit?.where ?? "name"}`;
       const label = translate(where.locale, whereKey as TextKey);
       const snippet = (doc.hit?.snippet ?? "").replace(/\s+/g, " ");
@@ -157,6 +160,12 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
 
 async function read(where: Ready, raw: unknown): Promise<Answer> {
   const { path } = librarySpecs[where.locale].read_note.inputSchema.parse(raw);
+  if (docScopeNow() !== "all") {
+    return {
+      text: refusalText(where.locale, { action: "library.read" }),
+      failed: true,
+    };
+  }
   const note = await readNote(where.dataDir, where.target, path);
   const back = note.backlinks.map((entry) => entry.path).join(", ");
   return ok(
@@ -249,7 +258,7 @@ export async function libraryTool(
   const isDocument = (documentToolNames as readonly string[]).includes(name);
   const run: ((ready: Ready, value: unknown) => Promise<Answer>) | undefined =
     isDocument
-      ? (ready, value) => runDocumentTool(ready, name, value)
+      ? (ready, value) => scopedDocumentTool(ready, name, value)
       : handler;
   const verdict =
     action &&
