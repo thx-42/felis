@@ -527,10 +527,48 @@
     "tabsLabel": "Contenu de la bibliothèque",
     "tabs": {
       "notes": "Notes",
+      "files": "Fichiers",
       "memory": "Mémoire",
       "skills": "Skills",
       "sessions": "Sessions",
       "vault": "Coffre"
+    },
+    "files": {
+      "add": "Ajouter des fichiers",
+      "adding": "Ajout…",
+      "addNoteLabel": "Ajouter une note sur ce fichier",
+      "addNotePlaceholder": "Ajouter une note…",
+      "addNoteSubmit": "Ajouter",
+      "empty": "Aucun fichier pour l’instant. Ajoute un PDF, une photo ou un document : l’agent le lit et le retrouve ensuite par son contenu.",
+      "failed": "Ce fichier n’a pas pu être lu.",
+      "foundIn": "Trouvé dans {{where}} :",
+      "noResults": "Aucun fichier ne parle de « {{query}} ».",
+      "notesHint": "L’agent relit ces notes à chaque fois qu’il retrouve ce fichier, et en ajoute quand il apprend quelque chose dessus.",
+      "pending": "Lecture en cours…",
+      "places": {
+        "name": "le nom",
+        "data": "les données",
+        "notes": "une note",
+        "text": "le texte"
+      },
+      "preview": "Aperçu de {{name}}",
+      "read": {
+        "docx": "Texte du document",
+        "ocr": "Lu par reconnaissance de texte",
+        "pdfText_one": "Texte du PDF · {{count}} page",
+        "pdfText_many": "Texte du PDF · {{count}} pages",
+        "pdfText_other": "Texte du PDF · {{count}} pages",
+        "plain": "Texte"
+      },
+      "relevant": "Ce que l’agent a relevé",
+      "searchLabel": "Chercher dans les fichiers",
+      "searchPlaceholder": "Chercher dans le contenu, les notes…",
+      "tabs": {
+        "notes": "Notes · {{count}}",
+        "summary": "Résumé",
+        "text": "Texte lu"
+      },
+      "tabsLabel": "Informations du fichier"
     },
     "skills": {
       "listLabel": "Liste des skills",

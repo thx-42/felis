@@ -9,10 +9,11 @@ export const workflowsSearchSchema = z.object({
 });
 export const librarySearchSchema = z.object({
   tab: z
-    .enum(["notes", "memory", "skills", "sessions"])
+    .enum(["notes", "files", "memory", "skills", "sessions"])
     .optional()
     .catch(undefined),
   note: z.string().optional().catch(undefined),
+  file: z.string().optional().catch(undefined),
   agent: z.string().optional().catch(undefined),
   skill: z.string().optional().catch(undefined),
   q: z.string().optional().catch(undefined),

@@ -527,10 +527,48 @@
     "tabsLabel": "Library content",
     "tabs": {
       "notes": "Notes",
+      "files": "Files",
       "memory": "Memory",
       "skills": "Skills",
       "sessions": "Sessions",
       "vault": "Vault"
+    },
+    "files": {
+      "add": "Add files",
+      "adding": "Adding…",
+      "addNoteLabel": "Add a note on this file",
+      "addNotePlaceholder": "Add a note…",
+      "addNoteSubmit": "Add",
+      "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
+      "failed": "This file could not be read.",
+      "foundIn": "Found in {{where}}:",
+      "noResults": "No file mentions “{{query}}”.",
+      "notesHint": "The agent rereads these notes every time it finds this file, and adds to them when it learns something about it.",
+      "pending": "Reading…",
+      "places": {
+        "name": "the name",
+        "data": "the data",
+        "notes": "a note",
+        "text": "the text"
+      },
+      "preview": "Preview of {{name}}",
+      "read": {
+        "docx": "Document text",
+        "ocr": "Read by text recognition",
+        "pdfText_one": "PDF text · {{count}} page",
+        "pdfText_many": "PDF text · {{count}} pages",
+        "pdfText_other": "PDF text · {{count}} pages",
+        "plain": "Text"
+      },
+      "relevant": "What the agent noted",
+      "searchLabel": "Search files",
+      "searchPlaceholder": "Search the content, the notes…",
+      "tabs": {
+        "notes": "Notes · {{count}}",
+        "summary": "Summary",
+        "text": "Read text"
+      },
+      "tabsLabel": "File information"
     },
     "skills": {
       "listLabel": "Skills list",

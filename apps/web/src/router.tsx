@@ -86,12 +86,13 @@ function AgentTalksRoute() {
 
 function LibraryRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { tab, note, agent, skill, q } = libraryRoute.useSearch();
+  const { tab, note, file, agent, skill, q } = libraryRoute.useSearch();
   return workspaceId === undefined ? null : (
     <LibraryPage
       workspaceId={workspaceId}
       tab={tab ?? "notes"}
       note={note}
+      file={file}
       agent={agent}
       skill={skill}
       q={q}

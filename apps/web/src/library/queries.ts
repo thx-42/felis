@@ -17,12 +17,12 @@ export type LibraryScope =
   | { kind: "workspace"; id: string }
   | { kind: "agent"; id: string };
 
-function scopeKey(scope: LibraryScope): readonly string[] {
+export function scopeKey(scope: LibraryScope): readonly string[] {
   if (typeof scope === "string") return [scope];
   return scope.kind === "agent" ? ["agent", scope.id] : [scope.id];
 }
 
-const base = (scope: LibraryScope) => {
+export const base = (scope: LibraryScope): string => {
   const agent = typeof scope !== "string" && scope.kind === "agent";
   const id = typeof scope === "string" ? scope : scope.id;
   const kind = agent ? "agents" : "workspaces";

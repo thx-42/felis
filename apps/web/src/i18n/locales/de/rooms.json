@@ -527,10 +527,48 @@
     "tabsLabel": "Bibliotheksinhalt",
     "tabs": {
       "notes": "Notizen",
+      "files": "Dateien",
       "memory": "Gedächtnis",
       "skills": "Skills",
       "sessions": "Sitzungen",
       "vault": "Tresor"
+    },
+    "files": {
+      "add": "Dateien hinzufügen",
+      "adding": "Wird hinzugefügt…",
+      "addNoteLabel": "Notiz zu dieser Datei hinzufügen",
+      "addNotePlaceholder": "Notiz hinzufügen…",
+      "addNoteSubmit": "Hinzufügen",
+      "empty": "Noch keine Dateien. Füge ein PDF, ein Foto oder ein Dokument hinzu: Der Agent liest es und findet es später über seinen Inhalt wieder.",
+      "failed": "Diese Datei konnte nicht gelesen werden.",
+      "foundIn": "Treffer – {{where}}:",
+      "noResults": "Keine Datei erwähnt „{{query}}“.",
+      "notesHint": "Der Agent liest diese Notizen jedes Mal neu, wenn er diese Datei wiederfindet, und ergänzt sie, wenn er etwas darüber lernt.",
+      "pending": "Wird gelesen…",
+      "places": {
+        "name": "Name",
+        "data": "Daten",
+        "notes": "Notiz",
+        "text": "Text"
+      },
+      "preview": "Vorschau von {{name}}",
+      "read": {
+        "docx": "Text des Dokuments",
+        "ocr": "Per Texterkennung gelesen",
+        "pdfText_one": "PDF-Text · {{count}} Seite",
+        "pdfText_many": "PDF-Text · {{count}} Seiten",
+        "pdfText_other": "PDF-Text · {{count}} Seiten",
+        "plain": "Text"
+      },
+      "relevant": "Was der Agent erfasst hat",
+      "searchLabel": "Dateien durchsuchen",
+      "searchPlaceholder": "Inhalt, Notizen durchsuchen…",
+      "tabs": {
+        "notes": "Notizen · {{count}}",
+        "summary": "Zusammenfassung",
+        "text": "Gelesener Text"
+      },
+      "tabsLabel": "Dateiinformationen"
     },
     "skills": {
       "listLabel": "Skill-Liste",
