@@ -318,7 +318,8 @@
     "title": "Relier ton compte à {{label}}",
     "prompt": "Envoie ce code à {{who}} en message privé, depuis ton compte :",
     "waiting": "En attente du message",
-    "valid10Min": "Valable 10 min",
+    "validFor": "Valable {{clock}}",
+    "expired": "Code expiré. Relance la liaison pour en obtenir un nouveau.",
     "done": "C’est fait. {{agent}} te reconnaît sur {{network}}.",
     "fallbackBot": "ton bot",
     "fallbackNumber": "ce numéro"

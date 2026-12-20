@@ -318,7 +318,8 @@
     "title": "Konto mit {{label}} verknüpfen",
     "prompt": "Sende diesen Code an {{who}} als private Nachricht von deinem Konto aus:",
     "waiting": "Warten auf die Nachricht",
-    "valid10Min": "10 Min. gültig",
+    "validFor": "Noch {{clock}} gültig",
+    "expired": "Dieser Code ist abgelaufen. Starte die Verknüpfung erneut, um einen neuen zu erhalten.",
     "done": "Erledigt. {{agent}} erkennt dich auf {{network}}.",
     "fallbackBot": "deinen Bot",
     "fallbackNumber": "diese Nummer"
