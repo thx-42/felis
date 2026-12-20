@@ -13,7 +13,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 // Only read inside references(): the cycle with schema.ts is harmless.
 import { card, cardFact, personQuestion } from "./people-schema.ts";
-import { thread, workspace } from "./schema.ts";
+import { member, thread, workspace } from "./schema.ts";
 
 /** A file sent in a conversation; its bytes live in data/workspaces/<ws>/files. */
 export const upload = sqliteTable(
@@ -129,4 +129,17 @@ export const dossierEvent = sqliteTable(
       foreignColumns: [documentText.libraryKey, documentText.path],
     }).onDelete("cascade"),
   ],
+);
+
+/** An anomaly already told to a member, so it is never told twice (D-318). */
+export const dossierAlert = sqliteTable(
+  "dossier_alert",
+  {
+    memberId: text("member_id")
+      .notNull()
+      .references(() => member.id, { onDelete: "cascade" }),
+    alertKey: text("alert_key").notNull(),
+    sentAt: integer("sent_at", { mode: "timestamp_ms" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.memberId, t.alertKey] })],
 );

@@ -23,5 +23,25 @@
   "followUp": {
     "card": "ファイル「{{name}}」（{{path}}）の次の対応。期限：{{due}}。",
     "noDue": "なし"
+  },
+  "dossierAlerts": {
+    "intro_one": "案件に異常が見つかりました：",
+    "intro_other": "案件に {{count}} 件の異常が見つかりました：",
+    "more": "ほか {{count}} 件はライブラリの案件タブにあります。",
+    "line": "{{kind}} — {{issuer}} {{reference}}",
+    "kinds": {
+      "missingCurrency": "通貨のない金額",
+      "amountOverflow": "合計が正確に計算できる範囲を超えています",
+      "missingAmount": "金額の欠落",
+      "mixedCurrencies": "通貨の混在",
+      "negativeBalance": "マイナスの残高",
+      "creditExceedsInvoiced": "貸方額が請求額を超過",
+      "futureDate": "未来の日付",
+      "missingReceipt": "受領の証拠なし",
+      "paymentBeforeInvoice": "請求前の支払い",
+      "circuitOutOfOrder": "手順の順序違い",
+      "incompleteCircuit": "不完全なフロー",
+      "duplicate": "重複の可能性"
+    }
   }
 }

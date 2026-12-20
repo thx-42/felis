@@ -1,8 +1,9 @@
+import { postDossierAlerts } from "../library/dossier-alerts.ts";
 import { libraryKey } from "../library/note-file.ts";
 import { postFindings } from "../people/findings.ts";
 import { type ReadingJob, readingLine } from "./reading-line.ts";
 
-export function finishBatch(batch: ReadingJob[], job: ReadingJob) {
+export async function finishBatch(batch: ReadingJob[], job: ReadingJob) {
   if (job.document?.addedBy) batch.push(job);
   for (const first of [...batch]) {
     const doc = first.document;
@@ -34,5 +35,12 @@ export function finishBatch(batch: ReadingJob[], job: ReadingJob) {
       },
       group.flatMap((next) => next.document ?? []),
     );
+    if (!workspaceId.startsWith("agent:"))
+      await postDossierAlerts({
+        deps: first.deps,
+        workspaceId,
+        agentMemberId: doc.classifiedBy,
+        memberId: doc.addedBy,
+      });
   }
 }

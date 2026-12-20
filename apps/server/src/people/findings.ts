@@ -1,13 +1,11 @@
 import { type FindingsCard, findingsCardSchema } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
-import { openDm } from "../chat/dms.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import {
   card,
   cardFact,
   channel,
-  member,
   personQuestion,
   thread,
 } from "../db/schema.ts";
@@ -16,13 +14,13 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { docScopeNow, isTheirs } from "../library/doc-scope.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { listStoredDocuments } from "../library/document-people.ts";
-import { authorize } from "../permissions/authorize.ts";
 import { currentRequester } from "../permissions/requester.ts";
 import { maySeeCard, viewerOf } from "./card-access.ts";
 import { stillRecipient } from "./card-questions.ts";
 import type { QuestionRow } from "./card-rows.ts";
 import { factPayloadSchema } from "./fact-question.ts";
 import { matchPayloadSchema } from "./match-answer.ts";
+import { readerMayTell, readerThread } from "./reader-dm.ts";
 
 type Destination = {
   db: Database;
@@ -125,38 +123,15 @@ function collect(
   }
 }
 export function postFindings(where: Destination, docs: StoredDocument[]) {
-  const { db, workspaceId, agentMemberId, memberId } = where;
-  for (const action of ["card.read", "library.read", "message.post"] as const) {
-    if (
-      authorize({
-        action,
-        actorMemberId: agentMemberId,
-        targetMemberId: agentMemberId,
-      }) !== "allow"
-    )
-      return false;
-  }
+  const { db, workspaceId, memberId } = where;
+  if (!readerMayTell(where.agentMemberId)) return false;
   const items = itemsFor(where, docs);
   if (!items.length) return false;
-  const human = db
-    .select()
-    .from(member)
-    .where(and(eq(member.workspaceId, workspaceId), eq(member.id, memberId)))
-    .get();
-  const reader = db
-    .select()
-    .from(member)
-    .where(
-      and(eq(member.workspaceId, workspaceId), eq(member.id, agentMemberId)),
-    )
-    .get();
-  if (!human?.userId || !reader?.agentId) return false;
-  const threadId =
-    where.threadId ??
-    openDm(db, human.userId, reader.agentId, workspaceId).threadId;
+  const threadId = where.threadId ?? readerThread(where, memberId);
+  if (!threadId) return false;
   postMessage(db, {
     threadId,
-    authorMemberId: agentMemberId,
+    authorMemberId: where.agentMemberId,
     bodyMd: translate(
       workspaceLocale(db, workspaceId),
       "runs:tools.findingsMessage",

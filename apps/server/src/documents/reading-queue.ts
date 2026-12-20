@@ -224,11 +224,11 @@ async function drain(): Promise<void> {
       );
     }
     try {
-      finishBatch(batch, job);
+      await finishBatch(batch, job);
     } catch (error) {
       loggerOf(job).error(
         { err: error, path: job.path },
-        "document findings could not be posted",
+        "document findings or dossier alerts could not be posted",
       );
     }
   }

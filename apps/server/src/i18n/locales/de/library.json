@@ -23,5 +23,25 @@
   "followUp": {
     "card": "Nächster Schritt zur Datei „{{name}}“ ({{path}}). Frist: {{due}}.",
     "noDue": "keine"
+  },
+  "dossierAlerts": {
+    "intro_one": "Ich habe eine Auffälligkeit in deinen Vorgängen bemerkt:",
+    "intro_other": "Ich habe {{count}} Auffälligkeiten in deinen Vorgängen bemerkt:",
+    "more": "Und {{count}} weitere im Reiter Vorgänge der Bibliothek.",
+    "line": "{{kind}} — {{issuer}} {{reference}}",
+    "kinds": {
+      "missingCurrency": "Betrag ohne Währung",
+      "amountOverflow": "Summe zu groß für eine exakte Berechnung",
+      "missingAmount": "Fehlender Betrag",
+      "mixedCurrencies": "Gemischte Währungen",
+      "negativeBalance": "Negativer Saldo",
+      "creditExceedsInvoiced": "Gutschrift übersteigt Berechnetes",
+      "futureDate": "Datum in der Zukunft",
+      "missingReceipt": "Eingang nicht belegt",
+      "paymentBeforeInvoice": "Zahlung vor Rechnung",
+      "circuitOutOfOrder": "Schritte in falscher Reihenfolge",
+      "incompleteCircuit": "Unvollständiger Ablauf",
+      "duplicate": "Wahrscheinliches Duplikat"
+    }
   }
 }

@@ -23,5 +23,26 @@
   "followUp": {
     "card": "Seguimiento del archivo «{{name}}» ({{path}}). Plazo: {{due}}.",
     "noDue": "ninguno"
+  },
+  "dossierAlerts": {
+    "intro_one": "He detectado una anomalía en tus expedientes:",
+    "intro_other": "He detectado {{count}} anomalías en tus expedientes:",
+    "intro_many": "He detectado {{count}} anomalías en tus expedientes:",
+    "more": "Y {{count}} más, en la pestaña Expedientes de la biblioteca.",
+    "line": "{{kind}} — {{issuer}} {{reference}}",
+    "kinds": {
+      "missingCurrency": "Importe sin moneda",
+      "amountOverflow": "Total demasiado grande para calcularlo con exactitud",
+      "missingAmount": "Falta el importe",
+      "mixedCurrencies": "Monedas mezcladas",
+      "negativeBalance": "Saldo negativo",
+      "creditExceedsInvoiced": "Abono mayor que lo facturado",
+      "futureDate": "Fecha futura",
+      "missingReceipt": "Recepción sin prueba",
+      "paymentBeforeInvoice": "Pago antes de factura",
+      "circuitOutOfOrder": "Pasos desordenados",
+      "incompleteCircuit": "Circuito incompleto",
+      "duplicate": "Posible duplicado"
+    }
   }
 }

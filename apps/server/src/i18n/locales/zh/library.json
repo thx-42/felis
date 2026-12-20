@@ -23,5 +23,25 @@
   "followUp": {
     "card": "文件“{{name}}”（{{path}}）的后续事项。期限：{{due}}。",
     "noDue": "无"
+  },
+  "dossierAlerts": {
+    "intro_one": "我在你的案卷中发现了一处异常：",
+    "intro_other": "我在你的案卷中发现了 {{count}} 处异常：",
+    "more": "另外还有 {{count}} 处，见资料库的案卷标签页。",
+    "line": "{{kind}} — {{issuer}} {{reference}}",
+    "kinds": {
+      "missingCurrency": "金额缺少币种",
+      "amountOverflow": "总额超出精确计算范围",
+      "missingAmount": "缺少金额",
+      "mixedCurrencies": "币种混杂",
+      "negativeBalance": "负余额",
+      "creditExceedsInvoiced": "贷项超过已开票金额",
+      "futureDate": "未来日期",
+      "missingReceipt": "缺少接收证明",
+      "paymentBeforeInvoice": "付款早于开票",
+      "circuitOutOfOrder": "步骤顺序错误",
+      "incompleteCircuit": "流程不完整",
+      "duplicate": "疑似重复"
+    }
   }
 }

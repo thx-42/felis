@@ -235,6 +235,7 @@ L’analyse s’appuie sur les références explicites. Le rapprochement de réf
 l’affectation des règlements entre factures,
 la séparation des scans, la reprise des anciens mails, le repêchage des ignorés, les pièces
 jointes des salons et les connecteurs métier restent à développer. Le plafond par source ne
-remplace pas un budget monétaire. Les comparaisons sont disponibles sur demande. Le suivi
-automatique d’une expérience, les alertes programmées et la mesure de précision sur un corpus
+remplace pas un budget monétaire. Les comparaisons sont disponibles sur demande. Les anomalies nouvelles sont signalées une
+fois au déposant après chaque lecture (D-318). Le suivi
+automatique d’une expérience, les alertes des entrées automatiques et la mesure de précision sur un corpus
 réel restent à valider séparément.

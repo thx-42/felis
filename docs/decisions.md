@@ -4871,3 +4871,18 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   les observations et corrections enregistrées en fin de journée UTC. Le retrait d’une source
   efface aussi son historique. Plusieurs factures ou règlements sans affectation explicite
   excluent le dossier des durées mesurées.
+
+## D-318 — Signaler une fois chaque anomalie de dossier (tranche 32, lot 5)
+
+- À la fin d'un lot de lectures, l'agent lecteur écrit à la personne qui a déposé les
+  fichiers, dans leur conversation privée, la liste des anomalies de dossiers qu'il ne lui a
+  jamais signalées (dix au plus, puis « et N autres »). Pas de message s'il n'y a rien de neuf.
+- Une anomalie est identifiée par son dossier, son type et les pièces en cause (empreinte
+  SHA-256). Les empreintes déjà envoyées sont gardées par membre dans `dossier_alert`
+  (migration 0113), supprimées avec le membre. Une pièce de plus qui change l'anomalie la
+  rend nouvelle : c'est voulu, la situation a changé.
+- L'agent doit avoir `card.read`, `library.read` et `message.post` (`authorize()`), comme pour
+  la carte « À vérifier ». Les bibliothèques d'agent ne sont pas concernées.
+- Les entrées automatiques (scanner, mail, salons) n'ont pas de déposant : leurs anomalies
+  restent visibles dans l'onglet Dossiers, sans message. À décider avec Teo : à qui les
+  signaler (gestionnaires de l'espace ?).

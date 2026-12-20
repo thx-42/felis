@@ -23,5 +23,25 @@
   "followUp": {
     "card": "Follow-up of the file \"{{name}}\" ({{path}}). Deadline: {{due}}.",
     "noDue": "none"
+  },
+  "dossierAlerts": {
+    "intro_one": "I spotted an anomaly in your files:",
+    "intro_other": "I spotted {{count}} anomalies in your files:",
+    "more": "And {{count}} more, in the library's Dossiers tab.",
+    "line": "{{kind}} — {{issuer}} {{reference}}",
+    "kinds": {
+      "missingCurrency": "Amount without currency",
+      "amountOverflow": "Total exceeds exact calculation range",
+      "missingAmount": "Missing amount",
+      "mixedCurrencies": "Mixed currencies",
+      "negativeBalance": "Negative balance",
+      "creditExceedsInvoiced": "Credit exceeds invoiced amount",
+      "futureDate": "Future date",
+      "missingReceipt": "Receipt not proven",
+      "paymentBeforeInvoice": "Payment before invoice",
+      "circuitOutOfOrder": "Steps out of order",
+      "incompleteCircuit": "Incomplete circuit",
+      "duplicate": "Likely duplicate"
+    }
   }
 }

@@ -23,5 +23,26 @@
   "followUp": {
     "card": "Suite du fichier « {{name}} » ({{path}}). Échéance : {{due}}.",
     "noDue": "aucune"
+  },
+  "dossierAlerts": {
+    "intro_one": "J’ai repéré une anomalie dans tes dossiers :",
+    "intro_other": "J’ai repéré {{count}} anomalies dans tes dossiers :",
+    "intro_many": "J’ai repéré {{count}} anomalies dans tes dossiers :",
+    "more": "Et {{count}} autres, dans l’onglet Dossiers de la bibliothèque.",
+    "line": "{{kind}} — {{issuer}} {{reference}}",
+    "kinds": {
+      "missingCurrency": "Montant sans devise",
+      "amountOverflow": "Total trop élevé pour un calcul exact",
+      "missingAmount": "Montant manquant",
+      "mixedCurrencies": "Devises mélangées",
+      "negativeBalance": "Solde négatif",
+      "creditExceedsInvoiced": "Avoir supérieur au facturé",
+      "futureDate": "Date dans le futur",
+      "missingReceipt": "Réception non prouvée",
+      "paymentBeforeInvoice": "Paiement avant facture",
+      "circuitOutOfOrder": "Étapes dans le désordre",
+      "incompleteCircuit": "Circuit incomplet",
+      "duplicate": "Doublon probable"
+    }
   }
 }
