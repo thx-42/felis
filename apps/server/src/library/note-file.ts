@@ -12,6 +12,7 @@ import { dirname, join } from "node:path";
 import { notePathSchema } from "@felis/shared";
 import { z } from "zod";
 import { AppError } from "../errors.ts";
+import { isDocumentsFolder } from "./documents-folder.ts";
 import { invalid, isNotFound, notFound } from "./note-errors.ts";
 import { type ParsedNote, parseNoteContent } from "./note-header.ts";
 import {
@@ -99,8 +100,8 @@ async function collectNoteFiles(
     // Library files and their companion notes live in documents/, not in the Notes tab.
     if (
       prefix === "" &&
-      entry.name.toLowerCase() === "documents" &&
-      entry.isDirectory()
+      entry.isDirectory() &&
+      (await isDocumentsFolder(directory, entry.name))
     ) {
       continue;
     }
