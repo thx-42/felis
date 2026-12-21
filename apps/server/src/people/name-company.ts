@@ -20,6 +20,21 @@ export const legalForms = new Set([
   "gie",
 ]);
 
+const linkWords = new Set([
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "et",
+  "and",
+  "d",
+  "l",
+  "au",
+  "aux",
+]);
+
 export function companyWords(value: string): string[] {
   const words = value
     .normalize("NFD")
@@ -29,7 +44,9 @@ export function companyWords(value: string): string[] {
     .trim()
     .split(/\s+/)
     .filter(Boolean);
-  const kept = words.filter((word) => !legalForms.has(word));
+  const kept = words.filter(
+    (word) => !legalForms.has(word) && !linkWords.has(word),
+  );
   return kept.length > 0 ? kept : words;
 }
 
@@ -60,8 +77,14 @@ export function companyClues(input: string, candidate: string): NameEvidence {
   const pairs = bestPairs(left, right, false);
   const share = pairs.length / Math.max(left.length, right.length);
   // Two companies sharing no word at all are two companies.
-  const bits =
+  const base =
     share >= 0.5 ? 9 * share - 3 : share === 0 ? -7 : -2 * (1 - share);
+  // A word left over on each side (« Dentaire » against « Médical ») is a real difference.
+  const bothExtra =
+    pairs.length > 0 &&
+    left.length > pairs.length &&
+    right.length > pairs.length;
+  const bits = bothExtra ? base - 4 : base;
   return {
     ...none,
     clues: [clue("name", "person", bits, bits >= 0 ? "agree" : "disagree")],

@@ -187,6 +187,12 @@ const cases: Case[] = [
     card: "Maison Indigo SARL",
   },
   {
+    title: "a neighbouring business of the same name pattern",
+    name: "Atelier Indigo",
+    kind: "company",
+    expect: "new",
+  },
+  {
     title: "another company",
     name: "Maison Lumière",
     kind: "company",

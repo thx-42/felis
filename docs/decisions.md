@@ -5077,3 +5077,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   différant que d’un mot (« Cabinet Dentaire/Médical de la Gare »), ville différente pour une
   entreprise homonyme, rareté du nom d’entreprise dans un grand espace, accord prénom + nom dans
   un grand espace, « Ben/Al/El » prénoms, « Ets » et « Établissements ».
+- **Entreprises voisines** : les mots de liaison (de, du, la, et…) ne comptent plus dans la
+  comparaison des noms d’entreprise, et un mot distinct de chaque côté (« Dentaire » contre
+  « Médical ») retire 4 bits : « Atelier Indigo » n’est plus rattaché à « Maison Indigo SARL ».
