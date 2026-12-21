@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { profileOf } from "../people/profile-match.ts";
 import { maskFinancial, objectClues } from "./object-clues.ts";
+import { freeClues, openField } from "./open-clues.ts";
 
 test("identifiers are typed, normalized, validated and redacted", () => {
   const raw =
@@ -31,4 +32,16 @@ test("keeps card IDs and postal codes intact when masking payment data", () => {
   const text = "01a2965a-f9a6-7081-bc91-1b5637f5a380 94023146 77000 MELUN";
   expect(maskFinancial(text)).toBe(text);
   expect(objectClues(text).size).toBe(0);
+});
+
+test("shared secrets, masked values and amounts do not become general clues", () => {
+  for (const [key, value] of [
+    ["Mot de passe", "Aster-92723"],
+    ["Total", "356 EUR"],
+    ["Pièce", "••••1234"],
+    ["Identifiant", "{{vault:rare}}"],
+  ] as const) {
+    expect(openField({ key, value })).toBeUndefined();
+    expect([...freeClues(`${key}: ${value}`)]).toEqual([]);
+  }
 });

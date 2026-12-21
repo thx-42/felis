@@ -191,7 +191,7 @@ export function matchScore(
     best.score >= 80 &&
     !reasons.includes("initial");
   const overlap =
-    shared.length >= 3 &&
+    evidence.direct >= 3 &&
     different.length === 0 &&
     evidence.unique.length >= 2 &&
     best.score >= 80 &&

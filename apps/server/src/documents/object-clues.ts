@@ -11,7 +11,7 @@ const cards = /(?<![\w-])\d(?:[ -]?\d){11,18}(?![\w-])/g;
 const account =
   /\b(?:n[°o]?\s*(?:de )?compte|compte(?: bancaire)?|account(?: number)?|kontonummer|cuenta)\s*[:#-]?\s*(\d(?:[ -]?\d){5,32}|[A-Z0-9][A-Z0-9-]{5,32})\b/giu;
 const compact = (s: string) => s.toUpperCase().replace(/[ .-]/g, "");
-function token(kind: string, value: string) {
+export function token(kind: string, value: string) {
   return createHmac("sha256", secret)
     .update(kind)
     .update("\0")
@@ -45,9 +45,9 @@ const types = {
   invoice: /facture|invoice|rechnung|factura/i,
 };
 type ObjectKind = keyof typeof types;
-const kinds = Object.keys(types) as ObjectKind[];
+export const objectKeys = Object.keys(types) as ObjectKind[];
 export function objectKind(key: string) {
-  return kinds.find((k) => types[k].test(key));
+  return objectKeys.find((k) => types[k].test(key));
 }
 
 export function objectValue(kind: ObjectKind, raw: string) {
@@ -61,7 +61,10 @@ export function objectValue(kind: ObjectKind, raw: string) {
   return token(kind, v);
 }
 
-export function objectClues(text: string) {
+export function objectClues(
+  text: string,
+  fields: readonly Field[] = textFields(text),
+) {
   const found = new Map<string, string>();
   function add(kind: ObjectKind, raw: string, label: string) {
     const key = objectValue(kind, raw);
@@ -72,25 +75,22 @@ export function objectClues(text: string) {
   for (const [, v] of text.matchAll(account)) if (v) add("account", v, "#");
   for (const [v] of text.matchAll(/\b[A-Z]{2}[- ]\d{3}[- ][A-Z]{2}\b/gi))
     add("plate", v, "#");
-  for (const line of text.split(/\r?\n/)) {
-    const [, key, value] =
-      /^\s*([^:=]{1,60})\s*[:=]\s*(.{5,48})\s*$/.exec(line) ?? [];
-    if (!key || !value) continue;
-    const kind = objectKind(key.normalize("NFD").replace(/\p{M}/gu, ""));
-    if (kind) add(kind, value, maskFinancial(key));
-    else if (
-      /^[\p{L} -]+$/u.test(key) &&
-      /\p{L}/u.test(value) &&
-      !/montant|prix|total|amount|date|address|adresse|password|secret|token|mot de passe|iban|carte|card|phone|mail|tél|nom|name/i.test(
-        key,
-      ) &&
-      maskFinancial(value) === value
-    ) {
-      const field = key.trim().toLowerCase();
-      const v = value.trim().toLowerCase().normalize("NFC");
-      if (v.length >= 5 && !/^(?:unknown|inconnu|non renseigné|aucun)$/.test(v))
-        found.set(token(field, v), key.trim());
-    }
+  for (const field of fields) {
+    const kind = objectKind(field.key.normalize("NFD").replace(/\p{M}/gu, ""));
+    if (kind) add(kind, field.value, maskFinancial(field.key));
   }
   return found;
+}
+
+export type Field = { key: string; value: string };
+export function textFields(text: string) {
+  const fields: Field[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const [, key, value] =
+      /^\s*([^:=：\t|]{1,80}?)\s*(?:[:=：\t|]|\s+[–—-]\s+)\s*(\S.*)$/u.exec(
+        line,
+      ) ?? [];
+    if (key && value) fields.push({ key: key.trim(), value: value.trim() });
+  }
+  return fields;
 }

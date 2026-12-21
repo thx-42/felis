@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { objectKind, objectValue } from "../documents/object-clues.ts";
+import { fold } from "../documents/fold.ts";
+import {
+  objectKeys,
+  objectKind,
+  objectValue,
+} from "../documents/object-clues.ts";
+import { openField } from "../documents/open-clues.ts";
 import type { MatchResult } from "./name-match.ts";
 
 type Field = { key: string; value: string };
@@ -18,15 +24,7 @@ const labels = {
 };
 type Key = keyof typeof labels;
 const keys = Object.keys(labels) as Key[];
-function norm(s: string) {
-  return s
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\d]+/gu, " ")
-    .trim();
-}
-
+const norm = (value: string) => fold(value.normalize("NFKC"));
 function normalized(k: Key, value: string) {
   const v = norm(value);
   if (!v || /^(inconnu|unknown|n a|non renseigne|neant|none|nc)$/.test(v))
@@ -116,6 +114,7 @@ export function profileOf(fields: readonly Field[]) {
     const kind = keys.find((k) => labels[k].test(label));
     const clue = clueKind(key, value);
     const object = objectKind(label);
+    if (!kind && !clue && !object && !openField({ key, value })) continue;
     const k = object ?? kind ?? clue?.[0] ?? label;
     const v = object
       ? objectValue(object, value)
@@ -148,10 +147,40 @@ export function frequencies(profiles: Profile[]) {
   };
 }
 
+const typed = new Set<string>([
+  ...keys,
+  ...objectKeys,
+  "email",
+  "phone",
+  "siren",
+]);
+// A value repeated under another label can support a question but is never a unique identity clue.
+function crossLabels(input: Profile, candidate: Profile) {
+  const other = new Map<string, string>();
+  for (const [key, values] of candidate) {
+    if (input.has(key) || typed.has(key)) continue;
+    for (const value of values) {
+      if (value.length >= 6 && /\p{L}/u.test(value)) other.set(value, key);
+    }
+  }
+  const shared: string[] = [];
+  for (const [key, values] of input) {
+    if (candidate.has(key) || typed.has(key)) continue;
+    for (const value of values) {
+      const label = other.get(value);
+      if (!label) continue;
+      shared.push(`${key} ↔ ${label}`);
+      other.delete(value);
+      break;
+    }
+  }
+  return shared;
+}
 export type Comparison = {
   similarity: number;
   calculation: string;
   shared: string[];
+  direct: number;
   different: string[];
   unique: string[];
 };
@@ -161,12 +190,16 @@ export function compareProfile(
   name: MatchResult | undefined,
   weight: ReturnType<typeof frequencies>,
 ): Comparison {
-  const shared: string[] = [],
+  const profile = profileOf(input);
+  const shared = crossLabels(profile, candidate),
     different: string[] = [],
     unique: string[] = [];
   let sum = (name?.score ?? 0) / 100,
     total = name ? 1 : 0;
-  for (const [key, values] of profileOf(input)) {
+  const indirect = shared.length;
+  sum += indirect / 2;
+  total += indirect / 2;
+  for (const [key, values] of profile) {
     const known = candidate.get(key);
     if (!known) continue;
     const fixed = ["birthDate", "birthPlace", "sex", "siren"].includes(key);
@@ -184,18 +217,7 @@ export function compareProfile(
     shared.push(key);
     if (
       clues.some((c) => c.count === 1) &&
-      ![
-        "sex",
-        "city",
-        "plate",
-        "pan",
-        "chip",
-        "account",
-        "serial",
-        "receipt",
-        "invoice",
-        "iban",
-      ].includes(key)
+      !["sex", "city", ...objectKeys].includes(key)
     )
       unique.push(key);
     const importance = Math.max(...clues.map((c) => c.weight));
@@ -204,6 +226,7 @@ export function compareProfile(
   }
   return {
     similarity: total ? Math.round((100 * sum) / total) : 0,
+    direct: shared.length - indirect,
     calculation: `${Number(sum.toFixed(3))} / ${Number(total.toFixed(3))}`,
     shared,
     different,

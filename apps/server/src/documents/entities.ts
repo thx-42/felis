@@ -1,16 +1,9 @@
 import type { Entity } from "@felis/shared";
 import { normalizedPartyName } from "../people/name-match.ts";
+import { fold } from "./fold.ts";
 import { maskFinancial } from "./object-clues.ts";
 
-export function fold(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\d]+/gu, " ")
-    .trim();
-}
-
+export { fold };
 export function personName(label: string) {
   const couple = /^(?:m(?:onsieur)?\.?\s+(?:et|&)\s+m(?:me|adame))\b/i.test(
     label,

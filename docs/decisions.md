@@ -4977,3 +4977,18 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   caractères. Une carte ou une plaque partagée ne suffit pas pour attribuer un fichier.
 - Le lecteur vérifie les indices dans son appel habituel. Les estimations de relation du modèle
   sont affichées séparément du calcul de similarité. La carte ne demande aucun appel au modèle.
+
+## D-326 — Comparer des informations sans catalogue de champs (tranche 32)
+
+Les formats connus conservent leurs contrôles. Tout autre champ de la pièce, d’une partie,
+du texte extrait ou d’une fiche visible confirmée peut servir d’indice. Une valeur courte ou
+purement numérique exige le même libellé. Une expression distinctive peut réapparaître sous
+un autre libellé, dans une note, un titre ou une phrase. SQLite FTS5 retrouve ces mentions.
+Dans la comparaison de profils, un accord entre deux libellés libres différents vaut un
+demi-point et ne constitue jamais une preuve unique.
+
+La carte rapproche aussi les codes inconnus et les passages communs en prose. Pour contenir
+la mémoire, elle retient jusqu’à 64 groupes de quatre mots longs par pièce, ignore les passages
+trop fréquents et ne montre qu’un extrait par ensemble de pièces. Une correspondance signifie
+que la même information apparaît dans les sources, sans conclure à une identité. Tout est
+recalculé à l’ouverture de la carte depuis les données locales disponibles, sans réingestion.

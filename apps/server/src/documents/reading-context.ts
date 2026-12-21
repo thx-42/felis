@@ -38,7 +38,8 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
     keys.add(`identifier:${key}`);
   const matches = matchingEntity(keys, input.text);
   const visible = indexedCards(db, workspace, viewerOf(db, workspace, addedBy));
-  addObjectLinks(db, workspace, visible, true);
+  for (const key of addObjectLinks(db, workspace, visible, input.text))
+    keys.add(`reference:${key}`);
   const cards = visible.map((row) => ({
     id: row.id,
     name: row.label,

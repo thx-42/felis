@@ -156,7 +156,7 @@ export function knowledge(
         kind: "file",
         values: current.get(doc.path) ?? [],
       });
-    addObjectLinks(deps.db, workspace, nodes);
+    addObjectLinks(deps.db, workspace, nodes, docs);
     const graph = graphOf(nodes, edges, memberId, path);
     if (path) {
       graph.edges = graph.edges.filter((e) => e.from === path || e.to === path);

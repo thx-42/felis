@@ -215,3 +215,21 @@ test("a nameless match on shared items is evidence, never automatic ownership", 
   expect(result.score).toBeLessThan(90);
   expect(result.unique).toEqual([]);
 });
+
+test("equivalent values across novel fields help rank candidates without authorizing ownership", () => {
+  const data = [
+    { key: "Matière du prototype", value: "Céramique-alvéolée" },
+    { key: "Atelier", value: "Cascade orange" },
+  ];
+  const facts = [
+    { key: "Revêtement extérieur", value: "ceramique alveolee" },
+    { key: "Groupe local", value: "Cascade orange" },
+  ];
+  const match = matchScore({ name: "Theo Babou", data }, { ...teo, facts });
+  expect(match.shared).toHaveLength(2);
+  expect(match.unique).toEqual([]);
+  expect(match.score).toBeLessThan(90);
+  expect(match.similarity).toBeGreaterThan(
+    matchScore({ name: "Theo Babou", data }, teo).similarity,
+  );
+});
