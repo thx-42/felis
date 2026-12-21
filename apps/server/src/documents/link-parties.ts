@@ -170,7 +170,8 @@ function linkParty(
   state.candidates.push({
     row,
     names: [row.name],
-    facts: [],
+    // What this document said about them counts for the parties after them.
+    facts: party.data.map(({ key, value }) => ({ key, value })),
   });
   addPartyFacts(db, row, party.data, {
     name: document.name,

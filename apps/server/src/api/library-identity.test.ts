@@ -131,3 +131,26 @@ test("a later document gives the man of a couple his first name: one question, t
     "Mr MARTIN Pierre",
   ]);
 });
+
+test("a child read before « M. et Mme » in the same document does not make the father ambiguous", async () => {
+  scene = await readerScene();
+  await read("bulletin-4.txt", "Bulletin de Marc MARTIN.", [
+    party("Marc MARTIN", "person", [home]),
+  ]);
+  await read(
+    "ecole-4.txt",
+    "École : Léo MARTIN, né en 2017, parents M. et Mme MARTIN.",
+    [
+      party("Léo MARTIN", "person", [
+        home,
+        { key: "Date de naissance", value: "2017-03-02", where: "p. 1" },
+      ]),
+      party("M. et Mme MARTIN", "person", [home]),
+    ],
+  );
+  const names = (await people()).filter((n) => /martin/i.test(n));
+  expect(names).not.toContain("M. MARTIN");
+  expect((await questions()).filter((q) => /« M\. MARTIN »/.test(q))).toEqual(
+    [],
+  );
+});
