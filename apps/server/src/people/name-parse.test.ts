@@ -49,3 +49,9 @@ test("couples are two people who share the family name", () => {
   ]);
   expect(parseName("Dupont et Fils").couple).toBe(false);
 });
+
+test("a name in kanji is one word whether or not a space separates its parts", () => {
+  expect(parseName("田中 太郎 様").people[0]?.words).toEqual(
+    parseName("田中太郎").people[0]?.words,
+  );
+});

@@ -90,3 +90,38 @@ test("the same street written with and without the postcode is one address", () 
   );
   expect(decide(best, 85, "person")).toBe("link");
 });
+
+test("a social security number settles identity and tells the sex", () => {
+  const nir = "1 71 02 77 123 456";
+  const cards: Resolvable[] = [
+    {
+      kind: "person",
+      names: ["Marc PERRIN"],
+      facts: [f("Numéro de sécurité sociale", nir)],
+    },
+    {
+      kind: "person",
+      names: ["Mme PERRIN Anne"],
+      facts: [f("Numéro de sécurité sociale", "2 74 06 77 654 321")],
+    },
+    ...crowd,
+  ];
+  const same = bestCandidate(
+    "M. Marc PERRIN",
+    { kind: "person", data: [f("N° sécu", nir)] },
+    cards,
+    85,
+  );
+  expect(same?.candidate.names[0]).toBe("Marc PERRIN");
+  const woman = bestCandidate(
+    "Mme PERRIN",
+    {
+      kind: "person",
+      data: [f("Numéro de sécurité sociale", "2 74 06 77 654 321")],
+    },
+    cards,
+    85,
+  );
+  expect(decide(woman, 85, "person")).toBe("link");
+  expect(woman?.candidate.names[0]).toBe("Mme PERRIN Anne");
+});

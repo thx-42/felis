@@ -60,7 +60,7 @@ function luhn(digits: string): boolean {
   return sum % 10 === 0;
 }
 
-type ClueKind = "email" | "phone" | "siren" | "address";
+type ClueKind = "email" | "phone" | "siren" | "address" | "nir";
 
 function clueKind(key: string, value: string): [ClueKind, string] | null {
   const name = key
@@ -89,6 +89,13 @@ function clueKind(key: string, value: string): [ClueKind, string] | null {
       !/^0+$/.test(siren) &&
       luhn(siren)
       ? ["siren", siren]
+      : null;
+  }
+  // The French social security number: 13 digits (and a 2-digit key).
+  if (/securitesociale|nir|insee|socialsecurity|ssn/.test(name)) {
+    const digits = trimmed.replace(/\s/g, "");
+    return /^[12]\d{12}(?:\d{2})?$/.test(digits)
+      ? ["nir", digits.slice(0, 13)]
       : null;
   }
   if (
@@ -121,6 +128,9 @@ export function profileOf(fields: readonly Field[]) {
     const set = result.get(k) ?? new Set<string>();
     set.add(v);
     result.set(k, set);
+    // The first digit of a social security number is the sex.
+    if (k === "nir" && !result.has("sex"))
+      result.set("sex", new Set([v.startsWith("1") ? "m" : "f"]));
   }
   return result;
 }

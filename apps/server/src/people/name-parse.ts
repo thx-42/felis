@@ -124,6 +124,17 @@ function person(raw: string, whole = false): ParsedPerson {
   }
   const titled = stripTitles(text.split(/\s+/).filter(Boolean), whole);
   sex = titled.sex ?? sex;
+  const joined = titled.rest.join("");
+  if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(joined)) {
+    // Written without spaces, or with one between family and given name.
+    return {
+      ...(sex ? { sex } : {}),
+      words: [fold(joined)],
+      family: [],
+      label: text,
+      bare: titled.rest.join(" "),
+    };
+  }
   const words: string[] = [];
   const family: string[] = [];
   const mixed =
