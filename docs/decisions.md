@@ -5012,3 +5012,20 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   deux personnes que leurs mots opposent.
 - **Sexe opposé** (civilité ou fait) : score ≤ 25, même avec le même nom et la même adresse.
 - Aucun appel au modèle : tout est déterministe et expliqué par les raisons de la question.
+
+## D-328 — Rapprochement des personnes : modèle de Fellegi–Sunter
+
+- **Modèle.** Le score d’un rapprochement est une probabilité : log₂-cote a priori (−log₂ du
+  nombre de fiches, plancher 4) plus les bits de chaque indice, `P = 1/(1+2^-L)`.
+- **Deux niveaux d’indices.** *Foyer* (adresse, nom de famille, fixe, IBAN, ville, employeur…)
+  partage une allocation plafonnée (4 bits) ; *personne* (prénom, sexe, naissance, e-mail,
+  mobile, SIREN, NIR…) compte pleinement. Un foyer seul ne lie ni ne questionne (score ≤ 49).
+- **Mots d’un nom.** Quatre degrés (identique, variante d’écriture, phonétique, faute de frappe)
+  pondérés par la rareté du mot dans l’instance ; sans majuscules, le dernier mot commun est le
+  nom de famille (« Prénom Nom »).
+- **Contradictions** sur un trait fixe (sexe, naissance, SIREN, NIR) : indice « dur ».
+- **Dépendance** : `talisman` (MIT, Jaro-Winkler et double métaphone, types écrits à la main dans
+  `src/talisman.d.ts`) ; `any-ascii` installée, pas encore utilisée.
+- **Vecteurs / embeddings** : écartés pour les noms (Jaro-Winkler + phonétique + fréquence est
+  meilleur et explicable) ; utiles plus tard pour reconnaître le type d’un champ inconnu.
+- **Corpus** : monde fictif de 16 fiches et 21 cas étiquetés (`identity-corpus.test.ts`).

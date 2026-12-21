@@ -1,0 +1,142 @@
+import { expect, test } from "vitest";
+import { acacias, type Case, f, foch, resolveIn } from "./identity-world.ts";
+
+const cases: Case[] = [
+  // The same person written another way: no question.
+  {
+    title: "capitals and order",
+    name: "DELMAS PAUL",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "civility spelled out",
+    name: "Monsieur Paul DELMAS",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "no civility, mixed case",
+    name: "Paul Delmas",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "typo in the family name",
+    name: "Paul Delmass",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "initial with the household's address",
+    name: "P. DELMAS",
+    data: [f("Adresse", acacias)],
+    expect: "ask",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "own phone",
+    name: "M. P. DELMAS",
+    data: [f("Téléphone", "0611223344")],
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "tenant again",
+    name: "M. KARIMI Samir",
+    data: [f("Adresse", foch)],
+    expect: "link",
+    card: "M. KARIMI Samir",
+  },
+  {
+    title: "arabic spelling variant",
+    name: "Mohammed BENALI",
+    expect: "link",
+    card: "Mohamed BENALI",
+  },
+  // Someone else: no question, a new card.
+  {
+    title: "co-tenant",
+    name: "M. LAHDERI Mohamed",
+    data: [f("Adresse", foch)],
+    expect: "new",
+  },
+  {
+    title: "another given name, same family and address",
+    name: "DELMAS Lea",
+    data: [f("Adresse", acacias)],
+    expect: "new",
+  },
+  {
+    title: "a woman of the family",
+    name: "Mme DELMAS Lea",
+    data: [f("Adresse", acacias)],
+    expect: "new",
+  },
+  {
+    title: "same given name, another family",
+    name: "Paul MARTEL",
+    data: [f("Adresse", acacias)],
+    expect: "new",
+  },
+  { title: "the sex contradicts", name: "Mme DELMAS Paul", expect: "new" },
+  {
+    title: "homonym born another day",
+    name: "Julien PETIT",
+    data: [f("Date de naissance", "1990-05-05")],
+    expect: "new",
+  },
+  { title: "unknown person", name: "Clara Vidal", expect: "new" },
+  // Only a family name: it asks at most, never invents a link.
+  {
+    title: "a woman of the family",
+    name: "Mme DELMAS",
+    data: [f("Adresse", acacias)],
+    expect: "ask",
+  },
+  {
+    title: "a man of the family",
+    name: "M. DELMAS",
+    data: [f("Adresse", acacias)],
+    expect: "ask",
+  },
+  {
+    title: "a family without a known member",
+    name: "M. VIDAL",
+    data: [f("Adresse", acacias)],
+    expect: "new",
+  },
+  // Companies.
+  {
+    title: "company by registry number",
+    name: "Indigo Peinture",
+    kind: "company",
+    data: [f("SIREN", "732 829 320")],
+    expect: "link",
+    card: "Maison Indigo SARL",
+  },
+  {
+    title: "company, legal form dropped",
+    name: "MAISON INDIGO",
+    kind: "company",
+    expect: "link",
+    card: "Maison Indigo SARL",
+  },
+  {
+    title: "another company",
+    name: "Maison Lumière",
+    kind: "company",
+    expect: "new",
+  },
+];
+
+test.each(cases)("$title: $name", (item) => {
+  const { best, decision } = resolveIn(item);
+  expect(
+    { decision, card: best?.candidate.names[0], score: best?.score },
+    JSON.stringify(best?.clues),
+  ).toMatchObject({
+    decision: item.expect,
+    ...(item.card ? { card: item.card } : {}),
+  });
+});

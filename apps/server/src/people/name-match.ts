@@ -1,17 +1,16 @@
+import { compareFields } from "./field-compare.ts";
+import type { Clue } from "./identity-clue.ts";
+import { combine } from "./identity-model.ts";
+import { type Field, type Stats, statsOf } from "./identity-stats.ts";
 import { type Sex, sexOfName } from "./name-parse.ts";
 import {
   type Clash,
+  compareNames,
+  type NameEvidence,
   type NameReason,
-  type NameScore,
   normalizedPartyName,
-  scoreName,
 } from "./name-score.ts";
-import {
-  type Comparison,
-  compareProfile,
-  frequencies,
-  profileOf,
-} from "./profile-match.ts";
+import { profileOf } from "./profile-match.ts";
 
 export { normalizedPartyName };
 
@@ -57,122 +56,41 @@ function sexField(names: readonly string[], data: readonly Field[]) {
   return sex ? [{ key: "Sexe", value: sexValue(sex) }] : [];
 }
 
-type Field = { key: string; value: string };
+/** What a comparison tells, in the shape the questions and links use. */
+export type Comparison = {
+  /** The chance, in percent, that both are the same one. */
+  similarity: number;
+  /** How the percent came about, in bits. */
+  calculation: string;
+  shared: string[];
+  direct: number;
+  different: string[];
+  unique: string[];
+  clues: Clue[];
+  logit: number;
+  /** Household clues only: never enough to link or to ask. */
+  householdOnly: boolean;
+};
 
-function bestName(input: MatchInput, candidate: MatchCandidate): NameScore {
-  const company = input.kind === "company";
-  let best: NameScore | undefined;
-  for (const name of candidate.names) {
-    const one = scoreName(input.name, name, company);
-    if (!best || one.score > best.score) best = one;
-  }
-  return best ?? { score: 0, reasons: [], clash: "none" };
-}
-
-type Flags = Record<
-  "conflict" | "exact" | "registry" | "corroborated" | "phone" | "overlap",
-  boolean
->;
-
-/**
- * "M. DURAND" alone names a man of that family, not a given one: it joins a
- * card only when that card is a man of the family living at that address.
- */
-function genericScore(score: number, shared: readonly string[]) {
-  const same = shared.includes("sex") && shared.includes("address");
-  return same ? Math.max(score, 90) : Math.min(score, 45);
-}
-
-function finalScore(input: {
-  best: NameScore;
-  evidence: Comparison;
-  reasons: MatchReason[];
-  flags: Flags;
-}) {
-  const { best, evidence, reasons, flags } = input;
-  const { shared, different, similarity } = evidence;
-  const { conflict, exact, registry, corroborated, phone, overlap } = flags;
-  const { clash } = best;
-  let score = Math.max(best.score, shared.length >= 2 ? similarity : 0);
-  if (!exact && !registry && !corroborated && !phone && !overlap)
-    score = Math.min(89, score);
-  if (evidence.unique.includes("address")) score = Math.max(60, score);
-  if (evidence.unique.includes("phone") || evidence.unique.includes("email"))
-    score = Math.max(75, score);
-  if (phone || overlap) score = 95;
-  if (registry || corroborated) score = 100;
-  if (!registry && different.length && similarity < 80 && !exact)
-    score = Math.min(score, 89);
-  if (conflict) {
-    reasons.push("conflict");
-    score = Math.min(score, 79);
-  } else if (score >= 50 && score < 90) reasons.push("missingProof");
-  if (!registry) {
-    // Two different people can share an address, a phone or a family name.
-    if (different.includes("sex")) {
-      reasons.push("differentSex");
-      score = Math.min(score, 25);
-    }
-    if (clash === "hard") score = Math.min(score, 20);
-    if (clash === "soft" && !shared.includes("birthDate"))
-      score = Math.min(score, 40);
-    if (best.generic) score = genericScore(score, shared);
-  }
-  return score;
-}
-
-export function matchScore(
+function bestName(
   input: MatchInput,
   candidate: MatchCandidate,
-  weights?: ReturnType<typeof frequencies>,
-): MatchResult & Comparison & { clash: Clash } {
-  const best = bestName(input, candidate);
-  const person = input.kind !== "company";
-  const facts = [
-    ...candidate.facts,
-    ...(person ? sexField(candidate.names, candidate.facts) : []),
-  ];
-  const profile = profileOf(facts);
-  const evidence = compareProfile(
-    [...input.data, ...(person ? sexField([input.name], input.data) : [])],
-    profile,
-    input.name.trim() && candidate.names.some((n) => n.trim())
-      ? best
-      : undefined,
-    weights ?? frequencies([profile]),
-  );
-  const { shared, different, similarity } = evidence;
-  const reasons: MatchReason[] = [...best.reasons];
-  for (const [key, reason] of Object.entries(clueReasons))
-    if (shared.includes(key)) reasons.push(reason);
-  const clash = best.clash;
-  if (different.includes("siren"))
-    return { ...evidence, score: 0, reasons: ["differentSiren"], clash };
-  const conflict = different.some((k) =>
-    ["birthDate", "birthPlace", "sex"].includes(k),
-  );
-  const exact = best.score === 100;
-  const registry = evidence.unique.includes("siren");
-  const corroborated = evidence.unique.includes("email") && best.score >= 80;
-  const phone =
-    evidence.unique.includes("phone") &&
-    shared.includes("address") &&
-    best.score >= 80 &&
-    !reasons.includes("initial");
-  const overlap =
-    evidence.direct >= 3 &&
-    different.length === 0 &&
-    evidence.unique.length >= 2 &&
-    best.score >= 80 &&
-    similarity >= 80;
-  const score = finalScore({
-    best,
-    evidence,
-    reasons,
-    flags: { conflict, exact, registry, corroborated, phone, overlap },
-  });
-  return { ...evidence, score, reasons, clash };
+  stats: Stats,
+): NameEvidence {
+  const company = input.kind === "company";
+  let best: NameEvidence | undefined;
+  let top = Number.NEGATIVE_INFINITY;
+  for (const name of candidate.names) {
+    const one = compareNames(input.name, name, company, stats);
+    const bits = one.clues.reduce((sum, c) => sum + c.bits, 0);
+    if (!best || bits > top) {
+      best = one;
+      top = bits;
+    }
+  }
+  return best ?? { clues: [], reasons: [], clash: "none", generic: false };
 }
+
 const clueReasons: Record<string, MatchReason> = {
   email: "sameEmail",
   phone: "samePhone",
@@ -185,3 +103,66 @@ const clueReasons: Record<string, MatchReason> = {
   employer: "employer",
   school: "school",
 };
+
+export type Matched = MatchResult &
+  Comparison & { clash: Clash; generic: boolean };
+
+/** How likely two parties are the same one, with the clues behind it. */
+export function matchScore(
+  input: MatchInput,
+  candidate: MatchCandidate,
+  stats: Stats = statsOf([candidate]),
+  extra: readonly Clue[] = [],
+): Matched {
+  const person = input.kind !== "company";
+  const name = bestName(input, candidate, stats);
+  const mine = profileOf([
+    ...input.data,
+    ...(person ? sexField([input.name], input.data) : []),
+  ]);
+  const theirs = profileOf([
+    ...candidate.facts,
+    ...(person ? sexField(candidate.names, candidate.facts) : []),
+  ]);
+  const clues = [
+    ...name.clues,
+    ...compareFields(mine, theirs, stats),
+    ...extra,
+  ];
+  const identity = combine(clues, stats.size);
+  const reasons: MatchReason[] = [...name.reasons];
+  for (const one of clues) {
+    const reason = clueReasons[one.field];
+    if (one.outcome === "agree" && reason) reasons.push(reason);
+    if (one.outcome === "disagree" && one.bits <= -5) {
+      if (one.field === "siren") reasons.push("differentSiren");
+      else if (one.field === "sex") reasons.push("differentSex");
+      else if (!["family", "given", "unknown"].includes(one.field))
+        reasons.push("conflict");
+    }
+  }
+  const percent = Math.round(identity.probability * 100);
+  const score = identity.householdOnly ? Math.min(49, percent) : percent;
+  if (score >= 50 && score < 100 && !reasons.includes("conflict"))
+    reasons.push("missingProof");
+  const agree = clues.filter((c) => c.outcome === "agree");
+  return {
+    score,
+    reasons: [...new Set(reasons)],
+    clash: name.clash,
+    generic: name.generic,
+    similarity: percent,
+    calculation: `${identity.logit >= 0 ? "+" : ""}${identity.logit.toFixed(1)} bits`,
+    shared: agree.map((c) => c.field),
+    direct: agree.length,
+    different: clues
+      .filter((c) => c.outcome === "disagree")
+      .map((c) => c.field),
+    unique: agree
+      .filter((c) => c.level === "person" && c.bits >= 4)
+      .map((c) => c.field),
+    clues,
+    logit: identity.logit,
+    householdOnly: identity.householdOnly,
+  };
+}

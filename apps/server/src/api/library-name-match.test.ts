@@ -83,7 +83,7 @@ test("a doubtful name asks a match question; yes links the document and alias", 
     expect.objectContaining({
       review: "match",
       questionId: question.id,
-      evidence: expect.stringContaining(" / 1"),
+      evidence: expect.stringContaining(" bits"),
     }),
   );
   expect((await docDetail(server, base, added.path)).people).toEqual([]);

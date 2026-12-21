@@ -11,7 +11,9 @@ import type { CardActor } from "../people/card-log.ts";
 import { readerOf } from "../people/card-merge.ts";
 import { askMatch } from "../people/card-questions.ts";
 import type { CardRow } from "../people/card-rows.ts";
-import { matchScore, normalizedPartyName } from "../people/name-match.ts";
+import { libraryThreshold } from "../people/confidence.ts";
+import { bestCandidate, decide } from "../people/identity-resolve.ts";
+import { normalizedPartyName } from "../people/name-match.ts";
 import { notePartyAbout } from "../people/party-about.ts";
 import {
   addCardAlias,
@@ -20,7 +22,6 @@ import {
   createPartyCard,
 } from "../people/party-card.ts";
 import { expandParties, withCivility } from "../people/party-expand.ts";
-import { frequencies, profileOf } from "../people/profile-match.ts";
 
 import { groupHouseholds } from "./households.ts";
 import { noteRelations, type Relation } from "./relations.ts";
@@ -63,47 +64,6 @@ function partyCandidates(
   });
 }
 
-function bestCandidate(
-  name: string,
-  party: DocumentParty,
-  candidates: readonly PartyCandidate[],
-) {
-  const company = party.kind === "company";
-  const eligible = candidates.filter(
-    (c) => (c.row.kind === "company") === company,
-  );
-  const weights = frequencies(eligible.map((c) => profileOf(c.facts)));
-  const ranked = eligible
-    .map((candidate) => ({
-      candidate,
-      ...matchScore(
-        { name, kind: party.kind, data: party.data },
-        candidate,
-        weights,
-      ),
-    }))
-    .filter((result) => result.score >= 50);
-  ranked.sort(
-    (a, b) =>
-      Number(b.score >= 90) - Number(a.score >= 90) ||
-      b.similarity - a.similarity ||
-      b.shared.length - a.shared.length,
-  );
-  const [best, second] = ranked;
-  if (!best) return;
-  if (
-    second &&
-    ((second.score >= 80 && best.similarity - second.similarity < 10) ||
-      (best.score - second.score < 10 &&
-        second.shared.some((k) => best.shared.includes(k)) &&
-        best.similarity - second.similarity < 10))
-  ) {
-    best.score = Math.min(best.score, 89);
-    best.reasons.push("ambiguous");
-  }
-  return best;
-}
-
 function linkKnownCard(
   db: Database,
   candidate: PartyCandidate,
@@ -136,14 +96,25 @@ function linkParty(
   const { db, path, document } = state;
   const name = party.name.trim();
   if (name === "") return;
-  const best = bestCandidate(name, party, state.candidates);
+  const linkAt = libraryThreshold(db, actor.workspaceId);
+  const best = bestCandidate(
+    name,
+    party,
+    state.candidates.map((c) => ({
+      ...c,
+      kind:
+        c.row.kind === "company" ? ("company" as const) : ("person" as const),
+    })),
+    linkAt,
+  );
   const about = {
     name: document.name,
     path,
     addedBy: document.addedBy,
     at: state.at,
   };
-  if (best && best.score >= 90) {
+  const decision = decide(best, linkAt, party.kind);
+  if (best && decision === "link") {
     linkKnownCard(db, best.candidate, name, party, {
       name: document.name,
       path,
@@ -159,13 +130,7 @@ function linkParty(
     }
     return;
   }
-  if (
-    best &&
-    best.score >= 50 &&
-    (party.kind === "person" ||
-      best.shared.length ||
-      best.reasons.includes("ambiguous"))
-  ) {
+  if (best && decision === "ask") {
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,

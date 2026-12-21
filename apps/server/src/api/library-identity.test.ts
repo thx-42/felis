@@ -1,5 +1,5 @@
 // Identity rules on fictional people: civility, sex, couples and relatives.
-import { personCardListSchema, personQuestionSchema, z } from "@felis/shared";
+import { personQuestionSchema, z } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { idle } from "../documents/reading-queue.ts";
 import { send } from "./people-testing.ts";
