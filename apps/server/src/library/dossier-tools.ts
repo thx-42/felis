@@ -28,6 +28,7 @@ const filters = z.object({
   offset: z.number().int().min(0).default(0),
   limit: z.number().int().min(1).max(50).default(15),
 });
+export type DossierFilter = z.infer<typeof filters>;
 
 export function dossierSpecs(locale: Locale) {
   return Object.fromEntries(
@@ -41,56 +42,83 @@ export function dossierSpecs(locale: Locale) {
   );
 }
 
+type Entry = Awaited<ReturnType<typeof visibleEvents>>[number];
+
+function inPeriod(entry: Entry, filter: DossierFilter): boolean {
+  return (
+    (!filter.from || entry.date >= filter.from) &&
+    (!filter.to || entry.date <= filter.to)
+  );
+}
+
+function matchesScope(entry: Entry, name: string, filter: DossierFilter) {
+  return (
+    (name !== "query_events" ||
+      ((!filter.eventId || filter.eventId === entry.id) &&
+        (!filter.kind || filter.kind === entry.kind))) &&
+    (!filter.reference ||
+      referenceKey(entry.reference) === referenceKey(filter.reference)) &&
+    (!filter.issuer ||
+      issuerKey(entry.issuer).includes(issuerKey(filter.issuer)))
+  );
+}
+
+/**
+ * Period dates select displayed movements; a dossier balance is always
+ * computed from the whole dossier so a January invoice and its February
+ * payment still show a zero balance when February is displayed.
+ */
+export function dossierView(
+  entries: readonly Entry[],
+  name: string,
+  filter: DossierFilter,
+  asOf: string,
+) {
+  const matched = entries.filter((entry) => matchesScope(entry, name, filter));
+  const report = dossierReport(matched, asOf);
+  const cohorts =
+    name === "cycle_metrics"
+      ? cycleCohorts(report.dossiers, filter, asOf)
+      : undefined;
+  const periodEntries = matched.filter((entry) => inPeriod(entry, filter));
+  const rows = cohorts
+    ? dossierMetrics(cohorts.metricsInput, asOf)
+    : name === "list_anomalies"
+      ? report.anomalies
+      : name === "dossier_timeline"
+        ? report.dossiers.flatMap((dossier) =>
+            dossier.events
+              .filter((event) => inPeriod(event, filter))
+              .map((event) => ({
+                dossierId: dossier.id,
+                balances: dossier.balances,
+                event,
+              })),
+          )
+        : periodEntries;
+  const counted = cohorts
+    ? cohorts.metricsInput.flatMap((cycle) => cycle.events)
+    : name === "list_anomalies"
+      ? matched
+      : periodEntries;
+  return {
+    filter,
+    comparison: cohorts?.comparison,
+    total: rows.length,
+    confirmed: counted.filter((entry) => entry.confirmed).length,
+    observed: counted.length,
+    items: rows.slice(filter.offset, filter.offset + filter.limit),
+  };
+}
+
 export async function dossierTool(
   where: DocumentToolReady,
   name: string,
   raw: unknown,
 ) {
   const filter = filters.parse(raw);
-  const events = (
-    await visibleEvents(where, docScopeNow(), filter.knownAt)
-  ).filter(
-    (e) =>
-      (name !== "query_events" ||
-        ((!filter.eventId || filter.eventId === e.id) &&
-          (!filter.kind || filter.kind === e.kind))) &&
-      (!filter.reference ||
-        referenceKey(e.reference) === referenceKey(filter.reference)) &&
-      (!filter.issuer ||
-        issuerKey(e.issuer).includes(issuerKey(filter.issuer))) &&
-      (name === "cycle_metrics" ||
-        ((!filter.from || e.date >= filter.from) &&
-          (!filter.to || e.date <= filter.to))),
-  );
+  const entries = await visibleEvents(where, docScopeNow(), filter.knownAt);
   const asOf = filter.knownAt ?? today();
-  const report = dossierReport(events, asOf);
-  const cohorts =
-    name === "cycle_metrics"
-      ? cycleCohorts(report.dossiers, filter, asOf)
-      : undefined;
-  const rows = cohorts
-    ? dossierMetrics(cohorts.metricsInput, asOf)
-    : name === "list_anomalies"
-      ? report.anomalies
-      : name === "dossier_timeline"
-        ? report.dossiers.flatMap((d) =>
-            d.events.map((e) => ({
-              dossierId: d.id,
-              balances: d.balances,
-              event: e,
-            })),
-          )
-        : events;
-  const counted = cohorts
-    ? cohorts.metricsInput.flatMap((c) => c.events)
-    : events;
-  const result = {
-    filter,
-    comparison: cohorts?.comparison,
-    total: rows.length,
-    confirmed: counted.filter((e) => e.confirmed).length,
-    observed: counted.length,
-    items: rows.slice(filter.offset, filter.offset + filter.limit),
-  };
+  const result = dossierView(entries, name, filter, asOf);
   return { text: where.registry.mask(JSON.stringify(result)), failed: false };
 }

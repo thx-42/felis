@@ -5194,3 +5194,7 @@ La recherche lit le statut actuel et pagine par 50 jusqu’à obtenir les résul
 ## D-347 · Preuves du graphe
 
 Les valeurs des fiches transmettent leur confiance et leur statut aux arêtes. Les faits en attente restent hors du contexte IA. Une réponse positive rattache la relation au fait validé dans la transaction de réponse. Le cache des fiches est reconstruit à la demande.
+
+## D-348 · Soldes et délais
+
+Identifiant fondé sur les clés normalisées, duplicatas financiers intersources signalés et comptés une fois, répétitions dans une même pièce conservées et signalées. La période limite les mouvements affichés, pas le solde. Une échéance de paiement ne mesure un délai que si la facture est réglée dans sa devise avec une attribution explicite. Une avance ou un trop-perçu reste à vérifier. Les reprises non attribuables restent au dossier.

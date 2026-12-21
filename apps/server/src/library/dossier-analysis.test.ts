@@ -11,7 +11,6 @@ const TODAY = "2026-04-30";
 const ISSUER = "Bâtir Pro";
 const REFERENCE = "CHANTIER-2021-07";
 type Report = ReturnType<typeof dossierReport>;
-
 function ev(
   id: string,
   kind: DossierEntry["kind"],
@@ -35,12 +34,10 @@ function ev(
     ...rest,
   };
 }
-
 function addDays(date: string, days: number): string {
   const start = Date.parse(`${date}T00:00:00Z`);
   return new Date(start + days * 86_400_000).toISOString().slice(0, 10);
 }
-
 function referencePieces(): DossierEntry[] {
   return [
     ev("devis", "quote", "2021-03-01", 950_000, "EUR"),
@@ -66,7 +63,6 @@ function referencePieces(): DossierEntry[] {
     }),
   ];
 }
-
 function completedDossier(
   reference: string,
   start: string,
@@ -77,7 +73,6 @@ function completedDossier(
     ["complete", 1],
     ["requested", 1],
     ["approved", 1],
-    ["payment", duration],
   ];
   return [
     ev(`${reference}-invoice`, "invoice", start, 100_000, "EUR", { reference }),
@@ -86,9 +81,16 @@ function completedDossier(
         reference,
       }),
     ),
+    ev(
+      `${reference}-payment`,
+      "payment",
+      addDays(start, duration),
+      100_000,
+      "EUR",
+      { reference },
+    ),
   ];
 }
-
 function anomalyFixture(): DossierEntry[] {
   const reference = "ANOMALIES";
   return [
@@ -189,7 +191,7 @@ test("reconstructs the five-year dossier with duplicate proof and exact balance"
     "delivery",
   );
   const duplicate = report.anomalies.find((a) => a.kind === "duplicate");
-  expect(duplicate?.eventIds).toEqual(["scan", "mail"]);
+  expect(duplicate?.eventIds).toEqual(["mail", "scan"]);
   expect(
     balanceRows(dossierOf(report, "Autre Fournisseur", REFERENCE)),
   ).toEqual([["EUR", 120_000, 0, 0, 120_000]]);

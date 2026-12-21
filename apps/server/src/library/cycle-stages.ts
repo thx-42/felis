@@ -1,5 +1,5 @@
 import type { DossierEntry, DossierReport } from "@felis/shared";
-import { splitCycles } from "./dossier-allocation.ts";
+import { type Settlement, splitDossierCycles } from "./dossier-allocation.ts";
 import { dedupeConfirmed } from "./dossier-facts.ts";
 import {
   ambiguousCycle,
@@ -15,7 +15,14 @@ const steps = [
   "approved",
   "payment",
 ] as const;
-type Cycle = { id: string; anchor: string; events: DossierEntry[] };
+type Cycle = {
+  id: string;
+  anchor: string;
+  events: DossierEntry[];
+  settlement: Settlement;
+  /** Counts a rework once per cycle, or once per dossier when unattributable. */
+  reworkKey: string | null;
+};
 type Period = {
   from?: string | undefined;
   to?: string | undefined;
@@ -32,24 +39,30 @@ function stage(
   let missing = 0,
     unobserved = 0,
     oldestDays = 0;
-  for (const { id, events } of cycles) {
+  for (const { id, events, settlement } of cycles) {
     const start = events.find((e) => e.kind === from);
     const end = events.find((e) => e.kind === to);
-    if (ambiguousCycle(events) || !start || (end && end.date < start.date))
+    if (
+      settlement === "assumed" ||
+      settlement === "unresolved" ||
+      ambiguousCycle(events) ||
+      !start ||
+      (end && end.date < start.date)
+    ) {
       missing++;
-    else if (end)
+    } else if (end) {
       measured.push({
         id,
         days: daysBetween(start.date, end.date),
         proof: [start.id, end.id],
       });
-    else if (
+    } else if (
       events.some((e) =>
         steps.slice(steps.indexOf(to) + 1).some((k) => k === e.kind),
       )
-    )
+    ) {
       missing++;
-    else {
+    } else {
       unobserved++;
       oldestDays = Math.max(oldestDays, daysBetween(start.date, today));
     }
@@ -69,15 +82,49 @@ function stage(
 }
 
 function summarize(cycles: Cycle[], today: string) {
+  const reworked = new Set<string>();
+  for (const cycle of cycles) {
+    if (cycle.reworkKey) reworked.add(cycle.reworkKey);
+  }
   return {
     count: cycles.length,
-    reworked: cycles.filter((c) => c.events.some((e) => e.kind === "rework"))
-      .length,
+    reworked: reworked.size,
     stages: steps.flatMap((from, i) => {
       const to = steps[i + 1];
       return to ? [stage(cycles, from, to, today)] : [];
     }),
   };
+}
+
+function cyclesOf(dossier: DossierReport["dossiers"][number], today: string) {
+  const { canonical } = dedupeConfirmed(
+    dossier.events.filter((e) => e.date <= today),
+  );
+  const split = splitDossierCycles(canonical);
+  const sharedRework = split.shared.some((e) => e.kind === "rework");
+  const cycles: Cycle[] = [];
+  for (const cycle of split.cycles) {
+    const invoice = cycle.events.find((e) => e.kind === "invoice");
+    if (!invoice) continue;
+    const id =
+      split.cycles.length > 1 ? `${dossier.id}#${invoice.id}` : dossier.id;
+    const ownRework = cycle.events.some((e) => e.kind === "rework");
+    const reworkKey = sharedRework
+      ? `dossier:${dossier.id}`
+      : ownRework
+        ? `cycle:${id}`
+        : null;
+    const anchor =
+      cycle.events.find((e) => e.kind === "received")?.date ?? invoice.date;
+    cycles.push({
+      id,
+      anchor,
+      events: cycle.events,
+      settlement: cycle.settlement,
+      reworkKey,
+    });
+  }
+  return cycles;
 }
 
 // Select by receipt date, retaining milestones outside the cohort window.
@@ -88,22 +135,13 @@ export function cycleCohorts(
 ) {
   const cycles: Cycle[] = [];
   for (const dossier of dossiers) {
-    const { canonical } = dedupeConfirmed(
-      dossier.events.filter((e) => e.date <= today),
-    );
-    const split = splitCycles(canonical);
-    for (const events of split) {
-      const invoice = events.find((e) => e.kind === "invoice");
-      if (!invoice) continue;
-      const anchor =
-        events.find((e) => e.kind === "received")?.date ?? invoice.date;
+    for (const cycle of cyclesOf(dossier, today)) {
       if (
-        (period.from && anchor < period.from) ||
-        (period.to && anchor > period.to)
+        (period.from && cycle.anchor < period.from) ||
+        (period.to && cycle.anchor > period.to)
       )
         continue;
-      const id = split.length > 1 ? `${dossier.id}#${invoice.id}` : dossier.id;
-      cycles.push({ id, events, anchor });
+      cycles.push(cycle);
     }
   }
   const { splitAt } = period;

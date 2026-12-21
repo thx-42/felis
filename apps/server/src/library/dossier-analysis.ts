@@ -26,7 +26,14 @@ function flag(
 }
 
 function dossierIdOf(issuer: string, reference: string): string {
-  return `dossier:${JSON.stringify([issuer, reference])}`;
+  return `dossier:${JSON.stringify([issuerKey(issuer), referenceKey(reference)])}`;
+}
+
+function groupSortKey(group: Grouped): string {
+  return JSON.stringify([
+    issuerKey(group.issuer),
+    referenceKey(group.reference),
+  ]);
 }
 
 function groupEntries(entries: readonly DossierEntry[]): Grouped[] {
@@ -43,10 +50,8 @@ function groupEntries(entries: readonly DossierEntry[]): Grouped[] {
     }
     group.entries.push({ entry, index });
   });
-  return [...groups.values()].sort(
-    (left, right) =>
-      compareText(left.issuer, right.issuer) ||
-      compareText(left.reference, right.reference),
+  return [...groups.values()].sort((left, right) =>
+    compareText(groupSortKey(left), groupSortKey(right)),
   );
 }
 
@@ -263,8 +268,8 @@ export function dossierReport(
   for (const group of groupEntries(entries)) {
     const events = sortedUniqueEvents(group);
     const id = dossierIdOf(group.issuer, group.reference);
-    const { canonical, duplicates } = dedupeConfirmed(events);
-    for (const groupOfDuplicates of duplicates) {
+    const { canonical, duplicates, ambiguous } = dedupeConfirmed(events);
+    for (const groupOfDuplicates of [...duplicates, ...ambiguous]) {
       flag(
         anomalies,
         id,

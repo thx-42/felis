@@ -1,5 +1,5 @@
 import type { DossierEntry, DossierReport } from "@felis/shared";
-import { splitCycles } from "./dossier-allocation.ts";
+import { type Settlement, splitDossierCycles } from "./dossier-allocation.ts";
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})$/;
 const DAY_MS = 86_400_000;
@@ -74,11 +74,21 @@ type CycleOutcome =
 
 /**
  * One supplier invoice cycle runs from its receipt date to its execution
- * payment. Dates are only trusted when the confirmed events prove each step.
+ * payment. Dates are only trusted when the confirmed events prove each step
+ * and the settlement is explicitly tied to the invoice; an assumed allocation
+ * or an unresolved discrepancy is not presented as an observed delay.
  */
-function cycleOutcome(events: readonly DossierEntry[]): CycleOutcome {
+function cycleOutcome(
+  events: readonly DossierEntry[],
+  settlement: Settlement,
+  invoiceDate: string,
+): CycleOutcome {
+  if (settlement === "assumed" || settlement === "unresolved") {
+    return { state: "missing" };
+  }
   const received = earliest(events, "received");
   if (!received) return { state: "missing" };
+  if (settlement === "open") return { state: "open" };
   const payment = earliest(events, "payment");
   if (!payment) return { state: "open" };
   const steps = [
@@ -90,6 +100,7 @@ function cycleOutcome(events: readonly DossierEntry[]): CycleOutcome {
   ];
   if (steps.some((step) => step === null)) return { state: "missing" };
   const dates = steps as string[];
+  if (payment < invoiceDate) return { state: "missing" };
   for (let index = 1; index < dates.length; index += 1) {
     const previous = dates[index - 1] as string;
     const current = dates[index] as string;
@@ -125,7 +136,11 @@ function addCycleToBucket(
   if (outcome.state === "complete") bucket.durations.push(outcome.days);
 }
 
-export type MeasuredDossier = { id: string; events: readonly DossierEntry[] };
+export type MeasuredDossier = {
+  id: string;
+  events: readonly DossierEntry[];
+  settlement?: Settlement;
+};
 
 /**
  * Monthly, per-invoice-dossier metrics as of `today`. A dossier without a
@@ -138,23 +153,27 @@ export function dossierMetrics(
 ): DossierReport["metrics"] {
   dayNumber(today);
   const buckets = new Map<string, Bucket>();
-  const cycles = dossiers.flatMap((dossier) =>
-    splitCycles(dossier.events.filter((event) => event.date <= today)),
-  );
-  for (const events of cycles) {
-    const invoices = events
-      .filter((event) => event.kind === "invoice")
-      .map((event) => event.date)
-      .sort();
-    if (invoices.length === 0) continue;
-    const received = earliest(events, "received");
-    const anchor = received ?? (invoices[0] as string);
-    if (anchor > today) continue;
-    addCycleToBucket(
-      buckets,
-      anchor,
-      ambiguousCycle(events) ? { state: "missing" } : cycleOutcome(events),
-    );
+  for (const dossier of dossiers) {
+    const cycles = dossier.settlement
+      ? [{ events: dossier.events, settlement: dossier.settlement }]
+      : splitDossierCycles(
+          dossier.events.filter((event) => event.date <= today),
+        ).cycles;
+    for (const { events, settlement } of cycles) {
+      const invoices = events
+        .filter((event) => event.kind === "invoice")
+        .map((event) => event.date)
+        .sort();
+      if (invoices.length === 0) continue;
+      const received = earliest(events, "received");
+      const anchor = received ?? (invoices[0] as string);
+      if (anchor > today) continue;
+      const outcome =
+        ambiguousCycle(events) || settlement === "unresolved"
+          ? { state: "missing" as const }
+          : cycleOutcome(events, settlement, invoices[0] as string);
+      addCycleToBucket(buckets, anchor, outcome);
+    }
   }
   return [...buckets.entries()]
     .sort(([left], [right]) => (left < right ? -1 : left > right ? 1 : 0))
