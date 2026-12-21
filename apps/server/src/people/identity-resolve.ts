@@ -56,13 +56,25 @@ function rank<T extends Resolvable>(
     top?.generic &&
     sexKnown(top) &&
     !rivals.length &&
-    !top.different.includes("address")
+    !top.different.includes("address") &&
+    (top.shared.includes("address") ||
+      party.data.some((item) => /adresse|address/iu.test(item.key))) &&
+    bareIsFamily(name, top.candidate.names)
   )
     all[all.indexOf(top)] = {
       candidate: top.candidate,
       ...matchScore(input, top.candidate, stats, [exclusive]),
     };
   return all;
+}
+
+/** « M. DELMAS » is a family name; « Mme Julie » facing « MARTIN Julie » is only a first name. */
+function bareIsFamily(name: string, cardNames: readonly string[]): boolean {
+  const word = parseName(name).people[0]?.words[0];
+  const families = cardNames.flatMap(
+    (one) => parseName(one).people[0]?.family ?? [],
+  );
+  return !families.length || (!!word && families.includes(word));
 }
 
 /** What settles who someone is, apart from how they are written. */
@@ -90,7 +102,14 @@ function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
   const moved =
     result.different.includes("address") &&
     !result.shared.some((field) => identifiers.includes(field));
-  return (firm || result.shared.some((f) => identifiers.includes(f))) && !moved;
+  const contradicted = ["given", "family", "sex"].some((field) =>
+    result.different.includes(field),
+  );
+  return (
+    (firm || result.shared.some((f) => identifiers.includes(f))) &&
+    !moved &&
+    !contradicted
+  );
 }
 
 /**

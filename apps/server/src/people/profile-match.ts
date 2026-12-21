@@ -41,6 +41,14 @@ function normalized(k: Key, value: string) {
           .replace(/\br\b/g, "rue")
           .replace(/\bav\b/g, "avenue")
           .replace(/\bbd\b/g, "boulevard")
+          .replace(/\bpl\b/g, "place")
+          .replace(/\bch\b/g, "chemin")
+          .replace(/\bimp\b/g, "impasse")
+          .replace(/\ball\b/g, "allee")
+          .replace(/\brte\b/g, "route")
+          .replace(/\bcrs\b/g, "cours")
+          .replace(/\bst\b/g, "saint")
+          .replace(/\bste\b/g, "sainte")
       : undefined;
   if (k === "school") return v.replace(/^(?:ecole|school|campus) 42$/, "42");
   return v;

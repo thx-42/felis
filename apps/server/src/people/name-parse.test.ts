@@ -99,3 +99,11 @@ test("a generation marker is read and kept out of the words", () => {
     "durand",
   ]);
 });
+
+test("a lone family name that looks like a particle is kept", () => {
+  expect(parseName("M. LE Minh").people[0]?.words).toEqual(["le", "minh"]);
+  expect(parseName("Jean de la Tour").people[0]?.words).toEqual([
+    "jean",
+    "tour",
+  ]);
+});

@@ -100,10 +100,15 @@ function generationClues(
 ): Clue[] {
   if (!person) return [];
   const mine = generationOf(input);
-  const clash = names.every((name) => generationOf(name) !== mine);
-  return clash && (mine || names.some((name) => generationOf(name)))
-    ? [clue("age", "person", -6, "disagree")]
-    : [];
+  const theirs = names.map((name) => generationOf(name));
+  // « père » facing a card without a mark is no contradiction: only the son is marked.
+  const marked = (one: "son" | "father" | undefined, other: unknown) =>
+    one === "son" || (one === "father" && other !== undefined);
+  const clash =
+    theirs.every((one) => one !== mine) &&
+    (marked(mine, theirs.find(Boolean)) ||
+      theirs.some((one) => marked(one, mine)));
+  return clash ? [clue("age", "person", -6, "disagree")] : [];
 }
 
 /** A first name that does not fit the other side's sex is a soft warning. */

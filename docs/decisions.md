@@ -5066,3 +5066,14 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   le nom de la fiche. Si un seul des deux côtés en porte une, c’est un indice « age » à −6 bits :
   même nom et même adresse posent alors une question au lieu de fusionner en silence.
   La consigne de lecture demande de garder cette mention dans le nom.
+- **Troisième revue Opus (scénarios adverses, tous rejoués dans le code)** : corrigés ici —
+  « le seul homme de la famille » (`exclusive`) exige que la lecture porte une adresse, qu’elle ne
+  contredise pas celle de la fiche, et que le mot seul soit un nom de famille (un prénom seul
+  « Mme Julie » pose une question) ; une contradiction de prénom, de nom ou de sexe plafonne à la
+  question même avec un identifiant commun ; « père/senior » face à une fiche sans mention n’est
+  plus un écart (seul « fils/Jr » l’est) ; adresses abrégées (pl., ch., imp., all., rte, crs, st)
+  et mots de liaison ignorés dans la comparaison ; un nom de famille seul en capitales (« M. LE
+  Minh ») n’est plus pris pour une particule. Non traités (reportés) : entreprises voisines ne
+  différant que d’un mot (« Cabinet Dentaire/Médical de la Gare »), ville différente pour une
+  entreprise homonyme, rareté du nom d’entreprise dans un grand espace, accord prénom + nom dans
+  un grand espace, « Ben/Al/El » prénoms, « Ets » et « Établissements ».

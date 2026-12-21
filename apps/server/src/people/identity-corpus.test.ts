@@ -142,6 +142,30 @@ const cases: Case[] = [
     expect: "ask",
   },
   {
+    title: "a first name alone is not the family's only man",
+    name: "M. Paul",
+    expect: "ask",
+  },
+  {
+    title: "address with abbreviations",
+    name: "Mme BERTRAND Claire",
+    data: [f("Adresse", "3 pl. Bellecour, 69002 Lyon")],
+    expect: "link",
+    card: "Mme BERTRAND Claire",
+  },
+  {
+    title: "father mark facing a card without one",
+    name: "Paul DELMAS père",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "a family name that looks like a particle",
+    name: "Minh NGUYEN",
+    data: [f("Adresse", acacias)],
+    expect: "new",
+  },
+  {
     title: "wrong sex in another language",
     name: "Frau Paul Delmas",
     expect: "new",

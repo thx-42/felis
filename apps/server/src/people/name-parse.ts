@@ -174,7 +174,10 @@ function person(raw: string, whole = false): ParsedPerson {
   const mixed =
     titled.rest.some((word) => /\p{Ll}/u.test(word)) &&
     titled.rest.some((word) => /^\p{Lu}{2,}$/u.test(word));
+  // « M. LE Minh »: a lone word in capitals is the family name, even if it looks like a particle.
+  const capitals = titled.rest.filter((word) => /^\p{Lu}{2,}$/u.test(word));
   for (const [at, token] of titled.rest.entries()) {
+    const loneFamily = mixed && capitals.length === 1 && capitals[0] === token;
     // « L. Giraud »: a letter and a dot is an initial, not the particle « l ».
     const initial = /^\p{L}\.$/u.test(token);
     // « Jean-Pierre » is one first name, not « Jean » and an extra word.
@@ -187,7 +190,7 @@ function person(raw: string, whole = false): ParsedPerson {
       continue;
     }
     for (const word of fold(token).split(" ")) {
-      if (!word || (particles.has(word) && !initial)) continue;
+      if (!word || (particles.has(word) && !initial && !loneFamily)) continue;
       words.push(word);
     }
   }

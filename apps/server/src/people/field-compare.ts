@@ -51,10 +51,28 @@ function worth(base: number, key: string, value: string, stats: Stats) {
 }
 
 /** « 12 allée des Tilleuls » is « 12 allée des Tilleuls, 94170 Le Perreux ». */
+const addressFillers = new Set([
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "d",
+  "l",
+  "marechal",
+  "general",
+  "docteur",
+  "president",
+]);
+
 function addressWords(value: string): string[] {
   return value
     .split(/[^\p{L}\p{N}]+/u)
-    .filter((word) => word !== "" && !/^\d{5}$/u.test(word));
+    .filter(
+      (word) =>
+        word !== "" && !/^\d{5}$/u.test(word) && !addressFillers.has(word),
+    );
 }
 
 function sameAddress(a: string, b: string): boolean {
