@@ -1,5 +1,7 @@
 import { documentPartySchema } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import { z } from "zod";
+import { card } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
   type StoredDocument,
@@ -9,6 +11,7 @@ import { addCardToDocument } from "../library/document-store.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
+import { normalizedPartyName } from "./name-match.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
 
 export const matchPayloadSchema = z.object({
@@ -61,26 +64,47 @@ function applyMatchYes(
   });
 }
 
+function existingPartyCard(
+  actor: CardActor,
+  party: MatchPayload["party"],
+): CardRow | undefined {
+  const kind = party.kind;
+  const name = normalizedPartyName(party.name.trim(), kind);
+  return actor.db
+    .select()
+    .from(card)
+    .where(eq(card.workspaceId, actor.workspaceId))
+    .all()
+    .find(
+      (row) =>
+        (row.kind === "company") === (kind === "company") &&
+        normalizedPartyName(row.name, kind) === name,
+    );
+}
+
 function applyMatchNo(
   actor: CardActor,
   payload: MatchPayload,
   document: StoredDocument,
   now: Date,
 ): string {
-  const created = createPartyCard(actor.db, actor, payload.party, {
-    name: payload.party.name.trim(),
-    owner: document.addedBy,
-    originDocPath: payload.path,
-    readerMemberId: document.classifiedBy ?? actor.memberId,
-    at: now,
-  });
+  const known = existingPartyCard(actor, payload.party);
+  const cardId =
+    known?.id ??
+    createPartyCard(actor.db, actor, payload.party, {
+      name: payload.party.name.trim(),
+      owner: document.addedBy,
+      originDocPath: payload.path,
+      readerMemberId: document.classifiedBy ?? actor.memberId,
+      at: now,
+    }).id;
   // What the document said about them stays, as for any new card.
-  addPartyFacts(actor.db, created.id, payload.party.data, {
+  addPartyFacts(actor.db, cardId, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,
   });
-  return created.id;
+  return cardId;
 }
 
 /**

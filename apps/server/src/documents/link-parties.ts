@@ -1,5 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -46,19 +46,40 @@ function partyCandidates(
       const reader = readerOf(row);
       return reader === null || reader === owner;
     });
-  return rows.map((row) => {
-    const aliases = db
-      .select({ name: cardAlias.name })
-      .from(cardAlias)
-      .where(eq(cardAlias.cardId, row.id))
-      .all();
-    const facts = db
-      .select({ key: cardFact.key, value: cardFact.value })
-      .from(cardFact)
-      .where(eq(cardFact.cardId, row.id))
-      .all();
-    return { row, names: [row.name, ...aliases.map((one) => one.name)], facts };
-  });
+  if (rows.length === 0) return [];
+  const ids = rows.map((row) => row.id);
+  const aliases = db
+    .select({ cardId: cardAlias.cardId, name: cardAlias.name })
+    .from(cardAlias)
+    .where(inArray(cardAlias.cardId, ids))
+    .all();
+  const facts = db
+    .select({
+      cardId: cardFact.cardId,
+      key: cardFact.key,
+      value: cardFact.value,
+    })
+    .from(cardFact)
+    .where(inArray(cardFact.cardId, ids))
+    .all();
+  const aliasesBy = new Map<string, string[]>();
+  for (const alias of aliases) {
+    const list = aliasesBy.get(alias.cardId);
+    if (list) list.push(alias.name);
+    else aliasesBy.set(alias.cardId, [alias.name]);
+  }
+  const factsBy = new Map<string, { key: string; value: string }[]>();
+  for (const fact of facts) {
+    const entry = { key: fact.key, value: fact.value };
+    const list = factsBy.get(fact.cardId);
+    if (list) list.push(entry);
+    else factsBy.set(fact.cardId, [entry]);
+  }
+  return rows.map((row) => ({
+    row,
+    names: [row.name, ...(aliasesBy.get(row.id) ?? [])],
+    facts: factsBy.get(row.id) ?? [],
+  }));
 }
 
 function bestCandidate(
@@ -83,6 +104,7 @@ function bestCandidate(
     const result = matchScore(
       { name, data: party.data },
       { names: candidate.names, facts: candidate.facts },
+      party.kind,
     );
     if (best === undefined || result.score > best.score) {
       runnerUp = best?.score ?? 0;
@@ -151,7 +173,7 @@ function linkParty(
     }
     return;
   }
-  if (best && best.score >= 50 && party.kind === "person") {
+  if (best && best.score >= 50) {
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,

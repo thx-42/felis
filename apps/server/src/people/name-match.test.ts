@@ -3,6 +3,7 @@ import {
   type MatchCandidate,
   type MatchInput,
   matchScore,
+  type PartyKind,
 } from "./name-match.ts";
 
 const teo: MatchCandidate = { names: ["Teo Babou"], facts: [] };
@@ -17,6 +18,7 @@ const cases: {
   candidate: MatchCandidate;
   min: number;
   max?: number;
+  kind?: PartyKind;
 }[] = [
   {
     title: "BABOU Teo",
@@ -73,12 +75,85 @@ const cases: {
     },
     candidate: dupont,
     min: 90,
+    kind: "company",
   },
   {
     title: "DUPONT CHAUFFAGE SARL",
     input: { name: "DUPONT CHAUFFAGE SARL", data: [] },
     candidate: dupont,
     min: 99,
+    kind: "company",
+  },
+  {
+    title: "ACME GMBH as a company",
+    input: { name: "ACME GMBH", data: [] },
+    candidate: { names: ["Acme"], facts: [] },
+    min: 99,
+    kind: "company",
+  },
+  {
+    title: "João Sá is not auto-linked to João",
+    input: { name: "João Sá", data: [] },
+    candidate: { names: ["João"], facts: [] },
+    min: 0,
+    max: 89,
+  },
+  {
+    title: "an all-zero SIREN is ignored",
+    input: {
+      name: "Paul Roux",
+      data: [{ key: "SIREN", value: "000000000" }],
+    },
+    candidate: {
+      names: ["Marie Curie"],
+      facts: [{ key: "SIREN", value: "000000000" }],
+    },
+    min: 0,
+    max: 49,
+  },
+  {
+    title: "two different valid SIRENs never match",
+    input: {
+      name: "Dupont Chauffage",
+      data: [{ key: "SIREN", value: "552032534" }],
+    },
+    candidate: dupont,
+    min: 0,
+    max: 49,
+    kind: "company",
+  },
+  {
+    title: "a shared e-mail alone caps a weak name at 89",
+    input: {
+      name: "Alice Martin",
+      data: [{ key: "email", value: "contact@example.fr" }],
+    },
+    candidate: {
+      names: ["Bob Martin"],
+      facts: [{ key: "email", value: "contact@example.fr" }],
+    },
+    min: 89,
+    max: 89,
+  },
+  {
+    title: "a French and international phone number",
+    input: {
+      name: "Paul Roux",
+      data: [{ key: "tel", value: "+33 6 12 34 56 78" }],
+    },
+    candidate: {
+      names: ["Marie Curie"],
+      facts: [{ key: "phone", value: "06 12 34 56 78" }],
+    },
+    min: 75,
+    max: 89,
+  },
+  {
+    title: "J. Dupont vs Jean-Paul Dupont",
+    input: { name: "J. Dupont", data: [] },
+    candidate: { names: ["Jean-Paul Dupont"], facts: [] },
+    min: 50,
+    max: 89,
   },
   {
     title: "Joan Dupont is not Jean Dupont by itself",
@@ -121,8 +196,8 @@ const cases: {
 
 test.each(cases)(
   "scores $title between $min and $max",
-  ({ input, candidate, min, max }) => {
-    const result = matchScore(input, candidate);
+  ({ input, candidate, min, max, kind }) => {
+    const result = matchScore(input, candidate, kind);
     expect(result.score).toBeGreaterThanOrEqual(min);
     expect(result.score).toBeLessThanOrEqual(max ?? 100);
   },

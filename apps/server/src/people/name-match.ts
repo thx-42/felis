@@ -10,6 +10,8 @@ export type MatchReason =
   | "sameSiren"
   | "sameAddress";
 
+export type PartyKind = "person" | "company";
+
 export type MatchCandidate = {
   names: string[];
   facts: { key: string; value: string }[];
@@ -38,9 +40,17 @@ const legalForms = new Set([
   "scs",
   "sca",
   "gie",
+  "llc",
+  "inc",
+  "ltd",
+  "gmbh",
+  "ag",
+  "bv",
+  "srl",
+  "plc",
 ]);
 
-function wordsOf(value: string): string[] {
+function wordsOf(value: string, kind: PartyKind): string[] {
   const words = value
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
@@ -49,6 +59,7 @@ function wordsOf(value: string): string[] {
     .trim()
     .split(/\s+/)
     .filter(Boolean);
+  if (kind !== "company") return words;
   const kept = words.filter((word) => !legalForms.has(word));
   return kept.length > 0 ? kept : words;
 }
@@ -57,8 +68,11 @@ function wordsOf(value: string): string[] {
  * Case, accents, punctuation, word order and company legal forms are ignored
  * when matching a party with a card's name or alias.
  */
-export function normalizedPartyName(value: string): string {
-  return [...wordsOf(value)].sort().join(" ");
+export function normalizedPartyName(
+  value: string,
+  kind: PartyKind = "person",
+): string {
+  return [...wordsOf(value, kind)].sort().join(" ");
 }
 
 type TokenScore = { score: number; reason?: MatchReason };
@@ -113,19 +127,43 @@ function bestPairs(
   return picked;
 }
 
-function scoreName(input: string, candidate: string): MatchResult {
-  const left = wordsOf(input);
-  const right = wordsOf(candidate);
+function initialsAllowed(
+  left: readonly string[],
+  right: readonly string[],
+): boolean {
+  if (left.length === right.length) return true;
+  if (left.length < 2 || right.length < 2) return false;
+  // A hyphenated first name splits into several words ("Jean-Paul"): allow
+  // an initial to stand for them when the surname still matches at the end.
+  let shared = 0;
+  while (
+    shared < Math.min(left.length, right.length) &&
+    left[left.length - 1 - shared] === right[right.length - 1 - shared]
+  ) {
+    shared += 1;
+  }
+  return shared > 0;
+}
+
+function scoreName(
+  input: string,
+  candidate: string,
+  kind: PartyKind,
+): MatchResult {
+  const left = wordsOf(input, kind);
+  const right = wordsOf(candidate, kind);
   if (left.length === 0 || right.length === 0) {
     return { score: 0, reasons: [] };
   }
   if (left.join(" ") === right.join(" ")) {
     return { score: 100, reasons: ["sameName"] };
   }
-  if (normalizedPartyName(input) === normalizedPartyName(candidate)) {
+  if (
+    normalizedPartyName(input, kind) === normalizedPartyName(candidate, kind)
+  ) {
     return { score: 100, reasons: ["wordOrder"] };
   }
-  const picked = bestPairs(left, right, left.length === right.length);
+  const picked = bestPairs(left, right, initialsAllowed(left, right));
   const total = picked.reduce((sum, one) => sum + one.score, 0);
   const score = Math.round((total / Math.max(left.length, right.length)) * 100);
   const reasons = new Set<MatchReason>();
@@ -164,20 +202,25 @@ function clueKind(key: string, value: string): [ClueKind, string] | null {
   }
   if (/tel|phone|portable|mobile|gsm/.test(name)) {
     const digits = trimmed.replace(/\D/g, "");
-    return digits.length >= 6 ? ["phone", digits] : null;
+    if (digits.length < 6) return null;
+    // Drop the country prefix so "+33 6…" matches "06…".
+    const phone = digits.length >= 9 ? digits.slice(-9) : digits;
+    return ["phone", phone];
   }
   // A SIREN only from a field named so, and valid: a contract number is not.
   if (/siren|siret/.test(name)) {
     const digits = trimmed.replace(/\D/g, "");
     const siren = digits.slice(0, 9);
-    return (digits.length === 9 || digits.length === 14) && luhn(siren)
-      ? ["siren", siren]
-      : null;
+    const valid =
+      (digits.length === 9 || digits.length === 14) &&
+      !/^0+$/.test(siren) &&
+      luhn(siren);
+    return valid ? ["siren", siren] : null;
   }
   if (
     /adresse|address|domicile|siege|localisation|location|rue|street/.test(name)
   ) {
-    const address = normalizedPartyName(trimmed);
+    const address = normalizedPartyName(trimmed, "company");
     return address === "" ? null : ["address", address];
   }
   return null;
@@ -211,20 +254,25 @@ function shares(left: Set<string>, right: Set<string>): boolean {
 export function matchScore(
   input: MatchInput,
   candidate: MatchCandidate,
+  kind: PartyKind = "person",
 ): MatchResult {
   let best: MatchResult = { score: 0, reasons: [] };
   for (const name of candidate.names) {
-    const one = scoreName(input.name, name);
+    const one = scoreName(input.name, name, kind);
     if (one.score > best.score) best = one;
   }
   const data = cluesOf(input.data);
   const facts = cluesOf(candidate.facts);
-  const reasons = [...best.reasons];
-  let score = best.score;
   const email = shares(data.email, facts.email);
   const siren = shares(data.siren, facts.siren);
   const phone = shares(data.phone, facts.phone);
   const address = shares(data.address, facts.address);
+  // Two different valid SIRENs can never be the same company.
+  if (data.siren.size > 0 && facts.siren.size > 0 && !siren) {
+    return { score: 0, reasons: [] };
+  }
+  const reasons = [...best.reasons];
+  let score = best.score;
   if (email) reasons.push("sameEmail");
   if (siren) reasons.push("sameSiren");
   if (phone) reasons.push("samePhone");
@@ -232,7 +280,10 @@ export function matchScore(
   // A near spelling alone never links by itself: two people can be one
   // letter apart. Only the same name, or a strong clue, reaches 90 (D-302).
   if (best.score < 100) score = Math.min(score, 89);
-  if (email || siren) score = Math.max(score, 95);
+  if (siren) score = Math.max(score, 95);
+  // A shared e-mail with barely any name match may be a shared inbox.
+  else if (email && best.score <= 50) score = Math.max(score, 89);
+  else if (email) score = Math.max(score, 95);
   if (phone) score = Math.max(score, 75);
   if (address) score = Math.max(score, 60);
   return { score: Math.min(100, score), reasons };
