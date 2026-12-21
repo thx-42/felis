@@ -13,6 +13,13 @@ const privateKey =
 const empty =
   /^(?:unknown|inconnu|non renseigne|aucun|none|null|n a|oui|non|yes|no|true|false)$/;
 
+// Labels and values of a closed vocabulary say what kind of thing something
+// is, not which one: they would tie every document that mentions a madame.
+const categoryField =
+  /^(?:civilite|titre|sexe|genre|gender|sex|forme juridique|qualite|fonction|role|statut|type|categorie|nom|prenom|name|nationalite|situation familiale)\b/;
+const categoryValue =
+  /^(?:monsieur|madame|mademoiselle|homme|femme|masculin|feminin|male|female|mister|miss|sarl|sasu|eurl|sas|sci|president|presidente|gerant|gerante|salarie|salariee|eleve|etudiant|etudiante|medecin|patient|patiente|client|cliente|locataire|proprietaire|titulaire|souscripteur|beneficiaire)$/;
+
 // A short value needs its field. A distinctive value can reappear under a different label or in prose.
 export function openField({ key, value }: Field) {
   const field = fold(key),
@@ -21,6 +28,8 @@ export function openField({ key, value }: Field) {
     !field ||
     !v ||
     empty.test(v) ||
+    categoryField.test(field) ||
+    categoryValue.test(v) ||
     privateKey.test(field) ||
     privateKey.test(v) ||
     maskFinancial(key) !== key ||
