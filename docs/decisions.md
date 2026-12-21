@@ -5218,3 +5218,7 @@ Suivre chaque observation de fiche par pièce dans `party_observation` (migratio
 ## D-353 · Documents longs, points de reprise et anciennes relations
 
 Versionner le contrat de lecture (`READING_CONTRACT_VERSION = 2`) dans l’empreinte des points de reprise pour invalider automatiquement les anciens caches. Laisser les tranches ultérieures compléter le résumé et remplacer le suivi (y compris l’annulation d’une échéance). Résoudre les anciennes relations sans `partyId` par nom normalisé uniquement quand la correspondance est unique.
+
+## D-354 · Garde-fous des suivis et réconciliation à la relecture
+
+Exiger une question concrète, une échéance valide à venir ou une adresse de réponse avant d’enregistrer ou de prendre en charge un suivi. À la relecture, mettre à jour la proposition ouverte si l’échéance change, la retirer si l’échéance disparaît, et ne jamais recréer ni modifier une décision déjà prise par un humain.

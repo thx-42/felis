@@ -15,7 +15,12 @@ import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { readRoleBook } from "../roles/role-book.ts";
 import { createFollowUpEvent, documentNameOf } from "./events.ts";
-import { canTakeOn, takeOnFollowUp } from "./task.ts";
+import {
+  canTakeOn,
+  isGroundedFollowUp,
+  isValidDueDate,
+  takeOnFollowUp,
+} from "./task.ts";
 import { localTime } from "./times.ts";
 
 export type FollowUpRow = typeof followUp.$inferSelect;
@@ -120,10 +125,71 @@ function maybeAddCalendarAlone(
   db.update(followUp).set({ done }).where(eq(followUp.id, row.id)).run();
 }
 
+type FollowUpDraft = {
+  title: string;
+  dueDate: string | null;
+  dueConfidence: number;
+  replyTo: string | null;
+  replyConfidence: number;
+  question: string | null;
+};
+
+function draftOf(input: ReadingFollowUp): FollowUpDraft {
+  const due =
+    input.due !== null && isValidDueDate(input.due) ? input.due : null;
+  return {
+    title: input.title.trim(),
+    dueDate: due,
+    dueConfidence: input.dueConfidence,
+    replyTo: input.replyTo?.trim() || null,
+    replyConfidence: input.replyConfidence,
+    question: input.question?.trim() || null,
+  };
+}
+
+function followUpsForDocument(
+  db: Database,
+  scope: string,
+  path: string,
+): FollowUpRow[] {
+  return db
+    .select()
+    .from(followUp)
+    .where(and(eq(followUp.libraryKey, scope), eq(followUp.docPath, path)))
+    .orderBy(asc(followUp.createdAt), asc(followUp.id))
+    .all();
+}
+
+function retireFollowUps(db: Database, rows: FollowUpRow[]): void {
+  for (const row of rows) {
+    db.delete(followUp).where(eq(followUp.id, row.id)).run();
+  }
+}
+
+function updateProposal(
+  db: Database,
+  row: FollowUpRow,
+  draft: FollowUpDraft,
+): void {
+  db.update(followUp)
+    .set({
+      title: draft.title,
+      dueDate: draft.dueDate,
+      dueConfidence: draft.dueConfidence,
+      replyTo: draft.replyTo,
+      replyConfidence: draft.replyConfidence,
+      question: draft.question,
+    })
+    .where(eq(followUp.id, row.id))
+    .run();
+}
+
 /**
  * After a document was read: the reading agent takes its follow-up on when it
  * is sure of it, else proposes it to the human who added it; a sure deadline
- * goes to their agenda when their roles allow it (D-303, D-307).
+ * goes to their agenda when their roles allow it (D-303, D-307). A re-read
+ * updates an open proposal, retires one whose deadline vanished, and never
+ * touches a decision already made on the document.
  */
 export function recordFollowUpForReading(
   deps: { db: Database; dataDir: string },
@@ -145,20 +211,24 @@ export function recordFollowUpForReading(
     .where(and(eq(member.id, addedBy), eq(member.workspaceId, workspaceId)))
     .get();
   if (!person || person.agentId !== null) return;
+  const draft = draftOf(input.followUp);
   const scope = libraryKey(target);
-  const followed = deps.db
-    .select({ id: followUp.id })
-    .from(followUp)
-    .where(
-      and(
-        eq(followUp.libraryKey, scope),
-        eq(followUp.docPath, path),
-        eq(followUp.status, "proposed"),
-      ),
-    )
-    .get();
-  // One open card per file; a new reading after a decision proposes again.
-  if (followed) return;
+  const existing = followUpsForDocument(deps.db, scope, path);
+  // A decision already made on this document is final across re-readings.
+  if (existing.some((row) => row.status !== "proposed")) return;
+  const open = existing.filter((row) => row.status === "proposed");
+  const previous = open[0];
+  // A deadline that disappeared on re-read leaves no stale open card behind.
+  if (previous && previous.dueDate !== null && draft.dueDate === null) {
+    retireFollowUps(deps.db, open);
+    return;
+  }
+  if (draft.title === "" || !isGroundedFollowUp(draft)) return;
+  if (previous) {
+    updateProposal(deps.db, previous, draft);
+    retireFollowUps(deps.db, open.slice(1));
+    return;
+  }
   const row: FollowUpRow = {
     id: newId(),
     workspaceId,
@@ -166,12 +236,12 @@ export function recordFollowUpForReading(
     docPath: path,
     forMemberId: addedBy,
     agentMemberId: input.readerMemberId,
-    title: input.followUp.title.trim(),
-    dueDate: input.followUp.due,
-    dueConfidence: input.followUp.dueConfidence,
-    replyTo: input.followUp.replyTo,
-    replyConfidence: input.followUp.replyConfidence,
-    question: input.followUp.question?.trim() || null,
+    title: draft.title,
+    dueDate: draft.dueDate,
+    dueConfidence: draft.dueConfidence,
+    replyTo: draft.replyTo,
+    replyConfidence: draft.replyConfidence,
+    question: draft.question,
     cardId: null,
     status: "proposed",
     done: {},
