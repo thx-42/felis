@@ -5053,3 +5053,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   prénoms composés gardés entiers, « M. et Mme Jean DURAND » donne Jean au mari. Conséquence :
   « DELMAS Pierre » face à la fiche « M. DELMAS » pose une question (une par personne) au lieu de
   fusionner en silence, car il pourrait s’agir du fils ; la réponse « oui » donne son prénom à la fiche.
+- **Relations entre fiches : seuil relevé à 60 %** (avant 50 %). Une relation que la lecture
+  elle-même juge « probable » (50–59 %), typiquement un « même foyer » déduit d’un nom et d’une
+  adresse communs, ne pose plus de question : elle était bavarde et l’adresse partagée suffit déjà
+  à regrouper les fiches dans un cercle.

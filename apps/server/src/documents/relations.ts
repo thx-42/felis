@@ -26,7 +26,7 @@ function sameWords(left: string, right: string): boolean {
   return a.size > 0 && a.size === b.size && [...a].every((w) => b.has(w));
 }
 
-const minRelationConfidence = 50;
+const minRelationConfidence = 60;
 
 export const relationSchema = z.object({
   party: z.string().min(1).max(200),
