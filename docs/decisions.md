@@ -5108,3 +5108,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Allemand** (lot 5 fictif) : ä/ö/ü écrits ae/oe/ue (« Jürgen MÜLLER » / « Juergen Mueller ») sont
   une même écriture, « ß » vaut « ss », « Hauptstr. » vaut « Hauptstraße » dans les adresses. Espagnol,
   italien et portugais (noms à deux familles, Sig./Sig.ra, « C/ » pour calle) : fiches justes, rien à changer.
+- **Diminutifs courants** (lot 6 fictif : « Bernie Lefebvre » faisait un doublon de « Bernard ») :
+  Bernard/Bernie, Robert/Bob, William/Bill/Guillaume, Elisabeth/Liz, James/Jim, Thomas/Tom,
+  Christophe/Chris, Nicolas/Nico, Jonathan/Jon, Alexandre/Alex entrent dans le tableau `spellings`.
+  Le lien exige toujours le nom de famille et une adresse ou un identifiant : un diminutif seul ne lie pas.

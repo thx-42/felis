@@ -37,7 +37,7 @@ function skeleton(word: string) {
 const spellings = [
   ["mohamed", "mohammed", "muhammad", "mohammad", "mohamad", "muhammed"],
   ["youssef", "yusuf", "youssouf", "yousef", "yussef"],
-  ["aleksandr", "alexandre", "alexander", "alexandr", "oleksandr"],
+  ["aleksandr", "alexandre", "alexander", "alexandr", "oleksandr", "alex"],
   ["luca", "luka"],
   ["ahmed", "ahmad", "ahmet"],
   ["omar", "umar", "oumar"],
@@ -45,6 +45,15 @@ const spellings = [
   ["fatima", "fatma", "fatema"],
   ["ibrahim", "brahim"],
   ["mustafa", "moustapha", "mostafa", "mustapha"],
+  ["bernard", "bernie"],
+  ["robert", "bob", "bobby"],
+  ["william", "bill", "will", "guillaume"],
+  ["elisabeth", "elizabeth", "liz", "lisa", "betty"],
+  ["james", "jim", "jimmy"],
+  ["thomas", "tom", "tommy"],
+  ["christophe", "christopher", "chris"],
+  ["nicolas", "nico"],
+  ["jonathan", "jon"],
 ];
 const spellingOf = new Map(
   spellings.flatMap((group) => group.map((word) => [word, group[0]] as const)),
