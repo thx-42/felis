@@ -1,6 +1,7 @@
-import { discoveriesSchema } from "@felis/shared";
+import { discoveriesSchema, knowledgeSchema } from "@felis/shared";
 import { expect, test } from "vitest";
 import { idle } from "../documents/reading-queue.ts";
+import { send } from "./people-testing.ts";
 import {
   allCards,
   invoice,
@@ -55,6 +56,7 @@ test("lists only visible relation questions, deadlines and conflicting phones in
     );
     checkDiscoveries(items, card.id, due);
     expect(await (await leaBrowser.get(url)).json()).toEqual([]);
+    await confirm(items, server, base, cardsBase);
   } finally {
     await server.cleanup();
   }
@@ -81,4 +83,33 @@ function checkDiscoveries(
       values: [{ value: "+33199000102" }, { value: "+33199000304" }],
     },
   ]);
+}
+
+async function confirm(
+  items: ReturnType<typeof discoveriesSchema.parse>,
+  server: Awaited<ReturnType<typeof readerScene>>["server"],
+  base: string,
+  cardsBase: string,
+) {
+  const q = items.find((item) => item.kind === "question");
+  if (!q) throw Error("missing question");
+  expect(
+    (
+      await send(
+        server.browser,
+        `${cardsBase}/questions/${q.questionId}/answer`,
+        "POST",
+        { answer: "yes" },
+      )
+    ).status,
+  ).toBe(200);
+  const graph = knowledgeSchema.parse(
+    await (await server.browser.get(`${base}/knowledge`)).json(),
+  );
+  expect(
+    graph.edges.some(
+      (e) =>
+        e.kind === "relation" && e.confirmed && e.evidence.includes("Tenant"),
+    ),
+  ).toBe(true);
 }

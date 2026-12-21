@@ -51,10 +51,10 @@ function connect(
       to: id,
       kind,
       label: null,
-      confirmed: true,
+      confirmed: item.confirmed ?? true,
       evidence: item.label,
       sources: [item.source],
-      confidence: 100,
+      confidence: item.confidence ?? 100,
     });
     // Dense values already connect every document through their shared node.
     if (center?.node.id === node.id || (!center && mentions.length > 6))
@@ -71,10 +71,17 @@ function connect(
         to: node.id,
         kind: household ? "household" : kind,
         label: null,
-        confirmed: !household,
+        confirmed:
+          !household &&
+          item.confirmed !== false &&
+          other.item.confirmed !== false,
         evidence: label,
         sources: [other.item.source, item.source],
-        confidence: household ? 85 : 100,
+        confidence: Math.min(
+          household ? 85 : 100,
+          item.confidence ?? 100,
+          other.item.confidence ?? 100,
+        ),
       });
     }
   }

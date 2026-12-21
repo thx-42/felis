@@ -5190,3 +5190,7 @@ Les alertes de collecte ne portent que sur la collecte, celles du déposant sur 
 ## D-346 · Recherche et navigation
 
 La recherche lit le statut actuel et pagine par 50 jusqu’à obtenir les résultats autorisés. Une anomalie efface le filtre qui pourrait cacher sa cible. Une vue centrée sur un fichier montre aussi ses valeurs partagées.
+
+## D-347 · Preuves du graphe
+
+Les valeurs des fiches transmettent leur confiance et leur statut aux arêtes. Les faits en attente restent hors du contexte IA. Une réponse positive rattache la relation au fait validé dans la transaction de réponse. Le cache des fiches est reconstruit à la demande.

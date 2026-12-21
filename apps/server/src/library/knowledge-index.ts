@@ -81,7 +81,13 @@ export function indexedCards(
           .all();
         values = [
           named(row.name, row.kind === "company", row.id),
-          ...facts.flatMap((fact) => entities(fact.value, fact.id, fact.key)),
+          ...facts.flatMap((fact) =>
+            entities(fact.value, fact.id, fact.key).map((value) => ({
+              ...value,
+              confirmed: fact.confirmed,
+              confidence: fact.confidence,
+            })),
+          ),
         ];
         db.insert(cardEntities)
           .values({ cardId: row.id, entities: values })

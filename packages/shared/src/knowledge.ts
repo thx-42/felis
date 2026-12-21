@@ -17,6 +17,8 @@ export const entitySchema = z.object({
   source: z.string(),
   role: z.string().nullable().optional(),
   family: z.string().optional(),
+  confirmed: z.boolean().optional(),
+  confidence: z.number().int().min(0).max(100).optional(),
 });
 export type Entity = z.infer<typeof entitySchema>;
 export const knowledgeSchema = z.object({

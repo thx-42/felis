@@ -3,7 +3,12 @@ import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { cardFact, member, personQuestion } from "../db/schema.ts";
+import {
+  cardFact,
+  documentRelation,
+  member,
+  personQuestion,
+} from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isPeopleAdmin } from "./card-access.ts";
@@ -106,10 +111,11 @@ export function writeFactFromAnswer(
   now: Date,
 ): void {
   const payload = factPayloadSchema.parse(row.payload);
+  const factId = newId();
   actor.db
     .insert(cardFact)
     .values({
-      id: newId(),
+      id: factId,
       cardId: cardRow.id,
       key: payload.key,
       value: payload.value,
@@ -120,6 +126,16 @@ export function writeFactFromAnswer(
       addedAt: now,
       confirmed: true,
     })
+    .run();
+  actor.db
+    .update(documentRelation)
+    .set({ factId, questionId: null })
+    .where(
+      and(
+        eq(documentRelation.questionId, row.id),
+        eq(documentRelation.libraryKey, actor.workspaceId),
+      ),
+    )
     .run();
   logCardChange(actor, {
     objectId: cardRow.id,
