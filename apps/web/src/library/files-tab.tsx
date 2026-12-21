@@ -48,6 +48,16 @@ function AddFilesButton({ scope }: { scope: LibraryScope }) {
   );
 }
 
+/** The value once it has stopped changing for `delay` milliseconds. */
+function useDebounced(value: string, delay: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return settled;
+}
+
 /** The Files tab: list and search, preview, then summary, notes and read text. */
 export function FilesTab({
   workspaceId,
@@ -59,11 +69,7 @@ export function FilesTab({
   const { t } = useTranslation(["rooms", "common"]);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebouncedQuery(query), 200);
-    return () => window.clearTimeout(timer);
-  }, [query]);
+  const debouncedQuery = useDebounced(query, 200);
   const scope: LibraryScope = workspaceId;
   const documents = useDocuments(scope, debouncedQuery);
   const shown = documents.data?.documents ?? [];
