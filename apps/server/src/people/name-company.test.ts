@@ -31,3 +31,9 @@ test("a dotted acronym matches the full name that contains it", () => {
     companyClues("S.G.E.", "Société Générale d'Entretien").clues[0]?.bits,
   ).toBeLessThan(0);
 });
+
+test("a generic word such as « association » is not part of the name", () => {
+  expect(normalizedPartyName("ASSOCIATION Les Amis du Port")).toBe(
+    normalizedPartyName("Les Amis du Port"),
+  );
+});

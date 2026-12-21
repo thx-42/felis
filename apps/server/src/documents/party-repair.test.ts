@@ -37,3 +37,40 @@ test("a name already complete, or absent from the text, is untouched", () => {
     "Paul DELMAS",
   );
 });
+
+test("what is ambiguous or not a mark is not added", () => {
+  const two = "Le Dr Jean Martin reçoit. Patient : M. Jean Martin.";
+  expect(repairName("Jean Martin", two)).toBe("Jean Martin");
+  expect(repairName("Jean Martin", "Madame,\n\nJean Martin vous écrit")).toBe(
+    "Jean Martin",
+  );
+  expect(repairName("Jean Martin", "Jean Martin, fils de Paul Martin")).toBe(
+    "Jean Martin",
+  );
+  expect(repairName("Jean Martin", "Jean Martin Pereira")).toBe("Jean Martin");
+  expect(repairName("Jean Martin", "Jean Martin SRL, société")).toBe(
+    "Jean Martin",
+  );
+  expect(repairName("Jean Martin", "M. Jean Martinez et Jean Martin")).toBe(
+    "Jean Martin",
+  );
+});
+
+test("accents, reversed order and a civility already present are handled", () => {
+  expect(repairName("Helene Durand", "Mme Hélène Durand")).toBe(
+    "Mme Helene Durand",
+  );
+  expect(repairName("Jean Durand", "M. DURAND Jean")).toBe("M. Jean Durand");
+  expect(repairName("Monsieur Jean Durand", "M. Jean Durand (fils)")).toBe(
+    "Monsieur Jean Durand (fils)",
+  );
+  expect(
+    repairName("Marie Durand", "Mme Marie Durand épouse Vidal née le 3 mai"),
+  ).toBe("Mme Marie Durand épouse Vidal");
+});
+
+test("a text without any space does not stall the search", () => {
+  const started = Date.now();
+  repairName("Jean Martin", "あ".repeat(120_000));
+  expect(Date.now() - started).toBeLessThan(500);
+});

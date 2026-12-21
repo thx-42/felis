@@ -1,6 +1,6 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { apiKeyPresetSchema, type Locale, type RunUsage } from "@felis/shared";
-import { generateText, Output } from "ai";
+import { APICallError, generateText, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { homeOf, readSeatFile } from "../agents/seat.ts";
@@ -34,7 +34,7 @@ export type ToollessAsk = {
   schema: z.ZodType;
   locale: Locale;
   signal: AbortSignal;
-  /** 0 makes a reading repeatable; a provider that refuses it is asked again without. */
+  /** 0 makes an API-key reading repeatable (Claude and Codex ignore it); a 400 about it is retried without. */
   temperature?: number | undefined;
 };
 
@@ -94,13 +94,21 @@ function answerFormat({ schema, locale }: Asker): string {
   });
 }
 
+function refusesTemperature(error: unknown): boolean {
+  return (
+    APICallError.isInstance(error) &&
+    error.statusCode === 400 &&
+    /temperature/iu.test(`${error.message} ${error.responseBody ?? ""}`)
+  );
+}
+
 async function withApiKey(asker: Asker): Promise<unknown> {
   if (asker.temperature === undefined) return askApiKey(asker, undefined);
   try {
     return await askApiKey(asker, asker.temperature);
   } catch (error) {
     // Some models only run at their own temperature: ask once more without one.
-    if (!/temperature/iu.test(String(error))) throw error;
+    if (!refusesTemperature(error)) throw error;
     return askApiKey(asker, undefined);
   }
 }

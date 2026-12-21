@@ -5144,3 +5144,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   VIDAL ») est remis dans le nom depuis le texte (`repairParties`), quel que soit ce que le modèle a gardé :
   l'identité ne dépend plus de la variabilité du modèle pour ces marques. Une partie absente du texte
   (nom reformulé par le modèle) reste telle quelle.
+
+## D-336 · Lecture IA plus stable
+
+Les lectures par clé d'API demandent `temperature: 0` (nouvel essai sans elle seulement sur une erreur 400 qui la refuse ; Claude et Codex l'ignorent). Après la lecture, `repairParties` rétablit depuis le texte source ce que le modèle perd d'un tirage à l'autre : civilité, marque de génération (fils/Jr), nom d'épouse. Rien n'est ajouté si les occurrences du texte se contredisent. `association` et `asso` deviennent des mots de liaison des noms d'organisations.
