@@ -26,6 +26,9 @@ const male = new Set([
   "don",
   "signor",
   "sig",
+  "السيد",
+  "سيد",
+  "الاستاذ",
 ]);
 const female = new Set([
   "mme",
@@ -45,6 +48,10 @@ const female = new Set([
   "dona",
   "signora",
   "sig ra",
+  "السيدة",
+  "سيدة",
+  "الانسة",
+  "الاستاذة",
 ]);
 const neutral = new Set([
   "dr",

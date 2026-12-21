@@ -12,6 +12,12 @@ test("a civility becomes a sex and disappears from the words", () => {
   expect(sexOfName("Frau Weber")).toBe("f");
   expect(sexOfName("Señor García")).toBe("m");
   expect(sexOfName("王先生")).toBe("m");
+  expect(sexOfName("السيد محمد العلوي")).toBe("m");
+  expect(sexOfName("السيدة فاطمة العلوي")).toBe("f");
+  expect(parseName("السيد محمد العلوي").people[0]?.words).toEqual([
+    "محمد",
+    "العلوي",
+  ]);
   expect(sexOfName("李女士")).toBe("f");
   expect(sexOfName("山田様")).toBeUndefined();
   expect(parseName("Dr. Paul Durand").people[0]?.sex).toBeUndefined();
