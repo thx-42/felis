@@ -5178,3 +5178,7 @@ Conserver la société quand le gérant porte le même nom. Limiter les civilit�
 Le rang de D-341 accompagne désormais la relation jusqu’au contrôle des fiches et au plafonnement par partie. Recalculer les rangs après regroupement des mentions communes aux 500 caractères de chevauchement, à nom normalisé, catégorie et rôle égaux. Les anciens points de reprise sans rang gardent la comparaison par nom.
 
 **Rejeu du 21 décembre 2026** sur 64683e7a avec Electron et Playwright par CDP. Trois espaces de test indépendants, chacun avec les mêmes trois textes fictifs (nom d’épouse, génération fils, Ben au milieu). À chaque tirage, les mêmes trois fiches de personnes provisoires et aucune question. Cette comparaison porte sur les noms, catégories et statuts, sans comparaison des faits individuels.
+
+## D-344 · Conservation des imports et attribution des corrections
+
+La migration 0116 invalide les imports au changement de boîte ou de compte, jamais pour la cadence. Chaque nouvelle décision de dossier conserve son auteur dans l’historique. Les anciens auteurs inconnus restent absents.

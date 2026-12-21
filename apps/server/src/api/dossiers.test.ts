@@ -3,7 +3,7 @@ import {
   dossierReportSchema,
   forThemKinds,
 } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { member } from "../db/schema.ts";
 import { readParts } from "../documents/reading-parts.ts";
@@ -69,6 +69,11 @@ test("a late annex is read, copies count once and a correction survives a retry"
   };
   expect((await send(scene.leaBrowser, url, "PUT", correct)).status).toBe(403);
   expect((await send(server.browser, url, "PUT", correct)).status).toBe(204);
+  expect(
+    server.db.get(
+      sql`SELECT count(*) AS n FROM dossier_history WHERE decision='correct' AND decided_by IS NOT NULL`,
+    ),
+  ).toEqual({ n: 1 });
   await send(
     server.browser,
     `${base}/documents/retry?path=${encodeURIComponent(event.path)}`,

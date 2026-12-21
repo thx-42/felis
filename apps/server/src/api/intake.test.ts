@@ -5,7 +5,7 @@ import {
   dossierReportSchema,
   intakeViewSchema,
 } from "@felis/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import { newId } from "../db/id.ts";
 import {
@@ -187,6 +187,11 @@ test("important mail ignores casual messages and reads each attachment once", as
   expect(intakeView(server, ws).pending).toBe(2);
   reply(bill);
   await intakeTick(server, ws);
+  expect((await report()).dossiers[0]?.balances[0]?.balance).toBe(500000);
+  db.run(
+    sql`UPDATE sensor SET config_json=json_set(config_json,'$.everyMinutes',15) WHERE id=${id}`,
+  );
+  expect(intakeView(server, ws).config.mail).toBe("important");
   expect((await report()).dossiers[0]?.balances[0]?.balance).toBe(500000);
   db.delete(sensor).where(eq(sensor.id, id)).run();
   expect(intakeView(server, ws).config.mail).toBe("off");
