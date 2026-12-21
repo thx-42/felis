@@ -121,8 +121,7 @@ type LinkState = {
   library: string;
   candidates: PartyCandidate[];
   linked: CardMatch[];
-  /** The card each party name of this document ended up on. */
-  cardOfParty: Map<string, string>;
+  currentCards: Set<string>;
   at: Date;
 };
 
@@ -137,12 +136,8 @@ function eligibleFor(state: LinkState, name: string) {
     }));
 }
 
-function noteLinked(
-  state: LinkState,
-  row: { id: string; name: string },
-  party: string,
-) {
-  state.cardOfParty.set(party, row.id);
+function noteLinked(state: LinkState, row: { id: string; name: string }) {
+  state.currentCards.add(row.id);
   if (!state.linked.some((one) => one.id === row.id)) {
     state.linked.push({ id: row.id, name: row.name });
   }
@@ -173,12 +168,12 @@ function linkParty(
       at: state.at,
     });
     notePartyAbout(actor, best.candidate.row, party, about);
-    noteLinked(state, best.candidate.row, party.name);
+    noteLinked(state, best.candidate.row);
     return;
   }
   if (best && decision === "ask") {
     // Probably this card: a relation « same person » to it is no news.
-    state.cardOfParty.set(party.name, best.candidate.row.id);
+    state.currentCards.add(best.candidate.row.id);
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,
@@ -211,13 +206,26 @@ function linkParty(
     at: state.at,
   });
   notePartyAbout(actor, row, party, about);
-  noteLinked(state, row, party.name);
+  noteLinked(state, row);
 }
 
 export type LinkedDocument = {
   people: string[];
   names: string[];
 };
+
+function linkCards(
+  actor: CardActor,
+  state: LinkState,
+  parties: readonly DocumentParty[],
+) {
+  return parties.map((original) => {
+    state.currentCards = new Set();
+    for (const party of expandParties([original]))
+      linkParty(actor, state, withCivility(party));
+    return state.currentCards;
+  });
+}
 
 /** Links a read document's parties to cards, creating provisional ones. */
 export function linkDocumentParties(input: {
@@ -253,26 +261,17 @@ export function linkDocumentParties(input: {
       library: libraryKey(target),
       candidates: partyCandidates(db, workspaceId, document.addedBy),
       linked: [],
-      cardOfParty: new Map(),
+      currentCards: new Set(),
       at,
     };
-    for (const party of expandParties(parties))
-      linkParty(actor, state, withCivility(party));
+    const cards = linkCards(actor, state, parties);
     groupHouseholds(
       actor,
       document.addedBy,
       state.candidates.map((c) => c.row),
       new Set(state.linked.map((c) => c.id)),
     );
-    noteRelations(
-      actor,
-      document,
-      (input.relations ?? []).filter(
-        (r) =>
-          parties.some((p) => p.name === r.party) &&
-          state.cardOfParty.get(r.party) !== r.cardId,
-      ),
-    );
+    noteRelations(actor, document, input.relations ?? [], parties, cards);
     const people = [
       ...new Set([...document.people, ...state.linked.map((one) => one.id)]),
     ];

@@ -107,7 +107,7 @@ export function createReadingAgent(
         parties,
         relations: parsed.relations.flatMap(({ partyId, ...relation }) => {
           const party = parties[partyId - 1];
-          return party ? [{ ...relation, party: party.name }] : [];
+          return party ? [{ ...relation, partyId, party: party.name }] : [];
         }),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),

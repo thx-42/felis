@@ -30,6 +30,7 @@ function sameWords(left: string, right: string): boolean {
 const minRelationConfidence = 60;
 
 export const relationSchema = z.object({
+  partyId: z.number().int().positive().optional(),
   party: z.string().min(1).max(200),
   cardId: z.string().min(1).max(100),
   relation: z.string().min(1).max(60),
@@ -66,7 +67,7 @@ const maxRelationsPerParty = 2;
 
 /** A party tied to many cards at once comes from a list (co-owners, attendees), not from real links. */
 export function strongest(relations: readonly Relation[]): Relation[] {
-  const seen = new Map<string, number>();
+  const seen = new Map<string | number, number>();
   return [...relations]
     .sort(
       (a, b) =>
@@ -75,8 +76,9 @@ export function strongest(relations: readonly Relation[]): Relation[] {
         a.cardId.localeCompare(b.cardId),
     )
     .filter((item) => {
-      const count = seen.get(fold(item.party)) ?? 0;
-      seen.set(fold(item.party), count + 1);
+      const key = item.partyId ?? fold(item.party);
+      const count = seen.get(key) ?? 0;
+      seen.set(key, count + 1);
       return count < maxRelationsPerParty;
     });
 }
@@ -85,13 +87,22 @@ export function noteRelations(
   actor: CardActor,
   doc: StoredDocument,
   relations: Relation[],
+  parties: readonly { name: string }[],
+  cards: Set<string>[],
 ) {
   retireProposals(actor, doc.path);
   if (!doc.addedBy) return;
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
   const threshold = libraryThreshold(actor.db, actor.workspaceId);
-  for (const item of strongest(relations)) {
+  const valid = relations.filter((r) => {
+    const index =
+      r.partyId === undefined
+        ? parties.findIndex((p) => p.name === r.party)
+        : r.partyId - 1;
+    return parties[index]?.name === r.party && !cards[index]?.has(r.cardId);
+  });
+  for (const item of strongest(valid)) {
     const row = actor.db
       .select()
       .from(card)
