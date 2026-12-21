@@ -5085,3 +5085,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   comme entreprises).
 - **Abréviations d’entreprise** : « Ets », « Ste » et « Cie » sont lues comme « Établissements »,
   « Société » et « Compagnie » dans la comparaison des noms.
+- **Nom d’entreprise dans un grand espace** : un nom entier vaut max(9 ; log2(fiches)+3) bits au
+  lieu de 9 fixes, pour rester plus fort que l’a priori quand l’espace compte plus de ~90
+  entreprises (avant, un nom exact y posait toujours une question).

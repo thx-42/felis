@@ -66,7 +66,13 @@ export function normalizedPartyName(value: string): string {
   return [...companyWords(value)].sort().join(" ");
 }
 
-export function companyClues(input: string, candidate: string): NameEvidence {
+export function companyClues(
+  input: string,
+  candidate: string,
+  size = 0,
+): NameEvidence {
+  // The more companies in the space, the rarer a whole name has to be to prove anything.
+  const full = Math.max(9, Math.log2(Math.max(size, 4)) + 3);
   const left = companyWords(input);
   const right = companyWords(candidate);
   const none: NameEvidence = {
@@ -79,14 +85,14 @@ export function companyClues(input: string, candidate: string): NameEvidence {
   if (normalizedPartyName(input) === normalizedPartyName(candidate))
     return {
       ...none,
-      clues: [clue("name", "person", 9)],
+      clues: [clue("name", "person", full)],
       reasons: [left.join(" ") === right.join(" ") ? "sameName" : "wordOrder"],
     };
   const pairs = bestPairs(left, right, false);
   const share = pairs.length / Math.max(left.length, right.length);
   // Two companies sharing no word at all are two companies.
   const base =
-    share >= 0.5 ? 9 * share - 3 : share === 0 ? -7 : -2 * (1 - share);
+    share >= 0.5 ? full * share - 3 : share === 0 ? -7 : -2 * (1 - share);
   // A word left over on each side (« Dentaire » against « Médical ») is a real difference.
   const bothExtra =
     pairs.length > 0 &&

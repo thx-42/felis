@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { normalizedPartyName } from "./name-company.ts";
+import { companyClues, normalizedPartyName } from "./name-company.ts";
 
 test("company abbreviations are spelled out", () => {
   expect(normalizedPartyName("Ets Dupont")).toBe(
@@ -8,4 +8,11 @@ test("company abbreviations are spelled out", () => {
   expect(normalizedPartyName("Dupont et Cie")).toBe(
     normalizedPartyName("Dupont Compagnie"),
   );
+});
+
+test("a whole company name proves more as the space grows", () => {
+  const bits = (size: number) =>
+    companyClues("Maison Indigo", "MAISON INDIGO SARL", size).clues[0]?.bits;
+  expect(bits(10)).toBe(9);
+  expect(bits(200)).toBeGreaterThan(10);
 });

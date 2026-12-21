@@ -198,6 +198,6 @@ export function compareNames(
   stats: Stats,
 ): NameEvidence {
   return company
-    ? companyClues(input, candidate)
+    ? companyClues(input, candidate, stats.size)
     : personClues(input, candidate, stats);
 }
