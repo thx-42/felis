@@ -5112,3 +5112,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   Bernard/Bernie, Robert/Bob, William/Bill/Guillaume, Elisabeth/Liz, James/Jim, Thomas/Tom,
   Christophe/Chris, Nicolas/Nico, Jonathan/Jon, Alexandre/Alex entrent dans le tableau `spellings`.
   Le lien exige toujours le nom de famille et une adresse ou un identifiant : un diminutif seul ne lie pas.
+- **Listes (copropriétaires, participants…)** : une partie reliée à plus de deux fiches dans un même
+  document n'en garde que les deux relations les plus fortes. Une liste de lots donnait six questions
+  « copropriétaire · Monsieur André » (lot 7 fictif) : la partie décrit une liste, pas des liens réels.

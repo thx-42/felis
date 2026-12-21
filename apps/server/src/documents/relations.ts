@@ -16,6 +16,7 @@ import { askFact } from "../people/fact-question.ts";
 import { rejected } from "../people/fact-review.ts";
 import { parseName } from "../people/name-parse.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
+import { fold } from "./fold.ts";
 
 /** « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all. */
 function sameWords(left: string, right: string): boolean {
@@ -61,6 +62,20 @@ function retireProposals(actor: CardActor, path: string) {
   }
 }
 
+const maxRelationsPerParty = 2;
+
+/** A party tied to many cards at once comes from a list (co-owners, attendees), not from real links. */
+export function strongest(relations: readonly Relation[]): Relation[] {
+  const seen = new Map<string, number>();
+  return [...relations]
+    .sort((a, b) => b.confidence - a.confidence)
+    .filter((item) => {
+      const count = seen.get(fold(item.party)) ?? 0;
+      seen.set(fold(item.party), count + 1);
+      return count < maxRelationsPerParty;
+    });
+}
+
 export function noteRelations(
   actor: CardActor,
   doc: StoredDocument,
@@ -71,7 +86,7 @@ export function noteRelations(
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
   const threshold = libraryThreshold(actor.db, actor.workspaceId);
-  for (const item of relations) {
+  for (const item of strongest(relations)) {
     const row = actor.db
       .select()
       .from(card)
