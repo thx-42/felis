@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -59,8 +59,13 @@ export function FilesTab({
   const { t } = useTranslation(["rooms", "common"]);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQuery(query), 200);
+    return () => window.clearTimeout(timer);
+  }, [query]);
   const scope: LibraryScope = workspaceId;
-  const documents = useDocuments(scope, query);
+  const documents = useDocuments(scope, debouncedQuery);
   const shown = documents.data?.documents ?? [];
   const searching = query.trim() !== "";
   const selected =

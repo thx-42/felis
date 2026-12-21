@@ -20,7 +20,7 @@ import {
   markDocumentRead,
   storedExtraction,
 } from "../library/document-reading-store.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
 
 /** What the reading agent returns for a file: checked before writing the note. */
@@ -101,6 +101,7 @@ type Job = {
 };
 
 const queue: Job[] = [];
+const queued = new Set<string>();
 const waiters: Array<() => void> = [];
 let draining = false;
 
@@ -231,6 +232,7 @@ async function drain(): Promise<void> {
   for (;;) {
     const job = queue.shift();
     if (!job) return;
+    const key = `${libraryKey(job.target)}:${job.path}`;
     try {
       await processJob(job);
     } catch (error) {
@@ -238,6 +240,8 @@ async function drain(): Promise<void> {
         { err: error, path: job.path },
         "document reading job failed",
       );
+    } finally {
+      queued.delete(key);
     }
   }
 }
@@ -262,6 +266,9 @@ export function enqueueReading(
   target: LibraryTarget,
   path: string,
 ): void {
+  const key = `${libraryKey(target)}:${path}`;
+  if (queued.has(key)) return;
+  queued.add(key);
   queue.push({ deps, target, path });
   ensureDrain();
 }
