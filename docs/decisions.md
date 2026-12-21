@@ -5101,3 +5101,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   même écriture. Aucune dépendance fiable de variantes de prénoms trouvée : petit tableau maintenu à
   la main (`spellings` dans name-pairs.ts), à compléter avec les cas réels. Non traités : ville en
   suffixe d’un nom d’entreprise, « Louis/Luis », portable différent (−1 bit seulement).
+- **« (fils) » face à une fiche sans mention : −10 bits** (avant −6). Depuis que prénom + nom
+  identiques comptent au niveau de la personne, −6 ne suffisait plus : « M. Jean DURAND (fils) » se
+  liait à 98 % au père. Détecté en rejouant le lot 4 sur l’instance ; test dans
+  identity-crowd.test.ts. Une mention explicite crée donc une nouvelle fiche.

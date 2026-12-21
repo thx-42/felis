@@ -108,7 +108,7 @@ function generationClues(
     theirs.every((one) => one !== mine) &&
     (marked(mine, theirs.find(Boolean)) ||
       theirs.some((one) => marked(one, mine)));
-  return clash ? [clue("age", "person", -6, "disagree")] : [];
+  return clash ? [clue("age", "person", -10, "disagree")] : [];
 }
 
 /** A first name that does not fit the other side's sex is a soft warning. */

@@ -152,7 +152,7 @@ const cases: Case[] = [
     title: "a son written with the father's name",
     name: "M. Paul DELMAS (fils)",
     data: [f("Adresse", acacias)],
-    expect: "ask",
+    expect: "new",
   },
   {
     title: "a first name alone is not the family's only man",
