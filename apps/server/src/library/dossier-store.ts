@@ -11,6 +11,7 @@ import { fold } from "../documents/entities.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { type DocScope, mayOpenDocument } from "./doc-scope.ts";
 import type { DocumentDeps } from "./document-reading-store.ts";
+import { referenceKey } from "./dossier-keys.ts";
 import { type LibraryTarget, libraryKey } from "./note-file.ts";
 
 function contains(proof: string, field: string) {
@@ -18,40 +19,96 @@ function contains(proof: string, field: string) {
   return !!key && ` ${fold(proof)} `.includes(` ${key} `);
 }
 
-function checked(input: DossierEvent, text: string) {
-  const clean = (s: string) => s.replace(/\s+/gu, " ").trim().toLowerCase();
-  const proof = clean(input.evidence);
-  if (!proof || !clean(text).includes(proof)) return false;
-  const [y, m, d] = input.date.split("-");
-  if (
-    ![input.date, `${d}/${m}/${y}`, `${d}.${m}.${y}`, `${d}-${m}-${y}`].some(
-      (date) => proof.includes(date),
-    )
-  )
-    return false;
-  if (!contains(proof, input.reference) || !contains(proof, input.issuer))
-    return false;
-  if (input.amountMinor === null)
-    return !["payment", "invoice", "credit"].includes(input.kind);
-  if (!input.currency) return false;
-  const digits =
-    new Intl.NumberFormat("en", {
-      style: "currency",
-      currency: input.currency,
-    }).resolvedOptions().maximumFractionDigits ?? 2;
-  const amount = BigInt(input.amountMinor);
-  const factor = 10n ** BigInt(digits);
-  const units = amount / factor;
-  const fraction = (amount % factor).toString().padStart(digits, "0");
-  const grouped = String(units).replace(/\B(?=(\d{3})+(?!\d))/g, " ?");
-  const price = digits ? `${grouped}[.,]${fraction}` : grouped;
-  const currency = input.currency === "EUR" ? "(?:EUR|€)" : input.currency;
-  return new RegExp(`(?:^|[^0-9.,-])${price} ?${currency}(?![a-z])`, "i").test(
-    proof.replace(/(?<=\d) (?=\d{3}(?: |[.,]))/gu, ""),
+const financialSigns = {
+  invoice: /\b(?:facture|invoice|rechnung|factura)\b|請求書|发票/u,
+  credit: /\b(?:avoir|credit note|gutschrift|abono)\b|贷项|返金/u,
+  payment:
+    /\b(?:reglement|paye|payee|paid|settled|bezahlt|pagado|pagada|virement execute|payment received)\b|支払済|已支付/u,
+};
+
+function supportsKind(kind: DossierEvent["kind"], proof: string) {
+  if (kind !== "invoice" && kind !== "payment" && kind !== "credit")
+    return true;
+  const words = fold(proof);
+  if (!financialSigns[kind].test(words)) return false;
+  if (kind === "invoice") return !financialSigns.credit.test(words);
+  if (kind === "credit") return true;
+  return !/\b(?:non|pas|not|unpaid|impaye|refuse|rejete|annule|prevu|attente|pending|failed|refunded|echeance|conditions|mode|due|rejected|cancelled|a payer|nicht|no)\b|未支付|未払/u.test(
+    words,
   );
 }
 
-function identity(scope: string, path: string, item: DossierEvent) {
+function priceIn(proof: string, amount: number, currency: string) {
+  const digits =
+    new Intl.NumberFormat("en", {
+      style: "currency",
+      currency,
+    }).resolvedOptions().maximumFractionDigits ?? 2;
+  const factor = 10n ** BigInt(digits);
+  const units = String(BigInt(amount) / factor);
+  const fraction = BigInt(amount) % factor;
+  const prices = new Set<string>();
+  for (const separator of ["", " ", ",", "."]) {
+    const whole = units.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
+    if (!fraction) prices.add(whole);
+    if (digits)
+      for (const decimal of [",", "."])
+        if (decimal !== separator)
+          prices.add(
+            `${whole}${decimal}${String(fraction).padStart(digits, "0")}`,
+          );
+  }
+  const code =
+    currency === "EUR"
+      ? "(?:EUR|€)"
+      : currency === "GBP"
+        ? "(?:GBP|£)"
+        : currency;
+  const price = [...prices]
+    .map((value) => value.replaceAll(".", "\\."))
+    .join("|");
+  const normalized = proof.replace(/(?<=\d) (?=\d{3}(?: |[.,]))/gu, "");
+  return new RegExp(
+    `(?:^|[^0-9.,-])(?:${price}) ?${code}(?![a-z])|(?<![a-z])${code} ?(?:${price})(?![0-9.,])`,
+    "i",
+  ).test(normalized);
+}
+
+export function checked(input: DossierEvent, text: string) {
+  const clean = (s: string) => s.replace(/\s+/gu, " ").trim().toLowerCase();
+  const proof = clean(input.evidence);
+  if (
+    !proof ||
+    !clean(text).includes(proof) ||
+    !supportsKind(input.kind, proof)
+  )
+    return false;
+  const [y, m, d] = input.date.split("-");
+  if (
+    !new RegExp(
+      `(?<!\\d)(?:${input.date}|0?${Number(d)}[./-]0?${Number(m)}[./-]${y})(?!\\d)`,
+    ).test(proof)
+  )
+    return false;
+  if (
+    !contains(proof, input.issuer) ||
+    !(
+      contains(proof, input.reference) ||
+      contains(proof, referenceKey(input.reference))
+    )
+  )
+    return false;
+  if (input.amountMinor === null)
+    return !["payment", "invoice", "credit"].includes(input.kind);
+  return !!input.currency && priceIn(proof, input.amountMinor, input.currency);
+}
+
+function identity(
+  scope: string,
+  path: string,
+  item: DossierEvent,
+  occurrence = 0,
+) {
   return createHash("sha256")
     .update(
       JSON.stringify([
@@ -63,6 +120,7 @@ function identity(scope: string, path: string, item: DossierEvent) {
         item.date,
         item.amountMinor,
         item.currency,
+        ...(occurrence ? [occurrence] : []),
       ]),
     )
     .digest("hex");
@@ -94,8 +152,14 @@ export function recordEvents(
         .all()
         .map((row) => row.id),
     );
+    const occurrences = new Map<string, Set<string>>();
     for (const item of items) {
-      const id = identity(scope, path, item);
+      const base = identity(scope, path, item);
+      const proofs = occurrences.get(base) ?? new Set<string>();
+      if (proofs.has(item.evidence)) continue;
+      const id = identity(scope, path, item, proofs.size);
+      proofs.add(item.evidence);
+      occurrences.set(base, proofs);
       if (seen.has(id)) continue;
       seen.add(id);
       db.insert(event)

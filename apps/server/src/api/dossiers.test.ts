@@ -143,7 +143,9 @@ test("stage comparisons retain payments beyond the cohort window and exclude unc
     ...bill,
     kind,
     date: `2021-05-0${index + 2}`,
-    evidence: bill.evidence.replace("2021-05-01", `2021-05-0${index + 2}`),
+    evidence: bill.evidence
+      .replace("2021-05-01", `2021-05-0${index + 2}`)
+      .replace("facture", kind === "payment" ? "payé" : kind),
     confidence: kind === "approved" ? 40 : 95,
   }));
   reply(bill, ...steps);

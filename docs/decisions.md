@@ -5202,3 +5202,7 @@ Identifiant fondé sur les clés normalisées, duplicatas financiers intersource
 ## D-349 · Reprise des imports et pages mixtes
 
 Ne valider le curseur mail qu’après succès du lot. Les pièces déjà enregistrées sont ignorées à la reprise. Un échec persistant retient le curseur. Scanner et salon isolent les erreurs par fichier. Le salon pagine jusqu’à 30 imports réussis ou épuisement. OCR et texte natif se complètent, les EML incluent les pièces lisibles sur deux niveaux.
+
+## D-350 · Sens et montant des preuves
+
+Une citation financière doit étayer le type d’opération. Les montants entiers et groupés et les dates courtes sont reconnus sans arrondi. Une devise ambiguë ou une formulation inconnue reste à confirmer. Les observations distinctes de même montant dans une pièce conservent chacune une identité.
