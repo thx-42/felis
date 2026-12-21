@@ -17,6 +17,7 @@ import { rejected } from "../people/fact-review.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
 import { matchRejection } from "../people/match-answer.ts";
 import { normalizedPartyName } from "../people/name-match.ts";
+import { withoutHonorific } from "../people/name-parse.ts";
 import { notePartyAbout } from "../people/party-about.ts";
 import {
   addCardAlias,
@@ -122,7 +123,8 @@ function linkParty(
   party: DocumentParty,
 ): void {
   const { db, path, document } = state;
-  const name = party.name.trim();
+  const name =
+    party.kind === "person" ? withoutHonorific(party.name) : party.name.trim();
   if (name === "") return;
   const linkAt = libraryThreshold(db, actor.workspaceId);
   const best = bestCandidate(name, party, eligibleFor(state, name), linkAt);

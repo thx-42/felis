@@ -204,3 +204,10 @@ export function sexOfName(raw: string): Sex | undefined {
   const parsed = parseName(raw);
   return parsed.couple ? undefined : parsed.people[0]?.sex;
 }
+
+/** « 田中 太郎 様 » is written « 田中 太郎 » on a card: the honorific is no name. */
+export function withoutHonorific(raw: string): string {
+  let text = raw.trim();
+  for (const [pattern] of suffixes) text = text.replace(pattern, "");
+  return text.trim() || raw.trim();
+}

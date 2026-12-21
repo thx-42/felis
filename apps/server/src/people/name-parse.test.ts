@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { parseName, sexOfName } from "./name-parse.ts";
+import { parseName, sexOfName, withoutHonorific } from "./name-parse.ts";
 
 test("a civility becomes a sex and disappears from the words", () => {
   expect(parseName("M. DURAND Paul").people).toMatchObject([
@@ -54,4 +54,9 @@ test("a name in kanji is one word whether or not a space separates its parts", (
   expect(parseName("田中 太郎 様").people[0]?.words).toEqual(
     parseName("田中太郎").people[0]?.words,
   );
+});
+
+test("an East Asian honorific is not part of the card name", () => {
+  expect(withoutHonorific("田中 太郎 様")).toBe("田中 太郎");
+  expect(withoutHonorific("Marie Dupont")).toBe("Marie Dupont");
 });
