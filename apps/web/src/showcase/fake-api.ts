@@ -8,9 +8,25 @@ export function on(pattern: RegExp, handler: Handler): void {
   routes.push([pattern, handler]);
 }
 
+/** The live event stream has nothing to say in the showcase: it stays open and quiet. */
+class QuietEventSource extends EventTarget {
+  static readonly CONNECTING = 0;
+  static readonly OPEN = 1;
+  static readonly CLOSED = 2;
+  readonly readyState = QuietEventSource.OPEN;
+  onopen: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onmessage: (() => void) | null = null;
+  close(): void {}
+}
+
 /** Answers the app's own API from fixtures, so that the real pages run with no server. */
 export function installFakeApi(): void {
-  window.fetch = async (input, init) => {
+  window.EventSource = QuietEventSource as unknown as typeof EventSource;
+  const answer = async (
+    input: RequestInfo | URL,
+    init?: RequestInit,
+  ): Promise<Response> => {
     const url = new URL(
       typeof input === "string"
         ? input
@@ -23,6 +39,7 @@ export function installFakeApi(): void {
     for (const [pattern, handler] of routes) {
       if (pattern.test(path)) {
         const body = handler(url, init);
+        if (body instanceof Response) return body;
         return new Response(JSON.stringify(body), {
           status: 200,
           headers: { "content-type": "application/json" },
@@ -35,4 +52,5 @@ export function installFakeApi(): void {
       { status: 404, headers: { "content-type": "application/json" } },
     );
   };
+  Object.assign(window, { felisShowcaseFetch: answer });
 }

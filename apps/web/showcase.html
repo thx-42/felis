@@ -7,6 +7,16 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Libraries keep the fetch they find when they load: they keep this one, which asks the fake API.
+      window.fetch = (...args) => window.felisShowcaseFetch(...args);
+      // The language and the theme come from the address, before the app starts.
+      const params = new URLSearchParams(location.search);
+      if (params.get("lang")) localStorage.setItem("felis.locale", params.get("lang"));
+      if (["light", "dark"].includes(params.get("theme"))) {
+        localStorage.setItem("felis.theme", params.get("theme"));
+      }
+    </script>
     <script type="module" src="/src/showcase/main.tsx"></script>
   </body>
 </html>

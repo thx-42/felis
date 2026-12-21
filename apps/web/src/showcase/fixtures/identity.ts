@@ -1,3 +1,4 @@
+import { agentAppearanceSchema } from "@felis/shared";
 import { on } from "../fake-api.ts";
 
 const now = "2026-03-14T07:50:00.000Z";
@@ -27,16 +28,36 @@ const agent = (id: string, name: string, hue: number, title: string) => ({
   name,
   title,
   description: "",
-  appearance: { hue, pattern: "stripes" },
+  appearance: agentAppearanceSchema.parse({ hue, pattern: "stripes" }),
   provider: "demo",
   model: "demo",
   busy: false,
   memberSince: now,
 });
-const agents = [
+export const agents = [
   agent("minou", "Minou", 275, "Agent principal"),
   agent("caramel", "Caramel", 50, "Courrier"),
   agent("luna", "Luna", 305, "Voyages"),
+  agent("tofu", "Tofu", 20, "Comptabilité"),
+  agent("pixel", "Pixel", 200, "Maison et sauvegardes"),
+  agent("olive", "Olive", 140, "Recherches"),
+];
+export const members = [
+  {
+    id: "m-camille",
+    kind: "human" as const,
+    handle: "camille",
+    displayName: "Camille",
+  },
+  ...agents.map((a) => ({
+    id: `m-${a.handle}`,
+    kind: "agent" as const,
+    handle: a.handle,
+    displayName: a.name,
+    agentId: a.id,
+    appearance: a.appearance,
+    title: a.title,
+  })),
 ];
 
 on(/^\/api\/auth\/get-session$/, () => ({
@@ -62,23 +83,7 @@ on(/^\/api\/me$/, () => ({ user: me, workspaces: [workspace] }));
 on(/^\/api\/agents$/, () => ({ agents }));
 on(/^\/api\/workspaces\/[^/]+\/sidebar$/, () => ({
   categories: [],
-  members: [
-    {
-      id: "m-camille",
-      kind: "human",
-      handle: "camille",
-      displayName: "Camille",
-    },
-    ...agents.map((a) => ({
-      id: `m-${a.handle}`,
-      kind: "agent",
-      handle: a.handle,
-      displayName: a.name,
-      agentId: a.id,
-      appearance: a.appearance,
-      title: a.title,
-    })),
-  ],
+  members,
   rooms: [
     {
       id: "r-general",
@@ -98,3 +103,28 @@ on(/^\/api\/workspaces\/[^/]+\/sidebar$/, () => ({
     },
   ],
 }));
+
+// What the shell asks for around every page.
+on(/^\/api\/me\/space$/, () => ({
+  ...workspace,
+  id: "ws-me",
+  name: "Mon espace",
+  icon: "C",
+}));
+on(/^\/api\/dms$/, () => ({ dms: [] }));
+on(/^\/api\/instance\/docker$/, () => ({ available: true }));
+on(/^\/api\/me\/presence$/, () => ({ choice: "online", status: "online" }));
+on(/^\/api\/workspaces\/[^/]+\/statuses$/, () => ({
+  statuses: Object.fromEntries(members.map((m) => [m.id, "online"])),
+}));
+on(/^\/api\/me\/room-unread$/, () => ({ workspaces: {} }));
+// Not the administrator: the app reads a 404 as "no updates".
+on(
+  /^\/api\/updates$/,
+  () =>
+    new Response("{}", {
+      status: 404,
+      headers: { "content-type": "application/json" },
+    }),
+);
+on(/^\/api\/workspaces\/[^/]+\/sessions$/, () => ({ sessions: [] }));

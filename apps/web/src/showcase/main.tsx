@@ -10,7 +10,13 @@ import {
 import { createRoot } from "react-dom/client";
 import { queryClient } from "../lib/query-client.ts";
 import { router as appRouter } from "../router.tsx";
+import { applyThemeChoice, readThemeChoice } from "../theme/theme.ts";
 
+applyThemeChoice(
+  readThemeChoice(localStorage),
+  document.documentElement,
+  localStorage,
+);
 const start = new URLSearchParams(location.search).get("at") ?? "/";
 const router = createRouter({
   routeTree: appRouter.routeTree,
