@@ -59,7 +59,9 @@ export function companyClues(input: string, candidate: string): NameEvidence {
     };
   const pairs = bestPairs(left, right, false);
   const share = pairs.length / Math.max(left.length, right.length);
-  const bits = share >= 0.5 ? 9 * share - 3 : -2 * (1 - share);
+  // Two companies sharing no word at all are two companies.
+  const bits =
+    share >= 0.5 ? 9 * share - 3 : share === 0 ? -7 : -2 * (1 - share);
   return {
     ...none,
     clues: [clue("name", "person", bits, bits >= 0 ? "agree" : "disagree")],

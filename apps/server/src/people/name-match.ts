@@ -11,7 +11,7 @@ import {
   type NameReason,
 } from "./name-score.ts";
 import { guessSexByGivenName } from "./name-sex.ts";
-import { profileOf } from "./profile-match.ts";
+import { type Profile, profileOf } from "./profile-match.ts";
 
 export { normalizedPartyName };
 
@@ -63,6 +63,33 @@ function showsSex(names: readonly string[]) {
   if (stated) return { sex: stated, stated: true };
   const guess = names.map(guessSexByGivenName).find((one) => one);
   return guess ? { sex: guess, stated: false } : undefined;
+}
+
+const adultAge = 18;
+
+function isMinor(profile: Profile): boolean {
+  const limit = new Date();
+  limit.setFullYear(limit.getFullYear() - adultAge);
+  return [...(profile.get("birthDate") ?? [])].some(
+    (born) => new Date(born) > limit,
+  );
+}
+
+/** « M. » and « Mme » are adults: a child's birth date cannot be theirs. */
+function ageClues(
+  input: string,
+  names: readonly string[],
+  mine: Profile,
+  theirs: Profile,
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const addressedAsAdult = (list: readonly string[]) =>
+    list.some((name) => sexOfName(name) !== undefined);
+  const clash =
+    (addressedAsAdult([input]) && isMinor(theirs)) ||
+    (addressedAsAdult(names) && isMinor(mine));
+  return clash ? [clue("age", "person", -9, "disagree")] : [];
 }
 
 /** A first name that does not fit the other side's sex is a soft warning. */
@@ -160,6 +187,7 @@ export function matchScore(
     ...name.clues,
     ...compareFields(mine, theirs, stats),
     ...sexGuessClues(input, candidate, person),
+    ...ageClues(input.name, candidate.names, mine, theirs, person),
     ...extra,
   ];
   const identity = combine(clues, stats.size);

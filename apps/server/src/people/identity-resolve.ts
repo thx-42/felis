@@ -36,7 +36,12 @@ function rank<T extends Resolvable>(
   );
   const sexKnown = (one: typeof top) =>
     one?.shared.includes("sex") || one?.shared.includes("sexGuess");
-  if (top?.generic && sexKnown(top) && !rivals.length)
+  if (
+    top?.generic &&
+    sexKnown(top) &&
+    !rivals.length &&
+    !top.different.includes("address")
+  )
     all[all.indexOf(top)] = {
       candidate: top.candidate,
       ...matchScore(input, top.candidate, stats, [exclusive]),

@@ -49,3 +49,21 @@ test("a child is not the father once the father has a first name", () => {
   const lucas = resolve("Lucas Delmas", known);
   expect(lucas.name === "M. DELMAS" && lucas.decision === "link").toBe(false);
 });
+
+test("a child's birth date and another home keep the couple's cards apart", () => {
+  const born = { ...f("Date de naissance", "2012-09-04") };
+  const child = bestCandidate(
+    "Lucas Delmas",
+    { kind: "person", data: [born, f("Adresse", acacias)] },
+    couple,
+    85,
+  );
+  expect(decide(child, 85, "person")).not.toBe("link");
+  const elsewhere = bestCandidate(
+    "M. Pierre DELMAS",
+    { kind: "person", data: [f("Adresse", "3 rue Neuve, 59000 Lille")] },
+    couple,
+    85,
+  );
+  expect(decide(elsewhere, 85, "person")).not.toBe("link");
+});

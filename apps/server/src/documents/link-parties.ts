@@ -87,6 +87,8 @@ type LinkState = {
   library: string;
   candidates: PartyCandidate[];
   linked: CardMatch[];
+  /** The card each party name of this document ended up on. */
+  cardOfParty: Map<string, string>;
   at: Date;
 };
 
@@ -101,7 +103,12 @@ function eligibleFor(state: LinkState, name: string) {
     }));
 }
 
-function noteLinked(state: LinkState, row: { id: string; name: string }) {
+function noteLinked(
+  state: LinkState,
+  row: { id: string; name: string },
+  party: string,
+) {
+  state.cardOfParty.set(party, row.id);
   if (!state.linked.some((one) => one.id === row.id)) {
     state.linked.push({ id: row.id, name: row.name });
   }
@@ -131,7 +138,7 @@ function linkParty(
       at: state.at,
     });
     notePartyAbout(actor, best.candidate.row, party, about);
-    noteLinked(state, best.candidate.row);
+    noteLinked(state, best.candidate.row, party.name);
     return;
   }
   if (best && decision === "ask") {
@@ -165,7 +172,7 @@ function linkParty(
     at: state.at,
   });
   notePartyAbout(actor, row, party, about);
-  noteLinked(state, row);
+  noteLinked(state, row, party.name);
 }
 
 export type LinkedDocument = {
@@ -207,6 +214,7 @@ export function linkDocumentParties(input: {
       library: libraryKey(target),
       candidates: partyCandidates(db, workspaceId, document.addedBy),
       linked: [],
+      cardOfParty: new Map(),
       at,
     };
     for (const party of expandParties(parties))
@@ -220,8 +228,10 @@ export function linkDocumentParties(input: {
     noteRelations(
       actor,
       document,
-      (input.relations ?? []).filter((r) =>
-        parties.some((p) => p.name === r.party),
+      (input.relations ?? []).filter(
+        (r) =>
+          parties.some((p) => p.name === r.party) &&
+          state.cardOfParty.get(r.party) !== r.cardId,
       ),
     );
     const people = [
