@@ -178,8 +178,9 @@ const hitColumns = [
   snippet: keyof SearchRow;
 }[];
 
-const hitStart = "\u0001";
-const hitEnd = "\u0002";
+// Unicode noncharacters: control characters do occur in the text of some PDFs.
+const hitStart = "\uFDD0";
+const hitEnd = "\uFDD1";
 
 function cleanSnippet(snippet: string): string {
   return snippet.replaceAll(hitStart, "").replaceAll(hitEnd, "").trim();

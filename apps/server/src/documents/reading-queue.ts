@@ -101,7 +101,9 @@ type Job = {
 };
 
 const queue: Job[] = [];
+/** Files still waiting in the queue: one being read may be asked for again. */
 const queued = new Set<string>();
+const jobKey = (job: Job) => `${libraryKey(job.target)}:${job.path}`;
 const waiters: Array<() => void> = [];
 let draining = false;
 
@@ -232,7 +234,7 @@ async function drain(): Promise<void> {
   for (;;) {
     const job = queue.shift();
     if (!job) return;
-    const key = `${libraryKey(job.target)}:${job.path}`;
+    queued.delete(jobKey(job));
     try {
       await processJob(job);
     } catch (error) {
@@ -240,8 +242,6 @@ async function drain(): Promise<void> {
         { err: error, path: job.path },
         "document reading job failed",
       );
-    } finally {
-      queued.delete(key);
     }
   }
 }
@@ -266,10 +266,10 @@ export function enqueueReading(
   target: LibraryTarget,
   path: string,
 ): void {
-  const key = `${libraryKey(target)}:${path}`;
-  if (queued.has(key)) return;
-  queued.add(key);
-  queue.push({ deps, target, path });
+  const job: Job = { deps, target, path };
+  if (queued.has(jobKey(job))) return;
+  queued.add(jobKey(job));
+  queue.push(job);
   ensureDrain();
 }
 
