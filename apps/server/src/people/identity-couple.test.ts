@@ -67,3 +67,26 @@ test("a child's birth date and another home keep the couple's cards apart", () =
   );
   expect(decide(elsewhere, 85, "person")).not.toBe("link");
 });
+
+test("the same street written with and without the postcode is one address", () => {
+  const cards: Resolvable[] = [
+    {
+      kind: "person",
+      names: ["Mohammed BENALI"],
+      facts: [
+        f("Adresse", "12 allée des Tilleuls, 94170 Le Perreux-sur-Marne"),
+      ],
+    },
+    ...crowd.filter((card) => !/BENALI/u.test(card.names.join())),
+  ];
+  const best = bestCandidate(
+    "M. BENALI",
+    {
+      kind: "person",
+      data: [f("Adresse", "12 allée des Tilleuls, Le Perreux-sur-Marne")],
+    },
+    cards,
+    85,
+  );
+  expect(decide(best, 85, "person")).toBe("link");
+});

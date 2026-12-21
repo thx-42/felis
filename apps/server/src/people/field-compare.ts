@@ -50,13 +50,38 @@ function worth(base: number, key: string, value: string, stats: Stats) {
   return Math.min(base, Math.log2(0.9 / chance(seen, stats.size, 1 / 1000)));
 }
 
+/** « 12 allée des Tilleuls » is « 12 allée des Tilleuls, 94170 Le Perreux ». */
+function addressWords(value: string): string[] {
+  return value
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((word) => word !== "" && !/^\d{5}$/u.test(word));
+}
+
+function sameAddress(a: string, b: string): boolean {
+  if (a === b) return true;
+  const [short, long] =
+    addressWords(a).length <= addressWords(b).length
+      ? [addressWords(a), addressWords(b)]
+      : [addressWords(b), addressWords(a)];
+  return (
+    short.length >= 3 &&
+    /^\d/u.test(short[0] ?? "") &&
+    short.every((word) => long.includes(word))
+  );
+}
+
+function sharedValues(key: string, mine: Set<string>, theirs: Set<string>) {
+  if (key !== "address") return [...mine].filter((v) => theirs.has(v));
+  return [...mine].filter((v) => [...theirs].some((t) => sameAddress(v, t)));
+}
+
 function typedClues(
   key: string,
   mine: Set<string>,
   theirs: Set<string>,
   stats: Stats,
 ) {
-  const hits = [...mine].filter((value) => theirs.has(value));
+  const hits = sharedValues(key, mine, theirs);
   const [sample] = [...mine, ...theirs];
   const weight = weightOf(key, hits[0] ?? sample ?? "");
   if (!weight) return [];
