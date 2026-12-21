@@ -167,3 +167,44 @@ test("a typo or an initial never links the wrong card, and the right one is at l
   }
   expect(off).toEqual([]);
 });
+
+test("the card list order never changes the answer", () => {
+  for (const p of people) {
+    for (const name of [...strong(p), `${p.given[0]}. ${p.family}`]) {
+      const answer = (list: Resolvable[]) => {
+        const best = bestCandidate(
+          name,
+          { kind: "person", data: [f("Adresse", p.home)] },
+          list,
+          85,
+        );
+        return `${decide(best, 85, "person")} ${best?.candidate.names[0]} ${best?.score}`;
+      };
+      expect(answer([...cards].reverse())).toBe(answer(cards));
+    }
+  }
+});
+
+test("companies match across legal forms and punctuation, never on the form alone", () => {
+  const firms: Resolvable[] = [
+    { kind: "company", names: ["Boulangerie Dupré SARL"], facts: [] },
+    { kind: "company", names: ["Garage Lumen SAS"], facts: [] },
+    { kind: "company", names: ["Cabinet Nova SARL"], facts: [] },
+  ];
+  const run = (name: string) => {
+    const best = bestCandidate(name, { kind: "company", data: [] }, firms, 85);
+    return {
+      decision: decide(best, 85, "company"),
+      card: best?.candidate.names[0],
+    };
+  };
+  expect(run("BOULANGERIE DUPRE")).toEqual({
+    decision: "link",
+    card: "Boulangerie Dupré SARL",
+  });
+  expect(run("Garage Lumen")).toEqual({
+    decision: "link",
+    card: "Garage Lumen SAS",
+  });
+  expect(run("Atelier Orion SARL").decision).toBe("new");
+});

@@ -64,7 +64,11 @@ export function bestCandidate<T extends Resolvable>(
   );
   const ranked = rank(name, party, eligible)
     .filter((result) => result.score >= 50)
-    .sort((a, b) => b.logit - a.logit);
+    .sort(
+      (a, b) =>
+        b.logit - a.logit ||
+        (a.candidate.names[0] ?? "").localeCompare(b.candidate.names[0] ?? ""),
+    );
   const [best, second] = ranked;
   if (!best) return;
   // Two cards almost as likely: a link would be a coin toss.

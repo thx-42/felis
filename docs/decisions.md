@@ -5038,3 +5038,10 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Mémoire du « non »** : une paire refusée (fiche, nom lu) n’est plus jamais proposée
   (`rejected_fact`, clé `match`). **Une question par personne** : les autres documents qui la
   nomment s’ajoutent à la même question (`others`), la réponse les règle tous.
+- **Arbitrage par modèle de la zone grise** : pas fait. Le lien se décide dans une transaction
+  synchrone, et un appel au modèle l’y rendrait asynchrone. Avec le modèle à bits, la zone grise
+  est devenue étroite (les cas évidents sont liés ou écartés) ; la question à l’humain tient lieu
+  d’arbitre. À reprendre seulement si l’essai de Teo montre trop de questions.
+- **Numéro de sécurité sociale** : 13 chiffres, champ nommé comme tel ; sert d’identifiant
+  (±20 bits) et donne le sexe (1 homme, 2 femme). **Noms en kanji** : un seul mot, avec ou sans
+  espace. **Initiale pointée** (« L. Giraud ») : jamais prise pour la particule « l ».
