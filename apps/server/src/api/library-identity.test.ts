@@ -154,3 +154,21 @@ test("a child read before « M. et Mme » in the same document does not make the
     [],
   );
 });
+
+test("an initial after a pending first name joins its question instead of making a card", async () => {
+  scene = await readerScene();
+  await read("devis-5.txt", "Devis adressé à Mr et Mme MARTIN.", [
+    party("Mr et Mme MARTIN", "person", [home]),
+  ]);
+  for (const [file, name] of [
+    ["facture-5.txt", "MARTIN Pierre"],
+    ["lettre-5.txt", "P. Martin"],
+    ["recu-5.txt", "Mr Pierre Martinn"],
+  ] as const)
+    await read(file, name, [party(name, "person", [home])]);
+  expect((await people()).filter((n) => /martin/i.test(n)).sort()).toEqual([
+    "Mme MARTIN",
+    "Mr MARTIN",
+  ]);
+  expect(await questions()).toHaveLength(1);
+});

@@ -1,9 +1,9 @@
 import type { DocumentParty } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import { card, cardAlias, cardFact } from "../db/schema.ts";
+import { card, cardAlias, cardFact, personQuestion } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
@@ -15,7 +15,7 @@ import type { CardRow } from "../people/card-rows.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { rejected } from "../people/fact-review.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
-import { matchRejection } from "../people/match-answer.ts";
+import { matchPayloadSchema, matchRejection } from "../people/match-answer.ts";
 import { normalizedPartyName } from "../people/name-match.ts";
 import { withoutHonorific } from "../people/name-parse.ts";
 import { notePartyAbout } from "../people/party-about.ts";
@@ -36,7 +36,32 @@ type PartyCandidate = {
   row: CardRow;
   names: string[];
   facts: { key: string; value: string }[];
+  pending: string[];
 };
+
+/** The names each card is currently being asked about. */
+function pendingNames(db: Database, workspaceId: string) {
+  const byCard = new Map<string, string[]>();
+  const open = db
+    .select({ cardId: personQuestion.cardId, payload: personQuestion.payload })
+    .from(personQuestion)
+    .where(
+      and(
+        eq(personQuestion.workspaceId, workspaceId),
+        eq(personQuestion.kind, "match"),
+        isNull(personQuestion.answer),
+      ),
+    )
+    .all();
+  for (const row of open) {
+    const parsed = matchPayloadSchema.safeParse(row.payload);
+    if (!row.cardId || !parsed.success) continue;
+    const names = byCard.get(row.cardId) ?? [];
+    names.push(parsed.data.party.name);
+    byCard.set(row.cardId, names);
+  }
+  return byCard;
+}
 
 function partyCandidates(
   db: Database,
@@ -53,6 +78,7 @@ function partyCandidates(
       const reader = readerOf(row);
       return reader === null || reader === owner;
     });
+  const pending = pendingNames(db, workspaceId);
   return rows.map((row) => {
     const aliases = db
       .select({ name: cardAlias.name })
@@ -64,7 +90,12 @@ function partyCandidates(
       .from(cardFact)
       .where(and(eq(cardFact.cardId, row.id), eq(cardFact.confirmed, true)))
       .all();
-    return { row, names: [row.name, ...aliases.map((one) => one.name)], facts };
+    return {
+      row,
+      names: [row.name, ...aliases.map((one) => one.name)],
+      facts,
+      pending: pending.get(row.id) ?? [],
+    };
   });
 }
 
@@ -172,6 +203,7 @@ function linkParty(
     names: [row.name],
     // What this document said about them counts for the parties after them.
     facts: party.data.map(({ key, value }) => ({ key, value })),
+    pending: [],
   });
   addPartyFacts(db, row, party.data, {
     name: document.name,

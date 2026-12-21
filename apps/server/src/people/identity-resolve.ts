@@ -4,9 +4,14 @@ import { type Field, statsOf } from "./identity-stats.ts";
 import { type MatchCandidate, matchScore } from "./name-match.ts";
 import { parseName } from "./name-parse.ts";
 
-export type Resolvable = MatchCandidate & { kind: "person" | "company" };
+export type Resolvable = MatchCandidate & {
+  kind: "person" | "company";
+  /** Names the card is being asked about, not yet confirmed: they rank, never link. */
+  pending?: string[];
+};
 export type Ranked<T extends Resolvable> = ReturnType<typeof matchScore> & {
   candidate: T;
+  provisional?: boolean;
 };
 
 /** A reading with only a family name is a man or a woman of that family. */
@@ -22,10 +27,18 @@ function rank<T extends Resolvable>(
 ): Ranked<T>[] {
   const stats = statsOf(eligible);
   const input = { name, kind: party.kind, data: party.data };
-  const all = eligible.map((candidate) => ({
-    candidate,
-    ...matchScore(input, candidate, stats),
-  }));
+  const all: Ranked<T>[] = eligible.map((candidate) => {
+    const base = matchScore(input, candidate, stats);
+    if (!candidate.pending?.length) return { candidate, ...base };
+    const asked = matchScore(
+      input,
+      { ...candidate, names: candidate.pending },
+      stats,
+    );
+    return asked.logit > base.logit
+      ? { candidate, ...asked, provisional: true }
+      : { candidate, ...base };
+  });
   const [top] = [...all].sort((a, b) => b.logit - a.logit);
   // The only card of that family that may be this man or woman: it joins them.
   const rivals = all.filter(
@@ -95,7 +108,7 @@ export function bestCandidate<T extends Resolvable>(
   );
   const ranked = rank(name, party, eligible)
     .map((result) =>
-      mayLink(result, name)
+      mayLink(result, name) && !result.provisional
         ? result
         : { ...result, score: Math.min(result.score, linkAt - 1) },
     )
