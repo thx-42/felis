@@ -5214,3 +5214,7 @@ Comparer simultanément les deux ordres du nom, préserver les préfixes des nom
 ## D-352 · Retrait des observations obsolètes et révisions de lecture
 
 Suivre chaque observation de fiche par pièce dans `party_observation` (migration 0118) et marquer les validations humaines (`human_review`). À la relecture, retirer les faits automatiques non corroborés qui ont disparu et basculer la source vers une autre pièce corroborante si elle existe. Préserver le texte valide précédent en cas d’échec ultérieur et privilégier les copies décidées par un humain dans les événements de dossier.
+
+## D-353 · Documents longs, points de reprise et anciennes relations
+
+Versionner le contrat de lecture (`READING_CONTRACT_VERSION = 2`) dans l’empreinte des points de reprise pour invalider automatiquement les anciens caches. Laisser les tranches ultérieures compléter le résumé et remplacer le suivi (y compris l’annulation d’une échéance). Résoudre les anciennes relations sans `partyId` par nom normalisé uniquement quand la correspondance est unique.

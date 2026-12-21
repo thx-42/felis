@@ -27,6 +27,42 @@ function sameWords(left: string, right: string): boolean {
   return a.size > 0 && a.size === b.size && [...a].every((w) => b.has(w));
 }
 
+/** Index of the only party whose normalized name matches, or -1 when absent or ambiguous. */
+export function uniquePartyIndex(
+  parties: readonly { name: string }[],
+  name: string,
+): number {
+  const wanted = fold(name);
+  if (!wanted) return -1;
+  let found = -1;
+  for (const [index, party] of parties.entries()) {
+    if (fold(party.name) !== wanted) continue;
+    if (found !== -1) return -1;
+    found = index;
+  }
+  return found;
+}
+
+/** Relations whose party exists in this document, resolving old links without partyId by unique normalized name. */
+export function resolvedRelations(
+  relations: readonly Relation[],
+  parties: readonly { name: string }[],
+  cards: readonly Set<string>[],
+): Relation[] {
+  return relations.flatMap((item) => {
+    if (item.partyId === undefined) {
+      const index = uniquePartyIndex(parties, item.party);
+      const party = index === -1 ? undefined : parties[index];
+      if (!party || cards[index]?.has(item.cardId)) return [];
+      return [{ ...item, party: party.name, partyId: index + 1 }];
+    }
+    const index = item.partyId - 1;
+    if (parties[index]?.name !== item.party || cards[index]?.has(item.cardId))
+      return [];
+    return [item];
+  });
+}
+
 const minRelationConfidence = 60;
 
 export const relationSchema = z.object({
@@ -95,14 +131,7 @@ export function noteRelations(
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
   const threshold = libraryThreshold(actor.db, actor.workspaceId);
-  const valid = relations.filter((r) => {
-    const index =
-      r.partyId === undefined
-        ? parties.findIndex((p) => p.name === r.party)
-        : r.partyId - 1;
-    return parties[index]?.name === r.party && !cards[index]?.has(r.cardId);
-  });
-  for (const item of strongest(valid)) {
+  for (const item of strongest(resolvedRelations(relations, parties, cards))) {
     const row = actor.db
       .select()
       .from(card)

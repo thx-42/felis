@@ -6,6 +6,7 @@ import type {
   ReadingAgent,
   ReadingOutcome,
 } from "./reading-queue.ts";
+import { uniquePartyIndex } from "./relations.ts";
 
 function unique<T>(items: T[]) {
   return [
@@ -14,6 +15,25 @@ function unique<T>(items: T[]) {
 }
 
 type Party = DocumentReading["parties"][number];
+
+function mergedSummary(parts: readonly DocumentReading[]): string {
+  let summary = "";
+  for (const part of parts) {
+    const next = part.summary.trim();
+    if (!next || summary.includes(next)) continue;
+    const joined = summary ? `${summary} ${next}` : next;
+    if (joined.length <= 1000) summary = joined;
+  }
+  return summary;
+}
+
+function latestFollowUp(parts: readonly DocumentReading[]) {
+  let followUp: DocumentReading["followUp"] = null;
+  for (const part of parts) {
+    if (part.followUp !== null) followUp = part.followUp;
+  }
+  return followUp;
+}
 
 export function mergeParties(
   parts: Pick<DocumentReading, "parties" | "relations">[],
@@ -44,7 +64,17 @@ export function mergeParties(
     });
     for (const link of links) {
       if (link.partyId === undefined) {
-        relations.push(link);
+        const matched = uniquePartyIndex(parties, link.party);
+        const party = matched === -1 ? undefined : local[matched];
+        if (party) {
+          relations.push({
+            ...link,
+            party: party.name,
+            partyId: result.indexOf(party) + 1,
+          });
+        } else {
+          relations.push(link);
+        }
         continue;
       }
       const party = local[link.partyId - 1];
@@ -58,6 +88,23 @@ export function mergeParties(
     previous = current;
   }
   return { parties: result, relations: unique(relations) };
+}
+
+/** Combines slices of one long document into a single reading. */
+export function mergeReading(
+  first: DocumentReading,
+  rest: readonly DocumentReading[],
+  text: string,
+): DocumentReading {
+  const parts = [first, ...rest];
+  return {
+    ...first,
+    summary: mergedSummary(parts),
+    data: unique(parts.flatMap((part) => part.data)),
+    ...mergeParties(parts, text),
+    events: unique(parts.flatMap((part) => part.events)),
+    followUp: latestFollowUp(parts),
+  };
 }
 
 /** Read with overlap so that a line at the boundary retains its context. */
@@ -77,16 +124,10 @@ export async function readParts(
     parts.push(part.reading);
     if (offset + 20000 >= input.text.length) break;
   }
-  const first = parts[0];
+  const [first, ...rest] = parts;
   if (!first) return null;
   return {
     readerMemberId,
-    reading: {
-      ...first,
-      data: unique(parts.flatMap((part) => part.data)),
-      ...mergeParties(parts, input.text),
-      events: unique(parts.flatMap((part) => part.events)),
-      followUp: parts.find((part) => part.followUp)?.followUp ?? null,
-    },
+    reading: mergeReading(first, rest, input.text),
   };
 }
