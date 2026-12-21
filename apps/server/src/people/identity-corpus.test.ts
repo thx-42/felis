@@ -193,6 +193,13 @@ const cases: Case[] = [
     expect: "new",
   },
   {
+    title: "same company name in another town",
+    name: "Maison Indigo SARL",
+    kind: "company",
+    data: [f("Ville", "Brest")],
+    expect: "ask",
+  },
+  {
     title: "another company",
     name: "Maison Lumière",
     kind: "company",

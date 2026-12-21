@@ -100,7 +100,8 @@ function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
       !identifiers.includes(one.field),
   );
   const moved =
-    result.different.includes("address") &&
+    (result.different.includes("address") ||
+      result.different.includes("city")) &&
     !result.shared.some((field) => identifiers.includes(field));
   const contradicted = ["given", "family", "sex"].some((field) =>
     result.different.includes(field),

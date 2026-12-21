@@ -72,6 +72,7 @@ export const world: Resolvable[] = [
     facts: [
       f("SIREN", "732829320"),
       f("Adresse", "5 rue du Port, 77000 Melun"),
+      f("Ville", "Melun"),
     ],
   },
   { kind: "company", names: ["Atelier Fictif"], facts: [] },

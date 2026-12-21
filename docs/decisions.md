@@ -5080,3 +5080,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Entreprises voisines** : les mots de liaison (de, du, la, et…) ne comptent plus dans la
   comparaison des noms d’entreprise, et un mot distinct de chaque côté (« Dentaire » contre
   « Médical ») retire 4 bits : « Atelier Indigo » n’est plus rattaché à « Maison Indigo SARL ».
+- **Même nom dans une autre ville** : une ville différente compte comme un déménagement : sans
+  identifiant commun, le nom identique ne suffit plus pour lier, il pose une question (personnes
+  comme entreprises).
