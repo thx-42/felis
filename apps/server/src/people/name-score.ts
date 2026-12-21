@@ -122,7 +122,7 @@ function personClues(
   };
   if (!a || !b || !left.length || !right.length) return none;
   const hinted = a.family.length + b.family.length > 0;
-  const pairs = bestPairs(left, right, left.length === right.length);
+  const pairs = bestPairs(left, right, true);
   const generic =
     pairs.length === 1 &&
     ((left.length === 1 && right.length > 1) ||

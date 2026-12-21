@@ -26,7 +26,7 @@ test.each([
   ["Theo BABOU", 50, 89],
   ["Teo B.", 50, 99],
   ["Theo BADOU", 30, 89],
-  ["T. Babou-Lemaire", 0, 49],
+  ["T. Babou-Lemaire", 50, 89],
   ["Marie Curie", 0, 49],
 ])("scores %s between %i and %i", (name, min, max) => {
   const result = score(name, teo);

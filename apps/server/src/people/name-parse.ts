@@ -140,9 +140,13 @@ function person(raw: string, whole = false): ParsedPerson {
   const mixed =
     titled.rest.some((word) => /\p{Ll}/u.test(word)) &&
     titled.rest.some((word) => /^\p{Lu}{2,}$/u.test(word));
-  for (const word of titled.rest.flatMap((w) => fold(w).split(" "))) {
-    if (!word || particles.has(word)) continue;
-    words.push(word);
+  for (const token of titled.rest) {
+    // « L. Giraud »: a letter and a dot is an initial, not the particle « l ».
+    const initial = /^\p{L}\.$/u.test(token);
+    for (const word of fold(token).split(" ")) {
+      if (!word || (particles.has(word) && !initial)) continue;
+      words.push(word);
+    }
   }
   if (mixed)
     for (const word of titled.rest)
