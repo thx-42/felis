@@ -784,6 +784,11 @@
         "email": "Two different e-mails for {{name}}",
         "address": "Two different addresses for {{name}}"
       },
+      "similarity": "Weighted profile similarity · {{score}}%. Common fields carry less weight.",
+      "modelEstimate": "AI estimate · {{score}}%. This clue does not establish the relationship.",
+      "currentThreshold": "Current threshold · {{threshold}}%",
+      "previous": "Previous items",
+      "next": "Next items",
       "noticed": "Noticed in your files",
       "search": "Search the map",
       "searchHint": "A person, an address, a file…",

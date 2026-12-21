@@ -1,3 +1,4 @@
+import { maskFinancial } from "./object-clues.ts";
 import { checkpoint } from "./reading-checkpoint.ts";
 import type {
   DocumentReading,
@@ -17,6 +18,7 @@ export async function readParts(
   input: Parameters<ReadingAgent>[0],
 ): Promise<ReadingOutcome | null> {
   if (input.text.length <= 20000) return reader(input);
+  input = { ...input, text: maskFinancial(input.text) };
   const read = checkpoint(reader, input);
   const parts: DocumentReading[] = [];
   let readerMemberId = "";

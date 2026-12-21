@@ -790,6 +790,11 @@
         "email": "Dos correos distintos para {{name}}",
         "address": "Dos direcciones distintas para {{name}}"
       },
+      "similarity": "Similitud ponderada del perfil · {{score}} %. Los valores comunes pesan menos.",
+      "modelEstimate": "Estimación de IA · {{score}} %. El indicio no prueba la relación.",
+      "currentThreshold": "Umbral actual · {{threshold}} %",
+      "previous": "Elementos anteriores",
+      "next": "Elementos siguientes",
       "noticed": "Visto en tus archivos",
       "search": "Buscar en el mapa",
       "searchHint": "Una persona, una dirección, un archivo…",

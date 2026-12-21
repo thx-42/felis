@@ -99,6 +99,31 @@ export function layout(graph: Knowledge, view: MapView = "links"): Placed[] {
   return nodes;
 }
 
+/** A stable identity for one link: the server can emit exact duplicates. */
+export function edgeKey(edge: Link) {
+  return [
+    edge.from,
+    edge.to,
+    edge.kind,
+    edge.confirmed ? "1" : "0",
+    edge.label ?? "",
+    edge.evidence,
+    edge.confidence,
+    edge.sources.join("\u0000"),
+  ].join("\u0001");
+}
+
+/** Keeps one link per identity, so each drawn line and label has its own key. */
+export function uniqueLinks(edges: Link[]) {
+  const seen = new Set<string>();
+  return edges.filter((edge) => {
+    const key = edgeKey(edge);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 /** The points and links directly around one point. */
 export function neighborhood(edges: Link[], id: string) {
   const near = new Set([id]);

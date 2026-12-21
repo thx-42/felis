@@ -784,6 +784,11 @@
         "email": "Deux e-mails différents pour {{name}}",
         "address": "Deux adresses différentes pour {{name}}"
       },
+      "similarity": "Similarité pondérée du profil · {{score}} %. Les champs partagés par plusieurs fiches pèsent moins.",
+      "modelEstimate": "Estimation IA · {{score}} %. Cet indice ne prouve pas la relation.",
+      "currentThreshold": "Seuil actuel · {{threshold}} %",
+      "previous": "Éléments précédents",
+      "next": "Éléments suivants",
       "noticed": "Remarqué dans tes fichiers",
       "search": "Chercher sur la carte",
       "searchHint": "Une personne, une adresse, un fichier…",

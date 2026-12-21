@@ -59,6 +59,8 @@ export const discoveriesSchema = z.array(
       ...discoveryCard.shape,
       kind: z.literal("question"),
       questionId: z.string(),
+      review: z.enum(["match", "fact", "relation"]).optional(),
+      threshold: z.number().optional(),
       relation: z.string(),
       party: z.string(),
       evidence: z.string(),

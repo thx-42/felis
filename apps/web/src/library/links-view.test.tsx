@@ -108,14 +108,20 @@ const parents = {
   documents: [],
 };
 
-function stub() {
+function stub(count = 1) {
+  let pending = Array.from({ length: count }, (_, i) => ({
+    ...question,
+    questionId: `q${i + 1}`,
+    documentTitle: `Source ${i + 1}`,
+  }));
   const posts: { url: string; body: unknown }[] = [];
   vi.stubGlobal("fetch", async (url: string, init?: RequestInit) => {
     if (init?.method === "POST") {
+      pending = pending.filter((q) => !url.includes(`/${q.questionId}/`));
       posts.push({ url, body: JSON.parse(String(init.body)) });
       return json({ id: "q1", cardId: "leo", answer: "yes" });
     }
-    if (url.includes("/discoveries")) return json([question]);
+    if (url.includes("/discoveries")) return json(pending);
     if (url.includes("/people-cards/parents")) return json(parents);
     return json(graph);
   });
@@ -167,7 +173,7 @@ test("the circles view gathers a circle's people in one named zone", async () =>
 });
 
 test("answering a question sends it and refreshes the map", async () => {
-  const posts = stub();
+  const posts = stub(4);
   const root = await show(<LinksView workspaceId="ws" />);
   await waitFor(
     () =>
@@ -175,8 +181,27 @@ test("answering a question sends it and refreshes the map", async () => {
         "M. et Mme Martin : Parent de Léo Martin ?",
       ) === true,
   );
-  await act(async () => buttonByText(root, "Oui").click());
+  const yes = () =>
+    root.querySelector<HTMLButtonElement>(
+      'article button[aria-label$=": vrai"]',
+    );
+  await act(async () => yes()?.click());
+  await act(async () => buttonByText(root, "Annuler").click());
+  expect(posts).toHaveLength(0);
+  vi.useFakeTimers();
+  try {
+    await act(async () => yes()?.click());
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5100);
+    });
+  } finally {
+    vi.useRealTimers();
+  }
   await waitFor(() => posts.length === 1);
+  await waitFor(() => root.textContent?.includes("Source 3") === true);
+  expect(root.querySelectorAll("article")).toHaveLength(2);
+  expect(root.textContent).not.toContain("Source 1");
+  expect(root.textContent).toContain("Estimation IA");
   expect(posts[0]).toEqual({
     url: "/api/workspaces/ws/people-cards/questions/q1/answer",
     body: { answer: "yes" },

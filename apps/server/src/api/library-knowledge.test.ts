@@ -249,3 +249,32 @@ test("the first reading already connects a reference to an earlier file", async 
     await server.cleanup();
   }
 });
+
+test("links nameless documents by exact local evidence without disclosing financial identifiers", async () => {
+  const { server, base, leaBrowser, setReply, upload, prompt } =
+    await readerScene();
+  try {
+    setReply(invoice([]));
+    for (const [name, text] of [
+      ["old.txt", "IBAN: FR14 2004 1010 0505 0001 3M02 606\nAnimal: Plume"],
+      ["new.txt", "Animal: plume\nIBAN: FR1420041010050500013M02606"],
+    ] as const) {
+      await upload(leaBrowser, name, text);
+      await idle();
+      expect(prompt()).not.toContain("2004");
+    }
+    const graph = knowledgeSchema.parse(
+      await (await leaBrowser.get(`${base}/knowledge`)).json(),
+    );
+    const shared = graph.edges.filter(
+      (e) => e.from.startsWith("documents/") && e.to.startsWith("documents/"),
+    );
+    expect(shared.map((e) => e.evidence)).toEqual(
+      expect.arrayContaining(["Animal", "IBAN · ••••2606"]),
+    );
+    expect(JSON.stringify(graph)).not.toContain("2004");
+    expect(graph.edges.some((e) => e.kind === "party")).toBe(false);
+  } finally {
+    await server.cleanup();
+  }
+});

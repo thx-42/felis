@@ -784,6 +784,11 @@
         "email": "Zwei verschiedene E-Mails für {{name}}",
         "address": "Zwei verschiedene Adressen für {{name}}"
       },
+      "similarity": "Gewichtete Profilähnlichkeit · {{score}} %. Häufige Werte zählen weniger.",
+      "modelEstimate": "KI-Schätzung · {{score}} %. Dieser Hinweis belegt die Beziehung nicht.",
+      "currentThreshold": "Aktueller Schwellenwert · {{threshold}} %",
+      "previous": "Vorherige Einträge",
+      "next": "Nächste Einträge",
       "noticed": "In deinen Dateien bemerkt",
       "search": "Auf der Karte suchen",
       "searchHint": "Eine Person, eine Adresse, eine Datei…",

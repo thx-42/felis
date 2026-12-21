@@ -4964,3 +4964,16 @@ relance aucune lecture et ne tranche pas les anciennes demandes.
   quota du jour. Le fichier entier reste reconnu par son empreinte et n'est pas relu.
 - Corriger une coupure à la main (aperçu des pages) demanderait un écran : à décider sur
   maquette si Teo le veut.
+
+## D-325 — Rapprocher les profils et les pièces sans confondre objet et propriétaire (tranche 32)
+
+- La comparaison porte sur les fiches accessibles du même type, leurs alias et faits confirmés.
+  Le nom vaut un point pondéré par sa ressemblance. Chaque champ comparable apporte une voix,
+  pondérée en cas d’accord par `1 + log2((N + 1) / (nombre de fiches ayant la valeur + 1))`.
+  Un champ absent est neutre. Le pourcentage arrondi décrit la part des points obtenus.
+  Deux fiches très proches ou une contradiction d’état civil demandent une vérification.
+- Une valeur commune relie aussi les pièces sans nom. Les identifiants bancaires reconnus
+  sont comparés localement par empreinte temporaire typée, avec affichage des quatre derniers
+  caractères. Une carte ou une plaque partagée ne suffit pas pour attribuer un fichier.
+- Le lecteur vérifie les indices dans son appel habituel. Les estimations de relation du modèle
+  sont affichées séparément du calcul de similarité. La carte ne demande aucun appel au modèle.

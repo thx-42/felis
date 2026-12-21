@@ -29,6 +29,7 @@ export function useKnowledge(workspaceId: string, path?: string) {
 export function useDiscoveries(workspaceId: string) {
   return useQuery({
     queryKey: [...knowledgeKey(workspaceId), "discoveries"],
+    refetchInterval: 30000,
     queryFn: () => api(`${base(workspaceId)}/discoveries`, discoveriesSchema),
   });
 }

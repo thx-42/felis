@@ -1,5 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -11,11 +11,7 @@ import type { CardActor } from "../people/card-log.ts";
 import { readerOf } from "../people/card-merge.ts";
 import { askMatch } from "../people/card-questions.ts";
 import type { CardRow } from "../people/card-rows.ts";
-import {
-  type MatchReason,
-  matchScore,
-  normalizedPartyName,
-} from "../people/name-match.ts";
+import { matchScore, normalizedPartyName } from "../people/name-match.ts";
 import { notePartyAbout } from "../people/party-about.ts";
 import {
   addCardAlias,
@@ -23,6 +19,7 @@ import {
   type CardMatch,
   createPartyCard,
 } from "../people/party-card.ts";
+import { frequencies, profileOf } from "../people/profile-match.ts";
 
 import { couple, groupHouseholds } from "./households.ts";
 import { noteRelations, type Relation } from "./relations.ts";
@@ -54,12 +51,12 @@ function partyCandidates(
     const aliases = db
       .select({ name: cardAlias.name })
       .from(cardAlias)
-      .where(eq(cardAlias.cardId, row.id))
+      .where(and(eq(cardAlias.cardId, row.id), eq(cardAlias.confirmed, true)))
       .all();
     const facts = db
       .select({ key: cardFact.key, value: cardFact.value })
       .from(cardFact)
-      .where(eq(cardFact.cardId, row.id))
+      .where(and(eq(cardFact.cardId, row.id), eq(cardFact.confirmed, true)))
       .all();
     return { row, names: [row.name, ...aliases.map((one) => one.name)], facts };
   });
@@ -70,41 +67,43 @@ function bestCandidate(
   party: DocumentParty,
   candidates: readonly PartyCandidate[],
   linked: CardMatch[],
-):
-  | {
-      candidate: PartyCandidate;
-      score: number;
-      reasons: MatchReason[];
-    }
-  | undefined {
-  let best:
-    | { candidate: PartyCandidate; score: number; reasons: MatchReason[] }
-    | undefined;
-  let runnerUp = 0;
-  // A company is never a person's card, nor the other way round.
+) {
   const company = party.kind === "company";
-  for (const candidate of candidates) {
-    if ((candidate.row.kind === "company") !== company) continue;
-    const result = matchScore(
-      { name, data: party.data },
-      { names: candidate.names, facts: candidate.facts },
+  const eligible = candidates.filter(
+    (c) => (c.row.kind === "company") === company,
+  );
+  const weights = frequencies(eligible.map((c) => profileOf(c.facts)));
+  const ranked = eligible
+    .map((candidate) => ({
+      candidate,
+      ...matchScore({ name, data: party.data }, candidate, weights),
+    }))
+    .filter(
+      (result) =>
+        result.score >= 50 &&
+        (company ||
+          !result.reasons.includes("sameAddress") ||
+          result.score >= 90 ||
+          (!linked.some((item) => item.id === result.candidate.row.id) &&
+            couple(name) === couple(result.candidate.row.name))),
     );
-    if (
-      !company &&
-      result.score < 90 &&
-      result.reasons.includes("sameAddress") &&
-      (linked.some((item) => item.id === candidate.row.id) ||
-        couple(name) !== couple(candidate.row.name))
-    )
-      continue;
-    if (best === undefined || result.score > best.score) {
-      runnerUp = best?.score ?? 0;
-      best = { candidate, ...result };
-    } else runnerUp = Math.max(runnerUp, result.score);
-  }
-  // Two cards as likely: none is linked alone, someone is asked (D-302).
-  if (best && best.score >= 90 && runnerUp >= 90) {
-    return { ...best, score: 89 };
+  ranked.sort(
+    (a, b) =>
+      Number(b.score >= 90) - Number(a.score >= 90) ||
+      b.similarity - a.similarity ||
+      b.shared.length - a.shared.length,
+  );
+  const [best, second] = ranked;
+  if (!best) return;
+  if (
+    second &&
+    ((second.score >= 80 && best.similarity - second.similarity < 10) ||
+      (best.score - second.score < 10 &&
+        second.shared.some((k) => best.shared.includes(k)) &&
+        best.similarity - second.similarity < 10))
+  ) {
+    best.score = Math.min(best.score, 89);
+    best.reasons.push("ambiguous");
   }
   return best;
 }
@@ -118,15 +117,8 @@ function linkKnownCard(
 ): void {
   if (!candidate.names.includes(name)) {
     addCardAlias(db, candidate.row.id, name, false);
-    candidate.names.push(name);
   }
   addPartyFacts(db, candidate.row, party.data, source);
-  for (const item of party.data) {
-    const known = candidate.facts.some(
-      (fact) => fact.key === item.key && fact.value === item.value,
-    );
-    if (!known) candidate.facts.push({ key: item.key, value: item.value });
-  }
 }
 
 type LinkState = {
@@ -171,7 +163,13 @@ function linkParty(
     }
     return;
   }
-  if (best && best.score >= 50 && party.kind === "person") {
+  if (
+    best &&
+    best.score >= 50 &&
+    (party.kind === "person" ||
+      best.shared.length ||
+      best.reasons.includes("ambiguous"))
+  ) {
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,
@@ -179,7 +177,8 @@ function linkParty(
       file: { name: document.name, addedBy: document.addedBy },
       party,
       reasons: best.reasons,
-      confidence: best.score,
+      confidence: best.similarity,
+      compared: best,
     });
     return;
   }
@@ -194,10 +193,7 @@ function linkParty(
   state.candidates.push({
     row,
     names: [row.name],
-    facts: party.data.map((item) => ({
-      key: item.key,
-      value: item.value,
-    })),
+    facts: [],
   });
   addPartyFacts(db, row, party.data, {
     name: document.name,

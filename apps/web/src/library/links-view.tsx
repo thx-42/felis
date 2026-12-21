@@ -118,7 +118,12 @@ export function LinksView({
     );
   if (!graph) return <p className="t3 p-4">{t("common:loading")}</p>;
   if (graph.edges.length === 0)
-    return <p className="t3 p-4">{t("library.knowledge.empty")}</p>;
+    return (
+      <div className="relative min-h-0 flex-1">
+        <p className="t3 p-4">{t("library.knowledge.empty")}</p>
+        {!path ? <DiscoveriesPanel workspaceId={workspaceId} /> : null}
+      </div>
+    );
   return (
     <div className="relative min-h-0 flex-1 overflow-hidden">
       <Suspense fallback={<p className="t3 p-4">{t("common:loading")}</p>}>

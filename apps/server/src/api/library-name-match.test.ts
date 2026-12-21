@@ -76,6 +76,16 @@ test("a doubtful name asks a match question; yes links the document and alias", 
   });
   expect(question.question).toContain("« Theo BADOU », c'est Teo Babou ?");
   expect(question.question).toContain("une lettre de différence");
+  const discoveries = await (
+    await server.browser.get(`${base}/discoveries`)
+  ).json();
+  expect(discoveries).toContainEqual(
+    expect.objectContaining({
+      review: "match",
+      questionId: question.id,
+      evidence: expect.stringContaining(" / 1"),
+    }),
+  );
   expect((await docDetail(server, base, added.path)).people).toEqual([]);
   const answered = await send(
     server.browser,

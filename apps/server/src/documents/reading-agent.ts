@@ -9,6 +9,7 @@ import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
+import { maskFinancial } from "./object-clues.ts";
 import { readingContext } from "./reading-context.ts";
 import {
   configureReading,
@@ -78,14 +79,16 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
       instructions: [guard, translate(locale, "library:model.instructions")]
         .filter(Boolean)
         .join("\n"),
-      message: deps.vault.mask(
-        translate(locale, "library:model.message", {
-          name: external ? "" : input.name,
-          text: external
-            ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
-            : input.text,
-          context: external ? "" : await readingContext(input),
-        }),
+      message: maskFinancial(
+        deps.vault.mask(
+          translate(locale, "library:model.message", {
+            name: external ? "" : input.name,
+            text: external
+              ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
+              : input.text,
+            context: external ? "" : await readingContext(input),
+          }),
+        ),
       ),
       schema: documentReadingSchema,
       locale,

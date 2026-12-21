@@ -1,5 +1,6 @@
 import type { Entity } from "@felis/shared";
 import { normalizedPartyName } from "../people/name-match.ts";
+import { maskFinancial } from "./object-clues.ts";
 
 export function fold(text: string) {
   return text
@@ -63,6 +64,7 @@ function address(number: string, street: string, after: string) {
 }
 
 export function entities(text: string, source: string, key = ""): Entity[] {
+  text = maskFinancial(text);
   const result: Entity[] = [];
   function add(kind: Entity["kind"], label: string, value: string) {
     if (value) result.push({ kind, label, value, source });
@@ -92,7 +94,7 @@ export function entities(text: string, source: string, key = ""): Entity[] {
         id.startsWith("FR") ? id.slice(4) : id.slice(0, 9),
       );
   }
-  if (key) structured(result, key, text, source);
+  if (key && !text.includes("••••")) structured(result, key, text, source);
   return result;
 }
 

@@ -4,7 +4,7 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { personQuestion } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
-import { type TextKey, translate } from "../i18n/i18n.ts";
+import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { isPeopleAdmin, maySeeCard } from "./card-access.ts";
@@ -29,20 +29,10 @@ import {
   matchPayloadSchema,
   readMatchDocument,
 } from "./match-answer.ts";
+import { explainMatch } from "./match-explanation.ts";
 import type { MatchReason } from "./name-match.ts";
 
 export { askFact, recipientsFor } from "./fact-question.ts";
-
-const reasonKeys: Record<MatchReason, TextKey> = {
-  sameName: "api:people.reasons.sameName",
-  wordOrder: "api:people.reasons.wordOrder",
-  initial: "api:people.reasons.initial",
-  oneLetter: "api:people.reasons.oneLetter",
-  sameEmail: "api:people.reasons.sameEmail",
-  samePhone: "api:people.reasons.samePhone",
-  sameSiren: "api:people.reasons.sameSiren",
-  sameAddress: "api:people.reasons.sameAddress",
-};
 
 function openMatchQuestion(
   db: Database,
@@ -84,6 +74,7 @@ export function askMatch(
     file: MatchPayload["file"];
     party: DocumentParty;
     reasons: readonly MatchReason[];
+    compared?: { shared: string[]; different: string[]; calculation: string };
     confidence: number;
   },
 ): QuestionRow {
@@ -102,9 +93,7 @@ export function askMatch(
   );
   if (existing) return existing;
   const locale = workspaceLocale(actor.db, actor.workspaceId);
-  const reasons = input.reasons
-    .map((reason) => translate(locale, reasonKeys[reason]))
-    .join(", ");
+  const reasons = explainMatch(locale, input.reasons, input.compared);
   const question = translate(locale, "api:people.matchQuestion", {
     name: input.name,
     card: cardRow.name,

@@ -12,7 +12,9 @@ import { entities } from "../documents/entities.ts";
 import { addDays } from "../follow-ups/times.ts";
 import type { CardViewer } from "../people/card-access.ts";
 import { listQuestions } from "../people/card-questions.ts";
+import { libraryThreshold } from "../people/confidence.ts";
 import { factPayloadSchema } from "../people/fact-question.ts";
+import { matchPayloadSchema } from "../people/match-answer.ts";
 import type { StoredDocument } from "./document-note.ts";
 import { type DocumentDeps, listStoredDocuments } from "./document-people.ts";
 import { type Indexed, indexedCards } from "./knowledge-index.ts";
@@ -31,43 +33,110 @@ function questions(
     listQuestions(db, workspaceId, memberId).map((q) => q.id),
   );
   const result: Discovery[] = [];
+  const threshold = libraryThreshold(db, workspaceId);
   const rows = db
-    .select({ path: documentRelation.path, question: personQuestion })
-    .from(documentRelation)
-    .innerJoin(
-      personQuestion,
-      eq(documentRelation.questionId, personQuestion.id),
-    )
+    .select()
+    .from(personQuestion)
     .where(
       and(
-        eq(documentRelation.libraryKey, workspaceId),
+        eq(personQuestion.workspaceId, workspaceId),
         isNull(personQuestion.answer),
       ),
     )
     .orderBy(personQuestion.createdAt)
     .all();
-  for (const { path, question } of rows) {
-    const doc = docs.get(path);
-    const card = question.cardId && cards.get(question.cardId);
-    if (!doc || !card || !open.has(question.id)) continue;
-    const { key, value, confidence } = factPayloadSchema.parse(
-      question.payload,
-    );
-    const [party = "", ...proof] = value.split(" — ");
-    result.push({
-      kind: "question",
-      questionId: question.id,
-      cardId: card.id,
-      name: card.label,
-      path,
-      documentTitle: doc.title ?? doc.name,
-      relation: key.split(" · ")[0] ?? key,
-      party,
-      evidence: proof.join(" — "),
-      confidence,
-    });
+  const relations = new Map(
+    db
+      .select()
+      .from(documentRelation)
+      .where(eq(documentRelation.libraryKey, workspaceId))
+      .all()
+      .map((row) => [row.questionId, row.path]),
+  );
+  for (const row of rows) {
+    const card = row.cardId && cards.get(row.cardId);
+    if (!card || !open.has(row.id)) continue;
+    if (row.kind === "match") {
+      const match = identityQuestion(row, workspaceId, docs, card);
+      if (match) result.push(match);
+    } else {
+      const doc = docs.get(relations.get(row.id) ?? "");
+      if (doc)
+        result.push(
+          relationQuestion(
+            row.id,
+            card,
+            doc,
+            factPayloadSchema.parse(row.payload),
+            threshold,
+            "relation",
+          ),
+        );
+    }
+  }
+  return [
+    ...result,
+    ...pendingRelations(db, workspaceId, docs, cards, threshold),
+  ];
+}
+function pendingRelations(
+  db: Database,
+  workspaceId: string,
+  docs: Documents,
+  cards: Map<string, Indexed>,
+  threshold: number,
+) {
+  const result: Discovery[] = [];
+  const pending = db
+    .select({ path: documentRelation.path, fact: cardFact })
+    .from(documentRelation)
+    .innerJoin(cardFact, eq(documentRelation.factId, cardFact.id))
+    .where(
+      and(
+        eq(documentRelation.libraryKey, workspaceId),
+        eq(cardFact.confirmed, false),
+      ),
+    )
+    .orderBy(cardFact.addedAt)
+    .all();
+  for (const { path, fact } of pending) {
+    const doc = docs.get(path),
+      card = cards.get(fact.cardId);
+    if (doc && card)
+      result.push(
+        relationQuestion(fact.id, card, doc, fact, threshold, "fact"),
+      );
   }
   return result;
+}
+
+function relationQuestion(
+  questionId: string,
+  card: Indexed,
+  doc: StoredDocument,
+  {
+    key,
+    value,
+    confidence,
+  }: { key: string; value: string; confidence: number },
+  threshold: number,
+  review: "relation" | "fact",
+): Discovery {
+  const [party = "", ...proof] = value.split(" — ");
+  return {
+    kind: "question",
+    review,
+    threshold,
+    questionId,
+    cardId: card.id,
+    name: card.label,
+    path: doc.path,
+    documentTitle: doc.title ?? doc.name,
+    relation: key.split(" · ")[0] ?? key,
+    party,
+    evidence: proof.join(" — "),
+    confidence,
+  };
 }
 
 function deadlines(
@@ -182,4 +251,34 @@ export function discoveries(deps: DocumentDeps, access: Access) {
       ...conflicts(deps.db, docs, cards),
     ]);
   });
+}
+
+function identityQuestion(
+  row: typeof personQuestion.$inferSelect,
+  workspaceId: string,
+  docs: Documents,
+  card: Indexed,
+): Discovery | undefined {
+  const match = matchPayloadSchema.parse(row.payload);
+  const doc = docs.get(match.path);
+  if (
+    !doc ||
+    match.libraryKey !== workspaceId ||
+    match.file.name !== doc.name ||
+    match.file.addedBy !== doc.addedBy
+  )
+    return;
+  return {
+    kind: "question",
+    review: "match",
+    questionId: row.id,
+    cardId: card.id,
+    name: card.label,
+    path: doc.path,
+    documentTitle: doc.title ?? doc.name,
+    relation: "",
+    party: match.party.name,
+    evidence: row.question,
+    confidence: match.confidence ?? 0,
+  };
 }

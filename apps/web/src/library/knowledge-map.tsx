@@ -9,6 +9,7 @@ import {
   type MapView,
   neighborhood,
   type Placed,
+  uniqueLinks,
 } from "./knowledge-layout.ts";
 import { Edges, Legend, Zones, ZoomControls } from "./knowledge-map-parts.tsx";
 import { type Family, familyOf, KnowledgePoint } from "./knowledge-point.tsx";
@@ -111,7 +112,9 @@ export default function KnowledgeMap(props: Props) {
   const points = all.filter((p) => shown.has(familyOf(p.shape)));
   const ids = new Set(points.map((p) => p.id));
   const byId = new Map(points.map((p) => [p.id, p]));
-  const edges = graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to));
+  const edges = uniqueLinks(
+    graph.edges.filter((e) => ids.has(e.from) && ids.has(e.to)),
+  );
   const lit = litPoints(edges, points, focus, query);
   const homes = households(points, edges);
   const box = useRef<HTMLDivElement>(null);
@@ -127,6 +130,7 @@ export default function KnowledgeMap(props: Props) {
       className="absolute inset-0 cursor-grab touch-none overflow-hidden bg-[radial-gradient(circle_at_1px_1px,var(--line)_1px,transparent_0)] bg-[length:22px_22px] active:cursor-grabbing"
     >
       <div
+        key={view}
         className="absolute left-0 top-0 origin-top-left"
         style={{
           transform: `translate(${transform.x}px,${transform.y}px) scale(${transform.k})`,

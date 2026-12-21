@@ -1,7 +1,7 @@
 import type { Knowledge } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import type { Link, Placed } from "./knowledge-layout.ts";
+import { edgeKey, type Link, type Placed } from "./knowledge-layout.ts";
 import { linkText } from "./knowledge-point.tsx";
 
 export function ZoomControls({
@@ -71,7 +71,7 @@ export function Edges({
     <>
       <svg
         aria-hidden="true"
-        className="absolute left-0 top-0 overflow-visible"
+        className="pointer-events-none absolute left-0 top-0 overflow-visible"
         width="1"
         height="1"
       >
@@ -81,7 +81,7 @@ export function Edges({
           if (!a || !b) return null;
           return (
             <line
-              key={`${e.from}>${e.to}>${e.kind}`}
+              key={edgeKey(e)}
               x1={a.x}
               y1={a.y}
               x2={b.x}
@@ -109,7 +109,7 @@ export function Edges({
           if (!a || !b) return null;
           return (
             <span
-              key={`label:${e.from}>${e.to}>${e.kind}`}
+              key={`label:${edgeKey(e)}`}
               className={cn(
                 "pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border bg-surface px-2 py-0.5 text-[11px]",
                 e.confirmed

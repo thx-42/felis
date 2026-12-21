@@ -4,9 +4,11 @@ import { memberLabel } from "../library/document-view.ts";
 import { entityKey } from "../library/knowledge.ts";
 import { indexedCards } from "../library/knowledge-index.ts";
 import { libraryKey, readNoteContent } from "../library/note-file.ts";
+import { addObjectLinks } from "../library/object-links.ts";
 import { viewerOf } from "../people/card-access.ts";
 import { fold } from "./entities.ts";
 import { relatedFiles } from "./lookup.ts";
+import { objectClues } from "./object-clues.ts";
 import type { ReadingAgent } from "./reading-queue.ts";
 
 // The new file has raw text but no model-extracted names or references yet.
@@ -32,12 +34,12 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
   if (!addedBy) return "";
   const files = relatedFiles(db, workspace, path, input.text);
   const keys = new Set(files.get(path)?.map(entityKey));
+  for (const key of objectClues(input.text).keys())
+    keys.add(`identifier:${key}`);
   const matches = matchingEntity(keys, input.text);
-  const cards = indexedCards(
-    db,
-    workspace,
-    viewerOf(db, workspace, addedBy),
-  ).map((row) => ({
+  const visible = indexedCards(db, workspace, viewerOf(db, workspace, addedBy));
+  addObjectLinks(db, workspace, visible, true);
+  const cards = visible.map((row) => ({
     id: row.id,
     name: row.label,
     kind: row.kind,
@@ -46,7 +48,10 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
       .filter(matches)
       .map((v) => v.label)
       .slice(0, 5),
-    facts: row.values.slice(1, 7).map((v) => v.label),
+    facts: row.values
+      .filter((v) => v.source !== row.id || v.kind !== "identifier")
+      .slice(1, 7)
+      .map((v) => v.label),
   }));
   cards.sort(
     (a, b) =>

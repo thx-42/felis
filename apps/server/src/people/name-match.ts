@@ -1,6 +1,19 @@
 import { distance } from "fastest-levenshtein";
+import {
+  type Comparison,
+  compareProfile,
+  frequencies,
+  profileOf,
+} from "./profile-match.ts";
 
 export type MatchReason =
+  | "birthDate"
+  | "birthPlace"
+  | "city"
+  | "sex"
+  | "school"
+  | "employer"
+  | "conflict"
   | "sameName"
   | "wordOrder"
   | "initial"
@@ -8,6 +21,10 @@ export type MatchReason =
   | "sameEmail"
   | "samePhone"
   | "sameSiren"
+  | "partialName"
+  | "ambiguous"
+  | "differentSiren"
+  | "missingProof"
   | "sameAddress";
 
 export type MatchCandidate = {
@@ -132,108 +149,78 @@ function scoreName(input: string, candidate: string): MatchResult {
   for (const one of picked) {
     if (one.reason) reasons.add(one.reason);
   }
+  reasons.delete("sameName");
+  if (!reasons.size || left.length !== right.length) reasons.add("partialName");
   return { score, reasons: [...reasons] };
 }
 
-/** SIREN numbers carry a Luhn check digit. */
-function luhn(digits: string): boolean {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i += 1) {
-    let digit = Number(digits[digits.length - 1 - i]);
-    if (i % 2 === 1) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
-    }
-    sum += digit;
-  }
-  return sum % 10 === 0;
-}
-
-type ClueKind = "email" | "phone" | "siren" | "address";
-
-function clueKind(key: string, value: string): [ClueKind, string] | null {
-  const name = key
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
-  const trimmed = value.trim();
-  // Only a real address counts: "inconnu" in an e-mail field is no clue.
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-    return ["email", trimmed.toLowerCase()];
-  }
-  if (/tel|phone|portable|mobile|gsm/.test(name)) {
-    const digits = trimmed.replace(/\D/g, "");
-    return digits.length >= 6 ? ["phone", digits] : null;
-  }
-  // A SIREN only from a field named so, and valid: a contract number is not.
-  if (/siren|siret/.test(name)) {
-    const digits = trimmed.replace(/\D/g, "");
-    const siren = digits.slice(0, 9);
-    return (digits.length === 9 || digits.length === 14) && luhn(siren)
-      ? ["siren", siren]
-      : null;
-  }
-  if (
-    /adresse|address|domicile|siege|localisation|location|rue|street/.test(name)
-  ) {
-    const address = normalizedPartyName(trimmed);
-    return address === "" ? null : ["address", address];
-  }
-  return null;
-}
-
-function cluesOf(
-  items: readonly { key: string; value: string }[],
-): Record<ClueKind, Set<string>> {
-  const clues: Record<ClueKind, Set<string>> = {
-    email: new Set(),
-    phone: new Set(),
-    siren: new Set(),
-    address: new Set(),
-  };
-  for (const item of items) {
-    if (item.value.trim() === "") continue;
-    const clue = clueKind(item.key, item.value);
-    if (clue) clues[clue[0]].add(clue[1]);
-  }
-  return clues;
-}
-
-function shares(left: Set<string>, right: Set<string>): boolean {
-  for (const value of left) {
-    if (right.has(value)) return true;
-  }
-  return false;
-}
-
-/** Scores how likely a read name and its data belong to a known card. */
 export function matchScore(
   input: MatchInput,
   candidate: MatchCandidate,
-): MatchResult {
+  weights?: ReturnType<typeof frequencies>,
+): MatchResult & Comparison {
   let best: MatchResult = { score: 0, reasons: [] };
   for (const name of candidate.names) {
     const one = scoreName(input.name, name);
     if (one.score > best.score) best = one;
   }
-  const data = cluesOf(input.data);
-  const facts = cluesOf(candidate.facts);
+  const profile = profileOf(candidate.facts);
+  const evidence = compareProfile(
+    input.data,
+    profile,
+    input.name.trim() && candidate.names.some((n) => n.trim())
+      ? best
+      : undefined,
+    weights ?? frequencies([profile]),
+  );
+  const { shared, different, similarity } = evidence;
   const reasons = [...best.reasons];
-  let score = best.score;
-  const email = shares(data.email, facts.email);
-  const siren = shares(data.siren, facts.siren);
-  const phone = shares(data.phone, facts.phone);
-  const address = shares(data.address, facts.address);
-  if (email) reasons.push("sameEmail");
-  if (siren) reasons.push("sameSiren");
-  if (phone) reasons.push("samePhone");
-  if (address) reasons.push("sameAddress");
-  // A near spelling alone never links by itself: two people can be one
-  // letter apart. Only the same name, or a strong clue, reaches 90 (D-302).
-  if (best.score < 100) score = Math.min(score, 89);
-  if (email || siren) score = Math.max(score, 95);
-  if (phone) score = Math.max(score, 75);
-  if (address) score = Math.max(score, 60);
-  return { score: Math.min(100, score), reasons };
+  for (const [key, reason] of Object.entries(clueReasons))
+    if (shared.includes(key)) reasons.push(reason);
+  if (different.includes("siren"))
+    return { ...evidence, score: 0, reasons: ["differentSiren"] };
+  const conflict = different.some((k) =>
+    ["birthDate", "birthPlace", "sex"].includes(k),
+  );
+  const exact = best.score === 100;
+  const registry = evidence.unique.includes("siren");
+  const corroborated = evidence.unique.includes("email") && best.score >= 80;
+  const phone =
+    evidence.unique.includes("phone") &&
+    shared.includes("address") &&
+    best.score >= 80 &&
+    !reasons.includes("initial");
+  const overlap =
+    shared.length >= 3 &&
+    different.length === 0 &&
+    evidence.unique.length >= 2 &&
+    best.score >= 80 &&
+    similarity >= 80;
+  let score = Math.max(best.score, shared.length >= 2 ? similarity : 0);
+  if (!exact && !registry && !corroborated && !phone && !overlap)
+    score = Math.min(89, score);
+  if (evidence.unique.includes("address")) score = Math.max(60, score);
+  if (evidence.unique.includes("phone") || evidence.unique.includes("email"))
+    score = Math.max(75, score);
+  if (phone || overlap) score = 95;
+  if (registry || corroborated) score = 100;
+  if (!registry && different.length && similarity < 80 && !exact)
+    score = Math.min(score, 89);
+  if (conflict) {
+    reasons.push("conflict");
+    score = Math.min(score, 79);
+  } else if (score >= 50 && score < 90) reasons.push("missingProof");
+  return { ...evidence, score, reasons };
 }
+const clueReasons: Record<string, MatchReason> = {
+  email: "sameEmail",
+  phone: "samePhone",
+  address: "sameAddress",
+  siren: "sameSiren",
+  city: "city",
+  birthDate: "birthDate",
+  birthPlace: "birthPlace",
+  sex: "sex",
+  employer: "employer",
+  school: "school",
+};

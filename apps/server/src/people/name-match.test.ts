@@ -4,6 +4,7 @@ import {
   type MatchInput,
   matchScore,
 } from "./name-match.ts";
+import { frequencies, profileOf } from "./profile-match.ts";
 
 const teo: MatchCandidate = { names: ["Teo Babou"], facts: [] };
 const dupont: MatchCandidate = {
@@ -127,3 +128,90 @@ test.each(cases)(
     expect(result.score).toBeLessThanOrEqual(max ?? 100);
   },
 );
+
+test("uses independent contact evidence without treating a home or shared inbox as identity", () => {
+  const data = [
+    { key: "Téléphone", value: "06 12 34 56 78" },
+    { key: "Adresse", value: "3 rue des Lilas" },
+  ];
+  const candidate = {
+    ...teo,
+    facts: [
+      { key: "Phone", value: "+33 (0)6.12.34.56.78" },
+      { key: "Adresse", value: "3 rue des Lilas" },
+    ],
+  };
+  expect(matchScore({ name: "Theo Babou", data }, candidate)).toMatchObject({
+    score: 95,
+    reasons: ["oneLetter", "samePhone", "sameAddress"],
+  });
+  expect(matchScore({ name: "T. Babou", data }, candidate).score).toBeLessThan(
+    90,
+  );
+  const inbox = [{ key: "email", value: "contact@example.com" }];
+  expect(
+    matchScore({ name: "Marie Curie", data: inbox }, { ...teo, facts: inbox })
+      .score,
+  ).toBeLessThan(90);
+  expect(
+    matchScore(
+      {
+        name: "Dupont Chauffage",
+        data: [{ key: "SIREN", value: "552100554" }],
+      },
+      dupont,
+    ).score,
+  ).toBe(0);
+});
+
+test("arbitrary facts distinguish a profile without double counting aliases or shared objects", () => {
+  const f = (key: string, value: string) => ({ key, value });
+  const shared = [
+    f("Adresse", "30 rue de la Tour Beaufort"),
+    f("Ville", "Coulommiers"),
+    f("Plaque", "AB-123-CD"),
+  ];
+  const data = [
+    ...shared,
+    f("Animal", "Plume"),
+    f("Atelier", "Ferronnerie"),
+    f("Naissance", "Melun"),
+  ];
+  const other = [...shared, f("Animal", "Lila")];
+  const weights = frequencies([profileOf(data), profileOf(other)]);
+  const match = (facts: typeof data) =>
+    matchScore(
+      { name: "Theo Babou", data },
+      { names: ["Teo Babou"], facts },
+      weights,
+    );
+  expect(match(data).unique).toEqual(["animal", "atelier", "naissance"]);
+  expect(match(data).similarity).toBeGreaterThan(match(other).similarity);
+  expect(match(data).score).toBeGreaterThanOrEqual(90);
+  expect(match(other).score).toBeLessThan(90);
+  expect(match([...data, ...data])).toEqual(match(data));
+});
+test("a contradictory birth date blocks even an exact name and missing data stays neutral", () => {
+  const a = { key: "Date de naissance", value: "01/07/2000" };
+  const result = matchScore(
+    { name: "Teo Babou", data: [a] },
+    { ...teo, facts: [{ key: "DOB", value: "2001-07-01" }] },
+  );
+  expect(result.reasons).toContain("conflict");
+  expect(result.score).toBeLessThan(90);
+  expect(matchScore({ name: "Teo Babou", data: [a] }, teo).different).toEqual(
+    [],
+  );
+});
+
+test("a nameless match on shared items is evidence, never automatic ownership", () => {
+  const data = [
+    { key: "plaque", value: "AB123CD" },
+    { key: "IBAN", value: "FR1420041010050500013M02606" },
+    { key: "ticket", value: "REF1234" },
+  ];
+  const result = matchScore({ name: "", data }, { ...teo, facts: data });
+  expect(result.similarity).toBe(100);
+  expect(result.score).toBeLessThan(90);
+  expect(result.unique).toEqual([]);
+});

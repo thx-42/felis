@@ -12,6 +12,7 @@ import {
 import { partiesOf } from "./document-view.ts";
 import { type Indexed, indexedCards, indexedFiles } from "./knowledge-index.ts";
 import { changingLibrary } from "./library-lock.ts";
+import { addObjectLinks } from "./object-links.ts";
 
 export function entityKey(entity: Entity) {
   return `${entity.kind}:${entity.value}`;
@@ -155,6 +156,7 @@ export function knowledge(
         kind: "file",
         values: current.get(doc.path) ?? [],
       });
+    addObjectLinks(deps.db, workspace, nodes);
     const graph = graphOf(nodes, edges, memberId, path);
     if (path) {
       graph.edges = graph.edges.filter((e) => e.from === path || e.to === path);

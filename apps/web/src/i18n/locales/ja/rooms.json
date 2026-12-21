@@ -782,6 +782,11 @@
         "email": "{{name}}に異なるメールが2つあります",
         "address": "{{name}}に異なる住所が2つあります"
       },
+      "similarity": "プロファイルの加重類似度 · {{score}}%。共通の値の重みは低くなります。",
+      "modelEstimate": "AI 推定 · {{score}}%。この手がかりだけでは関係を証明できません。",
+      "currentThreshold": "現在のしきい値 · {{threshold}}%",
+      "previous": "前の項目",
+      "next": "次の項目",
       "noticed": "ファイルから気づいたこと",
       "search": "マップを検索",
       "searchHint": "人物、住所、ファイル…",

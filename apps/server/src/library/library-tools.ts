@@ -4,6 +4,7 @@ import { z } from "zod";
 import { type ActivityWhere, recordAgentChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { maskFinancial } from "../documents/object-clues.ts";
 import { AppError } from "../errors.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -280,10 +281,11 @@ export async function libraryTool(
   }
   const target = libraryTargetOf(where);
   try {
-    return await run(
+    const result = await run(
       { ...where, dataDir: where.dataDir, locale, target },
       input,
     );
+    return { ...result, text: maskFinancial(result.text) };
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     return { text: error.messageIn(locale), failed: true };
