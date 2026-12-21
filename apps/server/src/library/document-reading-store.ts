@@ -96,26 +96,6 @@ export function storedExtraction(
   return { text: row.text, method: row.method, pages: row.pages };
 }
 
-/** Inserts the initial pending row for a newly created document. */
-export function insertPendingDocument(
-  db: Database,
-  scope: string,
-  path: string,
-): void {
-  db.insert(documentText)
-    .values({
-      libraryKey: scope,
-      path,
-      status: "pending",
-      text: null,
-      method: null,
-      pages: 0,
-      addedAt: new Date(),
-      readAt: null,
-    })
-    .run();
-}
-
 /** The file is fully read: its text, and what the agent noted of it. */
 export function markDocumentRead(
   deps: DocumentDeps,
@@ -207,4 +187,24 @@ export function applyDocumentReading(
       });
     }
   });
+}
+
+/** Inserts the initial pending row for a newly created document. */
+export function insertPendingDocument(
+  db: Database,
+  scope: string,
+  path: string,
+): void {
+  db.insert(documentText)
+    .values({
+      libraryKey: scope,
+      path,
+      status: "pending",
+      text: null,
+      method: null,
+      pages: 0,
+      addedAt: new Date(),
+      readAt: null,
+    })
+    .run();
 }
