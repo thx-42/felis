@@ -1,5 +1,10 @@
 import type { DocumentParty } from "@felis/shared";
-import { isProfessional, parseName, sexOfName } from "../people/name-parse.ts";
+import {
+  generationOf,
+  isProfessional,
+  parseName,
+  sexOfName,
+} from "../people/name-parse.ts";
 import { fold } from "./fold.ts";
 
 const escapeRegex = (word: string) =>
@@ -21,7 +26,7 @@ type Sighting = { before: string; written: string; after: string };
 const generation =
   /^[\s,]*(\(\s*(?:fils|père|pere|junior|jr|senior|sr)\.?\s*\)|(?:jr|sr)\.(?=\s)|(?:fils|père|pere|junior|jr|senior|sr)\.?(?=\s*(?:[,;)\n]|$)))/iu;
 const married =
-  /^[ \t,]*((?:épouse|epouse)[ \t]+(?!de\b|d['’]|du\b)\p{L}[\p{L}'’-]*)/iu;
+  /^[ \t,]*((?:[ÉEée]pouse|[ÉE]POUSE)[ \t]+(?:(?:Le|La|Van|Von|El|Ben|Al|LE|LA|VAN|VON|EL|BEN|AL)[ \t]+)?\p{Lu}[\p{L}'’-]*)/u;
 
 /** Every place the name is written, with the word before it and what follows. */
 function sightings(words: string[], text: string): Sighting[] {
@@ -54,7 +59,7 @@ function civility(name: string, seen: Sighting[]): string {
   const marks = new Set(
     seen
       .map((one) => one.before)
-      .filter((word) => /^\p{L}+\.?$/u.test(word))
+      .filter((word) => /^[\p{Lu}\p{Lo}]\p{L}*\.?$/u.test(word))
       .filter((word) => civil(`${word} ${name}`))
       .map((word) => word),
   );
@@ -101,7 +106,7 @@ export function repairName(name: string, text: string): string {
   }
   const tail = agreed(seen, generation);
   if (tail)
-    repaired = `${repaired.replace(/\s+\(?(?:fils|junior|jr|jun|père|pere|senior|sr|sen)\.?\)?$/iu, "")} ${tail}`;
+    repaired = `${generationOf(name) ? repaired.replace(/\s+\(?(?:fils|junior|jr|jun|père|pere|senior|sr|sen)\.?\)?$/iu, "") : repaired} ${tail}`;
   const wife = agreed(seen, married);
   if (wife)
     repaired = `${repaired.replace(/\s+[ée]pouse\s+.+$/iu, "")} ${wife}`;
@@ -122,6 +127,7 @@ export function repairParties(
         /^(?:sas|sarl|eurl|sasu|gmbh|ltd)$/iu.test(before) ||
         /^\s*,?\s*(?:sas|sarl|eurl|sasu|gmbh|ltd)\b/iu.test(after),
     );
+    if (company && party.kind === "company") return party;
     if (company && !person) return { ...party, kind: "company" };
     if (
       person ||

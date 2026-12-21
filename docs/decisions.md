@@ -5168,3 +5168,7 @@ Avant les fiches, journaliser uniquement le nombre de noms avec civilité et deu
 ## D-341 · Contrat de lecture
 
 Le modèle référence chaque partie par son rang à partir de 1. Résoudre ce rang dans la tranche, après correction du nom, avant stockage et classement des relations. Écarter les rangs sans partie. Les six consignes autorisent le calcul des échéances à partir du texte.
+
+## D-342 · Garde-fous après revue Opus
+
+Conserver la société quand le gérant porte le même nom. Limiter les civilités aux initiales majuscules ou sans casse. Accepter les préfixes de noms composés après épouse et protéger les patronymes courts comme Sen.

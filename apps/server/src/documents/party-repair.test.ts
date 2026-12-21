@@ -117,3 +117,26 @@ test("checks kind and counts omitted people without creating a party", () => {
   ]);
   expect(omittedPeople(parties, text)).toBe(1);
 });
+
+test("keeps companies, compound surnames and ordinary words distinct", () => {
+  const company = {
+    name: "Exemple",
+    kind: "company" as const,
+    role: null,
+    about: null,
+    data: [],
+  };
+  expect(
+    repairParties([company], "M. Exemple, gérant de la SARL Exemple"),
+  ).toEqual([company]);
+  expect(repairName("Ada Exemple", "Ada Exemple épouse Le Gall signe")).toBe(
+    "Ada Exemple épouse Le Gall",
+  );
+  expect(repairName("Ada Exemple", "Ada Exemple, épouse séparée")).toBe(
+    "Ada Exemple",
+  );
+  expect(repairName("Mr John Example", "contact me John Example")).toBe(
+    "Mr John Example",
+  );
+  expect(repairName("Ari Sen", "Ari Sen Jr. signe")).toBe("Ari Sen Jr.");
+});
