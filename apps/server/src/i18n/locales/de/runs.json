@@ -331,6 +331,7 @@
       "summary": "„{{subject}}“ an {{to}} senden (Anhänge: {{files}})",
       "noAccount": "Kein Mailkonto kann senden: Füge unter ⚙ › Sensoren ein Gmail-Konto oder einem IMAP-Konto einen Postausgangsserver (SMTP) hinzu.",
       "noFile": "Dieses Dokument kann nicht angehängt werden: Prüfe seinen Pfad mit search_library.",
+      "tooHeavy": "Die Anhänge sind zusammen größer als {{limit}} MB: Verschicke sie in mehreren E-Mails oder wähle kleinere Dateien.",
       "sent": "E-Mail an {{to}} gesendet."
     }
   },

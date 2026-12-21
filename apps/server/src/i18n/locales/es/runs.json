@@ -331,6 +331,7 @@
       "summary": "Enviar «{{subject}}» a {{to}} (adjuntos: {{files}})",
       "noAccount": "Ninguna cuenta de correo puede enviar: añade una cuenta de Gmail, o un servidor de salida (SMTP) a una cuenta IMAP, en ⚙ › Sensores.",
       "noFile": "Este documento no se puede adjuntar: comprueba su ruta con search_library.",
+      "tooHeavy": "Los adjuntos superan {{limit}} MB en total: envíalos en varios correos o elige archivos más pequeños.",
       "sent": "Correo enviado a {{to}}."
     }
   },

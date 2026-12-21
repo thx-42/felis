@@ -7,7 +7,6 @@ import { sensor } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { docScopeNow, mayOpenDocument } from "../library/doc-scope.ts";
-import { documentTooLarge } from "../library/document-errors.ts";
 import { readDocumentFile } from "../library/document-store.ts";
 import { libraryTargetOf } from "../library/library-tools.ts";
 import type { ExecuteDeps, Job } from "../runs/execute.ts";
@@ -75,7 +74,8 @@ function sendingAccount(db: Database, workspaceId: string) {
   throw new AppError("MAIL_CANNOT_SEND", "runs:model.mail.noAccount");
 }
 
-const MAX_MAIL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+/** All files of one mail: they grow by a third on the way, and Gmail stops at 25 MB. */
+const MAX_ATTACHMENTS_MB = 15;
 
 async function attachmentsOf(
   deps: ExecuteDeps,
@@ -97,8 +97,10 @@ async function attachmentsOf(
     }
     const file = await readDocumentFile(where, target, path);
     totalBytes += file.bytes.byteLength;
-    if (totalBytes > MAX_MAIL_ATTACHMENT_BYTES) {
-      throw documentTooLarge();
+    if (totalBytes > MAX_ATTACHMENTS_MB * 1024 * 1024) {
+      throw new AppError("DOCUMENT_TOO_LARGE", "runs:model.mail.tooHeavy", {
+        params: { limit: MAX_ATTACHMENTS_MB },
+      });
     }
     files.push({
       filename: file.name,
