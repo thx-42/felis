@@ -61,7 +61,7 @@ async function setUp() {
 }
 
 test("a file the agent could not read keeps its text, then is read again on request, like a read one", async () => {
-  const { detail, retry, send, setModel } = await setUp();
+  const { base, detail, retry, send, setModel } = await setUp();
   setModel(
     new MockLanguageModelV4({
       doGenerate: async () => {
@@ -75,6 +75,13 @@ test("a file the agent could not read keeps its text, then is read again on requ
   await idle();
   const stopped = await detail("documents/courses.txt");
   expect(stopped).toMatchObject({ stage: "textOnly", problem: "agentFailed" });
+  const hits = documentListSchema.parse(
+    await (await server.browser.get(`${base}/documents?q=courses`)).json(),
+  );
+  expect(hits.documents[0]).toMatchObject({
+    stage: "textOnly",
+    problem: "agentFailed",
+  });
   setModel(readingModel(reading));
   expect((await retry("documents/courses.txt")).status).toBe(202);
   await idle();

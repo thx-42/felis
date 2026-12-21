@@ -117,7 +117,13 @@ function ReportView({
         ) : null}
       </div>
       <DossierMetrics metrics={report.metrics} />
-      <DossierAnomalies report={report} onSelect={setChosen} />
+      <DossierAnomalies
+        report={report}
+        onSelect={(id) => {
+          setNeedle("");
+          setChosen(id);
+        }}
+      />
     </>
   );
 }

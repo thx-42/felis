@@ -5186,3 +5186,7 @@ La migration 0116 invalide les imports au changement de boîte ou de compte, jam
 ## D-345 · Périmètre des actions documentaires
 
 Les alertes de collecte ne portent que sur la collecte, celles du déposant sur ses propres dépôts. Les outils de notes refusent les mutations en périmètre restreint. Seuls le déposant et les gestionnaires relancent une lecture partagée.
+
+## D-346 · Recherche et navigation
+
+La recherche lit le statut actuel et pagine par 50 jusqu’à obtenir les résultats autorisés. Une anomalie efface le filtre qui pourrait cacher sa cible. Une vue centrée sur un fichier montre aussi ses valeurs partagées.

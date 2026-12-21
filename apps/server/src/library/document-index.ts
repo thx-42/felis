@@ -1,6 +1,8 @@
 import {
   type DocumentHit,
   type DocumentSummary,
+  documentProblemSchema,
+  documentStageSchema,
   documentStatusSchema,
 } from "@felis/shared";
 import type BetterSqlite3 from "better-sqlite3";
@@ -165,6 +167,8 @@ const searchRowSchema = z.object({
   media_type: z.string(),
   kind: z.string().nullable(),
   date: z.string(),
+  stage: documentStageSchema,
+  problem: documentProblemSchema.nullable(),
   status: documentStatusSchema,
   note_count: z.number().int().nonnegative(),
 });
@@ -222,12 +226,6 @@ function hitOf(
   return { where: "name", snippet: row.name_snippet.trim() };
 }
 
-const stageOfStatus = {
-  pending: "queued",
-  read: "done",
-  failed: "failed",
-} as const;
-
 function summaryOf(
   row: SearchRow,
   hit: { where: DocumentHitPlace; snippet: string },
@@ -239,9 +237,8 @@ function summaryOf(
     type: row.kind,
     date: row.date,
     status: row.status,
-    // A found file: its plain state is enough, the list shows the rest.
-    stage: stageOfStatus[row.status],
-    problem: null,
+    stage: row.stage,
+    problem: row.problem,
     position: null,
     noteCount: row.note_count,
     hit,
@@ -262,15 +259,16 @@ const searchQuery = `SELECT document_fts.path AS path,
     document_meta.media_type AS media_type,
     document_meta.kind AS kind,
     document_meta.date AS date,
-    document_meta.status AS status,
+    t.status,t.stage,t.problem,
     document_meta.note_count AS note_count
   FROM document_fts
   JOIN document_meta
     ON document_meta.library_key = document_fts.library_key
    AND document_meta.path = document_fts.path
+  JOIN document_text t ON t.library_key=document_meta.library_key AND t.path=document_meta.path
   WHERE document_fts MATCH ? AND document_fts.library_key = ?
-  ORDER BY score
-  LIMIT ?`;
+  ORDER BY score,document_fts.path
+  LIMIT ? OFFSET ?`;
 
 const priorities: Record<DocumentHitPlace, number> = {
   name: 0,
@@ -313,6 +311,7 @@ export function searchDocuments(
   target: LibraryTarget,
   query: string,
   limit = 50,
+  offset = 0,
 ): DocumentSummary[] {
   ensureDocumentTables(db);
   const terms = queryTerms(query);
@@ -323,10 +322,14 @@ export function searchDocuments(
   const orExpression = matchExpression(terms, "OR");
   const select = sqlite.prepare(searchQuery);
   let expression = andExpression;
-  let raw = select.all(andExpression, scope, limit);
-  if (raw.length === 0 && terms.length > 1) {
+  let raw = select.all(andExpression, scope, limit, offset);
+  if (
+    raw.length === 0 &&
+    terms.length > 1 &&
+    (offset === 0 || !select.get(andExpression, scope, 1, 0))
+  ) {
     expression = orExpression;
-    raw = select.all(orExpression, scope, limit);
+    raw = select.all(orExpression, scope, limit, offset);
   }
   const rows = z.array(searchRowSchema).parse(raw);
   return rankedSummaries(sqlite, scope, rows, expression, orExpression);

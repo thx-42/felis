@@ -102,7 +102,7 @@ export function LinksView({
   const [focus, setFocus] = useState(path ?? "");
   const [search, setSearch] = useState("");
   const [shown, setShown] = useState<Set<Family>>(
-    new Set(families.filter((family) => family !== "value")),
+    new Set(families.filter((family) => !!path || family !== "value")),
   );
   const [view, setView] = useState<MapView>("links");
   const toggle = (family: Family) => {
