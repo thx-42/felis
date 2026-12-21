@@ -137,6 +137,8 @@ test("the map names every point, groups the household and shows what to confirm"
   stub();
   const root = await show(<LinksView workspaceId="ws" />);
   await waitFor(() => !!label(root, "Bulletin de notes"));
+  expect(root.textContent).not.toContain("Foyer · 12 rue des Lilas 77000");
+  await act(async () => buttonByText(root, "Adresses, téléphones…1").click());
   expect(root.textContent).toContain("Foyer · 12 rue des Lilas 77000");
   expect(root.textContent).toContain("Parent ? 85 %");
   await act(async () => buttonByText(root, "Fichiers2").click());

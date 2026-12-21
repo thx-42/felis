@@ -221,3 +221,31 @@ test("the same SIREN links a company even when the name differs", async () => {
     confirmed: false,
   });
 });
+
+test("the same doubtful name in two documents asks once and settles both", async () => {
+  scene = await readerScene();
+  const { server, base, cardsBase, setReply, upload } = scene;
+  const teo = await createCard("person", "Teo Babou");
+  const paths: string[] = [];
+  for (const file of ["contrat-4.txt", "contrat-5.txt"]) {
+    setReply(invoice([party("Theo BADOU", "person")]));
+    const response = await upload(server.browser, file, "Contrat Theo BADOU.");
+    paths.push(documentDetailSchema.parse(await response.json()).path);
+    await idle();
+  }
+  const open = await openQuestions();
+  expect(open).toHaveLength(1);
+  const question = open[0];
+  if (!question) throw new Error("missing question");
+  await send(
+    server.browser,
+    `${cardsBase}/questions/${question.id}/answer`,
+    "POST",
+    { answer: "yes" },
+  );
+  for (const path of paths) {
+    expect((await docDetail(server, base, path)).people).toEqual([
+      { cardId: teo.id, name: "Teo Babou", kind: "person" },
+    ]);
+  }
+});

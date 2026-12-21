@@ -11,7 +11,7 @@ import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
 
-export const matchPayloadSchema = z.object({
+const matchTargetShape = {
   libraryKey: z.string().min(1),
   path: z.string().min(1),
   /** Which file it was: a later file at the same path is another one. */
@@ -20,14 +20,22 @@ export const matchPayloadSchema = z.object({
     addedBy: z.string().nullable(),
   }),
   party: documentPartySchema,
+};
+const matchTargetSchema = z.object(matchTargetShape);
+export type MatchTarget = z.infer<typeof matchTargetSchema>;
+
+export const matchPayloadSchema = z.object({
+  ...matchTargetShape,
   confidence: z.number().int().min(0).max(100).optional(),
+  /** Other documents naming the same person: one question settles them all. */
+  others: z.array(matchTargetSchema).optional(),
 });
 export type MatchPayload = z.infer<typeof matchPayloadSchema>;
 
 /** The document a match question is about, unless it has been deleted. */
 export async function readMatchDocument(
   actor: CardActor,
-  payload: MatchPayload | null,
+  payload: MatchTarget | null,
 ): Promise<StoredDocument | null> {
   if (payload === null || actor.dataDir === undefined) return null;
   const target = targetOfLibraryKey(payload.libraryKey);
@@ -110,7 +118,7 @@ export function applyMatchAnswer(
 /** Writes the linked card into the document header after the transaction. */
 export async function linkMatchDocument(
   actor: CardActor,
-  payload: MatchPayload | null,
+  payload: MatchTarget | null,
   cardId: string | null,
 ): Promise<void> {
   if (payload === null || cardId === null || actor.dataDir === undefined) {

@@ -26,42 +26,15 @@ import {
   applyMatchAnswer,
   linkMatchDocument,
   type MatchPayload,
+  type MatchTarget,
   matchPayloadSchema,
   readMatchDocument,
 } from "./match-answer.ts";
 import { explainMatch } from "./match-explanation.ts";
+import { openMatchQuestion, settleOther } from "./match-merge.ts";
 import type { MatchReason } from "./name-match.ts";
 
 export { askFact, recipientsFor } from "./fact-question.ts";
-
-function openMatchQuestion(
-  db: Database,
-  workspaceId: string,
-  cardId: string,
-  payload: MatchPayload,
-): QuestionRow | undefined {
-  const rows = db
-    .select()
-    .from(personQuestion)
-    .where(
-      and(
-        eq(personQuestion.workspaceId, workspaceId),
-        eq(personQuestion.cardId, cardId),
-        eq(personQuestion.kind, "match"),
-        isNull(personQuestion.answer),
-      ),
-    )
-    .all();
-  return rows.find((row) => {
-    const parsed = matchPayloadSchema.safeParse(row.payload);
-    return (
-      parsed.success &&
-      parsed.data.libraryKey === payload.libraryKey &&
-      parsed.data.path === payload.path &&
-      parsed.data.party.name === payload.party.name
-    );
-  });
-}
 
 /** A doubtful name match writes no link: it asks the person and admins. */
 export function askMatch(
@@ -270,6 +243,9 @@ export async function answerQuestion(
     document,
   });
   await linkMatchDocument(actor, payload, settled.link);
+  for (const other of payload?.others ?? []) {
+    await settleOther(actor, settled, answer, other, now);
+  }
   return toQuestion({
     ...settled.row,
     answer,
