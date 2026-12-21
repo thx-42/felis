@@ -125,3 +125,21 @@ test("a social security number settles identity and tells the sex", () => {
   expect(decide(woman, 85, "person")).toBe("link");
   expect(woman?.candidate.names[0]).toBe("Mme PERRIN Anne");
 });
+
+test("a kanji name with or without a space links even in a small library", () => {
+  const cards: Resolvable[] = [
+    {
+      kind: "person",
+      names: ["田中 太郎"],
+      facts: [f("住所", "東京都渋谷区1-2-3")],
+    },
+    { kind: "person", names: ["Marc PERRIN"], facts: [] },
+  ];
+  const best = bestCandidate(
+    "田中太郎",
+    { kind: "person", data: [] },
+    cards,
+    85,
+  );
+  expect(decide(best, 85, "person")).toBe("link");
+});

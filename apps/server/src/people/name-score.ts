@@ -143,9 +143,15 @@ function personClues(
     }
     const seen = Math.max(stats.word(word), stats.word(other));
     const unrelated = chance(seen, stats.size, 1 / 500);
+    // A kanji name holds family and given name in one word: it counts twice.
+    const parts =
+      /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(word)
+        ? 2
+        : 1;
     const bits = Math.min(
       10,
-      Math.log2(written[pair.tier] / (unrelated * looseness[pair.tier])),
+      parts *
+        Math.log2(written[pair.tier] / (unrelated * looseness[pair.tier])),
     );
     clues.push(clue(field, level, Math.max(0.5, bits)));
   }
