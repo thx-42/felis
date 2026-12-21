@@ -5092,3 +5092,12 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   tous deux, à l’identique, le nom de famille compte au niveau de la personne (et non du foyer,
   plafonné à 4 bits). Sans cela, « Marie MARTIN » face à « Mme MARTIN Marie » devenait une nouvelle
   fiche dès ~1000 fiches dont 30 « Marie » (doublon). Test : identity-crowd.test.ts.
+- **Quatrième revue Opus (questions absurdes, ~140 paires exécutées)** : corrigés — une question en
+  cours n’efface plus les vrais noms de la fiche (sinon « Pierre DELMAS » se rattachait à la question
+  « P. DELMAS ? » alors qu’il n’est pas Paul) ; le « non » est mémorisé aussi pour les autres lectures
+  rattachées à la question et sans suffixe d’honorifique (様, さん…) ; un « +alias » d’e-mail est
+  ignoré ; « Société », « Compagnie », « Établissements » ne comptent pas dans un nom d’entreprise ;
+  variantes de prénoms (Mohamed/Muhammad, Youssef/Yusuf, Aleksandr/Alexandre, Luca/Luka…) comme une
+  même écriture. Aucune dépendance fiable de variantes de prénoms trouvée : petit tableau maintenu à
+  la main (`spellings` dans name-pairs.ts), à compléter avec les cas réels. Non traités : ville en
+  suffixe d’un nom d’entreprise, « Louis/Luis », portable différent (−1 bit seulement).

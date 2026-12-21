@@ -21,6 +21,7 @@ export const world: Resolvable[] = [
       f("Sexe", "homme"),
       f("Date de naissance", "1971-02-14"),
       f("Lieu de naissance", "Melun"),
+      f("E-mail", "paul@exemple.fr"),
       f("Adresse", acacias),
       f("Téléphone", "06 11 22 33 44"),
     ],

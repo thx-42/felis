@@ -4,15 +4,18 @@ import { personQuestion } from "../db/schema.ts";
 import { fold } from "../documents/fold.ts";
 import type { CardActor } from "./card-log.ts";
 import { cardInWorkspace, type QuestionRow } from "./card-rows.ts";
+import { rememberRejection } from "./fact-review.ts";
 import {
   applyMatchAnswer,
   linkMatchDocument,
   type MatchPayload,
   type MatchTarget,
   matchPayloadSchema,
+  matchRejection,
   readMatchDocument,
 } from "./match-answer.ts";
 import { matchScore } from "./name-match.ts";
+import { withoutHonorific } from "./name-parse.ts";
 
 /**
  * Two readings that can be one person: « M. DELMAS PIERRE », « P. Delmas » and
@@ -95,6 +98,11 @@ export async function settleOther(
 ): Promise<void> {
   if (answer === "no") {
     await linkMatchDocument(actor, other, settled.link);
+    if (settled.row.cardId)
+      rememberRejection(actor.db, settled.row.cardId, {
+        key: matchRejection,
+        value: withoutHonorific(other.party.name),
+      });
     return;
   }
   const document = await readMatchDocument(actor, other);

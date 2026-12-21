@@ -33,6 +33,9 @@ const linkWords = new Set([
   "l",
   "au",
   "aux",
+  "societe",
+  "compagnie",
+  "etablissements",
 ]);
 
 // « Ets Dupont » is « Établissements Dupont ».

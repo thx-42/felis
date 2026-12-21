@@ -79,7 +79,7 @@ function clueKind(key: string, value: string): [ClueKind, string] | null {
   const trimmed = value.trim();
   // Only a real address counts: "inconnu" in an e-mail field is no clue.
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-    return ["email", trimmed.toLowerCase()];
+    return ["email", trimmed.toLowerCase().replace(/\+[^@]*@/u, "@")];
   }
   if (/tel|phone|portable|mobile|gsm/.test(name)) {
     const digits = trimmed

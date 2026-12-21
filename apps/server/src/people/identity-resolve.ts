@@ -32,7 +32,7 @@ function rank<T extends Resolvable>(
     if (!candidate.pending?.length) return { candidate, ...base };
     const asked = matchScore(
       input,
-      { ...candidate, names: candidate.pending },
+      { ...candidate, names: [...candidate.names, ...candidate.pending] },
       stats,
     );
     return asked.logit > base.logit

@@ -11,6 +11,7 @@ import { fullerCardName } from "./card-fuller-name.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
 import { rememberRejection } from "./fact-review.ts";
+import { withoutHonorific } from "./name-parse.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
 
 /** Key of the rejection memory for « this name is not this card ». */
@@ -120,7 +121,7 @@ export function applyMatchAnswer(
     if (cardRow)
       rememberRejection(actor.db, cardRow.id, {
         key: matchRejection,
-        value: payload.party.name,
+        value: withoutHonorific(payload.party.name),
       });
     return applyMatchNo(actor, payload, document, now);
   }

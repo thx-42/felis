@@ -30,8 +30,27 @@ function skeleton(word: string) {
     .replaceAll("y", "i");
 }
 
+// First names written several ways across alphabets and languages: one person.
+const spellings = [
+  ["mohamed", "mohammed", "muhammad", "mohammad", "mohamad", "muhammed"],
+  ["youssef", "yusuf", "youssouf", "yousef", "yussef"],
+  ["aleksandr", "alexandre", "alexander", "alexandr", "oleksandr"],
+  ["luca", "luka"],
+  ["ahmed", "ahmad", "ahmet"],
+  ["omar", "umar", "oumar"],
+  ["ali", "aly"],
+  ["fatima", "fatma", "fatema"],
+  ["ibrahim", "brahim"],
+  ["mustafa", "moustapha", "mostafa", "mustapha"],
+];
+const spellingOf = new Map(
+  spellings.flatMap((group) => group.map((word) => [word, group[0]] as const)),
+);
+
 function tierOf(a: string, b: string, initials: boolean): Tier | undefined {
   if (a === b) return "exact";
+  const group = spellingOf.get(a);
+  if (group && group === spellingOf.get(b)) return "variant";
   if (a.length >= 3 && skeleton(a) === skeleton(b)) return "variant";
   if (initials) {
     const initial =

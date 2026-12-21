@@ -35,6 +35,13 @@ const cases: Case[] = [
     card: "M. DELMAS Paul",
   },
   {
+    title: "e-mail with a plus alias",
+    name: "P. DELMAS",
+    data: [f("E-mail", "paul+banque@exemple.fr")],
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
     title: "own phone",
     name: "M. P. DELMAS",
     data: [f("Téléphone", "0611223344")],
@@ -47,6 +54,12 @@ const cases: Case[] = [
     data: [f("Adresse", foch)],
     expect: "link",
     card: "M. KARIMI Samir",
+  },
+  {
+    title: "another transliteration of the same first name",
+    name: "Muhammad BENALI",
+    expect: "link",
+    card: "Mohamed BENALI",
   },
   {
     title: "arabic spelling variant",
@@ -198,6 +211,13 @@ const cases: Case[] = [
     kind: "company",
     data: [f("Ville", "Brest")],
     expect: "ask",
+  },
+  {
+    title: "company with a generic word added",
+    name: "Société Maison Indigo",
+    kind: "company",
+    expect: "link",
+    card: "Maison Indigo SARL",
   },
   {
     title: "company abbreviation",
