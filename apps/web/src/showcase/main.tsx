@@ -11,6 +11,7 @@ import { createRoot } from "react-dom/client";
 import { queryClient } from "../lib/query-client.ts";
 import { router as appRouter } from "../router.tsx";
 import { applyThemeChoice, readThemeChoice } from "../theme/theme.ts";
+import { announceBlocked, ShowcaseNotice } from "./notice.tsx";
 
 applyThemeChoice(
   readThemeChoice(localStorage),
@@ -22,8 +23,18 @@ const router = createRouter({
   routeTree: appRouter.routeTree,
   history: createMemoryHistory({ initialEntries: [start] }),
 });
+// Settings change real things: the demo shows a notice and stays where it was.
+router.history.block({
+  enableBeforeUnload: false,
+  blockerFn: ({ nextLocation }) => {
+    if (!/\/settings(\/|$)/.test(nextLocation.pathname)) return false;
+    announceBlocked();
+    return true;
+  },
+});
 createRoot(document.getElementById("root") as HTMLElement).render(
   <QueryClientProvider client={queryClient}>
     <RouterProvider router={router} />
+    <ShowcaseNotice />
   </QueryClientProvider>,
 );

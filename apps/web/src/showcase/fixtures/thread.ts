@@ -1,5 +1,5 @@
 import type { Message, ThreadState, ToolCall } from "@felis/shared";
-import { on } from "../fake-api.ts";
+import { emitEvent, on } from "../fake-api.ts";
 
 const noMentions = {
   members: [],
@@ -128,9 +128,54 @@ const state: ThreadState = {
   cursor: 1,
 };
 
-on(/^\/api\/threads\/[^/]+\/messages$/, (_url, init) =>
-  init?.method === "POST" ? messages.at(-1) : state,
-);
+const replies = [
+  "C'est noté, Camille. Je m'en occupe et je te dis dès que c'est fait.",
+  "Bien reçu. Je regarde ça tout de suite.",
+];
+let sent = 0;
+
+const addMessage = (
+  author: string,
+  bodyMd: string,
+  extra: Partial<Message> = {},
+): Message => {
+  const msg = {
+    ...message(
+      `msg-live-${messages.length + 1}`,
+      author,
+      "07:51",
+      bodyMd,
+      extra,
+    ),
+    createdAt: new Date().toISOString(),
+  };
+  messages.push(msg);
+  state.cursor += 1;
+  emitEvent({
+    seq: state.cursor,
+    type: "message.created",
+    payload: { messageId: msg.id, threadId: "t-general" },
+  });
+  return msg;
+};
+
+const sentBody = (init?: RequestInit): string => {
+  try {
+    const parsed: unknown = JSON.parse(String(init?.body ?? "{}"));
+    const body = (parsed as { bodyMd?: unknown }).bodyMd;
+    return typeof body === "string" ? body : "";
+  } catch {
+    return "";
+  }
+};
+
+on(/^\/api\/threads\/[^/]+\/messages$/, (_url, init) => {
+  if (init?.method !== "POST") return state;
+  const mine = addMessage("camille", sentBody(init));
+  const reply = replies[sent++ % replies.length] ?? "";
+  setTimeout(() => addMessage("minou", reply), 1800);
+  return mine;
+});
 on(/^\/api\/threads\/[^/]+\/(read|skip-question|handover)$/, () => ({
   ok: true,
 }));

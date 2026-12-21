@@ -7,3 +7,4 @@ import "./tasks.ts";
 import "./library.ts";
 import "./agenda.ts";
 import "./workflows.ts";
+import "./files.ts";
