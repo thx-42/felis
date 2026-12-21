@@ -12,16 +12,26 @@ import {
   matchPayloadSchema,
   readMatchDocument,
 } from "./match-answer.ts";
-import { parseName } from "./name-parse.ts";
+import { matchScore } from "./name-match.ts";
 
-/** « M. DELMAS PIERRE » and « DELMAS Pierre » are one person to ask about. */
-function samePerson(left: string, right: string): boolean {
-  const key = (name: string) =>
-    parseName(name)
-      .people.flatMap((one) => one.words)
-      .sort()
-      .join(" ") || fold(name);
-  return key(left) === key(right);
+/**
+ * Two readings that can be one person: « M. DELMAS PIERRE », « P. Delmas » and
+ * « Mr Pierre Delmaz » are one question about « M. DELMAS »; « Paul Delmas »
+ * is not (another first name), nor a woman (another sex).
+ */
+export function samePerson(left: string, right: string): boolean {
+  if (fold(left) === fold(right)) return true;
+  const result = matchScore(
+    { name: left, kind: "person", data: [] },
+    { names: [right], facts: [] },
+  );
+  return (
+    result.clash === "none" &&
+    result.shared.includes("family") &&
+    !result.different.some((field) =>
+      ["sex", "sexGuess", "given", "family"].includes(field),
+    )
+  );
 }
 
 export function openMatchQuestion(
