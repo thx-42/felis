@@ -46,6 +46,7 @@ const spellings = [
   ["ibrahim", "brahim"],
   ["mustafa", "moustapha", "mostafa", "mustapha"],
   ["bernard", "bernie"],
+  ["theo", "theophile", "theodore"],
   ["robert", "bob", "bobby"],
   ["william", "bill", "will", "guillaume"],
   ["elisabeth", "elizabeth", "liz", "lisa", "betty"],

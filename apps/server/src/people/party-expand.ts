@@ -1,5 +1,6 @@
 import type { DocumentParty } from "@felis/shared";
 import { parseName, sexOfName } from "./name-parse.ts";
+import { isRoleOnly } from "./name-role.ts";
 
 const marriedForm =
   /^(.+?)[,\s]+(?:épouse|epouse|ép\.|mariée|verheiratete|married to)\s+(.+?)(?:[,\s]+(?:née|nee|geb\.|born)\s+.+)?$/iu;
@@ -35,6 +36,7 @@ export function expandParties(
 ): DocumentParty[] {
   return parties.map(byMarriedName).flatMap((party) => {
     if (party.kind !== "person") return [party];
+    if (isRoleOnly(party.name)) return [];
     const parsed = parseName(party.name);
     if (!parsed.couple) return [party];
     return parsed.people.map((one) => ({ ...party, name: one.label }));

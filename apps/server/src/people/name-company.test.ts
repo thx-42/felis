@@ -16,3 +16,9 @@ test("a whole company name proves more as the space grows", () => {
   expect(bits(10)).toBe(9);
   expect(bits(200)).toBeGreaterThan(10);
 });
+
+test("a company name split by a space is the same name", () => {
+  expect(
+    companyClues("Garage Belle Vue", "Garage Bellevue SARL").clues[0]?.bits,
+  ).toBeGreaterThanOrEqual(9);
+});

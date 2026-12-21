@@ -5118,3 +5118,8 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Titre professionnel contre civilité** : « Dr Karim Rossi » face à « M. Karim ROSSI » (un patient,
   lot 4 fictif) retire 6 bits : même nom, même adresse posent une question au lieu de fusionner le
   médecin et son patient. Sans autre indice que le nom, c’est une nouvelle fiche.
+- **Lot 8 fictif** : « Monsieur le Directeur » n’est pas une personne (liste de rôles : directeur,
+  responsable, client, titulaire…) et ne crée plus de fiche ; Théo/Théophile/Théodore sont un même
+  prénom ; « Garage Belle Vue » et « Garage Bellevue » sont le même nom d’entreprise (mêmes lettres
+  une fois les espaces retirés). Non traités : sigle contre nom complet (« S.G.E. » / « Société
+  Générale d’Entretien »), qui reste une question de fait.

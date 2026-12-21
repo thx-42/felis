@@ -85,7 +85,12 @@ export function companyClues(
     generic: false,
   };
   if (!left.length || !right.length) return none;
-  if (normalizedPartyName(input) === normalizedPartyName(candidate))
+  // « Belle Vue » and « Bellevue »: the same letters once the spaces are gone.
+  const joined = (words: string[]) => [...words.join("")].sort().join("");
+  if (
+    normalizedPartyName(input) === normalizedPartyName(candidate) ||
+    joined(left) === joined(right)
+  )
     return {
       ...none,
       clues: [clue("name", "person", full)],
