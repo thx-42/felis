@@ -88,14 +88,6 @@ function loggerOf(job: Job): ReadingLogger {
   return runtimeFor(job)?.logger ?? silentLogger;
 }
 
-async function extractJob(file: DocumentFile): Promise<Extracted | null> {
-  return extractText({
-    bytes: file.bytes,
-    mediaType: file.mediaType,
-    name: file.name,
-  });
-}
-
 /** Classifies the file; false when it should be asked again later. */
 async function readAgentNote(
   job: Job,
@@ -216,7 +208,7 @@ async function extractOrFail(
   const logger = loggerOf(job);
   let extracted: Extracted | null;
   try {
-    extracted = await extractJob(file);
+    extracted = await extractText(file);
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
     await markDocumentFailed(job.deps, job.target, job.path);
