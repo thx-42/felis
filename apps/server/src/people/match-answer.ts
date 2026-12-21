@@ -1,7 +1,5 @@
 import { documentPartySchema } from "@felis/shared";
-import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { card } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import {
   type StoredDocument,
@@ -11,7 +9,7 @@ import { addCardToDocument } from "../library/document-store.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
-import { normalizedPartyName } from "./name-match.ts";
+import { bestCandidate, partyCandidates } from "./party-candidates.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
 
 export const matchPayloadSchema = z.object({
@@ -64,33 +62,23 @@ function applyMatchYes(
   });
 }
 
-function existingPartyCard(
-  actor: CardActor,
-  party: MatchPayload["party"],
-): CardRow | undefined {
-  const kind = party.kind;
-  const name = normalizedPartyName(party.name.trim(), kind);
-  return actor.db
-    .select()
-    .from(card)
-    .where(eq(card.workspaceId, actor.workspaceId))
-    .all()
-    .find(
-      (row) =>
-        (row.kind === "company") === (kind === "company") &&
-        normalizedPartyName(row.name, kind) === name,
-    );
-}
-
 function applyMatchNo(
   actor: CardActor,
+  refusedId: string | null,
   payload: MatchPayload,
   document: StoredDocument,
   now: Date,
 ): string {
-  const known = existingPartyCard(actor, payload.party);
+  // Not that card, but maybe another one, matched as when a file is read: a
+  // second "no" about the same name must not create a second card.
+  const others = partyCandidates(
+    actor.db,
+    actor.workspaceId,
+    document.addedBy,
+  ).filter((one) => one.row.id !== refusedId);
+  const best = bestCandidate(payload.party.name.trim(), payload.party, others);
   const cardId =
-    known?.id ??
+    (best && best.score >= 90 ? best.candidate.row.id : undefined) ??
     createPartyCard(actor.db, actor, payload.party, {
       name: payload.party.name.trim(),
       owner: document.addedBy,
@@ -124,7 +112,8 @@ export function applyMatchAnswer(
   if (row.kind !== "match" || payload === null || document === null) {
     return null;
   }
-  if (answer === "no") return applyMatchNo(actor, payload, document, now);
+  if (answer === "no")
+    return applyMatchNo(actor, row.cardId, payload, document, now);
   if (!cardRow) return null;
   applyMatchYes(actor, cardRow, payload, document, now);
   return cardRow.id;

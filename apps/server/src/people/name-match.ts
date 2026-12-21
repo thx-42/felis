@@ -281,9 +281,9 @@ export function matchScore(
   // letter apart. Only the same name, or a strong clue, reaches 90 (D-302).
   if (best.score < 100) score = Math.min(score, 89);
   if (siren) score = Math.max(score, 95);
-  // A shared e-mail with barely any name match may be a shared inbox.
-  else if (email && best.score <= 50) score = Math.max(score, 89);
-  else if (email) score = Math.max(score, 95);
+  // A couple or an office may share an inbox: the names must agree too, up to
+  // an initial or a spelling variant.
+  else if (email) score = Math.max(score, best.score >= 85 ? 95 : 89);
   if (phone) score = Math.max(score, 75);
   if (address) score = Math.max(score, 60);
   return { score: Math.min(100, score), reasons };

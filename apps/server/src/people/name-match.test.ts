@@ -136,6 +136,31 @@ const cases: {
     max: 89,
   },
   {
+    title: "a couple sharing an e-mail",
+    input: {
+      name: "Marie Dupont",
+      data: [{ key: "email", value: "famille@example.fr" }],
+    },
+    candidate: {
+      names: ["Marc Dupont"],
+      facts: [{ key: "email", value: "famille@example.fr" }],
+    },
+    min: 89,
+    max: 89,
+  },
+  {
+    title: "an initial and the same e-mail",
+    input: {
+      name: "J. Dupont",
+      data: [{ key: "email", value: "jean@example.fr" }],
+    },
+    candidate: {
+      names: ["Jean Dupont"],
+      facts: [{ key: "email", value: "jean@example.fr" }],
+    },
+    min: 95,
+  },
+  {
     title: "a French and international phone number",
     input: {
       name: "Paul Roux",

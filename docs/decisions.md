@@ -4614,6 +4614,12 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   les données lues sur la nouvelle fiche. Reste à faire : prévenir aussi par message pour un
   document important (identité, impôts, banque, santé) ; aujourd'hui la question n'apparaît que
   dans Aujourd'hui.
+- **Affiné le 2026-12-22** : les formes juridiques ne sont ignorées que pour une entreprise ; deux
+  SIREN valides différents ne sont jamais la même entreprise. Un e-mail partagé ne relie seul que
+  si les noms concordent déjà (à une initiale ou une variante d'écriture près) : un couple peut
+  partager une adresse. Une entreprise pose la question seulement en cas d'égalité ou de noms
+  presque identiques, pas pour quelques mots communs. « Non » ne relie jamais la fiche refusée ni
+  une fiche que la personne ne peut pas lire.
 
 ## D-303 — Suites d'un document : envoyer des e-mails (2026-12-21, tranche 32, PR 8)
 
