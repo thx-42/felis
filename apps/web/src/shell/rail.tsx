@@ -95,7 +95,7 @@ export function Rail({
   return (
     <nav
       aria-label={t("rail.workspaces")}
-      className="flex h-full w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-(--sidebar) py-3"
+      className="flex h-full min-h-0 w-16 flex-none flex-col items-center gap-2.5 border-r border-line bg-(--sidebar) py-3"
     >
       <MessagesLink current={inMessages} needs={ownNeeds} />
       <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
@@ -103,20 +103,24 @@ export function Rail({
       {unreadAgents.length === 0 ? null : (
         <span aria-hidden="true" className="my-0.5 h-px w-7 bg-line" />
       )}
-      <RailWorkspaces
-        workspaces={workspaces}
-        activeWorkspaceId={activeWorkspaceId}
-        unreadByWorkspace={unreadByWorkspace}
-        needsByWorkspace={needsByWorkspace}
-        opener={opener}
-      />
-      <AddWorkspace
-        className={cn(
-          tileClass,
-          "border border-dashed border-line-2 text-ink-3 hover:bg-hover hover:text-ink",
-        )}
-      />
-      <span className="flex-1" />
+      <div
+        data-rail-scroll
+        className="flex min-h-0 w-full flex-1 flex-col items-center gap-2.5 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <RailWorkspaces
+          workspaces={workspaces}
+          activeWorkspaceId={activeWorkspaceId}
+          unreadByWorkspace={unreadByWorkspace}
+          needsByWorkspace={needsByWorkspace}
+          opener={opener}
+        />
+        <AddWorkspace
+          className={cn(
+            tileClass,
+            "border border-dashed border-line-2 text-ink-3 hover:bg-hover hover:text-ink",
+          )}
+        />
+      </div>
       {update}
       <Link
         to="/settings"

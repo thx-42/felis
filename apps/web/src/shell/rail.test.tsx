@@ -43,4 +43,10 @@ test("shows the workspaces and marks only the active one", async () => {
     html.indexOf('aria-label="Boulot"'),
   );
   expect(html).toMatch(/aria-label="Boulot"[^>]*aria-current="page"/);
+  // Tiles scroll inside the rail, with no visible scrollbar.
+  const scroll = html.indexOf("data-rail-scroll");
+  const scrollTag = html.slice(scroll, html.indexOf(">", scroll));
+  expect(scrollTag).toContain("overflow-y-auto");
+  expect(scrollTag).toContain("[scrollbar-width:none]");
+  expect(scroll).toBeLessThan(html.indexOf('href="/w/maison"'));
 });
