@@ -3,7 +3,7 @@ import { type Clue, clue } from "./identity-clue.ts";
 import { combine } from "./identity-model.ts";
 import { type Field, type Stats, statsOf } from "./identity-stats.ts";
 import { normalizedPartyName } from "./name-company.ts";
-import { type Sex, sexOfName } from "./name-parse.ts";
+import { generationOf, type Sex, sexOfName } from "./name-parse.ts";
 import {
   type Clash,
   compareNames,
@@ -90,6 +90,20 @@ function ageClues(
     (addressedAsAdult([input]) && isMinor(theirs)) ||
     (addressedAsAdult(names) && isMinor(mine));
   return clash ? [clue("age", "person", -9, "disagree")] : [];
+}
+
+/** « Jean DURAND (fils) » is not « Jean DURAND »: the same name can be a father and a son. */
+function generationClues(
+  input: string,
+  names: readonly string[],
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const mine = generationOf(input);
+  const clash = names.every((name) => generationOf(name) !== mine);
+  return clash && (mine || names.some((name) => generationOf(name)))
+    ? [clue("age", "person", -6, "disagree")]
+    : [];
 }
 
 /** A first name that does not fit the other side's sex is a soft warning. */
@@ -188,6 +202,7 @@ export function matchScore(
     ...compareFields(mine, theirs, stats),
     ...sexGuessClues(input, candidate, person),
     ...ageClues(input.name, candidate.names, mine, theirs, person),
+    ...generationClues(input.name, candidate.names, person),
     ...extra,
   ];
   const identity = combine(clues, stats.size);

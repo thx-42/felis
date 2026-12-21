@@ -136,6 +136,12 @@ const cases: Case[] = [
     expect: "ask",
   },
   {
+    title: "a son written with the father's name",
+    name: "M. Paul DELMAS (fils)",
+    data: [f("Adresse", acacias)],
+    expect: "ask",
+  },
+  {
     title: "wrong sex in another language",
     name: "Frau Paul Delmas",
     expect: "new",

@@ -5061,3 +5061,8 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   nom d’usage (« Julie VIDAL »), le nom de naissance est gardé comme fait « Nom de naissance ».
   Ainsi les courriers « Julie VIDAL » rejoignent la fiche sans question. Un document qui ne
   donne que « Julie MARCHAND » reste une question (rien ne prouve le lien).
+- **Père et fils au même nom** : une mention « (fils) », « père », « Jr », « Sr » après au moins
+  deux mots est lue comme une génération (`generationOf`), retirée des mots du nom mais gardée dans
+  le nom de la fiche. Si un seul des deux côtés en porte une, c’est un indice « age » à −6 bits :
+  même nom et même adresse posent alors une question au lieu de fusionner en silence.
+  La consigne de lecture demande de garder cette mention dans le nom.

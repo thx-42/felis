@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { parseName, sexOfName, withoutHonorific } from "./name-parse.ts";
+import {
+  generationOf,
+  parseName,
+  sexOfName,
+  withoutHonorific,
+} from "./name-parse.ts";
 
 test("a civility becomes a sex and disappears from the words", () => {
   expect(parseName("M. DURAND Paul").people).toMatchObject([
@@ -82,5 +87,15 @@ test("name prefixes stick to the family name and hyphenated first names stay who
   expect(parseName("Jean-Pierre Dupont").people[0]?.words).toEqual([
     "jean pierre",
     "dupont",
+  ]);
+});
+
+test("a generation marker is read and kept out of the words", () => {
+  expect(generationOf("M. Jean DURAND (fils)")).toBe("son");
+  expect(generationOf("Jean Durand père")).toBe("father");
+  expect(generationOf("Pierre Fils")).toBeUndefined();
+  expect(parseName("M. Jean DURAND (fils)").people[0]?.words).toEqual([
+    "jean",
+    "durand",
   ]);
 });

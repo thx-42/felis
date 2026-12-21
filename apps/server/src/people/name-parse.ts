@@ -148,6 +148,7 @@ function glue(words: readonly string[]): string[] {
 
 function person(raw: string, whole = false): ParsedPerson {
   let text = raw.normalize("NFKC").trim();
+  if (generationOf(text)) text = text.replace(generationMarker, "");
   let sex: Sex | undefined;
   for (const [pattern, value] of suffixes) {
     if (pattern.test(text)) {
@@ -263,6 +264,18 @@ export function parseName(raw: string): ParsedName {
 }
 
 /** The sex a name states by its civility, if any. */
+const generationMarker =
+  /\s\(?(fils|junior|jr|jun|père|pere|senior|sr|sen)\.?\)?\s*$/iu;
+const sons = new Set(["fils", "junior", "jr", "jun"]);
+
+/** « Jean DURAND (fils) » and « Jean DURAND père » are two people sharing a name. */
+export function generationOf(raw: string): "son" | "father" | undefined {
+  const found = generationMarker.exec(raw.trim());
+  const word = found?.[1];
+  if (!word || raw.trim().split(/\s+/u).length < 3) return undefined;
+  return sons.has(fold(word)) ? "son" : "father";
+}
+
 export function sexOfName(raw: string): Sex | undefined {
   const parsed = parseName(raw);
   return parsed.couple ? undefined : parsed.people[0]?.sex;
