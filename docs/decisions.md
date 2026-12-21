@@ -5083,3 +5083,5 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Même nom dans une autre ville** : une ville différente compte comme un déménagement : sans
   identifiant commun, le nom identique ne suffit plus pour lier, il pose une question (personnes
   comme entreprises).
+- **Abréviations d’entreprise** : « Ets », « Ste » et « Cie » sont lues comme « Établissements »,
+  « Société » et « Compagnie » dans la comparaison des noms.

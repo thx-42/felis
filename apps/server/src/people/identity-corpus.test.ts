@@ -200,6 +200,14 @@ const cases: Case[] = [
     expect: "ask",
   },
   {
+    title: "company abbreviation",
+    name: "Ets Indigo",
+    kind: "company",
+    data: [f("SIREN", "732 829 320")],
+    expect: "link",
+    card: "Maison Indigo SARL",
+  },
+  {
     title: "another company",
     name: "Maison Lumière",
     kind: "company",

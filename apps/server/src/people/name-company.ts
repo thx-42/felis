@@ -35,6 +35,13 @@ const linkWords = new Set([
   "aux",
 ]);
 
+// « Ets Dupont » is « Établissements Dupont ».
+const abbreviations: Record<string, string> = {
+  ets: "etablissements",
+  ste: "societe",
+  cie: "compagnie",
+};
+
 export function companyWords(value: string): string[] {
   const words = value
     .normalize("NFD")
@@ -43,7 +50,8 @@ export function companyWords(value: string): string[] {
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(/\s+/)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map((word) => abbreviations[word] ?? word);
   const kept = words.filter(
     (word) => !legalForms.has(word) && !linkWords.has(word),
   );
