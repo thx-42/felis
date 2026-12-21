@@ -94,7 +94,11 @@ function ageClues(
   const clash =
     (addressedAsAdult([input]) && isMinor(theirs)) ||
     (addressedAsAdult(names) && isMinor(mine));
-  return clash ? [clue("age", "person", -9, "disagree")] : [];
+  if (clash) return [clue("age", "person", -9, "disagree")];
+  // A child's birth date facing a card with none: that card may well be a parent.
+  return isMinor(mine) && !theirs.has("birthDate")
+    ? [clue("age", "person", -5, "disagree")]
+    : [];
 }
 
 /** « Jean DURAND (fils) » is not « Jean DURAND »: the same name can be a father and a son. */

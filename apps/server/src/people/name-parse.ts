@@ -122,7 +122,7 @@ function stripTitles(tokens: string[], whole: boolean) {
 }
 
 // « BEN ALI » and « BENALI », « EL AMRANI » and « ELAMRANI »: one family name.
-const prefixes = new Set([
+export const prefixes = new Set([
   "ben",
   "bin",
   "ibn",

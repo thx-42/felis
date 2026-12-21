@@ -5128,3 +5128,13 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Couple en arabe** : « السيد والسيدة العلوي » (« و » collé à la civilité qui suit) est lu comme deux
   personnes, comme « M. et Mme ». Le « و » n’est séparateur que devant « الس… » pour ne pas couper
   un mot arabe ordinaire.
+- **Points ouverts réglés (fin de nuit)** : (1) « Ben/Al/El » en prénom : un préfixe collé
+  (« benmartin ») est redécoupé quand l’autre côté écrit « ben » et « martin » à part (name-glue.ts) ;
+  (2) un enfant (date de naissance de mineur) face à une fiche sans date de naissance retire 5 bits :
+  la fiche peut être un parent, même sans civilité ; (3) translittération entre écritures : un mot
+  arabe, cyrillique, grec ou chinois est romanisé par `any-ascii` (déjà dans package.json, licence ISC)
+  et comparé à l’égalité ou aux consonnes (« محمد » = « Mohamed », « Александр » = « Aleksandr »),
+  jamais plus fort que le niveau « phonétique » ; le japonais et les noms de famille arabes restent
+  hors de portée (lecture chinoise des kanji, voyelles absentes). (4) Instabilité de la lecture IA :
+  non corrigée, une température à 0 n’étant pas acceptée par tous les fournisseurs ; les règles ci-dessus
+  rendent le résultat prudent (question plutôt que fusion silencieuse) quand la lecture varie.

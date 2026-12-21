@@ -1,6 +1,7 @@
 import { type Clue, clue } from "./identity-clue.ts";
 import { chance, type Stats } from "./identity-stats.ts";
 import { companyClues, legalForms } from "./name-company.ts";
+import { splitGlued } from "./name-glue.ts";
 import {
   bestPairs,
   initialBits,
@@ -121,6 +122,12 @@ function alignCompounds(left: string[], right: string[]): [string[], string[]] {
   return [join(left, right), join(right, left)];
 }
 
+/** Compounds and glued prefixes aligned on both sides before pairing the words. */
+function alignWords(left: string[], right: string[]): [string[], string[]] {
+  const [a, b] = alignCompounds(left, right);
+  return [splitGlued(a, b), splitGlued(b, a)];
+}
+
 /** A full first name AND family name written alike is rarer than either alone. */
 function promoteWholeName(clues: Clue[]) {
   const agrees = (field: string) =>
@@ -137,10 +144,7 @@ function personClues(
 ): NameEvidence {
   const a = parseName(input).people[0];
   const b = parseName(candidate).people[0];
-  const [left, right] = alignCompounds(
-    personWords(input),
-    personWords(candidate),
-  );
+  const [left, right] = alignWords(personWords(input), personWords(candidate));
   const none: NameEvidence = {
     clues: [],
     reasons: [],

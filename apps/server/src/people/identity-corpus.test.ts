@@ -226,6 +226,17 @@ const cases: Case[] = [
     card: "Maison Indigo SARL",
   },
   {
+    title: "a prefix that is a first name, not part of the family",
+    name: "Ben Delmas",
+    expect: "new",
+  },
+  {
+    title: "a child's birth date against a card without one",
+    name: "Samir KARIMI",
+    data: [f("Adresse", foch), f("Date de naissance", "2014-05-04")],
+    expect: "ask",
+  },
+  {
     title: "company abbreviation",
     name: "Ets Indigo",
     kind: "company",

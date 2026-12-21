@@ -1,6 +1,7 @@
 import { distance } from "fastest-levenshtein";
 import jaroWinkler from "talisman/metrics/jaro-winkler.js";
 import doubleMetaphone from "talisman/phonetics/double-metaphone.js";
+import { sameAcrossScripts } from "./name-script.ts";
 
 export type Tier = "exact" | "variant" | "phonetic" | "typo" | "initial";
 /** The chance a word is written this way when it is the same word. */
@@ -62,6 +63,7 @@ const spellingOf = new Map(
 
 function tierOf(a: string, b: string, initials: boolean): Tier | undefined {
   if (a === b) return "exact";
+  if (sameAcrossScripts(a, b)) return "phonetic";
   const group = spellingOf.get(a);
   if (group && group === spellingOf.get(b)) return "variant";
   if (a.length >= 3 && skeleton(a) === skeleton(b)) return "variant";
