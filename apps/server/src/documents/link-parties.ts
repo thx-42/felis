@@ -155,7 +155,7 @@ function linkParty(
       file: { name: document.name, addedBy: document.addedBy },
       party,
       reasons: best.reasons,
-      confidence: best.similarity,
+      confidence: best.score,
       compared: best,
     });
     return;

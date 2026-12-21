@@ -26,6 +26,8 @@ function sameWords(left: string, right: string): boolean {
   return a.size > 0 && a.size === b.size && [...a].every((w) => b.has(w));
 }
 
+const minRelationConfidence = 50;
+
 export const relationSchema = z.object({
   party: z.string().min(1).max(200),
   cardId: z.string().min(1).max(100),
@@ -78,6 +80,8 @@ export function noteRelations(
       )
       .get();
     if (!row || !maySeeCard(viewer, row)) continue;
+    // Below this, the reading itself doubts: it is not worth a question.
+    if (item.confidence < minRelationConfidence) continue;
     if (sameWords(item.party, row.name)) continue;
     const key = `${item.relation} · ${item.party}`.slice(0, 100);
     const input = {
