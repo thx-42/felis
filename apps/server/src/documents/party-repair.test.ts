@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { repairName } from "./party-repair.ts";
+import { omittedPeople, repairName, repairParties } from "./party-repair.ts";
 
 test("a civility the reading dropped is put back from the text", () => {
   expect(
@@ -99,4 +99,21 @@ test.each([
   ["Hélène Exemple", "Mme Hélène Exemple"],
 ])("corrects unambiguous marks on %s", (name, written) => {
   expect(repairName(name, `${written.normalize("NFD")} signe`)).toBe(written);
+});
+
+test("checks kind and counts omitted people without creating a party", () => {
+  const base = { role: null, about: null, data: [] };
+  const text = "Mme Lina Exemple, M. Paul Fictif, SARL Azur";
+  const parties = repairParties(
+    [
+      { ...base, name: "Lina Exemple", kind: "company" },
+      { ...base, name: "Azur", kind: "person" },
+    ],
+    text,
+  );
+  expect(parties).toMatchObject([
+    { name: "Mme Lina Exemple", kind: "person" },
+    { name: "Azur", kind: "company" },
+  ]);
+  expect(omittedPeople(parties, text)).toBe(1);
 });

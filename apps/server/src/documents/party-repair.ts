@@ -1,5 +1,6 @@
 import type { DocumentParty } from "@felis/shared";
 import { isProfessional, parseName, sexOfName } from "../people/name-parse.ts";
+import { fold } from "./fold.ts";
 
 const escapeRegex = (word: string) =>
   word.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
@@ -111,9 +112,44 @@ export function repairParties(
   parties: readonly DocumentParty[],
   text: string,
 ): DocumentParty[] {
-  return parties.map((party) =>
-    party.kind === "person"
-      ? { ...party, name: repairName(party.name, text) }
-      : party,
-  );
+  return parties.map((party) => {
+    const name = repairName(party.name, text);
+    const bare = parseName(name).people[0]?.bare ?? name;
+    const seen = sightings(bare.split(/\s+/u), text);
+    const person = civility(bare, seen);
+    const company = seen.some(
+      ({ before, after }) =>
+        /^(?:sas|sarl|eurl|sasu|gmbh|ltd)$/iu.test(before) ||
+        /^\s*,?\s*(?:sas|sarl|eurl|sasu|gmbh|ltd)\b/iu.test(after),
+    );
+    if (company && !person) return { ...party, kind: "company" };
+    if (
+      person ||
+      party.kind === "person" ||
+      (name !== party.name && civil(name))
+    )
+      return { ...party, name, kind: "person" };
+    return party;
+  });
+}
+
+// Count only, so no document content reaches the logs.
+export function omittedPeople(parties: readonly DocumentParty[], text: string) {
+  const names = parties.map((p) => ` ${fold(p.name)} `);
+  const mentions = text
+    .normalize("NFC")
+    .matchAll(
+      /(?<!\p{L})(?:Mme|M\.|Monsieur|Madame|Dr\.?|السيد|السيدة)[ \t]+([\p{Lu}\p{Script=Arabic}][\p{L}’-]+[ \t]+[\p{Lu}\p{Script=Arabic}][\p{L}’-]+)/gu,
+    );
+  const missing = new Set<string>();
+  for (const match of mentions) {
+    const name = fold(match[1] ?? "");
+    if (
+      !names.some((n) =>
+        name.split(" ").every((word) => n.includes(` ${word} `)),
+      )
+    )
+      missing.add(name);
+  }
+  return missing.size;
 }

@@ -5160,3 +5160,7 @@ Le modèle doit chiffrer chaque fait de partie. Les anciennes lectures restent v
 ## D-339 · Marques contradictoires
 
 Comparaison après normalisation NFC, civilités arabes comprises. Une marque univoque remplace celle du modèle. Après « épouse », seul le premier mot (éventuellement composé avec trait d’union) est repris pour ne pas annexer le verbe suivant.
+
+## D-340 · Parties absentes et catégorie
+
+Avant les fiches, journaliser uniquement le nombre de noms avec civilité et deux mots absents de la lecture. Ne pas inventer une partie. Une civilité ou forme juridique voisine permet de corriger la catégorie.

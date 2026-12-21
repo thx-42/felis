@@ -10,7 +10,7 @@ import type { LibraryTarget } from "../library/note-file.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { maskFinancial } from "./object-clues.ts";
-import { repairParties } from "./party-repair.ts";
+import { omittedPeople, repairParties } from "./party-repair.ts";
 import { readingContext } from "./reading-context.ts";
 import { configureReading, type ReadingAgent } from "./reading-queue.ts";
 import { resumePendingReadings } from "./reading-resume.ts";
@@ -53,7 +53,9 @@ export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
 }
 
 /** Asks an agent's model, without tools, to describe a file from its text. */
-export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
+export function createReadingAgent(
+  deps: ToollessDeps & { logger?: Pick<Logger, "warn"> | undefined },
+): ReadingAgent {
   return async (input) => {
     const seat = readerSeat(deps.db, input.target);
     if (seat === null) return null;
@@ -96,6 +98,9 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
     const parsed = modelReadingSchema.parse(raw);
     // What the document writes beside a name is put back, whatever the model kept.
     const parties = repairParties(parsed.parties, input.text);
+    const count = omittedPeople(parties, input.text);
+    if (count)
+      deps.logger?.warn({ count }, "possible missing document parties");
     const renamed = new Map(
       parsed.parties.map((party, at) => [party.name, parties[at]?.name]),
     );
