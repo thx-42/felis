@@ -42,7 +42,7 @@ export function addPartyFacts(
   if (!data.length) return;
   const threshold = libraryThreshold(db, workspaceId);
   for (const item of data) {
-    const confidence = item.confidence ?? 80;
+    const confidence = item.confidence ?? 0;
     if (
       rejected(db, cardId, item.key, item.value) ||
       !factMissing(db, cardId, item.key, item.value)

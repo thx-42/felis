@@ -5152,3 +5152,7 @@ Les lectures par clé d'API demandent `temperature: 0` (nouvel essai sans elle s
 ## D-337 · Marques vérifiées sur toutes les occurrences, départages stables
 
 Revue indépendante (Astra) de la lecture IA. `repairParties` n'ajoute plus une génération ou un nom d'épouse que si toutes les occurrences du nom qui en portent une disent la même chose (« père » ici, « fils » là : deux personnes, on s'abstient). Les égalités avant une limite (cartes du contexte, relations par partie) sont départagées par identifiant. Reste à faire, plus lourd : vérifier les marques produites par le modèle, relations par identifiant local, confiance explicite, parties omises.
+
+## D-338 · Confiance des faits
+
+Le modèle doit chiffrer chaque fait de partie. Les anciennes lectures restent valides, une confiance absente vaut le minimum (0) et ne confirme jamais le fait.

@@ -48,3 +48,14 @@ export type ReadingAgent = (input: {
   name: string;
   text: string;
 }) => Promise<ReadingOutcome | null>;
+
+export const modelPartySchema = documentPartySchema.extend({
+  data: z
+    .array(
+      documentPartySchema.shape.data.element.required({ confidence: true }),
+    )
+    .max(10),
+});
+export const modelReadingSchema = documentReadingSchema.extend({
+  parties: z.array(modelPartySchema).max(10),
+});

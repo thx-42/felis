@@ -53,7 +53,18 @@ export type Reading = {
 export function readingModel(reply: Reading) {
   return new MockLanguageModelV4({
     doGenerate: async () => ({
-      content: [{ type: "text", text: JSON.stringify(reply) }],
+      content: [
+        {
+          type: "text",
+          text: JSON.stringify({
+            ...reply,
+            parties: reply.parties.map((p) => ({
+              ...p,
+              data: p.data.map((f) => ({ confidence: 80, ...f })),
+            })),
+          }),
+        },
+      ],
       finishReason: { unified: "stop", raw: "stop" },
       usage,
       warnings: [],

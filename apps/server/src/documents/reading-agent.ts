@@ -12,12 +12,9 @@ import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { maskFinancial } from "./object-clues.ts";
 import { repairParties } from "./party-repair.ts";
 import { readingContext } from "./reading-context.ts";
-import {
-  configureReading,
-  documentReadingSchema,
-  type ReadingAgent,
-} from "./reading-queue.ts";
+import { configureReading, type ReadingAgent } from "./reading-queue.ts";
 import { resumePendingReadings } from "./reading-resume.ts";
+import { modelReadingSchema } from "./reading-types.ts";
 
 type Seat = { memberId: string; workspaceId: string };
 
@@ -91,12 +88,12 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
           }),
         ),
       ),
-      schema: documentReadingSchema,
+      schema: modelReadingSchema,
       temperature: 0,
       locale,
       signal: AbortSignal.timeout(120_000),
     });
-    const parsed = documentReadingSchema.parse(raw);
+    const parsed = modelReadingSchema.parse(raw);
     // What the document writes beside a name is put back, whatever the model kept.
     const parties = repairParties(parsed.parties, input.text);
     const renamed = new Map(
