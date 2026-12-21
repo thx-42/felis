@@ -26,14 +26,14 @@ function resolve(name: string, cards = couple) {
   };
 }
 
-test("a first name tells the man from the woman of the couple", () => {
+test("a first name tells which half of the couple to ask about", () => {
   expect(resolve("DELMAS Pierre")).toEqual({
     name: "M. DELMAS",
-    decision: "link",
+    decision: "ask",
   });
   expect(resolve("Claire Delmas")).toEqual({
     name: "Mme DELMAS",
-    decision: "link",
+    decision: "ask",
   });
 });
 
@@ -142,4 +142,87 @@ test("a kanji name with or without a space links even in a small library", () =>
     85,
   );
   expect(decide(best, 85, "person")).toBe("link");
+});
+
+const martin = (extra: string[] = []): Resolvable[] => [
+  {
+    kind: "person",
+    names: ["M. MARTIN Paul"],
+    facts: [
+      f("Adresse", acacias),
+      f("Date de naissance", "1975-11-20"),
+      ...extra.map((v) => f("Téléphone", v)),
+    ],
+  },
+  ...crowd,
+];
+const answer = (
+  name: string,
+  data: ReturnType<typeof f>[],
+  cards: Resolvable[],
+) => {
+  const best = bestCandidate(name, { kind: "person", data }, cards, 85);
+  return decide(best, 85, "person");
+};
+
+test("the same full name at another home is a question, unless an identifier agrees", () => {
+  const elsewhere = f("Adresse", "3 rue Neuve, 59000 Lille");
+  expect(answer("M. MARTIN Paul", [elsewhere], martin())).toBe("ask");
+  expect(
+    answer(
+      "M. MARTIN Paul",
+      [elsewhere, f("Date de naissance", "1975-11-20")],
+      martin(),
+    ),
+  ).toBe("link");
+});
+
+test("a birth date of the same year but another day is another person", () => {
+  expect(
+    answer(
+      "M. MARTIN Paul",
+      [f("Adresse", acacias), f("Date de naissance", "1975-03-01")],
+      martin(),
+    ),
+  ).not.toBe("link");
+});
+
+test("a first name the family card does not have is a question, never a silent merge", () => {
+  const cards: Resolvable[] = [
+    { kind: "person", names: ["M. DELMAS"], facts: [f("Adresse", acacias)] },
+    ...crowd,
+  ];
+  expect(answer("M. DELMAS Hugo", [f("Adresse", acacias)], cards)).toBe("ask");
+});
+
+test("a lost name prefix or a half of a compound first name does not link", () => {
+  const cards: Resolvable[] = [
+    { kind: "person", names: ["M. ALI Karim"], facts: [f("Adresse", acacias)] },
+    {
+      kind: "person",
+      names: ["M. DUPONT Jean-Pierre"],
+      facts: [f("Adresse", acacias)],
+    },
+    ...crowd,
+  ];
+  expect(answer("M. BEN ALI Karim", [f("Adresse", acacias)], cards)).not.toBe(
+    "link",
+  );
+  expect(answer("M. DUPONT Jean", [f("Adresse", acacias)], cards)).not.toBe(
+    "link",
+  );
+  expect(
+    answer(
+      "M. BENALI Karim",
+      [f("Adresse", acacias)],
+      [
+        {
+          kind: "person",
+          names: ["M. BEN ALI Karim"],
+          facts: [f("Adresse", acacias)],
+        },
+        ...crowd,
+      ],
+    ),
+  ).toBe("link");
 });

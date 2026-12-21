@@ -94,12 +94,6 @@ function typedClues(
         "agree",
       ),
     ];
-  if (key === "birthDate") {
-    const year = (set: Set<string>) =>
-      new Set([...set].map((v) => v.slice(0, 4)));
-    const same = [...year(mine)].some((y) => year(theirs).has(y));
-    if (same) return [clue(key, "person", 2, "agree")];
-  }
   return weight.disagree
     ? [clue(key, weight.level, weight.disagree, "disagree")]
     : [];

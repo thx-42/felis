@@ -105,6 +105,22 @@ function familyWords(
   return families;
 }
 
+/** « jean pierre » (hyphenated) and « jean », « pierre » (spaced) are one word. */
+function alignCompounds(left: string[], right: string[]): [string[], string[]] {
+  const join = (words: string[], other: string[]) => {
+    const out = [...words];
+    for (const compound of other.filter((word) => word.includes(" "))) {
+      const [first, second] = compound.split(" ");
+      const at = out.findIndex(
+        (word, i) => word === first && out[i + 1] === second,
+      );
+      if (at >= 0) out.splice(at, 2, compound);
+    }
+    return out;
+  };
+  return [join(left, right), join(right, left)];
+}
+
 function personClues(
   input: string,
   candidate: string,
@@ -112,8 +128,10 @@ function personClues(
 ): NameEvidence {
   const a = parseName(input).people[0];
   const b = parseName(candidate).people[0];
-  const left = personWords(input);
-  const right = personWords(candidate);
+  const [left, right] = alignCompounds(
+    personWords(input),
+    personWords(candidate),
+  );
   const none: NameEvidence = {
     clues: [],
     reasons: [],

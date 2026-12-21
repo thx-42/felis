@@ -5045,3 +5045,11 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Numéro de sécurité sociale** : 13 chiffres, champ nommé comme tel ; sert d’identifiant
   (±20 bits) et donne le sexe (1 homme, 2 femme). **Noms en kanji** : un seul mot, avec ou sans
   espace. **Initiale pointée** (« L. Giraud ») : jamais prise pour la particule « l ».
+- **Revue d’Opus (2026-12-21) et correctifs.** Un lien automatique exige maintenant un mot ferme
+  du nom (pas une initiale, un sexe ni « le seul homme de la famille » sauf lecture réduite au nom
+  de famille) et, si l’adresse diffère, un identifiant (date de naissance, e-mail, mobile, NIR,
+  SIREN) : le même nom complet ailleurs devient une question. Deux dates de naissance complètes
+  différentes se contredisent même la même année. Préfixes (ben, el, al, abou…) collés au nom,
+  prénoms composés gardés entiers, « M. et Mme Jean DURAND » donne Jean au mari. Conséquence :
+  « DELMAS Pierre » face à la fiche « M. DELMAS » pose une question (une par personne) au lieu de
+  fusionner en silence, car il pourrait s’agir du fils ; la réponse « oui » donne son prénom à la fiche.

@@ -2,6 +2,7 @@ import type { DocumentParty } from "@felis/shared";
 import { clue } from "./identity-clue.ts";
 import { type Field, statsOf } from "./identity-stats.ts";
 import { type MatchCandidate, matchScore } from "./name-match.ts";
+import { parseName } from "./name-parse.ts";
 
 export type Resolvable = MatchCandidate & { kind: "person" | "company" };
 export type Ranked<T extends Resolvable> = ReturnType<typeof matchScore> & {
@@ -49,6 +50,34 @@ function rank<T extends Resolvable>(
   return all;
 }
 
+/** What settles who someone is, apart from how they are written. */
+const identifiers = ["email", "phone", "birthDate", "nir", "siren", "iban"];
+/** Clues that do not tell people of one name apart. */
+const weakClues = new Set(["sex", "sexGuess", "initial", "exclusive", "extra"]);
+
+/**
+ * A link needs a firm word of the name (not a mere initial, a sex or "the only
+ * man of the family"), and the same full name somewhere else needs an
+ * identifier: otherwise it is a question, never a silent merge.
+ */
+function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
+  // « M. DELMAS » says no first name that could contradict the only man of the
+  // family; « M. DELMAS Hugo » might be his son.
+  const bare = (parseName(name).people[0]?.words.length ?? 0) <= 1;
+  const firm = result.clues.some(
+    (one) =>
+      one.outcome === "agree" &&
+      one.level === "person" &&
+      one.bits >= 2 &&
+      (!weakClues.has(one.field) || (bare && one.field === "exclusive")) &&
+      !identifiers.includes(one.field),
+  );
+  const moved =
+    result.different.includes("address") &&
+    !result.shared.some((field) => identifiers.includes(field));
+  return (firm || result.shared.some((f) => identifiers.includes(f))) && !moved;
+}
+
 /**
  * The card a party most likely is, if any is likely enough to be worth a link
  * (`score >= linkAt`) or a question (score from 50).
@@ -63,6 +92,11 @@ export function bestCandidate<T extends Resolvable>(
     (c) => (c.kind === "company") === (party.kind === "company"),
   );
   const ranked = rank(name, party, eligible)
+    .map((result) =>
+      mayLink(result, name)
+        ? result
+        : { ...result, score: Math.min(result.score, linkAt - 1) },
+    )
     .filter((result) => result.score >= 50)
     .sort(
       (a, b) =>

@@ -113,6 +113,32 @@ function stripTitles(tokens: string[], whole: boolean) {
   return { sex, rest: tokens.slice(index) };
 }
 
+// « BEN ALI » and « BENALI », « EL AMRANI » and « ELAMRANI »: one family name.
+const prefixes = new Set([
+  "ben",
+  "bin",
+  "ibn",
+  "el",
+  "al",
+  "abou",
+  "abu",
+  "ait",
+  "ould",
+]);
+
+function glue(words: readonly string[]): string[] {
+  const out: string[] = [];
+  for (let at = 0; at < words.length; at += 1) {
+    const word = words[at] ?? "";
+    const next = words[at + 1];
+    if (prefixes.has(word) && next && next.length > 1) {
+      out.push(word + next);
+      at += 1;
+    } else out.push(word);
+  }
+  return out;
+}
+
 function person(raw: string, whole = false): ParsedPerson {
   let text = raw.normalize("NFKC").trim();
   let sex: Sex | undefined;
@@ -140,18 +166,31 @@ function person(raw: string, whole = false): ParsedPerson {
   const mixed =
     titled.rest.some((word) => /\p{Ll}/u.test(word)) &&
     titled.rest.some((word) => /^\p{Lu}{2,}$/u.test(word));
-  for (const token of titled.rest) {
+  for (const [at, token] of titled.rest.entries()) {
     // « L. Giraud »: a letter and a dot is an initial, not the particle « l ».
     const initial = /^\p{L}\.$/u.test(token);
+    // « Jean-Pierre » is one first name, not « Jean » and an extra word.
+    const last = at === titled.rest.length - 1 && titled.rest.length > 1;
+    if (
+      /^\p{Lu}\p{Ll}+(?:-\p{Lu}?\p{Ll}+)+$/u.test(token) &&
+      (!last || mixed)
+    ) {
+      words.push(fold(token));
+      continue;
+    }
     for (const word of fold(token).split(" ")) {
       if (!word || (particles.has(word) && !initial)) continue;
       words.push(word);
     }
   }
+  const glued = glue(words);
+  words.splice(0, words.length, ...glued);
   if (mixed)
     for (const word of titled.rest)
       if (/^\p{Lu}{2,}$/u.test(word))
         family.push(...fold(word).split(" ").filter(Boolean));
+  const gluedFamily = glue(family);
+  family.splice(0, family.length, ...gluedFamily);
   return {
     ...(sex ? { sex } : {}),
     words,
@@ -189,6 +228,23 @@ export function parseName(raw: string): ParsedName {
   const familyText = shared.family.length
     ? written.filter((word) => /^\p{Lu}{2,}$/u.test(word)).join(" ")
     : (written.at(-1) ?? "");
+  const [husband] = people;
+  const given = shared.words.filter((word) => !familyWords.includes(word));
+  if (
+    people.length === 2 &&
+    husband?.sex === "m" &&
+    husband.words.length === 0 &&
+    shared.sex === "f" &&
+    given.length > 0
+  ) {
+    // « M. et Mme Jean DURAND »: Jean is the husband; she has no first name.
+    const firstName = written.filter((word) => !familyText.includes(word));
+    husband.words = [...given, ...familyWords];
+    husband.label = `${husband.label} ${firstName.join(" ")} ${familyText}`;
+    shared.words = [...familyWords];
+    shared.label = `${shared.label.split(/\s+/)[0] ?? ""} ${familyText}`;
+    return { people, couple: true };
+  }
   for (const one of people.slice(0, -1)) {
     if (one.words.length === 1 && !one.family.length)
       one.words = [...one.words, ...familyWords];

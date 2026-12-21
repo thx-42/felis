@@ -7,6 +7,7 @@ import {
   storedDocumentOf,
 } from "../library/document-note.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
+import { fullerCardName } from "./card-fuller-name.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
 import { rememberRejection } from "./fact-review.ts";
@@ -67,6 +68,7 @@ function applyMatchYes(
 ): void {
   const name = payload.party.name.trim();
   if (name !== cardRow.name) addCardAlias(actor.db, cardRow.id, name, true);
+  fullerCardName(actor.db, cardRow, name);
   addPartyFacts(actor.db, cardRow, payload.party.data, {
     name: document.name,
     path: payload.path,

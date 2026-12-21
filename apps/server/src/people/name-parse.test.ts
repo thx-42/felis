@@ -60,3 +60,21 @@ test("an East Asian honorific is not part of the card name", () => {
   expect(withoutHonorific("田中 太郎 様")).toBe("田中 太郎");
   expect(withoutHonorific("Marie Dupont")).toBe("Marie Dupont");
 });
+
+test("« M. et Mme Jean DURAND »: Jean is the husband, the wife has only the family name", () => {
+  const { people } = parseName("M. et Mme Jean DURAND");
+  expect(people[0]).toMatchObject({ sex: "m", words: ["jean", "durand"] });
+  expect(people[1]).toMatchObject({ sex: "f", words: ["durand"] });
+});
+
+test("name prefixes stick to the family name and hyphenated first names stay whole", () => {
+  expect(parseName("BEN ALI Karim").people[0]?.words).toEqual([
+    "benali",
+    "karim",
+  ]);
+  expect(parseName("EL AMRANI Sofia").people[0]?.family).toEqual(["elamrani"]);
+  expect(parseName("Jean-Pierre Dupont").people[0]?.words).toEqual([
+    "jean pierre",
+    "dupont",
+  ]);
+});

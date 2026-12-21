@@ -45,8 +45,9 @@ export function combine(clues: readonly Clue[], size: number): Identity {
       else householdAgainst += one.bits;
       continue;
     }
-    if (one.bits >= 0) person += one.bits;
-    else if (one.bits > -1) faint += one.bits;
+    if (one.bits >= 0) {
+      person += one.bits;
+    } else if (one.bits > -1) faint += one.bits;
     else against += one.bits;
     if (one.bits <= -5 && hardFields.has(one.field)) hard = true;
   }
