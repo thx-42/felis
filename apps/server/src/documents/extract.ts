@@ -16,13 +16,15 @@ export type Extracted = {
   pages: number;
   /** Each page's text, for a PDF: a scanned batch is cut on them. */
   pageTexts?: string[];
+  /** Content seen in the file that could not be read into its text. */
+  unread?: string[];
 };
 
 const DOCX_MEDIA_TYPE =
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 const IMAGE_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PLAIN_EXTENSIONS = [".md", ".txt"];
-const MIN_PAGE_TEXT_CHARS = 20;
+const MAX_EMAIL_DEPTH = 2;
 
 function normalizeMediaType(mediaType: string): string {
   return mediaType.split(";")[0]?.trim().toLowerCase() ?? "";
@@ -50,36 +52,93 @@ const formats = {
   eml: "message/rfc822",
 } as const;
 type Format = keyof typeof formats;
-function formatOf(type: string, name: string) {
+type OfficeFormat = Exclude<Format, "eml">;
+
+function formatOf(type: string, name: string): Format | undefined {
   if (name.endsWith(".htm") || type === "application/xhtml+xml") return "html";
   return (Object.keys(formats) as Format[]).find(
     (key) => formats[key] === type || name.endsWith(`.${key}`),
   );
 }
 
+function unreadNote(unread: string[]): string {
+  return `[unread: ${unread.join("; ")}]`;
+}
+
+function attachmentBody(
+  attachment: { content: Buffer; contentType: string; filename?: string },
+  depth: number,
+  unread: string[],
+): Promise<string | null> {
+  const name = attachment.filename?.trim() || "attachment";
+  if (
+    depth >= MAX_EMAIL_DEPTH ||
+    attachment.content.length === 0 ||
+    !readableMediaType(attachment.contentType, name)
+  )
+    return Promise.resolve(null);
+  return extractTextAt(
+    {
+      bytes: new Uint8Array(attachment.content),
+      mediaType: attachment.contentType,
+      name,
+    },
+    depth + 1,
+  ).then(
+    (extracted) => {
+      if (!extracted) return null;
+      if (extracted.unread)
+        unread.push(...extracted.unread.map((item) => `${name}: ${item}`));
+      return extracted.text.trim() === "" ? null : extracted.text;
+    },
+    () => null,
+  );
+}
+
+async function extractEmail(
+  bytes: Uint8Array,
+  depth: number,
+): Promise<Extracted> {
+  const { simpleParser } = await import("mailparser");
+  const mail = await simpleParser(Buffer.from(bytes));
+  const to = [mail.to]
+    .flat()
+    .map((address) => address?.text)
+    .join(", ");
+  const lines = [
+    `From: ${mail.from?.text ?? ""}`,
+    `To: ${to}`,
+    `Date: ${mail.date?.toISOString() ?? ""}`,
+    `Subject: ${mail.subject ?? ""}`,
+    "",
+    mail.text ?? "",
+  ];
+  const unread: string[] = [];
+  for (const [index, item] of mail.attachments.entries()) {
+    const name = item.filename?.trim() || `attachment ${index + 1}`;
+    lines.push("", `Attachment: ${name}`);
+    const body = await attachmentBody(
+      { content: item.content, contentType: item.contentType, filename: name },
+      depth,
+      unread,
+    );
+    if (body) lines.push(body);
+    else unread.push(`attachment ${name}`);
+  }
+  if (unread.length) lines.push("", unreadNote(unread));
+  return {
+    text: lines.join("\n"),
+    method: "email",
+    pages: 1,
+    ...(unread.length ? { unread } : {}),
+  };
+}
+
 async function extractFormat(
   bytes: Uint8Array,
-  fileType: Format,
+  fileType: OfficeFormat,
 ): Promise<Extracted> {
   const buffer = Buffer.from(bytes);
-  if (fileType === "eml") {
-    const { simpleParser } = await import("mailparser");
-    const mail = await simpleParser(buffer);
-    const to = [mail.to]
-      .flat()
-      .map((address) => address?.text)
-      .join(", ");
-    const text = [
-      `From: ${mail.from?.text ?? ""}`,
-      `To: ${to}`,
-      `Date: ${mail.date?.toISOString() ?? ""}`,
-      `Subject: ${mail.subject ?? ""}`,
-      "",
-      mail.text,
-      ...mail.attachments.map((item) => item.filename),
-    ].join("\n");
-    return { text, method: "email", pages: 1 };
-  }
   const { parseOffice } = await import("officeparser");
   const doc = await parseOffice(buffer, { fileType });
   const method =
@@ -123,26 +182,43 @@ async function unreadable<T>(work: Promise<T>): Promise<T> {
   }
 }
 
-function nonBlankLength(text: string): number {
-  return text.replace(/\s/g, "").length;
-}
+type PageOcr = { images: number; text: string; failed: number };
 
 async function ocrPage(
   doc: PDFDocumentProxy,
   pageNumber: number,
-): Promise<string | null> {
+): Promise<PageOcr> {
   const images = await extractImages(doc, pageNumber, { format: "png" });
-  if (images.length === 0) {
-    return null;
-  }
   const texts: string[] = [];
+  let failed = 0;
   for (const image of images) {
-    const text = await recognize(image.data);
-    if (text !== "") {
-      texts.push(text);
+    try {
+      const text = await recognize(image.data);
+      if (text !== "") texts.push(text);
+    } catch {
+      failed += 1;
     }
   }
-  return texts.join("\n");
+  return { images: images.length, text: texts.join("\n"), failed };
+}
+
+function mergePage(
+  native: string,
+  ocr: PageOcr,
+  page: number,
+  unread: string[],
+): { text: string; usedOcr: boolean } {
+  if (ocr.images === 0) return { text: native, usedOcr: false };
+  if (ocr.text.trim() === "") {
+    unread.push(`page ${page} image`);
+    return { text: native, usedOcr: false };
+  }
+  if (ocr.failed > 0) unread.push(`page ${page} image`);
+  const trimmed = native.trim();
+  return {
+    text: trimmed ? `${native}\n${ocr.text}` : ocr.text,
+    usedOcr: true,
+  };
 }
 
 async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
@@ -152,25 +228,21 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
       mergePages: false,
     });
     const pages: string[] = [];
+    const unread: string[] = [];
     let usedOcr = false;
     for (const [index, pageText] of text.entries()) {
-      if (nonBlankLength(pageText) >= MIN_PAGE_TEXT_CHARS) {
-        pages.push(pageText);
-        continue;
-      }
-      const ocrText = await ocrPage(doc, index + 1);
-      if (ocrText === null) {
-        pages.push(pageText);
-      } else {
-        usedOcr = true;
-        pages.push(ocrText);
-      }
+      const ocr = await ocrPage(doc, index + 1);
+      const page = mergePage(pageText ?? "", ocr, index + 1, unread);
+      if (page.usedOcr) usedOcr = true;
+      pages.push(page.text);
     }
+    const body = pages.join("\n\n");
     return {
-      text: pages.join("\n\n"),
+      text: unread.length ? `${body}\n\n${unreadNote(unread)}` : body,
       method: usedOcr ? "ocr" : "pdf-text",
       pages: totalPages,
       pageTexts: pages,
+      ...(unread.length ? { unread } : {}),
     };
   } finally {
     await doc.loadingTask.destroy();
@@ -182,11 +254,10 @@ async function extractDocx(bytes: Uint8Array): Promise<Extracted> {
   return { text: result.value, method: "docx", pages: 1 };
 }
 
-export async function extractText(input: {
-  bytes: Uint8Array;
-  mediaType: string;
-  name: string;
-}): Promise<Extracted | null> {
+async function extractTextAt(
+  input: { bytes: Uint8Array; mediaType: string; name: string },
+  depth: number,
+): Promise<Extracted | null> {
   const type = normalizeMediaType(input.mediaType);
   const lowerName = input.name.toLowerCase();
   if (type === "application/pdf") {
@@ -205,10 +276,21 @@ export async function extractText(input: {
     return unreadable(extractDocx(input.bytes));
   }
   const format = formatOf(type, lowerName);
+  if (format === "eml") {
+    return unreadable(extractEmail(input.bytes, depth));
+  }
   if (format) return unreadable(extractFormat(input.bytes, format));
   if (isPlain(type, lowerName)) {
     const text = new TextDecoder("utf-8").decode(input.bytes);
     return { text, method: "plain", pages: 1 };
   }
   return null;
+}
+
+export async function extractText(input: {
+  bytes: Uint8Array;
+  mediaType: string;
+  name: string;
+}): Promise<Extracted | null> {
+  return extractTextAt(input, 0);
 }

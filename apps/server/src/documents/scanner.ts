@@ -3,6 +3,7 @@ import { constants } from "node:fs";
 import { mkdir, open, readdir, realpath } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
 import { and, eq, or, sql } from "drizzle-orm";
+import type { Logger } from "pino";
 import { intakeSource } from "../db/intake.ts";
 import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
 import type { DocumentDeps } from "../library/document-reading-store.ts";
@@ -49,6 +50,7 @@ async function stableBytes(path: string) {
 export async function collectScanner(
   { db, dataDir }: DocumentDeps,
   id: string,
+  logger?: Pick<Logger, "warn">,
 ) {
   const dir = scannerDirectory(dataDir, id);
   await mkdir(dir, { recursive: true });
@@ -63,35 +65,50 @@ export async function collectScanner(
     const mediaType =
       media[extname(entry.name).toLowerCase()] ?? "application/octet-stream";
     if (!readableMediaType(mediaType, entry.name)) continue;
-    const bytes = await stableBytes(join(dir, entry.name));
-    if (!bytes) continue;
-    const hash = createHash("sha256").update(bytes).digest("hex");
-    const known = db
-      .select({ id: intakeSource.externalId })
-      .from(intakeSource)
-      .where(
-        and(
-          eq(intakeSource.workspaceId, id),
-          eq(intakeSource.origin, "scanner"),
-          or(
-            eq(intakeSource.externalId, hash),
-            sql`${intakeSource.externalId} LIKE ${`${hash}#%`}`,
+    try {
+      const bytes = await stableBytes(join(dir, entry.name));
+      if (!bytes) continue;
+      const hash = createHash("sha256").update(bytes).digest("hex");
+      const known = db
+        .select({ id: intakeSource.externalId })
+        .from(intakeSource)
+        .where(
+          and(
+            eq(intakeSource.workspaceId, id),
+            eq(intakeSource.origin, "scanner"),
+            or(
+              eq(intakeSource.externalId, hash),
+              sql`${intakeSource.externalId} LIKE ${`${hash}#%`}`,
+            ),
           ),
-        ),
-      )
-      .get();
-    if (known) continue;
-    const extracted = await extractText({ name: entry.name, mediaType, bytes });
-    const config = settings(db, id)?.config;
-    if (!config?.scanner || config.paused) return;
-    const parts = splitScan(extracted?.pageTexts ?? []);
-    if (parts.length > 1)
-      for (const part of parts) {
-        const label = `${entry.name} · ${part.from}–${part.to}`;
-        keepText(db, id, "scanner", `${hash}#${part.from}`, label, part.text);
-      }
-    else if (extracted)
-      keepText(db, id, "scanner", hash, entry.name, extracted.text, hash);
-    if (--remaining === 0) break;
+        )
+        .get();
+      if (known) continue;
+      const extracted = await extractText({
+        name: entry.name,
+        mediaType,
+        bytes,
+      });
+      const config = settings(db, id)?.config;
+      if (!config?.scanner || config.paused) return;
+      const parts = splitScan(extracted?.pageTexts ?? []);
+      if (parts.length > 1)
+        for (const part of parts) {
+          const label = `${entry.name} · ${part.from}–${part.to}`;
+          keepText(db, id, "scanner", `${hash}#${part.from}`, label, part.text);
+        }
+      else if (extracted)
+        keepText(db, id, "scanner", hash, entry.name, extracted.text, hash);
+      if (--remaining === 0) break;
+    } catch (error) {
+      // One unreadable scan stays untracked, so a corrected file is tried again.
+      logger?.warn(
+        {
+          workspaceId: id,
+          error: error instanceof Error ? error.name : "unknown",
+        },
+        "scanner file could not be read",
+      );
+    }
   }
 }

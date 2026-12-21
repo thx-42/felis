@@ -1,6 +1,7 @@
 import { workflowGraphSchema } from "@felis/shared";
 import pino from "pino";
 import { afterEach, expect, test } from "vitest";
+import { intakeSource } from "../db/intake.ts";
 import { workflowRun } from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
 import { intakeView, updateIntake } from "../library/intake-settings.ts";
@@ -27,6 +28,31 @@ function mail(uid: number, subject: string): Mail {
     text: `${subject} — Atelier Fictif F-${uid}`,
     attachments: [],
   };
+}
+
+function failingBatch(): Mail[] {
+  let failed = false;
+  const withFile = (uid: number): Mail => {
+    const text = Buffer.from(`Facture ${uid} — Atelier Fictif`);
+    return {
+      ...mail(uid, `Facture ${uid}`),
+      attachments: [
+        {
+          filename: `facture-${uid}.txt`,
+          contentType: "text/plain",
+          size: text.length,
+          read: async () => {
+            if (uid === 2 && !failed) {
+              failed = true;
+              throw new Error("transient");
+            }
+            return text;
+          },
+        },
+      ],
+    };
+  };
+  return [withFile(1), withFile(2), withFile(3)];
 }
 
 function setUp() {
@@ -128,4 +154,61 @@ test("older mails are taken back in batches from the chosen day, without firing 
   });
   await tick();
   expect(calls.at(-1)?.cursor).toBeNull();
+});
+
+test("a failed older mail keeps the backfill cursor and its successes are not duplicated", async () => {
+  scene = await readerScene();
+  const { server, ws } = scene;
+  const sensorId = setUp();
+  updateIntake(server, ws, {
+    ...intakeView(server, ws).config,
+    sensorId,
+    mail: "all",
+    mailSince: "2025-01-01",
+  });
+  const batch = failingBatch();
+  const cursors: (BackfillCursor | null)[] = [];
+  let clock = new Date("2026-12-20T10:00:00Z");
+  const watch = createSensorWatch({
+    db: server.db,
+    vault: server.vault,
+    workflows: server.workflows,
+    logger: pino({ level: "silent" }),
+    now: () => clock,
+    fetchMail: async () => ({
+      state: { uidValidity: "1", lastUid: 10 },
+      mails: [],
+    }),
+    fetchOldMail: async (_connection, cursor) => {
+      cursors.push(cursor);
+      return {
+        cursor: { uidValidity: "1", before: 1 },
+        mails: batch,
+        done: true,
+      };
+    },
+  });
+  const tick = async () => {
+    await watch.tick();
+    clock = new Date(clock.getTime() + 10 * 60_000);
+  };
+  await tick();
+  expect(intakeView(server, ws).backfill).toEqual({
+    since: "2025-01-01",
+    seen: 0,
+    done: false,
+  });
+  await tick();
+  expect(cursors).toEqual([null, null]);
+  expect(intakeView(server, ws).backfill).toEqual({
+    since: "2025-01-01",
+    seen: 3,
+    done: true,
+  });
+  const sources = server.db
+    .select()
+    .from(intakeSource)
+    .all()
+    .filter((row) => row.origin === `mail:${sensorId}`);
+  expect(sources).toHaveLength(6);
 });

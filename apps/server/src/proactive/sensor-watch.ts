@@ -179,6 +179,8 @@ async function checkSensor(
     recordSensorFailure(deps, row, now, error, "sensor check failed");
     return;
   }
+  // A mail that could not be kept rejects before the cursor moves: the same
+  // batch is read again and what was already kept is recognized.
   await ingestMail(deps, row, result.mails);
   const starts = deps.db.transaction(() => {
     const begun = beginRuns(deps, row, result.mails);

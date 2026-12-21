@@ -35,13 +35,42 @@ function pending(db: DocumentDeps["db"], key: string, limit: number) {
     .all();
 }
 
-export async function intakeTick(deps: DocumentDeps, id: string) {
+async function isolate(
+  logger: Pick<Logger, "warn"> | undefined,
+  workspaceId: string,
+  source: string,
+  work: () => Promise<void> | void,
+) {
+  try {
+    await work();
+  } catch (error) {
+    logger?.warn(
+      {
+        workspaceId,
+        source,
+        error: error instanceof Error ? error.name : "unknown",
+      },
+      "intake source failed",
+    );
+  }
+}
+
+export async function intakeTick(
+  deps: DocumentDeps & { logger?: Pick<Logger, "warn"> },
+  id: string,
+) {
   const { db } = deps;
   const current = settings(db, id)?.config;
   if (!current || current.paused) return;
-  collectRoom(db, id);
-  await collectRoomFiles(deps, id);
-  if (current.scanner) await collectScanner(deps, id);
+  const logger = deps.logger ?? readingRuntime(db)?.logger;
+  await isolate(logger, id, "room", () => collectRoom(db, id));
+  await isolate(logger, id, "room-files", () =>
+    collectRoomFiles(deps, id, logger),
+  );
+  if (current.scanner)
+    await isolate(logger, id, "scanner", () =>
+      collectScanner(deps, id, logger),
+    );
   const runtime = readingRuntime(db);
   if (!runtime) return;
   const key = `feed:${id}`;

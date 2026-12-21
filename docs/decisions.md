@@ -5198,3 +5198,7 @@ Les valeurs des fiches transmettent leur confiance et leur statut aux arêtes. L
 ## D-348 · Soldes et délais
 
 Identifiant fondé sur les clés normalisées, duplicatas financiers intersources signalés et comptés une fois, répétitions dans une même pièce conservées et signalées. La période limite les mouvements affichés, pas le solde. Une échéance de paiement ne mesure un délai que si la facture est réglée dans sa devise avec une attribution explicite. Une avance ou un trop-perçu reste à vérifier. Les reprises non attribuables restent au dossier.
+
+## D-349 · Reprise des imports et pages mixtes
+
+Ne valider le curseur mail qu’après succès du lot. Les pièces déjà enregistrées sont ignorées à la reprise. Un échec persistant retient le curseur. Scanner et salon isolent les erreurs par fichier. Le salon pagine jusqu’à 30 imports réussis ou épuisement. OCR et texte natif se complètent, les EML incluent les pièces lisibles sur deux niveaux.

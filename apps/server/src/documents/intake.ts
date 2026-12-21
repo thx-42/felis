@@ -163,10 +163,12 @@ export async function ingestMail(
   row: { workspaceId: string; id: string },
   mails: Mail[],
 ) {
+  let failure: { error: unknown } | undefined;
   for (const mail of mails) {
     try {
       await collectMail(deps.db, row.workspaceId, row.id, [mail]);
     } catch (error) {
+      failure ??= { error };
       deps.logger.warn(
         {
           sensorId: row.id,
@@ -176,6 +178,9 @@ export async function ingestMail(
       );
     }
   }
+  // A failed mail stays unread: keeping its external id absent from
+  // intake_source resumes it (or only its missing piece) on the next try.
+  if (failure) throw failure.error;
 }
 
 function known(db: Database, id: string, origin: string, externalId: string) {

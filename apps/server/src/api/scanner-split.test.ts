@@ -73,3 +73,34 @@ test("a scanned batch becomes one source per document it holds", async () => {
   ]);
   expect(intakeView(server, ws).pending).toBe(2);
 });
+
+test("an unreadable scan does not block the other files and is retried after correction", async () => {
+  scene = await readerScene();
+  const { server, ws } = scene;
+  const view = updateIntake(server, ws, {
+    ...intakeView(server, ws).config,
+    scanner: true,
+  });
+  await mkdir(view.directory, { recursive: true });
+  const broken = join(view.directory, "a-broken.pdf");
+  const good = join(view.directory, "b-good.txt");
+  await writeFile(broken, "%PDF-1.7 broken");
+  await writeFile(good, "Atelier Fictif facture F-2 total 120,00 EUR");
+  await utimes(broken, 1, 1);
+  await utimes(good, 1, 1);
+  const labels = () =>
+    server.db
+      .select()
+      .from(intakeSource)
+      .where(eq(intakeSource.workspaceId, ws))
+      .all()
+      .map((s) => s.label)
+      .sort();
+  await collectScanner(server, ws);
+  expect(labels()).toEqual(["b-good.txt"]);
+
+  await writeFile(broken, pdf(["Atelier Fictif facture F-1 total 80,00 EUR"]));
+  await utimes(broken, 1, 1);
+  await collectScanner(server, ws);
+  expect(labels()).toEqual(["a-broken.pdf", "b-good.txt"]);
+});

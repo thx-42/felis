@@ -99,6 +99,7 @@ export async function backfillMail(deps: SensorWatchDeps, row: MailRow) {
     );
     await ingestMail(deps, row, read.mails);
     if (wanted(deps, row) !== since) return;
+    // Only a fully handled batch moves the cursor; a failed mail keeps it.
     const values = {
       sensorId: row.id,
       since,
