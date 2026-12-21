@@ -98,7 +98,8 @@
     "cardMergeSame": "不能把卡片与自身合并。请选择另一张卡片。",
     "cardMergeMembers": "两张成员卡片不能合并：每位成员只保留一张卡片。",
     "cardMergeReaders": "这两张卡片的可读者不同：合并会让原本看不到的人看到信息。请合并所有者相同的卡片。",
-    "cardQuestionAnswered": "这个问题已有回答：第一个回答对所有人生效。"
+    "cardQuestionAnswered": "这个问题已有回答：第一个回答对所有人生效。",
+    "ingestionAdminOnly": "只有工作区管理员可以更改文件的归类方式。"
   },
   "board": {
     "defaultName": "通用",

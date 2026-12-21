@@ -577,7 +577,16 @@
       "peoplePick": "Cards linked to this document",
       "peopleSave": "Save",
       "peopleDialogEmpty": "No cards in this workspace.",
-      "classifiedBy": "✦ Classified by {{name}}"
+      "classifiedBy": "✦ Classified by {{name}}",
+      "waiting": "To classify",
+      "unclassified": "Not classified",
+      "ingestion": {
+        "label": "Classification",
+        "auto": "Automatic",
+        "batch": "In batches of 5",
+        "manual": "Manual",
+        "run": "Classify now ({{count}})"
+      }
     },
     "skills": {
       "listLabel": "Skills list",

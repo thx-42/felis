@@ -1,5 +1,5 @@
-// Follow-ups after a read document: proposed in Today, sure deadlines added
-// to the agenda, then calendar reminders and mail requests chosen by the person.
+// Follow-ups after a read document: proposed in Today; agenda entries, reminders
+// and mail requests only once the person chooses them.
 import { followUpSchema, z } from "@felis/shared";
 import { and, eq } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
@@ -62,7 +62,20 @@ function eventsOf(server: ReaderScene["server"], ws: string) {
     .all();
 }
 
-test("a sure due date adds the follow-up and its agenda entry; a doubtful one only proposes", async () => {
+function calendarLogs(server: ReaderScene["server"], ws: string) {
+  return server.db
+    .select()
+    .from(activityEntry)
+    .where(
+      and(
+        eq(activityEntry.workspaceId, ws),
+        eq(activityEntry.kind, "calendar"),
+      ),
+    )
+    .all();
+}
+
+test("a follow-up is only proposed, whatever its confidence: nothing enters the agenda", async () => {
   scene = await readScene(followUp());
   const { server, ws, humanId } = scene;
   const listed = await listFollowUps(server, ws);
@@ -75,32 +88,9 @@ test("a sure due date adds the follow-up and its agenda entry; a doubtful one on
     dueConfidence: 95,
     replyTo: "caf@example.test",
     replyConfidence: 95,
-    done: { calendar: "alone", reminder: false, mail: false },
+    done: { calendar: null, reminder: false, mail: false },
   });
-  const events = eventsOf(server, ws);
-  expect(events).toHaveLength(1);
-  expect(events[0]).toMatchObject({
-    title: "Répondre à la CAF",
-    createdByMemberId: humanId,
-    startsAt: new Date("2099-01-15T08:00:00.000Z"),
-    endsAt: new Date("2099-01-15T09:00:00.000Z"),
-    repeat: "none",
-  });
-  const logs = server.db
-    .select()
-    .from(activityEntry)
-    .where(
-      and(
-        eq(activityEntry.workspaceId, ws),
-        eq(activityEntry.kind, "calendar"),
-      ),
-    )
-    .all();
-  expect(logs[0]).toMatchObject({
-    summaryKey: "calendarCreated",
-    objectId: events[0]?.id,
-    forMemberId: humanId,
-  });
+  expect(eventsOf(server, ws)).toHaveLength(0);
   scene.setReply(
     invoice(
       [],
@@ -117,11 +107,8 @@ test("a sure due date adds the follow-up and its agenda entry; a doubtful one on
   const second = await scene.upload(server.browser, "bail.txt", "Bail.");
   expect(second.status).toBe(201);
   await idle();
-  const doubtful = (await listFollowUps(server, ws)).find(
-    (item) => item.title === "Signer le bail",
-  );
-  expect(doubtful?.done.calendar).toBeNull();
-  expect(eventsOf(server, ws)).toHaveLength(1);
+  expect(await listFollowUps(server, ws)).toHaveLength(2);
+  expect(eventsOf(server, ws)).toHaveLength(0);
 });
 
 test("deciding creates the day-before reminder and a mail request to the agent; another person gets 404", async () => {
@@ -144,7 +131,7 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
   expect(decided.status).toBe(200);
   expect(followUpSchema.parse(await decided.json())).toMatchObject({
     status: "done",
-    done: { calendar: "alone", reminder: true, mail: true },
+    done: { calendar: "chosen", reminder: true, mail: true },
   });
   const events = eventsOf(server, ws);
   expect(events).toHaveLength(2);
@@ -159,6 +146,10 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
     endsAt: new Date("2099-01-14T09:00:00.000Z"),
     createdByMemberId: humanId,
     repeat: "none",
+  });
+  expect(calendarLogs(server, ws)[0]).toMatchObject({
+    summaryKey: "calendarCreated",
+    forMemberId: humanId,
   });
   const sent = server.db
     .select()

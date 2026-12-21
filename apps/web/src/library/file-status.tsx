@@ -1,7 +1,7 @@
 import type { DocumentDetail } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 
-/** What the tab says while a file is being read or could not be read. */
+/** What the tab says of a file not read and classified yet, or that could not be. */
 export function FileStatusNotice({
   status,
 }: {
@@ -10,6 +10,9 @@ export function FileStatusNotice({
   const { t } = useTranslation("rooms");
   if (status === "pending") {
     return <p className="t2 text-sm">{t("library.files.pending")}</p>;
+  }
+  if (status === "waiting" || status === "unclassified") {
+    return <p className="t2 text-sm">{t(`library.files.${status}`)}</p>;
   }
   if (status === "failed") {
     return (

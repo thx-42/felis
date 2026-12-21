@@ -577,7 +577,16 @@
       "peoplePick": "与此文档关联的卡片",
       "peopleSave": "保存",
       "peopleDialogEmpty": "此工作区没有卡片。",
-      "classifiedBy": "✦ 由 {{name}} 分类"
+      "classifiedBy": "✦ 由 {{name}} 分类",
+      "waiting": "待归类",
+      "unclassified": "未归类",
+      "ingestion": {
+        "label": "归类",
+        "auto": "自动",
+        "batch": "每 5 个一批",
+        "manual": "手动",
+        "run": "立即归类（{{count}}）"
+      }
     },
     "skills": {
       "listLabel": "技能列表",

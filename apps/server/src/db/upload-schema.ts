@@ -39,7 +39,9 @@ export const documentText = sqliteTable(
     libraryKey: text("library_key").notNull(),
     /** The file's path in the library, under `documents/`. */
     path: text("path").notNull(),
-    status: text("status", { enum: ["pending", "read", "failed"] }).notNull(),
+    status: text("status", {
+      enum: ["pending", "waiting", "unclassified", "read", "failed"],
+    }).notNull(),
     text: text("text"),
     method: text("method", { enum: ["pdf-text", "ocr", "docx", "plain"] }),
     pages: integer("pages").notNull().default(0),
@@ -51,3 +53,11 @@ export const documentText = sqliteTable(
     index("document_text_status").on(t.status),
   ],
 );
+
+/** When a workspace's new files are classified; no row means at once. */
+export const documentIngestion = sqliteTable("document_ingestion", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  mode: text("mode", { enum: ["auto", "batch", "manual"] }).notNull(),
+});

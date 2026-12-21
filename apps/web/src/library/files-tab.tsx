@@ -11,6 +11,7 @@ import {
 import { FileInfo } from "./file-info.tsx";
 import { FileList } from "./file-list.tsx";
 import { FilePreview } from "./file-preview.tsx";
+import { IngestionControls } from "./ingestion-controls.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 function AddFilesButton({ scope }: { scope: LibraryScope }) {
@@ -82,6 +83,10 @@ export function FilesTab({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-none items-center justify-end gap-2 border-b border-line px-4 py-2 md:px-5">
+        <IngestionControls
+          scope={scope}
+          reading={shown.some((doc) => doc.status === "pending")}
+        />
         <AddFilesButton scope={scope} />
       </div>
       {empty ? (
