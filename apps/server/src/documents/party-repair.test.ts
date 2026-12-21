@@ -89,3 +89,14 @@ test("a mark is not added when two sightings disagree, and is when a later one c
     ),
   ).toBe("Néril Exemple (fils)");
 });
+
+test.each([
+  ["M. Jean Exemple (père)", "Mme Jean Exemple (fils)"],
+  ["Mme Ada Exemple épouse Rouge", "Mme Ada Exemple épouse Bleu"],
+  ["ليلى بنت سالم", "السيدة ليلى بنت سالم"],
+  ["Ali Ben Salem", "M. Ali Ben Salem Jr."],
+  ["Lina Bint Salem", "Mme Lina Bint Salem"],
+  ["Hélène Exemple", "Mme Hélène Exemple"],
+])("corrects unambiguous marks on %s", (name, written) => {
+  expect(repairName(name, `${written.normalize("NFD")} signe`)).toBe(written);
+});

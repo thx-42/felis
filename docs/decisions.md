@@ -5156,3 +5156,7 @@ Revue indépendante (Astra) de la lecture IA. `repairParties` n'ajoute plus une 
 ## D-338 · Confiance des faits
 
 Le modèle doit chiffrer chaque fait de partie. Les anciennes lectures restent valides, une confiance absente vaut le minimum (0) et ne confirme jamais le fait.
+
+## D-339 · Marques contradictoires
+
+Comparaison après normalisation NFC, civilités arabes comprises. Une marque univoque remplace celle du modèle. Après « épouse », seul le premier mot (éventuellement composé avec trait d’union) est repris pour ne pas annexer le verbe suivant.

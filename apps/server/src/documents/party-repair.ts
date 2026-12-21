@@ -1,9 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
-import {
-  generationOf,
-  isProfessional,
-  parseName,
-} from "../people/name-parse.ts";
+import { isProfessional, parseName, sexOfName } from "../people/name-parse.ts";
 
 const escapeRegex = (word: string) =>
   word.replaceAll(/[.*+?^${}()|[\]\\]/gu, "\\$&");
@@ -14,7 +10,7 @@ function plain(text: string): string {
     .map((char) => {
       if (char === "’") return "'";
       const base = char.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-      return base.length === 1 ? base : char;
+      return base.length === char.length ? base : char;
     })
     .join("");
 }
@@ -22,18 +18,21 @@ function plain(text: string): string {
 type Sighting = { before: string; written: string; after: string };
 
 const generation =
-  /^[\s,]*(\(\s*(?:fils|père|pere|junior|jr|senior|sr)\.?\s*\)|(?:fils|père|pere|junior|jr|senior|sr)\.?(?=\s*(?:[,;)\n]|$)))/iu;
+  /^[\s,]*(\(\s*(?:fils|père|pere|junior|jr|senior|sr)\.?\s*\)|(?:jr|sr)\.(?=\s)|(?:fils|père|pere|junior|jr|senior|sr)\.?(?=\s*(?:[,;)\n]|$)))/iu;
 const married =
-  /^[\s,]*((?:épouse|epouse)\s+(?!de\b|d['’]|du\b)\p{Lu}[\p{L}'’-]+(?:\s+(?!n[ée]e\b)\p{Lu}[\p{L}'’-]+)?)/iu;
+  /^[ \t,]*((?:épouse|epouse)[ \t]+(?!de\b|d['’]|du\b)\p{L}[\p{L}'’-]*)/iu;
 
 /** Every place the name is written, with the word before it and what follows. */
 function sightings(words: string[], text: string): Sighting[] {
+  text = text.normalize("NFC");
   const flat = plain(text);
   if (flat.length !== text.length || !words.length) return [];
-  const body = words.map((word) => escapeRegex(plain(word))).join("[\\s,'-]+");
+  const body = words
+    .map((word) => escapeRegex(plain(word.normalize("NFC"))))
+    .join("[\\s,'-]+");
   const finder = new RegExp(
     `(?:(?<![\\p{L}\\p{N}])([\\p{L}.]{1,20})[^\\S\\n]+)?(?<![\\p{L}\\p{N}])(${body})(?![\\p{L}\\p{N}])(?=([^\\n;]{0,60}))`,
-    "gu",
+    "giu",
   );
   return [...flat.matchAll(finder)].map((found) => {
     const start = found.index ?? 0;
@@ -54,7 +53,7 @@ function civility(name: string, seen: Sighting[]): string {
   const marks = new Set(
     seen
       .map((one) => one.before)
-      .filter((word) => /^\p{Lu}\p{L}*\.?$/u.test(word))
+      .filter((word) => /^\p{L}+\.?$/u.test(word))
       .filter((word) => civil(`${word} ${name}`))
       .map((word) => word),
   );
@@ -80,18 +79,31 @@ function agreed(seen: Sighting[], pattern: RegExp): string {
  * back from the text, whatever the model chose to keep.
  */
 export function repairName(name: string, text: string): string {
-  const bare = parseName(name).people[0]?.bare ?? name;
+  const parsed = parseName(name);
+  if (parsed.couple) return name;
+  const bare =
+    parsed.people[0]?.bare.replace(/\s+[ée]pouse\s+.+$/iu, "") ?? name;
   const words = bare.trim().split(/\s+/u);
   let seen = sightings(words, text);
   if (!seen.length) seen = sightings([...words].reverse(), text);
   if (!seen.length) return name;
   let repaired = name;
-  const mark = civil(repaired) ? "" : civility(bare, seen);
-  if (mark) repaired = `${mark} ${repaired}`;
+  const mark = civility(bare, seen);
+  const titled = `${mark} ${bare}`;
+  if (
+    mark &&
+    (!civil(name) ||
+      sexOfName(name) !== sexOfName(titled) ||
+      isProfessional(name) !== isProfessional(titled))
+  ) {
+    repaired = civil(name) ? name.replace(/^\S+/u, mark) : `${mark} ${name}`;
+  }
   const tail = agreed(seen, generation);
-  if (tail && !generationOf(repaired)) repaired = `${repaired} ${tail.trim()}`;
+  if (tail)
+    repaired = `${repaired.replace(/\s+\(?(?:fils|junior|jr|jun|père|pere|senior|sr|sen)\.?\)?$/iu, "")} ${tail}`;
   const wife = agreed(seen, married);
-  if (wife && !/[ée]pouse/iu.test(repaired)) repaired = `${repaired} ${wife}`;
+  if (wife)
+    repaired = `${repaired.replace(/\s+[ée]pouse\s+.+$/iu, "")} ${wife}`;
   return repaired;
 }
 
