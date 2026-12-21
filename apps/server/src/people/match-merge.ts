@@ -27,7 +27,7 @@ export function samePerson(left: string, right: string): boolean {
   );
   return (
     result.clash === "none" &&
-    result.shared.includes("family") &&
+    result.shared.some((field) => ["family", "given"].includes(field)) &&
     !result.different.some((field) =>
       ["sex", "sexGuess", "given", "family"].includes(field),
     )
