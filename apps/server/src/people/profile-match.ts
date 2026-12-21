@@ -47,6 +47,7 @@ function normalized(k: Key, value: string) {
           .replace(/\ball\b/g, "allee")
           .replace(/\brte\b/g, "route")
           .replace(/\bcrs\b/g, "cours")
+          .replace(/(\p{L})str\b/gu, "$1strasse")
           .replace(/\bst\b/g, "saint")
           .replace(/\bste\b/g, "sainte")
       : undefined;

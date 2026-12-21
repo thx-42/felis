@@ -5105,3 +5105,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   identiques comptent au niveau de la personne, −6 ne suffisait plus : « M. Jean DURAND (fils) » se
   liait à 98 % au père. Détecté en rejouant le lot 4 sur l’instance ; test dans
   identity-crowd.test.ts. Une mention explicite crée donc une nouvelle fiche.
+- **Allemand** (lot 5 fictif) : ä/ö/ü écrits ae/oe/ue (« Jürgen MÜLLER » / « Juergen Mueller ») sont
+  une même écriture, « ß » vaut « ss », « Hauptstr. » vaut « Hauptstraße » dans les adresses. Espagnol,
+  italien et portugais (noms à deux familles, Sig./Sig.ra, « C/ » pour calle) : fiches justes, rien à changer.

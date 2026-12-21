@@ -25,6 +25,9 @@ function skeleton(word: string) {
   return word
     .replaceAll(/(.)\1+/gu, "$1")
     .replaceAll("ou", "u")
+    .replaceAll("ue", "u")
+    .replaceAll("oe", "o")
+    .replaceAll("ae", "a")
     .replaceAll("ee", "i")
     .replaceAll("ph", "f")
     .replaceAll("y", "i");
