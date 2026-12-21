@@ -119,6 +119,23 @@ const cases: Case[] = [
     card: "M. DELMAS Paul",
   },
   {
+    title: "Arabic civility is not part of the name",
+    name: "السيد Paul Delmas",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "a neighbour of the same street, another family",
+    name: "M. Hugo Perrin",
+    data: [f("Adresse", acacias)],
+    expect: "new",
+  },
+  {
+    title: "same family initial only, another given name",
+    name: "N. Delmas",
+    expect: "ask",
+  },
+  {
     title: "wrong sex in another language",
     name: "Frau Paul Delmas",
     expect: "new",
