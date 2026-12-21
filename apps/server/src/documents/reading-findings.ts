@@ -37,6 +37,7 @@ export async function finishBatch(batch: ReadingJob[], job: ReadingJob) {
     );
     if (!workspaceId.startsWith("agent:"))
       await postDossierAlerts({
+        source: "upload",
         deps: first.deps,
         workspaceId,
         agentMemberId: doc.classifiedBy,

@@ -273,7 +273,13 @@ export async function libraryTool(
       action,
       planning: planningIn(where.db, where.threadId),
     });
-  if (verdict !== "allow" || !run || !where.dataDir) {
+  if (
+    verdict !== "allow" ||
+    !run ||
+    !where.dataDir ||
+    ((name === "write_note" || name === "delete_note") &&
+      docScopeNow() !== "all")
+  ) {
     return {
       text: refusalText(locale, { action: action ?? "library.read" }),
       failed: true,

@@ -14,7 +14,7 @@ afterEach(() => scene?.server.cleanup());
 
 test("an agent working for a reader opens only the reader's documents", async () => {
   scene = await readerScene();
-  const { server, ws, agentId, leaBrowser, leaMemberId } = scene;
+  const { server, leaBrowser, leaMemberId } = scene;
   expect(
     (await scene.upload(leaBrowser, "lea.txt", "Bail de Léa")).status,
   ).toBe(201);
@@ -27,18 +27,7 @@ test("an agent working for a reader opens only the reader's documents", async ()
     body: JSON.stringify({ body: "Note privée" }),
   });
   expect(put.ok).toBe(true);
-  const seat = server.db
-    .select({ id: member.id })
-    .from(member)
-    .where(and(eq(member.agentId, agentId), eq(member.workspaceId, ws)))
-    .get();
-  const where = {
-    db: server.db,
-    registry: createSecretRegistry(),
-    dataDir: server.dataDir,
-    workspaceId: ws,
-    agentMemberId: seat?.id ?? "",
-  };
+  const where = reader(scene);
   const asLea = { memberId: leaMemberId, forThem: forThemKinds.reader };
   const listed = await forRequester(asLea, () =>
     libraryTool(where, "search_library", { query: "" }),
@@ -50,6 +39,22 @@ test("an agent working for a reader opens only the reader's documents", async ()
     libraryTool(where, "read_note", { path: "Journal" }),
   );
   expect(note.failed).toBe(true);
+  for (const tool of ["write_note", "delete_note"]) {
+    expect(
+      (
+        await forRequester(asLea, () =>
+          libraryTool(where, tool, {
+            path: "Journal",
+            content: "changed",
+            mode: "replace",
+          }),
+        )
+      ).failed,
+    ).toBe(true);
+  }
+  expect(
+    (await libraryTool(where, "read_note", { path: "Journal" })).text,
+  ).toContain("Note privée");
   const teoPath = (
     await libraryTool(where, "search_library", { query: "" })
   ).text
@@ -57,8 +62,31 @@ test("an agent working for a reader opens only the reader's documents", async ()
     .map((line) => line.replace(/^- /, ""))
     .find((path) => path.includes("teo"));
   expect(teoPath).toBeDefined();
+  expect(
+    (
+      await leaBrowser.get(
+        `${scene.base}/documents/retry?path=${encodeURIComponent(teoPath ?? "")}`,
+        { method: "POST" },
+      )
+    ).status,
+  ).toBe(403);
   const other = await forRequester(asLea, () =>
     libraryTool(where, "document_read", { path: teoPath }),
   );
   expect(other.failed).toBe(true);
 });
+
+function reader({ server, agentId, ws }: ReaderScene) {
+  const seat = server.db
+    .select({ id: member.id })
+    .from(member)
+    .where(and(eq(member.agentId, agentId), eq(member.workspaceId, ws)))
+    .get();
+  return {
+    db: server.db,
+    registry: createSecretRegistry(),
+    dataDir: server.dataDir,
+    workspaceId: ws,
+    agentMemberId: seat?.id ?? "",
+  };
+}

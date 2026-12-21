@@ -5182,3 +5182,7 @@ Le rang de D-341 accompagne désormais la relation jusqu’au contrôle des fich
 ## D-344 · Conservation des imports et attribution des corrections
 
 La migration 0116 invalide les imports au changement de boîte ou de compte, jamais pour la cadence. Chaque nouvelle décision de dossier conserve son auteur dans l’historique. Les anciens auteurs inconnus restent absents.
+
+## D-345 · Périmètre des actions documentaires
+
+Les alertes de collecte ne portent que sur la collecte, celles du déposant sur ses propres dépôts. Les outils de notes refusent les mutations en périmètre restreint. Seuls le déposant et les gestionnaires relancent une lecture partagée.

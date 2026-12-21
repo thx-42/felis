@@ -17,6 +17,7 @@ type Where = {
   workspaceId: string;
   agentMemberId: string;
   memberId: string;
+  source: "feed" | "upload";
 };
 
 type Anomaly = ReturnType<typeof dossierReport>["anomalies"][number];
@@ -59,7 +60,12 @@ export async function postDossierAlerts(where: Where): Promise<number> {
   const { deps, workspaceId, agentMemberId, memberId } = where;
   const { db } = deps;
   if (!readerMayTell(agentMemberId)) return 0;
-  const entries = await visibleEvents({ ...deps, target: workspaceId }, "all");
+  const entries = await visibleEvents(
+    { ...deps, target: workspaceId },
+    where.source === "feed" ? "all" : { memberId, uploaderOnly: true },
+    undefined,
+    where.source === "feed",
+  );
   const report = dossierReport(entries, today());
   const keyed = report.anomalies.map((a) => ({ a, key: keyOf(a) }));
   const told = alreadyTold(

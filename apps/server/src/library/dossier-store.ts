@@ -122,10 +122,14 @@ export async function visibleEvents(
   where: DocumentDeps & { target: LibraryTarget },
   scope: DocScope,
   knownAt?: string,
+  feedOnly = false,
 ) {
   const key = libraryKey(where.target);
-  const keys =
-    scope === "all" && !key.startsWith("agent:") ? [key, `feed:${key}`] : [key];
+  const keys = feedOnly
+    ? [`feed:${key}`]
+    : scope === "all" && !key.startsWith("agent:")
+      ? [key, `feed:${key}`]
+      : [key];
   const visible = sql`SELECT value FROM json_each(${JSON.stringify(keys)})`;
   const source = knownAt
     ? sql`(SELECT * FROM (

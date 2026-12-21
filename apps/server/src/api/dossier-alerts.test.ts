@@ -89,4 +89,8 @@ test("anomalies of pieces nobody brought go to the workspace's managers only", a
   expect(told.every((row) => owners.includes(row.memberId))).toBe(true);
   expect(told.some((row) => row.memberId === leaMemberId)).toBe(false);
   expect(alerts()).toHaveLength(1);
+  reply();
+  await scene.upload(scene.leaBrowser, "unrelated.txt", "Unrelated");
+  await idle();
+  expect(alerts()).toHaveLength(1);
 });

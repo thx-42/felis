@@ -22,6 +22,7 @@ export async function alertManagers(deps: DocumentDeps, workspaceId: string) {
     .filter((m) => m.role === "owner" || hasRight(book, m.id, "workspace"));
   for (const { id } of managers)
     await postDossierAlerts({
+      source: "feed",
       deps,
       workspaceId,
       agentMemberId: seat.memberId,

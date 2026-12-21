@@ -11,9 +11,9 @@ import { type Context, Hono } from "hono";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { user } from "../db/schema.ts";
-import { AppError } from "../errors.ts";
+
 import { discoveries } from "../library/discoveries.ts";
-import { documentPathSchema } from "../library/document-files.ts";
+
 import { setDocumentPeople } from "../library/document-people.ts";
 import { retryReading } from "../library/document-progress.ts";
 import { renameDocument } from "../library/document-rename.ts";
@@ -27,7 +27,7 @@ import {
 } from "../library/document-store.ts";
 import { enrichDocumentSummaries } from "../library/document-summaries.ts";
 import { knowledge } from "../library/knowledge.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { type LibraryTarget, readNoteContent } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { type CardViewer, viewerOf } from "../people/card-access.ts";
 import { requireRight } from "../roles/role-guard.ts";
@@ -35,6 +35,7 @@ import { dossierRoutes } from "./dossiers.ts";
 import { confidenceRoutes } from "./library-confidence.ts";
 import {
   documentHeaders,
+  pathOf,
   sharedFile,
   uploadLimit,
 } from "./library-document-files.ts";
@@ -74,14 +75,6 @@ function personalAgentTarget(db: Database): ResolveAccess {
       viewer: viewerOf(db, home.homeWorkspaceId, home.ownerMemberId),
     };
   };
-}
-
-function pathOf(context: LibraryContext): string {
-  const parsed = documentPathSchema.safeParse(context.req.query("path"));
-  if (!parsed.success) {
-    throw new AppError("INVALID_REQUEST", "api:errors.documentPath");
-  }
-  return parsed.data;
 }
 
 const handleOf = (db: Database, userId: string) =>
@@ -196,6 +189,12 @@ function mountDocumentWrites(
       await readDocument({ db, dataDir }, access.target, path, {
         viewer: access.viewer,
       });
+      if (
+        typeof access.target === "string" &&
+        (await readNoteContent(dataDir, access.target, path)).header
+          .added_by !== access.memberId
+      )
+        requireRight(db, context.var.userId, access.workspaceId, "workspace");
       retryReading({ db, dataDir }, access.target, path);
       return context.body(null, 202);
     })
