@@ -60,6 +60,7 @@ export function indexedCards(
     .select()
     .from(card)
     .where(eq(card.workspaceId, workspace))
+    .orderBy(card.id)
     .all();
   return rows
     .filter((row) => maySeeCard(viewer, row))

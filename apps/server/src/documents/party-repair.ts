@@ -63,6 +63,17 @@ function civility(name: string, seen: Sighting[]): string {
   return marks.size === 1 && others <= 1 ? ([...marks][0] ?? "") : "";
 }
 
+/** What follows the name, if every sighting that has something says the same (« père » here, « fils » there: two people). */
+function agreed(seen: Sighting[], pattern: RegExp): string {
+  const marks = new Map(
+    seen.flatMap((one) => {
+      const mark = pattern.exec(one.after)?.[1];
+      return mark ? [[mark.toLowerCase(), mark] as const] : [];
+    }),
+  );
+  return marks.size === 1 ? ([...marks.values()][0] ?? "") : "";
+}
+
 /**
  * The reading may drop what the document writes next to a name: « M. », « Dr »,
  * « (fils) », « épouse VIDAL ». Those decide who someone is, so they are put
@@ -73,14 +84,13 @@ export function repairName(name: string, text: string): string {
   const words = bare.trim().split(/\s+/u);
   let seen = sightings(words, text);
   if (!seen.length) seen = sightings([...words].reverse(), text);
-  const [first] = seen;
-  if (!first) return name;
+  if (!seen.length) return name;
   let repaired = name;
   const mark = civil(repaired) ? "" : civility(bare, seen);
   if (mark) repaired = `${mark} ${repaired}`;
-  const tail = generation.exec(first.after)?.[1];
+  const tail = agreed(seen, generation);
   if (tail && !generationOf(repaired)) repaired = `${repaired} ${tail.trim()}`;
-  const wife = married.exec(first.after)?.[1];
+  const wife = agreed(seen, married);
   if (wife && !/[ée]pouse/iu.test(repaired)) repaired = `${repaired} ${wife}`;
   return repaired;
 }

@@ -74,3 +74,18 @@ test("a text without any space does not stall the search", () => {
   repairName("Jean Martin", "あ".repeat(120_000));
   expect(Date.now() - started).toBeLessThan(500);
 });
+
+test("a mark is not added when two sightings disagree, and is when a later one carries it", () => {
+  expect(
+    repairName(
+      "Néril Exemple",
+      "Père : Néril Exemple (père). Fils : Néril Exemple (fils).",
+    ),
+  ).toBe("Néril Exemple");
+  expect(
+    repairName(
+      "Néril Exemple",
+      "Néril Exemple signe. Néril Exemple (fils) paie.",
+    ),
+  ).toBe("Néril Exemple (fils)");
+});

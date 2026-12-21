@@ -68,7 +68,12 @@ const maxRelationsPerParty = 2;
 export function strongest(relations: readonly Relation[]): Relation[] {
   const seen = new Map<string, number>();
   return [...relations]
-    .sort((a, b) => b.confidence - a.confidence)
+    .sort(
+      (a, b) =>
+        b.confidence - a.confidence ||
+        a.party.localeCompare(b.party) ||
+        a.cardId.localeCompare(b.cardId),
+    )
     .filter((item) => {
       const count = seen.get(fold(item.party)) ?? 0;
       seen.set(fold(item.party), count + 1);

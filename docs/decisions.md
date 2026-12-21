@@ -5148,3 +5148,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 ## D-336 · Lecture IA plus stable
 
 Les lectures par clé d'API demandent `temperature: 0` (nouvel essai sans elle seulement sur une erreur 400 qui la refuse ; Claude et Codex l'ignorent). Après la lecture, `repairParties` rétablit depuis le texte source ce que le modèle perd d'un tirage à l'autre : civilité, marque de génération (fils/Jr), nom d'épouse. Rien n'est ajouté si les occurrences du texte se contredisent. `association` et `asso` deviennent des mots de liaison des noms d'organisations.
+
+## D-337 · Marques vérifiées sur toutes les occurrences, départages stables
+
+Revue indépendante (Astra) de la lecture IA. `repairParties` n'ajoute plus une génération ou un nom d'épouse que si toutes les occurrences du nom qui en portent une disent la même chose (« père » ici, « fils » là : deux personnes, on s'abstient). Les égalités avant une limite (cartes du contexte, relations par partie) sont départagées par identifiant. Reste à faire, plus lourd : vérifier les marques produites par le modèle, relations par identifiant local, confiance explicite, parties omises.
