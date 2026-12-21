@@ -63,6 +63,9 @@ function connect(
       const family =
         kind === "address" ? householdName({ node, item }) : undefined;
       const household = family && family === householdName(other);
+      // A file does not belong to a household: it already hangs on the address.
+      if (household && (node.kind === "file" || other.node.kind === "file"))
+        continue;
       graph.edges.push({
         from: other.node.id,
         to: node.id,
