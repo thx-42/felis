@@ -19,9 +19,10 @@ import {
   type CardMatch,
   createPartyCard,
 } from "../people/party-card.ts";
+import { expandParties, withCivility } from "../people/party-expand.ts";
 import { frequencies, profileOf } from "../people/profile-match.ts";
 
-import { couple, groupHouseholds } from "./households.ts";
+import { groupHouseholds } from "./households.ts";
 import { noteRelations, type Relation } from "./relations.ts";
 
 export { normalizedPartyName };
@@ -66,7 +67,6 @@ function bestCandidate(
   name: string,
   party: DocumentParty,
   candidates: readonly PartyCandidate[],
-  linked: CardMatch[],
 ) {
   const company = party.kind === "company";
   const eligible = candidates.filter(
@@ -76,17 +76,13 @@ function bestCandidate(
   const ranked = eligible
     .map((candidate) => ({
       candidate,
-      ...matchScore({ name, data: party.data }, candidate, weights),
+      ...matchScore(
+        { name, kind: party.kind, data: party.data },
+        candidate,
+        weights,
+      ),
     }))
-    .filter(
-      (result) =>
-        result.score >= 50 &&
-        (company ||
-          !result.reasons.includes("sameAddress") ||
-          result.score >= 90 ||
-          (!linked.some((item) => item.id === result.candidate.row.id) &&
-            couple(name) === couple(result.candidate.row.name))),
-    );
+    .filter((result) => result.score >= 50);
   ranked.sort(
     (a, b) =>
       Number(b.score >= 90) - Number(a.score >= 90) ||
@@ -140,7 +136,7 @@ function linkParty(
   const { db, path, document } = state;
   const name = party.name.trim();
   if (name === "") return;
-  const best = bestCandidate(name, party, state.candidates, state.linked);
+  const best = bestCandidate(name, party, state.candidates);
   const about = {
     name: document.name,
     path,
@@ -247,7 +243,8 @@ export function linkDocumentParties(input: {
       linked: [],
       at,
     };
-    for (const party of parties) linkParty(actor, state, party);
+    for (const party of expandParties(parties))
+      linkParty(actor, state, withCivility(party));
     groupHouseholds(
       actor,
       document.addedBy,

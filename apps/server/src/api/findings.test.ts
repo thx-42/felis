@@ -171,7 +171,7 @@ test("one review gathers two queued files and settles an uploader's question", a
   }
 });
 
-test("a couple joins a person with the same surname and address from a previous reading", async () => {
+test("a couple, a man and a woman, joins the person with the same surname and address from a previous reading", async () => {
   const { server, base, upload, setReply } = await readerScene();
   try {
     for (const name of ["Lune AZUR", "M. et Mme AZUR"]) {
@@ -190,7 +190,7 @@ test("a couple joins a person with the same surname and address from a previous 
     expect(circle).toBeDefined();
     expect(
       graph.nodes.filter((node) => node.circleId === circle?.id),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   } finally {
     await server.cleanup();
   }

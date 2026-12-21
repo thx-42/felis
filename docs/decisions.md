@@ -4992,3 +4992,23 @@ la mémoire, elle retient jusqu’à 64 groupes de quatre mots longs par pièce,
 trop fréquents et ne montre qu’un extrait par ensemble de pièces. Une correspondance signifie
 que la même information apparaît dans les sources, sans conclure à une identité. Tout est
 recalculé à l’ouverture de la carte depuis les données locales disponibles, sans réingestion.
+
+## D-327 — Reconnaître une personne par son nom, son sexe et ses écarts (tranche 32)
+
+Teo a relevé des questions absurdes : deux locataires à la même adresse pris pour une seule
+personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frère comparé à son père.
+
+- **Civilité = sexe.** M., Mr, Monsieur, Herr, Señor, 先生… donnent « homme » ; Mme, Mlle, Mrs,
+  Frau, Señora, 女士… donnent « femme » ; Dr, Me, Prof. sont retirés sans sexe. Elle ne compte
+  plus comme un mot du nom (c’est elle qui rendait « M. LAHDERI » et « M. TRABELSI » « de même
+  nom »). Le sexe est gardé comme fait de la fiche (confiance 100, source = la civilité).
+  On ne déduit pas le sexe d’un prénom.
+- **Couple.** « Mr et Mme X », « Herr und Frau X », « Jean et Marie Dupont » sont deux
+  personnes qui partagent le nom de famille ; chacune est rapprochée séparément.
+- **Écart de mots.** Quand chaque nom a un mot sans équivalent chez l’autre (autre prénom, autre
+  nom de famille), c’est un écart : « mots différents ». Écart total : score ≤ 20, écart
+  partiel (même nom de famille, prénom différent : un proche) : ≤ 40, sauf date de naissance
+  commune. Une adresse, un téléphone ou un nom de famille partagés ne rapprochent donc plus
+  deux personnes que leurs mots opposent.
+- **Sexe opposé** (civilité ou fait) : score ≤ 25, même avec le même nom et la même adresse.
+- Aucun appel au modèle : tout est déterministe et expliqué par les raisons de la question.

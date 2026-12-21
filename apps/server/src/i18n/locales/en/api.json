@@ -147,7 +147,9 @@
       "sameEmail": "same email",
       "samePhone": "same phone",
       "sameSiren": "same SIREN",
-      "sameAddress": "same address"
+      "sameAddress": "same address",
+      "differentWords": "different words (another given or family name)",
+      "differentSex": "different sex"
     },
     "about": {
       "key": "What it is",

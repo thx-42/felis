@@ -9,10 +9,6 @@ import { insertCircle, listCircles } from "../people/card-store.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { entities, personName } from "./entities.ts";
 
-export function couple(name: string) {
-  return personName(name).value.startsWith("couple:");
-}
-
 function addresses(actor: CardActor, row: CardRow) {
   const values = new Map<string, string>();
   for (const { key, value } of actor.db
@@ -97,9 +93,7 @@ export function groupHouseholds(
       const matches = people.filter(
         (other) =>
           (linked.has(other.id) ||
-            ((couple(row.name) || couple(other.name)) &&
-              family &&
-              family === personName(other.name).family)) &&
+            (family && family === personName(other.name).family)) &&
           addresses(actor, other).has(key),
       );
       group({ ...actor, agent: {} }, matches, label);

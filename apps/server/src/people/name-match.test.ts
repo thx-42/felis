@@ -233,3 +233,45 @@ test("equivalent values across novel fields help rank candidates without authori
     matchScore({ name: "Theo Babou", data }, teo).similarity,
   );
 });
+
+const home = {
+  key: "Adresse",
+  value: "12 rue des Tilleuls, 77120 Coulommiers",
+};
+const durand: MatchCandidate = {
+  names: ["M. DURAND Paul"],
+  facts: [home],
+};
+const score = (name: string, candidate: MatchCandidate, data = [home]) =>
+  matchScore({ name, data }, candidate);
+
+test("a civility is not a shared word: two tenants at one address stay two people", () => {
+  const rossi = { names: ["M. ROSSI Luca"], facts: [home] };
+  const result = score("M. KARIMI Samir", rossi);
+  expect(result.score).toBeLessThan(50);
+  expect(result.reasons).not.toContain("sameName");
+});
+
+test("the same name with another civility, case or order is the same name", () => {
+  expect(score("DURAND PAUL", durand, []).score).toBeGreaterThanOrEqual(99);
+  expect(score("Paul Durand", durand, []).score).toBeGreaterThanOrEqual(99);
+  expect(
+    score("Monsieur Paul DURAND", durand, []).score,
+  ).toBeGreaterThanOrEqual(99);
+});
+
+test("same family name, another given name is a relative, not the same person", () => {
+  const result = score("DURAND Lea", durand);
+  expect(result.score).toBeLessThan(50);
+  expect(result.reasons).toContain("differentWords");
+});
+
+test("another sex, even with the same family name and address, is another person", () => {
+  const result = score("Mme DURAND", durand);
+  expect(result.score).toBeLessThanOrEqual(25);
+  expect(result.reasons).toContain("differentSex");
+});
+
+test("a family name alone, same sex and same address, may be that person", () => {
+  expect(score("M. DURAND", durand).score).toBeGreaterThanOrEqual(50);
+});

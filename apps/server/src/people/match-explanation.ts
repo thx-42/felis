@@ -22,6 +22,8 @@ const reasonKeys: Record<MatchReason, TextKey> = {
   samePhone: "api:people.reasons.samePhone",
   sameSiren: "api:people.reasons.sameSiren",
   sameAddress: "api:people.reasons.sameAddress",
+  differentWords: "api:people.reasons.differentWords",
+  differentSex: "api:people.reasons.differentSex",
 };
 
 export function explainMatch(

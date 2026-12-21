@@ -1,0 +1,191 @@
+import { fold } from "../documents/fold.ts";
+
+export type Sex = "m" | "f";
+export type ParsedPerson = {
+  sex?: Sex;
+  /** Folded words without civility or particles, in written order. */
+  words: string[];
+  /** Words written in capitals in a name that also has lower-case ones. */
+  family: string[];
+  /** The name as written, and without its civility. */
+  label: string;
+  bare: string;
+};
+export type ParsedName = { people: ParsedPerson[]; couple: boolean };
+
+// Civilities, already folded (no accent, no dot, lower case), by language.
+const male = new Set([
+  "m",
+  "mr",
+  "mister",
+  "monsieur",
+  "sir",
+  "herr",
+  "sr",
+  "senor",
+  "don",
+  "signor",
+  "sig",
+]);
+const female = new Set([
+  "mme",
+  "mm",
+  "madame",
+  "mrs",
+  "ms",
+  "miss",
+  "mlle",
+  "mademoiselle",
+  "frau",
+  "fraulein",
+  "sra",
+  "senora",
+  "srta",
+  "senorita",
+  "dona",
+  "signora",
+  "sig ra",
+]);
+const neutral = new Set([
+  "dr",
+  "docteur",
+  "doctor",
+  "doctora",
+  "dra",
+  "pr",
+  "prof",
+  "professeur",
+  "professor",
+  "me",
+  "maitre",
+  "mx",
+  "ing",
+  "dott",
+  "dottor",
+]);
+const particles = new Set([
+  "de",
+  "du",
+  "des",
+  "la",
+  "le",
+  "les",
+  "d",
+  "l",
+  "van",
+  "von",
+  "der",
+  "den",
+  "di",
+  "da",
+  "del",
+  "dos",
+  "das",
+]);
+// East Asian honorifics follow the name: 王先生, 山田様.
+const suffixes: [RegExp, Sex | undefined][] = [
+  [/\s*(?:先生|先生们)$/u, "m"],
+  [/\s*(?:女士|小姐|夫人|太太)$/u, "f"],
+  [/\s*(?:様|さん|殿|君|氏)$/u, undefined],
+];
+const joiner = /\s+(?:et|and|und|y)\s+|\s*&\s*/iu;
+
+function civility(word: string, rest: number): Sex | "none" | undefined {
+  const key = fold(word);
+  if (female.has(key)) return "f";
+  if (male.has(key) && rest > 0) return "m";
+  if (neutral.has(key) && rest > 0) return "none";
+  return undefined;
+}
+
+function stripTitles(tokens: string[], whole: boolean) {
+  let sex: Sex | undefined;
+  let index = 0;
+  while (index < tokens.length - (whole ? 0 : 1)) {
+    const found = civility(
+      tokens[index] ?? "",
+      whole ? 1 : tokens.length - index - 1,
+    );
+    if (!found) break;
+    if (found !== "none") sex = found;
+    index += 1;
+  }
+  return { sex, rest: tokens.slice(index) };
+}
+
+function person(raw: string, whole = false): ParsedPerson {
+  let text = raw.normalize("NFKC").trim();
+  let sex: Sex | undefined;
+  for (const [pattern, value] of suffixes) {
+    if (pattern.test(text)) {
+      text = text.replace(pattern, "");
+      sex = value ?? sex;
+    }
+  }
+  const titled = stripTitles(text.split(/\s+/).filter(Boolean), whole);
+  sex = titled.sex ?? sex;
+  const words: string[] = [];
+  const family: string[] = [];
+  const mixed =
+    titled.rest.some((word) => /\p{Ll}/u.test(word)) &&
+    titled.rest.some((word) => /^\p{Lu}{2,}$/u.test(word));
+  for (const word of titled.rest.flatMap((w) => fold(w).split(" "))) {
+    if (!word || particles.has(word)) continue;
+    words.push(word);
+  }
+  if (mixed)
+    for (const word of titled.rest)
+      if (/^\p{Lu}{2,}$/u.test(word))
+        family.push(...fold(word).split(" ").filter(Boolean));
+  return {
+    ...(sex ? { sex } : {}),
+    words,
+    family,
+    label: text,
+    bare: titled.rest.join(" "),
+  };
+}
+
+function startsWithTitle(part: string) {
+  const first = part.trim().split(/\s+/)[0] ?? "";
+  return civility(first, 1) !== undefined;
+}
+
+/**
+ * A person's name, with its civility turned into a sex, and "M. et Mme X" or
+ * "Jean et Marie Dupont" turned into two people who share the family name.
+ */
+export function parseName(raw: string): ParsedName {
+  const parts = raw.split(joiner).filter((part) => part.trim());
+  const last = parts.at(-1) ?? "";
+  const pair =
+    parts.length === 2 &&
+    (parts.some(startsWithTitle) || last.trim().split(/\s+/).length >= 2);
+  if (!pair) return { people: [person(raw)], couple: false };
+  const people = parts.map((part, index) =>
+    person(part, index < parts.length - 1),
+  );
+  const shared = people.at(-1);
+  if (!shared) return { people: [person(raw)], couple: false };
+  const familyWords = shared.family.length
+    ? shared.family
+    : shared.words.slice(-1);
+  const written = shared.bare.split(/\s+/);
+  const familyText = shared.family.length
+    ? written.filter((word) => /^\p{Lu}{2,}$/u.test(word)).join(" ")
+    : (written.at(-1) ?? "");
+  for (const one of people.slice(0, -1)) {
+    if (one.words.length === 1 && !one.family.length)
+      one.words = [...one.words, ...familyWords];
+    else if (one.words.length) continue;
+    else one.words = [...familyWords];
+    one.label = `${one.label} ${familyText}`.trim();
+  }
+  return { people, couple: true };
+}
+
+/** The sex a name states by its civility, if any. */
+export function sexOfName(raw: string): Sex | undefined {
+  const parsed = parseName(raw);
+  return parsed.couple ? undefined : parsed.people[0]?.sex;
+}

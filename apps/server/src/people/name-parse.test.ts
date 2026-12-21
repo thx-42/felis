@@ -1,0 +1,51 @@
+import { expect, test } from "vitest";
+import { parseName, sexOfName } from "./name-parse.ts";
+
+test("a civility becomes a sex and disappears from the words", () => {
+  expect(parseName("M. DURAND Paul").people).toMatchObject([
+    { sex: "m", words: ["durand", "paul"], family: ["durand"] },
+  ]);
+  expect(parseName("Mme Léa Martin").people[0]).toMatchObject({
+    sex: "f",
+    words: ["lea", "martin"],
+  });
+  expect(sexOfName("Frau Weber")).toBe("f");
+  expect(sexOfName("Señor García")).toBe("m");
+  expect(sexOfName("王先生")).toBe("m");
+  expect(sexOfName("李女士")).toBe("f");
+  expect(sexOfName("山田様")).toBeUndefined();
+  expect(parseName("Dr. Paul Durand").people[0]?.sex).toBeUndefined();
+});
+
+test("a civility only counts at the start, an initial elsewhere stays a word", () => {
+  expect(parseName("Paul M. Durand").people[0]?.words).toEqual([
+    "paul",
+    "m",
+    "durand",
+  ]);
+  expect(parseName("M").people[0]?.words).toEqual(["m"]);
+});
+
+test("couples are two people who share the family name", () => {
+  const couple = parseName("Mr et Mme DURAND");
+  expect(couple.couple).toBe(true);
+  expect(couple.people.map((p) => [p.sex, p.words, p.label])).toEqual([
+    ["m", ["durand"], "Mr DURAND"],
+    ["f", ["durand"], "Mme DURAND"],
+  ]);
+  expect(parseName("Herr und Frau Weber").people.map((p) => p.sex)).toEqual([
+    "m",
+    "f",
+  ]);
+  expect(parseName("Jean et Marie Dupont").people.map((p) => p.words)).toEqual([
+    ["jean", "dupont"],
+    ["marie", "dupont"],
+  ]);
+  expect(
+    parseName("Jean Dupont et Marie Martin").people.map((p) => p.words),
+  ).toEqual([
+    ["jean", "dupont"],
+    ["marie", "martin"],
+  ]);
+  expect(parseName("Dupont et Fils").couple).toBe(false);
+});

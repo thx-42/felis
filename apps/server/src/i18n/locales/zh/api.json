@@ -147,7 +147,9 @@
       "sameEmail": "同一邮箱",
       "samePhone": "同一电话",
       "sameSiren": "同一 SIREN",
-      "sameAddress": "同一地址"
+      "sameAddress": "同一地址",
+      "differentWords": "用词不同（名或姓不同）",
+      "differentSex": "性别不同"
     },
     "about": {
       "key": "这是什么",
