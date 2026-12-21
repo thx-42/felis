@@ -1,11 +1,39 @@
 import type { DocumentParty } from "@felis/shared";
 import { parseName, sexOfName } from "./name-parse.ts";
 
+const marriedForm =
+  /^(.+?)[,\s]+(?:épouse|epouse|ép\.|mariée|verheiratete|married to)\s+(.+?)(?:[,\s]+(?:née|nee|geb\.|born)\s+.+)?$/iu;
+
+/** "Julie MARCHAND épouse VIDAL": known by the married name, birth name kept as a fact. */
+function byMarriedName(party: DocumentParty): DocumentParty {
+  if (party.kind !== "person") return party;
+  const found = marriedForm.exec(party.name.trim());
+  const first = found?.[1]?.split(/\s+/u) ?? [];
+  const married = found?.[2]?.trim();
+  const birth = first.at(-1);
+  if (!married || !birth || first.length < 2) return party;
+  return {
+    ...party,
+    name: [...first.slice(0, -1), married].join(" "),
+    data: [
+      ...party.data,
+      {
+        key: "Nom de naissance",
+        value: birth,
+        where: party.name,
+        group: null,
+        highlight: false,
+        confidence: 90,
+      },
+    ],
+  };
+}
+
 /** A couple written as one party ("M. et Mme X") is two people. */
 export function expandParties(
   parties: readonly DocumentParty[],
 ): DocumentParty[] {
-  return parties.flatMap((party) => {
+  return parties.map(byMarriedName).flatMap((party) => {
     if (party.kind !== "person") return [party];
     const parsed = parseName(party.name);
     if (!parsed.couple) return [party];

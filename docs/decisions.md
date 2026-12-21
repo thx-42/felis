@@ -5057,3 +5057,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   elle-même juge « probable » (50–59 %), typiquement un « même foyer » déduit d’un nom et d’une
   adresse communs, ne pose plus de question : elle était bavarde et l’adresse partagée suffit déjà
   à regrouper les fiches dans un cercle.
+- **Nom d’épouse** : une partie « Julie MARCHAND épouse VIDAL, née MARCHAND » est connue sous le
+  nom d’usage (« Julie VIDAL »), le nom de naissance est gardé comme fait « Nom de naissance ».
+  Ainsi les courriers « Julie VIDAL » rejoignent la fiche sans question. Un document qui ne
+  donne que « Julie MARCHAND » reste une question (rien ne prouve le lien).
