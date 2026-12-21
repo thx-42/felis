@@ -7,6 +7,7 @@ import { card, cardAlias, cardFact } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
+import { fullerCardName } from "../people/card-fuller-name.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { readerOf } from "../people/card-merge.ts";
 import { askMatch } from "../people/card-questions.ts";
@@ -76,6 +77,7 @@ function linkKnownCard(
   if (!candidate.names.includes(name)) {
     addCardAlias(db, candidate.row.id, name, false);
   }
+  fullerCardName(db, candidate.row, name);
   addPartyFacts(db, candidate.row, party.data, source);
 }
 

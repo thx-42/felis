@@ -98,3 +98,16 @@ test("a couple on a document is two people, a man and a woman", async () => {
   ]);
   expect(await questions()).toEqual([]);
 });
+
+test("a later document gives the man of a couple his first name without a new card", async () => {
+  scene = await readerScene();
+  await read("devis-3.txt", "Devis adressé à Mr et Mme MARTIN.", [
+    party("Mr et Mme MARTIN", "person", [home]),
+  ]);
+  await read("facture-3.txt", "Facture de MARTIN Pierre.", [
+    party("MARTIN Pierre", "person", [home]),
+  ]);
+  const names = (await people()).filter((n) => /martin/i.test(n)).sort();
+  expect(names).toEqual(["Mme MARTIN", "Mr MARTIN Pierre"]);
+  expect(await questions()).toEqual([]);
+});
