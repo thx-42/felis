@@ -87,9 +87,17 @@ export function companyClues(
   if (!left.length || !right.length) return none;
   // « Belle Vue » and « Bellevue »: the same letters once the spaces are gone.
   const joined = (words: string[]) => [...words.join("")].sort().join("");
+  // « S.G.E. » is the acronym written out in « Société Générale d'Entretien SGE ».
+  const acronym = (short: string[], long: string[]) =>
+    short.length > 1 &&
+    short.every((word) => word.length === 1) &&
+    long.length > 1 &&
+    long.includes(short.join(""));
   if (
     normalizedPartyName(input) === normalizedPartyName(candidate) ||
-    joined(left) === joined(right)
+    joined(left) === joined(right) ||
+    acronym(left, right) ||
+    acronym(right, left)
   )
     return {
       ...none,

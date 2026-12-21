@@ -5123,3 +5123,5 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   prénom ; « Garage Belle Vue » et « Garage Bellevue » sont le même nom d’entreprise (mêmes lettres
   une fois les espaces retirés). Non traités : sigle contre nom complet (« S.G.E. » / « Société
   Générale d’Entretien »), qui reste une question de fait.
+- **Sigle d’entreprise** : « S.G.E. » (lettres isolées) se lie au nom complet qui contient ce sigle
+  écrit d’un bloc (« … Entretien SGE »). Sans le sigle dans le nom complet, rien n’est deviné.

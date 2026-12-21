@@ -22,3 +22,12 @@ test("a company name split by a space is the same name", () => {
     companyClues("Garage Belle Vue", "Garage Bellevue SARL").clues[0]?.bits,
   ).toBeGreaterThanOrEqual(9);
 });
+
+test("a dotted acronym matches the full name that contains it", () => {
+  expect(
+    companyClues("S.G.E.", "Société Générale d'Entretien SGE").clues[0]?.bits,
+  ).toBeGreaterThanOrEqual(9);
+  expect(
+    companyClues("S.G.E.", "Société Générale d'Entretien").clues[0]?.bits,
+  ).toBeLessThan(0);
+});
