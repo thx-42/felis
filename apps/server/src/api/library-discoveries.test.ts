@@ -24,17 +24,21 @@ test("lists only visible relation questions, deadlines and conflicting phones in
     if (!card) throw Error("missing contact");
     const due = new Date(Date.now() + 10 * 86400000).toISOString().slice(0, 10);
     const reply = {
-      ...invoice([contact("01 99 00 03 04")], "2026-01-01", {
-        title: "Reply",
-        due,
-        dueConfidence: 70,
-        replyTo: null,
-        replyConfidence: 0,
-        question: "Which date?",
-      }),
+      ...invoice(
+        [contact("01 99 00 03 04"), party("Orla Quint", "person")],
+        "2026-01-01",
+        {
+          title: "Reply",
+          due,
+          dueConfidence: 70,
+          replyTo: null,
+          replyConfidence: 0,
+          question: "Which date?",
+        },
+      ),
       relations: [
         {
-          party: name,
+          party: "Orla Quint",
           cardId: card.id,
           relation: "Tenant",
           confidence: 70,

@@ -14,7 +14,17 @@ import type { CardActor } from "../people/card-log.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { askFact } from "../people/fact-question.ts";
 import { rejected } from "../people/fact-review.ts";
+import { parseName } from "../people/name-parse.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
+
+/** « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all. */
+function sameWords(left: string, right: string): boolean {
+  const words = (name: string) =>
+    new Set(parseName(name).people.flatMap((one) => one.words));
+  const a = words(left);
+  const b = words(right);
+  return a.size > 0 && a.size === b.size && [...a].every((w) => b.has(w));
+}
 
 export const relationSchema = z.object({
   party: z.string().min(1).max(200),
@@ -68,6 +78,7 @@ export function noteRelations(
       )
       .get();
     if (!row || !maySeeCard(viewer, row)) continue;
+    if (sameWords(item.party, row.name)) continue;
     const key = `${item.relation} · ${item.party}`.slice(0, 100);
     const input = {
       key,

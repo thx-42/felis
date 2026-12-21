@@ -45,6 +45,10 @@ export function explainMatch(
         "school",
         "sex",
         "employer",
+        "given",
+        "family",
+        "name",
+        "extra",
       ].includes(k),
   );
   if (extra?.length)
