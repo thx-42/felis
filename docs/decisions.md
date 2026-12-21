@@ -5029,3 +5029,12 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Vecteurs / embeddings** : écartés pour les noms (Jaro-Winkler + phonétique + fréquence est
   meilleur et explicable) ; utiles plus tard pour reconnaître le type d’un champ inconnu.
 - **Corpus** : monde fictif de 16 fiches et 21 cas étiquetés (`identity-corpus.test.ts`).
+- **Prénom → sexe** (indice doux) : `gender-detection-from-name` (MIT, dictionnaire embarqué)
+  devine le sexe d’un prénom quand il n’y a pas de civilité : accord +0,4 bit, désaccord −4 bits,
+  jamais « dur » (« Camille » va aux deux). Une civilité l’emporte toujours.
+- **Référence générique** (« M. DELMAS » face à « DELMAS Pierre ») : symétrique ; le mot commun
+  est le nom de famille s’il est le dernier du nom le plus long ; seul(e) de son sexe dans la
+  famille, la fiche est rejointe (+3,5 bits). Une fiche connue sous un autre prénom est écartée.
+- **Mémoire du « non »** : une paire refusée (fiche, nom lu) n’est plus jamais proposée
+  (`rejected_fact`, clé `match`). **Une question par personne** : les autres documents qui la
+  nomment s’ajoutent à la même question (`others`), la réponse les règle tous.

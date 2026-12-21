@@ -9,7 +9,11 @@ import {
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
+import { rememberRejection } from "./fact-review.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
+
+/** Key of the rejection memory for « this name is not this card ». */
+export const matchRejection = "match";
 
 const matchTargetShape = {
   libraryKey: z.string().min(1),
@@ -109,7 +113,15 @@ export function applyMatchAnswer(
   if (row.kind !== "match" || payload === null || document === null) {
     return null;
   }
-  if (answer === "no") return applyMatchNo(actor, payload, document, now);
+  if (answer === "no") {
+    // A refused pair is never proposed again for this card.
+    if (cardRow)
+      rememberRejection(actor.db, cardRow.id, {
+        key: matchRejection,
+        value: payload.party.name,
+      });
+    return applyMatchNo(actor, payload, document, now);
+  }
   if (!cardRow) return null;
   applyMatchYes(actor, cardRow, payload, document, now);
   return cardRow.id;

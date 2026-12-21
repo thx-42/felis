@@ -174,11 +174,11 @@ test("one review gathers two queued files and settles an uploader's question", a
 test("a couple, a man and a woman, joins the person with the same surname and address from a previous reading", async () => {
   const { server, base, upload, setReply } = await readerScene();
   try {
-    for (const name of ["Lune AZUR", "M. et Mme AZUR"]) {
+    for (const name of ["Zorblax AZUR", "M. et Mme AZUR"]) {
       setReply(invoice([party(name, "person", [address])]));
       await upload(
         server.browser,
-        name.startsWith("Lune") ? "one.txt" : "two.txt",
+        name.startsWith("Zorblax") ? "one.txt" : "two.txt",
         name,
       );
       await idle();

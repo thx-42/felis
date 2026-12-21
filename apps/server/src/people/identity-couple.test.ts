@@ -1,0 +1,51 @@
+// A couple document leaves "M. DELMAS" and "Mme DELMAS": later documents name
+// the members in full, and must find them without asking.
+import { expect, test } from "vitest";
+import { bestCandidate, decide, type Resolvable } from "./identity-resolve.ts";
+import { acacias, f, world } from "./identity-world.ts";
+
+const crowd = world.filter(
+  (card) => !card.names.some((n) => /DELMAS/u.test(n)),
+);
+const couple: Resolvable[] = [
+  { kind: "person", names: ["M. DELMAS"], facts: [f("Adresse", acacias)] },
+  { kind: "person", names: ["Mme DELMAS"], facts: [f("Adresse", acacias)] },
+  ...crowd,
+];
+
+function resolve(name: string, cards = couple) {
+  const best = bestCandidate(
+    name,
+    { kind: "person", data: [f("Adresse", acacias)] },
+    cards,
+    85,
+  );
+  return {
+    name: best?.candidate.names[0],
+    decision: decide(best, 85, "person"),
+  };
+}
+
+test("a first name tells the man from the woman of the couple", () => {
+  expect(resolve("DELMAS Pierre")).toEqual({
+    name: "M. DELMAS",
+    decision: "link",
+  });
+  expect(resolve("Claire Delmas")).toEqual({
+    name: "Mme DELMAS",
+    decision: "link",
+  });
+});
+
+test("a child is not the father once the father has a first name", () => {
+  const known: Resolvable[] = [
+    {
+      kind: "person",
+      names: ["DELMAS Pierre", "M. DELMAS"],
+      facts: [f("Adresse", acacias)],
+    },
+    ...couple.slice(1),
+  ];
+  const lucas = resolve("Lucas Delmas", known);
+  expect(lucas.name === "M. DELMAS" && lucas.decision === "link").toBe(false);
+});

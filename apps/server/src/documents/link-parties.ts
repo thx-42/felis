@@ -12,7 +12,9 @@ import { readerOf } from "../people/card-merge.ts";
 import { askMatch } from "../people/card-questions.ts";
 import type { CardRow } from "../people/card-rows.ts";
 import { libraryThreshold } from "../people/confidence.ts";
+import { rejected } from "../people/fact-review.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
+import { matchRejection } from "../people/match-answer.ts";
 import { normalizedPartyName } from "../people/name-match.ts";
 import { notePartyAbout } from "../people/party-about.ts";
 import {
@@ -88,6 +90,23 @@ type LinkState = {
   at: Date;
 };
 
+/** The cards a name may be: those it was not refused for. */
+function eligibleFor(state: LinkState, name: string) {
+  return state.candidates
+    .filter((c) => !rejected(state.db, c.row.id, matchRejection, name))
+    .map((c) => ({
+      ...c,
+      kind:
+        c.row.kind === "company" ? ("company" as const) : ("person" as const),
+    }));
+}
+
+function noteLinked(state: LinkState, row: { id: string; name: string }) {
+  if (!state.linked.some((one) => one.id === row.id)) {
+    state.linked.push({ id: row.id, name: row.name });
+  }
+}
+
 function linkParty(
   actor: CardActor,
   state: LinkState,
@@ -97,16 +116,7 @@ function linkParty(
   const name = party.name.trim();
   if (name === "") return;
   const linkAt = libraryThreshold(db, actor.workspaceId);
-  const best = bestCandidate(
-    name,
-    party,
-    state.candidates.map((c) => ({
-      ...c,
-      kind:
-        c.row.kind === "company" ? ("company" as const) : ("person" as const),
-    })),
-    linkAt,
-  );
+  const best = bestCandidate(name, party, eligibleFor(state, name), linkAt);
   const about = {
     name: document.name,
     path,
@@ -121,13 +131,7 @@ function linkParty(
       at: state.at,
     });
     notePartyAbout(actor, best.candidate.row, party, about);
-    const match = {
-      id: best.candidate.row.id,
-      name: best.candidate.row.name,
-    };
-    if (!state.linked.some((one) => one.id === match.id)) {
-      state.linked.push(match);
-    }
+    noteLinked(state, best.candidate.row);
     return;
   }
   if (best && decision === "ask") {
@@ -150,7 +154,6 @@ function linkParty(
     readerMemberId: state.readerMemberId,
     at: state.at,
   });
-  const match = { id: row.id, name: row.name };
   state.candidates.push({
     row,
     names: [row.name],
@@ -162,9 +165,7 @@ function linkParty(
     at: state.at,
   });
   notePartyAbout(actor, row, party, about);
-  if (!state.linked.some((one) => one.id === match.id)) {
-    state.linked.push(match);
-  }
+  noteLinked(state, row);
 }
 
 export type LinkedDocument = {

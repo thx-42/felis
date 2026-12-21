@@ -1,15 +1,16 @@
 import { compareFields } from "./field-compare.ts";
-import type { Clue } from "./identity-clue.ts";
+import { type Clue, clue } from "./identity-clue.ts";
 import { combine } from "./identity-model.ts";
 import { type Field, type Stats, statsOf } from "./identity-stats.ts";
+import { normalizedPartyName } from "./name-company.ts";
 import { type Sex, sexOfName } from "./name-parse.ts";
 import {
   type Clash,
   compareNames,
   type NameEvidence,
   type NameReason,
-  normalizedPartyName,
 } from "./name-score.ts";
+import { guessSexByGivenName } from "./name-sex.ts";
 import { profileOf } from "./profile-match.ts";
 
 export { normalizedPartyName };
@@ -56,6 +57,29 @@ function sexField(names: readonly string[], data: readonly Field[]) {
   return sex ? [{ key: "Sexe", value: sexValue(sex) }] : [];
 }
 
+/** The sex a party shows: stated by a civility, else guessed from the first name. */
+function showsSex(names: readonly string[]) {
+  const stated = names.map(sexOfName).find((one) => one !== undefined);
+  if (stated) return { sex: stated, stated: true };
+  const guess = names.map(guessSexByGivenName).find((one) => one);
+  return guess ? { sex: guess, stated: false } : undefined;
+}
+
+/** A first name that does not fit the other side's sex is a soft warning. */
+function sexGuessClues(
+  input: MatchInput,
+  candidate: MatchCandidate,
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const mine = showsSex([input.name]);
+  const theirs = showsSex(candidate.names);
+  if (!mine || !theirs || (mine.stated && theirs.stated)) return [];
+  return mine.sex === theirs.sex
+    ? [clue("sexGuess", "person", 0.4)]
+    : [clue("sexGuess", "person", -4, "disagree")];
+}
+
 /** What a comparison tells, in the shape the questions and links use. */
 export type Comparison = {
   /** The chance, in percent, that both are the same one. */
@@ -80,8 +104,16 @@ function bestName(
   const company = input.kind === "company";
   let best: NameEvidence | undefined;
   let top = Number.NEGATIVE_INFINITY;
-  for (const name of candidate.names) {
-    const one = compareNames(input.name, name, company, stats);
+  const all = candidate.names.map((name) =>
+    compareNames(input.name, name, company, stats),
+  );
+  // A card known by another first name is not this one, whatever its shorter
+  // spellings ("M. DELMAS") would let through.
+  const clashing = all.find((one) =>
+    one.clues.some((c) => c.field === "given" && c.bits <= -5),
+  );
+  if (clashing) return clashing;
+  for (const one of all) {
     const bits = one.clues.reduce((sum, c) => sum + c.bits, 0);
     if (!best || bits > top) {
       best = one;
@@ -127,6 +159,7 @@ export function matchScore(
   const clues = [
     ...name.clues,
     ...compareFields(mine, theirs, stats),
+    ...sexGuessClues(input, candidate, person),
     ...extra,
   ];
   const identity = combine(clues, stats.size);

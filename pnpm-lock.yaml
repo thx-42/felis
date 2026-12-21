@@ -357,6 +357,9 @@ importers:
       fractional-indexing:
         specifier: ^4.0.0
         version: 4.0.0
+      gender-detection-from-name:
+        specifier: 1.11.5
+        version: 1.11.5
       grammy:
         specifier: ^1.48.0
         version: 1.48.0(supports-color@7.2.0)
@@ -4573,6 +4576,9 @@ packages:
 
   function-bind@1.1.2:
     resolution: {integrity: sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA==}
+
+  gender-detection-from-name@1.11.5:
+    resolution: {integrity: sha512-7li896SZlWKW5cJjCkkWPnFDahHYp7GIG/eFw2z0kvCDo7sVmRoFZqMCZHnQtK0D5X/RQaboJOEin4BxcchKRA==}
 
   get-caller-file@2.0.5:
     resolution: {integrity: sha512-DyFP3BM/3YHTQOCUL/w0OZHR0lpKeGrxotcHWcqNEdnltqFwXVfhEBQ94eIo34AfQpo0rGki4cyIiftY06h2Fg==}
@@ -10489,6 +10495,8 @@ snapshots:
     optional: true
 
   function-bind@1.1.2: {}
+
+  gender-detection-from-name@1.11.5: {}
 
   get-caller-file@2.0.5: {}
 

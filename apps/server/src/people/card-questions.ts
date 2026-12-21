@@ -26,7 +26,6 @@ import {
   applyMatchAnswer,
   linkMatchDocument,
   type MatchPayload,
-  type MatchTarget,
   matchPayloadSchema,
   readMatchDocument,
 } from "./match-answer.ts";

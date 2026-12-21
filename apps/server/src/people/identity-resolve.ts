@@ -9,7 +9,10 @@ export type Ranked<T extends Resolvable> = ReturnType<typeof matchScore> & {
 };
 
 /** A reading with only a family name is a man or a woman of that family. */
-const exclusive = clue("exclusive", "person", 2.5);
+const exclusive = clue("exclusive", "person", 3.5);
+
+/** Sharing these does not make two cards rivals for the same reading. */
+const weakShared = new Set(["address", "sex", "sexGuess"]);
 
 function rank<T extends Resolvable>(
   name: string,
@@ -27,10 +30,13 @@ function rank<T extends Resolvable>(
   const rivals = all.filter(
     (other) =>
       other !== top &&
-      other.shared.some((k) => top?.shared.includes(k) && k !== "address") &&
-      !other.different.includes("sex"),
+      other.shared.some((k) => top?.shared.includes(k) && !weakShared.has(k)) &&
+      !other.different.includes("sex") &&
+      !other.different.includes("sexGuess"),
   );
-  if (top?.generic && top.shared.includes("sex") && !rivals.length)
+  const sexKnown = (one: typeof top) =>
+    one?.shared.includes("sex") || one?.shared.includes("sexGuess");
+  if (top?.generic && sexKnown(top) && !rivals.length)
     all[all.indexOf(top)] = {
       candidate: top.candidate,
       ...matchScore(input, top.candidate, stats, [exclusive]),

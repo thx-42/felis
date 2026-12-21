@@ -156,6 +156,13 @@ test("no on a match question creates a provisional card linked to the document",
   expect((await docDetail(server, base, added.path)).people).toEqual([
     { cardId: created.id, name: "Theo BADOU", kind: "person" },
   ]);
+  const again = await upload(server.browser, "contrat-6.txt", "Theo BADOU.");
+  const next = documentDetailSchema.parse(await again.json());
+  await idle();
+  expect(await openQuestions()).toEqual([]);
+  expect((await docDetail(server, base, next.path)).people).toEqual([
+    { cardId: created.id, name: "Theo BADOU", kind: "person" },
+  ]);
 });
 
 test("BABOU Teo links on its own and adds an unconfirmed alias", async () => {

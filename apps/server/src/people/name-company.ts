@@ -1,0 +1,70 @@
+import { clue } from "./identity-clue.ts";
+import { bestPairs } from "./name-pairs.ts";
+import type { NameEvidence } from "./name-score.ts";
+
+export const legalForms = new Set([
+  "sa",
+  "sas",
+  "sasu",
+  "sarl",
+  "sarls",
+  "eurl",
+  "sci",
+  "snc",
+  "selarl",
+  "sela",
+  "sem",
+  "scp",
+  "scs",
+  "sca",
+  "gie",
+]);
+
+export function companyWords(value: string): string[] {
+  const words = value
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  const kept = words.filter((word) => !legalForms.has(word));
+  return kept.length > 0 ? kept : words;
+}
+
+/**
+ * Case, accents, punctuation, word order and company legal forms are ignored
+ * when matching a party with a card's name or alias.
+ */
+export function normalizedPartyName(value: string): string {
+  return [...companyWords(value)].sort().join(" ");
+}
+
+export function companyClues(input: string, candidate: string): NameEvidence {
+  const left = companyWords(input);
+  const right = companyWords(candidate);
+  const none: NameEvidence = {
+    clues: [],
+    reasons: [],
+    clash: "none",
+    generic: false,
+  };
+  if (!left.length || !right.length) return none;
+  if (normalizedPartyName(input) === normalizedPartyName(candidate))
+    return {
+      ...none,
+      clues: [clue("name", "person", 9)],
+      reasons: [left.join(" ") === right.join(" ") ? "sameName" : "wordOrder"],
+    };
+  const pairs = bestPairs(left, right, false);
+  const share = pairs.length / Math.max(left.length, right.length);
+  const bits = share >= 0.5 ? 9 * share - 3 : -2 * (1 - share);
+  return {
+    ...none,
+    clues: [clue("name", "person", bits, bits >= 0 ? "agree" : "disagree")],
+    reasons: pairs.length ? ["partialName"] : [],
+  };
+}
+
+/** Everything two names say for or against being the same party. */
