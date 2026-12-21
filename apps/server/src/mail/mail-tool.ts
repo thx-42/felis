@@ -7,6 +7,7 @@ import { sensor } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { perLocale, translate } from "../i18n/i18n.ts";
 import { docScopeNow, mayOpenDocument } from "../library/doc-scope.ts";
+import { documentTooLarge } from "../library/document-errors.ts";
 import { readDocumentFile } from "../library/document-store.ts";
 import { libraryTargetOf } from "../library/library-tools.ts";
 import type { ExecuteDeps, Job } from "../runs/execute.ts";
@@ -74,6 +75,8 @@ function sendingAccount(db: Database, workspaceId: string) {
   throw new AppError("MAIL_CANNOT_SEND", "runs:model.mail.noAccount");
 }
 
+const MAX_MAIL_ATTACHMENT_BYTES = 15 * 1024 * 1024;
+
 async function attachmentsOf(
   deps: ExecuteDeps,
   job: Job,
@@ -85,6 +88,7 @@ async function attachmentsOf(
   const target = libraryTargetOf({ ...job, db: deps.db });
   const scope = docScopeNow();
   const files: OutgoingMail["attachments"] = [];
+  let totalBytes = 0;
   for (const path of paths) {
     if (!(await mayOpenDocument({ ...where, target }, scope, path))) {
       throw new AppError("FORBIDDEN", "runs:model.mail.noFile", {
@@ -92,6 +96,10 @@ async function attachmentsOf(
       });
     }
     const file = await readDocumentFile(where, target, path);
+    totalBytes += file.bytes.byteLength;
+    if (totalBytes > MAX_MAIL_ATTACHMENT_BYTES) {
+      throw documentTooLarge();
+    }
     files.push({
       filename: file.name,
       content: file.bytes,

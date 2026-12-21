@@ -77,7 +77,9 @@ export function forgetDocument(
   }
   // Its proposed follow-up goes too: a new file at the same path gets its own.
   sqlite
-    .prepare("DELETE FROM follow_up WHERE library_key = ? AND doc_path = ?")
+    .prepare(
+      "DELETE FROM follow_up WHERE library_key = ? AND doc_path = ? AND status = 'proposed'",
+    )
     .run(scope, path);
 }
 

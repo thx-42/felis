@@ -32,9 +32,10 @@ function applyChoices(
   actor: Actor,
   input: FollowUpDecide,
   text: string,
-): StoredDone {
+): { done: StoredDone; messages: string[] } {
   const hasText = text !== "";
   let done = parseDone(row.done);
+  const messages: string[] = [];
   if (input.calendar && !done.calendar) {
     createFollowUpEvent(deps.db, deps.masker, row, "due", {
       type: "approval",
@@ -50,19 +51,14 @@ function applyChoices(
     done = { ...done, reminder: true };
   }
   if (input.mail && row.replyTo !== null && actor.userId !== null) {
-    postToAgent(
-      deps,
-      row,
-      actor.userId,
-      mailRequestBody(deps.db, row, row.replyTo),
-    );
+    messages.push(mailRequestBody(deps.db, row, row.replyTo));
     done = { ...done, mail: true };
   }
   if (hasText && actor.userId !== null) {
-    postToAgent(deps, row, actor.userId, text);
+    messages.push(text);
     done = { ...done, text: true };
   }
-  return done;
+  return { done, messages };
 }
 
 function postToAgent(
@@ -165,7 +161,7 @@ export function decideFollowUp(
   const now = new Date();
   // One transaction: a second click finds the card taken, and an event that
   // cannot be added (already past) leaves the card as it was.
-  const done = deps.db.transaction(() => {
+  const { done, messages } = deps.db.transaction(() => {
     const claimed = deps.db
       .update(followUp)
       .set({ status, decidedAt: now })
@@ -174,14 +170,19 @@ export function decideFollowUp(
     if (claimed.changes !== 1) {
       throw new AppError("ALREADY_DECIDED", "followups:errors.alreadyDecided");
     }
-    const applied = applyChoices(deps, row, actor, input, text);
+    const result = applyChoices(deps, row, actor, input, text);
     deps.db
       .update(followUp)
-      .set({ done: applied })
+      .set({ done: result.done })
       .where(eq(followUp.id, row.id))
       .run();
-    return applied;
+    return result;
   });
+  if (actor.userId !== null) {
+    for (const bodyMd of messages) {
+      postToAgent(deps, row, actor.userId, bodyMd);
+    }
+  }
   const next: FollowUpRow = { ...row, status, done, decidedAt: now };
   logDecision(deps, next, actor.id, hasText ? text : undefined);
   return toFollowUpView(next);

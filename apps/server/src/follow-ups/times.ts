@@ -10,6 +10,14 @@ function parseDay(date: string): { year: number; month: number; day: number } {
   ) {
     throw new RangeError(`Invalid day: ${date}`);
   }
+  const check = new Date(Date.UTC(year, month - 1, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== month - 1 ||
+    check.getUTCDate() !== day
+  ) {
+    throw new RangeError(`Invalid calendar day: ${date}`);
+  }
   return { year, month: month - 1, day };
 }
 
