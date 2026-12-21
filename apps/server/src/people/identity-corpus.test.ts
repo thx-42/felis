@@ -106,6 +106,23 @@ const cases: Case[] = [
     data: [f("Adresse", acacias)],
     expect: "new",
   },
+  {
+    title: "accents and a second given name",
+    name: "Monsieur Paul Émile Delmas",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "German civility",
+    name: "Herr Paul Delmas",
+    expect: "link",
+    card: "M. DELMAS Paul",
+  },
+  {
+    title: "wrong sex in another language",
+    name: "Frau Paul Delmas",
+    expect: "new",
+  },
   // Companies.
   {
     title: "company by registry number",
