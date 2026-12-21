@@ -5210,3 +5210,7 @@ Une citation financière doit étayer le type d’opération. Les montants entie
 ## D-351 · Rapprochement et coût du graphe
 
 Comparer simultanément les deux ordres du nom, préserver les préfixes des noms de naissance et distinguer les générations dans le signalement. Charger les alias et faits confirmés en deux requêtes par espace, filtrer sur les candidats admis et parcourir une seule fois les liens des pièces du centre.
+
+## D-352 · Retrait des observations obsolètes et révisions de lecture
+
+Suivre chaque observation de fiche par pièce dans `party_observation` (migration 0118) et marquer les validations humaines (`human_review`). À la relecture, retirer les faits automatiques non corroborés qui ont disparu et basculer la source vers une autre pièce corroborante si elle existe. Préserver le texte valide précédent en cas d’échec ultérieur et privilégier les copies décidées par un humain dans les événements de dossier.

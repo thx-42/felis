@@ -827,6 +827,13 @@
       "when": 1797802000000,
       "tag": "0117_card_evidence",
       "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "6",
+      "when": 1797803000000,
+      "tag": "0118_party_observations",
+      "breakpoints": true
     }
   ]
 }

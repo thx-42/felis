@@ -6,7 +6,7 @@ import type {
   DocumentStage,
   DossierEvent,
 } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
@@ -180,9 +180,9 @@ export function markDocumentFailed(
         status: "failed",
         stage: "failed",
         problem,
-        text: null,
-        method: null,
-        pages: 0,
+        text: sql`CASE WHEN ${documentText.revision} > 0 THEN ${documentText.text} ELSE NULL END`,
+        method: sql`CASE WHEN ${documentText.revision} > 0 THEN ${documentText.method} ELSE NULL END`,
+        pages: sql`CASE WHEN ${documentText.revision} > 0 THEN ${documentText.pages} ELSE 0 END`,
         readAt: new Date(),
       })
       .where(

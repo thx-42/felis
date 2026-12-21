@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { cardFact, rejectedFact } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
@@ -57,9 +57,10 @@ export function reviewFact(
     if (!fact) throw new AppError("NOT_FOUND", "api:errors.notFound");
     if (fact.confirmed)
       throw new AppError("ALREADY_DECIDED", "api:errors.cardQuestionAnswered");
-    if (confirm)
+    if (confirm) {
+      db.run(sql`UPDATE card_fact SET human_review = 1 WHERE id = ${id}`);
       db.update(cardFact).set({ confirmed: true }).where(where).run();
-    else {
+    } else {
       rememberRejection(db, row.id, fact);
       // The foreign key also retires the document relation.
       db.delete(cardFact).where(where).run();

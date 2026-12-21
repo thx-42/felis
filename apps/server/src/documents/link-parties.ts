@@ -1,4 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
+import { sql } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -8,7 +9,6 @@ import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { fullerCardName } from "../people/card-fuller-name.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { askMatch } from "../people/card-questions.ts";
-import type { CardRow } from "../people/card-rows.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { rejected } from "../people/fact-review.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
@@ -34,7 +34,7 @@ function linkKnownCard(
   candidate: PartyCandidate,
   name: string,
   party: DocumentParty,
-  source: { name: string; path: string; at: Date },
+  source: { name: string; path: string; at: Date; libraryKey: string },
 ): void {
   if (!candidate.names.includes(name)) {
     addCardAlias(db, candidate.row.id, name, false);
@@ -96,6 +96,7 @@ function linkParty(
       name: document.name,
       path,
       at: state.at,
+      libraryKey: state.library,
     });
     notePartyAbout(actor, best.candidate.row, party, about);
     noteLinked(state, best.candidate.row);
@@ -134,6 +135,7 @@ function linkParty(
     name: document.name,
     path,
     at: state.at,
+    libraryKey: state.library,
   });
   notePartyAbout(actor, row, party, about);
   noteLinked(state, row);
@@ -194,7 +196,13 @@ export function linkDocumentParties(input: {
       currentCards: new Set(),
       at,
     };
+    db.run(
+      sql`UPDATE party_observation SET active = 0 WHERE library_key = ${state.library} AND path = ${path}`,
+    );
     const cards = linkCards(actor, state, parties);
+    db.run(
+      sql`DELETE FROM party_observation WHERE library_key = ${state.library} AND path = ${path} AND active = 0`,
+    );
     groupHouseholds(
       actor,
       document.addedBy,

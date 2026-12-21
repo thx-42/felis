@@ -212,7 +212,8 @@ export async function visibleEvents(
   SELECT e.id,e.path,e.payload,e.confirmed,e.decision,d.fingerprint AS hash
   FROM ${source} e JOIN document_text d USING(library_key,path)
   WHERE e.library_key IN (${visible})
-  ORDER BY CASE WHEN e.library_key=${key} THEN 0 ELSE 1 END,d.added_at,e.path,e.id`);
+  ORDER BY CASE WHEN e.decision IS NOT NULL THEN 0 ELSE 1 END,
+    CASE WHEN e.library_key=${key} THEN 0 ELSE 1 END,d.added_at,e.path,e.id`);
   const entries: DossierEntry[] = [];
   const sources = new Map<string, string>();
   const access = new Map<string, boolean>();
