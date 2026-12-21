@@ -12,6 +12,17 @@ import {
   matchPayloadSchema,
   readMatchDocument,
 } from "./match-answer.ts";
+import { parseName } from "./name-parse.ts";
+
+/** « M. DELMAS PIERRE » and « DELMAS Pierre » are one person to ask about. */
+function samePerson(left: string, right: string): boolean {
+  const key = (name: string) =>
+    parseName(name)
+      .people.flatMap((one) => one.words)
+      .sort()
+      .join(" ") || fold(name);
+  return key(left) === key(right);
+}
 
 export function openMatchQuestion(
   db: Database,
@@ -34,8 +45,7 @@ export function openMatchQuestion(
   const found = rows.find((row) => {
     const parsed = matchPayloadSchema.safeParse(row.payload);
     return (
-      parsed.success &&
-      fold(parsed.data.party.name) === fold(payload.party.name)
+      parsed.success && samePerson(parsed.data.party.name, payload.party.name)
     );
   });
   if (!found) return undefined;

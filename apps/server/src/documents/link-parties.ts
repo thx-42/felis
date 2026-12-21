@@ -146,6 +146,8 @@ function linkParty(
     return;
   }
   if (best && decision === "ask") {
+    // Probably this card: a relation « same person » to it is no news.
+    state.cardOfParty.set(party.name, best.candidate.row.id);
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,
