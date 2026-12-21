@@ -3,7 +3,7 @@ import type {
   DocumentParty,
   DocumentReadMethod,
 } from "@felis/shared";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
@@ -13,20 +13,17 @@ import {
   type ReadingFollowUp,
   recordFollowUpForReading,
 } from "../follow-ups/store.ts";
-import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
-  companionContent,
-  documentPreamble,
-  parseDocumentNotes,
-  storedDocumentOf,
-} from "./document-note.ts";
+  ensureDocumentTables,
+  indexDocument,
+  writeDocumentHeader,
+} from "./document-index.ts";
+import { storedDocumentOf } from "./document-note.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
   libraryKey,
-  libraryRoot,
   readNoteContent,
-  writeNoteContent,
 } from "./note-file.ts";
 
 export type DocumentDeps = { db: Database; dataDir: string };
@@ -75,17 +72,7 @@ export function completeDocumentExtraction(
       .run();
     const content = await readNoteContent(deps.dataDir, target, path);
     const header = { ...content.header, read: extracted.method };
-    const notes = parseDocumentNotes(content.body);
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, notes, documentPreamble(content.body)),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
   });
 }
 
@@ -135,19 +122,16 @@ export function markDocumentRead(
   target: LibraryTarget,
   path: string,
 ): void {
-  const scope = libraryKey(target);
-  ensureDocumentTables(deps.db);
-  deps.db.transaction((tx) => {
-    tx.update(documentText)
-      .set({ status: "read" })
-      .where(
-        and(eq(documentText.libraryKey, scope), eq(documentText.path, path)),
-      )
-      .run();
-    tx.run(
-      sql`UPDATE document_meta SET status = 'read' WHERE library_key = ${scope} AND path = ${path}`,
-    );
-  });
+  deps.db
+    .update(documentText)
+    .set({ status: "read" })
+    .where(
+      and(
+        eq(documentText.libraryKey, libraryKey(target)),
+        eq(documentText.path, path),
+      ),
+    )
+    .run();
 }
 
 /** Marks an unreadable file as failed; its name and notes stay searchable. */
@@ -212,16 +196,7 @@ export function applyDocumentReading(
       people: linked.people,
       classified_by: reading.readerMemberId,
     };
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, stored.notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
     const addedBy = stored.addedBy;
     if (reading.followUp !== null && addedBy !== null) {
       recordFollowUpForReading(deps, target, path, {

@@ -5,7 +5,7 @@ import {
   type StoredDocument,
   storedDocumentOf,
 } from "../library/document-note.ts";
-import { addCardToDocument } from "../library/document-store.ts";
+import { addCardToDocument } from "../library/document-people.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";

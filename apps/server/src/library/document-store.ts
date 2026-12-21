@@ -22,9 +22,8 @@ import {
 } from "./document-files.ts";
 import { forgetDocument, indexDocument } from "./document-index.ts";
 import {
-  companionContent,
-  documentPreamble,
   type StoredDocument,
+  serializeDocumentNotes,
   storedDocumentOf,
   today,
 } from "./document-note.ts";
@@ -43,6 +42,7 @@ import {
   libraryKey,
   libraryRoot,
   readNoteContent,
+  serializeNoteContent,
   writeNoteContent,
 } from "./note-file.ts";
 
@@ -149,8 +149,13 @@ export async function addDocument(
       insertPendingDocument(deps.db, scope, created.path);
       indexDocument(deps.db, target, stored);
     } catch (error) {
-      await rm(created.rawPath, { force: true }).catch(() => {});
-      await rm(`${created.rawPath}.md`, { force: true }).catch(() => {});
+      try {
+        await rm(created.rawPath, { force: true });
+        await rm(`${created.rawPath}.md`, { force: true });
+        forgetDocument(deps.db, target, created.path);
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError]);
+      }
       throw error;
     }
     enqueueReading(deps, target, created.path);
@@ -177,12 +182,12 @@ export async function noteDocument(
   options: { viewer?: CardViewer } = {},
 ): Promise<DocumentDetail> {
   const safePath = assertDocumentPath(path);
-  const body = addDocumentNoteSchema.safeParse({ body: note.body });
-  if (!body.success) {
+  const checked = addDocumentNoteSchema.safeParse({ body: note.body });
+  if (!checked.success) {
     throw invalidDocument(
       "documentNoteInvalid",
       { path: safePath },
-      body.error,
+      checked.error,
     );
   }
   const author = authorSchema.safeParse(note.by);
@@ -197,17 +202,23 @@ export async function noteDocument(
     const content = await readNoteContent(deps.dataDir, target, safePath);
     const stored = storedDocumentOf(safePath, content);
     const entry: DocumentNote = {
-      body: body.data.body,
+      body: checked.data.body,
       by: author.data,
       at: new Date().toISOString(),
     };
-    const notes = [...stored.notes, entry];
+    // Added after what is there, words written by hand included.
+    const body = [content.body.trimEnd(), serializeDocumentNotes([entry])]
+      .filter(Boolean)
+      .join("\n\n");
     await writeNoteContent(
       libraryRoot(deps.dataDir, target),
       safePath,
-      companionContent(content.header, notes, documentPreamble(content.body)),
+      serializeNoteContent(content.header, body),
     );
-    const updated: StoredDocument = { ...stored, notes };
+    const updated: StoredDocument = {
+      ...stored,
+      notes: [...stored.notes, entry],
+    };
     indexDocument(deps.db, target, updated);
     return detailOf(deps, target, updated, options.viewer ?? "all");
   });
@@ -272,28 +283,4 @@ export async function readDocumentFile(
   path: string,
 ): Promise<{ bytes: Uint8Array; name: string; mediaType: string }> {
   return readRawDocumentFile(deps.dataDir, target, path);
-}
-
-export async function addCardToDocument(
-  deps: DocumentDeps,
-  target: LibraryTarget,
-  path: string,
-  cardId: string,
-): Promise<void> {
-  await changingLibrary(deps.dataDir, target, async () => {
-    let content: Awaited<ReturnType<typeof readNoteContent>>;
-    try {
-      content = await readNoteContent(deps.dataDir, target, path);
-    } catch (error) {
-      if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return;
-      throw error;
-    }
-    const stored = storedDocumentOf(path, content);
-    if (stored.people.includes(cardId)) return;
-    const header = { ...content.header, people: [...stored.people, cardId] };
-    const root = libraryRoot(deps.dataDir, target);
-    await writeNoteContent(root, path, companionContent(header, stored.notes));
-    const updated = storedDocumentOf(path, { ...content, header });
-    indexDocument(deps.db, target, updated);
-  });
 }

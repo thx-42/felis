@@ -8,8 +8,15 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
-import type { StoredDocument } from "./document-note.ts";
-import { type LibraryTarget, libraryKey } from "./note-file.ts";
+import { type StoredDocument, storedDocumentOf } from "./document-note.ts";
+import {
+  type LibraryTarget,
+  libraryKey,
+  libraryRoot,
+  type NoteContent,
+  serializeNoteContent,
+  writeNoteContent,
+} from "./note-file.ts";
 
 type DatabaseWithClient = Database & { $client: BetterSqlite3.Database };
 
@@ -141,6 +148,21 @@ export function indexDocument(
   })();
 }
 
+/** Saves a new header; the notes and words under it stay as they are on disk. */
+export async function writeDocumentHeader(
+  deps: { db: Database; dataDir: string },
+  target: LibraryTarget,
+  path: string,
+  content: NoteContent,
+): Promise<void> {
+  await writeNoteContent(
+    libraryRoot(deps.dataDir, target),
+    path,
+    serializeNoteContent(content.header, content.body),
+  );
+  indexDocument(deps.db, target, storedDocumentOf(path, content));
+}
+
 function queryTerms(query: string): string[] {
   const words = query.match(/[\p{L}\p{N}]+/gu) ?? [];
   return [...new Set(words.map((word) => word.toLowerCase()))];
@@ -246,12 +268,15 @@ const searchQuery = `SELECT document_fts.path AS path,
     document_meta.media_type AS media_type,
     document_meta.kind AS kind,
     document_meta.date AS date,
-    document_meta.status AS status,
+    document_text.status AS status,
     document_meta.note_count AS note_count
   FROM document_fts
   JOIN document_meta
     ON document_meta.library_key = document_fts.library_key
    AND document_meta.path = document_fts.path
+  JOIN document_text
+    ON document_text.library_key = document_fts.library_key
+   AND document_text.path = document_fts.path
   WHERE document_fts MATCH ? AND document_fts.library_key = ?
   ORDER BY score
   LIMIT ?`;

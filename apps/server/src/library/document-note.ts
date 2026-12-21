@@ -8,7 +8,6 @@ import {
 import { z } from "zod";
 import { invalidDocument } from "./document-errors.ts";
 import type { NoteContent } from "./note-file.ts";
-import { serializeNoteContent } from "./note-header.ts";
 
 export type DocumentSource = "upload" | "conversation" | "messaging" | "email";
 
@@ -129,30 +128,6 @@ export function storedDocumentOf(
     notes: parseDocumentNotes(content.body),
     header: content.header,
   };
-}
-
-/** Any free-form Markdown written before the first structured note heading. */
-export function documentPreamble(body: string): string {
-  const lines = body.replace(/\r\n/g, "\n").split("\n");
-  const idx = lines.findIndex((line) => line.startsWith(noteHeading));
-  const slice = idx === -1 ? lines : lines.slice(0, idx);
-  return slice.join("\n").trim();
-}
-
-export function companionContent(
-  header: Record<string, unknown>,
-  notes: readonly DocumentNote[],
-  preamble = "",
-): string {
-  const structured = serializeDocumentNotes(notes);
-  const trimmed = preamble.trim();
-  const body =
-    trimmed && structured
-      ? `${trimmed}\n\n${structured}`
-      : trimmed
-        ? `${trimmed}\n`
-        : structured;
-  return serializeNoteContent(header, body);
 }
 
 export function today(): string {
