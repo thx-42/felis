@@ -31,3 +31,9 @@ test("a company or a plain name is left alone", () => {
     "Garage épouse Dupont",
   ]);
 });
+
+test("keeps the birth surname prefix with the birth name", () => {
+  const [one] = expandParties([party("Mme Ada Le Gall épouse Azur")]);
+  expect(one?.name).toBe("Mme Ada Azur");
+  expect(one?.data[0]?.value).toBe("Le Gall");
+});

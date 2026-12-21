@@ -55,6 +55,14 @@ function sightings(words: string[], text: string): Sighting[] {
 const civil = (name: string) =>
   parseName(name).people[0]?.sex !== undefined || isProfessional(name);
 
+function occurrences(words: string[], text: string) {
+  const direct = sightings(words, text);
+  const reversed = [...words].reverse();
+  return words.join(" ") === reversed.join(" ")
+    ? direct
+    : [...direct, ...sightings(reversed, text)];
+}
+
 function civility(name: string, seen: Sighting[]): string {
   const marks = new Set(
     seen
@@ -90,8 +98,7 @@ export function repairName(name: string, text: string): string {
   const bare =
     parsed.people[0]?.bare.replace(/\s+[ée]pouse\s+.+$/iu, "") ?? name;
   const words = bare.trim().split(/\s+/u);
-  let seen = sightings(words, text);
-  if (!seen.length) seen = sightings([...words].reverse(), text);
+  const seen = occurrences(words, text);
   if (!seen.length) return name;
   let repaired = name;
   const mark = civility(bare, seen);
@@ -120,7 +127,7 @@ export function repairParties(
   return parties.map((party) => {
     const name = repairName(party.name, text);
     const bare = parseName(name).people[0]?.bare ?? name;
-    const seen = sightings(bare.split(/\s+/u), text);
+    const seen = occurrences(bare.split(/\s+/u), text);
     const person = civility(bare, seen);
     const company = seen.some(
       ({ before, after }) =>
@@ -142,14 +149,17 @@ export function repairParties(
 // Count only, so no document content reaches the logs.
 export function omittedPeople(parties: readonly DocumentParty[], text: string) {
   const names = parties.map((p) => ` ${fold(p.name)} `);
-  const mentions = text
-    .normalize("NFC")
-    .matchAll(
-      /(?<!\p{L})(?:Mme|M\.|Monsieur|Madame|Dr\.?|السيد|السيدة)[ \t]+([\p{Lu}\p{Script=Arabic}][\p{L}’-]+[ \t]+[\p{Lu}\p{Script=Arabic}][\p{L}’-]+)/gu,
-    );
+  text = text.normalize("NFC");
+  const mentions = text.matchAll(
+    /(?<!\p{L})(?:Mme|M\.|Monsieur|Madame|Dr\.?|السيد|السيدة)[ \t]+([\p{Lu}\p{Script=Arabic}][\p{L}’-]+[ \t]+[\p{Lu}\p{Script=Arabic}][\p{L}’-]+)/gu,
+  );
   const missing = new Set<string>();
   for (const match of mentions) {
-    const name = fold(match[1] ?? "");
+    const after = text.slice(
+      match.index + match[0].length,
+      match.index + match[0].length + 40,
+    );
+    const name = fold([match[1], generation.exec(after)?.[1]].join(" "));
     if (
       !names.some((n) =>
         name.split(" ").every((word) => n.includes(` ${word} `)),

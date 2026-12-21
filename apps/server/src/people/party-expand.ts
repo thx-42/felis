@@ -11,11 +11,15 @@ function byMarriedName(party: DocumentParty): DocumentParty {
   const found = marriedForm.exec(party.name.trim());
   const first = found?.[1]?.split(/\s+/u) ?? [];
   const married = found?.[2]?.trim();
-  const birth = first.at(-1);
+  const compound =
+    first.length >= 3 &&
+    /^(?:le|la|van|von|el|ben|al|de|du|des)$/iu.test(first.at(-2) ?? "");
+  const start = compound ? -2 : -1;
+  const birth = first.slice(start).join(" ");
   if (!married || !birth || first.length < 2) return party;
   return {
     ...party,
-    name: [...first.slice(0, -1), married].join(" "),
+    name: [...first.slice(0, start), married].join(" "),
     data: [
       ...party.data,
       {

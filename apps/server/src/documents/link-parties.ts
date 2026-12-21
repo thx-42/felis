@@ -1,21 +1,18 @@
 import type { DocumentParty } from "@felis/shared";
-import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import { card, cardAlias, cardFact, personQuestion } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { fullerCardName } from "../people/card-fuller-name.ts";
 import type { CardActor } from "../people/card-log.ts";
-import { readerOf } from "../people/card-merge.ts";
 import { askMatch } from "../people/card-questions.ts";
 import type { CardRow } from "../people/card-rows.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { rejected } from "../people/fact-review.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
-import { matchPayloadSchema, matchRejection } from "../people/match-answer.ts";
+import { matchRejection } from "../people/match-answer.ts";
 import { normalizedPartyName } from "../people/name-match.ts";
 import { withoutHonorific } from "../people/name-parse.ts";
 import { notePartyAbout } from "../people/party-about.ts";
@@ -26,78 +23,11 @@ import {
   createPartyCard,
 } from "../people/party-card.ts";
 import { expandParties, withCivility } from "../people/party-expand.ts";
-
 import { groupHouseholds } from "./households.ts";
+import { type PartyCandidate, partyCandidates } from "./party-candidates.ts";
 import { noteRelations, type Relation } from "./relations.ts";
 
 export { normalizedPartyName };
-
-type PartyCandidate = {
-  row: CardRow;
-  names: string[];
-  facts: { key: string; value: string }[];
-  pending: string[];
-};
-
-/** The names each card is currently being asked about. */
-function pendingNames(db: Database, workspaceId: string) {
-  const byCard = new Map<string, string[]>();
-  const open = db
-    .select({ cardId: personQuestion.cardId, payload: personQuestion.payload })
-    .from(personQuestion)
-    .where(
-      and(
-        eq(personQuestion.workspaceId, workspaceId),
-        eq(personQuestion.kind, "match"),
-        isNull(personQuestion.answer),
-      ),
-    )
-    .all();
-  for (const row of open) {
-    const parsed = matchPayloadSchema.safeParse(row.payload);
-    if (!row.cardId || !parsed.success) continue;
-    const names = byCard.get(row.cardId) ?? [];
-    names.push(parsed.data.party.name);
-    byCard.set(row.cardId, names);
-  }
-  return byCard;
-}
-
-function partyCandidates(
-  db: Database,
-  workspaceId: string,
-  owner: string | null,
-): PartyCandidate[] {
-  const rows = db
-    .select()
-    .from(card)
-    .where(eq(card.workspaceId, workspaceId))
-    .orderBy(asc(card.createdAt), asc(card.id))
-    .all()
-    .filter((row) => {
-      const reader = readerOf(row);
-      return reader === null || reader === owner;
-    });
-  const pending = pendingNames(db, workspaceId);
-  return rows.map((row) => {
-    const aliases = db
-      .select({ name: cardAlias.name })
-      .from(cardAlias)
-      .where(and(eq(cardAlias.cardId, row.id), eq(cardAlias.confirmed, true)))
-      .all();
-    const facts = db
-      .select({ key: cardFact.key, value: cardFact.value })
-      .from(cardFact)
-      .where(and(eq(cardFact.cardId, row.id), eq(cardFact.confirmed, true)))
-      .all();
-    return {
-      row,
-      names: [row.name, ...aliases.map((one) => one.name)],
-      facts,
-      pending: pending.get(row.id) ?? [],
-    };
-  });
-}
 
 function linkKnownCard(
   db: Database,

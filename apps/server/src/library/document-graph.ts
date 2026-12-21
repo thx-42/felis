@@ -83,7 +83,7 @@ export async function cardGraph(
   const centerDocs = documents.filter((document) =>
     document.people.includes(center.id),
   );
-  const centerPaths = new Set(centerDocs.map((document) => document.path));
+  const related = new Set(centerDocs.flatMap((doc) => doc.people));
   const cards = deps.db
     .select()
     .from(card)
@@ -92,10 +92,7 @@ export async function cardGraph(
     .all();
   const neighbours = cards.filter((row) => {
     if (row.id === center.id || !maySeeCard(viewer, row)) return false;
-    return documents.some(
-      (document) =>
-        centerPaths.has(document.path) && document.people.includes(row.id),
-    );
+    return related.has(row.id);
   });
   const centerId = `person:${center.id}`;
   const docNodes = centerDocs.map((document) => {

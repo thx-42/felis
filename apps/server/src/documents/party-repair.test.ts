@@ -140,3 +140,23 @@ test("keeps companies, compound surnames and ordinary words distinct", () => {
   );
   expect(repairName("Ari Sen", "Ari Sen Jr. signe")).toBe("Ari Sen Jr.");
 });
+
+test("compares both name orders and detects missing generations", () => {
+  expect(
+    repairName("Ari Exemple", "M. Ari Exemple (père). Mme Exemple Ari (fils)."),
+  ).toBe("Ari Exemple");
+  expect(
+    omittedPeople(
+      [
+        {
+          name: "Ari Exemple (père)",
+          kind: "person",
+          data: [],
+          role: null,
+          about: null,
+        },
+      ],
+      "M. Ari Exemple (père). M. Ari Exemple (fils).",
+    ),
+  ).toBe(1);
+});

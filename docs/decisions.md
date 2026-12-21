@@ -5206,3 +5206,7 @@ Ne valider le curseur mail qu’après succès du lot. Les pièces déjà enregi
 ## D-350 · Sens et montant des preuves
 
 Une citation financière doit étayer le type d’opération. Les montants entiers et groupés et les dates courtes sont reconnus sans arrondi. Une devise ambiguë ou une formulation inconnue reste à confirmer. Les observations distinctes de même montant dans une pièce conservent chacune une identité.
+
+## D-351 · Rapprochement et coût du graphe
+
+Comparer simultanément les deux ordres du nom, préserver les préfixes des noms de naissance et distinguer les générations dans le signalement. Charger les alias et faits confirmés en deux requêtes par espace, filtrer sur les candidats admis et parcourir une seule fois les liens des pièces du centre.
