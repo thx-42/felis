@@ -67,7 +67,8 @@ export function FilesTab({
   const scope: LibraryScope = workspaceId;
   const documents = useDocuments(scope, debouncedQuery);
   const shown = documents.data?.documents ?? [];
-  const searching = query.trim() !== "";
+  // The search the shown files answer, not the one still being typed.
+  const searching = debouncedQuery.trim() !== "";
   const selected =
     file !== undefined ? shown.find((doc) => doc.path === file) : undefined;
   const activePath =
