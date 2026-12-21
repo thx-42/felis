@@ -87,8 +87,11 @@ async function documentPathsOf(
   const directory = join(root, "documents");
   let names: string[] = [];
   try {
-    names = (await readdir(directory))
-      .filter((name) => name.endsWith(".md"))
+    const entries = await readdir(directory);
+    const entrySet = new Set(entries);
+    // Only treat `<name>.md` as a companion note when the raw file `<name>` exists.
+    names = entries
+      .filter((name) => name.endsWith(".md") && entrySet.has(name.slice(0, -3)))
       .map((name) => `documents/${name.slice(0, -3)}`);
   } catch (error) {
     if (!isNotFound(error)) throw error;

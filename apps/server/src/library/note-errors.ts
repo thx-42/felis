@@ -53,7 +53,8 @@ export function isNotFound(error: unknown): boolean {
  * a note written, moved or deleted there would break a file.
  */
 export function assertNotDocuments(path: string): void {
-  if (path === "documents" || path.startsWith("documents/")) {
+  const lower = path.toLowerCase();
+  if (lower === "documents" || lower.startsWith("documents/")) {
     throw invalid("noteInDocuments", { path });
   }
 }

@@ -1,3 +1,4 @@
+import { rm } from "node:fs/promises";
 import {
   addDocumentNoteSchema,
   type DocumentDetail,
@@ -22,6 +23,7 @@ import {
 import { forgetDocument, indexDocument } from "./document-index.ts";
 import {
   companionContent,
+  documentPreamble,
   type StoredDocument,
   storedDocumentOf,
   today,
@@ -31,7 +33,10 @@ import {
   documentPeopleOf,
   workspaceOfLibrary,
 } from "./document-people.ts";
-import type { DocumentDeps } from "./document-reading-store.ts";
+import {
+  type DocumentDeps,
+  insertPendingDocument,
+} from "./document-reading-store.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
@@ -137,22 +142,17 @@ export async function addDocument(
         classified_by: null,
       }),
     });
-    const content = await readNoteContent(deps.dataDir, target, created.path);
-    const stored = storedDocumentOf(created.path, content);
-    deps.db
-      .insert(documentText)
-      .values({
-        libraryKey: scope,
-        path: created.path,
-        status: "pending",
-        text: null,
-        method: null,
-        pages: 0,
-        addedAt: new Date(),
-        readAt: null,
-      })
-      .run();
-    indexDocument(deps.db, target, stored);
+    let stored: StoredDocument;
+    try {
+      const content = await readNoteContent(deps.dataDir, target, created.path);
+      stored = storedDocumentOf(created.path, content);
+      insertPendingDocument(deps.db, scope, created.path);
+      indexDocument(deps.db, target, stored);
+    } catch (error) {
+      await rm(created.rawPath, { force: true }).catch(() => {});
+      await rm(`${created.rawPath}.md`, { force: true }).catch(() => {});
+      throw error;
+    }
     enqueueReading(deps, target, created.path);
     return detailOf(deps, target, stored);
   });
@@ -205,7 +205,7 @@ export async function noteDocument(
     await writeNoteContent(
       libraryRoot(deps.dataDir, target),
       safePath,
-      companionContent(content.header, notes),
+      companionContent(content.header, notes, documentPreamble(content.body)),
     );
     const updated: StoredDocument = { ...stored, notes };
     indexDocument(deps.db, target, updated);

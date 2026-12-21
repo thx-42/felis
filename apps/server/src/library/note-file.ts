@@ -97,7 +97,11 @@ async function collectNoteFiles(
   for (const entry of await readDirectory(directory)) {
     if (entry.name.startsWith(".")) continue;
     // Library files and their companion notes live in documents/, not in the Notes tab.
-    if (prefix === "" && entry.name === "documents" && entry.isDirectory()) {
+    if (
+      prefix === "" &&
+      entry.name.toLowerCase() === "documents" &&
+      entry.isDirectory()
+    ) {
       continue;
     }
     const child = join(directory, entry.name);

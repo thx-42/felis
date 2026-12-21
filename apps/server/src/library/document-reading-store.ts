@@ -3,7 +3,7 @@ import type {
   DocumentParty,
   DocumentReadMethod,
 } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
@@ -16,6 +16,7 @@ import {
 import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
   companionContent,
+  documentPreamble,
   parseDocumentNotes,
   storedDocumentOf,
 } from "./document-note.ts";
@@ -78,7 +79,7 @@ export function completeDocumentExtraction(
     await writeNoteContent(
       libraryRoot(deps.dataDir, target),
       path,
-      companionContent(header, notes),
+      companionContent(header, notes, documentPreamble(content.body)),
     );
     indexDocument(
       deps.db,
@@ -108,22 +109,45 @@ export function storedExtraction(
   return { text: row.text, method: row.method, pages: row.pages };
 }
 
+/** Inserts the initial pending row for a newly created document. */
+export function insertPendingDocument(
+  db: Database,
+  scope: string,
+  path: string,
+): void {
+  db.insert(documentText)
+    .values({
+      libraryKey: scope,
+      path,
+      status: "pending",
+      text: null,
+      method: null,
+      pages: 0,
+      addedAt: new Date(),
+      readAt: null,
+    })
+    .run();
+}
+
 /** The file is fully read: its text, and what the agent noted of it. */
 export function markDocumentRead(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
 ): void {
-  deps.db
-    .update(documentText)
-    .set({ status: "read" })
-    .where(
-      and(
-        eq(documentText.libraryKey, libraryKey(target)),
-        eq(documentText.path, path),
-      ),
-    )
-    .run();
+  const scope = libraryKey(target);
+  ensureDocumentTables(deps.db);
+  deps.db.transaction((tx) => {
+    tx.update(documentText)
+      .set({ status: "read" })
+      .where(
+        and(eq(documentText.libraryKey, scope), eq(documentText.path, path)),
+      )
+      .run();
+    tx.run(
+      sql`UPDATE document_meta SET status = 'read' WHERE library_key = ${scope} AND path = ${path}`,
+    );
+  });
 }
 
 /** Marks an unreadable file as failed; its name and notes stay searchable. */
