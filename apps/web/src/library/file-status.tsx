@@ -1,6 +1,11 @@
 import type { DocumentDetail } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 
+/** The file itself can be shown, classified or not. */
+export function isReadable(status: DocumentDetail["status"]): boolean {
+  return status !== "pending" && status !== "failed";
+}
+
 /** What the tab says of a file not read and classified yet, or that could not be. */
 export function FileStatusNotice({
   status,
