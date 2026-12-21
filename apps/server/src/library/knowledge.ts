@@ -57,7 +57,7 @@ function connect(
       confidence: 100,
     });
     // Dense values already connect every document through their shared node.
-    if (center?.node.id === node.id || (!center && mentions.length > 40))
+    if (center?.node.id === node.id || (!center && mentions.length > 6))
       continue;
     for (const other of center ? [center] : mentions.slice(0, index)) {
       const family =
