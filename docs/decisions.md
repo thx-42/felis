@@ -5138,3 +5138,9 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   hors de portée (lecture chinoise des kanji, voyelles absentes). (4) Instabilité de la lecture IA :
   non corrigée, une température à 0 n’étant pas acceptée par tous les fournisseurs ; les règles ci-dessus
   rendent le résultat prudent (question plutôt que fusion silencieuse) quand la lecture varie.
+- **Lecture IA instable** : deux remèdes. (1) La lecture des documents tourne à température 0 quand le
+  fournisseur l'accepte (sinon une seconde demande sans température ; le chemin Claude Code n'a pas ce
+  réglage). (2) Surtout, ce que le document écrit à côté d'un nom (« M. », « Dr », « (fils) », « épouse
+  VIDAL ») est remis dans le nom depuis le texte (`repairParties`), quel que soit ce que le modèle a gardé :
+  l'identité ne dépend plus de la variabilité du modèle pour ces marques. Une partie absente du texte
+  (nom reformulé par le modèle) reste telle quelle.

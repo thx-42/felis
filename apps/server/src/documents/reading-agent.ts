@@ -10,6 +10,7 @@ import type { LibraryTarget } from "../library/note-file.ts";
 import { authorize } from "../permissions/authorize.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
 import { maskFinancial } from "./object-clues.ts";
+import { repairParties } from "./party-repair.ts";
 import { readingContext } from "./reading-context.ts";
 import {
   configureReading,
@@ -91,13 +92,24 @@ export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
         ),
       ),
       schema: documentReadingSchema,
+      temperature: 0,
       locale,
       signal: AbortSignal.timeout(120_000),
     });
     const parsed = documentReadingSchema.parse(raw);
+    // What the document writes beside a name is put back, whatever the model kept.
+    const parties = repairParties(parsed.parties, input.text);
+    const renamed = new Map(
+      parsed.parties.map((party, at) => [party.name, parties[at]?.name]),
+    );
     return {
       reading: {
         ...parsed,
+        parties,
+        relations: parsed.relations.map((relation) => ({
+          ...relation,
+          party: renamed.get(relation.party) ?? relation.party,
+        })),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },

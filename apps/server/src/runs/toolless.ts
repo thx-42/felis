@@ -34,6 +34,8 @@ export type ToollessAsk = {
   schema: z.ZodType;
   locale: Locale;
   signal: AbortSignal;
+  /** 0 makes a reading repeatable; a provider that refuses it is asked again without. */
+  temperature?: number | undefined;
 };
 
 /** The tool Claude Code answers through when a turn has an output format. */
@@ -93,6 +95,20 @@ function answerFormat({ schema, locale }: Asker): string {
 }
 
 async function withApiKey(asker: Asker): Promise<unknown> {
+  if (asker.temperature === undefined) return askApiKey(asker, undefined);
+  try {
+    return await askApiKey(asker, asker.temperature);
+  } catch (error) {
+    // Some models only run at their own temperature: ask once more without one.
+    if (!/temperature/iu.test(String(error))) throw error;
+    return askApiKey(asker, undefined);
+  }
+}
+
+async function askApiKey(
+  asker: Asker,
+  temperature: number | undefined,
+): Promise<unknown> {
   const { deps, source } = asker;
   const preset = apiKeyPresetSchema.parse(source.preset);
   const result = await generateText({
@@ -109,6 +125,7 @@ async function withApiKey(asker: Asker): Promise<unknown> {
     messages: [{ role: "user", content: asker.message }],
     output: Output.object({ schema: asker.schema }),
     abortSignal: asker.signal,
+    ...(temperature === undefined ? {} : { temperature }),
   });
   recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
   return result.output;
