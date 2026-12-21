@@ -121,6 +121,15 @@ function alignCompounds(left: string[], right: string[]): [string[], string[]] {
   return [join(left, right), join(right, left)];
 }
 
+/** A full first name AND family name written alike is rarer than either alone. */
+function promoteWholeName(clues: Clue[]) {
+  const agrees = (field: string) =>
+    clues.some((one) => one.field === field && one.outcome === "agree");
+  if (!agrees("given") || !agrees("family")) return;
+  for (const [at, one] of clues.entries())
+    if (one.field === "family") clues[at] = { ...one, level: "person" };
+}
+
 function personClues(
   input: string,
   candidate: string,
@@ -179,6 +188,7 @@ function personClues(
     left.length === right.length
   )
     reasons.add("sameName");
+  if (reasons.has("sameName")) promoteWholeName(clues);
   const clashing = unmatchedClues(left, right, pairs, families, hinted, clues);
   // A bare family name is not contradicted by the first name it lacks.
   if (generic) {

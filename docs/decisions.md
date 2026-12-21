@@ -5088,3 +5088,7 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Nom d’entreprise dans un grand espace** : un nom entier vaut max(9 ; log2(fiches)+3) bits au
   lieu de 9 fixes, pour rester plus fort que l’a priori quand l’espace compte plus de ~90
   entreprises (avant, un nom exact y posait toujours une question).
+- **Prénom + nom identiques dans un grand espace** : quand le prénom et le nom de famille concordent
+  tous deux, à l’identique, le nom de famille compte au niveau de la personne (et non du foyer,
+  plafonné à 4 bits). Sans cela, « Marie MARTIN » face à « Mme MARTIN Marie » devenait une nouvelle
+  fiche dès ~1000 fiches dont 30 « Marie » (doublon). Test : identity-crowd.test.ts.
