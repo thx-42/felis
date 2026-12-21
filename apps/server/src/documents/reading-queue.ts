@@ -182,7 +182,11 @@ async function processJob(job: Job): Promise<void> {
       return;
     }
     if (held) {
-      if (batchIsFull(job.deps.db, job.target)) {
+      // The mode may have gone back to automatic while the text was written.
+      if (
+        !holdsForLater(job.deps.db, job.target) ||
+        batchIsFull(job.deps.db, job.target)
+      ) {
         releaseDocuments(job.deps, job.target, ["waiting"]);
       }
       return;
