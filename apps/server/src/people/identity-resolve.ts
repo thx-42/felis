@@ -33,7 +33,9 @@ function rank<T extends Resolvable>(
       other !== top &&
       other.shared.some((k) => top?.shared.includes(k) && !weakShared.has(k)) &&
       !other.different.includes("sex") &&
-      !other.different.includes("sexGuess"),
+      !other.different.includes("sexGuess") &&
+      // A child is not the adult « M. » or « Mme » of the household.
+      !other.different.includes("age"),
   );
   const sexKnown = (one: typeof top) =>
     one?.shared.includes("sex") || one?.shared.includes("sexGuess");

@@ -226,3 +226,24 @@ test("a lost name prefix or a half of a compound first name does not link", () =
     ),
   ).toBe("link");
 });
+
+test("a bare « M. BENALI » is the father, not the son who has a birth date", () => {
+  const home = f("Adresse", acacias);
+  const cards: Resolvable[] = [
+    { kind: "person", names: ["Mohammed BENALI"], facts: [home] },
+    {
+      kind: "person",
+      names: ["Adam BENALI"],
+      facts: [home, f("Date de naissance", "2017-03-02")],
+    },
+    ...crowd.filter((card) => !/BENALI/u.test(card.names.join())),
+  ];
+  const best = bestCandidate(
+    "M. BENALI",
+    { kind: "person", data: [home] },
+    cards,
+    85,
+  );
+  expect(best?.candidate.names[0]).toBe("Mohammed BENALI");
+  expect(decide(best, 85, "person")).toBe("link");
+});
