@@ -179,6 +179,12 @@ const cases: Case[] = [
     expect: "new",
   },
   {
+    title: "a doctor's title against a patient's civility",
+    name: "Dr Paul DELMAS",
+    data: [f("Adresse", acacias)],
+    expect: "ask",
+  },
+  {
     title: "wrong sex in another language",
     name: "Frau Paul Delmas",
     expect: "new",

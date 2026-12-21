@@ -5115,3 +5115,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
 - **Listes (copropriétaires, participants…)** : une partie reliée à plus de deux fiches dans un même
   document n'en garde que les deux relations les plus fortes. Une liste de lots donnait six questions
   « copropriétaire · Monsieur André » (lot 7 fictif) : la partie décrit une liste, pas des liens réels.
+- **Titre professionnel contre civilité** : « Dr Karim Rossi » face à « M. Karim ROSSI » (un patient,
+  lot 4 fictif) retire 6 bits : même nom, même adresse posent une question au lieu de fusionner le
+  médecin et son patient. Sans autre indice que le nom, c’est une nouvelle fiche.

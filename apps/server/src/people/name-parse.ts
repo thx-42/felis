@@ -279,6 +279,12 @@ export function generationOf(raw: string): "son" | "father" | undefined {
   return sons.has(fold(word)) ? "son" : "father";
 }
 
+/** « Dr Karim Rossi »: a professional title, not an ordinary civility. */
+export function isProfessional(raw: string): boolean {
+  const [first, ...rest] = raw.trim().split(/\s+/u);
+  return rest.length > 0 && neutral.has(fold(first ?? ""));
+}
+
 export function sexOfName(raw: string): Sex | undefined {
   const parsed = parseName(raw);
   return parsed.couple ? undefined : parsed.people[0]?.sex;

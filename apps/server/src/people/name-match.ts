@@ -3,7 +3,12 @@ import { type Clue, clue } from "./identity-clue.ts";
 import { combine } from "./identity-model.ts";
 import { type Field, type Stats, statsOf } from "./identity-stats.ts";
 import { normalizedPartyName } from "./name-company.ts";
-import { generationOf, type Sex, sexOfName } from "./name-parse.ts";
+import {
+  generationOf,
+  isProfessional,
+  type Sex,
+  sexOfName,
+} from "./name-parse.ts";
 import {
   type Clash,
   compareNames,
@@ -111,6 +116,21 @@ function generationClues(
   return clash ? [clue("age", "person", -10, "disagree")] : [];
 }
 
+/** « Dr Karim Rossi » and « M. Karim ROSSI » (a patient) are written as two roles: ask. */
+function titleClues(
+  input: string,
+  names: readonly string[],
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const mine = isProfessional(input);
+  const civil = (name: string) => sexOfName(name) !== undefined;
+  const clash = mine
+    ? names.every((name) => !isProfessional(name)) && names.some(civil)
+    : names.every(isProfessional) && civil(input);
+  return clash ? [clue("title", "person", -6, "disagree")] : [];
+}
+
 /** A first name that does not fit the other side's sex is a soft warning. */
 function sexGuessClues(
   input: MatchInput,
@@ -208,6 +228,7 @@ export function matchScore(
     ...sexGuessClues(input, candidate, person),
     ...ageClues(input.name, candidate.names, mine, theirs, person),
     ...generationClues(input.name, candidate.names, person),
+    ...titleClues(input.name, candidate.names, person),
     ...extra,
   ];
   const identity = combine(clues, stats.size);
