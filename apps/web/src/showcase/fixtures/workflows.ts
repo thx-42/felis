@@ -4,15 +4,16 @@ import type {
   WorkflowRunView,
   WorkflowSummary,
 } from "@felis/shared";
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const updatedAt = "2026-03-12T18:00:00.000Z";
 
 const detail: WorkflowDetail = {
   id: "wf-cantine",
-  name: "Mails de la cantine",
-  description:
-    "Chaque lundi, Caramel lit les mails de la cantine et vous écrit s'il y a quelque chose à payer.",
+  name: copy.workflows.name,
+  description: copy.workflows.description,
   active: false,
   updatedAt,
   graph: {
@@ -20,27 +21,26 @@ const detail: WorkflowDetail = {
       {
         id: "horaire",
         type: "schedule",
-        label: "Chaque lundi, 8:00",
+        label: copy.workflows.nodes.schedule,
         position: { x: 0, y: 120 },
         config: { cron: "0 8 * * 1" },
       },
       {
         id: "lecture",
         type: "quarantine",
-        label: "Lit les mails de la cantine",
+        label: copy.workflows.nodes.quarantine,
         position: { x: 340, y: 120 },
         config: { agent: "caramel", fields: ["montant", "echeance"] },
       },
       {
         id: "juge",
         type: "agent",
-        label: "Juge s'il y a quelque chose à payer",
+        label: copy.workflows.nodes.judge,
         position: { x: 680, y: 120 },
         config: {
           agent: "caramel",
           input: "{{ lecture.summary }}",
-          instructions:
-            "Dis s'il y a une facture de cantine à payer cette semaine, et pour quand.",
+          instructions: copy.workflows.instructions,
           maySkip: true,
           withTools: false,
         },
@@ -48,7 +48,7 @@ const detail: WorkflowDetail = {
       {
         id: "message",
         type: "message",
-        label: "Vous écrit, ou se tait",
+        label: copy.workflows.nodes.message,
         position: { x: 1020, y: 120 },
         config: {
           agent: "caramel",
@@ -85,10 +85,10 @@ const run: WorkflowRunView = {
   startedAt: "2026-03-09T07:00:00.000Z",
   endedAt: "2026-03-09T07:00:20.000Z",
   steps: [
-    step("horaire", 0, "lundi 9 mars, 8:00"),
-    step("lecture", 2, "Facture de février : 74,20 €, échéance mardi midi."),
-    step("juge", 8, "Oui : 74,20 € à payer avant mardi midi."),
-    step("message", 14, "Message envoyé à Camille."),
+    step("horaire", 0, copy.workflows.steps.schedule),
+    step("lecture", 2, copy.workflows.steps.quarantine),
+    step("juge", 8, copy.workflows.steps.judge),
+    step("message", 14, copy.workflows.steps.message),
   ],
 };
 

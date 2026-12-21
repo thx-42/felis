@@ -1,6 +1,8 @@
 import { agentAppearanceSchema } from "@felis/shared";
+import { showcaseCopy, showcaseLocale } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const now = "2026-03-14T07:50:00.000Z";
 const me = {
   id: "u-camille",
@@ -13,11 +15,11 @@ const me = {
 };
 const workspace = {
   id: "ws-home",
-  name: "Maison",
+  name: copy.workspace.home,
   icon: "M",
   color: "#7b93ff",
   cat: null,
-  locale: "fr",
+  locale: showcaseLocale(),
   timezone: "Europe/Paris",
   avatarUrl: null,
 };
@@ -35,12 +37,12 @@ const agent = (id: string, name: string, hue: number, title: string) => ({
   memberSince: now,
 });
 export const agents = [
-  agent("minou", "Minou", 275, "Agent principal"),
-  agent("caramel", "Caramel", 50, "Courrier"),
-  agent("luna", "Luna", 305, "Voyages"),
-  agent("tofu", "Tofu", 20, "Comptabilité"),
-  agent("pixel", "Pixel", 200, "Maison et sauvegardes"),
-  agent("olive", "Olive", 140, "Recherches"),
+  agent("minou", "Minou", 275, copy.agents.minou),
+  agent("caramel", "Caramel", 50, copy.agents.caramel),
+  agent("luna", "Luna", 305, copy.agents.luna),
+  agent("tofu", "Tofu", 20, copy.agents.tofu),
+  agent("pixel", "Pixel", 200, copy.agents.pixel),
+  agent("olive", "Olive", 140, copy.agents.olive),
 ];
 export const members = [
   {
@@ -87,7 +89,7 @@ on(/^\/api\/workspaces\/[^/]+\/sidebar$/, () => ({
   rooms: [
     {
       id: "r-general",
-      name: "général",
+      name: copy.workspace.general,
       description: "",
       readerIds: null,
       writerIds: null,
@@ -108,7 +110,7 @@ on(/^\/api\/workspaces\/[^/]+\/sidebar$/, () => ({
 on(/^\/api\/me\/space$/, () => ({
   ...workspace,
   id: "ws-me",
-  name: "Mon espace",
+  name: copy.workspace.personal,
   icon: "C",
 }));
 on(/^\/api\/dms$/, () => ({ dms: [] }));

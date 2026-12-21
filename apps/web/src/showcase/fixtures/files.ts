@@ -1,5 +1,7 @@
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const file = (id: string, name: string, mediaType: string, size: number) => ({
   id,
   name,
@@ -9,9 +11,9 @@ const file = (id: string, name: string, mediaType: string, size: number) => ({
 });
 
 const files = [
-  file("f-devis", "Devis cuisine.pdf", "application/pdf", 184_320),
-  file("f-convocation", "Convocation école.pdf", "application/pdf", 92_160),
-  file("f-edf", "Facture électricité.pdf", "application/pdf", 71_680),
+  file("f-devis", copy.files.quote, "application/pdf", 184_320),
+  file("f-convocation", copy.files.school, "application/pdf", 92_160),
+  file("f-edf", copy.files.bill, "application/pdf", 71_680),
 ];
 
 on(/^\/api\/workspaces\/[^/]+\/files$/, () => ({ files }));

@@ -8,60 +8,53 @@ import type {
   NoteSummary,
   SkillListItem,
 } from "@felis/shared";
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const at = (d: number, h = 9) =>
   `2026-03-${String(d).padStart(2, "0")}T${String(h).padStart(2, "0")}:00:00.000Z`;
 
+const path = {
+  boiler: "maison/Chauffagiste Durand",
+  studio: "maison/Logement Studio 12",
+  menus: "maison/Menus de la semaine",
+  paul: "personnes/Paul Girard",
+  canteen: "famille/Cantine",
+} as const;
+const notes = copy.library.notes;
+
 const bodies: Record<string, string> = {
-  "maison/Chauffagiste Durand": `# Chauffagiste Durand
+  [path.boiler]: notes.boiler.body,
+  [path.studio]: notes.studio.body,
+  [path.menus]: notes.menus.body,
+  [path.paul]: notes.paul.body,
+  [path.canteen]: notes.canteen.body,
+};
 
-Entretien chaudière : 186,40 € en mars.
-
-Technicien : Karim.
-
-Prévenir en mars.
-
-Voir [[Paul Girard]] et [[Logement Studio 12]].
-`,
-  "maison/Logement Studio 12": `# Logement Studio 12
-
-Le studio que Paul Girard nous loue, rue des Tanneurs.
-
-- Loyer : 640 € par mois, le 5
-- Chaudière entretenue par [[Chauffagiste Durand]]
-- Préavis de départ : trois mois
-`,
-  "maison/Menus de la semaine": `# Menus de la semaine
-
-- Lundi : soupe de potimarron
-- Mardi : cantine pour Léo, pâtes au pesto pour nous
-- Jeudi : poisson, riz
-`,
-  "personnes/Paul Girard": `# Paul Girard
-
-Propriétaire du [[Logement Studio 12]]. Il préfère qu'on lui écrive plutôt qu'on l'appelle.
-`,
-  "famille/Cantine": `# Cantine
-
-Le menu et la facture arrivent par mail le lundi. Paiement avant le mardi midi.
-`,
+const titles: Record<string, string> = {
+  [path.boiler]: notes.boiler.title,
+  [path.studio]: notes.studio.title,
+  [path.menus]: notes.menus.title,
+  [path.paul]: notes.paul.title,
+  [path.canteen]: notes.canteen.title,
 };
 
 const authors: Record<string, string> = {
-  "maison/Chauffagiste Durand": "Tofu",
-  "maison/Logement Studio 12": "Minou",
-  "maison/Menus de la semaine": "Olive",
-  "personnes/Paul Girard": "Minou",
-  "famille/Cantine": "Caramel",
+  [path.boiler]: "Tofu",
+  [path.studio]: "Minou",
+  [path.menus]: "Olive",
+  [path.paul]: "Minou",
+  [path.canteen]: "Caramel",
 };
 
-const titleOf = (path: string) => path.split("/").pop() ?? path;
-const summaries: NoteSummary[] = Object.keys(bodies).map((path, i) => ({
-  path,
-  title: titleOf(path),
+const titleOf = (notePath: string) =>
+  titles[notePath] ?? notePath.split("/").pop() ?? notePath;
+const summaries: NoteSummary[] = Object.keys(bodies).map((notePath, i) => ({
+  path: notePath,
+  title: titleOf(notePath),
   updatedAt: at(14 - i, 8),
-  modifiedBy: authors[path] ?? null,
+  modifiedBy: authors[notePath] ?? null,
 }));
 
 const links = (body: string) =>
@@ -157,31 +150,46 @@ const doc = (
   pages: 1,
 });
 
+const docs = copy.library.documents;
 const documents: DocumentDetail[] = [
+  doc(docs.boiler.name, docs.boiler.type, "2026-03-06", docs.boiler.summary, [
+    {
+      key: docs.boiler.fields.amount,
+      value: docs.boiler.values.amount,
+      where: docs.boiler.where,
+    },
+    {
+      key: docs.boiler.fields.issuer,
+      value: docs.boiler.values.issuer,
+      where: docs.boiler.where,
+    },
+  ]),
   doc(
-    "facture-chauffagiste-durand.pdf",
-    "Facture",
-    "2026-03-06",
-    "Facture d'entretien de la chaudière, réglée par virement.",
-    [
-      { key: "Montant", value: "186,40 €", where: "page 1" },
-      { key: "Émetteur", value: "Chauffagiste Durand", where: "page 1" },
-    ],
-  ),
-  doc(
-    "bail-studio-12.pdf",
-    "Contrat",
+    docs.studio.name,
+    docs.studio.type,
     "2025-09-01",
-    "Bail du studio 12 : loyer de 640 € par mois, préavis de trois mois.",
-    [{ key: "Loyer", value: "640 €", where: "page 2" }],
+    docs.studio.summary,
+    [
+      {
+        key: docs.studio.fields.rent,
+        value: docs.studio.values.rent,
+        where: docs.studio.where,
+      },
+    ],
     [{ cardId: "p-girard", name: "Paul Girard", kind: "person" }],
   ),
   doc(
-    "facture-cantine-mars.pdf",
-    "Facture",
+    docs.canteen.name,
+    docs.canteen.type,
     "2026-03-09",
-    "Cantine de février pour Léo : 74,20 €, à payer avant le mardi 10 à midi.",
-    [{ key: "Montant", value: "74,20 €", where: "page 1" }],
+    docs.canteen.summary,
+    [
+      {
+        key: docs.canteen.fields.amount,
+        value: docs.canteen.values.amount,
+        where: docs.canteen.where,
+      },
+    ],
   ),
 ];
 
@@ -213,18 +221,11 @@ const skill = (
   },
 });
 
+const skills = copy.library.skills;
 on(/^\/api\/workspaces\/[^/]+\/skills$/, () => ({
   skills: [
-    skill(
-      "classer-une-facture",
-      "Range une facture dans le bon dossier et note son montant.",
-      14,
-    ),
-    skill(
-      "relancer-un-client",
-      "Écrit une relance polie, ferme, jamais agressive.",
-      5,
-    ),
+    skill(skills.classify.name, skills.classify.description, 14),
+    skill(skills.followUp.name, skills.followUp.description, 5),
   ],
 }));
 
@@ -251,22 +252,9 @@ const memory = (
 
 on(/^\/api\/(workspaces|agents)\/[^/]+\/memories$/, () => ({
   memories: [
-    memory(
-      "mem1",
-      "Léo mange à la cantine le mardi et le jeudi.",
-      "permanent",
-      true,
-    ),
-    memory(
-      "mem2",
-      "Camille préfère qu'on lui écrive plutôt qu'on l'appelle.",
-      "mentioned",
-    ),
-    memory(
-      "mem3",
-      "La réunion de parents a lieu le vendredi soir.",
-      "inferred",
-    ),
+    memory("mem1", copy.library.memories.canteen, "permanent", true),
+    memory("mem2", copy.library.memories.write, "mentioned"),
+    memory("mem3", copy.library.memories.parents, "inferred"),
   ],
   usedTokens: 120,
   budgetTokens: 2000,

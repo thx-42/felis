@@ -1,7 +1,9 @@
 // Routes of the agenda page, registered with on() from ../fake-api.ts.
 import type { AgendaItem, PlannedEvent } from "@felis/shared";
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const hour = 3_600_000;
 const day = 24 * hour;
 
@@ -9,10 +11,10 @@ const day = 24 * hour;
 // events are laid out in whichever week that is, Monday being day 0.
 type Seed = { title: string; day: number; hour: number; minutes: number };
 const seeds: Seed[] = [
-  { title: "Point du matin", day: 0, hour: 7.5, minutes: 30 },
-  { title: "Cantine : échéance", day: 1, hour: 12, minutes: 30 },
-  { title: "Dentiste de Léo", day: 3, hour: 17, minutes: 60 },
-  { title: "Réunion de parents", day: 4, hour: 18.5, minutes: 90 },
+  { title: copy.agenda.seeds.morning, day: 0, hour: 7.5, minutes: 30 },
+  { title: copy.agenda.seeds.canteen, day: 1, hour: 12, minutes: 30 },
+  { title: copy.agenda.seeds.dentist, day: 3, hour: 17, minutes: 60 },
+  { title: copy.agenda.seeds.parents, day: 4, hour: 18.5, minutes: 90 },
 ];
 
 const place = (from: number, seed: Seed) =>
@@ -40,7 +42,7 @@ const events: PlannedEvent[] = seeds.map((seed, i) => {
   return {
     id: `ev-${i}`,
     title: seed.title,
-    description: `${seed.title}, à préparer avec Minou.`,
+    description: copy.agenda.plannedDescription.replace("{title}", seed.title),
     start: new Date(start).toISOString(),
     end: new Date(start + seed.minutes * 60_000).toISOString(),
     repeat: "none",

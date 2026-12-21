@@ -1,6 +1,9 @@
 import type { Panel, PanelNeed, ToolCall } from "@felis/shared";
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 import { agents, members } from "./identity.ts";
+
+const copy = showcaseCopy();
 
 /** Today's items are dated against the clock: the page keeps only what happened since midnight. */
 const midnight = new Date().setHours(0, 0, 0, 1);
@@ -27,7 +30,7 @@ const call: ToolCall = {
   id: "tc-role",
   runId: "run-olive",
   toolName: "send_email",
-  summary: "répondre au plombier pour confirmer mardi",
+  summary: copy.today.callSummary,
   status: "pending",
   output: null,
   exitCode: null,
@@ -47,13 +50,11 @@ const needs: PanelNeed[] = [
     ...where("luna", "run-luna-dentist"),
     kind: "question",
     at: ago(12),
-    question:
-      "Le dentiste de Léo peut jeudi 17 h ou mardi 9 h. Lequel je prends ?",
+    question: copy.today.question,
     card: {
       kind: "choices",
-      question:
-        "Le dentiste de Léo peut jeudi 17 h ou mardi 9 h. Lequel je prends ?",
-      options: ["Jeudi 17 h", "Mardi 9 h"],
+      question: copy.today.question,
+      options: [copy.today.choices.thursday, copy.today.choices.tuesday],
       multiple: false,
     },
   },
@@ -91,22 +92,22 @@ const activity = [
     "caramel-1",
     "caramel",
     95,
-    "Courrier",
-    "14 mails triés, deux gardés pour toi : le devis de la cuisine et la convocation de l'école.",
+    copy.today.activity.mail.title,
+    copy.today.activity.mail.excerpt,
   ),
   entry(
     "pixel-1",
     "pixel",
     80,
-    "Sauvegardes",
-    "Sauvegardes vérifiées cette nuit : tout est bon, rien à restaurer.",
+    copy.today.activity.backups.title,
+    copy.today.activity.backups.excerpt,
   ),
   entry(
     "tofu-1",
     "tofu",
     60,
-    "Factures",
-    "Facture d'électricité classée : 12 € de moins que le mois dernier.",
+    copy.today.activity.invoices.title,
+    copy.today.activity.invoices.excerpt,
   ),
 ];
 

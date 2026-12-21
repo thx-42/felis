@@ -6,22 +6,20 @@ import type {
   GoalDetail,
   GoalListItem,
 } from "@felis/shared";
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const boardId = "b-general";
 const workspaceId = "ws-home";
 const day = (d: number, hour: number) =>
   `2026-03-${String(d).padStart(2, "0")}T${String(hour).padStart(2, "0")}:00:00.000Z`;
 
 const columns = [
-  { id: "c-todo", name: "À faire", description: "Ce qui attend." },
-  { id: "c-doing", name: "En cours", description: "Ce sur quoi on travaille." },
-  {
-    id: "c-review",
-    name: "À vérifier",
-    description: "Prêt pour un coup d'œil.",
-  },
-  { id: "c-done", name: "Fait", description: "Terminé." },
+  { id: "c-todo", ...copy.tasks.columns.todo },
+  { id: "c-doing", ...copy.tasks.columns.doing },
+  { id: "c-review", ...copy.tasks.columns.review },
+  { id: "c-done", ...copy.tasks.columns.done },
 ];
 
 type Seed = {
@@ -38,36 +36,32 @@ const seeds: Seed[] = [
   {
     id: "k-lundi",
     column: "c-todo",
-    title: "Préparer le point du lundi",
-    description:
-      "Les sujets à passer en revue avec toute la famille.\n\n- [x] Relire l'agenda de la semaine\n- [ ] Lister les factures à payer\n- [ ] Préparer les menus",
+    title: copy.tasks.seeds.monday.title,
+    description: copy.tasks.seeds.monday.description,
     agent: "minou",
     updatedAt: day(13, 18),
   },
   {
     id: "k-menu",
     column: "c-todo",
-    title: "Chercher une idée de menu",
-    description:
-      "Trois repas simples pour la semaine.\n\n- [ ] Un plat végétarien\n- [ ] Un plat que Léo mange sans discuter",
+    title: copy.tasks.seeds.menu.title,
+    description: copy.tasks.seeds.menu.description,
     agent: "olive",
     updatedAt: day(13, 12),
   },
   {
     id: "k-factures",
     column: "c-doing",
-    title: "Classer les factures de mars",
-    description:
-      "Ranger chaque facture dans le bon dossier de la bibliothèque.\n\n- [x] Électricité\n- [x] Internet\n- [ ] Chauffagiste\n- [ ] Cantine",
+    title: copy.tasks.seeds.invoices.title,
+    description: copy.tasks.seeds.invoices.description,
     agent: "tofu",
     updatedAt: day(14, 7),
   },
   {
     id: "k-hotel",
     column: "c-review",
-    title: "Réserver l'hôtel à Graça",
-    description:
-      "Trois nuits à Lisbonne, près du tram 28, annulation gratuite.",
+    title: copy.tasks.seeds.hotel.title,
+    description: copy.tasks.seeds.hotel.description,
     agent: "luna",
     updatedAt: day(13, 20),
     goal: {
@@ -83,9 +77,8 @@ const seeds: Seed[] = [
   {
     id: "k-relance",
     column: "c-done",
-    title: "Envoyer la relance de la facture 107",
-    description:
-      "Relancer poliment le client.\n\n- [x] Retrouver la facture\n- [x] Rédiger le message\n- [x] L'envoyer",
+    title: copy.tasks.seeds.reminder.title,
+    description: copy.tasks.seeds.reminder.description,
     agent: "caramel",
     updatedAt: day(12, 9),
   },
@@ -117,7 +110,7 @@ const card = (s: Seed): BoardCard => ({
 
 const board: Board = {
   id: boardId,
-  name: "Général",
+  name: copy.tasks.board,
   columns,
   cards: seeds.map(card),
 };
@@ -137,8 +130,8 @@ const detail = (id: string): CardDetail | undefined => {
               kind: "moved",
               memberId: "m-tofu",
               at: found.updatedAt,
-              from: "À faire",
-              to: "En cours",
+              from: copy.tasks.columns.todo.name,
+              to: copy.tasks.columns.doing.name,
             },
           ] as const)
         : []),
@@ -168,7 +161,7 @@ on(/^\/api\/workspaces\/[^/]+\/board\/cards\/([^/]+)$/, (url) => {
 
 const goal: GoalListItem = {
   id: "g-voyage",
-  title: "Organiser le voyage à Lisbonne",
+  title: copy.tasks.goal.title,
   status: "checking",
   paused: null,
   asks: false,
@@ -201,16 +194,25 @@ const goalDetail: GoalDetail = {
       id: "g-voyage",
       parentId: null,
       title: goal.title,
-      objective:
-        "Trouver un hôtel à Graça pour trois nuits, avec annulation gratuite, et préparer le trajet.",
+      objective: copy.tasks.goal.objective,
       criteria: [
-        { id: "cr1", text: "Un hôtel réservé à Graça", met: true, note: null },
-        { id: "cr2", text: "Annulation gratuite", met: true, note: null },
+        {
+          id: "cr1",
+          text: copy.tasks.goal.criteria.hotel,
+          met: true,
+          note: null,
+        },
+        {
+          id: "cr2",
+          text: copy.tasks.goal.criteria.cancellation,
+          met: true,
+          note: null,
+        },
         {
           id: "cr3",
-          text: "Les billets de train depuis Porto",
+          text: copy.tasks.goal.criteria.porto,
           met: false,
-          note: "Pas encore trouvé de créneau le dimanche.",
+          note: copy.tasks.goal.criteria.portoNote,
         },
       ],
       memberId: "m-luna",

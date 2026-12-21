@@ -1,0 +1,229 @@
+{
+  "workspace": {
+    "home": "首页",
+    "personal": "我的空间",
+    "general": "通用"
+  },
+  "agents": {
+    "minou": "主代理",
+    "caramel": "邮件",
+    "luna": "旅行",
+    "tofu": "记账",
+    "pixel": "家居与备份",
+    "olive": "调研"
+  },
+  "thread": {
+    "summary": "你好，Camille。以下是今夜的摘要，共四行：\n\n- **Caramel** 整理了 14 封邮件，只为你留下两封。\n- **Pixel** 检查了备份：一切正常。\n- **Tofu** 归档了电费账单：比上个月少了 12 欧元。\n\n只有一件事在等你的答复：厨房的报价单。",
+    "trains": "我查了去里斯本的火车：5 月 9 日有两趟往返，票价 64 欧元，早上 7:12 出发。我先记下来，还没有预订。",
+    "ask": "@caramel 这份报价单怎么说？",
+    "quote": "已经降到 6480 欧元，含安装。就差你选了。\n\n橡木还是复合地板？",
+    "question": "橡木还是复合地板？",
+    "choices": {
+      "oak": "橡木",
+      "laminate": "复合地板"
+    },
+    "details": {
+      "oak": "+ 310 欧元，工期多两周",
+      "laminate": "6480 欧元，含安装"
+    },
+    "search": {
+      "summary": "5 月 9 日巴黎到里斯本的火车",
+      "output": "2 个结果：7:12 → 21:40，64 欧元 · 9:05 → 23:30，64 欧元"
+    },
+    "fetch": {
+      "output": "Prem's 票价：每人 64 欧元，最晚可在出发前一天改签。"
+    },
+    "replies": {
+      "noted": "记下了，Camille。我来处理，办好后马上告诉你。",
+      "received": "收到。我马上看看。"
+    }
+  },
+  "today": {
+    "callSummary": "回复水管工，确认周二",
+    "question": "Léo 的牙医周四 17 点或周二 9 点可以。我选哪个？",
+    "choices": {
+      "thursday": "周四 17 点",
+      "tuesday": "周二 9 点"
+    },
+    "activity": {
+      "mail": {
+        "title": "邮件",
+        "excerpt": "整理了 14 封邮件，为你留下两封：厨房报价单和学校通知。"
+      },
+      "backups": {
+        "title": "备份",
+        "excerpt": "今晚已检查备份：一切正常，无需恢复。"
+      },
+      "invoices": {
+        "title": "账单",
+        "excerpt": "已归档电费账单：比上个月少了 12 欧元。"
+      }
+    }
+  },
+  "org": {
+    "travel": "旅行"
+  },
+  "tasks": {
+    "board": "通用",
+    "columns": {
+      "todo": {
+        "name": "待办",
+        "description": "等待处理的事项。"
+      },
+      "doing": {
+        "name": "进行中",
+        "description": "正在处理的事项。"
+      },
+      "review": {
+        "name": "待检查",
+        "description": "可以看一眼了。"
+      },
+      "done": {
+        "name": "完成",
+        "description": "已完成。"
+      }
+    },
+    "seeds": {
+      "monday": {
+        "title": "准备周一的例会",
+        "description": "要和全家一起过一遍的话题。\n\n- [x] 重读本周日程\n- [ ] 列出要付的账单\n- [ ] 准备菜单"
+      },
+      "menu": {
+        "title": "找点菜单灵感",
+        "description": "三顿简单的周餐。\n\n- [ ] 一道素菜\n- [ ] 一道 Léo 不挑剔就吃的菜"
+      },
+      "invoices": {
+        "title": "整理三月的账单",
+        "description": "把每张账单放进资料库对应的文件夹。\n\n- [x] 电费\n- [x] 网络\n- [ ] 暖气维修\n- [ ] 食堂"
+      },
+      "hotel": {
+        "title": "预订 Graça 的酒店",
+        "description": "在里斯本住三晚，靠近 28 路电车，可免费取消。"
+      },
+      "reminder": {
+        "title": "发送 107 号账单催款",
+        "description": "礼貌地提醒客户。\n\n- [x] 找到账单\n- [x] 写好消息\n- [x] 发送"
+      }
+    },
+    "goal": {
+      "title": "安排里斯本之旅",
+      "objective": "在 Graça 找到一间住三晚、可免费取消的酒店，并安排好行程。",
+      "criteria": {
+        "hotel": "在 Graça 订好酒店",
+        "cancellation": "免费取消",
+        "porto": "从波尔图出发的火车票",
+        "portoNote": "还没找到周日的合适时段。"
+      }
+    }
+  },
+  "library": {
+    "notes": {
+      "boiler": {
+        "title": "暖气师傅 Durand",
+        "body": "# 暖气师傅 Durand\n\n锅炉保养：三月，186.40 欧元。\n\n技术员：Karim。\n\n三月记得提醒。\n\n另见 [[Paul Girard]] 和 [[Studio 12 公寓]]。\n"
+      },
+      "studio": {
+        "title": "Studio 12 公寓",
+        "body": "# Studio 12 公寓\n\nPaul Girard 租给我们的开间，位于制革工街。\n\n- 房租：每月 640 欧元，5 号交\n- 锅炉由 [[暖气师傅 Durand]] 保养\n- 退租需提前三个月通知\n"
+      },
+      "menus": {
+        "title": "本周菜单",
+        "body": "# 本周菜单\n\n- 周一：南瓜浓汤\n- 周二：Léo 在食堂吃，我们吃青酱意面\n- 周四：鱼、米饭\n"
+      },
+      "paul": {
+        "title": "Paul Girard",
+        "body": "# Paul Girard\n\n[[Studio 12 公寓]] 的房东。他更喜欢我们给他发消息，而不是打电话。\n"
+      },
+      "canteen": {
+        "title": "食堂",
+        "body": "# 食堂\n\n菜单和账单每周一通过邮件发来。周二中午前付款。\n"
+      }
+    },
+    "documents": {
+      "boiler": {
+        "name": "暖气师傅杜兰发票.pdf",
+        "type": "发票",
+        "summary": "锅炉保养发票，已通过转账支付。",
+        "fields": {
+          "amount": "金额",
+          "issuer": "开票方"
+        },
+        "values": {
+          "amount": "186.40 欧元",
+          "issuer": "暖气师傅 Durand"
+        },
+        "where": "第 1 页"
+      },
+      "studio": {
+        "name": "12号公寓租约.pdf",
+        "type": "合同",
+        "summary": "12 号开间租约：月租 640 欧元，提前三个月通知。",
+        "fields": {
+          "rent": "房租"
+        },
+        "values": {
+          "rent": "640 欧元"
+        },
+        "where": "第 2 页"
+      },
+      "canteen": {
+        "name": "三月食堂发票.pdf",
+        "type": "发票",
+        "summary": "Léo 二月的食堂费用：74.20 欧元，需在周二 10 日中午前支付。",
+        "fields": {
+          "amount": "金额"
+        },
+        "values": {
+          "amount": "74.20 欧元"
+        },
+        "where": "第 1 页"
+      }
+    },
+    "skills": {
+      "classify": {
+        "name": "zhengli-fapiao",
+        "description": "把账单归入正确的文件夹并记下金额。"
+      },
+      "followUp": {
+        "name": "genjin-kehu",
+        "description": "写一封礼貌、坚定但从不咄咄逼人的催款消息。"
+      }
+    },
+    "memories": {
+      "canteen": "Léo 周二和周四在食堂吃饭。",
+      "write": "Camille 更喜欢我们给她发消息，而不是打电话。",
+      "parents": "家长会在周五晚上。"
+    }
+  },
+  "agenda": {
+    "plannedDescription": "{title}，与 Minou 一起准备。",
+    "seeds": {
+      "morning": "早间例会",
+      "canteen": "食堂：截止日",
+      "dentist": "Léo 的牙医",
+      "parents": "家长会"
+    }
+  },
+  "files": {
+    "quote": "厨房报价单.pdf",
+    "school": "学校通知.pdf",
+    "bill": "电费账单.pdf"
+  },
+  "workflows": {
+    "name": "食堂邮件",
+    "description": "每周一，Caramel 阅读食堂的邮件，如果有需要付款的事项就通知你们。",
+    "nodes": {
+      "schedule": "每周一 8:00",
+      "quarantine": "阅读食堂的邮件",
+      "judge": "判断是否有需要付款的事项",
+      "message": "通知你们，或保持沉默"
+    },
+    "instructions": "说明本周是否有食堂账单需要支付，以及截止时间。",
+    "steps": {
+      "schedule": "3 月 9 日周一，8:00",
+      "quarantine": "二月账单：74.20 欧元，周二中午截止。",
+      "judge": "是：74.20 欧元需在周二中午前支付。",
+      "message": "已向 Camille 发送消息。"
+    }
+  }
+}

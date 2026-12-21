@@ -1,0 +1,229 @@
+{
+  "workspace": {
+    "home": "Home",
+    "personal": "My space",
+    "general": "general"
+  },
+  "agents": {
+    "minou": "Lead agent",
+    "caramel": "Mail",
+    "luna": "Travel",
+    "tofu": "Accounting",
+    "pixel": "Home and backups",
+    "olive": "Research"
+  },
+  "thread": {
+    "summary": "Hello Camille. Here is the night in four lines:\n\n- **Caramel** sorted 14 emails and kept only two for you.\n- **Pixel** checked the backups: everything is fine.\n- **Tofu** filed the electricity bill: €12 less than last month.\n\nOnly one thing is waiting for your reply: the kitchen quote.",
+    "trains": "I looked at the trains to Lisbon: two return trips at €64 on 9 May, leaving at 7:12 am. I'm holding them, without booking anything.",
+    "ask": "@caramel what does that quote say?",
+    "quote": "It came down to €6,480, installation included. I just need your choice.\n\nOak or laminate?",
+    "question": "Oak or laminate?",
+    "choices": {
+      "oak": "Oak",
+      "laminate": "Laminate"
+    },
+    "details": {
+      "oak": "+ €310 and a two-week lead time",
+      "laminate": "€6,480, installation included"
+    },
+    "search": {
+      "summary": "trains Paris Lisbon 9 May",
+      "output": "2 results: 7:12 am → 9:40 pm, €64 · 9:05 am → 11:30 pm, €64"
+    },
+    "fetch": {
+      "output": "Prem's fare: €64 per person, exchangeable until the day before."
+    },
+    "replies": {
+      "noted": "Noted, Camille. I'll take care of it and let you know as soon as it's done.",
+      "received": "Got it. I'll look into it right away."
+    }
+  },
+  "today": {
+    "callSummary": "reply to the plumber to confirm Tuesday",
+    "question": "Léo's dentist can do Thursday at 5 pm or Tuesday at 9 am. Which one should I take?",
+    "choices": {
+      "thursday": "Thursday 5 pm",
+      "tuesday": "Tuesday 9 am"
+    },
+    "activity": {
+      "mail": {
+        "title": "Mail",
+        "excerpt": "14 emails sorted, two kept for you: the kitchen quote and the school notice."
+      },
+      "backups": {
+        "title": "Backups",
+        "excerpt": "Backups checked last night: all good, nothing to restore."
+      },
+      "invoices": {
+        "title": "Invoices",
+        "excerpt": "Electricity bill filed: €12 less than last month."
+      }
+    }
+  },
+  "org": {
+    "travel": "Travel"
+  },
+  "tasks": {
+    "board": "General",
+    "columns": {
+      "todo": {
+        "name": "To do",
+        "description": "What's waiting."
+      },
+      "doing": {
+        "name": "In progress",
+        "description": "What we're working on."
+      },
+      "review": {
+        "name": "To review",
+        "description": "Ready for a quick look."
+      },
+      "done": {
+        "name": "Done",
+        "description": "Finished."
+      }
+    },
+    "seeds": {
+      "monday": {
+        "title": "Prepare Monday's check-in",
+        "description": "The topics to go through with the whole family.\n\n- [x] Review the week's schedule\n- [ ] List the bills to pay\n- [ ] Plan the menus"
+      },
+      "menu": {
+        "title": "Find a menu idea",
+        "description": "Three simple meals for the week.\n\n- [ ] A vegetarian dish\n- [ ] A dish Léo eats without complaining"
+      },
+      "invoices": {
+        "title": "File the March bills",
+        "description": "Put each bill in the right folder in the library.\n\n- [x] Electricity\n- [x] Internet\n- [ ] Heating engineer\n- [ ] Canteen"
+      },
+      "hotel": {
+        "title": "Book the hotel in Graça",
+        "description": "Three nights in Lisbon, near tram 28, free cancellation."
+      },
+      "reminder": {
+        "title": "Send the follow-up for invoice 107",
+        "description": "Politely follow up with the client.\n\n- [x] Find the invoice\n- [x] Write the message\n- [x] Send it"
+      }
+    },
+    "goal": {
+      "title": "Plan the trip to Lisbon",
+      "objective": "Find a hotel in Graça for three nights, with free cancellation, and plan the journey.",
+      "criteria": {
+        "hotel": "A hotel booked in Graça",
+        "cancellation": "Free cancellation",
+        "porto": "Train tickets from Porto",
+        "portoNote": "No Sunday slot found yet."
+      }
+    }
+  },
+  "library": {
+    "notes": {
+      "boiler": {
+        "title": "Durand Heating",
+        "body": "# Durand Heating\n\nBoiler service: €186.40 in March.\n\nTechnician: Karim.\n\nRemind in March.\n\nSee [[Paul Girard]] and [[Studio 12 Apartment]].\n"
+      },
+      "studio": {
+        "title": "Studio 12 Apartment",
+        "body": "# Studio 12 Apartment\n\nThe studio Paul Girard rents to us, on Tanner Street.\n\n- Rent: €640 a month, on the 5th\n- Boiler maintained by [[Durand Heating]]\n- Notice period to move out: three months\n"
+      },
+      "menus": {
+        "title": "This Week's Menus",
+        "body": "# This Week's Menus\n\n- Monday: red kuri squash soup\n- Tuesday: canteen for Léo, pesto pasta for us\n- Thursday: fish, rice\n"
+      },
+      "paul": {
+        "title": "Paul Girard",
+        "body": "# Paul Girard\n\nOwner of [[Studio 12 Apartment]]. He prefers that we write to him rather than call him.\n"
+      },
+      "canteen": {
+        "title": "Canteen",
+        "body": "# Canteen\n\nThe menu and the bill arrive by email on Monday. Payment before Tuesday noon.\n"
+      }
+    },
+    "documents": {
+      "boiler": {
+        "name": "durand-boiler-invoice.pdf",
+        "type": "Invoice",
+        "summary": "Boiler service invoice, paid by bank transfer.",
+        "fields": {
+          "amount": "Amount",
+          "issuer": "Issuer"
+        },
+        "values": {
+          "amount": "€186.40",
+          "issuer": "Durand Heating"
+        },
+        "where": "page 1"
+      },
+      "studio": {
+        "name": "studio-12-lease.pdf",
+        "type": "Contract",
+        "summary": "Lease for studio 12: rent of €640 a month, three months' notice.",
+        "fields": {
+          "rent": "Rent"
+        },
+        "values": {
+          "rent": "€640"
+        },
+        "where": "page 2"
+      },
+      "canteen": {
+        "name": "canteen-invoice-march.pdf",
+        "type": "Invoice",
+        "summary": "February canteen for Léo: €74.20, to be paid before Tuesday 10 at noon.",
+        "fields": {
+          "amount": "Amount"
+        },
+        "values": {
+          "amount": "€74.20"
+        },
+        "where": "page 1"
+      }
+    },
+    "skills": {
+      "classify": {
+        "name": "classify-an-invoice",
+        "description": "Files an invoice in the right folder and notes its amount."
+      },
+      "followUp": {
+        "name": "follow-up-with-a-client",
+        "description": "Writes a polite, firm follow-up, never aggressive."
+      }
+    },
+    "memories": {
+      "canteen": "Léo eats at the canteen on Tuesdays and Thursdays.",
+      "write": "Camille prefers that we write to them rather than call them.",
+      "parents": "The parent-teacher meeting is on Friday evening."
+    }
+  },
+  "agenda": {
+    "plannedDescription": "{title}, to be prepared with Minou.",
+    "seeds": {
+      "morning": "Morning check-in",
+      "canteen": "Canteen: deadline",
+      "dentist": "Léo's dentist",
+      "parents": "Parent-teacher meeting"
+    }
+  },
+  "files": {
+    "quote": "kitchen-quote.pdf",
+    "school": "school-notice.pdf",
+    "bill": "electricity-bill.pdf"
+  },
+  "workflows": {
+    "name": "Canteen emails",
+    "description": "Every Monday, Caramel reads the canteen emails and writes to you if there is something to pay.",
+    "nodes": {
+      "schedule": "Every Monday, 8:00",
+      "quarantine": "Reads the canteen emails",
+      "judge": "Decides if there is something to pay",
+      "message": "Writes to you, or stays quiet"
+    },
+    "instructions": "Say whether there is a canteen bill to pay this week, and for when.",
+    "steps": {
+      "schedule": "Monday 9 March, 8:00",
+      "quarantine": "February bill: €74.20, due Tuesday noon.",
+      "judge": "Yes: €74.20 to pay before Tuesday noon.",
+      "message": "Message sent to Camille."
+    }
+  }
+}

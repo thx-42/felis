@@ -1,5 +1,7 @@
+import { showcaseCopy } from "../copy.ts";
 import { on } from "../fake-api.ts";
 
+const copy = showcaseCopy();
 const rights = { workspace: false, agents: false, roles: false, rooms: false };
 const chiefMay = { create: "ask", update: "ask", delete: "no" } as const;
 const forThem = {
@@ -26,7 +28,7 @@ on(/^\/api\/workspaces\/[^/]+\/org$/, () => ({
   groups: [
     {
       id: "g-voyage",
-      name: "Voyage",
+      name: copy.org.travel,
       color: "violet",
       chiefMemberId: "m-luna",
       position: 0,
@@ -45,7 +47,7 @@ on(/^\/api\/workspaces\/[^/]+\/roles$/, () => ({
   roles: [
     {
       id: "role-voyage",
-      name: "Voyage",
+      name: copy.org.travel,
       color: "violet",
       team: true,
       locked: true,
