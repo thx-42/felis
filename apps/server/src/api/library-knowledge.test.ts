@@ -55,7 +55,7 @@ test("the Martin household is linked, kinship is asked and private cards stay hi
     if (!leo) throw Error("missing student");
     await read("M. MARTIN Paul", "rent.txt");
     const couple = "M. et Mme MARTIN";
-    const relation = { party: couple, cardId: leo.id, evidence: address };
+    const relation = { partyId: 1, cardId: leo.id, evidence: address };
     await read(couple, "quote.txt", [
       { ...relation, relation: "Parents", confidence: 79 },
       { ...relation, relation: "Foyer", confidence: 80 },

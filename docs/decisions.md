@@ -5164,3 +5164,7 @@ Comparaison après normalisation NFC, civilités arabes comprises. Une marque un
 ## D-340 · Parties absentes et catégorie
 
 Avant les fiches, journaliser uniquement le nombre de noms avec civilité et deux mots absents de la lecture. Ne pas inventer une partie. Une civilité ou forme juridique voisine permet de corriger la catégorie.
+
+## D-341 · Contrat de lecture
+
+Le modèle référence chaque partie par son rang à partir de 1. Résoudre ce rang dans la tranche, après correction du nom, avant stockage et classement des relations. Écarter les rangs sans partie. Les six consignes autorisent le calcul des échéances à partir du texte.

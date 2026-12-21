@@ -38,7 +38,7 @@ test("lists only visible relation questions, deadlines and conflicting phones in
       ),
       relations: [
         {
-          party: "Orla Quint",
+          partyId: 2,
           cardId: card.id,
           relation: "Tenant",
           confidence: 70,

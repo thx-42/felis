@@ -101,17 +101,14 @@ export function createReadingAgent(
     const count = omittedPeople(parties, input.text);
     if (count)
       deps.logger?.warn({ count }, "possible missing document parties");
-    const renamed = new Map(
-      parsed.parties.map((party, at) => [party.name, parties[at]?.name]),
-    );
     return {
       reading: {
         ...parsed,
         parties,
-        relations: parsed.relations.map((relation) => ({
-          ...relation,
-          party: renamed.get(relation.party) ?? relation.party,
-        })),
+        relations: parsed.relations.flatMap(({ partyId, ...relation }) => {
+          const party = parties[partyId - 1];
+          return party ? [{ ...relation, party: party.name }] : [];
+        }),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },

@@ -56,6 +56,10 @@ export const modelPartySchema = documentPartySchema.extend({
     )
     .max(10),
 });
+const modelRelationSchema = relationSchema
+  .omit({ party: true })
+  .extend({ partyId: z.number().int().min(1).max(10) });
 export const modelReadingSchema = documentReadingSchema.extend({
+  relations: z.array(modelRelationSchema).max(20).default([]),
   parties: z.array(modelPartySchema).max(10),
 });
