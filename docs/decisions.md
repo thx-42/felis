@@ -5125,3 +5125,6 @@ personne, « BABOU CHRISTOPHE » comparé à « M. BABOU Christophe », un frèr
   Générale d’Entretien »), qui reste une question de fait.
 - **Sigle d’entreprise** : « S.G.E. » (lettres isolées) se lie au nom complet qui contient ce sigle
   écrit d’un bloc (« … Entretien SGE »). Sans le sigle dans le nom complet, rien n’est deviné.
+- **Couple en arabe** : « السيد والسيدة العلوي » (« و » collé à la civilité qui suit) est lu comme deux
+  personnes, comme « M. et Mme ». Le « و » n’est séparateur que devant « الس… » pour ne pas couper
+  un mot arabe ordinaire.

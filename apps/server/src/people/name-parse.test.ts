@@ -107,3 +107,9 @@ test("a lone family name that looks like a particle is kept", () => {
     "tour",
   ]);
 });
+
+test("an Arabic couple is two people sharing the family name", () => {
+  const parsed = parseName("السيد والسيدة العلوي");
+  expect(parsed.couple).toBe(true);
+  expect(parsed.people.map((one) => one.sex)).toEqual(["m", "f"]);
+});

@@ -95,7 +95,8 @@ const suffixes: [RegExp, Sex | undefined][] = [
   [/\s*(?:女士|小姐|夫人|太太)$/u, "f"],
   [/\s*(?:様|さん|殿|君|氏)$/u, undefined],
 ];
-const joiner = /\s+(?:et|and|und|y)\s+|\s*&\s*/iu;
+// Arabic « و » is glued to the next word: « السيد والسيدة العلوي ».
+const joiner = /\s+(?:et|and|und|y)\s+|\s*&\s*|\s+و(?=الس)/iu;
 
 function civility(word: string, rest: number): Sex | "none" | undefined {
   const key = fold(word);
