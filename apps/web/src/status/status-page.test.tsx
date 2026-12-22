@@ -216,3 +216,23 @@ test("the phone banner leads to the status page when something is broken", async
   await act(async () => undefined);
   expect(onPage.querySelector("a.status-banner")).toBeNull();
 });
+
+test("a member without access is told so, not that loading failed", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (path: string) =>
+      path === "/api/agents"
+        ? json({ agents: [personal] })
+        : new Response(JSON.stringify({ code: "FORBIDDEN", message: "Non" }), {
+            status: 403,
+            headers: { "content-type": "application/json" },
+          }),
+    ),
+  );
+  const root = await show(<StatusPage workspaceId="ws1" />);
+  await waitFor(() => root.querySelector('[role="alert"]') !== null);
+  expect(root.querySelector('[role="alert"]')?.textContent).toContain(
+    "seuls les administrateurs y ont accès",
+  );
+  expect(root.querySelector("button")).toBeNull();
+});

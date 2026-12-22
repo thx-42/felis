@@ -142,7 +142,7 @@ export function StatusPage({
     );
   }
   const report = health.data;
-  if (report === undefined) {
+  if (report === null) {
     return (
       <PageMessage>
         <p role="alert" className="text-sm text-ink-2">

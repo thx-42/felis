@@ -14,18 +14,18 @@ const sentSchema = z.looseObject({});
 
 export const healthKey = (workspaceId: string) => ["health", workspaceId];
 
-/** The workspace's health; undefined when the reader may not see it (403). */
+/** The workspace's health; null when the reader may not see it (403). */
 export function useHealth(workspaceId: string | undefined) {
   return useQuery({
     queryKey: healthKey(workspaceId ?? ""),
-    queryFn: async (): Promise<HealthReport | undefined> => {
+    queryFn: async (): Promise<HealthReport | null> => {
       try {
         return await api(
           `/api/workspaces/${encodeURIComponent(workspaceId ?? "")}/health`,
           healthReportSchema,
         );
       } catch (error) {
-        if (error instanceof ApiError && error.status === 403) return undefined;
+        if (error instanceof ApiError && error.status === 403) return null;
         throw error;
       }
     },
