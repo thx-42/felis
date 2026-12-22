@@ -50,7 +50,7 @@ function Members(props: {
               onChange={(id) =>
                 setRole(human.id, roles.find((entry) => entry === id) ?? "none")
               }
-              disabled={props.safe.role !== "owner"}
+              disabled={props.safe.role !== "owner" || save.isPending}
               className="h-8 w-auto"
             />
           </li>

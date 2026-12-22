@@ -22,6 +22,7 @@ import { connectionRow, selfMember } from "./store-helpers.ts";
 const codeLifetimeMs = 10 * 60_000;
 const attemptWindowMs = 5 * 60_000;
 const maxAttemptsPerWindow = 10;
+const maxTrackedKeys = 5_000;
 const pairingAttempts = new Map<string, number[]>();
 
 export function admitPairingAttempt(
@@ -31,6 +32,16 @@ export function admitPairingAttempt(
 ): boolean {
   const key = `${connectionId}:${externalUserId}`;
   const cutoff = now - attemptWindowMs;
+  if (pairingAttempts.size >= maxTrackedKeys && !pairingAttempts.has(key)) {
+    for (const [k, entries] of pairingAttempts) {
+      while ((entries[0] ?? Infinity) < cutoff) entries.shift();
+      if (entries.length === 0) pairingAttempts.delete(k);
+    }
+    if (pairingAttempts.size >= maxTrackedKeys) {
+      const oldest = pairingAttempts.keys().next().value;
+      if (oldest !== undefined) pairingAttempts.delete(oldest);
+    }
+  }
   const list = pairingAttempts.get(key) ?? [];
   while ((list[0] ?? Infinity) < cutoff) list.shift();
   if (list.length >= maxAttemptsPerWindow) return false;

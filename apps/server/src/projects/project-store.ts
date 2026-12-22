@@ -125,31 +125,33 @@ export function createProject(
   const resources = resourcesOf(input.size, input.custom);
   // On boat, the project gets a VM of its own at its size (D-149).
   if (input.vm) boatSizeFor(resources.cpus, resources.memoryBytes);
-  const machineId = input.vm
-    ? createBoatMachine(db, { workspaceId, name: input.name, vm: input.vm })
-    : input.machineId;
-  if (machineId === undefined) {
-    throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
-  }
   const now = new Date();
   const id = newId();
-  db.insert(project)
-    .values({
-      id,
-      workspaceId,
-      machineId,
-      name: input.name,
-      source: input.source,
-      size: input.size,
-      ...resources,
-      idleMinutes: input.idleMinutes,
-      localNetwork: false,
-      variables: {},
-      state: "stopped",
-      createdAt: now,
-      updatedAt: now,
-    })
-    .run();
+  db.transaction(() => {
+    const machineId = input.vm
+      ? createBoatMachine(db, { workspaceId, name: input.name, vm: input.vm })
+      : input.machineId;
+    if (machineId === undefined) {
+      throw new AppError("INVALID_REQUEST", "api:errors.invalidForm");
+    }
+    db.insert(project)
+      .values({
+        id,
+        workspaceId,
+        machineId,
+        name: input.name,
+        source: input.source,
+        size: input.size,
+        ...resources,
+        idleMinutes: input.idleMinutes,
+        localNetwork: false,
+        variables: {},
+        state: "stopped",
+        createdAt: now,
+        updatedAt: now,
+      })
+      .run();
+  });
   return projectOf(db, workspaceId, id);
 }
 

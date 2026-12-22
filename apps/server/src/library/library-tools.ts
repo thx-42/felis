@@ -170,12 +170,6 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
 
 async function read(where: Ready, raw: unknown): Promise<Answer> {
   const { path } = librarySpecs[where.locale].read_note.inputSchema.parse(raw);
-  if (docScopeNow() !== "all") {
-    return {
-      text: refusalText(where.locale, { action: "library.read" }),
-      failed: true,
-    };
-  }
   const note = await readNote(where.dataDir, where.target, path);
   const back = note.backlinks.map((entry) => entry.path).join(", ");
   return ok(
@@ -278,7 +272,9 @@ export async function libraryTool(
       action,
       planning: planningIn(where.db, where.threadId),
     });
-  if (verdict !== "allow" || !run || !where.dataDir) {
+  const noteBlocked =
+    !isDocument && name !== "search_library" && docScopeNow() !== "all";
+  if (verdict !== "allow" || !run || !where.dataDir || noteBlocked) {
     return {
       text: refusalText(locale, { action: action ?? "library.read" }),
       failed: true,

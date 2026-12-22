@@ -45,6 +45,7 @@ function readerSeat(db: Database, target: LibraryTarget): Seat | null {
       and(
         eq(member.workspaceId, scope.id),
         eq(agent.workspaceId, scope.id),
+        isNull(agent.ownerUserId),
         isNull(agent.retiredAt),
       ),
     )
