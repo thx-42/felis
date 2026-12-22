@@ -23,6 +23,13 @@ function matchingEntity(keys: Set<string>, text: string) {
   };
 }
 
+const maxContextBytes = 3072;
+
+/** A card carries one address once per file that wrote it. */
+const distinct = (values: readonly Entity[]) => [
+  ...new Set(values.map((v) => v.label)),
+];
+
 export async function readingContext(input: Parameters<ReadingAgent>[0]) {
   const { db, target, path, dataDir } = input;
   if (typeof target !== "string" && target.kind === "agent") return "";
@@ -42,24 +49,26 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
     row.values = row.values.filter((value) => value.confirmed !== false);
   for (const key of addObjectLinks(db, workspace, visible, input.text))
     keys.add(`reference:${key}`);
-  const cards = visible.map((row) => ({
-    id: row.id,
-    name: row.label,
-    kind: row.kind,
-    uploader: row.memberId === addedBy,
-    matches: row.values
-      .filter(matches)
-      .map((v) => v.label)
-      .slice(0, 5),
-    facts: row.values
-      .filter((v) => v.source !== row.id || v.kind !== "identifier")
-      .slice(1, 7)
-      .map((v) => v.label),
-  }));
+  const cards = visible.map((row) => {
+    const found = distinct(row.values.filter(matches)).slice(0, 5);
+    const facts = distinct(
+      row.values
+        .filter((v) => v.source !== row.id || v.kind !== "identifier")
+        .slice(1),
+    ).filter((label) => !found.includes(label) && label !== row.label);
+    return {
+      id: row.id,
+      name: row.label,
+      kind: row.kind,
+      ...(row.memberId === addedBy ? { uploader: true } : {}),
+      ...(found.length ? { matches: found } : {}),
+      ...(facts.length ? { facts: facts.slice(0, 6) } : {}),
+    };
+  });
   cards.sort(
     (a, b) =>
-      Number(b.uploader) - Number(a.uploader) ||
-      b.matches.length - a.matches.length,
+      Number(b.uploader ?? false) - Number(a.uploader ?? false) ||
+      (b.matches?.length ?? 0) - (a.matches?.length ?? 0),
   );
   files.delete(path);
   const related = [...files].flatMap(([file, items]) => {
@@ -77,7 +86,8 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
       .slice(0, 4),
     cards: cards.slice(0, 24),
   };
-  while (Buffer.byteLength(JSON.stringify(context)) > 4096) {
+  // Repeated values left out, this holds the cards 4096 bytes held before.
+  while (Buffer.byteLength(JSON.stringify(context)) > maxContextBytes) {
     if (context.cards.length > 1) context.cards.pop();
     else if (context.matches.length) context.matches.pop();
     else {

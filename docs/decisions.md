@@ -5479,3 +5479,9 @@ les deux rappels reviennent.
 
 Un mot de famille (« conjoint », « enfant »…) dit seul d’une entreprise est écarté ; quand les dates
 de naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
+
+## D-377 — Une lecture coûte moins sans lire moins (2026-12-22)
+
+La réponse du modèle fait environ 80 % du coût d’une lecture. Il l’écrit désormais sur une ligne et
+sans les `highlight` à false ; le contexte n’envoie plus deux fois la même valeur (plafond abaissé de
+4096 à 3072 octets, pour les mêmes fiches) ; la date du jour, jusque-là envoyée vide, est remplie.

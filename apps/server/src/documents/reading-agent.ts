@@ -90,6 +90,7 @@ async function questionAbout(
             ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
             : input.text,
           context: external ? "" : await readingContext(input),
+          today: new Date().toISOString().slice(0, 10),
         }),
       ),
     ),
