@@ -98,7 +98,8 @@
     "cardMergeSame": "A card cannot be merged with itself. Choose another card.",
     "cardMergeMembers": "Two members' cards cannot be merged: keep one card per member.",
     "cardMergeReaders": "These two cards are not read by the same people: merging would show information to someone who could not see it. Merge cards that have the same owner.",
-    "cardQuestionAnswered": "This question already has an answer: the first answer settles it for everyone."
+    "cardQuestionAnswered": "This question already has an answer: the first answer settles it for everyone.",
+    "ingestionAdminOnly": "Only workspace admins change how files are classified."
   },
   "board": {
     "defaultName": "General",

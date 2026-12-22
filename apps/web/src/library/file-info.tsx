@@ -8,7 +8,7 @@ import { Button } from "../ui/button.tsx";
 import { DocumentPeople } from "./document-people.tsx";
 import { useAddDocumentNote } from "./document-queries.ts";
 import { documentDate, documentMeta } from "./file-format.ts";
-import { FileStatusNotice } from "./file-status.tsx";
+import { FileStatusNotice, isReadable } from "./file-status.tsx";
 import { Highlight } from "./highlight.tsx";
 import type { LibraryScope } from "./queries.ts";
 
@@ -20,7 +20,7 @@ const readKeys = {
 
 function ReadMethod({ doc }: { doc: DocumentDetail }) {
   const { t } = useTranslation("rooms");
-  if (doc.status !== "read" || doc.read === null) return null;
+  if (!isReadable(doc.status) || doc.read === null) return null;
   const label =
     doc.read === "pdf-text"
       ? t("library.files.read.pdfText", { count: doc.pages })
@@ -137,7 +137,7 @@ function NotesTab({
 }
 
 function TextTab({ doc, query }: { doc: DocumentDetail; query: string }) {
-  if (doc.status !== "read") return <FileStatusNotice status={doc.status} />;
+  if (!isReadable(doc.status)) return <FileStatusNotice status={doc.status} />;
   return (
     <div className="flex flex-col gap-2">
       <ReadMethod doc={doc} />

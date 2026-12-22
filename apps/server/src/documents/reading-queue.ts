@@ -1,8 +1,4 @@
-import {
-  type DocumentParty,
-  documentDataSchema,
-  documentPartySchema,
-} from "@felis/shared";
+import type { DocumentParty } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import { z } from "zod";
@@ -16,48 +12,14 @@ import {
 import {
   applyDocumentReading,
   completeDocumentExtraction,
+  markDocumentDone,
   markDocumentFailed,
-  markDocumentRead,
   storedExtraction,
 } from "../library/document-reading-store.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
-
-/** What the reading agent returns for a file: checked before writing the note. */
-export const documentReadingSchema = z.object({
-  type: z.string().min(1).max(80),
-  date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .nullable(),
-  summary: z.string().min(1).max(1000),
-  data: z.array(documentDataSchema).max(50),
-  parties: z.array(documentPartySchema).max(10),
-  followUp: z
-    .object({
-      title: z.string().min(1).max(200),
-      due: z.iso.date().nullable(),
-      dueConfidence: z.number().int().min(0).max(100),
-      replyTo: z.email().nullable(),
-      replyConfidence: z.number().int().min(0).max(100),
-    })
-    .nullable(),
-});
-export type DocumentReading = z.infer<typeof documentReadingSchema>;
-
-export type ReadingOutcome = {
-  reading: DocumentReading;
-  readerMemberId: string;
-};
-
-export type ReadingAgent = (input: {
-  db: Database;
-  dataDir: string;
-  target: LibraryTarget;
-  path: string;
-  name: string;
-  text: string;
-}) => Promise<ReadingOutcome | null>;
+import { batchIsFull, holdsForLater, takeForReading } from "./ingestion.ts";
+import { documentReadingSchema, type ReadingAgent } from "./reading-schema.ts";
 
 type ReadingLogger = Pick<Logger, "warn" | "error">;
 const silentLogger: ReadingLogger = {
@@ -126,17 +88,14 @@ function loggerOf(job: Job): ReadingLogger {
   return runtimeFor(job)?.logger ?? silentLogger;
 }
 
-async function extractJob(file: DocumentFile): Promise<Extracted | null> {
-  return extractText({
-    bytes: file.bytes,
-    mediaType: file.mediaType,
-    name: file.name,
-  });
-}
-
-async function readAgentNote(job: Job, name: string, text: string) {
+/** Classifies the file; false when it should be asked again later. */
+async function readAgentNote(
+  job: Job,
+  name: string,
+  text: string,
+): Promise<boolean> {
   const runtime = runtimeFor(job);
-  if (!runtime || text.trim() === "") return;
+  if (!runtime || text.trim() === "") return true;
   try {
     const outcome = await runtime.reader({
       db: job.deps.db,
@@ -146,26 +105,43 @@ async function readAgentNote(job: Job, name: string, text: string) {
       name,
       text: text.slice(0, 20_000),
     });
-    if (outcome) {
-      const parsed = documentReadingSchema.parse(outcome.reading);
-      const parties: DocumentParty[] = parsed.parties;
-      await applyDocumentReading(job.deps, job.target, job.path, {
-        type: parsed.type.trim(),
-        date: parsed.date,
-        summary: parsed.summary.trim(),
-        data: parsed.data,
-        parties,
-        followUp: parsed.followUp,
-        readerMemberId: outcome.readerMemberId,
-        masker: runtime.masker,
-      });
-    }
+    if (!outcome) return false;
+    const parsed = documentReadingSchema.parse(outcome.reading);
+    const parties: DocumentParty[] = parsed.parties;
+    await applyDocumentReading(job.deps, job.target, job.path, {
+      type: parsed.type.trim(),
+      date: parsed.date,
+      summary: parsed.summary.trim(),
+      data: parsed.data,
+      parties,
+      followUp: parsed.followUp,
+      readerMemberId: outcome.readerMemberId,
+      masker: runtime.masker,
+    });
+    return true;
   } catch (error) {
     runtime.logger.warn(
       { err: error, path: job.path },
       "document reading by agent failed; keeping extracted text",
     );
+    return false;
   }
+}
+
+/** Stores a new file's text; true when its classification waits. */
+async function storeText(job: Job, extracted: Extracted): Promise<boolean> {
+  const held =
+    runtimeFor(job) !== undefined &&
+    extracted.text.trim() !== "" &&
+    holdsForLater(job.deps.db, job.target);
+  await completeDocumentExtraction(
+    job.deps,
+    job.target,
+    job.path,
+    extracted,
+    held ? "waiting" : "pending",
+  );
+  return held;
 }
 
 async function processJob(job: Job): Promise<void> {
@@ -181,18 +157,14 @@ async function processJob(job: Job): Promise<void> {
     await markDocumentFailed(job.deps, job.target, job.path);
     return;
   }
-  // A restart during the agent's reading keeps the text: only that step runs.
+  // A stored text is a restart or a release: only the agent's step runs.
   const stored = storedExtraction(job.deps, job.target, job.path);
   const extracted = stored ?? (await extractOrFail(job, file));
   if (!extracted) return;
   if (!stored) {
+    let held: boolean;
     try {
-      await completeDocumentExtraction(
-        job.deps,
-        job.target,
-        job.path,
-        extracted,
-      );
+      held = await storeText(job, extracted);
     } catch (error) {
       logger.error(
         { err: error, path: job.path },
@@ -201,9 +173,31 @@ async function processJob(job: Job): Promise<void> {
       await markDocumentFailed(job.deps, job.target, job.path);
       return;
     }
+    if (held) {
+      // The mode may have gone back to automatic while the text was written.
+      if (
+        !holdsForLater(job.deps.db, job.target) ||
+        batchIsFull(job.deps.db, job.target)
+      ) {
+        releaseDocuments(job.deps, job.target, ["waiting"]);
+      }
+      return;
+    }
   }
-  await readAgentNote(job, file.name, extracted.text);
-  markDocumentRead(job.deps, job.target, job.path);
+  const classified = await readAgentNote(job, file.name, extracted.text);
+  const status = classified ? "read" : "unclassified";
+  markDocumentDone(job.deps, job.target, job.path, status);
+}
+
+/** Classifies the files held in one library, oldest first. */
+export function releaseDocuments(
+  deps: { db: Database; dataDir: string },
+  target: LibraryTarget,
+  statuses: ("waiting" | "unclassified")[],
+): void {
+  for (const path of takeForReading(deps.db, target, statuses)) {
+    enqueueReading(deps, target, path);
+  }
 }
 
 /** The file's text, or null once it is marked failed. */
@@ -214,7 +208,7 @@ async function extractOrFail(
   const logger = loggerOf(job);
   let extracted: Extracted | null;
   try {
-    extracted = await extractJob(file);
+    extracted = await extractText(file);
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
     await markDocumentFailed(job.deps, job.target, job.path);

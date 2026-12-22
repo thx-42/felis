@@ -48,14 +48,16 @@ export type AppliedReading = {
 };
 
 /**
- * Records the text and writes the method in the companion note; the file
- * stays pending until the agent read it too, so a restart resumes that step.
+ * Records the text and writes the method in the companion note. The file stays
+ * pending until the agent read it too, so a restart resumes that step, or is
+ * held as waiting in the same write, so a restart does not classify it.
  */
 export function completeDocumentExtraction(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
   extracted: ExtractedDocument,
+  status: "pending" | "waiting",
 ): Promise<void> {
   const scope = libraryKey(target);
   return changingLibrary(deps.dataDir, target, async () => {
@@ -67,6 +69,7 @@ export function completeDocumentExtraction(
         method: extracted.method,
         pages: extracted.pages,
         readAt: new Date(),
+        status,
       })
       .where(
         and(eq(documentText.libraryKey, scope), eq(documentText.path, path)),
@@ -108,15 +111,16 @@ export function storedExtraction(
   return { text: row.text, method: row.method, pages: row.pages };
 }
 
-/** The file is fully read: its text, and what the agent noted of it. */
-export function markDocumentRead(
+/** The file is done: read, or left unclassified until someone asks again. */
+export function markDocumentDone(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
+  status: "read" | "unclassified",
 ): void {
   deps.db
     .update(documentText)
-    .set({ status: "read" })
+    .set({ status })
     .where(
       and(
         eq(documentText.libraryKey, libraryKey(target)),
@@ -204,7 +208,6 @@ export function applyDocumentReading(
         followUp: reading.followUp,
         addedBy,
         readerMemberId: reading.readerMemberId,
-        masker: reading.masker,
       });
     }
   });

@@ -246,12 +246,15 @@ const searchQuery = `SELECT document_fts.path AS path,
     document_meta.media_type AS media_type,
     document_meta.kind AS kind,
     document_meta.date AS date,
-    document_meta.status AS status,
+    document_text.status AS status,
     document_meta.note_count AS note_count
   FROM document_fts
   JOIN document_meta
     ON document_meta.library_key = document_fts.library_key
    AND document_meta.path = document_fts.path
+  JOIN document_text
+    ON document_text.library_key = document_fts.library_key
+   AND document_text.path = document_fts.path
   WHERE document_fts MATCH ? AND document_fts.library_key = ?
   ORDER BY score
   LIMIT ?`;

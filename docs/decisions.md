@@ -4631,3 +4631,19 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Dépendances** : `nodemailer` (MIT-0, la référence de l'envoi d'e-mails en Node, déjà présente
   par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
   SMTP local.
+
+## D-304 — Ingestion des fichiers : bornée, et au choix (2026-12-21)
+
+- **Ce que fait une lecture seule** : extraire le texte, classer, mettre à jour les liens, proposer une
+  suite. Elle n'écrit plus jamais dans l'agenda (remplace l'ajout automatique de D-303) : un
+  événement réveille un agent avec son titre, qui viendrait alors d'un fichier sans qu'un humain
+  l'ait vu (contraire à D-081).
+- **Modes**, par workspace (table `document_ingestion`) : automatique (défaut), par lot de 5,
+  manuel. L'extraction du texte reste immédiate (locale, gratuite) : le fichier est cherchable ;
+  seul l'appel au modèle attend (`waiting`).
+- **Lot** : compté par bibliothèque. Les fichiers sont classés l'un après l'autre, pas dans un même
+  appel : un document ne peut pas peser sur le classement d'un autre.
+- **Échec** : `unclassified`, repris au bouton seulement, jamais compté dans un lot (pas de boucle
+  d'appels). Avant, il passait « lu » en silence.
+- **Droits** : les admins changent le mode ; un membre lance le classement de la bibliothèque
+  partagée et de son agent personnel.

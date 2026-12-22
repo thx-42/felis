@@ -7,12 +7,8 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
-import {
-  configureReading,
-  documentReadingSchema,
-  type ReadingAgent,
-  resumePendingReadings,
-} from "./reading-queue.ts";
+import { configureReading, resumePendingReadings } from "./reading-queue.ts";
+import { documentReadingSchema, type ReadingAgent } from "./reading-schema.ts";
 
 type Seat = { memberId: string; workspaceId: string };
 
