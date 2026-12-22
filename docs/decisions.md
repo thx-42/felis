@@ -5532,3 +5532,13 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-385 — Un document supprimé passe trente jours dans une corbeille (2026-12-22)
+
+Le fichier et sa note sont déplacés dans `.trash/documents/<id>/` de la bibliothèque, avec de quoi
+les remettre, et l’index est effacé : ni la recherche ni les agents ne les retrouvent, sans filtre
+à oublier ailleurs. Les informations de fiches venues de ce seul fichier et les questions sans
+réponse partent ; ce qu’une personne a validé reste. Les rappels à venir créés depuis le document
+partent si on le demande. Restaurer fait relire le fichier par l’agent (le texte déjà extrait est
+gardé), seul moyen de reconstruire les informations. Peuvent supprimer : la personne qui a ajouté le
+fichier et qui gère l’espace ; aucun outil d’agent.
