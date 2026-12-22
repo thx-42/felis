@@ -540,6 +540,7 @@
       "addNoteLabel": "このファイルにメモを追加",
       "addNotePlaceholder": "メモを追加…",
       "addNoteSubmit": "追加",
+      "details": "詳細",
       "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
       "failed": "このファイルを読み取れませんでした。",
       "foundIn": "{{where}}で見つかりました：",

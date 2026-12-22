@@ -540,6 +540,7 @@
       "addNoteLabel": "Add a note on this file",
       "addNotePlaceholder": "Add a note…",
       "addNoteSubmit": "Add",
+      "details": "Details",
       "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
       "failed": "This file could not be read.",
       "foundIn": "Found in {{where}}:",

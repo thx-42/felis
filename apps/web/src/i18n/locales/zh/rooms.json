@@ -540,6 +540,7 @@
       "addNoteLabel": "为此文件添加备注",
       "addNotePlaceholder": "添加备注…",
       "addNoteSubmit": "添加",
+      "details": "详情",
       "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
       "failed": "无法读取此文件。",
       "foundIn": "在{{where}}中找到：",

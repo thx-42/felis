@@ -540,6 +540,7 @@
       "addNoteLabel": "Notiz zu dieser Datei hinzufügen",
       "addNotePlaceholder": "Notiz hinzufügen…",
       "addNoteSubmit": "Hinzufügen",
+      "details": "Details",
       "empty": "Noch keine Dateien. Füge ein PDF, ein Foto oder ein Dokument hinzu: Der Agent liest es und findet es später über seinen Inhalt wieder.",
       "failed": "Diese Datei konnte nicht gelesen werden.",
       "foundIn": "Treffer – {{where}}:",

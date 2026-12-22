@@ -4674,3 +4674,13 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Réponse du modèle trop longue** : elle est coupée à la limite au lieu de perdre toute la lecture.
 - **Noms** : après vingt fichiers du même nom, une marque aléatoire remplace le numéro (il y avait un
   plafond de 500).
+
+## D-356 : le site public montre le vrai front, sur des données fictives
+
+- **Showcase** : `apps/web/showcase.html` lance le vrai routeur et les vraies pages, sans serveur.
+  `fetch` et `EventSource` sont remplacés par une fausse API (`src/showcase/`), avec des
+  fixtures par page et une horloge figée (samedi 14 mars 2026, 8 h 50). Aucune page n'est
+  recopiée : le site n'a plus de maquettes dessinées à la main à tenir à jour.
+- **Intégration** : le site (`felis-site`) charge le bundle (`pnpm build:showcase`) dans une
+  iframe ; la langue et le thème passent par l'adresse et par `postMessage`.
+- **Licence** : le bundle servi est du code de l'app, donc AGPL-3.0 (le site est déjà ouvert).

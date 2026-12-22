@@ -177,7 +177,7 @@ export function FileInfo({
   const { t, i18n } = useTranslation("rooms");
   const [tab, setTab] = useState<InfoTab>("summary");
   return (
-    <aside className="flex min-h-0 flex-col gap-4 border-line p-5 md:border-l">
+    <aside className="flex min-h-0 flex-col gap-4 p-5">
       <div>
         <h2 className="text-lg leading-tight font-semibold">{doc.name}</h2>
         <p className="t3 mt-1 text-xs">{documentMeta(doc, i18n.language)}</p>

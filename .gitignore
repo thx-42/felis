@@ -17,3 +17,4 @@ coverage/
 # Personal agent instructions, kept on each machine
 .agents-local/
 CLAUDE.local.md
+dist-showcase

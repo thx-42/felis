@@ -1,0 +1,229 @@
+{
+  "workspace": {
+    "home": "Zuhause",
+    "personal": "Mein Bereich",
+    "general": "allgemein"
+  },
+  "agents": {
+    "minou": "Hauptagent",
+    "caramel": "Post",
+    "luna": "Reisen",
+    "tofu": "Buchhaltung",
+    "pixel": "Haus und Backups",
+    "olive": "Recherche"
+  },
+  "thread": {
+    "summary": "Hallo Camille. Hier ist die Nacht in vier Zeilen:\n\n- **Caramel** hat 14 E-Mails sortiert und nur zwei für dich behalten.\n- **Pixel** hat die Backups geprüft: alles gut.\n- **Tofu** hat die Stromrechnung abgelegt: 12 € weniger als letzten Monat.\n\nNur eine Sache wartet auf deine Antwort: das Angebot für die Küche.",
+    "trains": "Ich habe die Züge nach Lissabon angesehen: zwei Hin- und Rückfahrten für 64 € am 9. Mai, Abfahrt um 7:12 Uhr. Ich merke sie vor, ohne etwas zu buchen.",
+    "ask": "@caramel was sagt dieses Angebot?",
+    "quote": "Es ist auf 6.480 € gesunken, Montage inklusive. Mir fehlt nur noch deine Wahl.\n\nEiche oder Laminat?",
+    "question": "Eiche oder Laminat?",
+    "choices": {
+      "oak": "Eiche",
+      "laminate": "Laminat"
+    },
+    "details": {
+      "oak": "+ 310 € und zwei Wochen längerer Lieferzeit",
+      "laminate": "6.480 €, Montage inklusive"
+    },
+    "search": {
+      "summary": "Züge Paris Lissabon 9. Mai",
+      "output": "2 Ergebnisse: 7:12 → 21:40, 64 € · 9:05 → 23:30, 64 €"
+    },
+    "fetch": {
+      "output": "Prem's-Tarif: 64 € pro Person, umbuchbar bis zum Vortag."
+    },
+    "replies": {
+      "noted": "Notiert, Camille. Ich kümmere mich darum und melde mich, sobald es erledigt ist.",
+      "received": "Verstanden. Ich schaue mir das sofort an."
+    }
+  },
+  "today": {
+    "callSummary": "Klempner anrufen und Dienstag bestätigen",
+    "question": "Der Zahnarzt von Léo kann Donnerstag 17 Uhr oder Dienstag 9 Uhr. Welchen nehme ich?",
+    "choices": {
+      "thursday": "Donnerstag 17 Uhr",
+      "tuesday": "Dienstag 9 Uhr"
+    },
+    "activity": {
+      "mail": {
+        "title": "Post",
+        "excerpt": "14 E-Mails sortiert, zwei für dich behalten: das Angebot für die Küche und die Einladung der Schule."
+      },
+      "backups": {
+        "title": "Backups",
+        "excerpt": "Backups letzte Nacht geprüft: alles gut, nichts wiederherzustellen."
+      },
+      "invoices": {
+        "title": "Rechnungen",
+        "excerpt": "Stromrechnung abgelegt: 12 € weniger als letzten Monat."
+      }
+    }
+  },
+  "org": {
+    "travel": "Reise"
+  },
+  "tasks": {
+    "board": "Allgemein",
+    "columns": {
+      "todo": {
+        "name": "Zu erledigen",
+        "description": "Was noch ansteht."
+      },
+      "doing": {
+        "name": "In Arbeit",
+        "description": "Woran gerade gearbeitet wird."
+      },
+      "review": {
+        "name": "Zu prüfen",
+        "description": "Bereit für einen Blick."
+      },
+      "done": {
+        "name": "Erledigt",
+        "description": "Fertig."
+      }
+    },
+    "seeds": {
+      "monday": {
+        "title": "Montagsrunde vorbereiten",
+        "description": "Die Themen, die mit der ganzen Familie durchgegangen werden.\n\n- [x] Den Wochenkalender noch einmal lesen\n- [ ] Die zu zahlenden Rechnungen auflisten\n- [ ] Die Speisepläne vorbereiten"
+      },
+      "menu": {
+        "title": "Eine Idee für den Speiseplan suchen",
+        "description": "Drei einfache Gerichte für die Woche.\n\n- [ ] Ein vegetarisches Gericht\n- [ ] Ein Gericht, das Léo ohne Diskussion isst"
+      },
+      "invoices": {
+        "title": "Die Rechnungen vom März ablegen",
+        "description": "Jede Rechnung in den richtigen Ordner der Bibliothek einsortieren.\n\n- [x] Strom\n- [x] Internet\n- [ ] Heizungsbauer\n- [ ] Kantine"
+      },
+      "hotel": {
+        "title": "Das Hotel in Graça buchen",
+        "description": "Drei Nächte in Lissabon, nahe der Tram 28, kostenlose Stornierung."
+      },
+      "reminder": {
+        "title": "Die Zahlungserinnerung für Rechnung 107 senden",
+        "description": "Den Kunden höflich nachfassen.\n\n- [x] Die Rechnung finden\n- [x] Die Nachricht schreiben\n- [x] Sie absenden"
+      }
+    },
+    "goal": {
+      "title": "Die Reise nach Lissabon organisieren",
+      "objective": "Ein Hotel in Graça für drei Nächte mit kostenloser Stornierung finden und die Anreise vorbereiten.",
+      "criteria": {
+        "hotel": "Ein gebuchtes Hotel in Graça",
+        "cancellation": "Kostenlose Stornierung",
+        "porto": "Die Zugtickets aus Porto",
+        "portoNote": "Noch keinen Slot am Sonntag gefunden."
+      }
+    }
+  },
+  "library": {
+    "notes": {
+      "boiler": {
+        "title": "Heizungsbauer Durand",
+        "body": "# Heizungsbauer Durand\n\nKesselwartung: 186,40 € im März.\n\nTechniker: Karim.\n\nIm März Bescheid geben.\n\nSiehe [[Paul Girard]] und [[Wohnung Studio 12]].\n"
+      },
+      "studio": {
+        "title": "Wohnung Studio 12",
+        "body": "# Wohnung Studio 12\n\nDie Wohnung, die uns Paul Girard vermietet, in der Gerberstraße.\n\n- Miete: 640 € pro Monat, am 5.\n- Kessel gewartet vom [[Heizungsbauer Durand]]\n- Kündigungsfrist: drei Monate\n"
+      },
+      "menus": {
+        "title": "Speiseplan der Woche",
+        "body": "# Speiseplan der Woche\n\n- Montag: Hokkaidosuppe\n- Dienstag: Kantine für Léo, Pasta mit Pesto für uns\n- Donnerstag: Fisch, Reis\n"
+      },
+      "paul": {
+        "title": "Paul Girard",
+        "body": "# Paul Girard\n\nEigentümer der [[Wohnung Studio 12]]. Er hat es lieber, wenn man ihm schreibt, statt ihn anzurufen.\n"
+      },
+      "canteen": {
+        "title": "Kantine",
+        "body": "# Kantine\n\nDer Speiseplan und die Rechnung kommen montags per E-Mail. Zahlung bis Dienstagmittag.\n"
+      }
+    },
+    "documents": {
+      "boiler": {
+        "name": "rechnung-heizungsbauer-durand.pdf",
+        "type": "Rechnung",
+        "summary": "Rechnung für die Kesselwartung, per Überweisung bezahlt.",
+        "fields": {
+          "amount": "Betrag",
+          "issuer": "Aussteller"
+        },
+        "values": {
+          "amount": "186,40 €",
+          "issuer": "Heizungsbauer Durand"
+        },
+        "where": "Seite 1"
+      },
+      "studio": {
+        "name": "mietvertrag-studio-12.pdf",
+        "type": "Vertrag",
+        "summary": "Mietvertrag für Studio 12: Miete 640 € pro Monat, Kündigungsfrist drei Monate.",
+        "fields": {
+          "rent": "Miete"
+        },
+        "values": {
+          "rent": "640 €"
+        },
+        "where": "Seite 2"
+      },
+      "canteen": {
+        "name": "rechnung-kantine-marz.pdf",
+        "type": "Rechnung",
+        "summary": "Kantine für Februar für Léo: 74,20 €, zu zahlen bis Dienstag, den 10., 12 Uhr.",
+        "fields": {
+          "amount": "Betrag"
+        },
+        "values": {
+          "amount": "74,20 €"
+        },
+        "where": "Seite 1"
+      }
+    },
+    "skills": {
+      "classify": {
+        "name": "rechnung-ablegen",
+        "description": "Ordnet eine Rechnung dem richtigen Ordner zu und notiert ihren Betrag."
+      },
+      "followUp": {
+        "name": "kunden-nachfassen",
+        "description": "Schreibt eine höfliche, bestimmte Erinnerung, nie aggressiv."
+      }
+    },
+    "memories": {
+      "canteen": "Léo isst dienstags und donnerstags in der Kantine.",
+      "write": "Camille hat es lieber, wenn man ihr schreibt, statt sie anzurufen.",
+      "parents": "Der Elternabend findet freitags abends statt."
+    }
+  },
+  "agenda": {
+    "plannedDescription": "{title}, mit Minou vorzubereiten.",
+    "seeds": {
+      "morning": "Morgenrunde",
+      "canteen": "Kantine: Fälligkeit",
+      "dentist": "Zahnarzt von Léo",
+      "parents": "Elternabend"
+    }
+  },
+  "files": {
+    "quote": "Angebot Küche.pdf",
+    "school": "Schuleinladung.pdf",
+    "bill": "Stromrechnung.pdf"
+  },
+  "workflows": {
+    "name": "E-Mails der Kantine",
+    "description": "Jeden Montag liest Caramel die E-Mails der Kantine und schreibt euch, wenn etwas zu zahlen ist.",
+    "nodes": {
+      "schedule": "Jeden Montag, 8:00",
+      "quarantine": "Liest die E-Mails der Kantine",
+      "judge": "Prüft, ob etwas zu zahlen ist",
+      "message": "Schreibt euch oder bleibt still"
+    },
+    "instructions": "Sag, ob diese Woche eine Kantinenrechnung zu zahlen ist und bis wann.",
+    "steps": {
+      "schedule": "Montag, 9. März, 8:00",
+      "quarantine": "Rechnung Februar: 74,20 €, fällig Dienstagmittag.",
+      "judge": "Ja: 74,20 € zu zahlen bis Dienstagmittag.",
+      "message": "Nachricht an Camille gesendet."
+    }
+  }
+}

@@ -540,6 +540,7 @@
       "addNoteLabel": "Ajouter une note sur ce fichier",
       "addNotePlaceholder": "Ajouter une note…",
       "addNoteSubmit": "Ajouter",
+      "details": "Détails",
       "empty": "Aucun fichier pour l’instant. Ajoute un PDF, une photo ou un document : l’agent le lit et le retrouve ensuite par son contenu.",
       "failed": "Ce fichier n’a pas pu être lu.",
       "foundIn": "Trouvé dans {{where}} :",

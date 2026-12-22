@@ -18,5 +18,11 @@
     "home": "Back to home"
   },
   "language": "Language",
-  "choose": "Choose…"
+  "choose": "Choose…",
+  "showcase": {
+    "title": "Not in the demo",
+    "body": "This action isn’t available in the demo: nothing is saved here. Install Felis to do it for real.",
+    "install": "Install Felis",
+    "close": "Keep exploring"
+  }
 }
