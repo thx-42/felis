@@ -15,7 +15,8 @@ export function safeRedirect(value: unknown): string {
   if (hasControlOrBackslash(value) || value.startsWith("//")) return "/";
   try {
     const url = new URL(value, base);
-    if (url.origin !== base) return "/";
+    // Dot segments collapse here: "/..//host" comes out protocol-relative.
+    if (url.origin !== base || url.pathname.startsWith("//")) return "/";
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {
     return "/";
