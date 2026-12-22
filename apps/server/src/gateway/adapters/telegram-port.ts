@@ -1,6 +1,14 @@
 import { Bot, InlineKeyboard, InputFile } from "grammy";
 import type { GatewayFile } from "../types.ts";
+import { downloadTelegramFile, telegramFilesOf } from "./telegram-files.ts";
 import type { TelegramText } from "./telegram-markdown.ts";
+
+export type TelegramInboundFile = {
+  fileId: string;
+  name: string;
+  mimeType?: string | undefined;
+  size?: number | undefined;
+};
 
 export type TelegramInboundUpdate = {
   messageId: string;
@@ -13,6 +21,7 @@ export type TelegramInboundUpdate = {
   fromLabel?: string | undefined;
   text?: string | undefined;
   caption?: string | undefined;
+  files?: TelegramInboundFile[] | undefined;
 };
 
 export type TelegramCallbackUpdate = {
@@ -79,6 +88,7 @@ export type TelegramPort = {
     kind: TelegramFileKind,
     threadId?: string,
   ): Promise<void>;
+  downloadFile(fileId: string): Promise<Uint8Array>;
   answerCallbackQuery(id: string): Promise<void>;
 };
 
@@ -117,6 +127,7 @@ function registerHandlers(bot: Bot, handlers: TelegramHandlers): void {
       fromLabel: sender.username ?? sender.first_name,
       text: message.text,
       caption: message.caption,
+      files: telegramFilesOf(message),
     });
   });
   bot.on("callback_query", (context) => {
@@ -217,6 +228,9 @@ export function createDefaultTelegramPort(token: string): TelegramPort {
         return;
       }
       await bot.api.sendDocument(chatId, upload, options);
+    },
+    async downloadFile(fileId) {
+      return downloadTelegramFile(bot, fileId);
     },
     async answerCallbackQuery(id) {
       await bot.api.answerCallbackQuery(id);

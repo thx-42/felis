@@ -17,9 +17,7 @@ import { isBuiltinSkill, readBuiltinSkill } from "../skills/builtin-skills.ts";
 import { recordUse } from "../skills/skill-history.ts";
 import { readSkill } from "../skills/skill-store.ts";
 import { isModelImage } from "./images.ts";
-
-/** Beyond this, a text file is cut before the agent reads it. */
-const textMax = 100_000;
+import { sentDocumentText, textMax } from "./sent-document.ts";
 
 const textual = /^(text\/|application\/(json|xml|yaml))/;
 
@@ -58,7 +56,12 @@ async function filesText(where: Where & { dataDir: string }, ids: string[]) {
       continue;
     }
     if (!textual.test(row.mediaType)) {
-      parts.push(translate(locale, "runs:model.fileNotReadable", { head }));
+      const read = await sentDocumentText(where.dataDir, row);
+      parts.push(
+        read === null
+          ? translate(locale, "runs:model.fileNotReadable", { head })
+          : translate(locale, "runs:model.fileReadText", { head, text: read }),
+      );
       continue;
     }
     const text = (await readFile(uploadPath(where.dataDir, row), "utf8")).slice(

@@ -40,7 +40,9 @@ async function handleMessage(
   update: DiscordInboundUpdate,
 ): Promise<void> {
   if (update.authorIsBot) return;
-  if (update.content.trim().length === 0) return;
+  const files = update.attachments ?? [];
+  if (update.content.trim().length === 0 && files.length === 0) return;
+  const port = requireDiscordPort(state);
   const isGroup = update.guildId !== null;
   const chatId = update.isThread
     ? (update.parentId ?? update.channelId)
@@ -60,6 +62,16 @@ async function handleMessage(
       !isGroup ||
       (botUserId !== undefined && update.mentionedUserIds.includes(botUserId)),
     sentAt: update.createdTimestamp,
+    ...(files.length === 0
+      ? {}
+      : {
+          files: files.map((file) => ({
+            name: file.name,
+            mimeType: file.mimeType,
+            size: file.size,
+            download: () => port.downloadFile(file.url),
+          })),
+        }),
   });
 }
 

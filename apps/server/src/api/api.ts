@@ -261,7 +261,7 @@ export function apiRoutes(
     .route("/", vmAccountRoutes(db, vault, deps.machineInstall))
     .route("/", vmUsageRoutes(db))
     .route("/", projectRoutes(deps))
-    .route("/", chatRoutes(db, runs, deps))
+    .route("/", chatRoutes(db, runs))
     .route("/", threadProjectRoutes(db))
     .route("/", branchRoutes(db, runs))
     .route("/", sessionRoutes(deps, runs))

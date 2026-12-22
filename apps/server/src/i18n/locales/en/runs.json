@@ -334,6 +334,13 @@
       "tooHeavy": "The attachments exceed {{limit}} MB in total: send them in several e-mails, or choose smaller files.",
       "sent": "E-mail sent to {{to}}."
     },
+    "keepFile": {
+      "notFound": "No file « {{name}} » sent by a person in this conversation. Use the file's exact name.",
+      "noPrivate": "This person has no personal agent: no private library for this file. Leave it in the conversation, or ask them whether it may go to the shared library.",
+      "private": "« {{name}} » is kept in their private library ({{path}}): it will be read and filed.",
+      "shared": "« {{name}} » is kept in the workspace's shared library ({{path}}): it will be read and filed."
+    },
+    "fileReadText": "{{head}}, text read:\n```\n{{text}}\n```",
     "health": {
       "head": "felis state checked at {{at}} (problems first):",
       "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; recent errors: {{recent}}",
@@ -557,6 +564,9 @@
     "mailSubject": "Subject of the e-mail.",
     "mailBody": "Text of the e-mail, ready to go.",
     "mailAttachments": "Paths of library documents to attach (documents/…).",
+    "keepFile": "Keeps a file sent in this conversation (photo, PDF, document) in a library, where it is read and filed. Keep only what is worth finding later (papers, invoices, contracts, letters, certificates…), not a photo sent to ask a question. By default it stays private to the person who sent it. Share it only if they said so; if it would help others (a document about several people of the workspace), ask them first whether it may be shared.",
+    "keepFileName": "The exact file name, as it appears in the conversation.",
+    "keepFileShared": "true for the workspace's shared library, only if the person asked or agreed; false (default) for their private library.",
     "proposeGateway": "Offer the human to talk to you from a messaging app (Telegram, Discord or Slack): a card under your message walks them through it. You are the one who will answer there. They type the bot token on the card themselves: never ask for it in the conversation.",
     "gateway": {
       "network": "The messaging app: telegram, discord or slack",

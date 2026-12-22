@@ -59,11 +59,13 @@ async function handleSlackEvent(
   state: SlackState,
   update: SlackEventUpdate,
 ): Promise<void> {
-  if (update.botId !== undefined || update.subtype !== undefined) return;
+  if (update.botId !== undefined) return;
+  if (update.subtype !== undefined && update.subtype !== "file_share") return;
   if (update.userId === undefined) return;
   if (state.botUserId !== undefined && update.userId === state.botUserId)
     return;
-  if (update.text.trim().length === 0) return;
+  const files = update.files ?? [];
+  if (update.text.trim().length === 0 && files.length === 0) return;
   if (!rememberEvent(state.seenEvents, `${update.channelId}:${update.ts}`)) {
     return;
   }
@@ -73,6 +75,7 @@ async function handleSlackEvent(
     !isGroup ||
     (state.botUserId !== undefined &&
       update.text.includes(`<@${state.botUserId}>`));
+  const port = requireSlackPort(state);
   await context.callbacks.onMessage({
     externalMessageId: update.ts,
     externalChatId: update.channelId,
@@ -83,6 +86,16 @@ async function handleSlackEvent(
     botExternalId: state.botUserId,
     isGroup,
     mentionedBot: mentioned,
+    ...(files.length === 0
+      ? {}
+      : {
+          files: files.map((file) => ({
+            name: file.name,
+            mimeType: file.mimeType,
+            size: file.size,
+            download: () => port.downloadFile(file.url),
+          })),
+        }),
   });
 }
 

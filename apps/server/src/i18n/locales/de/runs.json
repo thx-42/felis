@@ -334,6 +334,13 @@
       "tooHeavy": "Die Anhänge sind zusammen größer als {{limit}} MB: Verschicke sie in mehreren E-Mails oder wähle kleinere Dateien.",
       "sent": "E-Mail an {{to}} gesendet."
     },
+    "keepFile": {
+      "notFound": "Keine Datei « {{name}} », die eine Person in diesem Gespräch gesendet hat. Nutze den genauen Dateinamen.",
+      "noPrivate": "Diese Person hat keinen persönlichen Agenten: keine private Bibliothek für diese Datei. Lass sie im Gespräch, oder frag, ob sie in die gemeinsame Bibliothek darf.",
+      "private": "« {{name}} » ist in ihrer privaten Bibliothek ({{path}}): Sie wird gelesen und eingeordnet.",
+      "shared": "« {{name}} » ist in der gemeinsamen Bibliothek des Workspace ({{path}}): Sie wird gelesen und eingeordnet."
+    },
+    "fileReadText": "{{head}}, gelesener Text:\n```\n{{text}}\n```",
     "health": {
       "head": "Zustand von felis geprüft um {{at}} (Probleme zuerst):",
       "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; letzte Fehler: {{recent}}",
@@ -557,6 +564,9 @@
     "mailSubject": "Betreff der E-Mail.",
     "mailBody": "Text der E-Mail, versandfertig.",
     "mailAttachments": "Pfade von Dokumenten der Bibliothek zum Anhängen (documents/…).",
+    "keepFile": "Bewahrt eine in diesem Gespräch gesendete Datei (Foto, PDF, Dokument) in einer Bibliothek auf, wo sie gelesen und eingeordnet wird. Behalte nur, was sich später wiederzufinden lohnt (Papiere, Rechnungen, Verträge, Briefe, Bescheinigungen…), kein Foto, das für eine Frage gesendet wurde. Standardmäßig bleibt sie privat für die Person, die sie gesendet hat. Teile sie nur, wenn die Person es gesagt hat; wäre sie für andere nützlich (ein Dokument über mehrere Personen des Workspace), frag zuerst, ob sie geteilt werden darf.",
+    "keepFileName": "Der genaue Dateiname, wie er im Gespräch erscheint.",
+    "keepFileShared": "true für die gemeinsame Bibliothek des Workspace, nur wenn die Person es verlangt oder zugestimmt hat; false (Standard) für ihre private Bibliothek.",
     "proposeGateway": "Biete dem Menschen an, dich über einen Messenger zu erreichen (Telegram, Discord oder Slack): Eine Karte unter deiner Nachricht führt Schritt für Schritt. Du antwortest dort selbst. Den Bot-Token tippt der Mensch selbst in die Karte: frag nie im Gespräch danach.",
     "gateway": {
       "network": "Der Messenger: telegram, discord oder slack",

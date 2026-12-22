@@ -411,7 +411,9 @@
       "documentPeopleSet": "hat die Personen des Dokuments „{{name}}“ geändert",
       "mailSent": "hat „{{subject}}“ an {{to}} gesendet",
       "followUpDecided": "hat die Nachbereitung zu „{{title}}“ übernommen",
-      "followUpDismissed": "hat die Nachbereitung zu „{{title}}“ beiseitegelegt"
+      "followUpDismissed": "hat die Nachbereitung zu „{{title}}“ beiseitegelegt",
+      "documentKeptPrivate": "hat « {{name}} » privat aufbewahrt",
+      "documentKeptShared": "hat « {{name}} » in die gemeinsame Bibliothek gelegt"
     }
   }
 }

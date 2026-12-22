@@ -1,4 +1,5 @@
 import {
+  decodeBase64,
   encodeUnpaddedBase64,
   encodeUnpaddedBase64Url,
   type MatrixClient,
@@ -29,10 +30,49 @@ type EncryptedAttachment = {
   encryptedFile: Omit<MatrixEncryptedFile, "url">;
 };
 
-function copyBytes(bytes: Buffer): Uint8Array<ArrayBuffer> {
+function copyBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
   return copy;
+}
+
+/** Decrypts an inbound attachment and checks its SHA-256 hash when present. */
+export async function decryptMatrixAttachment(
+  bytes: Uint8Array,
+  file: MatrixEncryptedFile,
+): Promise<Uint8Array> {
+  const crypto = globalThis.crypto;
+  try {
+    const plaintextCiphertext = copyBytes(bytes);
+    const digest = encodeUnpaddedBase64(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", plaintextCiphertext),
+      ),
+    );
+    const expected = file.hashes.sha256;
+    if (expected !== undefined && expected !== digest) {
+      throw new Error("Matrix attachment hash mismatch");
+    }
+    const key = await crypto.subtle.importKey(
+      "raw",
+      decodeBase64(file.key.k),
+      { name: "AES-CTR" },
+      false,
+      ["decrypt"],
+    );
+    const plaintext = await crypto.subtle.decrypt(
+      { name: "AES-CTR", counter: decodeBase64(file.iv), length: 64 },
+      key,
+      plaintextCiphertext,
+    );
+    return new Uint8Array(plaintext);
+  } catch (error) {
+    throw new AppError(
+      "MATRIX_FILE_DECRYPTION_FAILED",
+      "common:errors.internal",
+      { cause: error },
+    );
+  }
 }
 
 export async function encryptMatrixAttachment(
@@ -215,4 +255,37 @@ export async function sendMatrixFile(
     return;
   }
   await sendPlainMatrixFile(client, roomId, file, kind, threadId);
+}
+
+/** Downloads an mxc:// attachment through the client, decrypting when needed. */
+export async function downloadMatrixFile(
+  client: MatrixClient,
+  url: string,
+  encryptedFile?: MatrixEncryptedFile,
+): Promise<Uint8Array> {
+  const httpUrl = client.mxcUrlToHttp(
+    url,
+    undefined,
+    undefined,
+    undefined,
+    false,
+    true,
+    true,
+  );
+  if (!httpUrl) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error("Matrix mxc URL could not be resolved"),
+    });
+  }
+  const response = await client.http.authedFetch(httpUrl);
+  if (!response.ok) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error(`Matrix file download responded ${response.status}`),
+    });
+  }
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (encryptedFile) {
+    return decryptMatrixAttachment(bytes, encryptedFile);
+  }
+  return bytes;
 }

@@ -1,5 +1,5 @@
 import type { GatewayFile } from "../types.ts";
-import type { MatrixFileKind } from "./matrix-file.ts";
+import type { MatrixEncryptedFile, MatrixFileKind } from "./matrix-file.ts";
 import type { MatrixInboundUpdate, MatrixPort } from "./matrix-port.ts";
 import type {
   BaileysConnectionUpdate,
@@ -7,11 +7,8 @@ import type {
   BaileysRawMessage,
 } from "./whatsapp-baileys-port.ts";
 
-export {
-  fakeDiscord,
-  fakeSlack,
-  fakeTelegram,
-} from "./testing-ports-chat.ts";
+export { fakeDiscord, fakeTelegram } from "./testing-ports-chat.ts";
+export { fakeSlack } from "./testing-ports-slack.ts";
 
 export function fakeMatrix(userId = "@felis:example.org") {
   let onMessage: ((update: MatrixInboundUpdate) => void) | undefined;
@@ -31,6 +28,11 @@ export function fakeMatrix(userId = "@felis:example.org") {
       threadId?: string | undefined;
     }[],
     typing: [] as string[],
+    downloads: [] as {
+      url: string;
+      encryptedFile?: MatrixEncryptedFile | undefined;
+    }[],
+    downloadBytes: {} as Record<string, Uint8Array>,
     port: {
       get userId() {
         return userId;
@@ -65,6 +67,15 @@ export function fakeMatrix(userId = "@felis:example.org") {
       async sendTyping(roomId: string): Promise<void> {
         fake.typing.push(roomId);
       },
+      async downloadFile(
+        url: string,
+        encryptedFile?: MatrixEncryptedFile,
+      ): Promise<Uint8Array> {
+        fake.downloads.push({ url, encryptedFile });
+        const bytes = fake.downloadBytes[url];
+        if (!bytes) throw new Error(`no fake bytes for ${url}`);
+        return bytes;
+      },
     } satisfies MatrixPort,
     emitMessage(update: MatrixInboundUpdate) {
       onMessage?.(update);
@@ -87,6 +98,8 @@ export function fakeBaileys(
     sent: [] as { jid: string; text: string }[],
     sentFiles: [] as { jid: string; file: GatewayFile }[],
     typing: [] as string[],
+    mediaDownloads: [] as BaileysRawMessage[],
+    mediaBytes: {} as Record<string, Uint8Array>,
     stopped: false,
     port: {
       registered: options.registered ?? false,
@@ -111,6 +124,13 @@ export function fakeBaileys(
       },
       async sendTyping(jid: string): Promise<void> {
         fake.typing.push(jid);
+      },
+      async downloadMedia(raw: BaileysRawMessage): Promise<Uint8Array> {
+        fake.mediaDownloads.push(raw);
+        const id = raw.key?.id ?? "";
+        const bytes = fake.mediaBytes[id];
+        if (!bytes) throw new Error(`no fake media bytes for ${id}`);
+        return bytes;
       },
       async stop(): Promise<void> {
         fake.stopped = true;

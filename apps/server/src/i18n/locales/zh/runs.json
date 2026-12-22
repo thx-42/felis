@@ -334,6 +334,13 @@
       "tooHeavy": "附件总大小超过 {{limit}} MB：请分多封邮件发送，或选择更小的文件。",
       "sent": "邮件已发送给 {{to}}。"
     },
+    "keepFile": {
+      "notFound": "本对话中没有由人发送的文件 « {{name}} »。请使用确切的文件名。",
+      "noPrivate": "此人没有个人智能体：没有可存放此文件的私人资料库。请把它留在对话中，或问对方能否放入共享资料库。",
+      "private": "« {{name}} » 已保存到其私人资料库（{{path}}）：将被读取并归类。",
+      "shared": "« {{name}} » 已保存到工作区共享资料库（{{path}}）：将被读取并归类。"
+    },
+    "fileReadText": "{{head}}，读取的文本：\n```\n{{text}}\n```",
     "health": {
       "head": "{{at}} 检查的 felis 状态（问题优先）：",
       "item": "- [{{group}}] {{name}}（{{kind}}）：{{status}} {{since}}；{{facts}}；{{why}}；最近错误：{{recent}}",
@@ -557,6 +564,9 @@
     "mailSubject": "邮件主题。",
     "mailBody": "可直接发送的邮件正文。",
     "mailAttachments": "要附加的资料库文档路径 (documents/…)。",
+    "keepFile": "将本对话中发送的文件（照片、PDF、文档）保存到资料库，在那里读取并归类。只保存日后值得查找的内容（证件、发票、合同、信件、证明等），不保存为提问而发的照片。默认仅对发送者本人私有。只有对方说了才共享；如果对他人有用（涉及工作区多人的文档），先问对方是否可以共享。",
+    "keepFileName": "文件的确切名称，与对话中显示的一致。",
+    "keepFileShared": "true 表示工作区共享资料库，仅在对方要求或同意时使用；false（默认）表示其私人资料库。",
     "proposeGateway": "提议人类通过聊天应用（Telegram、Discord 或 Slack）和你对话：你消息下方的卡片会一步步引导。在那里回复的是你自己。机器人令牌由人类自己在卡片上输入：绝不要在对话中索要。",
     "gateway": {
       "network": "聊天应用：telegram、discord 或 slack",

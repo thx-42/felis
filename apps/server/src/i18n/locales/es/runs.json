@@ -334,6 +334,13 @@
       "tooHeavy": "Los adjuntos superan {{limit}} MB en total: envíalos en varios correos o elige archivos más pequeños.",
       "sent": "Correo enviado a {{to}}."
     },
+    "keepFile": {
+      "notFound": "No hay ningún archivo « {{name}} » enviado por una persona en esta conversación. Usa el nombre exacto del archivo.",
+      "noPrivate": "Esta persona no tiene agente personal: no hay biblioteca privada para este archivo. Déjalo en la conversación, o pregúntale si puede ir a la biblioteca común.",
+      "private": "« {{name}} » se guarda en su biblioteca privada ({{path}}): se leerá y clasificará.",
+      "shared": "« {{name}} » se guarda en la biblioteca común del workspace ({{path}}): se leerá y clasificará."
+    },
+    "fileReadText": "{{head}}, texto leído:\n```\n{{text}}\n```",
     "health": {
       "head": "Estado de felis comprobado a las {{at}} (problemas primero):",
       "item": "- [{{group}}] {{name}} ({{kind}}): {{status}} {{since}}; {{facts}}; {{why}}; errores recientes: {{recent}}",
@@ -558,6 +565,9 @@
     "mailSubject": "Asunto del correo.",
     "mailBody": "Texto del correo, listo para enviar.",
     "mailAttachments": "Rutas de documentos de la biblioteca para adjuntar (documents/…).",
+    "keepFile": "Guarda un archivo enviado en esta conversación (foto, PDF, documento) en una biblioteca, donde se lee y clasifica. Guarda solo lo que merece encontrarse más tarde (papeles, facturas, contratos, cartas, certificados…), no una foto enviada para hacer una pregunta. Por defecto queda privado para la persona que lo envió. Compártelo solo si lo dijo; si sería útil para otros (un documento sobre varias personas del workspace), pregúntale antes si puede compartirse.",
+    "keepFileName": "El nombre exacto del archivo, tal como aparece en la conversación.",
+    "keepFileShared": "true para la biblioteca común del workspace, solo si la persona lo pidió o aceptó; false (por defecto) para su biblioteca privada.",
     "proposeGateway": "Propón al humano hablarte desde una mensajería (Telegram, Discord o Slack): una tarjeta bajo tu mensaje lo guía paso a paso. Serás tú quien responda allí. Él escribe el token del bot en la tarjeta: nunca lo pidas en la conversación.",
     "gateway": {
       "network": "La mensajería: telegram, discord o slack",

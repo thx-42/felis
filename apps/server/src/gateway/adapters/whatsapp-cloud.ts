@@ -1,11 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { z } from "zod";
 import { AppError } from "../../errors.ts";
-import type {
-  GatewayAdapter,
-  GatewayAdapterContext,
-  GatewayInboundMessage,
-} from "../types.ts";
+import type { GatewayAdapter, GatewayAdapterContext } from "../types.ts";
 import {
   chunkText,
   connectionConfig,
@@ -14,8 +9,11 @@ import {
   readOptionalSecret,
   requiredString,
   safeEqual,
-  unixSecondsToMs,
 } from "./shared.ts";
+import {
+  cloudInboundOf,
+  cloudPayloadSchema,
+} from "./whatsapp-cloud-inbound.ts";
 import { sendCloudFile, WHATSAPP_GRAPH_URL } from "./whatsapp-cloud-media.ts";
 
 export {
@@ -29,75 +27,11 @@ export type WhatsAppCloudDeps = {
   fetch?: typeof fetch | undefined;
 };
 
-const cloudContactSchema = z.object({
-  wa_id: z.string(),
-  profile: z.object({ name: z.string().optional() }).optional(),
-});
-
-const cloudMessageSchema = z.object({
-  id: z.string(),
-  from: z.string(),
-  timestamp: z.union([z.string(), z.number()]).optional(),
-  type: z.string().optional(),
-  text: z.object({ body: z.string() }).optional(),
-});
-
-const cloudValueSchema = z.object({
-  contacts: z.array(cloudContactSchema).optional(),
-  messages: z.array(cloudMessageSchema).optional(),
-});
-
-const cloudPayloadSchema = z.object({
-  entry: z.array(
-    z.object({
-      changes: z.array(z.object({ value: cloudValueSchema.optional() })),
-    }),
-  ),
-});
-
-type CloudValue = z.infer<typeof cloudValueSchema>;
-type CloudPayload = z.infer<typeof cloudPayloadSchema>;
-
 type CloudSettings = {
   phoneNumberId: string;
 };
 
 type CloudState = { settings?: CloudSettings | undefined };
-
-function contactsOf(value: CloudValue): Map<string, string> {
-  const names = new Map<string, string>();
-  for (const contact of value.contacts ?? []) {
-    const name = contact.profile?.name;
-    if (name) names.set(contact.wa_id, name);
-  }
-  return names;
-}
-
-function cloudInboundOf(payload: CloudPayload): GatewayInboundMessage[] {
-  const messages: GatewayInboundMessage[] = [];
-  for (const entry of payload.entry) {
-    for (const change of entry.changes) {
-      const value = change.value;
-      if (!value?.messages) continue;
-      const names = contactsOf(value);
-      for (const message of value.messages) {
-        const body = message.text?.body ?? "";
-        if (body.trim().length === 0) continue;
-        messages.push({
-          externalMessageId: message.id,
-          externalChatId: message.from,
-          externalUserId: message.from,
-          externalLabel: names.get(message.from),
-          bodyText: body,
-          isGroup: false,
-          mentionedBot: true,
-          sentAt: unixSecondsToMs(message.timestamp),
-        });
-      }
-    }
-  }
-  return messages;
-}
 
 function validSignature(
   body: Buffer,
@@ -153,6 +87,7 @@ function verifyChallenge(
 async function receiveCloud(
   context: GatewayAdapterContext,
   request: Request,
+  doFetch: typeof fetch,
 ): Promise<Response> {
   const raw = Buffer.from(await request.arrayBuffer());
   const appSecret = readOptionalSecret(context, "appSecret");
@@ -175,7 +110,7 @@ async function receiveCloud(
       cause: parsed.error,
     });
   }
-  for (const message of cloudInboundOf(parsed.data)) {
+  for (const message of cloudInboundOf(parsed.data, context, doFetch)) {
     await context.callbacks.onMessage(message);
   }
   return new Response("ok", { status: 200 });
@@ -253,7 +188,7 @@ export function createWhatsAppCloudAdapter(
       requireCloudSettings(state);
       if (request.method === "GET") return verifyChallenge(context, request);
       if (request.method === "POST") {
-        return receiveCloud(context, request);
+        return receiveCloud(context, request, doFetch);
       }
       return new Response(null, { status: 405 });
     },

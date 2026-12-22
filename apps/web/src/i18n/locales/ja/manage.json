@@ -409,7 +409,9 @@
       "documentPeopleSet": "文書「{{name}}」の関係者を変更しました",
       "mailSent": "「{{subject}}」を {{to}} に送信しました",
       "followUpDecided": "「{{title}}」の続きを引き受けた",
-      "followUpDismissed": "「{{title}}」の続きを保留にした"
+      "followUpDismissed": "「{{title}}」の続きを保留にした",
+      "documentKeptPrivate": "« {{name}} » を非公開で保存しました",
+      "documentKeptShared": "« {{name}} » を共有ライブラリに入れました"
     }
   }
 }

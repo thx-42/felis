@@ -66,3 +66,13 @@ export async function sendFile(
     files: [new AttachmentBuilder(file.bytes, { name: file.name })],
   });
 }
+
+export async function downloadDiscordFile(url: string): Promise<Uint8Array> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error(`Discord file download responded ${response.status}`),
+    });
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}

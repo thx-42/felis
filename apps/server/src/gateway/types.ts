@@ -20,6 +20,15 @@ import type { PairingResult } from "./pairing.ts";
 /** A row of the gateway_connection table, as adapters see it. */
 export type GatewayConnectionRow = typeof gatewayConnection.$inferSelect;
 
+/** A file a person sent from a messaging app; downloaded only once accepted. */
+export type GatewayInboundFile = {
+  name: string;
+  mimeType?: string | undefined;
+  /** Bytes as the network announced them, when it does. */
+  size?: number | undefined;
+  download: () => Promise<Uint8Array>;
+};
+
 /** A message an adapter read from an external network. */
 export type GatewayInboundMessage = {
   externalMessageId: string;
@@ -34,6 +43,8 @@ export type GatewayInboundMessage = {
   /** The account this connection speaks as: `<@id>` mentions of it name the agent. */
   botExternalId?: string | undefined;
   attachments?: GatewayAttachment[] | undefined;
+  /** Files sent with the message (photos, documents); the text may be empty. */
+  files?: GatewayInboundFile[] | undefined;
   sentAt?: number | undefined;
 };
 

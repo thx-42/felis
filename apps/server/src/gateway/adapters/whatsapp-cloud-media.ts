@@ -6,6 +6,63 @@ export const WHATSAPP_GRAPH_URL = "https://graph.facebook.com/v21.0";
 
 const mediaUploadSchema = z.object({ id: z.string().min(1) });
 
+const mediaInfoSchema = z.object({ url: z.string().min(1) });
+
+/** Fetches a media's temporary URL, then its bytes, both with the access token. */
+export async function downloadCloudMedia(
+  context: GatewayAdapterContext,
+  mediaId: string,
+  doFetch: typeof fetch,
+): Promise<Uint8Array> {
+  const accessToken = context.resolveSecret("accessToken");
+  const infoResponse = await doFetch(
+    `${WHATSAPP_GRAPH_URL}/${encodeURIComponent(mediaId)}`,
+    { headers: { authorization: `Bearer ${accessToken}` } },
+  );
+  if (!infoResponse.ok) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error(
+        `WhatsApp Cloud media info responded ${infoResponse.status}`,
+      ),
+    });
+  }
+  let payload: unknown;
+  try {
+    payload = await infoResponse.json();
+  } catch (error) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: error,
+    });
+  }
+  const parsed = mediaInfoSchema.safeParse(payload);
+  if (!parsed.success) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: parsed.error,
+    });
+  }
+  // The access token only goes to Meta's own media servers, over HTTPS.
+  const mediaUrl = new URL(parsed.data.url);
+  if (
+    mediaUrl.protocol !== "https:" ||
+    !/(^|\.)(fbsbx|facebook|whatsapp)\.(com|net)$/.test(mediaUrl.hostname)
+  ) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error("WhatsApp Cloud media URL is not on Meta's servers"),
+    });
+  }
+  const mediaResponse = await doFetch(parsed.data.url, {
+    headers: { authorization: `Bearer ${accessToken}` },
+  });
+  if (!mediaResponse.ok) {
+    throw new AppError("GATEWAY_DOWNLOAD_FAILED", "common:errors.internal", {
+      cause: new Error(
+        `WhatsApp Cloud media download responded ${mediaResponse.status}`,
+      ),
+    });
+  }
+  return new Uint8Array(await mediaResponse.arrayBuffer());
+}
+
 async function uploadCloudMedia(
   context: GatewayAdapterContext,
   phoneNumberId: string,

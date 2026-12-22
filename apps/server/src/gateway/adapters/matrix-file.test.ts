@@ -1,6 +1,9 @@
 import { decodeBase64, encodeUnpaddedBase64 } from "matrix-js-sdk";
 import { expect, test } from "vitest";
-import { encryptMatrixAttachment } from "./matrix-file.ts";
+import {
+  decryptMatrixAttachment,
+  encryptMatrixAttachment,
+} from "./matrix-file.ts";
 
 test("matrix: encrypts attachments with v2 AES-CTR and a matching hash", async () => {
   const bytes = Buffer.from("rapport confidentiel");
@@ -37,4 +40,9 @@ test("matrix: encrypts attachments with v2 AES-CTR and a matching hash", async (
     ciphertext,
   );
   expect(Buffer.from(plaintext).toString()).toBe("rapport confidentiel");
+  const decrypted = await decryptMatrixAttachment(ciphertext, {
+    ...encryptedFile,
+    url: "mxc://example.org/abc",
+  });
+  expect(Buffer.from(decrypted).toString()).toBe("rapport confidentiel");
 });

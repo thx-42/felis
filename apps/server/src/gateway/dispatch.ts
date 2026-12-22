@@ -1,5 +1,6 @@
 import type { Locale } from "@felis/shared";
 import { and, desc, eq } from "drizzle-orm";
+import { noMentions } from "../chat/mentions.ts";
 import { postMessage } from "../chat/post-message.ts";
 import type { Database } from "../db/database.ts";
 import { gatewayChat, toolCall } from "../db/schema.ts";
@@ -17,6 +18,7 @@ import {
   syncRespondingAgent,
 } from "./conversation.ts";
 import { configureDiscord, groupAllowed } from "./group-policy.ts";
+import { storeInboundFiles } from "./inbound-files.ts";
 import { mentionsAsMembers } from "./mentions.ts";
 import { resolveLinkedMember, tryConsumePairing } from "./pairing.ts";
 import { parseApprovalReply, parseCommand } from "./parse-command.ts";
@@ -135,10 +137,21 @@ async function postAndRespond(
   const answering = chat.overrideAgentMemberId ?? connection.agentMemberId;
   if (!answering) return;
   syncRespondingAgent(deps.db, chat, answering);
+  const files = await storeInboundFiles(
+    deps,
+    {
+      memberId: linked.memberId,
+      workspaceId: connection.workspaceId,
+      threadId: chat.threadId,
+    },
+    msg.files ?? [],
+  );
+  if (msg.bodyText.trim() === "" && files.length === 0) return;
   const posted = postMessage(deps.db, {
     threadId: chat.threadId,
     authorMemberId: linked.memberId,
     bodyMd: msg.bodyText,
+    mentions: { ...noMentions, files },
   });
   deps.runs.signals.notify(connection.workspaceId);
   await sendTyping(deps, adapter, msg);

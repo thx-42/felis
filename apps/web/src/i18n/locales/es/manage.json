@@ -415,7 +415,9 @@
       "documentPeopleSet": "ha cambiado las personas del documento «{{name}}»",
       "mailSent": "envió «{{subject}}» a {{to}}",
       "followUpDecided": "se ha encargado de lo que sigue de «{{title}}»",
-      "followUpDismissed": "ha dejado de lado lo que sigue de «{{title}}»"
+      "followUpDismissed": "ha dejado de lado lo que sigue de «{{title}}»",
+      "documentKeptPrivate": "guardó « {{name}} » en privado",
+      "documentKeptShared": "puso « {{name}} » en la biblioteca común"
     }
   }
 }

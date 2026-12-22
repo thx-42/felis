@@ -5315,3 +5315,25 @@ faire et attend un clic. Rien ne part sans la personne.
   de `mail_send`.
 - Une pièce jointe abîmée est passée au lieu de bloquer la boîte ; une page scannée vide ne reprend
   plus la place des suivantes.
+
+## D-359 — Fichiers reçus : l'agent décide de les garder, privés par défaut (2026-12-21, tranche 32)
+
+Demande de Teo : envoyer des documents depuis une messagerie ; l'agent juge s'ils valent d'être
+gardés (pas une photo envoyée pour une question) ; un papier qui ne concerne que soi reste privé,
+sauf si on le dit ou si l'agent demande et qu'on accepte.
+
+- **Gateway** : une messagerie donne les fichiers d'un message (`files` de
+  `GatewayInboundMessage`, téléchargés seulement après l'accès vérifié, 20 Mo et 10 fichiers au
+  plus) ; ils deviennent des fichiers de la conversation comme dans felis. Un message fait
+  seulement d'une photo passe aussi.
+- **Plus de rangement automatique** (remplace celui de D-301) : l'outil `keep_file` (action
+  `library.write`, ligne « Créer » du demandeur) garde un fichier envoyé par une personne dans la
+  conversation. Par défaut dans la bibliothèque **privée** de l'agent personnel de l'expéditeur ;
+  dans la bibliothèque commune du workspace (`shared: true`) seulement si la personne l'a dit ou
+  accepté, l'agent lui demandant d'abord si c'est utile à d'autres. Une personne sans agent
+  personnel (sans compte) n'a pas de bibliothèque privée : le fichier reste dans la conversation
+  ou va en commun avec son accord.
+- **Lecture par l'agent** : le texte d'un PDF ou d'un Word envoyé lui est donné (avant, seulement
+  « non lisible »), pour qu'il sache ce que c'est. Le texte lu est gardé en mémoire (50 fichiers) : la
+  conversation entière est relue à chaque tour, un PDF scanné ne repasse pas à l'OCR. Un fichier
+  abîmé reste « non lisible » et n'empêche pas l'agent de répondre.

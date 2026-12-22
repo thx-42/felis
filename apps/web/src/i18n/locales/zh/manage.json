@@ -409,7 +409,9 @@
       "documentPeopleSet": "更改了文件“{{name}}”的相关人员",
       "mailSent": "已将「{{subject}}」发送给 {{to}}",
       "followUpDecided": "接手了“{{title}}”的后续事项",
-      "followUpDismissed": "搁置了“{{title}}”的后续事项"
+      "followUpDismissed": "搁置了“{{title}}”的后续事项",
+      "documentKeptPrivate": "已私下保存 « {{name}} »",
+      "documentKeptShared": "已将 « {{name}} » 放入共享资料库"
     }
   }
 }

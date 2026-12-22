@@ -334,6 +334,13 @@
       "tooHeavy": "Les pièces jointes dépassent {{limit}} Mo au total : envoie-les en plusieurs e-mails, ou choisis des fichiers plus petits.",
       "sent": "E-mail envoyé à {{to}}."
     },
+    "keepFile": {
+      "notFound": "Aucun fichier « {{name}} » envoyé par une personne dans cette conversation. Reprends le nom exact du fichier.",
+      "noPrivate": "Cette personne n’a pas d’agent personnel : pas de bibliothèque privée pour ce fichier. Laisse-le dans la conversation, ou demande-lui s’il peut aller dans la bibliothèque commune.",
+      "private": "« {{name}} » est gardé dans sa bibliothèque privée ({{path}}) : il va être lu et classé.",
+      "shared": "« {{name}} » est gardé dans la bibliothèque commune du workspace ({{path}}) : il va être lu et classé."
+    },
+    "fileReadText": "{{head}}, texte lu :\n```\n{{text}}\n```",
     "health": {
       "head": "État de felis vérifié à {{at}} (problèmes d’abord) :",
       "item": "- [{{group}}] {{name}} ({{kind}}) : {{status}} {{since}} ; {{facts}} ; {{why}} ; erreurs récentes : {{recent}}",
@@ -557,6 +564,9 @@
     "mailSubject": "Objet de l'e-mail.",
     "mailBody": "Texte de l'e-mail, prêt à partir.",
     "mailAttachments": "Chemins de documents de la bibliothèque à joindre (documents/…).",
+    "keepFile": "Garde un fichier envoyé dans cette conversation (photo, PDF, document) dans une bibliothèque, où il est lu et classé. Garde seulement ce qui vaut la peine d’être retrouvé plus tard (papiers, factures, contrats, courriers, attestations…), pas une photo envoyée pour poser une question. Par défaut il reste privé à la personne qui l’a envoyé. Ne le mets en commun que si elle l’a dit ; si c’est utile à d’autres (un document qui concerne plusieurs personnes du workspace), demande-lui d’abord s’il peut être en commun.",
+    "keepFileName": "Le nom exact du fichier, comme il apparaît dans la conversation.",
+    "keepFileShared": "true pour la bibliothèque commune du workspace, seulement si la personne l’a demandé ou accepté ; false (par défaut) pour sa bibliothèque privée.",
     "proposeGateway": "Propose à l’humain de te parler depuis une messagerie (Telegram, Discord ou Slack) : une carte sous ton message le guide pas à pas. C’est toi qui répondras sur cette messagerie. Il tape lui-même le jeton du bot sur la carte : ne le demande jamais dans la conversation.",
     "gateway": {
       "network": "La messagerie : telegram, discord ou slack",
