@@ -9,6 +9,7 @@ import { addCardToDocument } from "../library/document-people.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
+import { bestCandidate, partyCandidates } from "./party-candidates.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
 
 export const matchPayloadSchema = z.object({
@@ -63,24 +64,35 @@ function applyMatchYes(
 
 function applyMatchNo(
   actor: CardActor,
+  refusedId: string | null,
   payload: MatchPayload,
   document: StoredDocument,
   now: Date,
 ): string {
-  const created = createPartyCard(actor.db, actor, payload.party, {
-    name: payload.party.name.trim(),
-    owner: document.addedBy,
-    originDocPath: payload.path,
-    readerMemberId: document.classifiedBy ?? actor.memberId,
-    at: now,
-  });
+  // Not that card, but maybe another one, matched as when a file is read: a
+  // second "no" about the same name must not create a second card.
+  const others = partyCandidates(
+    actor.db,
+    actor.workspaceId,
+    document.addedBy,
+  ).filter((one) => one.row.id !== refusedId);
+  const best = bestCandidate(payload.party.name.trim(), payload.party, others);
+  const cardId =
+    (best && best.score >= 90 ? best.candidate.row.id : undefined) ??
+    createPartyCard(actor.db, actor, payload.party, {
+      name: payload.party.name.trim(),
+      owner: document.addedBy,
+      originDocPath: payload.path,
+      readerMemberId: document.classifiedBy ?? actor.memberId,
+      at: now,
+    }).id;
   // What the document said about them stays, as for any new card.
-  addPartyFacts(actor.db, created.id, payload.party.data, {
+  addPartyFacts(actor.db, cardId, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,
   });
-  return created.id;
+  return cardId;
 }
 
 /**
@@ -100,7 +112,8 @@ export function applyMatchAnswer(
   if (row.kind !== "match" || payload === null || document === null) {
     return null;
   }
-  if (answer === "no") return applyMatchNo(actor, payload, document, now);
+  if (answer === "no")
+    return applyMatchNo(actor, row.cardId, payload, document, now);
   if (!cardRow) return null;
   applyMatchYes(actor, cardRow, payload, document, now);
   return cardRow.id;

@@ -211,3 +211,87 @@ test("the same SIREN links a company even when the name differs", async () => {
     confirmed: false,
   });
 });
+
+test("a shared e-mail with different first names asks instead of linking", async () => {
+  scene = await readerScene();
+  const { server, cardsBase, setReply, upload } = scene;
+  const alice = await createCard("person", "Alice Martin");
+  await send(server.browser, `${cardsBase}/${alice.id}/facts`, "POST", {
+    key: "email",
+    value: "contact@example.fr",
+    source: "Registre",
+    confidence: 95,
+  });
+  setReply(
+    invoice([
+      party("Bob Martin", "person", [
+        { key: "email", value: "contact@example.fr", where: "p. 1" },
+      ]),
+    ]),
+  );
+  await upload(server.browser, "contrat-mail.txt", "Contrat.");
+  await idle();
+  const open = await openQuestions();
+  expect(open).toHaveLength(1);
+  expect(open[0]?.cardId).toBe(alice.id);
+});
+
+test("equally likely companies open a question instead of a third card", async () => {
+  scene = await readerScene();
+  const { server, cardsBase, setReply, upload } = scene;
+  const one = await createCard("company", "Dupont Chauffage");
+  const two = await createCard("company", "Chauffage Dupont");
+  setReply(invoice([party("DUPONT CHAUFFAGE SARL", "company")]));
+  await upload(server.browser, "facture-egalite.txt", "Facture.");
+  await idle();
+  expect(
+    (await allCards(server, cardsBase)).filter((one) => one.kind === "company"),
+  ).toHaveLength(2);
+  const open = await openQuestions();
+  expect(open).toHaveLength(1);
+  expect([one.id, two.id]).toContain(open[0]?.cardId);
+});
+
+test("no on two questions for the same name creates one provisional card", async () => {
+  scene = await readerScene();
+  const { server, base, cardsBase, setReply, upload } = scene;
+  await createCard("person", "Teo Babou");
+  setReply(invoice([party("Theo BADOU", "person")]));
+  const first = documentDetailSchema.parse(
+    await (await upload(server.browser, "contrat-a.txt", "Contrat A.")).json(),
+  );
+  await idle();
+  setReply(
+    invoice([
+      party("Theo BADOU", "person", [
+        { key: "adresse", value: "3 rue des Lilas", where: "p. 1" },
+      ]),
+    ]),
+  );
+  const second = documentDetailSchema.parse(
+    await (await upload(server.browser, "contrat-b.txt", "Contrat B.")).json(),
+  );
+  await idle();
+  const open = await openQuestions();
+  expect(open).toHaveLength(2);
+  for (const question of open) {
+    const answered = await send(
+      server.browser,
+      `${cardsBase}/questions/${question.id}/answer`,
+      "POST",
+      { answer: "no" },
+    );
+    expect(answered.status).toBe(200);
+  }
+  const created = (await allCards(server, cardsBase)).filter(
+    (one) => one.name === "Theo BADOU",
+  );
+  expect(created).toHaveLength(1);
+  const cardId = created[0]?.id;
+  expect((await docDetail(server, base, first.path)).people).toEqual([
+    { cardId, name: "Theo BADOU", kind: "person" },
+  ]);
+  expect((await docDetail(server, base, second.path)).people).toEqual([
+    { cardId, name: "Theo BADOU", kind: "person" },
+  ]);
+});
