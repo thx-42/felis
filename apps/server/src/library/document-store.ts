@@ -5,9 +5,8 @@ import {
   type DocumentNote,
   type DocumentSummary,
   documentDetailSchema,
-  documentSummarySchema,
 } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { documentText } from "../db/schema.ts";
 import { enqueueReading } from "../documents/reading-queue.ts";
@@ -21,6 +20,11 @@ import {
   readDocumentFile as readRawDocumentFile,
 } from "./document-files.ts";
 import { forgetDocument, indexDocument } from "./document-index.ts";
+import {
+  listIndexedDocumentRows,
+  peopleByPath,
+  summaryFromIndexedRow,
+} from "./document-meta-queries.ts";
 import {
   type StoredDocument,
   serializeDocumentNotes,
@@ -36,6 +40,7 @@ import {
   type DocumentDeps,
   insertPendingDocument,
 } from "./document-reading-store.ts";
+import { refreshDocumentIndex } from "./document-refresh.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
@@ -224,57 +229,32 @@ export async function noteDocument(
   });
 }
 
-type ListRow = { path: string; status: string };
 export async function listDocuments(
   deps: DocumentDeps,
   target: LibraryTarget,
   options: { viewer?: CardViewer } = {},
 ): Promise<DocumentSummary[]> {
+  await refreshDocumentIndex(deps, target);
   const scope = libraryKey(target);
-  const workspaceId = workspaceOfLibrary(deps.db, target);
-  const viewer = options.viewer ?? "all";
-  const agentNames = new Map<string, string | null>();
-  const nameOf = async (memberId: string | null) => {
-    if (memberId === null) return null;
-    if (!agentNames.has(memberId)) {
-      agentNames.set(memberId, await classifiedByName(deps.db, memberId));
-    }
-    return agentNames.get(memberId) ?? null;
-  };
-  const rows: ListRow[] = deps.db
-    .select({ path: documentText.path, status: documentText.status })
-    .from(documentText)
-    .where(eq(documentText.libraryKey, scope))
-    .orderBy(asc(documentText.path))
-    .all();
-  const summaries: DocumentSummary[] = [];
-  for (const row of rows) {
-    let stored: StoredDocument;
-    try {
-      stored = await storedOf(deps, target, row.path);
-    } catch (error) {
-      if (error instanceof AppError && error.code === "DOCUMENT_NOT_FOUND") {
-        // Its note was removed outside felis: its text must not be found.
-        forgetDocument(deps.db, target, row.path);
-        continue;
-      }
-      throw error;
-    }
-    summaries.push(
-      documentSummarySchema.parse({
-        path: stored.path,
-        name: stored.name,
-        mediaType: stored.mediaType,
-        type: stored.type,
-        date: stored.date,
-        status: row.status,
-        noteCount: stored.notes.length,
-        people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
-        classifiedBy: await nameOf(stored.classifiedBy),
-      }),
-    );
+  const people = peopleByPath(
+    deps.db,
+    scope,
+    workspaceOfLibrary(deps.db, target),
+    options.viewer ?? "all",
+  );
+  const rows = listIndexedDocumentRows(deps.db, scope);
+  const agentNames = new Map<string | null, string | null>([[null, null]]);
+  for (const { classified_by: id } of rows) {
+    if (agentNames.has(id)) continue;
+    agentNames.set(id, await classifiedByName(deps.db, id));
   }
-  return summaries;
+  return rows.map((row) =>
+    summaryFromIndexedRow(
+      row,
+      people.get(row.path) ?? [],
+      agentNames.get(row.classified_by) ?? null,
+    ),
+  );
 }
 
 export async function readDocumentFile(

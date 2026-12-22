@@ -586,7 +586,16 @@
         "batch": "En lotes de 5",
         "manual": "Manual",
         "run": "Clasificar ahora ({{count}})"
-      }
+      },
+      "allCategories": "Todos ({{count}})",
+      "showMore": "Mostrar más ({{remaining}} restantes)",
+      "uncategorized": "Sin clasificar",
+      "moreCategories_one": "{{count}} más",
+      "moreCategories_other": "{{count}} más",
+      "fewerCategories": "Mostrar menos",
+      "otherTypes": "Otros tipos",
+      "otherPeople": "Otras fichas",
+      "moreCategories_many": "{{count}} más"
     },
     "skills": {
       "listLabel": "Lista de habilidades",

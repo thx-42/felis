@@ -586,7 +586,16 @@
         "batch": "In batches of 5",
         "manual": "Manual",
         "run": "Classify now ({{count}})"
-      }
+      },
+      "allCategories": "All ({{count}})",
+      "showMore": "Show more ({{remaining}} remaining)",
+      "uncategorized": "Uncategorized",
+      "moreCategories_one": "{{count}} more",
+      "moreCategories_other": "{{count}} more",
+      "fewerCategories": "Show fewer",
+      "otherTypes": "Other types",
+      "otherPeople": "Other cards",
+      "moreCategories_many": "{{count}} more"
     },
     "skills": {
       "listLabel": "Skills list",

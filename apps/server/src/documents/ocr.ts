@@ -43,6 +43,9 @@ async function getWorker(): Promise<Worker> {
         langPath,
         gzip: true,
         cacheMethod: "none",
+        // Without it, one damaged image throws outside of any promise and stops
+        // the whole server; recognize() still rejects, which marks that file only.
+        errorHandler: () => undefined,
       });
     })().catch(async (error: unknown) => {
       workerPromise = null;

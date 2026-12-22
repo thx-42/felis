@@ -51,6 +51,12 @@ export const documentDataSchema = z.object({
 });
 export type DocumentData = z.infer<typeof documentDataSchema>;
 
+/** One category per kind of file, whatever the case the reading wrote it in; "" when unknown. */
+export function documentCategory(type: string | null): string {
+  const name = (type ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  return name.slice(0, 1).toUpperCase() + name.slice(1);
+}
+
 export const documentNoteSchema = z.object({
   body: z.string(),
   /** Who wrote it: a member's name, agent or human. */

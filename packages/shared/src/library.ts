@@ -80,18 +80,24 @@ export const librarySearchHitSchema = z.object({
   snippet: z.string(),
 });
 
-export const libraryNodeKinds = ["note", "document", "person"] as const;
+export const libraryNodeKinds = [
+  "note",
+  "document",
+  "person",
+  "group",
+] as const;
 export const libraryNodeKindSchema = z.enum(libraryNodeKinds);
 export type LibraryNodeKind = z.infer<typeof libraryNodeKindSchema>;
 
 export const libraryGraphSchema = z.object({
   nodes: z.array(
     z.object({
-      /** The title for a note or a document; `person:<cardId>` for a card. */
+      /** The title for a note or a document; `person:<cardId>` for a card; `group:<type>` for a category group. */
       id: z.string().min(1).max(200),
       path: notePathSchema.nullable(),
-      title: z.string().min(1).max(200),
+      title: z.string().max(200),
       kind: libraryNodeKindSchema,
+      count: z.number().int().positive().optional(),
     }),
   ),
   edges: z.array(

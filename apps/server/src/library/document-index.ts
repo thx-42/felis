@@ -48,13 +48,28 @@ export function ensureDocumentTables(db: Database): void {
       date TEXT,
       status TEXT,
       note_count INTEGER,
+      classified_by TEXT,
+      indexed_at INTEGER,
+      fts_rowid INTEGER,
       PRIMARY KEY(library_key, path)
     );
+    CREATE INDEX IF NOT EXISTS document_meta_kind
+      ON document_meta(library_key, kind);
+    CREATE TABLE IF NOT EXISTS document_person (
+      library_key TEXT NOT NULL,
+      path TEXT NOT NULL,
+      card_id TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      PRIMARY KEY(library_key, path, card_id)
+    );
+    CREATE INDEX IF NOT EXISTS document_person_card
+      ON document_person(library_key, card_id);
     CREATE TRIGGER IF NOT EXISTS document_workspace_cleanup
     AFTER DELETE ON workspace
     BEGIN
       DELETE FROM document_fts WHERE library_key = OLD.id;
       DELETE FROM document_meta WHERE library_key = OLD.id;
+      DELETE FROM document_person WHERE library_key = OLD.id;
       DELETE FROM document_text WHERE library_key = OLD.id;
     END;
     CREATE TRIGGER IF NOT EXISTS document_agent_cleanup
@@ -62,10 +77,49 @@ export function ensureDocumentTables(db: Database): void {
     BEGIN
       DELETE FROM document_fts WHERE library_key = 'agent:' || OLD.id;
       DELETE FROM document_meta WHERE library_key = 'agent:' || OLD.id;
+      DELETE FROM document_person WHERE library_key = 'agent:' || OLD.id;
       DELETE FROM document_text WHERE library_key = 'agent:' || OLD.id;
     END;
   `);
+  const cols = sqliteOf(db)
+    .prepare("PRAGMA table_info(document_meta)")
+    .all() as Array<{ name: string }>;
+  // Rows of an older index keep a null time: they are read again once, which
+  // also fills the links to people it did not hold.
+  for (const [name, type] of [
+    ["classified_by", "TEXT"],
+    ["indexed_at", "INTEGER"],
+    ["fts_rowid", "INTEGER"],
+  ]) {
+    if (cols.some((col) => col.name === name)) continue;
+    sqliteOf(db).exec(`ALTER TABLE document_meta ADD COLUMN ${name} ${type}`);
+  }
   prepared.add(db);
+}
+
+/**
+ * Takes a file out of the search. Its path is not indexed there: looking for it
+ * reads the whole table, so the row is found by its number, except for a row
+ * written before that number was kept.
+ */
+function removeFromSearch(
+  sqlite: BetterSqlite3.Database,
+  scope: string,
+  path: string,
+): void {
+  const row = sqlite
+    .prepare(
+      "SELECT fts_rowid FROM document_meta WHERE library_key = ? AND path = ?",
+    )
+    .get(scope, path) as { fts_rowid: number | null } | undefined;
+  if (row === undefined) return;
+  if (row.fts_rowid === null) {
+    sqlite
+      .prepare("DELETE FROM document_fts WHERE library_key = ? AND path = ?")
+      .run(scope, path);
+    return;
+  }
+  sqlite.prepare("DELETE FROM document_fts WHERE rowid = ?").run(row.fts_rowid);
 }
 
 /** A file gone from the library is gone from its search and follow-ups too. */
@@ -77,7 +131,8 @@ export function forgetDocument(
   ensureDocumentTables(db);
   const scope = libraryKey(target);
   const sqlite = sqliteOf(db);
-  for (const table of ["document_fts", "document_meta", "document_text"]) {
+  removeFromSearch(sqlite, scope, path);
+  for (const table of ["document_meta", "document_person", "document_text"]) {
     sqlite
       .prepare(`DELETE FROM ${table} WHERE library_key = ? AND path = ?`)
       .run(scope, path);
@@ -114,10 +169,8 @@ export function indexDocument(
   const notesText = doc.notes.map((note) => note.body).join("\n\n");
   const text = row?.text ?? "";
   sqlite.transaction(() => {
-    sqlite
-      .prepare("DELETE FROM document_fts WHERE library_key = ? AND path = ?")
-      .run(scope, doc.path);
-    sqlite
+    removeFromSearch(sqlite, scope, doc.path);
+    const { lastInsertRowid } = sqlite
       .prepare(
         `INSERT INTO document_fts
            (library_key, path, name, data, notes, text)
@@ -127,15 +180,18 @@ export function indexDocument(
     sqlite
       .prepare(
         `INSERT INTO document_meta
-           (library_key, path, name, media_type, kind, date, status, note_count)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           (library_key, path, name, media_type, kind, date, status, note_count, classified_by, indexed_at, fts_rowid)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(library_key, path) DO UPDATE SET
            name = excluded.name,
            media_type = excluded.media_type,
            kind = excluded.kind,
            date = excluded.date,
            status = excluded.status,
-           note_count = excluded.note_count`,
+           note_count = excluded.note_count,
+           classified_by = excluded.classified_by,
+           indexed_at = excluded.indexed_at,
+           fts_rowid = excluded.fts_rowid`,
       )
       .run(
         scope,
@@ -146,7 +202,21 @@ export function indexDocument(
         doc.date,
         row?.status ?? "pending",
         doc.notes.length,
+        doc.classifiedBy,
+        Date.now(),
+        lastInsertRowid,
       );
+    sqlite
+      .prepare("DELETE FROM document_person WHERE library_key = ? AND path = ?")
+      .run(scope, doc.path);
+    const insertPerson = sqlite.prepare(
+      `INSERT OR IGNORE INTO document_person
+         (library_key, path, card_id, position)
+       VALUES (?, ?, ?, ?)`,
+    );
+    for (const [index, cardId] of doc.people.entries()) {
+      insertPerson.run(scope, doc.path, cardId, index);
+    }
   })();
 }
 

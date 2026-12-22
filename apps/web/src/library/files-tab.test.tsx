@@ -236,3 +236,28 @@ test("clearing a search that found nothing keeps the search field", async () => 
   await waitFor(() => root.textContent?.includes("facture.txt") ?? false);
   expect(field()).toBe(search);
 });
+
+test("many kinds of files are folded, and one filters the list", async () => {
+  const types = ["Facture", "facture", ..."ABCDEFGHI"];
+  const documents = types.map((type, index) => ({
+    ...summary,
+    path: `documents/${index}.txt`,
+    name: `${index}.txt`,
+    type,
+  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => json({ documents })),
+  );
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  const button = (text: string) =>
+    [...root.querySelectorAll("button")].find((one) =>
+      one.textContent?.startsWith(text),
+    );
+  await waitFor(() => button("Facture (2)") !== undefined);
+  expect(button("I (1)")).toBeUndefined();
+  await act(async () => button("4 autres")?.click());
+  expect(button("I (1)")).toBeDefined();
+  await act(async () => button("Facture (2)")?.click());
+  expect(root.querySelectorAll("li")).toHaveLength(2);
+});

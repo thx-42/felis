@@ -169,3 +169,21 @@ test("reports a corrupt PDF as unreadable", async () => {
     key: "library:errors.documentUnreadable",
   });
 });
+
+test("a damaged image fails alone: the server and the next image go on", async () => {
+  const png = await readFile(join(fixtures, "receipt.png"));
+  await expect(
+    extractText({
+      bytes: png.subarray(0, 60),
+      mediaType: "image/png",
+      name: "damaged.png",
+    }),
+  ).rejects.toMatchObject({ code: "DOCUMENT_UNREADABLE" });
+  const next = await extractText({
+    bytes: png,
+    mediaType: "image/png",
+    name: "receipt.png",
+  });
+  expect(next?.method).toBe("ocr");
+  expect(next?.text).not.toBe("");
+});

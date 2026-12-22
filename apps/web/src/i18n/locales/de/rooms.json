@@ -586,7 +586,16 @@
         "batch": "In Gruppen von 5",
         "manual": "Manuell",
         "run": "Jetzt einordnen ({{count}})"
-      }
+      },
+      "allCategories": "Alle ({{count}})",
+      "showMore": "Mehr anzeigen ({{remaining}} übrig)",
+      "uncategorized": "Nicht klassifiziert",
+      "moreCategories_one": "{{count}} weitere",
+      "moreCategories_other": "{{count}} weitere",
+      "fewerCategories": "Weniger anzeigen",
+      "otherTypes": "Andere Typen",
+      "otherPeople": "Andere Karten",
+      "moreCategories_many": "{{count}} weitere"
     },
     "skills": {
       "listLabel": "Skill-Liste",
