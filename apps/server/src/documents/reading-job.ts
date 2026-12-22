@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { DocumentProblem } from "@felis/shared";
+import pLimit from "p-limit";
 import type { Logger } from "pino";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -22,6 +23,9 @@ import { batchIsFull, holdsForLater } from "./ingestion.ts";
 import type { ReadingJob } from "./reading-line.ts";
 import { readParts } from "./reading-parts.ts";
 import type { ReadingAgent } from "./reading-types.ts";
+
+/** Text extraction and OCR are the machine's own work: a few files at a time. */
+const extractions = pLimit(3);
 
 export type ReadingLogger = Pick<Logger, "warn" | "error">;
 
@@ -121,7 +125,7 @@ async function extractOrFail(
 ): Promise<Extracted | null> {
   let extracted: Extracted | null;
   try {
-    extracted = await extractText(file);
+    extracted = await extractions(() => extractText(file));
   } catch (error) {
     logger.warn({ err: error, path: job.path }, "document extraction failed");
     await markDocumentFailed(job.deps, job.target, job.path, "damaged");

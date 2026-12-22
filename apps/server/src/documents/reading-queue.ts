@@ -42,7 +42,8 @@ export function configureReading(
         };
 }
 
-const MAX_CONCURRENCY = 4;
+/** Mostly waiting on the model; extraction has its own, lower, limit. */
+const MAX_CONCURRENCY = 10;
 const queue = readingLine;
 /** Files still waiting in the queue: one being read may be asked for again. */
 const queued = new Set<string>();

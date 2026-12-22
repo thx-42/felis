@@ -14,7 +14,7 @@ afterEach(async () => {
   }
 });
 
-test("reads up to 4 documents in parallel and waits for all in idle()", async () => {
+test("reads up to 10 documents in parallel and waits for all in idle()", async () => {
   const server = await createSignedInApp();
   cleanup = server.cleanup;
   const { ws, agentId } = await workspaceWithMoka(server);
@@ -31,7 +31,7 @@ test("reads up to 4 documents in parallel and waits for all in idle()", async ()
     readPaths.push(path);
     await new Promise<void>((resolve) => {
       gates.push(resolve);
-      if (gates.length === 4 || readPaths.length > 4) {
+      if (gates.length === 10 || readPaths.length > 10) {
         for (const release of gates.splice(0)) release();
       }
     });
@@ -52,14 +52,14 @@ test("reads up to 4 documents in parallel and waits for all in idle()", async ()
     };
   });
 
-  for (let i = 1; i <= 6; i += 1) {
+  for (let i = 1; i <= 12; i += 1) {
     const bytes = new TextEncoder().encode(`Hello document content ${i}`);
     await upload(server.browser, base, `doc-${i}.txt`, "text/plain", bytes);
   }
   await idle();
 
-  expect(maxInFlight).toBe(4);
-  expect(readPaths).toHaveLength(6);
+  expect(maxInFlight).toBe(10);
+  expect(readPaths).toHaveLength(12);
 });
 
 test("never reads the same file concurrently when re-enqueued mid-read", async () => {

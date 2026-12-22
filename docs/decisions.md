@@ -5374,3 +5374,10 @@ Quota atteint (402), trop de demandes (429), panne (5xx) ou réseau coupé ne fo
 fichiers : toutes les lectures attendent ensemble (30 s, doublées jusqu'à 15 minutes, ou le délai
 `retry-after` demandé) puis reprennent. Au bout d'environ six heures, le fichier est abandonné
 comme avant. Une clé refusée (401, 403) échoue tout de suite : il faut la corriger.
+
+## D-364 — Lire dix fichiers à la fois, avec deux moteurs OCR (2026-12-22)
+
+La file de lecture passe de 4 à 10 places : avec une clé d'API, elles attendent surtout le modèle.
+L'extraction et l'OCR, qui occupent la machine, sont limités à 3 fichiers à la fois, et l'OCR tourne
+sur deux moteurs quand la machine a au moins 4 cœurs. Les abonnements Claude et ChatGPT lancent un
+processus par lecture : 3 à la fois. `p-limit` (MIT) sert de limiteur.

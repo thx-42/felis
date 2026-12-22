@@ -2,6 +2,7 @@ import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { Locale, RunUsage } from "@felis/shared";
 import { APICallError, generateText, NoObjectGeneratedError, Output } from "ai";
 import { and, eq } from "drizzle-orm";
+import pLimit from "p-limit";
 import { z } from "zod";
 import { homeOf, readSeatFile } from "../agents/seat.ts";
 import { provider, workspace } from "../db/schema.ts";
@@ -214,6 +215,8 @@ async function withCodex(asker: Asker): Promise<unknown> {
   }
 }
 
+const subscriptionReadings = pLimit(3);
+
 /**
  * Asks the model of an agent, without any tool, for a JSON answer; the caller
  * checks it against its schema. Used by the quarantine (D-081) and the guard
@@ -225,11 +228,8 @@ export async function askWithoutTools(
 ): Promise<unknown> {
   const asker = await askerOf(deps, ask);
   const preset = asker.source.preset;
-  const answer =
-    preset === "claude"
-      ? withClaude
-      : preset === "chatgpt"
-        ? withCodex
-        : withApiKey;
-  return answer(asker);
+  if (preset !== "claude" && preset !== "chatgpt") return withApiKey(asker);
+  const turn = preset === "claude" ? withClaude : withCodex;
+  // A subscription answers through a process of its own: readings queue for it.
+  return ask.quick ? subscriptionReadings(() => turn(asker)) : turn(asker);
 }

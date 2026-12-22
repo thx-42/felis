@@ -60,6 +60,7 @@
     "node-ical": "0.27.7",
     "nodemailer": "^10.6.8",
     "officeparser": "8.9.1",
+    "p-limit": "^7.3.3",
     "parse5": "^8.1.1",
     "pino": "^10.4.0",
     "postcss": "8.5.34",

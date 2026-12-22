@@ -1,8 +1,8 @@
 import { access, mkdtemp, rm, symlink } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
-import { createWorker, type Worker } from "tesseract.js";
+import { createScheduler, createWorker, type Scheduler } from "tesseract.js";
 
 type LanguagePack = {
   code: string;
@@ -13,9 +13,12 @@ type LanguagePack = {
 const require = createRequire(import.meta.url);
 const LANGUAGE_PACKAGES = ["@tesseract.js-data/fra", "@tesseract.js-data/eng"];
 
-let workerPromise: Promise<Worker> | null = null;
+/** A second engine where the machine can take it: each holds about 200 MB. */
+const WORKERS = Math.min(2, Math.max(1, availableParallelism() - 2));
+
+let schedulerPromise: Promise<Scheduler> | null = null;
 let languageDir: string | null = null;
-let recognizeTail: Promise<void> = Promise.resolve();
+const running = new Set<Promise<unknown>>();
 
 async function prepareLanguages(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "felis-ocr-"));
@@ -35,59 +38,64 @@ async function prepareLanguages(): Promise<string> {
   }
 }
 
-async function getWorker(): Promise<Worker> {
-  if (workerPromise === null) {
-    workerPromise = (async () => {
-      const langPath = await prepareLanguages();
-      return createWorker("fra+eng", 1, {
-        langPath,
-        gzip: true,
-        cacheMethod: "none",
-        // Without it, one damaged image throws outside of any promise and stops
-        // the whole server; recognize() still rejects, which marks that file only.
-        errorHandler: () => undefined,
-      });
-    })().catch(async (error: unknown) => {
-      workerPromise = null;
-      const dir = languageDir;
-      languageDir = null;
-      if (dir !== null) {
-        await rm(dir, { recursive: true, force: true });
-      }
-      throw error;
+async function startScheduler(): Promise<Scheduler> {
+  const langPath = await prepareLanguages();
+  const scheduler = createScheduler();
+  const workers = Array.from({ length: WORKERS }, async () => {
+    const worker = await createWorker("fra+eng", 1, {
+      langPath,
+      gzip: true,
+      cacheMethod: "none",
+      // Without it, one damaged image throws outside of any promise and stops
+      // the whole server; recognize() still rejects, which marks that file only.
+      errorHandler: () => undefined,
     });
+    scheduler.addWorker(worker);
+  });
+  try {
+    await Promise.all(workers);
+  } catch (error) {
+    await Promise.allSettled(workers);
+    await scheduler.terminate();
+    throw error;
   }
-  return workerPromise;
+  return scheduler;
+}
+
+function getScheduler(): Promise<Scheduler> {
+  schedulerPromise ??= startScheduler().catch(async (error: unknown) => {
+    schedulerPromise = null;
+    await removeLanguages();
+    throw error;
+  });
+  return schedulerPromise;
+}
+
+async function removeLanguages(): Promise<void> {
+  const dir = languageDir;
+  languageDir = null;
+  if (dir !== null) await rm(dir, { recursive: true, force: true });
 }
 
 /** Reads text from a PNG, JPEG or WebP file, on this machine only. */
-export async function recognize(bytes: Uint8Array): Promise<string> {
-  const run = recognizeTail.then(async () => {
-    const worker = await getWorker();
-    const result = await worker.recognize(Buffer.from(bytes));
+export function recognize(bytes: Uint8Array): Promise<string> {
+  const run = getScheduler().then(async (scheduler) => {
+    const result = await scheduler.addJob("recognize", Buffer.from(bytes));
     return result.data.text.trim();
   });
-  recognizeTail = run.then(
-    () => undefined,
-    () => undefined,
-  );
+  const settled = run.catch(() => undefined);
+  running.add(settled);
+  void settled.then(() => running.delete(settled));
   return run;
 }
 
 export async function closeOcr(): Promise<void> {
-  const pending = workerPromise;
-  workerPromise = null;
+  const pending = schedulerPromise;
+  schedulerPromise = null;
   try {
-    await recognizeTail;
-    if (pending !== null) {
-      const worker = await pending;
-      await worker.terminate();
-    }
+    await Promise.all(running);
+    if (pending !== null) await (await pending).terminate();
   } finally {
-    const dir = languageDir;
-    languageDir = null;
-    if (dir !== null) {
-      await rm(dir, { recursive: true, force: true });
-    }
+    await removeLanguages();
   }
 }
