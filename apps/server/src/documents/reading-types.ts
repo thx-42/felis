@@ -57,7 +57,6 @@ export const documentReadingSchema = z.object({
   // A month of bank operations runs well past fifty lines.
   data: atMost(readDataSchema, 200),
   events: atMost(dossierEventSchema, 100).default([]),
-  relations: atMost(relationSchema, 20).default([]),
   parties: atMost(
     documentPartySchema.extend({
       name: cut(200).min(1),
@@ -65,6 +64,8 @@ export const documentReadingSchema = z.object({
     }),
     10,
   ),
+  // After the parties: a tie names them by position, and the model writes in this order.
+  relations: atMost(relationSchema, 20).default([]),
   followUp: followUpSchema.nullable(),
 });
 export type DocumentReading = z.infer<typeof documentReadingSchema>;

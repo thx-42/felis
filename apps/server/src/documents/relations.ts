@@ -13,7 +13,7 @@ import { rejected } from "../people/fact-review.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
 import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
-import { oriented } from "./relations-kin.ts";
+import { isKinTie, oriented } from "./relations-kin.ts";
 import { aboutAnother, claimsIdentity, knownTies } from "./relations-known.ts";
 import { betweenParties } from "./relations-party.ts";
 
@@ -95,7 +95,10 @@ function retireProposals(actor: CardActor, path: string) {
 
 const maxRelationsPerParty = 2;
 
-/** A party tied to many cards at once comes from a list (co-owners, attendees), not from real links. */
+/**
+ * A party tied to many cards at once comes from a list (co-owners, attendees),
+ * not from real links. A mother of three is one: family ties do not count.
+ */
 export function strongest(relations: readonly Relation[]): Relation[] {
   const seen = new Map<string | number, number>();
   return [...relations]
@@ -106,6 +109,7 @@ export function strongest(relations: readonly Relation[]): Relation[] {
         a.cardId.localeCompare(b.cardId),
     )
     .filter((item) => {
+      if (isKinTie(item.relation)) return true;
       const key = item.partyId ?? fold(item.party);
       const count = seen.get(key) ?? 0;
       seen.set(key, count + 1);
@@ -154,7 +158,7 @@ export function noteRelations(
       continue;
     const doubtful = item.confidence < Math.min(80, threshold);
     if (ties.covers(row.id, others, item, doubtful)) continue;
-    if (item.confidence >= threshold) ties.settle(row.id, others, item.party);
+    if (item.confidence >= threshold) ties.settle(row.id, others, item);
     const proposal = doubtful
       ? {
           questionId: askFact(

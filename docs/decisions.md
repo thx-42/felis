@@ -5501,3 +5501,10 @@ que Julien est le client), les deux bouts sont échangés. Un « conjoint » att
 revient à la seule autre personne que l’indice nomme, sinon il est écarté. « Léa, Tom, Inès Roy » donne
 trois fiches, sans les données du groupe. Le contexte n’envoie plus les fiches que rien ne rattache au
 fichier (ni valeur commune, ni mot du nom) : sur 593 lectures rejouées, aucune ne portait de lien.
+
+## D-380 — Les parties s’écrivent avant leurs liens (2026-12-22)
+
+Le schéma demandait les liens avant la liste des parties : le modèle numérotait des parties qu’il
+n’avait pas encore écrites, et se trompait (« la banque, conjointe de Julien »). L’ordre est inversé,
+sans un token de plus. Un lien de famille n’est plus caché par « cliente sur la même facture », et ne
+compte plus dans la limite de deux liens par partie : une mère de trois enfants les garde tous.

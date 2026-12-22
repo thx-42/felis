@@ -16,6 +16,10 @@ const peer =
 type Fields = Parameters<typeof profileOf>[0];
 export type Side = { company: boolean; facts: Fields };
 
+/** A family tie, from its word alone or from a « relation · name » key. */
+export const isKinTie = (relation: string) =>
+  [child, parent, peer].some((one) => one.test(fold(relation)));
+
 /** Spouses, brothers, sisters: the same word from both sides. */
 export const isPeerTie = (relation: string) => peer.test(fold(relation));
 

@@ -10,6 +10,7 @@ import {
 import type { CardActor } from "../people/card-log.ts";
 import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
+import { isKinTie } from "./relations-kin.ts";
 
 const separator = " · ";
 const maxKey = 100;
@@ -40,7 +41,12 @@ export function aboutAnother(
   );
 }
 
-type Tie = { factId?: string; confirmed: boolean; confidence: number };
+type Tie = {
+  key: string;
+  factId?: string;
+  confirmed: boolean;
+  confidence: number;
+};
 
 function namesOf({ db }: CardActor, id: string): string[] {
   const row = db.select().from(card).where(eq(card.id, id)).get();
@@ -100,6 +106,9 @@ function tiesOf(actor: CardActor, cardId: string, others: readonly string[]) {
 export function knownTies(actor: CardActor) {
   // One document may say two things of a pair: only earlier ones count.
   const fresh = new Set<string>();
+  // « client on the same invoice » neither says nor settles that two people are married.
+  const speaksFor = (said: string, of: string) =>
+    isKinTie(said) || !isKinTie(of);
   const pair = (from: string, to: Iterable<string>) =>
     [...to].map((id) => `${from}>${id}`);
   const both = (
@@ -118,20 +127,28 @@ export function knownTies(actor: CardActor) {
     covers(
       cardId: string,
       others: ReadonlySet<string>,
-      item: { party: string; confidence: number },
+      item: { party: string; relation: string; confidence: number },
       doubtful: boolean,
     ): boolean {
       if (pair(cardId, others).some((one) => fresh.has(one))) return false;
       const { mine, theirs } = both(cardId, others, item.party);
       if (!doubtful)
-        return mine.facts.some((one) => one.confidence >= item.confidence);
+        return mine.facts.some(
+          (one) =>
+            one.confidence >= item.confidence &&
+            speaksFor(one.key, item.relation),
+        );
       return [mine, ...theirs].some(
         (one) => one.facts.length || one.questions.length || one.refused,
       );
     },
     /** A sure tie answers the open questions and replaces the unreviewed guesses. */
-    settle(cardId: string, others: ReadonlySet<string>, party: string) {
-      const { mine, theirs } = both(cardId, others, party);
+    settle(
+      cardId: string,
+      others: ReadonlySet<string>,
+      item: { party: string; relation: string },
+    ) {
+      const { mine, theirs } = both(cardId, others, item.party);
       for (const { questions } of [mine, ...theirs])
         for (const { id } of questions)
           actor.db
@@ -140,8 +157,8 @@ export function knownTies(actor: CardActor) {
               and(eq(personQuestion.id, id), isNull(personQuestion.answer)),
             )
             .run();
-      for (const { factId, confirmed } of mine.facts)
-        if (factId && !confirmed)
+      for (const { factId, confirmed, key } of mine.facts)
+        if (factId && !confirmed && speaksFor(item.relation, key))
           actor.db.delete(cardFact).where(eq(cardFact.id, factId)).run();
     },
     propose(cardId: string, others: ReadonlySet<string>) {
