@@ -13,19 +13,17 @@ import {
   type ReadingFollowUp,
   recordFollowUpForReading,
 } from "../follow-ups/store.ts";
-import { ensureDocumentTables, indexDocument } from "./document-index.ts";
 import {
-  companionContent,
-  parseDocumentNotes,
-  storedDocumentOf,
-} from "./document-note.ts";
+  ensureDocumentTables,
+  indexDocument,
+  writeDocumentHeader,
+} from "./document-index.ts";
+import { storedDocumentOf } from "./document-note.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
   libraryKey,
-  libraryRoot,
   readNoteContent,
-  writeNoteContent,
 } from "./note-file.ts";
 
 export type DocumentDeps = { db: Database; dataDir: string };
@@ -48,14 +46,16 @@ export type AppliedReading = {
 };
 
 /**
- * Records the text and writes the method in the companion note; the file
- * stays pending until the agent read it too, so a restart resumes that step.
+ * Records the text and writes the method in the companion note. The file stays
+ * pending until the agent read it too, so a restart resumes that step, or is
+ * held as waiting in the same write, so a restart does not classify it.
  */
 export function completeDocumentExtraction(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
   extracted: ExtractedDocument,
+  status: "pending" | "waiting",
 ): Promise<void> {
   const scope = libraryKey(target);
   return changingLibrary(deps.dataDir, target, async () => {
@@ -67,6 +67,7 @@ export function completeDocumentExtraction(
         method: extracted.method,
         pages: extracted.pages,
         readAt: new Date(),
+        status,
       })
       .where(
         and(eq(documentText.libraryKey, scope), eq(documentText.path, path)),
@@ -74,17 +75,7 @@ export function completeDocumentExtraction(
       .run();
     const content = await readNoteContent(deps.dataDir, target, path);
     const header = { ...content.header, read: extracted.method };
-    const notes = parseDocumentNotes(content.body);
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
   });
 }
 
@@ -108,15 +99,16 @@ export function storedExtraction(
   return { text: row.text, method: row.method, pages: row.pages };
 }
 
-/** The file is fully read: its text, and what the agent noted of it. */
-export function markDocumentRead(
+/** The file is done: read, or left unclassified until someone asks again. */
+export function markDocumentDone(
   deps: DocumentDeps,
   target: LibraryTarget,
   path: string,
+  status: "read" | "unclassified",
 ): void {
   deps.db
     .update(documentText)
-    .set({ status: "read" })
+    .set({ status })
     .where(
       and(
         eq(documentText.libraryKey, libraryKey(target)),
@@ -188,24 +180,34 @@ export function applyDocumentReading(
       people: linked.people,
       classified_by: reading.readerMemberId,
     };
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, stored.notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
     const addedBy = stored.addedBy;
     if (reading.followUp !== null && addedBy !== null) {
       recordFollowUpForReading(deps, target, path, {
         followUp: reading.followUp,
         addedBy,
         readerMemberId: reading.readerMemberId,
-        masker: reading.masker,
       });
     }
   });
+}
+
+/** Inserts the initial pending row for a newly created document. */
+export function insertPendingDocument(
+  db: Database,
+  scope: string,
+  path: string,
+): void {
+  db.insert(documentText)
+    .values({
+      libraryKey: scope,
+      path,
+      status: "pending",
+      text: null,
+      method: null,
+      pages: 0,
+      addedAt: new Date(),
+      readAt: null,
+    })
+    .run();
 }

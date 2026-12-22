@@ -5,6 +5,8 @@ import { afterEach, expect, test } from "vitest";
 import { createMcpRunHarness, type McpRunHarness } from "../api/testing-mcp.ts";
 import { newId } from "../db/id.ts";
 import { activityEntry, sensor } from "../db/schema.ts";
+import { idle } from "../documents/reading-queue.ts";
+import { addDocument } from "../library/document-store.ts";
 import { smtpServer, stopSmtp } from "./testing-smtp.ts";
 
 let harness: McpRunHarness;
@@ -24,14 +26,7 @@ const call = {
   },
 };
 
-test("a mail waits for a yes, then leaves through SMTP and is logged", async () => {
-  harness = await createMcpRunHarness();
-  const { port, received } = await smtpServer();
-  const { threadId, workspaceId } = await harness.setUp(
-    [call, { text: "Envoyé." }],
-    [],
-    {},
-  );
+function addMailbox(workspaceId: string, port: number) {
   harness
     .db()
     .insert(sensor)
@@ -53,6 +48,17 @@ test("a mail waits for a yes, then leaves through SMTP and is logged", async () 
       createdAt: new Date(),
     })
     .run();
+}
+
+test("a mail waits for a yes, then leaves through SMTP and is logged", async () => {
+  harness = await createMcpRunHarness();
+  const { port, received } = await smtpServer();
+  const { threadId, workspaceId } = await harness.setUp(
+    [call, { text: "Envoyé." }],
+    [],
+    {},
+  );
+  addMailbox(workspaceId, port);
   await harness.say(threadId, "Réponds à la CAF.");
   const waiting = (await harness.state(threadId)).toolCalls.find(
     (one) => one.status === "pending",
@@ -69,4 +75,42 @@ test("a mail waits for a yes, then leaves through SMTP and is logged", async () 
     .filter((row) => row.kind === "mail");
   expect(logged).toHaveLength(1);
   expect(JSON.stringify(logged)).not.toContain('"pw"');
+});
+
+test("files too heavy together are refused with the real limit", async () => {
+  harness = await createMcpRunHarness();
+  const { port } = await smtpServer();
+  const attachments = ["documents/a.bin", "documents/b.bin"];
+  const { tool } = call;
+  const { threadId, workspaceId } = await harness.setUp(
+    [
+      { tool: { ...tool, input: { ...tool.input, attachments } } },
+      { text: "Trop lourd." },
+    ],
+    [],
+    {},
+  );
+  addMailbox(workspaceId, port);
+  for (const name of ["a.bin", "b.bin"]) {
+    await addDocument(
+      { db: harness.db(), dataDir: harness.dataDir() },
+      workspaceId,
+      {
+        name,
+        mediaType: "application/octet-stream",
+        bytes: new Uint8Array(8 * 1024 * 1024),
+        source: "upload",
+        addedBy: null,
+      },
+    );
+  }
+  await idle();
+  await harness.say(threadId, "Envoie les deux.");
+  const waiting = (await harness.state(threadId)).toolCalls.find(
+    (one) => one.status === "pending",
+  );
+  await harness.decide(waiting?.id, "allow");
+  const [done] = (await harness.state(threadId)).toolCalls;
+  expect(done?.status).toBe("error");
+  expect(JSON.stringify(harness.prompts())).toContain("15 Mo au total");
 });

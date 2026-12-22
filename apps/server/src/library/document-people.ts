@@ -5,7 +5,7 @@ import type {
   PersonCardDocument,
   SetDocumentPeople,
 } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -13,12 +13,8 @@ import { agent, card, documentText } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import { assertDocumentPath } from "./document-files.ts";
-import { indexDocument } from "./document-index.ts";
-import {
-  companionContent,
-  type StoredDocument,
-  storedDocumentOf,
-} from "./document-note.ts";
+import { writeDocumentHeader } from "./document-index.ts";
+import { type StoredDocument, storedDocumentOf } from "./document-note.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   isNotFound,
@@ -26,7 +22,6 @@ import {
   libraryKey,
   libraryRoot,
   readNoteContent,
-  writeNoteContent,
 } from "./note-file.ts";
 
 export type DocumentDeps = { db: Database; dataDir: string };
@@ -54,16 +49,17 @@ export function documentPeopleOf(
   ids: readonly string[],
   viewer: CardViewer,
 ): DocumentPerson[] {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return [];
+  const rows = db
+    .select()
+    .from(card)
+    .where(and(eq(card.workspaceId, workspaceId), inArray(card.id, unique)))
+    .all();
+  const byId = new Map(rows.map((row) => [row.id, row]));
   const people: DocumentPerson[] = [];
-  const seen = new Set<string>();
-  for (const id of ids) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const row = db
-      .select()
-      .from(card)
-      .where(and(eq(card.id, id), eq(card.workspaceId, workspaceId)))
-      .get();
+  for (const id of unique) {
+    const row = byId.get(id);
     if (row && maySeeCard(viewer, row)) {
       people.push({ cardId: row.id, name: row.name, kind: row.kind });
     }
@@ -87,8 +83,11 @@ async function documentPathsOf(
   const directory = join(root, "documents");
   let names: string[] = [];
   try {
-    names = (await readdir(directory))
-      .filter((name) => name.endsWith(".md"))
+    const entries = await readdir(directory);
+    const entrySet = new Set(entries);
+    // Only treat `<name>.md` as a companion note when the raw file `<name>` exists.
+    names = entries
+      .filter((name) => name.endsWith(".md") && entrySet.has(name.slice(0, -3)))
       .map((name) => `documents/${name.slice(0, -3)}`);
   } catch (error) {
     if (!isNotFound(error)) throw error;
@@ -177,16 +176,7 @@ export async function setDocumentPeople(
       ...content.header,
       people: [...new Set([...kept, ...people])],
     };
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      path,
-      companionContent(header, stored.notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(path, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, path, { ...content, header });
     recordChange(deps.db, context.masker, {
       workspaceId,
       kind: "library",
@@ -199,6 +189,28 @@ export async function setDocumentPeople(
       forMemberId: context.memberId,
       allowedBy: null,
     });
+  });
+}
+
+/** One more card linked to a document, if the document is still there. */
+export async function addCardToDocument(
+  deps: DocumentDeps,
+  target: LibraryTarget,
+  path: string,
+  cardId: string,
+): Promise<void> {
+  await changingLibrary(deps.dataDir, target, async () => {
+    let content: Awaited<ReturnType<typeof readNoteContent>>;
+    try {
+      content = await readNoteContent(deps.dataDir, target, path);
+    } catch (error) {
+      if (error instanceof AppError && error.code === "NOTE_NOT_FOUND") return;
+      throw error;
+    }
+    const stored = storedDocumentOf(path, content);
+    if (stored.people.includes(cardId)) return;
+    const header = { ...content.header, people: [...stored.people, cardId] };
+    await writeDocumentHeader(deps, target, path, { ...content, header });
   });
 }
 
@@ -226,16 +238,7 @@ async function rewriteLibraryDocuments(
       const next = [...new Set(transform(stored.people))];
       if (sameIds(next, stored.people)) continue;
       const header = { ...content.header, people: next };
-      await writeNoteContent(
-        libraryRoot(deps.dataDir, target),
-        path,
-        companionContent(header, stored.notes),
-      );
-      indexDocument(
-        deps.db,
-        target,
-        storedDocumentOf(path, { ...content, header }),
-      );
+      await writeDocumentHeader(deps, target, path, { ...content, header });
     }
   });
 }

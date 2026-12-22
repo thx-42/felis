@@ -15,6 +15,8 @@ describe("AppShell", () => {
     );
 
     expect(html).toContain('aria-label="Membres"');
+    // The grid row never grows past the frame, so only inner columns scroll.
+    expect(html).toContain("md:grid-rows-[minmax(0,1fr)]");
     expect(html.indexOf("RAIL")).toBeLessThan(html.indexOf("SIDEBAR"));
     expect(html.indexOf("SIDEBAR")).toBeLessThan(html.indexOf("MAIN"));
     expect(html.indexOf("MAIN")).toBeLessThan(html.indexOf("MEMBERS"));

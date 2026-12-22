@@ -55,6 +55,7 @@ import { identityRoutes } from "./identity.ts";
 import { instanceResetRoutes } from "./instance-reset.ts";
 import { libraryRoutes } from "./library.ts";
 import { libraryDocumentRoutes } from "./library-documents.ts";
+import { libraryIngestionRoutes } from "./library-ingestion.ts";
 import { limitRoutes } from "./limits.ts";
 import { machinePairingRoutes } from "./machine-pairing-routes.ts";
 import { type MachineInstallDeps, machineRoutes } from "./machines.ts";
@@ -224,7 +225,8 @@ function libraryRoutesOf(deps: ApiDeps & { logger?: Logger | undefined }) {
   });
   return new Hono<SessionEnv>()
     .route("/", libraryRoutes(deps.db, deps.dataDir))
-    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir, deps.vault));
+    .route("/", libraryDocumentRoutes(deps.db, deps.dataDir, deps.vault))
+    .route("/", libraryIngestionRoutes(deps.db, deps.dataDir));
 }
 
 /** Everything under /api that needs a signed-in user. */

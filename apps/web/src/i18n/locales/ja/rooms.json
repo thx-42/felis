@@ -577,7 +577,16 @@
       "peoplePick": "この書類に結びつくカード",
       "peopleSave": "保存",
       "peopleDialogEmpty": "このワークスペースにカードはありません。",
-      "classifiedBy": "✦ {{name}} が分類"
+      "classifiedBy": "✦ {{name}} が分類",
+      "waiting": "分類待ち",
+      "unclassified": "未分類",
+      "ingestion": {
+        "label": "分類",
+        "auto": "自動",
+        "batch": "5件ずつ",
+        "manual": "手動",
+        "run": "今すぐ分類（{{count}}）"
+      }
     },
     "skills": {
       "listLabel": "スキル一覧",

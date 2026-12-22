@@ -11,6 +11,7 @@ import { seatCurrentAgents } from "./computers/agent-seats.ts";
 import { startComputers } from "./computers/start.ts";
 import { openDatabase } from "./db/database.ts";
 import { nightlyDevtools } from "./devtools/nightly.ts";
+import { closeOcr } from "./documents/ocr.ts";
 import { parseEnv } from "./env.ts";
 import { AppError } from "./errors.ts";
 import { createGatewayHooks, startGateway } from "./gateway/start.ts";
@@ -271,6 +272,7 @@ try {
       () => tunnels?.stop(),
       () => codex.stopAll(),
       () => mcp.close(),
+      () => closeOcr(),
       () => started.stop(),
     ],
     close,

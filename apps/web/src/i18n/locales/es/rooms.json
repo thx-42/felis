@@ -577,7 +577,16 @@
       "peoplePick": "Fichas vinculadas a este documento",
       "peopleSave": "Guardar",
       "peopleDialogEmpty": "No hay fichas en este espacio de trabajo.",
-      "classifiedBy": "✦ Clasificado por {{name}}"
+      "classifiedBy": "✦ Clasificado por {{name}}",
+      "waiting": "Por clasificar",
+      "unclassified": "Sin clasificar",
+      "ingestion": {
+        "label": "Clasificación",
+        "auto": "Automática",
+        "batch": "En lotes de 5",
+        "manual": "Manual",
+        "run": "Clasificar ahora ({{count}})"
+      }
     },
     "skills": {
       "listLabel": "Lista de habilidades",

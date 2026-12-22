@@ -98,7 +98,8 @@
     "cardMergeSame": "Eine Karte lässt sich nicht mit sich selbst zusammenführen. Wähle eine andere Karte.",
     "cardMergeMembers": "Zwei Karten von Mitgliedern lassen sich nicht zusammenführen: Behalte eine Karte pro Mitglied.",
     "cardMergeReaders": "Diese zwei Karten lesen nicht dieselben Personen: Die Zusammenführung würde jemandem Informationen zeigen, die er nicht sehen konnte. Führe Karten mit demselben Besitzer zusammen.",
-    "cardQuestionAnswered": "Diese Frage wurde bereits beantwortet: Die erste Antwort gilt für alle."
+    "cardQuestionAnswered": "Diese Frage wurde bereits beantwortet: Die erste Antwort gilt für alle.",
+    "ingestionAdminOnly": "Nur Workspace-Admins ändern, wie Dateien eingeordnet werden."
   },
   "board": {
     "defaultName": "Allgemein",

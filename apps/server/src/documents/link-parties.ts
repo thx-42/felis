@@ -1,100 +1,23 @@
 import type { DocumentParty } from "@felis/shared";
-import { asc, eq } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import { card, cardAlias, cardFact } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import type { CardActor } from "../people/card-log.ts";
-import { readerOf } from "../people/card-merge.ts";
 import { askMatch } from "../people/card-questions.ts";
-import type { CardRow } from "../people/card-rows.ts";
 import {
-  type MatchReason,
-  matchScore,
-  normalizedPartyName,
-} from "../people/name-match.ts";
+  bestCandidate,
+  type PartyCandidate,
+  partyCandidates,
+} from "../people/party-candidates.ts";
 import {
   addCardAlias,
   addPartyFacts,
   type CardMatch,
   createPartyCard,
 } from "../people/party-card.ts";
-
-export { normalizedPartyName };
-
-type PartyCandidate = {
-  row: CardRow;
-  names: string[];
-  facts: { key: string; value: string }[];
-};
-
-function partyCandidates(
-  db: Database,
-  workspaceId: string,
-  owner: string | null,
-): PartyCandidate[] {
-  const rows = db
-    .select()
-    .from(card)
-    .where(eq(card.workspaceId, workspaceId))
-    .orderBy(asc(card.createdAt), asc(card.id))
-    .all()
-    .filter((row) => {
-      const reader = readerOf(row);
-      return reader === null || reader === owner;
-    });
-  return rows.map((row) => {
-    const aliases = db
-      .select({ name: cardAlias.name })
-      .from(cardAlias)
-      .where(eq(cardAlias.cardId, row.id))
-      .all();
-    const facts = db
-      .select({ key: cardFact.key, value: cardFact.value })
-      .from(cardFact)
-      .where(eq(cardFact.cardId, row.id))
-      .all();
-    return { row, names: [row.name, ...aliases.map((one) => one.name)], facts };
-  });
-}
-
-function bestCandidate(
-  name: string,
-  party: DocumentParty,
-  candidates: readonly PartyCandidate[],
-):
-  | {
-      candidate: PartyCandidate;
-      score: number;
-      reasons: MatchReason[];
-    }
-  | undefined {
-  let best:
-    | { candidate: PartyCandidate; score: number; reasons: MatchReason[] }
-    | undefined;
-  let runnerUp = 0;
-  // A company is never a person's card, nor the other way round.
-  const company = party.kind === "company";
-  for (const candidate of candidates) {
-    if ((candidate.row.kind === "company") !== company) continue;
-    const result = matchScore(
-      { name, data: party.data },
-      { names: candidate.names, facts: candidate.facts },
-    );
-    if (best === undefined || result.score > best.score) {
-      runnerUp = best?.score ?? 0;
-      best = { candidate, ...result };
-    } else runnerUp = Math.max(runnerUp, result.score);
-  }
-  // Two cards as likely: none is linked alone, someone is asked (D-302).
-  if (best && best.score >= 90 && runnerUp >= 90) {
-    return { ...best, score: 89 };
-  }
-  return best;
-}
 
 function linkKnownCard(
   db: Database,
@@ -151,7 +74,9 @@ function linkParty(
     }
     return;
   }
-  if (best && best.score >= 50 && party.kind === "person") {
+  // Company names share many words (« Mairie de… »): only a tie or a spelling
+  // almost equal is worth a question; two people's names, much sooner.
+  if (best && best.score >= (party.kind === "company" ? 89 : 50)) {
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,

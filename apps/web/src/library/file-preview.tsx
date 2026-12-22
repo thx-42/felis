@@ -1,7 +1,7 @@
 import type { DocumentDetail } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { documentFileUrl } from "./document-queries.ts";
-import { FileStatusNotice } from "./file-status.tsx";
+import { FileStatusNotice, isReadable } from "./file-status.tsx";
 import { Highlight } from "./highlight.tsx";
 import type { LibraryScope } from "./queries.ts";
 
@@ -31,7 +31,7 @@ export function FilePreview({
   query: string;
 }) {
   const { t } = useTranslation("rooms");
-  if (doc.status !== "read") {
+  if (!isReadable(doc.status)) {
     return (
       <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 bg-panel p-7">
         <FileStatusNotice status={doc.status} />

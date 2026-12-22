@@ -14,7 +14,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Link } from "@tanstack/react-router";
-import { type CSSProperties, type MouseEvent, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type FocusEvent,
+  type MouseEvent,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import { UnreadBadge } from "../dms/unread-badge.tsx";
 import { cn } from "../lib/cn.ts";
 import { NeedsBadge } from "../panel/needs-badge.tsx";
@@ -56,6 +64,38 @@ type TileProps = {
   tourAnchor: boolean;
 };
 
+type TileTip = { left: number; top: number };
+
+/** The tile's name, followed at the level of the tile, outside the scrolling rail. */
+function useTileTip() {
+  const [tip, setTip] = useState<TileTip>();
+  const show = (tile: Element) => {
+    const box = tile.getBoundingClientRect();
+    setTip({ left: box.right + 12, top: box.top + box.height / 2 });
+  };
+  const hide = () => setTip(undefined);
+  useEffect(() => {
+    if (tip === undefined) return;
+    const clear = () => setTip(undefined);
+    window.addEventListener("scroll", clear, true);
+    return () => window.removeEventListener("scroll", clear, true);
+  }, [tip]);
+  return { tip, show, hide };
+}
+
+function WorkspaceTip({ name, tip }: { name: string; tip: TileTip }) {
+  return createPortal(
+    <span
+      aria-hidden="true"
+      style={{ left: tip.left, top: tip.top }}
+      className="pop pointer-events-none fixed z-30 -translate-y-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-semibold text-ink"
+    >
+      {name}
+    </span>,
+    document.body,
+  );
+}
+
 /** A workspace's tile: its colour dissolving from the top, ringed when one is there. */
 function WorkspaceTile({
   workspace,
@@ -67,6 +107,11 @@ function WorkspaceTile({
 }: TileProps) {
   const color = workspace.color ?? "var(--accent)";
   const sortable = useSortable({ id: workspace.id });
+  const { tip, show, hide } = useTileTip();
+  const onFocus = (event: FocusEvent<HTMLAnchorElement>) => {
+    if (event.currentTarget.matches(":focus-visible"))
+      show(event.currentTarget);
+  };
   return (
     <span
       ref={sortable.setNodeRef}
@@ -85,7 +130,13 @@ function WorkspaceTile({
         to="/w/$workspaceId"
         params={{ workspaceId: workspace.id }}
         draggable={false}
-        onPointerEnter={() => void opener?.prepare(workspace.id)}
+        onPointerEnter={(event) => {
+          show(event.currentTarget);
+          void opener?.prepare(workspace.id);
+        }}
+        onPointerLeave={hide}
+        onFocus={onFocus}
+        onBlur={hide}
         onClick={(event) => {
           if (event.defaultPrevented || opener === undefined || !plain(event)) {
             return;
@@ -123,15 +174,9 @@ function WorkspaceTile({
           <NeedsBadge count={needs} />
         </span>
       </Link>
-      <span
-        aria-hidden="true"
-        className={cn(
-          "pop pointer-events-none invisible absolute left-full top-1/2 z-30 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-semibold text-ink group-has-[:focus-visible]:visible",
-          !sortable.isDragging && "group-hover:visible",
-        )}
-      >
-        {workspace.name}
-      </span>
+      {tip === undefined || sortable.isDragging ? null : (
+        <WorkspaceTip name={workspace.name} tip={tip} />
+      )}
     </span>
   );
 }

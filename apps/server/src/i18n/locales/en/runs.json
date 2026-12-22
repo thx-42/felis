@@ -331,6 +331,7 @@
       "summary": "Send “{{subject}}” to {{to}} (attachments: {{files}})",
       "noAccount": "No mail account can send: add a Gmail account, or a sending server (SMTP) to an IMAP account, in ⚙ › Sensors.",
       "noFile": "This document cannot be attached: check its path with search_library.",
+      "tooHeavy": "The attachments exceed {{limit}} MB in total: send them in several e-mails, or choose smaller files.",
       "sent": "E-mail sent to {{to}}."
     }
   },

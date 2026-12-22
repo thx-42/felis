@@ -4614,6 +4614,12 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   les données lues sur la nouvelle fiche. Reste à faire : prévenir aussi par message pour un
   document important (identité, impôts, banque, santé) ; aujourd'hui la question n'apparaît que
   dans Aujourd'hui.
+- **Affiné le 2026-12-22** : les formes juridiques ne sont ignorées que pour une entreprise ; deux
+  SIREN valides différents ne sont jamais la même entreprise. Un e-mail partagé ne relie seul que
+  si les noms concordent déjà (à une initiale ou une variante d'écriture près) : un couple peut
+  partager une adresse. Une entreprise pose la question seulement en cas d'égalité ou de noms
+  presque identiques, pas pour quelques mots communs. « Non » ne relie jamais la fiche refusée ni
+  une fiche que la personne ne peut pas lire.
 
 ## D-303 — Suites d'un document : envoyer des e-mails (2026-12-21, tranche 32, PR 8)
 
@@ -4632,7 +4638,23 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
   SMTP local.
 
-## D-304 : le site public montre le vrai front, sur des données fictives
+## D-304 — Ingestion des fichiers : bornée, et au choix (2026-12-21)
+
+- **Ce que fait une lecture seule** : extraire le texte, classer, mettre à jour les liens, proposer une
+  suite. Elle n'écrit plus jamais dans l'agenda (remplace l'ajout automatique de D-303) : un
+  événement réveille un agent avec son titre, qui viendrait alors d'un fichier sans qu'un humain
+  l'ait vu (contraire à D-081).
+- **Modes**, par workspace (table `document_ingestion`) : automatique (défaut), par lot de 5,
+  manuel. L'extraction du texte reste immédiate (locale, gratuite) : le fichier est cherchable ;
+  seul l'appel au modèle attend (`waiting`).
+- **Lot** : compté par bibliothèque. Les fichiers sont classés l'un après l'autre, pas dans un même
+  appel : un document ne peut pas peser sur le classement d'un autre.
+- **Échec** : `unclassified`, repris au bouton seulement, jamais compté dans un lot (pas de boucle
+  d'appels). Avant, il passait « lu » en silence.
+- **Droits** : les admins changent le mode ; un membre lance le classement de la bibliothèque
+  partagée et de son agent personnel.
+
+## D-305 : le site public montre le vrai front, sur des données fictives
 
 - **Showcase** : `apps/web/showcase.html` lance le vrai routeur et les vraies pages, sans serveur.
   `fetch` et `EventSource` sont remplacés par une fausse API (`src/showcase/`), avec des
