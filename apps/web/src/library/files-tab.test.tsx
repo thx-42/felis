@@ -217,3 +217,22 @@ test("a pending document says it is being read", async () => {
   await waitFor(() => root.textContent?.includes("Lecture en cours…") ?? false);
   expect(root.textContent).toContain("Lecture en cours…");
 });
+
+test("clearing a search that found nothing keeps the search field", async () => {
+  const fetchMock = vi.fn(async (path: string) => {
+    const url = new URL(path, "http://felis.test");
+    if (url.pathname.endsWith("/documents/one")) return json(detail);
+    return json({ documents: url.searchParams.has("q") ? [] : [summary] });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  const field = () => root.querySelector<HTMLInputElement>('[type="search"]');
+  const search = field();
+  if (search === null) throw new Error("missing search field");
+  await typeInto(search, "zzz");
+  await waitFor(() => !root.textContent?.includes("facture.txt"));
+  await typeInto(search, "");
+  expect(field()).toBe(search);
+  await waitFor(() => root.textContent?.includes("facture.txt") ?? false);
+  expect(field()).toBe(search);
+});

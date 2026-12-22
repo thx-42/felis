@@ -16,7 +16,7 @@ import {
   markDocumentFailed,
   storedExtraction,
 } from "../library/document-reading-store.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { type Extracted, extractText } from "./extract.ts";
 import { batchIsFull, holdsForLater, takeForReading } from "./ingestion.ts";
 import { documentReadingSchema, type ReadingAgent } from "./reading-schema.ts";
@@ -63,6 +63,9 @@ type Job = {
 };
 
 const queue: Job[] = [];
+/** Files still waiting in the queue: one being read may be asked for again. */
+const queued = new Set<string>();
+const jobKey = (job: Job) => `${libraryKey(job.target)}:${job.path}`;
 const waiters: Array<() => void> = [];
 let draining = false;
 
@@ -225,6 +228,7 @@ async function drain(): Promise<void> {
   for (;;) {
     const job = queue.shift();
     if (!job) return;
+    queued.delete(jobKey(job));
     try {
       await processJob(job);
     } catch (error) {
@@ -256,7 +260,10 @@ export function enqueueReading(
   target: LibraryTarget,
   path: string,
 ): void {
-  queue.push({ deps, target, path });
+  const job: Job = { deps, target, path };
+  if (queued.has(jobKey(job))) return;
+  queued.add(jobKey(job));
+  queue.push(job);
   ensureDrain();
 }
 

@@ -193,53 +193,31 @@ type SearchRow = z.infer<typeof searchRowSchema>;
 type DocumentHitPlace = DocumentHit["where"];
 
 const hitColumns = [
-  { where: "name", column: "name", snippet: "name_snippet" },
-  { where: "data", column: "data", snippet: "data_snippet" },
-  { where: "notes", column: "notes", snippet: "notes_snippet" },
-  { where: "text", column: "text", snippet: "text_snippet" },
+  { where: "name", snippet: "name_snippet" },
+  { where: "data", snippet: "data_snippet" },
+  { where: "notes", snippet: "notes_snippet" },
+  { where: "text", snippet: "text_snippet" },
 ] as const satisfies readonly {
   where: DocumentHitPlace;
-  column: string;
   snippet: keyof SearchRow;
 }[];
 
-function columnMatches(
-  sqlite: BetterSqlite3.Database,
-  scope: string,
-  path: string,
-  column: string,
-  expression: string,
-): boolean {
-  const row = sqlite
-    .prepare(
-      `SELECT 1 AS found FROM document_fts
-       WHERE library_key = ? AND path = ? AND document_fts MATCH ?
-       LIMIT 1`,
-    )
-    .get(scope, path, `${column} : (${expression})`);
-  return row !== undefined;
+// Unicode noncharacters: control characters do occur in the text of some PDFs.
+const hitStart = "\uFDD0";
+const hitEnd = "\uFDD1";
+
+function cleanSnippet(snippet: string): string {
+  return snippet.replaceAll(hitStart, "").replaceAll(hitEnd, "").trim();
 }
 
-function hitOf(
-  sqlite: BetterSqlite3.Database,
-  scope: string,
-  row: SearchRow,
-  expression: string,
-  fallback: string,
-): { where: DocumentHitPlace; snippet: string } {
+function hitOf(row: SearchRow): { where: DocumentHitPlace; snippet: string } {
   for (const entry of hitColumns) {
-    const matches =
-      columnMatches(sqlite, scope, row.path, entry.column, expression) ||
-      (fallback !== expression &&
-        columnMatches(sqlite, scope, row.path, entry.column, fallback));
-    if (matches) {
-      return {
-        where: entry.where,
-        snippet: String(row[entry.snippet]).trim(),
-      };
+    const raw = String(row[entry.snippet]);
+    if (raw.includes(hitStart)) {
+      return { where: entry.where, snippet: cleanSnippet(raw) };
     }
   }
-  return { where: "name", snippet: row.name_snippet.trim() };
+  return { where: "name", snippet: cleanSnippet(row.name_snippet) };
 }
 
 function summaryOf(
@@ -261,10 +239,10 @@ function summaryOf(
 }
 
 const searchQuery = `SELECT document_fts.path AS path,
-    snippet(document_fts, 2, '', '', '…', 16) AS name_snippet,
-    snippet(document_fts, 3, '', '', '…', 16) AS data_snippet,
-    snippet(document_fts, 4, '', '', '…', 16) AS notes_snippet,
-    snippet(document_fts, 5, '', '', '…', 16) AS text_snippet,
+    snippet(document_fts, 2, '${hitStart}', '${hitEnd}', '…', 16) AS name_snippet,
+    snippet(document_fts, 3, '${hitStart}', '${hitEnd}', '…', 16) AS data_snippet,
+    snippet(document_fts, 4, '${hitStart}', '${hitEnd}', '…', 16) AS notes_snippet,
+    snippet(document_fts, 5, '${hitStart}', '${hitEnd}', '…', 16) AS text_snippet,
     bm25(document_fts) AS score,
     document_meta.name AS name,
     document_meta.media_type AS media_type,
@@ -290,16 +268,10 @@ const priorities: Record<DocumentHitPlace, number> = {
   text: 3,
 };
 
-function rankedSummaries(
-  sqlite: BetterSqlite3.Database,
-  scope: string,
-  rows: SearchRow[],
-  expression: string,
-  fallback: string,
-): DocumentSummary[] {
+function rankedSummaries(rows: SearchRow[]): DocumentSummary[] {
   return rows
     .map((row) => {
-      const hit = hitOf(sqlite, scope, row, expression, fallback);
+      const hit = hitOf(row);
       return {
         summary: summaryOf(row, hit),
         priority: priorities[hit.where],
@@ -333,12 +305,10 @@ export function searchDocuments(
   const andExpression = matchExpression(terms, "AND");
   const orExpression = matchExpression(terms, "OR");
   const select = sqlite.prepare(searchQuery);
-  let expression = andExpression;
   let raw = select.all(andExpression, scope, limit);
   if (raw.length === 0 && terms.length > 1) {
-    expression = orExpression;
     raw = select.all(orExpression, scope, limit);
   }
   const rows = z.array(searchRowSchema).parse(raw);
-  return rankedSummaries(sqlite, scope, rows, expression, orExpression);
+  return rankedSummaries(rows);
 }

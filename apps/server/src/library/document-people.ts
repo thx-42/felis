@@ -5,7 +5,7 @@ import type {
   PersonCardDocument,
   SetDocumentPeople,
 } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -49,16 +49,17 @@ export function documentPeopleOf(
   ids: readonly string[],
   viewer: CardViewer,
 ): DocumentPerson[] {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return [];
+  const rows = db
+    .select()
+    .from(card)
+    .where(and(eq(card.workspaceId, workspaceId), inArray(card.id, unique)))
+    .all();
+  const byId = new Map(rows.map((row) => [row.id, row]));
   const people: DocumentPerson[] = [];
-  const seen = new Set<string>();
-  for (const id of ids) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    const row = db
-      .select()
-      .from(card)
-      .where(and(eq(card.id, id), eq(card.workspaceId, workspaceId)))
-      .get();
+  for (const id of unique) {
+    const row = byId.get(id);
     if (row && maySeeCard(viewer, row)) {
       people.push({ cardId: row.id, name: row.name, kind: row.kind });
     }
