@@ -1,3 +1,4 @@
+import type { DocumentParty } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { newId } from "../db/id.ts";
@@ -14,18 +15,11 @@ import type { CardActor } from "../people/card-log.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { askFact } from "../people/fact-question.ts";
 import { rejected } from "../people/fact-review.ts";
-import { parseName } from "../people/name-parse.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
+import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
-
-/** « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all. */
-function sameWords(left: string, right: string): boolean {
-  const words = (name: string) =>
-    new Set(parseName(name).people.flatMap((one) => one.words));
-  const a = words(left);
-  const b = words(right);
-  return a.size > 0 && a.size === b.size && [...a].every((w) => b.has(w));
-}
+import { oriented } from "./relations-kin.ts";
+import { aboutAnother, claimsIdentity, knownTies } from "./relations-known.ts";
 
 /** Index of the only party whose normalized name matches, or -1 when absent or ambiguous. */
 export function uniquePartyIndex(
@@ -123,25 +117,27 @@ export function noteRelations(
   actor: CardActor,
   doc: StoredDocument,
   relations: Relation[],
-  parties: readonly { name: string }[],
+  parties: readonly Pick<DocumentParty, "name" | "kind" | "data">[],
   cards: Set<string>[],
 ) {
+  // Another party's evidence, or « the same one »: that is no tie.
+  relations = relations.filter(
+    (item) => !claimsIdentity(item.relation) && !aboutAnother(item, parties),
+  );
   retireProposals(actor, doc.path);
   if (!doc.addedBy) return;
   const viewer = viewerOf(actor.db, actor.workspaceId, doc.addedBy);
   const agent = { ...actor, agent: {} };
   const threshold = libraryThreshold(actor.db, actor.workspaceId);
-  for (const item of strongest(resolvedRelations(relations, parties, cards))) {
-    const row = actor.db
-      .select()
-      .from(card)
-      .where(
-        and(eq(card.workspaceId, actor.workspaceId), eq(card.id, item.cardId)),
-      )
-      .get();
-    if (!row || !maySeeCard(viewer, row)) continue;
+  const ties = knownTies(actor);
+  for (const link of strongest(resolvedRelations(relations, parties, cards))) {
+    const tie = oriented(actor, link, parties, cards);
+    if (!tie) continue;
+    const { item, row, others } = tie;
+    if (!maySeeCard(viewer, row)) continue;
     // Below this, the reading itself doubts: it is not worth a question.
     if (item.confidence < minRelationConfidence) continue;
+    // « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all.
     if (sameWords(item.party, row.name)) continue;
     const key = `${item.relation} · ${item.party}`.slice(0, 100);
     const input = {
@@ -156,17 +152,19 @@ export function noteRelations(
       alreadyKnownOrAsked(actor, row.id, key)
     )
       continue;
-    const proposal =
-      item.confidence < Math.min(80, threshold)
-        ? {
-            questionId: askFact(
-              agent,
-              row,
-              input,
-              humanUploader(actor, doc.addedBy),
-            ).id,
-          }
-        : { factId: writeCardFact(agent, row, input, threshold).row.id };
+    const doubtful = item.confidence < Math.min(80, threshold);
+    if (ties.covers(row.id, others, item, doubtful)) continue;
+    if (item.confidence >= threshold) ties.settle(row.id, others, item.party);
+    const proposal = doubtful
+      ? {
+          questionId: askFact(
+            agent,
+            row,
+            input,
+            humanUploader(actor, doc.addedBy),
+          ).id,
+        }
+      : { factId: writeCardFact(agent, row, input, threshold).row.id };
     actor.db
       .insert(documentRelation)
       .values({
@@ -176,5 +174,6 @@ export function noteRelations(
         ...proposal,
       })
       .run();
+    ties.propose(row.id, others);
   }
 }

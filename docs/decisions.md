@@ -5420,8 +5420,6 @@ les parties sont l'émetteur, le destinataire et les personnes concernées, pas 
 relevé ni les noms d'une liste ; un relevé, un bulletin ou une liste ne crée pas d'évènement ; une
 échéance passée depuis plus d'un an ne propose pas de suivi.
 
-
-
 ## D-369 — Une personne, une fiche ; une paire, une question (2026-12-22)
 
 Une même personne est reconnue malgré un déménagement quand un proche de son foyer est nommé avec
@@ -5474,3 +5472,10 @@ naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
 Sans réflexion, la lecture ne proposait plus de renouveler la carte d’identité (2034) ni l’assurance
 auto (2027). La consigne le demande pour toute fin de validité à venir ; sur les 15 papiers concernés,
 les deux rappels reviennent.
+
+« Miss » et leurs équivalents ne font plus passer une personne pour un adulte. 
+
+## D-375 — Un lien de famille relie des personnes, dans le bon sens (2026-12-22)
+
+Un mot de famille (« conjoint », « enfant »…) dit seul d’une entreprise est écarté ; quand les dates
+de naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
