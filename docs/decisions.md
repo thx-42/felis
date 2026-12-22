@@ -5526,3 +5526,9 @@ délivrance, d’ouverture des droits ou de début de validité déjà lue, sans
 lieu de réunir les fiches. « (fils) » après un nom, dans un papier de succession, est un lien de
 parenté et ne crée plus une seconde personne. Un lien écarté par quelqu’un ne revient pas à la lecture
 suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche que d’autres voient.
+
+## D-384 — ChatGPT reçoit un format sans champ facultatif (2026-12-22)
+
+L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
+depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
+valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
