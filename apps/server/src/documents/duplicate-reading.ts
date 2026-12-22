@@ -1,5 +1,6 @@
 import { and, asc, eq, isNull, ne } from "drizzle-orm";
 import { documentText } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
 import { writeDocumentHeader } from "../library/document-index.ts";
 import { storedDocumentOf } from "../library/document-note.ts";
 import {
@@ -53,6 +54,17 @@ function readCopy(job: ReadingJob, fingerprint: string) {
     .get();
 }
 
+/** The sheet to copy; null when the file was removed by hand and is still indexed. */
+async function sheetOf({ deps, target }: ReadingJob, path: string) {
+  try {
+    return await readNoteContent(deps.dataDir, target, path);
+  } catch (error) {
+    if (error instanceof AppError && error.code === "NOTE_NOT_FOUND")
+      return null;
+    throw error;
+  }
+}
+
 /**
  * A new file identical to one already read takes its reading: no model call,
  * no second follow-up. False when there is none to copy, or it was read once.
@@ -66,7 +78,8 @@ export async function reuseReading(
   if (!original?.text || !original.method) return false;
   const mine = await readNoteContent(deps.dataDir, target, path);
   if (storedDocumentOf(path, mine).type !== null) return false;
-  const source = await readNoteContent(deps.dataDir, target, original.path);
+  const source = await sheetOf(job, original.path);
+  if (!source) return false;
   const { text, method, pages } = original;
   await completeDocumentExtraction(
     deps,
@@ -80,8 +93,11 @@ export async function reuseReading(
     const content = await readNoteContent(deps.dataDir, target, path);
     const header: Record<string, unknown> = { ...content.header };
     for (const field of readFields) header[field] = source.header[field];
-    if (storedDocumentOf(path, content).titleByHuman)
-      header.title = content.header.title;
+    const own = storedDocumentOf(path, content);
+    // Whoever this copy was already linked to when it was added stays.
+    const theirs = storedDocumentOf(original.path, source).people;
+    header.people = [...new Set([...own.people, ...theirs])];
+    if (own.titleByHuman) header.title = content.header.title;
     await writeDocumentHeader(deps, target, path, { ...content, header });
   });
   markDocumentDone(deps, target, path, "read", null);

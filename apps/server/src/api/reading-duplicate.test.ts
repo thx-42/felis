@@ -1,7 +1,11 @@
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import { documentDetailSchema, documentListSchema } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { followUp } from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
+import { addDocument } from "../library/document-store.ts";
+import { libraryRoot, readNoteContent } from "../library/note-file.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
 import { createSignedInApp } from "./testing.ts";
 import { pathQuery, readingModel, upload } from "./testing-documents.ts";
@@ -12,8 +16,8 @@ afterEach(async () => {
   await server.cleanup();
 });
 
-test("an identical copy takes the reading without asking the model again", async () => {
-  const model = readingModel({
+const invoiceModel = () =>
+  readingModel({
     type: "Facture",
     date: "2024-01-02",
     summary: "Une facture d'eau.",
@@ -27,6 +31,9 @@ test("an identical copy takes the reading without asking the model again", async
       replyConfidence: 0,
     },
   });
+
+test("an identical copy takes the reading without asking the model again", async () => {
+  const model = invoiceModel();
   server = await createSignedInApp({ modelFactory: () => model });
   const { ws } = await workspaceWithMoka(server);
   const base = `/api/workspaces/${ws}/library`;
@@ -65,4 +72,32 @@ test("an identical copy takes the reading without asking the model again", async
       parties: [{ name: "Eau du Lac" }],
     });
   expect(server.db.select().from(followUp).all()).toHaveLength(1);
+});
+
+test("a copy keeps the card it came with, and outlives its original", async () => {
+  const model = invoiceModel();
+  server = await createSignedInApp({ modelFactory: () => model });
+  const { ws, humanId } = await workspaceWithMoka(server);
+  const deps = { db: server.db, dataDir: server.dataDir };
+  const add = async (name: string, people: string[]) => {
+    const { path } = await addDocument(deps, ws, {
+      name,
+      mediaType: "text/plain",
+      bytes: new TextEncoder().encode("Facture Eau du Lac 12,00 € Payer"),
+      source: "conversation",
+      addedBy: humanId,
+      people,
+    });
+    await idle();
+    return { path, ...(await readNoteContent(server.dataDir, ws, path)) };
+  };
+  const first = await add("eau.txt", []);
+  const kept = await add("recue.txt", ["sender-card"]);
+  expect(kept.header.people).toContain("sender-card");
+  expect(kept.header.people).toHaveLength(2);
+  // Removed by hand: still indexed when the next copy comes.
+  for (const path of [first.path, `${first.path}.md`])
+    await rm(join(libraryRoot(server.dataDir, ws), path));
+  const last = await add("encore.txt", []);
+  expect(last.header.type).toBe("Facture");
 });
