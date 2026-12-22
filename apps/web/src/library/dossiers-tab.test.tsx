@@ -4,7 +4,9 @@ import { expect, test, vi } from "vitest";
 import { undoDelay } from "../people/undoable.tsx";
 import { DossiersTab } from "./dossiers-tab.tsx";
 import { button, fill, money, stub } from "./dossiers-testing.ts";
-import { show, waitFor } from "./files-testing.tsx";
+import { cleanBetweenTests, show, waitFor } from "./files-testing.tsx";
+
+cleanBetweenTests();
 
 test("shows the filter, timeline excerpt, source labels, balances, metrics and anomalies", async () => {
   stub(false);

@@ -16,15 +16,20 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
 const roots: ReturnType<typeof createRoot>[] = [];
 
-beforeEach(() => localStorage.clear());
-
-afterEach(() => {
-  act(() => {
-    for (const root of roots.splice(0)) root.unmount();
+/**
+ * Called by each test file: a hook set at this module's top would run for the
+ * first file alone when several share a worker.
+ */
+export function cleanBetweenTests() {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => {
+    act(() => {
+      for (const root of roots.splice(0)) root.unmount();
+    });
+    document.body.replaceChildren();
+    vi.unstubAllGlobals();
   });
-  document.body.replaceChildren();
-  vi.unstubAllGlobals();
-});
+}
 
 export const summary: DocumentSummary = {
   path: "documents/facture.txt",

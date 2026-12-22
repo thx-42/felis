@@ -1,7 +1,10 @@
 // @vitest-environment happy-dom
 import type { PersonCardDetail } from "@felis/shared";
 import { expect, test } from "vitest";
-import { show, waitFor } from "../library/files-testing.tsx";
+import { cleanBetweenTests, show, waitFor } from "../library/files-testing.tsx";
+
+cleanBetweenTests();
+
 import { CardSources } from "./card-sources.tsx";
 
 const fact = {
