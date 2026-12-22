@@ -5381,3 +5381,9 @@ La file de lecture passe de 4 à 10 places : avec une clé d'API, elles attenden
 L'extraction et l'OCR, qui occupent la machine, sont limités à 3 fichiers à la fois, et l'OCR tourne
 sur deux moteurs quand la machine a au moins 4 cœurs. Les abonnements Claude et ChatGPT lancent un
 processus par lecture : 3 à la fois. `p-limit` (MIT) sert de limiteur.
+
+## D-365 — Pas de suite à faire pour un vieux papier (2026-12-22)
+
+Quand le document date de plus d'un an et n'annonce aucune échéance à venir, aucune suite n'est
+proposée, même avec une adresse de réponse ou une question. Importer quinze ans de papiers ne doit
+pas remplir « Aujourd'hui ». Sans date lue, rien ne change. Le document reste cherchable.
