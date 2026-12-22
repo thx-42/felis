@@ -2,31 +2,76 @@ import type { DocumentData, DocumentDetail } from "@felis/shared";
 import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { ButtonMenu, type MenuEntry } from "../app-views/menu.tsx";
 import { CatAvatar } from "../avatar/cat-avatar.tsx";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
-import { useAddDocumentNote, useRenameDocument } from "./document-queries.ts";
+import {
+  documentFileUrl,
+  useAddDocumentNote,
+  useRenameDocument,
+  useRetryDocument,
+} from "./document-queries.ts";
+import type { AskDelete } from "./file-actions.tsx";
 import { titleOf } from "./file-filters.ts";
 import { documentDate } from "./file-format.ts";
 import { Highlight } from "./highlight.tsx";
 import type { LibraryScope } from "./queries.ts";
 
-function PencilIcon() {
+function download(href: string, name: string) {
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = name;
+  link.click();
+}
+
+/** What one does with the file: read it again, rename, download, delete. */
+function SheetMenu({
+  scope,
+  doc,
+  onRename,
+  onDelete,
+}: {
+  scope: LibraryScope;
+  doc: DocumentDetail;
+  onRename: () => void;
+  onDelete: AskDelete;
+}) {
+  const { t } = useTranslation("rooms");
+  const retry = useRetryDocument(scope, doc.path);
+  const title = titleOf(doc);
+  const entries: MenuEntry[] = [
+    ...(doc.stage === "done"
+      ? [
+          {
+            label: t("library.files.sheet.readAgain"),
+            title: t("library.files.sheet.readAgainHint"),
+            disabled: retry.isPending,
+            onSelect: () => retry.mutate(),
+          },
+        ]
+      : []),
+    { label: t("library.files.sheet.rename"), onSelect: onRename },
+    {
+      label: t("library.files.trash.download"),
+      onSelect: () => download(documentFileUrl(scope, doc.path), doc.name),
+    },
+    { separator: "delete" },
+    {
+      label: t("library.files.trash.deleteMenu"),
+      danger: true,
+      onSelect: () => onDelete({ path: doc.path, title }),
+    },
+  ];
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
+    <ButtonMenu
+      label={t("library.files.trash.actions", { title })}
+      entries={entries}
+      className="icon-btn flex-none"
     >
-      <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-    </svg>
+      ⋯
+    </ButtonMenu>
   );
 }
 
@@ -34,9 +79,11 @@ function PencilIcon() {
 export function SheetTitle({
   scope,
   doc,
+  onDelete,
 }: {
   scope: LibraryScope;
   doc: DocumentDetail;
+  onDelete: AskDelete;
 }) {
   const { t } = useTranslation("rooms");
   const rename = useRenameDocument(scope, doc.path);
@@ -51,15 +98,12 @@ export function SheetTitle({
     return (
       <div className="flex items-center gap-2">
         <h1 className="h1 min-w-0 flex-1 wrap-anywhere">{titleOf(doc)}</h1>
-        <button
-          type="button"
-          className="icon-btn flex-none"
-          aria-label={t("library.files.sheet.rename")}
-          title={t("library.files.sheet.rename")}
-          onClick={() => setDraft(titleOf(doc))}
-        >
-          <PencilIcon />
-        </button>
+        <SheetMenu
+          scope={scope}
+          doc={doc}
+          onRename={() => setDraft(titleOf(doc))}
+          onDelete={onDelete}
+        />
       </div>
     );
   }

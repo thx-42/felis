@@ -7,6 +7,7 @@ import {
   buttonByText,
   detail,
   json,
+  pickInMenu,
   show,
   summary,
   waitFor,
@@ -164,12 +165,9 @@ test("the sheet shows its title, key figures by theme, each party's part and an 
   expect(root.querySelector(".av-cat svg")).not.toBeNull();
   await tab("Fichier", "MK BAT DEVIS N°2026-68.pdf");
 
-  await act(async () =>
-    root
-      .querySelector<HTMLButtonElement>(
-        'button[aria-label="Renommer la fiche"]',
-      )
-      ?.click(),
+  await pickInMenu(
+    root.querySelector('button[aria-label="Actions sur Devis salle de bains"]'),
+    "Renommer la fiche",
   );
   const input = root.querySelector<HTMLInputElement>(
     'input[aria-label="Renommer la fiche"]',

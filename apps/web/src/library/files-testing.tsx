@@ -110,3 +110,18 @@ export function buttonByText(
   if (button === undefined) throw new Error(`no button ${text}`);
   return button;
 }
+
+/** Opens a ⋯ menu and picks one of its entries, which live outside the page's root. */
+export async function pickInMenu(trigger: Element | null, entry: string) {
+  await act(async () => {
+    trigger?.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+    );
+  });
+  const found = () =>
+    [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(
+      (one) => one.textContent === entry,
+    );
+  await waitFor(() => found() !== undefined);
+  await act(async () => found()?.click());
+}

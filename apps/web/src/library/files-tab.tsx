@@ -1,11 +1,16 @@
 import type { DocumentSummary, FollowUp } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFollowUps } from "../dms/follow-up-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import {
+  DeleteDocumentDialog,
+  type Doomed,
+} from "./delete-document-dialog.tsx";
 import { isReading, useDocuments } from "./document-queries.ts";
+import type { AskDelete } from "./file-actions.tsx";
 import { FileFilterBar } from "./file-filter-bar.tsx";
 import {
   type FileFilters,
@@ -25,6 +30,8 @@ import {
 } from "./files-home-parts.tsx";
 import { IngestionControls } from "./ingestion-controls.tsx";
 import type { LibraryScope } from "./queries.ts";
+import { RemovedNotice } from "./removed-notice.tsx";
+import { TrashView } from "./trash-view.tsx";
 
 /** A big library shows its files by groups: thousands of rows are slow. */
 const pageSize = 50;
@@ -46,12 +53,14 @@ function ShownFiles({
   layout,
   query,
   onOpen,
+  onDelete,
 }: {
   scope: LibraryScope;
   documents: readonly DocumentSummary[];
   layout: FilesLayout;
   query: string;
   onOpen: (path: string) => void;
+  onDelete: AskDelete;
 }) {
   const { t } = useTranslation("rooms");
   const [count, setCount] = useState(pageSize);
@@ -60,9 +69,19 @@ function ShownFiles({
   return (
     <>
       {layout === "list" ? (
-        <FileRows documents={visible} query={query} onOpen={onOpen} />
+        <FileRows
+          documents={visible}
+          query={query}
+          onOpen={onOpen}
+          onDelete={onDelete}
+        />
       ) : (
-        <FileGrid scope={scope} documents={visible} onOpen={onOpen} />
+        <FileGrid
+          scope={scope}
+          documents={visible}
+          onOpen={onOpen}
+          onDelete={onDelete}
+        />
       )}
       {remaining > 0 ? (
         <Button
@@ -83,6 +102,8 @@ function FilesHome({
   filters,
   onFilters,
   onOpen,
+  onDelete,
+  onTrash,
 }: {
   workspaceId: string;
   query: string;
@@ -90,6 +111,8 @@ function FilesHome({
   filters: FileFilters;
   onFilters: (next: FileFilters) => void;
   onOpen: (path: string) => void;
+  onDelete: AskDelete;
+  onTrash: () => void;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const scope: LibraryScope = workspaceId;
@@ -133,6 +156,9 @@ function FilesHome({
               ? t("library.files.results", { count: shown.length })
               : t("library.files.all", { count: shown.length })}
           </span>
+          <Button variant="ghost" size="sm" onClick={onTrash}>
+            {t("library.files.trash.title")}
+          </Button>
           <IngestionControls scope={scope} reading={reading.length > 0} />
           <LayoutSwitch layout={layout} onLayout={setLayout} />
         </div>
@@ -155,6 +181,7 @@ function FilesHome({
           layout={layout}
           query={settled}
           onOpen={onOpen}
+          onDelete={onDelete}
         />
       </div>
     </div>
@@ -179,24 +206,56 @@ export function FilesTab({
       search: { tab: "files", ...(path === undefined ? {} : { file: path }) },
     });
   };
-  if (file !== undefined) {
-    return (
+  const [doomed, setDoomed] = useState<Doomed | null>(null);
+  const [removed, setRemoved] = useState<string | null>(null);
+  const [inTrash, setInTrash] = useState(false);
+  const dismiss = useCallback(() => setRemoved(null), []);
+  const view =
+    file !== undefined ? (
       <FileSheet
         workspaceId={workspaceId}
         path={file}
         query={query}
         onBack={() => go(undefined)}
+        onDelete={setDoomed}
+      />
+    ) : inTrash ? (
+      <TrashView scope={workspaceId} onBack={() => setInTrash(false)} />
+    ) : (
+      <FilesHome
+        workspaceId={workspaceId}
+        query={query}
+        onQuery={setQuery}
+        filters={filters}
+        onFilters={setFilters}
+        onOpen={go}
+        onDelete={setDoomed}
+        onTrash={() => setInTrash(true)}
       />
     );
-  }
   return (
-    <FilesHome
-      workspaceId={workspaceId}
-      query={query}
-      onQuery={setQuery}
-      filters={filters}
-      onFilters={setFilters}
-      onOpen={go}
-    />
+    <>
+      {view}
+      {doomed ? (
+        <DeleteDocumentDialog
+          scope={workspaceId}
+          doc={doomed}
+          onClose={() => setDoomed(null)}
+          onDeleted={(trashId) => {
+            setDoomed(null);
+            setRemoved(trashId);
+            if (file !== undefined) go(undefined);
+          }}
+        />
+      ) : null}
+      {removed ? (
+        <RemovedNotice
+          key={removed}
+          scope={workspaceId}
+          trashId={removed}
+          onDone={dismiss}
+        />
+      ) : null}
+    </>
   );
 }

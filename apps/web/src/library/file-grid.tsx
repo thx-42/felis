@@ -1,6 +1,7 @@
 import type { DocumentSummary } from "@felis/shared";
 import { useTranslation } from "react-i18next";
 import { documentFileUrl } from "./document-queries.ts";
+import { type AskDelete, FileActions } from "./file-actions.tsx";
 import { titleOf } from "./file-filters.ts";
 import { StageChip } from "./file-progress.tsx";
 import { fileLine } from "./file-rows.tsx";
@@ -54,34 +55,44 @@ export function FileGrid({
   scope,
   documents,
   onOpen,
+  onDelete,
 }: {
   scope: LibraryScope;
   documents: readonly DocumentSummary[];
   onOpen: (path: string) => void;
+  onDelete: AskDelete;
 }) {
   const { i18n } = useTranslation("rooms");
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
       {documents.map((doc) => (
-        <button
+        <FileActions
           key={doc.path}
-          type="button"
-          onClick={() => onOpen(doc.path)}
-          className="card flex w-full min-w-0 flex-col overflow-hidden text-left transition-colors hover:bg-hover"
+          doc={doc}
+          onDelete={onDelete}
+          menuClass="pop absolute top-1.5 right-1.5 grid size-8 place-items-center text-ink-2 hover:text-ink"
         >
-          <Vignette scope={scope} doc={doc} />
-          <span className="flex min-w-0 flex-col gap-1 p-2.5">
-            <span className="truncate text-sm font-medium">{titleOf(doc)}</span>
-            <span className="t3 truncate text-xs">
-              {fileLine(doc, i18n.language)}
+          <button
+            type="button"
+            onClick={() => onOpen(doc.path)}
+            className="card flex w-full min-w-0 flex-col overflow-hidden text-left transition-colors hover:bg-hover"
+          >
+            <Vignette scope={scope} doc={doc} />
+            <span className="flex min-w-0 flex-col gap-1 p-2.5">
+              <span className="truncate text-sm font-medium">
+                {titleOf(doc)}
+              </span>
+              <span className="t3 truncate text-xs">
+                {fileLine(doc, i18n.language)}
+              </span>
+              <StageChip
+                stage={doc.stage}
+                position={doc.position}
+                waiting={doc.status === "waiting"}
+              />
             </span>
-            <StageChip
-              stage={doc.stage}
-              position={doc.position}
-              waiting={doc.status === "waiting"}
-            />
-          </span>
-        </button>
+          </button>
+        </FileActions>
       ))}
     </div>
   );

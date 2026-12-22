@@ -9,7 +9,8 @@ import { useMe } from "../onboarding/queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
-import { useDocument, useRetryDocument } from "./document-queries.ts";
+import { useDocument } from "./document-queries.ts";
+import type { AskDelete } from "./file-actions.tsx";
 import { documentDate } from "./file-format.ts";
 import { FilePreview, isReadable } from "./file-preview.tsx";
 import { ReadingSteps } from "./file-progress.tsx";
@@ -88,23 +89,6 @@ function NextStep({
         </span>
       </span>
     </div>
-  );
-}
-
-/** Reads a read file again: what the agent noted is written anew. */
-function ReadAgain({ scope, doc }: { scope: string; doc: DocumentDetail }) {
-  const { t } = useTranslation("rooms");
-  const retry = useRetryDocument(scope, doc.path);
-  return (
-    <Button
-      variant="ghost"
-      size="sm"
-      disabled={retry.isPending}
-      onClick={() => retry.mutate()}
-      title={t("library.files.sheet.readAgainHint")}
-    >
-      {t("library.files.sheet.readAgain")}
-    </Button>
   );
 }
 
@@ -233,10 +217,12 @@ function SheetBody({
   workspaceId,
   doc,
   query,
+  onDelete,
 }: {
   workspaceId: string;
   doc: DocumentDetail;
   query: string;
+  onDelete: AskDelete;
 }) {
   const { i18n } = useTranslation("rooms");
   const [editing, setEditing] = useState(false);
@@ -248,15 +234,10 @@ function SheetBody({
   return (
     <div className="relative mx-auto flex w-full max-w-[880px] flex-col gap-5 px-4 pt-2 pb-12 md:px-8">
       <div className="flex flex-col gap-2">
-        <SheetTitle scope={scope} doc={doc} />
+        <SheetTitle scope={scope} doc={doc} onDelete={onDelete} />
         <div className="t2 flex flex-wrap items-center gap-2 text-sm">
           {doc.type ? <span className="chip">{doc.type}</span> : null}
           {line}
-          {doc.stage === "done" ? (
-            <span className="ml-auto">
-              <ReadAgain scope={scope} doc={doc} />
-            </span>
-          ) : null}
         </div>
       </div>
       {doc.stage !== "done" ? <ReadingSteps scope={scope} doc={doc} /> : null}
@@ -309,11 +290,13 @@ export function FileSheet({
   path,
   query,
   onBack,
+  onDelete,
 }: {
   workspaceId: string;
   path: string;
   query: string;
   onBack: () => void;
+  onDelete: AskDelete;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
   const detail = useDocument(workspaceId, path);
@@ -338,7 +321,12 @@ export function FileSheet({
         </Button>
       </div>
       {detail.data ? (
-        <SheetBody workspaceId={workspaceId} doc={detail.data} query={query} />
+        <SheetBody
+          workspaceId={workspaceId}
+          doc={detail.data}
+          query={query}
+          onDelete={onDelete}
+        />
       ) : (
         <p
           role={detail.isError ? "alert" : undefined}
