@@ -54,7 +54,8 @@ export const documentReadingSchema = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .nullable(),
   summary: cut(1000).min(1),
-  data: atMost(readDataSchema, 50),
+  // A month of bank operations runs well past fifty lines.
+  data: atMost(readDataSchema, 200),
   events: atMost(dossierEventSchema, 100).default([]),
   relations: atMost(relationSchema, 20).default([]),
   parties: atMost(

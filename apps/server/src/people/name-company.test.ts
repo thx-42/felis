@@ -37,3 +37,12 @@ test("a generic word such as « association » is not part of the name", () => {
     normalizedPartyName("Les Amis du Port"),
   );
 });
+
+test("an acronym is the organisation it shortens, in the same place", () => {
+  const bits = (name: string) =>
+    companyClues(name, "Caisse primaire d'assurance maladie du Rhône").clues[0]
+      ?.bits;
+  expect(bits("CPAM du Rhône")).toBeGreaterThanOrEqual(9);
+  expect(bits("CPAM de l'Isère")).toBeLessThan(5);
+  expect(bits("CPA du Rhône")).toBeLessThan(5);
+});

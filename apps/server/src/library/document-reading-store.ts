@@ -254,6 +254,7 @@ export function applyDocumentReading(
         followUp: reading.followUp,
         addedBy,
         readerMemberId: reading.readerMemberId,
+        documentDate: reading.date,
       });
     }
     return storedDocumentOf(path, { ...content, header });

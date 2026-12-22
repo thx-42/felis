@@ -15,6 +15,22 @@ export function isValidDueDate(due: string | null): due is string {
   );
 }
 
+/**
+ * An old paper calls for nothing any more: importing years of files must not
+ * propose to answer them. A deadline still ahead keeps it.
+ */
+export function isStaleFollowUp(
+  due: string | null,
+  documentDate: string | null,
+): boolean {
+  if (!isValidDueDate(documentDate)) return false;
+  if (isValidDueDate(due) && due >= new Date().toISOString().slice(0, 10))
+    return false;
+  const limit = new Date();
+  limit.setUTCFullYear(limit.getUTCFullYear() - 1);
+  return documentDate < limit.toISOString().slice(0, 10);
+}
+
 /** A question the person can actually answer. */
 function hasQuestion(question: string | null): boolean {
   return question !== null && question.trim() !== "";

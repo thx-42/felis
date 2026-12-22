@@ -5398,3 +5398,79 @@ des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), po
 page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo reste telle quelle.
 `@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. Le modèle OCR
 « best » a été essayé : aucun gain.
+
+## D-365 — Pas de suite à faire pour un vieux papier (2026-12-22)
+
+Quand le document date de plus d'un an et n'annonce aucune échéance à venir, aucune suite n'est
+proposée, même avec une adresse de réponse ou une question. Importer quinze ans de papiers ne doit
+pas remplir « Aujourd'hui ». Sans date lue, rien ne change. Le document reste cherchable.
+
+## D-366 — Les numéros d'entreprise ne sont plus masqués (2026-12-22)
+
+Un numéro annoncé par SIRET, SIREN, RCS ou TVA sur la même ligne, et de la bonne longueur, part en
+clair au modèle et dans les fiches : il est public et c'est le meilleur indice pour reconnaître une
+entreprise. Un SIRET respecte la clé des cartes bancaires, il était donc masqué comme une carte. Le
+reste du masquage (IBAN, cartes, comptes) ne change pas.
+
+## D-368 — La lecture connaît la date du jour et sait quoi retenir (2026-12-22)
+
+La consigne de lecture donne la date du jour et fixe cinq règles : la date est celle d'émission
+(fin de période pour un bulletin ou un relevé) ; le premier montant relevé est celui qui engage ;
+les parties sont l'émetteur, le destinataire et les personnes concernées, pas les commerçants d'un
+relevé ni les noms d'une liste ; un relevé, un bulletin ou une liste ne crée pas d'évènement ; une
+échéance passée depuis plus d'un an ne propose pas de suivi.
+
+
+
+## D-369 — Une personne, une fiche ; une paire, une question (2026-12-22)
+
+Une même personne est reconnue malgré un déménagement quand un proche de son foyer est nommé avec
+elle à la nouvelle adresse. Un prénom seul ne crée plus de fiche : deux indices le rattachent à un
+proche, un seul pose une question. Âge et civilité empêchent de confondre un enfant et un parent
+homonymes. Un lien entre deux fiches n'est demandé qu'une fois, quelle que soit sa formulation. La
+fiche d'un membre est créée dès qu'un document donne son nom complet. Limite connue : deux couples
+de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-identites.md`.
+
+## D-370 — Une faute d'un chiffre sur une naissance pose une question ; « Mlle » ne dit pas l'âge (2026-12-22)
+
+Deux dates de naissance qui ne diffèrent que d'un chiffre, sur le même nom complet, peuvent être une
+faute de frappe ou d'OCR : felis demande au lieu de créer une seconde fiche sans rien dire. « Mlle »,
+« Miss » et leurs équivalents ne font plus passer une personne pour un adulte. La consigne de lecture
+précise la date d'un papier sans date d'émission, et qu'un rôle sans nom n'est pas une partie.
+
+## D-371 — La lecture relève tout, et nomme le papier comme son titre (2026-12-22)
+
+Sans raisonnement, la lecture ne gardait qu'une partie des informations (78 % de celles du texte,
+contre 87 % avec raisonnement). La consigne demande désormais d'être exhaustif (montants, lignes,
+dates, références, personnes, conditions) et de relire avant de répondre, et de nommer le type d'après
+le titre du papier. Rejoué sur 200 fichiers : 99 % des informations, type juste à 98 %, pour environ
+2 s de plus par fichier. Le raisonnement « low » a été essayé : quatre à cinq fois plus lent.
+
+
+
+## D-373 — Jusqu'à 200 données par fichier, et un service client n'est pas une autre entreprise (2026-12-22)
+
+Un mois d'opérations bancaires dépasse 50 lignes : la fiche en garde désormais jusqu'à 200. « X —
+Service client » est rattaché à X.
+
+## D-374 — La lecture nomme toujours l’organisme émetteur et cherche les vrais liens (2026-12-22)
+
+Sans réflexion, le modèle renvoyait surtout « même personne », que felis écarte : 12 liens distincts
+entre fiches sur 600 fichiers contre 100 sur `dev`. La consigne demande maintenant les autres liens
+(famille, bail, emploi, école, soin, clientèle). En rejeu sur 300 lectures, les liens passent de
+moins de 100 à 555, sans perte de complétude ni de vitesse. Elle demande aussi de toujours nommer
+l’organisme qui délivre le papier.
+
+Un lien ne joint jamais une partie à sa propre fiche : la consigne dit quelle fiche viser (sur 300
+lectures rejouées, 117 paires distinctes au lieu de 100, 4 liens de famille faux au lieu de 9).
+
+
+
+Un mot de famille (« conjoint », « enfant »…) dit d’une entreprise est écarté ; quand les dates de
+naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
+
+## D-376 — Une validité qui finit un jour appelle un rappel (2026-12-22)
+
+Sans réflexion, la lecture ne proposait plus de renouveler la carte d’identité (2034) ni l’assurance
+auto (2027). La consigne le demande pour toute fin de validité à venir ; sur les 15 papiers concernés,
+les deux rappels reviennent.
