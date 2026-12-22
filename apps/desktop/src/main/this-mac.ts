@@ -63,17 +63,21 @@ export class ThisMacController {
     guide.onGranted = () => void this.#changed();
   }
 
+  #generation = 0;
+
   /**
    * On sign-in: the Mac's link to this instance, and felis-node if linked.
    * This Mac's own instance links itself: there is nothing to choose (D-202).
    */
   async open(origin: string, linkItself = false): Promise<void> {
+    const generation = ++this.#generation;
     this.#node.stop();
     this.#imessage.stop();
     this.#localOrigin = linkItself ? origin : undefined;
     const dir = this.#dir(origin);
     this.#folders = new ChosenFolders(macFiles(dir).folders);
     const link = await loadLink(dir);
+    if (generation !== this.#generation) return;
     this.#machineId = link?.machineId ?? null;
     if (link !== undefined) this.#startServices(origin, dir);
     else if (linkItself) await this.#link();
@@ -90,6 +94,7 @@ export class ThisMacController {
   }
 
   close(): void {
+    this.#generation += 1;
     this.#guide.close();
     this.#node.stop();
     this.#imessage.stop();
