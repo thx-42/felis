@@ -21,6 +21,10 @@ export type Target =
 
 /** Where one can go from the code space. */
 export type CodeNav = {
+  /** The blank request the code space opens on (slice 33). */
+  onHome: () => void;
+  /** Every project, archived ones included. */
+  onProjects: () => void;
   onOpen: (session: ProjectSession) => void;
   onProject: (project: Project) => void;
   onChat: (project: Project) => void;

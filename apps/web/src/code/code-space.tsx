@@ -16,7 +16,7 @@ import { useWide } from "./use-wide.ts";
 type Search = {
   project?: string;
   session?: string;
-  view?: "chat" | "new";
+  view?: "chat" | "new" | "projects";
   card?: string;
   starter?: Starter | undefined;
 };
@@ -81,6 +81,8 @@ function useCodeNav(workspaceId: string): CodeNav {
       search,
     });
   return {
+    onHome: () => go({}),
+    onProjects: () => go({ view: "projects" }),
     onOpen: (next: ProjectSession) =>
       go({ project: next.projectId, session: next.id }),
     onProject: (project) => go({ project: project.id }),
@@ -168,7 +170,7 @@ export function CodeSpace({
   workspaceId: string;
   projectId: string | undefined;
   sessionId: string | undefined;
-  view: "chat" | "new" | undefined;
+  view: "chat" | "new" | "projects" | undefined;
   cardId: string | undefined;
   starter?: Starter | undefined;
 }) {

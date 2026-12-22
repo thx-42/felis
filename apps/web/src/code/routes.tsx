@@ -11,7 +11,7 @@ const searchSchema = z.object({
   starter: z.enum(["bug", "feature", "explore"]).optional().catch(undefined),
   project: z.string().optional().catch(undefined),
   session: z.string().optional().catch(undefined),
-  view: z.enum(["chat", "new"]).optional().catch(undefined),
+  view: z.enum(["chat", "new", "projects"]).optional().catch(undefined),
   /** The task card a new session is for (D-179). */
   card: z.string().optional().catch(undefined),
 });

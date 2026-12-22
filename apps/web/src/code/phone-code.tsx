@@ -33,6 +33,14 @@ export function PhoneCode({
   const [inbox] = useState(createComposerInbox);
   // Whatever is picked is then shown.
   const picked: CodeNav = {
+    onHome: () => {
+      nav.onHome();
+      setShown("chat");
+    },
+    onProjects: () => {
+      nav.onProjects();
+      setShown("chat");
+    },
     onOpen: (next) => {
       nav.onOpen(next);
       setShown("chat");
