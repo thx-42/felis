@@ -9,9 +9,14 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { authorize } from "../permissions/authorize.ts";
-import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
+import {
+  askWithoutTools,
+  type ToollessAsk,
+  type ToollessDeps,
+} from "../runs/toolless.ts";
 import { maskFinancial } from "./object-clues.ts";
 import { omittedPeople, repairParties } from "./party-repair.ts";
+import { whenProviderAnswers } from "./provider-pause.ts";
 import { readingContext } from "./reading-context.ts";
 import { configureReading, type ReadingAgent } from "./reading-queue.ts";
 import { resumePendingReadings } from "./reading-resume.ts";
@@ -59,10 +64,66 @@ export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   return row ?? null;
 }
 
+/** What the model is asked about one file, or one slice of a long one. */
+async function questionAbout(
+  deps: ToollessDeps,
+  input: Parameters<ReadingAgent>[0],
+  seat: Seat,
+) {
+  const locale = workspaceLocale(deps.db, seat.workspaceId);
+  const external = input.path.startsWith("sources/");
+  const nonce = randomBytes(8).toString("hex");
+  const guard = external
+    ? translate(locale, "runs:model.quarantine.instructions", { nonce })
+    : "";
+  return {
+    workspaceId: seat.workspaceId,
+    agentMemberId: seat.memberId,
+    instructions: [guard, translate(locale, "library:model.instructions")]
+      .filter(Boolean)
+      .join("\n"),
+    message: maskFinancial(
+      deps.vault.mask(
+        translate(locale, "library:model.message", {
+          name: external ? "" : input.name,
+          text: external
+            ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
+            : input.text,
+          context: external ? "" : await readingContext(input),
+        }),
+      ),
+    ),
+    schema: modelReadingSchema,
+    temperature: 0,
+    lenient: true,
+    quick: true,
+    locale,
+  };
+}
+
+/** One answer, waiting out a provider that refuses for now (D-363). */
+function ask(
+  deps: ReaderDeps,
+  question: Omit<ToollessAsk, "signal">,
+): Promise<unknown> {
+  return whenProviderAnswers(
+    () =>
+      askWithoutTools(deps, {
+        ...question,
+        signal: AbortSignal.timeout(120_000),
+      }),
+    (error, ms) =>
+      deps.logger?.warn(
+        { status: error.statusCode, ms },
+        "model provider unavailable; reading waits",
+      ),
+  );
+}
+
+type ReaderDeps = ToollessDeps & { logger?: Pick<Logger, "warn"> | undefined };
+
 /** Asks an agent's model, without tools, to describe a file from its text. */
-export function createReadingAgent(
-  deps: ToollessDeps & { logger?: Pick<Logger, "warn"> | undefined },
-): ReadingAgent {
+export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
   return async (input) => {
     const seat = readerSeat(deps.db, input.target);
     if (seat === null) return null;
@@ -74,36 +135,7 @@ export function createReadingAgent(
       }) !== "allow"
     )
       return null;
-    const locale = workspaceLocale(deps.db, seat.workspaceId);
-    const external = input.path.startsWith("sources/");
-    const nonce = randomBytes(8).toString("hex");
-    const guard = external
-      ? translate(locale, "runs:model.quarantine.instructions", { nonce })
-      : "";
-    const raw = await askWithoutTools(deps, {
-      workspaceId: seat.workspaceId,
-      agentMemberId: seat.memberId,
-      instructions: [guard, translate(locale, "library:model.instructions")]
-        .filter(Boolean)
-        .join("\n"),
-      message: maskFinancial(
-        deps.vault.mask(
-          translate(locale, "library:model.message", {
-            name: external ? "" : input.name,
-            text: external
-              ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
-              : input.text,
-            context: external ? "" : await readingContext(input),
-          }),
-        ),
-      ),
-      schema: modelReadingSchema,
-      temperature: 0,
-      lenient: true,
-      quick: true,
-      locale,
-      signal: AbortSignal.timeout(120_000),
-    });
+    const raw = await ask(deps, await questionAbout(deps, input, seat));
     const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
     const parties = repairParties(parsed.parties, input.text);

@@ -5367,3 +5367,10 @@ Un fichier neuf dont le contenu est exactement celui d'un fichier déjà lu dans
 reprend son texte et sa fiche : aucun appel au modèle, aucune seconde suite à faire. Deux copies
 arrivées ensemble sont lues l'une après l'autre. La recherche ne sort jamais de la bibliothèque,
 pour ne rien révéler d'une bibliothèque personnelle.
+
+## D-363 — Fournisseur indisponible : la lecture attend (2026-12-22)
+
+Quota atteint (402), trop de demandes (429), panne (5xx) ou réseau coupé ne font plus échouer les
+fichiers : toutes les lectures attendent ensemble (30 s, doublées jusqu'à 15 minutes, ou le délai
+`retry-after` demandé) puis reprennent. Au bout d'environ six heures, le fichier est abandonné
+comme avant. Une clé refusée (401, 403) échoue tout de suite : il faut la corriger.
