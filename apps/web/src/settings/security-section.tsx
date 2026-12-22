@@ -9,6 +9,7 @@ import { errorText } from "./errors.ts";
 import { GroupHead } from "./kit.tsx";
 import { Passkeys } from "./passkeys-section.tsx";
 import { PasswordSettings, useSecurityState } from "./password-security.tsx";
+import { PhonesSection } from "./phones-section.tsx";
 import { RowIcon } from "./section.tsx";
 import { authFailure, formatDate } from "./security-shared.ts";
 import { describeSession } from "./session-label.ts";
@@ -199,6 +200,7 @@ export function SecuritySection() {
         <SignInSecrets />
         <Passkeys />
         <Sessions />
+        <PhonesSection />
       </div>
       {error === undefined ? null : (
         <p role="alert" className="text-sm text-danger">

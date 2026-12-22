@@ -14,7 +14,8 @@
     "messages": "私信和审批请求",
     "unsupported": "此浏览器无法接收通知。在 iPhone 上，请先将 Felis 添加到主屏幕（分享 › 添加到主屏幕），然后从主屏幕打开。",
     "blocked": "浏览器设置中已阻止 Felis 的通知。",
-    "refused": "未允许通知。"
+    "refused": "未允许通知。",
+    "phone": "此手机的设置"
   },
   "profile": {
     "title": "个人资料",
@@ -788,5 +789,20 @@
     "connected": "已连接",
     "add": "添加账户",
     "addHint": "一个 API 密钥，或你已有的订阅。"
+  },
+  "phones": {
+    "title": "手机",
+    "intro": "在 iPhone 或 Android 手机上使用 Felis，并接收通知。",
+    "link": "关联手机",
+    "scan": "在手机上打开 Felis，对准此二维码。5 分钟后过期。",
+    "qr": "用于关联手机的二维码",
+    "ask": "关联“{{device}}”？",
+    "askDetail": "它将可以访问你的账户。请确认手机上显示 {{code}}。",
+    "approve": "关联",
+    "deny": "拒绝",
+    "cancel": "取消",
+    "linked": "“{{device}}”已关联。",
+    "expired": "二维码已过期。请显示新的二维码。",
+    "failed": "无法关联手机。请重试。"
   }
 }

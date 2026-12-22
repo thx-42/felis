@@ -18,6 +18,8 @@ const where = {
   threadId: z.string(),
   workspaceId: z.string(),
   agent: panelAgentSchema,
+  /** The reader asked for this run: what their phone follows (D-387). */
+  mine: z.boolean(),
 };
 
 /** A run stopped until this reader decides or answers. */

@@ -5532,3 +5532,30 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-387 — L'app téléphone : Expo, un sous-module, et l'instance dans une vue web (2026-12-22)
+
+- **Expo (React Native), un seul code TypeScript** pour iOS et Android. `expo-widgets` (stable
+  depuis le SDK 56) écrit même l'activité en direct et la Dynamic Island en TypeScript. Remplace
+  Capacitor, envisagé d'abord : à couverture égale, Expo permet de rendre un écran natif plus tard,
+  sans changer d'outil. Tout est MIT.
+- **L'interface reste celle du front**, dans une vue web en plein écran, comme l'app Mac. La
+  réécrire en composants natifs ferait deux interfaces à tenir. Sont natifs : la liaison, les
+  réglages du téléphone, les notifications, l'activité en direct.
+- **Sous-module `apps/mobile`** (demande de Teo), dépôt privé `thx-42/felis-mobile`, avec son
+  propre `pnpm install` : React Native impose ses versions et 500 Mo de dépendances, que les
+  autres worktrees n'ont pas à porter. Il ne peut donc pas importer `@felis/shared` ; il lit
+  `/api/panel` avec ses propres schémas zod, limités à ce qu'il utilise.
+- **Connexion** : l'autorisation d'appareil de l'app Mac (D-192), client `felis-mobile`. Le QR code
+  n'est qu'un point de rendez-vous : 128 bits aléatoires, 5 minutes, un seul usage, gardé haché en
+  mémoire. Il n'accorde rien ; le propriétaire confirme sur l'ordinateur, code à l'appui.
+- **Session de la vue web** : `GET /api/phone-session` échange le jeton contre le cookie habituel,
+  car une vue web n'envoie d'en-tête qu'à sa première requête. Les cookies reçus sont ignorés et la
+  redirection reste sur l'instance.
+- **http seulement sur un réseau privé** : ailleurs, l'app refuse l'adresse.
+- **`mine` dans `/api/panel`** : le tour a été demandé par le lecteur (`run.requester_user_id`).
+- **Autoriser** passe par la route de la carte (D-183). Depuis l'activité, l'app s'ouvre, montre la
+  demande encore en attente, puis déverrouille : un lien `felis://` peut venir de n'importe où.
+- **Le droit `aps-environment` est retiré** tant que le compte Apple est gratuit, sinon la signature
+  échoue. Le relais de notifications (l'éditeur de l'app est le seul expéditeur admis par Apple et
+  Google) attend le compte payant.

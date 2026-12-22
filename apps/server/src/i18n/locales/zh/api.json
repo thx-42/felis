@@ -67,6 +67,7 @@
     "boardLastColumn": "一个看板至少保留一列：请先添加另一列，再删除此列。",
     "boardLastBoard": "一个 workspace 至少保留一个看板：请先添加另一个看板，再删除此看板。",
     "boardOtherBoard": "卡片不能在看板之间移动：请选择同一看板中的列。",
+    "phoneLinkExpired": "此二维码已过期或已被使用。请显示新的二维码。",
     "pairingInvalid": "此配对码未知或已过期。请在设置 › 设备中获取新的配对码。",
     "pairingLocked": "尝试次数过多。请等待一分钟后再试。",
     "originRefused": "连接被拒绝：只能从 Felis 自己的页面连接。请检查打开的地址是否为实例地址（FELIS_ORIGIN）。",

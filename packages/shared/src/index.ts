@@ -35,6 +35,7 @@ export * from "./mcp-api.ts";
 export * from "./org.ts";
 export * from "./panel.ts";
 export * from "./people-card.ts";
+export * from "./phone-link.ts";
 export * from "./place.ts";
 export * from "./presence.ts";
 export * from "./project.ts";

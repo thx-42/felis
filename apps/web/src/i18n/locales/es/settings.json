@@ -14,7 +14,8 @@
     "messages": "Mensajes privados y solicitudes de aprobación",
     "unsupported": "Este navegador no puede recibir notificaciones. En iPhone, primero añade Felis a la pantalla de inicio (Compartir › Añadir a pantalla de inicio) y luego ábrelo desde allí.",
     "blocked": "Las notificaciones están bloqueadas para Felis en los ajustes del navegador.",
-    "refused": "No se permitieron las notificaciones."
+    "refused": "No se permitieron las notificaciones.",
+    "phone": "Ajustes de este teléfono"
   },
   "profile": {
     "title": "Perfil",
@@ -799,5 +800,20 @@
     "connected": "Conectadas",
     "add": "Añadir una cuenta",
     "addHint": "Una clave de API o una suscripción que ya tengas."
+  },
+  "phones": {
+    "title": "Teléfonos",
+    "intro": "Usa Felis en tu iPhone o teléfono Android, con notificaciones.",
+    "link": "Vincular un teléfono",
+    "scan": "Abre Felis en tu teléfono y apunta a este código. Caduca en 5 minutos.",
+    "qr": "Código QR para vincular un teléfono",
+    "ask": "¿Vincular «{{device}}»?",
+    "askDetail": "Tendrá acceso a tu cuenta. Comprueba que tu teléfono muestra {{code}}.",
+    "approve": "Vincular",
+    "deny": "Rechazar",
+    "cancel": "Cancelar",
+    "linked": "«{{device}}» está vinculado.",
+    "expired": "El código ha caducado. Muestra uno nuevo.",
+    "failed": "No se pudo vincular el teléfono. Inténtalo de nuevo."
   }
 }

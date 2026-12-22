@@ -67,6 +67,7 @@
     "boardLastColumn": "Un tablero conserva al menos una columna: añade otra antes de eliminar esta.",
     "boardLastBoard": "Un espacio de trabajo conserva al menos un tablero: añade otro antes de eliminar este.",
     "boardOtherBoard": "Una tarjeta no se mueve entre tableros: elige una columna del mismo tablero.",
+    "phoneLinkExpired": "Este código QR ha caducado o ya se ha usado. Muestra uno nuevo.",
     "pairingInvalid": "Este código de emparejamiento no existe o ha caducado. Pide uno nuevo en Ajustes › Máquinas.",
     "pairingLocked": "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
     "originRefused": "Conexión rechazada: debe venir de la propia página de Felis. Comprueba que la dirección abierta es la de la instancia (FELIS_ORIGIN).",

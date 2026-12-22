@@ -14,7 +14,8 @@
     "messages": "Private Nachrichten und Genehmigungsanfragen",
     "unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen. Füge Felis auf dem iPhone zuerst zum Home-Bildschirm hinzu (Teilen › Zum Home-Bildschirm) und öffne es dann von dort.",
     "blocked": "Benachrichtigungen sind für Felis in den Browsereinstellungen blockiert.",
-    "refused": "Benachrichtigungen wurden nicht erlaubt."
+    "refused": "Benachrichtigungen wurden nicht erlaubt.",
+    "phone": "Einstellungen dieses Telefons"
   },
   "profile": {
     "title": "Profil",
@@ -791,5 +792,20 @@
     "connected": "Verbundene",
     "add": "Konto hinzufügen",
     "addHint": "Ein API-Schlüssel oder ein Abo, das du schon hast."
+  },
+  "phones": {
+    "title": "Telefone",
+    "intro": "Nutze Felis auf deinem iPhone oder Android-Telefon, mit Mitteilungen.",
+    "link": "Telefon verbinden",
+    "scan": "Öffne Felis auf deinem Telefon und richte es auf diesen Code. Er läuft in 5 Minuten ab.",
+    "qr": "QR-Code zum Verbinden eines Telefons",
+    "ask": "„{{device}}“ verbinden?",
+    "askDetail": "Es erhält Zugriff auf dein Konto. Prüfe, ob dein Telefon {{code}} anzeigt.",
+    "approve": "Verbinden",
+    "deny": "Ablehnen",
+    "cancel": "Abbrechen",
+    "linked": "„{{device}}“ ist verbunden.",
+    "expired": "Der Code ist abgelaufen. Zeige einen neuen an.",
+    "failed": "Das Telefon konnte nicht verbunden werden. Versuche es erneut."
   }
 }

@@ -15,6 +15,7 @@ import * as interfaces from "./interfaces.steps.ts";
 import * as mcp from "./mcp.steps.ts";
 import * as memory from "./memory.steps.ts";
 import { personalSteps } from "./personal.steps.ts";
+import { linksAPhone } from "./phone-link.steps.ts";
 import * as proactive from "./proactive.steps.ts";
 import { givesRoles, makesATeamOfARole } from "./roles.steps.ts";
 import * as rooms from "./rooms.steps.ts";
@@ -173,6 +174,12 @@ function settingsSteps(world: () => World): void {
   test("slice 4: tabs and ⌘K search", () => tabs.opensTabsAndSearches(world()));
 }
 
+/** What opens a session, and what closes it. */
+function sessionSteps(world: () => World): void {
+  test("15. revoking a session", () => account.revokesASession(world()));
+  test("slice 34. a phone linked by its QR code", () => linksAPhone(world()));
+}
+
 /** The steps follow "Parcours à tester" of docs/tranches/1.md, in order. */
 describe("slice 1 in a real browser", () => {
   let world: World;
@@ -213,7 +220,7 @@ describe("slice 1 in a real browser", () => {
   test("12. restart during an answer", () => chat.recoversFromARestart(world));
   test("14. nickname, photo and theme", () => account.editsTheProfile(world));
   test("14 bis. dressing up your cat", () => account.dressesOwnCat(world));
-  test("15. revoking a session", () => account.revokesASession(world));
+  sessionSteps(() => world);
   test("15. passkey as a second factor: add, delete, sign in", () =>
     account.managesPasskeys(world));
   test("13. phone size, by touch", () => account.worksOnAPhone(world));

@@ -14,7 +14,8 @@
     "messages": "Private messages and approval requests",
     "unsupported": "This browser cannot receive notifications. On iPhone, first add Felis to the Home Screen (Share › Add to Home Screen), then open it from there.",
     "blocked": "Notifications are blocked for Felis in the browser settings.",
-    "refused": "Notifications were not allowed."
+    "refused": "Notifications were not allowed.",
+    "phone": "This phone’s settings"
   },
   "profile": {
     "title": "Profile",
@@ -791,5 +792,20 @@
     "connected": "Connected",
     "add": "Add an account",
     "addHint": "An API key, or a subscription you already have."
+  },
+  "phones": {
+    "title": "Phones",
+    "intro": "Use Felis on your iPhone or Android phone, with notifications.",
+    "link": "Link a phone",
+    "scan": "Open Felis on your phone and point it at this code. It expires in 5 minutes.",
+    "qr": "QR code to link a phone",
+    "ask": "Link “{{device}}”?",
+    "askDetail": "It will have access to your account. Check that your phone shows {{code}}.",
+    "approve": "Link",
+    "deny": "Refuse",
+    "cancel": "Cancel",
+    "linked": "“{{device}}” is linked.",
+    "expired": "The code has expired. Show a new one.",
+    "failed": "The phone could not be linked. Try again."
   }
 }

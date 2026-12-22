@@ -69,7 +69,7 @@ async function facesOf(db: Database, memberIds: string[]) {
 }
 
 /** The run's ids and face, or nothing for an agent that is gone. */
-function about(faces: Faces, { row, seat }: Found) {
+function about(faces: Faces, { row, seat }: Found, userId: string) {
   const who = faces.get(row.agentMemberId);
   return (
     who && {
@@ -77,6 +77,7 @@ function about(faces: Faces, { row, seat }: Found) {
       threadId: row.threadId,
       workspaceId: seat.workspaceId,
       agent: who,
+      mine: row.requesterUserId === userId,
     }
   );
 }
@@ -108,7 +109,7 @@ function needsOf(
   userId: string,
 ): PanelNeed[] {
   const { row, place, seat } = found;
-  const base = about(faces, found);
+  const base = about(faces, found, userId);
   if (
     base === undefined ||
     !writesIn(db, place.channel, seat.id) ||
@@ -151,7 +152,7 @@ function needsOf(
  */
 function openCard(db: Database, faces: Faces, found: Found, userId: string) {
   const { row, place, seat } = found;
-  const base = about(faces, found);
+  const base = about(faces, found, userId);
   if (
     base === undefined ||
     !writesIn(db, place.channel, seat.id) ||
@@ -197,7 +198,7 @@ async function nextPlanned(db: Database, seats: Seat[]) {
 }
 
 /** One line per conversation: its latest run that ended. */
-function doneOf(faces: Faces, found: Found[]): Panel["done"] {
+function doneOf(faces: Faces, found: Found[], userId: string): Panel["done"] {
   const seen = new Set<string>();
   const ended = found
     .filter(({ row }) => row.status === "done" || row.status === "error")
@@ -205,7 +206,7 @@ function doneOf(faces: Faces, found: Found[]): Panel["done"] {
   return ended
     .flatMap((entry) => {
       const { row, place } = entry;
-      const base = about(faces, entry);
+      const base = about(faces, entry, userId);
       if (!base || !row.endedAt || seen.has(row.threadId)) return [];
       seen.add(row.threadId);
       const failed = row.status === "error";
@@ -232,7 +233,9 @@ async function roleNeedsOf(db: Database, seats: Seat[]): Promise<PanelNeed[]> {
     // A decider may not read the asker's conversation: no argument, no output.
     const { input: _input, ...bare } = shown;
     const safe = { ...bare, output: null };
-    const where = { runId: row.id, threadId: row.threadId, agent: who };
+    const { id: runId, threadId } = row;
+    // Someone else asked: the reader only decides.
+    const where = { runId, threadId, agent: who, mine: false };
     const at = shown.startedAt;
     const workspaceId = seat.workspaceId;
     return [{ ...where, workspaceId, kind: "approval", at, call: safe }];
@@ -256,7 +259,7 @@ export async function readPanel(
   const working = found
     .filter(({ row }) => row.status === "running")
     .flatMap((entry) => {
-      const base = about(faces, entry);
+      const base = about(faces, entry, userId);
       if (!base) return [];
       const { row, place } = entry;
       const doing = runDoing(db, row.id);
@@ -277,7 +280,7 @@ export async function readPanel(
   return {
     needs,
     working,
-    done: doneOf(faces, found),
+    done: doneOf(faces, found, userId),
     next: await nextPlanned(db, seats),
   };
 }
