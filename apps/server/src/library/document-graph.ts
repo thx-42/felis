@@ -1,16 +1,18 @@
-import type { LibraryGraph } from "@felis/shared";
-import { asc, eq } from "drizzle-orm";
+import { documentCategory, type LibraryGraph } from "@felis/shared";
+import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { card } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import type { CardRow } from "../people/card-rows.ts";
-import { storedDocumentOf } from "./document-note.ts";
 import {
-  documentPeopleOf,
-  listStoredDocuments,
-  workspaceOfLibrary,
-} from "./document-people.ts";
+  type CardDocumentMeta,
+  cardDocumentRows,
+  cardNeighbourIds,
+} from "./document-meta-queries.ts";
+import { storedDocumentOf } from "./document-note.ts";
+import { documentPeopleOf, workspaceOfLibrary } from "./document-people.ts";
+import { refreshDocumentIndex } from "./document-refresh.ts";
 import { type LibraryTarget, readNoteContent, titleOf } from "./note-file.ts";
 
 export type GraphDeps = { db: Database; dataDir: string };
@@ -72,57 +74,94 @@ export async function documentGraph(
   };
 }
 
-/** The card in the middle, its documents and the cards sharing one. */
+/** Beyond this many files around a card, they are shown by category. */
+const maxDocuments = 6;
+/** The small graph stays readable: the rest is one node with its count. */
+const maxGroups = 6;
+const maxPeople = 8;
+
+type GraphNode = LibraryGraph["nodes"][number];
+
+const groupNode = (id: string, title: string, count: number): GraphNode => ({
+  id: `group:${id}`,
+  path: null,
+  title,
+  kind: "group",
+  count,
+});
+
+function documentNodes(documents: readonly CardDocumentMeta[]): GraphNode[] {
+  if (documents.length <= maxDocuments) {
+    return documents.map((document) => {
+      const title = titleOf(document.path);
+      return { id: title, path: document.path, title, kind: "document" };
+    });
+  }
+  const counts = new Map<string, number>();
+  for (const document of documents) {
+    const category = documentCategory(document.kind);
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  const groups = [...counts].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  );
+  const shown = groups.length > maxGroups + 1 ? maxGroups : groups.length;
+  const nodes = groups
+    .slice(0, shown)
+    .map(([category, count]) =>
+      groupNode(category === "" ? "none" : `type:${category}`, category, count),
+    );
+  const rest = groups.slice(shown).reduce((sum, [, count]) => sum + count, 0);
+  if (rest > 0) nodes.push(groupNode("other-types", "", rest));
+  return nodes;
+}
+
+function personNodes(cards: readonly CardRow[]): GraphNode[] {
+  const shown = cards.length > maxPeople + 1 ? maxPeople : cards.length;
+  const nodes = cards.slice(0, shown).map(
+    (row): GraphNode => ({
+      id: `person:${row.id}`,
+      path: null,
+      title: row.name,
+      kind: "person",
+    }),
+  );
+  if (cards.length > shown) {
+    nodes.push(groupNode("other-people", "", cards.length - shown));
+  }
+  return nodes;
+}
+
+/** The card in the middle, its documents (by category when many) and the cards sharing the most with it. */
 export async function cardGraph(
   deps: GraphDeps,
   workspaceId: string,
   viewer: CardViewer,
   center: CardRow,
 ): Promise<LibraryGraph> {
-  const documents = await listStoredDocuments(deps, workspaceId);
-  const centerDocs = documents.filter((document) =>
-    document.people.includes(center.id),
+  await refreshDocumentIndex(deps, workspaceId);
+  const byId = new Map(
+    deps.db
+      .select()
+      .from(card)
+      .where(eq(card.workspaceId, workspaceId))
+      .all()
+      .map((row) => [row.id, row]),
   );
-  const neighborIds = new Set(
-    centerDocs.flatMap((document) => document.people),
-  );
-  const cards = deps.db
-    .select()
-    .from(card)
-    .where(eq(card.workspaceId, workspaceId))
-    .orderBy(asc(card.name), asc(card.id))
-    .all();
-  const neighbours = cards.filter(
-    (row) =>
-      row.id !== center.id &&
-      maySeeCard(viewer, row) &&
-      neighborIds.has(row.id),
-  );
+  const neighbours = cardNeighbourIds(deps.db, workspaceId, center.id)
+    .map((id) => byId.get(id))
+    .filter((row) => row !== undefined)
+    .filter((row) => maySeeCard(viewer, row));
   const centerId = `person:${center.id}`;
-  const docNodes = centerDocs.map((document) => {
-    const title = titleOf(document.path);
-    return {
-      id: title,
-      path: document.path,
-      title,
-      kind: "document" as const,
-    };
-  });
-  const personNodes = neighbours.map((row) => ({
-    id: `person:${row.id}`,
-    path: null,
-    title: row.name,
-    kind: "person" as const,
-  }));
+  const around = [
+    ...documentNodes(cardDocumentRows(deps.db, workspaceId, center.id)),
+    ...personNodes(neighbours),
+  ];
   return {
     nodes: [
       { id: centerId, path: null, title: center.name, kind: "person" },
-      ...docNodes,
-      ...personNodes,
+      ...around,
     ],
-    edges: [
-      ...docNodes.map((node) => ({ from: centerId, to: node.id })),
-      ...personNodes.map((node) => ({ from: centerId, to: node.id })),
-    ],
+    edges: around.map((node) => ({ from: centerId, to: node.id })),
   };
 }

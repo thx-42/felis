@@ -586,7 +586,16 @@
         "batch": "每 5 个一批",
         "manual": "手动",
         "run": "立即归类（{{count}}）"
-      }
+      },
+      "allCategories": "全部 ({{count}})",
+      "showMore": "显示更多（剩余 {{remaining}} 个）",
+      "uncategorized": "未分类",
+      "moreCategories_other": "另外 {{count}} 个",
+      "fewerCategories": "收起",
+      "otherTypes": "其他类型",
+      "otherPeople": "其他卡片",
+      "moreCategories_one": "另外 {{count}} 个",
+      "moreCategories_many": "另外 {{count}} 个"
     },
     "skills": {
       "listLabel": "技能列表",

@@ -5,7 +5,7 @@ import type {
   PersonCardDocument,
   SetDocumentPeople,
 } from "@felis/shared";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
@@ -14,7 +14,9 @@ import { AppError } from "../errors.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
 import { assertDocumentPath } from "./document-files.ts";
 import { writeDocumentHeader } from "./document-index.ts";
-import { type StoredDocument, storedDocumentOf } from "./document-note.ts";
+import { cardDocumentRows } from "./document-meta-queries.ts";
+import { storedDocumentOf } from "./document-note.ts";
+import { refreshDocumentIndex } from "./document-refresh.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   isNotFound,
@@ -67,51 +69,34 @@ export function documentPeopleOf(
   return people;
 }
 
-async function documentPathsOf(
+/** Files on disk the index does not know, after a restored database. */
+async function unindexedPathsOf(
   db: Database,
   dataDir: string,
   target: LibraryTarget,
 ): Promise<string[]> {
-  const indexed = db
-    .select({ path: documentText.path })
-    .from(documentText)
-    .where(eq(documentText.libraryKey, libraryKey(target)))
-    .orderBy(asc(documentText.path))
-    .all()
-    .map((row) => row.path);
-  const root = libraryRoot(dataDir, target);
-  const directory = join(root, "documents");
-  let names: string[] = [];
+  const indexed = new Set(
+    db
+      .select({ path: documentText.path })
+      .from(documentText)
+      .where(eq(documentText.libraryKey, libraryKey(target)))
+      .all()
+      .map((row) => row.path),
+  );
   try {
-    const entries = await readdir(directory);
+    const entries = await readdir(
+      join(libraryRoot(dataDir, target), "documents"),
+    );
     const entrySet = new Set(entries);
     // Only treat `<name>.md` as a companion note when the raw file `<name>` exists.
-    names = entries
+    return entries
       .filter((name) => name.endsWith(".md") && entrySet.has(name.slice(0, -3)))
-      .map((name) => `documents/${name.slice(0, -3)}`);
+      .map((name) => `documents/${name.slice(0, -3)}`)
+      .filter((path) => !indexed.has(path));
   } catch (error) {
     if (!isNotFound(error)) throw error;
+    return [];
   }
-  return [...new Set([...indexed, ...names])].sort();
-}
-
-/** Every readable document of one library, sorted by path. */
-export async function listStoredDocuments(
-  deps: DocumentDeps,
-  target: LibraryTarget,
-): Promise<StoredDocument[]> {
-  const documents: StoredDocument[] = [];
-  for (const path of await documentPathsOf(deps.db, deps.dataDir, target)) {
-    try {
-      const content = await readNoteContent(deps.dataDir, target, path);
-      documents.push(storedDocumentOf(path, content));
-    } catch (error) {
-      if (error instanceof AppError && error.code === "NOTE_NOT_FOUND")
-        continue;
-      throw error;
-    }
-  }
-  return documents;
 }
 
 /** The workspace library's documents linked to one card. */
@@ -120,15 +105,13 @@ export async function documentsOfCard(
   workspaceId: string,
   cardId: string,
 ): Promise<PersonCardDocument[]> {
-  const documents = await listStoredDocuments(deps, workspaceId);
-  return documents
-    .filter((document) => document.people.includes(cardId))
-    .map((document) => ({
-      path: document.path,
-      name: document.name,
-      type: document.type,
-      date: document.date,
-    }));
+  await refreshDocumentIndex(deps, workspaceId);
+  return cardDocumentRows(deps.db, workspaceId, cardId).map((row) => ({
+    path: row.path,
+    name: row.name,
+    type: row.kind,
+    date: row.date,
+  }));
 }
 
 /** Manually fixes the people of a document: only cards the reader sees. */
@@ -221,10 +204,17 @@ function sameIds(left: readonly string[], right: readonly string[]) {
 async function rewriteLibraryDocuments(
   deps: DocumentDeps,
   target: LibraryTarget,
+  cardId: string,
   transform: (ids: string[]) => string[],
 ): Promise<void> {
+  await refreshDocumentIndex(deps, target);
   await changingLibrary(deps.dataDir, target, async () => {
-    for (const path of await documentPathsOf(deps.db, deps.dataDir, target)) {
+    const linked = cardDocumentRows(deps.db, libraryKey(target), cardId);
+    const paths = [
+      ...linked.map((row) => row.path),
+      ...(await unindexedPathsOf(deps.db, deps.dataDir, target)),
+    ];
+    for (const path of paths) {
       let content: Awaited<ReturnType<typeof readNoteContent>>;
       try {
         content = await readNoteContent(deps.dataDir, target, path);
@@ -266,7 +256,7 @@ export async function replaceCardInDocuments(
   intoId: string,
 ): Promise<void> {
   for (const target of await librariesOfWorkspace(deps.db, workspaceId)) {
-    await rewriteLibraryDocuments(deps, target, (ids) =>
+    await rewriteLibraryDocuments(deps, target, fromId, (ids) =>
       ids.map((id) => (id === fromId ? intoId : id)),
     );
   }
@@ -279,7 +269,7 @@ export async function removeCardFromDocuments(
   cardId: string,
 ): Promise<void> {
   for (const target of await librariesOfWorkspace(deps.db, workspaceId)) {
-    await rewriteLibraryDocuments(deps, target, (ids) =>
+    await rewriteLibraryDocuments(deps, target, cardId, (ids) =>
       ids.filter((id) => id !== cardId),
     );
   }
