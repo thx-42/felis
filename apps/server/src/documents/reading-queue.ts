@@ -1,42 +1,26 @@
-import type { DocumentParty } from "@felis/shared";
 import { eq } from "drizzle-orm";
-import type { Logger } from "pino";
 import { z } from "zod";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
-import {
-  type DocumentFile,
-  readDocumentFile,
-} from "../library/document-files.ts";
-import {
-  applyDocumentReading,
-  completeDocumentExtraction,
-  markDocumentDone,
-  markDocumentFailed,
-  storedExtraction,
-} from "../library/document-reading-store.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
-import { type Extracted, extractText } from "./extract.ts";
-import { batchIsFull, holdsForLater, takeForReading } from "./ingestion.ts";
-import { documentReadingSchema, type ReadingAgent } from "./reading-schema.ts";
+import { takeForReading } from "./ingestion.ts";
+import {
+  processReadingJob,
+  type ReadingJob,
+  type ReadingLogger,
+  type ReadingRuntime,
+} from "./reading-job.ts";
+import type { ReadingAgent } from "./reading-schema.ts";
 
-type ReadingLogger = Pick<Logger, "warn" | "error">;
 const silentLogger: ReadingLogger = {
   warn: () => undefined,
   error: () => undefined,
 };
 
-type Configured = {
-  db: Database;
-  reader: ReadingAgent;
-  logger: ReadingLogger;
-  masker: Masker;
-};
-
 const identityMasker: Masker = { mask: (text) => text };
 
-let configured: Configured | undefined;
+let configured: ReadingRuntime | undefined;
 
 /** Registers the agent that reads new files for one server, with its logger. */
 export function configureReading(
@@ -56,18 +40,15 @@ export function configureReading(
         };
 }
 
-type Job = {
-  deps: { db: Database; dataDir: string };
-  target: LibraryTarget;
-  path: string;
-};
-
-const queue: Job[] = [];
+const MAX_CONCURRENCY = 4;
+const queue: ReadingJob[] = [];
 /** Files still waiting in the queue: one being read may be asked for again. */
 const queued = new Set<string>();
-const jobKey = (job: Job) => `${libraryKey(job.target)}:${job.path}`;
+/** Files currently being processed: never read the same file twice in parallel. */
+const active = new Set<string>();
+const jobKey = (job: ReadingJob) => `${libraryKey(job.target)}:${job.path}`;
 const waiters: Array<() => void> = [];
-let draining = false;
+let activeWorkers = 0;
 
 function settleWaiters(): void {
   for (const resolve of waiters.splice(0)) resolve();
@@ -75,121 +56,20 @@ function settleWaiters(): void {
 
 /** True once every queued file has been read and noted; used by tests. */
 export function idle(): Promise<void> {
-  if (!draining && queue.length === 0) return Promise.resolve();
+  if (activeWorkers === 0 && queue.length === 0) return Promise.resolve();
   return new Promise((resolve) => {
     waiters.push(resolve);
   });
 }
 
-function runtimeFor(job: Job): Configured | undefined {
+function runtimeFor(job: ReadingJob): ReadingRuntime | undefined {
   return configured !== undefined && configured.db === job.deps.db
     ? configured
     : undefined;
 }
 
-function loggerOf(job: Job): ReadingLogger {
+function loggerOf(job: ReadingJob): ReadingLogger {
   return runtimeFor(job)?.logger ?? silentLogger;
-}
-
-/** Classifies the file; false when it should be asked again later. */
-async function readAgentNote(
-  job: Job,
-  name: string,
-  text: string,
-): Promise<boolean> {
-  const runtime = runtimeFor(job);
-  if (!runtime || text.trim() === "") return true;
-  try {
-    const outcome = await runtime.reader({
-      db: job.deps.db,
-      dataDir: job.deps.dataDir,
-      target: job.target,
-      path: job.path,
-      name,
-      text: text.slice(0, 20_000),
-    });
-    if (!outcome) return false;
-    const parsed = documentReadingSchema.parse(outcome.reading);
-    const parties: DocumentParty[] = parsed.parties;
-    await applyDocumentReading(job.deps, job.target, job.path, {
-      type: parsed.type.trim(),
-      date: parsed.date,
-      summary: parsed.summary.trim(),
-      data: parsed.data,
-      parties,
-      followUp: parsed.followUp,
-      readerMemberId: outcome.readerMemberId,
-      masker: runtime.masker,
-    });
-    return true;
-  } catch (error) {
-    runtime.logger.warn(
-      { err: error, path: job.path },
-      "document reading by agent failed; keeping extracted text",
-    );
-    return false;
-  }
-}
-
-/** Stores a new file's text; true when its classification waits. */
-async function storeText(job: Job, extracted: Extracted): Promise<boolean> {
-  const held =
-    runtimeFor(job) !== undefined &&
-    extracted.text.trim() !== "" &&
-    holdsForLater(job.deps.db, job.target);
-  await completeDocumentExtraction(
-    job.deps,
-    job.target,
-    job.path,
-    extracted,
-    held ? "waiting" : "pending",
-  );
-  return held;
-}
-
-async function processJob(job: Job): Promise<void> {
-  const logger = loggerOf(job);
-  let file: DocumentFile;
-  try {
-    file = await readDocumentFile(job.deps.dataDir, job.target, job.path);
-  } catch (error) {
-    logger.warn(
-      { err: error, path: job.path },
-      "document file could not be opened for reading",
-    );
-    await markDocumentFailed(job.deps, job.target, job.path);
-    return;
-  }
-  // A stored text is a restart or a release: only the agent's step runs.
-  const stored = storedExtraction(job.deps, job.target, job.path);
-  const extracted = stored ?? (await extractOrFail(job, file));
-  if (!extracted) return;
-  if (!stored) {
-    let held: boolean;
-    try {
-      held = await storeText(job, extracted);
-    } catch (error) {
-      logger.error(
-        { err: error, path: job.path },
-        "document text could not be stored",
-      );
-      await markDocumentFailed(job.deps, job.target, job.path);
-      return;
-    }
-    if (held) {
-      // The mode may have gone back to automatic while the text was written.
-      if (
-        !holdsForLater(job.deps.db, job.target) ||
-        batchIsFull(job.deps.db, job.target)
-      ) {
-        releaseDocuments(job.deps, job.target, ["waiting"]);
-      }
-      return;
-    }
-  }
-  const classified = await readAgentNote(job, file.name, extracted.text);
-  const status = classified ? "read" : "unclassified";
-  markDocumentDone(job.deps, job.target, job.path, status);
 }
 
 /** Classifies the files held in one library, oldest first. */
@@ -203,64 +83,68 @@ export function releaseDocuments(
   }
 }
 
-/** The file's text, or null once it is marked failed. */
-async function extractOrFail(
-  job: Job,
-  file: DocumentFile,
-): Promise<Extracted | null> {
-  const logger = loggerOf(job);
-  let extracted: Extracted | null;
-  try {
-    extracted = await extractText(file);
-  } catch (error) {
-    logger.warn({ err: error, path: job.path }, "document extraction failed");
-    await markDocumentFailed(job.deps, job.target, job.path);
-    return null;
+function hasEligibleJob(): boolean {
+  return queue.some((job) => !active.has(jobKey(job)));
+}
+
+function nextJob(): ReadingJob | undefined {
+  const index = queue.findIndex((job) => !active.has(jobKey(job)));
+  if (index === -1) return undefined;
+  const [job] = queue.splice(index, 1);
+  if (job) {
+    queued.delete(jobKey(job));
+    active.add(jobKey(job));
   }
-  if (extracted === null) {
-    logger.warn({ path: job.path }, "document type is not readable");
-    await markDocumentFailed(job.deps, job.target, job.path);
-  }
-  return extracted;
+  return job;
 }
 
 async function drain(): Promise<void> {
   for (;;) {
-    const job = queue.shift();
+    const job = nextJob();
     if (!job) return;
-    queued.delete(jobKey(job));
     try {
-      await processJob(job);
+      await processReadingJob(job, {
+        runtime: runtimeFor(job),
+        logger: loggerOf(job),
+        releaseWaiting: (deps, target) =>
+          releaseDocuments(deps, target, ["waiting"]),
+      });
     } catch (error) {
       loggerOf(job).error(
         { err: error, path: job.path },
         "document reading job failed",
       );
+    } finally {
+      active.delete(jobKey(job));
     }
   }
 }
 
 function ensureDrain(): void {
-  if (draining) return;
-  draining = true;
-  void drain()
-    .catch((error: unknown) => {
-      configured?.logger.error({ err: error }, "document reading queue failed");
-    })
-    .finally(() => {
-      draining = false;
-      if (queue.length === 0) settleWaiters();
-      else ensureDrain();
-    });
+  while (activeWorkers < MAX_CONCURRENCY && hasEligibleJob()) {
+    activeWorkers += 1;
+    void drain()
+      .catch((error: unknown) => {
+        configured?.logger.error(
+          { err: error },
+          "document reading queue failed",
+        );
+      })
+      .finally(() => {
+        activeWorkers -= 1;
+        if (activeWorkers === 0 && queue.length === 0) settleWaiters();
+        else if (hasEligibleJob()) ensureDrain();
+      });
+  }
 }
 
-/** Adds one file to the process-wide queue: a single file is read at a time. */
+/** Adds one file to the process-wide queue: up to MAX_CONCURRENCY files are read in parallel. */
 export function enqueueReading(
   deps: { db: Database; dataDir: string },
   target: LibraryTarget,
   path: string,
 ): void {
-  const job: Job = { deps, target, path };
+  const job: ReadingJob = { deps, target, path };
   if (queued.has(jobKey(job))) return;
   queued.add(jobKey(job));
   queue.push(job);
