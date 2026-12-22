@@ -73,7 +73,10 @@ function spellsInitials(mark: string, name: string): boolean {
     .split(/[\s'’-]+/u)
     .map((word) => word[0] ?? "")
     .join("");
-  return mark === mark.toUpperCase() && fold(mark) === fold(initials);
+  return (
+    // « M. MARTIN » is a man: one letter or a dot is no logo.
+    /^\p{Lu}{2,}$/u.test(mark) && fold(mark) === fold(initials)
+  );
 }
 
 function civility(name: string, seen: Sighting[]): string {

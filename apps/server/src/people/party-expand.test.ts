@@ -1,6 +1,6 @@
 import type { DocumentParty } from "@felis/shared";
 import { expect, test } from "vitest";
-import { expandParties } from "./party-expand.ts";
+import { expandParties, withoutKinship } from "./party-expand.ts";
 
 const party = (name: string, kind: "person" | "company" = "person") =>
   ({
@@ -45,4 +45,19 @@ test("a list of first names sharing a family name is as many people", () => {
   expect(names("Léa, Tom, Inès Roy")).toEqual(three);
   expect(names("Léa, Tom et Inès Roy")).toEqual(three);
   expect(names("ROY, Jean, Paul")).toEqual(["ROY, Jean, Paul"]);
+});
+
+test("« (fils) » in an estate says whose heir he is, unless he is known by it", () => {
+  const estate = [
+    { ...party("M. Bernard Roy"), role: "défunt" },
+    party("M. Julien Roy (fils)"),
+  ];
+  const heir = (...known: string[]) => withoutKinship(estate, known)[1]?.name;
+  expect(heir("Julien Roy")).toBe("M. Julien Roy");
+  expect(heir("Julien Roy", "Julien Roy (fils)")).toBe("M. Julien Roy (fils)");
+  // No estate, or the deceased has the same name: he stays the son.
+  const son = party("M. Julien Roy (fils)");
+  const father = { ...party("M. Julien Roy"), role: "défunt" };
+  expect(withoutKinship([son])[0]?.name).toBe(son.name);
+  expect(withoutKinship([father, son])[1]?.name).toBe(son.name);
 });

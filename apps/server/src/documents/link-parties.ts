@@ -112,9 +112,10 @@ function linkCards(
   state: LinkState,
   parties: readonly DocumentParty[],
 ): { cards: Set<string>[]; sure: Set<string>[] } {
-  const people = withoutKinship(parties).map((one) =>
-    expandParties([one]).map(withCivility),
-  );
+  const people = withoutKinship(
+    parties,
+    state.candidates.flatMap((one) => one.names),
+  ).map((one) => expandParties([one]).map(withCivility));
   const all = people.flat();
   state.firstNames = all.filter(isFirstNameOnly).map((one) => one.name);
   state.companions = companions(all, state.candidates.map(eligible));

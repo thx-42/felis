@@ -1,8 +1,9 @@
 import type { DocumentParty } from "@felis/shared";
+import { fold } from "../documents/fold.ts";
 import { birthNameKey } from "./birth-name.ts";
 import { generationOf, parseName, sexOfName } from "./name-parse.ts";
 import { isRoleOnly } from "./name-role.ts";
-import { sameWords } from "./same-name.ts";
+import { sameFullName, sameWords } from "./same-name.ts";
 
 const marriedForm =
   /^(.+?)[,\s]+(?:épouse|epouse|ép\.|mariée|verheiratete|married to)\s+(.+?)(?:[,\s]+(?:née|nee|geb\.|born)\s+.+)?$/iu;
@@ -63,20 +64,36 @@ function byMarriedName(party: DocumentParty): DocumentParty {
 const kinshipNote =
   /\s*\(\s*(?:fille|m[èe]re|conjointe?|veuf|veuve|[ée]poux|[ée]pouse|daughter|mother|wife|husband|widow|spouse)\s*\)\s*$/iu;
 
+const deceasedRole =
+  /^(?:defunte?|decedee?|de cujus|deceased|decedent|verstorbene?r?|erblasser(?:in)?|fallecid[oa]|difunt[oa]|causante|故人|被相続人|被继承人|逝者)(?!\p{L})/u;
+const deathDate =
+  /^(?:date (?:de |du )?deces|date of death|todesdatum|sterbedatum|fecha de (?:fallecimiento|defuncion)|死亡日期?|没年月日)$/u;
+
+/** The one an estate paper is about: the « (fils) » it lists are theirs. */
+const isDeceased = ({ role, data }: DocumentParty) =>
+  deceasedRole.test(fold(role ?? "")) ||
+  data.some(({ key }) => deathDate.test(fold(key)));
+
 /**
- * « Paul X (fils) » beside « Anne X (fille) » lists who is what to the
- * deceased: no part of a name. Two people of one name keep what tells them apart.
+ * « Paul X (fils) » beside « Anne X (fille) », or in the estate of « Jean X »,
+ * says who is what to the deceased: no part of a name. Two people of one name,
+ * in the paper or already known apart, keep what tells them apart.
  */
 export function withoutKinship(
   parties: readonly DocumentParty[],
+  known: readonly string[] = [],
 ): DocumentParty[] {
-  if (!parties.some((party) => kinshipNote.test(party.name)))
+  if (!parties.some((one) => kinshipNote.test(one.name) || isDeceased(one)))
     return [...parties];
   return parties.map((party) => {
     if (party.kind !== "person") return party;
-    const twin = parties.some(
-      (other) => other !== party && sameWords(other.name, party.name),
-    );
+    const twin =
+      parties.some(
+        (other) => other !== party && sameWords(other.name, party.name),
+      ) ||
+      known.some(
+        (name) => generationOf(name) && sameFullName(name, party.name),
+      );
     const name = party.name.replace(kinshipNote, "");
     return {
       ...party,

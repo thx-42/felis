@@ -201,3 +201,7 @@ test("a customer service desk is its company", () => {
   );
   expect(party).toMatchObject({ name: "Netflix", kind: "company" });
 });
+
+test("« M. MARTIN » keeps his civility: one letter is no logo", () => {
+  expect(repairName("MARTIN", "Facture pour M. MARTIN")).toBe("M. MARTIN");
+});
