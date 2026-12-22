@@ -21,8 +21,27 @@ export const shownAsChild = (facts: readonly Field[]) =>
   facts.some(({ value }) => childhood.test(value.trim()));
 
 type Side = { names: readonly string[]; facts: readonly Field[] };
+/** « Mlle », « Miss »: they tell a sex, not an age. */
+const youngTitle =
+  /^\s*(?:mlle|mademoiselle|miss|master|srta|señorita|fräulein)(?![\p{L}])/iu;
+
 const addressedAsAdult = ({ names }: Side) =>
-  names.some((name) => sexOfName(name) !== undefined);
+  names.some((name) => sexOfName(name) !== undefined && !youngTitle.test(name));
+
+/**
+ * One digit of difference is as likely a slip (typing, OCR) as another person:
+ * worth asking about rather than a second card made without a word.
+ */
+export function oneDigitApart(mine: Profile, theirs: Profile): boolean {
+  const written = [...(theirs.get("birthDate") ?? [])];
+  return [...(mine.get("birthDate") ?? [])].some((born) =>
+    written.some(
+      (other) =>
+        born.length === other.length &&
+        [...born].filter((digit, at) => digit !== other[at]).length === 1,
+    ),
+  );
+}
 
 /**
  * « M. » and « Mme » are adults: a child's birth date cannot be theirs, and a

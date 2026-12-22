@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { sameAddress } from "./field-compare.ts";
+import { bestCandidate } from "./identity-resolve.ts";
 import { profileOf } from "./profile-match.ts";
 
 const born = (value: string, key = "Date de naissance") => [
@@ -34,4 +35,41 @@ test("one street name in two towns is two addresses", () => {
   expect(
     sameAddress("12 rue de la gare", "12 rue de la gare 75012 paris"),
   ).toBe(true);
+});
+
+test("one wrong digit in a birth date asks, another date does not", () => {
+  const paul = {
+    id: "paul",
+    kind: "person" as const,
+    names: ["Paul Martin"],
+    facts: [{ key: "Date de naissance", value: "14/03/1981" }],
+  };
+  const read = (value: string) =>
+    bestCandidate(
+      "Paul Martin",
+      { kind: "person", data: [{ key: "Date de naissance", value }] },
+      [paul],
+      80,
+    );
+  expect(read("1990-07-22")).toBeUndefined();
+  const slip = read("14/03/1984");
+  expect(slip?.score).toBeGreaterThanOrEqual(50);
+  expect(slip?.score).toBeLessThan(80);
+  expect(read("02/11/2011")).toBeUndefined();
+});
+
+test("« Mlle » says nothing of an age", () => {
+  const lea = {
+    id: "lea",
+    kind: "person" as const,
+    names: ["Léa Martin"],
+    facts: [{ key: "Date de naissance", value: "07/06/2015" }],
+  };
+  const best = bestCandidate(
+    "Mlle Léa Martin",
+    { kind: "person", data: [] },
+    [lea],
+    80,
+  );
+  expect(best?.score).toBeGreaterThanOrEqual(80);
 });

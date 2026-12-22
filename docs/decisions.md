@@ -5360,3 +5360,9 @@ proche, un seul pose une question. Âge et civilité empêchent de confondre un 
 homonymes. Un lien entre deux fiches n'est demandé qu'une fois, quelle que soit sa formulation. La
 fiche d'un membre est créée dès qu'un document donne son nom complet. Limite connue : deux couples
 de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-identites.md`.
+
+## D-370 — Une faute d'un chiffre sur une naissance pose une question ; « Mlle » ne dit pas l'âge (2026-12-22)
+
+Deux dates de naissance qui ne diffèrent que d'un chiffre, sur le même nom complet, peuvent être une
+faute de frappe ou d'OCR : felis demande au lieu de créer une seconde fiche sans rien dire. « Mlle »,
+« Miss » et leurs équivalents ne font plus passer une personne pour un adulte. 

@@ -2,8 +2,10 @@ import type { DocumentParty } from "@felis/shared";
 import { birthNames } from "./birth-name.ts";
 import { clue } from "./identity-clue.ts";
 import { type Field, statsOf } from "./identity-stats.ts";
+import { oneDigitApart } from "./life-stage.ts";
 import { type MatchCandidate, matchScore } from "./name-match.ts";
 import { parseName } from "./name-parse.ts";
+import { profileOf } from "./profile-match.ts";
 
 export type Resolvable = MatchCandidate & {
   kind: "person" | "company";
@@ -172,11 +174,16 @@ function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
  * The same first and family name with nothing solid against it is at least a
  * question: a second card of the same name would be made without a word.
  */
-function deservesQuestion(result: ReturnType<typeof matchScore>): boolean {
+function deservesQuestion(
+  result: ReturnType<typeof matchScore>,
+  slip: boolean,
+): boolean {
   return (
     result.reasons.includes("sameName") &&
     ["given", "family"].every((field) => result.shared.includes(field)) &&
-    !result.clues.some((one) => one.bits <= -6)
+    !result.clues.some(
+      (one) => one.bits <= -6 && !(slip && one.field === "birthDate"),
+    )
   );
 }
 
@@ -200,7 +207,11 @@ export function bestCandidate<T extends Resolvable>(
         : { ...result, score: Math.min(result.score, linkAt - 1) },
     )
     .map((result) =>
-      result.score < 50 && deservesQuestion(result)
+      result.score < 50 &&
+      deservesQuestion(
+        result,
+        oneDigitApart(profileOf(party.data), profileOf(result.candidate.facts)),
+      )
         ? { ...result, score: 50 }
         : result,
     )
