@@ -120,13 +120,6 @@ export async function ownResults(
   const locale = workspaceLocale(deps.db, job.workspaceId);
   for (const call of openCalls(steps)) {
     const { toolCallId, toolName } = call;
-    if (agent.offeredTools && !agent.offeredTools.has(toolName)) {
-      results.set(
-        toolCallId,
-        translate(locale, "runs:model.unknownTool", { name: toolName }),
-      );
-      continue;
-    }
     if (toolName === "ask_user") continue;
     if (toolName === handoverToolName) {
       if (handoverAsk(job.agentMemberId, call.input)) continue;
@@ -145,7 +138,14 @@ export async function ownResults(
     ) {
       continue;
     }
-    if (isLookup(toolName)) {
+    // Checked after the journal: a tool that ran keeps its result, even if
+    // it is no longer offered by the time the step settles.
+    if (agent.offeredTools && !agent.offeredTools.has(toolName)) {
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.unknownTool", { name: toolName }),
+      );
+    } else if (isLookup(toolName)) {
       const where = { deps, job, offered: agent.offered };
       results.set(toolCallId, await runLookup(where, call));
     } else if (isCardTool(toolName)) {
