@@ -5390,8 +5390,8 @@ document est la première trouvée dans l'une de ses tranches.
 
 ## D-372 — Un petit scan est agrandi avant l'OCR (2026-12-22)
 
-Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait 70
-% des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
+Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait
+70 % des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
 page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo reste telle quelle.
 `@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. `image-size` (MIT)
 lit d'abord la taille annoncée : une image de quelques kilo-octets peut en déclarer des gigaoctets.
@@ -5519,3 +5519,10 @@ du fichier. Une réponse coupée avant la fin est redemandée une fois.
 Le modèle relevait « Date d’ouverture des droits » d’une carte Vitale mais laissait le papier sans
 date ; trois formulations de la consigne n’y ont rien changé. Le code reprend la date d’émission, de
 délivrance, d’ouverture des droits ou de début de validité déjà lue, sans aucun token.
+
+## D-383 — Un sigle de trois lettres ne suffit pas à fusionner deux entreprises (2026-12-22)
+
+« MAE » est le sigle de plusieurs entreprises : sans autre indice commun, felis pose la question au
+lieu de réunir les fiches. « (fils) » après un nom, dans un papier de succession, est un lien de
+parenté et ne crée plus une seconde personne. Un lien écarté par quelqu’un ne revient pas à la lecture
+suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche que d’autres voient.
