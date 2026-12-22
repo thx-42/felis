@@ -81,6 +81,8 @@ export class ImessageSupervisor {
 
   stop(): void {
     this.#generation += 1;
+    // A sync still in flight belongs to the old generation: it blocks nothing.
+    this.#syncing = false;
     clearInterval(this.#timer);
     this.#timer = undefined;
     for (const loop of this.#loops.values()) loop.stop();
