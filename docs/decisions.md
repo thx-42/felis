@@ -5493,3 +5493,11 @@ Neuf liens utiles sur dix joignent deux parties du même fichier. Le modèle les
 position ; le code trouve leurs fiches une fois créées. Avant, un lien se perdait si la fiche de
 l’autre n’existait pas encore, et chaque lien coûtait un long identifiant. Une fiche que le fichier ne
 nomme pas reste désignée par un identifiant court (« c3 »).
+
+## D-379 — Un lien dit à l’envers est remis à l’endroit par le code (2026-12-22)
+
+Quand le mot du lien est le rôle de l’autre partie dans le fichier (« Amazon, client de Julien » alors
+que Julien est le client), les deux bouts sont échangés. Un « conjoint » attribué à une entreprise
+revient à la seule autre personne que l’indice nomme, sinon il est écarté. « Léa, Tom, Inès Roy » donne
+trois fiches, sans les données du groupe. Le contexte n’envoie plus les fiches que rien ne rattache au
+fichier (ni valeur commune, ni mot du nom) : sur 593 lectures rejouées, aucune ne portait de lien.

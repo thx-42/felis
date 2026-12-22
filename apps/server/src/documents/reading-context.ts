@@ -23,6 +23,21 @@ function matchingEntity(keys: Set<string>, text: string) {
   };
 }
 
+/** A relative shares a word of the name: worth its place even without a match. */
+function namesakeIn(text: string) {
+  const whole = fold(text);
+  const words = new Set(whole.split(" "));
+  return (name: string) =>
+    fold(name)
+      .split(" ")
+      .some((word) =>
+        // Chinese and Japanese write no space between words.
+        /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(word)
+          ? whole.includes(word)
+          : word.length > 2 && words.has(word),
+      );
+}
+
 const maxContextBytes = 4096;
 
 /** A card carries one address once per file that wrote it. */
@@ -77,7 +92,11 @@ export async function readingContext(
     row.values = row.values.filter((value) => value.confirmed !== false);
   for (const key of addObjectLinks(db, workspace, visible, input.text))
     keys.add(`reference:${key}`);
-  const cards = visible.map((row) => cardLine(row, matches, addedBy));
+  const namesake = namesakeIn(input.text);
+  // A card nothing in the file touches only costs tokens.
+  const cards = visible
+    .map((row) => cardLine(row, matches, addedBy))
+    .filter((one) => one.uploader || one.matches || namesake(one.name));
   cards.sort(
     (a, b) =>
       Number(b.uploader ?? false) - Number(a.uploader ?? false) ||

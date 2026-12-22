@@ -219,7 +219,7 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
       ],
     };
     setReply(reply);
-    await upload(server.browser, "lease.txt", "Bail");
+    await upload(server.browser, "lease.txt", "Bail Azur");
     await idle();
     const relation = cards(scene)
       .flatMap((card) => card.items)
@@ -280,7 +280,7 @@ test("automatic links use the saved threshold and only doubtful facts reach chat
       ],
     };
     setReply(reply);
-    await upload(server.browser, "lease.txt", "Bail");
+    await upload(server.browser, "lease.txt", "Bail Azur");
     await idle();
     const graph = knowledgeSchema.parse(
       await (await server.browser.get(`${base}/knowledge`)).json(),

@@ -16,6 +16,9 @@ const peer =
 type Fields = Parameters<typeof profileOf>[0];
 export type Side = { company: boolean; facts: Fields };
 
+/** Spouses, brothers, sisters: the same word from both sides. */
+export const isPeerTie = (relation: string) => peer.test(fold(relation));
+
 const bornOn = (facts: Fields) =>
   [...(profileOf(facts).get("birthDate") ?? [])][0];
 
@@ -34,7 +37,7 @@ export function kinVerdict(
   if (!word) return "keep";
   if (party.company || card.company)
     // « parent d’élève », « enfant accueilli » are ties with a school.
-    return said.replace(word, "").trim() ? "keep" : "drop";
+    return word !== peer && said.replace(word, "").trim() ? "keep" : "drop";
   const mine = bornOn(party.facts);
   const theirs = bornOn(card.facts);
   if (word === peer || !mine || !theirs || mine === theirs) return "keep";

@@ -88,13 +88,34 @@ export function withoutKinship(
   });
 }
 
-/** A couple written as one party ("M. et Mme X") is two people. */
+const lastName = /(?:(?:de|du|des|la|le|van|von|der|ben|el|al)\s+)*\S+$/iu;
+
+/** « Léa, Tom et Inès Roy » lists three people who share the last one's family name. */
+function listedPeople(name: string): string[] {
+  const parts = name
+    .split(/\s*,\s*(?:(?:et|and|und|y)\s+)?|\s+(?:et|and|und|y)\s+|\s*&\s*/iu)
+    .filter(Boolean);
+  const last = parts.at(-1) ?? "";
+  const first = parts.slice(0, -1);
+  const family = lastName.exec(last)?.[0] ?? "";
+  // « ROY, Jean, Paul » is one person: a list ends with a full name.
+  if (first.length < 2 || family === last) return [];
+  if (first.some((part) => !/^\p{Lu}[\p{Ll}\p{M}]+(?:-\p{L}+)?$/u.test(part)))
+    return [];
+  return [...first.map((part) => `${part} ${family}`), last];
+}
+
+/** A couple or a list written as one party ("M. et Mme X") is several people. */
 export function expandParties(
   parties: readonly DocumentParty[],
 ): DocumentParty[] {
   return parties.map(byMarriedName).flatMap((party) => {
     if (party.kind !== "person") return [party];
     if (isRoleOnly(party.name)) return [];
+    const listed = listedPeople(party.name);
+    // What the file says of the group (birth dates…) is nobody's in particular.
+    if (listed.length)
+      return listed.map((name) => ({ ...party, name, data: [] }));
     const parsed = parseName(party.name);
     if (!parsed.couple) return [party];
     return parsed.people.map((one) => ({ ...party, name: one.label }));

@@ -37,3 +37,12 @@ test("keeps the birth surname prefix with the birth name", () => {
   expect(one?.name).toBe("Mme Ada Azur");
   expect(one?.data[0]?.value).toBe("Le Gall");
 });
+
+test("a list of first names sharing a family name is as many people", () => {
+  const names = (name: string) =>
+    expandParties([party(name)]).map((one) => one.name);
+  const three = ["Léa Roy", "Tom Roy", "Inès Roy"];
+  expect(names("Léa, Tom, Inès Roy")).toEqual(three);
+  expect(names("Léa, Tom et Inès Roy")).toEqual(three);
+  expect(names("ROY, Jean, Paul")).toEqual(["ROY, Jean, Paul"]);
+});

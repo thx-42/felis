@@ -11,6 +11,7 @@ const daughter = born("07/06/2011");
 
 test("a family word said of a company is no tie", () => {
   expect(kinVerdict("conjoint", mother, company)).toBe("drop");
+  expect(kinVerdict("époux (défunt)", mother, company)).toBe("drop");
   expect(kinVerdict("enfant accueilli", daughter, company)).toBe("keep");
   expect(kinVerdict("parent d’élève", mother, company)).toBe("keep");
   expect(kinVerdict("client", mother, company)).toBe("keep");

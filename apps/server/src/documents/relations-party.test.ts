@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import { betweenParties, namedRelations } from "./relations-party.ts";
 
 const said = { relation: "supplier", evidence: "header", confidence: 95 };
-const parties = [{ name: "Gaz SA" }, { name: "M. et Mme Roy" }];
+const parties = [
+  { name: "Gaz SA", kind: "company" as const, role: "émetteur" },
+  { name: "M. et Mme Roy", kind: "person" as const, role: "client" },
+];
 
 test("a tie between two parties lands on each card the other one was given", () => {
   const named = namedRelations(
@@ -31,4 +34,38 @@ test("a short card id gives the real card; a made-up one or oneself gives nothin
     ids,
   );
   expect(named.map((one) => one.cardId)).toEqual(["real"]);
+});
+
+test("a tie told backwards is turned round by the roles the file gives", () => {
+  const ends = (relation: string) =>
+    namedRelations(
+      [{ ...said, relation, partyId: 1, toPartyId: 2 }],
+      parties,
+      new Map(),
+    ).map((one) => [one.party, one.toParty]);
+  expect(ends("client")).toEqual([["M. et Mme Roy", "Gaz SA"]]);
+  expect(ends("fournisseur")).toEqual([["Gaz SA", "M. et Mme Roy"]]);
+});
+
+test("a spouse given as the bank is the other person the clue names, or nobody", () => {
+  const person = (name: string) => ({
+    name,
+    kind: "person" as const,
+    role: "titulaire",
+  });
+  const joint = [
+    { name: "Banque du Rhône", kind: "company" as const, role: "émetteur" },
+    person("M. Paul Roy-Vidal"),
+    person("Mme Anne Roy-Vidal"),
+  ];
+  const ends = (evidence: string) =>
+    namedRelations(
+      [{ ...said, relation: "conjoint", evidence, partyId: 1, toPartyId: 2 }],
+      joint,
+      new Map(),
+    ).map((one) => [one.party, one.toParty]);
+  expect(ends("Compte joint de Paul et Anne Roy-Vidal")).toEqual([
+    ["Mme Anne Roy-Vidal", "M. Paul Roy-Vidal"],
+  ]);
+  expect(ends("Compte joint")).toEqual([]);
 });
