@@ -1,0 +1,229 @@
+{
+  "workspace": {
+    "home": "Maison",
+    "personal": "Mon espace",
+    "general": "général"
+  },
+  "agents": {
+    "minou": "Agent principal",
+    "caramel": "Courrier",
+    "luna": "Voyages",
+    "tofu": "Comptabilité",
+    "pixel": "Maison et sauvegardes",
+    "olive": "Recherches"
+  },
+  "thread": {
+    "summary": "Bonjour Camille. Voici la nuit en quatre lignes :\n\n- **Caramel** a trié 14 mails et n'en a gardé que deux pour toi.\n- **Pixel** a vérifié les sauvegardes : tout est bon.\n- **Tofu** a classé la facture d'électricité : 12 € de moins que le mois dernier.\n\nUne seule chose attend ta réponse : le devis de la cuisine.",
+    "trains": "J'ai regardé les trains pour Lisbonne : deux allers-retours à 64 € le 9 mai, départ à 7 h 12. Je les mets de côté, sans rien réserver.",
+    "ask": "@caramel il dit quoi, ce devis ?",
+    "quote": "Il est descendu à 6 480 €, pose comprise. Il me manque juste ton choix.\n\nChêne ou stratifié ?",
+    "question": "Chêne ou stratifié ?",
+    "choices": {
+      "oak": "Chêne",
+      "laminate": "Stratifié"
+    },
+    "details": {
+      "oak": "+ 310 € et deux semaines de délai",
+      "laminate": "6 480 €, pose comprise"
+    },
+    "search": {
+      "summary": "trains Paris Lisbonne 9 mai",
+      "output": "2 résultats : 7 h 12 → 21 h 40, 64 € · 9 h 05 → 23 h 30, 64 €"
+    },
+    "fetch": {
+      "output": "Tarif Prem's : 64 € par personne, échangeable jusqu'à la veille."
+    },
+    "replies": {
+      "noted": "C'est noté, Camille. Je m'en occupe et je te dis dès que c'est fait.",
+      "received": "Bien reçu. Je regarde ça tout de suite."
+    }
+  },
+  "today": {
+    "callSummary": "répondre au plombier pour confirmer mardi",
+    "question": "Le dentiste de Léo peut jeudi 17 h ou mardi 9 h. Lequel je prends ?",
+    "choices": {
+      "thursday": "Jeudi 17 h",
+      "tuesday": "Mardi 9 h"
+    },
+    "activity": {
+      "mail": {
+        "title": "Courrier",
+        "excerpt": "14 mails triés, deux gardés pour toi : le devis de la cuisine et la convocation de l'école."
+      },
+      "backups": {
+        "title": "Sauvegardes",
+        "excerpt": "Sauvegardes vérifiées cette nuit : tout est bon, rien à restaurer."
+      },
+      "invoices": {
+        "title": "Factures",
+        "excerpt": "Facture d'électricité classée : 12 € de moins que le mois dernier."
+      }
+    }
+  },
+  "org": {
+    "travel": "Voyage"
+  },
+  "tasks": {
+    "board": "Général",
+    "columns": {
+      "todo": {
+        "name": "À faire",
+        "description": "Ce qui attend."
+      },
+      "doing": {
+        "name": "En cours",
+        "description": "Ce sur quoi on travaille."
+      },
+      "review": {
+        "name": "À vérifier",
+        "description": "Prêt pour un coup d'œil."
+      },
+      "done": {
+        "name": "Fait",
+        "description": "Terminé."
+      }
+    },
+    "seeds": {
+      "monday": {
+        "title": "Préparer le point du lundi",
+        "description": "Les sujets à passer en revue avec toute la famille.\n\n- [x] Relire l'agenda de la semaine\n- [ ] Lister les factures à payer\n- [ ] Préparer les menus"
+      },
+      "menu": {
+        "title": "Chercher une idée de menu",
+        "description": "Trois repas simples pour la semaine.\n\n- [ ] Un plat végétarien\n- [ ] Un plat que Léo mange sans discuter"
+      },
+      "invoices": {
+        "title": "Classer les factures de mars",
+        "description": "Ranger chaque facture dans le bon dossier de la bibliothèque.\n\n- [x] Électricité\n- [x] Internet\n- [ ] Chauffagiste\n- [ ] Cantine"
+      },
+      "hotel": {
+        "title": "Réserver l'hôtel à Graça",
+        "description": "Trois nuits à Lisbonne, près du tram 28, annulation gratuite."
+      },
+      "reminder": {
+        "title": "Envoyer la relance de la facture 107",
+        "description": "Relancer poliment le client.\n\n- [x] Retrouver la facture\n- [x] Rédiger le message\n- [x] L'envoyer"
+      }
+    },
+    "goal": {
+      "title": "Organiser le voyage à Lisbonne",
+      "objective": "Trouver un hôtel à Graça pour trois nuits, avec annulation gratuite, et préparer le trajet.",
+      "criteria": {
+        "hotel": "Un hôtel réservé à Graça",
+        "cancellation": "Annulation gratuite",
+        "porto": "Les billets de train depuis Porto",
+        "portoNote": "Pas encore trouvé de créneau le dimanche."
+      }
+    }
+  },
+  "library": {
+    "notes": {
+      "boiler": {
+        "title": "Chauffagiste Durand",
+        "body": "# Chauffagiste Durand\n\nEntretien chaudière : 186,40 € en mars.\n\nTechnicien : Karim.\n\nPrévenir en mars.\n\nVoir [[Paul Girard]] et [[Logement Studio 12]].\n"
+      },
+      "studio": {
+        "title": "Logement Studio 12",
+        "body": "# Logement Studio 12\n\nLe studio que Paul Girard nous loue, rue des Tanneurs.\n\n- Loyer : 640 € par mois, le 5\n- Chaudière entretenue par [[Chauffagiste Durand]]\n- Préavis de départ : trois mois\n"
+      },
+      "menus": {
+        "title": "Menus de la semaine",
+        "body": "# Menus de la semaine\n\n- Lundi : soupe de potimarron\n- Mardi : cantine pour Léo, pâtes au pesto pour nous\n- Jeudi : poisson, riz\n"
+      },
+      "paul": {
+        "title": "Paul Girard",
+        "body": "# Paul Girard\n\nPropriétaire du [[Logement Studio 12]]. Il préfère qu'on lui écrive plutôt qu'on l'appelle.\n"
+      },
+      "canteen": {
+        "title": "Cantine",
+        "body": "# Cantine\n\nLe menu et la facture arrivent par mail le lundi. Paiement avant le mardi midi.\n"
+      }
+    },
+    "documents": {
+      "boiler": {
+        "name": "facture-chauffagiste-durand.pdf",
+        "type": "Facture",
+        "summary": "Facture d'entretien de la chaudière, réglée par virement.",
+        "fields": {
+          "amount": "Montant",
+          "issuer": "Émetteur"
+        },
+        "values": {
+          "amount": "186,40 €",
+          "issuer": "Chauffagiste Durand"
+        },
+        "where": "page 1"
+      },
+      "studio": {
+        "name": "bail-studio-12.pdf",
+        "type": "Contrat",
+        "summary": "Bail du studio 12 : loyer de 640 € par mois, préavis de trois mois.",
+        "fields": {
+          "rent": "Loyer"
+        },
+        "values": {
+          "rent": "640 €"
+        },
+        "where": "page 2"
+      },
+      "canteen": {
+        "name": "facture-cantine-mars.pdf",
+        "type": "Facture",
+        "summary": "Cantine de février pour Léo : 74,20 €, à payer avant le mardi 10 à midi.",
+        "fields": {
+          "amount": "Montant"
+        },
+        "values": {
+          "amount": "74,20 €"
+        },
+        "where": "page 1"
+      }
+    },
+    "skills": {
+      "classify": {
+        "name": "classer-une-facture",
+        "description": "Range une facture dans le bon dossier et note son montant."
+      },
+      "followUp": {
+        "name": "relancer-un-client",
+        "description": "Écrit une relance polie, ferme, jamais agressive."
+      }
+    },
+    "memories": {
+      "canteen": "Léo mange à la cantine le mardi et le jeudi.",
+      "write": "Camille préfère qu'on lui écrive plutôt qu'on l'appelle.",
+      "parents": "La réunion de parents a lieu le vendredi soir."
+    }
+  },
+  "agenda": {
+    "plannedDescription": "{title}, à préparer avec Minou.",
+    "seeds": {
+      "morning": "Point du matin",
+      "canteen": "Cantine : échéance",
+      "dentist": "Dentiste de Léo",
+      "parents": "Réunion de parents"
+    }
+  },
+  "files": {
+    "quote": "Devis cuisine.pdf",
+    "school": "Convocation école.pdf",
+    "bill": "Facture électricité.pdf"
+  },
+  "workflows": {
+    "name": "Mails de la cantine",
+    "description": "Chaque lundi, Caramel lit les mails de la cantine et vous écrit s'il y a quelque chose à payer.",
+    "nodes": {
+      "schedule": "Chaque lundi, 8:00",
+      "quarantine": "Lit les mails de la cantine",
+      "judge": "Juge s'il y a quelque chose à payer",
+      "message": "Vous écrit, ou se tait"
+    },
+    "instructions": "Dis s'il y a une facture de cantine à payer cette semaine, et pour quand.",
+    "steps": {
+      "schedule": "lundi 9 mars, 8:00",
+      "quarantine": "Facture de février : 74,20 €, échéance mardi midi.",
+      "judge": "Oui : 74,20 € à payer avant mardi midi.",
+      "message": "Message envoyé à Camille."
+    }
+  }
+}

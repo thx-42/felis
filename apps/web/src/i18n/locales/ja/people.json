@@ -113,7 +113,15 @@
     "start": "これで進める",
     "dismiss": "不要",
     "replyPlaceholder": "または自分の言葉で回答…",
-    "send": "送信"
+    "send": "送信",
+    "draftTitle": "これについて下書きを作りました",
+    "draft": "下書き",
+    "draftHint": "まだ何も送信していません。必要なら直してください。",
+    "draftOffer": "下書きを作って",
+    "drafting": "作成中…",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "mailDraft": "この下書きを {{address}} に送る"
   },
   "sources": {
     "empty": "まだ情報源がありません。",
@@ -131,5 +139,10 @@
     "left": "確認待ち · {{total}}件中{{left}}件",
     "allTrue": "すべて正しい"
   },
-  "verify": "要確認"
+  "verify": "要確認",
+  "connect": {
+    "button": "エージェントにつなぐ",
+    "title": "{{name}} をエージェントにつなぐ",
+    "hint": "{{name}} は felis アカウントなしで、このロールのワークスペースメンバーになります。本人がメッセージアプリからエージェントに送るコードが表示されます。"
+  }
 }

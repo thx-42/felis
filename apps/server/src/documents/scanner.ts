@@ -9,7 +9,7 @@ import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
 import type { DocumentDeps } from "../library/document-reading-store.ts";
 import { scannerDirectory, settings } from "../library/intake-settings.ts";
 import { extractText, readableMediaType } from "./extract.ts";
-import { keepText } from "./intake.ts";
+import { isBlankSource, keepText } from "./intake.ts";
 import { splitScan } from "./scan-split.ts";
 
 const media: Record<string, string> = {
@@ -83,7 +83,7 @@ export async function collectScanner(
           ),
         )
         .get();
-      if (known) continue;
+      if (known || isBlankSource(id, "scanner", hash)) continue;
       const extracted = await extractText({
         name: entry.name,
         mediaType,

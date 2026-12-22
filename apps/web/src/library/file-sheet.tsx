@@ -11,7 +11,7 @@ import { Button } from "../ui/button.tsx";
 import { DocumentPeopleDialog } from "./document-people-dialog.tsx";
 import { useDocument, useRetryDocument } from "./document-queries.ts";
 import { documentDate } from "./file-format.ts";
-import { FilePreview } from "./file-preview.tsx";
+import { FilePreview, isReadable } from "./file-preview.tsx";
 import { ReadingSteps } from "./file-progress.tsx";
 import {
   KeyFigures,
@@ -54,7 +54,7 @@ function TaskIcon() {
   );
 }
 
-/** What comes next: the agent's own task, or the question it asks first. */
+/** What comes next: what the agent proposes, or what was decided. */
 function NextStep({
   workspaceId,
   doc,
@@ -66,7 +66,7 @@ function NextStep({
   const followUps = useFollowUps(workspaceId);
   const next = doc.next;
   if (next === null || next.state === "dismissed") return null;
-  if (next.state === "question") {
+  if (next.state === "proposed") {
     const open = followUps.data?.find((one) => one.id === next.followUpId);
     return open ? (
       <FollowUpCard workspaceId={workspaceId} followUp={open} />
@@ -80,18 +80,11 @@ function NextStep({
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="text-[15px] font-medium">{next.title}</span>
         <span className="t3 text-[13px]">
-          {[
-            next.due
-              ? t("library.files.sheet.due", {
-                  date: documentDate(next.due, i18n.language),
-                })
-              : null,
-            doc.classifiedBy
-              ? t("library.files.sheet.inTasks", { name: doc.classifiedBy })
-              : null,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
+          {next.due
+            ? t("library.files.sheet.due", {
+                date: documentDate(next.due, i18n.language),
+              })
+            : null}
         </span>
       </span>
     </div>
@@ -221,7 +214,7 @@ function FileTab({
   const [showText, setShowText] = useState(false);
   return (
     <div className="flex flex-col gap-5">
-      {doc.status === "read" ? (
+      {isReadable(doc.status) ? (
         <div className="card overflow-hidden">
           <FilePreview scope={scope} doc={doc} query={query} />
         </div>

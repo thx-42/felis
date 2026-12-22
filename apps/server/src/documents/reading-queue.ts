@@ -1,47 +1,26 @@
-import { createHash } from "node:crypto";
-import type { DocumentProblem } from "@felis/shared";
-import type { Logger } from "pino";
-
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import {
-  type DocumentFile,
-  readDocumentFile,
-} from "../library/document-files.ts";
-import {
-  applyDocumentReading,
-  completeDocumentExtraction,
-  markDocumentFailed,
-  markDocumentRead,
-  setDocumentStage,
-  storedExtraction,
-} from "../library/document-reading-store.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
-import { type Extracted, extractText } from "./extract.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
+import { takeForReading } from "./ingestion.ts";
 import { finishBatch } from "./reading-findings.ts";
+import {
+  processReadingJob,
+  type ReadingLogger,
+  type ReadingRuntime,
+} from "./reading-job.ts";
 import { type ReadingJob, readingLine } from "./reading-line.ts";
-
-import { readParts } from "./reading-parts.ts";
 import type { ReadingAgent } from "./reading-types.ts";
 
 export * from "./reading-types.ts";
 
-type ReadingLogger = Pick<Logger, "warn" | "error">;
 const silentLogger: ReadingLogger = {
   warn: () => undefined,
   error: () => undefined,
 };
 
-type Configured = {
-  db: Database;
-  reader: ReadingAgent;
-  logger: ReadingLogger;
-  masker: Masker;
-};
-
 const identityMasker: Masker = { mask: (text) => text };
 
-let configured: Configured | undefined;
+let configured: ReadingRuntime | undefined;
 
 /** Registers the agent that reads new files for one server, with its logger. */
 export function configureReading(
@@ -49,6 +28,7 @@ export function configureReading(
   reader: ReadingAgent | undefined,
   logger?: ReadingLogger,
   masker?: Masker,
+  draft?: ReadingRuntime["draft"],
 ): void {
   configured =
     reader === undefined
@@ -58,13 +38,21 @@ export function configureReading(
           reader,
           logger: logger ?? silentLogger,
           masker: masker ?? identityMasker,
+          draft,
         };
 }
 
-type Job = ReadingJob;
+const MAX_CONCURRENCY = 4;
 const queue = readingLine;
+/** Files still waiting in the queue: one being read may be asked for again. */
+const queued = new Set<string>();
+/** Files currently being processed: never read the same file twice in parallel. */
+const active = new Map<string, ReadingJob>();
+/** Files read whose findings wait for the rest of what came with them. */
+const batch: ReadingJob[] = [];
+const jobKey = (job: ReadingJob) => `${libraryKey(job.target)}:${job.path}`;
 const waiters: Array<() => void> = [];
-let draining = false;
+let activeWorkers = 0;
 
 function settleWaiters(): void {
   for (const resolve of waiters.splice(0)) resolve();
@@ -72,159 +60,69 @@ function settleWaiters(): void {
 
 /** True once every queued file has been read and noted; used by tests. */
 export function idle(): Promise<void> {
-  if (!draining && queue.length === 0) return Promise.resolve();
+  if (activeWorkers === 0 && queue.length === 0) return Promise.resolve();
   return new Promise((resolve) => {
     waiters.push(resolve);
   });
 }
 
-export function readingRuntime(db: Database): Configured | undefined {
+export function readingRuntime(db: Database): ReadingRuntime | undefined {
   return configured !== undefined && configured.db === db
     ? configured
     : undefined;
 }
 
-function loggerOf(job: Job): ReadingLogger {
+function loggerOf(job: ReadingJob): ReadingLogger {
   return readingRuntime(job.deps.db)?.logger ?? silentLogger;
 }
 
-async function extractJob(file: DocumentFile): Promise<Extracted | null> {
-  return extractText({
-    bytes: file.bytes,
-    mediaType: file.mediaType,
-    name: file.name,
-  });
-}
-
-/** The agent reads the text; what stopped it, if anything (D-305). */
-async function readAgentNote(
-  job: Job,
-  name: string,
-  text: string,
-): Promise<DocumentProblem | null> {
-  const runtime = readingRuntime(job.deps.db);
-  if (text.trim() === "") return "noText";
-  if (!runtime) return "noReader";
-  setDocumentStage(job.deps, job.target, job.path, "analysis");
-  try {
-    const outcome = await readParts(runtime.reader, {
-      db: job.deps.db,
-      dataDir: job.deps.dataDir,
-      target: job.target,
-      path: job.path,
-      name,
-      text: runtime.masker.mask(text),
-    });
-    if (!outcome) return "noReader";
-    const parsed = outcome.reading;
-    const document = await applyDocumentReading(
-      job.deps,
-      job.target,
-      job.path,
-      {
-        title: parsed.title?.trim() || null,
-        type: parsed.type.trim(),
-        date: parsed.date,
-        summary: parsed.summary.trim(),
-        data: parsed.data,
-        parties: parsed.parties,
-        events: parsed.events,
-        text: runtime.masker.mask(text),
-        relations: parsed.relations,
-        followUp: parsed.followUp,
-        readerMemberId: outcome.readerMemberId,
-        masker: runtime.masker,
-      },
-    );
-    if (typeof job.target === "string" || job.target.kind === "workspace")
-      job.document = document;
-    return null;
-  } catch (error) {
-    runtime.logger.warn(
-      { err: error, path: job.path },
-      "document reading by agent failed; keeping extracted text",
-    );
-    return "agentFailed";
+/** Classifies the files held in one library, oldest first. */
+export function releaseDocuments(
+  deps: { db: Database; dataDir: string },
+  target: LibraryTarget,
+  statuses: ("waiting" | "unclassified")[],
+): void {
+  for (const path of takeForReading(deps.db, target, statuses)) {
+    enqueueReading(deps, target, path);
   }
 }
 
-async function processJob(job: Job): Promise<void> {
-  const logger = loggerOf(job);
-  let file: DocumentFile;
-  try {
-    file = await readDocumentFile(job.deps.dataDir, job.target, job.path);
-  } catch (error) {
-    logger.warn(
-      { err: error, path: job.path },
-      "document file could not be opened for reading",
-    );
-    await markDocumentFailed(job.deps, job.target, job.path, "missing");
-    return;
-  }
-  // A restart during the agent's reading keeps the text: only that step runs.
-  const fingerprint = createHash("sha256").update(file.bytes).digest("hex");
-  const stored = storedExtraction(job.deps, job.target, job.path, fingerprint);
-  if (!stored) setDocumentStage(job.deps, job.target, job.path, "text");
-  const extracted = stored ?? (await extractOrFail(job, file));
-  if (!extracted) return;
-  if (!stored) {
-    try {
-      await completeDocumentExtraction(
-        job.deps,
-        job.target,
-        job.path,
-        extracted,
-        fingerprint,
-      );
-    } catch (error) {
-      logger.error(
-        { err: error, path: job.path },
-        "document text could not be stored",
-      );
-      await markDocumentFailed(job.deps, job.target, job.path, "damaged");
-      return;
-    }
-  }
-  const problem = await readAgentNote(job, file.name, extracted.text);
-  markDocumentRead(job.deps, job.target, job.path, problem);
+function hasEligibleJob(): boolean {
+  return queue.some((job) => !active.has(jobKey(job)));
 }
 
-/** The file's text, or null once it is marked failed. */
-async function extractOrFail(
-  job: Job,
-  file: DocumentFile,
-): Promise<Extracted | null> {
-  const logger = loggerOf(job);
-  let extracted: Extracted | null;
-  try {
-    extracted = await extractJob(file);
-  } catch (error) {
-    logger.warn({ err: error, path: job.path }, "document extraction failed");
-    await markDocumentFailed(job.deps, job.target, job.path, "damaged");
-    return null;
+function nextJob(): ReadingJob | undefined {
+  const index = queue.findIndex((job) => !active.has(jobKey(job)));
+  if (index === -1) return undefined;
+  const [job] = queue.splice(index, 1);
+  if (job) {
+    queued.delete(jobKey(job));
+    active.set(jobKey(job), job);
   }
-  if (extracted === null) {
-    logger.warn({ path: job.path }, "document type is not readable");
-    await markDocumentFailed(job.deps, job.target, job.path, "unreadableType");
-  }
-  return extracted;
+  return job;
 }
 
 async function drain(): Promise<void> {
-  const batch: Job[] = [];
   for (;;) {
-    const job = queue.shift();
+    const job = nextJob();
     if (!job) return;
     try {
-      await processJob(job);
+      await processReadingJob(job, {
+        runtime: readingRuntime(job.deps.db),
+        logger: loggerOf(job),
+        releaseWaiting: (deps, target) =>
+          releaseDocuments(deps, target, ["waiting"]),
+      });
     } catch (error) {
       loggerOf(job).error(
         { err: error, path: job.path },
         "document reading job failed",
       );
+    } finally {
+      active.delete(jobKey(job));
     }
     try {
-      await finishBatch(batch, job);
+      await finishBatch(batch, job, [...queue, ...active.values()]);
     } catch (error) {
       loggerOf(job).error(
         { err: error, path: job.path },
@@ -235,27 +133,36 @@ async function drain(): Promise<void> {
 }
 
 function ensureDrain(): void {
-  if (draining) return;
-  draining = true;
-  void drain()
-    .catch((error: unknown) => {
-      configured?.logger.error({ err: error }, "document reading queue failed");
-    })
-    .finally(() => {
-      draining = false;
-      if (queue.length === 0) settleWaiters();
-      else ensureDrain();
-    });
+  while (activeWorkers < MAX_CONCURRENCY && hasEligibleJob()) {
+    activeWorkers += 1;
+    void drain()
+      .catch((error: unknown) => {
+        configured?.logger.error(
+          { err: error },
+          "document reading queue failed",
+        );
+      })
+      .finally(() => {
+        activeWorkers -= 1;
+        if (activeWorkers === 0 && queue.length === 0) settleWaiters();
+        else if (hasEligibleJob()) ensureDrain();
+      });
+  }
 }
 
-/** Adds one file to the process-wide queue: a single file is read at a time. */
+/**
+ * Adds one file to the process-wide queue: up to MAX_CONCURRENCY files are read
+ * in parallel. A file someone just added goes before those read again.
+ */
 export function enqueueReading(
   deps: { db: Database; dataDir: string },
   target: LibraryTarget,
   path: string,
   addedBy?: string | null,
 ): void {
-  const job = { deps, target, path, addedBy };
+  const job: ReadingJob = { deps, target, path, addedBy };
+  if (queued.has(jobKey(job))) return;
+  queued.add(jobKey(job));
   const next =
     addedBy === undefined
       ? -1

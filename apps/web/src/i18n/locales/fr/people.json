@@ -114,7 +114,15 @@
     "start": "C’est parti",
     "dismiss": "Pas besoin",
     "replyPlaceholder": "Ou réponds avec tes mots…",
-    "send": "Envoyer"
+    "send": "Envoyer",
+    "draftTitle": "J’ai fait un brouillon pour ça",
+    "draft": "Brouillon",
+    "draftHint": "Rien n’est parti. Corrige-le si besoin.",
+    "draftOffer": "Prépare-moi un brouillon",
+    "drafting": "Rédaction…",
+    "copy": "Copier",
+    "copied": "Copié",
+    "mailDraft": "Envoyer ce brouillon à {{address}}"
   },
   "sources": {
     "empty": "Aucune source pour l’instant.",
@@ -132,5 +140,10 @@
     "left": "À vérifier · {{left}} sur {{total}}",
     "allTrue": "Tout est vrai"
   },
-  "verify": "À vérifier"
+  "verify": "À vérifier",
+  "connect": {
+    "button": "Connecter à un agent",
+    "title": "Connecter {{name}} à un agent",
+    "hint": "{{name}} devient membre du workspace avec ce rôle, sans compte felis. Tu reçois un code qu’elle envoie à l’agent depuis sa messagerie."
+  }
 }

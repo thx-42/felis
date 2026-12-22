@@ -9,7 +9,7 @@ import { channel, message, thread, upload } from "../db/schema.ts";
 import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
 import { publicRoom, settings } from "../library/intake-settings.ts";
 import { extractText, readableMediaType } from "./extract.ts";
-import { keepText } from "./intake.ts";
+import { isBlankSource, keepText } from "./intake.ts";
 
 type Deps = { db: Database; dataDir: string };
 const PAGE_SIZE = 30;
@@ -72,12 +72,16 @@ function knownIds(db: Database, id: string, origin: string): Set<string> {
 function pairsOf(
   posts: { id: string; mentions: unknown }[],
   known: Set<string>,
+  id: string,
+  origin: string,
 ): Pair[] {
   return posts.flatMap((post) =>
     (mentionsSchema.safeParse(post.mentions).data?.files ?? []).flatMap(
       (fileId) => {
         const externalId = `${post.id}#${fileId}`;
-        return known.has(externalId) ? [] : [{ externalId, fileId }];
+        return known.has(externalId) || isBlankSource(id, origin, externalId)
+          ? []
+          : [{ externalId, fileId }];
       },
     ),
   );
@@ -90,7 +94,7 @@ function* waitingFiles(db: Database, id: string, room: string, since: Date) {
   let before: Cursor | undefined;
   for (;;) {
     const posts = postsPage(db, id, room, since, before);
-    const pairs = pairsOf(posts, known);
+    const pairs = pairsOf(posts, known, id, origin);
     if (pairs.length) yield* filesFor(db, id, pairs);
     const last = posts.at(-1);
     if (!last || posts.length < PAGE_SIZE) return;

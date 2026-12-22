@@ -108,6 +108,7 @@ export async function startProject(
   requireWorkspaceRoom(db, row.workspaceId, row);
   const env = starter?.env(row.variables);
   setState(db, row.id, "starting");
+  let started = false;
   try {
     const result = await link.request({
       type: "project.start",
@@ -125,14 +126,20 @@ export async function startProject(
       { projectId: row.id, variables: Object.keys(env ?? {}) },
       "Project started",
     );
-    setState(db, row.id, result.state === "running" ? "running" : "error");
-    if (result.state === "running") {
+    started = result.state === "running";
+    setState(db, row.id, started ? "running" : "error");
+    if (started) {
       touchProject(db, row.id);
       await noteSetup(link, row.id, "preparing", "", starter?.logger);
       await cloneIfNeeded(link, toProject(row), starter?.logger);
       await installToolchain(link, row.id, starter?.logger);
     }
   } catch (error) {
+    if (started) {
+      await link
+        .request({ type: "project.stop", projectId: row.id })
+        .catch(() => undefined);
+    }
     setState(db, row.id, "error");
     throw error;
   }
@@ -146,6 +153,9 @@ export async function stopProject(
   projectId: string,
 ): Promise<Project> {
   const row = requireRow(db, projectId);
+  if (row.state === "archived") {
+    throw new AppError("PROJECT_ARCHIVED", "projects:errors.archived");
+  }
   setState(db, row.id, "stopping");
   try {
     await link.request({ type: "project.stop", projectId: row.id });

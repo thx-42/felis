@@ -98,7 +98,7 @@ export function partiesOf(
   return [...parties, ...rest];
 }
 
-/** What comes next for the file: the agent's task, or its question (D-307). */
+/** What comes next for the file: what the agent proposed, or what was decided. */
 export function nextOf(
   db: Database,
   scope: string,
@@ -111,18 +111,11 @@ export function nextOf(
     .orderBy(desc(followUp.createdAt))
     .get();
   if (!row) return null;
-  const state =
-    row.cardId !== null
-      ? "task"
-      : row.status === "proposed"
-        ? "question"
-        : row.status;
   return {
     title: row.title,
     due: row.dueDate,
-    state,
+    state: row.status,
     question: row.question,
-    cardId: row.cardId,
     followUpId: row.id,
   };
 }

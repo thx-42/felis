@@ -12,8 +12,7 @@ import { askMatch } from "../people/card-questions.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { rejected } from "../people/fact-review.ts";
 import { bestCandidate, decide } from "../people/identity-resolve.ts";
-import { matchRejection } from "../people/match-answer.ts";
-import { normalizedPartyName } from "../people/name-match.ts";
+import { matchRejection } from "../people/match-payload.ts";
 import { withoutHonorific } from "../people/name-parse.ts";
 import { notePartyAbout } from "../people/party-about.ts";
 import {
@@ -26,8 +25,6 @@ import { expandParties, withCivility } from "../people/party-expand.ts";
 import { groupHouseholds } from "./households.ts";
 import { type PartyCandidate, partyCandidates } from "./party-candidates.ts";
 import { noteRelations, type Relation } from "./relations.ts";
-
-export { normalizedPartyName };
 
 function linkKnownCard(
   db: Database,

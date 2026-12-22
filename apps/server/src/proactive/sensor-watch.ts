@@ -22,6 +22,7 @@ import {
   type Mail,
 } from "./imap.ts";
 import type { fetchOldMail } from "./imap-backfill.ts";
+import { beginRuns } from "./mail-runs.ts";
 import {
   errorCode,
   isSensorDue,
@@ -29,7 +30,6 @@ import {
   sensorTimeoutMs,
   withTimeout,
 } from "./sensor-check.ts";
-import { sensorListeners } from "./sensor-listeners.ts";
 import type { SensorRow } from "./sensor-store.ts";
 import type { WorkflowService } from "./workflows.ts";
 
@@ -121,44 +121,6 @@ function readMail(deps: SensorWatchDeps, row: MailRow): Promise<MailRead> {
     : readImap(deps, { ...row, config: row.config });
 }
 
-/** Records one run per mail and listener; what fails to record is logged. */
-function beginRuns(deps: SensorWatchDeps, row: MailRow, mails: Mail[]) {
-  const starts: (() => void)[] = [];
-  for (const mail of mails) {
-    for (const listener of sensorListeners(
-      deps.db,
-      row.workspaceId,
-      "mail",
-      row.id,
-    )) {
-      try {
-        starts.push(
-          deps.workflows.begin({
-            workspaceId: row.workspaceId,
-            workflowId: listener.workflowId,
-            nodeId: listener.nodeId,
-            output: {
-              from: mail.from,
-              subject: mail.subject,
-              content: mail.text,
-            },
-          }),
-        );
-      } catch (error) {
-        deps.logger.error(
-          {
-            code: errorCode(error),
-            sensorId: row.id,
-            workflowId: listener.workflowId,
-          },
-          "workflow launch failed",
-        );
-      }
-    }
-  }
-  return starts;
-}
-
 /**
  * Reads one mailbox. Where it stopped and the runs of its mails are recorded
  * together, so a restart neither loses a mail nor fires it twice; the runs
@@ -181,7 +143,17 @@ async function checkSensor(
   }
   // A mail that could not be kept rejects before the cursor moves: the same
   // batch is read again and what was already kept is recognized.
-  await ingestMail(deps, row, result.mails);
+  try {
+    await ingestMail(deps, row, result.mails);
+  } catch (error) {
+    // Its page says so; the check time stays, so the next turn tries again.
+    deps.db
+      .update(sensor)
+      .set({ error: errorCode(error) })
+      .where(eq(sensor.id, row.id))
+      .run();
+    throw error;
+  }
   const starts = deps.db.transaction(() => {
     const begun = beginRuns(deps, row, result.mails);
     deps.db

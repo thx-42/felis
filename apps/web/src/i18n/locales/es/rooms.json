@@ -630,7 +630,6 @@
         "other": "Otros",
         "parties": "A quién concierne",
         "due": "Antes del {{date}}",
-        "inTasks": "En las tareas de {{name}}",
         "showText": "Ver el texto leído",
         "method": {
           "pdfText": "el texto del PDF",
@@ -673,7 +672,20 @@
       },
       "peopleEditTitle": "Personas y empresas de {{name}}",
       "results_many": "{{count}} resultados",
-      "all_many": "{{count}} archivos"
+      "all_many": "{{count}} archivos",
+      "waiting": "Por clasificar",
+      "unclassified": "Sin clasificar",
+      "ingestion": {
+        "label": "Clasificación",
+        "auto": "Automática",
+        "batch": "En lotes de 5",
+        "manual": "Manual",
+        "run": "Clasificar ahora ({{count}})"
+      },
+      "showMore": "Mostrar más ({{remaining}} restantes)",
+      "uncategorized": "Sin clasificar",
+      "otherTypes": "Otros tipos",
+      "otherPeople": "Otras fichas"
     },
     "skills": {
       "listLabel": "Lista de habilidades",
@@ -784,7 +796,6 @@
       "yes": "Sí",
       "no": "No",
       "deadline": "{{title}} · antes del {{date}}",
-      "taskAdded": "Tarea añadida",
       "conflict": {
         "phone": "Dos teléfonos distintos para {{name}}",
         "email": "Dos correos distintos para {{name}}",

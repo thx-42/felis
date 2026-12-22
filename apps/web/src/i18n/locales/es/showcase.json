@@ -1,0 +1,229 @@
+{
+  "workspace": {
+    "home": "Casa",
+    "personal": "Mi espacio",
+    "general": "general"
+  },
+  "agents": {
+    "minou": "Agente principal",
+    "caramel": "Correo",
+    "luna": "Viajes",
+    "tofu": "Contabilidad",
+    "pixel": "Casa y copias de seguridad",
+    "olive": "Investigaciones"
+  },
+  "thread": {
+    "summary": "Hola, Camille. Esto es lo que ha pasado esta noche, en cuatro líneas:\n\n- **Caramel** ha clasificado 14 correos y solo ha guardado dos para ti.\n- **Pixel** ha comprobado las copias de seguridad: todo está bien.\n- **Tofu** ha archivado la factura de la luz: 12 € menos que el mes pasado.\n\nSolo queda una cosa esperando tu respuesta: el presupuesto de la cocina.",
+    "trains": "He mirado los trenes a Lisboa: dos idas y vueltas a 64 € el 9 de mayo, salida a las 7:12. Los dejo apartados, sin reservar nada.",
+    "ask": "@caramel, ¿qué dice ese presupuesto?",
+    "quote": "Ha bajado a 6 480 €, instalación incluida. Solo me falta que me digas cuál prefieres.\n\n¿Roble o laminado?",
+    "question": "¿Roble o laminado?",
+    "choices": {
+      "oak": "Roble",
+      "laminate": "Laminado"
+    },
+    "details": {
+      "oak": "+ 310 € y dos semanas de plazo",
+      "laminate": "6 480 €, instalación incluida"
+    },
+    "search": {
+      "summary": "trenes París Lisboa 9 mayo",
+      "output": "2 resultados: 7:12 → 21:40, 64 € · 9:05 → 23:30, 64 €"
+    },
+    "fetch": {
+      "output": "Tarifa Prem's: 64 € por persona, canjeable hasta el día anterior."
+    },
+    "replies": {
+      "noted": "Anotado, Camille. Me encargo y te aviso en cuanto esté hecho.",
+      "received": "Recibido. Lo miro ahora mismo."
+    }
+  },
+  "today": {
+    "callSummary": "responder al fontanero para confirmar el martes",
+    "question": "El dentista de Léo puede el jueves a las 17:00 o el martes a las 9:00. ¿Cuál elijo?",
+    "choices": {
+      "thursday": "Jueves 17:00",
+      "tuesday": "Martes 9:00"
+    },
+    "activity": {
+      "mail": {
+        "title": "Correo",
+        "excerpt": "14 correos clasificados, dos guardados para ti: el presupuesto de la cocina y la citación del colegio."
+      },
+      "backups": {
+        "title": "Copias de seguridad",
+        "excerpt": "Copias de seguridad comprobadas esta noche: todo está bien, no hay nada que restaurar."
+      },
+      "invoices": {
+        "title": "Facturas",
+        "excerpt": "Factura de la luz archivada: 12 € menos que el mes pasado."
+      }
+    }
+  },
+  "org": {
+    "travel": "Viaje"
+  },
+  "tasks": {
+    "board": "General",
+    "columns": {
+      "todo": {
+        "name": "Por hacer",
+        "description": "Lo que está pendiente."
+      },
+      "doing": {
+        "name": "En curso",
+        "description": "En lo que se está trabajando."
+      },
+      "review": {
+        "name": "Por revisar",
+        "description": "Listo para echar un vistazo."
+      },
+      "done": {
+        "name": "Hecho",
+        "description": "Terminado."
+      }
+    },
+    "seeds": {
+      "monday": {
+        "title": "Preparar el repaso del lunes",
+        "description": "Los temas que repasar con toda la familia.\n\n- [x] Repasar la agenda de la semana\n- [ ] Hacer la lista de facturas por pagar\n- [ ] Preparar los menús"
+      },
+      "menu": {
+        "title": "Buscar una idea de menú",
+        "description": "Tres comidas sencillas para la semana.\n\n- [ ] Un plato vegetariano\n- [ ] Un plato que Léo coma sin protestar"
+      },
+      "invoices": {
+        "title": "Archivar las facturas de marzo",
+        "description": "Guardar cada factura en la carpeta correcta de la biblioteca.\n\n- [x] Luz\n- [x] Internet\n- [ ] Calefacción\n- [ ] Comedor"
+      },
+      "hotel": {
+        "title": "Reservar el hotel en Graça",
+        "description": "Tres noches en Lisboa, cerca del tranvía 28, cancelación gratuita."
+      },
+      "reminder": {
+        "title": "Enviar el recordatorio de la factura 107",
+        "description": "Reclamar al cliente con educación.\n\n- [x] Encontrar la factura\n- [x] Redactar el mensaje\n- [x] Enviarlo"
+      }
+    },
+    "goal": {
+      "title": "Organizar el viaje a Lisboa",
+      "objective": "Encontrar un hotel en Graça para tres noches, con cancelación gratuita, y preparar el trayecto.",
+      "criteria": {
+        "hotel": "Un hotel reservado en Graça",
+        "cancellation": "Cancelación gratuita",
+        "porto": "Los billetes de tren desde Oporto",
+        "portoNote": "Todavía no hemos encontrado horario para el domingo."
+      }
+    }
+  },
+  "library": {
+    "notes": {
+      "boiler": {
+        "title": "Calefacción Durand",
+        "body": "# Calefacción Durand\n\nMantenimiento de la caldera: 186,40 € en marzo.\n\nTécnico: Karim.\n\nAvisar en marzo.\n\nVer [[Paul Girard]] y [[Vivienda Estudio 12]].\n"
+      },
+      "studio": {
+        "title": "Vivienda Estudio 12",
+        "body": "# Vivienda Estudio 12\n\nEl estudio que nos alquila Paul Girard, en la calle de los Curtidores.\n\n- Alquiler: 640 € al mes, el día 5\n- Caldera revisada por [[Calefacción Durand]]\n- Preaviso de salida: tres meses\n"
+      },
+      "menus": {
+        "title": "Menús de la semana",
+        "body": "# Menús de la semana\n\n- Lunes: crema de calabaza\n- Martes: comedor para Léo, pasta al pesto para nosotros\n- Jueves: pescado, arroz\n"
+      },
+      "paul": {
+        "title": "Paul Girard",
+        "body": "# Paul Girard\n\nPropietario de la [[Vivienda Estudio 12]]. Prefiere que le escribamos antes que llamarle.\n"
+      },
+      "canteen": {
+        "title": "Comedor escolar",
+        "body": "# Comedor escolar\n\nEl menú y la factura llegan por correo el lunes. Pago antes del martes a mediodía.\n"
+      }
+    },
+    "documents": {
+      "boiler": {
+        "name": "factura-calefaccion-durand.pdf",
+        "type": "Factura",
+        "summary": "Factura del mantenimiento de la caldera, pagada por transferencia.",
+        "fields": {
+          "amount": "Importe",
+          "issuer": "Emisor"
+        },
+        "values": {
+          "amount": "186,40 €",
+          "issuer": "Calefacción Durand"
+        },
+        "where": "página 1"
+      },
+      "studio": {
+        "name": "contrato-alquiler-estudio-12.pdf",
+        "type": "Contrato",
+        "summary": "Contrato de alquiler del estudio 12: alquiler de 640 € al mes, preaviso de tres meses.",
+        "fields": {
+          "rent": "Alquiler"
+        },
+        "values": {
+          "rent": "640 €"
+        },
+        "where": "página 2"
+      },
+      "canteen": {
+        "name": "factura-comedor-marzo.pdf",
+        "type": "Factura",
+        "summary": "Comedor de febrero para Léo: 74,20 €, a pagar antes del martes 10 a mediodía.",
+        "fields": {
+          "amount": "Importe"
+        },
+        "values": {
+          "amount": "74,20 €"
+        },
+        "where": "página 1"
+      }
+    },
+    "skills": {
+      "classify": {
+        "name": "clasificar-una-factura",
+        "description": "Archiva una factura en la carpeta correcta y anota su importe."
+      },
+      "followUp": {
+        "name": "hacer-seguimiento-a-un-cliente",
+        "description": "Escribe un recordatorio educado y firme, nunca agresivo."
+      }
+    },
+    "memories": {
+      "canteen": "Léo come en el comedor los martes y los jueves.",
+      "write": "Camille prefiere que le escribamos antes que llamarle.",
+      "parents": "La reunión de padres es el viernes por la noche."
+    }
+  },
+  "agenda": {
+    "plannedDescription": "{title}, a preparar con Minou.",
+    "seeds": {
+      "morning": "Repaso de la mañana",
+      "canteen": "Comedor: vencimiento",
+      "dentist": "Dentista de Léo",
+      "parents": "Reunión de padres"
+    }
+  },
+  "files": {
+    "quote": "Presupuesto cocina.pdf",
+    "school": "Citación colegio.pdf",
+    "bill": "Factura luz.pdf"
+  },
+  "workflows": {
+    "name": "Correos del comedor",
+    "description": "Cada lunes, Caramel lee los correos del comedor y te escribe si hay algo que pagar.",
+    "nodes": {
+      "schedule": "Cada lunes, 8:00",
+      "quarantine": "Lee los correos del comedor",
+      "judge": "Decide si hay algo que pagar",
+      "message": "Te escribe o se calla"
+    },
+    "instructions": "Di si hay alguna factura del comedor que pagar esta semana y para cuándo.",
+    "steps": {
+      "schedule": "lunes 9 de marzo, 8:00",
+      "quarantine": "Factura de febrero: 74,20 €, vencimiento el martes a mediodía.",
+      "judge": "Sí: 74,20 € a pagar antes del martes a mediodía.",
+      "message": "Mensaje enviado a Camille."
+    }
+  }
+}

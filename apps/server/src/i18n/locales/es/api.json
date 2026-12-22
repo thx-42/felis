@@ -98,7 +98,11 @@
     "cardMergeSame": "No se puede fusionar una ficha consigo misma. Elige otra ficha.",
     "cardMergeMembers": "Dos fichas de miembros no se fusionan: conserva una sola ficha por miembro.",
     "cardMergeReaders": "Estas dos fichas no las leen las mismas personas: fusionarlas mostraría información a alguien que no podía verla. Fusiona fichas que tengan el mismo propietario.",
-    "cardQuestionAnswered": "Esta pregunta ya tiene respuesta: la primera respuesta vale para todos."
+    "cardQuestionAnswered": "Esta pregunta ya tiene respuesta: la primera respuesta vale para todos.",
+    "cardHasAccount": "Esta persona ya tiene una cuenta de felis: entra con ella, no con un código.",
+    "cardNotPerson": "Solo la ficha de una persona puede conectarse a un agente, no la de una empresa.",
+    "cardConnectPrivate": "Esta ficha es privada de un miembro: conectarla mostraría sus notas a la persona. Añádela como miembro desde Ajustes › Miembros.",
+    "ingestionAdminOnly": "Solo los administradores del espacio cambian cómo se clasifican los archivos."
   },
   "board": {
     "defaultName": "General",

@@ -55,9 +55,8 @@ const quote: DocumentDetail = {
   next: {
     title: "Répondre à MK BAT",
     due: "2027-01-11",
-    state: "task",
+    state: "done",
     question: null,
-    cardId: "c1",
     followUpId: "f1",
   },
 };
@@ -69,6 +68,17 @@ const msa: DocumentSummary = {
   title: "Cotisations MSA",
   people: [{ cardId: "card-msa", name: "MSA", kind: "company" }],
 };
+
+async function typeInto(input: HTMLInputElement, value: string) {
+  await act(async () => {
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    )?.set;
+    setter?.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
 
 type Call = { method: string; path: string; body: unknown };
 
@@ -119,15 +129,8 @@ test("a search puts what the agent found first, with the searched word marked", 
   stub([], [quote, msa]);
   const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
   const search = root.querySelector<HTMLInputElement>('input[type="search"]');
-  await act(async () => {
-    if (!search) return;
-    const setter = Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      "value",
-    )?.set;
-    setter?.call(search, "820");
-    search.dispatchEvent(new Event("input", { bubbles: true }));
-  });
+  if (search === null) throw new Error("missing search field");
+  await typeInto(search, "820");
   await waitFor(() => root.querySelector(".glow") !== null);
   expect(root.querySelector(".glow")?.textContent).toContain("Moka a trouvé");
   expect(root.querySelector(".glow mark")?.textContent).toBe("820");
@@ -144,7 +147,6 @@ test("the sheet shows its title, key figures by theme, each party's part and an 
   );
   expect(root.querySelector(".glow")?.textContent).toContain("4 820 €");
   expect(root.textContent).toContain("Répondre à MK BAT");
-  expect(root.textContent).toContain("Dans les tâches de Moka");
   const tab = async (name: string, shows: string) => {
     const button = [
       ...root.querySelectorAll<HTMLButtonElement>('[role="tab"]'),
@@ -189,4 +191,42 @@ test("the sheet shows its title, key figures by theme, each party's part and an 
     body: { path: "documents/devis.pdf", title: "Devis MK BAT" },
   });
   await waitFor(() => root.querySelector("h1")?.textContent === "Devis MK BAT");
+});
+
+test("clearing a search that found nothing keeps the search field", async () => {
+  const fetchMock = vi.fn(async (path: string) => {
+    const url = new URL(path, "http://felis.test");
+    if (url.pathname.endsWith("/documents/one")) return json(detail);
+    return json({ documents: url.searchParams.has("q") ? [] : [summary] });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  const field = () => root.querySelector<HTMLInputElement>('[type="search"]');
+  const search = field();
+  if (search === null) throw new Error("missing search field");
+  await typeInto(search, "zzz");
+  await waitFor(() => !root.textContent?.includes("facture.txt"));
+  await typeInto(search, "");
+  expect(field()).toBe(search);
+  await waitFor(() => root.textContent?.includes("facture.txt") ?? false);
+  expect(field()).toBe(search);
+});
+
+test("one kind of file filters the list, whatever its case, and the rest comes by fifty", async () => {
+  const documents = Array.from({ length: 60 }, (_, index) => ({
+    ...summary,
+    path: `documents/${index}.txt`,
+    name: `${index}.txt`,
+    type: ["Facture", "facture"][index] ?? "Contrat",
+  }));
+  stub([], documents);
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  await waitFor(() => root.querySelectorAll("li").length === 50);
+  await act(async () =>
+    buttonByText(root, "Afficher plus (10 restants)").click(),
+  );
+  expect(root.querySelectorAll("li")).toHaveLength(60);
+  await act(async () => buttonByText(root, "Type").click());
+  await act(async () => buttonByText(document.body, "Facture2").click());
+  await waitFor(() => root.querySelectorAll("li").length === 2);
 });

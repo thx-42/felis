@@ -3,7 +3,7 @@ import type { Database } from "../db/database.ts";
 import { card, cardAlias, cardFact, personQuestion } from "../db/schema.ts";
 import { readerOf } from "../people/card-merge.ts";
 import type { CardRow } from "../people/card-rows.ts";
-import { matchPayloadSchema } from "../people/match-answer.ts";
+import { matchPayloadSchema } from "../people/match-payload.ts";
 export type PartyCandidate = {
   row: CardRow;
   names: string[];

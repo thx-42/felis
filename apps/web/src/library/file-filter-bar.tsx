@@ -160,7 +160,10 @@ export function FileFilterBar({
   }));
   const choices = {
     person: asOptions(options.person),
-    type: asOptions(options.type),
+    type: options.type.map((one) => ({
+      ...one,
+      label: one.value || t("library.files.uncategorized"),
+    })),
     date: dates,
     addedBy: asOptions(options.addedBy),
   };
@@ -176,7 +179,7 @@ export function FileFilterBar({
           name={t(`library.files.filters.${key}`)}
           value={filters[key]}
           options={choices[key]}
-          searchable={key === "person"}
+          searchable={key === "person" || key === "type"}
           onChange={(value) =>
             onFilters({ ...filters, [key]: value } as FileFilters)
           }

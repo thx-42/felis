@@ -1,4 +1,4 @@
-import type { DocumentSummary } from "@felis/shared";
+import { type DocumentSummary, documentCategory } from "@felis/shared";
 
 /** How far back a file's own date goes. */
 export const dateRanges = ["month", "quarter", "year", "older"] as const;
@@ -44,7 +44,7 @@ export function filterDocuments(
     (doc) =>
       (filters.person === null ||
         doc.people.some((one) => one.name === filters.person)) &&
-      (filters.type === null || doc.type === filters.type) &&
+      (filters.type === null || documentCategory(doc.type) === filters.type) &&
       (filters.addedBy === null || doc.addedBy === filters.addedBy) &&
       (filters.date === null || inRange(doc.date, filters.date, now)),
   );
@@ -66,7 +66,7 @@ export function filterOptions(documents: readonly DocumentSummary[]) {
         ...new Set(doc.people.map((one) => one.name)),
       ]),
     ),
-    type: counted(documents.flatMap((doc) => (doc.type ? [doc.type] : []))),
+    type: counted(documents.map((doc) => documentCategory(doc.type))),
     addedBy: counted(
       documents.flatMap((doc) => (doc.addedBy ? [doc.addedBy] : [])),
     ),

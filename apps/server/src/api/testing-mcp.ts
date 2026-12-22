@@ -177,6 +177,7 @@ export async function createMcpRunHarness() {
       [],
     prompts: () => context.script.prompts,
     db: () => context.server.db,
+    dataDir: () => context.server.dataDir,
     vaultSet: (workspaceId: string, name: string, value: string) =>
       context.server.vault.set(workspaceId, name, value),
     async cleanup() {

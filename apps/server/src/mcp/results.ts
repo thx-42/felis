@@ -32,15 +32,24 @@ const callResultSchema = z.object({
   isError: z.boolean().optional(),
 });
 
+const MAX_TOOL_PAGES = 50;
+const MAX_TOOLS = 500;
+const MAX_TEXT_CHARS = 256_000;
+const MAX_IMAGES = 8;
+const MAX_IMAGE_CHARS = 4_000_000;
+
 /** Follows `nextCursor` until every tool of the server has been read. */
 export async function fetchTools(client: Client): Promise<McpTool[]> {
   const tools: McpTool[] = [];
   let cursor: string | undefined;
+  let pages = 0;
   do {
+    pages += 1;
     const page = await client.listTools(
       cursor === undefined ? undefined : { cursor },
     );
     for (const tool of page.tools) {
+      if (tools.length >= MAX_TOOLS) return tools;
       const title = tool.title ?? tool.annotations?.title;
       tools.push({
         name: tool.name,
@@ -51,7 +60,7 @@ export async function fetchTools(client: Client): Promise<McpTool[]> {
       });
     }
     cursor = page.nextCursor;
-  } while (cursor !== undefined);
+  } while (cursor !== undefined && pages < MAX_TOOL_PAGES);
   return tools;
 }
 
@@ -86,7 +95,13 @@ export function toCallResult(result: unknown): McpCallResult {
   const images: McpCallResult["images"] = [];
   for (const block of answer.content ?? []) {
     if (block.type === "text") texts.push(block.text ?? "");
-    else if (block.type === "image" && block.mimeType && block.data) {
+    else if (
+      block.type === "image" &&
+      block.mimeType &&
+      block.data &&
+      images.length < MAX_IMAGES &&
+      block.data.length <= MAX_IMAGE_CHARS
+    ) {
       images.push({ mimeType: block.mimeType, data: block.data });
     } else texts.push(`[${block.type}]`);
   }
@@ -94,5 +109,6 @@ export function toCallResult(result: unknown): McpCallResult {
   if (text === "" && answer.structuredContent !== undefined) {
     text = JSON.stringify(answer.structuredContent);
   }
+  if (text.length > MAX_TEXT_CHARS) text = text.slice(0, MAX_TEXT_CHARS);
   return { isError: answer.isError === true, text, images };
 }

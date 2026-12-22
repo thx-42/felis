@@ -628,7 +628,6 @@
         "other": "其他",
         "parties": "涉及谁",
         "due": "{{date}} 之前",
-        "inTasks": "在 {{name}} 的任务中",
         "showText": "查看读取的文本",
         "method": {
           "pdfText": "PDF 文本",
@@ -665,7 +664,20 @@
         "pdfMore": "显示 {{total}} 页中的前 {{count}} 页。",
         "openFile": "打开原始文件"
       },
-      "peopleEditTitle": "{{name}} 的人员与公司"
+      "peopleEditTitle": "{{name}} 的人员与公司",
+      "waiting": "待归类",
+      "unclassified": "未归类",
+      "ingestion": {
+        "label": "归类",
+        "auto": "自动",
+        "batch": "每 5 个一批",
+        "manual": "手动",
+        "run": "立即归类（{{count}}）"
+      },
+      "showMore": "显示更多（剩余 {{remaining}} 个）",
+      "uncategorized": "未分类",
+      "otherTypes": "其他类型",
+      "otherPeople": "其他卡片"
     },
     "skills": {
       "listLabel": "技能列表",
@@ -776,7 +788,6 @@
       "yes": "是",
       "no": "否",
       "deadline": "{{title}} · {{date}}前",
-      "taskAdded": "已添加任务",
       "conflict": {
         "phone": "{{name}}有两个不同的电话",
         "email": "{{name}}有两个不同的邮箱",

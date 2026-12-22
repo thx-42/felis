@@ -4,15 +4,12 @@ import { cardFact, documentRelation } from "../db/schema.ts";
 import type { CardViewer } from "../people/card-access.ts";
 import { listCircles } from "../people/card-store.ts";
 import { indexDocument } from "./document-index.ts";
-import {
-  type DocumentDeps,
-  documentPeopleOf,
-  listStoredDocuments,
-} from "./document-people.ts";
+import { type DocumentDeps, documentPeopleOf } from "./document-people.ts";
 import { partiesOf } from "./document-view.ts";
 import { type Indexed, indexedCards, indexedFiles } from "./knowledge-index.ts";
 import { changingLibrary } from "./library-lock.ts";
 import { addObjectLinks } from "./object-links.ts";
+import { listStoredDocuments } from "./stored-documents.ts";
 
 export function entityKey(entity: Entity) {
   return `${entity.kind}:${entity.value}`;

@@ -32,10 +32,12 @@ export const followUp = sqliteTable(
     dueConfidence: integer("due_confidence").notNull(),
     replyTo: text("reply_to"),
     replyConfidence: integer("reply_confidence").notNull(),
-    /** What the agent needs to know before it takes the task on (D-307). */
+    /** What the agent needs to know before it can help (D-307). */
     question: text("question"),
-    /** The agent's own card on the To-do board, once it took it on. */
-    cardId: text("card_id"),
+    /** Whether a written draft helps: written at once, or only proposed (D-358). */
+    draftMode: text("draft_mode", { enum: ["prepare", "offer"] }),
+    /** The draft itself: shown to this person, never sent by itself. */
+    draft: text("draft"),
     status: text("status", {
       enum: ["proposed", "done", "dismissed"],
     }).notNull(),

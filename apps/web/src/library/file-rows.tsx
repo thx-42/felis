@@ -64,7 +64,11 @@ export function FileRows({
                 {t("library.files.comments.count", { count: doc.noteCount })}
               </span>
             ) : null}
-            <StageChip stage={doc.stage} position={doc.position} />
+            <StageChip
+              stage={doc.stage}
+              position={doc.position}
+              waiting={doc.status === "waiting"}
+            />
           </button>
         </li>
       ))}

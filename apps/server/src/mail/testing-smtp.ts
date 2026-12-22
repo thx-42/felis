@@ -6,8 +6,11 @@ import { join } from "node:path";
 import { getCACertificates, setDefaultCACertificates } from "node:tls";
 import { SMTPServer } from "smtp-server";
 
-/** A one-day certificate for localhost, trusted by this test process only. */
+let certificate: { key: string; cert: string } | undefined;
+
+/** A one-day certificate for localhost, made once and trusted by this test process only. */
 function localhostCertificate(): { key: string; cert: string } {
+  if (certificate) return certificate;
   const dir = mkdtempSync(join(tmpdir(), "felis-smtp-"));
   try {
     const key = join(dir, "key.pem");
@@ -15,7 +18,17 @@ function localhostCertificate(): { key: string; cert: string } {
     execFileSync(
       "openssl",
       [
-        ...["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1"],
+        ...[
+          "req",
+          "-x509",
+          "-newkey",
+          "ec",
+          "-pkeyopt",
+          "ec_paramgen_curve:prime256v1",
+          "-nodes",
+          "-days",
+          "1",
+        ],
         ...["-keyout", key, "-out", cert, "-subj", "/CN=localhost"],
         ...["-addext", "subjectAltName=DNS:localhost,IP:127.0.0.1"],
       ],
@@ -26,6 +39,7 @@ function localhostCertificate(): { key: string; cert: string } {
       cert: readFileSync(cert, "utf8"),
     };
     setDefaultCACertificates([...getCACertificates("default"), pair.cert]);
+    certificate = pair;
     return pair;
   } finally {
     rmSync(dir, { recursive: true, force: true });

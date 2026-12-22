@@ -113,7 +113,15 @@
     "start": "Los geht’s",
     "dismiss": "Nicht nötig",
     "replyPlaceholder": "Oder antworte mit eigenen Worten…",
-    "send": "Senden"
+    "send": "Senden",
+    "draftTitle": "Ich habe dafür einen Entwurf geschrieben",
+    "draft": "Entwurf",
+    "draftHint": "Nichts wurde gesendet. Ändere ihn bei Bedarf.",
+    "draftOffer": "Schreib mir einen Entwurf",
+    "drafting": "Wird geschrieben…",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "mailDraft": "Diesen Entwurf an {{address}} senden"
   },
   "sources": {
     "empty": "Noch keine Quelle.",
@@ -131,5 +139,10 @@
     "left": "Zu prüfen · {{left}} von {{total}}",
     "allTrue": "Alles stimmt"
   },
-  "verify": "Zu prüfen"
+  "verify": "Zu prüfen",
+  "connect": {
+    "button": "Mit einem Agenten verbinden",
+    "title": "{{name}} mit einem Agenten verbinden",
+    "hint": "{{name}} wird mit dieser Rolle Mitglied des Workspace, ohne felis-Konto. Du erhältst einen Code, den die Person dem Agenten aus ihrer Messaging-App schickt."
+  }
 }

@@ -68,15 +68,21 @@ export class ImessageSupervisor {
     this.#latest = deps.latest ?? (() => latestRowId(chatDbPath()));
   }
 
+  #generation = 0;
+
   start(origin: string, dir: string, everyMs = 30_000): void {
     this.stop();
-    const sync = () => void this.#sync(origin, dir);
+    const generation = this.#generation;
+    const sync = () => void this.#sync(origin, dir, generation);
     sync();
     this.#timer = setInterval(sync, everyMs);
     this.#timer.unref();
   }
 
   stop(): void {
+    this.#generation += 1;
+    // A sync still in flight belongs to the old generation: it blocks nothing.
+    this.#syncing = false;
     clearInterval(this.#timer);
     this.#timer = undefined;
     for (const loop of this.#loops.values()) loop.stop();
@@ -87,23 +93,33 @@ export class ImessageSupervisor {
     return [...this.#loops.keys()];
   }
 
-  async #sync(origin: string, dir: string): Promise<void> {
-    if (this.#syncing) return;
+  async #sync(origin: string, dir: string, generation: number): Promise<void> {
+    if (this.#syncing || generation !== this.#generation) return;
     this.#syncing = true;
-    await this.syncOnce(origin, dir).catch((error: unknown) => {
+    try {
+      await this.syncOnce(origin, dir, generation);
+    } catch (error: unknown) {
       logger.warn({ err: error }, "could not list iMessage connections");
-    });
-    this.#syncing = false;
+    } finally {
+      if (generation === this.#generation) this.#syncing = false;
+    }
   }
 
-  async syncOnce(origin: string, dir: string): Promise<void> {
+  async syncOnce(
+    origin: string,
+    dir: string,
+    generation = this.#generation,
+  ): Promise<void> {
     const token = (await readFile(macFiles(dir).token, "utf8")).trim();
+    if (generation !== this.#generation) return;
     const response = await this.#doFetch(
       new URL("/gateway/imessage", origin).toString(),
       { headers: { authorization: `Bearer ${token}` } },
     );
+    if (generation !== this.#generation) return;
     if (!response.ok) throw new Error(`list HTTP ${response.status}`);
     const ids = z.array(z.string()).parse(await response.json());
+    if (generation !== this.#generation) return;
     for (const [id, loop] of this.#loops) {
       if (ids.includes(id)) continue;
       loop.stop();
@@ -112,6 +128,7 @@ export class ImessageSupervisor {
     for (const id of ids) {
       if (this.#loops.has(id)) continue;
       const since = await startingRow(dir, id, this.#latest);
+      if (generation !== this.#generation) return;
       const loop = createImessageBridgeLoop({
         origin,
         connectionId: id,

@@ -5,10 +5,23 @@ import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { intakeSource } from "../db/intake.ts";
 import { channel, documentText, message, thread } from "../db/schema.ts";
+import { AppError } from "../errors.ts";
 import { MAX_DOCUMENT_BYTES } from "../library/document-errors.ts";
 import { publicRoom, settings } from "../library/intake-settings.ts";
 import type { Mail } from "../proactive/imap.ts";
 import { extractText, readableMediaType } from "./extract.ts";
+
+/**
+ * Sources read since the start that hold no text: nothing is kept of them, so
+ * without this they would be read again at each turn, ahead of the others.
+ */
+const blankSources = new Set<string>();
+const sourceKey = (id: string, origin: string, externalId: string) =>
+  JSON.stringify([id, origin, externalId]);
+
+export function isBlankSource(id: string, origin: string, externalId: string) {
+  return blankSources.has(sourceKey(id, origin, externalId));
+}
 
 export function keepText(
   db: Database,
@@ -19,7 +32,10 @@ export function keepText(
   text: string,
   fingerprint?: string,
 ) {
-  if (!text.trim()) return;
+  if (!text.trim()) {
+    blankSources.add(sourceKey(id, origin, externalId));
+    return;
+  }
   const hash = fingerprint ?? createHash("sha256").update(text).digest("hex");
   const path = `sources/${newId()}/${label.replaceAll(/[\\/\p{Cc}]/gu, "_").slice(0, 120)}`;
   const createdAt = new Date();
@@ -93,11 +109,30 @@ export function collectRoom(db: Database, id: string) {
     );
 }
 
+/**
+ * A damaged attachment never becomes readable: it is passed over, where any
+ * other failure is thrown so that the mail is tried again.
+ */
+async function extractAttachment(
+  file: Parameters<typeof extractText>[0],
+  onUnreadable: () => void,
+) {
+  try {
+    return await extractText(file);
+  } catch (error) {
+    if (!(error instanceof AppError) || error.code !== "DOCUMENT_UNREADABLE")
+      throw error;
+    onUnreadable();
+    return null;
+  }
+}
+
 export async function collectMail(
   db: Database,
   id: string,
   sensorId: string,
   mails: Mail[],
+  logger?: Pick<Logger, "warn">,
 ) {
   const cfg = settings(db, id)?.config;
   if (!cfg || cfg.sensorId !== sensorId || cfg.mail === "off" || cfg.paused)
@@ -131,11 +166,10 @@ export async function collectMail(
       if (known(db, id, origin, externalId)) continue;
       const bytes = await part.read?.();
       if (!bytes || bytes.length > MAX_DOCUMENT_BYTES) continue;
-      const extracted = await extractText({
-        bytes,
-        mediaType: part.contentType,
-        name: part.filename,
-      });
+      const extracted = await extractAttachment(
+        { bytes, mediaType: part.contentType, name: part.filename },
+        () => logger?.warn({ sensorId }, "mail attachment is unreadable"),
+      );
       const current = settings(db, id)?.config;
       if (
         !current ||
@@ -166,7 +200,7 @@ export async function ingestMail(
   let failure: { error: unknown } | undefined;
   for (const mail of mails) {
     try {
-      await collectMail(deps.db, row.workspaceId, row.id, [mail]);
+      await collectMail(deps.db, row.workspaceId, row.id, [mail], deps.logger);
     } catch (error) {
       failure ??= { error };
       deps.logger.warn(

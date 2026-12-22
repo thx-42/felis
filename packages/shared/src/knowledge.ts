@@ -73,7 +73,6 @@ export const discoveriesSchema = z.array(
       due: z.iso.date(),
       title: z.string(),
       question: z.string().nullable(),
-      cardId: z.string().nullable(),
     }),
     discoveryCard.extend({
       kind: z.literal("conflict"),

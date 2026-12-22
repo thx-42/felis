@@ -29,9 +29,21 @@ const errorSchema = z.object({ code: z.string(), message: z.string() });
 const documentsKey = (scope: LibraryScope) =>
   ["library", ...scopeKey(scope), "documents"] as const;
 
+type FileSource = (scope: LibraryScope, path: string) => string;
+
+const serverFile: FileSource = (scope, path) =>
+  `${base(scope)}/documents/file?path=${encodeURIComponent(path)}`;
+
+let fileSource = serverFile;
+
+/** For the demo: with no server, the browser needs the file from elsewhere. */
+export function replaceDocumentFileSource(source: FileSource): void {
+  fileSource = source;
+}
+
 /** The URL of a document's raw file, for the browser's preview. */
 export function documentFileUrl(scope: LibraryScope, path: string): string {
-  return `${base(scope)}/documents/file?path=${encodeURIComponent(path)}`;
+  return fileSource(scope, path);
 }
 
 function invalidateDocuments(queryClient: QueryClient, scope: LibraryScope) {

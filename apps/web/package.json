@@ -63,6 +63,7 @@
   },
   "scripts": {
     "build": "vite build",
+    "build:showcase": "vite build --config vite.showcase.config.ts",
     "dev": "VITE_FELIS_VERSION=dev vite",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sw.json"
   }

@@ -124,9 +124,6 @@ function Deadline({
       {item.question ? (
         <span className="t2 text-xs">{item.question}</span>
       ) : null}
-      <span className="t3 text-xs">
-        {item.cardId ? t("library.links.taskAdded") : null}
-      </span>
       <FileLink
         workspaceId={workspaceId}
         path={item.path}

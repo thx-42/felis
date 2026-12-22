@@ -1,13 +1,11 @@
-// Follow-ups after a read document: proposed in Today, sure deadlines added
-// to the agenda, then calendar reminders and mail requests chosen by the person.
+// Follow-ups after a read document: proposed in Today; agenda entries, reminders
+// and mail requests only once the person chooses them.
 import { followUpSchema, z } from "@felis/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
 import {
   activityEntry,
   boardCard,
-  cardAssignee,
-  followUp as followUpTable,
   message,
   plannedEvent,
   schedule,
@@ -70,51 +68,12 @@ function eventsOf(server: ReaderScene["server"], ws: string) {
     .all();
 }
 
-/** The follow-up became the reading agent's own card, woken three days before. */
-function expectAgentTask(server: ReaderScene["server"], title: string) {
-  const row = server.db.select().from(followUpTable).get();
-  expect(row).toMatchObject({ status: "done", question: null });
-  const card = server.db
-    .select()
-    .from(boardCard)
-    .where(eq(boardCard.id, row?.cardId ?? ""))
-    .get();
-  expect(card?.title).toBe(title);
-  expect(card?.descriptionMd).toContain("documents/courrier-caf.txt");
-  const assigned = server.db
-    .select()
-    .from(cardAssignee)
-    .where(eq(cardAssignee.cardId, card?.id ?? ""))
-    .all();
-  expect(assigned.map((one) => one.memberId)).toEqual([row?.agentMemberId]);
-  const wake = server.db
-    .select()
-    .from(schedule)
-    .where(eq(schedule.kind, "card"))
-    .get();
-  expect(wake?.refId).toBe(row?.agentMemberId);
-  expect(wake?.nextAt).toEqual(new Date("2099-01-12T08:00:00.000Z"));
-}
-
-/** A follow-up the agent cannot take on alone: it asks first. */
+/** A follow-up with a question to the person. */
 const asking = (overrides: Partial<Reply> = {}) =>
   followUp({ question: "Tu veux que je réponde par mail ?", ...overrides });
 
-test("a sure follow-up becomes the agent's own task, woken three days before, with its agenda entry", async () => {
-  scene = await readScene(followUp());
-  const { server, ws, humanId } = scene;
-  expect(await listFollowUps(server, ws)).toHaveLength(0);
-  expectAgentTask(server, "Répondre à la CAF");
-  const events = eventsOf(server, ws);
-  expect(events).toHaveLength(1);
-  expect(events[0]).toMatchObject({
-    title: "Répondre à la CAF",
-    createdByMemberId: humanId,
-    startsAt: new Date("2099-01-15T08:00:00.000Z"),
-    endsAt: new Date("2099-01-15T09:00:00.000Z"),
-    repeat: "none",
-  });
-  const logs = server.db
+function calendarLogs(server: ReaderScene["server"], ws: string) {
+  return server.db
     .select()
     .from(activityEntry)
     .where(
@@ -124,11 +83,25 @@ test("a sure follow-up becomes the agent's own task, woken three days before, wi
       ),
     )
     .all();
-  expect(logs[0]).toMatchObject({
-    summaryKey: "calendarCreated",
-    objectId: events[0]?.id,
-    forMemberId: humanId,
+}
+
+test("a follow-up is only proposed, whatever its confidence: nothing enters the agenda", async () => {
+  scene = await readScene(followUp());
+  const { server, ws } = scene;
+  const wakes = server.db.select().from(schedule).all();
+  const listed = await listFollowUps(server, ws);
+  expect(listed).toHaveLength(1);
+  expect(listed[0]).toMatchObject({
+    title: "Répondre à la CAF",
+    status: "proposed",
+    document: { path: "documents/courrier-caf.txt", name: "courrier-caf.txt" },
+    dueDate: "2099-01-15",
+    dueConfidence: 95,
+    replyTo: "caf@example.test",
+    replyConfidence: 95,
+    done: { calendar: null, reminder: false, mail: false },
   });
+  expect(eventsOf(server, ws)).toHaveLength(0);
   scene.setReply(
     invoice(
       [],
@@ -145,11 +118,10 @@ test("a sure follow-up becomes the agent's own task, woken three days before, wi
   const second = await scene.upload(server.browser, "bail.txt", "Bail.");
   expect(second.status).toBe(201);
   await idle();
-  const doubtful = (await listFollowUps(server, ws)).find(
-    (item) => item.title === "Signer le bail",
-  );
-  expect(doubtful?.done.calendar).toBeNull();
-  expect(eventsOf(server, ws)).toHaveLength(1);
+  expect(await listFollowUps(server, ws)).toHaveLength(2);
+  expect(eventsOf(server, ws)).toHaveLength(0);
+  // An agenda entry wakes an agent on the file's words: none without a click.
+  expect(server.db.select().from(schedule).all()).toEqual(wakes);
 });
 
 test("a follow-up the agent must ask about stays in Today with its question", async () => {
@@ -181,7 +153,7 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
   expect(decided.status).toBe(200);
   expect(followUpSchema.parse(await decided.json())).toMatchObject({
     status: "done",
-    done: { calendar: "alone", reminder: true, mail: true },
+    done: { calendar: "chosen", reminder: true, mail: true },
   });
   const events = eventsOf(server, ws);
   expect(events).toHaveLength(2);
@@ -196,6 +168,10 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
     endsAt: new Date("2099-01-14T09:00:00.000Z"),
     createdByMemberId: humanId,
     repeat: "none",
+  });
+  expect(calendarLogs(server, ws)[0]).toMatchObject({
+    summaryKey: "calendarCreated",
+    forMemberId: humanId,
   });
   const sent = server.db
     .select()
@@ -232,4 +208,18 @@ test("a reminder already past is refused and the card stays to answer", async ()
   expect(refused.status).toBe(400);
   expect(await listFollowUps(server, ws)).toHaveLength(1);
   expect(eventsOf(server, ws)).toHaveLength(0);
+});
+
+test("a request that cannot be posted leaves the card to answer", async () => {
+  scene = await readScene(followUp());
+  const { server, ws } = scene;
+  const id = (await listFollowUps(server, ws))[0]?.id;
+  const before = eventsOf(server, ws).length;
+  server.db.run(sql`CREATE TRIGGER no_message BEFORE INSERT ON message
+    BEGIN SELECT RAISE(ABORT, 'disk full'); END`);
+  const body = { calendar: false, reminder: true, mail: true };
+  const path = `/api/follow-ups/${id}/decide`;
+  expect((await send(server.browser, path, "POST", body)).status).toBe(500);
+  expect(await listFollowUps(server, ws)).toHaveLength(1);
+  expect(eventsOf(server, ws)).toHaveLength(before);
 });

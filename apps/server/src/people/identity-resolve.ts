@@ -103,7 +103,9 @@ function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
     (result.different.includes("address") ||
       result.different.includes("city")) &&
     !result.shared.some((field) => identifiers.includes(field));
-  const contradicted = ["given", "family", "sex"].some((field) =>
+  // « Bob Martin » with Alice Martin's e-mail is her husband as well as a typo:
+  // "unknown" is a differing word not known to be a first or a family name.
+  const contradicted = ["given", "family", "unknown", "sex"].some((field) =>
     result.different.includes(field),
   );
   return (

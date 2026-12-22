@@ -3,7 +3,9 @@
     "alreadyDecided": "Cette suite a déjà été tranchée.",
     "noAccount": "Cette personne n’a pas de compte felis : impossible de lui écrire. Ajoute-lui un compte ou réponds par un autre moyen.",
     "noDueDate": "Cette suite n’a pas d’échéance.",
-    "noReplyTo": "Cette suite n’a pas d’adresse de réponse."
+    "noReplyTo": "Cette suite n’a pas d’adresse de réponse.",
+    "draftFailed": "Le brouillon n’a pas pu être écrit. Vérifie que le modèle de l’agent répond, puis réessaie.",
+    "draftNoText": "Le texte de ce document n’est plus là : relis le fichier, puis redemande un brouillon."
   },
   "event": {
     "dueDescription": "Échéance du document « {{document}} » : {{title}}.",
@@ -12,6 +14,11 @@
   },
   "message": {
     "mail": "Prépare une réponse à {{replyTo}} au sujet du document « {{path}} » et envoie-la avec mail_send (joins le document s’il est utile). L’envoi passera par mon accord.",
-    "mailCheck": "Prépare une réponse au sujet du document « {{path}} » à envoyer avec mail_send (joins le document s’il est utile). L’adresse {{replyTo}} n’est sûre qu’à {{confidence}} % : vérifie-la d’abord avec moi dans cette conversation. L’envoi passera par mon accord."
+    "mailCheck": "Prépare une réponse au sujet du document « {{path}} » à envoyer avec mail_send (joins le document s’il est utile). L’adresse {{replyTo}} n’est sûre qu’à {{confidence}} % : vérifie-la d’abord avec moi dans cette conversation. L’envoi passera par mon accord.",
+    "mailDraft": "Envoie le message ci-dessous à {{replyTo}} avec mail_send, sans changer le texte, au sujet du document « {{path}} » (joins-le s’il est utile). L’envoi passera par mon accord.",
+    "mailDraftCheck": "Envoie le message ci-dessous avec mail_send, sans changer le texte, au sujet du document « {{path}} » (joins-le s’il est utile). L’adresse {{replyTo}} n’est sûre qu’à {{confidence}} % : vérifie-la d’abord avec moi dans cette conversation. L’envoi passera par mon accord."
+  },
+  "model": {
+    "draft": "Écris le brouillon de la réponse ou du courrier que ce document appelle, au nom de la personne qui l’a reçu, dans la langue du document. Sois bref, poli et précis : reprends les références et les dates utiles. N’invente rien : laisse entre crochets ce que la personne doit compléter, par exemple [ta réponse]. N’accepte et ne promets rien à sa place. Rends seulement le texte prêt à relire dans draft, 4 000 caractères au plus."
   }
 }

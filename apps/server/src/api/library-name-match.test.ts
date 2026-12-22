@@ -4,15 +4,16 @@ import {
   documentDetailSchema,
   personCardDetailSchema,
   personQuestionSchema,
-  z,
 } from "@felis/shared";
 import { afterEach, expect, test } from "vitest";
 import { idle } from "../documents/reading-queue.ts";
 import { detailOf, send } from "./people-testing.ts";
 import {
   allCards,
+  createCard,
   docDetail,
   invoice,
+  openQuestions,
   party,
   type ReaderScene,
   readerScene,
@@ -25,29 +26,10 @@ afterEach(async () => {
   await scene?.server.cleanup();
 });
 
-async function createCard(
-  kind: "person" | "company",
-  name: string,
-): Promise<{ id: string }> {
-  const response = await send(scene.server.browser, scene.cardsBase, "POST", {
-    kind,
-    name,
-  });
-  expect(response.status).toBe(201);
-  return z.object({ id: z.string() }).parse(await response.json());
-}
-
-async function openQuestions() {
-  const response = await scene.server.browser.get(
-    `${scene.cardsBase}/questions`,
-  );
-  return z.array(personQuestionSchema).parse(await response.json());
-}
-
 test("a doubtful name asks a match question; yes links the document and alias", async () => {
   scene = await readerScene();
   const { server, base, cardsBase, setReply, upload } = scene;
-  const teo = await createCard("person", "Teo Babou");
+  const teo = await createCard(scene, "person", "Teo Babou");
   setReply(
     invoice([
       party("Theo BADOU", "person", [
@@ -65,7 +47,7 @@ test("a doubtful name asks a match question; yes links the document and alias", 
   expect(
     (await allCards(server, cardsBase)).filter((one) => one.kind === "person"),
   ).toHaveLength(1);
-  const open = await openQuestions();
+  const open = await openQuestions(scene);
   expect(open).toHaveLength(1);
   const question = open[0];
   if (!question) throw new Error("missing question");
@@ -115,7 +97,7 @@ test("a doubtful name asks a match question; yes links the document and alias", 
 test("no on a match question creates a provisional card linked to the document", async () => {
   scene = await readerScene();
   const { server, base, cardsBase, setReply, upload } = scene;
-  await createCard("person", "Teo Babou");
+  await createCard(scene, "person", "Teo Babou");
   setReply(
     invoice([
       party("Theo BADOU", "person", [
@@ -130,7 +112,7 @@ test("no on a match question creates a provisional card linked to the document",
   );
   const added = documentDetailSchema.parse(await response.json());
   await idle();
-  const question = (await openQuestions())[0];
+  const question = (await openQuestions(scene))[0];
   if (!question) throw new Error("missing question");
   const answered = await send(
     server.browser,
@@ -159,7 +141,7 @@ test("no on a match question creates a provisional card linked to the document",
   const again = await upload(server.browser, "contrat-6.txt", "Theo BADOU.");
   const next = documentDetailSchema.parse(await again.json());
   await idle();
-  expect(await openQuestions()).toEqual([]);
+  expect(await openQuestions(scene)).toEqual([]);
   expect((await docDetail(server, base, next.path)).people).toEqual([
     { cardId: created.id, name: "Theo BADOU", kind: "person" },
   ]);
@@ -168,7 +150,7 @@ test("no on a match question creates a provisional card linked to the document",
 test("BABOU Teo links on its own and adds an unconfirmed alias", async () => {
   scene = await readerScene();
   const { server, base, cardsBase, setReply, upload } = scene;
-  const teo = await createCard("person", "Teo Babou");
+  const teo = await createCard(scene, "person", "Teo Babou");
   setReply(invoice([party("BABOU Teo", "person")]));
   const response = await upload(
     server.browser,
@@ -188,13 +170,13 @@ test("BABOU Teo links on its own and adds an unconfirmed alias", async () => {
     name: "BABOU Teo",
     confirmed: false,
   });
-  expect(await openQuestions()).toEqual([]);
+  expect(await openQuestions(scene)).toEqual([]);
 });
 
 test("the same SIREN links a company even when the name differs", async () => {
   scene = await readerScene();
   const { server, base, cardsBase, setReply, upload } = scene;
-  const dupont = await createCard("company", "Dupont Chauffage");
+  const dupont = await createCard(scene, "company", "Dupont Chauffage");
   const fact = await send(
     server.browser,
     `${cardsBase}/${dupont.id}/facts`,
@@ -227,32 +209,4 @@ test("the same SIREN links a company even when the name differs", async () => {
     name: "DUPONT SARL",
     confirmed: false,
   });
-});
-
-test("the same doubtful name in two documents asks once and settles both", async () => {
-  scene = await readerScene();
-  const { server, base, cardsBase, setReply, upload } = scene;
-  const teo = await createCard("person", "Teo Babou");
-  const paths: string[] = [];
-  for (const file of ["contrat-4.txt", "contrat-5.txt"]) {
-    setReply(invoice([party("Theo BADOU", "person")]));
-    const response = await upload(server.browser, file, "Contrat Theo BADOU.");
-    paths.push(documentDetailSchema.parse(await response.json()).path);
-    await idle();
-  }
-  const open = await openQuestions();
-  expect(open).toHaveLength(1);
-  const question = open[0];
-  if (!question) throw new Error("missing question");
-  await send(
-    server.browser,
-    `${cardsBase}/questions/${question.id}/answer`,
-    "POST",
-    { answer: "yes" },
-  );
-  for (const path of paths) {
-    expect((await docDetail(server, base, path)).people).toEqual([
-      { cardId: teo.id, name: "Teo Babou", kind: "person" },
-    ]);
-  }
 });

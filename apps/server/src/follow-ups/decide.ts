@@ -54,7 +54,7 @@ function applyChoices(
       deps,
       row,
       actor.userId,
-      mailRequestBody(deps.db, row, row.replyTo),
+      mailRequestBody(deps.db, row, row.replyTo, input.draft),
     );
     done = { ...done, mail: true };
   }
@@ -97,9 +97,22 @@ function mailRequestBody(
   db: Database,
   row: FollowUpRow,
   replyTo: string,
+  draft: string | undefined,
 ): string {
   const locale = workspaceLocale(db, row.workspaceId);
   const sure = row.replyConfidence >= 90;
+  if (draft !== undefined) {
+    const quoted = draft
+      .split("\n")
+      .map((line) => `> ${line}`)
+      .join("\n");
+    const request = translate(
+      locale,
+      sure ? "followups:message.mailDraft" : "followups:message.mailDraftCheck",
+      { replyTo, path: row.docPath, confidence: String(row.replyConfidence) },
+    );
+    return `${request}\n\n${quoted}`;
+  }
   return translate(
     locale,
     sure ? "followups:message.mail" : "followups:message.mailCheck",

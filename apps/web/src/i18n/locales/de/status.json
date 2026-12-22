@@ -1,0 +1,220 @@
+{
+  "alert": {
+    "summary": {
+      "errors_one": "{{count}} Sache funktioniert nicht",
+      "errors_many": "{{count}} Sachen funktionieren nicht",
+      "errors_other": "{{count}} Sachen funktionieren nicht",
+      "warnings_one": "{{count}} Sache im Blick behalten",
+      "warnings_many": "{{count}} Sachen im Blick behalten",
+      "warnings_other": "{{count}} Sachen im Blick behalten"
+    },
+    "popoverLabel": "Probleme",
+    "close": "Schließen",
+    "viewAll": "Gesamten Zustand ansehen",
+    "see": "Ansehen",
+    "ask": "{{name}} fragen"
+  },
+  "page": {
+    "title": "Felis-Zustand",
+    "back": "Zurück",
+    "refresh": "Alles neu prüfen",
+    "verifiedAt": "Geprüft um {{time}}",
+    "allGood": "Alles funktioniert",
+    "askWhy": "{{name}} fragen, warum",
+    "footnote": "Diese Seite funktioniert auch, wenn Modelle ausgefallen sind. Du siehst, was du reparieren kannst: die Instanz, wenn du sie verwaltest, den Rest, wenn du den Workspace verwaltest. Fehlermeldungen zeigen nie einen Schlüssel oder ein Passwort.",
+    "noAccess": "Du kannst den Felis-Zustand nicht sehen: Nur Administratoren haben Zugriff.",
+    "loadFailed": "Der Zustand konnte nicht geladen werden. Versuche es gleich noch einmal.",
+    "loading": "Wird geladen…"
+  },
+  "groups": {
+    "instance": "Instanz",
+    "providers": "Anbieter",
+    "gateway": "Gateway",
+    "sensors": "Sensoren",
+    "tools": "Werkzeuge"
+  },
+  "status": {
+    "ok": "Funktioniert",
+    "warn": "Im Blick behalten",
+    "err": "Ausgefallen",
+    "off": "Schläft"
+  },
+  "counts": {
+    "down_one": "{{count}} ausgefallen",
+    "down_many": "{{count}} ausgefallen",
+    "down_other": "{{count}} ausgefallen",
+    "watch_one": "{{count}} im Blick behalten",
+    "watch_many": "{{count}} im Blick behalten",
+    "watch_other": "{{count}} im Blick behalten",
+    "ok_one": "{{count}} funktioniert",
+    "ok_many": "{{count}} funktionieren",
+    "ok_other": "{{count}} funktionieren"
+  },
+  "time": {
+    "now": "gerade eben",
+    "minutes": "{{count}} Min.",
+    "hours": "{{count}} Std.",
+    "days": "{{count}} T.",
+    "ago": "vor {{time}}",
+    "since": "seit {{time}}",
+    "onDate": "am {{date}}",
+    "sinceDate": "seit dem {{date}}"
+  },
+  "detail": {
+    "problem": "Das Problem",
+    "watch": "Im Blick behalten",
+    "recent": "Letzte Fehler",
+    "ask": "{{name}} fragen",
+    "openSettings": "Einstellungen öffnen"
+  },
+  "facts": {
+    "network": "Messenger",
+    "account": "Konto",
+    "agent": "Wer antwortet",
+    "linked": "Verbundene Personen"
+  },
+  "networks": {
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "whatsapp": "WhatsApp",
+    "imessage": "iMessage",
+    "matrix": "Matrix",
+    "slack": "Slack"
+  },
+  "people": {
+    "count_one": "{{count}} Person",
+    "count_many": "{{count}} Personen",
+    "count_other": "{{count}} Personen"
+  },
+  "ask": {
+    "all": "Was stimmt mit felis nicht?",
+    "row": "Warum funktioniert {{name}} nicht?",
+    "failed": "Die Frage konnte nicht gesendet werden."
+  },
+  "codes": {
+    "none": {
+      "short": "Etwas stimmt nicht.",
+      "text": "Felis hat keine Details zu diesem Problem."
+    },
+    "unknown": {
+      "short": "Ein Problem ist aufgetreten ({{code}}).",
+      "text": "Felis kennt diesen Fehlercode nicht: {{code}}. Frag deinen Agenten, was er bedeutet."
+    },
+    "GATEWAY_ERROR": {
+      "short": "Die Verbindung konnte nicht starten.",
+      "text": "Der Messenger hat die Verbindung abgelehnt oder beim Start nicht geantwortet. Prüfe den Token und die Einstellungen der Verbindung und verbinde sie erneut."
+    },
+    "GATEWAY_SEND_FAILED": {
+      "short": "Einige Antworten konnten nicht gesendet werden.",
+      "text": "Die Verbindung funktioniert, aber felis konnte einige Antworten nicht senden. Prüfe die Verbindung in den Gateway-Einstellungen: Sie wurde vielleicht getrennt oder blockiert."
+    },
+    "PROVIDER_RUN_FAILED": {
+      "short": "Der letzte Versuch ist fehlgeschlagen.",
+      "text": "Ein Agent konnte beim letzten Versuch mit diesem Anbieter nicht antworten. Prüfe den Schlüssel oder das Konto in den Anbieter-Einstellungen."
+    },
+    "MACHINE_OFFLINE": {
+      "short": "Der Computer antwortet nicht.",
+      "text": "Felis erreicht diesen Computer nicht mehr. Prüfe, ob er an ist und die felis-App darauf offen ist."
+    },
+    "DOCKER_OFFLINE": {
+      "short": "Docker antwortet nicht.",
+      "text": "Die isolierten Projekte dieses Macs laufen in Docker Desktop, das nicht mehr antwortet. Öffne Docker Desktop; deine Ordner funktionieren weiterhin."
+    },
+    "DATABASE_UNREACHABLE": {
+      "short": "Die Datenbank antwortet nicht.",
+      "text": "Felis kann seine Datenbank nicht mehr lesen. Prüfe den Speicherplatz und die Rechte des Datenordners und starte felis neu."
+    },
+    "SENSOR_TIMEOUT": {
+      "short": "Der Sensor braucht zu lange.",
+      "text": "Das Lesen des Sensors hat mehr als 30 Sekunden gedauert. Prüfe Server oder Netzwerk; beim nächsten Durchlauf versucht er es wieder."
+    },
+    "INTERNAL": {
+      "short": "Unerwarteter Serverfehler.",
+      "text": "Beim Lesen dieses Sensors ist ein unerwarteter Serverfehler aufgetreten. Sieh im Protokoll nach."
+    },
+    "IMAP_UNREACHABLE": {
+      "short": "Das Postfach antwortet nicht.",
+      "text": "Felis erreicht das Postfach nicht. Prüfe Server, Port und App-Passwort in den Sensor-Einstellungen."
+    },
+    "IMAP_NO_MAILBOX": {
+      "short": "Der Ordner im Postfach existiert nicht.",
+      "text": "Der gewählte Ordner wurde in diesem Postfach nicht gefunden. Prüfe seinen Namen in den Sensor-Einstellungen."
+    },
+    "GMAIL_UNREACHABLE": {
+      "short": "Gmail antwortet nicht.",
+      "text": "Felis kann Gmail nicht mehr lesen. Verbinde das Google-Konto in den Sensor-Einstellungen erneut oder versuche es gleich noch einmal."
+    },
+    "GOOGLE_REFUSED": {
+      "short": "Google hat den Zugriff verweigert.",
+      "text": "Google hat keinen Zugriff auf das Konto gewährt. Prüfe Client-ID und Secret der OAuth-App in den Sensor-Einstellungen und verbinde das Konto erneut."
+    },
+    "OAUTH_EXPIRED": {
+      "short": "Die Google-Verbindung ist abgelaufen.",
+      "text": "Die Verbindung zu Google ist abgelaufen oder kam nicht von dir. Starte sie in den Sensor-Einstellungen neu."
+    },
+    "CALDAV_UNREACHABLE": {
+      "short": "Der Kalender antwortet nicht.",
+      "text": "Felis erreicht den Kalender nicht. Prüfe Adresse, Benutzername und App-Passwort in den Sensor-Einstellungen."
+    },
+    "CALDAV_NO_CALENDAR": {
+      "short": "Der Kalender wurde nicht gefunden.",
+      "text": "Kein Kalender passt zum gewählten Namen. Prüfe den Namen oder das CalDAV-Konto in den Sensor-Einstellungen."
+    },
+    "MCP_UNAUTHORIZED": {
+      "short": "Der Werkzeug-Server verweigert den Zugriff.",
+      "text": "Der MCP-Server lehnt die Anmeldung ab. Prüfe Token oder Autorisierungs-Header in den Werkzeug-Einstellungen und speichere den Server erneut."
+    },
+    "MCP_UNREACHABLE": {
+      "short": "Der Werkzeug-Server antwortet nicht.",
+      "text": "Felis erreicht den MCP-Server nicht. Prüfe Adresse oder Befehl und ob er läuft."
+    },
+    "MCP_OAUTH_FAILED": {
+      "short": "Die Verbindung zum Werkzeug-Server ist fehlgeschlagen.",
+      "text": "Die OAuth-Freigabe des MCP-Servers ist fehlgeschlagen oder abgelaufen. Verbinde ihn in den Werkzeug-Einstellungen erneut."
+    },
+    "MCP_NO_OAUTH": {
+      "short": "Dieser Werkzeug-Server nutzt kein OAuth.",
+      "text": "Der MCP-Server nutzt kein OAuth: Es gibt nichts zu verbinden. Prüfe seine Konfiguration in den Werkzeug-Einstellungen."
+    },
+    "NO_COMPUTER": {
+      "short": "Kein Computer für dieses Werkzeug.",
+      "text": "Dieser lokale MCP-Server braucht einen Agenten-Computer. Gib ihn einem Agenten mit Computer oder starte einen."
+    },
+    "SECRET_NOT_FOUND": {
+      "short": "Das Geheimnis der Verbindung wurde nicht gefunden.",
+      "text": "Der Tresor findet Token oder Geheimnis dieser Verbindung nicht mehr. Ersetze es in den Einstellungen der Verbindung."
+    },
+    "BETA_PENDING": {
+      "short": "Diese Methode wartet auf Meta.",
+      "text": "Metas WhatsApp-Agent ist noch nicht verfügbar. Nutze bis dahin eine andere WhatsApp-Methode."
+    },
+    "BETA_ADAPTER_PENDING": {
+      "short": "Dieser Adapter wartet auf Meta.",
+      "text": "Metas WhatsApp-Agent ist noch nicht verfügbar. Nutze bis dahin eine andere WhatsApp-Methode."
+    },
+    "UNSUPPORTED_NETWORK": {
+      "short": "Dieser Messenger wird nicht unterstützt.",
+      "text": "Felis kann mit diesem Messenger nicht sprechen. Lösche die Verbindung oder lege sie mit einem unterstützten Netzwerk neu an."
+    },
+    "GATEWAY_NOT_STARTED": {
+      "short": "Die Verbindung ist nicht gestartet.",
+      "text": "Die Gateway-Verbindung wurde nicht gestartet. Verbinde sie in den Gateway-Einstellungen erneut."
+    },
+    "INVALID_GATEWAY_CONFIG": {
+      "short": "Die Einstellungen der Verbindung sind unvollständig.",
+      "text": "Eine Einstellung oder ein Token fehlt für diese Verbindung. Prüfe sie in den Gateway-Einstellungen und verbinde sie erneut."
+    },
+    "GATEWAY_CHANNEL_UNAVAILABLE": {
+      "short": "Kanal oder Kontakt wurde nicht gefunden.",
+      "text": "Felis findet den Kanal oder Kontakt in diesem Messenger nicht mehr. Prüfe die Rechte des Bots oder verbinde die Verbindung erneut."
+    },
+    "MATRIX_CONNECTION_FAILED": {
+      "short": "Die Matrix-Verbindung ist fehlgeschlagen.",
+      "text": "Felis kann sich nicht mit dem Matrix-Server verbinden. Prüfe Adresse, Konto und Token in den Gateway-Einstellungen."
+    },
+    "INVALID_REQUEST": {
+      "short": "Die Anfrage ist ungültig.",
+      "text": "Der Messenger hat die Verbindungsanfrage abgelehnt. Prüfe die Einstellungen der Verbindung in den Gateway-Einstellungen."
+    }
+  }
+}

@@ -113,7 +113,15 @@
     "start": "开始吧",
     "dismiss": "不需要",
     "replyPlaceholder": "或用你自己的话回复…",
-    "send": "发送"
+    "send": "发送",
+    "draftTitle": "我为此写了一份草稿",
+    "draft": "草稿",
+    "draftHint": "尚未发送任何内容。如有需要请修改。",
+    "draftOffer": "帮我写一份草稿",
+    "drafting": "撰写中…",
+    "copy": "复制",
+    "copied": "已复制",
+    "mailDraft": "把这份草稿发送给 {{address}}"
   },
   "sources": {
     "empty": "暂无来源。",
@@ -131,5 +139,10 @@
     "left": "待核实 · {{left}}/{{total}}",
     "allTrue": "全部正确"
   },
-  "verify": "待确认"
+  "verify": "待确认",
+  "connect": {
+    "button": "连接到智能体",
+    "title": "将 {{name}} 连接到智能体",
+    "hint": "{{name}} 将以此角色加入工作区，无需 felis 账户。你会得到一个代码，由其通过即时通讯发给智能体。"
+  }
 }

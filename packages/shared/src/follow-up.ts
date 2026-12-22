@@ -23,8 +23,12 @@ export const followUpSchema = z.object({
   dueConfidence: z.int().min(0).max(100),
   replyTo: z.email().nullable(),
   replyConfidence: z.int().min(0).max(100),
-  /** What the agent asks before it takes the follow-up on (D-307). */
+  /** What the agent asks before it can help (D-307). */
   question: z.string().nullable(),
+  /** The reply or letter the agent wrote for it; nothing sent it (D-358). */
+  draft: z.string().nullable(),
+  /** The agent thinks a draft could help, and waits for a yes to write it. */
+  draftOffered: z.boolean(),
   done: followUpDoneSchema,
 });
 export type FollowUp = z.infer<typeof followUpSchema>;
@@ -35,5 +39,7 @@ export const followUpDecideSchema = z.strictObject({
   reminder: z.boolean(),
   mail: z.boolean(),
   text: z.string().trim().max(4_000).optional(),
+  /** The draft as the person left it, to send as the reply. */
+  draft: z.string().trim().min(1).max(4_000).optional(),
 });
 export type FollowUpDecide = z.infer<typeof followUpDecideSchema>;

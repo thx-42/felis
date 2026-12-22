@@ -18,6 +18,14 @@ export const legalForms = new Set([
   "scs",
   "sca",
   "gie",
+  "llc",
+  "inc",
+  "ltd",
+  "gmbh",
+  "ag",
+  "bv",
+  "srl",
+  "plc",
 ]);
 
 const linkWords = new Set([

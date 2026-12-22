@@ -11,7 +11,7 @@ export type ReadingJob = {
   document?: StoredDocument;
 };
 
-/** The files waiting, oldest first: one is read at a time for the server. */
+/** The files waiting for a free reader, the next one first. */
 export const readingLine: ReadingJob[] = [];
 
 /** Its place in the line (1 is next), or null when it is not waiting. */

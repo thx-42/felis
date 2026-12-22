@@ -45,9 +45,12 @@ const checkPath = "M3 6.5l2 2 4-4.5";
 export function StageChip({
   stage,
   position,
+  waiting = false,
 }: {
   stage: DocumentStage;
   position: number | null;
+  /** Its text is read; the agent reads it when someone asks. */
+  waiting?: boolean;
 }) {
   const { t } = useTranslation("rooms");
   if (stage === "done") {
@@ -73,8 +76,9 @@ export function StageChip({
       </span>
     );
   }
-  const label =
-    stage === "queued"
+  const label = waiting
+    ? t("library.files.waiting")
+    : stage === "queued"
       ? position !== null
         ? t("library.files.stage.queuedAt", { position })
         : t(stageKeys.queued)
@@ -85,7 +89,7 @@ export function StageChip({
         "inline-flex flex-none items-center gap-1.5 text-xs",
         stage === "failed"
           ? "font-medium text-danger"
-          : stage === "textOnly"
+          : stage === "textOnly" && !waiting
             ? "text-warn"
             : "t3",
       )}
@@ -192,7 +196,7 @@ function problemText(
   t: TFunction<"rooms">,
 ): string {
   if (problem !== null) return t(problemKeys[problem]);
-  return t(stage === "failed" ? stageKeys.failed : stageKeys.textOnly);
+  return t(stage === "failed" ? stageKeys.failed : "library.files.waiting");
 }
 
 function StopNotice({

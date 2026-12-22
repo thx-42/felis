@@ -14,11 +14,12 @@ import type { CardViewer } from "../people/card-access.ts";
 import { listQuestions } from "../people/card-questions.ts";
 import { libraryThreshold } from "../people/confidence.ts";
 import { factPayloadSchema } from "../people/fact-question.ts";
-import { matchPayloadSchema } from "../people/match-answer.ts";
+import { matchPayloadSchema } from "../people/match-payload.ts";
 import type { StoredDocument } from "./document-note.ts";
-import { type DocumentDeps, listStoredDocuments } from "./document-people.ts";
+import type { DocumentDeps } from "./document-people.ts";
 import { type Indexed, indexedCards } from "./knowledge-index.ts";
 import { changingLibrary } from "./library-lock.ts";
+import { listStoredDocuments } from "./stored-documents.ts";
 
 type Access = { workspaceId: string; memberId: string; viewer: CardViewer };
 type Documents = Map<string, StoredDocument>;
@@ -161,14 +162,7 @@ function deadlines(
     .orderBy(followUp.dueDate)
     .all();
   const result: Discovery[] = [];
-  for (const {
-    docPath: path,
-    dueDate: due,
-    title,
-    question,
-    cardId,
-    status,
-  } of rows) {
+  for (const { docPath: path, dueDate: due, title, question, status } of rows) {
     const doc = docs.get(path);
     if (doc && due && status !== "dismissed")
       result.push({
@@ -178,7 +172,6 @@ function deadlines(
         due,
         title,
         question,
-        cardId,
       });
   }
   return result;

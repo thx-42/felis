@@ -22,6 +22,8 @@ import fr_rooms from "./locales/fr/rooms.json" with { type: "json" };
 import fr_safe from "./locales/fr/safe.json" with { type: "json" };
 import fr_settings from "./locales/fr/settings.json" with { type: "json" };
 import fr_shell from "./locales/fr/shell.json" with { type: "json" };
+import fr_showcase from "./locales/fr/showcase.json" with { type: "json" };
+import fr_status from "./locales/fr/status.json" with { type: "json" };
 import fr_updates from "./locales/fr/updates.json" with { type: "json" };
 import fr_workflows from "./locales/fr/workflows.json" with { type: "json" };
 
@@ -77,6 +79,8 @@ const fr = {
   safe: fr_safe,
   settings: fr_settings,
   shell: fr_shell,
+  showcase: fr_showcase,
+  status: fr_status,
   updates: fr_updates,
   workflows: fr_workflows,
 };

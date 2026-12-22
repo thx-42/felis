@@ -10,6 +10,9 @@ describe("safeRedirect", () => {
     expect(safeRedirect("//evil.com")).toBe("/");
     expect(safeRedirect("/\\evil.com")).toBe("/");
     expect(safeRedirect("https://evil.com")).toBe("/");
+    expect(safeRedirect("/..//evil.com")).toBe("/");
+    expect(safeRedirect("/%2e%2e//evil.com")).toBe("/");
+    expect(safeRedirect("/\t/evil.com")).toBe("/");
     expect(safeRedirect(undefined)).toBe("/");
     expect(safeRedirect(42)).toBe("/");
   });

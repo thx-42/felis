@@ -113,7 +113,15 @@
     "start": "Let’s go",
     "dismiss": "No need",
     "replyPlaceholder": "Or reply in your own words…",
-    "send": "Send"
+    "send": "Send",
+    "draftTitle": "I wrote a draft for this",
+    "draft": "Draft",
+    "draftHint": "Nothing was sent. Edit it if needed.",
+    "draftOffer": "Write me a draft",
+    "drafting": "Writing…",
+    "copy": "Copy",
+    "copied": "Copied",
+    "mailDraft": "Send this draft to {{address}}"
   },
   "sources": {
     "empty": "No source yet.",
@@ -131,5 +139,10 @@
     "left": "To check · {{left}} of {{total}}",
     "allTrue": "All true"
   },
-  "verify": "To check"
+  "verify": "To check",
+  "connect": {
+    "button": "Connect to an agent",
+    "title": "Connect {{name}} to an agent",
+    "hint": "{{name}} joins the workspace with this role, without a felis account. You get a code they send the agent from their messaging app."
+  }
 }

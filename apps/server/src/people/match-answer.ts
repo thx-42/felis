@@ -1,42 +1,24 @@
-import { documentPartySchema } from "@felis/shared";
-import { z } from "zod";
+import { partyCandidates } from "../documents/party-candidates.ts";
 import { AppError } from "../errors.ts";
-import { addCardToDocument } from "../library/document-cards.ts";
 import {
   type StoredDocument,
   storedDocumentOf,
 } from "../library/document-note.ts";
+import { addCardToDocument } from "../library/document-people.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
 import { fullerCardName } from "./card-fuller-name.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
-import { rememberRejection } from "./fact-review.ts";
+import { libraryThreshold } from "./confidence.ts";
+import { rejected, rememberRejection } from "./fact-review.ts";
+import { bestCandidate, decide } from "./identity-resolve.ts";
+import {
+  type MatchPayload,
+  type MatchTarget,
+  matchRejection,
+} from "./match-payload.ts";
 import { withoutHonorific } from "./name-parse.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
-
-/** Key of the rejection memory for « this name is not this card ». */
-export const matchRejection = "match";
-
-const matchTargetShape = {
-  libraryKey: z.string().min(1),
-  path: z.string().min(1),
-  /** Which file it was: a later file at the same path is another one. */
-  file: z.object({
-    name: z.string(),
-    addedBy: z.string().nullable(),
-  }),
-  party: documentPartySchema,
-};
-const matchTargetSchema = z.object(matchTargetShape);
-export type MatchTarget = z.infer<typeof matchTargetSchema>;
-
-export const matchPayloadSchema = z.object({
-  ...matchTargetShape,
-  confidence: z.number().int().min(0).max(100).optional(),
-  /** Other documents naming the same person: one question settles them all. */
-  others: z.array(matchTargetSchema).optional(),
-});
-export type MatchPayload = z.infer<typeof matchPayloadSchema>;
 
 /** The document a match question is about, unless it has been deleted. */
 export async function readMatchDocument(
@@ -77,26 +59,56 @@ function applyMatchYes(
   });
 }
 
+/**
+ * Not that card, but maybe another one, matched as when a file is read: a
+ * second "no" about the same name must not create a second card.
+ */
+function otherCard(
+  actor: CardActor,
+  payload: MatchPayload,
+  document: StoredDocument,
+): CardRow | undefined {
+  const name = withoutHonorific(payload.party.name);
+  const linkAt = libraryThreshold(actor.db, actor.workspaceId);
+  const candidates = partyCandidates(
+    actor.db,
+    actor.workspaceId,
+    document.addedBy,
+  )
+    .filter((one) => !rejected(actor.db, one.row.id, matchRejection, name))
+    .map((one) => ({
+      ...one,
+      kind:
+        one.row.kind === "company" ? ("company" as const) : ("person" as const),
+    }));
+  const best = bestCandidate(name, payload.party, candidates, linkAt);
+  return decide(best, linkAt, payload.party.kind) === "link"
+    ? best?.candidate.row
+    : undefined;
+}
+
 function applyMatchNo(
   actor: CardActor,
   payload: MatchPayload,
   document: StoredDocument,
   now: Date,
 ): string {
-  const created = createPartyCard(actor.db, actor, payload.party, {
-    name: payload.party.name.trim(),
-    owner: document.addedBy,
-    originDocPath: payload.path,
-    readerMemberId: document.classifiedBy ?? actor.memberId,
-    at: now,
-  });
+  const row =
+    otherCard(actor, payload, document) ??
+    createPartyCard(actor.db, actor, payload.party, {
+      name: payload.party.name.trim(),
+      owner: document.addedBy,
+      originDocPath: payload.path,
+      readerMemberId: document.classifiedBy ?? actor.memberId,
+      at: now,
+    });
   // What the document said about them stays, as for any new card.
-  addPartyFacts(actor.db, created, payload.party.data, {
+  addPartyFacts(actor.db, row, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,
   });
-  return created.id;
+  return row.id;
 }
 
 /**

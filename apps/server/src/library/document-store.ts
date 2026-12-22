@@ -1,13 +1,13 @@
 import { createHash } from "node:crypto";
+import { rm } from "node:fs/promises";
 import {
   addDocumentNoteSchema,
   type DocumentDetail,
   type DocumentNote,
   type DocumentSummary,
   documentDetailSchema,
-  documentSummarySchema,
 } from "@felis/shared";
-import { and, asc, eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { documentText } from "../db/schema.ts";
 import { enqueueReading } from "../documents/reading-queue.ts";
@@ -22,8 +22,13 @@ import {
 } from "./document-files.ts";
 import { forgetDocument, indexDocument } from "./document-index.ts";
 import {
-  companionContent,
+  listIndexedDocumentRows,
+  peopleByPath,
+  summaryFromIndexedRow,
+} from "./document-meta-queries.ts";
+import {
   type StoredDocument,
+  serializeDocumentNotes,
   storedDocumentOf,
   today,
 } from "./document-note.ts";
@@ -33,7 +38,11 @@ import {
   workspaceOfLibrary,
 } from "./document-people.ts";
 import { progressOf } from "./document-progress.ts";
-import type { DocumentDeps } from "./document-reading-store.ts";
+import {
+  type DocumentDeps,
+  insertPendingDocument,
+} from "./document-reading-store.ts";
+import { refreshDocumentIndex } from "./document-refresh.ts";
 import { commentsOf, memberLabel, nextOf, partiesOf } from "./document-view.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
@@ -41,11 +50,12 @@ import {
   libraryKey,
   libraryRoot,
   readNoteContent,
+  serializeNoteContent,
   writeNoteContent,
 } from "./note-file.ts";
 
-export { searchDocuments } from "./document-index.ts";
 export type { DocumentSource } from "./document-note.ts";
+export { searchDocuments } from "./document-search.ts";
 export type { DocumentDeps };
 
 const authorSchema = z.string().min(1).max(200);
@@ -155,23 +165,27 @@ export async function addDocument(
         classified_by: null,
       }),
     });
-    const content = await readNoteContent(deps.dataDir, target, created.path);
-    const stored = storedDocumentOf(created.path, content);
-    deps.db
-      .insert(documentText)
-      .values({
-        libraryKey: scope,
-        path: created.path,
-        fingerprint: createHash("sha256").update(file.bytes).digest("hex"),
-        status: "pending",
-        text: null,
-        method: null,
-        pages: 0,
-        addedAt: new Date(),
-        readAt: null,
-      })
-      .run();
-    indexDocument(deps.db, target, stored);
+    let stored: StoredDocument;
+    try {
+      const content = await readNoteContent(deps.dataDir, target, created.path);
+      stored = storedDocumentOf(created.path, content);
+      insertPendingDocument(
+        deps.db,
+        scope,
+        created.path,
+        createHash("sha256").update(file.bytes).digest("hex"),
+      );
+      indexDocument(deps.db, target, stored);
+    } catch (error) {
+      try {
+        await rm(created.rawPath, { force: true });
+        await rm(`${created.rawPath}.md`, { force: true });
+        forgetDocument(deps.db, target, created.path);
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError]);
+      }
+      throw error;
+    }
     enqueueReading(deps, target, created.path, stored.addedBy);
     return detailOf(deps, target, stored);
   });
@@ -196,12 +210,12 @@ export async function noteDocument(
   options: { viewer?: CardViewer } = {},
 ): Promise<DocumentDetail> {
   const safePath = assertDocumentPath(path);
-  const body = addDocumentNoteSchema.safeParse({ body: note.body });
-  if (!body.success) {
+  const checked = addDocumentNoteSchema.safeParse({ body: note.body });
+  if (!checked.success) {
     throw invalidDocument(
       "documentNoteInvalid",
       { path: safePath },
-      body.error,
+      checked.error,
     );
   }
   const author = authorSchema.safeParse(note.by);
@@ -216,17 +230,23 @@ export async function noteDocument(
     const content = await readNoteContent(deps.dataDir, target, safePath);
     const stored = storedDocumentOf(safePath, content);
     const entry: DocumentNote = {
-      body: body.data.body,
+      body: checked.data.body,
       by: author.data,
       at: new Date().toISOString(),
     };
-    const notes = [...stored.notes, entry];
+    // Added after what is there, words written by hand included.
+    const body = [content.body.trimEnd(), serializeDocumentNotes([entry])]
+      .filter(Boolean)
+      .join("\n\n");
     await writeNoteContent(
       libraryRoot(deps.dataDir, target),
       safePath,
-      companionContent(content.header, notes),
+      serializeNoteContent(content.header, body),
     );
-    const updated: StoredDocument = { ...stored, notes };
+    const updated: StoredDocument = {
+      ...stored,
+      notes: [...stored.notes, entry],
+    };
     indexDocument(deps.db, target, updated);
     return detailOf(deps, target, updated, options.viewer ?? "all");
   });
@@ -237,43 +257,30 @@ export async function listDocuments(
   target: LibraryTarget,
   options: { viewer?: CardViewer } = {},
 ): Promise<DocumentSummary[]> {
+  await refreshDocumentIndex(deps, target);
   const scope = libraryKey(target);
-  const workspaceId = workspaceOfLibrary(deps.db, target);
-  const viewer = options.viewer ?? "all";
-  const rows = deps.db
-    .select({
-      path: documentText.path,
-      status: documentText.status,
-      stage: documentText.stage,
-      problem: documentText.problem,
-    })
-    .from(documentText)
-    .where(eq(documentText.libraryKey, scope))
-    .orderBy(asc(documentText.path))
-    .all();
-  const summaries: DocumentSummary[] = [];
-  for (const row of rows) {
-    let stored: StoredDocument;
-    try {
-      stored = await storedOf(deps, target, row.path);
-    } catch (error) {
-      if (error instanceof AppError && error.code === "DOCUMENT_NOT_FOUND") {
-        // Its note was removed outside felis: its text must not be found.
-        forgetDocument(deps.db, target, row.path);
-        continue;
-      }
-      throw error;
-    }
-    summaries.push(
-      documentSummarySchema.parse({
-        ...(await summaryFields(deps.db, stored)),
-        status: row.status,
-        ...progressOf(target, stored.path, row),
-        people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
-      }),
-    );
+  const people = peopleByPath(
+    deps.db,
+    scope,
+    workspaceOfLibrary(deps.db, target),
+    options.viewer ?? "all",
+  );
+  const rows = listIndexedDocumentRows(deps.db, scope);
+  const names = new Map<string | null, string | null>([[null, null]]);
+  for (const id of rows.flatMap((row) => [row.classified_by, row.added_by])) {
+    if (!names.has(id)) names.set(id, await memberLabel(deps.db, id));
   }
-  return summaries;
+  return rows.map((row) =>
+    summaryFromIndexedRow(
+      row,
+      people.get(row.path) ?? [],
+      {
+        classifiedBy: names.get(row.classified_by) ?? null,
+        addedBy: names.get(row.added_by) ?? null,
+      },
+      progressOf(target, row.path, row).position,
+    ),
+  );
 }
 
 export async function readDocumentFile(

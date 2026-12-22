@@ -628,7 +628,6 @@
         "other": "Autres",
         "parties": "Qui est concerné",
         "due": "Avant le {{date}}",
-        "inTasks": "Dans les tâches de {{name}}",
         "showText": "Voir le texte lu",
         "method": {
           "pdfText": "le texte du PDF",
@@ -667,7 +666,20 @@
         "pdfMore": "Les {{count}} premières pages sur {{total}} sont affichées.",
         "openFile": "Ouvrir le fichier d’origine"
       },
-      "peopleEditTitle": "Personnes et entreprises de {{name}}"
+      "peopleEditTitle": "Personnes et entreprises de {{name}}",
+      "waiting": "À classer",
+      "unclassified": "Non classé",
+      "ingestion": {
+        "label": "Classement",
+        "auto": "Automatique",
+        "batch": "Par lot de 5",
+        "manual": "Manuel",
+        "run": "Classer maintenant ({{count}})"
+      },
+      "showMore": "Afficher plus ({{remaining}} restants)",
+      "uncategorized": "Non classés",
+      "otherTypes": "Autres types",
+      "otherPeople": "Autres fiches"
     },
     "skills": {
       "listLabel": "Liste des skills",
@@ -778,7 +790,6 @@
       "yes": "Oui",
       "no": "Non",
       "deadline": "{{title}} · avant le {{date}}",
-      "taskAdded": "Tâche ajoutée",
       "conflict": {
         "phone": "Deux téléphones différents pour {{name}}",
         "email": "Deux e-mails différents pour {{name}}",

@@ -33,3 +33,25 @@ test("bridges the listed connections and starts after existing history", async (
     readFile(join(dir, "imessage-a.cursor"), "utf8"),
   ).rejects.toThrow();
 });
+
+test("restarts while the previous listing is still in flight", async () => {
+  dir = await mkdtemp(join(tmpdir(), "felis-imessage-sup-"));
+  await writeFile(join(dir, "token"), "mac-token\n");
+  let lists = 0;
+  const supervisor = new ImessageSupervisor({
+    latest: async () => 41,
+    readRows: async () => [],
+    fetch: async (url) => {
+      if (!url.endsWith("/gateway/imessage")) return Response.json([]);
+      lists += 1;
+      // The first listing never answers.
+      if (lists === 1) return new Promise<Response>(() => undefined);
+      return Response.json(["a"]);
+    },
+  });
+  supervisor.start("http://felis.test", dir);
+  await expect.poll(() => lists).toBe(1);
+  supervisor.start("http://felis.test", dir);
+  await expect.poll(() => supervisor.running).toEqual(["a"]);
+  supervisor.stop();
+});

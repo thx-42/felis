@@ -8,12 +8,14 @@ import { rememberRejection } from "./fact-review.ts";
 import {
   applyMatchAnswer,
   linkMatchDocument,
+  readMatchDocument,
+} from "./match-answer.ts";
+import {
   type MatchPayload,
   type MatchTarget,
   matchPayloadSchema,
   matchRejection,
-  readMatchDocument,
-} from "./match-answer.ts";
+} from "./match-payload.ts";
 import { matchScore } from "./name-match.ts";
 import { withoutHonorific } from "./name-parse.ts";
 

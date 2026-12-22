@@ -95,20 +95,33 @@ test("a file the agent could not read keeps its text, then is read again on requ
 });
 
 test("a damaged file is listed as failed, files waiting show their place", async () => {
-  const { base, send } = await setUp();
+  const { base, send, setModel } = await setUp();
+  // Every reader is busy until the list was looked at.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const model = readingModel(reading);
+  const answer = model.doGenerate;
+  model.doGenerate = async (options) => {
+    await held;
+    return answer(options);
+  };
+  setModel(model);
   await send(
     "broken.pdf",
     "application/pdf",
     text("%PDF-1.7\nnot really a pdf"),
   );
-  await send("a.txt", "text/plain", text("Premier"));
-  await send("b.txt", "text/plain", text("Second"));
+  for (const name of ["a", "c", "d", "e", "b"])
+    await send(`${name}.txt`, "text/plain", text(`Texte ${name}`));
   const waiting = documentListSchema.parse(
     await (await server.browser.get(`${base}/documents`)).json(),
   );
   const second = waiting.documents.find((doc) => doc.name === "b.txt");
   expect(second?.stage).toBe("queued");
-  expect(second?.position).toBeGreaterThanOrEqual(1);
+  expect(second?.position).toBe(1);
+  release();
   await idle();
   const after = documentListSchema.parse(
     await (await server.browser.get(`${base}/documents`)).json(),

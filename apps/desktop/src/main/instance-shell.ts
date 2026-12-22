@@ -75,11 +75,16 @@ export class InstanceShell {
     return this.#shown.name === "" ? this.host : this.#shown.name;
   }
 
+  #generation = 0;
+
   async open(origin: string, token: string): Promise<void> {
+    const generation = ++this.#generation;
     this.#origin = origin;
     this.#token = token;
     this.loaded = false;
-    this.#shown = await instanceLabel(origin, await this.#isLocal(origin));
+    const shown = await instanceLabel(origin, await this.#isLocal(origin));
+    if (generation !== this.#generation || this.#origin !== origin) return;
+    this.#shown = shown;
     useInstance({ origin, token });
     this.onInstance(origin);
     this.#status(false);

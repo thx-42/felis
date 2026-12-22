@@ -1,9 +1,14 @@
 import { postDossierAlerts } from "../library/dossier-alerts.ts";
 import { libraryKey } from "../library/note-file.ts";
 import { postFindings } from "../people/findings.ts";
-import { type ReadingJob, readingLine } from "./reading-line.ts";
+import type { ReadingJob } from "./reading-line.ts";
 
-export async function finishBatch(batch: ReadingJob[], job: ReadingJob) {
+/** Tells what a batch taught once none of its files is still to be read. */
+export async function finishBatch(
+  batch: ReadingJob[],
+  job: ReadingJob,
+  unfinished: readonly ReadingJob[],
+) {
   if (job.document?.addedBy) batch.push(job);
   for (const first of [...batch]) {
     const doc = first.document;
@@ -12,7 +17,7 @@ export async function finishBatch(batch: ReadingJob[], job: ReadingJob) {
     const sameLibrary = (next: ReadingJob) =>
       next.deps.db === first.deps.db && libraryKey(next.target) === workspaceId;
     if (
-      readingLine.some(
+      unfinished.some(
         (next) =>
           sameLibrary(next) &&
           (next.addedBy === undefined || next.addedBy === doc.addedBy),

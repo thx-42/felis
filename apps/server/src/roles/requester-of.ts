@@ -8,23 +8,32 @@ import { readRoleBook } from "./role-book.ts";
 
 /**
  * Who a run works for and what their roles let the agent do for them (D-297).
- * None when no human asked (a workflow, a heartbeat), and none for a personal
- * agent: it is never shared, its owner's word is enough.
+ * None when no human asked (a workflow, a heartbeat), or when a personal agent
+ * works for its own owner. When a personal agent answers someone else, their
+ * workspace roles still apply.
  */
 export function requesterOf(
   db: Database,
   job: { runId: string; workspaceId: string; agentMemberId: string },
 ): Requester | undefined {
-  if (ownerOfMember(db, job.agentMemberId) !== null) return undefined;
-  const asked = db
-    .select({ memberId: run.requesterMemberId })
+  const row = db
+    .select({
+      memberId: run.requesterMemberId,
+      userId: run.requesterUserId,
+    })
     .from(run)
     .where(eq(run.id, job.runId))
-    .get()?.memberId;
+    .get();
+  const owner = ownerOfMember(db, job.agentMemberId);
+  if (owner !== null && (row?.userId === owner || !row?.memberId)) {
+    return undefined;
+  }
+  const asked = row?.memberId;
   if (!asked) return undefined;
   const book = readRoleBook(db, job.workspaceId);
   const seat = book.members.find((one) => one.id === asked);
-  if (!seat || seat.agent) return undefined;
+  if (seat?.agent) return undefined;
+  if (!seat) return { memberId: asked, forThem: mergeForThem([]) };
   if (seat.owner) return { memberId: asked, forThem: "owner" };
   const roles = rolesOf(book, asked).filter((role) => !role.team);
   return {

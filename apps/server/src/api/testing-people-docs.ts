@@ -1,9 +1,19 @@
-import { documentDetailSchema, personCardListSchema } from "@felis/shared";
+import {
+  documentDetailSchema,
+  personCardListSchema,
+  personQuestionSchema,
+  z,
+} from "@felis/shared";
 import { eq } from "drizzle-orm";
+import { expect } from "vitest";
 import { newId } from "../db/id.ts";
 import { member, user } from "../db/schema.ts";
 import { workspaceWithMoka } from "../proactive/testing.ts";
-import type { PeopleBrowser, PeopleServer } from "./people-testing.ts";
+import {
+  type PeopleBrowser,
+  type PeopleServer,
+  send,
+} from "./people-testing.ts";
 import { createSignedInApp } from "./testing.ts";
 import {
   pathQuery,
@@ -119,4 +129,24 @@ export async function allCards(server: PeopleServer, base: string) {
   return personCardListSchema.parse(
     await (await server.browser.get(base)).json(),
   ).cards;
+}
+
+export async function createCard(
+  scene: ReaderScene,
+  kind: "person" | "company",
+  name: string,
+): Promise<{ id: string }> {
+  const response = await send(scene.server.browser, scene.cardsBase, "POST", {
+    kind,
+    name,
+  });
+  expect(response.status).toBe(201);
+  return z.object({ id: z.string() }).parse(await response.json());
+}
+
+export async function openQuestions(scene: ReaderScene) {
+  const response = await scene.server.browser.get(
+    `${scene.cardsBase}/questions`,
+  );
+  return z.array(personQuestionSchema).parse(await response.json());
 }

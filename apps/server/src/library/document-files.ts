@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   lstat,
   mkdir,
@@ -68,8 +69,8 @@ export function sanitizeDocumentName(raw: string): string {
   const withoutDots = last.replace(/^\.+/, "");
   const { stem, extension } = splitExtension(cleanText(withoutDots));
   const suffix = extension ? `.${extension.slice(0, 16)}` : "";
-  // Room is kept for the "-NNN" a second file of the same name gets.
-  const room = Math.max(1, 96 - suffix.length);
+  // Room is kept for the mark a second file of the same name gets.
+  const room = Math.max(1, 91 - suffix.length);
   const safeStem =
     cleanText(stem).replace(/^\.+/, "").slice(0, room).trim() || "document";
   const name = `${safeStem}${suffix}`;
@@ -100,11 +101,16 @@ async function pathIsFree(root: string, name: string): Promise<boolean> {
   return true;
 }
 
+const numberedAttempts = 20;
+
+/** `scan.pdf`, `scan-2.pdf`…, then a random mark: a scanner gives one name to thousands of files. */
 function numberedName(name: string, attempt: number): string {
   if (attempt === 0) return name;
+  const mark =
+    attempt < numberedAttempts ? String(attempt + 1) : randomUUID().slice(0, 8);
   const dot = name.lastIndexOf(".");
-  if (dot <= 0) return `${name}-${attempt + 1}`;
-  return `${name.slice(0, dot)}-${attempt + 1}${name.slice(dot)}`;
+  if (dot <= 0) return `${name}-${mark}`;
+  return `${name.slice(0, dot)}-${mark}${name.slice(dot)}`;
 }
 
 export type CreatedDocumentFile = {
@@ -134,7 +140,7 @@ export async function createDocumentFile(
   } catch (cause) {
     throw invalidDocument("documentWriteFailed", { path: base }, cause);
   }
-  for (let attempt = 0; attempt < 500; attempt += 1) {
+  for (let attempt = 0; attempt < numberedAttempts * 2; attempt += 1) {
     const name = numberedName(base, attempt);
     if (!(await pathIsFree(root, name))) continue;
     const path = `documents/${name}`;

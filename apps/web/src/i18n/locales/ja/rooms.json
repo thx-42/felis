@@ -628,7 +628,6 @@
         "other": "その他",
         "parties": "関係者",
         "due": "{{date}} まで",
-        "inTasks": "{{name}} のタスクにあります",
         "showText": "読み取ったテキストを見る",
         "method": {
           "pdfText": "PDF のテキスト",
@@ -665,7 +664,20 @@
         "pdfMore": "{{total}} ページ中、最初の {{count}} ページを表示しています。",
         "openFile": "元のファイルを開く"
       },
-      "peopleEditTitle": "{{name}} の人と企業"
+      "peopleEditTitle": "{{name}} の人と企業",
+      "waiting": "分類待ち",
+      "unclassified": "未分類",
+      "ingestion": {
+        "label": "分類",
+        "auto": "自動",
+        "batch": "5件ずつ",
+        "manual": "手動",
+        "run": "今すぐ分類（{{count}}）"
+      },
+      "showMore": "さらに表示 (残り {{remaining}} 件)",
+      "uncategorized": "未分類",
+      "otherTypes": "その他の種類",
+      "otherPeople": "その他のカード"
     },
     "skills": {
       "listLabel": "スキル一覧",
@@ -776,7 +788,6 @@
       "yes": "はい",
       "no": "いいえ",
       "deadline": "{{title}} · {{date}}まで",
-      "taskAdded": "タスクを追加済み",
       "conflict": {
         "phone": "{{name}}に異なる電話番号が2つあります",
         "email": "{{name}}に異なるメールが2つあります",

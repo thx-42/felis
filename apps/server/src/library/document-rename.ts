@@ -1,17 +1,11 @@
 import type { DocumentDetail } from "@felis/shared";
 import type { CardViewer } from "../people/card-access.ts";
 import { assertDocumentPath } from "./document-files.ts";
-import { indexDocument } from "./document-index.ts";
-import { companionContent, storedDocumentOf } from "./document-note.ts";
+import { writeDocumentHeader } from "./document-index.ts";
 import type { DocumentDeps } from "./document-reading-store.ts";
 import { readDocument } from "./document-store.ts";
 import { changingLibrary } from "./library-lock.ts";
-import {
-  type LibraryTarget,
-  libraryRoot,
-  readNoteContent,
-  writeNoteContent,
-} from "./note-file.ts";
+import { type LibraryTarget, readNoteContent } from "./note-file.ts";
 
 /**
  * Gives a file's sheet a human's title: the file keeps its own name, and a
@@ -27,18 +21,8 @@ export async function renameDocument(
   const safePath = assertDocumentPath(path);
   await changingLibrary(deps.dataDir, target, async () => {
     const content = await readNoteContent(deps.dataDir, target, safePath);
-    const stored = storedDocumentOf(safePath, content);
     const header = { ...content.header, title, title_by_human: true };
-    await writeNoteContent(
-      libraryRoot(deps.dataDir, target),
-      safePath,
-      companionContent(header, stored.notes),
-    );
-    indexDocument(
-      deps.db,
-      target,
-      storedDocumentOf(safePath, { ...content, header }),
-    );
+    await writeDocumentHeader(deps, target, safePath, { ...content, header });
   });
   return readDocument(deps, target, safePath, options);
 }

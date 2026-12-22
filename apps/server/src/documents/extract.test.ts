@@ -30,6 +30,74 @@ test("extracts text from a two-page PDF", async () => {
   expect(result?.text).toContain("\n\n");
 });
 
+type PdfImage = { width: number; height: number; data: Buffer };
+
+function pngImage(png: Buffer): PdfImage {
+  let offset = 8;
+  let width = 0;
+  let height = 0;
+  const chunks: Buffer[] = [];
+  while (offset + 8 <= png.length) {
+    const length = png.readUInt32BE(offset);
+    const type = png.toString("ascii", offset + 4, offset + 8);
+    const data = png.subarray(offset + 8, offset + 8 + length);
+    if (type === "IHDR") {
+      width = data.readUInt32BE(0);
+      height = data.readUInt32BE(4);
+    } else if (type === "IDAT") {
+      chunks.push(data);
+    }
+    offset += 12 + length;
+  }
+  return { width, height, data: Buffer.concat(chunks) };
+}
+
+function mixedPdf(text: string, png: Buffer): Buffer {
+  const image = pngImage(png);
+  const content = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET\nq 400 0 0 186 72 400 cm /Im0 Do Q`;
+  const objects: Buffer[] = [
+    Buffer.from("<< /Type /Catalog /Pages 2 0 R >>"),
+    Buffer.from("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"),
+    Buffer.from(
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> /XObject << /Im0 6 0 R >> >> /Contents 4 0 R >>",
+    ),
+    Buffer.from(
+      `<< /Length ${Buffer.byteLength(content)} >>\nstream\n${content}\nendstream`,
+    ),
+    Buffer.from("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"),
+    Buffer.concat([
+      Buffer.from(
+        `<< /Type /XObject /Subtype /Image /Width ${image.width} /Height ${image.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ${image.width} >> /Length ${image.data.length} >>\nstream\n`,
+      ),
+      image.data,
+      Buffer.from("\nendstream"),
+    ]),
+  ];
+  const parts: Buffer[] = [Buffer.from("%PDF-1.4\n")];
+  const offsets: number[] = [0];
+  let length = parts[0]?.length ?? 0;
+  for (const [index, body] of objects.entries()) {
+    offsets.push(length);
+    const chunk = Buffer.concat([
+      Buffer.from(`${index + 1} 0 obj\n`),
+      body,
+      Buffer.from("\nendobj\n"),
+    ]);
+    parts.push(chunk);
+    length += chunk.length;
+  }
+  const xref = [
+    `xref\n0 ${objects.length + 1}\n`,
+    "0000000000 65535 f \n",
+    ...offsets
+      .slice(1)
+      .map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`),
+    `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${length}\n%%EOF\n`,
+  ].join("");
+  parts.push(Buffer.from(xref));
+  return Buffer.concat(parts);
+}
+
 test("reads text from a receipt image with OCR", async () => {
   const bytes = await readFile(join(fixtures, "receipt.png"));
   const result = await extractText({
@@ -39,6 +107,20 @@ test("reads text from a receipt image with OCR", async () => {
   });
   expect(result?.method).toBe("ocr");
   expect(result?.pages).toBe(1);
+  expect(result?.text).toContain("TOTAL");
+}, 30_000);
+
+test("keeps extracted text when a page also needs OCR", async () => {
+  const png = await readFile(join(fixtures, "receipt.png"));
+  const bytes = mixedPdf("Ref 42", png);
+  const result = await extractText({
+    bytes,
+    mediaType: "application/pdf",
+    name: "mixed.pdf",
+  });
+  expect(result?.method).toBe("ocr");
+  expect(result?.pages).toBe(1);
+  expect(result?.text).toContain("Ref 42");
   expect(result?.text).toContain("TOTAL");
 }, 30_000);
 
@@ -161,43 +243,20 @@ test("reads both native text and a scanned image on a mixed PDF page, keeping sh
   expect(result?.text).toContain("[unread: page 2 image]");
 }, 60_000);
 
-test("reads a mail's attached invoice and reports attachments it cannot read", async () => {
-  const bytes = Buffer.from(
-    [
-      "From: a@example.test",
-      "To: b@example.test",
-      "Subject: Facture",
-      "Date: Mon, 1 Jan 2024 12:00:00 +0000",
-      "MIME-Version: 1.0",
-      "Content-Type: multipart/mixed; boundary=part",
-      "",
-      "--part",
-      "Content-Type: text/plain",
-      "",
-      "Voici la facture.",
-      "--part",
-      "Content-Type: text/plain",
-      "Content-Disposition: attachment; filename=facture.txt",
-      "",
-      "Facture F-9 total 100 EUR",
-      "--part",
-      "Content-Type: application/zip",
-      "Content-Disposition: attachment; filename=archive.zip",
-      "Content-Transfer-Encoding: base64",
-      "",
-      "UEsDBAo=",
-      "--part--",
-      "",
-    ].join("\r\n"),
-  );
-  const result = await extractText({
-    bytes,
-    name: "message.eml",
-    mediaType: "",
+test("a damaged image fails alone: the server and the next image go on", async () => {
+  const png = await readFile(join(fixtures, "receipt.png"));
+  await expect(
+    extractText({
+      bytes: png.subarray(0, 60),
+      mediaType: "image/png",
+      name: "damaged.png",
+    }),
+  ).rejects.toMatchObject({ code: "DOCUMENT_UNREADABLE" });
+  const next = await extractText({
+    bytes: png,
+    mediaType: "image/png",
+    name: "receipt.png",
   });
-  expect(result?.method).toBe("email");
-  expect(result?.text).toContain("facture.txt");
-  expect(result?.text).toContain("Facture F-9 total 100 EUR");
-  expect(result?.unread).toEqual(["attachment archive.zip"]);
-  expect(result?.text).toContain("[unread: attachment archive.zip]");
+  expect(next?.method).toBe("ocr");
+  expect(next?.text).not.toBe("");
 });

@@ -628,7 +628,6 @@
         "other": "Sonstiges",
         "parties": "Wen es betrifft",
         "due": "Bis {{date}}",
-        "inTasks": "In den Aufgaben von {{name}}",
         "showText": "Gelesenen Text ansehen",
         "method": {
           "pdfText": "dem Text des PDF",
@@ -667,7 +666,20 @@
         "pdfMore": "Die ersten {{count}} von {{total}} Seiten werden angezeigt.",
         "openFile": "Originaldatei öffnen"
       },
-      "peopleEditTitle": "Personen und Unternehmen von {{name}}"
+      "peopleEditTitle": "Personen und Unternehmen von {{name}}",
+      "waiting": "Noch einzuordnen",
+      "unclassified": "Nicht eingeordnet",
+      "ingestion": {
+        "label": "Einordnung",
+        "auto": "Automatisch",
+        "batch": "In Gruppen von 5",
+        "manual": "Manuell",
+        "run": "Jetzt einordnen ({{count}})"
+      },
+      "showMore": "Mehr anzeigen ({{remaining}} übrig)",
+      "uncategorized": "Nicht klassifiziert",
+      "otherTypes": "Andere Typen",
+      "otherPeople": "Andere Karten"
     },
     "skills": {
       "listLabel": "Skill-Liste",
@@ -778,7 +790,6 @@
       "yes": "Ja",
       "no": "Nein",
       "deadline": "{{title}} · bis {{date}}",
-      "taskAdded": "Aufgabe angelegt",
       "conflict": {
         "phone": "Zwei verschiedene Telefonnummern für {{name}}",
         "email": "Zwei verschiedene E-Mails für {{name}}",

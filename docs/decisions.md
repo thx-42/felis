@@ -4614,6 +4614,12 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   les données lues sur la nouvelle fiche. Reste à faire : prévenir aussi par message pour un
   document important (identité, impôts, banque, santé) ; aujourd'hui la question n'apparaît que
   dans Aujourd'hui.
+- **Affiné le 2026-12-22** : les formes juridiques ne sont ignorées que pour une entreprise ; deux
+  SIREN valides différents ne sont jamais la même entreprise. Un e-mail partagé ne relie seul que
+  si les noms concordent déjà (à une initiale ou une variante d'écriture près) : un couple peut
+  partager une adresse. Une entreprise pose la question seulement en cas d'égalité ou de noms
+  presque identiques, pas pour quelques mots communs. « Non » ne relie jamais la fiche refusée ni
+  une fiche que la personne ne peut pas lire.
 
 ## D-303 — Suites d'un document : envoyer des e-mails (2026-12-21, tranche 32, PR 8)
 
@@ -4634,7 +4640,7 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 
 ## D-305 — Où en est la lecture d'un document (2026-12-21)
 
-- **Étapes** (`document_text.stage`, migration 0107) : `queued` (en attente, avec sa place dans la
+- **Étapes** (`document_text.stage`, migration 0108) : `queued` (en attente, avec sa place dans la
   file, calculée en mémoire et non stockée), `text` (lecture du texte ou OCR), `analysis`
   (l'agent lit le document), `done`, `textOnly` (le texte est lu mais l'agent n'a pas fini) et
   `failed`. L'ancien `status` reste pour la recherche et l'existant ; la migration remplit
@@ -5213,7 +5219,7 @@ Comparer simultanément les deux ordres du nom, préserver les préfixes des nom
 
 ## D-352 · Retrait des observations obsolètes et révisions de lecture
 
-Suivre chaque observation de fiche par pièce dans `party_observation` (migration 0118) et marquer les validations humaines (`human_review`). À la relecture, retirer les faits automatiques non corroborés qui ont disparu et basculer la source vers une autre pièce corroborante si elle existe. Préserver le texte valide précédent en cas d’échec ultérieur et privilégier les copies décidées par un humain dans les événements de dossier.
+Suivre chaque observation de fiche par pièce dans `party_observation` (migration 0119) et marquer les validations humaines (`human_review`). À la relecture, retirer les faits automatiques non corroborés qui ont disparu et basculer la source vers une autre pièce corroborante si elle existe. Préserver le texte valide précédent en cas d’échec ultérieur et privilégier les copies décidées par un humain dans les événements de dossier.
 
 ## D-353 · Documents longs, points de reprise et anciennes relations
 
@@ -5222,3 +5228,90 @@ Versionner le contrat de lecture (`READING_CONTRACT_VERSION = 2`) dans l’empre
 ## D-354 · Garde-fous des suivis et réconciliation à la relecture
 
 Exiger une question concrète, une échéance valide à venir ou une adresse de réponse avant d’enregistrer ou de prendre en charge un suivi. À la relecture, mettre à jour la proposition ouverte si l’échéance change, la retirer si l’échéance disparaît, et ne jamais recréer ni modifier une décision déjà prise par un humain.
+
+## D-304 — Ingestion des fichiers : bornée, et au choix (2026-12-21)
+
+- **Ce que fait une lecture seule** : extraire le texte, classer, mettre à jour les liens, proposer une
+  suite. Elle n'écrit plus jamais dans l'agenda (remplace l'ajout automatique de D-303) : un
+  événement réveille un agent avec son titre, qui viendrait alors d'un fichier sans qu'un humain
+  l'ait vu (contraire à D-081).
+- **Modes**, par workspace (table `document_ingestion`) : automatique (défaut), par lot de 5,
+  manuel. L'extraction du texte reste immédiate (locale, gratuite) : le fichier est cherchable ;
+  seul l'appel au modèle attend (`waiting`).
+- **Lot** : compté par bibliothèque. Les fichiers sont classés l'un après l'autre, pas dans un même
+  appel : un document ne peut pas peser sur le classement d'un autre.
+- **Échec** : `unclassified`, repris au bouton seulement, jamais compté dans un lot (pas de boucle
+  d'appels). Avant, il passait « lu » en silence.
+- **Droits** : les admins changent le mode ; un membre lance le classement de la bibliothèque
+  partagée et de son agent personnel.
+
+## D-355 — Bibliothèque : tenir des milliers de fichiers (2026-12-22)
+
+- **Contexte** : banc d'essai avec 3 052 fichiers fictifs, puis au-delà. Lister les fichiers, ouvrir
+  une fiche ou son graphe relisait toutes les notes du disque.
+- **Lecture** : quatre fichiers à la fois, jamais deux fois le même ; l'OCR reste un par un (un seul
+  moteur, pour la mémoire). Les écritures et les liens restent l'un après l'autre par bibliothèque.
+- **Index** : listes, fiches et graphes se lisent dans SQLite (`document_meta`, `document_person`).
+  Le disque reste la source : une note modifiée ou supprimée à la main (date plus récente que
+  `indexed_at`) est relue avant de répondre. Un index d'une version antérieure n'a pas cette date : il
+  se refait seul, une fois.
+- **Recherche** : une ligne FTS5 se retire par son `rowid` (`fts_rowid`) ; par son chemin, chaque
+  fichier lu parcourait toute la table.
+- **Graphe d'une fiche** : au-delà de six fichiers, un nœud par type, six au plus, et les huit fiches
+  qui partagent le plus de fichiers ; le reste est compté dans « Autres ». La casse d'un type ne fait
+  pas deux catégories.
+- **Image abîmée** : Tesseract levait son erreur hors de toute promesse et arrêtait le serveur, puis
+  de nouveau à chaque reprise. Elle marque maintenant ce seul fichier en échec.
+- **Réponse du modèle trop longue** : elle est coupée à la limite au lieu de perdre toute la lecture.
+- **Noms** : après vingt fichiers du même nom, une marque aléatoire remplace le numéro (il y avait un
+  plafond de 500).
+
+## D-356 : le site public montre le vrai front, sur des données fictives
+
+- **Showcase** : `apps/web/showcase.html` lance le vrai routeur et les vraies pages, sans serveur.
+  `fetch` et `EventSource` sont remplacés par une fausse API (`src/showcase/`), avec des
+  fixtures par page et une horloge figée (samedi 14 mars 2026, 8 h 50). Aucune page n'est
+  recopiée : le site n'a plus de maquettes dessinées à la main à tenir à jour.
+- **Intégration** : le site (`felis-site`) charge le bundle (`pnpm build:showcase`) dans une
+  iframe ; la langue et le thème passent par l'adresse et par `postMessage`.
+- **Licence** : le bundle servi est du code de l'app, donc AGPL-3.0 (le site est déjà ouvert).
+
+## D-357 — État de felis et diagnostic par l'agent (2026-12-18, tranche 30)
+
+Maquette : `docs/maquettes/etat.html`.
+
+- **Pas de nouvelle table.** L'état se calcule à la demande depuis ce que les modules gardent
+  déjà : `gateway_connection.status`/`last_error` et l'outbox `failed`, `sensor.error`,
+  `mcp_server.error`, `machine.state`, le dernier `run` en erreur par fournisseur, la base (une
+  requête), Docker (par le `spawner`). Une table d'erreurs récentes serait construite en avance
+  (règle 2) ; on l'ajoutera si ces champs ne suffisent pas.
+- **Codes, pas de textes.** Le rapport (`HealthReport`, zod dans `@felis/shared`) porte des
+  statuts (`ok`, `warn`, `err`, `off`), des codes d'erreur et des faits ; le front traduit. Aucun
+  jeton ni valeur du coffre : les faits masquent les numéros et identifiants.
+- **Qui voit quoi.** Groupes du workspace : administrateurs du workspace. Groupe Instance :
+  administrateur de l'instance. Les autres membres ne voient ni l'alerte ni la page.
+- **Agent** : outil `diagnose` en lecture seule (`health.read`, autorisé sur soi seulement, pour
+  l'agent personnel d'un administrateur). Aucune réparation automatique (règle 5) : l'agent
+  explique et propose, l'humain agit.
+- **Configuration par le chat** : `propose_gateway` suit le modèle de `propose_mcp_server` (carte
+  relue par l'humain, champ secret envoyé au coffre par le navigateur, jamais au modèle). La
+  connexion est créée au nom de l'humain qui valide, par la même route que les paramètres.
+- **Branche** : la tranche part de `tranche-28` (Gateway non fusionnée) et la suit.
+
+## D-358 — Une échéance repérée : un brouillon, jamais une action (2026-12-22)
+
+Remplace la prise en charge automatique de D-307. Choix de Teo : si un écrit aide clairement,
+l'agent le rédige et le dit (« J'ai fait un brouillon pour ça ») ; s'il hésite, il propose de le
+faire et attend un clic. Rien ne part sans la personne.
+
+- Le lecteur note `draft` (`prepare`, `offer`, `none`) dans la suite d'un document
+  (`follow_up.draft_mode`) ; le texte va dans `follow_up.draft`.
+- Le brouillon vient d'un appel de modèle **sans outil**, le texte du fichier en quarantaine : un
+  document piégé ne peut produire qu'un texte. Seule la personne qui a ajouté le fichier le voit.
+- Un document n'ajoute plus rien seul à l'agenda, ne crée plus de carte sur le tableau commun et ne
+  réveille aucun agent : ces trois chemins contournaient l'accord et montraient aux autres membres
+  le titre d'un document privé.
+- L'envoi reste une demande à l'agent, avec le texte corrigé par la personne, puis l'accord habituel
+  de `mail_send`.
+- Une pièce jointe abîmée est passée au lieu de bloquer la boîte ; une page scannée vide ne reprend
+  plus la place des suivantes.

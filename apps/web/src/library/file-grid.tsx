@@ -75,7 +75,11 @@ export function FileGrid({
             <span className="t3 truncate text-xs">
               {fileLine(doc, i18n.language)}
             </span>
-            <StageChip stage={doc.stage} position={doc.position} />
+            <StageChip
+              stage={doc.stage}
+              position={doc.position}
+              waiting={doc.status === "waiting"}
+            />
           </span>
         </button>
       ))}

@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { LineIcon } from "../ui/line-icon.tsx";
+import { ConnectCardButton } from "./card-connect.tsx";
 import { DeleteDialog, MergeDialog, RenameDialog } from "./card-dialogs.tsx";
 import { CardDocuments } from "./card-documents.tsx";
 import { CardHeader } from "./card-header.tsx";
@@ -238,6 +239,9 @@ export function PersonCard({
             onMerge={() => setDialog("merge")}
             onEdit={() => setDialog("rename")}
             onDelete={() => setDialog("delete")}
+            connect={
+              <ConnectCardButton workspaceId={workspaceId} card={card} />
+            }
           />
           {update.isError ? (
             <p role="alert" className="text-sm text-danger">

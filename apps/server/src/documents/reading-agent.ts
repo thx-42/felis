@@ -3,6 +3,7 @@ import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { prepareDraft } from "../follow-ups/draft.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
@@ -19,8 +20,9 @@ import { modelReadingSchema } from "./reading-types.ts";
 type Seat = { memberId: string; workspaceId: string };
 
 /**
- * A personal agent reads its own library; a workspace, its oldest own agent, or
- * else the oldest agent working in it (a member's personal agent, D-305).
+ * A personal agent reads its own library; a workspace, its oldest own agent, a
+ * personal one only when it has no other, or else the oldest agent working in
+ * it (D-305).
  */
 export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   const scope =
@@ -47,7 +49,11 @@ export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
     .where(and(eq(member.workspaceId, scope.id), isNull(agent.retiredAt)))
-    .orderBy(desc(sql`${agent.workspaceId} = ${scope.id}`), asc(agent.id))
+    .orderBy(
+      desc(sql`${agent.workspaceId} = ${scope.id}`),
+      sql`${agent.ownerUserId} IS NOT NULL`,
+      asc(agent.id),
+    )
     .get();
   return row ?? null;
 }
@@ -125,7 +131,13 @@ export function startDocumentReading(
   },
 ): void {
   ensureDocumentTables(deps.db);
-  configureReading(deps.db, createReadingAgent(deps), deps.logger, deps.vault);
+  configureReading(
+    deps.db,
+    createReadingAgent(deps),
+    deps.logger,
+    deps.vault,
+    (target, path) => prepareDraft(deps, target, path),
+  );
   void resumePendingReadings({ db: deps.db, dataDir: deps.dataDir }).catch(
     (error: unknown) => {
       deps.logger?.error({ err: error }, "document reading resume failed");

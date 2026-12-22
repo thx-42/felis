@@ -114,7 +114,15 @@
     "start": "Vamos",
     "dismiss": "No hace falta",
     "replyPlaceholder": "O responde con tus palabras…",
-    "send": "Enviar"
+    "send": "Enviar",
+    "draftTitle": "He preparado un borrador para esto",
+    "draft": "Borrador",
+    "draftHint": "No se ha enviado nada. Corrígelo si hace falta.",
+    "draftOffer": "Prepárame un borrador",
+    "drafting": "Redactando…",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "mailDraft": "Enviar este borrador a {{address}}"
   },
   "sources": {
     "empty": "Aún no hay fuentes.",
@@ -132,5 +140,10 @@
     "left": "Por comprobar · {{left}} de {{total}}",
     "allTrue": "Todo es cierto"
   },
-  "verify": "Por comprobar"
+  "verify": "Por comprobar",
+  "connect": {
+    "button": "Conectar con un agente",
+    "title": "Conectar a {{name}} con un agente",
+    "hint": "{{name}} entra en el workspace con este rol, sin cuenta de felis. Recibes un código que envía al agente desde su mensajería."
+  }
 }

@@ -1,27 +1,13 @@
-import {
-  type FollowUp,
-  followUpSchema,
-  mergeForThem,
-  rolesOf,
-} from "@felis/shared";
+import { type FollowUp, followUpSchema } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
-import { followUp, member } from "../db/schema.ts";
-import { workspaceTimezone } from "../db/workspace-timezone.ts";
+import { documentText, followUp, member } from "../db/schema.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
-import { readRoleBook } from "../roles/role-book.ts";
-import { createFollowUpEvent, documentNameOf } from "./events.ts";
-import {
-  canTakeOn,
-  isGroundedFollowUp,
-  isValidDueDate,
-  takeOnFollowUp,
-} from "./task.ts";
-import { localTime } from "./times.ts";
+import { documentNameOf } from "./events.ts";
+import { isGroundedFollowUp, isValidDueDate } from "./grounding.ts";
 
 export type FollowUpRow = typeof followUp.$inferSelect;
 
@@ -32,6 +18,7 @@ export type ReadingFollowUp = {
   replyTo: string | null;
   replyConfidence: number;
   question: string | null;
+  draft: "prepare" | "offer" | "none";
 };
 
 const storedDoneSchema = z.object({
@@ -59,6 +46,8 @@ export function toFollowUpView(row: FollowUpRow): FollowUp {
     replyTo: row.replyTo,
     replyConfidence: row.replyConfidence,
     question: row.question,
+    draft: row.draft,
+    draftOffered: row.draftMode !== null && row.draft === null,
     done: {
       calendar: done.calendar ?? null,
       reminder: done.reminder === true,
@@ -94,47 +83,17 @@ export function listProposedFollowUps(
     .map(toFollowUpView);
 }
 
-/** The owner always may; anyone else when their roles' "for them" says yes. */
-export function mayAddCalendarAlone(
-  db: Database,
-  workspaceId: string,
-  memberId: string,
-): boolean {
-  const book = readRoleBook(db, workspaceId);
-  const seat = book.members.find((one) => one.id === memberId);
-  if (!seat || seat.agent) return false;
-  if (seat.owner) return true;
-  const roles = rolesOf(book, memberId).filter((role) => !role.team);
-  return mergeForThem(roles.map((role) => role.forThem)).calendar === "y";
-}
-
-function maybeAddCalendarAlone(
-  db: Database,
-  row: FollowUpRow,
-  masker: Masker,
-): void {
-  if (row.dueDate === null || row.dueConfidence < 90) return;
-  if (!mayAddCalendarAlone(db, row.workspaceId, row.forMemberId)) return;
-  const timezone = workspaceTimezone(db, row.workspaceId);
-  if (localTime(row.dueDate, 9, timezone) <= new Date()) return;
-  createFollowUpEvent(db, masker, row, "due", {
-    type: "confidence",
-    value: row.dueConfidence,
-  });
-  const done = { ...parseDone(row.done), calendar: "alone" as const };
-  db.update(followUp).set({ done }).where(eq(followUp.id, row.id)).run();
-}
-
-type FollowUpDraft = {
+type Proposal = {
   title: string;
   dueDate: string | null;
   dueConfidence: number;
   replyTo: string | null;
   replyConfidence: number;
   question: string | null;
+  draftMode: "prepare" | "offer" | null;
 };
 
-function draftOf(input: ReadingFollowUp): FollowUpDraft {
+function proposalOf(input: ReadingFollowUp): Proposal {
   const due =
     input.due !== null && isValidDueDate(input.due) ? input.due : null;
   return {
@@ -144,6 +103,7 @@ function draftOf(input: ReadingFollowUp): FollowUpDraft {
     replyTo: input.replyTo?.trim() || null,
     replyConfidence: input.replyConfidence,
     question: input.question?.trim() || null,
+    draftMode: input.draft === "none" ? null : input.draft,
   };
 }
 
@@ -169,27 +129,32 @@ function retireFollowUps(db: Database, rows: FollowUpRow[]): void {
 function updateProposal(
   db: Database,
   row: FollowUpRow,
-  draft: FollowUpDraft,
+  proposal: Proposal,
 ): void {
   db.update(followUp)
     .set({
-      title: draft.title,
-      dueDate: draft.dueDate,
-      dueConfidence: draft.dueConfidence,
-      replyTo: draft.replyTo,
-      replyConfidence: draft.replyConfidence,
-      question: draft.question,
+      title: proposal.title,
+      dueDate: proposal.dueDate,
+      dueConfidence: proposal.dueConfidence,
+      replyTo: proposal.replyTo,
+      replyConfidence: proposal.replyConfidence,
+      question: proposal.question,
+      draftMode: proposal.draftMode,
+      // A draft about another deadline would mislead.
+      ...(row.title === proposal.title && row.dueDate === proposal.dueDate
+        ? {}
+        : { draft: null }),
     })
     .where(eq(followUp.id, row.id))
     .run();
 }
 
 /**
- * After a document was read: the reading agent takes its follow-up on when it
- * is sure of it, else proposes it to the human who added it; a sure deadline
- * goes to their agenda when their roles allow it (D-303, D-307). A re-read
- * updates an open proposal, retires one whose deadline vanished, and never
- * touches a decision already made on the document.
+ * After a document was read: proposes its follow-up to the human who added it.
+ * A re-read updates an open proposal, retires one whose deadline vanished, and
+ * never touches a decision already made on the document.
+ * Nothing else happens by itself: a file's text must never reach an agenda,
+ * which wakes an agent, without that person's click.
  */
 export function recordFollowUpForReading(
   deps: { db: Database; dataDir: string },
@@ -199,7 +164,6 @@ export function recordFollowUpForReading(
     followUp: ReadingFollowUp;
     addedBy: string | null;
     readerMemberId: string;
-    masker: Masker;
   },
 ): void {
   const addedBy = input.addedBy;
@@ -211,21 +175,29 @@ export function recordFollowUpForReading(
     .where(and(eq(member.id, addedBy), eq(member.workspaceId, workspaceId)))
     .get();
   if (!person || person.agentId !== null) return;
-  const draft = draftOf(input.followUp);
+  const proposal = proposalOf(input.followUp);
   const scope = libraryKey(target);
-  const existing = followUpsForDocument(deps.db, scope, path);
+  const file = deps.db
+    .select({ addedAt: documentText.addedAt })
+    .from(documentText)
+    .where(and(eq(documentText.libraryKey, scope), eq(documentText.path, path)))
+    .get();
+  // What was decided about a deleted file says nothing of a new one there.
+  const existing = followUpsForDocument(deps.db, scope, path).filter(
+    (row) => !file || row.createdAt >= file.addedAt,
+  );
   // A decision already made on this document is final across re-readings.
   if (existing.some((row) => row.status !== "proposed")) return;
   const open = existing.filter((row) => row.status === "proposed");
   const previous = open[0];
   // A deadline that disappeared on re-read leaves no stale open card behind.
-  if (previous && previous.dueDate !== null && draft.dueDate === null) {
+  if (previous && previous.dueDate !== null && proposal.dueDate === null) {
     retireFollowUps(deps.db, open);
     return;
   }
-  if (draft.title === "" || !isGroundedFollowUp(draft)) return;
+  if (proposal.title === "" || !isGroundedFollowUp(proposal)) return;
   if (previous) {
-    updateProposal(deps.db, previous, draft);
+    updateProposal(deps.db, previous, proposal);
     retireFollowUps(deps.db, open.slice(1));
     return;
   }
@@ -236,21 +208,18 @@ export function recordFollowUpForReading(
     docPath: path,
     forMemberId: addedBy,
     agentMemberId: input.readerMemberId,
-    title: draft.title,
-    dueDate: draft.dueDate,
-    dueConfidence: draft.dueConfidence,
-    replyTo: draft.replyTo,
-    replyConfidence: draft.replyConfidence,
-    question: draft.question,
-    cardId: null,
+    title: proposal.title,
+    dueDate: proposal.dueDate,
+    dueConfidence: proposal.dueConfidence,
+    replyTo: proposal.replyTo,
+    replyConfidence: proposal.replyConfidence,
+    question: proposal.question,
+    draftMode: proposal.draftMode,
+    draft: null,
     status: "proposed",
     done: {},
     createdAt: new Date(),
     decidedAt: null,
   };
   deps.db.insert(followUp).values(row).run();
-  maybeAddCalendarAlone(deps.db, row, input.masker);
-  // Sure of what to do: the agent takes it on; else Today asks first (D-307).
-  if (canTakeOn(row))
-    takeOnFollowUp(deps.db, findFollowUp(deps.db, row.id) ?? row);
 }

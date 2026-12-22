@@ -1,13 +1,9 @@
 import type { DocumentReadMethod } from "@felis/shared";
 import mammoth from "mammoth";
-import {
-  extractImages,
-  extractText as extractPdfText,
-  getDocumentProxy,
-} from "unpdf";
-import type { PDFDocumentProxy } from "unpdf/pdfjs";
 import { AppError } from "../errors.ts";
+import { extractPdf } from "./extract-pdf.ts";
 import { recognize } from "./ocr.ts";
+import { unreadNote } from "./unread-note.ts";
 
 export type ReadMethod = DocumentReadMethod;
 export type Extracted = {
@@ -59,10 +55,6 @@ function formatOf(type: string, name: string): Format | undefined {
   return (Object.keys(formats) as Format[]).find(
     (key) => formats[key] === type || name.endsWith(`.${key}`),
   );
-}
-
-function unreadNote(unread: string[]): string {
-  return `[unread: ${unread.join("; ")}]`;
 }
 
 function attachmentBody(
@@ -179,73 +171,6 @@ async function unreadable<T>(work: Promise<T>): Promise<T> {
       "library:errors.documentUnreadable",
       { cause: error },
     );
-  }
-}
-
-type PageOcr = { images: number; text: string; failed: number };
-
-async function ocrPage(
-  doc: PDFDocumentProxy,
-  pageNumber: number,
-): Promise<PageOcr> {
-  const images = await extractImages(doc, pageNumber, { format: "png" });
-  const texts: string[] = [];
-  let failed = 0;
-  for (const image of images) {
-    try {
-      const text = await recognize(image.data);
-      if (text !== "") texts.push(text);
-    } catch {
-      failed += 1;
-    }
-  }
-  return { images: images.length, text: texts.join("\n"), failed };
-}
-
-function mergePage(
-  native: string,
-  ocr: PageOcr,
-  page: number,
-  unread: string[],
-): { text: string; usedOcr: boolean } {
-  if (ocr.images === 0) return { text: native, usedOcr: false };
-  if (ocr.text.trim() === "") {
-    unread.push(`page ${page} image`);
-    return { text: native, usedOcr: false };
-  }
-  if (ocr.failed > 0) unread.push(`page ${page} image`);
-  const trimmed = native.trim();
-  return {
-    text: trimmed ? `${native}\n${ocr.text}` : ocr.text,
-    usedOcr: true,
-  };
-}
-
-async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
-  const doc = await getDocumentProxy(bytes);
-  try {
-    const { totalPages, text } = await extractPdfText(doc, {
-      mergePages: false,
-    });
-    const pages: string[] = [];
-    const unread: string[] = [];
-    let usedOcr = false;
-    for (const [index, pageText] of text.entries()) {
-      const ocr = await ocrPage(doc, index + 1);
-      const page = mergePage(pageText ?? "", ocr, index + 1, unread);
-      if (page.usedOcr) usedOcr = true;
-      pages.push(page.text);
-    }
-    const body = pages.join("\n\n");
-    return {
-      text: unread.length ? `${body}\n\n${unreadNote(unread)}` : body,
-      method: usedOcr ? "ocr" : "pdf-text",
-      pages: totalPages,
-      pageTexts: pages,
-      ...(unread.length ? { unread } : {}),
-    };
-  } finally {
-    await doc.loadingTask.destroy();
   }
 }
 

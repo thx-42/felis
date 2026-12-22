@@ -3,7 +3,9 @@
     "alreadyDecided": "Esta gestión ya se ha decidido.",
     "noAccount": "Esta persona no tiene cuenta de felis: felis no puede escribirle. Añádele una cuenta o responde de otra forma.",
     "noDueDate": "Esta gestión no tiene fecha límite.",
-    "noReplyTo": "Esta gestión no tiene dirección de respuesta."
+    "noReplyTo": "Esta gestión no tiene dirección de respuesta.",
+    "draftFailed": "No se pudo escribir el borrador. Comprueba que el modelo del agente responde y vuelve a intentarlo.",
+    "draftNoText": "El texto de este documento ya no está: vuelve a leer el archivo y pide de nuevo un borrador."
   },
   "event": {
     "dueDescription": "Vencimiento del documento «{{document}}»: {{title}}.",
@@ -12,6 +14,11 @@
   },
   "message": {
     "mail": "Redacta una respuesta a {{replyTo}} sobre el documento «{{path}}» y envíala con mail_send (adjunta el documento si es útil). El envío pasará por mi aprobación.",
-    "mailCheck": "Redacta una respuesta sobre el documento «{{path}}» para enviarla con mail_send (adjunta el documento si es útil). La dirección {{replyTo}} solo es segura al {{confidence}} %: compruébala primero conmigo en esta conversación. El envío pasará por mi aprobación."
+    "mailCheck": "Redacta una respuesta sobre el documento «{{path}}» para enviarla con mail_send (adjunta el documento si es útil). La dirección {{replyTo}} solo es segura al {{confidence}} %: compruébala primero conmigo en esta conversación. El envío pasará por mi aprobación.",
+    "mailDraft": "Envía el mensaje siguiente a {{replyTo}} con mail_send, sin cambiar el texto, sobre el documento «{{path}}» (adjúntalo si es útil). El envío pasará por mi aprobación.",
+    "mailDraftCheck": "Envía el mensaje siguiente con mail_send, sin cambiar el texto, sobre el documento «{{path}}» (adjúntalo si es útil). La dirección {{replyTo}} solo es segura al {{confidence}} %: compruébala primero conmigo en esta conversación. El envío pasará por mi aprobación."
+  },
+  "model": {
+    "draft": "Escribe el borrador de la respuesta o carta que pide este documento, en nombre de la persona que lo recibió y en el idioma del documento. Sé breve, educado y preciso: retoma las referencias y fechas útiles. No inventes nada: deja entre corchetes lo que la persona debe completar, por ejemplo [tu respuesta]. No aceptes ni prometas nada en su lugar. Devuelve en draft solo el texto listo para revisar, 4000 caracteres como máximo."
   }
 }

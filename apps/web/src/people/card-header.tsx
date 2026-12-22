@@ -1,5 +1,6 @@
 import type { Circle, PersonCardDetail } from "@felis/shared";
 import type { TFunction } from "i18next";
+import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "../ui/button.tsx";
 import { MenuSelect } from "../ui/menu-select.tsx";
@@ -104,6 +105,7 @@ export function CardHeader({
   onMerge,
   onEdit,
   onDelete,
+  connect,
 }: {
   card: PersonCardDetail;
   circles: readonly Circle[];
@@ -114,6 +116,8 @@ export function CardHeader({
   onMerge: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** « Connect to an agent », when it applies. */
+  connect?: ReactNode;
 }) {
   const { t } = useTranslation("people");
   const added = addedLine(card, lookup, t);
@@ -136,6 +140,7 @@ export function CardHeader({
         {added === null ? null : <p className="text-xs text-ink-3">{added}</p>}
       </div>
       <div className="flex flex-wrap items-center justify-end gap-2">
+        {connect}
         <CardActions
           card={card}
           busy={busy}

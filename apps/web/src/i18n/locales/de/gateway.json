@@ -328,5 +328,13 @@
     "discordOffline": "Discord-Verbindung fehlgeschlagen. Prüfe das Bot-Token und aktiviere Message Content Intent im Discord-Portal. Versuche es erneut.",
     "imessageDiskAccess": "felis kann Nachrichten auf diesem Mac nicht lesen",
     "imessageDiskAccessHint": "Öffne auf dem verbundenen Mac Systemeinstellungen › Datenschutz & Sicherheit › Festplattenvollzugriff, aktiviere felis und starte die App neu. Inzwischen eingegangene Nachrichten kommen danach an."
+  },
+  "card": {
+    "title": "Schreib mir über {{network}} · {{agent}} antwortet",
+    "connect": "Verbinden",
+    "connecting": "Verbinde…",
+    "linked": "Verknüpft: „{{name}}“ antwortet dir jetzt.",
+    "failed": "Die Verbindung konnte nicht starten: Prüfe den Token in den Gateway-Einstellungen oder auf der Statusseite.",
+    "gone": "Diese Verbindung wurde gelöscht."
   }
 }

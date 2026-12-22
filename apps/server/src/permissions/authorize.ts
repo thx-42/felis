@@ -72,6 +72,8 @@ const harmless: readonly string[] = [
   "idle_review.propose",
   "agent.propose",
   "mcp.propose",
+  "gateway.propose",
+  "health.read",
   "project.propose",
   "ui.show",
   "place.show",
@@ -80,12 +82,8 @@ const harmless: readonly string[] = [
   "skill.read",
   "computer.read",
   "workflow.read",
-  "workflow.draft",
   "workflow.propose",
-  "wakeup.schedule",
   "event.read",
-  "event.create",
-  "event.delete",
   "memory.read",
   "library.read",
   "card.read",
@@ -106,6 +104,23 @@ const changing: readonly string[] = [
   "computer.send",
   "computer.write",
   "computer.exec",
+] satisfies AgentAction[];
+
+/** State-changing actions refused while planning. */
+const planningBlocked: readonly string[] = [
+  "memory.write",
+  "library.write",
+  "library.delete",
+  "card.write",
+  "board.write",
+  "room.write",
+  "artifact.write",
+  "skill.write",
+  "self.edit",
+  "event.create",
+  "event.delete",
+  "wakeup.schedule",
+  "workflow.draft",
 ] satisfies AgentAction[];
 
 /**
@@ -242,8 +257,8 @@ function agentVerdict(request: PermissionRequest): Verdict {
   if (request.action.startsWith("goal.")) return goalVerdict(request);
   // Exchanges follow the org chart: its chief, its reports, its group (D-131).
   if (request.action === "agent.message") {
-    const { reach, targetMemberId, actorMemberId } = request;
-    if (targetMemberId === actorMemberId) return "deny";
+    const { reach, targetMemberId, actorMemberId, planning } = request;
+    if (planning === true || targetMemberId === actorMemberId) return "deny";
     return !reach || reach.includes(targetMemberId) ? "allow" : "deny";
   }
   // Assigning a card to an agent follows the same reach; oneself is always open.
@@ -255,7 +270,9 @@ function agentVerdict(request: PermissionRequest): Verdict {
   if (request.actorMemberId !== request.targetMemberId) return "deny";
   // Only the agent's own message, on a human's word (D-086).
   if (request.action === "workflow.move") {
-    return request.humanAsked === true ? "allow" : "deny";
+    return request.humanAsked === true && request.planning !== true
+      ? "allow"
+      : "deny";
   }
   const { action, powers } = request;
   // Proposing a project needs no right on one: it is harmless, below.
@@ -278,17 +295,7 @@ function agentVerdict(request: PermissionRequest): Verdict {
     return allowed ? "allow" : "deny";
   }
   // Remembering, writing notes, the board or skills changes what agents read: not while planning.
-  if (
-    action === "memory.write" ||
-    action === "library.write" ||
-    action === "library.delete" ||
-    action === "card.write" ||
-    action === "board.write" ||
-    action === "room.write" ||
-    action === "artifact.write" ||
-    action === "skill.write" ||
-    action === "self.edit"
-  ) {
+  if (planningBlocked.includes(action)) {
     return request.planning === true ? "deny" : "allow";
   }
   if (action === "task.delegate") return delegateVerdict(request);

@@ -25,12 +25,11 @@ import { settleFinding } from "./finding-state.ts";
 import {
   applyMatchAnswer,
   linkMatchDocument,
-  type MatchPayload,
-  matchPayloadSchema,
   readMatchDocument,
 } from "./match-answer.ts";
 import { explainMatch } from "./match-explanation.ts";
 import { openMatchQuestion, settleOther } from "./match-merge.ts";
+import { type MatchPayload, matchPayloadSchema } from "./match-payload.ts";
 import type { MatchReason } from "./name-match.ts";
 
 export { askFact, recipientsFor } from "./fact-question.ts";

@@ -48,7 +48,9 @@ export const documentText = sqliteTable(
     path: text("path").notNull(),
     fingerprint: text("fingerprint"),
     revision: integer("revision").notNull().default(0),
-    status: text("status", { enum: ["pending", "read", "failed"] }).notNull(),
+    status: text("status", {
+      enum: ["pending", "waiting", "unclassified", "read", "failed"],
+    }).notNull(),
     text: text("text"),
     method: text("method", { enum: documentReadMethods }),
     pages: integer("pages").notNull().default(0),
@@ -143,3 +145,11 @@ export const dossierAlert = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.memberId, t.alertKey] })],
 );
+
+/** When a workspace's new files are classified; no row means at once. */
+export const documentIngestion = sqliteTable("document_ingestion", {
+  workspaceId: text("workspace_id")
+    .primaryKey()
+    .references(() => workspace.id, { onDelete: "cascade" }),
+  mode: text("mode", { enum: ["auto", "batch", "manual"] }).notNull(),
+});

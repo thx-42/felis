@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  isGitMetadataPath,
   type ProjectFile,
   type ProjectTree,
   projectFileSchema,
@@ -75,7 +76,7 @@ export function fileVersion(content: string): string {
 
 function pathOf(raw: string): string {
   const parsed = projectPathSchema.safeParse(raw);
-  if (!parsed.success) {
+  if (!parsed.success || isGitMetadataPath(parsed.data)) {
     throw new AppError("INVALID_REQUEST", "projects:errors.invalidPath");
   }
   return parsed.data;

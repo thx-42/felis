@@ -1,10 +1,11 @@
-import type { FollowUp } from "@felis/shared";
+import type { DocumentSummary, FollowUp } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFollowUps } from "../dms/follow-up-queries.ts";
 import { errorText } from "../settings/errors.ts";
-import { useDocuments } from "./document-queries.ts";
+import { Button } from "../ui/button.tsx";
+import { isReading, useDocuments } from "./document-queries.ts";
 import { FileFilterBar } from "./file-filter-bar.tsx";
 import {
   type FileFilters,
@@ -13,7 +14,7 @@ import {
   noFilters,
 } from "./file-filters.ts";
 import { FileGrid } from "./file-grid.tsx";
-import { useFilesLayout } from "./file-layout.ts";
+import { type FilesLayout, useFilesLayout } from "./file-layout.ts";
 import { FileRows } from "./file-rows.tsx";
 import { FileSheet } from "./file-sheet.tsx";
 import {
@@ -22,10 +23,58 @@ import {
   FilesBanner,
   LayoutSwitch,
 } from "./files-home-parts.tsx";
+import { IngestionControls } from "./ingestion-controls.tsx";
 import type { LibraryScope } from "./queries.ts";
 
-const readingStages = new Set(["queued", "text", "analysis"]);
+/** A big library shows its files by groups: thousands of rows are slow. */
+const pageSize = 50;
 const noQuestions: FollowUp[] = [];
+
+/** The value once it has stopped changing for `delay` milliseconds. */
+function useDebounced(value: string, delay: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return settled;
+}
+
+function ShownFiles({
+  scope,
+  documents,
+  layout,
+  query,
+  onOpen,
+}: {
+  scope: LibraryScope;
+  documents: readonly DocumentSummary[];
+  layout: FilesLayout;
+  query: string;
+  onOpen: (path: string) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  const [count, setCount] = useState(pageSize);
+  const visible = documents.slice(0, count);
+  const remaining = documents.length - visible.length;
+  return (
+    <>
+      {layout === "list" ? (
+        <FileRows documents={visible} query={query} onOpen={onOpen} />
+      ) : (
+        <FileGrid scope={scope} documents={visible} onOpen={onOpen} />
+      )}
+      {remaining > 0 ? (
+        <Button
+          variant="secondary"
+          onClick={() => setCount((before) => before + pageSize)}
+        >
+          {t("library.files.showMore", { remaining })}
+        </Button>
+      ) : null}
+    </>
+  );
+}
 
 function FilesHome({
   workspaceId,
@@ -45,15 +94,16 @@ function FilesHome({
   const { t } = useTranslation(["rooms", "common"]);
   const scope: LibraryScope = workspaceId;
   const [layout, setLayout] = useFilesLayout();
-  const documents = useDocuments(scope, query);
+  const settled = useDebounced(query, 200);
+  const documents = useDocuments(scope, settled);
   const all = documents.data?.documents ?? [];
   const shown = filterDocuments(all, filters);
-  const searching = query.trim() !== "";
+  const searching = settled.trim() !== "";
   const paths = new Set(all.map((doc) => doc.path));
   const questions = (useFollowUps(workspaceId).data ?? noQuestions).filter(
     (one) => one.question !== null && paths.has(one.document.path),
   );
-  const reading = all.filter((doc) => readingStages.has(doc.stage));
+  const reading = all.filter((doc) => isReading(doc.stage));
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
       <FilesBanner scope={scope} query={query} onQuery={onQuery} />
@@ -69,7 +119,7 @@ function FilesHome({
           </p>
         ) : null}
         {searching ? (
-          <AnswerCard documents={shown} query={query} onOpen={onOpen} />
+          <AnswerCard documents={shown} query={settled} onOpen={onOpen} />
         ) : (
           <AttentionCards
             questions={questions}
@@ -77,12 +127,13 @@ function FilesHome({
             onOpen={onOpen}
           />
         )}
-        <div className="flex items-center justify-between gap-3">
-          <span className="eyebrow">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="eyebrow mr-auto">
             {searching || hasFilters(filters)
               ? t("library.files.results", { count: shown.length })
               : t("library.files.all", { count: shown.length })}
           </span>
+          <IngestionControls scope={scope} reading={reading.length > 0} />
           <LayoutSwitch layout={layout} onLayout={setLayout} />
         </div>
         {documents.data === undefined && !documents.error ? (
@@ -91,17 +142,20 @@ function FilesHome({
         {documents.data !== undefined && shown.length === 0 ? (
           <p className="t2 text-sm">
             {searching
-              ? t("library.files.noResults", { query: query.trim() })
+              ? t("library.files.noResults", { query: settled.trim() })
               : hasFilters(filters)
                 ? t("library.files.filters.empty")
                 : t("library.files.empty")}
           </p>
         ) : null}
-        {layout === "list" ? (
-          <FileRows documents={shown} query={query} onOpen={onOpen} />
-        ) : (
-          <FileGrid scope={scope} documents={shown} onOpen={onOpen} />
-        )}
+        <ShownFiles
+          key={JSON.stringify([settled, filters])}
+          scope={scope}
+          documents={shown}
+          layout={layout}
+          query={settled}
+          onOpen={onOpen}
+        />
       </div>
     </div>
   );

@@ -13,13 +13,13 @@ import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { docScopeNow, isTheirs } from "../library/doc-scope.ts";
 import type { StoredDocument } from "../library/document-note.ts";
-import { listStoredDocuments } from "../library/document-people.ts";
+import { listStoredDocuments } from "../library/stored-documents.ts";
 import { currentRequester } from "../permissions/requester.ts";
 import { maySeeCard, viewerOf } from "./card-access.ts";
 import { stillRecipient } from "./card-questions.ts";
 import type { QuestionRow } from "./card-rows.ts";
 import { factPayloadSchema } from "./fact-question.ts";
-import { matchPayloadSchema } from "./match-answer.ts";
+import { matchPayloadSchema } from "./match-payload.ts";
 import { readerMayTell, readerThread } from "./reader-dm.ts";
 
 type Destination = {
