@@ -19,3 +19,13 @@ test("a large image and an unreadable one are left as they are", async () => {
   expect(await enlarged(await png(2500, 1800))).toBeNull();
   expect(await enlarged(Buffer.from("not an image"))).toBeNull();
 });
+
+test("an image of a few kilobytes declaring gigabytes is not decoded", async () => {
+  const bomb = await png(8, 8);
+  bomb.writeUInt32BE(30_000, 16);
+  bomb.writeUInt32BE(30_000, 20);
+  const decode = () => {
+    throw new Error("decoded");
+  };
+  expect(await enlarged(bomb, decode)).toBeNull();
+});

@@ -381,6 +381,9 @@ importers:
       ical-generator:
         specifier: 11.1.4
         version: 11.1.4(@types/node@26.6.11)
+      image-size:
+        specifier: 2.0.4
+        version: 2.0.4
       imapflow:
         specifier: 2.12.2
         version: 2.12.2
@@ -4816,6 +4819,11 @@ packages:
 
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
+
+  image-size@2.0.4:
+    resolution: {integrity: sha512-QRUkFFsRV/6fuESxb9Vkq+a0LkSrgKXuc2NEqfikiXxxN/G3tjWt5EVUlMaImRBZRZK/jRBEbYvpPYZL8t08Zw==}
+    engines: {node: '>=18'}
+    hasBin: true
 
   imapflow@2.12.2:
     resolution: {integrity: sha512-GnccN3rytpmsbEriYi3R1gLqWnXH2Dp4iAWYcY3sAUNRZ2zpBz8qSB0YSDTa58NSeTA6VGlAPMfbauQo0gnUGA==}
@@ -10809,6 +10817,8 @@ snapshots:
   idb-keyval@6.3.0: {}
 
   ieee754@1.2.1: {}
+
+  image-size@2.0.4: {}
 
   imapflow@2.12.2:
     dependencies:

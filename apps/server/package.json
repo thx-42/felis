@@ -48,6 +48,7 @@
     "http-proxy-3": "2.0.2",
     "i18next": "^27.2.10",
     "ical-generator": "11.1.4",
+    "image-size": "2.0.4",
     "imapflow": "2.12.2",
     "ipaddr.js": "^2.5.0",
     "jsonc-parser": "3.3.1",
