@@ -1,3 +1,4 @@
+import type { DocumentParty } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { newId } from "../db/id.ts";
@@ -17,6 +18,7 @@ import { rejected } from "../people/fact-review.ts";
 import { alreadyKnownOrAsked, humanUploader } from "../people/party-about.ts";
 import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
+import { oriented } from "./relations-kin.ts";
 import { aboutAnother, claimsIdentity, knownTies } from "./relations-known.ts";
 
 /** Index of the only party whose normalized name matches, or -1 when absent or ambiguous. */
@@ -115,7 +117,7 @@ export function noteRelations(
   actor: CardActor,
   doc: StoredDocument,
   relations: Relation[],
-  parties: readonly { name: string }[],
+  parties: readonly Pick<DocumentParty, "name" | "kind" | "data">[],
   cards: Set<string>[],
 ) {
   // Another party's evidence, or « the same one »: that is no tie.
@@ -128,15 +130,11 @@ export function noteRelations(
   const agent = { ...actor, agent: {} };
   const threshold = libraryThreshold(actor.db, actor.workspaceId);
   const ties = knownTies(actor);
-  for (const item of strongest(resolvedRelations(relations, parties, cards))) {
-    const row = actor.db
-      .select()
-      .from(card)
-      .where(
-        and(eq(card.workspaceId, actor.workspaceId), eq(card.id, item.cardId)),
-      )
-      .get();
-    if (!row || !maySeeCard(viewer, row)) continue;
+  for (const link of strongest(resolvedRelations(relations, parties, cards))) {
+    const tie = oriented(actor, link, parties, cards);
+    if (!tie) continue;
+    const { item, row, others } = tie;
+    if (!maySeeCard(viewer, row)) continue;
     // Below this, the reading itself doubts: it is not worth a question.
     if (item.confidence < minRelationConfidence) continue;
     // « BABOU CHRISTOPHE » about M. BABOU Christophe is no relation at all.
@@ -155,7 +153,6 @@ export function noteRelations(
     )
       continue;
     const doubtful = item.confidence < Math.min(80, threshold);
-    const others = cards[(item.partyId ?? 0) - 1] ?? new Set<string>();
     if (ties.covers(row.id, others, item, doubtful)) continue;
     if (item.confidence >= threshold) ties.settle(row.id, others, item.party);
     const proposal = doubtful

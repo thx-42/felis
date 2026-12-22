@@ -5366,3 +5366,8 @@ de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-id
 Deux dates de naissance qui ne diffèrent que d'un chiffre, sur le même nom complet, peuvent être une
 faute de frappe ou d'OCR : felis demande au lieu de créer une seconde fiche sans rien dire. « Mlle »,
 « Miss » et leurs équivalents ne font plus passer une personne pour un adulte. 
+
+## D-375 — Un lien de famille relie des personnes, dans le bon sens (2026-12-22)
+
+Un mot de famille (« conjoint », « enfant »…) dit seul d’une entreprise est écarté ; quand les dates
+de naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
