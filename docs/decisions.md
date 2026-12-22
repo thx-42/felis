@@ -5388,3 +5388,45 @@ Un texte très long est lu en 8 tranches au plus (environ 60 pages ; tout reste 
 image de plus de 50 millions de pixels dans un PDF n'est pas décodée, et une image que l'OCR ne
 finit pas en 90 secondes est abandonnée avec son moteur. Un texte qui n'est pas en UTF-8 est lu en
 Windows-1252. La date d'un long document est la première trouvée dans l'une de ses tranches.
+
+
+
+## D-368 — La lecture connaît la date du jour et sait quoi retenir (2026-12-22)
+
+La consigne de lecture donne la date du jour et fixe cinq règles : la date est celle d'émission
+(fin de période pour un bulletin ou un relevé) ; le premier montant relevé est celui qui engage ;
+les parties sont l'émetteur, le destinataire et les personnes concernées, pas les commerçants d'un
+relevé ni les noms d'une liste ; un relevé, un bulletin ou une liste ne crée pas d'évènement ; une
+échéance passée depuis plus d'un an ne propose pas de suivi.
+
+## D-369 — Une personne, une fiche ; une paire, une question (2026-12-22)
+
+Une même personne est reconnue malgré un déménagement quand un proche de son foyer est nommé avec
+elle à la nouvelle adresse. Un prénom seul ne crée plus de fiche : deux indices le rattachent à un
+proche, un seul pose une question. Âge et civilité empêchent de confondre un enfant et un parent
+homonymes. Un lien entre deux fiches n'est demandé qu'une fois, quelle que soit sa formulation. La
+fiche d'un membre est créée dès qu'un document donne son nom complet. Limite connue : deux couples
+de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-identites.md`.
+
+## D-370 — Une faute d'un chiffre sur une naissance pose une question ; « Mlle » ne dit pas l'âge (2026-12-22)
+
+Deux dates de naissance qui ne diffèrent que d'un chiffre, sur le même nom complet, peuvent être une
+faute de frappe ou d'OCR : felis demande au lieu de créer une seconde fiche sans rien dire. « Mlle »,
+« Miss » et leurs équivalents ne font plus passer une personne pour un adulte. La consigne de lecture
+précise la date d'un papier sans date d'émission, et qu'un rôle sans nom n'est pas une partie.
+
+## D-371 — La lecture relève tout, et nomme le papier comme son titre (2026-12-22)
+
+Sans raisonnement, la lecture ne gardait qu'une partie des informations (78 % de celles du texte,
+contre 87 % avec raisonnement). La consigne demande désormais d'être exhaustif (montants, lignes,
+dates, références, personnes, conditions) et de relire avant de répondre, et de nommer le type d'après
+le titre du papier. Rejoué sur 200 fichiers : 99 % des informations, type juste à 98 %, pour environ
+2 s de plus par fichier. Le raisonnement « low » a été essayé : quatre à cinq fois plus lent.
+
+## D-372 — Un petit scan est agrandi avant l'OCR (2026-12-22)
+
+Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait 70 %
+des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
+page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo reste telle quelle.
+`@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. Le modèle OCR
+« best » a été essayé : aucun gain.

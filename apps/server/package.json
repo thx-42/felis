@@ -19,6 +19,7 @@
     "@modelcontextprotocol/client": "2.4.0",
     "@modelcontextprotocol/core": "2.4.0",
     "@mozilla/readability": "^0.6.0",
+    "@napi-rs/canvas": "^1.2.1",
     "@openai/codex": "0.173.0",
     "@slack/socket-mode": "^3.2.0",
     "@slack/web-api": "^8.8.0",

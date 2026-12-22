@@ -4,6 +4,7 @@ import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { createScheduler, createWorker, type Scheduler } from "tesseract.js";
+import { enlarged } from "./ocr-scale.ts";
 
 type LanguagePack = {
   code: string;
@@ -80,10 +81,20 @@ async function removeLanguages(): Promise<void> {
   if (dir !== null) await rm(dir, { recursive: true, force: true });
 }
 
+async function readImage(scheduler: Scheduler, bytes: Uint8Array) {
+  const larger = await enlarged(bytes);
+  if (larger) {
+    const result = await scheduler.addJob("recognize", larger);
+    if (result.data.text.trim()) return result;
+  }
+  // Nothing read: the file as it is may still say why (a cut-off image).
+  return scheduler.addJob("recognize", Buffer.from(bytes));
+}
+
 /** Reads text from a PNG, JPEG or WebP file, on this machine only. */
 export function recognize(bytes: Uint8Array): Promise<string> {
   const run = getScheduler().then(async (scheduler) => {
-    const job = scheduler.addJob("recognize", Buffer.from(bytes));
+    const job = readImage(scheduler, bytes);
     const limit = new AbortController();
     const stuck = sleep(IMAGE_TIMEOUT_MS, undefined, {
       signal: limit.signal,
