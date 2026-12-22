@@ -48,7 +48,7 @@ test("lists only visible relation questions, deadlines and conflicting phones in
       ],
     };
     setReply(reply);
-    await upload(server.browser, "second.txt", name);
+    await upload(server.browser, "second.txt", `${name}, again`);
     await idle();
     const url = `${base}/discoveries`;
     const items = discoveriesSchema.parse(

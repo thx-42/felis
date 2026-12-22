@@ -52,8 +52,8 @@ test("reads up to 4 documents in parallel and waits for all in idle()", async ()
     };
   });
 
-  const bytes = new TextEncoder().encode("Hello document content");
   for (let i = 1; i <= 6; i += 1) {
+    const bytes = new TextEncoder().encode(`Hello document content ${i}`);
     await upload(server.browser, base, `doc-${i}.txt`, "text/plain", bytes);
   }
   await idle();

@@ -15,7 +15,8 @@ import {
   setDocumentStage,
   storedExtraction,
 } from "../library/document-reading-store.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
+import { oneAtATime, reuseReading } from "./duplicate-reading.ts";
 import { type Extracted, extractText } from "./extract.ts";
 import { batchIsFull, holdsForLater } from "./ingestion.ts";
 import type { ReadingJob } from "./reading-line.ts";
@@ -149,8 +150,24 @@ export async function processReadingJob(
     await markDocumentFailed(job.deps, job.target, job.path, "missing");
     return;
   }
-  // A stored text is a restart or a release: only the agent's step runs.
   const fingerprint = createHash("sha256").update(file.bytes).digest("hex");
+  await oneAtATime(`${libraryKey(job.target)}:${fingerprint}`, async () => {
+    if (await reuseReading(job, fingerprint)) return;
+    await readNewContent(job, file, fingerprint, {
+      runtime,
+      logger,
+      releaseWaiting,
+    });
+  });
+}
+
+async function readNewContent(
+  job: ReadingJob,
+  file: DocumentFile,
+  fingerprint: string,
+  { runtime, logger, releaseWaiting }: ProcessJobDeps,
+): Promise<void> {
+  // A stored text is a restart or a release: only the agent's step runs.
   const stored = storedExtraction(job.deps, job.target, job.path, fingerprint);
   if (!stored) setDocumentStage(job.deps, job.target, job.path, "text");
   const extracted = stored ?? (await extractOrFail(job, logger, file));

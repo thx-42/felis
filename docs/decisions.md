@@ -5360,3 +5360,10 @@ raisonnement : sur `deepseek-v4.1-flash`, il faisait passer un fichier de 5 s à
 multipliait les jetons de sortie par six, à contenu équivalent sur les champs comparés. Le chat et
 les autres appels ne changent pas. Une valeur hors format ne fait plus perdre la lecture : seuls le
 champ ou l'entrée fautifs sont vidés.
+
+## D-362 — Un fichier identique reprend la lecture déjà faite (2026-12-22)
+
+Un fichier neuf dont le contenu est exactement celui d'un fichier déjà lu dans la même bibliothèque
+reprend son texte et sa fiche : aucun appel au modèle, aucune seconde suite à faire. Deux copies
+arrivées ensemble sont lues l'une après l'autre. La recherche ne sort jamais de la bibliothèque,
+pour ne rien révéler d'une bibliothèque personnelle.
