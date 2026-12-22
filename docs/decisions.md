@@ -5409,3 +5409,12 @@ Un texte très long est lu en 8 tranches au plus (environ 60 pages ; tout reste 
 image de plus de 50 millions de pixels dans un PDF n'est pas décodée, et une image que l'OCR ne
 finit pas en 90 secondes est abandonnée avec son moteur. Un texte qui n'est pas en UTF-8 est lu en
 Windows-1252. La date d'un long document est la première trouvée dans l'une de ses tranches.
+
+## D-369 — Une personne, une fiche ; une paire, une question (2026-12-22)
+
+Une même personne est reconnue malgré un déménagement quand un proche de son foyer est nommé avec
+elle à la nouvelle adresse. Un prénom seul ne crée plus de fiche : deux indices le rattachent à un
+proche, un seul pose une question. Âge et civilité empêchent de confondre un enfant et un parent
+homonymes. Un lien entre deux fiches n'est demandé qu'une fois, quelle que soit sa formulation. La
+fiche d'un membre est créée dès qu'un document donne son nom complet. Limite connue : deux couples
+de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-identites.md`.
