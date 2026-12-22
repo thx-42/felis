@@ -10,6 +10,7 @@ import {
   type SkillListItem,
   setIngestionSchema,
 } from "@felis/shared";
+import { replaceDocumentFileSource } from "../../library/document-queries.ts";
 import { showcaseCopy, showcaseLocale } from "../copy.ts";
 import { documentPreview } from "../document-preview.ts";
 import { on } from "../fake-api.ts";
@@ -205,10 +206,9 @@ on(
     documents.find((d) => d.path === url.searchParams.get("path")) ??
     documents[0],
 );
-on(/^\/api\/(workspaces|agents)\/[^/]+\/library\/documents\/file$/, (url) => {
-  const doc = documents.find((d) => d.path === url.searchParams.get("path"));
-  if (doc === undefined) return new Response(null, { status: 404 });
-  return documentPreview(doc, showcaseLocale());
+replaceDocumentFileSource((_scope, path) => {
+  const doc = documents.find((d) => d.path === path);
+  return doc === undefined ? "" : documentPreview(doc, showcaseLocale());
 });
 
 let ingestion: Ingestion = { mode: "auto", waiting: 0, canChange: true };

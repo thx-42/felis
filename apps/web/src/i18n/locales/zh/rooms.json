@@ -543,7 +543,6 @@
       "details": "详情",
       "empty": "还没有文件。添加一个 PDF、照片或文档：智能体会读取它，之后按内容就能找到。",
       "failed": "无法读取此文件。",
-      "previewFailed": "无法显示此文件。",
       "foundIn": "在{{where}}中找到：",
       "noResults": "没有文件提到「{{query}}」。",
       "notesHint": "智能体每次找到这个文件时都会重读这些备注，并在了解到相关内容时添加备注。",
@@ -588,7 +587,16 @@
         "batch": "每 5 个一批",
         "manual": "手动",
         "run": "立即归类（{{count}}）"
-      }
+      },
+      "allCategories": "全部 ({{count}})",
+      "showMore": "显示更多（剩余 {{remaining}} 个）",
+      "uncategorized": "未分类",
+      "moreCategories_other": "另外 {{count}} 个",
+      "fewerCategories": "收起",
+      "otherTypes": "其他类型",
+      "otherPeople": "其他卡片",
+      "moreCategories_one": "另外 {{count}} 个",
+      "moreCategories_many": "另外 {{count}} 个"
     },
     "skills": {
       "listLabel": "技能列表",

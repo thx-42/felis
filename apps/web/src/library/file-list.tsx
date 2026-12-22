@@ -1,9 +1,89 @@
-import type { DocumentSummary } from "@felis/shared";
+import { type DocumentSummary, documentCategory } from "@felis/shared";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
 import { errorText } from "../settings/errors.ts";
 import { documentMeta } from "./file-format.ts";
 import { Highlight } from "./highlight.tsx";
+
+const PAGE_SIZE = 50;
+const ALL_CATEGORIES = "__all__";
+const UNCATEGORIZED = "";
+
+/** Rare kinds of files stay folded: a big library has more than a hundred. */
+const SHOWN_CATEGORIES = 6;
+
+type CategoryEntry = { key: string; label: string; count: number };
+
+function CategoryPills({
+  categories,
+  total,
+  selected,
+  onSelect,
+}: {
+  categories: readonly CategoryEntry[];
+  total: number;
+  selected: string;
+  onSelect: (key: string) => void;
+}) {
+  const { t } = useTranslation("rooms");
+  const [unfolded, setUnfolded] = useState(false);
+  if (categories.length <= 1) return null;
+  const folds = categories.length > SHOWN_CATEGORIES + 1;
+  const shown =
+    folds && !unfolded
+      ? categories.filter(
+          (cat, index) => index < SHOWN_CATEGORIES || cat.key === selected,
+        )
+      : categories;
+  return (
+    <div className="flex flex-wrap gap-1">
+      <button
+        type="button"
+        onClick={() => onSelect(ALL_CATEGORIES)}
+        aria-pressed={selected === ALL_CATEGORIES}
+        className={cn(
+          "rounded-sm border px-2 py-0.5 text-xs",
+          selected === ALL_CATEGORIES
+            ? "border-accent bg-accent/10 text-ink font-medium"
+            : "border-line-2 text-ink-2 hover:bg-hover",
+        )}
+      >
+        {t("library.files.allCategories", { count: total })}
+      </button>
+      {shown.map((cat) => (
+        <button
+          key={cat.key || "uncategorized"}
+          type="button"
+          onClick={() => onSelect(cat.key)}
+          aria-pressed={selected === cat.key}
+          className={cn(
+            "rounded-sm border px-2 py-0.5 text-xs",
+            selected === cat.key
+              ? "border-accent bg-accent/10 text-ink font-medium"
+              : "border-line-2 text-ink-2 hover:bg-hover",
+          )}
+        >
+          {cat.label} ({cat.count})
+        </button>
+      ))}
+      {folds ? (
+        <button
+          type="button"
+          aria-expanded={unfolded}
+          onClick={() => setUnfolded(!unfolded)}
+          className="rounded-sm px-2 py-0.5 text-xs text-ink-3 hover:bg-hover"
+        >
+          {unfolded
+            ? t("library.files.fewerCategories")
+            : t("library.files.moreCategories", {
+                count: categories.length - shown.length,
+              })}
+        </button>
+      ) : null}
+    </div>
+  );
+}
 
 function FileRow({
   doc,
@@ -81,6 +161,25 @@ function SearchField({
   );
 }
 
+function buildCategories(
+  documents: readonly DocumentSummary[] | undefined,
+  uncategorizedLabel: string,
+): CategoryEntry[] {
+  if (!documents) return [];
+  const counts = new Map<string, number>();
+  for (const doc of documents) {
+    const key = documentCategory(doc.type);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([key, count]) => ({
+      key,
+      label: key === UNCATEGORIZED ? uncategorizedLabel : key,
+      count,
+    }));
+}
+
 /** The left column: the files and their search results. */
 export function FileList({
   documents,
@@ -100,9 +199,46 @@ export function FileList({
   onOpen: (path: string) => void;
 }) {
   const { t } = useTranslation(["rooms", "common"]);
+  const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  const categories = useMemo(
+    () => buildCategories(documents, t("library.files.uncategorized")),
+    [documents, t],
+  );
+
+  const effectiveCategory =
+    searching ||
+    selectedCategory === ALL_CATEGORIES ||
+    categories.some((c) => c.key === selectedCategory)
+      ? selectedCategory
+      : ALL_CATEGORIES;
+
+  const filtered = useMemo(() => {
+    if (!documents) return undefined;
+    if (searching || effectiveCategory === ALL_CATEGORIES) return documents;
+    return documents.filter(
+      (doc) => documentCategory(doc.type) === effectiveCategory,
+    );
+  }, [documents, searching, effectiveCategory]);
+
+  const visible = filtered?.slice(0, visibleCount);
+  const remaining = filtered ? Math.max(0, filtered.length - visibleCount) : 0;
+
   return (
     <div className="flex min-h-0 flex-col gap-2.5 border-b border-line p-3 md:border-r md:border-b-0">
       <SearchField query={query} onQuery={onQuery} />
+      {!searching && documents && documents.length > 0 ? (
+        <CategoryPills
+          categories={categories}
+          total={documents.length}
+          selected={effectiveCategory}
+          onSelect={(key) => {
+            setSelectedCategory(key);
+            setVisibleCount(PAGE_SIZE);
+          }}
+        />
+      ) : null}
       {error ? (
         <p role="alert" className="px-1 text-xs text-danger">
           {errorText(error)}
@@ -117,7 +253,7 @@ export function FileList({
         </p>
       ) : null}
       <ul className="flex flex-col gap-0.5">
-        {documents?.map((doc) => (
+        {visible?.map((doc) => (
           <FileRow
             key={doc.path}
             doc={doc}
@@ -127,6 +263,15 @@ export function FileList({
           />
         ))}
       </ul>
+      {remaining > 0 ? (
+        <button
+          type="button"
+          onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+          className="rounded-sm border border-line-2 px-2.5 py-1.5 text-xs text-ink-2 hover:bg-hover"
+        >
+          {t("library.files.showMore", { remaining })}
+        </button>
+      ) : null}
     </div>
   );
 }

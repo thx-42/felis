@@ -543,7 +543,6 @@
       "details": "Details",
       "empty": "Noch keine Dateien. Füge ein PDF, ein Foto oder ein Dokument hinzu: Der Agent liest es und findet es später über seinen Inhalt wieder.",
       "failed": "Diese Datei konnte nicht gelesen werden.",
-      "previewFailed": "Diese Datei kann nicht angezeigt werden.",
       "foundIn": "Treffer – {{where}}:",
       "noResults": "Keine Datei erwähnt „{{query}}“.",
       "notesHint": "Der Agent liest diese Notizen jedes Mal neu, wenn er diese Datei wiederfindet, und ergänzt sie, wenn er etwas darüber lernt.",
@@ -588,7 +587,16 @@
         "batch": "In Gruppen von 5",
         "manual": "Manuell",
         "run": "Jetzt einordnen ({{count}})"
-      }
+      },
+      "allCategories": "Alle ({{count}})",
+      "showMore": "Mehr anzeigen ({{remaining}} übrig)",
+      "uncategorized": "Nicht klassifiziert",
+      "moreCategories_one": "{{count}} weitere",
+      "moreCategories_other": "{{count}} weitere",
+      "fewerCategories": "Weniger anzeigen",
+      "otherTypes": "Andere Typen",
+      "otherPeople": "Andere Karten",
+      "moreCategories_many": "{{count}} weitere"
     },
     "skills": {
       "listLabel": "Skill-Liste",

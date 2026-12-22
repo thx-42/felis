@@ -543,7 +543,6 @@
       "details": "Détails",
       "empty": "Aucun fichier pour l’instant. Ajoute un PDF, une photo ou un document : l’agent le lit et le retrouve ensuite par son contenu.",
       "failed": "Ce fichier n’a pas pu être lu.",
-      "previewFailed": "Impossible d’afficher ce fichier.",
       "foundIn": "Trouvé dans {{where}} :",
       "noResults": "Aucun fichier ne parle de « {{query}} ».",
       "notesHint": "L’agent relit ces notes à chaque fois qu’il retrouve ce fichier, et en ajoute quand il apprend quelque chose dessus.",
@@ -588,7 +587,16 @@
         "batch": "Par lot de 5",
         "manual": "Manuel",
         "run": "Classer maintenant ({{count}})"
-      }
+      },
+      "allCategories": "Toutes ({{count}})",
+      "showMore": "Afficher plus ({{remaining}} restants)",
+      "uncategorized": "Non classés",
+      "moreCategories_one": "{{count}} autre",
+      "moreCategories_other": "{{count}} autres",
+      "fewerCategories": "Réduire",
+      "otherTypes": "Autres types",
+      "otherPeople": "Autres fiches",
+      "moreCategories_many": "{{count}} autres"
     },
     "skills": {
       "listLabel": "Liste des skills",

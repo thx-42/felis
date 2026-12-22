@@ -4654,7 +4654,28 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Droits** : les admins changent le mode ; un membre lance le classement de la bibliothèque
   partagée et de son agent personnel.
 
-## D-305 : le site public montre le vrai front, sur des données fictives
+## D-355 — Bibliothèque : tenir des milliers de fichiers (2026-12-22)
+
+- **Contexte** : banc d'essai avec 3 052 fichiers fictifs, puis au-delà. Lister les fichiers, ouvrir
+  une fiche ou son graphe relisait toutes les notes du disque.
+- **Lecture** : quatre fichiers à la fois, jamais deux fois le même ; l'OCR reste un par un (un seul
+  moteur, pour la mémoire). Les écritures et les liens restent l'un après l'autre par bibliothèque.
+- **Index** : listes, fiches et graphes se lisent dans SQLite (`document_meta`, `document_person`).
+  Le disque reste la source : une note modifiée ou supprimée à la main (date plus récente que
+  `indexed_at`) est relue avant de répondre. Un index d'une version antérieure n'a pas cette date : il
+  se refait seul, une fois.
+- **Recherche** : une ligne FTS5 se retire par son `rowid` (`fts_rowid`) ; par son chemin, chaque
+  fichier lu parcourait toute la table.
+- **Graphe d'une fiche** : au-delà de six fichiers, un nœud par type, six au plus, et les huit fiches
+  qui partagent le plus de fichiers ; le reste est compté dans « Autres ». La casse d'un type ne fait
+  pas deux catégories.
+- **Image abîmée** : Tesseract levait son erreur hors de toute promesse et arrêtait le serveur, puis
+  de nouveau à chaque reprise. Elle marque maintenant ce seul fichier en échec.
+- **Réponse du modèle trop longue** : elle est coupée à la limite au lieu de perdre toute la lecture.
+- **Noms** : après vingt fichiers du même nom, une marque aléatoire remplace le numéro (il y avait un
+  plafond de 500).
+
+## D-356 : le site public montre le vrai front, sur des données fictives
 
 - **Showcase** : `apps/web/showcase.html` lance le vrai routeur et les vraies pages, sans serveur.
   `fetch` et `EventSource` sont remplacés par une fausse API (`src/showcase/`), avec des

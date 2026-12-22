@@ -40,6 +40,8 @@ import { stepCap } from "./step-cap.ts";
 import { firstCard, openCalls, ownResults } from "./step-results.ts";
 import { addUsage } from "./step-stream.ts";
 import { callsByModelId, runCalls } from "./tool-calls.ts";
+import { toolsFor } from "./tools.ts";
+import { toolsOfRun } from "./tools-of-run.ts";
 
 export type LoopEnd =
   | { status: "done"; usage: RunUsage | undefined; card?: Card | undefined }
@@ -93,6 +95,16 @@ async function settle(
     ...agentOf(job, prepared),
     header: prepared.file.header,
     offered: prepared.mcp.offered,
+    offeredTools: new Set(
+      Object.keys(
+        toolsFor(
+          toolsOfRun(deps, job, {
+            header: prepared.file.header,
+            mcp: prepared.mcp.offered,
+          }),
+        ),
+      ),
+    ),
   });
   const rows = callsByModelId(
     deps.db,

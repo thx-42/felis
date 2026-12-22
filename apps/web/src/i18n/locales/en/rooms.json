@@ -543,7 +543,6 @@
       "details": "Details",
       "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
       "failed": "This file could not be read.",
-      "previewFailed": "This file cannot be displayed.",
       "foundIn": "Found in {{where}}:",
       "noResults": "No file mentions “{{query}}”.",
       "notesHint": "The agent rereads these notes every time it finds this file, and adds to them when it learns something about it.",
@@ -588,7 +587,16 @@
         "batch": "In batches of 5",
         "manual": "Manual",
         "run": "Classify now ({{count}})"
-      }
+      },
+      "allCategories": "All ({{count}})",
+      "showMore": "Show more ({{remaining}} remaining)",
+      "uncategorized": "Uncategorized",
+      "moreCategories_one": "{{count}} more",
+      "moreCategories_other": "{{count}} more",
+      "fewerCategories": "Show fewer",
+      "otherTypes": "Other types",
+      "otherPeople": "Other cards",
+      "moreCategories_many": "{{count}} more"
     },
     "skills": {
       "listLabel": "Skills list",

@@ -13,10 +13,7 @@ function escapeHtml(value: string): string {
 }
 
 /** A readable page in place of the raw PDF the demo cannot store. */
-export function documentPreview(
-  doc: DocumentDetail,
-  language: string,
-): Response {
+export function documentPreview(doc: DocumentDetail, language: string): string {
   const type = doc.type === null ? "" : escapeHtml(doc.type);
   const summary = escapeHtml(doc.summary ?? doc.text ?? "");
   const rows = doc.data
@@ -54,11 +51,5 @@ ${rows === "" ? "" : `<dl>${rows}</dl>`}
 </main>
 </body>
 </html>`;
-  return new Response(html, {
-    status: 200,
-    headers: {
-      "content-type": "text/html; charset=utf-8",
-      "cache-control": "private, no-store",
-    },
-  });
+  return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }

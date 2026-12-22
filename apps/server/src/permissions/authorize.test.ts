@@ -266,3 +266,16 @@ test("a session's mode decides what a project edit, command and push ask, never 
     }),
   ).toBe("ask");
 });
+
+test("planning refuses what schedules or changes something later", () => {
+  const self = { actorMemberId: "a", targetMemberId: "a" };
+  for (const action of [
+    "wakeup.schedule",
+    "event.create",
+    "event.delete",
+    "workflow.draft",
+  ] as const) {
+    expect(authorize({ ...self, action })).toBe("allow");
+    expect(authorize({ ...self, action, planning: true })).toBe("deny");
+  }
+});

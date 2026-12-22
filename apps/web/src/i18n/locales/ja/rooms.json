@@ -543,7 +543,6 @@
       "details": "詳細",
       "empty": "まだファイルはありません。PDF、写真、文書を追加すると、エージェントが読み取り、内容から後で見つけられます。",
       "failed": "このファイルを読み取れませんでした。",
-      "previewFailed": "このファイルを表示できません。",
       "foundIn": "{{where}}で見つかりました：",
       "noResults": "「{{query}}」について書かれたファイルはありません。",
       "notesHint": "エージェントはこのファイルを見つけるたびにこれらのメモを読み直し、何か学んだことがあればメモを追加します。",
@@ -588,7 +587,16 @@
         "batch": "5件ずつ",
         "manual": "手動",
         "run": "今すぐ分類（{{count}}）"
-      }
+      },
+      "allCategories": "すべて ({{count}})",
+      "showMore": "さらに表示 (残り {{remaining}} 件)",
+      "uncategorized": "未分類",
+      "moreCategories_other": "他 {{count}} 件",
+      "fewerCategories": "折りたたむ",
+      "otherTypes": "その他の種類",
+      "otherPeople": "その他のカード",
+      "moreCategories_one": "他 {{count}} 件",
+      "moreCategories_many": "他 {{count}} 件"
     },
     "skills": {
       "listLabel": "スキル一覧",

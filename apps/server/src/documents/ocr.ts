@@ -15,6 +15,7 @@ const LANGUAGE_PACKAGES = ["@tesseract.js-data/fra", "@tesseract.js-data/eng"];
 
 let workerPromise: Promise<Worker> | null = null;
 let languageDir: string | null = null;
+let recognizeTail: Promise<void> = Promise.resolve();
 
 async function prepareLanguages(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "felis-ocr-"));
@@ -42,6 +43,9 @@ async function getWorker(): Promise<Worker> {
         langPath,
         gzip: true,
         cacheMethod: "none",
+        // Without it, one damaged image throws outside of any promise and stops
+        // the whole server; recognize() still rejects, which marks that file only.
+        errorHandler: () => undefined,
       });
     })().catch(async (error: unknown) => {
       workerPromise = null;
@@ -58,15 +62,23 @@ async function getWorker(): Promise<Worker> {
 
 /** Reads text from a PNG, JPEG or WebP file, on this machine only. */
 export async function recognize(bytes: Uint8Array): Promise<string> {
-  const worker = await getWorker();
-  const result = await worker.recognize(Buffer.from(bytes));
-  return result.data.text.trim();
+  const run = recognizeTail.then(async () => {
+    const worker = await getWorker();
+    const result = await worker.recognize(Buffer.from(bytes));
+    return result.data.text.trim();
+  });
+  recognizeTail = run.then(
+    () => undefined,
+    () => undefined,
+  );
+  return run;
 }
 
 export async function closeOcr(): Promise<void> {
   const pending = workerPromise;
   workerPromise = null;
   try {
+    await recognizeTail;
     if (pending !== null) {
       const worker = await pending;
       await worker.terminate();
