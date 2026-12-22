@@ -2,6 +2,7 @@ import { access, mkdtemp, rm, symlink } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { availableParallelism, tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { createScheduler, createWorker, type Scheduler } from "tesseract.js";
 
 type LanguagePack = {
@@ -15,6 +16,8 @@ const LANGUAGE_PACKAGES = ["@tesseract.js-data/fra", "@tesseract.js-data/eng"];
 
 /** A second engine where the machine can take it: each holds about 200 MB. */
 const WORKERS = Math.min(2, Math.max(1, availableParallelism() - 2));
+/** A stuck engine would hold every file behind it, without a word. */
+const IMAGE_TIMEOUT_MS = 90_000;
 
 let schedulerPromise: Promise<Scheduler> | null = null;
 let languageDir: string | null = null;
@@ -80,8 +83,23 @@ async function removeLanguages(): Promise<void> {
 /** Reads text from a PNG, JPEG or WebP file, on this machine only. */
 export function recognize(bytes: Uint8Array): Promise<string> {
   const run = getScheduler().then(async (scheduler) => {
-    const result = await scheduler.addJob("recognize", Buffer.from(bytes));
-    return result.data.text.trim();
+    const job = scheduler.addJob("recognize", Buffer.from(bytes));
+    const limit = new AbortController();
+    const stuck = sleep(IMAGE_TIMEOUT_MS, undefined, {
+      signal: limit.signal,
+      ref: false,
+    }).then(async () => {
+      // The engine is dropped with its stuck job; the next image starts one.
+      schedulerPromise = null;
+      await scheduler.terminate();
+      throw new Error("OCR took too long on one image");
+    });
+    try {
+      const result = await Promise.race([job, stuck]);
+      return result.data.text.trim();
+    } finally {
+      limit.abort();
+    }
   });
   const settled = run.catch(() => undefined);
   running.add(settled);

@@ -5381,3 +5381,10 @@ La file de lecture passe de 4 à 10 places : avec une clé d'API, elles attenden
 L'extraction et l'OCR, qui occupent la machine, sont limités à 3 fichiers à la fois, et l'OCR tourne
 sur deux moteurs quand la machine a au moins 4 cœurs. Les abonnements Claude et ChatGPT lancent un
 processus par lecture : 3 à la fois. `p-limit` (MIT) sert de limiteur.
+
+## D-367 — Ce qu'un seul fichier peut coûter est borné (2026-12-22)
+
+Un texte très long est lu en 8 tranches au plus (environ 60 pages ; tout reste cherchable), une
+image de plus de 50 millions de pixels dans un PDF n'est pas décodée, et une image que l'OCR ne
+finit pas en 90 secondes est abandonnée avec son moteur. Un texte qui n'est pas en UTF-8 est lu en
+Windows-1252. La date d'un long document est la première trouvée dans l'une de ses tranches.

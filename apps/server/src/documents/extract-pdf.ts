@@ -7,6 +7,8 @@ import { unreadNote } from "./unread-note.ts";
 const MIN_PAGE_TEXT_CHARS = 20;
 /** Reading images is slow: a file never holds the queue for more pages. */
 const MAX_OCR_PAGES = 20;
+/** A few kilobytes can declare an image of gigabytes: it is not decoded. */
+const MAX_IMAGE_PIXELS = 50_000_000;
 
 type PageOcr = { images: number; text: string; failed: number };
 
@@ -54,7 +56,9 @@ function readingOrder(texts: readonly string[]): number[] {
 }
 
 export async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
-  const doc = await getDocumentProxy(bytes);
+  const doc = await getDocumentProxy(bytes, {
+    maxImageSize: MAX_IMAGE_PIXELS,
+  });
   try {
     const { totalPages, text } = await extractText(doc, {
       mergePages: false,

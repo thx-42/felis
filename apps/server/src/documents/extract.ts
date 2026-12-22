@@ -159,6 +159,15 @@ export function readableMediaType(mediaType: string, name: string): boolean {
   );
 }
 
+/** UTF-8, else the Windows encoding older exports use: accents survive. */
+function decodeText(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}
+
 async function unreadable<T>(work: Promise<T>): Promise<T> {
   try {
     return await work;
@@ -206,7 +215,7 @@ async function extractTextAt(
   }
   if (format) return unreadable(extractFormat(input.bytes, format));
   if (isPlain(type, lowerName)) {
-    const text = new TextDecoder("utf-8").decode(input.bytes);
+    const text = decodeText(input.bytes);
     return { text, method: "plain", pages: 1 };
   }
   return null;

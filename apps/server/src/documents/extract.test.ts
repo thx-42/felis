@@ -260,3 +260,13 @@ test("a damaged image fails alone: the server and the next image go on", async (
   expect(next?.method).toBe("ocr");
   expect(next?.text).not.toBe("");
 });
+
+test("a Windows-encoded text keeps its accents", async () => {
+  const bytes = Uint8Array.from([0x52, 0xe9, 0x67, 0x6c, 0xe9]);
+  const extracted = await extractText({
+    bytes,
+    mediaType: "text/plain",
+    name: "ancien.txt",
+  });
+  expect(extracted?.text).toBe("Réglé");
+});
