@@ -110,12 +110,23 @@ export async function ownResults(
   deps: ExecuteDeps,
   job: Job,
   steps: ModelMessage[],
-  agent: CardAgent & { header: AgentHeader; offered: McpRunTool[] },
+  agent: CardAgent & {
+    header: AgentHeader;
+    offered: McpRunTool[];
+    offeredTools?: ReadonlySet<string> | undefined;
+  },
 ): Promise<Map<string, string>> {
   const results = new Map<string, string>();
   const locale = workspaceLocale(deps.db, job.workspaceId);
   for (const call of openCalls(steps)) {
     const { toolCallId, toolName } = call;
+    if (agent.offeredTools && !agent.offeredTools.has(toolName)) {
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.unknownTool", { name: toolName }),
+      );
+      continue;
+    }
     if (toolName === "ask_user") continue;
     if (toolName === handoverToolName) {
       if (handoverAsk(job.agentMemberId, call.input)) continue;

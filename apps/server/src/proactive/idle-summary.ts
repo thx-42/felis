@@ -3,6 +3,7 @@ import { type IdleDigest, idleSummarySchema } from "@felis/shared";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { Logger } from "pino";
 import { parseAgentFile } from "../agents/agent-file.ts";
+import { inChannel } from "../chat/access.ts";
 import { roomAnswerer } from "../chat/room-members.ts";
 import { agent, member, message, thread } from "../db/schema.ts";
 import { translate } from "../i18n/i18n.ts";
@@ -258,6 +259,7 @@ export async function summarizeIdleThreads(
     if (busy.has(place.thread.id)) continue;
     const agentMemberId = roomAnswerer(deps.db, place.channel);
     if (!agentMemberId) continue;
+    if (!inChannel(deps.db, place.channel, agentMemberId)) continue;
     const mode =
       modeCache.get(agentMemberId) ??
       agentIdleReviewMode(deps.db, agentMemberId, deps.logger);
