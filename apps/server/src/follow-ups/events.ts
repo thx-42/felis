@@ -56,7 +56,8 @@ function eventDescription(
   return description.trim().slice(0, 4_000);
 }
 
-function eventInput(
+/** The agenda entry one choice about a document makes. */
+export function followUpEventInput(
   db: Database,
   row: EventRow,
   kind: FollowUpEventKind,
@@ -85,7 +86,7 @@ export function createFollowUpEvent(
   kind: FollowUpEventKind,
   allowedBy: ActivityAllowedBy,
 ): string {
-  const input = eventInput(db, row, kind);
+  const input = followUpEventInput(db, row, kind);
   const id = createEvent(
     db,
     { workspaceId: row.workspaceId, memberId: row.forMemberId },

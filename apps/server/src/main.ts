@@ -20,6 +20,7 @@ import { assertAddressFree } from "./instance/address.ts";
 import { nightlyReset, resetIfAsked } from "./instance/reset.ts";
 import { serverShutdown, stopOnSignals } from "./instance/stop-signals.ts";
 import { loadOrCreateKeyFile } from "./key-file.ts";
+import { startTrashSweep } from "./library/trash-folder.ts";
 import { createLogger } from "./logger.ts";
 import { ensureLocalMachine } from "./machines/local-machine.ts";
 import {
@@ -210,6 +211,7 @@ try {
   // A role's ask nobody answers is refused after a week (D-298).
   runs.expireAsks();
   setInterval(() => runs.expireAsks(), 3_600_000).unref();
+  startTrashSweep(env.dataDir, logger);
   if (env.mcpRegistryUrl) {
     startRegistrySync(db, { baseUrl: env.mcpRegistryUrl, logger });
   }
