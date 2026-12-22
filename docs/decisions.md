@@ -5398,3 +5398,18 @@ contre 87 % avec raisonnement). La consigne demande désormais d'être exhaustif
 dates, références, personnes, conditions) et de relire avant de répondre, et de nommer le type d'après
 le titre du papier. Rejoué sur 200 fichiers : 99 % des informations, type juste à 98 %, pour environ
 2 s de plus par fichier. Le raisonnement « low » a été essayé : quatre à cinq fois plus lent.
+
+
+
+## D-372 — Un petit scan est agrandi avant l'OCR (2026-12-22)
+
+Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait 70 %
+des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
+page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo reste telle quelle.
+`@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. Le modèle OCR
+« best » a été essayé : aucun gain.
+
+## D-373 — Jusqu'à 200 données par fichier, et un service client n'est pas une autre entreprise (2026-12-22)
+
+Un mois d'opérations bancaires dépasse 50 lignes : la fiche en garde désormais jusqu'à 200. « X —
+Service client » est rattaché à X.
