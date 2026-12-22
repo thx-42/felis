@@ -78,6 +78,8 @@ async function askApiKey(
       abortSignal: asker.signal,
       ...(temperature === undefined ? {} : { temperature }),
       ...(quick ? { providerOptions: noReasoning } : {}),
+      // Two waits of a minute asked by the provider would outlast the signal.
+      ...(asker.quick ? { maxRetries: 1 } : {}),
     });
     recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
     return result.output;

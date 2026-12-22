@@ -1,6 +1,5 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { Locale, RunUsage } from "@felis/shared";
-import { APICallError, generateText, NoObjectGeneratedError, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import pLimit from "p-limit";
 import { z } from "zod";
@@ -34,7 +33,8 @@ export type ToollessAsk = {
   message: string;
   schema: z.ZodType;
   locale: Locale;
-  signal: AbortSignal;
+  /** A function starts its clock with the turn, not while it waits for its place. */
+  signal: AbortSignal | (() => AbortSignal);
   /** 0 makes an API-key reading repeatable (Claude and Codex ignore it); a 400 about it is retried without. */
   temperature?: number | undefined;
   /** With an API key, returns an answer that misses the schema instead of failing: the caller repairs it. */
@@ -46,7 +46,8 @@ export type ToollessAsk = {
 /** The tool Claude Code answers through when a turn has an output format. */
 const structuredOutputTool = "StructuredOutput";
 
-export type Asker = ToollessAsk & {
+export type Asker = Omit<ToollessAsk, "signal"> & {
+  signal: AbortSignal;
   deps: ToollessDeps;
   source: typeof provider.$inferSelect;
   /** The workspace's own row of it: its cap counts the usage. */
@@ -56,7 +57,10 @@ export type Asker = ToollessAsk & {
 };
 
 /** The agent's provider and model: whose model reads, without any tool. */
-async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
+async function askerOf(
+  deps: ToollessDeps,
+  ask: ToollessAsk,
+): Promise<Omit<Asker, "signal">> {
   const { header } = await readSeatFile(deps.db, ask.agentMemberId);
   const source = deps.db
     .select()
@@ -227,9 +231,20 @@ export async function askWithoutTools(
   ask: ToollessAsk,
 ): Promise<unknown> {
   const asker = await askerOf(deps, ask);
-  const preset = asker.source.preset;
-  if (preset !== "claude" && preset !== "chatgpt") return withApiKey(asker);
-  const turn = preset === "claude" ? withClaude : withCodex;
+  const { preset } = asker.source;
+  const { signal } = ask;
+  const subscription = preset === "claude" || preset === "chatgpt";
+  const turn =
+    preset === "claude"
+      ? withClaude
+      : preset === "chatgpt"
+        ? withCodex
+        : withApiKey;
+  const start = () =>
+    turn({
+      ...asker,
+      signal: typeof signal === "function" ? signal() : signal,
+    });
   // A subscription answers through a process of its own: readings queue for it.
-  return ask.quick ? subscriptionReadings(() => turn(asker)) : turn(asker);
+  return subscription && ask.quick ? subscriptionReadings(start) : start();
 }
