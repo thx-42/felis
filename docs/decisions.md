@@ -5360,37 +5360,42 @@ champ ou l'entrée fautifs sont vidés.
 
 Un fichier neuf dont le contenu est exactement celui d'un fichier déjà lu dans la même bibliothèque
 reprend son texte et sa fiche : aucun appel au modèle, aucune seconde suite à faire. Deux copies
-arrivées ensemble sont lues l'une après l'autre. La recherche ne sort jamais de la bibliothèque,
-pour ne rien révéler d'une bibliothèque personnelle.
+arrivées ensemble sont lues l'une après l'autre, et une copie garde les personnes avec lesquelles
+elle est arrivée. La recherche ne sort jamais de la bibliothèque, pour ne rien révéler d'une
+bibliothèque personnelle.
 
 ## D-363 — Fournisseur indisponible : la lecture attend (2026-12-22)
 
 Quota atteint (402), trop de demandes (429), panne (5xx) ou réseau coupé ne font plus échouer les
-fichiers : toutes les lectures attendent ensemble (30 s, doublées jusqu'à 15 minutes, ou le délai
-`retry-after` demandé) puis reprennent. Au bout d'environ six heures, le fichier est abandonné
-comme avant. Une clé refusée (401, 403) échoue tout de suite : il faut la corriger.
+fichiers : les lectures de cette bibliothèque attendent ensemble, sans occuper la place de celles
+des autres espaces, qui paient un autre fournisseur (30 s, doublées jusqu'à 15 minutes, ou le délai
+`retry-after` demandé) puis reprennent. Au bout d'environ six heures, le fichier est abandonné comme
+avant. Une clé refusée (401, 403) échoue tout de suite : il faut la corriger.
 
 ## D-364 — Lire dix fichiers à la fois, avec deux moteurs OCR (2026-12-22)
 
 La file de lecture passe de 4 à 10 places : avec une clé d'API, elles attendent surtout le modèle.
 L'extraction et l'OCR, qui occupent la machine, sont limités à 3 fichiers à la fois, et l'OCR tourne
 sur deux moteurs quand la machine a au moins 4 cœurs. Les abonnements Claude et ChatGPT lancent un
-processus par lecture : 3 à la fois. `p-limit` (MIT) sert de limiteur.
+processus par lecture : 3 à la fois, et le délai d'une lecture ne court qu'une fois son tour venu.
+`p-limit` (MIT) sert de limiteur.
 
 ## D-367 — Ce qu'un seul fichier peut coûter est borné (2026-12-22)
 
 Un texte très long est lu en 8 tranches au plus (environ 60 pages ; tout reste cherchable), une
-image de plus de 50 millions de pixels dans un PDF n'est pas décodée, et une image que l'OCR ne
-finit pas en 90 secondes est abandonnée avec son moteur. Un texte qui n'est pas en UTF-8 est lu en
-Windows-1252. La date d'un long document est la première trouvée dans l'une de ses tranches.
+image de plus de 50 millions de pixels dans un PDF n'est pas décodée (la page est signalée comme non
+lue), et une image que l'OCR ne finit pas en 90 secondes est abandonnée avec son moteur, sans
+toucher à l'autre. Un texte qui n'est pas en UTF-8 est lu en Windows-1252. La date d'un long
+document est la première trouvée dans l'une de ses tranches.
 
 ## D-372 — Un petit scan est agrandi avant l'OCR (2026-12-22)
 
-Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait 70 %
-des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
+Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait 70
+% des informations ; l'image doublée en donne 96 % (montants de 66 % à 93 %), pour 0,3 s de plus par
 page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo reste telle quelle.
-`@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. Le modèle OCR
-« best » a été essayé : aucun gain.
+`@napi-rs/canvas` (MIT, déjà tiré par `unpdf`) devient une dépendance directe. `image-size` (MIT)
+lit d'abord la taille annoncée : une image de quelques kilo-octets peut en déclarer des gigaoctets.
+Le modèle OCR « best » a été essayé : aucun gain.
 
 ## D-365 — Pas de suite à faire pour un vieux papier (2026-12-22)
 
