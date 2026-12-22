@@ -1,16 +1,42 @@
-import { distance } from "fastest-levenshtein";
+import { compareFields } from "./field-compare.ts";
+import { type Clue, clue } from "./identity-clue.ts";
+import { combine } from "./identity-model.ts";
+import { type Field, type Stats, statsOf } from "./identity-stats.ts";
+import { normalizedPartyName } from "./name-company.ts";
+import {
+  generationOf,
+  isProfessional,
+  type Sex,
+  sexOfName,
+} from "./name-parse.ts";
+import {
+  type Clash,
+  compareNames,
+  type NameEvidence,
+  type NameReason,
+} from "./name-score.ts";
+import { guessSexByGivenName } from "./name-sex.ts";
+import { type Profile, profileOf } from "./profile-match.ts";
+
+export { normalizedPartyName };
 
 export type MatchReason =
-  | "sameName"
-  | "wordOrder"
-  | "initial"
-  | "oneLetter"
+  | NameReason
+  | "differentSex"
+  | "birthDate"
+  | "birthPlace"
+  | "city"
+  | "sex"
+  | "school"
+  | "employer"
+  | "conflict"
   | "sameEmail"
   | "samePhone"
   | "sameSiren"
+  | "ambiguous"
+  | "differentSiren"
+  | "missingProof"
   | "sameAddress";
-
-export type PartyKind = "person" | "company";
 
 export type MatchCandidate = {
   names: string[];
@@ -19,272 +45,230 @@ export type MatchCandidate = {
 
 export type MatchInput = {
   name: string;
+  kind?: "person" | "company";
   data: { key: string; value: string }[];
 };
 
 export type MatchResult = { score: number; reasons: MatchReason[] };
+export type { Clash };
 
-const legalForms = new Set([
-  "sa",
-  "sas",
-  "sasu",
-  "sarl",
-  "sarls",
-  "eurl",
-  "sci",
-  "snc",
-  "selarl",
-  "sela",
-  "sem",
-  "scp",
-  "scs",
-  "sca",
-  "gie",
-  "llc",
-  "inc",
-  "ltd",
-  "gmbh",
-  "ag",
-  "bv",
-  "srl",
-  "plc",
-]);
+const sexValue = (sex: Sex) => (sex === "m" ? "homme" : "femme");
 
-function wordsOf(value: string, kind: PartyKind): string[] {
-  const words = value
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
-  if (kind !== "company") return words;
-  const kept = words.filter((word) => !legalForms.has(word));
-  return kept.length > 0 ? kept : words;
+/** The sex a name states by its civility, as a profile field. */
+function sexField(names: readonly string[], data: readonly Field[]) {
+  if (data.some(({ key }) => /^(?:sexe?|sex|sexo|geschlecht)$/iu.test(key)))
+    return [];
+  const sex = names.map(sexOfName).find((one) => one !== undefined);
+  return sex ? [{ key: "Sexe", value: sexValue(sex) }] : [];
 }
 
-/**
- * Case, accents, punctuation, word order and company legal forms are ignored
- * when matching a party with a card's name or alias.
- */
-export function normalizedPartyName(
-  value: string,
-  kind: PartyKind = "person",
-): string {
-  return [...wordsOf(value, kind)].sort().join(" ");
+/** The sex a party shows: stated by a civility, else guessed from the first name. */
+function showsSex(names: readonly string[]) {
+  const stated = names.map(sexOfName).find((one) => one !== undefined);
+  if (stated) return { sex: stated, stated: true };
+  const guess = names.map(guessSexByGivenName).find((one) => one);
+  return guess ? { sex: guess, stated: false } : undefined;
 }
 
-type TokenScore = { score: number; reason?: MatchReason };
+const adultAge = 18;
 
-function tokenScore(
-  left: string,
-  right: string,
-  initials: boolean,
-): TokenScore {
-  if (left === right) return { score: 1, reason: "sameName" };
-  if (initials) {
-    const initial =
-      (left.length === 1 && right.startsWith(left)) ||
-      (right.length === 1 && left.startsWith(right));
-    if (initial) return { score: 0.9, reason: "initial" };
-  }
-  const edits = distance(left, right);
-  const longest = Math.max(left.length, right.length);
-  if (edits === 1 && Math.min(left.length, right.length) >= 3) {
-    return { score: 0.85, reason: "oneLetter" };
-  }
-  return { score: Math.max(0, 1 - edits / longest) };
-}
-
-function bestPairs(
-  left: readonly string[],
-  right: readonly string[],
-  initials: boolean,
-): TokenScore[] {
-  const pairs: { i: number; j: number; result: TokenScore }[] = [];
-  for (let i = 0; i < left.length; i += 1) {
-    for (let j = 0; j < right.length; j += 1) {
-      const a = left[i];
-      const b = right[j];
-      if (a === undefined || b === undefined) continue;
-      pairs.push({ i, j, result: tokenScore(a, b, initials) });
-    }
-  }
-  pairs.sort(
-    (a, b) => b.result.score - a.result.score || a.i - b.i || a.j - b.j,
+function isMinor(profile: Profile): boolean {
+  const limit = new Date();
+  limit.setFullYear(limit.getFullYear() - adultAge);
+  return [...(profile.get("birthDate") ?? [])].some(
+    (born) => new Date(born) > limit,
   );
-  const usedLeft = new Set<number>();
-  const usedRight = new Set<number>();
-  const picked: TokenScore[] = [];
-  for (const pair of pairs) {
-    if (usedLeft.has(pair.i) || usedRight.has(pair.j)) continue;
-    if (pair.result.score <= 0) continue;
-    usedLeft.add(pair.i);
-    usedRight.add(pair.j);
-    picked.push(pair.result);
-  }
-  return picked;
 }
 
-function initialsAllowed(
-  left: readonly string[],
-  right: readonly string[],
-): boolean {
-  if (left.length === right.length) return true;
-  if (left.length < 2 || right.length < 2) return false;
-  // A hyphenated first name splits into several words ("Jean-Paul"): allow
-  // an initial to stand for them when the surname still matches at the end.
-  let shared = 0;
-  while (
-    shared < Math.min(left.length, right.length) &&
-    left[left.length - 1 - shared] === right[right.length - 1 - shared]
-  ) {
-    shared += 1;
-  }
-  return shared > 0;
-}
-
-function scoreName(
+/** « M. » and « Mme » are adults: a child's birth date cannot be theirs. */
+function ageClues(
   input: string,
-  candidate: string,
-  kind: PartyKind,
-): MatchResult {
-  const left = wordsOf(input, kind);
-  const right = wordsOf(candidate, kind);
-  if (left.length === 0 || right.length === 0) {
-    return { score: 0, reasons: [] };
-  }
-  if (left.join(" ") === right.join(" ")) {
-    return { score: 100, reasons: ["sameName"] };
-  }
-  if (
-    normalizedPartyName(input, kind) === normalizedPartyName(candidate, kind)
-  ) {
-    return { score: 100, reasons: ["wordOrder"] };
-  }
-  const picked = bestPairs(left, right, initialsAllowed(left, right));
-  const total = picked.reduce((sum, one) => sum + one.score, 0);
-  const score = Math.round((total / Math.max(left.length, right.length)) * 100);
-  const reasons = new Set<MatchReason>();
-  for (const one of picked) {
-    if (one.reason) reasons.add(one.reason);
-  }
-  return { score, reasons: [...reasons] };
+  names: readonly string[],
+  mine: Profile,
+  theirs: Profile,
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const addressedAsAdult = (list: readonly string[]) =>
+    list.some((name) => sexOfName(name) !== undefined);
+  const clash =
+    (addressedAsAdult([input]) && isMinor(theirs)) ||
+    (addressedAsAdult(names) && isMinor(mine));
+  if (clash) return [clue("age", "person", -9, "disagree")];
+  // A child's birth date facing a card with none: that card may well be a parent.
+  return isMinor(mine) && !theirs.has("birthDate")
+    ? [clue("age", "person", -5, "disagree")]
+    : [];
 }
 
-/** SIREN numbers carry a Luhn check digit. */
-function luhn(digits: string): boolean {
-  let sum = 0;
-  for (let i = 0; i < digits.length; i += 1) {
-    let digit = Number(digits[digits.length - 1 - i]);
-    if (i % 2 === 1) {
-      digit *= 2;
-      if (digit > 9) digit -= 9;
+/** « Jean DURAND (fils) » is not « Jean DURAND »: the same name can be a father and a son. */
+function generationClues(
+  input: string,
+  names: readonly string[],
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const mine = generationOf(input);
+  const theirs = names.map((name) => generationOf(name));
+  // « père » facing a card without a mark is no contradiction: only the son is marked.
+  const marked = (one: "son" | "father" | undefined, other: unknown) =>
+    one === "son" || (one === "father" && other !== undefined);
+  const clash =
+    theirs.every((one) => one !== mine) &&
+    (marked(mine, theirs.find(Boolean)) ||
+      theirs.some((one) => marked(one, mine)));
+  return clash ? [clue("age", "person", -10, "disagree")] : [];
+}
+
+/** « Dr Karim Rossi » and « M. Karim ROSSI » (a patient) are written as two roles: ask. */
+function titleClues(
+  input: string,
+  names: readonly string[],
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const mine = isProfessional(input);
+  const civil = (name: string) => sexOfName(name) !== undefined;
+  const clash = mine
+    ? names.every((name) => !isProfessional(name)) && names.some(civil)
+    : names.every(isProfessional) && civil(input);
+  return clash ? [clue("title", "person", -6, "disagree")] : [];
+}
+
+/** A first name that does not fit the other side's sex is a soft warning. */
+function sexGuessClues(
+  input: MatchInput,
+  candidate: MatchCandidate,
+  person: boolean,
+): Clue[] {
+  if (!person) return [];
+  const mine = showsSex([input.name]);
+  const theirs = showsSex(candidate.names);
+  if (!mine || !theirs || (mine.stated && theirs.stated)) return [];
+  return mine.sex === theirs.sex
+    ? [clue("sexGuess", "person", 0.4)]
+    : [clue("sexGuess", "person", -4, "disagree")];
+}
+
+/** What a comparison tells, in the shape the questions and links use. */
+export type Comparison = {
+  /** The chance, in percent, that both are the same one. */
+  similarity: number;
+  /** How the percent came about, in bits. */
+  calculation: string;
+  shared: string[];
+  direct: number;
+  different: string[];
+  unique: string[];
+  clues: Clue[];
+  logit: number;
+  /** Household clues only: never enough to link or to ask. */
+  householdOnly: boolean;
+};
+
+function bestName(
+  input: MatchInput,
+  candidate: MatchCandidate,
+  stats: Stats,
+): NameEvidence {
+  const company = input.kind === "company";
+  let best: NameEvidence | undefined;
+  let top = Number.NEGATIVE_INFINITY;
+  const all = candidate.names.map((name) =>
+    compareNames(input.name, name, company, stats),
+  );
+  // A card known by another first name is not this one, whatever its shorter
+  // spellings ("M. DELMAS") would let through.
+  const clashing = all.find((one) =>
+    one.clues.some((c) => c.field === "given" && c.bits <= -5),
+  );
+  if (clashing) return clashing;
+  for (const one of all) {
+    const bits = one.clues.reduce((sum, c) => sum + c.bits, 0);
+    if (!best || bits > top) {
+      best = one;
+      top = bits;
     }
-    sum += digit;
   }
-  return sum % 10 === 0;
+  return best ?? { clues: [], reasons: [], clash: "none", generic: false };
 }
 
-type ClueKind = "email" | "phone" | "siren" | "address";
+const clueReasons: Record<string, MatchReason> = {
+  email: "sameEmail",
+  phone: "samePhone",
+  address: "sameAddress",
+  siren: "sameSiren",
+  city: "city",
+  birthDate: "birthDate",
+  birthPlace: "birthPlace",
+  sex: "sex",
+  employer: "employer",
+  school: "school",
+};
 
-function clueKind(key: string, value: string): [ClueKind, string] | null {
-  const name = key
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "");
-  const trimmed = value.trim();
-  // Only a real address counts: "inconnu" in an e-mail field is no clue.
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-    return ["email", trimmed.toLowerCase()];
-  }
-  if (/tel|phone|portable|mobile|gsm/.test(name)) {
-    const digits = trimmed.replace(/\D/g, "");
-    if (digits.length < 6) return null;
-    // Drop the country prefix so "+33 6…" matches "06…".
-    const phone = digits.length >= 9 ? digits.slice(-9) : digits;
-    return ["phone", phone];
-  }
-  // A SIREN only from a field named so, and valid: a contract number is not.
-  if (/siren|siret/.test(name)) {
-    const digits = trimmed.replace(/\D/g, "");
-    const siren = digits.slice(0, 9);
-    const valid =
-      (digits.length === 9 || digits.length === 14) &&
-      !/^0+$/.test(siren) &&
-      luhn(siren);
-    return valid ? ["siren", siren] : null;
-  }
-  if (
-    /adresse|address|domicile|siege|localisation|location|rue|street/.test(name)
-  ) {
-    const address = normalizedPartyName(trimmed, "company");
-    return address === "" ? null : ["address", address];
-  }
-  return null;
-}
+export type Matched = MatchResult &
+  Comparison & { clash: Clash; generic: boolean };
 
-function cluesOf(
-  items: readonly { key: string; value: string }[],
-): Record<ClueKind, Set<string>> {
-  const clues: Record<ClueKind, Set<string>> = {
-    email: new Set(),
-    phone: new Set(),
-    siren: new Set(),
-    address: new Set(),
-  };
-  for (const item of items) {
-    if (item.value.trim() === "") continue;
-    const clue = clueKind(item.key, item.value);
-    if (clue) clues[clue[0]].add(clue[1]);
-  }
-  return clues;
-}
-
-function shares(left: Set<string>, right: Set<string>): boolean {
-  for (const value of left) {
-    if (right.has(value)) return true;
-  }
-  return false;
-}
-
-/** Scores how likely a read name and its data belong to a known card. */
+/** How likely two parties are the same one, with the clues behind it. */
 export function matchScore(
   input: MatchInput,
   candidate: MatchCandidate,
-  kind: PartyKind = "person",
-): MatchResult {
-  let best: MatchResult = { score: 0, reasons: [] };
-  for (const name of candidate.names) {
-    const one = scoreName(input.name, name, kind);
-    if (one.score > best.score) best = one;
+  stats: Stats = statsOf([candidate]),
+  extra: readonly Clue[] = [],
+): Matched {
+  const person = input.kind !== "company";
+  const name = bestName(input, candidate, stats);
+  const mine = profileOf([
+    ...input.data,
+    ...(person ? sexField([input.name], input.data) : []),
+  ]);
+  const theirs = profileOf([
+    ...candidate.facts,
+    ...(person ? sexField(candidate.names, candidate.facts) : []),
+  ]);
+  const clues = [
+    ...name.clues,
+    ...compareFields(mine, theirs, stats),
+    ...sexGuessClues(input, candidate, person),
+    ...ageClues(input.name, candidate.names, mine, theirs, person),
+    ...generationClues(input.name, candidate.names, person),
+    ...titleClues(input.name, candidate.names, person),
+    ...extra,
+  ];
+  const identity = combine(clues, stats.size);
+  const reasons: MatchReason[] = [...name.reasons];
+  for (const one of clues) {
+    const reason = clueReasons[one.field];
+    if (one.outcome === "agree" && reason) reasons.push(reason);
+    if (one.outcome === "disagree" && one.bits <= -5) {
+      if (one.field === "siren") reasons.push("differentSiren");
+      else if (one.field === "sex") reasons.push("differentSex");
+      else if (!["family", "given", "unknown"].includes(one.field))
+        reasons.push("conflict");
+    }
   }
-  const data = cluesOf(input.data);
-  const facts = cluesOf(candidate.facts);
-  const email = shares(data.email, facts.email);
-  const siren = shares(data.siren, facts.siren);
-  const phone = shares(data.phone, facts.phone);
-  const address = shares(data.address, facts.address);
-  // Two different valid SIRENs can never be the same company.
-  if (data.siren.size > 0 && facts.siren.size > 0 && !siren) {
-    return { score: 0, reasons: [] };
-  }
-  const reasons = [...best.reasons];
-  let score = best.score;
-  if (email) reasons.push("sameEmail");
-  if (siren) reasons.push("sameSiren");
-  if (phone) reasons.push("samePhone");
-  if (address) reasons.push("sameAddress");
-  // A near spelling alone never links by itself: two people can be one
-  // letter apart. Only the same name, or a strong clue, reaches 90 (D-302).
-  if (best.score < 100) score = Math.min(score, 89);
-  if (siren) score = Math.max(score, 95);
-  // A couple or an office may share an inbox: the names must agree too, up to
-  // an initial or a spelling variant.
-  else if (email) score = Math.max(score, best.score >= 85 ? 95 : 89);
-  if (phone) score = Math.max(score, 75);
-  if (address) score = Math.max(score, 60);
-  return { score: Math.min(100, score), reasons };
+  const percent = Math.round(identity.probability * 100);
+  const score = identity.householdOnly ? Math.min(49, percent) : percent;
+  if (score >= 50 && score < 100 && !reasons.includes("conflict"))
+    reasons.push("missingProof");
+  const agree = clues.filter((c) => c.outcome === "agree");
+  return {
+    score,
+    reasons: [...new Set(reasons)],
+    clash: name.clash,
+    generic: name.generic,
+    similarity: percent,
+    calculation: `${identity.logit >= 0 ? "+" : ""}${identity.logit.toFixed(1)} bits`,
+    shared: agree.map((c) => c.field),
+    direct: agree.length,
+    different: clues
+      .filter((c) => c.outcome === "disagree")
+      .map((c) => c.field),
+    unique: agree
+      .filter((c) => c.level === "person" && c.bits >= 4)
+      .map((c) => c.field),
+    clues,
+    logit: identity.logit,
+    householdOnly: identity.householdOnly,
+  };
 }

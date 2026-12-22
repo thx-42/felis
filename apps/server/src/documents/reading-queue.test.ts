@@ -39,10 +39,13 @@ test("reads up to 4 documents in parallel and waits for all in idle()", async ()
     return {
       readerMemberId: agentId,
       reading: {
+        title: null,
         type: "Note",
         date: null,
         summary: `Summary for ${path}`,
         data: [],
+        events: [],
+        relations: [],
         parties: [],
         followUp: null,
       },
@@ -88,10 +91,13 @@ test("never reads the same file concurrently when re-enqueued mid-read", async (
     return {
       readerMemberId: agentId,
       reading: {
+        title: null,
         type: "Note",
         date: null,
         summary: `Pass ${calls} for ${path}`,
         data: [],
+        events: [],
+        relations: [],
         parties: [],
         followUp: null,
       },

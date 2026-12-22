@@ -10,7 +10,6 @@
   "loading": "読み込み中…",
   "empty": "まだカードはありません。",
   "emptyCircle": "このサークルにはカードがありません。",
-  "verify": "要確認",
   "kinds": {
     "member": "メンバー",
     "person": "個人",
@@ -25,7 +24,6 @@
     "back": "人物",
     "circle": "サークル",
     "addedBy": "{{name}} が追加",
-    "addedByDoc": "{{name}} が「{{doc}}」から追加",
     "someone": "誰か",
     "me": "自分",
     "actionsLabel": "{{name}} の操作",
@@ -39,7 +37,8 @@
       "notes": "ノート · {{count}}",
       "names": "呼び方",
       "documents": "書類 · {{count}}",
-      "links": "つながり"
+      "links": "つながり",
+      "sources": "情報源 · {{count}}"
     },
     "emptyTitle": "まだほとんどありません",
     "emptyBody": "エージェントが会話や書類に合わせて {{name}} のカードを書き足していきます。あなたが書くこともできます。",
@@ -114,8 +113,33 @@
     "start": "これで進める",
     "dismiss": "不要",
     "replyPlaceholder": "または自分の言葉で回答…",
-    "send": "送信"
+    "send": "送信",
+    "draftTitle": "これについて下書きを作りました",
+    "draft": "下書き",
+    "draftHint": "まだ何も送信していません。必要なら直してください。",
+    "draftOffer": "下書きを作って",
+    "drafting": "作成中…",
+    "copy": "コピー",
+    "copied": "コピーしました",
+    "mailDraft": "この下書きを {{address}} に送る"
   },
+  "sources": {
+    "empty": "まだ情報源がありません。",
+    "open": "開く",
+    "sure": "確実"
+  },
+  "check": {
+    "true": "正しい",
+    "false": "違う",
+    "falseRemoved": "違う · 削除済み",
+    "undo": "元に戻す",
+    "markTrue": "{{name}}：正しい",
+    "markFalse": "{{name}}：違う",
+    "title": "確認待ち",
+    "left": "確認待ち · {{total}}件中{{left}}件",
+    "allTrue": "すべて正しい"
+  },
+  "verify": "要確認",
   "connect": {
     "button": "エージェントにつなぐ",
     "title": "{{name}} をエージェントにつなぐ",

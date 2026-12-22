@@ -126,10 +126,24 @@
     }
   },
   "people": {
+    "household": "Haushalt · {{address}}",
     "defaultCircle": "Andere",
     "factQuestion": "Soll diese Angabe über {{name}} gespeichert werden? {{key}}: {{value}} (Quelle: {{source}}, Vertrauen {{confidence}} %)",
     "matchQuestion": "„{{name}}“ – ist das {{card}}? ({{reasons}})",
     "reasons": {
+      "birthDate": "gleiches Geburtsdatum",
+      "birthPlace": "gleicher Geburtsort",
+      "city": "gleiche Stadt",
+      "sex": "gleiches angegebenes Geschlecht",
+      "school": "gleiche Schule",
+      "employer": "gleicher Arbeitgeber",
+      "conflict": "widersprüchliche Identitätsdaten",
+      "aligned": "Übereinstimmungen · {{fields}}",
+      "divergent": "Abweichungen · {{fields}}",
+      "partialName": "Name teilweise gleich",
+      "ambiguous": "mehrere passende Karten",
+      "differentSiren": "unterschiedliche SIREN",
+      "missingProof": "keine eindeutige Kennung",
       "sameName": "gleicher Name",
       "wordOrder": "gleicher Name, andere Wortreihenfolge",
       "initial": "Initiale",
@@ -137,7 +151,13 @@
       "sameEmail": "gleiche E-Mail",
       "samePhone": "gleiche Telefonnummer",
       "sameSiren": "gleiche SIREN",
-      "sameAddress": "gleiche Adresse"
+      "sameAddress": "gleiche Adresse",
+      "differentWords": "abweichende Wörter (anderer Vor- oder Familienname)",
+      "differentSex": "anderes Geschlecht"
+    },
+    "about": {
+      "key": "Was es ist",
+      "fromKnowledge": "Wissen des Agenten"
     }
   }
 }

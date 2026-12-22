@@ -3,6 +3,7 @@ import {
   type DocumentSummary,
   documentDetailSchema,
   documentListSchema,
+  renameDocumentSchema,
   setDocumentPeopleSchema,
 } from "@felis/shared";
 import { eq } from "drizzle-orm";
@@ -10,9 +11,12 @@ import { type Context, Hono } from "hono";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { user } from "../db/schema.ts";
-import { AppError } from "../errors.ts";
-import { documentPathSchema } from "../library/document-files.ts";
+
+import { discoveries } from "../library/discoveries.ts";
+
 import { setDocumentPeople } from "../library/document-people.ts";
+import { retryReading } from "../library/document-progress.ts";
+import { renameDocument } from "../library/document-rename.ts";
 import {
   addDocument,
   listDocuments,
@@ -22,11 +26,16 @@ import {
   searchDocuments,
 } from "../library/document-store.ts";
 import { enrichDocumentSummaries } from "../library/document-summaries.ts";
-import type { LibraryTarget } from "../library/note-file.ts";
+import { knowledge } from "../library/knowledge.ts";
+import { type LibraryTarget, readNoteContent } from "../library/note-file.ts";
 import { personalHome } from "../memory/personal-memory.ts";
 import { type CardViewer, viewerOf } from "../people/card-access.ts";
+import { requireRight } from "../roles/role-guard.ts";
+import { dossierRoutes } from "./dossiers.ts";
+import { confidenceRoutes } from "./library-confidence.ts";
 import {
   documentHeaders,
+  pathOf,
   sharedFile,
   uploadLimit,
 } from "./library-document-files.ts";
@@ -66,14 +75,6 @@ function personalAgentTarget(db: Database): ResolveAccess {
       viewer: viewerOf(db, home.homeWorkspaceId, home.ownerMemberId),
     };
   };
-}
-
-function pathOf(context: LibraryContext): string {
-  const parsed = documentPathSchema.safeParse(context.req.query("path"));
-  if (!parsed.success) {
-    throw new AppError("INVALID_REQUEST", "api:errors.documentPath");
-  }
-  return parsed.data;
 }
 
 const handleOf = (db: Database, userId: string) =>
@@ -181,6 +182,38 @@ function mountDocumentWrites(
       });
       return context.json(documentDetailSchema.parse(doc), 201);
     })
+    .post(`${prefix}/documents/retry`, async (context) => {
+      const access = resolve(context);
+      const path = pathOf(context);
+      // Hidden from this reader: as if it did not exist.
+      await readDocument({ db, dataDir }, access.target, path, {
+        viewer: access.viewer,
+      });
+      if (
+        typeof access.target === "string" &&
+        (await readNoteContent(dataDir, access.target, path)).header
+          .added_by !== access.memberId
+      )
+        requireRight(db, context.var.userId, access.workspaceId, "workspace");
+      retryReading({ db, dataDir }, access.target, path);
+      return context.body(null, 202);
+    })
+    .post(
+      `${prefix}/documents/title`,
+      jsonBody(renameDocumentSchema),
+      async (context) => {
+        const access = resolve(context);
+        const input = context.req.valid("json");
+        const doc = await renameDocument(
+          { db, dataDir },
+          access.target,
+          input.path,
+          input.title,
+          { viewer: access.viewer },
+        );
+        return context.json(documentDetailSchema.parse(doc));
+      },
+    )
     .post(
       `${prefix}/documents/notes`,
       jsonBody(addDocumentNoteSchema),
@@ -209,11 +242,10 @@ function mountDocuments(
   resolve: ResolveAccess,
   masker: Masker,
 ) {
-  const route = new Hono<SessionEnv>()
+  return new Hono<SessionEnv>()
     .route("/", mountDocumentReads(db, dataDir, prefix, resolve))
     .route("/", mountDocumentPeople(db, dataDir, prefix, resolve, masker))
     .route("/", mountDocumentWrites(db, dataDir, prefix, resolve));
-  return route;
 }
 
 export function libraryDocumentRoutes(
@@ -221,25 +253,46 @@ export function libraryDocumentRoutes(
   dataDir: string,
   masker: Masker,
 ) {
-  return new Hono<SessionEnv>()
-    .route(
-      "/",
-      mountDocuments(
-        db,
-        dataDir,
-        "/workspaces/:ws/library",
-        workspaceTarget(db),
-        masker,
-      ),
-    )
-    .route(
-      "/",
-      mountDocuments(
-        db,
-        dataDir,
-        "/agents/:id/library",
-        personalAgentTarget(db),
-        masker,
-      ),
-    );
+  const workspace = workspaceTarget(db);
+  const personal = personalAgentTarget(db);
+  const prefix = "/workspaces/:ws/library";
+  const agentPrefix = "/agents/:id/library";
+  return (
+    new Hono<SessionEnv>()
+      .route("/", confidenceRoutes(db, dataDir))
+      .route("/", dossierRoutes(db, dataDir))
+      .get(`${prefix}/discoveries`, async (context) => {
+        const access = workspace(context);
+        return context.json(await discoveries({ db, dataDir }, access));
+      })
+      // Costly and rare: from the workspace's settings, never from an agent (D-314).
+      .post(`${prefix}/documents/retry-all`, async (context) => {
+        const { workspaceId, viewer } = workspace(context);
+        requireRight(db, context.var.userId, workspaceId, "workspace");
+        const deps = { db, dataDir };
+        const docs = await listDocuments(deps, workspaceId, { viewer });
+        let count = 0;
+        for (const doc of docs) {
+          if (retryReading(deps, workspaceId, doc.path, true)) count++;
+        }
+        return context.json({ count }, 202);
+      })
+      .on(["GET", "POST"], `${prefix}/knowledge`, async (context) => {
+        const { workspaceId, viewer, memberId } = workspace(context);
+        const path =
+          context.req.query("path") === undefined ? undefined : pathOf(context);
+        return context.json(
+          await knowledge(
+            { db, dataDir },
+            workspaceId,
+            viewer,
+            memberId,
+            path,
+            context.req.method === "POST",
+          ),
+        );
+      })
+      .route("/", mountDocuments(db, dataDir, prefix, workspace, masker))
+      .route("/", mountDocuments(db, dataDir, agentPrefix, personal, masker))
+  );
 }

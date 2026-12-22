@@ -75,3 +75,12 @@ export function documentHeaders(
     "cache-control": "private, no-store",
   };
 }
+
+import { documentPathSchema } from "../library/document-files.ts";
+export function pathOf(context: Context<SessionEnv>): string {
+  const parsed = documentPathSchema.safeParse(context.req.query("path"));
+  if (!parsed.success) {
+    throw new AppError("INVALID_REQUEST", "api:errors.documentPath");
+  }
+  return parsed.data;
+}

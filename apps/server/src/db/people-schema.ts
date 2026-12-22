@@ -136,3 +136,13 @@ export const personQuestion = sqliteTable(
   },
   (t) => [index("person_question_workspace").on(t.workspaceId)],
 );
+
+export const rejectedFact = sqliteTable(
+  "rejected_fact",
+  {
+    cardId: cardRef(),
+    key: text("key").notNull(),
+    value: text("value").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.cardId, t.key, t.value] })],
+);

@@ -170,6 +170,79 @@ test("reports a corrupt PDF as unreadable", async () => {
   });
 });
 
+test.each(["xlsx", "ods", "odt", "pptx", "csv"] as const)(
+  "reads %s rows and text",
+  async (format) => {
+    const { parseOffice } = await import("officeparser");
+    const csv = Buffer.from("Item,Qty\nZorblax,42");
+    const doc = await parseOffice(csv, { fileType: "csv" });
+    const bytes = format === "csv" ? csv : (await doc.to(format)).value;
+    if (typeof bytes === "string") throw Error("Expected binary output");
+    const name = `data.${format}`;
+    expect(readableMediaType("", name)).toBe(true);
+    const result = await extractText({ bytes, mediaType: "", name });
+    expect(result?.text).toContain("Zorblax");
+    if (format !== "pptx" && format !== "odt")
+      expect(result?.text).toContain("Item\tQty\nZorblax\t42");
+  },
+);
+test("reads HTML without tags or scripts", async () => {
+  const result = await extractText({
+    bytes: Buffer.from("<script>bad()</script><p>A &amp; B</p>"),
+    mediaType: "text/html",
+    name: "page",
+  });
+  expect(result?.text.trim()).toBe("A & B");
+});
+test("reads MIME headers, body and attachment names", async () => {
+  const bytes = Buffer.from(
+    [
+      "From: a@example.test",
+      "To: b@example.test",
+      "Subject: Test",
+      "Date: Mon, 1 Jan 2024 12:00:00 +0000",
+      "MIME-Version: 1.0",
+      "Content-Type: multipart/mixed; boundary=part",
+      "",
+      "--part",
+      "Content-Type: text/plain",
+      "",
+      "Hello",
+      "--part",
+      "Content-Type: application/octet-stream",
+      "Content-Disposition: attachment; filename=test.xyz",
+      "",
+      "abc",
+      "--part--",
+      "",
+    ].join("\r\n"),
+  );
+  const result = await extractText({
+    bytes,
+    name: "message.eml",
+    mediaType: "",
+  });
+  expect(result?.text).toMatch(
+    /a@example.test.*b@example.test.*2024-01-01.*Test.*Hello.*test.xyz/s,
+  );
+});
+
+test("reads both native text and a scanned image on a mixed PDF page, keeping short text when a logo is unreadable", async () => {
+  const bytes = await readFile(join(fixtures, "mixed.pdf"));
+  const result = await extractText({
+    bytes,
+    mediaType: "application/pdf",
+    name: "mixed.pdf",
+  });
+  expect(result?.method).toBe("ocr");
+  expect(result?.pages).toBe(2);
+  expect(result?.pageTexts?.[0]).toContain("FACTURE N 2026-0042");
+  expect(result?.pageTexts?.[0]).toContain("TOTAL");
+  expect(result?.pageTexts?.[1]).toBe("Logo SARL");
+  expect(result?.unread).toEqual(["page 2 image"]);
+  expect(result?.text).toContain("[unread: page 2 image]");
+}, 60_000);
+
 test("a damaged image fails alone: the server and the next image go on", async () => {
   const png = await readFile(join(fixtures, "receipt.png"));
   await expect(

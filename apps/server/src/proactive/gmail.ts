@@ -56,13 +56,13 @@ function googleRefused(): AppError {
   return new AppError("GOOGLE_REFUSED", "api:errors.googleRefused");
 }
 
-function ensureOk(response: Response): void {
+export function ensureOk(response: Response): void {
   if (!response.ok) {
     throw unreachable(new Error(`Gmail answered HTTP ${response.status}.`));
   }
 }
 
-async function readJson<T>(
+export async function readJson<T>(
   response: Response,
   schema: z.ZodType<T>,
 ): Promise<T> {
@@ -79,7 +79,7 @@ async function readJson<T>(
   return parsed.data;
 }
 
-async function send(
+export async function send(
   fetcher: Fetcher,
   url: string,
   token: string,
@@ -208,7 +208,7 @@ async function readMessage(
   return await readJson(response, messageSchema);
 }
 
-async function readMails(
+export async function readMails(
   fetcher: Fetcher,
   token: string,
   ids: string[],
@@ -216,7 +216,23 @@ async function readMails(
   const mails: Mail[] = [];
   for (const id of ids) {
     const message = await readMessage(fetcher, token, id);
-    if (message) mails.push(toMail(message));
+    if (message)
+      mails.push(
+        toMail(message, async (attachment) => {
+          const response = await send(
+            fetcher,
+            `${gmailApiUrl}/messages/${encodeURIComponent(id)}/attachments/${encodeURIComponent(attachment)}`,
+            token,
+          );
+          if (response.status === 404) return;
+          ensureOk(response);
+          const { data } = await readJson(
+            response,
+            z.object({ data: z.string().max(35_000_000) }),
+          );
+          return Buffer.from(data, "base64url");
+        }),
+      );
   }
   return mails;
 }

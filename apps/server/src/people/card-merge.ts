@@ -7,6 +7,7 @@ import {
   cardName,
   cardNote,
   personQuestion,
+  rejectedFact,
 } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { replaceCardInDocuments } from "../library/document-people.ts";
@@ -16,6 +17,15 @@ import { recipientsFor } from "./card-questions.ts";
 import { type CardRow, cardInWorkspace, toSummary } from "./card-rows.ts";
 
 function moveNotes(db: Database, fromId: string, intoId: string): void {
+  for (const row of db
+    .select()
+    .from(rejectedFact)
+    .where(eq(rejectedFact.cardId, fromId))
+    .all())
+    db.insert(rejectedFact)
+      .values({ ...row, cardId: intoId })
+      .onConflictDoNothing()
+      .run();
   db.update(cardFact)
     .set({ cardId: intoId })
     .where(eq(cardFact.cardId, fromId))

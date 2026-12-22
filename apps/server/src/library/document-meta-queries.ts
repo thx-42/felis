@@ -1,25 +1,24 @@
 import {
   type DocumentPerson,
+  type DocumentProblem,
+  type DocumentStage,
   type DocumentSummary,
   documentSummarySchema,
 } from "@felis/shared";
-import type BetterSqlite3 from "better-sqlite3";
 import { eq } from "drizzle-orm";
 import type { Database } from "../db/database.ts";
 import { card } from "../db/schema.ts";
 import { type CardViewer, maySeeCard } from "../people/card-access.ts";
-import { ensureDocumentTables } from "./document-index.ts";
-
-type DatabaseWithClient = Database & { $client: BetterSqlite3.Database };
-
-function sqliteOf(db: Database): BetterSqlite3.Database {
-  return (db as DatabaseWithClient).$client;
-}
+import { ensureDocumentTables, sqliteOf } from "./document-index.ts";
 
 export type IndexedDocumentRow = {
   path: string;
   status: string;
+  stage: DocumentStage;
+  problem: DocumentProblem | null;
   name: string;
+  title: string | null;
+  added_by: string | null;
   media_type: string;
   kind: string | null;
   date: string;
@@ -35,7 +34,7 @@ export function listIndexedDocumentRows(
   ensureDocumentTables(db);
   return sqliteOf(db)
     .prepare(
-      `SELECT t.path, t.status, m.name, m.media_type, m.kind, m.date,
+      `SELECT t.path, t.status, t.stage, t.problem, m.name, m.title, m.added_by, m.media_type, m.kind, m.date,
          m.note_count, m.classified_by
        FROM document_text t
        JOIN document_meta m
@@ -152,17 +151,23 @@ export function cardNeighbourIds(
 export function summaryFromIndexedRow(
   row: IndexedDocumentRow,
   people: DocumentPerson[],
-  classifiedBy: string | null,
+  names: { classifiedBy: string | null; addedBy: string | null },
+  position: number | null,
 ): DocumentSummary {
   return documentSummarySchema.parse({
     path: row.path,
     name: row.name,
+    title: row.title,
+    addedBy: names.addedBy,
     mediaType: row.media_type,
     type: row.kind,
     date: row.date,
     status: row.status,
+    stage: row.stage,
+    problem: row.problem,
+    position,
     noteCount: row.note_count,
     people,
-    classifiedBy,
+    classifiedBy: names.classifiedBy,
   });
 }

@@ -1,55 +1,34 @@
-import type { DocumentDetail } from "@felis/shared";
+import type { DocumentSummary, FollowUp } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { cn } from "../lib/cn.ts";
+import { useFollowUps } from "../dms/follow-up-queries.ts";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { isReading, useDocuments } from "./document-queries.ts";
+import { FileFilterBar } from "./file-filter-bar.tsx";
 import {
-  useAddDocuments,
-  useDocument,
-  useDocuments,
-} from "./document-queries.ts";
-import { FileInfo } from "./file-info.tsx";
-import { FileList } from "./file-list.tsx";
-import { FilePreview } from "./file-preview.tsx";
+  type FileFilters,
+  filterDocuments,
+  hasFilters,
+  noFilters,
+} from "./file-filters.ts";
+import { FileGrid } from "./file-grid.tsx";
+import { type FilesLayout, useFilesLayout } from "./file-layout.ts";
+import { FileRows } from "./file-rows.tsx";
+import { FileSheet } from "./file-sheet.tsx";
+import {
+  AnswerCard,
+  AttentionCards,
+  FilesBanner,
+  LayoutSwitch,
+} from "./files-home-parts.tsx";
 import { IngestionControls } from "./ingestion-controls.tsx";
 import type { LibraryScope } from "./queries.ts";
 
-function AddFilesButton({ scope }: { scope: LibraryScope }) {
-  const { t } = useTranslation("rooms");
-  const input = useRef<HTMLInputElement>(null);
-  const add = useAddDocuments(scope);
-  const pick = (event: ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
-    if (files.length > 0) add.mutate(files);
-  };
-  return (
-    <>
-      <input
-        ref={input}
-        type="file"
-        multiple
-        className="hidden"
-        aria-label={t("library.files.add")}
-        onChange={pick}
-      />
-      <Button
-        variant="secondary"
-        disabled={add.isPending}
-        onClick={() => input.current?.click()}
-      >
-        {add.isPending ? t("library.files.adding") : t("library.files.add")}
-      </Button>
-      {add.isError ? (
-        <p role="alert" className="text-xs text-danger">
-          {errorText(add.error)}
-        </p>
-      ) : null}
-    </>
-  );
-}
+/** A big library shows its files by groups: thousands of rows are slow. */
+const pageSize = 50;
+const noQuestions: FollowUp[] = [];
 
 /** The value once it has stopped changing for `delay` milliseconds. */
 function useDebounced(value: string, delay: number): string {
@@ -61,105 +40,128 @@ function useDebounced(value: string, delay: number): string {
   return settled;
 }
 
-function FilesToolbar({
+function ShownFiles({
   scope,
-  reading,
-  hasDetail,
-  infoOpen,
-  onToggleInfo,
+  documents,
+  layout,
+  query,
+  onOpen,
 }: {
   scope: LibraryScope;
-  reading: boolean;
-  hasDetail: boolean;
-  infoOpen: boolean;
-  onToggleInfo: () => void;
+  documents: readonly DocumentSummary[];
+  layout: FilesLayout;
+  query: string;
+  onOpen: (path: string) => void;
 }) {
   const { t } = useTranslation("rooms");
+  const [count, setCount] = useState(pageSize);
+  const visible = documents.slice(0, count);
+  const remaining = documents.length - visible.length;
   return (
-    <div className="flex flex-none flex-wrap items-center justify-end gap-2 border-b border-line px-4 py-2 @min-[1080px]:px-5">
-      <IngestionControls scope={scope} reading={reading} />
-      {hasDetail ? (
+    <>
+      {layout === "list" ? (
+        <FileRows documents={visible} query={query} onOpen={onOpen} />
+      ) : (
+        <FileGrid scope={scope} documents={visible} onOpen={onOpen} />
+      )}
+      {remaining > 0 ? (
         <Button
           variant="secondary"
-          className="@min-[1080px]:hidden"
-          aria-expanded={infoOpen}
-          onClick={onToggleInfo}
+          onClick={() => setCount((before) => before + pageSize)}
         >
-          {t("library.files.details")}
+          {t("library.files.showMore", { remaining })}
         </Button>
       ) : null}
-      <AddFilesButton scope={scope} />
-    </div>
+    </>
   );
 }
 
-function InfoColumn({
-  scope,
-  doc,
+function FilesHome({
+  workspaceId,
   query,
-  open,
+  onQuery,
+  filters,
+  onFilters,
+  onOpen,
 }: {
-  scope: LibraryScope;
-  doc: DocumentDetail;
+  workspaceId: string;
   query: string;
-  open: boolean;
+  onQuery: (value: string) => void;
+  filters: FileFilters;
+  onFilters: (next: FileFilters) => void;
+  onOpen: (path: string) => void;
 }) {
+  const { t } = useTranslation(["rooms", "common"]);
+  const scope: LibraryScope = workspaceId;
+  const [layout, setLayout] = useFilesLayout();
+  const settled = useDebounced(query, 200);
+  const documents = useDocuments(scope, settled);
+  const all = documents.data?.documents ?? [];
+  const shown = filterDocuments(all, filters);
+  const searching = settled.trim() !== "";
+  const paths = new Set(all.map((doc) => doc.path));
+  const questions = (useFollowUps(workspaceId).data ?? noQuestions).filter(
+    (one) => one.question !== null && paths.has(one.document.path),
+  );
+  const reading = all.filter((doc) => isReading(doc.stage));
   return (
-    <div
-      className={cn(
-        "absolute inset-y-0 right-0 z-20 min-h-0 w-[min(380px,100%)] overflow-y-auto border-l border-line bg-bg shadow-soft",
-        "@min-[1080px]:static @min-[1080px]:z-auto @min-[1080px]:w-auto @min-[1080px]:shadow-none",
-        open ? "block" : "hidden @min-[1080px]:block",
-      )}
-    >
-      <FileInfo key={doc.path} scope={scope} doc={doc} query={query} />
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <FilesBanner scope={scope} query={query} onQuery={onQuery} />
+      <div className="mx-auto flex w-full max-w-[880px] flex-col gap-5 px-3 pb-10 md:px-8">
+        <FileFilterBar
+          documents={all}
+          filters={filters}
+          onFilters={onFilters}
+        />
+        {documents.error ? (
+          <p role="alert" className="text-sm text-danger">
+            {errorText(documents.error)}
+          </p>
+        ) : null}
+        {searching ? (
+          <AnswerCard documents={shown} query={settled} onOpen={onOpen} />
+        ) : (
+          <AttentionCards
+            questions={questions}
+            reading={reading}
+            onOpen={onOpen}
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="eyebrow mr-auto">
+            {searching || hasFilters(filters)
+              ? t("library.files.results", { count: shown.length })
+              : t("library.files.all", { count: shown.length })}
+          </span>
+          <IngestionControls scope={scope} reading={reading.length > 0} />
+          <LayoutSwitch layout={layout} onLayout={setLayout} />
+        </div>
+        {documents.data === undefined && !documents.error ? (
+          <p className="t3 text-sm">{t("common:loading")}</p>
+        ) : null}
+        {documents.data !== undefined && shown.length === 0 ? (
+          <p className="t2 text-sm">
+            {searching
+              ? t("library.files.noResults", { query: settled.trim() })
+              : hasFilters(filters)
+                ? t("library.files.filters.empty")
+                : t("library.files.empty")}
+          </p>
+        ) : null}
+        <ShownFiles
+          key={JSON.stringify([settled, filters])}
+          scope={scope}
+          documents={shown}
+          layout={layout}
+          query={settled}
+          onOpen={onOpen}
+        />
+      </div>
     </div>
   );
 }
 
-function DetailFallback({
-  failed,
-  error,
-  activePath,
-}: {
-  failed: boolean;
-  error: unknown;
-  activePath: string | undefined;
-}) {
-  const { t } = useTranslation("common");
-  return (
-    <div className="flex min-h-[240px] min-w-0 items-center justify-center p-8 text-center @min-[600px]:col-span-2">
-      <p
-        role={failed ? "alert" : undefined}
-        className={failed ? "text-sm text-danger" : "t2 text-sm"}
-      >
-        {failed ? errorText(error) : activePath ? t("loading") : null}
-      </p>
-    </div>
-  );
-}
-
-function useFilesView(
-  scope: LibraryScope,
-  file: string | undefined,
-  query: string,
-) {
-  const documents = useDocuments(scope, query);
-  const shown = documents.data?.documents ?? [];
-  const searching = query.trim() !== "";
-  const selected =
-    file !== undefined ? shown.find((doc) => doc.path === file) : undefined;
-  const activePath =
-    selected?.path ??
-    shown[0]?.path ??
-    (documents.data === undefined ? file : undefined);
-  const detail = useDocument(scope, activePath);
-  const empty =
-    documents.data !== undefined && !searching && shown.length === 0;
-  return { documents, shown, searching, activePath, detail, empty };
-}
-
-/** The Files tab: list and search, preview, then summary, notes and read text. */
+/** The Files tab: search and filters over the files, or one file's sheet. */
 export function FilesTab({
   workspaceId,
   file,
@@ -167,73 +169,34 @@ export function FilesTab({
   workspaceId: string;
   file: string | undefined;
 }) {
-  const { t } = useTranslation("rooms");
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
-  const [infoOpen, setInfoOpen] = useState(false);
-  const debouncedQuery = useDebounced(query, 200);
-  const scope: LibraryScope = workspaceId;
-  const { documents, shown, searching, activePath, detail, empty } =
-    useFilesView(scope, file, debouncedQuery);
-  const open = (path: string) => {
+  const [filters, setFilters] = useState<FileFilters>(noFilters);
+  const go = (path: string | undefined) => {
     void navigate({
       to: "/w/$workspaceId/library",
       params: { workspaceId },
-      search: { tab: "files", file: path },
+      search: { tab: "files", ...(path === undefined ? {} : { file: path }) },
     });
   };
-  return (
-    <div className="@container flex min-h-0 flex-1 flex-col">
-      <FilesToolbar
-        scope={scope}
-        reading={shown.some((doc) => doc.status === "pending")}
-        hasDetail={detail.data !== undefined}
-        infoOpen={infoOpen}
-        onToggleInfo={() => setInfoOpen((shown) => !shown)}
+  if (file !== undefined) {
+    return (
+      <FileSheet
+        workspaceId={workspaceId}
+        path={file}
+        query={query}
+        onBack={() => go(undefined)}
       />
-      {empty ? (
-        <div className="flex flex-1 items-center justify-center p-8 text-center">
-          <p className="t2 max-w-md text-sm">{t("library.files.empty")}</p>
-        </div>
-      ) : (
-        <div className="relative grid min-h-0 flex-1 grid-cols-1 overflow-y-auto @min-[600px]:grid-cols-[clamp(220px,28%,280px)_minmax(0,1fr)] @min-[600px]:overflow-hidden @min-[1080px]:grid-cols-[300px_minmax(0,1fr)_380px]">
-          <div className="flex min-h-0 flex-col @min-[600px]:overflow-y-auto">
-            <FileList
-              documents={documents.data?.documents}
-              error={documents.error}
-              searching={searching}
-              query={query}
-              activePath={activePath}
-              onQuery={setQuery}
-              onOpen={open}
-            />
-          </div>
-          {detail.data ? (
-            <>
-              <div className="min-h-0 @min-[600px]:overflow-y-auto">
-                <FilePreview
-                  key={detail.data.path}
-                  scope={scope}
-                  doc={detail.data}
-                  query={query}
-                />
-              </div>
-              <InfoColumn
-                scope={scope}
-                doc={detail.data}
-                query={query}
-                open={infoOpen}
-              />
-            </>
-          ) : (
-            <DetailFallback
-              failed={detail.isError}
-              error={detail.error}
-              activePath={activePath}
-            />
-          )}
-        </div>
-      )}
-    </div>
+    );
+  }
+  return (
+    <FilesHome
+      workspaceId={workspaceId}
+      query={query}
+      onQuery={setQuery}
+      filters={filters}
+      onFilters={setFilters}
+      onOpen={go}
+    />
   );
 }

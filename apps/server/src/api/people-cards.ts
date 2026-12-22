@@ -3,12 +3,10 @@ import {
   addPersonCardNoteSchema,
   answerPersonQuestionSchema,
   circleInputSchema,
-  circleSchema,
   createPersonCardSchema,
   libraryGraphSchema,
   mergePersonCardsSchema,
   personCardDetailSchema,
-  personCardListSchema,
   personQuestionSchema,
   setPersonCardNameSchema,
   updatePersonCardSchema,
@@ -36,12 +34,11 @@ import {
   createCircle,
   createEntity,
   deleteEntity,
-  ensureDefaultCircle,
   listCards,
-  listCircles,
   renameCircle,
   updateCard,
 } from "../people/card-store.ts";
+import { reviewFact } from "../people/fact-review.ts";
 import { requireMember, type SessionEnv } from "./session.ts";
 import { jsonBody } from "./validate.ts";
 
@@ -104,7 +101,7 @@ function visibleOf(
 
 const listCardsRoute: Handler = (context, db, masker, dataDir) => {
   const { actor, viewer } = sessionOf(db, masker, context, dataDir);
-  return context.json(personCardListSchema.parse(listCards(actor, viewer)));
+  return context.json(listCards(actor, viewer));
 };
 
 const createCardRoute: Handler = async (context, db, masker, dataDir) => {
@@ -120,26 +117,21 @@ const createCardRoute: Handler = async (context, db, masker, dataDir) => {
 };
 
 const getCirclesRoute: Handler = (context, db, masker, dataDir) => {
-  const { actor, workspaceId } = sessionOf(db, masker, context, dataDir);
-  ensureDefaultCircle(actor);
-  const circles = listCircles(db, workspaceId).map(toCircle);
-  return context.json(z.array(circleSchema).parse(circles));
+  const { actor, viewer } = sessionOf(db, masker, context, dataDir);
+  return context.json(listCards(actor, viewer).circles);
 };
 
 const createCircleRoute: Handler = (context, db, masker, dataDir) => {
   const { actor } = sessionOf(db, masker, context, dataDir);
   const { name } = bodyOf<z.infer<typeof circleInputSchema>>(context);
-  return context.json(
-    circleSchema.parse(toCircle(createCircle(actor, name))),
-    201,
-  );
+  return context.json(toCircle(createCircle(actor, name)), 201);
 };
 
 const renameCircleRoute: Handler = (context, db, masker, dataDir) => {
   const { actor } = sessionOf(db, masker, context, dataDir);
   const { name } = bodyOf<z.infer<typeof circleInputSchema>>(context);
   const row = renameCircle(actor, param(context, "circleId"), name);
-  return context.json(circleSchema.parse(toCircle(row)));
+  return context.json(toCircle(row));
 };
 
 const getQuestionsRoute: Handler = (context, db, masker, dataDir) => {
@@ -181,6 +173,14 @@ const deleteCardRoute: Handler = async (context, db, masker, dataDir) => {
   await deleteEntity(actor, row);
   return context.body(null, 204);
 };
+
+const reviewRoute =
+  (confirm: boolean): Handler =>
+  (context, db, masker, dataDir) => {
+    const { actor, row } = visibleOf(db, context, masker, dataDir);
+    reviewFact(actor, row, param(context, "factId"), confirm);
+    return context.body(null, 204);
+  };
 
 const addFactRoute: Handler = async (context, db, masker, dataDir) => {
   const { actor, row } = visibleOf(db, context, masker, dataDir);
@@ -273,6 +273,8 @@ export function peopleCardRoutes(
       jsonBody(updatePersonCardSchema),
       route(updateCardRoute),
     )
+    .post(`${base}/:id/facts/:factId/confirm`, route(reviewRoute(true)))
+    .post(`${base}/:id/facts/:factId/reject`, route(reviewRoute(false)))
     .delete(`${base}/:id`, route(deleteCardRoute))
     .post(
       `${base}/:id/facts`,

@@ -6,15 +6,25 @@ import { cn } from "../lib/cn.ts";
 import { MemoryTab } from "../memory/memory-tab.tsx";
 import { SessionsTab } from "../sessions/sessions-tab.tsx";
 import { SpaceIcon } from "../workflows/space-icon.tsx";
+import { DossiersTab } from "./dossiers-tab.tsx";
 import { FilesTab } from "./files-tab.tsx";
 import { HeaderSlotProvider } from "./library-header.tsx";
+import { LinksTab } from "./links-tab.tsx";
 import { NotesTab } from "./notes-tab.tsx";
 import { SkillsTab } from "./skills-tab.tsx";
 
-const tabs = ["notes", "files", "memory", "skills", "sessions"] as const;
+const tabs = [
+  "notes",
+  "files",
+  "links",
+  "dossiers",
+  "memory",
+  "skills",
+  "sessions",
+] as const;
 export type LibraryTab = (typeof tabs)[number];
 
-/** `tab`: notes, files, memory, skills or sessions; `note`/`file`/`skill`: what is open. */
+/** `tab`: notes, files, links, memory, skills or sessions; `note`/`file`/`skill`: what is open. */
 export const librarySearchSchema = z.object({
   tab: z.enum(tabs).optional().catch(undefined),
   note: z.string().optional().catch(undefined),
@@ -107,6 +117,10 @@ export function LibraryPage({
           <MemoryTab workspaceId={workspaceId} />
         ) : tab === "skills" ? (
           <SkillsTab workspaceId={workspaceId} skill={skill} />
+        ) : tab === "links" ? (
+          <LinksTab workspaceId={workspaceId} />
+        ) : tab === "dossiers" ? (
+          <DossiersTab workspaceId={workspaceId} />
         ) : tab === "files" ? (
           <FilesTab workspaceId={workspaceId} file={file} />
         ) : (

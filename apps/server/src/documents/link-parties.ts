@@ -1,42 +1,43 @@
 import type { DocumentParty } from "@felis/shared";
+import { sql } from "drizzle-orm";
 import type { Masker } from "../activity/record.ts";
 import { recordChange } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
+import { fullerCardName } from "../people/card-fuller-name.ts";
 import type { CardActor } from "../people/card-log.ts";
 import { askMatch } from "../people/card-questions.ts";
-import {
-  bestCandidate,
-  type PartyCandidate,
-  partyCandidates,
-} from "../people/party-candidates.ts";
+import { libraryThreshold } from "../people/confidence.ts";
+import { rejected } from "../people/fact-review.ts";
+import { bestCandidate, decide } from "../people/identity-resolve.ts";
+import { matchRejection } from "../people/match-payload.ts";
+import { withoutHonorific } from "../people/name-parse.ts";
+import { notePartyAbout } from "../people/party-about.ts";
 import {
   addCardAlias,
   addPartyFacts,
   type CardMatch,
   createPartyCard,
 } from "../people/party-card.ts";
+import { expandParties, withCivility } from "../people/party-expand.ts";
+import { groupHouseholds } from "./households.ts";
+import { type PartyCandidate, partyCandidates } from "./party-candidates.ts";
+import { noteRelations, type Relation } from "./relations.ts";
 
 function linkKnownCard(
   db: Database,
   candidate: PartyCandidate,
   name: string,
   party: DocumentParty,
-  source: { name: string; path: string; at: Date },
+  source: { name: string; path: string; at: Date; libraryKey: string },
 ): void {
   if (!candidate.names.includes(name)) {
     addCardAlias(db, candidate.row.id, name, false);
-    candidate.names.push(name);
   }
-  addPartyFacts(db, candidate.row.id, party.data, source);
-  for (const item of party.data) {
-    const known = candidate.facts.some(
-      (fact) => fact.key === item.key && fact.value === item.value,
-    );
-    if (!known) candidate.facts.push({ key: item.key, value: item.value });
-  }
+  fullerCardName(db, candidate.row, name);
+  addPartyFacts(db, candidate.row, party.data, source);
 }
 
 type LinkState = {
@@ -47,8 +48,27 @@ type LinkState = {
   library: string;
   candidates: PartyCandidate[];
   linked: CardMatch[];
+  currentCards: Set<string>;
   at: Date;
 };
+
+/** The cards a name may be: those it was not refused for. */
+function eligibleFor(state: LinkState, name: string) {
+  return state.candidates
+    .filter((c) => !rejected(state.db, c.row.id, matchRejection, name))
+    .map((c) => ({
+      ...c,
+      kind:
+        c.row.kind === "company" ? ("company" as const) : ("person" as const),
+    }));
+}
+
+function noteLinked(state: LinkState, row: { id: string; name: string }) {
+  state.currentCards.add(row.id);
+  if (!state.linked.some((one) => one.id === row.id)) {
+    state.linked.push({ id: row.id, name: row.name });
+  }
+}
 
 function linkParty(
   actor: CardActor,
@@ -56,27 +76,32 @@ function linkParty(
   party: DocumentParty,
 ): void {
   const { db, path, document } = state;
-  const name = party.name.trim();
+  const name =
+    party.kind === "person" ? withoutHonorific(party.name) : party.name.trim();
   if (name === "") return;
-  const best = bestCandidate(name, party, state.candidates);
-  if (best && best.score >= 90) {
+  const linkAt = libraryThreshold(db, actor.workspaceId);
+  const best = bestCandidate(name, party, eligibleFor(state, name), linkAt);
+  const about = {
+    name: document.name,
+    path,
+    addedBy: document.addedBy,
+    at: state.at,
+  };
+  const decision = decide(best, linkAt, party.kind);
+  if (best && decision === "link") {
     linkKnownCard(db, best.candidate, name, party, {
       name: document.name,
       path,
       at: state.at,
+      libraryKey: state.library,
     });
-    const match = {
-      id: best.candidate.row.id,
-      name: best.candidate.row.name,
-    };
-    if (!state.linked.some((one) => one.id === match.id)) {
-      state.linked.push(match);
-    }
+    notePartyAbout(actor, best.candidate.row, party, about);
+    noteLinked(state, best.candidate.row);
     return;
   }
-  // Company names share many words (« Mairie de… »): only a tie or a spelling
-  // almost equal is worth a question; two people's names, much sooner.
-  if (best && best.score >= (party.kind === "company" ? 89 : 50)) {
+  if (best && decision === "ask") {
+    // Probably this card: a relation « same person » to it is no news.
+    state.currentCards.add(best.candidate.row.id);
     askMatch(actor, best.candidate.row, {
       name,
       libraryKey: state.library,
@@ -84,6 +109,8 @@ function linkParty(
       file: { name: document.name, addedBy: document.addedBy },
       party,
       reasons: best.reasons,
+      confidence: best.score,
+      compared: best,
     });
     return;
   }
@@ -94,23 +121,21 @@ function linkParty(
     readerMemberId: state.readerMemberId,
     at: state.at,
   });
-  const match = { id: row.id, name: row.name };
   state.candidates.push({
     row,
     names: [row.name],
-    facts: party.data.map((item) => ({
-      key: item.key,
-      value: item.value,
-    })),
+    // What this document said about them counts for the parties after them.
+    facts: party.data.map(({ key, value }) => ({ key, value })),
+    pending: [],
   });
-  addPartyFacts(db, match.id, party.data, {
+  addPartyFacts(db, row, party.data, {
     name: document.name,
     path,
     at: state.at,
+    libraryKey: state.library,
   });
-  if (!state.linked.some((one) => one.id === match.id)) {
-    state.linked.push(match);
-  }
+  notePartyAbout(actor, row, party, about);
+  noteLinked(state, row);
 }
 
 export type LinkedDocument = {
@@ -118,12 +143,26 @@ export type LinkedDocument = {
   names: string[];
 };
 
+function linkCards(
+  actor: CardActor,
+  state: LinkState,
+  parties: readonly DocumentParty[],
+) {
+  return parties.map((original) => {
+    state.currentCards = new Set();
+    for (const party of expandParties([original]))
+      linkParty(actor, state, withCivility(party));
+    return state.currentCards;
+  });
+}
+
 /** Links a read document's parties to cards, creating provisional ones. */
 export function linkDocumentParties(input: {
   db: Database;
   target: LibraryTarget;
   path: string;
   document: StoredDocument;
+  relations?: Relation[];
   parties: readonly DocumentParty[];
   readerMemberId: string;
   masker: Masker;
@@ -151,13 +190,26 @@ export function linkDocumentParties(input: {
       library: libraryKey(target),
       candidates: partyCandidates(db, workspaceId, document.addedBy),
       linked: [],
+      currentCards: new Set(),
       at,
     };
-    for (const party of parties) linkParty(actor, state, party);
-    const people = [...document.people];
-    for (const one of state.linked) {
-      if (!people.includes(one.id)) people.push(one.id);
-    }
+    db.run(
+      sql`UPDATE party_observation SET active = 0 WHERE library_key = ${state.library} AND path = ${path}`,
+    );
+    const cards = linkCards(actor, state, parties);
+    db.run(
+      sql`DELETE FROM party_observation WHERE library_key = ${state.library} AND path = ${path} AND active = 0`,
+    );
+    groupHouseholds(
+      actor,
+      document.addedBy,
+      state.candidates.map((c) => c.row),
+      new Set(state.linked.map((c) => c.id)),
+    );
+    noteRelations(actor, document, input.relations ?? [], parties, cards);
+    const people = [
+      ...new Set([...document.people, ...state.linked.map((one) => one.id)]),
+    ];
     const names = state.linked.map((one) => one.name);
     // The log says what the document says, not which card it matched: a
     // matched card's own name may be one the uploader cannot see.

@@ -104,7 +104,7 @@ export function takeForReading(
     const paths = pathsIn(db, target, statuses);
     if (paths.length > 0) {
       db.update(documentText)
-        .set({ status: "pending" })
+        .set({ status: "pending", stage: "queued", problem: null })
         .where(inStatus(target, statuses))
         .run();
     }

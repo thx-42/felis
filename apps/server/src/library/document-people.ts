@@ -70,7 +70,7 @@ export function documentPeopleOf(
 }
 
 /** Files on disk the index does not know, after a restored database. */
-async function unindexedPathsOf(
+export async function unindexedPathsOf(
   db: Database,
   dataDir: string,
   target: LibraryTarget,

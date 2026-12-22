@@ -88,11 +88,10 @@ function addedLine(
   lookup: PeopleLookup,
   t: TFunction<"people">,
 ): string | null {
-  if (card.createdByMemberId === null) return null;
+  // Where its facts come from is shown in the Sources tab.
+  if (card.createdByMemberId === null || card.originDocPath) return null;
   const name = lookup.nameOf(card.createdByMemberId) ?? t("card.someone");
-  return card.originDocPath
-    ? t("card.addedByDoc", { name, doc: card.originDocPath })
-    : t("card.addedBy", { name });
+  return t("card.addedBy", { name });
 }
 
 /** The head of a card: avatar, name, circle, state, origin and actions. */

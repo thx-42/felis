@@ -3,6 +3,8 @@ import { eq } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { sensor } from "../db/schema.ts";
+import { ingestMail } from "../documents/intake.ts";
+import { backfillMail } from "../documents/mail-backfill.ts";
 import type { createVault } from "../vault/vault.ts";
 import { listEvents } from "./caldav.ts";
 import {
@@ -12,12 +14,15 @@ import {
   isCaldav,
 } from "./calendar-watch.ts";
 import { fetchNewGmail } from "./gmail.ts";
+import type { fetchOldGmail } from "./gmail-backfill.ts";
 import {
   fetchNewMail,
-  type ImapConnection,
   type ImapState,
+  imapConnection,
   type Mail,
 } from "./imap.ts";
+import type { fetchOldMail } from "./imap-backfill.ts";
+import { beginRuns } from "./mail-runs.ts";
 import {
   errorCode,
   isSensorDue,
@@ -25,7 +30,6 @@ import {
   sensorTimeoutMs,
   withTimeout,
 } from "./sensor-check.ts";
-import { sensorListeners } from "./sensor-listeners.ts";
 import type { SensorRow } from "./sensor-store.ts";
 import type { WorkflowService } from "./workflows.ts";
 
@@ -41,6 +45,10 @@ export type SensorWatchDeps = {
   fetchMail?: typeof fetchNewMail;
   /** The Gmail reader; tests replace it. */
   fetchGmail?: typeof fetchNewGmail;
+  /** The older-IMAP reader; tests replace it. */
+  fetchOldMail?: typeof fetchOldMail;
+  /** The older-Gmail reader; tests replace it. */
+  fetchOldGmail?: typeof fetchOldGmail;
   /** The CalDAV reader; tests replace it. */
   listCalendar?: typeof listEvents;
   /** Per-sensor deadline; defaults to 30 seconds. */
@@ -73,20 +81,6 @@ function isMail(row: SensorRow): row is MailRow {
   return row.config.kind === "imap" || row.config.kind === "gmail";
 }
 
-function connectionOf(
-  config: ImapSensorConfig,
-  password: string,
-): ImapConnection {
-  return {
-    host: config.host,
-    port: config.port,
-    secure: config.secure,
-    user: config.user,
-    password,
-    mailbox: config.mailbox,
-  };
-}
-
 /** What a mail sensor read, and the state to keep for its next check. */
 type MailRead = { state: Record<string, string>; mails: Mail[] };
 
@@ -97,7 +91,7 @@ async function readImap(
   const fetchMail = deps.fetchMail ?? fetchNewMail;
   const password = deps.vault.resolve(row.workspaceId, row.config.password);
   const result = await fetchMail(
-    connectionOf(row.config, password),
+    imapConnection(row.config, password),
     imapStateOf(row.state),
   );
   return { state: storedState(result.state), mails: result.mails };
@@ -127,44 +121,6 @@ function readMail(deps: SensorWatchDeps, row: MailRow): Promise<MailRead> {
     : readImap(deps, { ...row, config: row.config });
 }
 
-/** Records one run per mail and listener; what fails to record is logged. */
-function beginRuns(deps: SensorWatchDeps, row: MailRow, mails: Mail[]) {
-  const starts: (() => void)[] = [];
-  for (const mail of mails) {
-    for (const listener of sensorListeners(
-      deps.db,
-      row.workspaceId,
-      "mail",
-      row.id,
-    )) {
-      try {
-        starts.push(
-          deps.workflows.begin({
-            workspaceId: row.workspaceId,
-            workflowId: listener.workflowId,
-            nodeId: listener.nodeId,
-            output: {
-              from: mail.from,
-              subject: mail.subject,
-              content: mail.text,
-            },
-          }),
-        );
-      } catch (error) {
-        deps.logger.error(
-          {
-            code: errorCode(error),
-            sensorId: row.id,
-            workflowId: listener.workflowId,
-          },
-          "workflow launch failed",
-        );
-      }
-    }
-  }
-  return starts;
-}
-
 /**
  * Reads one mailbox. Where it stopped and the runs of its mails are recorded
  * together, so a restart neither loses a mail nor fires it twice; the runs
@@ -185,6 +141,19 @@ async function checkSensor(
     recordSensorFailure(deps, row, now, error, "sensor check failed");
     return;
   }
+  // A mail that could not be kept rejects before the cursor moves: the same
+  // batch is read again and what was already kept is recognized.
+  try {
+    await ingestMail(deps, row, result.mails);
+  } catch (error) {
+    // Its page says so; the check time stays, so the next turn tries again.
+    deps.db
+      .update(sensor)
+      .set({ error: errorCode(error) })
+      .where(eq(sensor.id, row.id))
+      .run();
+    throw error;
+  }
   const starts = deps.db.transaction(() => {
     const begun = beginRuns(deps, row, result.mails);
     deps.db
@@ -195,6 +164,7 @@ async function checkSensor(
     return begun;
   });
   for (const start of starts) start();
+  await backfillMail(deps, row);
 }
 
 function logFailure(

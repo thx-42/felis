@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { rm } from "node:fs/promises";
 import {
   addDocumentNoteSchema,
@@ -36,11 +37,13 @@ import {
   documentPeopleOf,
   workspaceOfLibrary,
 } from "./document-people.ts";
+import { progressOf } from "./document-progress.ts";
 import {
   type DocumentDeps,
   insertPendingDocument,
 } from "./document-reading-store.ts";
 import { refreshDocumentIndex } from "./document-refresh.ts";
+import { commentsOf, memberLabel, nextOf, partiesOf } from "./document-view.ts";
 import { changingLibrary } from "./library-lock.ts";
 import {
   type LibraryTarget,
@@ -51,8 +54,8 @@ import {
   writeNoteContent,
 } from "./note-file.ts";
 
-export { searchDocuments } from "./document-index.ts";
 export type { DocumentSource } from "./document-note.ts";
+export { searchDocuments } from "./document-search.ts";
 export type { DocumentDeps };
 
 const authorSchema = z.string().min(1).max(200);
@@ -84,6 +87,8 @@ async function detailOf(
   const row = deps.db
     .select({
       status: documentText.status,
+      stage: documentText.stage,
+      problem: documentText.problem,
       text: documentText.text,
       method: documentText.method,
       pages: documentText.pages,
@@ -96,23 +101,36 @@ async function detailOf(
       ),
     )
     .get();
+  const people = documentPeopleOf(deps.db, workspaceId, stored.people, viewer);
   return documentDetailSchema.parse({
-    path: stored.path,
-    name: stored.name,
-    mediaType: stored.mediaType,
-    type: stored.type,
-    date: stored.date,
+    ...(await summaryFields(deps.db, stored)),
     status: row?.status ?? "pending",
-    noteCount: stored.notes.length,
+    ...progressOf(target, stored.path, row),
     summary: stored.summary,
     data: stored.data,
-    notes: stored.notes,
+    notes: await commentsOf(deps.db, workspaceId, stored.notes),
+    parties: partiesOf(stored, people),
+    next: nextOf(deps.db, scope, stored.path),
     text: row?.text ?? null,
     read: row?.method ?? null,
     pages: row?.pages ?? 0,
-    people: documentPeopleOf(deps.db, workspaceId, stored.people, viewer),
-    classifiedBy: await classifiedByName(deps.db, stored.classifiedBy),
+    people,
   });
+}
+
+/** What a summary says of the stored file itself, names resolved. */
+async function summaryFields(db: DocumentDeps["db"], stored: StoredDocument) {
+  return {
+    path: stored.path,
+    name: stored.name,
+    title: stored.title,
+    addedBy: await memberLabel(db, stored.addedBy),
+    mediaType: stored.mediaType,
+    type: stored.type,
+    date: stored.date,
+    noteCount: stored.notes.length,
+    classifiedBy: await classifiedByName(db, stored.classifiedBy),
+  };
 }
 
 export async function addDocument(
@@ -151,7 +169,12 @@ export async function addDocument(
     try {
       const content = await readNoteContent(deps.dataDir, target, created.path);
       stored = storedDocumentOf(created.path, content);
-      insertPendingDocument(deps.db, scope, created.path);
+      insertPendingDocument(
+        deps.db,
+        scope,
+        created.path,
+        createHash("sha256").update(file.bytes).digest("hex"),
+      );
       indexDocument(deps.db, target, stored);
     } catch (error) {
       try {
@@ -163,7 +186,7 @@ export async function addDocument(
       }
       throw error;
     }
-    enqueueReading(deps, target, created.path);
+    enqueueReading(deps, target, created.path, stored.addedBy);
     return detailOf(deps, target, stored);
   });
 }
@@ -243,16 +266,19 @@ export async function listDocuments(
     options.viewer ?? "all",
   );
   const rows = listIndexedDocumentRows(deps.db, scope);
-  const agentNames = new Map<string | null, string | null>([[null, null]]);
-  for (const { classified_by: id } of rows) {
-    if (agentNames.has(id)) continue;
-    agentNames.set(id, await classifiedByName(deps.db, id));
+  const names = new Map<string | null, string | null>([[null, null]]);
+  for (const id of rows.flatMap((row) => [row.classified_by, row.added_by])) {
+    if (!names.has(id)) names.set(id, await memberLabel(deps.db, id));
   }
   return rows.map((row) =>
     summaryFromIndexedRow(
       row,
       people.get(row.path) ?? [],
-      agentNames.get(row.classified_by) ?? null,
+      {
+        classifiedBy: names.get(row.classified_by) ?? null,
+        addedBy: names.get(row.added_by) ?? null,
+      },
+      progressOf(target, row.path, row).position,
     ),
   );
 }

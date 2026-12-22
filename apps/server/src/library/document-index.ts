@@ -1,14 +1,9 @@
-import {
-  type DocumentHit,
-  type DocumentSummary,
-  documentStatusSchema,
-} from "@felis/shared";
 import type BetterSqlite3 from "better-sqlite3";
 import { and, eq } from "drizzle-orm";
-import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
 import { type StoredDocument, storedDocumentOf } from "./document-note.ts";
+import { indexEntities } from "./knowledge-index.ts";
 import {
   type LibraryTarget,
   libraryKey,
@@ -20,7 +15,7 @@ import {
 
 type DatabaseWithClient = Database & { $client: BetterSqlite3.Database };
 
-function sqliteOf(db: Database): BetterSqlite3.Database {
+export function sqliteOf(db: Database): BetterSqlite3.Database {
   return (db as DatabaseWithClient).$client;
 }
 
@@ -51,6 +46,8 @@ export function ensureDocumentTables(db: Database): void {
       classified_by TEXT,
       indexed_at INTEGER,
       fts_rowid INTEGER,
+      title TEXT,
+      added_by TEXT,
       PRIMARY KEY(library_key, path)
     );
     CREATE INDEX IF NOT EXISTS document_meta_kind
@@ -87,12 +84,17 @@ export function ensureDocumentTables(db: Database): void {
   // Rows of an older index keep a null time: they are read again once, which
   // also fills the links to people it did not hold.
   for (const [name, type] of [
-    ["classified_by", "TEXT"],
     ["indexed_at", "INTEGER"],
+    ["classified_by", "TEXT"],
     ["fts_rowid", "INTEGER"],
+    ["title", "TEXT"],
+    ["added_by", "TEXT"],
   ]) {
     if (cols.some((col) => col.name === name)) continue;
-    sqliteOf(db).exec(`ALTER TABLE document_meta ADD COLUMN ${name} ${type}`);
+    sqliteOf(db).exec(`
+      ALTER TABLE document_meta ADD COLUMN ${name} ${type};
+      UPDATE document_meta SET indexed_at = NULL;
+    `);
   }
   prepared.add(db);
 }
@@ -167,8 +169,11 @@ export function indexDocument(
     .map((item) => `${item.key} ${item.value} ${item.where}`)
     .join("\n");
   const notesText = doc.notes.map((note) => note.body).join("\n\n");
+  // Found by its readable title as well as its file name.
+  const nameText = [doc.title, doc.name].filter(Boolean).join("\n");
   const text = row?.text ?? "";
   sqlite.transaction(() => {
+    if (row) indexEntities(db, scope, doc, text);
     removeFromSearch(sqlite, scope, doc.path);
     const { lastInsertRowid } = sqlite
       .prepare(
@@ -176,12 +181,12 @@ export function indexDocument(
            (library_key, path, name, data, notes, text)
          VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(scope, doc.path, doc.name, dataText, notesText, text);
+      .run(scope, doc.path, nameText, dataText, notesText, text);
     sqlite
       .prepare(
         `INSERT INTO document_meta
-           (library_key, path, name, media_type, kind, date, status, note_count, classified_by, indexed_at, fts_rowid)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+           (library_key, path, name, media_type, kind, date, status, note_count, classified_by, indexed_at, fts_rowid, title, added_by)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(library_key, path) DO UPDATE SET
            name = excluded.name,
            media_type = excluded.media_type,
@@ -191,7 +196,9 @@ export function indexDocument(
            note_count = excluded.note_count,
            classified_by = excluded.classified_by,
            indexed_at = excluded.indexed_at,
-           fts_rowid = excluded.fts_rowid`,
+           fts_rowid = excluded.fts_rowid,
+           title = excluded.title,
+           added_by = excluded.added_by`,
       )
       .run(
         scope,
@@ -205,6 +212,8 @@ export function indexDocument(
         doc.classifiedBy,
         Date.now(),
         lastInsertRowid,
+        doc.title,
+        doc.addedBy,
       );
     sqlite
       .prepare("DELETE FROM document_person WHERE library_key = ? AND path = ?")
@@ -235,150 +244,19 @@ export async function writeDocumentHeader(
   indexDocument(deps.db, target, storedDocumentOf(path, content));
 }
 
-function queryTerms(query: string): string[] {
-  const words = query.match(/[\p{L}\p{N}]+/gu) ?? [];
-  return [...new Set(words.map((word) => word.toLowerCase()))];
-}
-
-function matchExpression(terms: string[], joiner: "AND" | "OR"): string {
-  return terms.map((term) => `"${term}"*`).join(` ${joiner} `);
-}
-
-const searchRowSchema = z.object({
-  path: z.string(),
-  name_snippet: z.string(),
-  data_snippet: z.string(),
-  notes_snippet: z.string(),
-  text_snippet: z.string(),
-  score: z.number(),
-  name: z.string(),
-  media_type: z.string(),
-  kind: z.string().nullable(),
-  date: z.string(),
-  status: documentStatusSchema,
-  note_count: z.number().int().nonnegative(),
-});
-
-type SearchRow = z.infer<typeof searchRowSchema>;
-type DocumentHitPlace = DocumentHit["where"];
-
-const hitColumns = [
-  { where: "name", snippet: "name_snippet" },
-  { where: "data", snippet: "data_snippet" },
-  { where: "notes", snippet: "notes_snippet" },
-  { where: "text", snippet: "text_snippet" },
-] as const satisfies readonly {
-  where: DocumentHitPlace;
-  snippet: keyof SearchRow;
-}[];
-
-// Unicode noncharacters: control characters do occur in the text of some PDFs.
-const hitStart = "\uFDD0";
-const hitEnd = "\uFDD1";
-
-function cleanSnippet(snippet: string): string {
-  return snippet.replaceAll(hitStart, "").replaceAll(hitEnd, "").trim();
-}
-
-function hitOf(row: SearchRow): { where: DocumentHitPlace; snippet: string } {
-  for (const entry of hitColumns) {
-    const raw = String(row[entry.snippet]);
-    if (raw.includes(hitStart)) {
-      return { where: entry.where, snippet: cleanSnippet(raw) };
-    }
-  }
-  return { where: "name", snippet: cleanSnippet(row.name_snippet) };
-}
-
-function summaryOf(
-  row: SearchRow,
-  hit: { where: DocumentHitPlace; snippet: string },
-): DocumentSummary {
-  return {
-    path: row.path,
-    name: row.name,
-    mediaType: row.media_type,
-    type: row.kind,
-    date: row.date,
-    status: row.status,
-    noteCount: row.note_count,
-    hit,
-    people: [],
-    classifiedBy: null,
-  };
-}
-
-const searchQuery = `SELECT document_fts.path AS path,
-    snippet(document_fts, 2, '${hitStart}', '${hitEnd}', '…', 16) AS name_snippet,
-    snippet(document_fts, 3, '${hitStart}', '${hitEnd}', '…', 16) AS data_snippet,
-    snippet(document_fts, 4, '${hitStart}', '${hitEnd}', '…', 16) AS notes_snippet,
-    snippet(document_fts, 5, '${hitStart}', '${hitEnd}', '…', 16) AS text_snippet,
-    bm25(document_fts) AS score,
-    document_meta.name AS name,
-    document_meta.media_type AS media_type,
-    document_meta.kind AS kind,
-    document_meta.date AS date,
-    document_text.status AS status,
-    document_meta.note_count AS note_count
-  FROM document_fts
-  JOIN document_meta
-    ON document_meta.library_key = document_fts.library_key
-   AND document_meta.path = document_fts.path
-  JOIN document_text
-    ON document_text.library_key = document_fts.library_key
-   AND document_text.path = document_fts.path
-  WHERE document_fts MATCH ? AND document_fts.library_key = ?
-  ORDER BY score
-  LIMIT ?`;
-
-const priorities: Record<DocumentHitPlace, number> = {
-  name: 0,
-  data: 1,
-  notes: 2,
-  text: 3,
-};
-
-function rankedSummaries(rows: SearchRow[]): DocumentSummary[] {
-  return rows
-    .map((row) => {
-      const hit = hitOf(row);
-      return {
-        summary: summaryOf(row, hit),
-        priority: priorities[hit.where],
-        score: row.score,
-      };
-    })
-    .sort(
-      (left, right) =>
-        left.priority - right.priority ||
-        left.score - right.score ||
-        left.summary.path.localeCompare(right.summary.path),
-    )
-    .map((entry) => entry.summary);
-}
-
 /**
- * Finds files by name, noted data, notes or read text in one library only.
- * A caller that filters the hits afterwards asks for more of them.
+ * Files marked read whose agent reading never happened (no type noted): left by a
+ * server where no agent could read them, before D-305 told the two apart.
  */
-export function searchDocuments(
+export function unanalyzedDocuments(
   db: Database,
-  target: LibraryTarget,
-  query: string,
-  limit = 50,
-): DocumentSummary[] {
-  ensureDocumentTables(db);
-  const terms = queryTerms(query);
-  if (terms.length === 0) return [];
-  const scope = libraryKey(target);
-  const sqlite = sqliteOf(db);
-  const andExpression = matchExpression(terms, "AND");
-  const orExpression = matchExpression(terms, "OR");
-  const select = sqlite.prepare(searchQuery);
-  let raw = select.all(andExpression, scope, limit);
-  if (raw.length === 0 && terms.length > 1) {
-    raw = select.all(orExpression, scope, limit);
-  }
-  const rows = z.array(searchRowSchema).parse(raw);
-  return rankedSummaries(rows);
+): { libraryKey: string; path: string }[] {
+  return sqliteOf(db)
+    .prepare(
+      `SELECT t.library_key AS libraryKey, t.path AS path
+         FROM document_text t
+         JOIN document_meta m ON m.library_key = t.library_key AND m.path = t.path
+        WHERE t.stage = 'done' AND m.kind IS NULL`,
+    )
+    .all() as { libraryKey: string; path: string }[];
 }

@@ -52,23 +52,7 @@ export function ensureDefaultCircle(actor: CardActor): CircleRow {
     .get();
   if (found) return found;
   const locale = workspaceLocale(actor.db, actor.workspaceId);
-  const row: CircleRow = {
-    id: newId(),
-    workspaceId: actor.workspaceId,
-    name: translate(locale, "api:people.defaultCircle"),
-    position: 0,
-    createdByMemberId: actor.memberId,
-    createdAt: new Date(),
-  };
-  actor.db.insert(circle).values(row).run();
-  logCardChange(actor, {
-    objectType: "circle",
-    objectId: row.id,
-    summaryKey: "circleCreated",
-    summaryParams: { name: row.name },
-    after: { name: row.name },
-  });
-  return row;
+  return writeCircle(actor, translate(locale, "api:people.defaultCircle"), 0);
 }
 
 export function listCircles(db: Database, workspaceId: string): CircleRow[] {
@@ -82,10 +66,18 @@ export function listCircles(db: Database, workspaceId: string): CircleRow[] {
 
 export function createCircle(actor: CardActor, name: string): CircleRow {
   requirePeopleAdmin(actor.db, actor.workspaceId, actor.memberId);
+  return insertCircle(actor, name);
+}
+
+export function insertCircle(actor: CardActor, name: string): CircleRow {
   ensureDefaultCircle(actor);
   const existing = listCircles(actor.db, actor.workspaceId);
   const position =
     existing.reduce((max, one) => Math.max(max, one.position), -1) + 1;
+  return writeCircle(actor, name, position);
+}
+
+function writeCircle(actor: CardActor, name: string, position: number) {
   const row: CircleRow = {
     id: newId(),
     workspaceId: actor.workspaceId,
@@ -202,7 +194,14 @@ export function listCards(
     .all()
     .filter((row) => maySeeCard(viewer, row));
   return personCardListSchema.parse({
-    circles: circles.map(toCircle),
+    circles: circles
+      .filter(
+        (c) =>
+          viewer === "all" ||
+          c.position === 0 ||
+          visible.some((row) => row.circleId === c.id),
+      )
+      .map(toCircle),
     cards: visible.map(toSummary),
   });
 }

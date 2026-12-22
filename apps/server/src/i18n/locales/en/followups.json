@@ -3,7 +3,9 @@
     "alreadyDecided": "This follow-up has already been decided.",
     "noAccount": "This person has no felis account: felis cannot write to them. Add an account for them or answer another way.",
     "noDueDate": "This follow-up has no due date.",
-    "noReplyTo": "This follow-up has no reply address."
+    "noReplyTo": "This follow-up has no reply address.",
+    "draftFailed": "The draft could not be written. Check that the agent’s model responds, then try again.",
+    "draftNoText": "The text of this document is no longer there: read the file again, then ask for a draft again."
   },
   "event": {
     "dueDescription": "Due date of the document “{{document}}”: {{title}}.",
@@ -12,6 +14,11 @@
   },
   "message": {
     "mail": "Draft a reply to {{replyTo}} about the document “{{path}}” and send it with mail_send (attach the document if useful). I will approve the sending.",
-    "mailCheck": "Draft a reply about the document “{{path}}” to send with mail_send (attach the document if useful). The address {{replyTo}} is only {{confidence}}% certain: check it with me in this conversation first. I will approve the sending."
+    "mailCheck": "Draft a reply about the document “{{path}}” to send with mail_send (attach the document if useful). The address {{replyTo}} is only {{confidence}}% certain: check it with me in this conversation first. I will approve the sending.",
+    "mailDraft": "Send the message below to {{replyTo}} with mail_send, without changing the text, about the document “{{path}}” (attach it if useful). I will approve the sending.",
+    "mailDraftCheck": "Send the message below with mail_send, without changing the text, about the document “{{path}}” (attach it if useful). The address {{replyTo}} is only {{confidence}}% certain: check it with me in this conversation first. I will approve the sending."
+  },
+  "model": {
+    "draft": "Write the draft of the reply or letter this document calls for, on behalf of the person who received it, in the document’s language. Be brief, polite and precise: use the relevant references and dates. Make nothing up: leave in square brackets what the person must fill in, for example [your answer]. Accept and promise nothing on their behalf. Return only the text ready to review in draft, 4,000 characters at most."
   }
 }

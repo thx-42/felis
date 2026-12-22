@@ -126,10 +126,24 @@
     }
   },
   "people": {
+    "household": "家庭 · {{address}}",
     "defaultCircle": "其他",
     "factQuestion": "要记下关于{{name}}的这条信息吗？{{key}}：{{value}}（来源：{{source}}，可信度 {{confidence}} %）",
     "matchQuestion": "“{{name}}”是{{card}}吗？（{{reasons}}）",
     "reasons": {
+      "birthDate": "出生日期一致",
+      "birthPlace": "出生地一致",
+      "city": "城市一致",
+      "sex": "所填性别一致",
+      "school": "学校一致",
+      "employer": "雇主一致",
+      "conflict": "身份信息冲突",
+      "aligned": "相同 · {{fields}}",
+      "divergent": "不同 · {{fields}}",
+      "partialName": "姓名部分匹配",
+      "ambiguous": "多张卡片匹配",
+      "differentSiren": "SIREN 不同",
+      "missingProof": "没有唯一标识可确认",
       "sameName": "同名",
       "wordOrder": "同名，词序不同",
       "initial": "首字母",
@@ -137,7 +151,13 @@
       "sameEmail": "同一邮箱",
       "samePhone": "同一电话",
       "sameSiren": "同一 SIREN",
-      "sameAddress": "同一地址"
+      "sameAddress": "同一地址",
+      "differentWords": "用词不同（名或姓不同）",
+      "differentSex": "性别不同"
+    },
+    "about": {
+      "key": "这是什么",
+      "fromKnowledge": "智能体自身的知识"
     }
   }
 }

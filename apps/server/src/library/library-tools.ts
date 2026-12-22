@@ -2,9 +2,9 @@ import { type Locale, notePathSchema } from "@felis/shared";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { type ActivityWhere, recordAgentChange } from "../activity/record.ts";
-import { isOwnPrivateThread, seatOf } from "../agents/seat.ts";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { maskFinancial } from "../documents/object-clues.ts";
 import { AppError } from "../errors.ts";
 import { perLocale, type TextKey, translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
@@ -18,9 +18,11 @@ import {
 } from "./doc-scope.ts";
 import { listDocuments, searchDocuments } from "./document-store.ts";
 import { documentToolNames, documentToolSpecs } from "./document-tools.ts";
+import { dossierNames, dossierSpecs, dossierTool } from "./dossier-tools.ts";
 import { searchNotes } from "./library-index.ts";
 import { appendNote, listNotes, readNote, writeNote } from "./library-store.ts";
 import { type LibraryTarget, readNoteBody } from "./note-file.ts";
+import { libraryTargetOf } from "./tool-target.ts";
 import { trashNote } from "./trash.ts";
 
 export const libraryToolNames = [
@@ -29,6 +31,7 @@ export const libraryToolNames = [
   "write_note",
   "delete_note",
   ...documentToolNames,
+  ...dossierNames,
 ];
 
 const librarySpecs = perLocale((locale: Locale) => {
@@ -64,7 +67,11 @@ const librarySpecs = perLocale((locale: Locale) => {
 });
 
 export function libraryToolSpecs(locale: Locale) {
-  return { ...librarySpecs[locale], ...documentToolSpecs(locale) };
+  return {
+    ...librarySpecs[locale],
+    ...documentToolSpecs(locale),
+    ...dossierSpecs(locale),
+  };
 }
 
 type Where = ActivityWhere & {
@@ -74,28 +81,14 @@ type Where = ActivityWhere & {
 type Answer = { text: string; failed: boolean };
 type Ready = Where & { dataDir: string; locale: Locale; target: LibraryTarget };
 
-/**
- * In its private conversation, a personal agent uses its own library (D-290);
- * in any workspace room, it uses only that workspace's library.
- */
-export function libraryTargetOf(where: {
-  db: Database;
-  workspaceId: string;
-  agentMemberId: string;
-  threadId?: string | undefined;
-}): LibraryTarget {
-  if (!where.threadId || !isOwnPrivateThread(where.db, where.threadId)) {
-    return where.workspaceId;
-  }
-  const seat = seatOf(where.db, where.agentMemberId);
-  return seat?.ownerUserId
-    ? { kind: "agent", id: seat.agentId }
-    : where.workspaceId;
-}
+export { libraryTargetOf } from "./tool-target.ts";
 
 const ok = (text: string): Answer => ({ text, failed: false });
 
 const actions: Record<string, LibraryAction> = {
+  ...Object.fromEntries(
+    dossierNames.map((name) => [name, "library.read" as const]),
+  ),
   search_library: "library.read",
   read_note: "library.read",
   write_note: "library.write",
@@ -143,22 +136,19 @@ async function search(where: Ready, raw: unknown): Promise<Answer> {
         (hit) => `- ${hit.path} : ${hit.snippet.replace(/\s+/g, " ")}`,
       ),
     );
-    // "Only theirs" filters after the search: it looks further, then keeps 50.
-    const hits = searchDocuments(
-      where.db,
-      where.target,
-      query,
-      allNotes ? 50 : 1000,
-    );
     let kept = 0;
-    for (const doc of hits) {
-      if (kept >= 50) break;
-      if (!(await mine(doc.path))) continue;
-      kept += 1;
-      const whereKey = `runs:model.library.where.${doc.hit?.where ?? "name"}`;
-      const label = translate(where.locale, whereKey as TextKey);
-      const snippet = (doc.hit?.snippet ?? "").replace(/\s+/g, " ");
-      found.push(`- ${doc.path} (${label}) : ${snippet}`);
+    for (let offset = 0; kept < 50; offset += 50) {
+      const hits = searchDocuments(where.db, where.target, query, 50, offset);
+      for (const doc of hits) {
+        if (kept >= 50) break;
+        if (!(await mine(doc.path))) continue;
+        kept += 1;
+        const whereKey = `runs:model.library.where.${doc.hit?.where ?? "name"}`;
+        const label = translate(where.locale, whereKey as TextKey);
+        const snippet = (doc.hit?.snippet ?? "").replace(/\s+/g, " ");
+        found.push(`- ${doc.path} (${label}) : ${snippet}`);
+      }
+      if (hits.length < 50 || allNotes) break;
     }
   }
   return ok(
@@ -258,7 +248,9 @@ export async function libraryTool(
 ): Promise<Answer> {
   const locale = workspaceLocale(where.db, where.workspaceId);
   const action = actions[name];
-  const handler = handlers[name];
+  const handler = dossierNames.some((n) => n === name)
+    ? (ready: Ready, value: unknown) => dossierTool(ready, name, value)
+    : handlers[name];
   const isDocument = (documentToolNames as readonly string[]).includes(name);
   const run: ((ready: Ready, value: unknown) => Promise<Answer>) | undefined =
     isDocument
@@ -272,8 +264,9 @@ export async function libraryTool(
       action,
       planning: planningIn(where.db, where.threadId),
     });
+  // The search, the files and their dossiers only show what this person may see.
   const noteBlocked =
-    !isDocument && name !== "search_library" && docScopeNow() !== "all";
+    name in handlers && name !== "search_library" && docScopeNow() !== "all";
   if (verdict !== "allow" || !run || !where.dataDir || noteBlocked) {
     return {
       text: refusalText(locale, { action: action ?? "library.read" }),
@@ -282,10 +275,11 @@ export async function libraryTool(
   }
   const target = libraryTargetOf(where);
   try {
-    return await run(
+    const result = await run(
       { ...where, dataDir: where.dataDir, locale, target },
       input,
     );
+    return { ...result, text: maskFinancial(result.text) };
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     return { text: error.messageIn(locale), failed: true };

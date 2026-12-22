@@ -10,7 +10,6 @@
   "loading": "Loading…",
   "empty": "No cards yet.",
   "emptyCircle": "No cards in this circle.",
-  "verify": "To check",
   "kinds": {
     "member": "Member",
     "person": "Person",
@@ -25,7 +24,6 @@
     "back": "People",
     "circle": "Circle",
     "addedBy": "Added by {{name}}",
-    "addedByDoc": "Added by {{name}} from “{{doc}}”",
     "someone": "someone",
     "me": "me",
     "actionsLabel": "Actions for {{name}}",
@@ -39,7 +37,8 @@
       "notes": "Notes · {{count}}",
       "names": "What to call them",
       "documents": "Documents · {{count}}",
-      "links": "Links"
+      "links": "Links",
+      "sources": "Sources · {{count}}"
     },
     "emptyTitle": "Not much here yet",
     "emptyBody": "The agent will fill in {{name}}’s card as conversations and documents come in. You can also write it yourself.",
@@ -114,8 +113,33 @@
     "start": "Let’s go",
     "dismiss": "No need",
     "replyPlaceholder": "Or reply in your own words…",
-    "send": "Send"
+    "send": "Send",
+    "draftTitle": "I wrote a draft for this",
+    "draft": "Draft",
+    "draftHint": "Nothing was sent. Edit it if needed.",
+    "draftOffer": "Write me a draft",
+    "drafting": "Writing…",
+    "copy": "Copy",
+    "copied": "Copied",
+    "mailDraft": "Send this draft to {{address}}"
   },
+  "sources": {
+    "empty": "No source yet.",
+    "open": "Open",
+    "sure": "Sure"
+  },
+  "check": {
+    "true": "True",
+    "false": "False",
+    "falseRemoved": "False · removed",
+    "undo": "Undo",
+    "markTrue": "{{name}}: true",
+    "markFalse": "{{name}}: false",
+    "title": "To check",
+    "left": "To check · {{left}} of {{total}}",
+    "allTrue": "All true"
+  },
+  "verify": "To check",
   "connect": {
     "button": "Connect to an agent",
     "title": "Connect {{name}} to an agent",

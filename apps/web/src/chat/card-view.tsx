@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { GoalCardView } from "../goals/goal-card.tsx";
 import { WorkflowCardView } from "../workflows/workflow-card.tsx";
 import { AgentCardView } from "./agent-card.tsx";
+import { FindingsCardView } from "./findings-card.tsx";
 import { GatewayCardView } from "./gateway-card.tsx";
 import { HandoverPanel } from "./handover-panel.tsx";
 import { HtmlCardView } from "./html-card.tsx";
@@ -79,7 +80,16 @@ function WorkspaceScopedCard({
 }: {
   card: Extract<
     Card,
-    { kind: "mcp" | "gateway" | "project" | "agent" | "goal" | "workflow" }
+    {
+      kind:
+        | "mcp"
+        | "gateway"
+        | "project"
+        | "agent"
+        | "goal"
+        | "workflow"
+        | "findings";
+    }
   >;
   context: CardContext;
 }) {
@@ -109,6 +119,15 @@ function WorkspaceScopedCard({
         card={card}
         {...shared}
         proposerAgentId={context.agentId}
+      />
+    );
+  }
+  if (card.kind === "findings") {
+    return (
+      <FindingsCardView
+        card={card}
+        workspaceId={workspaceId}
+        onApplied={context.onApplied}
       />
     );
   }
@@ -144,7 +163,8 @@ export function CardView({
     card.kind === "project" ||
     card.kind === "agent" ||
     card.kind === "goal" ||
-    card.kind === "workflow"
+    card.kind === "workflow" ||
+    card.kind === "findings"
   ) {
     return <WorkspaceScopedCard card={card} context={context} />;
   }

@@ -529,56 +529,144 @@
     "tabs": {
       "notes": "Notes",
       "files": "Files",
+      "links": "Links",
       "memory": "Memory",
       "skills": "Skills",
       "sessions": "Sessions",
-      "vault": "Vault"
+      "vault": "Vault",
+      "dossiers": "Dossiers"
     },
     "files": {
       "add": "Add files",
       "adding": "Adding…",
-      "addNoteLabel": "Add a note on this file",
-      "addNotePlaceholder": "Add a note…",
-      "addNoteSubmit": "Add",
-      "details": "Details",
       "empty": "No files yet. Add a PDF, a photo or a document: the agent reads it and finds it again by its content.",
-      "failed": "This file could not be read.",
-      "foundIn": "Found in {{where}}:",
+      "layout": {
+        "label": "Layout",
+        "list": "List",
+        "grid": "Grid"
+      },
       "noResults": "No file mentions “{{query}}”.",
-      "notesHint": "The agent rereads these notes every time it finds this file, and adds to them when it learns something about it.",
-      "pending": "Reading…",
-      "places": {
-        "name": "the name",
-        "data": "the data",
-        "notes": "a note",
-        "text": "the text"
-      },
       "preview": "Preview of {{name}}",
-      "read": {
-        "docx": "Document text",
-        "ocr": "Read by text recognition",
-        "pdfText_one": "PDF text · {{count}} page",
-        "pdfText_many": "PDF text · {{count}} pages",
-        "pdfText_other": "PDF text · {{count}} pages",
-        "plain": "Text"
+      "problem": {
+        "unreadableType": "This file type cannot be read yet. Add it as a PDF, image or Word document.",
+        "damaged": "The file seems damaged. Retry reading or add another copy.",
+        "missing": "The file is no longer on disk. Add it again.",
+        "noText": "No text found in this file.",
+        "noReader": "No agent could read it. Check that a model is configured, then retry.",
+        "agentFailed": "The agent could not read it (model unavailable?). Retry reading."
       },
-      "relevant": "What the agent noted",
+      "retry": "Retry",
+      "retrying": "Retrying…",
       "searchLabel": "Search files",
-      "searchPlaceholder": "Search the content, the notes…",
-      "tabs": {
-        "notes": "Notes · {{count}}",
-        "summary": "Summary",
-        "text": "Read text"
+      "searchPlaceholder": "Look for something: an amount, a date, a name…",
+      "stage": {
+        "queued": "Waiting",
+        "queuedAt": "Waiting · no. {{position}}",
+        "text": "Reading the text…",
+        "analysis": "Agent analysis…",
+        "done": "Read",
+        "textOnly": "Text read, no analysis",
+        "failed": "Unreadable"
       },
-      "tabsLabel": "File information",
-      "people": "People and companies",
+      "steps": {
+        "queued": "Waiting",
+        "text": "Reading the text",
+        "analysis": "Agent analysis"
+      },
       "peopleNone": "No one linked yet.",
       "peopleEdit": "Edit",
-      "peopleEditTitle": "People and companies of {{name}}",
       "peoplePick": "Cards linked to this document",
       "peopleSave": "Save",
       "peopleDialogEmpty": "No cards in this workspace.",
-      "classifiedBy": "✦ Classified by {{name}}",
+      "title": "Files",
+      "results_one": "{{count}} result",
+      "results_other": "{{count}} results",
+      "all_one": "{{count}} file",
+      "all_other": "{{count}} files",
+      "filters": {
+        "label": "Filters",
+        "person": "Person",
+        "type": "Type",
+        "date": "Date",
+        "addedBy": "Added by",
+        "find": "Search…",
+        "none": "Nothing to pick.",
+        "clear": "Clear all",
+        "empty": "No file matches these filters.",
+        "dates": {
+          "month": "This month",
+          "quarter": "Last 3 months",
+          "year": "This year",
+          "older": "Over a year ago"
+        }
+      },
+      "answer": {
+        "by": "{{name}} found",
+        "found": "Found",
+        "open": "Open “{{name}}”"
+      },
+      "attention": {
+        "question": "A question before taking it on",
+        "reading_one": "{{count}} file being read",
+        "reading_other": "{{count}} files being read"
+      },
+      "comments": {
+        "count_one": "{{count}} comment",
+        "count_other": "{{count}} comments",
+        "title": "Comments",
+        "label": "Comment on this file",
+        "placeholder": "Comment…",
+        "send": "Send",
+        "hint": "Agents read these comments again whenever they find the file, and write some when they learn something about it."
+      },
+      "sheet": {
+        "rename": "Rename the sheet",
+        "save": "Save",
+        "cancel": "Cancel",
+        "readBy": "What {{name}} read in the file",
+        "read": "What was read in the file",
+        "other": "Other",
+        "parties": "Who it concerns",
+        "due": "Before {{date}}",
+        "showText": "See the read text",
+        "method": {
+          "pdfText": "the PDF’s text",
+          "ocr": "text recognition (scan or photo)",
+          "spreadsheet": "the spreadsheet cells",
+          "email": "the email",
+          "html": "the HTML text",
+          "odt": "the OpenDocument text",
+          "pptx": "the presentation text",
+          "docx": "the Word document’s text",
+          "plain": "the file’s text"
+        },
+        "about": {
+          "title": "About the file",
+          "file": "File name",
+          "pages": "Pages",
+          "addedBy": "Added by",
+          "readBy": "Read by",
+          "method": "Read from"
+        },
+        "readAgain": "Read the file again",
+        "readAgainHint": "The agent reads the file again and rewrites what it noted.",
+        "tabs": {
+          "label": "Parts of the sheet",
+          "summary": "Summary",
+          "read": "What was read",
+          "people_one": "People · {{count}}",
+          "people_other": "People · {{count}}",
+          "comments_one": "Comments · {{count}}",
+          "comments_other": "Comments · {{count}}",
+          "file": "File",
+          "links": "Links"
+        },
+        "pdfLoading": "Opening the PDF…",
+        "pdfFailed": "The PDF can’t be shown here. Open it with the link below.",
+        "pdfMore": "Showing the first {{count}} of {{total}} pages.",
+        "openFile": "Open the original file"
+      },
+      "peopleEditTitle": "People and companies of {{name}}",
       "waiting": "To classify",
       "unclassified": "Not classified",
       "ingestion": {
@@ -588,15 +676,10 @@
         "manual": "Manual",
         "run": "Classify now ({{count}})"
       },
-      "allCategories": "All ({{count}})",
       "showMore": "Show more ({{remaining}} remaining)",
       "uncategorized": "Uncategorized",
-      "moreCategories_one": "{{count}} more",
-      "moreCategories_other": "{{count}} more",
-      "fewerCategories": "Show fewer",
       "otherTypes": "Other types",
-      "otherPeople": "Other cards",
-      "moreCategories_many": "{{count}} more"
+      "otherPeople": "Other cards"
     },
     "skills": {
       "listLabel": "Skills list",
@@ -659,6 +742,157 @@
         "delete": "Delete",
         "invalid": "Check the name and description before saving.",
         "deleteConfirm": "Delete the skill “{{name}}”?"
+      }
+    },
+    "knowledge": {
+      "empty": "No links found",
+      "address": "Same address",
+      "phone": "Same phone",
+      "email": "Same email",
+      "identifier": "Same identifier",
+      "name": "Same name",
+      "company": "Same company",
+      "reference": "Same reference",
+      "money": "Same amount",
+      "date": "Same date",
+      "household": "Likely household",
+      "party": "Named party",
+      "relation": "Proposed relation"
+    },
+    "links": {
+      "guess": "{{text}}? {{confidence}}%",
+      "household": "Household · {{label}}",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Show all",
+      "sure": "Sure",
+      "toConfirm": "To confirm",
+      "factGuess": "To confirm · {{source}}",
+      "you": "You",
+      "close": "Close",
+      "openFile": "Open the file",
+      "openCard": "Open the card",
+      "family": {
+        "person": "Person",
+        "company": "Company",
+        "file": "File",
+        "value": "Shared value"
+      },
+      "families": {
+        "person": "People",
+        "company": "Companies",
+        "file": "Files",
+        "value": "Addresses, phones…"
+      },
+      "question": "{{party}}: {{relation}} of {{name}}?",
+      "confidence": "Confidence {{confidence}}%",
+      "yes": "Yes",
+      "no": "No",
+      "deadline": "{{title}} · by {{date}}",
+      "conflict": {
+        "phone": "Two different phone numbers for {{name}}",
+        "email": "Two different e-mails for {{name}}",
+        "address": "Two different addresses for {{name}}"
+      },
+      "similarity": "Weighted profile similarity · {{score}}%. Common fields carry less weight.",
+      "modelEstimate": "AI estimate · {{score}}%. This clue does not establish the relationship.",
+      "currentThreshold": "Current threshold · {{threshold}}%",
+      "previous": "Previous items",
+      "next": "Next items",
+      "noticed": "Noticed in your files",
+      "search": "Search the map",
+      "searchHint": "A person, an address, a file…",
+      "stats": "Files {{files}} · Cards {{cards}} · Links {{links}}",
+      "rebuild": "Recompute",
+      "rebuildHint": "Recomputes every link from what was already read, without calling the model",
+      "views": {
+        "links": "Links",
+        "circles": "Circles"
+      },
+      "viewLabel": "View",
+      "linkCount_one": "{{count}} link",
+      "linkCount_many": "{{count}} links",
+      "linkCount_other": "{{count}} links"
+    },
+    "dossiers": {
+      "filterLabel": "Filter dossiers",
+      "filterPlaceholder": "Search an issuer, a reference, an excerpt…",
+      "shown": "{{shown}} of {{total}} dossiers",
+      "listLabel": "Dossier list",
+      "empty": "No dossier yet. Analysed documents and their events will appear here.",
+      "noMatch": "No dossier matches this filter.",
+      "detailLabel": "Dossier {{issuer}} · {{reference}}",
+      "timeline": "Timeline",
+      "noEvents": "No event.",
+      "confidence": "Confidence {{confidence}}%",
+      "confirmed": "Confirmed",
+      "unconfirmed": "To review",
+      "openSource": "Open {{name}}",
+      "importedSource": "Imported source · {{name}}",
+      "kinds": {
+        "quote": "Quote",
+        "contract": "Contract",
+        "amendment": "Amendment",
+        "invoice": "Invoice",
+        "credit": "Credit note",
+        "payment": "Payment",
+        "received": "Received",
+        "complete": "Dossier complete",
+        "requested": "Approval requested",
+        "approved": "Approval granted",
+        "rework": "Returned",
+        "delivery": "Delivery"
+      },
+      "balances": {
+        "title": "Balances",
+        "invoiced": "Invoiced",
+        "credited": "Credited",
+        "paid": "Paid",
+        "balance": "Balance due"
+      },
+      "metrics": {
+        "title": "Monthly metrics",
+        "empty": "No invoiced cycle in this period.",
+        "month": "Month",
+        "count": "Cycles",
+        "open": "Open",
+        "missing": "Incomplete",
+        "median": "Median",
+        "p90": "90th percentile"
+      },
+      "daysUnit": "d",
+      "anomalyKinds": {
+        "missingCurrency": "Amount without currency",
+        "amountOverflow": "Total exceeds exact calculation range",
+        "missingAmount": "Missing amount",
+        "mixedCurrencies": "Mixed currencies",
+        "negativeBalance": "Negative balance",
+        "creditExceedsInvoiced": "Credit exceeds invoiced amount",
+        "futureDate": "Future date",
+        "missingReceipt": "Receipt not proven",
+        "paymentBeforeInvoice": "Payment before invoice",
+        "circuitOutOfOrder": "Steps out of order",
+        "incompleteCircuit": "Incomplete circuit",
+        "duplicate": "Likely duplicate"
+      },
+      "anomalies": {
+        "title": "Anomalies",
+        "empty": "No anomaly detected.",
+        "evidenceCount": "Evidence: {{value}}"
+      },
+      "actions": {
+        "confirm": "Confirm",
+        "reject": "Reject",
+        "correct": "Correct",
+        "date": "Date",
+        "amount": "Amount",
+        "issuer": "Issuer",
+        "reference": "Reference",
+        "currency": "Currency",
+        "invalid": "Check the date, amount and currency.",
+        "save": "Save",
+        "cancel": "Cancel"
       }
     }
   },

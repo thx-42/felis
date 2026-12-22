@@ -4,6 +4,7 @@ import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
+import { FollowUpDraft } from "./follow-up-draft.tsx";
 import { useDecideFollowUp, useFollowUps } from "./follow-up-queries.ts";
 
 type CheckKey = "calendar" | "reminder" | "mail";
@@ -17,11 +18,18 @@ function initialChecks(followUp: FollowUp): Checks {
   };
 }
 
-function decideBody(followUp: FollowUp, checks: Checks): FollowUpDecide {
+function decideBody(
+  followUp: FollowUp,
+  checks: Checks,
+  draft: string,
+): FollowUpDecide {
+  const mail = followUp.replyTo !== null && checks.mail;
+  const text = followUp.draft === null ? "" : draft.trim();
   return {
     calendar: followUp.dueDate !== null && checks.calendar,
     reminder: followUp.dueDate !== null && checks.reminder,
-    mail: followUp.replyTo !== null && checks.mail,
+    mail,
+    ...(mail && text !== "" ? { draft: text } : {}),
   };
 }
 
@@ -81,7 +89,10 @@ function FollowUpFields({
       )}
       {followUp.replyTo === null ? null : (
         <CheckBox
-          label={t("followUps.mail", { address: followUp.replyTo })}
+          label={t(
+            followUp.draft === null ? "followUps.mail" : "followUps.mailDraft",
+            { address: followUp.replyTo },
+          )}
           checked={checks.mail || followUp.done.mail}
           disabled={followUp.done.mail}
           {...(followUp.replyConfidence < 90
@@ -134,9 +145,14 @@ function FollowUpHeader({
   return (
     <>
       <h3 className="text-[15px] leading-snug font-semibold">
-        {t("followUps.title")}
+        {t(
+          followUp.draft === null ? "followUps.title" : "followUps.draftTitle",
+        )}
       </h3>
       <p className="text-sm font-medium wrap-anywhere">{followUp.title}</p>
+      {followUp.question ? (
+        <p className="text-sm wrap-anywhere">{followUp.question}</p>
+      ) : null}
       <p className="text-xs text-ink-3">
         {t("followUps.document")}{" "}
         <Link
@@ -153,10 +169,9 @@ function FollowUpHeader({
 }
 
 function FollowUpActions(props: {
-  followUp: FollowUp;
-  checks: Checks;
   busy: boolean;
   error: unknown;
+  onStart: () => void;
   onDecide: (input: FollowUpDecide) => void;
 }) {
   const { t } = useTranslation("people");
@@ -168,13 +183,7 @@ function FollowUpActions(props: {
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="accent"
-          disabled={props.busy}
-          onClick={() =>
-            props.onDecide(decideBody(props.followUp, props.checks))
-          }
-        >
+        <Button variant="accent" disabled={props.busy} onClick={props.onStart}>
           {t("followUps.start")}
         </Button>
         <Button
@@ -201,6 +210,9 @@ export function FollowUpCard({
 }) {
   const decide = useDecideFollowUp(workspaceId);
   const [checks, setChecks] = useState(() => initialChecks(followUp));
+  // Their corrections; the agent's own words until then.
+  const [edited, setEdited] = useState<string | null>(null);
+  const draft = edited ?? followUp.draft ?? "";
   const send = (input: FollowUpDecide) =>
     decide.mutate({ id: followUp.id, input });
   const change = (key: CheckKey, checked: boolean) =>
@@ -211,12 +223,17 @@ export function FollowUpCard({
   return (
     <div className="mb-3 flex flex-col gap-3 rounded-lg border border-line-2 bg-surface p-4">
       <FollowUpHeader workspaceId={workspaceId} followUp={followUp} />
+      <FollowUpDraft
+        workspaceId={workspaceId}
+        followUp={followUp}
+        text={draft}
+        onText={setEdited}
+      />
       <FollowUpFields followUp={followUp} checks={checks} onChange={change} />
       <FollowUpActions
-        followUp={followUp}
-        checks={checks}
         busy={decide.isPending}
         error={decide.error}
+        onStart={() => send(decideBody(followUp, checks, draft))}
         onDecide={send}
       />
       <ReplyForm busy={decide.isPending} onText={answer} />

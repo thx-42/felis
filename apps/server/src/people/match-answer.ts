@@ -1,5 +1,4 @@
-import { documentPartySchema } from "@felis/shared";
-import { z } from "zod";
+import { partyCandidates } from "../documents/party-candidates.ts";
 import { AppError } from "../errors.ts";
 import {
   type StoredDocument,
@@ -7,27 +6,24 @@ import {
 } from "../library/document-note.ts";
 import { addCardToDocument } from "../library/document-people.ts";
 import { readNoteContent, targetOfLibraryKey } from "../library/note-file.ts";
+import { fullerCardName } from "./card-fuller-name.ts";
 import type { CardActor } from "./card-log.ts";
 import type { CardRow, QuestionRow } from "./card-rows.ts";
-import { bestCandidate, partyCandidates } from "./party-candidates.ts";
+import { libraryThreshold } from "./confidence.ts";
+import { rejected, rememberRejection } from "./fact-review.ts";
+import { bestCandidate, decide } from "./identity-resolve.ts";
+import {
+  type MatchPayload,
+  type MatchTarget,
+  matchRejection,
+} from "./match-payload.ts";
+import { withoutHonorific } from "./name-parse.ts";
 import { addCardAlias, addPartyFacts, createPartyCard } from "./party-card.ts";
-
-export const matchPayloadSchema = z.object({
-  libraryKey: z.string().min(1),
-  path: z.string().min(1),
-  /** Which file it was: a later file at the same path is another one. */
-  file: z.object({
-    name: z.string(),
-    addedBy: z.string().nullable(),
-  }),
-  party: documentPartySchema,
-});
-export type MatchPayload = z.infer<typeof matchPayloadSchema>;
 
 /** The document a match question is about, unless it has been deleted. */
 export async function readMatchDocument(
   actor: CardActor,
-  payload: MatchPayload | null,
+  payload: MatchTarget | null,
 ): Promise<StoredDocument | null> {
   if (payload === null || actor.dataDir === undefined) return null;
   const target = targetOfLibraryKey(payload.libraryKey);
@@ -55,44 +51,64 @@ function applyMatchYes(
 ): void {
   const name = payload.party.name.trim();
   if (name !== cardRow.name) addCardAlias(actor.db, cardRow.id, name, true);
-  addPartyFacts(actor.db, cardRow.id, payload.party.data, {
+  fullerCardName(actor.db, cardRow, name);
+  addPartyFacts(actor.db, cardRow, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,
   });
 }
 
+/**
+ * Not that card, but maybe another one, matched as when a file is read: a
+ * second "no" about the same name must not create a second card.
+ */
+function otherCard(
+  actor: CardActor,
+  payload: MatchPayload,
+  document: StoredDocument,
+): CardRow | undefined {
+  const name = withoutHonorific(payload.party.name);
+  const linkAt = libraryThreshold(actor.db, actor.workspaceId);
+  const candidates = partyCandidates(
+    actor.db,
+    actor.workspaceId,
+    document.addedBy,
+  )
+    .filter((one) => !rejected(actor.db, one.row.id, matchRejection, name))
+    .map((one) => ({
+      ...one,
+      kind:
+        one.row.kind === "company" ? ("company" as const) : ("person" as const),
+    }));
+  const best = bestCandidate(name, payload.party, candidates, linkAt);
+  return decide(best, linkAt, payload.party.kind) === "link"
+    ? best?.candidate.row
+    : undefined;
+}
+
 function applyMatchNo(
   actor: CardActor,
-  refusedId: string | null,
   payload: MatchPayload,
   document: StoredDocument,
   now: Date,
 ): string {
-  // Not that card, but maybe another one, matched as when a file is read: a
-  // second "no" about the same name must not create a second card.
-  const others = partyCandidates(
-    actor.db,
-    actor.workspaceId,
-    document.addedBy,
-  ).filter((one) => one.row.id !== refusedId);
-  const best = bestCandidate(payload.party.name.trim(), payload.party, others);
-  const cardId =
-    (best && best.score >= 90 ? best.candidate.row.id : undefined) ??
+  const row =
+    otherCard(actor, payload, document) ??
     createPartyCard(actor.db, actor, payload.party, {
       name: payload.party.name.trim(),
       owner: document.addedBy,
       originDocPath: payload.path,
       readerMemberId: document.classifiedBy ?? actor.memberId,
       at: now,
-    }).id;
+    });
   // What the document said about them stays, as for any new card.
-  addPartyFacts(actor.db, cardId, payload.party.data, {
+  addPartyFacts(actor.db, row, payload.party.data, {
     name: document.name,
     path: payload.path,
     at: now,
   });
-  return cardId;
+  return row.id;
 }
 
 /**
@@ -112,8 +128,15 @@ export function applyMatchAnswer(
   if (row.kind !== "match" || payload === null || document === null) {
     return null;
   }
-  if (answer === "no")
-    return applyMatchNo(actor, row.cardId, payload, document, now);
+  if (answer === "no") {
+    // A refused pair is never proposed again for this card.
+    if (cardRow)
+      rememberRejection(actor.db, cardRow.id, {
+        key: matchRejection,
+        value: withoutHonorific(payload.party.name),
+      });
+    return applyMatchNo(actor, payload, document, now);
+  }
   if (!cardRow) return null;
   applyMatchYes(actor, cardRow, payload, document, now);
   return cardRow.id;
@@ -122,7 +145,7 @@ export function applyMatchAnswer(
 /** Writes the linked card into the document header after the transaction. */
 export async function linkMatchDocument(
   actor: CardActor,
-  payload: MatchPayload | null,
+  payload: MatchTarget | null,
   cardId: string | null,
 ): Promise<void> {
   if (payload === null || cardId === null || actor.dataDir === undefined) {

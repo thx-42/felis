@@ -1,20 +1,28 @@
-import { and, asc, eq, isNull, sql } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
+import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
+import { prepareDraft } from "../follow-ups/draft.ts";
 import { translate } from "../i18n/i18n.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
+import { authorize } from "../permissions/authorize.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
-import { configureReading, resumePendingReadings } from "./reading-queue.ts";
-import { documentReadingSchema, type ReadingAgent } from "./reading-schema.ts";
+import { maskFinancial } from "./object-clues.ts";
+import { omittedPeople, repairParties } from "./party-repair.ts";
+import { readingContext } from "./reading-context.ts";
+import { configureReading, type ReadingAgent } from "./reading-queue.ts";
+import { resumePendingReadings } from "./reading-resume.ts";
+import { modelReadingSchema } from "./reading-types.ts";
 
 type Seat = { memberId: string; workspaceId: string };
 
 /**
- * A personal agent reads its own library; a workspace, its oldest own agent,
- * a personal one only when it has no other.
+ * A personal agent reads its own library; a workspace, its oldest own agent, a
+ * personal one only when it has no other, or else the oldest agent working in
+ * it (D-305).
  */
 export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   const scope =
@@ -40,40 +48,73 @@ export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
     .select({ memberId: member.id, workspaceId: member.workspaceId })
     .from(member)
     .innerJoin(agent, eq(agent.id, member.agentId))
-    .where(
-      and(
-        eq(member.workspaceId, scope.id),
-        eq(agent.workspaceId, scope.id),
-        isNull(agent.retiredAt),
-      ),
+    .where(and(eq(member.workspaceId, scope.id), isNull(agent.retiredAt)))
+    .orderBy(
+      desc(sql`${agent.workspaceId} = ${scope.id}`),
+      sql`${agent.ownerUserId} IS NOT NULL`,
+      asc(agent.id),
     )
-    .orderBy(sql`${agent.ownerUserId} IS NOT NULL`, asc(agent.id))
     .get();
   return row ?? null;
 }
 
 /** Asks an agent's model, without tools, to describe a file from its text. */
-export function createReadingAgent(deps: ToollessDeps): ReadingAgent {
+export function createReadingAgent(
+  deps: ToollessDeps & { logger?: Pick<Logger, "warn"> | undefined },
+): ReadingAgent {
   return async (input) => {
     const seat = readerSeat(deps.db, input.target);
     if (seat === null) return null;
+    if (
+      authorize({
+        action: "library.read",
+        actorMemberId: seat.memberId,
+        targetMemberId: seat.memberId,
+      }) !== "allow"
+    )
+      return null;
     const locale = workspaceLocale(deps.db, seat.workspaceId);
+    const external = input.path.startsWith("sources/");
+    const nonce = randomBytes(8).toString("hex");
+    const guard = external
+      ? translate(locale, "runs:model.quarantine.instructions", { nonce })
+      : "";
     const raw = await askWithoutTools(deps, {
       workspaceId: seat.workspaceId,
       agentMemberId: seat.memberId,
-      instructions: translate(locale, "library:model.instructions"),
-      message: translate(locale, "library:model.message", {
-        name: input.name,
-        text: input.text.slice(0, 20_000),
-      }),
-      schema: documentReadingSchema,
+      instructions: [guard, translate(locale, "library:model.instructions")]
+        .filter(Boolean)
+        .join("\n"),
+      message: maskFinancial(
+        deps.vault.mask(
+          translate(locale, "library:model.message", {
+            name: external ? "" : input.name,
+            text: external
+              ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
+              : input.text,
+            context: external ? "" : await readingContext(input),
+          }),
+        ),
+      ),
+      schema: modelReadingSchema,
+      temperature: 0,
       locale,
       signal: AbortSignal.timeout(120_000),
     });
-    const parsed = documentReadingSchema.parse(raw);
+    const parsed = modelReadingSchema.parse(raw);
+    // What the document writes beside a name is put back, whatever the model kept.
+    const parties = repairParties(parsed.parties, input.text);
+    const count = omittedPeople(parties, input.text);
+    if (count)
+      deps.logger?.warn({ count }, "possible missing document parties");
     return {
       reading: {
         ...parsed,
+        parties,
+        relations: parsed.relations.flatMap(({ partyId, ...relation }) => {
+          const party = parties[partyId - 1];
+          return party ? [{ ...relation, partyId, party: party.name }] : [];
+        }),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },
@@ -90,7 +131,13 @@ export function startDocumentReading(
   },
 ): void {
   ensureDocumentTables(deps.db);
-  configureReading(deps.db, createReadingAgent(deps), deps.logger, deps.vault);
+  configureReading(
+    deps.db,
+    createReadingAgent(deps),
+    deps.logger,
+    deps.vault,
+    (target, path) => prepareDraft(deps, target, path),
+  );
   void resumePendingReadings({ db: deps.db, dataDir: deps.dataDir }).catch(
     (error: unknown) => {
       deps.logger?.error({ err: error }, "document reading resume failed");

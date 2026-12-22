@@ -173,15 +173,17 @@ const taskRoutes = (deps: ApiDeps) =>
     .route("/", goalRoutes(deps));
 
 /** Where each agent stands, its teams, everyone's roles and what agents did (D-131, D-244, D-295). */
-const peopleRoutes = ({ db, runs, vault, dataDir }: ApiDeps) =>
-  new Hono<SessionEnv>()
+const peopleRoutes = (deps: ApiDeps & { logger?: Logger | undefined }) => {
+  const { db, runs, vault, dataDir } = deps;
+  return new Hono<SessionEnv>()
     .route("/", hierarchyRoutes(db))
     .route("/", orgRoutes(db))
     .route("/", roleRoutes(db, runs))
     .route("/", activityRoutes(db, vault))
     .route("/", peopleMemberRoutes(db))
     .route("/", peopleCardRoutes(db, vault, dataDir))
-    .route("/", followUpRoutes(db, runs, vault));
+    .route("/", followUpRoutes(deps));
+};
 
 /** The workspace health and figures (D-357, D-050). */
 const monitoringRoutes = ({ db, hostLinkFile }: ApiDeps) =>

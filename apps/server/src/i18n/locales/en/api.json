@@ -126,10 +126,24 @@
     }
   },
   "people": {
+    "household": "Household · {{address}}",
     "defaultCircle": "Others",
     "factQuestion": "Should this fact about {{name}} be kept? {{key}}: {{value}} (source: {{source}}, confidence {{confidence}}%)",
     "matchQuestion": "“{{name}}”, is that {{card}}? ({{reasons}})",
     "reasons": {
+      "birthDate": "same birth date",
+      "birthPlace": "same birthplace",
+      "city": "same city",
+      "sex": "same stated sex",
+      "school": "same school",
+      "employer": "same employer",
+      "conflict": "identity details conflict",
+      "aligned": "Matches · {{fields}}",
+      "divergent": "Differences · {{fields}}",
+      "partialName": "partial name match",
+      "ambiguous": "multiple matching cards",
+      "differentSiren": "different SIRENs",
+      "missingProof": "no decisive unique identifier",
       "sameName": "same name",
       "wordOrder": "same name, different word order",
       "initial": "initial",
@@ -137,7 +151,13 @@
       "sameEmail": "same email",
       "samePhone": "same phone",
       "sameSiren": "same SIREN",
-      "sameAddress": "same address"
+      "sameAddress": "same address",
+      "differentWords": "different words (another given or family name)",
+      "differentSex": "different sex"
+    },
+    "about": {
+      "key": "What it is",
+      "fromKnowledge": "The agent's own knowledge"
     }
   }
 }

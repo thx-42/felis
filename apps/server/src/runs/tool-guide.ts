@@ -53,18 +53,7 @@ export function openingLine(file: AgentFile, locale: Locale): string {
 
 /** What a past card said, as the model should remember it. */
 export function cardAsText(card: Card, locale: Locale): string {
-  if (card.kind === "choices") {
-    const asked =
-      card.options.length === 0
-        ? card.question
-        : translate(locale, "runs:guide.card.choices", {
-            question: card.question,
-            options: card.options.join(", "),
-          });
-    return card.dismissed
-      ? translate(locale, "runs:guide.card.dismissed", { asked })
-      : asked;
-  }
+  if (card.kind === "choices") return choicesAsText(card, locale);
   if (card.kind === "ui") return uiAsText(card, locale);
   if (card.kind === "goal") {
     return translate(locale, "goals:model.card", {
@@ -108,6 +97,8 @@ export function cardAsText(card: Card, locale: Locale): string {
       ),
     });
   }
+  if (card.kind === "findings")
+    return translate(locale, "runs:tools.findingsPosted");
   if (card.kind === "idle_review") return idleReviewAsText(card, locale);
   return translate(locale, "runs:guide.card.profile", {
     name: card.name,
@@ -257,4 +248,20 @@ function uiAsText(card: UiCard, locale: Locale): string {
         action: card.answer.action,
       })
     : shown;
+}
+
+function choicesAsText(
+  card: Extract<Card, { kind: "choices" }>,
+  locale: Locale,
+) {
+  const asked =
+    card.options.length === 0
+      ? card.question
+      : translate(locale, "runs:guide.card.choices", {
+          question: card.question,
+          options: card.options.join(", "),
+        });
+  return card.dismissed
+    ? translate(locale, "runs:guide.card.dismissed", { asked })
+    : asked;
 }

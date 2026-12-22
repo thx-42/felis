@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["**/*.ts"],
+  "include": ["**/*.ts", "../server/src/talisman.d.ts"],
   "exclude": ["node_modules", "dist", "release", "src/renderer"]
 }

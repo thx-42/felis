@@ -197,32 +197,85 @@ test("reports an impossible path as DATABASE_OPEN_FAILED", () => {
   }
 });
 
+/** A copy of the migrations, as an older version of felis had them. */
+async function migrateWith(
+  directory: string,
+  filePath: string,
+  kept: (tag: string, index: number) => boolean,
+  fill?: (old: BetterSqlite3.Database) => void,
+): Promise<void> {
+  const migrationsFolder = join(directory, "drizzle");
+  await cp(new URL("../../drizzle/", import.meta.url), migrationsFolder, {
+    recursive: true,
+  });
+  const journalFile = join(migrationsFolder, "meta/_journal.json");
+  const journal = z
+    .looseObject({ entries: z.array(z.looseObject({ tag: z.string() })) })
+    .parse(JSON.parse(await readFile(journalFile, "utf8")));
+  journal.entries = journal.entries.filter(({ tag }, at) => kept(tag, at));
+  await writeFile(journalFile, JSON.stringify(journal));
+  const old = new BetterSqlite3(filePath);
+  migrate(drizzle(old), { migrationsFolder });
+  fill?.(old);
+  old.close();
+}
+
 test("a database that tried the computers' seats first still opens", async () => {
   const directory = await mkdtemp(join(tmpdir(), "felis-order-"));
   const filePath = join(directory, "felis.db");
-  const migrationsFolder = join(directory, "drizzle");
   try {
     // That version had the two migrations of the seats, not the artifacts' one.
-    await cp(new URL("../../drizzle/", import.meta.url), migrationsFolder, {
-      recursive: true,
-    });
-    const journalFile = join(migrationsFolder, "meta/_journal.json");
-    const journal = z
-      .looseObject({ entries: z.array(z.looseObject({ tag: z.string() })) })
-      .parse(JSON.parse(await readFile(journalFile, "utf8")));
-    journal.entries = journal.entries
-      .slice(0, 86)
-      .filter(({ tag }) => tag !== "0083_artifact_threads");
-    await writeFile(journalFile, JSON.stringify(journal));
-    const old = new BetterSqlite3(filePath);
-    migrate(drizzle(old), { migrationsFolder });
-    old.close();
+    await migrateWith(
+      directory,
+      filePath,
+      (tag, at) => at < 86 && tag !== "0083_artifact_threads",
+    );
 
     const { db, close } = openDatabase(filePath);
     expect(db.select().from(schema.agentSeat).all()).toEqual([]);
     expect(
       db.select({ made: schema.thread.forArtifact }).from(schema.thread).all(),
     ).toEqual([]);
+    close();
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
+test("a database already on 0107 gets the document library's tables and stages", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "felis-order-"));
+  const filePath = join(directory, "felis.db");
+  try {
+    await migrateWith(
+      directory,
+      filePath,
+      (tag) => tag <= "0107_document_ingestion",
+      (old) => {
+        const add = old.prepare(
+          "INSERT INTO document_text (library_key, path, status, added_at) VALUES ('w', ?, ?, 1)",
+        );
+        for (const status of ["read", "failed", "waiting", "unclassified"])
+          add.run(`documents/${status}.txt`, status);
+      },
+    );
+
+    const { db, close } = openDatabase(filePath);
+    const stages = db
+      .select({
+        path: schema.documentText.path,
+        stage: schema.documentText.stage,
+      })
+      .from(schema.documentText)
+      .orderBy(schema.documentText.path)
+      .all();
+    expect(stages.map((row) => row.stage)).toEqual([
+      "failed",
+      "done",
+      "textOnly",
+      "textOnly",
+    ]);
+    expect(db.select().from(schema.followUp).all()).toEqual([]);
+    expect(db.all(sql`SELECT * FROM party_observation`)).toEqual([]);
     close();
   } finally {
     await rm(directory, { recursive: true, force: true });

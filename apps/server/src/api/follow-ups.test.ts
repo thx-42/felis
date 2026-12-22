@@ -3,7 +3,13 @@
 import { followUpSchema, z } from "@felis/shared";
 import { and, eq, sql } from "drizzle-orm";
 import { afterEach, expect, test } from "vitest";
-import { activityEntry, message, plannedEvent } from "../db/schema.ts";
+import {
+  activityEntry,
+  boardCard,
+  message,
+  plannedEvent,
+  schedule,
+} from "../db/schema.ts";
 import { idle } from "../documents/reading-queue.ts";
 import { send } from "./people-testing.ts";
 import {
@@ -62,6 +68,10 @@ function eventsOf(server: ReaderScene["server"], ws: string) {
     .all();
 }
 
+/** A follow-up with a question to the person. */
+const asking = (overrides: Partial<Reply> = {}) =>
+  followUp({ question: "Tu veux que je réponde par mail ?", ...overrides });
+
 function calendarLogs(server: ReaderScene["server"], ws: string) {
   return server.db
     .select()
@@ -77,7 +87,8 @@ function calendarLogs(server: ReaderScene["server"], ws: string) {
 
 test("a follow-up is only proposed, whatever its confidence: nothing enters the agenda", async () => {
   scene = await readScene(followUp());
-  const { server, ws, humanId } = scene;
+  const { server, ws } = scene;
+  const wakes = server.db.select().from(schedule).all();
   const listed = await listFollowUps(server, ws);
   expect(listed).toHaveLength(1);
   expect(listed[0]).toMatchObject({
@@ -109,10 +120,21 @@ test("a follow-up is only proposed, whatever its confidence: nothing enters the 
   await idle();
   expect(await listFollowUps(server, ws)).toHaveLength(2);
   expect(eventsOf(server, ws)).toHaveLength(0);
+  // An agenda entry wakes an agent on the file's words: none without a click.
+  expect(server.db.select().from(schedule).all()).toEqual(wakes);
+});
+
+test("a follow-up the agent must ask about stays in Today with its question", async () => {
+  scene = await readScene(asking({ title: "Payer la MSA" }));
+  const listed = await listFollowUps(scene.server, scene.ws);
+  expect(listed).toMatchObject([
+    { title: "Payer la MSA", question: "Tu veux que je réponde par mail ?" },
+  ]);
+  expect(scene.server.db.select().from(boardCard).all()).toHaveLength(0);
 });
 
 test("deciding creates the day-before reminder and a mail request to the agent; another person gets 404", async () => {
-  scene = await readScene(followUp());
+  scene = await readScene(asking());
   const { server, ws, humanId, leaBrowser } = scene;
   const id = (await listFollowUps(server, ws))[0]?.id;
   if (!id) throw new Error("missing follow-up");
@@ -176,7 +198,7 @@ test("deciding creates the day-before reminder and a mail request to the agent; 
 });
 
 test("a reminder already past is refused and the card stays to answer", async () => {
-  scene = await readScene(followUp({ due: "2020-01-15" }));
+  scene = await readScene(asking({ due: "2020-01-15" }));
   const { server, ws } = scene;
   const listed = await listFollowUps(server, ws);
   expect(listed[0]?.done.calendar).toBeNull();

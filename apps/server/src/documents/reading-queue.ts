@@ -1,17 +1,17 @@
-import { eq } from "drizzle-orm";
-import { z } from "zod";
 import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
-import { documentText } from "../db/schema.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
 import { takeForReading } from "./ingestion.ts";
+import { finishBatch } from "./reading-findings.ts";
 import {
   processReadingJob,
-  type ReadingJob,
   type ReadingLogger,
   type ReadingRuntime,
 } from "./reading-job.ts";
-import type { ReadingAgent } from "./reading-schema.ts";
+import { type ReadingJob, readingLine } from "./reading-line.ts";
+import type { ReadingAgent } from "./reading-types.ts";
+
+export * from "./reading-types.ts";
 
 const silentLogger: ReadingLogger = {
   warn: () => undefined,
@@ -28,6 +28,7 @@ export function configureReading(
   reader: ReadingAgent | undefined,
   logger?: ReadingLogger,
   masker?: Masker,
+  draft?: ReadingRuntime["draft"],
 ): void {
   configured =
     reader === undefined
@@ -37,15 +38,18 @@ export function configureReading(
           reader,
           logger: logger ?? silentLogger,
           masker: masker ?? identityMasker,
+          draft,
         };
 }
 
 const MAX_CONCURRENCY = 4;
-const queue: ReadingJob[] = [];
+const queue = readingLine;
 /** Files still waiting in the queue: one being read may be asked for again. */
 const queued = new Set<string>();
 /** Files currently being processed: never read the same file twice in parallel. */
-const active = new Set<string>();
+const active = new Map<string, ReadingJob>();
+/** Files read whose findings wait for the rest of what came with them. */
+const batch: ReadingJob[] = [];
 const jobKey = (job: ReadingJob) => `${libraryKey(job.target)}:${job.path}`;
 const waiters: Array<() => void> = [];
 let activeWorkers = 0;
@@ -62,14 +66,14 @@ export function idle(): Promise<void> {
   });
 }
 
-function runtimeFor(job: ReadingJob): ReadingRuntime | undefined {
-  return configured !== undefined && configured.db === job.deps.db
+export function readingRuntime(db: Database): ReadingRuntime | undefined {
+  return configured !== undefined && configured.db === db
     ? configured
     : undefined;
 }
 
 function loggerOf(job: ReadingJob): ReadingLogger {
-  return runtimeFor(job)?.logger ?? silentLogger;
+  return readingRuntime(job.deps.db)?.logger ?? silentLogger;
 }
 
 /** Classifies the files held in one library, oldest first. */
@@ -93,7 +97,7 @@ function nextJob(): ReadingJob | undefined {
   const [job] = queue.splice(index, 1);
   if (job) {
     queued.delete(jobKey(job));
-    active.add(jobKey(job));
+    active.set(jobKey(job), job);
   }
   return job;
 }
@@ -104,7 +108,7 @@ async function drain(): Promise<void> {
     if (!job) return;
     try {
       await processReadingJob(job, {
-        runtime: runtimeFor(job),
+        runtime: readingRuntime(job.deps.db),
         logger: loggerOf(job),
         releaseWaiting: (deps, target) =>
           releaseDocuments(deps, target, ["waiting"]),
@@ -116,6 +120,14 @@ async function drain(): Promise<void> {
       );
     } finally {
       active.delete(jobKey(job));
+    }
+    try {
+      await finishBatch(batch, job, [...queue, ...active.values()]);
+    } catch (error) {
+      loggerOf(job).error(
+        { err: error, path: job.path },
+        "document findings or dossier alerts could not be posted",
+      );
     }
   }
 }
@@ -138,41 +150,24 @@ function ensureDrain(): void {
   }
 }
 
-/** Adds one file to the process-wide queue: up to MAX_CONCURRENCY files are read in parallel. */
+/**
+ * Adds one file to the process-wide queue: up to MAX_CONCURRENCY files are read
+ * in parallel. A file someone just added goes before those read again.
+ */
 export function enqueueReading(
   deps: { db: Database; dataDir: string },
   target: LibraryTarget,
   path: string,
+  addedBy?: string | null,
 ): void {
-  const job: ReadingJob = { deps, target, path };
+  const job: ReadingJob = { deps, target, path, addedBy };
   if (queued.has(jobKey(job))) return;
   queued.add(jobKey(job));
-  queue.push(job);
+  const next =
+    addedBy === undefined
+      ? -1
+      : queue.findIndex((item) => item.addedBy === undefined);
+  if (next < 0) queue.push(job);
+  else queue.splice(next, 0, job);
   ensureDrain();
-}
-
-const uuidSchema = z.uuid();
-
-function targetOfKey(key: string): LibraryTarget | null {
-  if (key.startsWith("agent:")) {
-    const id = key.slice("agent:".length);
-    return uuidSchema.safeParse(id).success ? { kind: "agent", id } : null;
-  }
-  return uuidSchema.safeParse(key).success ? key : null;
-}
-
-/** At server startup: files left pending by a previous run are read again. */
-export async function resumePendingReadings(deps: {
-  db: Database;
-  dataDir: string;
-}): Promise<void> {
-  const rows = deps.db
-    .select({ libraryKey: documentText.libraryKey, path: documentText.path })
-    .from(documentText)
-    .where(eq(documentText.status, "pending"))
-    .all();
-  for (const row of rows) {
-    const target = targetOfKey(row.libraryKey);
-    if (target !== null) enqueueReading(deps, target, row.path);
-  }
 }
