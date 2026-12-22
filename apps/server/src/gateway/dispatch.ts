@@ -209,6 +209,20 @@ export async function handleInbound(
       verdict,
       locale,
     );
+    if (!msg.files?.length) return;
+    // The word was the decision; its files are a message of their own. Without
+    // a user it answers no waiting run: it would refuse the next ask there.
+    const files = { ...msg, bodyText: "" };
+    const sender = { ...linked, userId: null };
+    await postAndRespond(
+      deps,
+      adapter,
+      connection,
+      chat,
+      sender,
+      files,
+      locale,
+    );
     return;
   }
   const command = parseCommand(msg.bodyText);

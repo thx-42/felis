@@ -5345,7 +5345,8 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   disque) : un fichier corrigé est relu. Le scanner garde aussi l'empreinte de chaque fichier
   déjà vu, pour ne pas relire tout le dossier chaque minute. Rien en base : un redémarrage retente.
 - **Un fichier de messagerie qui n'arrive pas est dit** à l'expéditeur (trop gros, plus de dix,
-  téléchargement raté), au lieu d'un silence.
+  téléchargement raté), au lieu d'un silence. Un « oui » ou « non » envoyé avec un fichier décide,
+  puis le fichier entre dans la conversation comme un message à part.
 - **WhatsApp** : les messages enveloppés (document avec légende, message éphémère, vue unique)
   sont ouverts avec `normalizeMessageContent` de Baileys ; une mention dans une légende compte.
 - **État** : une connexion jamais démarrée est un avertissement, une bêta en attente de Meta est
