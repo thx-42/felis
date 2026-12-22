@@ -3,6 +3,7 @@ import { actsForOwner } from "../agents/personal-guard.ts";
 import { isOwnPrivateThread } from "../agents/seat.ts";
 import { gatewayOfThread } from "../gateway/thread-context.ts";
 import { goalOfThread } from "../goals/goal-rows.ts";
+import { diagnosingUser } from "../health/diagnose-tool.ts";
 import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { isReviewThread } from "../proactive/session-resume.ts";
 import { managingTools } from "../roles/agent-powers.ts";
@@ -30,6 +31,7 @@ export function toolsOfRun(
     goal: goalOfThread(db, job.threadId) !== undefined,
     gateway: gatewayOfThread(db, job.threadId) !== undefined,
     inReview: isReviewThread(db, job.threadId),
+    diagnose: diagnosingUser(db, job) !== null,
     // A stranger's run of a personal agent has none of its powers (D-112).
     manages: actsForOwner(db, job)
       ? managingTools(db, job.workspaceId, job.agentMemberId)

@@ -67,6 +67,8 @@ export type ExecuteDeps = {
   mcp?: McpAccess | undefined;
   modelFactory: ModelFactory;
   dataDir?: string | undefined;
+  /** The Mac app's link of the Mac felis runs on, for `diagnose` (D-289). */
+  hostLinkFile?: string | undefined;
   codex?: CodexPool | undefined;
   wakeups: Wakeups;
   notify(workspaceId: string): void;

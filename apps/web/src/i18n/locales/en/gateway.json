@@ -328,5 +328,13 @@
     "discordOffline": "Discord connection failed. Check the bot token and enable Message Content Intent in the Discord portal, then retry.",
     "imessageDiskAccess": "felis can't read Messages on this Mac",
     "imessageDiskAccessHint": "On the linked Mac, open System Settings › Privacy & Security › Full Disk Access, turn on felis, then restart the app. Messages received meanwhile will come through afterwards."
+  },
+  "card": {
+    "title": "Talk to me from {{network}} · {{agent}} answers",
+    "connect": "Connect",
+    "connecting": "Connecting…",
+    "linked": "Linked: “{{name}}” now answers you.",
+    "failed": "The connection could not start: check the token in the Gateway settings or on the Status page.",
+    "gone": "This connection was deleted."
   }
 }

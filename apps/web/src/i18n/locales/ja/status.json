@@ -1,0 +1,220 @@
+{
+  "alert": {
+    "summary": {
+      "errors_one": "{{count}} 件が動いていません",
+      "errors_many": "{{count}} 件が動いていません",
+      "errors_other": "{{count}} 件が動いていません",
+      "warnings_one": "{{count}} 件に注意",
+      "warnings_many": "{{count}} 件に注意",
+      "warnings_other": "{{count}} 件に注意"
+    },
+    "popoverLabel": "問題",
+    "close": "閉じる",
+    "viewAll": "全体の状態を見る",
+    "see": "表示",
+    "ask": "{{name}}に聞く"
+  },
+  "page": {
+    "title": "felis の状態",
+    "back": "戻る",
+    "refresh": "すべて再確認",
+    "verifiedAt": "{{time}} に確認",
+    "allGood": "すべて正常です",
+    "askWhy": "{{name}}に理由を聞く",
+    "footnote": "このページはモデルが止まっていても動きます。直せるものだけ表示されます：インスタンスは管理者、それ以外はワークスペースの管理者向けです。エラーメッセージに鍵やパスワードは出ません。",
+    "noAccess": "felis の状態を見る権限がありません：管理者だけが見られます。",
+    "loadFailed": "状態を読み込めませんでした。少ししてからもう一度試してください。",
+    "loading": "読み込み中…"
+  },
+  "groups": {
+    "instance": "インスタンス",
+    "providers": "プロバイダー",
+    "gateway": "Gateway",
+    "sensors": "センサー",
+    "tools": "ツール"
+  },
+  "status": {
+    "ok": "動作中",
+    "warn": "注意",
+    "err": "停止中",
+    "off": "スリープ中"
+  },
+  "counts": {
+    "down_one": "{{count}} 件停止中",
+    "down_many": "{{count}} 件停止中",
+    "down_other": "{{count}} 件停止中",
+    "watch_one": "{{count}} 件に注意",
+    "watch_many": "{{count}} 件に注意",
+    "watch_other": "{{count}} 件に注意",
+    "ok_one": "{{count}} 件動作中",
+    "ok_many": "{{count}} 件動作中",
+    "ok_other": "{{count}} 件動作中"
+  },
+  "time": {
+    "now": "たった今",
+    "minutes": "{{count}} 分",
+    "hours": "{{count}} 時間",
+    "days": "{{count}} 日",
+    "ago": "{{time}}前",
+    "since": "{{time}}前から",
+    "onDate": "{{date}}",
+    "sinceDate": "{{date}}から"
+  },
+  "detail": {
+    "problem": "問題",
+    "watch": "注意点",
+    "recent": "最近のエラー",
+    "ask": "{{name}}に聞く",
+    "openSettings": "設定を開く"
+  },
+  "facts": {
+    "network": "メッセージアプリ",
+    "account": "アカウント",
+    "agent": "返信するエージェント",
+    "linked": "連携した人"
+  },
+  "networks": {
+    "telegram": "Telegram",
+    "discord": "Discord",
+    "whatsapp": "WhatsApp",
+    "imessage": "iMessage",
+    "matrix": "Matrix",
+    "slack": "Slack"
+  },
+  "people": {
+    "count_one": "{{count}} 人",
+    "count_many": "{{count}} 人",
+    "count_other": "{{count}} 人"
+  },
+  "ask": {
+    "all": "felis のどこがおかしい？",
+    "row": "{{name}}が動かないのはなぜ？",
+    "failed": "質問を送れませんでした。"
+  },
+  "codes": {
+    "none": {
+      "short": "何かがおかしいです。",
+      "text": "この問題の詳細はありません。"
+    },
+    "unknown": {
+      "short": "問題が発生しました（{{code}}）。",
+      "text": "felis はこのエラーコードを認識できません：{{code}}。エージェントに意味を聞いてください。"
+    },
+    "GATEWAY_ERROR": {
+      "short": "接続を開始できませんでした。",
+      "text": "メッセージアプリが接続を拒否したか、開始時に応答しませんでした。トークンと接続設定を確認してから再接続してください。"
+    },
+    "GATEWAY_SEND_FAILED": {
+      "short": "一部の返信を送れませんでした。",
+      "text": "接続は動いていますが、felis は一部の返信を送れませんでした。Gateway 設定の接続を確認してください。切断やブロックの可能性があります。"
+    },
+    "PROVIDER_RUN_FAILED": {
+      "short": "前回の試行が失敗しました。",
+      "text": "エージェントが前回、このプロバイダーで返信できませんでした。プロバイダー設定の鍵またはアカウントを確認してください。"
+    },
+    "MACHINE_OFFLINE": {
+      "short": "コンピューターが応答しません。",
+      "text": "felis がこのコンピューターに接続できなくなりました。電源が入っていて felis アプリが開いているか確認してください。"
+    },
+    "DOCKER_OFFLINE": {
+      "short": "Docker が応答しません。",
+      "text": "この Mac の隔離されたプロジェクトは Docker Desktop で動きますが、応答がありません。Docker Desktop を開いてください。フォルダーはそのまま使えます。"
+    },
+    "DATABASE_UNREACHABLE": {
+      "short": "データベースが応答しません。",
+      "text": "felis がデータベースを読めなくなりました。ディスク容量とデータフォルダーの権限を確認してから felis を再起動してください。"
+    },
+    "SENSOR_TIMEOUT": {
+      "short": "センサーの応答が遅すぎます。",
+      "text": "センサーの読み取りに 30 秒以上かかりました。サーバーかネットワークを確認してください。次の周期で再試行します。"
+    },
+    "INTERNAL": {
+      "short": "サーバーで予期しないエラーが起きました。",
+      "text": "このセンサーの読み取り中に予期しないエラーが起きました。ログを確認してください。"
+    },
+    "IMAP_UNREACHABLE": {
+      "short": "メールボックスが応答しません。",
+      "text": "felis がメールボックスに接続できません。センサー設定のサーバー、ポート、アプリパスワードを確認してください。"
+    },
+    "IMAP_NO_MAILBOX": {
+      "short": "メールボックスのフォルダーがありません。",
+      "text": "選んだフォルダーがこのメールボックスに見つかりません。センサー設定で名前を確認してください。"
+    },
+    "GMAIL_UNREACHABLE": {
+      "short": "Gmail が応答しません。",
+      "text": "felis が Gmail を読めなくなりました。センサー設定から Google アカウントを再接続するか、少ししてから再試行してください。"
+    },
+    "GOOGLE_REFUSED": {
+      "short": "Google がアクセスを拒否しました。",
+      "text": "Google がアカウントへのアクセスを許可しませんでした。センサー設定の OAuth クライアント ID とシークレットを確認してから再接続してください。"
+    },
+    "OAUTH_EXPIRED": {
+      "short": "Google の接続が期限切れです。",
+      "text": "Google への接続が期限切れか、あなたの操作ではありませんでした。センサー設定からやり直してください。"
+    },
+    "CALDAV_UNREACHABLE": {
+      "short": "カレンダーが応答しません。",
+      "text": "felis がカレンダーに接続できません。センサー設定のアドレス、ユーザー名、アプリパスワードを確認してください。"
+    },
+    "CALDAV_NO_CALENDAR": {
+      "short": "カレンダーが見つかりません。",
+      "text": "選んだ名前に合うカレンダーがありません。センサー設定で名前または CalDAV アカウントを確認してください。"
+    },
+    "MCP_UNAUTHORIZED": {
+      "short": "ツールサーバーがアクセスを拒否しました。",
+      "text": "MCP サーバーが認証を拒否しました。ツール設定のトークンまたは認証ヘッダーを確認してから、サーバーを保存し直してください。"
+    },
+    "MCP_UNREACHABLE": {
+      "short": "ツールサーバーが応答しません。",
+      "text": "felis が MCP サーバーに接続できません。アドレスまたはコマンドを確認し、起動しているか確かめてください。"
+    },
+    "MCP_OAUTH_FAILED": {
+      "short": "ツールサーバーへの接続に失敗しました。",
+      "text": "MCP サーバーの OAuth 認証に失敗したか期限切れです。ツール設定から再接続してください。"
+    },
+    "MCP_NO_OAUTH": {
+      "short": "このツールサーバーは OAuth を使いません。",
+      "text": "MCP サーバーは OAuth を使わないので接続するものはありません。ツール設定で構成を確認してください。"
+    },
+    "NO_COMPUTER": {
+      "short": "このツール用のコンピューターがありません。",
+      "text": "このローカル MCP サーバーにはエージェント用コンピューターが必要です。コンピューターを持つエージェントに割り当てるか、コンピューターを起動してください。"
+    },
+    "SECRET_NOT_FOUND": {
+      "short": "接続のシークレットが見つかりません。",
+      "text": "保管庫にこの接続のトークンやシークレットが見つかりません。接続設定で置き換えてください。"
+    },
+    "BETA_PENDING": {
+      "short": "この方法は Meta 待ちです。",
+      "text": "Meta の WhatsApp エージェントはまだ利用できません。それまでは別の WhatsApp 方法を使ってください。"
+    },
+    "BETA_ADAPTER_PENDING": {
+      "short": "このアダプターは Meta 待ちです。",
+      "text": "Meta の WhatsApp エージェントはまだ利用できません。それまでは別の WhatsApp 方法を使ってください。"
+    },
+    "UNSUPPORTED_NETWORK": {
+      "short": "このメッセージアプリは未対応です。",
+      "text": "felis はこのメッセージアプリと通信できません。接続を削除するか、対応しているネットワークで作り直してください。"
+    },
+    "GATEWAY_NOT_STARTED": {
+      "short": "接続が開始されていません。",
+      "text": "Gateway 接続が開始されませんでした。Gateway 設定から再接続してください。"
+    },
+    "INVALID_GATEWAY_CONFIG": {
+      "short": "接続設定が足りません。",
+      "text": "この接続に設定かトークンが足りません。Gateway 設定で確認してから再接続してください。"
+    },
+    "GATEWAY_CHANNEL_UNAVAILABLE": {
+      "short": "チャンネルまたは連絡先が見つかりません。",
+      "text": "felis はこのメッセージアプリでチャンネルや連絡先を見つけられません。ボットの権限を確認するか、接続し直してください。"
+    },
+    "MATRIX_CONNECTION_FAILED": {
+      "short": "Matrix への接続に失敗しました。",
+      "text": "felis が Matrix サーバーに接続できません。Gateway 設定のアドレス、アカウント、トークンを確認してください。"
+    },
+    "INVALID_REQUEST": {
+      "short": "リクエストが無効です。",
+      "text": "メッセージアプリが接続リクエストを拒否しました。Gateway 設定で接続設定を確認してください。"
+    }
+  }
+}

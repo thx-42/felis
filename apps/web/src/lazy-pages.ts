@@ -62,6 +62,9 @@ export const SettingsScreen = lazy(() =>
     default: m.SettingsScreen,
   })),
 );
+export const StatusPage = lazy(() =>
+  import("./status/status-page.tsx").then((m) => ({ default: m.StatusPage })),
+);
 export const WorkflowsPage = lazy(() =>
   import("./workflows/workflows-page.tsx").then((m) => ({
     default: m.WorkflowsPage,
