@@ -1,6 +1,6 @@
 import { query, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { apiKeyPresetSchema, type Locale, type RunUsage } from "@felis/shared";
-import { APICallError, generateText, Output } from "ai";
+import type { Locale, RunUsage } from "@felis/shared";
+import { APICallError, generateText, NoObjectGeneratedError, Output } from "ai";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { homeOf, readSeatFile } from "../agents/seat.ts";
@@ -8,7 +8,6 @@ import { provider, workspace } from "../db/schema.ts";
 import { AppError } from "../errors.ts";
 import { translate } from "../i18n/i18n.ts";
 import { accountFor } from "../providers/account.ts";
-import { apiKeyRefOf, conversationHeaders } from "../providers/presets.ts";
 import { recordProviderUsage } from "../providers/token-cap.ts";
 import { claudeOptions } from "./claude-options.ts";
 import { followClaude } from "./claude-stream.ts";
@@ -16,6 +15,7 @@ import { claudeServer } from "./claude-tools.ts";
 import { threadOpened, turnFailure } from "./codex-run.ts";
 import { runCodexTurn } from "./codex-turn.ts";
 import type { ExecuteDeps } from "./execute.ts";
+import { withApiKey } from "./toolless-api-key.ts";
 
 export type ToollessDeps = Pick<
   ExecuteDeps,
@@ -36,12 +36,14 @@ export type ToollessAsk = {
   signal: AbortSignal;
   /** 0 makes an API-key reading repeatable (Claude and Codex ignore it); a 400 about it is retried without. */
   temperature?: number | undefined;
+  /** With an API key, returns an answer that misses the schema instead of failing: the caller repairs it. */
+  lenient?: boolean | undefined;
 };
 
 /** The tool Claude Code answers through when a turn has an output format. */
 const structuredOutputTool = "StructuredOutput";
 
-type Asker = ToollessAsk & {
+export type Asker = ToollessAsk & {
   deps: ToollessDeps;
   source: typeof provider.$inferSelect;
   /** The workspace's own row of it: its cap counts the usage. */
@@ -82,61 +84,6 @@ async function askerOf(deps: ToollessDeps, ask: ToollessAsk): Promise<Asker> {
     model: header.model,
     timeZone: place.timezone,
   };
-}
-
-/**
- * An OpenAI-compatible endpoint is only asked for "some JSON": the schema is
- * not sent with the request, so the model reads it in its instructions.
- */
-function answerFormat({ schema, locale }: Asker): string {
-  return translate(locale, "runs:model.jsonAnswer", {
-    schema: JSON.stringify(z.toJSONSchema(schema)),
-  });
-}
-
-function refusesTemperature(error: unknown): boolean {
-  return (
-    APICallError.isInstance(error) &&
-    error.statusCode === 400 &&
-    /temperature/iu.test(`${error.message} ${error.responseBody ?? ""}`)
-  );
-}
-
-async function withApiKey(asker: Asker): Promise<unknown> {
-  if (asker.temperature === undefined) return askApiKey(asker, undefined);
-  try {
-    return await askApiKey(asker, asker.temperature);
-  } catch (error) {
-    // Some models only run at their own temperature: ask once more without one.
-    if (!refusesTemperature(error)) throw error;
-    return askApiKey(asker, undefined);
-  }
-}
-
-async function askApiKey(
-  asker: Asker,
-  temperature: number | undefined,
-): Promise<unknown> {
-  const { deps, source } = asker;
-  const preset = apiKeyPresetSchema.parse(source.preset);
-  const result = await generateText({
-    model: deps.modelFactory({
-      providerName: source.name,
-      baseUrl: source.baseUrl,
-      apiKey: deps.vault.resolve(source.workspaceId, apiKeyRefOf(source)),
-      modelId: asker.model,
-      preset,
-      // No thread here: the agent is the stable session OpenCode Go asks for.
-      headers: conversationHeaders(preset, asker.agentMemberId),
-    }),
-    instructions: `${asker.instructions}\n\n${answerFormat(asker)}`,
-    messages: [{ role: "user", content: asker.message }],
-    output: Output.object({ schema: asker.schema }),
-    abortSignal: asker.signal,
-    ...(temperature === undefined ? {} : { temperature }),
-  });
-  recordProviderUsage(deps.db, asker.named.id, result.totalUsage);
-  return result.output;
 }
 
 async function withClaude(asker: Asker): Promise<unknown> {

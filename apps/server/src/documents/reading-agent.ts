@@ -15,6 +15,7 @@ import { omittedPeople, repairParties } from "./party-repair.ts";
 import { readingContext } from "./reading-context.ts";
 import { configureReading, type ReadingAgent } from "./reading-queue.ts";
 import { resumePendingReadings } from "./reading-resume.ts";
+import { salvageReading } from "./reading-salvage.ts";
 import { modelReadingSchema } from "./reading-types.ts";
 
 type Seat = { memberId: string; workspaceId: string };
@@ -98,10 +99,11 @@ export function createReadingAgent(
       ),
       schema: modelReadingSchema,
       temperature: 0,
+      lenient: true,
       locale,
       signal: AbortSignal.timeout(120_000),
     });
-    const parsed = modelReadingSchema.parse(raw);
+    const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
     const parties = repairParties(parsed.parties, input.text);
     const count = omittedPeople(parties, input.text);
