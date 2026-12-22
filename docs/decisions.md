@@ -5402,3 +5402,10 @@ La consigne de lecture donne la date du jour et fixe cinq règles : la date est 
 les parties sont l'émetteur, le destinataire et les personnes concernées, pas les commerçants d'un
 relevé ni les noms d'une liste ; un relevé, un bulletin ou une liste ne crée pas d'évènement ; une
 échéance passée depuis plus d'un an ne propose pas de suivi.
+
+## D-367 — Ce qu'un seul fichier peut coûter est borné (2026-12-22)
+
+Un texte très long est lu en 8 tranches au plus (environ 60 pages ; tout reste cherchable), une
+image de plus de 50 millions de pixels dans un PDF n'est pas décodée, et une image que l'OCR ne
+finit pas en 90 secondes est abandonnée avec son moteur. Un texte qui n'est pas en UTF-8 est lu en
+Windows-1252. La date d'un long document est la première trouvée dans l'une de ses tranches.
