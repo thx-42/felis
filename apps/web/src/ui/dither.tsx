@@ -15,8 +15,9 @@ const bayer = [
   [15, 7, 13, 5],
 ];
 
+/** Letters and digits only: a parenthesis, as in `var(--ok)`, would end the `url(#…)`. */
 const idOf = (color: string, density: number) =>
-  `dither-${color.slice(1)}-${density}`;
+  `dither-${color.replaceAll(/[^\w]+/g, "-")}-${density}`;
 
 /** A fill that is `color` dithered at that density; 16 is the colour itself. */
 export function ditherFill(color: string, density: number): string {
