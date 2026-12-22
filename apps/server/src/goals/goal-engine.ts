@@ -28,7 +28,13 @@ async function judge(work: GoalWork, row: GoalRow): Promise<void> {
     const met = await judgeGoal(work, row);
     const now = goalOf(db, row.id);
     if (!now || !met || isClosed(now)) return;
+    const before = treeOf(db, now.rootId);
     closeGoal(db, now, "done");
+    const closed = before.filter((one) => {
+      const after = goalOf(db, one.id);
+      return after !== undefined && isClosed(after);
+    });
+    await cancelRuns(work, closed, true);
     work.notices?.goal?.(row.id, "done");
   } catch (error) {
     work.logger?.warn({ err: error, goalId: row.id }, "Goal not checked");

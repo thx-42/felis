@@ -331,6 +331,7 @@
       "summary": "Envoyer « {{subject}} » à {{to}} (pièces jointes : {{files}})",
       "noAccount": "Aucun compte de messagerie ne peut envoyer : ajoute un compte Gmail, ou un serveur d'envoi (SMTP) à un compte IMAP, dans ⚙ › Capteurs.",
       "noFile": "Ce document ne peut pas être joint : vérifie son chemin avec search_library.",
+      "tooHeavy": "Les pièces jointes dépassent {{limit}} Mo au total : envoie-les en plusieurs e-mails, ou choisis des fichiers plus petits.",
       "sent": "E-mail envoyé à {{to}}."
     }
   },

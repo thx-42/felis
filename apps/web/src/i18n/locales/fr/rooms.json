@@ -577,7 +577,25 @@
       "peoplePick": "Fiches liées à ce document",
       "peopleSave": "Enregistrer",
       "peopleDialogEmpty": "Aucune fiche dans cet espace de travail.",
-      "classifiedBy": "✦ Classé par {{name}}"
+      "classifiedBy": "✦ Classé par {{name}}",
+      "waiting": "À classer",
+      "unclassified": "Non classé",
+      "ingestion": {
+        "label": "Classement",
+        "auto": "Automatique",
+        "batch": "Par lot de 5",
+        "manual": "Manuel",
+        "run": "Classer maintenant ({{count}})"
+      },
+      "allCategories": "Toutes ({{count}})",
+      "showMore": "Afficher plus ({{remaining}} restants)",
+      "uncategorized": "Non classés",
+      "moreCategories_one": "{{count}} autre",
+      "moreCategories_other": "{{count}} autres",
+      "fewerCategories": "Réduire",
+      "otherTypes": "Autres types",
+      "otherPeople": "Autres fiches",
+      "moreCategories_many": "{{count}} autres"
     },
     "skills": {
       "listLabel": "Liste des skills",

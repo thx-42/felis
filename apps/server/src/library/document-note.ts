@@ -8,7 +8,6 @@ import {
 import { z } from "zod";
 import { invalidDocument } from "./document-errors.ts";
 import type { NoteContent } from "./note-file.ts";
-import { serializeNoteContent } from "./note-header.ts";
 
 export type DocumentSource = "upload" | "conversation" | "messaging" | "email";
 
@@ -129,13 +128,6 @@ export function storedDocumentOf(
     notes: parseDocumentNotes(content.body),
     header: content.header,
   };
-}
-
-export function companionContent(
-  header: Record<string, unknown>,
-  notes: readonly DocumentNote[],
-): string {
-  return serializeNoteContent(header, serializeDocumentNotes(notes));
 }
 
 export function today(): string {

@@ -8,8 +8,15 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import type { Database } from "../db/database.ts";
 import { documentText } from "../db/schema.ts";
-import type { StoredDocument } from "./document-note.ts";
-import { type LibraryTarget, libraryKey } from "./note-file.ts";
+import { type StoredDocument, storedDocumentOf } from "./document-note.ts";
+import {
+  type LibraryTarget,
+  libraryKey,
+  libraryRoot,
+  type NoteContent,
+  serializeNoteContent,
+  writeNoteContent,
+} from "./note-file.ts";
 
 type DatabaseWithClient = Database & { $client: BetterSqlite3.Database };
 
@@ -41,13 +48,28 @@ export function ensureDocumentTables(db: Database): void {
       date TEXT,
       status TEXT,
       note_count INTEGER,
+      classified_by TEXT,
+      indexed_at INTEGER,
+      fts_rowid INTEGER,
       PRIMARY KEY(library_key, path)
     );
+    CREATE INDEX IF NOT EXISTS document_meta_kind
+      ON document_meta(library_key, kind);
+    CREATE TABLE IF NOT EXISTS document_person (
+      library_key TEXT NOT NULL,
+      path TEXT NOT NULL,
+      card_id TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      PRIMARY KEY(library_key, path, card_id)
+    );
+    CREATE INDEX IF NOT EXISTS document_person_card
+      ON document_person(library_key, card_id);
     CREATE TRIGGER IF NOT EXISTS document_workspace_cleanup
     AFTER DELETE ON workspace
     BEGIN
       DELETE FROM document_fts WHERE library_key = OLD.id;
       DELETE FROM document_meta WHERE library_key = OLD.id;
+      DELETE FROM document_person WHERE library_key = OLD.id;
       DELETE FROM document_text WHERE library_key = OLD.id;
     END;
     CREATE TRIGGER IF NOT EXISTS document_agent_cleanup
@@ -55,10 +77,49 @@ export function ensureDocumentTables(db: Database): void {
     BEGIN
       DELETE FROM document_fts WHERE library_key = 'agent:' || OLD.id;
       DELETE FROM document_meta WHERE library_key = 'agent:' || OLD.id;
+      DELETE FROM document_person WHERE library_key = 'agent:' || OLD.id;
       DELETE FROM document_text WHERE library_key = 'agent:' || OLD.id;
     END;
   `);
+  const cols = sqliteOf(db)
+    .prepare("PRAGMA table_info(document_meta)")
+    .all() as Array<{ name: string }>;
+  // Rows of an older index keep a null time: they are read again once, which
+  // also fills the links to people it did not hold.
+  for (const [name, type] of [
+    ["classified_by", "TEXT"],
+    ["indexed_at", "INTEGER"],
+    ["fts_rowid", "INTEGER"],
+  ]) {
+    if (cols.some((col) => col.name === name)) continue;
+    sqliteOf(db).exec(`ALTER TABLE document_meta ADD COLUMN ${name} ${type}`);
+  }
   prepared.add(db);
+}
+
+/**
+ * Takes a file out of the search. Its path is not indexed there: looking for it
+ * reads the whole table, so the row is found by its number, except for a row
+ * written before that number was kept.
+ */
+function removeFromSearch(
+  sqlite: BetterSqlite3.Database,
+  scope: string,
+  path: string,
+): void {
+  const row = sqlite
+    .prepare(
+      "SELECT fts_rowid FROM document_meta WHERE library_key = ? AND path = ?",
+    )
+    .get(scope, path) as { fts_rowid: number | null } | undefined;
+  if (row === undefined) return;
+  if (row.fts_rowid === null) {
+    sqlite
+      .prepare("DELETE FROM document_fts WHERE library_key = ? AND path = ?")
+      .run(scope, path);
+    return;
+  }
+  sqlite.prepare("DELETE FROM document_fts WHERE rowid = ?").run(row.fts_rowid);
 }
 
 /** A file gone from the library is gone from its search and follow-ups too. */
@@ -70,14 +131,17 @@ export function forgetDocument(
   ensureDocumentTables(db);
   const scope = libraryKey(target);
   const sqlite = sqliteOf(db);
-  for (const table of ["document_fts", "document_meta", "document_text"]) {
+  removeFromSearch(sqlite, scope, path);
+  for (const table of ["document_meta", "document_person", "document_text"]) {
     sqlite
       .prepare(`DELETE FROM ${table} WHERE library_key = ? AND path = ?`)
       .run(scope, path);
   }
   // Its proposed follow-up goes too: a new file at the same path gets its own.
   sqlite
-    .prepare("DELETE FROM follow_up WHERE library_key = ? AND doc_path = ?")
+    .prepare(
+      "DELETE FROM follow_up WHERE library_key = ? AND doc_path = ? AND status = 'proposed'",
+    )
     .run(scope, path);
 }
 
@@ -105,10 +169,8 @@ export function indexDocument(
   const notesText = doc.notes.map((note) => note.body).join("\n\n");
   const text = row?.text ?? "";
   sqlite.transaction(() => {
-    sqlite
-      .prepare("DELETE FROM document_fts WHERE library_key = ? AND path = ?")
-      .run(scope, doc.path);
-    sqlite
+    removeFromSearch(sqlite, scope, doc.path);
+    const { lastInsertRowid } = sqlite
       .prepare(
         `INSERT INTO document_fts
            (library_key, path, name, data, notes, text)
@@ -118,15 +180,18 @@ export function indexDocument(
     sqlite
       .prepare(
         `INSERT INTO document_meta
-           (library_key, path, name, media_type, kind, date, status, note_count)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+           (library_key, path, name, media_type, kind, date, status, note_count, classified_by, indexed_at, fts_rowid)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT(library_key, path) DO UPDATE SET
            name = excluded.name,
            media_type = excluded.media_type,
            kind = excluded.kind,
            date = excluded.date,
            status = excluded.status,
-           note_count = excluded.note_count`,
+           note_count = excluded.note_count,
+           classified_by = excluded.classified_by,
+           indexed_at = excluded.indexed_at,
+           fts_rowid = excluded.fts_rowid`,
       )
       .run(
         scope,
@@ -137,8 +202,37 @@ export function indexDocument(
         doc.date,
         row?.status ?? "pending",
         doc.notes.length,
+        doc.classifiedBy,
+        Date.now(),
+        lastInsertRowid,
       );
+    sqlite
+      .prepare("DELETE FROM document_person WHERE library_key = ? AND path = ?")
+      .run(scope, doc.path);
+    const insertPerson = sqlite.prepare(
+      `INSERT OR IGNORE INTO document_person
+         (library_key, path, card_id, position)
+       VALUES (?, ?, ?, ?)`,
+    );
+    for (const [index, cardId] of doc.people.entries()) {
+      insertPerson.run(scope, doc.path, cardId, index);
+    }
   })();
+}
+
+/** Saves a new header; the notes and words under it stay as they are on disk. */
+export async function writeDocumentHeader(
+  deps: { db: Database; dataDir: string },
+  target: LibraryTarget,
+  path: string,
+  content: NoteContent,
+): Promise<void> {
+  await writeNoteContent(
+    libraryRoot(deps.dataDir, target),
+    path,
+    serializeNoteContent(content.header, content.body),
+  );
+  indexDocument(deps.db, target, storedDocumentOf(path, content));
 }
 
 function queryTerms(query: string): string[] {
@@ -169,53 +263,31 @@ type SearchRow = z.infer<typeof searchRowSchema>;
 type DocumentHitPlace = DocumentHit["where"];
 
 const hitColumns = [
-  { where: "name", column: "name", snippet: "name_snippet" },
-  { where: "data", column: "data", snippet: "data_snippet" },
-  { where: "notes", column: "notes", snippet: "notes_snippet" },
-  { where: "text", column: "text", snippet: "text_snippet" },
+  { where: "name", snippet: "name_snippet" },
+  { where: "data", snippet: "data_snippet" },
+  { where: "notes", snippet: "notes_snippet" },
+  { where: "text", snippet: "text_snippet" },
 ] as const satisfies readonly {
   where: DocumentHitPlace;
-  column: string;
   snippet: keyof SearchRow;
 }[];
 
-function columnMatches(
-  sqlite: BetterSqlite3.Database,
-  scope: string,
-  path: string,
-  column: string,
-  expression: string,
-): boolean {
-  const row = sqlite
-    .prepare(
-      `SELECT 1 AS found FROM document_fts
-       WHERE library_key = ? AND path = ? AND document_fts MATCH ?
-       LIMIT 1`,
-    )
-    .get(scope, path, `${column} : (${expression})`);
-  return row !== undefined;
+// Unicode noncharacters: control characters do occur in the text of some PDFs.
+const hitStart = "\uFDD0";
+const hitEnd = "\uFDD1";
+
+function cleanSnippet(snippet: string): string {
+  return snippet.replaceAll(hitStart, "").replaceAll(hitEnd, "").trim();
 }
 
-function hitOf(
-  sqlite: BetterSqlite3.Database,
-  scope: string,
-  row: SearchRow,
-  expression: string,
-  fallback: string,
-): { where: DocumentHitPlace; snippet: string } {
+function hitOf(row: SearchRow): { where: DocumentHitPlace; snippet: string } {
   for (const entry of hitColumns) {
-    const matches =
-      columnMatches(sqlite, scope, row.path, entry.column, expression) ||
-      (fallback !== expression &&
-        columnMatches(sqlite, scope, row.path, entry.column, fallback));
-    if (matches) {
-      return {
-        where: entry.where,
-        snippet: String(row[entry.snippet]).trim(),
-      };
+    const raw = String(row[entry.snippet]);
+    if (raw.includes(hitStart)) {
+      return { where: entry.where, snippet: cleanSnippet(raw) };
     }
   }
-  return { where: "name", snippet: row.name_snippet.trim() };
+  return { where: "name", snippet: cleanSnippet(row.name_snippet) };
 }
 
 function summaryOf(
@@ -237,21 +309,24 @@ function summaryOf(
 }
 
 const searchQuery = `SELECT document_fts.path AS path,
-    snippet(document_fts, 2, '', '', '…', 16) AS name_snippet,
-    snippet(document_fts, 3, '', '', '…', 16) AS data_snippet,
-    snippet(document_fts, 4, '', '', '…', 16) AS notes_snippet,
-    snippet(document_fts, 5, '', '', '…', 16) AS text_snippet,
+    snippet(document_fts, 2, '${hitStart}', '${hitEnd}', '…', 16) AS name_snippet,
+    snippet(document_fts, 3, '${hitStart}', '${hitEnd}', '…', 16) AS data_snippet,
+    snippet(document_fts, 4, '${hitStart}', '${hitEnd}', '…', 16) AS notes_snippet,
+    snippet(document_fts, 5, '${hitStart}', '${hitEnd}', '…', 16) AS text_snippet,
     bm25(document_fts) AS score,
     document_meta.name AS name,
     document_meta.media_type AS media_type,
     document_meta.kind AS kind,
     document_meta.date AS date,
-    document_meta.status AS status,
+    document_text.status AS status,
     document_meta.note_count AS note_count
   FROM document_fts
   JOIN document_meta
     ON document_meta.library_key = document_fts.library_key
    AND document_meta.path = document_fts.path
+  JOIN document_text
+    ON document_text.library_key = document_fts.library_key
+   AND document_text.path = document_fts.path
   WHERE document_fts MATCH ? AND document_fts.library_key = ?
   ORDER BY score
   LIMIT ?`;
@@ -263,16 +338,10 @@ const priorities: Record<DocumentHitPlace, number> = {
   text: 3,
 };
 
-function rankedSummaries(
-  sqlite: BetterSqlite3.Database,
-  scope: string,
-  rows: SearchRow[],
-  expression: string,
-  fallback: string,
-): DocumentSummary[] {
+function rankedSummaries(rows: SearchRow[]): DocumentSummary[] {
   return rows
     .map((row) => {
-      const hit = hitOf(sqlite, scope, row, expression, fallback);
+      const hit = hitOf(row);
       return {
         summary: summaryOf(row, hit),
         priority: priorities[hit.where],
@@ -306,12 +375,10 @@ export function searchDocuments(
   const andExpression = matchExpression(terms, "AND");
   const orExpression = matchExpression(terms, "OR");
   const select = sqlite.prepare(searchQuery);
-  let expression = andExpression;
   let raw = select.all(andExpression, scope, limit);
   if (raw.length === 0 && terms.length > 1) {
-    expression = orExpression;
     raw = select.all(orExpression, scope, limit);
   }
   const rows = z.array(searchRowSchema).parse(raw);
-  return rankedSummaries(sqlite, scope, rows, expression, orExpression);
+  return rankedSummaries(rows);
 }

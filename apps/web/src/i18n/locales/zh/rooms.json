@@ -577,7 +577,25 @@
       "peoplePick": "与此文档关联的卡片",
       "peopleSave": "保存",
       "peopleDialogEmpty": "此工作区没有卡片。",
-      "classifiedBy": "✦ 由 {{name}} 分类"
+      "classifiedBy": "✦ 由 {{name}} 分类",
+      "waiting": "待归类",
+      "unclassified": "未归类",
+      "ingestion": {
+        "label": "归类",
+        "auto": "自动",
+        "batch": "每 5 个一批",
+        "manual": "手动",
+        "run": "立即归类（{{count}}）"
+      },
+      "allCategories": "全部 ({{count}})",
+      "showMore": "显示更多（剩余 {{remaining}} 个）",
+      "uncategorized": "未分类",
+      "moreCategories_other": "另外 {{count}} 个",
+      "fewerCategories": "收起",
+      "otherTypes": "其他类型",
+      "otherPeople": "其他卡片",
+      "moreCategories_one": "另外 {{count}} 个",
+      "moreCategories_many": "另外 {{count}} 个"
     },
     "skills": {
       "listLabel": "技能列表",

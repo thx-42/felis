@@ -138,10 +138,12 @@ async function callFollowingRedirects(
       throw new Error("Bad redirect location", { cause });
     }
     if (target.origin !== url.origin) {
-      // Cross-origin redirects must never carry vault-resolved or auth headers.
+      // Cross-origin redirects must never carry vault-resolved headers or body.
       headers = new Headers({
         "user-agent": headers.get("user-agent") ?? "felis",
       });
+      body = undefined;
+      if (method !== "GET" && method !== "HEAD") method = "GET";
     }
     current = target.toString();
     ({ method, body } = nextRequest(response.status, method, body));

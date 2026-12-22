@@ -217,3 +217,47 @@ test("a pending document says it is being read", async () => {
   await waitFor(() => root.textContent?.includes("Lecture en cours…") ?? false);
   expect(root.textContent).toContain("Lecture en cours…");
 });
+
+test("clearing a search that found nothing keeps the search field", async () => {
+  const fetchMock = vi.fn(async (path: string) => {
+    const url = new URL(path, "http://felis.test");
+    if (url.pathname.endsWith("/documents/one")) return json(detail);
+    return json({ documents: url.searchParams.has("q") ? [] : [summary] });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  const field = () => root.querySelector<HTMLInputElement>('[type="search"]');
+  const search = field();
+  if (search === null) throw new Error("missing search field");
+  await typeInto(search, "zzz");
+  await waitFor(() => !root.textContent?.includes("facture.txt"));
+  await typeInto(search, "");
+  expect(field()).toBe(search);
+  await waitFor(() => root.textContent?.includes("facture.txt") ?? false);
+  expect(field()).toBe(search);
+});
+
+test("many kinds of files are folded, and one filters the list", async () => {
+  const types = ["Facture", "facture", ..."ABCDEFGHI"];
+  const documents = types.map((type, index) => ({
+    ...summary,
+    path: `documents/${index}.txt`,
+    name: `${index}.txt`,
+    type,
+  }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => json({ documents })),
+  );
+  const root = await show(<FilesTab workspaceId="w1" file={undefined} />);
+  const button = (text: string) =>
+    [...root.querySelectorAll("button")].find((one) =>
+      one.textContent?.startsWith(text),
+    );
+  await waitFor(() => button("Facture (2)") !== undefined);
+  expect(button("I (1)")).toBeUndefined();
+  await act(async () => button("4 autres")?.click());
+  expect(button("I (1)")).toBeDefined();
+  await act(async () => button("Facture (2)")?.click());
+  expect(root.querySelectorAll("li")).toHaveLength(2);
+});

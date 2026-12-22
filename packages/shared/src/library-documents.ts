@@ -14,9 +14,34 @@ export const documentReadMethods = [
 export const documentReadMethodSchema = z.enum(documentReadMethods);
 export type DocumentReadMethod = z.infer<typeof documentReadMethodSchema>;
 
-/** Waiting to be read, read, or unreadable (damaged, protected, unknown kind). */
-export const documentStatuses = ["pending", "read", "failed"] as const;
+/**
+ * Being read, read, or unreadable (damaged, protected, unknown kind). `waiting`
+ * has its text but waits for its batch or a click to be classified;
+ * `unclassified` could not be classified and stays so until asked again.
+ */
+export const documentStatuses = [
+  "pending",
+  "waiting",
+  "unclassified",
+  "read",
+  "failed",
+] as const;
 export const documentStatusSchema = z.enum(documentStatuses);
+export type DocumentStatus = z.infer<typeof documentStatusSchema>;
+
+/** When new files are classified: each at once, five together, or on demand. */
+export const ingestionModes = ["auto", "batch", "manual"] as const;
+export const ingestionModeSchema = z.enum(ingestionModes);
+export type IngestionMode = z.infer<typeof ingestionModeSchema>;
+export const ingestionBatchSize = 5;
+export const setIngestionSchema = z.strictObject({ mode: ingestionModeSchema });
+export const ingestionSchema = z.object({
+  mode: ingestionModeSchema,
+  /** Files still to classify among those the reader may release. */
+  waiting: z.number().int().nonnegative(),
+  canChange: z.boolean(),
+});
+export type Ingestion = z.infer<typeof ingestionSchema>;
 
 /** One thing the agent noted in the file, and where it is in it. */
 export const documentDataSchema = z.object({
@@ -25,6 +50,12 @@ export const documentDataSchema = z.object({
   where: z.string().max(80),
 });
 export type DocumentData = z.infer<typeof documentDataSchema>;
+
+/** One category per kind of file, whatever the case the reading wrote it in; "" when unknown. */
+export function documentCategory(type: string | null): string {
+  const name = (type ?? "").trim().replace(/\s+/g, " ").toLowerCase();
+  return name.slice(0, 1).toUpperCase() + name.slice(1);
+}
 
 export const documentNoteSchema = z.object({
   body: z.string(),

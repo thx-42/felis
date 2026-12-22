@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import type { Logger } from "pino";
 import type { Database } from "../db/database.ts";
 import { agent, member } from "../db/schema.ts";
@@ -7,17 +7,16 @@ import { workspaceLocale } from "../i18n/workspace-locale.ts";
 import { ensureDocumentTables } from "../library/document-index.ts";
 import type { LibraryTarget } from "../library/note-file.ts";
 import { askWithoutTools, type ToollessDeps } from "../runs/toolless.ts";
-import {
-  configureReading,
-  documentReadingSchema,
-  type ReadingAgent,
-  resumePendingReadings,
-} from "./reading-queue.ts";
+import { configureReading, resumePendingReadings } from "./reading-queue.ts";
+import { documentReadingSchema, type ReadingAgent } from "./reading-schema.ts";
 
 type Seat = { memberId: string; workspaceId: string };
 
-/** A personal agent reads its own library; a workspace, its oldest own agent. */
-function readerSeat(db: Database, target: LibraryTarget): Seat | null {
+/**
+ * A personal agent reads its own library; a workspace, its oldest own agent,
+ * a personal one only when it has no other.
+ */
+export function readerSeat(db: Database, target: LibraryTarget): Seat | null {
   const scope =
     typeof target === "string"
       ? ({ kind: "workspace", id: target } as const)
@@ -48,7 +47,7 @@ function readerSeat(db: Database, target: LibraryTarget): Seat | null {
         isNull(agent.retiredAt),
       ),
     )
-    .orderBy(asc(agent.id))
+    .orderBy(sql`${agent.ownerUserId} IS NOT NULL`, asc(agent.id))
     .get();
   return row ?? null;
 }

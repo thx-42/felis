@@ -110,7 +110,11 @@ export async function ownResults(
   deps: ExecuteDeps,
   job: Job,
   steps: ModelMessage[],
-  agent: CardAgent & { header: AgentHeader; offered: McpRunTool[] },
+  agent: CardAgent & {
+    header: AgentHeader;
+    offered: McpRunTool[];
+    offeredTools?: ReadonlySet<string> | undefined;
+  },
 ): Promise<Map<string, string>> {
   const results = new Map<string, string>();
   const locale = workspaceLocale(deps.db, job.workspaceId);
@@ -134,7 +138,14 @@ export async function ownResults(
     ) {
       continue;
     }
-    if (isLookup(toolName)) {
+    // Checked after the journal: a tool that ran keeps its result, even if
+    // it is no longer offered by the time the step settles.
+    if (agent.offeredTools && !agent.offeredTools.has(toolName)) {
+      results.set(
+        toolCallId,
+        translate(locale, "runs:model.unknownTool", { name: toolName }),
+      );
+    } else if (isLookup(toolName)) {
       const where = { deps, job, offered: agent.offered };
       results.set(toolCallId, await runLookup(where, call));
     } else if (isCardTool(toolName)) {

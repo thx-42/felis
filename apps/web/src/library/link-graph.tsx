@@ -1,30 +1,19 @@
 import type { LibraryGraph } from "@felis/shared";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import {
+  type GraphNode,
+  GroupNode,
+  NodeLabel,
+  type Placed,
+  Shape,
+} from "./link-graph-nodes.tsx";
 import { newHref, noteHref } from "./wiki-markdown.ts";
-
-type GraphNode = LibraryGraph["nodes"][number];
-
-type Placed = {
-  key: string;
-  node: GraphNode;
-  center: boolean;
-  x: number;
-  y: number;
-  labelX: number;
-  labelY: number;
-  anchor: "start" | "middle" | "end";
-  radius: number;
-};
 
 const width = 180;
 const height = 148;
 const cx = width / 2;
 const cy = height / 2 - 2;
-
-function labelWidth(title: string): string {
-  return title.length > 16 ? `${title.slice(0, 15)}…` : title;
-}
 
 function neighbourPosition(
   index: number,
@@ -83,49 +72,6 @@ function placeNodes(
     });
   });
   return placed;
-}
-
-function Shape({ entry }: { entry: Placed }) {
-  const { node, x, y, radius } = entry;
-  if (node.kind === "document") {
-    const w = entry.center ? 11 : 8;
-    const h = entry.center ? 14 : 10;
-    return (
-      <rect
-        x={x - w / 2}
-        y={y - h / 2}
-        width={w}
-        height={h}
-        rx={1.5}
-        className="fill-surface stroke-accent"
-        strokeWidth={1.3}
-      />
-    );
-  }
-  return (
-    <circle
-      cx={x}
-      cy={y}
-      r={radius}
-      className={
-        node.kind === "person" ? "fill-surface stroke-line-2" : "fill-accent"
-      }
-      strokeWidth={node.kind === "person" ? 1.2 : undefined}
-    />
-  );
-}
-
-function NodeLabel({ entry }: { entry: Placed }) {
-  return (
-    <text
-      x={entry.labelX}
-      y={entry.labelY}
-      textAnchor={entry.anchor}
-      className="fill-ink text-[10px]"
-    >
-      {labelWidth(entry.node.title)}
-    </text>
-  );
 }
 
 function cardIdOf(node: GraphNode): string {
@@ -259,7 +205,9 @@ export function LinkGraph({
         </g>
       )}
       {neighbours.map((entry) =>
-        entry.node.kind === "person" ? (
+        entry.node.kind === "group" ? (
+          <GroupNode key={entry.key} entry={entry} />
+        ) : entry.node.kind === "person" ? (
           <PersonNode
             key={entry.key}
             entry={entry}

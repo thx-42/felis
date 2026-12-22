@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { type ChangeEvent, useRef, useState } from "react";
+import { type ChangeEvent, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { errorText } from "../settings/errors.ts";
 import { Button } from "../ui/button.tsx";
@@ -11,6 +11,7 @@ import {
 import { FileInfo } from "./file-info.tsx";
 import { FileList } from "./file-list.tsx";
 import { FilePreview } from "./file-preview.tsx";
+import { IngestionControls } from "./ingestion-controls.tsx";
 import type { LibraryScope } from "./queries.ts";
 
 function AddFilesButton({ scope }: { scope: LibraryScope }) {
@@ -48,6 +49,16 @@ function AddFilesButton({ scope }: { scope: LibraryScope }) {
   );
 }
 
+/** The value once it has stopped changing for `delay` milliseconds. */
+function useDebounced(value: string, delay: number): string {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSettled(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return settled;
+}
+
 /** The Files tab: list and search, preview, then summary, notes and read text. */
 export function FilesTab({
   workspaceId,
@@ -59,10 +70,12 @@ export function FilesTab({
   const { t } = useTranslation(["rooms", "common"]);
   const navigate = useNavigate();
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounced(query, 200);
   const scope: LibraryScope = workspaceId;
-  const documents = useDocuments(scope, query);
+  const documents = useDocuments(scope, debouncedQuery);
   const shown = documents.data?.documents ?? [];
-  const searching = query.trim() !== "";
+  // The search the shown files answer, not the one still being typed.
+  const searching = debouncedQuery.trim() !== "";
   const selected =
     file !== undefined ? shown.find((doc) => doc.path === file) : undefined;
   const activePath =
@@ -82,6 +95,10 @@ export function FilesTab({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-none items-center justify-end gap-2 border-b border-line px-4 py-2 md:px-5">
+        <IngestionControls
+          scope={scope}
+          reading={shown.some((doc) => doc.status === "pending")}
+        />
         <AddFilesButton scope={scope} />
       </div>
       {empty ? (

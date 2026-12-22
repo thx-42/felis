@@ -331,6 +331,7 @@
       "summary": "将「{{subject}}」发送给 {{to}}（附件：{{files}}）",
       "noAccount": "没有可以发信的邮箱账户：请在 ⚙ › Sensors 中添加 Gmail 账户，或为 IMAP 账户添加发信服务器（SMTP）。",
       "noFile": "无法附加此文档：请用 search_library 检查其路径。",
+      "tooHeavy": "附件总大小超过 {{limit}} MB：请分多封邮件发送，或选择更小的文件。",
       "sent": "邮件已发送给 {{to}}。"
     }
   },

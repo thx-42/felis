@@ -16,6 +16,7 @@ const DOCX_MEDIA_TYPE =
 const IMAGE_MEDIA_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PLAIN_EXTENSIONS = [".md", ".txt", ".csv"];
 const MIN_PAGE_TEXT_CHARS = 20;
+const MAX_OCR_PAGES = 20;
 
 function normalizeMediaType(mediaType: string): string {
   return mediaType.split(";")[0]?.trim().toLowerCase() ?? "";
@@ -81,6 +82,12 @@ async function ocrPage(
   return texts.join("\n");
 }
 
+function combinePageText(text: string, recognized: string): string {
+  if (recognized.trim() === "") return text;
+  if (text.trim() === "") return recognized;
+  return `${text.trimEnd()}\n${recognized}`;
+}
+
 async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
   const doc = await getDocumentProxy(bytes);
   try {
@@ -89,18 +96,24 @@ async function extractPdf(bytes: Uint8Array): Promise<Extracted> {
     });
     const pages: string[] = [];
     let usedOcr = false;
+    let ocrPages = 0;
     for (const [index, pageText] of text.entries()) {
       if (nonBlankLength(pageText) >= MIN_PAGE_TEXT_CHARS) {
+        pages.push(pageText);
+        continue;
+      }
+      if (ocrPages >= MAX_OCR_PAGES) {
         pages.push(pageText);
         continue;
       }
       const ocrText = await ocrPage(doc, index + 1);
       if (ocrText === null) {
         pages.push(pageText);
-      } else {
-        usedOcr = true;
-        pages.push(ocrText);
+        continue;
       }
+      ocrPages += 1;
+      usedOcr = true;
+      pages.push(combinePageText(pageText, ocrText));
     }
     return {
       text: pages.join("\n\n"),

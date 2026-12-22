@@ -27,7 +27,7 @@ export function AppShell({
     <div className="flex min-h-0 flex-1 flex-col bg-bg text-ink">
       <div
         className={cn(
-          "flex min-h-0 flex-1 flex-col md:grid",
+          "flex min-h-0 flex-1 flex-col md:grid md:grid-rows-[minmax(0,1fr)]",
           sidebar === undefined
             ? "md:grid-cols-[64px_minmax(0,1fr)]"
             : "md:grid-cols-[64px_248px_minmax(0,1fr)]",

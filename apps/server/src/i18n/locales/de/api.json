@@ -101,7 +101,8 @@
     "cardQuestionAnswered": "Diese Frage wurde bereits beantwortet: Die erste Antwort gilt für alle.",
     "cardHasAccount": "Diese Person hat schon ein felis-Konto: Sie meldet sich damit an, nicht mit einem Code.",
     "cardNotPerson": "Nur die Karte einer Person kann mit einem Agenten verbunden werden, nicht die einer Firma.",
-    "cardConnectPrivate": "Diese Karte gehört privat einem Mitglied: Die Verbindung würde der Person dessen Notizen zeigen. Füge sie unter Einstellungen › Mitglieder hinzu."
+    "cardConnectPrivate": "Diese Karte gehört privat einem Mitglied: Die Verbindung würde der Person dessen Notizen zeigen. Füge sie unter Einstellungen › Mitglieder hinzu.",
+    "ingestionAdminOnly": "Nur Workspace-Admins ändern, wie Dateien eingeordnet werden."
   },
   "board": {
     "defaultName": "Allgemein",

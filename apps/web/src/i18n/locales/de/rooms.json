@@ -577,7 +577,25 @@
       "peoplePick": "Mit diesem Dokument verknüpfte Karten",
       "peopleSave": "Speichern",
       "peopleDialogEmpty": "Keine Karten in diesem Arbeitsbereich.",
-      "classifiedBy": "✦ Klassifiziert von {{name}}"
+      "classifiedBy": "✦ Klassifiziert von {{name}}",
+      "waiting": "Noch einzuordnen",
+      "unclassified": "Nicht eingeordnet",
+      "ingestion": {
+        "label": "Einordnung",
+        "auto": "Automatisch",
+        "batch": "In Gruppen von 5",
+        "manual": "Manuell",
+        "run": "Jetzt einordnen ({{count}})"
+      },
+      "allCategories": "Alle ({{count}})",
+      "showMore": "Mehr anzeigen ({{remaining}} übrig)",
+      "uncategorized": "Nicht klassifiziert",
+      "moreCategories_one": "{{count}} weitere",
+      "moreCategories_other": "{{count}} weitere",
+      "fewerCategories": "Weniger anzeigen",
+      "otherTypes": "Andere Typen",
+      "otherPeople": "Andere Karten",
+      "moreCategories_many": "{{count}} weitere"
     },
     "skills": {
       "listLabel": "Skill-Liste",

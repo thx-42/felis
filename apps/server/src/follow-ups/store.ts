@@ -1,21 +1,12 @@
-import {
-  type FollowUp,
-  followUpSchema,
-  mergeForThem,
-  rolesOf,
-} from "@felis/shared";
+import { type FollowUp, followUpSchema } from "@felis/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import type { Masker } from "../activity/record.ts";
 import type { Database } from "../db/database.ts";
 import { newId } from "../db/id.ts";
 import { followUp, member } from "../db/schema.ts";
-import { workspaceTimezone } from "../db/workspace-timezone.ts";
 import { workspaceOfLibrary } from "../library/document-people.ts";
 import { type LibraryTarget, libraryKey } from "../library/note-file.ts";
-import { readRoleBook } from "../roles/role-book.ts";
-import { createFollowUpEvent, documentNameOf } from "./events.ts";
-import { localTime } from "./times.ts";
+import { documentNameOf } from "./events.ts";
 
 export type FollowUpRow = typeof followUp.$inferSelect;
 
@@ -86,40 +77,10 @@ export function listProposedFollowUps(
     .map(toFollowUpView);
 }
 
-/** The owner always may; anyone else when their roles' "for them" says yes. */
-export function mayAddCalendarAlone(
-  db: Database,
-  workspaceId: string,
-  memberId: string,
-): boolean {
-  const book = readRoleBook(db, workspaceId);
-  const seat = book.members.find((one) => one.id === memberId);
-  if (!seat || seat.agent) return false;
-  if (seat.owner) return true;
-  const roles = rolesOf(book, memberId).filter((role) => !role.team);
-  return mergeForThem(roles.map((role) => role.forThem)).calendar === "y";
-}
-
-function maybeAddCalendarAlone(
-  db: Database,
-  row: FollowUpRow,
-  masker: Masker,
-): void {
-  if (row.dueDate === null || row.dueConfidence < 90) return;
-  if (!mayAddCalendarAlone(db, row.workspaceId, row.forMemberId)) return;
-  const timezone = workspaceTimezone(db, row.workspaceId);
-  if (localTime(row.dueDate, 9, timezone) <= new Date()) return;
-  createFollowUpEvent(db, masker, row, "due", {
-    type: "confidence",
-    value: row.dueConfidence,
-  });
-  const done = { ...parseDone(row.done), calendar: "alone" as const };
-  db.update(followUp).set({ done }).where(eq(followUp.id, row.id)).run();
-}
-
 /**
- * After a document was read: proposes its follow-up to the human who added it,
- * and adds a sure deadline to their agenda when their roles allow it (D-303).
+ * After a document was read: proposes its follow-up to the human who added it.
+ * Nothing else happens by itself: a file's text must never reach an agenda,
+ * which wakes an agent, without that person's click.
  */
 export function recordFollowUpForReading(
   deps: { db: Database; dataDir: string },
@@ -129,7 +90,6 @@ export function recordFollowUpForReading(
     followUp: ReadingFollowUp;
     addedBy: string | null;
     readerMemberId: string;
-    masker: Masker;
   },
 ): void {
   const addedBy = input.addedBy;
@@ -173,5 +133,4 @@ export function recordFollowUpForReading(
     decidedAt: null,
   };
   deps.db.insert(followUp).values(row).run();
-  maybeAddCalendarAlone(deps.db, row, input.masker);
 }

@@ -1,0 +1,64 @@
+import { documentDataSchema, documentPartySchema } from "@felis/shared";
+import { z } from "zod";
+import type { Database } from "../db/database.ts";
+import type { LibraryTarget } from "../library/note-file.ts";
+
+/** A model counts badly: what is too long is cut, instead of losing the whole reading. */
+const cut = (max: number) =>
+  z
+    .string()
+    .overwrite((text) => text.slice(0, max))
+    .max(max);
+const atMost = <T extends z.ZodType>(item: T, max: number) =>
+  z
+    .array(item)
+    .overwrite((items) => items.slice(0, max))
+    .max(max);
+
+const readDataSchema = documentDataSchema.extend({
+  key: cut(80),
+  value: cut(500),
+  where: cut(80),
+});
+
+/** What the reading agent returns for a file: checked before writing the note. */
+export const documentReadingSchema = z.object({
+  type: cut(80).min(1),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
+  summary: cut(1000).min(1),
+  data: atMost(readDataSchema, 50),
+  parties: atMost(
+    documentPartySchema.extend({
+      name: cut(200).min(1),
+      data: atMost(readDataSchema, 10),
+    }),
+    10,
+  ),
+  followUp: z
+    .object({
+      title: cut(200).min(1),
+      due: z.iso.date().nullable(),
+      dueConfidence: z.number().int().min(0).max(100),
+      replyTo: z.email().nullable(),
+      replyConfidence: z.number().int().min(0).max(100),
+    })
+    .nullable(),
+});
+export type DocumentReading = z.infer<typeof documentReadingSchema>;
+
+export type ReadingOutcome = {
+  reading: DocumentReading;
+  readerMemberId: string;
+};
+
+export type ReadingAgent = (input: {
+  db: Database;
+  dataDir: string;
+  target: LibraryTarget;
+  path: string;
+  name: string;
+  text: string;
+}) => Promise<ReadingOutcome | null>;

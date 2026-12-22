@@ -4614,6 +4614,12 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   les données lues sur la nouvelle fiche. Reste à faire : prévenir aussi par message pour un
   document important (identité, impôts, banque, santé) ; aujourd'hui la question n'apparaît que
   dans Aujourd'hui.
+- **Affiné le 2026-12-22** : les formes juridiques ne sont ignorées que pour une entreprise ; deux
+  SIREN valides différents ne sont jamais la même entreprise. Un e-mail partagé ne relie seul que
+  si les noms concordent déjà (à une initiale ou une variante d'écriture près) : un couple peut
+  partager une adresse. Une entreprise pose la question seulement en cas d'égalité ou de noms
+  presque identiques, pas pour quelques mots communs. « Non » ne relie jamais la fiche refusée ni
+  une fiche que la personne ne peut pas lire.
 
 ## D-303 — Suites d'un document : envoyer des e-mails (2026-12-21, tranche 32, PR 8)
 
@@ -4631,3 +4637,40 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
 - **Dépendances** : `nodemailer` (MIT-0, la référence de l'envoi d'e-mails en Node, déjà présente
   par `mailparser`) ; en test seulement, `smtp-server` (MIT-0, même auteur) pour un vrai serveur
   SMTP local.
+
+## D-304 — Ingestion des fichiers : bornée, et au choix (2026-12-21)
+
+- **Ce que fait une lecture seule** : extraire le texte, classer, mettre à jour les liens, proposer une
+  suite. Elle n'écrit plus jamais dans l'agenda (remplace l'ajout automatique de D-303) : un
+  événement réveille un agent avec son titre, qui viendrait alors d'un fichier sans qu'un humain
+  l'ait vu (contraire à D-081).
+- **Modes**, par workspace (table `document_ingestion`) : automatique (défaut), par lot de 5,
+  manuel. L'extraction du texte reste immédiate (locale, gratuite) : le fichier est cherchable ;
+  seul l'appel au modèle attend (`waiting`).
+- **Lot** : compté par bibliothèque. Les fichiers sont classés l'un après l'autre, pas dans un même
+  appel : un document ne peut pas peser sur le classement d'un autre.
+- **Échec** : `unclassified`, repris au bouton seulement, jamais compté dans un lot (pas de boucle
+  d'appels). Avant, il passait « lu » en silence.
+- **Droits** : les admins changent le mode ; un membre lance le classement de la bibliothèque
+  partagée et de son agent personnel.
+
+## D-355 — Bibliothèque : tenir des milliers de fichiers (2026-12-22)
+
+- **Contexte** : banc d'essai avec 3 052 fichiers fictifs, puis au-delà. Lister les fichiers, ouvrir
+  une fiche ou son graphe relisait toutes les notes du disque.
+- **Lecture** : quatre fichiers à la fois, jamais deux fois le même ; l'OCR reste un par un (un seul
+  moteur, pour la mémoire). Les écritures et les liens restent l'un après l'autre par bibliothèque.
+- **Index** : listes, fiches et graphes se lisent dans SQLite (`document_meta`, `document_person`).
+  Le disque reste la source : une note modifiée ou supprimée à la main (date plus récente que
+  `indexed_at`) est relue avant de répondre. Un index d'une version antérieure n'a pas cette date : il
+  se refait seul, une fois.
+- **Recherche** : une ligne FTS5 se retire par son `rowid` (`fts_rowid`) ; par son chemin, chaque
+  fichier lu parcourait toute la table.
+- **Graphe d'une fiche** : au-delà de six fichiers, un nœud par type, six au plus, et les huit fiches
+  qui partagent le plus de fichiers ; le reste est compté dans « Autres ». La casse d'un type ne fait
+  pas deux catégories.
+- **Image abîmée** : Tesseract levait son erreur hors de toute promesse et arrêtait le serveur, puis
+  de nouveau à chaque reprise. Elle marque maintenant ce seul fichier en échec.
+- **Réponse du modèle trop longue** : elle est coupée à la limite au lieu de perdre toute la lecture.
+- **Noms** : après vingt fichiers du même nom, une marque aléatoire remplace le numéro (il y avait un
+  plafond de 500).

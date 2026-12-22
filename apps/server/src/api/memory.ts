@@ -41,12 +41,9 @@ function sees(
   memberId: string,
   userId: string,
 ): boolean {
-  if (
-    row.travels &&
-    row.ownerMemberId !== null &&
-    ownerOfMember(db, row.ownerMemberId) !== userId
-  ) {
-    return false;
+  if (row.ownerMemberId !== null) {
+    const owner = ownerOfMember(db, row.ownerMemberId);
+    if (owner !== null && owner !== userId) return false;
   }
   if (row.roomId === null) return true;
   const room = db
