@@ -5413,3 +5413,11 @@ page. L'agrandissement s'arrête à 2 700 pixels de côté ; une grande photo re
 
 Un mois d'opérations bancaires dépasse 50 lignes : la fiche en garde désormais jusqu'à 200. « X —
 Service client » est rattaché à X.
+
+## D-374 — La lecture nomme toujours l’organisme émetteur et cherche les vrais liens (2026-12-22)
+
+Sans réflexion, le modèle renvoyait surtout « même personne », que felis écarte : 12 liens distincts
+entre fiches sur 600 fichiers contre 100 sur `dev`. La consigne demande maintenant les autres liens
+(famille, bail, emploi, école, soin, clientèle). En rejeu sur 300 lectures, les liens passent de
+moins de 100 à 555, sans perte de complétude ni de vitesse. Elle demande aussi de toujours nommer
+l’organisme qui délivre le papier.
