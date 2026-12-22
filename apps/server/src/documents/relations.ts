@@ -2,12 +2,7 @@ import type { DocumentParty } from "@felis/shared";
 import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { newId } from "../db/id.ts";
-import {
-  card,
-  cardFact,
-  documentRelation,
-  personQuestion,
-} from "../db/schema.ts";
+import { cardFact, documentRelation, personQuestion } from "../db/schema.ts";
 import type { StoredDocument } from "../library/document-note.ts";
 import { maySeeCard, viewerOf } from "../people/card-access.ts";
 import { writeCardFact } from "../people/card-facts.ts";
@@ -20,6 +15,7 @@ import { sameWords } from "../people/same-name.ts";
 import { fold } from "./fold.ts";
 import { oriented } from "./relations-kin.ts";
 import { aboutAnother, claimsIdentity, knownTies } from "./relations-known.ts";
+import { betweenParties } from "./relations-party.ts";
 
 /** Index of the only party whose normalized name matches, or -1 when absent or ambiguous. */
 export function uniquePartyIndex(
@@ -62,7 +58,11 @@ const minRelationConfidence = 60;
 export const relationSchema = z.object({
   partyId: z.number().int().positive().optional(),
   party: z.string().min(1).max(200),
-  cardId: z.string().min(1).max(100),
+  /** The other side: another party of the file, whose card may not exist yet… */
+  toPartyId: z.number().int().positive().optional(),
+  toParty: z.string().min(1).max(200).optional(),
+  /** …or a card the file does not name. Empty until the other party has one. */
+  cardId: z.string().max(100),
   relation: z.string().min(1).max(60),
   evidence: z.string().min(1).max(500),
   confidence: z.number().int().min(0).max(100),
@@ -121,7 +121,7 @@ export function noteRelations(
   cards: Set<string>[],
 ) {
   // Another party's evidence, or « the same one »: that is no tie.
-  relations = relations.filter(
+  relations = betweenParties(relations, parties, cards).filter(
     (item) => !claimsIdentity(item.relation) && !aboutAnother(item, parties),
   );
   retireProposals(actor, doc.path);

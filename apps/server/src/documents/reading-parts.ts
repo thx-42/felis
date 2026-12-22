@@ -78,11 +78,15 @@ export function mergeParties(
         continue;
       }
       const party = local[link.partyId - 1];
+      const other = local[(link.toPartyId ?? 0) - 1];
       if (party)
         relations.push({
           ...link,
           party: party.name,
           partyId: result.indexOf(party) + 1,
+          ...(other
+            ? { toParty: other.name, toPartyId: result.indexOf(other) + 1 }
+            : {}),
         });
     }
     previous = current;

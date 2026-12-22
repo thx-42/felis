@@ -2,7 +2,7 @@ import type { Entity } from "@felis/shared";
 import { storedDocumentOf } from "../library/document-note.ts";
 import { memberLabel } from "../library/document-view.ts";
 import { entityKey } from "../library/knowledge.ts";
-import { indexedCards } from "../library/knowledge-index.ts";
+import { type Indexed, indexedCards } from "../library/knowledge-index.ts";
 import { libraryKey, readNoteContent } from "../library/note-file.ts";
 import { addObjectLinks } from "../library/object-links.ts";
 import { viewerOf } from "../people/card-access.ts";
@@ -23,22 +23,50 @@ function matchingEntity(keys: Set<string>, text: string) {
   };
 }
 
-const maxContextBytes = 3072;
+const maxContextBytes = 4096;
 
 /** A card carries one address once per file that wrote it. */
 const distinct = (values: readonly Entity[]) => [
   ...new Set(values.map((v) => v.label)),
 ];
 
-export async function readingContext(input: Parameters<ReadingAgent>[0]) {
+function cardLine(
+  row: Indexed,
+  matches: (item: Entity) => boolean,
+  addedBy: string,
+) {
+  const found = distinct(row.values.filter(matches)).slice(0, 5);
+  const facts = distinct(
+    row.values
+      .filter((v) => v.source !== row.id || v.kind !== "identifier")
+      .slice(1),
+  ).filter((label) => !found.includes(label) && label !== row.label);
+  return {
+    id: row.id,
+    name: row.label,
+    kind: row.kind,
+    ...(row.memberId === addedBy ? { uploader: true } : {}),
+    ...(found.length ? { matches: found } : {}),
+    ...(facts.length ? { facts: facts.slice(0, 6) } : {}),
+  };
+}
+
+/**
+ * What the workspace already knows that touches this file. Cards go by a short
+ * id (« c3 »): `ids` gives the real one of each.
+ */
+export async function readingContext(
+  input: Parameters<ReadingAgent>[0],
+): Promise<{ text: string; ids: Map<string, string> }> {
+  const none = { text: "", ids: new Map<string, string>() };
   const { db, target, path, dataDir } = input;
-  if (typeof target !== "string" && target.kind === "agent") return "";
+  if (typeof target !== "string" && target.kind === "agent") return none;
   const workspace = libraryKey(target);
   const { addedBy } = storedDocumentOf(
     path,
     await readNoteContent(dataDir, target, path),
   );
-  if (!addedBy) return "";
+  if (!addedBy) return none;
   const files = relatedFiles(db, workspace, path, input.text);
   const keys = new Set(files.get(path)?.map(entityKey));
   for (const key of objectClues(input.text).keys())
@@ -49,22 +77,7 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
     row.values = row.values.filter((value) => value.confirmed !== false);
   for (const key of addObjectLinks(db, workspace, visible, input.text))
     keys.add(`reference:${key}`);
-  const cards = visible.map((row) => {
-    const found = distinct(row.values.filter(matches)).slice(0, 5);
-    const facts = distinct(
-      row.values
-        .filter((v) => v.source !== row.id || v.kind !== "identifier")
-        .slice(1),
-    ).filter((label) => !found.includes(label) && label !== row.label);
-    return {
-      id: row.id,
-      name: row.label,
-      kind: row.kind,
-      ...(row.memberId === addedBy ? { uploader: true } : {}),
-      ...(found.length ? { matches: found } : {}),
-      ...(facts.length ? { facts: facts.slice(0, 6) } : {}),
-    };
-  });
+  const cards = visible.map((row) => cardLine(row, matches, addedBy));
   cards.sort(
     (a, b) =>
       Number(b.uploader ?? false) - Number(a.uploader ?? false) ||
@@ -84,9 +97,10 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
     matches: related
       .sort((a, b) => b.shared.length - a.shared.length)
       .slice(0, 4),
-    cards: cards.slice(0, 24),
+    cards: cards
+      .slice(0, 24)
+      .map((one, index) => ({ ...one, id: `c${index + 1}` })),
   };
-  // Repeated values left out, this holds the cards 4096 bytes held before.
   while (Buffer.byteLength(JSON.stringify(context)) > maxContextBytes) {
     if (context.cards.length > 1) context.cards.pop();
     else if (context.matches.length) context.matches.pop();
@@ -95,5 +109,8 @@ export async function readingContext(input: Parameters<ReadingAgent>[0]) {
       break;
     }
   }
-  return JSON.stringify(context);
+  const ids = new Map(
+    context.cards.map((one, index) => [one.id, cards[index]?.id ?? ""]),
+  );
+  return { text: JSON.stringify(context), ids };
 }

@@ -5483,5 +5483,13 @@ de naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
 ## D-377 — Une lecture coûte moins sans lire moins (2026-12-22)
 
 La réponse du modèle fait environ 80 % du coût d’une lecture. Il l’écrit désormais sur une ligne et
-sans les `highlight` à false ; le contexte n’envoie plus deux fois la même valeur (plafond abaissé de
-4096 à 3072 octets, pour les mêmes fiches) ; la date du jour, jusque-là envoyée vide, est remplie.
+sans les `highlight` à false (réglage d’affichage, aucune donnée retirée) ; le contexte n’envoie plus
+deux fois la même valeur, ce qui laisse la place à plus de fiches ; la date du jour, jusque-là envoyée
+vide, est remplie.
+
+## D-378 — Un lien nomme deux parties du fichier, pas une fiche (2026-12-22)
+
+Neuf liens utiles sur dix joignent deux parties du même fichier. Le modèle les désigne par leur
+position ; le code trouve leurs fiches une fois créées. Avant, un lien se perdait si la fiche de
+l’autre n’existait pas encore, et chaque lien coûtait un long identifiant. Une fiche que le fichier ne
+nomme pas reste désignée par un identifiant court (« c3 »).

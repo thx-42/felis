@@ -211,7 +211,7 @@ test("rejecting a relation retires its edge and blocks the next proposal", async
       relations: [
         {
           partyId: 1,
-          cardId: id,
+          cardId: "c1",
           relation: "Bailleur",
           evidence: "Bail",
           confidence: 84,
@@ -271,7 +271,7 @@ test("automatic links use the saved threshold and only doubtful facts reach chat
     expect(saved.status).toBe(200);
 
     const owner = party("Maison Indigo", "company");
-    const link = { partyId: 1, cardId: fact?.cardId, evidence: "Bail" };
+    const link = { partyId: 1, cardId: "c1", evidence: "Bail" };
     const reply = {
       ...invoice([owner]),
       relations: [

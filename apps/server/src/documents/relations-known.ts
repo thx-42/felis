@@ -24,7 +24,7 @@ export const claimsIdentity = (relation: string) =>
 
 /** The evidence quotes another party and never this one: a slip of number. */
 export function aboutAnother(
-  item: { party: string; evidence: string },
+  item: { party: string; toParty?: string | undefined; evidence: string },
   parties: readonly { name: string }[],
 ): boolean {
   const said = new Set(fold(item.evidence).split(" "));
@@ -34,6 +34,8 @@ export function aboutAnother(
       .some((word) => word.length >= 3 && said.has(word));
   return (
     !quoted(item.party) &&
+    // The other side of the tie may well be the one quoted.
+    !quoted(item.toParty ?? "") &&
     parties.some((party) => party.name !== item.party && quoted(party.name))
   );
 }

@@ -89,8 +89,12 @@ export const modelPartySchema = documentPartySchema.extend({
   data: atMost(modelDataSchema, 10),
 });
 export const modelRelationSchema = relationSchema
-  .omit({ party: true })
-  .extend({ partyId: z.number().int().min(1).max(10) });
+  .omit({ party: true, toParty: true })
+  .extend({
+    partyId: z.number().int().min(1).max(10),
+    toPartyId: z.number().int().min(1).max(10).nullish(),
+    cardId: z.string().max(100).nullish(),
+  });
 export const modelReadingSchema = documentReadingSchema.extend({
   relations: atMost(modelRelationSchema, 20).default([]),
   parties: atMost(modelPartySchema, 10),

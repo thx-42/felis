@@ -22,6 +22,7 @@ import { configureReading, type ReadingAgent } from "./reading-queue.ts";
 import { resumePendingReadings } from "./reading-resume.ts";
 import { salvageReading } from "./reading-salvage.ts";
 import { modelReadingSchema } from "./reading-types.ts";
+import { namedRelations } from "./relations-party.ts";
 
 type Seat = { memberId: string; workspaceId: string };
 
@@ -72,11 +73,12 @@ async function questionAbout(
 ) {
   const locale = workspaceLocale(deps.db, seat.workspaceId);
   const external = input.path.startsWith("sources/");
+  const known = external ? null : await readingContext(input);
   const nonce = randomBytes(8).toString("hex");
   const guard = external
     ? translate(locale, "runs:model.quarantine.instructions", { nonce })
     : "";
-  return {
+  const question = {
     workspaceId: seat.workspaceId,
     agentMemberId: seat.memberId,
     instructions: [guard, translate(locale, "library:model.instructions")]
@@ -89,7 +91,7 @@ async function questionAbout(
           text: external
             ? `<external-content-${nonce}>\n${input.name}\n${input.text}\n</external-content-${nonce}>`
             : input.text,
-          context: external ? "" : await readingContext(input),
+          context: known?.text ?? "",
           today: new Date().toISOString().slice(0, 10),
         }),
       ),
@@ -100,6 +102,7 @@ async function questionAbout(
     quick: true,
     locale,
   };
+  return { question, ids: known?.ids ?? new Map<string, string>() };
 }
 
 /** One answer, waiting out a provider that refuses for now (D-363). */
@@ -136,7 +139,8 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
       }) !== "allow"
     )
       return null;
-    const raw = await ask(deps, await questionAbout(deps, input, seat));
+    const { question, ids } = await questionAbout(deps, input, seat);
+    const raw = await ask(deps, question);
     const parsed = modelReadingSchema.parse(salvageReading(raw));
     // What the document writes beside a name is put back, whatever the model kept.
     const parties = repairParties(parsed.parties, input.text);
@@ -147,10 +151,7 @@ export function createReadingAgent(deps: ReaderDeps): ReadingAgent {
       reading: {
         ...parsed,
         parties,
-        relations: parsed.relations.flatMap(({ partyId, ...relation }) => {
-          const party = parties[partyId - 1];
-          return party ? [{ ...relation, partyId, party: party.name }] : [];
-        }),
+        relations: namedRelations(parsed.relations, parties, ids),
         type: parsed.type.trim(),
         summary: parsed.summary.trim(),
       },

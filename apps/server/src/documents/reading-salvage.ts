@@ -86,7 +86,10 @@ export function salvageReading(raw: unknown): unknown {
   const { kept, places } = parties(parsed.data.parties);
   const moved = items(modelRelationSchema, relations).flatMap((relation) => {
     const partyId = places.get(relation.partyId);
-    return partyId === undefined ? [] : [{ ...relation, partyId }];
+    if (partyId === undefined) return [];
+    return [
+      { ...relation, partyId, toPartyId: places.get(relation.toPartyId) },
+    ];
   });
   return {
     ...fields(modelReadingSchema, parsed.data),
