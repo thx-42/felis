@@ -56,20 +56,18 @@ export function indexedCards(
   viewer: CardViewer,
   rebuild = false,
 ): Indexed[] {
+  // One query for every card and its cached entities: this runs for each file
+  // read, over every card of the workspace.
   const rows = db
-    .select()
+    .select({ row: card, cached: cardEntities })
     .from(card)
+    .leftJoin(cardEntities, eq(cardEntities.cardId, card.id))
     .where(eq(card.workspaceId, workspace))
     .orderBy(card.id)
     .all();
   return rows
-    .filter((row) => maySeeCard(viewer, row))
-    .map((row) => {
-      const cached = db
-        .select()
-        .from(cardEntities)
-        .where(eq(cardEntities.cardId, row.id))
-        .get();
+    .filter(({ row }) => maySeeCard(viewer, row))
+    .map(({ row, cached }) => {
       let values: Entity[];
       if (cached && !rebuild)
         values = entitySchema.array().parse(cached.entities);
