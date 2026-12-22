@@ -5413,3 +5413,6 @@ entre fiches sur 600 fichiers contre 100 sur `dev`. La consigne demande maintena
 (famille, bail, emploi, école, soin, clientèle). En rejeu sur 300 lectures, les liens passent de
 moins de 100 à 555, sans perte de complétude ni de vitesse. Elle demande aussi de toujours nommer
 l’organisme qui délivre le papier.
+
+Un lien ne joint jamais une partie à sa propre fiche : la consigne dit quelle fiche viser (sur 300
+lectures rejouées, 117 paires distinctes au lieu de 100, 4 liens de famille faux au lieu de 9).
