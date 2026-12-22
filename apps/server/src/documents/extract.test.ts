@@ -53,7 +53,10 @@ function pngImage(png: Buffer): PdfImage {
 }
 
 function mixedPdf(text: string, png: Buffer): Buffer {
-  const image = pngImage(png);
+  return imagePdf(text, pngImage(png));
+}
+
+function imagePdf(text: string, image: PdfImage): Buffer {
   const content = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET\nq 400 0 0 186 72 400 cm /Im0 Do Q`;
   const objects: Buffer[] = [
     Buffer.from("<< /Type /Catalog /Pages 2 0 R >>"),
@@ -269,4 +272,27 @@ test("a Windows-encoded text keeps its accents", async () => {
     name: "ancien.txt",
   });
   expect(extracted?.text).toBe("Réglé");
+});
+
+test("one damaged byte does not garble the accents of an UTF-8 text", async () => {
+  const text = Buffer.from("Réglé à échéance");
+  const extracted = await extractText({
+    bytes: Buffer.concat([text, Buffer.from([0xc3])]),
+    mediaType: "text/plain",
+    name: "coupe.txt",
+  });
+  expect(extracted?.text).toBe("Réglé à échéance\uFFFD");
+});
+
+test("a scan too large to be decoded is reported as unread", async () => {
+  const plan = await extractText({
+    bytes: imagePdf("", {
+      width: 9933,
+      height: 7016,
+      data: Buffer.alloc(0),
+    }),
+    mediaType: "application/pdf",
+    name: "plan.pdf",
+  });
+  expect(plan?.unread).toEqual(["page 1 image"]);
 });

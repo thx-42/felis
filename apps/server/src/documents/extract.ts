@@ -159,13 +159,17 @@ export function readableMediaType(mediaType: string, name: string): boolean {
   );
 }
 
-/** UTF-8, else the Windows encoding older exports use: accents survive. */
+/**
+ * UTF-8, else the Windows encoding older exports use: accents survive. One
+ * damaged byte in an UTF-8 text does not make it a Windows one.
+ */
 function decodeText(bytes: Uint8Array): string {
-  try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder("windows-1252").decode(bytes);
-  }
+  const text = new TextDecoder("utf-8").decode(bytes);
+  const damaged = text.match(/\uFFFD/gu)?.length ?? 0;
+  const accented = text.match(/[^\p{ASCII}\uFFFD]/gu)?.length ?? 0;
+  return damaged > accented
+    ? new TextDecoder("windows-1252").decode(bytes)
+    : text;
 }
 
 async function unreadable<T>(work: Promise<T>): Promise<T> {
