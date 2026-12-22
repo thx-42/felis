@@ -1,4 +1,5 @@
 import type { DocumentParty } from "@felis/shared";
+import { birthNames } from "./birth-name.ts";
 import { clue } from "./identity-clue.ts";
 import { type Field, statsOf } from "./identity-stats.ts";
 import { type MatchCandidate, matchScore } from "./name-match.ts";
@@ -8,6 +9,8 @@ export type Resolvable = MatchCandidate & {
   kind: "person" | "company";
   /** Names the card is being asked about, not yet confirmed: they rank, never link. */
   pending?: string[];
+  /** Named here with someone of their household, at one address (`companions`). */
+  companion?: boolean;
 };
 export type Ranked<T extends Resolvable> = ReturnType<typeof matchScore> & {
   candidate: T;
@@ -17,8 +20,43 @@ export type Ranked<T extends Resolvable> = ReturnType<typeof matchScore> & {
 /** A reading with only a family name is a man or a woman of that family. */
 const exclusive = clue("exclusive", "person", 3.5);
 
+/** Two people of one home are named together again: it is that household. */
+const together = clue("companion", "person", 6);
+
 /** Sharing these does not make two cards rivals for the same reading. */
 const weakShared = new Set(["address", "sex", "sexGuess"]);
+
+/** The best score, by the names in use or by the name either was born with. */
+function scoreByAnyName(
+  input: Parameters<typeof matchScore>[0],
+  candidate: Resolvable,
+  stats: Parameters<typeof matchScore>[2],
+  extra: Parameters<typeof matchScore>[3],
+) {
+  let best = matchScore(input, candidate, stats, extra);
+  if (input.kind === "company") return best;
+  const tries = [
+    ...birthNames(candidate.names, candidate.facts).map((name) => ({
+      input,
+      // Same person, same civility: only the family name changes.
+      names: [name],
+    })),
+    ...birthNames([input.name], input.data).map((name) => ({
+      input: { ...input, name },
+      names: candidate.names,
+    })),
+  ];
+  for (const one of tries) {
+    const other = matchScore(
+      one.input,
+      { ...candidate, names: one.names },
+      stats,
+      extra,
+    );
+    if (other.logit > best.logit) best = other;
+  }
+  return best;
+}
 
 function rank<T extends Resolvable>(
   name: string,
@@ -28,12 +66,14 @@ function rank<T extends Resolvable>(
   const stats = statsOf(eligible);
   const input = { name, kind: party.kind, data: party.data };
   const all: Ranked<T>[] = eligible.map((candidate) => {
-    const base = matchScore(input, candidate, stats);
+    const extra = candidate.companion ? [together] : [];
+    const base = scoreByAnyName(input, candidate, stats, extra);
     if (!candidate.pending?.length) return { candidate, ...base };
     const asked = matchScore(
       input,
       { ...candidate, names: [...candidate.names, ...candidate.pending] },
       stats,
+      extra,
     );
     return asked.logit > base.logit
       ? { candidate, ...asked, provisional: true }
@@ -78,7 +118,19 @@ function bareIsFamily(name: string, cardNames: readonly string[]): boolean {
 }
 
 /** What settles who someone is, apart from how they are written. */
-const identifiers = ["email", "phone", "birthDate", "nir", "siren", "iban"];
+const identifiers = [
+  "email",
+  "phone",
+  "birthDate",
+  "nir",
+  "siren",
+  "iban",
+  "companion",
+];
+/** A registration number written alike is one company, even with a wrong check digit. */
+const registration = /\b(?:siren|siret|tva|vat)\b/u;
+const identifies = (field: string) =>
+  identifiers.includes(field) || registration.test(field);
 /** Clues that do not tell people of one name apart. */
 const weakClues = new Set(["sex", "sexGuess", "initial", "exclusive", "extra"]);
 
@@ -102,16 +154,29 @@ function mayLink(result: ReturnType<typeof matchScore>, name: string): boolean {
   const moved =
     (result.different.includes("address") ||
       result.different.includes("city")) &&
-    !result.shared.some((field) => identifiers.includes(field));
+    !result.shared.some(identifies);
   // « Bob Martin » with Alice Martin's e-mail is her husband as well as a typo:
   // "unknown" is a differing word not known to be a first or a family name.
-  const contradicted = ["given", "family", "unknown", "sex"].some((field) =>
-    result.different.includes(field),
-  );
+  const contradicted = [
+    "given",
+    "family",
+    "unknown",
+    "sex",
+    "age",
+    "title",
+  ].some((field) => result.different.includes(field));
+  return (firm || result.shared.some(identifies)) && !moved && !contradicted;
+}
+
+/**
+ * The same first and family name with nothing solid against it is at least a
+ * question: a second card of the same name would be made without a word.
+ */
+function deservesQuestion(result: ReturnType<typeof matchScore>): boolean {
   return (
-    (firm || result.shared.some((f) => identifiers.includes(f))) &&
-    !moved &&
-    !contradicted
+    result.reasons.includes("sameName") &&
+    ["given", "family"].every((field) => result.shared.includes(field)) &&
+    !result.clues.some((one) => one.bits <= -6)
   );
 }
 
@@ -133,6 +198,11 @@ export function bestCandidate<T extends Resolvable>(
       mayLink(result, name) && !result.provisional
         ? result
         : { ...result, score: Math.min(result.score, linkAt - 1) },
+    )
+    .map((result) =>
+      result.score < 50 && deservesQuestion(result)
+        ? { ...result, score: 50 }
+        : result,
     )
     .filter((result) => result.score >= 50)
     .sort(

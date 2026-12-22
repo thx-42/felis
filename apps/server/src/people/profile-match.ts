@@ -6,7 +6,7 @@ import { openField } from "../documents/open-clues.ts";
 type Field = { key: string; value: string };
 const labels = {
   birthDate:
-    /^(?:date de naissance|ne le|nee le|birth date|date of birth|dob|fecha de nacimiento|geburtsdatum|生年月日|出生日期)$/,
+    /^(?:date(?: et lieu)? de naissance|ne le|nee le|date and place of birth|birth date|date of birth|dob|fecha de nacimiento|geburtsdatum|生年月日|出生日期)$/,
   birthPlace:
     /^(?:(?:lieu|ville|commune) de naissance|ne a|nee a|place of birth|birthplace|birth city|lugar de nacimiento|geburtsort|出生地)$/,
   city: /^(?:ville|commune|ville de residence|city|town|ciudad|stadt|市区町村|城市)$/,
@@ -20,15 +20,47 @@ const labels = {
 type Key = keyof typeof labels;
 const keys = Object.keys(labels) as Key[];
 const norm = (value: string) => fold(value.normalize("NFKC"));
+/** Month names in every language felis speaks, as folded words. */
+const months = new Map(
+  ["fr", "en", "es", "de"].flatMap((locale) =>
+    Array.from({ length: 12 }, (_, month) => {
+      const name = new Intl.DateTimeFormat(locale, {
+        month: "long",
+        timeZone: "UTC",
+      }).format(new Date(Date.UTC(2000, month, 1)));
+      return [norm(name), String(month + 1).padStart(2, "0")] as const;
+    }),
+  ),
+);
+
+/** « 14/03/1981 », « 14 mars 1981 à Lyon » and « March 14, 1981 » are 1981-03-14. */
+function dateIn(folded: string): string | undefined {
+  const day = (one = "") => one.padStart(2, "0");
+  const iso = /(?<!\d)(\d{4}) (\d\d) (\d\d)(?!\d)/u.exec(folded);
+  const numeric = /(?<!\d)(\d{1,2}) (\d{1,2}) (\d{4})(?!\d)/u.exec(folded);
+  const written =
+    /(?<!\d)(\d{1,2})(?:er|st|nd|rd|th)? (?:de )?(\p{L}+) (?:de )?(\d{4})(?!\d)/u.exec(
+      folded,
+    );
+  const english = /(\p{L}+) (\d{1,2})(?:st|nd|rd|th)? (\d{4})(?!\d)/u.exec(
+    folded,
+  );
+  const found = iso
+    ? [iso[1], iso[2], iso[3]]
+    : numeric
+      ? [numeric[3], day(numeric[2]), day(numeric[1])]
+      : months.has(written?.[2] ?? "")
+        ? [written?.[3], months.get(written?.[2] ?? ""), day(written?.[1])]
+        : [english?.[3], months.get(english?.[1] ?? ""), day(english?.[2])];
+  return z.iso.date().safeParse(found.join("-")).data;
+}
+
 function normalized(k: Key, value: string) {
   const v = norm(value);
   if (!v || /^(inconnu|unknown|n a|non renseigne|neant|none|nc)$/.test(v))
     return;
   if (k === "birthDate") {
-    const iso = v
-      .replace(/^(\d\d) (\d\d) (\d{4})$/, "$3 $2 $1")
-      .replaceAll(" ", "-");
-    return z.iso.date().safeParse(iso).data;
+    return dateIn(v);
   }
   if (k === "sex") {
     if (/^(m|h|homme|masculin|male|男)$/.test(v)) return "m";

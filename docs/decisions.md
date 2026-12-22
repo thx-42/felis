@@ -5351,3 +5351,12 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
   sont ouverts avec `normalizeMessageContent` de Baileys ; une mention dans une légende compte.
 - **État** : une connexion jamais démarrée est un avertissement, une bêta en attente de Meta est
   « éteinte », un compte WhatsApp délié depuis le téléphone est une erreur. Avant, tout était vert.
+
+## D-369 — Une personne, une fiche ; une paire, une question (2026-12-22)
+
+Une même personne est reconnue malgré un déménagement quand un proche de son foyer est nommé avec
+elle à la nouvelle adresse. Un prénom seul ne crée plus de fiche : deux indices le rattachent à un
+proche, un seul pose une question. Âge et civilité empêchent de confondre un enfant et un parent
+homonymes. Un lien entre deux fiches n'est demandé qu'une fois, quelle que soit sa formulation. La
+fiche d'un membre est créée dès qu'un document donne son nom complet. Limite connue : deux couples
+de mêmes prénoms et nom sont confondus. Détail : `docs/ingestion-nuit/OPUS-identites.md`.

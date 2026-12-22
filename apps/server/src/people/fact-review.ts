@@ -29,6 +29,20 @@ export function rejected(
     .get();
 }
 
+/** Every value refused under one key, read once for a whole document. */
+export function refusals(db: Database, key: string) {
+  const refused = new Set(
+    db
+      .select({ cardId: rejectedFact.cardId, value: rejectedFact.value })
+      .from(rejectedFact)
+      .where(eq(rejectedFact.key, normalized(key)))
+      .all()
+      .map((row) => `${row.cardId} ${row.value}`),
+  );
+  return (cardId: string, value: string) =>
+    refused.has(`${cardId} ${normalized(value)}`);
+}
+
 export function rememberRejection(
   db: Database,
   cardId: string,
