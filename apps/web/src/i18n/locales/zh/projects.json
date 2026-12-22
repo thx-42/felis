@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "启动",
-    "stop": "停止",
-    "offTitle": "项目正在休眠",
-    "offText": "启动后即可实时查看处理器、内存和磁盘。新建会话也会启动它。"
+    "stop": "停止"
   },
   "menu": {
     "label": "项目操作",
@@ -127,7 +125,9 @@
     "leadNone": "无人",
     "leadHelp": "无需提及即可在项目对话中回复。",
     "noAgents": "此工作区中没有智能体。",
-    "vaultValue": "保险库 · {{name}}"
+    "vaultValue": "保险库 · {{name}}",
+    "machine": "机器",
+    "activity": "活动"
   },
   "open": "打开",
   "ide": {
@@ -304,9 +304,7 @@
     "inbox": "对话",
     "newIn": "在 {{name}} 中新建对话",
     "agentLabel": "谁来工作",
-    "noEditor": "没有智能体可以编辑此项目：请在项目设置中授予该权限。",
-    "ownBranchHint": "在合并之前，它的改动与其他会话保持隔离。",
-    "pick": "请在左侧选择一个对话。",
+    "ownBranchHint": "在合并之前，它的改动与其他对话保持隔离。",
     "openAsChat": "以对话方式打开",
     "stopped": "项目已关闭。",
     "state": {
@@ -314,17 +312,11 @@
       "closed": "已关闭",
       "waiting": "等待中"
     },
-    "panels": {
-      "diff": "差异",
-      "preview": "预览",
-      "terminal": "终端",
-      "editor": "VS Code"
-    },
     "foldInbox": "折叠或展开对话列表（Ctrl+B）",
     "manage": "全部项目",
     "diff": {
       "binary": "二进制文件：没有可显示的行。",
-      "over": "会话已结束：其文件夹已不存在。",
+      "over": "对话已结束：其文件夹已不存在。",
       "empty": "这里没有可查看的内容。",
       "restore": "回到第 {{n}} 轮",
       "scope": {
@@ -337,7 +329,7 @@
       "attach": "附加到下一条消息",
       "commentNote": "关于 {{path}} 第 {{line}} 行（“{{code}}”）的评论：{{comment}}",
       "restoreTitle": "返回到第 {{n}} 回合？",
-      "restoreBody": "会话文件夹将恢复到第 {{n}} 回合结束时的状态。此后更改的所有内容都会被删除，包括你自己的修改。提交会保留。",
+      "restoreBody": "对话文件夹将恢复到第 {{n}} 回合结束时的状态。此后更改的所有内容都会被删除，包括你自己的修改。提交会保留。",
       "restoreConfirm": "返回"
     },
     "who": {
@@ -368,7 +360,7 @@
     },
     "git": {
       "commit": "提交",
-      "commitTitle": "提交会话的工作",
+      "commitTitle": "提交对话的工作",
       "message": "提交信息",
       "push": "推送",
       "pr": "拉取请求",
@@ -377,12 +369,12 @@
       "mergeInto": "{{branch}} → {{base}}",
       "files": "{{count}} 个文件 · {{commits}} 个提交",
       "noConflict": "与 {{base}} 没有冲突。",
-      "conflicts": "与 {{base}} 存在冲突：{{files}}。请在会话中解决冲突，然后重试。",
-      "dropBranch": "合并后删除分支并关闭会话",
+      "conflicts": "与 {{base}} 存在冲突：{{files}}。请在对话中解决冲突，然后重试。",
+      "dropBranch": "合并后删除分支并关闭对话",
       "pushed": "已推送。",
       "working": "…",
       "cancel": "取消",
-      "uncommitted": "会话中有未提交的工作：{{files}}。请在合并前提交。"
+      "uncommitted": "对话中有未提交的工作：{{files}}。请在合并前提交。"
     },
     "editor": {
       "starting": "VS Code 正在启动…",
@@ -390,51 +382,22 @@
       "frameTitle": "VS Code"
     },
     "card": {
-      "title": "代码会话",
+      "title": "代码对话",
       "project": "项目",
-      "launch": "开始会话",
-      "linked": "卡片已关联到此会话"
+      "launch": "开始对话",
+      "linked": "卡片已关联到此对话"
     },
     "actions": "项目操作",
-    "phone": {
-      "sessions": "对话",
-      "chat": "对话",
-      "review": "审查"
-    },
     "projectChat": "项目对话",
     "back": "返回",
-    "fold": "折叠或展开 {{name}}",
     "newSession": "新对话",
-    "noSession": "还没有对话。",
     "draft": {
-      "heading": "要做什么？",
-      "hint": "描述任务：对话会自动打开并命名。",
       "label": "要发送的消息",
       "send": "发送",
       "example1": "在页面顶部添加导航菜单",
       "example2": "修正首页标题",
       "example3": "为表单编写测试",
       "example4": "说明一下这个项目是如何组织的"
-    },
-    "layout": {
-      "tools": "窗格",
-      "kindOf": "窗格内容：{{kind}}",
-      "splitRow": "向右拆分",
-      "splitCol": "向下拆分",
-      "close": "关闭窗格",
-      "tooSmall": "此窗格太小，无法拆分：请先放大。",
-      "replaced": "空间不足：“{{from}}”窗格已变为“{{to}}”。",
-      "noVm": "目前没有智能体在使用电脑。",
-      "noReview": "更改会显示在代码对话中。",
-      "kind": {
-        "chat": "对话",
-        "browser": "浏览器",
-        "code": "VS Code",
-        "term": "终端",
-        "vm": "虚拟机",
-        "diff": "更改"
-      },
-      "dismiss": "关闭提示"
     },
     "branch": {
       "label": "分支",
@@ -457,7 +420,7 @@
       "remove": "移除 {{name}}"
     },
     "sessions": {
-      "title": "会话",
+      "title": "对话",
       "empty": "暂无"
     },
     "starters": {
@@ -473,20 +436,61 @@
         "title": "探索代码",
         "text": "先理解再修改"
       }
+    },
+    "work": {
+      "preview": "预览",
+      "changes": "更改",
+      "files": "文件",
+      "terminal": "终端",
+      "full": "全屏",
+      "leaveFull": "退出全屏",
+      "chat": "对话",
+      "result": "结果",
+      "more": "更多操作",
+      "copyBranch": "复制分支名称",
+      "openCard": "查看关联的卡片"
+    },
+    "list": {
+      "waiting": "等你处理",
+      "ended_other": "{{count}} 个已结束"
+    },
+    "wake": {
+      "waking": "{{name}} 正在启动，随后会立即发送你的消息。",
+      "failed": "{{name}} 未能启动。你的消息已保留：请在项目设置中检查其机器，然后重新发送。",
+      "timeout": "{{name}} 启动时间过长。你的消息已保留：请稍后重新发送。"
+    },
+    "home": {
+      "heading": "我们来做什么？",
+      "kindLabel": "如何开始",
+      "kind": {
+        "code": "写代码",
+        "design": "先做设计",
+        "app": "小应用"
+      },
+      "example": {
+        "design": "首页：预订前要能看到价格",
+        "app": "一个跟踪进行中维修的工具",
+        "first": "一个可以预约工坊的网站"
+      },
+      "firstProject": "创建项目",
+      "resume": "继续",
+      "activity": {
+        "waiting": "等你处理",
+        "working": "工作中",
+        "idle": "已暂停"
+      },
+      "letIn": "还没有智能体可以修改 {{project}}。要允许谁？",
+      "letInAgent": "允许 {{name}}"
     }
   },
   "newHint": "Git 仓库或空文件夹",
   "search": "搜索项目",
-  "sessionCount_other": "{{count}} 个会话",
+  "sessionCount_other": "{{count}} 个对话",
   "waitingCount_other": "{{count}} 个在等你",
   "stats": {
     "seconds": "{{seconds}} 秒",
     "minutes": "{{minutes}} 分钟",
     "hours": "{{hours}} 小时 {{minutes}} 分"
-  },
-  "overview": {
-    "newSession": "新会话",
-    "chat": "对话"
   },
   "env": {
     "title": "机器",
@@ -512,7 +516,6 @@
     "diskFree": "空闲 {{free}} GB"
   },
   "activity": {
-    "title": "活动",
     "daily": "逐日统计，近 6 个月",
     "metric": {
       "messages": "消息",
@@ -546,8 +549,8 @@
     "added": "新增",
     "removed": "删除",
     "crew": "谁在工作",
-    "sessions": "会话",
+    "sessions": "对话",
     "sessionsOpen": "进行中",
-    "emptyLine": "活动（消息、代码行、回合、令牌）将在第一次会话后显示在这里。"
+    "emptyLine": "活动（消息、代码行、回合、令牌）将在第一次对话后显示在这里。"
   }
 }

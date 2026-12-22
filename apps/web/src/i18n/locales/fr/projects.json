@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "Allumer",
-    "stop": "Éteindre",
-    "offTitle": "Le projet dort",
-    "offText": "Allume-le pour voir le processeur, la mémoire et le disque en direct. Une nouvelle session l’allume aussi."
+    "stop": "Éteindre"
   },
   "menu": {
     "label": "Actions du projet",
@@ -127,7 +125,9 @@
     "leadNone": "Personne",
     "leadHelp": "Il répond dans la conversation du projet sans qu’on le mentionne.",
     "noAgents": "Aucun agent dans ce workspace.",
-    "vaultValue": "coffre · {{name}}"
+    "vaultValue": "coffre · {{name}}",
+    "machine": "Machine",
+    "activity": "Activité"
   },
   "open": "Ouvrir",
   "ide": {
@@ -306,9 +306,7 @@
     "inbox": "Conversations",
     "newIn": "Nouvelle conversation dans {{name}}",
     "agentLabel": "Qui travaille",
-    "noEditor": "Aucun agent n’a le droit de modifier ce projet : donne-lui ce droit dans les réglages du projet.",
-    "ownBranchHint": "Ses changements ne touchent pas ceux des autres sessions ; tu les fusionnes quand ils te vont.",
-    "pick": "Choisis une conversation à gauche.",
+    "ownBranchHint": "Ses changements ne touchent pas ceux des autres conversations ; tu les fusionnes quand ils te vont.",
     "openAsChat": "Ouvrir comme conversation",
     "stopped": "Le projet est éteint.",
     "state": {
@@ -316,17 +314,11 @@
       "closed": "close",
       "waiting": "t’attend"
     },
-    "panels": {
-      "diff": "Diff",
-      "preview": "Aperçu",
-      "terminal": "Terminal",
-      "editor": "VS Code"
-    },
     "foldInbox": "Replier ou ouvrir les conversations (Ctrl+B)",
     "manage": "Tous les projets",
     "diff": {
       "binary": "Fichier binaire : pas de lignes à montrer.",
-      "over": "La session est finie : son dossier n’existe plus.",
+      "over": "La conversation est finie : son dossier n’existe plus.",
       "empty": "Rien à relire ici.",
       "restore": "Revenir au tour {{n}}",
       "scope": {
@@ -339,7 +331,7 @@
       "attach": "Joindre au prochain message",
       "commentNote": "Commentaire sur {{path}}, ligne {{line}} (« {{code}} ») : {{comment}}",
       "restoreTitle": "Revenir au tour {{n}} ?",
-      "restoreBody": "Le dossier de la session reprend l'état de la fin du tour {{n}}. Tout ce qui a changé depuis est supprimé, tes propres modifications comprises. Les commits restent.",
+      "restoreBody": "Le dossier de la conversation reprend l'état de la fin du tour {{n}}. Tout ce qui a changé depuis est supprimé, tes propres modifications comprises. Les commits restent.",
       "restoreConfirm": "Revenir"
     },
     "who": {
@@ -370,7 +362,7 @@
     },
     "git": {
       "commit": "Valider",
-      "commitTitle": "Valider le travail de la session",
+      "commitTitle": "Valider le travail de la conversation",
       "message": "Message",
       "push": "Pousser",
       "pr": "Pull request",
@@ -379,12 +371,12 @@
       "mergeInto": "{{branch}} → {{base}}",
       "files": "{{count}} fichiers · {{commits}} commits",
       "noConflict": "Aucun conflit avec {{base}}.",
-      "conflicts": "Conflits avec {{base}} : {{files}}. Résous-les dans la session, puis recommence.",
-      "dropBranch": "Supprimer la branche et clore la session après la fusion",
+      "conflicts": "Conflits avec {{base}} : {{files}}. Résous-les dans la conversation, puis recommence.",
+      "dropBranch": "Supprimer la branche et clore la conversation après la fusion",
       "pushed": "Poussé.",
       "working": "…",
       "cancel": "Annuler",
-      "uncommitted": "Travail non validé dans la session : {{files}}. Valide-le avant de fusionner."
+      "uncommitted": "Travail non validé dans la conversation : {{files}}. Valide-le avant de fusionner."
     },
     "editor": {
       "starting": "VS Code démarre…",
@@ -392,51 +384,22 @@
       "frameTitle": "VS Code"
     },
     "card": {
-      "title": "Sessions de code",
+      "title": "Conversations de code",
       "project": "Projet",
-      "launch": "Lancer une session",
-      "linked": "Carte liée à cette session"
+      "launch": "Lancer une conversation",
+      "linked": "Carte liée à cette conversation"
     },
     "actions": "Actions du projet",
-    "phone": {
-      "sessions": "Conversations",
-      "chat": "Conversation",
-      "review": "Revue"
-    },
     "projectChat": "Conversation du projet",
     "back": "Retour",
-    "fold": "Replier ou ouvrir {{name}}",
     "newSession": "Nouvelle conversation",
-    "noSession": "Aucune conversation pour l’instant.",
     "draft": {
-      "heading": "Que faut-il faire ?",
-      "hint": "Décris la tâche : la conversation s’ouvre et se nomme toute seule.",
       "label": "Message à envoyer",
       "send": "Envoyer",
       "example1": "Ajoute un menu de navigation en haut de la page",
       "example2": "Corrige le titre de l’accueil",
       "example3": "Écris des tests pour le formulaire",
       "example4": "Explique-moi comment le projet est organisé"
-    },
-    "layout": {
-      "tools": "Volets",
-      "kindOf": "Contenu du volet : {{kind}}",
-      "splitRow": "Couper à droite",
-      "splitCol": "Couper en dessous",
-      "close": "Fermer le volet",
-      "tooSmall": "Ce volet est trop petit pour être coupé : agrandis-le d’abord.",
-      "replaced": "Plus de place : le volet « {{from}} » est devenu « {{to}} ».",
-      "noVm": "Aucun agent ne se sert d’un ordinateur en ce moment.",
-      "noReview": "Les changements s’affichent dans une conversation de code.",
-      "kind": {
-        "chat": "Conversation",
-        "browser": "Navigateur",
-        "code": "VS Code",
-        "term": "Terminal",
-        "vm": "VM",
-        "diff": "Changements"
-      },
-      "dismiss": "Fermer le message"
     },
     "branch": {
       "label": "Branche",
@@ -459,7 +422,7 @@
       "remove": "Retirer {{name}}"
     },
     "sessions": {
-      "title": "Sessions",
+      "title": "Conversations",
       "empty": "aucune pour l’instant"
     },
     "starters": {
@@ -475,22 +438,64 @@
         "title": "Explorer le code",
         "text": "Comprendre avant de toucher"
       }
+    },
+    "work": {
+      "preview": "Aperçu",
+      "changes": "Changements",
+      "files": "Fichiers",
+      "terminal": "Terminal",
+      "full": "Plein écran",
+      "leaveFull": "Quitter le plein écran",
+      "chat": "Conversation",
+      "result": "Résultat",
+      "more": "Autres actions",
+      "copyBranch": "Copier le nom de la branche",
+      "openCard": "Voir la carte liée"
+    },
+    "list": {
+      "waiting": "T’attend",
+      "ended_one": "{{count}} terminée",
+      "ended_other": "{{count}} terminées"
+    },
+    "wake": {
+      "waking": "{{name}} s’allume, ton message part juste après.",
+      "failed": "{{name}} ne s’est pas allumé. Ton message est gardé : regarde sa machine dans les réglages du projet, puis renvoie-le.",
+      "timeout": "{{name}} met trop de temps à s’allumer. Ton message est gardé : renvoie-le dans un moment."
+    },
+    "home": {
+      "heading": "Qu’est-ce qu’on fabrique ?",
+      "kindLabel": "Par quoi commencer",
+      "kind": {
+        "code": "Coder",
+        "design": "Dessiner d’abord",
+        "app": "Mini-app"
+      },
+      "example": {
+        "design": "La page d’accueil : on doit voir le prix avant de réserver",
+        "app": "Un outil pour suivre les réparations en cours",
+        "first": "Un site pour prendre rendez-vous à l’atelier"
+      },
+      "firstProject": "Créer le projet",
+      "resume": "Reprendre",
+      "activity": {
+        "waiting": "T’attend",
+        "working": "Au travail",
+        "idle": "En pause"
+      },
+      "letIn": "Aucun agent ne peut encore modifier {{project}}. À qui l’ouvrir ?",
+      "letInAgent": "Autoriser {{name}}"
     }
   },
   "newHint": "Dépôt Git ou dossier vide",
   "search": "Chercher un projet",
-  "sessionCount_one": "{{count}} session",
-  "sessionCount_other": "{{count}} sessions",
+  "sessionCount_one": "{{count}} conversation",
+  "sessionCount_other": "{{count}} conversations",
   "waitingCount_one": "{{count}} t’attend",
   "waitingCount_other": "{{count}} t’attendent",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
-  },
-  "overview": {
-    "newSession": "Nouvelle session",
-    "chat": "Conversation"
   },
   "env": {
     "title": "Machine",
@@ -517,7 +522,6 @@
     "diskFree": "{{free}} Go libres"
   },
   "activity": {
-    "title": "Activité",
     "daily": "Jour par jour, sur 6 mois",
     "metric": {
       "messages": "Messages",
@@ -553,8 +557,8 @@
     "added": "Ajoutées",
     "removed": "Retirées",
     "crew": "Qui travaille",
-    "sessions": "Sessions",
+    "sessions": "Conversations",
     "sessionsOpen": "En cours",
-    "emptyLine": "L’activité (messages, lignes, tours, jetons) apparaîtra ici après la première session."
+    "emptyLine": "L’activité (messages, lignes, tours, jetons) apparaîtra ici après la première conversation."
   }
 }

@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "起動",
-    "stop": "停止",
-    "offTitle": "プロジェクトは眠っています",
-    "offText": "起動すると、CPU・メモリ・ディスクをリアルタイムで確認できます。新しいセッションを始めても起動します。"
+    "stop": "停止"
   },
   "menu": {
     "label": "プロジェクトの操作",
@@ -127,7 +125,9 @@
     "leadNone": "なし",
     "leadHelp": "メンションされなくてもプロジェクトの会話で応答します。",
     "noAgents": "このワークスペースにはエージェントがいません。",
-    "vaultValue": "vault · {{name}}"
+    "vaultValue": "vault · {{name}}",
+    "machine": "マシン",
+    "activity": "アクティビティ"
   },
   "open": "開く",
   "ide": {
@@ -304,9 +304,7 @@
     "inbox": "会話",
     "newIn": "{{name}} で新しい会話",
     "agentLabel": "作業するエージェント",
-    "noEditor": "このプロジェクトを編集できるエージェントがありません。プロジェクト設定で権限を付与してください。",
-    "ownBranchHint": "マージするまで、変更は他のセッションと分けて保持されます。",
-    "pick": "左の会話を選んでください。",
+    "ownBranchHint": "マージするまで、変更は他の会話と分けて保持されます。",
     "openAsChat": "会話として開く",
     "stopped": "プロジェクトは停止しています。",
     "state": {
@@ -314,17 +312,11 @@
       "closed": "クローズ済み",
       "waiting": "待機中"
     },
-    "panels": {
-      "diff": "差分",
-      "preview": "プレビュー",
-      "terminal": "ターミナル",
-      "editor": "VS Code"
-    },
     "foldInbox": "会話を折りたたむ／開く (Ctrl+B)",
     "manage": "すべてのプロジェクト",
     "diff": {
       "binary": "バイナリファイル：表示できる行はありません。",
-      "over": "セッションは終了しました。フォルダーは削除されています。",
+      "over": "会話は終了しました。フォルダーは削除されています。",
       "empty": "ここにレビューするものはありません。",
       "restore": "ターン {{n}} に戻る",
       "scope": {
@@ -337,7 +329,7 @@
       "attach": "次のメッセージに添付",
       "commentNote": "{{path}} の {{line}} 行目（「{{code}}」）へのコメント：{{comment}}",
       "restoreTitle": "ターン {{n}} に戻しますか？",
-      "restoreBody": "セッションのフォルダーはターン {{n}} 終了時の状態に戻ります。それ以降の変更は、ご自身の編集も含めてすべて削除されます。コミットは残ります。",
+      "restoreBody": "会話のフォルダーはターン {{n}} 終了時の状態に戻ります。それ以降の変更は、ご自身の編集も含めてすべて削除されます。コミットは残ります。",
       "restoreConfirm": "戻す"
     },
     "who": {
@@ -368,7 +360,7 @@
     },
     "git": {
       "commit": "コミット",
-      "commitTitle": "セッションの作業をコミット",
+      "commitTitle": "会話の作業をコミット",
       "message": "メッセージ",
       "push": "プッシュ",
       "pr": "プルリクエスト",
@@ -377,12 +369,12 @@
       "mergeInto": "{{branch}} → {{base}}",
       "files": "{{count}} ファイル · {{commits}} コミット",
       "noConflict": "{{base}} との競合はありません。",
-      "conflicts": "{{base}} と競合しています：{{files}}。セッションで解決してから、もう一度試してください。",
-      "dropBranch": "マージ後にブランチを削除してセッションを閉じる",
+      "conflicts": "{{base}} と競合しています：{{files}}。会話で解決してから、もう一度試してください。",
+      "dropBranch": "マージ後にブランチを削除して会話を閉じる",
       "pushed": "プッシュしました。",
       "working": "…",
       "cancel": "キャンセル",
-      "uncommitted": "セッションに未コミットの作業があります：{{files}}。マージする前にコミットしてください。"
+      "uncommitted": "会話に未コミットの作業があります：{{files}}。マージする前にコミットしてください。"
     },
     "editor": {
       "starting": "VS Code を起動しています…",
@@ -390,51 +382,22 @@
       "frameTitle": "VS Code"
     },
     "card": {
-      "title": "コードセッション",
+      "title": "コード会話",
       "project": "プロジェクト",
-      "launch": "セッションを開始",
-      "linked": "このセッションにリンクされたカード"
+      "launch": "会話を開始",
+      "linked": "この会話にリンクされたカード"
     },
     "actions": "プロジェクトの操作",
-    "phone": {
-      "sessions": "会話",
-      "chat": "チャット",
-      "review": "レビュー"
-    },
     "projectChat": "プロジェクトの会話",
     "back": "戻る",
-    "fold": "{{name}} を開閉",
     "newSession": "新しい会話",
-    "noSession": "会話はまだありません。",
     "draft": {
-      "heading": "何をしましょうか？",
-      "hint": "作業を説明すると、会話が開いて自動で名前が付きます。",
       "label": "送信するメッセージ",
       "send": "送信",
       "example1": "ページ上部にナビゲーションメニューを追加して",
       "example2": "トップページのタイトルを直して",
       "example3": "フォームのテストを書いて",
       "example4": "このプロジェクトの構成を説明して"
-    },
-    "layout": {
-      "tools": "ペイン",
-      "kindOf": "ペインの内容: {{kind}}",
-      "splitRow": "右に分割",
-      "splitCol": "下に分割",
-      "close": "ペインを閉じる",
-      "tooSmall": "このペインは小さすぎて分割できません。先に広げてください。",
-      "replaced": "空きがありません。「{{from}}」ペインが「{{to}}」になりました。",
-      "noVm": "現在コンピューターを使っているエージェントはいません。",
-      "noReview": "変更はコード会話に表示されます。",
-      "kind": {
-        "chat": "会話",
-        "browser": "ブラウザー",
-        "code": "VS Code",
-        "term": "ターミナル",
-        "vm": "VM",
-        "diff": "変更"
-      },
-      "dismiss": "メッセージを閉じる"
     },
     "branch": {
       "label": "ブランチ",
@@ -457,7 +420,7 @@
       "remove": "{{name}} を外す"
     },
     "sessions": {
-      "title": "セッション",
+      "title": "会話",
       "empty": "まだありません"
     },
     "starters": {
@@ -473,20 +436,61 @@
         "title": "コードを調べる",
         "text": "触る前に理解する"
       }
+    },
+    "work": {
+      "preview": "プレビュー",
+      "changes": "変更",
+      "files": "ファイル",
+      "terminal": "ターミナル",
+      "full": "全画面",
+      "leaveFull": "全画面を終了",
+      "chat": "会話",
+      "result": "結果",
+      "more": "その他の操作",
+      "copyBranch": "ブランチ名をコピー",
+      "openCard": "リンクされたカードを見る"
+    },
+    "list": {
+      "waiting": "あなたの返事待ち",
+      "ended_other": "{{count}} 件終了"
+    },
+    "wake": {
+      "waking": "{{name}} を起動しています。起動後すぐにメッセージを送信します。",
+      "failed": "{{name}} を起動できませんでした。メッセージは残っています。プロジェクト設定でマシンを確認してから、もう一度送信してください。",
+      "timeout": "{{name}} の起動に時間がかかりすぎています。メッセージは残っています。しばらくしてからもう一度送信してください。"
+    },
+    "home": {
+      "heading": "何を作りましょうか？",
+      "kindLabel": "始め方",
+      "kind": {
+        "code": "コードを書く",
+        "design": "まずデザイン",
+        "app": "ミニアプリ"
+      },
+      "example": {
+        "design": "トップページ：予約の前に料金が見えるように",
+        "app": "進行中の修理を追跡するツール",
+        "first": "工房の予約ができるサイト"
+      },
+      "firstProject": "プロジェクトを作成",
+      "resume": "続きから",
+      "activity": {
+        "waiting": "あなたの返事待ち",
+        "working": "作業中",
+        "idle": "休止中"
+      },
+      "letIn": "{{project}} を変更できるエージェントがまだいません。誰に許可しますか？",
+      "letInAgent": "{{name}} を許可"
     }
   },
   "newHint": "Git リポジトリまたは空のフォルダー",
   "search": "プロジェクトを検索",
-  "sessionCount_other": "セッション {{count}} 件",
+  "sessionCount_other": "会話 {{count}} 件",
   "waitingCount_other": "{{count}} 件があなた待ち",
   "stats": {
     "seconds": "{{seconds}} 秒",
     "minutes": "{{minutes}} 分",
     "hours": "{{hours}} 時間 {{minutes}} 分"
-  },
-  "overview": {
-    "newSession": "新しいセッション",
-    "chat": "会話"
   },
   "env": {
     "title": "マシン",
@@ -512,7 +516,6 @@
     "diskFree": "空き {{free}} GB"
   },
   "activity": {
-    "title": "アクティビティ",
     "daily": "日ごと、6か月間",
     "metric": {
       "messages": "メッセージ",
@@ -546,8 +549,8 @@
     "added": "追加",
     "removed": "削除",
     "crew": "作業中の人",
-    "sessions": "セッション",
+    "sessions": "会話",
     "sessionsOpen": "進行中",
-    "emptyLine": "アクティビティ（メッセージ、行数、ターン、トークン）は最初のセッションのあとにここへ表示されます。"
+    "emptyLine": "アクティビティ（メッセージ、行数、ターン、トークン）は最初の会話のあとにここへ表示されます。"
   }
 }

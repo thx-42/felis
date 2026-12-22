@@ -17,7 +17,6 @@ export function SessionMode({
     <MenuSelect
       label={t("code.mode.label")}
       heading={t("code.mode.label")}
-      side="bottom"
       value={session.mode}
       disabled={session.state !== "active" || set.isPending}
       onChange={(mode) => set.mutate(sessionModeSchema.parse(mode))}

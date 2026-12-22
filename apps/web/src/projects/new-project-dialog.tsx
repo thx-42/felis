@@ -1,4 +1,4 @@
-import { projectStarterSchema } from "@felis/shared";
+import { type Project, projectStarterSchema } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog, fieldClass } from "../app-views/form-dialog.tsx";
@@ -169,9 +169,11 @@ const emptyDraft: ProjectDraft = {
 export function NewProjectDialog({
   workspaceId,
   onClose,
+  onCreated,
 }: {
   workspaceId: string;
   onClose: () => void;
+  onCreated?: (project: Project) => void;
 }) {
   const { t } = useTranslation("projects");
   const create = useCreateProject(workspaceId);
@@ -195,7 +197,13 @@ export function NewProjectDialog({
       state={create}
       onClose={onClose}
       onSubmit={() => {
-        if (body) create.mutate(body, { onSuccess: onClose });
+        if (body === undefined) return;
+        create.mutate(body, {
+          onSuccess: (project) => {
+            onCreated?.(project);
+            onClose();
+          },
+        });
       }}
     >
       <Section title={t("form.name")}>

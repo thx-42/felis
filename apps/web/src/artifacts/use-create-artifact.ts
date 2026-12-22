@@ -9,7 +9,7 @@ import {
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useRef } from "react";
-import { draftTitle } from "../code/new-session.tsx";
+import { draftTitle } from "../code/draft-title.ts";
 import { i18n } from "../i18n/i18n.ts";
 import { api } from "../lib/api.ts";
 

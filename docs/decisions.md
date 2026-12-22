@@ -5532,3 +5532,22 @@ suivante, et le nom d’une fiche privée n’est jamais écrit sur une fiche qu
 L’abonnement ChatGPT refuse toute la demande si un seul champ du format de réponse est facultatif :
 depuis D-378, il ne lisait donc plus aucun fichier. Chaque champ facultatif lui est demandé et peut
 valoir null ; les autres fournisseurs gardent le format court. Vérifié avec un vrai appel.
+
+## D-386 — L’atelier de code : conversation à gauche, résultat à droite (2026-12-22)
+
+Remplace les volets libres de D-222, avec l’accord de Teo sur la maquette
+(`docs/maquettes/code-atelier.html`). Code s’ouvre sur une demande ; une conversation montre à droite
+l’aperçu ou les changements, avec les fichiers, le terminal et le plein écran en boutons. Machine et
+activité passent dans les réglages du projet.
+
+- **Un projet éteint s’allume à l’envoi.** Le front lit l’état, démarre, attend que le dépôt soit là
+  (toutes les 2 s, 10 min au plus), puis envoie. Rien de neuf côté serveur : ce sont les routes et
+  les droits existants. En cas d’échec le texte et les fichiers restent dans le champ. Limite : si la
+  page est fermée pendant l’allumage, le message ne part pas.
+- **L’onglet de droite suit le travail** jusqu’à ce que la personne en choisisse un. Une conversation
+  dans sa propre branche s’ouvre sur ses changements, jamais sur l’aperçu : l’aperçu montre le dossier
+  du projet, où son travail n’est pas encore.
+- **L’écran d’un agent** (volet « VM ») n’est plus dans Code ; il reste sur la page des ordinateurs.
+- **Première demande dans un projet vide** : sans aucun commit, une branche ne peut pas naître. Si le
+  dossier est vide, felis crée un commit vide au moment d’ouvrir la conversation ; s’il contient des
+  fichiers, il refuse comme avant et laisse la personne les valider.

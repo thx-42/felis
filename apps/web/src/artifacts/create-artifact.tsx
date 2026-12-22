@@ -16,10 +16,10 @@ import { MenuSelect } from "../ui/menu-select.tsx";
 import { AppIdeas, BlankBoards } from "./artifact-starters.tsx";
 import { useAskForArtifact, useBlankDesign } from "./use-create-artifact.ts";
 
-type Agent = SidebarMember & { agentId: string };
+export type Agent = SidebarMember & { agentId: string };
 
 /** The agents one may talk to in private here: where an artifact is made. */
-function agentsOf(members: readonly SidebarMember[]): Agent[] {
+export function agentsOf(members: readonly SidebarMember[]): Agent[] {
   return stillHere(members).filter(
     (member): member is Agent =>
       member.kind === "agent" &&

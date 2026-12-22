@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "Start",
-    "stop": "Stop",
-    "offTitle": "The project is asleep",
-    "offText": "Turn it on to see CPU, memory and disk live. A new session turns it on too."
+    "stop": "Stop"
   },
   "menu": {
     "label": "Project actions",
@@ -127,7 +125,9 @@
     "leadNone": "Nobody",
     "leadHelp": "It answers in the project conversation without being mentioned.",
     "noAgents": "No agent in this workspace.",
-    "vaultValue": "vault · {{name}}"
+    "vaultValue": "vault · {{name}}",
+    "machine": "Machine",
+    "activity": "Activity"
   },
   "open": "Open",
   "ide": {
@@ -304,9 +304,7 @@
     "inbox": "Conversations",
     "newIn": "New conversation in {{name}}",
     "agentLabel": "Who works",
-    "noEditor": "No agent may edit this project: give it that right in the project settings.",
-    "ownBranchHint": "Its changes stay apart from other sessions' until you merge them.",
-    "pick": "Pick a conversation on the left.",
+    "ownBranchHint": "Its changes stay apart from other conversations' until you merge them.",
     "openAsChat": "Open as a conversation",
     "stopped": "The project is off.",
     "state": {
@@ -314,17 +312,11 @@
       "closed": "closed",
       "waiting": "waiting"
     },
-    "panels": {
-      "diff": "Diff",
-      "preview": "Preview",
-      "terminal": "Terminal",
-      "editor": "VS Code"
-    },
     "foldInbox": "Fold or open the conversations (Ctrl+B)",
     "manage": "All projects",
     "diff": {
       "binary": "Binary file: no lines to show.",
-      "over": "The session is over: its folder is gone.",
+      "over": "The conversation is over: its folder is gone.",
       "empty": "Nothing to review here.",
       "restore": "Go back to turn {{n}}",
       "scope": {
@@ -337,7 +329,7 @@
       "attach": "Attach to the next message",
       "commentNote": "Comment on {{path}}, line {{line}} (“{{code}}”): {{comment}}",
       "restoreTitle": "Go back to turn {{n}}?",
-      "restoreBody": "The session's folder returns to how it was at the end of turn {{n}}. Everything changed since then is deleted, your own edits included. Commits stay.",
+      "restoreBody": "The conversation's folder returns to how it was at the end of turn {{n}}. Everything changed since then is deleted, your own edits included. Commits stay.",
       "restoreConfirm": "Go back"
     },
     "who": {
@@ -368,7 +360,7 @@
     },
     "git": {
       "commit": "Commit",
-      "commitTitle": "Commit the session's work",
+      "commitTitle": "Commit the conversation's work",
       "message": "Message",
       "push": "Push",
       "pr": "Pull request",
@@ -377,12 +369,12 @@
       "mergeInto": "{{branch}} → {{base}}",
       "files": "{{count}} files · {{commits}} commits",
       "noConflict": "No conflict with {{base}}.",
-      "conflicts": "Conflicts with {{base}}: {{files}}. Resolve them in the session, then try again.",
-      "dropBranch": "Delete the branch and close the session after merging",
+      "conflicts": "Conflicts with {{base}}: {{files}}. Resolve them in the conversation, then try again.",
+      "dropBranch": "Delete the branch and close the conversation after merging",
       "pushed": "Pushed.",
       "working": "…",
       "cancel": "Cancel",
-      "uncommitted": "Uncommitted work in the session: {{files}}. Commit it before merging."
+      "uncommitted": "Uncommitted work in the conversation: {{files}}. Commit it before merging."
     },
     "editor": {
       "starting": "VS Code is starting…",
@@ -390,51 +382,22 @@
       "frameTitle": "VS Code"
     },
     "card": {
-      "title": "Code sessions",
+      "title": "Code conversations",
       "project": "Project",
-      "launch": "Start a session",
-      "linked": "Card linked to this session"
+      "launch": "Start a conversation",
+      "linked": "Card linked to this conversation"
     },
     "actions": "Project actions",
-    "phone": {
-      "sessions": "Conversations",
-      "chat": "Chat",
-      "review": "Review"
-    },
     "projectChat": "Project conversation",
     "back": "Back",
-    "fold": "Fold or unfold {{name}}",
     "newSession": "New conversation",
-    "noSession": "No conversation yet.",
     "draft": {
-      "heading": "What needs doing?",
-      "hint": "Describe the task: the conversation opens and names itself.",
       "label": "Message to send",
       "send": "Send",
       "example1": "Add a navigation menu at the top of the page",
       "example2": "Fix the home page title",
       "example3": "Write tests for the form",
       "example4": "Explain how the project is organized"
-    },
-    "layout": {
-      "tools": "Panes",
-      "kindOf": "Pane content: {{kind}}",
-      "splitRow": "Split to the right",
-      "splitCol": "Split below",
-      "close": "Close pane",
-      "tooSmall": "This pane is too small to split: make it larger first.",
-      "replaced": "No more room: the “{{from}}” pane became “{{to}}”.",
-      "noVm": "No agent is using a computer right now.",
-      "noReview": "Changes show in a code conversation.",
-      "kind": {
-        "chat": "Conversation",
-        "browser": "Browser",
-        "code": "VS Code",
-        "term": "Terminal",
-        "vm": "VM",
-        "diff": "Changes"
-      },
-      "dismiss": "Dismiss"
     },
     "branch": {
       "label": "Branch",
@@ -457,7 +420,7 @@
       "remove": "Remove {{name}}"
     },
     "sessions": {
-      "title": "Sessions",
+      "title": "Conversations",
       "empty": "none yet"
     },
     "starters": {
@@ -473,22 +436,64 @@
         "title": "Explore the code",
         "text": "Understand before touching"
       }
+    },
+    "work": {
+      "preview": "Preview",
+      "changes": "Changes",
+      "files": "Files",
+      "terminal": "Terminal",
+      "full": "Full screen",
+      "leaveFull": "Leave full screen",
+      "chat": "Conversation",
+      "result": "Result",
+      "more": "More actions",
+      "copyBranch": "Copy the branch name",
+      "openCard": "See the linked card"
+    },
+    "list": {
+      "waiting": "Waiting for you",
+      "ended_one": "{{count}} finished",
+      "ended_other": "{{count}} finished"
+    },
+    "wake": {
+      "waking": "{{name}} is starting; your message leaves right after.",
+      "failed": "{{name}} did not start. Your message is kept: check its machine in the project settings, then send it again.",
+      "timeout": "{{name}} is taking too long to start. Your message is kept: send it again in a while."
+    },
+    "home": {
+      "heading": "What are we making?",
+      "kindLabel": "How to begin",
+      "kind": {
+        "code": "Code",
+        "design": "Design first",
+        "app": "Mini-app"
+      },
+      "example": {
+        "design": "The home page: the price must show before booking",
+        "app": "A tool to follow the repairs under way",
+        "first": "A site to book a visit to the workshop"
+      },
+      "firstProject": "Create the project",
+      "resume": "Pick up again",
+      "activity": {
+        "waiting": "Waiting for you",
+        "working": "At work",
+        "idle": "Paused"
+      },
+      "letIn": "No agent may change {{project}} yet. Who may?",
+      "letInAgent": "Allow {{name}}"
     }
   },
   "newHint": "A Git repository or an empty folder",
   "search": "Search projects",
-  "sessionCount_one": "{{count}} session",
-  "sessionCount_other": "{{count}} sessions",
+  "sessionCount_one": "{{count}} conversation",
+  "sessionCount_other": "{{count}} conversations",
   "waitingCount_one": "{{count}} waiting for you",
   "waitingCount_other": "{{count}} waiting for you",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
-  },
-  "overview": {
-    "newSession": "New session",
-    "chat": "Conversation"
   },
   "env": {
     "title": "Machine",
@@ -515,7 +520,6 @@
     "diskFree": "{{free}} GB free"
   },
   "activity": {
-    "title": "Activity",
     "daily": "Day by day, over 6 months",
     "metric": {
       "messages": "Messages",
@@ -551,8 +555,8 @@
     "added": "Added",
     "removed": "Removed",
     "crew": "Who works",
-    "sessions": "Sessions",
+    "sessions": "Conversations",
     "sessionsOpen": "Open",
-    "emptyLine": "Activity (messages, lines, turns, tokens) will show here after the first session."
+    "emptyLine": "Activity (messages, lines, turns, tokens) will show here after the first conversation."
   }
 }

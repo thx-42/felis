@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "Starten",
-    "stop": "Stoppen",
-    "offTitle": "Das Projekt schläft",
-    "offText": "Starte es, um Prozessor, Speicher und Festplatte live zu sehen. Eine neue Sitzung startet es auch."
+    "stop": "Stoppen"
   },
   "menu": {
     "label": "Projektaktionen",
@@ -127,7 +125,9 @@
     "leadNone": "Niemand",
     "leadHelp": "Antwortet im Projektgespräch, ohne erwähnt zu werden.",
     "noAgents": "Kein Agent in diesem Workspace.",
-    "vaultValue": "Vault · {{name}}"
+    "vaultValue": "Vault · {{name}}",
+    "machine": "Maschine",
+    "activity": "Aktivität"
   },
   "open": "Öffnen",
   "ide": {
@@ -304,9 +304,7 @@
     "inbox": "Unterhaltungen",
     "newIn": "Neue Unterhaltung in {{name}}",
     "agentLabel": "Wer arbeitet",
-    "noEditor": "Kein Agent darf dieses Projekt bearbeiten: Erteile ihm dieses Recht in den Projekteinstellungen.",
-    "ownBranchHint": "Seine Änderungen bleiben von denen anderer Sitzungen getrennt, bis du sie zusammenführst.",
-    "pick": "Wähle links eine Unterhaltung.",
+    "ownBranchHint": "Ihre Änderungen bleiben von denen anderer Unterhaltungen getrennt, bis du sie zusammenführst.",
     "openAsChat": "Als Unterhaltung öffnen",
     "stopped": "Das Projekt ist aus.",
     "state": {
@@ -314,17 +312,11 @@
       "closed": "geschlossen",
       "waiting": "wartet"
     },
-    "panels": {
-      "diff": "Diff",
-      "preview": "Vorschau",
-      "terminal": "Terminal",
-      "editor": "VS Code"
-    },
     "foldInbox": "Unterhaltungen ein- oder ausklappen (Strg+B)",
     "manage": "Alle Projekte",
     "diff": {
       "binary": "Binärdatei: keine Zeilen anzuzeigen.",
-      "over": "Die Sitzung ist beendet: Ihr Ordner ist weg.",
+      "over": "Die Unterhaltung ist beendet: Ihr Ordner ist weg.",
       "empty": "Hier gibt es nichts zu prüfen.",
       "restore": "Zurück zu Runde {{n}}",
       "scope": {
@@ -337,7 +329,7 @@
       "attach": "An die nächste Nachricht anhängen",
       "commentNote": "Kommentar zu {{path}}, Zeile {{line}} („{{code}}“): {{comment}}",
       "restoreTitle": "Zurück zu Zug {{n}}?",
-      "restoreBody": "Der Ordner der Sitzung erhält wieder den Stand vom Ende von Zug {{n}}. Alles seither Geänderte wird gelöscht, auch deine eigenen Änderungen. Commits bleiben erhalten.",
+      "restoreBody": "Der Ordner der Unterhaltung erhält wieder den Stand vom Ende von Zug {{n}}. Alles seither Geänderte wird gelöscht, auch deine eigenen Änderungen. Commits bleiben erhalten.",
       "restoreConfirm": "Zurück"
     },
     "who": {
@@ -368,7 +360,7 @@
     },
     "git": {
       "commit": "Commit",
-      "commitTitle": "Die Arbeit der Sitzung committen",
+      "commitTitle": "Die Arbeit der Unterhaltung committen",
       "message": "Nachricht",
       "push": "Push",
       "pr": "Pull Request",
@@ -377,12 +369,12 @@
       "mergeInto": "{{branch}} → {{base}}",
       "files": "{{count}} Dateien · {{commits}} Commits",
       "noConflict": "Kein Konflikt mit {{base}}.",
-      "conflicts": "Konflikte mit {{base}}: {{files}}. Löse sie in der Sitzung und versuche es dann erneut.",
-      "dropBranch": "Den Branch nach dem Merge löschen und die Sitzung schließen",
+      "conflicts": "Konflikte mit {{base}}: {{files}}. Löse sie in der Unterhaltung und versuche es dann erneut.",
+      "dropBranch": "Den Branch nach dem Merge löschen und die Unterhaltung schließen",
       "pushed": "Gepusht.",
       "working": "…",
       "cancel": "Abbrechen",
-      "uncommitted": "Nicht committete Arbeit in der Sitzung: {{files}}. Committe sie vor dem Merge."
+      "uncommitted": "Nicht committete Arbeit in der Unterhaltung: {{files}}. Committe sie vor dem Merge."
     },
     "editor": {
       "starting": "VS Code startet…",
@@ -390,51 +382,22 @@
       "frameTitle": "VS Code"
     },
     "card": {
-      "title": "Code-Sitzungen",
+      "title": "Code-Unterhaltungen",
       "project": "Projekt",
-      "launch": "Eine Sitzung starten",
-      "linked": "Karte mit dieser Sitzung verknüpft"
+      "launch": "Eine Unterhaltung starten",
+      "linked": "Karte mit dieser Unterhaltung verknüpft"
     },
     "actions": "Projektaktionen",
-    "phone": {
-      "sessions": "Unterhaltungen",
-      "chat": "Chat",
-      "review": "Prüfen"
-    },
     "projectChat": "Projektunterhaltung",
     "back": "Zurück",
-    "fold": "{{name}} ein- oder ausklappen",
     "newSession": "Neue Unterhaltung",
-    "noSession": "Noch keine Unterhaltung.",
     "draft": {
-      "heading": "Was ist zu tun?",
-      "hint": "Beschreibe die Aufgabe: Die Unterhaltung öffnet und benennt sich selbst.",
       "label": "Zu sendende Nachricht",
       "send": "Senden",
       "example1": "Füge oben auf der Seite ein Navigationsmenü hinzu",
       "example2": "Korrigiere den Titel der Startseite",
       "example3": "Schreibe Tests für das Formular",
       "example4": "Erkläre mir, wie das Projekt aufgebaut ist"
-    },
-    "layout": {
-      "tools": "Bereiche",
-      "kindOf": "Inhalt des Bereichs: {{kind}}",
-      "splitRow": "Nach rechts teilen",
-      "splitCol": "Nach unten teilen",
-      "close": "Bereich schließen",
-      "tooSmall": "Dieser Bereich ist zu klein zum Teilen: Vergrößere ihn zuerst.",
-      "replaced": "Kein Platz mehr: Der Bereich „{{from}}“ ist jetzt „{{to}}“.",
-      "noVm": "Gerade nutzt kein Agent einen Computer.",
-      "noReview": "Änderungen erscheinen in einer Code-Unterhaltung.",
-      "kind": {
-        "chat": "Unterhaltung",
-        "browser": "Browser",
-        "code": "VS Code",
-        "term": "Terminal",
-        "vm": "VM",
-        "diff": "Änderungen"
-      },
-      "dismiss": "Hinweis schließen"
     },
     "branch": {
       "label": "Branch",
@@ -457,7 +420,7 @@
       "remove": "{{name}} entfernen"
     },
     "sessions": {
-      "title": "Sitzungen",
+      "title": "Unterhaltungen",
       "empty": "noch keine"
     },
     "starters": {
@@ -473,22 +436,64 @@
         "title": "Den Code erkunden",
         "text": "Verstehen, bevor du anfasst"
       }
+    },
+    "work": {
+      "preview": "Vorschau",
+      "changes": "Änderungen",
+      "files": "Dateien",
+      "terminal": "Terminal",
+      "full": "Vollbild",
+      "leaveFull": "Vollbild verlassen",
+      "chat": "Unterhaltung",
+      "result": "Ergebnis",
+      "more": "Weitere Aktionen",
+      "copyBranch": "Branch-Namen kopieren",
+      "openCard": "Verknüpfte Karte ansehen"
+    },
+    "list": {
+      "waiting": "Wartet auf dich",
+      "ended_one": "{{count}} beendet",
+      "ended_other": "{{count}} beendet"
+    },
+    "wake": {
+      "waking": "{{name}} startet, deine Nachricht geht gleich danach raus.",
+      "failed": "{{name}} ist nicht gestartet. Deine Nachricht bleibt erhalten: Prüfe die Maschine in den Projekteinstellungen und sende sie erneut.",
+      "timeout": "{{name}} braucht zu lange zum Starten. Deine Nachricht bleibt erhalten: Sende sie in einer Weile erneut."
+    },
+    "home": {
+      "heading": "Was bauen wir?",
+      "kindLabel": "Womit anfangen",
+      "kind": {
+        "code": "Coden",
+        "design": "Erst entwerfen",
+        "app": "Mini-App"
+      },
+      "example": {
+        "design": "Die Startseite: Der Preis muss vor dem Buchen zu sehen sein",
+        "app": "Ein Werkzeug, um laufende Reparaturen zu verfolgen",
+        "first": "Eine Website, um Termine in der Werkstatt zu buchen"
+      },
+      "firstProject": "Projekt anlegen",
+      "resume": "Weitermachen",
+      "activity": {
+        "waiting": "Wartet auf dich",
+        "working": "Bei der Arbeit",
+        "idle": "Pausiert"
+      },
+      "letIn": "Noch darf kein Agent {{project}} ändern. Wer darf es?",
+      "letInAgent": "{{name}} erlauben"
     }
   },
   "newHint": "Git-Repository oder leerer Ordner",
   "search": "Projekte suchen",
-  "sessionCount_one": "{{count}} Sitzung",
-  "sessionCount_other": "{{count}} Sitzungen",
+  "sessionCount_one": "{{count}} Unterhaltung",
+  "sessionCount_other": "{{count}} Unterhaltungen",
   "waitingCount_one": "{{count}} wartet auf dich",
   "waitingCount_other": "{{count}} warten auf dich",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} Min.",
     "hours": "{{hours}} Std. {{minutes}}"
-  },
-  "overview": {
-    "newSession": "Neue Sitzung",
-    "chat": "Unterhaltung"
   },
   "env": {
     "title": "Maschine",
@@ -515,7 +520,6 @@
     "diskFree": "{{free}} GB frei"
   },
   "activity": {
-    "title": "Aktivität",
     "daily": "Tag für Tag, über 6 Monate",
     "metric": {
       "messages": "Nachrichten",
@@ -551,8 +555,8 @@
     "added": "Hinzugefügt",
     "removed": "Entfernt",
     "crew": "Wer arbeitet",
-    "sessions": "Sitzungen",
+    "sessions": "Unterhaltungen",
     "sessionsOpen": "Offen",
-    "emptyLine": "Aktivität (Nachrichten, Zeilen, Turns, Tokens) erscheint hier nach der ersten Sitzung."
+    "emptyLine": "Aktivität (Nachrichten, Zeilen, Turns, Tokens) erscheint hier nach der ersten Unterhaltung."
   }
 }

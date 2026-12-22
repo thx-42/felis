@@ -1,5 +1,5 @@
 import type { Project } from "@felis/shared";
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { CodeNav } from "../../code/target.ts";
 import { errorText } from "../../settings/errors.ts";
@@ -30,18 +30,15 @@ function Icon({ d }: { d: string }) {
   );
 }
 
-/** The project's actions on the right of its single bar: open a tool, power, settings, a new session. */
+/** What one does with a project from its page: power, settings, a new conversation. */
 export function ProjectActions({
   workspaceId,
   project,
   nav,
-  tools,
 }: {
   workspaceId: string;
   project: Project;
   nav: CodeNav;
-  /** The « Ouvrir » menu of the panes, when there are panes to open. */
-  tools?: ReactNode;
 }) {
   const { t } = useTranslation("projects");
   const start = useStartProject(workspaceId);
@@ -51,13 +48,12 @@ export function ProjectActions({
     project.state === "starting" || project.state === "stopping";
   const running = project.state === "running";
   const power = running ? stop : start;
-  const showPower = running || transitional;
+  const archived = project.state === "archived";
   const failure = start.error ?? stop.error;
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        {tools}
-        {showPower ? (
+        {archived ? null : (
           <button
             type="button"
             aria-label={t(running ? "power.stop" : "power.start")}
@@ -68,7 +64,7 @@ export function ProjectActions({
           >
             <Icon d={icon.power} />
           </button>
-        ) : null}
+        )}
         <button
           type="button"
           aria-label={t("menu.settings")}
@@ -78,10 +74,12 @@ export function ProjectActions({
         >
           <Icon d={icon.settings} />
         </button>
-        <Button variant="accent" onClick={() => nav.onNew(project)}>
-          <Icon d={icon.plus} />
-          {t("overview.newSession")}
-        </Button>
+        {archived ? null : (
+          <Button variant="accent" onClick={() => nav.onNew(project)}>
+            <Icon d={icon.plus} />
+            {t("code.newSession")}
+          </Button>
+        )}
       </div>
       {failure === null ? null : (
         <p role="alert" className="basis-full text-right text-xs text-danger">

@@ -2,7 +2,10 @@ import type { Project } from "@felis/shared";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormDialog } from "../app-views/form-dialog.tsx";
+import { DitherDefs } from "../ui/dither.tsx";
 import { Choice, Section } from "./form-parts.tsx";
+import { ActivitySection } from "./overview/activity-section.tsx";
+import { MachineSection } from "./overview/machine-section.tsx";
 import { AgentsSection } from "./project-agents-section.tsx";
 import {
   idleChoices,
@@ -21,33 +24,37 @@ import {
 } from "./settings-fields.tsx";
 import { type SettingsTab, SettingsTabs } from "./settings-tabs.tsx";
 
+function ResourcesTab({ draft, readOnly, set }: TabProps) {
+  const { t } = useTranslation("projects");
+  return (
+    <Section title={t("settings.resources")}>
+      <ResourcesField
+        value={draft.resources}
+        disabled={readOnly}
+        onChange={(patch) =>
+          set({ resources: { ...draft.resources, ...patch } })
+        }
+      />
+      <Choice
+        values={idleChoices}
+        value={draft.idleMinutes}
+        disabled={readOnly}
+        label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
+        onChange={(idleMinutes) => set({ idleMinutes })}
+      />
+    </Section>
+  );
+}
+
 /** The fields of the chosen tab; the draft stays whole across tabs. */
 function TabContent({ tab, ...props }: TabProps & { tab: SettingsTab }) {
   const { workspaceId, project, draft, readOnly, set } = props;
-  const { t } = useTranslation("projects");
   const running = ["running", "starting", "stopping"].includes(project.state);
   switch (tab) {
     case "general":
       return <GeneralTab {...props} />;
     case "resources":
-      return (
-        <Section title={t("settings.resources")}>
-          <ResourcesField
-            value={draft.resources}
-            disabled={readOnly}
-            onChange={(patch) =>
-              set({ resources: { ...draft.resources, ...patch } })
-            }
-          />
-          <Choice
-            values={idleChoices}
-            value={draft.idleMinutes}
-            disabled={readOnly}
-            label={(minutes) => t(`form.idles.${minutes ?? "never"}`)}
-            onChange={(idleMinutes) => set({ idleMinutes })}
-          />
-        </Section>
-      );
+      return <ResourcesTab {...props} />;
     case "network":
       return (
         <NetworkSection
@@ -83,6 +90,15 @@ function TabContent({ tab, ...props }: TabProps & { tab: SettingsTab }) {
           readOnly={readOnly}
         />
       );
+    case "machine":
+      return (
+        <>
+          <DitherDefs />
+          <MachineSection workspaceId={workspaceId} project={project} />
+        </>
+      );
+    case "activity":
+      return <ActivitySection workspaceId={workspaceId} project={project} />;
   }
 }
 

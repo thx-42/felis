@@ -10,6 +10,7 @@ import { expect, test } from "vitest";
 import { initRepository, sh } from "../../api/project-git-testing.ts";
 import { waitFor } from "../harness.ts";
 import { button, openWorkspace, sees, shot } from "./actions.ts";
+import { looksAtTheResult, worksOnAPhone } from "./code-work.steps.ts";
 import { startTestSpawner, type TestSpawner } from "./test-spawner.ts";
 import type { World } from "./world.ts";
 
@@ -46,23 +47,33 @@ async function startsTheMachine(world: World): Promise<TestSpawner> {
   return spawner;
 }
 
-/** « kumo-web », empty, created from the Projects space and turned on. */
+/** One sentence on an empty code space leads to « kumo-web », then turned on from the list. */
 async function createsTheProject(world: World): Promise<void> {
   const { page } = world;
   await page.goto(world.server.origin);
   // Maison, where Pixel lives: the last steps left the page in another workspace.
   await openWorkspace(page);
-  // The code space opens on the list of the projects (D-218).
+  // The code space opens on a blank request (slice 33); without a project,
+  // sending it asks for one and keeps the words.
   await page.getByRole("link", { name: "Code", exact: true }).click();
-  await button(page, "Nouveau projet").click();
+  await page
+    .getByRole("heading", { name: "Qu’est-ce qu’on fabrique ?" })
+    .waitFor();
+  const draft = page.getByRole("textbox", { name: "Message à envoyer" });
+  await draft.fill("Un site pour Kumo");
+  await shot(page, "80-code-home-empty");
+  await button(page, "Créer le projet").click();
   const dialog = page.getByRole("dialog", { name: "Nouveau projet" });
   await dialog.getByRole("textbox", { name: "Nom" }).fill("kumo-web");
   await button(dialog, "Créer").click();
   await dialog.waitFor({ state: "detached" });
-  await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
-  await page.getByRole("heading", { name: "Le projet dort" }).waitFor();
-  await shot(page, "code-asleep");
-  await page.goBack();
+  await button(page, "Projet : kumo-web").waitFor();
+  expect(await draft.inputValue()).toBe("Un site pour Kumo");
+  // Nobody may edit it yet: the page says so and offers to let an agent in.
+  await button(page, "Autoriser Pixel").waitFor();
+  await shot(page, "80a-code-home-let-in");
+  await draft.fill("");
+  await button(page, "Tous les projets").click();
   await button(page, "Allumer").click();
   await sees(page, "Allumé");
   await shot(page, "80-code-projects");
@@ -120,12 +131,12 @@ async function setsTheProject(world: World): Promise<void> {
   );
 }
 
-/** A project opens on its figures, and its conversation is one click away. */
+/** A project opens on what is done in it, and its conversation is one click away. */
 async function opensTheCodeSpace(world: World): Promise<void> {
   const { page } = world;
   await page.getByRole("link", { name: "Ouvrir", exact: true }).click();
   await page.waitForURL(/\/w\/[^/]+\/code\?project=/);
-  await sees(page, "apparaîtra ici après la première session");
+  await page.getByRole("heading", { name: "kumo-web" }).waitFor();
   await shot(page, "80b-code-overview");
   await page.getByRole("button", { name: /^Explorer le code/ }).click();
   const draft = page.getByRole("textbox", { name: "Message à envoyer" });
@@ -159,6 +170,10 @@ async function talksInTheProject(world: World): Promise<void> {
 /** A session in its own branch: Pixel answers in it without being mentioned. */
 async function startsASession(world: World): Promise<void> {
   const { page, fake } = world;
+  // The project is put to sleep: sending the message wakes it (slice 33).
+  await button(page, "kumo-web").first().click();
+  await button(page, "Éteindre").click();
+  await button(page, "Allumer").waitFor();
   await button(page, "Nouvelle conversation dans kumo-web").click();
   await page.waitForURL(/view=new/);
   const draft = page.getByRole("textbox", { name: "Message à envoyer" });
@@ -173,6 +188,8 @@ async function startsASession(world: World): Promise<void> {
   await page.keyboard.press("Escape");
   await draft.fill("Commence par la page de réservation.");
   await draft.press("Enter");
+  await sees(page, "kumo-web s’allume");
+  await shot(page, "86b-code-waking");
   await page.waitForURL(/session=/);
   await page
     .getByRole("button", { name: /Commence par la page/ })
@@ -184,30 +201,6 @@ async function startsASession(world: World): Promise<void> {
     fake.calls.find((call) => call.body?.includes("Commence par"))?.body ?? "";
   expect(sent).toContain(".felis/sessions/");
   await shot(page, "86-code-session");
-}
-
-/** The panes are the human's: a tool opens beside the conversation, and goes away. */
-async function cutsThePanes(world: World): Promise<void> {
-  const { page } = world;
-  const tools = button(page, "Ouvrir");
-  const pick = async (name: string) => {
-    await tools.click();
-    await page.getByRole("menuitem", { name }).click();
-  };
-  await pick("Terminal");
-  await pick("Navigateur");
-  const panes = page.locator("[data-pane]");
-  await expect.poll(() => panes.count()).toBe(3);
-  await shot(page, "88-code-panes");
-  // Each one keeps at least its minimum size, however many are open.
-  for (const box of await panes.all()) {
-    const size = await box.boundingBox();
-    expect(size?.width).toBeGreaterThanOrEqual(340);
-    expect(size?.height).toBeGreaterThanOrEqual(220);
-  }
-  await pick("Navigateur");
-  await pick("Terminal");
-  await expect.poll(() => panes.count()).toBe(1);
 }
 
 /** The conversation's own address (a notification, a copied link) opens the code space. */
@@ -227,16 +220,23 @@ async function opensTheThreadByItsAddress(world: World): Promise<void> {
   await sees(page, "Le premier jet est validé.");
 }
 
-/** After a few exchanges, the project's page has days to show. */
+/** After a few exchanges, the project's settings have days to show. */
 async function showsTheProjectsDays(world: World): Promise<void> {
   const { page } = world;
   const { workspaceId, projectId } = idsOf(page);
   await page.goto(
     `${world.server.origin}/w/${workspaceId}/code?project=${projectId}`,
   );
+  await shot(page, "87-code-overview");
+  await button(page, "Réglages").click();
+  const dialog = page.getByRole("dialog", { name: "Réglages du projet" });
+  await dialog.getByRole("tab", { name: "Machine" }).click();
+  await shot(page, "87a-code-settings-machine");
+  await dialog.getByRole("tab", { name: "Activité" }).click();
   await sees(page, "Jour par jour, sur 6 mois");
   await page.getByRole("button", { name: "Tours d’agent" }).click();
-  await shot(page, "87-code-overview-days");
+  await shot(page, "87b-code-settings-days");
+  await page.keyboard.press("Escape");
 }
 
 /** Tranche 14: the code mode, on a test spawner whose project is a temporary folder. */
@@ -257,9 +257,10 @@ export function codeSteps(world: () => World): void {
   });
   test("slice 17. a session in its own branch, and the conversation's address", async () => {
     await startsASession(world());
-    await cutsThePanes(world());
+    await looksAtTheResult(world());
+    await worksOnAPhone(world());
     await opensTheThreadByItsAddress(world());
   });
-  test("slice 17. the project's page shows its days", () =>
+  test("slice 17. the project's settings show its days", () =>
     showsTheProjectsDays(world()));
 }

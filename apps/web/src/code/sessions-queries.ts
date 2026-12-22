@@ -1,12 +1,18 @@
 import {
   type CreateProjectSession,
+  type Project,
   type ProjectSession,
   projectSessionSchema,
   type SessionMode,
   type SessionResponder,
   z,
 } from "@felis/shared";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../lib/api.ts";
 
 const listSchema = z.object({ sessions: z.array(projectSessionSchema) });
@@ -20,15 +26,31 @@ const key = (workspaceId: string, projectId: string) => [
   projectId,
 ];
 
+const listOptions = (workspaceId: string, projectId: string) => ({
+  queryKey: key(workspaceId, projectId),
+  queryFn: async () =>
+    (await api(base(workspaceId, projectId), listSchema)).sessions,
+  enabled: workspaceId !== "" && projectId !== "",
+  refetchInterval: 20_000,
+});
+
 /** A project's sessions, newest first (D-172); polled slowly so a finished one shows. */
 export function useProjectSessions(workspaceId: string, projectId: string) {
-  return useQuery({
-    queryKey: key(workspaceId, projectId),
-    queryFn: async () =>
-      (await api(base(workspaceId, projectId), listSchema)).sessions,
-    enabled: workspaceId !== "" && projectId !== "",
-    refetchInterval: 20_000,
+  return useQuery(listOptions(workspaceId, projectId));
+}
+
+/** The same, for each of these projects. */
+export function useSessionsOf(
+  workspaceId: string,
+  projects: readonly Project[],
+) {
+  const lists = useQueries({
+    queries: projects.map((project) => listOptions(workspaceId, project.id)),
   });
+  return projects.map((project, index) => ({
+    project,
+    sessions: lists[index]?.data ?? [],
+  }));
 }
 
 /** Opens a session; the list refreshes and the new one is the answer. */

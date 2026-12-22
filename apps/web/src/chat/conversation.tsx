@@ -28,8 +28,9 @@ import { useReplying } from "./reply.tsx";
 import { ThreadContexts } from "./thread-contexts.tsx";
 import { TemporaryNote, useOpeningFor } from "./thread-opening.tsx";
 import { useUploadFile } from "./uploads.ts";
+import { useGuardedThread } from "./use-guarded-thread.ts";
 import { useSuggestSource } from "./use-suggest-source.ts";
-import { useThread } from "./use-thread.ts";
+import type { useThread } from "./use-thread.ts";
 
 function failureText(failure: unknown): string {
   if (failure instanceof ApiError) return failure.message;
@@ -215,6 +216,7 @@ function ConversationBody({
   headless = false,
   composerTools,
   onNewSession,
+  beforeSend,
   noteScope,
 }: {
   workspaceId: string;
@@ -251,11 +253,13 @@ function ConversationBody({
   composerTools?: ReactNode;
   /** `/new` opens this instead of a thread, as in a code session (D-184). */
   onNewSession?: () => Promise<void>;
+  /** What must hold before a message leaves, such as its project turned on. */
+  beforeSend?: (() => Promise<void>) | undefined;
   /** A personal agent's private conversation reads its own library. */
   noteScope?: LibraryScope | undefined;
 }) {
   const { t } = useTranslation("chat");
-  const thread = useThread(workspaceId, threadId);
+  const thread = useGuardedThread(workspaceId, threadId, beforeSend);
   // Files are not offered during an agent's birth.
   const upload = useUploadFile(workspaceId, threadId);
   const { files, source } = useSuggestSource(workspaceId, present, noteScope);

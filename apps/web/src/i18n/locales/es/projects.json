@@ -84,9 +84,7 @@
   },
   "power": {
     "start": "Iniciar",
-    "stop": "Detener",
-    "offTitle": "El proyecto duerme",
-    "offText": "Enciéndelo para ver el procesador, la memoria y el disco en directo. Una nueva sesión también lo enciende."
+    "stop": "Detener"
   },
   "menu": {
     "label": "Acciones del proyecto",
@@ -127,7 +125,9 @@
     "leadNone": "Nadie",
     "leadHelp": "Responde en la conversación del proyecto sin necesidad de mencionarlo.",
     "noAgents": "No hay ningún agente en este espacio de trabajo.",
-    "vaultValue": "bóveda · {{name}}"
+    "vaultValue": "bóveda · {{name}}",
+    "machine": "Máquina",
+    "activity": "Actividad"
   },
   "open": "Abrir",
   "ide": {
@@ -307,9 +307,7 @@
     "inbox": "Conversaciones",
     "newIn": "Nueva conversación en {{name}}",
     "agentLabel": "Quién trabaja",
-    "noEditor": "Ningún agente puede editar este proyecto: dale ese permiso en los ajustes del proyecto.",
-    "ownBranchHint": "Sus cambios quedan aparte de los de las demás sesiones hasta que los fusiones.",
-    "pick": "Elige una conversación a la izquierda.",
+    "ownBranchHint": "Sus cambios quedan aparte de los de las demás conversaciones hasta que los fusiones.",
     "openAsChat": "Abrir como conversación",
     "stopped": "El proyecto está apagado.",
     "state": {
@@ -317,17 +315,11 @@
       "closed": "cerrada",
       "waiting": "en espera"
     },
-    "panels": {
-      "diff": "Diff",
-      "preview": "Vista previa",
-      "terminal": "Terminal",
-      "editor": "VS Code"
-    },
     "foldInbox": "Plegar o abrir las conversaciones (Ctrl+B)",
     "manage": "Todos los proyectos",
     "diff": {
       "binary": "Archivo binario: no hay líneas que mostrar.",
-      "over": "La sesión ha terminado: su carpeta ya no existe.",
+      "over": "La conversación ha terminado: su carpeta ya no existe.",
       "empty": "No hay nada que revisar aquí.",
       "restore": "Volver al turno {{n}}",
       "scope": {
@@ -340,7 +332,7 @@
       "attach": "Adjuntar al siguiente mensaje",
       "commentNote": "Comentario en {{path}}, línea {{line}} («{{code}}»): {{comment}}",
       "restoreTitle": "¿Volver al turno {{n}}?",
-      "restoreBody": "La carpeta de la sesión vuelve al estado del final del turno {{n}}. Se borra todo lo cambiado desde entonces, incluidas tus modificaciones. Los commits se conservan.",
+      "restoreBody": "La carpeta de la conversación vuelve al estado del final del turno {{n}}. Se borra todo lo cambiado desde entonces, incluidas tus modificaciones. Los commits se conservan.",
       "restoreConfirm": "Volver"
     },
     "who": {
@@ -371,7 +363,7 @@
     },
     "git": {
       "commit": "Commit",
-      "commitTitle": "Hacer commit del trabajo de la sesión",
+      "commitTitle": "Hacer commit del trabajo de la conversación",
       "message": "Mensaje",
       "push": "Push",
       "pr": "Pull request",
@@ -380,12 +372,12 @@
       "mergeInto": "{{branch}} → {{base}}",
       "files": "{{count}} archivos · {{commits}} commits",
       "noConflict": "Sin conflictos con {{base}}.",
-      "conflicts": "Conflictos con {{base}}: {{files}}. Resuélvelos en la sesión y vuelve a intentarlo.",
-      "dropBranch": "Eliminar la rama y cerrar la sesión después de fusionar",
+      "conflicts": "Conflictos con {{base}}: {{files}}. Resuélvelos en la conversación y vuelve a intentarlo.",
+      "dropBranch": "Eliminar la rama y cerrar la conversación después de fusionar",
       "pushed": "Push hecho.",
       "working": "…",
       "cancel": "Cancelar",
-      "uncommitted": "Trabajo sin confirmar en la sesión: {{files}}. Confírmalo antes de fusionar."
+      "uncommitted": "Trabajo sin confirmar en la conversación: {{files}}. Confírmalo antes de fusionar."
     },
     "editor": {
       "starting": "VS Code se está iniciando…",
@@ -393,51 +385,22 @@
       "frameTitle": "VS Code"
     },
     "card": {
-      "title": "Sesiones de código",
+      "title": "Conversaciones de código",
       "project": "Proyecto",
-      "launch": "Iniciar una sesión",
-      "linked": "Tarjeta vinculada a esta sesión"
+      "launch": "Iniciar una conversación",
+      "linked": "Tarjeta vinculada a esta conversación"
     },
     "actions": "Acciones del proyecto",
-    "phone": {
-      "sessions": "Conversaciones",
-      "chat": "Chat",
-      "review": "Revisar"
-    },
     "projectChat": "Conversación del proyecto",
     "back": "Volver",
-    "fold": "Plegar o desplegar {{name}}",
     "newSession": "Nueva conversación",
-    "noSession": "Todavía no hay conversaciones.",
     "draft": {
-      "heading": "¿Qué hay que hacer?",
-      "hint": "Describe la tarea: la conversación se abre y se nombra sola.",
       "label": "Mensaje para enviar",
       "send": "Enviar",
       "example1": "Añade un menú de navegación en la parte superior",
       "example2": "Corrige el título de la página de inicio",
       "example3": "Escribe pruebas para el formulario",
       "example4": "Explícame cómo está organizado el proyecto"
-    },
-    "layout": {
-      "tools": "Paneles",
-      "kindOf": "Contenido del panel: {{kind}}",
-      "splitRow": "Dividir a la derecha",
-      "splitCol": "Dividir debajo",
-      "close": "Cerrar el panel",
-      "tooSmall": "Este panel es demasiado pequeño para dividirlo: agrándalo primero.",
-      "replaced": "Ya no hay sitio: el panel «{{from}}» ahora es «{{to}}».",
-      "noVm": "Ningún agente usa un ordenador en este momento.",
-      "noReview": "Los cambios se ven en una conversación de código.",
-      "kind": {
-        "chat": "Conversación",
-        "browser": "Navegador",
-        "code": "VS Code",
-        "term": "Terminal",
-        "vm": "VM",
-        "diff": "Cambios"
-      },
-      "dismiss": "Cerrar el aviso"
     },
     "branch": {
       "label": "Rama",
@@ -460,7 +423,7 @@
       "remove": "Quitar {{name}}"
     },
     "sessions": {
-      "title": "Sesiones",
+      "title": "Conversaciones",
       "empty": "ninguna por ahora"
     },
     "starters": {
@@ -476,22 +439,65 @@
         "title": "Explorar el código",
         "text": "Entender antes de tocar"
       }
+    },
+    "work": {
+      "preview": "Vista previa",
+      "changes": "Cambios",
+      "files": "Archivos",
+      "terminal": "Terminal",
+      "full": "Pantalla completa",
+      "leaveFull": "Salir de la pantalla completa",
+      "chat": "Conversación",
+      "result": "Resultado",
+      "more": "Más acciones",
+      "copyBranch": "Copiar el nombre de la rama",
+      "openCard": "Ver la tarjeta vinculada"
+    },
+    "list": {
+      "waiting": "Te espera",
+      "ended_one": "{{count}} terminada",
+      "ended_other": "{{count}} terminadas",
+      "ended_many": "{{count}} terminadas"
+    },
+    "wake": {
+      "waking": "{{name}} se está encendiendo; tu mensaje saldrá justo después.",
+      "failed": "{{name}} no se ha encendido. Tu mensaje se conserva: revisa su máquina en los ajustes del proyecto y vuelve a enviarlo.",
+      "timeout": "{{name}} tarda demasiado en encenderse. Tu mensaje se conserva: vuelve a enviarlo dentro de un rato."
+    },
+    "home": {
+      "heading": "¿Qué hacemos?",
+      "kindLabel": "Por dónde empezar",
+      "kind": {
+        "code": "Programar",
+        "design": "Diseñar primero",
+        "app": "Miniaplicación"
+      },
+      "example": {
+        "design": "La página de inicio: el precio debe verse antes de reservar",
+        "app": "Una herramienta para seguir las reparaciones en curso",
+        "first": "Un sitio para pedir cita en el taller"
+      },
+      "firstProject": "Crear el proyecto",
+      "resume": "Retomar",
+      "activity": {
+        "waiting": "Te espera",
+        "working": "Trabajando",
+        "idle": "En pausa"
+      },
+      "letIn": "Ningún agente puede modificar {{project}} todavía. ¿A quién se lo permites?",
+      "letInAgent": "Permitir a {{name}}"
     }
   },
   "newHint": "Repositorio Git o carpeta vacía",
   "search": "Buscar un proyecto",
-  "sessionCount_one": "{{count}} sesión",
-  "sessionCount_other": "{{count}} sesiones",
+  "sessionCount_one": "{{count}} conversación",
+  "sessionCount_other": "{{count}} conversaciones",
   "waitingCount_one": "{{count}} te espera",
   "waitingCount_other": "{{count}} te esperan",
   "stats": {
     "seconds": "{{seconds}} s",
     "minutes": "{{minutes}} min",
     "hours": "{{hours}} h {{minutes}}"
-  },
-  "overview": {
-    "newSession": "Nueva sesión",
-    "chat": "Conversación"
   },
   "env": {
     "title": "Máquina",
@@ -519,7 +525,6 @@
     "ofCpus_many": "de {{count}} CPU"
   },
   "activity": {
-    "title": "Actividad",
     "daily": "Día a día, durante 6 meses",
     "metric": {
       "messages": "Mensajes",
@@ -555,12 +560,12 @@
     "added": "Añadidas",
     "removed": "Quitadas",
     "crew": "Quién trabaja",
-    "sessions": "Sesiones",
+    "sessions": "Conversaciones",
     "sessionsOpen": "Abiertas",
     "messages_many": "{{count}} mensajes",
     "turns_many": "{{count}} turnos",
-    "emptyLine": "La actividad (mensajes, líneas, turnos, tokens) aparecerá aquí tras la primera sesión."
+    "emptyLine": "La actividad (mensajes, líneas, turnos, tokens) aparecerá aquí tras la primera conversación."
   },
-  "sessionCount_many": "{{count}} sesiones",
+  "sessionCount_many": "{{count}} conversaciones",
   "waitingCount_many": "{{count}} te esperan"
 }

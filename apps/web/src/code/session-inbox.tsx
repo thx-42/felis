@@ -1,200 +1,198 @@
 import type { Project, ProjectSession } from "@felis/shared";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { cn } from "../lib/cn.ts";
-import { NewProjectCard } from "../projects/new-project-card.tsx";
+import { useMe } from "../onboarding/queries.ts";
 import { dotClass } from "../projects/project-card.tsx";
 import { useProjects } from "../projects/queries.ts";
-import { useProjectSessions } from "./sessions-queries.ts";
-import type { Target } from "./target.ts";
+import { Button } from "../ui/button.tsx";
+import { LineIcon } from "../ui/line-icon.tsx";
+import { groupSessions } from "./session-groups.ts";
+import { ListRow, SessionRow } from "./session-row.tsx";
+import { useSessionsOf } from "./sessions-queries.ts";
+import type { CodeNav, Target } from "./target.ts";
 
-/** Merged and closed say so by their colour; an open one by what its agent does. */
-function dotOf(session: ProjectSession): string {
-  if (session.state === "merged") return "bg-ok";
-  if (session.state === "closed") return "bg-ink-3";
-  if (session.activity === "working") return "animate-pulse bg-accent";
-  if (session.activity === "waiting") return "bg-warn";
-  return "bg-ink-3/60";
-}
-
-export function SessionRow({
-  session,
-  active,
-  onOpen,
-}: {
-  session: ProjectSession;
-  active: boolean;
-  onOpen: () => void;
-}) {
-  const { t } = useTranslation("projects");
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-ink-2 hover:bg-hover",
-        active && "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn("size-[7px] flex-none rounded-full", dotOf(session))}
-      />
-      <span className="min-w-0 flex-1 truncate">{session.title}</span>
-      {session.state === "active" ? (
-        session.activity === "waiting" ? (
-          <span className="text-warn text-xs">{t("code.state.waiting")}</span>
-        ) : null
-      ) : (
-        <span className="t3 text-xs">{t(`code.state.${session.state}`)}</span>
-      )}
-    </button>
-  );
-}
-
-function ProjectGroup({
-  workspaceId,
+/** A project's name, which opens its page, and « + » for a conversation in it. */
+function ProjectHeading({
   project,
-  activeId,
   active,
-  onOpen,
-  onProject,
-  onChat,
-  onNew,
+  nav,
 }: {
-  workspaceId: string;
   project: Project;
-  activeId: string | undefined;
-  /** Set when the project itself, or its conversation, is the open one. */
-  active: "overview" | "chat" | undefined;
-  onOpen: (session: ProjectSession) => void;
-  onProject: (project: Project) => void;
-  onChat: (project: Project) => void;
-  onNew: (project: Project) => void;
+  active: boolean;
+  nav: CodeNav;
 }) {
   const { t } = useTranslation("projects");
-  const [open, setOpen] = useState(true);
-  const sessions = useProjectSessions(workspaceId, project.id).data ?? [];
   return (
-    <section className="flex flex-col gap-0.5">
-      <div className="flex h-7 items-center gap-1 px-1">
-        <button
-          type="button"
-          className="icon-btn size-6"
-          aria-expanded={open}
-          aria-label={t("code.fold", { name: project.name })}
-          onClick={() => setOpen(!open)}
-        >
-          {open ? "▾" : "▸"}
-        </button>
-        <button
-          type="button"
-          onClick={() => onProject(project)}
-          aria-current={active === "overview" ? "true" : undefined}
-          className={cn(
-            "flex h-7 min-w-0 flex-1 items-center gap-2 rounded-md px-1.5 text-left text-sm font-semibold text-ink-2 hover:bg-hover",
-            active === "overview" &&
-              "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
-          )}
-        >
-          <span className={cn("dot flex-none", dotClass[project.state])} />
-          <span className="truncate">{project.name}</span>
-        </button>
-        <button
-          type="button"
-          className="icon-btn size-6"
-          aria-label={t("code.newIn", { name: project.name })}
-          onClick={() => onNew(project)}
-        >
-          +
-        </button>
-      </div>
-      {open ? (
-        <button
-          type="button"
-          onClick={() => onChat(project)}
-          aria-current={active === "chat" ? "true" : undefined}
-          className={cn(
-            "flex h-8 w-full items-center gap-2 rounded-md px-2 text-left text-sm text-ink-2 hover:bg-hover",
-            active === "chat" &&
-              "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className="size-[7px] flex-none rounded-full bg-ink-3/30"
-          />
-          <span className="min-w-0 flex-1 truncate">
-            {t("code.projectChat")}
-          </span>
-        </button>
-      ) : null}
-      {open
-        ? sessions.map((session) => (
-            <SessionRow
-              key={session.id}
-              session={session}
-              active={session.id === activeId}
-              onOpen={() => onOpen(session)}
-            />
-          ))
-        : null}
-    </section>
+    <div className="flex items-center gap-1">
+      <button
+        type="button"
+        onClick={() => nav.onProject(project)}
+        aria-current={active ? "true" : undefined}
+        className={cn(
+          "flex min-h-8 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left font-semibold text-[13px] text-ink-2 hover:bg-hover max-md:min-h-[var(--touch)]",
+          active && "bg-raised text-ink shadow-[inset_0_0_0_1px_var(--line-2)]",
+        )}
+      >
+        <span className={cn("dot flex-none", dotClass[project.state])} />
+        <span className="truncate">{project.name}</span>
+      </button>
+      <button
+        type="button"
+        className="icon-btn size-7"
+        aria-label={t("code.newIn", { name: project.name })}
+        title={t("code.newIn", { name: project.name })}
+        onClick={() => nav.onNew(project)}
+      >
+        <LineIcon d="M12 5v14M5 12h14" className="size-4" />
+      </button>
+    </div>
   );
 }
 
-/** Every project and its sessions, as an inbox (R1): one click opens one. */
+/** The finished conversations of a project, out of the way until asked for. */
+function Ended({
+  sessions,
+  activeId,
+  nav,
+}: {
+  sessions: readonly ProjectSession[];
+  activeId: string | undefined;
+  nav: CodeNav;
+}) {
+  const { t } = useTranslation("projects");
+  const [shown, setShown] = useState(false);
+  if (sessions.length === 0) return null;
+  // The open one stays visible, whatever the fold.
+  const listed = shown
+    ? sessions
+    : sessions.filter((session) => session.id === activeId);
+  return (
+    <>
+      <button
+        type="button"
+        aria-expanded={shown}
+        onClick={() => setShown(!shown)}
+        className="t3 flex min-h-7 items-center rounded-md px-2 text-left text-xs hover:bg-hover hover:text-ink-2 max-md:min-h-[var(--touch)]"
+      >
+        {t("code.list.ended", { count: sessions.length })}
+      </button>
+      {listed.map((session) => (
+        <SessionRow
+          key={session.id}
+          session={session}
+          active={session.id === activeId}
+          onOpen={() => nav.onOpen(session)}
+        />
+      ))}
+    </>
+  );
+}
+
+/** The way out, back to the workspace whose column is hidden here (D-218). */
+function BackLink({ workspaceId }: { workspaceId: string }) {
+  const { t } = useTranslation("projects");
+  const name = useMe().data?.workspaces.find(
+    (entry) => entry.id === workspaceId,
+  )?.name;
+  return (
+    <Link
+      to="/w/$workspaceId"
+      params={{ workspaceId }}
+      className="t3 flex min-h-8 min-w-0 items-center gap-1.5 rounded-md px-1.5 text-[13px] no-underline hover:bg-hover hover:text-ink max-md:min-h-[var(--touch)]"
+    >
+      <LineIcon d="M15 6l-6 6 6 6" className="size-4 flex-none" />
+      <span className="truncate">{name ?? t("code.back")}</span>
+    </Link>
+  );
+}
+
+/** What waits for the person, then each project and its conversations (slice 33). */
 export function SessionInbox({
   workspaceId,
   target,
-  onOpen,
-  onProject,
-  onChat,
-  onNew,
+  nav,
 }: {
   workspaceId: string;
-  /** What is open; absent on the list of all projects. */
   target: Target | undefined;
-  onOpen: (session: ProjectSession) => void;
-  onProject: (project: Project) => void;
-  onChat: (project: Project) => void;
-  onNew: (project: Project) => void;
+  nav: CodeNav;
 }) {
   const { t } = useTranslation("projects");
   const projects = (useProjects(workspaceId).data?.projects ?? []).filter(
     (project) => project.state !== "archived",
   );
+  const { waiting, groups } = groupSessions(
+    useSessionsOf(workspaceId, projects),
+  );
+  const activeId = target?.session?.id;
+  const shows = (project: Project, view: Target["view"]) =>
+    target?.view === view && target.project?.id === project.id;
   return (
     <nav
       aria-label={t("code.inbox")}
-      className="flex h-full min-h-0 flex-col gap-2 overflow-y-auto bg-(--sidebar) p-2"
+      className="flex h-full min-h-0 flex-1 flex-col bg-(--sidebar)"
     >
-      <h2 className="flex min-h-12 items-center border-b border-line px-2 text-base font-semibold">
-        {t("title")}
-      </h2>
-      {projects.map((project) => (
-        <ProjectGroup
-          key={project.id}
-          workspaceId={workspaceId}
-          project={project}
-          activeId={target?.session?.id}
-          active={
-            project.id === target?.project.id &&
-            (target.view === "overview" || target.view === "chat")
-              ? target.view
-              : undefined
-          }
-          onOpen={onOpen}
-          onProject={onProject}
-          onChat={onChat}
-          onNew={onNew}
-        />
-      ))}
-      {/* The list of all projects has its own, larger one. */}
-      {target === undefined ? null : (
-        <NewProjectCard workspaceId={workspaceId} className="flex-none" />
-      )}
+      <div className="flex flex-none flex-col gap-1.5 p-2">
+        <BackLink workspaceId={workspaceId} />
+        <Button variant="secondary" onClick={nav.onHome}>
+          <LineIcon d="M12 5v14M5 12h14" className="size-4" />
+          {t("code.newSession")}
+        </Button>
+      </div>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-2">
+        {waiting.length === 0 ? null : (
+          <section className="flex flex-col gap-0.5">
+            <h2 className="eyebrow px-2 pb-1">{t("code.list.waiting")}</h2>
+            {waiting.map(({ project, session }) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                place={project.name}
+                active={session.id === activeId}
+                onOpen={() => nav.onOpen(session)}
+              />
+            ))}
+          </section>
+        )}
+        {groups.map(({ project, active, ended }) => (
+          <section key={project.id} className="flex flex-col gap-0.5">
+            <ProjectHeading
+              project={project}
+              active={shows(project, "overview")}
+              nav={nav}
+            />
+            {active.map((session) => (
+              <SessionRow
+                key={session.id}
+                session={session}
+                active={session.id === activeId}
+                onOpen={() => nav.onOpen(session)}
+              />
+            ))}
+            <ListRow
+              active={shows(project, "chat")}
+              dot="bg-ink-3/30"
+              onOpen={() => nav.onChat(project)}
+            >
+              <span className="min-w-0 flex-1 truncate">
+                {t("code.projectChat")}
+              </span>
+            </ListRow>
+            <Ended sessions={ended} activeId={activeId} nav={nav} />
+          </section>
+        ))}
+      </div>
+      <div className="flex-none border-line border-t p-2">
+        <button
+          type="button"
+          onClick={nav.onProjects}
+          aria-current={target?.view === "projects" ? "true" : undefined}
+          className="t3 flex min-h-8 w-full items-center rounded-md px-2 text-left text-[13px] hover:bg-hover hover:text-ink max-md:min-h-[var(--touch)]"
+        >
+          {t("code.manage")}
+        </button>
+      </div>
     </nav>
   );
 }

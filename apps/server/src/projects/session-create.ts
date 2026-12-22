@@ -84,12 +84,18 @@ function defaultMode(db: Database, projectId: string): SessionMode {
   return row?.description?.isolation === "folder" ? "supervised" : "edits";
 }
 
+/** The first commit of a folder that holds nothing yet; anything in it is the person's to commit. */
+const firstCommit = [
+  `[ -z "$(ls -A | grep -v '^\\.git$')" ]`,
+  "git -c user.name=felis -c user.email=felis@localhost commit -q --allow-empty -m 'Départ'",
+].join(" && ");
+
 /** A branch of its own starts from a commit: a new repository has none yet. */
 async function requireCommit(link: Link, projectId: string, base: string) {
   const found = await runGit(
     link,
     projectId,
-    `${GIT} rev-parse --verify --quiet ${shellQuote(`${base}^{commit}`)}`,
+    `${GIT} rev-parse --verify --quiet ${shellQuote(`${base}^{commit}`)} || { ${firstCommit}; }`,
   );
   if (found.exitCode !== 0) {
     throw new AppError("SESSION_NO_COMMIT", "projects:errors.sessionNoCommit", {

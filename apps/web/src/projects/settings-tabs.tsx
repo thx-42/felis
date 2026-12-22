@@ -10,6 +10,8 @@ export const settingsTabs = [
   "variables",
   "git",
   "agents",
+  "machine",
+  "activity",
 ] as const;
 
 export type SettingsTab = (typeof settingsTabs)[number];

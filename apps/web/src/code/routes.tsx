@@ -18,20 +18,9 @@ const searchSchema = z.object({
 
 function CodeRoute() {
   const { workspaceId } = useParams({ strict: false });
-  const { project, session, view, card, starter } = useSearch({
-    strict: false,
-  }) as z.infer<typeof searchSchema>;
+  const search = useSearch({ strict: false }) as z.infer<typeof searchSchema>;
   if (workspaceId === undefined) return null;
-  return (
-    <CodeSpace
-      workspaceId={workspaceId}
-      projectId={project}
-      sessionId={session}
-      view={view}
-      cardId={card}
-      starter={starter}
-    />
-  );
+  return <CodeSpace workspaceId={workspaceId} search={search} />;
 }
 
 /** The code mode's page: the projects, one of them, or one of its sessions (D-218). */
