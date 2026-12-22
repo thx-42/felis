@@ -134,11 +134,19 @@ export function repairName(name: string, text: string): string {
   return repaired;
 }
 
+/** « X — Service client » is X: the desk that wrote is no other company. */
+const desk =
+  /\s+[—–|-]\s+(?:service (?:clients?|consommateurs)|customer (?:service|care|support)|atención al cliente|kunden(?:dienst|service)|カスタマーサポート|客服(?:中心)?)\s*$/iu;
+
 export function repairParties(
   parties: readonly DocumentParty[],
   text: string,
 ): DocumentParty[] {
-  return parties.map((party) => {
+  return parties.map((read) => {
+    const party =
+      read.kind === "company" && desk.test(read.name)
+        ? { ...read, name: read.name.replace(desk, "") }
+        : read;
     const name = repairName(party.name, text);
     const bare = parseName(name).people[0]?.bare ?? name;
     const seen = occurrences(bare.split(/\s+/u), text);

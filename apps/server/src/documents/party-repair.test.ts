@@ -185,3 +185,19 @@ test("a son listed beside a daughter is a kinship, not part of the name", () => 
     ),
   ).toBe("M. Paul Martin");
 });
+
+test("a customer service desk is its company", () => {
+  const [party] = repairParties(
+    [
+      {
+        name: "Netflix — Service client",
+        kind: "company",
+        role: "émetteur",
+        about: null,
+        data: [],
+      },
+    ],
+    "Netflix — Service client\nVotre facture",
+  );
+  expect(party).toMatchObject({ name: "Netflix", kind: "company" });
+});
