@@ -17,6 +17,7 @@ import {
 } from "@tanstack/react-query";
 import { currentLocale, i18n } from "../i18n/i18n.ts";
 import { ApiError, api, apiVoid } from "../lib/api.ts";
+import { addEach } from "./add-each.ts";
 import { base, type LibraryScope, scopeKey } from "./queries.ts";
 
 const activeStages = new Set<DocumentStage>(["queued", "text", "analysis"]);
@@ -120,15 +121,12 @@ export function useRetryDocument(scope: LibraryScope, path: string) {
   });
 }
 
-/** Adds files one after another, then refreshes the lists. */
+/** Adds files a few at a time, then refreshes the lists. */
 export function useAddDocuments(scope: LibraryScope) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (files: readonly File[]) => {
-      let added: DocumentDetail | undefined;
-      for (const file of files) added = await uploadDocument(scope, file);
-      return added;
-    },
+    mutationFn: (files: readonly File[]) =>
+      addEach(files, (file) => uploadDocument(scope, file)),
     onSettled: () => invalidateDocuments(queryClient, scope),
   });
 }
