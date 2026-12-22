@@ -325,7 +325,6 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
   fichiers, `ask_user`) par MCP, qui agissent dans le computer. Plus strict qu'OpenBot.
 - **À vérifier en tranche 3** : couper le shell de `codex app-server` (OpenBot ne le fait pas).
 
-
 ## D-038 · Noms de modèles lisibles et logos des fournisseurs (2026-12-04)
 
 - **Choix** : `prettyModel()` écrit l'identifiant comme on le lit (`deepseek-v4.1-flash` →
@@ -1055,7 +1054,6 @@ Une entrée par décision importante : contexte, décision, raison. La plus réc
 > **Remplacée en partie par D-096** : sur la demande de Teo, le garde n'intervient plus que
 > lorsqu'un agent demande un identifiant. Restent de D-094 : le modèle sans outils
 > (`runs/toolless.ts`), les balises de l'entrée d'un nœud Agent, la colonne `guard_reason`.
-
 
 - **Besoin** (Teo, après relecture de la tranche 5) : « un système d'agent caché qui vérifie
   chaque chose qui rentre dans l'agent dans le cas de demande importante, pour éviter la
@@ -2100,8 +2098,6 @@ projet archivé, agent ou groupe du même workspace) ; le PUT ouvre le salon si 
 (l'agent, ou le chef du groupe) n'a aucun droit sur le projet, il reçoit « modifier » : un chef
 doit pouvoir travailler. L'agent qui propose une carte projet (D-167) devient chef du projet créé
 à l'acceptation. Réglage dans la section Agents des réglages du projet, enregistré tout de suite.
-
-
 
 ## D-169 · Un projet vide est un dépôt Git dès son premier allumage (2026-12-08, tranche 14)
 
@@ -4544,7 +4540,6 @@ Conception du plan `docs/tranches/32/03-permissions.md` ; choix pris en route :
   Limite connue : en mode « tous », si un décideur perd son droit après que les autres ont dit oui,
   la demande attend le vote suivant ou son expiration.
 
-
 ## D-299 — Fiches de personnes et cercles (2026-12-20, tranche 32, PR 5)
 
 - **Tables** (migration `0105_people_cards`) : `circle`, `card` (membre, personne, entreprise ;
@@ -5389,8 +5384,6 @@ image de plus de 50 millions de pixels dans un PDF n'est pas décodée, et une i
 finit pas en 90 secondes est abandonnée avec son moteur. Un texte qui n'est pas en UTF-8 est lu en
 Windows-1252. La date d'un long document est la première trouvée dans l'une de ses tranches.
 
-
-
 ## D-372 — Un petit scan est agrandi avant l'OCR (2026-12-22)
 
 Sur 33 pages scannées à environ 115 points par pouce comparées à leur original, l'OCR retrouvait 70 %
@@ -5444,8 +5437,6 @@ dates, références, personnes, conditions) et de relire avant de répondre, et 
 le titre du papier. Rejoué sur 200 fichiers : 99 % des informations, type juste à 98 %, pour environ
 2 s de plus par fichier. Le raisonnement « low » a été essayé : quatre à cinq fois plus lent.
 
-
-
 ## D-373 — Jusqu'à 200 données par fichier, et un service client n'est pas une autre entreprise (2026-12-22)
 
 Un mois d'opérations bancaires dépasse 50 lignes : la fiche en garde désormais jusqu'à 200. « X —
@@ -5461,8 +5452,6 @@ l’organisme qui délivre le papier.
 
 Un lien ne joint jamais une partie à sa propre fiche : la consigne dit quelle fiche viser (sur 300
 lectures rejouées, 117 paires distinctes au lieu de 100, 4 liens de famille faux au lieu de 9).
-
-
 
 Un mot de famille (« conjoint », « enfant »…) dit d’une entreprise est écarté ; quand les dates de
 naissance contredisent le sens du lien, il est écrit sur l’autre fiche.
