@@ -139,3 +139,29 @@ test("five blank scans do not keep the next paper waiting", async () => {
   await collectScanner(server, ws);
   expect(labels().join()).toContain("z.txt");
 });
+
+test("a damaged scan is read once, and again only when it changes", async () => {
+  scene = await readerScene();
+  const { server, ws } = scene;
+  const { config } = intakeView(server, ws);
+  const { directory } = updateIntake(server, ws, { ...config, scanner: true });
+  await mkdir(directory, { recursive: true });
+  const path = join(directory, "bad.pdf");
+  const put = async (content: string) => {
+    await writeFile(path, content);
+    await utimes(path, 1, 1);
+  };
+  let warned = 0;
+  const logger = {
+    warn: () => {
+      warned += 1;
+    },
+  };
+  await put("%PDF-1.7 broken once");
+  await collectScanner(server, ws, logger);
+  await collectScanner(server, ws, logger);
+  expect(warned).toBe(1);
+  await put("%PDF-1.7 broken in another way");
+  await collectScanner(server, ws, logger);
+  expect(warned).toBe(2);
+});

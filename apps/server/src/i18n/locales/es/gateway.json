@@ -130,7 +130,8 @@
     "summary": "Enviar {{path}} a esta conversación",
     "sent": "Archivo enviado · {{name}}",
     "unavailable": "No se pudo enviar. Comprueba la conexión y el archivo.",
-    "tooLarge": "El archivo supera los 20 MiB. Reduce su tamaño."
+    "tooLarge": "El archivo supera los 20 MiB. Reduce su tamaño.",
+    "notReceived": "No he recibido: {{names}}. Acepto archivos de hasta 20 MiB, {{limit}} por mensaje. Inténtalo de nuevo o añádelos en felis."
   },
   "people": {
     "welcome": "Anotado, {{name}}. Puedes hablarme aquí cuando quieras.",

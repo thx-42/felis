@@ -1,5 +1,4 @@
 import {
-  type AgentHeader,
   delegateToolName,
   isMcpToolName,
   type Locale,
@@ -70,7 +69,6 @@ import { delegateSpecs } from "./delegate/spec.ts";
 import { buildProposeGatewayInput } from "./gateway-card-input.ts";
 import { withoutGatewayTools } from "./gateway-tools.ts";
 import { handoverSpecs, handoverToolName } from "./handover.ts";
-import type { McpRunTool } from "./mcp-catalog.ts";
 import { findToolsName, mcpSpecs } from "./mcp-specs.ts";
 import { projectToolSpecs } from "./project-inputs.ts";
 import { showUiInputs } from "./show-ui.ts";

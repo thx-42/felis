@@ -162,8 +162,17 @@ test("an unreadable room file does not block the others and is retried after cor
       .all()
       .map((source) => source.label)
       .sort();
-  await collectRoomFiles(server, ws);
+  let warned = 0;
+  const logger = {
+    warn: () => {
+      warned += 1;
+    },
+  };
+  await collectRoomFiles(server, ws, logger);
+  await collectRoomFiles(server, ws, logger);
   expect(labels()).toEqual(["facture.txt"]);
+  // Read and reported once, not at every turn.
+  expect(warned).toBe(1);
 
   const pdf = await readFile(
     join(import.meta.dirname, "../documents/testing/two-pages.pdf"),

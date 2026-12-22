@@ -90,6 +90,22 @@ function gatewayCode(lastError: string | null): string {
   return "GATEWAY_ERROR";
 }
 
+function stateOf(
+  row: ConnectionRow,
+  failedRecent: boolean,
+): Pick<HealthItem, "status" | "code"> {
+  if (row.paused) return { status: "off", code: null };
+  if (row.status === "error")
+    return { status: "err", code: gatewayCode(row.lastError) };
+  // Waits for Meta: nothing to repair, but nothing works either.
+  if (row.status === "beta_pending")
+    return { status: "off", code: "BETA_PENDING" };
+  if (row.status === "disconnected")
+    return { status: "warn", code: "GATEWAY_NOT_STARTED" };
+  if (failedRecent) return { status: "warn", code: "GATEWAY_SEND_FAILED" };
+  return { status: "ok", code: null };
+}
+
 function gatewayHealth(
   db: Database,
   row: ConnectionRow,
@@ -99,19 +115,7 @@ function gatewayHealth(
   const failedRecent = failures.some(
     (one) => one.createdAt.getTime() >= now - DAY_MS,
   );
-  const status: HealthItem["status"] = row.paused
-    ? "off"
-    : row.status === "error"
-      ? "err"
-      : failedRecent
-        ? "warn"
-        : "ok";
-  const code =
-    status === "err"
-      ? gatewayCode(row.lastError)
-      : status === "warn"
-        ? "GATEWAY_SEND_FAILED"
-        : null;
+  const { status, code } = stateOf(row, failedRecent);
   return {
     id: `gateway:${row.id}`,
     group: "gateway",

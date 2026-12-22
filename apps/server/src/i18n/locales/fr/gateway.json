@@ -130,7 +130,8 @@
     "summary": "Envoyer {{path}} dans cette conversation",
     "sent": "Fichier envoyé · {{name}}",
     "unavailable": "Envoi impossible. Vérifie la connexion et le fichier.",
-    "tooLarge": "Le fichier dépasse 20 Mio. Réduis sa taille."
+    "tooLarge": "Le fichier dépasse 20 Mio. Réduis sa taille.",
+    "notReceived": "Je n’ai pas reçu : {{names}}. Je prends les fichiers de 20 Mio au plus, {{limit}} par message. Réessayez, ou ajoutez-les dans felis."
   },
   "people": {
     "welcome": "C’est noté, {{name}}. Vous pouvez me parler ici quand vous voulez.",

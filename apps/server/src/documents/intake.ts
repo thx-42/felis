@@ -12,7 +12,7 @@ import type { Mail } from "../proactive/imap.ts";
 import { extractText, readableMediaType } from "./extract.ts";
 
 /**
- * Sources read since the start that hold no text: nothing is kept of them, so
+ * Sources read since the start that hold no text or are damaged: nothing is kept of them, so
  * without this they would be read again at each turn, ahead of the others.
  */
 const blankSources = new Set<string>();
@@ -21,6 +21,16 @@ const sourceKey = (id: string, origin: string, externalId: string) =>
 
 export function isBlankSource(id: string, origin: string, externalId: string) {
   return blankSources.has(sourceKey(id, origin, externalId));
+}
+
+/** The error of a file whose content is damaged: reading it again is useless. */
+export function isDamaged(error: unknown): boolean {
+  return error instanceof AppError && error.code === "DOCUMENT_UNREADABLE";
+}
+
+/** Passes over a source that holds nothing readable, until the next start. */
+export function skipSource(id: string, origin: string, externalId: string) {
+  blankSources.add(sourceKey(id, origin, externalId));
 }
 
 export function keepText(
@@ -33,7 +43,7 @@ export function keepText(
   fingerprint?: string,
 ) {
   if (!text.trim()) {
-    blankSources.add(sourceKey(id, origin, externalId));
+    skipSource(id, origin, externalId);
     return;
   }
   const hash = fingerprint ?? createHash("sha256").update(text).digest("hex");
@@ -120,8 +130,7 @@ async function extractAttachment(
   try {
     return await extractText(file);
   } catch (error) {
-    if (!(error instanceof AppError) || error.code !== "DOCUMENT_UNREADABLE")
-      throw error;
+    if (!isDamaged(error)) throw error;
     onUnreadable();
     return null;
   }

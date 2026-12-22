@@ -21,6 +21,8 @@ async function drawPages(
     for (let index = 1; index <= Math.min(pdf.numPages, maxPages); index++) {
       if (signal.aborted) break;
       const page = await pdf.getPage(index);
+      // Another file may have been opened meanwhile: its pages own the box now.
+      if (signal.aborted) break;
       const base = page.getViewport({ scale: 1 });
       const viewport = page.getViewport({
         scale: (width / base.width) * ratio,
@@ -55,6 +57,7 @@ export function PdfPages({ url, name }: { url: string; name: string }) {
     setState("loading");
     drawPages(url, into, controller.signal)
       .then((count) => {
+        if (controller.signal.aborted) return;
         setPages(count);
         setState("ready");
       })

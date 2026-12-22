@@ -1,4 +1,4 @@
-import { afterEach, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { betaLimitSecretsCase, betaVisibilityCase } from "./cases/beta.ts";
 import {
   commandsInfoCase,
@@ -26,7 +26,12 @@ import {
   waitingApprovalCase,
   waitingTextCase,
 } from "./cases/turns.ts";
-import { cleanupScenes } from "./testing.ts";
+import {
+  addTelegram,
+  cleanupScenes,
+  createScene,
+  overview,
+} from "./testing.ts";
 
 afterEach(cleanupScenes);
 
@@ -86,3 +91,20 @@ test(
   "telegram without streaming keeps the turn-end delivery",
   plainTelegramTurnCase,
 );
+
+test("an account unlinked from the phone turns its connection into an error", async () => {
+  const s = await createScene();
+  const connection = addTelegram(s);
+  await s.service.startConnection(connection.id);
+  const status = () =>
+    overview(s, s.ids.ownerUserId).connections.find(
+      (one) => one.id === connection.id,
+    )?.status;
+  expect(status()).toBe("connected");
+  s.contexts
+    .get(connection.id)
+    ?.callbacks.onAuth?.({ phase: "error", error: "logged_out" });
+  expect(status()).toBe("error");
+  await s.service.reconnectConnection(connection.id);
+  expect(status()).toBe("connected");
+});

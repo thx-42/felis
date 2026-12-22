@@ -11,6 +11,7 @@ import {
   baileysMessagesCase,
   baileysPhonePairingCase,
   baileysQrCase,
+  baileysWrappedCase,
 } from "./cases/whatsapp-baileys.ts";
 import {
   cloudFileCase,
@@ -26,6 +27,10 @@ afterEach(cleanupTestContexts);
 test("baileys: phone pairing code and auth directory", baileysPhonePairingCase);
 test("baileys: QR code and connected auth states", baileysQrCase);
 test("baileys: DM and group mapping, send and typing", baileysMessagesCase);
+test(
+  "baileys: reads wrapped messages and mentions in a caption",
+  baileysWrappedCase,
+);
 test("baileys: sendFile uses the native document send", baileysFileCase);
 test("baileys: socket config announces felis", baileysBrowserCase);
 test("baileys: native file sends a document payload", baileysDocumentCase);

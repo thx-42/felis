@@ -130,7 +130,8 @@
     "summary": "将 {{path}} 发送到当前会话",
     "sent": "已发送文件 · {{name}}",
     "unavailable": "无法发送，请检查连接和文件。",
-    "tooLarge": "文件超过 20 MiB，请缩小文件。"
+    "tooLarge": "文件超过 20 MiB，请缩小文件。",
+    "notReceived": "未能收到：{{names}}。每个文件不超过 20 MiB，每条消息最多 {{limit}} 个。请重试，或在 felis 中添加。"
   },
   "people": {
     "welcome": "好的，{{name}}。你可以随时在这里和我聊天。",
