@@ -45,3 +45,12 @@ test("shared secrets, masked values and amounts do not become general clues", ()
     expect([...freeClues(`${key}: ${value}`)]).toEqual([]);
   }
 });
+
+test("a company's registration numbers are kept, a card beside them is not", () => {
+  const text =
+    "SIRET : 732 829 320 00074\nTVA intracommunautaire FR44732829320\nSIRET 73282932000074";
+  expect(maskFinancial(text)).toBe(text);
+  expect(maskFinancial("Carte 4242 4242 4242 4242")).not.toContain("4242 4242");
+  expect(maskFinancial("SIRET\n4242424242424242")).not.toContain("4242424242");
+  expect(maskFinancial("RCS Lyon, compte 4242424242424242")).toContain("••••");
+});

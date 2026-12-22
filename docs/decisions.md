@@ -5357,3 +5357,10 @@ sauf si on le dit ou si l'agent demande et qu'on accepte.
 Quand le document date de plus d'un an et n'annonce aucune échéance à venir, aucune suite n'est
 proposée, même avec une adresse de réponse ou une question. Importer quinze ans de papiers ne doit
 pas remplir « Aujourd'hui ». Sans date lue, rien ne change. Le document reste cherchable.
+
+## D-366 — Les numéros d'entreprise ne sont plus masqués (2026-12-22)
+
+Un numéro annoncé par SIRET, SIREN, RCS ou TVA sur la même ligne, et de la bonne longueur, part en
+clair au modèle et dans les fiches : il est public et c'est le meilleur indice pour reconnaître une
+entreprise. Un SIRET respecte la clé des cartes bancaires, il était donc masqué comme une carte. Le
+reste du masquage (IBAN, cartes, comptes) ne change pas.
